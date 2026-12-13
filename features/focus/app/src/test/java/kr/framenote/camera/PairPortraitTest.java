@@ -140,9 +140,12 @@ public class PairPortraitTest {
     }
 
     private float[][] raised(Bitmap crop){
+        return raised(crop,++calls==1);
+    }
+
+    private float[][] raised(Bitmap crop,boolean left){
         // Detector crops overlap above the shoulders. Coordinates here are in the full frame.
         assertEquals(154,crop.getWidth());
-        boolean left=++calls==1;
         float cx=left?.25f:.75f, sign=left?1:-1;
         float[][] p=new float[17][3];
         p[0]=new float[]{.17f,cx,.95f};
@@ -198,10 +201,61 @@ public class PairPortraitTest {
         clasp();
         assertNull(plan(crop->{
             float[][] p=raised(crop);
-            if(calls==1)p[9][2]=.39f;
+            if(calls==1)p[9][2]=.20f;
             return p;
         }));
         assertEquals(1,calls);
+    }
+
+    private Proportions retryOutside(boolean left,boolean crossing,boolean inconsistent)throws Exception{
+        clasp();
+        int wrist=left?9:10;
+        return plan(crop->{
+            if(crop.getHeight()==256){
+                float[][] p=raised(crop);
+                if(calls==(left?1:2)){
+                    p[wrist][2]=.36f;
+                    if(crossing)p[wrist][1]=(left?.24f*256:(.76f*256-102))/154;
+                }
+                return p;
+            }
+            assertEquals(192,crop.getHeight());
+            float[][] p=raised(crop,left);
+            for(float[] point:p)point[0]/=.75f;
+            if(crossing)p[wrist][1]=(left?.26f*256:(.74f*256-102))/154;
+            if(inconsistent)p[11][1]+=.12f;
+            return p;
+        });
+    }
+
+    @Test public void confirmedOutsideWristPinsWholeLowerBandOnlyOnItsOwnSide()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            Proportions p=retryOutside(left,false,false);
+            assertNotNull(p);
+            float cx=left?.25f:.75f;
+            assertTrue(shift(p,cx+.03f,.36f)>0);
+            assertTrue(shift(p,1-cx+.03f,.47f)>0);
+            for(int x=-35;x<=35;x++)for(int y=110;y<154;y++)
+                assertEquals(0,shift(p,cx+x/256f,y/256f),0);
+        }
+    }
+
+    @Test public void retryMustAgreeWithOriginalBodyAndNeverAcceptCrossingWrist()throws Exception{
+        assertNull(retryOutside(true,true,false));
+        calls=0;
+        assertNull(retryOutside(false,false,true));
+    }
+
+    @Test public void repeatedWeakDetectionCannotUnlockThePair()throws Exception{
+        clasp();
+        assertNull(plan(crop->{
+            float[][] p=raised(crop,true);
+            if(++calls==2)for(float[] point:p)point[0]/=.75f;
+            p[9][2]=.38f;
+            return p;
+        }));
+        assertEquals(2,calls);
     }
 
     @Test public void expandedCropCannotAssignTheOtherPersonsHip()throws Exception{

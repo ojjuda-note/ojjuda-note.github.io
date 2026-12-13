@@ -149,9 +149,9 @@ final class PendingPhotoRecipe {
         Vision vision=null;
         try{
             if(shot.blur||shot.proportions)try{mask=new Vision.Mask(c);}
-            catch(RuntimeException|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait effect unavailable",e);}
+            catch(RuntimeException|LinkageError|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait effect unavailable",e);}
             if(shot.proportions&&mask!=null)try{vision=new Vision(c);}
-            catch(Exception|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
+            catch(Exception|LinkageError|OutOfMemoryError e){Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
             Photo.finishCapture(c,capture,shot.style,shot.light,shot.id,mask,shot.blur,shot.selfieFace,shot.fills,
                     vision,shot.reference,shot.filter,draft,shot.personalRetouch);
         }finally{

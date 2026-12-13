@@ -12,6 +12,7 @@ final class PairPortrait {
 
     // Projected segment/shoulder span outlier fence, tools/fit_pair_arm_guard.py.
     private static final float ARM_LIMIT=1.32f;
+    private static final float MIN_SCORE=.43f;
 
     private final Bitmap image;
     private final int profile,w,h;
@@ -54,9 +55,9 @@ final class PairPortrait {
         int split=end-best/2;
         int mid=Math.round(image.getWidth()*(split/(float)w));
         if(mid<16||image.getWidth()-mid<16)return null;
-        Guide.Pose left=measure(a,0,mid);
+        Guide.Pose left=measure(a,0,mid,0);
         if(left==null)return null;
-        Guide.Pose right=measure(b,mid,image.getWidth());
+        Guide.Pose right=measure(b,mid,image.getWidth(),0);
         if(right==null)return null;
         return combine(a,b,left,right,split,0,1,0);
     }
@@ -75,9 +76,9 @@ final class PairPortrait {
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
-        Guide.Pose left=measure(a,0,end);
+        Guide.Pose left=measure(a,0,end,1);
         if(left==null)return null;
-        Guide.Pose right=measure(b,start,width);
+        Guide.Pose right=measure(b,start,width,-1);
         if(right==null)return null;
         float aspect=width/(float)image.getHeight();
         float[] l=raisedHand(left,a,center,margin,1), r=raisedHand(right,b,center,margin,-1);
@@ -113,25 +114,68 @@ final class PairPortrait {
         return wrist;
     }
 
-    private Guide.Pose measure(RectF box,int start,int end)throws Exception{
-        Bitmap crop=Bitmap.createBitmap(image,start,0,end-start,image.getHeight());
+    private Guide.Pose readPose(int start,int end,int height)throws Exception{
+        Bitmap crop=Bitmap.createBitmap(image,start,0,end-start,height);
         Guide.Pose local;
         try{local=new Guide.Pose(joints.read(crop));}
         finally{crop.recycle();}
         float[][] points=new float[17][3];
         for(int i=0;i<17;i++)if(local.has(i)){
-            points[i][0]=local.p[i][0];
+            points[i][0]=local.p[i][0]*(height/(float)image.getHeight());
             points[i][1]=(start+local.p[i][1]*(end-start))/image.getWidth();
             points[i][2]=local.p[i][2];
         }
-        Guide.Pose p=new Guide.Pose(points);
-        if(!p.has(0)||points[0][2]<.43f||!box.contains(points[0][1],points[0][0]))return null;
-        for(int i=5;i<=12;i++)if(!p.has(i)||points[i][2]<.43f)return null;
+        return new Guide.Pose(points);
+    }
+
+    private Guide.Pose measure(RectF box,int start,int end,int direction)throws Exception{
+        Guide.Pose p=readPose(start,end,image.getHeight());
+        float[][] points=p.p;
+        if(!p.has(0)||points[0][2]<MIN_SCORE||!box.contains(points[0][1],points[0][0]))return null;
+        int weak=-1;
+        for(int i=5;i<=12;i++){
+            if(!p.has(i))return null;
+            if(points[i][2]<MIN_SCORE){
+                if(direction==0||weak!=-1||(i!=9&&i!=10))return null;
+                weak=i;
+            }
+        }
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(points[5],points[6],aspect);
         if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return null;
         for(int i=5;i<=8;i++)if(distance(points[i],points[i+2],aspect)>ARM_LIMIT*span)return null;
+        if(weak>=0&&!confirmOutsideWrist(p,weak,box,start,end,direction,span,aspect))return null;
         return p;
+    }
+
+    // One extra on-device measurement only for a visible but uncertain outside
+    // wrist. Never fill a missing point or accept a raised or crossing forearm.
+    private boolean confirmOutsideWrist(Guide.Pose p,int weak,RectF box,int start,int end,
+                                        int direction,float span,float aspect)throws Exception{
+        int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
+        if(weak!=outer+4||span<.045f||!hanging(p,outer,direction))return false;
+        int height=Math.round(image.getHeight()*.75f);
+        for(int j=5;j<=12;j++)if(p.p[j][0]+.25f*span>=height/(float)image.getHeight())return false;
+        Guide.Pose check=readPose(start,end,height);
+        if(!check.has(0)||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
+                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return false;
+        for(int j=5;j<=12;j++){
+            if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return false;
+        }
+        if(!hanging(check,outer,direction)||check.p[weak][0]<=p.p[outer+2][0]
+                ||(p.mean(1,5,6)-check.p[weak][1])*direction<=0
+                ||distance(check.p[weak],p.p[outer+2],aspect)>ARM_LIMIT*span)return false;
+        // Keep the lower confidence for the extra elbow guard in one().
+        p.p[weak][0]=check.p[weak][0];
+        p.p[weak][1]=check.p[weak][1];
+        return true;
+    }
+
+    private static boolean hanging(Guide.Pose pose,int outer,int direction){
+        float[] shoulder=pose.p[outer],elbow=pose.p[outer+2],wrist=pose.p[outer+4];
+        float axis=pose.mean(1,5,6);
+        return elbow[0]>shoulder[0]&&wrist[0]>elbow[0]&&(axis-elbow[1])*direction>0
+                &&(axis-wrist[1])*direction>0;
     }
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
@@ -143,6 +187,12 @@ final class PairPortrait {
     }
 
     private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap){
+        // Never reshape the side of the body below a rechecked elbow. Keep
+        // the original clearance check all the way to both hips in raisedPair.
+        for(int wrist=9;wrist<=10;wrist++)if(p.p[wrist][2]<MIN_SCORE){
+            bottom=Math.min(bottom,p.p[wrist-2][0]-.15f*box.height());
+            if(bottom-top<.10f)return null;
+        }
         int[] isolated=new int[w*h];
         for(int row=0;row<h;row++){
             int extra=row<top*h?overlap:0;

@@ -1786,9 +1786,9 @@ if(flipKey!=null){
                 recordLatest(s,original,null,jpegAt);
             }
             if((s.blur||s.proportions)&&mask==null)try{mask=new Vision.Mask(this);}
-            catch(RuntimeException|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait effect unavailable",e);}
+            catch(RuntimeException|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait effect unavailable",e);}
             if(s.proportions&&mask!=null&&stillVision==null)try{stillVision=new Vision(this);}
-            catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
+            catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
             EditDraft draft=null;
             if(s.chooseEdits)try{draft=EditDraft.create(this,captureId);}
             catch(java.io.IOException failure){android.util.Log.w("OjjudaFocus","Optional edit workspace unavailable",failure);}

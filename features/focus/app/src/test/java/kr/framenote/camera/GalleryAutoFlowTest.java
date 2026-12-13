@@ -41,6 +41,11 @@ public class GalleryAutoFlowTest {
         }
         assertEquals(count,grid.getCount());
     }
+    private static String photoAt(GridView grid,int position){
+        // The thumbnail tag holds a cancellation signal while an image is loading.
+        Uri uri=ReflectionHelpers.getField(grid.getAdapter().getItem(position),"uri");
+        return uri.toString();
+    }
     private static TextView button(FocusGalleryActivity gallery,String field){return ReflectionHelpers.getField(gallery,field);}
     private static TextView label(View view,String text){
         if(view instanceof TextView && text.contentEquals(((TextView)view).getText()))return (TextView)view;
@@ -106,8 +111,7 @@ public class GalleryAutoFlowTest {
             button(gallery,"quickAction").performClick();
             Intent tone=next(gallery,"tone");
             assertFalse(tone.getBooleanExtra("batch",true));
-            View second=grid.getAdapter().getView(1,null,grid),first=grid.getAdapter().getView(0,null,grid);
-            String[] expected={(String)((ViewGroup)second).getChildAt(0).getTag(),(String)((ViewGroup)first).getChildAt(0).getTag()};
+            String[] expected={photoAt(grid,1),photoAt(grid,0)};
             assertEquals(Arrays.asList(expected),tone.getStringArrayListExtra("photos"));
             assertEquals(Arrays.asList(expected),batch.getStringArrayListExtra("photos"));
             button(gallery,"more").performClick();
@@ -126,8 +130,7 @@ public class GalleryAutoFlowTest {
             GridView grid=ReflectionHelpers.getField(gallery,"grid");
             gallery.onBackPressed();button(gallery,"selectButton").performClick();
             grid.performItemClick(null,1,1);grid.performItemClick(null,0,0);
-            String first=(String)((ViewGroup)grid.getAdapter().getView(1,null,grid)).getChildAt(0).getTag();
-            String second=(String)((ViewGroup)grid.getAdapter().getView(0,null,grid)).getChildAt(0).getTag();
+            String first=photoAt(grid,1),second=photoAt(grid,0);
             gallery.onNewIntent(new Intent().putExtra("section","AI편집"));
             assertNull(shadowOf(gallery).getNextStartedActivity());
             assertEquals("갤러리",button(gallery,"title").getText());

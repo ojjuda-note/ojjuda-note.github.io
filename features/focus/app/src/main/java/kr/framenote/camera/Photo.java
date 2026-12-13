@@ -539,7 +539,7 @@ final class Photo {
                             localChange=true;reducedMask=ReviewGeometry.mask(alpha);
                         }
                     }
-                }catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Background softening unavailable",e);}
+                }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Background softening unavailable",e);}
                 finally{if(alpha!=null)alpha.recycle();}
             }
             if(out!=raw){raw.recycle();raw=null;}
@@ -552,7 +552,7 @@ final class Photo {
                     int knownFaces=facePlan==null?0:facePlan.faces.size();
                     if(knownFaces<=2)body=stillVision.portraitProportionPlan(out,mask,Selfie.groupPose(id)||knownFaces==2);
                     proportions=body!=null&&body.apply(out);
-                }catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
+                }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
             }
             boolean faceChange=false;
             if(facePlan!=null){
