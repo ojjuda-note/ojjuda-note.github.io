@@ -1,27 +1,27 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261213-menu2'
+ const revision='20261213-party1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
   onecard:'2.8.5',
-  croc:'1.10.1',
-  liar:'1.12.1',
-  king:'1.17.1',
-  minority:'1.16.1',
-  mission:'1.12.1',
-  bottle:'1.10.1',
-  bomb:'1.12.1',
-  stopwatch:'1.10.1',
-  truth:'1.18.1',
-  initial:'1.11.1',
-  fingers:'1.15.1',
-  imagevote:'1.15.1',
-  secretcount:'1.7.1',
-  updown:'1.10.1',
-  partyroulette:'1.11.1',
-  drinking:'1.32.0',
+  croc:'1.10.2',
+  liar:'1.12.2',
+  king:'1.17.2',
+  minority:'1.16.2',
+  mission:'1.12.2',
+  bottle:'1.10.2',
+  bomb:'1.12.2',
+  stopwatch:'1.10.2',
+  truth:'1.18.2',
+  initial:'1.11.2',
+  fingers:'1.15.2',
+  imagevote:'1.15.2',
+  secretcount:'1.7.2',
+  updown:'1.10.2',
+  partyroulette:'1.11.2',
+  drinking:'1.32.1',
   shapematch:'1.8.1',
   group:'1.2.4',
   chacha_rush:'1.5.3',

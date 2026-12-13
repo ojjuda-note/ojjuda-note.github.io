@@ -7,7 +7,7 @@
   "/admin/pajang-moderation.js?v=20261201-admin-integration1",
   "/admin/connections.js?v=20261022-entry1","/admin/accounts.js?v=20261205-agit-guardian1",
   "/admin/activity.js?v=20261201-question-delete1","/admin/photo-stages.js?v=20261006-photo1",
-  "/admin/drinking-prompts.js?v=20261211-admin-reliability1",
+  "/admin/drinking-prompts.js?v=20261213-party1",
   "/admin/fortune-purchases.js?v=20261113-biorhythm-paid1",
   "/admin/groups.js?v=20261211-admin-reliability1","/admin/asset-library.js?v=20261211-admin-reliability1",
   "/note/operations.js?v=20261119-question-admin1",

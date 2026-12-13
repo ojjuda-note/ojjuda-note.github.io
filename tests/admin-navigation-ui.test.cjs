@@ -68,7 +68,7 @@ test('all Agit administrator menu tabs open their dedicated workspace', async t 
     items.map(item => ({area:item.dataset.area, tab:item.dataset.v})));
   const headings = {
     messages:'쪽지 관리', groups:'그룹 관리', 'photo-stages':'포토땅따먹기 사진 검토',
-    'drinking-prompts':'술게임 질문·단어 관리', 'fortune-purchases':'운세·리듬 구매내역',
+    'drinking-prompts':'파티게임 질문·단어 관리', 'fortune-purchases':'운세·리듬 구매내역',
     overview:'운영 요약', errors:'오류 현황', settings:'첫 방문·무료 충전 설정', words:'금칙어'
   };
   assert.ok(routes.length >= 20);

@@ -241,7 +241,7 @@ function navigation(inGame){
   const back=$('#local-back');
   back.href=inGame?'#menu':'/world.html?tab=arcade';
   back.dataset.drinkingBack=inGame?'games':'arcade';
-  back.querySelector('[data-local-back-label]').textContent=inGame?'술게임으로':'오락실로';
+  back.querySelector('[data-local-back-label]').textContent=inGame?'파티게임으로':'오락실로';
   $('.mode-back').hidden=inGame;
 }
 function renderMenu(){
@@ -251,7 +251,7 @@ function renderMenu(){
   const roster='<section class="main-roster" aria-label="함께할 참가자"><div><h2>참가자 <b>'+players.length+'명</b></h2>'+
     '<p>'+preview+'</p><p id="roster-feedback" role="status"></p></div>'+btn('참가자 설정','people','quiet')+'</section>';
   const count=cards().length;
-  app.innerHTML='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="art/hero-small.webp"><img src="art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>술게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 술게임 · 테스트판</footer>';
+  app.innerHTML='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="art/hero-small.webp"><img src="art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>파티게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 파티게임 · 테스트판</footer>';
   app.querySelector('.games').replaceChildren(...cards().map(g=>{
     const tile=window.DrinkingTableView.card(g);
     tile.dataset.action='open';tile.dataset.value=g.id;

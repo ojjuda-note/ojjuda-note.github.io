@@ -22,7 +22,7 @@ const APP_META: Record<string, { name: string; url: string; icon: string }> = {
 };
 
 const KIND_COPY: Record<string, { title?: string; body: string; defaultApp: string }> = {
-  drinking_invite: { body: '친구가 술게임방에 초대했어요.', defaultApp: 'agit' },
+  drinking_invite: { body: '친구가 파티게임방에 초대했어요.', defaultApp: 'agit' },
   visit_gift: { body: '새 방문 선물이 도착했어요.', defaultApp: 'agit' },
   group_invite: { body: '그룹 초대가 도착했어요.', defaultApp: 'agit' },
   daily_update: { body: '오쭈다에 변경된 내용이 있어요.', defaultApp: 'agit' },

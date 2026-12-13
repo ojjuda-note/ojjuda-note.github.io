@@ -33,7 +33,7 @@
     exposed = false; content.hidden = true; gate.hidden = false;
     document.title = '오쭈다';
     gate.dataset.state = code;
-    message.textContent = titles[code] || '술집 들어가는 중';
+    message.textContent = titles[code] || '파티 입장하는 중';
     login.hidden = code !== 'login';
     retry.hidden = code === 'pending';
     clearTimeout(timer);
@@ -81,7 +81,7 @@
     const entry=document.createElement('div');
     entry.id='pub-entry';
     entry.setAttribute('role','status');
-    entry.textContent='술집 들어가는 중';
+    entry.textContent='파티 입장하는 중';
     content.append(entry);
   }
   function hideEntry(){document.getElementById('pub-entry')?.remove();}
