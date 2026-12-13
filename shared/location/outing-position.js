@@ -1,4 +1,4 @@
-/* Each directory measures in its own window. Only authentication can come from a parent. */
+/* Each feature owns its request, user preference and cleanup. No cross-feature position cache. */
 (function(surface){
   'use strict';
   if(surface.OjjudaOutingPosition)return;
@@ -72,8 +72,27 @@
     })().catch(error=>{ready=null;throw error;});
     return ready;
   }
+  function androidVersion(){
+    try{
+      const value=surface.sessionStorage.getItem('ojjuda:agit:settings-link');
+      return value==='2'?2:value==='1'?1:0;
+    }catch{return 0;}
+  }
+  function sensor(){
+    // Android resolves delegation against the requesting document URL.
+    // The installed shell owns /agit/, not the public directory addresses.
+    // Use only the OS API, never a parent feature's permission or stored fix.
+    try{
+      if(androidVersion()===2 && surface.top!==surface &&
+         surface.top.location.origin===surface.location.origin &&
+         surface.top.location.pathname==='/agit/app.html' &&
+         surface.document.featurePolicy?.allowsFeature('geolocation')!==false)
+        return surface.top.navigator.geolocation;
+    }catch{}
+    return surface.navigator.geolocation;
+  }
   function directoryFix(signal,authorize,progress){
-    const geo=surface.navigator.geolocation;
+    const geo=sensor();
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
     return new Promise((resolve,reject)=>{
       let done=false,precise=false,best=null,watch=null,deadline,grace,slow;
@@ -162,6 +181,7 @@
     check();
     if(!service)throw failure('unavailable');
     const reuse=['restaurants','date','festival'].includes(service.app);
+    const direct=interactive&&(reuse||service.app==='doori');
     function current({data,error}){
       check();
       if(error)throw failure('account');
@@ -215,7 +235,7 @@
         {enableHighAccuracy:false,timeout:6000,maximumAge:0});
       });
     }
-    if(interactive && reuse){
+    if(direct){
       // Preserve the first usable device fix while asking for a better one.
       // This directory-only read never publishes a coarse fix to shared storage.
       const authorize=async retry=>{
@@ -283,6 +303,10 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
+    if(code==='denied'||code===1){
+      if(androidVersion()===1)return '현재 아지트에서 위치 요청을 완료하지 못했어요. 앱을 업데이트해 주세요.';
+      if(androidVersion()===2)return '아지트의 위치 권한을 확인해 주세요.';
+    }
     return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
       code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
@@ -291,7 +315,7 @@
   }
   // Direct guest requests only. Managed accounts use the authorized reader above.
   function device(interactive,active){
-    const geo=surface.navigator.geolocation;
+    const geo=sensor();
     if(!geo)return geo;
     return {getCurrentPosition(success,fail,options){
       let precise=false,done=false;
@@ -330,14 +354,16 @@
       ? '대략적 위치(오차 약 '+(accuracy/1000).toFixed(1)+'km)에서 ' : '내 위치에서 ';
     line.textContent=!active?'':distance?origin+distance+' · '+name:'내 위치 확인 완료 · 이 조건에 거리 표시 가능한 곳이 없어요.';
   }
-  // The Android activity can only request the system switch, not permission to read a fix.
+  // A user action opens Agit's own foreground permission activity.
   function settingsLink(container,error,retry){
+    if(!container)return;
     container.querySelector('[data-phone-location]')?.remove();
-    if(!['timeout','unavailable',2,3].includes(error?.code))return;
-    try{if(surface.sessionStorage.getItem('ojjuda:agit:settings-link')!=='1')return;}catch{return;}
+    const version=androidVersion();
+    const denied=error?.code==='denied'||error?.code===1;
+    if(!version||(denied?version!==2:!['timeout','unavailable',2,3].includes(error?.code)))return;
     const link=surface.document.createElement('a');
     link.dataset.phoneLocation='1';
-    link.textContent='휴대폰 위치 켜기';
+    link.textContent=version===2?'아지트 위치 설정':'휴대폰 위치 켜기';
     link.href='intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
     link.addEventListener('click',()=>{
       let left=false;
@@ -358,5 +384,5 @@
     },{once:true});
     container.append(link);
   }
-  surface.OjjudaOutingPosition=Object.freeze({settingsLink,nearest,device,read,hasContext,subscribe,message});
+  surface.OjjudaOutingPosition=Object.freeze({androidVersion,settingsLink,nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

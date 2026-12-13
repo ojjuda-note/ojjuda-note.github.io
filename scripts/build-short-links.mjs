@@ -55,6 +55,17 @@ export function buildShortLinks(directory, catalog = JSON.parse(fs.readFileSync(
     }
     fs.writeFileSync(output, redirectPage(target, label));
   }
+  // Agit is the only Android app that handles /agit/. Serve the actual shell
+  // under that scope so delegated location requests resolve to Agit.
+  const world = path.join(directory, 'world.html');
+  if (seen.has('agit') && fs.existsSync(world)) {
+    const html = fs.readFileSync(world, 'utf8');
+    const entry = path.join(directory, 'agit', 'app.html');
+    if (fs.existsSync(entry) && !fs.readFileSync(entry,'utf8').includes('<!-- Agit Android entry -->'))
+      throw Error('Refusing to overwrite an unrelated Android entry');
+    if (html.includes('<head>')) fs.writeFileSync(entry, html.replace('<head>',
+      '<head>\n<!-- Agit Android entry --><base href="/">'));
+  }
   return catalog.routes.length;
 }
 

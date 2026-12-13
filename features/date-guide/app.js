@@ -113,7 +113,7 @@
   }
   async function locateUser({intent = 'sort',force = false} = {}) {
     const interactive = intent !== 'passive';
-    if(interactive && state.position && window.OjjudaOutingPosition?.hasContext())force=true;
+    if(interactive && window.OjjudaOutingPosition?.hasContext())force=true;
     if (locationController) {
       if (!interactive) return;
       if (intent === locationIntent) { cancelLocation(true); return; }

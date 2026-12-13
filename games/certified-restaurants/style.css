@@ -34,23 +34,10 @@ svg { display: block; flex-shrink: 0; }
 .restaurant-location-access::backdrop { background: rgb(25 37 28 / 42%); }
 .restaurant-location-access h2 { font-size: 18px; margin: 0; }
 .restaurant-location-access p { margin: 10px 0 16px; color: #485248; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
-.restaurant-location-access geolocation {
-  display: inline-block; padding: 11px 16px; font: 600 15px system-ui, sans-serif;
-  color: #fff; background-color: #344630; border: 1px solid #344630; border-radius: 10px;
-}
 .restaurant-location-access button { display: block; width: 100%; min-height: 44px; margin: 6px auto 0; color: var(--muted); }
-.restaurant-location-access .restaurant-location-help {
-  margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--line);
-  font-size: 13px; line-height: 1.55;
-}
-.restaurant-location-access .restaurant-open-browser {
-  display: flex; align-items: center; justify-content: center; min-height: 46px;
-  padding: 8px 12px; border-radius: 10px; background: #e9f0e4; color: #233e2d;
-  font-size: 15px; font-weight: 700; text-decoration: none;
-}
-.restaurant-location-hint {
-  margin: 10px 0 0; padding: 10px 12px; border-radius: 9px; background: #e9f0e4;
-  color: #233e2d; font-size: 14px; line-height: 1.5; word-break: keep-all;
+.restaurant-location-access a[data-phone-location] {
+  display: block; padding: 13px 12px; text-align: center; background: #274b37;
+  color: white; text-decoration: none; border-radius: 10px; font-weight: 700;
 }
 .restaurant-location-feedback {
   position: absolute; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 710;

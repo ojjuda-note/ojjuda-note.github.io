@@ -75,7 +75,11 @@ test('generated entry pages preserve canonical destinations and work without scr
       fs.writeFileSync(file, route.publishEntry ? read('features/pajang/index.html') : '<!doctype html><title>Destination fixture</title>');
       for (const name of route.redirectFiles ?? []) fs.writeFileSync(path.join(path.dirname(file), name), '<!doctype html><title>Member destination fixture</title>');
     }
+    fs.writeFileSync(path.join(directory,'world.html'),read('world.html'));
     assert.equal(buildShortLinks(directory, catalog), routes.size);
+    const installed=fs.readFileSync(path.join(directory,'agit/app.html'),'utf8');
+    assert.equal(installed.replace('\n<!-- Agit Android entry --><base href="/">',''),read('world.html'));
+    assert.match(installed,/agit_location_settings/);
     assert.equal(buildShortLinks(directory, catalog), routes.size, 'repeat builds are safe');
     for (const {slug} of catalog.routes) {
       const output = fs.readFileSync(path.join(directory, slug, 'index.html'), 'utf8');
