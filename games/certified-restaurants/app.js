@@ -1101,7 +1101,7 @@
     dialog.setAttribute('aria-labelledby', 'restaurant-location-title');
     const title = el('h2', '', '내 위치로 맛집 찾기');
     title.id = 'restaurant-location-title';
-    const message = el('p', '', '위치가 차단되어 있어요. 아래에서 허용하면 내 주변 맛집을 보여드려요.');
+    const message = el('p', '', '위치 사용을 누른 뒤 권한 창에서 허용을 선택해 주세요.');
     const close = el('button', '', '닫기');
     close.type = 'button';
     close.addEventListener('click', closeLocationAccess);
@@ -1114,8 +1114,17 @@
       requestLocation({centerMap, openList, recovering:true});
     };
     resumeAccess = resume;
+    const android = /Android/i.test(navigator.userAgent);
+    const canOpenBrowser = embedded && android && location.hostname === 'ojjuda.kr';
+    const instructions = el('p', 'restaurant-location-help', canOpenBrowser
+      ? '권한 창이 안 뜨면 Chrome에서 맛집을 열고 ‘내 주변’을 눌러 주세요.'
+      : '권한 창이 안 뜨면 브라우저의 사이트 설정에서 오쭈다 위치 권한을 확인해 주세요.');
     const help = () => {
-      message.textContent = 'Chrome 설정 → 사이트 설정 → 위치에서 ojjuda.kr을 허용한 뒤 맛집으로 돌아와 주세요.';
+      message.textContent = canOpenBrowser ? '앱에서 위치 권한을 요청하지 못했어요.'
+        : '이 사이트의 위치 권한을 확인해 주세요.';
+      if (!canOpenBrowser) instructions.textContent = android
+        ? 'Chrome 설정 → 사이트 설정 → 위치에서 ojjuda.kr을 허용한 뒤 맛집으로 돌아와 주세요.'
+        : '브라우저의 사이트 설정에서 위치를 허용한 뒤 맛집으로 돌아와 주세요.';
     };
     if ('HTMLGeolocationElement' in window) {
       // A real browser control lets the user revisit a site-level block. Only
@@ -1129,16 +1138,33 @@
         if (grant.position && grant.permissionStatus === 'granted') resume();
         else if (grant.error) help();
       });
+      grant.addEventListener('promptdismiss', help);
       dialog.append(grant);
       const validate = () => {
-        if (grant.isValid === false) setTimeout(() => {
-          if (!current() || grant.isValid !== false) return;
+        setTimeout(() => {
+          if (!current() || !grant.isConnected) return;
+          const box = grant.getBoundingClientRect();
+          if (grant.isValid !== false && box.width && box.height) return;
+          grant.remove();
           help();
         }, 1300);
       };
       grant.addEventListener('validationstatuschange', validate);
       requestAnimationFrame(validate);
     } else help();
+    // A valid-looking permission element in a TWA can silently ignore a tap.
+    // Offer an independent browser entry even when isValid reports true.
+    dialog.append(instructions);
+    if (canOpenBrowser) {
+      const link = el('a', 'restaurant-open-browser', 'Chrome에서 맛집 열기');
+      const url = 'https://ojjuda.kr/games/certified-restaurants/?location-help=1';
+      link.href = 'intent://' + url.slice('https://'.length) +
+        '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      link.addEventListener('click', () => {
+        instructions.textContent = 'Chrome에서 ‘내 주변’을 누르고 위치를 허용해 주세요. 앱으로 돌아오면 권한을 다시 확인해요.';
+      });
+      dialog.append(link);
+    }
     dialog.append(close);
     document.body.append(dialog);
     dialog.showModal();
@@ -1297,6 +1323,15 @@
     if (interrupted) setLocationStatus(window.OjjudaOutingPosition.message({code:reason}));
   });
   readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
+  if (!embedded && entryParams.get('location-help') === '1') {
+    const hint = el('p', 'restaurant-location-hint', '‘내 주변’을 누른 뒤 위치 권한을 허용해 주세요.');
+    $('location-bar').before(hint);
+    $('nearby').addEventListener('click', () => hint.remove(), {once:true});
+    mapLocate?.addEventListener('click', () => hint.remove(), {once:true});
+    navigator.permissions?.query({name:'geolocation'}).then(status => {
+      if (status.state === 'granted') hint.remove();
+    }).catch(() => {});
+  }
   $('guide-recommended').hidden = !memberRecommendations;
   if (!embedded) { $('member-directory').href = memberUrl(); $('member-directory').hidden = false; }
   if (fromTogether) {
