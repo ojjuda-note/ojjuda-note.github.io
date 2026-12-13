@@ -40,7 +40,7 @@ test('Two Pajang views reuse their own app’s recent fix and off/on choice with
   const otherView=page(),pajang=page();
   const first=await otherView.read();assert.equal(otherView.state.calls,1);
   assert.equal((await pajang.read()).latitude,first.latitude);assert.equal(pajang.state.calls,0,'a sibling frame shares the in-memory fix');
-  const persisted=JSON.parse(sessions.get('ojjuda:gps:v1:pajang:cell:member'));
+  const persisted=JSON.parse(sessions.get('ojjuda:gps:v1:pajang:fix2:member'));
   assert.equal(persisted.latitude,37.57);assert.equal(persisted.longitude,126.98);
   assert.equal(persisted.accuracy,830,'the rounded point includes its added uncertainty');
   const afterNavigation=page('member',{location:{origin:'https://ojjuda.test'}});
@@ -59,10 +59,10 @@ test('Two Pajang views reuse their own app’s recent fix and off/on choice with
   const other=page('another-member');assert.equal((await other.pref()).enabled,true);await other.read();assert.equal(other.state.calls,1);
   await pajang.set(true);pajang.state.mode='ok';await pajang.read({fresh:true});
   pajang.state.permission='denied';pajang.state.mode='deny';
-  await assert.rejects(pajang.read(),{code:'denied'});assert.equal(sessions.has('ojjuda:gps:v1:pajang:cell:member'),false,'revoking browser permission clears the cache');
+  await assert.rejects(pajang.read(),{code:'denied'});assert.equal(sessions.has('ojjuda:gps:v1:pajang:fix2:member'),false,'revoking browser permission clears the cache');
   pajang.state.permission='granted';pajang.state.mode='ok';await pajang.read({fresh:true});
   host.__ojjudaLocationMemory.clear();
-  const old=JSON.parse(sessions.get('ojjuda:gps:v1:pajang:cell:member'));old.capturedAt=Date.now()-120001;sessions.set('ojjuda:gps:v1:pajang:cell:member',JSON.stringify(old));
+  const old=JSON.parse(sessions.get('ojjuda:gps:v1:pajang:fix2:member'));old.capturedAt=Date.now()-120001;sessions.set('ojjuda:gps:v1:pajang:fix2:member',JSON.stringify(old));
   const expired=page('member',{location:{origin:'https://ojjuda.test'}});await expired.read({coarseCache:true});assert.equal(expired.state.calls,1,'expired cells require a fresh fix');
 });
 
@@ -85,4 +85,26 @@ test('Automatic GPS settles even when the device never calls either callback',as
   await assert.rejects(pending,{code:'timeout'});
   assert.equal(cleared,true);
   late({coords:{latitude:37.5,longitude:127,accuracy:20},timestamp:Date.now()});
+});
+
+test('reconnect drops only this app’s old fixes, keeps consent and cancels abandoned reads',async()=>{
+  const previous=new Map([['ojjuda:gps:v1:park:cell:m','past'],['ojjuda:gps:v1:pajang:cell:m','other']]);
+  const device=new Map([['ojjuda.park.last-fix:m','past'],['ojjuda.park.location-enabled:m','off']]);
+  const store=map=>({...storage(map),get length(){return map.size;},key:i=>[...map.keys()][i]});
+  const events=new EventTarget(),calls=[];
+  const context=vm.createContext({location:{pathname:'/park/'},sessionStorage:store(previous),localStorage:store(device),
+    addEventListener:events.addEventListener.bind(events),DOMException,document:new EventTarget(),setTimeout,clearTimeout,
+    navigator:{geolocation:{getCurrentPosition(ok,fail,options){calls.push({ok,options});}}}});
+  vm.runInContext(source,context);
+  assert.deepEqual([...previous],[['ojjuda:gps:v1:pajang:cell:m','other']]);
+  assert.deepEqual([...device],[['ojjuda.park.location-enabled:m','off']]);
+  const read=()=>context.OjjudaLocation.readGuestPosition({lowPowerOnly:true});
+  const pending=read();await settle();
+  events.dispatchEvent(new Event('pagehide'));
+  await assert.rejects(pending,{name:'AbortError'});
+  const fresh=read();await settle();
+  const fix=latitude=>({coords:{latitude,longitude:127,accuracy:12},timestamp:Date.now()});
+  calls[0].ok(fix(37));calls[1].ok(fix(35));
+  assert.equal((await fresh).latitude,35);
+  assert.equal(calls[1].options.maximumAge,0);
 });

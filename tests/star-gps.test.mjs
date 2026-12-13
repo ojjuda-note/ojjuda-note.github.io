@@ -37,7 +37,7 @@ test('live Star data is retired on revocation, and enabling again demands a new 
  await s.bind();
  assert.equal(s.calls[0].options.maximumAge,0);
  await s.calls[0].ok(fix);
- assert.deepEqual(s.changes.at(-1),{live:true,lat:35.11,lon:129.05});
+ assert.deepEqual(s.changes.at(-1),{live:true,lat:35.11,lon:129.05,height:0});
  s.set('denied');
  assert.deepEqual(s.changes.at(-1),fallback);
  s.set('granted');s.set('prompt');
@@ -48,6 +48,17 @@ test('live Star data is retired on revocation, and enabling again demands a new 
  await s.calls[2].ok(fix);
  assert.equal(s.changes.at(-1).live,true);
  assert.deepEqual([...s.cache],[['ojjuda:gps:v1:pajang:cell:test','other']]);
+});
+test('Star keeps only reliable GPS altitude and clears it with the location grant',async t=>{
+ const s=await fixture(t);
+ const {request}=await s.bind();
+ for(const [altitudeAccuracy,height] of [[100,125],[101,0],[-1,0],[null,0],[10,125]]){
+  if(s.changes.length)request();
+  await s.calls.at(-1).ok({coords:{...fix.coords,altitude:125,altitudeAccuracy}});
+  assert.deepEqual(s.changes.at(-1),{live:true,lat:35.11,lon:129.05,height});
+ }
+ s.set('denied');
+ assert.deepEqual(s.changes.at(-1),fallback);
 });
 test('cached visits and incoming callbacks cannot override a denied permission',async t=>{
  const s=await fixture(t,'denied');
@@ -104,7 +115,8 @@ test('map and stories load the same version of the Star GPS module',()=>{
  for(const file of ['index.html','stories.html'])assert.ok(source(file).includes('./location-access.css?v='+version));
  for(const [file,deps] of Object.entries({
   'stories.html':['navigation'],'navigation.js':['app','story-hub'],'story-hub.js':['gallery-page','stories-page'],
-  'app.js':['photos','sky-location','location-access'],'gallery-page.js':['sky-location','location-access'],'location-access.js':['sky-location'],'stories-page.js':['sky-location','photos']
+  'app.js':['photos','sky-location','location-access','star-entry'],'gallery-page.js':['sky-location','location-access'],'location-access.js':['sky-location'],'stories-page.js':['sky-location','photos','star-entry'],
+  'photos.js':['sky-location'],'star-entry.js':['sky-location']
  })){
   for(const dep of deps)assert.ok(source(file).includes('./'+dep+'.js?v='+version),file+' -> '+dep);
  }
@@ -199,6 +211,20 @@ test('a silent automatic Star fix releases the button and ignores late coordinat
  route.request();
  await s.calls[0].ok(fix);
  assert.equal(s.changes.length,0);
+ await s.calls[1].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+});
+
+test('manual Star reconnect releases a silent device and ignores the prior fix',async t=>{
+ const s=await fixture(t,null);
+ t.mock.timers.enable({apis:['setTimeout']});
+ const route=await s.bind();
+ route.request();
+ t.mock.timers.tick(15000);
+ assert.deepEqual(s.errors,['unavailable']);
+ route.request();
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.filter(x=>x.live).length,0);
  await s.calls[1].ok(fix);
  assert.equal(s.changes.at(-1).live,true);
 });

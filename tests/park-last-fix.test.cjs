@@ -8,7 +8,7 @@ const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../shared/location/location.js'),'utf8');
 const settle=()=>new Promise(setImmediate);
 const storage=map=>({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)});
-const fixKey=owner=>`ojjuda.park.last-fix:${owner}`;
+const fixKey=owner=>`ojjuda.park.last-fix-v2:${owner}`;
 
 function page(local,{owner='member',pathname='/park/'}={}){
   const state={calls:0,lat:36.3501,lon:127.4311};

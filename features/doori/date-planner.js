@@ -759,16 +759,20 @@
   function setStatus(message) {
     const target=page.querySelector('#dooriDateStatus');if(target)target.textContent=message;
   }
+  let locating=null;
   async function nearby() {
     if(busy||document.hidden)return;
     options=readForm();const ctx=syncContext(),ticket=epoch,requestedOptions=JSON.stringify(options);
     setStatus('현재 위치를 확인하고 있어요.');
-    if(!navigator.geolocation)return setStatus('이 브라우저에서는 위치를 확인할 수 없어요. 지역을 직접 선택해 주세요.');
+    if(!navigator.geolocation)return setStatus('위치를 확인할 수 없어요. 지역을 직접 선택해 주세요.');
+    locating?.abort();
+    const request=locating=new AbortController();
     try {
       const shared=window.OjjudaOutingPosition;
-      const measured=shared?.hasContext()?await shared.read({interactive:true}):null;
-      const result=measured||await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:60000}));
-      await loadData();if(document.hidden||!currentContext(ctx,ticket)||JSON.stringify(readForm())!==requestedOptions)return;
+      const measured=shared?.hasContext()?await shared.read({interactive:true,force:true,signal:request.signal}):null;
+      const result=measured||await new Promise((resolve,reject)=>(shared?.device?.(true,()=>currentContext(ctx,ticket))||navigator.geolocation).getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:0}));
+      if(request.signal.aborted)return;
+      await loadData();if(request.signal.aborted||document.hidden||!currentContext(ctx,ticket)||JSON.stringify(readForm())!==requestedOptions)return;
       const origin={lat:result.coords.latitude,lng:result.coords.longitude};
       if(!validPoint(origin))return setStatus('국내 지역을 선택해 주세요.');
       const candidate=places.filter(validPoint).sort((a,b)=>model.distanceKm(origin,a)-model.distanceKm(origin,b))[0];
@@ -777,7 +781,12 @@
       delete options.originLabel;
       if(guideSelection?.kind==='drive')clearGuideRequest(false);
       courses=[];outdated=false;lastError='현재 위치를 기준으로 코스를 만들 수 있어요.';paintPlanner(true);
-    } catch(error) {if(currentContext(ctx,ticket))setStatus(window.OjjudaOutingPosition?.message(error) || (error.code===1?'위치 권한이 꺼져 있어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.'));}
+    } catch(error) {
+      if(request.signal.aborted||!currentContext(ctx,ticket)||document.hidden)return;
+      const location=window.OjjudaOutingPosition;
+      setStatus(location?.message(error)||'위치를 확인하지 못했어요. 다시 시도해 주세요.');
+      location?.settingsLink?.(page.querySelector('#dooriDateStatus'),error,()=>{if(currentContext(ctx,ticket))void nearby();});
+    } finally {if(locating===request)locating=null;}
   }
   async function staySearch(replacement=null) {
     if(busy||replacement&&!replacementCurrent(replacement))return;

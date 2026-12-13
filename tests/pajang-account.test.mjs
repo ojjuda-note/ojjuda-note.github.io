@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import test from 'node:test';
@@ -433,7 +434,7 @@ test('the real settings component checks Auth UID while keeping a distinct Pajan
   const featureRequire=createRequire(new URL('../features/pajang/package.json',import.meta.url));
   const {JSDOM}=require('jsdom');
   const {build}=featureRequire('esbuild');
-  const built=await build({entryPoints:[new URL('../features/pajang/src/app/account-settings.tsx',import.meta.url).pathname],
+  const built=await build({entryPoints:[fileURLToPath(new URL('../features/pajang/src/app/account-settings.tsx',import.meta.url))],
     bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime']});
   const dom=new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/features/pajang/station.html?tab=profile'});
   const f=adminFixture(t);

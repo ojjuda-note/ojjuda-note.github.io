@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-14",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -18310,17 +18310,16 @@
       "city": "해운대구",
       "venue": "구남로 및 해운대해수욕장 일원",
       "address": "부산광역시 해운대구 중동 1411-14 구남로 및 해운대해수욕장 일원",
-      "locationStatus": "unmapped",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
+      "lat": 35.15816108762864,
+      "lng": 129.1597463366407,
+      "geoApprox": true,
       "summary": "제13회 해운대빛축제는 딥 다이브 해운대를 주제로 바다와 심해를 표현한 빛 조형물과 미디어아트를 선보인다.",
       "scheduleNote": "11월 28일 해운대해수욕장 점등식 18:00~19:00(불꽃쇼 18:15~18:25). 축제 기간 점등 18:00~23:00, 체험프로그램 18:00~21:00.",
       "priceNote": "무료",
       "accessNote": "구간별 운영 및 교통 통제는 방문 전 공식 안내 확인.",
       "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6503&menuCd=DOM_000000204012000000",
       "sourceName": "부산광역시 비짓부산",
-      "sourceCheckedAt": "2026-12-13",
+      "sourceCheckedAt": "2026-12-14",
       "tags": [
         "빛축제",
         "겨울축제",
@@ -24429,12 +24428,11 @@
     {
       "category": "local",
       "section": "festival",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.5144962721903,
+      "lng": 127.657393002485,
+      "geoApprox": true,
       "status": "scheduled",
-      "sourceCheckedAt": "2026-12-13",
+      "sourceCheckedAt": "2026-12-14",
       "id": "yangpyeong-ice-smelt-trout-festival-202627",
       "title": "2026~2027 양평빙송어축제",
       "start": "2026-12-05",
@@ -24456,7 +24454,8 @@
       ],
       "verificationSources": [
         "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=ee90ecd1-8a54-4858-ac6d-b95e7f8d113a",
-        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=14&pSeq=12088"
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=14&pSeq=12088",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=ee90ecd1-8a54-4858-ac6d-b95e7f8d113a"
       ]
     },
     {
@@ -26512,20 +26511,20 @@
       "region": "부산",
       "city": "동래구",
       "venue": "온천천 도시철도 동래역 하부~수안초등학교 앞",
-      "address": "부산광역시 동래구 온천천 일원",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "부산 동래구 온천천로 151 (명륜동) 일원",
+      "lat": 35.2059399035993,
+      "lng": 129.079016900369,
+      "geoApprox": true,
       "summary": "바닷속 풍경을 주제로 온천천에 빛 조형물을 전시하는 겨울 축제.",
       "scheduleNote": "매일 17:00~23:00 점등. 12/18 점등 행사.",
-      "priceNote": "공식 안내 확인",
+      "priceNote": "무료",
       "sourceName": "동래구 공식 축제 안내",
       "sourceUrl": "https://www.dongnae.go.kr/tour/index.dongnae?menuCd=DOM_000000403007000000",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-14",
       "status": "scheduled",
       "verificationSources": [
-        "https://www.dongnae.go.kr/board/view.dongnae?boardId=BBS_0000179&dataSid=900838&menuCd=DOM_000001113003001000&startPage=1"
+        "https://www.dongnae.go.kr/board/view.dongnae?boardId=BBS_0000179&dataSid=900838&menuCd=DOM_000001113003001000&startPage=1",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=dc91678e-3dff-402a-986a-7fd5fbfb0743"
       ],
       "tags": [
         "빛축제",
@@ -28642,93 +28641,6 @@
       ]
     },
     {
-      "id": "chilgok-peace-badminton-20261212",
-      "title": "제1회 칠곡군 호국평화배 전국배드민턴대회",
-      "category": "sport",
-      "section": "sports",
-      "sportType": "배드민턴",
-      "start": "2026-12-12",
-      "end": "2026-12-13",
-      "region": "경북",
-      "city": "칠곡군",
-      "venue": "칠곡국민체육센터",
-      "address": "경상북도 칠곡군 왜관읍 석전로7길 58",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "summary": "칠곡군 주최, 칠곡군배드민턴협회 주관 전국 생활체육 대회입니다.",
-      "scheduleNote": "08:00~20:00. 세부 대진은 공식 경기시간표 확인.",
-      "priceNote": "참가비 60,000원. 관람료 공식 안내 확인.",
-      "accessNote": "접수 가능 여부와 일반 관람 조건은 주최 측 확인.",
-      "sourceUrl": "https://sfa.bkplay.kr/tournament/detail.do?tnmtId=3989",
-      "sourceName": "대한배드민턴협회 BKPLAY 대회요강",
-      "sourceCheckedAt": "2026-12-12",
-      "status": "scheduled",
-      "tags": [
-        "배드민턴",
-        "생활체육"
-      ]
-    },
-    {
-      "id": "miryang-gyeongnam-governor-badminton-20261212",
-      "title": "제40회 경상남도지사기 생활체육 전국 배드민턴 대회",
-      "category": "sport",
-      "section": "sports",
-      "sportType": "배드민턴",
-      "start": "2026-12-12",
-      "end": "2026-12-13",
-      "region": "경남",
-      "city": "밀양시",
-      "venue": "밀양시배드민턴경기장",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "summary": "경상남도배드민턴협회 주최·주관 전국 생활체육 대회입니다. 밀양스포츠센터, 밀양문화체육회관, 밀양고등학교, 밀양중학교, 밀성여자중학교, 미리벌초등학교에서도 진행됩니다.",
-      "scheduleNote": "경기별 장소와 시간은 공식 경기시간표 확인.",
-      "priceNote": "참가비 50,000원. 관람료 공식 안내 확인.",
-      "accessNote": "공식 접수기간 11월 18일~12월 8일. 일반 관람 조건은 주최 측 확인.",
-      "sourceUrl": "https://sfa.bkplay.kr/tournament/detail.do?tnmtId=4055&tnmtRound=1",
-      "sourceName": "대한배드민턴협회 BKPLAY 대회요강",
-      "sourceCheckedAt": "2026-12-12",
-      "status": "scheduled",
-      "tags": [
-        "배드민턴",
-        "생활체육"
-      ]
-    },
-    {
-      "id": "busan-haeundae-women-badminton-20261213",
-      "title": "미카즈 배 겸 제17회 부산광역시 해운대구배드민턴협회 여성부 대회",
-      "category": "sport",
-      "section": "sports",
-      "sportType": "배드민턴",
-      "start": "2026-12-13",
-      "end": "2026-12-13",
-      "region": "부산",
-      "city": "기장군",
-      "venue": "기장주경기장",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "summary": "해운대구배드민턴협회 여성부 주최·주관 생활체육 대회입니다.",
-      "scheduleNote": "공식 경기시간표 확인.",
-      "priceNote": "참가비 50,000원. 관람료 공식 안내 확인.",
-      "accessNote": "해운대구 참가 대상 대회. 접수기간 11월 16일~12월 4일. 일반 관람 조건은 주최 측 확인.",
-      "sourceUrl": "https://sfa.bkplay.kr/tournament/detail.do?tnmtId=4054&tnmtRound=1",
-      "sourceName": "대한배드민턴협회 BKPLAY 대회요강",
-      "sourceCheckedAt": "2026-12-12",
-      "status": "scheduled",
-      "tags": [
-        "배드민턴",
-        "생활체육"
-      ]
-    },
-    {
       "id": "gwangju-mayor-badminton-20261219",
       "title": "2026 전남광주통합특별시장기 생활체육 배드민턴대회(광주협회주관)",
       "category": "sport",
@@ -28787,36 +28699,6 @@
       ]
     },
     {
-      "id": "sac-home-alone-in-concert-20261213",
-      "title": "나 홀로 집에 인 콘서트",
-      "category": "local",
-      "section": "performance",
-      "start": "2026-12-13",
-      "end": "2026-12-13",
-      "region": "서울",
-      "city": "서초구",
-      "venue": "예술의전당 콘서트홀",
-      "address": "서울특별시 서초구 남부순환로 2406",
-      "lat": 37.47942,
-      "lng": 127.01318,
-      "geoApprox": true,
-      "summary": "영화 나 홀로 집에와 오케스트라·합창단의 실황 연주를 함께 감상하는 필름 콘서트입니다.",
-      "scheduleNote": "17:00 시작, 관람시간 120분.",
-      "priceNote": "R석 110,000원, S석 90,000원, A석 70,000원, B석 50,000원.",
-      "accessNote": "초등학생 이상 관람. 예매 및 잔여 좌석은 공식 안내 확인.",
-      "sourceUrl": "https://www.sac.or.kr/site/main/show/show_view?SN=80000",
-      "sourceName": "예술의전당 공식 공연 일정",
-      "sourceCheckedAt": "2026-12-13",
-      "verificationSources": [
-        "https://www.sac.or.kr/site/main/welcome/welcome"
-      ],
-      "status": "scheduled",
-      "tags": [
-        "필름 콘서트",
-        "공연"
-      ]
-    },
-    {
       "id": "gwangmyeong-wssa-korea-open-20261219",
       "title": "2026 WSSA 코리아 오픈 전국대회 스태킹리그 (제14회 대한스포츠스태킹협회장배)",
       "category": "sport",
@@ -28843,6 +28725,66 @@
       "tags": [
         "스포츠스태킹",
         "공인대회"
+      ]
+    },
+    {
+      "id": "seoul-ongi-market-202627",
+      "title": "서로잇다 온기마켓",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-11",
+      "end": "2027-01-10",
+      "region": "서울",
+      "city": "종로구",
+      "venue": "의정부지",
+      "address": "서울 종로구 세종로 76-14번지 일원",
+      "lat": 37.5748036513699,
+      "lng": 126.977967142855,
+      "geoApprox": true,
+      "summary": "지역 겨울 과일 등을 만나는 농산물 직거래 장터.",
+      "scheduleNote": "기간 중 금·토·일에만 16:00~21:00 운영. 평일(월~목) 미운영.",
+      "priceNote": "상품 구매 별도. 입장 조건은 공식 안내 확인.",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=998",
+      "sourceName": "서울특별시 공식 축제 안내",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "scheduled",
+      "tags": [
+        "겨울",
+        "마켓",
+        "직거래"
+      ]
+    },
+    {
+      "id": "seoul-plaza-ice-rink-202627",
+      "title": "서울광장 스케이트장 서울 온 아이스",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2027-02-09",
+      "region": "서울",
+      "city": "중구",
+      "venue": "서울광장",
+      "address": "서울 중구 서울시청 앞 서울광장",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "서울광장에서 운영하는 겨울 야외 스케이트장.",
+      "scheduleNote": "일~목 10:00~21:30, 금·토 10:00~다음 날 00:30. 12/24·31은 다음 날 01:00까지.",
+      "priceNote": "1회 1시간 1,000원(스케이트·헬멧 포함). 개장일 무료.",
+      "accessNote": "2020년생 이전 출생자, 발 사이즈 180mm 이상. 온라인 및 현장 예약. 방문 전 공식 안내 확인.",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=355",
+      "sourceName": "서울특별시 공식 축제 안내",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://mediahub.seoul.go.kr/archives/2020215",
+        "https://seoulskate.kr/?redirect=no"
+      ],
+      "tags": [
+        "겨울",
+        "스케이트",
+        "서울광장"
       ]
     }
   ]

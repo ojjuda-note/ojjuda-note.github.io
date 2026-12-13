@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {warmLocationOnAgit} from '../features/home/location-warmup.mjs';
+import {bindAgitLocationChoice} from '../features/home/location-warmup.mjs';
 
 async function pendingLocationFixture({hold=true}={}){
   const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
@@ -45,7 +45,7 @@ test('a recent outing fix avoids GPS and explicit refresh requests a new native 
     const first=await service.read();
     assert.equal(requests.length,1);
     assert.equal(optionsSeen[0].timeout,1800);
-    assert.equal(optionsSeen[0].maximumAge,60000);
+    assert.equal(optionsSeen[0].maximumAge,0);
     assert.equal(calls.permission,1,'the automatic read reuses the permission query');
     assert.equal(calls.preference,1,'the post-GPS lookup uses the recent choice');
     assert.equal(calls.session,2,'one session check before GPS and one after');
@@ -70,7 +70,7 @@ test('outing settings and account events cancel an in-flight refresh and clear t
   for(const code of ['disabled','account','denied','cancelled']){
     const fixture=await pendingLocationFixture();
     const {surface,requests,stored,permission}=fixture;
-    const key='ojjuda:gps:v1:date:cell:member';
+    const key='ojjuda:gps:v1:date:fix2:member';
     stored.set(key,JSON.stringify({latitude:37,longitude:127,accuracy:25,capturedAt:Date.now()}));
     try{
       const pending=surface.OjjudaOutingPosition.read({interactive:true,force:true});
@@ -130,64 +130,23 @@ test('nearby recovery never retries an inaccurate passive fix or bypasses permis
   });
 });
 
-test('Agit warms only the signed-in account and stops on off, logout, hiding or departure',async()=>{
-  const surface=new EventTarget();surface.document=new EventTarget();surface.document.hidden=false;
-  let session={user:{id:'guest',is_anonymous:true}},changed,choice;
-  const reads=[],forgotten=[];let unsubscribed=false;
-  const stored=new Map();
-  surface.sessionStorage={setItem:(key,value)=>stored.set(key,value),removeItem:key=>stored.delete(key)};
-  const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:callback=>{
-    changed=callback;return {data:{subscription:{unsubscribe(){unsubscribed=true;}}}};
+test('Agit home never starts GPS on login, settings change, visibility or Park entry', async()=>{
+  const surface=new EventTarget();surface.document=new EventTarget();
+  let notify, choice, closed=false, reads=0;
+  const db={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:fn=>{
+    notify=fn;return {data:{subscription:{unsubscribe(){closed=true;}}}};
   }}};
-  const service={
-    readPosition:options=>{reads.push(options);return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason)));},
-    subscribe:(_account,callback)=>{choice=callback;return()=>{choice=null;};},
-    forget:account=>forgotten.push(account)
-  };
-  const settle=()=>new Promise(resolve=>setTimeout(resolve,5));
-  const login=async user=>{session=user?{user}:null;changed('SIGNED_IN',session);await settle();};
-  const dispose=warmLocationOnAgit(db,{surface,service});
-  try{
-    await settle();assert.equal(reads.length,0,'anonymous sessions never request GPS');
-    await login({id:'member'});assert.equal(reads.length,1);assert.equal(reads[0].accountId,'member');
-    assert.equal(stored.has('ojjuda:outing-location-session'),false);
-    assert.equal(surface.OjjudaFestivalLocation,undefined);
-    assert.equal(surface.OjjudaOutingLocationReady,undefined);
-    await login({id:'member'});assert.equal(reads.length,1,'token refresh does not start another request');
-    choice({enabled:false,version:1});assert.ok(reads[0].signal.aborted);
-    choice({enabled:true,version:2});assert.equal(reads.length,2);
-    await login({id:'other'});assert.ok(reads[1].signal.aborted);assert.deepEqual(forgotten,['member']);assert.equal(reads[2].accountId,'other');
-    surface.document.hidden=true;surface.document.dispatchEvent(new Event('visibilitychange'));
-    assert.ok(reads[2].signal.aborted);
-    await login(null);assert.deepEqual(forgotten,['member','other']);
-    surface.document.hidden=false;await login({id:'member'});assert.equal(reads.length,4);
-    surface.dispatchEvent(new Event('pagehide'));assert.ok(reads[3].signal.aborted);assert.ok(unsubscribed);
-    await login({id:'later'});assert.equal(reads.length,4);
-  }finally{dispose();}
-});
-
-
-test('opening Park does not warm GPS before cards are available', async()=>{
-  const surface=new EventTarget();
-  surface.document=new EventTarget();surface.document.hidden=false;
-  surface.location={search:'?place=park'};
-  const reads=[];
-  const db={auth:{
-    getSession:async()=>({data:{session:{user:{id:'member'}}}}),
-    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
-  }};
-  const service={readPosition:options=>{reads.push(options);return new Promise(()=>{});},
-    subscribe:()=>()=>{},forget(){}};
-  const dispose=warmLocationOnAgit(db,{surface,service});
-  const settle=()=>new Promise(resolve=>setTimeout(resolve,5));
-  try{
-    await settle();
-    assert.equal(reads.length,0,'direct Park entry leaves the browser free for its first cards');
-    surface.location.search='?tab=hub';
-    surface.document.dispatchEvent(new Event('visibilitychange'));
-    await settle();
-    assert.equal(reads.length,1,'normal Agit location warm-up resumes after leaving Park');
-  }finally{dispose();}
+  const service={readPosition:()=>{reads++},subscribe:(_,fn)=>{choice=fn;return()=>{choice=null}},
+    preference:()=>({enabled:true}),forget:()=>{}};
+  const dispose=bindAgitLocationChoice(db,{surface,service});
+  const login=async user=>{notify('SIGNED_IN',user?{user}:null);await new Promise(r=>setTimeout(r,5));};
+  await login({id:'guest',is_anonymous:true});assert.equal(choice,undefined);
+  await login({id:'owner'});choice({enabled:false});choice({enabled:true});
+  surface.document.hidden=true;surface.document.dispatchEvent(new Event('visibilitychange'));
+  surface.document.hidden=false;surface.document.dispatchEvent(new Event('visibilitychange'));
+  await login(null);assert.equal(choice,null);
+  await login({id:'child',role:'agit_junior'});assert.equal(choice,null);
+  dispose();assert.equal(closed,true);assert.equal(reads,0);
 });
 
 test('each outing measures locally and restores only its own consent',async()=>{
@@ -219,7 +178,7 @@ test('each outing measures locally and restores only its own consent',async()=>{
       confirm:message=>{prompts.push(message);return allow;},
       navigator:{permissions:{query:async()=>({state:'granted'})},geolocation:{
         getCurrentPosition(ok,_fail,options){
-          assert.equal(options.maximumAge,pathname==='/doori/'?0:60000);reads.push(pathname);
+          assert.equal(options.maximumAge,0);reads.push(pathname);
           ok({coords:{latitude,longitude:126.98456,accuracy:12},timestamp:Date.now()});
         }
       }}});
@@ -237,9 +196,9 @@ test('each outing measures locally and restores only its own consent',async()=>{
     }
     assert.equal(reads.length,4);
     assert.deepEqual([...storage.keys()].sort(),[
-      'ojjuda:gps:v1:date:cell:a',
-      'ojjuda:gps:v1:festival:cell:a',
-      'ojjuda:gps:v1:restaurants:cell:a',
+      'ojjuda:gps:v1:date:fix2:a',
+      'ojjuda:gps:v1:festival:fix2:a',
+      'ojjuda:gps:v1:restaurants:fix2:a',
       'ojjuda:location-cell:a'
     ]);
     assert.equal(home.__ojjudaLocationMemory.get('a').latitude,38);
@@ -360,4 +319,45 @@ test('a slow network fix can still win while GPS is starting',async()=>{
     assert.equal(point.coords.accuracy,12);
     assert.equal(cleared,true);
   }finally{f.close();}
+});
+
+test('each installed Agit feature makes a fresh request on its own tap and stops on hide',async t=>{
+  const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
+  const source=['location','outing-position'].map(name=>readFileSync(new URL('../shared/location/'+name+'.js',import.meta.url),'utf8')).join('\n');
+  for(const [name,path] of [['restaurants','/games/certified-restaurants/'],['festival','/games/festival-schedule/'],['date','/date/'],['doori','/doori/']]){
+    await t.test(name,async()=>{
+      const requests=[],preferences=[],origin='https://ojjuda.kr';
+      let allowed=true;
+      const db={auth:{getSession:async()=>({data:{session:{user:{id:'member'}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+        rpc:async(_,p)=>{preferences.push(p.p_app);return {data:{enabled:allowed,version:1}}}};
+      const top={location:{origin,pathname:'/agit/app.html'},OjjudaGetClient:async()=>db,navigator:{
+        geolocation:{getCurrentPosition(ok,fail,options){requests.push({ok,fail,options})}}
+      }};
+      const f=new EventTarget();
+      Object.assign(f,{top,parent:top,window:f,document:new EventTarget(),location:{origin,pathname:path},
+        localStorage:{length:0,setItem(){}},sessionStorage:{getItem:key=>key==='ojjuda:agit:settings-link'?'2':null,setItem(){}},
+        navigator:{permissions:{query:async()=>({state:'prompt'})},geolocation:{getCurrentPosition:()=>assert.fail('wrong scope')}},
+        AbortController,DOMException,CustomEvent,Date,setTimeout,clearTimeout,confirm:()=>false});
+      f.document.hidden=false;
+      vm.runInNewContext(source,f);
+      const location=f.OjjudaOutingPosition;
+      assert.equal(f.OjjudaLocation.app,name);
+      assert.equal(requests.length,0);
+      await assert.rejects(location.read(),{code:'prompt'});
+      assert.equal(requests.length,0);
+      const first=location.read({interactive:true,force:true});
+      await new Promise(setImmediate);
+      assert.equal(requests.length,1);
+      assert.equal(requests[0].options.maximumAge,0);
+      requests[0].ok({timestamp:Date.now(),coords:{latitude:35,longitude:127,accuracy:34}});
+      assert.equal((await first).coords.accuracy,34);
+      const second=location.read({interactive:true,force:true});
+      await new Promise(setImmediate);assert.equal(requests.length,2);
+      f.document.hidden=true;f.document.dispatchEvent(new Event('visibilitychange'));
+      await assert.rejects(second,{code:'cancelled'});
+      requests[1].ok({timestamp:Date.now(),coords:{latitude:35,longitude:127,accuracy:5}});
+      assert.ok(preferences.length>0&&preferences.every(k=>k===name));
+      f.dispatchEvent(new Event('pagehide'));
+    });
+  }
 });

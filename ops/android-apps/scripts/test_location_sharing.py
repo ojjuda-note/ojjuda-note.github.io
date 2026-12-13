@@ -14,6 +14,18 @@ PACKAGE = 'kr.ojjuda.agit.location.'
 
 
 class TestLocationManifest(unittest.TestCase):
+    def test_device_settings_are_behind_one_agit_only_route(self):
+        name = 'kr.ojjuda.agit.EnableLocationActivity'
+        for flavor in ('agit', 'park', 'pajang', 'lifetime', 'star', 'admin'):
+            app = ET.fromstring(flavor_manifest(flavor)).find('application')
+            routes = app.findall("activity[@" + ANDROID + "name='" + name + "']")
+            self.assertEqual(len(routes), int(flavor == 'agit'))
+            for activity in routes:
+                data = activity.find('intent-filter/data')
+                self.assertEqual({k.removeprefix(ANDROID):v for k,v in data.attrib.items()},
+                                 {'scheme':'ojjuda', 'host':'agit-location', 'path':'/enable'})
+                self.assertEqual(activity.get(ANDROID+'exported'), 'true')
+
     def test_only_agit_adds_location_permissions(self):
         expected = {'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'FOREGROUND_SERVICE',
                     'FOREGROUND_SERVICE_LOCATION', 'POST_NOTIFICATIONS', 'WAKE_LOCK'}

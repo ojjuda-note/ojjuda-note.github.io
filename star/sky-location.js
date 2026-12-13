@@ -50,8 +50,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   }
   if(!navigator.geolocation){fail();return;}
   pending=true;busy(true);
-  // Only automatic reads have already passed the permission check.
-  if(!manual)deadline=setTimeout(fail,10000);
+  deadline=setTimeout(fail,manual?15000:10000);
   async function accept({coords,timestamp}){
    if(ticket!==revision||!active())return;
    const status=await check();
@@ -63,7 +62,9 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
       (Number.isFinite(timestamp)&&Date.now()-timestamp>30000)){fail();return;}
    clearTimeout(deadline);
    revision++;pending=false;busy(false);live=true;usedHere=true;
-   change({lat,lon,live:true},manual);
+   const height=Number.isFinite(coords.altitude)&&Number.isFinite(coords.altitudeAccuracy)
+     &&coords.altitudeAccuracy>=0&&coords.altitudeAccuracy<=100?coords.altitude:0;
+   change({lat,lon,live:true,height},manual);
   }
   try{navigator.geolocation.getCurrentPosition(accept,fail,{maximumAge:0,timeout:10000});}
   catch{fail();}

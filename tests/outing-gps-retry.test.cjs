@@ -6,10 +6,11 @@ function fixture(interactive=true) {
   const calls=[], results=[];
   const surface={document:{hidden:false,addEventListener(){}},addEventListener(){},
     navigator:{geolocation:{getCurrentPosition(ok,fail,options){calls.push({ok,fail,options});}}}};
-  vm.runInNewContext(source,{window:surface});
+  const timers=new Set();
+  vm.runInNewContext(source,{window:surface,setTimeout(fn){timers.add(fn);return fn;},clearTimeout(fn){timers.delete(fn);}});
   const device=surface.OjjudaOutingPosition.device(interactive,()=>!surface.cancelled);
   device.getCurrentPosition(p=>results.push(p),err=>results.push(err.code),{maximumAge:60000,timeout:12000,enableHighAccuracy:false});
-  return {calls,results,surface};
+  return {calls,results,surface,tick:()=>[...timers].forEach(fn=>fn())};
 }
 for(const code of [2,3]) test('retry once with fresh precise position after '+code,()=>{
   const {calls,results}=fixture();
@@ -30,5 +31,16 @@ test('never escalate automatic, denied, cancelled, background or changed account
     if(mode==='account')surface.OjjudaGetClient=()=>({});
     calls[0].fail({code:mode==='denied'?1:2});
     assert.equal(calls.length,1,mode);
+  }
+});
+test('silent providers release the UI once and ignore delayed results',()=>{
+  for(const interactive of [false,true]){
+    const {calls,results,tick}=fixture(interactive);
+    tick();
+    if(interactive)tick();
+    assert.equal(calls.length,interactive?2:1);
+    for(const call of calls)call.ok('late');
+    tick();
+    assert.deepEqual(results,[3]);
   }
 });

@@ -787,6 +787,7 @@ function renderMapMarkers() {
 }
 
 function setLocationFeedback(message, { fallback = false, results = false } = {}) {
+  $('location-feedback').querySelector('[data-phone-location]')?.remove();
   $('location-feedback').hidden = !message;
   $('location-feedback-text').textContent = message;
   $('location-region').hidden = !fallback;
@@ -850,7 +851,7 @@ function locateUser(kind = 'map') {
     return;
   }
   const intent = {kind};
-  const force = kind !== 'passive' && locationExpired;
+  const force = kind !== 'passive' && (locationExpired || Boolean(state.position));
   void readLocationPermission();
   function fail(message) {
     // Do not present an expired or unconfirmed location as the current one.
@@ -897,12 +898,18 @@ function locateUser(kind = 'map') {
   // Only reuse a recent position from this open page; do not store or send it.
   const shared = window.OjjudaOutingPosition;
   const managed = shared?.hasContext();
-  if (locationPermission?.state === 'denied') { if (state.position) clearPosition(); fail('위치 권한이 꺼져 있어요.'); return; }
+  if (locationPermission?.state === 'denied') {
+    if (state.position) clearPosition();
+    const error={code:'denied'};
+    fail(shared?.message(error)||'위치 권한이 꺼져 있어요.');
+    if(kind!=='passive')shared?.settingsLink?.($('location-feedback'),error,()=>locateUser(kind));
+    return;
+  }
   if (!managed && hasRecentPosition(state.position) && locationPermission?.state !== 'denied') {
     applyPosition(state.position);
     return;
   }
-  if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
+  if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 지역을 직접 선택해 주세요.'); return; }
   const controller = new AbortController();
   locating = true; pendingLocationIntent = intent;
   setLocationFeedback(kind === 'passive' ? '' : '내 위치를 확인하고 있어요.');
@@ -948,7 +955,7 @@ function locateUser(kind = 'map') {
         { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: force ? 0 : 60000 }
       );
     } catch {
-      finish(null, '현재 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.');
+      finish(null, '현재 위치를 사용할 수 없어요. 지역을 직접 선택해 주세요.');
     }
   }
   if (managed) {
@@ -961,6 +968,7 @@ function locateUser(kind = 'map') {
       if (settled) return;
       if (state.position && ['disabled','denied','account'].includes(error?.code)) clearPosition();
       finish(null, shared.message(error));
+      if(intent.kind!=='passive')shared.settingsLink?.($('location-feedback'),error,()=>locateUser(intent.kind));
     });
   } else requestDevicePosition();
 }

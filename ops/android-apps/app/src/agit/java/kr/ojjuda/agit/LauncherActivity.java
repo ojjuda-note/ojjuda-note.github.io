@@ -13,7 +13,10 @@ public class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActivity {
     }
 
     @Override protected Uri getLaunchingUrl() {
-        // Preserve ABH's standard Activity/new-task lifecycle for every entry.
-        return Uri.parse(AgitPlayLaunchUrl.normalize(super.getLaunchingUrl().toString()));
+        Uri entry = Uri.parse(AgitPlayLaunchUrl.normalize(super.getLaunchingUrl().toString()));
+        // Only Agit owns /agit/. World links used by other apps stay untouched.
+        Uri.Builder launch = entry.buildUpon();
+        if ("/world.html".equals(entry.getPath())) launch.path("/agit/app.html");
+        return launch.appendQueryParameter("agit_location_settings", "2").build();
     }
 }

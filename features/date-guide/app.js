@@ -64,6 +64,7 @@
     $('nearby-label').textContent = locationController && locationIntent === 'nearby' ? '확인 중' : active ? '거리순' : '내 주변';
   }
   function setLocationFeedback(message, retry = false) {
+    $('location-feedback').querySelector('[data-phone-location]')?.remove();
     $('location-feedback').hidden = !message;
     $('location-feedback-text').textContent = message;
     $('location-retry').hidden = !retry;
@@ -112,6 +113,7 @@
   }
   async function locateUser({intent = 'sort',force = false} = {}) {
     const interactive = intent !== 'passive';
+    if(interactive && window.OjjudaOutingPosition?.hasContext())force=true;
     if (locationController) {
       if (!interactive) return;
       if (intent === locationIntent) { cancelLocation(true); return; }
@@ -156,6 +158,7 @@
         unavailable:'현재 위치를 사용할 수 없어요. 휴대폰 위치 설정을 확인하거나 지역을 선택해 주세요.'
       };
       setLocationFeedback(interactive ? window.OjjudaOutingPosition?.message(error) || messages[error?.code] || messages.unavailable : '',interactive);
+      if(interactive)window.OjjudaOutingPosition?.settingsLink?.($('location-feedback'),error,()=>locateUser({intent,force:true}));
     } finally {
       if (token === locationRequest) { locationController = null; syncLocationControls(); }
     }

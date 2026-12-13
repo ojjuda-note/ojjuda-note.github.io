@@ -261,17 +261,71 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .satellite-switch,.satellite-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .satellite-switch {min-height:46px;font-size:15px;cursor:pointer}
 .satellite-switch input {width:20px;height:20px;accent-color:#9bdfdf}
+#satelliteFinder[data-off] #satelliteStatus ~ *,
+#aircraftFinder[data-off] #aircraftSummary ~ * {display:none}
 #satelliteStatus {margin:3px 0 10px;font-size:14px;color:#b9c8dc}
 #satelliteList h3 {margin:15px 0 4px;font-size:15px;color:#a9e4df}
 .satellite-row {width:100%;min-height:44px;text-align:left;padding:8px 2px;border-bottom:1px solid #879cb335}
 .satellite-row b {font-size:14px;overflow-wrap:anywhere}
 .satellite-row small {color:#c3d1e2;font-size:13px;white-space:nowrap}
 #object[data-satellite] #objectPhoto {display:none}
-/* The four sky finders stay on the dock at every screen size. */
-.mapbar{width:min(500px,calc(100% - 16px))}
-.mapbar .layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+/* Keep the five sky finders and More on one row. */
+.mapbar{width:min(584px,calc(100% - 12px))}
+.mapbar .layers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
 .mapbar .layer{min-width:0;min-height:44px;padding:4px;gap:5px;font-size:14px;letter-spacing:-.035em}
-@media(max-width:680px){.mapbar .layer{flex-direction:column;gap:2px;font-size:13px}}
+@media(max-width:680px){.mapbar .layer{flex-direction:column;gap:2px;font-size:13px;padding:4px 0}}
+@media(max-width:360px){.mapbar .layer{font-size:12px;letter-spacing:-.055em}}
+/* Keep the six-button dock clear of the selected object and the bearing scale. */
+@media(max-height:490px){.az-widget,.object{bottom:calc(68px + env(safe-area-inset-bottom))}}
+@media(max-width:1030px){#object[data-aircraft]:not([hidden])~.az-widget{visibility:hidden}}
+@media(max-height:490px) and (min-width:560px){
+ #object[data-aircraft]{
+  width:min(325px,calc(50% - max(20px,env(safe-area-inset-left)) - 24px));
+  max-height:calc(100dvh - 186px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  padding:7px 10px;
+ }
+ #object[data-aircraft] #objectStory{margin:2px 0}
+ #aircraftInfo{gap:2px}
+}
+@media(max-width:309px){.mapbar .layers{grid-template-columns:repeat(3,minmax(0,1fr))}.mapbar .layer{min-height:32px;flex-direction:row}.az-widget,.object{bottom:calc(100px + env(safe-area-inset-bottom))}}
+#aircraftPicker.on{background:linear-gradient(135deg,#493b2b,#312938);color:#ffd893;border-color:#ffca7266}
+#aircraftFinder{width:min(452px,calc(100vw - 22px));max-height:min(84dvh,720px);overscroll-behavior:contain}
+#aircraftFinder[open]{display:flex;flex-direction:column}
+#aircraftFinder>*{flex-shrink:0}
+#aircraftFinder .satellite-switch span{display:flex;align-items:center;gap:7px}
+#aircraftFinder .satellite-switch svg{width:19px;height:19px;fill:#ffd38b}
+#aircraftFinder .satellite-switch input{accent-color:#ffd38b}
+#aircraftSummary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;color:#d0deef;font-size:13px;font-variant-numeric:tabular-nums}
+#aircraftTime{color:#afbfd6;font-size:12px}
+#aircraftSearch{margin:11px 0 5px;border:1px solid #8ca8c863;background:#0e192b;color:#eff5ff;font:inherit;font-size:16px;min-height:42px;padding:8px 12px;border-radius:11px}
+#aircraftSearch::placeholder{color:#a2b1c8}
+#aircraftFinder #aircraftList{min-height:58px;flex-shrink:1;overflow-y:auto;overscroll-behavior:contain}
+#aircraftList:empty{display:none}
+#aircraftList button{display:flex;width:100%;min-height:61px;justify-content:space-between;text-align:left;padding:8px 3px;border-bottom:1px solid #829fbe35}
+#aircraftList button:focus-visible,#aircraftList button:hover{background:#20314b}
+#aircraftList button>span{display:grid;gap:4px;min-width:0}
+#aircraftList button>span:last-child{color:#ffdc9e;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+#aircraftList b{font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+#aircraftList small{font-size:12px;color:#becee1}
+#aircraftEmpty{color:#c5d4e9;font-size:14px;text-align:center;margin:12px 0;word-break:keep-all}
+#aircraftFinder footer{padding-top:11px;margin-top:7px;border-top:1px solid #8593b338;font-size:12px;line-height:1.55;color:#b7c8de;word-break:keep-all}
+#aircraftFinder footer div{margin-top:5px}
+#aircraftFinder a,#aircraftInfo a{color:#c5dbf5;text-underline-offset:2px}
+#aircraftInfo{display:grid;gap:5px;color:#f7dbab;font-size:13px;line-height:1.4}
+#aircraftInfo small{font-size:11px;color:#bacadf}
+#object[data-aircraft] #objectName{color:#ffda97;overflow-wrap:anywhere;font-size:16px}
+#object[data-aircraft] #objectStory{font-size:13px;margin:4px 0}
+#targetGuide[data-aircraft]{--pin:#ffda94}
+#targetGuide[data-aircraft][data-kind=target] .target-pin::before{display:none}
+#targetGuide[data-aircraft][data-kind=target] .target-pin::after{inset:-16px;width:32px;height:32px}
+@media(max-height:520px){
+ #aircraftFinder{padding:9px 13px;max-height:calc(100dvh - 12px)}
+ #aircraftFinder .dialog-head{padding-bottom:4px}
+ #aircraftFinder .satellite-switch{min-height:34px}
+ #aircraftSearch{margin:5px 0;min-height:36px}
+ #aircraftFinder footer{margin-top:2px;padding-top:4px}
+ #aircraftFinder footer div{display:inline}
+}
 #mapTools{width:min(370px,calc(100vw - 24px))}
 #mapTools h3{margin:15px 0 8px;font-size:14px;color:#c4d3e4}
 .tool-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
