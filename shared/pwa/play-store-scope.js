@@ -117,7 +117,7 @@
         const next = urlFor(resolved);
         if (next !== raw) element.setAttribute(attribute, next);
       }
-      if (element.matches('form') && element.method.toLowerCase() === 'get' && internal(new URL(element.action || location.href, location.href))) {
+      if (element.matches('form') && (element.getAttribute('method') || 'get').toLowerCase() === 'get' && internal(new URL(element.action || location.href, location.href))) {
         let flag = element.querySelector('input[name="play_store"]');
         if (!flag) { flag = document.createElement('input'); flag.type = 'hidden'; flag.name = 'play_store'; element.appendChild(flag); }
         flag.value = '1';

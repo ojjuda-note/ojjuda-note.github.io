@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const $=selector=>document.querySelector(selector);
+const publicParty=document.getElementById('access-content').hasAttribute('data-local-party');
 const playerKey='oj.party.'+document.getElementById('access-content').dataset.member+'.players';
 const turnOrderKey=playerKey+'.turnOrder';
 const app=$('#app'), settings=$('#settings'), feedback=$('#feedback'), fx=window.PartyFX;
@@ -88,7 +89,7 @@ function shuffled(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){
 const bags=new WeakMap();
 function draw(items){if(!items.length)return '';if(!bags.get(items)?.length)bags.set(items,shuffled(items));return bags.get(items).pop()}
 const truthDeck={mild:[],spicy:[]};
-const truthSettings={mode:'spicy',showFlavor:false};
+const truthSettings={mode:publicParty?'mild':'spicy',showFlavor:false};
 const truthTools=window.PartyTruthCards;
 let preparedTruth=null;
 function refreshTruthDeck(official){
@@ -106,7 +107,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const paths={users:'<circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 6a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4"/>',sound:'<path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',arrow:'<path d="M5 12h13m-5-5 5 5-5 5"/>',back:'<path d="m14 5-7 7 7 7"/>',random:'<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 5-5m2-3c2-3 3-4 5-4h3m-4-4 4 4-4 4"/>',play:'<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>'};
 function icon(key){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+paths[key]+'</svg>'}
 function artPath(id){
-  const directory=(id==='croc'||id==='croc-board')?'/games/croc/art/':'art/';
+  const directory=(id==='croc'||id==='croc-board')?'/games/croc/art/':'/games/drinking/local/art/';
   return directory+id+'.webp';
 }
 function art(id,cls=''){
@@ -242,7 +243,7 @@ function navigation(inGame){
   back.href=inGame?'#menu':'/world.html?tab=arcade';
   back.dataset.drinkingBack=inGame?'games':'arcade';
   back.querySelector('[data-local-back-label]').textContent=inGame?'파티게임으로':'오락실로';
-  $('.mode-back').hidden=inGame;
+  if(!publicParty) $('.mode-back').hidden=inGame;
 }
 function renderMenu(){
   window.DrinkingPresentation?.leave();
@@ -251,7 +252,7 @@ function renderMenu(){
   const roster='<section class="main-roster" aria-label="함께할 참가자"><div><h2>참가자 <b>'+players.length+'명</b></h2>'+
     '<p>'+preview+'</p><p id="roster-feedback" role="status"></p></div>'+btn('참가자 설정','people','quiet')+'</section>';
   const count=cards().length;
-  app.innerHTML='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="art/hero-small.webp"><img src="art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>파티게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 파티게임 · 테스트판</footer>';
+  app.innerHTML='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="/games/drinking/local/art/hero-small.webp"><img src="/games/drinking/local/art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>파티게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 파티게임 · 테스트판</footer>';
   app.querySelector('.games').replaceChildren(...cards().map(g=>{
     const tile=window.DrinkingTableView.card(g);
     tile.dataset.action='open';tile.dataset.value=g.id;
@@ -301,9 +302,9 @@ function intro(){const enough=players.length>=game.min;
   if(game.id==='stopwatch')return watchSetup();
   if(game.id==='truth'){
     shell('<h2><span class="suite-kicker">07 · 추리와 대화</span>오늘은 조금 더<br>솔직하게.</h2>'+
-      '<p>내 차례에 카드 한 장을 뒤집고 질문에 답해요.<br>세 바퀴를 마치면 다 같이 한잔!</p>'+
+      '<p>내 차례에 카드 한 장을 뒤집고 질문에 답해요.<br>세 바퀴를 돌면 게임이 끝나요.</p>'+
       actions(btn('게임 시작','start')),true);
-    app.querySelector('.round-head').insertAdjacentHTML('beforeend',btn('설정','truth-settings','quiet truth-settings-link'));
+    if(!publicParty) app.querySelector('.round-head').insertAdjacentHTML('beforeend',btn('설정','truth-settings','quiet truth-settings-link'));
     return;
   }
   if(pageIntroductions[game.id])return pageIntro(pageIntroductions[game.id],enough);
@@ -577,9 +578,9 @@ function showBottle(){
   }).join('');
   const roster=seatNames.map((name,i)=>'<li>'+(picking?'<button data-action="edit-player" data-value="'+i+'" aria-pressed="'+(i===r.activePlayer)+'" aria-label="'+esc(name)+(r.positions[i]?' 자리 옮기기':' 자리 놓기')+'">':'')+
     '<b>'+(i+1)+'</b>'+esc(name)+(picking?'</button>':'')+'</li>').join('');
-  const heading=picking?(complete?'자리를 확인해 주세요':esc(seatNames[r.activePlayer])+'님의 자리는 어디인가요?'):'술병을 돌려 보세요';
-  const hint=picking?(complete?'자리를 끌어 옮길 수 있어요. 준비되면 술병을 돌려요.':'테이블에서 앉은 곳을 누르세요. 다른 이름을 골라 자리를 정할 수도 있어요.'):'화면을 터치하면 병이 서서히 멈춰요.';
-  const controls=picking?actions(complete?btn('술병 돌리기','spin'):'',r.seatHistory.length?btn('한 번 되돌리기','undo-seat','quiet'):'',btn('테이블 다시 선택','change-table','quiet')):'';
+  const heading=picking?(complete?'자리를 확인해 주세요':esc(seatNames[r.activePlayer])+'님의 자리는 어디인가요?'):'병을 돌려 보세요';
+  const hint=picking?(complete?'자리를 끌어 옮길 수 있어요. 준비되면 병을 돌려요.':'테이블에서 앉은 곳을 누르세요. 다른 이름을 골라 자리를 정할 수도 있어요.'):'화면을 터치하면 병이 서서히 멈춰요.';
+  const controls=picking?actions(complete?btn('병 돌리기','spin'):'',r.seatHistory.length?btn('한 번 되돌리기','undo-seat','quiet'):'',btn('테이블 다시 선택','change-table','quiet')):'';
   const ratio=bottleTables[r.table].ratio,vertical=r.direction==='vertical';
   const size=ratio===1?340:vertical?490/ratio:490;
   const surface=picking?'<button type="button" class="seat-surface" aria-label="'+esc(seatNames[r.activePlayer])+' 자리 놓기. 방향키로 위치를 정한 뒤 엔터를 누르세요."></button>':'';
@@ -930,8 +931,8 @@ function openTruthEditor(){
   truthMessage.textContent='';
   truthEditor.showModal();
 }
-$('#truth-close').onclick=()=>truthEditor.close();
-$('#truth-form').onsubmit=e=>{
+if(!publicParty) $('#truth-close').onclick=()=>truthEditor.close();
+if(!publicParty) $('#truth-form').onsubmit=e=>{
   e.preventDefault();
   const input=$('#truth-question'),flavor=$('#truth-flavor').value;
   const result=window.PartyTruthCards.register(flavor,input.value);
@@ -1282,7 +1283,7 @@ function handle(action,value){
       if(r.phase!=='truth-answer')return;
       r.turn=(r.turn+1)%players.length;
       if(r.turn===0){
-        if(r.lap===3)return end('다 같이 한잔!','모두 세 바퀴를 마쳤어요.');
+        if(r.lap===3)return end(publicParty?'게임 끝!':'다 같이 한잔!','모두 세 바퀴를 마쳤어요.');
         r.lap++;
       }
       fx.play('turn');return dealTruth();

@@ -254,7 +254,7 @@ test('Play shows a usable local party card while the full room stays blocked',as
   await tick();
   const party=f.document.querySelector('[data-basic-game="drinking"]');
   assert.ok(party && !party.hidden && !party.hasAttribute('data-play-scope-blocked'));
-  assert.equal(new URL(party.href).searchParams.get('game'),'party');
+  assert.equal(new URL(party.href).pathname,'/features/arcade/party.html');
   assert.equal(f.scope.isBlockedUrl(party.href),false);
   assert.equal(f.scope.isBlockedUrl('/games/drinking/'),true);
 });

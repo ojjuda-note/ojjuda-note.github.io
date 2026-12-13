@@ -120,7 +120,7 @@
       const id=idOf(card),label=card.lastElementChild;
       const name=label.firstChild.textContent.trim();
       const count=label.querySelector('small:not([class]),small.arcade-players')||document.createElement('small');
-      count.textContent=card.dataset.basicGame?(id==='drinking'?'2명 이상':'1명'):(players[id]||'1명');
+      count.textContent=card.dataset.basicGame?(id==='drinking'?players.drinking:'1명'):(players[id]||'1명');
       card.setAttribute('aria-label', [name,label.querySelector('.game-maintenance-badge')?.textContent,count.textContent].filter(Boolean).join(' · '));
       count.className='arcade-players';
       count.removeAttribute('style');

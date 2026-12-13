@@ -22,6 +22,7 @@
   let fitObserver = null;
   let fitFrame = 0;
   let fitBox = null;
+  const publicParty = !!document.querySelector("#access-content[data-local-party]");
   let accessAllowed = window.OjjudaDrinkingAccessReady === true;
   let pageSuspended = false;
 
@@ -34,7 +35,7 @@
 
   function accessible() {
     return !!active && !!host?.isConnected && !host.hidden &&
-      accessAllowed && window.OjjudaDrinkingAccessReady === true && !document.hidden && !pageSuspended;
+      ((publicParty && active.local) || (accessAllowed && window.OjjudaDrinkingAccessReady === true)) && !document.hidden && !pageSuspended;
   }
 
   function playArea() {
