@@ -13,6 +13,7 @@
     return surface;
   }
   function hasContext(){
+    if(nativeApp())return true;
     if(authHost().OjjudaGetClient)return true;
     try{
       for(let i=0;i<surface.localStorage.length;i++)
@@ -75,8 +76,12 @@
   function androidVersion(){
     try{
       const value=surface.sessionStorage.getItem('ojjuda:agit:settings-link');
-      return value==='2'?2:value==='1'?1:0;
+      return value==='3'?3:value==='2'?2:value==='1'?1:0;
     }catch{return 0;}
+  }
+  function nativeApp(){return androidVersion()===3;}
+  function isMeasuring(){
+    try{return nativeApp()&&surface.top.OjjudaAgitDevice?.measuring(surface);}catch{return false;}
   }
   function sensor(){
     // Android resolves delegation against the requesting document URL.
@@ -153,8 +158,10 @@
       catch(error){failed(error);}
     });
   }
-  async function measure(controller,interactive,force,onProgress){
+  async function measure(controller,interactive,force,onProgress,feature){
     const signal=controller.signal;
+    const native=nativeApp();
+    if(native&&!interactive)throw failure('prompt');
     function check(){
       if(signal.aborted)throw signal.reason;
       if(away||surface.document.hidden)throw failure('cancelled');
@@ -176,7 +183,7 @@
     // Only an explicit restaurant tap can offer browser permission recovery.
     // Resolve the member, guardian restrictions and app switch before offering it.
     const recoverable=interactive&&surface.OjjudaLocation?.app==='restaurants';
-    const [{db,result},status]=await Promise.all([session,watchPermission(recoverable)]);
+    const [{db,result},status]=await Promise.all([session,native?null:watchPermission(recoverable)]);
     const service=surface.OjjudaLocation;
     check();
     if(!service)throw failure('unavailable');
@@ -246,7 +253,14 @@
       };
       await authorize(false);
       retried=true;
-      try{fix=await directoryFix(signal,authorize,onProgress);}
+      try{
+        if(native){
+          const bridge=surface.top.OjjudaAgitDevice;
+          if(!bridge)throw failure('connection');
+          const scope=service.app==='doori'&&feature==='planner'?'planner':service.app;
+          fix=await bridge.read(surface,scope,signal);
+        }else fix=await directoryFix(signal,authorize,onProgress);
+      }
       catch(error){
         if(error?.code==='denied'&&recoverable&&!signal.aborted)error.canRequest=true;
         throw error;
@@ -267,13 +281,13 @@
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
-    const latestPermission=reuse?status:await watchPermission();
+    const latestPermission=native||reuse?status:await watchPermission();
     check();
     if(latestPermission?.state==='denied')throw failure('denied');
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
     return {coords:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy},timestamp:fix.capturedAt};
   }
-  async function read({signal,interactive=false,force=false,onProgress}={}){
+  async function read({signal,interactive=false,force=false,onProgress,feature}={}){
     if(signal?.aborted||away||surface.document.hidden)throw failure('cancelled');
     if(!hasContext())throw failure('account');
     const controller=new AbortController();
@@ -282,7 +296,7 @@
     const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
-      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined),new Promise((_,reject)=>{
+      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined,feature),new Promise((_,reject)=>{
         controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true});
       })]);
     }catch(error){
@@ -294,7 +308,7 @@
     }
   }
   function subscribe(callback){listeners.add(callback);return()=>listeners.delete(callback);}
-  surface.document.addEventListener('visibilitychange',()=>{if(surface.document.hidden)invalidate('hidden');});
+  surface.document.addEventListener('visibilitychange',()=>{if(surface.document.hidden&&!isMeasuring())invalidate('hidden');});
   surface.addEventListener('pagehide',()=>{
     away=true;invalidate('hidden');unsubscribe?.();unsubscribe=null;
     permission?.removeEventListener?.('change',permissionChanged);permission=null;
@@ -303,9 +317,10 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
+    if(code==='connection')return '아지트에 연결하지 못했어요. 앱을 다시 열어 주세요.';
     if(code==='denied'||code===1){
       if(androidVersion()===1)return '현재 아지트에서 위치 요청을 완료하지 못했어요. 앱을 업데이트해 주세요.';
-      if(androidVersion()===2)return '아지트의 위치 권한을 확인해 주세요.';
+      if(androidVersion()>=2)return '아지트의 위치 권한을 확인해 주세요.';
     }
     return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
@@ -360,10 +375,10 @@
     container.querySelector('[data-phone-location]')?.remove();
     const version=androidVersion();
     const denied=error?.code==='denied'||error?.code===1;
-    if(!version||(denied?version!==2:!['timeout','unavailable',2,3].includes(error?.code)))return;
+    if(!version||(denied?version<2:!['timeout','unavailable',2,3].includes(error?.code)))return;
     const link=surface.document.createElement('a');
     link.dataset.phoneLocation='1';
-    link.textContent=version===2?'아지트 위치 설정':'휴대폰 위치 켜기';
+    link.textContent=version>=2?'아지트 위치 설정':'휴대폰 위치 켜기';
     link.href='intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
     link.addEventListener('click',()=>{
       let left=false;
@@ -384,5 +399,5 @@
     },{once:true});
     container.append(link);
   }
-  surface.OjjudaOutingPosition=Object.freeze({androidVersion,settingsLink,nearest,device,read,hasContext,subscribe,message});
+  surface.OjjudaOutingPosition=Object.freeze({androidVersion,nativeApp,isMeasuring,settingsLink,nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

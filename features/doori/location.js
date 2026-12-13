@@ -153,8 +153,9 @@ function dooriUpdateLocationPage() {
   root.querySelector('#dooriLocationShare').disabled = !!dooriStartingLocation;
   root.querySelector('#dooriLocationStop').hidden = !(data.mine || dooriStartingLocation);
   root.querySelector('#dooriLocationBackgroundStart').hidden = !appAvailable || data.background_mine || !data.mine;
-  root.querySelector('#dooriLocationInstall').hidden = !/Android/i.test(navigator.userAgent);
-  root.querySelector('#dooriLocationWebShare').hidden = !appAvailable || !!data.mine;
+  const installed = window.OjjudaOutingPosition?.nativeApp?.();
+  root.querySelector('#dooriLocationInstall').hidden = installed || !/Android/i.test(navigator.userAgent);
+  root.querySelector('#dooriLocationWebShare').hidden = installed || !appAvailable || !!data.mine;
   root.querySelector('#dooriLocationClear').disabled = dooriLocationClearPending;
   root.querySelector('#dooriLocationClear').textContent = dooriLocationClearPending ? '지우는 중…' : '내 오늘 동선 지우기';
   root.querySelectorAll('[data-location-mode]').forEach(button => {
@@ -223,6 +224,7 @@ function dooriRenderLocationPage() {
       '<p class="privacy">두 사람 모두 켜야 서로 볼 수 있어요. 오늘 동선은 한국 시간 자정에 지워져요.</p></details></section>';
     $('#dooriLocationShare').onclick = () => {
       if (typeof dooriCanOpenLocationApp === 'function' && dooriCanOpenLocationApp()) void dooriStartBackgroundLocation();
+      else if (window.OjjudaOutingPosition?.nativeApp?.()) toast('위치 공유를 준비하지 못했어요. 다시 시도해 주세요.');
       else void startShare();
     };
     $('#dooriLocationWebShare').onclick = () => void startShare();

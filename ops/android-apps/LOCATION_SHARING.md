@@ -64,7 +64,7 @@ apikey: <repository의 공개 publishable key>
 - `scripts/test_location_sharing.py`, `app/src/testAgit/`: manifest 경계와 실제 정책의 JVM 검증
 - `scripts/check_location_java.py`: 이미 있는 API 36 jar를 사용한 소스 컴파일 검사
 
-일반 계정 권한을 가진 SDK·브릿지·WebView를 추가하지 않았습니다. TWA CustomTabsSession, assetlinks, 기존 LauncherActivity도 변경하지 않습니다.
+공유에는 기존 1회용 코드와 양쪽 동의를 유지합니다. 1.1.8부터 내 주변 검색은 별도의 전경 화면에서 한 번만 측정합니다. Play 서명으로 검증된 아지트와 https://ojjuda.kr 사이의 현재 탭에만 결과를 보냅니다. 검색에는 공유용 토큰이나 계정 권한을 전달하지 않습니다.
 
 ## 빌드와 검증
 
