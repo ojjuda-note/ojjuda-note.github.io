@@ -2,9 +2,6 @@
   'use strict';
 
   const PUSH_ENDPOINT = 'https://ziezbdjofcugznowiuda.supabase.co/functions/v1/ojjuda-push';
-  const DEVICE_KEY = 'ojjuda_push_device_token_v1';
-  const PROMPT_DISMISS_KEY = 'ojjuda_push_prompt_dismissed_v1';
-  const SUB_APP_KEY = 'ojjuda_push_subscribed_apps_v1';
   const SUPABASE_AUTH_STORAGE_PREFIX = 'sb-ziezbdjofcugznowiuda-auth-token';
 
   function detectApp() {
@@ -17,6 +14,9 @@
   }
 
   const APP = detectApp();
+  const DEVICE_KEY = 'ojjuda_push_device_token_v2:' + APP;
+  const PROMPT_DISMISS_KEY = 'ojjuda_push_prompt_dismissed_v2:' + APP;
+  const SUB_APP_KEY = 'ojjuda_push_enabled_v2:' + APP;
   const HAS_INAPP_INBOX = APP === 'agit' || APP === 'park' || APP === 'pajang';
   const APP_LABELS = {
     agit: '오쭈다 아지트',
@@ -26,9 +26,10 @@
     star: '오쭈다 별보기',
   };
 
-  function getDeviceToken() {
+  function getDeviceToken(forRemoval = false) {
     try {
       let token = localStorage.getItem(DEVICE_KEY);
+      if (!token && forRemoval) token = localStorage.getItem('ojjuda_push_device_token_v1');
       if (!token) {
         token = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 12));
         localStorage.setItem(DEVICE_KEY, token);
@@ -54,22 +55,19 @@
     return null;
   }
 
-  function getSavedApps() {
+  function appSaved() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(SUB_APP_KEY) || '{}');
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch {
-      return {};
-    }
+      const value = localStorage.getItem(SUB_APP_KEY);
+      if (value !== null) return value === '1';
+      // Only import this app's previous choice. An explicit off overrides legacy state.
+      const enabled = JSON.parse(localStorage.getItem('ojjuda_push_subscribed_apps_v1') || '{}')?.[APP] === true;
+      markAppSaved(enabled);
+      return enabled;
+    } catch { return false; }
   }
 
-  function markAppSaved(app, enabled) {
-    try {
-      const map = getSavedApps();
-      if (enabled) map[app] = true;
-      else delete map[app];
-      localStorage.setItem(SUB_APP_KEY, JSON.stringify(map));
-    } catch { /* ignore */ }
+  function markAppSaved(enabled) {
+    try { localStorage.setItem(SUB_APP_KEY, enabled ? '1' : '0'); } catch { /* ignore */ }
   }
 
   function urlBase64ToUint8Array(base64String) {
@@ -119,7 +117,7 @@
   async function isSubscribed() {
     if (!supported() || Notification.permission !== 'granted') return false;
     const sub = await currentSubscription();
-    return Boolean(sub && getSavedApps()[APP]);
+    return Boolean(sub && appSaved());
   }
 
   async function enable({ sendTest = true } = {}) {
@@ -152,7 +150,7 @@
       p256dh,
       auth,
     });
-    markAppSaved(APP, true);
+    markAppSaved(true);
 
     if (sendTest) {
       await api({
@@ -172,12 +170,12 @@
     await api({
       action: 'unsubscribe',
       app: APP,
-      device_token: getDeviceToken(),
+      device_token: getDeviceToken(true),
       endpoint: sub?.endpoint || null,
     });
     // The server owns delivery. Keep the current setting and show the error if
     // revoking it fails, so a still-active subscription is never shown as off.
-    markAppSaved(APP, false);
+    markAppSaved(false);
     refreshUI();
     return true;
   }
@@ -201,7 +199,7 @@
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
       const sub = await reg.pushManager.getSubscription();
-      if (!sub || !getSavedApps()[APP]) return;
+      if (!sub || !appSaved()) return;
       const json = sub.toJSON();
       await api({
         action: 'subscribe',

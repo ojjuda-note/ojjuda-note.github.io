@@ -11,7 +11,7 @@ function setup(fetch) {
   const stored = new Map([
     [appsKey, JSON.stringify({ park: true, agit: true })],
     ['ojjuda_push_device_token_v1', 'test-device'],
-    ['ojjuda_push_prompt_dismissed_v1', String(Date.now())]
+    ['ojjuda_push_prompt_dismissed_v2:park', String(Date.now())]
   ]);
   const requests = [];
   let browserUnsubscribeCalls = 0;
@@ -41,7 +41,7 @@ function setup(fetch) {
   };
   vm.runInNewContext(source, context, { filename: 'push-notifications.js' });
   return {
-    api: window.OjjudaPush, requests,
+    api: window.OjjudaPush, requests, stored,
     saved: () => JSON.parse(stored.get(appsKey)),
     browserUnsubscribeCalls: () => browserUnsubscribeCalls
   };
@@ -67,7 +67,9 @@ test('a confirmed unsubscribe disables only Park, leaving the shared subscriptio
   const app = setup(async () => ({ ok: true, json: async () => ({ ok: true }) }));
   assert.equal(await app.api.disable(), true);
   assert.equal(await app.api.isSubscribed(), false);
-  assert.deepEqual(app.saved(), { agit: true });
+  assert.deepEqual(app.saved(), { park: true, agit: true }); // legacy data stays untouched
+  assert.equal(app.stored.get('ojjuda_push_enabled_v2:park'), '0');
+  assert.equal(app.stored.has('ojjuda_push_enabled_v2:agit'), false);
   assert.equal(app.requests[0].app, 'park');
   assert.equal(app.requests[0].device_token, 'test-device');
   assert.equal(app.browserUnsubscribeCalls(), 0);
