@@ -394,3 +394,28 @@ test('creating from a filtered lobby uses that game and explicit shortcuts take 
   select(''); create.click();
   assert.equal(form().elements.kind.value, 'janggi');
 });
+
+test('available shortcut counts open seats only and follows polling, account and Play restrictions',async t=>{
+  const f=fixture(t),doc=f.w.document;
+  doc.documentElement.dataset.playStoreAgit='true';
+  const jump=doc.createElement('button');
+  jump.dataset.arcadeAction='available';doc.body.prepend(jump);
+  f.state.data.can_matgo=true;
+  f.state.data.rooms=[
+    room({room_no:1,is_member:false,is_host:false}),
+    room({room_no:2,players:2}),room({room_no:3,status:'playing'}),
+    room({room_no:4,is_member:true}),room({room_no:5,kind:'matgo'})
+  ];
+  await f.start();
+  assert.equal(jump.textContent,'참여 가능 1개');
+  jump.click();
+  assert.equal(f.list().querySelectorAll('.arcade-room-card').length,1);
+  assert.equal(f.list().querySelector('[data-arcade-action=join]').dataset.room,'1');
+  f.state.data.rooms[0].players=2;
+  await f.advance(6000);
+  assert.equal(jump.textContent,'참여 가능 0개');
+  assert.equal(f.list().querySelectorAll('.arcade-room-card').length,0);
+  f.list().querySelector('[data-arcade-action=toggle-available]').click();
+  assert.equal(f.list().querySelectorAll('.arcade-room-card').length,4);
+  f.actor(null);await f.start();assert.equal(jump.hidden,true);
+});

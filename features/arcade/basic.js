@@ -123,7 +123,7 @@ async function cards() {
   if(pending)await game.declareChongtong(pending.p,'win');
   draw();
 }
-if(document.documentElement.dataset.playStoreAgit!=='true'){
+if(document.documentElement.dataset.playStoreAgit!=='true'||['matgo','photo_ttang'].includes(mode)){
   if(mode==='drinking')party();
   else if(mode==='photo_ttang')photo();
   else if(mode==='matgo')await cards();

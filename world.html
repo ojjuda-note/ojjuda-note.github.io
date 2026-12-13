@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://ziezbdjofcugznowiuda.supabase.co" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
-<script src="/shared/pwa/play-store-scope.js?v=20261213-arcade1"></script>
+<script src="/shared/pwa/play-store-scope.js?v=20261213-menu2"></script>
 <script>
 // Retire bookmarked administration URLs before choosing a member route.
 (() => {
@@ -328,11 +328,11 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261213-breakout-stage1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261213-menu2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261213-mole-duel1" defer></script>
-<link rel="stylesheet" href="/shared/games/game-results.css?v=20261213-runner-duel1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/shared/games/game-results.css?v=20261213-breakout-stage1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-results.js?v=20261213-breakout-stage1" defer></script>
 <style>
 #world-group-tab {display:block; flex:1 1 0; width:100%; min-height:0; overflow:auto; border:0}
@@ -486,7 +486,7 @@ window.OjjudaMoleRound ??= (() => {
 
 <script src="/games/matgo/matgo-bridge.js?v=20261205-adult-year1" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
-<script src="/features/arcade/arcade-rooms.js?v=20261205-adult-year1" defer></script>
+<script src="/features/arcade/arcade-rooms.js?v=20261213-menu2" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261213-nav" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
@@ -524,7 +524,9 @@ window.OjjudaMoleRound ??= (() => {
 <script defer src="/shared/games/world-game-focus.js?v=20261204-arcade-focus1"></script>
 <script src="/shared/games/multiplayer-entry.js?v=20261204-arcade-retirement1" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-promotions.css?v=20261204-agit-design1" media="print" onload="this.media='all'">
-<script src="/features/arcade/arcade-promotions.js?v=20261209-ant-rank1" defer></script>
+<link rel="stylesheet" href="/features/arcade/library.css?v=20261213-menu2">
+<script src="/features/arcade/library.js?v=20261213-menu2" defer></script>
+<script src="/features/arcade/arcade-promotions.js?v=20261213-menu2" defer></script>
 <style>
 /* Critical loading UI is inline so the Agit is never a blank screen while scripts start. */
 .world-boot-screen{box-sizing:border-box;min-height:100svh;display:grid;place-items:center;padding:24px;background:#faf8f4;color:#423640;font-family:"Noto Sans KR",system-ui,sans-serif}
@@ -712,7 +714,7 @@ var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAge
   메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.80.26-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
-  arcade:{name:'오락실',version:'1.9.0',manifest:'/features/arcade/version.json'},
+  arcade:{name:'오락실',version:'1.10.0',manifest:'/features/arcade/version.json'},
   park:{name:'공원',version:'1.19.37',manifest:'/park/version.json'}
 };
 function releaseSection(){
@@ -3810,10 +3812,10 @@ function worldArcadeAdultAllowed(){
  return !!(D.online&&D.user?.id&&window.OjjudaMatgoAccess?.visible(19)===true);
 }
 function worldArcadeAdultMarkup(){
- if(document.documentElement.dataset.playStoreAgit==='true')return '';
+ const play=document.documentElement.dataset.playStoreAgit==='true';
  if(!worldArcadeAdultAllowed()){
-  return [['matgo','막고','1인'],['photo_ttang','포토땅따먹기','1인'],['drinking','파티게임','2인 이상']].map(([id,name,count])=>
-   `<a class="gbtn" data-basic-game="${id}" data-v="${id}" href="/features/arcade/basic.html?game=${id}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`).join('');
+  return [['matgo','막고','1인'],['photo_ttang','포토땅따먹기','1인'],['drinking','파티게임','2인 이상']].filter(([id])=>!play||id!=='drinking').map(([id,name,count])=>
+   `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="/features/arcade/basic.html?game=${id}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`).join('');
  }
  return `${worldMatgoButton()}${worldPhotoTtangButton()}<a class="gbtn" data-arcade-adult data-v="drinking" href="/games/drinking/?v=20261205-adult-year1" aria-label="술게임 · 최대 12명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/drinking.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">술게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">최대 12명</small></span></a>`;
 }
@@ -3821,11 +3823,11 @@ function syncWorldArcadeAdultGames(){
  if(g.tab!=="place"||g.place?.id!=="arcade")return;
  const grid=document.querySelector('#ppanel [data-arcade-games="all"]');
  if(!grid)return;
- const play=document.documentElement.dataset.playStoreAgit==='true';
  const full=worldArcadeAdultAllowed();
- if(!play&&grid.querySelector(full?'[data-arcade-adult]':'[data-basic-game]'))return;
+ if(grid.querySelector(full?'[data-arcade-adult]':'[data-basic-game]'))return;
  grid.querySelectorAll('[data-arcade-adult],[data-basic-game]').forEach(node=>node.remove());
- if(!play)grid.insertAdjacentHTML('beforeend',worldArcadeAdultMarkup());
+ grid.insertAdjacentHTML('beforeend',worldArcadeAdultMarkup());
+ window.OjjudaArcadeMenu?.sync(D.online?D.user?.id:null);
 }
 window.OjjudaMatgoAccess?.subscribe?.(syncWorldArcadeAdultGames);
 var worldMatgoRefreshRequest=0,worldMatgoRetryTimer=null,worldMatgoResumeTimer=null;
@@ -3881,6 +3883,7 @@ function passwordRoomAction(kind,options){
  return partyVoteRoom(kind)?S.rpc('party_vote_multiplayer',{p_kind:kind,...options}):S.rpc(kind+'_multiplayer',options);
 }
 function syncWorldArcadeRooms(){
+ window.OjjudaArcadeMenu?.sync(D.online?D.user?.id:null);
  if(!worldArcadeRooms&&window.OjjudaArcadeRooms&&S)worldArcadeRooms=window.OjjudaArcadeRooms.create({
   client:S,getUserId:()=>D.online?D.user?.id:null,matgoAllowed:()=>window.OjjudaMatgoAccess?.visible()===true,
   notify:M,renderModal:ct,closeModal:dt,

@@ -31,9 +31,14 @@
     let root = null, list = null, owner = null, epoch = 0, timer = null, polling = false, pollAgain = false, lastRead = null, busy = false, disposed = false;
     let rooms = [], mine = null, canMatgo = false, issue = '', signature = '', openedMatch = null, waitingRoom = null;
     let openingRoom = null, retryDelay = 0, readController = null;
-    let filter = fixedKind, query = '';
+    let filter = fixedKind, query = '', availableOnly = false;
+    const inPlay = () => document.documentElement.dataset.playStoreAgit === 'true';
+    const allowedRoom = room => !drinkingKinds.has(room.kind) && !['poker','roulette'].includes(room.kind) &&
+      (room.kind !== 'matgo' || !inPlay()) && (!fixedKind || room.kind === fixedKind);
+    const joinable = room => room.status === 'waiting' && !room.is_member && !room.is_host &&
+      Number(room.players) < Number(room.capacity) && (room.kind !== 'matgo' || canMatgo);
     const current = id => !disposed && id && options.getUserId() === id;
-    const drinkingAllowed = () => Boolean(current(owner) && options.matgoAllowed?.() === true);
+    const drinkingAllowed = () => Boolean(!inPlay() && current(owner) && options.matgoAllowed?.() === true);
     const offline = () => window.navigator.onLine === false;
     const paused = () => offline() || document.hidden || document.body.classList.contains('gaming') || document.body.classList.contains('matgo-open') || !!document.querySelector('#gov,#matgo-overlay,#ttang-overlay,.tour-game-dialog,#bd-root');
     const needsUpdates = () => !disposed && owner && !paused() && (root?.isConnected || mine?.status === 'waiting' || mine?.status === 'playing');
@@ -112,6 +117,7 @@
       if (!root.querySelector('[data-room-filter]')) {
         root.innerHTML = `<div class="arcade-rooms-head"><div><h3>대전방</h3><p>함께할 상대를 찾아보세요.</p></div><button class="btn pri" data-arcade-action="create">＋ 방 만들기</button></div>
           <div class="arcade-room-filters"><select aria-label="대전방 게임 선택" data-room-filter><option value="">모든 게임</option></select><input class="inp" type="search" data-room-search maxlength="40" placeholder="방번호 또는 제목 검색" aria-label="방번호 또는 제목 검색"></div>
+          <button type="button" class="btn sm ghost" data-arcade-action="toggle-available" hidden>참여 가능만 보기</button>
           <p class="arcade-room-issue" data-room-issue role="status" hidden></p>
           <button class="arcade-room-retry" data-arcade-action="refresh">방 목록 새로고침</button>${feedMarkup()}`;
         root.querySelector('[data-room-search]').value = query;
@@ -134,11 +140,27 @@
       const warning = root.querySelector('[data-room-issue]');
       const status = offline() ? '연결이 끊겼어요. 연결되면 방 목록을 다시 확인해요.' : issue;
       warning.hidden = !status; warning.textContent = status;
+      const jump = document.querySelector('[data-arcade-action="available"]');
+      const toggle = root.querySelector('[data-arcade-action="toggle-available"]');
+      const ready = owner && !status && lastRead !== null;
+      const count = ready ? rooms.filter(joinable).length : 0;
+      if (jump && !fixedKind) {
+        jump.hidden = !owner;
+        jump.disabled = !ready;
+        const label = ready ? '참여 가능 '+count+'개' : status ? '대전방 확인 불가' : '대전방 확인 중';
+        if (jump.textContent !== label) jump.textContent = label;
+      }
+      if (toggle) {
+        toggle.hidden = !owner;
+        toggle.setAttribute('aria-pressed', String(availableOnly));
+        const label = availableOnly ? '모든 방 보기' : '참여 가능만 보기';
+        if (toggle.textContent !== label) toggle.textContent = label;
+      }
       const text = query.trim().replace(/^#/, '').toLocaleLowerCase();
-      const shown = rooms.filter(r => (!filter || r.kind === filter) && (!text || String(r.room_no).toLowerCase().includes(text) || r.title.toLocaleLowerCase().includes(text)));
-      if (!drinking && mine && !shown.some(r => r.room_no === mine.room_no)) shown.unshift(mine);
+      const shown = rooms.filter(r => (!availableOnly || (ready && joinable(r))) && (!filter || r.kind === filter) && (!text || String(r.room_no).toLowerCase().includes(text) || r.title.toLocaleLowerCase().includes(text)));
+      if (!availableOnly && !drinking && mine && !shown.some(r => r.room_no === mine.room_no)) shown.unshift(mine);
       shown.sort((a, b) => String(a.room_no).localeCompare(String(b.room_no),undefined,{numeric:true}));
-      const empty = !drinking && !shown.length ? emptyRoomMessage(text, status) : '';
+      const empty = !drinking && !shown.length ? (availableOnly && ready ? '지금 참여 가능한 방이 없어요.' : emptyRoomMessage(text, status)) : '';
       const next = JSON.stringify([shown, busy, owner, filter, empty]);
       if (signature !== next) {
         const chat = list.closest('.plog'), atBottom = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
@@ -177,9 +199,9 @@
         if (primary.status === 'rejected') throw primary.reason;
         const data = primary.value;
         const partial = extra.status === 'rejected';
-        rooms = [...(data.rooms || []), ...(partial ? [] : extra.value)].filter(room => !drinkingKinds.has(room.kind) && room.kind !== 'poker' && room.kind !== 'roulette' && (!fixedKind || room.kind === fixedKind));
-        mine = data.mine && !drinkingKinds.has(data.mine.kind) && (!fixedKind || data.mine.kind === fixedKind) ? data.mine : rooms.find(room => room.is_member) || null;
-        canMatgo = data.can_matgo === true;
+        rooms = [...(data.rooms || []), ...(partial ? [] : extra.value)].filter(allowedRoom);
+        mine = data.mine && allowedRoom(data.mine) ? data.mine : rooms.find(room => room.is_member) || null;
+        canMatgo = !inPlay() && data.can_matgo === true;
         issue = partial ? '일부 게임의 방 목록을 불러오지 못했어요. 잠시 후 다시 확인해요.' : '';
         if (partial) backoff(); else retryDelay = 0;
         lastRead = Date.now();
@@ -202,7 +224,7 @@
         if (openingRoom) { openingRoom = null; busy = false; }
         if (owner && document.getElementById('arcade-room-form')) options.closeModal();
         epoch++; owner = actor; rooms = []; mine = null; openedMatch = null; waitingRoom = null; issue = ''; signature = '';
-        lastRead = null; retryDelay = 0; canMatgo = options.matgoAllowed?.() === true; clearTimeout(timer); timer = null;
+        lastRead = null; retryDelay = 0; availableOnly = false; canMatgo = !inPlay() && options.matgoAllowed?.() === true; clearTimeout(timer); timer = null;
       }
       const node = document.querySelector('[data-arcade-rooms]');
       const changed = root !== node; root = node;
@@ -244,7 +266,7 @@
       const canDrink = drinkingAllowed();
       if (kind === 'drinking' && !canDrink) { options.notify(errors.adult_required); return; }
       if (mine && kind !== 'drinking') { options.goArcade(); options.closeModal(); options.notify(errors.room_in_progress); return; }
-      const allowed = Object.entries(games).filter(([id]) => (!fixedKind || id === fixedKind) && (id === 'drinking' ? canDrink : !['matgo'].includes(id) || canMatgo || options.matgoAllowed?.()));
+      const allowed = Object.entries(games).filter(([id]) => (!fixedKind || id === fixedKind) && (id === 'drinking' ? canDrink : !['matgo'].includes(id) || (!inPlay() && (canMatgo || options.matgoAllowed?.() === true))));
       if (!allowed.some(([id]) => id === kind)) kind = allowed[0][0];
       const actor = owner, initial = games[kind][1] + ' 같이 한 판 해요';
       options.renderModal(`<div class="mhead"><h3>대전방 만들기</h3><button class="btn sm ghost" data-act="close">닫기</button></div>
@@ -368,6 +390,17 @@
       const button = event.target.closest('[data-arcade-action]');
       if (!button || button.disabled || disposed) return;
       const action = button.dataset.arcadeAction;
+      if (action === 'available' || action === 'toggle-available') {
+        if (!root?.isConnected || !current(owner)) return;
+        availableOnly = action === 'available' || !availableOnly;
+        if (action === 'available') {
+          filter = fixedKind; query = '';
+          root.querySelector('[data-room-search]').value = '';
+        }
+        render();
+        if (action === 'available') root.scrollIntoView?.({block:'start'});
+        return;
+      }
       if (action === 'create') { openCreate(button.dataset.kind); return; }
       if (action === 'refresh') { void poll(true); return; }
       const room = rooms.find(r => String(r.room_no) === button.dataset.room) || (String(mine?.room_no) === button.dataset.room ? mine : null);
@@ -387,7 +420,7 @@
     function input(event) {
       if (!root?.contains(event.target)) return;
       if (event.target.matches('[data-room-search]')) { query = event.target.value; render(); }
-      if (event.target.matches('[data-room-filter]')) { filter = event.target.value; render(); }
+      if (event.target.matches('[data-room-filter]')) { filter = event.target.value; if (filter === 'drinking') availableOnly = false; render(); }
     }
     document.addEventListener('click', click);
     document.addEventListener('input', input);

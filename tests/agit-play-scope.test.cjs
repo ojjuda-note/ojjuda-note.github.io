@@ -232,3 +232,15 @@ test('Play mission display keeps trivia/baseball and saved completion from ordin
   assert.ok(ordinary.querySelector('[data-act="agit-task"][data-v="recommend"]'));
   assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '5');
 });
+
+test('Play permits practice and stock photo only, with no duplicate-mode escape',()=>{
+  const f=fixture();
+  for(const path of ['/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1']){
+    assert.equal(f.scope.isBlockedUrl(path),false);
+    assert.equal(new URL(f.scope.urlFor(path)).searchParams.get('play_store'),'1');
+  }
+  for(const path of ['/features/arcade/basic.html?game=drinking','/features/arcade/basic.html?game=matgo&game=drinking','/games/photo-ttang.html?demo=0&demo=1','/games/photo-ttang.html','/games/matgo.html','/world.html?game=matgo']){
+    assert.equal(f.scope.isBlockedUrl(path),true,path);
+  }
+  f.close();
+});

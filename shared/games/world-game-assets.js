@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261213-breakout-stage1'
+ const revision='20261213-menu2'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -38,7 +38,7 @@
   yut:'1.22.4',
   tour:'1.10.3',
   ttang:'1.11.2',
-  photo_ttang:'1.11.0',
+  photo_ttang:'1.12.0',
   mole:'1.15.0',
   ant:'1.3.0',
   runner:'3.9.0',
@@ -49,7 +49,7 @@
   janggi:'1.21.3',
   chess:'1.9.4',
   billiards:'1.9.4',
-  matgo:'1.12.0'
+  matgo:'1.13.0'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];

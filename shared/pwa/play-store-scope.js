@@ -31,6 +31,12 @@
     let url;
     try { url = new URL(value, document.baseURI); } catch (_) { return true; }
     if (!internal(url)) return false;
+    // Only the local practice page and the stock-photo frame accept Play traffic.
+    const games = url.searchParams.getAll('game');
+    if (url.pathname === '/features/arcade/basic.html' && games.length === 1 &&
+        ['matgo','photo_ttang'].includes(games[0])) return false;
+    if (url.pathname === '/games/photo-ttang.html' && !games.length &&
+        url.searchParams.getAll('demo').length === 1 && url.searchParams.get('demo') === '1') return false;
     if (adultQuery(url)) return true;
     let path = pathname(url);
     const alias = shortRoutes[path.replace(/\/(?:index\.html)?$/, '')];
