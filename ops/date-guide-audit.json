@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 3,
-  "lastReviewDate": "2026-12-13",
+  "nextRegionIndex": 4,
+  "lastReviewDate": "2026-12-14",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -7691,6 +7691,99 @@
       },
       "nextRegion": "인천",
       "remaining": "카페 운영시간·드라이브 공식 경유 순서 미확인 항목은 기존 확인일을 유지하고 다음 대구 순환에서 재검토. 사진은 재이용 확인 후 보충."
+    },
+    {
+      "id": "incheon-museums-20261214",
+      "date": "2026-12-14",
+      "kind": "regional-review",
+      "region": "인천",
+      "scope": "첨부 전국 목록 중 파라다이스시티 및 인천 상시 문화시설 후보 검토·기존 정보 점검, 전국 누락 좌표 중 대전 1곳 보정",
+      "addedPlaceIds": [
+        "date-incheon-geumdan-prehistory-museum",
+        "date-incheon-songam-art-museum"
+      ],
+      "updatedPlaceIds": [
+        "date-unique-996fefef",
+        "date-kto-cid-2465140",
+        "date-kto-468ac7de",
+        "date-daejeon-sungsimdang-culture"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "id": "date-unique-996fefef",
+          "sources": [
+            "https://www.mow.or.kr/prog/bbsArticle/BBSMSTR_000000000481/list.do?kind=A",
+            "https://www.mow.or.kr/kor/sub01_05.do",
+            "https://mow.or.kr/kor/sub01_01.do"
+          ],
+          "result": "공식 관람·단체 예약·교통·주차 운영과 요금 확인. 기존 좌표·사진 확인일 유지."
+        },
+        {
+          "id": "date-kto-cid-2465140",
+          "sources": [
+            "https://www.incheon.go.kr/museum/MU040102",
+            "https://www.incheon.go.kr/museum/MU040108",
+            "https://www.incheon.go.kr/museum/MU040101"
+          ],
+          "result": "제물포구 월미로 329, 관람시간·무료 입장·휴관 및 단체 예약 공식 확인. 주차와 기존 좌표·사진 확인일 유지."
+        },
+        {
+          "id": "date-kto-468ac7de",
+          "sources": [
+            "https://www.p-city.com/front/wonderbox/operation?seqParm=2",
+            "https://www.p-city.com/front/contents/pcity/location"
+          ],
+          "result": "상시 실내 원더박스의 현장 발권·요금·운영시간·전용 주차장 확인. 무료 주차 조건은 재확인하지 못해 단정하지 않음."
+        },
+        {
+          "name": "파라다이스시티 크리스마스 광장·아트스페이스",
+          "sources": [
+            "https://www.instagram.com/reel/Dft8Px2BPrX/",
+            "https://www.p-city.com/front/notice/detail?N_SEQ=1164",
+            "https://www.p-city.com/front/artSpace/operation"
+          ],
+          "result": "첨부 최신 전국 후보. 기존 원더박스와 같은 시설 주소의 중복 및 기간 한정 광장 장식은 별도 데이트 항목으로 등록하지 않음. 공식 공지상 아트스페이스 기존 상설전 관람 제한(2027-02-10까지 기획전), 다음 회차 재확인."
+        },
+        {
+          "id": "date-daejeon-sungsimdang-culture",
+          "sources": [
+            "https://sungsimdang.co.kr/31/26?sca=%EB%AC%B8%ED%99%94%EC%82%AC%EC%97%85%EB%B6%80",
+            "https://access.visitkorea.or.kr/food/detail.do?cotId=d0f97320-12e1-4aa5-905a-ad0a1b83946d"
+          ],
+          "result": "전국 좌표 누락 23곳이 모두 대전으로 확인되어 기존 미확인 1곳 우선 보정. 운영자 주소 및 영업시간과 한국관광공사 공개 지도 수치 대조. 주차·사진 확인일 유지."
+        },
+        {
+          "id": "date-incheon-geumdan-prehistory-museum",
+          "sources": [
+            "https://www.incheon.go.kr/museum/MU030102",
+            "https://www.incheon.go.kr/museum/MU030101",
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121515140719381",
+            "https://www.incheon.go.kr/museum/MU030103"
+          ],
+          "result": "운영기관 관람 안내·20인 이상 단체 예약·무료 입장·휴관 및 교통, 인천투어 공식 지도 좌표·무료 주차 확인. 개별 예약·사진 재이용 권리 미확인으로 추정하지 않음."
+        },
+        {
+          "id": "date-incheon-songam-art-museum",
+          "sources": [
+            "https://www.incheon.go.kr/museum/MU020102",
+            "https://www.incheon.go.kr/museum/MU020101",
+            "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21120915250935172",
+            "https://www.incheon.go.kr/museum/MU020105"
+          ],
+          "result": "운영기관 관람 안내·20인 이상 단체 예약·무료 입장·휴관 및 교통, 인천투어 공식 지도 좌표·무료 주차 확인. 개별 예약·사진 재이용 권리 미확인으로 추정하지 않음."
+        }
+      ],
+      "crossCheck": {
+        "places": 877,
+        "drives": 35,
+        "walks": 261,
+        "restaurants": 3119,
+        "events": 929,
+        "method": "최신 main 전체 다섯 목록에서 이름·주소·별칭·시설 대조, 검증 명소 2곳 일치 없음. 공식 지도 수치 및 기존 안정 ID 유지. 자동 제외 파일 재생성."
+      },
+      "nextRegion": "광주",
+      "remaining": "인천 기존 장소·드라이브·산책 중 좌표 누락 0. 전국 기존 좌표 누락 22곳(대전); 다음 점검에서 이어서 보정. 파라다이스시티 상설전 관람 재개와 기타 미확인 운영 항목은 재확인. 신규 사진은 사용권 미확인으로 미등록."
     }
   ],
   "priorityRechecks": []
