@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-09",
+  "updatedAt": "2026-12-13",
   "sourceName": "인천관광공사 인천투어 공식 관광정보(한국관광공사 제공)",
   "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/list.do?pageNm=food",
   "completeRegionalCollection": false,
   "selectionStatus": "관광 소개이며 지자체 공식 심사나 블루리본·미쉐린 선정 등급이 아님",
-  "coordinatePolicy": "공식 인천투어 식당명·현주소와 공개 도로명주소 좌표 일치 확인 2곳만 입력. 추정 좌표 사용 금지.",
+  "coordinatePolicy": "상호·주소가 일치하는 인천투어 공식 상세 지도의 좌표 또는 기존 검증된 도로명주소 좌표만 사용. 미확인 좌표는 비워 둠.",
   "restaurants": [
     {
       "id": "local-incheon-itour-apd21112609191801020",
@@ -51,8 +51,8 @@
       "region": "인천",
       "district": "제물포구",
       "address": "인천광역시 제물포구 화평로 10",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4778903824,
+      "lng": 126.6301912835,
       "menu": [
         "물냉면"
       ],
@@ -73,7 +73,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 정규 심사·선정 등급과 현재 영업 여부는 별도 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609165908467"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609165908467",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609165908467",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21120810001294388",
@@ -82,8 +88,8 @@
       "region": "인천",
       "district": "제물포구",
       "address": "인천광역시 제물포구 우현로 19-14 (신생동)",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4697728966,
+      "lng": 126.6264126564,
       "menu": [
         "멘보샤"
       ],
@@ -104,7 +110,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001294388"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001294388",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001294388",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609143808184",
@@ -152,8 +164,8 @@
       "region": "인천",
       "district": "영종구",
       "address": "인천광역시 영종구 용유서로172번길 10 (을왕동)",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4486619126,
+      "lng": 126.3889601151,
       "menu": [
         "제육쌈밥정식"
       ],
@@ -174,7 +186,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21121010002505353"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21121010002505353",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21121010002505353",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21120810001398379",
@@ -183,8 +201,8 @@
       "region": "인천",
       "district": "미추홀구",
       "address": "인천광역시 미추홀구 한나루로 420 (학익동)",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4446644634,
+      "lng": 126.6659855705,
       "menu": [
         "떡만이"
       ],
@@ -205,7 +223,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001398379"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001398379",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21120810001398379",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609133372247",
@@ -214,8 +238,8 @@
       "region": "인천",
       "district": "미추홀구",
       "address": "인천광역시 미추홀구 석정로 142 (숭의동)",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4683835758,
+      "lng": 126.6508756404,
       "menu": [
         "메밀우동"
       ],
@@ -236,7 +260,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609133372247"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609133372247",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609133372247",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609200749690",
@@ -245,8 +275,8 @@
       "region": "인천",
       "district": "연수구",
       "address": "인천광역시 연수구 앵고개로101번길 44-16",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4149935915,
+      "lng": 126.6563799551,
       "menu": [
         "우대갈비 청국장"
       ],
@@ -267,7 +297,13 @@
           "selectionCriteria": "공식 관광 소개에 2019년 백년가게 선정 이력이 언급됩니다. 현재 영업 여부와 새 선정·등급은 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200749690"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200749690",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609200749690",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609194843393",
@@ -276,8 +312,8 @@
       "region": "인천",
       "district": "연수구",
       "address": "인천광역시 연수구 송도미래로 30 송도 BRC 스마트밸리 지식산업센터 F동 304호",
-      "lat": null,
-      "lng": null,
+      "lat": 37.3681797468,
+      "lng": 126.648117786,
       "menu": [
         "해월된장"
       ],
@@ -298,7 +334,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609194843393"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609194843393",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609194843393",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609152449212",
@@ -307,8 +349,8 @@
       "region": "인천",
       "district": "남동구",
       "address": "인천광역시 남동구 배려터로 9 (수산동)",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4362193452635,
+      "lng": 126.723547225574,
       "menu": [
         "한우 안심 스테이크"
       ],
@@ -329,7 +371,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609152449212"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609152449212",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609152449212",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609224153933",
@@ -338,8 +386,8 @@
       "region": "인천",
       "district": "남동구",
       "address": "인천광역시 남동구 소래로 644-1",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4471098627,
+      "lng": 126.7335376123,
       "menu": [
         "짜장면"
       ],
@@ -360,7 +408,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609224153933"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609224153933",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609224153933",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609183850727",
@@ -369,8 +423,8 @@
       "region": "인천",
       "district": "남동구",
       "address": "인천광역시 남동구 문화서로18번길 35",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4467870471,
+      "lng": 126.6980188649,
       "menu": [
         "한우곱창"
       ],
@@ -391,7 +445,13 @@
           "selectionCriteria": "인천관광공사 공식 관광 소개이며 별도의 맛집 심사·선정 등급과 현재 영업 여부를 뜻하지 않습니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609183850727"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609183850727",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609183850727",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     }
   ],
   "coordinateVerifiedCount": 2,

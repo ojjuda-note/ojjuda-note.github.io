@@ -307,3 +307,8 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .satellite-row .sat-up{color:#aeebe0}
 #satellitePages{margin-bottom:0}
 @media(max-height:520px){#satelliteFinder[open]{max-height:calc(100dvh - 12px);padding:9px 14px}#satelliteFinder .satellite-switch{min-height:30px}#satelliteFinder .dialog-head{padding-bottom:4px}.satellite-filter,#satellitePages{margin:3px 0}#satelliteSearch{min-height:34px}#satelliteFinder #satelliteExtra{display:none}}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .explore-nav :is(a,button), .actions #locate {min-width:44px;min-height:44px}
+  .explore-nav :is(#shareSky,#guitarMusic) {width:auto;min-width:44px;min-height:44px}
+}
