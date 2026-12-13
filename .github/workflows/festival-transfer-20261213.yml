@@ -1,0 +1,60 @@
+name: Transfer reviewed festival data 20261213
+on:
+  push:
+    branches: [transfer/festival-20261213-helper]
+    paths:
+      - '.github/workflows/festival-transfer-20261213.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/festival-20261213-helper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Seoul
+      MAIN_SHA: '5a51600cf1e63b4866abf0e999ed8bcc0f8f4135'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/workflows/festival-transfer-20261213.yml
+            ops/festival-transfer-20261213.cjs
+            ops/festival-update-patch-20261213.json
+            games/festival-schedule
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Save the small reviewed patch and script
+        run: |
+          cp ops/festival-transfer-20261213.cjs "$RUNNER_TEMP/festival-transfer.cjs"
+          cp ops/festival-update-patch-20261213.json "$RUNNER_TEMP/festival-patch.json"
+      - name: Checkout the exact latest main input
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          test "$(git rev-parse origin/main)" = "$MAIN_SHA"
+          git checkout --detach "$MAIN_SHA"
+          git switch -c transfer/festival-20261213-output
+          test "$(git hash-object games/festival-schedule/events.json)" = 'bc2ec074885400a087b058cae439719bf204f5fb'
+      - name: Apply only the reviewed festival data changes
+        run: node "$RUNNER_TEMP/festival-transfer.cjs" "$RUNNER_TEMP/festival-patch.json" "$GITHUB_WORKSPACE"
+      - name: Regenerate the required date-guide exclusion manifest only
+        run: node features/date-guide/validate.mjs --write-exclusions
+      - name: Commit only the two data files to an isolated transfer branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git status --short | wc -l | tr -d ' ')" = '2'
+          git add -- games/festival-schedule/events.json features/date-guide/exclusions.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer reviewed nationwide festival data 20261213'
+          git push origin HEAD:refs/heads/transfer/festival-20261213-output
