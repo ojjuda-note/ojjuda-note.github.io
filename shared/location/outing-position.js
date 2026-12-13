@@ -315,5 +315,33 @@
       ? '대략적 위치(오차 약 '+(accuracy/1000).toFixed(1)+'km)에서 ' : '내 위치에서 ';
     line.textContent=!active?'':distance?origin+distance+' · '+name:'내 위치 확인 완료 · 이 조건에 거리 표시 가능한 곳이 없어요.';
   }
-  surface.OjjudaOutingPosition=Object.freeze({nearest,device,read,hasContext,subscribe,message});
+  // The Android activity can only request the system switch, not permission to read a fix.
+  function settingsLink(container,error,retry){
+    container.querySelector('[data-phone-location]')?.remove();
+    if(!['timeout','unavailable',2,3].includes(error?.code))return;
+    try{if(surface.sessionStorage.getItem('ojjuda:agit:settings-link')!=='1')return;}catch{return;}
+    const link=surface.document.createElement('a');
+    link.dataset.phoneLocation='1';
+    link.textContent='휴대폰 위치 켜기';
+    link.href='intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
+    link.addEventListener('click',()=>{
+      let left=false;
+      const cleanup=()=>{
+        clearTimeout(expire);
+        surface.document.removeEventListener('visibilitychange',resume,true);
+        surface.removeEventListener('pagehide',cleanup);
+      };
+      const resume=()=>{
+        if(surface.document.hidden){left=true;return;}
+        if(!left)return;
+        cleanup();
+        if(link.isConnected&&!container.hidden)retry();
+      };
+      const expire=setTimeout(cleanup,120000);
+      surface.addEventListener('pagehide',cleanup);
+      surface.document.addEventListener('visibilitychange',resume,true);
+    },{once:true});
+    container.append(link);
+  }
+  surface.OjjudaOutingPosition=Object.freeze({settingsLink,nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);
