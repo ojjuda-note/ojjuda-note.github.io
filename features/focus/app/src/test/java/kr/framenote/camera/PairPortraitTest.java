@@ -15,7 +15,7 @@ import static org.junit.Assert.*;
 public class PairPortraitTest {
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
-    private int calls;
+    private int calls,faceRetries;
 
     @Before public void prepare(){
         image=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
@@ -205,6 +205,94 @@ public class PairPortraitTest {
             return p;
         }));
         assertEquals(1,calls);
+    }
+
+    @Test public void separatedPairRechecksOnlyOneWeakFaceAndPinsBothHeads()throws Exception{
+        Proportions result=plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==2)p[0][2]=.39f;
+            if(calls==3){
+                assertEquals(192,crop.getHeight());
+                for(float[] point:p)point[0]/=.75f;
+            }
+            return p;
+        });
+        assertEquals(3,calls);
+        assertNotNull(result);
+        for(float x:new float[]{.25f,.75f}){
+            assertEquals(0,shift(result,x,.17f),0);
+            assertTrue(shift(result,x+.03f,.38f)>0);
+        }
+    }
+
+    // 0 = consistent recheck, 1 = nose outside, 2 = drift within box,
+    // 3 = wrong hip, 4 = still weak, 5 = new forearm uncertainty, 6 = arm outlier.
+    private Proportions retryFace(boolean left,int error)throws Exception{
+        clasp();
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            if(retry)assertEquals(1,++faceRetries);
+            float[][] p=retry?raised(crop,left):raised(crop);
+            if(!retry){
+                if(calls==(left?1:2))p[0][2]=.36f;
+                return p;
+            }
+            assertEquals(192,crop.getHeight());
+            for(float[] point:p)point[0]/=.75f;
+            if(error==1)p[0][1]+=left?.11f:-.11f;
+            if(error==2)p[0][1]+=.07f;
+            if(error==3)p[12][1]+=.12f;
+            if(error==4)p[0][2]=.42f;
+            if(error==5)p[7][2]=.40f;
+            if(error==6){
+                // Each landmark stays close, but the shoulders now project too narrowly.
+                p[5][1]+=.07f;
+                p[6][1]-=.07f;
+                p[8][0]+=.05f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void weakNoseNeedsConsistentSecondPoseOnEitherSide()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            Proportions p=retryFace(left,0);
+            assertNotNull(p);
+            assertEquals(2,calls);
+            for(float x:new float[]{.25f,.75f}){
+                assertEquals(0,shift(p,x,.17f),0);
+                assertTrue(shift(p,x+.03f,.43f)>0);
+            }
+            assertEquals(0,shift(p,.50f,.10f),0);
+        }
+    }
+
+    @Test public void secondPoseCannotMoveNoseAcrossFaceOrBorrowOtherBody()throws Exception{
+        for(int error=1;error<=6;error++){
+            calls=faceRetries=0;
+            assertNull("case "+error,retryFace(false,error));
+            assertEquals(1,faceRetries);
+            assertEquals(2,calls);
+        }
+    }
+
+    @Test public void missingOrMisassignedNoseAndMultipleWeakPointsNeverRetry()throws Exception{
+        clasp();
+        for(int error=1;error<=4;error++){
+            calls=0;
+            final int mode=error;
+            assertNull(plan(crop->{
+                assertEquals(256,crop.getHeight());
+                float[][] p=raised(crop);
+                p[0][2]=mode==1?.29f:.37f;
+                if(mode==2)p[0][1]+=.14f;
+                if(mode==3)p[9][2]=.39f;
+                if(mode==4)p[7][0]=.53f;
+                return p;
+            }));
+            assertEquals(1,calls);
+        }
     }
 
     private Proportions retryOutside(boolean left,boolean crossing,boolean inconsistent)throws Exception{

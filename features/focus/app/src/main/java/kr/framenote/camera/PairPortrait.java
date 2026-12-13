@@ -131,8 +131,9 @@ final class PairPortrait {
     private Guide.Pose measure(RectF box,int start,int end,int direction)throws Exception{
         Guide.Pose p=readPose(start,end,image.getHeight());
         float[][] points=p.p;
-        if(!p.has(0)||points[0][2]<MIN_SCORE||!box.contains(points[0][1],points[0][0]))return null;
-        int weak=-1;
+        if(!p.has(0)||!box.contains(points[0][1],points[0][0]))return null;
+        // Only one uncertain landmark per person may trigger a second crop.
+        int weak=points[0][2]<MIN_SCORE?0:-1;
         for(int i=5;i<=12;i++){
             if(!p.has(i))return null;
             if(points[i][2]<MIN_SCORE){
@@ -142,33 +143,50 @@ final class PairPortrait {
         }
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(points[5],points[6],aspect);
-        if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return null;
-        for(int i=5;i<=8;i++)if(distance(points[i],points[i+2],aspect)>ARM_LIMIT*span)return null;
-        if(weak>=0&&!confirmOutsideWrist(p,weak,box,start,end,direction,span,aspect))return null;
-        return p;
-    }
-
-    // One extra on-device measurement only for a visible but uncertain outside
-    // wrist. Never fill a missing point or accept a raised or crossing forearm.
-    private boolean confirmOutsideWrist(Guide.Pose p,int weak,RectF box,int start,int end,
-                                        int direction,float span,float aspect)throws Exception{
-        int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
-        if(weak!=outer+4||span<.045f||!hanging(p,outer,direction))return false;
-        int height=Math.round(image.getHeight()*.75f);
-        for(int j=5;j<=12;j++)if(p.p[j][0]+.25f*span>=height/(float)image.getHeight())return false;
-        Guide.Pose check=readPose(start,end,height);
-        if(!check.has(0)||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
-                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return false;
-        for(int j=5;j<=12;j++){
-            if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return false;
+        if(!plausibleArms(p,box,aspect,span))return null;
+        if(weak<0)return p;
+        if(span<.045f)return null;
+        int outer=(points[5][1]-points[6][1])*direction<0?5:6;
+        if(weak!=0&&(weak!=outer+4||!hanging(p,outer,direction)))return null;
+        Guide.Pose check=confirmPose(p,box,start,end,span,aspect);
+        if(check==null)return null;
+        if(weak==0){
+            // A wide shoulder span must not allow the nose to jump across the face.
+            float faceScale=Math.min(box.width()*aspect,box.height());
+            if(distance(check.p[0],points[0],aspect)>.25f*faceScale)return null;
+            // Keep the original body and validate the confirmed nose on its isolated matte.
+            points[0]=check.p[0];
+            return p;
         }
         if(!hanging(check,outer,direction)||check.p[weak][0]<=p.p[outer+2][0]
                 ||(p.mean(1,5,6)-check.p[weak][1])*direction<=0
-                ||distance(check.p[weak],p.p[outer+2],aspect)>ARM_LIMIT*span)return false;
+                ||distance(check.p[weak],p.p[outer+2],aspect)>ARM_LIMIT*span)return null;
         // Keep the lower confidence for the extra elbow guard in one().
         p.p[weak][0]=check.p[weak][0];
         p.p[weak][1]=check.p[weak][1];
+        return p;
+    }
+
+    private static boolean plausibleArms(Guide.Pose p,RectF box,float aspect,float span){
+        if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return false;
+        for(int i=5;i<=8;i++)if(distance(p.p[i],p.p[i+2],aspect)>ARM_LIMIT*span)return false;
         return true;
+    }
+
+    // Re-measure at a different scale only if the crop contains both hips and arms.
+    // Reject a confident face on a different body, or a second ambiguous measurement.
+    private Guide.Pose confirmPose(Guide.Pose p,RectF box,int start,int end,
+                                   float span,float aspect)throws Exception{
+        int height=Math.round(image.getHeight()*.75f);
+        for(int j=5;j<=12;j++)if(p.p[j][0]+.25f*span>=height/(float)image.getHeight())return null;
+        Guide.Pose check=readPose(start,end,height);
+        if(!check.has(0)||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
+                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return null;
+        for(int j=5;j<=12;j++){
+            if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return null;
+        }
+        float newSpan=distance(check.p[5],check.p[6],aspect);
+        return plausibleArms(check,box,aspect,newSpan)?check:null;
     }
 
     private static boolean hanging(Guide.Pose pose,int outer,int direction){
