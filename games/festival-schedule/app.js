@@ -266,7 +266,7 @@ function render() {
   filteredEvents = getVisibleEvents();
   const first = filteredEvents[0];
   const km = first ? distanceKm(first) : Infinity;
-  window.OjjudaOutingPosition?.nearest?.(nearbyListOnly && !!state.position,first?.title,Number.isFinite(km) ? '약 ' + formatDistance(km) : '');
+  window.OjjudaOutingPosition?.nearest?.(nearbyListOnly && !!state.position,first?.title,Number.isFinite(km) ? '약 ' + formatDistance(km) : '',state.position?.accuracy);
   const heading = nearbyListOnly ? '내 주변 축제일정' : state.period === 'undecided' ? '일정 미정' : state.savedOnly ? '저장한 행사' : (state.region === 'all' ? '전국' : state.region) + ' 축제일정';
   $('results-heading').firstChild.textContent = `${heading} `;
   $('result-count').textContent = filteredEvents.length.toLocaleString('ko-KR');

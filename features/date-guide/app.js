@@ -318,7 +318,7 @@
       (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<strong class="outing-result-total">' + state.visible.length.toLocaleString('ko-KR') + '</strong>';
     const first = state.visible[0];
     const km = first && state.position ? M.distanceKm(first,state.position) : Infinity;
-    window.OjjudaOutingPosition?.nearest?.(state.nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? (first.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(km) : '');
+    window.OjjudaOutingPosition?.nearest?.(state.nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? (first.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(km) : '',state.position?.accuracy);
     const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
     $('photo-notice').hidden = !state.photosOnly;
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
