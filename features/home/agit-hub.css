@@ -248,7 +248,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 /* Daily destinations share one soft blended banner style across all four cards. */
 .agit-hub .agit-life-grid { gap:10px; }
 @media(min-width:740px) {
-  .agit-hub .agit-life-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .agit-hub .agit-life-grid { grid-template-columns:minmax(0,1fr); }
 }
 
 .agit-replay{display:flex;gap:8px;margin:12px 0;grid-column:1/-1}
@@ -274,3 +274,65 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .game-result-card .game-result-extra .stack-duel{display:inline-block;margin:6px auto;padding:7px 12px;border-radius:14px;color:#21365f;background:#eaf1ff;font-size:14px;font-weight:750;word-break:keep-all}
 .game-result-card .game-result-extra [data-stack-place]:not(:empty){margin:6px 0;color:#23523c;font-size:13px;font-weight:700;word-break:keep-all}
 .game-result-card [data-stack-place]:empty{display:none}
+
+/* Keep the strongest contrast in the seasonal scene. */
+.agit-hub .agit-hero {
+  --dusk:#24384a; --glow:#788992;
+  --dusk:color-mix(in srgb,var(--accent,#476d82) 40%,#152335);
+  --glow:color-mix(in srgb,var(--accent,#476d82) 64%,#dcc2a3);
+  background:radial-gradient(ellipse 62% 93% at 94% 48%,var(--glow),transparent 84%),var(--dusk);
+  border:0; border-radius:22px; color:#fff;
+}
+.agit-hub .agit-hero :is(.agit-hero-story h1,.agit-entry-story h1) {
+  font-family:inherit; font-weight:750; letter-spacing:-.055em; color:#fff; line-height:1.22;
+}
+.agit-hub .agit-hero :is(.agit-hero-story h1 em,.agit-entry-story em,.agit-entry-top,.agit-hero-eyebrow strong) {color:#ffe2b6}
+.agit-hub .agit-hero :is(.agit-hero-eyebrow,.agit-hero-story p,.agit-entry-copy,.agit-entry-note,.agit-entry-account a){color:#f3f6fa}
+.agit-hub .agit-hero-highlight {background:none}
+.agit-hub .agit-hero-story {padding-right:0;position:relative;z-index:1}
+.agit-hub .agit-hero-visual {padding:20px 10px 20px 0}
+.agit-hub .agit-hero-theme-art {filter:drop-shadow(0 12px 14px #09182638);transform:scale(1.02)}
+.agit-hub .agit-hero .agit-my-groups,.agit-hub .agit-entry-services .agit-entry-primary {
+  background:#fff4df;border:0;color:#252e39;font-weight:700;border-radius:12px;
+}
+.agit-hub .agit-entry-services .agit-entry-secondary {background:#16273680;border-color:#ffffff60;color:white}
+.agit-hub .agit-hero :is(a,button):focus-visible {outline:3px solid #ffce81;outline-offset:2px}
+.agit-hub .agit-hero-pick {color:var(--agit-ink);border:0;padding-block:16px}
+.agit-hub .agit-play-button {border-radius:12px}
+.agit-hub .agit-week {
+  background:var(--surface);color:var(--agit-muted);border-radius:18px;
+  padding:10px 18px 16px;margin:14px 0;
+}
+.agit-week header,.agit-week p:not(:empty),.agit-week button{color:var(--accent-ink)}
+.agit-week-body,.agit-week small{color:var(--agit-muted)}
+.agit-week-body h2,.agit-week-score strong{color:var(--agit-ink)}
+.agit-week-actions button{background:var(--accent);color:var(--on-accent,#fff)}
+.agit-week-actions [data-week-share]{background:var(--accent-soft);color:var(--accent-ink)}
+.agit-week button:focus-visible{outline-color:var(--accent-ink)}
+.agit-hub :is(.agit-checkin,.agit-quests){border:0;border-radius:18px;padding:18px}
+.agit-hub .agit-checkin:has(+ .agit-quests){border-radius:18px 18px 0 0}
+.agit-hub .agit-checkin + .agit-quests{margin-top:0;border-radius:0 0 18px 18px;border-top:1px solid var(--agit-line)}
+.agit-quest-card:not(:hover,:active,.is-done) .agit-quest-orb{background:transparent}
+.agit-hub .agit-section-head h2{font-size:18px;line-height:1.4;letter-spacing:-.04em;margin:0 4px 14px}
+.agit-hub .agit-life-tile {background:var(--surface);border:0;border-radius:16px}
+.agit-hub .agit-life-title strong{font-size:17px}
+@media(max-width:639px){
+  .agit-hub .agit-checkin {grid-template-columns:1fr auto;gap:16px 6px;padding-inline:14px}
+  .agit-hub .agit-stamp-days{grid-column:1/-1;grid-row:2}
+  .agit-hub .agit-stamp-button{grid-column:2;grid-row:1;min-width:0;padding-inline:12px;border-radius:12px}
+  .agit-hub .agit-checkin-label small {font-size:12px;word-break:keep-all;text-wrap:balance}
+  .agit-hub .agit-hero-story h1 {font-size:clamp(24px,7.2vw,34px);margin-block:12px}
+  .agit-hub .agit-hero-story p {font-size:14px}
+  .agit-hub .agit-hero-eyebrow {font-size:12px;gap:4px 8px}
+  .agit-hub .agit-hero .agit-my-groups {margin-top:16px}
+  .agit-hub .agit-hero-visual {margin-right:0}
+  .agit-hub .agit-guest-hero {background:radial-gradient(ellipse 55% 46% at 95% 21%,var(--glow),transparent),var(--dusk)}
+  .agit-hub .agit-quests{padding-inline:10px}
+}
+@media(min-width:740px){
+  .agit-hub .agit-week {display:grid;grid-template-columns:1fr minmax(240px,34%);align-items:center;column-gap:24px}
+  .agit-week header,.agit-week small,.agit-week input,.agit-week [data-week-target]{grid-column:1/-1}
+  .agit-week-actions {grid-area:2/2}
+  .agit-week-body {margin:0}
+  .agit-hub .agit-life-tile--1 {grid-template-columns:minmax(160px,22%) 1fr auto}
+}
