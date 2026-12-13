@@ -7,7 +7,7 @@ const source = fs.readFileSync(process.env.OJJUDA_RANKINGS_JS || path.join(__dir
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const games = { tank: { name: '탱크게임', unit: '연승' }, chess: { name: '체스', unit: '연승' } };
 const adultGames = {
-  matgo: { name: '맞고', unit: 'G' },
+  matgo: { name: '막고', unit: 'G' },
   photo_ttang: { name: '포토땅따먹기', unit: '장' }
 };
 
@@ -558,7 +558,7 @@ test('the game catalog and ranking month at 01:00 Korean time are part of the ca
   await f.reply(1, 0);
   assert.equal(f.score(), '—'); assert.equal(f.host().querySelector('[data-game=tank] .board-leader-nick').textContent, '이번 달 기록 없음');
   f.mount(); await tick(); assert.equal(f.requests.length, 2, 'cached zero results stay empty without an extra read'); assert.equal(f.score(), '—');
-  f.mount({ games: { ...games, matgo: { name: '맞고', unit: 'G' } } }); await tick(); assert.equal(f.requests.length, 3);
+  f.mount({ games: { ...games, matgo: { name: '막고', unit: 'G' } } }); await tick(); assert.equal(f.requests.length, 3);
   assert.ok(f.requests[2].args.p_games.includes('matgo')); await f.reply(2, 1);
   assert.equal(f.host().querySelectorAll('.board-leader').length, 3);
   assert.equal(f.host().querySelector('[data-rank-group=multi]').querySelectorAll('[data-game]').length, 2, 'a two-game category does not duplicate games to fill a row');
@@ -691,7 +691,7 @@ test('access invalidation removes restricted rows and ignores their pending resp
 
 test('catalog synchronization ignores the wrong owner and callbacks from a disposed mount', async t => {
   const f = fixture(t), listeners = new Set(), checks = []; let allowed = false;
-  const getGames = () => ({ ...games, ...(allowed ? { matgo: { name: '맞고', unit: 'G' } } : {}) });
+  const getGames = () => ({ ...games, ...(allowed ? { matgo: { name: '막고', unit: 'G' } } : {}) });
   f.w.OjjudaMatgoAccess = {
     visible: () => allowed,
     check: () => new Promise(resolve => checks.push(resolve)),
@@ -826,7 +826,7 @@ test('historical rows follow access changes without losing their month or accept
   assert.equal(f.requests[3].args.p_month, '2026-09-01');
   assert.deepEqual(Array.from(f.requests[3].args.p_games), Object.keys(games));
   await f.historyReply(3, { month: '2026-09', closed: true });
-  await f.historyReply(2, { month: '2026-09', closed: true, leaders: { tank: { nick: '9월 우승', score: 9 }, matgo: { nick: '맞고 우승', score: 100 } } });
+  await f.historyReply(2, { month: '2026-09', closed: true, leaders: { tank: { nick: '9월 우승', score: 9 }, matgo: { nick: '막고 우승', score: 100 } } });
   assert.equal(f.score(), '9연승'); assert.equal(f.host().querySelector('[data-game=matgo]'), null);
   assert.equal(f.host().querySelector('[data-rank-group=adult]'), null, 'a revoked archive response cannot restore the card');
   allowed = true; await f.w.OjjudaGameRankings.syncCatalog('member-a'); await tick();

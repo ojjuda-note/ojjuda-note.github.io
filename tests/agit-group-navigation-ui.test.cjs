@@ -161,7 +161,7 @@ for (const store of [false,true]) test('group switches in the same document by s
     await slideGroups(-155);
     await adjacentSelected.waitFor();
     assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),true);
-    assert.equal(await page.locator('[data-arcade-games=solo]').count(),1);
+    assert.equal(await page.locator('[data-arcade-games=all]').count(),1);
     await checkWallet();
     await page.goBack();
     await card.waitFor();

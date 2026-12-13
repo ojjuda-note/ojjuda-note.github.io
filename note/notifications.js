@@ -43,7 +43,10 @@
           copy.append(section);
           continue;
         }
-      } else if (/^(?:맞고|막고) 타짜/.test(line)) label = '✨ 기존 게임 개선';
+      } else if (/^[가-힣]{2} 타짜/.test(line)) {
+        label = '✨ 기존 게임 개선';
+        detail = '막고' + line.slice(2);
+      }
       else if (line.startsWith('일상에는')) {
         label = '🌷 일상 소식';
         detail = line.slice('일상에는'.length).trim();

@@ -7,7 +7,7 @@ const html=fs.readFileSync(path.join(root,'world.html'),'utf8');
 let source=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 source=source.replaceAll('import.meta.env','({})').replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
 source=source.slice(0,source.indexOf('j1(()=>H());gm('));
-source+='\nwindow.worldTest={state:g,auth:D,actions:sr,render:H,start:my,model:$,rankGames:worldRankGames,adminTabs:adminTabsByArea,adminState:L,adminMarkup:y0,report:Dn,reportState:ce,presence(){bg();return jt;},connectPresence(client,channel){S=client;Wo=channel;}};';
+source+='\nwindow.worldTest={state:g,auth:D,actions:sr,render:H,start:my,model:$,rankGames:worldRankGames,report:Dn,reportState:ce,presence(){bg();return jt;},connectPresence(client,channel){S=client;Wo=channel;}};';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 function fixture(url='https://ojjuda.kr/world.html'){
  const dom=new JSDOM('<div id="app"></div><div id="modal-root"></div><div id="toast"></div>',{url,runScripts:'outside-only',pretendToBeVisual:true});
@@ -33,7 +33,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
    assert.equal(w.document.querySelector('[data-arcade-games=test]'),null,'daily tools live in Hub, not Arcade');
    for(const id of ['byeolcheonji','star','recommendations'])assert.equal(w.document.querySelector('[data-arcade-games] [data-v='+id+']'),null,id+' has no Arcade entry');
    assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=archery]').length,1,'released archery appears exactly once');
-   assert.equal(w.document.querySelector('[data-arcade-games=solo] [data-v=archery] .game-test-badge'),null);
+   assert.equal(w.document.querySelector('[data-arcade-games=all] [data-v=archery] .game-test-badge'),null);
   };
   assert.equal(active(),'hub','the initial page opens Hub');
   for(const selector of ['.bottomnav','.sidenav']){
@@ -67,8 +67,9 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.ok(help.querySelector('a[href^="/guide.html"]'),'help has a single usage-guide entry');
   assert.equal(help.querySelector('a[href*="organization"],a[href*="creator.html"]'),null,'internal organization and duplicate creator shortcuts are removed');
   const supportCalls=[];
+  w.OjjudaWorldDeferred={load:async()=>{}};
   w.OjjudaNoteSupport={install(){},open(){supportCalls.push('inquiry');},openFeedback(){supportCalls.push('feedback');},report(request){supportCalls.push(request.content);}};
-  t.actions['support-open']();t.actions['feedback-open']();t.reportState.ready=true;t.report({content:'report fixture'});
+  t.actions['support-open']();await tick();t.actions['feedback-open']();await tick();t.reportState.ready=true;t.report({content:'report fixture'});await tick();
   assert.deepEqual(supportCalls,['inquiry','feedback','report fixture'],'inquiries, feedback and reports use the shared support module');
   t.reportState.ready=false;
   const beforeGroup=w.location.href;
@@ -92,19 +93,17 @@ function fixture(url='https://ojjuda.kr/world.html'){
   const rankingsLink=w.document.querySelector('.arcade-overview .arcade-ranking-entry');
   assert.ok(rankingsLink,'Arcade has a visible ranking entry');
   assert.equal(new URL(rankingsLink.href).pathname,'/features/arcade/monthly-ranking.html');
-  assert.ok(w.document.querySelector('[data-arcade-games=solo]'));
-  assert.ok(w.document.querySelector('[data-arcade-games=multi]'));
+  assert.ok(w.document.querySelector('[data-arcade-games=all]'));
+  assert.equal(w.document.querySelectorAll('[data-arcade-games]').length,1);
   assert.equal(w.document.querySelector('[data-arcade-adult]'),null,'guests have no adult section');
   assertArcadeCategories();
-  assert.equal(w.document.querySelector('[data-arcade-games=solo] [data-v=poker]'),null,'poker is not duplicated in the solo list');
+  assert.equal(w.document.querySelector('[data-arcade-games=all] [data-v=poker]'),null,'poker is not duplicated in the solo list');
   w.OjjudaMatgoAccess={visible:minimum=>(minimum||19)<=19};
   t.auth.online=true;t.auth.user={id:'adult-menu-fixture'};t.render();
-  for(const id of ['poker','roulette'])assert.equal(w.document.querySelector('[data-arcade-games=adult] [data-v='+id+']'),null,'retired games have no menu entry');
+  for(const id of ['poker','roulette'])assert.equal(w.document.querySelector('[data-arcade-games=all] [data-v='+id+']'),null,'retired games have no menu entry');
   const gameId=button=>button.dataset.act==='matgo-open'?'matgo':button.dataset.act==='bl-open'?'billiards':button.dataset.v;
   const categories={
-   solo:['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','mole','runner','stacker','breakout','spot','screw'],
-   multi:['onecard','bang','tank','yut','tour','ttang','janggi','chess','billiards'],
-   adult:['matgo','photo_ttang','drinking']
+   all:['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','ant','mole','runner','stacker','breakout','spot','screw','onecard','bang','tank','yut','tour','ttang','janggi','chess','billiards','matgo','photo_ttang','drinking']
   };
   assert.deepEqual([...w.document.querySelectorAll('[data-arcade-games]')].map(grid=>grid.dataset.arcadeGames),Object.keys(categories),'Arcade has solo, multiplayer and adult games');
   assertArcadeCategories();
@@ -115,9 +114,8 @@ function fixture(url='https://ojjuda.kr/world.html'){
   const gameButtons=[...w.document.querySelectorAll('[data-arcade-games] .gbtn')];
   assert.equal(new Set(gameButtons.map(gameId)).size,gameButtons.length,'every game appears in exactly one arcade category');
   assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=bang]').length,1,'BANG has a single arcade entry');
-  assert.equal(w.document.querySelector('[data-arcade-games=solo] [data-v=bang]'),null,'BANG is not duplicated in solo games');
-  assert.match(w.document.querySelector('[data-arcade-games=multi] [data-v=bang]').textContent,/최대 7명/,'BANG is available for up to seven members');
-  assert.ok(w.document.querySelector('[data-arcade-games=solo] [data-v=sacheonseong]'),'Sacheonseong is available in solo games');
+  assert.match(w.document.querySelector('[data-arcade-games=all] [data-v=bang]').textContent,/최대 7명/,'BANG is available for up to seven members');
+  assert.ok(w.document.querySelector('[data-arcade-games=all] [data-v=sacheonseong]'),'Sacheonseong is available in solo games');
   for(const button of gameButtons){
    const id=gameId(button);
    assert.equal(button.querySelectorAll('.game-version').length,0,id+' does not expose release metadata in the menu');
@@ -135,7 +133,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.equal(w.document.querySelector('[data-v=poker]'),null,'18-year-olds cannot see poker');
   assert.equal(w.document.querySelector('[data-v=roulette]'),null,'18-year-olds cannot see roulette');
   assert.equal(w.document.querySelector('[data-act=matgo-open]'),null,'Matgo uses the same age threshold');
-  assert.equal(w.document.querySelector('[data-v=photo_ttang]'),null,'photo games use the same age threshold');
+  assert.equal(w.document.querySelector('[data-act=game-open][data-v=photo_ttang]'),null,'photo games use the same age threshold');
   assert.equal(w.document.querySelector('[data-arcade-adult]'),null,'underage members have no adult section');
   assertArcadeCategories();
   delete w.OjjudaMatgoAccess;t.auth.online=false;t.auth.user=null;t.render();
@@ -172,12 +170,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   }
   for(const id of ['cafe','library']){t.actions['enter-place']({id});assert.equal(active(),'arcade');}
   t.auth.isAdmin=true;t.auth.online=true;t.auth.user={id:'admin-menu-fixture'};t.actions.tab({tab:'my'});
-  assert.equal(w.document.querySelectorAll('.sidenav [data-tab]').length,4,'administration is inside settings');
-  assert.ok(w.document.querySelector('.my-hub [data-tab=admin]'));
-  assert.deepEqual(Array.from(t.adminTabs.content,x=>x[0]),['cards','messages','pajang-answers','pajang-catalog','pajang-questions','pajang-chats','pajang-characters','groups','photo-stages','drinking-prompts','risk','map','rewards']);
-  assert.equal(t.adminTabs.operations.some(x=>x[0]==='quiz'),false);
-  t.adminState.area='trash';t.adminState.tab='trash-cards';
-  assert.ok(t.adminMarkup().includes('world-admin-trash'),'deleted cards use the unified trash screen');
+  assert.equal(w.document.querySelector('[data-tab=admin]'),null,'the separate admin app is not embedded in Agit');
   assert.equal(/house-test|world-life\.js|world-board-comments|world-house-visit/.test(html),false);
   assert.equal(typeof t.actions['account-login'],'function');
   assert.equal(w.document.querySelector('.sidenav').textContent.includes('undefined'),false,'all navigation icons exist');

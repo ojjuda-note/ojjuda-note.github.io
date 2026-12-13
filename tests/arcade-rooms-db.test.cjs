@@ -61,7 +61,7 @@ const {fixture,A,B,C,MINOR}=require('./arcade-rooms-fixture.cjs');
     await db.query("update ojjuda_arcade_internal.rooms set expires_at=now()-interval '1 second' where room_no=$1",[expired.room_no]);
     assert.equal((await arcade(B,'list')).rooms.length,0);await assert.rejects(()=>join(B,expired),/room_unavailable/);
     await expireRate();
-    const publicMatgo=(await create(A,'matgo','회원 맞고방')).room;
+    const publicMatgo=(await create(A,'matgo','회원 막고방')).room;
     assert.ok(publicMatgo.match_id);assert.equal((await arcade(MINOR,'list')).rooms.length,0);
     await assert.rejects(()=>join(MINOR,publicMatgo),/adult_required/);
     const publicJSON=JSON.stringify(await arcade(B,'list'));assert.ok(!publicJSON.includes('seed'));assert.ok(!publicJSON.includes('match_code'));assert.ok(!publicJSON.includes(publicMatgo.match_id));

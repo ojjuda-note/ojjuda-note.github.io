@@ -146,7 +146,7 @@
  }
  function renderOverview(){
   const fragment=document.createDocumentFragment();
-  for(const group of groups){
+  for(const group of [{id:'all',name:'전체 게임',games:groups.flatMap(item=>item.games)}]){
    const section=make('section',null,'rank-section');section.dataset.group=group.id;
    const head=make('header',null,'rank-section-head');
    head.append(make('h3',group.name),make('span',group.games.length+'개 게임'));

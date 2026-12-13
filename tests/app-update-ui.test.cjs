@@ -18,7 +18,7 @@ test('member inbox displays safe daily and monthly changes; old popup is not mou
     {id:'daily:2026-11-06',kind:'daily_update',source:'updates',summary:'솔리테어 게임 추가 · 장기 대국 개선',created_at:'2026-11-06T15:00:00Z',read_at:null,target_type:'update',target_id:'2026-11-06'},
     {id:'daily:2026-11-07',kind:'daily_update',source:'updates',summary:'🎮 게임 — 벽돌깨기 속도·충돌 개선! 솔리테어·나사풀기·틀린그림 조작도 더 편해졌어요. · 🗺️ 지도·나들이 — 지도 확대·내 주변 찾기 개선! 포항·영주 축제, 충남 백년가게 4곳도 추가됐어요. · ⚡ 더 가볍게 — 화면의 반복 갱신과 공원 재로딩을 줄이고, 그룹 사진도 더 빠르게 불러와요.',created_at:'2026-11-07T15:00:00Z',read_at:null,target_type:'update',target_id:'2026-11-07'},
     {id:'broadcast:month-2026-10-07',kind:'broadcast_update',source:'updates',summary:'게임·일정·맛집 개선 <img src=x>',created_at:'2026-11-06T14:55:00Z',read_at:null,target_type:'update',target_id:'month-2026-10-07'},
-    {id:'broadcast:month-recap',kind:'broadcast_update',source:'updates',summary:'오쭈다 새 소식이에요 🌷 새 게임: 오쭈다 마블·샛별키우기·지뢰찾기·탱크·세븐포커·사천성·뱅·룰렛·바람의 궁수·솔리테어! 맞고 타짜 8종도 추가됐어요. 일상에는 그룹도 생겼어요 💛',created_at:'2026-11-06T14:50:00Z',read_at:null,target_type:'update',target_id:'month-recap'}
+    {id:'broadcast:month-recap',kind:'broadcast_update',source:'updates',summary:'오쭈다 새 소식이에요 🌷 새 게임: 오쭈다 마블·샛별키우기·지뢰찾기·탱크·세븐포커·사천성·뱅·룰렛·바람의 궁수·솔리테어! 막고 타짜 8종도 추가됐어요. 일상에는 그룹도 생겼어요 💛',created_at:'2026-11-06T14:50:00Z',read_at:null,target_type:'update',target_id:'month-recap'}
   ];
   const requests = [];
   const client = {

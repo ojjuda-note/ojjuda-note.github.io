@@ -10,7 +10,7 @@ const deferred = () => {
   return {promise, resolve, reject};
 };
 function fixture(check) {
-  const dom = new JSDOM('<div id="toast"></div><button id="entry">맞고</button>', {url:'https://fixture.test/world.html', runScripts:'outside-only'});
+  const dom = new JSDOM('<div id="toast"></div><button id="entry">막고</button>', {url:'https://fixture.test/world.html', runScripts:'outside-only'});
   const w = dom.window;
   w.matchMedia = () => ({matches:false});
   w.OjjudaMatgoAccess = {check, subscribe:() => () => {}};

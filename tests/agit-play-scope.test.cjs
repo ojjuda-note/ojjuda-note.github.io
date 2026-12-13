@@ -59,7 +59,7 @@ function fixture({url = home, html = '<!doctype html><html><head></head><body></
 }
 
 test('ordinary web keeps links, controls and browser methods unchanged', async () => {
-  const f = fixture({url: 'https://ojjuda.kr/world.html?tab=arcade', html: '<html><head></head><body><a href="/matgo/">맞고</a><button data-act="game-open" data-v="matgo">시작</button></body></html>'});
+  const f = fixture({url: 'https://ojjuda.kr/world.html?tab=arcade', html: '<html><head></head><body><a href="/matgo/">막고</a><button data-act="game-open" data-v="matgo">시작</button></body></html>'});
   await tick();
   assert.equal(f.scope, undefined);
   assert.equal(f.document.querySelector('a').getAttribute('href'), '/matgo/');
@@ -170,7 +170,7 @@ test('group shadow roots decorate actual new-tab hrefs and block arcade actions'
   const f = fixture();
   const host = f.document.createElement('section');
   const shadow = host.attachShadow({mode: 'open'});
-  shadow.innerHTML = '<a id="help" href="/privacy.html" target="_blank">방침</a><a id="game" href="/matgo/" target="_blank">맞고</a><button id="quiz" data-act="agit-task" data-v="quiz">퀴즈</button><button id="baseball" data-act="agit-task" data-v="baseball">숫자야구</button>';
+  shadow.innerHTML = '<a id="help" href="/privacy.html" target="_blank">방침</a><a id="game" href="/matgo/" target="_blank">막고</a><button id="quiz" data-act="agit-task" data-v="quiz">퀴즈</button><button id="baseball" data-act="agit-task" data-v="baseball">숫자야구</button>';
   f.document.body.appendChild(host);
   await tick();
   assert.equal(shadow.querySelector('#help').href, 'https://ojjuda.kr/privacy.html?play_store=1');

@@ -55,47 +55,47 @@ async function until(test, message, timeout = 2600) {
     const adultIds = [...adultGames, 'drinking'];
     const buttonId = button => button.dataset.act === 'matgo-open' ? 'matgo' : button.dataset.v;
     const headings = host => [...host.querySelectorAll('h2')].map(heading => heading.textContent.trim());
-    const adultSection = () => panel.querySelector('[data-arcade-adult]');
+    const adultSection = () => panel.querySelector('[data-arcade-games=all]');
     const testIds = ['group','restaurants','festival'];
     assert.deepEqual([...testIds].sort(), Object.entries(w._r).filter(([, game]) => game.test).map(([id]) => id).sort(), 'daily cards remain the complete registered set');
     const assertDailyInHub = host => {
       assert.equal(host.querySelector('[data-arcade-games=test]'), null, 'daily tools no longer appear in Arcade');
       assert.equal(host.querySelector('[data-arcade-test-heading]'), null, 'no orphan daily heading remains');
-      assert.equal(host.querySelectorAll('[data-arcade-games=solo] [data-v=archery]').length, 1, 'released archery belongs to solo play');
-      assert.equal(host.querySelector('[data-arcade-games=solo] [data-v=archery] .game-test-badge'), null);
+      assert.equal(host.querySelectorAll('[data-arcade-games=all] [data-v=archery]').length, 1, 'released archery belongs to solo play');
+      assert.equal(host.querySelector('[data-arcade-games=all] [data-v=archery] .game-test-badge'), null);
       const hub = w.document.createElement('div');hub.innerHTML = w.OjjudaAgitHub.markup({},w._r);
       assert.ok(hub.querySelector('a[href="/doori/"]'), 'Hub keeps the shared outing entrance across access changes');
       for (const id of testIds) {
         assert.equal(host.querySelectorAll(`[data-arcade-games] [data-v="${id}"]`).length, 0, id + ' is not duplicated in Arcade');
       }
-      assert.equal(hub.querySelectorAll('[data-act=agit-fan]').length, 1, 'Hub also retains the fanpage link');
+      assert.equal(hub.querySelectorAll('[src*=daily-fortune]').length, 1, 'Hub retains the fortune tile');
     };
     const noAdultMenu = (host = panel) => {
       assert.equal(host.querySelector('[data-arcade-adult]'), null, 'access loss removes the complete adult section');
-      assert.deepEqual(headings(host), ['나만의 플레이', '함께하는 플레이'], 'no orphan adult heading remains');
-      assert.deepEqual([...host.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['solo', 'multi']);
-      assert.equal([...host.querySelectorAll('.gbtn')].filter(button => adultIds.includes(buttonId(button))).length, 0, 'restricted games are absent from every category');
+      assert.deepEqual(headings(host), ['전체 게임'], 'no orphan adult heading remains');
+      assert.deepEqual([...host.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['all']);
+      assert.deepEqual([...host.querySelectorAll('[data-basic-game]')].map(buttonId),adultIds);
       assertDailyInHub(host);
     };
     const completeAdultMenu = () => {
-      assert.equal(panel.querySelectorAll('[data-arcade-adult]').length, 1);
-      assert.deepEqual(headings(panel), ['나만의 플레이', '함께하는 플레이', '어른들 플레이']);
-      assert.deepEqual([...panel.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['solo', 'multi', 'adult'], 'restored adult games follow multiplayer');
+      assert.equal(panel.querySelectorAll('[data-arcade-adult]').length, 3);
+      assert.deepEqual(headings(panel), ['전체 게임']);
+      assert.deepEqual([...panel.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['all'], 'restored adult games follow multiplayer');
       assertDailyInHub(panel);
       const section = adultSection();
-      assert.equal(section.getAttribute('aria-label'), '어른들 플레이');
+      assert.doesNotMatch(section.textContent,/성인|19\+/);
       assert.notEqual(w.getComputedStyle(section).display, 'none');
-      assert.deepEqual([...section.querySelectorAll('.gbtn')].map(buttonId), adultIds, 'adult games keep their display order');
+      assert.deepEqual([...section.querySelectorAll('[data-arcade-adult]')].map(buttonId), adultIds, 'adult games keep their display order');
       for (const id of adultIds) {
         const buttons = [...panel.querySelectorAll('.gbtn')].filter(button => buttonId(button) === id);
         assert.equal(buttons.length, 1, id + ' has exactly one menu entry');
         assert.ok(section.contains(buttons[0]), id + ' belongs only to the adult section');
-        assert.match(buttons[0].getAttribute('aria-label'), /성인 회원 전용/);
+        assert.doesNotMatch(buttons[0].getAttribute('aria-label'), /성인 회원 전용/);
       }
     };
     assert.deepEqual(['matgo', ...Object.entries(w._r).filter(([, game]) => game.age >= 19).map(([id]) => id)].sort(), [...adultGames].sort(), 'the adult section covers the ranked 19+ game catalog');
     const matgo = () => w.document.querySelector('[data-act="matgo-open"]');
-    const photoVisible = () => { const button = panel.querySelector('[data-v="photo_ttang"]'); return !!button && w.getComputedStyle(button).display !== 'none'; };
+    const photoVisible = () => { const button = panel.querySelector('[data-arcade-adult][data-v="photo_ttang"]'); return !!button && w.getComputedStyle(button).display !== 'none'; };
     noAdultMenu();
     identityError = true; await w.refreshWorldMatgoAccess();
     await until(() => reads > 0, 'the initial age check runs');
@@ -113,7 +113,7 @@ async function until(test, message, timeout = 2600) {
     Object.assign(w.D, { online: true, user: adultUser });
     const draft = w.document.querySelector('#pmsg');
     draft.value = '작성 중인 대화'; draft.focus(); draft.setSelectionRange(2, 4);
-    const ordinary = panel.querySelector('[data-arcade-games=solo] [data-v=mines]');
+    const ordinary = panel.querySelector('[data-arcade-games=all] [data-v=mines]');
     await w.refreshWorldMatgoAccess();
     completeAdultMenu();
 
@@ -137,7 +137,7 @@ async function until(test, message, timeout = 2600) {
     assert.equal(draft.value, '작성 중인 대화');
     assert.equal(w.document.activeElement, draft);
     assert.equal(draft.selectionStart, 2);
-    assert.equal(panel.querySelector('[data-arcade-games=solo] [data-v=mines]'), ordinary);
+    assert.equal(panel.querySelector('[data-arcade-games=all] [data-v=mines]'), ordinary);
 
     // Auth may still be reconnecting when the first resume check runs.
     authError = true;
@@ -185,6 +185,6 @@ async function until(test, message, timeout = 2600) {
     await w.refreshWorldMatgoAccess();
     assert.equal(reads, beforeGuest, 'anonymous guests never fetch member identity');
     noAdultMenu();
-    console.log('PASS: actual arcade catalog, one adult section after multiplayer, active 19+ games, guest/minor denial, revoke/reauth, app return, reconnect retry and draft/focus preservation');
+    console.log('PASS: actual arcade catalog, one unified grid, active 19+ games, guest/minor denial, revoke/reauth, app return, reconnect retry and draft/focus preservation');
   } finally { dom.window.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

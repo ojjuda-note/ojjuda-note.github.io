@@ -112,7 +112,7 @@ test('lazy entry opens the game after assets load and ignores a cancelled reques
       g: {tab: 'place', place: {id: 'arcade'}},
       worldGameAssetRequest: 0,
       worldGameEntryGate: () => true,
-      worldPlayFeatureAllowed: () => true,
+      worldPlayFeatureAllowed: () => true, isAgitMember: () => true, _r: {},
       markAgitPageVisit: () => null,
       M: () => assert.fail('no error toast expected')
     };
@@ -151,7 +151,7 @@ test('age-gated game frames keep the entrance until their async access check fin
       g: {tab: 'place', place: {id: 'arcade'}},
       $: {me: {nick: 'alice'}, coins: 0}, S: {}, qf: () => {},
       worldGameAssetRequest: 0, worldGameEntryGate: () => true,
-      worldPlayFeatureAllowed: () => true,
+      worldPlayFeatureAllowed: () => true, isAgitMember: () => true, _r: {},
       M: () => assert.fail('unexpected error')
     };
     vm.runInNewContext(world.slice(start, end), state);
@@ -165,7 +165,7 @@ test('age-gated game frames keep the entrance until their async access check fin
 });
 
 test('Matgo uses the shared entrance through access check and frame readiness', async () => {
-  const dom = new JSDOM('<div id="toast"></div><button id="entry">맞고</button>', {
+  const dom = new JSDOM('<div id="toast"></div><button id="entry">막고</button>', {
     url: 'https://fixture.test/world.html', runScripts: 'outside-only'
   });
   const w = dom.window;

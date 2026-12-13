@@ -288,7 +288,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  w.eval(script);await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document,entries=doc.querySelectorAll('.rank-entry'),one=doc.querySelector('[data-game="onecard"]');
  assert.equal(entries.length,25,'all 25 games are present without swiping or paging');
- assert.equal(doc.querySelectorAll('.rank-section').length,3,'three categories are visible');
+ assert.equal(doc.querySelectorAll('.rank-section').length,1,'one ranking list');
  assert.ok(one,'One Card cannot be hidden behind a carousel');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드회원');
  assert.equal(one.querySelector('.first-score').textContent,'1연승');
@@ -296,7 +296,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  assert.equal(calls.length,2,'one batch request and an independent One Card recovery');
  const batch=calls.find(call=>call.name==='community_game_monthly_leaders');
  assert.equal(batch.args.p_games.length,25);
- assert.deepEqual([...doc.querySelectorAll('[data-group=adult] .rank-entry')].map(row=>row.dataset.game),['matgo','photo_ttang']);
+ assert.deepEqual([...doc.querySelectorAll('.rank-entry[data-game=matgo],.rank-entry[data-game=photo_ttang]')].map(row=>row.dataset.game),['matgo','photo_ttang']);
  assert.ok(['poker','roulette'].every(id=>!batch.args.p_games.includes(id)&&!doc.querySelector('#ranking-game option[value='+id+']')));
 });
 

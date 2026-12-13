@@ -22,8 +22,8 @@ const cases = [
   // The full-screen game has six grid rows; long board content scrolls inside
   // .bl-can. A direct 700px child creates a row the actual game never renders.
   {name:'당구/포켓볼',page:'world.html',targets:['#audit-game-close','#audit-action'],html:`<div class="gov bl-ov"><section class="gbox bl-box"><div class="ghead"><span class="gt">포켓볼</span><button class="gx" id="audit-game-close">닫기</button></div><div class="bl-hud">나 · 친구</div><div class="bl-play"><div class="bl-can">${long}</div><div class="bl-power">샷 힘</div></div><p class="bl-msg">조준해 주세요</p><div class="bl-aim">조준 기준</div><div class="bl-ctrl">${action}</div></section></div>`},
-  {name:'맞고 회원대결 선택/결과',page:'games/matgo-online.html',html:`<div class="dialog"><section>${long}${action}</section></div>`},
-  {name:'맞고 PC 선택/결과',page:'games/matgo.html',html:`<div class="modal"><section class="card">${long}${action}</section></div>`},
+  {name:'막고 회원대결 선택/결과',page:'games/matgo-online.html',html:`<div class="dialog"><section>${long}${action}</section></div>`},
+  {name:'막고 PC 선택/결과',page:'games/matgo.html',html:`<div class="modal"><section class="card">${long}${action}</section></div>`},
   {name:'틀린그림찾기 로그인',page:'games/spot-difference/index.html',native:'#auth-dialog',target:'#login-submit'},
   {name:'틀린그림찾기 확대',page:'games/spot-difference/index.html',native:'#zoom-dialog',target:'#close-zoom'},
 ];
