@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const localOnly=!!document.querySelector('[data-local-party]');
+  const localOnly=!!globalThis.document?.querySelector?.('[data-local-party]');
   const games=[
     ['croc','악어 이빨','운과 감각','아픈 이빨은 딱 하나','#b7dab0',2,'24개의 이빨 중 하나를 골라 돌아가며 눌러요. 아픈 이빨을 건드리면 악어 입이 닫혀요.'],
     ['bottle',localOnly?'병 돌리기':'술병 나침반','운과 감각','병 끝이 가리키는 사람','#b7d9d7',2,'2~12명이 함께해요. 테이블 모양과 방향을 고르고 각자 자리를 정해요. 돌아가는 병을 터치하면 10~20초 동안 서서히 멈춰요. 가끔은 잠깐 멈췄다가 한 칸이나 두 칸 뒤로 아주 천천히 돌아가요.'],
