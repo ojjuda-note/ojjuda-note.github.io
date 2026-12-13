@@ -66,7 +66,8 @@ test('호출부호가 일치하고 경로와 부합할 때만 추정 노선을 �
 function controls(t,fetch){
  const elements=new Map();
  class El{
-  constructor(){this.dataset={};this.value='';this.children=[];this.classList={add(){},remove(){}};}
+  constructor(){this.dataset={};this.value='';this.children=[];this.classList={toggle(){}};}
+  toggleAttribute(){}
   get firstChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
   append(...items){this.children.push(...items);}
@@ -129,7 +130,7 @@ test('두 진입점에서 지도와 스타일의 새 버전을 읽고 비행기 
  const map=await file('index.html'),stories=await file('stories.html');
  for(const html of [map,stories]){
   assert.match(html,/navigation\.js\?v=20261214-gps3/);
-  assert.match(html,/orbit\.css\?v=20261214-air2/);
+  assert.match(html,/orbit\.css\?v=20261214-switch1/);
  }
  assert.equal(new Set([...map.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])).size,[...map.matchAll(/ id="([^"]+)"/g)].length);
  assert.match(map,/id="aircraftPicker".*비행기/);

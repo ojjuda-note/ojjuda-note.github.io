@@ -95,7 +95,7 @@ test('외부 연결 없이도 화면 진입, 검색, 선택, 위치 변경, 일�
 test('지도에서 대표 위성 아이콘을 그리고 사용자 설정으로 숨길 수 있다',t=>{
  const elems=new Map(),storage=new Map();
  function element(id){
-  if(!elems.has(id))elems.set(id,{value:'',classList:{toggle(){}},setAttribute(){},addEventListener(){},close(){},replaceChildren(){}});
+  if(!elems.has(id))elems.set(id,{value:'',classList:{toggle(){}},toggleAttribute(){},setAttribute(){},addEventListener(){},close(){},replaceChildren(){}});
   return elems.get(id);
  }
  let worker;

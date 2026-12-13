@@ -1,7 +1,7 @@
 import {bindLocationButton} from './location-access.js?v=20261214-gps3';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
-import {satelliteLayer} from './satellites.js?v=20261214-sat1';
+import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
@@ -78,7 +78,7 @@ async function openAircraft(){
  aircraftLoading=true;
  try{
   if(!aircraft){
-   const {aircraftLayer}=await import('./aircraft.js?v=20261214-air2');
+   const {aircraftLayer}=await import('./aircraft.js?v=20261214-switch1');
    aircraft=aircraftLayer({
     place:loc,isActive:()=>initialized&&mapActive&&!mapScreen.hidden&&!document.hidden,
     redraw:drawSoon,onPick:chooseAircraft,

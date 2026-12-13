@@ -16,6 +16,8 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  try{enabled=localStorage.getItem(preference)!=='false';}catch{}
  function setEnabled(value){
   enabled=value;layer.checked=value;picker.classList.toggle('on',value);
+  dialog.toggleAttribute('data-off',!value);
+  if(!value)display(status,'지도에서 위성을 숨겼어요.');
  }
  setEnabled(enabled);
  function query(){
@@ -74,7 +76,8 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
   if(!worker){
    try{
     worker=new Worker(new URL('./satellite-worker.js?v=20261214-sat1',import.meta.url),{type:'module'});
-    worker.onmessage=handle;
+    const source=worker;
+    worker.onmessage=event=>{if(worker===source)handle(event);};
     worker.onerror=event=>{
      if(event.currentTarget!==worker)return;
      worker?.terminate();worker=null;marks=[];failed=true;
@@ -90,8 +93,6 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  }
  function open(){
   if(!dialog.open)dialog.showModal();
-  setEnabled(true);
-  try{localStorage.setItem(preference,'true');}catch{}
   start();
  }
  function setScope(value){scope=value;page=0;list.scrollTop=0;query();}
@@ -106,10 +107,12 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  picker.onclick=open;byId('closeSatellites').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>worker?.postMessage({type:'finder',open:false}));
  layer.onchange=()=>{
-  if(layer.checked){open();return;}
-  setEnabled(false);
-  try{localStorage.setItem(preference,'false');}catch{}
-  dialog.close();worker?.terminate();worker=null;
+  setEnabled(layer.checked);
+  try{localStorage.setItem(preference,String(enabled));}catch{}
+  if(enabled){start();return;}
+  worker?.terminate();worker=null;
+  failed=false;retry.hidden=true;pager.hidden=true;byId('satelliteExtra').hidden=true;
+  byId('satelliteMatches').textContent='';
   marks=[];tracked=null;page=0;list.replaceChildren();rowKey='';search.value='';scope='sky';
   onRemove();redraw(null);
  };
