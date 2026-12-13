@@ -51,11 +51,16 @@ test('중복 항공기는 최신 관측을 쓰고, 밀리초 시각도 처리한
  assert.equal(flights.length,1);assert.ok(Math.abs(flights[0].speed-833.4)<1e-8);
 });
 test('호출부호가 일치하고 경로와 부합할 때만 추정 노선을 제공한다',()=>{
- const route={callsign:'KAL123',plausible:true,_airport_codes_iata:'ICN-NRT'};
- assert.equal(routeLabel(route,'KAL123'),'인천 (ICN) → 도쿄 나리타 (NRT)');
- assert.equal(routeLabel(route,'KAL456'),'');
- assert.equal(routeLabel({...route,plausible:false},'KAL123'),'');
- assert.equal(routeLabel({...route,_airport_codes_iata:'unknown'},'KAL123'),'');
+ const route={callsign:'KAL123',_airport_codes_iata:'ICN-NRT',_airports:[{lat:37.47,lon:126.45},{lat:35.77,lon:140.39}]};
+ const east={lat:36.9,lon:130};
+ assert.equal(routeLabel(route,'KAL123',{lat:51,lon:.1}),'');
+ assert.equal(routeLabel(route,'KAL123',null),'');
+ assert.equal(routeLabel({...route,_airports:null},'KAL123',east),'');
+
+ assert.equal(routeLabel(route,'KAL123',east),'인천 (ICN) → 도쿄 나리타 (NRT)');
+ assert.equal(routeLabel(route,'KAL456',east),'');
+ assert.equal(routeLabel({...route,plausible:false},'KAL123',east),'');
+ assert.equal(routeLabel({...route,_airport_codes_iata:'unknown'},'KAL123',east),'');
 });
 
 function controls(t,fetch){
@@ -86,11 +91,13 @@ test('열 때만 불러오며 지도 선택, 검색, 노선, 백그라운드 중
  const urls=[];
  const {layer,element,selected}=controls(t,async (url,opt)=>{
   urls.push(url);assert.equal(opt.credentials,'omit');
-  return Response.json(url.includes('/route/')?{callsign:'KAL123',plausible:true,_airport_codes_iata:'GMP-CJU'}:data(row));
+  if(url.includes('/routes/'))assert.equal(opt.headers,undefined);
+  else assert.match(opt.headers.apikey,/^sb_publishable_/);
+  return Response.json(url.includes('/routes/')?{callsign:'KAL123',_airport_codes_iata:'GMP-CJU',_airports:[{lat:37.56,lon:126.79},{lat:33.51,lon:126.49}]}:data(row));
  });
  assert.equal(urls.length,0);
  layer.open();await settle();
- assert.equal(urls[0],'https://api.adsb.lol/v2/point/36/128/250');
+ assert.equal(urls[0],'https://ziezbdjofcugznowiuda.supabase.co/functions/v1/star-aircraft?region=36/128');
  const list=element('aircraftList'),search=element('aircraftSearch');
  assert.equal(list.children.length,1);search.value='없음';search.oninput();
  assert.equal(list.children.length,0);search.value='kal';search.oninput();assert.equal(list.children.length,1);
@@ -98,7 +105,7 @@ test('열 때만 불러오며 지도 선택, 검색, 노선, 백그라운드 중
  layer.draw(ctx,o=>[o[0],o[1]],()=>true,()=>true,hit);assert.equal(hit[0].obj.callsign,'KAL123');
  list.onclick({target:list.firstChild});await settle();
  assert.match(layer.details(selected()).route,/김포.*제주/);
- assert.equal(urls.length,2);assert.ok(urls[1].includes('KAL123/36.442/127.385'));
+ assert.equal(urls.length,2);assert.equal(urls[1],'https://vrs-standing-data.adsb.lol/routes/KA/KAL123.json');
  layer.pause();t.mock.timers.tick(32000);assert.equal(urls.length,2);
  layer.resume();await settle();assert.equal(selected(),null);
  const toggle=element('aircraftLayer');toggle.checked=false;toggle.onchange();
@@ -121,7 +128,7 @@ test('두 진입점에서 지도와 스타일의 새 버전을 읽고 비행기 
  const file=name=>readFile(new URL('../../star/'+name,import.meta.url),'utf8');
  const map=await file('index.html'),stories=await file('stories.html');
  for(const html of [map,stories]){
-  assert.match(html,/navigation\.js\?v=20261214-air1/);
+  assert.match(html,/navigation\.js\?v=20261214-air2/);
   assert.match(html,/orbit\.css\?v=20261214-air1/);
  }
  assert.equal(new Set([...map.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])).size,[...map.matchAll(/ id="([^"]+)"/g)].length);

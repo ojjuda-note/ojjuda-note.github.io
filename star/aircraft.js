@@ -1,7 +1,8 @@
 import {bearing} from './astro.js';
-import {radiusKm,region,readFlights,skyFlights,routeLabel} from './aircraft-data.js?v=20261214-air1';
+import {radiusKm,region,readFlights,skyFlights,routeLabel} from './aircraft-data.js?v=20261214-air2';
 
-const api='https://api.adsb.lol';
+const api='https://ziezbdjofcugznowiuda.supabase.co/functions/v1/star-aircraft';
+const publishable='sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo';
 const options={credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'};
 const $=id=>document.getElementById(id);
 const show=(el,s)=>{if(el.textContent!==s)el.textContent=s;};
@@ -20,17 +21,16 @@ export function aircraftLayer({place,isActive,onPick,onChange,onRemove,redraw}){
 
  async function lookupRoute(o){
   const key=routeKey(o);
-  if(routes.has(key)||routeRequest?.key===key||Date.now()<limitedUntil)return;
+  if(routes.has(key)||routeRequest?.key===key)return;
   routeRequest?.cancel.abort();
   const cancel=new AbortController(),timeout=setTimeout(()=>cancel.abort(),6000);
   routeRequest={key,cancel};
   try{
-   // Only the selected aircraft's broadcast position is used for the route check.
-   const url=api+'/api/0/route/'+o.callsign+'/'+o.lat.toFixed(3)+'/'+o.lon.toFixed(3);
+   // The static route directory only needs the selected callsign.
+   const url='https://vrs-standing-data.adsb.lol/routes/'+o.callsign.slice(0,2)+'/'+o.callsign+'.json';
    const res=await fetch(url,{...options,signal:cancel.signal});
-   if(res.status===429)limit(res);
    if(!res.ok)throw Error();
-   const label=routeLabel(await res.json(),o.callsign);
+   const label=routeLabel(await res.json(),o.callsign,o);
    if(routeRequest?.cancel===cancel)routes.set(key,label);
   }catch{
    if(routeRequest?.cancel===cancel)routes.set(key,'');
@@ -49,7 +49,7 @@ export function aircraftLayer({place,isActive,onPick,onChange,onRemove,redraw}){
   const key=routeKey(o),route=routes.get(key);
   const position=bearing(o.az)+' · 위로 '+o.alt.toFixed(1)+'° · 거리 '+range(o);
   const stats=[o.model,'고도 약 '+num(o.height)+' m',o.speed==null?'':'시속 '+num(o.speed)+' km'].filter(Boolean).join(' · ');
-  return {name:title(o),position,stats,route:route?'추정 노선  '+route:route===undefined&&Date.now()>=limitedUntil?'노선 확인 중…':'노선 정보 없음',age:o.age+'초 전 수신 · 예상 위치'};
+  return {name:title(o),position,stats,route:route?'추정 노선  '+route:route===undefined?'노선 확인 중…':'노선 정보 없음',age:o.age+'초 전 수신 · 예상 위치'};
  }
  function renderList(){
   if(!dialog.open)return;
@@ -109,7 +109,7 @@ export function aircraftLayer({place,isActive,onPick,onChange,onRemove,redraw}){
   const control=new AbortController(),timeout=setTimeout(()=>control.abort(),8000);
   pending=control;
   try{
-   const res=await fetch(api+'/v2/point/'+area+'/250',{...options,signal:control.signal});
+   const res=await fetch(api+'?region='+area,{...options,headers:{apikey:publishable},signal:control.signal});
    if(pending!==control)return;
    if(res.status===429)limit(res);
    if(!res.ok)throw Error('network');
