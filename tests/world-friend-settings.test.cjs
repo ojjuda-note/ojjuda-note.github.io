@@ -31,7 +31,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   const t=w.friendTest, doc=w.document;
   const profiles=['accepted','incoming','decline','outgoing','new','park-in','park-out','legacy-in'].map(id=>({id,nickname:id==='new'?'새 친구':id,bio:'함께 게임해요',mood:'😊'}));
   let rows=[['a','owner','accepted','accepted'],['b','incoming','owner','pending'],['c','decline','owner','pending'],['d','owner','outgoing','pending']]
-    .map(([id,requester,addressee,status])=>({id,requester,addressee,status,app:status==='accepted'?'legacy':'agit'}));
+    .map(([id,requester,addressee,status])=>({id,requester,addressee,status,app:'agit'}));
   rows.push({id:'park-in',requester:'park-in',addressee:'owner',status:'pending',app:'park'},
     {id:'park-out',requester:'owner',addressee:'park-out',status:'pending',app:'park'},
     {id:'legacy-in',requester:'legacy-in',addressee:'owner',status:'pending',app:'legacy'});
@@ -52,7 +52,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
     then(resolve,reject){return Promise.resolve().then(async()=>{
      if(table==='friendships'&&action==='select'&&deferred){const pause=deferred;deferred=null;return await pause;}
      if(failNext){failNext=false;return {error:{message:'synthetic offline'}};}
-     if(action==='insert'){assert.equal(value.app,'agit');if(rows.some(row=>[row.requester,row.addressee].includes(value.requester)&&[row.requester,row.addressee].includes(value.addressee)))return {error:{code:'23505',message:'friendships_pair'}};rows.push({id:'new-request',...value,status:'pending'});messages.push('request');return {data:null};}
+     if(action==='insert'){assert.equal(value.app,'agit');if(rows.some(row=>row.app===value.app&&[row.requester,row.addressee].includes(value.requester)&&[row.requester,row.addressee].includes(value.addressee)))return {error:{code:'23505',message:'friendships_pair'}};rows.push({id:'new-request',...value,status:'pending'});messages.push('request');return {data:null};}
      if(action==='delete'){rows=rows.filter(row=>!filters.every(([field,value])=>row[field]===value));messages.push('delete:'+key);return {data:null};}
      if(table==='friendships')return {data:rows.filter(row=>(row.requester===t.auth.user.id||row.addressee===t.auth.user.id)&&filters.every(([field,value])=>row[field]===value))};
      return {data:profiles.filter(profile=>(!ids||ids.includes(profile.id))&&profile.id!==excluded&&(!pattern||profile.nickname.includes(pattern.slice(1,-1))))};
@@ -126,16 +126,16 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   assert.equal(calls.filter(table=>table==='profiles').length,firstSearchCount,'concurrent identical queries share one search');
   await until(()=>doc.querySelector('[data-act="fr-request"][data-uid="park-in"]'));
   click('[data-act="fr-request"][data-uid="park-in"]');await tick();
-  assert.match(doc.querySelector('#toast').textContent,/신청한 앱에서 확인/);
-  assert.equal(rows.filter(row=>[row.requester,row.addressee].includes('park-in')).length,1);
-  assert.ok(!messages.includes('request'),'a conflicting pending request is not acknowledged as sent');
+  await until(()=>t.model.outgoing.some(item=>item.p.id==='park-in'));
+  assert.equal(rows.filter(row=>[row.requester,row.addressee].includes('park-in')).length,2);
+  assert.ok(messages.includes('request'));
   let refreshes=0;t.setNotifier({refresh(){refreshes++;},isOpen(){return false;},attach(){}});
   t.startRealtime();
   for(const app of ['park','legacy',undefined])for(const event of events)event.callback({new:{app,status:event.filter.event==='INSERT'?'pending':'accepted'}});
   assert.equal(refreshes,0,'other-app realtime changes do not show Agit alerts');
   rows.find(row=>row.id==='park-out').status='accepted';
   events[1].callback({new:{...rows.find(row=>row.id==='park-out')}});await t.load();
-  assert.ok(t.model.friends.some(profile=>profile.id==='park-out'),'another app acceptance updates the common friend list');
+  assert.ok(!t.model.friends.some(profile=>profile.id==='park-out'),'Park approval stays in Park');
   assert.equal(refreshes,0,'common friend refresh does not create a foreign-app notification');
   rows.find(row=>row.id==='park-out').status='pending';await t.load();
   events[0].callback({new:{app:'agit',status:'pending'}});await tick();assert.equal(refreshes,1);

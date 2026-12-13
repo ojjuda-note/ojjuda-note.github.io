@@ -49,7 +49,7 @@
     }
 
     function remove(relation) {
-      if (relation.status !== 'accepted' && relation.app !== 'park') return;
+      if (relation.app !== 'park') return;
       return modify(() => client.from('friendships').delete()
         .eq('id', relation.id).eq('requester', relation.requester)
         .eq('addressee', relation.addressee).eq('status', relation.status).eq('app',relation.app));
@@ -132,7 +132,7 @@
       managementBody.replaceChildren(node('p', 'reply-empty', '친구 목록을 불러오는 중이에요.'));
       try {
         const [friendRows, blockRows] = (await Promise.all([
-          client.from('friendships').select('id,requester,addressee,status,app')
+          client.from('friendships').select('id,requester,addressee,status,app').eq('app','park')
             .or(`requester.eq.${owner},addressee.eq.${owner}`),
           client.from('blocks').select('blocked').eq('blocker', owner)
         ])).map(rows);
@@ -141,7 +141,7 @@
         relations = new Map();
         for (const row of friendRows) {
           if (row.requester !== owner && row.addressee !== owner) continue;
-          if (row.status !== 'accepted' && row.app !== 'park') continue;
+          if (row.app !== 'park') continue;
           const peer = row.requester === owner ? row.addressee : row.requester;
           if (peer !== owner && !blocked.has(peer) && ['accepted', 'pending'].includes(row.status)) relations.set(peer, row);
         }
