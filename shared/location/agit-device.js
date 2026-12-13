@@ -14,20 +14,41 @@
     planner:/^\/doori\/(index\.html)?$/,
     doori:/^\/doori\/(index\.html)?$/
   };
-  let ticket = '', port = null, pending = null, cancelled = null;
+  let ticket = '', port = null, pending = null, cancelled = null, waiting = null;
   const error = code => Object.assign(Error(code), {code});
+  // The first tap can precede Android's verified channel on a cold launch.
+  function waitForTicket(signal) {
+    return new Promise((resolve, reject) => {
+      const finish = code => {
+        if (waiting !== finish) return;
+        waiting = null;
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+        document.removeEventListener('visibilitychange', onVisibility);
+        if (code) reject(error(code));
+        else resolve();
+      };
+      const cancel = () => finish('cancelled');
+      const onVisibility = () => { if (document.hidden) cancel(); };
+      const timer = setTimeout(() => finish('connection'), 1800);
+      waiting = finish;
+      signal.addEventListener('abort', cancel, {once:true});
+      document.addEventListener('visibilitychange', onVisibility);
+    });
+  }
   function message(data) {
     if (typeof data !== 'string' || data.length > 650) return;
     let row;
     try { row = JSON.parse(data); } catch { return; }
     if (row?.type !== 'agit.gps.1' || !uuid.test(row.next)) return;
     if (!row.id) {
-      if (!pending) ticket = row.next;
+      if (!pending) { ticket = row.next; waiting?.(); }
       return;
     }
     if (!pending && cancelled && row.id === cancelled.id && row.feature === cancelled.feature) {
       cancelled = null;
       ticket = row.next;
+      waiting?.();
       return;
     }
     if (!pending || row.id !== pending.id || pending.feature !== row.feature) return;
@@ -45,13 +66,17 @@
     message(event.data);
   });
   window.addEventListener('pagehide', () => {
+    waiting?.('cancelled');
     pending?.cancel();
     ticket = '';
     cancelled = null;
     port?.close();
     port = null;
   });
-  function read(source, feature, signal) {
+  async function read(source, feature, signal) {
+    if (signal.aborted || document.hidden) throw error('cancelled');
+    if (pending || waiting) throw error('connection');
+    if (!ticket) await waitForTicket(signal);
     return new Promise((resolve, reject) => {
       const allowed = () => {
         try {
