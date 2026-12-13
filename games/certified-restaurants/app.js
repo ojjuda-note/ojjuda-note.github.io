@@ -1158,7 +1158,7 @@
     const requestDevicePosition = () => {
       if (settled || request !== locationRequest) return;
       if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: force ? 0 : 60000 }); }
+      try { (shared?.device?.(interactive, () => !settled && request === locationRequest) || navigator.geolocation).getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: force ? 0 : 60000 }); }
       catch { failed({ code: 2 }); }
     };
     if (shared?.hasContext()) {
@@ -1280,6 +1280,7 @@
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { readSaved(); render(false); if ($('detail').open && state.selected) { const item = state.restaurants.find(r => r.id === state.selected); if (item) document.querySelectorAll('[data-save-id]').forEach(button => { if (button.dataset.saveId === item.id) updateSaveButton(button, item); }); } } });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { locationRequest++; finishLocationRequest(); return; }
+    if (!state.position && state.sort === 'distance' && !$('nearby').hasAttribute('aria-busy')) void locateOnEntry();
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 내 위치를 눌러 다시 확인해 주세요.');
   });
   window.addEventListener('pagehide', () => { locationRequest++; clearTimeout(locationExpiryTimer); clearTimeout(searchTimer); backgroundLayer?.stop(); });

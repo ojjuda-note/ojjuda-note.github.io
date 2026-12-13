@@ -49,7 +49,7 @@
         if (permission?.state === 'denied') { finish(null,'denied'); return; }
         stage = 'device';
         try {
-          const geolocation = surface?.navigator?.geolocation;
+          const geolocation = surface?.OjjudaOutingPosition?.device?.(interactive, () => !settled) || surface?.navigator?.geolocation;
           if (typeof geolocation?.getCurrentPosition !== 'function') { finish(null,'unavailable'); return; }
           geolocation.getCurrentPosition(value => {
             if (settled) return;
