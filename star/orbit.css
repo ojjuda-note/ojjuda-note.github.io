@@ -312,3 +312,6 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
   .explore-nav :is(a,button), .actions #locate {min-width:44px;min-height:44px}
   .explore-nav :is(#shareSky,#guitarMusic) {width:auto;min-width:44px;min-height:44px}
 }
+
+/* Status text must leave the map controls usable during network failures. */
+#toast[role="status"] {pointer-events:none;top:calc(140px + env(safe-area-inset-top))}
