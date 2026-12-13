@@ -22,7 +22,7 @@ const memoCard = {id:'12345678-1234-4123-8123-123456789def',kind:'memo',body:'�
 const buttonByText = (doc, text) => [...doc.querySelectorAll('#feed-list button')]
   .find(button => button.textContent === text);
 
-async function fixture(t, {linkedCard=null,permission='prompt', geo='ok', session:startSession=member,
+async function fixture(t, {linkedCard=null,earlyPageShow=false,permission='prompt', geo='ok', session:startSession=member,
   scripts=['note/preview.js','park/integration.js'], storage={}, cards=[],
   distanceBand=()=>'3km', holdDistances=false, paginateCards=false} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
@@ -106,6 +106,11 @@ async function fixture(t, {linkedCard=null,permission='prompt', geo='ok', sessio
   run(read('shared/location/location.js'));
   run(read('shared/location/park.js'));
   for (const file of scripts) run(read(file));
+  if (earlyPageShow) {
+    // The browser can show the document before the deferred card navigation runs.
+    w.receiveAuth(session);
+    w.dispatchEvent(new w.Event('pageshow'));
+  }
   const settle = async (turns = 25) => {
     for (let i = 0; i < turns; i++) await new Promise(resolve => w.setTimeout(resolve, 0));
   };
@@ -547,6 +552,13 @@ test('로그아웃하면 저장된 위치와 자동 측위 기억을 함께 지�
   await f.changeUser(null);
   assert.equal(f.w.localStorage.getItem(autoFixKey(member.user.id)), null);
   assert.equal(f.w.localStorage.getItem(lastFixKey(member.user.id)), null);
+});
+
+test('pageshow before linked memo navigation does not ask for GPS', async t => {
+  const f = await fixture(t, {linkedCard:memoCard.id, earlyPageShow:true});
+  assert.equal(f.calls.position, 0);
+  assert.equal(f.w.localStorage.getItem(autoFixKey(member.user.id)), null);
+  assert.ok(f.doc.querySelector('#detail-card-slot article'));
 });
 
 test('linked memo paints without waiting, then adds only its distance on an existing grant',async t=>{

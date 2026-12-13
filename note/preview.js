@@ -4847,7 +4847,9 @@ function syncParkActivity(){
     // 백그라운드로 가서 중단된 측위가 있거나, 공원 화면으로 다시 돌아오면 위치를
     // 끄지 않은 회원의 위치를 다시 한 번 잡아요(한 회원당 한 번, 거절 뒤에는 안 함).
     const epoch=identityEpoch;resumeFixEpoch=null;
-    if(!nearbyPosition&&detail.hidden&&backdrop.hidden)
+    // A linked card is opened on the next turn after sign-in. Until then the
+    // feed is visible but must not start its own permission prompt.
+    if(!nearbyPosition&&detail.hidden&&backdrop.hidden&&!validCardId(initialCardId))
       void automaticParkFix().then(position=>{
         if(position&&epoch===identityEpoch&&parkViewVisible()){nearbyPosition=position;quietLocatedReload();}
       });

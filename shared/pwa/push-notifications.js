@@ -215,6 +215,7 @@
   // UI helpers
   let modalBtn = null;
   let promptBanner = null;
+  let promptDismissed = false;
   let statusToastTimer = null;
 
   function showToast(msg) {
@@ -222,20 +223,26 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'ojjuda-push-toast';
+      el.setAttribute('role', 'status');
       Object.assign(el.style, {
         position: 'fixed',
         left: '50%',
-        bottom: '24px',
+        bottom: APP === 'park' ? 'calc(148px + env(safe-area-inset-bottom, 0px))' : '24px',
         transform: 'translateX(-50%)',
         zIndex: '2147483000',
         background: '#222',
         color: '#fff',
         padding: '10px 16px',
-        borderRadius: '999px',
+        borderRadius: '14px',
         fontSize: '13px',
         fontWeight: '600',
         boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
-        maxWidth: '90vw',
+        boxSizing: 'border-box',
+        width: 'max-content',
+        maxWidth: 'calc(100vw - 24px)',
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere',
+        lineHeight: '1.45',
         textAlign: 'center',
         pointerEvents: 'none',
       });
@@ -244,7 +251,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(statusToastTimer);
-    statusToastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    statusToastTimer = setTimeout(() => el.remove(), 3200);
   }
 
   async function handleToggleClick(btn) {
@@ -313,73 +320,109 @@
     }
   }
 
-  function maybeShowPromptBanner(active) {
-    if (!HAS_INAPP_INBOX || !supported() || active) {
-      if (promptBanner) { promptBanner.remove(); promptBanner = null; }
-      return;
+  function removePrompt() {
+    promptBanner?.remove();
+    promptBanner = null;
+  }
+
+  function dismissPrompt() {
+    // Keep it closed even during a pending permission request or a late UI refresh.
+    promptDismissed = true;
+    removePrompt();
+    try { localStorage.setItem(PROMPT_DISMISS_KEY, String(Date.now())); } catch { /* session only */ }
+  }
+
+  async function acceptPrompt() {
+    dismissPrompt();
+    try {
+      // Never toggle off an existing subscription. Ask during the tap itself.
+      if (Notification.permission === 'granted' && await isSubscribed()) {
+        await refreshUI();
+        return;
+      }
+      await enable({ sendTest: true });
+      showToast(`${APP_LABELS[APP]} 휴대폰 알림을 켰어요!`);
+    } catch (err) {
+      showToast(Notification.permission === 'default'
+        ? '알림을 켜지 않았어요. 알림 메뉴에서 다시 시도할 수 있어요.'
+        : Notification.permission === 'denied' ? err.message
+        : '알림을 켜지 못했어요. 알림 메뉴에서 다시 시도해 주세요.');
     }
-    if (Notification.permission === 'denied') return;
+  }
+
+  function maybeShowPromptBanner(active) {
+    if (!HAS_INAPP_INBOX || !supported() || active || promptDismissed ||
+        Notification.permission === 'denied') return removePrompt();
     try {
       const dismissedAt = Number(localStorage.getItem(PROMPT_DISMISS_KEY) || '0');
-      if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
+      if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return removePrompt();
     } catch { /* ignore */ }
     if (promptBanner) return;
 
+    const parkSort = APP === 'park' && document.querySelector('#feed .feed-column > #park-feed-sort');
     promptBanner = document.createElement('div');
     promptBanner.id = 'ojjuda-push-banner';
-    Object.assign(promptBanner.style, {
+    Object.assign(promptBanner.style, parkSort ? {
+      width: '100%',
+      margin: '0 auto 12px',
+    } : {
       position: 'fixed',
       left: '50%',
-      bottom: '14px',
+      width: 'min(360px, calc(100vw - 24px))',
+      bottom: 'calc(82px + env(safe-area-inset-bottom, 0px))',
       transform: 'translateX(-50%)',
       zIndex: '2147481000',
-      display: 'flex',
-      alignItems: 'center',
+      boxShadow: '0 10px 28px rgba(0,0,0,0.16)',
+    }, {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      boxSizing: 'border-box',
       gap: '10px',
-      padding: '10px 14px',
+      padding: '12px',
       borderRadius: '14px',
       background: '#fff',
       color: '#222',
       border: '1px solid rgba(0,0,0,0.12)',
-      boxShadow: '0 10px 28px rgba(0,0,0,0.16)',
-      fontSize: '13px',
-      maxWidth: 'calc(100vw - 24px)',
+      fontSize: '14px',
     });
     const text = document.createElement('span');
     text.textContent = '답글·쪽지를 휴대폰 알림으로 받을까요?';
+    Object.assign(text.style, {
+      gridColumn: '1 / -1',
+      textAlign: 'center',
+      lineHeight: '1.45',
+      wordBreak: 'keep-all',
+      overflowWrap: 'anywhere',
+      whiteSpace: 'normal',
+    });
+    const buttonStyle = {
+      border: 'none',
+      borderRadius: '8px',
+      minHeight: '44px',
+      padding: '6px',
+      fontSize: '14px',
+      fontWeight: '700',
+      cursor: 'pointer',
+      wordBreak: 'keep-all',
+      overflowWrap: 'anywhere',
+      whiteSpace: 'normal',
+    };
     const okBtn = document.createElement('button');
     okBtn.type = 'button';
     okBtn.textContent = '알림 켜기';
-    Object.assign(okBtn.style, {
-      background: '#111',
+    Object.assign(okBtn.style, buttonStyle, {
+      background: parkSort ? '#456979' : '#111',
       color: '#fff',
-      border: 'none',
-      borderRadius: '8px',
-      padding: '6px 10px',
-      fontSize: '12px',
-      fontWeight: '700',
-      cursor: 'pointer',
-      whiteSpace: 'nowrap',
     });
-    okBtn.addEventListener('click', () => handleToggleClick(okBtn));
+    okBtn.addEventListener('click', acceptPrompt, { once: true });
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = '닫기';
-    Object.assign(closeBtn.style, {
-      background: 'transparent',
-      color: '#666',
-      border: 'none',
-      padding: '4px 6px',
-      fontSize: '12px',
-      cursor: 'pointer',
-      whiteSpace: 'nowrap',
-    });
-    closeBtn.addEventListener('click', () => {
-      try { localStorage.setItem(PROMPT_DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
-      if (promptBanner) { promptBanner.remove(); promptBanner = null; }
-    });
+    Object.assign(closeBtn.style, buttonStyle, { background: '#f0f3f5', color: '#44535b' });
+    closeBtn.addEventListener('click', dismissPrompt, { once: true });
     promptBanner.append(text, okBtn, closeBtn);
-    document.body.appendChild(promptBanner);
+    if (parkSort) parkSort.after(promptBanner);
+    else document.body.appendChild(promptBanner);
   }
 
   async function refreshUI() {
