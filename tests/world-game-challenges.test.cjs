@@ -191,8 +191,8 @@ test('member result retention leaves play and guest storage untouched', () => {
   assert.deepEqual(f.navigations, []);
 });
 
-function overlayFixture(t, { shareModule = false } = {}) {
-  const dom = new JSDOM('<main class="main"></main>', { url: 'https://ojjuda.kr/world.html?game=stacker&challenge=1&score=8', runScripts: 'outside-only', pretendToBeVisual: true });
+function overlayFixture(t, { shareModule = false, url = 'https://ojjuda.kr/world.html?game=stacker&challenge=1&score=8' } = {}) {
+  const dom = new JSDOM('<main class="main"></main>', { url, runScripts: 'outside-only', pretendToBeVisual: true });
   t.after(() => dom.window.close());
   const w = dom.window, events = [], shared = [], counts = { canvasPointer: 0 };
   w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
@@ -258,4 +258,45 @@ test('a finished guest can click the real share button through the game overlay 
   assert.equal(new URL(f.shared[0].url).searchParams.get('game'), 'stacker');
   assert.equal(f.w.R.running, false);
   assert.ok(f.w.document.querySelector('.gov'), 'the result stays open after sharing');
+});
+
+test('two member sessions can trade a weekly challenge and a rematch without sharing account details',async t=>{
+  const hub=require('../features/home/agit-hub.js');
+  const source=fs.readFileSync(path.join(__dirname,'../features/home/stack-week.js'),'utf8');
+  async function player(owner,url,best,place){
+    const f=overlayFixture(t,{shareModule:true,url}),w=f.w;
+    w.D.online=true; w.D.user={id:owner};
+    w.worldRewardOwner=()=>owner; w.worldRewardRequest=()=>({owner});
+    w.isAgitMember=()=>true;
+    w.worldArcadeRound=async()=>({ok:true,best});
+    w.S.rpc=async()=>({data:[{score:18}]});
+    w.Date.now=()=>Date.parse('2026-12-13T10:00:00+09:00');
+    w.document.querySelector('main').innerHTML=hub.markup({}, {},'2026-12-13',{weekly:true});
+    w.eval(source);
+    w.OjjudaStackWeek.mount(owner,async()=>({data:{week:'2026-12-07',best,place,players:2,top:18}}),()=>true);
+    await new Promise(r=>setImmediate(r));
+    return f;
+  }
+  const first=await player('member-first','https://ojjuda.kr/world.html?tab=hub',12,2);
+  first.w.document.querySelector('[data-week-share]').click();
+  const link=first.shared[0].url;
+  assert.doesNotMatch(link,/member-first/);
+  const second=await player('member-second',link,18,1);
+  async function finish(f,score){
+    f.w.OjjudaStackWeek.begin(f.w.D.user.id);
+    f.w.Al('stacker');f.w.document.querySelector('[data-g="start"]').click();
+    await f.w.S2(score);await new Promise(r=>setImmediate(r));
+    return f.w.document.querySelector('.game-result-card');
+  }
+  const win=await finish(second,18);
+  assert.match(win.querySelector('.stack-duel').textContent,/친구 12층 · 6층 앞섰어요/);
+  assert.match(win.querySelector('[data-stack-place]').textContent,/주간 1위 · 내 최고 18층/);
+  win.querySelector('.game-result-share').click();
+  const reply=second.shared[0].url;
+  assert.doesNotMatch(reply,/member-second/);
+  const again=await player('member-first',reply,12,2);
+  const lose=await finish(again,12);
+  assert.match(lose.querySelector('.stack-duel').textContent,/7층 더 쌓으면 역전/);
+  const even=await player('member-first',reply,18,1);
+  assert.match((await finish(even,18)).querySelector('.stack-duel').textContent,/동점/);
 });

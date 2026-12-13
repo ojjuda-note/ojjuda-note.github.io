@@ -44,3 +44,20 @@ test('stale responses, errors and forged scores cannot replace standings',async 
  assert.ok(get('[data-week-share]').hidden);
  assert.doesNotMatch(get('[data-week-target]').textContent,/친구/);
 });
+
+test('only the current member and latest round can receive a weekly result',async t=>{
+ const {api}=fixture(t,'stackWeek=2026-12-07&floors=12');
+ let read=()=>({data:result}), resolve;
+ api.mount('first',()=>read(),()=>true);await tick();
+ api.begin('first');
+ assert.equal(api.targetFor('first'),12);
+ assert.equal(api.targetFor('second'),null);
+ assert.equal(await api.standing('second'),'');
+ read=()=>new Promise(r=>{resolve=r;});
+ const late=api.standing('first');
+ read=()=>({data:{...result,place:1,best:20}});
+ assert.match(await api.standing('first'),/주간 1위/);
+ resolve({data:result});assert.equal(await late,'');
+ api.mount('second',()=>({data:result}),()=>true);await tick();
+ assert.equal(await api.standing('first'),'');
+});
