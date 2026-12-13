@@ -2,7 +2,12 @@
 (() => {
   'use strict';
   if (window.OjjudaGrowthAttribution) return;
-  const KEY = 'ojjuda.campaign-session.v1';
+  // Never import the legacy session, which has no app owner.
+  const path = location.pathname;
+  const route = path.match(/^\/(?:features\/)?(pajang|park|note|star|focus|lifetime|admin)(?:\/|$)/)?.[1];
+  const app = /^\/(?:park|note)\/glasses(?:\.html|\/|$)/.test(path) ? 'glasses'
+    : route === 'note' ? 'park' : route || 'agit';
+  const KEY = 'ojjuda.campaign-session.v2.' + app;
   const TTL = 24 * 3600000;
   const HOSTS = new Set(['ojjuda.kr','www.ojjuda.kr','ojjuda.com','www.ojjuda.com','ojjuda-note.github.io']);
   const SOURCES = new Set(['threads','naver','instagram','facebook','youtube','tiktok','kakao','x','google','other']);
