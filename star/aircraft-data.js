@@ -5,7 +5,7 @@ export const maxAge=30000;
 const earth=6378137,e2=0.00669437999014;
 const valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 const airlines={KAL:'대한항공',AAR:'아시아나항공',JNA:'진에어',JJA:'제주항공',ESR:'이스타항공',APZ:'에어프레미아',ABL:'에어부산',ASV:'에어서울'};
-const airports={ICN:'인천',GMP:'김포',CJU:'제주',PUS:'김해',CJJ:'청주',TAE:'대구',KWJ:'광주',MWX:'무안',USN:'울산',RSU:'여수',HND:'도쿄 하네다',NRT:'도쿄 나리타',KIX:'오사카 간사이',FUK:'후쿠오카',PEK:'베이징 서우두',PVG:'상하이 푸둥',TPE:'타이베이 타오위안',HKG:'홍콩',SIN:'싱가포르',BKK:'방콕 수완나품',MNL:'마닐라',HAN:'하노이',SGN:'호찌민',LAX:'로스앤젤레스',SFO:'샌프란시스코',JFK:'뉴욕 JFK',LHR:'런던 히스로',CDG:'파리 샤를 드골'};
+const airports={CGK:'자카르타',DPS:'발리',KUL:'쿠알라룸푸르',DAD:'다낭',ICN:'인천',GMP:'김포',CJU:'제주',PUS:'김해',CJJ:'청주',TAE:'대구',KWJ:'광주',MWX:'무안',USN:'울산',RSU:'여수',HND:'도쿄 하네다',NRT:'도쿄 나리타',KIX:'오사카 간사이',FUK:'후쿠오카',PEK:'베이징 서우두',PVG:'상하이 푸둥',TPE:'타이베이 타오위안',HKG:'홍콩',SIN:'싱가포르',BKK:'방콕 수완나품',MNL:'마닐라',HAN:'하노이',SGN:'호찌민',LAX:'로스앤젤레스',SFO:'샌프란시스코',JFK:'뉴욕 JFK',LHR:'런던 히스로',CDG:'파리 샤를 드골'};
 
 // The API gets only a regional centre. The observer stays on this device.
 export function region({lat,lon}){
@@ -76,10 +76,24 @@ export function skyFlights(rows,place,now){
  return visible.sort((a,b)=>b.alt-a.alt||a.range-b.range);
 }
 
-export function routeLabel(data,callsign){
- if(data?.callsign!==callsign||data.plausible!==true)return '';
+function separation(a,b){
+ const d=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+ return 12742*Math.asin(Math.sqrt(Math.min(1,d)));
+}
+
+// A callsign can be reassigned. Suppress routes far from the received position.
+export function routeLabel(data,callsign,plane){
+ if(data?.callsign!==callsign||data.plausible===false)return '';
  const codes=String(data._airport_codes_iata||data.airport_codes||'').split('-');
+ const stops=data._airports;
  if(codes.length<2||!codes.every(c=>/^[A-Z]{3,4}$/.test(c)))return '';
+ if(!Array.isArray(stops)||stops.length!==codes.length||
+    ![...stops,plane].every(p=>valid(p?.lat,-90,90)&&valid(p?.lon,-180,180)))return '';
+ const nearby=stops.slice(1).some((b,i)=>{
+  const a=stops[i],direct=separation(a,b);
+  return separation(a,plane)+separation(plane,b)<=direct+Math.max(150,direct*.05);
+ });
+ if(!nearby)return '';
  const label=c=>airports[c]?airports[c]+' ('+c+')':c;
- return label(codes[0])+' → '+label(codes.at(-1));
+ return codes.map(label).join(' → ');
 }

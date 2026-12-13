@@ -78,7 +78,7 @@ async function openAircraft(){
  aircraftLoading=true;
  try{
   if(!aircraft){
-   const {aircraftLayer}=await import('./aircraft.js?v=20261214-air1');
+   const {aircraftLayer}=await import('./aircraft.js?v=20261214-air2');
    aircraft=aircraftLayer({
     place:loc,isActive:()=>initialized&&mapActive&&!mapScreen.hidden&&!document.hidden,
     redraw:drawSoon,onPick:chooseAircraft,
