@@ -194,8 +194,7 @@
     const broadcasts = normalizeBroadcasts(item.broadcasts);
     if (!guides.length && !broadcasts.length) return null;
     const result = { id: text(item.id, 120), name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: text(item.district, 80), address: text(item.address, 300), lat: item.lat, lng: item.lng, menu: Array.isArray(item.menu) ? item.menu.map(v => text(v, 80)).filter(Boolean).slice(0, 8) : [], guides, broadcasts };
-    result.sourceRegisteredAt = guides.map(guide => guide.sourceRegisteredAt).filter(Boolean).sort().at(-1) || '';
-    result.registrationTime = result.sourceRegisteredAt ? Date.parse(result.sourceRegisteredAt) : 0;
+    result.registrationTime = globalThis.OjjudaRegistrations?.time(result.id) || 0;
     result.ratingKind = 'certified'; result.ratingId = result.id;
     const coordinateSource = item.coordinateSource;
     if (coordinateSource && text(coordinateSource.name) && safeHttps(coordinateSource.url)) result.coordinateSource = { name: text(coordinateSource.name, 160), url: safeHttps(coordinateSource.url), method: text(coordinateSource.method, 120), checkedAt: validDate(coordinateSource.checkedAt) };
@@ -206,7 +205,7 @@
     if (!item || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id || '') || !text(item.name)) return null;
     const date = validDate(typeof item.created_at === 'string' ? item.created_at.slice(0, 10) : '');
     const timestamp = date && Number.isFinite(Date.parse(item.created_at)) ? Date.parse(item.created_at) : 0;
-    const result = { id: 'recommended-' + item.id, recommendationId: item.id, ratingKind: 'recommended', ratingId: item.id, name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: '', address: text(item.address), lat: item.latitude, lng: item.longitude, menu: (Array.isArray(item.menu) ? item.menu : [item.menu]).map(value => text(value, 80)).filter(Boolean).slice(0, 8), guides: [], broadcasts: [], sourceRegisteredAt: timestamp ? date : '', registrationTime: timestamp };
+    const result = { id: 'recommended-' + item.id, recommendationId: item.id, ratingKind: 'recommended', ratingId: item.id, name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: '', address: text(item.address), lat: item.latitude, lng: item.longitude, menu: (Array.isArray(item.menu) ? item.menu : [item.menu]).map(value => text(value, 80)).filter(Boolean).slice(0, 8), guides: [], broadcasts: [], registrationTime: timestamp };
     result.searchText = searchKey([result.name, result.category, result.region, result.address, ...result.menu].join(' '));
     return result;
   }
@@ -329,12 +328,12 @@
     $('sort-order').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
     $('sort-popular').disabled = !memberRatings;
     $('sort-popular').textContent = memberRatings ? '인기순' : '인기순 · 회원 전용';
-    const labels = { distance: state.position ? '내 위치에서 가까운 순' : '위치 확인 전 · 이름순', name: '가게 이름순', popular: state.sortBusy ? '인기순 준비 중' : state.sortError ? '인기순 연결 확인 중' : '평균 별점이 높은 순', recent: '자료 등록일이 최신인 순' };
+    const labels = { distance: state.position ? '내 위치에서 가까운 순' : '위치 확인 전 · 이름순', name: '가게 이름순', popular: state.sortBusy ? '인기순 준비 중' : state.sortError ? '인기순 연결 확인 중' : '평균 별점이 높은 순', recent: '오쭈다 최근 등록순' };
     $('list-label').textContent = labels[state.sort];
     let description = '';
     if (state.sort === 'distance' && !state.position) description = '위치 확인 전에는 이름순으로 표시해요. 위치를 허용하거나 지역을 선택해 주세요.';
     if (state.sort === 'popular') description = state.sortBusy ? '별점 확인 중 · 현재 이름순' : state.sortError ? '별점을 불러오지 못했어요 · 현재 이름순' : '';
-    if (state.sort === 'recent' && state.visible.some(item => !item.sourceRegisteredAt)) description = '등록일 미확인은 뒤에 표시해요.';
+    if (state.sort === 'recent' && state.visible.some(item => !item.registrationTime)) description = '등록일 미확인은 뒤에 표시해요.';
     $('sort-description').textContent = description;
     $('sort-description').hidden = !description;
     $('sort-description').classList.toggle('sr-only', !state.sortBusy && !state.sortError);
@@ -385,10 +384,10 @@
     const fragment = document.createDocumentFragment();
     const start = listPage * LIST_PAGE_SIZE, end = Math.min(start + LIST_PAGE_SIZE, state.visible.length);
     const firstUnknown = state.sort === 'distance' && state.position ? state.visible.findIndex(item => !hasCoordinates(item)) : -1;
-    const firstUndated = state.sort === 'recent' ? state.visible.findIndex(item => !item.sourceRegisteredAt) : -1;
+    const firstUndated = state.sort === 'recent' ? state.visible.findIndex(item => !item.registrationTime) : -1;
     state.visible.slice(start, end).forEach((item, offset) => {
       if (start + offset === firstUnknown) fragment.append(el('h2', 'list-section-title', '거리 정보 없는 식당 · 전국 목록'));
-      if (start + offset === firstUndated) fragment.append(el('h2', 'list-section-title', '자료 등록일 미확인'));
+      if (start + offset === firstUndated) fragment.append(el('h2', 'list-section-title', '오쭈다 등록일 미확인'));
       const card = el('article', 'restaurant-card outing-card'); card.dataset.restaurantId = item.id; card.dataset.cuisine = item.category; card.dataset.kind = item.ratingKind; card.classList.toggle('is-selected', state.selected === item.id);
       const main = el('button', 'card-main outing-card-main'); main.type = 'button'; main.setAttribute('aria-label', item.name + ' 상세 정보');
       const kicker = el('p', 'card-kicker outing-card-meta'); kicker.append(el('span', 'card-category', item.category), el('span', '', [item.region, item.district].filter(Boolean).join(' · ')));
@@ -396,7 +395,7 @@
       else if (state.position) kicker.append(el('span', 'distance-unknown', '거리 미확인'));
       main.append(kicker, el('h2', 'card-name outing-card-name', item.name));
       if (item.menu.length) main.append(el('p', 'card-menu outing-card-info', item.menu.slice(0, 2).join(' · ')));
-      if (state.sort === 'recent' && item.sourceRegisteredAt) main.append(el('p', 'card-registered', (item.recommendationId ? '추천 등록 ' : '자료 등록 ') + dateLabel(item.sourceRegisteredAt)));
+      if (state.sort === 'recent' && item.registrationTime) main.append(el('p', 'card-registered', (item.recommendationId ? '추천 등록 ' : '오쭈다 등록 ') + dateLabel(new Date(item.registrationTime + 9 * 3600000).toISOString().slice(0, 10))));
       const badges = el('div', 'guide-badges'); item.guides.forEach(g => badges.append(badge(g, false)));
       appendBroadcastBadges(badges, item.broadcasts);
       if (item.recommendationId) badges.append(el('span', 'guide-badge is-recommendation', '회원 추천'));

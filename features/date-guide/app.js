@@ -34,7 +34,7 @@
       region:M.REGIONS.includes(query.get('region')) ? query.get('region') : 'all',
       environment:['indoor','outdoor'].includes(query.get('environment')) ? query.get('environment') : 'all',
       query:(query.get('q') || '').slice(0,200), savedOnly:query.get('saved') === '1', photosOnly:query.get('photos') === '1',
-      view:query.get('view') === 'list' ? 'list' : 'map', preferredSort:['balanced','distance','name','recent'].includes(query.get('sort')) ? query.get('sort') : 'distance'
+      view:query.get('view') === 'list' ? 'list' : 'map', preferredSort:['balanced','distance','name','recent','registered'].includes(query.get('sort')) ? query.get('sort') : 'distance'
     };
   }
   const initialFilters = filtersFrom(params);
@@ -264,7 +264,9 @@
     const isSaved = saved.has(place.id), label = M.CATEGORIES[place.category];
     const nearby = state.sort === 'distance' && Geo?.isRecent(state.position);
     const distance = nearby ? M.distanceKm(place,state.position) : Infinity;
-    const distanceLabel = nearby ? '<span class="card-distance" title="확인한 내 위치에서의 직선거리">' +
+    const registrations = window.OjjudaRegistrations;
+    const distanceLabel = state.sort === 'registered' && registrations?.time(place.id) ?
+      '<span class="card-distance">등록 ' + registrations.day(registrations.time(place.id)) + '</span>' : nearby ? '<span class="card-distance" title="확인한 내 위치에서의 직선거리">' +
       (Number.isFinite(distance) ? (place.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(distance) : '거리 미확인') + '</span>' : '';
     return '<article class="place-card outing-card category-' + place.category + '" data-card="' + escape(place.id) + '">' +
       '<div class="card-body"><button class="outing-card-main" type="button" data-open="' + escape(place.id) + '" aria-label="' + escape(place.name + ' 상세 정보') + '">' +
@@ -306,6 +308,7 @@
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
     state.visible = M.filterPlaces(catalog,state,saved);
+    if (state.sort === 'registered' && window.OjjudaRegistrations) state.visible.sort(window.OjjudaRegistrations.newest);
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.nearbyOnly,state.sort,state.sort === 'distance' && state.position ? [state.position.lat,state.position.lng] : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
     const categoryLabel = state.category === 'all' ? '데이트코스' : M.CATEGORIES[state.category];
@@ -316,7 +319,7 @@
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
     $('list-label').textContent = state.sort === 'distance' && !Geo?.isRecent(state.position) ?
       (locationController ? '위치 확인 중 · 잠시 골고루 보여드려요' : '위치를 확인하면 가까운순으로 보여드려요') :
-      {balanced:'골고루 모았어요',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요',distance:'내 위치에서 가까운순 · 직선거리'}[state.sort];
+      {balanced:'골고루 모았어요',registered:'오쭈다 최근 등록순',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요',distance:'내 위치에서 가까운순 · 직선거리'}[state.sort];
     renderPage();
     $('empty').hidden = state.visible.length > 0 || !state.loaded;
     $('empty-title').textContent = state.savedOnly && !savedCount ? '아직 저장한 곳이 없어요' : state.nearbyOnly ? '현재 조건에 위치가 확인된 장소가 없어요' : '조건에 맞는 곳이 아직 없어요';
