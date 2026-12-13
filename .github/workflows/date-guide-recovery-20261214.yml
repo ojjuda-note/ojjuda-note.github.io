@@ -1,0 +1,44 @@
+name: Date guide recovery 2026-12-14
+on:
+  push:
+    branches: [recovery/date-guide-incheon-20261214]
+    paths: ['.github/workflows/date-guide-recovery-20261214.yml']
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          ref: recovery/date-guide-incheon-20261214
+      - name: Reproduce only reviewed blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = cdb727d4d4a9c6e72e5b4d4e8d48c51c66bc5af2
+          test "$(git branch --show-current)" = recovery/date-guide-incheon-20261214
+          test "$(git hash-object 'date/index.html')" = 57c004ab851e9a847e368376407da3bd64144c83
+          test "$(git hash-object 'features/date-guide/exclusions.json')" = 7be1e591a15af1bebdf8aad77111ae55bd2bdbc7
+          test "$(git hash-object 'features/date-guide/places.json')" = bc122947e11562eef36623ed8c10202e9d7dad3c
+          test "$(git hash-object 'features/date-guide/registrations.js')" = ab2174ec95359738f9eb28480519b7a7e8abc7f4
+          test "$(git hash-object 'ops/date-guide-audit.json')" = fda45d46ff0b24defc3e0b56840b871fcba041f2
+          test "$(git hash-object 'features/date-guide/drives.json')" = f75f65b193ff145202c0a13a89055736436041fe
+          test "$(git hash-object 'features/doori/walks.json')" = b07cfbc885a0b2f714ebff581d56f4895c0da85b
+          test "$(git hash-object 'games/certified-restaurants/restaurants.json')" = c170ade43696ff74c5f2f1e17885a0a99232fcb0
+          test "$(git hash-object 'games/festival-schedule/events.json')" = bc2ec074885400a087b058cae439719bf204f5fb
+          test "$(git hash-object 'features/date-guide/model.js')" = 237768bc3c4f0f8d2a7826a05735067c74b4a281
+          git apply --unidiff-zero '.github/recovery/date-guide-20261214.patch'
+          test "$(git hash-object 'date/index.html')" = 108cc8be2ac39d01d84d7e6cb0dccefa8c113620
+          test "$(git hash-object 'features/date-guide/exclusions.json')" = 7ed26f2193ec207ed518b49048154ce0d66b5a45
+          test "$(git hash-object 'features/date-guide/places.json')" = d99207a4a7f01eb8e43ba44e013ab4d623eaedab
+          test "$(git hash-object 'features/date-guide/registrations.js')" = 8206a3e9052a180a4ba2a99545da7d2e911f1d92
+          test "$(git hash-object 'ops/date-guide-audit.json')" = 27b43116b49c2d39a1de4467ace33602285e7ac9
+          node features/date-guide/validate.mjs
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'date/index.html' 'features/date-guide/exclusions.json' 'features/date-guide/places.json' 'features/date-guide/registrations.js' 'ops/date-guide-audit.json'
+          git commit -m 'Reproduce independently verified Incheon date guide blobs'
+          git push origin HEAD:refs/heads/recovery/date-guide-incheon-20261214
