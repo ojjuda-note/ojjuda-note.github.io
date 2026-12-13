@@ -255,3 +255,18 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-replay button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:60px;padding:10px;border:1px solid var(--agit-line);border-radius:16px;background:var(--card,#fff);color:var(--agit-muted);font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .agit-replay strong{display:block;color:var(--agit-ink);font-size:15px;word-break:keep-all}
 .agit-replay button:focus-visible{outline:3px solid var(--agit-accent)}
+
+.agit-week{grid-column:1/-1;margin:12px 0;padding:8px 16px 14px;border-radius:22px;color:#fff;background:radial-gradient(ellipse at top right,#44578c,transparent 70%),#19243d;font-size:13px}
+.agit-week header,.agit-week-body,.agit-week-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.agit-week header{color:#f9d99f;font-weight:700}
+.agit-week button{min-height:44px;font:inherit;font-weight:700;border:none;cursor:pointer;border-radius:13px;color:inherit;background:transparent}
+.agit-week button:focus-visible{outline:3px solid #98dbff;outline-offset:2px}
+.agit-week-body{justify-content:flex-start;margin:4px 0 12px;color:#dbe4ff}
+.agit-week-body h2,.agit-week-score strong{display:block;color:white;margin:0;font-size:19px;line-height:1.5}
+.agit-week-score{margin-left:auto;text-align:right}
+.agit-week p:not(:empty){margin:8px 0;color:#ffe3ac;font-weight:700}
+.agit-week p:empty,.agit-week [hidden]{display:none}
+.agit-week-actions button{flex:1 1 108px;background:#fff;color:#1e2c4d}
+.agit-week-actions [data-week-share]{background:#ffdf9d;color:#513612}
+.agit-week small{display:block;margin-top:10px;color:#dbe4ff;word-break:keep-all;font-size:12px}
+.agit-week input{box-sizing:border-box;width:100%;margin-top:8px;color:#172240;background:white}

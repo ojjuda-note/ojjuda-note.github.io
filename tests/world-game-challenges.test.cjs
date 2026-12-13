@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 
 const world = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
 const rounds = world.slice(world.indexOf('function arcadeResultNavigation('), world.indexOf('function focusBreakoutChoice('))
-  + world.slice(world.indexOf('async function _2(){'), world.indexOf('function z2('));
+  + world.slice(world.indexOf('async function _2(){'), world.indexOf('function T2('));
 const closeStart = world.indexOf('function El(){');
 const close = world.slice(closeStart, world.indexOf("window.addEventListener('pagehide'", closeStart));
 const routing = world.slice(world.indexOf('var bm=null;var worldEntryRouted=false;'), world.indexOf('function notifyStreakSaved('));
@@ -20,7 +20,7 @@ function fixture(id = 'stacker', options = {}) {
   const controls = { innerHTML: '' }, receipt = { innerHTML: '' };
   const game = { update() {}, draw() {} };
   const context = vm.createContext({
-    console, Promise, performance, URL, setTimeout, clearTimeout,
+    isAgitMember:()=>false,console, Promise, performance, URL, setTimeout, clearTimeout,
     window: { OjjudaGameResults: { markup: data => '<section>'+data.metric+'<button class="game-result-share">공유하기</button>'+data.actions+data.extra+'</section>' }, OjjudaGuestAccess: { canPlay: () => options.allowed !== false, finished(options) { events.push(['finished']); completions.push(options); } } },
     document: { getElementById: () => null, querySelector: () => null, body: { classList: { remove() {} } } },
     R: { id, owner: null, running: false, loading: false, game: null, ctx: {}, ov: { querySelector: selector => selector === '#gres' ? receipt : controls, remove() { events.push(['closed']); } } },
@@ -204,7 +204,7 @@ function overlayFixture(t, { shareModule = false } = {}) {
     var _r={stacker:{name:'탑 쌓기',unit:'층',emoji:'🏗️',bg:'#fff'},mole:{name:'두더지 잡기',unit:'점',emoji:'🔨',bg:'#fff'},runner:{name:'달리기',unit:'점',emoji:'🏃',bg:'#fff'}};
     var G2=Object.fromEntries(Object.keys(_r).map(id=>[id,()=>({update(){},draw(){}})]));
     var gt={arcadeEnd(){}};
-    function worldGameEntryGate(){return true;} function M(){} function Wi(){return false;} function w(s){return String(s);}
+    function worldPlayFeatureAllowed(){return true;} function isAgitMember(){return false;} function worldGameEntryGate(){return true;} function M(){} function Wi(){return false;} function w(s){return String(s);}
     function E2(){} function A2(){} function C2(){} function requestArcadeClose(){El();} function nf(){}
     function worldRewardOwner(){return null;} function worldRewardRequest(){return {owner:null};} function worldRewardCurrent(){return true;}
     async function worldArcadeRound(game,score){return {ok:true,best:score,guest:true};}
