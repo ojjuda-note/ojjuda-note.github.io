@@ -84,7 +84,7 @@ test('new legal-document tabs return to Play settings without opener or copied s
   assert.equal(back, 'https://ojjuda.kr/world.html?tab=my&play_store=1');
   const returned = fixture({url: back});
   assert.equal(returned.scope.active, true);
-  assert.equal(returned.scope.isBlockedUrl('/world.html?tab=arcade'), true);
+  assert.equal(returned.scope.isBlockedUrl('/world.html?tab=arcade'), false);
   returned.close(); child.close(); f.close();
 });
 
@@ -93,20 +93,19 @@ test('all published aliases resolve to the same Play boundary as their destinati
   for (const route of catalog.routes) {
     const target = new URL(route.target, home);
     const pathName = target.pathname.replace(/index\.html$/, '');
-    const utility = ['/games/certified-restaurants/', '/games/festival-schedule/'].includes(pathName);
-    const expected = target.searchParams.has('game') || target.searchParams.get('tab') === 'arcade' || /^\/features\/arcade\//.test(pathName) || (pathName.startsWith('/games/') && !utility);
+    const expected = ['matgo','photo_ttang'].includes(target.searchParams.get('game')) || pathName.startsWith('/games/drinking/');
     for (const suffix of ['', '/', '/index.html']) assert.equal(f.scope.isBlockedUrl('/' + route.slug + suffix), expected, route.slug + suffix);
   }
-  for (const url of ['/matgo', '/ranking/', '/photo-territory/index.html', '/photo-ttang.html', '/games/yut/index.html', '/games/drinking/index.html', '/world.html?place=arcade', '/world.html?tab=hub&tab=arcade', '/agit/?game=matgo']) {
+  for (const url of ['/matgo', '/photo-territory/index.html', '/photo-ttang.html', '/games/drinking/index.html', '/world.html?game=yut&game=photo_ttang', '/games/liar/', '/agit/?game=matgo']) {
     assert.equal(f.scope.isBlockedUrl(url), true, url);
     assert.equal(f.scope.urlFor(url), home, url);
   }
-  for (const url of ['/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
+  for (const url of ['/ranking/', '/world.html?place=arcade', '/world.html?game=tank', '/games/yut/index.html', '/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
   f.close();
 });
 
 test('direct blocked entries install an early script/frame policy and leave for the hub', () => {
-  for (const entry of ['/games/yut/index.html', '/photo-ttang.html', '/ranking/', '/world.html?game=matgo']) {
+  for (const entry of ['/photo-ttang.html', '/world.html?game=matgo']) {
     const url = new URL(entry, home); url.searchParams.set('play_store', '1');
     const f = fixture({url: url.href});
     assert.deepEqual(f.navigations, [home]);
@@ -197,14 +196,14 @@ test('window.open and history preserve scope, URL state and direct-game restrict
   f.window.history.pushState({section: 'my'}, '', '/world.html?tab=my#settings');
   assert.equal(f.window.location.href, 'https://ojjuda.kr/world.html?tab=my&play_store=1#settings');
   f.window.history.pushState(null, '', '/world.html?tab=arcade');
-  assert.equal(f.window.location.search, '?tab=my&play_store=1');
+  assert.equal(f.window.location.search, '?tab=arcade&play_store=1');
   f.window.history.replaceState(null, '', '/world.html?tab=hub&code=example#return');
   assert.equal(f.window.location.href, 'https://ojjuda.kr/world.html?tab=hub&code=example&play_store=1#return');
   f.close();
 });
 
 test('BFCache restoration rechecks the tab scope even when the page originally opened as ordinary web', () => {
-  const f = fixture({url: 'https://ojjuda.kr/games/yut/index.html'});
+  const f = fixture({url: 'https://ojjuda.kr/games/drinking/index.html'});
   assert.equal(f.scope, undefined);
   f.window.sessionStorage.setItem(key, '1');
   f.window.dispatchEvent(new f.window.Event('pageshow'));

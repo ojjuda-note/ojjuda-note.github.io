@@ -1,6 +1,9 @@
 /* One leaderboard for the arcade overview, game details and monthly archives. */
 (() => {
  'use strict';
+ const params=new URL(location.href).searchParams;
+ let playStore=params.get('play_store')==='1';
+ try{playStore ||= sessionStorage.getItem('ojjuda:play-store:agit:v1')==='1';}catch{}
  const groups = [
   {id:'multi',name:'함께하는 플레이',games:[
    ['onecard','원카드','연승'],['bang','뱅','연승'],['tank','탱크게임','연승'],
@@ -17,7 +20,7 @@
   {id:'adult',name:'어른들 플레이',games:[
    ['matgo','막고','G'],['photo_ttang','포토땅따먹기','장']
   ]}
- ];
+ ].filter(group=>!playStore||group.id!=='adult');
  const byId = new Map(groups.flatMap(group=>group.games.map(([id,name,unit])=>[id,{name,unit,group:group.id}])));
  const gameIds=[...byId.keys()];
  const guideGroups={tour:'bang',billiards:'chess',breakout:'runner',chacha_rush:'runner',screw_flat:'screw_box'};
@@ -27,7 +30,6 @@
  const list=$('#ranking-leaders'),overview=$('#ranking-overview'),mine=$('#ranking-mine'),mineRow=$('#ranking-mine-row'),refresh=$('#ranking-refresh');
  if(!option||!period||!status||!list||!overview||!mine||!mineRow||!refresh)return;
  const overviewRows=new Map();
- const params=new URL(location.href).searchParams;
  const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title');
  const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
  const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
@@ -66,8 +68,6 @@
   document.querySelector('main').classList.toggle('is-overview',all);
   for(const [id,row] of overviewRows)row.link.href=gameUrl(id);
  }
- let playStore=params.get('play_store')==='1';
- try{playStore ||= sessionStorage.getItem('ojjuda:play-store:agit:v1')==='1';}catch{}
  const raw=params.get('game');
  let game=!raw||raw==='all'||raw==='poker'||raw==='roulette'?'all':byId.has(raw)?raw:aliases[raw]||'sacheonseong';
  let client=null,request=0,resetTimer=null,lastEndsAt=0,viewerId;
@@ -360,12 +360,12 @@
  const allChoice=make('option','전체 게임');allChoice.value='all';option.append(allChoice);
  for(const [id,meta] of byId){const choice=document.createElement('option');choice.value=id;choice.textContent=meta.name;option.append(choice);}
  function updatePlayLink(destination){
-  if(playStore||game==='all'){
+  if(game==='all'){
    playLink.hidden=true;
    playLink.removeAttribute('href');
    return;
   }
-  playLink.href='/world.html?game='+encodeURIComponent(destination);
+  playLink.href='/world.html?game='+encodeURIComponent(destination)+(playStore?'&play_store=1':'');
   playLink.setAttribute('aria-label',byId.get(game).name+' 게임 바로가기');
   playLink.hidden=false;
  }

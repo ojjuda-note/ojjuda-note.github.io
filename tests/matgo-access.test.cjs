@@ -12,9 +12,13 @@ function fixture(age = 19) {
     onAuthStateChange: cb => { callback = cb; return { data: { subscription: { unsubscribe() {} } } }; } },
     rpc: async name => { assert.equal(name, 'get_my_member_identity'); state.rpcCalls++; return { data: state.identity, error: state.error }; } };
   root.OjjudaMatgoAccess.configure(client);
-  return { api: root.OjjudaMatgoAccess, state, values, client, event: (name, user) => callback(name, user ? { user } : null) };
+  return { root, api: root.OjjudaMatgoAccess, state, values, client, event: (name, user) => callback(name, user ? { user } : null) };
 }
 (async () => {
+  const play = fixture(35); await play.api.check();
+  play.root.document = {documentElement:{dataset:{playStoreAgit:'true'}}};
+  assert.equal(play.api.visible(), false); assert.equal(play.api.allowed(), false);
+  await assert.rejects(play.api.check(), e => e.code === 'underage');
   for (const age of [19, 20, 90]) { const f = fixture(age); await f.api.check(); assert.equal(f.api.allowed(), true); }
   for (const age of [0, 14, 18]) { const f = fixture(age); await assert.rejects(f.api.check(), e => e.code === 'underage'); assert.equal(f.api.allowed(), false); }
   for (const age of [null, '19', 19.1, NaN, 151]) { const f = fixture(age); await assert.rejects(f.api.check()); }

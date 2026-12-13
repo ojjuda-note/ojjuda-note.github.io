@@ -155,14 +155,14 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
     await groups.locator('dialog[open] [data-close]').click();
     await page.waitForFunction(()=>!document.getElementById('world-group-tab').shadowRoot.querySelector('dialog[open]') && !history.state?.ojjudaGroupDialog);
-    const nextTab=store?'my':'arcade';
+    const nextTab='arcade';
     const adjacent=page.locator('.bottomnav [data-tab='+nextTab+']');
     const adjacentSelected=page.locator('.bottomnav [data-tab='+nextTab+'][aria-current]');
     await slideGroups(-155);
     await adjacentSelected.waitFor();
-    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),!store);
-    assert.equal(await page.locator('[data-arcade-games=solo]').count(),store?0:1);
-    if(!store)await checkWallet();
+    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),true);
+    assert.equal(await page.locator('[data-arcade-games=solo]').count(),1);
+    await checkWallet();
     await page.goBack();
     await card.waitFor();
     assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
@@ -172,7 +172,7 @@ for (const store of [false,true]) test('group switches in the same document by s
     await card.waitFor();
     await page.goForward();
     await adjacentSelected.waitFor();
-    if(!store){
+    {
       await slideWorld('arcade',-155);
       await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
       await slideWorld('my',155);

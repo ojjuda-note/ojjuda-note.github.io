@@ -90,13 +90,15 @@ test('monthly shortcut follows the selection and respects archived games and Pla
   if(mode==='play-session')w.sessionStorage.setItem('ojjuda:play-store:agit:v1','1');
   w.eval(viewer);
   const link=w.document.querySelector('#ranking-play'),select=w.document.querySelector('#ranking-game');
-  assert.equal(link.getAttribute('href'),mode==='web'?'/world.html?game=pool8':null);
+  const suffix=mode==='web'?'':'&play_store=1';
+  if(suffix) assert.equal(select.querySelector('[value=matgo],[value=photo_ttang]'),null);
+  assert.equal(link.getAttribute('href'),'/world.html?game=pool8'+suffix);
   for(const choice of select.options){
    select.value=choice.value;
    select.dispatchEvent(new w.Event('change'));
-   const playable=mode==='web'&&choice.value!=='all';
+   const playable=choice.value!=='all';
    assert.equal(link.hidden,!playable);
-   assert.equal(link.getAttribute('href'),playable?'/world.html?game='+choice.value:null);
+   assert.equal(link.getAttribute('href'),playable?'/world.html?game='+choice.value+suffix:null);
    if(playable)assert.equal(link.getAttribute('aria-label'),choice.textContent+' 게임 바로가기');
   }
  }
@@ -604,7 +606,7 @@ test('past manual ojjuda entries show first place with no invented score in over
  assertNoPaymentUI(doc);
  assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assert.equal(doc.querySelector('#ranking-mine').hidden,true);
- assert.equal(doc.querySelector('#ranking-play').hidden,true);
+ assert.equal(doc.querySelector('#ranking-play').hidden,false);
  assert.ok(calls.every(call=>call.name==='community_game_monthly_history'&&call.args.p_month==='2026-11-01'));
 });
 
