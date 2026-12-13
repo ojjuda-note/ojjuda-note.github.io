@@ -309,3 +309,55 @@ test('manual nearby retries a transient session error and never reads GPS on a p
     }finally{f.close();}
   }
 });
+
+test('a coarse-only device returns a labelled local fix even if the precise watcher stays silent',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=0;
+    const geo=f.surface.navigator.geolocation;
+    geo.watchPosition=()=>17;
+    geo.clearWatch=id=>{assert.equal(id,17);cleared++;};
+    const read=f.surface.OjjudaOutingPosition.read({interactive:true});
+    await new Promise(setImmediate);
+    f.fail('inaccurate');
+    const point=await read;
+    assert.equal(point.coords.accuracy,5000);
+    assert.equal(cleared,1);
+    assert.equal(f.stored.size,0);
+  }finally{f.close();}
+});
+
+test('a permission denial discards the pending approximate fix and stops the watcher',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=false;
+    const geo=f.surface.navigator.geolocation;
+    geo.watchPosition=(_ok,fail)=>{fail({code:1});return 19;};
+    geo.clearWatch=()=>{cleared=true;};
+    const read=f.surface.OjjudaOutingPosition.read({interactive:true});
+    await new Promise(setImmediate);
+    f.fail('inaccurate');
+    await assert.rejects(read,{code:'denied'});
+    assert.equal(cleared,true);
+    assert.equal(f.stored.size,0);
+  }finally{f.close();}
+});
+
+test('a slow network fix can still win while GPS is starting',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=false;
+    const geo=f.surface.navigator.geolocation;
+    let release;
+    geo.getCurrentPosition=(ok,_fail,options)=>{assert.ok(options.timeout>1800);release=ok;};
+    geo.watchPosition=(_ok,_fail,options)=>{
+      assert.equal(options.maximumAge,0);
+      release({...f.fix,timestamp:Date.now()});
+      return 23;
+    };
+    geo.clearWatch=()=>{cleared=true;};
+    const point=await f.surface.OjjudaOutingPosition.read({interactive:true});
+    assert.equal(point.coords.accuracy,12);
+    assert.equal(cleared,true);
+  }finally{f.close();}
+});

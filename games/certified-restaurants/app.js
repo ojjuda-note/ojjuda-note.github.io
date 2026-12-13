@@ -391,7 +391,7 @@
       const card = el('article', 'restaurant-card outing-card'); card.dataset.restaurantId = item.id; card.dataset.cuisine = item.category; card.dataset.kind = item.ratingKind; card.classList.toggle('is-selected', state.selected === item.id);
       const main = el('button', 'card-main outing-card-main'); main.type = 'button'; main.setAttribute('aria-label', item.name + ' 상세 정보');
       const kicker = el('p', 'card-kicker outing-card-meta'); kicker.append(el('span', 'card-category', item.category), el('span', '', [item.region, item.district].filter(Boolean).join(' · ')));
-      const distance = distanceKm(item); if (distance !== null) kicker.append(el('span', 'distance', '직선 ' + distanceLabel(distance)));
+      const distance = distanceKm(item); if (distance !== null) kicker.append(el('span', 'distance', (state.position.accuracy > 1000 ? '약 ' : '직선 ') + distanceLabel(distance)));
       else if (state.position) kicker.append(el('span', 'distance-unknown', '거리 미확인'));
       main.append(kicker, el('h2', 'card-name outing-card-name', item.name));
       if (item.menu.length) main.append(el('p', 'card-menu outing-card-info', item.menu.slice(0, 2).join(' · ')));
@@ -442,7 +442,7 @@
     state.visible = filteredRestaurants();
     const first = state.visible[0];
     const km = first ? distanceKm(first) : null;
-    window.OjjudaOutingPosition?.nearest?.(nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? '약 ' + distanceLabel(km) : '');
+    window.OjjudaOutingPosition?.nearest?.(nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? '약 ' + distanceLabel(km) : '',state.position?.accuracy);
     const request = ++sortRequest;
     state.sortBusy = state.sort === 'popular' && memberRatings && state.visible.some(item => !ratingCache.has(item.id));
     state.sortError = false;
@@ -1147,7 +1147,7 @@
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
         if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-        const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
+        const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, accuracy: position.coords?.accuracy, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false;
         locationExpired = false;
