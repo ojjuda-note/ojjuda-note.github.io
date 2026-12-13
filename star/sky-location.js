@@ -62,7 +62,8 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
       (Number.isFinite(timestamp)&&Date.now()-timestamp>30000)){fail();return;}
    clearTimeout(deadline);
    revision++;pending=false;busy(false);live=true;usedHere=true;
-   change({lat,lon,live:true},manual);
+   const height=Number.isFinite(coords.altitude)&&Number.isFinite(coords.altitudeAccuracy)&&coords.altitudeAccuracy<=100?coords.altitude:0;
+   change({lat,lon,live:true,height},manual);
   }
   try{navigator.geolocation.getCurrentPosition(accept,fail,{maximumAge:0,timeout:10000});}
   catch{fail();}
