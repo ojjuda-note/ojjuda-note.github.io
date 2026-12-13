@@ -34,7 +34,7 @@ const tags='utm_source=threads&utm_medium=social&utm_campaign=onecard-20261121&u
       assert.equal(sent.referrer_code,'00000000-0000-4000-8000-000000000001','existing invite attribution is preserved');
       assert.equal('campaign_visit_token'in sent,!offline,'measurement failure does not prevent the signup request');
       assert.equal(await page.evaluate(()=>campaignFixture.calls.some(x=>x.args?.p_event==='signup_complete')),false,'no client completion counter');
-      await page.evaluate(()=>sessionStorage.removeItem('ojjuda.campaign-session.v1'));
+      await page.evaluate(()=>sessionStorage.removeItem('ojjuda.campaign-session.v2.agit'));
     }
     assert.deepEqual(errors,[]);
     await page.setContent('<link rel="stylesheet" href="https://ojjuda.kr/admin/visitors.css"><main id="host"></main>');
