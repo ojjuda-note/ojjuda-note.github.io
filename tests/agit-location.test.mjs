@@ -45,7 +45,7 @@ test('a recent outing fix avoids GPS and explicit refresh requests a new native 
     const first=await service.read();
     assert.equal(requests.length,1);
     assert.equal(optionsSeen[0].timeout,1800);
-    assert.equal(optionsSeen[0].maximumAge,60000);
+    assert.equal(optionsSeen[0].maximumAge,0);
     assert.equal(calls.permission,1,'the automatic read reuses the permission query');
     assert.equal(calls.preference,1,'the post-GPS lookup uses the recent choice');
     assert.equal(calls.session,2,'one session check before GPS and one after');
@@ -70,7 +70,7 @@ test('outing settings and account events cancel an in-flight refresh and clear t
   for(const code of ['disabled','account','denied','cancelled']){
     const fixture=await pendingLocationFixture();
     const {surface,requests,stored,permission}=fixture;
-    const key='ojjuda:gps:v1:date:cell:member';
+    const key='ojjuda:gps:v1:date:fix2:member';
     stored.set(key,JSON.stringify({latitude:37,longitude:127,accuracy:25,capturedAt:Date.now()}));
     try{
       const pending=surface.OjjudaOutingPosition.read({interactive:true,force:true});
@@ -219,7 +219,7 @@ test('each outing measures locally and restores only its own consent',async()=>{
       confirm:message=>{prompts.push(message);return allow;},
       navigator:{permissions:{query:async()=>({state:'granted'})},geolocation:{
         getCurrentPosition(ok,_fail,options){
-          assert.equal(options.maximumAge,pathname==='/doori/'?0:60000);reads.push(pathname);
+          assert.equal(options.maximumAge,0);reads.push(pathname);
           ok({coords:{latitude,longitude:126.98456,accuracy:12},timestamp:Date.now()});
         }
       }}});
@@ -237,9 +237,9 @@ test('each outing measures locally and restores only its own consent',async()=>{
     }
     assert.equal(reads.length,4);
     assert.deepEqual([...storage.keys()].sort(),[
-      'ojjuda:gps:v1:date:cell:a',
-      'ojjuda:gps:v1:festival:cell:a',
-      'ojjuda:gps:v1:restaurants:cell:a',
+      'ojjuda:gps:v1:date:fix2:a',
+      'ojjuda:gps:v1:festival:fix2:a',
+      'ojjuda:gps:v1:restaurants:fix2:a',
       'ojjuda:location-cell:a'
     ]);
     assert.equal(home.__ojjudaLocationMemory.get('a').latitude,38);

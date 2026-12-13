@@ -15,7 +15,7 @@ const member = {user:{id:'12345678-1234-4123-8123-123456789abc'}};
 const parkKey = id => `ojjuda.park.location-enabled:${id}`;
 const parkStored = (w, id) => JSON.parse(w.localStorage.getItem(parkKey(id)) || 'null');
 const autoFixKey = id => `ojjuda.park.auto-fix:${id}`;
-const lastFixKey = id => `ojjuda.park.last-fix:${id}`;
+const lastFixKey = id => `ojjuda.park.last-fix-v2:${id}`;
 const savedFix = ageMs => ({latitude:36.3501,longitude:127.4311,accuracy:40,capturedAt:Date.now() - ageMs});
 const memoCard = {id:'12345678-1234-4123-8123-123456789def',kind:'memo',body:'공원 거리 확인 카드',
   tags:[],background_key:'10',created_at:'2026-12-10T06:00:00Z'};

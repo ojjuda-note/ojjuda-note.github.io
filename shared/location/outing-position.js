@@ -72,7 +72,7 @@
     })().catch(error=>{ready=null;throw error;});
     return ready;
   }
-  function directoryFix(signal,force,authorize,progress){
+  function directoryFix(signal,authorize,progress){
     const geo=surface.navigator.geolocation;
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
     return new Promise((resolve,reject)=>{
@@ -130,7 +130,7 @@
       progress?.('내 위치를 확인하고 있어요.');
       // Keep the network provider alive while GPS starts on slow devices.
       slow=setTimeout(improve,1800);
-      try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:force?0:60000});}
+      try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:0});}
       catch(error){failed(error);}
     });
   }
@@ -223,7 +223,7 @@
       };
       await authorize(false);
       retried=true;
-      fix=await directoryFix(signal,force,authorize,onProgress);
+      fix=await directoryFix(signal,authorize,onProgress);
     }else{
       try{fix=await readFix(result);}
       catch(error){
@@ -309,7 +309,7 @@
           geo.getCurrentPosition(value=>{
             if(!take())return;
             done=true;success(value);
-          },failed,{...options,enableHighAccuracy:high,maximumAge:high?0:options.maximumAge,timeout});
+          },failed,{...options,enableHighAccuracy:high,maximumAge:0,timeout});
         }catch(error){failed(error);}
       }
       attempt();

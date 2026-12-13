@@ -202,3 +202,17 @@ test('a silent automatic Star fix releases the button and ignores late coordinat
  await s.calls[1].ok(fix);
  assert.equal(s.changes.at(-1).live,true);
 });
+
+test('manual Star reconnect releases a silent device and ignores the prior fix',async t=>{
+ const s=await fixture(t,null);
+ t.mock.timers.enable({apis:['setTimeout']});
+ const route=await s.bind();
+ route.request();
+ t.mock.timers.tick(15000);
+ assert.deepEqual(s.errors,['unavailable']);
+ route.request();
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.filter(x=>x.live).length,0);
+ await s.calls[1].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+});

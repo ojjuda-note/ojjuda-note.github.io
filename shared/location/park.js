@@ -12,7 +12,7 @@ const notices={
 };
 function failure(code){return Object.assign(Error(notices[code]),{code});}
 const cardMemory=new Map(),cardPermissions=new Map(),cardActive=new Map();
-const parkPrefix='ojjuda.park.location-enabled:',parkFixPrefix='ojjuda.park.last-fix:';
+const parkPrefix='ojjuda.park.location-enabled:',parkFixPrefix='ojjuda.park.last-fix-v2:';
 const parkChoices=new Map(),parkListeners=new Map();
 const channelName='ojjuda:park-card-choice';
 let channel;

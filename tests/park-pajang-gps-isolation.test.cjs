@@ -6,7 +6,7 @@ const path=require('node:path');
 const script=name=>fs.readFileSync(path.join(__dirname,'../shared/location',name+'.js'),'utf8');
 const shared=script('location'),parkAdapter=script('park');
 const settle=()=>new Promise(setImmediate);
-const id='fixture-member',parkKey='ojjuda.park.last-fix:'+id,radarKey='ojjuda:gps:v1:pajang:cell:'+id;
+const id='fixture-member',parkKey='ojjuda.park.last-fix-v2:'+id,radarKey='ojjuda:gps:v1:pajang:fix2:'+id;
 
 // Two same-origin browser frames share one top window and storage. Each has its
 // own JS realm, GPS callbacks and listeners. Only peers using the same channel
