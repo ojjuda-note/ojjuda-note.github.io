@@ -679,7 +679,14 @@
     rounded(c, 20, 17, 192, 66, 17, '#134b70c7');
     rounded(c, 23, 19, 185, 60, 15, '#2b7191ba');
     c.textAlign = 'left'; c.fillStyle = '#c7ffed'; c.font = `13px ${FONT}`;
-    c.fillText('SCORE', 37, 39);
+    c.fillText(game.targetLabel || 'SCORE', 37, 39, 158);
+    if (game.targetLabel) {
+      // Combo points disappear on the last hit. Track only retained points.
+      const retained = game.retained;
+      const progress = Math.max(0,Math.min(1,retained/(game.targetScore+1)));
+      c.fillStyle = '#123f60'; c.fillRect(37,74,156,4);
+      c.fillStyle = progress===1 ? '#ffdf82' : '#82ffdb'; c.fillRect(37,74,156*progress,4);
+    }
     c.font = `30px ${FONT}`; c.fillStyle = '#fffbea';
     c.fillText(score.toLocaleString('ko-KR'), 36, 69);
     rounded(c, 231, 18, 110, 55, 16, '#134b70bb');
@@ -798,6 +805,9 @@
   }
 
   function create(api) {
+    const targetScore=api.targetScore;
+    const targetLabel=Number.isSafeInteger(targetScore)&&targetScore>=0&&targetScore<=1000000
+      ? '친구 '+targetScore.toLocaleString('ko-KR')+'점' : '';
     const reduced = reducedMotion();
     let time = 0, distance = 0, speed = 455, offset = 0, vy = 0;
     let peakSpeed = 455, chapter = 1, nextVortexAt = SPEED_GATE;
@@ -818,7 +828,8 @@
     let lastHazard = '';
     let musicOn = safeGet('ojjuda:runner:music') !== 'off';
     let audio = null;
-    const score = () => Math.floor(distance / 7) + pearls * 25 + Math.floor(combo * 10);
+    const retainedScore = () => Math.floor(distance / 7) + pearls * 25;
+    const score = () => retainedScore() + Math.floor(combo * 10);
     const difficulty = () => chapter <= 1 ? 0 :
       1 + Math.floor(Math.max(0, peakSpeed - SPEED_GATE) / 300);
     const globalSoundOn = () => typeof api.soundEnabled !== 'function' || !!api.soundEnabled();
@@ -1169,7 +1180,7 @@
         if (vortexRemaining > 0) {
           drawVortex(c, vortexRemaining, time, vortexTarget);
           // Hide the regular combo/fever banner while the chapter title is up.
-          hud(c, { hearts, pearls, combo: 0, stage, shielded, fever: 0,
+          hud(c, { targetLabel, targetScore, retained:targetLabel ? retainedScore() : 0, hearts, pearls, combo: 0, stage, shielded, fever: 0,
             chapter, difficulty: difficulty(), speed }, view, score());
           c.restore(); return;
         }
@@ -1199,7 +1210,7 @@
         foreground(c, distance, time, view, reduced, gaps);
         drawInk(c, inkRemaining, time);
         if (flash > 0) { c.fillStyle = `rgba(255,190,187,${Math.min(.33, flash)})`; c.fillRect(0, 0, W, view.h); }
-        hud(c, { hearts, pearls, combo, stage, shielded, fever,
+        hud(c, { targetLabel, targetScore, retained:targetLabel ? retainedScore() : 0, hearts, pearls, combo, stage, shielded, fever,
           chapter, difficulty: difficulty(), speed }, view, score());
         if (sharkIn < .85 && sharkIn > 0) {
           rounded(c, 754, 120, 180, 35, 16, '#17395ed9');

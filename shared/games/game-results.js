@@ -44,6 +44,14 @@
       + '" target="_blank" rel="noopener noreferrer">'
       + (all.length === 1 ? '이번 달 1~10위 · 내 순위' : (id === 'screw_box' ? '박스형' : '평면형') + ' 월간 순위') + '</a>').join('');
   }
+  // Resolve the invitation before the router clears the game's query string.
+  const runnerTarget = (() => {
+    const params = new URL(location.href).searchParams;
+    const single = key => params.getAll(key).length === 1 ? params.get(key) : null;
+    const raw = single('score');
+    return single('game') === 'runner' && single('challenge') === '1' &&
+      /^(0|[1-9]\d{0,6})$/.test(raw || '') && Number(raw) <= 1000000 ? Number(raw) : null;
+  })();
   const validGrid = value => [3,4,5,6].includes(value);
   const validScore = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000;
   const outcomeOf = value => own(TITLES, value) ? value : 'complete';
@@ -274,7 +282,7 @@
     if (!supportsGame(options.game)) return null;
     const game = options.game, meta = GAMES[game], url = new URL('/world.html', 'https://ojjuda.kr');
     url.searchParams.set('game', game);
-    if ((game === 'mole' || game === 'stacker') && validScore(options.score)) {
+    if ((game === 'mole' || game === 'stacker' || game === 'runner') && validScore(options.score)) {
       url.searchParams.set('challenge', '1'); url.searchParams.set('score', String(options.score));
     }
     const grid = game === 'mole' && validGrid(options.moleGrid) && validScore(options.score) ? options.moleGrid : null;
@@ -365,5 +373,5 @@
   document.querySelectorAll('.game-entry').forEach(entryRanking);
   const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener?.('change', event => { if (event.matches) for (const card of liveEffects.keys()) stopEffects(card); });
-  window.OjjudaGameResults = Object.freeze({ markup, decorate, update, show, close, confirmExit, canPlay, shareData, supportsGame, requestedGame, games: GAMES });
+  window.OjjudaGameResults = Object.freeze({ runnerTarget, markup, decorate, update, show, close, confirmExit, canPlay, shareData, supportsGame, requestedGame, games: GAMES });
 })();

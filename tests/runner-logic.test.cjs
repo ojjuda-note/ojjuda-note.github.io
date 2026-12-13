@@ -180,3 +180,8 @@ for (const width of [-5, -1, 0, .01, 1, 5, 48]) {
   drawRounded(canvasProbe, 0, 0, width, 38, 9, '#fff');
   assert.equal(calls, width > 0 ? 4 : 0, 'nonpositive inset is skipped, positive segment still renders');
 }
+
+const invited=sandbox.window.OjjudaRunnerGame.create({targetScore:1234,setScore:noop,end:noop,sound:{tap:noop}});
+const labels=[];
+invited.draw(new Proxy(context,{get(obj,key){return key==='fillText'?label=>labels.push(label):obj[key];}}));
+assert.ok(labels.includes('친구 1,234점'));
