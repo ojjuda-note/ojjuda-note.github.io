@@ -22,7 +22,7 @@ function fixture(t) {
   const profiles = names.map((nickname, index) => ({id: id(index + 1), nickname, bio: '반가워요'}));
   const friendship = (n, from, to, status, app='park') => ({id: id(n), requester: id(from), addressee: id(to), status, app});
   const friendships = [
-    friendship(21, 1, 2, 'accepted', 'agit'), friendship(22, 3, 1, 'pending'), friendship(23, 4, 1, 'pending'),
+    friendship(21, 1, 2, 'accepted', 'park'), friendship(22, 3, 1, 'pending'), friendship(23, 4, 1, 'pending'),
     friendship(24, 1, 5, 'pending'), friendship(25, 6, 1, 'accepted'), friendship(26, 2, 9, 'pending')
   ];
   const data = {profiles, friendships, blocks: [{blocker: owner, blocked: id(6)}]};
@@ -57,7 +57,7 @@ function fixture(t) {
             if (action === 'insert') {
               const {requester, addressee} = args.payload;
               assert.equal(args.payload.app,'park');
-              const exists = friendships.some(row => [row.requester, row.addressee].includes(requester) &&
+              const exists = friendships.some(row => row.app===args.payload.app && [row.requester, row.addressee].includes(requester) &&
                 [row.requester, row.addressee].includes(addressee));
               if (exists) return resolve({error: {code: '23505'}});
               friendships.push({id: id(30), status: 'pending', ...args.payload});
@@ -219,7 +219,7 @@ test('차단 목록 조회에 실패하면 친구 조회를 다시 시도할 수
   assert.equal(calls.length, reads);
 });
 
-test('다른 앱의 대기 신청은 숨기고 이미 수락된 친구는 함께 표시한다',async t=>{
+test('공원에서 승인한 친구만 표시하고 독립적으로 신청한다',async t=>{
   const f=fixture(t);
   f.friendships.push(
     {id:id(41),requester:owner,addressee:id(7),status:'pending',app:'agit'},
@@ -228,13 +228,13 @@ test('다른 앱의 대기 신청은 숨기고 이미 수락된 친구는 함께
   );
   await f.open();
   assert.equal(f.row('새 친구'),undefined);assert.equal(f.row('50%_친구'),undefined);
-  assert.ok(f.row('별 친구'),'아지트에서 수락된 친구를 유지한다');
-  assert.ok(f.row('다른 사람'),'이전 공통 친구를 유지한다');
-  assert.match(f.body.textContent,/친구 2명/);
+  assert.ok(f.row('별 친구'),'공원에서 수락된 친구를 유지한다');
+  assert.equal(f.row('다른 사람'),undefined);
+  assert.match(f.body.textContent,/친구 1명/);
   f.search('새 친구');await tick();
   f.button(f.row('새 친구','[aria-live]'),'친구 신청').click();await tick();
-  assert.match(f.w.managementMessage.textContent,/신청한 앱에서 확인/);
-  assert.equal(f.friendships.filter(row=>[row.requester,row.addressee].includes(id(7))).length,1);
+  assert.ok(f.friendships.some(r=>r.app==="park"&&r.addressee===id(7)));
+  assert.equal(f.friendships.filter(row=>[row.requester,row.addressee].includes(id(7))).length,2);
   assert.equal(f.friendships.find(row=>row.id===id(41)).app,'agit');
 });
 
