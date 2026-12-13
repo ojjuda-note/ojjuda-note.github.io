@@ -274,6 +274,18 @@
           </section>
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
+      ${options.weekly && !options.guest && !options.communityOnly ? `<section class="agit-week" data-stack-week aria-label="탑 쌓기 주간 대회">
+        <header><span>주간 대회 · ${weekStart.slice(5).replace('-','/')} – ${weekDays[6].slice(5).replace('-','/')}</span>
+          <button type="button" data-week-refresh>새로고침</button></header>
+        <div class="agit-week-body"><img src="/assets/design/games/stacker.svg" width="56" height="56" alt="">
+          <div><h2>탑 쌓기</h2><span role="status">이번 주 기록 확인 중…</span></div>
+          <div class="agit-week-score">내 최고 기록<strong data-week-best>—</strong></div></div>
+        <p data-week-target></p>
+        <div class="agit-week-actions"><button type="button" data-act="agit-week">한 판 도전</button>
+          <button type="button" data-week-share hidden>친구에게 도전</button></div>
+        <input readonly hidden aria-label="친구 도전 링크">
+        <small>1층부터 집계 · 한국시간 월요일 0시에 새로 시작해요.</small>
+      </section>` : ''}
       ${replayMarkup(games,date,options)}
       <section class="agit-checkin" id="agit-stamp" aria-label="방문 도장">
         <div class="agit-checkin-label"><div><h2>방문 도장</h2><small>${streak?streak+'일 연속 방문 중!':'오늘부터 시작해요'} <span aria-hidden="true">·</span> 이번 주 ${stampedCount}/7</small></div></div>
