@@ -26,7 +26,7 @@
   const header = document.querySelector('header a');
   const mainLink = params.has('party') ? document.createElement('a') : header;
   mainLink.className = 'drinks-home';
-  mainLink.textContent = '← 술게임 메인';
+  mainLink.textContent = '← 파티게임 메인';
   function mainDestination() {
     if (valid(code)) return hub+'?resume='+code;
     const direct = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -52,7 +52,7 @@
   status.hidden = true;
   document.querySelector('main').append(status);
   header.href = lobby;
-  header.textContent = '← 술게임방';
+  header.textContent = '← 파티게임방';
   let client, parent, resultHost, phase, timer, pending, returning = false, navigating = false;
   let retryRequest, pollNotice = false;
   const connection = window.OjjudaRoomConnection.create({
@@ -90,7 +90,7 @@
       const url = new URL(lobby, location.origin).href;
       try {
         await navigator.clipboard.writeText(url);
-        message('술게임방 초대 링크를 복사했어요.');
+        message('파티게임방 초대 링크를 복사했어요.');
       } catch {
         message('복사하지 못했어요. 친구에게 방 제목을 알려 주세요.');
       }
@@ -101,12 +101,12 @@
     if (navigating || !connection.active()) return false;
     if (!state || state.code !== code || !Number.isInteger(state.me) || state.me < 0 ||
         !Number.isInteger(state.revision) || !Array.isArray(state.players) || state.me >= state.players.length) {
-      throw Error('술게임방 정보를 다시 확인해 주세요.');
+      throw Error('파티게임방 정보를 다시 확인해 주세요.');
     }
     if (parent && state.revision < parent.revision) return true;
     if (state.phase === 'lobby') return go(lobby);
     if (state.phase !== 'playing' || !kinds.has(state.kind) || !valid(state.child)) {
-      throw Error('술게임방의 게임 정보를 확인할 수 없어요.');
+      throw Error('파티게임방의 게임 정보를 확인할 수 없어요.');
     }
     if (state.kind !== kind || state.child !== child) {
       return go('/games/' + state.kind + '/?room=' + state.child + '&party=' + code);
@@ -135,7 +135,7 @@
       else connection.failed();
       const err = Error(failure === 'stale_state' ? '방 상태가 바뀌었어요. 다시 눌러 주세요.' :
         failure === 'host_only' ? '방장만 모두를 대기실로 이동시킬 수 있어요.' :
-        '술게임방에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        '파티게임방에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
       err.code = failure;
       throw err;
     }
@@ -170,7 +170,7 @@
     const matched = await refresh();
     if(!matched && !navigating){
       if(!connection.active())throw Object.assign(Error('연결 확인을 잠시 멈췄어요.'),{code:'superseded'});
-      throw Error('술게임방 연결을 다시 확인하고 있어요.');
+      throw Error('파티게임방 연결을 다시 확인하고 있어요.');
     }
     return matched;
   }
@@ -179,7 +179,7 @@
     if (action === 'again' || action === 'copy') return '';
     if (action !== 'leave') return null;
     if (!parent) return '';
-    const leave = '<button type="button" class="secondary" data-party-leave>술게임방 나가기</button>';
+    const leave = '<button type="button" class="secondary" data-party-leave>파티게임방 나가기</button>';
     if (parent.me === hostSeat()) return leave + '<button type="button" class="secondary" data-party-return>모두 대기실로</button>';
     return leave + (phase === 'done' ? '<p data-party-wait>방장이 다음 게임을 고르고 있어요.</p>' : '');
   }
@@ -188,7 +188,7 @@
     const leaving = button.hasAttribute('data-party-leave');
     if (!leaving && parent.me !== hostSeat()) return;
     if (leaving) {
-      let prompt = '술게임방에서 나갈까요?';
+      let prompt = '파티게임방에서 나갈까요?';
       if (parent.players.length === 1) {
         prompt += ' 마지막 참가자가 나가면 방이 닫혀요.';
       } else {
@@ -219,7 +219,7 @@
   }
   function missing() {
     if(returning || navigating || !connection.active())return;
-    view.innerHTML = '<section class="card"><p>술게임방에서 현재 게임을 확인하고 있어요.</p>' +
+    view.innerHTML = '<section class="card"><p>파티게임방에서 현재 게임을 확인하고 있어요.</p>' +
       '<button type="button" class="secondary" data-do="retry">다시 연결</button>' +
       control('leave') + '</section>';
     void refresh();

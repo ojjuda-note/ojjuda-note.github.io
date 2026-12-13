@@ -67,7 +67,7 @@ function readSaved() {
 function readRoute() {
   const p = new URLSearchParams(location.search);
   const selectedDate = validDate(p.get('date')) ? p.get('date') : '';
-  const sort = ['distance', 'date', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'distance';
+  const sort = ['distance', 'date', 'registered', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'distance';
   const scale = ['all', 'under10k', '10kto50k', '50kto200k', '200kto1m', 'over1m', 'unknown'].includes(p.get('scale')) ? p.get('scale') : 'all';
   return {
     query: (p.get('q') || '').slice(0, 300),
@@ -181,7 +181,7 @@ function syncControls() {
   if (!searchComposing && $('search').value !== state.query) $('search').value = state.query;
   $('region').value = state.region;
   $('period').value = state.period;
-  $('sort').value = state.sort;
+  $('sort').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
   $('scale').value = state.scale;
   $('scale-filter').hidden = state.category !== 'festival';
   $('date-from').value = state.from;
@@ -243,6 +243,7 @@ function getVisibleEvents() {
     const month = monthRange(state.month);
     result = result.filter(event => overlaps(event, month.start, month.end));
   }
+  if (state.sort === 'registered' && window.OjjudaRegistrations) result.sort(window.OjjudaRegistrations.newest);
   if (state.sort === 'distance' && state.position) {
     const distances = new Map(result.map(event => [event.id, distanceKm(event)]));
     const region = state.position.region;
@@ -263,6 +264,9 @@ function render() {
   }
   today = todayKST();
   filteredEvents = getVisibleEvents();
+  const first = filteredEvents[0];
+  const km = first ? distanceKm(first) : Infinity;
+  window.OjjudaOutingPosition?.nearest?.(nearbyListOnly && !!state.position,first?.title,Number.isFinite(km) ? '약 ' + formatDistance(km) : '',state.position?.accuracy);
   const heading = nearbyListOnly ? '내 주변 축제일정' : state.period === 'undecided' ? '일정 미정' : state.savedOnly ? '저장한 행사' : (state.region === 'all' ? '전국' : state.region) + ' 축제일정';
   $('results-heading').firstChild.textContent = `${heading} `;
   $('result-count').textContent = filteredEvents.length.toLocaleString('ko-KR');
@@ -270,7 +274,7 @@ function render() {
   $('saved-count').textContent = savedCount;
   $('saved-count').hidden = savedCount === 0;
   const month = Number(state.month.slice(5, 7));
-  $('list-label').textContent = state.sort === 'distance' ? state.position ? '내 위치에서 가까운 순 · 직선거리' : '위치 확인 전 · 일정순' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
+  $('list-label').textContent = state.sort === 'registered' ? '오쭈다 최근 등록순' : state.sort === 'distance' ? state.position ? '내 위치에서 가까운 순 · 직선거리' : '위치 확인 전 · 일정순' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
   const undecidedCount = filterEvents(events, { ...state, period: 'undecided', selectedDate: '', from: '', to: '', saved }, today).length;
   $('planning-bar').hidden = undecidedCount === 0 && state.period !== 'undecided';
   $('planning-note').textContent = state.period === 'undecided' ? '날짜가 발표되면 캘린더에 표시해요.' : '날짜 발표를 기다리는 행사도 있어요.';
@@ -341,6 +345,7 @@ function cardMarkup(event) {
   return `<article class="event-card outing-card ${status.key === 'ended' ? 'is-ended' : ''} ${isDateUndecided(event) ? 'is-undecided' : ''}" data-event-card="${escapeHTML(event.id)}" style="--category-color:${category.ink}">
     <button class="card-main outing-card-main" data-open-event="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} 상세 정보">
       <span class="card-topline outing-card-meta"><span class="card-category">${escapeHTML(categoryLabel(event))}</span><span class="card-status ${status.key}">${status.label}</span></span>
+      ${state.sort === 'registered' && window.OjjudaRegistrations?.time(event.id) ? `<span class="card-date">오쭈다 등록 ${window.OjjudaRegistrations.day(window.OjjudaRegistrations.time(event.id))}</span>` : ''}
       <strong class="card-title outing-card-name">${escapeHTML(event.title)}</strong>
       <span class="card-meta outing-card-info"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${event.geoApprox || state.position?.accuracy > 100 ? '약 ' : ''}${formatDistance(distance)}</span>` : state.sort === 'distance' && state.position ? '<span class="card-distance is-unknown">거리 미확인</span>' : ''}</span>
       ${sectionOf(event) === 'festival' ? `<span class="card-attendance ${attendanceValue(event) === null ? 'is-unknown' : ''}">${escapeHTML(attendanceText(event))}</span>` : ''}
@@ -567,6 +572,7 @@ function bindInteractions() {
   $('sort').addEventListener('change', () => {
     const sort = $('sort').value;
     if (sort === 'distance') {
+      if (pendingLocationIntent?.kind === 'passive') cancelLocationRequest(false);
       updateState({ sort });
       locateUser('sort');
       return;
@@ -692,12 +698,15 @@ function bindInteractions() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { locationEntryRequest++; cancelLocationRequest?.(false); return; }
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 가까운 순으로 보려면 내 주변 찾기를 눌러 주세요.');
+    if (!state.position && state.sort === 'distance' && !locating) void locateOnEntry();
     if (today !== todayKST()) { today = todayKST(); render(); }
     if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
   });
   window.OjjudaOutingPosition?.subscribe((_, reason) => {
+    const interrupted = reason === 'account' && pendingLocationIntent && pendingLocationIntent.kind !== 'passive';
     if (reason === 'account') { locationEntryRequest++; cancelLocationRequest?.(false); }
     if (state.position) clearPosition();
+    if (interrupted) setLocationFeedback(window.OjjudaOutingPosition.message({code:reason}),{fallback:true});
   });
   window.addEventListener('pagehide', () => { locationEntryRequest++; if (cancelLocationRequest) cancelLocationRequest(false); if (state.position) clearPosition(); clearTimeout(locationExpiryTimer); });
   window.addEventListener('pageshow', event => {
@@ -832,6 +841,9 @@ async function locateOnEntry() {
 let locationExpired = false;
 function locateUser(kind = 'map') {
   if (document.hidden) return;
+  if (pendingLocationIntent?.kind === 'passive' && kind !== 'passive' && window.OjjudaOutingPosition?.hasContext()) {
+    cancelLocationRequest(false);
+  }
   if (pendingLocationIntent) {
     if (pendingLocationIntent.kind === kind) cancelLocationRequest();
     else pendingLocationIntent.kind = kind;
@@ -893,7 +905,7 @@ function locateUser(kind = 'map') {
   if (!managed && !navigator.geolocation) { fail('이 앱에서는 위치를 사용할 수 없어요. 브라우저에서 열거나 지역을 선택해 주세요.'); return; }
   const controller = new AbortController();
   locating = true; pendingLocationIntent = intent;
-  setLocationFeedback('');
+  setLocationFeedback(kind === 'passive' ? '' : '내 위치를 확인하고 있어요.');
   syncControls();
   let settled = false;
   let feedbackTimer, permissionTimer;
@@ -926,7 +938,7 @@ function locateUser(kind = 'map') {
   function requestDevicePosition() {
     if (settled) return;
     try {
-      navigator.geolocation.getCurrentPosition(
+      (shared?.device?.(intent.kind !== 'passive', () => !settled) || navigator.geolocation).getCurrentPosition(
         position => finish(position),
         error => {
           if (settled) return;
@@ -940,7 +952,7 @@ function locateUser(kind = 'map') {
     }
   }
   if (managed) {
-    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal, force}).then(position => {
+    shared.read({interactive: intent.kind !== 'passive', signal: controller.signal, force, onProgress:message=>{if(!settled)setLocationFeedback(message);}}).then(position => {
       if (settled) return;
       if (position) finish(position);
       else if (intent.kind !== 'passive' || locationPermission?.state === 'granted') requestDevicePosition();
@@ -977,7 +989,7 @@ async function loadEvents() {
       if (!event || typeof event.id !== 'string' || !event.title || !Object.hasOwn(CATEGORIES, event.category) || (!hasEventDates(event) && !isDateUndecided(event)) || seen.has(event.id)) return false;
       seen.add(event.id);
       return true;
-    }).map(event => ({ ...event, end: event.end || event.start }));
+    }).map(event => ({ ...(window.OjjudaOutingVenue?.(event) || event), end: event.end || event.start }));
     if (payload.events.length && !nextEvents.length) throw new Error('No valid event data');
     events = nextEvents;
     eventById = new Map(events.map(event => [event.id, event]));

@@ -284,3 +284,16 @@ test('evening preview links to the remaining morning question only once',async t
   assert.equal(f.doc.querySelector('[data-pajang-taste-question]').textContent,'오전에 올라온 질문');
   assert.equal(next.hidden,true);
 });
+
+test('returning from signup remembers seen questions for the current release only',async t=>{
+  const settings={at:'2026-12-10T17:00:00+09:00',rpc:()=>({data:{...published('2026-12-10','pm','저녁 질문'),am:question('아침 질문')}})};
+  const first=fixture(t,settings);
+  await first.start();first.button().click();
+  const next=f=>[...f.doc.querySelectorAll('button')].find(b=>b.textContent.includes('안 본 질문 보기'));
+  next(first).click();
+  const second=fixture(t,settings);
+  second.w.history.replaceState(first.w.history.state,'');
+  await second.start();
+  assert.equal(next(second).hidden,true);
+  assert.equal(second.doc.querySelector('[data-pajang-taste-question]').textContent,'아침 질문');
+});

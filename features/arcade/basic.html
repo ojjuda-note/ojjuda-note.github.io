@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>일반 모드 · 오쭈다 오락실</title>
+<script src="/shared/pwa/play-store-scope.js?v=20261213-menu2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#195b52,#082a2d 78%);min-height:100dvh;color:#fffcf0;font:16px/1.5 system-ui;word-break:keep-all}
+main{max-width:680px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+header,#score{display:flex;align-items:center;justify-content:space-between;gap:8px}a{color:inherit}header a{text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;background:#ffdfa0;color:#183736;padding:10px 14px;font-weight:700}
+h1{font-size:19px}h2{font-size:16px;color:#b6e1cf;margin:10px 0 5px}#score{background:#09292d90;border-radius:14px;padding:10px 14px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;justify-items:center}
+.card{display:block;width:min(100%,9.6dvh);padding:0;background:#fff;border-radius:6px;box-shadow:0 4px 8px #0003;overflow:hidden}
+.card svg{display:block;width:100%}.match{outline:3px solid #ffcc67}
+#actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#status{text-align:center;font-weight:700;margin:12px 0}
+.party{background:#fff6df;color:#153f3c;border-radius:28px;padding:32px 20px;text-align:center;font-size:24px;min-height:34dvh;display:grid;place-items:center;margin:5vh auto}
+small{display:block;font-size:12px;color:#bdd6d1;margin-top:16px;text-align:center}
+iframe{border:0;width:100%;height:calc(100dvh - 112px);border-radius:14px}
+</style>
+</head>
+<body><main><header><a href="/world.html?tab=arcade">‹ 오락실</a><h1>일반 모드</h1><button id="reset">다시 하기</button></header>
+<div id="board"></div><div id="status" aria-live="polite"></div><div id="actions"></div><small id="note"></small></main>
+<script type="module" src="./basic.js?v=20261213-party3"></script></body></html>

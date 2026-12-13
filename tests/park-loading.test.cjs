@@ -196,7 +196,7 @@ test('member tags share pending reads, retry in place and clear on account chang
     w.eval(read('note/preview.js'));
     const tick = () => new Promise(resolve => w.setTimeout(resolve, 0));
     const tab = name => doc.querySelector('[data-sort="' + name + '"]').click();
-    const chips = doc.querySelector('.note-tag-chips');
+    const chips = doc.querySelector('[aria-label="요즘 많이 쓰는 태그"]');
     await tick(); await tick();
     tab('tag'); tab('latest'); tab('tag');
     assert.equal(reads.length, 1, 'returning while the first lookup is pending shares it');
@@ -255,7 +255,7 @@ test('a shared card starts before the feed and fetches reply backgrounds near th
     w.matchMedia = () => ({ matches: false });
     doc.documentElement.setAttribute('data-park-webp', '');
     w.IntersectionObserver = class {
-      constructor(callback, options) { this.root = options.root; this.callback = callback; }
+      constructor(callback, options) { this.root = options?.root; this.callback = callback; }
       observe(photo) { watches.set(photo, this); }
       unobserve(photo) { watches.delete(photo); }
     };

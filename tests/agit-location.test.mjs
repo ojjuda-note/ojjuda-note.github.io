@@ -106,9 +106,9 @@ test('a directory can retry its own low-power GPS failure with a precise fix',as
   });
 });
 
-test('nearby recovery never retries a passive read or bypasses permission, account, visibility or cancellation',async t=>{
+test('nearby recovery never retries an inaccurate passive fix or bypasses permission, account, visibility or cancellation',async t=>{
   const scenarios=[
-    ['passive',false,()=>{}],
+    ['passive',false,()=>{},'inaccurate'],
     ['GPS permission refused',true,()=>{},1],
     ['denied',true,f=>{f.permission.state='denied';f.permission.dispatchEvent(new Event('change'));}],
     ['disabled',true,f=>f.surface.OjjudaLocation.acceptPreference('member',{enabled:false,version:2})],
@@ -268,4 +268,96 @@ test('each outing measures locally and restores only its own consent',async()=>{
     assert.equal(reads.length,5);
   }finally{for(const surface of pages)surface.dispatchEvent(new Event('pagehide'));}
   assert.equal(callbacks.size,0);
+});
+
+test('automatic timeout retries once at low power with the same permission',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    const pending=f.surface.OjjudaOutingPosition.read();
+    await new Promise(setImmediate);
+    f.surface.navigator.geolocation.getCurrentPosition=(ok,fail,opts)=>{
+      assert.equal(opts.timeout,6000);
+      assert.equal(opts.maximumAge,0);
+      f.requests.push(opts.enableHighAccuracy?'precise':'coarse');
+      ok(f.fix);
+    };
+    f.fail(3);
+    assert.equal((await pending).coords.latitude,f.fix.coords.latitude);
+    assert.deepEqual(f.requests,['coarse','coarse']);
+  }finally{f.close();}
+});
+
+test('manual nearby retries a transient session error and never reads GPS on a persistent error',async()=>{
+  for(const persistent of [false,true]){
+    const f=await pendingLocationFixture({hold:false});
+    try{
+      const db=await f.surface.OjjudaGetClient();
+      const original=db.auth.getSession;
+      let attempts=0;
+      db.auth.getSession=async()=>++attempts===1||persistent?{data:{session:null},error:Error('offline')}:original();
+      const progress=[];
+      const read=f.surface.OjjudaOutingPosition.read({interactive:true,onProgress:message=>progress.push(message)});
+      if(persistent){
+        await assert.rejects(read,{code:'account'});
+        assert.equal(attempts,2);
+        assert.equal(f.requests.length,0);
+      }else{
+        assert.equal((await read).coords.latitude,f.fix.coords.latitude);
+        assert.equal(f.requests.length,1);
+      }
+      assert.match(progress[0],/로그인/);
+    }finally{f.close();}
+  }
+});
+
+test('a coarse-only device returns a labelled local fix even if the precise watcher stays silent',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=0;
+    const geo=f.surface.navigator.geolocation;
+    geo.watchPosition=()=>17;
+    geo.clearWatch=id=>{assert.equal(id,17);cleared++;};
+    const read=f.surface.OjjudaOutingPosition.read({interactive:true});
+    await new Promise(setImmediate);
+    f.fail('inaccurate');
+    const point=await read;
+    assert.equal(point.coords.accuracy,5000);
+    assert.equal(cleared,1);
+    assert.equal(f.stored.size,0);
+  }finally{f.close();}
+});
+
+test('a permission denial discards the pending approximate fix and stops the watcher',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=false;
+    const geo=f.surface.navigator.geolocation;
+    geo.watchPosition=(_ok,fail)=>{fail({code:1});return 19;};
+    geo.clearWatch=()=>{cleared=true;};
+    const read=f.surface.OjjudaOutingPosition.read({interactive:true});
+    await new Promise(setImmediate);
+    f.fail('inaccurate');
+    await assert.rejects(read,{code:'denied'});
+    assert.equal(cleared,true);
+    assert.equal(f.stored.size,0);
+  }finally{f.close();}
+});
+
+test('a slow network fix can still win while GPS is starting',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    let cleared=false;
+    const geo=f.surface.navigator.geolocation;
+    let release;
+    geo.getCurrentPosition=(ok,_fail,options)=>{assert.ok(options.timeout>1800);release=ok;};
+    geo.watchPosition=(_ok,_fail,options)=>{
+      assert.equal(options.maximumAge,0);
+      release({...f.fix,timestamp:Date.now()});
+      return 23;
+    };
+    geo.clearWatch=()=>{cleared=true;};
+    const point=await f.surface.OjjudaOutingPosition.read({interactive:true});
+    assert.equal(point.coords.accuracy,12);
+    assert.equal(cleared,true);
+  }finally{f.close();}
 });

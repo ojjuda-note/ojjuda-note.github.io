@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261213-reading';
+import {bindLocationButton} from './location-access.js?v=20261213-resilient1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261213-reading';
-import {observerPlace,positionOf} from './sky-location.js?v=20261213-reading';
-import {readStar,starLink} from './star-entry.js?v=20261213-reading';
+import {photoViewer} from './photos.js?v=20261213-resilient1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261213-resilient1';
+import {readStar,starLink} from './star-entry.js?v=20261213-resilient1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -29,7 +29,7 @@ const colors=['#b3a5ed','#8bc6c5','#b8a8d3','#b6c4e2','#cbbb96'];
 const emphasis='#b4dcf6';
 const favorites='Ori Cyg Sco UMa Cas Leo Tau Sgr Aql Gem And Peg Lyr Aur Boo CMa Per CrB Vir Cru Cen Car Psc'.split(' ');
 let planets=[],lockedTarget=null,upcomingRise=null,lunarRise=null;
-let lastInitial=false,photoIndex={},catalog,figures=[],stars=[],visible=[],basis,backdrop,terrain,w=0,h=0,scale=1,cam,selected,hit=[];
+let lastInitial=false,photoReady,photoIndex={},catalog,figures=[],stars=[],visible=[],basis,backdrop,terrain,w=0,h=0,scale=1,cam,selected,hit=[];
 let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer,noticeTimer;
 const visitDeep=deepSky(drawSoon,()=>toast('희미한 별 자료를 다시 불러오는 중이에요.'));
 let pointers=new Map(),gesture=null,lastPinch=0,cardMap=new Map(),shownObject=null,userMoved=false;
@@ -221,6 +221,10 @@ function lunarStatus(){
 }
 function planetList(){
  const list=$('planetList');
+ // Geometric visibility only. Clouds and local obstructions still matter.
+ const best=light.sun.local[2]<Math.sin(-6*rad)?planets
+   .filter(p=>p.alt>=20&&p.mag<=2&&aboveTerrain(p.local))
+   .sort((a,b)=>(a.mag-a.alt/30)-(b.mag-b.alt/30))[0]:null;
  const {az,alt,visible,label,rise}=lunarStatus();
  const position=$('moonPosition'),riseLine=$('moonRise');
  position.classList.toggle('up',visible);
@@ -246,7 +250,7 @@ function planetList(){
   button.setAttribute('aria-pressed',String(shownObject?.id===p.id));
   const visibleInSky=aboveTerrain(p.local);
   const line=button.querySelector('small');line.className=visibleInSky?'up':'';
-  line.textContent=planetStatus(visibleInSky)+' · '+dir(p.az)+' '+signedAngle(p.alt);
+  line.textContent=(p===best?'지금 추천 · ':'')+planetStatus(visibleInSky)+' · '+dir(p.az)+' '+signedAngle(p.alt);
  }
 }
 function updateRise(now){
@@ -530,6 +534,7 @@ async function openLinkedTarget(params,signal){
    if(signal.aborted)return;
    if(item){focusOnPhoto({...item,name:item.title,file:item.image,archive:true});return;}
   }else if(params.has('field')){
+   await photoReady; if(signal.aborted)return;
    const sample=photoIndex[params.get('field')];
    if(sample?.file){focusOnPhoto(sample);return;}
   }else if(params.has('star')){
@@ -672,10 +677,24 @@ function syncMapActivity(){
 document.addEventListener('visibilitychange',syncMapActivity);
 
 try{
- const [data,ridge,galaxy,horizon,photos]=await Promise.all([read('catalog.json'),read('horizon.json'),image('./assets/milkyway.webp'),image('./assets/horizon.webp'),read('photos/index.json')]);photoIndex=photos;
+ // The star catalog and terrain drive the map. Optional artwork must not block navigation.
+ const artwork=Promise.all([image('./assets/milkyway.webp'),image('./assets/horizon.webp')]).catch(()=>null);
+ const photos=read('photos/index.json').catch(()=>({}));
+ const [data,ridge]=await Promise.all([read('catalog.json'),read('horizon.json')]);
+ photoReady=photos.then(index=>{photoIndex=index||{};});
  catalog=data;terrain=ridge.map(alt=>alt/1.7-8.7);groundCeiling=Math.sin((Math.min(...terrain)-.55)*rad);stars=catalog.stars.map(([ra,dec,mag,bv,hip,name,con,ly])=>({vec:eq(ra,dec),mag,hip,name,con,ly,color:colorIndex(bv===''?.4:Number(bv))}));
  figures=catalog.figures.map(([id,name,latin,ra,dec,raw],i)=>({id,key:id+i,name,latin,ra,dec,vec:eq(ra,dec),raw,paths:raw.map(l=>l.map(p=>eq(...p))),color:colors[i%colors.length]}));
- backdrop=makeBackdrop($('space'),galaxy,horizon);initialized=true;resize();updateSky();drawSoon();
+ const space=$('space');
+ space.style.background='linear-gradient(#070d19,#172339)';
+ backdrop=Object.assign(()=>{}, {suspend(){}});
+ initialized=true;resize();updateSky();drawSoon();
+ artwork.then(images=>{
+  if(!images)return;
+  const next=makeBackdrop(space,...images);
+  backdrop=next;
+  if(!mapActive||mapScreen.hidden){next.suspend();return;}
+  loadSkyDetail();drawSoon();
+ }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
  new ResizeObserver(resize).observe($('view'));
  if(mapScreen.hidden)suspendMap();
 }catch(e){console.error(e);toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}

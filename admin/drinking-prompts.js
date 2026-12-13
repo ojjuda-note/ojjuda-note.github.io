@@ -54,7 +54,7 @@
     const refresh=button('새로고침',()=>load(false)),more=button('더 보기',()=>load(true));
     const pending=button('등록 대기',()=>switchPage('queue')),catalog=button('게임별 질문·단어',()=>switchPage('catalog'));
     const add=button('새 항목 추가',()=>openEditor('new'),true);
-    head.append(el('h3','h3','술게임 질문·단어 관리'),refresh);
+    head.append(el('h3','h3','파티게임 질문·단어 관리'),refresh);
     tabs.append(catalog,pending);
     toolbar.append(field('게임 선택',select),add);
     frame.append(head,tabs,toolbar,form,status,newSlot,list,more);container.replaceChildren(frame);

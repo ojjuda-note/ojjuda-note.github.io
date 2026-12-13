@@ -175,7 +175,7 @@
     {
       "slug": "drinking",
       "target": "/games/drinking/index.html",
-      "label": "술게임"
+      "label": "파티게임"
     },
     {
       "slug": "settings",
@@ -390,12 +390,12 @@
     {
       "slug": "drinking-local",
       "target": "/games/drinking/local/",
-      "label": "술게임 · 한 대로"
+      "label": "파티게임 · 한 대로"
     },
     {
       "slug": "drinking-multi",
       "target": "/games/drinking/?mode=multi",
-      "label": "술게임 · 멀티"
+      "label": "파티게임 · 멀티"
     },
     {
       "slug": "sitemap",

@@ -194,8 +194,7 @@
     const broadcasts = normalizeBroadcasts(item.broadcasts);
     if (!guides.length && !broadcasts.length) return null;
     const result = { id: text(item.id, 120), name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: text(item.district, 80), address: text(item.address, 300), lat: item.lat, lng: item.lng, menu: Array.isArray(item.menu) ? item.menu.map(v => text(v, 80)).filter(Boolean).slice(0, 8) : [], guides, broadcasts };
-    result.sourceRegisteredAt = guides.map(guide => guide.sourceRegisteredAt).filter(Boolean).sort().at(-1) || '';
-    result.registrationTime = result.sourceRegisteredAt ? Date.parse(result.sourceRegisteredAt) : 0;
+    result.registrationTime = globalThis.OjjudaRegistrations?.time(result.id) || 0;
     result.ratingKind = 'certified'; result.ratingId = result.id;
     const coordinateSource = item.coordinateSource;
     if (coordinateSource && text(coordinateSource.name) && safeHttps(coordinateSource.url)) result.coordinateSource = { name: text(coordinateSource.name, 160), url: safeHttps(coordinateSource.url), method: text(coordinateSource.method, 120), checkedAt: validDate(coordinateSource.checkedAt) };
@@ -206,7 +205,7 @@
     if (!item || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id || '') || !text(item.name)) return null;
     const date = validDate(typeof item.created_at === 'string' ? item.created_at.slice(0, 10) : '');
     const timestamp = date && Number.isFinite(Date.parse(item.created_at)) ? Date.parse(item.created_at) : 0;
-    const result = { id: 'recommended-' + item.id, recommendationId: item.id, ratingKind: 'recommended', ratingId: item.id, name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: '', address: text(item.address), lat: item.latitude, lng: item.longitude, menu: (Array.isArray(item.menu) ? item.menu : [item.menu]).map(value => text(value, 80)).filter(Boolean).slice(0, 8), guides: [], broadcasts: [], sourceRegisteredAt: timestamp ? date : '', registrationTime: timestamp };
+    const result = { id: 'recommended-' + item.id, recommendationId: item.id, ratingKind: 'recommended', ratingId: item.id, name: text(item.name, 160), category: CATEGORIES.includes(item.category) ? item.category : '기타', region: text(item.region, 40) || '지역 미표기', district: '', address: text(item.address), lat: item.latitude, lng: item.longitude, menu: (Array.isArray(item.menu) ? item.menu : [item.menu]).map(value => text(value, 80)).filter(Boolean).slice(0, 8), guides: [], broadcasts: [], registrationTime: timestamp };
     result.searchText = searchKey([result.name, result.category, result.region, result.address, ...result.menu].join(' '));
     return result;
   }
@@ -326,15 +325,15 @@
     });
   }
   function syncSortControls() {
-    $('sort-order').value = state.sort;
+    $('sort-order').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
     $('sort-popular').disabled = !memberRatings;
     $('sort-popular').textContent = memberRatings ? '인기순' : '인기순 · 회원 전용';
-    const labels = { distance: state.position ? '내 위치에서 가까운 순' : '위치 확인 전 · 이름순', name: '가게 이름순', popular: state.sortBusy ? '인기순 준비 중' : state.sortError ? '인기순 연결 확인 중' : '평균 별점이 높은 순', recent: '자료 등록일이 최신인 순' };
+    const labels = { distance: state.position ? '내 위치에서 가까운 순' : '위치 확인 전 · 이름순', name: '가게 이름순', popular: state.sortBusy ? '인기순 준비 중' : state.sortError ? '인기순 연결 확인 중' : '평균 별점이 높은 순', recent: '오쭈다 최근 등록순' };
     $('list-label').textContent = labels[state.sort];
     let description = '';
     if (state.sort === 'distance' && !state.position) description = '위치 확인 전에는 이름순으로 표시해요. 위치를 허용하거나 지역을 선택해 주세요.';
     if (state.sort === 'popular') description = state.sortBusy ? '별점 확인 중 · 현재 이름순' : state.sortError ? '별점을 불러오지 못했어요 · 현재 이름순' : '';
-    if (state.sort === 'recent' && state.visible.some(item => !item.sourceRegisteredAt)) description = '등록일 미확인은 뒤에 표시해요.';
+    if (state.sort === 'recent' && state.visible.some(item => !item.registrationTime)) description = '등록일 미확인은 뒤에 표시해요.';
     $('sort-description').textContent = description;
     $('sort-description').hidden = !description;
     $('sort-description').classList.toggle('sr-only', !state.sortBusy && !state.sortError);
@@ -385,18 +384,18 @@
     const fragment = document.createDocumentFragment();
     const start = listPage * LIST_PAGE_SIZE, end = Math.min(start + LIST_PAGE_SIZE, state.visible.length);
     const firstUnknown = state.sort === 'distance' && state.position ? state.visible.findIndex(item => !hasCoordinates(item)) : -1;
-    const firstUndated = state.sort === 'recent' ? state.visible.findIndex(item => !item.sourceRegisteredAt) : -1;
+    const firstUndated = state.sort === 'recent' ? state.visible.findIndex(item => !item.registrationTime) : -1;
     state.visible.slice(start, end).forEach((item, offset) => {
       if (start + offset === firstUnknown) fragment.append(el('h2', 'list-section-title', '거리 정보 없는 식당 · 전국 목록'));
-      if (start + offset === firstUndated) fragment.append(el('h2', 'list-section-title', '자료 등록일 미확인'));
+      if (start + offset === firstUndated) fragment.append(el('h2', 'list-section-title', '오쭈다 등록일 미확인'));
       const card = el('article', 'restaurant-card outing-card'); card.dataset.restaurantId = item.id; card.dataset.cuisine = item.category; card.dataset.kind = item.ratingKind; card.classList.toggle('is-selected', state.selected === item.id);
       const main = el('button', 'card-main outing-card-main'); main.type = 'button'; main.setAttribute('aria-label', item.name + ' 상세 정보');
       const kicker = el('p', 'card-kicker outing-card-meta'); kicker.append(el('span', 'card-category', item.category), el('span', '', [item.region, item.district].filter(Boolean).join(' · ')));
-      const distance = distanceKm(item); if (distance !== null) kicker.append(el('span', 'distance', '직선 ' + distanceLabel(distance)));
+      const distance = distanceKm(item); if (distance !== null) kicker.append(el('span', 'distance', (state.position.accuracy > 1000 ? '약 ' : '직선 ') + distanceLabel(distance)));
       else if (state.position) kicker.append(el('span', 'distance-unknown', '거리 미확인'));
       main.append(kicker, el('h2', 'card-name outing-card-name', item.name));
       if (item.menu.length) main.append(el('p', 'card-menu outing-card-info', item.menu.slice(0, 2).join(' · ')));
-      if (state.sort === 'recent' && item.sourceRegisteredAt) main.append(el('p', 'card-registered', (item.recommendationId ? '추천 등록 ' : '자료 등록 ') + dateLabel(item.sourceRegisteredAt)));
+      if (state.sort === 'recent' && item.registrationTime) main.append(el('p', 'card-registered', (item.recommendationId ? '추천 등록 ' : '오쭈다 등록 ') + dateLabel(new Date(item.registrationTime + 9 * 3600000).toISOString().slice(0, 10))));
       const badges = el('div', 'guide-badges'); item.guides.forEach(g => badges.append(badge(g, false)));
       appendBroadcastBadges(badges, item.broadcasts);
       if (item.recommendationId) badges.append(el('span', 'guide-badge is-recommendation', '회원 추천'));
@@ -441,6 +440,9 @@
       previousListFilters = listFilters;
     }
     state.visible = filteredRestaurants();
+    const first = state.visible[0];
+    const km = first ? distanceKm(first) : null;
+    window.OjjudaOutingPosition?.nearest?.(nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? '약 ' + distanceLabel(km) : '',state.position?.accuracy);
     const request = ++sortRequest;
     state.sortBusy = state.sort === 'popular' && memberRatings && state.visible.some(item => !ratingCache.has(item.id));
     state.sortError = false;
@@ -620,8 +622,8 @@
       fetch('./official-seoul-visitseoul-northeast.json?v=20261109-restaurants-c2s02-seoulblue1-loc4', requestOptions),
       fetch('./official-seoul-visitseoul-southwest.json?v=20261109-restaurants-c2s04-seoul-locations3', requestOptions),
       fetch('./official-seoul-visitseoul-southeast.json?v=20261109-restaurants-c2s05-gwanak-location1', requestOptions),
-       fetch('./official-incheon-itour-slot06.json?v=20261109-restaurants-c2s06-incheon-dedup-loc3', requestOptions),
-      fetch('./official-incheon-itour-slot07.json?v=20261109-restaurants-c2s07-bupyeong-loc1', requestOptions),
+       fetch('./official-incheon-itour-slot06.json?v=20261213-inc15', requestOptions),
+      fetch('./official-incheon-itour-slot07.json?v=20261213-inc15', requestOptions),
       fetch('./official-gyeonggi-oldshops-slot08.json?v=20261109-restaurants-c2s08-suwon-hwaseong-loc5', requestOptions),
       fetch('./official-seongnam-hipstores-slot09.json?v=20261106-restaurants-seongnam-slot09-1', requestOptions),
       fetch('./official-goyang-paju-slot10.json?v=20261106-restaurants-goyang-paju-slot10-1', requestOptions),
@@ -638,7 +640,7 @@
       fetch('./official-chungnam-slot25.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
       fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', requestOptions),
       fetch('./official-chungnam-slot27.json?v=20261110-restaurants-c2s27-chungnam6', requestOptions),
-      fetch('./official-gwangju-slot28.json?v=20261110-restaurants-c2s28-gwangju8-map1', requestOptions),
+      fetch('./official-gwangju-slot28.json?v=20261213-restaurants-c2s54-gwangju1', requestOptions),
       fetch('./official-jeonbuk-slot30.json?v=20261110-restaurants-c2s30-jeonbuk8', requestOptions),
       fetch('./official-mokpo-naju-slot32.json?v=20261107-restaurants-slot32-1', requestOptions),
       fetch('./official-daegu-slot33.json?v=20261110-restaurants-c2s33-daegu4', requestOptions),
@@ -646,7 +648,7 @@
       fetch('./official-gyeongbuk-slot36.json?v=20261110-restaurants-c2s36-pohang6', requestOptions),
       fetch('./official-gyeongbuk-slot37.json?v=20261110-restaurants-c2s37-location2', requestOptions),
       fetch('./official-gyeongbuk-slot38.json?v=20261110-restaurants-c2s38-sangju4-map2', requestOptions),
-      fetch('./official-busan-slot39.json?v=20261107-restaurants-slot39-1', requestOptions),
+      fetch('./official-busan-slot39.json?v=20261213-geo63', requestOptions),
       fetch('./official-busan-slot41-michelin-map.json?v=20261107-restaurants-slot41-map1', requestOptions),
       fetch('./official-gyeongnam-slot44.json?v=20261114-restaurants-c2s45-broadcast4', requestOptions),
       fetch('./official-gyeongnam-slot45-locations.json?v=20261107-restaurants-slot45-loc1', requestOptions),
@@ -969,6 +971,19 @@
       restaurant.lat = patch.lat; restaurant.lng = patch.lng;
       restaurant.coordinateSource = { name: '제주관광공사 VisitJeju 공식 음식점 상세·지도', url: officialUrl, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: '2026-11-08' };
     }
+    const busanById = new Map(combined.filter(row => row.region === '부산').map(row => [row.id, row]));
+    for (const page of slot39.visitBusanMaps || []) {
+      const url = safeHttps(page.url);
+      if (!/^https:\/\/www\.visitbusan\.net\/index\.do\?/.test(url)) continue;
+      for (const patch of page.locations) {
+        const row = busanById.get(patch.id);
+        if (!row || row.name !== patch.name || row.address !== patch.address || row.lat != null || row.lng != null) continue;
+        if (!Number.isFinite(patch.lat) || !Number.isFinite(patch.lng) || patch.lat < 35 || patch.lat > 35.4 || patch.lng < 128.8 || patch.lng > 129.35) continue;
+        row.lat = patch.lat;
+        row.lng = patch.lng;
+        row.coordinateSource = { name: '부산관광공사 비짓부산 식당 지도', url, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: '2026-12-13' };
+      }
+    }
     const restaurants = [];
     const ids = new Set();
     for (const source of combined) {
@@ -977,7 +992,7 @@
       ids.add(normalized.id);
       restaurants.push(selectRow(source, normalized));
     }
-    const newestDate = [data.updatedAt, supplement.updatedAt, seoul.updatedAt, northeast.updatedAt, southwest.updatedAt, southeast.updatedAt, incheon.updatedAt, incheonB.updatedAt, gyeonggi.updatedAt, seongnam.updatedAt, goyangPaju.updatedAt, bucheonGimpo.updatedAt, gyeonggiSlot12.updatedAt, gyeonggiSlot13.updatedAt, guriSlot15.updatedAt, slot17.updatedAt, slot18.updatedAt, slot19.updatedAt, slot20.updatedAt, slot21.updatedAt, slot23.updatedAt, slot25.updatedAt, slot26.updatedAt, slot27.updatedAt, slot28.updatedAt, slot30.updatedAt, slot32.updatedAt, slot33.updatedAt, slot34.updatedAt, slot36.updatedAt, slot37.updatedAt, slot38.updatedAt, slot41Map.updatedAt, slot44.updatedAt, slot45Locations.updatedAt, slot47Jeju.updatedAt, slot48Seogwipo.updatedAt, slot49Gyeonggi.updatedAt, slot50Gangwon.updatedAt, slot51Chungbuk.updatedAt, slot52Chungnam.updatedAt, slot53Jeonbuk.updatedAt, slot55Gyeongbuk.updatedAt, slot56Gyeongnam.updatedAt, slot57Jeju.updatedAt, slot69.updatedAt, slot80.updatedAt].filter(validDate).sort().at(-1);
+    const newestDate = [data.updatedAt, supplement.updatedAt, seoul.updatedAt, northeast.updatedAt, southwest.updatedAt, southeast.updatedAt, incheon.updatedAt, incheonB.updatedAt, gyeonggi.updatedAt, seongnam.updatedAt, goyangPaju.updatedAt, bucheonGimpo.updatedAt, gyeonggiSlot12.updatedAt, gyeonggiSlot13.updatedAt, guriSlot15.updatedAt, slot17.updatedAt, slot18.updatedAt, slot19.updatedAt, slot20.updatedAt, slot21.updatedAt, slot23.updatedAt, slot25.updatedAt, slot26.updatedAt, slot27.updatedAt, slot28.updatedAt, slot30.updatedAt, slot32.updatedAt, slot33.updatedAt, slot34.updatedAt, slot36.updatedAt, slot37.updatedAt, slot38.updatedAt, slot39.updatedAt, slot41Map.updatedAt, slot44.updatedAt, slot45Locations.updatedAt, slot47Jeju.updatedAt, slot48Seogwipo.updatedAt, slot49Gyeonggi.updatedAt, slot50Gangwon.updatedAt, slot51Chungbuk.updatedAt, slot52Chungnam.updatedAt, slot53Jeonbuk.updatedAt, slot55Gyeongbuk.updatedAt, slot56Gyeongnam.updatedAt, slot57Jeju.updatedAt, slot69.updatedAt, slot80.updatedAt].filter(validDate).sort().at(-1);
     return { restaurants, collections: data.collections, coverageNote: data.coverageNote,
       inputCount: combined.length, updatedAt: newestDate };
   }
@@ -1048,7 +1063,10 @@
     // Store only the prompt choice; never store the user's coordinates.
     for (const name of ['localStorage', 'sessionStorage']) { try { window[name].setItem(LOCATION_CHOICE_KEY, value); return; } catch {} }
   }
+  let managedLocationController;
   function finishLocationRequest() {
+    managedLocationController?.abort();
+    managedLocationController = null;
     $('nearby').disabled = false; $('nearby').removeAttribute('aria-busy');
     $('nearby-label').textContent = nearbyOnly ? '거리순' : '내 주변';
   }
@@ -1096,7 +1114,7 @@
       showNearbyResults();
       return;
     }
-    if (openList && locationPermission?.state === 'granted' && $('nearby').hasAttribute('aria-busy')) {
+    if (openList && !managedLocationController && locationPermission?.state === 'granted' && $('nearby').hasAttribute('aria-busy')) {
       directLocationRequest = true;
       $('nearby').disabled = true;
       return;
@@ -1112,7 +1130,7 @@
     let settled = false;
     saveLocationChoice('asked');
     $('nearby').disabled = interactive; $('nearby').setAttribute('aria-busy', 'true'); $('nearby-label').textContent = interactive ? '확인 중' : '내 주변';
-    setLocationStatus('내 위치를 확인하고 있어요.', false, true);
+    setLocationStatus('내 위치를 확인하고 있어요.', false, !interactive);
     const failed = error => {
       if (settled || request !== locationRequest) return;
       const reportFailure = interactive || nearbyListPending;
@@ -1129,7 +1147,7 @@
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
         if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-        const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
+        const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, accuracy: position.coords?.accuracy, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false;
         locationExpired = false;
@@ -1146,11 +1164,15 @@
     const requestDevicePosition = () => {
       if (settled || request !== locationRequest) return;
       if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
-      try { navigator.geolocation.getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: force ? 0 : 60000 }); }
+      try { (shared?.device?.(interactive, () => !settled && request === locationRequest) || navigator.geolocation).getCurrentPosition(applyPosition, failed, { enableHighAccuracy: false, timeout: 12000, maximumAge: force ? 0 : 60000 }); }
       catch { failed({ code: 2 }); }
     };
     if (shared?.hasContext()) {
-      shared.read({interactive,force}).then(position => {
+      managedLocationController?.abort();
+      managedLocationController = new AbortController();
+      shared.read({interactive,force,signal:managedLocationController.signal,onProgress:message=>{
+        if (!settled && request === locationRequest) setLocationStatus(message,false);
+      }}).then(position => {
         if (position) applyPosition(position);
         else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
         else failed({code:'prompt'});
@@ -1176,8 +1198,10 @@
   }
 
   window.OjjudaOutingPosition?.subscribe((_, reason) => {
+    const interrupted = reason === 'account' && directLocationRequest && $('nearby').hasAttribute('aria-busy');
     if (reason === 'account') { locationRequest++; finishLocationRequest(); }
     if (state.position) clearPosition();
+    if (interrupted) setLocationStatus(window.OjjudaOutingPosition.message({code:reason}));
   });
   readSaved(); setView(readView()); syncSortControls(); finishLocationRequest();
   $('guide-recommended').hidden = !memberRecommendations;
@@ -1268,6 +1292,7 @@
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { readSaved(); render(false); if ($('detail').open && state.selected) { const item = state.restaurants.find(r => r.id === state.selected); if (item) document.querySelectorAll('[data-save-id]').forEach(button => { if (button.dataset.saveId === item.id) updateSaveButton(button, item); }); } } });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { locationRequest++; finishLocationRequest(); return; }
+    if (!state.position && state.sort === 'distance' && !$('nearby').hasAttribute('aria-busy')) void locateOnEntry();
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 내 위치를 눌러 다시 확인해 주세요.');
   });
   window.addEventListener('pagehide', () => { locationRequest++; clearTimeout(locationExpiryTimer); clearTimeout(searchTimer); backgroundLayer?.stop(); });

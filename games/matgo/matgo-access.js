@@ -73,7 +73,9 @@
     return Promise.race([promise, new Promise((_, fail) => { timer = setTimeout(() => fail(reject('unavailable')), 10000); })])
       .finally(() => clearTimeout(timer));
   }
+  const restricted = () => root.document?.documentElement?.dataset?.playStoreAgit === 'true';
   function check() {
+    if (restricted()) return Promise.reject(reject('underage'));
     if (pending?.revision === revision) return pending.promise;
     const request = { revision, promise: null };
     pending = request;
@@ -110,7 +112,7 @@
     })().finally(() => { if (pending === request) pending = null; });
     return request.promise;
   }
-  function allowed() { return !!memberId && Date.now() - checkedAt < 65000; }
+  function allowed() { return !restricted() && !!memberId && Date.now() - checkedAt < 65000; }
   async function refresh() {
     // A check started before an identity save may still return the old record.
     if (pending?.revision === revision) { try { await pending.promise; } catch (_) {} }
@@ -118,7 +120,7 @@
   }
   root.OjjudaMatgoAccess = Object.freeze({
     configure, check, refresh, allowed, eligibilityNotice, getClient,
-    visible: (minimumAge = 19) => !!memberId && (minimumAge === 19 || memberAge >= minimumAge),
+    visible: (minimumAge = 19) => !restricted() && !!memberId && (minimumAge === 19 || memberAge >= minimumAge),
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
   });
 })(window);

@@ -10,8 +10,8 @@
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "539919b83aab38b678c5c67c3be0fd1ae5ea6562f4603cfed3935d28a6760e48",
-      "count": 876,
+      "sha256": "8484e59687f5ea8a957832daaf7f8182991d296e7aa6d9ff2754d6ceaa420063",
+      "count": 877,
       "checkedAt": "2026-12-13"
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "afe971f04963dc689ef4b7410fb129089c7236b93c369484f43e938df6bc6131",
-      "count": 936,
+      "sha256": "3e4990785baf77a9f74d0510ac11f004950bb07679f79dd702aeb6d4e94df70b",
+      "count": 949,
       "checkedAt": "2026-12-13"
     }
   ],

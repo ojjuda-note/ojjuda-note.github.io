@@ -36,13 +36,14 @@ test('daily service headers return to Agit and date map controls stay usable on 
         if (url === '/date/') {
           const list = page.getByRole('button', { name: '목록', exact: true });
           const map = page.getByRole('button', { name: '지도', exact: true });
+          await page.locator('#filter-toggle').click();
           const photos = page.getByRole('button', { name: '사진 있는 곳', exact: true });
           for (const control of [list, map, photos]) {
             const size = await control.boundingBox();
             assert.ok(size.width >= 44 && size.height >= 44, 'date filter touch target');
           }
-          await page.getByRole('searchbox').fill('서울숲');
-          await page.getByRole('searchbox').press('Enter');
+          await page.locator('#query').fill('서울숲');
+          await page.locator('#query').press('Enter');
           await list.tap();
           assert.equal(await list.getAttribute('aria-pressed'), 'true');
           await photos.tap();
@@ -55,7 +56,8 @@ test('daily service headers return to Agit and date map controls stay usable on 
         await page.waitForURL(homeURL);
         if (url === '/date/') {
           await page.goBack({ waitUntil: 'domcontentloaded' });
-          assert.equal(await page.getByRole('searchbox').inputValue(), '서울숲');
+          assert.equal(await page.locator('#query').inputValue(), '서울숲');
+          if (!await page.locator('#photo-filter').isVisible()) await page.locator('#filter-toggle').click();
           assert.equal(await page.getByRole('button', { name: '사진 있는 곳' }).getAttribute('aria-pressed'), 'true');
         }
       }

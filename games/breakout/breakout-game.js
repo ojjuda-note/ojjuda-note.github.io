@@ -88,7 +88,7 @@
         for(let x=Math.floor(brick.x/32);x<=Math.floor((brick.x+brick.w)/32);x++){
           const key=x+','+y;if(!brickBuckets.has(key))brickBuckets.set(key,[]);brickBuckets.get(key).push(brick);
         }
-      saveStage(level);
+      if(!api.stageChallenge)saveStage(level);
     }
     function newTurn(){
       balls=[ballAt(paddle.x+paddle.w/2,paddle.y-8)];drops=[];waiting=true;

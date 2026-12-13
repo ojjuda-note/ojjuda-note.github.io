@@ -34,7 +34,7 @@
       region:M.REGIONS.includes(query.get('region')) ? query.get('region') : 'all',
       environment:['indoor','outdoor'].includes(query.get('environment')) ? query.get('environment') : 'all',
       query:(query.get('q') || '').slice(0,200), savedOnly:query.get('saved') === '1', photosOnly:query.get('photos') === '1',
-      view:query.get('view') === 'list' ? 'list' : 'map', preferredSort:['balanced','distance','name','recent'].includes(query.get('sort')) ? query.get('sort') : 'distance'
+      view:query.get('view') === 'list' ? 'list' : 'map', preferredSort:['balanced','distance','name','recent','registered'].includes(query.get('sort')) ? query.get('sort') : 'distance'
     };
   }
   const initialFilters = filtersFrom(params);
@@ -54,7 +54,7 @@
   let pendingSpot = params.get('spot'), returningToList = false, nextDetail = null;
   $('region').insertAdjacentHTML('beforeend',M.REGIONS.map(region => '<option value="' + region + '">' + region + '</option>').join(''));
   function syncControls() {
-    $('query').value = state.query; $('region').value = state.region; $('environment').value = state.environment; $('sort').value = state.sort;
+    $('query').value = state.query; $('region').value = state.region; $('environment').value = state.environment; $('sort').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
     syncLocationControls();
   }
   function syncLocationControls() {
@@ -122,11 +122,13 @@
     locationController = controller; locationIntent = intent;
     if (interactive) retryIntent = intent;
     syncLocationControls();
-    setLocationFeedback('');
+    setLocationFeedback(interactive ? '내 위치를 확인하고 있어요.' : '');
     watchLocationPermission();
     try {
       const position = !force && Geo.isRecent(state.position) && locationPermission?.state === 'granted' ? state.position :
-        await Geo.readPosition({signal:controller.signal,force,interactive});
+        await Geo.readPosition({signal:controller.signal,force,interactive,onProgress:message=>{
+          if(token===locationRequest && !controller.signal.aborted)setLocationFeedback(message);
+        }});
       if (token !== locationRequest || controller.signal.aborted) return;
       if (!Geo.isRecent(position)) throw Object.assign(new Error('invalid position'),{code:'invalid'});
       state.position = position;
@@ -264,7 +266,9 @@
     const isSaved = saved.has(place.id), label = M.CATEGORIES[place.category];
     const nearby = state.sort === 'distance' && Geo?.isRecent(state.position);
     const distance = nearby ? M.distanceKm(place,state.position) : Infinity;
-    const distanceLabel = nearby ? '<span class="card-distance" title="확인한 내 위치에서의 직선거리">' +
+    const registrations = window.OjjudaRegistrations;
+    const distanceLabel = state.sort === 'registered' && registrations?.time(place.id) ?
+      '<span class="card-distance">등록 ' + registrations.day(registrations.time(place.id)) + '</span>' : nearby ? '<span class="card-distance" title="확인한 내 위치에서의 직선거리">' +
       (Number.isFinite(distance) ? (place.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(distance) : '거리 미확인') + '</span>' : '';
     return '<article class="place-card outing-card category-' + place.category + '" data-card="' + escape(place.id) + '">' +
       '<div class="card-body"><button class="outing-card-main" type="button" data-open="' + escape(place.id) + '" aria-label="' + escape(place.name + ' 상세 정보') + '">' +
@@ -306,17 +310,21 @@
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
     state.visible = M.filterPlaces(catalog,state,saved);
+    if (state.sort === 'registered' && window.OjjudaRegistrations) state.visible.sort(window.OjjudaRegistrations.newest);
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.nearbyOnly,state.sort,state.sort === 'distance' && state.position ? [state.position.lat,state.position.lng] : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
     const categoryLabel = state.category === 'all' ? '데이트코스' : M.CATEGORIES[state.category];
     $('result-count').innerHTML = (state.nearbyOnly ? '내 주변 ' + categoryLabel : state.savedOnly ? '저장한 곳' : escape(state.region === 'all' ? '전국' : state.region) + ' ' + categoryLabel) +
       (state.photosOnly ? ' · 사진 있는 곳 ' : ' ') + '<strong class="outing-result-total">' + state.visible.length.toLocaleString('ko-KR') + '</strong>';
+    const first = state.visible[0];
+    const km = first && state.position ? M.distanceKm(first,state.position) : Infinity;
+    window.OjjudaOutingPosition?.nearest?.(state.nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? (first.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(km) : '',state.position?.accuracy);
     const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
     $('photo-notice').hidden = !state.photosOnly;
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
     $('list-label').textContent = state.sort === 'distance' && !Geo?.isRecent(state.position) ?
       (locationController ? '위치 확인 중 · 잠시 골고루 보여드려요' : '위치를 확인하면 가까운순으로 보여드려요') :
-      {balanced:'골고루 모았어요',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요',distance:'내 위치에서 가까운순 · 직선거리'}[state.sort];
+      {balanced:'골고루 모았어요',registered:'오쭈다 최근 등록순',recent:'최근 확인한 곳부터',name:'이름순으로 모았어요',distance:'내 위치에서 가까운순 · 직선거리'}[state.sort];
     renderPage();
     $('empty').hidden = state.visible.length > 0 || !state.loaded;
     $('empty-title').textContent = state.savedOnly && !savedCount ? '아직 저장한 곳이 없어요' : state.nearbyOnly ? '현재 조건에 위치가 확인된 장소가 없어요' : '조건에 맞는 곳이 아직 없어요';
@@ -602,7 +610,7 @@
   for (const key of ['region','environment']) $(key).addEventListener('change',() => { selectResults({[key]:$(key).value}); });
   $('sort').addEventListener('change',() => {
     const sort = $('sort').value;
-    if (sort === 'distance') { $('sort').value = state.sort; locateUser(); return; }
+    if (sort === 'distance') { syncControls(); locateUser(); return; }
     cancelLocation(); setLocationFeedback(''); selectResults({sort,preferredSort:sort});
   });
   $('nearby-search').addEventListener('click',() => {
@@ -629,7 +637,10 @@
     try { const value = JSON.parse(event.newValue || '[]'); if (Array.isArray(value)) { saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); render(); if (state.selected) { const label = $('detail-save-label'), button = $('detail-content').querySelector('[data-save]'), place = state.places.find(p => p.id === state.selected); if (label) label.textContent = saved.has(state.selected) ? '저장했어요' : '저장하기'; if (button && place) { button.setAttribute('aria-pressed',String(saved.has(state.selected))); button.setAttribute('aria-label',place.name + (saved.has(state.selected) ? ' 저장 해제' : ' 저장')); } } } } catch (_) {}
   });
   document.addEventListener('visibilitychange',() => {
-    if (!document.hidden) refreshCatalog();
+    if (!document.hidden) {
+      refreshCatalog();
+      if (!state.position && !locationController && state.preferredSort === 'distance') void locateUser({intent:'passive'});
+    }
     if (document.hidden && locationController) { cancelLocation(); setLocationFeedback('위치 확인이 멈췄어요. 다시 찾기를 눌러 주세요.',true); }
     else if (state.position && !Geo?.isRecent(state.position)) clearPosition('위치를 다시 확인하거나 지역을 선택해 주세요.');
   });
@@ -637,8 +648,10 @@
   window.addEventListener('pageshow',event => { if (event.persisted) { syncControls(); render(); refreshCatalog(); if (state.preferredSort === 'distance') void locateUser({intent:'passive'}); } });
   window.setInterval(refreshCatalog,CATALOG_REFRESH_MS);
   window.OjjudaOutingPosition?.subscribe((_,reason)=>{
+    const interrupted=reason==='account' && locationController && locationIntent!=='passive';
     if(reason==='account')cancelLocation();
     if(state.position)clearPosition('');
+    if(interrupted)setLocationFeedback(window.OjjudaOutingPosition.message({code:reason}),true);
   });
   syncControls(); load();
   if (state.preferredSort === 'distance') locateUser({intent:'passive'});

@@ -68,7 +68,7 @@ const root=path.join(__dirname,'..');
   const a=await screen(A),b=await screen(B);
   await a.page.locator('#quick').waitFor();await b.page.locator('#quick').waitFor();
   await a.page.screenshot({path:'/tmp/matgo-online-lobby.png'});
-  await a.page.locator('#public-room-title').fill('맞고 친구들');await a.page.locator('#public-room-form button[type=submit]').click();const code=await a.page.locator('#invite-code').textContent();
+  await a.page.locator('#public-room-title').fill('막고 친구들');await a.page.locator('#public-room-form button[type=submit]').click();const code=await a.page.locator('#invite-code').textContent();
   assert.match(code,/^#\d+$/);assert.equal(await a.page.locator('#copy-code').innerText(),'방번호 복사','public rooms retain their invitation controls');
   await b.page.locator('#room-code').fill(code);await b.page.locator('#join').click();
   await a.page.locator('#hand').waitFor();await b.page.locator('#hand').waitFor();

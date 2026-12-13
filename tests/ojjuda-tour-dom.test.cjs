@@ -126,8 +126,7 @@ const markup = runInNewContext(menu + ';Df()', {
   worldArcadeAdultMarkup:()=>'', worldPlacePresenceText:()=>'', w:value=>String(value??''), window:{}, Mf:()=>''
 });
 const hub = new JSDOM(markup);
-assert.equal(hub.window.document.querySelectorAll('[data-arcade-games=multi] [data-v=tour]').length, 1);
-assert.equal(hub.window.document.querySelectorAll('[data-arcade-games=solo] [data-v=tour]').length, 0);
+assert.equal(hub.window.document.querySelectorAll('[data-arcade-games=all] [data-v=tour]').length, 1);
 hub.window.close();
 function eliminationGame(embedded=false) {
   const fixture=game(embedded), {w,$}=fixture;

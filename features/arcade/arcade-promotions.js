@@ -63,7 +63,7 @@
     if (fresh(x,menuTime)) return Date.parse(releases[y])-Date.parse(releases[x])||original(a)-original(b);
     return original(a)-original(b);
    });
-   if (order.some((button,i)=>button!==buttons[i])) {
+   if (!list.hasAttribute("data-custom-order") && order.some((button,i)=>button!==buttons[i])) {
     const focused=document.activeElement; order.forEach(button=>list.append(button));
     if (list.contains(focused)) focused.focus({preventScroll:true});
    }

@@ -1456,9 +1456,10 @@
       "accessNote": "결빙과 기상 상황에 따라 운영이 바뀔 수 있으니 방문 전 공식 공지를 확인해 주세요.",
       "sourceUrl": "https://www.ihc.go.kr/www/selectBbsNttView.do?bbsNo=11&key=2338&nttNo=187602",
       "sourceName": "화천군",
-      "sourceCheckedAt": "2026-11-04",
+      "sourceCheckedAt": "2026-12-13",
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=02a1c2ab-bce7-404a-9c8f-4eb4ac69acb3"
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=02a1c2ab-bce7-404a-9c8f-4eb4ac69acb3",
+        "https://www.ihc.go.kr/www/selectBbsNttView.do?bbsNo=11&key=2338&nttNo=187602"
       ],
       "tags": [
         "산천어축제",
@@ -2985,7 +2986,7 @@
     },
     {
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-06",
+      "sourceCheckedAt": "2026-12-13",
       "geoApprox": true,
       "id": "pyeongchang-trout-2027",
       "title": "2027 평창송어축제",
@@ -3002,10 +3003,12 @@
       "summary": "오대천에서 송어 낚시와 겨울 체험을 즐기는 축제입니다. 2027년 회차 일정이 공개됐으며 세부 프로그램은 발표를 확인해야 합니다.",
       "scheduleNote": "2027년 1/1~1/31 공식 등록 / 2027년 운영시간·세부 프로그램은 후속 공지 확인(현재 소개 일부는 2026년 내용)",
       "priceNote": "유료 / 2027년 체험별 요금 미발표(2026년 요금 적용하지 않음)",
-      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=e79ad504-4e44-46d4-950c-cff9292665c1",
-      "sourceName": "한국관광공사 대한민국 구석구석·평창송어축제위원회 제출자료(2026-11-03 갱신)",
+      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=386053",
+      "sourceName": "한국관광공사 대한민국 구석구석",
       "verificationSources": [
-        "https://www.festival700.or.kr/"
+        "https://www.festival700.or.kr/",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=e79ad504-4e44-46d4-950c-cff9292665c1",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=386053"
       ],
       "tags": [
         "송어",
@@ -9071,9 +9074,9 @@
       "scheduleNote": "통합 개최기간 12/11~1/31. 12/12(토) 광화문광장 18:00 사전무대, 20:00 개막 선언·점등. 세부 행사별 운영일·시간은 별도이며 DDP 메인 미디어파사드는 12/17~31.",
       "priceNote": "프로그램별 상이 / 공식 안내 확인",
       "accessNote": "개별 행사마다 예약·입장조건이 다를 수 있습니다. 통합 축제기간은 구성 행사 전부의 개최기간과 다릅니다.",
-      "sourceUrl": "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
-      "sourceName": "서울특별시 11월 25일 서울윈터페스티벌 브리핑",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+      "sourceName": "서울특별시 문화본부",
+      "sourceCheckedAt": "2026-12-13",
       "tags": [
         "겨울축제",
         "빛축제",
@@ -9092,7 +9095,8 @@
       "verificationSources": [
         "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=373",
         "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
-        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do",
+        "https://news.seoul.go.kr/culture/archives/535603"
       ]
     },
     {
@@ -9299,9 +9303,9 @@
       "scheduleNote": "2026년 12월 11일~2027년 1월 31일, 매일 18:00~23:00",
       "priceNote": "무료",
       "accessNote": "일반 관람 무료. 체험 프로그램별 참여 방법은 공식 홈페이지 확인.",
-      "sourceUrl": "https://korean.visitseoul.net/eventsx/2026SeoulLanternFestival/KOPi0rhml",
-      "sourceName": "서울관광재단 Visit Seoul 공식 관광정보",
-      "sourceCheckedAt": "2026-11-25",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=983",
+      "sourceName": "서울특별시 펀서울·서울관광재단",
+      "sourceCheckedAt": "2026-12-13",
       "tags": [
         "빛축제",
         "등축제",
@@ -9314,7 +9318,10 @@
         "https://sto.or.kr/press/16050_/16050",
         "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=bcd79254-697d-47f5-a408-e022f0e9f7fd",
         "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=13&pSeq=13396",
-        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do",
+        "https://korean.visitseoul.net/eventsx/2026SeoulLanternFestival/KOPi0rhml",
+        "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=983",
+        "https://news.seoul.go.kr/culture/archives/535603"
       ],
       "attendance": {
         "count": 3830000,
@@ -17845,7 +17852,7 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "sourceCheckedAt": "2026-11-09",
+      "sourceCheckedAt": "2026-12-13",
       "status": "scheduled",
       "summary": "부산진구 서면1번가 일대를 야간 경관조명으로 꾸미는 겨울 빛 축제입니다. 2026년 10월 29일 점등식으로 시작해 2027년 2월 14일까지 이어집니다.",
       "scheduleNote": "점등식 10/29(목) 18:30~18:55 종료. 2027년 2월 14일까지 운영; 매일 세부 점등·소등 시간은 부산진구 공식 안내 확인.",
@@ -17858,6 +17865,9 @@
         "조명",
         "서면",
         "겨울"
+      ],
+      "verificationSources": [
+        "https://www.visitbusan.net/schedule/list.do?boardId=BBS_0000009&menuCd=DOM_000000204012000000&month=12&year=2026"
       ]
     },
     {
@@ -18228,11 +18238,12 @@
       "accessNote": "사전 티켓 예매·회차별 입장 안내는 공식 YES24 예매 페이지 확인. 2025년 무료 운영과 다르니 주의",
       "sourceUrl": "https://marketchango.com/CHRISTMAS_VILLAGE_BUSAN_2026",
       "sourceName": "푸드트래블·마켓창고(행사 주최)",
-      "sourceCheckedAt": "2026-11-09",
+      "sourceCheckedAt": "2026-12-13",
       "verificationSources": [
         "https://litt.ly/christmasvillagebusan",
         "https://ticket.yes24.com/perf/60679",
-        "https://www.busan.go.kr/news/totalnews01/view?curPage=4&dataNo=72230"
+        "https://www.busan.go.kr/news/totalnews01/view?curPage=4&dataNo=72230",
+        "https://www.visitbusan.net/schedule/list.do?boardId=BBS_0000009&menuCd=DOM_000000204012000000&month=12&year=2026"
       ],
       "tags": [
         "크리스마스",
@@ -18307,9 +18318,9 @@
       "scheduleNote": "11월 28일 해운대해수욕장 점등식 18:00~19:00(불꽃쇼 18:15~18:25). 축제 기간 점등 18:00~23:00, 체험프로그램 18:00~21:00.",
       "priceNote": "무료",
       "accessNote": "구간별 운영 및 교통 통제는 방문 전 공식 안내 확인.",
-      "sourceUrl": "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6503&menuCd=DOM_000000204012000000",
-      "sourceName": "부산광역시 공식 관광포털 비짓부산·해운대구",
-      "sourceCheckedAt": "2026-11-28",
+      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6503&menuCd=DOM_000000204012000000",
+      "sourceName": "부산광역시 비짓부산",
+      "sourceCheckedAt": "2026-12-13",
       "tags": [
         "빛축제",
         "겨울축제",
@@ -18320,7 +18331,9 @@
       "status": "scheduled",
       "verificationSources": [
         "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=12&pSeq=12038",
-        "https://traveli.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%ED%95%B4%EC%9A%B4%EB%8C%80%EB%B9%9B%EC%B6%95%EC%A0%9C&fstvlCntntsId=b3b7a23c-c7f6-45db-930a-b139e4d8cd9f"
+        "https://traveli.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%ED%95%B4%EC%9A%B4%EB%8C%80%EB%B9%9B%EC%B6%95%EC%A0%9C&fstvlCntntsId=b3b7a23c-c7f6-45db-930a-b139e4d8cd9f",
+        "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6503&menuCd=DOM_000000204012000000",
+        "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6503&menuCd=DOM_000000204012000000"
       ]
     },
     {
@@ -19171,7 +19184,7 @@
       "lng": 126.976787992565,
       "geoApprox": true,
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-10",
+      "sourceCheckedAt": "2026-12-13",
       "id": "seoul-gwanghwamun-market-2026",
       "title": "2026 광화문 마켓",
       "start": "2026-12-11",
@@ -19181,14 +19194,16 @@
       "venue": "광화문광장 및 세종로공원 일대",
       "address": "서울 종로구 세종로 81-3",
       "summary": "제5회 광화문 마켓 〈시간이 멈춘 산타마을〉. 대형 트리, 크리스마스 마켓, 먹거리와 겨울 체험 프로그램이 열립니다.",
-      "scheduleNote": "12월 11일~1월 10일. 일~목 17:30~22:00, 금·토 17:30~22:30.",
+      "scheduleNote": "2026.12.11~2027.1.10. 일~목 17:30~22:00, 금~토 17:30~22:30.",
       "priceNote": "무료 입장(마켓 구매·개별 체험 비용은 현장 확인)",
       "accessNote": "일반 관람 가능. 일부 체험·판매 부스 조건은 공식 안내 확인.",
-      "sourceUrl": "https://korean.visitseoul.net/events/2026GwanghwamunMarket/KOP0rc1ic",
-      "sourceName": "서울관광재단 Visit Seoul 공식 관광정보",
+      "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+      "sourceName": "서울특별시 문화본부",
       "verificationSources": [
         "https://sto.or.kr/press/16050_/16050",
-        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do",
+        "https://korean.visitseoul.net/events/2026GwanghwamunMarket/KOP0rc1ic",
+        "https://news.seoul.go.kr/culture/archives/535603"
       ],
       "tags": [
         "크리스마스마켓",
@@ -24419,7 +24434,7 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "status": "scheduled",
-      "sourceCheckedAt": "2026-11-25",
+      "sourceCheckedAt": "2026-12-13",
       "id": "yangpyeong-ice-smelt-trout-festival-202627",
       "title": "2026~2027 양평빙송어축제",
       "start": "2026-12-05",
@@ -24431,13 +24446,17 @@
       "summary": "빙어 뜰채 잡기, 송어 맨손 잡기, 눈썰매 등 겨울 체험 프로그램을 운영하는 축제입니다.",
       "scheduleNote": "10:00~17:00. 개별 체험 운영 여부는 공식 안내 확인.",
       "priceNote": "유료. 체험별 요금은 공식 안내 확인.",
-      "sourceName": "한국관광공사 대한민국 구석구석(주최 측 제공)",
-      "sourceUrl": "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=ee90ecd1-8a54-4858-ac6d-b95e7f8d113a",
+      "sourceName": "문화체육관광부 지역축제",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=14&pSeq=12088",
       "tags": [
         "빙어",
         "송어",
         "겨울축제",
         "눈썰매"
+      ],
+      "verificationSources": [
+        "https://m.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=ee90ecd1-8a54-4858-ac6d-b95e7f8d113a",
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=14&pSeq=12088"
       ]
     },
     {
@@ -24699,13 +24718,15 @@
       "venue": "동대문디자인플라자(DDP)",
       "address": "서울 중구 을지로 281",
       "summary": "DDP 외벽을 활용한 겨울 미디어아트 상영. 서울윈터페스티벌의 세부 행사입니다.",
-      "scheduleNote": "메인 미디어파사드 12/17~31. 회차별 상영 시각은 공식 안내 확인. 전체 서울라이트 DDP 겨울 행사 기간과 구별합니다.",
+      "scheduleNote": "서울윈터페스티벌 전체 기간은 12/11~2027/1/31. 메인 미디어파사드는 12/17~31 18:00~22:00(금·토 및 12/24~25는 23:00까지), 애프터 365 라이트쇼는 2027/1/1~31.",
       "priceNote": "공식 안내 확인",
-      "sourceUrl": "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
-      "sourceName": "서울특별시 11월 25일 브리핑",
+      "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+      "sourceName": "서울특별시 문화본부",
       "verificationSources": [
         "https://festival.seoul.go.kr/festival/main/festivalMain.do",
-        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do"
+        "https://data.seoul.go.kr/dataList/OA-22579/S/1/datasetView.do",
+        "https://tv.seoul.go.kr/v/38e3d3d0d17e4151a1bfadaf19fa271c",
+        "https://news.seoul.go.kr/culture/archives/535603"
       ],
       "tags": [
         "미디어아트",
@@ -24715,7 +24736,7 @@
       "lat": 37.56769968798189,
       "lng": 127.00984769474137,
       "geoApprox": true,
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-12-13",
       "status": "scheduled"
     },
     {
@@ -24730,10 +24751,10 @@
       "venue": "한강 수상 및 여의도·반포·뚝섬·망원한강공원",
       "address": "",
       "summary": "겨울 한강에서 쉼터, 연날리기, 수상 체험 등 9개 프로그램을 운영하는 계절 축제.",
-      "scheduleNote": "12/19~27 총 9일. 각 프로그램 운영일·시간·장소는 별도 확인. 뚝섬 크리스마스 마켓은 별도 일정으로 제공.",
+      "scheduleNote": "2026.12.19~27. 한강공원과 수상 공간에서 9개 겨울 프로그램 운영; 프로그램별 운영시간·예약 조건은 공식 안내 확인.",
       "priceNote": "프로그램별 공식 안내 확인",
       "sourceUrl": "https://www.seoul.go.kr/festa/hangang/y2026/introduce",
-      "sourceName": "서울특별시 한강페스티벌 공식 누리집",
+      "sourceName": "서울특별시 미래한강본부",
       "tags": [
         "한강",
         "겨울",
@@ -24743,8 +24764,12 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "sourceCheckedAt": "2026-11-27",
-      "status": "scheduled"
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.seoul.go.kr/festa/hangang/y2026/introduce",
+        "https://news.seoul.go.kr/culture/archives/535603"
+      ]
     },
     {
       "id": "incheon-yeongjong-christmas-lights-202627",
@@ -24820,9 +24845,9 @@
       "scheduleNote": "2026년 12월 4일~2027년 1월 31일 17:30~22:30. 별도 거리공연 일정과 구분.",
       "priceNote": "공식 안내 확인",
       "accessNote": "세부 구역 운영과 관람 조건은 공식 안내 확인.",
-      "sourceUrl": "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6505&menuCd=DOM_000000204019000000",
-      "sourceName": "비짓부산·부산 중구",
-      "sourceCheckedAt": "2026-12-02",
+      "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6505&menuCd=DOM_000000204012000000",
+      "sourceName": "부산광역시 비짓부산",
+      "sourceCheckedAt": "2026-12-13",
       "tags": [
         "빛축제",
         "크리스마스",
@@ -24831,7 +24856,9 @@
       ],
       "status": "scheduled",
       "verificationSources": [
-        "https://www.data.go.kr/data/15013104/standard.do"
+        "https://www.data.go.kr/data/15013104/standard.do",
+        "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6505&menuCd=DOM_000000204019000000",
+        "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6505&menuCd=DOM_000000204012000000"
       ]
     },
     {
@@ -25811,14 +25838,17 @@
       "summary": "유성온천공원과 대학로의 겨울 경관조명 및 크리스마스 트리를 감상하는 행사입니다.",
       "scheduleNote": "11/30 17:30 스승의 공원 LED큐브 앞 트리 점등식. 일별 점등시간은 공식 안내 확인.",
       "priceNote": "공식 안내 확인.",
-      "sourceName": "한국관광공사(유성구·유성문화원 제공)",
+      "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=eaa0bbc4-9ee9-4d02-aa97-47cf64b4d923",
-      "sourceCheckedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-13",
       "status": "scheduled",
       "tags": [
         "빛축제",
         "크리스마스",
         "유성온천"
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=eaa0bbc4-9ee9-4d02-aa97-47cf64b4d923"
       ]
     },
     {
@@ -26080,12 +26110,15 @@
       "priceNote": "회전목마 등 체험 요금 공식 안내 확인.",
       "sourceName": "안산시·안산문화재단",
       "sourceUrl": "https://www.ansan.go.kr/www/common/bbs/selectBbsDetail.do?bbs_code=B0214&bbs_seq=1687774",
-      "sourceCheckedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-13",
       "status": "scheduled",
       "tags": [
         "빛축제",
         "겨울",
         "크리스마스"
+      ],
+      "verificationSources": [
+        "https://www.ansan.go.kr/www/common/bbs/selectBbsDetail.do?bbs_code=B0214&bbs_seq=1687774"
       ]
     },
     {
@@ -26106,16 +26139,18 @@
       "summary": "겨울 계곡에서 눈썰매와 낚시, 겨울 체험을 즐기는 축제.",
       "scheduleNote": "09:00~17:00. 세부 프로그램은 공식 안내 확인.",
       "priceNote": "유료. 프로그램별 요금 확인.",
-      "sourceName": "문화체육관광부 축제 안내",
-      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=-1&pSeq=12109",
-      "sourceCheckedAt": "2026-12-02",
+      "sourceName": "문화체육관광부 지역축제",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=1&pSeq=12109",
+      "sourceCheckedAt": "2026-12-13",
       "status": "scheduled",
       "tags": [
         "겨울축제",
         "체험"
       ],
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=2802702"
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=2802702",
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=-1&pSeq=12109",
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=1&pSeq=12109"
       ]
     },
     {
@@ -27043,9 +27078,10 @@
       "priceNote": "무료 / 먹거리·상품 등 개별 구매 비용 별도",
       "sourceUrl": "https://gangnam.go.kr/board/B_000031/1075661/view.do?mid=ID01_0313",
       "sourceName": "강남구청",
-      "sourceCheckedAt": "2026-12-06",
+      "sourceCheckedAt": "2026-12-13",
       "verificationSources": [
-        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=2&pSeq=13577"
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=2&pSeq=13577",
+        "https://gangnam.go.kr/board/B_000031/1075661/view.do?mid=ID01_0313"
       ],
       "status": "scheduled",
       "tags": [
@@ -28209,6 +28245,400 @@
       "tags": [
         "마라톤",
         "생활체육"
+      ]
+    },
+    {
+      "id": "ddp-winter-sleeping-contest-20261220",
+      "title": "2026 서울윈터페스티벌 겨울잠자기대회",
+      "start": "2026-12-20",
+      "end": "2026-12-20",
+      "section": "festival",
+      "category": "local",
+      "region": "서울",
+      "city": "중구",
+      "venue": "동대문디자인플라자(DDP) 아트홀 1관",
+      "address": "서울 중구 을지로 281",
+      "lat": 37.56769968798189,
+      "lng": 127.00984769474137,
+      "geoApprox": true,
+      "summary": "참가자의 수면 상태를 겨루는 서울윈터페스티벌 시민 참여형 이색 행사.",
+      "scheduleNote": "2026.12.20 18:00~20:00.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "참가 신청 12/4~14, 300명 모집. 참가 확정 및 일반 관람 조건은 공식 안내 확인.",
+      "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+      "sourceName": "서울특별시 문화본부",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "서울윈터페스티벌",
+        "DDP",
+        "겨울잠자기대회",
+        "참여형"
+      ]
+    },
+    {
+      "id": "seoul-botanic-night-opening-20261225",
+      "title": "서울식물원 전시온실 야간개장 (12월 25~26일)",
+      "start": "2026-12-25",
+      "end": "2026-12-26",
+      "section": "festival",
+      "category": "local",
+      "region": "서울",
+      "city": "강서구",
+      "venue": "서울식물원 식물문화센터 전시온실",
+      "address": "서울 강서구 마곡동로 161",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "전시온실을 야간 개방하고 크리스마스 시즌 특별 관람 프로그램을 운영.",
+      "scheduleNote": "공식 일정은 12월 2·4주 금·토. 남은 운영일은 12/25~26이며 온실은 20:30까지 야간 개방.",
+      "priceNote": "유료(금액은 공식 예약 페이지 확인).",
+      "accessNote": "온라인 사전예약, 회차별 300명. 예약 가능 회차와 이용 조건은 공식 예약 페이지 확인.",
+      "sourceUrl": "https://yeyak.seoul.go.kr/web/reservation/selectReservView.do?rsv_svc_id=S261124161034254418",
+      "sourceName": "서울시 공공서비스예약·서울식물원",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://www.seoul.go.kr/news/news_report.do?bbsNo=158&nttNo=469502"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "서울식물원",
+        "야간개장",
+        "겨울"
+      ]
+    },
+    {
+      "id": "sac-the-gift-christmas-mischief-2026",
+      "title": "The GIFT: 크리스마스 소동",
+      "start": "2026-11-28",
+      "end": "2026-12-31",
+      "section": "festival",
+      "category": "local",
+      "region": "서울",
+      "city": "서초구",
+      "venue": "예술의전당 음악광장·계단광장",
+      "address": "서울 서초구 남부순환로 2406",
+      "lat": 37.47942,
+      "lng": 127.01318,
+      "geoApprox": true,
+      "summary": "야외광장에 대형 크리스마스트리와 포토존, 계절 콘텐츠와 야외 공연을 마련한 연말 행사.",
+      "scheduleNote": "2026.11.28~12.31. 야외광장 및 프로그램의 세부 운영일·시간은 예술의전당 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "야외 공간 중심 행사이며 공연은 날짜별로 진행. 기상·현장 상황에 따른 변경 여부 확인.",
+      "sourceUrl": "https://www.sac.or.kr/site/main/board/sacnews/319673",
+      "sourceName": "예술의전당",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://www.sac.or.kr/site/main/content/2026_SACGround"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "예술의전당",
+        "야외공연"
+      ]
+    },
+    {
+      "id": "shinsegae-gangnam-wish-garden-2026",
+      "title": "신세계 강남점 A WISHFUL HOLIDAY (WISH GARDEN)",
+      "start": "2026-12-01",
+      "end": "2026-12-27",
+      "section": "festival",
+      "category": "local",
+      "region": "서울",
+      "city": "서초구",
+      "venue": "신세계백화점 강남점 파미에스테이션 포켓가든",
+      "address": "서울 서초구 신반포로 176",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "3m 푸빌라 조형물과 AI 소원 답장 체험, 크리스마스 포토 공간을 마련한 시즌 이벤트.",
+      "scheduleNote": "2026.12.1~27. 운영 시간은 점포 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "신세계백화점 공식 앱에서 체험권 발급. 5만원 이상 구매 고객 대상 한정 키링 증정.",
+      "sourceUrl": "https://www.shinsegaegroupnewsroom.com/giant-puvilla-arrives-at-shinsegae-gangnam/",
+      "sourceName": "신세계그룹 뉴스룸·신세계백화점",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "위시가든",
+        "푸빌라",
+        "AI체험"
+      ]
+    },
+    {
+      "id": "grand-hyatt-seoul-winter-on-ice-202627",
+      "title": "그랜드 하얏트 서울 Winter on Ice",
+      "start": "2026-12-04",
+      "end": "2027-02-28",
+      "section": "festival",
+      "category": "local",
+      "region": "서울",
+      "city": "용산구",
+      "venue": "그랜드 하얏트 서울 야외 아이스링크",
+      "address": "서울 용산구 소월로 322",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "야외 아이스링크를 운영하는 그랜드 하얏트 서울의 겨울 시즌 스케이팅 행사.",
+      "scheduleNote": "12/4~2027/2/14 월~목 12:00~21:00, 금~일·공휴일 10:00~21:00. 2/15~28 매일 16:00~21:00. 정빙 시간에는 입장 제한.",
+      "priceNote": "2시간 입장권 20,000원(웰컴 드링크 포함); 스케이트 대여 포함 이용권 55,000원(월~목), 65,000원(금~일·공휴일).",
+      "accessNote": "2시간 이용 제한. 만 12세 이하 헬멧 필수, 만 16세 이하 보호자 동행. 12/24·31 특별 이벤트는 별도 티켓이며, 프라이빗 스케이팅 예약은 12/24·25·31 불가.",
+      "sourceUrl": "https://www.hyatt.com/grand-hyatt-seoul/en-US/selrs",
+      "sourceName": "그랜드 하얏트 서울",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://www.hyatt.com/grand-hyatt-seoul/en-US/selrs"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "아이스링크",
+        "겨울",
+        "스케이트"
+      ]
+    },
+    {
+      "id": "paradise-city-an-alpine-holiday-202627",
+      "title": "파라다이스시티 An Alpine Holiday",
+      "start": "2026-11-13",
+      "end": "2027-01-03",
+      "section": "festival",
+      "category": "local",
+      "region": "인천",
+      "city": "중구",
+      "venue": "파라다이스시티 PLAZA·CHROMA SQUARE",
+      "address": "인천 중구 영종해안남로 321번길 186",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "북유럽 스키 마을 콘셉트의 크리스마스 마켓과 미디어 파사드, 시즌 특별 공연을 운영.",
+      "scheduleNote": "크리스마스 마켓 11/13~2027/1/3 11:00~20:00(12/5·12·19·21~27은 21:00까지). 미디어 파사드 18:00~21:00, 화요일 상영 없음. 12/26 Seom & Dosi·Ailee 특별 공연 13:30~15:20.",
+      "priceNote": "공식 안내 확인. 12/26 특별 공연은 무료, 좌석 없음.",
+      "accessNote": "기상 및 내부 사정에 따라 일정 변경 가능. 12/26 특별 공연은 선착순 현장 관람, 좌석 미제공.",
+      "sourceUrl": "https://www.p-city.com/front/event/eventView?P_CTNT_TY=imageTy&P_SEQ=14439",
+      "sourceName": "파라다이스시티",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://www.p-city.com/front/contents/pcity/location?M1=PAR&M2=LOC&language=KR"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "마켓",
+        "미디어파사드",
+        "겨울"
+      ]
+    },
+    {
+      "id": "busan-shinsegae-centum-holiday-market-2026",
+      "title": "신세계백화점 센텀시티점 홀리데이 마켓",
+      "start": "2026-11-27",
+      "end": "2026-12-30",
+      "section": "festival",
+      "category": "local",
+      "region": "부산",
+      "city": "해운대구",
+      "venue": "신세계백화점 센텀시티점",
+      "address": "부산 해운대구 센텀남대로 35",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "크리스마스 소품·선물 브랜드와 신세계 단독 상품, 타로·캐리커처 체험을 운영하는 실내 홀리데이 마켓.",
+      "scheduleNote": "2026.11.27~12.30. 운영 시간과 마켓 세부 위치는 점포 공식 안내 확인.",
+      "priceNote": "상품·체험별 비용은 현장 안내 확인.",
+      "accessNote": "백화점 영업시간 및 현장 운영 안내 확인.",
+      "sourceUrl": "https://www.shinsegaegroupnewsroom.com/shinsegae-christmas-reveals-landmark-square/",
+      "sourceName": "신세계그룹 뉴스룸·신세계백화점",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "홀리데이마켓",
+        "실내"
+      ]
+    },
+    {
+      "id": "daegu-apsan-winter-garden-202627",
+      "title": "2026 앞산 겨울정원",
+      "start": "2026-12-01",
+      "end": "2027-02-09",
+      "section": "festival",
+      "category": "local",
+      "region": "대구",
+      "city": "남구",
+      "venue": "앞산 카페거리·맛둘레길·앞산빨래터공원 일원",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "앞산 카페거리와 맛둘레길 약 1.7km 조명 구간, 앞산빨래터공원 대형 트리·산타·루돌프·마차 등 겨울 빛 조형물.",
+      "scheduleNote": "2026.12.1~2027.2.9. 점등 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "야외 구간으로 기상·현장 상황에 따라 운영이 달라질 수 있음.",
+      "sourceUrl": "https://nam.daegu.kr/index.do?bbsAttrbCode=BBSA01&bbsId=BBSMSTR_000000000216&bbsTyCode=BBST03&menu_id=00000854&menu_link=%2Ficms%2Fbbs%2FselectBoardArticle.do&nttId=193582",
+      "sourceName": "대구광역시 남구청",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "겨울정원",
+        "빛축제",
+        "앞산"
+      ]
+    },
+    {
+      "id": "daegu-apsan-christmas-festival-2026",
+      "title": "2026 앞산 크리스마스 축제",
+      "start": "2026-12-19",
+      "end": "2026-12-20",
+      "section": "festival",
+      "category": "local",
+      "region": "대구",
+      "city": "남구",
+      "venue": "앞산빨래터공원 일원",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "앞산빨래터공원에서 크리스마스 퍼레이드와 스노우쇼, 마켓·체험 프로그램을 운영하는 이틀간의 축제.",
+      "scheduleNote": "2026.12.19~20. 세부 시간표와 프로그램은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "야외 행사로 기상 및 현장 운영 변경 가능.",
+      "sourceUrl": "https://nam.daegu.kr/index.do?bbsAttrbCode=BBSA01&bbsId=BBSMSTR_000000000216&bbsTyCode=BBST03&menu_id=00000854&menu_link=%2Ficms%2Fbbs%2FselectBoardArticle.do&nttId=193582",
+      "sourceName": "대구광역시 남구청",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "앞산",
+        "마켓"
+      ]
+    },
+    {
+      "id": "cheonan-world-christmas-festival-2026",
+      "title": "제11회 천안세계크리스마스축제",
+      "start": "2026-12-18",
+      "end": "2026-12-25",
+      "section": "festival",
+      "category": "local",
+      "region": "충남",
+      "city": "천안시",
+      "venue": "천안 삼거리공원 선큰광장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "메인 크리스마스트리와 마켓·포토존·체험부스, 날짜별 공연을 운영하는 천안 겨울 축제.",
+      "scheduleNote": "2026.12.18~25. 개회·점등식, 시민 버스킹, 크리스마스 이브 공연, 폐막식 등 날짜별 시간표는 공식 프로그램 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "공식 일정에 푸드트럭 8대 운영 계획이 안내됨.",
+      "sourceUrl": "https://cicf.kr/",
+      "sourceName": "천안세계크리스마스축제 조직위원회",
+      "sourceCheckedAt": "2026-12-13",
+      "verificationSources": [
+        "https://cicf.kr/schedule"
+      ],
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "천안",
+        "공연",
+        "마켓"
+      ]
+    },
+    {
+      "id": "daejeon-city-hall-christmas-tree-2026",
+      "title": "대전시청 남문광장 대형 성탄트리",
+      "start": "2026-11-27",
+      "end": "2027-01-30",
+      "section": "festival",
+      "category": "local",
+      "region": "대전",
+      "city": "서구",
+      "venue": "대전시청 남문광장",
+      "address": "대전 서구 둔산로 100",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "높이 18m·폭 8m 규모의 대형 성탄트리와 연말 포토존을 조성한 겨울 야간 경관 행사.",
+      "scheduleNote": "2026.11.27~2027.1.30. 점등 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "야외 광장 행사로 현장 통제 및 운영 안내 확인.",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5932&pageIndex=1",
+      "sourceName": "대전광역시",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "성탄트리",
+        "대전시청"
+      ]
+    },
+    {
+      "id": "daejeon-saemori-park-christmas-tree-2026",
+      "title": "샘머리공원 크리스마스 트리·겨울 경관조명",
+      "start": "2026-11-20",
+      "end": "2027-01-03",
+      "section": "festival",
+      "category": "local",
+      "region": "대전",
+      "city": "서구",
+      "venue": "샘머리공원 중앙 잔디광장",
+      "address": "대전 서구 둔산북로 85",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "대형 크리스마스트리와 겨울 경관조명을 설치한 야외 시즌 행사.",
+      "scheduleNote": "2026.11.20~2027.1.3. 점등 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "accessNote": "야외 공원 행사로 현장 상황 확인.",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5932&pageIndex=1",
+      "sourceName": "대전광역시",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "성탄트리",
+        "샘머리공원"
+      ]
+    },
+    {
+      "id": "daejeon-shinsegae-holiday-market-2026",
+      "title": "대전신세계 Art & Science 홀리데이 마켓",
+      "start": "2026-11-13",
+      "end": "2026-12-29",
+      "section": "festival",
+      "category": "local",
+      "region": "대전",
+      "city": "유성구",
+      "venue": "대전신세계 Art & Science",
+      "address": "대전 유성구 엑스포로 1",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "크리스마스 소품·선물 브랜드와 신세계 단독 상품, 타로·캐리커처 체험을 운영하는 실내 홀리데이 마켓.",
+      "scheduleNote": "2026.11.13~12.29. 운영 시간과 마켓 세부 위치는 점포 공식 안내 확인.",
+      "priceNote": "상품·체험별 비용은 현장 안내 확인.",
+      "accessNote": "백화점 영업시간 및 현장 운영 안내 확인.",
+      "sourceUrl": "https://www.shinsegaegroupnewsroom.com/shinsegae-christmas-reveals-landmark-square/",
+      "sourceName": "신세계그룹 뉴스룸·신세계백화점",
+      "sourceCheckedAt": "2026-12-13",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "홀리데이마켓",
+        "대전신세계"
       ]
     },
     {

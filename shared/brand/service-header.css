@@ -113,3 +113,14 @@
   :root .ojjuda-service-actions .nn-bell {width:28px;height:34px}
   :root .ojjuda-service-actions .ojjuda-service-balance {padding-inline:6px;gap:4px;font-size:11px;max-width:100px}
 }
+
+/* Reserve the full tap area without scaling the bell or moving its badge. */
+@media (max-width: 700px), (pointer: coarse) {
+  :root .ojjuda-service-actions button.nn-bell {min-width:44px;min-height:44px;padding:0}
+  :root .ojjuda-service-actions .ojjuda-service-balance,
+  :root .ojjuda-service-header .ojjuda-service-actions button.ojjuda-service-invite {min-height:44px}
+}
+@media (max-width: 380px) {
+  :root .ojjuda-service-header .ojjuda-service-beta {display:none}
+  :root .ojjuda-service-header:has(.nn-bell) {padding-inline:8px;gap:3px}
+}

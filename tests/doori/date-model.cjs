@@ -679,3 +679,11 @@ test('published date data excludes duplicate venues and preserves official drive
     assert.equal(M.availableOn(walk,day),false);
   }
 });
+
+test('rerolls require a majority of new flexible stops, including aliases in the history',()=>{
+  const original={id:'first',name:'아침 카페',address:'대전 유성구 대학로 1'};
+  const prior=M.expandPrevious([original,{...original,id:'alias',name:'아침카페'}],['first','fixed']);
+  assert.equal(M.novelty(new Set(['fixed','alias','new']),prior,'fixed').majority,false);
+  assert.equal(M.novelty(new Set(['fixed','alias','new','other']),prior,'fixed').majority,true);
+  assert.equal(M.novelty(new Set(['fixed']),prior,'fixed').majority,false);
+});

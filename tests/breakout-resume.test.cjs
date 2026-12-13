@@ -15,9 +15,9 @@ function fixture({storage=new Map(),readThrows=false,writeThrows=false,speed='no
     setItem(key,value){if(writeThrows)throw Error('storage full');storage.set(key,String(value));}
   };
   vm.runInNewContext(source,context);
-  function open(startStage){
+  function open(startStage,stageChallenge=false){
     const scores=[],ends=[],clears=[];
-    const game=context.window.OjjudaBreakoutGame.create({setScore:n=>scores.push(n),end:n=>ends.push(n),stageClear:n=>clears.push(n)},startStage);
+    const game=context.window.OjjudaBreakoutGame.create({stageChallenge,setScore:n=>scores.push(n),end:n=>ends.push(n),stageClear:n=>clears.push(n)},startStage);
     const state=()=>game.inspect();
     function hit(brick,dt=1/240){
       if(state().waiting)game.onKey(' ');
@@ -192,4 +192,13 @@ test('breakout finishes a cleared run once before starting a separate previous o
     run.game.update(.1);run.game.onDown(180);run.game.destroy();assert.deepEqual(run.ends,[score],'completion, repeated clicks and teardown cannot submit twice');
     const restart=engine.open(selected);assertFresh(restart,selected,selected===2?24:34);assert.equal(engine.readStage(),selected);restart.game.destroy();
   }
+});
+
+test('friend stages leave personal resume progress intact',()=>{
+  const storage=new Map([[KEY,'37']]),engine=fixture({storage});
+  const challenge=engine.open(1,true);
+  challenge.finishStage();
+  assert.equal(challenge.game.continueStage(2),true);
+  assert.equal(storage.get(KEY),'37');
+  assert.equal(engine.open().game.stage,37);
 });

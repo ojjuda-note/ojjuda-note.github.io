@@ -59,7 +59,7 @@ function fixture({url = home, html = '<!doctype html><html><head></head><body></
 }
 
 test('ordinary web keeps links, controls and browser methods unchanged', async () => {
-  const f = fixture({url: 'https://ojjuda.kr/world.html?tab=arcade', html: '<html><head></head><body><a href="/matgo/">맞고</a><button data-act="game-open" data-v="matgo">시작</button></body></html>'});
+  const f = fixture({url: 'https://ojjuda.kr/world.html?tab=arcade', html: '<html><head></head><body><a href="/matgo/">막고</a><button data-act="game-open" data-v="matgo">시작</button></body></html>'});
   await tick();
   assert.equal(f.scope, undefined);
   assert.equal(f.document.querySelector('a').getAttribute('href'), '/matgo/');
@@ -84,7 +84,7 @@ test('new legal-document tabs return to Play settings without opener or copied s
   assert.equal(back, 'https://ojjuda.kr/world.html?tab=my&play_store=1');
   const returned = fixture({url: back});
   assert.equal(returned.scope.active, true);
-  assert.equal(returned.scope.isBlockedUrl('/world.html?tab=arcade'), true);
+  assert.equal(returned.scope.isBlockedUrl('/world.html?tab=arcade'), false);
   returned.close(); child.close(); f.close();
 });
 
@@ -93,20 +93,19 @@ test('all published aliases resolve to the same Play boundary as their destinati
   for (const route of catalog.routes) {
     const target = new URL(route.target, home);
     const pathName = target.pathname.replace(/index\.html$/, '');
-    const utility = ['/games/certified-restaurants/', '/games/festival-schedule/'].includes(pathName);
-    const expected = target.searchParams.has('game') || target.searchParams.get('tab') === 'arcade' || /^\/features\/arcade\//.test(pathName) || (pathName.startsWith('/games/') && !utility);
+    const expected = ['matgo','photo_ttang'].includes(target.searchParams.get('game')) || pathName.startsWith('/games/drinking/');
     for (const suffix of ['', '/', '/index.html']) assert.equal(f.scope.isBlockedUrl('/' + route.slug + suffix), expected, route.slug + suffix);
   }
-  for (const url of ['/matgo', '/ranking/', '/photo-territory/index.html', '/photo-ttang.html', '/games/yut/index.html', '/games/drinking/index.html', '/world.html?place=arcade', '/world.html?tab=hub&tab=arcade', '/agit/?game=matgo']) {
+  for (const url of ['/matgo', '/photo-territory/index.html', '/photo-ttang.html', '/games/drinking/index.html', '/world.html?game=yut&game=photo_ttang', '/games/liar/', '/agit/?game=matgo']) {
     assert.equal(f.scope.isBlockedUrl(url), true, url);
     assert.equal(f.scope.urlFor(url), home, url);
   }
-  for (const url of ['/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
+  for (const url of ['/ranking/', '/world.html?place=arcade', '/world.html?game=tank', '/games/yut/index.html', '/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) assert.equal(f.scope.isBlockedUrl(url), false, url);
   f.close();
 });
 
 test('direct blocked entries install an early script/frame policy and leave for the hub', () => {
-  for (const entry of ['/games/yut/index.html', '/photo-ttang.html', '/ranking/', '/world.html?game=matgo']) {
+  for (const entry of ['/photo-ttang.html', '/world.html?game=matgo']) {
     const url = new URL(entry, home); url.searchParams.set('play_store', '1');
     const f = fixture({url: url.href});
     assert.deepEqual(f.navigations, [home]);
@@ -171,7 +170,7 @@ test('group shadow roots decorate actual new-tab hrefs and block arcade actions'
   const f = fixture();
   const host = f.document.createElement('section');
   const shadow = host.attachShadow({mode: 'open'});
-  shadow.innerHTML = '<a id="help" href="/privacy.html" target="_blank">방침</a><a id="game" href="/matgo/" target="_blank">맞고</a><button id="quiz" data-act="agit-task" data-v="quiz">퀴즈</button><button id="baseball" data-act="agit-task" data-v="baseball">숫자야구</button>';
+  shadow.innerHTML = '<a id="help" href="/privacy.html" target="_blank">방침</a><a id="game" href="/matgo/" target="_blank">막고</a><button id="quiz" data-act="agit-task" data-v="quiz">퀴즈</button><button id="baseball" data-act="agit-task" data-v="baseball">숫자야구</button>';
   f.document.body.appendChild(host);
   await tick();
   assert.equal(shadow.querySelector('#help').href, 'https://ojjuda.kr/privacy.html?play_store=1');
@@ -197,14 +196,14 @@ test('window.open and history preserve scope, URL state and direct-game restrict
   f.window.history.pushState({section: 'my'}, '', '/world.html?tab=my#settings');
   assert.equal(f.window.location.href, 'https://ojjuda.kr/world.html?tab=my&play_store=1#settings');
   f.window.history.pushState(null, '', '/world.html?tab=arcade');
-  assert.equal(f.window.location.search, '?tab=my&play_store=1');
+  assert.equal(f.window.location.search, '?tab=arcade&play_store=1');
   f.window.history.replaceState(null, '', '/world.html?tab=hub&code=example#return');
   assert.equal(f.window.location.href, 'https://ojjuda.kr/world.html?tab=hub&code=example&play_store=1#return');
   f.close();
 });
 
 test('BFCache restoration rechecks the tab scope even when the page originally opened as ordinary web', () => {
-  const f = fixture({url: 'https://ojjuda.kr/games/yut/index.html'});
+  const f = fixture({url: 'https://ojjuda.kr/games/drinking/index.html'});
   assert.equal(f.scope, undefined);
   f.window.sessionStorage.setItem(key, '1');
   f.window.dispatchEvent(new f.window.Event('pageshow'));
@@ -232,4 +231,30 @@ test('Play mission display keeps trivia/baseball and saved completion from ordin
   const ordinary = new JSDOM(hub.markup(settings, [], day)).window.document;
   assert.ok(ordinary.querySelector('[data-act="agit-task"][data-v="recommend"]'));
   assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '5');
+});
+
+test('Play permits practice, party missions and stock photos, with no duplicate-mode escape',()=>{
+  const f=fixture();
+  for(const path of ['/features/arcade/basic.html?game=party','/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1']){
+    assert.equal(f.scope.isBlockedUrl(path),false);
+    assert.equal(new URL(f.scope.urlFor(path)).searchParams.get('play_store'),'1');
+  }
+  for(const path of ['/features/arcade/basic.html?game=drinking','/features/arcade/basic.html?game=matgo&game=drinking','/games/photo-ttang.html?demo=0&demo=1','/games/photo-ttang.html','/games/matgo.html','/world.html?game=matgo']){
+    assert.equal(f.scope.isBlockedUrl(path),true,path);
+  }
+  f.close();
+});
+
+test('Play shows a usable local party card while the full room stays blocked',async t=>{
+  const f=fixture();
+  t.after(()=>f.close());
+  const html=read('world.html');
+  const source=html.slice(html.indexOf('function worldArcadeAdultAllowed()'),html.indexOf('function syncWorldArcadeAdultGames()'));
+  f.document.body.innerHTML=vm.runInNewContext(source+';worldArcadeAdultMarkup()',f.context);
+  await tick();
+  const party=f.document.querySelector('[data-basic-game="drinking"]');
+  assert.ok(party && !party.hidden && !party.hasAttribute('data-play-scope-blocked'));
+  assert.equal(new URL(party.href).pathname,'/features/arcade/party.html');
+  assert.equal(f.scope.isBlockedUrl(party.href),false);
+  assert.equal(f.scope.isBlockedUrl('/games/drinking/'),true);
 });

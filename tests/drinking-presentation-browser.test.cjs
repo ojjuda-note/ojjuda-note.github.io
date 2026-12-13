@@ -370,7 +370,7 @@ test('13 native games and 13 local games fill actual viewports and return to the
       await expectViewport(local.page,'local-'+kind+'-guide',{dialog:true});
       await dismissGuide(local.page);
       assert.equal(await local.page.locator('#local-back').getAttribute('href'),'#menu');
-      assert.equal((await local.page.locator('[data-local-back-label]').textContent()).trim(),'술게임으로');
+      assert.equal((await local.page.locator('[data-local-back-label]').textContent()).trim(),'파티게임으로');
       assert.equal(await local.page.locator('.menu-nav').count(),0,'the top link is the single game-menu navigation');
       assert.equal(await local.page.locator('.mode-back').isVisible(),false);
       if(themedGames.has(kind))await expectGameTheme(local.page,kind);
@@ -715,7 +715,7 @@ test('entry shows a moving pub door until access is ready and both modes use one
     const gate=f.page.locator('#access-screen');
     try{
       await gate.waitFor({state:'visible'});
-      assert.equal(await gate.locator('#access-message').textContent(),'술집 들어가는 중');
+      assert.equal(await gate.locator('#access-message').textContent(),'파티 입장하는 중');
       assert.equal(await gate.evaluate(el=>getComputedStyle(el,'::before').animationName),'pub-door');
       assert.equal(await f.page.locator('#access-content').isVisible(),false);
       await f.page.emulateMedia({reducedMotion:'reduce'});

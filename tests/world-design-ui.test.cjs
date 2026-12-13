@@ -24,14 +24,14 @@ world=world.slice(0,boot)+`
  await page.evaluate(()=>document.documentElement.dataset.worldTheme='classic');await fits('desktop arcade');
  assert.equal(await page.locator('.sidenav').isVisible(),true);assert.equal(await page.locator('.bottomnav').isVisible(),false);
  const soloGames=['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','ant','mole','runner','stacker','breakout','spot','screw'];
- assert.deepEqual(await page.locator('[data-arcade-games=solo] .gbtn').evaluateAll(buttons=>buttons.map(button=>({id:button.dataset.v,images:button.querySelectorAll('.ge img').length}))),soloGames.map(id=>({id,images:1})),'solo cards retain exactly their intended games and cover images');
- assert.equal(await page.locator('[data-arcade-games=multi] [data-v=onecard]').count(),1,'One Card belongs to the multiplayer catalog');
+ assert.deepEqual(await page.locator('[data-arcade-games=all] .gbtn').evaluateAll(buttons=>buttons.slice(0,13).map(button=>({id:button.dataset.v,images:button.querySelectorAll('.ge img').length}))),soloGames.map(id=>({id,images:1})),'solo cards retain exactly their intended games and cover images');
+ assert.equal(await page.locator('[data-arcade-games=all] [data-v=onecard]').count(),1,'One Card belongs to the multiplayer catalog');
  assert.equal(await page.locator('[data-arcade-games] [data-v=onecard]').count(),1,'One Card is not duplicated in the solo catalog');
- assert.deepEqual(await page.locator('[data-arcade-games]').evaluateAll(grids=>grids.map(grid=>grid.dataset.arcadeGames)),['solo','multi'],'Arcade contains game categories only');
+ assert.deepEqual(await page.locator('[data-arcade-games]').evaluateAll(grids=>grids.map(grid=>grid.dataset.arcadeGames)),['all'],'Arcade contains game categories only');
  assert.equal(await page.locator('[data-arcade-games=test]').count(),0,'daily tools have moved out of Arcade');
  assert.equal(await page.locator('[data-arcade-games] [data-v=recommendations]').count(),0,'member recommendations are reached through the certified directory');
  assert.equal(await page.locator('[data-arcade-games] [data-v=archery]').count(),1,'Archery appears once across all game categories');
- assert.equal(await page.locator('[data-arcade-games=solo] [data-v=archery] .game-test-badge').count(),0,'released archery has no test badge');
+ assert.equal(await page.locator('[data-arcade-games=all] [data-v=archery] .game-test-badge').count(),0,'released archery has no test badge');
  assert.equal(await page.locator('[data-arcade-adult]').count(),0,'guests have no adult section');
  assert.equal(await page.getByRole('button',{name:'사천성',exact:true}).count(),1);
  assert.equal(await page.locator('.arcade-social').isVisible(),true);
@@ -55,11 +55,11 @@ world=world.slice(0,boot)+`
   assert.equal(await page.locator('[data-arcade-games] .game-version').count(),0,'release metadata stays out of the menu at '+width);
   assert.doesNotMatch(await page.locator('[data-arcade-games]').allTextContents().then(t=>t.join(' ')),/v\d+\.\d+\.\d+/);
   if(width<=600){
-   const grid=await page.locator('[data-arcade-games=solo]').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+   const grid=await page.locator('[data-arcade-games=all]').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
    assert.equal(grid,3,'mobile keeps exactly three game buttons per row');
    const labels=await page.locator('[data-arcade-games] .gbtn>span:last-child').evaluateAll(nodes=>nodes.map(n=>({size:parseFloat(getComputedStyle(n).fontSize),weight:parseInt(getComputedStyle(n).fontWeight),fits:n.scrollWidth<=n.clientWidth+1})));
    assert.ok(labels.every(n=>n.size>=12.5&&n.weight>=700&&n.fits),'larger bold game names fit every mobile card');
-   const rowGaps=await page.locator('[data-arcade-games=solo] .gbtn').evaluateAll(cards=>{
+   const rowGaps=await page.locator('[data-arcade-games=all] .gbtn').evaluateAll(cards=>{
     const gaps=new Map();
     for(const card of cards){
      const box=card.getBoundingClientRect(),text=document.createRange();
@@ -70,15 +70,15 @@ world=world.slice(0,boot)+`
     return [...gaps.values()];
    });
    assert.ok(rowGaps.every(gap=>gap>=0&&gap<=15),'mobile rows end just below their tallest caption at '+width);
-   const colors=await page.locator('[data-arcade-games=solo] .gbtn .ge').evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n).backgroundImage)).size);
+   const colors=await page.locator('[data-arcade-games=all] .gbtn .ge').evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n).backgroundImage)).size);
    assert.ok(colors>=4,'game covers are visually distinct');
   }
   if(width<900){
-   const buttons=await page.locator('.bottomnav>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab,label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
-   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'my',label:'설정'}],'the main menu has its four current destinations');
+   const buttons=await page.locator('.bottomnav>button,.bottomnav>.agit-together-link').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab||n.getAttribute('href'),label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
+   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'/doori/',label:'같이'},{id:'my',label:'설정'}],'the main menu has its five current destinations');
    assert.ok(buttons.every(b=>b.width>=44&&b.height>=44),'every mobile menu has a reachable touch area');
    assert.ok(Math.max(...buttons.map(b=>b.width))-Math.min(...buttons.map(b=>b.width))<1,'mobile menus have equal widths');
-   assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all four mobile menus span the bottom bar without overflow');
+   assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all five mobile menus span the bottom bar without overflow');
   }
  }
  await page.setViewportSize({width:390,height:850});await page.evaluate(()=>{document.documentElement.dataset.worldTheme='autumn';designFixture.rank();});await page.screenshot({path:path.join(proof,'arcade-mobile.png'),fullPage:true});
@@ -90,9 +90,9 @@ world=world.slice(0,boot)+`
  assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
  const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
  assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['/features/home/theme-illustrations/classic.webp','/features/home/daily-biorhythm.webp']);
+  ['/features/home/theme-illustrations/classic.webp','/features/home/daily-biorhythm.webp','/features/home/daily-fortune.webp']);
  const readings=page.locator('.agit-reading-grid > a');
- assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬'],'only the biorhythm reading card remains in the hub');
+ assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','오늘의 운세'],'daily readings');
  for(const width of [320,768,390]){
   await page.setViewportSize({width,height:850});
   const boxes=await readings.evaluateAll(cards=>cards.map(card=>{
@@ -101,13 +101,22 @@ world=world.slice(0,boot)+`
   assert.ok(boxes.every(b=>b.width>=44&&b.fits),'the reading link stays readable at '+width);
   await fits('Hub '+width);
  }
+ for(const [width,height] of [[360,740],[390,844],[768,850]]){
+  await page.setViewportSize({width,height});
+  const nav=await page.locator('.bottomnav').boundingBox();
+  const daily=await page.locator('.agit-reading-grid').boundingBox();
+  assert.ok(daily.y+daily.height<=nav.y,'daily links clear the bottom menu at '+width);
+  assert.equal(await page.locator('.bottomnav .agit-together-link').getAttribute('href'),'/doori/');
+  assert.equal(await page.locator('.agit-life-tile--1').isVisible(),false);
+ }
+ await page.setViewportSize({width:390,height:850});
  // The compact reciprocal links live together at the end of Settings.
  await page.locator('.bottomnav [data-tab=my]').click();
  const serviceBanners=page.locator('ojjuda-service-banners[current="agit"]');
  await serviceBanners.locator('.ojjuda-service-banner').first().waitFor();
  assert.equal(await serviceBanners.evaluate(node=>node.parentElement.lastElementChild===node),true,'the service banners close the Settings list');
  assert.equal(await serviceBanners.evaluate(node=>!node.parentElement.querySelector('.app-store-downloads,[data-store-app]')),true,'app download links are gone from Settings');
- assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['park','pajang','focus']);
+ assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['park','pajang','focus','star','lifetime']);
  for(const width of [320,390,750]){
   await page.setViewportSize({width,height:850});
   const boxes=await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>{
@@ -197,8 +206,8 @@ world=world.slice(0,boot)+`
  // or inherit a second header/iframe. Keep season/weather checks in the real page.
  await page.emulateMedia({colorScheme:'light'});
  await page.locator('.sidenav [data-tab=my]').click();
- await page.locator('.ojjuda-service-banner[data-service="park"]').click();
- await page.waitForURL(url=>url.pathname==='/park/');
+ assert.equal(await page.locator('.ojjuda-service-banner[data-service="park"]').getAttribute("href"),"/tester/?from=park");
+ await page.goto("https://fixture.test/park/");
  assert.equal(await page.locator('iframe').count(),0,'Park does not embed another World');
  assert.equal(await page.locator('.park-desktop-actions [data-share-page="park"]').isVisible(),true);
  await page.waitForFunction(()=>window.OjjudaThemes?.sync);

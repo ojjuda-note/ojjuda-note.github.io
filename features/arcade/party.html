@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf7ed">
+  <title>파티게임 · 오쭈다</title>
+  <script src="/shared/pwa/play-store-scope.js?v=20261213-party3"></script>
+  <link rel="stylesheet" href="/games/drinking/local/style.css?v=20261116-drinking-buttons1">
+  <link rel="stylesheet" href="/games/party-live/truth-settings.css?v=20261114-truth-flavors1">
+  <link rel="stylesheet" href="/games/drinking/presentation.css?v=20261120-service-actions1">
+  <link rel="stylesheet" href="/games/croc/page-theme.css?v=20261114-croc-design1">
+  <link rel="stylesheet" href="/games/bottle/page-theme.css?v=20261115-bottle-design1">
+  <link rel="stylesheet" href="/games/drinking/suite-theme.css?v=20261115-shapematch1">
+  <link rel="stylesheet" href="/games/bomb/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/stopwatch/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/liar/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/king/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/truth/page-theme.css?v=20261117-drinking-cards-turn-choices1">
+  <link rel="stylesheet" href="/games/initial/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/minority/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/mission/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/fingers/page-theme.css?v=20261115-inline-prompts1">
+  <link rel="stylesheet" href="/games/imagevote/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/secretcount/page-theme.css?v=20261115-secretcount-turn2">
+  <link rel="stylesheet" href="/games/updown/page-theme.css?v=20261115-drinking-suite1">
+  <link rel="stylesheet" href="/games/partyroulette/page-theme.css?v=20261115-partyroulette-fullscreen1">
+  <link rel="stylesheet" href="/games/partyroulette/prop-art.css?v=20261116-drinking-foley1">
+  <link rel="stylesheet" href="/games/shapematch/page-theme.css?v=20261116-shapematch-selected1">
+  <link rel="stylesheet" href="/games/drinking/access.css?v=20261116-drinking-3d-art1">
+  <link rel="stylesheet" href="/games/drinking/question-menu.css?v=20261115-inline-prompts1">
+<link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
+</head>
+<body>
+<div id="access-content" data-member="public-party" data-local-party>
+<header class="mast"><div class="wrap mast-inner">
+  <a id="local-back" class="arcade-return" href="/world.html?tab=arcade" data-drinking-back="arcade"><span aria-hidden="true">←</span><span data-local-back-label>오락실로</span></a>
+  <div class="header-actions"><button id="effects" class="icon-button" aria-label="소리와 진동 설정" title="소리와 진동 설정"></button></div>
+</div>
+</header>
+<main id="app" class="wrap" tabindex="-1"><p role="status">파티 입장하는 중</p></main>
+<dialog id="settings" aria-labelledby="settings-title"><form id="player-form">
+  <div class="dialog-head"><h2 id="settings-title">참가자 설정</h2><button class="icon-button" type="button" id="dismiss" aria-label="닫기">✕</button></div>
+  <p>저장한 이름은 다음에도 이 기기에서 사용할 수 있어요.</p>
+  <div class="stepper"><strong>참가 인원</strong><button type="button" id="less" aria-label="한 명 줄이기">−</button><b id="draft-count"></b><button type="button" id="more" aria-label="한 명 늘리기">＋</button></div>
+  <div id="name-fields"></div>
+  <p id="player-status" role="status"></p>
+  <div class="player-actions">
+    <button class="quiet" type="button" id="reset-players">초기화</button>
+    <button class="big-button" type="submit">참가자 저장</button>
+  </div>
+</form></dialog>
+<dialog id="feedback" aria-labelledby="fx-title"><div class="dialog-head"><h2 id="fx-title">소리와 진동</h2><button class="icon-button" id="fx-close" aria-label="닫기">✕</button></div>
+<label class="pref"><span>게임 효과음</span><input id="audio-check" type="checkbox"></label>
+<label class="pref"><span>게임 진동</span><input id="haptic-check" type="checkbox"></label>
+<p id="haptic-note"></p><button class="big-button" id="fx-test">효과 체험하기</button></dialog>
+</div>
+<script defer src="/features/arcade/party-prompts.js?v=20261213-party3"></script>
+<script defer src="/games/drinking/table-view.js?v=20261213-party3"></script>
+<script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
+<script defer src="/games/drinking/game-guides.js?v=20261213-party3"></script>
+<script defer src="/games/drinking/feedback.js?v=20261116-shapematch-scream1"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261205-party-drums1"></script>
+<script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
+<script defer src="/games/drinking/presentation.js?v=20261213-party3"></script>
+<script defer src="/games/partyroulette/prop-art.js?v=20261116-drinking-foley1"></script>
+<script defer src="/games/partyroulette/phone-board.js?v=20261120-partyroulette-extra1"></script>
+<script defer src="/games/drinking/game-screen.js?v=20261120-partyroulette-extra1"></script>
+<script defer src="/games/shapematch/board.js?v=20261116-shapematch-selected1"></script>
+<script defer src="/games/secretcount/controls.js?v=20261115-secretcount-turn2"></script>
+<script defer src="/games/drinking/local/app.js?v=20261213-party3"></script>
+</body>
+</html>

@@ -273,6 +273,7 @@ function fixture(options = {}) {
   window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map-pins.js'), 'utf8'));
   window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-map.js'), 'utf8'));
   window.eval(fs.readFileSync(path.resolve(directory, '../../shared/brand/outing-search.js'), 'utf8'));
+  if (options.registrationTimes) window.OjjudaRegistrations = {time:id=>options.registrationTimes[id] || 0};
   window.eval(code);
   const $ = selector => document.querySelector(selector);
   return { dom, window, document, $, calls, errors, replyRating, replyRecommendation, parent, permissionState, preparedDeadlines, backgroundDeadlines, expireMapTimeout() { assert.equal(backgroundDeadlines.size, 1, 'exactly one map deadline is active'); const [id, handler] = backgroundDeadlines.entries().next().value; backgroundDeadlines.delete(id); handler(); }, recoverTiles() { tileFailures = 'none'; tilesStalled = false; }, records: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId).sort(), order: () => [...document.querySelectorAll('#cards [data-restaurant-id]')].map(node => node.dataset.restaurantId), all(id) {
@@ -304,7 +305,7 @@ async function nearbyRequestRaceTests() {
   await ready(f, 2);
   assert.equal(f.preparedDeadlines.size, 0, 'never wait for the parent');
   assert.equal(f.calls.location, 1, 'native GPS starts immediately');
-  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 0);
+  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 60000);
   f.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
   assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan']);
   finishPrepared({ latitude: 35.1796, longitude: 129.0756, capturedAt: Date.now() });
@@ -850,6 +851,7 @@ async function mapSearchTests() {
   firstVisit.dom.window.close();
   const laterVisit = fixture({ dataset: nearbyData, permission: 'prompt', locationChoice: deniedChoice });
   await ready(laterVisit, 3); assert.equal(laterVisit.calls.location, 0, 'a denied preference survives reentry without another automatic prompt');
+  assert.notEqual(laterVisit.$('#sort-order').value, 'distance');
   laterVisit.change('#sort-order', 'distance'); await until(() => laterVisit.calls.location === 1 && !laterVisit.$('#nearby').disabled, 'an explicit nearby retry remains available');
   laterVisit.dom.window.close();
   const permissionFallback = fixture({ dataset: nearbyData, noPermissionApi: true, locationChoice: 'enabled', position: { lat: 37.5665, lng: 126.978 } });
@@ -943,14 +945,15 @@ async function mapSearchTests() {
     dateRow('date-unsafe', '다 안전하지 않은 출처', [{ ...sourceGuide, sourceRegisteredAt: '2026-11-02', sourceRegistrationUrl: 'javascript:window.injected=1' }]),
     dateRow('date-month', '라 월 단위 자료', [{ ...sourceGuide, sourceRegisteredAt: '2026-10', sourceRegistrationUrl: 'https://fixture.test/registered/month' }])
   ];
-  const recent = fixture({ dataset: { updatedAt: '2026-11-03', restaurants: datedRows } });
+  const recent = fixture({ registrationTimes: {'date-old':Date.parse('2026-12-12T17:00Z'),'date-latest':Date.parse('2026-12-12T12:00Z'),'date-two-guides':Date.parse('2026-12-11T12:00Z')}, dataset: { updatedAt: '2026-11-03', restaurants: datedRows } });
   await ready(recent, datedRows.length);
-  assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
-  assert.equal(recent.$('#sort-order').value, 'distance', 'nearby is selected by default even before location is available');
+  assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['pending', 'distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
+  assert.equal(recent.$('#sort-order').value, 'pending', 'distance stays selectable until a fix arrives');
   assert.match(recent.$('#sort-description').textContent, /위치 확인 전.*지역/);
   assert.equal(recent.$('#sort-order option[value="popular"]').disabled, true, 'guests cannot select the member-rating sort');
   recent.change('#sort-order', 'recent');
-  assert.deepEqual(recent.order(), ['date-two-guides', 'date-latest', 'date-old', ...byName(datedRows.slice(3))], 'recent uses only genuine complete source registration dates; verified/source-as-of dates never substitute');
+  assert.deepEqual(recent.order(), ['date-old', 'date-latest', 'date-two-guides', ...byName(datedRows.slice(3))], 'Ojjuda registration takes precedence over publication dates');
+  assert.equal(recent.$('.card-registered').textContent, '오쭈다 등록 2026.12.13');
   assert.equal(recent.$('#sort-description').textContent, '등록일 미확인은 뒤에 표시해요.');
   assert.equal(recent.$('#sort-description').closest('#map-panel'), null, 'registration-date guidance never covers the map');
   recent.change('#sort-order', 'name'); assert.deepEqual(recent.order(), byName(datedRows));

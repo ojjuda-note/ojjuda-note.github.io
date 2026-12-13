@@ -72,7 +72,69 @@
     })().catch(error=>{ready=null;throw error;});
     return ready;
   }
-  async function measure(controller,interactive,force){
+  function directoryFix(signal,force,authorize,progress){
+    const geo=surface.navigator.geolocation;
+    if(!geo||surface.isSecureContext===false)throw failure('unsupported');
+    return new Promise((resolve,reject)=>{
+      let done=false,precise=false,best=null,watch=null,deadline,grace,slow;
+      let reason='timeout';
+      function finish(error){
+        if(done)return;
+        done=true;
+        clearTimeout(deadline);clearTimeout(grace);clearTimeout(slow);
+        if(watch!=null)geo.clearWatch(watch);
+        signal.removeEventListener('abort',cancel);
+        if(error)reject(error);
+        else if(best)resolve(best);
+        else reject(failure(reason));
+      }
+      function cancel(){finish(signal.reason||failure('cancelled'));}
+      function receive(value){
+        if(done)return;
+        const {latitude,longitude,accuracy}=value?.coords||{};
+        const capturedAt=value?.timestamp??Date.now();
+        const age=Date.now()-capturedAt;
+        if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&Number.isFinite(longitude)&&Math.abs(longitude)<=180&&
+           Number.isFinite(capturedAt)&&age>=0&&age<=60000&&Number.isFinite(accuracy)&&accuracy>=0&&accuracy<=5000){
+          if(!best||accuracy<best.accuracy)best={latitude,longitude,accuracy,capturedAt};
+          if(accuracy<=2000){finish();return;}
+          if(!grace)grace=setTimeout(()=>finish(),1800);
+        }
+        reason='inaccurate';
+        if(!precise)improve();
+      }
+      function failed(error){
+        if(done)return;
+        if(error?.code===1||error?.name==='SecurityError'||error?.name==='NotAllowedError'){finish(failure('denied'));return;}
+        if(reason!=='inaccurate')reason=error?.code===3?'timeout':'unavailable';
+        if(!precise)improve();
+      }
+      async function improve(){
+        if(done||precise)return;
+        precise=true;
+        clearTimeout(slow);
+        try{await authorize(true);}catch(error){finish(error);return;}
+        if(done)return;
+        progress?.(best?'대략적인 위치를 받았어요. 오차를 줄이고 있어요.':'정밀 위치를 확인하고 있어요.');
+        deadline=setTimeout(()=>finish(),12000);
+        const options={enableHighAccuracy:true,timeout:12000,maximumAge:0};
+        try{
+          if(typeof geo.watchPosition==='function'&&typeof geo.clearWatch==='function'){
+            watch=geo.watchPosition(receive,failed,options);
+            if(done&&watch!=null)geo.clearWatch(watch);
+          }else geo.getCurrentPosition(receive,failed,options);
+        }catch(error){failed(error);finish();}
+      }
+      if(signal.aborted){cancel();return;}
+      signal.addEventListener('abort',cancel,{once:true});
+      progress?.('내 위치를 확인하고 있어요.');
+      // Keep the network provider alive while GPS starts on slow devices.
+      slow=setTimeout(improve,1800);
+      try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:force?0:60000});}
+      catch(error){failed(error);}
+    });
+  }
+  async function measure(controller,interactive,force,onProgress){
     const signal=controller.signal;
     function check(){
       if(signal.aborted)throw signal.reason;
@@ -83,7 +145,13 @@
       check();
       if(!subscription)subscription=db.auth.onAuthStateChange((_event,session)=>changeAccount(account(session))).data.subscription;
       const service=surface.OjjudaLocation;
-      const result=service?.readOutingSession?await service.readOutingSession(db):await db.auth.getSession();
+      const getSession=()=>service?.readOutingSession?service.readOutingSession(db):db.auth.getSession();
+      let result=await getSession();
+      if(result?.error && interactive && !result.data?.session){
+        check();
+        onProgress?.('로그인 상태를 다시 확인하고 있어요.');
+        result=await getSession();
+      }
       return {db,result};
     });
     const [{db,result},status]=await Promise.all([session,watchPermission()]);
@@ -102,7 +170,7 @@
     const owner=current(result);
     if(!interactive&&status?.state!=='granted')throw failure('prompt');
     const cache=reuse&&!force;
-    const options={signal,fresh:!cache,cache,coarseCache:cache,notifyWeatherOnRead:false,automatic:!interactive,
+    const options={signal,onProgress,fresh:!cache,cache,coarseCache:cache,notifyWeatherOnRead:false,automatic:!interactive,
       lowPowerOnly:!interactive,preciseTimeout:12000,permissionStatus:reuse?status??null:undefined};
     let choice;
     if(owner){
@@ -118,11 +186,57 @@
       if(!unsubscribe)unsubscribe=service.subscribe(owner,next=>{if(!next.enabled)invalidate('disabled');});
     }
     check();
-    const fix=owner?await service.readPosition({...options,db,accountId:owner,sessionCheck:result}):await service.readGuestPosition(options);
-    const latestSession=service.readOutingSession?await service.readOutingSession(db,result):await db.auth.getSession();
+    const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
+    let fix,retried=false;
+    async function localFix(){
+      // Automatic retry remains low power and requires existing permission.
+      check();
+      const sessionNow=await db.auth.getSession();
+      current(sessionNow);
+      if(status?.state!=='granted')throw failure('prompt');
+      if(owner){
+        const allowed=await service.preference(db,owner,{refresh:true,signal,sessionCheck:sessionNow});
+        if(!allowed.enabled||allowed.version!==choice.version)throw failure();
+      }
+      check();
+      if(status.state!=='granted')throw failure('prompt');
+      // The shared driver's short first attempt can miss a cold provider.
+      // Keep the second fix local and recheck the account before returning it.
+      return new Promise((resolve,reject)=>{
+        surface.navigator.geolocation.getCurrentPosition(position=>{
+          const {latitude,longitude,accuracy}=position.coords||{};
+          if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180||
+             !Number.isFinite(accuracy)||accuracy<0||accuracy>2000){reject(failure('inaccurate'));return;}
+          resolve({latitude,longitude,accuracy,capturedAt:Number.isFinite(position.timestamp)?position.timestamp:Date.now()});
+        },error=>reject(failure(error?.code===1?'denied':error?.code===3?'timeout':'unavailable')),
+        {enableHighAccuracy:false,timeout:6000,maximumAge:0});
+      });
+    }
+    if(interactive && reuse){
+      // Preserve the first usable device fix while asking for a better one.
+      // This directory-only read never publishes a coarse fix to shared storage.
+      const authorize=async retry=>{
+        check();
+        if(status?.state==='denied')throw failure('denied');
+        if(owner)await service.authorizePosition(db,owner,{signal,sessionCheck:retry?undefined:result});
+        check();
+      };
+      await authorize(false);
+      retried=true;
+      fix=await directoryFix(signal,force,authorize,onProgress);
+    }else{
+      try{fix=await readFix(result);}
+      catch(error){
+        if(!reuse||!['timeout','unavailable'].includes(error?.code))throw error;
+        retried=true;
+        fix=await localFix();
+      }
+    }
+    check();
+    const latestSession=!retried&&service.readOutingSession?await service.readOutingSession(db,result):await db.auth.getSession();
     current(latestSession);
     if(owner){
-      const latest=await service.preference(db,owner,{refresh:!reuse,signal,sessionCheck:latestSession});
+      const latest=await service.preference(db,owner,{refresh:retried||!reuse,signal,sessionCheck:latestSession});
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
@@ -132,16 +246,16 @@
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
     return {coords:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy},timestamp:fix.capturedAt};
   }
-  async function read({signal,interactive=false,force=false}={}){
+  async function read({signal,interactive=false,force=false,onProgress}={}){
     if(signal?.aborted||away||surface.document.hidden)throw failure('cancelled');
     if(!hasContext())throw failure('account');
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:10000);
+    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
-      return await Promise.race([measure(controller,interactive,force),new Promise((_,reject)=>{
+      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined),new Promise((_,reject)=>{
         controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true});
       })]);
     }catch(error){
@@ -162,9 +276,44 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
-    return code==='account'?'로그인 상태를 확인한 뒤 다시 시도해 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
+    return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
+      code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
+      code==='unavailable'||code===2?'위치 신호를 받지 못했어요. 휴대폰 위치 기능을 켜고 다시 시도해 주세요.':
       code==='cancelled'?'위치 확인을 취소했어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.';
   }
-  surface.OjjudaOutingPosition=Object.freeze({read,hasContext,subscribe,message});
+  // Direct guest requests only. Managed accounts use the authorized reader above.
+  function device(interactive,active){
+    const geo=surface.navigator.geolocation;
+    if(!interactive||!geo)return geo;
+    return {getCurrentPosition(success,fail,options){
+      let precise=false,done=false;
+      const current=()=>!done&&!away&&!surface.document.hidden&&active();
+      function attempt(){
+        const high=precise;
+        try{
+          geo.getCurrentPosition(value=>{
+            if(!current()||high!==precise)return;
+            done=true;success(value);
+          },error=>{
+            if(!current()||high!==precise)return;
+            if(!high&&(error?.code===2||error?.code===3)&&!hasContext()){
+              precise=true;attempt();return;
+            }
+            done=true;fail(error);
+          },{...options,enableHighAccuracy:high,maximumAge:high?0:options.maximumAge,timeout:high?12000:4500});
+        }catch(error){if(current()){done=true;fail(error);}}
+      }
+      attempt();
+    }};
+  }
+  function nearest(active,name,distance,accuracy){
+    const line=surface.document.getElementById('nearby-distance');
+    if(!line)return;
+    line.hidden=!active;
+    const origin=Number.isFinite(accuracy)&&accuracy>1000
+      ? '대략적 위치(오차 약 '+(accuracy/1000).toFixed(1)+'km)에서 ' : '내 위치에서 ';
+    line.textContent=!active?'':distance?origin+distance+' · '+name:'내 위치 확인 완료 · 이 조건에 거리 표시 가능한 곳이 없어요.';
+  }
+  surface.OjjudaOutingPosition=Object.freeze({nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

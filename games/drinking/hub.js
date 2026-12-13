@@ -1,11 +1,11 @@
 'use strict';
 (() => {
-  const games=window.DrinkingTableView.games.map(game=>({...game,name:game.title}));
+  const games=window.DrinkingTableView.games.map(game=>({...game,name:game.title,min:game.id==='king'?3:game.min}));
   const byId = id => document.getElementById(id);
   const gameById = id => games.find(game => game.id === id);
   // An existing round can finish after its game leaves the catalog.
   const canResume = id => !!gameById(id) || id === 'partyroulette';
-  const gameMin = kind => ['liar','king','minority','mission'].includes(kind) ? 3 : 2;
+  const gameMin = kind => gameById(kind)?.min ?? 2;
   const codePattern = /^[A-Z0-9]{6}$/;
   const params = new URL(location.href).searchParams;
   const entryRevision = '20261205-adult-year1';
@@ -35,7 +35,7 @@
     return;
   }
   byId('hub-back').href = '/games/drinking/';
-  byId('hub-back').textContent = '← 술게임 메인';
+  byId('hub-back').textContent = '← 파티게임 메인';
   byId('hub-back').classList.add('drinks-home');
   byId('hub-back').closest('header').classList.add('drinks-room-header');
   byId('welcome').hidden = false;
@@ -124,6 +124,9 @@
     if (byId('invite').disabled) closeInvites();
     tiles.forEach(tile=>{
       const chosen=tile.dataset.game===room.kind;
+      const min=gameMin(tile.dataset.game);
+      const max=Number(room.capacity)||12;
+      tile.querySelector('.card-players').textContent=min>max?min+'명 필요 · 정원 초과':min===max?min+'명':min+'~'+max+'명';
       tile.setAttribute('aria-pressed', String(chosen));
       tile.disabled=busy || !host;
     });
@@ -144,7 +147,7 @@
       return;
     }
     byId('room-title').textContent=room.title;
-    document.title=room.title+' · 술게임';
+    document.title=room.title+' · 파티게임';
     byId('member-count').textContent='참가자 '+room.players.length+'/'+room.capacity+'명';
     byId('members').replaceChildren(...room.players.map((name,i)=>{
       const marks=[i===0?'방장':'',i===room.me?'나':''].filter(Boolean);
@@ -161,7 +164,7 @@
   function showEntry(invite='') {
     closeInvites();
     byId('hub-back').href='/games/drinking/';
-    room=null; clearTimeout(pollTimer); document.title='술게임 멀티 · 오쭈다';
+    room=null; clearTimeout(pollTimer); document.title='파티게임 멀티 · 오쭈다';
     byId('lobby').hidden=true; byId('welcome').hidden=false; byId('account').hidden=true; byId('entry').hidden=false;
     joinTarget=invite;
     const creating=createPage && !invite;
@@ -169,7 +172,7 @@
     byId('detail').hidden=!byId('directory').hidden;
     byId('create-form').hidden=!creating;
     byId('join-form').hidden=!invite;
-    if(creating) document.title='방 만들기 · 술게임';
+    if(creating) document.title='방 만들기 · 파티게임';
     updateActions();
   }
 
@@ -328,7 +331,7 @@
     if(!room || busy || navigating)return;
     if(room.me===0){
       const prompt=room.players.length===1?'마지막 참가자예요. 나가면 방이 닫혀요. 나갈까요?':
-        '술게임방에서 나갈까요? 남은 참가자 중 한 명이 무작위로 새 방장이 돼요.';
+        '파티게임방에서 나갈까요? 남은 참가자 중 한 명이 무작위로 새 방장이 돼요.';
       if(!confirm(prompt))return;
     }
     void mutate('leave',{revision:room.revision});
@@ -393,7 +396,7 @@
           if(id!==actor) { generation++;listSequence++;connection.pause();clearTimeout(pollTimer);location.reload(); }
         });
       }
-      if(!actor){initialized=true;authScreen('술게임방에 참여하려면 오쭈다에 로그인해 주세요.',true);return;}
+      if(!actor){initialized=true;authScreen('파티게임방에 참여하려면 오쭈다에 로그인해 주세요.',true);return;}
       if(entryRecovery){
         const mine=await rpc('mine');
         if(mine?.room){

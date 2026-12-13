@@ -90,13 +90,15 @@ test('monthly shortcut follows the selection and respects archived games and Pla
   if(mode==='play-session')w.sessionStorage.setItem('ojjuda:play-store:agit:v1','1');
   w.eval(viewer);
   const link=w.document.querySelector('#ranking-play'),select=w.document.querySelector('#ranking-game');
-  assert.equal(link.getAttribute('href'),mode==='web'?'/world.html?game=pool8':null);
+  const suffix=mode==='web'?'':'&play_store=1';
+  if(suffix) assert.equal(select.querySelector('[value=matgo],[value=photo_ttang]'),null);
+  assert.equal(link.getAttribute('href'),'/world.html?game=pool8'+suffix);
   for(const choice of select.options){
    select.value=choice.value;
    select.dispatchEvent(new w.Event('change'));
-   const playable=mode==='web'&&choice.value!=='all';
+   const playable=choice.value!=='all';
    assert.equal(link.hidden,!playable);
-   assert.equal(link.getAttribute('href'),playable?'/world.html?game='+choice.value:null);
+   assert.equal(link.getAttribute('href'),playable?'/world.html?game='+choice.value+suffix:null);
    if(playable)assert.equal(link.getAttribute('aria-label'),choice.textContent+' 게임 바로가기');
   }
  }
@@ -286,7 +288,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  w.eval(script);await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document,entries=doc.querySelectorAll('.rank-entry'),one=doc.querySelector('[data-game="onecard"]');
  assert.equal(entries.length,25,'all 25 games are present without swiping or paging');
- assert.equal(doc.querySelectorAll('.rank-section').length,3,'three categories are visible');
+ assert.equal(doc.querySelectorAll('.rank-section').length,1,'one ranking list');
  assert.ok(one,'One Card cannot be hidden behind a carousel');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드회원');
  assert.equal(one.querySelector('.first-score').textContent,'1연승');
@@ -294,7 +296,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  assert.equal(calls.length,2,'one batch request and an independent One Card recovery');
  const batch=calls.find(call=>call.name==='community_game_monthly_leaders');
  assert.equal(batch.args.p_games.length,25);
- assert.deepEqual([...doc.querySelectorAll('[data-group=adult] .rank-entry')].map(row=>row.dataset.game),['matgo','photo_ttang']);
+ assert.deepEqual([...doc.querySelectorAll('.rank-entry[data-game=matgo],.rank-entry[data-game=photo_ttang]')].map(row=>row.dataset.game),['matgo','photo_ttang']);
  assert.ok(['poker','roulette'].every(id=>!batch.args.p_games.includes(id)&&!doc.querySelector('#ranking-game option[value='+id+']')));
 });
 
@@ -604,7 +606,7 @@ test('past manual ojjuda entries show first place with no invented score in over
  assertNoPaymentUI(doc);
  assert.equal(doc.querySelector('#ranking-period').textContent,'2026년 11월');
  assert.equal(doc.querySelector('#ranking-mine').hidden,true);
- assert.equal(doc.querySelector('#ranking-play').hidden,true);
+ assert.equal(doc.querySelector('#ranking-play').hidden,false);
  assert.ok(calls.every(call=>call.name==='community_game_monthly_history'&&call.args.p_month==='2026-11-01'));
 });
 

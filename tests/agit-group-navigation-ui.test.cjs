@@ -48,7 +48,7 @@ for (const store of [false,true]) test('group switches in the same document by s
         // Render the real screen and install the production gesture handlers without starting account bootstrap.
         let html = fs.readFileSync(path.join(root,'world.html'),'utf8')
           .replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src) =>
-            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
+            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/library\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
           .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
         const boot = html.indexOf('j1(()=>H());gm(');
         assert.ok(boot > 0);
@@ -155,14 +155,23 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
     await groups.locator('dialog[open] [data-close]').click();
     await page.waitForFunction(()=>!document.getElementById('world-group-tab').shadowRoot.querySelector('dialog[open]') && !history.state?.ojjudaGroupDialog);
-    const nextTab=store?'my':'arcade';
+    const nextTab='arcade';
     const adjacent=page.locator('.bottomnav [data-tab='+nextTab+']');
     const adjacentSelected=page.locator('.bottomnav [data-tab='+nextTab+'][aria-current]');
     await slideGroups(-155);
     await adjacentSelected.waitFor();
-    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),!store);
-    assert.equal(await page.locator('[data-arcade-games=solo]').count(),store?0:1);
-    if(!store)await checkWallet();
+    assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),true);
+    assert.equal(await page.locator('[data-arcade-games=all]').count(),1);
+    assert.equal(await page.locator("[data-arcade-games=all] .arcade-players").count(),await page.locator("[data-arcade-games=all] .gbtn").count());
+    assert.equal(await page.locator("[data-basic-game=matgo]:visible,[data-basic-game=photo_ttang]:visible").count(),2);
+    const party=page.locator("[data-basic-game=drinking]:visible");
+    assert.equal(await party.count(),1);
+    assert.equal(new URL(await party.getAttribute('href'),page.url()).pathname,'/features/arcade/party.html');
+    await checkWallet();
+    await page.locator('.as-actions button:last-child').tap();
+    await page.getByRole('button',{name:'막고 즐겨찾기',exact:true}).tap();
+    await page.locator('.arcade-organize footer button:last-child').tap();
+    assert.equal(await page.locator('[data-arcade-games=all] > :first-child').getAttribute('data-basic-game'),'matgo');
     await page.goBack();
     await card.waitFor();
     assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
@@ -172,10 +181,10 @@ for (const store of [false,true]) test('group switches in the same document by s
     await card.waitFor();
     await page.goForward();
     await adjacentSelected.waitFor();
-    if(!store){
-      await slideWorld('arcade',-155);
+    {
+      await page.locator('.bottomnav [data-tab=my]').tap();
       await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
-      await slideWorld('my',155);
+      await adjacent.tap();
       await adjacentSelected.waitFor();
     }
     await slideWorld(nextTab,155);
@@ -304,6 +313,16 @@ for (const store of [false,true]) test('group switches in the same document by s
       await page.evaluate(()=>window.setTestMember());
       await page.locator('.bottomnav [data-tab=hub]').tap();
       await openColdMine(true);
+    }
+    // Check the real cross-document boundaries in both directions.
+    await page.goto(origin + '/world.html?tab=arcade'+(store?'&play_store=1':''));
+    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
+    for (const [from, dx, to] of [['arcade',-155,'my'],['my',155,'arcade']]) {
+      await slideWorld(from,dx);
+      await page.waitForURL('**/doori/**');
+      await page.locator('body.doori-dial-mode #page').waitFor();
+      await swipe(touch,dx < 0 ? 285 : 100,70,dx);
+      await page.locator('.bottomnav [data-tab='+to+'][aria-current]').waitFor();
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

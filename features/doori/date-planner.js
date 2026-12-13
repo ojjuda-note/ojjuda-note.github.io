@@ -143,6 +143,9 @@
       if (index === 7 && (value.version !== 1 || !value.exclusions.every(item => item && typeof item.id === 'string' && item.id.trim()))) {
         throw Error('데이트 제외 목록을 확인하지 못했어요.');
       }
+      if (index === 1 && Array.isArray(value.events) && window.OjjudaOutingVenue) {
+        value.events = value.events.map(window.OjjudaOutingVenue);
+      }
       if (tag) publicResponses.set(path, {tag, value});
       else publicResponses.delete(path);
       return value;
@@ -350,12 +353,22 @@
     const order=first?'<dt>첫 동선</dt><dd>'+[first,next].filter(Boolean).map(s=>h([s.time,s.name].filter(Boolean).join(' '))).join(' → ')+'</dd>':'';
     const distance=(validPoint(day.origin)||day.stops.length>1)&&day.stops.length&&Number.isFinite(day.travelDistanceKm)
       ? '<dt>이동 거리</dt><dd>장소 사이 직선 합계 약 '+h(distanceText(day.travelDistanceKm))+'</dd>' : '';
+    let longest=-1;
+    day.stops.forEach((stop,i)=>{
+      if(previousStop(i,day)&&stop.travelEstimateMinutes>0&&
+        (longest<0||stop.travelEstimateMinutes>day.stops[longest].travelEstimateMinutes))longest=i;
+    });
+    const leg=day.stops[longest];
+    const checkRoute=leg?'<dt>가장 긴 이동</dt><dd>'+h(previousStop(longest,day).name||'출발지')+' → '+h(leg.name)+
+      ' · 예상 '+h(leg.travelEstimateMinutes)+'분 '+link(stopRoute(leg,longest,day),'실제 경로 확인')+'</dd>':'';
+    const parking=course.transport==='car'?day.stops.filter(s=>s.parkingStatus!=='available'):[];
+    const checkParking=parking.length?'<dt>주차 확인</dt><dd>'+parking.map(s=>link(maps.searchUrl([s.address||s.region,s.name,'주차장'].filter(Boolean).join(' ')),s.name)).join(' · ')+'</dd>':'';
     const segment=day.driveSegment;
     const drive=segment?.stops?.length>=2?'<dt>드라이브</dt><dd>'+h(segment.name)+' · '+segment.stops.map(h).join(' → ')+(segment.sourceUrl?' '+link(segment.sourceUrl,'코스 안내'):'')+'</dd>':'';
     const back=day.returnHub,last=day.stops.at(-1);
     const returnRoute=back && last ? maps.routeUrl([last,back],course.transport):'';
     const end=back?'<dt>돌아오는 길</dt><dd>'+h([back.time,back.name].filter(Boolean).join(' · '))+(back.travelEstimateMinutes>0?' 도착 예정 · 약 '+h(back.travelEstimateMinutes)+'분 이동':' 도착 예정')+(returnRoute?' '+link(returnRoute,'귀환 길찾기'):'')+'</dd>':'';
-    return '<section class="dc-course-advice" aria-label="데이트 추천 안내"><dl>'+meeting+order+drive+distance+end+
+    return '<section class="dc-course-advice" aria-label="데이트 추천 안내"><dl>'+meeting+order+drive+distance+checkRoute+checkParking+end+
       (first&&advice.reason?'<dt>추천 이유</dt><dd>'+h(advice.reason)+'</dd>':'')+
       '<dt>날씨</dt><dd>'+forecastMarkup(day.forecast)+'</dd>'+
       (first&&advice.outfit?'<dt>드레스코드</dt><dd>'+h(advice.outfit)+'</dd>':'')+'</dl></section>';
@@ -407,7 +420,7 @@
       '<div class="dc-stop-links">'+link(route,routeLabel)+link(stop.website||stop.sourceUrl,stop.kind==='stay'?'숙소 정보':'안내 보기')+(stop.photoPageUrl&&!stop.photo?link(stop.photoPageUrl,'공식 사진 보기'):'')+guideDetailLink(stop)+
       buttonMarkup('replace-stop','다른 곳으로','data-index="'+index+'"','dc-text-button')+'</div></div></article></li>';
   }
-  const exhaustedMessage='같은 조건에서 새로 추천할 코스를 찾지 못했어요.';
+  const exhaustedMessage='같은 조건에서 새로 추천할 코스를 찾지 못했어요. 고정 장소와 숙소를 제외하고 절반 넘게 바뀌는 코스만 보여드려요.';
   function widerProposal(settings) {
     if (settings.city) return {label:settings.region+' 전체에서 찾기',changes:{city:'',arrivalHubId:''}};
     if (settings.range==='short'||settings.range==='long'&&settings.transport!=='car') return {label:'이동 범위를 넓혀 찾기',changes:{range:'auto',arrivalHubId:''}};
@@ -438,7 +451,9 @@
     const travel=legs.reduce((sum,stop)=>sum+(stop.travelEstimateMinutes||0),0);
     const partial=legs.some(stop=>stop.travelEstimateMinutes===null);
     const stay=visits.reduce((sum,stop)=>sum+stop.duration,0);
-    const metrics=visits.length+'곳 · 체류 '+durationLabel(stay)+' · 이동 약 '+durationLabel(travel)+(partial?' + 미확인 구간':'');
+    const prior=new Set(courseOptions?.previousStopIds||[]);
+    const changed=model.novelty(coursePlaceIds(course),prior,course.requiredPlaceId);
+    const metrics=(prior.size?'새 장소 '+changed.fresh+'곳 · ':'')+visits.length+'곳 · 체류 '+durationLabel(stay)+' · 이동 약 '+durationLabel(travel)+(partial?' + 미확인 구간':'');
     return '<small class="dc-preview-theme">'+h(course.title)+'</small><strong>'+
       h(names.length?names.join(' → '):'방문 가능한 장소를 찾지 못했어요')+'</strong>'+
       '<small>'+h((course.days.length>1?'전체 '+course.days.length+'일 · ':'')+metrics)+'</small>';
@@ -693,8 +708,16 @@
       const forecastDays=await forecastForMeeting(request.signal);
       if(!currentContext(ctx,ticket))return;
       const conditions=JSON.stringify({...options,seed:0});
-      const previousPlaces=(changes||conditions===shownConditions)?shownPlaces:new Set();
-      const planningOptions={...options,forecastDays,previousStopIds:[...previousPlaces],diversitySeed:Math.trunc(Math.random()*0x100000000)};
+      const previousPlaces=(changes||conditions===shownConditions)?model.expandPrevious(candidates,shownPlaces):new Set();
+      // A withdrawn venue invalidates the current plan. Repair it even in small towns
+      // where there are not enough new venues for a normal reroll.
+      const catalog=new Map(candidates.map(place=>[place.id,place]));
+      const repair=previousPlaces.size>0&&chosenCourse()?.days.some(day=>day.stops.some(stop=>{
+        if(stop.kind==='stay'||!stop.publicId)return false;
+        const current=catalog.get(stop.id);
+        return !current||!model.availableOn(current,day.date);
+      }));
+      const planningOptions={...options,forecastDays,previousStopIds:repair?[]:[...previousPlaces],diversitySeed:Math.trunc(Math.random()*0x100000000)};
       planningOptions.themeScores=await rankForMeeting(candidates,planningOptions,request.signal);
       if(!currentContext(ctx,ticket))return;
       let nextCourses=model.createCourses(candidates,planningOptions);
@@ -708,11 +731,12 @@
           nextCourses=model.createCourses(candidates,planningOptions);
         }
       }
-      if (previousPlaces.size) {
-        nextCourses=nextCourses.filter(course=>[...coursePlaceIds(course)].some(id=>!previousPlaces.has(id)));
+      if (previousPlaces.size&&!repair) {
+        nextCourses=nextCourses.filter(course=>model.novelty(coursePlaceIds(course),previousPlaces,options.requiredPlaceId).majority);
         if (!nextCourses.length) throw Error(exhaustedMessage);
       }
       for(const course of nextCourses){
+        if(repair)course.warnings.push('이전 장소가 목록에서 빠졌거나 영업 조건이 달라져 해당 장소를 제외하고 다시 짰어요. 다른 장소는 일부 겹칠 수 있어요.');
         course.requestedTheme=options.theme;course.meetingTime=options.startTime;
         for(const day of course.days) day.forecast ||= forecastDays.find(f=>f.date===day.date)||null;
       }

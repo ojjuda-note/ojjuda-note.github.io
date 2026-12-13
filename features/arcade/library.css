@@ -1,0 +1,22 @@
+.arcade-shortcuts{margin:0 0 14px}
+.as-actions,.as-recent,.arcade-organize header,.arcade-organize footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.arcade-shortcuts button,.arcade-organize button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line,#8885);border-radius:12px;min-height:44px;padding:5px 10px;cursor:pointer}
+.as-actions button:first-child{color:var(--accent-ink);flex:1}
+.as-actions button:last-child{margin-left:auto}
+.as-recent:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;gap:8px}
+.as-recent:before{content:'최근 게임';grid-column:1/-1;font-size:14px;font-weight:700;color:var(--ink)}
+.as-recent button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 0 5px;font-size:12px}
+.as-recent img{display:block;width:100%;height:auto;aspect-ratio:1.8;object-fit:cover;margin-bottom:4px}
+.world-redesign .arcade-home .gbtn .arcade-players{display:block!important;font-size:12px!important;font-weight:500;margin-top:2px;line-height:1.3}
+.arcade-pinned .ge:after{content:'★';position:absolute;right:4px;bottom:4px;background:#293549;color:#ffda74;border-radius:50%;font:16px/25px sans-serif;text-align:center;width:25px}
+.arcade-organize{width:min(420px,94vw);background:var(--surface,#fff);color:var(--ink,#20313a);border:0;border-radius:20px;padding:14px;box-sizing:border-box;margin:auto}
+.arcade-organize::backdrop{background:#101b2b99}
+.arcade-organize p{font-size:13px;margin:6px 0 10px}
+.ao-rows{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.ao-rows>div{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:5px;margin-bottom:6px;font-size:14px;font-weight:600}
+.ao-rows button{font-size:19px;padding:0}
+.ao-rows button[aria-pressed=true]{background:#ffdf86;color:#523600}
+.ao-rows button:disabled{opacity:.3}
+.arcade-organize footer{padding-top:12px}
+.arcade-organize footer button:last-child{background:#254e95;color:white;padding-inline:26px}
+.arcade-shortcuts [hidden],.arcade-rooms [data-arcade-action="toggle-available"][hidden]{display:none!important}

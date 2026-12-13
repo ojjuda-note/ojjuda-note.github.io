@@ -23,7 +23,7 @@ async function harness({hold = []} = {}) {
     <section id="access-screen" data-state="pending"><p id="access-message"></p>
       <a id="access-login" hidden></a><button id="access-retry" hidden>다시 확인</button></section>
     <div id="access-content" hidden></div>
-    <template id="access-page" data-title="술게임 테스트">
+    <template id="access-page" data-title="파티게임 테스트">
       <input id="draft" value=""><span data-module="/connection.js"></span><span data-module="/game.js"></span>
     </template>`, {url: 'https://fixture.invalid/games/drinking/', runScripts: 'outside-only', virtualConsole});
   const w = dom.window, document = w.document;

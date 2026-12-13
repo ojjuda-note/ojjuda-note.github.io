@@ -1,4 +1,4 @@
-/* Keep the Android Play product in its community scope across public pages. */
+/* Keep the Android Play product within its age restrictions across public pages. */
 (() => {
   'use strict';
   const key = 'ojjuda:play-store:agit:v1';
@@ -6,10 +6,9 @@
   const guide = '/features/guide/agit-play.html';
   const serviceHosts = new Set(['ojjuda.kr', 'ojjuda.com']);
   const shortRoutes = /* staged short routes */ {};
-  const communityTools = new Set(['group', 'restaurants', 'recommendations', 'festival']);
-  const utilityPages = new Set([
-    '/games/certified-restaurants/', '/games/festival-schedule/'
-  ]);
+  const adultGames = new Set(('matgo makgo photo_ttang photo-ttang drinking croc liar king minority mission bottle bomb stopwatch truth initial fingers imagevote updown partyroulette secretcount shapematch party-live party-vote').split(' '));
+  const adult = id => adultGames.has(String(id).trim().toLowerCase());
+  const adultQuery = url => url.searchParams.getAll('game').some(adult);
   let installed = false;
 
   function requested() {
@@ -32,15 +31,19 @@
     let url;
     try { url = new URL(value, document.baseURI); } catch (_) { return true; }
     if (!internal(url)) return false;
-    if (url.searchParams.has('game')) return true;
+    // Only the local practice page and the stock-photo frame accept Play traffic.
+    const games = url.searchParams.getAll('game');
+    if (url.pathname === '/features/arcade/basic.html' && games.length === 1 &&
+        ['matgo','photo_ttang'].includes(games[0])) return false;
+    if (url.pathname === '/games/photo-ttang.html' && !games.length &&
+        url.searchParams.getAll('demo').length === 1 && url.searchParams.get('demo') === '1') return false;
+    if (adultQuery(url)) return true;
     let path = pathname(url);
     const alias = shortRoutes[path.replace(/\/(?:index\.html)?$/, '')];
     if (alias) { url = new URL(alias, url.origin); path = pathname(url); }
-    if (url.searchParams.has('game')) return true;
-    if (/^\/(?:arcade|features\/arcade)(?:\/|$)/.test(path) || path === '/photo-ttang.html') return true;
-    if (path === '/world.html' && ['tab', 'place'].some(name => url.searchParams.getAll(name).includes('arcade'))) return true;
-    if (path.startsWith('/games/')) return !utilityPages.has(path.replace(/index\.html$/, ''));
-    return false;
+    if (adultQuery(url)) return true;
+    const gamePath = path.toLowerCase().replace(/^\/games\//, '/').split('/')[1].replace(/\.html$/, '');
+    return (path.startsWith('/games/') && adult(gamePath)) || ['matgo', 'photo-ttang', 'drinking'].includes(gamePath) || gamePath === 'matgo-online' || gamePath === 'photo-territory';
   }
   function urlFor(value) {
     let url;
@@ -58,13 +61,7 @@
   function gameControl(element) {
     const data = element.dataset || {};
     if (element.hasAttribute('data-play-scope-blocked')) return true;
-    if ([data.tab, data.place, data.id].includes('arcade')) return true;
-    if (data.act === 'game-open') return !communityTools.has(data.v);
-    if (data.act === 'agit-play') return true;
-    if (/^(?:matgo-open|bd-|bl-|on-(?:invite|accept|open)|jg-accept-layout)/.test(data.act || '')) return true;
-    if (data.act === 'agit-task' && data.v === 'recommend') return true;
-    return element.hasAttribute('data-game') || element.hasAttribute('data-game-id') ||
-      element.hasAttribute('data-game-friend-invite-slot');
+    return data.act === 'matgo-open' || [data.v, data.game, data.gameId, data.id].some(adult);
   }
   function activate() {
     if (installed) { window.OjjudaPlayScope.checkLocation(); return; }
@@ -95,12 +92,12 @@
       return false;
     }
     window.OjjudaPlayScope = Object.freeze({active: true, isBlockedUrl, urlFor, checkLocation,
-      allowsFeature: id => communityTools.has(id)});
+      allowsFeature: id => !adult(id)});
     if (checkLocation()) return;
 
     const style = document.createElement('style');
     style.id = 'ojjuda-play-community-scope';
-    style.textContent = '[data-play-scope-blocked],html[data-play-store-agit="true"] [data-tab="arcade"],html[data-play-store-agit="true"] [data-place="arcade"],html[data-play-store-agit="true"] [data-game-friend-invite-slot],html[data-play-store-agit="true"] #agit-recommend,html[data-play-store-agit="true"] .wd-arcade{display:none!important}';
+    style.textContent = '[data-play-scope-blocked],[data-arcade-adult],[data-drinking-shortcut]{display:none!important}';
     document.head.appendChild(style);
     const observed = new WeakSet();
     const observer = new MutationObserver(records => {
@@ -120,7 +117,7 @@
         const next = urlFor(resolved);
         if (next !== raw) element.setAttribute(attribute, next);
       }
-      if (element.matches('form') && element.method.toLowerCase() === 'get' && internal(new URL(element.action || location.href, location.href))) {
+      if (element.matches('form') && (element.getAttribute('method') || 'get').toLowerCase() === 'get' && internal(new URL(element.action || location.href, location.href))) {
         let flag = element.querySelector('input[name="play_store"]');
         if (!flag) { flag = document.createElement('input'); flag.type = 'hidden'; flag.name = 'play_store'; element.appendChild(flag); }
         flag.value = '1';
@@ -140,7 +137,7 @@
       if ((root.nodeType === 9 || root.nodeType === 11) && !observed.has(root)) {
         observed.add(root);
         observer.observe(root, {childList: true, subtree: true, attributes: true,
-          attributeFilter: ['href', 'action', 'formaction', 'src', 'data-act', 'data-tab', 'data-place', 'data-v']});
+          attributeFilter: ['href', 'action', 'formaction', 'src', 'data-act', 'data-tab', 'data-place', 'data-v', 'data-id', 'data-game', 'data-game-id']});
       }
     }
     function controlFor(event) {

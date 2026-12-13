@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 
 const world = fs.readFileSync(path.join(__dirname, '../world.html'), 'utf8');
 const rounds = world.slice(world.indexOf('function arcadeResultNavigation('), world.indexOf('function focusBreakoutChoice('))
-  + world.slice(world.indexOf('async function _2(){'), world.indexOf('function z2('));
+  + world.slice(world.indexOf('async function _2(){'), world.indexOf('function T2('));
 const closeStart = world.indexOf('function El(){');
 const close = world.slice(closeStart, world.indexOf("window.addEventListener('pagehide'", closeStart));
 const routing = world.slice(world.indexOf('var bm=null;var worldEntryRouted=false;'), world.indexOf('function notifyStreakSaved('));
@@ -20,7 +20,7 @@ function fixture(id = 'stacker', options = {}) {
   const controls = { innerHTML: '' }, receipt = { innerHTML: '' };
   const game = { update() {}, draw() {} };
   const context = vm.createContext({
-    console, Promise, performance, URL, setTimeout, clearTimeout,
+    isAgitMember:()=>false,console, Promise, performance, URL, setTimeout, clearTimeout,
     window: { OjjudaGameResults: { markup: data => '<section>'+data.metric+'<button class="game-result-share">공유하기</button>'+data.actions+data.extra+'</section>' }, OjjudaGuestAccess: { canPlay: () => options.allowed !== false, finished(options) { events.push(['finished']); completions.push(options); } } },
     document: { getElementById: () => null, querySelector: () => null, body: { classList: { remove() {} } } },
     R: { id, owner: null, running: false, loading: false, game: null, ctx: {}, ov: { querySelector: selector => selector === '#gres' ? receipt : controls, remove() { events.push(['closed']); } } },
@@ -191,8 +191,8 @@ test('member result retention leaves play and guest storage untouched', () => {
   assert.deepEqual(f.navigations, []);
 });
 
-function overlayFixture(t, { shareModule = false } = {}) {
-  const dom = new JSDOM('<main class="main"></main>', { url: 'https://ojjuda.kr/world.html?game=stacker&challenge=1&score=8', runScripts: 'outside-only', pretendToBeVisual: true });
+function overlayFixture(t, { shareModule = false, url = 'https://ojjuda.kr/world.html?game=stacker&challenge=1&score=8' } = {}) {
+  const dom = new JSDOM('<main class="main"></main>', { url, runScripts: 'outside-only', pretendToBeVisual: true });
   t.after(() => dom.window.close());
   const w = dom.window, events = [], shared = [], counts = { canvasPointer: 0 };
   w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
@@ -201,10 +201,10 @@ function overlayFixture(t, { shareModule = false } = {}) {
   w.eval(`
     var R=null,Z=360,he=540,D={online:false,user:null},g={tab:'place',place:{id:'arcade'}},S={};
     var worldGameAssetRequest=0,worldClosingGames=null,worldRecommendedRestaurants=null;
-    var _r={stacker:{name:'탑 쌓기',unit:'층',emoji:'🏗️',bg:'#fff'},mole:{name:'두더지 잡기',unit:'점',emoji:'🔨',bg:'#fff'},runner:{name:'달리기',unit:'점',emoji:'🏃',bg:'#fff'}};
+    var _r={breakout:{name:'벽돌깨기',unit:'점',emoji:'🧱',bg:'#fff'},stacker:{name:'탑 쌓기',unit:'층',emoji:'🏗️',bg:'#fff'},mole:{name:'두더지 잡기',unit:'점',emoji:'🔨',bg:'#fff'},runner:{name:'달리기',unit:'점',emoji:'🏃',bg:'#fff'}};
     var G2=Object.fromEntries(Object.keys(_r).map(id=>[id,()=>({update(){},draw(){}})]));
     var gt={arcadeEnd(){}};
-    function worldGameEntryGate(){return true;} function M(){} function Wi(){return false;} function w(s){return String(s);}
+    function worldPlayFeatureAllowed(){return true;} function isAgitMember(){return false;} function worldGameEntryGate(){return true;} function M(){} function Wi(){return false;} function w(s){return String(s);}
     function E2(){} function A2(){} function C2(){} function requestArcadeClose(){El();} function nf(){}
     function worldRewardOwner(){return null;} function worldRewardRequest(){return {owner:null};} function worldRewardCurrent(){return true;}
     async function worldArcadeRound(game,score){return {ok:true,best:score,guest:true};}
@@ -258,4 +258,146 @@ test('a finished guest can click the real share button through the game overlay 
   assert.equal(new URL(f.shared[0].url).searchParams.get('game'), 'stacker');
   assert.equal(f.w.R.running, false);
   assert.ok(f.w.document.querySelector('.gov'), 'the result stays open after sharing');
+});
+
+test('two member sessions can trade a weekly challenge and a rematch without sharing account details',async t=>{
+  const hub=require('../features/home/agit-hub.js');
+  const source=fs.readFileSync(path.join(__dirname,'../features/home/stack-week.js'),'utf8');
+  async function player(owner,url,best,place){
+    const f=overlayFixture(t,{shareModule:true,url}),w=f.w;
+    w.D.online=true; w.D.user={id:owner};
+    w.worldRewardOwner=()=>owner; w.worldRewardRequest=()=>({owner});
+    w.isAgitMember=()=>true;
+    w.worldArcadeRound=async()=>({ok:true,best});
+    w.S.rpc=async()=>({data:[{score:18}]});
+    w.Date.now=()=>Date.parse('2026-12-13T10:00:00+09:00');
+    w.document.querySelector('main').innerHTML=hub.markup({}, {},'2026-12-13',{weekly:true});
+    w.eval(source);
+    w.OjjudaStackWeek.mount(owner,async()=>({data:{week:'2026-12-07',best,place,players:2,top:18}}),()=>true);
+    await new Promise(r=>setImmediate(r));
+    return f;
+  }
+  const first=await player('member-first','https://ojjuda.kr/world.html?tab=hub',12,2);
+  first.w.document.querySelector('[data-week-share]').click();
+  const link=first.shared[0].url;
+  assert.doesNotMatch(link,/member-first/);
+  const second=await player('member-second',link,18,1);
+  async function finish(f,score){
+    f.w.OjjudaStackWeek.begin(f.w.D.user.id);
+    f.w.Al('stacker');f.w.document.querySelector('[data-g="start"]').click();
+    await f.w.S2(score);await new Promise(r=>setImmediate(r));
+    return f.w.document.querySelector('.game-result-card');
+  }
+  const win=await finish(second,18);
+  assert.match(win.querySelector('.stack-duel').textContent,/친구 12층 · 6층 앞섰어요/);
+  assert.match(win.querySelector('[data-stack-place]').textContent,/주간 1위 · 내 최고 18층/);
+  win.querySelector('.game-result-share').click();
+  const reply=second.shared[0].url;
+  assert.doesNotMatch(reply,/member-second/);
+  const again=await player('member-first',reply,12,2);
+  const lose=await finish(again,12);
+  assert.match(lose.querySelector('.stack-duel').textContent,/7층 더 쌓으면 역전/);
+  const even=await player('member-first',reply,18,1);
+  assert.match((await finish(even,18)).querySelector('.stack-duel').textContent,/동점/);
+});
+
+for(const grid of [3,4,5,6]){
+  test('mole shares and restores '+grid+'×'+grid+' without overwriting saved preference',async t=>{
+    const fixture=url=>{
+      const f=overlayFixture(t,{shareModule:true,url});
+      f.w.G2.mole=(...args)=>({gridSize:args.at(-1),update(){},draw(){}});
+      return f;
+    };
+    const first=fixture('https://ojjuda.kr/world.html?game=mole');
+    first.w.Al('mole');
+    first.w.document.querySelector('[data-g="mole-grid"][data-size="'+grid+'"]').click();
+    first.w.document.querySelector('[data-g="start"]').click();
+    assert.equal(first.w.R.game.gridSize,grid);
+    await first.w.S2(20);
+    first.w.document.querySelector('.game-result-share').click();
+    const link=first.shared[0].url;
+    assert.equal(new URL(link).searchParams.get('grid'),String(grid));
+    const second=fixture(link),w=second.w;
+    const pref='ojjuda.arcade.difficulty.v1:guest:mole',other=grid===3?4:3;
+    w.localStorage.setItem(pref,String(other));w.Al('mole');
+    assert.equal(w.R.moleGrid,grid);
+    assert.equal(w.localStorage.getItem(pref),String(other));
+    assert.match(w.document.querySelector('.mole-grid-label').textContent,/20점/);
+    w.document.querySelector('[data-g="start"]').click();
+    await w.S2(18);
+    assert.match(w.document.querySelector('.stack-duel').textContent,/친구 20점 · 3점 더 얻으면 역전/);
+    const alternate=fixture(link).w;alternate.Al('mole');
+    alternate.document.querySelector('[data-g="mole-grid"][data-size="'+other+'"]').click();
+    assert.match(alternate.document.querySelector('.mole-grid-label').textContent,/개인전/);
+    alternate.document.querySelector('[data-g="start"]').click();
+    await alternate.S2(30);
+    assert.equal(alternate.document.querySelector('.stack-duel'),null);
+  });
+}
+test('old, ambiguous and invalid grid links never set a mole opponent',t=>{
+  for(const suffix of ['','&grid=1','&grid=5&grid=5','&grid=5x','&grid=4&score=10']){
+    const {w}=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=mole&challenge=1&score=9'+suffix});
+    assert.equal(w.OjjudaGameChallenges.moleTarget(),null);
+  }
+});
+
+test('runner invitation survives routing and compares final scores',async t=>{
+  const first=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=runner'});
+  first.w.Al('runner');
+  first.w.document.querySelector('[data-g="start"]').click();
+  await first.w.S2(123);
+  first.w.document.querySelector('.game-result-share').click();
+  const url=first.shared[0].url;
+  for(const [score,expected] of [[121,/3점 더 얻으면 역전/],[123,/동점/],[124,/1점 앞섰어요/]]){
+    const {w}=overlayFixture(t,{shareModule:true,url});
+    w.history.replaceState(null,'','/world.html');
+    w.G2.runner=api=>({target:api.targetScore,draw(){},update(){}});
+    w.Al('runner');
+    assert.match(w.document.body.textContent,/친구 기록 123점/);
+    w.document.querySelector('[data-g="start"]').click();
+    assert.equal(w.R.game.target,123);
+    await w.S2(score);
+    assert.match(w.document.querySelector('.stack-duel').textContent,expected);
+  }
+});
+test('runner ignores ambiguous and invalid challenges',t=>{
+  for(const score of ['-1','1.5','1000001','1&score=2','1&game=mole','1&challenge=1']){
+    const {w}=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=runner&challenge=1&score='+score});
+    assert.equal(w.OjjudaGameResults.runnerTarget,null);
+  }
+});
+
+test('breakout shares a stage without cumulative score and offers personal resume',async t=>{
+  const setup=url=>{
+    const {w,shared}=overlayFixture(t,{shareModule:true,url});w.sent=shared;
+    w.OjjudaBreakoutGame={levels:100};
+    w.G2.breakout=(api,stage=37)=>({stage,challenge:api.stageChallenge,draw(){},update(){}});
+    w.Al('breakout');
+    return w;
+  };
+  const root='https://ojjuda.kr/world.html?game=breakout';
+  const invite=root+'&challenge=1&stage=19';
+  const w=setup(invite);
+  w.document.querySelector('[data-g="start"]').click();
+  assert.equal(w.R.game.stage,19);
+  assert.equal(w.R.game.challenge,true);
+  await w.S2(90);
+  const card=w.document.querySelector('.game-result-card');
+  assert.equal(card.dataset.resultStage,'19');
+  card.querySelector('.game-result-share').click();
+  assert.equal(w.sent[0].url,invite);
+  const clear=setup(invite);
+  clear.document.querySelector('[data-g="start"]').click();
+  clear.R.game.stageCleared=true;clear.breakoutStageComplete(150);
+  assert.match(clear.document.querySelector('.stack-duel').textContent,/도전 성공/);
+  clear.document.querySelector('.game-result-share').click();
+  assert.equal(clear.sent[0].url,invite);
+  assert.equal(w.OjjudaGameResults.shareData({game:'breakout',breakoutStage:19,score:90}).url,invite);
+  const other=setup(invite);
+  other.document.querySelector('[data-g="breakout-personal"]').click();
+  assert.equal(other.R.game.stage,37);
+  assert.equal(other.R.game.challenge,false);
+  for(const value of ['0','101','1.5','2&stage=3','-1','02']){
+    assert.equal(setup(root+'&challenge=1&stage='+value).OjjudaGameResults.breakoutTarget,null);
+  }
 });

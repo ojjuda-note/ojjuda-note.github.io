@@ -45,7 +45,7 @@
     }
     return false;
   }
-  if (playStoreAgit && isPlaySafeBlockedUrl(location.href)) {
+  if (playStoreAgit && !window.OjjudaPlayScope?.active && isPlaySafeBlockedUrl(location.href)) {
     location.replace('/world.html?tab=hub&play_store=1');
     return;
   }

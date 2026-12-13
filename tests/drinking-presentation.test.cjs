@@ -273,7 +273,7 @@ test('the local primary back link restores the game menu and cancels a running s
   },'stopwatch instructions');
   f.click('[data-drinking-dialog="guide"] [data-drinking-close]');
   assert.equal(f.find('#local-back').getAttribute('href'),'#menu');
-  assert.equal(f.find('[data-local-back-label]').textContent,'술게임으로');
+  assert.equal(f.find('[data-local-back-label]').textContent,'파티게임으로');
   assert.equal(f.find('.mode-back').hidden,true);
   assert.equal(f.find('.menu-nav'),null,'the page does not repeat the game-menu link');
   f.click('[data-action="start"]');f.click('[data-action="watch-go"]');await f.advance(64);
