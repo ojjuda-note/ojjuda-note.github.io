@@ -129,7 +129,7 @@ test('두 진입점에서 지도와 스타일의 새 버전을 읽고 비행기 
  const map=await file('index.html'),stories=await file('stories.html');
  for(const html of [map,stories]){
   assert.match(html,/navigation\.js\?v=20261214-air2/);
-  assert.match(html,/orbit\.css\?v=20261214-air1/);
+  assert.match(html,/orbit\.css\?v=20261214-air2/);
  }
  assert.equal(new Set([...map.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])).size,[...map.matchAll(/ id="([^"]+)"/g)].length);
  assert.match(map,/id="aircraftPicker".*비행기/);
