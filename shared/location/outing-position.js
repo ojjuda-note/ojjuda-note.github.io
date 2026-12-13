@@ -177,5 +177,30 @@
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
       code==='cancelled'?'위치 확인을 취소했어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.';
   }
-  surface.OjjudaOutingPosition=Object.freeze({read,hasContext,subscribe,message});
+  // Direct guest requests only. Managed accounts use the authorized reader above.
+  function device(interactive,active){
+    const geo=surface.navigator.geolocation;
+    if(!interactive||!geo)return geo;
+    return {getCurrentPosition(success,fail,options){
+      let precise=false,done=false;
+      const current=()=>!done&&!away&&!surface.document.hidden&&active();
+      function attempt(){
+        const high=precise;
+        try{
+          geo.getCurrentPosition(value=>{
+            if(!current()||high!==precise)return;
+            done=true;success(value);
+          },error=>{
+            if(!current()||high!==precise)return;
+            if(!high&&(error?.code===2||error?.code===3)&&!hasContext()){
+              precise=true;attempt();return;
+            }
+            done=true;fail(error);
+          },{...options,enableHighAccuracy:high,maximumAge:high?0:options.maximumAge,timeout:high?12000:4500});
+        }catch(error){if(current()){done=true;fail(error);}}
+      }
+      attempt();
+    }};
+  }
+  surface.OjjudaOutingPosition=Object.freeze({device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

@@ -632,7 +632,10 @@
     try { const value = JSON.parse(event.newValue || '[]'); if (Array.isArray(value)) { saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); render(); if (state.selected) { const label = $('detail-save-label'), button = $('detail-content').querySelector('[data-save]'), place = state.places.find(p => p.id === state.selected); if (label) label.textContent = saved.has(state.selected) ? '저장했어요' : '저장하기'; if (button && place) { button.setAttribute('aria-pressed',String(saved.has(state.selected))); button.setAttribute('aria-label',place.name + (saved.has(state.selected) ? ' 저장 해제' : ' 저장')); } } } } catch (_) {}
   });
   document.addEventListener('visibilitychange',() => {
-    if (!document.hidden) refreshCatalog();
+    if (!document.hidden) {
+      refreshCatalog();
+      if (!state.position && !locationController && state.preferredSort === 'distance') void locateUser({intent:'passive'});
+    }
     if (document.hidden && locationController) { cancelLocation(); setLocationFeedback('위치 확인이 멈췄어요. 다시 찾기를 눌러 주세요.',true); }
     else if (state.position && !Geo?.isRecent(state.position)) clearPosition('위치를 다시 확인하거나 지역을 선택해 주세요.');
   });

@@ -695,6 +695,7 @@ function bindInteractions() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { locationEntryRequest++; cancelLocationRequest?.(false); return; }
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 가까운 순으로 보려면 내 주변 찾기를 눌러 주세요.');
+    if (!state.position && state.sort === 'distance' && !locating) void locateOnEntry();
     if (today !== todayKST()) { today = todayKST(); render(); }
     if (!loading && (!hasLoadedData || Date.now() - lastLoadedAt >= DATA_REFRESH_MS)) void loadEvents();
   });
@@ -929,7 +930,7 @@ function locateUser(kind = 'map') {
   function requestDevicePosition() {
     if (settled) return;
     try {
-      navigator.geolocation.getCurrentPosition(
+      (shared?.device?.(intent.kind !== 'passive', () => !settled) || navigator.geolocation).getCurrentPosition(
         position => finish(position),
         error => {
           if (settled) return;
