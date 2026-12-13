@@ -118,7 +118,18 @@
       if(!unsubscribe)unsubscribe=service.subscribe(owner,next=>{if(!next.enabled)invalidate('disabled');});
     }
     check();
-    const fix=owner?await service.readPosition({...options,db,accountId:owner,sessionCheck:result}):await service.readGuestPosition(options);
+    const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
+    let fix;
+    try{fix=await readFix(result);}
+    catch(error){
+      if(interactive||!reuse||error?.code!=='timeout')throw error;
+      // One more low-power attempt only while the same visitor still has permission.
+      check();
+      const sessionNow=await db.auth.getSession();
+      current(sessionNow);
+      if(status?.state!=='granted')throw failure('prompt');
+      fix=await readFix(sessionNow);
+    }
     const latestSession=service.readOutingSession?await service.readOutingSession(db,result):await db.auth.getSession();
     current(latestSession);
     if(owner){
