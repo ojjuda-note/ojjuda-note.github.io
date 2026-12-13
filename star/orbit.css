@@ -261,6 +261,8 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .satellite-switch,.satellite-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .satellite-switch {min-height:46px;font-size:15px;cursor:pointer}
 .satellite-switch input {width:20px;height:20px;accent-color:#9bdfdf}
+#satelliteFinder[data-off] #satelliteStatus ~ *,
+#aircraftFinder[data-off] #aircraftSummary ~ * {display:none}
 #satelliteStatus {margin:3px 0 10px;font-size:14px;color:#b9c8dc}
 #satelliteList h3 {margin:15px 0 4px;font-size:15px;color:#a9e4df}
 .satellite-row {width:100%;min-height:44px;text-align:left;padding:8px 2px;border-bottom:1px solid #879cb335}
