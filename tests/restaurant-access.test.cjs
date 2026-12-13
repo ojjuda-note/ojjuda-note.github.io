@@ -53,6 +53,38 @@ async function setup(t, width, {android=false}={}) {
   return {frame,page,context,dialog:frame.locator('.restaurant-location-access')};
 }
 
+for (const [width,control] of [[313,'#map-locate-direct'],[690,'#nearby']]) {
+  test('A previously denied web permission cannot discard the Android reply at '+width+'px',async t=>{
+    const {page,frame,dialog}=await setup(t,width,{android:true});
+    // Open the same guide with browser permission denied before the native session arrives.
+    if(control==='#map-locate-direct')await frame.locator('#map-expand').tap();
+    await frame.locator(control).tap();
+    await dialog.getByText('닫기').tap();
+    await page.evaluate(()=>{
+      sessionStorage.setItem('ojjuda:agit:settings-link','3');
+      sessionStorage.setItem('ojjuda:play-store:agit:v1','1');
+    });
+    await page.addScriptTag({url:'/shared/location/agit-device.js'});
+    await page.evaluate(()=>{
+      const pair=new MessageChannel();
+      window.replyPort=pair.port2;
+      window.dispatchEvent(new MessageEvent('message',{origin:location.origin,ports:[pair.port1],
+        data:JSON.stringify({type:'agit.gps.1',next:'00000000-0000-4000-8000-000000000001'})}));
+    });
+    await frame.locator(control).tap();
+    await page.waitForFunction(()=>OjjudaAgitDevice.measuring(document.querySelector('iframe').contentWindow));
+    await page.evaluate(()=>replyPort.postMessage(JSON.stringify({type:'agit.gps.1',
+      id:'00000000-0000-4000-8000-000000000001',next:'00000000-0000-4000-8000-000000000002',
+      feature:'restaurants',latitude:36.35,longitude:127.43,accuracy:20,capturedAt:Date.now()})));
+    await frame.locator('.distance').first().waitFor({state:'attached'});
+    assert.equal(await frame.locator('#nearby').getAttribute('aria-busy'),null);
+    if(control==='#nearby')assert.equal(await frame.locator('#nearby').getAttribute('aria-pressed'),'true');
+    else assert.match(await frame.locator('.restaurant-location-feedback').textContent(),/찾았어요/);
+    assert.equal(await dialog.count(),0);
+    assert.equal(page.url(),'https://ojjuda.kr/');
+  });
+}
+
 for (const version of ['1','2']) test('Android '+version+' keeps recovery in Agit', async t=>{
   const {page,frame,dialog}=await setup(t,313,{android:true});
   await page.evaluate(v=>sessionStorage.setItem('ojjuda:agit:settings-link',v),version);

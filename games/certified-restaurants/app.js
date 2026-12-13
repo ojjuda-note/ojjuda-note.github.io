@@ -1146,7 +1146,7 @@
     if (!permission || permission === locationPermission) return;
     locationPermission = permission;
     permission.addEventListener?.('change', () => {
-      if (permission !== locationPermission) return;
+      if (permission !== locationPermission || window.OjjudaOutingPosition?.nativeApp?.()) return;
       if (permission.state === 'granted') {
         resumeAccess?.();
         return;
@@ -1218,7 +1218,7 @@
     };
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
-        if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
+        if (!shared?.nativeApp?.() && locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, accuracy: position.coords?.accuracy, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false;
@@ -1375,6 +1375,7 @@
     if (window.OjjudaOutingPosition?.isMeasuring?.()) return;
     if (document.hidden) { locationRequest++; finishLocationRequest(); return; }
     if (accessDialog) {
+      if (window.OjjudaOutingPosition?.nativeApp?.()) return;
       // A system prompt or the browser's site settings may background the frame.
       const resume = resumeAccess;
       if (navigator.permissions?.query) navigator.permissions.query({name:'geolocation'}).then(status => {
