@@ -24,7 +24,10 @@
     choice.disabled=complete;
     done.textContent=complete?'완료 취소':'오늘 완료';
     done.setAttribute('aria-pressed',String(complete));
-    status.textContent='최근 7일 중 '+Object.keys(state).length+'일 완료'+(stored?'':' · 기기에 저장되지 않았어요');
+    let streak=0;
+    for(let d=complete?today:today-1;state[d]!==undefined;d--)streak++;
+    const progress=streak ? (streak===7?'7일 모두 완료':streak+'일 연속 완료')+' · ' : '';
+    status.textContent=progress+'최근 7일 중 '+Object.keys(state).length+'일 완료'+(stored?'':' · 기기에 저장되지 않았어요');
   }
   done.onclick=()=>{
     if (today!==day()) return render();

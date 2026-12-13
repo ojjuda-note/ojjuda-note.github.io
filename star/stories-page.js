@@ -1,8 +1,8 @@
 import {asset,el,fail,link,sourceLink} from './reading-ui.js';
-import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261213-reading';
-import {readStar,starLink} from './star-entry.js?v=20261213-reading';
+import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261213-seven1';
+import {readStar,starLink} from './star-entry.js?v=20261213-seven1';
 import {starId} from './deep-sky.js';
-import {surveyUrls} from './photos.js?v=20261213-reading';
+import {surveyUrls} from './photos.js?v=20261213-seven1';
 import {stories} from './stories.js';
 
 const conLink=id=>'./stories.html?con='+encodeURIComponent(id);

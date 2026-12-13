@@ -10,7 +10,7 @@
     let data = memory.get(key);
     if (!data) try { data = JSON.parse(localStorage.getItem(key)); } catch {}
     const ids = field => Array.isArray(data?.[field]) ? [...new Set(data[field].filter(x=>typeof x==='string'))].slice(0,80) : [];
-    return {recent:ids('recent'), stars:ids('stars'), order:ids('order')};
+    return {cleared:data?.cleared===true,recent:ids('recent'), stars:ids('stars'), order:ids('order')};
   }
   function save({key,data}) {
     memory.set(key,data);
@@ -25,7 +25,10 @@
   }
   function recent(view) {
     const {bar,byId,data}=view;
-    const ids=data.recent.filter(id=>byId.has(id)).slice(0,4);
+    const ids=data.recent.filter(id=>{
+      const card=byId.get(id)?.card;
+      return card&&!card.hidden&&!card.disabled&&!card.hasAttribute('data-play-scope-blocked');
+    }).slice(0,4);
     bar.hidden=!ids.length;
     bar.replaceChildren();
     for(const id of ids) {
@@ -35,6 +38,7 @@
       if(image){image.alt='';item.prepend(image);}
       bar.append(item);
     }
+
   }
   function arrange(view) {
     const {grid,byId,data}=view;
@@ -59,6 +63,14 @@
     dialog.setAttribute('aria-label','게임 순서와 즐겨찾기');
     dialog.innerHTML='<header><strong>게임 순서 편집</strong></header><p>별을 누르면 맨 위에 고정돼요.</p><div class="ao-rows"></div><footer></footer>';
     const list=dialog.querySelector('.ao-rows');
+    const clear=document.createElement('input');
+    clear.type='checkbox';
+    if(data.recent.length){
+      const label=document.createElement('label');
+      label.style.cssText='display:flex;align-items:center;gap:8px;min-height:44px';
+      label.append(clear,'저장할 때 최근 게임 목록 지우기');
+      list.before(label);
+    }
     const stars=new Set(data.stars);
     let ids=[...grid.children].map(idOf).filter(id=>byId.has(id));
     function paint(focusId,action) {
@@ -101,6 +113,7 @@
       if(current===view&&grid.isConnected){
         data.order=ids.concat(data.order.filter(id=>!byId.has(id)));
         data.stars=[...stars];
+        if(clear.checked){data.recent=[];data.cleared=true;recent(view);}
         save(view);arrange(view);
       }
       close();
@@ -137,7 +150,7 @@
     const view=current={key,grid,byId,bar,data};
     top.firstElementChild.append(control('☆ 즐겨찾기 · 순서',()=>edit(view)));
     host.prepend(top);
-    if(!data.recent.length&&owner)data.recent=[...new Set(window.OjjudaAgitHub?.recentGames?.(owner)||[])];
+    if(!data.cleared&&!data.recent.length&&owner)data.recent=[...new Set(window.OjjudaAgitHub?.recentGames?.(owner)||[])];
     arrange(view);recent(view);
   }
   document.addEventListener('click',event=>{

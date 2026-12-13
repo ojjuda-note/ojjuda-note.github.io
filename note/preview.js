@@ -2693,6 +2693,27 @@ function installFeatures() {
       pair.append(action('#'+tag,()=>searchTag(tag)),remove);
       pins.append(pair);
     }
+    if(tags.length>1) pins.append(action('관심 태그 함께 찾기',()=>{
+      if(epoch!==identityEpoch||!parkMember())return;
+      const selected=new Set();
+      const group=node('div','note-tag-chips');
+      const submit=action('선택한 태그 모두 포함',()=>{
+        if(epoch===identityEpoch&&selected.size){renderPins();searchTag([...selected].join(' '));}
+      });
+      submit.disabled=true;
+      for(const tag of tags){
+        const toggle=action('#'+tag,()=>{
+          if(selected.has(tag))selected.delete(tag);else selected.add(tag);
+          toggle.setAttribute('aria-pressed',String(selected.has(tag)));
+          toggle.textContent=(selected.has(tag)?'✓ ':'')+'#'+tag;
+          submit.disabled=!selected.size;
+        });
+        toggle.setAttribute('aria-pressed','false');
+        group.append(toggle);
+      }
+      group.append(submit,action('취소',renderPins));
+      pins.replaceChildren(group);group.querySelector('button')?.focus();
+    }));
     if (tags.length < 6) pins.append(action('＋ 관심 태그 저장',()=>{
       const next = [...new Set(tagList(tagInput.value))].filter(allowed).filter(t=>!tags.includes(t));
       if (!next.length) { message('검색창에 새 관심 태그를 입력해 주세요.'); tagInput.focus(); return; }

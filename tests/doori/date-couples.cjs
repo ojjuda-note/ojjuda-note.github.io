@@ -19,12 +19,12 @@ const walks = Array.from({length:8}, (_, i) => place('park'+i,'검증 산책길 
 const catalog = model.normalizeData({restaurants},{},{},{walks},{places:visits});
 const targets = {science:150,aquarium:120,large:210};
 const stats = {couples:0,courses:0,days:0,visits:0,legs:0,science:0,aquarium:0,large:0,shortWindows:0};
-for (let i=0; i<50; i++) {
+for (let i=0; i<100; i++) {
   const days = i%7+1;
   const shortWindow = i%10===9;
   const target = catalog.find(p => p.sourceId === visits[i%3].id);
   const options = {
-    date,days,seed:i,region:'서울',city:'종로구',
+    date,days,seed:i,budget:i<50?'mid':'low',region:'서울',city:'종로구',
     requiredPlaceId:target.id,theme:['auto','art','healing','food','dynamic'][i%5],
     transport:['walk','traffic','car'][Math.floor(i/3)%3],pace:i%2?'slow':'normal',
     startTime:shortWindow?'16:45':['10:15','11:30','12:45'][i%3],

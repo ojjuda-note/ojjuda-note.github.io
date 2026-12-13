@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261213-reading';
+import {bindLocationButton} from './location-access.js?v=20261213-seven1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261213-reading';
-import {observerPlace,positionOf} from './sky-location.js?v=20261213-reading';
-import {readStar,starLink} from './star-entry.js?v=20261213-reading';
+import {photoViewer} from './photos.js?v=20261213-seven1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261213-seven1';
+import {readStar,starLink} from './star-entry.js?v=20261213-seven1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -221,6 +221,10 @@ function lunarStatus(){
 }
 function planetList(){
  const list=$('planetList');
+ // Geometric visibility only. Clouds and local obstructions still matter.
+ const best=light.sun.local[2]<Math.sin(-6*rad)?planets
+   .filter(p=>p.alt>=20&&p.mag<=2&&aboveTerrain(p.local))
+   .sort((a,b)=>(a.mag-a.alt/30)-(b.mag-b.alt/30))[0]:null;
  const {az,alt,visible,label,rise}=lunarStatus();
  const position=$('moonPosition'),riseLine=$('moonRise');
  position.classList.toggle('up',visible);
@@ -246,7 +250,7 @@ function planetList(){
   button.setAttribute('aria-pressed',String(shownObject?.id===p.id));
   const visibleInSky=aboveTerrain(p.local);
   const line=button.querySelector('small');line.className=visibleInSky?'up':'';
-  line.textContent=planetStatus(visibleInSky)+' · '+dir(p.az)+' '+signedAngle(p.alt);
+  line.textContent=(p===best?'지금 추천 · ':'')+planetStatus(visibleInSky)+' · '+dir(p.az)+' '+signedAngle(p.alt);
  }
 }
 function updateRise(now){

@@ -32,4 +32,10 @@ test('arcade keeps four unique recent games, pins favorites and restores per-use
   assert.deepEqual(order(),ids);
   sync('A');assert.equal(grid.firstChild.dataset.v,'tour');assert.equal(recent()[0],'runner');
   assert.equal(grid.querySelectorAll('.arcade-players').length,5);
+  d.querySelector('.as-actions button:last-child').click();
+  d.querySelector('dialog input[type=checkbox]').click();
+  d.querySelector('dialog footer button:last-child').click();
+  sync('B');sync('A');
+  assert.deepEqual(recent(),[]);
+  assert.equal(grid.firstChild.dataset.v,'tour');
 });

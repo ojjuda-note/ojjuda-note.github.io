@@ -72,18 +72,30 @@ final class PortraitLightBalance {
     }
 
     static int illumination(int[] meter) {
-        int neutral = 0, cool = 0, blueCast = 0, warm = 0, amberCast = 0;
+        if (meter == null || meter.length < 8) return 0;
+        int neutral = 0, cool = 0, warm = 0;
+        int[] blue = new int[33], amber = new int[33];
         for (int pixel : meter) {
             int r = (pixel >>> 16) & 255, g = (pixel >>> 8) & 255, b = pixel & 255;
             int y = Portrait.luminance(pixel);
             if (y < 60 || y > 220 || Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b)) > 32) continue;
             neutral++;
-            if (b-r >= 7 && b >= g && g >= r-2) { cool++; blueCast += b-r; }
-            if (r-b >= 10 && r >= g && g >= b) { warm++; amberCast += r-b; }
+            if (b-r >= 7 && b >= g && g >= r-2) { cool++; blue[b-r]++; }
+            if (r-b >= 10 && r >= g && g >= b) { warm++; amber[r-b]++; }
         }
         if (neutral == 0 || neutral * 8 < meter.length) return 0;
-        if (cool * 4 >= neutral * 3) return Math.min(16, blueCast / cool - 4);
-        if (warm * 4 >= neutral * 3) return -Math.min(16, amberCast / warm - 6);
+        if (cool * 4 >= neutral * 3) return Math.min(16, medianCast(blue, cool) - 4);
+        if (warm * 4 >= neutral * 3) return -Math.min(16, medianCast(amber, warm) - 6);
+        return 0;
+    }
+
+    // A small patch of strongly tinted light should not dictate the entire face.
+    private static int medianCast(int[] counts, int samples) {
+        int target = (samples + 1) / 2;
+        for (int i = 0; i < counts.length; i++) {
+            target -= counts[i];
+            if (target <= 0) return i;
+        }
         return 0;
     }
 }
