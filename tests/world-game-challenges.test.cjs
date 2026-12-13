@@ -340,3 +340,29 @@ test('old, ambiguous and invalid grid links never set a mole opponent',t=>{
     assert.equal(w.OjjudaGameChallenges.moleTarget(),null);
   }
 });
+
+test('runner invitation survives routing and compares final scores',async t=>{
+  const first=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=runner'});
+  first.w.Al('runner');
+  first.w.document.querySelector('[data-g="start"]').click();
+  await first.w.S2(123);
+  first.w.document.querySelector('.game-result-share').click();
+  const url=first.shared[0].url;
+  for(const [score,expected] of [[121,/3점 더 얻으면 역전/],[123,/동점/],[124,/1점 앞섰어요/]]){
+    const {w}=overlayFixture(t,{shareModule:true,url});
+    w.history.replaceState(null,'','/world.html');
+    w.G2.runner=api=>({target:api.targetScore,draw(){},update(){}});
+    w.Al('runner');
+    assert.match(w.document.body.textContent,/친구 기록 123점/);
+    w.document.querySelector('[data-g="start"]').click();
+    assert.equal(w.R.game.target,123);
+    await w.S2(score);
+    assert.match(w.document.querySelector('.stack-duel').textContent,expected);
+  }
+});
+test('runner ignores ambiguous and invalid challenges',t=>{
+  for(const score of ['-1','1.5','1000001','1&score=2','1&game=mole','1&challenge=1']){
+    const {w}=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=runner&challenge=1&score='+score});
+    assert.equal(w.OjjudaGameResults.runnerTarget,null);
+  }
+});

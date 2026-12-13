@@ -328,12 +328,12 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261213-mole-duel1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261213-runner-duel1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261213-mole-duel1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1" media="print" onload="this.media='all'">
-<script src="/shared/games/game-results.js?v=20261213-mole-duel1" defer></script>
+<script src="/shared/games/game-results.js?v=20261213-runner-duel1" defer></script>
 <style>
 #world-group-tab {display:block; flex:1 1 0; width:100%; min-height:0; overflow:auto; border:0}
 #world-group-tab[hidden] {display:none}
@@ -2398,6 +2398,11 @@ function B2(){
  }if(R.id==='breakout'){R.breakoutStage=undefined;R.breakoutBaseStage=undefined;}D2();Ja(0);
  if(R.id==='screw'&&window.OjjudaScrewLoader){R.ov.dataset.screwMode='choose';R.ov.querySelector('.gt').textContent='🔩 나사 풀기';R.ov.querySelector('[data-g=screw-stages]').hidden=true;R.screwWasRunning=false;ti(window.OjjudaScrewLoader.menuHTML());return;}
  const hint={mole:'5초마다 1개씩 늘어 최대 6개!<br>고득점 두더지일수록 빠르고, 함정은 두 번째에 게임오버',runner:'JUMP 2단 점프 · SLIDE 회피. 마지막 하트를 잃으면 콤보 보너스를 뺀 점수가 기록돼요.',stacker:'눌러서 블록 멈추기',breakout:'좌우로 움직여 판 조종'};
+ if(R.id==='runner'){
+  const target=window.OjjudaGameResults?.runnerTarget;
+  R.runnerTarget=Number.isSafeInteger(target)&&target>=0?target:null;
+  if(R.runnerTarget!==null)hint.runner='친구 기록 '+target.toLocaleString('ko-KR')+'점 · 최종 점수로 도전!<br>마지막 하트를 잃으면 콤보 보너스는 빠져요.';
+ }
  const moleChoice=R.id==='mole'?'<div class="mole-grid-picker" role="group" aria-label="두더지 구멍 수 선택"><span class="mole-grid-label">'+(R.moleTarget?'친구 '+R.moleTarget.grid+'×'+R.moleTarget.grid+' · '+R.moleTarget.score+'점':'구멍 수 선택')+'</span><div class="mole-grid-choices">'+[3,4,5,6].map(size=>`<button type="button" class="mole-grid-choice" data-g="mole-grid" data-size="${size}" aria-pressed="${(R.moleGrid||3)===size}">${size}×${size}</button>`).join('')+'</div></div>':'';
  ti(`<div class="gcard game-entry ${R.id==='mole'?'mole-card':R.id==='runner'?'runner-card':''}" data-entry-key="${R.id}"><div class="ge-icon" aria-hidden="true">${t.emoji}</div><h3 class="ge-title">${t.name}</h3><span class="ge-hint">${hint[R.id]||''}</span>${moleChoice}<button class="btn pri ge-primary" data-g="start">시작하기</button><details class="ge-more"><summary>조작 설정</summary>${window.OjjudaGameControls?.markup(R.id)||''}</details></div>`);
 }
@@ -2533,7 +2538,7 @@ if(t==="breakout"&&R.game?.stageCleared){
  if(window.OjjudaGuestAccess?.canPlay()===false)return;
 }
 if(t==="breakout")R.breakoutRewardRequest=worldRewardRequest();
-if(t==="screw"){const mode=R.screwMode||"box",session=R,request={};session.loading=true;session.loadRequest=request;ti('<div class="gcard"><p role="status">게임을 불러오고 있어요…</p><button class="btn" data-g="screw-modes">게임 선택으로</button></div>');try{factory=await window.OjjudaScrewLoader.load(mode)}catch(error){if(R!==session||session.loadRequest!==request||session.owner!==worldRewardOwner())return;session.loading=false;ti(`<div class="gcard"><p role="alert">게임을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p><button class="btn pri" data-g="screw-start" data-mode="${mode}">다시 시도</button><button class="btn" data-g="screw-modes">게임 선택으로</button></div>`);return}if(R!==session||session.loadRequest!==request||session.owner!==worldRewardOwner())return;session.loading=false;R.ov.dataset.screwMode=mode;R.ov.querySelector(".gt").textContent=mode==="flat"?"🔩 평면형":"🔩 박스형";R.ov.querySelector("[data-g=screw-stages]").hidden=false;R.ov.querySelector("[data-g=screw-stages]").textContent="단계 선택"}R.saveScore=t==="screw"?createScrewScoreRecorder(R.screwMode==="flat"?"screw_flat":"screw_box"):null;ti(""),R.game=factory({setScore:Ja,end:S2,...(t==="breakout"?{stageClear:breakoutStageComplete}:{}),...(t==="screw"?{stageClear:score=>screwStageResult(score,"success"),stageFail:score=>screwStageResult(score,"failure"),saveScore:R.saveScore,playSfx:kind=>{
+if(t==="screw"){const mode=R.screwMode||"box",session=R,request={};session.loading=true;session.loadRequest=request;ti('<div class="gcard"><p role="status">게임을 불러오고 있어요…</p><button class="btn" data-g="screw-modes">게임 선택으로</button></div>');try{factory=await window.OjjudaScrewLoader.load(mode)}catch(error){if(R!==session||session.loadRequest!==request||session.owner!==worldRewardOwner())return;session.loading=false;ti(`<div class="gcard"><p role="alert">게임을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p><button class="btn pri" data-g="screw-start" data-mode="${mode}">다시 시도</button><button class="btn" data-g="screw-modes">게임 선택으로</button></div>`);return}if(R!==session||session.loadRequest!==request||session.owner!==worldRewardOwner())return;session.loading=false;R.ov.dataset.screwMode=mode;R.ov.querySelector(".gt").textContent=mode==="flat"?"🔩 평면형":"🔩 박스형";R.ov.querySelector("[data-g=screw-stages]").hidden=false;R.ov.querySelector("[data-g=screw-stages]").textContent="단계 선택"}R.saveScore=t==="screw"?createScrewScoreRecorder(R.screwMode==="flat"?"screw_flat":"screw_box"):null;ti(""),R.game=factory({setScore:Ja,end:S2,...(t==="runner"?{targetScore:R.runnerTarget}:{}),...(t==="breakout"?{stageClear:breakoutStageComplete}:{}),...(t==="screw"?{stageClear:score=>screwStageResult(score,"success"),stageFail:score=>screwStageResult(score,"failure"),saveScore:R.saveScore,playSfx:kind=>{
   const cues={tap:'arcadeTap',blocked:'arcadeBad',match:'arcadeBonus',win:'win',lose:'lose'};
   const cue=cues[kind];if(cue)gt[cue]?.();
 },getCanvasScale:()=>R?.cv?.getBoundingClientRect().width/Z||1,getUserId:()=>worldRewardOwner(),getCoins:()=>Cn()&&Number.isFinite($.coins)?$.coins:null,drillChanged:syncFlatDrills,
@@ -2607,7 +2612,7 @@ async function S2(score,detail={}){
   if(id!=='mole')return result;
   return {...result,metric:`${moleGrid}×${moleGrid} · ${score}점`+(result.outcome==='record'?' · 이번 달 1등':''),encouragement:result.outcome==='record'?result.encouragement:'더 높은 점수에 도전해요!'};
  };
- let rival=null;
+ let rival=id==='runner'?session.runnerTarget:null;
  try{
   if(['mole','stacker'].includes(id)){
    const challenge=window.OjjudaGameChallenges?.complete?.(id,score);
@@ -2615,9 +2620,9 @@ async function S2(score,detail={}){
    if(id==='stacker')rival=challenge?.target??window.OjjudaStackWeek?.targetFor?.(session.owner);
   }
  }catch{}
- const duelUnit=id==='mole'?'점':'층';
+ const duelUnit=id==='stacker'?'층':'점';
  const duel=Number.isSafeInteger(rival)&&rival>=0&&Number.isSafeInteger(score)
-  ? '<p class="stack-duel">친구 '+rival+duelUnit+' · '+(score===rival?'동점!':score>rival?(score-rival)+duelUnit+' 앞섰어요!':(rival-score+1)+(id==='mole'?'점 더 얻으면 역전!':'층 더 쌓으면 역전!'))+'</p>' : '';
+  ? '<p class="stack-duel">친구 '+rival+duelUnit+' · '+(score===rival?'동점!':score>rival?(score-rival)+duelUnit+' 앞섰어요!':(rival-score+1)+(id==='stacker'?'층 더 쌓으면 역전!':'점 더 얻으면 역전!'))+'</p>' : '';
  const stageActions=id==='breakout'?breakoutStagePicker(game.stage):id==='screw'&&Number.isInteger(game.stage)?screwStagePicker():'';
  const guestScore=scoreOnly&&!isAgitMember();
  const actions=stageActions+arcadeResultNavigation(game,guestScore);
