@@ -5,7 +5,7 @@
   const raw = params.get('floors');
   const target = params.getAll('floors').length === 1 && params.getAll('stackWeek').length === 1 &&
     /^[1-9]\d{0,5}$/.test(raw || '') ? Number(raw) : 0;
-  let active, pending, cache;
+  let active, pending, cache, entry, lastRead;
   function week() {
     const d = new Date(Date.now() + 9 * 3600000);
     d.setUTCDate(d.getUTCDate() - (d.getUTCDay()+6)%7);
@@ -21,6 +21,7 @@
       if (!card || !owner || !current()) return;
       const state = {card,owner,read,current};
       active = state;
+      entry = null;
       const status = card.querySelector('[role=status]');
       const share = card.querySelector('[data-week-share]');
       const retry = card.querySelector('[data-week-refresh]');
@@ -98,5 +99,24 @@
   rollover();
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('pageshow',resume);
-  window.OjjudaStackWeek = {mount,invalidate(){cache=null;pending=null;active=null;}};
+  function begin(owner) {
+    entry = owner && active?.owner===owner && active.current()
+      ? {owner, read:active.read, monday:week()} : null;
+    cache=null; pending=null; active=null;
+  }
+  function targetFor(owner) {
+    return owner && entry?.owner===owner && entry.monday===week() && params.get('stackWeek')===entry.monday ? target || null : null;
+  }
+  async function standing(owner) {
+    cache=null;
+    if (!owner || entry?.owner!==owner || entry.monday!==week()) return '';
+    const round=entry, token=lastRead={};
+    try {
+      const {data,error}=await round.read();
+      if(lastRead!==token || entry!==round || error || !valid(data) || data.week!==round.monday || !data.best) return '';
+      cache={owner,data,time:Date.now()};
+      return '주간 '+data.place+'위 · 내 최고 '+data.best+'층 · '+data.players+'명 참여';
+    } catch { return ''; }
+  }
+  window.OjjudaStackWeek = {mount,begin,targetFor,standing};
 })();

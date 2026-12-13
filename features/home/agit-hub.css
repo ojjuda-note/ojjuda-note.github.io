@@ -270,3 +270,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-week-actions [data-week-share]{background:#ffdf9d;color:#513612}
 .agit-week small{display:block;margin-top:10px;color:#dbe4ff;word-break:keep-all;font-size:12px}
 .agit-week input{box-sizing:border-box;width:100%;margin-top:8px;color:#172240;background:white}
+
+.game-result-card .game-result-extra .stack-duel{display:inline-block;margin:6px auto;padding:7px 12px;border-radius:14px;color:#21365f;background:#eaf1ff;font-size:14px;font-weight:750;word-break:keep-all}
+.game-result-card .game-result-extra [data-stack-place]:not(:empty){margin:6px 0;color:#23523c;font-size:13px;font-weight:700;word-break:keep-all}
+.game-result-card [data-stack-place]:empty{display:none}

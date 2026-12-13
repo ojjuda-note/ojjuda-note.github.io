@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261213-restaurants-c2s54-gwangju1'
+ const revision='20261213-stacker-duel1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -42,7 +42,7 @@
   mole:'1.14.1',
   ant:'1.3.0',
   runner:'3.8.4',
-  stacker:'1.10.4',
+  stacker:'1.11.0',
   breakout:'1.12.3',
   spot:'1.18.7',
   screw:'2.29.3',

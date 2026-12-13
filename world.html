@@ -328,7 +328,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261213-restaurants-c2s54-gwangju1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261213-stacker-duel1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
@@ -349,9 +349,9 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-week">
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-duel">
 <script src="/features/home/agit-hub.js?v=20261213-week" defer></script>
-<script src="/features/home/stack-week.js?v=20261213-week" defer></script>
+<script src="/features/home/stack-week.js?v=20261213-duel" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261210-app-gps1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261204-agit-design1">
@@ -2600,7 +2600,15 @@ async function S2(score,detail={}){
   if(id!=='mole')return result;
   return {...result,metric:`${moleGrid}×${moleGrid} · ${score}점`+(result.outcome==='record'?' · 이번 달 1등':''),encouragement:result.outcome==='record'?result.encouragement:'더 높은 점수에 도전해요!'};
  };
- try{if(['mole','stacker'].includes(id))window.OjjudaGameChallenges?.complete?.(id,score);}catch{}
+ let rival=null;
+ try{
+  if(['mole','stacker'].includes(id)){
+   const challenge=window.OjjudaGameChallenges?.complete?.(id,score);
+   if(id==='stacker')rival=challenge?.target??window.OjjudaStackWeek?.targetFor?.(session.owner);
+  }
+ }catch{}
+ const duel=Number.isSafeInteger(rival)&&rival>=0&&Number.isSafeInteger(score)
+  ? '<p class="stack-duel">친구 '+rival+'층 · '+(score===rival?'동점!':score>rival?(score-rival)+'층 앞섰어요!':(rival-score+1)+'층 더 쌓으면 역전!')+'</p>' : '';
  const stageActions=id==='breakout'?breakoutStagePicker(game.stage):id==='screw'&&Number.isInteger(game.stage)?screwStagePicker():'';
  const guestScore=scoreOnly&&!isAgitMember();
  const actions=stageActions+arcadeResultNavigation(game,guestScore);
@@ -2610,7 +2618,7 @@ async function S2(score,detail={}){
   const options={...base,...result,key:worldGameResultKey(game,'end:'+((result||{}).outcome||base.outcome))};
   const card=R.ov.querySelector('#gscreen .game-result-card');
   if(card&&window.OjjudaGameResults?.update){window.OjjudaGameResults.update(card,options);const saved=card.querySelector('#gres');if(saved)saved.textContent=status;return;}
-  ti(worldGameResultMarkup({...options,extra:`<p id="gres" role="status">${w(status)}</p>`}));
+  ti(worldGameResultMarkup({...options,extra:`${duel}<p id="gres" role="status">${w(status)}</p>${id==="stacker"&&!guestScore?'<p data-stack-place role="status"></p>':""}`}));
  };
  render(null,'기록 확인 중…');if(id==='breakout')focusBreakoutChoice();else(R.ov.querySelector('[data-g="start"]')||R.ov.querySelector('.game-result-share'))?.focus?.({preventScroll:true});
  const compareRanking=scoreOnly&&!guestScore;
@@ -2625,6 +2633,12 @@ async function S2(score,detail={}){
   }
   if(receipt.previous_period){render(scoreOnly?scoreResult(null,null,false):null,'완료한 달의 기록으로 저장했어요.');return;}
   if(scoreOnly&&!compareRanking){render({encouragement:'로그인하면 계속 플레이할 수 있어요.'});return;}
+  if(id==='stacker'&&!guestScore&&score>0){
+   const line=session.ov.querySelector('[data-stack-place]');
+   if(line)void window.OjjudaStackWeek?.standing?.(session.owner).then(summary=>{
+    if(summary&&current()&&line.isConnected)line.textContent=summary;
+   }).catch(()=>{});
+  }
   const after=compareRanking?await arcadeScoreLeader(recordKey):null;
   if(!current())return;
   const verified=before&&after&&before.month===arcadeRankingMonth(finishedAt)&&before.month===after.month&&after.month===arcadeRankingMonth()&&(after.empty?rankingScore===0:after.score>=rankingScore);
@@ -4128,7 +4142,7 @@ sr['agit-stamp']=function(){
 };
 sr['agit-week']=function(){
  if(g.tab!=='hub'||!canStackWeek())return;
- window.OjjudaStackWeek?.invalidate();
+ window.OjjudaStackWeek?.begin?.(D.user.id);
  sr.tab({tab:'arcade'});
  Al('stacker');
 };
