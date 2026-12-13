@@ -11,16 +11,17 @@
   <title>축제일정 · 전국 축제 지도와 캘린더</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=20261213-nearest2">
+  <link rel="stylesheet" href="./style.css?v=20261213-registered1">
   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
   <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+  <script src="/games/festival-schedule/registrations.js?v=de6f634537ea" defer></script>
   <script src="/shared/location/location.js?v=20261212-outing-gps1" defer></script>
-  <script src="/shared/location/outing-position.js?v=20261213-nearest2" defer></script>
+  <script src="/shared/location/outing-position.js?v=20261213-registered1" defer></script>
   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
   <script src="/shared/brand/doori-outings.js?v=20261204-outing-map1" defer></script>
   <script src="./assets/vendor/leaflet.js" defer></script>
-  <script src="./app.js?v=20261213-nearest2" type="module"></script>
+  <script src="./app.js?v=20261213-registered1" type="module"></script>
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
   <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-maplist1">
@@ -100,7 +101,7 @@
       <p class="calendar-help">날짜를 누르면 그날의 행사를 볼 수 있어요.</p>
     </section>
     <aside id="results-panel" class="results-panel outing-results" aria-label="검색된 행사">
-      <div class="list-toolbar outing-sort"><strong id="list-label">위치 확인 전 · 일정순</strong><label class="outing-sort-control"><select id="sort" aria-label="목록 정렬"><option value="pending" disabled hidden>위치 확인 전</option><option value="distance">가까운순</option><option value="date">일정순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
+      <div class="list-toolbar outing-sort"><strong id="list-label">위치 확인 전 · 일정순</strong><label class="outing-sort-control"><select id="sort" aria-label="목록 정렬"><option value="pending" disabled hidden>위치 확인 전</option><option value="distance">가까운순</option><option value="date">일정순</option><option value="registered">최근 등록순</option><option value="region">지역순</option><option value="name">이름순</option><option value="scale_desc">규모 큰 순</option><option value="scale_asc">규모 작은 순</option></select></label></div>
       <div id="location-note" class="location-note" hidden></div>
       <div id="event-list" class="event-list outing-cards" aria-live="polite"><div class="loading-state"><div class="loading-ring"></div><p>행사를 불러오고 있어요.</p></div></div>
       <nav id="list-pages" class="festival-list-pages outing-pages" aria-label="행사 목록 페이지" hidden><button id="prev-page" type="button">이전</button><span id="list-page-number" role="status"></span><button id="next-page" type="button">다음</button></nav>

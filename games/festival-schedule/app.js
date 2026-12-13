@@ -67,7 +67,7 @@ function readSaved() {
 function readRoute() {
   const p = new URLSearchParams(location.search);
   const selectedDate = validDate(p.get('date')) ? p.get('date') : '';
-  const sort = ['distance', 'date', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'distance';
+  const sort = ['distance', 'date', 'registered', 'name', 'region', 'scale_desc', 'scale_asc'].includes(p.get('sort')) ? p.get('sort') : 'distance';
   const scale = ['all', 'under10k', '10kto50k', '50kto200k', '200kto1m', 'over1m', 'unknown'].includes(p.get('scale')) ? p.get('scale') : 'all';
   return {
     query: (p.get('q') || '').slice(0, 300),
@@ -243,6 +243,7 @@ function getVisibleEvents() {
     const month = monthRange(state.month);
     result = result.filter(event => overlaps(event, month.start, month.end));
   }
+  if (state.sort === 'registered' && window.OjjudaRegistrations) result.sort(window.OjjudaRegistrations.newest);
   if (state.sort === 'distance' && state.position) {
     const distances = new Map(result.map(event => [event.id, distanceKm(event)]));
     const region = state.position.region;
@@ -270,7 +271,7 @@ function render() {
   $('saved-count').textContent = savedCount;
   $('saved-count').hidden = savedCount === 0;
   const month = Number(state.month.slice(5, 7));
-  $('list-label').textContent = state.sort === 'distance' ? state.position ? '내 위치에서 가까운 순 · 직선거리' : '위치 확인 전 · 일정순' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
+  $('list-label').textContent = state.sort === 'registered' ? '오쭈다 최근 등록순' : state.sort === 'distance' ? state.position ? '내 위치에서 가까운 순 · 직선거리' : '위치 확인 전 · 일정순' : state.period === 'undecided' ? '개최 예정 · 날짜 발표 전' : state.selectedDate ? `${dateLabel(state.selectedDate)}의 일정` : state.view === 'calendar' ? `${month}월의 일정` : state.sort === 'region' ? '지역별로 모아보기' : state.sort === 'name' ? '이름순으로 모아보기' : state.sort === 'scale_desc' ? '방문객 규모 큰 순 · 미확인 마지막' : state.sort === 'scale_asc' ? '방문객 규모 작은 순 · 미확인 마지막' : '가까운 일정부터';
   const undecidedCount = filterEvents(events, { ...state, period: 'undecided', selectedDate: '', from: '', to: '', saved }, today).length;
   $('planning-bar').hidden = undecidedCount === 0 && state.period !== 'undecided';
   $('planning-note').textContent = state.period === 'undecided' ? '날짜가 발표되면 캘린더에 표시해요.' : '날짜 발표를 기다리는 행사도 있어요.';
@@ -341,6 +342,7 @@ function cardMarkup(event) {
   return `<article class="event-card outing-card ${status.key === 'ended' ? 'is-ended' : ''} ${isDateUndecided(event) ? 'is-undecided' : ''}" data-event-card="${escapeHTML(event.id)}" style="--category-color:${category.ink}">
     <button class="card-main outing-card-main" data-open-event="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} 상세 정보">
       <span class="card-topline outing-card-meta"><span class="card-category">${escapeHTML(categoryLabel(event))}</span><span class="card-status ${status.key}">${status.label}</span></span>
+      ${state.sort === 'registered' && window.OjjudaRegistrations?.time(event.id) ? `<span class="card-date">오쭈다 등록 ${window.OjjudaRegistrations.day(window.OjjudaRegistrations.time(event.id))}</span>` : ''}
       <strong class="card-title outing-card-name">${escapeHTML(event.title)}</strong>
       <span class="card-meta outing-card-info"><span class="card-date" title="${escapeHTML(formatRange(event))}">${escapeHTML(compactDateRange(event))}</span><span class="card-location">${escapeHTML([...new Set([event.region, event.city].filter(Boolean))].join(' '))}</span>${Number.isFinite(distance) ? `<span class="card-distance">내 위치에서 ${event.geoApprox || state.position?.accuracy > 100 ? '약 ' : ''}${formatDistance(distance)}</span>` : state.sort === 'distance' && state.position ? '<span class="card-distance is-unknown">거리 미확인</span>' : ''}</span>
       ${sectionOf(event) === 'festival' ? `<span class="card-attendance ${attendanceValue(event) === null ? 'is-unknown' : ''}">${escapeHTML(attendanceText(event))}</span>` : ''}
