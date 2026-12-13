@@ -648,7 +648,7 @@
       fetch('./official-gangwon-slot18.json?v=20261110-restaurants-c2s18-chuncheon4-wonju1-loc6', requestOptions),
       fetch('./official-gangwon-slot19.json?v=20261110-restaurants-c2s19-donghae-loc3', requestOptions),
        fetch('./official-gangwon-slot20.json?v=20261110-restaurants-c2s20-sokcho17-taebaek7-loc4', requestOptions),
-      fetch('./official-daejeon-slot21.json?v=20261110-restaurants-c2s21-daejeon6-book2026', requestOptions),
+      fetch('./official-daejeon-slot21.json?v=20261214-restaurants-daejeon-kto4', requestOptions),
       fetch('./official-chungbuk-slot23.json?v=20261110-restaurants-c2s24-chungju-jecheon-loc9', requestOptions),
       fetch('./official-chungnam-slot25.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
       fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', requestOptions),
@@ -672,7 +672,7 @@
       fetch('./official-chungbuk-slot51.json?v=20261107-restaurants-slot51-chungbuk-6', requestOptions),
       fetch('./official-chungnam-slot52.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
       fetch('./official-jeonbuk-slot53.json?v=20261208-restaurants-c2s53-gunsan2', requestOptions),
-      fetch('./official-gyeongbuk-slot55.json?v=20261108-restaurants-slot55-gyeongbuk-1', requestOptions),
+      fetch('./official-gyeongbuk-slot55.json?v=20261214-restaurants-c2s55-gumi-yeongju', requestOptions),
       fetch('./official-gyeongnam-slot56.json?v=20261108-restaurants-slot56-gyeongnam-5', requestOptions),
       fetch('./official-jeju-slot57.json?v=20261108-restaurants-slot60-daejeon7-fix1', requestOptions),
       fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
@@ -916,6 +916,15 @@
       restaurant.lat = patch.lat; restaurant.lng = patch.lng;
       restaurant.coordinateSourceUrl = patch.coordinateSourceUrl;
       restaurant.coordinateSourceCheckedAt = patch.coordinateSourceCheckedAt;
+    }
+    // Official KTO restaurant coordinates, only for the unchanged saved ID, name and address.
+    for (const patch of (Array.isArray(slot21.locationEnrichments) ? slot21.locationEnrichments : [])) {
+      const restaurant = combined.find(row => row.id === patch.id && row.name === patch.expectedName && row.address === patch.expectedAddress);
+      if (!restaurant || restaurant.lat != null || restaurant.lng != null) continue;
+      if (!Number.isFinite(patch.lat) || !Number.isFinite(patch.lng) || patch.lat < 36.1 || patch.lat > 36.6 || patch.lng < 127.1 || patch.lng > 127.6) continue;
+      if (!/^https:\/\/english\.visitkorea\.or\.kr\//.test(patch.coordinateSource?.url || '')) continue;
+      restaurant.lat = patch.lat; restaurant.lng = patch.lng;
+      restaurant.coordinateSource = patch.coordinateSource;
     }
     // Official Michelin map-link coordinates apply only to matching saved-ID and unchanged-address restaurants.
     for (const patch of slot41Map.locationEnrichments) {
