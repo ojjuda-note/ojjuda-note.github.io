@@ -4,7 +4,7 @@ import android.graphics.Bitmap;
 import android.graphics.RectF;
 import java.util.List;
 
-/** Only two independently measured, separated upper bodies. No split through foreground. */
+/** Two independently measured bodies. Never split foreground inside the editable band. */
 final class PairPortrait {
     interface Joints {
         float[][] read(Bitmap crop) throws Exception;
@@ -13,37 +13,107 @@ final class PairPortrait {
     // Projected segment/shoulder span outlier fence, tools/fit_pair_arm_guard.py.
     private static final float ARM_LIMIT=1.32f;
 
+    private final Bitmap image;
+    private final int profile,w,h;
+    private final int[] pixels;
+    private final Joints joints;
+
+    private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints){
+        this.image=image;
+        this.profile=profile;
+        this.joints=joints;
+        w=mask.getWidth();
+        h=mask.getHeight();
+        pixels=new int[w*h];
+        mask.getPixels(pixels,0,w,0,0,w,h);
+    }
+
     static Proportions plan(Bitmap image, Bitmap mask, List<GroupSelfie.Face> faces,
                             int profile, Joints joints) throws Exception {
-        if(mask==null || faces.size()!=2)return null;
+        if(mask==null || faces==null || faces.size()!=2)return null;
         GroupSelfie.Face a=faces.get(0),b=faces.get(1);
         if(a.bounds.centerX()>b.bounds.centerX()){GroupSelfie.Face swap=a;a=b;b=swap;}
         if(!(a.score>=.76f && b.score>=.76f && a.bounds.left>=0 && b.bounds.right<=1
+                && a.bounds.top>=0 && b.bounds.top>=0 && a.bounds.bottom<=1 && b.bounds.bottom<=1
+                && a.bounds.height()>0 && b.bounds.height()>0
                 && a.bounds.width()>0 && b.bounds.width()>0 && a.bounds.right<b.bounds.left))return null;
-        int w=mask.getWidth(),h=mask.getHeight();
-        int[] pixels=new int[w*h];
-        mask.getPixels(pixels,0,w,0,0,w,h);
+        return new PairPortrait(image,mask,profile,joints).splitPair(a.bounds,b.bounds);
+    }
+
+    private Proportions splitPair(RectF a,RectF b)throws Exception{
         // Inspect the original matte. Even a thin bridge might be fingers lost at 128px.
         int best=0,end=0,run=0;
-        for(int x=(int)Math.ceil(a.bounds.right*w);x<(int)(b.bounds.left*w);x++){
+        for(int x=(int)Math.ceil(a.right*w);x<(int)(b.left*w);x++){
             boolean clear=true;
             for(int y=0;y<h;y++)if((pixels[y*w+x]>>>24)>35){clear=false;break;}
             run=clear?run+1:0;
             if(run>best){best=run;end=x+1;}
         }
-        if(best<Math.max(4,Math.ceil(.04f*w)))return null;
+        int required=Math.max(4,(int)Math.ceil(.04f*w));
+        if(best<required)return raisedPair(a,b,required);
         int split=end-best/2;
         int mid=Math.round(image.getWidth()*(split/(float)w));
         if(mid<16||image.getWidth()-mid<16)return null;
-        Proportions left=one(image,a,0,mid,pixels,w,h,0,split,profile,joints);
+        Guide.Pose left=measure(a,0,mid);
         if(left==null)return null;
-        Proportions right=one(image,b,mid,image.getWidth(),pixels,w,h,split,w,profile,joints);
-        return right==null?null:left.withPartner(right);
+        Guide.Pose right=measure(b,mid,image.getWidth());
+        if(right==null)return null;
+        return combine(a,b,left,right,split,0,1,0);
     }
 
-    private static Proportions one(Bitmap image, GroupSelfie.Face face, int start, int end,
-                                   int[] pixels, int w, int h, int from, int to,
-                                   int profile, Joints joints) throws Exception {
+    // A clasp above the heads can connect two otherwise separate figures. Let the
+    // detector see across the join, but pin that entire band in both saved mattes.
+    private Proportions raisedPair(RectF a,RectF b,int required)throws Exception{
+        float center=(a.right+b.left)*.5f, margin=(b.left-a.right)*.25f;
+        int split=Math.round(center*w),pad=(required+1)/2;
+        if(margin*w<pad)return null;
+        boolean overhead=false;
+        for(int y=0;y<Math.min(a.centerY(),b.centerY())*h;y++){
+            if((pixels[y*w+split]>>>24)>=155){overhead=true;break;}
+        }
+        if(!overhead)return null;
+        int width=image.getWidth();
+        int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
+        if(start<16||width-end<16)return null;
+        Guide.Pose left=measure(a,0,end);
+        if(left==null)return null;
+        Guide.Pose right=measure(b,start,width);
+        if(right==null)return null;
+        float aspect=width/(float)image.getHeight();
+        float[] l=raisedHand(left,a,center,margin,1), r=raisedHand(right,b,center,margin,-1);
+        if(l==null||r==null||distance(l,r,aspect)>Math.min(a.height(),b.height()))return null;
+        float top=Math.max(shoulders(left,a),shoulders(right,b));
+        float bottom=Math.min(hipLine(left),hipLine(right));
+        if(bottom-top<.10f)return null;
+        // A second bridge, even a single pixel in the editable band, vetoes both edits.
+        for(int y=(int)(top*h);y<Math.ceil(bottom*h);y++){
+            for(int x=split-pad;x<split+pad;x++)if((pixels[y*w+x]>>>24)>35)return null;
+        }
+        return combine(a,b,left,right,split,top,bottom,(int)Math.ceil(margin*w));
+    }
+
+    private static float shoulders(Guide.Pose p,RectF b){
+        return Math.max(b.bottom,Math.max(p.p[5][0],p.p[6][0]))+.15f*b.height();
+    }
+
+    private static float hipLine(Guide.Pose p){
+        return Math.min(p.p[11][0],p.p[12][0]);
+    }
+
+    private static float[] raisedHand(Guide.Pose p,RectF face,float center,float margin,int direction){
+        float[][] q=p.p;
+        for(int j:new int[]{5,6,11,12})if((center-q[j][1])*direction<=margin)return null;
+        int inner=(q[5][1]-q[6][1])*direction>0?5:6;
+        float[] shoulder=q[inner],elbow=q[inner+2],wrist=q[inner+4];
+        if(elbow[0]>=shoulder[0]||wrist[0]>=Math.min(elbow[0],face.centerY())
+                ||(elbow[1]-shoulder[1])*direction<=0||Math.abs(wrist[1]-center)>=margin)return null;
+        // The opposite arm must stay with this body, including its wrist.
+        int outer=inner==5?6:5;
+        if((center-q[outer+2][1])*direction<=margin||(center-q[outer+4][1])*direction<=margin)return null;
+        return wrist;
+    }
+
+    private Guide.Pose measure(RectF box,int start,int end)throws Exception{
         Bitmap crop=Bitmap.createBitmap(image,start,0,end-start,image.getHeight());
         Guide.Pose local;
         try{local=new Guide.Pose(joints.read(crop));}
@@ -55,18 +125,33 @@ final class PairPortrait {
             points[i][2]=local.p[i][2];
         }
         Guide.Pose p=new Guide.Pose(points);
-        RectF box=face.bounds;
         if(!p.has(0)||points[0][2]<.43f||!box.contains(points[0][1],points[0][0]))return null;
         for(int i=5;i<=12;i++)if(!p.has(i)||points[i][2]<.43f)return null;
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(points[5],points[6],aspect);
         if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return null;
         for(int i=5;i<=8;i++)if(distance(points[i],points[i+2],aspect)>ARM_LIMIT*span)return null;
+        return p;
+    }
+
+    private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
+                                int split,float top,float bottom,int overlap){
+        Proportions first=one(a,left,0,split,top,bottom,overlap);
+        if(first==null)return null;
+        Proportions second=one(b,right,split,w,top,bottom,overlap);
+        return second==null?null:first.withPartner(second);
+    }
+
+    private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap){
         int[] isolated=new int[w*h];
-        for(int row=0;row<h;row++)System.arraycopy(pixels,row*w+from,isolated,row*w+from,to-from);
+        for(int row=0;row<h;row++){
+            int extra=row<top*h?overlap:0;
+            int start=Math.max(0,from-extra),end=Math.min(w,to+extra);
+            System.arraycopy(pixels,row*w+start,isolated,row*w+start,end-start);
+        }
         Bitmap mask=Bitmap.createBitmap(isolated,w,h,Bitmap.Config.ARGB_8888);
         try{
-            return Proportions.pairTorso(image,p,box,mask,profile);
+            return Proportions.pairTorso(image,p,box,mask,profile,top,bottom);
         }finally{mask.recycle();}
     }
 

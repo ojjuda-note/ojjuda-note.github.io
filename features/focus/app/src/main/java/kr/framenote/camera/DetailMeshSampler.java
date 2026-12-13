@@ -163,6 +163,13 @@ final class DetailMeshSampler {
     }
 
     static void draw(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip){
+        drawPatch(src,dst,columns,rows,vertices,clip,0,0);
+    }
+
+    // Vertices and clip are local to the source crop. Offset only the destination
+    // reads and writes so pinned cells never pass through a texture filter.
+    static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+                          int offsetX,int offsetY){
         if(clip.isEmpty())return;
         int w=src.getWidth(),h=src.getHeight(),stride=2*(columns+1);
         float stepX=w/(float)columns,stepY=h/(float)rows;
@@ -180,10 +187,10 @@ final class DetailMeshSampler {
                 int top=Math.max(clip.top,(int)Math.floor(Math.min(Math.min(y0,y1),Math.min(y2,y3))));
                 int bottom=Math.min(clip.bottom,(int)Math.ceil(Math.max(Math.max(y0,y1),Math.max(y2,y3))));
                 if(left>=right||top>=bottom)continue;
-                patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom);
+                patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom,offsetX,offsetY);
                 patch.triangle(x0,y0,x1,y1,x2,y2,sx,sy,ex,sy,ex,ey);
                 patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey);
-                dst.setPixels(patch.output,0,patch.dw,left,top,patch.dw,patch.dh);
+                dst.setPixels(patch.output,0,patch.dw,left+offsetX,top+offsetY,patch.dw,patch.dh);
             }
         }
     }
@@ -192,7 +199,7 @@ final class DetailMeshSampler {
         private int[] color=new int[0],luma=new int[0],output=new int[0];
         private int sw,sh,sl,st,dw,dh,dl,dt;
 
-        void load(Bitmap src,Bitmap dst,float sx,float sy,float ex,float ey,int left,int top,int right,int bottom){
+        void load(Bitmap src,Bitmap dst,float sx,float sy,float ex,float ey,int left,int top,int right,int bottom,int offsetX,int offsetY){
             sl=Math.max(0,(int)Math.floor(sx)-2);st=Math.max(0,(int)Math.floor(sy)-2);
             sw=Math.min(src.getWidth(),(int)Math.ceil(ex)+2)-sl;
             sh=Math.min(src.getHeight(),(int)Math.ceil(ey)+2)-st;
@@ -206,7 +213,7 @@ final class DetailMeshSampler {
             dl=left;dt=top;dw=right-left;dh=bottom-top;
             if(output.length<dw*dh)output=new int[dw*dh];
             // Two deformed cells may have overlapping bounding boxes. Preserve other cells' results.
-            dst.getPixels(output,0,dw,dl,dt,dw,dh);
+            dst.getPixels(output,0,dw,dl+offsetX,dt+offsetY,dw,dh);
         }
 
         void triangle(float x0,float y0,float x1,float y1,float x2,float y2,

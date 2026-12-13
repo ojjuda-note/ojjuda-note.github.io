@@ -132,4 +132,111 @@ public class PairPortraitTest {
         fill(24,24,104,149);fill(152,24,232,230);
         assertNull(plan(this::pose));
     }
+
+    private void clasp(){
+        fill(98,20,158,35);
+        fill(98,28,112,60);
+        fill(144,28,158,60);
+    }
+
+    private float[][] raised(Bitmap crop){
+        // Detector crops overlap above the shoulders. Coordinates here are in the full frame.
+        assertEquals(154,crop.getWidth());
+        boolean left=++calls==1;
+        float cx=left?.25f:.75f, sign=left?1:-1;
+        float[][] p=new float[17][3];
+        p[0]=new float[]{.17f,cx,.95f};
+        for(int i=0;i<2;i++){
+            float x=cx-.09f+.18f*i;
+            p[5+i]=new float[]{.28f,x,.92f};
+            p[7+i]=new float[]{.43f,x,.90f};
+            p[9+i]=new float[]{.56f,x,.90f};
+            p[11+i]=new float[]{.60f,cx-.05f+.10f*i,.90f};
+        }
+        int inner=left?1:0;
+        p[7+inner]=new float[]{.18f,cx+sign*.16f,.90f};
+        p[9+inner]=new float[]{.10f,.50f+sign*.01f,.90f};
+        for(float[] point:p)point[1]=(point[1]*256-(left?0:102))/154;
+        return p;
+    }
+
+    @Test public void overheadContactPinsBothArmsAndOnlyMovesSeparatedTorsos()throws Exception{
+        clasp();
+        Proportions p=plan(this::raised);
+        assertNotNull(p);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        p.write(new DataOutputStream(bytes));
+        Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+        for(float cx:new float[]{.25f,.75f})assertTrue(shift(replay,cx+.03f,.43f)>0);
+        for(int x=0;x<=256;x++)for(int y=0;y<=256;y++)
+            if(y<=76||y>=154||x>=110&&x<=146)assertEquals(0,shift(replay,x/256f,y/256f),0);
+    }
+
+    @Test public void secondContactAtWaistCancelsOverheadException()throws Exception{
+        clasp();
+        fill(100,143,156,144);
+        assertNull(plan(this::raised));
+        assertEquals(2,calls);
+    }
+
+    @Test public void ambiguousRaisedWristOrUnrelatedOverheadShapeCannotUnlockPair()throws Exception{
+        clasp();
+        assertNull(plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==2)p[9][2]=.41f;
+            return p;
+        }));
+        calls=0;
+        assertNull(plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==1)p[10][0]=.35f;
+            return p;
+        }));
+    }
+
+    @Test public void claspDoesNotExcuseAnOccludedOutsideWrist()throws Exception{
+        clasp();
+        assertNull(plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==1)p[9][2]=.39f;
+            return p;
+        }));
+        assertEquals(1,calls);
+    }
+
+    @Test public void expandedCropCannotAssignTheOtherPersonsHip()throws Exception{
+        clasp();
+        assertNull(plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==1)p[12][1]=.87f;
+            return p;
+        }));
+    }
+
+    @Test public void renderedPatternChangesOnBothTorsosButNotHandsFacesOrBackground()throws Exception{
+        clasp();
+        Proportions p=plan(this::raised);
+        assertNotNull(p);
+        int w=1440,h=1920;
+        int[] pattern=new int[w*h];
+        for(int i=0;i<pattern.length;i++)pattern[i]=(i%w/4+i/w/8)%2==0?0xff343434:0xffdedede;
+        Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try{
+            out.setPixels(pattern,0,w,0,0,w,h);
+            assertTrue(p.apply(out));
+            int left=0,right=0;
+            int[] row=new int[w];
+            for(int y=0;y<h;y++){
+                out.getPixels(row,0,w,0,y,w,1);
+                for(int x=0;x<w;x++)if(row[x]!=pattern[y*w+x]){
+                    float u=(x+.5f)/w,v=(y+.5f)/h;
+                    assertTrue(v>.298f&&v<.60f);
+                    assertTrue(Math.abs(u-(u<.5f?.25f:.75f))<.15f);
+                    assertTrue(Math.hypot((u-(u<.5f?.16f:.84f))*w/h,v-.56f)>.03f);
+                    if(u<.5f)left++;else right++;
+                }
+            }
+            assertTrue(left>0&&right>0);
+        }finally{out.recycle();}
+    }
 }

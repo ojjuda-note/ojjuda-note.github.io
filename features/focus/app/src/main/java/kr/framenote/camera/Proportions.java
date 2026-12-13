@@ -502,14 +502,16 @@ final class Proportions {
     /** Upper-body photos can support shoulders and chest even when the legs or waist are outside the frame. */
     static Proportions partialTorsoPlan(Bitmap sample,Guide.Pose original,List<GroupSelfie.Face> faces,Bitmap mask,int profile){
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
-        return torso(sample,original,faces.get(0).bounds,mask,profile,false);
+        return torso(sample,original,faces.get(0).bounds,mask,profile,false,0,1);
     }
 
-    static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile){
-        return torso(sample,original,b,mask,profile,true);
+    static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,
+                                  float top,float bottom){
+        return torso(sample,original,b,mask,profile,true,top,bottom);
     }
 
-    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,boolean pair){
+    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,boolean pair,
+                                     float top,float bottom){
         if(!original.has(5)||!original.has(6))return null;
         // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
         if(original.has(0)&&!b.contains(original.p[0][1],original.p[0][0]))return null;
@@ -548,7 +550,10 @@ final class Proportions {
             float keep=smooth((along+.19f)/.18f)*smooth(((hips?1.02f:.59f)-along)/.18f);
             keep*=smooth((.77f-Math.abs((x-center)*aspect)/span)/.25f);
             // Leave room for both matte interpolation and the final mesh cell below the chin.
-            if(pair)keep*=smooth((y-b.bottom-3f/GRID)/.025f);
+            if(pair){
+                keep*=smooth((y-Math.max(b.bottom,top)-3f/GRID)/.025f);
+                if(bottom<1)keep*=smooth((bottom-y-3f/GRID)/.025f);
+            }
             else if(b.contains(x,y))keep=0;
             for(int arm=0;arm<2&&keep>0;arm++){
                 if(original.has(9+arm)||original.has(7+arm)){
@@ -692,14 +697,17 @@ final class Proportions {
             float x=i*stepX, y=j*stepY;
             float dx=vertices[at]-x, dy=vertices[at+1]-y;
             maximum=Math.max(maximum,Math.max(Math.abs(dx),Math.abs(dy)));
-            vertices[at++]=area.left+x+dx*strength;
-            vertices[at++]=area.top+y+dy*strength;
+            vertices[at++]=(partner==null?area.left:0)+x+dx*strength;
+            vertices[at++]=(partner==null?area.top:0)+y+dy*strength;
         }
         if (maximum<.4f) return false;
         Bitmap patch = Bitmap.createBitmap(out,area.left,area.top,area.width(),area.height());
         if (patch == out) patch = out.copy(Bitmap.Config.ARGB_8888,false);
         try {
-            new Canvas(out).drawBitmapMesh(patch,cols,rows,vertices,0,null,0,new Paint(Paint.FILTER_BITMAP_FLAG));
+            if(partner!=null){
+                Rect local=new Rect(0,0,area.width(),area.height());
+                DetailMeshSampler.drawPatch(patch,out,cols,rows,vertices,local,area.left,area.top);
+            }else new Canvas(out).drawBitmapMesh(patch,cols,rows,vertices,0,null,0,new Paint(Paint.FILTER_BITMAP_FLAG));
             return true;
         } finally { patch.recycle(); }
     }
