@@ -110,6 +110,12 @@ async function fixture(browser, options = {}) {
     if (options.noMap && url.pathname.endsWith('/vendor/leaflet.js')) return route.fulfill({ contentType: 'application/javascript', body: '' });
     if (/\/official-[^/]+\.json$/.test(url.pathname)) {
       // Keep synthetic scenarios scoped to their supplied base catalog.
+      if (url.pathname.endsWith('/official-jeonbuk-slot53.json')) {
+        const duplicate = { ...records.restaurants[0], region: '전북', district: '군산시', lat: null, lng: null,
+          guides: [{ provider: 'local-guide', year: 2026, sourceUrl: 'https://www.gunsan.go.kr/tour/m2554' }] };
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          body: JSON.stringify({ cycle: 2, slot: 53, restaurants: [duplicate, duplicate] }) });
+      }
       if (url.pathname.endsWith('/official-chungnam-slot70.json')) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ restaurants: Array(19).fill(records.restaurants[0]), guideEnrichments: [{}] }) });
       }

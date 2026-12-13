@@ -38,7 +38,7 @@
   function permissionChanged(){
     if(permission?.state!=='granted')invalidate('denied');
   }
-  async function watchPermission(){
+  async function watchPermission(deferDenial=false){
     let status;
     try{status=await surface.navigator.permissions?.query({name:'geolocation'});}catch{}
     if(status&&status!==permission&&!away){
@@ -46,7 +46,7 @@
       permission=status;
       status.addEventListener?.('change',permissionChanged);
     }
-    if(status?.state==='denied')throw failure('denied');
+    if(status?.state==='denied'&&!deferDenial)throw failure('denied');
     return status;
   }
   function account(session){
@@ -154,7 +154,10 @@
       }
       return {db,result};
     });
-    const [{db,result},status]=await Promise.all([session,watchPermission()]);
+    // Only an explicit restaurant tap can offer browser permission recovery.
+    // Resolve the member, guardian restrictions and app switch before offering it.
+    const recoverable=interactive&&surface.OjjudaLocation?.app==='restaurants';
+    const [{db,result},status]=await Promise.all([session,watchPermission(recoverable)]);
     const service=surface.OjjudaLocation;
     check();
     if(!service)throw failure('unavailable');
@@ -217,13 +220,17 @@
       // This directory-only read never publishes a coarse fix to shared storage.
       const authorize=async retry=>{
         check();
-        if(status?.state==='denied')throw failure('denied');
         if(owner)await service.authorizePosition(db,owner,{signal,sessionCheck:retry?undefined:result});
         check();
+        if(status?.state==='denied')throw Object.assign(failure('denied'),{canRequest:recoverable});
       };
       await authorize(false);
       retried=true;
-      fix=await directoryFix(signal,authorize,onProgress);
+      try{fix=await directoryFix(signal,authorize,onProgress);}
+      catch(error){
+        if(error?.code==='denied'&&recoverable&&!signal.aborted)error.canRequest=true;
+        throw error;
+      }
     }else{
       try{fix=await readFix(result);}
       catch(error){
