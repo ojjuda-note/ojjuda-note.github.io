@@ -1,4 +1,4 @@
-name: Transfer reviewed festival data 20261213
+name: Transfer reviewed festival data 20261213 # corrected newline serialization
 on:
   push:
     branches: [transfer/festival-20261213-helper]

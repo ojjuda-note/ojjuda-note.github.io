@@ -23,5 +23,5 @@ for (const row of additions) {
 }
 if (doc.events.length !== patch.expectedEventCount || byId.size !== patch.expectedEventCount) throw new Error('Unexpected resulting event count: ' + doc.events.length);
 doc.updatedAt = '2026-12-13';
-fs.writeFileSync(file, JSON.stringify(doc, null, 2) + '\\n');
-process.stdout.write(JSON.stringify({count:doc.events.length,added:additions.length,updated:Object.keys(patch.updates).length,updatedAt:doc.updatedAt}) + '\\n');
+fs.writeFileSync(file, JSON.stringify(doc, null, 2) + String.fromCharCode(10));
+process.stdout.write(JSON.stringify({count:doc.events.length,added:additions.length,updated:Object.keys(patch.updates).length,updatedAt:doc.updatedAt}) + String.fromCharCode(10));
