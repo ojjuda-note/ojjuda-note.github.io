@@ -17,7 +17,7 @@ test('one browser retains independent push consent and routing',async t=>{
     create table notices(recipient_id uuid, actor_id uuid, kind text, card_id uuid,inquiry_id int);
     create table friends(requester uuid, addressee uuid, app text, status text);
   `);
-  await db.exec(read('20261214002000_push_app_isolation'));
+  await db.exec(read('20261213154750_push_app_isolation'));
   const query=async s=>(await db.query(s)).rows;
   const call=(op,app)=>db.query('select public.ojjuda_push_device($1,null,$2)',[op,JSON.stringify({
     app,endpoint:'https://example.invalid/sub',p256dh:'x'.repeat(32),auth:'y'.repeat(16),device_token:'device-test'
