@@ -86,7 +86,6 @@ listOf("bundlePajangRelease" to listOf("bundleLifetimeRelease", "bundleStarRelea
 dependencies {
     implementation(project(":core"))
     add("agitImplementation", "com.google.android.gms:play-services-location:21.4.0")
-    add("agitImplementation", "com.google.androidbrowserhelper:locationdelegation:1.1.2")
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

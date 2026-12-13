@@ -11,6 +11,12 @@
   ];
   function outingHref(item, inTogether) {
     const url = new URL(item.href, location.origin);
+    if (item.id === 'restaurants') {
+      try {
+        if (['2','3'].includes(sessionStorage.getItem('ojjuda:agit:settings-link')) &&
+            sessionStorage.getItem('ojjuda:play-store:agit:v1') === '1') url.pathname = '/agit/app.html';
+      } catch {}
+    }
     if (item.id !== 'auto' && (inTogether || fromTogether)) url.searchParams.set('from', 'together');
     return url.pathname + url.search;
   }

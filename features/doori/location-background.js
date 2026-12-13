@@ -48,7 +48,9 @@ async function dooriStartBackgroundLocation() {
     retry.hidden = false;
   }
   retry.onclick = () => { if (currentPanel()) void dooriStartBackgroundLocation(); };
-  $('#dooriBackgroundWeb').hidden = !!remote.snap.location.mine;
+  const installed = window.OjjudaOutingPosition?.nativeApp?.();
+  $('#dooriBackgroundWeb').hidden = installed || !!remote.snap.location.mine;
+  if (installed) panel.querySelector('.doori-install-links').hidden = true;
   $('#dooriBackgroundWeb').onclick = () => {
     if (!currentPanel()) return;
     close();
@@ -61,7 +63,7 @@ async function dooriStartBackgroundLocation() {
         result.expires_at <= Date.now()/1000 || result.expires_at > Date.now()/1000+180) throw new Error('앱 연결 시간이 지났어요.');
     dooriBackgroundHandoff = {context,expires:result.expires_at};
     const fallback = encodeURIComponent(dooriAgitTestingUrl);
-    link.href = 'intent://doori-location/share?code='+result.handoff_code+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;S.browser_fallback_url='+fallback+';end';
+    link.href = 'intent://doori-location/share?code='+result.handoff_code+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;'+(installed?'':'S.browser_fallback_url='+fallback+';')+'end';
     link.hidden = false;
     link.onclick = event => {
       if (!currentPanel()) {

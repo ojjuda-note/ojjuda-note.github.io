@@ -101,6 +101,7 @@
     render();
   }
   function watchLocationPermission() {
+    if (window.OjjudaOutingPosition?.nativeApp?.()) return;
     if (permissionWatch || !navigator.permissions?.query) return;
     permissionWatch = Promise.resolve().then(() => navigator.permissions.query({name:'geolocation'})).then(permission => {
       locationPermission = permission;
@@ -640,6 +641,7 @@
     try { const value = JSON.parse(event.newValue || '[]'); if (Array.isArray(value)) { saved = new Set(value.filter(id => typeof id === 'string' && id.length <= 120).slice(0,500)); render(); if (state.selected) { const label = $('detail-save-label'), button = $('detail-content').querySelector('[data-save]'), place = state.places.find(p => p.id === state.selected); if (label) label.textContent = saved.has(state.selected) ? '저장했어요' : '저장하기'; if (button && place) { button.setAttribute('aria-pressed',String(saved.has(state.selected))); button.setAttribute('aria-label',place.name + (saved.has(state.selected) ? ' 저장 해제' : ' 저장')); } } } } catch (_) {}
   });
   document.addEventListener('visibilitychange',() => {
+    if (window.OjjudaOutingPosition?.isMeasuring?.()) return;
     if (!document.hidden) {
       refreshCatalog();
       if (!state.position && !locationController && state.preferredSort === 'distance') void locateUser({intent:'passive'});
