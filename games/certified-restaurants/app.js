@@ -645,7 +645,7 @@
       fetch('./official-gyeongbuk-slot36.json?v=20261110-restaurants-c2s36-pohang6', requestOptions),
       fetch('./official-gyeongbuk-slot37.json?v=20261110-restaurants-c2s37-location2', requestOptions),
       fetch('./official-gyeongbuk-slot38.json?v=20261110-restaurants-c2s38-sangju4-map2', requestOptions),
-      fetch('./official-busan-slot39.json?v=20261107-restaurants-slot39-1', requestOptions),
+      fetch('./official-busan-slot39.json?v=20261213-geo63', requestOptions),
       fetch('./official-busan-slot41-michelin-map.json?v=20261107-restaurants-slot41-map1', requestOptions),
       fetch('./official-gyeongnam-slot44.json?v=20261114-restaurants-c2s45-broadcast4', requestOptions),
       fetch('./official-gyeongnam-slot45-locations.json?v=20261107-restaurants-slot45-loc1', requestOptions),
@@ -968,6 +968,19 @@
       restaurant.lat = patch.lat; restaurant.lng = patch.lng;
       restaurant.coordinateSource = { name: '제주관광공사 VisitJeju 공식 음식점 상세·지도', url: officialUrl, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: '2026-11-08' };
     }
+    const busanById = new Map(combined.filter(row => row.region === '부산').map(row => [row.id, row]));
+    for (const page of slot39.visitBusanMaps || []) {
+      const url = safeHttps(page.url);
+      if (!/^https:\/\/www\.visitbusan\.net\/index\.do\?/.test(url)) continue;
+      for (const patch of page.locations) {
+        const row = busanById.get(patch.id);
+        if (!row || row.name !== patch.name || row.address !== patch.address || row.lat != null || row.lng != null) continue;
+        if (!Number.isFinite(patch.lat) || !Number.isFinite(patch.lng) || patch.lat < 35 || patch.lat > 35.4 || patch.lng < 128.8 || patch.lng > 129.35) continue;
+        row.lat = patch.lat;
+        row.lng = patch.lng;
+        row.coordinateSource = { name: '부산관광공사 비짓부산 식당 지도', url, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: '2026-12-13' };
+      }
+    }
     const restaurants = [];
     const ids = new Set();
     for (const source of combined) {
@@ -976,7 +989,7 @@
       ids.add(normalized.id);
       restaurants.push(selectRow(source, normalized));
     }
-    const newestDate = [data.updatedAt, supplement.updatedAt, seoul.updatedAt, northeast.updatedAt, southwest.updatedAt, southeast.updatedAt, incheon.updatedAt, incheonB.updatedAt, gyeonggi.updatedAt, seongnam.updatedAt, goyangPaju.updatedAt, bucheonGimpo.updatedAt, gyeonggiSlot12.updatedAt, gyeonggiSlot13.updatedAt, guriSlot15.updatedAt, slot17.updatedAt, slot18.updatedAt, slot19.updatedAt, slot20.updatedAt, slot21.updatedAt, slot23.updatedAt, slot25.updatedAt, slot26.updatedAt, slot27.updatedAt, slot28.updatedAt, slot30.updatedAt, slot32.updatedAt, slot33.updatedAt, slot34.updatedAt, slot36.updatedAt, slot37.updatedAt, slot38.updatedAt, slot41Map.updatedAt, slot44.updatedAt, slot45Locations.updatedAt, slot47Jeju.updatedAt, slot48Seogwipo.updatedAt, slot49Gyeonggi.updatedAt, slot50Gangwon.updatedAt, slot51Chungbuk.updatedAt, slot52Chungnam.updatedAt, slot53Jeonbuk.updatedAt, slot55Gyeongbuk.updatedAt, slot56Gyeongnam.updatedAt, slot57Jeju.updatedAt, slot69.updatedAt, slot80.updatedAt].filter(validDate).sort().at(-1);
+    const newestDate = [data.updatedAt, supplement.updatedAt, seoul.updatedAt, northeast.updatedAt, southwest.updatedAt, southeast.updatedAt, incheon.updatedAt, incheonB.updatedAt, gyeonggi.updatedAt, seongnam.updatedAt, goyangPaju.updatedAt, bucheonGimpo.updatedAt, gyeonggiSlot12.updatedAt, gyeonggiSlot13.updatedAt, guriSlot15.updatedAt, slot17.updatedAt, slot18.updatedAt, slot19.updatedAt, slot20.updatedAt, slot21.updatedAt, slot23.updatedAt, slot25.updatedAt, slot26.updatedAt, slot27.updatedAt, slot28.updatedAt, slot30.updatedAt, slot32.updatedAt, slot33.updatedAt, slot34.updatedAt, slot36.updatedAt, slot37.updatedAt, slot38.updatedAt, slot39.updatedAt, slot41Map.updatedAt, slot44.updatedAt, slot45Locations.updatedAt, slot47Jeju.updatedAt, slot48Seogwipo.updatedAt, slot49Gyeonggi.updatedAt, slot50Gangwon.updatedAt, slot51Chungbuk.updatedAt, slot52Chungnam.updatedAt, slot53Jeonbuk.updatedAt, slot55Gyeongbuk.updatedAt, slot56Gyeongnam.updatedAt, slot57Jeju.updatedAt, slot69.updatedAt, slot80.updatedAt].filter(validDate).sort().at(-1);
     return { restaurants, collections: data.collections, coverageNote: data.coverageNote,
       inputCount: combined.length, updatedAt: newestDate };
   }

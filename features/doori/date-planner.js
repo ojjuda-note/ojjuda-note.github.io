@@ -143,6 +143,9 @@
       if (index === 7 && (value.version !== 1 || !value.exclusions.every(item => item && typeof item.id === 'string' && item.id.trim()))) {
         throw Error('데이트 제외 목록을 확인하지 못했어요.');
       }
+      if (index === 1 && Array.isArray(value.events) && window.OjjudaOutingVenue) {
+        value.events = value.events.map(window.OjjudaOutingVenue);
+      }
       if (tag) publicResponses.set(path, {tag, value});
       else publicResponses.delete(path);
       return value;

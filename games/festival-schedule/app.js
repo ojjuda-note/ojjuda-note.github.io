@@ -980,7 +980,7 @@ async function loadEvents() {
       if (!event || typeof event.id !== 'string' || !event.title || !Object.hasOwn(CATEGORIES, event.category) || (!hasEventDates(event) && !isDateUndecided(event)) || seen.has(event.id)) return false;
       seen.add(event.id);
       return true;
-    }).map(event => ({ ...event, end: event.end || event.start }));
+    }).map(event => ({ ...(window.OjjudaOutingVenue?.(event) || event), end: event.end || event.start }));
     if (payload.events.length && !nextEvents.length) throw new Error('No valid event data');
     events = nextEvents;
     eventById = new Map(events.map(event => [event.id, event]));
