@@ -304,7 +304,7 @@ async function nearbyRequestRaceTests() {
   await ready(f, 2);
   assert.equal(f.preparedDeadlines.size, 0, 'never wait for the parent');
   assert.equal(f.calls.location, 1, 'native GPS starts immediately');
-  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 0);
+  assert.equal(f.calls.locationCallbacks[0].settings.maximumAge, 60000);
   f.calls.locationCallbacks[0].success({ coords: { latitude: 37.5665, longitude: 126.978 } });
   assert.deepEqual(f.order(), ['nearby-seoul', 'nearby-busan']);
   finishPrepared({ latitude: 35.1796, longitude: 129.0756, capturedAt: Date.now() });
@@ -850,6 +850,7 @@ async function mapSearchTests() {
   firstVisit.dom.window.close();
   const laterVisit = fixture({ dataset: nearbyData, permission: 'prompt', locationChoice: deniedChoice });
   await ready(laterVisit, 3); assert.equal(laterVisit.calls.location, 0, 'a denied preference survives reentry without another automatic prompt');
+  assert.notEqual(laterVisit.$('#sort-order').value, 'distance');
   laterVisit.change('#sort-order', 'distance'); await until(() => laterVisit.calls.location === 1 && !laterVisit.$('#nearby').disabled, 'an explicit nearby retry remains available');
   laterVisit.dom.window.close();
   const permissionFallback = fixture({ dataset: nearbyData, noPermissionApi: true, locationChoice: 'enabled', position: { lat: 37.5665, lng: 126.978 } });
@@ -945,8 +946,8 @@ async function mapSearchTests() {
   ];
   const recent = fixture({ dataset: { updatedAt: '2026-11-03', restaurants: datedRows } });
   await ready(recent, datedRows.length);
-  assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
-  assert.equal(recent.$('#sort-order').value, 'distance', 'nearby is selected by default even before location is available');
+  assert.deepEqual([...recent.$('#sort-order').options].map(option => option.value), ['pending', 'distance', 'name', 'popular', 'recent'], 'all four requested sorting choices are present');
+  assert.equal(recent.$('#sort-order').value, 'pending', 'distance stays selectable until a fix arrives');
   assert.match(recent.$('#sort-description').textContent, /위치 확인 전.*지역/);
   assert.equal(recent.$('#sort-order option[value="popular"]').disabled, true, 'guests cannot select the member-rating sort');
   recent.change('#sort-order', 'recent');

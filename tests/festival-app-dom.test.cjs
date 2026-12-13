@@ -201,7 +201,7 @@ test('late nearby position does not reopen the list after choosing the calendar'
 test('automatic nearby keeps the chosen region and ignores a late result after another sort', async t => {
   const f = await fixture(t, { query: '?region=서울&view=list', deferLocation: true, permission: 'granted' });
   assert.equal(f.locationCalls.length, 1);
-  assert.equal(f.$('#sort').value, 'distance');
+  assert.equal(f.$('#sort').value, 'pending');
   assert.match(f.$('#list-label').textContent, /위치 확인 전/);
   f.change('#sort', 'name');
   f.locationCalls[0].success({ coords: { latitude: 36.35, longitude: 127.38 } });
@@ -218,7 +218,7 @@ test('automatic nearby keeps the chosen region and ignores a late result after a
 test('denied location explains the fallback and offers region selection without a new prompt', async t => {
   const f = await fixture(t, { permission: 'denied', deferLocation: true });
   assert.equal(f.locationCalls.length, 0);
-  assert.equal(f.$('#sort').value, 'distance');
+  assert.equal(f.$('#sort').value, 'pending');
   assert.match(f.$('#list-label').textContent, /위치 확인 전 · 일정순/);
   assert.equal(f.$('#location-feedback').hidden, true, 'automatic denial leaves the map in place');
   f.click('#nearby-search');
@@ -478,4 +478,15 @@ test('mobile map keeps its full catalog searchable and pages results without hid
   assert.deepEqual(f.order(),lastPage);
   f.click('#prev-page'); f.click('#prev-page');
   assert.deepEqual(f.order(),firstPage);
+});
+
+test('distance can be selected directly before the first fix', async t => {
+  const f = await fixture(t, {permission:'prompt', deferLocation:true});
+  assert.equal(f.locationCalls.length, 0);
+  assert.notEqual(f.$('#sort').value, 'distance');
+  f.change('#sort','distance');
+  assert.equal(f.locationCalls.length, 1);
+  f.locationCalls[0].success({coords:{latitude:36.35,longitude:127.38}});
+  assert.equal(f.$('#sort').value, 'distance');
+  assert.match(f.$('#list-label').textContent, /가까운 순/);
 });

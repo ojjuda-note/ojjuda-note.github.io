@@ -90,7 +90,7 @@ async function measurePosition({signal,onProgress,fresh=false,cache=true,precise
   await beforeGPS();
   onProgress?.('위치를 확인하고 있어요.');
   try {
-    return await locate(navigator.geolocation,{signal,precise:false,automatic,timeout:isOuting?1800:4000,maximumAge});
+    return await locate(navigator.geolocation,{signal,precise:false,automatic,timeout:isOuting?(automatic?7000:1800):4000,maximumAge});
   }catch(error){
     if(lowPowerOnly||error.name==='AbortError'||error.code==='denied'||error.code==='disabled'||error.code==='account'||signal?.aborted)throw error;
   }

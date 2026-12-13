@@ -326,7 +326,7 @@
     });
   }
   function syncSortControls() {
-    $('sort-order').value = state.sort;
+    $('sort-order').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
     $('sort-popular').disabled = !memberRatings;
     $('sort-popular').textContent = memberRatings ? '인기순' : '인기순 · 회원 전용';
     const labels = { distance: state.position ? '내 위치에서 가까운 순' : '위치 확인 전 · 이름순', name: '가게 이름순', popular: state.sortBusy ? '인기순 준비 중' : state.sortError ? '인기순 연결 확인 중' : '평균 별점이 높은 순', recent: '자료 등록일이 최신인 순' };

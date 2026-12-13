@@ -44,7 +44,7 @@ test('a recent outing fix avoids GPS and explicit refresh requests a new native 
   try{
     const first=await service.read();
     assert.equal(requests.length,1);
-    assert.equal(optionsSeen[0].timeout,1800);
+    assert.equal(optionsSeen[0].timeout,7000);
     assert.equal(optionsSeen[0].maximumAge,60000);
     assert.equal(calls.permission,1,'the automatic read reuses the permission query');
     assert.equal(calls.preference,1,'the post-GPS lookup uses the recent choice');
