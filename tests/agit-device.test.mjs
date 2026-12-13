@@ -51,6 +51,32 @@ for(const [scope,path] of [['restaurants','/games/certified-restaurants/index.ht
     assert.equal(host.OjjudaAgitDevice.ready(),true);
   });
 }
+test('a first tap waits for the verified Android ticket without another tap',async()=>{
+  const {api,send,host}=app('/date/');
+  const result=api.read({interactive:true});
+  await new Promise(setImmediate);
+  send({},'https://example.net');
+  assert.equal(host.location.href,'');
+  await assert.rejects(api.read({interactive:true}),{code:'connection'});
+  send();
+  await new Promise(setImmediate);
+  assert.match(host.location.href,/feature=date#/);
+  send(point('date'));
+  assert.equal((await result).coords.accuracy,21);
+});
+test('a hidden or closed screen must never launch a delayed Android request',async()=>{
+  for(const event of ['visibilitychange','pagehide']){
+    const {api,host,send}=app('/date/');
+    const result=api.read({interactive:true});
+    await new Promise(setImmediate);
+    host.document.hidden=true;
+    (event==='pagehide'?host:host.document).dispatchEvent(new Event(event));
+    await assert.rejects(result,{code:'cancelled'});
+    host.document.hidden=false;
+    send();
+    assert.equal(host.location.href,'');
+  }
+});
 test('a disabled scope, cancellation and late results cannot expose a fix', async()=>{
   const {api,send,host,disable}=app('/date/');
   send();
