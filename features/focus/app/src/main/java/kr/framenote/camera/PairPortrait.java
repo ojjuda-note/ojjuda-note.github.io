@@ -12,6 +12,8 @@ final class PairPortrait {
 
     // Projected segment/shoulder span outlier fence, tools/fit_pair_arm_guard.py.
     private static final float ARM_LIMIT=1.32f;
+    // Torso-normalized fences from the same unpaired study, not shape targets.
+    private static final float NARROW_SPAN=.42f, RETRY_ARM_LIMIT=.77f, SIDE_LIMIT=1.20f;
     private static final float MIN_SCORE=.43f;
 
     private final Bitmap image;
@@ -143,9 +145,25 @@ final class PairPortrait {
         }
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(points[5],points[6],aspect);
-        if(!plausibleArms(p,box,aspect,span))return null;
+        if(span<.045f||!alignedTorso(p,box,aspect,span))return null;
+        if(!armsWithin(p,aspect,ARM_LIMIT*span)){
+            // A rotated torso can shorten the projected shoulder span. Only
+            // retry an overhead pair with a reliable face and both complete arms.
+            float torso=(float)Math.hypot(p.mean(0,11,12)-p.mean(0,5,6),
+                    aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
+            if(direction==0||weak>=0||span>=NARROW_SPAN*torso
+                    ||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return null;
+            Guide.Pose check=confirmPose(p,box,start,end,span,aspect);
+            if(check==null)return null;
+            float confirmed=distance(check.p[5],check.p[6],aspect);
+            if(confirmed<=span)return null;
+            // Only replace shoulders. Keep the original hand guards and hip boundary.
+            points[5]=check.p[5];
+            points[6]=check.p[6];
+            if(!alignedTorso(p,box,aspect,confirmed)||!armsWithin(p,aspect,ARM_LIMIT*confirmed))return null;
+            return p;
+        }
         if(weak<0)return p;
-        if(span<.045f)return null;
         int outer=(points[5][1]-points[6][1])*direction<0?5:6;
         if(weak!=0&&(weak!=outer+4||!hanging(p,outer,direction)))return null;
         Guide.Pose check=confirmPose(p,box,start,end,span,aspect);
@@ -167,9 +185,18 @@ final class PairPortrait {
         return p;
     }
 
-    private static boolean plausibleArms(Guide.Pose p,RectF box,float aspect,float span){
+    private static boolean alignedTorso(Guide.Pose p,RectF box,float aspect,float span){
         if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return false;
-        for(int i=5;i<=8;i++)if(distance(p.p[i],p.p[i+2],aspect)>ARM_LIMIT*span)return false;
+        float[][] q=p.p;
+        // Shoulders and hips must agree on left/right even when the photo is mirrored.
+        if((q[5][1]-q[6][1])*(q[11][1]-q[12][1])<=0
+                ||q[11][0]<=q[5][0]||q[12][0]<=q[6][0])return false;
+        float a=distance(q[5],q[11],aspect), b=distance(q[6],q[12],aspect);
+        return Math.max(a,b)<=SIDE_LIMIT*Math.min(a,b);
+    }
+
+    private static boolean armsWithin(Guide.Pose p,float aspect,float limit){
+        for(int i=5;i<=8;i++)if(distance(p.p[i],p.p[i+2],aspect)>limit)return false;
         return true;
     }
 
@@ -186,7 +213,8 @@ final class PairPortrait {
             if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return null;
         }
         float newSpan=distance(check.p[5],check.p[6],aspect);
-        return plausibleArms(check,box,aspect,newSpan)?check:null;
+        if(!alignedTorso(check,box,aspect,newSpan)||!armsWithin(check,aspect,ARM_LIMIT*newSpan))return null;
+        return check;
     }
 
     private static boolean hanging(Guide.Pose pose,int outer,int direction){

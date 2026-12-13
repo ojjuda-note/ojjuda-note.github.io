@@ -355,6 +355,91 @@ public class PairPortraitTest {
         }));
     }
 
+    // A slightly shortened projected span can exaggerate the arm ratio. The
+    // second measurement must independently fit the original arm limit.
+    private Proportions shortened(boolean left,boolean stillShort,boolean drift)throws Exception{
+        clasp();
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=retry?raised(crop,left):raised(crop);
+            if(!retry&&calls!=(left?1:2))return p;
+            p[left?7:8][0]=.46f;
+            if(!retry||stillShort){
+                p[5][1]+=.025f*256/154;
+                p[6][1]-=.025f*256/154;
+            }
+            if(retry){
+                assertEquals(192,crop.getHeight());
+                if(drift)p[11][1]+=.08f;
+                for(float[] point:p)point[0]/=.75f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void foreshortenedShouldersRequireIndependentArmConfirmation()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            Proportions p=shortened(left,false,false);
+            assertNotNull(p);
+            for(float x:new float[]{.25f,.75f})assertTrue(shift(p,x+.03f,.43f)>0);
+            for(int x=0;x<=256;x++)assertEquals(0,shift(p,x/256f,.10f),0);
+        }
+    }
+
+    @Test public void secondPoseCannotOverrideArmOrHipDisagreement()throws Exception{
+        assertNull(shortened(true,true,false));
+        calls=0;
+        assertNull(shortened(false,false,true));
+    }
+
+    @Test public void torsoBridgeStillVetoesRecoveredShoulders()throws Exception{
+        fill(100,128,156,129);
+        assertNull(shortened(true,false,false));
+        assertEquals(2,calls);
+    }
+
+    @Test public void highConfidenceSwappedHipsCannotConnectTwoBodies()throws Exception{
+        assertNull(plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==2){
+                float[] tmp=p[11];p[11]=p[12];p[12]=tmp;
+            }
+            return p;
+        }));
+    }
+
+    @Test public void highlyUnevenHipHeightsVetoOtherwisePlausibleArms()throws Exception{
+        assertNull(plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==2)p[11][0]=.48f;
+            return p;
+        }));
+    }
+
+    @Test public void mirroredShoulderAndHipLabelsAreStillConsistent()throws Exception{
+        assertNotNull(plan(crop->{
+            float[][] p=pose(crop);
+            for(int j=5;j<=11;j+=2){
+                float[] tmp=p[j];p[j]=p[j+1];p[j+1]=tmp;
+            }
+            return p;
+        }));
+    }
+
+    @Test public void narrowShouldersWithOverlongArmNeverRetry()throws Exception{
+        clasp();
+        assertNull(plan(crop->{
+            assertEquals(256,crop.getHeight());
+            float[][] p=raised(crop);
+            p[5][1]+=.025f*256/154;
+            p[6][1]-=.025f*256/154;
+            p[7][0]=.54f;
+            return p;
+        }));
+        assertEquals(1,calls);
+    }
+
     @Test public void renderedPatternChangesOnBothTorsosButNotHandsFacesOrBackground()throws Exception{
         clasp();
         Proportions p=plan(this::raised);
