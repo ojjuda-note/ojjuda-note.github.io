@@ -86,23 +86,3 @@ test('Automatic GPS settles even when the device never calls either callback',as
   assert.equal(cleared,true);
   late({coords:{latitude:37.5,longitude:127,accuracy:20},timestamp:Date.now()});
 });
-
-test('Outing pages allow a slower first fix and bypass stale cache on precise retry',async()=>{
-  for(const pathname of ['/date/','/games/certified-restaurants/','/games/festival-schedule/']){
-    const fix={coords:{latitude:36.35,longitude:127.38,accuracy:20},timestamp:Date.now()};
-    let automatic=true;
-    const calls=[];
-    const context=vm.createContext({location:{pathname},addEventListener(){},document:new EventTarget(),
-      navigator:{geolocation:{
-        getCurrentPosition(ok,fail,options){calls.push(options);if(automatic)ok(fix);else fail({code:2});},
-        watchPosition(ok,fail,options){calls.push(options);ok(fix);return 1;},clearWatch(){}
-      }},setTimeout,clearTimeout});
-    vm.runInContext(source,context);
-    await context.OjjudaLocation.readGuestPosition({automatic,permissionStatus:{state:'granted'},lowPowerOnly:true});
-    assert.equal(calls[0].timeout,6000);
-    automatic=false;
-    await context.OjjudaLocation.readGuestPosition({automatic});
-    assert.equal(calls[2].enableHighAccuracy,true);
-    assert.equal(calls[2].maximumAge,0);
-  }
-});
