@@ -164,7 +164,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(await page.locator('[data-arcade-games=all]').count(),1);
     assert.equal(await page.locator("[data-arcade-games=all] .arcade-players").count(),await page.locator("[data-arcade-games=all] .gbtn").count());
     assert.equal(await page.locator("[data-basic-game=matgo]:visible,[data-basic-game=photo_ttang]:visible").count(),2);
-    assert.equal(await page.locator("[data-basic-game=drinking]:visible").count(),store?0:1);
+    const party=page.locator("[data-basic-game=drinking]:visible");
+    assert.equal(await party.count(),1);
+    assert.equal(new URL(await party.getAttribute('href'),page.url()).pathname,'/features/arcade/party.html');
     await checkWallet();
     await page.locator('.as-actions button:last-child').tap();
     await page.getByRole('button',{name:'막고 즐겨찾기',exact:true}).tap();

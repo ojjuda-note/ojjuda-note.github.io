@@ -349,7 +349,7 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-dusk1">
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-fit1">
 <script src="/features/home/agit-hub.js?v=20261213-week" defer></script>
 <script src="/features/home/stack-week.js?v=20261213-duel" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261210-app-gps1"></script>
@@ -586,9 +586,11 @@ function worldNavigationMarkup(side=false){
  const park=worldMainTab()==='park';
  const current=park?(worldParkNotes?.navigationAction?.()||'feed'):worldMainTab();
  return (park?parkNavigationItems:ys).map(item=>{
+  const together=!side&&!park&&item.id==='my'
+   ? '<a class="agit-together-link" href="/doori/" aria-label="오쭈다 같이"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg><span>같이</span></a>' : '';
   const selected=current===item.id;
   const action=park?`data-park-action="${item.id}"`:`data-act="tab" data-tab="${item.id}"`;
-  return `<button type="button" class="${side?'navbtn':''}${selected?' on':''}" ${action}${selected?' aria-current="page"':''}>${ie(item.ic)}<span>${item.label}</span>${park?'':Uf(item.id)}</button>`;
+  return together+`<button type="button" class="${side?'navbtn':''}${selected?' on':''}" ${action}${selected?' aria-current="page"':''}>${ie(item.ic)}<span>${item.label}</span>${park?'':Uf(item.id)}</button>`;
  }).join('');
 }
 let agitHomeGreeting=null;

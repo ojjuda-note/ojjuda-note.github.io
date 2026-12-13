@@ -74,11 +74,11 @@ world=world.slice(0,boot)+`
    assert.ok(colors>=4,'game covers are visually distinct');
   }
   if(width<900){
-   const buttons=await page.locator('.bottomnav>button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab,label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
-   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'my',label:'설정'}],'the main menu has its four current destinations');
+   const buttons=await page.locator('.bottomnav>button,.bottomnav>.agit-together-link').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab||n.getAttribute('href'),label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
+   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'/doori/',label:'같이'},{id:'my',label:'설정'}],'the main menu has its five current destinations');
    assert.ok(buttons.every(b=>b.width>=44&&b.height>=44),'every mobile menu has a reachable touch area');
    assert.ok(Math.max(...buttons.map(b=>b.width))-Math.min(...buttons.map(b=>b.width))<1,'mobile menus have equal widths');
-   assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all four mobile menus span the bottom bar without overflow');
+   assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all five mobile menus span the bottom bar without overflow');
   }
  }
  await page.setViewportSize({width:390,height:850});await page.evaluate(()=>{document.documentElement.dataset.worldTheme='autumn';designFixture.rank();});await page.screenshot({path:path.join(proof,'arcade-mobile.png'),fullPage:true});
@@ -101,6 +101,15 @@ world=world.slice(0,boot)+`
   assert.ok(boxes.every(b=>b.width>=44&&b.fits),'the reading link stays readable at '+width);
   await fits('Hub '+width);
  }
+ for(const [width,height] of [[360,740],[390,844],[768,850]]){
+  await page.setViewportSize({width,height});
+  const nav=await page.locator('.bottomnav').boundingBox();
+  const daily=await page.locator('.agit-reading-grid').boundingBox();
+  assert.ok(daily.y+daily.height<=nav.y,'daily links clear the bottom menu at '+width);
+  assert.equal(await page.locator('.bottomnav .agit-together-link').getAttribute('href'),'/doori/');
+  assert.equal(await page.locator('.agit-life-tile--1').isVisible(),false);
+ }
+ await page.setViewportSize({width:390,height:850});
  // The compact reciprocal links live together at the end of Settings.
  await page.locator('.bottomnav [data-tab=my]').click();
  const serviceBanners=page.locator('ojjuda-service-banners[current="agit"]');
