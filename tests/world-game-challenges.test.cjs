@@ -201,7 +201,7 @@ function overlayFixture(t, { shareModule = false, url = 'https://ojjuda.kr/world
   w.eval(`
     var R=null,Z=360,he=540,D={online:false,user:null},g={tab:'place',place:{id:'arcade'}},S={};
     var worldGameAssetRequest=0,worldClosingGames=null,worldRecommendedRestaurants=null;
-    var _r={stacker:{name:'탑 쌓기',unit:'층',emoji:'🏗️',bg:'#fff'},mole:{name:'두더지 잡기',unit:'점',emoji:'🔨',bg:'#fff'},runner:{name:'달리기',unit:'점',emoji:'🏃',bg:'#fff'}};
+    var _r={breakout:{name:'벽돌깨기',unit:'점',emoji:'🧱',bg:'#fff'},stacker:{name:'탑 쌓기',unit:'층',emoji:'🏗️',bg:'#fff'},mole:{name:'두더지 잡기',unit:'점',emoji:'🔨',bg:'#fff'},runner:{name:'달리기',unit:'점',emoji:'🏃',bg:'#fff'}};
     var G2=Object.fromEntries(Object.keys(_r).map(id=>[id,()=>({update(){},draw(){}})]));
     var gt={arcadeEnd(){}};
     function worldPlayFeatureAllowed(){return true;} function isAgitMember(){return false;} function worldGameEntryGate(){return true;} function M(){} function Wi(){return false;} function w(s){return String(s);}
@@ -364,5 +364,40 @@ test('runner ignores ambiguous and invalid challenges',t=>{
   for(const score of ['-1','1.5','1000001','1&score=2','1&game=mole','1&challenge=1']){
     const {w}=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=runner&challenge=1&score='+score});
     assert.equal(w.OjjudaGameResults.runnerTarget,null);
+  }
+});
+
+test('breakout shares a stage without cumulative score and offers personal resume',async t=>{
+  const setup=url=>{
+    const {w,shared}=overlayFixture(t,{shareModule:true,url});w.sent=shared;
+    w.OjjudaBreakoutGame={levels:100};
+    w.G2.breakout=(api,stage=37)=>({stage,challenge:api.stageChallenge,draw(){},update(){}});
+    w.Al('breakout');
+    return w;
+  };
+  const root='https://ojjuda.kr/world.html?game=breakout';
+  const invite=root+'&challenge=1&stage=19';
+  const w=setup(invite);
+  w.document.querySelector('[data-g="start"]').click();
+  assert.equal(w.R.game.stage,19);
+  assert.equal(w.R.game.challenge,true);
+  await w.S2(90);
+  const card=w.document.querySelector('.game-result-card');
+  assert.equal(card.dataset.resultStage,'19');
+  card.querySelector('.game-result-share').click();
+  assert.equal(w.sent[0].url,invite);
+  const clear=setup(invite);
+  clear.document.querySelector('[data-g="start"]').click();
+  clear.R.game.stageCleared=true;clear.breakoutStageComplete(150);
+  assert.match(clear.document.querySelector('.stack-duel').textContent,/도전 성공/);
+  clear.document.querySelector('.game-result-share').click();
+  assert.equal(clear.sent[0].url,invite);
+  assert.equal(w.OjjudaGameResults.shareData({game:'breakout',breakoutStage:19,score:90}).url,invite);
+  const other=setup(invite);
+  other.document.querySelector('[data-g="breakout-personal"]').click();
+  assert.equal(other.R.game.stage,37);
+  assert.equal(other.R.game.challenge,false);
+  for(const value of ['0','101','1.5','2&stage=3','-1','02']){
+    assert.equal(setup(root+'&challenge=1&stage='+value).OjjudaGameResults.breakoutTarget,null);
   }
 });

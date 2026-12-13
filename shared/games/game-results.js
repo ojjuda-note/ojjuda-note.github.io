@@ -45,13 +45,17 @@
       + (all.length === 1 ? '이번 달 1~10위 · 내 순위' : (id === 'screw_box' ? '박스형' : '평면형') + ' 월간 순위') + '</a>').join('');
   }
   // Resolve the invitation before the router clears the game's query string.
-  const runnerTarget = (() => {
+  function invitation(game, field) {
     const params = new URL(location.href).searchParams;
     const single = key => params.getAll(key).length === 1 ? params.get(key) : null;
-    const raw = single('score');
-    return single('game') === 'runner' && single('challenge') === '1' &&
+    const raw = single(field);
+    return single('game') === game && single('challenge') === '1' &&
       /^(0|[1-9]\d{0,6})$/.test(raw || '') && Number(raw) <= 1000000 ? Number(raw) : null;
-  })();
+  }
+  const runnerTarget = invitation('runner','score');
+  const validStage = stage => Number.isInteger(stage) && stage >= 1 && stage <= 100;
+  const stage = invitation('breakout','stage');
+  const breakoutTarget = validStage(stage) ? stage : null;
   const validGrid = value => [3,4,5,6].includes(value);
   const validScore = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000;
   const outcomeOf = value => own(TITLES, value) ? value : 'complete';
@@ -96,6 +100,7 @@
     return '<section class="game-result-card" data-game-result-card data-result-game="' + escape(game)
       + '" data-result-outcome="' + outcome + '" data-result-key="' + escape(options.key ?? '')
       + '"' + (options.game === 'mole' && validGrid(options.moleGrid) ? ' data-result-grid="' + options.moleGrid + '"' : '')
+      + (options.game === 'breakout' && validStage(options.breakoutStage) ? ' data-result-stage="' + options.breakoutStage + '"' : '')
       + (validScore(options.score) ? ' data-result-score="' + options.score + '"' : '')
       + ' role="group" aria-labelledby="' + id + '">'
       + '<div class="game-result-effects" aria-hidden="true"></div>'
@@ -282,6 +287,11 @@
     if (!supportsGame(options.game)) return null;
     const game = options.game, meta = GAMES[game], url = new URL('/world.html', 'https://ojjuda.kr');
     url.searchParams.set('game', game);
+    if (game === 'breakout' && validStage(options.breakoutStage)) {
+      url.searchParams.set('challenge','1');
+      url.searchParams.set('stage',String(options.breakoutStage));
+      return { title: '오쭈다 · 벽돌깨기', text: '벽돌깨기 ' + options.breakoutStage + '단계, 같이 깨 볼래요?', url: url.href };
+    }
     if ((game === 'mole' || game === 'stacker' || game === 'runner') && validScore(options.score)) {
       url.searchParams.set('challenge', '1'); url.searchParams.set('score', String(options.score));
     }
@@ -305,7 +315,7 @@
     const card = button.closest('[data-game-result-card]');
     if (!card || button.disabled) return;
     const score = card.hasAttribute('data-result-score') ? Number(card.dataset.resultScore) : undefined;
-    const data = shareData({ game: card.dataset.resultGame, outcome: card.dataset.resultOutcome, score, moleGrid: Number(card.dataset.resultGrid) });
+    const data = shareData({ game: card.dataset.resultGame, outcome: card.dataset.resultOutcome, score, breakoutStage: Number(card.dataset.resultStage), moleGrid: Number(card.dataset.resultGrid) });
     if (!data) return;
     button.disabled = true; button.setAttribute('aria-busy', 'true');
     const status = card.querySelector('.game-result-share-status'); status.textContent = '';
@@ -373,5 +383,5 @@
   document.querySelectorAll('.game-entry').forEach(entryRanking);
   const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   preference?.addEventListener?.('change', event => { if (event.matches) for (const card of liveEffects.keys()) stopEffects(card); });
-  window.OjjudaGameResults = Object.freeze({ runnerTarget, markup, decorate, update, show, close, confirmExit, canPlay, shareData, supportsGame, requestedGame, games: GAMES });
+  window.OjjudaGameResults = Object.freeze({ runnerTarget, breakoutTarget, markup, decorate, update, show, close, confirmExit, canPlay, shareData, supportsGame, requestedGame, games: GAMES });
 })();
