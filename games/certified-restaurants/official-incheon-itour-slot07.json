@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-09",
+  "updatedAt": "2026-12-13",
   "sourceName": "인천관광공사 인천투어 공식 관광정보(한국관광공사 제공)",
   "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/list.do?pageNm=food",
   "completeRegionalCollection": false,
   "selectionStatus": "공식 관광 소개이며 블루리본·미쉐린 또는 지자체 정식 심사 선정 등급을 뜻하지 않음",
-  "coordinatePolicy": "상호·지점·현주소 일치 좌표 근거 미확보로 null 유지; 추정 금지",
+  "coordinatePolicy": "상호·주소가 일치하는 인천투어 공식 상세 지도의 좌표 또는 기존 검증된 도로명주소 좌표만 사용. 미확인 좌표는 비워 둠.",
   "restaurants": [
     {
       "id": "local-incheon-itour-apd21112609193087780",
@@ -13,8 +13,8 @@
       "region": "인천",
       "district": "부평구",
       "address": "인천광역시 부평구 부평문화로 108",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4940179383,
+      "lng": 126.7282257028,
       "menu": [
         "해물찜"
       ],
@@ -35,7 +35,13 @@
           "selectionCriteria": "인천투어 공식 관광 소개이며 정식 심사·선정 등급과 현재 영업 여부는 별도 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609193087780"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609193087780",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609193087780",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609180520327",
@@ -44,8 +50,8 @@
       "region": "인천",
       "district": "부평구",
       "address": "인천광역시 부평구 시장로20번길 21",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4925625261,
+      "lng": 126.7263120416,
       "menu": [
         "함흥냉면"
       ],
@@ -66,7 +72,13 @@
           "selectionCriteria": "2019년 중소벤처기업부 백년가게 선정 이력(공식 관광 소개 기재); 2026년 신규선정·현재 영업 확정 아님."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609180520327"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609180520327",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609180520327",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609190439861",
@@ -75,8 +87,8 @@
       "region": "인천",
       "district": "부평구",
       "address": "인천광역시 부평구 굴포로 50-6",
-      "lat": null,
-      "lng": null,
+      "lat": 37.5114311568,
+      "lng": 126.7264511083,
       "menu": [
         "삼선짜장"
       ],
@@ -97,7 +109,13 @@
           "selectionCriteria": "인천투어 공식 관광 소개이며 정식 심사·선정 등급과 현재 영업 여부는 별도 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609190439861"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609190439861",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609190439861",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609162787758",
@@ -106,8 +124,8 @@
       "region": "인천",
       "district": "부평구",
       "address": "인천광역시 부평구 장제로91번길 24-5",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4940429415,
+      "lng": 126.7285728904,
       "menu": [
         "해물탕"
       ],
@@ -128,7 +146,13 @@
           "selectionCriteria": "인천투어 공식 관광 소개이며 정식 심사·선정 등급과 현재 영업 여부는 별도 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609162787758"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609162787758",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609162787758",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21112609142295248",
@@ -181,8 +205,8 @@
       "region": "인천",
       "district": "부평구",
       "address": "인천광역시 부평구 백범로422번길 58",
-      "lat": null,
-      "lng": null,
+      "lat": 37.4702398726392,
+      "lng": 126.705261945344,
       "menu": [
         "보쌈"
       ],
@@ -203,7 +227,13 @@
           "selectionCriteria": "인천투어 공식 관광 소개이며 정식 심사·선정 등급과 현재 영업 여부는 별도 미확인입니다."
         }
       ],
-      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609142198558"
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609142198558",
+      "coordinateSource": {
+        "name": "인천관광공사 인천투어 공식 식당 지도",
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609142198558",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-13"
+      }
     },
     {
       "id": "local-incheon-itour-apd21121010002312914",

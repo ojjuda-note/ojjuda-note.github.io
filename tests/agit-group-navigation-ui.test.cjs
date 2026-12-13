@@ -182,9 +182,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     await page.goForward();
     await adjacentSelected.waitFor();
     {
-      await slideWorld('arcade',-155);
+      await page.locator('.bottomnav [data-tab=my]').tap();
       await page.locator('.bottomnav [data-tab=my][aria-current]').waitFor();
-      await slideWorld('my',155);
+      await adjacent.tap();
       await adjacentSelected.waitFor();
     }
     await slideWorld(nextTab,155);
@@ -313,6 +313,16 @@ for (const store of [false,true]) test('group switches in the same document by s
       await page.evaluate(()=>window.setTestMember());
       await page.locator('.bottomnav [data-tab=hub]').tap();
       await openColdMine(true);
+    }
+    // Check the real cross-document boundaries in both directions.
+    await page.goto(origin + '/world.html?tab=arcade'+(store?'&play_store=1':''));
+    await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
+    for (const [from, dx, to] of [['arcade',-155,'my'],['my',155,'arcade']]) {
+      await slideWorld(from,dx);
+      await page.waitForURL('**/doori/**');
+      await page.locator('body.doori-dial-mode #page').waitFor();
+      await swipe(touch,dx < 0 ? 285 : 100,70,dx);
+      await page.locator('.bottomnav [data-tab='+to+'][aria-current]').waitFor();
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

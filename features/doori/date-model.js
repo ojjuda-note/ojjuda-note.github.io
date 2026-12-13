@@ -921,14 +921,14 @@
         const visits=course.days.flatMap(day=>day.stops.filter(stop=>stop.kind!=='stay'));
         const ids=new Set(visits.map(stop=>stop.id));
         const signature=JSON.stringify([...ids].sort());
-        const {fresh,majority}=novelty(ids,options.previousStopIds,options.requiredPlaceId);
+        const {fresh,total,majority}=novelty(ids,options.previousStopIds,options.requiredPlaceId);
         if(!majority && options.previousStopIds.size) continue;
         const dailyQuality=course.days.reduce((sum,day)=>sum+
           itineraryScore(day,theme.id,null,options.start)-(day.returnHub?.travelEstimateMinutes||0)*.10-
           (day.stops.some(stop=>stop.kind!=='stay')?0:24),0)/course.days.length;
         const affinity=options.themeScores?.[theme.id]||0;
         const score=dailyQuality+affinity*8-priority*3+
-          (options.previousStopIds.size?16*fresh/ids.size:0);
+          (options.previousStopIds.size && total ? 16*fresh/total + (fresh===total ? 10 : 0) : 0);
         const previous=routesByPlaces.get(signature);
         const requested=course.theme===options.theme;
         if(!previous || (requested!==previous.requested?requested:score>previous.score))
@@ -938,16 +938,19 @@
     const pool=[...routesByPlaces.values()];
     const planned=[],selectedIds=new Set(),selectedThemes=new Set();
     while(pool.length && planned.length<VARIANTS.length){
+      // Different catalog IDs can point to the same venue. The user's pinned stop
+      // is shared by design and must not dilute the overlap penalty.
+      const seen=expandPrevious(all,selectedIds);
       const value=item=>{
-        let overlap=0;
-        for(const id of item.ids) if(selectedIds.has(id)) overlap++;
-        return item.score-28*overlap/item.ids.size-(selectedThemes.has(item.course.theme)?12:0)+
+        const {fresh,total}=novelty(item.ids,seen,options.requiredPlaceId);
+        const overlap=total ? 1-fresh/total : 1;
+        return item.score-36*overlap-(selectedThemes.has(item.course.theme)?12:0)+
           (!planned.length&&item.course.theme===options.theme?10000:0);
       };
       let best=0;
       for(let i=1;i<pool.length;i++) if(value(pool[i])>value(pool[best])) best=i;
       const {course,ids}=pool.splice(best,1)[0];
-      if(planned.length && [...ids].every(id=>selectedIds.has(id))) continue;
+      if(planned.length && !novelty(ids,seen,options.requiredPlaceId).fresh) continue;
       course.id=VARIANTS[planned.length].id;
       planned.push(course);
       selectedThemes.add(course.theme);
