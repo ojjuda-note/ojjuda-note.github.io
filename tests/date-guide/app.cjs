@@ -245,7 +245,7 @@ test('background return and retry retain the last valid catalog after an incompl
 
 test('a fresh visit starts nearby discovery and orders the first page with the confirmed location',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/'});
-  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#sort').value,'distance');
+  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#sort').value,'pending');
   assert.equal(h.$('#nearby-search').getAttribute('aria-busy'),'true');
   assert.equal(h.all('.card-distance').length,0);assert.match(h.$('#list-label').textContent,/위치 확인 중/);
   assert.equal(h.$('#photo-filter').getAttribute('aria-pressed'),'false');
@@ -410,7 +410,7 @@ test('repeated arrow navigation on the detail photo keeps keyboard focus inside 
 
 test('a distance URL acquires the current visitor location and ignores coordinates in the link',async t=>{
   const h=await harness(t,{url:'https://ojjuda.kr/date/?sort=distance&lat=37.50012345&lng=127.00012345'});
-  assert.equal(h.$('#sort').value,'distance');assert.equal(h.geoRequests.length,1);
+  assert.equal(h.$('#sort').value,'pending');assert.equal(h.geoRequests.length,1);
   assert.equal(h.w.location.search,'');assert.equal(h.w.localStorage.length,0);assert.equal(h.w.sessionStorage.length,0);
   await h.success({lat:35.16,lng:129.16});h.click('#list-view');assert.equal(h.cards()[0],'busan');
 });

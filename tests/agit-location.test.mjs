@@ -106,9 +106,9 @@ test('a directory can retry its own low-power GPS failure with a precise fix',as
   });
 });
 
-test('nearby recovery never retries a passive read or bypasses permission, account, visibility or cancellation',async t=>{
+test('nearby recovery never retries an inaccurate passive fix or bypasses permission, account, visibility or cancellation',async t=>{
   const scenarios=[
-    ['passive',false,()=>{}],
+    ['passive',false,()=>{},'inaccurate'],
     ['GPS permission refused',true,()=>{},1],
     ['denied',true,f=>{f.permission.state='denied';f.permission.dispatchEvent(new Event('change'));}],
     ['disabled',true,f=>f.surface.OjjudaLocation.acceptPreference('member',{enabled:false,version:2})],
@@ -268,4 +268,19 @@ test('each outing measures locally and restores only its own consent',async()=>{
     assert.equal(reads.length,5);
   }finally{for(const surface of pages)surface.dispatchEvent(new Event('pagehide'));}
   assert.equal(callbacks.size,0);
+});
+
+test('automatic timeout retries once at low power with the same permission',async()=>{
+  const f=await pendingLocationFixture();
+  try{
+    const pending=f.surface.OjjudaOutingPosition.read();
+    await new Promise(setImmediate);
+    f.surface.navigator.geolocation.getCurrentPosition=(ok,fail,opts)=>{
+      f.requests.push(opts.enableHighAccuracy?'precise':'coarse');
+      ok(f.fix);
+    };
+    f.fail(3);
+    assert.equal((await pending).coords.latitude,f.fix.coords.latitude);
+    assert.deepEqual(f.requests,['coarse','coarse']);
+  }finally{f.close();}
 });

@@ -95,6 +95,7 @@ function routeFixture(){
   worldGameAssetRequest:0,worldClosingGames:null,worldRecommendedRestaurants:null,R:null,worldEntryRouted:false,worldGameEntryGate:()=>true,M:()=>{},
   py:()=>{},H:()=>{rendered++;},sr:{tab:({tab})=>{boot.g.tab='place';boot.g.place={id:tab};}},
   worldParkNotes:null,resolveWorldProfilePhoto:()=>{},m1:()=>{},x1:()=>Promise.resolve(),bm:true});
+ vm.runInContext(section('function isAgitMember()', 'function agitProgressKey('),boot);
  vm.runInContext(assets,boot);vm.runInContext(launch,boot);vm.runInContext(route,boot);vm.runInContext(dailyAction,boot);vm.runInContext(teardown,boot);
  return{boot,resources,opens,visits,rendered:()=>rendered,closed:()=>closed,async finish(){
   for(const node of resources)node.onload();

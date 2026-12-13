@@ -181,7 +181,7 @@ function syncControls() {
   if (!searchComposing && $('search').value !== state.query) $('search').value = state.query;
   $('region').value = state.region;
   $('period').value = state.period;
-  $('sort').value = state.sort;
+  $('sort').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
   $('scale').value = state.scale;
   $('scale-filter').hidden = state.category !== 'festival';
   $('date-from').value = state.from;
@@ -567,6 +567,7 @@ function bindInteractions() {
   $('sort').addEventListener('change', () => {
     const sort = $('sort').value;
     if (sort === 'distance') {
+      if (pendingLocationIntent?.kind === 'passive') cancelLocationRequest(false);
       updateState({ sort });
       locateUser('sort');
       return;

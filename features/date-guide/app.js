@@ -54,7 +54,7 @@
   let pendingSpot = params.get('spot'), returningToList = false, nextDetail = null;
   $('region').insertAdjacentHTML('beforeend',M.REGIONS.map(region => '<option value="' + region + '">' + region + '</option>').join(''));
   function syncControls() {
-    $('query').value = state.query; $('region').value = state.region; $('environment').value = state.environment; $('sort').value = state.sort;
+    $('query').value = state.query; $('region').value = state.region; $('environment').value = state.environment; $('sort').value = state.sort === 'distance' && !state.position ? 'pending' : state.sort;
     syncLocationControls();
   }
   function syncLocationControls() {
@@ -602,7 +602,7 @@
   for (const key of ['region','environment']) $(key).addEventListener('change',() => { selectResults({[key]:$(key).value}); });
   $('sort').addEventListener('change',() => {
     const sort = $('sort').value;
-    if (sort === 'distance') { $('sort').value = state.sort; locateUser(); return; }
+    if (sort === 'distance') { syncControls(); locateUser(); return; }
     cancelLocation(); setLocationFeedback(''); selectResults({sort,preferredSort:sort});
   });
   $('nearby-search').addEventListener('click',() => {
