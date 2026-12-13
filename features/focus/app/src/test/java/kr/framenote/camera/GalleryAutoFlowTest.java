@@ -28,6 +28,11 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=33, qualifiers="ko-rKR-w320dp-h640dp")
 public class GalleryAutoFlowTest {
+    private static String photoUri(GridView grid, int index) {
+        // Thumbnail tags hold in-flight cancellation signals, not the selected item.
+        android.net.Uri uri = ReflectionHelpers.getField(grid.getAdapter().getItem(index), "uri");
+        return uri.toString();
+    }
     private static final String FIRST="content://focus.flow/photo-1";
     private static void importPhotos(FocusGalleryActivity gallery,int count) throws Exception {
         ClipData clip=ClipData.newRawUri("사진",Uri.parse(FIRST));
@@ -106,8 +111,7 @@ public class GalleryAutoFlowTest {
             button(gallery,"quickAction").performClick();
             Intent tone=next(gallery,"tone");
             assertFalse(tone.getBooleanExtra("batch",true));
-            View second=grid.getAdapter().getView(1,null,grid),first=grid.getAdapter().getView(0,null,grid);
-            String[] expected={(String)((ViewGroup)second).getChildAt(0).getTag(),(String)((ViewGroup)first).getChildAt(0).getTag()};
+            String[] expected={photoUri(grid,1),photoUri(grid,0)};
             assertEquals(Arrays.asList(expected),tone.getStringArrayListExtra("photos"));
             assertEquals(Arrays.asList(expected),batch.getStringArrayListExtra("photos"));
             button(gallery,"more").performClick();
@@ -126,8 +130,8 @@ public class GalleryAutoFlowTest {
             GridView grid=ReflectionHelpers.getField(gallery,"grid");
             gallery.onBackPressed();button(gallery,"selectButton").performClick();
             grid.performItemClick(null,1,1);grid.performItemClick(null,0,0);
-            String first=(String)((ViewGroup)grid.getAdapter().getView(1,null,grid)).getChildAt(0).getTag();
-            String second=(String)((ViewGroup)grid.getAdapter().getView(0,null,grid)).getChildAt(0).getTag();
+            String first=photoUri(grid,1);
+            String second=photoUri(grid,0);
             gallery.onNewIntent(new Intent().putExtra("section","AI편집"));
             assertNull(shadowOf(gallery).getNextStartedActivity());
             assertEquals("갤러리",button(gallery,"title").getText());

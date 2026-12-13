@@ -14,13 +14,16 @@ assert.ok(start>=0&&end>start,'old Park links redirect in the head before Agit s
 function redirected(source,script){
   let target=null;const url=new URL(source,'https://fixture.test');
   const location={href:url.href,origin:url.origin,replace:next=>{target=next;}};
-  const scope={URL,location};scope.window=scope;scope.parent=scope;
+  const history={state:null,replaceState(_state,_title,href){location.href=new URL(href,location.href).href;}};
+  const scope={URL,location,history};scope.window=scope;scope.parent=scope;
   vm.runInNewContext(script,scope);
   return target;
 }
 
 test('World bookmarks enter standalone Park before loading the large Agit application',()=>{
-  const code=world.slice(start+8,end);
+  const retire=world.indexOf('// Retire bookmarked administration URLs');
+  assert.ok(retire>=0&&retire<start,'retired administration links are cleared first');
+  const code=world.slice(retire,world.indexOf('</script>',retire))+'\n'+world.slice(start+8,end);
   for(const [src,dest] of [
     ['/world.html?place=park','/park/'],
     ['/world.html?tab=park&card=123&keep=memo','/park/?card=123&keep=memo'],
