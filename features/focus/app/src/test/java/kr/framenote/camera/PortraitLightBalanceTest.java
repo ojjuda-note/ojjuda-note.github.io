@@ -40,6 +40,14 @@ public class PortraitLightBalanceTest {
         for(int dy=-6;dy<=6;dy++)for(int dx=-6;dx<=6;dx++)frame.setPixel(x+dx,y+dy,color);
     }
 
+    @Test public void localizedStrongTintDoesNotOvercorrectWholeFace(){
+        int[] cool=meter(145,8), warm=meter(145,-12);
+        Arrays.fill(cool,0,15,Color.rgb(129,145,161));
+        Arrays.fill(warm,0,15,Color.rgb(161,145,129));
+        assertEquals(4,PortraitLightBalance.illumination(cool));
+        assertEquals(-6,PortraitLightBalance.illumination(warm));
+    }
+
     @Test public void adaptsTo120LightingCombinationsAndOnlyAdjustsTwoMeasuredControls(){
         NaturalFaceFinish.Plan plan=plan(face());
         Bitmap frame=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);

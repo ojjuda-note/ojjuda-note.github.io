@@ -168,7 +168,7 @@ export async function startPublicLanding() {
       const state = { ...window.history.state };
       const row = rows[opened];
       if (row) state.pajangPublicTaste = {
-        window: renderedWindow, question: row.prompt,
+        window: renderedWindow, question: row.prompt, seen: [...seen].map(i=>rows[i]?.prompt).filter(Boolean),
         answer: choices.querySelector('[data-pajang-answer][aria-pressed="true"]')?.dataset.pajangAnswer || ''
       };
       else delete state.pajangPublicTaste;
@@ -306,6 +306,9 @@ export async function startPublicLanding() {
       const index = saved?.window === renderedWindow
         ? rows.findIndex(row => row.prompt === saved.question) : -1;
       if (index >= 0) {
+        if(Array.isArray(saved.seen)) rows.forEach((row,i)=>{
+          if(saved.seen.includes(row.prompt))seen.add(i);
+        });
         openTaste(index, false);
         const answer = [...choices.querySelectorAll('[data-pajang-answer]')]
           .find(button => button.dataset.pajangAnswer === saved.answer);

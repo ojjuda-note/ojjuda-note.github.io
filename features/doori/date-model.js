@@ -827,6 +827,23 @@
     return {...course,theme:match?.id||'',title:match?.title||'동네 데이트',
       subtitle:match?'':'선택한 시간에 함께 들를 수 있는 가까운 장소예요.'};
   }
+  function expandPrevious(places,ids) {
+    const previous=new Set(ids);
+    if(!previous.size)return previous;
+    const keys=new Set();
+    for(const place of places)if(previous.has(place.id))for(const key of identityKeys(place))keys.add(key);
+    for(const place of places)if(usedPlace(place,keys))previous.add(place.id);
+    return previous;
+  }
+  function novelty(ids,previous,fixed) {
+    let fresh=0,total=0;
+    for(const id of ids) {
+      if(id===fixed)continue;
+      total++;
+      if(!previous.has(id))fresh++;
+    }
+    return {fresh,total,majority:fresh*2>total};
+  }
   function createCourses(places,rawOptions={}) {
     const options=normalizedOptions(rawOptions);
     options.previousStopIds=new Set(rawOptions.previousStopIds||[]);
@@ -904,8 +921,8 @@
         const visits=course.days.flatMap(day=>day.stops.filter(stop=>stop.kind!=='stay'));
         const ids=new Set(visits.map(stop=>stop.id));
         const signature=JSON.stringify([...ids].sort());
-        const fresh=visits.filter(stop=>!options.previousStopIds.has(stop.id)).length;
-        if(!fresh && options.previousStopIds.size) continue;
+        const {fresh,majority}=novelty(ids,options.previousStopIds,options.requiredPlaceId);
+        if(!majority && options.previousStopIds.size) continue;
         const dailyQuality=course.days.reduce((sum,day)=>sum+
           itineraryScore(day,theme.id,null,options.start)-(day.returnHub?.travelEstimateMinutes||0)*.10-
           (day.stops.some(stop=>stop.kind!=='stay')?0:24),0)/course.days.length;
@@ -1083,6 +1100,6 @@
     }
     return {course,changed:false,reason:'아직 보지 않은 후보 중 기존 시간과 동선에 맞는 다른 장소가 없어요.'};
   }
-  return Object.freeze({MAX_TRIP_DAYS,THEMES:themes.THEMES,ACTIVITY_OPTIONS:themes.ACTIVITY_OPTIONS,styleAdvice:themes.styleAdvice,arrivalHubs,suggestedThemes,normalizeData,createCourses,replaceStop,filterCandidates,availableOn,
+  return Object.freeze({expandPrevious,novelty,MAX_TRIP_DAYS,THEMES:themes.THEMES,ACTIVITY_OPTIONS:themes.ACTIVITY_OPTIONS,styleAdvice:themes.styleAdvice,arrivalHubs,suggestedThemes,normalizeData,createCourses,replaceStop,filterCandidates,availableOn,
     distanceKm,addDays,validDate,safeUrl,hasCoordinates,regionName,normalizeCity,timeMinutes,timeText,travelEstimate,transitAccess,parkingStatus,LIMITS});
 });
