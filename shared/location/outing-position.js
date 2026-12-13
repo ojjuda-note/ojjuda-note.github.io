@@ -122,7 +122,7 @@
     let fix;
     try{fix=await readFix(result);}
     catch(error){
-      if(interactive||!reuse||error?.code!=='timeout')throw error;
+      if(interactive||!reuse||!['timeout','unavailable'].includes(error?.code))throw error;
       // One more low-power attempt only while the same visitor still has permission.
       check();
       const sessionNow=await db.auth.getSession();
@@ -149,7 +149,7 @@
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:10000);
+    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:15000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
       return await Promise.race([measure(controller,interactive,force),new Promise((_,reject)=>{
@@ -175,6 +175,8 @@
     const code=error?.code;
     return code==='account'?'로그인 상태를 확인한 뒤 다시 시도해 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
+      code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
+      code==='unavailable'||code===2?'위치 신호를 받지 못했어요. 휴대폰 위치 기능을 켜고 다시 시도해 주세요.':
       code==='cancelled'?'위치 확인을 취소했어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.';
   }
   // Direct guest requests only. Managed accounts use the authorized reader above.

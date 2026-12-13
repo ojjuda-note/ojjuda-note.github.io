@@ -1060,7 +1060,10 @@
     // Store only the prompt choice; never store the user's coordinates.
     for (const name of ['localStorage', 'sessionStorage']) { try { window[name].setItem(LOCATION_CHOICE_KEY, value); return; } catch {} }
   }
+  let managedLocationController;
   function finishLocationRequest() {
+    managedLocationController?.abort();
+    managedLocationController = null;
     $('nearby').disabled = false; $('nearby').removeAttribute('aria-busy');
     $('nearby-label').textContent = nearbyOnly ? '거리순' : '내 주변';
   }
@@ -1108,7 +1111,7 @@
       showNearbyResults();
       return;
     }
-    if (openList && locationPermission?.state === 'granted' && $('nearby').hasAttribute('aria-busy')) {
+    if (openList && !managedLocationController && locationPermission?.state === 'granted' && $('nearby').hasAttribute('aria-busy')) {
       directLocationRequest = true;
       $('nearby').disabled = true;
       return;
@@ -1162,7 +1165,9 @@
       catch { failed({ code: 2 }); }
     };
     if (shared?.hasContext()) {
-      shared.read({interactive,force}).then(position => {
+      managedLocationController?.abort();
+      managedLocationController = new AbortController();
+      shared.read({interactive,force,signal:managedLocationController.signal}).then(position => {
         if (position) applyPosition(position);
         else if (interactive || locationPermission?.state === 'granted') requestDevicePosition();
         else failed({code:'prompt'});
