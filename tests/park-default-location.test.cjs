@@ -359,9 +359,10 @@ test('이미 허용한 회원은 저장 위치가 같은 지역이어도 최신 
   assert.equal(f.calls.position,1,'the refreshed fix is reused');
 });
 
-for(const sort of ['popular','nearby'])test('위치 측정 중 '+sort+' 전환은 한 번만 측정하고 같은 지역의 근처 목록을 보존한다',async t=>{
+for(const earlyPageShow of [false,true])for(const sort of ['popular','nearby'])
+test((earlyPageShow?'빠른 pageshow 이후 ':'')+'위치 측정 중 '+sort+' 전환은 한 번만 측정하고 같은 지역의 근처 목록을 보존한다',async t=>{
   const old=savedFix(60*60*1000);old.latitude+=0.001;
-  const f=await fixture(t,{permission:'granted',geo:'hold',storage:{[lastFixKey(member.user.id)]:JSON.stringify(old)}});
+  const f=await fixture(t,{earlyPageShow,permission:'granted',geo:'hold',storage:{[lastFixKey(member.user.id)]:JSON.stringify(old)}});
   assert.ok(await f.until(()=>f.calls.finish));
   f.doc.querySelector('[data-sort="'+sort+'"]').click();await f.settle();
   const requests=()=>f.calls.feeds.filter(({args})=>args.p_sort===sort);
