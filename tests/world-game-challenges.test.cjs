@@ -300,3 +300,43 @@ test('two member sessions can trade a weekly challenge and a rematch without sha
   const even=await player('member-first',reply,18,1);
   assert.match((await finish(even,18)).querySelector('.stack-duel').textContent,/동점/);
 });
+
+for(const grid of [3,4,5,6]){
+  test('mole shares and restores '+grid+'×'+grid+' without overwriting saved preference',async t=>{
+    const fixture=url=>{
+      const f=overlayFixture(t,{shareModule:true,url});
+      f.w.G2.mole=(...args)=>({gridSize:args.at(-1),update(){},draw(){}});
+      return f;
+    };
+    const first=fixture('https://ojjuda.kr/world.html?game=mole');
+    first.w.Al('mole');
+    first.w.document.querySelector('[data-g="mole-grid"][data-size="'+grid+'"]').click();
+    first.w.document.querySelector('[data-g="start"]').click();
+    assert.equal(first.w.R.game.gridSize,grid);
+    await first.w.S2(20);
+    first.w.document.querySelector('.game-result-share').click();
+    const link=first.shared[0].url;
+    assert.equal(new URL(link).searchParams.get('grid'),String(grid));
+    const second=fixture(link),w=second.w;
+    const pref='ojjuda.arcade.difficulty.v1:guest:mole',other=grid===3?4:3;
+    w.localStorage.setItem(pref,String(other));w.Al('mole');
+    assert.equal(w.R.moleGrid,grid);
+    assert.equal(w.localStorage.getItem(pref),String(other));
+    assert.match(w.document.querySelector('.mole-grid-label').textContent,/20점/);
+    w.document.querySelector('[data-g="start"]').click();
+    await w.S2(18);
+    assert.match(w.document.querySelector('.stack-duel').textContent,/친구 20점 · 3점 더 얻으면 역전/);
+    const alternate=fixture(link).w;alternate.Al('mole');
+    alternate.document.querySelector('[data-g="mole-grid"][data-size="'+other+'"]').click();
+    assert.match(alternate.document.querySelector('.mole-grid-label').textContent,/개인전/);
+    alternate.document.querySelector('[data-g="start"]').click();
+    await alternate.S2(30);
+    assert.equal(alternate.document.querySelector('.stack-duel'),null);
+  });
+}
+test('old, ambiguous and invalid grid links never set a mole opponent',t=>{
+  for(const suffix of ['','&grid=1','&grid=5&grid=5','&grid=5x','&grid=4&score=10']){
+    const {w}=overlayFixture(t,{shareModule:true,url:'https://ojjuda.kr/world.html?game=mole&challenge=1&score=9'+suffix});
+    assert.equal(w.OjjudaGameChallenges.moleTarget(),null);
+  }
+});

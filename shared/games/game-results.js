@@ -44,6 +44,7 @@
       + '" target="_blank" rel="noopener noreferrer">'
       + (all.length === 1 ? '이번 달 1~10위 · 내 순위' : (id === 'screw_box' ? '박스형' : '평면형') + ' 월간 순위') + '</a>').join('');
   }
+  const validGrid = value => [3,4,5,6].includes(value);
   const validScore = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1000000;
   const outcomeOf = value => own(TITLES, value) ? value : 'complete';
   const motionReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -86,7 +87,8 @@
     const encouragement = options.encouragement || '';
     return '<section class="game-result-card" data-game-result-card data-result-game="' + escape(game)
       + '" data-result-outcome="' + outcome + '" data-result-key="' + escape(options.key ?? '')
-      + '"' + (validScore(options.score) ? ' data-result-score="' + options.score + '"' : '')
+      + '"' + (options.game === 'mole' && validGrid(options.moleGrid) ? ' data-result-grid="' + options.moleGrid + '"' : '')
+      + (validScore(options.score) ? ' data-result-score="' + options.score + '"' : '')
       + ' role="group" aria-labelledby="' + id + '">'
       + '<div class="game-result-effects" aria-hidden="true"></div>'
       + '<div class="game-result-content"><div class="game-result-icon">' + icon(outcome) + '</div>'
@@ -275,9 +277,11 @@
     if ((game === 'mole' || game === 'stacker') && validScore(options.score)) {
       url.searchParams.set('challenge', '1'); url.searchParams.set('score', String(options.score));
     }
+    const grid = game === 'mole' && validGrid(options.moleGrid) && validScore(options.score) ? options.moleGrid : null;
+    if (grid) url.searchParams.set('grid', String(grid));
     const outcome = outcomeOf(options.outcome);
     const result = validScore(options.score) && meta.unit ? options.score.toLocaleString('ko-KR') + meta.unit : TITLES[outcome];
-    return { title: '오쭈다 · ' + meta.name, text: meta.name + ' · ' + result + '\n함께 도전해요!', url: url.href };
+    return { title: '오쭈다 · ' + meta.name, text: meta.name + (grid ? ' ' + grid + '×' + grid : '') + ' · ' + result + '\n함께 도전해요!', url: url.href };
   }
   function shared(game) { try { window.OjjudaGameChallenges?.recordShare?.(game); } catch {} }
   function manualCopy(card, data) {
@@ -293,7 +297,7 @@
     const card = button.closest('[data-game-result-card]');
     if (!card || button.disabled) return;
     const score = card.hasAttribute('data-result-score') ? Number(card.dataset.resultScore) : undefined;
-    const data = shareData({ game: card.dataset.resultGame, outcome: card.dataset.resultOutcome, score });
+    const data = shareData({ game: card.dataset.resultGame, outcome: card.dataset.resultOutcome, score, moleGrid: Number(card.dataset.resultGrid) });
     if (!data) return;
     button.disabled = true; button.setAttribute('aria-busy', 'true');
     const status = card.querySelector('.game-result-share-status'); status.textContent = '';
