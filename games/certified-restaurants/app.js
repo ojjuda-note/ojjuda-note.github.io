@@ -1053,6 +1053,7 @@
     } finally { clearTimeout(timeout); }
   }
   function setLocationStatus(message, chooseRegion = true, quiet = false) {
+    $('location-bar').querySelector('[data-phone-location]')?.remove();
     $('location-status').textContent = message;
     $('location-bar').hidden = !message;
     $('location-bar').classList.toggle('sr-only', quiet);
@@ -1110,7 +1111,7 @@
       return;
     }
     nearbyListPending = openList;
-    if (openList && hasRecentPosition(state.position) && (!locationPermission || locationPermission.state === 'granted')) {
+    if (openList && !window.OjjudaOutingPosition?.hasContext() && hasRecentPosition(state.position) && (!locationPermission || locationPermission.state === 'granted')) {
       showNearbyResults();
       return;
     }
@@ -1120,7 +1121,7 @@
       return;
     }
     directLocationRequest = interactive;
-    const force = interactive && locationExpired;
+    const force = interactive && (locationExpired || Boolean(state.position));
     const shared = window.OjjudaOutingPosition;
     if (!navigator.geolocation && !shared?.hasContext()) { nearbyListPending = false; if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
     if (!locationPermission && navigator.permissions?.query) {
@@ -1143,6 +1144,7 @@
       finishLocationRequest(); render(true);
       if (!reportFailure) { setLocationStatus(''); return; }
       setLocationStatus(state.position ? '최근 위치 기준이에요.' : shared?.message(error) || (error?.code === 1 ? '위치 권한이 꺼져 있어요.' : '위치를 확인하지 못했어요. 다시 시도해 주세요.'));
+      shared?.settingsLink?.($('location-bar'),error,()=>requestLocation({openList,centerMap}));
     };
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;

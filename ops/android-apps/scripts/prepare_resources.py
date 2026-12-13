@@ -63,6 +63,16 @@ AGIT_LOCATION_FEATURES = '''
   <uses-feature android:name="android.hardware.location.network" android:required="false" />
 '''
 AGIT_LOCATION_COMPONENTS = '''
+    <activity android:name="kr.ojjuda.agit.EnableLocationActivity" android:exported="true"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="ojjuda" android:host="agit-location" android:path="/enable" />
+      </intent-filter>
+    </activity>
     <activity android:name="kr.ojjuda.agit.location.LocationSharingActivity" android:exported="true"
         android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
         android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="둘이 위치 공유">

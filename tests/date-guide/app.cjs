@@ -431,7 +431,7 @@ test('nearby success binds distance order, badges and map bounds to the same sel
   assert.match(h.$('#map-note').textContent,/드라이브는 출발지/);
 });
 
-test('nearby from the map opens 25 distance-ranked results from the entire selection and reuses the granted fix',async t=>{
+test('nearby from the map opens 25 distance-ranked results from the entire selection and refreshes the granted fix once on manual entry',async t=>{
   const data=fixtureData();
   const ranked=Array.from({length:32},(_,i)=>place('point-'+String(i+1).padStart(2,'0'),{lat:ORIGIN.lat+(i+1)/1000,lng:ORIGIN.lng}));
   data[FILES[0]].places=[...ranked].reverse().concat([
@@ -445,8 +445,9 @@ test('nearby from the map opens 25 distance-ranked results from the entire selec
   await h.success();assert.equal(h.$('#results-layout').dataset.view,'map');
   assert.equal(h.$('#nearby-label').textContent,'내 주변');
   h.click('#nearby-search');await h.settle();
+  assert.equal(h.geoRequests.at(-1).force,true);await h.success();
   const ids=ranked.map(record=>record.id);
-  assert.equal(h.geoRequests.length,1);assert.equal(h.$('#results-layout').dataset.view,'map');
+  assert.equal(h.geoRequests.length,2);assert.equal(h.$('#results-layout').dataset.view,'map');
   assert.equal(h.$('#sort').value,'distance');assert.deepEqual(h.cards(),ids.slice(0,25));
   assert.equal(h.$('#page-summary').textContent,'전체 32곳 중 1–25곳 · 25곳씩 보기');
   assert.equal(h.all('.card-distance').length,25);assert.equal(h.$('#region').value,'서울');
@@ -456,9 +457,9 @@ test('nearby from the map opens 25 distance-ranked results from the entire selec
   h.click('#list-view');assert.equal(h.$('#map-panel').hidden,true);assert.deepEqual(h.cards(),ids.slice(25));
   h.click('#map-view');await h.settle();assert.equal(h.$('#map-panel').hidden,false);
   assert.deepEqual(h.cards(),ids.slice(25));assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'true');
-  h.click('#nearby-search');await h.settle();assert.equal(h.geoRequests.length,1);
+  h.click('#nearby-search');await h.settle();assert.equal(h.geoRequests.length,2);
   assert.deepEqual(h.cards(),ids.slice(0,25));assert.match(h.$('#result-count').textContent,/내 주변/);
-  h.click('#nearby-search');assert.equal(h.geoRequests.length,1);
+  h.click('#nearby-search');assert.equal(h.geoRequests.length,2);
   assert.equal(h.$('#nearby-search').getAttribute('aria-pressed'),'false');
   h.click('#page-next');assert.ok(h.cards().includes('unknown'));
   h.click('#map-view');await h.settle();assert.equal(h.$('#places-map').dataset.mappedTotal,'32');

@@ -787,6 +787,7 @@ function renderMapMarkers() {
 }
 
 function setLocationFeedback(message, { fallback = false, results = false } = {}) {
+  $('location-feedback').querySelector('[data-phone-location]')?.remove();
   $('location-feedback').hidden = !message;
   $('location-feedback-text').textContent = message;
   $('location-region').hidden = !fallback;
@@ -850,7 +851,7 @@ function locateUser(kind = 'map') {
     return;
   }
   const intent = {kind};
-  const force = kind !== 'passive' && locationExpired;
+  const force = kind !== 'passive' && (locationExpired || Boolean(state.position));
   void readLocationPermission();
   function fail(message) {
     // Do not present an expired or unconfirmed location as the current one.
@@ -961,6 +962,7 @@ function locateUser(kind = 'map') {
       if (settled) return;
       if (state.position && ['disabled','denied','account'].includes(error?.code)) clearPosition();
       finish(null, shared.message(error));
+      if(intent.kind!=='passive')shared.settingsLink?.($('location-feedback'),error,()=>locateUser(intent.kind));
     });
   } else requestDevicePosition();
 }
