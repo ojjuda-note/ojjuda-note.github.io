@@ -10,7 +10,14 @@ function fixtureBoot(){
  const state=window.messageFixture={A,B,C,calls:[],seen:new Set(),requests:new Map(),offlineAfterSend:false,blocked:false,pause:false,pending:null,items:[
   {id:id(1),app:'agit',sender_id:B,recipient_id:A,body:'오늘도 반가워! 같이 게임할까?',created_at:'2026-10-20T10:01:00Z'},
   {id:id(2),app:'agit',sender_id:A,recipient_id:B,body:'좋아! 잠깐만 기다려 줘.',created_at:'2026-10-20T10:02:00Z'}
- ],legacyItems:[{id:id(9),app:'legacy',sender_id:B,recipient_id:A,body:'이전에 공통으로 보관한 쪽지',created_at:'2026-10-01T10:01:00Z'}],async account(next){D.user=next?{id:next}:null;D.isAdmin=next===A;for(const cb of authListeners)cb('SIGNED_IN',next?{user:{id:next}}:null);},admin(){D.isAdmin=true;g.tab='admin';L.area='content';L.tab='messages';H();},back:()=>worldNavigation.back(),open:()=>worldFriendMessages.open(B),render:H};
+ ],legacyItems:[{id:id(9),app:'legacy',sender_id:B,recipient_id:A,body:'이전에 공통으로 보관한 쪽지',created_at:'2026-10-01T10:01:00Z'}],async account(next){D.user=next?{id:next}:null;D.isAdmin=next===A;for(const cb of authListeners)cb('SIGNED_IN',next?{user:{id:next}}:null);},admin(){
+   // The admin viewer now mounts outside the member navigation.
+   D.isAdmin=true;
+   document.querySelector('#app').style.display='none';
+   const container=document.body.appendChild(document.createElement('main'));
+   this.backToMember=()=>{container.hidden=true;document.querySelector('#app').style.removeProperty('display');};
+   window.OjjudaAdminFriendMessages.mount({container,client:S,getAdminId:()=>D.isAdmin?D.user?.id:null});
+ },back:()=>worldNavigation.back(),open:()=>worldFriendMessages.open(B),render:H};
  const notes=()=>state.items.filter(m=>m.recipient_id===D.user?.id).map(m=>({id:'world:message:'+m.id,kind:'world_message',source:'world',origin_app:'agit',target_type:'message',target_id:m.id,created_at:m.created_at,read_at:state.seen.has(m.id)?m.created_at:null}));
  S={schema(){return this;},auth:{onAuthStateChange(cb){authListeners.push(cb);return {data:{subscription:{unsubscribe(){const index=authListeners.indexOf(cb);if(index>=0)authListeners.splice(index,1);}}}};}},async rpc(name,args={}){
   state.calls.push({name,args});
@@ -99,7 +106,7 @@ world=world.slice(0,boot)+'('+fixtureBoot.toString()+')();\n'+world.slice(world.
  await page.setViewportSize({width:1280,height:950});await page.screenshot({path:path.join(proof,'admin-notes-desktop.png'),fullPage:true});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await page.getByRole('button',{name:'휴지통으로 이동',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('.afm-card').length===0);assert.equal(await page.evaluate(()=>messageFixture.calls.filter(c=>c.name==='admin_trash_friend_message').length),1);
- await page.evaluate(()=>messageFixture.open());await page.waitForFunction(()=>document.querySelector('.fm-input').disabled===false);await page.locator('.fm-input').fill('계정이 바뀌면 없어질 내용');await page.evaluate(()=>messageFixture.pause=true);await page.locator('.fm-send').click();await page.waitForFunction(()=>!!messageFixture.pending);
+ await page.evaluate(()=>{messageFixture.backToMember();messageFixture.open();});await page.waitForFunction(()=>document.querySelector('.fm-input').disabled===false);await page.locator('.fm-input').fill('계정이 바뀌면 없어질 내용');await page.evaluate(()=>messageFixture.pause=true);await page.locator('.fm-send').click();await page.waitForFunction(()=>!!messageFixture.pending);
  await page.evaluate(()=>messageFixture.account(messageFixture.C));await page.locator('.fm-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('.fm-input').inputValue(),'');assert.equal(await page.locator('.afm-card').count(),0);
  await page.evaluate(()=>messageFixture.pending({data:{ok:true}}));assert.equal(await page.locator('.fm-dialog').isVisible(),false,'late send response cannot reopen another account');
  assert.deepEqual(errors,[]);await context.close();console.log('PASS: friend entry, send/reply, notification anchor, Back, redraw draft, retry idempotence, blocked history, admin search/pages/XSS, account-switch isolation and mobile/desktop layout');
