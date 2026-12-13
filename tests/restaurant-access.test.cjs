@@ -25,8 +25,8 @@ const parentPage = `<!doctype html><meta charset="utf-8"><meta name="viewport" c
   OjjudaRestaurantGuide.open({owner:user.id,fromTogether:true});
 </script>`;
 
-async function setup(t, width, {android=false, noControl=false}={}) {
-  // Intercept all network requests, including the production hostname used by the Android intent.
+async function setup(t, width, {android=false}={}) {
+  // Intercept all network requests, including the Android app hostname.
   const fixtureOrigin = android ? 'https://ojjuda.kr' : origin;
   const browser = await chromium.launch({headless:true});
   t.after(() => browser.close());
@@ -34,7 +34,6 @@ async function setup(t, width, {android=false, noControl=false}={}) {
     ...(android ? {userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/158.0.0.0 Mobile Safari/537.36'} : {}),
     geolocation:{latitude:36.35,longitude:127.43,accuracy:20}});
   await context.grantPermissions([], {origin:fixtureOrigin});
-  if(noControl)await context.addInitScript(()=>{delete window.HTMLGeolocationElement;});
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];
@@ -54,25 +53,21 @@ async function setup(t, width, {android=false, noControl=false}={}) {
   return {frame,page,context,dialog:frame.locator('.restaurant-location-access')};
 }
 
-for (const noControl of [false,true]) test('Android location fallback stays visible with '+(noControl?'no':'an unresponsive')+' native control', async t=>{
-  const {page,frame,dialog}=await setup(t,313,{android:true,noControl});
+for (const version of ['1','2']) test('Android '+version+' keeps recovery in Agit', async t=>{
+  const {page,frame,dialog}=await setup(t,313,{android:true});
+  await page.evaluate(v=>sessionStorage.setItem('ojjuda:agit:settings-link',v),version);
   await frame.locator('#map-expand').tap();
   await frame.locator('#map-locate-direct').tap();
-  const link=dialog.getByText('Chrome에서 맛집 열기');
-  await link.waitFor({state:'visible'});
-  if(noControl) assert.equal(await dialog.locator('geolocation').count(),0);
-  assert.doesNotMatch(await dialog.innerText(),/아래에서/);
-  const box=await link.boundingBox();
+  await dialog.waitFor({state:'visible'});
+  assert.equal(await dialog.locator('geolocation, .restaurant-open-browser').count(),0);
+  assert.doesNotMatch(await dialog.innerText(),/아래에서|Chrome/);
+  if(version==='1') assert.match(await dialog.innerText(),/업데이트/);
+  else assert.equal(await dialog.locator('[data-phone-location]').getAttribute('href'),
+    'intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end');
+  const box=await dialog.getByText('다시 시도').boundingBox();
   assert.ok(box.height>=44 && box.x>=0 && box.x+box.width<=313 && box.y+box.height<=760);
-  const dest=await link.getAttribute('href');
-  assert.match(dest,/^intent:\/\/ojjuda\.kr\/games\/certified-restaurants\/\?location-help=1#Intent;scheme=https;package=com\.android\.chrome;/);
-  const fallback=decodeURIComponent(dest.split('S.browser_fallback_url=')[1].split(';')[0]);
-  assert.equal(fallback,'https://ojjuda.kr/games/certified-restaurants/?location-help=1');
-  await page.goto(fallback);
-  await page.locator('.restaurant-location-hint').waitFor({state:'visible'});
-  await page.locator('#nearby').tap();
-  assert.equal(await page.locator('.restaurant-location-hint').count(),0);
-  assert.equal(await page.locator('.restaurant-open-browser').count(),0);
+  await dialog.getByText('닫기').tap();
+  assert.equal(page.url(),'https://ojjuda.kr/');
 });
 
 for(const [width, control] of [[313,'#map-locate-direct'],[690,'#nearby']]){
@@ -83,15 +78,7 @@ for(const [width, control] of [[313,'#map-locate-direct'],[690,'#nearby']]){
     await frame.locator(control).tap();
     await dialog.waitFor({state:'visible'});
     assert.equal(await frame.locator('.distance').count(), 0);
-    if(await dialog.evaluate(()=> 'HTMLGeolocationElement' in window)){
-      const grant=dialog.locator('geolocation');
-      await grant.waitFor({state:'visible'});
-      const inView = await grant.evaluate(el=>{
-        const r=el.getBoundingClientRect();
-        return r.width>0 && r.height>0 && r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth;
-      });
-      assert.ok(inView);
-    }
+    assert.equal(await dialog.locator('geolocation').count(),0);
     await context.grantPermissions(['geolocation'], {origin});
     await dialog.waitFor({state:'detached'});
     await frame.locator('.distance').first().waitFor({state:'attached'});
