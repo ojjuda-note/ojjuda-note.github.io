@@ -14,7 +14,9 @@
     const raw = params.get('score'), score = Number(raw);
     const challenge = params.getAll('challenge').length === 1 && params.get('challenge') === '1'
       && params.getAll('score').length === 1 && /^\d{1,7}$/.test(raw || '') && count(score);
-    return { game, challenge, score: challenge ? score : null };
+    const grid = params.get('grid');
+    const moleGrid = game === 'mole' && challenge && params.getAll('grid').length === 1 && /^[3-6]$/.test(grid) ? Number(grid) : null;
+    return { game, challenge, moleGrid, score: challenge ? score : null };
   })();
   let client, notify = () => {}, flushing = false, retryTimer, retryAfter = 0, clockOffset = 0;
   const pending = new Map(), active = new Set();
@@ -168,5 +170,5 @@
   addEventListener('online', () => { retryAfter = 0; void flush(); });
   addEventListener('pageshow', () => void flush());
   document.addEventListener('visibilitychange', () => void flush());
-  window.OjjudaGameChallenges = Object.freeze({ configure, requestedGame: () => incoming?.game || null, onOpen, onStart, complete, recordShare, resultMarkup });
+  window.OjjudaGameChallenges = Object.freeze({ configure, moleTarget: () => incoming?.moleGrid ? {grid:incoming.moleGrid,score:incoming.score} : null, requestedGame: () => incoming?.game || null, onOpen, onStart, complete, recordShare, resultMarkup });
 })();

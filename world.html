@@ -328,12 +328,12 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261213-stacker-duel1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261213-mole-duel1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
-<script src="/shared/games/game-challenges.js?v=20261110-admin-record-free1" defer></script>
+<script src="/shared/games/game-challenges.js?v=20261213-mole-duel1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1" media="print" onload="this.media='all'">
-<script src="/shared/games/game-results.js?v=20261204-arcade-retirement1" defer></script>
+<script src="/shared/games/game-results.js?v=20261213-mole-duel1" defer></script>
 <style>
 #world-group-tab {display:block; flex:1 1 0; width:100%; min-height:0; overflow:auto; border:0}
 #world-group-tab[hidden] {display:none}
@@ -2179,6 +2179,10 @@ if(R.id==="mole"&&o==="mole-grid"){
  if(R.running||R.loading||!R.ov.contains(e))return;
  const size=Number(e.dataset.size);if(![3,4,5,6].includes(size))return;
  R.moleGrid=size;
+ if(R.moleTarget){
+  const label=R.ov.querySelector('.mole-grid-label');
+  if(label)label.textContent=size===R.moleTarget.grid?'친구 '+size+'×'+size+' · '+R.moleTarget.score+'점':'다른 크기 · 개인전';
+ }
  arcadeDifficultySave('mole',String(size),['3','4','5','6']);
  R.ov.querySelectorAll('[data-g="mole-grid"]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.size)===size)));
  D2();return;
@@ -2388,10 +2392,13 @@ async function chooseScrewStage(stage){
  }finally{if(R===session)session.stageChanging=false;}
 }
 function B2(){
- const t=_r[R.id];if(R.id==='mole'&&!R.moleGrid)R.moleGrid=Number(arcadeDifficultyRead('mole',['3','4','5','6'],'3'));if(R.id==='breakout'){R.breakoutStage=undefined;R.breakoutBaseStage=undefined;}D2();Ja(0);
+ const t=_r[R.id];if(R.id==='mole'&&!R.moleGrid){
+  try{R.moleTarget=window.OjjudaGameChallenges?.moleTarget?.();}catch{}
+  R.moleGrid=R.moleTarget?.grid||Number(arcadeDifficultyRead('mole',['3','4','5','6'],'3'));
+ }if(R.id==='breakout'){R.breakoutStage=undefined;R.breakoutBaseStage=undefined;}D2();Ja(0);
  if(R.id==='screw'&&window.OjjudaScrewLoader){R.ov.dataset.screwMode='choose';R.ov.querySelector('.gt').textContent='🔩 나사 풀기';R.ov.querySelector('[data-g=screw-stages]').hidden=true;R.screwWasRunning=false;ti(window.OjjudaScrewLoader.menuHTML());return;}
  const hint={mole:'5초마다 1개씩 늘어 최대 6개!<br>고득점 두더지일수록 빠르고, 함정은 두 번째에 게임오버',runner:'JUMP 2단 점프 · SLIDE 회피. 마지막 하트를 잃으면 콤보 보너스를 뺀 점수가 기록돼요.',stacker:'눌러서 블록 멈추기',breakout:'좌우로 움직여 판 조종'};
- const moleChoice=R.id==='mole'?'<div class="mole-grid-picker" role="group" aria-label="두더지 구멍 수 선택"><span class="mole-grid-label">구멍 수 선택</span><div class="mole-grid-choices">'+[3,4,5,6].map(size=>`<button type="button" class="mole-grid-choice" data-g="mole-grid" data-size="${size}" aria-pressed="${(R.moleGrid||3)===size}">${size}×${size}</button>`).join('')+'</div></div>':'';
+ const moleChoice=R.id==='mole'?'<div class="mole-grid-picker" role="group" aria-label="두더지 구멍 수 선택"><span class="mole-grid-label">'+(R.moleTarget?'친구 '+R.moleTarget.grid+'×'+R.moleTarget.grid+' · '+R.moleTarget.score+'점':'구멍 수 선택')+'</span><div class="mole-grid-choices">'+[3,4,5,6].map(size=>`<button type="button" class="mole-grid-choice" data-g="mole-grid" data-size="${size}" aria-pressed="${(R.moleGrid||3)===size}">${size}×${size}</button>`).join('')+'</div></div>':'';
  ti(`<div class="gcard game-entry ${R.id==='mole'?'mole-card':R.id==='runner'?'runner-card':''}" data-entry-key="${R.id}"><div class="ge-icon" aria-hidden="true">${t.emoji}</div><h3 class="ge-title">${t.name}</h3><span class="ge-hint">${hint[R.id]||''}</span>${moleChoice}<button class="btn pri ge-primary" data-g="start">시작하기</button><details class="ge-more"><summary>조작 설정</summary>${window.OjjudaGameControls?.markup(R.id)||''}</details></div>`);
 }
 async function nf(){if(R)try{const session=R,game=R.game,owner=worldRewardOwner();let t=R.id==="screw"?(R.screwMode==="flat"?"screw_flat":"screw_box"):R.id,e=await ef(t),o=R===session&&R.game===game&&owner===worldRewardOwner()&&R.ov.querySelector("#grank");if(!o)return;o.innerHTML="<h4>오늘의 랭킹</h4>"+(e.length?`<ol>${e.slice(0,5).map(r=>`<li${r.me?' class="me"':""}><span>${w(r.nick)}</span><b>${t==="mole"?((record)=>record?`${record.grid}×${record.grid} · ${window.OjjudaScoreFormat?.(record.points)??record.points}점`:"—")(window.OjjudaMoleRanking?.rankingRecord(r.score)):r.score}</b></li>`).join("")}</ol>`:'<p class="note">오늘 등록된 기록이 없어요. 첫 기록을 남겨 보세요.</p>')}catch(t){console.error(t)}}// A long screw run can span many stages. Keep earned records when advancing,
@@ -2604,15 +2611,17 @@ async function S2(score,detail={}){
  try{
   if(['mole','stacker'].includes(id)){
    const challenge=window.OjjudaGameChallenges?.complete?.(id,score);
+   if(id==='mole'&&session.moleTarget&&session.moleTarget.grid===game.gridSize)rival=session.moleTarget.score;
    if(id==='stacker')rival=challenge?.target??window.OjjudaStackWeek?.targetFor?.(session.owner);
   }
  }catch{}
+ const duelUnit=id==='mole'?'점':'층';
  const duel=Number.isSafeInteger(rival)&&rival>=0&&Number.isSafeInteger(score)
-  ? '<p class="stack-duel">친구 '+rival+'층 · '+(score===rival?'동점!':score>rival?(score-rival)+'층 앞섰어요!':(rival-score+1)+'층 더 쌓으면 역전!')+'</p>' : '';
+  ? '<p class="stack-duel">친구 '+rival+duelUnit+' · '+(score===rival?'동점!':score>rival?(score-rival)+duelUnit+' 앞섰어요!':(rival-score+1)+(id==='mole'?'점 더 얻으면 역전!':'층 더 쌓으면 역전!'))+'</p>' : '';
  const stageActions=id==='breakout'?breakoutStagePicker(game.stage):id==='screw'&&Number.isInteger(game.stage)?screwStagePicker():'';
  const guestScore=scoreOnly&&!isAgitMember();
  const actions=stageActions+arcadeResultNavigation(game,guestScore);
- const base={game:recordKey,...(id==='mole'&&detail.reason==='traps'?{title:'함정 두 번! 게임오버'}:{}),showRankings:!guestScore,outcome:scoreOnly?'score':detail.outcome||(id==='breakout'&&(game.stageCleared||game.resultTitle)?'success':'failure'),metric:id==='mole'?`${moleGrid}×${moleGrid} · ${score}점`:game.stage?`${game.stage}단계 · ${score}${unit}`:`${score}${unit}`,score,actions};
+ const base={game:recordKey,moleGrid,...(id==='mole'&&detail.reason==='traps'?{title:'함정 두 번! 게임오버'}:{}),showRankings:!guestScore,outcome:scoreOnly?'score':detail.outcome||(id==='breakout'&&(game.stageCleared||game.resultTitle)?'success':'failure'),metric:id==='mole'?`${moleGrid}×${moleGrid} · ${score}점`:game.stage?`${game.stage}단계 · ${score}${unit}`:`${score}${unit}`,score,actions};
  const render=(result,status='')=>{
   if(!current())return;
   const options={...base,...result,key:worldGameResultKey(game,'end:'+((result||{}).outcome||base.outcome))};

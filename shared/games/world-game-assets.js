@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261213-stacker-duel1'
+ const revision='20261213-mole-duel1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -39,7 +39,7 @@
   tour:'1.10.3',
   ttang:'1.11.2',
   photo_ttang:'1.10.5',
-  mole:'1.14.1',
+  mole:'1.15.0',
   ant:'1.3.0',
   runner:'3.8.4',
   stacker:'1.11.0',
