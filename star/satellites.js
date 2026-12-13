@@ -10,14 +10,20 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  const status=byId('satelliteStatus'),list=byId('satelliteList'),retry=byId('retrySatellites');
  const search=byId('satelliteSearch'),skyTab=byId('satelliteSkyTab'),allTab=byId('satelliteAllTab');
  const pager=byId('satellitePages'),previous=byId('satellitePrevious'),next=byId('satelliteNext');
- let worker,enabled=false,marks=[],tracked=null,scope='sky',page=0,revision=0,rowKey='',failed=false;
+ const preference='ojjuda.sky.show-satellites';
+ let worker,enabled=true,marks=[],tracked=null,scope='sky',page=0,revision=0,rowKey='',failed=false;
 
+ try{enabled=localStorage.getItem(preference)!=='false';}catch{}
+ function setEnabled(value){
+  enabled=value;layer.checked=value;picker.classList.toggle('on',value);
+ }
+ setEnabled(enabled);
  function query(){
   skyTab.setAttribute('aria-pressed',String(scope==='sky'));
   allTab.setAttribute('aria-pressed',String(scope==='all'));
   worker?.postMessage({type:'query',scope,query:search.value.trim(),page,revision:++revision});
  }
- function showList(data){
+ function showList(data,loading=false){
   if(!data||data.revision!==revision||!dialog.open)return;
   page=data.page;
   const key=data.items.map(row=>row[0]).join('/');
@@ -38,7 +44,7 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
    const angle=valid?bearing(az)+' · '+Math.round(alt)+'°':'현재 위치 자료 없음';
    display(row.lastElementChild,angle);row.lastElementChild.classList.toggle('sat-up',valid&&alt>=0);
   });
-  const empty=byId('satelliteEmpty');empty.hidden=Boolean(data.count)||failed&&!search.value;
+  const empty=byId('satelliteEmpty');empty.hidden=Boolean(data.count)||loading||failed&&!search.value;
   display(empty,search.value?'검색 결과가 없어요. 이름이나 번호를 바꿔 보세요.':scope==='sky'?'지평선 위에 있는 위성이 없어요.':'표시할 위성이 없어요.');
   pager.hidden=data.pages<2;
   display(byId('satellitePageNumber'),number(page+1)+' / '+number(data.pages));
@@ -53,12 +59,12 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
   marks=m.sky.map(([id,name,az,alt,featured])=>({id,name,az,alt,featured,local:altaz(az,alt),satellite:true}));
   failed=(!m.activeCount||!m.validCount)&&!m.busy;
   const where=place.live?'현재 위치':'서울 기준';
-  const catalog=m.activeCount?'공개 운용 위성 '+number(m.activeCount)+'개':m.busy?'전체 목록을 불러오는 중…':'전체 목록을 불러오지 못했어요.';
+  const catalog=m.activeCount?'공개 운용 위성 '+number(m.activeCount)+'개':m.validCount?'주요 위성 '+number(m.validCount)+'개':m.busy?'위성 위치를 계산하는 중…':'최신 궤도 자료를 불러오지 못했어요.';
   display(status,catalog+(m.validCount?' · '+where+' 지평선 위 '+number(m.sky.length)+'개':m.activeCount&&!m.busy?' · 최신 위치 자료가 필요해요.':''));
   const other=byId('satelliteExtra'),extras=m.count-m.activeCount;
-  other.hidden=!m.activeCount||extras<=0;
-  display(other,'기존 관측 위성 '+number(extras)+'개도 포함');
-  retry.hidden=!failed;showList(m.list);
+  other.hidden=!m.validCount||Boolean(m.activeCount&&!extras);
+  display(other,m.activeCount?'주요 위성 '+number(extras)+'개 추가':m.busy?'전체 목록을 불러오는 중…':'전체 목록을 받지 못해 주요 위성만 표시해요.');
+  retry.hidden=!failed;showList(m.list,m.busy&&!m.validCount);
   if(!m.count)byId('satelliteEmpty').hidden=true;
   if(tracked!==null&&m.selected===tracked&&!m.focus)onRemove();
   redraw(m.focus);
@@ -67,10 +73,13 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
   if(!enabled||!isActive())return;
   if(!worker){
    try{
-    worker=new Worker(new URL('./satellite-worker.js',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./satellite-worker.js?v=20261214-sat1',import.meta.url),{type:'module'});
     worker.onmessage=handle;
-    worker.onerror=()=>{
+    worker.onerror=event=>{
+     if(event.currentTarget!==worker)return;
      worker?.terminate();worker=null;marks=[];failed=true;
+     list.replaceChildren();rowKey='';pager.hidden=true;byId('satelliteExtra').hidden=true;
+     byId('satelliteMatches').textContent='';onRemove();
      display(status,'위성 목록을 불러오지 못했어요.');retry.hidden=false;redraw(null);
     };
    }catch{display(status,'위성 목록을 불러오지 못했어요.');retry.hidden=false;return;}
@@ -81,7 +90,9 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  }
  function open(){
   if(!dialog.open)dialog.showModal();
-  enabled=true;layer.checked=true;picker.classList.add('on');start();
+  setEnabled(true);
+  try{localStorage.setItem(preference,'true');}catch{}
+  start();
  }
  function setScope(value){scope=value;page=0;list.scrollTop=0;query();}
  skyTab.onclick=()=>setScope('sky');allTab.onclick=()=>setScope('all');
@@ -96,8 +107,10 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
  dialog.addEventListener('close',()=>worker?.postMessage({type:'finder',open:false}));
  layer.onchange=()=>{
   if(layer.checked){open();return;}
-  enabled=false;picker.classList.remove('on');dialog.close();worker?.terminate();worker=null;
-  marks=[];tracked=null;page=0;list.replaceChildren();rowKey='';
+  setEnabled(false);
+  try{localStorage.setItem(preference,'false');}catch{}
+  dialog.close();worker?.terminate();worker=null;
+  marks=[];tracked=null;page=0;list.replaceChildren();rowKey='';search.value='';scope='sky';
   onRemove();redraw(null);
  };
  retry.onclick=()=>{retry.hidden=true;if(!worker)start();else worker.postMessage({type:'retry'});};
