@@ -1,10 +1,9 @@
-// Only the launcher participates in Agit's outer tab order. Rooms own their gestures.
+// Keep map drags and form controls independent of hub swipes.
 (() => {
   'use strict';
-  const blocked = () => !document.body.classList.contains('doori-dial-mode') ||
-    !!document.querySelector('#sheet:not([hidden]), .doori-launcher-opening, dialog[open]');
+  const blocked = () => !!document.querySelector('dialog[open]');
   window.OjjudaWorldNavigation?.installTabSwipes({
-    surfaceSelector:'#page', zoneSelector:'#page, #app > header',
+    surfaceSelector:'main', zoneSelector:'header, .tools, .results',
     currentTab:()=>'together', tabs:['arcade','together','my'],
     changeTab(tab) {
       const url = new URL('/world.html', location.href);
