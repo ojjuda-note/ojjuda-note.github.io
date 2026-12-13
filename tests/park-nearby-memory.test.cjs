@@ -104,14 +104,17 @@ test('a fix older than a day is never shown; the park asks again by itself', asy
 });
 
 test('a slow phone fix from another area replaces the stored fix', async t => {
+  let finish;
+  const pending = new Promise(resolve => {finish = resolve;});
   const f = await fixture(t, {
     permission:'granted',
     repair:stored(37.7519, 128.8761, 3 * hour),
     // The phone answers later, after 근처 already opened on the stored fix.
-    nextFix:() => new Promise(resolve => setTimeout(() => resolve(
-      {latitude:36.3501,longitude:127.4311,accuracy:25,capturedAt:Date.now()}), 120))
+    nextFix:() => pending
   });
   f.openNearby();await f.settle();
+  assert.deepEqual(f.nearbyFeeds().map(({args}) => args.p_lat), [37.7519]);
+  finish({latitude:36.3501,longitude:127.4311,accuracy:25,capturedAt:Date.now()});
   assert.equal(f.confirmButtons().includes('위치 확인'), false);
   const moved = await f.until(() => f.nearbyFeeds().some(({args}) => args.p_lat === 36.3501));
   assert.ok(moved, 'the feed is reloaded for the current area');
@@ -119,14 +122,18 @@ test('a slow phone fix from another area replaces the stored fix', async t => {
 });
 
 test('a quiet re-check that stays in the same area does not reload the feed', async t => {
+  let finish;
+  const pending = new Promise(resolve => {finish = resolve;});
   const f = await fixture(t, {
     permission:'granted',
     repair:stored(36.3501, 127.4311, 3 * hour),
-    nextFix:() => new Promise(resolve => setTimeout(() => resolve(
-      {latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()}), 120))
+    nextFix:() => pending
   });
   f.openNearby();await f.settle();
-  await f.settle(40);
+  assert.deepEqual(f.nearbyFeeds().map(({args}) => args.p_lat), [36.3501]);
+  finish({latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()});
+  assert.ok(await f.until(() => f.doc.querySelector('#park-distance-status span')?.textContent === '현재 위치 기준'));
+  await f.settle();
   assert.ok(f.calls.position >= 1, 'the stored fix is still compared with the phone');
   assert.equal(f.nearbyFeeds().filter(({args}) => args.p_lat === 36.352).length, 0);
   assert.match(f.banner(), /최근 확인한 위치 기준 · 반경 30km/);

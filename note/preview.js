@@ -82,6 +82,16 @@ let eventHadPhoto = false, eventPhotoRemove = false, eventCurrentPhotoUrl = null
 let eventMap = null;
 let composerMapFetchRun = 0, composerMapTimer = null;
 let feedPages = 0, backgroundLocating = false, feedDeferred = false;
+// Page visibility and the first feed paint can both await the same GPS fix.
+// Apply it once, keeping the nearby list in place if the area didn't change.
+function applyAutomaticFeedFix(position, epoch) {
+  if (epoch !== identityEpoch || !positionIsFresh(position) || !locationIsEnabled()
+      || !parkViewVisible() || positionIsFresh(nearbyPosition)) return;
+  const sameArea = feedSort === 'nearby' && nearbyPosition && positionMeters(nearbyPosition, position) < 2000;
+  nearbyPosition = position;
+  updateParkDistanceStatus();
+  if (!sameArea) quietLocatedReload();
+}
 function quietLocatedReload(tries = 0) {   // 허용된 위치가 늦게 도착해도 현재 첫 페이지를 갱신해요(근처 포함)
   if (!parkViewVisible() || !nearbyPosition || feedMode !== 'all' || feedTerm || feedPages > 1 || !detail.hidden) return;
   if (feedLoading) { if (tries < 20) setTimeout(() => quietLocatedReload(tries + 1), 300); return; }
@@ -1701,16 +1711,8 @@ async function loadFeed(more = false, quiet = false) {
     const locateAfterPaint = () => {
       if (locationEpoch !== identityEpoch || !locationIsEnabled() || !parkViewVisible()
           || feedMode !== 'all' || feedTerm || feedPages > 1 || !detail.hidden || positionIsFresh(nearbyPosition)) return release();
-      void automaticParkFix().then(grantedPosition => {
-        if (locationEpoch !== identityEpoch || !positionIsFresh(grantedPosition) || !locationIsEnabled()
-            || !parkViewVisible() || positionIsFresh(nearbyPosition)) return;
-        // Preserve the existing nearby page when the area did not change, but
-        // keep the fresh fix for details and the next 최신·인기 request.
-        const sameArea = feedSort === 'nearby' && nearbyPosition && positionMeters(nearbyPosition, grantedPosition) < 2000;
-        nearbyPosition = grantedPosition;
-        updateParkDistanceStatus();
-        if (!sameArea) quietLocatedReload();
-      }).catch(() => {}).finally(release);
+      void automaticParkFix().then(position => applyAutomaticFeedFix(position, locationEpoch))
+        .catch(() => {}).finally(release);
     };
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => requestAnimationFrame(locateAfterPaint));
@@ -4847,10 +4849,10 @@ function syncParkActivity(){
     // 백그라운드로 가서 중단된 측위가 있거나, 공원 화면으로 다시 돌아오면 위치를
     // 끄지 않은 회원의 위치를 다시 한 번 잡아요(한 회원당 한 번, 거절 뒤에는 안 함).
     const epoch=identityEpoch;resumeFixEpoch=null;
-    if(!nearbyPosition&&detail.hidden&&backdrop.hidden)
-      void automaticParkFix().then(position=>{
-        if(position&&epoch===identityEpoch&&parkViewVisible()){nearbyPosition=position;quietLocatedReload();}
-      });
+    // A linked card is opened on the next turn after sign-in. Until then the
+    // feed is visible but must not start its own permission prompt.
+    if(!nearbyPosition&&detail.hidden&&backdrop.hidden&&!validCardId(initialCardId))
+      void automaticParkFix().then(position => applyAutomaticFeedFix(position, epoch));
   }
 }
 document.addEventListener('visibilitychange',syncParkActivity);
