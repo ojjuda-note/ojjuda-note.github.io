@@ -16,7 +16,8 @@ export function aircraftLayer({place,isActive,onPick,onChange,onRemove,redraw}){
  const button=$('aircraftPicker'),dialog=$('aircraftFinder'),toggle=$('aircraftLayer'),list=$('aircraftList');
  const status=$('aircraftStatus'),empty=$('aircraftEmpty'),retry=$('retryAircraft'),search=$('aircraftSearch');
  const glyph=new Path2D(icon),routes=new Map();
- let enabled=false,timer,pending,routeRequest,tracked=null,area='',next=0,limitedUntil=0,failures=0;
+ const preference='ojjuda.sky.show-aircraft';
+ let enabled=true,timer,pending,routeRequest,tracked=null,area='',next=0,limitedUntil=0,failures=0;
  let rows=[],marks=[],state='loading',keys='',snapshot=0;
 
  async function lookupRoute(o){
@@ -145,13 +146,22 @@ export function aircraftLayer({place,isActive,onPick,onChange,onRemove,redraw}){
   if(!timer)timer=setInterval(step,1000);
   step();
  }
+ function setEnabled(value){
+  enabled=value;toggle.checked=value;button.classList.toggle('on',value);
+  dialog.toggleAttribute('data-off',!value);
+  if(!value){show(status,'지도에서 비행기를 숨겼어요.');show($('aircraftTime'),'');}
+ }
+ try{enabled=localStorage.getItem(preference)!=='false';}catch{}
+ setEnabled(enabled);
  function open(){
   if(!dialog.open)dialog.showModal();
-  enabled=true;toggle.checked=true;button.classList.add('on');resume();
+  resume();
  }
  toggle.onchange=()=>{
-  if(toggle.checked){open();return;}
-  enabled=false;button.classList.remove('on');pause();dialog.close();
+  setEnabled(toggle.checked);
+  try{localStorage.setItem(preference,String(enabled));}catch{}
+  if(enabled){resume();return;}
+  pause();
   rows=[];marks=[];tracked=null;search.value='';keys='';list.replaceChildren();routes.clear();
   snapshot=0;state='loading';next=0;onRemove(false);redraw();
  };
