@@ -119,21 +119,39 @@
     }
     check();
     const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
-    let fix;
+    let fix,retried=false;
     try{fix=await readFix(result);}
     catch(error){
-      if(interactive||!reuse||error?.code!=='timeout')throw error;
+      if(interactive||!reuse||!['timeout','unavailable'].includes(error?.code))throw error;
       // One more low-power attempt only while the same visitor still has permission.
       check();
+      retried=true;
       const sessionNow=await db.auth.getSession();
       current(sessionNow);
       if(status?.state!=='granted')throw failure('prompt');
-      fix=await readFix(sessionNow);
+      if(owner){
+        const allowed=await service.preference(db,owner,{refresh:true,signal,sessionCheck:sessionNow});
+        if(!allowed.enabled||allowed.version!==choice.version)throw failure();
+      }
+      check();
+      if(status.state!=='granted')throw failure('prompt');
+      // The shared driver's short first attempt can miss a cold provider.
+      // Keep the second fix local and recheck the account before returning it.
+      fix=await new Promise((resolve,reject)=>{
+        surface.navigator.geolocation.getCurrentPosition(position=>{
+          const {latitude,longitude,accuracy}=position.coords||{};
+          if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180||
+             !Number.isFinite(accuracy)||accuracy<0||accuracy>2000){reject(failure('inaccurate'));return;}
+          resolve({latitude,longitude,accuracy,capturedAt:Number.isFinite(position.timestamp)?position.timestamp:Date.now()});
+        },error=>reject(failure(error?.code===1?'denied':error?.code===3?'timeout':'unavailable')),
+        {enableHighAccuracy:false,timeout:6000,maximumAge:0});
+      });
+      check();
     }
     const latestSession=service.readOutingSession?await service.readOutingSession(db,result):await db.auth.getSession();
     current(latestSession);
     if(owner){
-      const latest=await service.preference(db,owner,{refresh:!reuse,signal,sessionCheck:latestSession});
+      const latest=await service.preference(db,owner,{refresh:retried||!reuse,signal,sessionCheck:latestSession});
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
@@ -149,7 +167,7 @@
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:10000);
+    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
       return await Promise.race([measure(controller,interactive,force),new Promise((_,reject)=>{
@@ -175,6 +193,8 @@
     const code=error?.code;
     return code==='account'?'로그인 상태를 확인한 뒤 다시 시도해 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
+      code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
+      code==='unavailable'||code===2?'위치 신호를 받지 못했어요. 휴대폰 위치 기능을 켜고 다시 시도해 주세요.':
       code==='cancelled'?'위치 확인을 취소했어요.':'위치를 확인하지 못했어요. 다시 시도해 주세요.';
   }
   // Direct guest requests only. Managed accounts use the authorized reader above.

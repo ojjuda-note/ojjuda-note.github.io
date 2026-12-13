@@ -276,6 +276,8 @@ test('automatic timeout retries once at low power with the same permission',asyn
     const pending=f.surface.OjjudaOutingPosition.read();
     await new Promise(setImmediate);
     f.surface.navigator.geolocation.getCurrentPosition=(ok,fail,opts)=>{
+      assert.equal(opts.timeout,6000);
+      assert.equal(opts.maximumAge,0);
       f.requests.push(opts.enableHighAccuracy?'precise':'coarse');
       ok(f.fix);
     };

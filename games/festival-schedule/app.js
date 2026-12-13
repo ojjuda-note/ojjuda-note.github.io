@@ -836,6 +836,9 @@ async function locateOnEntry() {
 let locationExpired = false;
 function locateUser(kind = 'map') {
   if (document.hidden) return;
+  if (pendingLocationIntent?.kind === 'passive' && kind !== 'passive' && window.OjjudaOutingPosition?.hasContext()) {
+    cancelLocationRequest(false);
+  }
   if (pendingLocationIntent) {
     if (pendingLocationIntent.kind === kind) cancelLocationRequest();
     else pendingLocationIntent.kind = kind;
