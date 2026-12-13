@@ -285,24 +285,32 @@
   // Direct guest requests only. Managed accounts use the authorized reader above.
   function device(interactive,active){
     const geo=surface.navigator.geolocation;
-    if(!interactive||!geo)return geo;
+    if(!geo)return geo;
     return {getCurrentPosition(success,fail,options){
       let precise=false,done=false;
       const current=()=>!done&&!away&&!surface.document.hidden&&active();
       function attempt(){
         const high=precise;
+        const timeout=interactive?(high?12000:4500):12000;
+        // The provider may never call either callback, including while permission is pending.
+        const timer=setTimeout(()=>failed({code:3}),timeout);
+        function take(){
+          clearTimeout(timer);
+          return current()&&high===precise;
+        }
+        function failed(error){
+          if(!take())return;
+          if(interactive&&!high&&(error?.code===2||error?.code===3)&&!hasContext()){
+            precise=true;attempt();return;
+          }
+          done=true;fail(error);
+        }
         try{
           geo.getCurrentPosition(value=>{
-            if(!current()||high!==precise)return;
+            if(!take())return;
             done=true;success(value);
-          },error=>{
-            if(!current()||high!==precise)return;
-            if(!high&&(error?.code===2||error?.code===3)&&!hasContext()){
-              precise=true;attempt();return;
-            }
-            done=true;fail(error);
-          },{...options,enableHighAccuracy:high,maximumAge:high?0:options.maximumAge,timeout:high?12000:4500});
-        }catch(error){if(current()){done=true;fail(error);}}
+          },failed,{...options,enableHighAccuracy:high,maximumAge:high?0:options.maximumAge,timeout});
+        }catch(error){failed(error);}
       }
       attempt();
     }};
