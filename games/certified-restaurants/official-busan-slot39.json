@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-07",
+  "updatedAt": "2026-12-13",
   "sourceName": "부산광역시 2026 부산의 맛",
   "sourceUrls": [
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002000000",
@@ -135,6 +135,479 @@
       ],
       "addressSourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002000000",
       "addressSourceCheckedAt": "2026-11-07"
+    }
+  ],
+  "visitBusanMaps": [
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=2&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan-2025-33",
+          "name": "신흥관",
+          "address": "부산 해운대구 중동1로 31-1 (중동)",
+          "lat": 35.16279,
+          "lng": 129.16302
+        },
+        {
+          "id": "blue-busan-2025-15",
+          "name": "초원복국",
+          "address": "부산 남구 황령대로492번길 30 (대연동)",
+          "lat": 35.13777,
+          "lng": 129.1059
+        },
+        {
+          "id": "blue-busan100-2023-7125f946dd",
+          "name": "레망파티쓰리",
+          "address": "부산 동래구 온천천로471번가길 38",
+          "lat": 35.192314,
+          "lng": 129.10294
+        },
+        {
+          "id": "blue-busan-2025-28",
+          "name": "신발원",
+          "address": "부산 동구 대영로243번길 62 (초량동)",
+          "lat": 35.11481,
+          "lng": 129.03871
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=3&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan-2025-16",
+          "name": "박옥희할매집원조복국",
+          "address": "부산 해운대구 달맞이길62번길 28 (중동)",
+          "lat": 35.158867,
+          "lng": 129.1706
+        },
+        {
+          "id": "blue-busan-2025-61",
+          "name": "새진주식당",
+          "address": "부산 중구 흑교로 60 (보수동1가)",
+          "lat": 35.104774,
+          "lng": 129.0249
+        },
+        {
+          "id": "blue-busan100-2023-26bed8ac6a",
+          "name": "비엔씨",
+          "address": "부산광역시 중구 광복로39번길 6",
+          "lat": 35.09972,
+          "lng": 129.02959
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=4&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-b196830430",
+          "name": "팔레드신",
+          "address": "부산 해운대구 해운대해변로 292",
+          "lat": 35.160065,
+          "lng": 129.16313
+        },
+        {
+          "id": "chaoran",
+          "name": "차오란",
+          "address": "부산 해운대구 달맞이길 30, 시그니엘 부산 5층",
+          "lat": 35.16133,
+          "lng": 129.16801
+        },
+        {
+          "id": "blue-busan100-2023-fd06187496",
+          "name": "아오모리",
+          "address": "부산 해운대구 센텀3로 20",
+          "lat": 35.167812,
+          "lng": 129.13281
+        },
+        {
+          "id": "blue-busan100-extra-6a131506ac",
+          "name": "아쁘앙",
+          "address": "부산 기장군 기장읍 기장해안로 268-31",
+          "lat": 35.200165,
+          "lng": 129.2289
+        },
+        {
+          "id": "blue-busan100-extra-1717f8d253",
+          "name": "무궁화",
+          "address": "부산 부산진구 가야대로 772",
+          "lat": 35.15679,
+          "lng": 129.05641
+        },
+        {
+          "id": "blue-busan100-2023-380ba85e4b",
+          "name": "셔블",
+          "address": "부산 해운대구 동백로 67",
+          "lat": 35.155994,
+          "lng": 129.15404
+        },
+        {
+          "id": "blue-busan100-extra-2d47ba7908",
+          "name": "사까에",
+          "address": "부산 해운대구 해운대해변로 296",
+          "lat": 35.16022,
+          "lng": 129.16527
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=5&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-7290d64afd",
+          "name": "칠성횟집",
+          "address": "부산 수영구 광안해변로 263",
+          "lat": 35.155697,
+          "lng": 129.12259
+        },
+        {
+          "id": "blue-busan100-2023-aa18c51390",
+          "name": "랩24바이쿠무다",
+          "address": "부산 해운대구 송정광어골로 41",
+          "lat": 35.177433,
+          "lng": 129.19717
+        },
+        {
+          "id": "blue-busan100-2023-1f673d9cb9",
+          "name": "뉼리",
+          "address": "부산 수영구 민락수변로 7",
+          "lat": 35.155136,
+          "lng": 129.12401
+        },
+        {
+          "id": "blue-busan100-2023-91281f3e19",
+          "name": "마이클어반팜테이블",
+          "address": "부산 수영구 구락로123번길 20",
+          "lat": 35.176235,
+          "lng": 129.11557
+        },
+        {
+          "id": "blue-busan100-extra-2a181a5285",
+          "name": "맥퀸즈라운지",
+          "address": "부산 기장군 기장읍 기장해안로 268-32",
+          "lat": 35.198193,
+          "lng": 129.22858
+        },
+        {
+          "id": "blue-busan100-extra-d0a2a53e41",
+          "name": "남풍",
+          "address": "부산 해운대구 해운대해변로 296",
+          "lat": 35.16022,
+          "lng": 129.16527
+        },
+        {
+          "id": "blue-busan100-extra-efcd415f2b",
+          "name": "이레옥",
+          "address": "부산 해운대구 마린시티3로 51",
+          "lat": 35.154057,
+          "lng": 129.14583
+        },
+        {
+          "id": "blue-busan100-extra-0fc90a50a3",
+          "name": "금랑횟집",
+          "address": "부산 수영구 광안해변로344번길 17-5",
+          "lat": 35.15518,
+          "lng": 129.13103
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=6&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-0b3a52b771",
+          "name": "카파도키아",
+          "address": "부산 금정구 금단로 123-9",
+          "lat": 35.260086,
+          "lng": 129.0922
+        },
+        {
+          "id": "blue-busan100-2023-a9bfefcbe7",
+          "name": "거북선횟집",
+          "address": "부산 해운대구 달맞이길62번길 69",
+          "lat": 35.156822,
+          "lng": 129.17397
+        },
+        {
+          "id": "blue-busan100-extra-0aef95bb60",
+          "name": "리오네",
+          "address": "부산 수영구 구락로 36",
+          "lat": 35.171597,
+          "lng": 129.12004
+        },
+        {
+          "id": "blue-busan100-2023-bd31053869",
+          "name": "알로이타이레스토랑",
+          "address": "부산 수영구 민락수변로239번길 26",
+          "lat": 35.16252,
+          "lng": 129.12901
+        },
+        {
+          "id": "blue-busan100-extra-f21d39f164",
+          "name": "고스락",
+          "address": "부산 기장군 장안읍 해맞이로 286",
+          "lat": 35.322273,
+          "lng": 129.26978
+        },
+        {
+          "id": "blue-busan100-extra-63a8693208",
+          "name": "레땅",
+          "address": "부산 부산진구 성지로 22",
+          "lat": 35.172516,
+          "lng": 129.05516
+        },
+        {
+          "id": "blue-busan100-extra-86a1627b0f",
+          "name": "라이옥",
+          "address": "부산 남구 용소로7번길 76",
+          "lat": 35.138275,
+          "lng": 129.10408
+        },
+        {
+          "id": "blue-busan100-extra-390e170477",
+          "name": "규우정",
+          "address": "부산 해운대구 달맞이길 129",
+          "lat": 35.15723,
+          "lng": 129.17676
+        },
+        {
+          "id": "blue-busan100-extra-ee21ceada8",
+          "name": "이재모피자",
+          "address": "부산 중구 광복중앙로 31",
+          "lat": 35.1021,
+          "lng": 129.03058
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=9&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan-2025-52",
+          "name": "은하갈비",
+          "address": "부산 동구 초량중로 86 (초량동)",
+          "lat": 35.119347,
+          "lng": 129.03961
+        },
+        {
+          "id": "blue-busan100-extra-394e5292ed",
+          "name": "쌍둥이돼지국밥",
+          "address": "부산 남구 유엔평화로 35-1",
+          "lat": 35.13177,
+          "lng": 129.0923
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=VIEW&page_no=2&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-8118aea774",
+          "name": "쥬가정효",
+          "address": "부산 해운대구 해운대로 620 해운대 라뮤에뜨 3층",
+          "lat": 35.165035,
+          "lng": 129.15915
+        },
+        {
+          "id": "kumsu-bokguk",
+          "name": "금수복국",
+          "address": "부산 해운대구 중동1로 43번길 23",
+          "lat": 35.16242,
+          "lng": 129.16449
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=VIEW&page_no=5&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-f2ef781d16",
+          "name": "백구당",
+          "address": "부산 중구 중앙대로81번길 3",
+          "lat": 35.10482,
+          "lng": 129.03575
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=VIEW&page_no=7&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-2a7d46996f",
+          "name": "미미루",
+          "address": "부산 동래구 온천장로 91-1",
+          "lat": 35.219494,
+          "lng": 129.08295
+        },
+        {
+          "id": "blue-busan100-extra-57f613c6c3",
+          "name": "산동완탕교자관",
+          "address": "부산 동구 중앙대로248번길 3-11",
+          "lat": 35.119602,
+          "lng": 129.04268
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=VIEW&page_no=8&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-extra-c5cb253b82",
+          "name": "라꽁띠",
+          "address": "부산 해운대구 청사포로 85",
+          "lat": 35.162567,
+          "lng": 129.18898
+        },
+        {
+          "id": "blue-busan100-extra-13a6792b26",
+          "name": "스시이루카",
+          "address": "부산 해운대구 마린시티2로 38",
+          "lat": 35.15704,
+          "lng": 129.14333
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?distance=0.0&favoriteThis=N&listCntPerPage2=9&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&page_no=8&sel_visit_place=N&ucc1_seq=29&ucl_seq=7&ucl_use_yn=Y&use_yn=Y",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-d1dc79f1ee",
+          "name": "새총횟집",
+          "address": "부산 해운대구 반여로155번길 25",
+          "lat": 35.205696,
+          "lng": 129.12448
+        },
+        {
+          "id": "blue-busan100-extra-71da1591db",
+          "name": "초필살돼지구이",
+          "address": "부산 해운대구 마린시티3로 23",
+          "lat": 35.156647,
+          "lng": 129.14693
+        },
+        {
+          "id": "blue-busan100-extra-8e3a48151b",
+          "name": "거대숯불구이",
+          "address": "부산 해운대구 달맞이길 22",
+          "lat": 35.161602,
+          "lng": 129.16695
+        },
+        {
+          "id": "blue-busan100-extra-84b7222e41",
+          "name": "삼오불고기",
+          "address": "부산 수영구 수영로610번길 24-2",
+          "lat": 35.160027,
+          "lng": 129.1149
+        },
+        {
+          "id": "blue-busan-2025-45",
+          "name": "무진장횟집",
+          "address": "부산 기장군 기장읍 연화1길 137 (기장읍)",
+          "lat": 35.216946,
+          "lng": 129.22612
+        },
+        {
+          "id": "blue-busan100-extra-889d195b81",
+          "name": "영남돼지",
+          "address": "부산 해운대구 해운대해변로209번가길 13",
+          "lat": 35.160004,
+          "lng": 129.15541
+        },
+        {
+          "id": "blue-busan100-2023-a69d9aef35",
+          "name": "아저씨대구탕",
+          "address": "부산 해운대구 달맞이길62번가길 31",
+          "lat": 35.158676,
+          "lng": 129.17163
+        },
+        {
+          "id": "blue-busan100-extra-a09beb48b7",
+          "name": "은해갈치",
+          "address": "부산 수영구 광안해변로295번길 4-7",
+          "lat": 35.157005,
+          "lng": 129.12592
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?listCntPerPage2=12&list_type=TYPE_SMALL_CARD&menuCd=DOM_000000201002002000&order_type=NEW&ucg_seq=4",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-9abd078aae",
+          "name": "히떼로스터리",
+          "address": "부산 부산진구 동성로 59",
+          "lat": 35.155754,
+          "lng": 129.0682
+        },
+        {
+          "id": "blue-busan100-2023-ca15c591ea",
+          "name": "블랙업커피",
+          "address": "부산 부산진구 서전로10번길 41",
+          "lat": 35.156055,
+          "lng": 129.05998
+        },
+        {
+          "id": "blue-busan100-2023-4bded0fb75",
+          "name": "베르크로스터스",
+          "address": "부산 부산진구 서전로58번길 115",
+          "lat": 35.152615,
+          "lng": 129.06628
+        },
+        {
+          "id": "blue-busan100-2023-1d668308e4",
+          "name": "원조할매낙지",
+          "address": "부산 부산진구 골드테마길 10",
+          "lat": 35.14214,
+          "lng": 129.06015
+        },
+        {
+          "id": "blue-busan-2025-02",
+          "name": "송정3대국밥",
+          "address": "부산 부산진구 서면로68번길 33 (부전동)",
+          "lat": 35.155567,
+          "lng": 129.05853
+        },
+        {
+          "id": "blue-busan100-extra-d46a673eec",
+          "name": "기장손칼국수",
+          "address": "부산 부산진구 서면로 56",
+          "lat": 35.15551,
+          "lng": 129.0583
+        },
+        {
+          "id": "blue-busan100-extra-923746bc7b",
+          "name": "떼떼오네",
+          "address": "부산 부산진구 동성로25번길 35",
+          "lat": 35.152622,
+          "lng": 129.06642
+        }
+      ]
+    },
+    {
+      "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002002000",
+      "locations": [
+        {
+          "id": "blue-busan100-2023-9f420e0820",
+          "name": "머그디저트랩",
+          "address": "부산 해운대구 마린시티2로 38",
+          "lat": 35.15704,
+          "lng": 129.14333
+        },
+        {
+          "id": "blue-busan100-2023-a6000ca4af",
+          "name": "옵스",
+          "address": "부산 수영구 황령대로489번길 37",
+          "lat": 35.139668,
+          "lng": 129.10875
+        },
+        {
+          "id": "blue-busan100-2023-d2e85a39c9",
+          "name": "브레드365",
+          "address": "부산 남구 못골로41번길 13",
+          "lat": 35.135815,
+          "lng": 129.08633
+        }
+      ]
     }
   ]
 }
