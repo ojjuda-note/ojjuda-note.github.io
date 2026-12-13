@@ -134,7 +134,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   for(const app of ['park','legacy',undefined])for(const event of events)event.callback({new:{app,status:event.filter.event==='INSERT'?'pending':'accepted'}});
   assert.equal(refreshes,0,'other-app realtime changes do not show Agit alerts');
   rows.find(row=>row.id==='park-out').status='accepted';
-  events[1].callback({new:{...rows.find(row=>row.id==='park-out')}});await t.load();
+  const beforePark=calls.length;events[1].callback({new:{...rows.find(row=>row.id==='park-out')}});await tick();assert.equal(calls.length,beforePark);await t.load();
   assert.ok(!t.model.friends.some(profile=>profile.id==='park-out'),'Park approval stays in Park');
   assert.equal(refreshes,0,'common friend refresh does not create a foreign-app notification');
   rows.find(row=>row.id==='park-out').status='pending';await t.load();

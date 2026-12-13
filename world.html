@@ -3613,7 +3613,7 @@ function fy(){
   if(!D.online||D.user?.id!==owner||!row)return;
   if(kind==="request"&&row.status!=="pending"||kind==="accepted"&&row.status!=="accepted")return;
   const local=row.app==="agit";
-  if(!local&&kind!=="accepted")return;
+  if(!local)return;
   if(local){
    worldNotifications?.refresh();
    if(kind==="request"&&$.settings.notify.friend)M("새 친구 신청이 왔어요");
