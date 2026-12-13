@@ -1,0 +1,841 @@
+diff --git a/game-release.json b/game-release.json
+index 3fee36f..34a2d0a 100644
+--- a/game-release.json
++++ b/game-release.json
+@@ -1 +1 @@
+-{"revision":"20261214-agit-device2"}
++{"revision":"20261214-restaurants-c2s55-gumi12-yeongju4-daejeon4"}
+diff --git a/games/certified-restaurants/app.js b/games/certified-restaurants/app.js
+index 13b02a6..f33b1d2 100644
+--- a/games/certified-restaurants/app.js
++++ b/games/certified-restaurants/app.js
+@@ -648,7 +648,7 @@
+       fetch('./official-gangwon-slot18.json?v=20261110-restaurants-c2s18-chuncheon4-wonju1-loc6', requestOptions),
+       fetch('./official-gangwon-slot19.json?v=20261110-restaurants-c2s19-donghae-loc3', requestOptions),
+        fetch('./official-gangwon-slot20.json?v=20261110-restaurants-c2s20-sokcho17-taebaek7-loc4', requestOptions),
+-      fetch('./official-daejeon-slot21.json?v=20261110-restaurants-c2s21-daejeon6-book2026', requestOptions),
++      fetch('./official-daejeon-slot21.json?v=20261214-restaurants-daejeon-kto4', requestOptions),
+       fetch('./official-chungbuk-slot23.json?v=20261110-restaurants-c2s24-chungju-jecheon-loc9', requestOptions),
+       fetch('./official-chungnam-slot25.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
+       fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', requestOptions),
+@@ -672,7 +672,7 @@
+       fetch('./official-chungbuk-slot51.json?v=20261107-restaurants-slot51-chungbuk-6', requestOptions),
+       fetch('./official-chungnam-slot52.json?v=20261125-restaurants-c2s52-chungnam-tv2-enrich1', requestOptions),
+       fetch('./official-jeonbuk-slot53.json?v=20261208-restaurants-c2s53-gunsan2', requestOptions),
+-      fetch('./official-gyeongbuk-slot55.json?v=20261108-restaurants-slot55-gyeongbuk-1', requestOptions),
++      fetch('./official-gyeongbuk-slot55.json?v=20261214-restaurants-c2s55-gumi-yeongju', requestOptions),
+       fetch('./official-gyeongnam-slot56.json?v=20261108-restaurants-slot56-gyeongnam-5', requestOptions),
+       fetch('./official-jeju-slot57.json?v=20261108-restaurants-slot60-daejeon7-fix1', requestOptions),
+       fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
+@@ -917,6 +917,15 @@
+       restaurant.coordinateSourceUrl = patch.coordinateSourceUrl;
+       restaurant.coordinateSourceCheckedAt = patch.coordinateSourceCheckedAt;
+     }
++    // Official KTO restaurant coordinates, only for the unchanged saved ID, name and address.
++    for (const patch of (Array.isArray(slot21.locationEnrichments) ? slot21.locationEnrichments : [])) {
++      const restaurant = combined.find(row => row.id === patch.id && row.name === patch.expectedName && row.address === patch.expectedAddress);
++      if (!restaurant || restaurant.lat != null || restaurant.lng != null) continue;
++      if (!Number.isFinite(patch.lat) || !Number.isFinite(patch.lng) || patch.lat < 36.1 || patch.lat > 36.6 || patch.lng < 127.1 || patch.lng > 127.6) continue;
++      if (!/^https:\/\/english\.visitkorea\.or\.kr\//.test(patch.coordinateSource?.url || '')) continue;
++      restaurant.lat = patch.lat; restaurant.lng = patch.lng;
++      restaurant.coordinateSource = patch.coordinateSource;
++    }
+     // Official Michelin map-link coordinates apply only to matching saved-ID and unchanged-address restaurants.
+     for (const patch of slot41Map.locationEnrichments) {
+       const restaurant = combined.find(row => row.id === patch.id && row.name === patch.expectedName && row.address === patch.expectedAddress);
+diff --git a/games/certified-restaurants/index.html b/games/certified-restaurants/index.html
+index 1157d7e..6316c06 100644
+--- a/games/certified-restaurants/index.html
++++ b/games/certified-restaurants/index.html
+@@ -16,14 +16,14 @@
+   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+   <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
+   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+-  <script src="/games/certified-restaurants/registrations.js?v=686e908c12c1" defer></script>
++  <script src="/games/certified-restaurants/registrations.js?v=952e2631d580" defer></script>
+   <script src="/shared/location/location.js?v=20261214-reconnect1" defer></script>
+   <script src="/shared/location/outing-position.js?v=20261214-agit-device1" defer></script>
+   <script src="/shared/brand/doori-outings.js?v=20261214-agit-device1" defer></script>
+   <script src="./vendor/leaflet.js" defer></script>
+   <script src="/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1" defer></script>
+   <script src="/games/certified-restaurants/restaurant-comments.js?v=20261204.2" defer></script>
+-  <script src="./app.js?v=20261214-agit-device2" defer></script>
++  <script src="./app.js?v=20261214-restaurants-c2s55" defer></script>
+   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
+   <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
+   <link rel="stylesheet" href="/shared/brand/doori-outings.css?v=20261204-maplist1">
+diff --git a/games/certified-restaurants/official-daejeon-slot21.json b/games/certified-restaurants/official-daejeon-slot21.json
+index 5f0743d..7fd2606 100644
+--- a/games/certified-restaurants/official-daejeon-slot21.json
++++ b/games/certified-restaurants/official-daejeon-slot21.json
+@@ -1,5 +1,5 @@
+ {
+-  "updatedAt": "2026-11-10",
++  "updatedAt": "2026-12-14",
+   "sourceName": "대전광역시 대전의 맛 3대·30년 인증 전통업소",
+   "sourceUrl": "https://www.daejeon.go.kr/fod/fodTraditionList.do?menuSeq=165",
+   "completeRegionalCollection": false,
+@@ -659,5 +659,59 @@
+     "conflictsDeferred": [
+       "숯골원조냉면식당: 시청 책자 신성로121과 기존 전통업소 명단 신성로122 주소 다름. 정확 주소 판정 보류."
+     ]
+-  }
++  },
++  "locationEnrichments": [
++    {
++      "id": "local-daejeon-68f0879dfe23",
++      "expectedName": "신도칼국수 본점",
++      "expectedAddress": "대전 동구 대전로825번길 11",
++      "lat": 36.3325016357845,
++      "lng": 127.43099555694,
++      "coordinateSource": {
++        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
++        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216933",
++        "method": "published-official-tourism-coordinate-exact-name-address",
++        "checkedAt": "2026-12-14"
++      }
++    },
++    {
++      "id": "local-daejeon-2b8e2159073f",
++      "expectedName": "명랑식당",
++      "expectedAddress": "대전 동구 태전로 56-20",
++      "lat": 36.3354623525803,
++      "lng": 127.428834571556,
++      "coordinateSource": {
++        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
++        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190275",
++        "method": "published-official-tourism-coordinate-exact-name-address",
++        "checkedAt": "2026-12-14"
++      }
++    },
++    {
++      "id": "local-daejeon-traditional-sonamu",
++      "expectedName": "소나무집",
++      "expectedAddress": "대전광역시 중구 대종로460번길 59 (대흥동)",
++      "lat": 36.3269328520066,
++      "lng": 127.430545752511,
++      "coordinateSource": {
++        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
++        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216935",
++        "method": "published-official-tourism-coordinate-exact-name-address",
++        "checkedAt": "2026-12-14"
++      }
++    },
++    {
++      "id": "local-daejeon-328e2f4a7f5c",
++      "expectedName": "오씨칼국수",
++      "expectedAddress": "대전 동구 옛신탄진로 13",
++      "lat": 36.3419420621753,
++      "lng": 127.425056977847,
++      "coordinateSource": {
++        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
++        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190242",
++        "method": "published-official-tourism-coordinate-exact-name-address",
++        "checkedAt": "2026-12-14"
++      }
++    }
++  ]
+ }
+diff --git a/games/certified-restaurants/official-gyeongbuk-slot55.json b/games/certified-restaurants/official-gyeongbuk-slot55.json
+index 5bd9ed3..ec6cddb 100644
+--- a/games/certified-restaurants/official-gyeongbuk-slot55.json
++++ b/games/certified-restaurants/official-gyeongbuk-slot55.json
+@@ -1,12 +1,14 @@
+ {
+-  "updatedAt": "2026-11-08",
++  "updatedAt": "2026-12-14",
+   "cycle": 1,
+   "slot": 55,
+   "sourceName": "한국관광공사 대한민국 구석구석",
+   "sourceUrls": [
+     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2ea46df5-fd65-4e7e-863c-b825659c973c",
+     "https://place.clariosync.com/p/733695/%EC%A7%84%EC%84%B1%EC%8B%9D%EB%8B%B9",
+-    "https://www.gb.go.kr/Main/finace/page.do?mnu_uid=15699"
++    "https://www.gb.go.kr/Main/finace/page.do?mnu_uid=15699",
++    "https://www.data.go.kr/data/3071371/fileData.do",
++    "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
+   ],
+   "sourceScope": "경북 안동 공식 관광 식당 소개·이름·전화와 지방행정 인허가 현주소 일치 확인, 나머지 경북 전수 조사 아님.",
+   "completeRegionalCollection": false,
+@@ -42,6 +44,469 @@
+       "addressSourceUrl": "https://place.clariosync.com/p/733695/%EC%A7%84%EC%84%B1%EC%8B%9D%EB%8B%B9",
+       "addressSourceCheckedAt": "2026-11-08",
+       "locationEvidenceNote": "관광공사 2025-01 정보 태사길·전화 054-852-6880과 2026-08-24 기준 공개 지방행정 인허가 재게시 태사길 25·전화번호 일치. 주소 기반 추정 좌표 제외."
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-galmaegi",
++      "name": "갈매기회센타",
++      "category": "일식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 선산읍 단계동길 80",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "모듬회"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-galbimart",
++      "name": "갈비마트선산섬",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 선산읍 선상동로 1",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "돼지갈비"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk",
++      "name": "금오산감나무백숙",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 금오산상가길 35-22 (남통동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "백숙"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-gohyang-bokeo",
++      "name": "고향복어샤브샤브",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 칠성로2길 45-3 (신평동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "복어요리"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-gwondaegam",
++      "name": "권대감집헛제사밥",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 고아읍 문장로27길 6-4",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "헛제사밥"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-geumsan-halme",
++      "name": "금산할매집신평점",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 구미중앙로45길 7 (신평동,2동 1층)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "삼계탕"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-geumo-gohyang",
++      "name": "금오산고향촌식당",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 금오산상가길 35-11 (남통동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "산채정식"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-geumo-sung",
++      "name": "금오산성숯불갈비",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 산업로 224 (원평동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "소갈비살"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-geumo-hanu",
++      "name": "금오산한우마을",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 옥계남로 7-5, 2층 (옥계동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "갈비살"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-kkotmareum",
++      "name": "꽃마름구미옥계점",
++      "category": "기타",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 산호대로24길 9-45, 2층 (옥계동, 거상빌딩)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "월남쌈 샤브샤브"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-kkotpineun",
++      "name": "꽃피는산골",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 봉곡동로 46 (봉곡동,1층)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "황태물찜"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-gumi-nakji",
++      "name": "낙지마을",
++      "category": "한식",
++      "region": "경북",
++      "district": "구미시",
++      "address": "경상북도 구미시 문화로 6 (원평동)",
++      "lat": null,
++      "lng": null,
++      "menu": [
++        "낙지"
++      ],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "구미시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
++          "verifiedAt": "2026-12-14",
++          "sourceAsOf": "2026-04-09",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-yeongju-bada",
++      "name": "바다횟집",
++      "category": "일식",
++      "region": "경북",
++      "district": "영주시",
++      "address": "경상북도 영주시 번영로 81 (휴천동)",
++      "lat": null,
++      "lng": null,
++      "menu": [],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "영주시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
++          "verifiedAt": "2026-12-14",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-yeongju-jangsu",
++      "name": "장수송어회식당",
++      "category": "일식",
++      "region": "경북",
++      "district": "영주시",
++      "address": "경상북도 영주시 장수면 갈미로 62",
++      "lat": null,
++      "lng": null,
++      "menu": [],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "영주시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
++          "verifiedAt": "2026-12-14",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-yeongju-kkuldwaeji",
++      "name": "꿀돼지",
++      "category": "한식",
++      "region": "경북",
++      "district": "영주시",
++      "address": "경상북도 영주시 신재로12번길 89 (가흥동)",
++      "lat": null,
++      "lng": null,
++      "menu": [],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "영주시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
++          "verifiedAt": "2026-12-14",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++      "addressSourceCheckedAt": "2026-12-14"
++    },
++    {
++      "id": "local-gyeongbuk-c2s55-yeongju-cheongun",
++      "name": "청운불고기",
++      "category": "한식",
++      "region": "경북",
++      "district": "영주시",
++      "address": "경상북도 영주시 영봉로 81 (휴천동)",
++      "lat": null,
++      "lng": null,
++      "menu": [],
++      "guides": [
++        {
++          "provider": "local-guide",
++          "label": "영주시 모범음식점",
++          "year": null,
++          "yearType": "selection",
++          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
++          "verifiedAt": "2026-12-14",
++          "status": "official_selection_list",
++          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
++        }
++      ],
++      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++      "addressSourceCheckedAt": "2026-12-14"
+     }
+-  ]
++  ],
++  "cycle2Slot55Supplement": {
++    "cycle": 2,
++    "slot": 55,
++    "checkedAt": "2026-12-14",
++    "addedCount": 16,
++    "sourceUrls": [
++      "https://www.data.go.kr/data/3071371/fileData.do",
++      "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
++    ],
++    "completeRegionalCollection": false
++  }
+ }
+diff --git a/games/certified-restaurants/registrations.js b/games/certified-restaurants/registrations.js
+index 40a7ed4..ad65fdb 100644
+--- a/games/certified-restaurants/registrations.js
++++ b/games/certified-restaurants/registrations.js
+@@ -118,7 +118,8 @@
+ "1795122893":["broadcast-chungbuk-c2s51-cheongju-hwangje-jjanggal","broadcast-chungbuk-c2s51-yeongdong-wonjo-donghae"],
+ "1795829956":["broadcast-chungnam-c2s52-cheonan-gc-bread","broadcast-chungnam-c2s52-cheonan-hakhwa-hodugwaja"],
+ "1796677617":["local-jeonbuk-c2s53-gunsan-anago","local-jeonbuk-c2s53-gunsan-ire-sikdang"],
+-"1797109623":["local-gwangju-c2s54-427"]}/* registrations */;
++"1797109623":["local-gwangju-c2s54-427"],
++"1797195613":["local-gyeongbuk-c2s55-gumi-galbimart","local-gyeongbuk-c2s55-gumi-galmaegi","local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk","local-gyeongbuk-c2s55-gumi-geumo-gohyang","local-gyeongbuk-c2s55-gumi-geumo-hanu","local-gyeongbuk-c2s55-gumi-geumo-sung","local-gyeongbuk-c2s55-gumi-geumsan-halme","local-gyeongbuk-c2s55-gumi-gohyang-bokeo","local-gyeongbuk-c2s55-gumi-gwondaegam","local-gyeongbuk-c2s55-gumi-kkotmareum","local-gyeongbuk-c2s55-gumi-kkotpineun","local-gyeongbuk-c2s55-gumi-nakji","local-gyeongbuk-c2s55-yeongju-bada","local-gyeongbuk-c2s55-yeongju-cheongun","local-gyeongbuk-c2s55-yeongju-jangsu","local-gyeongbuk-c2s55-yeongju-kkuldwaeji"]}/* registrations */;
+   const times = new Map();
+   for (const [seconds, ids] of Object.entries(groups)) {
+     for (const id of ids) times.set(id, Number(seconds) * 1000);
+diff --git a/games/certified-restaurants/world-restaurant-guide.js b/games/certified-restaurants/world-restaurant-guide.js
+index bea9d81..43c7740 100644
+--- a/games/certified-restaurants/world-restaurant-guide.js
++++ b/games/certified-restaurants/world-restaurant-guide.js
+@@ -39,7 +39,7 @@
+    const hasComments=typeof comments?.list==='function'&&typeof comments?.save==='function'&&typeof comments?.remove==='function';
+    const hasMemberData=!!owner&&typeof recommendations?.getMapPage==='function';
+    const ratingRequests=new Set(),commentRequests=new Set(),mapRequests=new Set();
+-   frame.src='/games/certified-restaurants/index.html?v=20261214-agit-device2&embedded=1'+(fromTogether?'&from=together':'')+(validRatingId(restaurantId)?'&restaurantId='+encodeURIComponent(restaurantId):'')+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
++   frame.src='/games/certified-restaurants/index.html?v=20261214-restaurants-c2s55-gumi12-yeongju4-daejeon4&embedded=1'+(fromTogether?'&from=together':'')+(validRatingId(restaurantId)?'&restaurantId='+encodeURIComponent(restaurantId):'')+(hasMemberMenu?'&member-menu=1':'')+(hasRatings?'&member-ratings=1':'')+(hasComments?'&member-comments=1':'')+(owner&&hasComments?'&can-comment=1':'')+(hasMemberData?'&member-recommendations=1':'');
+    const status=dialog.querySelector('.restaurant-guide-message');
+    let disposed=false,closing=null,authTimer=null,unsubscribeChanges=null,childWasOpen=false;
+    const current=()=>!disposed&&active?.dialog===dialog&&allowed();
+diff --git a/ops/restaurant-region-audit-c2s55-20261214.json b/ops/restaurant-region-audit-c2s55-20261214.json
+new file mode 100644
+index 0000000..6a0097e
+--- /dev/null
++++ b/ops/restaurant-region-audit-c2s55-20261214.json
+@@ -0,0 +1,134 @@
++{
++  "schemaVersion": 1,
++  "cycle": 2,
++  "slot": 55,
++  "checkedAtKST": "2026-12-14",
++  "status": "verified_changes_prepared_not_deployed",
++  "baseMain": "6a57a762a1e48eb6010d5eea067d6d1e46360a86",
++  "lastCompletedSlot": 54,
++  "lastCompletedRegion": "광주 서구",
++  "lastCompletedPR": 1501,
++  "lastCompletedPagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49026348301",
++  "priorLiveScreenVerified": true,
++  "scope": "경북 구미시 모범음식점 2026-04-09 공식 공공데이터 일부, 영주시 보건소 모범음식점 명단 및 기존 대전 좌표 미확인 식당 4곳 공식 관광공사 상세. 경북 전수 아님.",
++  "candidateFile": {
++    "name": "ojjuda-restaurant-list.md",
++    "receivedVersion": "2026-12-13",
++    "candidateCount": 51,
++    "accessStatus": "대화에 첨부된 정리 완료본 읽음",
++    "note": "경북 후보 없음. 기존 전국 순환대로 구미·영주 조사; 나머지 사용자 제공 후보는 지역 순환에서 검증 대기. 인스타그램만으로 등록하지 않음."
++  },
++  "sourcesChecked": [
++    {
++      "name": "구미시 2026-04-09 모범음식점 현황",
++      "url": "https://www.data.go.kr/data/3071371/fileData.do",
++      "result": "공개 미리보기 상호·도로명주소·분류 및 대표 메뉴 확인; 신규 12곳"
++    },
++    {
++      "name": "영주시 보건소 모범 음식점 관리",
++      "url": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
++      "result": "공식 명단 신규 4곳; 지정 개별 연도 미확인"
++    },
++    {
++      "name": "신도칼국수 본점 한국관광공사 공식 상세",
++      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216933",
++      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
++    },
++    {
++      "name": "명랑식당 한국관광공사 공식 상세",
++      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190275",
++      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
++    },
++    {
++      "name": "소나무집 한국관광공사 공식 상세",
++      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216935",
++      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
++    },
++    {
++      "name": "오씨칼국수 한국관광공사 공식 상세",
++      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190242",
++      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
++    }
++  ],
++  "rowsCompared": 3803,
++  "duplicateMatches": 0,
++  "proposedAdditions": 16,
++  "proposedCorrections": 4,
++  "deployedAdditions": 0,
++  "deployedCorrections": 0,
++  "pendingAdditions": 16,
++  "pendingCorrections": 4,
++  "addedRestaurantIds": [
++    "local-gyeongbuk-c2s55-gumi-galmaegi",
++    "local-gyeongbuk-c2s55-gumi-galbimart",
++    "local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk",
++    "local-gyeongbuk-c2s55-gumi-gohyang-bokeo",
++    "local-gyeongbuk-c2s55-gumi-gwondaegam",
++    "local-gyeongbuk-c2s55-gumi-geumsan-halme",
++    "local-gyeongbuk-c2s55-gumi-geumo-gohyang",
++    "local-gyeongbuk-c2s55-gumi-geumo-sung",
++    "local-gyeongbuk-c2s55-gumi-geumo-hanu",
++    "local-gyeongbuk-c2s55-gumi-kkotmareum",
++    "local-gyeongbuk-c2s55-gumi-kkotpineun",
++    "local-gyeongbuk-c2s55-gumi-nakji",
++    "local-gyeongbuk-c2s55-yeongju-bada",
++    "local-gyeongbuk-c2s55-yeongju-jangsu",
++    "local-gyeongbuk-c2s55-yeongju-kkuldwaeji",
++    "local-gyeongbuk-c2s55-yeongju-cheongun"
++  ],
++  "updatedRestaurantIds": [
++    "local-daejeon-68f0879dfe23",
++    "local-daejeon-2b8e2159073f",
++    "local-daejeon-traditional-sonamu",
++    "local-daejeon-328e2f4a7f5c"
++  ],
++  "coordinatesAdded": 4,
++  "projectedCoverage": {
++    "uniqueRestaurants": 3819,
++    "providerCounts": {
++      "michelin": 237,
++      "blue-ribbon": 531,
++      "local-guide": 3057,
++      "post-office": 240
++    },
++    "coordinatesAvailable": 1214,
++    "coordinatesMissing": 2605,
++    "regionalCounts": {
++      "서울": 368,
++      "부산": 387,
++      "충북": 274,
++      "충남": 140,
++      "울산": 42,
++      "경남": 364,
++      "강원": 138,
++      "전북": 225,
++      "경기": 458,
++      "인천": 344,
++      "제주": 122,
++      "대구": 145,
++      "전남": 252,
++      "세종": 100,
++      "대전": 123,
++      "경북": 249,
++      "광주": 88
++    },
++    "categoryCounts": {
++      "한식": 2373,
++      "중식": 159,
++      "일식": 162,
++      "기타": 571,
++      "양식": 234,
++      "분식": 49,
++      "디저트": 271
++    }
++  },
++  "coordinateMissingBefore": 2593,
++  "coordinateMissingAfter": 2605,
++  "currentOperatingStatusVerified": false,
++  "livePageVerified": false,
++  "deploymentVerified": false,
++  "extraAutomatedChecksRun": false,
++  "nextSlot": 55,
++  "nextRegion": "경북 55회차 배포 검증 우선; 완료 후 56 경남",
++  "privacy": "회원 자료·기존 ID·최초 등록일 보존. 신규 선정연도·현영업·좌표는 미확인 상태 유지."
++}
+diff --git a/shared/games/world-game-assets.js b/shared/games/world-game-assets.js
+index 4bf8ea0..07c861d 100644
+--- a/shared/games/world-game-assets.js
++++ b/shared/games/world-game-assets.js
+@@ -1,7 +1,7 @@
+ /* Download game assets when a game is selected, and share successful loads. */
+ (()=>{
+  'use strict';
+- const revision='20261214-agit-device2'
++ const revision='20261214-restaurants-c2s55-gumi12-yeongju4-daejeon4'
+  // Each game has its own release version. This never changes the Agit version.
+  // Asset ?v= values below are cache revisions, independent of release numbers.
+  const versions=Object.freeze({
+@@ -26,7 +26,7 @@
+   group:'1.2.4',
+   chacha_rush:'1.5.3',
+   festival:'1.6.26',
+-  restaurants:'1.13.35',
++  restaurants:'1.13.36',
+   recommendations:'1.7.2',
+   archery:'3.8.6',
+   bang:'1.16.4',
+@@ -63,7 +63,7 @@
+  const groups={
+   group:[],
+   festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-outing-map1','/games/festival-schedule/world-festival-schedule.js?v=20261214-agit-device1'],
+-  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261214-agit-device2','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
++  restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261214-restaurants-c2s55-gumi12-yeongju4-daejeon4','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
+   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
+   archery:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261129-guest-trial1'],
+   bang:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/bang/world-bang-game.js?v=20261208-zu2'],
+diff --git a/world.html b/world.html
+index 2774eda..a14aa92 100644
+--- a/world.html
++++ b/world.html
+@@ -342,7 +342,7 @@ window.OjjudaMoleRound ??= (() => {
+ })();
+ // End shared mole round.
+ </script>
+-<script src="/shared/games/world-game-assets.js?v=20261214-agit-device2" defer></script>
++<script src="/shared/games/world-game-assets.js?v=20261214-restaurants-c2s55-gumi12-yeongju4-daejeon4" defer></script>
+ <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
+ <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
+ <script src="/shared/games/game-challenges.js?v=20261213-mole-duel1" defer></script>

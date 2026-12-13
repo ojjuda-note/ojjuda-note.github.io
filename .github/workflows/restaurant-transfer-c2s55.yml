@@ -1,0 +1,20 @@
+name: Restaurant file transfer recovery c2s55
+on:
+  push:
+    branches: [recovery/restaurants-c2s55-20261214]
+    paths: ['.github/workflows/restaurant-transfer-c2s55.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exact reviewed file blobs
+        run: node ops/restaurant-transfer-c2s55.cjs
+      - name: Commit only verified files on recovery branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Reproduce verified restaurant update blobs'
+          git push origin HEAD:refs/heads/recovery/restaurants-c2s55-20261214
