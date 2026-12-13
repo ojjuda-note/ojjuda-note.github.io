@@ -486,7 +486,7 @@ test('an asynchronous generation from space A is discarded after switching to sp
   } finally {gate.resolve();h.close();}
 });
 
-test('nearby automatic recommendations accept a device position up to 60 seconds old', async () => {
+test('nearby automatic recommendations request a fresh device position', async () => {
   const h = await harness();
   try {
     await h.open();
@@ -496,7 +496,7 @@ test('nearby automatic recommendations accept a device position up to 60 seconds
       resolve({coords:{latitude:37.5665,longitude:126.978}});
     };
     h.click('[data-date-action="nearby"]');
-    assert.equal(geolocationOptions?.maximumAge, 60_000);
+    assert.equal(geolocationOptions?.maximumAge, 0);
     await flush();
     h.assertNoErrors();
   } finally {h.close();}

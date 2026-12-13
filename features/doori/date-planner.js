@@ -767,7 +767,7 @@
     try {
       const shared=window.OjjudaOutingPosition;
       const measured=shared?.hasContext()?await shared.read({interactive:true}):null;
-      const result=measured||await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:60000}));
+      const result=measured||await new Promise((resolve,reject)=>(shared?.device?.(true,()=>currentContext(ctx,ticket))||navigator.geolocation).getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:0}));
       await loadData();if(document.hidden||!currentContext(ctx,ticket)||JSON.stringify(readForm())!==requestedOptions)return;
       const origin={lat:result.coords.latitude,lng:result.coords.longitude};
       if(!validPoint(origin))return setStatus('국내 지역을 선택해 주세요.');

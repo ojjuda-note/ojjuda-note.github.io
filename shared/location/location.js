@@ -13,6 +13,21 @@ const app=/^\/(?:park|note)\/glasses(?:\.html|\/|$)/.test(path)?'glasses':
 const isPark=app==='park';
 const isOuting=['restaurants','date','festival'].includes(app);
 const scope='ojjuda:gps:v1:'+app+':';
+// Retire only this app's former fixes. Leave its choice, consent and other apps intact.
+function discardFixes(storage,prefix){
+  for(let i=storage.length-1;i>=0;i--){
+    const key=storage.key(i);
+    if(key?.startsWith(prefix))storage.removeItem(key);
+  }
+}
+try{discardFixes(sessionStorage,scope+'cell:');}catch{}
+if(isPark)try{discardFixes(localStorage,'ojjuda.park.last-fix:');}catch{}
+const pendingFixes=new Set();
+let acquired=false;
+root.addEventListener?.('pagehide',()=>{
+  acquired=false;
+  for(const cancel of [...pendingFixes])cancel();
+});
 const notices = {
   disabled:'이 앱에서 위치 사용을 켜 주세요.',
   guardian:'위치를 이용하려면 보호자의 위치 동의가 필요해요.',
@@ -41,13 +56,15 @@ function locate(geo,{signal,precise,timeout,maximumAge,automatic}) {
     let lastError=failure('timeout');
     function finish(error,cell) {
       if(done)return;
-      done=true;clearTimeout(timer);
+      done=true;clearTimeout(timer);pendingFixes.delete(cancel);
+      if(cell&&!error)acquired=true;
       if(watchId!==null)geo.clearWatch(watchId);
       signal?.removeEventListener('abort',cancel);
       error?reject(error):resolve(cell);
     }
     function cancel(){finish(signal?.reason instanceof Error?signal.reason:new DOMException('위치 확인을 취소했어요.','AbortError'));}
     if(signal?.aborted){cancel();return;}
+    pendingFixes.add(cancel);
     signal?.addEventListener('abort',cancel,{once:true});
     function success(position) {
       const cell=positionFrom(position);
@@ -61,9 +78,8 @@ function locate(geo,{signal,precise,timeout,maximumAge,automatic}) {
     }
     const options={enableHighAccuracy:precise,timeout,maximumAge};
     try {
-      // Bound already-authorized automatic reads even if the provider never responds.
-      // Manual requests may still be waiting for a permission prompt.
-      if(precise||automatic)timer=setTimeout(()=>finish(lastError),timeout);
+      // A stalled manual permission callback must also release the UI.
+      timer=setTimeout(()=>finish(lastError),precise||automatic?timeout:Math.max(12000,timeout));
       if(precise) {
         // A first coarse fix can improve. Stop as soon as one usable fix arrives.
         watchId=geo.watchPosition(success,error,options);
@@ -75,7 +91,7 @@ function locate(geo,{signal,precise,timeout,maximumAge,automatic}) {
 
 async function measurePosition({signal,onProgress,fresh=false,cache=true,preciseTimeout=20000,automatic=false,lowPowerOnly=false,permissionStatus},authorize) {
   if(!navigator.geolocation||globalThis.isSecureContext===false)throw failure('unsupported');
-  const maximumAge=isOuting&&cache&&!fresh?60000:0;
+  const maximumAge=isOuting&&acquired&&cache&&!fresh?60000:0;
   async function beforeGPS(retry=false){
     await authorize(retry);
     if(automatic){
@@ -138,7 +154,7 @@ function notifyWeather(position,accountId){
 }
 const memory=host.__ojjudaLocationMemory||(host.__ojjudaLocationMemory=new Map());
 const featureReads=host.__ojjudaLocationReads||(host.__ojjudaLocationReads=new Map());
-const signalKey=scope+'choice',cachePrefix=scope+'cell:';
+const signalKey=scope+'choice',cachePrefix=scope+'fix2:';
 let channel;
 try{channel=typeof BroadcastChannel==='function'?new BroadcastChannel(signalKey):null;}catch{}
 channel?.unref?.();
@@ -174,7 +190,7 @@ const parkPrefix='ojjuda.park.location-enabled:',composerPrefix='ojjuda-note-com
 // account key, so re-opening 근처 does not ask again. A day is long enough for a
 // return visit and short enough that another city's cards never stand in for the
 // current area; card-level range checks still require a fix under two minutes.
-const parkFixPrefix='ojjuda.park.last-fix:',parkFixMaxAge=24*60*60*1000;
+const parkFixPrefix='ojjuda.park.last-fix-v2:',parkFixMaxAge=24*60*60*1000;
 function validParkFix(value){
   return !!value&&Number.isFinite(value.latitude)&&Math.abs(value.latitude)<=90&&
     Number.isFinite(value.longitude)&&Math.abs(value.longitude)<=180&&
@@ -505,6 +521,7 @@ async function readWeatherPosition({db,accountId,signal,cell}={}){
   }
 }
 function forget(accountId){
+  acquired=false;
   if(!accountId)return;
   notifyWeather(null,accountId);
   clearPosition(accountId);preferences.delete(accountId);parkChoices.delete(accountId);

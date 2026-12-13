@@ -50,8 +50,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   }
   if(!navigator.geolocation){fail();return;}
   pending=true;busy(true);
-  // Only automatic reads have already passed the permission check.
-  if(!manual)deadline=setTimeout(fail,10000);
+  deadline=setTimeout(fail,manual?15000:10000);
   async function accept({coords,timestamp}){
    if(ticket!==revision||!active())return;
    const status=await check();
