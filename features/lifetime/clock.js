@@ -437,5 +437,10 @@ for(const input of [birthInput,birthTimeInput]) input.addEventListener("input",(
 form.addEventListener("submit",applyEditor);
 byId("birth-form").addEventListener("submit",saveBirth);
 document.addEventListener("visibilitychange",tick);
-window.addEventListener("pageshow",calculate);
+function refreshBirthLimit() {
+  birthInput.max=isoDate(Date.now());
+}
+birthInput.addEventListener("focus",refreshBirthLimit);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBirthLimit();});
+window.addEventListener("pageshow",()=>{refreshBirthLimit();calculate();});
 calculate();

@@ -18,7 +18,7 @@
     let client;
     try{
       const host=window.parent;
-      if(host!==window && host.location.origin===location.origin && host.location.pathname==='/world.html'){
+      if(host!==window && host.location.origin===location.origin && ['/world.html','/agit/app.html'].includes(host.location.pathname)){
         client=await host.OjjudaGetClient?.();
       }
     }catch{/* Standalone documents use their own authenticated client. */}

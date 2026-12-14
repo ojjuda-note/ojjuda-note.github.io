@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261214-gps3';
+import {bindLocationButton} from './location-access.js?v=20261214-sky6';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261214-gps3';
-import {observerPlace,positionOf} from './sky-location.js?v=20261214-gps3';
-import {readStar,starLink} from './star-entry.js?v=20261214-gps3';
+import {photoViewer} from './photos.js?v=20261214-sky6';
+import {observerPlace,positionOf} from './sky-location.js?v=20261214-sky6';
+import {readStar,starLink} from './star-entry.js?v=20261214-sky6';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -591,7 +591,7 @@ function setSensorUI(){
  const on=sensor==='on',pending=sensor==='waiting';$('track').setAttribute('aria-pressed',on);$('track').querySelector('span').textContent=on?'연동 중':pending?'센서 확인 중':'방향 연동';$('hint').textContent=on?'휴대폰 방향을 따라가는 중':'드래그하여 둘러보기';
 }
 function stopSensor(){
- sensorAttempt++;quietPending=false;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',motion);window.removeEventListener('deviceorientation',motion);
+ resumeSensor=false;sensorAttempt++;quietPending=false;clearTimeout(sensorTimer);window.removeEventListener('deviceorientationabsolute',motion);window.removeEventListener('deviceorientation',motion);
  stablePose=null;sensor='off';view.roll=0;setSensorUI();
 }
 function motion(e){
@@ -612,7 +612,7 @@ function motion(e){
  view.az=wrap(view.az+(wrap(pose.az-view.az+180)-180)*k);view.alt+=k*(pose.alt-view.alt);view.roll+=k*(wrap(pose.roll-view.roll+180)-180);
  stablePose={time:now};userMoved=true;if(sensor!=='on'){sensor='on';quietPending=false;clearTimeout(sensorTimer);setSensorUI();}drawSoon();
 }
-let sensorAttempt=0,quietPending=false;
+let sensorAttempt=0,quietPending=false,resumeSensor=false;
 async function startSensor(quiet=false){
  const attempt=++sensorAttempt;
  if(!('DeviceOrientationEvent'in window)){if(!quiet)toast('방향 센서가 없어 손으로 돌려볼 수 있어요.');return;}
@@ -622,10 +622,16 @@ async function startSensor(quiet=false){
    if(await DeviceOrientationEvent.requestPermission(true)!=='granted')throw Error('permission');
   }
   if(sensorAttempt!==attempt)return;
+  if(mapActive&&!mapScreen.hidden&&!document.hidden)listenForMotion(quiet);
+ }catch{
+  if(sensorAttempt!==attempt)return;
+  stopSensor();if(!quiet)toast('방향 권한을 허용해 주세요.');
+ }
+}
+function listenForMotion(quiet){
   sensor='waiting';quietPending=quiet;if(!quiet)setSensorUI();
   window.addEventListener('deviceorientationabsolute',motion);window.addEventListener('deviceorientation',motion);
   sensorTimer=setTimeout(()=>{if(sensor==='waiting'){stopSensor();if(!quiet)toast('나침반 신호가 없어요. 지도를 손으로 돌려보세요.');}},4800);
- }catch{stopSensor();if(!quiet)toast('방향 권한을 허용해 주세요.');}
 }
 $('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();};
 function setLocationBusy(pending){
@@ -671,7 +677,15 @@ function tick(){if(!mapActive||document.hidden||mapScreen.hidden)return;const no
 let tickTimer;
 function syncMapActivity(){
  clearInterval(tickTimer);
- if(!mapActive||document.hidden||mapScreen.hidden){satellites.pause();return;}
+ if(!mapActive||document.hidden||mapScreen.hidden){
+  const restart=resumeSensor||sensor==='on'||sensor==='waiting';
+  stopSensor();
+  resumeSensor=restart;
+  pointers.clear();gesture=null;lastPinch=0;
+  satellites.pause();return;
+ }
+ // Resume an already authorized listener only. Never prompt on a route change.
+ if(resumeSensor){resumeSensor=false;listenForMotion(true);}
  tick();satellites.resume();drawSoon();
  tickTimer=setInterval(tick,10000);
 }

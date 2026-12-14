@@ -120,3 +120,46 @@ test('A late menu refresh cannot reopen a closed prompt when saving preferences 
   await page.locator(banner).getByText('닫기').tap();
   await attachMenu(page);
 });
+
+test('A replaced notification toolbar gets one working control without repeating a dismissed prompt', async t => {
+  const page = await fixture(t);
+  await page.addScriptTag({content:push});
+  await page.locator(banner).getByText('닫기').tap();
+  await attachMenu(page);
+  await page.evaluate(() => {
+    const toolbar = document.querySelector('.nn-toolbar-actions');
+    toolbar.replaceWith(toolbar.cloneNode(false));
+  });
+  const button = page.locator('.nn-toolbar-actions #ojjuda-push-modal-btn');
+  await button.waitFor({state:'attached',timeout:1500});
+  assert.equal(await button.count(), 1);
+  assert.equal(await button.textContent(), '휴대폰 알림 켜기');
+  assert.equal(await page.locator(banner).count(), 0);
+  assert.deepEqual(await page.evaluate(() => actions), []);
+});
+
+test('Direct member and story pages include the same app-specific push controls', () => {
+  for (const folder of ['features/pajang', 'star']) {
+    const script = file => read(folder + '/' + file).match(/src="(\/shared\/pwa\/push-notifications\.js\?v=[^"]+)"/g);
+    const entry = script('index.html');
+    assert.equal(entry.length, 1);
+    assert.deepEqual(script(folder === 'star' ? 'stories.html' : 'station.html'), entry);
+  }
+});
+
+test('The banner and inbox cannot request permission twice during a single choice', async t => {
+  const page = await fixture(t);
+  await page.addScriptTag({content:push});
+  await page.locator(banner).getByText('알림 켜기').tap();
+  await attachMenu(page);
+  const control = page.locator('#ojjuda-push-modal-btn');
+  assert.equal(await control.isDisabled(),true);
+  await control.evaluate(button => button.click());
+  assert.deepEqual(await page.evaluate(() => actions),['ask']);
+  await page.evaluate(() => reply('granted'));
+  await page.waitForFunction(() => {
+    const button = document.getElementById('ojjuda-push-modal-btn');
+    return !button.disabled && button.textContent === '휴대폰 알림 끄기';
+  });
+  assert.deepEqual(await page.evaluate(() => actions),['ask','subscribe/park','test/park']);
+});
