@@ -131,15 +131,22 @@
     $('notice').replaceChildren();
   }
   async function locate(){
-    if(request)return;
+    if(request){
+      request.abort();request=null;
+      $('locate').removeAttribute('aria-busy');
+      $('notice').textContent='위치 확인을 취소했어요.';
+      return;
+    }
     const controller=request=new AbortController();
     const notice=$('notice');
-    $('locate').disabled=true;
+    const canCancel=/; wv\)/.test(navigator.userAgent);
+    $('locate').disabled=!canCancel;
+    $('locate').setAttribute('aria-busy','true');
     clearLocation();render();
     notice.textContent='현재 위치를 확인하고 있어요.';
     try{
       const {coords}=await geo.read({interactive:true,force:true,feature:'doori',signal:controller.signal,
-        onProgress:text=>{if(request===controller)notice.textContent=text;}});
+        onProgress:text=>{if(request===controller)notice.textContent=text+(canCancel?' 내 위치를 다시 누르면 취소돼요.':'');}});
       if(controller.signal.aborted||request!==controller)return;
       me={lat:coords.latitude,lng:coords.longitude};
       if(map)position=L.circleMarker([me.lat,me.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1668df',fillOpacity:1,pane:'tooltipPane',interactive:false}).addTo(map);
@@ -161,11 +168,11 @@
         settings.href='ojjuda://agit-location/enable';settings.target='_top';notice.append(settings);
       }else geo?.settingsLink(notice,error,locate);
     }finally{
-      if(request===controller){request=null;$('locate').disabled=false;}
+      if(request===controller){request=null;$('locate').disabled=false;$('locate').removeAttribute('aria-busy');}
     }
   }
   function reset(){
-    request?.abort();clearLocation();$('q').value=$('region').value=$('when').value='';kind='all';filters();
+    request?.abort();request=null;$('locate').disabled=false;$('locate').removeAttribute('aria-busy');clearLocation();$('q').value=$('region').value=$('when').value='';kind='all';filters();
   }
   async function load(){
     if(loading)return;
