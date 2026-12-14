@@ -30,7 +30,9 @@ test('members and guests can open Together directly, and current missions use vi
       const day=plus('2026-12-04',offset);
       const html=hub.markup({}, {festival:{test:true},restaurants:{test:true}},day,{guest});
       assert.match(html, /href="\/doori\/"[^>]*aria-label="오쭈다 같이"/);
-      assert.doesNotMatch(html, /(?:인증맛집|데이트코스|축제|맛집)|href="\/date\/"/);
+      const caption = "<small>맛집 · 축제 · 데이트</small>";
+      assert.ok(html.includes(caption));
+      assert.doesNotMatch(html.replace(caption,""), /(?:인증맛집|데이트코스|축제|맛집|자동추천|코스 추천)|href="\/(?:date|games\/(?:certified-restaurants|festival-schedule))\//);
       assert.equal(hub.visitTarget(day).id,'apps');
     }
   }

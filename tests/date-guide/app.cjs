@@ -188,7 +188,7 @@ test('an explicit balanced catalog boots with the map and first 25 filtered card
 });
 
 
-test('a periodic refresh keeps the page, filters, saved places and an open planner link',async t=>{
+test('a periodic refresh keeps the page, filters, saved places and an open map link',async t=>{
   const data=fixtureData();
   const rows=Array.from({length:33},(_,i)=>place('catalog-'+String(i).padStart(2,'0')));
   data[FILES[0]].places=rows;
@@ -196,17 +196,17 @@ test('a periodic refresh keeps the page, filters, saved places and an open plann
   h.set('region','서울');h.set('sort','name');h.click('[data-category="cafe"]');h.click('#page-next');
   const id=h.cards()[0];
   h.click('[data-save="'+id+'"]');h.click('[data-open="'+id+'"]');
-  const href=h.w.location.href,length=h.w.history.length,link=h.$('.detail-cta a');
+  const href=h.w.location.href,length=h.w.history.length,link=h.$('.detail-actions a');
   link.focus();
   await h.advance(300000);
-  assert.equal(h.requests.length,8);assert.equal(h.$('.detail-cta a'),link);
+  assert.equal(h.requests.length,8);assert.equal(h.$('.detail-actions a'),link);
   rows.push(place('catalog-99'));await h.advance(300000);
-  assert.ok(h.cards().includes('catalog-99'));assert.equal(h.$('.detail-cta a'),link);
+  assert.ok(h.cards().includes('catalog-99'));assert.equal(h.$('.detail-actions a'),link);
   rows.find(row=>row.id===id).scheduleNote='새 휴무 안내';
   await h.advance(300000);
   assert.match(h.$('.detail-info').textContent,/새 휴무 안내/);
-  assert.equal(h.w.document.activeElement,h.$('.detail-cta a'));
-  assert.equal(h.$('.detail-cta a').getAttribute('href'),'/doori/?view=date&dateSpot='+id);
+  assert.equal(h.w.document.activeElement,h.$('.detail-actions a'));
+  assert.equal(h.$('.detail-actions a').href,link.href);
   assert.equal(h.$('#detail').open,true);assert.equal(h.w.location.href,href);assert.equal(h.w.history.length,length);
   assert.match(h.$('#page-status').textContent,/2 \/ 2/);assert.equal(h.$('#region').value,'서울');
   assert.equal(h.$('[data-category="cafe"]').getAttribute('aria-pressed'),'true');
@@ -224,7 +224,7 @@ test('an in-flight refresh removes a newly closed detail opened after the reques
   assert.equal(h.requests.length,8,'a concurrent wake-up shares the active request');
   h.data[FILES[0]].places[0].status='temporarily_closed';gate.resolve();await h.settle();
   assert.equal(h.$('#detail').open,false);assert.equal(h.$('#photo-viewer').open,false);
-  assert.equal(h.$('.detail-cta a'),null);assert.equal(h.cards().includes('cafe-near'),false);
+  assert.equal(h.$('.detail-actions a'),null);assert.equal(h.cards().includes('cafe-near'),false);
   assert.equal(new URL(h.w.location.href).searchParams.has('spot'),false);
   assert.match(h.$('#toast').textContent,/현재 목록에 없어요/);
 });
@@ -313,7 +313,9 @@ test('place photos retain attribution, enlarge, cycle by keyboard and return to 
   h.click('[data-photo-close]');assert.equal(h.$('#photo-viewer').open,false);
   assert.equal(h.$('#detail').open,true);assert.equal(h.$('#detail-title').textContent,'가까운 초록 카페');
   assert.equal(h.w.document.activeElement,h.$('[data-photo-expand]'));
-  assert.equal(h.$('#detail .primary-link').getAttribute('href'),'/doori/?view=date&dateSpot=cafe-near');
+  assert.equal(h.$('#detail .detail-cta'),null);
+  assert.doesNotMatch(h.$('#detail').textContent,/자동추천|코스 만들기/);
+  assert.equal(new URL(h.$('#detail .detail-actions a').href).hostname,'map.kakao.com');
   h.click('#detail [data-save]');assert.equal(h.$('#detail-photos img').src,photo(1).url);
 });
 
@@ -589,7 +591,7 @@ test('visitor coordinates stay out of URLs, shared links, storage and public dat
   assert.equal(h.clipboard.length,2);assert.equal(new URL(h.clipboard[1]).searchParams.get('spot'),'cafe-near');
   assert.deepEqual(JSON.parse(h.w.localStorage.getItem(SAVED_KEY)),['cafe-near']);assert.equal(h.w.localStorage.length,1);assert.equal(h.w.sessionStorage.length,0);
   const outputs=JSON.stringify({url:h.w.location.href,history:h.historyWrites,clipboard:h.clipboard,storage:h.storageWrites,requests:h.requests,
-    planner:h.$('.detail-cta a').href});
+    map:h.$('.detail-actions a').href});
   for(const secret of [String(ORIGIN.lat),String(ORIGIN.lng),String(NOW)])assert.equal(outputs.includes(secret),false,secret+' must stay in memory');
   for(const url of [h.w.location.href,...h.clipboard])assert.equal(new URL(url).searchParams.has('sort'),false,'distance sort is not restored without consent');
   assert.ok(h.storageWrites.every(write=>write.storage==='local'&&write.key===SAVED_KEY));assert.equal(h.requests.length,4);

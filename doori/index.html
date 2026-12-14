@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fffdf8">
+<meta name="theme-color" content="#f7f8f4">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>오쭈다 같이 · 맛집, 축제, 데이트 지도</title>
-<link rel="manifest" href="./manifest.webmanifest?v=20261214-map1">
-<link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest?v=map-only-20261214a">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<script src="/app/world/world-themes.js?v=20261208-hangeul-zu1"></script>
+<link rel="stylesheet" href="/app/world/world-design.css?v=20261204-header-access">
+<link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
+<link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
 <link rel="stylesheet" href="/games/festival-schedule/assets/vendor/leaflet.css">
-<link rel="stylesheet" href="/features/doori/explore.css?v=20261214-map1">
+<link rel="stylesheet" href="/features/doori/explore.css?v=map-only-20261214a">
 <script src="/shared/pwa/play-store-scope.js"></script>
 <script src="/shared/location/agit-device.js?v=20261214-agit-device3"></script>
 <script src="/config.js?v=20261211-member-settings1" data-junior-route-only></script>
@@ -20,32 +24,31 @@
 <script defer src="/shared/location/outing-position.js?v=20261214-agit-device1"></script>
 <script defer src="/shared/brand/outing-data-sources.js?v=20261214-map1"></script>
 <script defer src="/games/festival-schedule/assets/vendor/leaflet.js"></script>
-<script defer src="/features/date-guide/model.js?v=20261205-date-activities"></script>
-<script defer src="/features/doori/date-arrival-hubs.js?v=20261205-date-theme1"></script>
-<script defer src="/features/doori/date-arrivals.js?v=20261205-date-theme1"></script>
-<script defer src="/features/doori/date-themes.js?v=20261205-date-theme1"></script>
-<script defer src="/features/doori/date-weather.js?v=20261205-week1"></script>
-<script defer src="/features/doori/date-model.js?v=20261214-showtimes"></script>
-<script defer src="/features/doori/date-transport.js?v=1.0"></script>
-<script defer src="/features/doori/date-map.js?v=20261205-week1"></script>
-<script defer src="/features/doori/discovery.js?v=20261214-map1"></script>
+<script defer src="/features/date-guide/model.js?v=map-only-20261214a"></script>
+<script defer src="/features/doori/date-model.js?v=map-only-20261214a"></script>
+<script defer src="/features/doori/discovery.js?v=map-only-20261214a"></script>
 <script defer src="/app/world/world-navigation.js?v=20261204-makgo-name1"></script>
-<script defer src="/features/doori/agit-swipe.js?v=20261214-map1"></script>
-<script defer src="/features/doori/explore.js?v=20261214-showtimes"></script>
+<script defer src="/features/doori/agit-swipe.js?v=map-only-20261214a"></script>
+<script defer src="/features/doori/explore.js?v=map-only-20261214a"></script>
 </head>
 <body>
 <main>
-  <header>
-    <a href="/world.html?tab=hub" aria-label="아지트로 돌아가기" class="back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></a>
-    <h1>오쭈다 <b>같이</b></h1>
-    <button id="plan" class="primary" disabled><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 1 0 0 6h8"/></svg>코스 추천</button>
+  <header class="topbar ojjuda-service-header">
+    <h1 class="ojjuda-service-brand"><a class="ojjuda-service-home" href="/world.html?tab=hub" aria-label="오쭈다 같이"><svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg><span class="ojjuda-service-word">오쭈다<span class="ojjuda-service-name">같이</span></span></a></h1>
+    <div class="ojjuda-service-actions"><a href="/world.html?tab=hub" aria-label="아지트로 돌아가기" class="ojjuda-service-invite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z M9 20v-7h6v7"/></svg>아지트 홈</a></div>
   </header>
   <section class="tools" aria-label="장소 검색">
+    <div class="welcome"><h2>어디로 갈까요?</h2><img id="season" alt="" width="108" height="72"></div>
     <div class="search"><label><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="q" aria-label="장소 검색" placeholder="지역, 장소, 음식 검색" maxlength="80"></label>
       <button id="locate" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>내 위치</button>
     </div>
-    <nav id="kinds" aria-label="종류"><button data-kind="all" aria-pressed="true">전체</button><button data-kind="food">맛집</button><button data-kind="event">축제</button><button data-kind="date">데이트</button></nav>
-    <div class="limits"><select id="region" aria-label="지역"><option value="">전국</option></select><input id="when" aria-label="방문 날짜" type="date"><button id="reset">초기화</button></div>
+    <nav id="kinds" aria-label="종류">
+      <button data-kind="all" aria-pressed="true"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>전체</button>
+      <button data-kind="food" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3 M7 3v18 M19 21V3c-4 1-5 6-5 11h5"/></svg>맛집</button>
+      <button data-kind="event" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>축제</button>
+      <button data-kind="date" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg>데이트</button>
+    </nav>
+    <div class="limits"><select id="region" aria-label="지역"><option value="">전국</option></select><label class="date-filter"><span>방문 날짜</span><input id="when" aria-label="방문 날짜" type="date"></label><button id="reset">초기화</button></div>
     <div id="notice" role="status"></div><div id="partial" role="status"></div>
   </section>
   <div class="surface">
@@ -55,18 +58,4 @@
     </section>
   </div>
 </main>
-<dialog id="sheet" aria-labelledby="title"><div class="bar"><h2 id="title">코스 추천</h2><button id="close">닫기</button></div>
-<form id="routeForm">
-  <div id="anchor"></div>
-  <div class="fields">
-    <label>방문 날짜<input id="day" type="date" required></label>
-    <label>이동 방법<select id="move"><option value="traffic">대중교통</option><option value="walk">도보</option><option value="car">자가용</option></select></label>
-    <label>시작<input id="start" type="time" value="11:00" required></label><label>종료<input id="end" type="time" value="20:00" required></label>
-    <label>여행 기간<select id="days"><option value="1">당일</option><option value="2">1박 2일</option><option value="3">2박 3일</option><option value="4">3박 4일</option><option value="5">4박 5일</option><option value="6">5박 6일</option><option value="7">6박 7일</option></select></label>
-    <label>여유<select id="pace"><option value="normal">보통</option><option value="slow">느긋하게</option></select></label>
-  </div>
-  <button class="primary" id="build">코스 만들기</button>
-</form>
-<p id="progress" role="status"></p><div id="journey"></div>
-</dialog>
 </body></html>

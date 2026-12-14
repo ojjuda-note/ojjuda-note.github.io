@@ -179,9 +179,5 @@
     if (!['car','traffic','walk'].includes(mode) || mode === 'traffic' && stops.length > 2) return '';
     return 'https://map.kakao.com/link/by/' + mode + '/' + stops.join('/');
   }
-  function plannerUrl(place) {
-    if (place.category === 'drive') return point(place.route[0]) ? '/doori/?view=date&dateDrive=' + encodeURIComponent(place.id) : '';
-    return point(place) ? '/doori/?view=date&dateSpot=' + encodeURIComponent(place.id) : '';
-  }
-  return {CATEGORIES,REGIONS,safeUrl,normalizePhotos,point,distanceKm,formatDistance,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl,plannerUrl};
+  return {CATEGORIES,REGIONS,safeUrl,normalizePhotos,point,distanceKm,formatDistance,normalizeRecord,normalizeCatalog,filterPlaces,crossCatalogMatches,nameKey,addressKey,mapSearchUrl,routeUrl};
 });
