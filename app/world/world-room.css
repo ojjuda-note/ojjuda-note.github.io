@@ -71,35 +71,9 @@
 .arcade-home .arcade-room-empty { word-break: keep-all; text-wrap: balance; }
 .arcade-home .arcade-room-retry { min-height: 44px; font-size: 13px; }
 
-/* This optional install notice only accompanies the Arcade in the World shell. */
-.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) {
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 3px 0 3px 4px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-copy strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-install-button {
-  min-height: 44px;
-  padding: 6px 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--accent-ink);
-}
-.world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-dismiss {
-  width: 44px;
-  height: 44px;
-}
-
 @media (max-width: 620px) {
   .arcade-home .visit-banner { flex-wrap: wrap; gap: 8px; }
   .arcade-home { gap: 12px; }
   .world-redesign .arcade-home .arcade-card { padding: 12px 10px 14px; }
   .world-redesign .arcade-home .gbtn > span:last-child { padding: 8px 3px; font-size: 14px; }
-  .world-redesign .main > .pwa-install-banner:has(~ .arcade-home) .pwa-banner-copy span { display: none; }
 }
