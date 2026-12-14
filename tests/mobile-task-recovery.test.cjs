@@ -192,3 +192,57 @@ test('Lifetime reopens the latest saved conditions without erasing a birthday dr
   await page.click('#cancel-x');
   assert.equal(await page.inputValue('#birth'),'1999-01-01');
 });
+
+test('Tester links lead with the requested app on first visit and after registration', async t=>{
+  const page=await screen(t,'/tester/?from=AGIT');
+  const cards=page.locator('.app-card');
+  const first=cards.first();
+  assert.equal(await first.getAttribute('data-app'),'agit');
+  assert.ok(await page.locator('#email').isEditable());
+  let request;
+  await page.route('https://docs.google.com/**',route=>{
+    request=route.request();
+    return route.fulfill({body:'ok'});
+  });
+  await page.fill('#email','one@example.invalid');
+  await page.click('#submitBtn');
+  await page.click('.done-jump');
+  assert.match(request.postData(),/\/tester\/\?from=agit/);
+  assert.equal(request.headers().referer,undefined);
+  const link=first.getByRole('link',{name:'아지트 테스트 참여'});
+  await page.waitForURL(/#install$/);
+  const rect=await link.boundingBox();
+  assert.ok(rect.y>=0 && rect.y+rect.height<=568);
+  for (const [index,app] of ['park','pajang','focus','star','lifetime','agit'].entries()) {
+    const width=[320,360,390,620,768,1280][index];
+    await page.setViewportSize({width,height:740});
+    await page.goto('https://fixture.test/tester/?from='+app);
+    assert.equal(await cards.count(),6);
+    assert.equal(await first.getAttribute('data-app'),app);
+    assert.equal(await page.locator('.is-from').count(),1);
+    assert.ok(await page.locator('#done').isVisible());
+    const pkg=app==='focus'?'kr.framenote.camera.studio':'kr.ojjuda.'+app;
+    assert.equal(await first.locator('a').getAttribute('href'),'https://play.google.com/apps/testing/'+pkg);
+    const box=await first.boundingBox();
+    assert.ok(box.y>=0 && box.y+box.height<=740 && box.x>=0 && box.x+box.width<=width,app);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+});
+
+test('Unknown tester sources are not sent and the native fallback omits the email',async t=>{
+  const page=await screen(t,'/tester/?from=unlisted-code');
+  assert.equal(await page.locator('.is-from').count(),0);
+  assert.equal(await page.locator('.app-card').first().getAttribute('data-app'),'park');
+  let body;
+  await page.route('https://docs.google.com/**',route=>{
+    body=route.request().postData();
+    return route.fulfill({body:'ok'});
+  });
+  await page.fill('#email','one@example.invalid');
+  assert.deepEqual(await page.locator('form').evaluate(form=>Array.from(new FormData(form).values())),[]);
+  await page.click('#submitBtn');
+  await page.locator('#done').waitFor();
+  assert.doesNotMatch(body,/unlisted-code/);
+  assert.match(body,/one@example\.invalid/);
+  assert.match(body,/\/tester\/\r?\n/);
+});
