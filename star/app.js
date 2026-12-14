@@ -1,13 +1,13 @@
-import {bindLocationButton} from './location-access.js?v=20261214-sky6';
+import {bindLocationButton} from './location-access.js?v=20261214-sky7';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261214-sky6';
-import {observerPlace,positionOf} from './sky-location.js?v=20261214-sky6';
-import {readStar,starLink} from './star-entry.js?v=20261214-sky6';
+import {photoViewer} from './photos.js?v=20261214-sky7';
+import {observerPlace,positionOf} from './sky-location.js?v=20261214-sky7';
+import {readStar,starLink} from './star-entry.js?v=20261214-sky7';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -612,14 +612,18 @@ function motion(e){
  view.az=wrap(view.az+(wrap(pose.az-view.az+180)-180)*k);view.alt+=k*(pose.alt-view.alt);view.roll+=k*(wrap(pose.roll-view.roll+180)-180);
  stablePose={time:now};userMoved=true;if(sensor!=='on'){sensor='on';quietPending=false;clearTimeout(sensorTimer);setSensorUI();}drawSoon();
 }
-let sensorAttempt=0,quietPending=false,resumeSensor=false;
+let sensorAttempt=0,quietPending=false,resumeSensor=false,requestingMotion=false;
 async function startSensor(quiet=false){
+ if(requestingMotion)return;
  const attempt=++sensorAttempt;
  if(!('DeviceOrientationEvent'in window)){if(!quiet)toast('방향 센서가 없어 손으로 돌려볼 수 있어요.');return;}
  try{
   if(typeof DeviceOrientationEvent.requestPermission==='function'){
    if(quiet)return;
-   if(await DeviceOrientationEvent.requestPermission(true)!=='granted')throw Error('permission');
+   requestingMotion=true;
+   try{
+    if(await DeviceOrientationEvent.requestPermission(true)!=='granted')throw Error('permission');
+   }finally{requestingMotion=false;}
   }
   if(sensorAttempt!==attempt)return;
   if(mapActive&&!mapScreen.hidden&&!document.hidden)listenForMotion(quiet);

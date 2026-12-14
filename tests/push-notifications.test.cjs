@@ -17,12 +17,13 @@ function setup(fetch) {
   let browserUnsubscribeCalls = 0;
   const subscription = {
     endpoint: 'https://push.example.test/subscription',
+    toJSON() { return {keys:{p256dh:'key',auth:'auth'}}; },
     async unsubscribe() { browserUnsubscribeCalls += 1; }
   };
   const window = { PushManager: {}, Notification: { permission: 'granted' } };
   const context = {
     window, Notification: window.Notification, location: { pathname: '/park/' },
-    navigator: { serviceWorker: { async getRegistration() {
+    navigator: { serviceWorker: { async register() { return this.getRegistration(); }, async getRegistration() {
       return { pushManager: { async getSubscription() { return subscription; } } };
     } } },
     localStorage: {
@@ -73,4 +74,27 @@ test('a confirmed unsubscribe disables only Park, leaving the shared subscriptio
   assert.equal(app.requests[0].app, 'park');
   assert.equal(app.requests[0].device_token, 'test-device');
   assert.equal(app.browserUnsubscribeCalls(), 0);
+});
+
+test('a slow background subscription cannot re-enable notifications after turning them off', async () => {
+  const started = Promise.withResolvers(), release = Promise.withResolvers();
+  let enabled = true;
+  const app = setup(async ({action}) => {
+    if (action === 'subscribe') {
+      started.resolve();
+      await release.promise;
+    }
+    enabled = action === 'subscribe';
+    return {ok:true,json:async()=>({ok:true})};
+  });
+  const sync = app.api.syncAuth();
+  await started.promise;
+  const disable = app.api.disable();
+  await new Promise(resolve => setImmediate(resolve));
+  release.resolve();
+  await Promise.all([sync,disable]);
+  assert.equal(enabled,false,'delivery on the server must match the local switch');
+  assert.equal(await app.api.isSubscribed(),false);
+  await app.api.syncAuth();
+  assert.deepEqual(app.requests.map(r=>r.action),['subscribe','unsubscribe']);
 });

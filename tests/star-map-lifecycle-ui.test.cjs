@@ -30,13 +30,22 @@ test('Star releases orientation listeners on Stories and resumes once without as
       };
     }
     window.DeviceOrientationEvent = class {
-      static requestPermission() { permissionCalls++; return Promise.resolve('granted'); }
+      static requestPermission() {
+        permissionCalls++;
+        return new Promise(resolve => {window.grantMotion = () => resolve('granted');});
+      }
     };
   });
   await page.goto('https://fixture.test/star/stories.html');
   await page.locator('.map-return').click();
   await page.waitForFunction(() => !!document.getElementById('track')?.onclick);
-  await page.locator('#track').click();
+  await page.evaluate(() => {
+    const button = document.getElementById('track');
+    button.click();
+    button.click();
+    grantMotion();
+  });
+  assert.equal(await page.evaluate(() => permissionCalls),1);
   await page.waitForFunction(() => motionListeners.size===1);
   await page.locator('.explore-nav a[href="./stories.html"]').click();
   await page.locator('.map-return').waitFor({state:'visible'});

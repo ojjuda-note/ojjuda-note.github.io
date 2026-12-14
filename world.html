@@ -3630,13 +3630,9 @@ function fy(){
  const owner=D.user.id,receive=(kind,row)=>{
   if(!D.online||D.user?.id!==owner||!row)return;
   if(kind==="request"&&row.status!=="pending"||kind==="accepted"&&row.status!=="accepted")return;
-  const local=row.app==="agit";
-  if(!local)return;
-  if(local){
-   worldNotifications?.refresh();
-   if(kind==="request"&&$.settings.notify.friend)M("새 친구 신청이 왔어요");
-   if(kind==="accepted"&&$.settings.notify.friend)M("친구 신청이 수락됐어요!");
-  }
+  if(row.app!=="agit")return;
+  worldNotifications?.refresh();
+  if($.settings.notify.friend)M(kind==="request"?"새 친구 신청이 왔어요":"친구 신청이 수락됐어요!");
   ke().then(()=>{if(D.online&&D.user?.id===owner&&wc())H();}).catch(()=>{});
  };
  S.channel("notify:"+owner).on("postgres_changes",{event:"INSERT",schema:"public",table:"friendships",filter:`addressee=eq.${owner}`},event=>receive("request",event.new)).on("postgres_changes",{event:"UPDATE",schema:"public",table:"friendships",filter:`requester=eq.${owner}`},event=>receive("accepted",event.new)).subscribe();
@@ -4379,6 +4375,6 @@ if(entryGame==='sacheonseong')Al('sacheonseong');
 window.OjjudaGameFriends={list:Fh,refresh:()=>ke()};j1(()=>H());gm(()=>sr.tab({tab:"hub"}));om(my,H);setTimeout(()=>k0(!1),1200);
 </script>
 <script src="/features/home/tester-popup.js?v=20261211-modal-queue1" defer></script>
-<script src="/shared/pwa/push-notifications.js?v=20261214-menu3" defer></script>
+<script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ const source = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'wo
 const modalSource = source.slice(source.indexOf('function ct('), source.indexOf('function Tt('));
 const prefStart = source.indexOf('const arcadeDifficultyPrefix=');
 const preferenceSource = source.slice(prefStart, source.indexOf('async function xn(', prefStart));
+const playGuard = source.slice(source.indexOf('function worldPlayFeatureAllowed('), source.indexOf('function Al(t,options='));
 const menuStart = source.indexOf('async function Hp(');
 const menuSource = source.slice(menuStart, source.indexOf('var Qp={', menuStart));
 const boardActionsStart = source.indexOf('"bd-side"(t){');
@@ -31,6 +32,7 @@ function fixture(savedPreferences = {}) {
     function worldGameEntryGate(){return true;} function Sa(){} function Ui(){} function Uo(){} function dn(){} function jgChooser(){return '';}
     ${modalSource}
     ${preferenceSource}
+    ${playGuard}
     ${menuSource}
   `);
   return {

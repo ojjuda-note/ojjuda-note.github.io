@@ -163,3 +163,53 @@ test('The banner and inbox cannot request permission twice during a single choic
   });
   assert.deepEqual(await page.evaluate(() => actions),['ask','subscribe/park','test/park']);
 });
+
+test('two Park tabs order delivery changes without holding up Agit', async t => {
+  const browser = await chromium.launch({headless:true});
+  t.after(() => browser.close());
+  const context = await browser.newContext();
+  await context.route('**/*', route => route.fulfill({contentType:'text/html',body:'<body></body>'}));
+  const writes = [];
+  let release;
+  const hold = new Promise(resolve => {release=resolve;});
+  await context.exposeFunction('writeSetting', async (app,action) => {
+    writes.push([app,action]);
+    if (app==='park' && action==='subscribe') await hold;
+  });
+  async function screen(path) {
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    await page.goto('https://fixture.test/'+path);
+    await page.evaluate(() => {
+      window.Notification={permission:'granted'};
+      window.PushManager=class {};
+      const sub={endpoint:'https://example.invalid/shared',toJSON:()=>({keys:{}})};
+      const reg={pushManager:{getSubscription:async()=>sub}};
+      Object.defineProperty(navigator,'serviceWorker',{value:{
+        register:async()=>reg,getRegistration:async()=>reg,ready:Promise.resolve(reg)
+      }});
+      window.fetch=async (_,options)=>{
+        const {app,action}=JSON.parse(options.body);
+        await writeSetting(app,action);
+        return {ok:true,json:async()=>({ok:true})};
+      };
+    });
+    return page;
+  }
+  const first=await screen('park/'), second=await screen('park/'), agit=await screen('world.html');
+  await first.evaluate(()=>localStorage.setItem('ojjuda_push_enabled_v2:park','1'));
+  await first.addScriptTag({content:push});
+  await first.waitForFunction(async()=> (await navigator.locks.query()).held.some(l=>l.name.endsWith(':park')));
+  await second.addScriptTag({content:push});
+  await second.evaluate(()=>{window.off=OjjudaPush.disable();});
+  await second.waitForFunction(async()=> (await navigator.locks.query()).pending.filter(l=>l.name.endsWith(':park')).length===2);
+  await agit.addScriptTag({content:push});
+  await agit.evaluate(()=>{window.on=OjjudaPush.enable({sendTest:false});});
+  await agit.waitForFunction(()=>localStorage.getItem('ojjuda_push_enabled_v2:agit')==='1');
+  assert.deepEqual(writes,[['park','subscribe'],['agit','subscribe']]);
+  release();
+  await second.evaluate(()=>window.off);
+  await first.waitForFunction(async()=>!(await OjjudaPush.isSubscribed()));
+  assert.equal(writes.at(-1)[1],'unsubscribe');
+  assert.equal(await agit.evaluate(()=>OjjudaPush.isSubscribed()),true);
+});

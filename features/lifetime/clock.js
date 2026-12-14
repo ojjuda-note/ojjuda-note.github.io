@@ -357,14 +357,25 @@ function openEditor() {
   form.querySelector(".form-body").scrollTop=0;
   byId("dialog-title").focus({preventScroll:true});
 }
-let feedbackTimer;
+let feedbackTimer, localChanges=false;
+// The two forms own different settings. Read the untouched half again before
+// saving, including when a suspended tab has missed a storage event.
+function latestSettings() {
+  if(localChanges)return applied;
+  try {
+    if(localStorage.getItem(storageKey)!==null)return startup();
+  } catch {}
+  return applied;
+}
 function saveSettings(message) {
   clearTimeout(feedbackTimer);
   try {
     localStorage.setItem(storageKey,JSON.stringify(applied));
+    localChanges=false;
     put("save-feedback",message);
     feedbackTimer=setTimeout(()=>put("save-feedback",""),3000);
   } catch {
+    localChanges=true;
     put("save-feedback","이 기기에 저장하지 못했어요. 지금 화면에만 적용돼요.");
   }
   calculate();
@@ -380,6 +391,7 @@ function saveBirth(event) {
     birthTimeInput.reportValidity();return;
   }
   const wasFirst=!applied.birth;
+  applied=latestSettings();
   const referenceDay=applied.birth===birthInput.value?applied.referenceDay:isoDate(now);
   applied={...applied,birth:birthInput.value,birthTime:birthTimeInput.value,referenceDay};
   showBirthSettings();
@@ -388,6 +400,10 @@ function saveBirth(event) {
 }
 function applyEditor(event) {
   event.preventDefault();
+  const editingBirth=birthInput.value!==applied.birth || birthTimeInput.value!==(applied.birthTime||"");
+  const previous=applied;
+  applied=latestSettings();
+  if(!editingBirth && (applied.birth!==previous.birth || applied.birthTime!==previous.birthTime))showBirthSettings();
   const fields=cleanConditions({...applied.fields,...Object.fromEntries(fieldNames.map(k=>[k,byId("input-"+k).value]))});
   if(fields.drink==="4" && byId("drink-amount").value) fields.drink=byId("drink-amount").value;
   const measurements={height:byId("height").value,weight:byId("weight").value};

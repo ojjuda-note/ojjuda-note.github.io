@@ -182,3 +182,23 @@ test('resuming after Korean midnight updates the birthday limit without replacin
   assert.equal(id('birth').value,'1994-02-11');
   assert.equal(JSON.parse(w.localStorage.getItem(key)).birth,'1980-01-01');
 });
+
+test('saving conditions preserves a birthday saved in another tab, and vice versa', t => {
+  const {w,id,submit} = page(t, {birth:'1980-01-01',fields:{basis:'men'}});
+  id('open-conditions').click();
+  id('input-basis').value='women';
+  w.localStorage.setItem(key, JSON.stringify({birth:'1992-02-29',birthTime:'07:15',fields:{basis:'men'}}));
+  submit('condition-form');
+  const current = JSON.parse(w.localStorage.getItem(key));
+  assert.equal(current.birth,'1992-02-29');
+  assert.equal(current.birthTime,'07:15');
+  assert.equal(current.fields.basis,'women');
+  assert.equal(id('birth').value,current.birth);
+  id('birth').value='1993-01-03';
+  current.fields.basis='men';
+  w.localStorage.setItem(key,JSON.stringify(current));
+  submit('birth-form');
+  const saved = JSON.parse(w.localStorage.getItem(key));
+  assert.equal(saved.birth,'1993-01-03');
+  assert.equal(saved.fields.basis,'men');
+});

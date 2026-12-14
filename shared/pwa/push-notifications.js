@@ -86,6 +86,7 @@
     if (token) headers.Authorization = 'Bearer ' + token;
     const res = await fetch(PUSH_ENDPOINT, {
       method: 'POST',
+      signal: globalThis.AbortSignal?.timeout?.(15000),
       headers,
       body: JSON.stringify(body),
     });
@@ -121,6 +122,21 @@
     return Boolean(sub && appSaved());
   }
 
+  // Keep background account sync and explicit settings in order for this app.
+  // Web Locks also cover other tabs. Older browsers serialize this document's writes.
+  let pendingWrite = Promise.resolve();
+  function writeSubscription(operation) {
+    if (navigator.locks?.request) return navigator.locks.request(SUB_APP_KEY, operation);
+    const result = pendingWrite.then(operation);
+    pendingWrite = result.catch(() => {});
+    return result;
+  }
+
+  function subscriptionData(sub) {
+    const keys = sub.toJSON().keys || {};
+    return {app: APP, endpoint: sub.endpoint, p256dh: keys.p256dh || '', auth: keys.auth || ''};
+  }
+
   async function enable({ sendTest = true } = {}) {
     if (!supported()) throw new Error('이 브라우저에서는 알림을 지원하지 않아요.');
     const perm = Notification.permission === 'granted'
@@ -140,43 +156,28 @@
       });
     }
 
-    const json = sub.toJSON();
-    const p256dh = json?.keys?.p256dh || '';
-    const auth = json?.keys?.auth || '';
-    await api({
-      action: 'subscribe',
-      app: APP,
-      device_token: getDeviceToken(),
-      endpoint: sub.endpoint,
-      p256dh,
-      auth,
+    const details = subscriptionData(sub);
+    await writeSubscription(async () => {
+      await api({action: 'subscribe', device_token: getDeviceToken(), ...details});
+      markAppSaved(true);
     });
-    markAppSaved(true);
-
-    if (sendTest) {
-      await api({
-        action: 'test',
-        app: APP,
-        endpoint: sub.endpoint,
-        p256dh,
-        auth,
-      }).catch(() => {});
-    }
+    if (sendTest) await api({action: 'test', ...details}).catch(() => {});
     await refreshUI();
     return true;
   }
 
   async function disable() {
-    const sub = await currentSubscription();
-    await api({
-      action: 'unsubscribe',
-      app: APP,
-      device_token: getDeviceToken(true),
-      endpoint: sub?.endpoint || null,
+    await writeSubscription(async () => {
+      const sub = await currentSubscription();
+      await api({
+        action: 'unsubscribe',
+        app: APP,
+        device_token: getDeviceToken(true),
+        endpoint: sub?.endpoint || null,
+      });
+      // A failed removal must leave the control enabled for retry.
+      markAppSaved(false);
     });
-    // The server owns delivery. Keep the current setting and show the error if
-    // revoking it fails, so a still-active subscription is never shown as off.
-    markAppSaved(false);
     await refreshUI();
     return true;
   }
@@ -184,14 +185,7 @@
   async function test() {
     const sub = await currentSubscription();
     if (!sub) return enable({ sendTest: true });
-    const json = sub.toJSON();
-    await api({
-      action: 'test',
-      app: APP,
-      endpoint: sub.endpoint,
-      p256dh: json?.keys?.p256dh || '',
-      auth: json?.keys?.auth || '',
-    });
+    await api({action: 'test', ...subscriptionData(sub)});
     return true;
   }
 
@@ -200,15 +194,11 @@
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
       const sub = await reg.pushManager.getSubscription();
-      if (!sub || !appSaved()) return;
-      const json = sub.toJSON();
-      await api({
-        action: 'subscribe',
-        app: APP,
-        device_token: getDeviceToken(),
-        endpoint: sub.endpoint,
-        p256dh: json?.keys?.p256dh || '',
-        auth: json?.keys?.auth || '',
+      if (!sub) return;
+      await writeSubscription(async () => {
+        // Recheck after waiting: a different tab may have just opted out.
+        if (!appSaved() || Notification.permission !== 'granted') return;
+        await api({action: 'subscribe', device_token: getDeviceToken(), ...subscriptionData(sub)});
       });
     } catch { /* silent background sync */ }
   }

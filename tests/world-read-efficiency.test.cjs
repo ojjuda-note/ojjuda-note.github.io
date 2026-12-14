@@ -14,7 +14,7 @@ const accountSource = between('async function W1(', 'function U1(');
 const pollSource = between(html.includes('var worldNewsPending=') ? 'var worldNewsPending=' : 'async function kc(', 'function fy(');
 const friendCountSource = between('async function wd(', 'function syncWorldFriendOwner(');
 const subscriptionSource = between('function fy(', 'var bm=');
-const entrySource = between('function my(){', '// Member rooms use their own account');
+const entrySource = between('function my(){', 'function notifyStreakSaved(');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
@@ -130,6 +130,12 @@ test('news checks stop in a hidden tab and reject old account/client responses',
 test('live friend notifications remain subscribed without a retired guestbook subscription', async () => {
   const f = fixture(); f.context.fy();
   assert.deepEqual(f.subscriptions.map(entry => [entry.filter.table, entry.filter.event]), [['friendships', 'INSERT'], ['friendships', 'UPDATE']]);
-  f.subscriptions[0].callback({ new: {} }); await tick();
+  for (const row of [{app:'park',status:'pending'},{app:'agit',status:'accepted'},{}]) {
+    f.subscriptions[0].callback({new:row});
+  }
+  await tick();
+  assert.equal(f.state.noticeRefreshes,0);
+  assert.equal(f.state.friendRefreshes,0);
+  f.subscriptions[0].callback({new:{app:'agit',status:'pending'}}); await tick();
   assert.equal(f.state.noticeRefreshes, 1); assert.equal(f.state.friendRefreshes, 1);
 });

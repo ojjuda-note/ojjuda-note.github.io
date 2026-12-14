@@ -85,14 +85,20 @@ test('notice contents are text, not executable markup', async () => {
   assert.equal(f.banner().getAttribute('aria-label'), '공지: ' + value + ' (눌러서 전체 보기)');
 });
 
-test('admin and guest screens retain their existing notice visibility rules', async () => {
-  for (const state of ['admin', 'guest']) {
-    const f = fixture();
-    if (state === 'admin') f.context.g.tab = 'admin';
-    else { f.context.D.online = false; f.context.D.user = null; }
-    const pending = f.context.Ls(); f.reply(0, '공지'); await pending;
-    assert.equal(f.banner(), null);
-  }
+test('a retired admin bookmark is routed to member settings before any notice renders', () => {
+  const start = html.indexOf('// Retire bookmarked administration URLs');
+  assert.ok(start >= 0 && start < html.indexOf('function worldNoticeMarkup('));
+  const location = {href:'https://fixture.test/world.html?tab=admin&admin=cards'};
+  const history = {replaceState(_state,_title,url){location.href=url;}};
+  vm.runInNewContext(html.slice(start,html.indexOf('</script>', start)), {URL,location,history});
+  assert.equal(location.href,'https://fixture.test/world.html?tab=my');
+});
+
+test('guest screens keep member notices hidden', async () => {
+  const f = fixture();
+  f.context.D.online = false; f.context.D.user = null;
+  const pending = f.context.Ls(); f.reply(0, '공지'); await pending;
+  assert.equal(f.banner(), null);
 });
 
 test('a late config response cannot replace a newer notice', async () => {
