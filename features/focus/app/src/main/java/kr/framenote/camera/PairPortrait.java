@@ -147,7 +147,38 @@ final class PairPortrait {
     // detector see across the join, but pin that entire band in both saved mattes.
     private static final class Clasp {
         final float center,margin;
-        Clasp(float center,float margin){this.center=center;this.margin=margin;}
+        final int top,bottom;
+        Clasp(float center,float margin,int top,int bottom){
+            this.center=center;
+            this.margin=margin;
+            this.top=top;
+            this.bottom=bottom;
+        }
+    }
+
+    // Trim only substantial empty margins for pose inference. Include the
+    // overlapping hand strip on both sides, even at soft mask edges.
+    private Clasp claspCrop(RectF face,int start,int end,float center,float margin){
+        int width=image.getWidth(),height=image.getHeight();
+        int from=(int)Math.floor(start*(double)w/width);
+        int to=(int)Math.ceil(end*(double)w/width);
+        int first=0,last=h;
+        while(first<(int)(face.top*h)&&emptyRow(first,from,to))first++;
+        while(last>Math.ceil(face.bottom*h)&&emptyRow(last-1,from,to))last--;
+        int padding=(int)Math.ceil(.5f*face.height()*height);
+        int top=(int)(first*(double)height/h)-padding;
+        int bottom=(int)Math.ceil(last*(double)height/h)+padding;
+        if(top<2*padding)top=0;
+        if(height-bottom<2*padding)bottom=height;
+        // The model pads to a square. A wider crop cannot gain resolution
+        // from further vertical trimming.
+        if(bottom-top<=end-start)return new Clasp(center,margin,0,height);
+        return new Clasp(center,margin,top,bottom);
+    }
+
+    private boolean emptyRow(int row,int from,int to){
+        for(int x=from;x<to;x++)if((pixels[row*w+x]>>>24)>35)return false;
+        return true;
     }
 
     private Proportions raisedPair(RectF a,RectF b,int required)throws Exception{
@@ -162,10 +193,9 @@ final class PairPortrait {
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
-        Clasp clasp=new Clasp(center,margin);
-        Guide.Pose left=measure(a,0,end,clasp);
+        Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin));
         if(left==null)return null;
-        Guide.Pose right=measure(b,start,width,clasp);
+        Guide.Pose right=measure(b,start,width,claspCrop(b,start,width,center,margin));
         if(right==null)return null;
         float aspect=width/(float)image.getHeight();
         float[] l=raisedHand(left,a,center,margin,1), r=raisedHand(right,b,center,margin,-1);
@@ -211,25 +241,29 @@ final class PairPortrait {
         return wrist;
     }
 
-    private Guide.Pose readPose(int start,int end,int height,Clasp clasp,int shoulderRow)throws Exception{
-        Bitmap crop=clasp==null?Bitmap.createBitmap(image,start,0,end-start,height)
+    private Guide.Pose readPose(int start,int end,int bottom,Clasp clasp,int shoulderRow)throws Exception{
+        int top=clasp==null?0:clasp.top;
+        int height=bottom-top;
+        boolean maskPartner=clasp!=null&&shoulderRow>0;
+        Bitmap crop=!maskPartner?Bitmap.createBitmap(image,start,top,end-start,height)
                 :Bitmap.createBitmap(end-start,height,Bitmap.Config.ARGB_8888);
         Guide.Pose local;
         try{
-            if(clasp!=null){
+            if(maskPartner){
                 // Only the detector's retry sees this mask. Keep the hand join above
                 // the shoulders, exclude the other torso without rescaling our side.
                 Canvas canvas=new Canvas(crop);
-                canvas.drawBitmap(image,new Rect(start,0,end,height),new Rect(0,0,end-start,height),null);
+                canvas.drawBitmap(image,new Rect(start,top,end,bottom),new Rect(0,0,end-start,height),null);
                 int split=Math.round(clasp.center*image.getWidth())-start;
-                canvas.clipRect(start==0?split:0,shoulderRow,start==0?end-start:split,height);
+                canvas.clipRect(start==0?split:0,shoulderRow-top,start==0?end-start:split,height);
                 canvas.drawColor(Color.BLACK);
             }
             local=new Guide.Pose(joints.read(crop));
         }finally{if(crop!=image)crop.recycle();}
         float[][] points=new float[17][3];
         for(int i=0;i<17;i++)if(local.has(i)){
-            points[i][0]=local.p[i][0]*(height/(float)image.getHeight());
+            points[i][0]=top==0?local.p[i][0]*(height/(float)image.getHeight())
+                    :(top+local.p[i][0]*height)/image.getHeight();
             points[i][1]=(start+local.p[i][1]*(end-start))/image.getWidth();
             points[i][2]=local.p[i][2];
         }
@@ -238,7 +272,7 @@ final class PairPortrait {
 
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp)throws Exception{
         int direction=start==0?1:-1;
-        Guide.Pose p=readPose(start,end,image.getHeight(),null,0);
+        Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,0);
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
@@ -326,20 +360,23 @@ final class PairPortrait {
                 ||!armWithin(p,inner,aspect,ARM_LIMIT*span))return null;
 
         // Require two different model scales, both with space below the hips.
-        int large=Math.round(.90f*image.getHeight()),small=Math.round(.75f*image.getHeight());
-        if(end-start>small||small>=large
-                ||Math.max(p.p[11][0],p.p[12][0])+.25f*span>=small/(float)image.getHeight())return null;
+        int available=clasp.bottom-clasp.top;
+        int large=clasp.top+Math.round(.90f*available);
+        float hips=Math.max(p.p[11][0],p.p[12][0]);
+        int small=Math.max(clasp.top+Math.round(.75f*available),
+                (int)Math.ceil((hips+.50f*span)*image.getHeight()));
+        if(end-start>small-clasp.top||large-small<.05f*available)return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
         float noseLimit=.25f*Math.min(box.width()*aspect,box.height());
-        for(int height:new int[]{large,small}){
-            Guide.Pose check=readPose(start,end,height,clasp,shoulderRow);
+        for(int bottom:new int[]{large,small}){
+            Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
-            if(height==large){
+            if(bottom==large){
                 p.p[elbow]=check.p[elbow];
                 p.p[wrist]=check.p[wrist];
             }
-            if(!consistentCrop(p,check,box,start,end,height,span,aspect,clasp)
+            if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)
                     ||distance(check.p[0],p.p[0],aspect)>noseLimit
                     ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
         }
@@ -413,18 +450,20 @@ final class PairPortrait {
         // Keep low hips and wrists in view without re-running the same crop.
         float lowest=0;
         for(int j=5;j<=12;j++)lowest=Math.max(lowest,p.p[j][0]);
-        float fraction=Math.min(.90f,Math.max(.75f,lowest+.50f*span));
-        int height=Math.round(image.getHeight()*fraction);
-        if(lowest+.25f*span>=height/(float)image.getHeight())return null;
+        int top=clasp==null?0:clasp.top;
+        int available=clasp==null?image.getHeight():clasp.bottom-top;
+        int bottom=Math.min(top+Math.round(.90f*available),Math.max(top+Math.round(.75f*available),
+                Math.round((lowest+.50f*span)*image.getHeight())));
+        if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int direction=start==0?1:-1;
         if(clasp!=null&&raisedHand(p,box,clasp.center,clasp.margin,direction)==null)return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
-        Guide.Pose check=readPose(start,end,height,clasp,shoulderRow);
-        return consistentCrop(p,check,box,start,end,height,span,aspect,clasp)?check:null;
+        Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
+        return consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)?check:null;
     }
 
     private boolean consistentCrop(Guide.Pose p,Guide.Pose check,RectF box,int start,int end,
-                                   int height,float span,float aspect,Clasp clasp){
+                                   int bottom,float span,float aspect,Clasp clasp){
         int direction=start==0?1:-1;
         RectF source=start==0?leftSource:rightSource;
         if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
@@ -438,7 +477,7 @@ final class PairPortrait {
         if(clasp!=null&&raisedHand(check,box,clasp.center,clasp.margin,direction)==null)return false;
         float inset=.25f*span*image.getHeight();
         for(int j=5;j<=12;j++){
-            if(check.p[j][0]*image.getHeight()+inset>=height)return false;
+            if(check.p[j][0]*image.getHeight()+inset>=bottom)return false;
             float x=check.p[j][1]*image.getWidth();
             if(x-start<=inset||end-x<=inset)return false;
         }

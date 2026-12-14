@@ -546,6 +546,107 @@ public class PairPortraitTest {
         }
     }
 
+    private void paddedClasp(){
+        clasp();
+        Bitmap copy=mask.copy(Bitmap.Config.ARGB_8888,false);
+        mask.eraseColor(Color.TRANSPARENT);
+        new Canvas(mask).drawBitmap(copy,0,40,null);
+        copy.recycle();
+        for(GroupSelfie.Face face:faces)face.bounds.offset(0,40/256f);
+        // Mark the first retained row and verify that only the model sees a crop.
+        image.setPixel(10,44,Color.RED);
+        image.setPixel(112,44,Color.RED);
+    }
+
+    private float[][] paddedPose(Bitmap crop,boolean left,int top){
+        if(top>0)assertEquals(Color.RED,crop.getPixel(10,0));
+        float[][] p=raised(crop,left);
+        for(float[] row:p)row[0]=(row[0]*256+40-top)/crop.getHeight();
+        return p;
+    }
+
+    @Test public void claspTrimKeepsBothHandsAndRestoresFullImageCoordinates()throws Exception{
+        paddedClasp();
+        Proportions edit=plan(crop->{
+            assertEquals(212,crop.getHeight());
+            return paddedPose(crop,++calls==1,44);
+        });
+        assertNotNull(edit);
+        assertEquals(2,calls);
+        for(float x:new float[]{.28f,.78f}){
+            assertEquals(0,shift(edit,x,.34f),0);
+            assertTrue(shift(edit,x,.63f)>0);
+        }
+        assertEquals(Color.RED,image.getPixel(10,44));
+    }
+
+    @Test public void faintForegroundOnOneSideLimitsOnlyThatCrop()throws Exception{
+        paddedClasp();
+        mask.setPixel(10,9,36<<24);
+        assertNotNull(plan(crop->{
+            boolean left=++calls==1;
+            assertEquals(left?256:212,crop.getHeight());
+            return paddedPose(crop,left,left?0:44);
+        }));
+        assertEquals(2,calls);
+    }
+
+    @Test public void paddedRetryMasksPartnerFromOriginalShoulderRowAndRejectsWrongFace()throws Exception{
+        paddedClasp();
+        for(boolean wrong:new boolean[]{false,true}){
+            calls=0;
+            Proportions edit=plan(crop->{
+                int step=++calls;
+                assertEquals(new int[]{212,191,173,212}[step-1],crop.getHeight());
+                float[][] p=paddedPose(crop,step!=4,44);
+                if(step==1)p[7][2]=p[9][2]=.1f;
+                if(step==2||step==3){
+                    assertEquals(Color.GRAY,crop.getPixel(144,60));
+                    assertEquals(Color.BLACK,crop.getPixel(144,80));
+                }
+                if(wrong&&step==3)p[0][1]=.85f;
+                return p;
+            });
+            assertEquals(!wrong,edit!=null);
+            assertEquals(wrong?3:4,calls);
+        }
+    }
+
+    @Test public void bottomPaddingUsesMaskScaleAndKeepsFaintForeground()throws Exception{
+        paddedClasp();
+        image.recycle();
+        image=Bitmap.createBitmap(256,320,Bitmap.Config.ARGB_8888);
+        image.eraseColor(Color.GRAY);
+        Bitmap taller=Bitmap.createBitmap(256,320,Bitmap.Config.ARGB_8888);
+        new Canvas(taller).drawBitmap(mask,0,0,null);
+        mask.recycle();
+        mask=Bitmap.createScaledBitmap(taller,128,160,false);
+        // The original square fixture ended at 256. Extend both silhouettes to 270.
+        fill(12,128,52,135);
+        fill(76,128,116,135);
+        taller.recycle();
+        mask.setPixel(110,155,36<<24);
+        for(GroupSelfie.Face face:faces){
+            face.bounds.top*=.8f;
+            face.bounds.bottom*=.8f;
+        }
+        Proportions edit=plan(crop->{
+            boolean left=++calls==1;
+            // Last foreground row ends at 270 on the left. On the right,
+            // the faint edge at 310 keeps the entire lower margin.
+            assertEquals(left?242:276,crop.getHeight());
+            float[][] p=raised(crop,left);
+            for(float[] row:p)row[0]=(row[0]*256-4)/crop.getHeight();
+            return p;
+        });
+        assertNotNull(edit);
+        assertEquals(2,calls);
+        for(float x:new float[]{.28f,.78f}){
+            assertTrue(shift(edit,x,.5f)>0);
+            assertEquals(0,shift(edit,x,.7f),0);
+        }
+    }
+
     // Simulate low resolution hiding a whole outside arm. Both cropped
     // detections must see that arm, with the partner's torso masked out.
     private Proportions recoverArm(boolean left,int error)throws Exception{
