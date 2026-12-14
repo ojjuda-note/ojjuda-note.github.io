@@ -293,7 +293,7 @@ for (const store of [false,true]) test('group switches in the same document by s
       await page.evaluate(()=>{window.testDocument=document;});
       await page.locator('.bottomnav [data-tab=hub]').tap();
       for(const input of ['tap','keyboard']){
-        const together=page.getByRole('link',{name:'오쭈다 같이',exact:true});
+        const together=page.getByRole('link',{name:'오쭈다 나들이',exact:true});
         if(input==='tap')await together.tap();else await together.press('Enter');
         await page.locator('.bottomnav .agit-together-link[aria-current=page]').waitFor();
         const map=page.frameLocator('#world-together-tab');

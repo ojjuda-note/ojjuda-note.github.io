@@ -26,6 +26,90 @@
     a.href=safe;a.target='_blank';a.rel='noopener noreferrer';
     parent.append(a);
   }
+  function makePhoto(photo,preview,onFailure){
+    const img=el('img');
+    img.alt=photo.alt||photo.title||'장소 사진';
+    img.referrerPolicy='no-referrer';
+    img.decoding='async';
+    if(preview)img.loading='lazy';
+    const small=photo.thumbnailUrl||photo.url;
+    let fallback=preview?photo.url:small;
+    img.onerror=()=>{
+      if(fallback&&img.src!==fallback){
+        img.src=fallback;fallback='';
+      }else{
+        img.onerror=null;
+        onFailure(img);
+      }
+    };
+    img.src=preview?small:photo.url;
+    return img;
+  }
+  function showPhotos(name,photos){
+    const dialog=el('dialog',null,'outing-gallery');
+    dialog.dataset.worldSwipe='off';
+    dialog.setAttribute('aria-label',name+' 사진');
+    const bar=el('div',null,'photo-bar'),close=el('button','닫기');
+    close.autofocus=true;
+    close.onclick=()=>dialog.close();
+    bar.append(el('strong',name),close);
+    const stage=el('div',null,'photo-stage'),credit=el('div',null,'photo-credit');
+    const nav=el('div',null,'photo-nav'),prev=el('button','이전'),next=el('button','다음'),count=el('span');
+    nav.hidden=photos.length===1;
+    count.setAttribute('aria-live','polite');
+    nav.append(prev,count,next);
+    dialog.append(bar,stage,nav,credit);
+    let index=0;
+    function display(step){
+      index=(index+step+photos.length)%photos.length;
+      const photo=photos[index];
+      stage.replaceChildren(makePhoto(photo,false,img=>{
+        img.replaceWith(el('span','사진을 불러오지 못했어요. 아래 출처에서 확인해 주세요.'));
+      }));
+      count.textContent=(index+1)+' / '+photos.length;
+      credit.replaceChildren();
+      if(photo.alt)credit.append(el('p',photo.alt));
+      if(photo.title&&photo.title!==photo.alt)credit.append(el('small',photo.title));
+      link(credit,photo.credit,photo.sourceUrl);
+      credit.append(' · ');
+      link(credit,photo.license,photo.licenseUrl);
+    }
+    prev.onclick=()=>display(-1);next.onclick=()=>display(1);
+    dialog.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();display(e.key==='ArrowLeft'?-1:1);
+    };
+    let start;
+    stage.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null;};
+    stage.ontouchcancel=()=>{start=null;};
+    stage.ontouchend=e=>{
+      if(!start||photos.length<2)return;
+      const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.5)display(dx<0?1:-1);
+    };
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);
+    display(0);dialog.showModal();
+  }
+  function addPreview(title,p){
+    const photos=p.photos;
+    if(!photos?.length)return;
+    const label=p.driveName||p.name;
+    const open=el('button',null,'photo-preview');
+    open.type='button';
+    open.setAttribute('aria-label',label+' 사진 '+photos.length+'장 보기');
+    open.onclick=e=>{e.preventDefault();e.stopPropagation();showPhotos(label,photos);};
+    function preview(index){
+      const photo=photos[index];
+      if(!photo||(index&&p.driveId)){open.replaceChildren(el('span','사진 보기'));return;}
+      const image=makePhoto(photo,true,()=>preview(index+1));
+      open.replaceChildren(image);
+      open.title=[photo.title,photo.credit,photo.license].filter(Boolean).join(' · ');
+      if(photos.length>1)open.append(el('span',photos.length+'장','photo-count'));
+    }
+    preview(0);title.append(open);
+  }
   function initMap(){
     try{
       map=L.map('map',{zoomControl:false,attributionControl:true}).setView([36.35,127.85],7);
@@ -68,6 +152,7 @@
     const line=kind==='event'?p.start+' ~ '+p.end:[...p.menu.slice(0,3)].join(' · ')||p.driveName||p.address;
     if(line)description.append(el('span',line,'sub'));
     title.append(el('span',i+1,'num'),description,el('b',km!=null?distance(km):'','distance'));
+    addPreview(title,p);
     card.append(title);
     card.addEventListener('toggle',()=>{
       card.marker?.getElement()?.classList.toggle('selected',card.open);
@@ -79,6 +164,21 @@
         for(const s of new Set([p.venue,p.address,p.summary,p.priceNote,p.scheduleNote,p.bookingNote,p.accessNote||p.driveAccessNote,p.parkingNote||p.driveParkingNote])){
           if(s&&s!==line)body.append(el('p',s));
         }
+        const gallery=p.photos||p.drivePhotos;
+        if(gallery?.length){
+          const photo=gallery[0];
+          if(p.photos){
+            const attribution=el('p',null,'photo-credit');
+            if(photo.title)attribution.append(el('small',photo.title));
+            link(attribution,photo.credit,photo.sourceUrl);
+            attribution.append(' · ');
+            link(attribution,photo.license,photo.licenseUrl);
+            body.append(attribution);
+          }
+          const show=el('button',(p.driveName?'드라이브 ':'')+'사진 '+gallery.length+'장 보기','show-photos');
+          show.onclick=()=>showPhotos(p.driveName||p.name,gallery);
+          body.append(show);
+        }else if(p.photoPageUrl)link(body,'공식 사진 보기',p.photoPageUrl);
         const actions=el('div',null,'actions');
         if(map&&mapped){
           const focus=el('button','지도에서 보기');focus.onclick=()=>select(i,false);actions.append(focus);

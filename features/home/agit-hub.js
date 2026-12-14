@@ -230,7 +230,7 @@
       <header class="agit-quest-head"><h2>오늘의 미션</h2><div class="agit-quest-summary"><div class="agit-quest-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료" aria-label="미션 완료"><span style="width:${done/today.length*100}%" aria-hidden="true"></span></div><span class="agit-quest-tally" aria-hidden="true"><b>${done}</b><small>/ ${today.length}</small></span></div></header>
       <div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
-        const [label]=target?.id==='apps'?['오쭈다 같이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
+        const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
         const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
         const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
@@ -298,10 +298,10 @@
       ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
-          <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 같이">
+          <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 나들이">
             <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
             <span class="agit-life-art agit-life-art--scene"><img src="/features/home/theme-illustrations/classic.webp" alt="" width="960" height="640" loading="lazy"></span>
-            <span class="agit-life-title"><strong>오쭈다 같이</strong><small>맛집 · 축제 · 데이트</small></span>
+            <span class="agit-life-title"><strong>오쭈다 나들이</strong><small>맛집 · 축제 · 데이트</small></span>
           </a>
 
         </div>

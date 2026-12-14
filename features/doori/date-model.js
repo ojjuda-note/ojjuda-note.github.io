@@ -125,6 +125,20 @@
       /^https:\/\/guide\.michelin\.com\//i.test(guide.sourceUrl||'')&&/^[1-3]스타$/.test(guide.label));
     return entry?Number(entry.label[0]):0;
   }
+  // Drive pictures belong to the drive. Only use a confirmed waypoint as its cover.
+  function waypointPhotos(photos,pointUrl,name,names){
+    const compact=s=>s.replace(/\s+/g,'').replace(/메타세콰이어/g,'메타세쿼이아');
+    const here=compact(name);
+    const related=photos.filter(photo=>{
+      if(photo.sourceUrl===pointUrl)return true;
+      const note=compact(photo.alt+' '+photo.title);
+      return note.includes(here)&&!names.some(other=>{
+        const longer=compact(other);
+        return longer!==here&&longer.includes(here)&&note.includes(longer);
+      });
+    });
+    return related.length?[...related,...photos.filter(p=>!related.includes(p))]:[];
+  }
   function normalizePlace(value,kind) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const name=text(value.name||value.title,160);
@@ -133,9 +147,9 @@
     const city=normalizeCity(value.city||value.district,region);
     const rawId=text(String(value.id||''),160) || String(hash([name,address,region,city].join('|')));
     const menu=Array.isArray(value.menu)?value.menu.map(item=>text(item,60)).filter(Boolean).slice(0,12):[];
-    const photo=Array.isArray(value.photos)&&guide?.normalizePhotos(value.photos)[0];
+    const photos=Array.isArray(value.photos)&&guide?guide.normalizePhotos(value.photos):[];
     return {
-      ...(photo?{photo}:{}),
+      ...(photos.length?{photo:photos[0],photos}:{}),
       id:kind+':'+rawId, sourceId:rawId, name, kind, region, city, address, ...coordinates(value),
       sourceCollection:kind==='food'||kind==='cafe'?'restaurants':kind==='event'?'events':'walks',
       category:text(value.category,60), venue:text(value.venue,250), menu, sourceUrl:sourceUrl(value),
@@ -192,6 +206,7 @@
       if (!id||!name||!url||excluded.has(id)||drive.status!=='active'||
           !Array.isArray(drive.route)||drive.route.length<2||drive.route.length>7) continue;
       const routeNames=drive.route.map(point=>text(point?.name,160));
+      const drivePhotos=guide?.normalizePhotos(drive.photos)||[];
       drive.route.forEach((point,index)=>{
         const position=coordinates(point),pointUrl=safeUrl(point?.sourceUrl),pointName=text(point?.name,160);
         if (!pointName||!pointUrl||position.lat===null||position.lat<32||position.lat>40||position.lng<124||position.lng>132) return;
@@ -201,13 +216,14 @@
         // A course-level note can describe only one attraction. Never apply it to every waypoint.
         const courseSchedule=text(drive.scheduleNote,400);
         const schedule=text(point.scheduleNote,400)||(courseSchedule.startsWith(pointName+' 공식 안내:')?courseSchedule:'');
-        const place=normalizePlace({...point,id:id+':'+index,name:pointName,address,region,city,...position,
+        const photos=waypointPhotos(drivePhotos,pointUrl,pointName,routeNames);
+        const place=normalizePlace({...point,id:id+':'+index,name:pointName,address,region,city,...position,photos,
           category:'drive',status:point.status||drive.status,sourceUrl:pointUrl,
           sourceCheckedAt:point.sourceCheckedAt||drive.sourceCheckedAt,scheduleNote:schedule,
           summary:text(point.summary,600)||name+'에 소개된 방문지예요.',
           bookingNote:point.bookingNote||drive.bookingNote,priceNote:point.priceNote||drive.priceNote},'drive');
         if (place) result.push({...place,id:'drive:guide:'+id+':'+index,sourceCollection:'date-guide',
-          driveId:id,driveName:name,driveSourceUrl:url,driveRouteNames:routeNames.slice(),driveRouteIndex:index,
+          driveId:id,driveName:name,drivePhotos,driveSourceUrl:url,driveRouteNames:routeNames.slice(),driveRouteIndex:index,
           driveRouteNote:text(drive.routeNote,500),driveAccessNote:text(drive.accessNote,400),
           driveParkingNote:text(drive.parkingNote,400),driveScheduleNote:courseSchedule});
       });
