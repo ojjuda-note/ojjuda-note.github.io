@@ -48,6 +48,7 @@ enum PortraitTone {
 
     static PortraitTone measure(int[] pixels, int width, int height) {
         int count=0, neutral=0, earth=0, vivid=0, clipped=0, shadows=0, sun=0;
+        int deep=0, bright=0;
         long sum=0, squares=0;
         int cols=Math.min(width,64), rows=Math.min(height,64);
         for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){
@@ -60,15 +61,21 @@ enum PortraitTone {
             if(luma>=179)sun++;
             if(spread>=95)vivid++;
             if(luma>=247 || (hi>=251 && spread>40))clipped++;
-            if(luma<42 || luma>224)continue;
+            if(luma<42){deep++;continue;}
+            if(luma>224){bright++;continue;}
             if(spread<18)neutral++;
             if(r-g>=4 && r-g<=48 && g-b>=2 && g-b<=38 && r-b>=12 && r-b<=76)earth++;
         }
         if(count==0)return null;
+        // In high-contrast sunlit portraits, black fabric and near-white
+        // backgrounds dilute both midtone counts. Retain a half-frame floor
+        // so isolated warm specks cannot activate a grade.
+        double palette=sun>.15*count && deep>=.10*count && bright>=.10*count
+                ? Math.max(.50*count,count-deep-bright) : count;
         double mean=sum/(double)count;
         if(mean<66 || mean>192 || squares/(double)count-mean*mean<240
-                || earth<.07*count || vivid>.20*count || clipped>.055*count)return null;
-        if(neutral<.12*count){
+                || earth<.07*palette || vivid>.20*count || clipped>.055*count)return null;
+        if(neutral<.12*palette){
             // Wood and cream fabric can occupy most of a softly lit interior.
             return neutral>=.10*count && earth>=.65*count && sun<.12*count ? WINDOW : null;
         }

@@ -29,6 +29,8 @@ final class PairPortrait {
     // Per-person, per-arm uncertainty in units of image height. Zero for single reads.
     private final float[] leftDrift=new float[2],rightDrift=new float[2];
 
+    private final int[] recoveredWrist={-1,-1};
+
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
                          RectF fullLeft,RectF fullRight){
         leftSource=new RectF(left);
@@ -186,7 +188,7 @@ final class PairPortrait {
         return Math.min(p.p[11][0],p.p[12][0]);
     }
 
-    private static float[] raisedHand(Guide.Pose p,RectF face,float center,float margin,int direction){
+    private static float[] raisedInner(Guide.Pose p,RectF face,float center,float margin,int direction){
         float[][] q=p.p;
         for(int j:new int[]{5,6,11,12})if((center-q[j][1])*direction<=margin)return null;
         int inner=(q[5][1]-q[6][1])*direction>0?5:6;
@@ -197,8 +199,14 @@ final class PairPortrait {
         // crop can belong to the partner even inside the usual drift bound.
         // Hands can cross the center, elbows must stay on their own side.
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
-        // The opposite arm must stay with this body, including its wrist.
-        int outer=inner==5?6:5;
+        return wrist;
+    }
+
+    private static float[] raisedHand(Guide.Pose p,RectF face,float center,float margin,int direction){
+        float[] wrist=raisedInner(p,face,center,margin,direction);
+        if(wrist==null)return null;
+        float[][] q=p.p;
+        int outer=(q[5][1]-q[6][1])*direction<0?5:6;
         if((center-q[outer+2][1])*direction<=margin||(center-q[outer+4][1])*direction<=margin)return null;
         return wrist;
     }
@@ -235,7 +243,8 @@ final class PairPortrait {
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
                 ||!source.contains(points[0][1],points[0][0]))return null;
-        // Only one uncertain landmark per person may trigger a second crop.
+        if(clasp!=null&&(!p.has(7)||!p.has(8)))return recoverOutside(p,box,start,end,clasp);
+        // Otherwise only one uncertain landmark may trigger a second crop.
         int weak=points[0][2]<MIN_SCORE?0:-1;
         for(int i=5;i<=12;i++){
             if(!p.has(i))return null;
@@ -297,6 +306,46 @@ final class PairPortrait {
         // Keep the lower confidence for the extra elbow guard in one().
         p.p[weak][0]=check.p[weak][0];
         p.p[weak][1]=check.p[weak][1];
+        return p;
+    }
+
+    // A clasp fixes which arm is raised. Recover the other arm only when
+    // both its elbow and wrist were absent and every remaining anchor is strong.
+    private Guide.Pose recoverOutside(Guide.Pose p,RectF box,int start,int end,Clasp clasp)throws Exception{
+        int direction=start==0?1:-1;
+        int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
+        int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
+        if(p.has(elbow)||p.has(wrist)||p.p[0][2]<MIN_SCORE)return null;
+        for(int j=5;j<=12;j++){
+            if(j!=elbow&&j!=wrist&&(!p.has(j)||p.p[j][2]<MIN_SCORE))return null;
+        }
+        float aspect=image.getWidth()/(float)image.getHeight();
+        float span=distance(p.p[5],p.p[6],aspect);
+        if(span<.045f||!alignedTorso(p,box,aspect,span)
+                ||raisedInner(p,box,clasp.center,clasp.margin,direction)==null
+                ||!armWithin(p,inner,aspect,ARM_LIMIT*span))return null;
+
+        // Require two different model scales, both with space below the hips.
+        int large=Math.round(.90f*image.getHeight()),small=Math.round(.75f*image.getHeight());
+        if(end-start>small||small>=large
+                ||Math.max(p.p[11][0],p.p[12][0])+.25f*span>=small/(float)image.getHeight())return null;
+        int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
+        float noseLimit=.25f*Math.min(box.width()*aspect,box.height());
+        for(int height:new int[]{large,small}){
+            Guide.Pose check=readPose(start,end,height,clasp,shoulderRow);
+            // Preserve the initial torso and raised arm. The first measured
+            // outside arm is provisional until the smaller crop confirms it.
+            if(height==large){
+                p.p[elbow]=check.p[elbow];
+                p.p[wrist]=check.p[wrist];
+            }
+            if(!consistentCrop(p,check,box,start,end,height,span,aspect,clasp)
+                    ||distance(check.p[0],p.p[0],aspect)>noseLimit
+                    ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
+        }
+        if(!hanging(p,outer,direction)||!armWithin(p,outer,aspect,ARM_LIMIT*span))return null;
+        // Use the weak-wrist guard below the higher of the two elbow readings.
+        recoveredWrist[start==0?0:1]=wrist;
         return p;
     }
 
@@ -371,24 +420,30 @@ final class PairPortrait {
         if(clasp!=null&&raisedHand(p,box,clasp.center,clasp.margin,direction)==null)return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
         Guide.Pose check=readPose(start,end,height,clasp,shoulderRow);
+        return consistentCrop(p,check,box,start,end,height,span,aspect,clasp)?check:null;
+    }
+
+    private boolean consistentCrop(Guide.Pose p,Guide.Pose check,RectF box,int start,int end,
+                                   int height,float span,float aspect,Clasp clasp){
+        int direction=start==0?1:-1;
         RectF source=start==0?leftSource:rightSource;
         if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
                 ||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
-                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return null;
+                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return false;
         for(int j=5;j<=12;j++){
-            if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return null;
+            if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return false;
         }
         // The second pose must itself have clearance. Drift alone can accept a
         // clipped wrist or a hip that moved into the shared strip.
-        if(clasp!=null&&raisedHand(check,box,clasp.center,clasp.margin,direction)==null)return null;
+        if(clasp!=null&&raisedHand(check,box,clasp.center,clasp.margin,direction)==null)return false;
         float inset=.25f*span*image.getHeight();
         for(int j=5;j<=12;j++){
-            if(check.p[j][0]*image.getHeight()+inset>=height)return null;
+            if(check.p[j][0]*image.getHeight()+inset>=height)return false;
             float x=check.p[j][1]*image.getWidth();
-            if(x-start<=inset||end-x<=inset)return null;
+            if(x-start<=inset||end-x<=inset)return false;
         }
         float newSpan=distance(check.p[5],check.p[6],aspect);
-        if(!alignedTorso(check,box,aspect,newSpan)||!armsWithin(check,aspect,ARM_LIMIT*newSpan))return null;
+        if(!alignedTorso(check,box,aspect,newSpan)||!armsWithin(check,aspect,ARM_LIMIT*newSpan))return false;
         // A segment can move by at most the larger displacement of its endpoints.
         // Record this before replacing any landmark, including a weak wrist.
         float[] drift=start==0?leftDrift:rightDrift;
@@ -396,7 +451,7 @@ final class PairPortrait {
             int side=(j-5)%2;
             drift[side]=Math.max(drift[side],distance(check.p[j],p.p[j],aspect));
         }
-        return check;
+        return true;
     }
 
     private static boolean hanging(Guide.Pose pose,int outer,int direction){
@@ -428,7 +483,8 @@ final class PairPortrait {
         // Never reshape the side of the body below a rechecked elbow. Keep
         // the original clearance check all the way to both hips in raisedPair.
         float[] drift=from==0?leftDrift:rightDrift;
-        for(int wrist=9;wrist<=10;wrist++)if(p.p[wrist][2]<MIN_SCORE){
+        int recovered=recoveredWrist[from==0?0:1];
+        for(int wrist=9;wrist<=10;wrist++)if(wrist==recovered||p.p[wrist][2]<MIN_SCORE){
             bottom=Math.min(bottom,p.p[wrist-2][0]-drift[wrist-9]-.15f*box.height());
             if(bottom-top<.10f)return null;
         }

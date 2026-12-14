@@ -4,6 +4,35 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class PortraitToneTest {
+    private static int[] studioChart(int dark,int white,int warm){
+        int[] scene=new int[100];
+        java.util.Arrays.fill(scene,0x939393);
+        java.util.Arrays.fill(scene,0,dark,0x101010);
+        java.util.Arrays.fill(scene,dark,dark+white,0xededed);
+        java.util.Arrays.fill(scene,dark+white,dark+white+warm,0xb68972);
+        return scene;
+    }
+
+    @Test public void blackClothAndBrightBackdropDoNotDiluteTheSameMidtonePalette(){
+        // One warm swatch in ten midtones, with increasing black and white margins.
+        for(int edge:new int[]{20,25,30}){
+            int[] scene=studioChart(edge,edge,10-edge/5);
+            assertSame("margin "+edge,PortraitTone.SUNLIGHT,PortraitTone.measure(scene,10,10));
+        }
+    }
+
+    @Test public void extremeTonesAloneCannotActivateAStudioGrade(){
+        for(int[] chart:new int[][]{studioChart(40,40,0),studioChart(40,40,2),
+                studioChart(40,0,5),studioChart(0,40,5)})
+            assertNull(PortraitTone.measure(chart,10,10));
+        int[] clipped=studioChart(25,25,5);
+        java.util.Arrays.fill(clipped,25,35,0xffffff);
+        assertNull(PortraitTone.measure(clipped,10,10));
+        int[] vivid=studioChart(25,25,5);
+        java.util.Arrays.fill(vivid,60,85,0xff0000);
+        assertNull(PortraitTone.measure(vivid,10,10));
+    }
+
     private static PortraitTone measure(int... bands) {
         int[] pixels=new int[32*32];
         for(int i=0;i<pixels.length;i++)pixels[i]=bands[i%bands.length];
