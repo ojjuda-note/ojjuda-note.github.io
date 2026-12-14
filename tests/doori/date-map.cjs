@@ -24,6 +24,8 @@ test('Agit map uses the shared shell, handles stale links and shows only individ
   }
   const tick=()=>new Promise(resolve=>setTimeout(resolve,20));
   await tick();
+  assert.ok($('link[href*="/features/home/agit-hub.css"]'));
+  assert.ok($('.agit-hub .agit-hero #season'));
   assert.ok($('.ojjuda-service-brand .ojjuda-service-logo'));
   assert.equal($('.ojjuda-service-home').getAttribute('href'),'/world.html?tab=hub');
   assert.equal($('#season').getAttribute('src').split('/').pop().split('?')[0],w.document.documentElement.dataset.worldTheme+'.webp');

@@ -11,9 +11,10 @@
 <script src="/app/world/world-themes.js?v=20261208-hangeul-zu1"></script>
 <link rel="stylesheet" href="/app/world/world-design.css?v=20261204-header-access">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-fit1">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
 <link rel="stylesheet" href="/games/festival-schedule/assets/vendor/leaflet.css">
-<link rel="stylesheet" href="/features/doori/explore.css?v=map-only-20261214a">
+<link rel="stylesheet" href="/features/doori/explore.css?v=map-only-20261214c">
 <script src="/shared/pwa/play-store-scope.js"></script>
 <script src="/shared/location/agit-device.js?v=20261214-agit-device3"></script>
 <script src="/config.js?v=20261211-member-settings1" data-junior-route-only></script>
@@ -34,13 +35,17 @@
 <body>
 <main>
   <header class="topbar ojjuda-service-header">
-    <h1 class="ojjuda-service-brand"><a class="ojjuda-service-home" href="/world.html?tab=hub" aria-label="오쭈다 같이"><svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg><span class="ojjuda-service-word">오쭈다<span class="ojjuda-service-name">같이</span></span></a></h1>
+    <div class="ojjuda-service-brand"><a class="ojjuda-service-home" href="/world.html?tab=hub" aria-label="오쭈다 같이"><svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg><span class="ojjuda-service-word">오쭈다<span class="ojjuda-service-name">같이</span></span></a></div>
     <div class="ojjuda-service-actions"><a href="/world.html?tab=hub" aria-label="아지트로 돌아가기" class="ojjuda-service-invite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z M9 20v-7h6v7"/></svg>아지트 홈</a></div>
   </header>
   <section class="tools" aria-label="장소 검색">
-    <div class="welcome"><h2>어디로 갈까요?</h2><img id="season" alt="" width="108" height="72"></div>
-    <div class="search"><label><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="q" aria-label="장소 검색" placeholder="지역, 장소, 음식 검색" maxlength="80"></label>
-      <button id="locate" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>내 위치</button>
+    <div class="agit-hub">
+      <div class="agit-hero">
+        <div class="welcome"><h1>어디로 <em>갈까요?</em></h1><img id="season" class="agit-hero-theme-art" alt="" width="108" height="72"></div>
+        <div class="search"><label><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="q" aria-label="장소 검색" placeholder="지역, 장소, 음식 검색" maxlength="80"></label>
+          <button id="locate" class="agit-my-groups" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>내 위치</button>
+        </div>
+      </div>
     </div>
     <nav id="kinds" aria-label="종류">
       <button data-kind="all" aria-pressed="true"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>전체</button>

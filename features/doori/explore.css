@@ -12,18 +12,21 @@ button:disabled{opacity:.6;cursor:wait}
 header svg:not(.ojjuda-service-logo),.tools svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px var(--gutter);border-bottom:1px solid var(--line);background:var(--surface)}
 .tools,.canvas,.results{margin:12px var(--gutter) 0;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
-.tools{padding:0 14px 10px;--tint:color-mix(in srgb,var(--surface) 45%,var(--hero-bg));background:linear-gradient(var(--tint),var(--surface) 74%)}
+.tools{--inset:14px;padding:0 var(--inset) 10px;border-radius:22px 22px 16px 16px}
+.tools .agit-hub{display:block;margin:-1px calc(-1 * var(--inset) - 1px) 0;padding:0;min-width:0}
+.tools .agit-hero{display:block;padding:0 var(--inset) 14px}
+.tools .search label{border-radius:12px}
 .welcome,.search,.limits,.summary,.actions{display:flex;align-items:center;gap:8px}
 .welcome{justify-content:space-between;min-height:64px;padding-left:3px}
-h2{font:600 clamp(22px,5.5vw,28px)/1.25 "Noto Serif KR","Noto Serif CJK KR",serif;letter-spacing:-.055em}
-#season{display:block;max-width:36%;height:66px;object-fit:contain}
+h1{font:750 clamp(23px,6.8vw,30px)/1.22 var(--font-b);letter-spacing:-.055em}
+h1 em{color:#ffe2b6;font-style:normal}
+#season{display:block;max-width:36%;height:66px;object-fit:contain;padding:4px 0;pointer-events:none}
 .search label{display:flex;align-items:center;gap:7px;padding:0 10px;flex:1;min-width:0;color:var(--ink-2)}
 .search label,.limits select,.date-filter{background:var(--surface);border:1px solid var(--line);border-radius:9px}
 .search label:focus-within,.date-filter:focus-within{outline:2px solid var(--accent-ink)}
 #q{height:42px;flex:1;color:var(--ink);font-size:16px;width:100%;padding:0;outline:none}
 #q::placeholder{color:var(--ink-2);font-size:14px}
-#locate{background:var(--accent);color:var(--on-accent)}
-#locate:is(:hover,:active){background:var(--accent-hover)}
+#locate[aria-pressed=false]:is(:hover,:active){background:#ffe2b6}
 #locate[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent)}
 #kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
 #kinds button{padding:0 3px;gap:5px;color:var(--ink-2)}
@@ -73,18 +76,21 @@ details[open] .distance:after{transform:translateY(2px) rotate(225deg)}
 .actions a:first-of-type{color:var(--on-accent);background:var(--accent)}
 #more{width:calc(100% - 28px);margin:6px 14px 16px}
 @media(max-width:375px){
-  main{--gutter:10px}.tools{padding-inline:9px}.limits,.search,.actions{gap:5px}#locate,.search label{padding-inline:8px}
+  main{--gutter:10px}.tools{--inset:9px}.limits,.search,.actions{gap:5px}#locate,.search label{padding-inline:8px}
   #kinds button{gap:3px;font-size:13px}#kinds svg{width:15px}#q::placeholder{font-size:13px}
   .limits select,.date-filter{padding-inline:4px}#cards{padding:0 10px}.actions a,.actions button{padding-inline:6px}
 }
 @media(max-height:720px){
   header{padding-block:5px}.tools,.canvas,.results{margin-top:8px}.welcome{min-height:49px}#season{height:49px}
-  #kinds{margin-block:4px}.tools{padding-bottom:6px}.canvas{height:36dvh}
+  #kinds{margin-block:4px}.tools{padding-bottom:6px}.tools .agit-hero{padding-bottom:9px}.canvas{height:36dvh}
 }
 @media(min-width:760px){
   main{display:flex;flex-direction:column;height:100dvh;min-height:585px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-  .tools{display:grid;grid-template-columns:minmax(295px,1fr) 1fr;gap:6px 20px;align-items:center;padding:10px 16px}
-  .welcome{grid-column:1;grid-row:1;min-height:50px}#season{height:56px}.search{grid-column:1;grid-row:2}
+  .tools{display:grid;grid-template-columns:minmax(295px,1fr) 1fr;gap:6px 20px;align-items:center;padding:0 16px 0 0;border-radius:22px}
+  .tools .agit-hub{grid-column:1;grid-row:1/3;margin:-1px 0 -1px -1px}
+  .tools:has(#notice:not(:empty),#partial:not(:empty)){padding-bottom:8px}
+  .tools :is(#notice,#partial):not(:empty){padding-inline:16px}
+  .welcome{min-height:58px}#season{height:56px}
   #kinds{grid-column:2;grid-row:1}.limits{grid-column:2;grid-row:2}#notice:empty,#partial:empty{display:none}
   .surface{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:14px;margin:16px var(--gutter) 0;min-height:0;flex:1}
   .canvas,.results{margin:0;height:100%;min-height:0}.results{overflow-y:auto;scrollbar-gutter:stable}
