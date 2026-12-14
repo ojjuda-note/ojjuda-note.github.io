@@ -8,7 +8,7 @@ world=world.slice(0,boot)+`
 const rewardJobs=new Map(),rewardTasks=new Map(),rewardResults=new Map(),rewardCalls=[];let rewardJobId=0,screwApi;const rewardNotices=[];addEventListener('ojjuda:game-record-saved',event=>rewardNotices.push(event.detail.owner));
 const rewardRequest=(kind,owner,args)=>{const id=++rewardJobId;rewardCalls.push({kind,owner,args});return new Promise((resolve,reject)=>rewardJobs.set(id,{kind,owner,resolve,reject}));};
 const settleRewardJob=async(id,data,failure)=>{const job=rewardJobs.get(id);if(!job)throw Error('Missing request '+id);rewardJobs.delete(id);if(failure==='reject')job.reject(Error('fixture failure'));else job.resolve({data,error:failure?Error('fixture query error'):null});await new Promise(resolve=>setTimeout(resolve,0));};
-S={rpc(kind,args){const promise=rewardRequest(kind,D.user?.id,args);promise.abortSignal=()=>promise;return promise;},from(table){if(table!=='user_private')throw Error('Unexpected table');let owner;const query={select(){return query;},eq(key,value){owner=value;return query;},maybeSingle(){return rewardRequest('quiz',owner);}};return query;}};
+S={rpc(kind,args){if(kind==='is_admin')return Promise.resolve({data:false,error:null});const promise=rewardRequest(kind,D.user?.id,args);promise.abortSignal=()=>promise;return promise;},from(table){if(table!=='user_private')throw Error('Unexpected table');let owner;const query={select(){return query;},eq(key,value){owner=value;return query;},maybeSingle(){return rewardRequest('quiz',owner);}};return query;}};
 // This fixture exercises purchases inside the game during its public closure.
 _r.screw.maintenance=null;
 const fakeGame=()=>({controls:'',draw(){},update(){},destroy(){}});

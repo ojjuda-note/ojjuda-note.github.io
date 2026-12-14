@@ -60,10 +60,10 @@ async function display(url,initial=false){
     if(name==='map'){
       document.getElementById('page')?.replaceChildren();
       document.title='오쭈다 별보기';
-      const [{showMap}]=await Promise.all([import('./app.js?v=20261214-sky5'),import('./share.js')]);
+      const [{showMap}]=await Promise.all([import('./app.js?v=20261214-retry2'),import('./share.js')]);
       if(!signal.aborted)await showMap(url.searchParams,signal);
     }else{
-      const {showStories}=await import('./story-hub.js?v=20261214-gps3');
+      const {showStories}=await import('./story-hub.js?v=20261214-retry2');
       if(!signal.aborted)await showStories(url,signal);
     }
     if(signal.aborted)return;
@@ -80,7 +80,8 @@ async function display(url,initial=false){
     const retry=document.getElementById('navigation-error')||document.createElement('button');
     retry.id='navigation-error';
     retry.textContent='화면을 다시 불러오기';
-    retry.onclick=()=>display(new URL(location.href));
+    // A failed ES module stays failed in this document's module map.
+    retry.onclick=()=>location.reload();
     document.body.append(retry);
   }
 }

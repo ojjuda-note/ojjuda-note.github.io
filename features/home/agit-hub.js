@@ -55,7 +55,7 @@
     return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
-    if (date >= '2026-12-04') return {id:'apps', name:'앱 방문'};
+    if (date >= '2026-12-04') return {id:'apps', name:'나들이'};
     const offset = dayNumber(date) - dayNumber('2026-11-10');
     return previousVisitPages[((offset % previousVisitPages.length) + previousVisitPages.length) % previousVisitPages.length];
   }
@@ -223,11 +223,21 @@
       ? '<span class="agit-baseball-chip is-out">OUT · 아웃</span>'
       : `<span class="agit-baseball-chip is-strike">${Number(strike)} 스트라이크</span><span class="agit-baseball-chip is-ball">${Number(ball)} 볼</span>`;
   }
+  const icons = {
+    calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
+    tasks:'M3 7l2 2 4-5m3 3h9M3 16l2 2 4-5m3 3h9',
+    game:'M7 6h10c3 0 4 4 5 11 0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1C3 10 4 6 7 6ZM6 11h4m-2-2v4m7-1h.2m2.5-2h.2',
+    trophy:'M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 2v6m-4 0h8',
+    replay:'M4 10a8 8 0 1 1 1 7M4 5v5h5m3-2v5l3 1'
+  };
+  function lineIcon(name) {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+  }
   function missionMarkup(settings, date, communityOnly = false) {
     const today = missions(date).filter(id => !communityOnly || id !== 'recommend');
     const done = today.filter(id => isComplete(settings, id, date)).length;
-    return `<section class="agit-quests" id="agit-missions" aria-label="오늘의 미션">
-      <header class="agit-quest-head"><h2>오늘의 미션</h2><div class="agit-quest-summary"><div class="agit-quest-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료" aria-label="미션 완료"><span style="width:${done/today.length*100}%" aria-hidden="true"></span></div><span class="agit-quest-tally" aria-hidden="true"><b>${done}</b><small>/ ${today.length}</small></span></div></header>
+    return `<details class="agit-fold" id="agit-missions">
+      <summary class="agit-row">${lineIcon('tasks')}오늘의 미션<span class="agit-value" role="progressbar" aria-label="미션 완료" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료">${done} / ${today.length}</span></summary>
       <div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
@@ -239,7 +249,7 @@
           <span class="agit-quest-orb" aria-hidden="true"><img class="agit-quest-icon" src="/features/home/mission-icons/${id}.svg?v=20261121-mission-capsules1" width="32" height="32" alt="" decoding="async">${finished?'<span class="agit-quest-check">✓</span>':''}</span>
           <span class="agit-quest-name">${displayLabel}</span>
         </button>`;
-      }).join('')}</div></section>`;
+      }).join('')}</div></details>`;
   }
   function guestEntrance(theme) {
     return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="아지트 시작하기">
@@ -258,23 +268,37 @@
     const stamped = state.stamps.includes(date);
     const stampedCount = weekDays.filter(d => state.stamps.includes(d)).length;
     const streak = visitStreak(settings, date);
+    const replay = replayMarkup(games, date, options);
     const [, month, day] = date.split('-');
     const weekday = ['일','월','화','수','목','금','토'][new Date(date+'T00:00:00Z').getUTCDay()];
     return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
       ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
         <div class="agit-hero-story">
-          <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일 <strong>${escapeHtml(theme.name)} 테마</strong></span>
+          <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일</span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
-          <p><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
-          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups">내 그룹 바로가기</button>
+          <p${options.greeting ? '' : ' hidden'}><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
+          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups" aria-label="내 그룹 바로가기">내 그룹</button>
         </div>
-        <section class="agit-hero-pick" id="agit-recommend" aria-label="오늘의 추천게임">
-            <div class="agit-pick-top">오늘의 추천게임 <span>매일 바뀌어요</span></div>
-            ${game ? `<div class="agit-pick-body"><div class="agit-pick-art"><img src="/assets/design/games/${game.id}.svg" alt="" width="62" height="62" loading="lazy"></div><div class="agit-pick-foot"><strong>${escapeHtml(game.name)}</strong><button type="button" class="agit-play-button" data-act="agit-play" data-v="${game.id}" aria-label="${escapeHtml(game.name)} 게임 시작">한 판 놀기</button></div></div>` : '<p>추천게임을 준비하고 있어요.</p>'}
-          </section>
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
-      ${options.weekly && !options.guest && !options.communityOnly ? `<section class="agit-week" data-stack-week aria-label="탑 쌓기 주간 대회">
+      <div class="agit-actions">
+        <div class="agit-checkin" id="agit-stamp">
+          <details class="agit-fold" id="agit-calendar">
+            <summary class="agit-row">${lineIcon('calendar')}방문 도장</summary>
+            <div class="agit-stamp-info">${streak?streak+'일 연속 방문 중! · ':''}이번 주 ${stampedCount}/7</div>
+            <div class="agit-stamp-days">${weekDays.map(d => {
+              const name=['일','월','화','수','목','금','토'][new Date(d+'T00:00:00Z').getUTCDay()],on=state.stamps.includes(d),upcoming=d>date;
+              return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;
+            }).join('')}</div>
+          </details>
+          <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기'}</button>
+        </div>
+        ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
+        ${!options.guest && !options.communityOnly && game ? `<button type="button" class="agit-row" id="agit-recommend" data-act="agit-play" data-v="${game.id}" aria-label="오늘의 추천게임 ${escapeHtml(game.name)} 시작">
+          ${lineIcon('game')}추천 게임<span class="agit-value">${escapeHtml(game.name)}</span></button>` : ''}
+        ${options.weekly && !options.guest && !options.communityOnly ? `<details class="agit-fold" id="agit-competition"${options.challenge ? ' open' : ''}>
+        <summary class="agit-row">${lineIcon('trophy')}주간 대회<span class="agit-value">탑 쌓기</span></summary>
+        <section class="agit-week" data-stack-week aria-label="탑 쌓기 주간 대회">
         <header><span>주간 대회 · ${weekStart.slice(5).replace('-','/')} – ${weekDays[6].slice(5).replace('-','/')}</span>
           <button type="button" data-week-refresh>새로고침</button></header>
         <div class="agit-week-body"><img src="/assets/design/games/stacker.svg" width="56" height="56" alt="">
@@ -285,17 +309,9 @@
           <button type="button" data-week-share hidden>친구에게 도전</button></div>
         <input readonly hidden aria-label="친구 도전 링크">
         <small>1층부터 집계 · 한국시간 월요일 0시에 새로 시작해요.</small>
-      </section>` : ''}
-      ${replayMarkup(games,date,options)}
-      <section class="agit-checkin" id="agit-stamp" aria-label="방문 도장">
-        <div class="agit-checkin-label"><div><h2>방문 도장</h2><small>${streak?streak+'일 연속 방문 중!':'오늘부터 시작해요'} <span aria-hidden="true">·</span> 이번 주 ${stampedCount}/7</small></div></div>
-        <div class="agit-stamp-days">${weekDays.map(d => {
-          const name=['일','월','화','수','목','금','토'][new Date(d+'T00:00:00Z').getUTCDay()],on=state.stamps.includes(d),upcoming=d>date;
-          return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;
-        }).join('')}</div>
-        <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기'}</button>
-      </section>
-      ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
+      </section></details>` : ''}
+        ${replay ? `<details class="agit-fold" id="agit-recent"><summary class="agit-row">${lineIcon('replay')}최근 게임</summary>${replay}</details>` : ''}
+      </div>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 나들이">
@@ -318,7 +334,7 @@
           <span class="agit-life-title"><strong>오늘의 운세</strong><small>10 ZU · 24시간</small></span>
         </a>
       </nav>
-      <footer class="agit-footer"><span>오쭈다 아지트</span><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>
+      <footer class="agit-footer"><button type="button" data-act="feedback-open">의견 보내기 <span aria-hidden="true">→</span></button></footer>
     </div>`;
   }
   function puzzleMarkup(settings, id, date = kstDate()) {

@@ -19,28 +19,12 @@
 }
 .park-entry-main {
   position: relative;
-  min-height: 310px;
+  min-height: 242px;
   padding: 28px 26px 30px;
   background: radial-gradient(ellipse at 100% 80%, color-mix(in srgb, var(--accent-soft) 82%, transparent), transparent 68%),
     linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--hero-bg, var(--accent-soft)) 48%, var(--surface)));
 }
 .park-entry-copy { position: relative; z-index: 2; }
-.park-entry-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 20px;
-  color: var(--accent-ink);
-  font: 500 11px/1.6 var(--font-b);
-  letter-spacing: .02em;
-}
-.park-entry-eyebrow > span {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
 .park-entry-title {
   margin: 0;
   color: var(--ink);
@@ -60,7 +44,7 @@
 }
 .park-entry-description {
   max-width: 142px;
-  margin: 21px 0 0;
+  margin: 14px 0 0;
   color: var(--ink-2);
   font: 400 14px/1.8 var(--font-b);
   letter-spacing: -.025em;
@@ -69,9 +53,9 @@
 .park-entry-still-life {
   position: absolute;
   right: 20px;
-  bottom: 35px;
-  width: 148px;
-  height: 175px;
+  bottom: 24px;
+  width: min(39%, 148px);
+  height: 142px;
   pointer-events: none;
 }
 .park-entry-paper-back,
@@ -112,30 +96,10 @@
   bottom: 25px;
   left: 15px;
 }
-.park-entry-paper-text > small {
-  display: block;
-  margin-bottom: 9px;
-  color: var(--accent-ink);
-  font: 500 8px/1.5 var(--font-b);
-  letter-spacing: .08em;
-}
 .park-entry-paper-text > strong {
   color: var(--ink);
   font: 400 17px/1.7 "Noto Serif KR", "Batang", serif;
   letter-spacing: -.04em;
-}
-.park-entry-paper-tag {
-  position: absolute;
-  right: -5px;
-  bottom: 0;
-  padding: 10px 15px;
-  transform: rotate(7deg);
-  border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--line));
-  border-radius: 3px;
-  background: var(--surface);
-  color: var(--accent-ink);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--ink) 5%, transparent);
-  font: 400 11px/1.5 "Noto Serif KR", "Batang", serif;
 }
 .park-entry-footer {
   display: grid;
@@ -190,29 +154,25 @@
 .park-feed :is(#feed-list, #park-feed-sort) { scroll-margin-top: calc(18px + var(--park-browse-header-offset, 0px)); }
 #park-feed-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 @container park-grid (max-width: 320px) {
-  .park-entry-main { min-height: 292px; padding: 25px 20px 26px; }
+  .park-entry-main { min-height: 218px; padding: 25px 20px 26px; }
   .park-entry-title { font-size: 30px; }
   .park-entry-description { max-width: 116px; font-size: 13px; }
-  .park-entry-still-life { right: 15px; bottom: 34px; width: 120px; height: 155px; }
+  .park-entry-still-life { right: 14px; bottom: 20px; width: 39%; height: 126px; }
   .park-entry-paper-text { right: 10px; bottom: 23px; left: 10px; }
   .park-entry-paper-text > strong { font-size: 15px; }
-  .park-entry-paper-tag { right: -4px; padding: 8px 10px; font-size: 10px; }
   .park-entry-footer { padding-inline: 18px; }
   .park-entry-actions > a { gap: 12px; padding-inline: 14px; }
 }
 @container park-grid (min-width: 620px) {
   .park-guest-entry { margin-bottom: 36px; border-radius: 30px; }
-  .park-entry-main { min-height: 342px; padding: 38px 42px; }
-  .park-entry-eyebrow { margin-bottom: 24px; font-size: 12px; }
+  .park-entry-main { min-height: 320px; padding: 38px 42px; }
   .park-entry-title { font-size: 40px; }
   .park-entry-title > em { margin-top: 6px; }
   .park-entry-description { max-width: none; margin-top: 22px; font-size: 15px; }
-  .park-entry-still-life { right: 44px; bottom: 36px; width: 230px; height: 268px; }
+  .park-entry-still-life { right: 44px; bottom: 36px; width: 215px; height: 242px; }
   .park-entry-paper-back, .park-entry-paper-front { inset: 14px 13px 18px; border-radius: 7px; }
   .park-entry-paper-text { right: 25px; bottom: 44px; left: 25px; }
-  .park-entry-paper-text > small { margin-bottom: 15px; font-size: 10px; }
   .park-entry-paper-text > strong { font-size: 26px; }
-  .park-entry-paper-tag { right: -8px; bottom: 4px; padding: 13px 21px; font-size: 14px; }
   .park-entry-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 42px; }
   .park-entry-actions { width: 345px; flex: 0 1 345px; }
   .park-entry-actions > a { min-height: 52px; font-size: 15px; }

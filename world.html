@@ -368,8 +368,8 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-fit1">
-<script src="/features/home/agit-hub.js?v=20261214-nadeuri1" defer></script>
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261214-simple1">
+<script src="/features/home/agit-hub.js?v=20261214-retry2" defer></script>
 <script src="/features/home/stack-week.js?v=20261214-stack-scope1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261214-agit-device1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
@@ -618,11 +618,12 @@ function showAgitHomeGreeting(owner,greeting,day){
  if(!copy||!isAgitMember()||D.user?.id!==owner)return false;
  agitHomeGreeting={owner,day,text:greeting.title+' '+greeting.body};
  copy.textContent=agitHomeGreeting.text;
+ copy.parentElement.hidden=false;
  return true;
 }
 function canStackWeek(){
  return isAgitMember() && !!_r.stacker &&
-  !(_r.stacker.age>=19) && worldPlayFeatureAllowed('stacker') && !window.OjjudaAdminPreview?.isEnabled?.();
+  !(_r.stacker.age>=19) && worldPlayFeatureAllowed('stacker');
 }
 function AgitHub(){
  const weekly=canStackWeek(), owner=D.user?.id;
@@ -635,12 +636,21 @@ function AgitHub(){
     new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error('stack_week_timeout'));controller.abort();},4500);})]);
   } finally {clearTimeout(timer);}
  },()=>D.user?.id===owner&&canStackWeek()&&g.tab==='hub');
- return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{weekly,owner:D.user?.id,guest:!isAgitMember(),greeting:agitHomeGreeting?.owner===D.user?.id && agitHomeGreeting?.day===window.OjjudaAgitHub.kstDate()?agitHomeGreeting.text:null})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
+ return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{weekly,challenge:weekly && new URLSearchParams(location.search).has("stackWeek"),owner:D.user?.id,guest:!isAgitMember(),greeting:agitHomeGreeting?.owner===D.user?.id && agitHomeGreeting?.day===window.OjjudaAgitHub.kstDate()?agitHomeGreeting.text:null})||'<section class="agit-panel">아지트를 불러오는 중이에요.</section>';}
 function worldGroupFallback(){
  if(window.OjjudaGroupTab)return '';
  return '<section class="panel" data-group-unavailable aria-label="그룹"><h2 class="h2">그룹</h2><p role="status">그룹 화면을 불러오지 못했어요. 다시 불러와 주세요.</p><button type="button" class="btn pri" data-act="group-retry">다시 불러오기</button></section>';
 }
-function refreshAgitHub(){const host=z('#agit-hub-view');if(host&&g.tab==='hub')host.outerHTML=AgitHub();}
+function refreshAgitHub(){
+ const host=z('#agit-hub-view');
+ if(!host||g.tab!=='hub')return;
+ const expanded=Array.from(host.querySelectorAll?.('.agit-fold[open]')||[],panel=>panel.id);
+ host.outerHTML=AgitHub();
+ for(const id of expanded){
+  const panel=document.getElementById(id);
+  if(panel)panel.open=true;
+ }
+}
 function M(t){let e=z("#toast");e.textContent=t,e.classList.add("show"),clearTimeout(ud),ud=setTimeout(()=>e.classList.remove("show"),2800)}function ct(t,e){worldBoardScreenStop?.();worldBoardScreenStop=null;let o=z("#modal-root");g.lastFocus=document.activeElement,o.innerHTML=`<div class="modal-bg" data-act="bg-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${w(e||"")}">${t}</div></div>`;if(o.querySelector("[data-world-board]"))o.firstElementChild.classList.add("world-board-screen","arcade-game-view");Sa(o);let r=o.querySelector("textarea,input,.btn.pri,button");r&&r.focus({preventScroll:!0})}function dt(){worldBoardScreenStop?.();worldBoardScreenStop=null;let t=z("#modal-root");Pr("video",t).forEach(e=>e.pause()),t.innerHTML="",g.lastFocus&&g.lastFocus.isConnected&&g.lastFocus.focus({preventScroll:!0})}function Tt(t,e,o){g.confirmFn=o,ct(`<div class="mhead"><h3>${w(t)}</h3></div><div class="mfoot"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="confirm-ok">${w(e)}</button></div>`,t)}function gd(){if(window.OjjudaThemes?.syncAppearance){window.OjjudaThemes.syncAppearance();return}let t=document.documentElement;t.dataset.accent="pink";window.matchMedia?.("(prefers-color-scheme: dark)").matches?t.dataset.theme="dark":delete t.dataset.theme}var hd='<svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg>',Oo=(t=!1,e="div")=>(t?`<${e} class="brand ojjuda-service-brand"><button class="brand-home ojjuda-service-home" ${worldMainTab()==='park'?'data-park-action="feed" aria-label="오쭈다 공원 홈"':'data-act="tab" data-tab="hub" aria-label="오쭈다 아지트로 가기"'}>${hd}<span class="logo-word ojjuda-service-word">오쭈다<span class="logo-world ojjuda-service-name">${worldMainTab()==='park'?'공원':'아지트'}</span></span></button><button type="button" class="beta ojjuda-service-beta" data-act="feedback-open" aria-label="베타 · 오류 신고" aria-haspopup="dialog" title="오류 신고">오류 신고</button></${e}>`:`<${e} class="brand">${hd}<span class="logo-word">오쭈다<span class="logo-world">아지트</span></span></${e}>`)+(!t?`<p class="ojjuda-copy ojjuda-copy--world">오늘 하루 어땠나요? 괜찮았나요</p>`:"");function maskWorldText(t){return window.OjjudaWordMask?.maskText(String(t??""),{words:(wordBase||Qm).filter(word=>!Fi.has(word)).concat(is),allow:wordAllowLoaded?ns:Hm})??String(t??"")}function qi(t){if(!t)return t;t.avatar={};t.room={id:"main",kind:"bedroom",name:"우리집",items:[]};t.rooms=[t.room];return t}function Ao(){return{v:1,me:{nick:"오쭈다",bio:"잠깐 쉬어가도 좋은 곳",mood:"😊",moodText:"오늘도 반가워요"},avatar:{},room:{id:"main",kind:"bedroom",name:"우리집",items:[]},diary:[],album:[],guestbook:[],intros:[],tvMedia:null,coins:0,econ2:!0,lastCheckin:null,owned:[],visits:{today:0,total:0,day:null},settings:{accent:"pink",theme:"system",defaultVis:"all",notify:{guestbook:!0,friend:!0,comment:!0}},friends:[],sent:[],blocked:[]}}function zi(){try{let t=localStorage.getItem(gr);if(t){let e=JSON.parse(t);if(e&&e.v===1)return e}}catch{}return null}function wu(){let t=zi()||Ao();return bd(t),t.econ2||(typeof t.coins=="number"&&(t.coins=Math.ceil(t.coins/10)),t.econ2=!0,setTimeout(()=>{try{I()}catch{}},0)),Array.isArray(t.friends)&&(t.friends=t.friends.map(qi)),Ma(t)}function bd(t){if(!t)return t;t.friends=Array.isArray(t.friends)?t.friends.filter(friend=>friend&&!/^f\d+$/.test(friend.id||"")):[];delete t.petBank;delete t.themeBackup;return t}var $=wu();$.blocked=$.blocked||[];var g={tab:"arcade",visiting:null,sec:"diary",albumFilter:"all",decoMode:"room",ptab:"floor",sel:null,drag:null,tapStart:null,visitPos:{gx:4,gy:6},visited:new Set,pendingFile:null,profileDraft:null,memOnly:!1,stageEdit:!1,place:null,placeT:null,ptap:null},yd=!0,$s=null;function xd(t){yd=t}function $d(t){$s=t}function Ti(){if(yd)try{localStorage.setItem(gr,JSON.stringify($,(t,e)=>t==="room"&&e===$.room?void 0:e))}catch{g.warned||(g.warned=!0,M("저장 공간이 부족해서 일부 변경이 저장되지 않았어요"))}$s&&$s()}function Fs(t){for(let e of Object.keys($))delete $[e];Object.assign($,t),$.econ2=!0,bd($),$.blocked=$.blocked||[],Array.isArray($.friends)&&($.friends=$.friends.map(qi)),Ma($)}function I(){clearTimeout(g.saveT),g.saveT=setTimeout(Ti,200)}window.addEventListener("pagehide",Ti);var La=()=>$.guestbook.filter(t=>!t.read&&!t.hidden).length;var vu="id,nickname,bio,mood,mood_text,avatar,room,visits_today,visits_total,visits_day,profile_photo_path",ks=()=>vu+(D.doorReady?",door_closed":"");async function Fd(){D.doorReady===void 0&&(D._doorP||(D._doorP=S.from("profiles").select("door_closed").limit(1).then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1})),await D._doorP)}var kd=t=>new Date(t).getTime(),ws=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),je=()=>D.user.id;function Fe(t){if(t.error)throw t.error;return t.data}function Ri(t){return{today:t.visits_day===ws()&&t.visits_today||0,total:t.visits_total||0}}var vs=t=>({id:t.id,from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body,secret:t.secret,reply:t.reply||"",hidden:t.hidden,read:t.is_read,at:kd(t.created_at)}),Es=t=>({from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body}),P={loaded:!1,loading:null,at:0,friends:[],rel:new Map,incoming:[],outgoing:[],feed:[],results:null,q:""};async function ke(){
  syncWorldFriendOwner();
  const owner=P.searchOwner,epoch=P.ownerEpoch;
@@ -737,11 +747,11 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
 var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length);
 var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 아지트의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜 주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.80.40-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.80.41-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.12.1',manifest:'/features/arcade/version.json'},
-  park:{name:'공원',version:'1.20.2',manifest:'/park/version.json'}
+  park:{name:'공원',version:'1.20.3',manifest:'/park/version.json'}
 };
 function releaseSection(){
  const tab=worldMainTab();
@@ -3630,13 +3640,9 @@ function fy(){
  const owner=D.user.id,receive=(kind,row)=>{
   if(!D.online||D.user?.id!==owner||!row)return;
   if(kind==="request"&&row.status!=="pending"||kind==="accepted"&&row.status!=="accepted")return;
-  const local=row.app==="agit";
-  if(!local)return;
-  if(local){
-   worldNotifications?.refresh();
-   if(kind==="request"&&$.settings.notify.friend)M("새 친구 신청이 왔어요");
-   if(kind==="accepted"&&$.settings.notify.friend)M("친구 신청이 수락됐어요!");
-  }
+  if(row.app!=="agit")return;
+  worldNotifications?.refresh();
+  if($.settings.notify.friend)M(kind==="request"?"새 친구 신청이 왔어요":"친구 신청이 수락됐어요!");
   ke().then(()=>{if(D.online&&D.user?.id===owner&&wc())H();}).catch(()=>{});
  };
  S.channel("notify:"+owner).on("postgres_changes",{event:"INSERT",schema:"public",table:"friendships",filter:`addressee=eq.${owner}`},event=>receive("request",event.new)).on("postgres_changes",{event:"UPDATE",schema:"public",table:"friendships",filter:`requester=eq.${owner}`},event=>receive("accepted",event.new)).subscribe();
@@ -4263,11 +4269,7 @@ sr['agit-park']=function(action,element,event){
 sr['agit-visit']=function(){
  if(!isAgitMember())return;
  const target=window.OjjudaAgitHub?.visitTarget();if(!target)return;
- if(target.id==='apps'){
-  ct('<h2>앱 방문</h2><p>오쭈다 나들이에 들어가면 오늘 미션이 완료돼요.</p><div class="agit-invite-options"><a class="btn pri" href="/doori/">오쭈다 나들이</a><button class="btn ghost" data-act="close">닫기</button></div>','앱 방문');
-  return;
- }
-
+ if(target.id==='apps')return sr.tab({tab:'together'});
  sr['agit-daily']({v:target.id});
 };
 function openAgitPuzzle(id){
@@ -4378,7 +4380,7 @@ if(entryGame==='mines')Al('mines');
 if(entryGame==='sacheonseong')Al('sacheonseong');
 window.OjjudaGameFriends={list:Fh,refresh:()=>ke()};j1(()=>H());gm(()=>sr.tab({tab:"hub"}));om(my,H);setTimeout(()=>k0(!1),1200);
 </script>
-<script src="/features/home/tester-popup.js?v=20261211-modal-queue1" defer></script>
-<script src="/shared/pwa/push-notifications.js?v=20261214-prompt2" defer></script>
+<script src="/features/home/tester-popup.js?v=20261214-retry2" defer></script>
+<script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

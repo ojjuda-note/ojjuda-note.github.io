@@ -15,6 +15,9 @@ world = world.replace('</head>', () => '<script>' + ['shared/content/word-mask.j
 const boot = world.indexOf('j1(()=>H());gm(');
 assert.ok(boot > 0, 'World boot is available');
 world = world.slice(0, boot) + `
+window.OjjudaWorldDeferred={async load(feature){
+  if(feature!=='photo'||!worldPhotoEditor)throw Error('No fixture for '+feature);
+}};
 window.profileTest={model:$,auth:D,state:g,render:H,actions:sr,resolvePhoto:resolveWorldProfilePhoto,
   setPhotoApi(api){worldPhotoEditor=api;worldPhotoLoad=null;},
   switchAccount(id,profile){D.user={id};D.online=true;Object.assign($.me,profile);g.tab='my';H();}};

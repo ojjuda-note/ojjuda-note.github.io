@@ -35,7 +35,7 @@
                 <data android:mimeType="image/*"/>
             </intent-filter>
         </activity>
-        <activity android:name=".FocusGalleryActivity" android:exported="false" android:screenOrientation="fullUser"/>
+        <activity android:name=".FocusGalleryActivity" android:enableOnBackInvokedCallback="true" android:exported="false" android:screenOrientation="fullUser"/>
         <activity-alias android:name=".GalleryLink" android:exported="true" android:targetActivity=".FocusGalleryActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -45,7 +45,7 @@
             </intent-filter>
         </activity-alias>
         <service android:name=".StudioBackgroundService" android:exported="false" android:foregroundServiceType="mediaProcessing|dataSync"/>
-        <activity android:name=".FocusAiEditorActivity" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:screenOrientation="fullUser"/>
+        <activity android:name=".FocusAiEditorActivity" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:screenOrientation="fullUser"/>
         <activity android:name=".DetailEditActivity" android:exported="false" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" android:screenOrientation="fullUser"/>
         <activity android:name=".FocusSettingsActivity" android:theme="@style/FramePaperTheme" android:exported="false" android:screenOrientation="fullUser"/>
         <activity android:name=".TipsActivity" android:theme="@style/FramePaperTheme" android:exported="false" android:screenOrientation="fullUser"/>

@@ -1,0 +1,194 @@
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+let browser;
+before(async () => {
+  browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+});
+after(async () => browser?.close());
+
+async function screen(t, route, {popup=false, offlineSDK=false, setup, width=320, height=568}={}) {
+  const page = await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  t.after(() => page.close());
+  page.setDefaultTimeout(8000);
+  const root = path.resolve(__dirname, '..');
+  await page.route('**/*', r => {
+    const url = new URL(r.request().url());
+    if (offlineSDK && url.pathname.endsWith('/supabase.js')) return r.abort();
+    if (url.hostname !== 'fixture.test') return r.abort();
+    if (url.pathname === '/agit/app.html') {
+      return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><button id="before" autofocus>설정</button><script src="/features/home/tester-popup.js"></script>'});
+    }
+    const file = path.join(root, url.pathname.endsWith('/') ? url.pathname+'index.html' : url.pathname);
+    if (!file.startsWith(root+path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return r.abort();
+    return r.fulfill({path:file});
+  });
+  if (!popup) await page.addInitScript(() => sessionStorage.setItem('ojjuda:tester-popup:session-closed','1'));
+  if (setup) await setup(page);
+  await page.goto('https://fixture.test'+route,{waitUntil:'domcontentloaded'});
+  return page;
+}
+
+test('Agit Android tester card keeps dismissal and registration reachable and returns keyboard focus',async t=>{
+  const page = await screen(t,'/agit/app.html',{popup:true});
+  await page.locator('#pop-x').waitFor();
+  assert.equal(await page.locator('.is-current').getAttribute('href'),'/tester/?from=agit');
+  for (const selector of ['#pop-email','#pop-submit','#pop-close','#pop-hide-day']) {
+    await page.locator(selector).click({trial:true});
+    const r = await page.locator(selector).boundingBox();
+    assert.ok(r.y>=0 && r.y+r.height<=568 && r.x>=0 && r.x+r.width<=320,selector);
+  }
+  await page.locator('#pop-email').focus();
+  await page.keyboard.press('Escape');
+  await page.locator('#pop-email').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'before');
+});
+
+test('Park recovers an unavailable writing status without reloading the document', async t=>{
+  const page = await screen(t,'/park/');
+  const retry = page.locator('.note-notice button');
+  await retry.waitFor();
+  await page.route('**/rpc/get_note_state', r=>r.fulfill({json:{is_restricted:false}}));
+  await page.evaluate(()=>window.retryMarker=true);
+  await retry.click();
+  await page.locator('.note-notice').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>window.retryMarker),true);
+});
+
+for (const [app,route,selector] of [['Park','/park/','.note-notice button'],['Pajang','/features/pajang/?next=profile','#gate .pajang-retry']]) {
+  test(app+' offers retry on an unavailable SDK without losing the entry URL', async t=>{
+    const page = await screen(t,route,{offlineSDK:true});
+    const retry = page.locator(selector);
+    await retry.waitFor();
+    assert.equal(await retry.textContent(),'다시 시도');
+    assert.ok((await retry.boundingBox()).height>=44);
+    const original = page.url();
+    await Promise.all([page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()),retry.click()]);
+    assert.equal(page.url(),original);
+    await retry.waitFor();
+  });
+}
+
+test('Satellite retry, explanation and search do not overlap, including in landscape',async t=>{
+  const page = await screen(t,'/star/');
+  await page.click('#satellitePicker');
+  await page.locator('#retrySatellites').waitFor();
+  for(const [width,height] of [[320,568],[640,320],[1024,768]]){
+    await page.setViewportSize({width,height});
+    const [retry,notice,search]=await Promise.all(['#retrySatellites','#satelliteExtra','#satelliteSearch'].map(id=>page.locator(id).boundingBox()));
+    assert.ok(retry.y+retry.height<=notice.y && notice.y+notice.height<=search.y);
+    await page.locator('#satelliteSearch').fill('ISS');
+    await page.locator('#satelliteSearch').clear();
+    await page.locator('#satelliteAllTab').click();
+    await page.locator('#satelliteList button').last().click({trial:true});
+  }
+});
+
+test('Lifetime leads back to missing birthday and exposes changes without opening More',async t=>{
+  const page = await screen(t,'/lifetime/');
+  await page.click('#open-conditions');
+  await page.click('#condition-form button[type="submit"]');
+  await page.waitForFunction(()=>document.activeElement.id==='birth');
+  await page.fill('#birth','2000-01-01');
+  await page.click('#birth-form .apply');
+  const change=page.getByText('생일 변경',{exact:true});
+  await change.click();
+  assert.equal(await page.inputValue('#birth'),'2000-01-01');
+  assert.equal(await page.locator('details.more').evaluate(el=>el.open),false);
+});
+
+test('Tester registration accepts a second account and recovers from a stalled submission',async t=>{
+  const page = await screen(t,'/tester/?from=agit');
+  let requests=0;
+  await page.route('https://docs.google.com/**',route=>{
+    requests++;
+    return route.fulfill({status:200,body:'ok'});
+  });
+  const submit=page.locator('#submitBtn');
+  await page.fill('#email','one@example.invalid');
+  await submit.click();
+  await page.click('#resetBtn');
+  assert.equal(await submit.isEnabled(),true);
+  assert.equal(await page.inputValue('#email'),'');
+  await page.fill('#email','two@example.invalid');
+  await page.evaluate(()=>{
+    const send=window.fetch;
+    window.fetch=(_,options)=>{
+      window.fetch=send;
+      return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason)));
+    };
+  });
+  await page.clock.install();
+  await submit.click();
+  await page.clock.fastForward(16000);
+  await page.locator('#formError').waitFor();
+  assert.equal(await page.inputValue('#email'),'two@example.invalid');
+  assert.ok(await page.locator('#email').isEditable());
+  await submit.click();
+  await page.locator('#done').waitFor();
+  assert.match(await page.innerText('#doneMeta'),/two@example.invalid/);
+  assert.equal(requests,2);
+});
+
+test('Park guest copy stays clear of the paper artwork on small displays', async t=>{
+  const page=await screen(t,'/park/');
+  await page.locator('#park-guest-entry').waitFor();
+  for (const width of [320,360,390,768]) {
+    await page.setViewportSize({width,height:740});
+    const [copy,art]=await Promise.all(['.park-entry-description','.park-entry-paper-front'].map(s=>page.locator(s).boundingBox()));
+    const textEnd=await page.locator('.park-entry-description').evaluate(el=>{
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    });
+    assert.ok(textEnd < art.x && copy.y+copy.height<art.y+art.height+50, String(width));
+  }
+  await page.click('#park-entry-browse');
+  await page.locator('#park-feed-sort').click({trial:true});
+});
+
+test('Pajang guest can recover when the question preview module was unavailable',async t=>{
+  const page=await screen(t,'/features/pajang/',{setup:async page=>{
+    await page.route('**/*supabase-js*',r=>r.fulfill({contentType:'application/javascript',
+      body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}},rpc:async()=>({data:null})})}'}));
+    await page.route('**/public-landing.mjs*',r=>r.abort(),{times:1});
+  }});
+  const retry=page.getByRole('button',{name:/질문 다시 불러오기/});
+  await retry.click();
+  await page.locator('[data-pajang-landing="on"] [data-pajang-questions]').waitFor();
+  assert.equal(new URL(page.url()).pathname,'/features/pajang/');
+});
+
+test('Star map recovery loads the module after a transient download failure',async t=>{
+  const page=await screen(t,'/star/',{
+    setup:page=>page.route('**/star/app.js*',r=>r.abort(),{times:1})
+  });
+  await Promise.all([page.waitForEvent('load'),page.click('#navigation-error')]);
+  await page.waitForFunction(()=>typeof document.querySelector('#openMapTools').onclick==='function');
+  await page.click('#openMapTools',{timeout:2500});
+  await page.locator('#mapTools[open]').waitFor({timeout:2500});
+  assert.equal(await page.locator('#navigation-error').count(),0);
+});
+
+test('Lifetime reopens the latest saved conditions without erasing a birthday draft', async t=>{
+  const page=await screen(t,'/lifetime/');
+  await page.fill('#birth','2000-01-01');
+  await page.click('#birth-form .apply');
+  await page.click('#birth-settings summary');
+  await page.fill('#birth','1999-01-01');
+  await page.evaluate(()=>{
+    const key='life-clock-settings-v3';
+    const data=JSON.parse(localStorage.getItem(key));
+    data.birth='1980-01-01';
+    data.fields.basis='women';
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+  });
+  await page.click('#open-conditions');
+  assert.equal(await page.inputValue('#input-basis'),'women');
+  await page.click('#cancel-x');
+  assert.equal(await page.inputValue('#birth'),'1999-01-01');
+});
