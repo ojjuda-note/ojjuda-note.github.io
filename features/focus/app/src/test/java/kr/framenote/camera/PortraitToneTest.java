@@ -10,6 +10,29 @@ public class PortraitToneTest {
         return PortraitTone.measure(pixels,32,32);
     }
 
+    @Test public void bothPhasesOfAFinePatternContributeToStillPortraitGrade(){
+        for(int phase=0;phase<2;phase++){
+            int[] scene=new int[64*64];
+            for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+                scene[y*64+x]=(x+phase)%2==0?0x96765e:(y%4<2?0x393531:0x7c7e7e);
+            }
+            assertSame(PortraitTone.EVENING,PortraitTone.measure(scene,64,64));
+        }
+    }
+
+    @Test public void previewRoundingPreservesGradeAcrossBothReflections(){
+        int width=130,height=97;
+        int[] scene=new int[width*height];
+        for(int flip=0;flip<4;flip++){
+            for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+                int u=(flip&1)==0?x:width-1-x, v=(flip&2)==0?y:height-1-y;
+                scene[y*width+x]=u%4==2?0x96765e:(v<24?0x393531:0x7c7e7e);
+            }
+            // Exactly one quarter of the samples are brown. STREET requires less.
+            assertSame(PortraitTone.EVENING,PortraitTone.measure(scene,width,height));
+        }
+    }
+
     @Test public void selectsLightFromTheDistributionOfNeutralAndEarthTones() {
         int dark=0x393531, grey=0x7c7e7e, brown=0x96765e, cream=0xcbbea9;
         assertSame(PortraitTone.SUNLIGHT,measure(dark,grey,brown,cream));

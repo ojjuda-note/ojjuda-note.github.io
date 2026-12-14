@@ -567,6 +567,75 @@ public class PairPortraitTest {
         });
     }
 
+    private Proportions separatedWrist(boolean left,int joint,float score,float retryScore)throws Exception{
+        calls=0;
+        return plan(crop->{
+            float[][] p=pose(crop);
+            if(crop.getHeight()!=256){
+                assertEquals(192,crop.getHeight());
+                for(float[] point:p)point[0]/=.75f;
+                p[joint][2]=retryScore;
+            }else if(calls==(left?1:2))p[joint][2]=score;
+            return p;
+        });
+    }
+
+    @Test public void separatedOutsideWristNeedsConfirmationAndKeepsLowerBandPinned()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            int wrist=left?9:10;
+            Proportions edit=separatedWrist(left,wrist,.36f,.92f);
+            assertNotNull(edit);
+            assertEquals(3,calls);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            edit.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+            float x=left?.28f:.72f;
+            assertTrue(shift(replay,x,.36f)>0);
+            assertTrue(shift(replay,1-x,.48f)>0);
+            for(int y=110;y<256;y++)for(int col=0;col<128;col++)
+                assertEquals(0,shift(replay,(col+(left?0:128))/256f,y/256f),0);
+            assertNull(separatedWrist(left,wrist,.36f,.41f));
+            assertEquals(left?2:3,calls);
+        }
+    }
+
+    @Test public void confirmedSeparatedWristProtectsBothHandsInRenderedPattern()throws Exception{
+        checkRenderedPattern(separatedWrist(true,9,.36f,.92f),.23f,.62f);
+    }
+
+    @Test public void separatedMissingJointsAndWeakInnerArmsNeverBorrowAnotherMeasurement()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            for(int j=5;j<=12;j++){
+                assertNull(separatedWrist(left,j,.29f,.92f));
+                assertEquals(left?1:2,calls);
+                if(j==(left?9:10))continue;
+                assertNull(separatedWrist(left,j,.36f,.92f));
+                assertEquals(left?1:2,calls);
+            }
+        }
+    }
+
+    @Test public void weakOutsideWristCannotBridgeMissingForegroundOnEitherMeasurement()throws Exception{
+        // The elbow and wrist move inward by .04. At y=128 the first
+        // forearm crosses x=40, the saved segment x=46 and the retry x=51.
+        for(int hole:new int[]{40,46,51}){
+            calls=0;
+            mask.setPixel(hole,128,Color.TRANSPARENT);
+            assertNull(plan(crop->{
+                float[][] p=pose(crop);
+                if(calls==1)p[9][2]=.36f;
+                if(crop.getHeight()!=256){
+                    for(float[] point:p)point[0]/=.75f;
+                    p[7][1]+=.08f;
+                    p[9][1]+=.08f;
+                }
+                return p;
+            }));
+            assertEquals(hole==40?1:2,calls);
+            mask.setPixel(hole,128,Color.WHITE);
+        }
+    }
+
     @Test public void confirmedOutsideWristPinsWholeLowerBandOnlyOnItsOwnSide()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             calls=0;

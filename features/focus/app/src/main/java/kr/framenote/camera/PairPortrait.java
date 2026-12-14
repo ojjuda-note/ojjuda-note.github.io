@@ -229,7 +229,7 @@ final class PairPortrait {
     }
 
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp)throws Exception{
-        int direction=clasp==null?0:(start==0?1:-1);
+        int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,image.getHeight(),null,0);
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;
@@ -240,7 +240,7 @@ final class PairPortrait {
         for(int i=5;i<=12;i++){
             if(!p.has(i))return null;
             if(points[i][2]<MIN_SCORE){
-                if(direction==0||weak!=-1||(i!=9&&i!=10))return null;
+                if(weak!=-1||(i!=9&&i!=10))return null;
                 weak=i;
             }
         }
@@ -273,7 +273,10 @@ final class PairPortrait {
         }
         if(weak<0)return p;
         int outer=(points[5][1]-points[6][1])*direction<0?5:6;
-        if(weak!=0&&(weak!=outer+4||!hanging(p,outer,direction)))return null;
+        // A weak outside wrist can be checked even on a clear split. A
+        // missing wrist or an uncertain arm facing the partner cannot.
+        if(weak!=0&&(weak!=outer+4||!hanging(p,outer,direction)
+                ||!visibleArms(p,outer==5,outer==6)))return null;
         Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
         if(check==null)return null;
         if(weak==0){
@@ -284,7 +287,11 @@ final class PairPortrait {
             points[0]=check.p[0];
             return p;
         }
-        if(!hanging(check,outer,direction)||check.p[weak][0]<=p.p[outer+2][0]
+        // Validate both measurements and the actual segment that will be
+        // saved, from the first elbow to the confirmed wrist.
+        if(!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6)
+                ||!onForeground(points[outer+2],check.p[weak])
+                ||check.p[weak][0]<=p.p[outer+2][0]
                 ||(p.mean(1,5,6)-check.p[weak][1])*direction<=0
                 ||distance(check.p[weak],p.p[outer+2],aspect)>ARM_LIMIT*span)return null;
         // Keep the lower confidence for the extra elbow guard in one().
