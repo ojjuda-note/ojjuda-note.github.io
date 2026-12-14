@@ -394,13 +394,20 @@
       errEl.textContent = '';
       if (submitBtn.disabled) return;
       submitBtn.disabled = true;
+      emailInput.readOnly = true;
       submitBtn.textContent = '등록 중...';
 
       try {
         const body = new FormData();
         body.append(ENTRY_EMAIL, email);
         body.append(ENTRY_PATH, path);
-        await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
+        const request = new AbortController();
+        const timeout = setTimeout(() => request.abort(), 15000);
+        try {
+          await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body, signal: request.signal });
+        } finally {
+          clearTimeout(timeout);
+        }
         try {
           localStorage.setItem(SUBMITTED_KEY, email);
         } catch {}
@@ -410,6 +417,7 @@
         hideCheckbox.closest('.hide-label').style.visibility = 'hidden';
       } catch {
         errEl.textContent = '잠시 후 다시 시도해 주세요.';
+        emailInput.readOnly = false;
         submitBtn.disabled = false;
         submitBtn.textContent = '테스터 등록하기';
       }

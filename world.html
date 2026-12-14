@@ -369,7 +369,7 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
 <link rel="stylesheet" href="/features/home/agit-hub.css?v=20261214-simple1">
-<script src="/features/home/agit-hub.js?v=20261214-simple1" defer></script>
+<script src="/features/home/agit-hub.js?v=20261214-retry2" defer></script>
 <script src="/features/home/stack-week.js?v=20261214-stack-scope1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261214-agit-device1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
@@ -4269,11 +4269,7 @@ sr['agit-park']=function(action,element,event){
 sr['agit-visit']=function(){
  if(!isAgitMember())return;
  const target=window.OjjudaAgitHub?.visitTarget();if(!target)return;
- if(target.id==='apps'){
-  ct('<h2>앱 방문</h2><p>오쭈다 나들이에 들어가면 오늘 미션이 완료돼요.</p><div class="agit-invite-options"><a class="btn pri" href="/doori/">오쭈다 나들이</a><button class="btn ghost" data-act="close">닫기</button></div>','앱 방문');
-  return;
- }
-
+ if(target.id==='apps')return sr.tab({tab:'together'});
  sr['agit-daily']({v:target.id});
 };
 function openAgitPuzzle(id){
@@ -4384,7 +4380,7 @@ if(entryGame==='mines')Al('mines');
 if(entryGame==='sacheonseong')Al('sacheonseong');
 window.OjjudaGameFriends={list:Fh,refresh:()=>ke()};j1(()=>H());gm(()=>sr.tab({tab:"hub"}));om(my,H);setTimeout(()=>k0(!1),1200);
 </script>
-<script src="/features/home/tester-popup.js?v=20261214-access1" defer></script>
+<script src="/features/home/tester-popup.js?v=20261214-retry2" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

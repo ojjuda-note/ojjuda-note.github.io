@@ -41,7 +41,8 @@ export function bannerLayout(view, controls, count = 6) {
  }
  let best=null;
  for(const slot of slots){
-  const columns=slot.width<460?2:slot.width<680?3:Math.min(count,6), rows=Math.ceil(count/columns);
+  const singleRow=mobile&&count===5&&slot.width>=300;
+  const columns=singleRow?count:slot.width<460?2:slot.width<680?3:Math.min(count,6), rows=Math.ceil(count/columns);
   const available=(slot.height-(rows-1)*gap)/rows;
   if(available<12)continue;
   // Keep the grid compact and stable as the horizon moves. At small sizes shrink
@@ -51,7 +52,7 @@ export function bannerLayout(view, controls, count = 6) {
   const gridHeight=rows*rowHeight+(rows-1)*gap;
   const size=Math.min(1,slot.height*.96/gridHeight);
   // A tilted or short screen may only fit tiny, unreadable links.
-  if(size<.9)continue;
+  if(size<.9 || (singleRow && rowHeight*size<48))continue;
   const cardWidth=(slot.width-(columns-1)*gap)/columns;
   const area=cardWidth*rowHeight*size*size;
   if(best&&best.area>=area)continue;

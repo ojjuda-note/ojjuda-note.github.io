@@ -38,7 +38,7 @@
   const showDone = (email) => {
     registerCard.hidden = true;
     donePanel.hidden = false;
-    doneMeta.textContent = email ? email + ' 으로 등록했어요.' : '';
+    doneMeta.textContent = email ? '신청 계정 · ' + email : '';
   };
 
   const showForm = (focus) => {
@@ -84,6 +84,7 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submitBtn.disabled) return;
     const email = (emailInput.value || '').trim();
 
     if (!isValidEmail(email)) {
@@ -94,18 +95,27 @@
 
     errorEl.textContent = '';
     submitBtn.disabled = true;
+    emailInput.readOnly = true;
     submitBtn.textContent = '등록 중...';
 
     try {
       const body = new FormData();
       body.append(ENTRY_EMAIL, email);
       body.append(ENTRY_PATH, '/tester/' + (from ? '?from=' + from : ''));
-      await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
+      const request = new AbortController();
+      const timeout = setTimeout(() => request.abort(), 15000);
+      try {
+        await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body, signal: request.signal });
+      } finally {
+        clearTimeout(timeout);
+      }
       rememberSubmitted(email);
       showDone(email);
       donePanel.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } catch {
       errorEl.textContent = '잠시 후 다시 시도해 주세요.';
+    } finally {
+      emailInput.readOnly = false;
       submitBtn.disabled = false;
       submitBtn.textContent = '테스터 등록하기';
     }

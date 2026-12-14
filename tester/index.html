@@ -12,8 +12,8 @@
 <meta property="og:title" content="오쭈다 앱 14일 테스터 참여">
 <meta property="og:description" content="이메일만 남기면 5분 뒤부터 앱을 설치해 테스트에 참여할 수 있어요.">
 <meta property="og:url" content="https://ojjuda.kr/tester/">
-<link rel="stylesheet" href="/features/tester/tester.css?v=20261211-heading1">
-<script src="/features/tester/tester.js?v=20261210-monthly1" defer></script>
+<link rel="stylesheet" href="/features/tester/tester.css?v=20261214-retry2">
+<script src="/features/tester/tester.js?v=20261214-retry2" defer></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 </head>
 <body>
@@ -22,11 +22,11 @@
   <header class="hero">
     <span class="hero-badge">안드로이드 앱 테스터 모집</span>
     <h1>오쭈다 앱 <strong>14일 테스터</strong>로 참여해 주세요</h1>
-    <p class="hero-lead">오쭈다는 지금 플레이스토어 정식 출시를 준비하고 있어요. 아래에 <b>플레이스토어에 로그인된 Gmail</b>을 남겨 주시면 테스터 권한을 열어 드려요.</p>
+    <p class="hero-lead">한 번 신청하면 앱 6개를 모두 체험할 수 있어요.</p>
     <ul class="hero-steps">
-      <li><span class="step-num">1</span><span><b>이메일 등록</b>스토어에 로그인된 Gmail을 남겨 주세요.</span></li>
-      <li><span class="step-num">2</span><span><b>약 5분 기다리기</b>등록한 이메일이 Play Console 테스터 목록에 반영돼요.</span></li>
-      <li><span class="step-num">3</span><span><b>앱 설치하고 14일 사용</b>아래 설치 링크에서 ‘테스터 되기’를 눌러 설치해 주세요.</span></li>
+      <li><span class="step-num">1</span><span><b>이메일 등록</b></span></li>
+      <li><span class="step-num">2</span><span><b>약 5분 기다리기</b></span></li>
+      <li><span class="step-num">3</span><span><b>앱 설치 후 14일 사용</b></span></li>
     </ul>
     <p class="hero-note">앱 설치 후 <b>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</b>을 보내드려요.</p>
   </header>
@@ -36,7 +36,7 @@
     <form id="testerForm" novalidate>
       <label class="field-label" for="email">Google Play 계정 이메일</label>
       <input type="email" id="email" name="email" inputmode="email" autocomplete="email" placeholder="example@gmail.com" required>
-      <p class="field-hint">플레이스토어 앱에 로그인된 Google 계정 이메일이어야 해요. 등록한 이메일은 테스터 권한을 여는 데에만 사용합니다.</p>
+      <p class="field-hint">Play 스토어 로그인 이메일을 입력해 주세요. 테스터 등록에만 사용합니다.</p>
       <p class="field-error" id="formError" role="alert"></p>
       <button type="submit" class="primary-btn" id="submitBtn">테스터 등록하기</button>
     </form>
@@ -44,8 +44,8 @@
 
   <section class="done" id="done" aria-labelledby="doneTitle" hidden>
     <div class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
-    <h2 id="doneTitle">이메일 등록이 완료되었어요!</h2>
-    <p class="done-lead">Play Console 반영까지 <b>약 5분</b> 걸려요.<br>5분 뒤 아래 링크로 다시 접속해서 앱을 설치해 주세요.</p>
+    <h2 id="doneTitle">테스터 신청을 보냈어요</h2>
+    <p class="done-lead"><b>약 5분 뒤</b> 아래에서 앱을 선택해 설치해 주세요.</p>
     <p class="done-meta" id="doneMeta"></p>
     <a class="done-jump" href="#install">설치 링크로 바로 가기 ↓</a>
     <button type="button" class="done-reset" id="resetBtn">다른 이메일로 다시 등록</button>
@@ -54,7 +54,7 @@
   <section class="install" id="install" aria-labelledby="installTitle">
     <div class="install-head">
       <h2 id="installTitle">앱 설치 링크</h2>
-      <p id="installNote">이미 등록을 마쳤다면 여기서 바로 설치할 수 있어요. 링크를 누르고 <b>테스터 되기</b>를 선택한 뒤 설치해 주세요.</p>
+      <p id="installNote">원하는 앱에서 <b>테스터 되기</b>를 선택하세요.</p>
     </div>
     <ul class="app-list">
       <li class="app-card" data-app="park">

@@ -18,6 +18,7 @@ import org.json.JSONObject;
 
 /** Opt-in photo picker plus private, scoped gallery. No broad media permission or photo upload. */
 public final class FocusGalleryActivity extends Activity {
+    private final SystemBackGuard backGuard=new SystemBackGuard();
     private static final int PICK=701, MAX=GalleryImport.CAPACITY;
     private static final String PICKED="focus.gallery.picked";
     private final ArrayList<Item> items=new ArrayList<>();
@@ -337,6 +338,7 @@ public final class FocusGalleryActivity extends Activity {
         });
     }
     private void updateActions(){
+        backGuard.update(this,selecting);
         int n=selected.size(),count=visible().size();
         bottom.setVisibility(n>0?View.VISIBLE:View.GONE);
         edit.setVisibility(n>0?View.VISIBLE:View.GONE);
@@ -485,5 +487,5 @@ public final class FocusGalleryActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);
         out.putBoolean("selecting",selecting);out.putString("category",category);out.putString("value",value);out.putString("group",group);out.putStringArrayList("selected",new ArrayList<>(selected));
     }
-    @Override protected void onDestroy(){closed=true;classifyTask++;indexGeneration++;dismissTools();classifier.shutdownNow();scan.shutdownNow();thumbs.shutdownNow();cache.evictAll();super.onDestroy();}
+    @Override protected void onDestroy(){backGuard.clear();closed=true;classifyTask++;indexGeneration++;dismissTools();classifier.shutdownNow();scan.shutdownNow();thumbs.shutdownNow();cache.evictAll();super.onDestroy();}
 }

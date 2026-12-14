@@ -55,7 +55,7 @@
     return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
-    if (date >= '2026-12-04') return {id:'apps', name:'앱 방문'};
+    if (date >= '2026-12-04') return {id:'apps', name:'나들이'};
     const offset = dayNumber(date) - dayNumber('2026-11-10');
     return previousVisitPages[((offset % previousVisitPages.length) + previousVisitPages.length) % previousVisitPages.length];
   }

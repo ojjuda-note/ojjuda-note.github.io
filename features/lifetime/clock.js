@@ -329,7 +329,15 @@ function showBirthSettings() {
   birthTimeInput.setCustomValidity("");birthInput.setCustomValidity("");
 }
 showBirthSettings();
+function syncSavedSettings() {
+  const previous=applied;
+  const editingBirth=birthInput.value!==previous.birth || birthTimeInput.value!==(previous.birthTime||"");
+  applied=latestSettings();
+  if(!editingBirth && (applied.birth!==previous.birth || applied.birthTime!==previous.birthTime))showBirthSettings();
+}
 function openEditor() {
+  syncSavedSettings();
+  calculate();
   const fields=applied.draft??applied.fields;
   for(const key of fieldNames) {
     const select=byId("input-"+key),saved=fields[key];
@@ -400,10 +408,7 @@ function saveBirth(event) {
 }
 function applyEditor(event) {
   event.preventDefault();
-  const editingBirth=birthInput.value!==applied.birth || birthTimeInput.value!==(applied.birthTime||"");
-  const previous=applied;
-  applied=latestSettings();
-  if(!editingBirth && (applied.birth!==previous.birth || applied.birthTime!==previous.birthTime))showBirthSettings();
+  syncSavedSettings();
   const fields=cleanConditions({...applied.fields,...Object.fromEntries(fieldNames.map(k=>[k,byId("input-"+k).value]))});
   if(fields.drink==="4" && byId("drink-amount").value) fields.drink=byId("drink-amount").value;
   const measurements={height:byId("height").value,weight:byId("weight").value};
@@ -464,5 +469,11 @@ function refreshBirthLimit() {
 }
 birthInput.addEventListener("focus",refreshBirthLimit);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBirthLimit();});
-window.addEventListener("pageshow",()=>{refreshBirthLimit();calculate();});
+function refreshSavedClock(){
+  refreshBirthLimit();
+  syncSavedSettings();
+  calculate();
+}
+window.addEventListener("storage",event=>{if(event.key===storageKey)refreshSavedClock();});
+window.addEventListener("pageshow",refreshSavedClock);
 calculate();

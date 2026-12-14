@@ -98,3 +98,96 @@ test('Lifetime leads back to missing birthday and exposes changes without openin
   assert.equal(await page.inputValue('#birth'),'2000-01-01');
   assert.equal(await page.locator('details.more').evaluate(el=>el.open),false);
 });
+
+test('Tester registration accepts a second account and recovers from a stalled submission',async t=>{
+  const page = await screen(t,'/tester/?from=agit');
+  let requests=0;
+  await page.route('https://docs.google.com/**',route=>{
+    requests++;
+    return route.fulfill({status:200,body:'ok'});
+  });
+  const submit=page.locator('#submitBtn');
+  await page.fill('#email','one@example.invalid');
+  await submit.click();
+  await page.click('#resetBtn');
+  assert.equal(await submit.isEnabled(),true);
+  assert.equal(await page.inputValue('#email'),'');
+  await page.fill('#email','two@example.invalid');
+  await page.evaluate(()=>{
+    const send=window.fetch;
+    window.fetch=(_,options)=>{
+      window.fetch=send;
+      return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason)));
+    };
+  });
+  await page.clock.install();
+  await submit.click();
+  await page.clock.fastForward(16000);
+  await page.locator('#formError').waitFor();
+  assert.equal(await page.inputValue('#email'),'two@example.invalid');
+  assert.ok(await page.locator('#email').isEditable());
+  await submit.click();
+  await page.locator('#done').waitFor();
+  assert.match(await page.innerText('#doneMeta'),/two@example.invalid/);
+  assert.equal(requests,2);
+});
+
+test('Park guest copy stays clear of the paper artwork on small displays', async t=>{
+  const page=await screen(t,'/park/');
+  await page.locator('#park-guest-entry').waitFor();
+  for (const width of [320,360,390,768]) {
+    await page.setViewportSize({width,height:740});
+    const [copy,art]=await Promise.all(['.park-entry-description','.park-entry-paper-front'].map(s=>page.locator(s).boundingBox()));
+    const textEnd=await page.locator('.park-entry-description').evaluate(el=>{
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    });
+    assert.ok(textEnd < art.x && copy.y+copy.height<art.y+art.height+50, String(width));
+  }
+  await page.click('#park-entry-browse');
+  await page.locator('#park-feed-sort').click({trial:true});
+});
+
+test('Pajang guest can recover when the question preview module was unavailable',async t=>{
+  const page=await screen(t,'/features/pajang/');
+  await page.route('**/*supabase-js*',r=>r.fulfill({contentType:'application/javascript',
+    body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}},rpc:async()=>({data:null})})}'}));
+  await page.route('**/public-landing.mjs*',r=>r.abort(),{times:1});
+  await page.reload();
+  const retry=page.getByRole('button',{name:/질문 다시 불러오기/});
+  await retry.click();
+  await page.locator('[data-pajang-landing="on"] [data-pajang-questions]').waitFor();
+  assert.equal(new URL(page.url()).pathname,'/features/pajang/');
+});
+
+test('Star map recovery loads the module after a transient download failure',async t=>{
+  const page=await screen(t,'/star/');
+  await page.route('**/star/app.js*',r=>r.abort(),{times:1});
+  await page.reload();
+  await Promise.all([page.waitForEvent('load'),page.click('#navigation-error')]);
+  await page.waitForFunction(()=>typeof document.querySelector('#openMapTools').onclick==='function');
+  await page.click('#openMapTools',{timeout:2500});
+  await page.locator('#mapTools[open]').waitFor({timeout:2500});
+  assert.equal(await page.locator('#navigation-error').count(),0);
+});
+
+test('Lifetime reopens the latest saved conditions without erasing a birthday draft', async t=>{
+  const page=await screen(t,'/lifetime/');
+  await page.fill('#birth','2000-01-01');
+  await page.click('#birth-form .apply');
+  await page.click('#birth-settings summary');
+  await page.fill('#birth','1999-01-01');
+  await page.evaluate(()=>{
+    const key='life-clock-settings-v3';
+    const data=JSON.parse(localStorage.getItem(key));
+    data.birth='1980-01-01';
+    data.fields.basis='women';
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+  });
+  await page.click('#open-conditions');
+  assert.equal(await page.inputValue('#input-basis'),'women');
+  await page.click('#cancel-x');
+  assert.equal(await page.inputValue('#birth'),'1999-01-01');
+});
