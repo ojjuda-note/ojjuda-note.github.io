@@ -10,7 +10,7 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function screen(t, route, {popup=false, offlineSDK=false, width=320, height=568}={}) {
+async function screen(t, route, {popup=false, offlineSDK=false, setup, width=320, height=568}={}) {
   const page = await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   t.after(() => page.close());
   page.setDefaultTimeout(8000);
@@ -27,6 +27,7 @@ async function screen(t, route, {popup=false, offlineSDK=false, width=320, heigh
     return r.fulfill({path:file});
   });
   if (!popup) await page.addInitScript(() => sessionStorage.setItem('ojjuda:tester-popup:session-closed','1'));
+  if (setup) await setup(page);
   await page.goto('https://fixture.test'+route,{waitUntil:'domcontentloaded'});
   return page;
 }
@@ -150,11 +151,11 @@ test('Park guest copy stays clear of the paper artwork on small displays', async
 });
 
 test('Pajang guest can recover when the question preview module was unavailable',async t=>{
-  const page=await screen(t,'/features/pajang/');
-  await page.route('**/*supabase-js*',r=>r.fulfill({contentType:'application/javascript',
-    body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}},rpc:async()=>({data:null})})}'}));
-  await page.route('**/public-landing.mjs*',r=>r.abort(),{times:1});
-  await page.reload();
+  const page=await screen(t,'/features/pajang/',{setup:async page=>{
+    await page.route('**/*supabase-js*',r=>r.fulfill({contentType:'application/javascript',
+      body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}},rpc:async()=>({data:null})})}'}));
+    await page.route('**/public-landing.mjs*',r=>r.abort(),{times:1});
+  }});
   const retry=page.getByRole('button',{name:/질문 다시 불러오기/});
   await retry.click();
   await page.locator('[data-pajang-landing="on"] [data-pajang-questions]').waitFor();
@@ -162,9 +163,9 @@ test('Pajang guest can recover when the question preview module was unavailable'
 });
 
 test('Star map recovery loads the module after a transient download failure',async t=>{
-  const page=await screen(t,'/star/');
-  await page.route('**/star/app.js*',r=>r.abort(),{times:1});
-  await page.reload();
+  const page=await screen(t,'/star/',{
+    setup:page=>page.route('**/star/app.js*',r=>r.abort(),{times:1})
+  });
   await Promise.all([page.waitForEvent('load'),page.click('#navigation-error')]);
   await page.waitForFunction(()=>typeof document.querySelector('#openMapTools').onclick==='function');
   await page.click('#openMapTools',{timeout:2500});

@@ -63,7 +63,7 @@ async function display(url,initial=false){
       const [{showMap}]=await Promise.all([import('./app.js?v=20261214-retry2'),import('./share.js')]);
       if(!signal.aborted)await showMap(url.searchParams,signal);
     }else{
-      const {showStories}=await import('./story-hub.js?v=20261214-sky8');
+      const {showStories}=await import('./story-hub.js?v=20261214-retry2');
       if(!signal.aborted)await showStories(url,signal);
     }
     if(signal.aborted)return;
