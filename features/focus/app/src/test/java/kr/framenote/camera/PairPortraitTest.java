@@ -428,6 +428,83 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void overheadRetryHidesPartnerBelowShouldersButKeepsClaspOnBothSides()throws Exception{
+        clasp();
+        image.setPixel(140,104,Color.RED);
+        image.setPixel(116,104,Color.BLUE);
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            Proportions edit=plan(crop->{
+                if(crop.getHeight()==256){
+                    float[][] p=raised(crop);
+                    if(calls==(left?1:2))p[0][2]=.38f;
+                    return p;
+                }
+                faceRetries++;
+                int other=left?140:116-102,own=left?116:140-102;
+                assertEquals(Color.GRAY,crop.getPixel(other,28));
+                assertEquals(left?Color.BLUE:Color.RED,crop.getPixel(own,104));
+                assertEquals(Color.BLACK,crop.getPixel(other,104));
+                float[][] p=raised(crop,left);
+                for(float[] point:p)point[0]*=256f/crop.getHeight();
+                return p;
+            });
+            assertNotNull(edit);
+            assertEquals(1,faceRetries);
+            assertEquals(Color.RED,image.getPixel(140,104));
+            assertEquals(Color.BLUE,image.getPixel(116,104));
+            assertTrue(shift(edit,.28f,.43f)>0&&shift(edit,.78f,.43f)>0);
+        }
+    }
+
+    @Test public void retryHipCannotEnterSharedStripWithinDriftAllowance()throws Exception{
+        clasp();
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            assertNull(plan(crop->{
+                boolean retry=crop.getHeight()!=256;
+                float[][] p=retry?raised(crop,left):raised(crop);
+                if(!retry&&calls!=(left?1:2))return p;
+                if(!retry)p[0][2]=.38f;
+                float inner=retry?.41f:.38f;
+                p[left?12:11][1]=left?inner*256/154:((1-inner)*256-102)/154;
+                if(retry)for(float[] point:p)point[0]/=.75f;
+                return p;
+            }));
+        }
+    }
+
+    @Test public void partialHipAtBottomOfSecondCropCannotConfirmFirstPose()throws Exception{
+        calls=0;
+        assertNull(plan(crop->{
+            float[][] p=pose(crop);
+            boolean retry=crop.getHeight()!=256;
+            p[11][0]=p[12][0]=retry?.88f:.84f;
+            if(calls==1)p[0][2]=.38f;
+            if(retry)for(float[] point:p)point[0]*=256f/crop.getHeight();
+            return p;
+        }));
+        assertEquals(2,calls);
+    }
+
+    @Test public void retryCannotConfirmOutsideWristAtImageEdge()throws Exception{
+        fill(0,98,30,164);fill(226,98,256,164);
+        clasp();
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            assertNull(plan(crop->{
+                boolean retry=crop.getHeight()!=256;
+                float[][] p=retry?raised(crop,left):raised(crop);
+                if(!retry&&calls!=(left?1:2))return p;
+                if(!retry)p[0][2]=.38f;
+                float x=retry?.025f:.06f;
+                p[left?9:10][1]=left?x*256/154:((1-x)*256-102)/154;
+                if(retry)for(float[] point:p)point[0]/=.75f;
+                return p;
+            }));
+        }
+    }
+
     @Test public void weakNoseNeedsConsistentSecondPoseOnEitherSide()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             calls=faceRetries=0;
@@ -616,7 +693,19 @@ public class PairPortraitTest {
 
     @Test public void renderedPatternChangesOnBothTorsosButNotHandsFacesOrBackground()throws Exception{
         clasp();
-        Proportions p=plan(this::raised);
+        checkRenderedPattern(plan(this::raised));
+    }
+
+    @Test public void maskedRetryStillMovesBothTorsosAndPinsTheClaspAfterReplay()throws Exception{
+        Proportions p=retryFace(false,0);
+        assertNotNull(p);
+        assertEquals(1,faceRetries);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        p.write(new DataOutputStream(bytes));
+        checkRenderedPattern(new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true));
+    }
+
+    private void checkRenderedPattern(Proportions p){
         assertNotNull(p);
         int w=1440,h=1920;
         int[] pattern=new int[w*h];
