@@ -323,9 +323,6 @@ final class PairPortrait {
         Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
         if(check==null)return null;
         if(weak==0){
-            // A wide shoulder span must not allow the nose to jump across the face.
-            float faceScale=Math.min(box.width()*aspect,box.height());
-            if(distance(check.p[0],points[0],aspect)>.25f*faceScale)return null;
             // Keep the original body and validate the confirmed nose on its isolated matte.
             points[0]=check.p[0];
             return p;
@@ -333,6 +330,7 @@ final class PairPortrait {
         // Validate both measurements and the actual segment that will be
         // saved, from the first elbow to the confirmed wrist.
         if(!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6)
+                ||!sameDirection(points[outer+2],points[weak],points[outer+2],check.p[weak],aspect)
                 ||!onForeground(points[outer+2],check.p[weak])
                 ||check.p[weak][0]<=p.p[outer+2][0]
                 ||(p.mean(1,5,6)-check.p[weak][1])*direction<=0
@@ -367,7 +365,6 @@ final class PairPortrait {
                 (int)Math.ceil((hips+.50f*span)*image.getHeight()));
         if(end-start>small-clasp.top||large-small<.05f*available)return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
-        float noseLimit=.25f*Math.min(box.width()*aspect,box.height());
         for(int bottom:new int[]{large,small}){
             Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
             // Preserve the initial torso and raised arm. The first measured
@@ -377,7 +374,6 @@ final class PairPortrait {
                 p.p[wrist]=check.p[wrist];
             }
             if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)
-                    ||distance(check.p[0],p.p[0],aspect)>noseLimit
                     ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
         }
         if(!hanging(p,outer,direction)||!armWithin(p,outer,aspect,ARM_LIMIT*span))return null;
@@ -454,9 +450,18 @@ final class PairPortrait {
         int available=clasp==null?image.getHeight():clasp.bottom-top;
         int bottom=Math.min(top+Math.round(.90f*available),Math.max(top+Math.round(.75f*available),
                 Math.round((lowest+.50f*span)*image.getHeight())));
-        if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int direction=start==0?1:-1;
-        if(clasp!=null&&raisedHand(p,box,clasp.center,clasp.margin,direction)==null)return null;
+        if(clasp!=null){
+            if(raisedHand(p,box,clasp.center,clasp.margin,direction)==null)return null;
+            // If trimming lost confidence in the hanging wrist, restore the
+            // vertical context instead of cropping even closer. Keep the same
+            // hand strip and partner mask. Only one retry is allowed.
+            if(available<image.getHeight()&&(p.p[9][2]<MIN_SCORE||p.p[10][2]<MIN_SCORE)){
+                bottom=image.getHeight();
+                clasp=new Clasp(clasp.center,clasp.margin,0,bottom);
+            }
+        }
+        if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
         Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
         return consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)?check:null;
@@ -466,11 +471,16 @@ final class PairPortrait {
                                    int bottom,float span,float aspect,Clasp clasp){
         int direction=start==0?1:-1;
         RectF source=start==0?leftSource:rightSource;
+        // A wide shoulder span must not allow the nose to jump across the face.
+        float noseLimit=.25f*Math.min(span,Math.min(box.width()*aspect,box.height()));
         if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
                 ||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
-                ||distance(check.p[0],p.p[0],aspect)>.25f*span)return false;
+                ||distance(check.p[0],p.p[0],aspect)>noseLimit)return false;
         for(int j=5;j<=12;j++){
             if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return false;
+        }
+        for(int j=5;j<=8;j++){
+            if(!sameDirection(p.p[j],p.p[j+2],check.p[j],check.p[j+2],aspect))return false;
         }
         // The second pose must itself have clearance. Drift alone can accept a
         // clipped wrist or a hip that moved into the shared strip.
@@ -491,6 +501,12 @@ final class PairPortrait {
             drift[side]=Math.max(drift[side],distance(check.p[j],p.p[j],aspect));
         }
         return true;
+    }
+
+    // Short projected segments can reverse direction even when both endpoints
+    // pass the distance gate. Compare vectors in image units, not normalized axes.
+    private static boolean sameDirection(float[] a,float[] b,float[] c,float[] d,float aspect){
+        return (b[0]-a[0])*(d[0]-c[0])+(b[1]-a[1])*(d[1]-c[1])*aspect*aspect>0;
     }
 
     private static boolean hanging(Guide.Pose pose,int outer,int direction){

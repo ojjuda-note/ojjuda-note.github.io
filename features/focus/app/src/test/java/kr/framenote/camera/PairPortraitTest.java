@@ -591,6 +591,78 @@ public class PairPortraitTest {
         assertEquals(2,calls);
     }
 
+    private Proportions trimmedWrist(boolean left,int fault)throws Exception{
+        calls=faceRetries=0;
+        int wrist=left?9:10,innerElbow=left?8:7;
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=212;
+            boolean side=retry?left:++calls==1;
+            int top=crop.getHeight()==256?0:44;
+            float[][] p=paddedPose(crop,side,top);
+            if(side!=left)return p;
+            if(!retry){
+                p[wrist][2]=.36f;
+                if(fault==1)p[innerElbow][1]=((left?.505f:.495f)*256-(left?0:102))/154;
+            }else{
+                faceRetries++;
+                if(crop.getHeight()==256){
+                    assertEquals(Color.GRAY,crop.getPixel(left?145:8,95));
+                    assertEquals(Color.BLACK,crop.getPixel(left?145:8,130));
+                }else if(fault==0){
+                    // A tighter crop still loses the wrist.
+                    p[wrist][2]=.38f;
+                }
+                if(fault==2)p[0][1]+=.055f; // Inside the face, beyond a quarter face width.
+                if(fault==3)p[innerElbow][1]=((left?.505f:.495f)*256-(left?0:102))/154;
+                if(fault==4)p[wrist][2]=.42f;
+                if(fault==5)p[left?5:6][1]+=.10f;
+                if(fault==6)p[11][1]-=.10f;
+                if(fault==7)p[wrist][0]=p[wrist-2][0]-.01f;
+            }
+            if(fault==8){
+                // The wrist and elbow stay on the same side but exchange
+                // horizontal order within the ordinary endpoint tolerance.
+                p[wrist-2][0]+=.05f*256/crop.getHeight();
+                p[wrist][0]=p[wrist-2][0]+.01f;
+                p[wrist][1]+=retry?.03f:-.03f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void weakOutsideWristRegainsContextWithoutMovingHands()throws Exception{
+        paddedClasp();
+        for(boolean left:new boolean[]{true,false}){
+            Proportions edit=trimmedWrist(left,0);
+            assertNotNull(edit);
+            assertEquals(1,faceRetries);
+            assertEquals(2,calls);
+            float x=left?.28f:.78f;
+            assertTrue(shift(edit,x,.51f)>0);
+            assertTrue(shift(edit,1-x,.63f)>0);
+            for(int i=0;i<256;i++){
+                assertEquals(0,shift(edit,i/256f,.256f),0);
+                assertEquals(0,shift(edit,(i/512f)+(left?0:.5f),.64f),0);
+            }
+        }
+    }
+
+    @Test public void wristContextCannotOverrideAChangedFaceOrBody()throws Exception{
+        paddedClasp();
+        for(boolean left:new boolean[]{true,false})for(int fault=1;fault<=7;fault++){
+            assertNull("fault "+fault,trimmedWrist(left,fault));
+            assertEquals(fault==1?0:1,faceRetries);
+        }
+    }
+
+    @Test public void matchingEndpointsCannotHideAReversedForearm()throws Exception{
+        paddedClasp();
+        for(boolean left:new boolean[]{true,false}){
+            assertNull(trimmedWrist(left,8));
+            assertEquals(1,faceRetries);
+        }
+    }
+
     @Test public void paddedRetryMasksPartnerFromOriginalShoulderRowAndRejectsWrongFace()throws Exception{
         paddedClasp();
         for(boolean wrong:new boolean[]{false,true}){
