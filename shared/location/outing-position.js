@@ -4,7 +4,16 @@
   if(surface.OjjudaOutingPosition)return;
   let ready=null,subscription=null,unsubscribe=null,identity=null,away=false,permission=null;
   const listeners=new Set(),pending=new Set();
+  function insideAgitTab(){
+    try{
+      const parent=surface.parent,frame=surface.frameElement;
+      return !!frame&&parent===surface.top&&parent.location.origin===surface.location.origin&&
+        surface.location.pathname==='/doori/'&&parent.document.getElementById('world-together-tab')===frame&&
+        parent.document.documentElement.classList.contains('world-together-open')&&frame.clientWidth>0&&frame.clientHeight>0;
+    }catch{return false;}
+  }
   function authHost(){
+    if(insideAgitTab()&&surface.parent.OjjudaGetClient)return surface.parent;
     if(surface.OjjudaGetClient)return surface;
     try{
       const parent=surface.parent;
@@ -217,7 +226,7 @@
     }
     check();
     const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
-    let fix,retried=false;
+    let fix,retried=false,usingTabPermission=false;
     async function localFix(){
       // Automatic retry remains low power and requires existing permission.
       check();
@@ -256,9 +265,23 @@
       try{
         if(native){
           const bridge=surface.top.OjjudaAgitDevice;
-          if(!bridge)throw failure('connection');
           const scope=service.app==='doori'&&feature==='planner'?'planner':service.app;
-          fix=await bridge.read(surface,scope,signal);
+          try{
+            if(!bridge)throw failure('connection');
+            fix=await bridge.read(surface,scope,signal);
+          }catch(error){
+            // Some Play providers do not establish a messaging channel.
+            // Never open a browser, prompt twice, or retry an Android refusal.
+            if(error?.code!=='connection'||scope!=='doori'||!insideAgitTab())throw error;
+            check();
+            const permission=await watchPermission(true);
+            if(permission?.state!=='granted')throw error;
+            usingTabPermission=true;
+            fix=await directoryFix(signal,async retry=>{
+              await authorize(retry);
+              if(!insideAgitTab()||permission.state!=='granted')throw failure('cancelled');
+            },onProgress);
+          }
         }else fix=await directoryFix(signal,authorize,onProgress);
       }
       catch(error){
@@ -281,7 +304,8 @@
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
-    const latestPermission=native||reuse?status:await watchPermission();
+    if(usingTabPermission&&!insideAgitTab())throw failure('cancelled');
+    const latestPermission=usingTabPermission?await watchPermission():native||reuse?status:await watchPermission();
     check();
     if(latestPermission?.state==='denied')throw failure('denied');
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');

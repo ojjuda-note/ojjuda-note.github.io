@@ -149,7 +149,13 @@
     }catch(error){
       if(controller.signal.aborted)return;
       notice.textContent=geo?.message(error)||'위치 기능을 불러오지 못했어요.';
-      if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent)&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
+      if(error.code==='connection'&&geo?.nativeApp?.()&&document.documentElement.classList.contains('agit-map-panel')){
+        notice.textContent='앱의 위치 권한으로 지도를 열 수 있어요.';
+        const native=el('a','앱 위치로 찾기');
+        const category=['food','event','date'].includes(kind)?'?kind='+kind:'';
+        native.href='intent://agit-location/map'+category+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
+        native.target='_top';notice.append(native);
+      }else if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent)&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
         const settings=el('a','아지트 위치 설정');
         settings.href='ojjuda://agit-location/enable';notice.append(settings);
       }else geo?.settingsLink(notice,error,locate);

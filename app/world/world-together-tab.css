@@ -1,0 +1,11 @@
+/* The same space between the existing account bar and main menu as Groups. */
+.world-together-open,.world-together-open body.world-redesign{overflow:hidden}
+.world-together-open body.world-redesign{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.world-together-open #app{flex:none}
+.world-together-open #app>.shell{min-height:0}
+.world-together-open #app .main{padding-block:0}
+#world-together-tab{display:block;border:0;flex:1 1 0;min-height:0;width:100%;background:var(--bg)}
+.world-redesign .bottomnav .agit-together-link[aria-current="page"]{color:var(--accent-ink);background:var(--accent-soft);font-weight:700}
+@media(max-width:899px){#world-together-tab{margin-bottom:var(--app-nav-height,68px)}}
+.world-redesign .sidenav .agit-together-link{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink-2)}
+.world-redesign .sidenav .agit-together-link[aria-current]{background:var(--accent-soft);color:var(--accent-ink)}

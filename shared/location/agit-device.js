@@ -84,7 +84,10 @@
             Object.hasOwn(paths,feature) && paths[feature].test(source.location.pathname) &&
             !source.document.hidden && !document.hidden && !signal.aborted &&
             (source === window || (source.parent === window &&
-              source.frameElement?.closest('dialog[open]') && source.frameElement.clientWidth > 0));
+              (source.frameElement?.closest('dialog[open]') ||
+                (feature==='doori' && document.documentElement.classList.contains('world-together-open') &&
+                 document.getElementById('world-together-tab')===source.frameElement && source.frameElement.clientHeight>0)) &&
+              source.frameElement.clientWidth > 0));
         } catch { return false; }
       };
       if (!allowed()) return reject(error('cancelled'));
