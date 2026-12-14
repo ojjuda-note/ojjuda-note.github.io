@@ -127,3 +127,38 @@ test('a venue-only event opens a place search without a route or estimated dista
   assert.equal($('.actions a').textContent,'장소 검색');
   assert.equal(decodeURIComponent($('.actions a').href),'https://map.kakao.com/link/search/대전 중구 런던스테이지');
 });
+
+test('late photos keep the open result and its directions, and survive tab changes',async t=>{
+  const dom=new JSDOM(read('doori/index.html'),{runScripts:'outside-only',url:'https://ojjuda.kr/doori/?kind=food'});
+  const w=dom.window,$=s=>w.document.querySelector(s);
+  t.after(()=>w.close());
+  w.Date.now=()=>Date.parse('2026-12-15T00:00:00Z');
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  let finish;
+  const delayed=new Promise(resolve=>{finish=resolve;});
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,25));
+  const r={id:'diner',name:'겨울식당',region:'대전',address:'대전 중구 길 5',lat:36.35,lng:127.42,sourceUrl:'https://example.org/r'};
+  const event={...r,id:'light',title:'겨울축제',name:'겨울축제',venue:'빛 공원',start:'2026-12-15',end:'2026-12-25'};
+  w.fetch=async url=>({ok:true,json:async()=>url.endsWith('/catalog-photos.json')?delayed:
+    url===w.OjjudaOutingSources.certifiedRestaurants?[r]:url===w.OjjudaOutingSources.festivals?[event]:[]});
+  for(const file of ['shared/brand/outing-data-sources','features/date-guide/model','features/doori/date-model','features/doori/discovery','features/doori/explore'])w.eval(read(file+'.js'));
+  await tick();
+  $('summary').click();await tick();
+  const route=$('.actions a');
+  assert.equal($('.photo-preview'),null);
+  const pic={file:'12/312_image2_1.jpg',title:'겨울',type:3,preview:true};
+  finish({sourceCheckedAt:'2026-12-15',restaurants:{diner:{name:r.name,location:r.address,album:'100'}},
+    events:{light:{name:event.title,location:event.venue,album:'200',venueOnly:true}},
+    albums:{100:[pic,{...pic,file:'13/313_image2_1.jpg'}],200:[pic]}});
+  await tick();
+  assert.ok($('details').open);
+  assert.equal($('.actions a'),route);
+  assert.equal($('.photo-count').textContent,'2장');
+  assert.ok($('.show-photos'));
+  $('[data-kind=event]').click();
+  assert.equal($('.photo-count').textContent,'행사장');
+  $('.photo-preview').click();
+  assert.equal($('details').open,false);
+  assert.match($('dialog[open] .photo-credit').textContent,/행사장 · 빛 공원/);
+  assert.match($('dialog[open] .photo-credit a').href,/contentId=200&/);
+});

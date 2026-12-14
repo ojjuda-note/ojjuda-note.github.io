@@ -53,3 +53,47 @@ test('named venues without coordinates are searchable by event tags but stay off
   assert.deepEqual(find({bounds:{contains:()=>true}}),[]);
   assert.deepEqual(find({date:'2026-12-16'}),[]);
 });
+test('restaurant and event albums never cross collections, moves or similarly named branches',async()=>{
+  const shared={id:'same',name:'별빛',address:'대전 중구 길 5',venue:'빛 공원'};
+  const {index}=await D.load(sources,p=>p,async key=>['restaurants','events','places'].includes(key)
+    ?[place('same',{...shared,category:'cafe',start:date,end:next})]:[]);
+  const pic={file:'11/2211_image2_1.jpg',title:'겨울',type:1,preview:true};
+  const catalog={sourceCheckedAt:date,restaurants:{same:{name:'별빛',location:shared.address,album:'101'}},
+    events:{same:{name:'별빛',location:shared.venue,album:'202',venueOnly:true}},albums:{
+      101:[pic,pic,{...pic,file:'11/3311_image2_1.jpg',type:4},{...pic,file:'../bad.jpg'}],
+      202:[{...pic,file:'11/4411_image2_1.jpg',type:3}]}};
+  const food=index.find(x=>x.kind==='food').p;
+  for(const change of [{name:'다른 지점'},{address:'다른 주소'}]){
+    const moved={...food,...change};
+    D.attachPhotos(moved,catalog);
+    assert.equal(moved.photos,undefined);
+  }
+  for(const {p} of index)D.attachPhotos(p,catalog);
+  assert.equal(food.photos.length,1);
+  assert.match(food.photos[0].thumbnailUrl,/2211_image3_1.jpg$/);
+  assert.match(food.photos[0].sourceUrl,/contentId=101&/);
+  const event=index.find(x=>x.kind==='event').p;
+  assert.equal(event.photoLabel,'행사장');
+  assert.match(event.photos[0].license,/제3유형/);
+  assert.match(event.photos[0].url,/4411_image2_1.jpg$/);
+  assert.ok(!index.find(x=>x.kind==='date').p.photos?.length);
+});
+test('every published outing photo has a valid source, license and gallery entry',()=>{
+  const catalog=require('../../features/doori/catalog-photos.json');
+  for(const collection of ['restaurants','events']){
+    const entries=Object.entries(catalog[collection]);
+    assert.ok(entries.length);
+    for(const [sourceId,entry] of entries){
+      const p={sourceId,sourceCollection:collection,name:entry.name,kind:collection==='events'?'event':'food',
+        address:entry.location,venue:entry.location};
+      D.attachPhotos(p,catalog);
+      assert.ok(p.photos?.length,sourceId);
+      assert.equal(p.photos.length,catalog.albums[entry.album].length,sourceId);
+      for(const photo of p.photos){
+        assert.ok(photo.title&&photo.sourceCheckedAt&&photo.credit);
+        assert.equal(new URL(photo.url).hostname,'tong.visitkorea.or.kr');
+        assert.match(photo.licenseUrl,/licenseType[13]\.do$/);
+      }
+    }
+  }
+});
