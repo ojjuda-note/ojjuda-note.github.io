@@ -55,11 +55,12 @@ class TestLocationManifest(unittest.TestCase):
         self.assertNotIn('LocationSharing', doc)
         self.assertNotIn('ACCESS_BACKGROUND_LOCATION', doc)
         app = ET.fromstring(doc).find('application')
-        for name, path in [('OutingFixActivity', '/fix'), ('OutingMapActivity', '/map')]:
-            activity = app.find("activity[@" + ANDROID + "name='kr.ojjuda.agit." + name + "']")
-            route = activity.find('intent-filter/data')
-            self.assertEqual(route.get(ANDROID + 'host'), 'agit-location')
-            self.assertEqual(route.get(ANDROID + 'path'), path)
+        self.assertNotIn('OutingMapActivity', doc)
+        self.assertNotIn('OutingFixActivity', doc)
+        self.assertNotIn('PostMessageService', doc)
+        self.assertEqual(app.get(ANDROID + 'allowBackup'), 'false')
+        launcher = app.find("activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']")
+        self.assertEqual(launcher.get(ANDROID + 'theme'), '@android:style/Theme.Material.Light.NoActionBar')
 
     def test_other_flavors_have_no_location_components(self):
         for app in ('park', 'pajang', 'lifetime', 'star'):

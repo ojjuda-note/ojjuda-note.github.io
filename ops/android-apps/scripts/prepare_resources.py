@@ -60,17 +60,6 @@ AGIT_LOCATION_FEATURES = '''
   <uses-feature android:name="android.hardware.location.network" android:required="false" />
 '''
 AGIT_LOCATION_COMPONENTS = '''
-    <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
-    <activity android:name="kr.ojjuda.agit.OutingFixActivity" android:exported="true"
-        android:theme="@android:style/Theme.Translucent.NoTitleBar"
-        android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden">
-      <intent-filter>
-        <action android:name="android.intent.action.VIEW" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="ojjuda" android:host="agit-location" android:path="/fix" />
-      </intent-filter>
-    </activity>
     <activity android:name="kr.ojjuda.agit.EnableLocationActivity" android:exported="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar"
         android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden">
@@ -79,15 +68,6 @@ AGIT_LOCATION_COMPONENTS = '''
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="ojjuda" android:host="agit-location" android:path="/enable" />
-      </intent-filter>
-    </activity>
-    <activity android:name="kr.ojjuda.agit.OutingMapActivity" android:exported="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden" android:label="오쭈다 같이">
-      <intent-filter>
-        <action android:name="android.intent.action.VIEW" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="ojjuda" android:host="agit-location" android:path="/map" />
       </intent-filter>
     </activity>
 '''
@@ -192,12 +172,15 @@ def flavor_manifest(app, initial=None):
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
 {metadata()}
     </activity-alias>''')
+    activity_options = ('android:theme="@android:style/Theme.Material.Light.NoActionBar" '
+                        'android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" '
+                        'android:windowSoftInputMode="adjustResize" ' if app == 'agit' else '')
     return '''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
-  <application android:name="${applicationId}.Application" android:allowBackup="true"
+  <application android:name="${applicationId}.Application" android:allowBackup="''' + ('false' if app == 'agit' else 'true') + '''"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_''' + initial + '''" android:label="@string/appName"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"
@@ -212,7 +195,7 @@ def flavor_manifest(app, initial=None):
     </activity>
     <!-- Keep the old actual activity enabled for existing explicit/deep-link intents. -->
     <activity android:name="${applicationId}.LauncherActivity" android:exported="true"
-        android:alwaysRetainTaskState="true" android:label="@string/launcherName">
+        ''' + activity_options + '''android:alwaysRetainTaskState="true" android:label="@string/launcherName">
 ''' + metadata() + '''
 ''' + app_links_filters(app) + '''
     </activity>
