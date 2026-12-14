@@ -126,6 +126,25 @@ test('weekly card fits the member home on mobile and desktop using the verified 
   await page.evaluate(() => OjjudaStackWeek.mount('fixture-member',
     () => ({ data: { week: '2026-12-14', players: 1, top: 6, best: 0, place: null } }), () => true));
   const card = page.locator('[data-stack-week]');
+  assert.equal(await card.isVisible(), false);
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 });
+    const calendar = page.locator('#agit-calendar summary');
+    const stamp = page.locator('.agit-stamp-button');
+    const [label, action] = await Promise.all([calendar.boundingBox(), stamp.boundingBox()]);
+    assert.ok(label.x + label.width <= action.x);
+    await stamp.click();
+    for (const [id, content] of [['agit-calendar', '.agit-stamp-days'], ['agit-missions', '.agit-quest-grid']]) {
+      const panel = page.locator('#' + id);
+      assert.equal(await panel.locator(content).isVisible(), false);
+      await panel.locator('summary').click();
+      assert.equal(await panel.locator(content).isVisible(), true);
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+      await panel.locator('summary').click();
+    }
+  }
+  assert.match(hub.markup({}, {}, '2026-12-14', { weekly: true, challenge: true }), /id="agit-competition" open/);
+  await page.locator('#agit-competition summary').click();
   await card.getByText('1명 참여 · 선두 6층').waitFor();
   assert.equal(await card.locator('[data-week-best]').textContent(), '도전 전');
   assert.equal(await card.getByRole('button', { name: '한 판 도전' }).getAttribute('data-act'), 'agit-week');
