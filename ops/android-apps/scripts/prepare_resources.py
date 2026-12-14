@@ -47,16 +47,13 @@ def initial_theme(today=None):
     return THEMES[today.month - 1]
 
 
-# Location sharing belongs only to Agit; the other reconstructed apps keep their permissions.
+# Foreground map location belongs only to Agit; the other reconstructed apps keep their permissions.
 AGIT_LOCATION_PERMISSIONS = '''
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-  <uses-permission android:name="android.permission.WAKE_LOCK" />
 '''
-# Location sharing is optional; users can open Agit without location hardware.
+# Foreground map location is optional; users can open Agit without location hardware.
 AGIT_LOCATION_FEATURES = '''
   <uses-feature android:name="android.hardware.location" android:required="false" />
   <uses-feature android:name="android.hardware.location.gps" android:required="false" />
@@ -84,19 +81,15 @@ AGIT_LOCATION_COMPONENTS = '''
         <data android:scheme="ojjuda" android:host="agit-location" android:path="/enable" />
       </intent-filter>
     </activity>
-    <activity android:name="kr.ojjuda.agit.location.LocationSharingActivity" android:exported="true"
-        android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="둘이 위치 공유">
+    <activity android:name="kr.ojjuda.agit.OutingMapActivity" android:exported="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden" android:label="오쭈다 같이">
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="ojjuda" android:host="doori-location" android:path="/share" />
+        <data android:scheme="ojjuda" android:host="agit-location" android:path="/map" />
       </intent-filter>
     </activity>
-    <service android:name="kr.ojjuda.agit.location.LocationSharingService" android:exported="false"
-        android:foregroundServiceType="location" android:stopWithTask="false" />
-    <receiver android:name="kr.ojjuda.agit.location.LocationSharingWakeReceiver" android:exported="false" />
 '''
 
 

@@ -140,7 +140,10 @@
     }catch(error){
       if(controller.signal.aborted)return;
       notice.textContent=geo?.message(error)||'위치 기능을 불러오지 못했어요.';
-      geo?.settingsLink(notice,error,locate);
+      if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent)&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
+        const settings=el('a','아지트 위치 설정');
+        settings.href='ojjuda://agit-location/enable';notice.append(settings);
+      }else geo?.settingsLink(notice,error,locate);
     }finally{
       if(request===controller){request=null;$('locate').disabled=false;}
     }
