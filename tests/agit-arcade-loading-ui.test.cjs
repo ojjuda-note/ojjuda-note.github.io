@@ -112,7 +112,7 @@ test('weekly card fits the member home on mobile and desktop using the verified 
   const page = await testPage(t);
   const proof = process.env.AGIT_WEEK_PROOF_DIR;
   if (proof) fs.mkdirSync(proof, { recursive: true });
-  const markup = hub.markup({}, {}, '2026-12-14', { weekly: true, owner: 'fixture-member' });
+  const markup = hub.markup({}, { sacheonseong: { name: '사천성' } }, '2026-12-14', { weekly: true, owner: 'fixture-member' });
   const styles = Array.from(read('world.html').matchAll(/<link rel="stylesheet" href="([^"?]+\.css)[^"]*">/g), ([, url]) => url)
     .filter(url => url.startsWith('/app/world/') || url.startsWith('/features/home/'));
   const baseStyle = read('world.html').match(/<style>:root\{box-sizing:border-box;[\s\S]+?<\/style>/)?.[0] || '';
@@ -129,6 +129,10 @@ test('weekly card fits the member home on mobile and desktop using the verified 
   assert.equal(await card.isVisible(), false);
   for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: 640 });
+    const rows = page.locator('.agit-actions .agit-row');
+    const colors = await rows.locator('svg').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+    assert.equal(new Set(colors).size, 4);
+    assert.ok(await rows.evaluateAll(nodes => nodes.every(row => row.scrollWidth <= row.clientWidth && row.clientHeight >= 44)));
     const calendar = page.locator('#agit-calendar summary');
     const stamp = page.locator('.agit-stamp-button');
     const [label, action] = await Promise.all([calendar.boundingBox(), stamp.boundingBox()]);

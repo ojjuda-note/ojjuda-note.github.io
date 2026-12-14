@@ -464,3 +464,50 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
   .agit-hub:not(:has(.agit-guest-hero)){max-width:1040px;margin-inline:auto;gap:18px}
   .agit-hub .agit-reading-grid{min-height:90px}
 }
+
+/* Keep the label neutral and repeat each activity's icon colour in its status. */
+.agit-actions .agit-row > svg{
+  box-sizing:border-box;width:36px;height:36px;padding:7px;border-radius:12px;
+}
+.agit-actions .agit-row .agit-value{
+  min-width:0;max-width:48%;padding:4px 10px;border-radius:12px;font-weight:650;
+}
+.agit-hub .agit-reading-grid{gap:10px;background:none;align-items:stretch}
+.agit-hub .agit-reading-grid .agit-reading-card{gap:9px}
+.agit-hub .agit-reading-card + .agit-reading-card::before{content:none}
+.agit-hub .agit-reading-card > svg{flex:none;width:24px;height:24px}
+@media(max-width:359px),(max-height:680px){
+  .agit-actions .agit-row > svg{width:32px;height:32px;padding:6px;border-radius:10px}
+  .agit-actions .agit-row .agit-value{padding:3px 7px}
+  .agit-hub .agit-reading-grid .agit-reading-card{gap:5px}
+  .agit-hub .agit-reading-card > svg{width:20px;height:20px}
+}
+@media(forced-colors:none){
+  .agit-actions #agit-stamp{--menu-tone:#087462;--menu-tint:#d6f6eb}
+  .agit-actions #agit-missions{--menu-tone:#7040b8;--menu-tint:#efe6ff}
+  .agit-actions #agit-recommend{--menu-tone:#205dbc;--menu-tint:#e1eeff}
+  .agit-actions #agit-competition{--menu-tone:#a35205;--menu-tint:#ffeed2}
+  .agit-actions #agit-recent{--menu-tone:#b53b60;--menu-tint:#ffe3ec}
+  .agit-actions .agit-row > :is(svg,.agit-value){
+    color:var(--menu-tone);background:var(--menu-tint);
+  }
+  .agit-checkin .agit-stamp-button:enabled{background:var(--menu-tone);color:white}
+  .agit-hub .agit-biorhythm-banner{--menu-tone:#086b77;--menu-tint:#d3f5f2}
+  .agit-hub .agit-fortune-banner{--menu-tone:#843aa0;--menu-tint:#f4e2ff}
+  .agit-hub .agit-reading-grid .agit-reading-card{
+    color:var(--menu-tone);background:linear-gradient(115deg,var(--menu-tint),#fff);
+    box-shadow:inset 0 0 0 1px var(--menu-tint);
+  }
+  .agit-hub .agit-reading-card .agit-life-title strong{color:var(--menu-tone)}
+  .agit-hub .agit-reading-card .agit-life-title small{color:#505368}
+
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="hub"]{--tab-tone:#bd3744}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="group"]{--tab-tone:#1468bf}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="arcade"]{--tab-tone:#7541bc}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="together"]{--tab-tone:#07816b}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="my"]{--tab-tone:#536783}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab] svg{color:var(--tab-tone,currentColor)}
+  .world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab="hub"][aria-current]{
+    background:#ffe7e8;color:var(--tab-tone);
+  }
+}
