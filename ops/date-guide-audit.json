@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 4,
-  "lastReviewDate": "2026-12-14",
+  "nextRegionIndex": 5,
+  "lastReviewDate": "2026-12-15",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -9326,6 +9326,148 @@
         },
         "sourceLayout": "passed",
         "changedLines": "passed"
+      }
+    },
+    {
+      "id": "gwangju-museums-20261215",
+      "date": "2026-12-15",
+      "kind": "regional-review",
+      "region": "광주",
+      "scope": "광주 북구·광산구 상설 박물관 후보 및 기존 국립광주박물관, 광주 수목원·운천호수, 카페갈라·코코블루 사진 조사, 대전 기존 좌표 누락 모루정원. 지역 전수 아님.",
+      "sourceCommit": "147e82622b92b308686f5d9e6e9235c2e3cd8664",
+      "addedPlaceIds": [
+        "date-gwangju-history-folk-museum",
+        "date-gwangju-buncheong-exhibition",
+        "date-gwangju-mahan-experience"
+      ],
+      "updatedPlaceIds": [
+        "date-daejeon-moru-garden",
+        "date-kto-cid-129782"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "광주역사민속박물관",
+          "sources": [
+            "https://www.gwangju.go.kr/gjhfm/contentsView.do?pageId=gjhfm32",
+            "https://www.gwangju.go.kr/gjhfm/contentsView.do?pageId=gjhfm37",
+            "https://www.gwangju.go.kr/gjhfm/",
+            "https://commons.wikimedia.org/wiki/File:Korea-Gwangju_Folk_Museum_4650-07.JPG"
+          ],
+          "result": "주소, 운영·예약·휴무, 지도 좌표, 2007년 외관 사진 CC BY-SA 3.0 확인."
+        },
+        {
+          "name": "무등산분청사기전시실",
+          "sources": [
+            "https://www.gwangju.go.kr/gjhfm/contentsView.do?pageId=gjhfm76"
+          ],
+          "result": "주소, 관람시간, 휴관, 무료, 공식 지도 확인. 사진은 공공누리 4유형 또는 권리 미확인으로 보류."
+        },
+        {
+          "name": "광주신창동마한유적체험관",
+          "sources": [
+            "https://www.gwangju.go.kr/gjhfm/contentsView.do?pageId=gjhfm68"
+          ],
+          "result": "주소·관람시간·휴무·무료 주차·지도 확인. 사진은 공공누리 4유형 또는 권리 미확인으로 보류."
+        },
+        {
+          "name": "모루정원",
+          "sources": [
+            "https://www.welchon.com/web/lay1/program/S1T11C446/travelPlaceInfo/view.do?api_type=0&cont_seq=12823"
+          ],
+          "result": "주소와 웰촌 HTML 지도 markerPosition 일치, 좌표 null 1건 보정. 운영시간은 재확인하지 않아 기존 확인일 보존."
+        },
+        {
+          "name": "국립광주박물관",
+          "sources": [
+            "https://gwangju.museum.go.kr/index.jsp"
+          ],
+          "result": "공식 관람시간 및 임시휴실 안내 재확인. 기존 사진·좌표·최초 등록 보존."
+        },
+        {
+          "name": "광주시립수목원",
+          "sources": [
+            "https://www.gwangju.go.kr/envi/contentsView.do?pageId=envi297",
+            "https://www.gwangju.go.kr/envi/contentsView.do?pageId=envi295"
+          ],
+          "result": "기존 산책 ID 존재, 실내시설 월요일 휴원과 야외 개방 구별 확인. 중복 등록 없음."
+        },
+        {
+          "name": "운천호수공원",
+          "sources": [
+            "https://www.seogu.gwangju.kr/menu.es?mid=a70901010000",
+            "https://tour.gwangju.go.kr/home/tour/info/park/003.cs?act=view&infoId=272"
+          ],
+          "result": "기존 산책 ID 확인, 산책로 공식 안내 확인. 사진 재사용 권리 미확인으로 보류."
+        },
+        {
+          "name": "카페갈라·코코블루",
+          "sources": [
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=09f13830-9448-43e7-b6c5-95a54519eea2",
+            "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d17a1765-ac32-4919-b743-2345c7114eb6"
+          ],
+          "result": "관광공사 소개 확인. 사진별 라이선스 및 최신 영업시간 미확인, 기존 확인일 갱신하지 않음."
+        },
+        {
+          "name": "설악산 케이블카",
+          "sources": [
+            "https://www.sorakcablecar.co.kr/news",
+            "https://www.yna.co.kr/view/AKR20261208066100062"
+          ],
+          "result": "12/15~17 안전점검 보도 확인. 운영자 공지 동적 로딩으로 원공지 확인 실패. 공식 근거 확인 전 기존 상태와 검증일 보존, 우선 재점검 유지."
+        },
+        {
+          "name": "여수 해상케이블카",
+          "sources": [
+            "https://www.yeosucablecar.com/",
+            "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=879&mode=view"
+          ],
+          "result": "지자체 검색 결과에서 동절기 09:30~21:00 안내 확인, 운영자 원공지 접근 실패 및 12/16 점검 시간 미확인. 기존 검증일 보존, 우선 재점검 유지."
+        }
+      ],
+      "crossCheck": {
+        "inputs": [
+          "places.json",
+          "drives.json",
+          "walks.json",
+          "restaurants.json",
+          "events.json"
+        ],
+        "counts": [
+          887,
+          35,
+          269,
+          3119,
+          937
+        ],
+        "note": "신규 이름·지점·주소 대조, 기존 수목원은 추가하지 않음. 생성 제외 목록은 validator로 갱신."
+      },
+      "photoReview": {
+        "addedPlaceCount": 1,
+        "addedPhotoCount": 1,
+        "deferred": [
+          "무등산분청사기전시실",
+          "광주신창동마한유적체험관",
+          "운천호수공원",
+          "카페갈라",
+          "코코블루"
+        ]
+      },
+      "coordinateReview": {
+        "missingBefore": 23,
+        "corrected": 1,
+        "missingAfter": 22
+      },
+      "sourceDocument": "2026-12-14 후보 42곳은 기존 user-candidates-20261214 기록을 우선 사용, 후보 원문 별도 미열람",
+      "nextRegion": "대전",
+      "remaining": "광주 신규 카페·드라이브 추가 조사, 사진 미확인 장소, 설악·여수 우선 재점검. 대전 좌표 누락 22건은 다음 회차에 순환 점검.",
+      "localValidation": {
+        "dateGuide": "passed",
+        "tests": "83 passed, 0 failed",
+        "datePlanner": "7 passed",
+        "sourceLayout": "passed",
+        "photoRights": "one CC BY-SA 3.0 image verified",
+        "note": "Windows checkout line endings normalized before exclusion hash generation"
       }
     }
   ],
