@@ -55,6 +55,31 @@ public class PairPortraitTest {
         return PairPortrait.plan(image,mask,faces,Proportions.BALANCED,reader);
     }
 
+    @Test public void captureRespectsGroupEvidenceWhenReviewMissesFaces(){
+        for(int detected=0;detected<=1;detected++){
+            assertTrue(new Photo.CaptureSubjects(true,detected,0).multiple());
+            assertTrue(new Photo.CaptureSubjects(false,detected,2).multiple());
+            assertFalse(new Photo.CaptureSubjects(false,detected,detected).multiple());
+        }
+        assertTrue(new Photo.CaptureSubjects(false,2,1).multiple());
+        assertTrue(new Photo.CaptureSubjects(false,1,3).crowded());
+    }
+
+    @Test public void rejectedPairAndRecropNeverPromoteOneFaceToSingleTarget(){
+        Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,1,1);
+        subjects.observe(1);
+        assertFalse(subjects.multiple());
+        subjects.observe(2); // Vision found the couple, but could not safely plan a warp.
+        subjects.observe(1); // Recomposition clipped one face.
+        subjects.observe(0);
+        assertTrue(subjects.multiple());
+        assertFalse(subjects.crowded());
+        subjects.observe(3);
+        subjects.observe(2);
+        assertTrue(subjects.crowded());
+        assertFalse(new Photo.CaptureSubjects(false,1,0).multiple());
+    }
+
     private static float shift(Proportions p,float x,float y){
         float[] d=new float[2];p.displacement(x,y,d);
         return (float)Math.hypot(d[0],d[1]);

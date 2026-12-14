@@ -87,7 +87,25 @@ public class GalleryFaceDetectionTest {
         assertNull(Detector.region);
     }
 
-    @Test public void onlyKnownPairPreviewMayRecheckANarrowStill()throws Exception{
+    @Test public void captureRequiresConfirmedPartnerBeforeBlockingSingleTarget()throws Exception{
+        Bitmap image=Bitmap.createBitmap(195,480,Bitmap.Config.ARGB_8888);
+        try{
+            GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+            Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,1,0);
+            Detector.first=Arrays.asList(face(.2f,.98f),face(.8f,.71f));
+            Detector.second=Collections.emptyList();
+            assertEquals(1,detector.detectCapturePreview(image,subjects).size());
+            assertFalse(subjects.multiple());
+            Detector.second=Collections.singletonList(inCrop(.7f,.96f));
+            assertEquals(2,detector.detectCapturePreview(image,subjects).size());
+            assertTrue(subjects.multiple());
+            Detector.first=Collections.singletonList(face(.2f,.98f));
+            assertEquals(1,detector.detectCapturePreview(image,subjects).size());
+            assertTrue(subjects.multiple());
+        }finally{image.recycle();}
+    }
+
+    @Test public void onlyPairPreviewMayRecheckANarrowStill()throws Exception{
         Bitmap image=Bitmap.createBitmap(195,480,Bitmap.Config.ARGB_8888);
         GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
         GroupSelfie.Face strong=face(.2f,.98f),weak=face(.8f,.71f);

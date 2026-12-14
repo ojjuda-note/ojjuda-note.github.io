@@ -306,13 +306,18 @@ final class Photo {
                 if(measured>=.055f){gains[i]=measured;faceLift=true;}
             }
         }
-        int[] learnedValues=null;
-        if(style==0&&!Food.mode(id))learnedValues=capture.recipe!=null?capture.recipe.learned(samples):
-                ApprovedDetailModel.cached(CommunityLearning.preferences(context),System.currentTimeMillis(),samples);
-        if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
-            learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
-        learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
-        ApprovedDetailModel learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,Selfie.groupPose(id)?null:stillVision);
+        CaptureSubjects subjects=new CaptureSubjects(Selfie.groupPose(id),facePlan==null?0:facePlan.faces.size(),
+                fills==null?0:fills.length);
+        ApprovedDetailModel learned=null;
+        if(!subjects.multiple()){
+            int[] learnedValues=null;
+            if(style==0&&!Food.mode(id))learnedValues=capture.recipe!=null?capture.recipe.learned(samples):
+                    ApprovedDetailModel.cached(CommunityLearning.preferences(context),System.currentTimeMillis(),samples);
+            if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
+                learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
+            learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
+            learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,stillVision);
+        }
         // A colour-only edit can keep the camera's EXIF and JPEG dimensions in its original coordinates.
         boolean nativeNoise=noise>0&&geometry==null&&!(blur&&v!=null)
                 &&(stillVision==null||v==null||Food.mode(id));
@@ -367,7 +372,7 @@ final class Photo {
                 if(sample>1 && draft!=null && chosen!=null && chosen!=CameraFilter.ORIGINAL)
                     draft.rememberFilter(chosen);
                 return render(context,draft,capture,sample,id,v,blur,fills,gains,stillVision,
-                        filter,curve,geometry,mayKeep,original,facePlan,learned,noise);
+                        filter,curve,geometry,mayKeep,original,facePlan,learned,subjects,noise);
             }catch(OutOfMemoryError allocation){
                 if(style==0){
                     capture.fallback="메모리가 부족해 원본만 저장했어요";
@@ -504,12 +509,26 @@ final class Photo {
         return result;
     }
 
+    // DetailedRetouch has a single target. A missed face on a later pass must not
+    // promote the first face of a group to that target, even if no warp was applied.
+    static final class CaptureSubjects {
+        private int count;
+
+        CaptureSubjects(boolean groupMode,int faces,int fills){
+            count=Math.max(groupMode?2:0,Math.max(faces,fills));
+        }
+
+        void observe(int faces){count=Math.max(count,faces);}
+        boolean multiple(){return count>1;}
+        boolean crowded(){return count>2;}
+    }
+
     private static Bitmap thumbnail(Bitmap review){
         return Bitmap.createScaledBitmap(review,95,Math.max(1,Math.round(95f*review.getHeight()/review.getWidth())),true);
     }
     private static Saved render(Context context,EditDraft draft,CameraJpeg capture,int sample,int id,Vision.Mask mask,boolean blur,Portrait[] fills,float[] gains,
                                 Vision stillVision,ColorMatrixColorFilter filter,AutoToneCurve curve,SubjectStyle.Frame geometry,
-                                boolean keepEncoding,Bitmap original,NaturalFaceFinish.Plan facePlan,ApprovedDetailModel learned,float noise)throws Exception{
+                                boolean keepEncoding,Bitmap original,NaturalFaceFinish.Plan facePlan,ApprovedDetailModel learned,CaptureSubjects subjects,float noise)throws Exception{
         byte[] jpeg=capture.bytes;
         int deg=capture.degrees,originalDirection=capture.direction;
         boolean reflect=capture.reflect,orient=capture.rewrite;
@@ -547,7 +566,7 @@ final class Photo {
             if(gains!=null)for(int i=0;i<gains.length;i++)localChange|=fills[i].fillShadows(out,gains[i],geometry);
             boolean proportions=false;
             Proportions body=null;
-            if(stillVision!=null&&mask!=null&&!Food.mode(id)){
+            if(stillVision!=null&&mask!=null&&!Food.mode(id)&&!subjects.crowded()){
                 try{
                     int knownFaces=facePlan==null?0:facePlan.faces.size();
                     RectF[] source=null;
@@ -557,7 +576,7 @@ final class Photo {
                     }
                     // A clipped pair must not fall back to two unrelated detections in the new frame.
                     if(knownFaces<2||source!=null)body=stillVision.portraitProportionPlan(out,mask,
-                            Selfie.groupPose(id)||knownFaces==2,source,geometry!=null);
+                            subjects.multiple(),source,geometry!=null,subjects);
                     proportions=body!=null&&body.apply(out);
                 }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
             }
@@ -566,11 +585,12 @@ final class Photo {
                 if(geometry!=null||proportions)facePlan=NaturalFaceFinish.detect(out,facePlan.style);
                 faceChange=facePlan.applyTo(out,0,false);localChange|=faceChange;
             }
-            if(learned!=null){
+            if(facePlan!=null)subjects.observe(facePlan.faces.size());
+            if(learned!=null&&!subjects.multiple()){
                 try {
                     // Cropping or a previous warp changes which coordinates correspond to this person.
                     if(geometry!=null || proportions)
-                        learned=ApprovedDetailModel.forPhoto(learned.values,facePlan,out,Selfie.groupPose(id)||proportions&&body.isPair()?null:stillVision);
+                        learned=ApprovedDetailModel.forPhoto(learned.values,facePlan,out,stillVision);
                     if(learned!=null){
                         Bitmap adjusted=DetailedRetouch.render(out,learned.target,learned.values);
                         if(adjusted!=out){

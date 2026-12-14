@@ -93,8 +93,14 @@ final class GroupSelfie implements AutoCloseable {
         return scanStill(photo,false);
     }
 
-    // For a still whose original already contains two known faces. A portrait
-    // preview scaled to 480px may have a short edge below the network height.
+    // A portrait preview scaled to 480px may have a short edge below the network height.
+    // Any warp of a newly discovered pair still needs confirmation on the full image.
+    List<Face> detectCapturePreview(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
+        List<Face> faces=detectPairPreview(photo);
+        subjects.observe(faces.size());
+        return faces;
+    }
+
     List<Face> detectPairPreview(Bitmap photo)throws OrtException{
         return scanStill(photo,true);
     }
