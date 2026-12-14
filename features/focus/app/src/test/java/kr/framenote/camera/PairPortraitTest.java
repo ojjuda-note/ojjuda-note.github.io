@@ -64,6 +64,27 @@ public class PairPortraitTest {
         return PairPortrait.plan(image,mask,faces,source,Proportions.BALANCED,this::pose);
     }
 
+    @Test public void recomposedPairNeedsBothNosesInAllThreeDetections()throws Exception{
+        RectF left=new RectF(.20f,.11f,.30f,.23f);
+        RectF[] source={left,faces.get(0).bounds};
+        GroupSelfie.Face shifted=new GroupSelfie.Face(new RectF(.24f,.11f,.34f,.23f),.95f);
+        List<GroupSelfie.Face> full=Arrays.asList(faces.get(0),shifted);
+        assertNotNull(PairPortrait.plan(image,mask,faces,source,full,Proportions.BALANCED,this::pose));
+        assertEquals(.20f,left.left,0);
+        assertNull(PairPortrait.plan(image,mask,faces,source,full,Proportions.BALANCED,crop->{
+            float[][] points=pose(crop);
+            points[0][1]=.46f; // x=.23 is inside review and thumbnail but outside the full render.
+            return points;
+        }));
+        RectF[] unrelated={new RectF(.17f,.11f,.27f,.23f),faces.get(0).bounds};
+        // Former composition path discarded the original pair and accepted this render.
+        assertNotNull(withSource(shifted.bounds,faces.get(0).bounds));
+        int prior=calls;
+        assertNull(PairPortrait.plan(image,mask,faces,unrelated,full,Proportions.BALANCED,this::pose));
+        assertEquals(prior,calls);
+        assertNotNull(PairPortrait.plan(image,mask,faces,null,full,Proportions.BALANCED,this::pose));
+    }
+
     @Test public void reversedSourceOrderAndDifferentChinBoundsAreSafe()throws Exception{
         RectF left=new RectF(.19f,.11f,.31f,.32f);
         RectF right=new RectF(.70f,.11f,.80f,.23f);

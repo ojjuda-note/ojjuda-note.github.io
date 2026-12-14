@@ -1055,6 +1055,10 @@ final class Vision implements AutoCloseable {
         }finally{if(input!=view)input.recycle();view.recycle();}
     }
     Proportions portraitProportionPlan(Bitmap image, Mask mask, boolean requirePair,RectF[] source) throws Exception {
+        return portraitProportionPlan(image,mask,requirePair,source,false);
+    }
+    Proportions portraitProportionPlan(Bitmap image,Mask mask,boolean requirePair,RectF[] source,
+                                       boolean recomposed) throws Exception {
         float scale = Math.min(1f, 480f / Math.max(image.getWidth(), image.getHeight()));
         Bitmap small = Bitmap.createScaledBitmap(image, Math.max(1,Math.round(image.getWidth()*scale)),
                 Math.max(1,Math.round(image.getHeight()*scale)), true);
@@ -1065,15 +1069,15 @@ final class Vision implements AutoCloseable {
             if(measured==null||subject.faces.size()>2||(requirePair&&subject.faces.size()!=2))return null;
             int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
             if(subject.faces.size()==2){
-                // If capture has no comparable upright boxes, verify on the rendered image.
-                if(source==null){
-                    List<GroupSelfie.Face> full=groupDetector.detectPhoto(image);
-                    if(full.size()!=2)return null;
-                    source=new RectF[]{full.get(0).bounds,full.get(1).bounds};
+                // Recomposition must agree with both the original pair and the full render.
+                List<GroupSelfie.Face> full=null;
+                if(source==null||recomposed){
+                    full=groupDetector.detectPhoto(image);
+                    if(full==null||full.size()!=2)return null;
                 }
                 // The whole-frame single pose may mix both subjects. Re-measure each crop.
                 alpha=alignedMask(mask,small,subject.maskTurn);
-                return PairPortrait.plan(small,alpha,subject.faces,source,profile,this::joints);
+                return PairPortrait.plan(small,alpha,subject.faces,source,full,profile,this::joints);
             }
             float aspect=small.getWidth()/(float)small.getHeight();
             List<GroupSelfie.Face> faces=subject.faces;

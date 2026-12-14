@@ -20,7 +20,7 @@ PACKAGE = 'kr.framenote.camera'
 JAVA = Path(*PACKAGE.split('.'))
 MAIN = APP / 'main/java' / JAVA
 TESTS = ('PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
-         'PortraitFinishGuardTest', 'PortraitToneTest')
+         'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitCoordinatesTest')
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
            'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
 
@@ -72,18 +72,28 @@ def dependencies(cache, work, offline):
 def isolate(work):
     # Include the production declarations needed from Android-heavy classes.
     # Fail if the boundaries change. Never edit or filter the test methods.
-    def include(name, start, end, suffix=''):
+    def section(name, start, end):
         source = (MAIN / f'{name}.java').read_text(encoding='utf-8')
         begin = source.index(start)
-        body = source[begin:source.index(end, begin)]
+        return source[begin:source.index(end, begin)]
+
+    def include(name, start, end, suffix=''):
+        body = section(name, start, end)
         (work / f'{name}.java').write_text(
-            f'package {PACKAGE}; import android.graphics.*; final class {name} {{\n'
+            f'package {PACKAGE}; import android.graphics.*; import java.io.IOException; final class {name} {{\n'
             f'{body}{suffix}\n}}\n', encoding='utf-8')
 
     include('Guide', 'static float clamp', 'static final class Light')
     include('GroupSelfie', 'static final class Face', 'static final class Frame')
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'static int luminance', '\n    }', '\n    }')
+    include('Photo', 'static Bitmap reviewBitmap', 'private static Bitmap thumbnail',
+            section('Photo', 'static void drawUpright', 'static Uri publish(')
+            + section('Photo', 'static int rotationDegrees', 'private static InputStream openPhoto')
+            + section('Photo', 'static final int REVIEW_EDGE', ';') + ';')
+    include('AiPhotoFiles', 'static Bitmap decodeUpright', 'static void result')
+    include('SubjectStyle', 'static final class Frame', 'void composePhoto',
+            'static final SubjectStyle SEA=new SubjectStyle(); float focusY;')
     return [*work.glob('*.java'), *(MAIN / f'{name}.java' for name in SOURCES),
             *(APP / 'test/java' / JAVA / f'{name}.java' for name in TESTS)]
 

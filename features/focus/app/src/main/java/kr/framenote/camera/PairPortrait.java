@@ -1,6 +1,7 @@
 package kr.framenote.camera;
 
 import android.graphics.Bitmap;
+import android.graphics.Matrix;
 import android.graphics.RectF;
 import java.util.List;
 
@@ -21,12 +22,19 @@ final class PairPortrait {
     private final int[] pixels;
     private final Joints joints;
     private final RectF leftSource,rightSource;
+    private final float leftChin,rightChin;
     // Per-person, per-arm uncertainty in units of image height. Zero for single reads.
     private final float[] leftDrift=new float[2],rightDrift=new float[2];
 
-    private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right){
-        leftSource=left;
-        rightSource=right;
+    private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
+                         RectF fullLeft,RectF fullRight){
+        leftSource=new RectF(left);
+        rightSource=new RectF(right);
+        // Both nose measurements must land in the overlap. Protect the lower chin.
+        leftChin=Math.max(left.bottom,fullLeft.bottom);
+        rightChin=Math.max(right.bottom,fullRight.bottom);
+        leftSource.intersect(fullLeft);
+        rightSource.intersect(fullRight);
         this.image=image;
         this.profile=profile;
         this.joints=joints;
@@ -36,6 +44,33 @@ final class PairPortrait {
         mask.getPixels(pixels,0,w,0,0,w,h);
     }
 
+    // The review already includes EXIF and the chosen selfie mirror. Composition
+    // rotates in output pixels, so apply it before normalizing each axis.
+    static RectF[] mapFaces(RectF first,RectF second,int reviewW,int reviewH,
+                            int w,int h,Matrix composition){
+        if(reviewW<=0||reviewH<=0||w<=0||h<=0)return null;
+        RectF[] boxes={new RectF(first),new RectF(second)};
+        for(RectF b:boxes){
+            if(!(b.left>=0&&b.top>=0&&b.right<=reviewW&&b.bottom<=reviewH
+                    &&b.width()>0&&b.height()>0))return null;
+            b.set(b.left/reviewW*w,b.top/reviewH*h,b.right/reviewW*w,b.bottom/reviewH*h);
+            if(composition!=null)composition.mapRect(b);
+            if(!(b.left>=0&&b.top>=0&&b.right<=w&&b.bottom<=h
+                    &&b.width()>0&&b.height()>0))return null;
+            b.set(b.left/w,b.top/h,b.right/w,b.bottom/h);
+        }
+        return boxes;
+    }
+
+    static boolean matchesFaces(RectF[] source,List<GroupSelfie.Face> faces){
+        if(source==null||source.length!=2||faces==null||faces.size()!=2)return false;
+        RectF a=faces.get(0).bounds,b=faces.get(1).bounds;
+        if(a.centerX()>b.centerX()){RectF swap=a;a=b;b=swap;}
+        RectF left=source[0],right=source[1];
+        if(left.centerX()>right.centerX()){RectF swap=left;left=right;right=swap;}
+        return left.right<right.left&&a.right<b.left&&sameRegion(left,a)&&sameRegion(right,b);
+    }
+
     static Proportions plan(Bitmap image, Bitmap mask, List<GroupSelfie.Face> faces,
                             int profile, Joints joints) throws Exception {
         return plan(image,mask,faces,null,profile,joints);
@@ -43,6 +78,11 @@ final class PairPortrait {
 
     static Proportions plan(Bitmap image, Bitmap mask, List<GroupSelfie.Face> faces,
                             RectF[] source,int profile, Joints joints) throws Exception {
+        return plan(image,mask,faces,source,null,profile,joints);
+    }
+
+    static Proportions plan(Bitmap image,Bitmap mask,List<GroupSelfie.Face> faces,RectF[] source,
+                            List<GroupSelfie.Face> full,int profile,Joints joints)throws Exception{
         if(mask==null || faces==null || faces.size()!=2)return null;
         GroupSelfie.Face a=faces.get(0),b=faces.get(1);
         if(a.bounds.centerX()>b.bounds.centerX()){GroupSelfie.Face swap=a;a=b;b=swap;}
@@ -52,12 +92,21 @@ final class PairPortrait {
                 && a.bounds.width()>0 && b.bounds.width()>0 && a.bounds.right<b.bounds.left))return null;
         RectF left=a.bounds,right=b.bounds;
         if(source!=null){
-            if(source.length!=2)return null;
+            if(!matchesFaces(source,faces))return null;
             left=source[0];right=source[1];
             if(left.centerX()>right.centerX()){RectF swap=left;left=right;right=swap;}
-            if(!(left.right<right.left)||!sameRegion(left,a.bounds)||!sameRegion(right,b.bounds))return null;
         }
-        return new PairPortrait(image,mask,profile,joints,left,right).splitPair(a.bounds,b.bounds);
+        RectF fullLeft=left,fullRight=right;
+        if(full!=null){
+            if(!matchesFaces(new RectF[]{left,right},full))return null;
+            fullLeft=full.get(0).bounds;
+            fullRight=full.get(1).bounds;
+            if(fullLeft.centerX()>fullRight.centerX()){
+                RectF swap=fullLeft;fullLeft=fullRight;fullRight=swap;
+            }
+            if(source!=null&&(!sameRegion(a.bounds,fullLeft)||!sameRegion(b.bounds,fullRight)))return null;
+        }
+        return new PairPortrait(image,mask,profile,joints,left,right,fullLeft,fullRight).splitPair(a.bounds,b.bounds);
     }
 
     // Two detections at each scale need not describe the same two people.
@@ -289,7 +338,7 @@ final class PairPortrait {
         Bitmap mask=Bitmap.createBitmap(isolated,w,h,Bitmap.Config.ARGB_8888);
         try{
             // Preserve the lower chin estimate without widening the shared matte.
-            float chin=(from==0?leftSource:rightSource).bottom;
+            float chin=from==0?leftChin:rightChin;
             return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift);
         }finally{mask.recycle();}
     }

@@ -551,16 +551,13 @@ final class Photo {
                 try{
                     int knownFaces=facePlan==null?0:facePlan.faces.size();
                     RectF[] source=null;
-                    if(knownFaces==2&&geometry==null){
-                        source=new RectF[2];
-                        for(int i=0;i<2;i++){
-                            RectF box=facePlan.faces.get(i).bounds;
-                            source[i]=new RectF(box.left/facePlan.width,box.top/facePlan.height,
-                                    box.right/facePlan.width,box.bottom/facePlan.height);
-                        }
+                    if(knownFaces==2){
+                        source=PairPortrait.mapFaces(facePlan.faces.get(0).bounds,facePlan.faces.get(1).bounds,
+                                facePlan.width,facePlan.height,w,h,geometry==null?null:geometry.compositionMatrix(w,h));
                     }
-                    if(knownFaces<=2)body=stillVision.portraitProportionPlan(out,mask,
-                            Selfie.groupPose(id)||knownFaces==2,source);
+                    // A clipped pair must not fall back to two unrelated detections in the new frame.
+                    if(knownFaces<2||source!=null)body=stillVision.portraitProportionPlan(out,mask,
+                            Selfie.groupPose(id)||knownFaces==2,source,geometry!=null);
                     proportions=body!=null&&body.apply(out);
                 }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
             }

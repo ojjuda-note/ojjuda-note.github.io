@@ -11,7 +11,9 @@ final class AiPhotoFiles {
     private AiPhotoFiles(){}
     static Bitmap decode(Context context,Uri source,int maxEdge)throws IOException{
         if(source==null||!"content".equals(source.getScheme()))throw new IOException("사진 접근 권한이 없어요");
-        ImageDecoder.Source image=DetailPhotoSource.input(context,source);
+        return decodeUpright(DetailPhotoSource.input(context,source),maxEdge);
+    }
+    static Bitmap decodeUpright(ImageDecoder.Source image,int maxEdge)throws IOException{
         return ImageDecoder.decodeBitmap(image,(decoder,info,s)->{
             int w=info.getSize().getWidth(),h=info.getSize().getHeight();
             if(w<1||h<1||w>24000||h>24000)throw new IllegalArgumentException("사진 크기를 확인해 주세요");

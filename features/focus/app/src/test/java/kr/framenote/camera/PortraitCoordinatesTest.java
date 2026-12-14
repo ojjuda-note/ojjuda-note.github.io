@@ -1,0 +1,121 @@
+package kr.framenote.camera;
+
+import android.graphics.*;
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.*;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=30)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class PortraitCoordinatesTest {
+    // Different heights and colours expose axis swaps, a second mirror and reordered detections.
+    private static Bitmap markers(){
+        Bitmap raw=Bitmap.createBitmap(401,283,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(Color.BLACK);
+        Canvas c=new Canvas(raw);
+        Paint p=new Paint();
+        p.setColor(Color.RED);c.drawRect(70,54,110,94,p);
+        p.setColor(Color.BLUE);c.drawRect(260,146,300,186,p);
+        return raw;
+    }
+
+    private static RectF box(Bitmap image,boolean red){
+        int w=image.getWidth(),h=image.getHeight();
+        int[] row=new int[w];
+        int l=w,r=0,t=h,b=0;
+        for(int y=0;y<h;y++){
+            image.getPixels(row,0,w,0,y,w,1);
+            for(int x=0;x<w;x++){
+                if((red?Color.red(row[x]):Color.blue(row[x]))<128)continue;
+                l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);
+            }
+        }
+        assertTrue(l<r&&t<b);
+        return new RectF(l,t,r,b);
+    }
+
+    private static void matches(RectF normalized,Bitmap rendered,boolean red){
+        RectF actual=box(rendered,red);
+        float w=rendered.getWidth(),h=rendered.getHeight();
+        assertEquals(actual.left,normalized.left*w,2);
+        assertEquals(actual.right,normalized.right*w,2);
+        assertEquals(actual.top,normalized.top*h,2);
+        assertEquals(actual.bottom,normalized.bottom*h,2);
+    }
+
+    private static byte[] withExif(Bitmap raw,int tag){
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        assertTrue(raw.compress(Bitmap.CompressFormat.JPEG,98,out));
+        byte[] jpeg=out.toByteArray();
+        // APP1, TIFF little-endian, one SHORT orientation entry.
+        byte[] header={(byte)255,(byte)225,0,34,'E','x','i','f',0,0,'I','I',42,0,8,0,0,0,
+                1,0,18,1,3,0,1,0,0,0,(byte)tag,0,0,0,0,0,0,0};
+        out.reset();out.write(jpeg,0,2);out.write(header,0,header.length);out.write(jpeg,2,jpeg.length-2);
+        return out.toByteArray();
+    }
+
+    @Test public void galleryAndCaptureAgreeForEveryExifDirection()throws Exception{
+        Bitmap raw=markers();
+        try{
+            for(int tag=1;tag<=8;tag++){
+                Bitmap gallery=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(ByteBuffer.wrap(withExif(raw,tag))),297);
+                Bitmap review=Photo.reviewBitmap(raw,Photo.rotationDegrees(tag),Photo.isReflected(tag));
+                try{
+                    RectF[] boxes=PairPortrait.mapFaces(box(review,true),box(review,false),
+                            review.getWidth(),review.getHeight(),gallery.getWidth(),gallery.getHeight(),null);
+                    assertNotNull(boxes);
+                    matches(boxes[0],gallery,true);
+                    matches(boxes[1],gallery,false);
+                }finally{gallery.recycle();review.recycle();}
+            }
+        }finally{raw.recycle();}
+    }
+
+    @Test public void composedFacesFollowRenderedPixelsWithAndWithoutSelfieMirror(){
+        Bitmap raw=markers();
+        SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
+        frame.horizon=.39f;frame.slopeDegrees=2.6f;
+        try{
+            for(int degrees:new int[]{0,90,180,270})for(boolean reflect:new boolean[]{false,true}){
+                Bitmap review=Photo.reviewBitmap(raw,degrees,reflect);
+                int rw=review.getWidth(),rh=review.getHeight();
+                int w=2*rw,h=2*rh;
+                Bitmap rendered=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+                try{
+                    Canvas canvas=new Canvas(rendered);
+                    frame.compose(canvas,w,h);
+                    if(reflect)canvas.scale(-1,1,w*.5f,h*.5f);
+                    canvas.scale(2,2);
+                    Photo.drawUpright(canvas,raw,degrees,rw,rh,new Paint(Paint.FILTER_BITMAP_FLAG));
+                    RectF[] boxes=PairPortrait.mapFaces(box(review,true),box(review,false),rw,rh,w,h,
+                            frame.compositionMatrix(w,h));
+                    assertNotNull(boxes);
+                    matches(boxes[0],rendered,true);
+                    matches(boxes[1],rendered,false);
+                }finally{review.recycle();rendered.recycle();}
+            }
+        }finally{raw.recycle();}
+    }
+
+    @Test public void clippedOrReplacedFaceCannotAuthorizePair(){
+        RectF a=new RectF(10,30,30,50),b=new RectF(70,20,90,40);
+        Matrix m=new Matrix();m.setTranslate(-25,0);
+        assertNull(PairPortrait.mapFaces(a,b,100,100,200,200,m));
+        m.setTranslate(10,20);
+        RectF[] mapped=PairPortrait.mapFaces(a,b,100,100,200,200,m);
+        assertNotNull(mapped);
+        assertEquals(new RectF(10,30,30,50),a);
+        GroupSelfie.Face left=new GroupSelfie.Face(new RectF(.15f,.4f,.35f,.6f),.94f);
+        GroupSelfie.Face right=new GroupSelfie.Face(new RectF(.75f,.3f,.95f,.5f),.92f);
+        GroupSelfie.Face other=new GroupSelfie.Face(new RectF(.55f,.2f,.65f,.3f),.99f);
+        assertTrue(PairPortrait.matchesFaces(mapped,Arrays.asList(right,left)));
+        assertFalse(PairPortrait.matchesFaces(mapped,Arrays.asList(left,other)));
+        assertFalse(PairPortrait.matchesFaces(mapped,Arrays.asList(left,right,other)));
+    }
+}
