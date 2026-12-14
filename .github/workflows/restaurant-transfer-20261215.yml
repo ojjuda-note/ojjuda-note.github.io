@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reproduce only the six verified blob changes
         run: |
-          git fetch --no-tags origin c4c64430337ab07d8c87dbfd3139b2ac62440f2f
+          git fetch --no-tags --depth=1 origin 422fc53947fd6f02c840b12103a69801969700da c4c64430337ab07d8c87dbfd3139b2ac62440f2f
           node <<'NODE'
           const fs=require('fs'), {execFileSync}=require('child_process'),{createHash}=require('crypto');
           const git=(...a)=>execFileSync('git',a,{maxBuffer:12*1024*1024});
