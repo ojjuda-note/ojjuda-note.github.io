@@ -15,6 +15,11 @@
     return data && data.week === week() && [data.top,data.best,data.players].every(n=>Number.isSafeInteger(n)&&n>=0)
       && data.top>=data.best && (data.best ? Number.isInteger(data.place)&&data.place>0&&data.place<=data.players : data.place===null);
   }
+  function report(error) {
+    // Keep the database reason for diagnosis without logging account or score data.
+    const message = typeof error?.message === 'string' ? error.message.slice(0, 200) : '';
+    console.warn('agit_stack_week', error?.code || error?.name || 'unknown', message);
+  }
   function mount(owner, read, current, force=false) {
     queueMicrotask(async () => {
       const card = document.querySelector('[data-stack-week]');
@@ -46,7 +51,8 @@
         }
         const {data,error} = cached ? cache : await pending.promise;
         if (!fresh()) return;
-        if (error || !valid(data)) throw Error('unavailable');
+        if (error) throw error;
+        if (!valid(data)) throw Error('invalid_week_response');
         if (!cached) cache = {owner,data,time:Date.now()};
         const {best,place,top,players} = data;
         if (!goal && !target && best>=weeklyGoal) notice.textContent += ' · 달성했어요!';
@@ -77,8 +83,9 @@
             status.textContent='링크를 복사해 보내세요.';
           } finally { share.disabled=false; }
         };
-      } catch {
+      } catch (error) {
         if (fresh()) {
+          report(error);
           card.querySelector('[data-week-best]').textContent='—';
           status.textContent='기록을 못 불러왔어요. 새로고침을 눌러 주세요.';
         }
@@ -113,10 +120,15 @@
     const round=entry, token=lastRead={};
     try {
       const {data,error}=await round.read();
-      if(lastRead!==token || entry!==round || error || !valid(data) || data.week!==round.monday || !data.best) return '';
+      if(lastRead!==token || entry!==round) return '';
+      if(error) throw error;
+      if(!valid(data) || data.week!==round.monday || !data.best) return '';
       cache={owner,data,time:Date.now()};
       return '주간 '+data.place+'위 · 내 최고 '+data.best+'층 · '+data.players+'명 참여';
-    } catch { return ''; }
+    } catch (error) {
+      if(lastRead===token && entry===round) report(error);
+      return '';
+    }
   }
   window.OjjudaStackWeek = {mount,begin,targetFor,standing};
 })();

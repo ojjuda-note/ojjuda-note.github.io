@@ -344,3 +344,6 @@ body:has(.world-board-screen) {
 .arcade-exit-choice div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .arcade-exit-choice button { min-height:44px; border:1px solid var(--line,#dfe4df); border-radius:9px; background:var(--surface-2,#f2f5f0); color:var(--ink,#223a30); font:600 14px/1.4 var(--font-b,sans-serif); cursor:pointer; }
 .arcade-exit-choice [data-exit-stay] { background:var(--accent,#245a48); color:var(--on-accent,#fff); }
+
+/* An optional permission prompt can resume after the game overlay closes. */
+body.gaming > #ojjuda-push-banner { display: none !important; }

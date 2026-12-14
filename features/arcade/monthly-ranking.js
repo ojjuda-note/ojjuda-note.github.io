@@ -30,6 +30,7 @@
  const list=$('#ranking-leaders'),overview=$('#ranking-overview'),mine=$('#ranking-mine'),mineRow=$('#ranking-mine-row'),refresh=$('#ranking-refresh');
  if(!option||!period||!status||!list||!overview||!mine||!mineRow||!refresh)return;
  const overviewRows=new Map();
+ const DETAIL_BUDGET_MS=4600;
  const playLink=$('#ranking-play'),monthPick=$('#ranking-month'),leadersTitle=$('#leaders-title'),rankTitle=$('#ranking-title');
  const validMonth=value=>typeof value==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value);
  const monthKey=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,7);
@@ -191,10 +192,36 @@
    target.detail.textContent='';target.score.textContent='—';target.link.removeAttribute('title');
   }
  }
+ async function within(work,ms){
+  const controller=new AbortController();
+  let timer;
+  try{
+   return await Promise.race([
+    Promise.resolve().then(()=>work(controller.signal)),
+    new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('ranking_timeout'));controller.abort();},ms);})
+   ]);
+  }finally{clearTimeout(timer);}
+ }
  function bounded(name,args,ms=12000){
-  const query=client.rpc(name,args);
-  return typeof query?.abortSignal==='function'&&typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'
-   ?query.abortSignal(AbortSignal.timeout(ms)):query;
+  return within(signal=>{
+   const query=client.rpc(name,args);
+   return typeof query?.abortSignal==='function'?query.abortSignal(signal):query;
+  },ms);
+ }
+ async function readHistory(gameId,month){
+  const response=await bounded('community_game_monthly_history',{
+   p_games:gameId==='all'?gameIds:[gameId],p_month:month?month+'-01':null
+  });
+  if(response.error)throw response.error;
+  const data=response.data;
+  if(!validMonth(data?.month)||!validMonth(data?.currentMonth)||!Array.isArray(data?.months)||!data?.leaders)throw Error('invalid_history');
+  return data;
+ }
+ async function fillCurrentMonths(gameId,month,token){
+  try{
+   const data=await readHistory(gameId,null);
+   if(token===request&&data.currentMonth===month)setMonthOptions(data);
+  }catch{ /* Current standings can still be read if the month list is unavailable. */ }
  }
  function accessIssue(error,id){
   // 42501 also covers internal database permissions, not just viewer access.
@@ -265,7 +292,9 @@
   resetTimer=setTimeout(()=>{if(Date.now()>=lastEndsAt)void load();else scheduleReset();},Math.max(1000,Math.min(3600000,remaining+500)));
  }
  async function load(){
-  const id=++request;clearContent();
+  const id=++request, currentDetail=game!=='all'&&!selectedMonth;
+  const started=performance.now();
+  clearContent();
   setHeading();period.textContent='순위를 확인하고 있어요…';status.textContent='월간 기록을 불러오는 중…';refresh.disabled=true;lastEndsAt=0;clearTimeout(resetTimer);
   try{
    if(!client){
@@ -284,7 +313,7 @@
      }
     });
    }
-   const session=await client.auth.getSession();
+   const session=await within(()=>client.auth.getSession(),currentDetail?DETAIL_BUDGET_MS:12000);
    if(id!==request)return;
    if(session.error)throw session.error;
    viewerId=memberId(session.data.session);
@@ -299,12 +328,10 @@
     actions.append(login,signup);status.append(actions);return;}
    // Past rankings use only the published monthly leaders and never live fallbacks.
    let archived=null;
-   try{
-    const response=await bounded('community_game_monthly_history',{p_games:game==='all'?gameIds:[game],p_month:selectedMonth?selectedMonth+'-01':null});
-    if(response.error)throw response.error;
-    if(!validMonth(response.data?.month)||!validMonth(response.data?.currentMonth)||!Array.isArray(response.data?.months)||!response.data?.leaders)throw Error('invalid_history');
-    archived=response.data;
-   }catch(error){if(selectedMonth)throw error;}
+   if(!currentDetail){
+    try{archived=await readHistory(game,selectedMonth);}
+    catch(error){if(selectedMonth)throw error;}
+   }
    if(id!==request)return;
    if(archived){
     selectedMonth=archived.closed?archived.month:null;setMonthOptions(archived);setHeading();
@@ -336,11 +363,13 @@
    if(game==='all'){await loadOverview(archived,id);return;}
    const {data,error}=await bounded('community_game_monthly_personal',{
     p_game:game,p_guest_token:null
-   });
+   },currentDetail?Math.max(1,DETAIL_BUDGET_MS-(performance.now()-started)):12000);
    if(id!==request)return;
    if(error)throw error;
    if(!data||!Array.isArray(data.leaders)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month))throw Error('순위 자료 형식을 확인할 수 없어요.');
+   if(data.month!==currentMonth)setMonthOptions({currentMonth:data.month});
    setPeriod(data);
+   if(currentDetail)void fillCurrentMonths(game,data.month,id);
    for(const [i,record] of data.leaders.slice(0,10).entries())list.append(row(record,i+1));
    if(data.mine&&Number.isInteger(Number(data.mine.rank))&&Number(data.mine.rank)>10){
     mineRow.append(row(data.mine,Number(data.mine.rank)));mine.hidden=false;

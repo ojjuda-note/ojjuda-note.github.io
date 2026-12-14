@@ -15,11 +15,11 @@
       const dialog = document.createElement('dialog');
       dialog.className = 'tour-game-dialog ant-game-dialog';
       dialog.setAttribute('aria-label', '개미 사냥');
-      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1~4</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261212-helperart4" allow="autoplay; fullscreen"></iframe>';
+      dialog.innerHTML = '<header class="tour-game-header"><button type="button" class="arcade-return">← 오쭈다 오락실</button><span>개미 사냥 · 시즌 1~4</span></header><iframe title="개미 사냥" src="/games/ant-hunter/index.html?v=20261214-rank-loading1" allow="autoplay; fullscreen"></iframe>';
       const frame = dialog.querySelector('iframe');
       const records = new Map();
       let closed = false;
-      let rankingPending = false;
+      let rankingRequest = null;
       const current = () => active?.dialog === dialog && !closed;
       function send(message) {
         if (!current() || !frame.contentWindow) return;
@@ -29,22 +29,37 @@
         if (!current()) return;
         closed = true;
         active = null;
+        rankingRequest?.controller.abort();
         window.removeEventListener('message', receive);
         dialog.close();
         dialog.remove();
         if (!wasGaming) document.body.classList.remove('gaming');
         if (previous?.isConnected) previous.focus({ preventScroll: true });
       }
-      async function ranking() {
-        if (rankingPending) return;
-        rankingPending = true;
+      async function ranking(requestId) {
+        if (!owner || !authorized() || !Number.isSafeInteger(requestId)) return;
+        if (rankingRequest) return;
+        const controller = new AbortController();
+        const request = { controller };
+        rankingRequest = request;
+        let timer;
         try {
-          const rows = typeof onRanking === 'function' ? await onRanking() : [];
-          send({ type: 'ojjuda-ant-ranking', rows: Array.isArray(rows) ? rows.slice(0, 10) : [] });
+          const rows = await Promise.race([
+            Promise.resolve().then(() => onRanking(controller.signal)),
+            new Promise((_, reject) => {
+              timer = setTimeout(() => {
+                reject(Error('ranking_timeout'));
+                controller.abort();
+              }, 4300);
+            })
+          ]);
+          if (!Array.isArray(rows)) throw Error('invalid_ranking_response');
+          if (authorized()) send({ type: 'ojjuda-ant-ranking', requestId, rows: rows.slice(0, 10) });
         } catch {
-          send({ type: 'ojjuda-ant-ranking', error: true });
+          if (authorized()) send({ type: 'ojjuda-ant-ranking', requestId, error: true });
         } finally {
-          rankingPending = false;
+          clearTimeout(timer);
+          if (rankingRequest === request) rankingRequest = null;
         }
       }
       async function record(message) {
@@ -79,7 +94,7 @@
         if (message.type === 'ojjuda-game-exit') close();
         if (message.type === 'ojjuda-game-finished' && !owner) window.OjjudaGuestAccess?.finished?.();
         if (message.type === 'ojjuda-game-result') void record(message);
-        if (message.type === 'ojjuda-game-ranking') void ranking();
+        if (message.type === 'ojjuda-game-ranking') void ranking(message.requestId);
       }
       active = { dialog, close };
       window.addEventListener('message', receive);
