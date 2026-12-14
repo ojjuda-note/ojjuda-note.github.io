@@ -224,6 +224,8 @@
       : `<span class="agit-baseball-chip is-strike">${Number(strike)} 스트라이크</span><span class="agit-baseball-chip is-ball">${Number(ball)} 볼</span>`;
   }
   const icons = {
+    pulse:'M2 12h5l3-8 4 16 3-8h5',
+    sparkle:'M10 4C9 10 8 12 2 13c6 1 7 3 8 9 1-6 2-8 8-9-6-1-7-3-8-9ZM19 2v6m-3-3h6',
     calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
     tasks:'M3 7l2 2 4-5m3 3h9M3 16l2 2 4-5m3 3h9',
     game:'M7 6h10c3 0 4 4 5 11 0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1C3 10 4 6 7 6ZM6 11h4m-2-2v4m7-1h.2m2.5-2h.2',
@@ -324,11 +326,13 @@
       </section>
       <nav class="agit-reading-grid" aria-label="바이오리듬과 오늘의 운세">
         <a class="agit-life-tile agit-reading-card agit-biorhythm-banner" href="/features/biorhythm/" aria-label="바이오리듬">
+          ${lineIcon('pulse')}
           <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
           <span class="agit-life-art"><img src="/features/home/daily-biorhythm.webp" width="600" height="400" alt="" loading="lazy"></span>
           <span class="agit-life-title"><strong>바이오리듬</strong><small>5 ZU · 24시간</small></span>
         </a>
         <a class="agit-life-tile agit-reading-card agit-fortune-banner" href="/features/fortune/" aria-label="오늘의 운세">
+          ${lineIcon('sparkle')}
           <span class="agit-life-top"><span class="agit-life-tile-arrow" aria-hidden="true">→</span></span>
           <span class="agit-life-art"><img src="/features/home/daily-fortune.webp" width="600" height="400" alt="" loading="lazy"></span>
           <span class="agit-life-title"><strong>오늘의 운세</strong><small>10 ZU · 24시간</small></span>
