@@ -395,6 +395,7 @@
       if (!cityMatches(place,city)&&!(place.kind==='walk'&&anchor&&Number.isFinite(radius)&&distanceKm(anchor,place)<=radius)) return false;
       if (options.kind && place.kind!==options.kind) return false;
       if (date && (!availableOn(place,date)||!suitableWeather(place,forecastFor(options,date,place)))) return false;
+      if (date && performanceTimes(place,date)?.length===0) return false;
       if (!date && place.kind==='event') return false;
       return !anchor || distanceKm(anchor,place)<=radius;
     });
@@ -414,6 +415,31 @@
     if(!ranges.length)return null;
     const open=Math.max(...ranges.map(range=>range.open)),close=Math.min(...ranges.map(range=>range.close));
     return close>open?{open,close}:null;
+  }
+  // A session is a start time, not an interval during which we can arrive anytime.
+  // null means ordinary opening hours. An empty list means no verified session.
+  function performanceTimes(place,date) {
+    if(place.kind!=='event'||!['performance','sports'].includes(place.section))return null;
+    const note=place.scheduleNote||'';
+    if(place.section==='performance'&&eventWindow(place)&&
+        /전시|박물관|미술관|아트마켓|특별전|관람시간/.test([place.name,place.venue,...(place.tags||[])].join(' ')))return null;
+    const [,month,day]=date.split('-').map(Number);
+    const times=[];
+    for(const part of note.split(/[,;\n]/)){
+      const dated=part.trim().match(/^(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:[~～–-](\d{1,2}))?(?:\([월화수목금토일]\))?\s+(.+)$/);
+      if(dated){
+        if((dated[1]&&Number(dated[1])!==Number(date.slice(0,4)))||Number(dated[2])!==month||
+            day<Number(dated[3])||day>Number(dated[4]||dated[3]))continue;
+      }else if(place.start!==date||place.end!==date)continue;
+      const value=(dated?dated[5]:part.trim()).replace(/^(공연|경기|시작)\s*/,'');
+      if(!/^(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[·ㆍ]\s*(?:[01]?\d|2[0-3]):[0-5]\d)*$/.test(value))continue;
+      for(const match of value.matchAll(/(\d{1,2}):(\d{2})/g))times.push(Number(match[1])*60+Number(match[2]));
+    }
+    return times.sort((a,b)=>a-b);
+  }
+  function arrivalTime(place,date,earliest) {
+    const starts=performanceTimes(place,date);
+    return starts===null?earliest:starts.find(t=>t>=earliest)??Infinity;
   }
   function nightVisit(place) {
     return place?.kind==='event'&&/야간|점등|빛축제|불빛|빛 조형|달빛/.test([place.name,place.summary,place.scheduleNote,...(place.tags||[])].join(' '));
@@ -672,15 +698,15 @@
         const duration=visitDuration(place,template.duration);
         const weatherBuffer=previous&&indoorOnly(forecastFor(options,date,place))?10:0;
         const buffer=Math.max(weatherBuffer,stops.length&&options.pace==='slow'?15:0);
-        const time=Math.max(now+(travel.travelEstimateMinutes||0)+buffer,requiredSlot?dayStart:template.min,window?.open||0,!window&&nightVisit(place)?1020:0);
+        const time=arrivalTime(place,date,Math.max(now+(travel.travelEstimateMinutes||0)+buffer,requiredSlot?dayStart:template.min,window?.open||0,!window&&nightVisit(place)?1020:0));
         const deadline=Math.min(options.end,window?.close||options.end);
         if (time+duration>deadline) continue;
         // Earlier optional stops must leave room for the specific place the visitor chose.
         if (required&&!usedPlace(required,used)&&place.id!==required.id) {
           const requiredTravel=travelEstimate(place,required,options.transport),requiredWindow=eventWindow(required);
           const requiredDuration=visitDuration(required,required.kind==='cafe'?cafeDuration:required.kind==='food'?60:variant.id==='festival'?120:90);
-          const requiredTime=Math.max(time+duration+(requiredTravel.travelEstimateMinutes||0),requiredWindow?.open||0,
-            !requiredWindow&&nightVisit(required)?1020:0);
+          const requiredTime=arrivalTime(required,date,Math.max(time+duration+(requiredTravel.travelEstimateMinutes||0),requiredWindow?.open||0,
+            !requiredWindow&&nightVisit(required)?1020:0));
           const requiredHome=hasCoordinates(destination)?travelEstimate(required,destination,options.transport):null;
           if (requiredTravel.travelDistanceKm===null||requiredTravel.travelDistanceKm>limit.leg||
               requiredTime+requiredDuration>Math.min(options.end,requiredWindow?.close||options.end)||
@@ -856,6 +882,7 @@
       if (!hasCoordinates(required)) throw Error('선택한 장소의 위치가 아직 확인되지 않아 코스에 넣을 수 없어요.');
       if (!suitableWeather(required,forecastFor(options,options.date,required))) throw Error('선택한 야외 장소는 이날 기상 조건에 맞지 않아요. 실내 장소를 고르거나 날짜를 바꿔 주세요.');
       if (!availableOn(required,options.date)) throw Error('선택한 장소는 첫날 날짜에 이용할 수 없어요. 날짜나 장소를 바꿔 주세요.');
+      if (performanceTimes(required,options.date)?.length===0) throw Error('이날 공연·경기 시작 시간을 확인할 수 없어요. 장소 상세에서 공식 일정을 확인해 주세요.');
       if (options.region&&options.region!=='전체'&&regionName(required.region)!==options.region||!cityMatches(required,options.city)) {
         throw Error('선택한 장소와 지역 조건이 달라요. 지역을 맞추거나 선택한 장소를 해제해 주세요.');
       }
@@ -1005,7 +1032,7 @@
     if (!Number.isFinite(at)||!Number.isFinite(duration)||duration<0) return {reason:'기존 방문 시간을 다시 확인해 주세요.'};
     if (!suitableWeather(candidate,options.areaForecasts?forecastFor(options,day.date,candidate):day.forecast||forecastFor(options,day.date))) return {reason:'이날 기상 조건에 맞는 실내 장소를 골라 주세요.'};
     const window=eventWindow(candidate);
-    if (at<options.start||at+duration>options.end||window&&(at<window.open||at+duration>window.close)||
+    if (arrivalTime(candidate,day.date,at)!==at||at<options.start||at+duration>options.end||window&&(at<window.open||at+duration>window.close)||
         !window&&nightVisit(candidate)&&at<1020) return {reason:'이 장소는 기존 방문 시간에 맞지 않아 바꾸지 않았어요.'};
     if (candidate.kind==='stay') {
       candidate={...candidate,
