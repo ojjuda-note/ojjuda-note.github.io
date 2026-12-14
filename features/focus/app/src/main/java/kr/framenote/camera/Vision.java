@@ -623,17 +623,14 @@ final class Vision implements AutoCloseable {
         final Guide.Pose pose;final List<GroupSelfie.Face> faces;final int maskTurn;
         StillSubject(Guide.Pose p,List<GroupSelfie.Face> f,int t){pose=p;faces=f;maskTurn=t;}
     }
-    private StillSubject stillSubject(Bitmap image,boolean crop)throws Exception{
-        return stillSubject(image,crop,null);
-    }
-    private StillSubject stillSubject(Bitmap image,boolean crop,float[] embedding)throws Exception{
+    private StillSubject stillSubject(Bitmap image,boolean crop,float[] embedding,boolean knownPair)throws Exception{
         Guide.Pose p=new Guide.Pose(joints(image),crop);
         float aspect=image.getWidth()/(float)image.getHeight();
         int turn=Proportions.detectorTurn(p,aspect);
         boolean complete=Proportions.fullFigure(p,aspect);
         if(!crop&&!complete&&turn==0)return new StillSubject(noPose,Collections.emptyList(),0);
         if(groupDetector==null)groupDetector=new GroupSelfie(assets,models);
-        List<GroupSelfie.Face> faces=groupDetector.detect(image);
+        List<GroupSelfie.Face> faces=knownPair?groupDetector.detectPairPreview(image):groupDetector.detect(image);
         if(faces.size()<=1 && turn!=0 && (!complete||faces.isEmpty()||!faces.get(0).bounds.contains(p.p[0][1],p.p[0][0]))){
             Bitmap upright=quarterTurn(image,turn);
             try{
@@ -666,7 +663,7 @@ final class Vision implements AutoCloseable {
     PhotoEdit.Subject editSubject(Bitmap image)throws Exception{
         float[] vector=null;
         try{vector=sceneEmbedding(image);}catch(Exception error){android.util.Log.w("OjjudaFocus","Apparel scene unavailable",error);}
-        StillSubject person=stillSubject(image,true,vector);
+        StillSubject person=stillSubject(image,true,vector,false);
         PhotoEdit.Subject subject=PhotoEdit.Subject.from(person.pose,person.faces);
         if(subject.people==1 && subject.heads!=null){
             Bitmap mask=null;
@@ -1064,7 +1061,7 @@ final class Vision implements AutoCloseable {
                 Math.max(1,Math.round(image.getHeight()*scale)), true);
         Bitmap alpha=null;
         try {
-            StillSubject subject=stillSubject(small,true);
+            StillSubject subject=stillSubject(small,true,null,requirePair&&source!=null&&source.length==2);
             Guide.Pose measured=subject.pose;
             if(measured==null||subject.faces.size()>2||(requirePair&&subject.faces.size()!=2))return null;
             int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);

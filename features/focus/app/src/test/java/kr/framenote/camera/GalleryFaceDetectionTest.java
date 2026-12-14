@@ -21,7 +21,7 @@ import org.robolectric.annotation.Implements;
 public class GalleryFaceDetectionTest {
     @Implements(value=GroupSelfie.class,isInAndroidSdk=false)
     public static class Detector {
-        static List<GroupSelfie.Face> first;
+        static List<GroupSelfie.Face> first,second;
         static Rect region;
         static float threshold;
         @Implementation protected void __constructor__(AssetManager assets,List<?> retained){}
@@ -29,8 +29,94 @@ public class GalleryFaceDetectionTest {
             region=crop;
             threshold=minScore;
             if(crop==null)return first;
+            if(second!=null)return second;
             return Collections.singletonList(new GroupSelfie.Face(new RectF(.5f,.25f,.8f,.75f),.96f));
         }
+    }
+
+    @org.junit.Before public void reset(){Detector.second=null;Detector.region=null;}
+
+    private static GroupSelfie.Face face(float x,float score){
+        return new GroupSelfie.Face(new RectF(x-.05f,.4f,x+.05f,.5f),score);
+    }
+
+    // The 2/3 crop is centered vertically on the candidate, not the image.
+    private static GroupSelfie.Face inCrop(float x,float score){
+        return new GroupSelfie.Face(new RectF(x-.075f,.425f,x+.075f,.575f),score);
+    }
+
+    @Test public void oneConfirmedFaceDoesNotHideASeparateSmallPartner()throws Exception{
+        Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        for(boolean left:new boolean[]{true,false}){
+            GroupSelfie.Face strong=face(left?.8f:.2f,.82f);
+            GroupSelfie.Face weak=face(left?.2f:.8f,.66f);
+            Detector.first=Arrays.asList(strong,weak);
+            float x=left?.3f:.7f;
+            Detector.second=Collections.singletonList(inCrop(x,.96f));
+            List<GroupSelfie.Face> faces=detector.detectPhoto(image);
+            assertEquals(2,faces.size());
+            assertSame(strong,faces.get(1));
+            assertEquals(.96f,faces.get(0).score,0);
+            assertEquals(weak.bounds.centerX(),faces.get(0).bounds.centerX(),.001f);
+            assertEquals(.45f,faces.get(0).bounds.centerY(),.002f);
+            assertEquals(.90f,Detector.threshold,0);
+        }
+    }
+
+    @Test public void unrelatedOrAmbiguousCropNeverReplacesTheStrongFace()throws Exception{
+        Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        GroupSelfie.Face strong=face(.2f,.87f);
+        Detector.first=Arrays.asList(strong,face(.8f,.66f));
+        for(List<GroupSelfie.Face> result:Arrays.asList(Collections.<GroupSelfie.Face>emptyList(),
+                Collections.singletonList(inCrop(.4f,.95f)),Collections.singletonList(inCrop(.7f,.89f)),
+                Arrays.asList(inCrop(.7f,.96f),inCrop(.42f,.94f)))){
+            Detector.region=null;
+            Detector.second=result;
+            assertEquals(Collections.singletonList(strong),detector.detectPhoto(image));
+            assertNotNull(Detector.region);
+        }
+    }
+
+    @Test public void twoEstablishedFacesDoNotTriggerAnExtraScan()throws Exception{
+        Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        Detector.first=Arrays.asList(face(.2f,.89f),face(.5f,.84f),face(.8f,.69f));
+        assertEquals(2,detector.detectPhoto(image).size());
+        assertNull(Detector.region);
+    }
+
+    @Test public void onlyKnownPairPreviewMayRecheckANarrowStill()throws Exception{
+        Bitmap image=Bitmap.createBitmap(195,480,Bitmap.Config.ARGB_8888);
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        GroupSelfie.Face strong=face(.2f,.98f),weak=face(.8f,.71f);
+        Detector.first=Arrays.asList(strong,weak);
+        Detector.second=Collections.singletonList(inCrop(.7f,.96f));
+        detector.detectPhoto(image);
+        assertNull(Detector.region);
+        assertEquals(.76f,Detector.threshold,0);
+        List<GroupSelfie.Face> pair=detector.detectPairPreview(image);
+        assertEquals(2,pair.size());
+        assertSame(strong,pair.get(0));
+        assertEquals(.90f,Detector.threshold,0);
+        Detector.first=Collections.singletonList(weak);
+        assertTrue(detector.detectPairPreview(image).isEmpty());
+        assertNull(Detector.region);
+    }
+
+    @Test public void cropRediscoveryOfFirstFaceCannotCountTwice()throws Exception{
+        Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        GroupSelfie.Face strong=face(.4f,.97f);
+        Detector.first=Arrays.asList(strong,face(.8f,.65f));
+        Detector.second=Collections.singletonList(inCrop(.1f,.95f));
+        assertEquals(Collections.singletonList(strong),detector.detectPhoto(image));
+        Detector.second=Arrays.asList(inCrop(.1f,.95f),inCrop(.7f,.92f));
+        List<GroupSelfie.Face> pair=detector.detectPhoto(image);
+        assertEquals(2,pair.size());
+        assertSame(strong,pair.get(0));
+        assertEquals(.8f,pair.get(1).bounds.centerX(),.001f);
     }
 
     @Test public void smallCandidateRequiresConfirmationAndUsesFullPhotoCoordinates()throws Exception{

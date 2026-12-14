@@ -19,7 +19,7 @@ APP = TOOLS.parent / 'app/src'
 PACKAGE = 'kr.framenote.camera'
 JAVA = Path(*PACKAGE.split('.'))
 MAIN = APP / 'main/java' / JAVA
-TESTS = ('PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
+TESTS = ('GalleryFaceDetectionTest', 'PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
          'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitCoordinatesTest')
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
            'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
@@ -80,11 +80,24 @@ def isolate(work):
     def include(name, start, end, suffix=''):
         body = section(name, start, end)
         (work / f'{name}.java').write_text(
-            f'package {PACKAGE}; import android.graphics.*; import java.io.IOException; final class {name} {{\n'
+            f'package {PACKAGE}; import android.graphics.*; import java.io.IOException; import java.util.concurrent.CancellationException; final class {name} {{\n'
             f'{body}{suffix}\n}}\n', encoding='utf-8')
 
     include('Guide', 'static float clamp', 'static final class Light')
-    include('GroupSelfie', 'static final class Face', 'static final class Frame')
+    # Keep the actual still-photo decision and coordinate transform. The
+    # Robolectric shadow supplies region detections, never a model or a photo.
+    scan = section('GroupSelfie', 'private static final int W=', 'static final class Frame')
+    scan += section('GroupSelfie', 'List<Face> detect(Bitmap', 'private List<Face> detectRegion')
+    scan += section('GroupSelfie', 'static float overlap(', 'public void close()')
+    (work / 'GroupSelfie.java').write_text(
+        f'package {PACKAGE}; import android.graphics.*; import java.util.*; '
+        'import android.content.res.AssetManager; final class GroupSelfie {\n'
+        'GroupSelfie(AssetManager a,List<?> buffers) {}\n'
+        'static class OrtException extends Exception {}\n'
+        'private List<Face> detectRegion(Bitmap f,Rect r,float min){throw new AssertionError();}\n'
+        + scan + '}\n', encoding='utf-8')
+    include('StudioEffects', 'static void check()', '\n', '')
+
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'static int luminance', '\n    }', '\n    }')
     include('Photo', 'static Bitmap reviewBitmap', 'private static Bitmap thumbnail',
