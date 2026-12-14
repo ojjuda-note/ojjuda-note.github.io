@@ -29,6 +29,12 @@ test('Agit map uses the shared shell, handles stale links and shows only individ
   assert.equal($('#season').getAttribute('src').split('/').pop().split('?')[0],w.document.documentElement.dataset.worldTheme+'.webp');
   assert.equal(reads,0);
   assert.equal(w.document.querySelectorAll('summary').length,25);
+  for(const kind of ['event','date','food','all']){
+    const button=$('[data-kind='+kind+']');
+    button.querySelector('svg').firstElementChild.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+    assert.equal(button.getAttribute('aria-pressed'),'true');
+    assert.equal(w.document.querySelectorAll('summary').length,['event','date'].includes(kind)?0:25);
+  }
   $('#more').click();assert.equal(w.document.querySelectorAll('summary').length,27);
   $('#locate').click();await tick();
   assert.equal(reads,1);

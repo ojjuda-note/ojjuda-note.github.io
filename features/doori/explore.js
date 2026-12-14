@@ -184,7 +184,9 @@
   $('region').onchange=$('when').onchange=filters;
   $('when').oninput=syncDate;
   $('when').min=discovery.today();
-  $('kinds').onclick=e=>{if(e.target.dataset.kind){kind=e.target.dataset.kind;filters();}};
+  for(const button of $('kinds').children){
+    button.onclick=()=>{kind=button.dataset.kind;filters();};
+  }
   $('area').onclick=()=>{bounds=map.getBounds();render();};
   $('reset').onclick=reset;$('refresh').onclick=load;
   $('more').onclick=()=>{const start=limit;limit+=pageSize;page(start);};
