@@ -15,7 +15,7 @@ import static org.junit.Assert.*;
 public class PairPortraitTest {
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
-    private int calls,faceRetries;
+    private int calls,faceRetries,turnRetries;
 
     @Before public void prepare(){
         image=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
@@ -620,6 +620,7 @@ public class PairPortraitTest {
                 p[6][1]-=.025f*256/154;
             }
             if(retry){
+                turnRetries++;
                 assertEquals(192,crop.getHeight());
                 if(drift)p[11][1]+=.08f;
                 for(float[] point:p)point[0]/=.75f;
@@ -638,6 +639,67 @@ public class PairPortraitTest {
         }
     }
 
+    // One person turns sideways, with no shared foreground between the crops.
+    private Proportions separatedTurn(boolean left,boolean stillShort)throws Exception{
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=pose(crop);
+            if(!retry&&calls!=(left?1:2))return p;
+            p[left?7:8][0]=.46f;
+            if(!retry||stillShort){
+                p[5][1]+=.05f;
+                p[6][1]-=.05f;
+            }
+            if(retry){
+                assertEquals(192,crop.getHeight());
+                for(float[] point:p)point[0]/=.75f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void separatedTurnNeedsOneIndependentConfirmationOnEitherSide()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            Proportions p=separatedTurn(left,false);
+            assertNotNull(p);
+            assertEquals(3,calls);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            p.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+            checkRenderedPattern(replay,.23f,.62f);
+            for(float x:new float[]{.16f,.34f,.66f,.84f})assertEquals(0,shift(replay,x,.56f),0);
+        }
+    }
+
+    @Test public void separatedTurnCannotUseTheSameShortProjectionTwice()throws Exception{
+        assertNull(separatedTurn(true,true));
+        assertEquals(2,calls);
+    }
+
+    @Test public void missingUpperArmPixelsBlockRetryEvenWithConfidentEndpoints()throws Exception{
+        // A connected matte around the gap still contains the shoulder and elbow.
+        for(int x=40;x<=51;x++)mask.setPixel(x,91,Color.TRANSPARENT);
+        assertNull(shortened(true,false,false));
+        assertEquals(1,calls);
+        assertEquals(0,turnRetries);
+    }
+
+    @Test public void separatedTurnAlsoRequiresTheOtherForearmOnForeground()throws Exception{
+        // Only the upper arm on the left is long, but the other forearm is occluded.
+        for(int x=85;x<=89;x++)mask.setPixel(x,127,Color.TRANSPARENT);
+        assertNull(separatedTurn(true,false));
+        assertEquals(1,calls);
+    }
+
+    @Test public void correctedShoulderCannotRedirectArmAcrossBackground()throws Exception{
+        // The initial arm runs from x=47 to x=41. Only the retry runs at x=41.
+        for(int x=39;x<=42;x++)mask.setPixel(x,80,Color.TRANSPARENT);
+        assertNull(shortened(true,false,false));
+        assertEquals(1,calls);
+        assertEquals(1,turnRetries);
+    }
+
     @Test public void secondPoseCannotOverrideArmOrHipDisagreement()throws Exception{
         assertNull(shortened(true,true,false));
         calls=0;
@@ -648,6 +710,7 @@ public class PairPortraitTest {
         fill(100,128,156,129);
         assertNull(shortened(true,false,false));
         assertEquals(2,calls);
+        assertEquals(1,turnRetries);
     }
 
     @Test public void highConfidenceSwappedHipsCannotConnectTwoBodies()throws Exception{
@@ -706,6 +769,10 @@ public class PairPortraitTest {
     }
 
     private void checkRenderedPattern(Proportions p){
+        checkRenderedPattern(p,.298f,.60f);
+    }
+
+    private void checkRenderedPattern(Proportions p,float top,float bottom){
         assertNotNull(p);
         int w=1440,h=1920;
         int[] pattern=new int[w*h];
@@ -720,7 +787,7 @@ public class PairPortraitTest {
                 out.getPixels(row,0,w,0,y,w,1);
                 for(int x=0;x<w;x++)if(row[x]!=pattern[y*w+x]){
                     float u=(x+.5f)/w,v=(y+.5f)/h;
-                    assertTrue(v>.298f&&v<.60f);
+                    assertTrue(v>top&&v<bottom);
                     assertTrue(Math.abs(u-(u<.5f?.25f:.75f))<.15f);
                     assertTrue(Math.hypot((u-(u<.5f?.16f:.84f))*w/h,v-.56f)>.03f);
                     if(u<.5f)left++;else right++;

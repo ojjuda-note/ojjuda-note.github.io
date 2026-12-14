@@ -245,19 +245,26 @@ final class PairPortrait {
         if(span<.045f||!alignedTorso(p,box,aspect,span))return null;
         if(!armsWithin(p,aspect,ARM_LIMIT*span)){
             // A rotated torso can shorten the projected shoulder span. Only
-            // retry an overhead pair with a reliable face and both complete arms.
+            // retry with reliable landmarks and visible arm paths. A clear
+            // split already isolates both crops, a clasp needs raisedHand too.
             float torso=(float)Math.hypot(p.mean(0,11,12)-p.mean(0,5,6),
                     aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
-            if(direction==0||weak>=0||span>=NARROW_SPAN*torso
+            if(weak>=0||span>=NARROW_SPAN*torso
                     ||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return null;
+            // Check both arms on a clear split. For a clasp the entire overhead
+            // band is pinned, so trace only arms that failed the length test.
+            boolean first=clasp==null||!armWithin(p,5,aspect,ARM_LIMIT*span);
+            boolean second=clasp==null||!armWithin(p,6,aspect,ARM_LIMIT*span);
+            if(!visibleArms(p,first,second))return null;
             Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
-            if(check==null)return null;
+            if(check==null||!visibleArms(check,first,second))return null;
             float confirmed=distance(check.p[5],check.p[6],aspect);
             if(confirmed<=span)return null;
             // Only replace shoulders. Keep the original hand guards and hip boundary.
             points[5]=check.p[5];
             points[6]=check.p[6];
-            if(!alignedTorso(p,box,aspect,confirmed)||!armsWithin(p,aspect,ARM_LIMIT*confirmed))return null;
+            if(!alignedTorso(p,box,aspect,confirmed)||!armsWithin(p,aspect,ARM_LIMIT*confirmed)
+                    ||!visibleArms(p,first,second))return null;
             return p;
         }
         if(weak<0)return p;
@@ -293,7 +300,31 @@ final class PairPortrait {
     }
 
     private static boolean armsWithin(Guide.Pose p,float aspect,float limit){
-        for(int i=5;i<=8;i++)if(distance(p.p[i],p.p[i+2],aspect)>limit)return false;
+        return armWithin(p,5,aspect,limit)&&armWithin(p,6,aspect,limit);
+    }
+
+    private static boolean armWithin(Guide.Pose p,int i,float aspect,float limit){
+        return distance(p.p[i],p.p[i+2],aspect)<=limit&&distance(p.p[i+2],p.p[i+4],aspect)<=limit;
+    }
+
+    // Connected endpoints alone can bridge a hole in the person mask.
+    // Trace in original mask pixels before downsampling or isolating the torso.
+    private boolean visibleArms(Guide.Pose p,boolean first,boolean second){
+        for(int i=5;i<=6;i++){
+            if(!(i==5?first:second))continue;
+            if(!onForeground(p.p[i],p.p[i+2])||!onForeground(p.p[i+2],p.p[i+4]))return false;
+        }
+        return true;
+    }
+
+    private boolean onForeground(float[] a,float[] b){
+        float x=a[1]*w,y=a[0]*h,dx=b[1]*w-x,dy=b[0]*h-y;
+        int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
+        for(int i=0;i<=steps;i++){
+            float t=i/(float)steps;
+            int col=(int)(x+t*dx),row=(int)(y+t*dy);
+            if(col<0||col>=w||row<0||row>=h||(pixels[row*w+col]>>>24)<155)return false;
+        }
         return true;
     }
 
