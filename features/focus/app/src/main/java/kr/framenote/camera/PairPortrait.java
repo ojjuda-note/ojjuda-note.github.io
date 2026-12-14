@@ -20,8 +20,11 @@ final class PairPortrait {
     private final int profile,w,h;
     private final int[] pixels;
     private final Joints joints;
+    private final RectF leftSource,rightSource;
 
-    private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints){
+    private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right){
+        leftSource=left;
+        rightSource=right;
         this.image=image;
         this.profile=profile;
         this.joints=joints;
@@ -33,6 +36,11 @@ final class PairPortrait {
 
     static Proportions plan(Bitmap image, Bitmap mask, List<GroupSelfie.Face> faces,
                             int profile, Joints joints) throws Exception {
+        return plan(image,mask,faces,null,profile,joints);
+    }
+
+    static Proportions plan(Bitmap image, Bitmap mask, List<GroupSelfie.Face> faces,
+                            RectF[] source,int profile, Joints joints) throws Exception {
         if(mask==null || faces==null || faces.size()!=2)return null;
         GroupSelfie.Face a=faces.get(0),b=faces.get(1);
         if(a.bounds.centerX()>b.bounds.centerX()){GroupSelfie.Face swap=a;a=b;b=swap;}
@@ -40,7 +48,22 @@ final class PairPortrait {
                 && a.bounds.top>=0 && b.bounds.top>=0 && a.bounds.bottom<=1 && b.bounds.bottom<=1
                 && a.bounds.height()>0 && b.bounds.height()>0
                 && a.bounds.width()>0 && b.bounds.width()>0 && a.bounds.right<b.bounds.left))return null;
-        return new PairPortrait(image,mask,profile,joints).splitPair(a.bounds,b.bounds);
+        RectF left=a.bounds,right=b.bounds;
+        if(source!=null){
+            if(source.length!=2)return null;
+            left=source[0];right=source[1];
+            if(left.centerX()>right.centerX()){RectF swap=left;left=right;right=swap;}
+            if(!(left.right<right.left)||!sameRegion(left,a.bounds)||!sameRegion(right,b.bounds))return null;
+        }
+        return new PairPortrait(image,mask,profile,joints,left,right).splitPair(a.bounds,b.bounds);
+    }
+
+    // Two detections at each scale need not describe the same two people.
+    // Match in normalized image space, independently of detector ordering.
+    private static boolean sameRegion(RectF a,RectF b){
+        return a.contains(b.centerX(),b.centerY())&&b.contains(a.centerX(),a.centerY())
+                &&Math.max(a.width(),b.width())<=2*Math.min(a.width(),b.width())
+                &&Math.max(a.height(),b.height())<=2*Math.min(a.height(),b.height());
     }
 
     private Proportions splitPair(RectF a,RectF b)throws Exception{
@@ -133,7 +156,9 @@ final class PairPortrait {
     private Guide.Pose measure(RectF box,int start,int end,int direction)throws Exception{
         Guide.Pose p=readPose(start,end,image.getHeight());
         float[][] points=p.p;
-        if(!p.has(0)||!box.contains(points[0][1],points[0][0]))return null;
+        RectF source=start==0?leftSource:rightSource;
+        if(!p.has(0)||!box.contains(points[0][1],points[0][0])
+                ||!source.contains(points[0][1],points[0][0]))return null;
         // Only one uncertain landmark per person may trigger a second crop.
         int weak=points[0][2]<MIN_SCORE?0:-1;
         for(int i=5;i<=12;i++){
@@ -207,7 +232,9 @@ final class PairPortrait {
         int height=Math.round(image.getHeight()*.75f);
         for(int j=5;j<=12;j++)if(p.p[j][0]+.25f*span>=height/(float)image.getHeight())return null;
         Guide.Pose check=readPose(start,end,height);
-        if(!check.has(0)||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
+        RectF source=start==0?leftSource:rightSource;
+        if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
+                ||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
                 ||distance(check.p[0],p.p[0],aspect)>.25f*span)return null;
         for(int j=5;j<=12;j++){
             if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return null;
@@ -247,7 +274,9 @@ final class PairPortrait {
         }
         Bitmap mask=Bitmap.createBitmap(isolated,w,h,Bitmap.Config.ARGB_8888);
         try{
-            return Proportions.pairTorso(image,p,box,mask,profile,top,bottom);
+            // Preserve the lower chin estimate without widening the shared matte.
+            float chin=(from==0?leftSource:rightSource).bottom;
+            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom);
         }finally{mask.recycle();}
     }
 

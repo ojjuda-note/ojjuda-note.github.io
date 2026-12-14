@@ -76,7 +76,8 @@ final class StudioAuto {
                 StudioEffects.check();
                 // A missed detection on the smaller preview must never trigger a single-body warp.
                 try(Vision vision=new Vision(context);Vision.Mask mask=new Vision.Mask(context)){
-                    Proportions pair=vision.portraitProportionPlan(result,mask,true);
+                    Proportions pair=vision.portraitProportionPlan(result,mask,true,
+                            new RectF[]{faces.get(0).bounds,faces.get(1).bounds});
                     StudioEffects.check();
                     if(pair!=null)changed|=pair.apply(result,strength/255f);
                 }catch(java.util.concurrent.CancellationException cancelled){

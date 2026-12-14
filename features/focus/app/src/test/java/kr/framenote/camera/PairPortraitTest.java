@@ -60,6 +60,63 @@ public class PairPortraitTest {
         return (float)Math.hypot(d[0],d[1]);
     }
 
+    private Proportions withSource(RectF... source)throws Exception{
+        return PairPortrait.plan(image,mask,faces,source,Proportions.BALANCED,this::pose);
+    }
+
+    @Test public void reversedSourceOrderAndDifferentChinBoundsAreSafe()throws Exception{
+        RectF left=new RectF(.19f,.11f,.31f,.32f);
+        RectF right=new RectF(.70f,.11f,.80f,.23f);
+        Proportions p=withSource(left,right);
+        assertNotNull(p);
+        assertEquals(2,calls);
+        assertEquals(0,shift(p,.28f,.31f),0);
+        assertTrue(shift(p,.78f,.31f)>0);
+        assertTrue(shift(p,.28f,.42f)>0);
+        assertEquals(.23f,faces.get(1).bounds.bottom,0);
+    }
+
+    @Test public void replacingOneFaceAtPreviewScaleStopsBeforePoseInference()throws Exception{
+        RectF left=faces.get(1).bounds;
+        assertNull(withSource(left,new RectF(.70f,.30f,.80f,.42f)));
+        assertNull(withSource(left,new RectF(.47f,.11f,.57f,.23f)));
+        assertNull(withSource(left,left));
+        assertNull(withSource(left));
+        assertNull(withSource(left,new RectF(.74f,.16f,.76f,.18f)));
+        assertEquals(0,calls);
+    }
+
+    @Test public void noseMustStayInBothBoxesEvenIfTheirCentersAgree()throws Exception{
+        RectF left=new RectF(.235f,.11f,.335f,.23f);
+        assertNull(PairPortrait.plan(image,mask,faces,new RectF[]{left,faces.get(0).bounds},
+                Proportions.BALANCED,crop->{
+                    float[][] points=pose(crop);
+                    points[0][1]=.44f;
+                    return points;
+                }));
+        assertEquals(1,calls);
+    }
+
+    @Test public void retryCannotLeaveOriginalFaceEvenWithSmallDrift()throws Exception{
+        RectF right=new RectF(.665f,.11f,.765f,.23f);
+        for(boolean drift:new boolean[]{false,true}){
+            calls=0;
+            Proportions result=PairPortrait.plan(image,mask,faces,new RectF[]{right,faces.get(1).bounds},
+                    Proportions.BALANCED,crop->{
+                        float[][] p=pose(crop);
+                        if(calls==2)p[0][2]=.39f;
+                        if(calls==3){
+                            for(float[] point:p)point[0]/=.75f;
+                            if(drift)p[0][1]=.54f; // x=.77 inside the preview only
+                        }
+                        return p;
+                    });
+            assertEquals(3,calls);
+            if(drift)assertNull(result);
+            else assertNotNull(result);
+        }
+    }
+
     @Test public void separatesBothTorsosAndReplaysBothWithoutMovingHandsOrGap()throws Exception{
         Proportions p=plan(this::pose);
         assertNotNull(p);
