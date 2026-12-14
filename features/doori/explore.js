@@ -180,6 +180,7 @@
         const minutes=stop.travelEstimateMinutes;
         if(minutes)block.append(el('small','이동 약 '+minutes+'분'));
         block.append(el('strong',stop.time+'  '+stop.name),el('span',stop.duration+'분 · '+(stop.address||stop.city||stop.region)));
+        if(stop.kind==='event'&&stop.scheduleNote)block.append(el('small',stop.scheduleNote));
         if(stop.transportReason)block.append(el('small',stop.transportReason));
         link(block,last?'이 구간 길찾기':'장소 보기',last?mapLinks.routeUrl([last,stop],course.transport):mapLinks.searchUrl(stop));
         link(block,'이용 정보',stop.sourceUrl);

@@ -33,6 +33,22 @@ test('an expired or cancelled event cannot enter the itinerary',async()=>{
   const {all}=await fixture();
   assert.deepEqual(all.filter(x=>x.kind==='event'&&M.availableOn(x,next)).map(x=>x.name),['새 축제']);
 });
+test('fixed performances use the selected day and the next reachable show, never a guessed arrival',()=>{
+  const event=place('무용 공연',{section:'performance',start:'2026-12-16',end:'2026-12-19',
+    scheduleNote:'12/16 19:30, 12/17~18 11:00·19:30, 12/19 11:00·14:00, 총 7회'});
+  const food=Array.from({length:10},(_,i)=>place('식당'+i,{lat:point.lat+i*.0001}));
+  const all=M.normalizeData(food,[event]);
+  const selected=all.find(p=>p.kind==='event');
+  const opts={date:'2026-12-19',region:'대전',requiredPlaceId:selected.id,startTime:'12:00',endTime:'20:00',transport:'car',theme:'auto'};
+  const times=M.createCourses(all,opts).flatMap(c=>c.days[0].stops.filter(p=>p.id===selected.id).map(p=>p.time));
+  assert.ok(times.length);assert.deepEqual([...new Set(times)],['14:00']);
+  const unscheduled={...selected,scheduleNote:'공식 홈페이지 참고'};
+  assert.ok(M.availableOn(unscheduled,opts.date));
+  assert.equal(M.filterCandidates([unscheduled],opts).length,0);
+  assert.throws(()=>M.createCourses([...all.filter(p=>p.kind!=='event'),unscheduled],opts),/시작 시간/);
+  const exhibition={...selected,name:'미술관 특별전',scheduleNote:'10:00~17:00'};
+  assert.equal(M.filterCandidates([exhibition],opts).length,1);
+});
 test('reroll keeps a selected place, requires a majority of new stops and rejects empty days',()=>{
   const stop=(id,kind='food')=>({id,kind,sourceCollection:kind==='food'?'restaurants':'events'});
   const old={days:[{stops:[stop('a'),stop('b')]}]},fresh={days:[{stops:[stop('a'),stop('c','event')]}]};
