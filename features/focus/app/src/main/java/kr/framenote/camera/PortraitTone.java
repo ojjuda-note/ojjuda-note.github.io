@@ -67,11 +67,14 @@ enum PortraitTone {
             if(r-g>=4 && r-g<=48 && g-b>=2 && g-b<=38 && r-b>=12 && r-b<=76)earth++;
         }
         if(count==0)return null;
-        // In high-contrast sunlit portraits, black fabric and near-white
-        // backgrounds dilute both midtone counts. Retain a half-frame floor
-        // so isolated warm specks cannot activate a grade.
-        double palette=sun>.15*count && deep>=.10*count && bright>=.10*count
-                ? Math.max(.50*count,count-deep-bright) : count;
+        // Dark clothing and a bright backdrop dilute the midtone palette.
+        // Phase in the discount as the smaller extreme grows from 5% to 10%:
+        // one sample crossing the old 10% cutoff could halve the denominator.
+        double palette=count;
+        if(sun>.15*count){
+            double support=Math.min(1,Math.max(0,(Math.min(deep,bright)-.05*count)/(.05*count)));
+            palette-=support*Math.min(.50*count,deep+bright);
+        }
         double mean=sum/(double)count;
         if(mean<66 || mean>192 || squares/(double)count-mean*mean<240
                 || earth<.07*palette || vivid>.20*count || clipped>.055*count)return null;
