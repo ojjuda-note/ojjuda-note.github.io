@@ -1,0 +1,37 @@
+name: Restaurant transfer recovery 20261215
+on:
+  push:
+    branches: [recovery/restaurants-c2s55-20261215-resume]
+    paths: ['.github/workflows/restaurant-transfer-20261215.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce only the six verified blob changes
+        run: |
+          git fetch --no-tags origin c4c64430337ab07d8c87dbfd3139b2ac62440f2f
+          node <<'NODE'
+          const fs=require('fs'), {execFileSync}=require('child_process'),{createHash}=require('crypto');
+          const git=(...a)=>execFileSync('git',a,{maxBuffer:12*1024*1024});
+          const sha=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+          const main="422fc53947fd6f02c840b12103a69801969700da",prior="c4c64430337ab07d8c87dbfd3139b2ac62440f2f";
+          const patches=[["game-release.json","ac506f9a958a9a02ec2a721c55ea9ea75bc77020","6e8518baaf0375b042ca731cd012d69e96af1896",[["20261214-nadeuri1","20261215-restaurants-c2s55"]]],["games/certified-restaurants/index.html","2442a67a3123510a2882cce51669e25d0ba52c83","1fd9d41ea2713651ef6ab76848520e0e674bc171",[["registrations.js?v=686e908c12c1","registrations.js?v=952e2631d580"],["app.js?v=20261214-restaurants-nadeuri1","app.js?v=20261215-restaurants-c2s55"]]],["games/certified-restaurants/world-restaurant-guide.js","7525b50f9b32e5f11653a282fd10c50ae3477cac","228fb50b5c396772c45db71271a16f8f16ef2032",[["index.html?v=20261214-nadeuri1","index.html?v=20261215-restaurants-c2s55"]]],["shared/games/world-game-assets.js","67f11d797f5c3faec0e59643c61a2402fa4c5616","e1e4e812a9308827add1e043eb97e5b484423b6e",[["revision='20261214-nadeuri1'","revision='20261215-restaurants-c2s55'"],["restaurants:'1.13.36'","restaurants:'1.13.37'"],["world-restaurant-guide.js?v=20261214-nadeuri1","world-restaurant-guide.js?v=20261215-restaurants-c2s55"]]],["world.html","06fd7d45b44c17068346dc7f2063d0998d5deba1","286125ea6b39809e99185b94c9308d330617bb4b",[["world-game-assets.js?v=20261214-nadeuri1","world-game-assets.js?v=20261215-restaurants-c2s55"]]]];
+          const outputs=[];
+          function read(commit,path,input){const b=git('show',commit+':'+path);if(sha(b)!==input)throw Error('Input hash mismatch: '+path);return b}
+          for(const [p,input,expected,pairs] of patches){let s=read(main,p,input).toString('utf8');for(const [a,b] of pairs){if(s.split(a).length!==2)throw Error('Unmatched patch: '+p);s=s.replace(a,b)}const out=Buffer.from(s);if(sha(out)!==expected)throw Error('Output hash mismatch: '+p+' '+sha(out));outputs.push([p,out,expected]);}
+          const ap='ops/restaurant-region-audit-c2s55-20261214.json';
+          const a=JSON.parse(read(prior,ap,'6a0097e86df4abee56a55724b799788c2f16c6fb').toString('utf8'));
+          a.resume20261215={"baseMain":"422fc53947fd6f02c840b12103a69801969700da","priorHead":"c4c64430337ab07d8c87dbfd3139b2ac62440f2f","priorGuideCheck":"https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49164068229","pullRequest":"https://github.com/ojjuda-note/ojjuda-note.github.io/pull/2026","status":"merge_conflicts_resolved_new_head_check_required","candidateFile":{"version":"2026-12-14","count":88,"access":"latest Library backing file read","note":"Six Gyeongbuk candidates retained for verification; no Instagram-only registration."},"officialSourcesRechecked":["https://www.data.go.kr/data/3071371/fileData.do","https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"],"localCatalog":{"directory":3819,"planner":3819,"uniqueIds":3819,"missingCoordinates":2605,"newIdsPresent":16,"correctedCoordinateIdsPresent":4},"photoReview":{"existingMapped":3,"newAlbumsAdded":0,"note":"Three of four Daejeon records already have album links; missing Sonamujip and new Gyeongbuk records deferred pending matching licensed photos."},"specifiedDooriTest":"7/7 pass","next":"Verify automatic CI for updated head, then merge and verify Pages, standalone, embedded, Nadeuri map. Do not advance slot until deployed."};
+          const out=Buffer.from(JSON.stringify(a,null,2)+'\n');if(sha(out)!=='141306b0531f08ff6a282a5d4711a51b5c377267')throw Error('Audit hash mismatch: '+sha(out));outputs.push([ap,out,'141306b0531f08ff6a282a5d4711a51b5c377267']);
+          for(const [p,b,h] of outputs){fs.writeFileSync(p,b);git('add','--',p);if(git('rev-parse',':'+p).toString().trim()!==h)throw Error('Staging hash mismatch: '+p);console.log(p,b.length,h);}
+          
+          NODE
+      - name: Transfer on this recovery branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Reproduce independently verified conflict-resolution blobs'
+          git push origin HEAD:refs/heads/recovery/restaurants-c2s55-20261215-resume
