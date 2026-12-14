@@ -48,7 +48,7 @@ for (const store of [false,true]) test('group switches in the same document by s
         // Render the real screen and install the production gesture handlers without starting account bootstrap.
         let html = fs.readFileSync(path.join(root,'world.html'),'utf8')
           .replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src) =>
-            /app\/world\/world-(?:group-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/library\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
+            /app\/world\/world-(?:group-tab|together-tab|navigation|themes)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/library\.js|features\/home\/agit-hub\.js/.test(src) ? tag : '')
           .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
         const boot = html.indexOf('j1(()=>H());gm(');
         assert.ok(boot > 0);
@@ -290,38 +290,38 @@ for (const store of [false,true]) test('group switches in the same document by s
         await page.unroute('**/groups/app.js*',waitForAssets);
       };
       await openColdMine(false);
+      await page.evaluate(()=>{window.testDocument=document;});
       await page.locator('.bottomnav [data-tab=hub]').tap();
       for(const input of ['tap','keyboard']){
-        const together=page.getByRole('link',{name:'오쭈다 같이',exact:true});
+        const together=page.getByRole('link',{name:'오쭈다 나들이',exact:true});
         if(input==='tap')await together.tap();else await together.press('Enter');
-        await page.waitForURL('**/doori/');
-        await page.getByRole('link',{name:'데이트코스',exact:true}).click();
-        await page.waitForURL(url=>url.pathname==='/date/');
-        await page.locator('.leaflet-container').waitFor();
-        const filter=page.locator('#query');
-        await filter.fill('서울');
-        await filter.press('Enter');
-        await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='서울');
-        const filtered=page.url(),planner=page.getByRole('link',{name:'자동추천',exact:true});
-        if(input==='tap')await planner.tap();else await planner.press('Enter');
-        await page.waitForURL('**/doori/?view=date');
-        await page.goBack();assert.equal(page.url(),filtered);
-        await page.goBack();await page.waitForURL('**/doori/');
-        await page.goBack();await together.waitFor();
+        await page.locator('.bottomnav .agit-together-link[aria-current=page]').waitFor();
+        const map=page.frameLocator('#world-together-tab');
+        await map.locator('#kinds [data-kind=date]').click();
+        await map.locator('#q').fill('서울');
+        assert.equal(await map.locator('#kinds [aria-pressed=true]').textContent(),'데이트');
+        assert.equal(await map.locator('header').isVisible(),false);
+        assert.deepEqual(await chrome(),hubChrome);
+        await checkWallet();
+        assert.equal(await page.locator('.topbar [data-notifications-open]').count(),1);
+        assert.equal(await page.locator('.topbar .ojjuda-service-invite').count(),1);
+        assert.equal(await page.locator('.bottomnav > *').count(),5);
+        assert.ok(await page.evaluate(()=>window.testDocument===document));
+        await page.goBack();await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
+        assert.equal(await page.locator('#world-together-tab').count(),0);
       }
       await page.goto(origin+'/world.html?tab=hub');
       await page.evaluate(()=>window.setTestMember());
       await page.locator('.bottomnav [data-tab=hub]').tap();
       await openColdMine(true);
     }
-    // Check the real cross-document boundaries in both directions.
+    // Cross the map panel in both directions without changing the Agit document.
     await page.goto(origin + '/world.html?tab=arcade'+(store?'&play_store=1':''));
     await page.locator('.bottomnav [data-tab=arcade][aria-current]').waitFor();
     for (const [from, dx, to] of [['arcade',-155,'my'],['my',155,'arcade']]) {
       await slideWorld(from,dx);
-      await page.waitForURL('**/doori/**');
-      await page.locator('body.doori-dial-mode #page').waitFor();
-      await swipe(touch,dx < 0 ? 285 : 100,70,dx);
+      await page.frameLocator('#world-together-tab').locator('#kinds').waitFor();
+      await swipe(touch,dx < 0 ? 285 : 100,100,dx);
       await page.locator('.bottomnav [data-tab='+to+'][aria-current]').waitFor();
     }
     assert.deepEqual(errors,[]);

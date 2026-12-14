@@ -6,6 +6,7 @@
   const path = location.pathname || '/';
   if (path.startsWith('/agit/junior/') || path === '/terms.html' || path === '/privacy.html') return;
 
+  const isAgit = ['/', '/world.html', '/agit/app.html'].includes(path);
   const HIDE_UNTIL_KEY = 'ojjuda:tester-popup:hide-until';
   const SUBMITTED_KEY = 'ojjuda:tester-popup:submitted';
   const SESSION_CLOSED_KEY = 'ojjuda:tester-popup:session-closed';
@@ -35,10 +36,15 @@
     shadow.innerHTML = `
       <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+        .card::backdrop { background: transparent; }
         .card {
-          width: 100%;
+          width: calc(100% - 32px);
+          border: 0;
+          margin: auto;
+          overscroll-behavior: contain;
           max-width: 420px;
           max-height: 90vh;
+          max-height: min(94dvh, 100dvh - 24px);
           overflow-y: auto;
           background: #ffffff;
           color: #1e293b;
@@ -51,6 +57,11 @@
         @keyframes ojjudaPopIn {
           from { opacity: 0; transform: translateY(10px) scale(0.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (max-height: 660px) and (min-height: 380px) {
+          .card[open] { display: flex; flex-direction: column; }
+          #pop-main { overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+          .top-row, .footer, h2 { flex: none; }
         }
         .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
         .badge {
@@ -66,12 +77,15 @@
           border: none;
           background: transparent;
           color: #64748b;
+          min-width: 40px;
+          min-height: 40px;
           font-size: 20px;
           line-height: 1;
           cursor: pointer;
           padding: 4px 6px;
           border-radius: 8px;
         }
+        .x-btn:focus-visible { outline: 2px solid #7952d6; }
         .x-btn:hover { background: #f1f5f9; color: #0f172a; }
         h2 { margin: 0 0 4px; font-size: 16.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
         .desc { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: #475569; }
@@ -131,11 +145,21 @@
           border-radius: 999px;
         }
         .ab-sub, .ab-go { display: none; }
+        @media (max-height: 660px) {
+          .card { padding: 10px 12px; }
+          .top-row { margin-bottom: 0; }
+          .app-banner { padding: 4px; min-height: 44px; }
+          .ab-left { flex-direction: row; justify-content: center; }
+          .ab-icon { width: 24px; height: 24px; }
+          .ab-text { width: auto; }
+          .ab-name { word-break: keep-all; gap: 1px; font-size: 11px; }
+          .app-banners { gap: 4px; margin-bottom: 8px; }
+        }
         .form { display: flex; flex-direction: column; gap: 8px; }
         .input {
           width: 100%;
-          height: 42px;
-          padding: 0 14px;
+          height: 44px;
+          padding: 0 12px;
           border: 1.5px solid #cbd5e1;
           border-radius: 12px;
           font-size: 14px;
@@ -206,7 +230,7 @@
           text-decoration: none;
         }
       </style>
-      <div class="card" role="dialog" aria-modal="true" aria-labelledby="ojjuda-pop-title">
+      <dialog class="card" role="dialog" aria-modal="true" aria-labelledby="ojjuda-pop-title">
         <div class="top-row">
           <span class="badge">안드로이드 앱 테스터 모집</span>
           <button type="button" class="x-btn" id="pop-x" aria-label="닫기">×</button>
@@ -215,11 +239,11 @@
         <div id="pop-main">
           <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요. <br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
           <div class="app-banners" aria-label="오쭈다 앱 목록">
-            <a class="app-banner${path === '/' || path.includes('world.html') ? ' is-current' : ''}" href="/tester/?from=agit">
+            <a class="app-banner${isAgit ? ' is-current' : ''}" href="/tester/?from=agit">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="agit" src="/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 아지트${path === '/' || path.includes('world.html') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 아지트${isAgit ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">나의 방 · 일기 · 추억 공간</div>
                 </div>
               </div>
@@ -277,15 +301,15 @@
             </a>
           </div>
           <form class="form" id="pop-form" novalidate>
-            <input type="email" class="input" id="pop-email" placeholder="Google Play 계정 (예: name@gmail.com)" autocomplete="email" required>
-            <p class="hint">스토어에 로그인된 Google 계정 이메일을 남기시면 확인 후 곧바로 테스터 권한을 열어 드려요.</p>
+            <input type="email" class="input" id="pop-email" aria-label="Google Play 계정 이메일" placeholder="Google Play 계정 이메일" autocomplete="email" required>
+            <p class="hint">Play 스토어에 로그인한 계정으로 신청해 주세요.</p>
             <p class="error" id="pop-error" role="alert"></p>
             <button type="submit" class="submit-btn" id="pop-submit">테스터 등록하기</button>
           </form>
         </div>
         <div class="done-box" id="pop-done">
-          <p class="done-title">접수가 완료되었어요!</p>
-          <p class="desc" style="margin:0;">확인 후 곧바로 Play Console 테스터 목록에 등록해 드릴게요. 등록 직후 아래 링크에서 테스트에 참여하실 수 있어요.</p>
+          <p class="done-title">테스터 신청을 보냈어요</p>
+          <p class="desc" style="margin:0;">테스터로 등록되면 신청한 Google 계정으로 아래 앱을 선택해 주세요.</p>
           <div class="links">
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">파장 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">공원 참여</a>
@@ -299,9 +323,18 @@
           <label class="hide-label"><input type="checkbox" id="pop-hide-day"> 오늘 하루 보지 않기</label>
           <button type="button" class="close-btn" id="pop-close">닫기</button>
         </div>
-      </div>
+      </dialog>
     `;
 
+    const card = shadow.querySelector('.card');
+    function show() {
+      if (card.showModal) card.showModal();
+      else card.setAttribute('open', '');
+    }
+    function hide() {
+      if (card.close) card.close();
+      else card.removeAttribute('open');
+    }
     const hideCheckbox = shadow.getElementById('pop-hide-day');
     let stopIcons = () => {};
     const closeModal = () => {
@@ -314,6 +347,7 @@
           sessionStorage.setItem(SESSION_CLOSED_KEY, '1');
         }
       } catch {}
+      hide();
       host.remove();
     };
 
@@ -329,6 +363,16 @@
 
     shadow.getElementById('pop-x').addEventListener('click', closeModal);
     shadow.getElementById('pop-close').addEventListener('click', closeModal);
+    card.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeModal();
+    });
+    card.addEventListener('click', event => {
+      if (event.target !== card || !event.detail) return;
+      const rect = card.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) closeModal();
+    });
     host.addEventListener('click', (e) => {
       // Shadow DOM retargets clicks inside the card to the host.
       if (e.composedPath()[0] === host) closeModal();
@@ -348,38 +392,51 @@
         return;
       }
       errEl.textContent = '';
+      if (submitBtn.disabled) return;
       submitBtn.disabled = true;
+      emailInput.readOnly = true;
       submitBtn.textContent = '등록 중...';
 
       try {
         const body = new FormData();
         body.append(ENTRY_EMAIL, email);
         body.append(ENTRY_PATH, path);
-        await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
+        const request = new AbortController();
+        const timeout = setTimeout(() => request.abort(), 15000);
+        try {
+          await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body, signal: request.signal });
+        } finally {
+          clearTimeout(timeout);
+        }
         try {
           localStorage.setItem(SUBMITTED_KEY, email);
         } catch {}
         shadow.getElementById('pop-main').style.display = 'none';
         shadow.getElementById('pop-done').classList.add('show');
+        if (card.open) shadow.getElementById('pop-close').focus();
         hideCheckbox.closest('.hide-label').style.visibility = 'hidden';
       } catch {
         errEl.textContent = '잠시 후 다시 시도해 주세요.';
+        emailInput.readOnly = false;
         submitBtn.disabled = false;
         submitBtn.textContent = '테스터 등록하기';
       }
     });
 
     document.body.appendChild(host);
+    show();
     import('/shared/app-icons/monthly.mjs?v=20261210-monthly1')
       .then(({mountMonthlyIcons}) => {
         if (host.isConnected) stopIcons = mountMonthlyIcons(shadow);
       })
       .catch(() => {});
-    return { host, stopIcons: () => stopIcons() };
+    return { host, show, hide, stopIcons: () => stopIcons() };
   }
 
   function waitForModal() {
     if (document.getElementById(HOST_ID)) return;
+    // Don't interrupt a visitor who has already started filling out a form.
+    if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
 
     let popup, timer, deadline = null;
     const observer = new MutationObserver(check);
@@ -405,14 +462,20 @@
           return;
         }
         // An app may open its welcome or login dialog after the tester delay.
-        if (popup && popup.host.style.display !== 'none') popup.host.style.display = 'none';
+        if (popup && popup.host.style.display !== 'none') {
+          popup.hide();
+          popup.host.style.display = 'none';
+        }
         timer = setTimeout(check, Math.min(100, deadline - now));
         return;
       }
 
       deadline = null;
       if (!popup) popup = mountPopup(stopWatching);
-      else if (popup.host.style.display === 'none') popup.host.style.display = 'flex';
+      else if (popup.host.style.display === 'none') {
+        popup.host.style.display = 'flex';
+        popup.show();
+      }
     }
 
     observer.observe(document.documentElement, {

@@ -47,16 +47,13 @@ def initial_theme(today=None):
     return THEMES[today.month - 1]
 
 
-# Location sharing belongs only to Agit; the other reconstructed apps keep their permissions.
+# Foreground map location belongs only to Agit; the other reconstructed apps keep their permissions.
 AGIT_LOCATION_PERMISSIONS = '''
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-  <uses-permission android:name="android.permission.WAKE_LOCK" />
 '''
-# Location sharing is optional; users can open Agit without location hardware.
+# Foreground map location is optional; users can open Agit without location hardware.
 AGIT_LOCATION_FEATURES = '''
   <uses-feature android:name="android.hardware.location" android:required="false" />
   <uses-feature android:name="android.hardware.location.gps" android:required="false" />
@@ -73,19 +70,6 @@ AGIT_LOCATION_COMPONENTS = '''
         <data android:scheme="ojjuda" android:host="agit-location" android:path="/enable" />
       </intent-filter>
     </activity>
-    <activity android:name="kr.ojjuda.agit.location.LocationSharingActivity" android:exported="true"
-        android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="둘이 위치 공유">
-      <intent-filter>
-        <action android:name="android.intent.action.VIEW" />
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-        <data android:scheme="ojjuda" android:host="doori-location" android:path="/share" />
-      </intent-filter>
-    </activity>
-    <service android:name="kr.ojjuda.agit.location.LocationSharingService" android:exported="false"
-        android:foregroundServiceType="location" android:stopWithTask="false" />
-    <receiver android:name="kr.ojjuda.agit.location.LocationSharingWakeReceiver" android:exported="false" />
 '''
 
 
@@ -188,12 +172,15 @@ def flavor_manifest(app, initial=None):
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
 {metadata()}
     </activity-alias>''')
+    activity_options = ('android:theme="@android:style/Theme.Material.Light.NoActionBar" '
+                        'android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" '
+                        'android:windowSoftInputMode="adjustResize" ' if app == 'agit' else '')
     return '''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
-  <application android:name="${applicationId}.Application" android:allowBackup="true"
+  <application android:name="${applicationId}.Application" android:allowBackup="''' + ('false' if app == 'agit' else 'true') + '''"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_''' + initial + '''" android:label="@string/appName"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"
@@ -208,7 +195,7 @@ def flavor_manifest(app, initial=None):
     </activity>
     <!-- Keep the old actual activity enabled for existing explicit/deep-link intents. -->
     <activity android:name="${applicationId}.LauncherActivity" android:exported="true"
-        android:alwaysRetainTaskState="true" android:label="@string/launcherName">
+        ''' + activity_options + '''android:alwaysRetainTaskState="true" android:label="@string/launcherName">
 ''' + metadata() + '''
 ''' + app_links_filters(app) + '''
     </activity>

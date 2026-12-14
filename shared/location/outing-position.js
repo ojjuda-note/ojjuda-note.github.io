@@ -4,7 +4,16 @@
   if(surface.OjjudaOutingPosition)return;
   let ready=null,subscription=null,unsubscribe=null,identity=null,away=false,permission=null;
   const listeners=new Set(),pending=new Set();
+  function insideAgitTab(){
+    try{
+      const parent=surface.parent,frame=surface.frameElement;
+      return !!frame&&parent===surface.top&&parent.location.origin===surface.location.origin&&
+        surface.location.pathname==='/doori/'&&parent.document.getElementById('world-together-tab')===frame&&
+        parent.document.documentElement.classList.contains('world-together-open')&&frame.clientWidth>0&&frame.clientHeight>0;
+    }catch{return false;}
+  }
   function authHost(){
+    if(insideAgitTab()&&surface.parent.OjjudaGetClient)return surface.parent;
     if(surface.OjjudaGetClient)return surface;
     try{
       const parent=surface.parent;
@@ -13,6 +22,7 @@
     return surface;
   }
   function hasContext(){
+    if(nativeApp())return true;
     if(authHost().OjjudaGetClient)return true;
     try{
       for(let i=0;i<surface.localStorage.length;i++)
@@ -75,8 +85,12 @@
   function androidVersion(){
     try{
       const value=surface.sessionStorage.getItem('ojjuda:agit:settings-link');
-      return value==='2'?2:value==='1'?1:0;
+      return value==='3'?3:value==='2'?2:value==='1'?1:0;
     }catch{return 0;}
+  }
+  function nativeApp(){return androidVersion()===3;}
+  function isMeasuring(){
+    try{return nativeApp()&&surface.top.OjjudaAgitDevice?.measuring(surface);}catch{return false;}
   }
   function sensor(){
     // Android resolves delegation against the requesting document URL.
@@ -91,7 +105,12 @@
     }catch{}
     return surface.navigator.geolocation;
   }
-  function directoryFix(signal,authorize,progress){
+  function androidMap(){
+    return surface.location?.pathname==='/doori/'&&/; wv\)/.test(surface.navigator?.userAgent||'');
+  }
+  // Android WebView can keep window focus during the system permission sheet.
+  // Use a single cancellable high-accuracy request with time for the first prompt.
+  function directoryFix(signal,authorize,progress,firstGrant=false){
     const geo=sensor();
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
     return new Promise((resolve,reject)=>{
@@ -126,6 +145,7 @@
         if(done)return;
         if(error?.code===1||error?.name==='SecurityError'||error?.name==='NotAllowedError'){finish(failure('denied'));return;}
         if(reason!=='inaccurate')reason=error?.code===3?'timeout':'unavailable';
+        if(firstGrant){finish();return;}
         if(!precise)improve();
       }
       async function improve(){
@@ -135,8 +155,9 @@
         try{await authorize(true);}catch(error){finish(error);return;}
         if(done)return;
         progress?.(best?'대략적인 위치를 받았어요. 오차를 줄이고 있어요.':'정밀 위치를 확인하고 있어요.');
-        deadline=setTimeout(()=>finish(),12000);
-        const options={enableHighAccuracy:true,timeout:12000,maximumAge:0};
+        const timeout=firstGrant?75000:12000;
+        deadline=setTimeout(()=>finish(),timeout);
+        const options={enableHighAccuracy:true,timeout,maximumAge:0};
         try{
           if(typeof geo.watchPosition==='function'&&typeof geo.clearWatch==='function'){
             watch=geo.watchPosition(receive,failed,options);
@@ -148,13 +169,16 @@
       signal.addEventListener('abort',cancel,{once:true});
       progress?.('내 위치를 확인하고 있어요.');
       // Keep the network provider alive while GPS starts on slow devices.
+      if(firstGrant){void improve();return;}
       slow=setTimeout(improve,1800);
       try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:0});}
       catch(error){failed(error);}
     });
   }
-  async function measure(controller,interactive,force,onProgress){
+  async function measure(controller,interactive,force,onProgress,feature){
     const signal=controller.signal;
+    const native=nativeApp();
+    if(native&&!interactive)throw failure('prompt');
     function check(){
       if(signal.aborted)throw signal.reason;
       if(away||surface.document.hidden)throw failure('cancelled');
@@ -176,7 +200,7 @@
     // Only an explicit restaurant tap can offer browser permission recovery.
     // Resolve the member, guardian restrictions and app switch before offering it.
     const recoverable=interactive&&surface.OjjudaLocation?.app==='restaurants';
-    const [{db,result},status]=await Promise.all([session,watchPermission(recoverable)]);
+    const [{db,result},status]=await Promise.all([session,native?null:watchPermission(recoverable)]);
     const service=surface.OjjudaLocation;
     check();
     if(!service)throw failure('unavailable');
@@ -210,7 +234,7 @@
     }
     check();
     const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
-    let fix,retried=false;
+    let fix,retried=false,usingTabPermission=false;
     async function localFix(){
       // Automatic retry remains low power and requires existing permission.
       check();
@@ -246,7 +270,28 @@
       };
       await authorize(false);
       retried=true;
-      try{fix=await directoryFix(signal,authorize,onProgress);}
+      try{
+        if(native){
+          const bridge=surface.top.OjjudaAgitDevice;
+          const scope=service.app==='doori'&&feature==='planner'?'planner':service.app;
+          try{
+            if(!bridge)throw failure('connection');
+            fix=await bridge.read(surface,scope,signal);
+          }catch(error){
+            // Some Play providers do not establish a messaging channel.
+            // Never open a browser, prompt twice, or retry an Android refusal.
+            if(error?.code!=='connection'||scope!=='doori'||!insideAgitTab())throw error;
+            check();
+            const permission=await watchPermission(true);
+            if(permission?.state!=='granted')throw error;
+            usingTabPermission=true;
+            fix=await directoryFix(signal,async retry=>{
+              await authorize(retry);
+              if(!insideAgitTab()||permission.state!=='granted')throw failure('cancelled');
+            },onProgress);
+          }
+        }else fix=await directoryFix(signal,authorize,onProgress,androidMap()&&status?.state!=='granted');
+      }
       catch(error){
         if(error?.code==='denied'&&recoverable&&!signal.aborted)error.canRequest=true;
         throw error;
@@ -267,22 +312,23 @@
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
-    const latestPermission=reuse?status:await watchPermission();
+    if(usingTabPermission&&!insideAgitTab())throw failure('cancelled');
+    const latestPermission=usingTabPermission?await watchPermission():native||reuse?status:await watchPermission();
     check();
     if(latestPermission?.state==='denied')throw failure('denied');
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
     return {coords:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy},timestamp:fix.capturedAt};
   }
-  async function read({signal,interactive=false,force=false,onProgress}={}){
+  async function read({signal,interactive=false,force=false,onProgress,feature}={}){
     if(signal?.aborted||away||surface.document.hidden)throw failure('cancelled');
     if(!hasContext())throw failure('account');
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
+    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?(androidMap()?85000:20000):12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
-      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined),new Promise((_,reject)=>{
+      return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined,feature),new Promise((_,reject)=>{
         controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true});
       })]);
     }catch(error){
@@ -294,7 +340,7 @@
     }
   }
   function subscribe(callback){listeners.add(callback);return()=>listeners.delete(callback);}
-  surface.document.addEventListener('visibilitychange',()=>{if(surface.document.hidden)invalidate('hidden');});
+  surface.document.addEventListener('visibilitychange',()=>{if(surface.document.hidden&&!isMeasuring())invalidate('hidden');});
   surface.addEventListener('pagehide',()=>{
     away=true;invalidate('hidden');unsubscribe?.();unsubscribe=null;
     permission?.removeEventListener?.('change',permissionChanged);permission=null;
@@ -303,9 +349,10 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
+    if(code==='connection')return '아지트에 연결하지 못했어요. 앱을 다시 열어 주세요.';
     if(code==='denied'||code===1){
       if(androidVersion()===1)return '현재 아지트에서 위치 요청을 완료하지 못했어요. 앱을 업데이트해 주세요.';
-      if(androidVersion()===2)return '아지트의 위치 권한을 확인해 주세요.';
+      if(androidVersion()>=2)return '아지트의 위치 권한을 확인해 주세요.';
     }
     return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
@@ -360,10 +407,10 @@
     container.querySelector('[data-phone-location]')?.remove();
     const version=androidVersion();
     const denied=error?.code==='denied'||error?.code===1;
-    if(!version||(denied?version!==2:!['timeout','unavailable',2,3].includes(error?.code)))return;
+    if(!version||(denied?version<2:!['timeout','unavailable',2,3].includes(error?.code)))return;
     const link=surface.document.createElement('a');
     link.dataset.phoneLocation='1';
-    link.textContent=version===2?'아지트 위치 설정':'휴대폰 위치 켜기';
+    link.textContent=version>=2?'아지트 위치 설정':'휴대폰 위치 켜기';
     link.href='intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
     link.addEventListener('click',()=>{
       let left=false;
@@ -384,5 +431,5 @@
     },{once:true});
     container.append(link);
   }
-  surface.OjjudaOutingPosition=Object.freeze({androidVersion,settingsLink,nearest,device,read,hasContext,subscribe,message});
+  surface.OjjudaOutingPosition=Object.freeze({androidVersion,nativeApp,isMeasuring,settingsLink,nearest,device,read,hasContext,subscribe,message});
 })(typeof window==='undefined'?globalThis:window);

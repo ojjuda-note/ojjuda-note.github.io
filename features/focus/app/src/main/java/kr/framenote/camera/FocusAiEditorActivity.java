@@ -11,6 +11,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class FocusAiEditorActivity extends Activity {
+    private final SystemBackGuard backGuard=new SystemBackGuard();
     private static final int PICK_FIRST=813,PICK_SECOND=812;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -336,6 +337,7 @@ public final class FocusAiEditorActivity extends Activity {
         compareButton.setSelected(originalVisible);
     }
     private void refresh(){
+        backGuard.update(this,saving);
         boolean idle=!busy&&!loading;
         boolean showPhoto=!op.secondImage||result!=null||expanded&&paintMode()&&inputsReady()&&original!=null;
         picture.setVisibility(showPhoto?View.VISIBLE:View.GONE);
@@ -541,5 +543,5 @@ public final class FocusAiEditorActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);
         ArrayList<String> ids=new ArrayList<>();for(Uri uri:inputs)ids.add(uri.toString());
         b.putStringArrayList("inputs",ids);b.putBoolean("expanded",expanded);b.putString("tool",op.id);b.putString("scope",scope);b.putInt("amount",amount);b.putParcelable("reference",reference);}
-    @Override protected void onDestroy(){closed=true;main.removeCallbacks(previewAfterAdjustment);worker.shutdownNow();if(photoPair!=null)photoPair.close();if(frame!=null)frame.photos(null,null);if(original!=null)original.recycle();if(result!=null)result.recycle();super.onDestroy();}
+    @Override protected void onDestroy(){backGuard.clear();closed=true;main.removeCallbacks(previewAfterAdjustment);worker.shutdownNow();if(photoPair!=null)photoPair.close();if(frame!=null)frame.photos(null,null);if(original!=null)original.recycle();if(result!=null)result.recycle();super.onDestroy();}
 }

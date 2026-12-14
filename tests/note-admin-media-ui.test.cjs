@@ -61,7 +61,8 @@ function fixture(t, options = {}) {
       calls.push({name,args:JSON.parse(JSON.stringify(args))});
       if (name === 'is_note_moderator') return {data:state.allowed};
       if (name === 'admin_cards') return {data:state.cards.map(row => ({...row,hidden:args.p_state==='hidden'}))};
-      if (name === 'admin_risk_cards') return {data:[]};
+      if (name === 'admin_risk_cards') return {data:options.riskCards || []};
+      if (name === 'admin_card_authors') return options.authors || {data:[]};
       if (name === 'admin_risk_passed_ids') return {data:[]};
       if (name === 'admin_archived_cards') return {data:state.archive};
       if (name === 'admin_archived_thread') return {data:state.thread};
@@ -241,6 +242,7 @@ test('video signing failure has an explicit retry and never falls back to an uns
 test('a non-administrator cannot reach media metadata or storage signing', async t => {
   const f=await mounted(t,{allowed:false});
   assert.equal(f.calls.some(call=>call.name==='admin_card_media_paths'),false);
+  assert.equal(f.calls.some(call=>call.name==='admin_card_authors'),false);
   assert.equal(f.signatures.length,0);
   assert.equal(f.qa('.na-card-media').length,0);
 });
@@ -257,4 +259,31 @@ test('late video signing after unmount cannot reopen or restore a player URL', a
   f.api.unmount();release();await settle();
   assert.equal(f.qa('.na-media-dialog[open]').length,0);
   assert.equal(f.qa('video[src]').length,0);
+});
+
+test('moderators see author names by card ID in normal and risk lists', async t => {
+  const kinds = ['member','member','guest','withdrawn','auto','member'];
+  const cards = kinds.map((kind,i) => card(i+1, {
+    kind:i===1?'comment':'memo', author_id:['guest','withdrawn'].includes(kind)?null:id(i+20)
+  }));
+  const authors = {data:kinds.map((author_kind,i) => ({
+    card_id:id(i+1), author_kind, nickname:i===0?'하늘':i===1?'<b>답글</b>':null
+  })).reverse()};
+  for (const tab of ['cards','risk']) {
+    const f = await mounted(t,{cards,authors,tab,riskCards:cards});
+    const requests = f.calls.filter(c=>c.name==='admin_card_authors');
+    assert.deepEqual(requests.map(c=>c.args.p_card_ids),[cards.map(c=>c.id)]);
+    assert.deepEqual(f.qa('article .na-reason').map(n=>n.textContent),
+      ['하늘','<b>답글</b>','비회원','탈퇴한 이용자','자동 게시','이용자 10000000'].map(name=>'작성자: '+name));
+    assert.equal(f.q('.na-reason b'),null);
+    f.signOut();
+    assert.ok(!f.host.textContent.includes('하늘'));
+  }
+});
+
+test('failed author lookup preserves moderation and shows a fallback', async t => {
+  const f = await mounted(t,{authors:{error:{message:'offline'}}});
+  assert.match(f.host.textContent,/작성자 정보를 불러오지 못해/);
+  assert.equal(f.q('article .na-reason').textContent,'작성자: 이용자 10000000');
+  assert.ok(f.button('숨김'));
 });

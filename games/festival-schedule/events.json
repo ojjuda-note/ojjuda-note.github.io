@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -9406,17 +9406,16 @@
       "city": "연수구",
       "venue": "연수구청 한마음광장",
       "address": "인천 연수구 원인재로 115",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.409493814977,
+      "lng": 126.678337878586,
+      "geoApprox": true,
       "summary": "연수구청 한마음광장에서 크리스마스트리와 포토존을 전시합니다.",
       "scheduleNote": "2026년 11월 26일~2027년 1월 15일 상시 전시. 조명 점등 매일 17:00~22:00. 11월 26일 17:30 점등식은 종료된 별도 행사.",
       "priceNote": "무료",
       "accessNote": "현장 상황에 따라 운영 일정 변경 가능. 영종·운서 행사와 별개입니다.",
       "sourceUrl": "https://www.ysfac.or.kr/user/cultural/events_view.php?search=YToxOntzOjEwOiJldmVudF9jb2RlIjtzOjk6IjAwMjAwMjAwNCI7fQ%3D%3D&sq=417",
       "sourceName": "연수문화재단·연수구",
-      "sourceCheckedAt": "2026-11-28",
+      "sourceCheckedAt": "2026-12-15",
       "tags": [
         "겨울축제",
         "크리스마스",
@@ -9425,7 +9424,8 @@
       ],
       "status": "scheduled",
       "verificationSources": [
-        "https://itour.incheon.go.kr/tourinfo/ntbd/detail.do?bbsNo=56350"
+        "https://itour.incheon.go.kr/tourinfo/ntbd/detail.do?bbsNo=56350",
+        "https://www.yeonsu.go.kr/main/yeonsu/office/location.asp"
       ]
     },
     {
@@ -18732,7 +18732,7 @@
       "priceNote": "무료(개별 체험·판매품 비용은 공식 안내 확인).",
       "sourceName": "함평축제관광재단 공식 축제개요",
       "sourceUrl": "https://www.hpftf.or.kr/contentsView.do?pageId=www259",
-      "sourceCheckedAt": "2026-11-25",
+      "sourceCheckedAt": "2026-12-15",
       "verificationSources": [
         "https://www.hpftf.or.kr/boardView.do?boardId=BD0006&movePage=1&pageId=www16&searchCtgry=4&seq=7274660",
         "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=2&pSeq=12970",
@@ -25465,10 +25465,10 @@
       "lat": 37.5716228232824,
       "lng": 126.976787992565,
       "geoApprox": true,
-      "sourceCheckedAt": "2026-12-01",
+      "sourceCheckedAt": "2026-12-15",
       "status": "scheduled",
       "summary": "서울시 주관 야간 미디어아트 행사로 광화문 미디어파사드, 시민 참여 프로그램과 새해 카운트다운을 선보입니다.",
-      "scheduleNote": "서울시 펀서울 기준 17:30~22:00. 상세 프로그램별 시간은 공식 안내 확인.",
+      "scheduleNote": "18:00~23:00. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
       "priceNote": "공식 안내 확인",
       "accessNote": "세부 프로그램과 관람 조건은 공식 안내 확인.",
       "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=372",
@@ -25829,25 +25829,30 @@
       "region": "대전",
       "city": "유성구",
       "venue": "대학로 및 유성온천공원 일원",
-      "address": "",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "address": "대전 유성구 봉명동 574 (유성온천공원)",
+      "lat": 36.355178,
+      "lng": 127.344613,
+      "geoApprox": true,
       "summary": "유성온천공원과 대학로의 겨울 경관조명 및 크리스마스 트리를 감상하는 행사입니다.",
-      "scheduleNote": "11/30 17:30 스승의 공원 LED큐브 앞 트리 점등식. 일별 점등시간은 공식 안내 확인.",
+      "scheduleNote": "유림공원 크리스마스 축제는 12월 6일 종료됐습니다. 빛의 거리는 1월 31일까지 운영합니다. 방문 전 점등 시간을 확인하세요.",
       "priceNote": "공식 안내 확인.",
-      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceName": "한국관광공사(유성구·유성문화원 제공)",
       "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=eaa0bbc4-9ee9-4d02-aa97-47cf64b4d923",
-      "sourceCheckedAt": "2026-12-13",
+      "sourceCheckedAt": "2026-12-15",
       "status": "scheduled",
       "tags": [
         "빛축제",
         "크리스마스",
-        "유성온천"
+        "유성온천",
+        "유성 크리스마스 축제",
+        "유성온천 크리스마스 축제",
+        "겨울 빛의 거리",
+        "온천로 경관조명"
       ],
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=eaa0bbc4-9ee9-4d02-aa97-47cf64b4d923"
+        "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+        "https://www.yuseong.go.kr/tour/sub01_02.do",
+        "https://daejeonzine.com/7443"
       ]
     },
     {
@@ -28247,6 +28252,246 @@
       ]
     },
     {
+      "id": "daejeon-hanbit-christmas-2026",
+      "title": "메리 한빛 크리스마스",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "region": "대전",
+      "city": "유성구",
+      "venue": "엑스포과학공원 한빛탑 광장",
+      "address": "대전 유성구 도룡동 3-1 (한빛탑)",
+      "lat": 36.3766583,
+      "lng": 127.3880472,
+      "geoApprox": true,
+      "summary": "캐럴 공연과 수공예 마켓, 크리스마스 소품 만들기를 즐길 수 있습니다.",
+      "scheduleNote": "17:30~21:00. 방문 전 공식 일정을 확인하세요.",
+      "priceNote": "공식 안내 확인.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "성탄절",
+        "한빛탑 크리스마스",
+        "크리스마스 마켓",
+        "겨울축제"
+      ],
+      "verificationSources": [
+        "https://www.daejeontourism.com/kor/board.do?bbsIdx=13528&menuIdx=606"
+      ]
+    },
+    {
+      "id": "daejeon-city-hall-tree-2026",
+      "title": "대전시청 남문광장 성탄트리",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-11-27",
+      "end": "2027-01-30",
+      "region": "대전",
+      "city": "서구",
+      "venue": "대전시청 남문광장",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "샤크존 맞은편 광장에 18m 트리와 산타·하트 포토존이 있습니다.",
+      "scheduleNote": "점등 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스트리",
+        "겨울 조명",
+        "성탄절"
+      ]
+    },
+    {
+      "id": "daejeon-saemmeori-tree-2026",
+      "title": "2026 샘머리공원 크리스마스트리",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-11-20",
+      "end": "2027-01-03",
+      "region": "대전",
+      "city": "서구",
+      "venue": "샘머리공원 중앙 잔디광장",
+      "address": "대전 서구 둔산동 1379 (샘머리공원)",
+      "lat": 36.35603899,
+      "lng": 127.3839261,
+      "geoApprox": true,
+      "summary": "잔디광장에 대형 트리와 산타, 루돌프 조명이 켜집니다.",
+      "scheduleNote": "점등 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "성탄절",
+        "겨울 조명",
+        "포토존"
+      ],
+      "verificationSources": [
+        "https://kor.clubrichtour.co.kr/bbs/board.php?bo_table=public_cty_park_info&wr_id=9632"
+      ]
+    },
+    {
+      "id": "daejeon-expo-skating-2026",
+      "title": "엑스포 시민광장 꿈돌이 야외스케이트장",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2027-01-31",
+      "region": "대전",
+      "city": "서구",
+      "venue": "엑스포시민광장",
+      "address": "대전 서구 둔산대로 169",
+      "lat": 36.36646902,
+      "lng": 127.3880173,
+      "geoApprox": true,
+      "summary": "스케이트와 얼음썰매, 눈썰매를 즐길 수 있습니다.",
+      "scheduleNote": "매주 월요일 휴무. 화~목 10:00~18:30, 금~일 10:00~20:00. 네이버 예매 또는 현장 구매.",
+      "priceNote": "입장·장비 대여 1시간 2,000원.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "아이스링크",
+        "겨울",
+        "가족",
+        "썰매장"
+      ],
+      "verificationSources": [
+        "https://qae.purpleo.kr/article/14981"
+      ]
+    },
+    {
+      "id": "daejeon-scrooge-carol-2026",
+      "title": "스크루지 아저씨의 크리스마스 캐럴",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "region": "대전",
+      "city": "서구",
+      "venue": "평송청소년문화센터 어울림홀",
+      "address": "대전 서구 둔산대로 201",
+      "lat": 36.36592,
+      "lng": 127.39186,
+      "geoApprox": true,
+      "summary": "크리스마스이브에 유령을 만난 스크루지의 이야기를 담은 어린이 뮤지컬입니다.",
+      "scheduleNote": "13:00, 15:00, 17:00.",
+      "priceNote": "40,000원.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스 캐롤",
+        "가족 공연"
+      ],
+      "verificationSources": [
+        "https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=2525",
+        "https://mapcarta.com/W32660188"
+      ]
+    },
+    {
+      "id": "daejeon-painters-2026",
+      "title": "가족 퍼포먼스 〈페인터즈〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "region": "대전",
+      "city": "서구",
+      "venue": "대전시립연정국악원 큰마당",
+      "address": "대전 서구 둔산대로 181",
+      "lat": 36.36633,
+      "lng": 127.38937,
+      "geoApprox": true,
+      "summary": "배우들이 무대에서 그림을 완성하는 미디어 아트 공연입니다.",
+      "scheduleNote": "14:00, 17:00.",
+      "priceNote": "20,000~30,000원.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "라이브 드로잉",
+        "가족 공연"
+      ],
+      "verificationSources": [
+        "https://mapcarta.com/ko/W460493682"
+      ]
+    },
+    {
+      "id": "daejeon-winter-gugak-2026",
+      "title": "대전시립연정국악단 송년음악회 〈겨울樂 콘서트〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-18",
+      "end": "2026-12-18",
+      "region": "대전",
+      "city": "서구",
+      "venue": "대전시립연정국악원 큰마당",
+      "address": "대전 서구 둔산대로 181",
+      "lat": 36.36633,
+      "lng": 127.38937,
+      "geoApprox": true,
+      "summary": "국악관현악과 재즈, 대중가요를 함께 듣는 연말 공연입니다.",
+      "scheduleNote": "19:30.",
+      "priceNote": "10,000~30,000원.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "겨울락 콘서트",
+        "겨울악 콘서트",
+        "송년 공연"
+      ],
+      "verificationSources": [
+        "https://mapcarta.com/ko/W460493682"
+      ]
+    },
+    {
+      "id": "daejeon-hidden-puzzle-2026",
+      "title": "코미디 추리극 〈히든퍼즐〉",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-10-29",
+      "end": "2026-12-27",
+      "region": "대전",
+      "city": "중구",
+      "venue": "런던스테이지",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "보석 도난 사건의 단서를 관객이 직접 찾아가는 추리극입니다.",
+      "scheduleNote": "매주 화요일 휴관. 평일 19:30, 주말 14:00, 17:00.",
+      "priceNote": "25,000~40,000원.",
+      "sourceName": "대전광역시 월간 대전이즈유 2026년 12월호",
+      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5934",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "연극",
+        "관객 참여"
+      ],
+      "verificationSources": [
+        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=405137"
+      ]
+    },
+    {
       "id": "ddp-winter-sleeping-contest-20261220",
       "title": "2026 서울윈터페스티벌 겨울잠자기대회",
       "start": "2026-12-20",
@@ -28554,64 +28799,6 @@
       ]
     },
     {
-      "id": "daejeon-city-hall-christmas-tree-2026",
-      "title": "대전시청 남문광장 대형 성탄트리",
-      "start": "2026-11-27",
-      "end": "2027-01-30",
-      "section": "festival",
-      "category": "local",
-      "region": "대전",
-      "city": "서구",
-      "venue": "대전시청 남문광장",
-      "address": "대전 서구 둔산로 100",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "summary": "높이 18m·폭 8m 규모의 대형 성탄트리와 연말 포토존을 조성한 겨울 야간 경관 행사.",
-      "scheduleNote": "2026.11.27~2027.1.30. 점등 시간은 공식 안내 확인.",
-      "priceNote": "공식 안내 확인.",
-      "accessNote": "야외 광장 행사로 현장 통제 및 운영 안내 확인.",
-      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5932&pageIndex=1",
-      "sourceName": "대전광역시",
-      "sourceCheckedAt": "2026-12-13",
-      "status": "scheduled",
-      "tags": [
-        "크리스마스",
-        "성탄트리",
-        "대전시청"
-      ]
-    },
-    {
-      "id": "daejeon-saemori-park-christmas-tree-2026",
-      "title": "샘머리공원 크리스마스 트리·겨울 경관조명",
-      "start": "2026-11-20",
-      "end": "2027-01-03",
-      "section": "festival",
-      "category": "local",
-      "region": "대전",
-      "city": "서구",
-      "venue": "샘머리공원 중앙 잔디광장",
-      "address": "대전 서구 둔산북로 85",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "summary": "대형 크리스마스트리와 겨울 경관조명을 설치한 야외 시즌 행사.",
-      "scheduleNote": "2026.11.20~2027.1.3. 점등 시간은 공식 안내 확인.",
-      "priceNote": "공식 안내 확인.",
-      "accessNote": "야외 공원 행사로 현장 상황 확인.",
-      "sourceUrl": "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5932&pageIndex=1",
-      "sourceName": "대전광역시",
-      "sourceCheckedAt": "2026-12-13",
-      "status": "scheduled",
-      "tags": [
-        "크리스마스",
-        "성탄트리",
-        "샘머리공원"
-      ]
-    },
-    {
       "id": "daejeon-shinsegae-holiday-market-2026",
       "title": "대전신세계 Art & Science 홀리데이 마켓",
       "start": "2026-11-13",
@@ -28785,6 +28972,222 @@
         "겨울",
         "스케이트",
         "서울광장"
+      ]
+    },
+    {
+      "id": "gwangju-acc-winter-festa-2026",
+      "title": "ACC 윈터 페스타",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-27",
+      "region": "광주",
+      "city": "동구",
+      "venue": "국립아시아문화전당 아시아문화광장",
+      "address": "광주 동구 문화전당로 38",
+      "lat": 35.146563,
+      "lng": 126.920654,
+      "geoApprox": true,
+      "summary": "겨울 빛 장식과 크리스마스 트리를 즐기는 야외 행사입니다.",
+      "scheduleNote": "17:00~21:00. 행사장 대표 시설 좌표이며 정확한 입구는 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "무료",
+      "accessNote": "전 연령, 자유 관람",
+      "sourceName": "국립아시아문화전당",
+      "sourceUrl": "https://www.acc.go.kr/main/event.do?PID=060107&action=Read&bnkey=EM_0000010398",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "빛축제"
+      ],
+      "verificationSources": [
+        "https://www.acc.go.kr/main/contents.do?PID=060102"
+      ]
+    },
+    {
+      "id": "seoul-secret-christmas-station-2026",
+      "title": "비밀의 성탄역 2026",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "region": "서울",
+      "city": "중구",
+      "venue": "문화역서울284 본관·RTO",
+      "address": "서울 중구 통일로 1",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "크리스마스 마켓과 문화 프로그램을 만나는 행사입니다.",
+      "scheduleNote": "18~19일 본관 12:00~18:00, RTO 11:00~18:00; 20일 본관 12:00~17:00, RTO 11:00~17:00. 입장 마감 종료 10분 전. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "무료",
+      "accessNote": "세부 프로그램별 운영 안내 확인",
+      "sourceName": "문화역서울284",
+      "sourceUrl": "https://www.seoul284.org/program/view/category/320/state/5/menu/332?idx=381",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "마켓"
+      ],
+      "verificationSources": [
+        "https://www.seoul284.org/cms/content/view/250"
+      ]
+    },
+    {
+      "id": "seoul-merry-trotmas-20261224",
+      "title": "2026 토탈셋 패밀리 콘서트 Merry TROT-mas!",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-12-24",
+      "end": "2026-12-24",
+      "region": "서울",
+      "city": "강서구",
+      "venue": "KBS 아레나",
+      "address": "서울 강서구 공항대로 376",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "크리스마스 트로트 패밀리 콘서트입니다.",
+      "scheduleNote": "18:00, 약 150분. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "VIP 220,000원, R 165,000원, S 154,000원",
+      "accessNote": "7세 이상, 예매 및 입장 안내 확인",
+      "sourceName": "티켓링크 공식 예매 공지",
+      "sourceUrl": "https://www.ticketlink.co.kr/help/notice/66388",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "트로트",
+        "콘서트",
+        "크리스마스"
+      ],
+      "verificationSources": [
+        "https://www.ticketlink.co.kr/product/66832"
+      ]
+    },
+    {
+      "id": "incheon-hero-rock-festival-2026",
+      "title": "2026 HERO ROCK FESTIVAL - INCHEON",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
+      "region": "인천",
+      "city": "연수구",
+      "venue": "송도컨벤시아",
+      "address": "인천 연수구 센트럴로 123",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "국내외 록 음악 공연을 즐기는 음악 페스티벌입니다.",
+      "scheduleNote": "각일 10:30. 출연진 및 최종 시간표는 공식 안내 확인. 터치드 출연 취소 공지 있음. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "1일권 77,000원, 2일권 119,000원, 3일권 129,000원",
+      "accessNote": "전체관람가, 멜론티켓 앱 모바일티켓으로만 입장",
+      "sourceName": "멜론티켓·주최사 공식 예매 안내",
+      "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214275",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "록",
+        "음악축제"
+      ],
+      "verificationSources": [
+        "https://litt.ly/herorock"
+      ]
+    },
+    {
+      "id": "cheongju-cheoldanggan-carol-festa-20261224",
+      "title": "2026 철당간 크리스마스 캐럴 페스타",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-24",
+      "end": "2026-12-24",
+      "region": "충북",
+      "city": "청주시",
+      "venue": "충북도청 다목적관·성안길 용두사지 철당간 일원",
+      "address": "충북 청주시 상당구",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "낭독극과 캐럴 합창 등 크리스마스 공연이 열립니다.",
+      "scheduleNote": "1부 충북도청 다목적관 16:00~17:00, 2부 철당간 일원 18:30~19:30. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "무료",
+      "accessNote": "1부 어린이 동반 가족 선착순 사전신청, 2부 별도 사전모집 없음",
+      "sourceName": "충북문화재단",
+      "sourceUrl": "https://www.cbfc.or.kr/home/sub.php?menukey=6445&mod=view&no=2538350",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "캐럴",
+        "공연"
+      ],
+      "verificationSources": []
+    },
+    {
+      "id": "daegu-hyundai-hivemoire-2026",
+      "title": "Hivémoire: 도시의 크리스마스 기억법",
+      "category": "local",
+      "section": "performance",
+      "start": "2026-11-12",
+      "end": "2026-12-31",
+      "region": "대구",
+      "city": "중구",
+      "venue": "더현대 대구 9층 그린하우스",
+      "address": "대구 중구 달구벌대로 2077",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "빛과 음악, 회화를 활용한 크리스마스 미디어아트 전시입니다.",
+      "scheduleNote": "관람 시간 및 휴점일은 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "더현대 대구 인스타그램 팔로우 또는 카카오톡 채널 추가 고객 대상, 대기 발생 가능",
+      "sourceName": "현대백화점 더현대 대구",
+      "sourceUrl": "https://www.ehyundai.com/mobile/dm.do?BS=Y&d=D4602610463774",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "미디어아트",
+        "크리스마스"
+      ],
+      "verificationSources": [
+        "https://ehyundai.com/newPortal/DP/WC/WC000000_V.do?branchCd=B00146000"
+      ]
+    },
+    {
+      "id": "cheongju-hyundai-christmas-village-2026",
+      "title": "현대백화점 충청점 크리스마스 빌리지 PHOTO EVENT",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-10-30",
+      "end": "2026-12-30",
+      "region": "충북",
+      "city": "청주시",
+      "venue": "현대백화점 충청점 1층 오픈 스퀘어",
+      "address": "충북 청주시 흥덕구 직지대로 308",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "크리스마스 고양이 장식과 함께 사진을 찍는 시즌 포토 행사입니다.",
+      "scheduleNote": "운영시간 및 휴점일은 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "사진 응모는 공식 계정 팔로우 및 계정 태그·필수 해시태그 조건, 1인 1회",
+      "sourceName": "현대백화점 충청점",
+      "sourceUrl": "https://www.ehyundai.com/newPortal/SN/SN_0201000.do?branchCd=B00147000&evntCrdCd=E4702610513095",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "scheduled",
+      "tags": [
+        "크리스마스",
+        "포토존"
+      ],
+      "verificationSources": [
+        "https://www.ehyundai.com/newPortal/DP/WC/WC000000_V.do?branchCd=B00147000"
       ]
     }
   ]

@@ -3,6 +3,7 @@ select{font:inherit;color:inherit}
 .note-feature-message,.note-notice{margin:12px 0;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:13px;overflow-wrap:anywhere}
 .note-feature-message{color:var(--accent-ink)}
 .note-notice{border-left:4px solid var(--accent);white-space:pre-wrap}
+.note-notice .button{margin-top:8px;min-height:44px}
 .note-notice p{margin:0}.note-notice p+p{margin-top:7px}
 /* Compatibility for cached Park pages; the World shell owns the service notice. */
 .note-announcement{display:none!important}

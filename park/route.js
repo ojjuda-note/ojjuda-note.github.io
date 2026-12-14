@@ -2,7 +2,7 @@
 (() => {
   const source = new URL(location.href);
   let hosted = false;
-  try { hosted = parent !== window && parent.location.origin === location.origin && parent.location.pathname === '/world.html'; } catch {}
+  try { hosted = parent !== window && parent.location.origin === location.origin && ['/world.html','/agit/app.html'].includes(parent.location.pathname); } catch {}
   // Direct Park and legacy iframes render without a second navigation.
   // Strip secret callback values from a copied URL without losing the page.
   if (source.pathname.startsWith('/park/')) {

@@ -11,7 +11,7 @@ export function client(){
   if(window.parent!==window && location.search.includes('embed=1')){
     try{
       const host=window.parent;
-      if(host.location.origin===location.origin && host.location.pathname==='/world.html' &&
+      if(host.location.origin===location.origin && ['/world.html','/agit/app.html'].includes(host.location.pathname) &&
          window.frameElement?.closest('dialog.agit-pajang-dialog') && host.OjjudaGetClient){
         return host.OjjudaGetClient();
       }
@@ -39,7 +39,7 @@ export async function call(action, data = {}) {
   if(result.error) throw Object.assign(new Error(result.error.message),{code:result.error.code});
   return result.data;
 }
-export function showGate(message,login = false) {
+export function showGate(message,login = false,{retry=false} = {}) {
   const gate=document.getElementById('gate');
   for(const id of ['welcome','station']){const area=document.getElementById(id);if(area)area.hidden=true;}
   gate.hidden=false;
@@ -59,6 +59,12 @@ export function showGate(message,login = false) {
       actions.append(link);
     }
     account.append(actions);gate.append(account);
+  }else if(retry){
+    const button=document.createElement('button');
+    button.type='button';button.className='pajang-retry';
+    button.textContent='다시 시도';
+    button.addEventListener('click',()=>location.reload());
+    gate.append(button);
   }else{
     const link=document.createElement('a');
     link.href='/features/pajang/';link.target='_top';link.textContent='파장 처음으로';
@@ -220,7 +226,7 @@ export async function requireMember(action='entry',onSession,onResult) {
     }else if((e.code==='42501' && ['sign_in_required','회원 로그인이 필요해요.'].includes(e.message)) || ['PGRST301','PGRST303'].includes(e.code)){
       showGate('로그인 정보를 다시 확인해 주세요.',true);
     }else{
-      showGate('회원 정보를 확인하지 못했어요. 잠시 후 다시 열어 주세요.');
+      showGate('회원 정보를 확인하지 못했어요.',false,{retry:true});
     }
   }
 }

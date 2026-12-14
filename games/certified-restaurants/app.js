@@ -1118,9 +1118,9 @@
     const androidApp=bridge?.androidVersion?.();
     message.textContent=androidApp===1
       ? '아지트를 업데이트한 뒤 다시 눌러 주세요.'
-      : androidApp===2 ? '아지트의 위치 권한과 휴대폰 위치 설정을 확인해 주세요.'
+      : androidApp>=2 ? '아지트의 위치 권한과 휴대폰 위치 설정을 확인해 주세요.'
       : '위치 권한을 확인한 뒤 다시 시도해 주세요.';
-    if(androidApp===2)bridge.settingsLink(dialog,{code:'denied'},resume);
+    if(androidApp>=2)bridge.settingsLink(dialog,{code:'denied'},resume);
     const retry=el('button','','다시 시도');
     retry.type='button';
     retry.addEventListener('click',resume);
@@ -1146,7 +1146,7 @@
     if (!permission || permission === locationPermission) return;
     locationPermission = permission;
     permission.addEventListener?.('change', () => {
-      if (permission !== locationPermission) return;
+      if (permission !== locationPermission || window.OjjudaOutingPosition?.nativeApp?.()) return;
       if (permission.state === 'granted') {
         resumeAccess?.();
         return;
@@ -1187,7 +1187,7 @@
     const force = interactive && (locationExpired || Boolean(state.position));
     const shared = window.OjjudaOutingPosition;
     if (!navigator.geolocation && !shared?.hasContext()) { nearbyListPending = false; if (interactive) setLocationStatus('위치를 사용할 수 없어요.'); return; }
-    if (!locationPermission && navigator.permissions?.query) {
+    if (!shared?.nativeApp?.() && !locationPermission && navigator.permissions?.query) {
       Promise.resolve().then(() => navigator.permissions.query({ name: 'geolocation' })).then(watchLocationPermission).catch(() => {});
     }
     const request = ++locationRequest;
@@ -1218,7 +1218,7 @@
     };
     const applyPosition = position => {
         if (settled || request !== locationRequest) return;
-        if (locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
+        if (!shared?.nativeApp?.() && locationPermission?.state === 'denied') { failed({ code: 1 }); return; }
         const point = { lat: position.coords?.latitude, lng: position.coords?.longitude, accuracy: position.coords?.accuracy, checkedAt: Number.isFinite(position.timestamp) ? position.timestamp : Date.now() };
         if (!Number.isFinite(point.lat) || Math.abs(point.lat) > 90 || !Number.isFinite(point.lng) || Math.abs(point.lng) > 180 || !hasRecentPosition(point)) { failed({ code: 2 }); return; }
         settled = true; directLocationRequest = false;
@@ -1260,6 +1260,7 @@
     requestDevicePosition();
   }
   async function locateOnEntry() {
+    if (window.OjjudaOutingPosition?.nativeApp?.()) return;
     if (state.sort !== 'distance') return;
     const requestBeforeCheck = locationRequest;
     let permission = '';
@@ -1371,8 +1372,10 @@
   if (mobile.addEventListener) mobile.addEventListener('change', resize); else mobile.addListener(resize);
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { readSaved(); render(false); if ($('detail').open && state.selected) { const item = state.restaurants.find(r => r.id === state.selected); if (item) document.querySelectorAll('[data-save-id]').forEach(button => { if (button.dataset.saveId === item.id) updateSaveButton(button, item); }); } } });
   document.addEventListener('visibilitychange', () => {
+    if (window.OjjudaOutingPosition?.isMeasuring?.()) return;
     if (document.hidden) { locationRequest++; finishLocationRequest(); return; }
     if (accessDialog) {
+      if (window.OjjudaOutingPosition?.nativeApp?.()) return;
       // A system prompt or the browser's site settings may background the frame.
       const resume = resumeAccess;
       if (navigator.permissions?.query) navigator.permissions.query({name:'geolocation'}).then(status => {

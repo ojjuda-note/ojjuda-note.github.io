@@ -1,4 +1,4 @@
-import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261208-hangeul-zu1';
+import {call, client, sameMember, requireMember, showGate} from './member.mjs?v=20261214-access1';
 import {enhanceGuestGate} from './entry-design.mjs?v=20261129-public-paint1';
 import {interests} from './questions.mjs?v=20261120-question-copy1';
 import {textInputMaxLength} from '../../shared/content/text-length.mjs';
@@ -24,7 +24,7 @@ if (Object.hasOwn(destinations,next)) {
 let handoff;
 let program;
 let openProgram;
-const loadStation=()=>import('./load-station.mjs?v=20261205-member-age1');
+const loadStation=()=>import('./load-station.mjs?v=20261214-access1');
 let leaveEntry=()=>{};
 function enterMain(destination = main, savedStation) {
   if (window.top !== window) {
@@ -203,12 +203,19 @@ if (entry) {
       await start(await call('entry'));
     }
   }
-  catch { showGate('참여 정보를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'); }
+  catch { showGate('참여 정보를 불러오지 못했어요.',false,{retry:true}); }
 } else {
   enhanceGuestGate();
   // 비로그인 첫 화면: 지금 올라온 질문과 맛보기만 보여 준다. 회원 경로는 이 모듈을 받지 않는다.
   import('./public-landing.mjs?v=20261213-seven1')
     .then(({startPublicLanding}) => startPublicLanding())
-    .catch(() => {});
+    .catch(() => {
+      const start = document.querySelector('#gate > .pajang-invitation:not([data-pajang-notice]) [data-pajang-taste="now"]');
+      if (!start) return;
+      start.disabled = false;
+      start.removeAttribute('aria-busy');
+      start.querySelector('span').textContent = '질문 다시 불러오기';
+      start.addEventListener('click', () => location.reload(), { once: true });
+    });
 }
 

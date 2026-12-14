@@ -200,6 +200,8 @@ dialog .preferences,dialog input,dialog select{border-color:#c9c0d0}
 .service-banner:focus-visible{outline:3px solid #e2c7ff;outline-offset:2px}
 .birth-settings{margin:0 0 13px;border:1px solid #c4b5e243;background:#201e30;color:#f4f0fa}
 .birth-settings summary{color:inherit}
+#birth-edit-position:not(:empty){margin-top:12px}
+#birth-edit-position .birth-settings{margin:0}
 #birth-form{padding:0 15px 15px}
 #birth-form small{color:#d0c8dc}
 #birth-form .apply{display:block;margin:12px 0 0 auto;padding:8px 23px;min-height:44px;border-radius:10px}

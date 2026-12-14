@@ -59,3 +59,14 @@ test('returning members reconcile only their visits once, preserving other missi
   assert.deepEqual([...settings.agitHub.completed['2026-12-05']],['visit']);
   assert.equal(localStorage.length,1);assert.equal(localStorage.getItem('ojjuda:agit-app-visit:B:'+day),'1');
 });
+
+test('the visit mission names its destination and opens the outing tab with one tap',()=>{
+  assert.match(hub.markup({}, {}, day),/class="agit-quest-name">나들이</);
+  const src=read('world.html');
+  const tabs=[];
+  const context={sr:{tab:action=>tabs.push(action.tab)},isAgitMember:()=>true,
+    window:{OjjudaAgitHub:{visitTarget:()=>hub.visitTarget(day)}}};
+  vm.runInNewContext(src.slice(src.indexOf("sr['agit-visit']=function"),src.indexOf('function openAgitPuzzle(')),context);
+  context.sr['agit-visit']();
+  assert.deepEqual(tabs,['together']);
+});

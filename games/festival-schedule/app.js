@@ -696,6 +696,7 @@ function bindInteractions() {
     }
   });
   document.addEventListener('visibilitychange', () => {
+    if (window.OjjudaOutingPosition?.isMeasuring?.()) return;
     if (document.hidden) { locationEntryRequest++; cancelLocationRequest?.(false); return; }
     if (state.position && !hasRecentPosition(state.position)) clearPosition('위치 정보가 오래되었어요. 가까운 순으로 보려면 내 주변 찾기를 눌러 주세요.');
     if (!state.position && state.sort === 'distance' && !locating) void locateOnEntry();
@@ -812,6 +813,7 @@ function clearPosition(message) {
   if (message) setLocationFeedback(message, { fallback: true });
 }
 async function readLocationPermission() {
+  if (window.OjjudaOutingPosition?.nativeApp?.()) return '';
   if (locationPermission) return locationPermission.state;
   if (!navigator.permissions?.query) return '';
   try {
@@ -829,6 +831,7 @@ async function readLocationPermission() {
   } catch { return ''; }
 }
 async function locateOnEntry() {
+  if (window.OjjudaOutingPosition?.nativeApp?.()) return;
   if (document.hidden || state.sort !== 'distance' || locating) return;
   const request = ++locationEntryRequest;
   const permission = await readLocationPermission();

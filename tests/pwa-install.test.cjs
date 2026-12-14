@@ -237,15 +237,18 @@ test('a fresh browser offer can restore requested promotion but never a dismisse
   assert.equal(f.root.dataset.pwaInstalled, 'false');
 });
 
-test('World promotion starts hidden with its real styles and appears only after browser state is refreshed', async (t) => {
-  const f = await fixture(t);
+test('the World shell never inserts an install banner above the arcade', () => {
   const world = fs.readFileSync(path.join(__dirname, '..', 'world.html'), 'utf8');
-  const markup = world.match(/<section class="pwa-install-banner"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(markup, 'the test must use the actual World promotion markup');
+  assert.equal(world.includes('pwa-install-banner'), false);
+  assert.equal(world.includes('우리 모임의 파티룸을 홈 화면에'), false);
+});
+
+test('shared promotions respect the hidden attribute and installed display mode', async (t) => {
+  const f = await fixture(t);
+  f.banner().hidden = true;
   const style = f.document.createElement('style');
   style.textContent = fs.readFileSync(path.join(__dirname, '..', 'shared/pwa/pwa-install.css'), 'utf8');
   f.document.head.append(style);
-  f.document.getElementById('app').innerHTML = markup;
   assert.equal(f.window.getComputedStyle(f.banner()).display, 'none', 'no promotion flash before state is checked');
   f.window.OjjudaPWA.refresh();
   assert.equal(f.window.getComputedStyle(f.banner()).display, 'flex', 'a browser visitor still receives a styled promotion');
