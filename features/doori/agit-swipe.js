@@ -1,15 +1,19 @@
-// Keep map drags and form controls independent of hub swipes.
+// In Agit the parent owns the menu, tab history and swipes. A standalone
+// Android map Activity must stay on /doori/ to retain native location.
 (() => {
   'use strict';
-  const blocked = () => !!document.querySelector('dialog[open]');
-  window.OjjudaWorldNavigation?.installTabSwipes({
-    surfaceSelector:'main', zoneSelector:'header, .tools, .results',
-    currentTab:()=>'together', tabs:['arcade','together','my'],
-    changeTab(tab) {
-      const url = new URL('/world.html', location.href);
-      url.searchParams.set('tab',tab);
-      if (new URL(location.href).searchParams.get('play_store') === '1') url.searchParams.set('play_store','1');
-      location.assign(url.href);
+  const query=new URLSearchParams(location.search);
+  if(window!==window.top){
+    if(query.get('agit_tab')==='1'&&window.frameElement?.id==='world-together-tab'){
+      document.documentElement.classList.add('agit-map-panel');
+      window.frameElement.dispatchEvent(new Event('agit-map-ready'));
     }
-  }, blocked);
+    return;
+  }
+  if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent))return;
+  const target=new URL('/world.html?tab=together',location.href);
+  const kind=query.get('kind');
+  if(['food','event','date'].includes(kind))target.searchParams.set('kind',kind);
+  if(query.get('play_store')==='1')target.searchParams.set('play_store','1');
+  location.replace(target.href);
 })();

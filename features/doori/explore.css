@@ -95,3 +95,6 @@ details[open] .distance:after{transform:translateY(2px) rotate(225deg)}
   .surface{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:14px;margin:16px var(--gutter) 0;min-height:0;flex:1}
   .canvas,.results{margin:0;height:100%;min-height:0}.results{overflow-y:auto;scrollbar-gutter:stable}
 }
+
+html.agit-map-panel main>header.ojjuda-service-header{display:none!important}
+.agit-map-panel main{padding-top:0;padding-bottom:12px}
