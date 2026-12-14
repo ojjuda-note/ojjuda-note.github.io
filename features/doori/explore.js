@@ -98,15 +98,16 @@
     const label=p.driveName||p.name;
     const open=el('button',null,'photo-preview');
     open.type='button';
-    open.setAttribute('aria-label',label+' 사진 '+photos.length+'장 보기');
+    open.setAttribute('aria-label',label+' '+(p.photoLabel||'사진')+' '+photos.length+'장 보기');
     open.onclick=e=>{e.preventDefault();e.stopPropagation();showPhotos(label,photos);};
     function preview(index){
       const photo=photos[index];
+      if(!photo&&!p.driveId){open.remove();return;}
       if(!photo||(index&&p.driveId)){open.replaceChildren(el('span','사진 보기'));return;}
       const image=makePhoto(photo,true,()=>preview(index+1));
       open.replaceChildren(image);
       open.title=[photo.title,photo.credit,photo.license].filter(Boolean).join(' · ');
-      if(photos.length>1)open.append(el('span',photos.length+'장','photo-count'));
+      if(p.photoLabel||photos.length>1)open.append(el('span',p.photoLabel||photos.length+'장','photo-count'));
     }
     preview(0);title.append(open);
   }
@@ -142,6 +143,36 @@
     }
   }
   const distance=km=>km<1?Math.round(km*1000)+'m':km.toFixed(1)+'km';
+  function addGallery(body,p){
+    const gallery=p.photos||p.drivePhotos;
+    if(gallery?.length){
+      const photo=gallery[0];
+      if(p.photos){
+        const attribution=el('p',null,'photo-credit');
+        if(photo.title)attribution.append(el('small',photo.title));
+        link(attribution,photo.credit,photo.sourceUrl);
+        attribution.append(' · ');
+        link(attribution,photo.license,photo.licenseUrl);
+        body.append(attribution);
+      }
+      const show=el('button',(p.driveName?'드라이브 ':'')+'사진 '+gallery.length+'장 보기','show-photos');
+      show.onclick=()=>showPhotos(p.driveName||p.name,gallery);
+      body.append(show);
+    }else if(p.photoPageUrl)link(body,'공식 사진 보기',p.photoPageUrl);
+  }
+  function showCatalogPhotos(card,p){
+    if(p.photos?.length)return;
+    discovery.attachPhotos(p,catalog.photos);
+    if(!p.photos?.length)return;
+    addPreview(card.querySelector('summary'),p);
+    // A user can open a result before the optional photo index arrives.
+    const actions=card.querySelector('.actions');
+    if(actions){
+      const fragment=document.createDocumentFragment();
+      addGallery(fragment,p);
+      actions.before(fragment);
+    }
+  }
   function addCard({p,kind,km},i){
     const mapped=model.hasCoordinates(p);
     const card=el('details',null,kind);
@@ -152,8 +183,9 @@
     const line=kind==='event'?p.start+' ~ '+p.end:[...p.menu.slice(0,3)].join(' · ')||p.driveName||p.address;
     if(line)description.append(el('span',line,'sub'));
     title.append(el('span',i+1,'num'),description,el('b',km!=null?distance(km):'','distance'));
-    addPreview(title,p);
     card.append(title);
+    if(p.photos?.length)addPreview(title,p);
+    else if(catalog.photos)showCatalogPhotos(card,p);
     card.addEventListener('toggle',()=>{
       card.marker?.getElement()?.classList.toggle('selected',card.open);
       if(!card.open)return;
@@ -164,21 +196,7 @@
         for(const s of new Set([p.venue,p.address,p.summary,p.priceNote,p.scheduleNote,p.bookingNote,p.accessNote||p.driveAccessNote,p.parkingNote||p.driveParkingNote])){
           if(s&&s!==line)body.append(el('p',s));
         }
-        const gallery=p.photos||p.drivePhotos;
-        if(gallery?.length){
-          const photo=gallery[0];
-          if(p.photos){
-            const attribution=el('p',null,'photo-credit');
-            if(photo.title)attribution.append(el('small',photo.title));
-            link(attribution,photo.credit,photo.sourceUrl);
-            attribution.append(' · ');
-            link(attribution,photo.license,photo.licenseUrl);
-            body.append(attribution);
-          }
-          const show=el('button',(p.driveName?'드라이브 ':'')+'사진 '+gallery.length+'장 보기','show-photos');
-          show.onclick=()=>showPhotos(p.driveName||p.name,gallery);
-          body.append(show);
-        }else if(p.photoPageUrl)link(body,'공식 사진 보기',p.photoPageUrl);
+        addGallery(body,p);
         const actions=el('div',null,'actions');
         if(map&&mapped){
           const focus=el('button','지도에서 보기');focus.onclick=()=>select(i,false);actions.append(focus);
@@ -279,13 +297,21 @@
     if(loading)return;
     loading=true;$('refresh').disabled=true;
     try{
-      const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,async path=>{
+      const read=async path=>{
         const reply=await fetch(path,{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(15000)});
         if(!reply.ok)throw Error('catalog');
         return reply.json();
-      });
+      };
+      const photos=read('/features/doori/catalog-photos.json').catch(()=>null);
+      const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,read);
       const region=$('region').value;
-      catalog=result;$('region').length=1;
+      catalog=result;
+      photos.then(data=>{
+        if(!data?.albums||catalog!==result)return;
+        result.photos=data;
+        for(let i=0;i<Math.min(limit,rows.length);i++)showCatalogPhotos($('place-'+i),rows[i].p);
+      });
+      $('region').length=1;
       for(const name of [...new Set(result.index.map(x=>x.p.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')))$('region').add(new Option(name,name));
       $('region').value=region;$('region').selectedIndex=Math.max(0,$('region').selectedIndex);
       $('partial').textContent=result.failed.length?'불러오지 못한 자료 · '+result.failed.join(', '):'';

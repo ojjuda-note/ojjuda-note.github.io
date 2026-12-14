@@ -13,7 +13,7 @@
     try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; }
     catch (_) { return ''; }
   }
-  function normalizePhotos(value) {
+  function normalizePhotos(value, limit = 8) {
     if (!Array.isArray(value)) return [];
     const seen = new Set();
     return value.filter(photo => photo && typeof photo === 'object').map(photo => {
@@ -25,7 +25,7 @@
     }).filter(photo => {
       if (!photo.url || !photo.credit || !photo.license || !photo.licenseUrl || !photo.sourceUrl || !photo.sourceCheckedAt || seen.has(photo.url)) return false;
       seen.add(photo.url); return true;
-    }).slice(0,8);
+    }).slice(0,limit);
   }
   function point(value) {
     return value && typeof value.lat === 'number' && typeof value.lng === 'number' && Number.isFinite(value.lat) && Number.isFinite(value.lng) && value.lat >= 32 && value.lat <= 40 && value.lng >= 123 && value.lng <= 133 ? {lat:value.lat,lng:value.lng} : null;
