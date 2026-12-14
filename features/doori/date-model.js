@@ -158,8 +158,11 @@
       priceNote:text(value.priceNote,300), scheduleNote:text(value.scheduleNote,400),
       geoApprox:value.geoApprox===true,
       start:validDate(value.start)?value.start:null, end:validDate(value.end)?value.end:null,
+      closedDates:unique((Array.isArray(value.closedDates)?value.closedDates:[]).filter(validDate)),
       closedWeekdays:(Array.isArray(value.closedWeekdays)?value.closedWeekdays:[]).filter(rule=>
-        Number.isInteger(rule?.day)&&rule.day>=0&&rule.day<=6&&Array.isArray(rule.weeks)),
+        Number.isInteger(rule?.day)&&rule.day>=0&&rule.day<=6&&Array.isArray(rule.weeks))
+        .map(rule=>({...rule,weeks:unique(rule.weeks.filter(week=>week==='last'||Number.isInteger(week)&&week>=1&&week<=5))}))
+        .filter(rule=>rule.weeks.length),
       seasonal:value.seasonal===true,
       operatingPeriods:(Array.isArray(value.operatingPeriods)?value.operatingPeriods:[]).filter(period=>
         validDate(period?.start)&&validDate(period.end)&&period.start<=period.end&&safeUrl(period.sourceUrl)),
@@ -238,6 +241,7 @@
     if ((place.kind==='walk'||place.kind==='unique'||place.kind==='drive'||place.publicId)&&!safeUrl(place.sourceUrl)) return false;
     if ((place.publicId||place.kind==='drive')&&place.status!=='active') return false;
     if (place.kind==='walk'&&place.status&&place.status!=='active') return false;
+    if (place.closedDates?.includes(date)) return false;
     if (place.seasonal) {
       const periods=place.operatingPeriods||[];
       if (periods.length) {
@@ -249,7 +253,8 @@
       if (!(validDate(place.start)&&validDate(place.end)&&place.start<=place.end&&place.start<=date&&date<=place.end)) return false;
     }
     const calendarDate=new Date(date+'T12:00:00Z'),day=calendarDate.getUTCDay(),week=Math.ceil(calendarDate.getUTCDate()/7);
-    if (place.closedWeekdays?.some(rule=>rule.day===day&&rule.weeks.includes(week))) return false;
+    const lastWeekday=new Date(calendarDate.getTime()+7*86400000).getUTCMonth()!==calendarDate.getUTCMonth();
+    if (place.closedWeekdays?.some(rule=>rule.day===day&&(rule.weeks.includes(week)||lastWeekday&&rule.weeks.includes('last')))) return false;
     const weekday='일월화수목금토'[day];
     return !weeklyClosedDays(place.scheduleNote).has(weekday);
   }

@@ -387,6 +387,24 @@ test('validator rejects malformed records, impossible dates, duplicate IDs and i
   assert.deepEqual(V.inspectData(unknown,{checkedAt:CHECKED}).errors,[]);
 });
 
+test('validator accepts future closure dates and last weekdays but rejects malformed closure rules',async () => {
+  const V=await validator,data=fixtureData();
+  data.places.places[0].closedDates=['2027-01-05','2027-01-06','2028-02-29'];
+  data.walks.walks[0].closedWeekdays=[{day:1,weeks:[1,3,'last']}];
+  assert.deepEqual(V.inspectData(data,{checkedAt:CHECKED}).errors,[]);
+  for(const closedDates of ['2027-01-05',['2027-02-29'],['2027-02-30'],['2027-1-5'],[null],
+    ['2027-01-05','2027-01-05']]) {
+    const invalid=fixtureData();invalid.places.places[0].closedDates=closedDates;
+    assert.ok(V.inspectData(invalid,{checkedAt:CHECKED}).errors.some(error=>error.includes('.closedDates')),
+      JSON.stringify(closedDates));
+  }
+  for(const weeks of [[],[0],[6],['1'],['LAST'],[null]]) {
+    const invalid=fixtureData();invalid.walks.walks[0].closedWeekdays=[{day:1,weeks}];
+    assert.ok(V.inspectData(invalid,{checkedAt:CHECKED}).errors.some(error=>error.includes('.closedWeekdays')),
+      JSON.stringify(weeks));
+  }
+});
+
 test('invalid data cannot overwrite a previous exclusion manifest',async t => {
   const f = await repositoryFixture(t); assert.equal(f.check({writeExclusions:true}).ok,true);
   const before = fs.readFileSync(f.manifestPath,'utf8');

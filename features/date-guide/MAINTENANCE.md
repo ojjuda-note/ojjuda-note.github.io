@@ -33,6 +33,8 @@ ChatGPT 예약 작업 **오쭈다 데이트 갱신**이 한국시간 매일 오�
 - `sourceUrl`, `sourceName`, `sourceCheckedAt`을 남긴다. 실제 열어 확인한 날짜만 기록한다. `updatedAt`도 실제 조사·변경에 맞춘다. 오래된 안내를 현재 확인한 것처럼 날짜만 바꾸지 않는다.
 - 좌표는 공식 상세의 공개 지도 값처럼 근거를 확인한 숫자만 사용한다. 알 수 없으면 `lat: null`, `lng: null`을 함께 넣는다. 근거가 있으면 `coordinateSource`에 URL·방법·확인일을 남긴다. 한국관광공사 지도 응답처럼 페이지가 사용하는 공개 읽기 자료는 해당 공식 페이지와 함께 기록한다.
 - 폐업·장기 휴관·출입 통제가 공식 확인되면 `status`를 `closed` 또는 `temporarily_closed`로 바꾸고 근거·확인일을 기록한다. 원본 ID는 재사용하지 않는다. 출처가 잠시 열리지 않는 것만으로 폐업을 단정하지 않는다. 확신이 없으면 `unverified`로 분리하고 다음 점검 대상으로 기록한다. 일반 노출은 `active`만 사용한다.
+- 공식 확인한 특정 날짜 휴무는 `closedDates: ["YYYY-MM-DD"]`에 중복 없이 저장한다. 실제 미래 휴무일도 허용하며 출처와 확인일을 함께 남긴다.
+- 정기휴무는 `closedWeekdays: [{day: 1, weeks: ["last"]}]`처럼 저장한다. `day`는 일요일 0~토요일 6, `weeks`는 해당 요일의 첫째~다섯째(1~5) 또는 마지막(`last`)이다. 날짜가 지났다는 이유만으로 휴관·통제의 재개를 추정하거나 상태를 활성화하지 않는다.
 - `reservation`은 `required`, `recommended`, `walk-in`, `unknown` 중 하나다. 이 화면이 예약을 완료하거나 좌석을 보장하는 것처럼 쓰지 않는다. 계절·임시 전시·기간 한정 행사·축제는 축제 목록의 범위다.
 - 주차 시설 유무를 확인했다면 `parkingStatus`를 `available` 또는 `unavailable`로 함께 기록하고 `parkingSourceUrl`, `parkingSourceCheckedAt`을 남긴다. 불확실하면 `unknown`을 사용한다. 주차 설명과 상태가 서로 모순되지 않게 하며, 시설이 있다는 사실을 실시간 빈자리 보장으로 표현하지 않는다.
 - `suggestedStayMinutes`는 코스 편성용 예상 체류시간이다. 실제 보행·주행 소요시간으로 바꾸지 않는다.

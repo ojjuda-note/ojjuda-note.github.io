@@ -113,10 +113,13 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
           fail(where+'.operatingMonths','expected calendar months');
         url(row,'seasonSourceUrl',where);
       }
+      if (has(row,'closedDates') && (!Array.isArray(row.closedDates) || row.closedDates.some(value=>!validDate(value)) ||
+        new Set(row.closedDates).size!==row.closedDates.length))
+        fail(where+'.closedDates','expected unique real YYYY-MM-DD closure dates (future dates are allowed)');
       if (has(row,'closedWeekdays') && (!Array.isArray(row.closedWeekdays) || row.closedWeekdays.some(rule=>
         !Number.isInteger(rule?.day)||rule.day<0||rule.day>6||!Array.isArray(rule.weeks)||
-        !rule.weeks.length||rule.weeks.some(n=>!Number.isInteger(n)||n<1||n>5))))
-        fail(where+'.closedWeekdays','expected weekday and weeks of the month');
+        !rule.weeks.length||rule.weeks.some(n=>n!=='last'&&(!Number.isInteger(n)||n<1||n>5)))))
+        fail(where+'.closedWeekdays','expected weekday and weeks 1–5 or last');
       if (has(row,'scheduleNote')) string(row,'scheduleNote',where,{empty:true});
       if (has(row,'photos')) {
         if (!Array.isArray(row.photos) || row.photos.length > 8) fail(`${where}.photos`,'expected up to 8 verified photos');

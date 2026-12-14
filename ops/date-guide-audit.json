@@ -31,7 +31,112 @@
     "timingMode": "flexible_schedule",
     "nextRunAtCreation": "2026-12-04T07:00:00+09:00"
   },
-  "reviewQueue": [],
+  "reviewQueue": [
+    {
+      "name": "갓바위황토참숯가마",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "상설 숯가마 후보이나 현재 영업을 확인할 운영자·지자체·관광기관의 직접 안내를 확보하지 못했다. 제3자 디렉터리와 이용 후기만으로 이름·영업시간·요금을 확정하지 않는다.",
+      "sourceUrls": [
+        "https://haessa.kr/places/5c8c654d-3150-5dfd-9aca-82b9a010cbba",
+        "https://www.diningcode.com/profile.php?rid=ZzlzN9jETV9l"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/p/DgsEJMdlDgW/"
+    },
+    {
+      "name": "킬링타임 OTT카페 현풍점",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "채용 공고에는 지점명·주소가 있으나 현재 고객 방문 운영을 직접 확인할 공식 안내가 없다. 채용 근무시간을 손님 영업시간으로 바꾸지 않고 보류한다.",
+      "sourceUrls": [
+        "https://www.alba.co.kr/job/Detail?adid=148438532"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/reel/Dgy7mslhDYK/"
+    },
+    {
+      "name": "여수 오션크루즈",
+      "region": "전남",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "운영자 사이트에서 주간/야경/불꽃 상품 자체는 확인하지만 조회 시 모두 마감으로 표시된다. 일반 영업시간을 실제 출항 시각이나 예약 가능 상태로 바꾸지 않는다. 첨부의 불꽃 중심 소개도 상시체험 근거로 사용하지 않아 신규 공개 보류한다.",
+      "sourceUrls": [
+        "https://ocean.jbooking.kr/",
+        "https://www.yeosu.go.kr/tour/travel/island_beach?idx=6654&mode=view"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/reel/Dg1v3XzP0uO/"
+    },
+    {
+      "name": "만화카페 캣툰 김포 구래점",
+      "region": "경기",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "공식 브랜드 자료는 있으나 이 지점의 개장·현재 운영을 확인하지 못했다. 12/16 개점 준비 모집 검색 결과가 있어 현재 운영 중으로 가정할 수 없다.",
+      "sourceUrls": [
+        "https://cattoon.kr/",
+        "https://www.albamon.com/jobs/detail/120737165?logpath=16&sc=532"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/p/Dg67jSuE6bh/"
+    },
+    {
+      "name": "설악산",
+      "region": "강원",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "첨부는 전망을 보는 마을·지점이 특정되지 않는다. 국립공원 탐방로는 12/14 전면통제 공식 확인으로 추가 불가. 기존 설악산 케이블카를 같은 통제로 휴관 처리하는 것은 근거가 없다.",
+      "sourceUrls": [
+        "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0008",
+        "https://www.sorakcablecar.co.kr/guide",
+        "https://www.sorakcablecar.co.kr/news"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/p/Dg4OAQ0GHeO/"
+    },
+    {
+      "name": "대관령",
+      "region": "강원",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "광범위한 지역명과 설경 드라이브 소개만으로는 특정 방문지와 순서를 검증할 수 없다. 목장·스카이워크·스키장·눈꽃축제를 임의로 대체해 새 코스를 만들지 않는다.",
+      "sourceUrls": [
+        "https://tour.pc.go.kr/Home/H20000/H20100/H20102/html"
+      ],
+      "candidateSourceUrl": "https://www.instagram.com/reel/Dg7LqU_TRie/"
+    },
+    {
+      "id": "kto:walk-e4d4eb0f-61c5-4381-a914-a23bac522aed",
+      "name": "낙산사·의상대",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "운영자 접근 오류와 기관별 운영시간 불일치. 기존 확인일·좌표·사진 보존."
+    },
+    {
+      "id": "date-gwangju-museum-art",
+      "name": "광주시립미술관",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "기존 공연의 장소명 광주미술관은 주소가 없어 같은 시설인지 미확정. 공식 장소 주소 확인 전 임의 제외하지 않음."
+    },
+    {
+      "id": "official:uljin-deunggisan-skywalk",
+      "name": "등기산 스카이워크",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "군청의 연중관람 안내와 과거 관광기사의 월요일 휴무가 달라 실제 정기휴무 재확인 필요."
+    },
+    {
+      "id": "date-younggle-space-siheung",
+      "name": "영글공간",
+      "candidateBatch": "user-candidates-20261214",
+      "lastAttemptAt": "2026-12-14",
+      "reason": "운영자 공개 지도에서 좌표 수치를 확인하지 못해 null 유지. 주소 검색은 제공하고 지도 핀·거리·좌표 길찾기는 만들지 않음.",
+      "sourceUrls": [
+        "https://younggle.kr/business",
+        "https://younggle.kr/contact",
+        "https://www.ggtourpass.kr/33"
+      ]
+    }
+  ],
   "history": [
     {
       "date": "2026-12-06",
@@ -7784,7 +7889,1470 @@
       },
       "nextRegion": "광주",
       "remaining": "인천 기존 장소·드라이브·산책 중 좌표 누락 0. 전국 기존 좌표 누락 22곳(대전); 다음 점검에서 이어서 보정. 파라다이스시티 상설전 관람 재개와 기타 미확인 운영 항목은 재확인. 신규 사진은 사용권 미확인으로 미등록."
+    },
+    {
+      "id": "user-candidates-20261214",
+      "date": "2026-12-14",
+      "kind": "user-candidate-update",
+      "region": "전국",
+      "scope": "첨부 2026-12-14 추가분 42곳의 상시 장소·기존 항목·계절행사·중복·미확인 분류 및 공식 출처 확인",
+      "sourceDocument": {
+        "filename": "daejeon-date-list(2).md",
+        "section": "2026-12-14 추가 업데이트",
+        "sha256": "2f3c9c483bbc9245658e80b1f8f4f3a0db89f1e1fbfa34a6c1dc3c04cfc54609",
+        "candidateCount": 42
+      },
+      "sourceCommit": "0902f4f62c75287f7d36e059894428010caeb2a5",
+      "candidateCount": 42,
+      "candidateResults": {
+        "existing-place-retained": 2,
+        "referred-seasonal-event": 12,
+        "held-unverified": 6,
+        "excluded-festival-duplicate": 4,
+        "added-permanent-place": 13,
+        "updated-existing-place": 5
+      },
+      "addedPlaceIds": [
+        "date-incheon-wolmi-jjangland",
+        "date-korean-folk-village-yongin",
+        "date-younggle-space-siheung",
+        "date-neungam-carbonated-spa-chungju",
+        "date-uljin-seongnyugul",
+        "official:incheon-triple-street",
+        "official:gwangju-uncheon-lake",
+        "official:suncheon-bay-wetland",
+        "official:suncheon-national-garden",
+        "official:suncheon-nagan-fortress",
+        "official:uljin-deunggisan-skywalk",
+        "official:gyeongju-daereungwon",
+        "official:gyeongju-cheomseongdae"
+      ],
+      "updatedPlaceIds": [
+        "date-gwangju-museum-art",
+        "date-unique-1474d159",
+        "date-unique-f5433080",
+        "date-kto-7be6babf",
+        "drive-pohang-homi",
+        "kto:walk-4104bd17-b5f1-4989-92ea-499e225f8c13"
+      ],
+      "excludedPlaceIds": [],
+      "publishedRecordChanges": {
+        "added": 13,
+        "updated": 6,
+        "hidden": 0
+      },
+      "findings": [
+        {
+          "ordinal": 1,
+          "name": "이월드·83타워",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg6bd4Ck71q/",
+          "region": "대구",
+          "decision": "existing-place-retained",
+          "result": "기존 이월드와 83타워 아이스링크가 있어 새 ID를 만들지 않는다. 공식 운영자에서 주소와 상시 시설을 재확인했으나 기존 가격·파크 전체 운영시간을 바꿀 새 근거는 확보하지 못했다. 이번 열람만으로 기존 날짜를 일괄 갱신하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-kto-c560c170",
+            "date-kto-131838"
+          ],
+          "unverifiedFields": [
+            "파크 전체 최신 가격",
+            "개인 사전 예약 필수 여부",
+            "게시물 불꽃·공연 일정"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://eworld.kr/tower",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=21256355-31da-40b3-8110-7dc48e106b43",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-12-03"
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "name": "비슬산 얼음동산",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgsEJMdlDgW/",
+          "region": "대구",
+          "decision": "referred-seasonal-event",
+          "result": "겨울 얼음 시설은 기간 한정 행사 후보로 남긴다. 2024년 공지는 확인했지만 2026년 개장·통제·종료 기간을 확정할 공식 공지는 확인하지 못했다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "2026년 운영 여부와 기간",
+            "얼음 시설 출입 통제",
+            "예약·요금",
+            "정확한 방문 입구·좌표"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.foresttrip.go.kr/pot/cc/nm/selectNticBbrssDtlView.do?bbrssMsterId=BBRSSMSTER_00000051&hmpgId=ID02030093&menuId=005001&twbbsId=185629",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2024-02-15"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=b5c82476-f7f4-43b7-8050-c7b06b488ad4",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "name": "송해공원 얼음벽",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgsEJMdlDgW/",
+          "region": "대구",
+          "decision": "referred-seasonal-event",
+          "result": "공원 자체의 상시 개방과 겨울 얼음벽 운영은 다른 사실이다. 공원의 일반 안내만으로 이번 겨울 얼음벽이 운영 중이라고 등록하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "2026년 얼음벽 조성·개방 기간",
+            "기상에 따른 통제 여부"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d119df77-39ca-461a-b1ea-128867269889",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-12-04"
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "name": "신천스케이트장",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgsEJMdlDgW/",
+          "region": "대구",
+          "decision": "referred-seasonal-event",
+          "result": "겨울에 설치하는 야외 스케이트장이므로 데이트 상시 목록에서 제외한다. 공식 운영기관 페이지가 방화벽으로 차단되어 이번 시즌 날짜·회차·요금은 확정하지 않았다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "2026-2027 시즌 공식 일정",
+            "일일 회차",
+            "요금·예약"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://portal.dpfc.or.kr/sub.php?Page1=2&Page2=4&Page3=1",
+              "access": "blocked",
+              "attemptedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://main.dgsisul.or.kr/sub.php?Page1=5&Page2=1&Page3=1&Page4=0&search_post=37",
+              "access": "search-excerpt-only",
+              "attemptedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "name": "갓바위황토참숯가마",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgsEJMdlDgW/",
+          "region": "대구",
+          "decision": "held-unverified",
+          "result": "상설 숯가마 후보이나 현재 영업을 확인할 운영자·지자체·관광기관의 직접 안내를 확보하지 못했다. 제3자 디렉터리와 이용 후기만으로 이름·영업시간·요금을 확정하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "운영자 공식 명칭",
+            "현재 영업",
+            "정확한 방문 주소·좌표",
+            "시간·휴무·예약·요금"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://haessa.kr/places/5c8c654d-3150-5dfd-9aca-82b9a010cbba",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "secondary-discovery-only"
+            },
+            {
+              "url": "https://www.diningcode.com/profile.php?rid=ZzlzN9jETV9l",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "secondary-discovery-only"
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "name": "동성로28아트스퀘어",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgOjswlARMN/",
+          "region": "대구",
+          "decision": "referred-seasonal-event",
+          "result": "입력 후보의 핵심은 크리스마스트리와 기간 한정 조명이다. 상시 무대의 존재와 이번 겨울 점등은 구분하며, 공식 점등 기간이나 정확한 무대 방문주소를 확인하지 못해 신규 상시 장소로 바꾸지 않는다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "2026년 트리 설치·점등 기간",
+            "무대의 정확한 주소·지도 좌표"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.puac.go.kr/actBbs/detail.do?bbsId=NABSMSTR000000000005&nttId=28363",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a5a4e58c-c1be-4758-9703-5d065c7f8089",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "name": "더현대 대구",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgVEQLxT1d8/",
+          "region": "대구",
+          "decision": "referred-seasonal-event",
+          "result": "공식 자료에서 종료일이 있는 크리스마스 미디어아트임을 확인했다. 상시 체험으로 추가하지 않고 축제·전시 후속 조사 후보로 남긴다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "공식 상세 주소·좌표",
+            "전시 일일 관람시간",
+            "별도 예약 필요 여부"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.ehyundai.com/mobile/dm.do?BS=Y&d=D4602610463774",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "name": "킬링타임 OTT카페 현풍점",
+          "regionGroup": "대구",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dgy7mslhDYK/",
+          "region": "대구",
+          "decision": "held-unverified",
+          "result": "채용 공고에는 지점명·주소가 있으나 현재 고객 방문 운영을 직접 확인할 공식 안내가 없다. 채용 근무시간을 손님 영업시간으로 바꾸지 않고 보류한다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "현재 고객 영업 여부",
+            "운영시간·휴무",
+            "예약 방법·필수 여부",
+            "요금",
+            "공식 방문 좌표"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.alba.co.kr/job/Detail?adid=148438532",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "operator-provided-job-listing"
+            }
+          ]
+        },
+        {
+          "ordinal": 9,
+          "name": "인스파이어 엔터테인먼트 리조트",
+          "regionGroup": "인천",
+          "candidateSourceUrl": "https://www.instagram.com/p/DghRtoCEzlS/",
+          "region": "인천",
+          "decision": "excluded-festival-duplicate",
+          "result": "상시 오로라 시설은 확인되지만 기존 축제 행사장과 같은 리조트 주소다. 별도 이름의 장소로 추가해 중복 제외를 우회하지 않는다. 산타 빌리지 기간도 확정하지 않았다.",
+          "checkedAt": "2026-12-14",
+          "duplicateMatches": [
+            {
+              "file": "games/festival-schedule/events.json",
+              "id": "incheon-sky-festival-2026",
+              "venue": "인스파이어 아레나·인스파이어 볼룸",
+              "address": "인천광역시 중구 공항문화로 127",
+              "reason": "같은 리조트·주소"
+            }
+          ],
+          "unverifiedFields": [
+            "산타 빌리지 행사기간",
+            "이번 방문일의 오로라 상영 회차·예약 조건"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.hilton.com/ko/hotels/gmpikhi-inspire-entertainment-resort/things-to-do/attractions/",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.2026skf.com/",
+              "access": "existing-dataset-source-not-rechecked",
+              "attemptedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 10,
+          "name": "상상플랫폼",
+          "regionGroup": "인천",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dgt3yK6pbqZ/",
+          "region": "인천",
+          "decision": "excluded-festival-duplicate",
+          "result": "상시 문화공간의 공식 이름과 주소는 확인했지만 동일 주소의 크리스마스 마켓·웨이브마켓이 축제 목록에 있다. 별도 데이트 장소를 추가하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "duplicateMatches": [
+            {
+              "file": "games/festival-schedule/events.json",
+              "ids": [
+                "incheon-ohslow-christmas-market-2026-w1",
+                "incheon-ohslow-christmas-market-2026-w2",
+                "incheon-ohslow-christmas-market-2026-w3",
+                "incheon-jemulpo-wave-market-20261219"
+              ],
+              "address": "인천 제물포구 월미로 33",
+              "reason": "같은 상상플랫폼 행사장"
+            }
+          ],
+          "unverifiedFields": [
+            "크리스마스트리 설치·점등 기간",
+            "건물 전체 운영시간"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD24091214310098872",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-12-11"
+            },
+            {
+              "url": "https://sangsangplatform.or.kr/index.do",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 11,
+          "name": "롯데백화점 인천점 야외광장",
+          "regionGroup": "인천",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dgo9V9Ep2J-/",
+          "region": "인천",
+          "decision": "referred-seasonal-event",
+          "result": "입력의 트리·드림 라이트 가든은 계절 조명 후보다. 공식 관광 안내에서 현 지점 주소를 바로잡았지만 2026년 점등 기간은 확인하지 못했다. 백화점 자체를 상시 데이트 체험으로 대체 등록하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "unverifiedFields": [
+            "2026년 야외 조명 운영기간·점등시간",
+            "광장 내 정확한 관람 위치"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122717230343777",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-10-19"
+            }
+          ]
+        },
+        {
+          "ordinal": 12,
+          "name": "월미 짱랜드",
+          "regionGroup": "인천",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg4-B0lE-Da/",
+          "region": "인천",
+          "decision": "added-permanent-place",
+          "result": "공식명 월미짱랜드로 상시 놀이공원 운영·주소·지도 좌표를 확인했다. 기존 마이랜드와는 이름·주소가 다르며 맛집·축제 중복이 없다. 서로 다른 운영시간은 확정하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-incheon-wolmi-jjangland"
+          ],
+          "unverifiedFields": [
+            "정확한 요일별 운영시간",
+            "현재 기구별 가격",
+            "사전 예약 필수 여부",
+            "개별 놀이기구 당일 운휴"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-04-16"
+            },
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=ea6da2ed-2f9d-4bb9-9e0b-e11cff6ab951",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-03-12"
+            }
+          ]
+        },
+        {
+          "ordinal": 13,
+          "name": "송도 트리플스트리트",
+          "regionGroup": "인천",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Df_MFrwNgO3/",
+          "region": "인천",
+          "decision": "added-permanent-place",
+          "result": "크리스마스 조명 설명은 배제하고 공식 관광 안내가 설명하는 상시 거리형 복합문화공간으로 등록한다. 맛집·축제와 일치하는 이름·주소·출처가 없다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:incheon-triple-street"
+          ],
+          "unverifiedFields": [
+            "크리스마스트리 설치·점등 기간",
+            "개별 시설 영업시간·가격·예약"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122810413800966",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official",
+              "pageModifiedAt": "2026-02-27"
+            }
+          ]
+        },
+        {
+          "ordinal": 14,
+          "name": "운천호수공원",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgwSFxqiWaG/",
+          "region": "광주",
+          "decision": "added-permanent-place",
+          "result": "구청에서 상시 산책로와 이용 제약 없음이 확인된다. 인스타의 대형 트리·점등 기간은 확인되지 않아 소개에 포함하지 않는다. 기존 데이트·맛집·축제에 같은 시설 없음.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:gwangju-uncheon-lake"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.seogu.gwangju.kr/menu.es?mid=a70901010000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33f2dec3-a76f-486d-8645-acb2bfb8a270",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 15,
+          "name": "국립아시아문화전당",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg6gu9SJTh1/",
+          "region": "광주",
+          "decision": "excluded-festival-duplicate",
+          "result": "첨부의 트리·빛 조형물은 공식 겨울 축제 영역이다. 동일 기관·문화전당로 38 주소로 기존 축제/전시 2건이 있어 신규 데이트 장소를 만들지 않는다.",
+          "checkedAt": "2026-12-14",
+          "existingEventIds": [
+            "gwangju-act-festival-2026",
+            "gwangju-acc-emerging-art-afterimage-2026"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.acc.go.kr/main/contents.do?PID=060101",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.acc.go.kr/main/contents.do?PID=060102",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.acc.go.kr/main/board/board.do?PID=0703&action=Read&boardID=REFERECEROOM&category=&idx=1978",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 16,
+          "name": "광주시립미술관",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/p/DghB2KwCSvA/",
+          "region": "광주",
+          "decision": "updated-existing-place",
+          "result": "기존 date-gwangju-museum-art와 공식 기관·주소가 일치한다. 상시 시설의 운영 안내를 다시 확인했다. events의 장소명 광주미술관과 동명 가능성은 추가 확인 대상이며 공연 페이지 본문에는 주소가 없어 이것만으로 기존 시설을 제외하지 않는다. 현재 운영자 안내에서 재확인하지 못한 17:30 입장 마감은 새 확인 정보에 단정하지 않았다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-gwangju-museum-art"
+          ],
+          "possibleEventIds": [
+            "opera-torino-gwangju-museum-20261114"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://gjart.gwangju.go.kr/ko/cmd.do?bnum=10327&boper=view&opencode=p0101",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 17,
+          "name": "라테라스 윈터빌리지",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgxKbuoSyH1/",
+          "region": "전남",
+          "decision": "referred-seasonal-event",
+          "result": "운영자 안내가 2026년11월~2027년2월 겨울 시즌을 특정하는 크리스마스 테마 행사다. 상시 카페·체험으로 바꾸어 등록하지 않는다. 제주 중문 라테라스 식당은 다른 주소의 별도 업소다.",
+          "checkedAt": "2026-12-14",
+          "sourceChecks": [
+            {
+              "url": "https://laterrace-resort.com/winter-village",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 18,
+          "name": "순천만습지",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+          "region": "전남",
+          "decision": "added-permanent-place",
+          "result": "순천시의 습지 관람 안내와 주소를 확인했다. 기존 용산전망대는 습지 내부의 별도 전망지이며 새 항목은 습지 입구·갈대 산책 범위다. 기존 전망대 내용을 복사하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:suncheon-bay-wetland",
+            "kto:walk-37010a4c-bd55-4055-b723-0326a83fecf5"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://scbay.suncheon.go.kr/wetland/information/0006/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://scbay.suncheon.go.kr/garden/0016/0001/0001/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://scbay.suncheon.go.kr/wetland/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=87ab05d0-5a37-48b6-b7ca-4d5cf3b8984a",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 19,
+          "name": "순천만국가정원",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+          "region": "전남",
+          "decision": "added-permanent-place",
+          "result": "정원 본래의 상시 관람 시설을 확인했다. 첨부의 야간17~19시는 매표시간이며 관람종료는20시로 공식 안내와 다르므로 바로잡는다. 기간 한정 행사명은 넣지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:suncheon-national-garden"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61fbd20f-7bb2-4b94-8483-db1e51b88e9c",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://scbay.suncheon.go.kr/garden/0016/0001/0001/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://scbay.suncheon.go.kr/garden/0016/0003/0001/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://scbay.suncheon.go.kr/garden/0016/0007/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=26cbdc82-063d-4e57-8bc6-9136938cc88d",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 20,
+          "name": "낙안읍성",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+          "region": "전남",
+          "decision": "added-permanent-place",
+          "result": "한국관광공사에서 주소·계절별 운영·전통마을 상시 관람을 확인했다. 시청 상세는 접속 실패하여 첨부의4000원과 당일 예약 가능 여부를 확정하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:suncheon-nagan-fortress"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80266",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.suncheon.go.kr/nagan/page03/0001/",
+              "access": "failed",
+              "attemptedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ddc90b5-645e-4d7f-851d-7d49adc660b1",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 21,
+          "name": "여수해상케이블카",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+          "region": "전남",
+          "decision": "updated-existing-place",
+          "result": "기존 date-unique-1474d159를 유지한다. 운영자 일반안내21시30분과 시청 동절기21시의 마감이 상충한다. 한국어 운영자 홈페이지와12월16일 안전점검의 원공지는 직접 재확인하지 못하여 시각·점검일 확인일을 새로 만들지 않는다. 12월 3일 확인했던 12월 16일 14시 운행 예정 경고는 과거 확인일과 재확인 필요 문구를 붙여 보존했다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-unique-1474d159"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://guide.yeosucablecar.com/en",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=879&mode=view",
+              "access": "search-index-only",
+              "attemptedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.yeosucablecar.com/",
+              "access": "failed",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 22,
+          "name": "여수 오션크루즈",
+          "regionGroup": "광주·전남",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg1v3XzP0uO/",
+          "region": "전남",
+          "decision": "held-unverified",
+          "result": "운영자 사이트에서 주간/야경/불꽃 상품 자체는 확인하지만 조회 시 모두 마감으로 표시된다. 일반 영업시간을 실제 출항 시각이나 예약 가능 상태로 바꾸지 않는다. 첨부의 불꽃 중심 소개도 상시체험 근거로 사용하지 않아 신규 공개 보류한다.",
+          "checkedAt": "2026-12-14",
+          "sourceChecks": [
+            {
+              "url": "https://ocean.jbooking.kr/",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.yeosu.go.kr/tour/travel/island_beach?idx=6654&mode=view",
+              "access": "search-index-only",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 23,
+          "name": "한국민속촌",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgFHbaHOFW-/",
+          "region": "경기",
+          "decision": "added-permanent-place",
+          "result": "겨울 조명 행사는 수록하지 않고 운영자가 확인한 상시 전통문화 테마파크 자체를 등록할 수 있다. 최신 5개 자료에서 같은 이름·주소·출처의 기존 장소/행사는 없다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-korean-folk-village-yongin"
+          ],
+          "unknownFields": [
+            "개인 입장 사전예약 필요 여부"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.koreanfolk.co.kr/",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.koreanfolk.co.kr/operation/transportation",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.koreanfolk.co.kr/ticket/admission-fees",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbb988ee-f8e9-43e7-8fdf-691cd78a68ba",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 24,
+          "name": "에버랜드",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgeBLzRpPFg/",
+          "region": "경기",
+          "decision": "updated-existing-place",
+          "result": "date-kto-7be6babf와 같은 장소이므로 새 ID를 만들지 않는다. 기존 주차요금 무료 단정을 운영자 FAQ의 정문 유료/외곽 무료로 바로잡고, 고정 10:00~22:00 표시는 날짜별 확인 안내로 정리할 수 있다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-kto-7be6babf"
+          ],
+          "auditFollowup": "운영자 FAQ의 검색 본문과 과거 공식 영문 교통 페이지(무료 단정)가 불일치하므로 최신 FAQ를 우선하며 숫자 요금은 저장하지 않는다.",
+          "sourceChecks": [
+            {
+              "url": "https://rnc.samsungcnt.com/business/everland/index.html",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111173",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.everland.com/cscenter/faq-list",
+              "access": "search-index-only",
+              "attemptedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 25,
+          "name": "롯데프리미엄아울렛 의왕 타임빌라스",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg5AGpyiDmb/",
+          "region": "경기",
+          "decision": "referred-seasonal-event",
+          "result": "첨부 추천 이유가 크리스마스 마켓·트리·조명인 기간 한정 행사다. 상시 데이트 장소로 바꾸어 추가하지 않고 축제 후보로 분리한다.",
+          "checkedAt": "2026-12-14",
+          "auditFollowup": "축제 목록에 넘길 때 회차 연도와 종료 상태를 추가 확인한다.",
+          "sourceChecks": [
+            {
+              "url": "https://www.lotteshopping.com/shpgnews/shpgnewsDetail?shpgNewsNo=SNM00000000000574366",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.uiwang.go.kr/humanframe/theme/health/assets/pdf/OptometryShop%282025.08%29.pdf",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 26,
+          "name": "신세계 파주 프리미엄 아울렛",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dgo4GfdpZ6j/",
+          "region": "경기",
+          "decision": "referred-seasonal-event",
+          "result": "추천한 크리스마스 조명·장식은 계절 행사 범위다. 상설 산책 명소로 재작성하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "sourceChecks": [
+            {
+              "url": "https://www.shinsegaegroupnewsroom.com/giant-santa-arrives-at-shinsegae-simon-outlets/",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.premiumoutlets.co.kr/rpage/store/index/02",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 27,
+          "name": "만화카페 캣툰 김포 구래점",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg67jSuE6bh/",
+          "region": "경기",
+          "decision": "held-unverified",
+          "result": "공식 브랜드 자료는 있으나 이 지점의 개장·현재 운영을 확인하지 못했다. 12/16 개점 준비 모집 검색 결과가 있어 현재 운영 중으로 가정할 수 없다.",
+          "checkedAt": "2026-12-14",
+          "unknownFields": [
+            "공식 지점 주소",
+            "현재 개장 여부",
+            "운영시간",
+            "예약",
+            "좌표"
+          ],
+          "auditFollowup": "공식 지점 안내 또는 업주 직접 공지로 실제 개장 후 재점검. 12/16을 개장일로 정하지 않는다.",
+          "sourceChecks": [
+            {
+              "url": "https://cattoon.kr/",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.albamon.com/jobs/detail/120737165?logpath=16&sc=532",
+              "access": "search-index-only",
+              "attemptedAt": "2026-12-14",
+              "type": "operator-job-search-discovery"
+            }
+          ]
+        },
+        {
+          "ordinal": 28,
+          "name": "영글공간",
+          "regionGroup": "경기",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg1mnj9EepB/",
+          "region": "경기",
+          "decision": "added-permanent-place",
+          "result": "운영자와 경기투어패스에서 오이도 상시 복합문화 체험공간 이름·주소·체험을 확인했다. 원문 팔찌 표현 대신 공식 확인된 공예·비즈키링 체험 범위로 등록한다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-younggle-space-siheung"
+          ],
+          "unknownFields": [
+            "좌표",
+            "개인 예약 필요 여부",
+            "정기 휴무·영업시간",
+            "요금",
+            "주차"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://younggle.kr/business",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://younggle.kr/contact",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.ggtourpass.kr/33",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ],
+          "coordinateReview": {
+            "attemptedAt": "2026-12-14",
+            "operatorPages": [
+              "https://younggle.kr/contact",
+              "https://younggle.kr/business"
+            ],
+            "linkedMap": "https://naver.me/GOzYxXkb",
+            "result": "운영자 페이지에서 지도 링크까지 확인했지만 자체 HTML에는 좌표가 없고 연결된 지도는 HTTP 429/열기 실패였다. 좌표 추정 없이 null을 유지했다."
+          }
+        },
+        {
+          "ordinal": 29,
+          "name": "낙산사·의상대",
+          "regionGroup": "강원",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg4OAQ0GHeO/",
+          "region": "강원",
+          "decision": "existing-place-retained",
+          "result": "기존 낙산사 산책 항목이 의상대·바다 풍경을 이미 포함한다. 같은 경내를 새 콘텐츠로 복제하지 않는다. 운영시간을 공공 출처마다 다르게 표시해 기존 날짜를 일괄 갱신하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "kto:walk-e4d4eb0f-61c5-4381-a914-a23bac522aed"
+          ],
+          "auditFollowup": "기관별 운영시간 불일치가 남아 운영자 안내 접근 회복 시 재확인. 좌표·사진·검증일 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://tour.yangyang.go.kr/pub/yycultural.do?mode=v&seq=112",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.kh.or.kr/visit/kor/road/2/view.do?key=2408220002",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.naksansa.or.kr/web/home.php",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official-inaccessible"
+            }
+          ]
+        },
+        {
+          "ordinal": 30,
+          "name": "설악산",
+          "regionGroup": "강원",
+          "candidateSourceUrl": "https://www.instagram.com/p/Dg4OAQ0GHeO/",
+          "region": "강원",
+          "decision": "held-unverified",
+          "result": "첨부는 전망을 보는 마을·지점이 특정되지 않는다. 국립공원 탐방로는 12/14 전면통제 공식 확인으로 추가 불가. 기존 설악산 케이블카를 같은 통제로 휴관 처리하는 것은 근거가 없다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-unique-f5433080"
+          ],
+          "unknownFields": [
+            "첨부 장소의 정확한 주소·동선",
+            "케이블카 당일 운행 여부"
+          ],
+          "auditFollowup": "설악산 탐방로는 공식 개방 공지가 나오기 전 추가·활성화하지 않는다. 기존 케이블카는 별도 운영자 실시간 공지 확인 필요. 기한만 지나 자동 재개 금지.",
+          "sourceChecks": [
+            {
+              "url": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0008",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.sorakcablecar.co.kr/guide",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.sorakcablecar.co.kr/news",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ],
+          "relatedCorrection": "기존 케이블카의 전용 주차장 없음·신흥사 유료주차장 이용과 기상별 운행 안내만 보완했다. 탐방로 전면 통제를 케이블카 휴업으로 확대하지 않았다."
+        },
+        {
+          "ordinal": 31,
+          "name": "대관령",
+          "regionGroup": "강원",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg7LqU_TRie/",
+          "region": "강원",
+          "decision": "held-unverified",
+          "result": "광범위한 지역명과 설경 드라이브 소개만으로는 특정 방문지와 순서를 검증할 수 없다. 목장·스카이워크·스키장·눈꽃축제를 임의로 대체해 새 코스를 만들지 않는다.",
+          "checkedAt": "2026-12-14",
+          "auditFollowup": "구체 목적지·도로·방문 순서를 공식 자료와 대조할 수 있을 때만 재검토. 실제 주행 시간·도로 통행·요금 추정 금지.",
+          "sourceChecks": [
+            {
+              "url": "https://tour.pc.go.kr/Home/H20000/H20100/H20102/html",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 32,
+          "name": "호미곶",
+          "regionGroup": "경북",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgzQBYYux9v/",
+          "region": "경북",
+          "decision": "updated-existing-place",
+          "result": "drive-pohang-homi의 기존 두 번째 경유지와 같은 해맞이광장이다. 독립 신규 장소를 만들지 않고 공식 도로명주소만 보완한다. 첫 방문지·방문 순서·좌표·사진과 전체 코스 확인일을 바꾸지 않는다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "drive-pohang-homi"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=191",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 33,
+          "name": "등기산 스카이워크",
+          "regionGroup": "경북",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgeG9ZUhN4x/",
+          "region": "경북",
+          "decision": "added-permanent-place",
+          "result": "울진군에서 상시 스카이워크와 계절 운영시간·기상 통제 조건을 확인했다. 군청의 연중관람 표현과 관광공사의 월요일 휴무 안내가 달라 정기휴무는 미확정으로 남긴다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:uljin-deunggisan-skywalk"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_ATTRACTION_TU&dataSid=162193&menuCd=DOM_000000202001000000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://access.visitkorea.or.kr/cos/detail.do?cotId=da85e112-fef2-4c69-a217-d2e1bdf3809e",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12f740a3-2117-4f4e-a13f-cad34501279b",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 34,
+          "name": "성류굴",
+          "regionGroup": "경북",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgeG9ZUhN4x/",
+          "region": "경북",
+          "decision": "added-permanent-place",
+          "result": "관광공사 상시 관람 정보와 울진군 공식 재개 공지를 대조했다. 2023년 임시휴관은 재개 공지가 존재하므로 현재 폐쇄로 오인하지 않는다. 겨울 관람·주간 휴무와 계단 주의를 기록한다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-uljin-seongnyugul"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4455a189-6d9e-4d33-a3f9-0f01f814e72e",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_NOTICE_UJ&dataSid=371580&menuCd=DOM_000000206001000000&orderBy=REGISTER_DATE+DESC&paging=ok&startPage=5",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8f1bb566-5cbb-45ff-8956-761b32ff9399",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 35,
+          "name": "대릉원",
+          "regionGroup": "경북",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgeG9ZUhN4x/",
+          "region": "경북",
+          "decision": "added-permanent-place",
+          "result": "경주시 관광 안내에서 본래의 고분공원 관람·주소·무료 구간과 유료 천마총의 차이를 확인했다. 동일 장소·주소의 기존 데이트·맛집·축제 항목 없음.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:gyeongju-daereungwon"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 36,
+          "name": "첨성대",
+          "regionGroup": "경북",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgeG9ZUhN4x/",
+          "region": "경북",
+          "decision": "added-permanent-place",
+          "result": "공식 첨성대 주소 인왕동839-1과 기존 평화온담의 옆 잔디광장 주소 황남동104-1을 구분한다. 서로 인접하지만 같은 시설로 단정할 근거가 없고 신규 소개는 천문 유적의 상시 야외 관람만 다룬다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "official:gyeongju-cheomseongdae"
+          ],
+          "nearbyEventIds": [
+            "gyeongju-peace-ondam-2026"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.gyeongju.go.kr/tour/page.do?area_uid=47&cmd=2&mnu_uid=4716",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9d506d09-62ec-40d4-87a2-a0fd35b25b80",
+              "access": "official-public-detail-response",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 37,
+          "name": "대전 엑스포시민광장 야외스케이트장",
+          "regionGroup": "충청",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg2MxkvS9W8/",
+          "region": "대전",
+          "decision": "referred-seasonal-event",
+          "result": "계절 한정 야외스케이트장으로 상시 데이트 체험 목록 수집 대상에서 제외한다.",
+          "checkedAt": "2026-12-14",
+          "auditFollowup": "축제 작업에서 2026/27 실제 기간·휴무·예약 안내를 확인해 수록 여부 판단.",
+          "sourceChecks": [
+            {
+              "url": "https://www.daejeon-skate.com/",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.daejeon.go.kr/drh/board/boardNormalView.do?boardId=normal_0189&menuSeq=1632&ntatcSeq=1504203245",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 38,
+          "name": "현대백화점 충청점",
+          "regionGroup": "충청",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DfM_qg2IsuN/",
+          "region": "충북",
+          "decision": "referred-seasonal-event",
+          "result": "첨부 소개 대상인 크리스마스 빌리지·트리 포토존은 기간 한정 행사다. 백화점 자체를 데이트 체험 장소로 새로 등록하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "sourceChecks": [
+            {
+              "url": "https://www.ehyundai.com/newPortal/SN/SN_0201000.do?branchCd=B00147000&evntCrdCd=E4702610513095",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.ehyundai.com/newPortal/DP/WC/WC000000_V.do?branchCd=B00147000",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 39,
+          "name": "철당간광장",
+          "regionGroup": "충청",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Dg2gqTRoOky/",
+          "region": "충북",
+          "decision": "referred-seasonal-event",
+          "result": "첨부 추천 이유는 크리스마스 트리와 조명이며 충북문화재단도 같은 철당간의 12/24 캐럴 행사를 공지했다. 상설 문화유산 설명으로 바꾸어 첨부 행사를 데이트 장소처럼 등록하지 않는다.",
+          "checkedAt": "2026-12-14",
+          "auditFollowup": "축제 담당이 실제 조명 전시 시작·종료와 행사 중복을 확인. 상설 용두사지 철당간 등록은 별도 검증 후보로만 취급.",
+          "sourceChecks": [
+            {
+              "url": "https://www.cbfc.or.kr/home/sub.php?menukey=6445&mod=view&no=2538350",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 40,
+          "name": "능암탄산온천랜드",
+          "regionGroup": "충청",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DggS8W0y8oS/",
+          "region": "충북",
+          "decision": "added-permanent-place",
+          "result": "공공기관의 봄 수리 휴업 공지를 발견한 뒤 업주 직접 소식의 8/1 정식개장과 9월 사우나·가족탕 재개, 현재 가격/휴무를 대조했다. 상시 온천·사우나만 등록하며 재개 미확인 노천탕은 체험 설명에서 제외한다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "date-neungam-carbonated-spa-chungju"
+          ],
+          "auditFollowup": "노천탕은 재개 공지 확인 전 추천하지 않는다. 1/5~1/6 임시휴업 재확인 필요. 요일 오기/과거 요금/과거 예약 연락처는 복사하지 않는다.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=619cdfa6-3c0f-41f4-b17c-2b1b1188b61d",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://condo.bohun.or.kr/base/board/read?boardManagementNo=1&boardNo=302&menuLevel=2&menuNo=13",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://m.place.naver.com/place/11833715/feed",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://m.place.naver.com/place/11833715/home",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://m.place.naver.com/place/11833715/information",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            },
+            {
+              "url": "https://www.kensington.co.kr/rcj/promotion/package_view?seq=H1748772231",
+              "access": "opened",
+              "checkedAt": "2026-12-14",
+              "type": "official"
+            }
+          ]
+        },
+        {
+          "ordinal": 41,
+          "name": "울산대공원",
+          "regionGroup": "울산",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgtyLzBSpYn/",
+          "region": "울산",
+          "decision": "excluded-festival-duplicate",
+          "result": "첨부의 정문 풍차·크리스마스 장식은 기존 울산 크리스마스마켓5건의 동일 행사장(대공원로94)이다. 시설공단의 상시 시설 안내가 있어도 행사 소개를 공원 신규 항목으로 다시 만들지 않는다.",
+          "checkedAt": "2026-12-14",
+          "existingEventIds": [
+            "ulsan-christmas-market-2026-w1",
+            "ulsan-christmas-market-2026-w2",
+            "ulsan-christmas-market-2026-w3",
+            "ulsan-christmas-market-2026-w4",
+            "ulsan-christmas-market-2026-w5"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.uic.or.kr/ulsanpark/introduction/intro02_2.do",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.ulsan.go.kr/tour/korean/bbs/view.ulsan?bbsId=BBS_0000000000000014&dataId=4354&mId=001006005000000000",
+              "access": "search-index-only",
+              "attemptedAt": "2026-12-14"
+            }
+          ]
+        },
+        {
+          "ordinal": 42,
+          "name": "태화강국가정원",
+          "regionGroup": "울산",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgaJ8TqTKMe/",
+          "region": "울산",
+          "decision": "updated-existing-place",
+          "result": "첨부의 대형트리·조형물은 기존 크리스마스문화대축제와 동일하여 신규 항목을 만들지 않는다. 기존 십리대숲은 상시 은하수길 구간이며 공식 축제 구역인 만남의광장~느티나무길과 같은 구간임이 확인되지 않았다. 기존 ID/status를 보존하고 상시 운영 안내만 보완한다.",
+          "checkedAt": "2026-12-14",
+          "placeIds": [
+            "kto:walk-4104bd17-b5f1-4989-92ea-499e225f8c13"
+          ],
+          "existingEventIds": [
+            "ulsan-christmas-culture-festival-2026"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.ulsan.go.kr/s/garden/contents.ulsan?mId=001004004000000000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            },
+            {
+              "url": "https://www.ulsan.go.kr/u/rep/bbs/view.ulsan?bbsId=BBS_0000000000000027&dataId=184873&mId=001004003001000000",
+              "access": "opened",
+              "checkedAt": "2026-12-14"
+            }
+          ]
+        }
+      ],
+      "festivalHandoff": [
+        {
+          "ordinal": 2,
+          "name": "비슬산 얼음동산",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 3,
+          "name": "송해공원 얼음벽",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 4,
+          "name": "신천스케이트장",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 6,
+          "name": "동성로28아트스퀘어",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 7,
+          "name": "더현대 대구",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 9,
+          "name": "인스파이어 엔터테인먼트 리조트",
+          "decision": "excluded-festival-duplicate"
+        },
+        {
+          "ordinal": 10,
+          "name": "상상플랫폼",
+          "decision": "excluded-festival-duplicate"
+        },
+        {
+          "ordinal": 11,
+          "name": "롯데백화점 인천점 야외광장",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 15,
+          "name": "국립아시아문화전당",
+          "decision": "excluded-festival-duplicate"
+        },
+        {
+          "ordinal": 17,
+          "name": "라테라스 윈터빌리지",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 25,
+          "name": "롯데프리미엄아울렛 의왕 타임빌라스",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 26,
+          "name": "신세계 파주 프리미엄 아울렛",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 37,
+          "name": "대전 엑스포시민광장 야외스케이트장",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 38,
+          "name": "현대백화점 충청점",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 39,
+          "name": "철당간광장",
+          "decision": "referred-seasonal-event"
+        },
+        {
+          "ordinal": 41,
+          "name": "울산대공원",
+          "decision": "excluded-festival-duplicate"
+        },
+        {
+          "ordinal": 42,
+          "name": "태화강국가정원",
+          "decision": "updated-existing-place"
+        }
+      ],
+      "crossCheck": {
+        "before": {
+          "places": 879,
+          "drives": 35,
+          "walks": 261,
+          "restaurants": 3119,
+          "events": 929
+        },
+        "after": {
+          "places": 884,
+          "drives": 35,
+          "walks": 269,
+          "restaurants": 3119,
+          "events": 929
+        },
+        "method": "이름·지점·주소·별칭·공식 출처 및 드라이브 방문지를 대조했다. 인접하지만 다른 주소인 시설은 동일 장소로 단정하지 않았다. 제외 목록 해시를 재생성했다."
+      },
+      "preservation": "기존 ID 삭제·재발급 없음. 기존 사진·좌표·좌표 확인일 유지. 확인하지 않은 주차·사진 날짜와 전체 드라이브 확인일은 변경하지 않았다. 음식점·행사 원본 수정 없음.",
+      "behaviorChange": "공식 특정 날짜 휴무와 매월 마지막 해당 요일 휴무를 날짜 검색에 적용한다. 과거 날짜만으로 temporarily_closed 상태를 재개하지 않는다.",
+      "photoReview": "신규 장소 사진의 재이용 허락을 확인하지 못해 복사하지 않았다. 공식 안내 링크는 보존했다.",
+      "nextRegion": "광주",
+      "rotationNote": "사용자 지정 전국 추가분 점검이므로 다음 정기 조사 지역 광주를 유지했다.",
+      "localValidation": {
+        "checkedAt": "2026-12-14",
+        "dateGuideValidation": "passed",
+        "dateAndOutingTests": {
+          "passed": 102,
+          "failed": 0,
+          "skipped": 0
+        },
+        "festivalValidation": "passed (929 entries)",
+        "crossCatalogTests": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        "sourceLayout": "passed",
+        "changedLines": "passed"
+      }
     }
   ],
-  "priorityRechecks": []
+  "priorityRechecks": [
+    {
+      "id": "date-unique-f5433080",
+      "dueAt": "2026-12-15",
+      "reason": "12/14 설악산 탐방로 전면통제와 케이블카 운행을 분리 확인. 운영자 운행시간/공지사항 동적 영역을 읽지 못해 당일 상태 미확정.",
+      "sourceUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0008",
+      "createdAt": "2026-12-14",
+      "candidateBatch": "user-candidates-20261214"
+    },
+    {
+      "id": "date-neungam-carbonated-spa-chungju",
+      "dueAt": "2027-01-04",
+      "reason": "운영자 공지의 1/5~1/6 임시휴업·정기휴무와 노천탕 보수/재개 상태를 재확인.",
+      "sourceUrl": "https://m.place.naver.com/place/11833715/feed",
+      "createdAt": "2026-12-14",
+      "candidateBatch": "user-candidates-20261214"
+    },
+    {
+      "id": "date-unique-1474d159",
+      "dueAt": "2026-12-15",
+      "createdAt": "2026-12-14",
+      "candidateBatch": "user-candidates-20261214",
+      "reason": "기존 12월 16일 안전점검·14시 운행 예정 공지와 동절기 마감시간을 운영자 원공지로 다시 확인한다. 접속 실패로 원래 확인일은 갱신하지 않았다.",
+      "sourceUrl": "https://www.yeosucablecar.com/"
+    }
+  ]
 }

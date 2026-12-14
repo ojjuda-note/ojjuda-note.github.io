@@ -10,20 +10,20 @@
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "e7a2d47ecdbc2b5a35712ee5475b002bea6e9727e645e38dca166a7450a80668",
-      "count": 879,
+      "sha256": "29f23aa7dd5268421026fa2c0a78b9efd804401a4317f9fc3feb8fc855e470b1",
+      "count": 884,
       "checkedAt": "2026-12-14"
     },
     {
       "path": "features/date-guide/drives.json",
-      "sha256": "b2dee3fd1b02f5c3d0eddd700f435bb67bf3f92ef29544a20653ef3fbca9e02f",
+      "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
       "count": 35,
       "checkedAt": "2026-12-14"
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "91e8b38fb15a8b403aa42b7eb85efeb7a443ac42e2923013c5afecb83035dda3",
-      "count": 261,
+      "sha256": "02426f7730ea9421ce80307c3d1d4a78198a58fa3046de5b50de27a3c4d2f33d",
+      "count": 269,
       "checkedAt": "2026-12-14"
     },
     {
