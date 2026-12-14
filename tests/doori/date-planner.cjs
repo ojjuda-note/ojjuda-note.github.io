@@ -40,3 +40,16 @@ test('only published map sources are fetched',async()=>{
   assert.equal(D.itinerary,undefined);
   assert.equal(M.createCourses,undefined);
 });
+test('named venues without coordinates are searchable by event tags but stay off the map',async()=>{
+  const event=(id,fields)=>place(id,{lat:null,lng:null,address:'',venue:'온천공원',locationStatus:'unmapped',
+    start:date,end:next,status:'scheduled',tags:['유성 크리스마스 축제'],...fields});
+  const events=[event('빛의 거리'),event('미확정',{locationStatus:'undecided',venue:'장소 미정'}),
+    event('빈 장소',{venue:''}),event('취소',{status:'cancelled'}),event('종료',{start:'2026-12-12',end:'2026-12-13'})];
+  const {index}=await D.load(sources,p=>p,async key=>key==='events'?events:[]);
+  const find=o=>D.search(index,{kind:'event',now:date,point,...o});
+  for(const q of ['온천공원','유성 크리스마스 축제','유성크리스마스축제']){
+    assert.deepEqual(find({q}).map(x=>[x.p.name,x.km]),[['빛의 거리',null]]);
+  }
+  assert.deepEqual(find({bounds:{contains:()=>true}}),[]);
+  assert.deepEqual(find({date:'2026-12-16'}),[]);
+});
