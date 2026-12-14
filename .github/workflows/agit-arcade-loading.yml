@@ -1,0 +1,51 @@
+name: Agit weekly and arcade loading checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/agit-arcade-loading.yml'
+      - 'features/home/stack-week.js'
+      - 'features/arcade/monthly-ranking.*'
+      - 'games/ant-hunter/**'
+      - 'shared/games/world-game-screen.css'
+      - 'supabase/migrations/*_agit_stack_week*.sql'
+      - 'tests/agit-week*.test.cjs'
+      - 'tests/agit-arcade-loading-ui.test.cjs'
+      - 'tests/ant-hunt-ranking.test.cjs'
+      - 'tests/monthly-game-personal-rank-dom.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regressions:
+    name: Weekly member scope, game prompt and ranking timeouts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm --prefix tests ci --ignore-scripts
+      - name: Test member scope and arcade entry regressions
+        run: |
+          node --test tests/agit-week-db.test.cjs tests/agit-week.test.cjs tests/ant-hunt-ranking.test.cjs tests/monthly-game-personal-rank-dom.test.cjs
+          node --test tests/inline-scripts.test.cjs tests/push-notifications.test.cjs tests/game-release-refresh.test.cjs tests/world-game-challenges.test.cjs
+          node scripts/check-source-layout.mjs
+      - name: Install Chromium
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Test game overlays and cold ranking requests in Chromium
+        env:
+          AGIT_WEEK_PROOF_DIR: ${{ runner.temp }}/agit-week-test
+        run: node --test tests/agit-arcade-loading-ui.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: weekly-card-layout
+          path: ${{ runner.temp }}/agit-week-test
+          retention-days: 7

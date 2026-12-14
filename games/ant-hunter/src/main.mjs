@@ -47,7 +47,7 @@ const el = {
   resultPoints: $('result-points'),
   resultGold: $('result-gold'), resultCombo: $('result-combo'), resultNote: $('result-note'),
   resultRank: $('result-rank'), resultNext: $('btn-next-season'),
-  ladder: $('ant-ladder'), ladderMonth: $('ant-ladder-month'), ladderMe: $('ant-ladder-me'), ladderList: $('ant-ladder-list'),
+  ladder: $('ant-ladder'), ladderMonth: $('ant-ladder-month'), ladderMe: $('ant-ladder-me'), ladderList: $('ant-ladder-list'), ladderRetry: $('ant-ladder-retry'),
 };
 
 const audio = createAudio();
@@ -59,7 +59,7 @@ const state = {
   aim: null, active: false, pointerDown: false, last: 0, clock: 0, dpr: 1,
   anims: [], toastTimer: null, comboPop: 0, startedAt: 0, seenAchievements: new Set(),
   width: 390, height: 700, ready: false, guestUsed: false, upgradeTab: 'gear',
-  pending: null, retryTimer: 0, ranking: { allowed: false, rows: [] },
+  pending: null, retryTimer: 0, ranking: { allowed: null, rows: [], requestId: 0, timer: null },
   lastClear: null, idleStatus: {},
 };
 
@@ -420,6 +420,13 @@ function paintLadder(rows) {
   }
 }
 
+function ladderFailure() {
+  state.ranking.timer = null;
+  el.ladderList.replaceChildren();
+  el.ladderMe.textContent = '순위를 불러오지 못했어요.';
+  el.ladderRetry.hidden = false;
+}
+
 function requestLadder() {
   if (!el.ladderMe) return;
   if (!state.embedded) {
@@ -427,9 +434,13 @@ function requestLadder() {
     el.ladderMe.textContent = '오락실에서 열면 이번 달 순위와 내 순위가 보여요.';
     return;
   }
-  if (!state.ranking.allowed) { paintLadder(state.ranking.rows); return; }
+  if (state.ranking.timer !== null) return;
+  el.ladderRetry.hidden = true;
+  if (state.ranking.allowed === false) { paintLadder(state.ranking.rows); return; }
   el.ladderMe.textContent = '순위를 불러오는 중…';
-  post({ type: 'ojjuda-game-ranking' });
+  state.ranking.timer = setTimeout(ladderFailure, 4700);
+  if (state.ranking.allowed === null) post({ type: 'ojjuda-game-ready' });
+  else post({ type: 'ojjuda-game-ranking', requestId: ++state.ranking.requestId });
 }
 
 function submitRun(run) {
@@ -1202,15 +1213,17 @@ function bindUi() {
 }
 
 function receive(event) {
-  if (event.origin !== location.origin && event.origin !== 'null') return;
+  if (event.source !== window.parent || event.origin !== location.origin) return;
   const message = event.data;
   if (message?.source !== 'ojjuda-world') return;
-  if (message.type === 'ojjuda-ant-init') {
+  if (message.type === 'ojjuda-ant-init' && state.ranking.allowed === null) {
     const owner = typeof message.owner === 'string' && message.owner !== 'guest' ? message.owner : null;
     state.owner = owner || 'guest';
     state.ranking.allowed = message.ranking === true;
-    if (!state.running) {
-      state.profile = loadProfile(state.owner);
+    clearTimeout(state.ranking.timer);
+    state.ranking.timer = null;
+    state.profile = loadProfile(state.owner);
+    if (state.ready && !state.running) {
       applySettings();
       resize();
       refreshStart();
@@ -1225,12 +1238,10 @@ function receive(event) {
     return;
   }
   if (message.type === 'ojjuda-ant-ranking') {
-    if (!state.ranking.allowed) return;
-    if (message.error) {
-      el.ladderList.replaceChildren();
-      el.ladderMe.textContent = '순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
-      return;
-    }
+    if (!state.ranking.allowed || state.ranking.timer === null || message.requestId !== state.ranking.requestId) return;
+    clearTimeout(state.ranking.timer);
+    state.ranking.timer = null;
+    if (message.error) { ladderFailure(); return; }
     state.ranking.rows = Array.isArray(message.rows) ? message.rows : [];
     paintLadder(state.ranking.rows);
   }
@@ -1240,6 +1251,9 @@ async function boot() {
   bindUi();
   bindInput();
   resize();
+  el.ladderRetry.addEventListener('click', requestLadder);
+  if (state.embedded) window.addEventListener('message', receive);
+  requestLadder();
   await loadArt().catch(error => console.warn('art', error));
   buildFloor(state.width, state.height, season().theme);
   applySettings();
@@ -1249,9 +1263,7 @@ async function boot() {
     el.ladderMe.textContent = '오락실에서 열면 이번 달 순위와 내 순위가 보여요.';
     el.ladderList.hidden = true;
   }
-  post({ type: 'ojjuda-game-ready' });
   requestAnimationFrame(frame);
-  if (state.embedded) window.addEventListener('message', receive);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -26,7 +26,7 @@ assert.match(migration, /notify pgrst,'reload schema'/);
 
 // 2. 오락실: ant 카드는 한 판 포인트를 비교하고, 시작 대문이 순위를 직접 요청한다.
 assert.match(world, /ant:\{name:"개미 사냥",emoji:"🐜",unit:"점"/);
-assert.match(world, /if\(t==="ant"\)\{[\s\S]*?onRanking:\(\)=>worldMonthlyRanking\("ant"\)[\s\S]*?onScore:\(score,runId,finishedAt\)=>worldArcadeRound\("ant",score,\{owner,id:runId,finishedAt\}\)/);
+assert.match(world, /if\(t==="ant"\)\{[\s\S]*?onRanking:signal=>worldMonthlyRanking\("ant",signal\)[\s\S]*?onScore:\(score,runId,finishedAt\)=>worldArcadeRound\("ant",score,\{owner,id:runId,finishedAt\}\)/);
 assert.match(world, /ttang:_r\.ttang,ant:_r\.ant,mole:_r\.mole/, 'ant remains in the ranked catalog');
 assert.match(world, /'archery','festival','ant'\]\.includes\(id\)/, 'the ranking page short link opens ant');
 
@@ -35,8 +35,8 @@ assert.match(entry, /<section class="ant-ladder" id="ant-ladder"/);
 assert.match(entry, /<ol class="ant-ladder-list" id="ant-ladder-list">/);
 assert.match(entry, /href="\/features\/arcade\/monthly-ranking\.html\?game=ant"/);
 assert.match(entry, /<p class="result-rank" id="result-rank"/);
-assert.match(entry, /style\.css\?v=20261212-helperart4/);
-assert.match(entry, /main\.mjs\?v=20261212-helperart4/);
+assert.match(entry, /style\.css\?v=20261214-rank-loading1/);
+assert.match(entry, /main\.mjs\?v=20261214-rank-loading1/);
 
 // 4. 게임: 한 판 포인트를 점수로 보내고, 순위 응답으로 대문을 채운다.
 assert.match(main, /function submitRun\(run\)/);
@@ -44,7 +44,7 @@ assert.match(main, /type: 'ojjuda-game-result', runId: run\.runId, score: Math\.
 assert.match(main, /submitRun\(\{ runId: newRunId\(\), points: Math\.round\(result\.points\), kills: Math\.round\(result\.kills\), finishedAt: Date\.now\(\) \}\)/);
 assert.match(main, /message\.type === 'ojjuda-ant-record'/);
 assert.match(main, /message\.type === 'ojjuda-ant-ranking'/);
-assert.match(main, /post\(\{ type: 'ojjuda-game-ranking' \}\)/);
+assert.match(main, /post\(\{ type: 'ojjuda-game-ranking', requestId: \+\+state\.ranking\.requestId \}\)/);
 assert.match(main, /monthlyBest\(\)/);
 assert.match(storage, /out\.monthly = \{/);
 assert.match(balance, /monthly: \{ key: '', points: 0 \}/);
@@ -54,8 +54,8 @@ assert.match(bridge, /owner: owner \|\| 'guest', ranking: !!owner/);
 assert.match(bridge, /const MAX_SCORE = 200000;/);
 assert.match(bridge, /score < 0 \|\| score > MAX_SCORE/);
 assert.match(bridge, /onScore\(score, runId, finished\)/);
-assert.match(bridge, /onRanking\(\)/);
-assert.match(bridge, /index\.html\?v=20261212-helperart4/);
+assert.match(bridge, /onRanking\(controller\.signal\)/);
+assert.match(bridge, /index\.html\?v=20261214-rank-loading1/);
 
 // 6. '신규' 배지: 출시 30일 동안만, 인기 배지와 겹치지 않는다.
 const release = Date.parse(promotions.match(/ant:'([^']+)'/)[1]);
@@ -69,6 +69,6 @@ assert.equal(fresh(release - 1), false);
 
 // 7. 오락실 순위 페이지의 게임 선택 목록에도 같은 id와 단위로 들어간다.
 assert.match(monthly, /\['ant','개미 사냥','점'\]/);
-assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261210-rank-criteria1/);
+assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261214-rank-loading1/);
 
 console.log('PASS: ant hunt monthly ranking — DB allowlists, entry ladder, score submission, new badge and ranking filters stay wired');
