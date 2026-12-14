@@ -414,7 +414,11 @@ function applyEditor(event) {
   const referenceDay=modelChanged?isoDate(Date.now()):applied.referenceDay;
   applied={birth:applied.birth,birthTime:applied.birthTime||"",referenceDay,fields,measurements,play};
   dialog.close();
-  saveSettings("조건을 저장했어요.");
+  saveSettings(applied.birth?"생활·건강 정보를 저장했어요.":"정보를 저장했어요. 생일을 저장하면 시계가 시작돼요.");
+  if(!applied.birth){
+    byId("birth-settings").open=true;
+    birthInput.focus();
+  }
 }
 function calculate() {
   clearTimeout(timer);
@@ -448,7 +452,9 @@ function calculate() {
 }
 byId("open-conditions").addEventListener("click",openEditor);
 for(const id of ["cancel","cancel-x"]) byId(id).addEventListener("click",()=>dialog.close());
-dialog.addEventListener("close",()=>byId("open-conditions").focus({preventScroll:true}));
+dialog.addEventListener("close",()=>{
+  if(document.activeElement!==birthInput)byId("open-conditions").focus({preventScroll:true});
+});
 for(const input of [birthInput,birthTimeInput]) input.addEventListener("input",()=>{birthInput.setCustomValidity("");birthTimeInput.setCustomValidity("");});
 form.addEventListener("submit",applyEditor);
 byId("birth-form").addEventListener("submit",saveBirth);

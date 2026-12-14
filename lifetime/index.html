@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://ojjuda.kr/lifetime/">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=6123ec516">
 <script defer src="/shared/share/page-share.js?v=20261130-partyroom1"></script>
-<link rel="stylesheet" href="/features/lifetime/style.css?v=20261209-tester1">
+<link rel="stylesheet" href="/features/lifetime/style.css?v=20261214-access1">
 <script defer src="/features/lifetime/population.js?v=5f56da251"></script>
 <script defer src="/features/lifetime/research.js?v=5bc04de35"></script>
 <script defer src="/features/lifetime/estimate.js?v=ac4ec5200"></script>
@@ -22,7 +22,7 @@
 <script defer src="/features/lifetime/survival.js?v=9247fe780"></script>
 <script defer src="/features/lifetime/clock-scenery.js?v=f8560ee27"></script>
 <script defer src="/features/lifetime/clock-display.js?v=41e64a48f"></script>
-<script defer src="/features/lifetime/clock.js?v=20261214-tabs2"></script>
+<script defer src="/features/lifetime/clock.js?v=20261214-access1"></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 </head>
@@ -42,7 +42,7 @@
         <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required></div>
         <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">모르면 00시로 계산해요.</small></div>
       </div>
-      <button type="submit" class="apply">저장</button>
+      <button type="submit" class="apply">생일 저장</button>
     </form>
   </details>
   <section class="instrument" aria-label="수명시계">
@@ -66,8 +66,9 @@
       <span class="sr-only" id="remaining" role="timer" aria-live="off">—</span>
     </div>
   </section>
-  <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">조건 넣기</button>
+  <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활·건강 정보 입력</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
+  <div id="birth-edit-position"></div>
   <section id="daily-goal" aria-label="오늘의 작은 목표" style="margin:16px 0;padding:16px;border:1px solid #9285bb70;border-radius:18px">
     <label for="daily-choice">오늘의 작은 목표</label>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
@@ -79,7 +80,7 @@
   <script defer src="/features/lifetime/daily.js?v=20261213-seven1"></script>
   <dialog id="condition-dialog" aria-labelledby="dialog-title">
     <form id="condition-form">
-      <header class="form-head"><h2 id="dialog-title" tabindex="-1">조건 넣기</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>
+      <header class="form-head"><h2 id="dialog-title" tabindex="-1">생활·건강 정보 입력</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>
       <div class="form-body">
         <section><h3>기본 정보</h3><div class="fields" id="base-fields"></div></section>
         <section><h3>생활 조건</h3>
@@ -98,7 +99,6 @@
     </form>
   </dialog>
   <details class="more"><summary>더보기</summary>
-    <div id="birth-edit-position"></div>
     <p>전국·지역 생명표와 생활습관 연구를 바탕으로, 과거의 수명 증가 추세가 이어진다고 가정해 예상한 시간이에요. 가벼운 운동은 시간 구간별로 추정해요.</p>
     <h3>참고 자료</h3>
     <div class="sources"><a href="https://mods.go.kr/board.es?act=view&amp;bid=208&amp;list_no=439533&amp;mid=a10301040300" target="_blank" rel="noopener noreferrer">전국 생명표</a>
@@ -170,7 +170,7 @@
   </nav>
   <noscript>초 단위 시계를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 </main>
-<script src="/features/home/tester-popup.js?v=20261211-modal-queue1" defer></script>
+<script src="/features/home/tester-popup.js?v=20261214-access1" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

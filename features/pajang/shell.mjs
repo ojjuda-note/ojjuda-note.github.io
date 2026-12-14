@@ -13,7 +13,7 @@ document.querySelector('a.ojjuda-service-home[href="/pajang/"]')?.addEventListen
 let toolbarLoad=null, toolbarReady=false, earlyControl=null;
 function prepareToolbar(){
   if(toolbarLoad)return toolbarLoad;
-  toolbarLoad=import('./account-toolbar.mjs?v=20261208-hangeul-zu1')
+  toolbarLoad=import('./account-toolbar.mjs?v=20261214-access1')
     .then(({installPajangToolbar})=>{
       installPajangToolbar();
       toolbarReady=true;
@@ -48,14 +48,14 @@ if(typeof requestAnimationFrame==='function'){
   setTimeout(()=>void prepareToolbar(),0);
 }
 // Optional measurement never delays or blocks the member app and its toolbar.
-void import('./usage.mjs?v=20261205-member-age1')
+void import('./usage.mjs?v=20261214-access1')
   .then(({installPajangUsage})=>installPajangUsage()).catch(()=>{});
 
 // The Agit host restores focus and scroll when it dismisses its entry dialog.
 if(window.parent!==window && new URLSearchParams(location.search).get('embed')==='1'){
   let agitHost=false;
   try{agitHost=window.parent.location.origin===location.origin &&
-    window.parent.location.pathname==='/world.html' &&
+    ['/world.html','/agit/app.html'].includes(window.parent.location.pathname) &&
     window.frameElement?.closest('dialog.agit-pajang-dialog[open]');}catch{}
   if(agitHost){
     const host=window.parent.document;

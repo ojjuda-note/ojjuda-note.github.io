@@ -50,11 +50,12 @@ export function bannerLayout(view, controls, count = 6) {
   const rowHeight=Math.min(maxRow, Math.max(36,available*.9));
   const gridHeight=rows*rowHeight+(rows-1)*gap;
   const size=Math.min(1,slot.height*.96/gridHeight);
-  const opacity=Math.min(1,Math.max(0,(size-.37)/.42));
+  // A tilted or short screen may only fit tiny, unreadable links.
+  if(size<.9)continue;
   const cardWidth=(slot.width-(columns-1)*gap)/columns;
   const area=cardWidth*rowHeight*size*size;
   if(best&&best.area>=area)continue;
-  best={area,slot,columns,rowHeight,size,opacity,compact:cardWidth<188,
+  best={area,slot,columns,rowHeight,size,compact:cardWidth<188,
    x:slot.x+slot.width*(1-size)/2,y:slot.top+(slot.height-gridHeight*size)/2};
  }
  return best;
@@ -80,7 +81,7 @@ export function groundBanners(view, strip, controls, redraw) {
   if(key===previous)return;
   previous=key;
   if(box){
-   const {slot,x,y,size,opacity}=box;
+   const {slot,x,y,size}=box;
    // The mask follows the actual terrain immediately, including during an
    // animated resize or a fast tilt. Sky and map controls stay unobstructed.
    mask.style.clipPath='inset('+slot.top+'px '+(width-slot.x-slot.width)+'px '+(height-slot.top-slot.height)+'px '+slot.x+'px)';
@@ -91,10 +92,10 @@ export function groundBanners(view, strip, controls, redraw) {
    strip.style.setProperty('--banner-x',x.toFixed(2)+'px');
    strip.style.setProperty('--banner-y',y.toFixed(2)+'px');
    strip.style.setProperty('--banner-scale',size.toFixed(4));
-   strip.style.opacity=opacity.toFixed(3);
+   strip.style.opacity='1';
    strip.toggleAttribute('data-compact',box.compact);
-   strip.toggleAttribute('data-visible',opacity>0);
-   strip.inert=opacity<.55;
+   strip.toggleAttribute('data-visible',true);
+   strip.inert=false;
   }else{
    mask.style.clipPath='inset(50%)';
    strip.style.opacity='0';

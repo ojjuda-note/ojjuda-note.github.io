@@ -1033,7 +1033,8 @@ if(flipKey!=null){
         }
         boolean canAskAgain=shouldShowRequestPermissionRationale(Manifest.permission.CAMERA);
         boolean needsSettings=prefs.getInt(CAMERA_DENIALS,0)>=2&&!canAskAgain;
-        panel("찍고 싶은 장면을 담아보세요",needsSettings?"권한 설정 열기":"카메라 켜기");
+        panel(needsSettings?"설정에서 카메라 권한을 허용해 주세요":"촬영하려면 카메라 권한이 필요해요",
+                needsSettings?"권한 설정 열기":"카메라 켜기");
         if(!resumed||cameraPermissionPending)return;
         if(!deliberate&&(requested||canAskAgain))return;
         if(deliberate&&needsSettings){

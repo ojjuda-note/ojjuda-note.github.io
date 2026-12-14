@@ -18,7 +18,7 @@ import org.json.JSONObject;
 
 /** Opt-in photo picker plus private, scoped gallery. No broad media permission or photo upload. */
 public final class FocusGalleryActivity extends Activity {
-    private static final int PICK=701, MAX=300;
+    private static final int PICK=701, MAX=GalleryImport.CAPACITY;
     private static final String PICKED="focus.gallery.picked";
     private final ArrayList<Item> items=new ArrayList<>();
     private final LinkedHashSet<String> selected=new LinkedHashSet<>();
@@ -73,7 +73,7 @@ public final class FocusGalleryActivity extends Activity {
     private volatile int classifyTask;
     private final ExecutorService classifier=Executors.newSingleThreadExecutor();
     private boolean classifying;
-    private static final int MAX_SELECTION=24;
+    private static final int MAX_SELECTION=GalleryImport.SELECTION_LIMIT;
     private static boolean edited(String n){return n.startsWith("AI_")||n.startsWith("Focus_Edit_")||n.endsWith("_보정.jpg")||n.endsWith("_상세보정.jpg");}
     static void open(Context c){c.startActivity(new Intent(c,FocusGalleryActivity.class));}
     private static final class Item {
@@ -338,7 +338,7 @@ public final class FocusGalleryActivity extends Activity {
     }
     private void updateActions(){
         int n=selected.size(),count=visible().size();
-        bottom.setVisibility(selecting||n>0?View.VISIBLE:View.GONE);
+        bottom.setVisibility(n>0?View.VISIBLE:View.GONE);
         edit.setVisibility(n>0?View.VISIBLE:View.GONE);
         more.setVisibility(n>0?View.VISIBLE:View.GONE);
         edit.setText(n>1?n+"장 추천 편집":"추천 편집");
@@ -358,7 +358,7 @@ public final class FocusGalleryActivity extends Activity {
         editedFilter.setBackground(Skin.button(this,emptyWork?Skin.STUDIO_ACCENT:Skin.PANEL,0,12));
         editedFilter.setTextColor(emptyWork?Skin.STUDIO_ON_ACCENT:Skin.LIGHT);
         editedFilter.setContentDescription(emptyWork?"편집본 선택됨, 전체 사진 보기":"편집본 보기");
-        selectButton.setVisibility(loaded||count>0||selecting?View.VISIBLE:View.GONE);
+        selectButton.setVisibility(count>0||selecting?View.VISIBLE:View.GONE);
         selectButton.setText(selecting?"취소":"선택");selectButton.setSelected(selecting);
         selectButton.setContentDescription(selecting?"사진 선택 취소":"사진 여러 장 선택");
         total.setText(selecting?(n==0?"사진을 선택해 주세요":n+"장 선택됨"):count>0?count+"장의 사진":"");
@@ -446,20 +446,30 @@ public final class FocusGalleryActivity extends Activity {
     @Override protected void onActivityResult(int request,int code,Intent result){super.onActivityResult(request,code,result);
         if(request!=PICK||code!=RESULT_OK||result==null)return;
         Set<String> refs=new LinkedHashSet<>(getPreferences(MODE_PRIVATE).getStringSet(PICKED,Collections.emptySet()));
-        selected.clear();
-        if(result.getData()!=null)addPicked(refs,result.getData());
-        if(result.getClipData()!=null)for(int i=0;i<result.getClipData().getItemCount();i++)addPicked(refs,result.getClipData().getItemAt(i).getUri());
-        getPreferences(MODE_PRIVATE).edit().putStringSet(PICKED,refs).apply();group="all";category="";value="";refresh();
-        if(selected.size()==1 && !selecting){
+        LinkedHashSet<String> requested=new LinkedHashSet<>();
+        collectPicked(requested,result.getData());
+        ClipData clips=result.getClipData();
+        if(clips!=null)for(int i=0;i<clips.getItemCount();i++)collectPicked(requested,clips.getItemAt(i).getUri());
+        GalleryImport batch=new GalleryImport(refs,requested);
+        if(batch.message!=null)toast(batch.message);
+        // A failed import must leave the current filter and selection intact.
+        if(batch.accepted.isEmpty())return;
+        classifyTask++;classifying=false;
+        for(String key:batch.accepted){
+            try{getContentResolver().takePersistableUriPermission(Uri.parse(key),Intent.FLAG_GRANT_READ_URI_PERMISSION);}
+            catch(SecurityException ignored){/* Some pickers grant session access only. */}
+        }
+        refs.addAll(batch.accepted);
+        selected.clear();selected.addAll(batch.selection);
+        getPreferences(MODE_PRIVATE).edit().putStringSet(PICKED,refs).apply();
+        group="all";category="";value="";refresh();
+        if(selected.size()==1 && !selecting && batch.message==null){
             Uri photo=oneSelected();selected.clear();previewSuggestion(photo);
-        }else if(!selected.isEmpty())selecting=true;
+        }else selecting=true;
         adapter.notifyDataSetChanged();updateActions();
     }
-    private void addPicked(Set<String> refs,Uri uri){
-        if(uri==null||!"content".equals(uri.getScheme()))return;
-        if(refs.size()>=MAX&&!refs.contains(uri.toString()))return;
-        try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}
-        refs.add(uri.toString());if(selected.size()<MAX_SELECTION)selected.add(uri.toString());
+    private static void collectPicked(Set<String> requested,Uri uri){
+        if(uri!=null && "content".equals(uri.getScheme()))requested.add(uri.toString());
     }
     private Uri oneSelected(){if(selected.size()!=1)return null;return Uri.parse(selected.iterator().next());}
     private void openDetail(){Uri one=oneSelected();if(one!=null)DetailEditActivity.open(this,one);}

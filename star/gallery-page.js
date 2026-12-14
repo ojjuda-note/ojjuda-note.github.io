@@ -1,6 +1,6 @@
-import {bindLocationButton} from './location-access.js?v=20261214-sky7';
+import {bindLocationButton} from './location-access.js?v=20261214-sky8';
 import {asset,el,fail,link,photo,sourceLink} from './reading-ui.js';
-import {drawLocator,equatorialText,observerPlace,positionOf} from './sky-location.js?v=20261214-sky7';
+import {drawLocator,equatorialText,observerPlace,positionOf} from './sky-location.js?v=20261214-sky8';
 
 const galleryUrl='./stories.html?section=gallery';
 const pageFor=id=>galleryUrl+'&photo='+encodeURIComponent(id);
