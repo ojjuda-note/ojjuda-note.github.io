@@ -1,0 +1,66 @@
+name: Festival verified data transfer 20261215
+on:
+  push:
+    branches: [transfer/festival-20261215-verified]
+    paths: [.github/workflows/festival-transfer-20261215.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct reviewed data only
+        shell: bash
+        run: |
+          git fetch origin automation/festival-20261212
+          node <<'NODE'
+          const fs=require("fs"),cp=require("child_process"),crypto=require("crypto");
+          const p="games/festival-schedule/events.json", reg="games/festival-schedule/registrations.js", ex="features/date-guide/exclusions.json",html="games/festival-schedule/index.html",today="2026-12-15";
+          const main="422fc53947fd6f02c840b12103a69801969700da",old="335980d5dffdb8100dd514f6a9f4c916dc07a5ef",prior="a1757f6f0a844af08cb9cd9d0d6582878806e256";
+          const git=(...a)=>cp.execFileSync("git",a,{encoding:"utf8",maxBuffer:25000000}).trim();
+          const read=(r,f)=>cp.execFileSync("git",["show",r+":"+f],{encoding:"utf8",maxBuffer:25000000});
+          const expect=(got,want)=>{if(got!==want)throw Error("hash mismatch "+got+" != "+want)};
+          expect(git("rev-parse",main+":"+p),"45ab72d64995274a1fa747dadea6e5a062eb772e");
+          expect(git("rev-parse",old+":"+p),"bc2ec074885400a087b058cae439719bf204f5fb");
+          expect(git("rev-parse",prior+":"+p),"8999b485eb85fedf33877b12cb54f90519482f4d");
+          expect(git("rev-parse",main+":"+reg),"6ee9b1c643a603c806196c8707df18f8da412031");
+          expect(git("rev-parse",prior+":"+reg),"ca713fa34a6cabcf470bc8154e4c7d8711437111");
+          expect(git("rev-parse",main+":"+html),"1f75f100c2328643f849fd8cf5930438ac4bead7");
+          expect(git("rev-parse",main+":"+ex),"fc66d140bc19313a6590f7f757257d553a419ef8");
+          const doc=JSON.parse(read(main,p)),base=JSON.parse(read(old,p)),pr=JSON.parse(read(prior,p));
+          const b=new Map(base.events.map(e=>[e.id,e])),m=new Map(doc.events.map((e,i)=>[e.id,i]));
+          const skip=new Set(["daejeon-city-hall-christmas-tree-2026","daejeon-saemori-park-christmas-tree-2026"]),carried=[];
+          for(const e of pr.events){
+           if(!m.has(e.id)&&!b.has(e.id)&&!skip.has(e.id)&&e.end>=today){m.set(e.id,doc.events.length);doc.events.push(e);carried.push(e.id);}
+           else if(m.has(e.id)&&b.has(e.id)&&JSON.stringify(e)!==JSON.stringify(b.get(e.id))){const i=m.get(e.id);if(JSON.stringify(doc.events[i])===JSON.stringify(b.get(e.id)))doc.events[i]=e;}
+          }
+          const rows=[{"id":"gwangju-acc-winter-festa-2026","title":"ACC 윈터 페스타","category":"local","section":"festival","start":"2026-12-18","end":"2026-12-27","region":"광주","city":"동구","venue":"국립아시아문화전당 아시아문화광장","address":"광주 동구 문화전당로 38","lat":35.146563,"lng":126.920654,"geoApprox":true,"summary":"겨울 빛 장식과 크리스마스 트리를 즐기는 야외 행사입니다.","scheduleNote":"17:00~21:00. 행사장 대표 시설 좌표이며 정확한 입구는 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"무료","accessNote":"전 연령, 자유 관람","sourceName":"국립아시아문화전당","sourceUrl":"https://www.acc.go.kr/main/event.do?PID=060107&action=Read&bnkey=EM_0000010398","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["크리스마스","빛축제"],"verificationSources":["https://www.acc.go.kr/main/contents.do?PID=060102"]},{"id":"seoul-secret-christmas-station-2026","title":"비밀의 성탄역 2026","category":"local","section":"festival","start":"2026-12-18","end":"2026-12-20","region":"서울","city":"중구","venue":"문화역서울284 본관·RTO","address":"서울 중구 통일로 1","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"크리스마스 마켓과 문화 프로그램을 만나는 행사입니다.","scheduleNote":"18~19일 본관 12:00~18:00, RTO 11:00~18:00; 20일 본관 12:00~17:00, RTO 11:00~17:00. 입장 마감 종료 10분 전. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"무료","accessNote":"세부 프로그램별 운영 안내 확인","sourceName":"문화역서울284","sourceUrl":"https://www.seoul284.org/program/view/category/320/state/5/menu/332?idx=381","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["크리스마스","마켓"],"verificationSources":["https://www.seoul284.org/cms/content/view/250"]},{"id":"seoul-merry-trotmas-20261224","title":"2026 토탈셋 패밀리 콘서트 Merry TROT-mas!","category":"local","section":"performance","start":"2026-12-24","end":"2026-12-24","region":"서울","city":"강서구","venue":"KBS 아레나","address":"서울 강서구 공항대로 376","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"크리스마스 트로트 패밀리 콘서트입니다.","scheduleNote":"18:00, 약 150분. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"VIP 220,000원, R 165,000원, S 154,000원","accessNote":"7세 이상, 예매 및 입장 안내 확인","sourceName":"티켓링크 공식 예매 공지","sourceUrl":"https://www.ticketlink.co.kr/help/notice/66388","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["트로트","콘서트","크리스마스"],"verificationSources":["https://www.ticketlink.co.kr/product/66832"]},{"id":"incheon-hero-rock-festival-2026","title":"2026 HERO ROCK FESTIVAL - INCHEON","category":"local","section":"festival","start":"2026-12-18","end":"2026-12-20","region":"인천","city":"연수구","venue":"송도컨벤시아","address":"인천 연수구 센트럴로 123","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"국내외 록 음악 공연을 즐기는 음악 페스티벌입니다.","scheduleNote":"각일 10:30. 출연진 및 최종 시간표는 공식 안내 확인. 터치드 출연 취소 공지 있음. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"1일권 77,000원, 2일권 119,000원, 3일권 129,000원","accessNote":"전체관람가, 멜론티켓 앱 모바일티켓으로만 입장","sourceName":"멜론티켓·주최사 공식 예매 안내","sourceUrl":"https://ticket.melon.com/performance/index.htm?prodId=214275","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["록","음악축제"],"verificationSources":["https://litt.ly/herorock"]},{"id":"cheongju-cheoldanggan-carol-festa-20261224","title":"2026 철당간 크리스마스 캐럴 페스타","category":"local","section":"festival","start":"2026-12-24","end":"2026-12-24","region":"충북","city":"청주시","venue":"충북도청 다목적관·성안길 용두사지 철당간 일원","address":"충북 청주시 상당구","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"낭독극과 캐럴 합창 등 크리스마스 공연이 열립니다.","scheduleNote":"1부 충북도청 다목적관 16:00~17:00, 2부 철당간 일원 18:30~19:30. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"무료","accessNote":"1부 어린이 동반 가족 선착순 사전신청, 2부 별도 사전모집 없음","sourceName":"충북문화재단","sourceUrl":"https://www.cbfc.or.kr/home/sub.php?menukey=6445&mod=view&no=2538350","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["크리스마스","캐럴","공연"],"verificationSources":[]},{"id":"daegu-hyundai-hivemoire-2026","title":"Hivémoire: 도시의 크리스마스 기억법","category":"local","section":"performance","start":"2026-11-12","end":"2026-12-31","region":"대구","city":"중구","venue":"더현대 대구 9층 그린하우스","address":"대구 중구 달구벌대로 2077","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"빛과 음악, 회화를 활용한 크리스마스 미디어아트 전시입니다.","scheduleNote":"관람 시간 및 휴점일은 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"공식 안내 확인","accessNote":"더현대 대구 인스타그램 팔로우 또는 카카오톡 채널 추가 고객 대상, 대기 발생 가능","sourceName":"현대백화점 더현대 대구","sourceUrl":"https://www.ehyundai.com/mobile/dm.do?BS=Y&d=D4602610463774","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["미디어아트","크리스마스"],"verificationSources":["https://ehyundai.com/newPortal/DP/WC/WC000000_V.do?branchCd=B00146000"]},{"id":"cheongju-hyundai-christmas-village-2026","title":"현대백화점 충청점 크리스마스 빌리지 PHOTO EVENT","category":"local","section":"festival","start":"2026-10-30","end":"2026-12-30","region":"충북","city":"청주시","venue":"현대백화점 충청점 1층 오픈 스퀘어","address":"충북 청주시 흥덕구 직지대로 308","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"크리스마스 고양이 장식과 함께 사진을 찍는 시즌 포토 행사입니다.","scheduleNote":"운영시간 및 휴점일은 공식 안내 확인. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.","priceNote":"공식 안내 확인","accessNote":"사진 응모는 공식 계정 팔로우 및 계정 태그·필수 해시태그 조건, 1인 1회","sourceName":"현대백화점 충청점","sourceUrl":"https://www.ehyundai.com/newPortal/SN/SN_0201000.do?branchCd=B00147000&evntCrdCd=E4702610513095","sourceCheckedAt":"2026-12-15","status":"scheduled","tags":["크리스마스","포토존"],"verificationSources":["https://www.ehyundai.com/newPortal/DP/WC/WC000000_V.do?branchCd=B00147000"]}];
+          for(const e of rows){if(m.has(e.id)||doc.events.some(x=>x.title===e.title&&x.start===e.start))throw Error("duplicate");m.set(e.id,doc.events.length);doc.events.push(e);}
+          const by=id=>doc.events[m.get(id)];
+          const y=by("incheon-yeonsu-christmas-2026");Object.assign(y,{lat:37.409493814977,lng:126.678337878586,geoApprox:true,sourceCheckedAt:today});delete y.locationStatus;y.verificationSources=[...new Set([...(y.verificationSources||[]),"https://www.yeonsu.go.kr/main/yeonsu/office/location.asp"])];
+          const l=by("seoul-light-gwanghwamun-2026");l.scheduleNote="18:00~23:00. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.";l.sourceCheckedAt=today;
+          const h=by("hampyeong-winter-light-festival-202627");if(h)h.sourceCheckedAt=today;
+          doc.updatedAt=today;fs.writeFileSync(p,JSON.stringify(doc,null,2)+"\n");
+          const orig=read(main,reg),prev=read(prior,reg),split=s=>JSON.parse(s.split("/* registrations */")[1]);
+          const g=split(orig),pg=split(prev),known=new Set(Object.values(g).flat());
+          for(const [stamp,ids] of Object.entries(pg)){const keep=ids.filter(id=>carried.includes(id)&&!known.has(id));if(keep.length){g[stamp]=[...(g[stamp]||[]),...keep];keep.forEach(id=>known.add(id));}}
+          const missing=doc.events.filter(e=>!known.has(e.id)).map(e=>e.id).sort(),stamp="1797278972";if(missing.length)g[stamp]=[...(g[stamp]||[]),...missing];
+          const payload=JSON.stringify(g).replaceAll("],","],\n");
+          const output=orig.split("/* registrations */")[0]+"/* registrations */"+payload+"/* registrations */"+orig.split("/* registrations */")[2];
+          fs.writeFileSync(reg,output);const version=crypto.createHash("sha256").update(output).digest("hex").slice(0,12);
+          fs.writeFileSync(html,read(main,html).replace(/registrations\.js\?v=[\w-]+/,"registrations.js?v="+version));
+          expect(git("hash-object",p),"8acf501e3b997c41ea7cab813e0df7fe19011cd4");
+          expect(git("hash-object",reg),"78dd9b13cb1c5cac801b2f13270e0dab5c57b7df");
+          expect(git("hash-object",html),"a32ad70efc5daee3f6a0a6c500ead6b8a209e217");
+          cp.execFileSync("node",["features/date-guide/validate.mjs","--write-exclusions"],{stdio:"inherit"});
+          expect(git("hash-object",ex),"d3ae0054d9640b973a843adb7ec295b32f36ed5c");
+          console.log("All four independently computed output blobs match.");
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/date-guide/exclusions.json
+          git commit -m "Store four verified festival data blobs"
+          git push origin HEAD:refs/heads/transfer/festival-20261215-verified
