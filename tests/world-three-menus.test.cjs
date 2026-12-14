@@ -37,9 +37,10 @@ function fixture(url='https://ojjuda.kr/world.html'){
   };
   assert.equal(active(),'hub','the initial page opens Hub');
   for(const selector of ['.bottomnav','.sidenav']){
-   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['아지트','그룹','오락실','설정']);
+   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['아지트','그룹','오락실','나들이','설정']);
    assert.equal(w.document.querySelector(selector+' [aria-current=page]').dataset.tab,'hub');
    for(const button of w.document.querySelectorAll(selector+' [data-tab]')){
+    if(button.dataset.tab==='together'){assert.ok(button.querySelector('svg path'));continue;}
     const href=button.querySelector('svg use').getAttribute('href'),asset=new URL(href,w.location.href);
     const sprite=new w.DOMParser().parseFromString(fs.readFileSync(path.join(root,asset.pathname),'utf8'),'image/svg+xml');
     assert.ok(sprite.getElementById(asset.hash.slice(1))?.querySelector('path,circle,rect'),button.textContent+' has a drawable navigation icon');
@@ -213,5 +214,5 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.ok(host.querySelector('a[href="/?auth=login&next=world"]'));
   w.OjjudaGameRankings.mount(null);
  }finally{dom.window.close();}
- console.log('PASS: four main menus, dedicated Park menus, legacy redirects, initial links, settings, presence, rankings-only requests, game launch, score refresh and access isolation');
+ console.log('PASS: five main menus, dedicated Park menus, legacy redirects, initial links, settings, presence, rankings-only requests, game launch, score refresh and access isolation');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -19,6 +19,9 @@ def stageLauncher = tasks.register('stageFocusLauncher', Sync) {
                 'kr/ojjuda/shell/SeasonalIconReceiver.java',
                 'kr/ojjuda/shell/SeasonalIconScheduler.java'
     }
+    from(new File(launcherProject, 'core/src/main/java')) {
+        include 'kr/ojjuda/icons/*.java'
+    }
     into launcherSources
 }
 def renderLauncher = tasks.register('renderFocusLauncher', Exec) {
@@ -35,7 +38,6 @@ tasks.named('preBuild').configure { dependsOn(stageLauncher, renderLauncher) }
 android {
     sourceSets {
         main {
-            java.srcDir(new File(launcherProject, 'core/src/main/java'))
             java.srcDir launcherSources
             res.srcDir launcherRes
         }

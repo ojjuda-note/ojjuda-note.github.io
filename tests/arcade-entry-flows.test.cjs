@@ -19,14 +19,16 @@ const wait=async check=>{for(let i=0;i<300;i++){if(await check())return;await ne
    create table public.friendships(a uuid,b uuid);
    create function public.is_friend(a uuid,b uuid) returns boolean language sql security definer set search_path='' as $$select exists(select 1 from public.friendships f where(f.a=$1 and f.b=$2)or(f.b=$1 and f.a=$2))$$;`);
   await db.query('insert into public.friendships values($1,$2),($1,$3),($2,$3)',[A,B,C]);
-  for(const suffix of ['_arcade_friend_invites.sql','_arcade_invite_popup.sql','_marble_friend_invites.sql','_tank_friend_invites.sql'])await db.exec(read('supabase/migrations/'+migrations.find(n=>n.endsWith(suffix))));
+  for(const suffix of ['_arcade_friend_invites.sql','_arcade_invite_popup.sql','_marble_friend_invites.sql','_tank_friend_invites.sql','_tank_lobby_models.sql'])await db.exec(read('supabase/migrations/'+migrations.find(n=>n.endsWith(suffix))));
   const handlers={};
   for(const kind of ['tank','marble']){
    const {createHandler}=await import(path.join(root,'supabase/functions',kind,'handler.mjs'));
    handlers[kind]=createHandler({env:n=>({SUPABASE_URL:'https://backend.test',SUPABASE_SERVICE_ROLE_KEY:'fixture',SUPABASE_ANON_KEY:'fixture'})[n],seed:()=>123456,fetchImpl:async(url,options)=>{
     if(url.endsWith('/auth/v1/user'))return new Response(JSON.stringify({id:options.headers.authorization.slice(7),is_anonymous:false}));
-    const v=JSON.parse(options.body);assert.ok(url.endsWith('/rpc/'+kind+'_online_service'));
-    try{const data=await db.transaction(async tx=>{await tx.exec('set local role service_role');return (await tx.query(`select public.${kind}_online_service($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb) as value`,[v.p_actor,v.p_action,v.p_room??null,v.p_code??null,v.p_request??null,v.p_expected??null,JSON.stringify(v.p_options??{}),v.p_next===undefined?null:JSON.stringify(v.p_next)])).rows[0].value;});return new Response(JSON.stringify(data));}
+    const v=JSON.parse(options.body);
+    const endpoint=kind==='tank'&&['create','join','choose_model'].includes(v.p_action)?'tank_lobby_service':kind+'_online_service';
+    assert.ok(url.endsWith('/rpc/'+endpoint));
+    try{const data=await db.transaction(async tx=>{await tx.exec('set local role service_role');return (await tx.query(`select public.${endpoint}($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb) as value`,[v.p_actor,v.p_action,v.p_room??null,v.p_code??null,v.p_request??null,v.p_expected??null,JSON.stringify(v.p_options??{}),v.p_next===undefined?null:JSON.stringify(v.p_next)])).rows[0].value;});return new Response(JSON.stringify(data));}
     catch(error){return new Response(JSON.stringify({message:error.message}),{status:400});}
    }});
   }

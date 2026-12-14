@@ -2336,7 +2336,16 @@ async function loadNoteState() {
   } catch (error) {
     if (run !== noteStateRun) return;
     noteState = null; console.warn('Note state:', error);
-    noticeElement.replaceChildren(node('p', '', '운영 상태를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.'));
+    const retry = node('button', 'button', '다시 시도');
+    retry.type = 'button';
+    retry.onclick = () => {
+      if (!client) return location.reload();
+      retry.disabled = true;
+      retry.textContent = '확인 중…';
+      if (!feed.hidden && !feedLoading && list.querySelector('[data-retry-feed="first"]')) void loadFeed();
+      void loadNoteState();
+    };
+    noticeElement.replaceChildren(node('p', '', '글쓰기와 공감이 가능한지 확인하지 못했어요.'), retry);
     noticeElement.hidden = false;
   }
   updateComposer(); updateReactionButtons();
@@ -5021,8 +5030,14 @@ if (client) {
     }
   });
 } else {
-  authKnown = true; banner('공원 연결 설정을 확인해 주세요');
-  state(list, '카드를 불러올 수 없어요.'); updateAuth();
+  authKnown = true; $('#connection-status').hidden = true;
+  state(list, '카드를 불러올 수 없어요.');
+  const reconnect = node('button', 'button', '다시 시도');
+  reconnect.type = 'button';
+  reconnect.onclick = () => location.reload();
+  noticeElement.replaceChildren(node('p', '', '공원을 열지 못했어요. 인터넷 연결을 확인해 주세요.'), reconnect);
+  noticeElement.hidden = false;
+  updateAuth();
 }
 
 document.addEventListener('ojjuda:decoration-style',()=>{if(!backdrop.hidden){applyComposeStyle();recordDraft();}});

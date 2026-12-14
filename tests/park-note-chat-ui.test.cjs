@@ -41,7 +41,9 @@ const checkPageNavigationRestored=async(page,label)=>{
 const returnToAgit=async(page,frame)=>{
  await page.locator('.bottomnav:visible [data-park-action="settings"],.sidenav:visible [data-park-action="settings"]').click();
  await frame.locator('[data-park-settings-root]').waitFor();
- await frame.locator('.ojjuda-service-banner[data-service="agit"]').click();
+ // Service banners lead to tester signup. Use the embedded host's navigation action.
+ assert.equal(await frame.locator('.ojjuda-service-banner[data-service="agit"]').getAttribute('href'),'/tester/?from=agit');
+ await frame.evaluate(()=>window.OjjudaParkFull.navigate('world'));
  await page.locator('.agit-hub').waitFor();
  await page.locator('[data-park-app] iframe').waitFor({state:'hidden'});
 };
@@ -392,7 +394,8 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  const activeSort=await frame.locator('.feed-sort-tabs .selected').getAttribute('data-sort');
  assert.equal(activeSort,'latest','banner reentry opens the main feed');
  const dragPark=async dx=>{
-  const box=await frame.locator('.note-feed-viewport').boundingBox(),x=box.x+box.width*(dx<0?.75:.25),y=box.y+80;
+  // Start on the card, away from the bookmark control which intentionally blocks swipes.
+  const box=await frame.locator('#feed-list .photo-open').first().boundingBox(),x=box.x+box.width*(dx<0?.75:.25),y=box.y+box.height/2;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y,{steps:8});await page.mouse.up();
   await frame.waitForFunction(()=>!document.getElementById('feed').matches('.note-feed-dragging,.note-feed-settling'));
  };

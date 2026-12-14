@@ -19,7 +19,7 @@ async function published(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pajang-entry-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   fs.mkdirSync(path.join(dir,'features/pajang'),{recursive:true});
-  for(const name of ['index.html','station.html'])fs.copyFileSync(path.join(feature,name),path.join(dir,'features/pajang',name));
+  for(const name of ['index.html','station.html','feed.html'])fs.copyFileSync(path.join(feature,name),path.join(dir,'features/pajang',name));
   const {buildShortLinks}=await import(pathToFileURL(path.join(root,'scripts/build-short-links.mjs')).href);
   buildShortLinks(dir,{routes:[route]});
   return dir;

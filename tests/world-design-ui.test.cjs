@@ -75,7 +75,7 @@ world=world.slice(0,boot)+`
   }
   if(width<900){
    const buttons=await page.locator('.bottomnav>button,.bottomnav>.agit-together-link').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab||n.getAttribute('href'),label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
-   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'/doori/',label:'같이'},{id:'my',label:'설정'}],'the main menu has its five current destinations');
+   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'group',label:'그룹'},{id:'arcade',label:'오락실'},{id:'together',label:'나들이'},{id:'my',label:'설정'}],'the main menu has its five current destinations');
    assert.ok(buttons.every(b=>b.width>=44&&b.height>=44),'every mobile menu has a reachable touch area');
    assert.ok(Math.max(...buttons.map(b=>b.width))-Math.min(...buttons.map(b=>b.width))<1,'mobile menus have equal widths');
    assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all five mobile menus span the bottom bar without overflow');

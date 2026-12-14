@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   let hosted = false;
-  try { hosted = parent !== window && parent.location.origin === location.origin && parent.location.pathname === '/world.html'; } catch {}
+  try { hosted = parent !== window && parent.location.origin === location.origin && ['/world.html','/agit/app.html'].includes(parent.location.pathname); } catch {}
   const send = data => { if (hosted) parent.postMessage(data, location.origin); };
   const originalCanLeave = window.canCloseParkNote;
   let pendingAction = null, previousOverlay = null, previousComposer = null, previousDetail = null, previousNavigation = null, previousBalance = null, reporting = false, hostVisible = true;

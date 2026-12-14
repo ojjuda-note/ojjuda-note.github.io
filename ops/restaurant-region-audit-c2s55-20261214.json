@@ -130,5 +130,37 @@
   "extraAutomatedChecksRun": false,
   "nextSlot": 55,
   "nextRegion": "경북 55회차 배포 검증 우선; 완료 후 56 경남",
-  "privacy": "회원 자료·기존 ID·최초 등록일 보존. 신규 선정연도·현영업·좌표는 미확인 상태 유지."
+  "privacy": "회원 자료·기존 ID·최초 등록일 보존. 신규 선정연도·현영업·좌표는 미확인 상태 유지.",
+  "resume20261215": {
+    "baseMain": "422fc53947fd6f02c840b12103a69801969700da",
+    "priorHead": "c4c64430337ab07d8c87dbfd3139b2ac62440f2f",
+    "priorGuideCheck": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49164068229",
+    "pullRequest": "https://github.com/ojjuda-note/ojjuda-note.github.io/pull/2026",
+    "status": "merge_conflicts_resolved_new_head_check_required",
+    "candidateFile": {
+      "version": "2026-12-14",
+      "count": 88,
+      "access": "latest Library backing file read",
+      "note": "Six Gyeongbuk candidates retained for verification; no Instagram-only registration."
+    },
+    "officialSourcesRechecked": [
+      "https://www.data.go.kr/data/3071371/fileData.do",
+      "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
+    ],
+    "localCatalog": {
+      "directory": 3819,
+      "planner": 3819,
+      "uniqueIds": 3819,
+      "missingCoordinates": 2605,
+      "newIdsPresent": 16,
+      "correctedCoordinateIdsPresent": 4
+    },
+    "photoReview": {
+      "existingMapped": 3,
+      "newAlbumsAdded": 0,
+      "note": "Three of four Daejeon records already have album links; missing Sonamujip and new Gyeongbuk records deferred pending matching licensed photos."
+    },
+    "specifiedDooriTest": "7/7 pass",
+    "next": "Verify automatic CI for updated head, then merge and verify Pages, standalone, embedded, Nadeuri map. Do not advance slot until deployed."
+  }
 }

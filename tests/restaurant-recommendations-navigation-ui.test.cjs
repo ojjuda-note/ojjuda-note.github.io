@@ -152,19 +152,19 @@ test('the Together return wins over the world overlay history entry', async t =>
  </script>`;
  await page.route(origin+'/**',route=>{
    const url=new URL(route.request().url());
-   if(url.pathname==='/doori/')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<a href="'+worldPath+'">같이 인증맛집</a>'});
+   if(url.pathname==='/doori/')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<a href="'+worldPath+'">나들이 인증맛집</a>'});
    if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:worldMarkup});
    if(url.pathname.endsWith('.js'))return route.fulfill({contentType:'text/javascript; charset=utf-8',body:read(url.pathname.slice(1))});
    if(url.searchParams.get('source')==='doori')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<script src="/games/certified-restaurants/app.js"></script>'});
    return route.fulfill({contentType:'text/html; charset=utf-8',body:'<header class="site-header"><a class="doori-outings-return" href="/world.html?tab=hub" target="_top">아지트</a></header><script defer src="/shared/brand/doori-outings.js"></script>'});
  });
  await page.goto(origin+'/doori/');
- await page.getByText('같이 인증맛집').click();
+ await page.getByText('나들이 인증맛집').click();
  await page.getByRole('button',{name:'인증맛집',exact:true}).click();
  await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay);
- await page.frameLocator('.restaurant-guide-dialog iframe').getByRole('link',{name:'같이로 돌아가기'}).click();
+ await page.frameLocator('.restaurant-guide-dialog iframe').getByRole('link',{name:'나들이로 돌아가기'}).click();
  await page.waitForURL(origin+'/doori/',{timeout:3500});
- await page.getByText('같이 인증맛집').waitFor();
+ await page.getByText('나들이 인증맛집').waitFor();
  const legacyTarget=page.waitForRequest(request=>{
    const target=new URL(request.url());
    return request.isNavigationRequest() && target.pathname==='/world.html' && target.searchParams.get('game')==='restaurants' && target.searchParams.get('from')==='together' && target.searchParams.get('restaurantId')==='102베이커리';

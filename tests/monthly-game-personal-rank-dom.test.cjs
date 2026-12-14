@@ -820,3 +820,42 @@ test('a failed ranking read replaces the loading period and can be retried', asy
  assert.match(get('ranking-status').textContent,/아직 이번 달 기록이 없어요/);
  assert.equal(get('ranking-period').textContent,'2026년 12월');
 });
+
+test('cold Mole detail paints current standings even if the month history never resolves', async t => {
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html?game=mole',runScripts:'outside-only'});
+ const w=dom.window, calls=[];
+ t.after(()=>w.close());
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ w.supabase={createClient:()=>({auth:memberAuth,rpc(name){
+  calls.push(name);
+  return name==='community_game_monthly_history'?new Promise(()=>{}):
+   Promise.resolve({data:{month:'2026-12',leaders:[{nick:'내 기록',score:44,me:true}]}});
+ }})};
+ w.eval(viewer);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,['community_game_monthly_personal','community_game_monthly_history']);
+ assert.match(w.document.querySelector('#ranking-leaders').textContent,/내 기록/);
+ assert.equal(w.document.querySelector('#ranking-refresh').disabled,false);
+});
+
+test('cold Mole auth timeout leaves refresh available and a retry can load standings', async t => {
+ const dom=new JSDOM(page,{url:'https://ojjuda.kr/features/arcade/monthly-ranking.html?game=mole',runScripts:'outside-only'});
+ const w=dom.window;
+ t.after(()=>w.close());
+ const realTimer=w.setTimeout.bind(w);
+ w.setTimeout=(callback,delay)=>realTimer(callback,delay===4600?0:delay);
+ w.OJJUDA_CONFIG={supabaseUrl:'https://fixture.invalid',supabaseKey:'fixture'};
+ let authCalls=0;
+ w.supabase={createClient:()=>({
+  auth:{...memberAuth,getSession:()=>++authCalls===1?new Promise(()=>{}):memberAuth.getSession()},
+  rpc:()=>Promise.resolve({data:{month:'2026-12',leaders:[]}})
+ })};
+ w.eval(viewer);
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.match(w.document.querySelector('#ranking-status').textContent,/순위를 불러오지 못했어요/);
+ const refresh=w.document.querySelector('#ranking-refresh');
+ assert.equal(refresh.disabled,false);
+ refresh.click();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(w.document.querySelector('#ranking-status').textContent,/아직 이번 달 기록이 없어요/);
+});

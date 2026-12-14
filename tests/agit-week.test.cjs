@@ -61,3 +61,20 @@ test('only the current member and latest round can receive a weekly result',asyn
  api.mount('second',()=>({data:result}),()=>true);await tick();
  assert.equal(await api.standing('first'),'');
 });
+
+test('a failed week reports the RPC reason and refresh makes a new request even with a warm cache',async t=>{
+ const {w,api,get}=fixture(t);
+ const warnings=[];
+ w.console.warn=(...args)=>warnings.push(args);
+ let reads=0;
+ const read=()=>++reads===1?{error:{code:'42501',message:'helper_scope_denied'}}:{data:result};
+ api.mount('member',read,()=>true);await tick();
+ assert.match(get('[role=status]').textContent,/기록을 못 불러왔어요/);
+ assert.deepEqual(warnings,[['agit_stack_week','42501','helper_scope_denied']]);
+ get('[data-week-refresh]').click();await tick();
+ assert.equal(get('[role=status]').textContent,'3명 참여 · 선두 20층');
+ assert.equal(get('[data-week-best]').textContent,'15층 · 2위');
+ assert.equal(get('[data-week-share]').hidden,false);
+ get('[data-week-refresh]').click();await tick();
+ assert.equal(reads,3);
+});

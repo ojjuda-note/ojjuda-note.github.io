@@ -54,7 +54,7 @@ public final class DetailEditActivity extends Activity {
     }
     private boolean restoreSave,loadFailed;
     private DetailConsent consent;
-    private Runnable unregisterBack;
+    private final SystemBackGuard backGuard=new SystemBackGuard();
     private boolean placing,comparing,busy,queued,retry;
     private volatile boolean closed;
     private volatile long revision;
@@ -405,7 +405,7 @@ public final class DetailEditActivity extends Activity {
             else status.setText(DetailReviewClient.allowed(this)?DetailConsent.SCOPE:"AI 학습에 참여하지 않아 내 갤러리에만 저장해요.");
         }
         frame.display(comparing?base:preview,center,r,placing&&ready&&!comparing);
-        if(Build.VERSION.SDK_INT>=33)updateSystemBack();
+        backGuard.update(this,busy||restoreSave||hasUnsavedChanges());
         frame.setContentDescription(placing?label+" 위치 선택. 방향키로 이동할 수 있어요.":comparing?"보정 전 사진":"보정 후 사진");
     }
 
@@ -526,19 +526,6 @@ public final class DetailEditActivity extends Activity {
         return saved==null&&(target==null?look!=DetailLook.NONE||DetailLook.any(values):edited());
     }
 
-    @android.annotation.TargetApi(33)
-    private void updateSystemBack(){
-        boolean intercept=busy||restoreSave||hasUnsavedChanges();
-        if(intercept&&unregisterBack==null){
-            android.window.OnBackInvokedDispatcher dispatcher=getOnBackInvokedDispatcher();
-            android.window.OnBackInvokedCallback callback=this::onBackPressed;
-            dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,callback);
-            unregisterBack=()->dispatcher.unregisterOnBackInvokedCallback(callback);
-        }else if(!intercept&&unregisterBack!=null){
-            unregisterBack.run();unregisterBack=null;
-        }
-    }
-
     @Override public void onBackPressed(){
         if(busy||restoreSave&&!loadFailed){toast("작업이 끝날 때까지 잠시 기다려 주세요");return;}
         if(hasUnsavedChanges()){
@@ -551,7 +538,7 @@ public final class DetailEditActivity extends Activity {
     @Override protected void onDestroy(){
         closed=true;main.removeCallbacks(generate);
         consent.close();
-        if(unregisterBack!=null){unregisterBack.run();unregisterBack=null;}
+        backGuard.clear();
         if(busy)work.shutdown();else work.shutdownNow();
         super.onDestroy();
     }

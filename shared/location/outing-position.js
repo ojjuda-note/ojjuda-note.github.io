@@ -4,7 +4,16 @@
   if(surface.OjjudaOutingPosition)return;
   let ready=null,subscription=null,unsubscribe=null,identity=null,away=false,permission=null;
   const listeners=new Set(),pending=new Set();
+  function insideAgitTab(){
+    try{
+      const parent=surface.parent,frame=surface.frameElement;
+      return !!frame&&parent===surface.top&&parent.location.origin===surface.location.origin&&
+        surface.location.pathname==='/doori/'&&parent.document.getElementById('world-together-tab')===frame&&
+        parent.document.documentElement.classList.contains('world-together-open')&&frame.clientWidth>0&&frame.clientHeight>0;
+    }catch{return false;}
+  }
   function authHost(){
+    if(insideAgitTab()&&surface.parent.OjjudaGetClient)return surface.parent;
     if(surface.OjjudaGetClient)return surface;
     try{
       const parent=surface.parent;
@@ -96,7 +105,12 @@
     }catch{}
     return surface.navigator.geolocation;
   }
-  function directoryFix(signal,authorize,progress){
+  function androidMap(){
+    return surface.location?.pathname==='/doori/'&&/; wv\)/.test(surface.navigator?.userAgent||'');
+  }
+  // Android WebView can keep window focus during the system permission sheet.
+  // Use a single cancellable high-accuracy request with time for the first prompt.
+  function directoryFix(signal,authorize,progress,firstGrant=false){
     const geo=sensor();
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
     return new Promise((resolve,reject)=>{
@@ -131,6 +145,7 @@
         if(done)return;
         if(error?.code===1||error?.name==='SecurityError'||error?.name==='NotAllowedError'){finish(failure('denied'));return;}
         if(reason!=='inaccurate')reason=error?.code===3?'timeout':'unavailable';
+        if(firstGrant){finish();return;}
         if(!precise)improve();
       }
       async function improve(){
@@ -140,8 +155,9 @@
         try{await authorize(true);}catch(error){finish(error);return;}
         if(done)return;
         progress?.(best?'대략적인 위치를 받았어요. 오차를 줄이고 있어요.':'정밀 위치를 확인하고 있어요.');
-        deadline=setTimeout(()=>finish(),12000);
-        const options={enableHighAccuracy:true,timeout:12000,maximumAge:0};
+        const timeout=firstGrant?75000:12000;
+        deadline=setTimeout(()=>finish(),timeout);
+        const options={enableHighAccuracy:true,timeout,maximumAge:0};
         try{
           if(typeof geo.watchPosition==='function'&&typeof geo.clearWatch==='function'){
             watch=geo.watchPosition(receive,failed,options);
@@ -153,6 +169,7 @@
       signal.addEventListener('abort',cancel,{once:true});
       progress?.('내 위치를 확인하고 있어요.');
       // Keep the network provider alive while GPS starts on slow devices.
+      if(firstGrant){void improve();return;}
       slow=setTimeout(improve,1800);
       try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:0});}
       catch(error){failed(error);}
@@ -217,7 +234,7 @@
     }
     check();
     const readFix=sessionCheck=>owner?service.readPosition({...options,db,accountId:owner,sessionCheck}):service.readGuestPosition(options);
-    let fix,retried=false;
+    let fix,retried=false,usingTabPermission=false;
     async function localFix(){
       // Automatic retry remains low power and requires existing permission.
       check();
@@ -256,10 +273,24 @@
       try{
         if(native){
           const bridge=surface.top.OjjudaAgitDevice;
-          if(!bridge)throw failure('connection');
           const scope=service.app==='doori'&&feature==='planner'?'planner':service.app;
-          fix=await bridge.read(surface,scope,signal);
-        }else fix=await directoryFix(signal,authorize,onProgress);
+          try{
+            if(!bridge)throw failure('connection');
+            fix=await bridge.read(surface,scope,signal);
+          }catch(error){
+            // Some Play providers do not establish a messaging channel.
+            // Never open a browser, prompt twice, or retry an Android refusal.
+            if(error?.code!=='connection'||scope!=='doori'||!insideAgitTab())throw error;
+            check();
+            const permission=await watchPermission(true);
+            if(permission?.state!=='granted')throw error;
+            usingTabPermission=true;
+            fix=await directoryFix(signal,async retry=>{
+              await authorize(retry);
+              if(!insideAgitTab()||permission.state!=='granted')throw failure('cancelled');
+            },onProgress);
+          }
+        }else fix=await directoryFix(signal,authorize,onProgress,androidMap()&&status?.state!=='granted');
       }
       catch(error){
         if(error?.code==='denied'&&recoverable&&!signal.aborted)error.canRequest=true;
@@ -281,7 +312,8 @@
       check();
       if(!latest.enabled||latest.version!==choice.version)throw failure();
     }
-    const latestPermission=native||reuse?status:await watchPermission();
+    if(usingTabPermission&&!insideAgitTab())throw failure('cancelled');
+    const latestPermission=usingTabPermission?await watchPermission():native||reuse?status:await watchPermission();
     check();
     if(latestPermission?.state==='denied')throw failure('denied');
     if(!interactive&&latestPermission?.state!=='granted')throw failure('prompt');
@@ -293,7 +325,7 @@
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
+    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?(androidMap()?85000:20000):12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
       return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined,feature),new Promise((_,reject)=>{

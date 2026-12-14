@@ -95,7 +95,7 @@ test('missing or invalid coordinates remain unavailable instead of becoming a ro
     assert.equal(M.point(coords),null);
     const normalized = M.normalizeRecord(place('unknown',coords),'cafe',CHECKED);
     assert.deepEqual([normalized.lat,normalized.lng],[null,null]);
-    assert.equal(M.plannerUrl(normalized),'');
+    assert.equal(M.routeUrl([normalized]),'');
   }
   assert.deepEqual(M.point({lat:33.45,lng:126.55}),{lat:33.45,lng:126.55});
 });
@@ -296,17 +296,9 @@ test('route links preserve ordered named coordinates and respect Kakao navigatio
   assert.equal(M.routeUrl(stops,'plane'),'');
 });
 
-test('planner deep links preserve raw IDs and require the drive departure location',() => {
-  const input = fixtureData();
-  const drive = M.normalizeRecord(input.drives.drives[0],'drive',CHECKED);
-  drive.id = 'drive:부산/바다?';
-  const url = new URL(M.plannerUrl(drive),'https://ojjuda.example');
-  assert.equal(url.pathname,'/doori/'); assert.equal(url.searchParams.get('view'),'date');
-  assert.equal(url.searchParams.get('dateDrive'),drive.id); assert.equal(url.searchParams.has('dateSpot'),false);
-  drive.route[0].lat = null;
-  assert.equal(M.plannerUrl(drive),'');
+test('individual places open in the map without a planning link',() => {
+  assert.equal(M.plannerUrl,undefined);
   const spot = M.normalizeRecord(place('cafe:한 곳'),'cafe',CHECKED);
-  assert.equal(new URL(M.plannerUrl(spot),'https://ojjuda.example').searchParams.get('dateSpot'),spot.id);
   const search = new URL(M.mapSearchUrl(spot));
   assert.equal(search.origin,'https://map.kakao.com');
   assert.equal(decodeURIComponent(search.pathname.slice('/link/search/'.length)),spot.name + ' ' + spot.address);
@@ -393,6 +385,24 @@ test('validator rejects malformed records, impossible dates, duplicate IDs and i
   }
   const unknown = fixtureData(); unknown.places.places[0].lat = null; unknown.places.places[0].lng = null;
   assert.deepEqual(V.inspectData(unknown,{checkedAt:CHECKED}).errors,[]);
+});
+
+test('validator accepts future closure dates and last weekdays but rejects malformed closure rules',async () => {
+  const V=await validator,data=fixtureData();
+  data.places.places[0].closedDates=['2027-01-05','2027-01-06','2028-02-29'];
+  data.walks.walks[0].closedWeekdays=[{day:1,weeks:[1,3,'last']}];
+  assert.deepEqual(V.inspectData(data,{checkedAt:CHECKED}).errors,[]);
+  for(const closedDates of ['2027-01-05',['2027-02-29'],['2027-02-30'],['2027-1-5'],[null],
+    ['2027-01-05','2027-01-05']]) {
+    const invalid=fixtureData();invalid.places.places[0].closedDates=closedDates;
+    assert.ok(V.inspectData(invalid,{checkedAt:CHECKED}).errors.some(error=>error.includes('.closedDates')),
+      JSON.stringify(closedDates));
+  }
+  for(const weeks of [[],[0],[6],['1'],['LAST'],[null]]) {
+    const invalid=fixtureData();invalid.walks.walks[0].closedWeekdays=[{day:1,weeks}];
+    assert.ok(V.inspectData(invalid,{checkedAt:CHECKED}).errors.some(error=>error.includes('.closedWeekdays')),
+      JSON.stringify(weeks));
+  }
 });
 
 test('invalid data cannot overwrite a previous exclusion manifest',async t => {

@@ -329,7 +329,15 @@ function showBirthSettings() {
   birthTimeInput.setCustomValidity("");birthInput.setCustomValidity("");
 }
 showBirthSettings();
+function syncSavedSettings() {
+  const previous=applied;
+  const editingBirth=birthInput.value!==previous.birth || birthTimeInput.value!==(previous.birthTime||"");
+  applied=latestSettings();
+  if(!editingBirth && (applied.birth!==previous.birth || applied.birthTime!==previous.birthTime))showBirthSettings();
+}
 function openEditor() {
+  syncSavedSettings();
+  calculate();
   const fields=applied.draft??applied.fields;
   for(const key of fieldNames) {
     const select=byId("input-"+key),saved=fields[key];
@@ -357,14 +365,25 @@ function openEditor() {
   form.querySelector(".form-body").scrollTop=0;
   byId("dialog-title").focus({preventScroll:true});
 }
-let feedbackTimer;
+let feedbackTimer, localChanges=false;
+// The two forms own different settings. Read the untouched half again before
+// saving, including when a suspended tab has missed a storage event.
+function latestSettings() {
+  if(localChanges)return applied;
+  try {
+    if(localStorage.getItem(storageKey)!==null)return startup();
+  } catch {}
+  return applied;
+}
 function saveSettings(message) {
   clearTimeout(feedbackTimer);
   try {
     localStorage.setItem(storageKey,JSON.stringify(applied));
+    localChanges=false;
     put("save-feedback",message);
     feedbackTimer=setTimeout(()=>put("save-feedback",""),3000);
   } catch {
+    localChanges=true;
     put("save-feedback","이 기기에 저장하지 못했어요. 지금 화면에만 적용돼요.");
   }
   calculate();
@@ -380,6 +399,7 @@ function saveBirth(event) {
     birthTimeInput.reportValidity();return;
   }
   const wasFirst=!applied.birth;
+  applied=latestSettings();
   const referenceDay=applied.birth===birthInput.value?applied.referenceDay:isoDate(now);
   applied={...applied,birth:birthInput.value,birthTime:birthTimeInput.value,referenceDay};
   showBirthSettings();
@@ -388,6 +408,7 @@ function saveBirth(event) {
 }
 function applyEditor(event) {
   event.preventDefault();
+  syncSavedSettings();
   const fields=cleanConditions({...applied.fields,...Object.fromEntries(fieldNames.map(k=>[k,byId("input-"+k).value]))});
   if(fields.drink==="4" && byId("drink-amount").value) fields.drink=byId("drink-amount").value;
   const measurements={height:byId("height").value,weight:byId("weight").value};
@@ -398,7 +419,11 @@ function applyEditor(event) {
   const referenceDay=modelChanged?isoDate(Date.now()):applied.referenceDay;
   applied={birth:applied.birth,birthTime:applied.birthTime||"",referenceDay,fields,measurements,play};
   dialog.close();
-  saveSettings("조건을 저장했어요.");
+  saveSettings(applied.birth?"생활·건강 정보를 저장했어요.":"정보를 저장했어요. 생일을 저장하면 시계가 시작돼요.");
+  if(!applied.birth){
+    byId("birth-settings").open=true;
+    birthInput.focus();
+  }
 }
 function calculate() {
   clearTimeout(timer);
@@ -432,10 +457,23 @@ function calculate() {
 }
 byId("open-conditions").addEventListener("click",openEditor);
 for(const id of ["cancel","cancel-x"]) byId(id).addEventListener("click",()=>dialog.close());
-dialog.addEventListener("close",()=>byId("open-conditions").focus({preventScroll:true}));
+dialog.addEventListener("close",()=>{
+  if(document.activeElement!==birthInput)byId("open-conditions").focus({preventScroll:true});
+});
 for(const input of [birthInput,birthTimeInput]) input.addEventListener("input",()=>{birthInput.setCustomValidity("");birthTimeInput.setCustomValidity("");});
 form.addEventListener("submit",applyEditor);
 byId("birth-form").addEventListener("submit",saveBirth);
 document.addEventListener("visibilitychange",tick);
-window.addEventListener("pageshow",calculate);
+function refreshBirthLimit() {
+  birthInput.max=isoDate(Date.now());
+}
+birthInput.addEventListener("focus",refreshBirthLimit);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshBirthLimit();});
+function refreshSavedClock(){
+  refreshBirthLimit();
+  syncSavedSettings();
+  calculate();
+}
+window.addEventListener("storage",event=>{if(event.key===storageKey)refreshSavedClock();});
+window.addEventListener("pageshow",refreshSavedClock);
 calculate();

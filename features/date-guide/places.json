@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 877곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-14",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 879곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -1028,11 +1028,11 @@
       "parkingStatus": "available",
       "parkingSourceUrl": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
       "parkingSourceCheckedAt": "2026-12-03",
-      "scheduleNote": "10:00~18:00, 입장 마감 17:30. 월요일·1월 1일·설날과 추석 당일 휴관하며 월요일이 공휴일이어도 휴관해요.",
+      "scheduleNote": "10:00~18:00. 월요일·1월 1일·설날과 추석 당일 휴관하며 월요일이 공휴일이어도 휴관해요.",
       "website": "https://gjartmuse.jeonnam-gwangju.go.kr/",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e04149-59b5-48a5-a8da-684592943e4f",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000",
+      "sourceName": "광주미술관 공식 관람안내",
+      "sourceCheckedAt": "2026-12-14",
       "status": "active",
       "transitAccess": [
         {
@@ -1050,7 +1050,8 @@
       ],
       "verificationSources": [
         "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?pageID=artmuse0112010000",
-        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000"
+        "https://gjartmuse.jeonnam-gwangju.go.kr/co/contentsView.php?lang=kor&pageID=artmuse0901000000",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e04149-59b5-48a5-a8da-684592943e4f"
       ],
       "photos": [
         {
@@ -10457,7 +10458,7 @@
       "reservation": "unknown",
       "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
       "priceNote": "일반 캐빈 성인 왕복 17,000원, 크리스털 성인 왕복 24,000원. 할인 조건은 공식 안내를 확인해 주세요.",
-      "scheduleNote": "09:30~21:30, 매표 마감 21:00. 기상·점검에 따라 변경돼요. 2026년 12월 16일은 안전점검 후 14시부터 운행 예정으로 안내돼요.",
+      "scheduleNote": "동절기 운행시간은 방문일의 공식 공지를 확인해 주세요. 2026년 12월 3일 확인한 안내에는 12월 16일 안전점검 후 14시 운행 예정으로 기록돼 있어요. 이 점검 일정은 현재 공지를 다시 확인해 주세요. 기상·점검에 따라 운행이 바뀔 수 있어요.",
       "accessNote": "",
       "parkingStatus": "available",
       "parkingNote": "공식 관광정보의 주차 안내: 가능(돌산공원 공영주차장 250대 / 오동도입구 공영주차장 250대)",
@@ -10473,7 +10474,8 @@
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1474d159-54e5-4e8c-862f-07d5c6021cdb",
         "http://www.yeosucablecar.com",
-        "https://guide.yeosucablecar.com/en"
+        "https://guide.yeosucablecar.com/en",
+        "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=879&mode=view"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1474d159-54e5-4e8c-862f-07d5c6021cdb",
@@ -10521,7 +10523,8 @@
           "dateTaken": "7 January 2022, 13:10:42",
           "takenAt": "2022-01-07"
         }
-      ]
+      ],
+      "verificationNote": "2026-12-14 운영자 일반 안내와 여수시 동절기 안내의 마감시간이 달라 정확한 시간을 단정하지 않았어요."
     },
     {
       "id": "date-unique-9f9e4d69",
@@ -11228,12 +11231,12 @@
       "reservation": "walk-in",
       "bookingNote": "사전예약 없이 현장 매표소에서 왕복권을 구매해요. 상하행 등산로가 없어 왕복 모두 케이블카를 이용해요.",
       "priceNote": "요금과 할인 조건은 방문일의 공식 안내에서 확인해 주세요.",
-      "scheduleNote": "상세한 시간은 운행 1일 전 홈페이지 공지; 휴무: 연중무휴",
+      "scheduleNote": "기상과 현장 상황에 따라 운행시간이 달라져요. 방문 전 운영자 홈페이지의 당일 운행 안내를 확인해 주세요.",
       "accessNote": "소공원 안 탑승장에서 출발해요. 운행시간은 기상에 따라 바뀌며 공식 홈페이지에서 매일 확인해야 해요.",
       "parkingStatus": "available",
-      "parkingNote": "공식 관광정보의 주차 안내: 가능",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingNote": "케이블카 전용주차장은 없으며 신흥사 유료 주차장을 이용해요. 요금은 현장 안내에서 확인해 주세요.",
+      "parkingSourceUrl": "https://www.sorakcablecar.co.kr/guide",
+      "parkingSourceCheckedAt": "2026-12-14",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
@@ -11243,7 +11246,8 @@
       "transitAccess": [],
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
-        "https://www.sorakcablecar.co.kr/"
+        "https://www.sorakcablecar.co.kr/",
+        "https://www.sorakcablecar.co.kr/guide"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
@@ -12972,24 +12976,27 @@
       "suggestedStayMinutes": 90,
       "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
       "reservation": "unknown",
-      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
-      "priceNote": "상설전시는 무료예요. 기획전·교육 프로그램의 별도 요금 여부는 공식 안내를 확인해 주세요.",
+      "bookingNote": "단체 관람은 온라인 사전예약이 필요해요. 개인 관람 및 별도 프로그램 이용 조건은 공식 안내를 확인해 주세요.",
+      "priceNote": "일반 관람 무료(유료 기획전 제외).",
       "scheduleNote": "10:00~18:00 (입장 마감 17:30); 휴무: 매주 월요일 / 1월 1일 / 설·추석 당일 ※ 월요일 공휴일인 경우, 월요일 당일 개관 후 다음날 평일 휴관",
-      "accessNote": "",
+      "accessNote": "인천1호선 센트럴파크역 3번 출구에서 536m(공식 안내 약 8분).",
       "parkingStatus": "available",
-      "parkingNote": "공식 관광정보의 주차 안내: 가능",
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=996fefef-5c6c-4a11-8385-e29f471f7f98",
-      "parkingSourceCheckedAt": "2026-12-03",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=996fefef-5c6c-4a11-8385-e29f471f7f98",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "parkingNote": "주차장 09:30~19:00, 입차 마감 17:30. 승용차·승합차 최초 30분 600원, 추가 15분당 300원. 감면 조건은 공식 안내를 확인해 주세요.",
+      "parkingSourceUrl": "https://www.mow.or.kr/kor/sub01_05.do",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "sourceUrl": "https://mow.or.kr/kor/sub01_01.do",
+      "sourceName": "국립세계문자박물관 공식 관람안내",
+      "sourceCheckedAt": "2026-12-14",
       "status": "active",
       "geoApprox": false,
       "website": "https://www.mow.or.kr/kor/index.do",
       "transitAccess": [],
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=996fefef-5c6c-4a11-8385-e29f471f7f98",
-        "https://www.mow.or.kr/kor/index.do"
+        "https://www.mow.or.kr/kor/index.do",
+        "https://www.mow.or.kr/prog/bbsArticle/BBSMSTR_000000000481/list.do?kind=A",
+        "https://www.mow.or.kr/kor/sub01_05.do",
+        "https://mow.or.kr/kor/sub01_01.do"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=996fefef-5c6c-4a11-8385-e29f471f7f98",
@@ -14880,9 +14887,9 @@
       "bookingNote": "개인 방문에 사전 예약이 필요한지는 확인되지 않았어요. 입장권과 체험 예약은 공식 안내를 확인해 주세요.",
       "priceNote": "※ 시즌 별로 이용요금이 상이하므로 홈페이지 참조",
       "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
-      "parkingNote": "주차할 수 있어요. 공식 안내 요금: 무료",
+      "parkingNote": "정문 주차장은 유료이며 외곽 무료 주차장도 운영해요. 만차 때는 현장 안내에 따라 이동해 주세요.",
       "parkingStatus": "available",
-      "scheduleNote": "운영시간: 10:00~22:00 ※ 시즌 별로 운영 시간이 상이하므로 자세한 사항은 홈페이지 참조. 휴무: 연중무휴.",
+      "scheduleNote": "운영시간은 날짜와 계절에 따라 달라요. 방문일의 운영시간과 놀이시설 안내를 공식 홈페이지에서 확인해 주세요.",
       "website": "https://www.everland.com/everland/home/main",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7be6babf-e785-44da-9f4c-f7117f83ab23",
       "sourceName": "한국관광공사 대한민국 구석구석",
@@ -14901,8 +14908,8 @@
           "body.detail.mapX"
         ]
       },
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7be6babf-e785-44da-9f4c-f7117f83ab23",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingSourceUrl": "https://www.everland.com/cscenter/faq-list",
+      "parkingSourceCheckedAt": "2026-12-14",
       "photos": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C_2025.jpg",
@@ -14916,6 +14923,11 @@
           "sourceName": "Wikimedia Commons",
           "sourceCheckedAt": "2026-12-03"
         }
+      ],
+      "verificationSources": [
+        "https://rnc.samsungcnt.com/business/everland/index.html",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111173",
+        "https://www.everland.com/cscenter/faq-list"
       ]
     },
     {
@@ -15166,17 +15178,17 @@
         "게임"
       ],
       "indoor": true,
-      "reservation": "unknown",
-      "bookingNote": "개인 방문에 사전 예약이 필요한지는 확인되지 않았어요. 입장권과 체험 예약은 공식 안내를 확인해 주세요.",
-      "priceNote": "[1일 자유이용권] - 대인(만 13세 이상) 28,000원 - 소인(37개월 ~ 만 12세) 23,000원 - 유아(0개월 ~ 36개월) 무료 [카니발 게임 이용권] - 1회 4,000원 - 3회 9,000원 - 6회 17,000원 - 9회 25,000원 - 12회 33,000원 ※ 이용요금 변동될 수 있으므로 홈페이지 참고",
+      "reservation": "walk-in",
+      "bookingNote": "홈페이지 또는 현장 매표소·무인 발권기에서 자유이용권을 살 수 있어요. 수용 인원 초과 시 입장·발권이 제한될 수 있어요.",
+      "priceNote": "1일 자유이용권 대인(만 13세 이상) 28,000원, 소인(37개월~만 12세) 23,000원, 37개월 미만 무료. 카니발 게임은 별도 이용권이 필요해요.",
       "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
-      "parkingNote": "주차할 수 있고, 무료로 안내돼 있어요.",
+      "parkingNote": "플라자 원더박스 고객 주차장 2구역을 이용할 수 있어요. 현재 주차 요금·할인 조건은 공식 안내를 확인해 주세요.",
       "parkingStatus": "available",
-      "scheduleNote": "운영시간: 11:00~19:00 (입장 마감 18:00). 휴무: 연중무휴.",
+      "scheduleNote": "11:00~19:00. 현장 티켓 구입은 18:00까지. 놀이기구 운휴·변경은 공식 안내를 확인해 주세요.",
       "website": "https://www.p-city.com/front/wonderbox/overview",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=468ac7de-d450-465f-9c9f-52f0d1263164",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.p-city.com/front/wonderbox/operation?seqParm=2",
+      "sourceName": "파라다이스시티 원더박스 공식 이용안내",
+      "sourceCheckedAt": "2026-12-14",
       "status": "active",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=468ac7de-d450-465f-9c9f-52f0d1263164",
@@ -15191,8 +15203,8 @@
           "body.detail.mapX"
         ]
       },
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=468ac7de-d450-465f-9c9f-52f0d1263164",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingSourceUrl": "https://www.p-city.com/front/contents/pcity/location",
+      "parkingSourceCheckedAt": "2026-12-14",
       "photos": [
         {
           "url": "https://tong.visitkorea.or.kr/cms/resource/81/3568481_image2_1.jpg",
@@ -15206,6 +15218,10 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/81/3568481_image3_1.jpg"
         }
+      ],
+      "verificationSources": [
+        "https://www.p-city.com/front/wonderbox/operation?seqParm=2",
+        "https://www.p-city.com/front/contents/pcity/location"
       ]
     },
     {
@@ -43279,8 +43295,8 @@
       "region": "대전",
       "city": "중구",
       "address": "대전광역시 중구 중교로73번길 11",
-      "lat": null,
-      "lng": null,
+      "lat": 36.32710499005494,
+      "lng": 127.42739003214764,
       "summary": "옛 고시원을 고쳐 카페와 상점, 갤러리를 함께 만든 문화공간이에요. 메아리상점과 메아리곳간에서 쉬며 대전의 빵 문화와 전시를 함께 둘러볼 수 있어요.",
       "tags": [
         "공간재생",
@@ -43294,24 +43310,26 @@
       "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
       "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
       "parkingStatus": "unknown",
-      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "scheduleNote": "평일 08:30~21:00, 토·일 08:00~21:00, 연중무휴(공식 운영자 안내).",
       "website": "https://sungsimdang.co.kr/31/26",
-      "sourceUrl": "https://sungsimdang.co.kr/31/26",
+      "sourceUrl": "https://sungsimdang.co.kr/31/26?sca=%EB%AC%B8%ED%99%94%EC%82%AC%EC%97%85%EB%B6%80",
       "sourceName": "성심당 공식 브랜드 안내",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-14",
       "status": "active",
       "suggestedStayMinutes": 60,
       "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
       "verificationSources": [
         "https://sungsimdang.co.kr/31/26",
         "https://sungsimdang.co.kr/page/23",
-        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=920fe660-08a5-4ed2-a02b-b8045e0b0b33"
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=920fe660-08a5-4ed2-a02b-b8045e0b0b33",
+        "https://sungsimdang.co.kr/31/26?sca=%EB%AC%B8%ED%99%94%EC%82%AC%EC%97%85%EB%B6%80",
+        "https://access.visitkorea.or.kr/food/detail.do?cotId=d0f97320-12e1-4aa5-905a-ad0a1b83946d"
       ],
       "coordinateSource": {
-        "url": "https://sungsimdang.co.kr/31/26",
-        "method": "official-address-only",
-        "checkedAt": "2026-12-03",
-        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
+        "url": "https://access.visitkorea.or.kr/food/detail.do?cotId=d0f97320-12e1-4aa5-905a-ad0a1b83946d",
+        "method": "official-map",
+        "checkedAt": "2026-12-14",
+        "note": "한국관광공사 열린관광 상세 HTML의 길안내 함수 findingAway(성심당문화원, 위도, 경도) 값. 주소와 이름 일치 확인."
       },
       "photos": [
         {
@@ -43349,7 +43367,8 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/17/3051817_image3_1.JPG"
         }
-      ]
+      ],
+      "geoApprox": false
     },
     {
       "id": "date-daejeon-thank-you-very-much",
@@ -50146,15 +50165,15 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "",
+      "bookingNote": "단체는 사전 전화 예약이 필요해요. 단체 해설은 별도 신청하며 개인 정기 해설은 안내데스크에 문의해 주세요.",
       "priceNote": "일반 관람은 무료예요.",
-      "accessNote": "",
+      "accessNote": "인천역에서 45번 버스를 타고 해사고등학교 앞에 내려요. 공식 찾아오는 길을 확인해 주세요.",
       "parkingNote": "",
       "parkingStatus": "unknown",
       "scheduleNote": "09:00~18:00 (입장마감 17:30) / 쉬는 날 매주 월요일 (공휴일이 월요일인 경우 제외) / 1월 1일",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://www.incheon.go.kr/museum/MU040102",
+      "sourceName": "인천광역시립박물관 한국이민사박물관 관람안내",
+      "sourceCheckedAt": "2026-12-14",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465140&langDiv=KOR",
@@ -50191,7 +50210,12 @@
           "sourceCheckedAt": "2026-12-04"
         }
       ],
-      "website": "https://www.incheon.go.kr/museum"
+      "website": "https://www.incheon.go.kr/museum",
+      "verificationSources": [
+        "https://www.incheon.go.kr/museum/MU040102",
+        "https://www.incheon.go.kr/museum/MU040108",
+        "https://www.incheon.go.kr/museum/MU040101"
+      ]
     },
     {
       "id": "date-kto-cid-130733",
@@ -56161,6 +56185,337 @@
         "https://www.much.go.kr/cooperation/net/dgm.do"
       ],
       "transitAccess": []
+    },
+    {
+      "id": "date-incheon-geumdan-prehistory-museum",
+      "name": "검단선사박물관",
+      "city": "검단구",
+      "address": "인천광역시 검단구 고산후로121번길 7 (원당동)",
+      "lat": 37.5944458440676,
+      "lng": 126.69868239286,
+      "summary": "검단에서 발굴한 선사시대 유물과 복원된 청동기 시대 생활 모습을 둘러볼 수 있는 박물관이에요.",
+      "tags": [
+        "박물관",
+        "선사문화",
+        "실내"
+      ],
+      "scheduleNote": "09:00~18:00(입장 마감 17:30). 수요일은 20:00까지 연장 개방. 매주 월요일(공휴일인 월요일 제외), 1월 1일 휴관.",
+      "accessNote": "원당사거리·검단선사박물관 정류장 하차. 인천1호선 아라역 또는 인천2호선 완정역에서 버스로 환승할 수 있어요.",
+      "sourceUrl": "https://www.incheon.go.kr/museum/MU030102",
+      "sourceName": "인천광역시립박물관 검단선사박물관",
+      "website": "https://www.incheon.go.kr/museum/MU030101",
+      "category": "unique",
+      "region": "인천",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "20인 이상 단체는 사전 전화 예약이 필요해요. 일반 개인 관람 및 별도 해설·체험 조건은 공식 안내를 확인해 주세요.",
+      "priceNote": "일반 관람 무료.",
+      "parkingStatus": "available",
+      "parkingNote": "인천관광공사 안내상 무료 주차 가능. 실시간 주차 가능 여부는 보장하지 않아요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121515140719381",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121515140719381",
+        "method": "official-map",
+        "checkedAt": "2026-12-14",
+        "note": "인천투어 공식 장소 상세 HTML의 var mapy(위도), var mapx(경도) 값. 장소 이름 및 주소 대조."
+      },
+      "verificationSources": [
+        "https://www.incheon.go.kr/museum/MU030102",
+        "https://www.incheon.go.kr/museum/MU030101",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121515140719381",
+        "https://www.incheon.go.kr/museum/MU030103"
+      ],
+      "transitAccess": []
+    },
+    {
+      "id": "date-incheon-songam-art-museum",
+      "name": "송암미술관",
+      "city": "미추홀구",
+      "address": "인천광역시 미추홀구 비류대로55번길 68 (학익동)",
+      "lat": 37.4344163087041,
+      "lng": 126.642218405057,
+      "summary": "문학산 자락의 미술관에서 도자기와 공예품, 전통 회화·서예를 감상하고 야외 전시장도 둘러볼 수 있어요.",
+      "tags": [
+        "미술관",
+        "전통미술",
+        "실내"
+      ],
+      "scheduleNote": "09:00~18:00(입장 마감 17:30). 매주 월요일(공휴일인 월요일 제외), 1월 1일 휴관.",
+      "accessNote": "수인선 송도역에서 버스로 송도고등학교 입구 정류장까지 이동 후 약 800m 도보(공식 안내).",
+      "sourceUrl": "https://www.incheon.go.kr/museum/MU020102",
+      "sourceName": "인천광역시립박물관 송암미술관",
+      "website": "https://www.incheon.go.kr/museum/MU020101",
+      "category": "unique",
+      "region": "인천",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "20인 이상 단체는 사전 전화 예약이 필요해요. 일반 개인 관람 및 별도 해설·체험 조건은 공식 안내를 확인해 주세요.",
+      "priceNote": "일반 관람 무료.",
+      "parkingStatus": "available",
+      "parkingNote": "인천관광공사 안내상 무료 주차 가능. 실시간 주차 가능 여부는 보장하지 않아요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21120915250935172",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21120915250935172",
+        "method": "official-map",
+        "checkedAt": "2026-12-14",
+        "note": "인천투어 공식 장소 상세 HTML의 var mapy(위도), var mapx(경도) 값. 장소 이름 및 주소 대조."
+      },
+      "verificationSources": [
+        "https://www.incheon.go.kr/museum/MU020102",
+        "https://www.incheon.go.kr/museum/MU020101",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21120915250935172",
+        "https://www.incheon.go.kr/museum/MU020105"
+      ],
+      "transitAccess": []
+    },
+    {
+      "id": "date-incheon-wolmi-jjangland",
+      "name": "월미짱랜드",
+      "category": "unique",
+      "region": "인천",
+      "city": "제물포구",
+      "address": "인천광역시 제물포구 월미문화로 81",
+      "lat": 37.4714716858953,
+      "lng": 126.596289892617,
+      "summary": "월미도에 있는 상설 놀이공원이에요. 대관람차와 여러 놀이기구를 즐기며 바다와 월미도 풍경을 볼 수 있어요.",
+      "tags": [
+        "놀이공원",
+        "관람차",
+        "월미도"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개인 방문의 사전 예약 필요 여부는 확인되지 않았어요. 방문 전에 운영 안내를 확인해 주세요.",
+      "priceNote": "기구별 이용권이 있어요. 이용할 기구의 요금은 방문 전에 확인해 주세요.",
+      "accessNote": "공식 관광 안내에서 주출입구가 단차 없는 평지로 연결된다고 안내해요.",
+      "parkingStatus": "available",
+      "parkingNote": "주차 시설이 있어요. 이용 조건은 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "scheduleNote": "연중무휴로 안내돼요. 요일별 운영시간은 관광기관 안내가 서로 달라 방문 전에 확인해 주세요.",
+      "website": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-14",
+        "responseFields": [
+          "HTML var mapy / input#mapy",
+          "HTML var mapx / input#mapx"
+        ],
+        "note": "인천관광공사 상세 페이지의 대표 지도 좌표이며 실제 입구·주차장 위치와 다를 수 있어요."
+      },
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122716190601298",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=ea6da2ed-2f9d-4bb9-9e0b-e11cff6ab951"
+      ]
+    },
+    {
+      "id": "date-korean-folk-village-yongin",
+      "name": "한국민속촌",
+      "category": "unique",
+      "region": "경기",
+      "city": "용인시",
+      "address": "경기도 용인시 기흥구 민속촌로 90",
+      "lat": 37.256714672682186,
+      "lng": 127.11458055748689,
+      "summary": "조선 시대의 집과 생활 풍속을 재현한 전통문화 테마파크예요. 마을을 걸으며 전시와 전통문화 체험을 둘러볼 수 있어요.",
+      "tags": [
+        "전통문화",
+        "민속마을",
+        "체험"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개별 체험의 예약 조건은 운영자 안내에서 확인해 주세요.",
+      "priceNote": "종일 입장권은 성인 주중 37,000원·주말 39,000원, 아동 주중 30,000원·주말 32,000원이에요. 할인과 오후권은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "자체 주차장이 있어요. 소형 2,000원·대형 3,000원으로 안내돼요.",
+      "scheduleNote": "운영시간은 날짜와 계절에 따라 달라요. 공연·전시·놀이시설은 기상과 현장 상황에 따라 변경될 수 있어요.",
+      "website": "https://www.koreanfolk.co.kr/",
+      "sourceUrl": "https://www.koreanfolk.co.kr/",
+      "sourceName": "한국민속촌 공식 홈페이지",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "parkingSourceUrl": "https://www.koreanfolk.co.kr/operation/transportation",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "verificationSources": [
+        "https://www.koreanfolk.co.kr/operation/transportation",
+        "https://www.koreanfolk.co.kr/ticket/admission-fees",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbb988ee-f8e9-43e7-8fdf-691cd78a68ba"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bbb988ee-f8e9-43e7-8fdf-691cd78a68ba",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "bbb988ee-f8e9-43e7-8fdf-691cd78a68ba",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 상세 페이지가 읽는 공개 응답의 제목·cotId·주소·contentStatus=2를 대조했어요. 시설 대표 위치이며 입구·주차장과 다를 수 있어요."
+      }
+    },
+    {
+      "id": "date-younggle-space-siheung",
+      "name": "영글공간",
+      "category": "unique",
+      "region": "경기",
+      "city": "시흥시",
+      "address": "경기도 시흥시 오이도로 185, 3층",
+      "lat": null,
+      "lng": null,
+      "summary": "오이도 바다를 바라보며 공예 체험을 하고 지역 작가의 굿즈를 둘러보는 복합문화공간이에요. 비즈키링 만들기 체험도 안내돼 있어요.",
+      "tags": [
+        "공예체험",
+        "바다전망",
+        "복합문화공간"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "체험 종류별 운영과 개인 예약 조건은 방문 전 운영자에게 확인해 주세요. 단체 방문과 대관은 공식 문의 창구를 이용할 수 있어요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "방문일의 운영시간과 휴무는 운영자 안내에서 확인해 주세요.",
+      "website": "https://younggle.kr/",
+      "sourceUrl": "https://younggle.kr/business",
+      "sourceName": "프로젝트 영글 협동조합",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "verificationSources": [
+        "https://younggle.kr/business",
+        "https://younggle.kr/contact",
+        "https://www.ggtourpass.kr/33"
+      ]
+    },
+    {
+      "id": "date-neungam-carbonated-spa-chungju",
+      "name": "능암탄산온천랜드",
+      "category": "unique",
+      "region": "충북",
+      "city": "충주시",
+      "address": "충청북도 충주시 앙성면 새바지길 37",
+      "lat": 37.0936742,
+      "lng": 127.8022052,
+      "summary": "탄산온천 대중탕과 예약제로 이용하는 가족탕·핀란드사우나가 있는 휴식 공간이에요. 노천탕은 보수로 이용이 중단돼 재개 공지를 확인해야 해요.",
+      "tags": [
+        "온천",
+        "가족탕",
+        "핀란드사우나"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "가족탕과 핀란드사우나는 방문 전 전화 예약이 필요해요. 사우나는 빈방이 있을 때 현장 이용도 가능하다고 안내돼요. 문의 043-845-5788.",
+      "priceNote": "대중온천은 성인 14,000원·소인(7세 미만) 8,000원으로 안내돼요. 가족탕과 사우나는 별도 요금을 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "업주 안내에 무료 주차장이 있어요. 당일 빈자리는 현장에서 확인해 주세요.",
+      "scheduleNote": "매주 수요일 휴무예요. 2027년 1월 5~6일은 임시휴업·정기휴무로 안내돼요. 방문일의 운영시간과 예약 회차를 확인해 주세요.",
+      "website": "https://m.place.naver.com/place/11833715/home",
+      "sourceUrl": "https://m.place.naver.com/place/11833715/home",
+      "sourceName": "능암탄산온천랜드 공식 업주 안내",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "parkingSourceUrl": "https://m.place.naver.com/place/11833715/information",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "verificationSources": [
+        "https://m.place.naver.com/place/11833715/feed",
+        "https://m.place.naver.com/place/11833715/information",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=619cdfa6-3c0f-41f4-b17c-2b1b1188b61d"
+      ],
+      "coordinateSource": {
+        "url": "https://m.place.naver.com/place/11833715/home",
+        "method": "operator-place-directions-link",
+        "checkedAt": "2026-12-14",
+        "note": "업주 홈의 길찾기와 내비게이션 링크가 같은 장소 ID와 이름에 latitude/longitude를 제공해요.",
+        "evidenceFields": [
+          "nso_path code=11833715",
+          "nso_path name=능암탄산온천랜드",
+          "nso_path latitude=37.0936742",
+          "nso_path longitude=127.8022052"
+        ]
+      },
+      "closedWeekdays": [
+        {
+          "day": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "closedDates": [
+        "2027-01-05",
+        "2027-01-06"
+      ]
+    },
+    {
+      "id": "date-uljin-seongnyugul",
+      "name": "성류굴",
+      "region": "경북",
+      "city": "울진군",
+      "address": "경상북도 울진군 근남면 성류굴로 221",
+      "lat": 36.9571744503996,
+      "lng": 129.379074836797,
+      "category": "unique",
+      "summary": "동굴 안의 종유석과 석순 등 석회암 지형을 살펴보는 자연 관람 시설이에요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "개별 체험·해설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "동굴 안에 계단과 미끄러운 구간이 있어 이동에 주의가 필요해요.",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사 안내에 주차장이 있어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4455a189-6d9e-4d33-a3f9-0f01f814e72e",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4455a189-6d9e-4d33-a3f9-0f01f814e72e",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=4455a189-6d9e-4d33-a3f9-0f01f814e72e",
+        "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_NOTICE_UJ&dataSid=371580&menuCd=DOM_000000206001000000&orderBy=REGISTER_DATE+DESC&paging=ok&startPage=5",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8f1bb566-5cbb-45ff-8956-761b32ff9399"
+      ],
+      "tags": [
+        "동굴",
+        "지질",
+        "자연관찰"
+      ],
+      "scheduleNote": "11~2월 09:00~17:00, 3~10월 09:00~18:00. 입굴은 종료 30분 전까지예요. 월요일 휴관하며 공휴일과 겹치면 다음날 휴관해요.",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4455a189-6d9e-4d33-a3f9-0f01f814e72e",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8f1bb566-5cbb-45ff-8956-761b32ff9399",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "8f1bb566-5cbb-45ff-8956-761b32ff9399",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      }
     }
   ]
 }

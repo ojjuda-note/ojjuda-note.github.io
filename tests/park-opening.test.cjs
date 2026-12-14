@@ -17,7 +17,7 @@ function fixture({user='one',card=false,error=false,host=false,started=false,pen
     setTimeout:(fn,delay)=>{const id=++nextTimer;timers.set(id,{fn,delay});return id;},
     clearTimeout:id=>timers.delete(id),addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
   scope.window=scope;
-  if(host){scope.parent={location:new URL('https://fixture.test/world.html'),OjjudaGetClient:async()=>db};delete scope.supabase;delete scope.OJJUDA_CONFIG;}
+  if(host){scope.parent={location:new URL(host,'https://fixture.test'),OjjudaGetClient:async()=>db};delete scope.supabase;delete scope.OJJUDA_CONFIG;}
   const sdk=new EventTarget();
   if(waitingSdk||waitingConfig){
     if(waitingSdk)delete scope.supabase;
@@ -55,8 +55,8 @@ test('shared-card navigation skips the general feed',async()=>{
   const f=fixture({card:true});await tick();assert.equal(f.reads,0);
   assert.equal(await f.scope.OjjudaParkOpening.take('one'),undefined);
 });
-test('embedded Park starts through Agit before its own SDK and tools are ready',async()=>{
-  const f=fixture({host:true});await tick();assert.equal(f.reads,1);
+for(const host of ['/world.html','/agit/app.html'])test('embedded Park starts through Agit before its own SDK and tools are ready at '+host,async()=>{
+  const f=fixture({host});await tick();assert.equal(f.reads,1);
   assert.equal(f.scope.OjjudaParkOpening.client,null,'other iframe tools must not retain the host client');
   const pending=f.scope.OjjudaParkOpening.take('one');f.finish();
   assert.equal((await pending).data[0].body,'fixture');assert.equal(f.unsubscribed,true);

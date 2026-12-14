@@ -23,7 +23,9 @@
 "1796404469":["date-arcade-funcity-coexmall","date-arcade-funcity-goyang","date-arcade-funcity-suwon"],
 "1796495184":["date-seoul-our-folk-song-museum"],
 "1796795622":["date-busan-modern-history-main"],
-"1797115268":["date-daegu-education-history"]}/* registrations */;
+"1797115268":["date-daegu-education-history"],
+"1797202600":["date-incheon-geumdan-prehistory-museum","date-incheon-songam-art-museum"],
+"1797249227":["date-incheon-wolmi-jjangland","date-korean-folk-village-yongin","date-neungam-carbonated-spa-chungju","date-uljin-seongnyugul","date-younggle-space-siheung","official:gwangju-uncheon-lake","official:gyeongju-cheomseongdae","official:gyeongju-daereungwon","official:incheon-triple-street","official:suncheon-bay-wetland","official:suncheon-nagan-fortress","official:suncheon-national-garden","official:uljin-deunggisan-skywalk"]}/* registrations */;
   const times = new Map();
   for (const [seconds, ids] of Object.entries(groups)) {
     for (const id of ids) times.set(id, Number(seconds) * 1000);

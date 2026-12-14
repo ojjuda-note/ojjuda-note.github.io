@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://ojjuda.kr/games/ant-hunter/index.html">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/shared/games/game-entry.css?v=20261109-unified-multiplayer-ui2">
-<link rel="stylesheet" href="/games/ant-hunter/style.css?v=20261212-helperart4">
+<link rel="stylesheet" href="/games/ant-hunter/style.css?v=20261214-rank-loading1">
 </head>
 <body>
 <div id="app" class="app">
@@ -57,6 +57,7 @@
       <section class="ant-ladder" id="ant-ladder" aria-label="이번 달 개미 사냥 게임순위">
         <header class="ant-ladder-head"><b>이번 달 순위</b><span id="ant-ladder-month"></span></header>
         <p class="ant-ladder-me" id="ant-ladder-me" role="status">순위를 불러오는 중…</p>
+        <button id="ant-ladder-retry" class="ant-ladder-retry" type="button" hidden>순위 다시 불러오기</button>
         <ol class="ant-ladder-list" id="ant-ladder-list"></ol>
         <a class="ant-ladder-link" href="/features/arcade/monthly-ranking.html?game=ant" target="_blank" rel="noopener noreferrer" aria-label="개미 사냥 이번 달 1~10위와 내 순위">🏆 이번 달 1~10위 · 내 순위</a>
       </section>
@@ -109,6 +110,6 @@
     <div class="sheet-body" id="sheet-body"></div>
   </section>
 </div>
-<script type="module" src="/games/ant-hunter/src/main.mjs?v=20261212-helperart4"></script>
+<script type="module" src="/games/ant-hunter/src/main.mjs?v=20261214-rank-loading1"></script>
 </body>
 </html>

@@ -5,17 +5,17 @@
   <script>
   // Preserve the legacy World iframe only when that exact same-origin host owns us.
   try {
-    if (parent !== window && parent.location.origin === location.origin && parent.location.pathname === '/world.html')
+    if (parent !== window && parent.location.origin === location.origin && ['/world.html','/agit/app.html'].includes(parent.location.pathname))
       document.documentElement.dataset.parkEmbedded = 'true';
   } catch {}
   </script>
   <link rel="preconnect" href="https://ziezbdjofcugznowiuda.supabase.co" crossorigin>
   <script id="park-auth-sdk" src="/shared/vendor/supabase-js/2.117.2/supabase.js" fetchpriority="high" defer></script>
   <script id="park-config" src="/config.js?v=20261211-member-settings1" defer></script>
-  <script src="/park/opening.js?v=20261210-park-audit1" async></script>
+  <script src="/park/opening.js?v=20261214-embed1" async></script>
 <script src="/shared/location/location.js?v=20261214-reconnect1" defer></script>
 <script src="/shared/location/park.js?v=20261214-reconnect1" defer></script>
-  <script src="/park/route.js?v=20261201-park-cleanup1"></script>
+  <script src="/park/route.js?v=20261214-embed1"></script>
   <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/diagnostics/diagnostics.js?v=20261201-park-cleanup1" defer></script>
   <link rel="stylesheet" href="/shared/auth/signup-identity.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/style.css?v=20261201-park-cleanup1">
-  <link rel="stylesheet" href="/note/features.css?v=20261201-park-cleanup1">
+  <link rel="stylesheet" href="/note/features.css?v=20261214-access1">
   <link rel="stylesheet" href="/park/fonts.css?v=20261120-nanum-myeongjo1">
   <link rel="stylesheet" href="/note/event-photo.css?v=20261004-design1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/note/effects.css?v=0.45.28-beta">
@@ -69,7 +69,7 @@
 <meta id="park-composer-tools-style" data-stylesheet="/note/composer-tools.css?v=20261120-video1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
-<link rel="stylesheet" href="/park/entry-design.css?v=20261211-guest-fab1">
+<link rel="stylesheet" href="/park/entry-design.css?v=20261214-retry2">
 <script src="/app/world/world-themes.js?v=20261208-hangeul-zu1" defer></script>
 <script src="/app/world/world-weather.js?v=20261210-app-gps1" defer></script>
 <meta property="og:type" content="website">
@@ -91,7 +91,7 @@
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261123-park-share1" media="print" onload="this.media='all'">
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
-  <meta name="ojjuda-app-version" content="1.20.2">
+  <meta name="ojjuda-app-version" content="1.20.3">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 </head>
 <body>
@@ -140,17 +140,15 @@
           <section id="park-guest-entry" class="park-guest-entry" aria-labelledby="park-entry-title" hidden>
             <div class="park-entry-main">
               <div class="park-entry-copy">
-                <p class="park-entry-eyebrow"><span aria-hidden="true"></span>누구나 머물 수 있는 곳</p>
                 <h2 id="park-entry-title" class="park-entry-title">마음이 쉬어가는 <em>공원</em></h2>
-                <p class="park-entry-description">이름 없이 나누는 오늘의 이야기.</p>
+                <p class="park-entry-description">익명으로 나누는<br>오늘의 이야기</p>
               </div>
               <div class="park-entry-still-life" aria-hidden="true">
                 <span class="park-entry-paper-back"></span>
                 <span class="park-entry-paper-front">
                   <span class="park-entry-paper-art"></span>
-                  <span class="park-entry-paper-text"><small>오늘의 한 장</small><strong>오늘 하루,<br>어땠나요?</strong></span>
+                  <span class="park-entry-paper-text"><strong>오늘 하루,<br>어땠나요?</strong></span>
                 </span>
-                <span class="park-entry-paper-tag">잠시 쉬어가요.</span>
               </div>
             </div>
             <div class="park-entry-footer">
@@ -259,18 +257,18 @@
   <script src="/note/feed-swipe.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/account/account-deletion.js?v=7e6e765d7d77" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261214-link2" defer></script>
+  <script src="/note/preview.js?v=20261214-access1" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>
   <script src="/features/friends/friend-messages.js?v=20261205-received-coupon1" defer></script>
   <script src="/park/account-settings.js?v=20261201-notification-apps1" defer></script>
   <script src="/park/friends.js?v=20261214-own1" defer></script>
-  <script src="/park/integration.js?v=20261211-member-settings1" defer></script>
+  <script src="/park/integration.js?v=20261214-embed1" defer></script>
   <!-- The brush renderer is optional for the first cards and initializes after Park is usable. -->
   <script src="/note/calligraphy-motifs.js?v=20261117-park-phrase1" defer></script>
   <script src="/note/calligraphy.js?v=20261125-card-contrast1" defer></script>
-  <script src="/features/home/tester-popup.js?v=20261211-modal-queue1" defer></script>
-  <script src="/shared/pwa/push-notifications.js?v=20261214-prompt2" defer></script>
+  <script src="/features/home/tester-popup.js?v=20261214-retry2" defer></script>
+  <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

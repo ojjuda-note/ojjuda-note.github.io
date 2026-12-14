@@ -71,8 +71,8 @@ test('both public Pajang entries share the brand and the real wallet/notificatio
     const document=dom.window.document;
     const home = filename === 'index.html' ? '/pajang/' : './';
     assert.equal(document.querySelector('.ojjuda-service-home').getAttribute('href'),home);
-    assert.equal(document.querySelector('.ojjuda-service-name').textContent,'파장');
-    assert.equal(document.querySelector('.ojjuda-service-logo').getAttribute('viewBox'),'-16 -16 544 544');
+    assert.equal(document.querySelector('.ojjuda-service-word').textContent.trim(),'파장 오쭈다');
+    assert.ok(document.querySelector('.ojjuda-service-logo.pajang-official-logo'));
     assert.equal(document.querySelectorAll('.pajang-mast [data-notifications-open]').length,1);
     assert.equal(document.querySelectorAll('.pajang-mast [data-ju-charge-open]').length,1);
     const invitations=document.querySelectorAll('.pajang-mast [data-share-page="pajang"]');
@@ -81,7 +81,9 @@ test('both public Pajang entries share the brand and the real wallet/notificatio
     assert.ok(document.querySelector('script[src^="/shared/share/page-share.js?v="]'));
     assert.ok(document.querySelector('link[href^="/shared/share/page-share.css?v="]'));
     assert.equal(document.querySelector('[data-pajang-balance]').textContent,'…');
-    assert.match([...document.querySelectorAll('link[rel="stylesheet"]')].at(-1).href,/shared\/brand\/service-header\.css/);
+    const styles=[...document.querySelectorAll('link[rel="stylesheet"]')].map(link=>link.href.split('?')[0]);
+    assert.ok(styles.includes('/shared/brand/service-header.css'));
+    assert.equal(styles.at(-1),'./visual.css');
     if(filename==='index.html')assert.equal(document.querySelector('input[name="consent"]').required,true);
     dom.window.close();
   }
@@ -222,6 +224,8 @@ test('a late initial session cannot replace an account delivered by the auth cal
 test('only the genuine same-origin Agit dialog supplies the embedded client',async t=>{
   const accepted=await fixture(t,{embedPath:'/world.html'});
   assert.deepEqual(accepted.counts(),{hostCalls:1,localCalls:0});assert.equal(accepted.amount(),'70');
+  const installed=await fixture(t,{embedPath:'/agit/app.html'});
+  assert.deepEqual(installed.counts(),{hostCalls:1,localCalls:0});assert.equal(installed.amount(),'70');
   const rejected=await fixture(t,{embedPath:'/another-host.html'});
   assert.deepEqual(rejected.counts(),{hostCalls:0,localCalls:1});assert.equal(rejected.amount(),'70');
 });

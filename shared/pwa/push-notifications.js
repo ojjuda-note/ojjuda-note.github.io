@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  if (window.OjjudaPush) return;
   const PUSH_ENDPOINT = 'https://ziezbdjofcugznowiuda.supabase.co/functions/v1/ojjuda-push';
   const SUPABASE_AUTH_STORAGE_PREFIX = 'sb-ziezbdjofcugznowiuda-auth-token';
 
@@ -85,6 +86,7 @@
     if (token) headers.Authorization = 'Bearer ' + token;
     const res = await fetch(PUSH_ENDPOINT, {
       method: 'POST',
+      signal: globalThis.AbortSignal?.timeout?.(15000),
       headers,
       body: JSON.stringify(body),
     });
@@ -120,6 +122,21 @@
     return Boolean(sub && appSaved());
   }
 
+  // Keep background account sync and explicit settings in order for this app.
+  // Web Locks also cover other tabs. Older browsers serialize this document's writes.
+  let pendingWrite = Promise.resolve();
+  function writeSubscription(operation) {
+    if (navigator.locks?.request) return navigator.locks.request(SUB_APP_KEY, operation);
+    const result = pendingWrite.then(operation);
+    pendingWrite = result.catch(() => {});
+    return result;
+  }
+
+  function subscriptionData(sub) {
+    const keys = sub.toJSON().keys || {};
+    return {app: APP, endpoint: sub.endpoint, p256dh: keys.p256dh || '', auth: keys.auth || ''};
+  }
+
   async function enable({ sendTest = true } = {}) {
     if (!supported()) throw new Error('이 브라우저에서는 알림을 지원하지 않아요.');
     const perm = Notification.permission === 'granted'
@@ -139,58 +156,36 @@
       });
     }
 
-    const json = sub.toJSON();
-    const p256dh = json?.keys?.p256dh || '';
-    const auth = json?.keys?.auth || '';
-    await api({
-      action: 'subscribe',
-      app: APP,
-      device_token: getDeviceToken(),
-      endpoint: sub.endpoint,
-      p256dh,
-      auth,
+    const details = subscriptionData(sub);
+    await writeSubscription(async () => {
+      await api({action: 'subscribe', device_token: getDeviceToken(), ...details});
+      markAppSaved(true);
     });
-    markAppSaved(true);
-
-    if (sendTest) {
-      await api({
-        action: 'test',
-        app: APP,
-        endpoint: sub.endpoint,
-        p256dh,
-        auth,
-      }).catch(() => {});
-    }
-    refreshUI();
+    if (sendTest) await api({action: 'test', ...details}).catch(() => {});
+    await refreshUI();
     return true;
   }
 
   async function disable() {
-    const sub = await currentSubscription();
-    await api({
-      action: 'unsubscribe',
-      app: APP,
-      device_token: getDeviceToken(true),
-      endpoint: sub?.endpoint || null,
+    await writeSubscription(async () => {
+      const sub = await currentSubscription();
+      await api({
+        action: 'unsubscribe',
+        app: APP,
+        device_token: getDeviceToken(true),
+        endpoint: sub?.endpoint || null,
+      });
+      // A failed removal must leave the control enabled for retry.
+      markAppSaved(false);
     });
-    // The server owns delivery. Keep the current setting and show the error if
-    // revoking it fails, so a still-active subscription is never shown as off.
-    markAppSaved(false);
-    refreshUI();
+    await refreshUI();
     return true;
   }
 
   async function test() {
     const sub = await currentSubscription();
     if (!sub) return enable({ sendTest: true });
-    const json = sub.toJSON();
-    await api({
-      action: 'test',
-      app: APP,
-      endpoint: sub.endpoint,
-      p256dh: json?.keys?.p256dh || '',
-      auth: json?.keys?.auth || '',
-    });
+    await api({action: 'test', ...subscriptionData(sub)});
     return true;
   }
 
@@ -199,15 +194,11 @@
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
       const sub = await reg.pushManager.getSubscription();
-      if (!sub || !appSaved()) return;
-      const json = sub.toJSON();
-      await api({
-        action: 'subscribe',
-        app: APP,
-        device_token: getDeviceToken(),
-        endpoint: sub.endpoint,
-        p256dh: json?.keys?.p256dh || '',
-        auth: json?.keys?.auth || '',
+      if (!sub) return;
+      await writeSubscription(async () => {
+        // Recheck after waiting: a different tab may have just opted out.
+        if (!appSaved() || Notification.permission !== 'granted') return;
+        await api({action: 'subscribe', device_token: getDeviceToken(), ...subscriptionData(sub)});
       });
     } catch { /* silent background sync */ }
   }
@@ -254,8 +245,15 @@
     statusToastTimer = setTimeout(() => el.remove(), 3200);
   }
 
-  async function handleToggleClick(btn) {
-    if (btn) btn.disabled = true;
+  let toggling = false;
+  function setToggling(busy) {
+    toggling = busy;
+    if (modalBtn) modalBtn.disabled = busy;
+  }
+
+  async function handleToggleClick() {
+    if (toggling) return;
+    setToggling(true);
     try {
       const active = await isSubscribed();
       if (active) {
@@ -265,45 +263,37 @@
         await enable({ sendTest: true });
         showToast(`${APP_LABELS[APP]} 휴대폰 알림을 켰어요!`);
       }
-      await refreshUI();
     } catch (err) {
       showToast(err?.message || '알림 설정 중 문제가 생겼어요.');
     } finally {
-      if (btn) btn.disabled = false;
+      setToggling(false);
     }
   }
 
+  const menuSelector = HAS_INAPP_INBOX ? '#note-notification-dialog .nn-toolbar-actions'
+    : APP === 'star' ? '#mapTools .tool-links' : 'details.more';
+
   function attachToMenu() {
-    if (!supported() || modalBtn) return;
+    if (!supported() || modalBtn?.isConnected) return false;
+    const menu = document.querySelector(menuSelector);
+    if (!menu) return false;
+    // The inbox can be rebuilt while a permission request is still open.
+    if (!modalBtn) {
+      modalBtn = document.createElement('button');
+      modalBtn.type = 'button';
+      modalBtn.id = 'ojjuda-push-modal-btn';
+      modalBtn.disabled = toggling;
+      modalBtn.textContent = '휴대폰 알림 설정';
+      modalBtn.addEventListener('click', handleToggleClick);
+    }
     if (HAS_INAPP_INBOX) {
-      const toolbar = document.querySelector('#note-notification-dialog .nn-toolbar-actions');
-      if (!toolbar) return;
-      modalBtn = document.createElement('button');
-      modalBtn.type = 'button';
       modalBtn.className = 'button';
-      modalBtn.id = 'ojjuda-push-modal-btn';
-      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
-      toolbar.prepend(modalBtn);
-      return;
-    }
-    if (APP === 'star') {
-      const links = document.querySelector('#mapTools .tool-links');
-      if (!links) return;
-      modalBtn = document.createElement('button');
-      modalBtn.type = 'button';
-      modalBtn.id = 'ojjuda-push-modal-btn';
-      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
-      links.appendChild(modalBtn);
-      return;
-    }
-    if (APP === 'lifetime') {
-      const more = document.querySelector('details.more');
-      if (!more) return;
+      menu.prepend(modalBtn);
+    } else if (APP === 'star') {
+      menu.appendChild(modalBtn);
+    } else {
       const wrap = document.createElement('p');
       wrap.style.margin = '12px 0 4px';
-      modalBtn = document.createElement('button');
-      modalBtn.type = 'button';
-      modalBtn.id = 'ojjuda-push-modal-btn';
       Object.assign(modalBtn.style, {
         padding: '8px 14px',
         borderRadius: '8px',
@@ -314,10 +304,10 @@
         fontWeight: '600',
         cursor: 'pointer',
       });
-      modalBtn.addEventListener('click', () => handleToggleClick(modalBtn));
       wrap.appendChild(modalBtn);
-      more.appendChild(wrap);
+      menu.appendChild(wrap);
     }
+    return true;
   }
 
   function removePrompt() {
@@ -333,7 +323,9 @@
   }
 
   async function acceptPrompt() {
+    if (toggling) return;
     dismissPrompt();
+    setToggling(true);
     try {
       // Never toggle off an existing subscription. Ask during the tap itself.
       if (Notification.permission === 'granted' && await isSubscribed()) {
@@ -347,6 +339,8 @@
         ? '알림을 켜지 않았어요. 알림 메뉴에서 다시 시도할 수 있어요.'
         : Notification.permission === 'denied' ? err.message
         : '알림을 켜지 못했어요. 알림 메뉴에서 다시 시도해 주세요.');
+    } finally {
+      setToggling(false);
     }
   }
 
@@ -425,8 +419,12 @@
     else document.body.appendChild(promptBanner);
   }
 
+  let refreshId = 0;
   async function refreshUI() {
-    const active = await isSubscribed();
+    const id = ++refreshId;
+    let active;
+    try { active = await isSubscribed(); } catch { return; }
+    if (id !== refreshId) return;
     attachToMenu();
     if (modalBtn) {
       if (APP === 'star') {
@@ -449,12 +447,15 @@
     void syncAuthIfSubscribed();
     void refreshUI();
 
-    if (HAS_INAPP_INBOX) {
+    window.addEventListener('storage', event => {
+      if (event.key === SUB_APP_KEY || event.key === PROMPT_DISMISS_KEY) void refreshUI();
+    });
+    // Stories can mount the map later. Stop watching once its permanent menu exists.
+    if (HAS_INAPP_INBOX || (APP === 'star' && !modalBtn)) {
       const observer = new MutationObserver(() => {
-        if (!modalBtn) {
-          attachToMenu();
-          if (modalBtn) void refreshUI();
-        }
+        if (!attachToMenu()) return;
+        if (!HAS_INAPP_INBOX) observer.disconnect();
+        void refreshUI();
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
