@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-14",
   "coverageNote": "전국에서 가로수길·고갯길·호반도로·해안도로를 즐길 수 있는 드라이브 35개를 담았어요. 각 코스에 표시된 경유지 순서와 공식 안내를 확인해 주세요.",
   "coordinateNote": "방문지 좌표는 한국관광공사 공식 장소 상세의 지도 좌표 또는 비짓제주 공식 페이지의 좌표로 확인했어요. 주차장 입구나 실제 주행 경로를 뜻하지는 않아요.",
   "drives": [
@@ -1421,17 +1421,19 @@
         },
         {
           "name": "호미곶 해맞이광장",
-          "address": "경북 포항시 남구 호미곶면 대보리",
+          "address": "경상북도 포항시 남구 호미곶면 해맞이로150번길 20",
           "lat": 36.076781,
           "lng": 129.56797,
-          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"
+          "sourceUrl": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=191",
+          "sourceCheckedAt": "2026-12-14"
         }
       ],
       "routeNote": "표시한 점은 방문 순서예요. 실제 주행 경로와 당일 도로 통제는 출발 전 길찾기에서 확인해 주세요.",
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=721e25fa-8fc6-429f-bc9b-2e9fc7e086d8",
         "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127214&langDiv=KOR",
-        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR",
+        "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=191"
       ],
       "photos": [
         {
