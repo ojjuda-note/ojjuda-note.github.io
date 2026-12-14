@@ -25,8 +25,9 @@
     }));
     const guide=data.exclusions?data:{};
     const places=model.normalizeData(data.restaurants||[],(data.events||[]).map(venue),guide.walks||[],guide);
-    const index=places.filter(p=>model.hasCoordinates(p)||p.address).map(p=>({
-      p,kind:category(p),match:clean([p.name,p.region,p.city,p.address,p.venue,p.driveName,p.category,p.summary,...p.menu].join(' '))
+    const index=places.filter(p=>model.hasCoordinates(p)||p.address||
+      (p.kind==='event'&&p.locationStatus==='unmapped'&&p.venue&&p.venue!=='장소 미정')).map(p=>({
+      p,kind:category(p),match:clean([p.name,p.region,p.city,p.address,p.venue,p.driveName,p.category,p.summary,...p.menu,...(p.kind==='event'?p.tags:[])].join(' '))
     }));
     return {index,failed};
   }

@@ -107,3 +107,23 @@ test('drive photos keep their source attribution without using a different stop 
   assert.equal(two.photo.url,image.url);
   assert.equal(two.photos[0].sourceUrl,image.sourceUrl);
 });
+
+test('a venue-only event opens a place search without a route or estimated distance',async t=>{
+  const dom=new JSDOM(read('doori/index.html'),{runScripts:'outside-only',url:'https://ojjuda.kr/doori/?kind=event'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const $=selector=>w.document.querySelector(selector);
+  w.Date.now=()=>Date.parse('2026-12-15T00:00:00Z');
+  const event={id:'winter',title:'겨울 공연',region:'대전',city:'중구',venue:'런던스테이지',locationStatus:'unmapped',
+    start:'2026-12-15',end:'2026-12-25',status:'scheduled',lat:null,lng:null,address:'',sourceUrl:'https://example.org/event'};
+  w.fetch=async url=>({ok:true,json:async()=>url===w.OjjudaOutingSources.festivals?{events:[event]}:[]});
+  for(const file of ['shared/brand/outing-data-sources','features/date-guide/model','features/doori/date-model','features/doori/discovery','features/doori/explore'])w.eval(read(file+'.js'));
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,20));
+  await tick();
+  assert.match($('summary small').textContent,/장소명만 확인/);
+  assert.equal($('.distance').textContent,'');
+  $('summary').click();await tick();
+  assert.doesNotMatch($('.actions').textContent,/길찾기|주소로 검색|지도에서 보기/);
+  assert.equal($('.actions a').textContent,'장소 검색');
+  assert.equal(decodeURIComponent($('.actions a').href),'https://map.kakao.com/link/search/대전 중구 런던스테이지');
+});

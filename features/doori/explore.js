@@ -148,7 +148,7 @@
     card.id='place-'+i;
     const title=el('summary');
     const description=el('span');
-    description.append(el('small',[discovery.label[kind],p.region,p.city,!mapped?'주소만 확인':p.geoApprox?'위치 추정':''].filter(Boolean).join(' · ')),el('strong',p.name));
+    description.append(el('small',[discovery.label[kind],p.region,p.city,!mapped?(p.address?'주소만 확인':'장소명만 확인'):p.geoApprox?'위치 추정':''].filter(Boolean).join(' · ')),el('strong',p.name));
     const line=kind==='event'?p.start+' ~ '+p.end:[...p.menu.slice(0,3)].join(' · ')||p.driveName||p.address;
     if(line)description.append(el('span',line,'sub'));
     title.append(el('span',i+1,'num'),description,el('b',km!=null?distance(km):'','distance'));
@@ -185,6 +185,7 @@
         }
         const destination=mapped&&mapLinks.routeUrl([p]);
         if(destination)link(actions,'길찾기',destination);
+        else if(!p.address&&p.venue)link(actions,'장소 검색',mapLinks.mapSearchUrl({name:[p.region,p.city,p.venue].filter(Boolean).join(' ')}));
         else link(actions,'주소로 검색',mapLinks.mapSearchUrl(p));
         link(actions,'출처',p.sourceUrl);
         body.append(actions);card.append(body);
