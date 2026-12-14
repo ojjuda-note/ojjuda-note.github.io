@@ -102,3 +102,41 @@ test('expired, revoked, inaccurate and hidden responses are not used',async()=>{
     await assert.rejects(result,{code});
   }
 });
+
+function panel(){
+  const a=app('/doori/',true);
+  const {host,frame}=a;
+  let open=true;
+  frame.frameElement={closest:()=>null,clientWidth:360,clientHeight:480};
+  host.document.documentElement={classList:{contains:n=>open&&n==='world-together-open'}};
+  host.document.getElementById=id=>id==='world-together-tab'?frame.frameElement:null;
+  a.close=()=>open=false;
+  delete frame.OjjudaGetClient;
+  return a;
+}
+test('active Agit tab can receive a native fix for a signed-in user',async()=>{
+  const {api,host,send,requests}=panel();send();
+  const result=api.read({interactive:true,feature:'doori'});await new Promise(setImmediate);
+  assert.match(host.location.href,/feature=doori#/);
+  send(point('doori'));
+  assert.equal((await result).coords.accuracy,21);
+  assert.ok(requests.length>0&&requests.every(x=>x==='doori'));
+});
+test('hidden map tab discards a native result',async()=>{
+  const {api,send,close}=panel();send();
+  const result=api.read({interactive:true,feature:'doori'});await new Promise(setImmediate);
+  close();send(point('doori'));await assert.rejects(result,{code:'cancelled'});
+});
+for(const [state,code] of [['granted','connection'],['prompt','connection'],['denied','connection'],['granted','denied'],['granted','timeout']]){
+  test('App map needs an existing grant to recover a missing channel, '+state+' '+code,async()=>{
+  const {api,frame,host}=panel();
+  let calls=0;
+  host.OjjudaAgitDevice={read:async()=>{throw Object.assign(Error(),{code})}};
+  frame.navigator.permissions.query=async()=>({state});
+  frame.navigator.geolocation.getCurrentPosition=success=>{calls++;success({coords:point('doori'),timestamp:Date.now()})};
+  const result=api.read({interactive:true,feature:'doori'});
+  if(code==='connection'&&state==='granted'){
+  assert.equal((await result).coords.accuracy,21);assert.equal(calls,1);
+  }else{await assert.rejects(result,{code});assert.equal(calls,0);}
+  });
+}
