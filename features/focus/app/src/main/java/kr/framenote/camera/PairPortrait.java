@@ -193,6 +193,10 @@ final class PairPortrait {
         float[] shoulder=q[inner],elbow=q[inner+2],wrist=q[inner+4];
         if(elbow[0]>=shoulder[0]||wrist[0]>=Math.min(elbow[0],face.centerY())
                 ||(elbow[1]-shoulder[1])*direction<=0||Math.abs(wrist[1]-center)>=margin)return null;
+        // Both people share this foreground. A nearby joint in the second
+        // crop can belong to the partner even inside the usual drift bound.
+        // Hands can cross the center, elbows must stay on their own side.
+        if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
         // The opposite arm must stay with this body, including its wrist.
         int outer=inner==5?6:5;
         if((center-q[outer+2][1])*direction<=margin||(center-q[outer+4][1])*direction<=margin)return null;
@@ -320,10 +324,28 @@ final class PairPortrait {
     private boolean onForeground(float[] a,float[] b){
         float x=a[1]*w,y=a[0]*h,dx=b[1]*w-x,dy=b[0]*h-y;
         int steps=Math.max(1,(int)Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
+        boolean vertical=Math.abs(dy)>Math.abs(dx);
+        boolean previousSoft=false;
         for(int i=0;i<=steps;i++){
             float t=i/(float)steps;
-            int col=(int)(x+t*dx),row=(int)(y+t*dy);
-            if(col<0||col>=w||row<0||row>=h||(pixels[row*w+col]>>>24)<155)return false;
+            float u=x+t*dx,v=y+t*dy;
+            int col=(int)u,row=(int)v;
+            if(col<0||col>=w||row<0||row>=h)return false;
+            int alpha=pixels[row*w+col]>>>24;
+            if(alpha>=155){
+                previousSoft=false;
+                continue;
+            }
+            // An isolated subpixel edge may straddle two mask cells. Only
+            // interpolate across the arm, never along it across a missing row.
+            if(alpha<=35||previousSoft||i==0||i==steps)return false;
+            float offset=(vertical?u-col:v-row)-.5f;
+            int step=offset<0?-1:1;
+            int nx=vertical?col+step:col,ny=vertical?row:row+step;
+            if(nx<0||nx>=w||ny<0||ny>=h)return false;
+            int adjacent=pixels[ny*w+nx]>>>24;
+            if(alpha+Math.abs(offset)*(adjacent-alpha)<155)return false;
+            previousSoft=true;
         }
         return true;
     }

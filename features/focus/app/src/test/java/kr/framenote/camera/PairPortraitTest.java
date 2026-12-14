@@ -700,6 +700,110 @@ public class PairPortraitTest {
         assertEquals(1,turnRetries);
     }
 
+    // On the outside arm x=.16 maps to 40.96, between pixel centers 40.5 and 41.5.
+    @Test public void softMaskEdgeCanConfirmAnArmWithoutFillingAHole()throws Exception{
+        mask.setPixel(40,128,Color.argb(100,255,255,255));
+        Proportions p=shortened(true,false,false);
+        assertNotNull(p);
+        assertEquals(1,turnRetries);
+        checkRenderedPattern(p);
+    }
+
+    @Test public void mirroredMaskEdgeUsesTheNeighborOnTheInside()throws Exception{
+        mask.setPixel(215,128,Color.argb(100,255,255,255));
+        assertNotNull(shortened(false,false,false));
+        calls=turnRetries=0;
+        mask.setPixel(214,128,Color.TRANSPARENT);
+        assertNull(shortened(false,false,false));
+        assertEquals(0,turnRetries);
+    }
+
+    @Test public void continuousSoftStripAndUncertainWristStayBlocked()throws Exception{
+        int soft=Color.argb(100,255,255,255);
+        mask.setPixel(40,128,soft);
+        mask.setPixel(40,129,soft);
+        assertNull(shortened(true,false,false));
+        assertEquals(0,turnRetries);
+        calls=0;
+        fill(40,128,41,130);
+        mask.setPixel(40,143,soft);
+        assertNull(shortened(true,false,false));
+        assertEquals(0,turnRetries);
+    }
+
+    @Test public void missingPixelOrUncertainNeighborhoodCannotSupportAnArm()throws Exception{
+        for(int alpha:new int[]{0,35,100}){
+            calls=turnRetries=0;
+            mask.setPixel(40,128,Color.argb(alpha,255,255,255));
+            if(alpha==100)mask.setPixel(41,128,Color.argb(100,255,255,255));
+            assertNull(shortened(true,false,false));
+            assertEquals(0,turnRetries);
+        }
+    }
+
+    // Both arms are on the same foreground component above the heads.
+    // The retry moves by .035, below the .045 joint drift limit.
+    private Proportions claspDrift(boolean left,float elbow,float wrist)throws Exception{
+        clasp();
+        fill(98,20,158,60);
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=retry?raised(crop,left):raised(crop);
+            if(!retry&&calls!=(left?1:2))return p;
+            if(!retry)p[0][2]=.38f;
+            float x=retry?elbow:.47f;
+            float hand=retry?wrist:.50f;
+            p[left?8:7][1]=left?x*256/154:((1-x)*256-102)/154;
+            p[left?10:9][1]=left?hand*256/154:((1-hand)*256-102)/154;
+            if(retry){
+                faceRetries++;
+                for(float[] point:p)point[0]/=.75f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void borrowedElbowAlsoFailsWithoutAnyRetry()throws Exception{
+        clasp();
+        fill(98,20,158,60);
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            assertNull(plan(crop->{
+                float[][] p=raised(crop);
+                if(calls==(left?1:2))p[left?8:7][1]=left?.505f*256/154:(.495f*256-102)/154;
+                return p;
+            }));
+            assertEquals(2,calls);
+        }
+    }
+
+    @Test public void elbowCannotMoveAcrossTheClaspOnRetry()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            assertNull(claspDrift(left,.505f,.515f));
+            assertEquals(1,faceRetries);
+        }
+    }
+
+    @Test public void wristCannotDoubleBackBehindItsElbowOnRetry()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            assertNull(claspDrift(left,.47f,.465f));
+            assertEquals(1,faceRetries);
+        }
+    }
+
+    @Test public void mirroredElbowsMayApproachTheJoinWithHandsAcrossIt()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            Proportions p=claspDrift(left,.485f,.515f);
+            assertNotNull(p);
+            assertEquals(1,faceRetries);
+            assertEquals(0,shift(p,.5f,.10f),0);
+            assertTrue(shift(p,.28f,.43f)>0&&shift(p,.78f,.43f)>0);
+        }
+    }
+
     @Test public void secondPoseCannotOverrideArmOrHipDisagreement()throws Exception{
         assertNull(shortened(true,true,false));
         calls=0;
