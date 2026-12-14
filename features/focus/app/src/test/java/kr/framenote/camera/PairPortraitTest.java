@@ -1094,6 +1094,46 @@ public class PairPortraitTest {
         assertNull(plan(this::pose));
     }
 
+    // Only the raised arm exceeds the projected length limit. The hanging
+    // forearm shifts inward by .02 on retry and returns to its original x
+    // when the confirmed shoulders are combined with the first elbows.
+    private Proportions raisedArmRetry(boolean left)throws Exception{
+        calls=turnRetries=0;
+        clasp();
+        fill(95,20,161,60);
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=retry?raised(crop,left):raised(crop);
+            if(!retry&&calls!=(left?1:2))return p;
+            int inner=left?8:7,outer=left?7:8;
+            p[inner][0]=.145f;
+            p[inner][1]=(left?.44f*256:.56f*256-102)/154;
+            if(!retry){
+                p[5][1]+=.025f*256/154;
+                p[6][1]-=.025f*256/154;
+            }else{
+                turnRetries++;
+                assertEquals(192,crop.getHeight());
+                p[outer][1]+=left?.02f*256/154:-.02f*256/154;
+                p[outer+2][1]=p[outer][1];
+                for(float[] point:p)point[0]/=.75f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void raisedArmRetryMustAlsoSeeTheShorterOutsideArm()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNotNull(raisedArmRetry(left));
+            assertEquals(1,turnRetries);
+            int x=left?46:209;
+            mask.setPixel(x,128,Color.TRANSPARENT);
+            assertNull(raisedArmRetry(left));
+            assertEquals(1,turnRetries);
+            mask.setPixel(x,128,Color.WHITE);
+        }
+    }
+
     @Test public void missingUpperArmPixelsBlockRetryEvenWithConfidentEndpoints()throws Exception{
         // A connected matte around the gap still contains the shoulder and elbow.
         for(int x=40;x<=51;x++)mask.setPixel(x,91,Color.TRANSPARENT);
@@ -1273,6 +1313,46 @@ public class PairPortraitTest {
             return p;
         }));
         assertEquals(1,calls);
+    }
+
+    @Test public void interiorStripesRemainStraightAfterSavingAndRenderingBothTorsos()throws Exception{
+        Paint paint=new Paint();
+        Canvas canvas=new Canvas(image);
+        paint.setColor(Color.WHITE);
+        // Two long stripes entirely inside the masks and a vertical background line.
+        for(int x:new int[]{72,176,124})canvas.drawRect(x,88,x+8,144,paint);
+        paint.setColor(Color.BLACK);
+        // Short details on the opposite sides should still move with the torso.
+        for(int x:new int[]{52,200})canvas.drawRect(x,94,x+4,108,paint);
+        Proportions edit=plan(this::pose);
+        assertNotNull(edit);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        edit.write(new DataOutputStream(bytes));
+        Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+        for(int x:new int[]{72,80,176,184}){
+            for(int y=92;y<140;y++)assertEquals(0,shift(replay,x/256f,y/256f),0);
+        }
+        for(int x:new int[]{52,204})assertTrue(shift(replay,x/256f,.38f)>0);
+
+        int scale=6,size=image.getWidth()*scale;
+        Bitmap out=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            new Canvas(out).drawBitmap(image,null,new Rect(0,0,size,size),new Paint(0));
+            int top=88*scale,rows=56*scale;
+            int[] row=new int[size],source=new int[size*rows];
+            out.getPixels(source,0,size,0,top,size,rows);
+            int left=0,right=0;
+            assertTrue(replay.apply(out));
+            for(int y=0;y<rows;y++){
+                out.getPixels(row,0,size,0,top+y,size,1);
+                for(int x=0;x<size;x++)if(row[x]!=source[y*size+x]){
+                    // No movement along either stripe or the background line.
+                    assertTrue(x<64*scale||x>=192*scale);
+                    if(x<64*scale)left++;else right++;
+                }
+            }
+            assertTrue(left>0&&right>0);
+        }finally{out.recycle();}
     }
 
     @Test public void renderedPatternChangesOnBothTorsosButNotHandsFacesOrBackground()throws Exception{

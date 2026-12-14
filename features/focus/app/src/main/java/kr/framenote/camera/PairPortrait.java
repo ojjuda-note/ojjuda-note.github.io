@@ -298,10 +298,12 @@ final class PairPortrait {
                     aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
             if(weak>=0||span>=NARROW_SPAN*torso
                     ||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return null;
-            // Check both arms on a clear split. For a clasp the entire overhead
-            // band is pinned, so trace only arms that failed the length test.
-            boolean first=clasp==null||!armWithin(p,5,aspect,ARM_LIMIT*span);
-            boolean second=clasp==null||!armWithin(p,6,aspect,ARM_LIMIT*span);
+            // The outside arm crosses the editable band even if only the
+            // raised arm triggered the retry. Trace it in both readings and
+            // once more after mixing the new shoulder with the old elbow.
+            boolean outerFirst=(points[5][1]-points[6][1])*direction<0;
+            boolean first=clasp==null||outerFirst||!armWithin(p,5,aspect,ARM_LIMIT*span);
+            boolean second=clasp==null||!outerFirst||!armWithin(p,6,aspect,ARM_LIMIT*span);
             if(!visibleArms(p,first,second))return null;
             Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
             if(check==null||!visibleArms(check,first,second))return null;
@@ -545,13 +547,15 @@ final class PairPortrait {
             if(!visibleArms(left,leftOuterFirst,!leftOuterFirst)
                     ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
         }
-        Proportions first=one(a,left,0,split,top,bottom,overlap);
+        Proportions.PairTexture texture=new Proportions.PairTexture(image);
+        Proportions first=one(a,left,0,split,top,bottom,overlap,texture);
         if(first==null)return null;
-        Proportions second=one(b,right,split,w,top,bottom,overlap);
+        Proportions second=one(b,right,split,w,top,bottom,overlap,texture);
         return second==null?null:first.withPartner(second);
     }
 
-    private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap){
+    private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap,
+                            Proportions.PairTexture texture){
         // Never reshape the side of the body below a rechecked elbow. Keep
         // the original clearance check all the way to both hips in raisedPair.
         float[] drift=from==0?leftDrift:rightDrift;
@@ -570,7 +574,7 @@ final class PairPortrait {
         try{
             // Preserve the lower chin estimate without widening the shared matte.
             float chin=from==0?leftChin:rightChin;
-            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift);
+            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift,texture);
         }finally{mask.recycle();}
     }
 

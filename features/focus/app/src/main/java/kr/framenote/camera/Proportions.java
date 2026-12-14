@@ -502,16 +502,29 @@ final class Proportions {
     /** Upper-body photos can support shoulders and chest even when the legs or waist are outside the frame. */
     static Proportions partialTorsoPlan(Bitmap sample,Guide.Pose original,List<GroupSelfie.Face> faces,Bitmap mask,int profile){
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
-        return torso(sample,original,faces.get(0).bounds,mask,profile,null,0,1);
+        return torso(sample,original,faces.get(0).bounds,mask,profile,null,0,1,null);
+    }
+
+    // A seam or stripe wholly inside the clothing never crosses the matte.
+    // Scan once per pair. Only the resulting weights go into the saved plans.
+    static final class PairTexture {
+        private final int[] rgb;
+        private final byte[] allowed=new byte[GRID*GRID];
+
+        PairTexture(Bitmap sample){
+            rgb=grid(sample);
+            java.util.Arrays.fill(allowed,(byte)255);
+            protectLongEdges(rgb,allowed,null);
+        }
     }
 
     static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,
-                                  float top,float bottom,float[] armDrift){
-        return torso(sample,original,b,mask,profile,armDrift,top,bottom);
+                                  float top,float bottom,float[] armDrift,PairTexture texture){
+        return torso(sample,original,b,mask,profile,armDrift,top,bottom,texture);
     }
 
     private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,float[] armDrift,
-                                     float top,float bottom){
+                                     float top,float bottom,PairTexture texture){
         boolean pair=armDrift!=null;
         if(!original.has(5)||!original.has(6))return null;
         // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
@@ -541,7 +554,7 @@ final class Proportions {
         Guide.Pose pose=new Guide.Pose(pts);
         float hy=pose.mean(0,11,12),hx=pose.mean(1,11,12);
         if(hy-sy<.06f||Math.abs((hx-sx)*aspect)>1.15f*(hy-sy))return null;
-        protectCrossingLines(grid(sample),alpha,new RectF(Math.min(sx,hx)-span/aspect,Math.min(sy,hy)-.03f,
+        protectCrossingLines(pair?texture.rgb:grid(sample),alpha,new RectF(Math.min(sx,hx)-span/aspect,Math.min(sy,hy)-.03f,
                 Math.max(sx,hx)+span/aspect,Math.max(sy,hy)+.04f),original,aspect);
         featherOutline(alpha,5);
         for(int i=0;i<alpha.length;i++){
@@ -552,6 +565,7 @@ final class Proportions {
             keep*=smooth((.77f-Math.abs((x-center)*aspect)/span)/.25f);
             // Leave room for both matte interpolation and the final mesh cell below the chin.
             if(pair){
+                keep*=(texture.allowed[i]&255)/255f;
                 keep*=smooth((y-Math.max(b.bottom,top)-3f/GRID)/.025f);
                 if(bottom<1)keep*=smooth((bottom-y-3f/GRID)/.025f);
             }
