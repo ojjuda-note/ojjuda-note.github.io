@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if(document.documentElement.classList.contains('agit-android-host'))return;
   const $=id=>document.getElementById(id);
   const discovery=window.OutingDiscovery,model=window.dooriDateModel,geo=window.OjjudaOutingPosition;
   const mapLinks=window.OjjudaDateGuide,query=new URLSearchParams(location.search);
@@ -155,9 +156,9 @@
         const category=['food','event','date'].includes(kind)?'?kind='+kind:'';
         native.href='intent://agit-location/map'+category+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
         native.target='_top';notice.append(native);
-      }else if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent)&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
+      }else if(/; wv\)/.test(navigator.userAgent)&&(query.get('agit_embedded')==='1'||document.documentElement.classList.contains('agit-map-panel'))&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
         const settings=el('a','아지트 위치 설정');
-        settings.href='ojjuda://agit-location/enable';notice.append(settings);
+        settings.href='ojjuda://agit-location/enable';settings.target='_top';notice.append(settings);
       }else geo?.settingsLink(notice,error,locate);
     }finally{
       if(request===controller){request=null;$('locate').disabled=false;}

@@ -10,7 +10,26 @@
     }
     return;
   }
-  if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent))return;
+  // The Android 1.1.10 Activity only permits /doori/ at top level.
+  // Mount the same Agit document inside that Activity so GPS is handled by
+  // its own WebChromeClient while the visible page owns all five tabs.
+  if(query.get('agit_embedded')==='1'&&/; wv\)/.test(navigator.userAgent)){
+    const shell=new URL('/agit/app.html?play_store=1&tab=together',location.href);
+    const category=query.get('kind');
+    if(['food','event','date'].includes(category))shell.searchParams.set('kind',category);
+    const host=document.createElement('iframe');
+    host.id='agit-android-shell';
+    host.title='오쭈다 아지트';
+    host.setAttribute('allow',"geolocation 'self'");
+    host.style.cssText='display:block;border:none;width:100%;height:100%;position:fixed;inset:0;background:white;';
+    host.src=shell.pathname+shell.search;
+    const style=document.createElement('style');
+    style.textContent='html.agit-android-host body{margin:0;padding:0;overflow:hidden}.agit-android-host body>main{display:none}';
+    document.head.append(style);
+    document.addEventListener('DOMContentLoaded',()=>document.body.replaceChildren(host),{once:true});
+    document.documentElement.classList.add('agit-android-host');
+    return;
+  }
   const target=new URL('/world.html?tab=together',location.href);
   const kind=query.get('kind');
   if(['food','event','date'].includes(kind))target.searchParams.set('kind',kind);
