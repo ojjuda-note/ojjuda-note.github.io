@@ -27,6 +27,9 @@ test('Agit map uses the shared shell, handles stale links and shows only individ
   assert.ok($('link[href*="/features/home/agit-hub.css"]'));
   assert.ok($('.agit-hub .agit-hero #season'));
   assert.ok($('.ojjuda-service-brand .ojjuda-service-logo'));
+  assert.equal($('.ojjuda-service-name').textContent,'나들이');
+  assert.match(w.document.title,/오쭈다 나들이/);
+  assert.equal(JSON.parse(read('doori/manifest.webmanifest')).short_name,'오쭈다 나들이');
   assert.equal($('.ojjuda-service-home').getAttribute('href'),'/world.html?tab=hub');
   assert.equal($('#season').getAttribute('src').split('/').pop().split('?')[0],w.document.documentElement.dataset.worldTheme+'.webp');
   assert.equal(reads,0);
@@ -50,4 +53,57 @@ test('Agit map uses the shared shell, handles stale links and shows only individ
   $('#reset').click();assert.equal($('#locate').getAttribute('aria-pressed'),'false');
   assert.equal($('.distance').textContent,'');
   assert.equal($('#notice').textContent,'');
+});
+
+test('photo previews keep full galleries, offer a fallback and never expand the place on thumbnail tap',async t=>{
+  const dom=new JSDOM(read('doori/index.html'),{runScripts:'outside-only',url:'https://ojjuda.kr/doori/?kind=date'});
+  const w=dom.window,$=s=>w.document.querySelector(s);
+  t.after(()=>w.close());
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  const photo=i=>({url:'https://example.org/image'+i,thumbnailUrl:'https://example.org/small'+i,
+    title:'원제목 '+i,alt:'정원 '+i,credit:'작가 '+i,license:'CC BY',sourceUrl:'https://example.org/source'+i,
+    licenseUrl:'https://example.org/license',sourceCheckedAt:'2026-12-01'});
+  const data={id:'garden',category:'unique',status:'active',name:'정원',address:'대전 중구',sourceUrl:'https://example.org/',
+    photos:[photo(1),photo(2),{...photo(3),url:'javascript:alert(1)'},{...photo(4),credit:''},photo(2)]};
+  w.fetch=async url=>({ok:true,json:async()=>url===w.OjjudaOutingSources.dateGuide.places?[data]:[]});
+  for(const {src} of w.document.scripts){
+    const file=new URL(src).pathname.slice(1);
+    if(/^(app\/world\/world-themes|shared\/brand\/outing-data-sources|features\/date-guide\/model|features\/doori\/(date-model|discovery|explore))\.js$/.test(file))w.eval(read(file));
+  }
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal($('.photo-count').textContent,'2장');
+  const image=$('.photo-preview img');
+  assert.equal(image.src,photo(1).thumbnailUrl);
+  image.dispatchEvent(new w.Event('error'));
+  assert.equal(image.src,photo(1).url);
+  $('.photo-preview').click();
+  assert.equal($('details').open,false);
+  assert.equal($('dialog[open] img').src,photo(1).url);
+  assert.equal($('dialog .photo-credit a').href,photo(1).sourceUrl);
+  $('.photo-nav button:last-child').click();
+  assert.equal($('dialog img').src,photo(2).url);
+  assert.match($('.photo-credit').textContent,/작가 2/);
+  assert.equal($('.photo-credit a:last-child').href,photo(2).licenseUrl);
+  $('dialog img').dispatchEvent(new w.Event('error'));
+  assert.equal($('dialog img').src,photo(2).thumbnailUrl);
+  $('dialog img').dispatchEvent(new w.Event('error'));
+  assert.match($('dialog .photo-stage').textContent,/출처/);
+  $('.photo-nav button:first-child').click();
+  assert.equal($('dialog img').src,photo(1).url);
+  $('.photo-bar button').click();
+  assert.equal($('dialog'),null);
+});
+
+test('drive photos keep their source attribution without using a different stop as cover',()=>{
+  const model=require('../../features/doori/date-model.js');
+  const image={url:'https://example.org/park.jpg',title:'바다공원',alt:'바다공원 전경',credit:'작가',license:'CC BY',
+    licenseUrl:'https://example.org/license',sourceUrl:'https://example.org/park',sourceCheckedAt:'2026-12-01'};
+  const route=['공원','바다공원'].map((name,i)=>({name,lat:35+i,lng:127,sourceUrl:'https://example.org/'+i}));
+  const drives=[{name:'바닷길',id:'drive',status:'active',route,sourceUrl:'https://example.org/drive',photos:[image]}];
+  const [one,two]=model.normalizeData([],[],[],{drives});
+  assert.equal(one.photo,undefined);
+  assert.equal(one.drivePhotos[0].credit,'작가');
+  assert.equal(two.photo.url,image.url);
+  assert.equal(two.photos[0].sourceUrl,image.sourceUrl);
 });

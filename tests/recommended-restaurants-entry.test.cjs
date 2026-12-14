@@ -61,7 +61,8 @@ function fixture(query='') {
    assert.equal(url.searchParams.get('restaurantId'),'102베이커리');
    assert.equal(url.searchParams.get('from'),'together');
    assert.equal(url.searchParams.has('member-ratings'),member);
-   assert.equal(entry.$('.restaurant-guide-header button').textContent,'← 같이');
+   assert.equal(entry.$('.restaurant-guide-header button').textContent,'← 나들이');
+   assert.equal(entry.w.document.activeElement,entry.$('.restaurant-guide-header button'));
    assert.equal(entry.calls.length,0);
   }finally{entry.close();}
  }
@@ -69,6 +70,7 @@ function fixture(query='') {
   invalid.api.route();const params=new URL(invalid.$('.restaurant-guide-dialog iframe').src).searchParams;
   assert.equal(params.has('restaurantId'),false);assert.equal(params.has('from'),false);
   assert.equal(invalid.$('.restaurant-guide-header button').textContent,'← 아지트');
+  assert.equal(invalid.w.document.activeElement,invalid.$('.restaurant-guide-header .agit-home-link'));
  }finally{invalid.close();}
  for(const query of ['?game=recommendations','?game=restaurants&restaurantView=recommendations']){
   const guest=fixture(query);try{

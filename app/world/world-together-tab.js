@@ -15,7 +15,7 @@
     const element=document.createElement('iframe');
     frame=element;
     element.id='world-together-tab';
-    element.title='같이 · 맛집, 축제, 데이트 지도';
+    element.title='나들이 · 맛집, 축제, 데이트 지도';
     element.setAttribute('allow',"geolocation 'self'");
     element.dataset.worldSwipeSurface='';
     const url=new URL('/doori/',location.href);

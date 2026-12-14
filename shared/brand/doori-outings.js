@@ -38,8 +38,8 @@
     if (!back) return;
     if (fromTogether) {
       back.href = '/doori/';
-      back.setAttribute('aria-label','같이로 돌아가기');
-      back.textContent = '← 같이';
+      back.setAttribute('aria-label','나들이로 돌아가기');
+      back.textContent = '← 나들이';
     }
     const brand = document.querySelector('.site-header a.brand');
     if (brand) {
