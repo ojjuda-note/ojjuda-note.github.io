@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-14",
   "coverageRegions": [
     "서울",
     "부산",
@@ -13700,9 +13700,9 @@
       "summary": "태화강을 따라 길게 이어지는 대숲이에요. 대나무가 양쪽에서 그늘을 만드는 길을 걸으며 바람에 잎이 스치는 소리를 들을 수 있어요.",
       "suggestedStayMinutes": 60,
       "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4104bd17-b5f1-4989-92ea-499e225f8c13",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://www.ulsan.go.kr/s/garden/contents.ulsan?mId=001004004000000000",
+      "sourceName": "울산광역시 태화강 국가정원 공식 안내",
+      "sourceCheckedAt": "2026-12-14",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4104bd17-b5f1-4989-92ea-499e225f8c13",
         "method": "official-page-public-map-response",
@@ -13728,11 +13728,12 @@
       "parkingStatus": "available",
       "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 위치와 당일 이용 조건은 출발 전 확인해 주세요.",
       "accessNote": "",
-      "scheduleNote": "상시 개방 / 연중무휴",
-      "priceNote": "",
+      "scheduleNote": "정원은 상시 개방하며 십리대숲 은하수길 조명은 일몰부터 23:00까지로 안내돼요. 기상·현장 통제는 별도로 확인해 주세요.",
+      "priceNote": "정원 입장은 무료로 안내돼요. 개별 시설·프로그램은 따로 확인해 주세요.",
       "transitAccess": [],
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4104bd17-b5f1-4989-92ea-499e225f8c13"
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4104bd17-b5f1-4989-92ea-499e225f8c13",
+        "https://www.ulsan.go.kr/s/garden/contents.ulsan?mId=001004004000000000"
       ],
       "photos": [
         {
@@ -16801,6 +16802,412 @@
       "suggestedStayMinutes": 60,
       "durationNote": "한국관광공사 안내상 입구 주차장에서 정상까지는 약 15분이에요. 분화구를 둘러보고 돌아오는 시간은 별도로 잡으세요.",
       "transitAccess": []
+    },
+    {
+      "id": "official:incheon-triple-street",
+      "name": "트리플스트리트",
+      "kind": "walk",
+      "region": "인천",
+      "city": "연수구",
+      "address": "인천광역시 연수구 송도과학로16번길 33-3",
+      "lat": 37.3798178241708,
+      "lng": 126.661250200464,
+      "category": "street",
+      "summary": "송도의 거리형 복합문화공간이에요. 여러 건물 사이로 이어지는 거리를 걸으며 둘러볼 수 있어요.",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성을 위한 예상 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122810413800966",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-14",
+      "status": "active",
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122810413800966",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-14",
+        "responseFields": [
+          "HTML var mapy / input#mapy",
+          "HTML var mapx / input#mapx"
+        ],
+        "note": "인천관광공사 상세 페이지의 대표 지도 좌표이며 실제 입구·주차장 위치와 다를 수 있어요."
+      },
+      "transitAccess": [],
+      "parkingStatus": "available",
+      "parkingNote": "주차 시설이 있어요. 이용 조건은 방문 전에 확인해 주세요.",
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122810413800966",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "scheduleNote": "공식 관광 안내의 이용시간은 10:30~22:00, 연중무휴예요. 개별 매장의 운영은 다를 수 있어요.",
+      "accessNote": "건물마다 출입 조건이 다르며 공식 안내에 경사로와 엘리베이터가 안내돼요.",
+      "priceNote": "개별 시설의 이용요금은 각 운영 안내를 확인해 주세요.",
+      "reservation": "unknown",
+      "bookingNote": "거리 산책과 입점 시설의 이용 조건을 구분해 확인해 주세요.",
+      "website": "https://triplestreet.co.kr/",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122810413800966"
+      ]
+    },
+    {
+      "id": "official:gwangju-uncheon-lake",
+      "name": "운천호수공원",
+      "region": "광주",
+      "city": "서구",
+      "address": "전남광주통합특별시 서구 쌍촌동 869-9",
+      "lat": 35.1471247959353,
+      "lng": 126.856220290167,
+      "category": "waterfront",
+      "summary": "호수를 둘러싼 산책로와 목교를 따라 걷는 도심 수변공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "bookingNote": "구청 안내에 이용시간과 별도 제약이 없는 공원으로 소개돼요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "sourceUrl": "https://www.seogu.gwangju.kr/menu.es?mid=a70901010000",
+      "sourceName": "광주 서구 문화관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://www.seogu.gwangju.kr/menu.es?mid=a70901010000",
+      "verificationSources": [
+        "https://www.seogu.gwangju.kr/menu.es?mid=a70901010000",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33f2dec3-a76f-486d-8645-acb2bfb8a270"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "호수",
+        "수변산책",
+        "공원"
+      ],
+      "scheduleNote": "구청 안내는 이용시간과 별도 제약이 없다고 안내해요. 임시 현장 통제는 따로 확인해 주세요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=33f2dec3-a76f-486d-8645-acb2bfb8a270",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "33f2dec3-a76f-486d-8645-acb2bfb8a270",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "id": "official:suncheon-bay-wetland",
+      "name": "순천만습지",
+      "region": "전남",
+      "city": "순천시",
+      "address": "전남광주통합특별시 순천시 순천만길 513-25",
+      "lat": 34.8858016084076,
+      "lng": 127.5092830428,
+      "category": "trail",
+      "summary": "갈대밭과 갯벌을 가까이에서 살펴보며 걷는 습지 탐방 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "야간천문대는 별도 사전 인터넷 접수를 안내해요. 일반 관람과 체험 조건을 구분해 확인해 주세요.",
+      "priceNote": "개인 성인 입장료는 10,000원으로 안내돼요. 할인·체험 비용은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "sourceUrl": "https://scbay.suncheon.go.kr/wetland/information/0006/",
+      "sourceName": "순천시 순천만습지",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://scbay.suncheon.go.kr/wetland/information/0006/",
+      "verificationSources": [
+        "https://scbay.suncheon.go.kr/wetland/information/0006/",
+        "https://scbay.suncheon.go.kr/garden/0016/0001/0001/",
+        "https://scbay.suncheon.go.kr/wetland/",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=87ab05d0-5a37-48b6-b7ca-4d5cf3b8984a"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "갈대",
+        "습지",
+        "생태산책"
+      ],
+      "scheduleNote": "11~2월 08:00~18:00, 매표는 17:00까지. 매월 마지막 주 월요일 휴무예요. 기상·현장 운영에 따라 달라질 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=87ab05d0-5a37-48b6-b7ca-4d5cf3b8984a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "87ab05d0-5a37-48b6-b7ca-4d5cf3b8984a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            "last"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "official:suncheon-national-garden",
+      "name": "순천만국가정원",
+      "region": "전남",
+      "city": "순천시",
+      "address": "전남광주통합특별시 순천시 국가정원1호길 47",
+      "lat": 34.92860320639828,
+      "lng": 127.4996986297289,
+      "category": "garden",
+      "summary": "여러 나라의 정원과 테마 정원을 따라 걸으며 식물과 조경을 살펴보는 정원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "정원교육·정원해설 등 개별 프로그램은 공식 예약 조건을 확인해 주세요.",
+      "priceNote": "개인 성인 일반권 10,000원, 야간권 5,000원. 할인과 체험·교통시설 요금은 따로 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 동문·서문 주차장이 있어요. 진입할 문을 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61fbd20f-7bb2-4b94-8483-db1e51b88e9c",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://scbay.suncheon.go.kr/garden/",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=61fbd20f-7bb2-4b94-8483-db1e51b88e9c",
+        "https://scbay.suncheon.go.kr/garden/0016/0001/0001/",
+        "https://scbay.suncheon.go.kr/garden/0016/0003/0001/",
+        "https://scbay.suncheon.go.kr/garden/0016/0007/",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=26cbdc82-063d-4e57-8bc6-9136938cc88d"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "정원",
+        "식물",
+        "산책"
+      ],
+      "scheduleNote": "공식 이용 안내 기준 09:00~20:00, 입장 마감 19:00. 야간 관람은 17:00~20:00이며 매월 마지막 주 월요일 휴무예요.",
+      "parkingSourceUrl": "https://scbay.suncheon.go.kr/garden/0016/0007/",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=26cbdc82-063d-4e57-8bc6-9136938cc88d",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "26cbdc82-063d-4e57-8bc6-9136938cc88d",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            "last"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "official:suncheon-nagan-fortress",
+      "name": "낙안읍성",
+      "region": "전남",
+      "city": "순천시",
+      "address": "전남광주통합특별시 순천시 낙안면 충민길 30",
+      "lat": 34.90606162058277,
+      "lng": 127.34172763575718,
+      "category": "park",
+      "summary": "성곽과 초가가 남아 있는 전통 마을을 둘러보며 걷는 역사 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "전통 체험은 프로그램마다 비용과 예약 조건이 달라요.",
+      "priceNote": "현재 입장료와 체험비는 운영기관의 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80266",
+      "sourceName": "한국관광공사 VISITKOREA",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80266",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80266",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ddc90b5-645e-4d7f-851d-7d49adc660b1"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "성곽",
+        "전통마을",
+        "역사산책"
+      ],
+      "scheduleNote": "1월·11~12월 09:00~17:30, 2~4월·10월 09:00~18:00, 5~9월 08:30~18:30로 안내돼요. 임시 휴무는 방문 전 확인해 주세요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ddc90b5-645e-4d7f-851d-7d49adc660b1",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5ddc90b5-645e-4d7f-851d-7d49adc660b1",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "id": "official:uljin-deunggisan-skywalk",
+      "name": "등기산 스카이워크",
+      "region": "경북",
+      "city": "울진군",
+      "address": "경상북도 울진군 후포면 후포리 산141-20",
+      "lat": 36.6805,
+      "lng": 129.4652,
+      "category": "trail",
+      "summary": "후포 바다 위로 뻗은 보행 전망 시설이에요. 유리 구간에서 발아래 바다를 살펴볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개별 체험·해설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "비·강풍 등으로 안전한 관람이 어려우면 입장이 제한될 수 있어요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "sourceUrl": "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_ATTRACTION_TU&dataSid=162193&menuCd=DOM_000000202001000000",
+      "sourceName": "울진군 문화관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_ATTRACTION_TU&dataSid=162193&menuCd=DOM_000000202001000000",
+      "verificationSources": [
+        "https://www.uljin.go.kr/tour/board/view.uljin?boardId=BBS_ATTRACTION_TU&dataSid=162193&menuCd=DOM_000000202001000000",
+        "https://access.visitkorea.or.kr/cos/detail.do?cotId=da85e112-fef2-4c69-a217-d2e1bdf3809e",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12f740a3-2117-4f4e-a13f-cad34501279b"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "바다",
+        "스카이워크",
+        "전망"
+      ],
+      "scheduleNote": "11~2월 09:00~17:00로 안내돼요. 정기 휴무는 기관별 안내가 달라 방문 전 확인해 주세요. 우천·강풍이나 바닥 상태에 따라 입장이 통제될 수 있어요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12f740a3-2117-4f4e-a13f-cad34501279b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "12f740a3-2117-4f4e-a13f-cad34501279b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "id": "official:gyeongju-daereungwon",
+      "name": "대릉원",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 황남동 31-1",
+      "lat": 35.837679010295176,
+      "lng": 129.21276094515173,
+      "category": "park",
+      "summary": "신라 고분 사이에 조성된 길을 걸으며 미추왕릉과 황남대총을 살펴보는 고분공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개별 체험·해설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "대릉원 관람은 무료이며 천마총은 별도 유료예요. 천마총 요금은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "대릉원 공영주차장 등 주변 공영주차장을 안내해요. 위치별 요금은 따로 확인해 주세요.",
+      "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+      "sourceName": "경주시 문화관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+      "verificationSources": [
+        "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "고분공원",
+        "역사산책",
+        "신라"
+      ],
+      "scheduleNote": "09:00~22:00, 공식 안내의 매표 마감은 21:30이에요.",
+      "parkingSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "coordinateSource": {
+        "url": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=155&mnu_uid=4715",
+        "method": "official-page-linked-map",
+        "checkedAt": "2026-12-14",
+        "mapUrl": "https://map.kakao.com/link/to/대릉원,35.837679010295176,129.21276094515173",
+        "note": "경주시 대릉원 상세의 길찾기 링크가 제공하는 대표 위치예요. 출입구·주차장 위치와 다를 수 있어요."
+      }
+    },
+    {
+      "id": "official:gyeongju-cheomseongdae",
+      "name": "첨성대",
+      "region": "경북",
+      "city": "경주시",
+      "address": "경상북도 경주시 인왕동 839-1",
+      "lat": 35.8343303426799,
+      "lng": 129.218534537847,
+      "category": "park",
+      "summary": "신라의 천문 관측 유적을 가까이에서 보고 주변 야외 공간을 걷는 역사 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "개별 체험·해설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "첨성대 관람은 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 주변 노상주차장과 쪽샘임시주차장이 있어요.",
+      "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?area_uid=47&cmd=2&mnu_uid=4716",
+      "sourceName": "경주시 문화관광",
+      "sourceCheckedAt": "2026-12-14",
+      "website": "https://www.gyeongju.go.kr/tour/page.do?area_uid=47&cmd=2&mnu_uid=4716",
+      "verificationSources": [
+        "https://www.gyeongju.go.kr/tour/page.do?area_uid=47&cmd=2&mnu_uid=4716",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9d506d09-62ec-40d4-87a2-a0fd35b25b80"
+      ],
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 계획이며 실제 보행 소요시간은 아니에요.",
+      "tags": [
+        "천문유적",
+        "역사산책",
+        "신라"
+      ],
+      "scheduleNote": "09:00~22:00, 동절기는 21:00까지이며 연중무휴로 안내돼요.",
+      "parkingSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?area_uid=47&cmd=2&mnu_uid=4716",
+      "parkingSourceCheckedAt": "2026-12-14",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9d506d09-62ec-40d4-87a2-a0fd35b25b80",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-14",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "9d506d09-62ec-40d4-87a2-a0fd35b25b80",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      }
     }
   ]
 }

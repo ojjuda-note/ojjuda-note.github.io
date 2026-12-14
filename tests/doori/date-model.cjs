@@ -120,6 +120,40 @@ test('weekly closure lists stay compatible while dates and holiday exceptions re
   }
 });
 
+test('confirmed closure dates and every Wednesday are unavailable without reopening a closed place',()=>{
+  const extra={closedDates:['2027-01-05','2027-01-06'],closedWeekdays:[{day:3,weeks:[1,2,3,4,5]}],
+    scheduleNote:'수요일 정기휴무. 2027년 1월 5~6일 임시휴업·정기휴무.'};
+  const places=M.normalizeData({},{},{},{places:[guidePlace('spa','unique',extra),
+    guidePlace('still-closed','unique',{...extra,status:'temporarily_closed'})]});
+  for(const [date,available] of [['2027-01-04',true],['2027-01-05',false],['2027-01-06',false],
+    ['2027-01-07',true],['2027-01-13',false],['2027-03-31',false]]) {
+    assert.equal(M.availableOn(places[0],date),available,date);
+  }
+  assert.equal(M.availableOn(places[1],'2027-01-07'),false,'a passed closure date does not override the listing status');
+  const malformed=M.normalizeData({},{},{},{places:[guidePlace('invalid-dates','unique',{
+    closedDates:['2027-01-05','2027-01-05','2027-02-30',null,'2027-1-6']})]})[0];
+  assert.deepEqual(malformed.closedDates,['2027-01-05']);
+  assert.equal(M.availableOn(malformed,'2027-03-02'),true,'an impossible date must not roll over into another closure');
+});
+
+test('last weekday closures follow four- and five-occurrence months while integer weeks remain distinct',()=>{
+  const [last,firstThird,fifth]=M.normalizeData({},{},{walks:[
+    walkPlace('last-monday',{closedWeekdays:[{day:1,weeks:['last']}],scheduleNote:'매월 마지막 월요일 휴무.'}),
+    walkPlace('first-third',{closedWeekdays:[{day:1,weeks:[1,3]}]}),
+    walkPlace('fifth-monday',{closedWeekdays:[{day:1,weeks:[5]}]})
+  ]});
+  for(const date of ['2026-12-28','2027-01-25','2027-03-29'])
+    assert.equal(M.availableOn(last,date),false,date+' last Monday');
+  for(const date of ['2026-12-07','2026-12-21','2027-01-18','2027-03-22','2027-03-30'])
+    assert.equal(M.availableOn(last,date),true,date+' remains available');
+  assert.equal(M.availableOn(firstThird,'2026-12-07'),false,'first Monday');
+  assert.equal(M.availableOn(firstThird,'2026-12-21'),false,'third Monday');
+  assert.equal(M.availableOn(firstThird,'2026-12-14'),true,'second Monday');
+  assert.equal(M.availableOn(firstThird,'2026-12-28'),true,'fourth Monday');
+  assert.equal(M.availableOn(fifth,'2026-12-28'),true,'the last Monday is not always the fifth');
+  assert.equal(M.availableOn(fifth,'2027-03-29'),false,'fifth Monday');
+});
+
 const driveGuide=(id,extra={})=>({id,name:id+' 드라이브',category:'drive',region:'서울',city:'종로구',
   status:'active',sourceUrl:'https://example.com/drive/'+id,sourceCheckedAt:day,
   routeNote:'방문지 순서이며 실제 도로 형상이 아니에요.',
