@@ -118,7 +118,8 @@
 "1795122893":["broadcast-chungbuk-c2s51-cheongju-hwangje-jjanggal","broadcast-chungbuk-c2s51-yeongdong-wonjo-donghae"],
 "1795829956":["broadcast-chungnam-c2s52-cheonan-gc-bread","broadcast-chungnam-c2s52-cheonan-hakhwa-hodugwaja"],
 "1796677617":["local-jeonbuk-c2s53-gunsan-anago","local-jeonbuk-c2s53-gunsan-ire-sikdang"],
-"1797109623":["local-gwangju-c2s54-427"]}/* registrations */;
+"1797109623":["local-gwangju-c2s54-427"],
+"1797195613":["local-gyeongbuk-c2s55-gumi-galbimart","local-gyeongbuk-c2s55-gumi-galmaegi","local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk","local-gyeongbuk-c2s55-gumi-geumo-gohyang","local-gyeongbuk-c2s55-gumi-geumo-hanu","local-gyeongbuk-c2s55-gumi-geumo-sung","local-gyeongbuk-c2s55-gumi-geumsan-halme","local-gyeongbuk-c2s55-gumi-gohyang-bokeo","local-gyeongbuk-c2s55-gumi-gwondaegam","local-gyeongbuk-c2s55-gumi-kkotmareum","local-gyeongbuk-c2s55-gumi-kkotpineun","local-gyeongbuk-c2s55-gumi-nakji","local-gyeongbuk-c2s55-yeongju-bada","local-gyeongbuk-c2s55-yeongju-cheongun","local-gyeongbuk-c2s55-yeongju-jangsu","local-gyeongbuk-c2s55-yeongju-kkuldwaeji"]}/* registrations */;
   const times = new Map();
   for (const [seconds, ids] of Object.entries(groups)) {
     for (const id of ids) times.set(id, Number(seconds) * 1000);
