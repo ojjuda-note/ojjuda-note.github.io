@@ -1,0 +1,23 @@
+name: Date guide transfer 20261215
+on:
+  push:
+    branches: [automation/date-guide-transfer-20261215]
+    paths: [.github/workflows/date-guide-transfer-20261215.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/automation/date-guide-transfer-20261215'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce verified blobs
+        run: node ops/date-guide-transfer-20261215.cjs
+      - name: Store only verified data on auxiliary branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js ops/date-guide-audit.json
+          git diff --cached --check
+          git commit -m "Transfer independently verified date guide blobs"
+          git push origin HEAD:refs/heads/automation/date-guide-transfer-20261215
