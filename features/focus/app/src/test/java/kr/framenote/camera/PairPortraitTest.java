@@ -754,21 +754,25 @@ public class PairPortraitTest {
         });
     }
 
+    private void verifyRecoveredArm(Proportions edit,boolean left)throws Exception{
+        assertNotNull(edit);
+        assertEquals(2,turnRetries);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        edit.write(new DataOutputStream(bytes));
+        Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+        float x=left?.28f:.72f;
+        assertTrue(shift(replay,x,.36f)>0);
+        assertTrue(shift(replay,1-x,.48f)>0);
+        for(int i=0;i<128;i++)for(int y=0;y<256;y++){
+            if(y>=110||y<=76)assertEquals(0,shift(replay,(i+(left?0:128))/256f,y/256f),0);
+        }
+        checkRenderedPattern(replay);
+    }
+
     @Test public void twoScaleOutsideArmRecoveryPinsTheClaspAndLowerBodyAfterReplay()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             Proportions edit=recoverArm(left,0);
-            assertNotNull(edit);
-            assertEquals(2,turnRetries);
-            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-            edit.write(new DataOutputStream(bytes));
-            Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
-            float x=left?.28f:.72f;
-            assertTrue(shift(replay,x,.36f)>0);
-            assertTrue(shift(replay,1-x,.48f)>0);
-            for(int i=0;i<128;i++)for(int y=0;y<256;y++){
-                if(y>=110||y<=76)assertEquals(0,shift(replay,(i+(left?0:128))/256f,y/256f),0);
-            }
-            checkRenderedPattern(replay);
+            verifyRecoveredArm(edit,left);
         }
     }
 
@@ -776,6 +780,79 @@ public class PairPortraitTest {
         for(boolean left:new boolean[]{true,false})for(int mode=1;mode<=12;mode++){
             assertNull("mode "+mode,recoverArm(left,mode));
             assertEquals("mode "+mode,mode<=4?0:mode<=7?1:2,turnRetries);
+        }
+    }
+
+    // A wrist seen in the first frame is an independent constraint, even
+    // when both masked crops would agree on a different arm.
+    private Proportions isolatedElbow(boolean left,int error)throws Exception{
+        calls=turnRetries=0;
+        clasp();
+        int elbow=left?7:8,wrist=elbow+2;
+        return plan(crop->{
+            if(crop.getHeight()==256){
+                float[][] p=raised(crop);
+                if(calls==(left?1:2)){
+                    p[elbow][2]=.1f;
+                    if(error==1)p[wrist][2]=.39f;
+                    if(error==2)p[wrist][1]=left?.48f:.52f;
+                    if(error==3)p[wrist][0]=.24f;
+                    if(error==4)p[left?8:7][2]=.1f;
+                    if(error==5)p[12][2]=.38f;
+                    if(error==10)p[wrist][0]=.68f;
+                    if(error==11)p[wrist][0]=.44f;
+                }
+                return p;
+            }
+            assertEquals(++turnRetries==1?230:error==10?198:192,crop.getHeight());
+            assertEquals(Color.BLACK,crop.getPixel(left?145:8,120));
+            float[][] p=raised(crop,left);
+            if(error==6)p[wrist][1]+=left?.09f:-.09f;
+            if(error==7&&turnRetries==2)p[wrist][2]=.39f;
+            // Both estimates are close to the original, but too far apart.
+            if(error==8)p[wrist][1]+=turnRetries==1?.05f:-.05f;
+            if(error==9)p[wrist][1]+=left?.015f:-.015f;
+            if(error==10){
+                p[elbow][0]=.50f;
+                p[wrist][0]=.68f;
+            }
+            if(error==11){
+                p[wrist][0]=.44f;
+                p[wrist][1]+=turnRetries==1?.02f:-.02f;
+            }
+            for(float[] point:p)point[0]*=256f/crop.getHeight();
+            return p;
+        });
+    }
+
+    @Test public void missingOutsideElbowKeepsWristAndProtectsHandsOnReplay()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            Proportions edit=isolatedElbow(left,0);
+            verifyRecoveredArm(edit,left);
+        }
+    }
+
+    @Test public void missingElbowCannotDiscardAWristOrUseAmbiguousAnchors()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int mode=1;mode<=8;mode++){
+            assertNull("mode "+mode,isolatedElbow(left,mode));
+            assertEquals("mode "+mode,mode<=5?0:mode==6?1:2,turnRetries);
+        }
+    }
+
+    @Test public void missingElbowMustConnectToTheOriginalWristOnTheMatte()throws Exception{
+        assertNotNull(isolatedElbow(true,9));
+        // The two measured forearms miss this gap but the stored one crosses it.
+        mask.setPixel(40,138,Color.TRANSPARENT);
+        assertNull(isolatedElbow(true,9));
+        assertEquals(2,turnRetries);
+    }
+
+    @Test public void lowerWristMustFitBothCropsAndShortForearmsCannotReverse()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNotNull(isolatedElbow(left,10));
+            assertEquals(2,turnRetries);
+            assertNull(isolatedElbow(left,11));
+            assertEquals(2,turnRetries);
         }
     }
 

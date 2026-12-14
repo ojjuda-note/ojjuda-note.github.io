@@ -342,12 +342,14 @@ final class PairPortrait {
     }
 
     // A clasp fixes which arm is raised. Recover the other arm only when
-    // both its elbow and wrist were absent and every remaining anchor is strong.
+    // its elbow is absent and every remaining anchor is strong. A visible
+    // wrist must be retained and confirmed by both masked measurements.
     private Guide.Pose recoverOutside(Guide.Pose p,RectF box,int start,int end,Clasp clasp)throws Exception{
         int direction=start==0?1:-1;
         int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
         int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
-        if(p.has(elbow)||p.has(wrist)||p.p[0][2]<MIN_SCORE)return null;
+        boolean knownWrist=p.has(wrist);
+        if(p.has(elbow)||p.p[0][2]<MIN_SCORE||(knownWrist&&p.p[wrist][2]<MIN_SCORE))return null;
         for(int j=5;j<=12;j++){
             if(j!=elbow&&j!=wrist&&(!p.has(j)||p.p[j][2]<MIN_SCORE))return null;
         }
@@ -357,21 +359,36 @@ final class PairPortrait {
                 ||raisedInner(p,box,clasp.center,clasp.margin,direction)==null
                 ||!armWithin(p,inner,aspect,ARM_LIMIT*span))return null;
 
-        // Require two different model scales, both with space below the hips.
+        float lowest=Math.max(p.p[11][0],p.p[12][0]);
+        if(knownWrist){
+            float[] hand=p.p[wrist];
+            if(hand[0]<=p.p[outer][0]||(p.mean(1,5,6)-hand[1])*direction<=0
+                    ||distance(p.p[outer],hand,aspect)>2*ARM_LIMIT*span
+                    ||!onForeground(hand,hand))return null;
+            lowest=Math.max(lowest,hand[0]);
+        }
+
+        // Require two different scales, both with room for the hips and wrist.
         int available=clasp.bottom-clasp.top;
         int large=clasp.top+Math.round(.90f*available);
-        float hips=Math.max(p.p[11][0],p.p[12][0]);
         int small=Math.max(clasp.top+Math.round(.75f*available),
-                (int)Math.ceil((hips+.50f*span)*image.getHeight()));
+                (int)Math.ceil((lowest+.50f*span)*image.getHeight()));
         if(end-start>small-clasp.top||large-small<.05f*available)return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
+        Guide.Pose first=null;
         for(int bottom:new int[]{large,small}){
             Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
             if(bottom==large){
                 p.p[elbow]=check.p[elbow];
-                p.p[wrist]=check.p[wrist];
+                if(!knownWrist)p.p[wrist]=check.p[wrist];
+                first=check;
+            }else if(knownWrist){
+                // Two forearms may each agree with the retained endpoint
+                // while pointing away from each other on opposite sides of it.
+                if(distance(first.p[wrist],check.p[wrist],aspect)>.25f*span
+                        ||!sameDirection(first.p[elbow],first.p[wrist],check.p[elbow],check.p[wrist],aspect))return null;
             }
             if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)
                     ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
