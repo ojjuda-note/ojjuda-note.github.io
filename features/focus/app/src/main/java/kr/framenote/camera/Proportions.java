@@ -502,16 +502,17 @@ final class Proportions {
     /** Upper-body photos can support shoulders and chest even when the legs or waist are outside the frame. */
     static Proportions partialTorsoPlan(Bitmap sample,Guide.Pose original,List<GroupSelfie.Face> faces,Bitmap mask,int profile){
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
-        return torso(sample,original,faces.get(0).bounds,mask,profile,false,0,1);
+        return torso(sample,original,faces.get(0).bounds,mask,profile,null,0,1);
     }
 
     static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,
-                                  float top,float bottom){
-        return torso(sample,original,b,mask,profile,true,top,bottom);
+                                  float top,float bottom,float[] armDrift){
+        return torso(sample,original,b,mask,profile,armDrift,top,bottom);
     }
 
-    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,boolean pair,
+    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,float[] armDrift,
                                      float top,float bottom){
+        boolean pair=armDrift!=null;
         if(!original.has(5)||!original.has(6))return null;
         // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
         if(original.has(0)&&!b.contains(original.p[0][1],original.p[0][0]))return null;
@@ -567,7 +568,9 @@ final class Proportions {
                         float[] shoulder=pts[5+arm],elbow=pts[7+arm];
                         dist=Math.min(dist,segmentDistance(x*aspect,y,shoulder[1]*aspect,shoulder[0],elbow[1]*aspect,elbow[0]));
                         float hand=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
-                        keep*=smooth((hand-span*.30f)/Math.max(.015f,span*.12f));
+                        // Cover both measured paths and the space between them in the saved matte.
+                        dist-=armDrift[arm];
+                        keep*=smooth((hand-armDrift[arm]-span*.30f)/Math.max(.015f,span*.12f));
                     }
                     keep*=smooth((dist-span*.15f)/Math.max(.012f,span*.12f));
                 }

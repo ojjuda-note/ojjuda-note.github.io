@@ -21,6 +21,8 @@ final class PairPortrait {
     private final int[] pixels;
     private final Joints joints;
     private final RectF leftSource,rightSource;
+    // Per-person, per-arm uncertainty in units of image height. Zero for single reads.
+    private final float[] leftDrift=new float[2],rightDrift=new float[2];
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right){
         leftSource=left;
@@ -229,8 +231,12 @@ final class PairPortrait {
     // Reject a confident face on a different body, or a second ambiguous measurement.
     private Guide.Pose confirmPose(Guide.Pose p,RectF box,int start,int end,
                                    float span,float aspect)throws Exception{
-        int height=Math.round(image.getHeight()*.75f);
-        for(int j=5;j<=12;j++)if(p.p[j][0]+.25f*span>=height/(float)image.getHeight())return null;
+        // Keep low hips and wrists in view without re-running the same crop.
+        float lowest=0;
+        for(int j=5;j<=12;j++)lowest=Math.max(lowest,p.p[j][0]);
+        float fraction=Math.min(.90f,Math.max(.75f,lowest+.50f*span));
+        int height=Math.round(image.getHeight()*fraction);
+        if(lowest+.25f*span>=height/(float)image.getHeight())return null;
         Guide.Pose check=readPose(start,end,height);
         RectF source=start==0?leftSource:rightSource;
         if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
@@ -241,6 +247,13 @@ final class PairPortrait {
         }
         float newSpan=distance(check.p[5],check.p[6],aspect);
         if(!alignedTorso(check,box,aspect,newSpan)||!armsWithin(check,aspect,ARM_LIMIT*newSpan))return null;
+        // A segment can move by at most the larger displacement of its endpoints.
+        // Record this before replacing any landmark, including a weak wrist.
+        float[] drift=start==0?leftDrift:rightDrift;
+        for(int j=5;j<=10;j++){
+            int side=(j-5)%2;
+            drift[side]=Math.max(drift[side],distance(check.p[j],p.p[j],aspect));
+        }
         return check;
     }
 
@@ -262,8 +275,9 @@ final class PairPortrait {
     private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap){
         // Never reshape the side of the body below a rechecked elbow. Keep
         // the original clearance check all the way to both hips in raisedPair.
+        float[] drift=from==0?leftDrift:rightDrift;
         for(int wrist=9;wrist<=10;wrist++)if(p.p[wrist][2]<MIN_SCORE){
-            bottom=Math.min(bottom,p.p[wrist-2][0]-.15f*box.height());
+            bottom=Math.min(bottom,p.p[wrist-2][0]-drift[wrist-9]-.15f*box.height());
             if(bottom-top<.10f)return null;
         }
         int[] isolated=new int[w*h];
@@ -276,7 +290,7 @@ final class PairPortrait {
         try{
             // Preserve the lower chin estimate without widening the shared matte.
             float chin=(from==0?leftSource:rightSource).bottom;
-            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom);
+            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift);
         }finally{mask.recycle();}
     }
 

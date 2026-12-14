@@ -311,6 +311,102 @@ public class PairPortraitTest {
         });
     }
 
+    private Proportions replayWithElbowDrift(boolean left)throws Exception{
+        calls=0;
+        Proportions edit=plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==(left?1:2))p[0][2]=.38f;
+            if(crop.getHeight()!=256){
+                for(float[] row:p)row[0]*=256f/crop.getHeight();
+                // The re-detected outer arm is inside the accepted quarter-span drift.
+                p[left?7:8][1]+=left?.08f:-.08f;
+                p[left?9:10][1]+=left?.08f:-.08f;
+            }
+            return p;
+        });
+        assertNotNull(edit);
+        assertEquals(3,calls);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        edit.write(new DataOutputStream(bytes));
+        return new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+    }
+
+    @Test public void bothElbowEstimatesStayPinnedAfterReplay()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            Proportions replay=replayWithElbowDrift(left);
+            for(float x:new float[]{.16f,.18f,.20f}){
+                assertEquals(0,shift(replay,left?x:1-x,.43f),0);
+                assertEquals(0,shift(replay,left?x:1-x,.49f),0);
+            }
+            assertTrue(shift(replay,left?.28f:.72f,.43f)>0);
+            assertTrue(shift(replay,left?.80f:.20f,.43f)>0);
+        }
+    }
+
+    @Test public void replayProtectsBothArmPathsInRenderedTexture()throws Exception{
+        final int size=1024;
+        int[] before=new int[size*size];
+        for(int i=0;i<before.length;i++)before[i]=(i%size/3+i/size/5)%2==0?0xff262626:0xffe2e2e2;
+        Bitmap photo=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            photo.setPixels(before,0,size,0,0,size,size);
+            assertTrue(replayWithElbowDrift(true).apply(photo));
+            int[] row=new int[size];
+            int protectedChanges=0,left=0,right=0;
+            for(int y=0;y<size;y++){
+                photo.getPixels(row,0,size,0,y,size,1);
+                for(int x=0;x<size;x++)if(row[x]!=before[y*size+x]){
+                    float u=(x+.5f)/size,v=(y+.5f)/size;
+                    if(v>=.43f&&v<=.56f&&u>=.15f&&u<=.21f)protectedChanges++;
+                    if(v>=.32f&&v<=.53f){
+                        if(u>.24f&&u<.30f)left++;
+                        if(u>.74f&&u<.80f)right++;
+                    }
+                }
+            }
+            assertEquals(0,protectedChanges);
+            assertTrue(left>0&&right>0);
+        }finally{photo.recycle();}
+    }
+
+    @Test public void elbowDriftBeyondQuarterSpanStillRejectsBothBodies()throws Exception{
+        assertNull(plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==1)p[0][2]=.38f;
+            if(calls==2){
+                for(float[] row:p)row[0]*=256f/crop.getHeight();
+                p[7][1]+=.10f;
+            }
+            return p;
+        }));
+        assertEquals(2,calls);
+    }
+
+    @Test public void retryIncludesLowHipsButNeverUsesAnAlmostIdenticalCrop()throws Exception{
+        for(float hip:new float[]{.73f,.86f}){
+            calls=0;
+            Proportions edit=plan(crop->{
+                float[][] p=pose(crop);
+                p[11][0]=p[12][0]=hip;
+                if(calls==1)p[0][2]=.38f;
+                if(crop.getHeight()!=256){
+                    assertTrue(crop.getHeight()>198&&crop.getHeight()<=231);
+                    for(float[] row:p)row[0]*=256f/crop.getHeight();
+                }
+                return p;
+            });
+            if(hip<.8f){
+                assertNotNull(edit);
+                assertEquals(3,calls);
+                assertTrue(shift(edit,.28f,.43f)>0);
+                assertEquals(0,shift(edit,.16f,.56f),0);
+            }else{
+                assertNull(edit);
+                assertEquals(1,calls);
+            }
+        }
+    }
+
     @Test public void weakNoseNeedsConsistentSecondPoseOnEitherSide()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             calls=faceRetries=0;
