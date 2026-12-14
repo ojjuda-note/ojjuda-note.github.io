@@ -141,24 +141,25 @@ for(const [state,code] of [['granted','connection'],['prompt','connection'],['de
   });
 }
 test('Android permission dialog does not consume map time or start a second provider',async()=>{
-  const {api,frame,host}=panel();
+  const {api,frame}=panel();
   frame.sessionStorage.getItem=()=>null;
   frame.navigator.userAgent='Android; wv)';
   frame.navigator.permissions.query=async()=>({state:'prompt'});
   const timers=new Map();
-  let id=0,deliver;
+  let id=0,deliver,cleared=0;
   frame.setTimeout=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
   frame.clearTimeout=key=>timers.delete(key);
-  frame.navigator.geolocation.getCurrentPosition=success=>{deliver=success;};
+  frame.navigator.geolocation.watchPosition=(ok,err,options)=>{
+    assert.equal(options.enableHighAccuracy,true);
+    assert.ok(options.timeout>=60000);
+    deliver=ok;return 42;
+  };
+  frame.navigator.geolocation.clearWatch=key=>{assert.equal(key,42);cleared++;};
   const result=api.read({interactive:true,feature:'doori'});
   await new Promise(setImmediate);
-  const active=()=>[...timers.values()].map(t=>t.ms);
-  assert.ok(active().includes(1800));
-  host.dispatchEvent(new Event('blur'));
-  assert.ok(!active().includes(1800)&&!active().includes(20000));
-  host.dispatchEvent(new Event('focus'));
-  assert.ok(active().includes(1800)&&active().includes(20000));
+  assert.ok(timers.size&&[...timers.values()].every(t=>t.ms>=60000));
   deliver({coords:point('doori'),timestamp:Date.now()});
   assert.equal((await result).coords.accuracy,21);
+  assert.equal(cleared,1);
   assert.equal(timers.size,0);
 });
