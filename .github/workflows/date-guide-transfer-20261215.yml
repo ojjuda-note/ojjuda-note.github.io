@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Reproduce verified blobs
         run: node ops/date-guide-transfer-20261215.cjs
       - name: Store only verified data on auxiliary branch
