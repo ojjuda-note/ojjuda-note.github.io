@@ -870,6 +870,13 @@
     row.append(...controls); more.append(row);
     return { more, row };
   }
+  function cardAuthorLabel(card, author) {
+    if (author?.author_kind === 'guest') return '비회원';
+    if (author?.author_kind === 'withdrawn') return '탈퇴한 이용자';
+    if (author?.author_kind === 'auto') return '자동 게시';
+    if (author?.author_kind === 'member' && author.nickname) return author.nickname;
+    return card.author_id ? shortUser(card.author_id) : '확인 불가';
+  }
   async function renderCards(run) {
     const filter = filters.cards;
     if (filter.view === 'archive') return renderArchive(run);
@@ -899,9 +906,14 @@
       main.append(alert);
     }
     main.append(searchForm(filter.query, '글 내용이나 태그 검색', (query, state) => { filters.cards = { ...filters.cards, query, state, offset: 0 }; load('cards'); }, filter.state));
-    const passedIds = filter.view === 'card' && rows?.length
-      ? await rpc('admin_risk_passed_ids', { p_card_ids: rows.map(row => row.id) }) : [];
+    const ids = (rows || []).map(row => row.id);
+    const [passedIds, authors] = await Promise.all([
+      filter.view === 'card' && ids.length ? rpc('admin_risk_passed_ids', { p_card_ids: ids }) : [],
+      ids.length ? rpc('admin_card_authors', { p_card_ids: ids }).catch(() => null) : []
+    ]);
     if (!validRun(run)) return;
+    if (!authors) main.append(el('p', 'na-warning', '작성자 정보를 불러오지 못해 이용자 번호로 표시해요.'));
+    const byCard = new Map((authors || []).map(author => [author.card_id, author]));
     const passedSet = new Set(passedIds || []);
     if (!rows?.length) { empty(main, filter.offset ? '이 페이지에 콘텐츠가 없어요.' : '조건에 맞는 카드와 답글이 없어요.'); if (filter.offset) main.append(button('첫 페이지로', () => { filters.cards.offset = 0; load('cards'); })); return; }
     const total = rows[0].total_count; main.append(el('p', 'na-count', `총 ${number(total)}개 · ${filter.offset + 1}–${filter.offset + rows.length}`));
@@ -916,7 +928,7 @@
       const upload = cardMediaSlot(card); media.push(upload);
       header.append(meta); item.append(header, el('blockquote', 'na-card-body', card.body), upload.slot);
       if (card.tags?.length) { const tags = el('div', 'na-tags'); for (const tag of card.tags) tags.append(el('span', '', `#${tag}`)); item.append(tags); }
-      item.append(el('p', 'na-reason', `작성자: ${shortUser(card.author_id)}`));
+      item.append(el('p', 'na-reason', `작성자: ${cardAuthorLabel(card, byCard.get(card.id))}`));
       if (card.moderation_reason) item.append(el('p', 'na-reason', `공개 상태 처리 사유: ${card.moderation_reason}`));
       item.append(details([['카드 번호', card.id], ['작성자 번호', card.author_id], ['원글 번호', card.parent_id], ['마지막 수정', formatDate(card.edited_at)]]));
       const actions = el('div', 'na-actions');
