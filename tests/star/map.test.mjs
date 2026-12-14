@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=name=>readFile(new URL('../../star/'+name,import.meta.url),'utf8');
+
+test('별지도 도구 다섯 개와 위치·방향 연동이 유지되고 항공기 조회는 실행하지 않는다',async()=>{
+ const [map,app,styles]=await Promise.all(['index.html','app.js','orbit.css'].map(read));
+ const bar=map.match(/<nav class="mapbar"[^>]*>(.*?)<\/nav>/s)[1];
+ assert.deepEqual([...bar.matchAll(/<button [^>]*id="([^"]+)"/g)].map(m=>m[1]),
+  ['planetPicker','satellitePicker','picker','milkyWayPicker','openMapTools']);
+ assert.match(styles,/\.mapbar \.layers\{[^}]*repeat\(5,/);
+ assert.doesNotMatch(map+app+styles,/aircraft|adsb\.lol|비행기|항공편/i);
+ const ids=[...map.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const id of ['locate','track','satelliteLayer','satelliteFinder'])assert.ok(ids.includes(id));
+ assert.match(app,/bindLocationButton\(/);
+ assert.match(app,/satellites\.resume\(\)/);
+ assert.match(app,/satellites\.pause\(\)/);
+});
+
+test('지도와 별 이야기 모두 같은 새 지도 모듈과 스타일을 읽는다',async()=>{
+ const [map,stories,nav]=await Promise.all(['index.html','stories.html','navigation.js'].map(read));
+ for(const html of [map,stories]){
+  assert.match(html,/navigation\.js\?v=20261214-sky5/);
+  assert.match(html,/orbit\.css\?v=20261214-sky5/);
+ }
+ assert.match(nav,/app\.js\?v=20261214-sky5/);
+});

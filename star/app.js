@@ -57,49 +57,6 @@ const satellites=satelliteLayer({
   drawSoon();
  }
 });
-// Load the optional aircraft viewer only after opening the finder.
-let aircraft,aircraftLoading=false;
-function aircraftInfo(obj){
- const data=aircraft.details(obj);
- $('objectName').textContent=data.name;
- $('objectDetails').textContent=data.position;
- $('objectStory').textContent=data.stats;
- $('flightRoute').textContent=data.route;
- $('flightAge').textContent=data.age;
-}
-function chooseAircraft(obj,center){
- userMoved=true;selected=null;shownObject=obj;lockedTarget=center?obj.id:null;
- if(center){stopSensor();Object.assign(view,{az:obj.az,alt:obj.alt,roll:0});}
- $('awaySign').hidden=true;$('storyLink').hidden=true;$('relatedStory').hidden=true;
- aircraftInfo(obj);$('object').hidden=false;syncSelection();drawSoon();
-}
-async function openAircraft(){
- if(aircraftLoading)return;
- aircraftLoading=true;
- try{
-  if(!aircraft){
-   const {aircraftLayer}=await import('./aircraft.js?v=20261214-switch1');
-   aircraft=aircraftLayer({
-    place:loc,isActive:()=>initialized&&mapActive&&!mapScreen.hidden&&!document.hidden,
-    redraw:drawSoon,onPick:chooseAircraft,
-    onChange:obj=>{
-     if(!shownObject?.aircraft||obj.id!==shownObject.id)return;
-     shownObject=obj;
-     if(lockedTarget===obj.id){view.az=obj.az;view.alt=obj.alt;}
-     aircraftInfo(obj);
-    },
-    onRemove:lost=>{
-     if(!shownObject?.aircraft)return;
-     hideObject();
-     if(lost)toast('이 비행기의 최근 위치가 없어 추적을 멈췄어요.');
-    }
-   });
-  }
-  if(mapActive&&!mapScreen.hidden&&!document.hidden)aircraft.open();
- }catch{toast('비행기 화면을 열지 못했어요. 다시 시도해 주세요.');}
- finally{aircraftLoading=false;}
-}
-if($('aircraftPicker'))$('aircraftPicker').onclick=openAircraft;
 function satelliteInfo(obj){
  const {position,note,epoch}=satellites.details(obj);
  $('objectName').textContent=obj.name;
@@ -145,7 +102,6 @@ function updateSky(reset=false){
  if($('planetFinder').open)planetList();
  $('planetPicker').disabled=false;
  $('satellitePicker').disabled=false;
- if($('aircraftPicker'))$('aircraftPicker').disabled=false;
  $('milkyWayPicker').disabled=false;
  refreshCards();
 }
@@ -228,14 +184,9 @@ function refreshCards(){
 function syncSelection(){
  satellites.track(shownObject?.satellite?shownObject.id:null);
  $('object').toggleAttribute('data-satellite',Boolean(shownObject?.satellite));
- const isAircraft=Boolean(shownObject?.aircraft);
- aircraft?.track(isAircraft?shownObject:null);
- if($('aircraftInfo'))$('aircraftInfo').hidden=!isAircraft;
- $('object').toggleAttribute('data-aircraft',isAircraft);
- $('targetGuide').toggleAttribute('data-aircraft',isAircraft);
  const moonSelected=shownObject?.id==='Moon';
  $('targetGuide').toggleAttribute('data-moon',moonSelected);
- $('objectMoonZoom').hidden=!moonSelected;$('objectPhoto').hidden=moonSelected||isAircraft;
+ $('objectMoonZoom').hidden=!moonSelected;$('objectPhoto').hidden=moonSelected;
  for(const [key,{btn}] of cardMap)btn.setAttribute('aria-pressed',String(key===selected?.key));
  const active=Boolean(shownObject?.milkyWay);
  $('milkyWayPicker').setAttribute('aria-pressed',String(active));
@@ -421,10 +372,9 @@ function draw(){
  }
  if(ui.lines){for(const f of figures)if(f!==selected)figureLine(f,false);if(selected)figureLine(selected,true);}
  drawStars();drawPlanets();satellites.draw(ctx,screen,onScreen,aboveTerrain,hit);drawLunarMap();
- aircraft?.draw(ctx,screen,onScreen,aboveTerrain,hit);
  if(shownObject?.deep)shownObject.local=transform(basis,shownObject.vec);
  markTarget(shownObject,shownObject?.name||(shownObject?.hip?starId(shownObject.hip):selected?.name),cam,w,h,scale,ctx,shownObject?.id==='Moon'&&moonDisc?moonDisc.r:0);
- if(shownObject&&!shownObject.planet&&!shownObject.satellite&&!shownObject.aircraft)objectFields();
+ if(shownObject&&!shownObject.planet&&!shownObject.satellite)objectFields();
  positionBanners(w,h,scale,cam,groundCeiling,!shownObject);
  ruler();$('zoomLevel').textContent=Number(view.zoom.toFixed(1))+'×';$('zoomIn').disabled=view.zoom>=MAX_ZOOM;$('zoomOut').disabled=view.zoom<=.78;
 }
@@ -518,7 +468,7 @@ $('centerObject').onclick=()=>{
  if(!shownObject)return;
  const {az,alt}=angles(shownObject.local);
  stopSensor();userMoved=true;view.az=az;view.alt=Math.max(0,alt);view.roll=0;
- lockedTarget=shownObject.planet||shownObject.satellite||shownObject.aircraft?shownObject.id:shownObject;drawSoon();
+ lockedTarget=shownObject.planet||shownObject.satellite?shownObject.id:shownObject;drawSoon();
 };
 $('meteorPreview').onclick=()=>{$('dialog').close();showers.preview();};
 function figureAt(vec){
@@ -529,9 +479,8 @@ function selectAt(x,y){
  if(!basis||!cam)return;
  if(moonDisc&&Math.hypot(x-moonDisc.x,y-moonDisc.y)<=Math.max(22,moonDisc.r)){openLunarDetail();return;}
  let obj=null,best=Infinity;
- for(const t of hit){const d=Math.hypot(t.p[0]-x,t.p[1]-y);if(d>(t.obj.aircraft?18:t.obj.satellite?(t.obj.featured?15:6):10))continue;
+ for(const t of hit){const d=Math.hypot(t.p[0]-x,t.p[1]-y);if(d>(t.obj.satellite?(t.obj.featured?15:6):10))continue;
   const value=d+t.score*.5;if(value<best){best=value;obj=t.obj;}}
- if(obj?.aircraft){chooseAircraft(obj,false);return;}
  if(obj?.satellite){chooseSatellite(obj,false);return;}
  if(obj?.planet){choosePlanet(obj,false);return;}
  lockedTarget=null;
@@ -549,11 +498,11 @@ const refreshPhoto=photoViewer(()=>{
  const object=shownObject?.id==='Moon'?null:shownObject;
  if(object?.planet)return object;
  if(object?.skyPhoto)return object.reference;
- if(object&&!object.aircraft&&!object.satellite&&!object.milkyWay&&!('mag' in object))return photoIndex[selected.id];
+ if(object&&!object.satellite&&!object.milkyWay&&!('mag' in object))return photoIndex[selected.id];
  const v=object?.vec||transposeVector(basis,cam[2]);
  const ra=wrap(Math.atan2(v[1],v[0])/rad),dec=Math.asin(clamp(v[2],-1,1))/rad;
  if(object?.milkyWay)return {ra,dec,name:'은하수 · 이 구간',fov:8};
- if(object&&!object.aircraft&&!object.satellite){
+ if(object&&!object.satellite){
   const sample=photoIndex[selected?.id];
   if(sample&&Math.abs(wrap(ra-sample.ra+180)-180)<.0001&&Math.abs(dec-sample.dec)<.0001)return sample;
   return {ra,dec,name:object.name||starId(object.hip),fov:.6};
@@ -579,7 +528,6 @@ function focusOnPhoto(target){
 }
 async function openLinkedTarget(params,signal){
  try{
-  if(params.has('aircraft')){await openAircraft();return;}
   if(params.has('satellites')){satellites.open();return;}
   if(params.has('planets')){$('planetPicker').click();return;}
   if(params.has('photo')){
@@ -689,7 +637,7 @@ function applyPlace(site,manual){
  $('place').textContent=loc.live?'현재 위치':'서울 기준';
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
  lunarRise=null;
- updateSky(true);refreshPhoto();satellites.resume();aircraft?.resume();drawSoon();
+ updateSky(true);refreshPhoto();satellites.resume();drawSoon();
  if(manual)toast('현재 위치를 적용했어요.',1700);
  else if(!loc.live&&$('toast').textContent==='현재 위치를 적용했어요.')toast('');
 }
@@ -723,8 +671,8 @@ function tick(){if(!mapActive||document.hidden||mapScreen.hidden)return;const no
 let tickTimer;
 function syncMapActivity(){
  clearInterval(tickTimer);
- if(!mapActive||document.hidden||mapScreen.hidden){satellites.pause();aircraft?.pause();return;}
- tick();satellites.resume();aircraft?.resume();drawSoon();
+ if(!mapActive||document.hidden||mapScreen.hidden){satellites.pause();return;}
+ tick();satellites.resume();drawSoon();
  tickTimer=setInterval(tick,10000);
 }
 document.addEventListener('visibilitychange',syncMapActivity);
