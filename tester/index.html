@@ -10,10 +10,10 @@
 <meta name="description" content="오쭈다 안드로이드 앱 14일 비공개 테스트에 참여하는 방법과 앱 설치 링크를 안내합니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오쭈다 앱 14일 테스터 참여">
-<meta property="og:description" content="이메일만 남기면 5분 뒤부터 앱을 설치해 테스트에 참여할 수 있어요.">
+<meta property="og:description" content="Google Play 계정 이메일로 신청한 뒤 원하는 앱의 테스트에 참여해 보세요.">
 <meta property="og:url" content="https://ojjuda.kr/tester/">
-<link rel="stylesheet" href="/features/tester/tester.css?v=20261214-retry2">
-<script src="/features/tester/tester.js?v=20261214-retry2" defer></script>
+<link rel="stylesheet" href="/features/tester/tester.css?v=20261215-selected1">
+<script src="/features/tester/tester.js?v=20261215-selected1" defer></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 </head>
 <body>
@@ -35,8 +35,8 @@
     <h2 id="registerTitle">테스터 이메일 등록</h2>
     <form id="testerForm" novalidate>
       <label class="field-label" for="email">Google Play 계정 이메일</label>
-      <input type="email" id="email" name="email" inputmode="email" autocomplete="email" placeholder="example@gmail.com" required>
-      <p class="field-hint">Play 스토어 로그인 이메일을 입력해 주세요. 테스터 등록에만 사용합니다.</p>
+      <input type="email" id="email" aria-describedby="emailHint formError" inputmode="email" autocomplete="email" placeholder="example@gmail.com" required>
+      <p class="field-hint" id="emailHint">Google Play에 로그인한 이메일을 입력해 주세요. 테스터 등록에만 사용합니다.</p>
       <p class="field-error" id="formError" role="alert"></p>
       <button type="submit" class="primary-btn" id="submitBtn">테스터 등록하기</button>
     </form>
@@ -54,7 +54,7 @@
   <section class="install" id="install" aria-labelledby="installTitle">
     <div class="install-head">
       <h2 id="installTitle">앱 설치 링크</h2>
-      <p id="installNote">원하는 앱에서 <b>테스터 되기</b>를 선택하세요.</p>
+      <p id="installNote">원하는 앱의 <b>테스트 참여</b>를 누른 뒤 Google Play에서 <b>테스터 되기</b>를 선택하세요.</p>
     </div>
     <ul class="app-list">
       <li class="app-card" data-app="park">
@@ -63,7 +63,7 @@
           <strong>공원</strong>
           <small>익명으로 일상과 고민을 나누는 곳</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="공원 테스트 참여" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">테스트 참여</a>
       </li>
       <li class="app-card" data-app="pajang">
         <img class="app-art" data-monthly-app-icon="pajang" src="/shared/app-icons/monthly/pajang/christmas.svg?v=20261210-monthly1" alt="" width="96" height="96" loading="lazy" decoding="async">
@@ -71,7 +71,7 @@
           <strong>파장</strong>
           <small>가짜 사람 없는 무료 소개팅</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="파장 테스트 참여" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">테스트 참여</a>
       </li>
       <li class="app-card" data-app="focus">
         <img class="app-art" data-monthly-app-icon="focus" src="/shared/app-icons/monthly/focus/christmas.svg?v=20261210-monthly1" alt="" width="96" height="96" loading="lazy" decoding="async">
@@ -79,7 +79,7 @@
           <strong>포커스</strong>
           <small>구도가 맞으면 자동으로 찍히는 카메라</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="포커스 테스트 참여" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">테스트 참여</a>
       </li>
       <li class="app-card" data-app="star">
         <img class="app-art" data-monthly-app-icon="star" src="/shared/app-icons/monthly/star/christmas.svg?v=20261210-monthly1" alt="" width="96" height="96" loading="lazy" decoding="async">
@@ -87,7 +87,7 @@
           <strong>별보기</strong>
           <small>오늘 밤하늘의 별과 행성</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="별보기 테스트 참여" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">테스트 참여</a>
       </li>
       <li class="app-card" data-app="lifetime">
         <img class="app-art" data-monthly-app-icon="lifetime" src="/shared/app-icons/monthly/lifetime/christmas.svg?v=20261210-monthly1" alt="" width="96" height="96" loading="lazy" decoding="async">
@@ -95,7 +95,7 @@
           <strong>수명시계</strong>
           <small>내 인생을 하루로 보는 시계</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="수명시계 테스트 참여" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">테스트 참여</a>
       </li>
       <li class="app-card" data-app="agit">
         <img class="app-art" data-monthly-app-icon="agit" src="/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1" alt="" width="96" height="96" loading="lazy" decoding="async">
@@ -103,7 +103,7 @@
           <strong>아지트</strong>
           <small>모임의 파티룸</small>
         </div>
-        <a class="app-btn" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">테스트 참여</a>
+        <a class="app-btn" aria-label="아지트 테스트 참여" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">테스트 참여</a>
       </li>
     </ul>
   </section>
@@ -112,9 +112,9 @@
     <h2 id="helpTitle">이런 경우엔</h2>
     <dl>
       <dt>5분이 지나도 ‘테스터 되기’가 안 보여요</dt>
-      <dd>등록한 이메일과 플레이스토어에 로그인된 계정이 같아야 해요. 같은 계정인지 확인한 뒤 잠시 후 다시 열어 주세요.</dd>
+      <dd>등록한 이메일과 Google Play에 로그인한 계정이 같아야 해요. 같은 계정인지 확인한 뒤 잠시 후 다시 열어 주세요.</dd>
       <dt>다른 앱도 해 보고 싶어요</dt>
-      <dd>이메일을 한 번만 등록하면 아래 6개 앱 모두 테스트에 참여할 수 있어요.</dd>
+      <dd>이메일은 한 번만 등록하면 돼요. 위 목록에서 다른 앱의 ‘테스트 참여’를 눌러 주세요.</dd>
       <dt>설치한 앱을 지우고 싶어요</dt>
       <dd>14일 동안은 삭제하지 말고 그대로 두어 주세요. 테스트 기간이 끝나면 일반 앱처럼 지울 수 있어요.</dd>
     </dl>
