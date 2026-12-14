@@ -1,0 +1,112 @@
+"""Run Focus's portrait geometry and tone tests without the Android build toolchain.
+
+python3 tools/test_portrait_host.py [--offline]   (JDK 21, curl, Python 3.9+)
+First run caches ~500 MiB of pinned JUnit / Robolectric dependencies. No photos,
+models or project files are transferred. Re-run the normal Android tests as well:
+this is an isolated source subset without app resources, camera or inference.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+TOOLS = Path(__file__).resolve().parent
+APP = TOOLS.parent / 'app/src'
+PACKAGE = 'kr.framenote.camera'
+JAVA = Path(*PACKAGE.split('.'))
+MAIN = APP / 'main/java' / JAVA
+TESTS = ('PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
+         'PortraitFinishGuardTest', 'PortraitToneTest')
+SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
+           'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
+
+
+def checksum(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def dependencies(cache, work, offline):
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def fetch(entry):
+        expected, coordinate = entry.split()
+        group, name, version, ext = coordinate.split(':')
+        filename = f'{name}-{version}.{ext}'
+        target = cache / filename
+        if not target.is_file() or checksum(target) != expected:
+            if offline:
+                raise RuntimeError(f'Missing or corrupt dependency: {filename}')
+            repo = ('https://dl.google.com/dl/android/maven2' if group.startswith('androidx.')
+                    else 'https://repo.maven.apache.org/maven2')
+            url = f"{repo}/{group.replace('.', '/')}/{name}/{version}/{filename}"
+            with TemporaryDirectory(dir=cache) as temp:
+                part = Path(temp) / filename
+                subprocess.run(['curl', '-q', '-fsSL', '--proto', '=https', '--retry', '2',
+                                '--max-time', '180', '-o', str(part), url], check=True)
+                if checksum(part) != expected:
+                    raise RuntimeError(f'Checksum mismatch: {filename}')
+                part.replace(target)
+        if ext == 'aar':
+            jar = work / target.with_suffix('.jar').name
+            with ZipFile(target) as archive:
+                jar.write_bytes(archive.read('classes.jar'))
+            return jar
+        # Keep SDK 30 available to the sandbox but use SDK 35 for compilation.
+        if name == 'android-all-instrumented' and version.startswith('11-'):
+            return None
+        return target
+
+    entries = (TOOLS / 'portrait-test.sha256').read_text().splitlines()
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return [jar for jar in pool.map(fetch, entries) if jar]
+
+
+def isolate(work):
+    # Include the production declarations needed from Android-heavy classes.
+    # Fail if the boundaries change. Never edit or filter the test methods.
+    def include(name, start, end, suffix=''):
+        source = (MAIN / f'{name}.java').read_text(encoding='utf-8')
+        begin = source.index(start)
+        body = source[begin:source.index(end, begin)]
+        (work / f'{name}.java').write_text(
+            f'package {PACKAGE}; import android.graphics.*; final class {name} {{\n'
+            f'{body}{suffix}\n}}\n', encoding='utf-8')
+
+    include('Guide', 'static float clamp', 'static final class Light')
+    include('GroupSelfie', 'static final class Face', 'static final class Frame')
+    include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
+    include('Portrait', 'static int luminance', '\n    }', '\n    }')
+    return [*work.glob('*.java'), *(MAIN / f'{name}.java' for name in SOURCES),
+            *(APP / 'test/java' / JAVA / f'{name}.java' for name in TESTS)]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--offline', action='store_true', help='require cached dependencies')
+    parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/ojjuda-focus/portrait')
+    args = parser.parse_args()
+    cache = args.cache.resolve()
+    with TemporaryDirectory() as temp:
+        work = Path(temp)
+        files = isolate(work)
+        jars = dependencies(cache, work, args.offline)
+        cp = os.pathsep.join(map(str, [work, *jars]))
+        subprocess.run(['java', '-m', 'jdk.compiler/com.sun.tools.javac.Main',
+                        '-proc:none', '-encoding', 'UTF-8', '-cp', cp, '-d', work, *files],
+                       cwd=work, check=True)
+        subprocess.run(['java', '-Xmx1536m', '-Drobolectric.offline=true',
+                        f'-Drobolectric.dependency.dir={cache}', '-cp', cp,
+                        'org.junit.runner.JUnitCore', *(f'{PACKAGE}.{name}' for name in TESTS)],
+                       cwd=work, check=True)
+
+
+if __name__ == '__main__':
+    main()
