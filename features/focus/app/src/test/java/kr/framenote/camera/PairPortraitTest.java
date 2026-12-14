@@ -746,6 +746,34 @@ public class PairPortraitTest {
         assertEquals(2,calls);
     }
 
+    @Test public void confidentEndpointsCannotHideGapsInOrdinaryArms()throws Exception{
+        // All joints still land on the same connected component. Only the
+        // segment in between crosses background, before matte downsampling.
+        for(int x:new int[]{40,87,168,215})for(int y:new int[]{91,128}){
+            mask.setPixel(x,y,Color.TRANSPARENT);
+            assertNull("gap "+x+","+y,plan(this::pose));
+            mask.setPixel(x,y,Color.WHITE);
+        }
+    }
+
+    @Test public void raisedClaspStillRequiresBothOutsideArmsOnForeground()throws Exception{
+        clasp();
+        for(int x:new int[]{40,215}){
+            calls=0;
+            mask.setPixel(x,128,Color.TRANSPARENT);
+            assertNull(plan(this::raised));
+            mask.setPixel(x,128,Color.WHITE);
+        }
+    }
+
+    @Test public void singleSoftEdgeAndContinuousOcclusionStayDistinctOnNormalPose()throws Exception{
+        int soft=Color.argb(100,255,255,255);
+        mask.setPixel(40,128,soft);
+        assertNotNull(plan(this::pose));
+        mask.setPixel(40,129,soft);
+        assertNull(plan(this::pose));
+    }
+
     @Test public void missingUpperArmPixelsBlockRetryEvenWithConfidentEndpoints()throws Exception{
         // A connected matte around the gap still contains the shoulder and elbow.
         for(int x=40;x<=51;x++)mask.setPixel(x,91,Color.TRANSPARENT);

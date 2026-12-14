@@ -22,7 +22,7 @@ MAIN = APP / 'main/java' / JAVA
 TESTS = ('GalleryFaceDetectionTest', 'PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
          'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitCoordinatesTest')
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
-           'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
+           'PreviewPyramid', 'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
 
 
 def checksum(path):

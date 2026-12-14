@@ -408,6 +408,16 @@ final class PairPortrait {
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
                                 int split,float top,float bottom,int overlap){
+        // Check the final paths even when strong landmarks needed no retry.
+        // In a clasp only the raised arms lie entirely above the editable band.
+        if(overlap==0){
+            if(!visibleArms(left,true,true)||!visibleArms(right,true,true))return null;
+        }else{
+            boolean leftOuterFirst=left.p[5][1]<left.p[6][1];
+            boolean rightOuterFirst=right.p[5][1]>right.p[6][1];
+            if(!visibleArms(left,leftOuterFirst,!leftOuterFirst)
+                    ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
+        }
         Proportions first=one(a,left,0,split,top,bottom,overlap);
         if(first==null)return null;
         Proportions second=one(b,right,split,w,top,bottom,overlap);

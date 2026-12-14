@@ -14,6 +14,58 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+
+    @Test public void portraitMeterIsSymmetricBeforeGradeAndCurveSelection(){
+        for(int[] size:new int[][]{{389,515},{1080,2122},{31,127},{1,3}}){
+            int w=size[0],h=size[1];
+            Bitmap photo=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                int[] row=new int[w];
+                for(int y=0;y<h;y++){
+                    for(int x=0;x<w;x++){
+                        int v=(x*13+y*17)%110;
+                        row[x]=x<w/3?Color.rgb(68+v,52+v,39+v):Color.rgb(v,v,v);
+                    }
+                    photo.setPixels(row,0,w,0,y,w,1);
+                }
+                int[] sample=PreviewPyramid.meter(photo);
+                assertEquals(4096,sample.length);
+                if(w>1)assertTrue(Color.red(sample[0])>Color.blue(sample[0]));
+                assertEquals(Color.red(sample[63]),Color.blue(sample[63]));
+                for(int flip=1;flip<=3;flip++){
+                    Matrix matrix=new Matrix();
+                    boolean horizontal=(flip&1)!=0, vertical=(flip&2)!=0;
+                    matrix.setScale(horizontal?-1:1,vertical?-1:1);
+                    Bitmap reflected=Bitmap.createBitmap(photo,0,0,w,h,matrix,false);
+                    try(PreviewPyramid levels=new PreviewPyramid(reflected)){
+                        int[] other=levels.sample();
+                        for(int y=0;y<64;y++)for(int x=0;x<64;x++)
+                            assertEquals(sample[y*64+x],other[(vertical?63-y:y)*64+(horizontal?63-x:x)]);
+                        PortraitTone grade=PortraitTone.measure(sample,64,64);
+                        assertSame(grade,PortraitTone.measure(other,64,64));
+                        assertArrayEquals(new AutoToneCurve(sample,true,grade).delta,
+                                new AutoToneCurve(other,true,grade).delta);
+                    }finally{if(reflected!=photo)reflected.recycle();}
+                }
+            }finally{photo.recycle();}
+        }
+    }
+
+    @Test public void portraitMeterAveragesClothAndExcludesTransparentColour(){
+        for(int size:new int[]{512,1024}){
+            Bitmap cloth=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            try{
+                int[] row=new int[size];
+                for(int x=0;x<size;x++)row[x]=x%4<2?0xff202810:0xffe0c890;
+                for(int y=0;y<size;y++)cloth.setPixels(row,0,size,0,y,size,1);
+                for(int p:PreviewPyramid.meter(cloth))assertEquals(0xff807850,p);
+                for(int x=0;x<size;x++)row[x]=x%4<2?Color.TRANSPARENT:Color.RED;
+                for(int y=0;y<size;y++)cloth.setPixels(row,0,size,0,y,size,1);
+                for(int p:PreviewPyramid.meter(cloth))assertEquals(0x80ff0000,p);
+            }finally{cloth.recycle();}
+        }
+    }
+
     // Different heights and colours expose axis swaps, a second mirror and reordered detections.
     private static Bitmap markers(){
         Bitmap raw=Bitmap.createBitmap(401,283,Bitmap.Config.ARGB_8888);
