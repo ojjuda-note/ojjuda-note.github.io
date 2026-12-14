@@ -33,6 +33,6 @@ public class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActivity {
         // Only Agit owns /agit/. World links used by other apps stay untouched.
         Uri.Builder launch = entry.buildUpon();
         if ("/world.html".equals(entry.getPath())) launch.path("/agit/app.html");
-        return launch.appendQueryParameter("agit_location_settings", "3").build();
+        return launch.appendQueryParameter("agit_location_settings", "3").appendQueryParameter("agit_map", "1").build();
     }
 }
