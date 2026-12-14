@@ -708,16 +708,27 @@ final class Proportions {
             vertices[at++]=y+delta[1]*height;
         }
         DetailMeshSampler.limitCameraMesh(vertices,cols,rows,area.width(),area.height());
+        // Keep the full-mesh visibility threshold. A protected sleeve can pin
+        // one torso completely, but a smaller partner may still move <0.4px.
         float maximum=0;
+        boolean primaryMoves=partner==null,partnerMoves=partner==null;
         at=0;
         for (int j=0; j<=rows; j++) for (int i=0; i<=cols; i++) {
             float x=i*stepX, y=j*stepY;
             float dx=vertices[at]-x, dy=vertices[at+1]-y;
-            maximum=Math.max(maximum,Math.max(Math.abs(dx),Math.abs(dy)));
+            float movement=Math.max(Math.abs(dx),Math.abs(dy));
+            maximum=Math.max(maximum,movement);
+            // Each torso needs at least one step of the 256-phase sampler
+            // after strength scaling. Never increase a weak edit to match.
+            if((!primaryMoves||!partnerMoves)&&movement*strength>=1f/256){
+                // Same ownership rule as displacement(), including saved pairs.
+                if(partner==null||weight((area.left+x)/width,(area.top+y)/height)>0)primaryMoves=true;
+                else partnerMoves=true;
+            }
             vertices[at++]=(partner==null?area.left:0)+x+dx*strength;
             vertices[at++]=(partner==null?area.top:0)+y+dy*strength;
         }
-        if (maximum<.4f) return false;
+        if(maximum<.4f||!primaryMoves||!partnerMoves)return false;
         Bitmap patch = Bitmap.createBitmap(out,area.left,area.top,area.width(),area.height());
         if (patch == out) patch = out.copy(Bitmap.Config.ARGB_8888,false);
         try {

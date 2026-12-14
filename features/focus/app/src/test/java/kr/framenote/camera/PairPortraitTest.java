@@ -1340,6 +1340,45 @@ public class PairPortraitTest {
         assertEquals(1,calls);
     }
 
+    @Test public void imperceptiblePairStrengthDoesNotReportAnEdit()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        Bitmap out=Bitmap.createBitmap(1024,1024,Bitmap.Config.ARGB_8888);
+        try{
+            assertFalse(pair.apply(out,.0001f));
+            assertTrue(pair.apply(out,.5f));
+        }finally{out.recycle();}
+    }
+
+    @Test public void denseStripesOnOnePartnerCannotLeaveAOneSidedEdit()throws Exception{
+        clasp();
+        for(int side:new int[]{0,128}){
+            calls=0;
+            image.eraseColor(Color.GRAY);
+            Paint stripe=new Paint();
+            Canvas canvas=new Canvas(image);
+            for(int x=side+24;x<side+104;x+=8)canvas.drawRect(x,64,x+4,166,stripe);
+            Proportions edit=plan(this::raised);
+            assertNotNull(edit);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            edit.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+            assertEquals(0,shift(replay,(side+70)/256f,.43f),0);
+            assertTrue(shift(replay,(198-side)/256f,.43f)>0);
+            Bitmap out=Bitmap.createBitmap(1440,1440,Bitmap.Config.ARGB_8888);
+            try{
+                int[] pattern=new int[1440*1440];
+                for(int i=0;i<pattern.length;i++)pattern[i]=(i/4)%2==0?Color.BLACK:Color.WHITE;
+                out.setPixels(pattern,0,1440,0,0,1440,1440);
+                assertFalse("stripe offset "+side,replay.apply(out));
+                int[] actual=new int[pattern.length];
+                out.getPixels(actual,0,1440,0,0,1440,1440);
+                assertArrayEquals(pattern,actual);
+            }finally{out.recycle();}
+        }
+    }
+
     @Test public void interiorStripesRemainStraightAfterSavingAndRenderingBothTorsos()throws Exception{
         Paint paint=new Paint();
         Canvas canvas=new Canvas(image);
