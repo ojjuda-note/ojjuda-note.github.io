@@ -18,11 +18,6 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
-    },
-    {
-      "src": "./icon.svg?v=20261214-map1",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

@@ -95,7 +95,7 @@ test('missing or invalid coordinates remain unavailable instead of becoming a ro
     assert.equal(M.point(coords),null);
     const normalized = M.normalizeRecord(place('unknown',coords),'cafe',CHECKED);
     assert.deepEqual([normalized.lat,normalized.lng],[null,null]);
-    assert.equal(M.plannerUrl(normalized),'');
+    assert.equal(M.routeUrl([normalized]),'');
   }
   assert.deepEqual(M.point({lat:33.45,lng:126.55}),{lat:33.45,lng:126.55});
 });
@@ -296,17 +296,9 @@ test('route links preserve ordered named coordinates and respect Kakao navigatio
   assert.equal(M.routeUrl(stops,'plane'),'');
 });
 
-test('planner deep links preserve raw IDs and require the drive departure location',() => {
-  const input = fixtureData();
-  const drive = M.normalizeRecord(input.drives.drives[0],'drive',CHECKED);
-  drive.id = 'drive:부산/바다?';
-  const url = new URL(M.plannerUrl(drive),'https://ojjuda.example');
-  assert.equal(url.pathname,'/doori/'); assert.equal(url.searchParams.get('view'),'date');
-  assert.equal(url.searchParams.get('dateDrive'),drive.id); assert.equal(url.searchParams.has('dateSpot'),false);
-  drive.route[0].lat = null;
-  assert.equal(M.plannerUrl(drive),'');
+test('individual places open in the map without a planning link',() => {
+  assert.equal(M.plannerUrl,undefined);
   const spot = M.normalizeRecord(place('cafe:한 곳'),'cafe',CHECKED);
-  assert.equal(new URL(M.plannerUrl(spot),'https://ojjuda.example').searchParams.get('dateSpot'),spot.id);
   const search = new URL(M.mapSearchUrl(spot));
   assert.equal(search.origin,'https://map.kakao.com');
   assert.equal(decodeURIComponent(search.pathname.slice('/link/search/'.length)),spot.name + ' ' + spot.address);

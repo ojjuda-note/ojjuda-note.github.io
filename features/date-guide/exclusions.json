@@ -5,7 +5,7 @@
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
     "path": "features/date-guide/model.js",
-    "sha256": "3f32567d388b3d0389c3593cf6b828ee05625d1968b7dbd3412978cce3072017"
+    "sha256": "d7a83eaa8977619b046349864de098f52106538f9deefd92a98af059216fad21"
   },
   "files": [
     {
