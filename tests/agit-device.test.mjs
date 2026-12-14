@@ -129,14 +129,36 @@ test('hidden map tab discards a native result',async()=>{
 });
 for(const [state,code] of [['granted','connection'],['prompt','connection'],['denied','connection'],['granted','denied'],['granted','timeout']]){
   test('App map needs an existing grant to recover a missing channel, '+state+' '+code,async()=>{
-  const {api,frame,host}=panel();
-  let calls=0;
-  host.OjjudaAgitDevice={read:async()=>{throw Object.assign(Error(),{code})}};
-  frame.navigator.permissions.query=async()=>({state});
-  frame.navigator.geolocation.getCurrentPosition=success=>{calls++;success({coords:point('doori'),timestamp:Date.now()})};
-  const result=api.read({interactive:true,feature:'doori'});
-  if(code==='connection'&&state==='granted'){
-  assert.equal((await result).coords.accuracy,21);assert.equal(calls,1);
-  }else{await assert.rejects(result,{code});assert.equal(calls,0);}
+    const {api,frame,host}=panel();
+    let calls=0;
+    host.OjjudaAgitDevice={read:async()=>{throw Object.assign(Error(),{code})}};
+    frame.navigator.permissions.query=async()=>({state});
+    frame.navigator.geolocation.getCurrentPosition=success=>{calls++;success({coords:point('doori'),timestamp:Date.now()})};
+    const result=api.read({interactive:true,feature:'doori'});
+    if(code==='connection'&&state==='granted'){
+      assert.equal((await result).coords.accuracy,21);assert.equal(calls,1);
+    }else{await assert.rejects(result,{code});assert.equal(calls,0);}
   });
 }
+test('Android permission dialog does not consume map time or start a second provider',async()=>{
+  const {api,frame,host}=panel();
+  frame.sessionStorage.getItem=()=>null;
+  frame.navigator.userAgent='Android; wv)';
+  frame.navigator.permissions.query=async()=>({state:'prompt'});
+  const timers=new Map();
+  let id=0,deliver;
+  frame.setTimeout=(fn,ms)=>{timers.set(++id,{fn,ms});return id;};
+  frame.clearTimeout=key=>timers.delete(key);
+  frame.navigator.geolocation.getCurrentPosition=success=>{deliver=success;};
+  const result=api.read({interactive:true,feature:'doori'});
+  await new Promise(setImmediate);
+  const active=()=>[...timers.values()].map(t=>t.ms);
+  assert.ok(active().includes(1800));
+  host.dispatchEvent(new Event('blur'));
+  assert.ok(!active().includes(1800)&&!active().includes(20000));
+  host.dispatchEvent(new Event('focus'));
+  assert.ok(active().includes(1800)&&active().includes(20000));
+  deliver({coords:point('doori'),timestamp:Date.now()});
+  assert.equal((await result).coords.accuracy,21);
+  assert.equal(timers.size,0);
+});

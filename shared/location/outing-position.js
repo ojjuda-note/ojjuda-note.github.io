@@ -105,6 +105,31 @@
     }catch{}
     return surface.navigator.geolocation;
   }
+  // Pause the GPS deadline while the Android permission sheet has focus.
+  // A hard ceiling still releases abandoned requests, including a missed focus.
+  function mapDeadline(callback,ms){
+    let timer,ceiling,host,stopped=false;
+    function clear(){
+      stopped=true;clearTimeout(timer);clearTimeout(ceiling);
+      host?.removeEventListener?.('blur',pause);
+      host?.removeEventListener?.('focus',start);
+    }
+    function fire(){if(!stopped){clear();callback();}}
+    function pause(){clearTimeout(timer);timer=null;}
+    function start(){if(!stopped&&timer==null)timer=setTimeout(fire,ms);}
+    start();
+    if(surface.location?.pathname==='/doori/'&&/; wv\)/.test(surface.navigator?.userAgent||'')){
+      try{
+        if(surface.top.location.origin!==surface.location.origin)return clear;
+        host=surface.top;
+        host.addEventListener('blur',pause);
+        host.addEventListener('focus',start);
+        ceiling=setTimeout(fire,ms+90000);
+        if(host.document.hasFocus?.()===false)pause();
+      }catch{ /* Keep the original deadline for other hosts. */ }
+    }
+    return clear;
+  }
   function directoryFix(signal,authorize,progress){
     const geo=sensor();
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
@@ -114,7 +139,7 @@
       function finish(error){
         if(done)return;
         done=true;
-        clearTimeout(deadline);clearTimeout(grace);clearTimeout(slow);
+        deadline?.();clearTimeout(grace);slow?.();
         if(watch!=null)geo.clearWatch(watch);
         signal.removeEventListener('abort',cancel);
         if(error)reject(error);
@@ -145,11 +170,11 @@
       async function improve(){
         if(done||precise)return;
         precise=true;
-        clearTimeout(slow);
+        slow?.();
         try{await authorize(true);}catch(error){finish(error);return;}
         if(done)return;
         progress?.(best?'대략적인 위치를 받았어요. 오차를 줄이고 있어요.':'정밀 위치를 확인하고 있어요.');
-        deadline=setTimeout(()=>finish(),12000);
+        deadline=mapDeadline(()=>finish(),12000);
         const options={enableHighAccuracy:true,timeout:12000,maximumAge:0};
         try{
           if(typeof geo.watchPosition==='function'&&typeof geo.clearWatch==='function'){
@@ -162,7 +187,7 @@
       signal.addEventListener('abort',cancel,{once:true});
       progress?.('내 위치를 확인하고 있어요.');
       // Keep the network provider alive while GPS starts on slow devices.
-      slow=setTimeout(improve,1800);
+      slow=mapDeadline(improve,1800);
       try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:0});}
       catch(error){failed(error);}
     });
@@ -317,7 +342,7 @@
     const controller=new AbortController();
     pending.add(controller);
     const cancel=()=>controller.abort(failure('cancelled'));
-    const timer=setTimeout(()=>controller.abort(failure('timeout')),interactive?20000:12000);
+    const stopTimer=mapDeadline(()=>controller.abort(failure('timeout')),interactive?20000:12000);
     signal?.addEventListener?.('abort',cancel,{once:true});
     try{
       return await Promise.race([measure(controller,interactive,force,interactive?onProgress:undefined,feature),new Promise((_,reject)=>{
@@ -328,7 +353,7 @@
       throw error;
     }finally{
       controller.abort();
-      clearTimeout(timer);signal?.removeEventListener?.('abort',cancel);pending.delete(controller);
+      stopTimer();signal?.removeEventListener?.('abort',cancel);pending.delete(controller);
     }
   }
   function subscribe(callback){listeners.add(callback);return()=>listeners.delete(callback);}
