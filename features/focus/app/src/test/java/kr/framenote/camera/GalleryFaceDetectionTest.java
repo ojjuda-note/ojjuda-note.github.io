@@ -214,18 +214,46 @@ public class GalleryFaceDetectionTest {
         assertEquals(.8f,pair.get(1).bounds.centerX(),.001f);
     }
 
+    @Test public void cropAloneCannotReplaceTheOnlyCandidateOrInventAPair()throws Exception{
+        Bitmap photo=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+        try{
+            GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+            Detector.first=Collections.singletonList(face(.8f,.65f));
+            for(int mode=0;mode<5;mode++){
+                GroupSelfie.Face target=inCrop(.7f,.96f),other=inCrop(.22f,.98f);
+                Detector.second=mode==0?Collections.singletonList(other)
+                        :mode==1?Arrays.asList(target,other)
+                        :mode==2?Arrays.asList(other,target)
+                        :mode==3?Arrays.asList(target,inCrop(.72f,.92f))
+                        :Collections.singletonList(inCrop(.7f,.89f));
+                assertTrue("mode "+mode,detector.detectPhoto(photo,new Photo.CaptureSubjects(false,0,0)).isEmpty());
+            }
+            Detector.first=Arrays.asList(face(.8f,.65f),face(.48f,.61f));
+            Detector.second=Arrays.asList(inCrop(.22f,.98f),inCrop(.7f,.96f));
+            assertEquals(2,detector.detectPhoto(photo).size());
+            Detector.second=Collections.singletonList(inCrop(.22f,.98f));
+            assertTrue(detector.detectPhoto(photo).isEmpty());
+            Detector.first=Arrays.asList(face(.8f,.65f),face(.82f,.61f));
+            Detector.second=Collections.singletonList(inCrop(.7f,.96f));
+            assertTrue(detector.detectPhoto(photo).isEmpty());
+        }finally{photo.recycle();}
+    }
+
     @Test public void smallCandidateRequiresConfirmationAndUsesFullPhotoCoordinates()throws Exception{
         Bitmap photo=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
         GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
         GroupSelfie.Face small=new GroupSelfie.Face(new RectF(.90f,.88f,.97f,.98f),.60f);
         Detector.first=Collections.singletonList(small);
+        // The default crop result is a different face elsewhere in the same crop.
+        assertTrue(detector.detectPhoto(photo).isEmpty());
+        Detector.second=Collections.singletonList(new GroupSelfie.Face(new RectF(.85f,.82f,.955f,.97f),.96f));
         GroupSelfie.Face face=detector.detectPhoto(photo).get(0);
         assertEquals(new Rect(200,150,600,450),Detector.region);
         assertEquals(.90f,Detector.threshold,0);
-        assertEquals(400f/600,face.bounds.left,.0001f);
-        assertEquals(520f/600,face.bounds.right,.0001f);
-        assertEquals(.5f,face.bounds.top,.0001f);
-        assertEquals(375f/450,face.bounds.bottom,.0001f);
+        assertEquals(540f/600,face.bounds.left,.0001f);
+        assertEquals(582f/600,face.bounds.right,.0001f);
+        assertEquals(396f/450,face.bounds.top,.0001f);
+        assertEquals(441f/450,face.bounds.bottom,.0001f);
     }
 
     @Test public void confidentFacesEmptyScenesAndLiveAnalysisNeedNoSecondPass()throws Exception{

@@ -157,7 +157,22 @@ final class GroupSelfie implements AutoCloseable {
             if(subjects!=null&&confirmed.size()==1&&face.score>=.90f
                     &&separate(confirmed.get(0).bounds,b))subjects.observe(2);
         }
-        if(confirmed.isEmpty())return refined;
+        if(confirmed.isEmpty()){
+            // The crop covers much more than its seed. Without a known face,
+            // require the seed back and a unique original for each result.
+            // Dropping only an unmatched bystander could enable a solo edit.
+            Set<Face> matched=new HashSet<>();
+            for(Face face:refined){
+                if(!(face.score>=.90f))return confirmed;
+                Face match=null;
+                for(Face candidate:candidates)if(sameFace(candidate.bounds,face.bounds)){
+                    if(match!=null)return confirmed;
+                    match=candidate;
+                }
+                if(match==null||!matched.add(match))return confirmed;
+            }
+            return matched.contains(small)?refined:confirmed;
+        }
         // A closer crop can also find the known face or an unrelated bystander.
         // Preserve the first box and require exactly one matching new detection.
         Face known=confirmed.get(0),partner=null;
