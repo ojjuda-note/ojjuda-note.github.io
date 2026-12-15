@@ -340,7 +340,9 @@ public final class FocusGalleryActivity extends Activity {
     private void updateActions(){
         backGuard.update(this,selecting);
         int n=selected.size(),count=visible().size();
-        bottom.setVisibility(n>0?View.VISIBLE:View.GONE);
+        // The two-photo editor can start with its own picker, before any import.
+        boolean emptyLibrary=loaded&&items.isEmpty()&&group.equals("all")&&category.isEmpty();
+        bottom.setVisibility(n>0||emptyLibrary?View.VISIBLE:View.GONE);
         edit.setVisibility(n>0?View.VISIBLE:View.GONE);
         more.setVisibility(n>0?View.VISIBLE:View.GONE);
         edit.setText(n>1?n+"장 추천 편집":"추천 편집");
