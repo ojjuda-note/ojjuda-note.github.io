@@ -1,15 +1,18 @@
 {
-  "updatedAt": "2026-11-07",
-  "sourceName": "목포시 문화관광 공식 으뜸맛집 공개 목록",
+  "updatedAt": "2026-12-15",
+  "sourceName": "목포시 문화관광 공식 으뜸맛집 공개 목록 · 한국관광공사 공식 관광 소개",
   "sourceUrls": [
     "https://www.mokpo.go.kr/tour/food_100/food_100_list",
     "https://youth.mokpo.go.kr/tour/food_100/food_100_list?idx=80236&mode=view",
     "https://youth.mokpo.go.kr/tour/food_100/food_100_list?idx=84133&mode=view",
-    "https://munhak.mokpo.go.kr/tour/food_100/food_100_list?idx=80118&mode=view"
+    "https://munhak.mokpo.go.kr/tour/food_100/food_100_list?idx=80118&mode=view",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd8a0b9c-3e2b-4490-b44a-86f1c678fdb4",
+    "https://www.daangn.com/kr/local-profile/suksan-%EC%84%9D%EC%82%B0-gdugkyvr9oa7/",
+    "https://trip.happynowinfo.com/place/3546367/"
   ],
-  "sourceScope": "1순환 32회차 목포 6곳 공식 목록·상세 정보 일부를 대조하여 추가. 나주 신규 지정업소 명단은 이번 점검에 개별 이름·주소 확인 미완료.",
+  "sourceScope": "1순환 32회차 목포 6곳 공식 목록·상세 정보 일부를 대조하여 추가. 나주 신규 지정업소 명단은 이번 점검에 개별 이름·주소 확인 미완료. 2026-12-15 사용자 제공 후보 중 석산(SUKSAN)의 공식 관광 소개와 별도 주소 자료 대조 추가.",
   "verificationLimit": "총 126개 목포 으뜸맛집 목록 중 일부만 검증; 현재 영업 상태와 정확 위경도, 최신 선정 판본·연도 및 정규 블루리본 선정 여부 미확인.",
-  "coordinatePolicy": "상호·지점·현주소와 직접 연결된 공신력 있는 공개 좌표 미확보로 새 업소 6곳 모두 lat/lng null. 추정·사용자 위치 사용 안 함.",
+  "coordinatePolicy": "상호·지점·현주소와 직접 연결된 공신력 있는 공개 좌표 미확보로 새 업소 6곳 모두 lat/lng null. 추정·사용자 위치 사용 안 함. 추가 장소도 정확한 수치좌표 미확인으로 null 유지.",
   "completeRegionalCollection": false,
   "restaurants": [
     {
@@ -179,6 +182,41 @@
       ],
       "addressSourceUrl": "https://munhak.mokpo.go.kr/tour/food_100/food_100_list?idx=80118&mode=view",
       "addressSourceCheckedAt": "2026-11-07"
+    },
+    {
+      "id": "local-kto-suksan-mokpo-fd8a0b9c",
+      "name": "석산(SUKSAN)",
+      "category": "디저트",
+      "region": "전남",
+      "district": "목포시",
+      "address": "전라남도 목포시 고하대로 588",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리",
+        "브런치"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd8a0b9c-3e2b-4490-b44a-86f1c678fdb4",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-15",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광정보 수록 이력이며 별·리본 선정이나 현재 영업 상태 확인은 아닙니다."
+        }
+      ],
+      "addressSourceUrl": "https://www.daangn.com/kr/local-profile/suksan-%EC%84%9D%EC%82%B0-gdugkyvr9oa7/",
+      "addressCrosscheckUrls": [
+        "https://trip.happynowinfo.com/place/3546367/",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd8a0b9c-3e2b-4490-b44a-86f1c678fdb4"
+      ],
+      "addressSourceCheckedAt": "2026-12-15",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ]
 }
