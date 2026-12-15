@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "cycle": 2,
+  "slot": 55,
+  "checkedAtKST": "2026-12-14",
+  "status": "deployed_and_verified",
+  "baseMain": "6a57a762a1e48eb6010d5eea067d6d1e46360a86",
+  "lastCompletedSlot": 55,
+  "lastCompletedRegion": "경북 구미시·영주시",
+  "lastCompletedPR": 2026,
+  "lastCompletedPagesRun": 49399519781,
+  "priorLiveScreenVerified": true,
+  "scope": "경북 구미시 모범음식점 2026-04-09 공식 공공데이터 일부, 영주시 보건소 모범음식점 명단 및 기존 대전 좌표 미확인 식당 4곳 공식 관광공사 상세. 경북 전수 아님.",
+  "candidateFile": {
+    "name": "ojjuda-restaurant-list.md",
+    "receivedVersion": "2026-12-13",
+    "candidateCount": 51,
+    "accessStatus": "대화에 첨부된 정리 완료본 읽음",
+    "note": "경북 후보 없음. 기존 전국 순환대로 구미·영주 조사; 나머지 사용자 제공 후보는 지역 순환에서 검증 대기. 인스타그램만으로 등록하지 않음."
+  },
+  "sourcesChecked": [
+    {
+      "name": "구미시 2026-04-09 모범음식점 현황",
+      "url": "https://www.data.go.kr/data/3071371/fileData.do",
+      "result": "공개 미리보기 상호·도로명주소·분류 및 대표 메뉴 확인; 신규 12곳"
+    },
+    {
+      "name": "영주시 보건소 모범 음식점 관리",
+      "url": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+      "result": "공식 명단 신규 4곳; 지정 개별 연도 미확인"
+    },
+    {
+      "name": "신도칼국수 본점 한국관광공사 공식 상세",
+      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216933",
+      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
+    },
+    {
+      "name": "명랑식당 한국관광공사 공식 상세",
+      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190275",
+      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
+    },
+    {
+      "name": "소나무집 한국관광공사 공식 상세",
+      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216935",
+      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
+    },
+    {
+      "name": "오씨칼국수 한국관광공사 공식 상세",
+      "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190242",
+      "result": "기존 이름·지점·도로명주소 및 개별 수치좌표 일치"
+    }
+  ],
+  "rowsCompared": 3803,
+  "duplicateMatches": 0,
+  "proposedAdditions": 16,
+  "proposedCorrections": 4,
+  "deployedAdditions": 16,
+  "deployedCorrections": 4,
+  "pendingAdditions": 0,
+  "pendingCorrections": 0,
+  "addedRestaurantIds": [
+    "local-gyeongbuk-c2s55-gumi-galmaegi",
+    "local-gyeongbuk-c2s55-gumi-galbimart",
+    "local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk",
+    "local-gyeongbuk-c2s55-gumi-gohyang-bokeo",
+    "local-gyeongbuk-c2s55-gumi-gwondaegam",
+    "local-gyeongbuk-c2s55-gumi-geumsan-halme",
+    "local-gyeongbuk-c2s55-gumi-geumo-gohyang",
+    "local-gyeongbuk-c2s55-gumi-geumo-sung",
+    "local-gyeongbuk-c2s55-gumi-geumo-hanu",
+    "local-gyeongbuk-c2s55-gumi-kkotmareum",
+    "local-gyeongbuk-c2s55-gumi-kkotpineun",
+    "local-gyeongbuk-c2s55-gumi-nakji",
+    "local-gyeongbuk-c2s55-yeongju-bada",
+    "local-gyeongbuk-c2s55-yeongju-jangsu",
+    "local-gyeongbuk-c2s55-yeongju-kkuldwaeji",
+    "local-gyeongbuk-c2s55-yeongju-cheongun"
+  ],
+  "updatedRestaurantIds": [
+    "local-daejeon-68f0879dfe23",
+    "local-daejeon-2b8e2159073f",
+    "local-daejeon-traditional-sonamu",
+    "local-daejeon-328e2f4a7f5c"
+  ],
+  "coordinatesAdded": 4,
+  "projectedCoverage": {
+    "uniqueRestaurants": 3819,
+    "providerCounts": {
+      "michelin": 237,
+      "blue-ribbon": 531,
+      "local-guide": 3057,
+      "post-office": 240
+    },
+    "coordinatesAvailable": 1214,
+    "coordinatesMissing": 2605,
+    "regionalCounts": {
+      "서울": 368,
+      "부산": 387,
+      "충북": 274,
+      "충남": 140,
+      "울산": 42,
+      "경남": 364,
+      "강원": 138,
+      "전북": 225,
+      "경기": 458,
+      "인천": 344,
+      "제주": 122,
+      "대구": 145,
+      "전남": 252,
+      "세종": 100,
+      "대전": 123,
+      "경북": 249,
+      "광주": 88
+    },
+    "categoryCounts": {
+      "한식": 2373,
+      "중식": 159,
+      "일식": 162,
+      "기타": 571,
+      "양식": 234,
+      "분식": 49,
+      "디저트": 271
+    }
+  },
+  "coordinateMissingBefore": 2593,
+  "coordinateMissingAfter": 2605,
+  "currentOperatingStatusVerified": false,
+  "livePageVerified": true,
+  "deploymentVerified": true,
+  "extraAutomatedChecksRun": false,
+  "nextSlot": 56,
+  "nextRegion": "경남",
+  "privacy": "회원 자료·기존 ID·최초 등록일 보존. 신규 선정연도·현영업·좌표는 미확인 상태 유지.",
+  "resume20261215": {
+    "baseMain": "422fc53947fd6f02c840b12103a69801969700da",
+    "priorHead": "c4c64430337ab07d8c87dbfd3139b2ac62440f2f",
+    "priorGuideCheck": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49164068229",
+    "pullRequest": "https://github.com/ojjuda-note/ojjuda-note.github.io/pull/2026",
+    "status": "deployed_and_verified",
+    "candidateFile": {
+      "version": "2026-12-14",
+      "count": 88,
+      "access": "latest Library backing file read",
+      "note": "Six Gyeongbuk candidates retained for verification; no Instagram-only registration."
+    },
+    "officialSourcesRechecked": [
+      "https://www.data.go.kr/data/3071371/fileData.do",
+      "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
+    ],
+    "localCatalog": {
+      "directory": 3819,
+      "planner": 3819,
+      "uniqueIds": 3819,
+      "missingCoordinates": 2605,
+      "newIdsPresent": 16,
+      "correctedCoordinateIdsPresent": 4
+    },
+    "photoReview": {
+      "existingMapped": 3,
+      "newAlbumsAdded": 0,
+      "note": "Three of four Daejeon records already have album links; missing Sonamujip and new Gyeongbuk records deferred pending matching licensed photos."
+    },
+    "specifiedDooriTest": "7/7 pass",
+    "next": "56 경남; 사용자 경북 후보 6건과 사진 라이선스 확인 이월.",
+    "finalHead": "0f091c0d4b5b876a4face7d844845ed4f8d795a1",
+    "mergeCommit": "1f9f69972874ff5a6821333c2813cdbe1d6e8e26",
+    "guideCheck": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49399312488",
+    "pagesRun": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49399519781",
+    "transferRecovery": "https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49399044097",
+    "live": {
+      "directory": 3819,
+      "planner": 3819,
+      "missingCoordinates": 2605,
+      "newIdsPresent": 16,
+      "correctedCoordinateIdsPresent": 4,
+      "standaloneSearch": true,
+      "embeddedSearch": true,
+      "nadeuriSearch": true,
+      "searchSample": "갈매기회센타",
+      "note": "나들이 실제 목록 검색 결과 주소만 확인 표시; 좌표 4건 두 공개 카탈로그에서 확인. 신규 사진 0건 0장."
+    }
+  }
+}

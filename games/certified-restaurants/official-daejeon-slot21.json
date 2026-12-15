@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-10",
+  "updatedAt": "2026-12-14",
   "sourceName": "대전광역시 대전의 맛 3대·30년 인증 전통업소",
   "sourceUrl": "https://www.daejeon.go.kr/fod/fodTraditionList.do?menuSeq=165",
   "completeRegionalCollection": false,
@@ -659,5 +659,59 @@
     "conflictsDeferred": [
       "숯골원조냉면식당: 시청 책자 신성로121과 기존 전통업소 명단 신성로122 주소 다름. 정확 주소 판정 보류."
     ]
-  }
+  },
+  "locationEnrichments": [
+    {
+      "id": "local-daejeon-68f0879dfe23",
+      "expectedName": "신도칼국수 본점",
+      "expectedAddress": "대전 동구 대전로825번길 11",
+      "lat": 36.3325016357845,
+      "lng": 127.43099555694,
+      "coordinateSource": {
+        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
+        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216933",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-14"
+      }
+    },
+    {
+      "id": "local-daejeon-2b8e2159073f",
+      "expectedName": "명랑식당",
+      "expectedAddress": "대전 동구 태전로 56-20",
+      "lat": 36.3354623525803,
+      "lng": 127.428834571556,
+      "coordinateSource": {
+        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
+        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190275",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-14"
+      }
+    },
+    {
+      "id": "local-daejeon-traditional-sonamu",
+      "expectedName": "소나무집",
+      "expectedAddress": "대전광역시 중구 대종로460번길 59 (대흥동)",
+      "lat": 36.3269328520066,
+      "lng": 127.430545752511,
+      "coordinateSource": {
+        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
+        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=216935",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-14"
+      }
+    },
+    {
+      "id": "local-daejeon-328e2f4a7f5c",
+      "expectedName": "오씨칼국수",
+      "expectedAddress": "대전 동구 옛신탄진로 13",
+      "lat": 36.3419420621753,
+      "lng": 127.425056977847,
+      "coordinateSource": {
+        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
+        "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190242",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-14"
+      }
+    }
+  ]
 }

@@ -1,12 +1,14 @@
 {
-  "updatedAt": "2026-11-08",
+  "updatedAt": "2026-12-14",
   "cycle": 1,
   "slot": 55,
   "sourceName": "한국관광공사 대한민국 구석구석",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2ea46df5-fd65-4e7e-863c-b825659c973c",
     "https://place.clariosync.com/p/733695/%EC%A7%84%EC%84%B1%EC%8B%9D%EB%8B%B9",
-    "https://www.gb.go.kr/Main/finace/page.do?mnu_uid=15699"
+    "https://www.gb.go.kr/Main/finace/page.do?mnu_uid=15699",
+    "https://www.data.go.kr/data/3071371/fileData.do",
+    "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
   ],
   "sourceScope": "경북 안동 공식 관광 식당 소개·이름·전화와 지방행정 인허가 현주소 일치 확인, 나머지 경북 전수 조사 아님.",
   "completeRegionalCollection": false,
@@ -42,6 +44,469 @@
       "addressSourceUrl": "https://place.clariosync.com/p/733695/%EC%A7%84%EC%84%B1%EC%8B%9D%EB%8B%B9",
       "addressSourceCheckedAt": "2026-11-08",
       "locationEvidenceNote": "관광공사 2025-01 정보 태사길·전화 054-852-6880과 2026-08-24 기준 공개 지방행정 인허가 재게시 태사길 25·전화번호 일치. 주소 기반 추정 좌표 제외."
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-galmaegi",
+      "name": "갈매기회센타",
+      "category": "일식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 선산읍 단계동길 80",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "모듬회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-galbimart",
+      "name": "갈비마트선산섬",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 선산읍 선상동로 1",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "돼지갈비"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk",
+      "name": "금오산감나무백숙",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 금오산상가길 35-22 (남통동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "백숙"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-gohyang-bokeo",
+      "name": "고향복어샤브샤브",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 칠성로2길 45-3 (신평동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "복어요리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-gwondaegam",
+      "name": "권대감집헛제사밥",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 고아읍 문장로27길 6-4",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "헛제사밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-geumsan-halme",
+      "name": "금산할매집신평점",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 구미중앙로45길 7 (신평동,2동 1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "삼계탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-geumo-gohyang",
+      "name": "금오산고향촌식당",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 금오산상가길 35-11 (남통동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "산채정식"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-geumo-sung",
+      "name": "금오산성숯불갈비",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 산업로 224 (원평동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "소갈비살"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-geumo-hanu",
+      "name": "금오산한우마을",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 옥계남로 7-5, 2층 (옥계동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "갈비살"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-kkotmareum",
+      "name": "꽃마름구미옥계점",
+      "category": "기타",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 산호대로24길 9-45, 2층 (옥계동, 거상빌딩)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "월남쌈 샤브샤브"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-kkotpineun",
+      "name": "꽃피는산골",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 봉곡동로 46 (봉곡동,1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "황태물찜"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-gumi-nakji",
+      "name": "낙지마을",
+      "category": "한식",
+      "region": "경북",
+      "district": "구미시",
+      "address": "경상북도 구미시 문화로 6 (원평동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "낙지"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "구미시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+          "sourceName": "경상북도 구미시 · 공공데이터포털 모범음식점 현황(2026-04-09)",
+          "verifiedAt": "2026-12-14",
+          "sourceAsOf": "2026-04-09",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/3071371/fileData.do",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-yeongju-bada",
+      "name": "바다횟집",
+      "category": "일식",
+      "region": "경북",
+      "district": "영주시",
+      "address": "경상북도 영주시 번영로 81 (휴천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "영주시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
+          "verifiedAt": "2026-12-14",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-yeongju-jangsu",
+      "name": "장수송어회식당",
+      "category": "일식",
+      "region": "경북",
+      "district": "영주시",
+      "address": "경상북도 영주시 장수면 갈미로 62",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "영주시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
+          "verifiedAt": "2026-12-14",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-yeongju-kkuldwaeji",
+      "name": "꿀돼지",
+      "category": "한식",
+      "region": "경북",
+      "district": "영주시",
+      "address": "경상북도 영주시 신재로12번길 89 (가흥동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "영주시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
+          "verifiedAt": "2026-12-14",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+      "addressSourceCheckedAt": "2026-12-14"
+    },
+    {
+      "id": "local-gyeongbuk-c2s55-yeongju-cheongun",
+      "name": "청운불고기",
+      "category": "한식",
+      "region": "경북",
+      "district": "영주시",
+      "address": "경상북도 영주시 영봉로 81 (휴천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "영주시 모범음식점",
+          "year": null,
+          "yearType": "selection",
+          "sourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+          "sourceName": "영주시 보건소 · 모범 음식점 지정현황",
+          "verifiedAt": "2026-12-14",
+          "status": "official_selection_list",
+          "selectionCriteria": "지자체 공개 모범음식점 명단의 상호와 주소 수록. 개별 최초 지정연도 및 현재 영업 여부 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090",
+      "addressSourceCheckedAt": "2026-12-14"
     }
-  ]
+  ],
+  "cycle2Slot55Supplement": {
+    "cycle": 2,
+    "slot": 55,
+    "checkedAt": "2026-12-14",
+    "addedCount": 16,
+    "sourceUrls": [
+      "https://www.data.go.kr/data/3071371/fileData.do",
+      "https://www.yeongju.go.kr/open_content/health/page.do?mnu_uid=4090"
+    ],
+    "completeRegionalCollection": false
+  }
 }
