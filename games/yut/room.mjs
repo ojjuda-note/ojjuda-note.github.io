@@ -1,5 +1,5 @@
-import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261215-storybook1';
-import {ANIMAL_COUNT} from './characters.mjs?v=20261215-storybook1';
+import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261215-jar-suspense1';
+import {ANIMAL_COUNT} from './characters.mjs?v=20261215-jar-suspense1';
 
 const encoder=new TextEncoder();
 const curve={name:'ECDSA',namedCurve:'P-256'};

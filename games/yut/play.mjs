@@ -1,15 +1,15 @@
-import {roundSummary} from './results.mjs?v=20261215-storybook1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-storybook1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-storybook1';
-import {createToss,drawRack} from './toss.mjs?v=20261215-storybook1';
-import {createTableSounds} from './sound.mjs?v=20261215-storybook1';
-import {openRoom,roomCode} from './room.mjs?v=20261215-storybook1';
-import {createYutLobby} from './lobby.mjs?v=20261215-storybook1';
-import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-storybook1';
-import {THEMES} from './themes.mjs?v=20261215-storybook1';
-import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-storybook1';
-import {createJarOpening} from './opening.mjs?v=20261215-storybook1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261215-storybook1';
+import {roundSummary} from './results.mjs?v=20261215-jar-suspense1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-jar-suspense1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-jar-suspense1';
+import {createToss,drawRack} from './toss.mjs?v=20261215-jar-suspense1';
+import {createTableSounds} from './sound.mjs?v=20261215-jar-suspense1';
+import {openRoom,roomCode} from './room.mjs?v=20261215-jar-suspense1';
+import {createYutLobby} from './lobby.mjs?v=20261215-jar-suspense1';
+import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-jar-suspense1';
+import {THEMES} from './themes.mjs?v=20261215-jar-suspense1';
+import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-jar-suspense1';
+import {createJarOpening} from './opening.mjs?v=20261215-jar-suspense1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261215-jar-suspense1';
 
 const $=id=>document.getElementById(id), board=createBoard($('board'),chooseTile,choosePawn,dropPawn), toss=createToss($('toss-canvas'));
 const dialog=$('sheet'), body=$('dialog-body'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,6 +95,7 @@ function showTable(){
   window.dispatchEvent(new window.Event('resize'));
 }
 function showEntry(kind='computer'){
+  pausedOpening=null;cancelOpening();
   disposeRooms();
   closePanel();$('tabletop').hidden=true;$('setup').hidden=false;
   $('yut-entry').hidden=false;$('online-lobby').hidden=true;
@@ -141,16 +142,17 @@ function draw(s,override,snap=false){
   const waiting=s.pawns.flatMap((team,t)=>team.flatMap((trail,i)=>
     position(trail)===HOME&&!pieces.some(p=>p.team===t&&p.index===i)?[{team:t,index:i}]:[]));
   const withAnimal=p=>({...p,animal:animalForPawn(s,p.team,p.index)});
-  const activeTeam=(s.phase==='won'&&!busy)||(net&&!net.game)?null:turnTeam(s);
+  const activeTeam=pickingFirst||(s.phase==='won'&&!busy)||(net&&!net.game)?null:turnTeam(s);
   board.setTheme(s.boardTheme??'storybook');
   board.setState({pieces:pieces.map(withAnimal),activeTeam,waiting:waiting.map(withAnimal),mode:s.mode??'island',eventTiles:s.eventTiles,islandTiles:s.islandTiles,boardTheme:s.boardTheme,roundId:s.roundId,lastMove:s.lastMove,snap});
   const locations=s.pawns[s.team].map((trail,i)=>pieceName(s,s.team,i)+' · '+nodeName(position(trail)));
-  $('board').setAttribute('aria-label',TEAMS[s.team].name+' 팀. '+locations.join(', ')+'.');
+  $('board').setAttribute('aria-label',pickingFirst?'윷놀이판 · 선을 정하고 있어요.':TEAMS[s.team].name+' 팀. '+locations.join(', ')+'.');
+  if(pickingFirst)$('board').setAttribute('aria-hidden','true');else $('board').removeAttribute('aria-hidden');
 }
 function standings(){
   openPanel('말 현황','scores');const s=game;
   const rows=s.pawns.map((team,t)=>{
-    const row=element('div',undefined,'score-card'+(t===s.team?' active':''));
+    const row=element('div',undefined,'score-card'+(!pickingFirst&&t===s.team?' active':''));
     const top=element('div',undefined,'score-top');
     top.append(dot(t),document.createTextNode(TEAMS[t].name+' 팀'+(s.teamMode==='pairs'?' · 두 명이 함께':s.computerTeams?.includes(t)?' · 컴퓨터':'')),element('small','골인 '+team.filter(p=>position(p)===FINISH).length+'/'+team.length));
     const pawns=element('div',undefined,'score-pieces');
@@ -273,10 +275,21 @@ function reveal(s){
 }
 const firstSeatLayer=$('first-seat');
 const jarOpening=createJarOpening(firstSeatLayer,jar=>advanceOpening('draw-first-seat',{jar}));
-let pickingFirst=false,firstSeatRevealed=false;
+let pickingFirst=false,firstSeatRevealed=false,pausedOpening=null;
+function cancelOpening(){
+  if(!pickingFirst)return;
+  ++motion;pickingFirst=false;firstSeatRevealed=false;
+  sounds.stop();jarOpening.hide();
+}
+function openingProgress(s){
+  const total=firstSeatTiming(s).reduce((a,b)=>a+b,0),remaining=firstSeatRemaining(s);
+  const revealDuration=Math.min(700,total),suspenseMs=total-revealDuration;
+  return {remaining,elapsed:total-remaining,suspenseMs,revealDuration};
+}
 function openingView(s){
+  const progress=openingProgress(s);
   jarOpening.render(s,{canChoose:!net||!!(net.isHost&&net.connected&&room),revealed:firstSeatRevealed,
-    sideName:side=>TEAMS[side].name+' 팀'});
+    unveiling:progress.elapsed>=progress.suspenseMs,...progress,sideName:side=>TEAMS[side].name+' 팀'});
 }
 function advanceOpening(type,details={}){
   if(net&&(!net.isHost||!net.connected||!room))return;
@@ -285,13 +298,28 @@ function advanceOpening(type,details={}){
   if(net)room.opening(action,game.revision,game.roundId);
   else{local=act(local,action);void showState(local,false);}
 }
-async function showFirstSeat(s,token,remaining){
+async function showFirstSeat(s,token){
   openingView(s);
   if(s.phase==='opening'&&s.firstSeatAt==null){jarOpening.focus();return;}
-  if(remaining>0)await delay(remaining);
+  let progress=openingProgress(s);
+  const beforeReveal=progress.elapsed<progress.suspenseMs;
+  if(beforeReveal){
+    sounds.openingSuspense?.({elapsed:progress.elapsed,revealMs:progress.suspenseMs});
+    do{
+      await delay(progress.suspenseMs-progress.elapsed);
+      if(token!==motion)return;
+      progress=openingProgress(s);
+    }while(progress.elapsed<progress.suspenseMs);
+    openingView(s);renderHUD();
+    if(progress.remaining>0)sounds.openingReveal?.();
+  }
+  while(progress.remaining>0){
+    await delay(progress.remaining);
+    if(token!==motion)return;
+    progress=openingProgress(s);
+  }
   if(token!==motion)return;
   firstSeatRevealed=true;openingView(s);
-  if(remaining>0)sounds.land('finish');
   if(s.phase==='opening'){renderHUD();return;}
   jarOpening.hide();
 }
@@ -304,9 +332,9 @@ async function showState(s,animate=true){
   placement=null;selectedPawn=null;pawnPicked=false;selectedSteps=null;
   if(['destination','suggestion'].includes(panel)&&dialog.open)closePanel();
   toss.cancel();sounds.stop();clearBonus();$('toss-layer').hidden=true;
-  jarOpening.hide();
   const opening=firstSeatRemaining(s);
   pickingFirst=s.phase==='opening'||opening>0;
+  if(!pickingFirst)jarOpening.hide();
   firstSeatRevealed=false;
   const fresh=animate&&previous&&previous.revision+1===s.revision;
   const changed=fresh&&!reduced.matches;
@@ -317,7 +345,7 @@ async function showState(s,animate=true){
   renderHUD();
   if(panel==='scores'&&dialog.open)standings();
   if(pickingFirst){
-    draw(s);await showFirstSeat(s,token,opening);
+    draw(s);await showFirstSeat(s,token);
     if(s.phase==='opening')return;
   }else if(casting){
     draw(s);
@@ -628,14 +656,14 @@ function renderHUD(){
     resultControls(s,steps,options);moveControls(s,options,steps);
   }else if(lobby)actions.append(button('대기실 열기','primary',lobbyPanel));
   else if(s.phase==='opening'){
-    const host=!net||net.isHost;
+    const host=!net||net.isHost,progress=openingProgress(s);
     openingView(s);
     if(s.firstSeatAt==null){
       actions.append(button(host?'항아리를 골라 주세요':'방장이 항아리를 골라요','primary',null,true));
     }else if(firstSeatRevealed){
       actions.append(button(host?'시작하기':'방장이 시작하면 진행돼요','primary',
         ()=>advanceOpening('begin-play'),!host||!!net&&(!net.connected||!room)));
-    }else actions.append(button('깃발이 나오는 중…','primary',null,true));
+    }else actions.append(button(progress.elapsed<progress.suspenseMs?'두근두근…':'깃발이 나오는 중…','primary',null,true));
   }
   else if(s.phase==='won')actions.append(button('결과 보기','primary',()=>showResult(true),busy));
   else{
@@ -1109,6 +1137,8 @@ for(const link of document.querySelectorAll('.mp-entry-back,.rail-btn.back'))lin
   if(!net?.directory)return;event.preventDefault();const href=link.href;void leaveRoom().finally(()=>location.assign(href));
 });
 window.addEventListener('pagehide',()=>{
+  pausedOpening=!net&&pickingFirst&&$('setup').hidden?game:null;
+  cancelOpening();
   disposeRooms();disposeHighlights();returnToPublic=!!net?.directory||entryKind==='online';
   const previous=directory,previousRoom=room;
   directory=null;directoryPending=null;directoryGeneration++;++attempt;pendingRoom=false;
@@ -1117,5 +1147,7 @@ window.addEventListener('pagehide',()=>{
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
+  const resume=pausedOpening;pausedOpening=null;
   if(returnToPublic){publicRoomAddress(null);showEntry('online');void pageClose?.then(()=>roomUI?.refresh());}
+  else if(resume){shown=null;void showState(resume,false);}
 });

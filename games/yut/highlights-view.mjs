@@ -1,5 +1,5 @@
-import {createBoard} from './board.mjs?v=20261215-storybook1';
-import {HOME,FINISH,position,animalForPawn,highlightReplay} from './rules.mjs?v=20261215-storybook1';
+import {createBoard} from './board.mjs?v=20261215-jar-suspense1';
+import {HOME,FINISH,position,animalForPawn,highlightReplay} from './rules.mjs?v=20261215-jar-suspense1';
 
 /** Replay an immutable recorded move on its own board. It cannot dispatch a game action. */
 export function createHighlightReel(doc,state){

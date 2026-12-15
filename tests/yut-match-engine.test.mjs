@@ -155,6 +155,27 @@ test('every jar gives every side the same first-choice probability and each draw
   assert.ok(secondDraw.revision>0);assert.ok(firstSeatRemaining(secondDraw)>0);
 });
 
+test('jar suspense and flag rise cannot begin play before the 2200ms authority gate',t=>{
+  let now=Date.UTC(2026,11,15,12);
+  t.mock.method(Date,'now',()=>now);
+  const drawn=act(newMatch(2),{type:'draw-first-seat',jar:1}),startedAt=now;
+  assert.equal(FIRST_SEAT_SPIN_MS,2200);assert.equal(drawn.firstSeatSpinMs,2200);
+  for(const elapsed of [0,1499,1500,2150,2199]){
+    now=startedAt+elapsed;
+    assert.equal(firstSeatRemaining(drawn),2200-elapsed);
+    assert.equal(act(drawn,{type:'begin-play'}),drawn,'start remains blocked at '+elapsed+'ms');
+    assert.equal(act(drawn,{type:'draw-first-seat',jar:0}),drawn,'another click cannot reset the deadline');
+    const restored=restoreGame(JSON.parse(JSON.stringify(drawn)));
+    assert.equal(firstSeatRemaining(restored),2200-elapsed);
+    assert.equal(act(restored,{type:'begin-play'}),restored);
+  }
+  now=startedAt+2200;
+  assert.equal(firstSeatRemaining(drawn),0);
+  const playing=act(drawn,{type:'begin-play'});
+  assert.equal(playing.phase,'roll');assert.equal(playing.chosenJar,1);
+  assert.deepEqual(playing.firstSeatDraw,drawn.firstSeatDraw);
+});
+
 test('highlights replay the actual stack capture and protect recorded snapshots from later edits',()=>{
   const game={...pairs(),phase:'move',steps:1,pendingRolls:[1]};
   game.pawns[0][0]=[1,2];game.pawns[0][2]=[1,2];

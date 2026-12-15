@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openRoom,roomIdentity} from '../games/yut/room.mjs';
-import {newGame,move,activeSeat,canNextRound,FINISH} from '../games/yut/rules.mjs';
+import {newGame,move,activeSeat,canNextRound,firstSeatRemaining,FIRST_SEAT_SPIN_MS,FINISH} from '../games/yut/rules.mjs';
 
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const until=async(predicate,ms=5000)=>{
@@ -130,7 +130,12 @@ test('the host continues a finished round in the same room and old-round command
   await until(()=>f.players.every(room=>room.view().game.roundId===next.roundId));
   assert.equal(host.opening({type:'draw-first-seat',jar:1},finished.revision,finished.roundId),false);
   assert.equal(host.opening({type:'draw-first-seat',jar:1}),true);
-  await delay(940);assert.equal(host.opening({type:'begin-play'}),true);
+  const opening=host.view().game;
+  assert.equal(opening.firstSeatSpinMs,FIRST_SEAT_SPIN_MS);
+  assert.equal(host.opening({type:'begin-play'}),false,'the signed host cannot skip the opening deadline');
+  assert.equal(firstSeatRemaining(opening,opening.firstSeatAt+FIRST_SEAT_SPIN_MS-1),1);
+  assert.equal(firstSeatRemaining(opening,opening.firstSeatAt+FIRST_SEAT_SPIN_MS),0);
+  await delay(firstSeatRemaining(opening)+25);assert.equal(host.opening({type:'begin-play'}),true);
   const playing=host.view().game,seat=activeSeat(playing);
   await until(()=>f.players[seat].view().game.phase==='roll');
   await f.signed(seat,'action',envelope(playing,{type:'roll'},{roundId:finished.roundId}));
