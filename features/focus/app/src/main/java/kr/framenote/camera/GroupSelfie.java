@@ -90,22 +90,28 @@ final class GroupSelfie implements AutoCloseable {
     }
 
     List<Face> detectPhoto(Bitmap photo)throws OrtException{
-        return scanStill(photo,false);
+        return detectPhoto(photo,null);
+    }
+
+    List<Face> detectPhoto(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
+        List<Face> faces=scanStill(photo,false,subjects);
+        if(subjects!=null)subjects.observe(faces.size());
+        return faces;
     }
 
     // A portrait preview scaled to 480px may have a short edge below the network height.
     // Any warp of a newly discovered pair still needs confirmation on the full image.
     List<Face> detectCapturePreview(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
-        List<Face> faces=detectPairPreview(photo);
+        List<Face> faces=scanStill(photo,true,subjects);
         subjects.observe(faces.size());
         return faces;
     }
 
     List<Face> detectPairPreview(Bitmap photo)throws OrtException{
-        return scanStill(photo,true);
+        return scanStill(photo,true,null);
     }
 
-    private List<Face> scanStill(Bitmap photo,boolean pairPreview)throws OrtException{
+    private List<Face> scanStill(Bitmap photo,boolean pairPreview,Photo.CaptureSubjects subjects)throws OrtException{
         int width=photo.getWidth(),height=photo.getHeight();
         if(Math.max(width,height)<=W || (!pairPreview&&Math.min(width,height)<H))return detect(photo);
         List<Face> candidates=detectRegion(photo,null,.50f);
@@ -137,6 +143,11 @@ final class GroupSelfie implements AutoCloseable {
             RectF b=face.bounds;
             b.set((left+b.left*cropWidth)/width,(top+b.top*cropHeight)/height,
                     (left+b.right*cropWidth)/width,(top+b.bottom*cropHeight)/height);
+            // A separate, high-confidence detection rules out a solo edit.
+            // Account for it before any ambiguous match returns the first face
+            // alone. It still needs an unambiguous match to be edited itself.
+            if(subjects!=null&&confirmed.size()==1&&face.score>=.90f
+                    &&separate(confirmed.get(0).bounds,b))subjects.observe(2);
         }
         if(confirmed.isEmpty())return refined;
         // A closer crop can also find the known face or an unrelated bystander.

@@ -32,15 +32,16 @@ final class StudioAuto {
         int strength=Math.round(Math.max(0,Math.min(100,amount))*2.55f);
         if(strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         List<GroupSelfie.Face> faces;
+        Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,0,0);
         try(GroupSelfie detector=new GroupSelfie(context.getAssets(),new ArrayList<>())){
-            faces=detector.detectPhoto(photo);
+            faces=detector.detectPhoto(photo,subjects);
         }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
         PortraitTone portrait=faces.isEmpty()?null:PortraitTone.measure(samples,64,64);
         AutoToneCurve curve=new AutoToneCurve(samples,true,portrait,faces.isEmpty());
         SharedPreferences prefs=CommunityLearning.preferences(context);
         boolean retouchFaces=!faces.isEmpty()&&prefs.getBoolean("naturalFace",true);
         float skinTone=0,skinWarmth=0;
-        if(retouchFaces && faces.size()==1){
+        if(retouchFaces && faces.size()==1&&!subjects.multiple()){
             int[] approved=ApprovedDetailModel.cached(prefs,System.currentTimeMillis(),samples);
             int[] settings=PersonalRetouch.forScene(approved,PersonalRetouch.snapshot(prefs),0,-1,samples);
             if(settings!=null){

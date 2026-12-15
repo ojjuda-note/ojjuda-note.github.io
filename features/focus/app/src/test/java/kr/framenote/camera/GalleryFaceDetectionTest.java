@@ -19,6 +19,36 @@ import org.robolectric.annotation.Implements;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30,instrumentedPackages={"kr.framenote.camera"},shadows=GalleryFaceDetectionTest.Detector.class)
 public class GalleryFaceDetectionTest {
+    @Test public void ambiguousSecondPassCanVetoSoloWithoutAuthorizingAWarp()throws Exception{
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        for(boolean capture:new boolean[]{false,true}){
+            Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
+            try{
+                GroupSelfie.Face strong=face(.2f,.97f);
+                Detector.first=Arrays.asList(strong,face(.8f,.66f));
+                for(int order=0;order<2;order++){
+                    GroupSelfie.Face partner=inCrop(.7f,.96f),other=inCrop(.42f,.94f);
+                    Detector.second=order==0?Arrays.asList(partner,other):Arrays.asList(other,partner);
+                    Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,0,0);
+                    List<GroupSelfie.Face> found=capture?detector.detectCapturePreview(image,subjects)
+                            :detector.detectPhoto(image,subjects);
+                    assertEquals(Collections.singletonList(strong),found);
+                    assertTrue(subjects.multiple());
+                    subjects.observe(1);
+                    assertTrue(subjects.multiple());
+                }
+                Detector.first=Arrays.asList(face(.4f,.97f),face(.8f,.66f));
+                for(List<GroupSelfie.Face> second:Arrays.asList(Collections.<GroupSelfie.Face>emptyList(),
+                        Collections.singletonList(inCrop(.1f,.95f)),Collections.singletonList(inCrop(.7f,.89f)))){
+                    Detector.second=second;
+                    Photo.CaptureSubjects solo=new Photo.CaptureSubjects(false,0,0);
+                    if(capture)detector.detectCapturePreview(image,solo);else detector.detectPhoto(image,solo);
+                    assertFalse(solo.multiple());
+                }
+            }finally{image.recycle();}
+        }
+    }
+
     @Implements(value=GroupSelfie.class,isInAndroidSdk=false)
     public static class Detector {
         static List<GroupSelfie.Face> first,second;
