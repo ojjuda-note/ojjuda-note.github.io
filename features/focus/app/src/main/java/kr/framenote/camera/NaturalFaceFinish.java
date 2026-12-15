@@ -267,7 +267,15 @@ final class NaturalFaceFinish {
                         for(int k=0;k<n;k++)lines[j][k]=new PointF(number(in),number(in));
                     }
                 }
-                pair.faces[i]=new Features(b,lines[0],lines[1],lines[2],lines[3],lines[4],left,right,yaw,pitch,roll);
+                Features face=new Features(b,lines[0],lines[1],lines[2],lines[3],lines[4],left,right,yaw,pitch,roll);
+                // Detection may discard outliers, but replay must never silently change the masks.
+                if(face.leftCheek!=left||face.rightCheek!=right
+                        ||(bits&SKIN)!=0&&left==null&&right==null
+                        ||(bits&DETAIL)!=0&&(!face.hasMeasurements()||face.outline.length!=lines[0].length
+                        ||face.leftEye.length!=lines[1].length||face.rightEye.length!=lines[2].length
+                        ||face.nose.length!=lines[3].length||face.lips.length!=lines[4].length))
+                    throw new java.io.IOException("Invalid review measurements");
+                pair.faces[i]=face;
             }
             if((pair.passes[0]|pair.passes[1])==0)throw new java.io.IOException("Empty review");
             return pair;

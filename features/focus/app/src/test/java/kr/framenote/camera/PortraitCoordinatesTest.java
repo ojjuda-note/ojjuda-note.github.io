@@ -1,7 +1,11 @@
 package kr.framenote.camera;
 
 import android.graphics.*;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import org.junit.Test;
@@ -14,6 +18,39 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    private static NaturalFaceFinish.PairReplay readPair(byte[] data)throws IOException{
+        return NaturalFaceFinish.PairReplay.read(new DataInputStream(new ByteArrayInputStream(data)));
+    }
+
+    @Test public void privatePairCacheKeepsOnlyUsedFeaturesAndRejectsCorruption()throws IOException{
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(400,300);
+        pair.faces[0]=new NaturalFaceFinish.Features(new RectF(60,75,180,215),null,
+                new PointF[]{new PointF(95,120)},new PointF[]{new PointF(145,120)},
+                new PointF[]{new PointF(120,145)},new PointF[]{new PointF(130,171)},
+                new PointF(90,150),null,3,-2,5);
+        pair.faces[1]=cheekPair(new RectF(170,75,290,215),true);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        for(int pass:new int[]{3,2}){
+            pair.passes[0]=pass;
+            bytes.reset();
+            pair.write(new DataOutputStream(bytes));
+            byte[] data=bytes.toByteArray();
+            NaturalFaceFinish.PairReplay read=readPair(data);
+            assertEquals(pair.faces[1].bounds,read.faces[1].bounds);
+            assertFalse(read.faces[1].hasMeasurements());
+            assertEquals(pair.faces[0].leftCheek,read.faces[0].leftCheek);
+            assertEquals(pass==3?1:0,read.faces[0].leftEye.length);
+            if(pass==3)assertEquals(pair.faces[0].lips[0],read.faces[0].lips[0]);
+            assertThrows(IOException.class,()->readPair(Arrays.copyOf(data,data.length-1)));
+            ByteBuffer.wrap(data).putFloat(9,Float.NaN);
+            assertThrows(IOException.class,()->readPair(data));
+        }
+        pair.faces[0].leftCheek.x=350;
+        bytes.reset();
+        pair.write(new DataOutputStream(bytes));
+        assertThrows(IOException.class,()->readPair(bytes.toByteArray()));
+    }
+
     @Test public void halfPairReusesRefinedCheeksAndOnlyThePassesThatActuallyChanged(){
         int skin=0xffaa806b;
         Bitmap full=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);
