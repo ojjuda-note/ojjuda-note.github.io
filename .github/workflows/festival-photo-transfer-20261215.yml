@@ -1,0 +1,96 @@
+name: Festival photo transfer 20261215
+on:
+  push:
+    branches: [transfer/festival-photos-20261215]
+    paths: [.github/workflows/festival-photo-transfer-20261215.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reconstruct only reviewed photo and data files
+        env:
+          FESTIVAL_EXPECTED_BLOBS: '{"features/doori/catalog-photos.json":"3190bc51aeaf8650dcfb545f499d5e59cd457a5b","games/festival-schedule/events.json":"8acf501e3b997c41ea7cab813e0df7fe19011cd4","games/festival-schedule/registrations.js":"78dd9b13cb1c5cac801b2f13270e0dab5c57b7df","games/festival-schedule/index.html":"a32ad70efc5daee3f6a0a6c500ead6b8a209e217","features/date-guide/exclusions.json":"20f434d607f211ba4a6fe4d0cecb7ddd4d7305d9","ops/festival-photo-audit-20261215.json":"de41ab501071c949b72ab5ef517295e9769eba12"}'
+        shell: bash
+        run: |
+          git fetch --no-tags origin 39b71d150b0ec64cd2625ac26a2c386425af48cf
+          node <<'NODE'
+          'use strict';
+          const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto');
+          const main='31919360934d1e26f34bdebecdff1cd8d5f52802', prior='39b71d150b0ec64cd2625ac26a2c386425af48cf';
+          const expectedInputs={
+          'features/doori/catalog-photos.json':'a71bf4cb149ef530412ee7d3f7817d4024f01434',
+          'games/festival-schedule/events.json':'8acf501e3b997c41ea7cab813e0df7fe19011cd4',
+          'games/festival-schedule/registrations.js':'78dd9b13cb1c5cac801b2f13270e0dab5c57b7df',
+          'games/festival-schedule/index.html':'a32ad70efc5daee3f6a0a6c500ead6b8a209e217'};
+          const entries={"ddp-winter-sleeping-contest-20261220":{"name":"2026 서울윈터페스티벌 겨울잠자기대회","location":"동대문디자인플라자(DDP) 아트홀 1관","album":"2470006","venueOnly":true},"seoul-plaza-ice-rink-202627":{"name":"서울광장 스케이트장 서울 온 아이스","location":"서울광장","album":"663785","archive":true},"daegu-apsan-winter-garden-202627":{"name":"2026 앞산 겨울정원","location":"앞산 카페거리·맛둘레길·앞산빨래터공원 일원","album":"2998878","venueOnly":true},"daegu-apsan-christmas-festival-2026":{"name":"2026 앞산 크리스마스 축제","location":"앞산빨래터공원 일원","album":"2998878","venueOnly":true}};
+          const newAlbums={"663785":[{"file":"99/3043799_image2_1.jpg","title":"서울광장 스케이트장(5)","type":3,"preview":true},{"file":"95/3043795_image2_1.jpg","title":"서울광장 스케이트장(1)","type":3},{"file":"96/3043796_image2_1.jpg","title":"서울광장 스케이트장(2)","type":3},{"file":"97/3043797_image2_1.jpg","title":"서울광장 스케이트장(3)","type":3},{"file":"98/3043798_image2_1.jpg","title":"서울광장 스케이트장(4)","type":3},{"file":"01/3043801_image2_1.jpg","title":"서울광장 스케이트장(7)","type":3}],"2998878":[{"file":"71/3569971_image2_1.JPG","title":"대구_앞산빨래터공원 (2)","type":1,"preview":true},{"file":"72/3569972_image2_1.JPG","title":"대구_앞산빨래터공원 (3)","type":1},{"file":"73/3569973_image2_1.JPG","title":"대구_앞산빨래터공원 (4)","type":1},{"file":"74/3569974_image2_1.JPG","title":"대구_앞산빨래터공원 (5)","type":1},{"file":"75/3569975_image2_1.JPG","title":"대구_앞산빨래터공원 (6)","type":1},{"file":"76/3569976_image2_1.JPG","title":"대구_앞산빨래터공원 (7)","type":1}]};
+          const git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8',maxBuffer:25000000}).trim();
+          const read=(ref,path)=>cp.execFileSync('git',['show',ref+':'+path],{encoding:'utf8',maxBuffer:25000000});
+          const hash=s=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+          for(const [path,want] of Object.entries(expectedInputs)){
+           const ref=path.startsWith('features/doori/')?main:prior;
+           if(git('rev-parse',ref+':'+path)!==want)throw Error('Input changed: '+path);
+           if(ref===prior)fs.writeFileSync(path,read(ref,path));
+          }
+          const path='features/doori/catalog-photos.json';
+          let raw=read(main,path);
+          const catalog=JSON.parse(raw), events=JSON.parse(fs.readFileSync('games/festival-schedule/events.json','utf8')).events;
+          for(const [id,v] of Object.entries(entries)){
+           const event=events.find(e=>e.id===id);
+           if(!event||event.title!==v.name||event.venue!==v.location||catalog.events[id])throw Error('Event mismatch: '+id);
+           const photos=newAlbums[v.album]||catalog.albums[v.album];
+           if(!photos?.length||photos.some(p=>![1,3].includes(p.type)))throw Error('License mismatch: '+id);
+          }
+          for(const id of Object.keys(newAlbums))if(catalog.albums[id])throw Error('Album exists: '+id);
+          const insert=(key,values)=>{
+           const needle='  "'+key+'": {\n';
+           if(raw.split(needle).length!==2)throw Error('Unexpected catalog layout: '+key);
+           const lines=Object.entries(values).map(([k,v])=>'    '+JSON.stringify(k)+': '+JSON.stringify(v)+',\n').join('');
+           raw=raw.replace(needle,needle+lines);
+          };
+          insert('events',entries);insert('albums',newAlbums);
+          fs.writeFileSync(path,raw);
+          const audit={
+           checkedAt:'2026-12-15',scope:'festival-photo-supplement',departmentId:'D10',
+           sourceBranch:main,priorPullRequest:1975,priorHead:prior,
+           imageApi:{url:'https://conlab.visitkorea.or.kr/TAP/com/getImage.do',method:'POST',fields:['langType','contentid']},
+           detailApi:{url:'https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do',method:'POST',fields:['langDiv','contentId']},
+           policy:'Only individually verified KOGL types 1 and 3. Original images are linked without editing. Historical and venue photos keep visible labels.',
+           entries,
+           albums:Object.fromEntries([...new Set(Object.values(entries).map(e=>e.album))].map(id=>[id,{
+            sourceUrl:'https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId='+id+'&langDiv=KOR',
+            credit:'한국관광공사',checkedAt:'2026-12-15',photos:newAlbums[id]||catalog.albums[id]
+           }])),
+           pending:[
+           {eventId:'gwangju-acc-winter-festa-2026',reason:'Current event poster reuse terms not confirmed.'},
+           {eventId:'seoul-secret-christmas-station-2026',reason:'Current event poster reuse terms not confirmed; official venue-photo alternative investigated.'},
+           {eventId:'cheongju-cheoldanggan-carol-festa-20261224',reason:'Current event poster reuse terms not confirmed; official venue-photo alternative investigated.'}
+           ],
+           execution:'Current user-authorized session; no scheduled task rerun. Original PR event data and registration timestamps preserved.'
+          };
+          fs.writeFileSync('ops/festival-photo-audit-20261215.json',JSON.stringify(audit,null,2)+'\n');
+          for(const p of ['features/date-guide/model.js','features/date-guide/places.json','features/date-guide/drives.json','features/doori/walks.json','games/certified-restaurants/restaurants.json'])fs.writeFileSync(p,read(main,p));
+          cp.execFileSync('node',['features/date-guide/validate.mjs','--write-exclusions'],{stdio:'inherit'});
+          const outputPaths=[...Object.keys(expectedInputs),'features/date-guide/exclusions.json','ops/festival-photo-audit-20261215.json'];
+          const outputs=Object.fromEntries(outputPaths.map(p=>{const bytes=fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');return [p,hash(bytes)];}));
+          if(process.env.FESTIVAL_EXPECTED_BLOBS){
+           const expected=JSON.parse(process.env.FESTIVAL_EXPECTED_BLOBS);
+           for(const [p,want] of Object.entries(expected))if(outputs[p]!==want)throw Error('Output changed: '+p);
+          }
+          console.log(JSON.stringify({outputs,eventCount:Object.keys(entries).length,newPhotos:Object.values(newAlbums).reduce((n,p)=>n+p.length,0)},null,2));
+          
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- features/doori/catalog-photos.json games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/date-guide/exclusions.json ops/festival-photo-audit-20261215.json
+          git commit -m "Store verified festival photo and publication data"
+          git push origin HEAD:refs/heads/transfer/festival-photos-20261215
