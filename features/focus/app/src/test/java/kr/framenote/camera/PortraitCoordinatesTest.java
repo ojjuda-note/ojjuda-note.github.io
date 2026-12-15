@@ -14,6 +14,22 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void enlargedCropCannotBorrowLandmarksFromAnAdjacentFace(){
+        NaturalFaceFinish.Features a=cheekPair(new RectF(80,75,200,215),true);
+        NaturalFaceFinish.Features b=cheekPair(new RectF(126,75,246,215),true);
+        NaturalFaceFinish.Features middle=cheekPair(new RectF(103,75,223,215),true);
+        NaturalFaceFinish.Features own=cheekPair(new RectF(81,75,201,215),true);
+        NaturalFaceFinish.Features duplicate=cheekPair(new RectF(82,75,202,215),true);
+        for(boolean reverse:new boolean[]{false,true}){
+            java.util.List<NaturalFaceFinish.Features> group=reverse?Arrays.asList(b,a):Arrays.asList(a,b);
+            assertNull(NaturalFaceFinish.detailMatch(a,group,Arrays.asList(b)));
+            assertNull(NaturalFaceFinish.detailMatch(a,group,Arrays.asList(middle)));
+            assertNull(NaturalFaceFinish.detailMatch(b,group,Arrays.asList(middle)));
+            assertSame(own,NaturalFaceFinish.detailMatch(a,group,reverse?Arrays.asList(own,b):Arrays.asList(b,own)));
+            assertNull(NaturalFaceFinish.detailMatch(a,group,reverse?Arrays.asList(own,duplicate):Arrays.asList(duplicate,own)));
+        }
+    }
+
     @Test public void everyDetailCropSeesOriginalPixelsEvenWhenTheNextScanIsInterrupted(){
         int skin=0xffaa806b;
         Bitmap image=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);

@@ -149,7 +149,7 @@ final class NaturalFaceFinish {
             try{
                 try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
                 FaceDetector detector=details;
-                return applyMeasured(image,back,detector==null?null:f->refine(image,f,upright,detector));
+                return applyMeasured(image,back,detector==null?null:f->refine(image,f,upright,detector,faces));
             }finally{if(details!=null)details.close();}
         }
         interface DetailScan {Features read(Features face)throws Exception;}
@@ -300,7 +300,27 @@ final class NaturalFaceFinish {
         float area=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
         return area/Math.max(1,a.width()*a.height()+b.width()*b.height()-area);
     }
-    private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details)throws Exception{
+    static Features detailMatch(Features coarse,List<Features> group,List<Features> found){
+        // A crop can contain a better view of the neighbor. Keep the coarse
+        // measurements unless ownership is clear in both directions.
+        Features best=null;
+        for(Features local:found){
+            float agree=overlap(local.bounds,coarse.bounds);
+            if(!(agree>.41f))continue;
+            boolean unique=true;
+            for(Features other:group){
+                if(other!=coarse&&overlap(local.bounds,other.bounds)+.10f>=agree){
+                    unique=false;
+                    break;
+                }
+            }
+            if(!unique)continue;
+            if(best!=null)return null;
+            best=local;
+        }
+        return best;
+    }
+    private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details,List<Features> group)throws Exception{
         RectF region=new RectF(coarse.bounds);region.inset(-region.width()*.24f,-region.height()*.20f);
         float scale=440f/Math.max(region.width(),region.height());int w=Math.max(1,Math.round(region.width()*scale)),h=Math.max(1,Math.round(region.height()*scale));
         Matrix crop=new Matrix(upright);crop.postTranslate(-region.left,-region.top);crop.postScale(scale,scale);
@@ -310,11 +330,9 @@ final class NaturalFaceFinish {
             canvas.drawBitmap(image,null,new RectF(0,0,image.getWidth(),image.getHeight()),new Paint(Paint.FILTER_BITMAP_FLAG));
             List<Face> found=Tasks.await(details.process(InputImage.fromBitmap(view,0)));
             Matrix toScene=new Matrix();toScene.setScale(1/scale,1/scale);toScene.postTranslate(region.left,region.top);
-            Features best=null;float match=.41f;
-            for(Face f:found){
-                Features local=features(f).map(toScene);float agree=overlap(local.bounds,coarse.bounds);
-                if(agree>match){match=agree;best=local;}
-            }
+            List<Features> mapped=new ArrayList<>(found.size());
+            for(Face f:found)mapped.add(features(f).map(toScene));
+            Features best=detailMatch(coarse,group,mapped);
             if(best==null)return coarse;
             return new Features(coarse.bounds,best.outline,
                     better(best.leftEye,coarse.leftEye),better(best.rightEye,coarse.rightEye),

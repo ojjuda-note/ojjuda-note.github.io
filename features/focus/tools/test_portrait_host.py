@@ -117,7 +117,7 @@ def isolate(work):
         'final class NaturalFaceFinish {\n'
         'static class FaceDetector {void close(){}} static final Object DETAILS=null;\n'
         'static class FaceDetection {static FaceDetector getClient(Object o){return null;}}\n'
-        'static Features refine(Bitmap b,Features f,Matrix m,FaceDetector d) throws InterruptedException '
+        'static Features refine(Bitmap b,Features f,Matrix m,FaceDetector d,List<Features> group) throws InterruptedException '
         '{throw new AssertionError();}\n'
         + section(finish, 'static final int AUTO=', 'private static final FaceDetectorOptions')
         + section(finish, 'static final class Features', 'private static PointF[] landmark')
