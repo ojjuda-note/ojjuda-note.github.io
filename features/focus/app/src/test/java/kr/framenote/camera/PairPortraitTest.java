@@ -236,6 +236,80 @@ public class PairPortraitTest {
         assertNull(plan(this::pose));
     }
 
+    private void lowClasp(){
+        // Arms descend towards a single joined region below both elbows.
+        Paint brush=new Paint();
+        brush.setColor(Color.WHITE);
+        brush.setStrokeWidth(13);
+        brush.setStrokeCap(Paint.Cap.ROUND);
+        Canvas canvas=new Canvas(mask);
+        canvas.drawLine(96,120,125,158,brush);
+        canvas.drawLine(160,120,131,158,brush);
+    }
+
+    private float[][] lowered(Bitmap crop){
+        boolean left=++calls==1;
+        float[][] p=raised(crop,left);
+        int inner=left?1:0;
+        p[7+inner]=new float[]{.47f,(left?96:160-102)/154f,.92f};
+        p[9+inner]=new float[]{158/256f,(left?125:131-102)/154f,.92f};
+        return p;
+    }
+
+    @Test public void lowClaspFreezesBothForearmsAndAllRowsBelowElbows()throws Exception{
+        lowClasp();
+        Proportions edit=plan(this::lowered);
+        assertNotNull(edit);
+        assertEquals(2,calls);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        edit.write(new DataOutputStream(bytes));
+        Proportions replay=new Proportions(new DataInputStream(
+                new ByteArrayInputStream(bytes.toByteArray())),true);
+        for(int y=120;y<256;y++)for(int x=0;x<256;x++)
+            assertEquals(0,shift(replay,x/256f,y/256f),0);
+        checkRenderedPattern(replay,.298f,.47f);
+    }
+
+    @Test public void lowContactCannotExcuseCrossedOrUnreliableArms()throws Exception{
+        lowClasp();
+        for(int fault=0;fault<5;fault++){
+            calls=0;
+            final int mode=fault;
+            assertNull(plan(crop->{
+                float[][] p=lowered(crop);
+                if(calls==2){
+                    if(mode==0)p[9][2]=.39f;
+                    if(mode==1)p[9][1]=(124-102)/154f;
+                    if(mode==2)p[7][1]=(125-102)/154f;
+                    if(mode==3)p[0][1]=.9f;
+                    if(mode==4)p[9][0]=.38f;
+                }
+                return p;
+            }));
+            assertEquals(2,calls);
+        }
+        calls=0;
+        for(int x=104;x<152;x++)mask.setPixel(x,143,Color.TRANSPARENT);
+        assertNull(plan(this::lowered));
+    }
+
+    @Test public void oneSharedWristCannotStandInForTwoHands()throws Exception{
+        lowClasp();
+        assertNull(plan(crop->{
+            float[][] p=lowered(crop);
+            p[calls==1?10:9][1]=(calls==1?128:26)/154f;
+            return p;
+        }));
+        assertEquals(1,calls);
+    }
+
+    @Test public void lowContactAndAnotherBridgeNeverStartInference()throws Exception{
+        lowClasp();
+        fill(100,92,156,93);
+        assertNull(plan(this::lowered));
+        assertEquals(0,calls);
+    }
+
     private void clasp(){
         fill(98,20,158,35);
         fill(98,28,112,60);
@@ -247,7 +321,7 @@ public class PairPortraitTest {
     }
 
     private float[][] raised(Bitmap crop,boolean left){
-        // Detector crops overlap above the shoulders. Coordinates here are in the full frame.
+        // Detector crops overlap around the clasp. Coordinates here are in the full frame.
         assertEquals(154,crop.getWidth());
         float cx=left?.25f:.75f, sign=left?1:-1;
         float[][] p=new float[17][3];

@@ -132,7 +132,7 @@ final class PairPortrait {
             if(run>best){best=run;end=x+1;}
         }
         int required=Math.max(4,(int)Math.ceil(.04f*w));
-        if(best<required)return raisedPair(a,b,required);
+        if(best<required)return joinedPair(a,b,required);
         int split=end-best/2;
         int mid=Math.round(image.getWidth()*(split/(float)w));
         if(mid<16||image.getWidth()-mid<16)return null;
@@ -140,7 +140,7 @@ final class PairPortrait {
         if(left==null)return null;
         Guide.Pose right=measure(b,mid,image.getWidth(),null);
         if(right==null)return null;
-        return combine(a,b,left,right,split,0,1,0,0);
+        return combine(a,b,left,right,split,0,1,0,0,0);
     }
 
     // A clasp above the heads can connect two otherwise separate figures. Let the
@@ -216,7 +216,7 @@ final class PairPortrait {
         return -1;
     }
 
-    private Proportions raisedPair(RectF a,RectF b,int required)throws Exception{
+    private Proportions joinedPair(RectF a,RectF b,int required)throws Exception{
         float center=(a.right+b.left)*.5f, margin=(b.left-a.right)*.25f;
         int split=Math.round(center*w),pad=(required+1)/2;
         if(margin*w<pad)return null;
@@ -224,8 +224,9 @@ final class PairPortrait {
         for(int y=0;y<Math.min(a.centerY(),b.centerY())*h;y++){
             if((pixels[y*w+split]>>>24)>=155){overhead=true;break;}
         }
+        if(!overhead)return lowPair(a,b,center,margin,split,pad);
         int offset=Math.min(3*pad,(int)(margin*w)-pad);
-        if(!overhead||divider((int)(Math.max(a.bottom,b.bottom)*h),h,
+        if(divider((int)(Math.max(a.bottom,b.bottom)*h),h,
                 (int)Math.ceil(MIN_TORSO_HEIGHT*h),split,pad,offset)<0)return null;
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
@@ -251,7 +252,55 @@ final class PairPortrait {
         // Never move the pose crops or assign shared pixels to either body.
         // With an offset gap freeze the entire overlap below the shoulders.
         int overlap=(int)Math.ceil(margin*w);
-        return combine(a,b,left,right,split,top,bottom,overlap,gap==split?0:overlap);
+        return combine(a,b,left,right,split,top,bottom,overlap,gap==split?0:overlap,0);
+    }
+
+    // A low clasp can connect the silhouettes without obscuring either upper
+    // torso. Require a single compact contact, including a solid bridge. A
+    // stray pixel elsewhere in the central strip still blocks the entire pair.
+    private Proportions lowPair(RectF a,RectF b,float center,float margin,int split,int pad)throws Exception{
+        int first=-1,last=-1,solid=0,longest=0;
+        float handScale=Math.min(a.height(),b.height());
+        for(int y=0;y<h;y++){
+            if(emptyRow(y,split-pad,split+pad))continue;
+            if(first<0)first=y;
+            else if(y!=last+1)return null;
+            last=y;
+            boolean strong=true;
+            for(int x=split-pad;x<split+pad;x++)if((pixels[y*w+x]>>>24)<155){strong=false;break;}
+            solid=strong?solid+1:0;
+            longest=Math.max(longest,solid);
+        }
+        if(longest<3||last-first+1>handScale*h||
+                first<h*(Math.max(a.bottom,b.bottom)+MIN_TORSO_HEIGHT))return null;
+        int width=image.getWidth();
+        int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
+        if(start<16||width-end<16)return null;
+        Guide.Pose left=measure(a,0,end,null,true);
+        float[] l=lowHand(left,center,margin,1,first,last);
+        if(l==null)return null;
+        Guide.Pose right=measure(b,start,width,null,true);
+        float[] r=lowHand(right,center,margin,-1,first,last);
+        if(r==null||distance(l,r,width/(float)image.getHeight())>handScale||!onForeground(l,r))return null;
+        float top=Math.max(shoulders(left,a),shoulders(right,b));
+        float bottom=Math.min(first/(float)h,Math.min(hipLine(left),hipLine(right)));
+        for(int j=7;j<=8;j++)bottom=Math.min(bottom,Math.min(left.p[j][0],right.p[j][0]));
+        if(bottom-top<MIN_TORSO_HEIGHT)return null;
+        for(int y=(int)(top*h);y<Math.ceil(bottom*h);y++)if(!separatedRow(y,split,pad))return null;
+        return combine(a,b,left,right,split,top,bottom,0,0,(int)Math.ceil(margin*w));
+    }
+
+    private float[] lowHand(Guide.Pose pose,float center,float margin,int direction,int first,int last){
+        if(pose==null)return null;
+        float[][] q=pose.p;
+        int inner=(q[5][1]-q[6][1])*direction>0?5:6;
+        int outer=inner==5?6:5;
+        if(!hanging(pose,outer,direction)||!hanging(pose,inner,-direction))return null;
+        for(int j=5;j<=12;j++)if(j!=inner+4&&(center-q[j][1])*direction<=margin)return null;
+        float[] wrist=q[inner+4];
+        float side=(center-wrist[1])*direction;
+        if(side*w<1||side>=margin||wrist[0]*h<first||wrist[0]*h>=last+1)return null;
+        return wrist;
     }
 
     private static float shoulders(Guide.Pose p,RectF b){
@@ -353,6 +402,10 @@ final class PairPortrait {
     }
 
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp)throws Exception{
+        return measure(box,start,end,clasp,false);
+    }
+
+    private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,0);
         float[][] points=p.p;
@@ -373,6 +426,8 @@ final class PairPortrait {
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(points[5],points[6],aspect);
         if(span<.045f||!alignedTorso(p,box,aspect,span))return null;
+        // Overlapping low crops have no isolated retry. Never infer a missing hand.
+        if(strict)return weak<0&&armsWithin(p,aspect,ARM_LIMIT*span)?p:null;
         if(!armsWithin(p,aspect,ARM_LIMIT*span)){
             // A rotated torso can shorten the projected shoulder span. Only
             // retry with reliable landmarks and visible arm paths. A clear
@@ -635,9 +690,9 @@ final class PairPortrait {
     }
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
-                                int split,float top,float bottom,int overlap,int pin){
+                                int split,float top,float bottom,int overlap,int pin,int below){
         // Check the final paths even when strong landmarks needed no retry.
-        // In a clasp only the raised arms lie entirely above the editable band.
+        // Only an overhead clasp puts both inner arms above the editable band.
         if(overlap==0){
             if(!visibleArms(left,true,true)||!visibleArms(right,true,true))return null;
         }else{
@@ -647,16 +702,16 @@ final class PairPortrait {
                     ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
         }
         Proportions.PairTexture texture=new Proportions.PairTexture(image);
-        Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,texture);
+        Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,below,texture);
         if(first==null)return null;
-        Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,texture);
+        Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,below,texture);
         return second==null?null:first.withPartner(second);
     }
 
-    private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap,
+    private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap,int below,
                             Proportions.PairTexture texture){
         // Never reshape the side of the body below a rechecked elbow. Keep
-        // the original clearance check all the way to both hips in raisedPair.
+        // the original clearance check all the way to both hips in joinedPair.
         float[] drift=from==0?leftDrift:rightDrift;
         int recovered=recoveredWrist[from==0?0:1];
         for(int wrist=9;wrist<=10;wrist++)if(wrist==recovered||p.p[wrist][2]<MIN_SCORE){
@@ -665,7 +720,8 @@ final class PairPortrait {
         }
         int[] isolated=new int[w*h];
         for(int row=0;row<h;row++){
-            int extra=row<top*h?overlap:0;
+            // Only expose the shared hand to the joint check outside the editable rows.
+            int extra=row<top*h?overlap:row>=bottom*h?below:0;
             int start=Math.max(0,from-extra),end=Math.min(w,to+extra);
             System.arraycopy(pixels,row*w+start,isolated,row*w+start,end-start);
         }
