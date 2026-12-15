@@ -1,4 +1,4 @@
-import {createBoard} from './board.mjs?v=20261216-yut-presentation1';
+import {createBoard} from './board.mjs?v=20261216-yut-light1';
 import {HOME,FINISH,position,animalForPawn,highlightReplay} from './rules.mjs?v=20261215-yut-quality1';
 
 /** Replay an immutable recorded move on its own board. It cannot dispatch a game action. */

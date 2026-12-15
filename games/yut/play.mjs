@@ -1,6 +1,6 @@
 import {roundSummary} from './results.mjs?v=20261215-yut-quality1';
 import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-yut-quality1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-presentation1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-light1';
 import {createToss,drawRack} from './toss.mjs?v=20261216-yut-presentation1';
 import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
 import {openRoom,roomCode} from './room.mjs?v=20261215-yut-quality1';
@@ -9,7 +9,7 @@ import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-presenta
 import {THEMES} from './themes.mjs?v=20261216-yut-presentation1';
 import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261216-yut-presentation1';
 import {createJarOpening} from './opening.mjs?v=20261215-yut-quality1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-presentation1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-light1';
 import {createActionPresentation,createVictoryPortrait} from './presentation.mjs?v=20261216-yut-presentation1';
 
 import {createGameFeedback} from './feedback.mjs?v=20261215-yut-quality1';
