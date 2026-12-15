@@ -470,15 +470,19 @@
       "locationHint": "광주",
       "description": "분수와 대형 트리가 있는 브런치 카페. 영업시간·가격·예약 미확인.",
       "sourceUrl": "https://www.instagram.com/reel/Df_dqmzSdM4/",
-      "status": "pending_address",
+      "status": "proposed_for_publication",
       "officialSource": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=82aff923-23a3-45ed-af8f-11e3da36d0a1",
-      "note": "상호 소개 확인, 정확한 주소 및 적절한 분류 재대조 필요",
+      "note": "공식 관광 소개 및 별도 주소 근거 대조. 영업상태·가격·시간·예약 미확인.",
       "openingHours": null,
       "price": null,
       "reservation": null,
       "seasonalDescriptionVerified": false,
       "operatingStatus": "unverified",
-      "photos": []
+      "photos": [],
+      "id": "local-kto-eihwaz-gwangju-82aff923",
+      "addressSource": "https://eihwaz.kr/come/",
+      "addressCrosscheckUrl": "https://eihwaz.kr/faq/",
+      "verifiedAddress": "광주광역시 광산구 상완길 71"
     },
     {
       "name": "호양호림",
@@ -1105,15 +1109,19 @@
       "locationHint": "전남 목포",
       "description": "대형 베이커리 카페(2025년 게시물, 상설 가게 기준). 영업시간·가격·예약 미확인.",
       "sourceUrl": "https://www.instagram.com/reel/DRiqOAFEwyg/",
-      "status": "pending_address",
+      "status": "proposed_for_publication",
       "officialSource": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd8a0b9c-3e2b-4490-b44a-86f1c678fdb4",
-      "note": "목포 상호 및 공식 소개 확보. 상세 주소를 운영자 또는 공공 원자료로 재확인 후 추가",
+      "note": "공식 관광 소개 및 별도 주소 근거 대조. 영업상태·가격·시간·예약 미확인.",
       "openingHours": null,
       "price": null,
       "reservation": null,
       "seasonalDescriptionVerified": false,
       "operatingStatus": "unverified",
-      "photos": []
+      "photos": [],
+      "id": "local-kto-suksan-mokpo-fd8a0b9c",
+      "addressSource": "https://www.daangn.com/kr/local-profile/suksan-%EC%84%9D%EC%82%B0-gdugkyvr9oa7/",
+      "addressCrosscheckUrl": "https://trip.happynowinfo.com/place/3546367/",
+      "verifiedAddress": "전라남도 목포시 고하대로 588"
     },
     {
       "name": "호텔목화 카페&베이커리",
@@ -1312,5 +1320,8 @@
       "operatingStatus": "unverified",
       "photos": []
     }
-  ]
+  ],
+  "publicationProposalCount": 4,
+  "pendingCandidateCount": 85,
+  "existingCandidateCount": 1
 }
