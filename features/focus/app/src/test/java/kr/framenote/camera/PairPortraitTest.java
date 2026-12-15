@@ -1685,6 +1685,41 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void equalLuminanceTrimSurvivesPairRendering()throws Exception{
+        int base=Color.rgb(183,0,0),trim=Color.rgb(0,54,0);
+        assertEquals(Portrait.luminance(base),Portrait.luminance(trim));
+        image.eraseColor(base);
+        for(int y=84;y<140;y++)for(int d=0;d<8;d++){
+            image.setPixel(72+d,y,trim);
+            image.setPixel(176+d-(y-108)/4,y,trim);
+        }
+        Paint detail=new Paint();
+        detail.setColor(trim);
+        for(int x:new int[]{52,200})new Canvas(image).drawRect(x,94,x+4,108,detail);
+        Proportions pair=plan(this::pose);
+        assertNotNull(pair);
+        int scale=6,size=image.getWidth()*scale;
+        Bitmap out=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            new Canvas(out).drawBitmap(image,null,new Rect(0,0,size,size),new Paint(0));
+            int[] row=new int[size],input=new int[size*size];
+            out.getPixels(input,0,size,0,0,size,size);
+            assertTrue(pair.apply(out));
+            int left=0,right=0;
+            for(int y=0;y<size;y++){
+                out.getPixels(row,0,size,0,y,size,1);
+                for(int x=0;x<size;x++)if(row[x]!=input[y*size+x]){
+                    // Only the short marks outside the long stripes should move.
+                    assertTrue("unexpected trim movement",y>=92*scale&&y<110*scale);
+                    if(x>=50*scale&&x<58*scale)left++;
+                    else if(x>=198*scale&&x<206*scale)right++;
+                    else fail("moved trim at "+x+", "+y);
+                }
+            }
+            assertTrue(left>0&&right>0);
+        }finally{out.recycle();}
+    }
+
     @Test public void interiorStripesRemainStraightAfterSavingAndRenderingBothTorsos()throws Exception{
         Paint paint=new Paint();
         Canvas canvas=new Canvas(image);
