@@ -1908,6 +1908,38 @@ public class PairPortraitTest {
         }
     }
 
+    private Proportions sideClasp()throws Exception{
+        calls=0;
+        return plan(crop->{
+            boolean left=++calls<=2;
+            float[][] p=raised(crop,left);
+            boolean retry=crop.getHeight()!=256;
+            float inset=(retry?.04f:.045f)*256/154;
+            p[5][1]+=inset;
+            p[6][1]-=inset;
+            for(float[] point:p)point[0]*=256f/crop.getHeight();
+            return p;
+        });
+    }
+
+    @Test public void sideViewClaspSurvivesCaptureAndGalleryReplay()throws Exception{
+        fill(95,20,161,60);
+        Proportions pair=sideClasp();
+        assertEquals(4,calls);
+        checkCaptureAndGallery(pair,.60f);
+    }
+
+    @Test public void sideViewClaspCannotBorrowAnArmAcrossAMatteGap()throws Exception{
+        fill(95,20,161,60);
+        for(int x:new int[]{40,215}){
+            mask.setPixel(x,128,Color.TRANSPARENT);
+            assertNull(sideClasp());
+            mask.setPixel(x,128,Color.WHITE);
+        }
+        fill(100,128,156,129);
+        assertNull(sideClasp());
+    }
+
     // One person turns sideways, with no shared foreground between the crops.
     private Proportions separatedTurn(boolean left,boolean stillShort)throws Exception{
         return plan(crop->{

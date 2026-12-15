@@ -612,6 +612,10 @@ final class Proportions {
         protectCrossingLines(pair?texture.rgb:grid(sample),alpha,new RectF(Math.min(sx,hx)-span/aspect,Math.min(sy,hy)-.03f,
                 Math.max(sx,hx)+span/aspect,Math.max(sy,hy)+.04f),original,aspect);
         featherOutline(alpha,5);
+        // A turn shortens the projected shoulder span without shrinking
+        // the hand. Keep the usual arm and wrist radii for a frontal pair
+        // when the measured shoulders are narrower than 1.5 face heights.
+        float guardSpan=pair?Math.max(span,1.5f*b.height()):span;
         for(int i=0;i<alpha.length;i++){
             float x=i%GRID/(float)(GRID-1),y=i/GRID/(float)(GRID-1);
             float along=(y-sy)/(hy-sy);
@@ -639,9 +643,9 @@ final class Proportions {
                         float hand=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
                         // Cover both measured paths and the space between them in the saved matte.
                         dist-=armDrift[arm];
-                        keep*=smooth((hand-armDrift[arm]-span*.30f)/Math.max(.015f,span*.12f));
+                        keep*=smooth((hand-armDrift[arm]-guardSpan*.30f)/Math.max(.015f,guardSpan*.12f));
                     }
-                    keep*=smooth((dist-span*.15f)/Math.max(.012f,span*.12f));
+                    keep*=smooth((dist-guardSpan*.15f)/Math.max(.012f,guardSpan*.12f));
                 }
             }
             alpha[i]=Math.round(alpha[i]*keep);
