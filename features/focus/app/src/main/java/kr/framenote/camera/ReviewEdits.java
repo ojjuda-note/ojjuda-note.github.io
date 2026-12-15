@@ -17,6 +17,7 @@ import java.util.UUID;
 final class ReviewEdits {
     private static final long BUDGET=96L*1024*1024;
     private static final int MAX_JPEG=40*1024*1024,MAX_PHOTOS=24,OLD_FORMAT=0x46524332,GEOMETRY_FORMAT=0x46524333,FORMAT=0x46524334;
+    private static final int PAIR_FORMAT=0x46524335;
     private final File entry;
     private final int direction;
     private final boolean rewrite;
@@ -44,7 +45,8 @@ final class ReviewEdits {
         File temp=File.createTempFile("capture-", ".part", directory);
         try{
             try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
-                out.writeInt(FORMAT);out.writeByte(orientation);out.writeBoolean(rewrite);
+                boolean pair=geometry!=null&&geometry.finishPair!=null;
+                out.writeInt(pair?PAIR_FORMAT:FORMAT);out.writeByte(orientation);out.writeBoolean(rewrite);
                 out.writeBoolean(matrix!=null);
                 if(matrix!=null){
                     float[] identity=new ColorMatrix().getArray();
@@ -59,6 +61,7 @@ final class ReviewEdits {
                     out.writeFloat(gains[i]*.5f);
                 }
                 out.writeBoolean(geometry!=null);if(geometry!=null)geometry.write(out);
+                if(pair)geometry.finishPair.write(out);
                 out.writeFloat(noise*.5f);
                 if(noise>0){
                     BitmapFactory.Options size=bounds(jpeg);
@@ -88,7 +91,7 @@ final class ReviewEdits {
 
     private ReviewEdits(File entry,DataInputStream in,boolean readBounds)throws IOException{
         int format=in.readInt();
-        if(format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
+        if(format!=PAIR_FORMAT && format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
         this.entry=entry;direction=in.readUnsignedByte();rewrite=in.readBoolean();
         if(direction<1||direction>8)throw new IOException("Review orientation");
         if(in.readBoolean()){
@@ -102,8 +105,14 @@ final class ReviewEdits {
             faces[i]=new Portrait(in.readFloat(),in.readFloat(),in.readFloat(),1,false);
             gains[i]=in.readFloat();
         }
-        geometry=in.readBoolean()?ReviewGeometry.read(in,format!=OLD_FORMAT):null;
-        halfNoise=format==FORMAT?in.readFloat():0;
+        ReviewGeometry shape=in.readBoolean()?ReviewGeometry.read(in,format!=OLD_FORMAT):null;
+        if(format==PAIR_FORMAT){
+            if(shape==null||shape.framing!=null||shape.blurMask!=null||shape.body!=null&&!shape.body.isPair())
+                throw new IOException("Invalid paired review");
+            shape=new ReviewGeometry(null,shape.body,null,NaturalFaceFinish.PairReplay.read(in));
+        }
+        geometry=shape;
+        halfNoise=format==FORMAT||format==PAIR_FORMAT?in.readFloat():0;
         if(!(halfNoise>=0&&halfNoise<=1))throw new IOException("Invalid noise strength");
         nativeEdge=halfNoise>0?in.readInt():0;
         if(halfNoise>0&&nativeEdge<1)throw new IOException("Invalid photo size");

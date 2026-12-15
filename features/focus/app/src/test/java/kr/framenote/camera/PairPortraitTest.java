@@ -13,6 +13,65 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    private void checkHalfPair(byte[] jpeg,JpegSource source,int tag,Bitmap original,
+                               NaturalFaceFinish.Plan finish,Proportions pair,Portrait[] lights,float[] gains)throws Exception{
+        ColorSpace space=ColorSpace.get(ColorSpace.Named.SRGB);
+        Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,2,2);
+        ReviewGeometry body=pair==null?null:new ReviewGeometry(null,pair,null);
+        ReviewGeometry shape=Photo.pairReview(finish,body,subjects,space,false,null,1);
+        assertNotNull(shape);
+        assertNull(Photo.pairReview(finish,body,subjects,space,true,null,1));
+        assertNull(Photo.pairReview(finish,body,subjects,space,false,null,2));
+        assertNull(Photo.pairReview(finish,body,subjects,ColorSpace.get(ColorSpace.Named.DISPLAY_P3),false,null,1));
+        assertNull(Photo.pairReview(finish,new ReviewGeometry(null,pair,new byte[128*128]),subjects,space,false,null,1));
+        subjects.observe(3);
+        assertNull(Photo.pairReview(finish,body,subjects,space,false,null,1));
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/pair-face-review");
+        float[] matrix=pair==null?null:PortraitTone.WINDOW.matrix;
+        ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,null,lights,gains,shape);
+        ReviewEdits saved=ReviewEdits.find(context,uri);
+        assertNotNull(saved);
+        assertTrue(saved.hasHalf());
+        Bitmap expected=original.copy(Bitmap.Config.ARGB_8888,true);
+        Bitmap weak=saved.previewHalf(original);
+        NativePhoto.Edited copy=saved.halfCopy(jpeg,source);
+        assertNotNull(copy);
+        try{
+            if(matrix!=null){
+                float[] half=new ColorMatrix().getArray();
+                for(int i=0;i<20;i++)half[i]=(half[i]+matrix[i])*.5f;
+                NativePhoto.applyTone(expected,half,null);
+            }
+            if(lights!=null)for(int i=0;i<lights.length;i++)lights[i].fillShadows(expected,gains[i]*.5f);
+            if(pair!=null)assertTrue(pair.apply(expected,.5f));
+            int[] before=new int[expected.getWidth()*expected.getHeight()];
+            expected.getPixels(before,0,expected.getWidth(),0,0,expected.getWidth(),expected.getHeight());
+            finish.pairReplay.applyHalf(expected);
+            int[] after=new int[before.length];
+            expected.getPixels(after,0,expected.getWidth(),0,0,expected.getWidth(),expected.getHeight());
+            int left=0,right=0;
+            for(int i=0;i<before.length;i++)if(before[i]!=after[i]){
+                int x=i%expected.getWidth(),y=i/expected.getWidth();
+                assertTrue(y<expected.getHeight()*.25f);
+                if(x<expected.getWidth()/2)left++;else right++;
+            }
+            assertTrue(left>0&&right>0);
+            weak.getPixels(before,0,weak.getWidth(),0,0,weak.getWidth(),weak.getHeight());
+            assertArrayEquals("preview "+tag,after,before);
+            copy.review.getPixels(before,0,weak.getWidth(),0,0,weak.getWidth(),weak.getHeight());
+            assertArrayEquals("copy "+tag,after,before);
+            Bitmap replay=saved.previewHalf(original);
+            try{assertTrue(weak.sameAs(replay));}finally{replay.recycle();}
+            Bitmap reopened=AiPhotoFiles.preview(copy.jpeg);
+            try{
+                assertEquals(expected.getWidth(),reopened.getWidth());
+                assertEquals(expected.getHeight(),reopened.getHeight());
+                assertFalse(reopened.sameAs(original));
+            }finally{reopened.recycle();}
+        }finally{weak.recycle();expected.recycle();copy.review.recycle();}
+    }
+
     @Test public void galleryStripsMatchScalarBlendingAcrossTheFinalShortRow(){
         int w=257,h=35;
         int[] pixels=new int[w*h];
@@ -83,6 +142,7 @@ public class PairPortraitTest {
             assertNotNull(edited);
             try{
                 assertFalse(edited.pairChange);
+                checkHalfPair(jpeg,new JpegSource(jpeg),1,original,plan,null,null,null);
                 assertTrue(edited.faceChange);
                 for(Bitmap result:new Bitmap[]{gallery,edited.review}){
                     int[] row=new int[w],ref=new int[w];
@@ -232,6 +292,7 @@ public class PairPortraitTest {
                     expected.getPixels(pixels,0,w,0,0,w,h);
                     edited.review.getPixels(actual,0,w,0,0,w,h);
                     assertArrayEquals("couple with lighting EXIF "+tag,pixels,actual);
+                    checkHalfPair(jpeg,source,tag,original,finish,pair,lights,gains);
                 }finally{edited.review.recycle();}
             }finally{expected.recycle();original.recycle();}
         }

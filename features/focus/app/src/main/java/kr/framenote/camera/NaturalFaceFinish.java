@@ -210,6 +210,69 @@ final class NaturalFaceFinish {
         final int[] passes=new int[2];
         PairReplay(int w,int h){width=w;height=h;}
 
+        // Only in the app-private review cache, never in the saved JPEG.
+        void write(java.io.DataOutput out)throws java.io.IOException{
+            out.writeInt(width);out.writeInt(height);
+            for(int i=0;i<2;i++){
+                Features f=faces[i];
+                out.writeByte(passes[i]);
+                out.writeFloat(f.bounds.left);out.writeFloat(f.bounds.top);
+                out.writeFloat(f.bounds.right);out.writeFloat(f.bounds.bottom);
+                if(passes[i]==0)continue; // Only the exclusion box is needed.
+                out.writeFloat(f.yaw);out.writeFloat(f.pitch);out.writeFloat(f.roll);
+                writePoint(out,f.leftCheek);writePoint(out,f.rightCheek);
+                if((passes[i]&DETAIL)!=0){
+                    for(PointF[] line:new PointF[][]{f.outline,f.leftEye,f.rightEye,f.nose,f.lips}){
+                        out.writeByte(line.length);
+                        for(PointF p:line){out.writeFloat(p.x);out.writeFloat(p.y);}
+                    }
+                }
+            }
+        }
+
+        private static void writePoint(java.io.DataOutput out,PointF point)throws java.io.IOException{
+            out.writeBoolean(point!=null);
+            if(point!=null){out.writeFloat(point.x);out.writeFloat(point.y);}
+        }
+
+        private static float number(java.io.DataInput in)throws java.io.IOException{
+            float value=in.readFloat();
+            if(!Float.isFinite(value))throw new java.io.IOException("Invalid review coordinate");
+            return value;
+        }
+
+        private static PointF point(java.io.DataInput in)throws java.io.IOException{
+            return in.readBoolean()?new PointF(number(in),number(in)):null;
+        }
+
+        static PairReplay read(java.io.DataInput in)throws java.io.IOException{
+            int w=in.readInt(),h=in.readInt();
+            if(w<1||h<1||w>65535||h>65535)throw new java.io.IOException("Invalid review dimensions");
+            PairReplay pair=new PairReplay(w,h);
+            for(int i=0;i<2;i++){
+                int bits=pair.passes[i]=in.readUnsignedByte();
+                RectF b=new RectF(number(in),number(in),number(in),number(in));
+                if(bits>3||b.isEmpty()||b.left< -w||b.top< -h||b.right>2*w||b.bottom>2*h)
+                    throw new java.io.IOException("Invalid review face");
+                float yaw=0,pitch=0,roll=0;
+                PointF left=null,right=null;
+                PointF[][] lines=new PointF[5][];
+                if(bits!=0){
+                    yaw=number(in);pitch=number(in);roll=number(in);
+                    left=point(in);right=point(in);
+                    if((bits&DETAIL)!=0)for(int j=0;j<lines.length;j++){
+                        int n=in.readUnsignedByte();
+                        if(n>96)throw new java.io.IOException("Invalid review contour");
+                        lines[j]=new PointF[n];
+                        for(int k=0;k<n;k++)lines[j][k]=new PointF(number(in),number(in));
+                    }
+                }
+                pair.faces[i]=new Features(b,lines[0],lines[1],lines[2],lines[3],lines[4],left,right,yaw,pitch,roll);
+            }
+            if((pair.passes[0]|pair.passes[1])==0)throw new java.io.IOException("Empty review");
+            return pair;
+        }
+
         void applyHalf(Bitmap image){
             Matrix scale=new Matrix();
             scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);

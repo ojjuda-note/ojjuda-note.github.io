@@ -350,9 +350,13 @@ final class Photo {
                 Bitmap thumb=thumbnail(edited.review);
                 Saved result=new Saved(draft==null?capture.publishCorrected(context,null,edited.jpeg):draft.write(null,edited.jpeg,jpeg,orient,originalDirection),thumb,edited.review,shutter,edited.pairChange,original);
                 if(draft!=null&&capture.galleryUri!=null)result=capture.commitDraft(context,draft,result);
-                if(edited.faceChange)return remember(context,result,jpeg,originalDirection,orient,null,null,null,null,null,0);
+                ReviewGeometry shape=edited.pairChange?new ReviewGeometry(null,pair,null):null;
+                if(edited.faceChange){
+                    shape=pairReview(facePlan,shape,subjects,bounds.outColorSpace,linkedPixels,learned,1);
+                    if(shape==null)return remember(context,result,jpeg,originalDirection,orient,null,null,null,null,null,0);
+                }
                 return remember(context,result,jpeg,originalDirection,orient,filter,curve,fills,gains,
-                        edited.pairChange?new ReviewGeometry(null,pair,null):null,edited.noiseChanged?noise:0);
+                        shape,edited.noiseChanged?noise:0);
             }
             if(protectSource&&(chosen==null||chosen==CameraFilter.ORIGINAL)){
                 if(tone||faceLift)capture.fallback="원본 화질을 유지하려고 보정본을 저장하지 못했어요";
@@ -595,6 +599,17 @@ final class Photo {
         boolean crowded(){return count>2;}
     }
 
+    // Replay only an upright pair on the same source grid. A learned solo
+    // finish or a crop needs its own transform and cannot reuse these points.
+    static ReviewGeometry pairReview(NaturalFaceFinish.Plan plan,ReviewGeometry shape,CaptureSubjects subjects,
+                                     ColorSpace space,boolean linked,ApprovedDetailModel learned,int sample){
+        if(plan==null||plan.pairReplay==null||subjects.crowded()||learned!=null||sample!=1||linked
+                ||!ColorSpace.get(ColorSpace.Named.SRGB).equals(space))return null;
+        if(shape!=null&&(shape.framing!=null||shape.blurMask!=null||shape.body!=null&&!shape.body.isPair()))
+            return null;
+        return new ReviewGeometry(null,shape==null?null:shape.body,null,plan.pairReplay);
+    }
+
     // Never trade sensor resolution or HDR registration for a body edit.
     // Reserve the base, an upright copy, the mesh patch and JPEG buffers.
     static RectF[] nativePairSource(NaturalFaceFinish.Plan plan,CaptureSubjects subjects,
@@ -766,7 +781,10 @@ final class Photo {
             ReviewGeometry shape=geometry!=null||proportions||reducedMask!=null
                     ?new ReviewGeometry(geometry,proportions?body:null,reducedMask):null;
             if(draft!=null&&capture.galleryUri!=null)saved=capture.commitDraft(context,draft,saved);
-            if(faceChange)return remember(context,saved,jpeg,originalDirection,orient,null,null,null,null,null,0);
+            if(faceChange){
+                shape=pairReview(facePlan,shape,subjects,capture.bounds.outColorSpace,capture.source.auxiliaryImage,learned,sample);
+                if(shape==null)return remember(context,saved,jpeg,originalDirection,orient,null,null,null,null,null,0);
+            }
             return remember(context,saved,jpeg,originalDirection,orient,filter,curve,fills,gains,shape,noiseChanged?noise:0);
         }finally{
             if(raw!=null&&raw!=out)raw.recycle();

@@ -10,9 +10,14 @@ final class ReviewGeometry {
     final SubjectStyle.Frame framing;
     final Proportions body;
     final byte[] blurMask;
+    final NaturalFaceFinish.PairReplay finishPair;
     private static final int MASK=128;
 
     ReviewGeometry(SubjectStyle.Frame framing,Proportions body,byte[] blurMask){
+        this(framing,body,blurMask,null);
+    }
+    ReviewGeometry(SubjectStyle.Frame framing,Proportions body,byte[] blurMask,NaturalFaceFinish.PairReplay finishPair){
+        this.finishPair=finishPair;
         this.framing=framing;this.body=body;this.blurMask=blurMask;
     }
     static byte[] mask(Bitmap input){
@@ -63,6 +68,7 @@ final class ReviewGeometry {
     private void finish(Bitmap upright,Portrait[] faces,float[] gains,int pairWidth,int pairHeight){
         for(int i=0;i<faces.length;i++)faces[i].fillShadows(upright,gains[i],framing);
         if(body!=null)body.applyReview(upright,.5f,pairWidth,pairHeight);
+        if(finishPair!=null)finishPair.applyHalf(upright);
     }
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains){
         return preview(toned,sourceWasReflected,faces,gains,0,0);
