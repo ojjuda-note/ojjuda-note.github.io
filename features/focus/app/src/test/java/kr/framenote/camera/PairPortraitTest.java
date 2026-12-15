@@ -771,6 +771,39 @@ public class PairPortraitTest {
         checkRenderedPattern(saved,.298f,.43f);
     }
 
+    private void taperedJoin(){
+        clasp();
+        for(int y=139;y<153;y++){
+            int inset=(153-y)*2;
+            fill(100,y,128-inset,y+1);
+            fill(128+inset,y,156,y+1);
+        }
+        fill(100,153,156,230);
+    }
+
+    @Test public void convergingClothesStayFixedAfterCaptureAndGalleryJpeg()throws Exception{
+        taperedJoin();
+        RectF[] review={faces.get(1).bounds,faces.get(0).bounds};
+        Proportions pair=PairPortrait.plan(image,mask,faces,review,faces,Proportions.BALANCED,this::raised);
+        assertEquals(2,calls);
+        checkCaptureAndGallery(pair,.43f);
+    }
+
+    @Test public void isolatedPixelsOrAReopeningCannotCompleteATaper()throws Exception{
+        for(int mode=0;mode<4;mode++){
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            taperedJoin();
+            if(mode==0)mask.setPixel(127,150,Color.WHITE);
+            if(mode==1)mask.setPixel(127,150,Color.argb(40,255,255,255));
+            if(mode==2)for(int x=120;x<136;x++)mask.setPixel(x,152,Color.TRANSPARENT);
+            if(mode==3)mask.setPixel(128,154,Color.TRANSPARENT);
+            calls=0;
+            assertNull("mode "+mode,plan(this::raised));
+        }
+    }
+
     @Test public void lowerContactCannotHideAnotherArmOrAnUncertainConnection()throws Exception{
         for(int fault=0;fault<8;fault++){
             mask.eraseColor(Color.TRANSPARENT);

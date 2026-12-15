@@ -311,8 +311,24 @@ final class PairPortrait {
         float lowerHip=Math.max(Math.max(left.p[11][0],left.p[12][0]),Math.max(right.p[11][0],right.p[12][0]));
         int end=(int)Math.ceil((lowerHip+.5f*Math.min(a.height(),b.height()))*h);
         if(end>h)return null;
-        for(int y=join;y<end;y++)for(int x=split-overlap;x<split+overlap;x++)
-            if((pixels[y*w+x]>>>24)<155)return null;
+        // The gap can taper towards the hips, but never widen, move to
+        // another side or contain a third component. After closure the
+        // entire strip must remain strong even below the lower hip.
+        int from=split-overlap,to=split+overlap;
+        int previousLeft=from,previousRight=to;
+        for(int y=join;y<end;y++){
+            int row=y*w,x=from,z=to;
+            while(x<to&&(pixels[row+x]>>>24)>=155)x++;
+            if(x==to){
+                previousLeft=to;
+                continue;
+            }
+            while(z>x&&(pixels[row+z-1]>>>24)>=155)z--;
+            if(y>=(int)(hips*h)||x==from||z==to||x>split||z<=split
+                    ||x<previousLeft||z>previousRight||!emptyRow(y,x,z))return null;
+            previousLeft=x;
+            previousRight=z;
+        }
         return combine(a,b,left,right,split,top,bottom,overlap,overlap,0);
     }
 
