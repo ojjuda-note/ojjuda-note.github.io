@@ -1,4 +1,4 @@
-import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261216-yut-taegeuk1';
+import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261216-yut-ai1';
 import {THEMES,drawThemePreview,onThemeArtReady} from './themes.mjs?v=20261216-yut-taegeuk1';
 
 const key='ojjuda.yut.storybook.v1';
