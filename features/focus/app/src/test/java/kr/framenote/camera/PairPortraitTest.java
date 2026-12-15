@@ -278,6 +278,49 @@ public class PairPortraitTest {
             if(y<=76||y>=154||x>=110&&x<=146)assertEquals(0,shift(replay,x/256f,y/256f),0);
     }
 
+    // Wrists remain on their own sides so both forearms are continuous
+    // even when there is a gap between the hands.
+    private float[][] touching(Bitmap crop){
+        float[][] p=raised(crop);
+        if(calls==1)p[10][1]=.49f*256/154;
+        else p[9][1]=(.51f*256-102)/154;
+        return p;
+    }
+
+    @Test public void nearbyWristsNeedAConnectedHandRegion()throws Exception{
+        clasp();
+        // A strong overhead pixel at the split survives, but the wrists
+        // at columns 125 and 130 are on separate foreground components.
+        for(int y=20;y<35;y++)mask.setPixel(127,y,Color.TRANSPARENT);
+        assertNull(plan(this::touching));
+        assertEquals(2,calls);
+        calls=0;
+        // Fingers can arch above the straight wrist-to-wrist segment.
+        fill(124,19,132,22);
+        Proportions edit=plan(this::touching);
+        assertNotNull(edit);
+        checkRenderedPattern(edit);
+    }
+
+    @Test public void disconnectedRaisedForearmCannotUsePartnerOrBackground()throws Exception{
+        for(int col:new int[]{116,140}){
+            calls=0;
+            clasp();
+            for(int y=20;y<35;y++)mask.setPixel(col,y,Color.argb(100,255,255,255));
+            assertNull(plan(this::touching));
+            assertEquals(2,calls);
+        }
+    }
+
+    @Test public void unrelatedBridgeDoesNotConfirmHandsThroughTheTorso()throws Exception{
+        clasp();
+        for(int y=20;y<35;y++)mask.setPixel(127,y,Color.TRANSPARENT);
+        // Below the wrists and above the editable band. A flood of the
+        // entire silhouette could incorrectly join the two hands here.
+        fill(96,68,160,72);
+        assertNull(plan(this::touching));
+    }
+
     @Test public void secondContactAtWaistCancelsOverheadException()throws Exception{
         clasp();
         fill(100,143,156,144);

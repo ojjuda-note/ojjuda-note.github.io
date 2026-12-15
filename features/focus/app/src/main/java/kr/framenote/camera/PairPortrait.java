@@ -199,7 +199,8 @@ final class PairPortrait {
         if(right==null)return null;
         float aspect=width/(float)image.getHeight();
         float[] l=raisedHand(left,a,center,margin,1), r=raisedHand(right,b,center,margin,-1);
-        if(l==null||r==null||distance(l,r,aspect)>Math.min(a.height(),b.height()))return null;
+        float handScale=Math.min(a.height(),b.height());
+        if(l==null||r==null||distance(l,r,aspect)>handScale||!connected(l,r,handScale))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<.10f)return null;
@@ -218,7 +219,7 @@ final class PairPortrait {
         return Math.min(p.p[11][0],p.p[12][0]);
     }
 
-    private static float[] raisedInner(Guide.Pose p,RectF face,float center,float margin,int direction){
+    private float[] raisedInner(Guide.Pose p,RectF face,float center,float margin,int direction){
         float[][] q=p.p;
         for(int j:new int[]{5,6,11,12})if((center-q[j][1])*direction<=margin)return null;
         int inner=(q[5][1]-q[6][1])*direction>0?5:6;
@@ -229,10 +230,45 @@ final class PairPortrait {
         // crop can belong to the partner even inside the usual drift bound.
         // Hands can cross the center, elbows must stay on their own side.
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
-        return wrist;
+        return connected(elbow,wrist,face.height())?wrist:null;
     }
 
-    private static float[] raisedHand(Guide.Pose p,RectF face,float center,float margin,int direction){
+    // A single overhead pixel may be unrelated to either hand. Follow the
+    // original matte locally so curved fingers can meet, but a connection
+    // through a shoulder or the other torso cannot stand in for a clasp.
+    private boolean connected(float[] a,float[] b,float faceHeight){
+        int ax=(int)(a[1]*w),ay=(int)(a[0]*h),bx=(int)(b[1]*w),by=(int)(b[0]*h);
+        if(ax<0||bx<0||ay<0||by<0||ax>=w||bx>=w||ay>=h||by>=h)return false;
+        if((pixels[ay*w+ax]>>>24)<155||(pixels[by*w+bx]>>>24)<155)return false;
+        if(ax==bx&&ay==by)return true;
+        // The inference matte is square even when the source photo is tall.
+        int padX=Math.max(1,(int)Math.ceil(.5f*faceHeight*w*image.getHeight()/image.getWidth()));
+        int padY=Math.max(1,(int)Math.ceil(.5f*faceHeight*h));
+        int x0=Math.max(0,Math.min(ax,bx)-padX),x1=Math.min(w-1,Math.max(ax,bx)+padX);
+        int y0=Math.max(0,Math.min(ay,by)-padY),y1=Math.min(h-1,Math.max(ay,by)+padY);
+        // The empty perimeter stops row wrap and diagonal-only contacts.
+        int stride=x1-x0+3;
+        boolean[] open=new boolean[stride*(y1-y0+3)];
+        for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++)
+            open[(y-y0+1)*stride+x-x0+1]=(pixels[y*w+x]>>>24)>=155;
+        int start=(ay-y0+1)*stride+ax-x0+1,goal=(by-y0+1)*stride+bx-x0+1;
+        int[] queue=new int[open.length],steps={-1,1,-stride,stride};
+        queue[0]=start;
+        open[start]=false;
+        int tail=1;
+        for(int head=0;head<tail;head++){
+            for(int step:steps){
+                int next=queue[head]+step;
+                if(next==goal)return true;
+                if(!open[next])continue;
+                open[next]=false;
+                queue[tail++]=next;
+            }
+        }
+        return false;
+    }
+
+    private float[] raisedHand(Guide.Pose p,RectF face,float center,float margin,int direction){
         float[] wrist=raisedInner(p,face,center,margin,direction);
         if(wrist==null)return null;
         float[][] q=p.p;
