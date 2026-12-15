@@ -120,7 +120,8 @@
 "1796677617":["local-jeonbuk-c2s53-gunsan-anago","local-jeonbuk-c2s53-gunsan-ire-sikdang"],
 "1797109623":["local-gwangju-c2s54-427"],
 "1797195613":["local-gyeongbuk-c2s55-gumi-galbimart","local-gyeongbuk-c2s55-gumi-galmaegi","local-gyeongbuk-c2s55-gumi-gamnamu-baeksuk","local-gyeongbuk-c2s55-gumi-geumo-gohyang","local-gyeongbuk-c2s55-gumi-geumo-hanu","local-gyeongbuk-c2s55-gumi-geumo-sung","local-gyeongbuk-c2s55-gumi-geumsan-halme","local-gyeongbuk-c2s55-gumi-gohyang-bokeo","local-gyeongbuk-c2s55-gumi-gwondaegam","local-gyeongbuk-c2s55-gumi-kkotmareum","local-gyeongbuk-c2s55-gumi-kkotpineun","local-gyeongbuk-c2s55-gumi-nakji","local-gyeongbuk-c2s55-yeongju-bada","local-gyeongbuk-c2s55-yeongju-cheongun","local-gyeongbuk-c2s55-yeongju-jangsu","local-gyeongbuk-c2s55-yeongju-kkuldwaeji"],
-"1797336043":["local-kto-eihwaz-gwangju-82aff923","local-kto-gurume-asan-c9e2a9e6","local-kto-pinscoffee-cheonan-eef9c4e4","local-kto-suksan-mokpo-fd8a0b9c"]}/* registrations */;
+"1797336043":["local-kto-eihwaz-gwangju-82aff923","local-kto-gurume-asan-c9e2a9e6","local-kto-pinscoffee-cheonan-eef9c4e4","local-kto-suksan-mokpo-fd8a0b9c"],
+"1797369245":["local-gyeongnam-c2s56-coffee-pine","local-gyeongnam-c2s56-daejeop","local-gyeongnam-c2s56-daejung","local-gyeongnam-c2s56-doriwon","local-gyeongnam-c2s56-kwae","local-gyeongnam-c2s56-mujin","local-gyeongnam-c2s56-mulmangcho","local-gyeongnam-c2s56-osi","local-gyeongnam-c2s56-samo","local-gyeongnam-c2s56-songi","local-gyeongnam-c2s56-tteun","local-gyeongnam-c2s56-yangban"]}/* registrations */;
   const times = new Map();
   for (const [seconds, ids] of Object.entries(groups)) {
     for (const id of ids) times.set(id, Number(seconds) * 1000);
