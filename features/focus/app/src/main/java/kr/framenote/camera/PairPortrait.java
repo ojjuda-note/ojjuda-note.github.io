@@ -213,6 +213,39 @@ final class PairPortrait {
                 if(right>=required)return split+offset;
             }
         }
+        return interiorDivider(first,end,required,split,pad,offset);
+    }
+
+    // A gap between the three probes can be wide enough even when neither
+    // probe fits. Require strong clothing on both sides, a single clear run
+    // and the SAME clear columns for the entire interval. Never stitch a path
+    // around an arm. As for the outer probes the whole shared strip stays pinned.
+    private int interiorDivider(int first,int end,int required,int split,int pad,int offset){
+        if(offset<=pad+1)return -1;
+        int from=split-offset-pad,to=split+offset+pad;
+        if(from<1||to>=w)return -1;
+        int[] runs=new int[2*offset+1];
+        for(int y=first;y<end;y++){
+            int row=y*w,left=from,right=to;
+            while(left<to&&(pixels[row+left]>>>24)>=155)left++;
+            while(right>left&&(pixels[row+right-1]>>>24)>=155)right--;
+            if(left==from||right==to||right-left<2*pad||left<=split&&right>split){
+                java.util.Arrays.fill(runs,0);
+                continue;
+            }
+            // Exclude a single antialiased pixel at each fabric edge.
+            if((pixels[row+left]>>>24)>35)left++;
+            if((pixels[row+right-1]>>>24)>35)right--;
+            if(right-left<2*pad||!emptyRow(y,left,right)){
+                java.util.Arrays.fill(runs,0);
+                continue;
+            }
+            for(int i=0;i<runs.length;i++){
+                int x=split-offset+i;
+                if(x-pad<left||x+pad>right)runs[i]=0;
+                else if(++runs[i]>=required)return x;
+            }
+        }
         return -1;
     }
 

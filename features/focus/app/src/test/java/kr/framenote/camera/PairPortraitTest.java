@@ -509,6 +509,64 @@ public class PairPortraitTest {
         }
     }
 
+    private void narrowGap(boolean left,int width){
+        clasp();
+        // At 256px the old probes were centered on columns 110, 128 and 146.
+        // The only clear corridor here is between the probes.
+        int first=left?132:124-width;
+        fill(100,70,first,165);
+        fill(first+width,70,156,165);
+    }
+
+    @Test public void aConsistentGapBetweenFixedProbesCanSeparateBothJackets()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            narrowGap(left,14);
+            // One soft edge pixel on each side leaves twelve unambiguous cells.
+            for(int y=70;y<165;y++)for(int x:new int[]{132,145})
+                mask.setPixel(left?x:255-x,y,Color.argb(80,255,255,255));
+            Proportions edit=plan(this::raised);
+            assertNotNull(edit);
+            assertEquals(2,calls);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            edit.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(
+                    new ByteArrayInputStream(bytes.toByteArray())),true);
+            for(int y=0;y<256;y++)for(int x=102;x<=154;x++)
+                assertEquals(0,shift(replay,x/256f,y/256f),0);
+            checkRenderedPattern(replay);
+        }
+    }
+
+    @Test public void aMovingOrObstructedGapCannotAuthorizeTorsoEdits()throws Exception{
+        narrowGap(true,12);
+        for(int alpha:new int[]{36,155,255}){
+            calls=0;
+            mask.setPixel(139,113,Color.argb(alpha,255,255,255));
+            assertNull(plan(this::raised));
+        }
+        mask.setPixel(139,113,Color.TRANSPARENT);
+        // Both halves separately meet the width requirement but no fixed
+        // twelve-column gap spans the editable region.
+        fill(132,113,134,165);
+        for(int y=113;y<165;y++)for(int x=144;x<146;x++)mask.setPixel(x,y,Color.TRANSPARENT);
+        calls=0;
+        assertNull(plan(this::raised));
+    }
+
+    @Test public void aNarrowGapNeverOverridesAnElbowOnTheWrongSide()throws Exception{
+        narrowGap(true,12);
+        assertNull(plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==1)p[8][1]=129/154f;
+            return p;
+        }));
+        assertEquals(1,calls);
+    }
+
     @Test public void offsetGapCannotSwitchSidesOrSkipAnOcclusion()throws Exception{
         clasp();
         fill(100,70,135,165);
