@@ -241,7 +241,12 @@ final class PairPortrait {
         float aspect=width/(float)image.getHeight();
         float[] r=raisedHand(right,b,center,margin,-1);
         float handScale=Math.min(a.height(),b.height());
-        if(r==null||distance(l,r,aspect)>handScale||!connected(l,r,handScale))return null;
+        if(r==null||distance(l,r,aspect)>handScale)return null;
+        // Both overlapping crops can lock onto the same visible wrist.
+        // Require distinct evidence on at least one axis of the original matte,
+        // without imposing a left/right order on crossed hands.
+        if(Math.abs(l[1]-r[1])*w<1&&Math.abs(l[0]-r[0])*h<1)return null;
+        if(!connected(l,r,handScale))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;

@@ -361,6 +361,32 @@ public class PairPortraitTest {
         return p;
     }
 
+    @Test public void overheadCropsCannotClaimTheSameWrist()throws Exception{
+        clasp();
+        // Distinct floating point outputs may still describe one mask sample,
+        // including on opposite sides of a rounding boundary.
+        for(float offset:new float[]{0,.25f,-.25f}){
+            calls=0;
+            assertNull(plan(crop->{
+                float[][] p=raised(crop);
+                boolean left=calls==1;
+                float x=128+(left?offset:-offset);
+                p[left?10:9][1]=(x-(left?0:102))/154f;
+                return p;
+            }));
+            assertEquals(2,calls);
+        }
+        // Distinct hands can cross in x or align vertically.
+        calls=0;
+        assertNotNull(plan(crop->{
+            float[][] p=raised(crop);
+            boolean left=calls==1;
+            p[left?10:9][1]=(left?128:26)/154f;
+            p[left?10:9][0]=(left?24:29)/256f;
+            return p;
+        }));
+    }
+
     @Test public void nearbyWristsNeedAConnectedHandRegion()throws Exception{
         clasp();
         // A strong overhead pixel at the split survives, but the wrists
