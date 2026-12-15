@@ -320,6 +320,8 @@ public class PairPortraitTest {
             for(int alpha:new int[]{0,100}){
                 calls=0;
                 for(int x=start;x<start+80;x++)mask.setPixel(x,62,Color.argb(alpha,255,255,255));
+                // Keep the neck intact outside the shoulder-elbow search.
+                fill(start+37,62,start+43,63);
                 assertNull("arm "+start+" alpha "+alpha,plan(this::touching));
                 assertEquals(start==24?1:2,calls);
             }
@@ -339,6 +341,48 @@ public class PairPortraitTest {
         // entire silhouette could incorrectly join the two hands here.
         fill(96,68,160,72);
         assertNull(plan(this::touching));
+    }
+
+    @Test public void emptySpaceBelowTheCoupleCannotQualifyAsTorsoSeparation()throws Exception{
+        clasp();
+        // Only 25 separated rows between two contacts. More than 10% of
+        // the frame is empty below both figures, but that is not a torso.
+        fill(104,35,152,100);
+        fill(104,125,152,230);
+        assertNull(plan(this::raised));
+        assertEquals(0,calls);
+        // A 26-row candidate permits inference, not an edit across the contact.
+        for(int x=104;x<152;x++)mask.setPixel(x,125,Color.TRANSPARENT);
+        assertNull(plan(this::raised));
+        assertEquals(2,calls);
+    }
+
+    @Test public void offAxisForegroundCannotLinkAnUnrelatedHeadOrHips()throws Exception{
+        for(boolean joined:new boolean[]{false,true}){
+            if(joined)clasp();
+            for(int x:new int[]{64,192})for(int y:new int[]{65,115}){
+                calls=0;
+                // The silhouette remains connected around the hole. Arms,
+                // nose, shoulders and hips are all individually on foreground.
+                for(int col=x-10;col<=x+10;col++)mask.setPixel(col,y,Color.TRANSPARENT);
+                assertNull("gap "+x+","+y,joined?plan(this::raised):plan(this::pose));
+                assertEquals(x==64?1:2,calls);
+                fill(x-10,y,x+11,y+1);
+            }
+        }
+    }
+
+    @Test public void tiltedTorsoFollowsHipMidpointInsteadOfVerticalFaceLine()throws Exception{
+        PairPortrait.Joints tilted=crop->{
+            float[][] points=pose(crop);
+            points[11][1]+=.08f;
+            points[12][1]+=.08f;
+            return points;
+        };
+        for(int x:new int[]{64,192})mask.setPixel(x,130,Color.TRANSPARENT);
+        assertNotNull(plan(tilted));
+        for(int x=70;x<=72;x++)mask.setPixel(x,130,Color.TRANSPARENT);
+        assertNull(plan(tilted));
     }
 
     @Test public void secondContactAtWaistCancelsOverheadException()throws Exception{

@@ -18,7 +18,7 @@ final class PairPortrait {
     private static final float ARM_LIMIT=1.32f;
     // Torso-normalized fences from the same unpaired study, not shape targets.
     private static final float NARROW_SPAN=.42f, RETRY_ARM_LIMIT=.77f, SIDE_LIMIT=1.20f;
-    private static final float MIN_SCORE=.43f;
+    private static final float MIN_SCORE=.43f, MIN_TORSO_HEIGHT=.10f;
 
     private final Bitmap image;
     private final int profile,w,h;
@@ -181,6 +181,22 @@ final class PairPortrait {
         return true;
     }
 
+    private boolean separatedRow(int y,int split,int pad){
+        return emptyRow(y,split-pad,split+pad)
+                &&!emptyRow(y,0,split-pad)&&!emptyRow(y,split+pad,w);
+    }
+
+    // Reject impossible pairs before running either pose model. A clear
+    // strip below both people cannot provide a usable torso interval.
+    private boolean hasTorsoRoom(float chin,int split,int pad){
+        int required=(int)Math.ceil(MIN_TORSO_HEIGHT*h),run=0;
+        for(int y=(int)(chin*h);y<h;y++){
+            run=separatedRow(y,split,pad)?run+1:0;
+            if(run>=required)return true;
+        }
+        return false;
+    }
+
     private Proportions raisedPair(RectF a,RectF b,int required)throws Exception{
         float center=(a.right+b.left)*.5f, margin=(b.left-a.right)*.25f;
         int split=Math.round(center*w),pad=(required+1)/2;
@@ -189,7 +205,7 @@ final class PairPortrait {
         for(int y=0;y<Math.min(a.centerY(),b.centerY())*h;y++){
             if((pixels[y*w+split]>>>24)>=155){overhead=true;break;}
         }
-        if(!overhead)return null;
+        if(!overhead||!hasTorsoRoom(Math.max(a.bottom,b.bottom),split,pad))return null;
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
@@ -206,10 +222,10 @@ final class PairPortrait {
         if(r==null||distance(l,r,aspect)>handScale||!connected(l,r,handScale))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
-        if(bottom-top<.10f)return null;
+        if(bottom-top<MIN_TORSO_HEIGHT)return null;
         // A second bridge, even a single pixel in the editable band, vetoes both edits.
         for(int y=(int)(top*h);y<Math.ceil(bottom*h);y++){
-            for(int x=split-pad;x<split+pad;x++)if((pixels[y*w+x]>>>24)>35)return null;
+            if(!separatedRow(y,split,pad))return null;
         }
         return combine(a,b,left,right,split,top,bottom,(int)Math.ceil(margin*w));
     }
@@ -455,14 +471,19 @@ final class PairPortrait {
         return p;
     }
 
-    private static boolean alignedTorso(Guide.Pose p,RectF box,float aspect,float span){
+    private boolean alignedTorso(Guide.Pose p,RectF box,float aspect,float span){
         if(Math.abs(p.mean(1,5,6)-box.centerX())*aspect>.5f*span)return false;
         float[][] q=p.p;
         // Shoulders and hips must agree on left/right even when the photo is mirrored.
         if((q[5][1]-q[6][1])*(q[11][1]-q[12][1])<=0
                 ||q[11][0]<=q[5][0]||q[12][0]<=q[6][0])return false;
         float a=distance(q[5],q[11],aspect), b=distance(q[6],q[12],aspect);
-        return Math.max(a,b)<=SIDE_LIMIT*Math.min(a,b);
+        if(Math.max(a,b)>SIDE_LIMIT*Math.min(a,b))return false;
+        // A sleeve can connect unrelated landmarks around a missing neck
+        // or waist. Check the body axis in the original, unscaled matte.
+        float[] shoulders={p.mean(0,5,6),p.mean(1,5,6)};
+        float[] hips={p.mean(0,11,12),p.mean(1,11,12)};
+        return onForeground(q[0],shoulders)&&onForeground(shoulders,hips);
     }
 
     private static boolean armsWithin(Guide.Pose p,float aspect,float limit){
@@ -616,7 +637,7 @@ final class PairPortrait {
         int recovered=recoveredWrist[from==0?0:1];
         for(int wrist=9;wrist<=10;wrist++)if(wrist==recovered||p.p[wrist][2]<MIN_SCORE){
             bottom=Math.min(bottom,p.p[wrist-2][0]-drift[wrist-9]-.15f*box.height());
-            if(bottom-top<.10f)return null;
+            if(bottom-top<MIN_TORSO_HEIGHT)return null;
         }
         int[] isolated=new int[w*h];
         for(int row=0;row<h;row++){
