@@ -272,7 +272,7 @@ final class Photo {
             try{
                 int finishStyle=capture.recipe!=null?capture.recipe.faceStyle:CommunityLearning.preferences(context).getInt("faceFinishStyle",NaturalFaceFinish.AUTO);
                 boolean portraitExpected=selfieFace||fills!=null&&fills.length>0||id>=0&&id<=GroupSelfie.MODE;
-                NaturalFaceFinish.Plan found=NaturalFaceFinish.detect(original,finishStyle,portraitExpected);
+                NaturalFaceFinish.Plan found=NaturalFaceFinish.detect(original,finishStyle,portraitExpected,previewPeople);
                 if(found.hasFaces())facePlan=found;
             }catch(RuntimeException|OutOfMemoryError unavailable){android.util.Log.w("OjjudaFocus","Still face analysis unavailable",unavailable);}
         }

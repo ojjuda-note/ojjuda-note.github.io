@@ -121,6 +121,7 @@ def isolate(work):
         + section(finish, 'static final int AUTO=', 'private static final FaceDetectorOptions')
         + section(finish, 'static final class Features', 'private static PointF[] landmark')
         + section(finish, 'static final class Plan', 'static Plan detect(')
+        + section(finish, 'interface LiftedScan', 'private static Features refine(')
         + section(finish, 'private static int luma(', '\n}') + '\n}\n', encoding='utf-8')
     (work / 'FaceDependencies.java').write_text(
         f'package {PACKAGE}; import android.graphics.Bitmap;\n'

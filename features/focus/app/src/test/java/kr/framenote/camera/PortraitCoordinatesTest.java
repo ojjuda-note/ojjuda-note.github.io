@@ -14,6 +14,56 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void dimPairRecoversOnlyASeparateMeasuredPartnerWithoutRelightingThePhoto()throws Exception{
+        Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
+        try{
+            int dark=0xff40362e;
+            b.eraseColor(dark);
+            NaturalFaceFinish.Features first=cheekPair(new RectF(20,30,120,170),true);
+            NaturalFaceFinish.Features same=cheekPair(new RectF(23,30,123,170),true);
+            NaturalFaceFinish.Features second=cheekPair(new RectF(200,30,300,170),true);
+            for(boolean reversed:new boolean[]{false,true}){
+                java.util.List<NaturalFaceFinish.Features> faces=new java.util.ArrayList<>();
+                faces.add(first);
+                Bitmap[] seen={null};
+                NaturalFaceFinish.retryDim(b,faces,2,lifted->{
+                    assertNull(seen[0]);seen[0]=lifted;
+                    assertTrue(Color.red(lifted.getPixel(10,10))>Color.red(dark));
+                    return reversed?Arrays.asList(second,same):Arrays.asList(same,second);
+                });
+                assertTrue(seen[0].isRecycled());
+                assertEquals(dark,b.getPixel(10,10));
+                assertEquals(Arrays.asList(first,second),faces);
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(320,400,faces);
+                Photo.CaptureSubjects group=Photo.captureSubjects(false,2,plan,null);
+                Portrait[] lights=Photo.captureFills(plan,b,null,group);
+                assertEquals(2,lights.length);
+                assertEquals(70/320f,lights[0].x,.001f);
+                assertEquals(250/320f,lights[1].x,.001f);
+                NaturalFaceFinish.retryDim(b,faces,2,unused->{throw new AssertionError();});
+            }
+            java.util.List<NaturalFaceFinish.Features> one=new java.util.ArrayList<>();
+            one.add(first);
+            for(java.util.List<NaturalFaceFinish.Features> result:Arrays.asList(
+                    Arrays.asList(same),Arrays.asList(second,second),Arrays.asList(same,first),
+                    Arrays.asList(same,cheekPair(second.bounds,false)),
+                    Arrays.asList(same,cheekPair(new RectF(121,30,221,170),true)),
+                    Arrays.asList(same,second,first))){
+                NaturalFaceFinish.retryDim(b,one,2,lifted->result);
+                assertEquals(Arrays.asList(first),one);
+            }
+            NaturalFaceFinish.retryDim(b,one,2,lifted->{throw new OutOfMemoryError("injected");});
+            assertSame(first,one.get(0));
+            for(int n:new int[]{0,1,3})
+                NaturalFaceFinish.retryDim(b,one,n,unused->{throw new AssertionError();});
+            java.util.List<NaturalFaceFinish.Features> empty=new java.util.ArrayList<>();
+            NaturalFaceFinish.retryDim(b,empty,0,lifted->Arrays.asList(first));
+            assertEquals(one,empty);
+            b.eraseColor(0xffe3dace);
+            NaturalFaceFinish.retryDim(b,one,2,unused->{throw new AssertionError();});
+        }finally{b.recycle();}
+    }
+
     @Test public void groupCountsSurviveWithoutAMatchingPresetOrFill(){
         Portrait[] oneLight={new Portrait(.3f,.5f,.18f,.8f,true)};
         NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(320,400,Arrays.asList(

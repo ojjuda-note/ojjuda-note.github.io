@@ -166,6 +166,9 @@ final class NaturalFaceFinish {
     static Plan detect(Bitmap image){return detect(image,AUTO);}
     static Plan detect(Bitmap image,int style){return detect(image,style,false);}
     static Plan detect(Bitmap image,int style,boolean portraitExpected){
+        return detect(image,style,portraitExpected,0);
+    }
+    static Plan detect(Bitmap image,int style,boolean portraitExpected,int previewPeople){
         int w=image.getWidth(),h=image.getHeight();
         List<Features> faces=new ArrayList<>();
         if(Math.min(w,h)<32||Looper.myLooper()==Looper.getMainLooper())return new Plan(w,h,faces,style);
@@ -173,18 +176,16 @@ final class NaturalFaceFinish {
         Bitmap small=scale==1?image:Bitmap.createScaledBitmap(image,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);
         try(FaceDetector search=FaceDetection.getClient(GROUP)){
             List<Face> found=Tasks.await(search.process(InputImage.fromBitmap(small,0)));
-            if(found.isEmpty()&&dim(small)){
-                // Only the detection input is lifted. The photograph keeps its original exposure.
-                Bitmap lifted=Bitmap.createBitmap(small.getWidth(),small.getHeight(),Bitmap.Config.ARGB_8888);
-                try{
-                    Paint paint=new Paint();paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
-                            new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
-                    new Canvas(lifted).drawBitmap(small,0,0,paint);
-                    found=Tasks.await(search.process(InputImage.fromBitmap(lifted,0)));
-                }finally{lifted.recycle();}
-            }
             Matrix restore=new Matrix();restore.setScale(w/(float)small.getWidth(),h/(float)small.getHeight());
             addFaces(faces,found,restore);
+            if(found.isEmpty()||(previewPeople==2&&found.size()==1&&faces.size()==1)){
+                retryDim(small,faces,previewPeople,lifted->{
+                    List<Features> result=new ArrayList<>();
+                    List<Face> retry=Tasks.await(search.process(InputImage.fromBitmap(lifted,0)));
+                    if(faces.isEmpty()||retry.size()==2)addFaces(result,retry,restore);
+                    return result;
+                });
+            }
             if(faces.isEmpty()&&portraitExpected&&Math.min(small.getWidth(),small.getHeight())>=180){
                 // A soft or distant person can disappear in a whole-frame detector resize.
                 // Retry overlapping left/right windows only for a likely portrait.
@@ -213,6 +214,36 @@ final class NaturalFaceFinish {
             if(!duplicate)faces.add(candidate);
         }
     }
+    interface LiftedScan { List<Features> detect(Bitmap lifted)throws Exception; }
+
+    // One extra pass only when a fresh pair lost a face, or the initial scan was empty.
+    // Keep the original measurements. The lifted bitmap is never used to render the photo.
+    static void retryDim(Bitmap small,List<Features> faces,int previewPeople,LiftedScan scan)throws Exception{
+        if(!faces.isEmpty()&&(previewPeople!=2||faces.size()!=1))return;
+        if(!dim(small))return;
+        Bitmap lifted=null;
+        try{
+            lifted=Bitmap.createBitmap(small.getWidth(),small.getHeight(),Bitmap.Config.ARGB_8888);
+            Paint paint=new Paint();paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
+                    new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
+            new Canvas(lifted).drawBitmap(small,0,0,paint);
+            List<Features> retry=scan.detect(lifted);
+            if(faces.isEmpty()){faces.addAll(retry);return;}
+            if(retry.size()!=2)return;
+            RectF known=faces.get(0).bounds;
+            Features a=retry.get(0),b=retry.get(1);
+            Features match=overlap(known,a.bounds)>.52f?a:b;
+            Features partner=match==a?b:a;
+            RectF next=partner.bounds;
+            if(overlap(known,match.bounds)>.52f&&Portrait.hasFillMarks(partner)
+                    &&(next.right<Math.min(known.left,match.bounds.left)
+                    ||next.left>Math.max(known.right,match.bounds.right)))faces.add(partner);
+        }catch(OutOfMemoryError unavailable){
+            // Preserve the first detection if the optional second pass cannot fit.
+            if(faces.isEmpty())throw unavailable;
+        }finally{if(lifted!=null)lifted.recycle();}
+    }
+
     private static boolean dim(Bitmap small){
         int sum=0;
         for(int y=0;y<8;y++)for(int x=0;x<8;x++)sum+=luma(small.getPixel((2*x+1)*small.getWidth()/16,(2*y+1)*small.getHeight()/16));

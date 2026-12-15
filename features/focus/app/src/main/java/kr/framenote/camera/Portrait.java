@@ -136,10 +136,8 @@ final class Portrait {
         List<GroupSelfie.Face> faces=new ArrayList<>();
         int w=review.getWidth(),h=review.getHeight();
         for(NaturalFaceFinish.Features f:plan.faces){
-            boolean eyesAndNose=f.leftEye.length>0&&f.rightEye.length>0&&f.nose.length>0
-                    &&pairedMarks(f.bounds,f.leftEye[0],f.rightEye[0])&&f.bounds.contains(f.nose[0].x,f.nose[0].y);
             // An obscured face is still a boundary for its neighbor's fill.
-            boolean measured=eyesAndNose||pairedMarks(f.bounds,f.leftCheek,f.rightCheek);
+            boolean measured=hasFillMarks(f);
             RectF b=new RectF(f.bounds.left/w,f.bounds.top/h,f.bounds.right/w,f.bounds.bottom/h);
             if(!b.intersect(0,0,1,1)||b.width()*w<20||b.height()*h<24)continue;
             GroupSelfie.Face face=new GroupSelfie.Face(b,1f);
@@ -174,6 +172,12 @@ final class Portrait {
             }
         }
         return result;
+    }
+
+    static boolean hasFillMarks(NaturalFaceFinish.Features f){
+        boolean eyesAndNose=f.leftEye.length>0&&f.rightEye.length>0&&f.nose.length>0
+                &&pairedMarks(f.bounds,f.leftEye[0],f.rightEye[0])&&f.bounds.contains(f.nose[0].x,f.nose[0].y);
+        return eyesAndNose||pairedMarks(f.bounds,f.leftCheek,f.rightCheek);
     }
 
     private static boolean pairedMarks(RectF bounds,PointF a,PointF b){
