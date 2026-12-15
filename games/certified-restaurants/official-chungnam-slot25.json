@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-25",
-  "sourceName": "한국관광공사 지정 향토음식점 · 아산시 문화관광 · 충청남도 공식 충남관광 음식점·백년가게 목록 · KBS 공식 방송정보",
+  "updatedAt": "2026-12-15",
+  "sourceName": "한국관광공사 지정 향토음식점 · 아산시 문화관광 · 충청남도 공식 충남관광 음식점·백년가게 목록 · KBS 공식 방송정보 · 한국관광공사 공식 관광 음식점 소개",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ed39ae46-8ed5-4ae1-8d36-8fc2be1adbdc",
     "https://tour.asan.go.kr/tour/develop/m_food/",
@@ -12,11 +12,14 @@
     "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/list.do?pageIndex=43",
     "https://tour.chungnam.go.kr/kor/sub02_01_01.do?category=04",
     "https://qbh.purpleo.kr/article/230250",
-    "https://iaudience.kbs.co.kr/broadcast/11409"
+    "https://iaudience.kbs.co.kr/broadcast/11409",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=eef9c4e4-ce53-480d-8b40-a4e3da74c372",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e2a9e6-7c7e-4543-a8a8-4e0317dd7f1d",
+    "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=a94911b6-fd3a-4f20-8cc8-fb7d4df7c17b"
   ],
-  "sourceScope": "2026-11-06 기존 천안·아산 5곳 보존. 2026-11-10 충남관광 공식 식당 상세 5곳(천안2·아산3)과 백년가게로 표시된 아산2곳을 추가. 상호·현 게시 주소만 수록. 먹거리순대 1곳은 정확한 상호·주소에 수치좌표가 붙은 공개자료와 공식 관광목록 대조 보강. 이 명단은 충남 전체 명단이나 블루리본 정규 선정 명단이 아님. 2026-11-25 KBS 2625회(2026-10-16) 상호·주소 재대조. 방송 출연은 선정·현재 영업과 구분.",
+  "sourceScope": "2026-11-06 기존 천안·아산 5곳 보존. 2026-11-10 충남관광 공식 식당 상세 5곳(천안2·아산3)과 백년가게로 표시된 아산2곳을 추가. 상호·현 게시 주소만 수록. 먹거리순대 1곳은 정확한 상호·주소에 수치좌표가 붙은 공개자료와 공식 관광목록 대조 보강. 이 명단은 충남 전체 명단이나 블루리본 정규 선정 명단이 아님. 2026-11-25 KBS 2625회(2026-10-16) 상호·주소 재대조. 방송 출연은 선정·현재 영업과 구분. 2026-12-15 사용자 제공 후보 중 핀스커피·구루미 2곳의 한국관광공사 공식 소개와 주소 대조 추가. 영업시간·가격·예약·계절 장식은 단정하지 않음.",
   "verificationLimit": "공식 음식점 수록은 엄격한 인증/선정과 구분. [백년가게] 표기는 출처의 안내 이력일 뿐 지정연도·현 지정 상태·현재 영업 상태 확인으로 확장하지 않음. 아산시 관광 자체 사이트 직접 접근 제한에 우회 없음. 한국관광공사·블루리본의 신규 정규 등급을 추측하지 않음.",
-  "coordinatePolicy": "먹거리순대 한 곳만 동일 상호·지점·도로명·건물번호를 공공 관광 공개 목록 및 수치좌표 공개자료로 교차 확인해 위치 보강. 나머지 식당은 정확히 일치하는 공개 수치좌표가 없어 null 유지. 좌표를 추정·지오코딩하거나 회원 개인 위치를 조회하지 않음.",
+  "coordinatePolicy": "먹거리순대 한 곳만 동일 상호·지점·도로명·건물번호를 공공 관광 공개 목록 및 수치좌표 공개자료로 교차 확인해 위치 보강. 나머지 식당은 정확히 일치하는 공개 수치좌표가 없어 null 유지. 좌표를 추정·지오코딩하거나 회원 개인 위치를 조회하지 않음. 2026-12-15 추가 2곳도 수치 좌표가 검증되지 않아 null 유지.",
   "completeRegionalCollection": false,
   "restaurants": [
     {
@@ -393,6 +396,70 @@
       ],
       "addressSourceUrl": "https://tour.chungnam.go.kr/prog/rst/kor/sub02_03_02/list.do?pageIndex=43",
       "addressSourceCheckedAt": "2026-11-10"
+    },
+    {
+      "id": "local-kto-pinscoffee-cheonan-eef9c4e4",
+      "name": "핀스커피",
+      "category": "디저트",
+      "region": "충남",
+      "district": "천안시 동남구",
+      "address": "충청남도 천안시 동남구 해솔1길 27-29",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=eef9c4e4-ce53-480d-8b40-a4e3da74c372",
+          "sourceName": "한국관광공사 공식 관광정보",
+          "verifiedAt": "2026-12-15",
+          "status": "official_restaurant_listing",
+          "selectionCriteria": "공식 관광 소개 수록 사실이며 미쉐린·블루리본 선정 및 현재 영업 여부와는 별개입니다.",
+          "sourceRegisteredAt": "2022-11-24",
+          "sourceRegistrationUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=eef9c4e4-ce53-480d-8b40-a4e3da74c372",
+          "sourceAsOf": "2025-08-20",
+          "sourceDateType": "official-page-last-modified"
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=eef9c4e4-ce53-480d-8b40-a4e3da74c372",
+      "addressSourceCheckedAt": "2026-12-15",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-gurume-asan-c9e2a9e6",
+      "name": "구루미",
+      "category": "디저트",
+      "region": "충남",
+      "district": "아산시",
+      "address": "충청남도 아산시 탕정면 삼성로 520-11",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "수제 디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c9e2a9e6-7c7e-4543-a8a8-4e0317dd7f1d",
+          "sourceName": "한국관광공사 공식 관광정보",
+          "verifiedAt": "2026-12-15",
+          "status": "official_restaurant_listing",
+          "selectionCriteria": "공식 관광 소개 수록 사실이며 미쉐린·블루리본 선정 및 현재 영업 여부와는 별개입니다."
+        }
+      ],
+      "addressSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=a94911b6-fd3a-4f20-8cc8-fb7d4df7c17b",
+      "addressSourceCheckedAt": "2026-12-15",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "coordinateEvidence": [
