@@ -81,6 +81,26 @@ public class PortraitComplexionTest {
         }
     }
 
+    @Test public void lightPropagationAcrossStoredRowsIsMirrorSymmetric(){
+        int w=97,h=127;
+        Bitmap a=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try{
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                int level=(x/9+3*(y/11))%6;
+                int pixel=SKIN+level*0x010101;
+                if(x>28&&x<38&&y>75&&y<90)pixel=LINE;
+                a.setPixel(x,y,pixel);
+                b.setPixel(w-1-x,y,pixel);
+            }
+            RectF face=new RectF(0,0,w,h);
+            assertTrue(PortraitComplexion.apply(a,face,null,null,0,1,1));
+            assertTrue(PortraitComplexion.apply(b,face,null,null,0,1,1));
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+                assertEquals(a.getPixel(x,y),b.getPixel(w-1-x,y));
+        }finally{a.recycle();b.recycle();}
+    }
+
     @Test public void broadFlatFacesDoNotAcquireTwoLevelBands(){
         for(int size:new int[]{96,128,160,256}){
             Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);

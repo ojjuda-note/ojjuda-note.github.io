@@ -296,9 +296,27 @@ final class PortraitComplexion {
                 int level=Math.max(0,Math.min(MAX,lift*UNIT));
                 fill[slot][x]=(byte)level;
             }
+            // Settle incoming caps and both directions of this row first.
+            // Edge costs are positive: reversing along a row cannot improve a
+            // cap. Only decreases going back to prior rows need the work list.
+            byte[] current=fill[slot];
+            int prev=(y+depth-1)%depth;
             for(int x=0;x<width;x++){
-                if(x>0)join(x,y,x-1,y);
-                if(y>0)join(x,y,x,y-1);
+                int value=current[x];
+                if(y>0&&value>fill[prev][x]+1)
+                    value=Math.min(value,fill[prev][x]+cost(prev,x,slot,x));
+                if(x>0&&value>current[x-1]+1)
+                    value=Math.min(value,current[x-1]+cost(slot,x-1,slot,x));
+                current[x]=(byte)value;
+            }
+            for(int x=width-2;x>=0;x--){
+                if(current[x]>current[x+1]+1)
+                    current[x]=(byte)Math.min(current[x],current[x+1]+cost(slot,x+1,slot,x));
+            }
+            if(y==0)return;
+            for(int x=0;x<width;x++){
+                if(fill[prev][x]<=current[x]+1)continue;
+                limit(x,y,x,y-1,current[x]);
                 while(size>0){
                     int pos=positions[--size],cap=caps[size],i=pos%width,j=pos/width;
                     if(fill[j%depth][i]<=cap)continue;
@@ -311,23 +329,21 @@ final class PortraitComplexion {
             }
         }
 
-        private void join(int x,int y,int u,int v){
-            int a=fill[y%depth][x],b=fill[v%depth][u];
-            if(a>b+1)limit(u,v,x,y,b);
-            if(b>a+1)limit(x,y,u,v,a);
-        }
-
         // The darker side may approach the brighter side but must not
         // overtake it. Also bound contrast gain on the brighter side.
         // For equal light, allow the original face mask to fade naturally.
+        private int cost(int a,int x,int b,int u){
+            int gap=(lightness[a][x]&255)-(lightness[b][u]&255);
+            int delta=gap==0?Math.min(flatLimit,envelope[b][u]-envelope[a][x]):
+                    (gap<0?-gap:gap-1)*UNIT;
+            return Math.max(1,delta);
+        }
+
         private void limit(int x,int y,int u,int v,int level){
             int a=y%depth,b=v%depth;
             int next=fill[b][u];
             if(next<=level+1)return;
-            int gap=(lightness[a][x]&255)-(lightness[b][u]&255);
-            int delta=gap==0?Math.min(flatLimit,envelope[b][u]-envelope[a][x]):
-                    (gap<0?-gap:gap-1)*UNIT;
-            int cap=level+Math.max(1,delta);
+            int cap=level+cost(a,x,b,u);
             if(next>cap){
                 positions[size]=v*width+u;
                 caps[size++]=cap;
