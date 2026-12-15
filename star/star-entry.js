@@ -1,6 +1,6 @@
 import {eq,wrap} from './astro.js';
 import {constellationOf,starId,unpackTile} from './deep-sky.js';
-import {coordinates} from './sky-location.js?v=20261214-retry2';
+import {coordinates} from './sky-location.js?v=20261216-sky1';
 
 export function starLink(star,path){
  const params=new URLSearchParams({star:star.hip});

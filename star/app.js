@@ -1,20 +1,20 @@
-import {bindLocationButton} from './location-access.js?v=20261214-retry2';
+import {bindLocationButton} from './location-access.js?v=20261216-sky1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261214-retry2';
-import {observerPlace,positionOf} from './sky-location.js?v=20261214-retry2';
-import {readStar,starLink} from './star-entry.js?v=20261214-retry2';
+import {photoViewer} from './photos.js?v=20261216-sky1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261216-sky1';
+import {readStar,starLink} from './star-entry.js?v=20261216-sky1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js?v=20261214-retry2';
+import {groundBanners} from './ground-banners.js?v=20261216-sky1';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
@@ -197,8 +197,8 @@ const riseFormat=new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',
 function signedAngle(value){
  const n=Math.abs(value).toFixed(1);return (value<0?'−':'')+n+'°';
 }
-function planetStatus(visibleInSky){
- return visibleInSky?'지평선 위':'지금 출장중';
+function planetStatus(visibleInSky,alt){
+ return visibleInSky?'지평선 위':alt>0?'지형에 가려짐':'지평선 아래';
 }
 function moonTarget(){
  const local=light.moon.local;
@@ -217,7 +217,7 @@ function lunarStatus(){
   lunarRise={lat:loc.lat,lon:loc.lon,from:lastSky,until:rise?.getTime()??lastSky+86400000,
    text:rise?'다음에 뜨는 시각 '+riseFormat.format(rise):''};
  }
- return {az,alt,visible:false,label:planetStatus(false),rise:lunarRise.text};
+ return {az,alt,visible:false,label:planetStatus(false,alt),rise:lunarRise.text};
 }
 function planetList(){
  const list=$('planetList');
@@ -250,7 +250,7 @@ function planetList(){
   button.setAttribute('aria-pressed',String(shownObject?.id===p.id));
   const visibleInSky=aboveTerrain(p.local);
   const line=button.querySelector('small');line.className=visibleInSky?'up':'';
-  line.textContent=(p===best?'지금 추천 · ':'')+planetStatus(visibleInSky)+' · '+dir(p.az)+' '+signedAngle(p.alt);
+  line.textContent=(p===best?'지금 추천 · ':'')+planetStatus(visibleInSky,p.alt)+' · '+dir(p.az)+' '+signedAngle(p.alt);
  }
 }
 function updateRise(now){
@@ -258,13 +258,13 @@ function updateRise(now){
 }
 function showPlanetInfo(p){
  const away=!aboveTerrain(p.local);
- $('awayBody').textContent=p.name;$('awaySign').hidden=!away;$('storyLink').hidden=true;$('relatedStory').hidden=true;
+ $('awayBody').textContent=p.name;$('awaySign').hidden=!away||p.alt>0;$('storyLink').hidden=true;$('relatedStory').hidden=true;
  $('objectName').textContent=p.name;
- let status=planetStatus(!away);
+ let status=planetStatus(!away,p.alt);
  let story=p.alt<0&&upcomingRise?'다음에 뜨는 시각 '+riseFormat.format(upcomingRise):'';
  if(p.id==='Moon'){
   const moon=lunarStatus();
-  status=moon.visible?'지평선 위':p.alt<=0?'지평선 아래':'지형에 가려짐';
+  status=planetStatus(moon.visible,p.alt);
   story=moon.rise;$('awaySign').hidden=p.alt>0;
  }
  $('objectDetails').textContent=status+' · '+bearing(p.az)+' · 고도 '+signedAngle(p.alt);
