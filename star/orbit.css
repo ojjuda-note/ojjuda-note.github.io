@@ -332,3 +332,14 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 
 /* Status text must leave the map controls usable during network failures. */
 #toast[role="status"] {pointer-events:none;top:calc(140px + env(safe-area-inset-top))}
+
+/* Leave room for the altitude marker and the open detail panel. */
+@media(max-height:720px) {
+  .away-sign {display:none}
+}
+@media(max-width:360px) {
+  .explore-nav a {white-space:nowrap;padding-inline:4px}
+  .explore-nav a svg {display:none}
+  .explore-nav .star-styles label span {padding-inline:4px}
+}
+.planet-copy small {word-break:keep-all;overflow-wrap:anywhere}
