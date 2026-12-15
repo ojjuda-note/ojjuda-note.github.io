@@ -1,6 +1,13 @@
 {
   "sourceCheckedAt": "2026-12-16",
   "restaurants": {
+    "local-gyeongnam-c2s56-daejeop": {"name":"대접방앗간","location":"경상남도 창녕군 이방면 이방로 637","album":"4102940"},
+    "local-gyeongnam-c2s56-daejung": {"name":"대중분식당","location":"경상남도 창녕군 창녕읍 창녕대로 27","album":"2853854"},
+    "local-gyeongnam-c2s56-samo": {"name":"삼오식당 창녕본점","location":"경상남도 창녕군 창녕읍 창녕시장길 90","album":"2853831"},
+    "local-gyeongnam-c2s56-osi": {"name":"오시우연","location":"경상남도 창녕군 영산면 연지길 26-6","album":"2842124"},
+    "local-gyeongnam-c2s56-mulmangcho": {"name":"물망초횟집","location":"경상남도 창녕군 남지강변길 112","album":"2842102"},
+    "local-gyeongnam-c2s56-yangban": {"name":"양반청국장","location":"경상남도 창녕군 창녕읍 화왕산로 64","album":"2875915"},
+    "local-gyeongnam-c2s56-doriwon": {"name":"도리원","location":"경상남도 창녕군 영산면 온천로 103-25","album":"134557"},
     "3rd-samgyetang": {"name":"3대 삼계장인","location":"서울 서초구 반포대로28길 56-3","album":"2855762"},
     "alla-prima": {"name":"알라 프리마","location":"서울 강남구 학동로17길 13","album":"2870803"},
     "base-is-nice": {"name":"베이스 이즈 나이스","location":"서울 마포구 도화2길 20","album":"2931861"},
@@ -740,6 +747,13 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "134557": [{"file":"86/1892886_image2_1.jpg","title":"경남_창녕_도리원01","type":3,"preview":true},{"file":"88/1892888_image2_1.jpg","title":"경남_창녕_도리원03","type":3,"preview":true},{"file":"90/1892890_image2_1.jpg","title":"경남_창녕_도리원05","type":3,"preview":true},{"file":"91/1892891_image2_1.jpg","title":"경남_창녕_도리원06","type":3,"preview":true}],
+    "2842102": [{"file":"92/2842092_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_음식_01","type":3,"preview":true},{"file":"93/2842093_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_음식_02","type":3,"preview":true},{"file":"90/2842090_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_실내_01","type":3,"preview":true},{"file":"91/2842091_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_실내_03","type":3,"preview":true}],
+    "2842124": [{"file":"78/4163278_image2_1.jpg","title":"창녕_오시우연 (1).jpg","type":3,"preview":true},{"file":"80/4163280_image2_1.jpg","title":"창녕_오시우연 (3).jpg","type":3,"preview":true},{"file":"81/4163281_image2_1.jpg","title":"창녕_오시우연 (4).jpg","type":3,"preview":true},{"file":"82/4163282_image2_1.jpg","title":"창녕_오시우연 (5).jpg","type":3,"preview":true},{"file":"83/4163283_image2_1.jpg","title":"창녕_오시우연 (6).jpg","type":3,"preview":true}],
+    "2853831": [{"file":"61/4163261_image2_1.jpg","title":"창녕_삼오식당 창녕본점 (1).jpg","type":3,"preview":true},{"file":"62/4163262_image2_1.jpg","title":"창녕_삼오식당 창녕본점 (2).jpg","type":3,"preview":true},{"file":"63/4163263_image2_1.jpg","title":"창녕_삼오식당 창녕본점 (3).jpg","type":3,"preview":true},{"file":"64/4163264_image2_1.jpg","title":"창녕_삼오식당 창녕본점 (4).jpg","type":3,"preview":true}],
+    "2853854": [{"file":"46/4163246_image2_1.jpg","title":"창녕_대중분식당 (2).jpg","type":3,"preview":true},{"file":"47/4163247_image2_1.jpg","title":"창녕_대중분식당 (3).jpg","type":3,"preview":true},{"file":"48/4163248_image2_1.jpg","title":"창녕_대중분식당 (4).jpg","type":3,"preview":true},{"file":"49/4163249_image2_1.jpg","title":"창녕_대중분식당 (5).jpg","type":3,"preview":true}],
+    "2875915": [{"file":"04/4163204_image2_1.jpg","title":"창녕_양반청국장 (1).jpg","type":3,"preview":true},{"file":"05/4163205_image2_1.jpg","title":"창녕_양반청국장 (2).jpg","type":3,"preview":true},{"file":"06/4163206_image2_1.jpg","title":"창녕_양반청국장 (3).jpg","type":3,"preview":true},{"file":"08/4163208_image2_1.jpg","title":"창녕_양반청국장 (5).jpg","type":3,"preview":true},{"file":"09/4163209_image2_1.jpg","title":"창녕_양반청국장 (6).jpg","type":3,"preview":true},{"file":"10/4163210_image2_1.jpg","title":"창녕_양반청국장 (7).jpg","type":3,"preview":true}],
+    "4102940": [{"file":"15/4102415_image2_1.jpg","title":"경남_창녕_대접방앗간_음식_1.jpg","type":1,"preview":true},{"file":"16/4102416_image2_1.jpg","title":"경남_창녕_대접방앗간_음식_2.jpg","type":1,"preview":true},{"file":"17/4102417_image2_1.jpg","title":"경남_창녕_대접방앗간_음식_3.jpg","type":1,"preview":true},{"file":"05/4102405_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_4.jpg","type":1,"preview":true},{"file":"06/4102406_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_5.jpg","type":1,"preview":true},{"file":"08/4102408_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_6.jpg","type":1,"preview":true},{"file":"12/4102412_image2_1.jpg","title":"경남_창녕_대접방앗간_외부_1.jpg","type":1,"preview":true},{"file":"18/4102418_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_1.jpg","type":1,"preview":true},{"file":"19/4102419_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_2.jpg","type":1,"preview":true},{"file":"20/4102420_image2_1.jpg","title":"경남_창녕_대접방앗간_내부_3.jpg","type":1,"preview":true}],
     "4258191": [{"file":"43/4266943_image2_1.png","title":"2026 영주로와 시간여행 페스타 포스터.png","type":3,"preview":true}],
     "126081": [{"file":"49/4105449_image2_1.jpg","title":"부산_해운대_해운대 해수욕장_1.jpg","type":1,"preview":true},{"file":"48/4105448_image2_1.jpg","title":"부산_해운대_해운대 해수욕장_5.jpg","type":1}],
     "125911": [{"file":"44/3461444_image2_1.jpg","title":"청주_청주 용두사지 철당간 (3)","type":3,"preview":true},{"file":"05/4120205_image2_1.jpg","title":"성안길 골목마다 피어나는 천년의 숨결, 청주 원도심 역사 여행_충북_청주_청주용두사지철당간_6.jpg","type":1,"preview":true}],
