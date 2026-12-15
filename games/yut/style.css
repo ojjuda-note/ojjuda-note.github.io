@@ -139,14 +139,14 @@ dialog .primary{width:100%}#dialog-body>.secondary{margin:4px 3px 0 0}
 .event-guide{display:grid;gap:8px;margin:14px 0}.event-card{border-bottom:1px solid var(--line);padding-bottom:8px}
 .event-card strong{margin-left:7px;font-size:15px}.event-card p{margin:3px 0}.event-card small{color:#b6d7c8}
 @media(aspect-ratio < 6/5){
-  /* Keep the board readable when browser bars shorten a portrait screen.
-     Extra controls scroll below it instead of shrinking the playing surface. */
-  .tabletop{height:auto;min-height:100vh;min-height:100dvh;grid-template-rows:auto minmax(108vw,1fr) auto calc(clamp(166px,22dvh,190px) + env(safe-area-inset-bottom))}
+  /* Reserve the controls first, then give the board the remaining screen height.
+     Its minimum keeps pieces readable; exceptionally short screens can scroll. */
+  .tabletop{grid-template-rows:auto minmax(min(88vw,300px),1fr) auto calc(clamp(166px,22dvh,190px) + env(safe-area-inset-bottom))}
   .station{grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding-block:6px max(7px,env(safe-area-inset-bottom));border-top:0}
   #move-tools{gap:3px}
 }
 @media(min-width:560px) and (aspect-ratio < 6/5){
-  .tabletop{grid-template-rows:auto minmax(108vw,1fr) auto calc(128px + env(safe-area-inset-bottom))}
+  .tabletop{grid-template-rows:auto minmax(300px,1fr) auto calc(128px + env(safe-area-inset-bottom))}
   .station{
     grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr) auto;
     grid-template-areas:"turn tools" "turn action";align-items:center;gap:4px clamp(12px,2vw,28px);

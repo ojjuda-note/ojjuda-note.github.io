@@ -1,6 +1,6 @@
-import {ANIMAL_COUNT} from './characters.mjs?v=20261215-jar-suspense1';
-import {rememberMove} from './yut-match-highlights.mjs?v=20261215-jar-suspense1';
-export {roundHighlights,highlightReplay} from './yut-match-highlights.mjs?v=20261215-jar-suspense1';
+import {ANIMAL_COUNT} from './characters.mjs?v=20261215-yut-quality1';
+import {rememberMove} from './yut-match-highlights.mjs?v=20261215-yut-quality1';
+export {roundHighlights,highlightReplay} from './yut-match-highlights.mjs?v=20261215-yut-quality1';
 
 export const HOME = -1;
 export const FINISH = 29;

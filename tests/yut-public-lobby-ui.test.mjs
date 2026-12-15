@@ -9,6 +9,7 @@ import * as customize from '../games/yut/customize.mjs';
 import * as themes from '../games/yut/themes.mjs';
 import {createJarOpening} from '../games/yut/opening.mjs';
 import {createHighlightReel} from '../games/yut/highlights-view.mjs';
+import {createGameFeedback} from '../games/yut/feedback.mjs';
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
@@ -79,7 +80,8 @@ function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards
     './themes.mjs':themes,
     './customize.mjs':{...customize,preferences:()=>customize.preferences(w.localStorage),rememberPreference:patch=>customize.rememberPreference(patch,w.localStorage)},
     './opening.mjs':{createJarOpening},
-    './highlights-view.mjs':{createHighlightReel}
+    './highlights-view.mjs':{createHighlightReel},
+    './feedback.mjs':{createGameFeedback}
   };
   w.__yutModules=modules;
   w.eval(source('../features/arcade/arcade-rooms.js'));

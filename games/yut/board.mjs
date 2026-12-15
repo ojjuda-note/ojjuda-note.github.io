@@ -1,7 +1,7 @@
-import { animalFor,drawZodiac } from './zodiac.mjs?v=20261215-jar-suspense1';
-import { isAnimal } from './characters.mjs?v=20261215-jar-suspense1';
-import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture } from './themes.mjs?v=20261215-jar-suspense1';
-import { TEAMS,EVENT_NAMES,tileEffect } from './rules.mjs?v=20261215-jar-suspense1';
+import { animalFor,drawZodiac } from './zodiac.mjs?v=20261215-yut-quality1';
+import { isAnimal } from './characters.mjs?v=20261215-yut-quality1';
+import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture } from './themes.mjs?v=20261215-yut-quality1';
+import { TEAMS,EVENT_NAMES,tileEffect } from './rules.mjs?v=20261215-yut-quality1';
 
 // The same orthographic board, illustrated as a page in a children's book.
 const TAU = Math.PI * 2;
@@ -97,7 +97,7 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   const emphasisMs=640,turnGrowth=.14,stepLift=.53;
   let emphasisFrom=TEAMS.map(()=>0),emphasisStart=null;
   let frame=0,dead=false;
-  const reduced=()=>typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=()=>canvas.ownerDocument?.documentElement?.dataset?.yutMotion==='reduced'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function emphasis(team,time){
     const target=team===activeTeam?1:0;
     if(emphasisStart===null)return target;

@@ -1,5 +1,5 @@
-import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261215-jar-suspense1';
-import {THEMES,drawThemePreview} from './themes.mjs?v=20261215-jar-suspense1';
+import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261215-yut-quality1';
+import {THEMES,drawThemePreview} from './themes.mjs?v=20261215-yut-quality1';
 
 const key='ojjuda.yut.storybook.v1';
 export function preferences(storage){
