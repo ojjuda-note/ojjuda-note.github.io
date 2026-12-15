@@ -81,6 +81,25 @@ public class PortraitComplexionTest {
         }
     }
 
+    @Test public void broadFlatFacesDoNotAcquireTwoLevelBands(){
+        for(int size:new int[]{96,128,160,256}){
+            Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            try{
+                b.eraseColor(SKIN);
+                assertTrue(PortraitComplexion.apply(b,new RectF(0,0,size,size),null,null,0,1,1));
+                int[] pixels=new int[size*size];
+                b.getPixels(pixels,0,size,0,0,size,size);
+                for(int y=1;y<size;y++)for(int x=1;x<size;x++){
+                    int k=y*size+x;
+                    int light=Portrait.luminance(pixels[k]);
+                    assertTrue(Math.abs(light-Portrait.luminance(pixels[k-1]))<=1);
+                    assertTrue(Math.abs(light-Portrait.luminance(pixels[k-size]))<=1);
+                }
+                assertTrue(Portrait.luminance(b.getPixel(size/2,size/2))>=Portrait.luminance(SKIN)+18);
+            }finally{b.recycle();}
+        }
+    }
+
     @Test public void overlapFadeDoesNotDrawAStripeAcrossFlatSkin(){
         for(int size:new int[]{32,64,128,192})for(boolean vertical:new boolean[]{true,false}){
             int gap=Math.round(size*.6f);

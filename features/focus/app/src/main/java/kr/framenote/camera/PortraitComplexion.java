@@ -136,7 +136,10 @@ final class PortraitComplexion {
         // lighting correction, never the original luminance or skin texture.
         contourMap(base,guide,w,h,cheekLight,left,right);
         int near=Math.max(1,Math.min(5,Math.round(Math.min(fw,fh)*.006f)));
-        OrderGuard guard=useSkinColor?null:new OrderGuard(box.width(),box.height(),overlap!=null);
+        // Broad faces have enough room for a one-level transition to the rim.
+        // Keep the original falloff on small, isolated faces.
+        boolean limitRim=overlap!=null||(!useSkinColor&&Math.min(fw,fh)>=96);
+        OrderGuard guard=useSkinColor?null:new OrderGuard(box.width(),box.height(),limitRim);
         int[] manual=useSkinColor?new int[box.width()]:null;
         // Keep original rows on both sides of a crease. Reading the previous
         // row back from the bitmap would compare against already lifted skin.
@@ -251,8 +254,8 @@ final class PortraitComplexion {
         private final int[] positions=new int[4*MAX],caps=new int[4*MAX];
         private int size;
 
-        OrderGuard(int width,int height,boolean overlapping){
-            flatLimit=overlapping?UNIT:MAX;
+        OrderGuard(int width,int height,boolean limitRim){
+            flatLimit=limitRim?UNIT:MAX;
             this.width=width;
             depth=Math.min(height,MAX+1);
             before=new int[width];
