@@ -75,11 +75,21 @@ public class GalleryFaceDetectionTest {
                     Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,0,0);
                     List<GroupSelfie.Face> found=capture?detector.detectCapturePreview(image,subjects)
                             :detector.detectPhoto(image,subjects);
-                    assertEquals(Collections.singletonList(strong),found);
-                    assertTrue(subjects.multiple());
-                    subjects.observe(1);
-                    assertTrue(subjects.multiple());
+                    if(capture)assertTrue(found.isEmpty());
+                    else assertEquals(Collections.singletonList(strong),found);
+                    assertTrue(subjects.crowded());
+                    subjects.observe(2);
+                    assertTrue(subjects.crowded());
+                    // A later two-face scan cannot authorize a warp for this frame.
+                    Detector.first=Arrays.asList(strong,face(.8f,.95f));
+                    assertTrue(detector.detectCapturePreview(image,subjects).isEmpty());
+                    Detector.first=Arrays.asList(strong,face(.8f,.66f));
                 }
+                Detector.second=Arrays.asList(inCrop(.7f,.96f),inCrop(.71f,.94f));
+                Photo.CaptureSubjects duplicate=new Photo.CaptureSubjects(false,0,0);
+                if(capture)detector.detectCapturePreview(image,duplicate);else detector.detectPhoto(image,duplicate);
+                assertTrue(duplicate.multiple());
+                assertFalse(duplicate.crowded());
                 Detector.first=Arrays.asList(face(.4f,.97f),face(.8f,.66f));
                 for(List<GroupSelfie.Face> second:Arrays.asList(Collections.<GroupSelfie.Face>emptyList(),
                         Collections.singletonList(inCrop(.1f,.95f)),Collections.singletonList(inCrop(.7f,.89f)))){

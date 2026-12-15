@@ -150,6 +150,7 @@ final class GroupSelfie implements AutoCloseable {
         int top=Math.max(0,Math.min(height-cropHeight,Math.round(small.bounds.centerY()*height-cropHeight*.5f)));
         Rect region=new Rect(left,top,left+cropWidth,top+cropHeight);
         List<Face> refined=detectRegion(photo,region,.90f);
+        float minRight=Float.POSITIVE_INFINITY,maxLeft=Float.NEGATIVE_INFINITY;
         for(Face face:refined){
             RectF b=face.bounds;
             b.set((left+b.left*cropWidth)/width,(top+b.top*cropHeight)/height,
@@ -158,7 +159,13 @@ final class GroupSelfie implements AutoCloseable {
             // Account for it before any ambiguous match returns the first face
             // alone. It still needs an unambiguous match to be edited itself.
             if(subjects!=null&&confirmed.size()==1&&face.score>=.90f
-                    &&separate(confirmed.get(0).bounds,b))subjects.observe(2);
+                    &&separate(confirmed.get(0).bounds,b)){
+                // Two disjoint partners plus the original are a group, even
+                // if matching later returns only the original for lighting.
+                minRight=Math.min(minRight,b.right);
+                maxLeft=Math.max(maxLeft,b.left);
+                subjects.observe(minRight<maxLeft?3:2);
+            }
         }
         if(confirmed.isEmpty()){
             // The crop covers much more than its seed. Without a known face,
