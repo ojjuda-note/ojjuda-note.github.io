@@ -1513,6 +1513,95 @@ public class PairPortraitTest {
         checkRenderedPattern(new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true));
     }
 
+    private static byte[] encode(Bitmap bitmap){
+        ByteArrayOutputStream stream=new ByteArrayOutputStream();
+        assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,98,stream));
+        return stream.toByteArray();
+    }
+
+    @Test public void savedPairMatchesGalleryAfterNativeRotationAndMirror()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        ByteArrayOutputStream recipe=new ByteArrayOutputStream();
+        new ReviewGeometry(null,pair,null).write(new DataOutputStream(recipe));
+        ReviewGeometry geometry=ReviewGeometry.read(
+                new DataInputStream(new ByteArrayInputStream(recipe.toByteArray())),true);
+        int w=960,h=1280;
+        int[] pattern=new int[w*h];
+        for(int i=0;i<pattern.length;i++)pattern[i]=(i%w/4+i/w/8)%2==0?0xff343434:0xffdedede;
+        for(int tag=1;tag<=8;tag++){
+            int degrees=Photo.rotationDegrees(tag);
+            boolean reflect=Photo.isReflected(tag);
+            boolean swap=degrees==90||degrees==270;
+            int bw=swap?h:w,bh=swap?w:h;
+            Bitmap base=Bitmap.createBitmap(bw,bh,Bitmap.Config.ARGB_8888);
+            base.setPixels(pattern,0,bw,0,0,bw,bh);
+            // An asymmetric marker exposes a double mirror even on the symmetric checkerboard.
+            Paint marker=new Paint();
+            marker.setColor(Color.RED);
+            new Canvas(base).drawRect(30,50,58,70,marker);
+            byte[] jpeg=encode(base);
+            base.recycle();
+            JpegSource source=new JpegSource(jpeg);
+            byte[] oriented=source.oriented(tag);
+            Bitmap original=AiPhotoFiles.decodeUpright(
+                    ImageDecoder.createSource(java.nio.ByteBuffer.wrap(oriented)),1600);
+            Bitmap gallery=original.copy(Bitmap.Config.ARGB_8888,true);
+            NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,ColorSpace.get(ColorSpace.Named.SRGB),
+                    degrees,reflect,null,null,new Portrait[0],new float[0],true,tag,geometry);
+            assertNotNull(edited);
+            try{
+                assertTrue("gallery tag "+tag,pair.apply(gallery,.5f));
+                int[] expected=new int[w],actual=new int[w];
+                for(int y=0;y<h;y++){
+                    gallery.getPixels(expected,0,w,0,y,w,1);
+                    edited.review.getPixels(actual,0,w,0,y,w,1);
+                    assertArrayEquals("capture tag "+tag+" row "+y,expected,actual);
+                }
+                // Recompress both paths at the same quality so JPEG rounding is not counted as movement.
+                Bitmap saved=AiPhotoFiles.preview(edited.jpeg);
+                Bitmap reloaded=AiPhotoFiles.decodeUpright(
+                        ImageDecoder.createSource(java.nio.ByteBuffer.wrap(edited.jpeg)),1600);
+                Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+                Bitmap control=AiPhotoFiles.preview(new JpegSource(encode(decoded)).oriented(tag));
+                decoded.recycle();
+                Bitmap galleryControl=AiPhotoFiles.preview(encode(original));
+                Bitmap gallerySaved=AiPhotoFiles.preview(encode(gallery));
+                try{
+                    assertTrue(saved.sameAs(reloaded));
+                    assertEquals(w,saved.getWidth());
+                    assertEquals(h,saved.getHeight());
+                    checkProtectedPixels(original,gallery,.298f,.60f);
+                    checkProtectedPixels(control,saved,.298f,.60f);
+                    checkProtectedPixels(galleryControl,gallerySaved,.298f,.60f);
+                }finally{
+                    galleryControl.recycle();gallerySaved.recycle();
+                    control.recycle();saved.recycle();reloaded.recycle();
+                }
+            }finally{edited.review.recycle();gallery.recycle();original.recycle();}
+        }
+    }
+
+    private static void checkProtectedPixels(Bitmap before,Bitmap after,float top,float bottom){
+        int w=before.getWidth(),h=before.getHeight(),left=0,right=0;
+        assertEquals(w,after.getWidth());
+        assertEquals(h,after.getHeight());
+        int[] a=new int[w],b=new int[w];
+        for(int y=0;y<h;y++){
+            before.getPixels(a,0,w,0,y,w,1);
+            after.getPixels(b,0,w,0,y,w,1);
+            for(int x=0;x<w;x++)if(a[x]!=b[x]){
+                float u=(x+.5f)/w,v=(y+.5f)/h;
+                assertTrue("face or leg",v>top&&v<bottom);
+                assertTrue("clasp or background",Math.abs(u-(u<.5f?.25f:.75f))<.15f);
+                assertTrue("outer hand",Math.hypot((u-(u<.5f?.16f:.84f))*w/h,v-.56f)>.03f);
+                if(u<.5f)left++;else right++;
+            }
+        }
+        assertTrue(left>0&&right>0);
+    }
+
     private void checkRenderedPattern(Proportions p){
         checkRenderedPattern(p,.298f,.60f);
     }
@@ -1522,23 +1611,11 @@ public class PairPortraitTest {
         int w=1440,h=1920;
         int[] pattern=new int[w*h];
         for(int i=0;i<pattern.length;i++)pattern[i]=(i%w/4+i/w/8)%2==0?0xff343434:0xffdedede;
-        Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        Bitmap before=Bitmap.createBitmap(pattern,w,h,Bitmap.Config.ARGB_8888);
+        Bitmap out=before.copy(Bitmap.Config.ARGB_8888,true);
         try{
-            out.setPixels(pattern,0,w,0,0,w,h);
             assertTrue(p.apply(out));
-            int left=0,right=0;
-            int[] row=new int[w];
-            for(int y=0;y<h;y++){
-                out.getPixels(row,0,w,0,y,w,1);
-                for(int x=0;x<w;x++)if(row[x]!=pattern[y*w+x]){
-                    float u=(x+.5f)/w,v=(y+.5f)/h;
-                    assertTrue(v>top&&v<bottom);
-                    assertTrue(Math.abs(u-(u<.5f?.25f:.75f))<.15f);
-                    assertTrue(Math.hypot((u-(u<.5f?.16f:.84f))*w/h,v-.56f)>.03f);
-                    if(u<.5f)left++;else right++;
-                }
-            }
-            assertTrue(left>0&&right>0);
-        }finally{out.recycle();}
+            checkProtectedPixels(before,out,top,bottom);
+        }finally{before.recycle();out.recycle();}
     }
 }

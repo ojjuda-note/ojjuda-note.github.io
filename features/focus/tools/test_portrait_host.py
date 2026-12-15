@@ -22,7 +22,9 @@ MAIN = APP / 'main/java' / JAVA
 TESTS = ('GalleryFaceDetectionTest', 'PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
          'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitCoordinatesTest')
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
-           'PreviewPyramid', 'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve')
+           'PreviewPyramid', 'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve',
+           'AiEditOperation', 'AiQualityRules', 'JpegSource', 'ReviewGeometry',
+           'PortraitBackground', 'NativePhoto')
 
 
 def checksum(path):
@@ -99,12 +101,26 @@ def isolate(work):
     include('StudioEffects', 'static void check()', '\n', '')
 
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
-    include('Portrait', 'static int luminance', '\n    }', '\n    }')
+    include('Portrait', 'final float x, y, radius, aspect;', 'static float eyeSpan',
+            section('Portrait', 'static int luminance', '// Sample cheeks')
+            + section('Portrait', 'private static float ramp', 'private static int sample')
+            + section('Portrait', 'static float[] gainByLuma', '\n}'))
+    include('ShadowChroma', 'private static final float MAX_STRENGTH', 'static float measure(',
+            section('ShadowChroma', 'private static boolean matchesLine', '\n}'))
+    # Run the production JPEG encoder and geometry. Never silently simulate optional ML edits.
+    (work / 'FaceDependencies.java').write_text(
+        f'package {PACKAGE}; import android.graphics.Bitmap;\n'
+        'class NaturalFaceFinish { static class Plan { boolean applyTo(Bitmap b,int d,boolean r)'
+        '{throw new AssertionError();} } }\n'
+        'class ApprovedDetailModel { DetailedRetouch.Target target; int[] values; }\n'
+        'class DetailedRetouch { static class Target {} static Bitmap renderEncoded('
+        'Bitmap b,Target t,int[] v,int d,boolean r){throw new AssertionError();} }\n', encoding='utf-8')
     include('Photo', 'static Bitmap reviewBitmap', 'private static Bitmap thumbnail',
             section('Photo', 'static void drawUpright', 'static Uri publish(')
+            + section('Photo', 'static int tonePixel', 'private static SubjectStyle.Frame composition')
             + section('Photo', 'static int rotationDegrees', 'private static InputStream openPhoto')
             + section('Photo', 'static final int REVIEW_EDGE', ';') + ';')
-    include('AiPhotoFiles', 'static Bitmap decodeUpright', 'static void result')
+    include('AiPhotoFiles', 'static Bitmap decodeUpright', 'static Uri publish')
     include('SubjectStyle', 'static final class Frame', 'void composePhoto',
             'static final SubjectStyle SEA=new SubjectStyle(); float focusY;')
     return [*work.glob('*.java'), *(MAIN / f'{name}.java' for name in SOURCES),

@@ -129,6 +129,57 @@ public class PortraitCoordinatesTest {
         }finally{raw.recycle();}
     }
 
+    @Test public void resultPreviewFollowsStoredOrientationIncludingSelfieMirror()throws Exception{
+        Bitmap raw=markers();
+        try{
+            int[] flipped={0,2,1,4,3,6,5,8,7};
+            for(int tag=1;tag<=8;tag++)for(boolean mirror:new boolean[]{false,true}){
+                byte[] jpeg=withExif(raw,tag);
+                if(mirror)jpeg=new JpegSource(jpeg).oriented(flipped[tag]);
+                Bitmap preview=AiPhotoFiles.preview(jpeg);
+                Bitmap review=Photo.reviewBitmap(raw,Photo.rotationDegrees(tag),Photo.isReflected(tag)^mirror);
+                try{
+                    assertEquals(review.getWidth(),preview.getWidth());
+                    assertEquals(review.getHeight(),preview.getHeight());
+                    RectF[] boxes=PairPortrait.mapFaces(box(review,true),box(review,false),
+                            review.getWidth(),review.getHeight(),preview.getWidth(),preview.getHeight(),null);
+                    assertNotNull(boxes);
+                    matches(boxes[0],preview,true);
+                    matches(boxes[1],preview,false);
+                }finally{preview.recycle();review.recycle();}
+            }
+        }finally{raw.recycle();}
+    }
+
+    @Test public void resultPreviewPreservesPngAlphaAndRejectsInvalidInput()throws Exception{
+        Bitmap input=markers();
+        try{
+            input.setPixel(5,6,Color.TRANSPARENT);
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            assertTrue(input.compress(Bitmap.CompressFormat.PNG,100,out));
+            Bitmap preview=AiPhotoFiles.preview(out.toByteArray());
+            try{
+                assertEquals(Color.TRANSPARENT,preview.getPixel(5,6));
+                assertEquals(Color.RED,preview.getPixel(80,60));
+            }finally{preview.recycle();}
+        }finally{input.recycle();}
+        try{
+            AiPhotoFiles.preview(new byte[12]);
+            fail("unsupported header");
+        }catch(java.io.IOException expected){}
+    }
+
+    @Test public void resultPreviewBoundsLongEdgeAfterRotation()throws Exception{
+        Bitmap raw=Bitmap.createBitmap(1701,901,Bitmap.Config.ARGB_8888);
+        try{
+            Bitmap preview=AiPhotoFiles.preview(withExif(raw,6));
+            try{
+                assertEquals(1600,preview.getHeight());
+                assertEquals(Math.round(901f*1600/1701),preview.getWidth());
+            }finally{preview.recycle();}
+        }finally{raw.recycle();}
+    }
+
     @Test public void composedFacesFollowRenderedPixelsWithAndWithoutSelfieMirror(){
         Bitmap raw=markers();
         SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);

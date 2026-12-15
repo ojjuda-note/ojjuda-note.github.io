@@ -32,13 +32,8 @@ final class AiPhotoFiles {
     }
     static Bitmap preview(byte[] raw)throws IOException{
         result(raw);
-        BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;
-        BitmapFactory.decodeByteArray(raw,0,raw.length,options);
-        int edge=Math.max(options.outWidth,options.outHeight);
-        int sample=1;while(sample*2<=edge/1600)sample*=2;
-        options.inJustDecodeBounds=false;options.inSampleSize=sample;
-        Bitmap bitmap=BitmapFactory.decodeByteArray(raw,0,raw.length,options);
-        if(bitmap==null)throw new IOException("AI 결과를 표시할 수 없어요");return bitmap;
+        // Match gallery orientation (including mirrored EXIF) and cap the decoded long edge.
+        return decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(raw)),1600);
     }
     static Uri publish(Context ctx,byte[] result,String tool)throws IOException{
         result(result);
