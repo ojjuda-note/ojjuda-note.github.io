@@ -625,7 +625,9 @@ final class Vision implements AutoCloseable {
     }
     private StillSubject stillSubject(Bitmap image,boolean crop,float[] embedding,boolean knownPair,
                                       Photo.CaptureSubjects subjects)throws Exception{
-        Guide.Pose p=new Guide.Pose(joints(image),crop);
+        // A required pair is remeasured per crop or rejected. A whole-frame
+        // pose can mix people and its single-face rotation cannot pass the pair gate.
+        Guide.Pose p=knownPair?noPose:new Guide.Pose(joints(image),crop);
         float aspect=image.getWidth()/(float)image.getHeight();
         int turn=Proportions.detectorTurn(p,aspect);
         boolean complete=Proportions.fullFigure(p,aspect);
