@@ -99,16 +99,57 @@ test('clicking inside the tester form keeps it open through validation and submi
   assert.ok(get('pop-done').classList.contains('show'));
 });
 
-test('checking the day option keeps the popup open until explicitly closed', async t => {
+test('opt-out is saved immediately and survives a new session and a later year', async t => {
   const { window, host, get } = await popup(t);
-  const before = Date.now();
+  assert.equal(get('pop-hide-day').labels[0].textContent.trim(), '다시 보지 않기');
   get('pop-hide-day').click();
   assert.ok(host.isConnected);
   assert.ok(get('pop-hide-day').checked);
+  const saved = window.localStorage.getItem('ojjuda:tester-popup:hide-until');
+  window.Date.now = () => Date.UTC(2040, 0, 1);
+  assert.ok(Number(saved) > window.Date.now(), 'cached clients should also skip the popup');
+  get('pop-close').click();
+  window.sessionStorage.clear();
+  window.eval(script);
+  assert.equal(window.document.getElementById(host.id), null);
+});
+
+test('old day-only choices are honoured after expiry, even when made during the popup delay', async t => {
+  const { window, host, get } = await popup(t);
+  get('pop-close').click();
+  window.sessionStorage.clear();
+  let start;
+  window.setTimeout = callback => { start = callback; };
+  window.eval(script);
+  window.localStorage.setItem('ojjuda:tester-popup:hide-until', String(Date.now() - 86400000));
+  start();
+  assert.equal(window.document.getElementById(host.id), null);
+});
+
+test('unchecking before close restores the next-session prompt', async t => {
+  const { window, host, get } = await popup(t);
+  get('pop-hide-day').click();
+  get('pop-hide-day').click();
+  get('pop-x').click();
+  window.eval(script);
+  assert.equal(window.document.getElementById(host.id), null);
+  window.sessionStorage.clear();
+  window.eval(script);
+  assert.ok(window.document.getElementById(host.id));
+});
+
+test('a failed save keeps the option retryable and plain close still works', async t => {
+  const { window, host, get } = await popup(t);
+  const save = window.Storage.prototype.setItem;
+  window.Storage.prototype.setItem = () => { throw new Error('storage full'); };
+  get('pop-hide-day').click();
+  assert.equal(get('pop-hide-day').checked, false);
+  assert.match(get('pop-error').textContent, /저장/);
+  window.Storage.prototype.setItem = save;
+  get('pop-hide-day').click();
+  assert.equal(get('pop-error').textContent, '');
   get('pop-close').click();
   assert.ok(!host.isConnected);
-  const expiry = Number(window.localStorage.getItem('ojjuda:tester-popup:hide-until'));
-  assert.ok(expiry >= before + 86400000 && expiry <= Date.now() + 86400000);
 });
 
 for (const target of ['backdrop', 'pop-x']) {
