@@ -7,21 +7,27 @@
   if (path.startsWith('/agit/junior/') || path === '/terms.html' || path === '/privacy.html') return;
 
   const isAgit = ['/', '/world.html', '/agit/app.html'].includes(path);
-  const HIDE_UNTIL_KEY = 'ojjuda:tester-popup:hide-until';
+  // Keep the old key so a cached page also respects a permanent opt-out.
+  const HIDDEN_KEY = 'ojjuda:tester-popup:hide-until';
+  const HIDDEN_FOREVER = String(Number.MAX_SAFE_INTEGER);
   const SUBMITTED_KEY = 'ojjuda:tester-popup:submitted';
   const SESSION_CLOSED_KEY = 'ojjuda:tester-popup:session-closed';
   const HOST_ID = 'ojjuda-tester-popup-host';
   const OTHER_MODALS = 'dialog[open], [role="dialog"][aria-modal="true"], .modal.open, .ov.on, .auth-loading';
   const MODAL_WAIT_MS = 10000;
 
-  try {
-    if (localStorage.getItem(SUBMITTED_KEY)) return;
-    const hideUntil = Number(localStorage.getItem(HIDE_UNTIL_KEY) || '0');
-    if (hideUntil > Date.now()) return;
-    if (sessionStorage.getItem(SESSION_CLOSED_KEY) === '1') return;
-  } catch {
-    return;
+  function suppressed() {
+    try {
+      // A previous day-only selection still counts, even after its old deadline.
+      const hidden = Number(localStorage.getItem(HIDDEN_KEY));
+      return (Number.isSafeInteger(hidden) && hidden > 0) ||
+        !!localStorage.getItem(SUBMITTED_KEY) ||
+        sessionStorage.getItem(SESSION_CLOSED_KEY) === '1';
+    } catch {
+      return true;
+    }
   }
+  if (suppressed()) return;
 
   const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSekjXwmF-rNTsG03KKAuQP37aK1R2gNH3tevZptjYt240EItQ/formResponse';
   const ENTRY_EMAIL = 'entry.871701563';
@@ -320,7 +326,7 @@
           </div>
         </div>
         <div class="footer">
-          <label class="hide-label"><input type="checkbox" id="pop-hide-day"> 오늘 하루 보지 않기</label>
+          <label class="hide-label"><input type="checkbox" id="pop-hide-day"> 다시 보지 않기</label>
           <button type="button" class="close-btn" id="pop-close">닫기</button>
         </div>
       </dialog>
@@ -335,18 +341,14 @@
       if (card.close) card.close();
       else card.removeAttribute('open');
     }
+    const errEl = shadow.getElementById('pop-error');
+    const preferenceError = '이 브라우저에서 설정을 저장할 수 없어요.';
     const hideCheckbox = shadow.getElementById('pop-hide-day');
     let stopIcons = () => {};
     const closeModal = () => {
       stopWatching();
       stopIcons();
-      try {
-        if (hideCheckbox.checked) {
-          localStorage.setItem(HIDE_UNTIL_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
-        } else {
-          sessionStorage.setItem(SESSION_CLOSED_KEY, '1');
-        }
-      } catch {}
+      try { sessionStorage.setItem(SESSION_CLOSED_KEY, '1'); } catch {}
       hide();
       host.remove();
     };
@@ -354,11 +356,15 @@
     hideCheckbox.addEventListener('change', () => {
       try {
         if (hideCheckbox.checked) {
-          localStorage.setItem(HIDE_UNTIL_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+          localStorage.setItem(HIDDEN_KEY, HIDDEN_FOREVER);
         } else {
-          localStorage.removeItem(HIDE_UNTIL_KEY);
+          localStorage.removeItem(HIDDEN_KEY);
         }
-      } catch {}
+        if (errEl.textContent === preferenceError) errEl.textContent = '';
+      } catch {
+        hideCheckbox.checked = !hideCheckbox.checked;
+        errEl.textContent = preferenceError;
+      }
     });
 
     shadow.getElementById('pop-x').addEventListener('click', closeModal);
@@ -380,7 +386,6 @@
 
     const form = shadow.getElementById('pop-form');
     const emailInput = shadow.getElementById('pop-email');
-    const errEl = shadow.getElementById('pop-error');
     const submitBtn = shadow.getElementById('pop-submit');
 
     form.addEventListener('submit', async (e) => {
@@ -471,8 +476,11 @@
       }
 
       deadline = null;
-      if (!popup) popup = mountPopup(stopWatching);
-      else if (popup.host.style.display === 'none') {
+      if (!popup) {
+        // Another tab may have opted out while a welcome dialog was open.
+        if (suppressed()) return stopWatching();
+        popup = mountPopup(stopWatching);
+      } else if (popup.host.style.display === 'none') {
         popup.host.style.display = 'flex';
         popup.show();
       }
