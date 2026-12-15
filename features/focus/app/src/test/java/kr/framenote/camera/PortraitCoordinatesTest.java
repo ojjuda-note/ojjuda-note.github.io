@@ -14,6 +14,28 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void liftedDetectorCopyMatchesCanvasIncludingLastStripAndAlpha(){
+        int w=257,h=35;
+        int[] colors=new int[w*h];
+        for(int i=0;i<colors.length;i++)colors[i]=0xff000000|((i&255)<<16)|((i*7&255)<<8)|(i*23&255);
+        Bitmap source=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        Bitmap expected=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        Bitmap actual=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try{
+            Paint paint=new Paint();
+            paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
+                    new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
+            for(int last:new int[]{0xff926544,0x80a57539,0}){
+                colors[colors.length-1]=last;
+                source.setPixels(colors,0,w,0,0,w,h);
+                expected.eraseColor(0);
+                new Canvas(expected).drawBitmap(source,0,0,paint);
+                NaturalFaceFinish.liftDetectionInput(source,actual);
+                assertTrue(actual.sameAs(expected));
+            }
+        }finally{source.recycle();expected.recycle();actual.recycle();}
+    }
+
     @Test public void dimPairRecoversOnlyASeparateMeasuredPartnerWithoutRelightingThePhoto()throws Exception{
         Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
         try{

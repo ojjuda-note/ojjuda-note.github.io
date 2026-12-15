@@ -2,6 +2,7 @@ package kr.framenote.camera;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorSpace;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
@@ -224,9 +225,7 @@ final class NaturalFaceFinish {
         Bitmap lifted=null;
         try{
             lifted=Bitmap.createBitmap(small.getWidth(),small.getHeight(),Bitmap.Config.ARGB_8888);
-            Paint paint=new Paint();paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
-                    new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
-            new Canvas(lifted).drawBitmap(small,0,0,paint);
+            liftDetectionInput(small,lifted);
             List<Features> retry=scan.detect(lifted);
             if(faces.isEmpty()){faces.addAll(retry);return;}
             if(retry.size()!=2)return;
@@ -242,6 +241,36 @@ final class NaturalFaceFinish {
             // Preserve the first detection if the optional second pass cannot fit.
             if(faces.isEmpty())throw unavailable;
         }finally{if(lifted!=null)lifted.recycle();}
+    }
+
+    // The camera review is opaque sRGB. Apply the same channel transform
+    // in short strips, without allocating a full-size intermediate pixel array.
+    static void liftDetectionInput(Bitmap source,Bitmap target){
+        if(source.getConfig()!=Bitmap.Config.ARGB_8888
+                ||!ColorSpace.get(ColorSpace.Named.SRGB).equals(source.getColorSpace())
+                ||source.getDensity()!=target.getDensity()||!liftOpaque(source,target)){
+            target.eraseColor(0);
+            Paint paint=new Paint();paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(
+                    new float[]{1.20f,0,0,0,18,0,1.20f,0,0,18,0,0,1.20f,0,18,0,0,0,1,0})));
+            new Canvas(target).drawBitmap(source,0,0,paint);
+        }
+    }
+    private static boolean liftOpaque(Bitmap source,Bitmap target){
+        int[] tone=new int[256];
+        for(int i=0;i<256;i++)tone[i]=Math.min(255,18+(6*i+2)/5);
+        int w=source.getWidth(),h=source.getHeight();
+        int[] rows=new int[w*Math.min(h,16)];
+        for(int y=0;y<h;y+=16){
+            int count=Math.min(16,h-y);
+            source.getPixels(rows,0,w,0,y,w,count);
+            for(int i=0;i<count*w;i++){
+                int v=rows[i];
+                if((v>>>24)!=255)return false;
+                rows[i]=0xff000000|tone[(v>>16)&255]<<16|tone[(v>>8)&255]<<8|tone[v&255];
+            }
+            target.setPixels(rows,0,w,0,y,w,count);
+        }
+        return true;
     }
 
     private static boolean dim(Bitmap small){
