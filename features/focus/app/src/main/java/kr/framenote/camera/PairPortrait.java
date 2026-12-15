@@ -616,17 +616,19 @@ final class PairPortrait {
             float confirmed=distance(check.p[5],check.p[6],aspect);
             if(confirmed<=span)return null;
             boolean sideViewRetry=!armsWithin(check,aspect,ARM_LIMIT*confirmed);
-            int fold=0;
-            if(sideViewRetry){
-                fold=sideViewFold(p,aspect,span);
-                if(fold<0||fold!=sideViewFold(check,aspect,confirmed)
-                        ||(fold>0&&clasp!=null))return null;
-            }
+            if(sideViewRetry&&(!projectedArms(p,aspect,span)||!projectedArms(check,aspect,confirmed)))return null;
+            // A wider crop can restore the ordinary length ratio without
+            // moving the hand off the waist. Check ownership independently.
+            boolean checkFold=clasp==null||sideViewRetry;
+            int fold=checkFold?waistFold(p,aspect,span):0;
+            if(checkFold&&(fold<0||fold!=waistFold(check,aspect,confirmed)
+                    ||(fold>0&&clasp!=null)))return null;
             // Only replace shoulders. Keep the original hand guards and hip boundary.
             points[5]=check.p[5];
             points[6]=check.p[6];
             if(!alignedTorso(p,box,aspect,confirmed)
-                    ||(sideViewRetry?sideViewFold(p,aspect,confirmed)!=fold:!armsWithin(p,aspect,ARM_LIMIT*confirmed))
+                    ||(checkFold&&waistFold(p,aspect,confirmed)!=fold)
+                    ||!(sideViewRetry?projectedArms(p,aspect,confirmed):armsWithin(p,aspect,ARM_LIMIT*confirmed))
                     ||!visibleArms(p,first,second))return null;
             if(fold>0)guardedWrist[start==0?0:1]=fold;
             return p;
@@ -748,17 +750,22 @@ final class PairPortrait {
                 aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
     }
 
+    private static boolean projectedArms(Guide.Pose p,float aspect,float span){
+        float torso=torsoLength(p,aspect);
+        return span<NARROW_SPAN*torso&&armsWithin(p,aspect,RETRY_ARM_LIMIT*torso)
+                &&distance(p.p[5],p.p[7],aspect)>ARM_LIMIT*span
+                &&distance(p.p[6],p.p[8],aspect)>ARM_LIMIT*span;
+    }
+
     // -1 rejects the pose, 0 keeps both hands on their own sides, otherwise
     // return the wrist whose entire forearm must be excluded from the edit.
-    private static int sideViewFold(Guide.Pose p,float aspect,float span){
-        float torso=torsoLength(p,aspect);
-        if(span>=NARROW_SPAN*torso||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return -1;
+    private static int waistFold(Guide.Pose p,float aspect,float span){
         float center=p.mean(1,5,6);
         int fold=0;
         for(int j=5;j<=6;j++){
             float side=p.p[j][1]-center;
             float[] elbow=p.p[j+2],wrist=p.p[j+4];
-            if(distance(p.p[j],elbow,aspect)<=ARM_LIMIT*span||(elbow[1]-center)*side<=0)return -1;
+            if((elbow[1]-center)*side<=0)return -1;
             if((wrist[1]-center)*side>0)continue;
             // One hand may reach just across the waist in an isolated crop.
             // The other arm must hang clear of the full central half-span.

@@ -1966,8 +1966,11 @@ public class PairPortraitTest {
             p[6][1]=retry?.628f:.59f;
             float y=first==9?.54f:.43f;
             p[first][0]=p[second][0]=y;
-            p[first][1]=retry&&swap?.515f:.49f;
-            p[second][1]=retry&&swap?.485f:.51f;
+            // Start with both joints on their own side even when the
+            // right elbow is listed ahead of the left wrist.
+            float offset=(first==8?-1:1)*(retry&&swap?-.015f:.01f);
+            p[first][1]=.5f-offset;
+            p[second][1]=.5f+offset;
             if(retry)for(float[] point:p)point[0]*=256f/crop.getHeight();
             return p;
         });
@@ -1991,10 +1994,10 @@ public class PairPortraitTest {
     // Portrait preview at the same 3:4 aspect as the final JPEG. The
     // matte stays square, matching the segmentation model output.
     private Proportions waistFold(int wrist,int error)throws Exception{
-        return waistFold(wrist,error,true);
+        return waistFold(wrist,error,true,.133f);
     }
 
-    private Proportions waistFold(int wrist,int error,boolean both)throws Exception{
+    private Proportions waistFold(int wrist,int error,boolean both,float halfWidth)throws Exception{
         calls=0;
         Bitmap preview=Bitmap.createScaledBitmap(image,192,256,true);
         try{
@@ -2006,7 +2009,7 @@ public class PairPortraitTest {
                 p[0]=new float[]{.17f,.5f,.95f};
                 for(int i=0;i<2;i++){
                     float sign=i==0?-1:1;
-                    p[5+i]=new float[]{.28f,.5f+sign*(retry?.133f:.12f),.92f};
+                    p[5+i]=new float[]{.28f,.5f+sign*(retry?halfWidth:.12f),.92f};
                     p[7+i]=new float[]{.43f,.5f+sign*.24f,.9f};
                     p[9+i]=new float[]{.56f,.5f+sign*.24f,.9f};
                     p[11+i]=new float[]{.60f,.5f+sign*.10f,.9f};
@@ -2043,7 +2046,7 @@ public class PairPortraitTest {
             Bitmap small=Bitmap.createBitmap(960,1280,Bitmap.Config.ARGB_8888);
             try{assertFalse(pair.apply(small,.5f));}finally{small.recycle();}
             checkFoldReplay(pair,2160,2880,true);
-            Proportions mixed=waistFold(wrist,0,false);
+            Proportions mixed=waistFold(wrist,0,false,.133f);
             assertNotNull(mixed);
             assertEquals(3,calls);
             checkFoldReplay(mixed,960,1280,false);
@@ -2079,6 +2082,18 @@ public class PairPortraitTest {
             }
             assertTrue(left>0&&right>0);
         }finally{gallery.recycle();capture.recycle();}
+    }
+
+    @Test public void widerShouldersCannotCancelTheFoldGuard()throws Exception{
+        // The second width now passes the ordinary arm-length check.
+        for(int wrist:new int[]{9,10}){
+            Proportions pair=waistFold(wrist,0,false,.168f);
+            assertNotNull(pair);
+            checkFoldReplay(pair,960,1280,false);
+            for(int error=1;error<=8;error++){
+                assertNull("wrist "+wrist+" error "+error,waistFold(wrist,error,false,.168f));
+            }
+        }
     }
 
     @Test public void ambiguousWaistFoldsCannotEnableSideViewRecovery()throws Exception{
