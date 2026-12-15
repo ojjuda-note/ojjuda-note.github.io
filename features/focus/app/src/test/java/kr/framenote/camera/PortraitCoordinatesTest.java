@@ -14,6 +14,39 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void everyDetailCropSeesOriginalPixelsEvenWhenTheNextScanIsInterrupted(){
+        int skin=0xffaa806b;
+        Bitmap image=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);
+        Bitmap before=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);
+        try{
+            before.eraseColor(skin);
+            NaturalFaceFinish.Features a=cheekPair(new RectF(80,75,200,215),true);
+            NaturalFaceFinish.Features b=cheekPair(new RectF(172,75,292,215),true);
+            for(boolean reverse:new boolean[]{false,true}){
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(400,300,reverse?Arrays.asList(b,a):Arrays.asList(a,b));
+                image.eraseColor(skin);
+                int[] scans={0};
+                assertTrue(plan.applyMeasured(image,new Matrix(),f->{
+                    assertTrue("another face was already edited",image.sameAs(before));
+                    scans[0]++;
+                    return f;
+                }));
+                assertEquals(2,scans[0]);
+                assertNotEquals(skin,image.getPixel(120,145));
+                assertNotEquals(skin,image.getPixel(252,145));
+                image.eraseColor(skin);
+                try{
+                    assertFalse(plan.applyMeasured(image,new Matrix(),f->{
+                        if(f==plan.faces.get(1))throw new InterruptedException();
+                        return f;
+                    }));
+                    assertTrue(Thread.currentThread().isInterrupted());
+                    assertTrue(image.sameAs(before));
+                }finally{Thread.interrupted();}
+            }
+        }finally{image.recycle();before.recycle();}
+    }
+
     @Test public void framedGroupKeepsBothCheeksAndTheirSharedBoundary(){
         SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
         frame.horizon=.39f;

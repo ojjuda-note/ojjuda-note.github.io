@@ -143,36 +143,42 @@ final class NaturalFaceFinish {
             return upright.invert(back)&&applyMapped(image,upright,back);
         }
         private boolean applyMapped(Bitmap image,Matrix upright,Matrix back){
-            boolean changed=false;
             // Every measured face can use the inexpensive landmarks. Only the largest ones
             // incur another detector call for detailed contours and small/partially hidden features.
             FaceDetector details=null;
             try{
                 try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
-                int refined=0;
-                RectF[] boxes=new RectF[faces.size()];
-                for(int i=0;i<boxes.length;i++){
-                    boxes[i]=new RectF(faces.get(i).bounds);
-                    back.mapRect(boxes[i]);
-                }
-                for(int i=0;i<boxes.length;i++){
-                    Features original=faces.get(i);
-                    PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i);
-                    Features measured=original;
-                    if(details!=null&&refined++<8){
-                        try{measured=refine(image,original,upright,details);}
-                        catch(InterruptedException interrupted){Thread.currentThread().interrupt();break;}
-                        catch(Exception|LinkageError unavailable){/* Keep the measured coarse landmarks. */}
-                    }
-                    Features outputFace=measured.map(back);
-                    changed|=NaturalFaceFinish.apply(image,outputFace,style,overlap);
-                    if (style==AUTO && Math.abs(outputFace.yaw)<=55 && Math.abs(outputFace.pitch)<=42
-                            && (outputFace.leftCheek!=null || outputFace.rightCheek!=null)) {
-                        changed|=PortraitComplexion.apply(image,outputFace.bounds,outputFace.leftCheek,outputFace.rightCheek,
-                                outputFace.downX,outputFace.downY,1f,0,0,overlap);
-                    }
-                }
+                FaceDetector detector=details;
+                return applyMeasured(image,back,detector==null?null:f->refine(image,f,upright,detector));
             }finally{if(details!=null)details.close();}
+        }
+        interface DetailScan {Features read(Features face)throws Exception;}
+        boolean applyMeasured(Bitmap image,Matrix back,DetailScan scan){
+            // Each expanded crop can include a neighbor. Finish all measurements
+            // before writing any pixels. Retain landmarks, not a full bitmap copy.
+            Features[] details=new Features[scan==null?0:Math.min(8,faces.size())];
+            for(int i=0;i<details.length;i++){
+                try{details[i]=scan.read(faces.get(i));}
+                catch(InterruptedException interrupted){Thread.currentThread().interrupt();return false;}
+                catch(Exception|LinkageError unavailable){/* Fall back to the original landmarks. */}
+            }
+            boolean changed=false;
+            RectF[] boxes=new RectF[faces.size()];
+            for(int i=0;i<boxes.length;i++){
+                boxes[i]=new RectF(faces.get(i).bounds);
+                back.mapRect(boxes[i]);
+            }
+            for(int i=0;i<boxes.length;i++){
+                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i);
+                Features measured=i<details.length&&details[i]!=null?details[i]:faces.get(i);
+                Features outputFace=measured.map(back);
+                changed|=NaturalFaceFinish.apply(image,outputFace,style,overlap);
+                if (style==AUTO && Math.abs(outputFace.yaw)<=55 && Math.abs(outputFace.pitch)<=42
+                        && (outputFace.leftCheek!=null || outputFace.rightCheek!=null)) {
+                    changed|=PortraitComplexion.apply(image,outputFace.bounds,outputFace.leftCheek,outputFace.rightCheek,
+                            outputFace.downX,outputFace.downY,1f,0,0,overlap);
+                }
+            }
             return changed;
         }
     }
