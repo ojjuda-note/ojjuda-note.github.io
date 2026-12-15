@@ -300,14 +300,51 @@ public class PairPortraitTest {
         }));
     }
 
-    @Test public void claspDoesNotExcuseAnOccludedOutsideWrist()throws Exception{
+    private Proportions missingWrist(boolean left,int fault)throws Exception{
         clasp();
-        assertNull(plan(crop->{
-            float[][] p=raised(crop);
-            if(calls==1)p[9][2]=.20f;
+        calls=turnRetries=0;
+        int elbow=left?7:8,wrist=elbow+2;
+        return plan(crop->{
+            if(crop.getHeight()==256){
+                float[][] p=raised(crop);
+                if(calls==(left?1:2)){
+                    p[wrist][2]=.2f;
+                    if(fault==1)p[elbow][2]=.39f;
+                    if(fault==2)p[left?8:7][1]=left?.51f*256/154:(.49f*256-102)/154;
+                }
+                return p;
+            }
+            assertEquals(++turnRetries==1?230:192,crop.getHeight());
+            assertEquals(Color.BLACK,crop.getPixel(left?145:8,120));
+            float[][] p=raised(crop,left);
+            if(fault==3)p[wrist][2]=.2f;
+            if(fault==4&&turnRetries==2)p[wrist][2]=.42f;
+            if(fault==5&&turnRetries==2)p[11][1]+=.10f;
+            if(fault==6)p[elbow][1]+=turnRetries==1?.05f:-.05f;
+            if(fault==7)p[elbow][0]=.37f;
+            if(fault==8&&turnRetries==2)p[wrist][1]+=.10f;
+            if(fault==9)p[elbow][1]+=left?.018f:-.018f;
+            for(float[] point:p)point[0]*=256f/crop.getHeight();
             return p;
-        }));
-        assertEquals(1,calls);
+        });
+    }
+
+    @Test public void missingWristRequiresTwoMaskedReadingsAndPinsBothHands()throws Exception{
+        for(boolean left:new boolean[]{true,false})verifyRecoveredArm(missingWrist(left,0),left);
+    }
+
+    @Test public void claspDoesNotExcuseOcclusionBorrowedElbowOrBodyDrift()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int fault=1;fault<=8;fault++){
+            assertNull("fault "+fault,missingWrist(left,fault));
+            assertEquals("fault "+fault,fault<=2?0:fault==3||fault==7?1:2,turnRetries);
+        }
+    }
+
+    @Test public void missingWristRetainsOriginalElbowWhenCheckingForeground()throws Exception{
+        assertNotNull(missingWrist(true,9));
+        // Both retries miss the gap. The retained elbow-to-wrist path crosses it.
+        mask.setPixel(40,118,Color.TRANSPARENT);
+        assertNull(missingWrist(true,9));
     }
 
     @Test public void separatedPairRechecksOnlyOneWeakFaceAndPinsBothHeads()throws Exception{

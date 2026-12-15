@@ -277,7 +277,8 @@ final class PairPortrait {
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
                 ||!source.contains(points[0][1],points[0][0]))return null;
-        if(clasp!=null&&(!p.has(7)||!p.has(8)))return recoverOutside(p,box,start,end,clasp);
+        if(clasp!=null&&(!p.has(7)||!p.has(8)||!p.has(9)||!p.has(10)))
+            return recoverOutside(p,box,start,end,clasp);
         // Otherwise only one uncertain landmark may trigger a second crop.
         int weak=points[0][2]<MIN_SCORE?0:-1;
         for(int i=5;i<=12;i++){
@@ -344,16 +345,17 @@ final class PairPortrait {
     }
 
     // A clasp fixes which arm is raised. Recover the other arm only when
-    // its elbow is absent and every remaining anchor is strong. A visible
-    // wrist must be retained and confirmed by both masked measurements.
+    // a joint is absent and every remaining anchor is strong. Retain every
+    // measured joint and require both masked crops to confirm it.
     private Guide.Pose recoverOutside(Guide.Pose p,RectF box,int start,int end,Clasp clasp)throws Exception{
         int direction=start==0?1:-1;
         int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
         int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
-        boolean knownWrist=p.has(wrist);
-        if(p.has(elbow)||p.p[0][2]<MIN_SCORE||(knownWrist&&p.p[wrist][2]<MIN_SCORE))return null;
+        boolean knownElbow=p.has(elbow),knownWrist=p.has(wrist);
+        if((knownElbow&&knownWrist)||p.p[0][2]<MIN_SCORE)return null;
         for(int j=5;j<=12;j++){
-            if(j!=elbow&&j!=wrist&&(!p.has(j)||p.p[j][2]<MIN_SCORE))return null;
+            if((j==elbow&&!knownElbow)||(j==wrist&&!knownWrist))continue;
+            if(!p.has(j)||p.p[j][2]<MIN_SCORE)return null;
         }
         float aspect=image.getWidth()/(float)image.getHeight();
         float span=distance(p.p[5],p.p[6],aspect);
@@ -362,6 +364,14 @@ final class PairPortrait {
                 ||!armWithin(p,inner,aspect,ARM_LIMIT*span))return null;
 
         float lowest=Math.max(p.p[11][0],p.p[12][0]);
+        if(knownElbow){
+            float[] bend=p.p[elbow];
+            if(bend[0]<=p.p[outer][0]||(p.mean(1,5,6)-bend[1])*direction<=0
+                    ||(clasp.center-bend[1])*direction<=clasp.margin
+                    ||distance(p.p[outer],bend,aspect)>ARM_LIMIT*span
+                    ||!onForeground(p.p[outer],bend))return null;
+            lowest=Math.max(lowest,bend[0]);
+        }
         if(knownWrist){
             float[] hand=p.p[wrist];
             if(hand[0]<=p.p[outer][0]||(p.mean(1,5,6)-hand[1])*direction<=0
@@ -383,13 +393,15 @@ final class PairPortrait {
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
             if(bottom==large){
-                p.p[elbow]=check.p[elbow];
+                if(!knownElbow)p.p[elbow]=check.p[elbow];
                 if(!knownWrist)p.p[wrist]=check.p[wrist];
                 first=check;
-            }else if(knownWrist){
+            }else if(knownWrist||knownElbow){
                 // Two forearms may each agree with the retained endpoint
                 // while pointing away from each other on opposite sides of it.
-                if(distance(first.p[wrist],check.p[wrist],aspect)>.25f*span
+                if(distance(first.p[elbow],check.p[elbow],aspect)>.25f*span
+                        ||distance(first.p[wrist],check.p[wrist],aspect)>.25f*span
+                        ||!sameDirection(first.p[outer],first.p[elbow],check.p[outer],check.p[elbow],aspect)
                         ||!sameDirection(first.p[elbow],first.p[wrist],check.p[elbow],check.p[wrist],aspect))return null;
             }
             if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)
