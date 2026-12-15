@@ -1,0 +1,247 @@
+name: Transfer verified festival addendum data
+on:
+  push:
+    branches: [transfer/festival-addendum-20261215]
+    paths: ['.github/workflows/festival-addendum-transfer-20261215.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce reviewed data and verify exact output
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/festival-addendum-20261215.cjs <<'PREPARE_DATA'
+          // Reviewed data-only update. The transfer workflow runs this same script against pinned inputs.
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const {execFileSync} = require('node:child_process');
+          const checkedAt = '2026-12-15';
+          const baseCommit = '1a903a5c32215f77f867535d3ff633be1d1a5a9c';
+          const registrationStamp = String(Date.parse('2026-12-15T12:04:41Z') / 1000);
+          const inputBlobs = {
+            'games/festival-schedule/events.json':'8acf501e3b997c41ea7cab813e0df7fe19011cd4',
+            'games/festival-schedule/registrations.js':'78dd9b13cb1c5cac801b2f13270e0dab5c57b7df',
+            'games/festival-schedule/index.html':'a32ad70efc5daee3f6a0a6c500ead6b8a209e217',
+            'features/doori/catalog-photos.json':'5961e1aac7549fb76ee2fc1d4b927225ac583a5b',
+            'features/date-guide/exclusions.json':'20f434d607f211ba4a6fe4d0cecb7ddd4d7305d9',
+            'features/date-guide/places.json':'e3792521a974160ec4d891efe6e41a4b78b5ada8',
+            'features/date-guide/drives.json':'a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb',
+            'features/doori/walks.json':'743e55338e6b53427363e25f8a9147ebd14726f2',
+            'games/certified-restaurants/restaurants.json':'c170ade43696ff74c5f2f1e17885a0a99232fcb0',
+            'features/date-guide/model.js':'fe38cf4426530f0869832e87b9376418d3984856',
+            'features/date-guide/validate.mjs':'b233b9947504a3edac3baf99038ccbecbd5b3824'
+          };
+          const blob = bytes => crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+          for (const [file, expected] of Object.entries(inputBlobs)) {
+            if (blob(fs.readFileSync(file)) !== expected) throw new Error('Input changed: ' + file);
+          }
+          const eventsPath = 'games/festival-schedule/events.json';
+          const data = JSON.parse(fs.readFileSync(eventsPath, 'utf8'));
+          if (data.events.length !== 960) throw new Error('Unexpected baseline count');
+          const originalRows = JSON.stringify(data.events);
+          const source = {
+            changdong:'https://www.changwon.go.kr/tour/board/view.do?menuCode=001_004006004000&boardNo=3&dataNo=1649',
+            geochang:'https://geochangchristmas.kr/theme/xmas/html/gcctf/01.php',
+            geochangProgram:'https://geochangchristmas.kr/bbs/board.php?bo_table=news&wr_id=81',
+            jinju:'https://young.jinju.go.kr/young/board/notice/read/440',
+            hamohamo:'https://hamohamo.cloud/guide/',
+            namwon:'https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4268&region=namwon',
+            jeonju:'https://jeonju.go.kr/planweb/board/view.9is?boardUid=ff8080818b5bc5cf018ba8ca7216641f&contentUid=ff8080818990c349018b041a87fe3960&dataUid=9be517a8a1b01cbc01a1ec4f83c52264&page=16',
+            cheongju:'https://www.cheongju.go.kr/www/selectBbsNttView.do?bbsNo=40&key=23485&nttNo=281392',
+            barts:'https://www.bscf.or.kr/view.do?no=1015&pgMode=show&evntNewsSn=485',
+            bear:'https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6534&menuCd=DOM_000000204012000000'
+          };
+          const event = row => ({
+            id:row.id, title:row.title, category:'local', section:'festival', start:row.start, end:row.end,
+            region:row.region, city:row.city, venue:row.venue, address:'', lat:null, lng:null,
+            geoApprox:false, locationStatus:'unmapped', summary:row.summary, scheduleNote:row.scheduleNote,
+            priceNote:'공식 안내 확인', accessNote:'참여 조건은 공식 안내 확인', sourceName:row.sourceName,
+            sourceUrl:row.sourceUrl, sourceCheckedAt:checkedAt, status:'scheduled', tags:[], verificationSources:[], ...row
+          });
+          const snowClosed = [];
+          for (let t = Date.parse('2026-10-30T00:00:00Z'); t <= Date.parse('2026-12-31T00:00:00Z'); t += 86400000) {
+            const day = new Date(t), iso = day.toISOString().slice(0,10);
+            if (![5,6,0].includes(day.getUTCDay()) && iso !== '2026-12-24') snowClosed.push(iso);
+          }
+          const mondays = [{day:1,weeks:[1,2,3,4,5]}];
+          const additions = [
+            event({id:'changwon-changdong-snow-festival-2026',title:'2026 제7회 창동눈꽃축제',
+              start:'2026-10-30',end:'2026-12-31',region:'경남',city:'창원시',venue:'창동사거리 일원',
+              summary:'정해진 요일 저녁에 인공눈을 연출하는 창동 거리 축제입니다.',
+              scheduleNote:'눈꽃 연출은 매주 금·토·일 및 12월 24일, 18:00~21:00(15분간). 12월 15일 이후 연출일은 12/18·19·20·24·25·26·27입니다. 10/31~11/1 무대공연은 종료됐습니다.',
+              sourceName:'창원시 창원관광',sourceUrl:source.changdong,closedDates:snowClosed,tags:['겨울','눈꽃','크리스마스']}),
+            event({id:'geochang-christmas-tree-festival-2026',title:'제14회 거창크리스마스트리문화축제',
+              start:'2026-12-13',end:'2026-12-25',region:'경남',city:'거창군',venue:'거창군청 앞 광장·로터리·상상문화센터',
+              summary:'크리스마스트리 점등과 문화공연, 날짜별 공예 체험이 열리는 지역 축제입니다.',
+              scheduleNote:'점등 17:00~다음 날 02:00, 우천·기상악화 시 소등. 공연은 공식 일정표 확인. 산타랑 공예랑은 12/13·19·20·25에 운영합니다.',
+              sourceName:'거창크리스마스트리문화축제위원회',sourceUrl:source.geochang,verificationSources:[source.geochangProgram],tags:['크리스마스','트리','문화공연']}),
+            event({id:'jinju-hamohamo-rodeo-20261216',title:'문화가 있는 날 하모하모 페스타 · 로데오거리·청년센터',
+              start:'2026-12-16',end:'2026-12-16',region:'경남',city:'진주시',venue:'로데오거리·진주청년센터 배건네',
+              summary:'로데오거리의 버스킹·캐리커처와 청년센터 문화 프로그램이 열립니다.',
+              scheduleNote:'12월 16일만 운영. 로데오거리 버스킹 14:00~16:30, 캐리커처 14:00~17:00. 청년센터 프로그램 13:00~17:00. 12월 17일에는 열리지 않습니다.',
+              sourceName:'진주시청년온라인플랫폼·하모하모 페스타',sourceUrl:source.jinju,verificationSources:[source.hamohamo],tags:['문화가있는날','버스킹','체험']}),
+            event({id:'jinju-hamohamo-history-park-20261218',title:'문화가 있는 날 하모하모 페스타 · 진주대첩 역사공원',
+              start:'2026-12-18',end:'2026-12-19',region:'경남',city:'진주시',venue:'진주대첩 역사공원',
+              summary:'진주대첩 역사공원에서 체험·플리마켓과 날짜별 공연을 즐기는 문화행사입니다.',
+              scheduleNote:'12월 18~19일 체험·마켓 13:00~17:00. 18일 공연 13:00~17:30, 19일 공개방송 13:00~15:00와 공연 15:30~16:00. 12월 12일 프로그램은 종료됐습니다.',
+              sourceName:'진주시청년온라인플랫폼·하모하모 페스타',sourceUrl:source.jinju,verificationSources:[source.hamohamo],tags:['문화가있는날','플리마켓','공연']}),
+            event({id:'namwon-winter-fairytale-festival-2026',title:'2026 남원겨울동화축제 Four동 포동',
+              start:'2026-12-24',end:'2026-12-27',region:'전북',city:'남원시',venue:'남원예촌지구 일원',
+              summary:'한옥마을 포토존과 공연, 체험, 전통놀이로 꾸민 겨울 축제입니다.',scheduleNote:'10:00~20:00. 공연별 시간과 세부 장소는 공식 프로그램 안내를 확인해 주세요.',
+              priceNote:'무료',sourceName:'전북특별자치도문화관광재단 전북문화포털·남원시',sourceUrl:source.namwon,tags:['겨울','체험','공연']}),
+            event({id:'jeonju-new-years-eve-festival-2026',title:'2026 전주제야축제',
+              start:'2026-12-31',end:'2027-01-01',region:'전북',city:'전주시',venue:'전주시청 앞 노송광장',
+              summary:'지역 예술인 공연과 새해맞이 타북, 미디어파사드, 불꽃놀이로 새해를 맞는 행사입니다.',
+              scheduleNote:'12월 31일 21:00부터 2027년 1월 1일 00:10까지. 자정을 넘기는 한 차례 행사이며 1월 1일 낮에는 운영하지 않습니다.',
+              sourceName:'전주시청',sourceUrl:source.jeonju,tags:['제야','새해','카운트다운']}),
+            ...['19','25'].map(day => event({id:'cheongju-yukgeori-winter-festa-202612'+day,title:'청주 육거리야시장 윈터페스타 · 12월 '+day+'일',
+              start:'2026-12-'+day,end:'2026-12-'+day,region:'충북',city:'청주시',venue:'육거리종합시장 일원',
+              summary:'전통시장에서 크리스마스 포토존과 산타 이벤트 등을 즐기는 겨울 행사입니다.',
+              scheduleNote:'12월 19일과 25일에만 개최하며 이 항목은 12월 '+day+'일 일정입니다. 운영시간은 공식 안내 확인.',
+              sourceName:'청주시청',sourceUrl:source.cheongju,tags:['겨울','전통시장','크리스마스']})),
+            event({id:'cheongju-saengmyeongnuri-snow-sled-202627',title:'청주 생명누리공원 눈썰매장',
+              start:'2026-12-24',end:'2027-01-31',region:'충북',city:'청주시',venue:'청원구 주중동 생명누리공원',
+              summary:'생명누리공원에서 운영하는 겨울 눈썰매장입니다. 매주 월요일은 휴장합니다.',
+              scheduleNote:'10:00~13:00, 14:00~17:00. 매주 월요일 휴장, 회차당 800명.',priceNote:'입장 무료, 일부 체험 유료',
+              accessNote:'평일 현장 접수. 주말·공휴일은 현장 70%, 청주여기 앱 사전예약 30%.',closedWeekdays:mondays,
+              sourceName:'청주시청',sourceUrl:source.cheongju,tags:['눈썰매','겨울','가족']}),
+            event({id:'cheongju-musimcheon-child-sled-202627',title:'청주 무심천 어린이 썰매장',
+              start:'2026-12-18',end:'2027-02-12',region:'충북',city:'청주시',venue:'서원구 모충동 무심천 청남교 인근',
+              summary:'보호자와 함께 온 어린이를 위한 무심천 겨울 썰매장입니다. 월요일과 지정일은 휴장합니다.',
+              scheduleNote:'10:00~17:15, 하루 3회(회당 1시간 45분). 매주 월요일과 2027년 1월 1일·2월 6일·2월 7일 휴장.',priceNote:'무료',
+              accessNote:'보호자를 동반한 초등학생 이하, 현장 선착순. 회차당 80명.',closedWeekdays:mondays,closedDates:['2027-01-01','2027-02-06','2027-02-07'],
+              sourceName:'청주시청',sourceUrl:source.cheongju,tags:['어린이','썰매','겨울']}),
+            event({id:'busan-b-arts-festa-2026',title:'2026 B-ARTs FESTA (비아츠 페스타)',
+              start:'2026-12-11',end:'2026-12-20',region:'부산',city:'영도구',venue:'옛 부산남고등학교',address:'부산 영도구 중리북로 5',
+              summary:'부산 지역 예술인의 창작 성과를 전시·공연·북토크로 소개하는 축제입니다.',
+              scheduleNote:'12월 11~20일 중 12월 14일 휴관. 전체 운영시간은 공식 안내 확인. 공연별 일정은 공식 프로그램을 확인해 주세요.',closedDates:['2026-12-14'],
+              sourceName:'부산문화재단',sourceUrl:source.barts,tags:['예술','전시','공연','북토크']}),
+            event({id:'busan-haeundae-polar-bear-festival-2027',title:'제40회 해운대 북극곰축제',
+              start:'2027-01-16',end:'2027-01-17',region:'부산',city:'해운대구',venue:'해운대해수욕장',
+              summary:'겨울 바다 입수와 마켓 등으로 구성된 해운대 겨울 축제입니다.',
+              scheduleNote:'1월 16일 전야·마켓 행사, 17일 본행사. 1km 동행수영은 17일 08:00~10:00이며 축제 전체 운영시간과 다릅니다.',
+              accessNote:'입수·동행수영 참가신청과 안전 조건은 공식 안내 확인.',sourceName:'부산시 공식 관광포털 비짓부산',sourceUrl:source.bear,tags:['겨울','바다','북극곰축제']})
+          ];
+          const verifiedVenueCoordinates = [
+            {id:'jinju-hamohamo-history-park-20261218',address:'경남 진주시 논개길 7 (본성동)',lat:35.19055,lng:128.083627,album:'3544009'},
+            {id:'busan-haeundae-polar-bear-festival-2027',address:'부산 해운대구 해운대해변로 264',lat:35.1590840227,lng:129.1602785648,album:'126081'}
+          ];
+          for (const point of verifiedVenueCoordinates) {
+            const row = additions.find(row=>row.id===point.id);
+            Object.assign(row,{address:point.address,lat:point.lat,lng:point.lng,geoApprox:true});
+            delete row.locationStatus;
+            row.verificationSources.push('https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId='+point.album+'&langDiv=KOR');
+          }
+          const known = new Set(data.events.map(row => row.id));
+          for (const row of additions) {
+            if (known.has(row.id)) throw new Error('Duplicate event ID: ' + row.id);
+            known.add(row.id);
+          }
+          data.events.push(...additions); data.updatedAt = checkedAt;
+          if (JSON.stringify(data.events.slice(0,960)) !== originalRows) throw new Error('Existing events changed');
+          fs.writeFileSync(eventsPath,JSON.stringify(data,null,2)+'\n');
+          
+          const photoPath = 'features/doori/catalog-photos.json';
+          const photos = JSON.parse(fs.readFileSync(photoPath,'utf8'));
+          const photoMappings = {
+            'jinju-hamohamo-history-park-20261218':{name:'문화가 있는 날 하모하모 페스타 · 진주대첩 역사공원',location:'진주대첩 역사공원',album:'3544009',venueOnly:true},
+            'busan-haeundae-polar-bear-festival-2027':{name:'제40회 해운대 북극곰축제',location:'해운대해수욕장',album:'126081',venueOnly:true}
+          };
+          if (photos.albums['126081']) throw new Error('New album already exists');
+          photos.albums['126081'] = [
+            {file:'49/4105449_image2_1.jpg',title:'부산_해운대_해운대 해수욕장_1.jpg',type:1,preview:true},
+            {file:'48/4105448_image2_1.jpg',title:'부산_해운대_해운대 해수욕장_5.jpg',type:1}
+          ];
+          for (const [id,mapping] of Object.entries(photoMappings)) {
+            if (photos.events[id]) throw new Error('Photo mapping already exists');
+            const row = additions.find(row=>row.id===id);
+            if (row.title!==mapping.name || row.venue!==mapping.location) throw new Error('Photo identity mismatch');
+            photos.events[id] = mapping;
+          }
+          photos.sourceCheckedAt = checkedAt;
+          fs.writeFileSync(photoPath,JSON.stringify(photos,null,2)+'\n');
+          
+          // Same immutable registration format as scripts/outing-registrations.py, using the pinned preparation time.
+          const registrations = 'games/festival-schedule/registrations.js';
+          const groups = JSON.parse(fs.readFileSync(registrations,'utf8').split('/* registrations */')[1]);
+          const registered = new Set(Object.values(groups).flat());
+          const newIds = additions.map(row=>row.id).filter(id=>!registered.has(id)).sort();
+          if (newIds.length!==additions.length) throw new Error('A new record already has registration history');
+          groups[registrationStamp] = [...(groups[registrationStamp]||[]),...newIds];
+          const payload = JSON.stringify(groups).replaceAll('],','],\n');
+          const code = `// Generated by scripts/outing-registrations.py. Unix seconds, grouped by first registration.
+          (() => {
+            const groups = /* registrations */${payload}/* registrations */;
+            const times = new Map();
+            for (const [seconds, ids] of Object.entries(groups)) {
+              for (const id of ids) times.set(id, Number(seconds) * 1000);
+            }
+            const time = id => times.get(id) || 0;
+            const day = ms => ms ? new Date(ms + 9 * 3600000).toISOString().slice(0, 10) : '';
+            globalThis.OjjudaRegistrations = {time, day, newest:(a,b) => time(b.id) - time(a.id)};
+          })();
+          `;
+          fs.writeFileSync(registrations,code);
+          const version = crypto.createHash('sha256').update(code).digest('hex').slice(0,12);
+          const htmlPath = 'games/festival-schedule/index.html';
+          const html = fs.readFileSync(htmlPath,'utf8');
+          if ((html.match(/registrations\.js\?v=[\w-]+/g)||[]).length!==1) throw new Error('Registration entry missing');
+          fs.writeFileSync(htmlPath,html.replace(/registrations\.js\?v=[\w-]+/,'registrations.js?v='+version));
+          
+          // Approved catalog-generation step; no festival test suite or workflow is invoked here.
+          execFileSync(process.execPath,['features/date-guide/validate.mjs','--write-exclusions'],{stdio:'inherit'});
+          const auditPath = 'ops/festival-candidate-audit-20261215-addendum.json';
+          const audit = {
+            version:1,checkedAt,department:'OJ-AI-D10',input:'ojjuda-festival-list(3).md',baseCommit,
+            candidateCount:12,acceptedEventCount:10,addedRecordCount:additions.length,previousRecordCount:960,totalRecordCount:data.events.length,
+            existingRecordsPreserved:true,duplicateRecordsAdded:0,
+            acceptedCandidates:[
+              {name:'창동눈꽃축제',ids:['changwon-changdong-snow-festival-2026'],sourceUrl:source.changdong,note:'전체 기간 보존. 눈꽃 연출은 금·토·일 및 성탄전야만 반영하고 비운영일을 closedDates에 기록. 종료된 10/31~11/1 공연은 새 프로그램으로 소개하지 않음.'},
+              {name:'거창크리스마스트리문화축제',ids:['geochang-christmas-tree-festival-2026'],sourceUrl:source.geochang,verificationSources:[source.geochangProgram],note:'주최 측 2026년 공식 개요와 리플릿 대조. 문의 사무실의 주말 휴무를 축제 휴무로 적용하지 않음.'},
+              {name:'하모하모 페스타',ids:['jinju-hamohamo-rodeo-20261216','jinju-hamohamo-history-park-20261218'],sourceUrl:source.jinju,verificationSources:[source.hamohamo],note:'시청 포스터의 운영 사이트 연결 확인. 종료된 12/12는 신규 등록하지 않고, 12/16과 12/18~19를 장소별로 분리.'},
+              {name:'남원겨울동화축제 Four동 포동',ids:['namwon-winter-fairytale-festival-2026'],sourceUrl:source.namwon,note:'주최 남원시의 전북문화포털 자료 확인. 장소는 남원예촌지구 일원으로 보정하고 광한루원으로 확대하지 않음.'},
+              {name:'전주제야축제',ids:['jeonju-new-years-eve-festival-2026'],sourceUrl:source.jeonju,note:'12/31 21:00~1/1 00:10의 한 차례 행사로 명시.'},
+              {name:'육거리야시장 윈터페스타',ids:['cheongju-yukgeori-winter-festa-20261219','cheongju-yukgeori-winter-festa-20261225'],sourceUrl:source.cheongju,note:'12/19와 12/25를 별도 하루 일정으로 등록. 사이 날짜를 개최일로 만들지 않음.'},
+              {name:'생명누리공원 눈썰매장',ids:['cheongju-saengmyeongnuri-snow-sled-202627'],sourceUrl:source.cheongju,note:'월요일 휴장. 무심천의 신정·설 휴장을 이 시설에 복사하지 않음.'},
+              {name:'무심천 어린이 썰매장',ids:['cheongju-musimcheon-child-sled-202627'],sourceUrl:source.cheongju,note:'월요일 및 2027-01-01·02-06·02-07 휴장, 보호자 동반 초등학생 이하 조건 반영.'},
+              {name:'B-ARTs FESTA',ids:['busan-b-arts-festa-2026'],sourceUrl:source.barts,note:'12/14 휴관. 공연일만으로 전시 운영일을 제한하지 않음.'},
+              {name:'해운대 북극곰축제',ids:['busan-haeundae-polar-bear-festival-2027'],sourceUrl:source.bear,note:'2027년 제40회, 1/16 전야·마켓과 1/17 본행사를 구분. 08~10시는 동행수영 시간이며 전체 운영시간이 아님.'}
+            ],
+            deferredCandidates:[
+              {name:'포항 헬로 윈터 빌리지',requestedStart:'2026-12-19',requestedEnd:'2026-12-19',status:'official_source_unconfirmed',candidateUrl:'https://www.instagram.com/p/Dg1pZSOpBWa/',reason:'행사명 계정의 날짜는 확인했으나 공식 주최 연결과 장소를 확인하지 못함. 이전 기사상의 12/18~19 기획안도 최신 공식 일정으로 사용하지 않음.'},
+              {name:'충주 사과축제 사과해요, 우리',requestedStart:'2026-12-26',requestedEnd:'2026-12-26',status:'official_source_unconfirmed',candidateUrl:'https://www.instagram.com/p/DgnIx7PEUS4/',sources:['https://m.godowon.com/news/news_view.gdw?no=8128','https://www.godowoncenter.com/program/program_detail.goc?p_id=pid_supporters_daymedi'],reason:'2026-01-02 공식 회고는 2025년 송년행사임. 2026-12-26 사과축제 개최를 입증하는 주최 공지는 찾지 못해 올해 일정으로 복사하지 않음.'}
+            ],
+            verifiedVenueCoordinates:verifiedVenueCoordinates.map(point=>({...point,sourceUrl:'https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId='+point.album+'&langDiv=KOR',method:'공식 getTourCatDetail.do의 tourDb.xCoord/yCoord, 대표 장소 위치이며 행사 입구를 뜻하지 않음',checkedAt})),
+            photos:{linkedEventCount:2,newPhotoCount:2,reusedPhotoCount:2,venueOnly:true,albums:[
+              {id:'126081',sourceUrl:'https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126081&langDiv=KOR',files:['49/4105449_image2_1.jpg','48/4105448_image2_1.jpg'],license:'공공누리 제1유형',credit:'한국관광공사',checkedAt},
+              {id:'3544009',sourceUrl:'https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544009&langDiv=KOR',files:['58/3543958_image2_1.jpg','60/3543960_image2_1.JPG'],license:'공공누리 제3유형',credit:'한국관광공사',checkedAt}
+            ],note:'공식 개별 사진 권한과 원본 접속 확인. 청주시 보도자료의 제2유형 사진은 추가하지 않음.'},
+            scheduleHandling:{outing:'기존 closedDates/closedWeekdays 지원으로 방문 날짜 검색에 휴무를 적용. 하모하모·육거리는 장소/날짜별 별도 행.',legacyFestival:'기존 축제 달력·ICS는 전체 start/end 기간을 표시하며 상세 안내에 휴무를 명시. UI·달력 코드 변경은 이번 자료 갱신에 포함하지 않음.'},
+            manualFestivalTestsRun:false
+          };
+          fs.mkdirSync(path.dirname(auditPath),{recursive:true});
+          fs.writeFileSync(auditPath,JSON.stringify(audit,null,2)+'\n');
+          const outputFiles = [eventsPath,registrations,htmlPath,photoPath,'features/date-guide/exclusions.json',auditPath];
+          const outputs = Object.fromEntries(outputFiles.map(file=>[file,blob(fs.readFileSync(file))]));
+          console.log(JSON.stringify({acceptedEvents:10,newRecords:additions.length,total:data.events.length,newIds,outputs},null,2));
+          PREPARE_DATA
+          node /tmp/festival-addendum-20261215.cjs
+          node <<'VERIFY_DATA'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const expected={"games/festival-schedule/events.json":"847b7d219ac7c7cb654d1230515e95f45262a615","games/festival-schedule/registrations.js":"d43c9719a0679087d7be919f48f93e7cf4a23da9","games/festival-schedule/index.html":"9bfe2a6c133e321e6799bcdc859a3fb13370b1b9","features/doori/catalog-photos.json":"c88b04ab54ef6633144934ee2211faeedd6056fd","features/date-guide/exclusions.json":"4a250438905f27c6ccbb58ef622165d1cd25dfda","ops/festival-candidate-audit-20261215-addendum.json":"c846ea0035a02dd959c9812102cfad56f91eab35"};
+          for(const [file,sha] of Object.entries(expected)){const b=fs.readFileSync(file);const got=crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(got!==sha)throw new Error('Output mismatch: '+file);}
+          console.log('Verified all six output blobs.');
+          VERIFY_DATA
+          git diff --check -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/doori/catalog-photos.json features/date-guide/exclusions.json ops/festival-candidate-audit-20261215-addendum.json
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/doori/catalog-photos.json features/date-guide/exclusions.json ops/festival-candidate-audit-20261215-addendum.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage verified festival addendum data for review'
+          git push origin HEAD:refs/heads/transfer/festival-addendum-20261215
