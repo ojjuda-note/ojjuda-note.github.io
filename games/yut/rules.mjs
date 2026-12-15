@@ -6,12 +6,12 @@ export const HOME = -1;
 export const FINISH = 29;
 export const DEFAULT_MODE='island', DEFAULT_PIECES=4;
 export const DEFAULT_BOARD_THEME='storybook';
-export const BOARD_THEMES=Object.freeze(['storybook','forest','moonlight','winter','seaside','wood']);
+export const BOARD_THEMES=Object.freeze(['storybook','forest','moonlight','winter','seaside','wood','taegeuk']);
 export const TEAMS = [
-  {name:'산호', color:'#ed7057', ink:'#863525', mark:'●', animalOffset:0},
-  {name:'바다', color:'#239b90', ink:'#075d59', mark:'◆', animalOffset:3},
-  {name:'자두', color:'#9661c5', ink:'#584078', mark:'▲', animalOffset:6},
-  {name:'유자', color:'#dfad38', ink:'#735016', mark:'★', animalOffset:9},
+  {name:'대한', color:'#ed7057', ink:'#863525', mark:'●', animalOffset:0},
+  {name:'민국', color:'#239b90', ink:'#075d59', mark:'◆', animalOffset:3},
+  {name:'만세', color:'#9661c5', ink:'#584078', mark:'▲', animalOffset:6},
+  {name:'아자', color:'#dfad38', ink:'#735016', mark:'★', animalOffset:9},
   {name:'하늘', color:'#5397e4', ink:'#234b82', mark:'■', animalOffset:1},
   {name:'새싹', color:'#84ac54', ink:'#365715', mark:'✿', animalOffset:4},
   {name:'장미', color:'#e775a7', ink:'#853253', mark:'♥', animalOffset:7},
@@ -245,12 +245,12 @@ export function move(state,index,shortcut=false,steps=singleResult(state),saveHi
   let pickedUp=null;
   // Carry is resolved where the pawn stops, including after a back-square move.
   if(at!==HOME&&at!==FINISH&&tileEffect(state,at)==='carry'){
-    const stacked=team.filter(trail=>position(trail)===at).length;
+    // Merge arriving allies first, then take one existing reserve for this landing.
     const reserve=team.findIndex(trail=>position(trail)===HOME);
-    if(stacked===1&&reserve>=0){
+    if(reserve>=0){
       team[reserve]=[...next];pickedUp=reserve;
       effects.push(EVENT_NAMES.carry+'! 대기 중인 '+(reserve+1)+'번 말을 업었어요.');
-    }else effects.push(EVENT_NAMES.carry+'! '+(stacked>1?'이미 업힌 말이 함께 가요.':'업을 대기 말이 없어요.'));
+    }else effects.push(EVENT_NAMES.carry+'! 업을 대기 말이 없어요.');
   }
   const won=team.every(p=>position(p)===FINISH);
   const remaining=[...pendingRolls(state)];remaining.splice(remaining.indexOf(steps),1);

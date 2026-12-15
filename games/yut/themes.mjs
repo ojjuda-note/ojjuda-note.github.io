@@ -5,18 +5,23 @@ const themes=[
   {id:'moonlight',name:'달빛 마을',description:'창문마다 포근한 불빛',page:'#e9e3d5',surface:'#e0ded3',edge:'#242e36',rim:'#5d6b69',ink:'#22343d',path:'#354b60',tile:'#f3e6c7',tileEdge:'#8f805d',leaf:'#234d48',bloom:'#c49a37',accent:'#b6482c'},
   {id:'winter',name:'눈 내린 뜰',description:'소복소복 눈꽃 산책',page:'#efeadf',surface:'#e8e3d6',edge:'#3b443f',rim:'#85836c',ink:'#2e3832',path:'#656c57',tile:'#fcf6e8',tileEdge:'#97917b',leaf:'#2d5846',bloom:'#ad3f2e',accent:'#a33728'},
   {id:'seaside',name:'바닷가 산책',description:'조개를 따라 걸어요',page:'#eee7d8',surface:'#dad6bd',edge:'#2e4650',rim:'#827b50',ink:'#273f46',path:'#486b68',tile:'#faf0d9',tileEdge:'#89805b',leaf:'#2f6250',bloom:'#ba4b2e',accent:'#ae4028'},
-  {id:'wood',name:'오래된 나무판',description:'나뭇결에 담긴 작은 이야기',page:'#ede3d0',surface:'#bd945a',edge:'#43372a',rim:'#926737',ink:'#3b3428',path:'#654c30',tile:'#f7eace',tileEdge:'#907247',leaf:'#3d5839',bloom:'#ad4729',accent:'#973a25'}
+  {id:'wood',name:'오래된 나무판',description:'나뭇결에 담긴 작은 이야기',page:'#ede3d0',surface:'#bd945a',edge:'#43372a',rim:'#926737',ink:'#3b3428',path:'#654c30',tile:'#f7eace',tileEdge:'#907247',leaf:'#3d5839',bloom:'#ad4729',accent:'#973a25'},
+  {id:'taegeuk',name:'태극기',description:'흰 바탕에 태극의 붉고 푸른 빛',page:'#f7f5ef',surface:'#fffdf8',edge:'#222322',rim:'#313b49',ink:'#191b1c',path:'#202225',tile:'#fffdf8',tileEdge:'#6b6e6e',leaf:'#0047a0',bloom:'#cd2e3a',accent:'#cd2e3a'}
 ];
 export const THEMES=Object.freeze(themes.map(theme=>Object.freeze(theme)));
 export const THEME_IDS=Object.freeze(THEMES.map(theme=>theme.id));
 export const DEFAULT_THEME='storybook';
 export const getTheme=id=>THEMES.find(theme=>theme.id===id)??THEMES[0];
 
-// One decoded atlas is shared by the board, replays and every theme picker.
+// Decoded art is shared by the board, replays and every theme picker.
 // Loading never participates in game state or waits before accepting input.
 export const THEME_ART_URL=new URL('./assets/minhwa-boards-v1.webp?v=20261216-yut-presentation1',import.meta.url).href;
-let themeArt=null,themeArtLoad=null,themeArtStatus='idle';
-const themeArtListeners=new Set();
+export const TAEGEUK_ART_URL=new URL('./assets/taegeuk-board-v1.webp?v=20261216-yut-taegeuk1',import.meta.url).href;
+// These six cells are fixed even when a separately illustrated theme is added.
+const atlasIds=['storybook','forest','moonlight','winter','seaside','wood'];
+const asset=(url,valid)=>({url,valid,image:null,load:null,status:'idle',listeners:new Set()});
+const atlasArt=asset(THEME_ART_URL,(width,height)=>width>0&&height>0&&width%3===0&&height%2===0&&width/3===height/2);
+const taegeukArt=asset(TAEGEUK_ART_URL,(width,height)=>width>0&&width===height);
 function notifyThemeArt(record){
   queueMicrotask(()=>{
     const notify=record.notify;record.notify=null;
@@ -24,18 +29,18 @@ function notifyThemeArt(record){
     record.active=false;
   });
 }
-export function loadThemeArt(){
-  if(themeArtLoad)return themeArtLoad;
+function loadArt(art){
+  if(art.load)return art.load;
   if(typeof globalThis.Image!=='function')return Promise.resolve(false);
-  themeArtStatus='loading';
-  themeArtLoad=new Promise(resolve=>{
+  art.status='loading';
+  art.load=new Promise(resolve=>{
     let image,finished=false;
     const finish=loaded=>{
       if(finished)return;finished=true;
       if(image)image.onload=image.onerror=null;
-      themeArtStatus=loaded?'ready':'failed';
-      if(loaded)themeArt=image;
-      const listeners=[...themeArtListeners];themeArtListeners.clear();
+      art.status=loaded?'ready':'failed';
+      if(loaded)art.image=image;
+      const listeners=[...art.listeners];art.listeners.clear();
       for(const record of listeners){
         if(loaded)notifyThemeArt(record);
         else{record.active=false;record.notify=null;}
@@ -49,20 +54,28 @@ export function loadThemeArt(){
         try{
           if(typeof image.decode==='function')await image.decode();
           const {naturalWidth:width,naturalHeight:height}=image;
-          finish(width>0&&height>0&&width%3===0&&height%2===0&&width/3===height/2);
+          finish(art.valid(width,height));
         }catch{finish(false);}
       };
-      image.src=THEME_ART_URL;
+      image.src=art.url;
     }catch{finish(false);}
   });
-  return themeArtLoad;
+  return art.load;
+}
+export function loadThemeArt(id){return loadArt(id==='taegeuk'?taegeukArt:atlasArt);}
+function watchArt(art,notify){
+  if(art.status==='failed')return ()=>{};
+  const record={notify,active:true};
+  if(art.status==='ready')notifyThemeArt(record);
+  else art.listeners.add(record);
+  return ()=>{record.active=false;record.notify=null;art.listeners.delete(record);};
 }
 export function onThemeArtReady(notify){
-  if(typeof notify!=='function'||themeArtStatus==='failed'||typeof globalThis.Image!=='function')return ()=>{};
-  const record={notify,active:true};
-  if(themeArtStatus==='ready')notifyThemeArt(record);
-  else{themeArtListeners.add(record);loadThemeArt();}
-  return ()=>{record.active=false;record.notify=null;themeArtListeners.delete(record);};
+  if(typeof notify!=='function'||typeof globalThis.Image!=='function')return ()=>{};
+  const stops=[watchArt(atlasArt,notify),watchArt(taegeukArt,notify)];
+  // Preserve the existing atlas load. The separate flag starts only when drawn.
+  loadThemeArt();
+  return ()=>{for(const stop of stops)stop();};
 }
 const TAU=Math.PI*2;
 const random=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v);};
@@ -167,10 +180,17 @@ export function drawThemeIllustration(ctx,id,width=100,height=100){
   const theme=typeof id==='object'?id:getTheme(id);
   ctx.save();ctx.scale(width/100,height/100);
   ctx.fillStyle=theme.surface;ctx.fillRect(0,0,100,100);
-  const cell=THEME_IDS.indexOf(theme.id);
-  if(themeArt&&cell>=0){
-    const side=themeArt.naturalHeight/2;
-    ctx.drawImage(themeArt,(cell%3)*side,Math.floor(cell/3)*side,side,side,0,0,100,100);
+  if(theme.id==='taegeuk'){
+    loadThemeArt('taegeuk');
+    const image=taegeukArt.image;
+    if(image)ctx.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,0,0,100,100);
+    else drawPaperTexture(ctx,100,100,theme.ink,760);
+    ctx.restore();return;
+  }
+  const cell=atlasIds.indexOf(theme.id),image=atlasArt.image;
+  if(image&&cell>=0){
+    const side=image.naturalHeight/2;
+    ctx.drawImage(image,(cell%3)*side,Math.floor(cell/3)*side,side,side,0,0,100,100);
     ctx.restore();return;
   }
   drawPaperTexture(ctx,100,100,theme.ink,760);

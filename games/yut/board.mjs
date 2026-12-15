@@ -1,7 +1,7 @@
-import { animalFor,drawZodiac } from './zodiac.mjs?v=20261216-yut-presentation1';
+import { animalFor,drawZodiac } from './zodiac.mjs?v=20261216-yut-taegeuk1';
 import { isAnimal } from './characters.mjs?v=20261215-yut-quality1';
-import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture,onThemeArtReady } from './themes.mjs?v=20261216-yut-presentation1';
-import { TEAMS,EVENT_NAMES,tileEffect } from './rules.mjs?v=20261215-yut-quality1';
+import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture,onThemeArtReady } from './themes.mjs?v=20261216-yut-taegeuk1';
+import { TEAMS,EVENT_NAMES,tileEffect } from './rules.mjs?v=20261216-yut-taegeuk1';
 
 // The same orthographic board, illustrated as a page in a children's book.
 const TAU = Math.PI * 2;
