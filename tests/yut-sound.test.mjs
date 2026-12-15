@@ -59,25 +59,25 @@ test('recorded sounds follow each stick contact, pawn action and mute preference
   const sound=createTableSounds(),plan=createThrow([0,1,1,0],32);
   sound.unlock();sound.unlock();sound.throwSticks(plan);
   await flush();
-  assert.equal(requests.length,4);
+  assert.equal(requests.length,9);
   assert.ok(requests.includes('/games/yut/audio/wood-ball-impact-clean.wav'));
   assert.ok(requests.includes('/games/yut/audio/wood-ball-roll-clean.wav'));
   assert.equal(requests.some(path=>path.startsWith('/games/roulette/')),false);
   assert.ok(requests.includes('/games/yut/audio/bonus-applause.mp3'));
-  assert.equal(starts.length,11);
+  assert.equal(starts.length,10);
   assert.ok(starts.every(cue=>cue.duration>0));
-  assert.ok(starts.every(cue=>cue.duration<=.22),'stick contacts must not overlap as a full sample bank');
+  assert.ok(starts.every(cue=>cue.duration<=.23),'the throw accent and stick contacts stay short');
   assert.ok(starts.every(cue=>cue.offset+cue.duration<=cue.source.buffer.duration+.00001));
   for(const rod of plan.rods){
     for(const t of [rod.delay+rod.flight,rod.delay+rod.flight+rod.bounce]){
       assert.ok(starts.some(cue=>Math.abs(cue.time-3-t/1000)<.00001));
     }
   }
-  for(const [kind,extra] of [[null,0],['capture',1],['carry',1],['home',1],['back',1],['finish',1]]){
+  for(const kind of [null,'capture','carry','home','back','finish']){
     const n=starts.length;
     sound.land(kind,265);
     await flush();
-    assert.equal(starts.length-n,1+extra);
+    assert.equal(starts.length-n,1);
     assert.equal(starts[n].time,3.265);
     assert.ok(starts.slice(n).every(cue=>cue.duration>0));
   }

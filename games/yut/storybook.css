@@ -4,7 +4,7 @@ body[data-mp-entry="true"]{background:#f3ead5!important}
 #yut-entry,#online-lobby{--entry-ink:#493d2d;--entry-muted:#70624c;--entry-line:#cfc1a5;--entry-soft:#f4ecd9;--entry-accent:#375b42;max-width:600px!important;border-color:#d1c09d!important;background:#fffaf0!important;box-shadow:none!important;padding:20px!important}
 body[data-mp-entry="true"] .game-entry canvas{visibility:visible!important}
 #yut-entry .ge-icon{display:none}
-#yut-entry:before{content:"";display:block;width:calc(100% + 40px);height:138px;margin:-20px -20px 20px;background:#e7cb92 url('./assets/storybook-yard.webp?v=20261215-yut-quality1') center 32%/cover;border-radius:inherit}
+#yut-entry:before{content:"";display:block;width:calc(100% + 40px);height:clamp(138px,32vw,170px);margin:-20px -20px 20px;background:#f6edda url('./assets/minhwa-yard-v1.webp?v=20261216-yut-presentation1') center 20%/cover;border-radius:inherit}
 #yut-entry .ge-title{font-family:var(--serif);color:#493b29}
 .yut-choice-field{border:0;padding:0;margin:14px 0;min-width:0;text-align:left}
 .yut-choice-field legend{font-size:13px;font-weight:750;margin-bottom:7px;color:inherit}
@@ -64,7 +64,7 @@ dialog#sheet{background:#fff9e9;color:#493d2d;border-color:#bba47f;box-shadow:no
 #sheet #close{background:#f2e6cd;border-color:#d2be98;color:#685130}
 #sheet .score-card{background:#f9efd9;border-color:#cab58d;color:#5a472e}
 #sheet .score-top small,#sheet .score-piece small{color:#7c674c}
-.jar-opening{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:stretch;gap:0;padding:16px 12px 12px;background:#dfbd7f url('./assets/storybook-yard.webp?v=20261215-yut-quality1') center/cover;isolation:isolate}
+.jar-opening{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:stretch;gap:0;padding:16px 12px 12px;background:#f6edda url('./assets/minhwa-yard-v1.webp?v=20261216-yut-presentation1') center 28%/cover;isolation:isolate}
 .jar-heading{align-self:start;justify-self:center;max-width:94%;text-align:center;padding:9px 15px;border:1px solid #b99b68;border-radius:12px;background:#fff9e9;color:#513d25}
 .jar-heading #first-seat-heading{display:block;font:800 clamp(17px,3.8vw,25px)/1.3 var(--serif);color:#513d25;letter-spacing:-.03em;text-shadow:none}
 .jar-heading #first-seat-order{display:block;font:500 clamp(11px,2.6vw,14px)/1.45 var(--sans);color:#775c39;margin-top:4px}
@@ -102,3 +102,7 @@ html[data-yut-motion="reduced"] #bonus-roll strong{animation:none}
 @media(prefers-reduced-motion:reduce){.storybook-jar,.storybook-jar svg,.storybook-jar .jar-flag,.storybook-jar .jar-lid{transition:none;animation:none!important}}
 .suggestion-choices{display:grid;gap:8px}
 .turn-line{flex-wrap:wrap}
+
+/* Keep the active folk-art interface matte; readable cues do not need glow. */
+.dialog-title h2:before{background:#a83d2b}
+#bonus-roll strong,.bonus-burst .game-result-spark{box-shadow:none}

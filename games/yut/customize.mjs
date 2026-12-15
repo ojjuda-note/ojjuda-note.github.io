@@ -1,5 +1,5 @@
-import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261215-yut-quality1';
-import {THEMES,drawThemePreview} from './themes.mjs?v=20261215-yut-quality1';
+import {ANIMALS,drawZodiac} from './zodiac.mjs?v=20261216-yut-presentation1';
+import {THEMES,drawThemePreview,onThemeArtReady} from './themes.mjs?v=20261216-yut-presentation1';
 
 const key='ojjuda.yut.storybook.v1';
 export function preferences(storage){
@@ -46,17 +46,24 @@ export function themePicker(doc,{value='storybook',onChange=()=>{}}={}){
   const summary=doc.createElement('summary'),canvas=doc.createElement('canvas'),copy=doc.createElement('span');canvas.width=160;canvas.height=96;canvas.setAttribute('aria-hidden','true');
   const label=doc.createElement('small');label.textContent='게임판';const name=doc.createElement('strong');copy.append(label,name);summary.append(canvas,copy);box.append(summary);
   const grid=doc.createElement('div');grid.className='theme-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','게임판 디자인 고르기');box.append(grid);
-  let current=THEMES.some(t=>t.id===value)?value:'storybook',built=false;
+  let current=THEMES.some(t=>t.id===value)?value:'storybook',built=false,dead=false;
+  const previews=[];
   function paint(target,id){const ctx=target.getContext('2d');if(ctx)drawThemePreview(ctx,id,target.width,target.height);}
-  function update(){paint(canvas,current);name.textContent=THEMES.find(t=>t.id===current).name;for(const item of grid.children)item.setAttribute('aria-pressed',String(item.dataset.themeChoice===current));}
-  function build(){if(built)return;built=true;for(const theme of THEMES){
+  function update(){if(dead)return;paint(canvas,current);name.textContent=THEMES.find(t=>t.id===current).name;for(const item of grid.children)item.setAttribute('aria-pressed',String(item.dataset.themeChoice===current));}
+  function build(){if(built||dead)return;built=true;for(const theme of THEMES){
     const button=doc.createElement('button');button.type='button';button.className='picture-choice';button.dataset.themeChoice=theme.id;
-    const image=doc.createElement('canvas');image.width=240;image.height=144;image.setAttribute('aria-hidden','true');paint(image,theme.id);
+    const image=doc.createElement('canvas');image.width=240;image.height=144;image.setAttribute('aria-hidden','true');paint(image,theme.id);previews.push({image,id:theme.id});
     const caption=doc.createElement('span');caption.textContent=theme.name;button.append(image,caption);
     button.setAttribute('aria-label',theme.name+' 게임판 선택');button.onclick=()=>{current=theme.id;update();box.open=false;onChange(current);};grid.append(button);
   }update();}
-  box.addEventListener('toggle',()=>{if(box.open)build();});summary.addEventListener('click',build);update();
-  return {element:box,get value(){return current;}};
+  const toggle=()=>{if(box.open)build();};
+  box.addEventListener('toggle',toggle);summary.addEventListener('click',build);update();
+  const stopArt=onThemeArtReady(()=>{if(dead)return;update();for(const {image,id} of previews)paint(image,id);});
+  return {element:box,get value(){return current;},destroy(){
+    if(dead)return;dead=true;stopArt();previews.length=0;
+    box.removeEventListener('toggle',toggle);summary.removeEventListener('click',build);
+    for(const item of grid.children)item.onclick=null;
+  }};
 }
 export function choiceField(doc,{id,label,choices,value,onChange=()=>{}}){
   const box=doc.createElement('fieldset');box.className='yut-choice-field';box.dataset.choiceField=id;

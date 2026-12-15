@@ -76,7 +76,7 @@ test('storybook setup, fair jar opening and a complete best-of-three keep shared
     await page.locator('#first-seat:not([hidden])').waitFor();
     assert.equal(await page.locator('#first-seat [data-jar]').count(),2);
     assert.equal(await page.locator('#first-seat .is-first').count(),0,'no winning jar cue before drawing');
-    assert.match(await page.locator('#first-seat').evaluate(el=>getComputedStyle(el).backgroundImage),/storybook-yard\.webp/);
+    assert.match(await page.locator('#first-seat').evaluate(el=>getComputedStyle(el).backgroundImage),/minhwa-yard-v1\.webp/);
     for(const [width,height] of [[320,568],[390,820],[768,820]]){
       await page.setViewportSize({width,height});
       const bounds=await page.locator('#first-seat').boundingBox();

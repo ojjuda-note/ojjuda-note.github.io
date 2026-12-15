@@ -1,27 +1,39 @@
 import {roundSummary} from './results.mjs?v=20261215-yut-quality1';
 import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-yut-quality1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-yut-quality1';
-import {createToss,drawRack} from './toss.mjs?v=20261215-yut-quality1';
-import {createTableSounds} from './sound.mjs?v=20261215-yut-quality1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-presentation1';
+import {createToss,drawRack} from './toss.mjs?v=20261216-yut-presentation1';
+import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
 import {openRoom,roomCode} from './room.mjs?v=20261215-yut-quality1';
 import {createYutLobby} from './lobby.mjs?v=20261215-yut-quality1';
-import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-yut-quality1';
-import {THEMES} from './themes.mjs?v=20261215-yut-quality1';
-import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-yut-quality1';
+import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-presentation1';
+import {THEMES} from './themes.mjs?v=20261216-yut-presentation1';
+import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261216-yut-presentation1';
 import {createJarOpening} from './opening.mjs?v=20261215-yut-quality1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261215-yut-quality1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-presentation1';
+import {createActionPresentation,createVictoryPortrait} from './presentation.mjs?v=20261216-yut-presentation1';
 
 import {createGameFeedback} from './feedback.mjs?v=20261215-yut-quality1';
 
 const feedback=createGameFeedback(window);
 const $=id=>document.getElementById(id), board=createBoard($('board'),chooseTile,choosePawn,dropPawn), toss=createToss($('toss-canvas'));
+const actionPresentation=createActionPresentation($('board').parentElement,{reduced:()=>feedback.matches});
 const dialog=$('sheet'), body=$('dialog-body'), reduced=feedback;
 const sounds=createTableSounds();
+const appearancePickers=new Set();
+function releaseThemePickers(container){
+  for(const picker of appearancePickers){
+    if(!container||!picker.element.isConnected||container.contains(picker.element)){picker.destroy?.();appearancePickers.delete(picker);}
+  }
+}
+function trackedThemePicker(options){
+  for(const picker of appearancePickers)if(!picker.element.isConnected){picker.destroy?.();appearancePickers.delete(picker);}
+  const picker=themePicker(document,options);appearancePickers.add(picker);return picker;
+}
 const bonusRoll=$('bonus-roll'),bursts=bonusRoll.querySelector('.game-result-effects');
 let bonusTimer;
 for(const event of ['pointerup','keydown','click'])document.addEventListener(event,sounds.unlock,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sounds.stop();feedback.stop();clearBonus();}});
-window.addEventListener('pagehide',()=>{sounds.stop();feedback.stop();});
+window.addEventListener('pagehide',event=>{sounds.stop();feedback.stop();if(!event.persisted)releaseThemePickers();});
 const YUT_DIFFICULTY_KEY='ojjuda.yut.difficulty.v1';
 function preferredYutDifficulty(){
   try{return localStorage.getItem(YUT_DIFFICULTY_KEY)==='easy'?'easy':DEFAULT_MODE;}catch{return DEFAULT_MODE;}
@@ -93,17 +105,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)endHold();}
 function showTable(){
   if($('setup').hidden)return;
   disposeRooms();
-  $('setup').hidden=true;$('entry-controls').replaceChildren();
+  $('setup').hidden=true;releaseThemePickers($('entry-controls'));$('entry-controls').replaceChildren();
   document.body.dataset.mpEntry='false';$('tabletop').hidden=false;
   window.dispatchEvent(new window.Event('resize'));
 }
 function showEntry(kind='computer'){
+  actionPresentation.clear();
   pausedOpening=null;cancelOpening();
   disposeRooms();
   closePanel();$('tabletop').hidden=true;$('setup').hidden=false;
   $('yut-entry').hidden=false;$('online-lobby').hidden=true;
   document.body.dataset.mpEntry='true';
-  const controls=$('entry-controls');controls.replaceChildren();setupControls(controls,true,kind);
+  const controls=$('entry-controls');releaseThemePickers(controls);controls.replaceChildren();setupControls(controls,true,kind);
 }
 function paintRack(){
   if(!rackContext)return;
@@ -329,6 +342,7 @@ async function showFirstSeat(s,token){
 }
 async function showState(s,animate=true){
   if(shown===s)return;
+  actionPresentation.clear();
   endHold();cancelTrayDrag();
   const previous=shown;shown=s;game=s;const token=++motion;
   if(previous?.roundId!==s.roundId){window.OjjudaGameResults?.close();if(panel==='result'&&dialog.open)closePanel();disposeHighlights();}
@@ -407,6 +421,11 @@ async function showState(s,animate=true){
     const move=s.lastMove;
     if(move.frames.at(-1)===FINISH)feedback.pulse('finish');
     else if(move.captured)feedback.pulse('capture');
+    const destination=move.frames.at(-1);
+    const stack=destination!==HOME&&destination!==FINISH?s.pawns[move.team].filter(trail=>position(trail)===destination).length:0;
+    const kind=destination===FINISH?'finish':move.captured?'capture':stack>move.indices.length?'carry':null;
+    if(kind)actionPresentation.show(kind,{team:TEAMS[move.team],animal:animalForPawn(s,move.team,move.indices[0]),
+      count:kind==='finish'?move.finished||move.indices.length:kind==='capture'?move.captured:stack});
   }
   casting=false;busy=false;pickingFirst=false;$('toss-layer').hidden=true;reveal(s);draw(s);renderHUD();
   if(s.phase==='won'&&(animate||net?.game))showResult();
@@ -421,6 +440,7 @@ function showResult(reopen=false){
   if(s.phase!=='won'||busy||!$('setup').hidden)return;
   const key='yut:'+(s.roundId??(net?net.host:'local-'+localRound));
   if(!reopen&&lastResultKey===key)return;
+  actionPresentation.clear();
   lastResultKey=key;closePanel();window.OjjudaGameResults?.close();disposeHighlights();
   const continuing=canNextRound(s),seriesDone=s.matchFormat==='best3'&&!continuing;
   if(!net&&!continuing)window.OjjudaGuestAccess?.finished();
@@ -445,6 +465,9 @@ function showResult(reopen=false){
   const title=name+(seriesDone?' 최종 승리!':continuing?' · '+s.series.round+'판 승리!':' 승리!'),metric='말 '+count+'개 모두 골인';
   const summary=roundSummary(s,net?net.seat:0);
   const extra=element('div');
+  const winnerAnimals=Array.from({length:playerCount(s)},(_,seat)=>seat).filter(seat=>sideForSeat(s,seat)===winner)
+    .map(seat=>s.playerAnimals?.[seat]??s.teamAnimals?.[winner]??animalForPawn(s,winner,0));
+  extra.append(createVictoryPortrait({team:TEAMS[winner],animals:winnerAnimals,document}));
   if(s.matchFormat==='best3')extra.append(element('p',seriesLabel(s),'series-result-score'));
   extra.append(summary);
   highlightReel=createHighlightReel(document,s);if(highlightReel)extra.append(highlightReel.element);
@@ -691,7 +714,7 @@ function renderHUD(){
   }
 }
 function openPanel(title,name){
-  endHold();cancelTrayDrag();panel=name;board.setMoves([],null);$('dialog-title').textContent=title;body.replaceChildren();if(!dialog.open)dialog.showModal();
+  endHold();cancelTrayDrag();panel=name;board.setMoves([],null);$('dialog-title').textContent=title;releaseThemePickers(body);body.replaceChildren();if(!dialog.open)dialog.showModal();
 }
 function closePanel(){if(dialog.open)dialog.close();}
 function message(text){const el=element('p',text,'message');el.setAttribute('role','status');return el;}
@@ -825,7 +848,7 @@ function setupControls(target,entry,kind=entry?'computer':(local.computerTeams?.
   const roster=element('div',undefined,'roster');
   const match=matchPicker(teams,{teamMode:local.teamMode,matchFormat:local.matchFormat,onChange:()=>drawTeams()});
   const own=characterPicker(document,{value:animals[0],label:'내 캐릭터',onChange:value=>{animals[0]=value;rememberPreference({animal:value});drawTeams();}});
-  const theme=themePicker(document,{value:local.boardTheme??preferences().boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
+  const theme=trackedThemePicker({value:local.boardTheme??preferences().boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
   const appearance=element('div',undefined,'yut-appearance');appearance.append(own.element,theme.element);
   function drawTeams(){
     const pairs=match.teamMode==='pairs';
@@ -911,7 +934,7 @@ function publicSetupForm(form){
   const settings=defaultRoomSetup(TEAMS.length);
   const match=matchPicker(form.elements.capacity,{onChange:()=>draw()});
   const own=characterPicker(document,{value:settings.animals[0],label:'내 캐릭터',onChange:value=>{settings.animals[0]=value;rememberPreference({animal:value});draw();}});
-  const theme=themePicker(document,{value:settings.boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
+  const theme=trackedThemePicker({value:settings.boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
   const appearance=element('div',undefined,'yut-appearance');appearance.append(own.element,theme.element);
   details.append(element('summary','놀이 설정·빈자리 캐릭터'),content);content.append(label,mode,roster);
   function draw(){
@@ -1126,6 +1149,7 @@ async function connect(host){
   }
 }
 async function leaveRoom(){
+  actionPresentation.clear();
   const wasPublic=!!net?.directory;
   ++attempt;pendingRoom=false;const old=room;room=null;net=null;roomGame=false;lastLobby='';startingRoom=false;roomIssue='';
   if(wasPublic)publicRoomAddress(null);else setRoomAddress(null);
@@ -1136,7 +1160,7 @@ async function leaveRoom(){
 }
 $('settings').onclick=()=>settings();$('team-title').onclick=standings;$('close').onclick=closePanel;
 body.addEventListener('click',event=>{if(event.target.closest('[data-act="close"]'))closePanel();});
-dialog.addEventListener('close',()=>{if(!dialog.open){if(panel==='result')disposeHighlights();panel='';renderHUD();}});
+dialog.addEventListener('close',()=>{if(!dialog.open){releaseThemePickers(body);if(panel==='result')disposeHighlights();panel='';renderHUD();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}});
 reduced.addEventListener?.('change',()=>{
   if(hold)toss.shuffle(reduced.matches);else if(reduced.matches&&casting){toss.cancel();sounds.stop();}
