@@ -1,11 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../games/matgo/matgo-access.js'), 'utf8');
-function fixture(age = 19) {
+function createFixture(age = 19, playStore = false) {
   const values = new Map(); let callback;
   const state = { user: { id: 'member-a' }, identity: { age, adult_eligible: age >= 19, locked: true }, error: null, rpcCalls: 0 };
   const root = { location: { origin: 'https://fixture.test' },
     localStorage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) } };
+  root.document = { documentElement: { dataset: playStore ? { playStoreAgit: 'true' } : {},
+    setAttribute() {}, removeAttribute() {} }, querySelectorAll: () => [] };
   root.parent = root;
   vm.runInNewContext(source, { window: root, setTimeout, clearTimeout });
   const client = { auth: { getUser: async () => ({ data: { user: state.user } }),
@@ -14,13 +16,16 @@ function fixture(age = 19) {
   root.OjjudaMatgoAccess.configure(client);
   return { root, api: root.OjjudaMatgoAccess, state, values, client, event: (name, user) => callback(name, user ? { user } : null) };
 }
-(async () => {
-  const play = fixture(35); await play.api.check();
-  play.root.document = {documentElement:{dataset:{playStoreAgit:'true'}}};
-  assert.equal(play.api.visible(), false); assert.equal(play.api.allowed(), false);
-  await assert.rejects(play.api.check(), e => e.code === 'underage');
-  for (const age of [19, 20, 90]) { const f = fixture(age); await f.api.check(); assert.equal(f.api.allowed(), true); }
-  for (const age of [0, 14, 18]) { const f = fixture(age); await assert.rejects(f.api.check(), e => e.code === 'underage'); assert.equal(f.api.allowed(), false); }
+async function verifyEnvironment(playStore) {
+  const fixture = age => createFixture(age, playStore);
+  for (const age of [19, 20, 35, 90]) {
+    const f = fixture(age);
+    assert.equal(f.api.visible(), false, 'membership must be checked before showing Matgo');
+    await f.api.check();
+    assert.equal(f.api.allowed(), true); assert.equal(f.api.visible(), true);
+    assert.equal(f.state.rpcCalls, 1, 'both web and Play require the server eligibility response');
+  }
+  for (const age of [0, 14, 18]) { const f = fixture(age); await assert.rejects(f.api.check(), e => e.code === 'underage'); assert.equal(f.api.allowed(), false); assert.equal(f.api.visible(), false); }
   for (const age of [null, '19', 19.1, NaN, 151]) { const f = fixture(age); await assert.rejects(f.api.check()); }
   const beforeBirthday = fixture(18);
   beforeBirthday.state.identity.adult_eligible = true;
@@ -37,11 +42,17 @@ function fixture(age = 19) {
   }
   const guest = fixture(); guest.state.user = null;
   await assert.rejects(guest.api.check(), e => e.code === 'login'); assert.equal(guest.state.rpcCalls, 0);
+  assert.equal(guest.api.visible(), false);
+  const anonymous = fixture(); anonymous.state.user = { id: 'anonymous-guest', is_anonymous: true };
+  await assert.rejects(anonymous.api.check(), e => e.code === 'login'); assert.equal(anonymous.state.rpcCalls, 0);
+  assert.equal(anonymous.api.visible(), false);
   const missing = fixture(); missing.state.identity = null;
   await assert.rejects(missing.api.check(), e => e.code === 'identity');
+  assert.equal(missing.api.visible(), false);
   const spoof = fixture(18); spoof.state.user.user_metadata = { age: 30, adult: true }; spoof.values.set('adultVerified', 'true');
   await assert.rejects(spoof.api.check(), e => e.code === 'underage');
-  const outage = fixture(); outage.state.error = new Error('offline'); await assert.rejects(outage.api.check());
+  const outage = fixture(); outage.state.error = new Error('offline');
+  await assert.rejects(outage.api.check(), e => e.code === 'unavailable'); assert.equal(outage.api.visible(), false);
   const unlocked = fixture(); unlocked.state.identity.locked = false; await assert.rejects(unlocked.api.check());
   const f = fixture(); await f.api.check(); assert.equal(f.api.visible(),true);
   let revoked = 0; f.api.subscribe(() => revoked++);
@@ -97,5 +108,8 @@ function fixture(age = 19) {
   reconnect.client.auth.getUser = async () => ({ error: { name: 'AuthRetryableFetchError', status: 0 } });
   await assert.rejects(reconnect.api.check(), e => e.code === 'unavailable');
   assert.equal(reconnect.api.visible(), false, 'network errors never grant adult access');
-  console.log('PASS: adult/minor boundaries, guest, missing identity, server error, local spoof, logout race and age-based button visibility');
+}
+(async () => {
+  for (const playStore of [false, true]) await verifyEnvironment(playStore);
+  console.log('PASS: web and Play adult/minor boundaries, guest, missing identity, server error, local spoof, logout race and age-based button visibility');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -34,7 +34,7 @@
     let filter = fixedKind, query = '', availableOnly = false;
     const inPlay = () => document.documentElement.dataset.playStoreAgit === 'true';
     const allowedRoom = room => !drinkingKinds.has(room.kind) && !['poker','roulette'].includes(room.kind) &&
-      (room.kind !== 'matgo' || !inPlay()) && (!fixedKind || room.kind === fixedKind);
+      (!fixedKind || room.kind === fixedKind);
     const joinable = room => room.status === 'waiting' && !room.is_member && !room.is_host &&
       Number(room.players) < Number(room.capacity) && (room.kind !== 'matgo' || canMatgo);
     const current = id => !disposed && id && options.getUserId() === id;
@@ -201,7 +201,7 @@
         const partial = extra.status === 'rejected';
         rooms = [...(data.rooms || []), ...(partial ? [] : extra.value)].filter(allowedRoom);
         mine = data.mine && allowedRoom(data.mine) ? data.mine : rooms.find(room => room.is_member) || null;
-        canMatgo = !inPlay() && data.can_matgo === true;
+        canMatgo = data.can_matgo === true;
         issue = partial ? '일부 게임의 방 목록을 불러오지 못했어요. 잠시 후 다시 확인해요.' : '';
         if (partial) backoff(); else retryDelay = 0;
         lastRead = Date.now();
@@ -224,7 +224,7 @@
         if (openingRoom) { openingRoom = null; busy = false; }
         if (owner && document.getElementById('arcade-room-form')) options.closeModal();
         epoch++; owner = actor; rooms = []; mine = null; openedMatch = null; waitingRoom = null; issue = ''; signature = '';
-        lastRead = null; retryDelay = 0; availableOnly = false; canMatgo = !inPlay() && options.matgoAllowed?.() === true; clearTimeout(timer); timer = null;
+        lastRead = null; retryDelay = 0; availableOnly = false; canMatgo = options.matgoAllowed?.() === true; clearTimeout(timer); timer = null;
       }
       const node = document.querySelector('[data-arcade-rooms]');
       const changed = root !== node; root = node;
@@ -266,7 +266,7 @@
       const canDrink = drinkingAllowed();
       if (kind === 'drinking' && !canDrink) { options.notify(errors.adult_required); return; }
       if (mine && kind !== 'drinking') { options.goArcade(); options.closeModal(); options.notify(errors.room_in_progress); return; }
-      const allowed = Object.entries(games).filter(([id]) => (!fixedKind || id === fixedKind) && (id === 'drinking' ? canDrink : !['matgo'].includes(id) || (!inPlay() && (canMatgo || options.matgoAllowed?.() === true))));
+      const allowed = Object.entries(games).filter(([id]) => (!fixedKind || id === fixedKind) && (id === 'drinking' ? canDrink : !['matgo'].includes(id) || (canMatgo || options.matgoAllowed?.() === true)));
       if (!allowed.some(([id]) => id === kind)) kind = allowed[0][0];
       const actor = owner, initial = games[kind][1] + ' 같이 한 판 해요';
       options.renderModal(`<div class="mhead"><h3>대전방 만들기</h3><button class="btn sm ghost" data-act="close">닫기</button></div>
