@@ -885,6 +885,28 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void mirroredWideGapsChooseTheSameNearestCorridor()throws Exception{
+        for(int side:new int[]{-1,1}){
+            offsetJoin(side);
+            // Three twelve-column corridors fit. A left-to-right scan
+            // alone picks the farthest one for the left-leaning gap.
+            for(int y=70;y<145;y++)for(int dx=0;dx<2;dx++)
+                mask.setPixel(side<0?120-dx:135+dx,y,Color.TRANSPARENT);
+            Proportions edit=plan(this::raised);
+            assertNotNull("side "+side,edit);
+            assertEquals(2,calls);
+            checkRenderedPattern(edit,.298f,.43f);
+        }
+    }
+
+    @Test public void aOneSidedSlitCannotConfirmContactInEitherOrientation()throws Exception{
+        for(int side:new int[]{-1,1}){
+            offsetJoin(3*side);
+            mask.setPixel(128+3*side+(side<0?-1:0),149,Color.WHITE);
+            assertNull("side "+side,plan(this::raised));
+        }
+    }
+
     private void taperedJoin(){
         clasp();
         for(int y=139;y<153;y++){

@@ -243,11 +243,15 @@ final class PairPortrait {
                 java.util.Arrays.fill(runs,0);
                 continue;
             }
+            // Select by distance, not scan order. The selected axis is
+            // also used to verify that the two sides converge below.
+            int best=-1;
             for(int i=0;i<runs.length;i++){
                 int x=split-offset+i;
                 if(x-pad<left||x+pad>right)runs[i]=0;
-                else if(++runs[i]>=required)return x;
+                else if(++runs[i]>=required&&(best<0||Math.abs(x-split)<Math.abs(best-split)))best=x;
             }
+            if(best>=0)return best;
         }
         return -1;
     }
@@ -338,7 +342,9 @@ final class PairPortrait {
                 continue;
             }
             while(z>x&&(pixels[row+z-1]>>>24)>=155)z--;
-            if(y>=(int)(hips*h)||x==from||z==to||x>gap||z<=gap
+            // The divider is between columns gap-1 and gap. While
+            // open, both must be clear in either mirror orientation.
+            if(y>=(int)(hips*h)||x==from||z==to||x>=gap||z<=gap
                     ||x<previousLeft||z>previousRight||!emptyRow(y,x,z))return null;
             previousLeft=x;
             previousRight=z;
