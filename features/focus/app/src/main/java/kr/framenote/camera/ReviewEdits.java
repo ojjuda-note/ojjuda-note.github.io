@@ -215,8 +215,8 @@ final class ReviewEdits {
                 reference=Photo.reviewBitmap(base,degrees,reflect);
             ShadowChroma.apply(base,halfNoise);
             NativePhoto.applyTone(base,halfMatrix,halfCurve);
-            geometry.applyToNative(base,degrees,reflect,Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains);
-            Bitmap reduced=Photo.reviewBitmap(base,degrees,reflect);
+            Bitmap reduced=geometry.previewNative(base,degrees,reflect,
+                    Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains);
             try{
                 if(reference!=null)transferChanges(upright,reference,reduced);
                 return reduced;

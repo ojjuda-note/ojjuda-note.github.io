@@ -16,15 +16,16 @@ public class PairPortraitTest {
     @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/small-pair");
-        for(int tag:new int[]{1,7}){
-            Bitmap raw=Bitmap.createBitmap(tag==1?1280:2560,tag==1?2560:1280,Bitmap.Config.ARGB_8888);
+        for(int tag=1;tag<=8;tag++){
+            Bitmap raw=Bitmap.createBitmap(tag<5?1280:2560,tag<5?2560:1280,Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(raw);
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
             for(int y=0;y<2560;y+=6){
-                if(tag==1)canvas.drawRect(0,y,1280,y+3,paint);
-                else canvas.drawRect(2560-y-3,0,2560-y,1280,paint);
+                int start=tag==3||tag==4||tag>=7?2560-y-3:y;
+                if(tag<5)canvas.drawRect(0,start,1280,start+3,paint);
+                else canvas.drawRect(start,0,start+3,1280,paint);
             }
             byte[] jpeg=encode(raw);raw.recycle();
             List<NaturalFaceFinish.Features> faces=new ArrayList<>();
@@ -55,6 +56,7 @@ public class PairPortraitTest {
                 assertFalse(NaturalFaceFinish.apply(original,faces.get(0)));
                 checkSmallEyes(control,stored.review,"saved "+tag);
                 checkSmallEyes(original,preview,"preview "+tag);
+                if(tag==1||tag==7)checkReopenedPair(stored.jpeg);
                 int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
                 for(int y=0;y<1280;y++){
                     original.getPixels(a,0,640,0,y,640,1);
@@ -65,6 +67,29 @@ public class PairPortraitTest {
                 }
             }finally{original.recycle();control.recycle();preview.recycle();stored.review.recycle();}
         }
+    }
+
+    // The gallery uses normalized boxes and its own 1600px decode.
+    private static void checkReopenedPair(byte[] jpeg)throws Exception{
+        Bitmap image=AiPhotoFiles.preview(jpeg);
+        Bitmap result=image.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            assertEquals(800,image.getWidth());
+            assertEquals(1600,image.getHeight());
+            List<GroupSelfie.Face> faces=new ArrayList<>();
+            for(int x:new int[]{311,329})
+                faces.add(new GroupSelfie.Face(new RectF((x-11)/640f,195/1280f,(x+11)/640f,227/1280f),.97f));
+            assertTrue(StudioAuto.applyFaceLight(result,faces,128,0,0));
+            int left=0,right=0;
+            for(int y=219;y<300;y++)for(int x=350;x<450;x++){
+                if(image.getPixel(x,y)==result.getPixel(x,y))continue;
+                float u=(x+.5f)/800,v=(y+.5f)/1600;
+                boolean a=faces.get(0).bounds.contains(u,v),b=faces.get(1).bounds.contains(u,v);
+                assertTrue(a!=b);
+                if(a)left++;else right++;
+            }
+            assertTrue(left>0&&right>0);
+        }finally{image.recycle();result.recycle();}
     }
 
     private static void checkSmallEyes(Bitmap before,Bitmap after,String stage){

@@ -79,6 +79,19 @@ final class ReviewGeometry {
         finish(display,faces,gains,pairWidth,pairHeight);
         return display;
     }
+    // Preview never needs a second transform back to the sensor grid.
+    Bitmap previewNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
+        Bitmap[] review=new Bitmap[1];
+        renderNative(base,degrees,reflect,display->{
+            finish(display,faces,gains);
+            // As in the JPEG path, sample the opaque camera pixels in display order.
+            if(display!=base&&!base.hasAlpha())display.setHasAlpha(false);
+            review[0]=Photo.reviewBitmap(display,0,false);
+            return false;
+        });
+        return review[0];
+    }
+
     void applyToNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
         renderNative(base,degrees,reflect,display->{
             finish(display,faces,gains);
