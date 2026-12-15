@@ -1874,6 +1874,40 @@ public class PairPortraitTest {
         }
     }
 
+    private Proportions sideView(boolean left,int changed,float dx)throws Exception{
+        calls=0;
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=pose(crop);
+            if(!retry&&calls!=(left?1:2))return p;
+            // Both upper arms project longer than 1.32 times the shoulder
+            // width, even after an independent, slightly wider second read.
+            p[5][1]=retry?.40f:.41f;
+            p[6][1]=retry?.60f:.59f;
+            if(retry){
+                p[changed][1]+=dx;
+                for(float[] point:p)point[0]*=256f/crop.getHeight();
+            }
+            return p;
+        });
+    }
+
+    @Test public void twoStableSideViewArmsCanConfirmANarrowTurn()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            Proportions pair=sideView(left,0,0);
+            assertEquals(3,calls);
+            assertNotNull(pair);
+            for(float x:new float[]{.25f,.75f})assertTrue(shift(pair,x+.02f,.43f)>0);
+            for(float x:new float[]{.16f,.34f,.66f,.84f})assertEquals(0,shift(pair,x,.56f),0);
+        }
+    }
+
+    @Test public void narrowTurnCannotHideDriftInsideTheOrdinaryRetryTolerance()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int j:new int[]{0,5,6,7,8,9,10,11,12}){
+            assertNull("joint "+j,sideView(left,j,j==5?-.03f:.03f));
+        }
+    }
+
     // One person turns sideways, with no shared foreground between the crops.
     private Proportions separatedTurn(boolean left,boolean stillShort)throws Exception{
         return plan(crop->{

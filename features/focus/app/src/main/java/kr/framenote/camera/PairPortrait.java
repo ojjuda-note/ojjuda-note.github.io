@@ -568,8 +568,7 @@ final class PairPortrait {
             // A rotated torso can shorten the projected shoulder span. Only
             // retry with reliable landmarks and visible arm paths. A clear
             // split already isolates both crops, a clasp needs raisedHand too.
-            float torso=(float)Math.hypot(p.mean(0,11,12)-p.mean(0,5,6),
-                    aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
+            float torso=torsoLength(p,aspect);
             if(weak>=0||span>=NARROW_SPAN*torso
                     ||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return null;
             // The outside arm crosses the editable band even if only the
@@ -579,14 +578,16 @@ final class PairPortrait {
             boolean first=clasp==null||outerFirst||!armWithin(p,5,aspect,ARM_LIMIT*span);
             boolean second=clasp==null||!outerFirst||!armWithin(p,6,aspect,ARM_LIMIT*span);
             if(!visibleArms(p,first,second))return null;
-            Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
+            Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp,true);
             if(check==null||!visibleArms(check,first,second))return null;
             float confirmed=distance(check.p[5],check.p[6],aspect);
             if(confirmed<=span)return null;
+            boolean sideViewRetry=!armsWithin(check,aspect,ARM_LIMIT*confirmed);
             // Only replace shoulders. Keep the original hand guards and hip boundary.
             points[5]=check.p[5];
             points[6]=check.p[6];
-            if(!alignedTorso(p,box,aspect,confirmed)||!armsWithin(p,aspect,ARM_LIMIT*confirmed)
+            if(!alignedTorso(p,box,aspect,confirmed)
+                    ||!(sideViewRetry?sideView(p,aspect,confirmed):armsWithin(p,aspect,ARM_LIMIT*confirmed))
                     ||!visibleArms(p,first,second))return null;
             return p;
         }
@@ -596,7 +597,7 @@ final class PairPortrait {
         // missing wrist or an uncertain arm facing the partner cannot.
         if(weak!=0&&(weak!=outer+4||!hanging(p,outer,direction)
                 ||!visibleArms(p,outer==5,outer==6)))return null;
-        Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
+        Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp,false);
         if(check==null)return null;
         if(weak==0){
             // The confirmed nose and retained shoulders form a new neck
@@ -678,7 +679,7 @@ final class PairPortrait {
                         ||!sameDirection(first.p[outer],first.p[elbow],check.p[outer],check.p[elbow],aspect)
                         ||!sameDirection(first.p[elbow],first.p[wrist],check.p[elbow],check.p[wrist],aspect))return null;
             }
-            if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)
+            if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,false)
                     ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
         }
         if(!hanging(p,outer,direction)||!armWithin(p,outer,aspect,ARM_LIMIT*span))return null;
@@ -700,6 +701,23 @@ final class PairPortrait {
         float[] shoulders={p.mean(0,5,6),p.mean(1,5,6)};
         float[] hips={p.mean(0,11,12),p.mean(1,11,12)};
         return onForeground(q[0],shoulders)&&onForeground(shoulders,hips);
+    }
+
+    private static float torsoLength(Guide.Pose p,float aspect){
+        return (float)Math.hypot(p.mean(0,11,12)-p.mean(0,5,6),
+                aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
+    }
+
+    private static boolean sideView(Guide.Pose p,float aspect,float span){
+        float torso=torsoLength(p,aspect);
+        if(span>=NARROW_SPAN*torso||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return false;
+        float center=p.mean(1,5,6);
+        for(int j=5;j<=6;j++){
+            float side=p.p[j][1]-center;
+            if(distance(p.p[j],p.p[j+2],aspect)<=ARM_LIMIT*span
+                    ||(p.p[j+2][1]-center)*side<=0||(p.p[j+4][1]-center)*side<=0)return false;
+        }
+        return true;
     }
 
     private static boolean armsWithin(Guide.Pose p,float aspect,float limit){
@@ -752,7 +770,7 @@ final class PairPortrait {
     // Re-measure at a different scale only if the crop contains both hips and arms.
     // Reject a confident face on a different body, or a second ambiguous measurement.
     private Guide.Pose confirmPose(Guide.Pose p,RectF box,int start,int end,
-                                   float span,float aspect,Clasp clasp)throws Exception{
+                                   float span,float aspect,Clasp clasp,boolean narrow)throws Exception{
         // Keep low hips and wrists in view without re-running the same crop.
         float lowest=0;
         for(int j=5;j<=12;j++)lowest=Math.max(lowest,p.p[j][0]);
@@ -774,11 +792,11 @@ final class PairPortrait {
         if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
         Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
-        return consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp)?check:null;
+        return consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,narrow)?check:null;
     }
 
     private boolean consistentCrop(Guide.Pose p,Guide.Pose check,RectF box,int start,int end,
-                                   int bottom,float span,float aspect,Clasp clasp){
+                                   int bottom,float span,float aspect,Clasp clasp,boolean narrow){
         int direction=start==0?1:-1;
         RectF source=start==0?leftSource:rightSource;
         // A wide shoulder span must not allow the nose to jump across the face.
@@ -802,7 +820,17 @@ final class PairPortrait {
             if(x-start<=inset||end-x<=inset)return false;
         }
         float newSpan=distance(check.p[5],check.p[6],aspect);
-        if(!alignedTorso(check,box,aspect,newSpan)||!armsWithin(check,aspect,ARM_LIMIT*newSpan))return false;
+        if(!alignedTorso(check,box,aspect,newSpan))return false;
+        if(!armsWithin(check,aspect,ARM_LIMIT*newSpan)){
+            // Never substitute a torso length for a single suspect arm or
+            // for a missing/weak landmark recovery. Both projected upper
+            // arms must tell the same story in two independent crops.
+            if(!narrow||!sideView(p,aspect,span)||!sideView(check,aspect,newSpan)
+                    ||distance(p.p[0],check.p[0],aspect)>noseLimit*.5f)return false;
+            for(int j=5;j<=12;j++){
+                if(distance(p.p[j],check.p[j],aspect)>.125f*span)return false;
+            }
+        }
         // A segment can move by at most the larger displacement of its endpoints.
         // Record this before replacing any landmark, including a weak wrist.
         float[] drift=start==0?leftDrift:rightDrift;
