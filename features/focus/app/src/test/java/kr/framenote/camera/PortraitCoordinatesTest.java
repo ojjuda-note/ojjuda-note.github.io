@@ -21,6 +21,32 @@ public class PortraitCoordinatesTest {
                 measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
     }
 
+    @Test public void shutterUsesStillBoundariesEvenWithMeteredPreview(){
+        Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
+        try{
+            int dark=0xff504536;
+            b.eraseColor(0xffeeeeee);
+            RectF first=new RectF(20,20,180,220),second=new RectF(140,20,300,220);
+            Paint paint=new Paint();paint.setColor(dark);
+            new Canvas(b).drawRect(20,20,300,220,paint);
+            NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(320,400,Arrays.asList(
+                    cheekPair(first,true),cheekPair(second,false)));
+            Portrait stale=new Portrait(.5f,.3f,.23f,.8f,true);
+            Portrait[] fills=Photo.captureFills(pair,b,new Portrait[]{stale});
+            assertEquals(1,fills.length);
+            float gain=fills[0].measureGain(b,true);
+            assertTrue(gain>=.055f);
+            fills[0].fillShadows(b,gain);
+            assertEquals(dark,b.getPixel(160,120));
+            assertNotEquals(dark,b.getPixel(100,120));
+            assertTrue(fills[0].nightLights);
+            NaturalFaceFinish.Plan single=new NaturalFaceFinish.Plan(320,400,Arrays.asList(cheekPair(first,true)));
+            assertSame(stale,Photo.captureFills(single,b,new Portrait[]{stale})[0]);
+            assertEquals(0,Photo.captureFills(single,b,new Portrait[]{stale,stale}).length);
+            assertEquals(1,Photo.captureFills(single,b,null).length);
+        }finally{b.recycle();}
+    }
+
     @Test public void shadowFillDoesNotCrossIntoAnotherDetectedFace(){
         for(boolean vertical:new boolean[]{false,true})for(boolean measured:new boolean[]{false,true}){
             RectF first=new RectF(20,20,180,220);

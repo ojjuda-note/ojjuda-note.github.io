@@ -292,10 +292,11 @@ final class Photo {
         if(!tone){filter=null;curve=null;}
         boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
         SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
-        // With no recent preview (including a returned stock-camera JPEG), use
-        // landmarks measured in this still to decide whether a local lift is needed.
-        if(style==0&&id!=14&&facePlan!=null&&(fills==null||fills.length==0))
-            fills=Portrait.stillFills(facePlan,original);
+        // Count preview subjects before discarding stale lighting coordinates.
+        CaptureSubjects subjects=new CaptureSubjects(Selfie.groupPose(id),facePlan==null?0:facePlan.faces.size(),
+                fills==null?0:fills.length);
+        if(style==0&&id!=14&&facePlan!=null)
+            fills=captureFills(facePlan,original,fills);
         float[] gains=null;
         boolean faceLift=false;
         if(style==0&&fills!=null&&fills.length>0){
@@ -306,8 +307,6 @@ final class Photo {
                 if(measured>=.055f){gains[i]=measured;faceLift=true;}
             }
         }
-        CaptureSubjects subjects=new CaptureSubjects(Selfie.groupPose(id),facePlan==null?0:facePlan.faces.size(),
-                fills==null?0:fills.length);
         ApprovedDetailModel learned=null;
         if(!subjects.multiple()){
             int[] learnedValues=null;
@@ -521,6 +520,21 @@ final class Photo {
         void observe(int faces){count=Math.max(count,faces);}
         boolean multiple(){return count>1;}
         boolean crowded(){return count>2;}
+    }
+
+    static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview){
+        if(preview==null||preview.length==0)return Portrait.stillFills(plan,review);
+        // Motion between metering and shutter can put a preview ellipse on
+        // the other person. Never transfer it when the still lost a subject.
+        if(preview.length>plan.faces.size())return new Portrait[0];
+        if(plan.faces.size()==1)return preview;
+        Portrait[] measured=Portrait.stillFills(plan,review);
+        // Holiday lighting describes the scene, not the order of the faces.
+        if(preview[0].nightLights)for(int i=0;i<measured.length;i++){
+            Portrait f=measured[i];
+            measured[i]=new Portrait(f.x,f.y,f.radius,f.aspect,true);
+        }
+        return measured;
     }
 
     private static Bitmap thumbnail(Bitmap review){

@@ -103,7 +103,7 @@ def isolate(work):
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'final float x, y, radius, aspect;', 'static float eyeSpan',
             section('Portrait', 'static int luminance', '// Sample cheeks')
-            + section('Portrait', 'static Portrait[] stillFills', 'float measureGain(Bitmap')
+            + section('Portrait', 'static Portrait[] stillFills', 'static float[] gainByLuma')
             + section('Portrait', 'static float[] gainByLuma', '\n}'))
     include('ShadowChroma', 'private static final float MAX_STRENGTH', 'static float measure(',
             section('ShadowChroma', 'private static boolean matchesLine', '\n}'))
