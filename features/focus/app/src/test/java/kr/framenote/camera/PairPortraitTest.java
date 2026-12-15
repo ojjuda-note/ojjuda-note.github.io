@@ -1719,7 +1719,17 @@ public class PairPortraitTest {
 
     @Test public void savedPairMatchesGalleryAfterNativeRotationAndMirror()throws Exception{
         clasp();
-        Proportions pair=plan(this::raised);
+        checkCaptureAndGallery(plan(this::raised),.60f);
+    }
+
+    @Test public void lowClaspSurvivesCaptureAndGalleryJpegInAllOrientations()throws Exception{
+        lowClasp();
+        RectF[] review={faces.get(1).bounds,faces.get(0).bounds};
+        Proportions pair=PairPortrait.plan(image,mask,faces,review,faces,Proportions.BALANCED,this::lowered);
+        checkCaptureAndGallery(pair,.47f);
+    }
+
+    private void checkCaptureAndGallery(Proportions pair,float bottom)throws Exception{
         assertNotNull(pair);
         ByteArrayOutputStream recipe=new ByteArrayOutputStream();
         new ReviewGeometry(null,pair,null).write(new DataOutputStream(recipe));
@@ -1770,9 +1780,9 @@ public class PairPortraitTest {
                     assertTrue(saved.sameAs(reloaded));
                     assertEquals(w,saved.getWidth());
                     assertEquals(h,saved.getHeight());
-                    checkProtectedPixels(original,gallery,.298f,.60f);
-                    checkProtectedPixels(control,saved,.298f,.60f);
-                    checkProtectedPixels(galleryControl,gallerySaved,.298f,.60f);
+                    checkProtectedPixels(original,gallery,.298f,bottom);
+                    checkProtectedPixels(control,saved,.298f,bottom);
+                    checkProtectedPixels(galleryControl,gallerySaved,.298f,bottom);
                 }finally{
                     galleryControl.recycle();gallerySaved.recycle();
                     control.recycle();saved.recycle();reloaded.recycle();
