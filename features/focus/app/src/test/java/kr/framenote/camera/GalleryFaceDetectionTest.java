@@ -64,6 +64,33 @@ public class GalleryFaceDetectionTest {
         }
     }
 
+    @Test public void overlappingRunnerUpDoesNotHidePartnerFromGalleryOrCapture()throws Exception{
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        for(boolean capture:new boolean[]{false,true}){
+            Bitmap image=Bitmap.createBitmap(capture?195:600,capture?480:450,Bitmap.Config.ARGB_8888);
+            try{
+                for(boolean left:new boolean[]{true,false}){
+                    GroupSelfie.Face strong=face(left?.2f:.8f,.96f);
+                    GroupSelfie.Face duplicate=face(left?.28f:.72f,.73f);
+                    GroupSelfie.Face partner=face(left?.8f:.2f,.66f);
+                    Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,1,0);
+                    Detector.first=Arrays.asList(strong,duplicate);
+                    assertEquals(Collections.singletonList(strong),detector.detectPairPreview(image));
+                    assertNull(Detector.region);
+                    Detector.first=Arrays.asList(strong,duplicate,partner);
+                    Detector.second=Collections.singletonList(inCrop(left?.7f:.3f,.95f));
+                    List<GroupSelfie.Face> faces=capture?detector.detectCapturePreview(image,subjects)
+                            :detector.detectPhoto(image);
+                    assertEquals(2,faces.size());
+                    assertSame(strong,faces.get(0));
+                    assertEquals(partner.bounds.centerX(),faces.get(1).bounds.centerX(),.001f);
+                    assertEquals(.90f,Detector.threshold,0);
+                    if(capture)assertTrue(subjects.multiple());
+                }
+            }finally{image.recycle();}
+        }
+    }
+
     @Test public void unrelatedOrAmbiguousCropNeverReplacesTheStrongFace()throws Exception{
         Bitmap image=Bitmap.createBitmap(600,450,Bitmap.Config.ARGB_8888);
         GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());

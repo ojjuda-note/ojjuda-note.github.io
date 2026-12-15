@@ -110,15 +110,20 @@ final class GroupSelfie implements AutoCloseable {
         if(Math.max(width,height)<=W || (!pairPreview&&Math.min(width,height)<H))return detect(photo);
         List<Face> candidates=detectRegion(photo,null,.50f);
         List<Face> confirmed=new ArrayList<>();
+        for(Face face:candidates)if(face.score>=.76f)confirmed.add(face);
+        if(confirmed.size()>1 || (pairPreview&&confirmed.isEmpty()))return confirmed;
+
+        // A weak box overlapping the known face can survive NMS and outrank
+        // a distant partner. Spend the single crop on a separate candidate.
         Face small=null;
         for(Face face:candidates){
-            if(face.score>=.76f)confirmed.add(face);
-            else if(small==null && face.bounds.width()<.16f && face.bounds.height()<.20f)small=face;
+            if(face.score<.76f && face.bounds.width()<.16f && face.bounds.height()<.20f
+                    && (confirmed.isEmpty()||separate(confirmed.get(0).bounds,face.bounds))){
+                small=face;
+                break;
+            }
         }
-        if(confirmed.size()>1 || small==null || (pairPreview&&confirmed.isEmpty()))return confirmed;
-        // A confident foreground face can hide a smaller partner in the
-        // full-frame pass. Never retry a possible duplicate of the first face.
-        if(!confirmed.isEmpty()&&!separate(confirmed.get(0).bounds,small.bounds))return confirmed;
+        if(small==null)return confirmed;
 
         // A second, closer look is only for stills with a plausible small face.
         // A weak detection alone must never trigger skin treatment.
