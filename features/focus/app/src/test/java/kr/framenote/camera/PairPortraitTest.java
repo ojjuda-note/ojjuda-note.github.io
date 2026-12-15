@@ -308,7 +308,27 @@ public class PairPortraitTest {
             clasp();
             for(int y=20;y<35;y++)mask.setPixel(col,y,Color.argb(100,255,255,255));
             assertNull(plan(this::touching));
-            assertEquals(2,calls);
+            assertEquals(col==116?1:2,calls);
+        }
+    }
+
+    @Test public void raisedElbowCannotBorrowAnArmDisconnectedFromItsShoulder()throws Exception{
+        clasp();
+        for(int start:new int[]{24,152}){
+            // Keep both wrists, both elbows and the overhead join intact.
+            // A chain of uncertain pixels cannot stand in for a sleeve.
+            for(int alpha:new int[]{0,100}){
+                calls=0;
+                for(int x=start;x<start+80;x++)mask.setPixel(x,62,Color.argb(alpha,255,255,255));
+                assertNull("arm "+start+" alpha "+alpha,plan(this::touching));
+                assertEquals(start==24?1:2,calls);
+            }
+            // A bent outline need not follow the straight shoulder-elbow segment.
+            int bridge=start==24?82:170;
+            fill(bridge,62,bridge+4,63);
+            calls=0;
+            assertNotNull(plan(this::touching));
+            fill(start,62,start+80,63);
         }
     }
 
@@ -367,6 +387,7 @@ public class PairPortraitTest {
             if(fault==7)p[elbow][0]=.37f;
             if(fault==8&&turnRetries==2)p[wrist][1]+=.10f;
             if(fault==9)p[elbow][1]+=left?.018f:-.018f;
+            if(fault==10&&turnRetries==2)p[left?6:5][1]+=(left?.02f:-.02f)*256/154;
             for(float[] point:p)point[0]*=256f/crop.getHeight();
             return p;
         });
@@ -380,6 +401,18 @@ public class PairPortraitTest {
         for(boolean left:new boolean[]{true,false})for(int fault=1;fault<=8;fault++){
             assertNull("fault "+fault,missingWrist(left,fault));
             assertEquals("fault "+fault,fault<=2?0:fault==3||fault==7?1:2,turnRetries);
+        }
+    }
+
+    @Test public void missingWristRetryMustKeepRaisedShoulderOnTheSameArm()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNotNull(missingWrist(left,10));
+            // Only the second masked reading puts the raised shoulder in this hole.
+            int x=left?92:163;
+            mask.setPixel(x,71,Color.TRANSPARENT);
+            assertNull(missingWrist(left,10));
+            assertEquals(2,turnRetries);
+            mask.setPixel(x,71,Color.WHITE);
         }
     }
 
@@ -1335,7 +1368,7 @@ public class PairPortraitTest {
                 if(calls==(left?1:2))p[left?8:7][1]=left?.505f*256/154:(.495f*256-102)/154;
                 return p;
             }));
-            assertEquals(2,calls);
+            assertEquals(left?1:2,calls);
         }
     }
 

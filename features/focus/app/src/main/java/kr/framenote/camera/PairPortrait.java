@@ -195,12 +195,15 @@ final class PairPortrait {
         if(start<16||width-end<16)return null;
         Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin));
         if(left==null)return null;
+        // A rejected arm cannot be rescued by another pose inference.
+        float[] l=raisedHand(left,a,center,margin,1);
+        if(l==null)return null;
         Guide.Pose right=measure(b,start,width,claspCrop(b,start,width,center,margin));
         if(right==null)return null;
         float aspect=width/(float)image.getHeight();
-        float[] l=raisedHand(left,a,center,margin,1), r=raisedHand(right,b,center,margin,-1);
+        float[] r=raisedHand(right,b,center,margin,-1);
         float handScale=Math.min(a.height(),b.height());
-        if(l==null||r==null||distance(l,r,aspect)>handScale||!connected(l,r,handScale))return null;
+        if(r==null||distance(l,r,aspect)>handScale||!connected(l,r,handScale))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<.10f)return null;
@@ -230,6 +233,9 @@ final class PairPortrait {
         // crop can belong to the partner even inside the usual drift bound.
         // Hands can cross the center, elbows must stay on their own side.
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
+        // A continuous clasp can still belong to a different body. Require
+        // a local path on both sides of this elbow, including on retries.
+        if(!connected(shoulder,elbow,face.height()))return null;
         return connected(elbow,wrist,face.height())?wrist:null;
     }
 
