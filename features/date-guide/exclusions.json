@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "cf0e89939193ec3b8b77df550fd1ebfacd86cd409ef1345e658546268f7b309f",
-      "count": 960,
+      "sha256": "c89c7d318329bdba9c068bbeaef867f642dc8d72a4d155b6b47e3022130a1606",
+      "count": 972,
       "checkedAt": "2026-12-15"
     }
   ],
@@ -52,6 +52,13 @@
       "catalog": "festivals",
       "matchedId": "gwangalli-m-drone-laser-20261114",
       "matchedName": "광안리 M 드론라이트쇼 〈가을빛 숲속 마을〉",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "official:busan-haeundae",
+      "catalog": "festivals",
+      "matchedId": "busan-haeundae-polar-bear-festival-2027",
+      "matchedName": "제40회 해운대 북극곰축제",
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
