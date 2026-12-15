@@ -110,13 +110,16 @@ final class GroupSelfie implements AutoCloseable {
     // A portrait preview scaled to 480px may have a short edge below the network height.
     // Any warp of a newly discovered pair still needs confirmation on the full image.
     List<Face> detectCapturePreview(Bitmap photo,Photo.CaptureSubjects subjects)throws OrtException{
+        if(subjects.crowded())return Collections.emptyList();
         List<Face> faces=scanStill(photo,true,subjects);
         subjects.observe(faces.size());
-        return faces;
+        // Scene classification may later remove one box. Never let that
+        // turn a group into a warpable pair. Full photo lighting is separate.
+        return subjects.crowded()?Collections.emptyList():faces;
     }
 
     List<Face> detectPairPreview(Bitmap photo)throws OrtException{
-        return scanStill(photo,true,null);
+        return detectCapturePreview(photo,new Photo.CaptureSubjects(true,0,0));
     }
 
     private List<Face> scanStill(Bitmap photo,boolean pairPreview,Photo.CaptureSubjects subjects)throws OrtException{

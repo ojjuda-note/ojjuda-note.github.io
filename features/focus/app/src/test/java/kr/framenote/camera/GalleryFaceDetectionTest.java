@@ -19,6 +19,29 @@ import org.robolectric.annotation.Implements;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30,instrumentedPackages={"kr.framenote.camera"},shadows=GalleryFaceDetectionTest.Detector.class)
 public class GalleryFaceDetectionTest {
+    @Test public void sceneFilteringCannotTurnThreePreviewFacesIntoAPair()throws Exception{
+        GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+        for(int w:new int[]{195,360}){
+            Bitmap image=Bitmap.createBitmap(w,480,Bitmap.Config.ARGB_8888);
+            try{
+                GroupSelfie.Face left=face(.2f,.97f),right=face(.8f,.94f),third=face(.5f,.93f);
+                for(int index=0;index<3;index++){
+                    Detector.first=new ArrayList<>(Arrays.asList(left,right));
+                    Detector.first.add(index,third);
+                    // Ordinary photo detection must still return the group for lighting.
+                    assertEquals(3,detector.detectPhoto(image).size());
+                    assertTrue(detector.detectPairPreview(image).isEmpty());
+                    Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,2,0);
+                    assertTrue(detector.detectCapturePreview(image,subjects).isEmpty());
+                    assertTrue(subjects.crowded());
+                    Detector.first=Arrays.asList(left,right);
+                    assertTrue(detector.detectCapturePreview(image,subjects).isEmpty());
+                    assertEquals(2,detector.detectPairPreview(image).size());
+                }
+            }finally{image.recycle();}
+        }
+    }
+
     @Test public void rotatedScanCannotLoseEvidenceOfAdditionalPeople()throws Exception{
         Bitmap image=Bitmap.createBitmap(480,320,Bitmap.Config.ARGB_8888);
         try{
