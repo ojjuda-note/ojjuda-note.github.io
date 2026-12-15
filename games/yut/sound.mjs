@@ -10,7 +10,7 @@ const recordings={
 const preference='ojjuda.yut.sound';
 export function createTableSounds(){
   const buffers=new Map(),active=new Set();
-  let context,enabled=true,generation=0;
+  let context,enabled=true,generation=0,resuming;
   try{enabled=window.localStorage.getItem(preference)!=='off';}catch{}
   function load(key){
     if(!buffers.has(key)){
@@ -28,9 +28,13 @@ export function createTableSounds(){
     if(!Audio)return;
     try{
       context??=new Audio();
-      if(context.state!=='running')void context.resume().catch(()=>{});
+      if(context.state!=='running')void resumeAudio();
       for(const key of Object.keys(recordings))void load(key);
     }catch{}
+  }
+  function resumeAudio(){
+    if(!resuming)resuming=Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{resuming=null;});
+    return resuming;
   }
   function stop(){
     generation++;
@@ -63,6 +67,60 @@ export function createTableSounds(){
       source.start(start,offset,span);
     }).catch(()=>{});
   }
+  function synthesize(schedule){
+    if(!enabled||document.hidden)return;
+    const token=generation,requested=performance.now();
+    unlock();
+    if(!context||typeof context.createOscillator!=='function')return;
+    const ready=waited=>{
+      if(generation!==token||!enabled||document.hidden||context.state!=='running')return;
+      try{schedule(waited);}catch{}
+    };
+    if(context.state==='running')ready(0);
+    else void resumeAudio().then(()=>ready(Math.max(0,performance.now()-requested)));
+  }
+  function tone(start,duration,level,frequency,settled,type='sine'){
+    const source=context.createOscillator(),gain=context.createGain(),end=start+duration;
+    source.type=type;
+    source.frequency.setValueAtTime(frequency,start);
+    source.frequency.exponentialRampToValueAtTime(settled,start+Math.min(.035,duration*.28));
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(level,start+Math.min(.004,duration*.10));
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration*.86);
+    gain.gain.linearRampToValueAtTime(0,end);
+    source.connect(gain);gain.connect(context.destination);
+    source.onended=()=>{active.delete(source);source.disconnect();gain.disconnect();};
+    source.start(start);active.add(source);source.stop(end);
+  }
+  function openingSuspense({elapsed=0,revealMs=1500}={}){
+    const end=Number.isFinite(revealMs)?Math.max(0,revealMs):1500;
+    const from=Number.isFinite(elapsed)?Math.max(0,elapsed):0;
+    if(!end||from>=end)return;
+    synthesize(waited=>{
+      const passed=from+waited,scale=end/1500,beats=[0,350,650,890,1080,1230,1350];
+      if(passed>=end)return;
+      for(const [i,beat] of beats.entries()){
+        const at=beat*scale;
+        // A newly unlocked browser may need a few milliseconds for the first
+        // hit. Older beats are skipped instead of bunching up after a resume.
+        if(at<passed&&!(i===0&&passed<=40))continue;
+        const start=context.currentTime+Math.max(0,at-passed)/1000;
+        const duration=(i===beats.length-1?80:Math.min(135,(beats[i+1]-beat)*.45))*scale/1000;
+        const level=.105+i*.009;
+        // A round bass body plus a quiet, short skin strike makes a soft drum.
+        tone(start,duration,level,152+i*3,86+i*1.5);
+        tone(start,duration*.46,level*.16,286+i*4,184+i*2,'triangle');
+      }
+    });
+  }
+  function openingReveal(){
+    synthesize(waited=>{
+      if(waited>120)return;
+      const start=context.currentTime;
+      tone(start,.23,.070,403,392);
+      tone(start+.055,.20,.052,538,523.25);
+    });
+  }
   function throwSticks(plan){
     play('wood',0,.32,1.38);play('wood',42,.28,1.19);
     for(const rod of plan.rods){
@@ -89,5 +147,5 @@ export function createTableSounds(){
     if(kind==='home')play('wood',delay+44,.56,.74);
     if(kind==='finish')play('table',delay+85,.57,1.04,1.48375,.29342);
   }
-  return {unlock,stop,setEnabled,get enabled(){return enabled;},throwSticks,quickThrow,spinFirstSeat,applaud,land};
+  return {unlock,stop,setEnabled,get enabled(){return enabled;},throwSticks,quickThrow,spinFirstSeat,openingSuspense,openingReveal,applaud,land};
 }

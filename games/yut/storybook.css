@@ -73,13 +73,23 @@ dialog#sheet{background:#fff9e9;color:#493d2d;border-color:#bba47f;box-shadow:no
 .storybook-jar svg{display:block;width:100%;height:min(250px,48cqh);overflow:visible}
 .storybook-jar:enabled:hover{transform:translateY(-5px)}
 .storybook-jar:focus-visible{outline:3px solid #614327;outline-offset:4px;border-radius:40%}
-.storybook-jar .jar-flag{transform:translateY(67px);opacity:0;transition:transform .6s .18s,opacity .15s .18s}
+.storybook-jar .jar-flag{transform:translateY(67px);opacity:0}
 .storybook-jar .jar-flag text{fill:#603f23;font:800 20px var(--serif)}
 .storybook-jar.is-first{color:#f0d596}
-.storybook-jar .jar-lid{transform-origin:95px 80px;transition:transform .5s,opacity .4s}
+.storybook-jar .jar-lid{transform-origin:95px 80px}
+.jar-suspense .storybook-jar.is-chosen svg{transform-origin:50% 88%;animation:jar-shiver var(--jar-suspense-duration,1500ms) linear var(--jar-suspense-delay,0ms) both}
+.jar-suspense .storybook-jar.is-chosen .jar-lid{animation:jar-rattle var(--jar-suspense-duration,1500ms) linear var(--jar-suspense-delay,0ms) both}
 .jar-drawn .storybook-jar .jar-lid{transform:translate(17px,-54px) rotate(15deg);opacity:0}
 .jar-drawn .storybook-jar .jar-flag{transform:none;opacity:1}
+.jar-unveiling .storybook-jar .jar-lid{animation:jar-lid-pop 460ms cubic-bezier(.2,.7,.3,1) calc(var(--jar-reveal-delay,0ms) + var(--jar-follow-delay,100ms)) both}
+.jar-unveiling .storybook-jar .jar-flag{animation:jar-flag-rise calc(var(--jar-reveal-duration,700ms) - var(--jar-follow-delay,100ms)) cubic-bezier(.2,.8,.3,1) calc(var(--jar-reveal-delay,0ms) + var(--jar-follow-delay,100ms)) both}
+.jar-unveiling .storybook-jar.is-chosen .jar-lid{animation-delay:var(--jar-reveal-delay,0ms)}
+.jar-unveiling .storybook-jar.is-chosen .jar-flag{animation-duration:var(--jar-reveal-duration,700ms);animation-delay:var(--jar-reveal-delay,0ms)}
 .jar-drawn .storybook-jar.is-chosen .jar-body{stroke:#5b331a;stroke-width:3.4}
+@keyframes jar-shiver{0%,18%,39%,94%,100%{transform:none}23%{transform:rotate(-1.1deg)}29%{transform:rotate(1.1deg)}45%{transform:rotate(-1.7deg)}51%{transform:rotate(1.7deg)}61%{transform:rotate(-2.2deg)}67%{transform:rotate(2.2deg)}74%{transform:rotate(-2.8deg)}80%{transform:rotate(2.8deg)}85%{transform:rotate(-3deg)}89%{transform:rotate(2deg)}}
+@keyframes jar-rattle{0%,19%,38%,94%,100%{transform:none}24%,45%{transform:translateY(-1px) rotate(-1deg)}30%,51%{transform:translateY(-1px) rotate(1deg)}61%,74%,85%{transform:translateY(-3px) rotate(-2deg)}67%,80%,89%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes jar-lid-pop{0%{transform:none;opacity:1}30%{transform:translate(2px,-19px) rotate(3deg);opacity:1}100%{transform:translate(17px,-54px) rotate(15deg);opacity:0}}
+@keyframes jar-flag-rise{0%{transform:translateY(67px);opacity:0}12%{opacity:1}76%{transform:translateY(-4px);opacity:1}100%{transform:none;opacity:1}}
 .jar-number{font-size:11px;color:#513b23;background:#fff8e4;border:1px solid #baa076;padding:3px 7px;border-radius:6px}
 .jar-caption{margin:8px auto 0;padding:5px 10px;max-width:95%;background:#fff6de;color:#634b2d;border:1px solid #c7ad7d;border-radius:7px;text-align:center;font-size:12px;line-height:1.4}
 .jar-opening[data-jars="3"] .jar-grid,.jar-opening[data-jars="5"] .jar-grid,.jar-opening[data-jars="6"] .jar-grid{grid-template-columns:repeat(3,minmax(0,135px));gap:6px}
@@ -87,6 +97,6 @@ dialog#sheet{background:#fff9e9;color:#493d2d;border-color:#bba47f;box-shadow:no
 .jar-opening:is([data-jars="5"],[data-jars="6"],[data-jars="7"],[data-jars="8"]) .jar-grid{padding-top:10%;align-content:end}
 .jar-opening:is([data-jars="5"],[data-jars="6"],[data-jars="7"],[data-jars="8"]) .storybook-jar svg{max-height:140px}
 @media(max-width:380px){.character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.picture-picker summary{gap:3px;padding:5px}.picture-picker summary .character-portrait{width:39px}.theme-picker summary>canvas{width:43px}.jar-opening{padding:10px 7px}.jar-grid{padding-top:18%;gap:12px}.jar-caption{font-size:11px}.jar-number{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.storybook-jar,.storybook-jar .jar-flag,.storybook-jar .jar-lid{transition:none}}
+@media(prefers-reduced-motion:reduce){.storybook-jar,.storybook-jar svg,.storybook-jar .jar-flag,.storybook-jar .jar-lid{transition:none;animation:none!important}}
 .suggestion-choices{display:grid;gap:8px}
 .turn-line{flex-wrap:wrap}

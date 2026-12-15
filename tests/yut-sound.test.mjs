@@ -94,3 +94,104 @@ test('recorded sounds follow each stick contact, pawn action and mute preference
   document.hidden=false;sound.quickThrow();
   await flush();assert.equal(starts.length,n+3);
 });
+
+function openingAudio(t,{suspended=false}={}){
+  const oscillators=[],contexts=[],preferences=new Map(),originals=new Map();
+  let now=1000,finishResume;
+  const parameter=()=>({events:[],
+    setValueAtTime(value,time){this.events.push(['set',value,time]);},
+    linearRampToValueAtTime(value,time){this.events.push(['linear',value,time]);},
+    exponentialRampToValueAtTime(value,time){assert.ok(value>0,'an exponential envelope must remain above zero');this.events.push(['exponential',value,time]);}});
+  class AudioContext {
+    currentTime=7;
+    state=suspended?'suspended':'running';
+    destination={};
+    constructor(){contexts.push(this);}
+    resume(){
+      if(!suspended){this.state='running';return Promise.resolve();}
+      return new Promise(resolve=>{finishResume=()=>{this.state='running';resolve();};});
+    }
+    async decodeAudioData(){return {duration:6};}
+    createGain(){return {gain:parameter(),connect(){},disconnect(){this.disconnected=true;}};}
+    createOscillator(){
+      const oscillator={frequency:parameter(),stopCalls:[],
+        connect(gain){this.output=gain;},disconnect(){this.disconnected=true;},
+        start(time){this.startTime=time;},stop(...args){this.stopCalls.push(args);}};
+      oscillators.push(oscillator);return oscillator;
+    }
+  }
+  const globals={document:{hidden:false},window:{AudioContext,
+    localStorage:{getItem:key=>preferences.get(key),setItem:(key,value)=>preferences.set(key,value)},
+    async fetch(){return {ok:true,arrayBuffer:async()=>new ArrayBuffer(0)};}}};
+  for(const [key,value] of Object.entries(globals)){
+    originals.set(key,Object.getOwnPropertyDescriptor(globalThis,key));Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});
+  }
+  t.mock.method(performance,'now',()=>now);
+  const sound=createTableSounds();
+  t.after(()=>{
+    sound.stop();
+    for(const [key,descriptor] of originals)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
+  });
+  return {sound,oscillators,contexts,document:globals.document,setNow:value=>{now=value;},finishResume:()=>finishResume(),
+    flush:()=>new Promise(resolve=>setImmediate(resolve))};
+}
+
+test('opening drums accelerate seven times and leave silence before the flag',t=>{
+  const {sound,oscillators,contexts}=openingAudio(t);sound.openingSuspense();
+  const body=oscillators.filter(node=>node.type==='sine'),start=contexts[0].currentTime;
+  assert.deepEqual(body.map(node=>Math.round((node.startTime-start)*1000)),[0,350,650,890,1080,1230,1350]);
+  assert.ok(body.every(node=>node.frequency.events[0][1]<180),'the drum stays low rather than becoming an alert tone');
+  assert.ok(body.every(node=>node.output.gain.events.find(([kind])=>kind==='linear')[1]<=.16));
+  const lastEnd=Math.max(...oscillators.map(node=>node.stopCalls[0][0]));
+  assert.ok(Math.abs(lastEnd-(start+1.430))<.000001,'the last drum leaves a 70 ms quiet gap');
+  sound.stop();assert.ok(oscillators.every(node=>node.stopCalls.at(-1).length===0),'future notes are cancelled immediately');
+});
+
+test('opening audio resumes only the remaining beats and stays quiet after reveal time',t=>{
+  const {sound,oscillators,contexts}=openingAudio(t);sound.openingSuspense({elapsed:700});
+  const start=contexts[0].currentTime;
+  assert.deepEqual(oscillators.filter(node=>node.type==='sine').map(node=>Math.round((node.startTime-start)*1000)),[190,380,530,650]);
+  const count=oscillators.length;sound.openingSuspense({elapsed:1500});sound.openingSuspense({elapsed:1600});
+  assert.equal(oscillators.length,count);
+  sound.stop();sound.openingSuspense({revealMs:1000});
+  const scaled=oscillators.slice(count).filter(node=>node.type==='sine');
+  assert.equal(scaled.length,7);
+  assert.ok(Math.abs(scaled.at(-1).stopCalls[0][0]-(start+1.430/1.5))<.000001);
+});
+
+test('opening sounds obey mute and hidden state, and the reveal is soft and brief',t=>{
+  const {sound,oscillators,document}=openingAudio(t);
+  sound.setEnabled(false);sound.openingSuspense();sound.openingReveal();assert.equal(oscillators.length,0);
+  document.hidden=true;sound.setEnabled(true);sound.openingSuspense();sound.openingReveal();assert.equal(oscillators.length,0);
+  document.hidden=false;sound.openingSuspense();assert.equal(oscillators.filter(node=>node.type==='sine').length,7);
+  sound.setEnabled(false);assert.ok(oscillators.every(node=>node.stopCalls.at(-1).length===0));
+  sound.setEnabled(true);const before=oscillators.length;sound.openingReveal();const reveal=oscillators.slice(before);
+  assert.equal(reveal.length,2);
+  assert.ok(reveal.every(node=>node.stopCalls[0][0]-reveal[0].startTime<.30));
+  assert.ok(reveal.every(node=>node.output.gain.events.find(([kind])=>kind==='linear')[1]<=.07));
+  // play.mjs routes visibilitychange/pagehide through stop(), including synths.
+  document.hidden=true;sound.stop();assert.ok(reveal.every(node=>node.stopCalls.at(-1).length===0));
+});
+
+test('waiting for audio permission advances the drum timeline and never replays a late reveal',async t=>{
+  const {sound,oscillators,contexts,setNow,finishResume,flush}=openingAudio(t,{suspended:true});
+  sound.openingSuspense();sound.openingReveal();assert.equal(oscillators.length,0);
+  setNow(1700);finishResume();await flush();
+  const body=oscillators.filter(node=>node.type==='sine'),start=contexts[0].currentTime;
+  assert.deepEqual(body.map(node=>Math.round((node.startTime-start)*1000)),[190,380,530,650]);
+  assert.equal(oscillators.length,8,'a reveal delayed by permission must be skipped');
+});
+
+test('a brief first-click audio unlock keeps the first drum without shifting later beats',async t=>{
+  const {sound,oscillators,contexts,setNow,finishResume,flush}=openingAudio(t,{suspended:true});
+  sound.openingSuspense();setNow(1020);finishResume();await flush();
+  const start=contexts[0].currentTime;
+  assert.deepEqual(oscillators.filter(node=>node.type==='sine').map(node=>Math.round((node.startTime-start)*1000)),[0,330,630,870,1060,1210,1330]);
+});
+
+test('stop during a suspended audio context cancels both pending opening sounds',async t=>{
+  const {sound,oscillators,finishResume,flush}=openingAudio(t,{suspended:true});
+  sound.openingSuspense();sound.openingReveal();sound.stop();finishResume();await flush();
+  assert.equal(oscillators.length,0);
+  sound.openingReveal();assert.equal(oscillators.length,2,'the next explicit action can still make sound');
+});

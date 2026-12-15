@@ -18,12 +18,12 @@ export function createJarOpening(container,onPick){
   const note=doc.createElement('span');note.id='first-seat-order';note.setAttribute('role','status');heading.append(title,note);
   const grid=doc.createElement('div');grid.className='jar-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','선을 정할 항아리');
   const caption=doc.createElement('p');caption.className='jar-caption';container.replaceChildren(heading,grid,caption);
-  let buttons=[],count=0,round=null,pickingAllowed=false;
-  function render(state,{canChoose=false,revealed=false,sideName=side=>String(side+1)+'번 팀'}={}){
+  let buttons=[],count=0,round=null,pickingAllowed=false,animationKey='';
+  function render(state,{canChoose=false,revealed=false,unveiling=false,elapsed=0,suspenseMs=1500,revealDuration=700,sideName=side=>String(side+1)+'번 팀'}={}){
     const sides=state.pawns.length,ready=state.phase==='opening'&&state.firstSeatAt==null&&!state.firstSeatDraw;
     pickingAllowed=ready&&canChoose;
     if(count!==sides||round!==state.roundId){
-      count=sides;round=state.roundId;grid.replaceChildren();buttons=[];
+      count=sides;round=state.roundId;grid.replaceChildren();buttons=[];animationKey='';
       container.dataset.jars=String(sides);
       const jarRound=round;
       for(let i=0;i<sides;i++){
@@ -33,20 +33,34 @@ export function createJarOpening(container,onPick){
       }
     }
     const first=state.firstSide??state.team,chosen=state.chosenJar??state.firstSeatDraw?.jar??0;
-    container.hidden=false;container.classList.toggle('jar-drawn',!ready);container.classList.toggle('resolved',revealed);
-    title.textContent=ready?'어느 항아리를 열까요?':revealed?sideName(first)+' 선공!':'항아리가 열려요';
-    note.textContent=ready?(canChoose?'마음에 드는 항아리 하나를 골라 주세요.':'방장이 항아리를 고르고 있어요.'):revealed?'선을 정했어요. 이제 윷놀이를 시작해요.':'잠시만 기다려 주세요.';
-    caption.textContent=ready?'항아리 속 순서는 매번 새로 섞어요.':!revealed?'먼저 시작할 팀을 확인해요.':
+    const showResult=!ready&&(unveiling||revealed),suspense=!ready&&!showResult;
+    const stage=ready?'ready':revealed?'resolved':showResult?'unveiling':'suspense';
+    const key=state.roundId+':'+state.firstSeatAt+':'+stage;
+    // A late arrival joins the current animation; routine HUD renders never rewind it.
+    if(key!==animationKey){
+      animationKey=key;
+      container.style.setProperty('--jar-suspense-duration',Math.max(1,suspenseMs)+'ms');
+      container.style.setProperty('--jar-suspense-delay',-Math.min(suspenseMs,Math.max(0,elapsed))+'ms');
+      container.style.setProperty('--jar-reveal-duration',Math.max(1,revealDuration)+'ms');
+      container.style.setProperty('--jar-reveal-delay',-Math.max(0,elapsed-suspenseMs)+'ms');
+      container.style.setProperty('--jar-follow-delay',Math.min(100,revealDuration/5)+'ms');
+    }
+    container.hidden=false;container.classList.toggle('jar-suspense',suspense);
+    container.classList.toggle('jar-drawn',showResult);container.classList.toggle('jar-unveiling',showResult&&!revealed);
+    container.classList.toggle('resolved',!ready&&revealed);
+    title.textContent=ready?'어느 항아리를 열까요?':revealed?sideName(first)+' 선공!':showResult?'깃발이 올라와요!':'두근두근…';
+    note.textContent=ready?(canChoose?'마음에 드는 항아리 하나를 골라 주세요.':'방장이 항아리를 고르고 있어요.'):revealed?'선을 정했어요. 이제 윷놀이를 시작해요.':showResult?'선공과 후공을 확인해요.':'누가 먼저 시작할까요?';
+    caption.textContent=ready?'항아리 속 순서는 매번 새로 섞어요.':!revealed?'항아리 속 깃발이 곧 나와요.':
       sides===2?sideName(first)+' 선공 · '+sideName(1-first)+' 후공':'먼저 '+sideName(first)+'부터 차례로 진행해요.';
     buttons.forEach((b,i)=>{
       const isChosen=i===chosen;
       const flag=sides===2?(state.firstSeatDraw?.flags?.[i]??(isChosen?(first===0?'선공':'후공'):(first===0?'후공':'선공'))):(isChosen?'선공':'후공');
       const assigned=state.firstSeatDraw?.jarSides?.[i];
-      b.disabled=!pickingAllowed;b.classList.toggle('is-chosen',!ready&&isChosen);b.classList.toggle('is-first',!ready&&flag==='선공');
-      b.querySelector('text').textContent=ready?'':flag;
-      b.setAttribute('aria-label',(i+1)+'번 항아리'+(!ready?(sides>2&&Number.isInteger(assigned)?' · '+sideName(assigned):'')+' · '+flag:''));
+      b.disabled=!pickingAllowed;b.classList.toggle('is-chosen',!ready&&isChosen);b.classList.toggle('is-first',showResult&&flag==='선공');
+      b.querySelector('text').textContent=showResult?flag:'';
+      b.setAttribute('aria-label',(i+1)+'번 항아리'+(showResult?(sides>2&&Number.isInteger(assigned)?' · '+sideName(assigned):'')+' · '+flag:''));
       b.setAttribute('aria-pressed',String(!ready&&isChosen));
     });
   }
-  return {render,hide(){container.hidden=true;},focus(){buttons.find(b=>!b.disabled)?.focus({preventScroll:true});}};
+  return {render,hide(){container.hidden=true;count=0;animationKey='';},focus(){buttons.find(b=>!b.disabled)?.focus({preventScroll:true});}};
 }

@@ -1,6 +1,6 @@
-import {ANIMAL_COUNT} from './characters.mjs?v=20261215-storybook1';
-import {rememberMove} from './yut-match-highlights.mjs?v=20261215-storybook1';
-export {roundHighlights,highlightReplay} from './yut-match-highlights.mjs?v=20261215-storybook1';
+import {ANIMAL_COUNT} from './characters.mjs?v=20261215-jar-suspense1';
+import {rememberMove} from './yut-match-highlights.mjs?v=20261215-jar-suspense1';
+export {roundHighlights,highlightReplay} from './yut-match-highlights.mjs?v=20261215-jar-suspense1';
 
 export const HOME = -1;
 export const FINISH = 29;
@@ -110,7 +110,7 @@ export function newGame(count=2,zodiacOffset=2,mode=DEFAULT_MODE,pieceCounts=DEF
     pawns:counts.slice(0,sides).map(n=>Array.from({length:n},()=>[])), zodiacOffset, winner:null, lastMove:null,pendingRolls:[],
     note:'윷을 던져 첫 말을 출발시키세요.'};
 }
-export const FIRST_SEAT_SPIN_MS=900;
+export const FIRST_SEAT_SPIN_MS=2200;
 export function newMatch(...settings){
   return {...newGame(...settings),phase:'opening'};
 }
