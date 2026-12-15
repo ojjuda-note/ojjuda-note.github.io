@@ -281,6 +281,14 @@ final class NaturalFaceFinish {
             return pair;
         }
 
+        boolean losesDetailAt(int w,int h){
+            for(int i=0;i<2;i++)if((passes[i]&DETAIL)!=0){
+                RectF box=faces[i].bounds;
+                if(box.width()*w/width<24||box.height()*h/height<24)return true;
+            }
+            return false;
+        }
+
         void applyHalf(Bitmap image){
             Matrix scale=new Matrix();
             scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);

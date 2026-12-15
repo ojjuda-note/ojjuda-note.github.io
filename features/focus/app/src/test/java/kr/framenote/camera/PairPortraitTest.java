@@ -13,6 +13,70 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/small-pair");
+        for(int tag:new int[]{1,7}){
+            Bitmap raw=Bitmap.createBitmap(tag==1?1280:2560,tag==1?2560:1280,Bitmap.Config.ARGB_8888);
+            Canvas canvas=new Canvas(raw);
+            Paint paint=new Paint();
+            raw.eraseColor(0xffaa806b);
+            paint.setColor(0xff875d48);
+            for(int y=0;y<2560;y+=6){
+                if(tag==1)canvas.drawRect(0,y,1280,y+3,paint);
+                else canvas.drawRect(2560-y-3,0,2560-y,1280,paint);
+            }
+            byte[] jpeg=encode(raw);raw.recycle();
+            List<NaturalFaceFinish.Features> faces=new ArrayList<>();
+            for(int x:new int[]{311,329}){
+                faces.add(new NaturalFaceFinish.Features(new RectF(x-11,195,x+11,227),null,
+                        new PointF[]{new PointF(x-5,206)},new PointF[]{new PointF(x+5,206)},
+                        null,null,null,null,0,0,0));
+            }
+            NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(640,1280,faces);
+            Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            Bitmap control=Photo.reviewBitmap(source,Photo.rotationDegrees(tag),Photo.isReflected(tag));
+            Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
+            source.recycle();
+            try{
+                assertTrue(plan.applyTo(full,Photo.rotationDegrees(tag),Photo.isReflected(tag)));
+                assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
+            }finally{full.recycle();}
+            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,
+                    new ReviewGeometry(null,null,null,plan.pairReplay));
+            ReviewEdits edits=ReviewEdits.find(context,uri);
+            assertFalse(edits.needsNativePreview(640,1280,0));
+            assertFalse(edits.needsNativePreview(639,1280,Long.MAX_VALUE));
+            assertFalse(edits.needsNativePreview(1280,2560,Long.MAX_VALUE));
+            assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
+            Bitmap original=edits.preview(),preview=edits.previewHalf(original);
+            NativePhoto.Edited stored=edits.halfCopy(jpeg,new JpegSource(jpeg));
+            try{
+                assertFalse(NaturalFaceFinish.apply(original,faces.get(0)));
+                checkSmallEyes(control,stored.review,"saved "+tag);
+                checkSmallEyes(original,preview,"preview "+tag);
+                int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
+                for(int y=0;y<1280;y++){
+                    original.getPixels(a,0,640,0,y,640,1);
+                    preview.getPixels(b,0,640,0,y,640,1);
+                    control.getPixels(c,0,640,0,y,640,1);
+                    stored.review.getPixels(d,0,640,0,y,640,1);
+                    for(int x=0;x<640;x++)assertEquals(d[x]-c[x],b[x]-a[x]);
+                }
+            }finally{original.recycle();control.recycle();preview.recycle();stored.review.recycle();}
+        }
+    }
+
+    private static void checkSmallEyes(Bitmap before,Bitmap after,String stage){
+        int left=0,right=0;
+        for(int y=186;y<239;y++)for(int x=288;x<350;x++){
+            if(before.getPixel(x,y)==after.getPixel(x,y))continue;
+            assertTrue(stage+" leaked at "+x+","+y,y>=195&&y<227&&x>=300&&x<340&&(x<318||x>=322));
+            if(x<318)left++;else right++;
+        }
+        assertTrue(stage+" changed "+left+" / "+right,left>0&&right>0);
+    }
+
     private void checkHalfPair(byte[] jpeg,JpegSource source,int tag,Bitmap original,
                                NaturalFaceFinish.Plan finish,Proportions pair,Portrait[] lights,float[] gains)throws Exception{
         ColorSpace space=ColorSpace.get(ColorSpace.Named.SRGB);

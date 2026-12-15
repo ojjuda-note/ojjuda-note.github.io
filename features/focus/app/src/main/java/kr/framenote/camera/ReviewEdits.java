@@ -124,7 +124,7 @@ final class ReviewEdits {
         nativeEdge=halfNoise>0?in.readInt():0;
         if(halfNoise>0&&nativeEdge<1)throw new IOException("Invalid photo size");
         // Use the existing JPEG header without decoding the full image or changing old recipes.
-        if(readBounds&&geometry!=null&&geometry.body!=null&&geometry.body.isPair()){
+        if(readBounds&&geometry!=null&&(geometry.finishPair!=null||geometry.body!=null&&geometry.body.isPair())){
             int length=in.readInt();
             if(length<2||length>MAX_JPEG||length>entry.length())throw new IOException("Review size");
             BitmapFactory.Options size=new BitmapFactory.Options();
@@ -184,7 +184,81 @@ final class ReviewEdits {
         finally{decoded.recycle();}
     }
 
+    // Small eyes can disappear below the detail threshold on the preview.
+    // Use the save grid only for that case and only within a bounded budget.
+    boolean needsNativePreview(int w,int h,long available){
+        if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
+                ||!geometry.finishPair.losesDetailAt(w,h))return false;
+        // Odd JPEG dimensions can round to a different sampled aspect.
+        float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
+        long pixels=(long)pairWidth*pairHeight;
+        return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio)
+                &&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
+    }
+
+    private Bitmap nativePreview(Bitmap upright)throws IOException{
+        byte[] data=jpeg();
+        BitmapFactory.Options options=new BitmapFactory.Options();
+        options.inMutable=true;
+        options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+        Bitmap base=BitmapFactory.decodeByteArray(data,0,data.length,options);
+        if(base==null)return null;
+        Bitmap reference=null;
+        try{
+            int degrees=Photo.rotationDegrees(direction);
+            boolean reflect=Photo.isReflected(direction);
+            boolean swap=degrees==90||degrees==270;
+            if(base.getWidth()!=(swap?pairHeight:pairWidth)||base.getHeight()!=(swap?pairWidth:pairHeight)
+                    ||base.getColorSpace()==null||!base.getColorSpace().isSrgb()
+                    ||android.os.Build.VERSION.SDK_INT>=34&&base.hasGainmap())return null;
+            if(Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE)
+                reference=Photo.reviewBitmap(base,degrees,reflect);
+            ShadowChroma.apply(base,halfNoise);
+            NativePhoto.applyTone(base,halfMatrix,halfCurve);
+            geometry.applyToNative(base,degrees,reflect,Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains);
+            Bitmap reduced=Photo.reviewBitmap(base,degrees,reflect);
+            try{
+                if(reference!=null)transferChanges(upright,reference,reduced);
+                return reduced;
+            }catch(RuntimeException|OutOfMemoryError failure){reduced.recycle();throw failure;}
+        }finally{base.recycle();if(reference!=null)reference.recycle();}
+    }
+
+    // JPEG subsampling and resizing a full decode round differently. Transfer
+    // only the edit so a long press cannot make unchanged background shimmer.
+    private static void transferChanges(Bitmap original,Bitmap reference,Bitmap edited){
+        int width=edited.getWidth();
+        int[] src=new int[width],before=new int[width],after=new int[width];
+        for(int y=0;y<edited.getHeight();y++){
+            original.getPixels(src,0,width,0,y,width,1);
+            reference.getPixels(before,0,width,0,y,width,1);
+            edited.getPixels(after,0,width,0,y,width,1);
+            for(int x=0;x<width;x++){
+                int a=before[x],b=after[x],c=src[x];
+                if(a==b)after[x]=c;
+                else if(a!=c){
+                    int color=c&0xff000000;
+                    for(int shift=0;shift<24;shift+=8){
+                        int value=((c>>shift)&255)+((b>>shift)&255)-((a>>shift)&255);
+                        color|=Math.max(0,Math.min(255,value))<<shift;
+                    }
+                    after[x]=color;
+                }
+            }
+            edited.setPixels(after,0,width,0,y,width,1);
+        }
+    }
+
     Bitmap previewHalf(Bitmap upright){
+        Runtime runtime=Runtime.getRuntime();
+        if(needsNativePreview(upright.getWidth(),upright.getHeight(),
+                runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory())){
+            try{
+                Bitmap result=nativePreview(upright);
+                if(result!=null)return result;
+            }catch(IOException invalid){throw new IllegalStateException(invalid);}
+            catch(OutOfMemoryError unavailable){/* Retry on the original preview. */}
+        }
         Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
         if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);
