@@ -1988,6 +1988,105 @@ public class PairPortraitTest {
         }
     }
 
+    // Portrait preview at the same 3:4 aspect as the final JPEG. The
+    // matte stays square, matching the segmentation model output.
+    private Proportions waistFold(int wrist,int error)throws Exception{
+        return waistFold(wrist,error,true);
+    }
+
+    private Proportions waistFold(int wrist,int error,boolean both)throws Exception{
+        calls=0;
+        Bitmap preview=Bitmap.createScaledBitmap(image,192,256,true);
+        try{
+            return PairPortrait.plan(preview,mask,faces,Proportions.BALANCED,crop->{
+                assertEquals(96,crop.getWidth());
+                boolean retry=crop.getHeight()<256;
+                boolean left=++calls<=2;
+                float[][] p=new float[17][3];
+                p[0]=new float[]{.17f,.5f,.95f};
+                for(int i=0;i<2;i++){
+                    float sign=i==0?-1:1;
+                    p[5+i]=new float[]{.28f,.5f+sign*(retry?.133f:.12f),.92f};
+                    p[7+i]=new float[]{.43f,.5f+sign*.24f,.9f};
+                    p[9+i]=new float[]{.56f,.5f+sign*.24f,.9f};
+                    p[11+i]=new float[]{.60f,.5f+sign*.10f,.9f};
+                }
+                if(!left&&!both){
+                    p[5][1]=.26f;
+                    p[6][1]=.74f;
+                    return p;
+                }
+                float dir=wrist==9?1:-1;
+                p[wrist][0]=.46f;
+                p[wrist][1]=.5f+dir*.04f;
+                if(left){
+                    if(error==1)p[wrist][1]=.5f+dir*.18f;
+                    if(error==2)p[19-wrist][1]=.5f-dir*.04f;
+                    if(error==3)p[wrist-2][1]=.5f+dir*.02f;
+                    if(error==4)p[wrist][1]=.5f+dir*(retry?-.01f:.01f);
+                    if(error==5)p[wrist][0]=.41f;
+                    if(error==6)p[17-wrist][1]=.5f+dir*.10f;
+                    if(error==7)p[19-wrist][1]=.5f+dir*.10f;
+                    if(error==8)p[wrist][0]=.61f;
+                }
+                if(retry)for(float[] point:p)point[0]*=256f/crop.getHeight();
+                return p;
+            });
+        }finally{preview.recycle();}
+    }
+
+    @Test public void stableWaistFoldAllowsOnlyTheAreaAboveTheElbow()throws Exception{
+        for(int wrist:new int[]{9,10}){
+            Proportions pair=waistFold(wrist,0);
+            assertNotNull(pair);
+            assertEquals(4,calls);
+            Bitmap small=Bitmap.createBitmap(960,1280,Bitmap.Config.ARGB_8888);
+            try{assertFalse(pair.apply(small,.5f));}finally{small.recycle();}
+            checkFoldReplay(pair,2160,2880,true);
+            Proportions mixed=waistFold(wrist,0,false);
+            assertNotNull(mixed);
+            assertEquals(3,calls);
+            checkFoldReplay(mixed,960,1280,false);
+        }
+    }
+
+    private void checkFoldReplay(Proportions pair,int w,int h,boolean both)throws Exception{
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        pair.write(new DataOutputStream(bytes));
+        Proportions saved=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+        Bitmap gallery=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        int[] row=new int[w],actual=new int[w];
+        for(int y=0;y<h;y++){
+            for(int x=0;x<w;x++)row[x]=(x/4+y/8)%2==0?0xff343434:0xffdedede;
+            gallery.setPixels(row,0,w,0,y,w,1);
+        }
+        Bitmap capture=gallery.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            assertTrue(saved.apply(gallery,1f));
+            assertTrue(ReviewGeometry.applyNativePair(capture,0,false,pair,null,null,null).body);
+            assertTrue(gallery.sameAs(capture));
+            int left=0,right=0;
+            for(int y=0;y<h;y++){
+                capture.getPixels(actual,0,w,0,y,w,1);
+                for(int x=0;x<w;x++){
+                    int before=(x/4+y/8)%2==0?0xff343434:0xffdedede;
+                    if(actual[x]==before)continue;
+                    boolean first=x<w/2;
+                    assertTrue(y>h*.23f&&y<h*(first||both?.43f:.62f));
+                    assertTrue(Math.abs(x/(float)w-(first?.25f:.75f))<.15f);
+                    if(first)left++;else right++;
+                }
+            }
+            assertTrue(left>0&&right>0);
+        }finally{gallery.recycle();capture.recycle();}
+    }
+
+    @Test public void ambiguousWaistFoldsCannotEnableSideViewRecovery()throws Exception{
+        for(int wrist:new int[]{9,10})for(int error=1;error<=8;error++){
+            assertNull("wrist "+wrist+" error "+error,waistFold(wrist,error));
+        }
+    }
+
     private Proportions sideView(boolean left,int changed,float dx)throws Exception{
         calls=0;
         return plan(crop->{

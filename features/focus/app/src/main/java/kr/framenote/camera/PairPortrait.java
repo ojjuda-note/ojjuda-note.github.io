@@ -29,7 +29,7 @@ final class PairPortrait {
     // Per-person, per-arm uncertainty in units of image height. Zero for single reads.
     private final float[] leftDrift=new float[2],rightDrift=new float[2];
 
-    private final int[] recoveredWrist={-1,-1};
+    private final int[] guardedWrist={-1,-1};
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
                          RectF fullLeft,RectF fullRight){
@@ -333,7 +333,7 @@ final class PairPortrait {
     // and freeze everything from the higher outside elbow down.
     private Proportions upperPair(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
                                   int split,int pad,float top,float hips,int overlap,int offset){
-        if(recoveredWrist[0]>=0||recoveredWrist[1]>=0||split<overlap||split+overlap>w)return null;
+        if(guardedWrist[0]>=0||guardedWrist[1]>=0||split<overlap||split+overlap>w)return null;
         int l=left.p[5][1]<left.p[6][1]?5:6;
         int r=right.p[5][1]>right.p[6][1]?5:6;
         if(!hanging(left,l,1)||!hanging(right,r,-1)
@@ -616,12 +616,19 @@ final class PairPortrait {
             float confirmed=distance(check.p[5],check.p[6],aspect);
             if(confirmed<=span)return null;
             boolean sideViewRetry=!armsWithin(check,aspect,ARM_LIMIT*confirmed);
+            int fold=0;
+            if(sideViewRetry){
+                fold=sideViewFold(p,aspect,span);
+                if(fold<0||fold!=sideViewFold(check,aspect,confirmed)
+                        ||(fold>0&&clasp!=null))return null;
+            }
             // Only replace shoulders. Keep the original hand guards and hip boundary.
             points[5]=check.p[5];
             points[6]=check.p[6];
             if(!alignedTorso(p,box,aspect,confirmed)
-                    ||!(sideViewRetry?sideView(p,aspect,confirmed):armsWithin(p,aspect,ARM_LIMIT*confirmed))
+                    ||(sideViewRetry?sideViewFold(p,aspect,confirmed)!=fold:!armsWithin(p,aspect,ARM_LIMIT*confirmed))
                     ||!visibleArms(p,first,second))return null;
+            if(fold>0)guardedWrist[start==0?0:1]=fold;
             return p;
         }
         if(weak<0)return p;
@@ -717,7 +724,7 @@ final class PairPortrait {
         }
         if(!hanging(p,outer,direction)||!armWithin(p,outer,aspect,ARM_LIMIT*span))return null;
         // Use the weak-wrist guard below the higher of the two elbow readings.
-        recoveredWrist[start==0?0:1]=wrist;
+        guardedWrist[start==0?0:1]=wrist;
         return p;
     }
 
@@ -741,16 +748,29 @@ final class PairPortrait {
                 aspect*(p.mean(1,11,12)-p.mean(1,5,6)));
     }
 
-    private static boolean sideView(Guide.Pose p,float aspect,float span){
+    // -1 rejects the pose, 0 keeps both hands on their own sides, otherwise
+    // return the wrist whose entire forearm must be excluded from the edit.
+    private static int sideViewFold(Guide.Pose p,float aspect,float span){
         float torso=torsoLength(p,aspect);
-        if(span>=NARROW_SPAN*torso||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return false;
+        if(span>=NARROW_SPAN*torso||!armsWithin(p,aspect,RETRY_ARM_LIMIT*torso))return -1;
         float center=p.mean(1,5,6);
+        int fold=0;
         for(int j=5;j<=6;j++){
             float side=p.p[j][1]-center;
-            if(distance(p.p[j],p.p[j+2],aspect)<=ARM_LIMIT*span
-                    ||(p.p[j+2][1]-center)*side<=0||(p.p[j+4][1]-center)*side<=0)return false;
+            float[] elbow=p.p[j+2],wrist=p.p[j+4];
+            if(distance(p.p[j],elbow,aspect)<=ARM_LIMIT*span||(elbow[1]-center)*side<=0)return -1;
+            if((wrist[1]-center)*side>0)continue;
+            // One hand may reach just across the waist in an isolated crop.
+            // The other arm must hang clear of the full central half-span.
+            int other=11-j;
+            if(fold!=0||elbow[0]<=p.p[j][0]||wrist[0]<elbow[0]||wrist[0]>=hipLine(p)
+                    ||Math.abs(wrist[1]-center)*aspect>.25f*span
+                    ||!hanging(p,other,side>0?1:-1)
+                    ||Math.abs(p.p[other+2][1]-center)*aspect<.5f*span
+                    ||Math.abs(p.p[other+4][1]-center)*aspect<.5f*span)return -1;
+            fold=j+4;
         }
-        return true;
+        return fold;
     }
 
     private static boolean armsWithin(Guide.Pose p,float aspect,float limit){
@@ -866,8 +886,7 @@ final class PairPortrait {
             // Never substitute a torso length for a single suspect arm or
             // for a missing/weak landmark recovery. Both projected upper
             // arms must tell the same story in two independent crops.
-            if(!narrow||!sideView(p,aspect,span)||!sideView(check,aspect,newSpan)
-                    ||distance(p.p[0],check.p[0],aspect)>noseLimit*.5f)return false;
+            if(!narrow||distance(p.p[0],check.p[0],aspect)>noseLimit*.5f)return false;
             for(int j=5;j<=12;j++){
                 if(distance(p.p[j],check.p[j],aspect)>.125f*span)return false;
             }
@@ -933,8 +952,8 @@ final class PairPortrait {
         // Never reshape the side of the body below a rechecked elbow. Keep
         // the stricter of the original cutoff and the rechecked elbow guard.
         float[] drift=from==0?leftDrift:rightDrift;
-        int recovered=recoveredWrist[from==0?0:1];
-        for(int wrist=9;wrist<=10;wrist++)if(wrist==recovered||p.p[wrist][2]<MIN_SCORE){
+        int guarded=guardedWrist[from==0?0:1];
+        for(int wrist=9;wrist<=10;wrist++)if(wrist==guarded||p.p[wrist][2]<MIN_SCORE){
             bottom=Math.min(bottom,p.p[wrist-2][0]-drift[wrist-9]-.15f*box.height());
             if(bottom-top<MIN_TORSO_HEIGHT)return null;
         }
