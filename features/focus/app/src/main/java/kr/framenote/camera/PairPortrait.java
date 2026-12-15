@@ -426,7 +426,13 @@ final class PairPortrait {
         int split=Math.round(center*w);
         int from=direction>0?0:split,to=direction>0?split:w;
         if(!connected(shoulder,elbow,face.height(),from,to))return null;
-        return connected(elbow,wrist,face.height(),0,w)?wrist:null;
+        // Crossed hands may extend the search up to the measured wrist,
+        // but the partner's forearm beyond it is never evidence for ours.
+        int hand=(int)(wrist[1]*w);
+        if(hand<0||hand>=w)return null;
+        if(direction>0)to=Math.max(to,hand+1);
+        else from=Math.min(from,hand);
+        return connected(elbow,wrist,face.height(),from,to)?wrist:null;
     }
 
     // A single overhead pixel may be unrelated to either hand. Follow the

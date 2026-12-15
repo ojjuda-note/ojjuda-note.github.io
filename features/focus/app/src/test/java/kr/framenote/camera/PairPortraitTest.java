@@ -524,6 +524,22 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void uncrossedWristCannotBorrowTheOtherForearm()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            clasp();
+            // The two wrists still touch above the break. The only path
+            // to one elbow loops through the partner's half of the clasp.
+            for(int x=80;x<128;x++)mask.setPixel(left?x:255-x,29,Color.TRANSPARENT);
+            calls=0;
+            assertNull("opposite forearm "+left,plan(this::touching));
+            assertEquals(left?1:2,calls);
+            int bridge=left?110:142;
+            fill(bridge,29,bridge+4,30);
+            calls=0;
+            assertNotNull("own forearm "+left,plan(this::touching));
+        }
+    }
+
     private void clasp(){
         fill(98,20,158,35);
         fill(98,28,112,60);
