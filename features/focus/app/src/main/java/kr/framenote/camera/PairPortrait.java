@@ -286,7 +286,7 @@ final class PairPortrait {
         // Require distinct evidence on at least one axis of the original matte,
         // without imposing a left/right order on crossed hands.
         if(!distinct(l,r))return null;
-        if(!connected(l,r,handScale))return null;
+        if(!connected(l,r,handScale,0,w))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
@@ -421,22 +421,26 @@ final class PairPortrait {
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
         // A continuous clasp can still belong to a different body. Require
         // a local path on both sides of this elbow, including on retries.
-        if(!connected(shoulder,elbow,face.height()))return null;
-        return connected(elbow,wrist,face.height())?wrist:null;
+        // Keep the upper arm on its owner's side. Otherwise the flood
+        // can leave a broken sleeve and return via the other person.
+        int split=Math.round(center*w);
+        int from=direction>0?0:split,to=direction>0?split:w;
+        if(!connected(shoulder,elbow,face.height(),from,to))return null;
+        return connected(elbow,wrist,face.height(),0,w)?wrist:null;
     }
 
     // A single overhead pixel may be unrelated to either hand. Follow the
     // original matte locally so curved fingers can meet, but a connection
     // through a shoulder or the other torso cannot stand in for a clasp.
-    private boolean connected(float[] a,float[] b,float faceHeight){
+    private boolean connected(float[] a,float[] b,float faceHeight,int from,int to){
         int ax=(int)(a[1]*w),ay=(int)(a[0]*h),bx=(int)(b[1]*w),by=(int)(b[0]*h);
-        if(ax<0||bx<0||ay<0||by<0||ax>=w||bx>=w||ay>=h||by>=h)return false;
+        if(ax<from||bx<from||ay<0||by<0||ax>=to||bx>=to||ay>=h||by>=h)return false;
         if((pixels[ay*w+ax]>>>24)<155||(pixels[by*w+bx]>>>24)<155)return false;
         if(ax==bx&&ay==by)return true;
         // The inference matte is square even when the source photo is tall.
         int padX=Math.max(1,(int)Math.ceil(.5f*faceHeight*w*image.getHeight()/image.getWidth()));
         int padY=Math.max(1,(int)Math.ceil(.5f*faceHeight*h));
-        int x0=Math.max(0,Math.min(ax,bx)-padX),x1=Math.min(w-1,Math.max(ax,bx)+padX);
+        int x0=Math.max(from,Math.min(ax,bx)-padX),x1=Math.min(to-1,Math.max(ax,bx)+padX);
         int y0=Math.max(0,Math.min(ay,by)-padY),y1=Math.min(h-1,Math.max(ay,by)+padY);
         // The empty perimeter stops row wrap and diagonal-only contacts.
         int stride=x1-x0+3;

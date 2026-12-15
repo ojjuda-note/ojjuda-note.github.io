@@ -497,6 +497,33 @@ public class PairPortraitTest {
         assertEquals(0,calls);
     }
 
+    @Test public void upperArmMustReachItsElbowWithoutUsingThePartnersHalf()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            clasp();
+            // The nose and torso remain connected. A sleeve detours past
+            // the hand midpoint and back around a break above the shoulder.
+            fill(98,30,158,60);
+            fill(98,60,158,64);
+            for(int x=70;x<128;x++)mask.setPixel(left?x:255-x,60,Color.TRANSPARENT);
+            PairPortrait.Joints reader=crop->{
+                float[][] p=touching(crop);
+                if(left&&calls==1)p[8][1]=116f/154;
+                if(!left&&calls==2)p[7][1]=(139f-102)/154;
+                return p;
+            };
+            calls=0;
+            assertNull("borrowed sleeve "+left,plan(reader));
+            assertEquals(left?1:2,calls);
+            int bridge=left?89:163;
+            fill(bridge,60,bridge+4,61);
+            calls=0;
+            assertNotNull("own sleeve "+left,plan(reader));
+        }
+    }
+
     private void clasp(){
         fill(98,20,158,35);
         fill(98,28,112,60);
