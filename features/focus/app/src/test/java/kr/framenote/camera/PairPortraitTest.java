@@ -1884,6 +1884,47 @@ public class PairPortraitTest {
         return stream.toByteArray();
     }
 
+    @Test public void nativeShutterUsesFullPairStrengthInSensorOrientation()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        int w=960,h=1280;
+        int[] stripes=new int[w*h];
+        for(int i=0;i<stripes.length;i++)stripes[i]=(i%w/4+i/w/8)%2==0?0xff343434:0xffdedede;
+        for(int tag=1;tag<=8;tag++){
+            int bw=tag>=5?h:w,bh=tag>=5?w:h;
+            Bitmap raw=Bitmap.createBitmap(stripes,bw,bh,Bitmap.Config.ARGB_8888);
+            byte[] jpeg=encode(raw);raw.recycle();
+            JpegSource source=new JpegSource(jpeg);
+            Bitmap gallery=AiPhotoFiles.preview(source.oriented(tag));
+            Bitmap expected=gallery.copy(Bitmap.Config.ARGB_8888,true);
+            try{
+                assertTrue(pair.apply(expected));
+                checkProtectedPixels(gallery,expected,.298f,.6f);
+                NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,ColorSpace.get(ColorSpace.Named.SRGB),
+                        Photo.rotationDegrees(tag),Photo.isReflected(tag),null,null,null,null,true,tag,
+                        null,null,null,0,pair);
+                assertNotNull(edited);
+                try{
+                    assertTrue(edited.pairChange);
+                    assertEquals(w,edited.review.getWidth());
+                    assertEquals(h,edited.review.getHeight());
+                    int[] a=new int[w],b=new int[w];
+                    for(int y=0;y<h;y++){
+                        expected.getPixels(a,0,w,0,y,w,1);
+                        edited.review.getPixels(b,0,w,0,y,w,1);
+                        assertArrayEquals("native pair tag "+tag+" row "+y,a,b);
+                    }
+                    Bitmap decoded=AiPhotoFiles.preview(edited.jpeg);
+                    Bitmap control=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+                    Bitmap unedited=AiPhotoFiles.preview(new JpegSource(encode(control)).oriented(tag));
+                    try{checkProtectedPixels(unedited,decoded,.298f,.6f);}
+                    finally{decoded.recycle();control.recycle();unedited.recycle();}
+                }finally{edited.review.recycle();}
+            }finally{gallery.recycle();expected.recycle();}
+        }
+    }
+
     @Test public void savedPairMatchesGalleryAfterNativeRotationAndMirror()throws Exception{
         clasp();
         checkCaptureAndGallery(plan(this::raised),.60f);

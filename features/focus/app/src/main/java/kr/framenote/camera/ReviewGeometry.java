@@ -66,14 +66,28 @@ final class ReviewGeometry {
         compose(display,toned,0,false,sourceWasReflected);finish(display,faces,gains);return display;
     }
     void applyToNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
+        renderNative(base,degrees,reflect,faces,gains,false);
+    }
+    // Fresh captures have already received their lighting pass in sensor
+    // coordinates. Reuse the review transform, but apply the complete pair once.
+    static boolean applyNativePair(Bitmap base,int degrees,boolean reflect,Proportions pair){
+        if(pair==null||!pair.isPair())return false;
+        return new ReviewGeometry(null,pair,null).renderNative(base,degrees,reflect,null,null,true);
+    }
+    private boolean renderNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains,
+                                 boolean fullPair){
         if(degrees==0&&!reflect&&framing==null&&blurMask==null){
-            finish(base,faces,gains);return;
+            if(fullPair)return body.apply(base);
+            finish(base,faces,gains);return true;
         }
         boolean swap=degrees==90||degrees==270;
         int w=swap?base.getHeight():base.getWidth(),h=swap?base.getWidth():base.getHeight();
         Bitmap display=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try{
-            compose(display,base,degrees,reflect,false);finish(display,faces,gains);
+            compose(display,base,degrees,reflect,false);
+            if(fullPair){
+                if(!body.apply(display))return false;
+            }else finish(display,faces,gains);
             Matrix forward=new Matrix();
             forward.setRotate(degrees);
             forward.postTranslate(degrees==90||degrees==180?w:0,degrees==180||degrees==270?h:0);
@@ -81,6 +95,7 @@ final class ReviewGeometry {
             Matrix inverse=new Matrix();forward.invert(inverse);
             Canvas canvas=new Canvas(base);canvas.concat(inverse);
             canvas.drawBitmap(display,null,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
+            return true;
         }finally{display.recycle();}
     }
 }

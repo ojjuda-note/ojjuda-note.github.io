@@ -244,7 +244,8 @@ final class Photo {
         while(Math.max(width,height)/(previewSample*2)>=REVIEW_EDGE)previewSample*=2;
         Bitmap small=decode(jpeg,previewSample,false);
         JpegSource source=capture.source;
-        boolean protectSource=source.auxiliaryImage || (android.os.Build.VERSION.SDK_INT>=34&&small.hasGainmap())
+        boolean linkedPixels=source.auxiliaryImage || (android.os.Build.VERSION.SDK_INT>=34&&small.hasGainmap());
+        boolean protectSource=linkedPixels
                 || (bounds.outColorSpace!=null&&bounds.outColorSpace.isWideGamut()) || editSampleSize(width,height)>1;
         float noise=style==0&&!protectSource?ShadowChroma.measureCapture(capture,previewSample==1?small:null):0;
         Bitmap original;
@@ -330,20 +331,40 @@ final class Photo {
             boolean measuredPortrait=naturalFace&&fills!=null&&fills.length>0;
             boolean fits=editSampleSize(width,height)==1 || (chosen!=null||facePlan!=null||measuredPortrait||learned!=null) && pixels<=50_000_000L
                     && available>pixels*6L+(long)jpeg.length*3+32L*1024*1024;
+            Proportions pair=null;
+            if(fits&&style==0&&stillVision!=null&&v!=null&&!Food.mode(id)&&geometry==null&&!blur){
+                RectF[] boxes=nativePairSource(facePlan,subjects,bounds.outColorSpace,linkedPixels,
+                        pixels,jpeg.length,available);
+                if(boxes!=null)try{
+                    Proportions candidate=stillVision.portraitProportionPlan(original,v,true,boxes,false,subjects);
+                    if(candidate!=null&&candidate.isPair())pair=candidate;
+                }catch(Exception|LinkageError|OutOfMemoryError unavailable){
+                    android.util.Log.w("OjjudaFocus","Native pair detection unavailable",unavailable);
+                }
+            }
             if(fits&&(tone||faceLift||facePlan!=null||learned!=null||nativeNoise)){
-                try{
-                    edited=NativePhoto.edit(jpeg,source,bounds.outColorSpace,deg,reflect,
-                            filter==null?null:matrix(filter),curve,fills,gains,orient,originalDirection,null,facePlan,learned,noise);
-                }catch(RuntimeException|OutOfMemoryError failure){
-                    android.util.Log.w("OjjudaFocus","Native color edit unavailable",failure);
+                // A failed optional warp may have partially written its bitmap.
+                // Retry from the original JPEG so tone and face edits can survive.
+                for(;;){
+                    try{
+                        edited=NativePhoto.edit(jpeg,source,bounds.outColorSpace,deg,reflect,
+                                filter==null?null:matrix(filter),curve,fills,gains,orient,originalDirection,
+                                null,facePlan,learned,noise,pair);
+                        break;
+                    }catch(RuntimeException|OutOfMemoryError failure){
+                        android.util.Log.w("OjjudaFocus","Native photo edit unavailable",failure);
+                        if(pair==null)break;
+                        pair=null;
+                    }
                 }
             }
             if(edited!=null){
                 Bitmap thumb=thumbnail(edited.review);
-                Saved result=new Saved(draft==null?capture.publishCorrected(context,null,edited.jpeg):draft.write(null,edited.jpeg,jpeg,orient,originalDirection),thumb,edited.review,shutter,false,original);
+                Saved result=new Saved(draft==null?capture.publishCorrected(context,null,edited.jpeg):draft.write(null,edited.jpeg,jpeg,orient,originalDirection),thumb,edited.review,shutter,edited.pairChange,original);
                 if(draft!=null&&capture.galleryUri!=null)result=capture.commitDraft(context,draft,result);
                 if(edited.faceChange)return remember(context,result,jpeg,originalDirection,orient,null,null,null,null,null,0);
-                return remember(context,result,jpeg,originalDirection,orient,filter,curve,fills,gains,null,edited.noiseChanged?noise:0);
+                return remember(context,result,jpeg,originalDirection,orient,filter,curve,fills,gains,
+                        edited.pairChange?new ReviewGeometry(null,pair,null):null,edited.noiseChanged?noise:0);
             }
             if(protectSource&&(chosen==null||chosen==CameraFilter.ORIGINAL)){
                 if(tone||faceLift)capture.fallback="원본 화질을 유지하려고 보정본을 저장하지 못했어요";
@@ -520,6 +541,17 @@ final class Photo {
         void observe(int faces){count=Math.max(count,faces);}
         boolean multiple(){return count>1;}
         boolean crowded(){return count>2;}
+    }
+
+    // Never trade sensor resolution or HDR registration for a body edit.
+    // Reserve the base, an upright copy, the mesh patch and JPEG buffers.
+    static RectF[] nativePairSource(NaturalFaceFinish.Plan plan,CaptureSubjects subjects,
+                                    ColorSpace space,boolean linkedPixels,long pixels,int bytes,long available){
+        if(plan==null||plan.faces.size()!=2||subjects.crowded()||linkedPixels
+                ||!ColorSpace.get(ColorSpace.Named.SRGB).equals(space)
+                ||available<=pixels*12L+bytes*3L+32L*1024*1024)return null;
+        return PairPortrait.mapFaces(plan.faces.get(0).bounds,plan.faces.get(1).bounds,
+                plan.width,plan.height,plan.width,plan.height,null);
     }
 
     static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview){

@@ -21,6 +21,26 @@ public class PortraitCoordinatesTest {
                 measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
     }
 
+    @Test public void highResolutionPairNeedsTwoConfirmedFacesAndSpareMemory(){
+        NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(960,1280,Arrays.asList(
+                cheekPair(new RectF(96,128,288,384),true),cheekPair(new RectF(624,128,816,384),true)));
+        Photo.CaptureSubjects group=new Photo.CaptureSubjects(false,2,0);
+        ColorSpace srgb=ColorSpace.get(ColorSpace.Named.SRGB);
+        long pixels=24_000_000L;
+        int bytes=8_000_000;
+        long reserve=12*pixels+3L*bytes+32L*1024*1024;
+        RectF[] faces=Photo.nativePairSource(plan,group,srgb,false,pixels,bytes,reserve+1);
+        assertNotNull(faces);
+        assertEquals(.1f,faces[0].left,.0001f);
+        assertEquals(.85f,faces[1].right,.0001f);
+        assertNull(Photo.nativePairSource(plan,group,srgb,false,pixels,bytes,reserve));
+        assertNull(Photo.nativePairSource(plan,group,srgb,true,pixels,bytes,Long.MAX_VALUE));
+        assertNull(Photo.nativePairSource(plan,group,ColorSpace.get(ColorSpace.Named.DISPLAY_P3),false,pixels,bytes,Long.MAX_VALUE));
+        assertNull(Photo.nativePairSource(null,group,srgb,false,pixels,bytes,Long.MAX_VALUE));
+        group.observe(3);
+        assertNull(Photo.nativePairSource(plan,group,srgb,false,pixels,bytes,Long.MAX_VALUE));
+    }
+
     @Test public void cropReplaySeparatesLightInFullImageCoordinates(){
         Bitmap b=Bitmap.createBitmap(120,240,Bitmap.Config.ARGB_8888);
         int dark=0xff685540;
