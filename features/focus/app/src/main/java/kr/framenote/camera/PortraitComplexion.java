@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import java.util.Arrays;
 
 /** Local fill light and edge-aware skin tone adjustment inside a measured face. */
 final class PortraitComplexion {
@@ -90,11 +91,9 @@ final class PortraitComplexion {
         // Reuse the small guide after sampling. Smooth only the proposed
         // lighting correction, never the original luminance or skin texture.
         contourMap(base,guide,w,h,cheekLight,left,right);
-        // Delay each automatic row until we can compare it to the next
-        // proposal. Never use a corrected neighbour to decide another cut.
-        int[] output=new int[box.width()],pending=new int[box.width()];
-        byte[] cuts=new byte[box.width()],pendingCuts=new byte[box.width()];
         int near=Math.max(1,Math.min(5,Math.round(Math.min(fw,fh)*.006f)));
+        OrderGuard guard=useSkinColor?null:new OrderGuard(box.width(),box.height());
+        int[] manual=useSkinColor?new int[box.width()]:null;
         // Keep original rows on both sides of a crease. Reading the previous
         // row back from the bitmap would compare against already lifted skin.
         int[][] rows=new int[2*near+1][box.width()];
@@ -103,6 +102,9 @@ final class PortraitComplexion {
         boolean changed=false;
         for(int y=0;y<box.height();y++){
             int[] row=rows[y%rows.length];
+            int[] output=useSkinColor?manual:guard.output[y%guard.depth];
+            byte[] envelope=useSkinColor?null:guard.envelope[y%guard.depth];
+            if(envelope!=null)Arrays.fill(envelope,(byte)0);
             int[] above=y>=near?rows[(y-near)%rows.length]:null;
             int[] below=y+near<box.height()?rows[(y+near)%rows.length]:null;
             if(below!=null)image.getPixels(below,0,row.length,box.left,box.top+y+near,row.length,1);
@@ -117,6 +119,7 @@ final class PortraitComplexion {
                 float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
                 float mask=1-smooth(.46f,1,u*u+v*v);
+                if(envelope!=null)envelope[x]=(byte)Math.round(mask*fill*OrderGuard.UNIT);
                 if(mask==0)continue;
                 int p=row[x],lum=Portrait.luminance(p);
                 if(x>=near&&x+near<row.length && Math.min(Portrait.luminance(row[x-near]),
@@ -161,49 +164,113 @@ final class PortraitComplexion {
                 }
                 output[x]=adjusted;
             }
-            int[] previous=y==0?null:rows[(y-1)%rows.length];
-            if(!useSkinColor){
-                for(int x=0;x<row.length;x++){
-                    if(x>0)protectOrder(row[x-1],row[x],output[x-1],output[x],cuts,x-1,cuts,x);
-                    if(previous!=null)protectOrder(previous[x],row[x],pending[x],output[x],pendingCuts,x,cuts,x);
+            if(useSkinColor)changed|=writeRow(image,box,y,row,output);
+            else {
+                guard.add(y,row);
+                if(y>=guard.depth-1)changed|=guard.write(image,box,y-guard.depth+1);
+            }
+        }
+        if(!useSkinColor){
+            for(int y=box.height()-guard.depth+1;y<box.height();y++)
+                changed|=guard.write(image,box,y);
+        }
+        return changed;
+    }
+
+    private static boolean writeRow(Bitmap image,Rect box,int y,int[] source,int[] out){
+        if(Arrays.equals(source,out))return false;
+        image.setPixels(out,0,out.length,box.left,box.top+y,out.length,1);
+        return true;
+    }
+
+    // Limit only the added light. A one-level source gradient may span
+    // several pixels, so apply limits in quarter levels before rounding.
+    // Each step costs at least one quarter level. With fill <= 24, contour
+    // <= 3 and one level for rounding, rows beyond MAX cannot affect us.
+    private static final class OrderGuard {
+        static final int UNIT=4, MAX=28*UNIT;
+        final int width,depth;
+        final int[][] original,output;
+        final byte[][] fill,envelope;
+
+        // Depth-first work list. Each pending path has strictly increasing
+        // caps and at most four neighbours per step. Avoid recursion on ART.
+        private final int[] positions=new int[4*MAX],caps=new int[4*MAX];
+        private int size;
+
+        OrderGuard(int width,int height){
+            this.width=width;
+            depth=Math.min(height,MAX+1);
+            original=new int[depth][width];
+            output=new int[depth][width];
+            fill=new byte[depth][width];
+            envelope=new byte[depth][width];
+        }
+
+        boolean write(Bitmap image,Rect box,int y){
+            int slot=y%depth;
+            int[] before=original[slot],after=output[slot];
+            for(int x=0;x<width;x++){
+                int p=before[x],q=after[x];
+                if(p==q)continue;
+                int lift=Portrait.luminance(q)-Portrait.luminance(p);
+                int cut=lift-(fill[slot][x]+UNIT/2)/UNIT;
+                if(lift<0)after[x]=p;
+                if(cut<=0)continue;
+                // Subtract the same value from RGB to preserve chroma. Do
+                // not borrow from another channel at the edge of the gamut.
+                if(cut>=lift||(q&255)<cut||(q>>8&255)<cut||(q>>16&255)<cut)after[x]=p;
+                else after[x]=q-cut*0x010101;
+            }
+            return writeRow(image,box,y,before,after);
+        }
+
+        void add(int y,int[] row){
+            int slot=y%depth;
+            System.arraycopy(row,0,original[slot],0,width);
+            for(int x=0;x<width;x++){
+                int light=Portrait.luminance(row[x]);
+                int lift=Portrait.luminance(output[slot][x])-light;
+                int level=Math.max(0,Math.min(MAX,lift*UNIT));
+                fill[slot][x]=(byte)level;
+            }
+            for(int x=0;x<width;x++){
+                if(x>0)join(x,y,x-1,y);
+                if(y>0)join(x,y,x,y-1);
+                while(size>0){
+                    int pos=positions[--size],cap=caps[size],i=pos%width,j=pos/width;
+                    if(fill[j%depth][i]<=cap)continue;
+                    fill[j%depth][i]=(byte)cap;
+                    if(i>0)limit(i,j,i-1,j,cap);
+                    if(i+1<width)limit(i,j,i+1,j,cap);
+                    if(j>0&&j>y-depth+1)limit(i,j,i,j-1,cap);
+                    if(j<y)limit(i,j,i,j+1,cap);
                 }
             }
-            if(previous!=null)changed|=writeRow(image,box,y-1,previous,pending,pendingCuts);
-            int[] swap=output;output=pending;pending=swap;
-            byte[] next=cuts;cuts=pendingCuts;pendingCuts=next;
         }
-        int last=box.height()-1;
-        changed|=writeRow(image,box,last,rows[last%rows.length],pending,pendingCuts);
-        return changed;
-    }
 
-    // Only trim the darker side when the fill would reverse a faint
-    // edge. A tie against a darker neighbour vetoes trimming, so that
-    // correcting one edge cannot invert another. -1 means veto.
-    private static void protectOrder(int a,int b,int fa,int fb,byte[] ac,int ai,byte[] bc,int bi){
-        if(a==fa&&b==fb)return;
-        int la=Portrait.luminance(a),lb=Portrait.luminance(b);
-        if(la==lb)return;
-        int ra=Portrait.luminance(fa),rb=Portrait.luminance(fb);
-        if(la<lb){
-            if(ra==rb)bc[bi]=-1;
-            if(ra>rb&&ra>la&&ac[ai]==0)ac[ai]=1;
-        }else{
-            if(rb==ra)ac[ai]=-1;
-            if(rb>ra&&rb>lb&&bc[bi]==0)bc[bi]=1;
+        private void join(int x,int y,int u,int v){
+            int a=fill[y%depth][x],b=fill[v%depth][u];
+            if(a>b+1)limit(u,v,x,y,b);
+            if(b>a+1)limit(x,y,u,v,a);
         }
-    }
 
-    private static boolean writeRow(Bitmap image,Rect box,int y,int[] source,int[] out,byte[] cuts){
-        boolean changed=false;
-        for(int x=0;x<out.length;x++){
-            int c=out[x];
-            if(cuts[x]>0&&(c>>16&255)>0&&(c>>8&255)>0&&(c&255)>0)out[x]-=0x010101;
-            cuts[x]=0;
-            changed|=source[x]!=out[x];
+        // The darker side may approach the brighter side but must not
+        // overtake it. Also bound contrast gain on the brighter side.
+        // For equal light, allow the original face mask to fade naturally.
+        private void limit(int x,int y,int u,int v,int level){
+            int a=y%depth,b=v%depth;
+            int next=fill[b][u];
+            if(next<=level+1)return;
+            int gap=Portrait.luminance(original[a][x])-Portrait.luminance(original[b][u]);
+            int delta=gap==0?envelope[b][u]-envelope[a][x]:
+                    (gap<0?-gap:gap-1)*UNIT;
+            int cap=level+Math.max(1,delta);
+            if(next>cap){
+                positions[size]=v*width+u;
+                caps[size++]=cap;
+            }
         }
-        if(changed)image.setPixels(out,0,out.length,box.left,box.top+y,out.length,1);
-        return changed;
     }
 
     // Broad shadows shape the face. Pixel residuals also contain pores and

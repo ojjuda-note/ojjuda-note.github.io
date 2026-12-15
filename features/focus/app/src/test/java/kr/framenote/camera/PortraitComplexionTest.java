@@ -160,4 +160,63 @@ public class PortraitComplexionTest {
             }
         }finally{b.recycle();}
     }
+
+    private static void checkSubtleEdges(boolean measured,boolean vertical){
+        int size=256;
+        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            b.eraseColor(SKIN);
+            // Similar luminance, different chroma confidence. The shallow ramp
+            // crosses a row-buffer boundary and bends around several neighbours.
+            int[] colors=new int[size*size];
+            java.util.Arrays.fill(colors,SKIN);
+            for(int y=88;y<168;y++)for(int x=88;x<168;x++){
+                int i=vertical?y:x,j=vertical?x:y;
+                int tint=(i*7+j*13)%32;
+                int p=Color.rgb(170-tint,128+tint/3,107);
+                int target=Portrait.luminance(SKIN)-4+(i+j/3)%7;
+                colors[y*size+x]=p+(target-Portrait.luminance(p))*0x010101;
+            }
+            b.setPixels(colors,0,size,0,0,size,size);
+            PointF left=measured?new PointF(70,164):null,right=measured?new PointF(186,164):null;
+            assertTrue(PortraitComplexion.apply(b,new RectF(0,0,size,size),left,right,0,1,1));
+            int[] result=new int[colors.length];
+            b.getPixels(result,0,size,0,0,size,size);
+            int reversed=0,lost=0,lift=0;
+            for(int y=89;y<168;y++)for(int x=89;x<168;x++){
+                int k=y*size+x;
+                lift+=Portrait.luminance(result[k])-Portrait.luminance(colors[k]);
+                for(int off:new int[]{1,size}){
+                    int before=Portrait.luminance(colors[k])-Portrait.luminance(colors[k-off]);
+                    int after=Portrait.luminance(result[k])-Portrait.luminance(result[k-off]);
+                    if(before*after<0)reversed++;
+                    if(Math.abs(before)>1&&after==0)lost++;
+                }
+            }
+            assertEquals("reversed steps",0,reversed);
+            assertEquals("lost multi-level edges",0,lost);
+            assertTrue("keep local fill",lift>79*79);
+        }finally{b.recycle();}
+    }
+
+    @Test public void galleryPreservesSubtleEdgesAcrossRows(){
+        checkSubtleEdges(false,true);
+    }
+
+    @Test public void measuredCheeksPreserveSubtleEdgesAcrossColumns(){
+        checkSubtleEdges(true,false);
+    }
+
+    @Test public void featheringDoesNotStarveSmallFaces(){
+        for(int size:new int[]{22,48,96,256}){
+            Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            try{
+                b.eraseColor(SKIN);
+                assertTrue(PortraitComplexion.apply(b,new RectF(0,0,size,size),null,null,0,1,1));
+                int center=Portrait.luminance(b.getPixel(size/2,size/2));
+                assertTrue("center fill at "+size,center>=Portrait.luminance(SKIN)+18);
+                assertEquals(SKIN,b.getPixel(0,0));
+            }finally{b.recycle();}
+        }
+    }
 }
