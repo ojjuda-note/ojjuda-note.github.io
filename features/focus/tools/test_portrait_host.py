@@ -20,11 +20,11 @@ PACKAGE = 'kr.framenote.camera'
 JAVA = Path(*PACKAGE.split('.'))
 MAIN = APP / 'main/java' / JAVA
 TESTS = ('GalleryFaceDetectionTest', 'PairPortraitTest', 'ProportionsTest', 'DetailMeshSamplerTest',
-         'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitCoordinatesTest')
+         'PortraitFinishGuardTest', 'PortraitToneTest', 'PortraitComplexionTest', 'PortraitCoordinatesTest')
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
            'PreviewPyramid', 'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve',
            'AiEditOperation', 'AiQualityRules', 'JpegSource', 'ReviewGeometry',
-           'PortraitBackground', 'NativePhoto')
+           'PortraitBackground', 'PortraitComplexion', 'NativePhoto')
 
 
 def checksum(path):
@@ -110,6 +110,8 @@ def isolate(work):
     # Run the production JPEG encoder and geometry. Never silently simulate optional ML edits.
     (work / 'FaceDependencies.java').write_text(
         f'package {PACKAGE}; import android.graphics.Bitmap;\n'
+        'class FaceDetailExtras { static class Swatch { Swatch(int c){throw new AssertionError();} } '
+        'static int skinColor(int c,Swatch s,float t,float w,float k){throw new AssertionError();} }\n'
         'class NaturalFaceFinish { static class Plan { boolean applyTo(Bitmap b,int d,boolean r)'
         '{throw new AssertionError();} } }\n'
         'class ApprovedDetailModel { DetailedRetouch.Target target; int[] values; }\n'

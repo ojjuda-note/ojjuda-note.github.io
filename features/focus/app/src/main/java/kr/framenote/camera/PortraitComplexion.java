@@ -87,15 +87,27 @@ final class PortraitComplexion {
             }
             base[k]=0xff000000|(r/total<<16)|(g/total<<8)|b/total;
         }
-        int[] row=new int[box.width()],output=new int[box.width()];
+        int[] output=new int[box.width()];
         int near=Math.max(1,Math.min(5,Math.round(Math.min(fw,fh)*.006f)));
+        // Keep original rows on both sides of a crease. Reading the previous
+        // row back from the bitmap would compare against already lifted skin.
+        int[][] rows=new int[2*near+1][box.width()];
+        for(int y=0;y<Math.min(near,box.height());y++)
+            image.getPixels(rows[y],0,box.width(),box.left,box.top+y,box.width(),1);
         boolean changed=false;
         for(int y=0;y<box.height();y++){
-            image.getPixels(row,0,row.length,box.left,box.top+y,row.length,1);
+            int[] row=rows[y%rows.length];
+            int[] above=y>=near?rows[(y-near)%rows.length]:null;
+            int[] below=y+near<box.height()?rows[(y+near)%rows.length]:null;
+            if(below!=null)image.getPixels(below,0,row.length,box.left,box.top+y+near,row.length,1);
+            // roundOut covers the guide, but the outermost pixel centres
+            // can still lie beyond the detected face.
+            if(box.top+y+.5f<bounds.top||box.top+y+.5f>=bounds.bottom)continue;
             System.arraycopy(row,0,output,0,row.length);
             float gy=Math.max(0,Math.min(h-1,(y+.5f)*h/box.height()-.5f));
             int y0=(int)gy,y1=Math.min(h-1,y0+1);float ty=gy-y0;
             for(int x=0;x<row.length;x++){
+                if(box.left+x+.5f<bounds.left||box.left+x+.5f>=bounds.right)continue;
                 float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
                 float mask=1-smooth(.46f,1,u*u+v*v);
@@ -103,6 +115,8 @@ final class PortraitComplexion {
                 int p=row[x],lum=Portrait.luminance(p);
                 if(x>=near&&x+near<row.length && Math.min(Portrait.luminance(row[x-near]),
                         Portrait.luminance(row[x+near]))-lum>32)continue;
+                if(above!=null&&below!=null&&Math.min(Portrait.luminance(above[x]),
+                        Portrait.luminance(below[x]))-lum>32)continue;
                 float leftMatch=match(p,left,lum),rightMatch=match(p,right,lum);
                 float weight=amount*mask*Math.max(leftMatch,rightMatch);
                 if(weight<=.002f)continue;
