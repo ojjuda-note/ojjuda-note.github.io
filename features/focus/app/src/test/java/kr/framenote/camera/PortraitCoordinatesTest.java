@@ -225,6 +225,33 @@ public class PortraitCoordinatesTest {
         }finally{upright.recycle();}
     }
 
+    @Test public void incompleteGroupCannotLightAnOldFaceOrFallBackToSolo(){
+        Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
+        try{
+            int dark=0xff504536;
+            b.eraseColor(0xffeeeeee);
+            Paint paint=new Paint();paint.setColor(dark);
+            new Canvas(b).drawRect(180,30,300,210,paint);
+            Portrait old=new Portrait(.75f,.3f,.18f,.8f,true);
+            assertTrue(old.measureGain(b,true)>=.055f);
+            NaturalFaceFinish.Plan one=new NaturalFaceFinish.Plan(320,400,
+                    Arrays.asList(cheekPair(new RectF(20,30,140,210),true)));
+            for(boolean missedAll:new boolean[]{true,false}){
+                for(int lights:new int[]{1,2}){
+                    Portrait[] preview=lights==2?new Portrait[]{old,old}:new Portrait[]{old};
+                    Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(lights==1,missedAll?0:1,lights);
+                    Portrait[] selected=Photo.captureFills(missedAll?null:one,b,preview,subjects);
+                    for(Portrait light:selected)light.fillShadows(b,light.measureGain(b,true));
+                    assertEquals(dark,b.getPixel(240,120));
+                    assertEquals(0,selected.length);
+                    subjects.observe(1);
+                    assertTrue(subjects.multiple());
+                }
+            }
+            assertSame(old,Photo.captureFills(null,b,new Portrait[]{old},new Photo.CaptureSubjects(false,0,1))[0]);
+        }finally{b.recycle();}
+    }
+
     @Test public void shutterUsesStillBoundariesEvenWithMeteredPreview(){
         Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
         try{
@@ -236,7 +263,7 @@ public class PortraitCoordinatesTest {
             NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(320,400,Arrays.asList(
                     cheekPair(first,true),cheekPair(second,false)));
             Portrait stale=new Portrait(.5f,.3f,.23f,.8f,true);
-            Portrait[] fills=Photo.captureFills(pair,b,new Portrait[]{stale});
+            Portrait[] fills=Photo.captureFills(pair,b,new Portrait[]{stale},new Photo.CaptureSubjects(false,2,1));
             assertEquals(1,fills.length);
             float gain=fills[0].measureGain(b,true);
             assertTrue(gain>=.055f);
@@ -245,9 +272,9 @@ public class PortraitCoordinatesTest {
             assertNotEquals(dark,b.getPixel(100,120));
             assertTrue(fills[0].nightLights);
             NaturalFaceFinish.Plan single=new NaturalFaceFinish.Plan(320,400,Arrays.asList(cheekPair(first,true)));
-            assertSame(stale,Photo.captureFills(single,b,new Portrait[]{stale})[0]);
-            assertEquals(0,Photo.captureFills(single,b,new Portrait[]{stale,stale}).length);
-            assertEquals(1,Photo.captureFills(single,b,null).length);
+            assertSame(stale,Photo.captureFills(single,b,new Portrait[]{stale},new Photo.CaptureSubjects(false,1,1))[0]);
+            assertEquals(0,Photo.captureFills(single,b,new Portrait[]{stale,stale},new Photo.CaptureSubjects(false,1,2)).length);
+            assertEquals(1,Photo.captureFills(single,b,null,new Photo.CaptureSubjects(false,1,0)).length);
         }finally{b.recycle();}
     }
 

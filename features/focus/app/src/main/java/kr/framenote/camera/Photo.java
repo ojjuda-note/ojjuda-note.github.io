@@ -296,8 +296,8 @@ final class Photo {
         // Count preview subjects before discarding stale lighting coordinates.
         CaptureSubjects subjects=new CaptureSubjects(Selfie.groupPose(id),facePlan==null?0:facePlan.faces.size(),
                 fills==null?0:fills.length);
-        if(style==0&&id!=14&&facePlan!=null)
-            fills=captureFills(facePlan,original,fills);
+        if(style==0&&id!=14&&naturalFace)
+            fills=captureFills(facePlan,original,fills,subjects);
         float[] gains=null;
         boolean faceLift=false;
         if(style==0&&fills!=null&&fills.length>0){
@@ -625,11 +625,12 @@ final class Photo {
         return applied!=null&&(!applied.isPair()||faces!=2);
     }
 
-    static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview){
+    static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview,CaptureSubjects subjects){
+        // A group may have just one metered shadow. Missing faces remove
+        // the boundaries needed to keep a fill away from the other person.
+        if(subjects.multiple()&&(plan==null||plan.faces.size()<subjects.count))return new Portrait[0];
+        if(plan==null||!plan.hasFaces())return preview;
         if(preview==null||preview.length==0)return Portrait.stillFills(plan,review);
-        // Motion between metering and shutter can put a preview ellipse on
-        // the other person. Never transfer it when the still lost a subject.
-        if(preview.length>plan.faces.size())return new Portrait[0];
         if(plan.faces.size()==1)return preview;
         Portrait[] measured=Portrait.stillFills(plan,review);
         // Holiday lighting describes the scene, not the order of the faces.
