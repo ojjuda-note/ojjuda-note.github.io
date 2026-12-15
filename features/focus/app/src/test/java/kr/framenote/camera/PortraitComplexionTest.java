@@ -11,6 +11,46 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitComplexionTest {
+    @Test public void fractionalGroupEditsDoNotDependOnWhichFaceIsFirst(){
+        int w=360,h=320;
+        int[] pixels=new int[w*h];
+        for(int i=0;i<pixels.length;i++){
+            int x=i%w,y=i/w;
+            pixels[i]=SKIN+(((x*19+y*7)%13)-6+(x+y)/14-24)*0x010101;
+        }
+        for(int size:new int[]{28,62,156,220})for(int shift:new int[]{3,7,9}){
+            float span=size*.1f*shift;
+            RectF first=new RectF(10.32f,12.25f,10.32f+size,12.25f+size);
+            RectF other=new RectF(first);other.offset(span,span*.44f);
+            GroupSelfie.Face[] faces=new GroupSelfie.Face[2];
+            int index=0;
+            for(RectF box:new RectF[]{first,other})
+                faces[index++]=new GroupSelfie.Face(new RectF(box.left/w,box.top/h,box.right/w,box.bottom/h),.98f);
+            Bitmap a=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                for(int order=0;order<2;order++){
+                    Bitmap image=order==0?a:b;
+                    image.setPixels(pixels,0,w,0,0,w,h);
+                    assertTrue(StudioAuto.applyFaceLight(image,java.util.Arrays.asList(faces[order],faces[1-order]),
+                            255,0,0));
+                }
+                int[] left=new int[w*h],right=new int[w*h];
+                a.getPixels(left,0,w,0,0,w,h);b.getPixels(right,0,w,0,0,w,h);
+                int leftChanges=0,rightChanges=0,different=0;
+                for(int i=0;i<left.length;i++){
+                    if(left[i]!=right[i])different++;
+                    if(left[i]==pixels[i])continue;
+                    float x=i%w+.5f,y=i/w+.5f;
+                    if(first.contains(x,y))leftChanges++;else rightChanges++;
+                    assertTrue(first.contains(x,y)^other.contains(x,y));
+                }
+                assertTrue(leftChanges>0&&rightChanges>0);
+                assertEquals("size "+size+" shift "+shift,0,different);
+            }finally{a.recycle();b.recycle();}
+        }
+    }
+
     private static final int SKIN=0xffaa806b;
     private static final int LINE=SKIN-40*0x010101;
 

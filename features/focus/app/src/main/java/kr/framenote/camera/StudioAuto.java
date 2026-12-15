@@ -64,19 +64,7 @@ final class StudioAuto {
                 }
                 result.setPixels(row,0,row.length,0,y,row.length,1);
             }
-            if(retouchFaces){
-                RectF[] boxes=new RectF[faces.size()];
-                for(int i=0;i<boxes.length;i++){
-                    RectF b=faces.get(i).bounds;
-                    boxes[i]=new RectF(b.left*result.getWidth(),b.top*result.getHeight(),
-                            b.right*result.getWidth(),b.bottom*result.getHeight());
-                }
-                for(int i=0;i<boxes.length;i++){
-                    StudioEffects.check();
-                    changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
-                            PortraitComplexion.Overlap.between(boxes,i));
-                }
-            }
+            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth);
             if(faces.size()==2 && prefs.getBoolean("naturalProportions",true)){
                 StudioEffects.check();
                 // A missed detection on the smaller preview must never trigger a single-body warp.
@@ -95,6 +83,23 @@ final class StudioAuto {
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
         }catch(RuntimeException|NoChange|OutOfMemoryError e){if(result!=photo)result.recycle();throw e;}
+    }
+
+    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
+                                  float skinTone,float skinWarmth){
+        boolean changed=false;
+        RectF[] boxes=new RectF[faces.size()];
+        for(int i=0;i<boxes.length;i++){
+            RectF b=faces.get(i).bounds;
+            boxes[i]=new RectF(b.left*result.getWidth(),b.top*result.getHeight(),
+                    b.right*result.getWidth(),b.bottom*result.getHeight());
+        }
+        for(int i=0;i<boxes.length;i++){
+            StudioEffects.check();
+            changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
+                    PortraitComplexion.Overlap.between(boxes,i));
+        }
+        return changed;
     }
 
     static Bitmap clean(Context context,Bitmap photo,int amount)throws Exception {
