@@ -276,6 +276,45 @@ public class PairPortraitTest {
         assertNotNull(PairPortrait.plan(image,mask,faces,null,full,Proportions.BALANCED,this::pose));
     }
 
+    @Test public void mismatchedPairSkipsExpensiveDetectorsInOrder()throws Exception{
+        RectF[] source={faces.get(1).bounds,faces.get(0).bounds};
+        RectF[] wrong={source[0],new RectF(.70f,.34f,.80f,.46f)};
+        PairPortrait.Matte unexpected=()->{throw new AssertionError("mask inference");};
+        assertNull(PairPortrait.detect(image,faces,wrong,()->{throw new AssertionError("full scan");},
+                Proportions.BALANCED,this::pose,unexpected));
+        assertNull(PairPortrait.detect(image,faces,source,()->null,Proportions.BALANCED,this::pose,unexpected));
+        assertNull(PairPortrait.detect(image,faces,null,null,Proportions.BALANCED,this::pose,unexpected));
+        assertNull(PairPortrait.detect(image,faces,null,()->Collections.singletonList(faces.get(0)),
+                Proportions.BALANCED,this::pose,unexpected));
+        assertNull(PairPortrait.detect(image,faces,source,()->Arrays.asList(faces.get(1),
+                new GroupSelfie.Face(wrong[1],.98f)),Proportions.BALANCED,this::pose,unexpected));
+        assertNull(PairPortrait.detect(image,faces,source,null,Proportions.BALANCED,this::pose,()->null));
+        assertEquals(0,calls);
+    }
+
+    @Test public void releaseDetectorMaskBeforeEitherPoseAndKeepBorrowedMask()throws Exception{
+        RectF[] source={faces.get(1).bounds,faces.get(0).bounds};
+        for(int mode=0;mode<3;mode++){
+            calls=0;
+            Bitmap alpha=mask.copy(Bitmap.Config.ARGB_8888,false);
+            int[] scans={0,0};
+            Proportions result=PairPortrait.detect(image,faces,mode==0?null:source,
+                    mode==1?null:()->{scans[0]++;return faces;},Proportions.BALANCED,crop->{
+                        assertTrue(alpha.isRecycled());
+                        return pose(crop);
+                    },()->{scans[1]++;return alpha;});
+            assertNotNull(result);
+            assertArrayEquals(new int[]{mode==1?0:1,1},scans);
+            assertEquals(2,calls);
+            Proportions reference=plan(this::pose);
+            assertFalse(mask.isRecycled());
+            for(float x:new float[]{.28f,.78f}){
+                assertTrue(shift(result,x,.43f)>0);
+                assertEquals(shift(reference,x,.43f),shift(result,x,.43f),0);
+            }
+        }
+    }
+
     @Test public void reversedSourceOrderAndDifferentChinBoundsAreSafe()throws Exception{
         RectF left=new RectF(.19f,.11f,.31f,.32f);
         RectF right=new RectF(.70f,.11f,.80f,.23f);

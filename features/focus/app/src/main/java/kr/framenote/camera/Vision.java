@@ -1081,15 +1081,11 @@ final class Vision implements AutoCloseable {
             if(measured==null||subject.faces.size()>2||(requirePair&&subject.faces.size()!=2))return null;
             int profile=CommunityLearning.preferences(context).getInt(Proportions.STYLE_KEY,Proportions.BALANCED);
             if(subject.faces.size()==2){
-                // Recomposition must agree with both the original pair and the full render.
-                List<GroupSelfie.Face> full=null;
-                if(source==null||recomposed){
-                    full=groupDetector.detectPhoto(image);
-                    if(full==null||full.size()!=2)return null;
-                }
-                // The whole-frame single pose may mix both subjects. Re-measure each crop.
-                alpha=alignedMask(mask,small,subject.maskTurn);
-                return PairPortrait.plan(small,alpha,subject.faces,source,full,profile,this::joints);
+                // Check the preview against the source before redetecting the
+                // full render. Segment only after all required faces agree.
+                PairPortrait.FullFaces full=source==null||recomposed?()->groupDetector.detectPhoto(image):null;
+                return PairPortrait.detect(small,subject.faces,source,full,profile,this::joints,
+                        ()->alignedMask(mask,small,subject.maskTurn));
             }
             float aspect=small.getWidth()/(float)small.getHeight();
             List<GroupSelfie.Face> faces=subject.faces;

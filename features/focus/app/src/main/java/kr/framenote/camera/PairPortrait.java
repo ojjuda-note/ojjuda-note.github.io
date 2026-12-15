@@ -88,7 +88,25 @@ final class PairPortrait {
 
     static Proportions plan(Bitmap image,Bitmap mask,List<GroupSelfie.Face> faces,RectF[] source,
                             List<GroupSelfie.Face> full,int profile,Joints joints)throws Exception{
-        if(mask==null || faces==null || faces.size()!=2)return null;
+        if(mask==null)return null;
+        return measurePair(image,faces,source,full==null?null:()->full,profile,joints,()->mask,false);
+    }
+
+    interface FullFaces { List<GroupSelfie.Face> read() throws Exception; }
+    interface Matte { Bitmap read() throws Exception; }
+
+    // The detector returns a fresh owned bitmap. A supplied test or replay
+    // mask belongs to the caller. Both paths use exactly the same face gates.
+    static Proportions detect(Bitmap image,List<GroupSelfie.Face> faces,RectF[] source,FullFaces full,
+                              int profile,Joints joints,Matte matte)throws Exception{
+        if(source==null&&full==null)return null;
+        return measurePair(image,faces,source,full,profile,joints,matte,true);
+    }
+
+    private static Proportions measurePair(Bitmap image,List<GroupSelfie.Face> faces,RectF[] source,
+                                           FullFaces recheck,int profile,Joints joints,
+                                           Matte matte,boolean ownsMask)throws Exception{
+        if(faces==null||faces.size()!=2)return null;
         GroupSelfie.Face a=faces.get(0),b=faces.get(1);
         if(a.bounds.centerX()>b.bounds.centerX()){GroupSelfie.Face swap=a;a=b;b=swap;}
         if(!(a.score>=.76f && b.score>=.76f && a.bounds.left>=0 && b.bounds.right<=1
@@ -102,7 +120,8 @@ final class PairPortrait {
             if(left.centerX()>right.centerX()){RectF swap=left;left=right;right=swap;}
         }
         RectF fullLeft=left,fullRight=right;
-        if(full!=null){
+        if(recheck!=null){
+            List<GroupSelfie.Face> full=recheck.read();
             if(!matchesFaces(new RectF[]{left,right},full))return null;
             fullLeft=full.get(0).bounds;
             fullRight=full.get(1).bounds;
@@ -111,7 +130,16 @@ final class PairPortrait {
             }
             if(source!=null&&(!sameRegion(a.bounds,fullLeft)||!sameRegion(b.bounds,fullRight)))return null;
         }
-        return new PairPortrait(image,mask,profile,joints,left,right,fullLeft,fullRight).splitPair(a.bounds,b.bounds);
+        Bitmap mask=matte.read();
+        if(mask==null)return null;
+        PairPortrait pair;
+        try{
+            pair=new PairPortrait(image,mask,profile,joints,left,right,fullLeft,fullRight);
+        }finally{
+            // Only the copied alpha pixels are needed during pose inference.
+            if(ownsMask&&mask!=image)mask.recycle();
+        }
+        return pair.splitPair(a.bounds,b.bounds);
     }
 
     // Two detections at each scale need not describe the same two people.
