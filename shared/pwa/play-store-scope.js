@@ -6,7 +6,8 @@
   const guide = '/features/guide/agit-play.html';
   const serviceHosts = new Set(['ojjuda.kr', 'ojjuda.com']);
   const shortRoutes = /* staged short routes */ {};
-  const adultGames = new Set(('matgo makgo photo_ttang photo-ttang drinking croc liar king minority mission bottle bomb stopwatch truth initial fingers imagevote updown partyroulette secretcount shapematch party-live party-vote').split(' '));
+  // Matgo keeps its server-verified member age gate in both the app and web.
+  const adultGames = new Set(('photo_ttang photo-ttang drinking croc liar king minority mission bottle bomb stopwatch truth initial fingers imagevote updown partyroulette secretcount shapematch party-live party-vote').split(' '));
   const adult = id => adultGames.has(String(id).trim().toLowerCase());
   const adultQuery = url => url.searchParams.getAll('game').some(adult);
   let installed = false;
@@ -31,7 +32,7 @@
     let url;
     try { url = new URL(value, document.baseURI); } catch (_) { return true; }
     if (!internal(url)) return false;
-    // Only the local practice page and the stock-photo frame accept Play traffic.
+    // Basic practice pages and the stock-photo frame keep their explicit exceptions.
     const games = url.searchParams.getAll('game');
     if (url.pathname === '/features/arcade/basic.html' && games.length === 1 &&
         ['matgo','photo_ttang'].includes(games[0])) return false;
@@ -43,7 +44,7 @@
     if (alias) { url = new URL(alias, url.origin); path = pathname(url); }
     if (adultQuery(url)) return true;
     const gamePath = path.toLowerCase().replace(/^\/games\//, '/').split('/')[1].replace(/\.html$/, '');
-    return (path.startsWith('/games/') && adult(gamePath)) || ['matgo', 'photo-ttang', 'drinking'].includes(gamePath) || gamePath === 'matgo-online' || gamePath === 'photo-territory';
+    return (path.startsWith('/games/') && adult(gamePath)) || ['photo-ttang', 'drinking'].includes(gamePath) || gamePath === 'photo-territory';
   }
   function urlFor(value) {
     let url;
@@ -61,7 +62,7 @@
   function gameControl(element) {
     const data = element.dataset || {};
     if (element.hasAttribute('data-play-scope-blocked')) return true;
-    return data.act === 'matgo-open' || [data.v, data.game, data.gameId, data.id].some(adult);
+    return [data.v, data.game, data.gameId, data.id].some(adult);
   }
   function activate() {
     if (installed) { window.OjjudaPlayScope.checkLocation(); return; }
@@ -97,7 +98,7 @@
 
     const style = document.createElement('style');
     style.id = 'ojjuda-play-community-scope';
-    style.textContent = '[data-play-scope-blocked],[data-arcade-adult],[data-drinking-shortcut]{display:none!important}';
+    style.textContent = '[data-play-scope-blocked],[data-arcade-adult]:not([data-act="matgo-open"]),[data-drinking-shortcut]{display:none!important}';
     document.head.appendChild(style);
     const observed = new WeakSet();
     const observer = new MutationObserver(records => {

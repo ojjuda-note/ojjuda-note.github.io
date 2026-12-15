@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261215-restaurants-c2s55'
+ const revision='20261215-matgo-online1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -49,7 +49,7 @@
   janggi:'1.21.3',
   chess:'1.9.4',
   billiards:'1.9.4',
-  matgo:'1.14.0'
+  matgo:'1.14.1'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];
