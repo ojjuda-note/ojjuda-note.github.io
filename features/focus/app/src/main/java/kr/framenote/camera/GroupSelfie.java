@@ -89,6 +89,14 @@ final class GroupSelfie implements AutoCloseable {
         return detectRegion(frame,null,.76f);
     }
 
+    List<Face> detectRotatedPreview(Bitmap upright,Photo.CaptureSubjects subjects)throws OrtException{
+        // A rotated pass can supply one aligned pose, but all confirmed
+        // people must still veto a single-target edit in the original view.
+        List<Face> faces=detect(upright);
+        if(subjects!=null)subjects.observe(faces.size());
+        return faces;
+    }
+
     List<Face> detectPhoto(Bitmap photo)throws OrtException{
         return detectPhoto(photo,null);
     }

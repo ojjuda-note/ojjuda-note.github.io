@@ -635,12 +635,18 @@ final class Vision implements AutoCloseable {
         if(groupDetector==null)groupDetector=new GroupSelfie(assets,models);
         List<GroupSelfie.Face> faces=subjects!=null?groupDetector.detectCapturePreview(image,subjects):
                 knownPair?groupDetector.detectPairPreview(image):groupDetector.detect(image);
+        // A single rotated pose cannot resolve an incomplete group. Avoid
+        // another pose pass and scene inference on an already rejected edit.
+        if(subjects!=null&&subjects.multiple()&&faces.size()<2)
+            return new StillSubject(noPose,Collections.emptyList(),0);
         if(faces.size()<=1 && turn!=0 && (!complete||faces.isEmpty()||!faces.get(0).bounds.contains(p.p[0][1],p.p[0][0]))){
             Bitmap upright=quarterTurn(image,turn);
             try{
                 Guide.Pose other=new Guide.Pose(joints(upright));
                 if(Proportions.fullFigure(other,1/aspect)||crop&&other.person&&other.has(0)){
-                    List<GroupSelfie.Face> rotated=groupDetector.detect(upright);
+                    List<GroupSelfie.Face> rotated=groupDetector.detectRotatedPreview(upright,subjects);
+                    if(subjects!=null&&subjects.multiple())
+                        return new StillSubject(noPose,Collections.emptyList(),0);
                     if(rotated.size()==1 && !(toyInWholeScene(upright)&&toyAtPose(upright,other))){
                         GroupSelfie.Face face=rotated.get(0);RectF b=restoreFace(face.bounds,turn);
                         if(face.bounds.contains(other.p[0][1],other.p[0][0]) && (faces.isEmpty()||GroupSelfie.overlap(b,faces.get(0).bounds)>=.35f))

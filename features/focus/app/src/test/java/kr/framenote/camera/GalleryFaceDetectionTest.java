@@ -19,6 +19,26 @@ import org.robolectric.annotation.Implements;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30,instrumentedPackages={"kr.framenote.camera"},shadows=GalleryFaceDetectionTest.Detector.class)
 public class GalleryFaceDetectionTest {
+    @Test public void rotatedScanCannotLoseEvidenceOfAdditionalPeople()throws Exception{
+        Bitmap image=Bitmap.createBitmap(480,320,Bitmap.Config.ARGB_8888);
+        try{
+            GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
+            for(int n=0;n<=3;n++){
+                Detector.first=new ArrayList<>();
+                for(int i=0;i<n;i++)Detector.first.add(face(.2f+i*.3f,.96f));
+                Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,1,0);
+                List<GroupSelfie.Face> found=detector.detectRotatedPreview(image,subjects);
+                assertEquals(n,found.size());
+                assertNull(Detector.region);
+                assertEquals(.76f,Detector.threshold,0);
+                subjects.observe(1);
+                assertEquals(n>1,subjects.multiple());
+                assertEquals(n>2,subjects.crowded());
+                assertEquals(n,detector.detectRotatedPreview(image,null).size());
+            }
+        }finally{image.recycle();}
+    }
+
     @Test public void ambiguousSecondPassCanVetoSoloWithoutAuthorizingAWarp()throws Exception{
         GroupSelfie detector=new GroupSelfie(null,new ArrayList<>());
         for(boolean capture:new boolean[]{false,true}){
