@@ -16,6 +16,39 @@ public class PairPortraitTest {
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
     private int calls,faceRetries,turnRetries;
+    @Test public void oneVisibleArmCannotStandInForBothSidesOfOnePerson()throws Exception{
+        for(int person=1;person<=2;person++)for(int joint:new int[]{7,9}){
+            calls=0;
+            int target=person;
+            assertNull("person "+person+" joint "+joint,plan(crop->{
+                float[][] p=pose(crop);
+                if(calls==target){
+                    // Strong predictions either side of one mask cell boundary.
+                    p[joint][1]=.499f;
+                    p[joint+1][1]=.501f;
+                }
+                return p;
+            }));
+        }
+    }
+
+    @Test public void distinctAsymmetricHandsStillAllowBothTorsos()throws Exception{
+        Proportions pair=plan(crop->{
+            float[][] p=pose(crop);
+            p[9][0]=.52f;
+            p[10][0]=.61f;
+            p[9][1]=.37f;
+            p[10][1]=.62f;
+            return p;
+        });
+        assertNotNull(pair);
+        for(float center:new float[]{.25f,.75f}){
+            assertTrue(shift(pair,center+.03f,.36f)>0);
+            assertEquals(0,shift(pair,center-.065f,.52f),0);
+            assertEquals(0,shift(pair,center+.06f,.61f),0);
+        }
+    }
+
 
     @Before public void prepare(){
         image=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);

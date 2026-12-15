@@ -278,7 +278,7 @@ final class PairPortrait {
         // Both overlapping crops can lock onto the same visible wrist.
         // Require distinct evidence on at least one axis of the original matte,
         // without imposing a left/right order on crossed hands.
-        if(Math.abs(l[1]-r[1])*w<1&&Math.abs(l[0]-r[0])*h<1)return null;
+        if(!distinct(l,r))return null;
         if(!connected(l,r,handScale))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
@@ -439,6 +439,19 @@ final class PairPortrait {
         return new Guide.Pose(points);
     }
 
+    private boolean distinct(float[] a,float[] b){
+        return Math.abs(a[1]-b[1])*w>=1||Math.abs(a[0]-b[0])*h>=1;
+    }
+
+    // A single visible arm can receive both labels at high confidence.
+    // Require separate evidence in the original matte, even across cell edges.
+    private boolean distinctArms(Guide.Pose p){
+        for(int j=7;j<=9;j+=2){
+            if(p.has(j)&&p.has(j+1)&&!distinct(p.p[j],p.p[j+1]))return false;
+        }
+        return true;
+    }
+
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp)throws Exception{
         return measure(box,start,end,clasp,false);
     }
@@ -446,6 +459,7 @@ final class PairPortrait {
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,0);
+        if(!distinctArms(p))return null;
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
@@ -684,7 +698,7 @@ final class PairPortrait {
         RectF source=start==0?leftSource:rightSource;
         // A wide shoulder span must not allow the nose to jump across the face.
         float noseLimit=.25f*Math.min(span,Math.min(box.width()*aspect,box.height()));
-        if(!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
+        if(!distinctArms(check)||!check.has(0)||!source.contains(check.p[0][1],check.p[0][0])
                 ||check.p[0][2]<MIN_SCORE||!box.contains(check.p[0][1],check.p[0][0])
                 ||distance(check.p[0],p.p[0],aspect)>noseLimit)return false;
         for(int j=5;j<=12;j++){
@@ -729,6 +743,8 @@ final class PairPortrait {
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
                                 int split,float top,float bottom,int overlap,int pin,int below){
+        // A retry can combine retained and remeasured landmarks.
+        if(!distinctArms(left)||!distinctArms(right))return null;
         // Check the final paths even when strong landmarks needed no retry.
         // Only an overhead clasp puts both inner arms above the editable band.
         if(overlap==0){
