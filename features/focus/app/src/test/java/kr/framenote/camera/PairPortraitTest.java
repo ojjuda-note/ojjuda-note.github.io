@@ -385,6 +385,53 @@ public class PairPortraitTest {
         assertNull(plan(tilted));
     }
 
+    @Test public void offsetTorsoGapKeepsTheWholeSharedStripPinnedAfterReplay()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            clasp();
+            // Clothing extends past the hand midpoint, with a continuous gap
+            // on the other side. The clasp and arm measurements do not move.
+            if(left)fill(100,70,135,165);
+            else fill(121,70,156,165);
+            Proportions p=plan(this::raised);
+            assertNotNull(p);
+            assertEquals(2,calls);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            p.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(
+                    new ByteArrayInputStream(bytes.toByteArray())),true);
+            for(int y=0;y<256;y++)for(int x=102;x<=154;x++)
+                assertEquals(0,shift(replay,x/256f,y/256f),0);
+            checkRenderedPattern(replay);
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
+    @Test public void offsetGapCannotSwitchSidesOrSkipAnOcclusion()throws Exception{
+        clasp();
+        fill(100,70,135,165);
+        for(int alpha:new int[]{36,155,255}){
+            mask.setPixel(144,110,Color.argb(alpha,255,255,255));
+            assertNull(plan(crop->raised(crop,calls++%2==0)));
+        }
+        mask.setPixel(144,110,Color.TRANSPARENT);
+        for(int x=104;x<152;x++)mask.setPixel(x,110,x<121?Color.TRANSPARENT:Color.WHITE);
+        assertNull(plan(crop->raised(crop,calls++%2==0)));
+    }
+
+    @Test public void strayOrFaintMidlineCannotAuthorizeAnotherSplit()throws Exception{
+        clasp();
+        fill(126,70,131,230);
+        assertNull(plan(this::raised));
+        assertEquals(0,calls);
+        fill(100,70,135,230);
+        for(int y=70;y<230;y++)mask.setPixel(122,y,Color.argb(100,255,255,255));
+        assertNull(plan(this::raised));
+        assertEquals(0,calls);
+    }
+
     @Test public void secondContactAtWaistCancelsOverheadException()throws Exception{
         clasp();
         fill(100,143,156,144);

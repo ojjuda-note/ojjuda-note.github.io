@@ -140,7 +140,7 @@ final class PairPortrait {
         if(left==null)return null;
         Guide.Pose right=measure(b,mid,image.getWidth(),null);
         if(right==null)return null;
-        return combine(a,b,left,right,split,0,1,0);
+        return combine(a,b,left,right,split,0,1,0,0);
     }
 
     // A clasp above the heads can connect two otherwise separate figures. Let the
@@ -186,15 +186,34 @@ final class PairPortrait {
                 &&!emptyRow(y,0,split-pad)&&!emptyRow(y,split+pad,w);
     }
 
-    // Reject impossible pairs before running either pose model. A clear
-    // strip below both people cannot provide a usable torso interval.
-    private boolean hasTorsoRoom(float chin,int split,int pad){
-        int required=(int)Math.ceil(MIN_TORSO_HEIGHT*h),run=0;
-        for(int y=(int)(chin*h);y<h;y++){
-            run=separatedRow(y,split,pad)?run+1:0;
-            if(run>=required)return true;
+    // The hand midpoint can fall inside one wide silhouette. Only consider a
+    // lateral gap when the middle belongs continuously to one strong side.
+    // A stray arm, soft island or isolated contact cannot move the divider.
+    private boolean offsetRow(int y,int split,int pad,int offset){
+        int start=split-Math.abs(offset)-pad,end=split+Math.abs(offset)+pad;
+        int from=offset>0?start:split-1,to=offset>0?split+1:end;
+        for(int x=from;x<to;x++)if((pixels[y*w+x]>>>24)<155)return false;
+        return separatedRow(y,split+offset,pad);
+    }
+
+    // Each candidate must hold for one continuous interval. Before inference
+    // require at least one torso's height, afterwards require every measured row.
+    private int divider(int first,int end,int required,int split,int pad,int offset){
+        int mid=0,left=0,right=0;
+        for(int y=first;y<end;y++){
+            if(separatedRow(y,split,pad)){
+                if(++mid>=required)return split;
+                left=right=0;
+            }else{
+                mid=0;
+                if(offset<=pad)continue;
+                left=offsetRow(y,split,pad,-offset)?left+1:0;
+                right=offsetRow(y,split,pad,offset)?right+1:0;
+                if(left>=required)return split-offset;
+                if(right>=required)return split+offset;
+            }
         }
-        return false;
+        return -1;
     }
 
     private Proportions raisedPair(RectF a,RectF b,int required)throws Exception{
@@ -205,7 +224,9 @@ final class PairPortrait {
         for(int y=0;y<Math.min(a.centerY(),b.centerY())*h;y++){
             if((pixels[y*w+split]>>>24)>=155){overhead=true;break;}
         }
-        if(!overhead||!hasTorsoRoom(Math.max(a.bottom,b.bottom),split,pad))return null;
+        int offset=Math.min(3*pad,(int)(margin*w)-pad);
+        if(!overhead||divider((int)(Math.max(a.bottom,b.bottom)*h),h,
+                (int)Math.ceil(MIN_TORSO_HEIGHT*h),split,pad,offset)<0)return null;
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
@@ -224,10 +245,13 @@ final class PairPortrait {
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
         // A second bridge, even a single pixel in the editable band, vetoes both edits.
-        for(int y=(int)(top*h);y<Math.ceil(bottom*h);y++){
-            if(!separatedRow(y,split,pad))return null;
-        }
-        return combine(a,b,left,right,split,top,bottom,(int)Math.ceil(margin*w));
+        int first=(int)(top*h),last=(int)Math.ceil(bottom*h);
+        int gap=divider(first,last,last-first,split,pad,offset);
+        if(gap<0)return null;
+        // Never move the pose crops or assign shared pixels to either body.
+        // With an offset gap freeze the entire overlap below the shoulders.
+        int overlap=(int)Math.ceil(margin*w);
+        return combine(a,b,left,right,split,top,bottom,overlap,gap==split?0:overlap);
     }
 
     private static float shoulders(Guide.Pose p,RectF b){
@@ -611,7 +635,7 @@ final class PairPortrait {
     }
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
-                                int split,float top,float bottom,int overlap){
+                                int split,float top,float bottom,int overlap,int pin){
         // Check the final paths even when strong landmarks needed no retry.
         // In a clasp only the raised arms lie entirely above the editable band.
         if(overlap==0){
@@ -623,9 +647,9 @@ final class PairPortrait {
                     ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
         }
         Proportions.PairTexture texture=new Proportions.PairTexture(image);
-        Proportions first=one(a,left,0,split,top,bottom,overlap,texture);
+        Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,texture);
         if(first==null)return null;
-        Proportions second=one(b,right,split,w,top,bottom,overlap,texture);
+        Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,texture);
         return second==null?null:first.withPartner(second);
     }
 
