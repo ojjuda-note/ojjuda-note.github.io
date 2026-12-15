@@ -2038,6 +2038,39 @@ public class PairPortraitTest {
         }finally{preview.recycle();}
     }
 
+    @Test public void halfReviewKeepsTheNativePairDecisionOnSmallDisplays()throws Exception{
+        Proportions pair=waistFold(9,0);
+        assertNotNull(pair);
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/fold-review");
+        for(int tag:new int[]{1,7}){
+            int w=tag==1?2160:2880,h=tag==1?2880:2160;
+            Bitmap raw=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            int[] row=new int[w];
+            for(int y=0;y<h;y++){
+                for(int x=0;x<w;x++)row[x]=(x/9+y/12)%2==0?0xff343434:0xffdedede;
+                raw.setPixels(row,0,w,0,y,w,1);
+            }
+            byte[] jpeg=encode(raw);
+            raw.recycle();
+            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,new ReviewGeometry(null,pair,null));
+            ReviewEdits saved=ReviewEdits.find(context,uri);
+            Bitmap before=saved.preview();
+            Bitmap after=saved.previewHalf(before);
+            NativePhoto.Edited copy=saved.halfCopy(jpeg,new JpegSource(jpeg));
+            assertNotNull(copy);
+            try{
+                assertEquals(960,before.getWidth());
+                Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+                Bitmap original=Photo.reviewBitmap(decoded,Photo.rotationDegrees(tag),Photo.isReflected(tag));
+                decoded.recycle();
+                try{checkProtectedPixels(original,copy.review,.23f,.43f,.43f);}
+                finally{original.recycle();}
+                checkProtectedPixels(before,after,.23f,.43f,.43f);
+            }finally{before.recycle();after.recycle();copy.review.recycle();}
+        }
+    }
+
     @Test public void stableWaistFoldAllowsOnlyTheAreaAboveTheElbow()throws Exception{
         for(int wrist:new int[]{9,10}){
             Proportions pair=waistFold(wrist,0);

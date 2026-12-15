@@ -58,12 +58,20 @@ final class ReviewGeometry {
         }
     }
     void finish(Bitmap upright,Portrait[] faces,float[] gains){
+        finish(upright,faces,gains,0,0);
+    }
+    private void finish(Bitmap upright,Portrait[] faces,float[] gains,int pairWidth,int pairHeight){
         for(int i=0;i<faces.length;i++)faces[i].fillShadows(upright,gains[i],framing);
-        if(body!=null)body.apply(upright,.5f);
+        if(body!=null)body.applyReview(upright,.5f,pairWidth,pairHeight);
     }
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains){
+        return preview(toned,sourceWasReflected,faces,gains,0,0);
+    }
+    Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains,int pairWidth,int pairHeight){
         Bitmap display=Bitmap.createBitmap(toned.getWidth(),toned.getHeight(),Bitmap.Config.ARGB_8888);
-        compose(display,toned,0,false,sourceWasReflected);finish(display,faces,gains);return display;
+        compose(display,toned,0,false,sourceWasReflected);
+        finish(display,faces,gains,pairWidth,pairHeight);
+        return display;
     }
     void applyToNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
         renderNative(base,degrees,reflect,display->{

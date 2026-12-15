@@ -743,9 +743,16 @@ final class Proportions {
 
     boolean apply(Bitmap out) {return apply(out,1f);}
     boolean apply(Bitmap out,float strength) {
+        return applyReview(out,strength,0,0);
+    }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height){
         if (!(strength>0)) return false;
         strength=Math.min(1,strength);
-        int width = out.getWidth(), height = out.getHeight();
+        boolean preview=partner!=null&&width>=out.getWidth()&&height>=out.getHeight()
+                &&(width>out.getWidth()||height>out.getHeight())
+                &&Math.abs((double)width*out.getHeight()-(double)height*out.getWidth())<=Math.max(width,height);
+        if(!preview){width=out.getWidth();height=out.getHeight();}
         int left = GRID, right = 0, top = GRID, bottom = 0;
         for (int i = 0; i < matte.length; i++) if (matte[i] > 0 || partner!=null && partner.matte[i]>0) {
             int x = i % GRID, y = i / GRID;
@@ -789,6 +796,21 @@ final class Proportions {
         }
         if(maximum<.4f||!primaryMoves||!partnerMoves)return false;
         if(partner!=null){
+            if(preview){
+                // Test visibility and both owners at save resolution. Project only
+                // displacement so that pinned vertices remain exactly on the grid.
+                float scaleX=out.getWidth()/(float)width,scaleY=out.getHeight()/(float)height;
+                area.set(Math.round(area.left*scaleX),Math.round(area.top*scaleY),
+                        Math.round(area.right*scaleX),Math.round(area.bottom*scaleY));
+                if(area.isEmpty())return false;
+                float sx=area.width()/(float)cols,sy=area.height()/(float)rows;
+                at=0;
+                for(int j=0;j<=rows;j++)for(int i=0;i<=cols;i++){
+                    vertices[at]=i*sx+(vertices[at]-i*stepX)*scaleX;
+                    vertices[at+1]=j*sy+(vertices[at+1]-j*stepY)*scaleY;
+                    at+=2;
+                }
+            }
             DetailMeshSampler.drawPair(out,cols,rows,vertices,area);
             return true;
         }

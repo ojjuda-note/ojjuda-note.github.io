@@ -21,7 +21,7 @@ final class ReviewEdits {
     private final int direction;
     private final boolean rewrite;
     private final float halfNoise;
-    private final int nativeEdge;
+    private final int nativeEdge,pairWidth,pairHeight;
     private final float[] halfMatrix,gains;
     private final AutoToneCurve halfCurve;
     private final ReviewGeometry geometry;
@@ -86,7 +86,7 @@ final class ReviewEdits {
         }
     }
 
-    private ReviewEdits(File entry,DataInputStream in)throws IOException{
+    private ReviewEdits(File entry,DataInputStream in,boolean readBounds)throws IOException{
         int format=in.readInt();
         if(format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
         this.entry=entry;direction=in.readUnsignedByte();rewrite=in.readBoolean();
@@ -107,6 +107,18 @@ final class ReviewEdits {
         if(!(halfNoise>=0&&halfNoise<=1))throw new IOException("Invalid noise strength");
         nativeEdge=halfNoise>0?in.readInt():0;
         if(halfNoise>0&&nativeEdge<1)throw new IOException("Invalid photo size");
+        // Use the existing JPEG header without decoding the full image or changing old recipes.
+        if(readBounds&&geometry!=null&&geometry.body!=null&&geometry.body.isPair()){
+            int length=in.readInt();
+            if(length<2||length>MAX_JPEG||length>entry.length())throw new IOException("Review size");
+            BitmapFactory.Options size=new BitmapFactory.Options();
+            size.inJustDecodeBounds=true;
+            BitmapFactory.decodeStream(in,null,size);
+            int degrees=Photo.rotationDegrees(direction);
+            boolean swap=degrees==90||degrees==270;
+            pairWidth=swap?size.outHeight:size.outWidth;
+            pairHeight=swap?size.outWidth:size.outHeight;
+        }else{pairWidth=pairHeight=0;}
     }
 
     static void published(Context c,Uri privateUri,Uri galleryUri){
@@ -119,7 +131,7 @@ final class ReviewEdits {
     static ReviewEdits find(Context c,Uri uri)throws IOException{
         File entry=file(c,uri);
         if(!entry.isFile())return null;
-        try(DataInputStream in=stream(entry)){return new ReviewEdits(entry,in);}
+        try(DataInputStream in=stream(entry)){return new ReviewEdits(entry,in,true);}
     }
 
     private static DataInputStream stream(File entry)throws IOException{
@@ -129,7 +141,7 @@ final class ReviewEdits {
     // Open a fresh descriptor on every action. Eviction between review and save is recoverable.
     private byte[] jpeg()throws IOException{
         try(DataInputStream in=stream(entry)){
-            new ReviewEdits(entry,in);
+            new ReviewEdits(entry,in,false);
             int length=in.readInt();
             if(length<2||length>MAX_JPEG||length>entry.length())throw new IOException("Review size");
             byte[] jpeg=new byte[length];in.readFully(jpeg);return jpeg;
@@ -157,7 +169,7 @@ final class ReviewEdits {
     Bitmap previewHalf(Bitmap upright){
         Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
-        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains);
+        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);
         Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
         if(halfNoise>0){
             float scale=(float)Math.max(edited.getWidth(),edited.getHeight())/nativeEdge;
@@ -173,7 +185,7 @@ final class ReviewEdits {
             }
         }
         if(geometry!=null){
-            try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains);}
+            try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);}
             finally{edited.recycle();}
         }
         for(int i=0;i<fills.length;i++)fills[i].fillShadows(edited,gains[i]);
