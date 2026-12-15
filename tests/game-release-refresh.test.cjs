@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const manifest=JSON.parse(read('game-release.json')),world=read('world.html');
 function fixture(){
@@ -13,9 +14,31 @@ function fixture(){
  vm.runInContext(world.slice(world.indexOf('function worldRefreshKey(){'),world.indexOf('async function gm(t){')),c);
  return{c,calls,navigations,api:c.window.OjjudaGameAssets,rankReads:()=>rankReads,setReply:v=>reply=v,setOffline:v=>offline=v,setGaming:v=>gaming=v};
 }
+function checkYutEntryRevision(loaderRevision){
+ const renderStart=world.indexOf('function Df(){'),renderEnd=world.indexOf('function eo(){',renderStart);
+ const routeStart=world.indexOf('function openWorldYut(options={}){'),routeEnd=world.indexOf('function openWorldGameLink(',routeStart);
+ assert.ok(renderStart>=0&&renderEnd>renderStart&&routeStart>=0&&routeEnd>routeStart,'the production arcade render and Yut entry must be present');
+ const navigations=[],origin='https://ojjuda.kr';
+ const c=vm.createContext({URL,window:{},g:{place:{id:'arcade',ch:1}},Pt:{arcade:{chat:true,arcade:true}},_r:{},
+  worldArcadeAdultMarkup:()=>'',worldPlacePresenceText:()=>'',location:{origin,assign:url=>navigations.push(url)}});
+ vm.runInContext(world.slice(renderStart,renderEnd),c);
+ vm.runInContext(world.slice(routeStart,routeEnd),c);
+ const dom=new JSDOM(c.Df(),{url:origin+'/world.html?tab=arcade'});
+ try{
+  const links=dom.window.document.querySelectorAll('a.gbtn[data-v="yut"]');
+  assert.equal(links.length,1,'the actual rendered arcade must expose one Yut card');
+  const card=new URL(links[0].href);c.openWorldYut();
+  const direct=new URL(navigations.at(-1),origin);
+  assert.equal(card.pathname,'/games/yut/');assert.equal(direct.pathname,card.pathname);
+  assert.equal(card.searchParams.get('v'),direct.searchParams.get('v'),'the real Yut card and scripted entry must use the same cache revision');
+  // An unrelated game release need not invalidate the unchanged Yut entry.
+  if(/-yut-/.test(loaderRevision))assert.equal(card.searchParams.get('v'),loaderRevision,'a Yut release must update the real card as well as the shared loader');
+ }finally{dom.window.close();}
+}
 (async()=>{
  const f=fixture();assert.equal(f.api.revision,manifest.revision);
  assert.ok(world.includes('/shared/games/world-game-assets.js?v='+manifest.revision),'the shell, loader and manifest release IDs match');
+ checkYutEntryRevision(f.api.revision);
  const appVersion=JSON.parse(read('version.json')).version;
  assert.equal(world.match(/Go="([^"]+)"/)[1],appVersion,'shell and application release manifest agree');
  assert.doesNotMatch(read('shared/games/world-game-assets.js'),/\/version\.json/,'game refresh uses its own release manifest');
@@ -32,5 +55,5 @@ function fixture(){
  const race=fixture();let finish;race.api.updateRevision=()=>new Promise(resolve=>{finish=resolve;});const waiting=race.c.refreshWorldView();race.c.D.user.id='member-b';finish('20261026-screw-fix1');assert.equal(await waiting,false);assert.equal(race.navigations.length,0,'an old account refresh cannot navigate a new account');
  const shared=fixture();let unblock;shared.c.fetch=()=>{shared.calls.push('pending');return new Promise(resolve=>{unblock=resolve;});};
  const a=shared.api.updateRevision(),b=shared.api.updateRevision();assert.equal(a,b);assert.equal(shared.calls.length,1);unblock({ok:true,json:async()=>manifest});await a;
- console.log('PASS: independent game-release refresh, unchanged Agit version, updated URLs, offline/invalid manifests, account/game guards and shared checks');
+ console.log('PASS: independent game-release refresh, rendered Yut card and scripted entry revisions, unchanged Agit version, updated URLs, offline/invalid manifests, account/game guards and shared checks');
 })().catch(e=>{console.error(e);process.exitCode=1;});
