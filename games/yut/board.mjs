@@ -159,13 +159,18 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function wire(path,color,weight,y=surface+.008){line(mapAt(path,y),color,weight);}
   function outline(path,color,weight,y){wire([...path,path[0]],color,weight,y);}
   const edge=w=>rounded(0,0,w,w,.42);
-  function castShadow(x,z,y,rx,rz,_objectHeight,strength){
-    const [cx,cy]=project([x,y,z]);
+  function castShadow(x,z,y,rx,rz,objectHeight,strength){
+    const [cx,cy]=project([x,y,z]),reach=Math.max(0,objectHeight)*.28;
     ctx.save();
-    // A small flat contact mark locates the foot; it has no blur or falloff.
-    ctx.globalAlpha*=Math.min(.24,strength*.58);
-    ctx.beginPath();ctx.ellipse(cx,cy+scale*.025,Math.max(1,rx*scale*.92),Math.max(.65,rz*scale*tilt*.19),0,0,TAU);
-    ctx.fillStyle='#30382d';ctx.fill();ctx.restore();
+    // A short, soft contact shadow gives the piece weight without a painted outline.
+    ctx.translate(cx+reach*scale*.35,cy+reach*scale*tilt*.25);
+    ctx.scale(Math.max(1,(rx+reach*.28)*scale),Math.max(1,(rz+reach*.18)*scale*tilt));
+    const alpha=Math.min(.32,strength*.72),shadow=ctx.createRadialGradient(0,0,.03,0,0,1);
+    shadow.addColorStop(0,'rgba(40,39,29,'+alpha+')');
+    shadow.addColorStop(.28,'rgba(40,39,29,'+(alpha*.68)+')');
+    shadow.addColorStop(.67,'rgba(40,39,29,'+(alpha*.20)+')');
+    shadow.addColorStop(1,'rgba(40,39,29,0)');
+    ctx.beginPath();ctx.arc(0,0,1,0,TAU);ctx.fillStyle=shadow;ctx.fill();ctx.restore();
   }
   function drawTable(){
     ctx.fillStyle=theme.page;ctx.fillRect(0,0,width,height);
@@ -399,11 +404,13 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function turnHalo(cx,cy,rx,ry,light){
     ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
     ctx.globalAlpha*=light;
-    for(const radius of [1.13,1.28]){
-      ctx.beginPath();ctx.arc(0,0,radius,0,TAU);
-      ctx.lineWidth=.11;ctx.strokeStyle=theme.tile;ctx.stroke();
-      ctx.lineWidth=.045;ctx.strokeStyle=theme.ink;ctx.stroke();
-    }
+    const glow=ctx.createRadialGradient(0,0,.94,0,0,1.34);
+    glow.addColorStop(0,'rgba(216,182,107,.29)');
+    glow.addColorStop(.36,'rgba(243,224,175,.18)');
+    glow.addColorStop(1,'rgba(243,224,175,0)');
+    ctx.fillStyle=glow;ctx.fillRect(-1.34,-1.34,2.68,2.68);
+    ctx.beginPath();ctx.arc(0,0,1.16,0,TAU);
+    ctx.lineWidth=.035;ctx.strokeStyle='rgba(238,216,162,.46)';ctx.stroke();
     ctx.restore();
   }
   function drawPawnGroup(group,carried=false){
@@ -567,30 +574,42 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function drawBeam(n,elapsed,hover){
     const {cx,cy,radius:r,reach}=beamShape(n);
     const h=Math.max(1,reach*beamRise),depth=r*tilt;
-    const ink=hover?'#a53724':'#254958',paper='#fff4d8';
+    const gold=hover?'225,177,83':'211,175,100';
     ctx.save();ctx.translate(cx,cy);
+    // Light rests on the tile and disperses upward; no opaque frame covers the art.
+    ctx.save();ctx.scale(r*1.42,depth*1.42);
+    const pool=ctx.createRadialGradient(0,0,.12,0,0,1);
+    pool.addColorStop(0,'rgba(251,235,184,'+(hover?.46:.36)+')');
+    pool.addColorStop(.58,'rgba('+gold+','+(hover?.31:.23)+')');
+    pool.addColorStop(1,'rgba('+gold+',0)');
+    ctx.fillStyle=pool;ctx.fillRect(-1,-1,2,2);ctx.restore();
     const oval=(y,rx,ry,color,weight)=>{
       ctx.beginPath();ctx.ellipse(0,y,rx,ry,0,0,TAU);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();
     };
-    const stroke=points=>{
-      ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-      ctx.lineCap='round';ctx.lineJoin='round';
-      ctx.lineWidth=Math.max(4.2,scale*.12);ctx.strokeStyle=paper;ctx.stroke();
-      ctx.lineWidth=Math.max(1.7,scale*.052);ctx.strokeStyle=ink;ctx.stroke();
+    const vertical=stops=>{
+      const light=ctx.createLinearGradient(0,depth*.42,0,-h);
+      for(const [position,color] of stops)light.addColorStop(position,color);
+      return light;
     };
-    // The hollow ink guide retains the existing height and clickable shaft.
-    // Its centre stays clear so the illustration and occupied squares remain visible.
-    stroke([[-r,0],[-r*.84,-h],[r*.84,-h],[r,0]]);
-    const arrow=Math.min(r*.34,h*.20),arrowY=-h*.49;
-    stroke([[-arrow,arrowY-arrow*.62],[0,arrowY+arrow*.38],[arrow,arrowY-arrow*.62]]);
-    for(const radius of [1.17,.94]){
-      oval(0,r*radius,depth*radius,paper,Math.max(4.8,scale*.14));
-      oval(0,r*radius,depth*radius,ink,Math.max(1.7,scale*.052));
+    oval(0,r*1.17,depth*1.17,hover?'rgba(126,89,39,.66)':'rgba(133,109,64,.56)',Math.max(1.4,scale*.043));
+    oval(0,r*1.17,depth*1.17,'rgba(246,225,174,.72)',Math.max(.75,scale*.023));
+    ctx.fillStyle=vertical([[0,'rgba(248,230,178,.07)'],[.22,'rgba('+gold+','+(hover?.54:.42)+')'],
+      [.67,'rgba(249,235,197,.24)'],[1,'rgba(249,235,197,0)']]);
+    ctx.beginPath();ctx.moveTo(-r,0);
+    ctx.lineTo(-r*.84,-h);ctx.lineTo(r*.84,-h);ctx.lineTo(r,0);
+    ctx.ellipse(0,0,r,depth,0,0,pi);ctx.closePath();ctx.fill();
+    const core=vertical([[0,'rgba(255,247,217,.58)'],[.34,'rgba(253,240,201,.40)'],[1,'rgba(253,240,201,0)']]);
+    flat([[-r*.34,depth*.39],[-r*.13,-h*.97],[r*.12,-h],[r*.31,depth*.39]],core);
+    ctx.strokeStyle=vertical([[0,'rgba(255,246,216,.85)'],[.42,'rgba(252,237,196,.70)'],[1,'rgba(252,237,196,0)']]);
+    ctx.lineWidth=Math.max(.95,scale*(hover?.045:.034));
+    for(const edge of [-1,-.68,.73,1]){
+      const foot=Math.sqrt(1-edge*edge)*depth*.82;
+      ctx.beginPath();ctx.moveTo(edge*r,foot);ctx.lineTo(edge*r*.84,-h+foot*.28);ctx.stroke();
     }
+    // One subdued rising ring replaces sparkling particles; the settled light is still.
     if(elapsed<beamMs){
       const t=elapsed/beamMs,k=1-.18*t;
-      ctx.save();ctx.globalAlpha*=Math.sin(pi*t)*.70;
-      oval(-h*t*.86,r*k,depth*k*.63,ink,Math.max(1,scale*.035));ctx.restore();
+      oval(-h*t*.86,r*k,depth*k*.63,'rgba(255,243,209,'+(Math.sin(pi*t)*.22)+')',Math.max(.75,scale*.028));
     }
     ctx.restore();
   }

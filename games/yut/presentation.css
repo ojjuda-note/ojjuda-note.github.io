@@ -4,28 +4,27 @@
 }
 .yut-action-presentation[hidden],.yut-victory-portrait[hidden]{display:none!important}
 .yut-action-card{
-  --event-ink:#c34128;box-sizing:border-box;display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:10px;
-  width:min(100%,310px);padding:5px 14px 5px 7px;border:0;border-left:6px solid var(--event-ink);
-  border-radius:3px 10px 10px 3px;background:#17231d;color:#fff;box-shadow:none;
-  animation:yut-action-arrive 760ms cubic-bezier(.18,.75,.2,1) both
+  --event-ink:#a94731;box-sizing:border-box;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:9px;
+  width:min(100%,238px);padding:5px 12px 5px 7px;border:1px solid #b9ab8e;border-left:3px solid var(--event-ink);
+  border-radius:8px;background:rgba(249,246,236,.97);color:#273b30;box-shadow:none;
+  animation:yut-action-arrive 760ms cubic-bezier(.22,.61,.36,1) both
 }
-.yut-action-presentation[data-kind="carry"] .yut-action-card{--event-ink:#d6a42f;background:#164a36}
-.yut-action-presentation[data-kind="finish"] .yut-action-card{--event-ink:#d6a42f;background:#17231d}
-.yut-action-portrait{display:block;width:80px;height:80px;animation:yut-action-cheer 760ms ease-out both}
-.yut-action-copy{min-width:0;padding-bottom:2px}
-.yut-action-team{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.35;font-weight:700;color:#fff}
-.yut-action-count{padding:1px 5px;border:1px solid currentColor;border-radius:3px;font-size:11px;line-height:1.3;white-space:nowrap}
-.yut-action-title{display:block;margin-top:3px;font-size:clamp(28px,7.2vw,36px);line-height:1.06;letter-spacing:-.035em;font-weight:900;white-space:nowrap;color:#fff}
-.yut-action-presentation[data-kind="finish"] .yut-action-title{color:#edb73d}
+.yut-action-presentation[data-kind="carry"] .yut-action-card{--event-ink:#356b50}
+.yut-action-presentation[data-kind="finish"] .yut-action-card{--event-ink:#9b7330}
+.yut-action-portrait{display:block;width:46px;height:46px;animation:yut-action-cheer 760ms ease-out both}
+.yut-action-copy{min-width:0}
+.yut-action-team{display:flex;align-items:center;gap:6px;font-size:10px;line-height:1.3;font-weight:600;color:#53624f}
+.yut-action-count{padding:0 4px;border:1px solid #c5b99d;border-radius:3px;font-size:10px;line-height:1.3;white-space:nowrap}
+.yut-action-title{display:block;margin-top:2px;font-size:22px;line-height:1.08;letter-spacing:-.025em;font-weight:800;white-space:nowrap;color:#273b30}
+.yut-action-presentation[data-kind="finish"] .yut-action-title{color:#79531c}
 @keyframes yut-action-arrive{
-  0%{opacity:0;transform:translateY(-7px)}
+  0%{opacity:0;transform:translateY(-4px)}
   16%,81%{opacity:1;transform:none}
-  100%{opacity:0;transform:translateY(-3px)}
+  100%{opacity:0;transform:translateY(-2px)}
 }
 @keyframes yut-action-cheer{
-  0%{transform:translateY(4px) scale(.96)}
-  24%{transform:translateY(-2px) scale(1.03)}
-  46%,100%{transform:none}
+  0%{transform:translateY(2px)}
+  32%,100%{transform:none}
 }
 .yut-action-presentation[data-reduced="true"] .yut-action-card,
 .yut-action-presentation[data-reduced="true"] .yut-action-portrait,
@@ -36,19 +35,18 @@ html[data-yut-motion="reduced"] .yut-action-portrait{animation:none!important;tr
 }
 .yut-victory-portrait{
   box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
-  margin:10px 0;padding:5px 12px;border-left:5px solid #d6a42f;border-radius:3px 9px 9px 3px;
-  background:#164a36;color:#fff;box-shadow:none;pointer-events:none;user-select:none
+  margin:10px 0;padding:5px 12px;border:1px solid #c5b99d;border-left:3px solid #9b7330;border-radius:8px;
+  background:#f7f3e8;color:#273b30;box-shadow:none;pointer-events:none;user-select:none
 }
 .yut-victory-copy{flex:none;min-width:60px}
-.yut-victory-team{display:block;font-size:12px;line-height:1.35;font-weight:700;color:#fff}
-.yut-victory-cheer{display:block;margin-top:2px;font-size:26px;line-height:1.08;font-weight:900;letter-spacing:-.03em;color:#edb73d}
+.yut-victory-team{display:block;font-size:12px;line-height:1.35;font-weight:600;color:#53624f}
+.yut-victory-cheer{display:block;margin-top:2px;font-size:24px;line-height:1.08;font-weight:800;letter-spacing:-.025em;color:#79531c}
 .yut-victory-cast{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:2px;min-width:0}
 .yut-victory-animal{display:block;flex:0 1 62px;min-width:0;width:62px;max-width:100%;height:auto;aspect-ratio:1}
 @media(max-width:350px){
   .yut-action-presentation{inset-inline:8px}
-  .yut-action-card{grid-template-columns:72px minmax(0,1fr);gap:8px;padding-right:10px}
-  .yut-action-portrait{width:72px;height:72px}
-  .yut-action-team{gap:6px}
+  .yut-action-card{width:min(100%,224px);grid-template-columns:44px minmax(0,1fr);gap:8px;padding-right:10px}
+  .yut-action-portrait{width:44px;height:44px}
   .yut-victory-portrait{padding-inline:8px}
   .yut-victory-animal{flex-basis:56px;width:56px}
 }
