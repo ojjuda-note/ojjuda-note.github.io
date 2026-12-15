@@ -1,4 +1,4 @@
-import {openRoom,roomIdentity} from './room.mjs?v=20261216-yut-taegeuk1';
+import {openRoom,roomIdentity} from './room.mjs?v=20261216-yut-ai1';
 
 const MESSAGES={
   not_signed_in:'로그인하면 대전방을 만들고 참여할 수 있어요.',

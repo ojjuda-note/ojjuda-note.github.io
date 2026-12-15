@@ -1,4 +1,4 @@
-import {ANIMAL_COUNT,drawCharacterPreview} from './zodiac.mjs?v=20261216-yut-taegeuk1';
+import {ANIMAL_COUNT,drawCharacterPreview} from './zodiac.mjs?v=20261216-yut-ai1';
 
 const duration=760;
 const events=Object.freeze({

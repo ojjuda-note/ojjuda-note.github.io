@@ -1,4 +1,4 @@
-import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261216-yut-taegeuk1';
+import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261216-yut-ai1';
 import {ANIMAL_COUNT} from './characters.mjs?v=20261215-yut-quality1';
 
 const encoder=new TextEncoder();

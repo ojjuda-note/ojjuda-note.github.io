@@ -1,4 +1,4 @@
-import {TEAMS,FINISH,position,sideForSeat,playerCount} from './rules.mjs?v=20261216-yut-taegeuk1';
+import {TEAMS,FINISH,position,sideForSeat,playerCount} from './rules.mjs?v=20261216-yut-ai1';
 
 export function roundStandings(pawns){
   const teams=pawns.map((pieces,team)=>({

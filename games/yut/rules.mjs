@@ -288,10 +288,14 @@ export function computerAction(state){
   if(state.phase==='roll')return {type:'roll'};
   if(state.phase!=='move')return null;
   const team=state.team,progress=state.pawns[team].map(stepsLeft);
-  let best=null,bestScore=-Infinity;
+  let best=null,bestScore=-Infinity,bestHome=Infinity;
   for(const steps of new Set(pendingRolls(state)))for(const option of moves(state,steps)){
     const next=move(state,option.index,option.shortcut,steps,false);
     const own=next.pawns[team];
+    // Passing a fork can lengthen the shortest route, but that must not make
+    // throwing away a pawn look better. Use the actual landing effect, even
+    // for a reserve that would leave home only to return there immediately.
+    const sentHome=next.lastMove.event==='home'?next.lastMove.indices.length:0;
     let score=next.phase==='won'?10000:0;
     for(let i=0;i<own.length;i++){
       score+=progress[i]-stepsLeft(own[i]);
@@ -302,7 +306,9 @@ export function computerAction(state){
         if(position(p)===HOME&&position(state.pawns[t][i])!==HOME)score+=24;
       });
     });
-    if(score>bestScore){bestScore=score;best={type:'move',index:option.index,shortcut:option.shortcut,steps};}
+    if(sentHome<bestHome||sentHome===bestHome&&score>bestScore){
+      bestHome=sentHome;bestScore=score;best={type:'move',index:option.index,shortcut:option.shortcut,steps};
+    }
   }
   return best;
 }
