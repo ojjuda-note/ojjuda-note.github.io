@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261215-yut-quality1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261216-yut-presentation1" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
 <script src="/shared/games/game-challenges.js?v=20261213-mole-duel1" defer></script>
@@ -3655,7 +3655,7 @@ function openWorldOnecard(options={}){
  return location.assign(target.pathname+target.search);
 }
 function openWorldYut(options={}){
- const target=new URL('/games/yut/',location.origin);target.searchParams.set('v','20261215-yut-quality1');
+ const target=new URL('/games/yut/',location.origin);target.searchParams.set('v','20261216-yut-presentation1');
  const roomNo=Number(options.roomNo??options.joinCode);
  if(Number.isSafeInteger(roomNo)&&roomNo>=1001)target.searchParams.set('room',String(roomNo));
  else if(options.mode==='online'||options.create===true){target.searchParams.set('mode','online');if(options.create===true)target.searchParams.set('create','1');}
