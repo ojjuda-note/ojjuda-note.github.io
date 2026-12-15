@@ -329,6 +329,27 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void independentMasksKeepTheSameProtectedRowsOnOddAndGridSizes()throws Exception{
+        for(int side:new int[]{128,255,257})for(boolean high:new boolean[]{false,true}){
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            if(high)clasp();else lowClasp();
+            Bitmap scaled=Bitmap.createScaledBitmap(mask,side,side==128?128:512-side,true);
+            try{
+                calls=0;
+                PairPortrait.Joints reader=high?this::raised:this::lowered;
+                Proportions pair=PairPortrait.plan(image,scaled,faces,Proportions.BALANCED,reader);
+                assertNotNull("side "+side+" raised "+high,pair);
+                assertEquals(2,calls);
+                for(float x:new float[]{.28f,.72f})assertTrue(shift(pair,x,.38f)>0);
+                for(int y=0;y<=256;y++)for(int x=0;x<=256;x++)
+                    if(y<=76||y>=(high?154:120)||x>=110&&x<=146)
+                        assertEquals(0,shift(pair,x/256f,y/256f),0);
+            }finally{scaled.recycle();}
+        }
+    }
+
     @Test public void separatesBothTorsosAndReplaysBothWithoutMovingHandsOrGap()throws Exception{
         Proportions p=plan(this::pose);
         assertNotNull(p);

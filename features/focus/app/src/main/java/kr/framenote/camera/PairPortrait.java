@@ -798,14 +798,26 @@ final class PairPortrait {
                     ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
         }
         Proportions.PairTexture texture=new Proportions.PairTexture(image);
-        Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,below,texture);
-        if(first==null)return null;
-        Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,below,texture);
-        return second==null?null:first.withPartner(second);
+        // pairTorso consumes the mask synchronously and only retains its
+        // own downsampled weights. Never carry the first silhouette across.
+        Bitmap isolated=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        try{
+            Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,below,texture,isolated);
+            if(first==null)return null;
+            isolated.eraseColor(Color.TRANSPARENT);
+            Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,below,texture,isolated);
+            return second==null?null:first.withPartner(second);
+        }finally{isolated.recycle();}
+    }
+
+    private void copyBand(Bitmap target,int from,int to,int first,int end,int extra){
+        if(first>=end)return;
+        int left=Math.max(0,from-extra),right=Math.min(w,to+extra);
+        target.setPixels(pixels,first*w+left,w,left,first,right-left,end-first);
     }
 
     private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap,int below,
-                            Proportions.PairTexture texture){
+                            Proportions.PairTexture texture,Bitmap mask){
         // Never reshape the side of the body below a rechecked elbow. Keep
         // the stricter of the original cutoff and the rechecked elbow guard.
         float[] drift=from==0?leftDrift:rightDrift;
@@ -814,19 +826,14 @@ final class PairPortrait {
             bottom=Math.min(bottom,p.p[wrist-2][0]-drift[wrist-9]-.15f*box.height());
             if(bottom-top<MIN_TORSO_HEIGHT)return null;
         }
-        int[] isolated=new int[w*h];
-        for(int row=0;row<h;row++){
-            // Only expose the shared hand to the joint check outside the editable rows.
-            int extra=row<top*h?overlap:row>=bottom*h?below:0;
-            int start=Math.max(0,from-extra),end=Math.min(w,to+extra);
-            System.arraycopy(pixels,row*w+start,isolated,row*w+start,end-start);
-        }
-        Bitmap mask=Bitmap.createBitmap(isolated,w,h,Bitmap.Config.ARGB_8888);
-        try{
-            // Preserve the lower chin estimate without widening the shared matte.
-            float chin=from==0?leftChin:rightChin;
-            return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift,texture);
-        }finally{mask.recycle();}
+        // Exclusive endpoints match row < top*h and row >= bottom*h.
+        int first=overlap==0?0:(int)Math.ceil(top*h);
+        int end=below==0?h:(int)Math.ceil(bottom*h);
+        copyBand(mask,from,to,0,first,overlap);
+        copyBand(mask,from,to,first,end,0);
+        copyBand(mask,from,to,end,h,below);
+        float chin=from==0?leftChin:rightChin;
+        return Proportions.pairTorso(image,p,box,mask,profile,Math.max(top,chin),bottom,drift,texture);
     }
 
     private static float distance(float[] a,float[] b,float aspect){
