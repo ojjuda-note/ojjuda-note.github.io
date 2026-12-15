@@ -540,6 +540,33 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void confirmedNoseMustReachTheShouldersActuallyKept()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            PairPortrait.Joints reader=crop->{
+                float[][] p=pose(crop);
+                if(calls==(left?1:2))p[0][2]=.38f;
+                if(crop.getHeight()!=256){
+                    for(float[] q:p){
+                        q[0]*=256f/crop.getHeight();
+                        q[1]+=(left?6:-6)/128f;
+                    }
+                }
+                return p;
+            };
+            calls=0;
+            assertNotNull(plan(reader));
+            // Both measured necks are vertical and clear. Only the final
+            // diagonal from the confirmed nose to the original shoulders
+            // crosses the missing strip, which vanishes on downsampling.
+            int x=left?67:189;
+            for(int y=55;y<=59;y++)mask.setPixel(x,y,Color.TRANSPARENT);
+            calls=0;
+            assertNull("mixed neck "+left,plan(reader));
+            assertEquals(left?2:3,calls);
+            fill(x,55,x+1,60);
+        }
+    }
+
     private void clasp(){
         fill(98,20,158,35);
         fill(98,28,112,60);

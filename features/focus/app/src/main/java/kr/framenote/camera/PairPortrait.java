@@ -584,9 +584,10 @@ final class PairPortrait {
         Guide.Pose check=confirmPose(p,box,start,end,span,aspect,clasp);
         if(check==null)return null;
         if(weak==0){
-            // Keep the original body and validate the confirmed nose on its isolated matte.
+            // The confirmed nose and retained shoulders form a new neck
+            // segment. Neither independent reading has tested this path.
             points[0]=check.p[0];
-            return p;
+            return alignedTorso(p,box,aspect,span)?p:null;
         }
         // Validate both measurements and the actual segment that will be
         // saved, from the first elbow to the confirmed wrist.
