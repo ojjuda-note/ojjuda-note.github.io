@@ -48,6 +48,44 @@ final class PortraitComplexion {
 
     static boolean apply(Bitmap image, RectF bounds, PointF leftCheek, PointF rightCheek,
                          float downX,float downY,float amount,float tone,float warmth){
+        return apply(image,bounds,leftCheek,rightCheek,downX,downY,amount,tone,warmth,null);
+    }
+
+    static final class Overlap {
+        private final RectF[] neighbors;
+        private final float feather;
+
+        private Overlap(RectF[] neighbors,RectF face){
+            this.neighbors=neighbors;
+            feather=Math.max(3,.14f*Math.min(face.width(),face.height()));
+        }
+
+        // Use the final bitmap coordinates for both directions of the exclusion.
+        // The overlap belongs to neither pass, independent of detection order.
+        static Overlap between(RectF[] boxes,int index){
+            RectF face=boxes[index];
+            RectF[] others=null;
+            int count=0;
+            for(int i=0;i<boxes.length;i++)if(i!=index&&RectF.intersects(face,boxes[i])){
+                if(others==null)others=new RectF[boxes.length-1];
+                others[count++]=boxes[i];
+            }
+            return others==null?null:new Overlap(Arrays.copyOf(others,count),face);
+        }
+
+        float weight(float x,float y){
+            float distance=feather;
+            for(RectF b:neighbors){
+                float dx=Math.max(b.left-x,x-b.right);
+                float dy=Math.max(b.top-y,y-b.bottom);
+                distance=Math.min(distance,Math.max(dx,dy));
+            }
+            return smooth(0,feather,distance);
+        }
+    }
+
+    static boolean apply(Bitmap image, RectF bounds, PointF leftCheek, PointF rightCheek,
+                         float downX,float downY,float amount,float tone,float warmth,Overlap overlap){
         if(amount<=0 || Math.min(bounds.width(),bounds.height())<22)return false;
         Rect box=new Rect();bounds.roundOut(box);
         if(!box.intersect(0,0,image.getWidth(),image.getHeight()))return false;
@@ -64,10 +102,12 @@ final class PortraitComplexion {
         } finally {small.recycle();}
         float cheekY=.14f*fh,offset=.21f*fw;
         boolean boxOnly=leftCheek==null&&rightCheek==null;
-        int left=leftCheek==null&&!boxOnly?0:cheek(guide,w,h,box,leftCheek==null?cx-offset*downY+cheekY*downX:leftCheek.x,
-                leftCheek==null?cy+offset*downX+cheekY*downY:leftCheek.y);
-        int right=rightCheek==null&&!boxOnly?0:cheek(guide,w,h,box,rightCheek==null?cx+offset*downY+cheekY*downX:rightCheek.x,
-                rightCheek==null?cy-offset*downX+cheekY*downY:rightCheek.y);
+        float lx=leftCheek==null?cx-offset*downY+cheekY*downX:leftCheek.x;
+        float ly=leftCheek==null?cy+offset*downX+cheekY*downY:leftCheek.y;
+        float rx=rightCheek==null?cx+offset*downY+cheekY*downX:rightCheek.x;
+        float ry=rightCheek==null?cy-offset*downX+cheekY*downY:rightCheek.y;
+        int left=(leftCheek==null&&!boxOnly)||(overlap!=null&&overlap.weight(lx,ly)==0)?0:cheek(guide,w,h,box,lx,ly);
+        int right=(rightCheek==null&&!boxOnly)||(overlap!=null&&overlap.weight(rx,ry)==0)?0:cheek(guide,w,h,box,rx,ry);
         if(left==0 && right==0)return false;
         boolean useSkinColor=tone!=0||warmth!=0;
         FaceDetailExtras.Swatch leftSample=useSkinColor&&left!=0?new FaceDetailExtras.Swatch(left):null;
@@ -119,6 +159,7 @@ final class PortraitComplexion {
                 float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
                 float mask=1-smooth(.46f,1,u*u+v*v);
+                if(overlap!=null)mask*=overlap.weight(box.left+x+.5f,box.top+y+.5f);
                 if(envelope!=null)envelope[x]=(byte)Math.round(mask*fill*OrderGuard.UNIT);
                 if(mask==0)continue;
                 int p=row[x],lum=Portrait.luminance(p);

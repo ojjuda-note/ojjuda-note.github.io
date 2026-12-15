@@ -53,6 +53,55 @@ public class PortraitComplexionTest {
         }finally{b.recycle();}
     }
 
+    @Test public void captureProtectsTheSharedBandAfterRotationAndMirror(){
+        java.util.List<NaturalFaceFinish.Features> group=new java.util.ArrayList<>();
+        for(int left:new int[]{20,110}){
+            RectF box=new RectF(left,20,left+160,180);
+            group.add(new NaturalFaceFinish.Features(box,null,null,null,null,null,
+                    new PointF(left+48,118),new PointF(left+112,118),0,0,0));
+        }
+        NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(300,200,group);
+        for(int turn:new int[]{0,90,180,270})for(boolean mirror:new boolean[]{false,true}){
+            int w=turn%180==0?300:200,h=500-w;
+            Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                b.eraseColor(SKIN);
+                assertTrue(plan.applyTo(b,turn,mirror));
+                int first=0,second=0;
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                    int u=turn==0?x:turn==90?h-1-y:turn==180?w-1-x:y;
+                    if(mirror)u=299-u;
+                    if(b.getPixel(x,y)==SKIN)continue;
+                    if(u<110)first++;
+                    else if(u>=180)second++;
+                    else fail("shared face area changed");
+                }
+                assertTrue(first>0&&second>0);
+            }finally{b.recycle();}
+        }
+    }
+
+    @Test public void overlappingFacesKeepSharedPixelsAndLightBothOuterCheeks(){
+        RectF[] boxes={new RectF(20.25f,20,180.25f,180),new RectF(110.5f,20,270.5f,180)};
+        for(boolean measured:new boolean[]{false,true})for(int order=0;order<=1;order++){
+            Bitmap b=Bitmap.createBitmap(300,200,Bitmap.Config.ARGB_8888);
+            try{
+                b.eraseColor(SKIN);
+                for(int i=0;i<2;i++){
+                    int index=i^order;
+                    RectF box=boxes[index];
+                    PointF a=measured?new PointF(box.centerX()-32,118):null;
+                    PointF c=measured?new PointF(box.centerX()+32,118):null;
+                    assertTrue(PortraitComplexion.apply(b,box,a,c,0,1,1,0,0,
+                            PortraitComplexion.Overlap.between(boxes,index)));
+                }
+                for(int y=20;y<180;y++)for(int x=110;x<180;x++)
+                    assertEquals(SKIN,b.getPixel(x,y));
+                for(int x:new int[]{68,222})assertTrue(Portrait.luminance(b.getPixel(x,118))>Portrait.luminance(SKIN));
+            }finally{b.recycle();}
+        }
+    }
+
     @Test public void rejectedPairKeepsBothFaceFillsWithinFractionalBounds()throws Exception{
         Bitmap photo=Bitmap.createBitmap(400,400,Bitmap.Config.ARGB_8888);
         Bitmap mask=Bitmap.createBitmap(400,400,Bitmap.Config.ARGB_8888);

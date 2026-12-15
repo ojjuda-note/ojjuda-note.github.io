@@ -137,7 +137,14 @@ final class NaturalFaceFinish {
             try{
                 try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
                 int refined=0;
-                for(Features original:faces){
+                RectF[] boxes=new RectF[faces.size()];
+                for(int i=0;i<boxes.length;i++){
+                    boxes[i]=new RectF(faces.get(i).bounds);
+                    back.mapRect(boxes[i]);
+                }
+                for(int i=0;i<boxes.length;i++){
+                    Features original=faces.get(i);
+                    PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i);
                     Features measured=original;
                     if(details!=null&&refined++<8){
                         try{measured=refine(image,original,upright,details);}
@@ -145,11 +152,11 @@ final class NaturalFaceFinish {
                         catch(Exception|LinkageError unavailable){/* Keep the measured coarse landmarks. */}
                     }
                     Features outputFace=measured.map(back);
-                    changed|=NaturalFaceFinish.apply(image,outputFace,style);
+                    changed|=NaturalFaceFinish.apply(image,outputFace,style,overlap);
                     if (style==AUTO && Math.abs(outputFace.yaw)<=55 && Math.abs(outputFace.pitch)<=42
                             && (outputFace.leftCheek!=null || outputFace.rightCheek!=null)) {
                         changed|=PortraitComplexion.apply(image,outputFace.bounds,outputFace.leftCheek,outputFace.rightCheek,
-                                outputFace.downX,outputFace.downY,1f);
+                                outputFace.downX,outputFace.downY,1f,0,0,overlap);
                     }
                 }
             }finally{if(details!=null)details.close();}
@@ -283,7 +290,8 @@ final class NaturalFaceFinish {
         return 1-fade(.045f,.185f,(float)Math.hypot(dx,dy));
     }
     static boolean apply(Bitmap image,Features face){return apply(image,face,AUTO);}
-    static boolean apply(Bitmap image,Features face,int style){
+    static boolean apply(Bitmap image,Features face,int style){return apply(image,face,style,null);}
+    private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap){
         if(image==null||face==null||!image.isMutable()||image.getConfig()!=Bitmap.Config.ARGB_8888)return false;
         RectF b=face.bounds;
         if(!Float.isFinite(b.left)||!Float.isFinite(b.top)||!Float.isFinite(b.right)||!Float.isFinite(b.bottom)
@@ -296,6 +304,10 @@ final class NaturalFaceFinish {
         PointF[] le=valid(face.leftEye,area)?face.leftEye:NONE,re=valid(face.rightEye,area)?face.rightEye:NONE;
         PointF[] nose=valid(face.nose,area)?face.nose:NONE,lips=valid(face.lips,area)?face.lips:NONE;
         PointF lc=inside(face.leftCheek,area)?face.leftCheek:null,rc=inside(face.rightCheek,area)?face.rightCheek:null;
+        if(overlap!=null){
+            if(lc!=null&&overlap.weight(lc.x,lc.y)==0)lc=null;
+            if(rc!=null&&overlap.weight(rc.x,rc.y)==0)rc=null;
+        }
         if(inside(lc,area)&&inside(rc,area)&&PointF.length(lc.x-rc.x,lc.y-rc.y)<size*.15f){lc=null;rc=null;}
         if(le.length+re.length+nose.length+lips.length==0&&lc==null&&rc==null&&outline.length==0)return false;
         int left=(int)Math.floor(area.left),top=(int)Math.floor(area.top),right=(int)Math.ceil(area.right),bottom=(int)Math.ceil(area.bottom);
@@ -343,7 +355,7 @@ final class NaturalFaceFinish {
             if(lifts!=null)lifts[j*gw+i]=shadowLift*cheek(x,y,shadowCheek,size)*confidence;
         }
         if(!any)return false;
-        return finishPixels(image,b,left,top,w,h,size,masks,lifts,gw,gh,refA,refB,style==AUTO?2:3);
+        return finishPixels(image,b,left,top,w,h,size,masks,lifts,gw,gh,refA,refB,style==AUTO?2:3,overlap);
     }
     private static float referenceDetail(Bitmap image,PointF[] contour,float cheekLuma,float target){
         if(contour.length<3||cheekLuma<16||cheekLuma>236)return 1;
@@ -393,7 +405,7 @@ final class NaturalFaceFinish {
         int dr=(rgb>>16&255)-(reference>>16&255)-dg,db=(rgb&255)-(reference&255)-dg;
         return Math.max(Math.abs(dr),Math.abs(db));
     }
-    private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit){
+    private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit,PortraitComplexion.Overlap overlap){
         int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
         if(w<2*far+1||h<2*far+1)return false;
         final int strip=32, halo=PortraitFinishGuard.HALO;
@@ -425,6 +437,11 @@ final class NaturalFaceFinish {
                         float upper=lifts[y0+ix]+fx*(lifts[y0+ix+1]-lifts[y0+ix]);
                         float lower=lifts[y1+ix]+fx*(lifts[y1+ix+1]-lifts[y1+ix]);
                         lift=upper+fy*(lower-upper);
+                    }
+                    if(overlap!=null){
+                        float weight=overlap.weight(left+x+.5f,top+y+j+.5f);
+                        strength*=weight;
+                        lift*=weight;
                     }
                     if(Math.abs(strength)<.018f&&lift<.5f)continue;
                     int k=(j+center)*w+x,c=src[k],lum=luma(c);

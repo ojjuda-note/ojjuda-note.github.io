@@ -65,11 +65,16 @@ final class StudioAuto {
                 result.setPixels(row,0,row.length,0,y,row.length,1);
             }
             if(retouchFaces){
-                for(GroupSelfie.Face face:faces){
+                RectF[] boxes=new RectF[faces.size()];
+                for(int i=0;i<boxes.length;i++){
+                    RectF b=faces.get(i).bounds;
+                    boxes[i]=new RectF(b.left*result.getWidth(),b.top*result.getHeight(),
+                            b.right*result.getWidth(),b.bottom*result.getHeight());
+                }
+                for(int i=0;i<boxes.length;i++){
                     StudioEffects.check();
-                    RectF box=new RectF(face.bounds.left*result.getWidth(),face.bounds.top*result.getHeight(),
-                            face.bounds.right*result.getWidth(),face.bounds.bottom*result.getHeight());
-                    changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f,skinTone,skinWarmth);
+                    changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
+                            PortraitComplexion.Overlap.between(boxes,i));
                 }
             }
             if(faces.size()==2 && prefs.getBoolean("naturalProportions",true)){

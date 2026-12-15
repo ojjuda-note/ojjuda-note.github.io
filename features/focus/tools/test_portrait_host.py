@@ -108,12 +108,24 @@ def isolate(work):
     include('ShadowChroma', 'private static final float MAX_STRENGTH', 'static float measure(',
             section('ShadowChroma', 'private static boolean matchesLine', '\n}'))
     # Run the production JPEG encoder and geometry. Never silently simulate optional ML edits.
+    # Run the real capture transform and both face passes on supplied landmarks.
+    # Keep the optional ML refinement unavailable, as on a device without details.
+    finish = 'NaturalFaceFinish'
+    (work / 'NaturalFaceFinish.java').write_text(
+        f'package {PACKAGE}; import android.graphics.*; import android.os.Looper; import java.util.*; '
+        'final class NaturalFaceFinish {\n'
+        'static class FaceDetector {void close(){}} static final Object DETAILS=null;\n'
+        'static class FaceDetection {static FaceDetector getClient(Object o){return null;}}\n'
+        'static Features refine(Bitmap b,Features f,Matrix m,FaceDetector d) throws InterruptedException '
+        '{throw new AssertionError();}\n'
+        + section(finish, 'static final int AUTO=', 'private static final FaceDetectorOptions')
+        + section(finish, 'static final class Features', 'private static PointF[] landmark')
+        + section(finish, 'static final class Plan', 'static Plan detect(')
+        + section(finish, 'private static int luma(', '\n}') + '\n}\n', encoding='utf-8')
     (work / 'FaceDependencies.java').write_text(
         f'package {PACKAGE}; import android.graphics.Bitmap;\n'
         'class FaceDetailExtras { static class Swatch { Swatch(int c){throw new AssertionError();} } '
         'static int skinColor(int c,Swatch s,float t,float w,float k){throw new AssertionError();} }\n'
-        'class NaturalFaceFinish { static class Plan { boolean applyTo(Bitmap b,int d,boolean r)'
-        '{throw new AssertionError();} } }\n'
         'class ApprovedDetailModel { DetailedRetouch.Target target; int[] values; }\n'
         'class DetailedRetouch { static class Target {} static Bitmap renderEncoded('
         'Bitmap b,Target t,int[] v,int d,boolean r){throw new AssertionError();} }\n', encoding='utf-8')
