@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261216-yut-light1'
+ const revision='20261216-yut-taegeuk1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -35,7 +35,7 @@
   mines:'1.9.5',
   sacheonseong:'1.23.3',
   saetbyeol:'1.14.3',
-  yut:'1.24.3',
+  yut:'1.25.0',
   tour:'1.10.3',
   ttang:'1.11.2',
   photo_ttang:'1.12.0',

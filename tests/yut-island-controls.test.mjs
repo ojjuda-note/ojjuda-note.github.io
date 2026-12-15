@@ -91,7 +91,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
     assert.equal(first().disabled,true);
     assert.ok(jars.every(jar=>jar.disabled));
     await until(()=>layer.classList.contains('resolved'),260);
-    assert.match(text('first-seat-heading'),/산호 팀 선공!/);
+    assert.match(text('first-seat-heading'),/대한 팀 선공!/);
     assert.equal(layer.hidden,false);
     assert.equal(first().textContent,'시작하기');
     assert.equal(first().disabled,false);
@@ -223,8 +223,8 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   const card=doc.querySelector('.game-result-card');
   assert.equal(card.querySelector('.game-result-monthly-link').search,'?game=yut');
   assert.equal(card.querySelectorAll('.yut-round-summary li').length,2);
-  assert.match(card.querySelector('.yut-round-summary li').textContent,/1위산호 팀골인 4\/4/);
-  assert.equal(card.dataset.resultOutcome,'success');assert.match(card.textContent,/산호 팀 승리!/);
+  assert.match(card.querySelector('.yut-round-summary li').textContent,/1위대한 팀골인 4\/4/);
+  assert.equal(card.dataset.resultOutcome,'success');assert.match(card.textContent,/대한 팀 승리!/);
   assert.match(card.textContent,/말 4개 모두 골인/);assert.ok(card.querySelector('.game-result-confetti'));
   assert.ok(card.querySelector('.game-result-spark'));
   const resultButton=label=>[...doc.querySelectorAll('.game-result-actions button')].find(b=>b.textContent===label);
@@ -294,13 +294,13 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   assert.equal(text('goals'),'골인 0/2');
   assert.equal(doc.querySelector('.scene').nextElementSibling.id,'reserve');
   assert.equal(reserve.querySelectorAll('button:disabled').length,2);
-  assert.match(text('reserve-team'),/산호/);
+  assert.match(text('reserve-team'),/대한/);
   setFaces(1);first().focus();first().click();
   assert.equal(doc.getElementById('toss-layer').hidden,false);assert.equal(text('outcome'),'');assert.ok(first().disabled);
   tick();
   await until(()=>first().textContent==='1칸 이동');
   await new Promise(r=>setTimeout(r,350));
-  assert.match(text('team-title'),/산호/);
+  assert.match(text('team-title'),/대한/);
   assert.equal(doc.activeElement,first());
   assert.equal(text('note'),'');assert.match(doc.getElementById('board').getAttribute('aria-description'),/금빛 칸/);
   assert.equal(selected(),'0');
@@ -323,8 +323,8 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   assert.equal(first().textContent,'1칸 이동');
   eventAt(second,'pointerdown',170,530);eventAt(w,'pointermove',...destination);tick();
   eventAt(w,'pointerup',...destination);
-  await until(()=>text('team-title').includes('바다')&&first().textContent==='윷 던지기');
-  assert.match(text('reserve-team'),/바다/);
+  await until(()=>text('team-title').includes('민국')&&first().textContent==='윷 던지기');
+  assert.match(text('reserve-team'),/민국/);
   assert.equal(reserve.querySelectorAll('button:disabled').length,2);
   prefs.matches=true;setFaces(2);first().click();
   assert.ok(doc.getElementById('toss-layer').hidden);
@@ -336,7 +336,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   setFaces(1);first().click();chip(0).click();
   assert.equal(selected(),'1');
   first().click();
-  assert.match(text('team-title'),/산호/);
+  assert.match(text('team-title'),/대한/);
   assert.deepEqual([...doc.querySelectorAll('#actions button')].map(b=>b.textContent),['지름길로 이동','바깥길로 이동']);
   assert.equal(reserve.querySelectorAll('button').length,1);
   const otherPawn=reserve.querySelector('[data-pawn="0"]');
@@ -347,7 +347,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   // A single tap of the sign commits the selected route without a dialog.
   pointer('click',...marks.get('지름길'));
   assert.ok(!doc.querySelector('dialog').open);
-  assert.ok(text('team-title').includes('바다'));
+  assert.ok(text('team-title').includes('민국'));
   doc.getElementById('team-title').click();assert.ok(doc.querySelector('dialog').open);
   assert.equal(doc.querySelectorAll('.score-card').length,2);
   doc.getElementById('close').click();doc.getElementById('settings').click();
@@ -369,14 +369,14 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   assert.equal(scores.length,3);
   for(let i=1;i<=4;i++)assert.ok(scores[0].textContent.includes(i+'번 말 · 돼지'));
   assert.match(scores[1].textContent,/컴퓨터.*골인 0\/3/);
-  assert.equal(text('reserve-team'),'산호 · 돼지');
+  assert.equal(text('reserve-team'),'대한 · 돼지');
   assert.deepEqual([...reserve.querySelectorAll('button')].map(el=>[el.textContent,el.childElementCount,el.firstElementChild.tagName]),Array(4).fill(['',1,'CANVAS']));
   for(const b of reserve.querySelectorAll('button'))assert.match(b.getAttribute('aria-label'),/돼지/);
   doc.getElementById('close').click();
   setFaces(1);first().click();reserve.querySelector('[data-pawn="3"]').click();first().click();
-  assert.match(text('team-title'),/바다/);assert.equal(first().textContent,'컴퓨터 차례');assert.equal(first().disabled,true);
-  await until(()=>text('team-title').includes('자두'),450);
-  await until(()=>text('team-title').includes('산호'),450);
+  assert.match(text('team-title'),/민국/);assert.equal(first().textContent,'컴퓨터 차례');assert.equal(first().disabled,true);
+  await until(()=>text('team-title').includes('만세'),450);
+  await until(()=>text('team-title').includes('대한'),450);
   assert.equal(first().textContent,'윷 던지기');assert.equal(first().disabled,false);
   doc.getElementById('settings').click();dialogButton('온라인 멀티').click();
   assert.equal(doc.getElementById('setup').hidden,false);
@@ -420,13 +420,13 @@ test('an invited player returning to a finished room sees their own outcome once
   const wait=async pred=>{for(let n=0;n<100&&!pred();n++)await new Promise(r=>setTimeout(r,10));assert.ok(pred());};
   await wait(()=>heartbeat&&doc.querySelector('.game-result-card'));
   const card=doc.querySelector('.game-result-card');
-  assert.equal(card.dataset.resultOutcome,'failure');assert.match(card.textContent,/바다 팀 승리!/);
+  assert.equal(card.dataset.resultOutcome,'failure');assert.match(card.textContent,/민국 팀 승리!/);
   assert.equal(card.querySelector('.game-result-effects').childElementCount,0);
   assert.ok(doc.getElementById('setup').hidden);assert.equal(doc.querySelector('.game-result-dialog').open,true);
   const retry=card.querySelector('.yut-round-summary button');
   await wait(()=>!retry.hidden);retry.click();
   await wait(()=>card.textContent.includes('월간 기록 저장됨'));
-  assert.match(card.textContent,/산호 팀 패배 · 월간 기록 저장됨/);
+  assert.match(card.textContent,/대한 팀 패배 · 월간 기록 저장됨/);
   heartbeat();assert.equal(doc.querySelector('.game-result-card'),card);
   assert.deepEqual(saves,[[game.roundId,false,2],[game.roundId,false,2]]);
   const online=[...card.querySelectorAll('button')].find(b=>b.textContent==='온라인 대전');online.click();
@@ -481,10 +481,10 @@ for(const reducedMotion of [false,true])test(`back-to-carry announces the pickup
   await wait(()=>state().revision===4&&action().textContent==='상대 팀 차례');
   assert.deepEqual(state().pawns[0],[[1,2,3,4,5],[1,2,3,4,5],[],[]]);
   assert.deepEqual(state().lastMove.indices,[0,1]);
-  assert.match(doc.getElementById('team-title').textContent,/바다/);
+  assert.match(doc.getElementById('team-title').textContent,/민국/);
 });
 
-for(const alreadyCarried of [false,true])test(`capture on carry shows the resolved pair before the next throw, already carried ${alreadyCarried}`,async t=>{
+for(const alreadyCarried of [false,true])test(`capture on carry shows the resolved stack before the next throw, already carried ${alreadyCarried}`,async t=>{
   const keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
   const host=Buffer.from(await crypto.subtle.exportKey('raw',keys.publicKey)).toString('base64url');
   const html=readFileSync(new URL('../games/yut/index.html',import.meta.url),'utf8');
@@ -510,7 +510,7 @@ for(const alreadyCarried of [false,true])test(`capture on carry shows the resolv
   const paint=()=>{
     labels.clear();const queued=[...frames.values()];frames.clear();
     queued.forEach(fn=>fn(performance.now()+1000));
-    return [...labels].filter(label=>/^(산호|바다) /.test(label)).sort();
+    return [...labels].filter(label=>/^(대한|민국) /.test(label)).sort();
   };
   const game=newGame(2);game.phase='move';game.steps=1;game.pendingRolls=[1];game.revision=1;
   game.eventTiles={3:'carry'};game.islandTiles={};game.pawns[0][2]=[1,2];
@@ -527,26 +527,27 @@ for(const alreadyCarried of [false,true])test(`capture on carry shows the resolv
   await import('../games/yut/play.mjs?capture-carry-'+alreadyCarried);
   const actor=alreadyCarried?0:2;
   await wait(()=>doc.querySelector(`#pawn-picker [data-pawn="${actor}"]`)&&!doc.querySelector('dialog').open);
-  assert.deepEqual(paint(),[alreadyCarried?'산호 1·3':'산호 3','바다 1·2'].sort());
+  assert.deepEqual(paint(),[alreadyCarried?'대한 1·3':'대한 3','민국 1·2'].sort());
   doc.querySelector(`#pawn-picker [data-pawn="${actor}"]`).click();action().click();
   await wait(()=>state().revision===2&&doc.getElementById('note').textContent==='업기');
   // The carry announcement pauses on the landing. Record what the real board
   // paints there, before the controls unlock or its final idle redraw runs.
   const landingLabels=paint();assert.equal(action().disabled,true);
   await wait(()=>action()?.textContent==='한 번 더 던지기'&&!action().disabled);
-  assert.deepEqual(state().pawns[0],[[1,2,3],[],[1,2,3],[]]);
+  assert.deepEqual(state().pawns[0],[[1,2,3],alreadyCarried?[1,2,3]:[],[1,2,3],[]]);
   assert.deepEqual(state().pawns[1],[[],[],[],[]]);
-  assert.equal(state().lastMove.pickedUp,alreadyCarried?null:0);
-  assert.deepEqual(landingLabels,['산호 1·3'],'the landing already shows both teammates and removes the captured opponents');
-  assert.deepEqual(paint(),['산호 1·3']);
-  assert.deepEqual([...doc.querySelectorAll('#reserve-pawns [data-pawn]')].map(b=>b.dataset.pawn),['1','3']);
-  // The ordinary capture grants one throw, and the visible pair stays together
+  assert.equal(state().lastMove.pickedUp,alreadyCarried?1:0);
+  const stackLabel=alreadyCarried?'대한 1–3':'대한 1·3';
+  assert.deepEqual(landingLabels,[stackLabel],'the landing shows the newly enlarged stack and removes the captured opponents');
+  assert.deepEqual(paint(),[stackLabel]);
+  assert.deepEqual([...doc.querySelectorAll('#reserve-pawns [data-pawn]')].map(b=>b.dataset.pawn),alreadyCarried?['3']:['1','3']);
+  // The ordinary capture grants one throw, and the visible stack stays together
   // when that throw is used immediately through the same controls.
   prefs.matches=true;let face=0;t.mock.method(Math,'random',()=>face++%4<2?.1:.9);
   action().click();doc.querySelector('#pawn-picker [data-pawn="0"]').click();action().click();
   await wait(()=>state().revision===4&&action()?.textContent==='상대 팀 차례');
-  assert.deepEqual(state().pawns[0],[[1,2,3,4,5],[],[1,2,3,4,5],[]]);
-  assert.deepEqual(state().lastMove.indices,[0,2]);assert.deepEqual(paint(),['산호 1·3']);
+  assert.deepEqual(state().pawns[0],[[1,2,3,4,5],alreadyCarried?[1,2,3,4,5]:[],[1,2,3,4,5],[]]);
+  assert.deepEqual(state().lastMove.indices,alreadyCarried?[0,1,2]:[0,2]);assert.deepEqual(paint(),[stackLabel]);
 });
 
 test('board dragging uses the chosen pawn and its legal squares, including after rotation',()=>{
@@ -596,8 +597,8 @@ test('board dragging uses the chosen pawn and its legal squares, including after
   board.setState({activeTeam:0,eventTiles:{},islandTiles:{},pieces:[{team:0,index:0,node:1},{team:1,index:0,node:2},{team:1,index:1,node:2}],
     waiting:[{team:0,index:1}],snap:true});
   board.setMoves([options[0]],null);tags.clear();draw();
-  assert.deepEqual([...tags.keys()].sort(),['산호 1','바다 1·2'].sort());
-  const before=drops.length,source=tags.get('산호 1'),occupied=tags.get('바다 1·2');
+  assert.deepEqual([...tags.keys()].sort(),['대한 1','민국 1·2'].sort());
+  const before=drops.length,source=tags.get('대한 1'),occupied=tags.get('민국 1·2');
   pointer('pointerdown',...source);pointer('pointermove',...occupied);draw();pointer('pointerup',...occupied);
   assert.deepEqual(drops.slice(before),[[0,2]]);
   board.destroy();

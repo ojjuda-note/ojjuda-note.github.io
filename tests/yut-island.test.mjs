@@ -270,19 +270,19 @@ test('fork events apply once on landing, and a carried pair can take either avai
     }
   }
 });
-test('carry takes exactly one waiting teammate and both travel on the same trail',()=>{
+test('carry takes exactly one waiting teammate per landing and the stack shares its trail',()=>{
   const g=newGame(2,11,'easy',4);
   g.eventTiles={3:'carry'};
   let s=move(roll(g,faces(3)),2);
   assert.deepEqual(s.pawns[0],[[1,2,3],[],[1,2,3],[]]);assert.equal(s.lastMove.pickedUp,0);
   assert.deepEqual(s.lastMove.indices,[2]);assert.deepEqual(g.pawns[0],[[],[],[],[]]);
   s=move(roll({...s,team:0,eventTiles:{5:'carry'}},faces(2)),0);
-  assert.deepEqual(s.pawns[0],[[1,2,3,4,5],[],[1,2,3,4,5],[]]);
-  assert.equal(s.lastMove.pickedUp,null);
+  assert.deepEqual(s.pawns[0],[[1,2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[]]);
+  assert.equal(s.lastMove.pickedUp,1);
   const noReserve={...g,pawns:[[[1],[8],[FINISH],[20]],g.pawns[1]]};
   assert.equal(move(roll(noReserve,faces(2)),0).lastMove.pickedUp,null);
   const ally={...g,pawns:[[[1],[3],[],[]],g.pawns[1]]};
-  assert.deepEqual(move(roll(ally,faces(2)),0).pawns[0],[[1,2,3],[1,2,3],[],[]]);
+  assert.deepEqual(move(roll(ally,faces(2)),0).pawns[0],[[1,2,3],[1,2,3],[1,2,3],[]]);
   const foe={...g,pawns:[g.pawns[0],[[1,2,3],[],[],[]]]};
   const capture=move(roll(foe,faces(3)),2);
   assert.equal(capture.team,0);assert.equal(capture.lastMove.pickedUp,0);
@@ -316,15 +316,15 @@ test('backdo and a back tile both pick up on carry while preserving shortcut his
     assert.deepEqual(again.lastMove.indices,[0,1]);
   }
 });
-test('back-to-carry does not add a reserve to an existing stack or invent a reserve',()=>{
-  for(const [pawns,expected] of [
-    [[[1,2],[1,2],[],[]],[[1,2,3],[1,2,3],[],[]]],
-    [[[1,2],[3],[],[]],[[1,2,3],[1,2,3],[],[]]],
-    [[[1,2],[8],[FINISH],[20]],[[1,2,3],[8],[FINISH],[20]]]
+test('back-to-carry adds one reserve after merging allies but never invents a reserve',()=>{
+  for(const [pawns,expected,pickedUp] of [
+    [[[1,2],[1,2],[],[]],[[1,2,3],[1,2,3],[1,2,3],[]],2],
+    [[[1,2],[3],[],[]],[[1,2,3],[1,2,3],[1,2,3],[]],2],
+    [[[1,2],[8],[FINISH],[20]],[[1,2,3],[8],[FINISH],[20]],null]
   ]){
     const g=ordinary();g.eventTiles={3:'carry',4:'back'};g.pawns[0]=pawns;
     const landed=move(roll(g,faces(2)),0);
-    assert.deepEqual(landed.pawns[0],expected);assert.equal(landed.lastMove.pickedUp,null);
+    assert.deepEqual(landed.pawns[0],expected);assert.equal(landed.lastMove.pickedUp,pickedUp);
     assert.equal(landed.lastMove.event,'back');assert.equal(landed.team,1);
   }
 });

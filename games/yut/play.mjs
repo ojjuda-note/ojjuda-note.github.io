@@ -1,16 +1,16 @@
-import {roundSummary} from './results.mjs?v=20261215-yut-quality1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-yut-quality1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-light1';
-import {createToss,drawRack} from './toss.mjs?v=20261216-yut-presentation1';
+import {roundSummary} from './results.mjs?v=20261216-yut-taegeuk1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261216-yut-taegeuk1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-taegeuk1';
+import {createToss,drawRack} from './toss.mjs?v=20261216-yut-taegeuk1';
 import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
-import {openRoom,roomCode} from './room.mjs?v=20261215-yut-quality1';
-import {createYutLobby} from './lobby.mjs?v=20261215-yut-quality1';
-import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-presentation1';
-import {THEMES} from './themes.mjs?v=20261216-yut-presentation1';
-import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261216-yut-presentation1';
+import {openRoom,roomCode} from './room.mjs?v=20261216-yut-taegeuk1';
+import {createYutLobby} from './lobby.mjs?v=20261216-yut-taegeuk1';
+import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-taegeuk1';
+import {THEMES} from './themes.mjs?v=20261216-yut-taegeuk1';
+import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261216-yut-taegeuk1';
 import {createJarOpening} from './opening.mjs?v=20261215-yut-quality1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-light1';
-import {createActionPresentation,createVictoryPortrait} from './presentation.mjs?v=20261216-yut-presentation1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-taegeuk1';
+import {createActionPresentation,createVictoryPortrait} from './presentation.mjs?v=20261216-yut-taegeuk1';
 
 import {createGameFeedback} from './feedback.mjs?v=20261215-yut-quality1';
 
@@ -719,7 +719,7 @@ function openPanel(title,name){
 function closePanel(){if(dialog.open)dialog.close();}
 function message(text){const el=element('p',text,'message');el.setAttribute('role','status');return el;}
 const eventDescriptions={
-  carry:['×2','혼자 도착하면 대기 말 하나를 업어요. 두 말이 함께 움직여요.'],
+  carry:['+1','도착하면 대기 말 하나를 업어요. 이미 업은 말도 함께 움직여요.'],
   back:['−1','왔던 길로 한 칸 물러나요.'],
   home:['⌂','도착한 말과 그 위에 업힌 말이 함께 대기석으로 돌아가요.']
 };
@@ -822,7 +822,7 @@ function settings(){
 }
 function matchPicker(countSelect,{teamMode='individual',matchFormat='single',onChange=()=>{}}={}){
   const box=element('div',undefined,'yut-match-options');
-  const pairNote=element('p','1·3번은 산호 팀, 2·4번은 바다 팀이에요. 같은 편의 말을 함께 움직여요.','yut-pair-note');
+  const pairNote=element('p',`1·3번은 ${TEAMS[0].name} 팀, 2·4번은 ${TEAMS[1].name} 팀이에요. 같은 편의 말을 함께 움직여요.`,'yut-pair-note');
   const formatNote=element('p','3판 2선승은 2인 대전 또는 2대2에서 선택해요.','yut-format-note');
   const teams=choiceField(document,{id:'team-mode',label:'팀 구성',choices:[['individual','개인전'],['pairs','2대2 협동']],value:teamMode,onChange:()=>sync(true)});
   const format=choiceField(document,{id:'match-format',label:'승부 방식',choices:[['single','단판 승부'],['best3','3판 2선승']],value:matchFormat});
