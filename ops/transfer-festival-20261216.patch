@@ -1,0 +1,388 @@
+diff --git a/features/date-guide/exclusions.json b/features/date-guide/exclusions.json
+index bde253e..d7337b9 100644
+--- a/features/date-guide/exclusions.json
++++ b/features/date-guide/exclusions.json
+@@ -1,6 +1,6 @@
+ {
+   "version": 1,
+-  "checkedAt": "2026-12-15",
++  "checkedAt": "2026-12-16",
+   "checkType": "data-shape-and-cross-catalog-deduplication",
+   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
+   "algorithm": {
+@@ -12,31 +12,31 @@
+       "path": "features/date-guide/places.json",
+       "sha256": "fd6dfcbaeba93e239f8629ed0e541b5a15a68eb656ac2d8d82cfa52fc7628b90",
+       "count": 902,
+-      "checkedAt": "2026-12-15"
++      "checkedAt": "2026-12-16"
+     },
+     {
+       "path": "features/date-guide/drives.json",
+       "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
+       "count": 35,
+-      "checkedAt": "2026-12-15"
++      "checkedAt": "2026-12-16"
+     },
+     {
+       "path": "features/doori/walks.json",
+       "sha256": "ed3513d8d78a8431ac6c49fd7a6cb4c987f30c181945ea2bd066dd393758821c",
+       "count": 306,
+-      "checkedAt": "2026-12-15"
++      "checkedAt": "2026-12-16"
+     },
+     {
+       "path": "games/certified-restaurants/restaurants.json",
+       "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+       "count": 3119,
+-      "checkedAt": "2026-12-15"
++      "checkedAt": "2026-12-16"
+     },
+     {
+       "path": "games/festival-schedule/events.json",
+-      "sha256": "c89c7d318329bdba9c068bbeaef867f642dc8d72a4d155b6b47e3022130a1606",
+-      "count": 972,
+-      "checkedAt": "2026-12-15"
++      "sha256": "5ed54adc989330a13af7a1d80e9c298aff4ccf511c9bb6f9976796990e7826b3",
++      "count": 976,
++      "checkedAt": "2026-12-16"
+     }
+   ],
+   "exclusions": [
+diff --git a/features/doori/catalog-photos.json b/features/doori/catalog-photos.json
+index 02e437b..62fb778 100644
+--- a/features/doori/catalog-photos.json
++++ b/features/doori/catalog-photos.json
+@@ -1,5 +1,5 @@
+ {
+-  "sourceCheckedAt": "2026-12-15",
++  "sourceCheckedAt": "2026-12-16",
+   "restaurants": {
+     "3rd-samgyetang": {"name":"3대 삼계장인","location":"서울 서초구 반포대로28길 56-3","album":"2855762"},
+     "alla-prima": {"name":"알라 프리마","location":"서울 강남구 학동로17길 13","album":"2870803"},
+@@ -620,6 +620,7 @@
+     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
+   },
+   "events": {
++    "yeongju-rowa-time-travel-festa-2026": {"name":"영주로와 시간여행 페스타","location":"영주로 분수대 일원 및 자율상권구역","album":"4258191"},
+     "jinju-hamohamo-history-park-20261218": {"name":"문화가 있는 날 하모하모 페스타 · 진주대첩 역사공원","location":"진주대첩 역사공원","album":"3544009","venueOnly":true},
+     "busan-haeundae-polar-bear-festival-2027": {"name":"제40회 해운대 북극곰축제","location":"해운대해수욕장","album":"126081","venueOnly":true},
+     "ddp-winter-sleeping-contest-20261220": {"name":"2026 서울윈터페스티벌 겨울잠자기대회","location":"동대문디자인플라자(DDP) 아트홀 1관","album":"2470006","venueOnly":true},
+@@ -739,6 +740,7 @@
+     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
+   },
+   "albums": {
++    "4258191": [{"file":"43/4266943_image2_1.png","title":"2026 영주로와 시간여행 페스타 포스터.png","type":3,"preview":true}],
+     "126081": [{"file":"49/4105449_image2_1.jpg","title":"부산_해운대_해운대 해수욕장_1.jpg","type":1,"preview":true},{"file":"48/4105448_image2_1.jpg","title":"부산_해운대_해운대 해수욕장_5.jpg","type":1}],
+     "125911": [{"file":"44/3461444_image2_1.jpg","title":"청주_청주 용두사지 철당간 (3)","type":3,"preview":true},{"file":"05/4120205_image2_1.jpg","title":"성안길 골목마다 피어나는 천년의 숨결, 청주 원도심 역사 여행_충북_청주_청주용두사지철당간_6.jpg","type":1,"preview":true}],
+     "663785": [{"file":"99/3043799_image2_1.jpg","title":"서울광장 스케이트장(5)","type":3,"preview":true},{"file":"95/3043795_image2_1.jpg","title":"서울광장 스케이트장(1)","type":3},{"file":"96/3043796_image2_1.jpg","title":"서울광장 스케이트장(2)","type":3},{"file":"97/3043797_image2_1.jpg","title":"서울광장 스케이트장(3)","type":3},{"file":"98/3043798_image2_1.jpg","title":"서울광장 스케이트장(4)","type":3},{"file":"01/3043801_image2_1.jpg","title":"서울광장 스케이트장(7)","type":3}],
+diff --git a/games/festival-schedule/events.json b/games/festival-schedule/events.json
+index 847b7d2..3839aa6 100644
+--- a/games/festival-schedule/events.json
++++ b/games/festival-schedule/events.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": 1,
+-  "updatedAt": "2026-12-15",
++  "updatedAt": "2026-12-16",
+   "events": [
+     {
+       "id": "gongju-gunbam-2026",
+@@ -9619,11 +9619,10 @@
+       "category": "local",
+       "section": "festival",
+       "address": "인천 제물포구 월미로 33",
+-      "lat": null,
+-      "lng": null,
+-      "geoApprox": false,
+-      "locationStatus": "unmapped",
+-      "sourceCheckedAt": "2026-11-07",
++      "lat": 37.476568524,
++      "lng": 126.6144291728,
++      "geoApprox": true,
++      "sourceCheckedAt": "2026-12-16",
+       "status": "scheduled",
+       "id": "incheon-ohslow-christmas-market-2026-w3",
+       "title": "2026 오슬로우 빈티지 크리스마스 마켓 (3주차)",
+@@ -27875,16 +27874,15 @@
+       "city": "제물포구",
+       "venue": "상상플랫폼 웨이브홀",
+       "address": "인천광역시 제물포구 월미로 33",
+-      "lat": null,
+-      "lng": null,
+-      "geoApprox": false,
+-      "locationStatus": "unmapped",
++      "lat": 37.4760834131,
++      "lng": 126.6146527143,
++      "geoApprox": true,
+       "summary": "지역 베이커리와 디저트, 크리스마스 소품을 만나는 실내 마켓입니다.",
+       "scheduleNote": "11:00~18:00",
+       "priceNote": "입장 무료 / 상품 및 체험별 요금은 공식 안내 확인",
+       "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD24061910001290339",
+       "sourceName": "인천관광공사 인천투어",
+-      "sourceCheckedAt": "2026-12-10",
++      "sourceCheckedAt": "2026-12-16",
+       "status": "scheduled",
+       "tags": [
+         "크리스마스",
+@@ -29626,6 +29624,130 @@
+       "verificationSources": [
+         "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126081&langDiv=KOR"
+       ]
++    },
++    {
++      "lat": 36.8261870668,
++      "lng": 128.6229178238,
++      "geoApprox": true,
++      "sourceCheckedAt": "2026-12-16",
++      "status": "scheduled",
++      "id": "yeongju-rowa-time-travel-festa-2026",
++      "title": "영주로와 시간여행 페스타",
++      "category": "local",
++      "section": "festival",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "region": "경북",
++      "city": "영주시",
++      "venue": "영주로 분수대 일원 및 자율상권구역",
++      "address": "경상북도 영주시 영주로215번길 5-3 (영주동)",
++      "summary": "영주 원도심에서 옛 골목놀이, 공예 체험, 야외 방탈출과 음악 공연을 즐기는 상권 연계 문화축제입니다.",
++      "scheduleNote": "10:00~18:00",
++      "priceNote": "입장 무료 / 상품 구매 및 일부 소비 연계 체험 조건 별도",
++      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=a311e2c1-1d8d-437b-bcc8-a88f23f3c205",
++      "sourceName": "한국관광공사 대한민국 구석구석",
++      "verificationSources": [
++        "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4258191&langDiv=KOR"
++      ],
++      "tags": [
++        "겨울축제",
++        "체험",
++        "공연",
++        "마켓"
++      ]
++    },
++    {
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "sourceCheckedAt": "2026-12-16",
++      "status": "scheduled",
++      "id": "seoul-childrens-grand-park-santa-snow-20261219",
++      "title": "서울어린이대공원 산타마을과 눈꽃축제",
++      "category": "local",
++      "section": "festival",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "region": "서울",
++      "city": "광진구",
++      "venue": "서울어린이대공원 후문 일대",
++      "address": "서울특별시 광진구 능동로 216 (공원 대표 주소)",
++      "summary": "후문 일대에서 산타마을 프리마켓, 버스킹과 크리스마스 소품 만들기를 진행합니다.",
++      "scheduleNote": "11:00~16:00 (12월 19~20일 공식 달력 확인분)",
++      "priceNote": "공원 입장 무료 / 체험 요금은 공식 안내 확인",
++      "accessNote": "소품 클래스는 서울시 공공서비스예약 사전 접수(12월 11일부터).",
++      "sourceUrl": "https://sisul.or.kr/open_content/sub/schedule/detail.do?day=19&month=12&site_div=childrenpark&year=2026",
++      "sourceName": "서울시설공단 서울어린이대공원",
++      "verificationSources": [
++        "https://www.sisul.or.kr/open_content/childrenpark/bbs/bbsMsgDetail.do?bcd=notice&msg_seq=8959",
++        "https://www.sisul.or.kr/open_content/childrenpark/index.jsp"
++      ],
++      "tags": [
++        "크리스마스",
++        "마켓",
++        "가족",
++        "체험"
++      ]
++    },
++    {
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "sourceCheckedAt": "2026-12-16",
++      "status": "scheduled",
++      "id": "yeongju-seonbi-volleyball-8-2026",
++      "title": "제8회 선비배 전국 남녀 배구대회",
++      "category": "sport",
++      "section": "sports",
++      "sportType": "배구",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "region": "경북",
++      "city": "영주시",
++      "venue": "영주 국민체육센터 외",
++      "address": "",
++      "summary": "영주시 공식 주요일정에 공지된 전국 남녀 배구대회입니다.",
++      "scheduleNote": "세부 경기 시간 및 경기장별 일정은 공식 안내 확인",
++      "priceNote": "관람 가능 여부 및 요금 공식 안내 확인",
++      "accessNote": "여러 경기장 사용 예정. 경기장별 위치·관람 조건 미확인.",
++      "sourceUrl": "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++      "sourceName": "영주시청",
++      "tags": [
++        "배구",
++        "체육대회"
++      ]
++    },
++    {
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "sourceCheckedAt": "2026-12-16",
++      "status": "scheduled",
++      "id": "yeongju-women-choir-10-20261219",
++      "title": "제10회 영주여성합창단 정기연주회",
++      "category": "local",
++      "section": "performance",
++      "start": "2026-12-19",
++      "end": "2026-12-19",
++      "region": "경북",
++      "city": "영주시",
++      "venue": "영주시민회관",
++      "address": "",
++      "summary": "영주여성합창단의 제10회 정기연주회입니다.",
++      "scheduleNote": "16:00 시작 / 종료 시간 공식 안내 확인",
++      "priceNote": "입장 및 예약 조건 공식 안내 확인",
++      "accessNote": "일반 관람 여부·예약·요금 미확인.",
++      "sourceUrl": "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++      "sourceName": "영주시청",
++      "tags": [
++        "합창",
++        "연주회",
++        "공연"
++      ]
+     }
+   ]
+ }
+diff --git a/games/festival-schedule/index.html b/games/festival-schedule/index.html
+index 9bfe2a6..5c011a3 100644
+--- a/games/festival-schedule/index.html
++++ b/games/festival-schedule/index.html
+@@ -16,7 +16,7 @@
+   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+   <script src="/shared/brand/outing-map-pins.js?v=20261204-maplist1" defer></script>
+   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+-  <script src="/games/festival-schedule/registrations.js?v=6475c7074738" defer></script>
++  <script src="/games/festival-schedule/registrations.js?v=cda208a9f194" defer></script>
+   <script src="/shared/location/location.js?v=20261214-reconnect1" defer></script>
+   <script src="/shared/location/outing-position.js?v=20261214-agit-device1" defer></script>
+   <script src="/shared/brand/outing-data-sources.js?v=20261213-geo63" defer></script>
+diff --git a/games/festival-schedule/registrations.js b/games/festival-schedule/registrations.js
+index d43c971..a9ff220 100644
+--- a/games/festival-schedule/registrations.js
++++ b/games/festival-schedule/registrations.js
+@@ -98,7 +98,8 @@
+ "1797019279":["asan-yi-sun-sin-run-festa-20261213","damyang-santa-festival-2026","jeju-geumneung-turban-shell-festival-2026","jeju-moca-be-a-collector-2026","jinju-marathon-36-20261213","seongnam-heritage-run-20261212"],
+ "1797192528":["busan-shinsegae-centum-holiday-market-2026","cheonan-world-christmas-festival-2026","daegu-apsan-christmas-festival-2026","daegu-apsan-winter-garden-202627","daejeon-shinsegae-holiday-market-2026","ddp-winter-sleeping-contest-20261220","gangjin-jeonnam-officers-badminton-20261219","grand-hyatt-seoul-winter-on-ice-202627","gwangju-mayor-badminton-20261219","gwangmyeong-wssa-korea-open-20261219","paradise-city-an-alpine-holiday-202627","sac-the-gift-christmas-mischief-2026","seoul-botanic-night-opening-20261225","seoul-ongi-market-202627","seoul-plaza-ice-rink-202627","shinsegae-gangnam-wish-garden-2026"],
+ "1797278972":["cheongju-cheoldanggan-carol-festa-20261224","cheongju-hyundai-christmas-village-2026","daegu-hyundai-hivemoire-2026","daejeon-city-hall-tree-2026","daejeon-expo-skating-2026","daejeon-hanbit-christmas-2026","daejeon-hidden-puzzle-2026","daejeon-painters-2026","daejeon-saemmeori-tree-2026","daejeon-scrooge-carol-2026","daejeon-winter-gugak-2026","gwangju-acc-winter-festa-2026","incheon-hero-rock-festival-2026","seoul-merry-trotmas-20261224","seoul-secret-christmas-station-2026"],
+-"1797336281":["busan-b-arts-festa-2026","busan-haeundae-polar-bear-festival-2027","changwon-changdong-snow-festival-2026","cheongju-musimcheon-child-sled-202627","cheongju-saengmyeongnuri-snow-sled-202627","cheongju-yukgeori-winter-festa-20261219","cheongju-yukgeori-winter-festa-20261225","geochang-christmas-tree-festival-2026","jeonju-new-years-eve-festival-2026","jinju-hamohamo-history-park-20261218","jinju-hamohamo-rodeo-20261216","namwon-winter-fairytale-festival-2026"]}/* registrations */;
++"1797336281":["busan-b-arts-festa-2026","busan-haeundae-polar-bear-festival-2027","changwon-changdong-snow-festival-2026","cheongju-musimcheon-child-sled-202627","cheongju-saengmyeongnuri-snow-sled-202627","cheongju-yukgeori-winter-festa-20261219","cheongju-yukgeori-winter-festa-20261225","geochang-christmas-tree-festival-2026","jeonju-new-years-eve-festival-2026","jinju-hamohamo-history-park-20261218","jinju-hamohamo-rodeo-20261216","namwon-winter-fairytale-festival-2026"],
++"1797364908":["seoul-childrens-grand-park-santa-snow-20261219","yeongju-rowa-time-travel-festa-2026","yeongju-seonbi-volleyball-8-2026","yeongju-women-choir-10-20261219"]}/* registrations */;
+   const times = new Map();
+   for (const [seconds, ids] of Object.entries(groups)) {
+     for (const id of ids) times.set(id, Number(seconds) * 1000);
+diff --git a/ops/festival-candidate-audit-20261216.json b/ops/festival-candidate-audit-20261216.json
+new file mode 100644
+index 0000000..3d19c6e
+--- /dev/null
++++ b/ops/festival-candidate-audit-20261216.json
+@@ -0,0 +1,97 @@
++{
++  "version": 1,
++  "checkedAt": "2026-12-16",
++  "baseCommit": "ff9ba42ef592d27b8abdd19e77a2a238bd90e069",
++  "priorCount": 972,
++  "addedRecordCount": 4,
++  "totalRecordCount": 976,
++  "accepted": [
++    {
++      "id": "yeongju-rowa-time-travel-festa-2026",
++      "title": "영주로와 시간여행 페스타",
++      "region": "경북",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=a311e2c1-1d8d-437b-bcc8-a88f23f3c205",
++      "verificationSources": [
++        "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4258191&langDiv=KOR"
++      ],
++      "note": "관광콘텐츠랩 contentId 4258191의 xCoord/yCoord 대표 위치; 포스터 Type3 원본/미리보기 PNG 206 확인."
++    },
++    {
++      "id": "seoul-childrens-grand-park-santa-snow-20261219",
++      "title": "서울어린이대공원 산타마을과 눈꽃축제",
++      "region": "서울",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "sourceUrl": "https://sisul.or.kr/open_content/sub/schedule/detail.do?day=19&month=12&site_div=childrenpark&year=2026",
++      "verificationSources": [
++        "https://www.sisul.or.kr/open_content/childrenpark/bbs/bbsMsgDetail.do?bcd=notice&msg_seq=8959",
++        "https://www.sisul.or.kr/open_content/childrenpark/index.jsp"
++      ],
++      "note": "공식 달력에 확인된 19~20일만 등록; 후문 좌표 미확인, 공원 대표 주소 명시. 공단 공지 사진은 상업용 금지로 미사용."
++    },
++    {
++      "id": "yeongju-seonbi-volleyball-8-2026",
++      "title": "제8회 선비배 전국 남녀 배구대회",
++      "region": "경북",
++      "start": "2026-12-19",
++      "end": "2026-12-20",
++      "sourceUrl": "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++      "verificationSources": [],
++      "note": "시청 일정 확인. 관람 조건·상세 주소·좌표 미확인."
++    },
++    {
++      "id": "yeongju-women-choir-10-20261219",
++      "title": "제10회 영주여성합창단 정기연주회",
++      "region": "경북",
++      "start": "2026-12-19",
++      "end": "2026-12-19",
++      "sourceUrl": "https://www.yeongju.go.kr/open_content/main/page.do?mnu_uid=3936&parm_sch_date=2026-12-14&parm_site_uid=2&show=7",
++      "verificationSources": [],
++      "note": "시청 일정 확인. 관람 조건·상세 주소·좌표 미확인."
++    }
++  ],
++  "locationCorrections": [
++    {
++      "id": "incheon-jemulpo-wave-market-20261219",
++      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD24061910001290339",
++      "lat": 37.4760834131,
++      "lng": 126.6146527143,
++      "note": "인천투어 공식 행사 페이지 mapx/mapy 직접 확인; 기존 나들이 보정표와 일치, 원본 좌표 보완."
++    },
++    {
++      "id": "incheon-ohslow-christmas-market-2026-w3",
++      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD25103107001482766",
++      "lat": 37.476568524,
++      "lng": 126.6144291728,
++      "note": "인천투어 공식 행사 페이지 mapx/mapy 직접 확인; 기존 나들이 보정표와 일치, 원본 좌표 보완."
++    }
++  ],
++  "photos": [
++    {
++      "id": "yeongju-rowa-time-travel-festa-2026",
++      "album": "4258191",
++      "file": "43/4266943_image2_1.png",
++      "type": 3,
++      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4258191&langDiv=KOR",
++      "preview": true
++    }
++  ],
++  "held": [
++    {
++      "name": "포항 헬로윈터빌리지",
++      "reason": "해당 연도 공식 원문 미확인"
++    },
++    {
++      "name": "충주 사과해요 우리",
++      "reason": "해당 연도 공식 원문 미확인"
++    },
++    {
++      "name": "문구전 2026 겨울",
++      "reason": "킨텍스 관광공사 대표 주소 217-60과 제2전시장 행사 주소 217-59 불일치; 좌표 보정 보류"
++    }
++  ],
++  "note": "기존 종료 기록 보존. 직접 자동 테스트 금지; 제외 목록과 등록일 생성만 실행. 전국 전수 확인 아님."
++}
