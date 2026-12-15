@@ -14,6 +14,34 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void previewRoundsEachChannelOnceWithoutCarryOrLosingLastColumns(){
+        // 2560x70 becomes 35x1280 after rotation, including a final 3-column block.
+        int w=2560,h=70;
+        int[] data=new int[w*h];
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int r=(x+y)%256,g=y<2?255:(x*17+y*23)%256,b=(x*91+y*7)%256;
+            data[y*w+x]=Color.rgb(r,g,b);
+        }
+        Bitmap sensor=Bitmap.createBitmap(data,w,h,Bitmap.Config.ARGB_8888);
+        sensor.setHasAlpha(false);
+        Bitmap result=Photo.reviewBitmap(sensor,90,false);
+        try{
+            assertEquals(35,result.getWidth());
+            assertEquals(1280,result.getHeight());
+            int[] pixels=new int[35*1280];
+            result.getPixels(pixels,0,35,0,0,35,1280);
+            for(int y=0;y<h;y+=2)for(int x=0;x<w;x+=2){
+                int i=y*w+x,expected=0xff000000;
+                for(int shift=0;shift<=16;shift+=8){
+                    int sum=((data[i]>>>shift)&255)+((data[i+1]>>>shift)&255)
+                            +((data[i+w]>>>shift)&255)+((data[i+w+1]>>>shift)&255);
+                    expected|=((sum+2)/4)<<shift;
+                }
+                assertEquals(expected,pixels[x/2*35+34-y/2]);
+            }
+        }finally{result.recycle();sensor.recycle();}
+    }
+
 
     private static NaturalFaceFinish.Features cheekPair(RectF b,boolean measured){
         return new NaturalFaceFinish.Features(b,null,null,null,null,null,

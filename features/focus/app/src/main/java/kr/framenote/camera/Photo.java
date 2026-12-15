@@ -551,30 +551,37 @@ final class Photo {
         }
     }
 
+    private static long redBlue(int rgb){
+        return ((long)(rgb&0xff0000)<<8)|(rgb&255);
+    }
+
     private static void sampleReview(Bitmap image,Bitmap result,int degrees,boolean reflect,boolean swap){
         int width=image.getWidth(),height=image.getHeight();
         int cols=swap?result.getHeight():result.getWidth(),rows=swap?result.getWidth():result.getHeight();
         ReviewAxis x=new ReviewAxis(width,cols,swap?degrees==270:(degrees==180)^reflect);
         ReviewAxis y=new ReviewAxis(height,rows,swap?(degrees==90)^reflect:degrees==180);
-        int[] top=new int[width],bottom=new int[width],line=new int[cols];
+        // Group transposed columns to avoid a strided bitmap write per pixel.
+        int stride=swap?Math.min(16,rows):1;
+        int[] top=new int[width],bottom=new int[width],line=new int[cols*stride];
         for(int j=0;j<rows;j++){
-            image.getPixels(top,0,width,0,y.first[j],width,1);
+            if(j>0&&y.first[j]==y.second[j-1]){
+                int[] reuse=top;top=bottom;bottom=reuse;
+            }else image.getPixels(top,0,width,0,y.first[j],width,1);
             image.getPixels(bottom,0,width,0,y.second[j],width,1);
-            int v=y.weight[j];
+            int v=y.weight[j],offset=j%stride;
             for(int i=0;i<cols;i++){
                 int l=x.first[i],r=x.second[i],u=x.weight[i];
                 int a=top[l],b=top[r],c=bottom[l],d=bottom[r];
                 int tl=(256-u)*(256-v),tr=u*(256-v),bl=(256-u)*v,br=u*v;
-                int rgb=0xff000000;
-                for(int shift=0;shift<=16;shift+=8){
-                    int sum=((a>>>shift)&255)*tl+((b>>>shift)&255)*tr
-                            +((c>>>shift)&255)*bl+((d>>>shift)&255)*br;
-                    rgb|=((sum+32768)>>>16)<<shift;
-                }
-                line[i]=rgb;
+                // Each sum fits in 24 bits. Keep red and blue in independent
+                // lanes until the final rounding to avoid a second interpolation.
+                long rb=redBlue(a)*tl+redBlue(b)*tr+redBlue(c)*bl+redBlue(d)*br+0x8000008000L;
+                int green=(a&0xff00)*tl+(b&0xff00)*tr+(c&0xff00)*bl+(d&0xff00)*br;
+                line[offset+i*stride]=0xff000000|((int)(rb>>>24)&0xff0000)
+                        |(((green+0x800000)>>>16)&0xff00)|((int)(rb>>>16)&255);
             }
-            if(swap)result.setPixels(line,0,1,j,0,1,cols);
-            else result.setPixels(line,0,cols,0,j,cols,1);
+            if(!swap)result.setPixels(line,0,cols,0,j,cols,1);
+            else if(offset+1==stride||j+1==rows)result.setPixels(line,0,stride,j-offset,0,offset+1,cols);
         }
     }
 
