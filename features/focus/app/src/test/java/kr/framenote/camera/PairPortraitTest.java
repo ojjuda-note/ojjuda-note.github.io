@@ -1685,6 +1685,26 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void minimumLengthTrimStaysPinnedAtEveryScanPhase()throws Exception{
+        Paint paint=new Paint();
+        paint.setColor(Color.WHITE);
+        Canvas canvas=new Canvas(image);
+        for(int phase=0;phase<12;phase++){
+            calls=0;
+            image.eraseColor(Color.GRAY);
+            // Exactly twelve 2x2 cells, starting at each possible row modulo twelve.
+            int top=84+2*phase;
+            canvas.drawRect(72,top,80,top+24,paint);
+            canvas.drawRect(166+phase*2,102,190+phase*2,110,paint);
+            Proportions pair=plan(this::pose);
+            assertNotNull(pair);
+            for(int i=2;i<22;i++){
+                assertEquals(0,shift(pair,72/256f,(top+i)/256f),0);
+                assertEquals(0,shift(pair,(166+phase*2+i)/256f,110/256f),0);
+            }
+        }
+    }
+
     @Test public void equalLuminanceTrimSurvivesPairRendering()throws Exception{
         int base=Color.rgb(183,0,0),trim=Color.rgb(0,54,0);
         assertEquals(Portrait.luminance(base),Portrait.luminance(trim));

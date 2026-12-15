@@ -520,42 +520,44 @@ final class Proportions {
     // Follow both polarities of a lapel or sleeve. Transpose for shallow lines.
     // Work on the shared 128-cell grid, never on full-resolution output pixels.
     private static void protectPairEdges(int[] rgb,byte[] allowed){
+        final int minimum=12;
         byte[] signs=new byte[GRID*GRID];
         for(int direction=0;direction<2;direction++){
             int major=direction==0?GRID:1,minor=direction==0?1:GRID;
-            int count=0;
             for(int y=0;y<GRID;y++)for(int x=1;x<GRID-1;x++){
                 int at=y*major+x*minor;
-                byte sign=fabricEdge(rgb[at+minor],rgb[at-minor]);
-                signs[y*GRID+x]=sign;
-                if(sign!=0)count++;
+                signs[y*GRID+x]=fabricEdge(rgb[at+minor],rgb[at-minor]);
             }
-            if(count<12)continue;
-            // Candidate lines change by zero to four cells over four rows.
-            for(int slope=-4;slope<=4;slope++){
-                int pad=slope==0?2:1;
-                int end=(slope*(GRID-1)+2)>>2;
-                for(int offset=1-Math.max(0,end);offset<GRID-1-Math.min(0,end);offset++){
-                    int start=0,previous=0;
-                    for(int y=0;y<=GRID;y++){
-                        int x=offset+((slope*y+2)>>2);
-                        int sign=y==GRID||x<1||x>=GRID-1?0:signs[y*GRID+x];
-                        if(sign==previous)continue;
-                        if(previous!=0&&y-start>=12){
-                            for(int j=Math.max(0,start-pad);j<Math.min(GRID,y+pad);j++){
-                                int center=offset+((slope*j+2)>>2);
-                                for(int n=Math.max(0,center-4);n<=Math.min(GRID-1,center+4);n++){
-                                    int at=j*major+n*minor;
-                                    int keep=Math.max(0,Math.abs(n-center)-2)*100;
-                                    allowed[at]=(byte)Math.min(allowed[at]&255,keep);
-                                }
-                            }
+            // Every qualifying run crosses at least one anchor. Walk back only to
+            // the preceding anchor so that each long line is processed once.
+            for(int y=minimum-1;y<GRID;y+=minimum)for(int x=1;x<GRID-1;x++){
+                byte sign=signs[y*GRID+x];
+                if(sign==0)continue;
+                for(int slope=-4;slope<=4;slope++){
+                    int offset=x-((slope*y+2)>>2);
+                    int start=y;
+                    while(start>0&&start>y-minimum&&lineSign(signs,start-1,offset,slope)==sign)start--;
+                    if(start==y-minimum)continue;
+                    int end=y+1;
+                    while(end<GRID&&lineSign(signs,end,offset,slope)==sign)end++;
+                    if(end-start<minimum)continue;
+                    int pad=slope==0?2:1;
+                    for(int j=Math.max(0,start-pad);j<Math.min(GRID,end+pad);j++){
+                        int center=offset+((slope*j+2)>>2);
+                        for(int n=Math.max(0,center-4);n<=Math.min(GRID-1,center+4);n++){
+                            int at=j*major+n*minor;
+                            int keep=Math.max(0,Math.abs(n-center)-2)*100;
+                            allowed[at]=(byte)Math.min(allowed[at]&255,keep);
                         }
-                        start=y;previous=sign;
                     }
                 }
             }
         }
+    }
+
+    private static byte lineSign(byte[] signs,int y,int offset,int slope){
+        int x=offset+((slope*y+2)>>2);
+        return x<1||x>=GRID-1?0:signs[y*GRID+x];
     }
 
     // A seam or stripe wholly inside the clothing never crosses the matte.
