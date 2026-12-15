@@ -81,6 +81,30 @@ public class PortraitComplexionTest {
         }
     }
 
+    @Test public void overlapFadeDoesNotDrawAStripeAcrossFlatSkin(){
+        for(int size:new int[]{32,64,128,192})for(boolean vertical:new boolean[]{true,false}){
+            int gap=Math.round(size*.6f);
+            RectF[] boxes={new RectF(0,0,size,size),new RectF(0,0,size,size)};
+            boxes[1].offset(vertical?0:gap,vertical?gap:0);
+            Bitmap b=Bitmap.createBitmap(size+gap,size+gap,Bitmap.Config.ARGB_8888);
+            try{
+                b.eraseColor(SKIN);
+                for(int i=0;i<2;i++)assertTrue(PortraitComplexion.apply(b,boxes[i],null,null,
+                        vertical?1:0,vertical?0:1,1,0,0,PortraitComplexion.Overlap.between(boxes,i)));
+                int last=0,peak=0;
+                for(int j=0;j<size+gap;j++){
+                    int pixel=vertical?b.getPixel(size/2,j):b.getPixel(j,size/2);
+                    int lift=Portrait.luminance(pixel)-Portrait.luminance(SKIN);
+                    assertTrue("step at size "+size+" = "+Math.abs(lift-last),Math.abs(lift-last)<=1);
+                    if(j>=gap&&j<size)assertEquals(0,lift);
+                    peak=Math.max(peak,lift);
+                    last=lift;
+                }
+                assertTrue("insufficient fill "+size+" peak "+peak,peak>=Math.min(16,size/4));
+            }finally{b.recycle();}
+        }
+    }
+
     @Test public void overlappingFacesKeepSharedPixelsAndLightBothOuterCheeks(){
         RectF[] boxes={new RectF(20.25f,20,180.25f,180),new RectF(110.5f,20,270.5f,180)};
         for(boolean measured:new boolean[]{false,true})for(int order=0;order<=1;order++){

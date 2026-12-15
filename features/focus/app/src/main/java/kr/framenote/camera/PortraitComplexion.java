@@ -74,13 +74,17 @@ final class PortraitComplexion {
         }
 
         float weight(float x,float y){
-            float distance=feather;
+            return smooth(0,feather,distance(x,y));
+        }
+
+        private float distance(float x,float y){
+            float distance=Float.POSITIVE_INFINITY;
             for(RectF b:neighbors){
                 float dx=Math.max(b.left-x,x-b.right);
                 float dy=Math.max(b.top-y,y-b.bottom);
                 distance=Math.min(distance,Math.max(dx,dy));
             }
-            return smooth(0,feather,distance);
+            return Math.max(0,distance);
         }
     }
 
@@ -132,7 +136,7 @@ final class PortraitComplexion {
         // lighting correction, never the original luminance or skin texture.
         contourMap(base,guide,w,h,cheekLight,left,right);
         int near=Math.max(1,Math.min(5,Math.round(Math.min(fw,fh)*.006f)));
-        OrderGuard guard=useSkinColor?null:new OrderGuard(box.width(),box.height());
+        OrderGuard guard=useSkinColor?null:new OrderGuard(box.width(),box.height(),overlap!=null);
         int[] manual=useSkinColor?new int[box.width()]:null;
         // Keep original rows on both sides of a crease. Reading the previous
         // row back from the bitmap would compare against already lifted skin.
@@ -159,7 +163,14 @@ final class PortraitComplexion {
                 float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
                 float mask=1-smooth(.46f,1,u*u+v*v);
-                if(overlap!=null)mask*=overlap.weight(box.left+x+.5f,box.top+y+.5f);
+                if(overlap!=null){
+                    // On small faces the neighboring box can cut through the
+                    // brightest skin in just a few pixels. Limit the added light
+                    // by distance before building the envelope, not after rounding.
+                    float distance=overlap.distance(box.left+x+.5f,box.top+y+.5f);
+                    float rim=Math.min(.49f*fw,.52f*fh)*Math.max(0,1-(float)Math.sqrt(u*u+v*v));
+                    mask=Math.min(mask*smooth(0,overlap.feather,distance),Math.min(distance,rim)/fill);
+                }
                 if(envelope!=null)envelope[x]=(byte)Math.round(mask*fill*OrderGuard.UNIT);
                 if(mask==0)continue;
                 int p=row[x],lum=Portrait.luminance(p);
@@ -230,7 +241,7 @@ final class PortraitComplexion {
     // <= 3 and one level for rounding, rows beyond MAX cannot affect us.
     private static final class OrderGuard {
         static final int UNIT=4, MAX=28*UNIT;
-        final int width,depth;
+        final int width,depth,flatLimit;
         final int[][] output;
         final int[] before;
         final byte[][] lightness,fill,envelope;
@@ -240,7 +251,8 @@ final class PortraitComplexion {
         private final int[] positions=new int[4*MAX],caps=new int[4*MAX];
         private int size;
 
-        OrderGuard(int width,int height){
+        OrderGuard(int width,int height,boolean overlapping){
+            flatLimit=overlapping?UNIT:MAX;
             this.width=width;
             depth=Math.min(height,MAX+1);
             before=new int[width];
@@ -310,7 +322,7 @@ final class PortraitComplexion {
             int next=fill[b][u];
             if(next<=level+1)return;
             int gap=(lightness[a][x]&255)-(lightness[b][u]&255);
-            int delta=gap==0?envelope[b][u]-envelope[a][x]:
+            int delta=gap==0?Math.min(flatLimit,envelope[b][u]-envelope[a][x]):
                     (gap<0?-gap:gap-1)*UNIT;
             int cap=level+Math.max(1,delta);
             if(next>cap){
