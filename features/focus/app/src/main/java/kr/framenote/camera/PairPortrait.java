@@ -840,8 +840,16 @@ final class PairPortrait {
         for(int j=5;j<=12;j++){
             if(!check.has(j)||check.p[j][2]<MIN_SCORE||distance(check.p[j],p.p[j],aspect)>.25f*span)return false;
         }
-        for(int j=5;j<=8;j++){
+        for(int j=5;j<=6;j++){
             if(!sameDirection(p.p[j],p.p[j+2],check.p[j],check.p[j+2],aspect))return false;
+        }
+        // Include both forearms and all cross-arm pairings. A nonpositive
+        // dot product means exchanging these two labels would cost no more
+        // squared motion than keeping them, even with small individual drift.
+        for(int j=7;j<10;j++){
+            for(int k=j+1;k<=10;k++){
+                if(!sameDirection(p.p[j],p.p[k],check.p[j],check.p[k],aspect))return false;
+            }
         }
         // The second pose must itself have clearance. Drift alone can accept a
         // clipped wrist or a hip that moved into the shared strip.

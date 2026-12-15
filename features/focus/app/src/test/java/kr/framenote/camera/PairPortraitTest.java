@@ -1954,6 +1954,40 @@ public class PairPortraitTest {
         }
     }
 
+    // Two close joints can trade places inside the per-joint drift
+    // allowance without reversing either upper arm or forearm.
+    private Proportions nearFold(boolean left,int first,int second,boolean swap)throws Exception{
+        calls=0;
+        return plan(crop->{
+            float[][] p=pose(crop);
+            boolean retry=crop.getHeight()!=256;
+            if(!retry&&calls!=(left?1:2))return p;
+            p[5][1]=retry?.372f:.41f;
+            p[6][1]=retry?.628f:.59f;
+            float y=first==9?.54f:.43f;
+            p[first][0]=p[second][0]=y;
+            p[first][1]=retry&&swap?.515f:.49f;
+            p[second][1]=retry&&swap?.485f:.51f;
+            if(retry)for(float[] point:p)point[0]*=256f/crop.getHeight();
+            return p;
+        });
+    }
+
+    @Test public void changingJointOwnershipOnTheWiderCropRejectsThePair()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int[] joints:new int[][]{{7,8},{9,10},{7,10},{8,9}}){
+            assertNull(Arrays.toString(joints),nearFold(left,joints[0],joints[1],true));
+            assertEquals(left?2:3,calls);
+        }
+    }
+
+    @Test public void consistentNearbyJointsStillAllowTheWiderCrop()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int[] joints:new int[][]{{7,8},{9,10},{7,10},{8,9}}){
+            Proportions pair=nearFold(left,joints[0],joints[1],false);
+            assertNotNull(Arrays.toString(joints),pair);
+            assertEquals(3,calls);
+        }
+    }
+
     private Proportions sideView(boolean left,int changed,float dx)throws Exception{
         calls=0;
         return plan(crop->{
