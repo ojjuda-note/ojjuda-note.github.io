@@ -13,6 +13,94 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void galleryStripsMatchScalarBlendingAcrossTheFinalShortRow(){
+        int w=257,h=35;
+        int[] pixels=new int[w*h];
+        Random random=new Random(116);
+        for(int i=0;i<pixels.length;i++)pixels[i]=random.nextInt();
+        Bitmap src=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+        try{
+            src.getPixels(pixels,0,w,0,0,w,h);
+            AutoToneCurve curve=new AutoToneCurve(pixels);
+            for(PortraitTone tone:new PortraitTone[]{null,PortraitTone.WINDOW})
+                for(int strength:new int[]{1,128,255}){
+                    int[] target=pixels.clone();
+                    boolean changed=false;
+                    for(int i=0;i<target.length;i++){
+                        int after=tone==null?curve.apply(pixels[i]):Photo.tonePixel(pixels[i],tone.matrix,curve);
+                        target[i]=StudioEffects.blend(pixels[i],after,strength);
+                        changed|=target[i]!=pixels[i];
+                    }
+                    Bitmap reference=Bitmap.createBitmap(target,w,h,Bitmap.Config.ARGB_8888);
+                    Bitmap result=src.copy(Bitmap.Config.ARGB_8888,true);
+                    try{
+                        assertEquals(changed,StudioAuto.applyTone(result,result,tone,curve,strength));
+                        assertTrue(reference.sameAs(result));
+                    }finally{reference.recycle();result.recycle();}
+                }
+        }finally{src.recycle();}
+    }
+
+    @Test public void foldedPairBelowVisibilityStillGetsToneAndBothFacePasses()throws Exception{
+        Proportions pair=waistFold(9,0);
+        assertNotNull(pair);
+        int w=960,h=1280;
+        int[] pixels=new int[w*h];
+        for(int i=0;i<pixels.length;i++){
+            int x=i%w,y=i/w;
+            pixels[i]=y<h/3?0xff875d4e+0x010101*((x/7+y/9)%4*10):x<w/2?0xff292929:0xffc6c6c6;
+        }
+        Bitmap raw=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+        byte[] jpeg=encode(raw);raw.recycle();
+        Bitmap original=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+        Bitmap gallery=original.copy(Bitmap.Config.ARGB_8888,true);
+        Bitmap expected=original.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            int[] samples=PreviewPyramid.meter(original);
+            PortraitTone tone=PortraitTone.measure(samples,64,64);
+            assertNotNull(tone);
+            AutoToneCurve curve=new AutoToneCurve(samples,true,tone,false);
+            assertTrue(StudioAuto.applyTone(original,gallery,tone,curve,255));
+            NativePhoto.applyTone(expected,tone.matrix,curve);
+            assertTrue(expected.sameAs(gallery));
+            assertNotEquals(original.getPixel(100,800),gallery.getPixel(100,800));
+            assertTrue(StudioAuto.applyFaceLight(gallery,faces,255,0,0));
+            Bitmap lit=gallery.copy(Bitmap.Config.ARGB_8888,false);
+            try{
+                assertFalse(pair.apply(gallery));
+                assertTrue(lit.sameAs(gallery));
+            }finally{lit.recycle();}
+            List<NaturalFaceFinish.Features> features=new ArrayList<>();
+            for(GroupSelfie.Face face:faces){
+                RectF b=face.bounds;
+                float x=w*b.centerX();
+                features.add(new NaturalFaceFinish.Features(new RectF(w*b.left,h*b.top,w*b.right,h*b.bottom),
+                        null,null,null,null,null,new PointF(x-20,230),new PointF(x+20,230),0,0,0));
+            }
+            NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(w,h,features);
+            NativePhoto.Edited edited=NativePhoto.edit(jpeg,new JpegSource(jpeg),ColorSpace.get(ColorSpace.Named.SRGB),
+                    0,false,tone.matrix,curve,null,null,false,1,null,plan,null,0,pair);
+            assertNotNull(edited);
+            try{
+                assertFalse(edited.pairChange);
+                assertTrue(edited.faceChange);
+                for(Bitmap result:new Bitmap[]{gallery,edited.review}){
+                    int[] row=new int[w],ref=new int[w];
+                    int left=0,right=0;
+                    for(int y=0;y<h;y++){
+                        expected.getPixels(ref,0,w,0,y,w,1);
+                        result.getPixels(row,0,w,0,y,w,1);
+                        for(int x=0;x<w;x++)if(row[x]!=ref[x]){
+                            assertTrue(y<h*.27f&&Math.abs(x/(float)w-(x<w/2?.25f:.75f))<.09f);
+                            if(x<w/2)left++;else right++;
+                        }
+                    }
+                    assertTrue(left>0&&right>0);
+                }
+            }finally{edited.review.recycle();}
+        }finally{expected.recycle();original.recycle();gallery.recycle();}
+    }
+
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
     private int calls,faceRetries,turnRetries;

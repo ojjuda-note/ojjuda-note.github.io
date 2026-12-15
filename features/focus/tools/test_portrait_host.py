@@ -98,8 +98,8 @@ def isolate(work):
         'static class OrtException extends Exception {}\n'
         'private List<Face> detectRegion(Bitmap f,Rect r,float min){throw new AssertionError();}\n'
         + scan + '}\n', encoding='utf-8')
-    include('StudioAuto', 'static boolean applyFaceLight(', 'static Bitmap clean(')
-    include('StudioEffects', 'static void check()', '\n', '')
+    include('StudioAuto', 'static boolean applyTone(', 'static Bitmap clean(')
+    include('StudioEffects', 'static void check()', 'static int luma(')
 
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'final float x, y, radius, aspect;', 'static float eyeSpan',

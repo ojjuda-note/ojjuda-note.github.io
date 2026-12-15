@@ -51,20 +51,8 @@ final class StudioAuto {
         }
         if(!curve.changes && portrait==null && !retouchFaces)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
-        int[] row=new int[photo.getWidth()];
-        boolean changed=false;
         try {
-            for(int y=0;(curve.changes || portrait!=null) && y<photo.getHeight();y++){
-                StudioEffects.check();
-                photo.getPixels(row,0,row.length,0,y,row.length,1);
-                for(int x=0;x<row.length;x++){
-                    int original=row[x];
-                    int toned=portrait==null?curve.apply(original):Photo.tonePixel(original,portrait.matrix,curve);
-                    row[x]=StudioEffects.blend(original,toned,strength);
-                    changed|=row[x]!=original;
-                }
-                result.setPixels(row,0,row.length,0,y,row.length,1);
-            }
+            boolean changed=applyTone(photo,result,portrait,curve,strength);
             if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth);
             if(faces.size()==2 && prefs.getBoolean("naturalProportions",true)){
                 StudioEffects.check();
@@ -84,6 +72,31 @@ final class StudioAuto {
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
         }catch(RuntimeException|NoChange|OutOfMemoryError e){if(result!=photo)result.recycle();throw e;}
+    }
+
+    static boolean applyTone(Bitmap photo,Bitmap result,PortraitTone portrait,AutoToneCurve curve,int strength){
+        if(!curve.changes&&portrait==null)return false;
+        int w=result.getWidth(),h=result.getHeight();
+        // Bound the working buffer even on wide panoramas.
+        int rows=Math.min(h,Math.max(1,Math.min(16,65536/w)));
+        int[] strip=new int[w*rows];
+        boolean changed=false;
+        for(int y=0;y<h;y+=rows){
+            StudioEffects.check();
+            int height=Math.min(h-y,rows),count=w*height;
+            photo.getPixels(strip,0,w,0,y,w,height);
+            int diff=0;
+            for(int i=0;i<count;i++){
+                int original=strip[i];
+                int toned=portrait==null?curve.apply(original):Photo.tonePixel(original,portrait.matrix,curve);
+                strip[i]=strength==255?(original&0xff000000)|(toned&0xffffff):StudioEffects.blend(original,toned,strength);
+                diff|=strip[i]^original;
+            }
+            if(diff==0)continue;
+            result.setPixels(strip,0,w,0,y,w,height);
+            changed=true;
+        }
+        return changed;
     }
 
     static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
