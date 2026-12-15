@@ -155,8 +155,9 @@ final class ReviewEdits {
     }
 
     Bitmap previewHalf(Bitmap upright){
+        Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
-        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),faces,gains);
+        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains);
         Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
         if(halfNoise>0){
             float scale=(float)Math.max(edited.getWidth(),edited.getHeight())/nativeEdge;
@@ -172,10 +173,10 @@ final class ReviewEdits {
             }
         }
         if(geometry!=null){
-            try{return geometry.preview(edited,Photo.isReflected(direction),faces,gains);}
+            try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains);}
             finally{edited.recycle();}
         }
-        for(int i=0;i<faces.length;i++)faces[i].fillShadows(edited,gains[i]);
+        for(int i=0;i<fills.length;i++)fills[i].fillShadows(edited,gains[i]);
         return edited;
     }
 
@@ -186,13 +187,20 @@ final class ReviewEdits {
         return options;
     }
 
+    NativePhoto.Edited halfCopy(byte[] jpeg,JpegSource source)throws IOException{
+        BitmapFactory.Options size=bounds(jpeg);
+        int degrees=Photo.rotationDegrees(direction);
+        boolean swap=degrees==90||degrees==270;
+        float aspect=swap?size.outHeight/(float)size.outWidth:size.outWidth/(float)size.outHeight;
+        return NativePhoto.edit(jpeg,source,size.outColorSpace,degrees,Photo.isReflected(direction),
+                halfMatrix,halfCurve,Portrait.separateFills(faces,aspect),gains,rewrite,direction,geometry,null,null,halfNoise);
+    }
+
     Uri saveCopy(Context context,boolean half)throws Exception{
         byte[] jpeg=jpeg();
         JpegSource source=new JpegSource(jpeg);
         if(half&&hasHalf()){
-            BitmapFactory.Options size=bounds(jpeg);
-            NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,size.outColorSpace,Photo.rotationDegrees(direction),
-                    Photo.isReflected(direction),halfMatrix,halfCurve,faces,gains,rewrite,direction,geometry,null,null,halfNoise);
+            NativePhoto.Edited edited=halfCopy(jpeg,source);
             if(edited==null)throw new IOException("Unable to retain native photo format");
             try{return Photo.publish(context,null,edited.jpeg,"_은은하게");}
             finally{edited.review.recycle();}

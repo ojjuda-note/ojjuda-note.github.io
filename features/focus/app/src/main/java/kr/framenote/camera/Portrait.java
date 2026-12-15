@@ -149,6 +149,33 @@ final class Portrait {
         return regions(faces,false,w/(float)h,false);
     }
 
+    // Cache records retain centers and radii, but not the detected rectangles.
+    // Bound each pair by their original radius ratio in upright coordinates.
+    // Never shrink in place: a new preview size or iteration order must not
+    // affect a later export from the same record.
+    static Portrait[] separateFills(Portrait[] faces,float aspect){
+        if(faces==null||faces.length<2)return faces;
+        Portrait[] result=faces;
+        for(int i=0;i<faces.length;i++){
+            Portrait f=faces[i];
+            float radius=f.radius;
+            for(int j=0;j<faces.length;j++){
+                if(i==j)continue;
+                Portrait other=faces[j];
+                float sum=f.radius+other.radius;
+                float dx=f.x-other.x,dy=(f.y-other.y)/(1.25f*aspect);
+                if(Math.abs(dx)>=sum||Math.abs(dy)>=sum)continue;
+                float distance=(float)Math.hypot(dx,dy);
+                if(distance<sum)radius=Math.min(radius,f.radius*(distance/sum));
+            }
+            if(radius<f.radius){
+                if(result==faces)result=faces.clone();
+                result[i]=new Portrait(f.x,f.y,radius,f.aspect,f.nightLights);
+            }
+        }
+        return result;
+    }
+
     private static boolean pairedMarks(RectF bounds,PointF a,PointF b){
         return a!=null&&b!=null&&bounds.contains(a.x,a.y)&&bounds.contains(b.x,b.y)
                 &&Math.hypot(a.x-b.x,a.y-b.y)>.12f*bounds.width();

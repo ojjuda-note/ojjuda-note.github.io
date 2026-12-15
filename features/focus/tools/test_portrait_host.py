@@ -24,7 +24,7 @@ TESTS = ('GalleryFaceDetectionTest', 'PairPortraitTest', 'ProportionsTest', 'Det
 SOURCES = ('PairPortrait', 'Proportions', 'PoseCompletion', 'DetailMeshSampler',
            'PreviewPyramid', 'PortraitTone', 'PortraitFinishGuard', 'AutoToneCurve',
            'AiEditOperation', 'AiQualityRules', 'JpegSource', 'ReviewGeometry',
-           'PortraitBackground', 'PortraitComplexion', 'NativePhoto')
+           'PortraitBackground', 'PortraitComplexion', 'NativePhoto', 'ReviewEdits')
 
 
 def checksum(path):
@@ -133,7 +133,10 @@ def isolate(work):
             section('Photo', 'static void drawUpright', 'static Uri publish(')
             + section('Photo', 'static int tonePixel', 'private static SubjectStyle.Frame composition')
             + section('Photo', 'static int rotationDegrees', 'private static InputStream openPhoto')
-            + section('Photo', 'static final int REVIEW_EDGE', ';') + ';')
+            + section('Photo', 'static final int REVIEW_EDGE', ';') + ';'
+            # Allow cache replay, never publish from a host test.
+            'static android.net.Uri publish(android.content.Context c, Bitmap b, byte[] j, String s)'
+            '{throw new AssertionError();}')
     include('AiPhotoFiles', 'static Bitmap decodeUpright', 'static Uri publish')
     include('SubjectStyle', 'static final class Frame', 'void composePhoto',
             'static final SubjectStyle SEA=new SubjectStyle(); float focusY;')

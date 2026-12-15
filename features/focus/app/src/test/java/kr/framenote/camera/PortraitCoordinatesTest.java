@@ -21,6 +21,44 @@ public class PortraitCoordinatesTest {
                 measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
     }
 
+    @Test public void reopenedHalfLightDoesNotStackBetweenSubjects()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        Bitmap upright=Bitmap.createBitmap(240,320,Bitmap.Config.ARGB_8888);
+        int base=0xff594637;
+        upright.eraseColor(base);
+        try{
+            for(int tag=1;tag<=8;tag++)for(boolean geometry:new boolean[]{false,true}){
+                boolean vertical=tag%2==0;
+                android.net.Uri uri=android.net.Uri.parse("content://review/"+tag+"/"+geometry);
+                Portrait[] faces={new Portrait(vertical?.5f:.4f,vertical?.4f:.5f,.24f,1,false),
+                        new Portrait(vertical?.5f:.6f,vertical?.6f:.5f,.24f,1,false)};
+                Bitmap raw=Bitmap.createBitmap(tag>=5?320:240,tag>=5?240:320,Bitmap.Config.ARGB_8888);
+                raw.eraseColor(base);
+                byte[] jpeg=withExif(raw,tag);
+                raw.recycle();
+                ReviewEdits.remember(context,uri,jpeg,tag,false,null,null,faces,
+                        new float[]{.2f,.2f},geometry?new ReviewGeometry(null,null,null):null);
+                ReviewEdits saved=ReviewEdits.find(context,uri);
+                assertNotNull(saved);
+                Bitmap result=saved.previewHalf(upright);
+                try{
+                    assertEquals(base,result.getPixel(120,160));
+                    assertNotEquals(base,result.getPixel(vertical?120:96,vertical?128:160));
+                    assertNotEquals(base,result.getPixel(vertical?120:144,vertical?192:160));
+                    assertEquals(base,upright.getPixel(120,160));
+                }finally{result.recycle();}
+                Bitmap source=saved.preview();
+                NativePhoto.Edited nativeCopy=saved.halfCopy(jpeg,new JpegSource(jpeg));
+                assertNotNull(nativeCopy);
+                try{
+                    assertEquals(source.getPixel(120,160),nativeCopy.review.getPixel(120,160));
+                    assertNotEquals(source.getPixel(vertical?120:96,vertical?128:160),
+                            nativeCopy.review.getPixel(vertical?120:96,vertical?128:160));
+                }finally{source.recycle();nativeCopy.review.recycle();}
+            }
+        }finally{upright.recycle();}
+    }
+
     @Test public void shutterUsesStillBoundariesEvenWithMeteredPreview(){
         Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
         try{
