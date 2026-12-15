@@ -2655,7 +2655,17 @@ public class PairPortraitTest {
 
     @Test public void nativeShutterUsesFullPairStrengthInSensorOrientation()throws Exception{
         clasp();
-        Proportions pair=plan(this::raised);
+        checkNativePair(plan(this::raised),.298f,.60f,.60f,.16f,.84f);
+    }
+
+    @Test public void foldedArmAndBothPartnersHandsStayFixedInSavedJpegs()throws Exception{
+        // The left forearm is protected from the elbow down. The two
+        // hanging wrists on the right are at .5 + .5 * (.26, .74).
+        checkNativePair(waistFold(9,0,false,.168f),.23f,.43f,.62f,.63f,.87f);
+    }
+
+    private void checkNativePair(Proportions pair,float top,float leftBottom,float rightBottom,
+                                 float... wrists)throws Exception{
         assertNotNull(pair);
         int w=960,h=1280;
         int[] stripes=new int[w*h];
@@ -2669,7 +2679,7 @@ public class PairPortraitTest {
             Bitmap expected=gallery.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(pair.apply(expected));
-                checkProtectedPixels(gallery,expected,.298f,.6f);
+                checkProtectedPixels(gallery,expected,top,leftBottom,rightBottom,wrists);
                 NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,ColorSpace.get(ColorSpace.Named.SRGB),
                         Photo.rotationDegrees(tag),Photo.isReflected(tag),null,null,null,null,true,tag,
                         null,null,null,0,pair);
@@ -2687,7 +2697,7 @@ public class PairPortraitTest {
                     Bitmap decoded=AiPhotoFiles.preview(edited.jpeg);
                     Bitmap control=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
                     Bitmap unedited=AiPhotoFiles.preview(new JpegSource(encode(control)).oriented(tag));
-                    try{checkProtectedPixels(unedited,decoded,.298f,.6f);}
+                    try{checkProtectedPixels(unedited,decoded,top,leftBottom,rightBottom,wrists);}
                     finally{decoded.recycle();control.recycle();unedited.recycle();}
                 }finally{edited.review.recycle();}
             }finally{gallery.recycle();expected.recycle();}
@@ -2769,6 +2779,11 @@ public class PairPortraitTest {
     }
 
     private static void checkProtectedPixels(Bitmap before,Bitmap after,float top,float bottom){
+        checkProtectedPixels(before,after,top,bottom,bottom,.16f,.84f);
+    }
+
+    private static void checkProtectedPixels(Bitmap before,Bitmap after,float top,float leftBottom,
+                                             float rightBottom,float... wrists){
         int w=before.getWidth(),h=before.getHeight(),left=0,right=0;
         assertEquals(w,after.getWidth());
         assertEquals(h,after.getHeight());
@@ -2778,9 +2793,9 @@ public class PairPortraitTest {
             after.getPixels(b,0,w,0,y,w,1);
             for(int x=0;x<w;x++)if(a[x]!=b[x]){
                 float u=(x+.5f)/w,v=(y+.5f)/h;
-                assertTrue("face or leg",v>top&&v<bottom);
+                assertTrue("face or leg",v>top&&v<(u<.5f?leftBottom:rightBottom));
                 assertTrue("clasp or background",Math.abs(u-(u<.5f?.25f:.75f))<.15f);
-                assertTrue("outer hand",Math.hypot((u-(u<.5f?.16f:.84f))*w/h,v-.56f)>.03f);
+                for(float wrist:wrists)assertTrue("hand",Math.hypot((u-wrist)*w/h,v-.56f)>.03f);
                 if(u<.5f)left++;else right++;
             }
         }
