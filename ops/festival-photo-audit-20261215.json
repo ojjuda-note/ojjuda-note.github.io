@@ -46,9 +46,40 @@
       "location": "앞산빨래터공원 일원",
       "album": "2998878",
       "venueOnly": true
+    },
+    "gwangju-acc-winter-festa-2026": {
+      "name": "ACC 윈터 페스타",
+      "location": "국립아시아문화전당 아시아문화광장",
+      "album": "2009775",
+      "venueOnly": true
+    },
+    "cheongju-cheoldanggan-carol-festa-20261224": {
+      "name": "2026 철당간 크리스마스 캐럴 페스타",
+      "location": "충북도청 다목적관·성안길 용두사지 철당간 일원",
+      "album": "125911",
+      "venueOnly": true
     }
   },
   "albums": {
+    "125911": {
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125911&langDiv=KOR",
+      "credit": "한국관광공사",
+      "checkedAt": "2026-12-15",
+      "photos": [
+        {
+          "file": "44/3461444_image2_1.jpg",
+          "title": "청주_청주 용두사지 철당간 (3)",
+          "type": 3,
+          "preview": true
+        },
+        {
+          "file": "05/4120205_image2_1.jpg",
+          "title": "성안길 골목마다 피어나는 천년의 숨결, 청주 원도심 역사 여행_충북_청주_청주용두사지철당간_6.jpg",
+          "type": 1,
+          "preview": true
+        }
+      ]
+    },
     "663785": {
       "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
       "credit": "한국관광공사",
@@ -84,6 +115,25 @@
           "file": "01/3043801_image2_1.jpg",
           "title": "서울광장 스케이트장(7)",
           "type": 3
+        }
+      ]
+    },
+    "2009775": {
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2009775&langDiv=KOR",
+      "credit": "한국관광공사",
+      "checkedAt": "2026-12-15",
+      "photos": [
+        {
+          "file": "11/3408011_image2_1.png",
+          "title": "국립아시아문화전당 (1)",
+          "type": 1,
+          "preview": true
+        },
+        {
+          "file": "13/3408013_image2_1.png",
+          "title": "국립아시아문화전당 (3)",
+          "type": 1,
+          "preview": true
         }
       ]
     },
@@ -167,7 +217,7 @@
   "pending": [
     {
       "eventId": "gwangju-acc-winter-festa-2026",
-      "reason": "Current event poster reuse terms not confirmed."
+      "reason": "Current event poster reuse terms not confirmed; verified venue photos are linked instead."
     },
     {
       "eventId": "seoul-secret-christmas-station-2026",
@@ -175,7 +225,7 @@
     },
     {
       "eventId": "cheongju-cheoldanggan-carol-festa-20261224",
-      "reason": "Current event poster reuse terms not confirmed; official venue-photo alternative investigated."
+      "reason": "Current event poster reuse terms not confirmed; verified venue photos are linked instead."
     }
   ],
   "execution": "Current user-authorized session; no scheduled task rerun. Original PR event data and registration timestamps preserved."
