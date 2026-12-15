@@ -620,6 +620,12 @@
     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
   },
   "events": {
+    "ddp-winter-sleeping-contest-20261220": {"name":"2026 서울윈터페스티벌 겨울잠자기대회","location":"동대문디자인플라자(DDP) 아트홀 1관","album":"2470006","venueOnly":true},
+    "seoul-plaza-ice-rink-202627": {"name":"서울광장 스케이트장 서울 온 아이스","location":"서울광장","album":"663785","archive":true},
+    "daegu-apsan-winter-garden-202627": {"name":"2026 앞산 겨울정원","location":"앞산 카페거리·맛둘레길·앞산빨래터공원 일원","album":"2998878","venueOnly":true},
+    "daegu-apsan-christmas-festival-2026": {"name":"2026 앞산 크리스마스 축제","location":"앞산빨래터공원 일원","album":"2998878","venueOnly":true},
+    "gwangju-acc-winter-festa-2026": {"name":"ACC 윈터 페스타","location":"국립아시아문화전당 아시아문화광장","album":"2009775","venueOnly":true},
+    "cheongju-cheoldanggan-carol-festa-20261224": {"name":"2026 철당간 크리스마스 캐럴 페스타","location":"충북도청 다목적관·성안길 용두사지 철당간 일원","album":"125911","venueOnly":true},
     "ansan-asac-quad-flame-20270123": {"name":"ASAC 쿼드 〈연극의 질문들: 이성열_화염〉","location":"안산문화예술의전당 달맞이극장","album":"130556","venueOnly":true},
     "ansan-gu-jabeom-winter-music-20261223": {"name":"구자범 겨울음악회 〈Melanc-holy in Christmas〉","location":"안산문화예술의전당 달맞이극장","album":"130556","venueOnly":true},
     "ansan-ju-hyunmi-song-century-20261226": {"name":"ASAC 주현미 콘서트 〈가요백년을 노래하다〉","location":"안산문화예술의전당 달맞이극장","album":"130556","venueOnly":true},
@@ -731,6 +737,10 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "125911": [{"file":"44/3461444_image2_1.jpg","title":"청주_청주 용두사지 철당간 (3)","type":3,"preview":true},{"file":"05/4120205_image2_1.jpg","title":"성안길 골목마다 피어나는 천년의 숨결, 청주 원도심 역사 여행_충북_청주_청주용두사지철당간_6.jpg","type":1,"preview":true}],
+    "663785": [{"file":"99/3043799_image2_1.jpg","title":"서울광장 스케이트장(5)","type":3,"preview":true},{"file":"95/3043795_image2_1.jpg","title":"서울광장 스케이트장(1)","type":3},{"file":"96/3043796_image2_1.jpg","title":"서울광장 스케이트장(2)","type":3},{"file":"97/3043797_image2_1.jpg","title":"서울광장 스케이트장(3)","type":3},{"file":"98/3043798_image2_1.jpg","title":"서울광장 스케이트장(4)","type":3},{"file":"01/3043801_image2_1.jpg","title":"서울광장 스케이트장(7)","type":3}],
+    "2009775": [{"file":"11/3408011_image2_1.png","title":"국립아시아문화전당 (1)","type":1,"preview":true},{"file":"13/3408013_image2_1.png","title":"국립아시아문화전당 (3)","type":1,"preview":true}],
+    "2998878": [{"file":"71/3569971_image2_1.JPG","title":"대구_앞산빨래터공원 (2)","type":1,"preview":true},{"file":"72/3569972_image2_1.JPG","title":"대구_앞산빨래터공원 (3)","type":1},{"file":"73/3569973_image2_1.JPG","title":"대구_앞산빨래터공원 (4)","type":1},{"file":"74/3569974_image2_1.JPG","title":"대구_앞산빨래터공원 (5)","type":1},{"file":"75/3569975_image2_1.JPG","title":"대구_앞산빨래터공원 (6)","type":1},{"file":"76/3569976_image2_1.JPG","title":"대구_앞산빨래터공원 (7)","type":1}],
     "1014373": [{"file":"49/1023849_image2_1.jpg","title":"전북 익산시_흙가든허브오리03","type":3,"preview":true}],
     "1014394": [{"file":"62/1023862_image2_1.jpg","title":"전북 전주시_고궁01","type":3,"preview":true},{"file":"64/1023864_image2_1.jpg","title":"전북 전주시_고궁03","type":3},{"file":"65/1023865_image2_1.jpg","title":"전북 전주시_고궁04","type":3},{"file":"66/1023866_image2_1.jpg","title":"전북 전주시_고궁05","type":3},{"file":"67/1023867_image2_1.jpg","title":"전북 전주시_고궁06","type":3},{"file":"68/1023868_image2_1.jpg","title":"전북 전주시_고궁07","type":3}],
     "1019521": [{"file":"39/1023939_image2_1.jpg","title":"제주 서귀포시_진주식당07","type":3,"preview":true},{"file":"41/1023941_image2_1.jpg","title":"제주 서귀포시_진주식당09","type":3},{"file":"69/2046469_image2_1.jpg","title":"제주_서귀포_진주식당05","type":3},{"file":"71/2046471_image2_1.jpg","title":"제주_서귀포_진주식당06","type":3},{"file":"72/2046472_image2_1.jpg","title":"제주_서귀포_진주식당07","type":3},{"file":"74/2046474_image2_1.jpg","title":"제주_서귀포_진주식당08","type":3}],
