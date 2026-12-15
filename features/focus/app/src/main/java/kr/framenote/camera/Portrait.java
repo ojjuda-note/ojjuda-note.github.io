@@ -138,11 +138,12 @@ final class Portrait {
         for(NaturalFaceFinish.Features f:plan.faces){
             boolean eyesAndNose=f.leftEye.length>0&&f.rightEye.length>0&&f.nose.length>0
                     &&pairedMarks(f.bounds,f.leftEye[0],f.rightEye[0])&&f.bounds.contains(f.nose[0].x,f.nose[0].y);
-            if(!eyesAndNose&&!pairedMarks(f.bounds,f.leftCheek,f.rightCheek))continue;
+            // An obscured face is still a boundary for its neighbor's fill.
+            boolean measured=eyesAndNose||pairedMarks(f.bounds,f.leftCheek,f.rightCheek);
             RectF b=new RectF(f.bounds.left/w,f.bounds.top/h,f.bounds.right/w,f.bounds.bottom/h);
             if(!b.intersect(0,0,1,1)||b.width()*w<20||b.height()*h<24)continue;
             GroupSelfie.Face face=new GroupSelfie.Face(b,1f);
-            face.light=sample(review,b.centerX(),b.centerY())/255f;
+            face.light=measured?sample(review,b.centerX(),b.centerY())/255f:0;
             faces.add(face);
         }
         return regions(faces,false,w/(float)h,false);
@@ -166,6 +167,12 @@ final class Portrait {
                 RectF next=other.bounds;
                 float spacing=(float)Math.hypot(b.centerX()-next.centerX(),(b.centerY()-next.centerY())/(1.25f*aspect));
                 radius=Math.min(radius,spacing*b.width()/(b.width()+next.width()));
+                // Center spacing separates the ellipses, but either can still
+                // brighten the other person's face. Stop at the nearest point
+                // of the other box in the same elliptical distance units.
+                float dx=Math.max(0,Math.max(next.left-b.centerX(),b.centerX()-next.right));
+                float dy=Math.max(0,Math.max(next.top-b.centerY(),b.centerY()-next.bottom));
+                radius=Math.min(radius,(float)Math.hypot(dx,dy/(1.25f*aspect)));
             }
             if(radius>=.012f)fills.add(new Portrait(reverse?1-b.centerX():b.centerX(),b.centerY(),radius,aspect,nightLights));
         }

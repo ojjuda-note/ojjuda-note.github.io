@@ -15,6 +15,37 @@ import static org.junit.Assert.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
 
+    private static NaturalFaceFinish.Features cheekPair(RectF b,boolean measured){
+        return new NaturalFaceFinish.Features(b,null,null,null,null,null,
+                measured?new PointF(b.centerX()-20,b.centerY()):null,
+                measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
+    }
+
+    @Test public void shadowFillDoesNotCrossIntoAnotherDetectedFace(){
+        for(boolean vertical:new boolean[]{false,true})for(boolean measured:new boolean[]{false,true}){
+            RectF first=new RectF(20,20,180,220);
+            RectF second=new RectF(first);
+            second.offset(vertical?0:120,vertical?150:0);
+            Bitmap b=Bitmap.createBitmap(320,400,Bitmap.Config.ARGB_8888);
+            try{
+                int original=0xff805c48;
+                b.eraseColor(original);
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(320,400,Arrays.asList(
+                        cheekPair(first,true),cheekPair(second,measured)));
+                Portrait[] faces=Portrait.stillFills(plan,b);
+                assertEquals(measured?2:1,faces.length);
+                new ReviewGeometry(null,null,null).finish(b,faces,measured?
+                        new float[]{.30f,.16f}:new float[]{.30f});
+                assertNotEquals(original,b.getPixel(100,120));
+                if(measured)assertNotEquals(original,b.getPixel((int)second.centerX(),(int)second.centerY()));
+                for(int y=0;y<400;y++)for(int x=0;x<320;x++){
+                    if(second.contains(x+.5f,y+.5f)&&(!measured||first.contains(x+.5f,y+.5f)))
+                        assertEquals(original,b.getPixel(x,y));
+                }
+            }finally{b.recycle();}
+        }
+    }
+
     @Test public void portraitMeterIsSymmetricBeforeGradeAndCurveSelection(){
         for(int[] size:new int[][]{{389,515},{1080,2122},{31,127},{1,3}}){
             int w=size[0],h=size[1];

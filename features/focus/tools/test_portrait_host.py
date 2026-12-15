@@ -82,7 +82,7 @@ def isolate(work):
     def include(name, start, end, suffix=''):
         body = section(name, start, end)
         (work / f'{name}.java').write_text(
-            f'package {PACKAGE}; import android.graphics.*; import java.io.IOException; import java.util.concurrent.CancellationException; final class {name} {{\n'
+            f'package {PACKAGE}; import android.graphics.*; import java.util.List; import java.util.ArrayList; import java.io.IOException; import java.util.concurrent.CancellationException; final class {name} {{\n'
             f'{body}{suffix}\n}}\n', encoding='utf-8')
 
     include('Guide', 'static float clamp', 'static final class Light')
@@ -103,7 +103,7 @@ def isolate(work):
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'final float x, y, radius, aspect;', 'static float eyeSpan',
             section('Portrait', 'static int luminance', '// Sample cheeks')
-            + section('Portrait', 'private static float ramp', 'private static int sample')
+            + section('Portrait', 'static Portrait[] stillFills', 'float measureGain(Bitmap')
             + section('Portrait', 'static float[] gainByLuma', '\n}'))
     include('ShadowChroma', 'private static final float MAX_STRENGTH', 'static float measure(',
             section('ShadowChroma', 'private static boolean matchesLine', '\n}'))
