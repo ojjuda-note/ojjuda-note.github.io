@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-15",
+  "department": "OJ-AI-D10",
+  "input": "ojjuda-festival-list(3).md",
+  "baseCommit": "1a903a5c32215f77f867535d3ff633be1d1a5a9c",
+  "candidateCount": 12,
+  "acceptedEventCount": 10,
+  "addedRecordCount": 12,
+  "previousRecordCount": 960,
+  "totalRecordCount": 972,
+  "existingRecordsPreserved": true,
+  "duplicateRecordsAdded": 0,
+  "acceptedCandidates": [
+    {
+      "name": "창동눈꽃축제",
+      "ids": [
+        "changwon-changdong-snow-festival-2026"
+      ],
+      "sourceUrl": "https://www.changwon.go.kr/tour/board/view.do?menuCode=001_004006004000&boardNo=3&dataNo=1649",
+      "note": "전체 기간 보존. 눈꽃 연출은 금·토·일 및 성탄전야만 반영하고 비운영일을 closedDates에 기록. 종료된 10/31~11/1 공연은 새 프로그램으로 소개하지 않음."
+    },
+    {
+      "name": "거창크리스마스트리문화축제",
+      "ids": [
+        "geochang-christmas-tree-festival-2026"
+      ],
+      "sourceUrl": "https://geochangchristmas.kr/theme/xmas/html/gcctf/01.php",
+      "verificationSources": [
+        "https://geochangchristmas.kr/bbs/board.php?bo_table=news&wr_id=81"
+      ],
+      "note": "주최 측 2026년 공식 개요와 리플릿 대조. 문의 사무실의 주말 휴무를 축제 휴무로 적용하지 않음."
+    },
+    {
+      "name": "하모하모 페스타",
+      "ids": [
+        "jinju-hamohamo-rodeo-20261216",
+        "jinju-hamohamo-history-park-20261218"
+      ],
+      "sourceUrl": "https://young.jinju.go.kr/young/board/notice/read/440",
+      "verificationSources": [
+        "https://hamohamo.cloud/guide/"
+      ],
+      "note": "시청 포스터의 운영 사이트 연결 확인. 종료된 12/12는 신규 등록하지 않고, 12/16과 12/18~19를 장소별로 분리."
+    },
+    {
+      "name": "남원겨울동화축제 Four동 포동",
+      "ids": [
+        "namwon-winter-fairytale-festival-2026"
+      ],
+      "sourceUrl": "https://www.jbct.or.kr/portal/site/menu/MENU_000000000000376?id=4268&region=namwon",
+      "note": "주최 남원시의 전북문화포털 자료 확인. 장소는 남원예촌지구 일원으로 보정하고 광한루원으로 확대하지 않음."
+    },
+    {
+      "name": "전주제야축제",
+      "ids": [
+        "jeonju-new-years-eve-festival-2026"
+      ],
+      "sourceUrl": "https://jeonju.go.kr/planweb/board/view.9is?boardUid=ff8080818b5bc5cf018ba8ca7216641f&contentUid=ff8080818990c349018b041a87fe3960&dataUid=9be517a8a1b01cbc01a1ec4f83c52264&page=16",
+      "note": "12/31 21:00~1/1 00:10의 한 차례 행사로 명시."
+    },
+    {
+      "name": "육거리야시장 윈터페스타",
+      "ids": [
+        "cheongju-yukgeori-winter-festa-20261219",
+        "cheongju-yukgeori-winter-festa-20261225"
+      ],
+      "sourceUrl": "https://www.cheongju.go.kr/www/selectBbsNttView.do?bbsNo=40&key=23485&nttNo=281392",
+      "note": "12/19와 12/25를 별도 하루 일정으로 등록. 사이 날짜를 개최일로 만들지 않음."
+    },
+    {
+      "name": "생명누리공원 눈썰매장",
+      "ids": [
+        "cheongju-saengmyeongnuri-snow-sled-202627"
+      ],
+      "sourceUrl": "https://www.cheongju.go.kr/www/selectBbsNttView.do?bbsNo=40&key=23485&nttNo=281392",
+      "note": "월요일 휴장. 무심천의 신정·설 휴장을 이 시설에 복사하지 않음."
+    },
+    {
+      "name": "무심천 어린이 썰매장",
+      "ids": [
+        "cheongju-musimcheon-child-sled-202627"
+      ],
+      "sourceUrl": "https://www.cheongju.go.kr/www/selectBbsNttView.do?bbsNo=40&key=23485&nttNo=281392",
+      "note": "월요일 및 2027-01-01·02-06·02-07 휴장, 보호자 동반 초등학생 이하 조건 반영."
+    },
+    {
+      "name": "B-ARTs FESTA",
+      "ids": [
+        "busan-b-arts-festa-2026"
+      ],
+      "sourceUrl": "https://www.bscf.or.kr/view.do?no=1015&pgMode=show&evntNewsSn=485",
+      "note": "12/14 휴관. 공연일만으로 전시 운영일을 제한하지 않음."
+    },
+    {
+      "name": "해운대 북극곰축제",
+      "ids": [
+        "busan-haeundae-polar-bear-festival-2027"
+      ],
+      "sourceUrl": "https://visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6534&menuCd=DOM_000000204012000000",
+      "note": "2027년 제40회, 1/16 전야·마켓과 1/17 본행사를 구분. 08~10시는 동행수영 시간이며 전체 운영시간이 아님."
+    }
+  ],
+  "deferredCandidates": [
+    {
+      "name": "포항 헬로 윈터 빌리지",
+      "requestedStart": "2026-12-19",
+      "requestedEnd": "2026-12-19",
+      "status": "official_source_unconfirmed",
+      "candidateUrl": "https://www.instagram.com/p/Dg1pZSOpBWa/",
+      "reason": "행사명 계정의 날짜는 확인했으나 공식 주최 연결과 장소를 확인하지 못함. 이전 기사상의 12/18~19 기획안도 최신 공식 일정으로 사용하지 않음."
+    },
+    {
+      "name": "충주 사과축제 사과해요, 우리",
+      "requestedStart": "2026-12-26",
+      "requestedEnd": "2026-12-26",
+      "status": "official_source_unconfirmed",
+      "candidateUrl": "https://www.instagram.com/p/DgnIx7PEUS4/",
+      "sources": [
+        "https://m.godowon.com/news/news_view.gdw?no=8128",
+        "https://www.godowoncenter.com/program/program_detail.goc?p_id=pid_supporters_daymedi"
+      ],
+      "reason": "2026-01-02 공식 회고는 2025년 송년행사임. 2026-12-26 사과축제 개최를 입증하는 주최 공지는 찾지 못해 올해 일정으로 복사하지 않음."
+    }
+  ],
+  "verifiedVenueCoordinates": [
+    {
+      "id": "jinju-hamohamo-history-park-20261218",
+      "address": "경남 진주시 논개길 7 (본성동)",
+      "lat": 35.19055,
+      "lng": 128.083627,
+      "album": "3544009",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544009&langDiv=KOR",
+      "method": "공식 getTourCatDetail.do의 tourDb.xCoord/yCoord, 대표 장소 위치이며 행사 입구를 뜻하지 않음",
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "busan-haeundae-polar-bear-festival-2027",
+      "address": "부산 해운대구 해운대해변로 264",
+      "lat": 35.1590840227,
+      "lng": 129.1602785648,
+      "album": "126081",
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126081&langDiv=KOR",
+      "method": "공식 getTourCatDetail.do의 tourDb.xCoord/yCoord, 대표 장소 위치이며 행사 입구를 뜻하지 않음",
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "photos": {
+    "linkedEventCount": 2,
+    "newPhotoCount": 2,
+    "reusedPhotoCount": 2,
+    "venueOnly": true,
+    "albums": [
+      {
+        "id": "126081",
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126081&langDiv=KOR",
+        "files": [
+          "49/4105449_image2_1.jpg",
+          "48/4105448_image2_1.jpg"
+        ],
+        "license": "공공누리 제1유형",
+        "credit": "한국관광공사",
+        "checkedAt": "2026-12-15"
+      },
+      {
+        "id": "3544009",
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3544009&langDiv=KOR",
+        "files": [
+          "58/3543958_image2_1.jpg",
+          "60/3543960_image2_1.JPG"
+        ],
+        "license": "공공누리 제3유형",
+        "credit": "한국관광공사",
+        "checkedAt": "2026-12-15"
+      }
+    ],
+    "note": "공식 개별 사진 권한과 원본 접속 확인. 청주시 보도자료의 제2유형 사진은 추가하지 않음."
+  },
+  "scheduleHandling": {
+    "outing": "기존 closedDates/closedWeekdays 지원으로 방문 날짜 검색에 휴무를 적용. 하모하모·육거리는 장소/날짜별 별도 행.",
+    "legacyFestival": "기존 축제 달력·ICS는 전체 start/end 기간을 표시하며 상세 안내에 휴무를 명시. UI·달력 코드 변경은 이번 자료 갱신에 포함하지 않음."
+  },
+  "manualFestivalTestsRun": false
+}
