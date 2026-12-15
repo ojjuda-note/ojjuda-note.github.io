@@ -15,6 +15,7 @@ jobs:
           fetch-depth: 2
       - name: Reproduce checked data blobs only
         run: |
+          git fetch --depth=1 origin 133090590938daac0b0e427eaaa62579ecf52701
           node ops/transfer-restaurants-c2s56-20261216.cjs
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
