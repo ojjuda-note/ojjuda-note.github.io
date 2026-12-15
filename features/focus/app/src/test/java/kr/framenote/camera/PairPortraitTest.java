@@ -756,6 +756,45 @@ public class PairPortraitTest {
         assertEquals(0,calls);
     }
 
+    @Test public void joinedLowerSilhouettesAllowOnlyTheSeparatedUpperBand()throws Exception{
+        clasp();
+        fill(100,148,156,230);
+        Proportions edit=plan(this::raised);
+        assertNotNull(edit);
+        assertEquals(2,calls);
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        edit.write(new DataOutputStream(bytes));
+        Proportions saved=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+        for(int y=0;y<256;y++)for(int x=0;x<256;x++)
+            if(y<=76||y>=110||x>=102&&x<=154)
+                assertEquals(0,shift(saved,x/256f,y/256f),0);
+        checkRenderedPattern(saved,.298f,.43f);
+    }
+
+    @Test public void lowerContactCannotHideAnotherArmOrAnUncertainConnection()throws Exception{
+        for(int fault=0;fault<8;fault++){
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            clasp();
+            fill(100,fault==0?133:148,156,fault==1?160:230);
+            if(fault==2)mask.setPixel(119,151,Color.argb(128,255,255,255));
+            if(fault==3)mask.setPixel(128,109,Color.WHITE);
+            final int mode=fault;
+            calls=0;
+            assertNull("fault "+fault,plan(crop->{
+                float[][] p=raised(crop);
+                if(calls==2){
+                    if(mode==4)p[10][1]=(98-102)/154f;
+                    if(mode==5)p[0][1]=.9f;
+                    if(mode==6)p[7][1]=(127-102)/154f;
+                    if(mode==7)p[10][0]=.59f;
+                }
+                return p;
+            }));
+        }
+    }
+
     @Test public void secondContactAtWaistCancelsOverheadException()throws Exception{
         clasp();
         fill(100,143,156,144);

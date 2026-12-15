@@ -283,14 +283,37 @@ final class PairPortrait {
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
-        // A second bridge, even a single pixel in the editable band, vetoes both edits.
+        // Never allow a bridge in the editable band.
         int first=(int)(top*h),last=(int)Math.ceil(bottom*h);
+        int overlap=(int)Math.ceil(margin*w);
         int gap=divider(first,last,last-first,split,pad,offset);
-        if(gap<0)return null;
+        if(gap<0)return upperPair(a,b,left,right,split,pad,top,bottom,overlap);
         // Never move the pose crops or assign shared pixels to either body.
         // With an offset gap freeze the entire overlap below the shoulders.
-        int overlap=(int)Math.ceil(margin*w);
         return combine(a,b,left,right,split,top,bottom,overlap,gap==split?0:overlap,0);
+    }
+
+    // A long continuous join below both outside wrists can be a skirt or
+    // coat. Do not assign it to either person. Require clear upper bodies
+    // and freeze everything from the higher outside elbow down.
+    private Proportions upperPair(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
+                                  int split,int pad,float top,float hips,int overlap){
+        if(recoveredWrist[0]>=0||recoveredWrist[1]>=0||split<overlap||split+overlap>w)return null;
+        int l=left.p[5][1]<left.p[6][1]?5:6;
+        int r=right.p[5][1]>right.p[6][1]?5:6;
+        if(!hanging(left,l,1)||!hanging(right,r,-1)
+                ||left.p[l+4][2]<MIN_SCORE||right.p[r+4][2]<MIN_SCORE)return null;
+        float bottom=Math.min(left.p[l+2][0],right.p[r+2][0]);
+        if(bottom-top<MIN_TORSO_HEIGHT)return null;
+        int join=(int)(top*h);
+        while(join<h&&separatedRow(join,split,pad))join++;
+        if(join<=Math.max(left.p[l+4][0],right.p[r+4][0])*h||join>=hips*h)return null;
+        float lowerHip=Math.max(Math.max(left.p[11][0],left.p[12][0]),Math.max(right.p[11][0],right.p[12][0]));
+        int end=(int)Math.ceil((lowerHip+.5f*Math.min(a.height(),b.height()))*h);
+        if(end>h)return null;
+        for(int y=join;y<end;y++)for(int x=split-overlap;x<split+overlap;x++)
+            if((pixels[y*w+x]>>>24)<155)return null;
+        return combine(a,b,left,right,split,top,bottom,overlap,overlap,0);
     }
 
     // A low clasp can connect the silhouettes without obscuring either upper
@@ -765,7 +788,7 @@ final class PairPortrait {
     private Proportions one(RectF box,Guide.Pose p,int from,int to,float top,float bottom,int overlap,int below,
                             Proportions.PairTexture texture){
         // Never reshape the side of the body below a rechecked elbow. Keep
-        // the original clearance check all the way to both hips in joinedPair.
+        // the stricter of the original cutoff and the rechecked elbow guard.
         float[] drift=from==0?leftDrift:rightDrift;
         int recovered=recoveredWrist[from==0?0:1];
         for(int wrist=9;wrist<=10;wrist++)if(wrist==recovered||p.p[wrist][2]<MIN_SCORE){
