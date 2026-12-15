@@ -558,8 +558,13 @@ final class PairPortrait {
     // A single visible arm can receive both labels at high confidence.
     // Require separate evidence in the original matte, even across cell edges.
     private boolean distinctArms(Guide.Pose p){
-        for(int j=7;j<=9;j+=2){
-            if(p.has(j)&&p.has(j+1)&&!distinct(p.p[j],p.p[j+1]))return false;
+        // Check across joint types too. A folded hand can be assigned
+        // to either elbow without the two wrist labels coinciding.
+        for(int j=7;j<10;j++){
+            if(!p.has(j))continue;
+            for(int k=j+1;k<=10;k++){
+                if(p.has(k)&&!distinct(p.p[j],p.p[k]))return false;
+            }
         }
         return true;
     }

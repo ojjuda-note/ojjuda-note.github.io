@@ -1913,6 +1913,47 @@ public class PairPortraitTest {
         }
     }
 
+    // The same foreground cell can be labelled as a wrist and an elbow,
+    // even though the two elbows and the two wrists are distinct.
+    private Proportions folded(boolean left,int wrist,int elbow,float dy)throws Exception{
+        calls=0;
+        return plan(crop->{
+            float[][] p=pose(crop);
+            if(calls==(left?1:2)){
+                p[5][1]=.37f;
+                p[6][1]=.63f;
+                p[7][1]=.41f;
+                p[8][1]=.59f;
+                p[wrist][0]=p[elbow][0]+dy;
+                p[wrist][1]=p[elbow][1]+.001f;
+            }
+            return p;
+        });
+    }
+
+    @Test public void foldedWristCannotDuplicateTheOppositeElbow()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int wrist:new int[]{9,10}){
+            assertNull(folded(left,wrist,17-wrist,.001f));
+        }
+    }
+
+    @Test public void collapsedForearmCannotLocateAHand()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int wrist:new int[]{9,10}){
+            assertNull(folded(left,wrist,wrist-2,.001f));
+        }
+    }
+
+    @Test public void separateFoldedHandPinsTheCrossingButKeepsBothTorsos()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int wrist:new int[]{9,10}){
+            Proportions pair=folded(left,wrist,17-wrist,.06f);
+            assertNotNull(pair);
+            float center=left?.25f:.75f;
+            assertEquals(0,shift(pair,center,.46f),0);
+            assertEquals(0,shift(pair,center+(wrist==9?.045f:-.045f),.49f),0);
+            for(float x:new float[]{.25f,.75f})assertTrue(shift(pair,x+.015f,.35f)>0);
+        }
+    }
+
     private Proportions sideView(boolean left,int changed,float dx)throws Exception{
         calls=0;
         return plan(crop->{
