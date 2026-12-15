@@ -77,6 +77,30 @@ public class PairPortraitTest {
             });
             assertNull(Photo.editCapture(jpeg,source,space,d,mirror,null,null,lights,gains,true,7,persistent,null,0,pair));
             assertEquals(2,failures[0]);
+            Photo.CameraJpeg camera=new Photo.CameraJpeg(jpeg,270,true);
+            assertEquals(7,camera.direction);
+            android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+            EditDraft draft=EditDraft.create(context);
+            Bitmap sensor=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            try{
+                Photo.Saved saved=Photo.saveOriginal(context,draft,camera,Photo.reviewBitmap(sensor,d,mirror));
+                try{
+                    assertFalse(saved.proportions);
+                    assertNull(saved.originalReview);
+                    assertArrayEquals(new JpegSource(pristine).oriented(7),
+                            java.nio.file.Files.readAllBytes(EditDraft.from(context,saved.uri).source().toPath()));
+                    Bitmap reopened=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(draft.finished),1280);
+                    try{
+                        assertEquals(w,reopened.getWidth());
+                        assertEquals(h,reopened.getHeight());
+                        for(Portrait light:lights){
+                            int x=Math.round(light.x*w),y=Math.round(light.y*h);
+                            assertEquals(sensor.getPixel(h-1-y,w-1-x),reopened.getPixel(x,y));
+                            assertEquals(saved.review.getPixel(x,y),reopened.getPixel(x,y));
+                        }
+                    }finally{reopened.recycle();}
+                }finally{saved.thumb.recycle();saved.review.recycle();}
+            }finally{sensor.recycle();draft.discard();}
             assertArrayEquals(pristine,jpeg);
         }finally{control.review.recycle();}
     }

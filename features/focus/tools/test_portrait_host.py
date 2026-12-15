@@ -82,7 +82,7 @@ def isolate(work):
     def include(name, start, end, suffix=''):
         body = section(name, start, end)
         (work / f'{name}.java').write_text(
-            f'package {PACKAGE}; import android.graphics.*; import java.util.List; import java.util.ArrayList; import java.io.IOException; import java.util.concurrent.CancellationException; final class {name} {{\n'
+            f'package {PACKAGE}; import android.graphics.*; import java.util.List; import java.util.ArrayList; import java.io.*; import android.content.Context; import android.net.Uri; import android.media.ExifInterface; import java.util.Locale; import java.util.concurrent.CancellationException; final class {name} {{\n'
             f'{body}{suffix}\n}}\n', encoding='utf-8')
 
     include('Guide', 'static float clamp', 'static final class Light')
@@ -129,8 +129,18 @@ def isolate(work):
         'class ApprovedDetailModel { DetailedRetouch.Target target; int[] values; }\n'
         'class DetailedRetouch { static class Target {} static Bitmap renderEncoded('
         'Bitmap b,Target t,int[] v,int d,boolean r){throw new AssertionError();} }\n', encoding='utf-8')
+    # Exercise byte-preserving private drafts on the host. No MediaStore or tag copying.
+    (work / 'EditDraft.java').write_text(
+        section('EditDraft', 'package ', '    // A large manual-filter')
+        + section('EditDraft', '    void discard()', '    static List<EditDraft> list') + '}\n'
+        'class PhotoEdit { static void copyCaptureTags(File a,File b,boolean c)throws IOException'
+        '{throw new AssertionError();} }\n', encoding='utf-8')
     include('Photo', 'static Bitmap reviewBitmap', 'private static Bitmap thumbnail',
-            section('Photo', 'static void drawUpright', 'static Uri publish(')
+            section('Photo', 'static class Saved', '        private String captureId;')
+            + section('Photo', '        CameraJpeg(byte[] bytes', '        Uri publishOriginal(') + '}\n'
+            + section('Photo', 'private static Bitmap thumbnail', 'private static Saved render')
+            + section('Photo', 'static Saved saveOriginal', '    // Compare the complete')
+            + section('Photo', 'static void drawUpright', 'static Uri publish(')
             + section('Photo', 'private static float[] matrix(', 'private static SubjectStyle.Frame composition')
             + section('Photo', 'static int rotationDegrees', 'private static InputStream openPhoto')
             + section('Photo', 'static final int REVIEW_EDGE', ';') + ';'

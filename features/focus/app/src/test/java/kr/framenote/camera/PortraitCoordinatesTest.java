@@ -14,6 +14,61 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void originalDraftReopensWithCameraRotationAndSelfieMirror()throws Exception{
+        Bitmap raw=markers();
+        try{
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            assertTrue(raw.compress(Bitmap.CompressFormat.JPEG,98,out));
+            for(boolean mirror:new boolean[]{false,true}){
+                for(int tag=1;tag<=8;tag++)
+                    verifyOriginal(withExif(raw,tag),90,mirror,Photo.rotationDegrees(tag),Photo.isReflected(tag)^mirror,false);
+                for(int rotation:new int[]{90,270})
+                    verifyOriginal(out.toByteArray(),rotation,mirror,rotation,mirror,false);
+            }
+        }finally{raw.recycle();}
+    }
+
+    @Test public void damagedDirectoryRetainsCameraBytesAndMatchesReopenedDraft()throws Exception{
+        Bitmap raw=markers();
+        try{
+            byte[] jpeg=withExif(raw,6);
+            jpeg[16]=127; // IFD offset outside the APP1 segment. Cannot insert orientation.
+            assertNull(new JpegSource(jpeg).oriented(7));
+            for(int rotation:new int[]{0,90,270})for(boolean mirror:new boolean[]{true,false})
+                verifyOriginal(jpeg,rotation,mirror,rotation,mirror,true);
+        }finally{raw.recycle();}
+    }
+
+    private static void verifyOriginal(byte[] jpeg,int rotation,boolean mirror,int degrees,boolean reflected,
+                                       boolean unchanged)throws Exception{
+        byte[] before=jpeg.clone();
+        Photo.CameraJpeg camera=new Photo.CameraJpeg(jpeg,rotation,mirror);
+        assertEquals(degrees,camera.degrees);
+        assertEquals(reflected,camera.reflect);
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        EditDraft draft=EditDraft.create(context);
+        Bitmap sensor=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+        Bitmap original=Photo.reviewBitmap(sensor,camera.degrees,camera.reflect);
+        try{
+            Photo.Saved saved=Photo.saveOriginal(context,draft,camera,original);
+            assertFalse(saved.proportions);
+            assertNull(saved.originalReview);
+            assertEquals(draft.uri(),saved.uri);
+            byte[] stored=java.nio.file.Files.readAllBytes(EditDraft.from(context,saved.uri).source().toPath());
+            assertArrayEquals(before,jpeg);
+            assertArrayEquals(unchanged||!camera.rewrite?before:new JpegSource(before).oriented(camera.direction),stored);
+            Bitmap gallery=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(draft.finished),1280);
+            try{
+                assertEquals(saved.review.getWidth(),gallery.getWidth());
+                assertEquals(saved.review.getHeight(),gallery.getHeight());
+                for(boolean red:new boolean[]{true,false}){
+                    assertEquals(box(saved.review,red),box(gallery,red));
+                    assertEquals(box(unchanged?sensor:original,red),box(gallery,red));
+                }
+            }finally{gallery.recycle();saved.thumb.recycle();saved.review.recycle();}
+        }finally{sensor.recycle();if(!original.isRecycled())original.recycle();draft.discard();}
+    }
+
     @Test public void previewRoundsEachChannelOnceWithoutCarryOrLosingLastColumns(){
         // 2560x70 becomes 35x1280 after rotation, including a final 3-column block.
         int w=2560,h=70;

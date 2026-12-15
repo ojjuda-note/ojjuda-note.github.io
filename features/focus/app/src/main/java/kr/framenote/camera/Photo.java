@@ -356,23 +356,13 @@ final class Photo {
             }
             if(protectSource&&(chosen==null||chosen==CameraFilter.ORIGINAL)){
                 if(tone||faceLift)capture.fallback="원본 화질을 유지하려고 보정본을 저장하지 못했어요";
-                byte[] encoded=capture.displayBytes();
-                if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
-                // A malformed metadata directory cannot safely express the requested transform.
-                // Keep the full camera file and show the same orientation the gallery will use.
-                Bitmap rawPreview=decode(jpeg,previewSample,false);
-                try{
-                    Bitmap savedOrientation=reviewBitmap(rawPreview,rotationDegrees(capture.orientation),isReflected(capture.orientation));
-                    original.recycle();
-                    return saveOriginal(context,draft,capture,jpeg,savedOrientation);
-                }finally{rawPreview.recycle();}
+                return saveOriginal(context,draft,capture,original);
             }
         }
         boolean localEdits=noise>0||learned!=null||facePlan!=null||blur&&v!=null||faceLift||stillVision!=null&&v!=null&&!Food.mode(id);
         boolean mayKeep=!tone&&geometry==null;
         if(mayKeep&&!localEdits){
-            byte[] encoded=capture.displayBytes();
-            if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+            return saveOriginal(context,draft,capture,original);
         }
         int initialSample=editSampleSize(width,height);
         for(int sample=initialSample;;sample*=2){
@@ -384,8 +374,7 @@ final class Photo {
             }catch(OutOfMemoryError allocation){
                 if(style==0){
                     capture.fallback="메모리가 부족해 원본만 저장했어요";
-                    byte[] encoded=capture.displayBytes();
-                    if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+                    return saveOriginal(context,draft,capture,original);
                 }
                 if(Math.max(width,height)/sample<=1280)throw allocation;
                 android.util.Log.w("OjjudaFocus","Retrying photo edit at smaller size");
@@ -409,10 +398,23 @@ final class Photo {
         return result;
     }
 
-    private static Saved saveOriginal(Context context,EditDraft draft,CameraJpeg capture,byte[] jpeg,Bitmap original)throws Exception{
+    static Saved saveOriginal(Context context,EditDraft draft,CameraJpeg capture,Bitmap original)throws Exception{
+        byte[] jpeg=capture.displayBytes();
+        boolean raw=jpeg==null;
+        if(raw)jpeg=capture.bytes;
         Uri uri=capture.galleryUri;
         if(draft!=null){Uri working=draft.write(null,jpeg,null,false,1);if(uri==null)uri=working;}
         else if(uri==null)uri=publish(context,null,jpeg,"");
+        if(raw){
+            // The gallery sees only the sensor EXIF when a rewrite fails. Undo the
+            // additional selfie flip and/or missing-tag rotation on the small review.
+            // A reflected quarter turn is its own inverse. Never decode the JPEG again.
+            boolean flip=capture.reflect!=isReflected(capture.orientation);
+            int extra=capture.degrees-rotationDegrees(capture.orientation);
+            Bitmap stored=reviewBitmap(original,flip?extra:(360-extra)%360,flip);
+            original.recycle();
+            original=stored;
+        }
         return new Saved(uri,thumbnail(original),original,capture.shutter,false);
     }
 
@@ -720,8 +722,7 @@ final class Photo {
                 }
             }
             if(keepEncoding&&!proportions&&!localChange){
-                byte[] encoded=capture.displayBytes();
-                if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+                return saveOriginal(context,draft,capture,original);
             }
             // An HDR gain map from the source no longer describes the edited pixels.
             if(android.os.Build.VERSION.SDK_INT>=34&&out.hasGainmap())out.setGainmap(null);
