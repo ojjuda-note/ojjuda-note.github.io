@@ -1,0 +1,23 @@
+name: Restaurant data transfer 20261216
+on:
+  push:
+    branches: ['transfer/restaurants-c2s56-20261216']
+    paths: ['.github/workflows/restaurant-transfer-20261216.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Reproduce checked data blobs only
+        run: |
+          node ops/transfer-restaurants-c2s56-20261216.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- features/doori/catalog-photos.json games/certified-restaurants/app.js games/certified-restaurants/index.html games/certified-restaurants/official-daejeon-slot21.json games/certified-restaurants/official-gyeongnam-slot56.json games/certified-restaurants/registrations.js games/certified-restaurants/sources.json ops/restaurant-region-audit-c2s56-20261216.json
+          git commit -m 'Transfer exactly verified restaurant data blobs'
+          git push origin HEAD:refs/heads/transfer/restaurants-c2s56-20261216
