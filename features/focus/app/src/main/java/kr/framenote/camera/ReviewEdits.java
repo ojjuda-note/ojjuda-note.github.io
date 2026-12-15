@@ -19,6 +19,7 @@ final class ReviewEdits {
     private static final int MAX_JPEG=40*1024*1024,MAX_PHOTOS=24,OLD_FORMAT=0x46524332,GEOMETRY_FORMAT=0x46524333,FORMAT=0x46524334;
     private static final int PAIR_FORMAT=0x46524335;
     private final File entry;
+    private final UUID pairId;
     private final int direction;
     private final boolean rewrite;
     private final float halfNoise;
@@ -46,7 +47,12 @@ final class ReviewEdits {
         try{
             try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
                 boolean pair=geometry!=null&&geometry.finishPair!=null;
-                out.writeInt(pair?PAIR_FORMAT:FORMAT);out.writeByte(orientation);out.writeBoolean(rewrite);
+                out.writeInt(pair?PAIR_FORMAT:FORMAT);
+                if(pair){
+                    UUID id=UUID.randomUUID();
+                    out.writeLong(id.getMostSignificantBits());out.writeLong(id.getLeastSignificantBits());
+                }
+                out.writeByte(orientation);out.writeBoolean(rewrite);
                 out.writeBoolean(matrix!=null);
                 if(matrix!=null){
                     float[] identity=new ColorMatrix().getArray();
@@ -92,6 +98,7 @@ final class ReviewEdits {
     private ReviewEdits(File entry,DataInputStream in,boolean readBounds)throws IOException{
         int format=in.readInt();
         if(format!=PAIR_FORMAT && format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
+        pairId=format==PAIR_FORMAT?new UUID(in.readLong(),in.readLong()):null;
         this.entry=entry;direction=in.readUnsignedByte();rewrite=in.readBoolean();
         if(direction<1||direction>8)throw new IOException("Review orientation");
         if(in.readBoolean()){
@@ -150,7 +157,9 @@ final class ReviewEdits {
     // Open a fresh descriptor on every action. Eviction between review and save is recoverable.
     private byte[] jpeg()throws IOException{
         try(DataInputStream in=stream(entry)){
-            new ReviewEdits(entry,in,false);
+            // A URI can be reused while a previous comparison is still open.
+            ReviewEdits current=new ReviewEdits(entry,in,false);
+            if(!java.util.Objects.equals(pairId,current.pairId))throw new IOException("Review replaced");
             int length=in.readInt();
             if(length<2||length>MAX_JPEG||length>entry.length())throw new IOException("Review size");
             byte[] jpeg=new byte[length];in.readFully(jpeg);return jpeg;

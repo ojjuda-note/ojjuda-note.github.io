@@ -70,6 +70,14 @@ public class PairPortraitTest {
                 assertFalse(reopened.sameAs(original));
             }finally{reopened.recycle();}
         }finally{weak.recycle();expected.recycle();copy.review.recycle();}
+        if(tag==1){
+            ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,null,lights,gains,shape);
+            assertThrows(IOException.class,saved::preview);
+            ReviewEdits current=ReviewEdits.find(context,uri);
+            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,null);
+            assertThrows(IOException.class,current::preview);
+            assertFalse(ReviewEdits.find(context,uri).hasHalf());
+        }
     }
 
     @Test public void galleryStripsMatchScalarBlendingAcrossTheFinalShortRow(){
