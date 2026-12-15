@@ -838,6 +838,53 @@ public class PairPortraitTest {
         checkRenderedPattern(saved,.298f,.43f);
     }
 
+    private void offsetJoin(int offset){
+        nearCenterGap(offset);
+        for(int y=145;y<150;y++){
+            int half=150-y;
+            fill(100,y,128+offset-half,y+1);
+            fill(128+offset+half,y,156,y+1);
+        }
+        fill(100,150,156,230);
+    }
+
+    @Test public void offsetUpperGapCanCloseOnlyBelowBothOutsideWrists()throws Exception{
+        for(int offset:new int[]{-3,3}){
+            offsetJoin(offset);
+            Proportions edit=plan(this::raised);
+            assertNotNull("offset "+offset,edit);
+            assertEquals(2,calls);
+            checkRenderedPattern(edit,.298f,.43f);
+            checkCaptureAndGallery(edit,.43f);
+        }
+    }
+
+    @Test public void offsetJoinRejectsEarlyClosureDebrisAndMovingGap()throws Exception{
+        for(int offset:new int[]{-3,3}){
+            for(int fault=0;fault<5;fault++){
+                offsetJoin(offset);
+                if(fault==0)fill(100,143,156,230);
+                if(fault==1)mask.setPixel(128,102,Color.argb(36,255,255,255));
+                if(fault==2)mask.setPixel(128+offset,146,Color.WHITE);
+                if(fault==3)mask.setPixel(128+offset,153,Color.TRANSPARENT);
+                if(fault==4)for(int x=109;x<147;x++)
+                    mask.setPixel(x,144,x>=122-offset&&x<134-offset?Color.TRANSPARENT:Color.WHITE);
+                assertNull("offset "+offset+" fault "+fault,plan(this::raised));
+            }
+        }
+    }
+
+    @Test public void firstNarrowingRowCannotWidenOnTheOppositeSide()throws Exception{
+        for(int offset:new int[]{-3,3}){
+            offsetJoin(offset);
+            int gap=128+offset;
+            // A jacket moves inward by one pixel, while the other retreats.
+            mask.setPixel(gap+(offset<0?6:-7),145,Color.TRANSPARENT);
+            mask.setPixel(gap+(offset<0?5:-6),145,Color.TRANSPARENT);
+            assertNull("offset "+offset,plan(this::raised));
+        }
+    }
+
     private void taperedJoin(){
         clasp();
         for(int y=139;y<153;y++){

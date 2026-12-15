@@ -290,7 +290,7 @@ final class PairPortrait {
         int first=(int)(top*h),last=(int)Math.ceil(bottom*h);
         int overlap=(int)Math.ceil(margin*w);
         int gap=divider(first,last,last-first,split,pad,offset);
-        if(gap<0)return upperPair(a,b,left,right,split,pad,top,bottom,overlap);
+        if(gap<0)return upperPair(a,b,left,right,split,pad,top,bottom,overlap,offset);
         // Never move the pose crops or assign shared pixels to either body.
         // With an offset gap freeze the entire overlap below the shoulders.
         return combine(a,b,left,right,split,top,bottom,overlap,gap==split?0:overlap,0);
@@ -300,7 +300,7 @@ final class PairPortrait {
     // coat. Do not assign it to either person. Require clear upper bodies
     // and freeze everything from the higher outside elbow down.
     private Proportions upperPair(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
-                                  int split,int pad,float top,float hips,int overlap){
+                                  int split,int pad,float top,float hips,int overlap,int offset){
         if(recoveredWrist[0]>=0||recoveredWrist[1]>=0||split<overlap||split+overlap>w)return null;
         int l=left.p[5][1]<left.p[6][1]?5:6;
         int r=right.p[5][1]>right.p[6][1]?5:6;
@@ -308,9 +308,16 @@ final class PairPortrait {
                 ||left.p[l+4][2]<MIN_SCORE||right.p[r+4][2]<MIN_SCORE)return null;
         float bottom=Math.min(left.p[l+2][0],right.p[r+2][0]);
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
-        int join=(int)(top*h);
-        while(join<h&&separatedRow(join,split,pad))join++;
-        if(join<=Math.max(left.p[l+4][0],right.p[r+4][0])*h||join>=hips*h)return null;
+        int first=(int)(top*h);
+        int wristEnd=1+(int)(Math.max(left.p[l+4][0],right.p[r+4][0])*h);
+        if(wristEnd<=first||wristEnd>=hips*h)return null;
+        // Keep one corridor through both wrists. A shifted gap must still
+        // straddle the hand midpoint and stay on the same axis as it closes.
+        int gap=divider(first,wristEnd,wristEnd-first,split,pad,offset);
+        if(gap<0||Math.abs(gap-split)>=pad)return null;
+        int join=wristEnd;
+        while(join<h&&separatedRow(join,gap,pad))join++;
+        if(join>=hips*h)return null;
         float lowerHip=Math.max(Math.max(left.p[11][0],left.p[12][0]),Math.max(right.p[11][0],right.p[12][0]));
         int end=(int)Math.ceil((lowerHip+.5f*Math.min(a.height(),b.height()))*h);
         if(end>h)return null;
@@ -318,7 +325,11 @@ final class PairPortrait {
         // another side or contain a third component. After closure the
         // entire strip must remain strong even below the lower hip.
         int from=split-overlap,to=split+overlap;
-        int previousLeft=from,previousRight=to;
+        // Compare the first narrowing row with the last open row too.
+        int rowBefore=(join-1)*w;
+        int previousLeft=gap-pad,previousRight=gap+pad;
+        while(previousLeft>from&&(pixels[rowBefore+previousLeft-1]>>>24)<=35)previousLeft--;
+        while(previousRight<to&&(pixels[rowBefore+previousRight]>>>24)<=35)previousRight++;
         for(int y=join;y<end;y++){
             int row=y*w,x=from,z=to;
             while(x<to&&(pixels[row+x]>>>24)>=155)x++;
@@ -327,7 +338,7 @@ final class PairPortrait {
                 continue;
             }
             while(z>x&&(pixels[row+z-1]>>>24)>=155)z--;
-            if(y>=(int)(hips*h)||x==from||z==to||x>split||z<=split
+            if(y>=(int)(hips*h)||x==from||z==to||x>gap||z<=gap
                     ||x<previousLeft||z>previousRight||!emptyRow(y,x,z))return null;
             previousLeft=x;
             previousRight=z;
