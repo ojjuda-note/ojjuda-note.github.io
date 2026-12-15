@@ -1,16 +1,69 @@
 // A theme changes the illustrated page, never the stations or the route.
 const themes=[
-  {id:'storybook',name:'초가집 마당',description:'햇살 가득한 우리 마당',page:'#f5e9ce',surface:'#dfca98',edge:'#876344',rim:'#ba9160',ink:'#6b533b',path:'#9c7b4d',tile:'#fff2ce',tileEdge:'#bda16d',leaf:'#7f985b',bloom:'#c5835d',accent:'#ba8050'},
-  {id:'forest',name:'도토리 숲',description:'도토리와 풀꽃이 반겨요',page:'#e8eedb',surface:'#a9bd91',edge:'#5f7050',rim:'#8c9b67',ink:'#4f6144',path:'#697c4e',tile:'#f7efcf',tileEdge:'#a0a575',leaf:'#567a52',bloom:'#d5a366',accent:'#ad7952'},
-  {id:'moonlight',name:'달빛 마을',description:'창문마다 포근한 불빛',page:'#e0e4e6',surface:'#607e86',edge:'#425d64',rim:'#8a9e9c',ink:'#354e58',path:'#c3cfbb',tile:'#f3e8c7',tileEdge:'#b4bea8',leaf:'#3e6264',bloom:'#e2c985',accent:'#dcb76d'},
-  {id:'winter',name:'눈 내린 뜰',description:'소복소복 눈꽃 산책',page:'#eaf0e9',surface:'#cbded4',edge:'#7d9488',rim:'#a6b8a8',ink:'#61796d',path:'#829e8d',tile:'#fff6df',tileEdge:'#adbdb0',leaf:'#6b8c78',bloom:'#c68f7e',accent:'#b58d6b'},
-  {id:'seaside',name:'바닷가 산책',description:'조개를 따라 걸어요',page:'#f1ead3',surface:'#b7d3c8',edge:'#728f7e',rim:'#a5b6a0',ink:'#5c786a',path:'#719d91',tile:'#fff0ca',tileEdge:'#b8b28b',leaf:'#74977b',bloom:'#d69c7e',accent:'#c49a67'},
-  {id:'wood',name:'오래된 나무판',description:'나뭇결에 담긴 작은 이야기',page:'#f1e2c6',surface:'#c49c69',edge:'#77553b',rim:'#a67b50',ink:'#755236',path:'#8d6840',tile:'#fae9bf',tileEdge:'#c3a06a',leaf:'#8a8655',bloom:'#b77d52',accent:'#8d6845'}
+  {id:'storybook',name:'초가집 마당',description:'햇살 가득한 우리 마당',page:'#eee7d8',surface:'#e4d5b7',edge:'#39382e',rim:'#ac8247',ink:'#292e29',path:'#625a43',tile:'#faf2de',tileEdge:'#92805d',leaf:'#285443',bloom:'#b4432e',accent:'#ac3826'},
+  {id:'forest',name:'도토리 숲',description:'도토리와 풀꽃이 반겨요',page:'#eee7d8',surface:'#d4cfb5',edge:'#30483b',rim:'#7b8050',ink:'#263b30',path:'#4d6246',tile:'#f8efda',tileEdge:'#7d7851',leaf:'#25533c',bloom:'#b9862b',accent:'#a33c27'},
+  {id:'moonlight',name:'달빛 마을',description:'창문마다 포근한 불빛',page:'#e9e3d5',surface:'#e0ded3',edge:'#242e36',rim:'#5d6b69',ink:'#22343d',path:'#354b60',tile:'#f3e6c7',tileEdge:'#8f805d',leaf:'#234d48',bloom:'#c49a37',accent:'#b6482c'},
+  {id:'winter',name:'눈 내린 뜰',description:'소복소복 눈꽃 산책',page:'#efeadf',surface:'#e8e3d6',edge:'#3b443f',rim:'#85836c',ink:'#2e3832',path:'#656c57',tile:'#fcf6e8',tileEdge:'#97917b',leaf:'#2d5846',bloom:'#ad3f2e',accent:'#a33728'},
+  {id:'seaside',name:'바닷가 산책',description:'조개를 따라 걸어요',page:'#eee7d8',surface:'#dad6bd',edge:'#2e4650',rim:'#827b50',ink:'#273f46',path:'#486b68',tile:'#faf0d9',tileEdge:'#89805b',leaf:'#2f6250',bloom:'#ba4b2e',accent:'#ae4028'},
+  {id:'wood',name:'오래된 나무판',description:'나뭇결에 담긴 작은 이야기',page:'#ede3d0',surface:'#bd945a',edge:'#43372a',rim:'#926737',ink:'#3b3428',path:'#654c30',tile:'#f7eace',tileEdge:'#907247',leaf:'#3d5839',bloom:'#ad4729',accent:'#973a25'}
 ];
 export const THEMES=Object.freeze(themes.map(theme=>Object.freeze(theme)));
 export const THEME_IDS=Object.freeze(THEMES.map(theme=>theme.id));
 export const DEFAULT_THEME='storybook';
 export const getTheme=id=>THEMES.find(theme=>theme.id===id)??THEMES[0];
+
+// One decoded atlas is shared by the board, replays and every theme picker.
+// Loading never participates in game state or waits before accepting input.
+export const THEME_ART_URL=new URL('./assets/minhwa-boards-v1.webp?v=20261216-yut-presentation1',import.meta.url).href;
+let themeArt=null,themeArtLoad=null,themeArtStatus='idle';
+const themeArtListeners=new Set();
+function notifyThemeArt(record){
+  queueMicrotask(()=>{
+    const notify=record.notify;record.notify=null;
+    if(record.active&&notify)notify();
+    record.active=false;
+  });
+}
+export function loadThemeArt(){
+  if(themeArtLoad)return themeArtLoad;
+  if(typeof globalThis.Image!=='function')return Promise.resolve(false);
+  themeArtStatus='loading';
+  themeArtLoad=new Promise(resolve=>{
+    let image,finished=false;
+    const finish=loaded=>{
+      if(finished)return;finished=true;
+      if(image)image.onload=image.onerror=null;
+      themeArtStatus=loaded?'ready':'failed';
+      if(loaded)themeArt=image;
+      const listeners=[...themeArtListeners];themeArtListeners.clear();
+      for(const record of listeners){
+        if(loaded)notifyThemeArt(record);
+        else{record.active=false;record.notify=null;}
+      }
+      resolve(loaded);
+    };
+    try{
+      image=new Image();image.decoding='async';image.fetchPriority='low';
+      image.onerror=()=>finish(false);
+      image.onload=async()=>{
+        try{
+          if(typeof image.decode==='function')await image.decode();
+          const {naturalWidth:width,naturalHeight:height}=image;
+          finish(width>0&&height>0&&width%3===0&&height%2===0&&width/3===height/2);
+        }catch{finish(false);}
+      };
+      image.src=THEME_ART_URL;
+    }catch{finish(false);}
+  });
+  return themeArtLoad;
+}
+export function onThemeArtReady(notify){
+  if(typeof notify!=='function'||themeArtStatus==='failed'||typeof globalThis.Image!=='function')return ()=>{};
+  const record={notify,active:true};
+  if(themeArtStatus==='ready')notifyThemeArt(record);
+  else{themeArtListeners.add(record);loadThemeArt();}
+  return ()=>{record.active=false;record.notify=null;themeArtListeners.delete(record);};
+}
 const TAU=Math.PI*2;
 const random=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v);};
 
@@ -114,6 +167,12 @@ export function drawThemeIllustration(ctx,id,width=100,height=100){
   const theme=typeof id==='object'?id:getTheme(id);
   ctx.save();ctx.scale(width/100,height/100);
   ctx.fillStyle=theme.surface;ctx.fillRect(0,0,100,100);
+  const cell=THEME_IDS.indexOf(theme.id);
+  if(themeArt&&cell>=0){
+    const side=themeArt.naturalHeight/2;
+    ctx.drawImage(themeArt,(cell%3)*side,Math.floor(cell/3)*side,side,side,0,0,100,100);
+    ctx.restore();return;
+  }
   drawPaperTexture(ctx,100,100,theme.ink,760);
   if(theme.id==='wood'){
     ctx.save();ctx.globalAlpha=.22;
@@ -160,6 +219,8 @@ export function drawThemePreview(ctx,id,width=180,height=112){
   ctx.fillStyle=theme.edge;ctx.fillRect(-1,-1,102,102);drawThemeIllustration(ctx,theme,100,100);
   const points=[[90,90],[90,74],[90,58],[90,42],[90,26],[90,10],[74,10],[58,10],[42,10],[26,10],[10,10],[10,26],[10,42],[10,58],[10,74],[10,90],[26,90],[42,90],[58,90],[74,90]];
   const diagonals=[[90,10],[63.33,36.67],[50,50],[36.67,63.33],[10,90],[10,10],[36.67,36.67],[50,50],[63.33,63.33],[90,90]];
+  line(ctx,[...points,points[0]],theme.tile,1.8);
+  line(ctx,[[90,10],[10,90]],theme.tile,1.7);line(ctx,[[10,10],[90,90]],theme.tile,1.7);
   line(ctx,[...points,points[0]],theme.path,.65);
   line(ctx,[[90,10],[10,90]],theme.path,.6);line(ctx,[[10,10],[90,90]],theme.path,.6);
   for(const [i,[a,b]] of points.entries())oval(ctx,a,b,i%5===0?3.1:1.8,i%5===0?3.1:1.8,theme.tile,theme.ink);

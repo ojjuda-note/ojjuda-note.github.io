@@ -255,9 +255,7 @@ export function sampleThrow(plan,elapsedMs) {
 
 // A matte green throwing surface keeps the wooden sticks in focus.
 function backdrop(ctx,width,height) {
-  const light=ctx.createLinearGradient(0,0,width*.7,height);
-  light.addColorStop(0,'#425e4c');light.addColorStop(1,'#293f35');
-  ctx.fillStyle=light;ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#344f40';ctx.fillRect(0,0,width,height);
 }
 
 function camera(width,height,scale,baseline) {
@@ -306,29 +304,62 @@ function stroke(ctx,pts,color,width) {
 }
 function tint(base,normal) {
   const light=Math.max(0,-.42*normal[0]-.48*normal[1]+.77*normal[2]);
-  const gloss=Math.max(0,-.24*normal[0]+.12*normal[1]+.964*normal[2])**14;
-  const k=.61+.46*light+.12*gloss;
+  const k=.66+.40*light;
   return 'rgb('+base.map(v=>Math.min(255,Math.round(v*k))).join(',')+')';
+}
+
+// Each physical stick keeps its own grain in the hand, flight and result tray.
+// This fixed material data never consumes the throw's random sequence.
+const timberGrain=Array.from({length:4},(_,index)=>{
+  const random=generator('yut-timber-ink:'+index);
+  return Array.from({length:6},(_,line)=>({
+    y:-9+line*3.5+random()*.8,start:-47+random()*7,end:35+random()*12,
+    bend:(random()-.5)*2.8,breakAt:-8+random()*25,tail:random()*7,width:.5+random()*.3
+  }));
+});
+
+function faceGrain(ctx,point,index,normal) {
+  const color=tint([153,101,51],normal),fine=tint([183,128,66],normal);
+  for(const line of timberGrain[index%4]){
+    const {y,start,end,bend,breakAt,tail,width}=line;
+    stroke(ctx,[point(start,y),point(start+12,y+bend*.3),point(breakAt-6,y+bend),point(breakAt,y+bend*.8)],color,width);
+    stroke(ctx,[point(breakAt+4+tail,y+bend*.65),point(end-7,y-bend*.2),point(end,y-bend*.3)],fine,width*.85);
+  }
+  // Two imperfect growth rings and a short split read as timber, without
+  // covering the face mark or pretending the stick has a glossy coating.
+  const knot=index%2?32:-31,across=index%2?-4.6:4.7;
+  for(const size of [1,.57]){
+    const pts=[];
+    for(let n=0;n<11;n++){
+      const angle=n*TAU/10;
+      pts.push(point(knot+Math.cos(angle)*6.2*size,across+Math.sin(angle)*(1.7+.15*Math.cos(angle*3))*size));
+    }
+    stroke(ctx,pts,color,.62);
+  }
+  stroke(ctx,[point(knot+5.8,across),point(knot+11.8,across-.3),point(knot+16,across-.15)],fine,.55);
 }
 
 function drawStick(ctx,r,model) {
   const {point,vector,visible}=model, side=length/2, shoulder=side-2.5;
   // Curved timber panels are lit separately; engraving is applied continuously
   // across the visible arc so the burned X reads as one cut in the wood.
-  const marks=[];
+  const marks=[];let firstEdge=null,lastEdge=null;
   for(let i=0;i<facets;i++){
     const theta=(i+.5)*Math.PI/facets, normal=vector(0,Math.cos(theta),-Math.sin(theta));
     if(!visible(normal))continue;
     const a=cross[i],b=cross[i+1];
+    firstEdge??=a;lastEdge=b;
     const color=tint([217+Math.sin(theta*8)*3,155+6*Math.sin(theta),93],normal);
     const panel=[point(-shoulder,...a),point(shoulder,...a),point(shoulder,...b),point(-shoulder,...b)];
     polygon(ctx,panel,color);
     // A subpixel underlap closes antialias seams between adjacent curved facets.
     stroke(ctx,[panel[0],panel[1]],color,.8);
-    // Subtle grain follows the curvature of each individual segment.
+    // Broken ink grain follows the surface instead of floating over the rod.
     if(i%2===1){
       const sec=section(theta);
-      stroke(ctx,[point(-side+3,...sec),point(-12,sec[0]+.12,sec[1]+.12),point(side-3,...sec)],'rgba(103,57,29,.21)',.65);
+      const bend=Math.sin(i*1.7+r.index)*.33;
+      stroke(ctx,[point(-side+8,...sec),point(-24,sec[0]+bend,sec[1]+bend),point(-7,...sec)],tint([153,96,49],normal),.65);
+      stroke(ctx,[point(3,...sec),point(23,sec[0]-bend,sec[1]-bend),point(side-9,...sec)],tint([177,117,59],normal),.55);
     }
     for(const cut of [-side+6,side-6]){
       stroke(ctx,[point(cut,...a),point(cut,...b)],'#714e36',1.5);
@@ -340,6 +371,9 @@ function drawStick(ctx,r,model) {
       if(previous&&Math.abs(previous[1]-left)<.001)previous[1]=right;
       else marks.push([left,right]);
     }
+  }
+  for(const edge of [firstEdge,lastEdge])if(edge){
+    stroke(ctx,[point(-shoulder,...edge),point(shoulder,...edge)],'#745032',.85);
   }
   for(const [left,right] of marks){
     const steps=Math.max(2,Math.ceil((right-left)*10));
@@ -355,22 +389,18 @@ function drawStick(ctx,r,model) {
   const faceNormal=vector(0,0,1);
   if(visible(faceNormal)){
     const f=(x,y)=>point(x,y,radius*.31);
-    const p=f(0,-radius),q=f(0,radius);
-    const wood=ctx.createLinearGradient(p[0],p[1],q[0],q[1]);
-    wood.addColorStop(0,tint([233,185,123],faceNormal));wood.addColorStop(.18,tint([253,225,176],faceNormal));
-    wood.addColorStop(.70,tint([249,215,159],faceNormal));wood.addColorStop(1,tint([215,167,105],faceNormal));
-    polygon(ctx,[f(-shoulder,-radius),f(shoulder,-radius),f(shoulder,radius),f(-shoulder,radius)],wood);
+    polygon(ctx,[f(-shoulder,-radius),f(shoulder,-radius),f(shoulder,radius),f(-shoulder,radius)],tint([238,187,116],faceNormal));
+    polygon(ctx,[f(-shoulder,-radius),f(shoulder,-radius),f(shoulder,radius*-0.76),f(28,-radius*.83),f(-19,-radius*.78),f(-shoulder,-radius*.86)],tint([217,161,91],faceNormal));
+    faceGrain(ctx,f,r.index,faceNormal);
     for(const end of [-1,1]){
       const cut=end*(side-6);
       stroke(ctx,[f(cut,-radius+.6),f(cut,radius-.6)],'#ae8655',1.4);
       stroke(ctx,[f(cut+end*1.4,-radius+.6),f(cut+end*1.4,radius-.6)],'#e8ce98',.9);
     }
     for(const sy of [-1,1]){
-      stroke(ctx,[f(-shoulder,sy*(radius-.9)),f(shoulder,sy*(radius-.9))],sy>0?'#bb8b57':'#f4d9a5',1.4);
-      stroke(ctx,[f(-side+4,sy*(radius-2.6)),f(-12,sy*(radius-3.3)),f(side-3,sy*(radius-2.6))],'rgba(155,103,57,.34)',.75);
+      stroke(ctx,[f(-shoulder,sy*radius),f(shoulder,sy*radius)],'#795433',.85);
+      stroke(ctx,[f(-side+7,sy*(radius-1.3)),f(-12,sy*(radius-1.8)),f(side-8,sy*(radius-1.2))],tint([248,205,137],faceNormal),.85);
     }
-    stroke(ctx,[f(-side+9,2.2),f(-34,1),f(-11,1.9),f(0,.4),f(33,.95),f(side-8,-1.4)],'rgba(166,117,68,.46)',.75);
-    stroke(ctx,[f(-side+15,-4.9),f(-1,-3.4),f(15,-5.2),f(35,-4.1)],'rgba(179,128,73,.38)',.75);
     if(r.index===BACK_DO_STICK){
       const [x,y]=f(0,0),[ax,ay]=f(1,0),[bx,by]=f(0,1);
       ctx.save();ctx.transform(ax-x,ay-y,bx-x,by-y,x,y);
@@ -397,10 +427,16 @@ function drawStick(ctx,r,model) {
     const capNormal=vector(sign,0,0);
     if(!visible(capNormal))continue;
     polygon(ctx,cross.map(([s,h])=>tip(s,h)),tint([225,176,115],capNormal));
+    stroke(ctx,[...cross.map(([s,h])=>tip(s,h)),tip(...cross[0])],'#795333',.85);
     for(const ring of [.30,.53,.76]){
-      const pts=cross.map(([s,h])=>tip(s*ring,(h-flat)*ring+flat-1));
-      stroke(ctx,pts,'rgba(119,75,39,.53)',.72);
+      const pts=cross.map(([s,h],i)=>{
+        const growth=ring+.018*Math.sin(i*1.8+r.index*2+sign);
+        return tip(s*growth,(h-flat)*growth+flat-1);
+      });
+      stroke(ctx,pts.slice(1,14),tint([139,90,45],capNormal),.65);
+      stroke(ctx,pts.slice(15),tint([163,111,58],capNormal),.55);
     }
+    stroke(ctx,[tip(-3,flat-1.5),tip(-2.5,-1),tip(-3.2,-3.4)],tint([135,87,46],capNormal),.65);
   }
 }
 function drawShadow(ctx,r,m,cam) {
@@ -415,10 +451,8 @@ function drawShadow(ctx,r,m,cam) {
   const x=(a[0]+b[0])*.5,y=(a[1]+b[1])*.5,angle=Math.atan2(dy,dx);
   const half=Math.max(4,Math.hypot(dx,dy)),air=clamp(z/200);
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-  for(let i=4;i>=0;i--){
-    ctx.beginPath();ctx.ellipse(0,0,half+i*(1.3+2.9*air),radius*.56+i*(1.2+2.5*air),0,0,TAU);
-    ctx.fillStyle='rgba(3,17,18,'+((.14-.082*air)*(1-.10*i))+')';ctx.fill();
-  }
+  ctx.beginPath();ctx.ellipse(0,0,half+air*3,radius*(.56+air*.2),0,0,TAU);
+  ctx.fillStyle='#2a4035';ctx.fill();
   ctx.restore();
   // The shadow concentrates underneath the first touching tip, then grows
   // along the length as the other end drops onto the surface.
@@ -427,8 +461,8 @@ function drawShadow(ctx,r,m,cam) {
   const weightedTip=-Math.sign(pitch)*(1-Math.exp(-Math.abs(pitch)*4.8));
   const center=cam.project(r.x+span*cos*weightedTip,r.depth+span*sin*weightedTip,0);
   ctx.save();ctx.translate(...center);ctx.rotate(Math.atan2(sin*groundSin,cos));
-  ctx.beginPath();ctx.ellipse(0,0,Math.max(4,half*(1-.77*Math.abs(weightedTip))),radius*.53,0,0,TAU);
-  ctx.fillStyle='rgba(1,10,12,'+(.43*contact)+')';ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.ellipse(0,0,Math.max(4,half*(1-.77*Math.abs(weightedTip)))*contact,radius*.53*contact,0,0,TAU);
+  ctx.fillStyle='#1d3027';ctx.fill();ctx.restore();
 }
 
 function bodies(scene,cam){
@@ -460,6 +494,86 @@ function fixedLens(plan,width,height){
   throwLens.set(plan,lens);return lens;
 }
 
+// Presentation is sampled from the already-decided throw. Seeking a frame,
+// reconnecting or drawing a result never advances a second random simulation.
+const throwBrushes=new WeakMap();
+const brushInk={trail:'#765936',contact:'#6c4b2d',dust:'#8d683b'};
+function brushPlan(plan) {
+  const cached=throwBrushes.get(plan);if(cached)return cached;
+  const marks=plan.rods.map(source=>{
+    const pose=sampleThrow(plan,source.delay+source.flight)[source.index];
+    const tip=-Math.sign(Math.sin(pose.pitch))*length*.48;
+    const random=generator([source.index,source.contactX,source.contactD,source.impactRoll].join(':'));
+    const contact=pose.contact?.coverage>.2?pose.contact:null;
+    const dust=new Float32Array(12);
+    for(let i=0;i<3;i++){
+      dust[i*4]=source.yaw+(i-1)*1.15+(random()-.5)*.5;
+      dust[i*4+1]=8+random()*10;
+      dust[i*4+2]=.9+random()*.8;
+      dust[i*4+3]=120+random()*45;
+    }
+    return {x:contact?.x??pose.x+tip*Math.cos(pose.yaw),
+      depth:contact?.depth??pose.depth+tip*Math.sin(pose.yaw),z:contact?.z??0,
+      wood:!!contact,trail:15+random()*9,dust};
+  });
+  throwBrushes.set(plan,marks);return marks;
+}
+
+// A tapered, dry nib instead of a glow, blur, translucent ghost or sparkle.
+function brushDash(ctx,x,y,dx,dy,span,weight,color) {
+  if(span<=.08||weight<=.02)return;
+  const nx=-dy*weight,ny=dx*weight;
+  ctx.beginPath();ctx.moveTo(x-nx*.16,y-ny*.16);
+  ctx.lineTo(x+dx*span*.27+nx*.5,y+dy*span*.27+ny*.5);
+  ctx.lineTo(x+dx*span*.73+nx*.32,y+dy*span*.73+ny*.32);
+  ctx.lineTo(x+dx*span,y+dy*span);
+  ctx.lineTo(x+dx*span*.31-nx*.43,y+dy*span*.31-ny*.43);
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+
+function releaseBrush(ctx,part,source,mark,cam,elapsedMs) {
+  const age=elapsedMs-source.delay;
+  if(age<=18||age>=228)return;
+  const strength=Math.sin(Math.PI*(age-18)/210);
+  const {r,m}=part,z=r.height+m.support;
+  const a=cam.project(r.x,r.depth,z);
+  const b=cam.project(r.x+source.vx*24,r.depth+source.vd*24,z+gravity*(source.flight*.5-age)*24);
+  const norm=Math.hypot(b[0]-a[0],b[1]-a[1]);if(norm<.001)return;
+  const dx=(a[0]-b[0])/norm,dy=(a[1]-b[1])/norm;
+  for(const side of [-1,1]){
+    const p=m.point(side*length*.33,side*radius*.8,0),offset=4+side*1.2;
+    brushDash(ctx,p[0]+dx*offset,p[1]+dy*offset,dx,dy,mark.trail*strength,(1.1+side*.2)*strength,brushInk.trail);
+  }
+}
+
+function landingBrush(ctx,source,mark,cam,elapsedMs) {
+  const age=elapsedMs-source.delay-source.flight;
+  if(age<=0||age>=190)return;
+  const u=age/190,life=(1-u)**2*clamp(age/15),shiver=Math.sin(age*.095)*life;
+  const c=cam.project(mark.x,mark.depth,mark.z);
+  const a=cam.project(mark.x+Math.cos(source.impactYaw)*12,mark.depth+Math.sin(source.impactYaw)*12,mark.z);
+  const norm=Math.hypot(a[0]-c[0],a[1]-c[1]);if(norm<.001)return;
+  const dx=(a[0]-c[0])/norm,dy=(a[1]-c[1])/norm;
+  // One ochre stroke sits just outside the near contact edge. Its narrow ink
+  // rim keeps it readable on the green surface without a flash or glow.
+  const side=dx<0?-1:1,offset=side*(11+3*life+Math.abs(shiver)*1.5);
+  const tip=-Math.sign(Math.sin(source.impactPitch)),outward=tip*(8+2*life)-9*life;
+  const x=c[0]-dy*offset+dx*outward,y=c[1]+dx*offset+dy*outward;
+  const weight=(mark.wood?1.9:2.9)*life,span=18*life;
+  brushDash(ctx,x,y,dx,dy,span,weight,brushInk.contact);
+  brushDash(ctx,x+dx*.7*life,y+dy*.7*life,dx,dy,span*.90,weight*.65,'#d1b575');
+  if(mark.wood)return;
+  for(let i=0;i<3;i++){
+    const offset=i*4,progress=age/mark.dust[offset+3];if(progress>=1)continue;
+    const travel=(1-(1-progress)**3)*mark.dust[offset+1];
+    const x=mark.x+Math.cos(mark.dust[offset])*travel;
+    const depth=mark.depth+Math.sin(mark.dust[offset])*travel;
+    const p=cam.project(x,depth,Math.sin(Math.PI*progress)*2.4);
+    const size=mark.dust[offset+2]*(1-progress);
+    brushDash(ctx,p[0],p[1],dx,dy,size*2.2,size,brushInk.dust);
+  }
+}
+
 function contactShadow(ctx,base,top,cam) {
   const contact=top.r.contact;
   if(contact.gap>30)return;
@@ -483,13 +597,12 @@ function contactShadow(ctx,base,top,cam) {
   ctx.save();ctx.beginPath();hull.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   ctx.closePath();ctx.clip();ctx.translate(...c);ctx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
   const strength=Math.exp(-contact.gap/10)*contact.coverage;
-  for(let i=2;i>=0;i--){
-    ctx.beginPath();ctx.ellipse(0,0,24+i*1.6,radius*.71+i*1.8,0,0,TAU);
-    ctx.fillStyle='rgba(39,22,12,'+(.19*strength)+')';ctx.fill();
-  }
+  ctx.beginPath();ctx.ellipse(0,0,24*strength,radius*.71*strength,0,0,TAU);
+  ctx.fillStyle='#78502e';ctx.fill();
   ctx.restore();
 }
-function renderBodies(ctx,parts,cam){
+function renderBodies(ctx,parts,cam,plan=null,elapsedMs=0){
+  const marks=plan?brushPlan(plan):null;
   for(const {r,m} of parts)drawShadow(ctx,r,m,cam);
   const depth=({r,m})=>r.depth*groundCos+(r.height+m.support)*groundSin;
   parts.sort((a,b)=>depth(a)-depth(b));
@@ -500,8 +613,15 @@ function renderBodies(ctx,parts,cam){
   }
   for(const part of parts){
     if(part===top&&base)contactShadow(ctx,base,top,cam);
+    if(marks){
+      const index=part.r.index;
+      releaseBrush(ctx,part,plan.rods[index],marks[index],cam,elapsedMs);
+    }
     drawStick(ctx,part.r,part.m);
   }
+  // This brief contact cue is an illustration, not another physical object.
+  // Keep its one stroke legible when a flying foreground stick crosses it.
+  if(marks)for(const {r} of parts)landingBrush(ctx,plan.rods[r.index],marks[r.index],cam,elapsedMs);
 }
 
 function shufflePose(ms){
@@ -525,10 +645,10 @@ function throwCamera(width,height){
   return camera(width,height,Math.min(width*.445,height*.63)/length,.57);
 }
 
-function paintBundle(ctx,width,height,scene,cam,x=0,y=0,zoom=1){
+function paintBundle(ctx,width,height,scene,cam,x=0,y=0,zoom=1,plan=null,elapsedMs=0){
   backdrop(ctx,width,height);
   ctx.save();ctx.scale(cam.scale,cam.scale);ctx.translate(x,y);ctx.scale(zoom,zoom);
-  ctx.lineJoin='round';ctx.lineCap='round';renderBodies(ctx,bodies(scene,cam),cam);ctx.restore();
+  ctx.lineJoin='round';ctx.lineCap='round';renderBodies(ctx,bodies(scene,cam),cam,plan,elapsedMs);ctx.restore();
 }
 
 export function drawThrow(ctx,width,height,plan,elapsedMs,held=null) {
@@ -547,7 +667,7 @@ export function drawThrow(ctx,width,height,plan,elapsedMs,held=null) {
       stick.support=floorSupport(stick.pitch,stick.roll);
     }
   }
-  paintBundle(ctx,width,height,scene,cam,lens.x*join,lens.y*join,mix(1,lens.zoom,join));
+  paintBundle(ctx,width,height,scene,cam,lens.x*join,lens.y*join,mix(1,lens.zoom,join),plan,elapsedMs);
 }
 
 const rackPlans=new WeakMap();

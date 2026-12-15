@@ -3,7 +3,12 @@
 const recordings={
   wood:'/games/yut/audio/wood-ball-impact-clean.wav',
   roll:'/games/yut/audio/wood-ball-roll-clean.wav',
-  table:'/games/drinking/audio/table-foley-v1.wav',
+  step:'/games/yut/audio/presentation-v2-step.wav',
+  capture:'/games/yut/audio/presentation-v2-capture.wav',
+  carry:'/games/yut/audio/presentation-v2-carry.wav',
+  home:'/games/yut/audio/presentation-v2-return.wav',
+  finish:'/games/yut/audio/presentation-v2-finish.wav',
+  throw:'/games/yut/audio/presentation-v2-throw.wav',
   // Hand claps from the Versilian Community Sample Library (CC0), https://github.com/sgossner/VCSL
   applause:'/games/yut/audio/bonus-applause.mp3'
 };
@@ -122,16 +127,17 @@ export function createTableSounds(){
     });
   }
   function throwSticks(plan){
-    play('wood',0,.32,1.38);play('wood',42,.28,1.19);
+    // The release has a little air; the real wood still lands with each rod.
+    play('throw',0,.70,1);
     for(const rod of plan.rods){
       const impact=rod.delay+rod.flight,rate=.87+rod.index*.11;
-      play('wood',impact,.60,rate);
-      play('wood',impact+rod.bounce,.26,rate*1.08);
-      if(rod.index===plan.upper)play('roll',impact+rod.bounce+9,.27,1.12,.45,.22);
+      play('wood',impact,.50,rate);
+      play('wood',impact+rod.bounce,.20,rate*1.08);
+      if(rod.index===plan.upper)play('roll',impact+rod.bounce+9,.22,1.12,.45,.22);
     }
   }
   function quickThrow(){
-    play('wood',0,.53,.96);play('wood',37,.38,1.15);play('wood',94,.21,1.03);
+    play('throw',0,.65,1);play('wood',47,.30,1.15);play('wood',94,.18,1.03);
   }
   function spinFirstSeat(elapsed){
     if(elapsed<160)play('roll',0,.27,.87,.38,.55);
@@ -140,12 +146,15 @@ export function createTableSounds(){
     play('applause',0,.60,1);
   }
   function land(kind,delay=0,step=0){
-    // A single landing for the whole stack, with an extra physical contact on special moves.
-    play('table',delay,.74,1+(step%3)*.065,0,.09646);
-    if(kind==='carry'||kind==='capture')play('table',delay+61,.65,.94,.92292,.08950);
-    if(kind==='back')play('roll',delay+7,.40,.89,.77,.17);
-    if(kind==='home')play('wood',delay+44,.56,.74);
-    if(kind==='finish')play('table',delay+85,.57,1.04,1.48375,.29342);
+    // One authored cue per landing keeps a carried stack from multiplying its
+    // loudness. Captures, linking pawns and a finish have different materials
+    // and rhythms, rather than extra slices of another game's sample bank.
+    if(kind==='capture')play('capture',delay,.78,1);
+    else if(kind==='carry')play('carry',delay,.78,1);
+    else if(kind==='home')play('home',delay,.76,1);
+    else if(kind==='back')play('home',delay,.64,1.15);
+    else if(kind==='finish')play('finish',delay,.78,1);
+    else play('step',delay,.80,1+(step%3)*.018);
   }
   return {unlock,stop,setEnabled,get enabled(){return enabled;},throwSticks,quickThrow,spinFirstSeat,openingSuspense,openingReveal,applaud,land};
 }

@@ -373,6 +373,14 @@ export function drawZodiac(ctx,project,x,y,z,size,animal,teamColor,index,pose={}
   let sprite=cache.get(key);
   if(!sprite){sprite=bake(ctx,id,team,action,step,noBase,unit);if(sprite){if(cache.size>=180)cache.delete(cache.keys().next().value);cache.set(key,sprite);}}
   ctx.save();ctx.translate(...p);ctx.rotate(Number(pose.lean)||0);
+  // The foot stays anchored to the rule-driven hop. A single squash/stretch
+  // makes take-off and landing readable without an extra animation loop.
+  if(action==='hop'){
+    const phase=clamp(Number(pose.phase)||0,0,1);
+    const wave=Math.sin(Math.PI*phase);
+    const stretch=wave*(.12-Math.exp(-(((phase-.88)/.10)**2))*.24);
+    ctx.scale(1-stretch*.65,1+stretch);
+  }
   if(pose.facing===-1)ctx.scale(-1,1);
   if(sprite)ctx.drawImage(sprite,-.77*target,-1.35*target*heightScale,sprite.width/unit*target,sprite.height/unit*target*heightScale);
   else{ctx.scale(target,target*heightScale);paintCharacter(ctx,id,team,action,step/4,noBase);}

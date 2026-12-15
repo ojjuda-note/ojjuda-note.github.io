@@ -1,6 +1,6 @@
-import { animalFor,drawZodiac } from './zodiac.mjs?v=20261215-yut-quality1';
+import { animalFor,drawZodiac } from './zodiac.mjs?v=20261216-yut-presentation1';
 import { isAnimal } from './characters.mjs?v=20261215-yut-quality1';
-import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture } from './themes.mjs?v=20261215-yut-quality1';
+import { DEFAULT_THEME,getTheme,drawThemeIllustration,drawPaperTexture,onThemeArtReady } from './themes.mjs?v=20261216-yut-presentation1';
 import { TEAMS,EVENT_NAMES,tileEffect } from './rules.mjs?v=20261215-yut-quality1';
 
 // The same orthographic board, illustrated as a page in a children's book.
@@ -43,13 +43,13 @@ export function detectPawnReactions(before=[],after=[],waiting=[],lastMove=null)
   }
   return events;
 }
-const PEARL=['#fff1cd','#f1f3e4','#c5e8e1','#d0d3eb','#ead0df','#f7ddc7'];
+const PEARL=['#eee1bc','#b33726','#26584a','#243c56','#b77f28','#f5eedc'];
 const eventStamps={
-  back:{color:'#bd7763',ink:'#fffaf2',side:'#855547',
+  back:{color:'#a53724',ink:'#fff8e8',side:'#6c281d',
     contour:[[-1.02,0],[-.65,-.62],[.75,-.62],[.92,-.44],[.92,.44],[.75,.62],[-.65,.62]]},
-  carry:{color:'#648b9b',ink:'#ffffff',side:'#426271',
+  carry:{color:'#254f63',ink:'#fff8e8',side:'#193743',
     contour:[[-.69,-.62],[.69,-.62],[.94,-.36],[.94,.36],[.69,.62],[-.69,.62],[-.94,.36],[-.94,-.36]]},
-  home:{color:'#d7b16b',ink:'#3e3017',side:'#9f7939',
+  home:{color:'#b67c24',ink:'#211d15',side:'#6f4c1e',
     contour:[[-.89,-.34],[0,-.75],[.89,-.34],[.77,.38],[0,.73],[-.77,.38]]}
 };
 const c = 4.05;
@@ -158,30 +158,22 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   const surface=.13;
   function wire(path,color,weight,y=surface+.008){line(mapAt(path,y),color,weight);}
   function outline(path,color,weight,y){wire([...path,path[0]],color,weight,y);}
-  function glaze(x,y,u,v,stops){
-    const g=ctx.createLinearGradient(x,y,u,v);for(const [t,col] of stops)g.addColorStop(t,col);return g;
-  }
   const edge=w=>rounded(0,0,w,w,.42);
-  function castShadow(x,z,y,rx,rz,objectHeight,strength){
-    const [cx,cy]=project([x,y,z]),reach=objectHeight*.48;
-    const grad=ctx.createRadialGradient(0,0,.02,0,0,1);
-    grad.addColorStop(0,'rgba(2,12,16,'+strength+')');
-    grad.addColorStop(.55,'rgba(2,12,16,'+(strength*.72)+')');
-    grad.addColorStop(1,'rgba(2,12,16,0)');
+  function castShadow(x,z,y,rx,rz,_objectHeight,strength){
+    const [cx,cy]=project([x,y,z]);
     ctx.save();
-    ctx.translate(cx+reach*scale*.65,cy+reach*scale*tilt*.45);
-    ctx.scale(Math.max(1,(rx+reach*.42)*scale),Math.max(1,(rz+reach*.32)*scale*tilt));
-    ctx.beginPath();ctx.arc(0,0,1,0,TAU);ctx.fillStyle=grad;ctx.fill();ctx.restore();
+    // A small flat contact mark locates the foot; it has no blur or falloff.
+    ctx.globalAlpha*=Math.min(.24,strength*.58);
+    ctx.beginPath();ctx.ellipse(cx,cy+scale*.025,Math.max(1,rx*scale*.92),Math.max(.65,rz*scale*tilt*.19),0,0,TAU);
+    ctx.fillStyle='#30382d';ctx.fill();ctx.restore();
   }
   function drawTable(){
     ctx.fillStyle=theme.page;ctx.fillRect(0,0,width,height);
-    drawPaperTexture(ctx,width,height,theme.ink,190);
+    drawPaperTexture(ctx,width,height,theme.ink,70);
   }
   function lacquer(){
     const shadow=edge(9.99).map(([x,z])=>[x+.07*cos-.12*sin,z+.07*sin+.12*cos]);
-    ctx.save();
-    ctx.shadowColor='rgba(90,68,40,.20)';ctx.shadowBlur=scale*.20;ctx.shadowOffsetY=scale*.09;
-    face(mapAt(shadow,-.34),theme.rim);ctx.restore();
+    face(mapAt(shadow,-.34),theme.edge);
     solid(edge(9.93),edge(10),-.36,-.20,theme.edge,theme.rim);
     solid(edge(10),edge(9.98),-.20,.045,theme.rim,mix(theme.rim,'#f3dfb4',.25));
     solid(edge(9.91),edge(9.87),.045,surface,theme.edge,theme.surface);
@@ -197,9 +189,9 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     outline(edge(9.56),mix(theme.tile,theme.surface,.28),.024,surface+.010);
   }
   function shell(points,seed=0,brightness=1){
-    const pts=mapAt(points,surface+.014).map(project),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const pts=mapAt(points,surface+.014).map(project);
     const tone=n=>mix(PEARL[(Math.abs(seed)+n)%6],'#608e81',1-brightness);
-    flat(pts,glaze(Math.min(...xs),Math.min(...ys),Math.max(...xs)+.1,Math.max(...ys)+.1,[[0,tone(0)],[.35,tone(2)],[.64,tone(1)],[1,tone(4)]]));
+    flat(pts,tone(0));
   }
   const shift=(pts,x,z,s,flip=1)=>pts.map(([a,b])=>[x+a*s*flip,z+b*s]);
   function crane(x,z,s,flip){
@@ -263,6 +255,8 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function trail(){
     for(const route of tracks){
       const outer=route===tracks[0];
+      // A narrow paper underlay separates the route from printed roof/tree ink.
+      wire(route.map(i=>nodes[i]),theme.tile,outer?.108:.094,surface+.017);
       wire(route.map(i=>nodes[i]),theme.path,outer?.048:.034,surface+.018);
       ctx.save();ctx.globalAlpha=.32;
       wire(route.map(i=>[nodes[i][0]+.015,nodes[i][1]-.018]),theme.tile,outer?.018:.012,surface+.020);
@@ -283,7 +277,7 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       ctx.closePath();ctx.fillStyle=fill;ctx.fill();
     }
     plaque(r*.13,stamp.side);
-    plaque(0,glaze(x-r,y-h,x+r,y+h,[[0,mix(stamp.color,'#fff5de',.12)],[.65,stamp.color],[1,mix(stamp.color,stamp.side,.22)]]));
+    plaque(0,stamp.color);
     ctx.strokeStyle='rgba(255,250,233,.52)';ctx.lineWidth=Math.max(.7,r*.027);ctx.stroke();
     ctx.save();
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=stamp.ink;
@@ -298,12 +292,11 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     const [sx,sy]=project([x,y,z]),r=rad*scale;
     castShadow(x,z,surface+.004,rad*1.19,rad*1.12,y-surface,.34);
     if(stamp){eventStamp(stamp,EVENT_NAMES[type],sx,sy,r);return;}
-    // Cream stepping stones and a fine pencil edge keep each station clear.
+    // Solid hanji stations and dark ink stay readable over the illustration.
     const ry=r*tilt,depth=r*(hero?.19:.16);
     ctx.beginPath();ctx.ellipse(sx,sy+depth,r,ry,0,0,TAU);
     ctx.fillStyle=theme.tileEdge;ctx.fill();
-    const lid=glaze(sx-r,sy-ry,sx+r,sy+ry,[[0,theme.tile],[1,mix(theme.tile,theme.tileEdge,hero?.13:.08)]]);
-    ctx.beginPath();ctx.ellipse(sx,sy,r,ry,0,0,TAU);ctx.fillStyle=lid;ctx.fill();
+    ctx.beginPath();ctx.ellipse(sx,sy,r,ry,0,0,TAU);ctx.fillStyle=theme.tile;ctx.fill();
     ctx.strokeStyle=theme.ink;ctx.lineWidth=Math.max(.75,scale*.022);ctx.stroke();
     ctx.beginPath();ctx.ellipse(sx,sy,r*.96,ry*.96,0,pi*1.06,pi*1.77);
     ctx.strokeStyle='rgba(255,255,238,.57)';ctx.lineWidth=Math.max(.65,r*.045);ctx.stroke();
@@ -324,11 +317,11 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       }
       disc(.085,'#f5dba1');
     }else{
-      disc(rad*.63,i===15?'#7a7591':i===5?'#4a7077':'#4e7668');
+      disc(rad*.63,i===15?'#9f3828':i===5?'#283f55':'#28543f');
       if(i===15){for(let j=0;j<4;j++){const a=j*pi/2;mark([[0,0],[Math.cos(a+.48)*.29,Math.sin(a+.48)*.29],[Math.cos(a)*.51,Math.sin(a)*.51],[Math.cos(a-.48)*.29,Math.sin(a-.48)*.29]],'#eee2c4');}}
       else if(i===5){
         feature(x-.075,z,y+.014,rad*.36,rad*.36,'#f8e2ae');
-        feature(x-.015,z-.053,y+.019,rad*.295,rad*.295,'#4a7077');
+        feature(x-.015,z-.053,y+.019,rad*.295,rad*.295,'#283f55');
         mark([[.24,-.27],[.28,-.14],[.40,-.10],[.28,-.06],[.24,.08],[.20,-.06],[.08,-.10],[.20,-.14]],'#f8e2ae');
       }else{stroke([[0,.38],[0,0],[-.33,-.28]],'#fff0cb',.085);stroke([[0,0],[.33,-.28]],'#fff0cb',.085);
         for(const [a,b] of [[0,.38],[-.33,-.28],[.33,-.28]])feature(x+a*rad,z+b*rad,y+.025,.052,.052,'#f9ebc7');}
@@ -363,7 +356,6 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     column(x,z,.051,.015,1.015,1.095,'#c3a978','#ebcd95',8);
   }
   const objects=nodes.map(([x,z],i)=>({x,z,draw:()=>tile(i)}));
-  objects.push({x:3.19,z:1.64,draw:()=>{if(theme.id==='moonlight')lantern(3.19,1.64);}});
   function nodeHeight(n){return [0,5,10,15,22].includes(n)?.38:.27;}
   function pawn(p,x,z,y,size,pose={}){
     const animal=isAnimal(p.animal)?p.animal:animalFor(p.team,p.index);
@@ -407,13 +399,11 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function turnHalo(cx,cy,rx,ry,light){
     ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
     ctx.globalAlpha*=light;
-    const glow=ctx.createRadialGradient(0,0,.96,0,0,1.34);
-    glow.addColorStop(0,'rgba(238,204,130,.52)');
-    glow.addColorStop(.38,'rgba(255,236,179,.45)');
-    glow.addColorStop(1,'rgba(255,236,179,0)');
-    ctx.fillStyle=glow;ctx.fillRect(-1.34,-1.34,2.68,2.68);
-    ctx.beginPath();ctx.arc(0,0,1.16,0,TAU);
-    ctx.lineWidth=.065;ctx.strokeStyle='#f7e4b1';ctx.stroke();
+    for(const radius of [1.13,1.28]){
+      ctx.beginPath();ctx.arc(0,0,radius,0,TAU);
+      ctx.lineWidth=.11;ctx.strokeStyle=theme.tile;ctx.stroke();
+      ctx.lineWidth=.045;ctx.strokeStyle=theme.ink;ctx.stroke();
+    }
     ctx.restore();
   }
   function drawPawnGroup(group,carried=false){
@@ -430,11 +420,11 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     if(first.light>0&&!liftedSource)turnHalo(cx,cy,rx,ry,first.light);
     ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.fillStyle=TEAMS[team].ink;ctx.fill();
     ctx.strokeStyle=chosen?'#163653':'#fffbee';ctx.lineWidth=chosen?Math.max(5,scale*.16):Math.max(2.2,scale*.088);ctx.stroke();
-    ctx.strokeStyle=chosen?'#96e9ff':TEAMS[team].color;ctx.lineWidth=chosen?Math.max(2.6,scale*.088):Math.max(1.2,scale*.052);ctx.stroke();
+    ctx.strokeStyle=chosen?'#f8ebc6':TEAMS[team].color;ctx.lineWidth=chosen?Math.max(2.6,scale*.088):Math.max(1.2,scale*.052);ctx.stroke();
     if(chosen){
       for(const side of [-1,1]){
         const end=cx+side*(rx+scale*.043),notch=Math.max(4,scale*.13);
-        flat([[end,cy],[end+side*notch,cy-notch*.73],[end+side*notch,cy+notch*.73]],'#97ebff','#193e5e',1.2);
+        flat([[end,cy],[end+side*notch,cy-notch*.73],[end+side*notch,cy+notch*.73]],'#f8ebc6','#243c56',1.2);
       }
     }
     if(liftedSource){ctx.restore();return;}
@@ -452,11 +442,11 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     ctx.beginPath();ctx.moveTo(left+cap,top);
     ctx.arcTo(left+w,top,left+w,top+h,cap);ctx.arcTo(left+w,top+h,left,top+h,cap);
     ctx.arcTo(left,top+h,left,top,cap);ctx.arcTo(left,top,left+w,top,cap);ctx.closePath();
-    ctx.fillStyle=chosen?'#193f60':TEAMS[team].ink;ctx.fill();ctx.lineWidth=Math.max(1,font*.10);ctx.strokeStyle=chosen?'#b3efff':'#fffbed';ctx.stroke();
+    ctx.fillStyle=chosen?'#243c56':TEAMS[team].ink;ctx.fill();ctx.lineWidth=Math.max(1,font*.10);ctx.strokeStyle=chosen?'#f8ebc6':'#fffbed';ctx.stroke();
     if(chosen){
       const xx=left+font*.38,yy=top+h*.52;
       ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+font*.22,yy+font*.21);ctx.lineTo(xx+font*.65,yy-font*.27);
-      ctx.strokeStyle='#9aecff';ctx.lineWidth=Math.max(1.7,font*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+      ctx.strokeStyle='#f8ebc6';ctx.lineWidth=Math.max(1.7,font*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
     }
     ctx.fillStyle='#fff';ctx.fillText(name,left+(w+mark)/2,top+h*.51);
     for(const a of group)a.tag={left,top,right:left+w,bottom:top+h};
@@ -577,41 +567,30 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function drawBeam(n,elapsed,hover){
     const {cx,cy,radius:r,reach}=beamShape(n);
     const h=Math.max(1,reach*beamRise),depth=r*tilt;
-    const gold=hover?'255,160,39':'255,190,67';
+    const ink=hover?'#a53724':'#254958',paper='#fff4d8';
     ctx.save();ctx.translate(cx,cy);
-    // The footprint stays on the tile while the fluted sides grow vertically.
-    ctx.save();ctx.scale(r*1.52,depth*1.52);
-    const pool=ctx.createRadialGradient(0,0,.12,0,0,1);
-    pool.addColorStop(0,'rgba(255,252,200,.72)');pool.addColorStop(.61,'rgba('+gold+',.58)');pool.addColorStop(1,'rgba('+gold+',0)');
-    ctx.fillStyle=pool;ctx.fillRect(-1,-1,2,2);ctx.restore();
     const oval=(y,rx,ry,color,weight)=>{
       ctx.beginPath();ctx.ellipse(0,y,rx,ry,0,0,TAU);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();
     };
-    oval(0,r*1.17,depth*1.17,hover?'#60371d':'#795029',Math.max(2.8,scale*.089));
-    oval(0,r*1.17,depth*1.17,hover?'#fff1a6':'#ffc063',Math.max(1.4,scale*.045));
-    const shaft=glaze(0,depth*.42,0,-h,[[0,'rgba(255,244,170,.08)'],[.20,'rgba('+gold+','+(hover?.58:.42)+')'],[.68,'rgba(255,244,187,.28)'],[1,'rgba(255,250,219,0)']]);
-    ctx.fillStyle=shaft;ctx.beginPath();ctx.moveTo(-r,0);
-    ctx.lineTo(-r*.84,-h);ctx.lineTo(r*.84,-h);ctx.lineTo(r,0);
-    ctx.ellipse(0,0,r,depth,0,0,pi);ctx.closePath();ctx.fill();
-    const core=glaze(0,depth*.4,0,-h,[[0,'rgba(255,255,219,.66)'],[.32,'rgba(255,249,195,.48)'],[1,'rgba(255,250,207,0)']]);
-    flat([[-r*.40,depth*.39],[-r*.15,-h*.97],[r*.14,-h],[r*.36,depth*.39]],core);
-    const ray=glaze(0,0,0,-h,[[0,'rgba(255,255,220,.98)'],[.42,'rgba(255,250,193,.87)'],[1,'rgba(255,250,220,0)']]);
-    ctx.strokeStyle=ray;ctx.lineWidth=Math.max(1.1,scale*(hover?.052:.037));
-    for(const edge of [-1,-.68,.73,1]){
-      const foot=Math.sqrt(1-edge*edge)*depth*.82;
-      ctx.beginPath();ctx.moveTo(edge*r,foot);ctx.lineTo(edge*r*.84,-h+foot*.28);ctx.stroke();
+    const stroke=points=>{
+      ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.lineWidth=Math.max(4.2,scale*.12);ctx.strokeStyle=paper;ctx.stroke();
+      ctx.lineWidth=Math.max(1.7,scale*.052);ctx.strokeStyle=ink;ctx.stroke();
+    };
+    // The hollow ink guide retains the existing height and clickable shaft.
+    // Its centre stays clear so the illustration and occupied squares remain visible.
+    stroke([[-r,0],[-r*.84,-h],[r*.84,-h],[r,0]]);
+    const arrow=Math.min(r*.34,h*.20),arrowY=-h*.49;
+    stroke([[-arrow,arrowY-arrow*.62],[0,arrowY+arrow*.38],[arrow,arrowY-arrow*.62]]);
+    for(const radius of [1.17,.94]){
+      oval(0,r*radius,depth*radius,paper,Math.max(4.8,scale*.14));
+      oval(0,r*radius,depth*radius,ink,Math.max(1.7,scale*.052));
     }
-    oval(0,r,depth,'rgba(255,254,221,.98)',Math.max(1.1,scale*.044));
-    // The rim and flecks travel upward once, then leave a steady light.
     if(elapsed<beamMs){
-      const t=elapsed/beamMs,k=1-.18*t,opacity=Math.sin(pi*t)*.52;
-      oval(-h*t*.86,r*k,depth*k*.63,'rgba(255,253,204,'+opacity+')',Math.max(1,scale*.045));
-      for(const [i,offset] of [-.48,.20,.58].entries()){
-        const u=(t-.10*i)/.78;
-        if(u<=0||u>=1)continue;
-        const x=offset*r,y=-h*u,s=Math.sin(pi*u)*Math.max(1.5,r*.12);
-        flat([[x,y-s*1.5],[x+s*.60,y],[x,y+s*1.5],[x-s*.60,y]],'rgba(255,255,222,'+Math.sin(pi*u)+')');
-      }
+      const t=elapsed/beamMs,k=1-.18*t;
+      ctx.save();ctx.globalAlpha*=Math.sin(pi*t)*.70;
+      oval(-h*t*.86,r*k,depth*k*.63,ink,Math.max(1,scale*.035));ctx.restore();
     }
     ctx.restore();
   }
@@ -667,11 +646,10 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     const joinY=cy>mid?b:t;
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(cx,cy-radius*tilt*.30);ctx.lineTo(joinX,joinY);
-    ctx.lineWidth=3.2;ctx.strokeStyle=edge;ctx.stroke();ctx.lineWidth=1.55;ctx.strokeStyle='#ffc469';ctx.stroke();
+    ctx.lineWidth=3.2;ctx.strokeStyle=edge;ctx.stroke();ctx.lineWidth=1.55;ctx.strokeStyle='#f4e3ba';ctx.stroke();
     const pts=[[l+3,t],[r-3,t],[r,t+3],[r-h*.12,mid],[r,b-3],[r-3,b],[l+3,b],[l,b-3],[l,t+3]];
-    flat(pts.map(([x,y])=>[x,y+1.3]),'rgba(63,39,23,.23)');
-    flat(pts,hover?'#ffb340':'#ffc06a',edge,Math.max(1.8,font*.13));
-    ctx.fillStyle='#452912';ctx.font='bold '+font+'px "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    flat(pts,hover?'#b83d29':'#cf9636',edge,Math.max(1.8,font*.13));
+    ctx.fillStyle=hover?'#fff8e8':'#2b2b24';ctx.font='bold '+font+'px "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,(l+r)/2-1,mid);
     ctx.restore();
   }
@@ -954,6 +932,7 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
     theme=next;backdrop=null;if(canvas.dataset)canvas.dataset.boardTheme=theme.id;schedule();return theme.id;
   }
   if(canvas.dataset)canvas.dataset.boardTheme=theme.id;
+  const stopArt=onThemeArtReady(()=>{if(dead)return;backdrop=null;schedule();});
   resize();
   return {
     beginReserveDrag,updateReserveDrag,endReserveDrag,cancelReserveDrag,setTheme,react,clearReactions,getReactionState,
@@ -1006,7 +985,7 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       schedule();
     },
     destroy(){
-      dead=true;backdrop=null;clearReactions();closeGesture(false);
+      dead=true;stopArt();backdrop=null;clearReactions();closeGesture(false);
       if(frame)cancelAnimationFrame(frame);
       for(const [type,listener] of Object.entries(listeners))canvas.removeEventListener(type,listener);
       ro?.disconnect();window.removeEventListener('resize',resize);
