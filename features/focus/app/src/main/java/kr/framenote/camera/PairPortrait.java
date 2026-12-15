@@ -435,6 +435,21 @@ final class PairPortrait {
         return connected(elbow,wrist,face.height(),from,to)?wrist:null;
     }
 
+    // An L-shaped route proves four-way connectivity without allocating
+    // the flood queue. Both legs stay in the rectangle of the endpoints.
+    private boolean clearBend(int x,int y,int targetX,int targetY){
+        int dx=Integer.compare(targetX,x),dy=Integer.compare(targetY,y);
+        while(x!=targetX){
+            x+=dx;
+            if((pixels[y*w+x]>>>24)<155)return false;
+        }
+        while(y!=targetY){
+            y+=dy;
+            if((pixels[y*w+x]>>>24)<155)return false;
+        }
+        return true;
+    }
+
     // A single overhead pixel may be unrelated to either hand. Follow the
     // original matte locally so curved fingers can meet, but a connection
     // through a shoulder or the other torso cannot stand in for a clasp.
@@ -442,7 +457,7 @@ final class PairPortrait {
         int ax=(int)(a[1]*w),ay=(int)(a[0]*h),bx=(int)(b[1]*w),by=(int)(b[0]*h);
         if(ax<from||bx<from||ay<0||by<0||ax>=to||bx>=to||ay>=h||by>=h)return false;
         if((pixels[ay*w+ax]>>>24)<155||(pixels[by*w+bx]>>>24)<155)return false;
-        if(ax==bx&&ay==by)return true;
+        if(clearBend(ax,ay,bx,by)||clearBend(bx,by,ax,ay))return true;
         // The inference matte is square even when the source photo is tall.
         int padX=Math.max(1,(int)Math.ceil(.5f*faceHeight*w*image.getHeight()/image.getWidth()));
         int padY=Math.max(1,(int)Math.ceil(.5f*faceHeight*h));

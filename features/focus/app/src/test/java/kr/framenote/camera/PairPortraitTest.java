@@ -567,6 +567,21 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void diagonalOnlyContactCannotConfirmTouchingHands()throws Exception{
+        clasp();
+        // The two sides meet only at a pixel corner. Restoring one strong
+        // edge creates a four-way path between the measured wrists.
+        for(int y=20;y<35;y++)mask.setPixel(y<=25?127:128,y,Color.TRANSPARENT);
+        for(int alpha:new int[]{0,154,155}){
+            mask.setPixel(127,25,Color.argb(alpha,255,255,255));
+            calls=0;
+            Proportions edit=plan(this::touching);
+            if(alpha<155)assertNull(edit);
+            else assertNotNull(edit);
+            assertEquals(2,calls);
+        }
+    }
+
     private void clasp(){
         fill(98,20,158,35);
         fill(98,28,112,60);
