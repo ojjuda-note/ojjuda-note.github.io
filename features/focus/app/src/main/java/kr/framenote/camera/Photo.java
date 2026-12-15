@@ -610,6 +610,13 @@ final class Photo {
                 plan.width,plan.height,plan.width,plan.height,null);
     }
 
+    static boolean needsFaceRefresh(boolean reframed,Proportions applied,int faces){
+        // An unframed pair validated both original face boxes and pinned
+        // both chins. A second scan can lose one face or replace the pair.
+        if(reframed)return true;
+        return applied!=null&&(!applied.isPair()||faces!=2);
+    }
+
     static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview){
         if(preview==null||preview.length==0)return Portrait.stillFills(plan,review);
         // Motion between metering and shutter can put a preview ellipse on
@@ -684,7 +691,8 @@ final class Photo {
             }
             boolean faceChange=false;
             if(facePlan!=null){
-                if(geometry!=null||proportions)facePlan=NaturalFaceFinish.detect(out,facePlan.style);
+                if(needsFaceRefresh(geometry!=null,proportions?body:null,facePlan.faces.size()))
+                    facePlan=NaturalFaceFinish.detect(out,facePlan.style);
                 faceChange=facePlan.applyTo(out,0,false);localChange|=faceChange;
             }
             if(facePlan!=null)subjects.observe(facePlan.faces.size());

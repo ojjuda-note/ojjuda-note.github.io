@@ -1961,6 +1961,18 @@ public class PairPortraitTest {
         return stream.toByteArray();
     }
 
+    @Test public void unchangedPairFacesDoNotDependOnAnotherWholeFrameDetection()throws Exception{
+        Proportions pair=plan(this::pose);
+        assertNotNull(pair);
+        assertFalse(Photo.needsFaceRefresh(false,pair,2));
+        assertFalse(Photo.needsFaceRefresh(false,null,2));
+        assertTrue(Photo.needsFaceRefresh(true,pair,2));
+        assertTrue(Photo.needsFaceRefresh(true,null,2));
+        // A body-only detector can find a second subject absent from the face plan.
+        assertTrue(Photo.needsFaceRefresh(false,pair,1));
+        assertTrue(Photo.needsFaceRefresh(false,pair,3));
+    }
+
     @Test public void nativeShutterUsesFullPairStrengthInSensorOrientation()throws Exception{
         clasp();
         Proportions pair=plan(this::raised);
