@@ -229,7 +229,10 @@ final class PairPortrait {
             int row=y*w,left=from,right=to;
             while(left<to&&(pixels[row+left]>>>24)>=155)left++;
             while(right>left&&(pixels[row+right-1]>>>24)>=155)right--;
-            if(left==from||right==to||right-left<2*pad||left<=split&&right>split){
+            // The midpoint can lie inside an asymmetric gap without the
+            // full centered probe fitting. The run counters below still
+            // require the same full-width corridor on every measured row.
+            if(left==from||right==to||right-left<2*pad){
                 java.util.Arrays.fill(runs,0);
                 continue;
             }

@@ -707,6 +707,52 @@ public class PairPortraitTest {
         }
     }
 
+    private void nearCenterGap(int offset){
+        mask.eraseColor(Color.TRANSPARENT);
+        fill(24,24,104,230);
+        fill(152,24,232,230);
+        clasp();
+        fill(100,70,122+offset,165);
+        fill(134+offset,70,156,165);
+        calls=0;
+    }
+
+    @Test public void fixedGapAcrossHandMidpointKeepsBothInnerEdgesPinned()throws Exception{
+        for(int offset:new int[]{-5,-3,-1,1,3,5}){
+            nearCenterGap(offset);
+            Proportions edit=plan(this::raised);
+            assertNotNull("offset "+offset,edit);
+            assertEquals(2,calls);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            edit.write(new DataOutputStream(bytes));
+            Proportions saved=new Proportions(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())),true);
+            for(int y=0;y<256;y++)for(int x=102;x<=154;x++)
+                assertEquals(0,shift(saved,x/256f,y/256f),0);
+            if(offset==-3)checkCaptureAndGallery(saved,.60f);
+            if(offset==3)checkRenderedPattern(saved);
+        }
+    }
+
+    @Test public void nearCenterGapCannotHideAContactOrSwitchColumns()throws Exception{
+        for(int offset:new int[]{-3,3}){
+            for(int alpha:new int[]{36,155,255}){
+                nearCenterGap(offset);
+                mask.setPixel(128,117,Color.argb(alpha,255,255,255));
+                assertNull(plan(this::raised));
+            }
+            nearCenterGap(offset);
+            for(int y=112;y<165;y++)for(int x=105;x<152;x++)
+                mask.setPixel(x,y,x>=122-offset&&x<134-offset?Color.TRANSPARENT:Color.WHITE);
+            assertNull(plan(this::raised));
+            nearCenterGap(offset);
+            assertNull(plan(crop->{
+                float[][] p=raised(crop);
+                if(calls==2)p[7][1]=(127-102)/154f;
+                return p;
+            }));
+        }
+    }
+
     @Test public void aMovingOrObstructedGapCannotAuthorizeTorsoEdits()throws Exception{
         narrowGap(true,12);
         for(int alpha:new int[]{36,155,255}){
