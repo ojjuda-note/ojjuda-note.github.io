@@ -2,6 +2,7 @@ package kr.framenote.camera;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.Rect;
@@ -55,14 +56,28 @@ final class PortraitComplexion {
         private final RectF[] neighbors;
         private final float feather;
 
-        private Overlap(RectF[] neighbors,RectF face){
+        private final RectF original;
+        private final float[] inverse;
+        private final float scaleX,scaleY;
+
+        private Overlap(RectF[] neighbors,RectF face,RectF original,Matrix upright){
             this.neighbors=neighbors;
+            this.original=original;
+            inverse=upright==null?null:new float[9];
+            if(inverse!=null)upright.getValues(inverse);
+            // Convert distances to the review edges back to output pixels.
+            scaleX=inverse==null?1:1f/(float)Math.hypot(inverse[0],inverse[1]);
+            scaleY=inverse==null?1:1f/(float)Math.hypot(inverse[3],inverse[4]);
             feather=Math.max(3,.14f*Math.min(face.width(),face.height()));
         }
 
         // Use the final bitmap coordinates for both directions of the exclusion.
         // The overlap belongs to neither pass, independent of detection order.
         static Overlap between(RectF[] boxes,int index){
+            return between(boxes,index,null,null);
+        }
+
+        static Overlap between(RectF[] boxes,int index,RectF original,Matrix upright){
             RectF face=boxes[index];
             RectF[] others=null;
             int count=0;
@@ -70,7 +85,8 @@ final class PortraitComplexion {
                 if(others==null)others=new RectF[boxes.length-1];
                 others[count++]=boxes[i];
             }
-            return others==null?null:new Overlap(Arrays.copyOf(others,count),face);
+            if(others==null&&upright==null)return null;
+            return new Overlap(others==null?new RectF[0]:Arrays.copyOf(others,count),face,original,upright);
         }
 
         float weight(float x,float y){
@@ -79,6 +95,14 @@ final class PortraitComplexion {
 
         private float distance(float x,float y){
             float distance=Float.POSITIVE_INFINITY;
+            // mapRect encloses a tilted face in a larger rectangle. The
+            // corners of that rectangle can belong to hair or background.
+            if(inverse!=null){
+                float u=inverse[0]*x+inverse[1]*y+inverse[2];
+                float v=inverse[3]*x+inverse[4]*y+inverse[5];
+                distance=Math.min(Math.min(u-original.left,original.right-u)*scaleX,
+                        Math.min(v-original.top,original.bottom-v)*scaleY);
+            }
             for(RectF b:neighbors){
                 float dx=Math.max(b.left-x,x-b.right);
                 float dy=Math.max(b.top-y,y-b.bottom);

@@ -149,11 +149,11 @@ final class NaturalFaceFinish {
             try{
                 try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
                 FaceDetector detector=details;
-                return applyMeasured(image,back,detector==null?null:f->refine(image,f,upright,detector,faces));
+                return applyMeasured(image,back,upright,detector==null?null:f->refine(image,f,upright,detector,faces));
             }finally{if(details!=null)details.close();}
         }
         interface DetailScan {Features read(Features face)throws Exception;}
-        boolean applyMeasured(Bitmap image,Matrix back,DetailScan scan){
+        boolean applyMeasured(Bitmap image,Matrix back,Matrix upright,DetailScan scan){
             // Each expanded crop can include a neighbor. Finish all measurements
             // before writing any pixels. Retain landmarks, not a full bitmap copy.
             Features[] details=new Features[scan==null?0:Math.min(8,faces.size())];
@@ -163,14 +163,16 @@ final class NaturalFaceFinish {
                 catch(Exception|LinkageError unavailable){/* Fall back to the original landmarks. */}
             }
             boolean changed=false;
+            Matrix clip=back.rectStaysRect()?null:upright;
             RectF[] boxes=new RectF[faces.size()];
             for(int i=0;i<boxes.length;i++){
                 boxes[i]=new RectF(faces.get(i).bounds);
                 back.mapRect(boxes[i]);
             }
             for(int i=0;i<boxes.length;i++){
-                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i);
-                Features measured=i<details.length&&details[i]!=null?details[i]:faces.get(i);
+                Features original=faces.get(i);
+                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i,original.bounds,clip);
+                Features measured=i<details.length&&details[i]!=null?details[i]:original;
                 Features outputFace=measured.map(back);
                 changed|=NaturalFaceFinish.apply(image,outputFace,style,overlap);
                 if (style==AUTO && Math.abs(outputFace.yaw)<=55 && Math.abs(outputFace.pitch)<=42

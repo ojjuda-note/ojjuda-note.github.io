@@ -42,7 +42,7 @@ public class PortraitCoordinatesTest {
                 NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(400,300,reverse?Arrays.asList(b,a):Arrays.asList(a,b));
                 image.eraseColor(skin);
                 int[] scans={0};
-                assertTrue(plan.applyMeasured(image,new Matrix(),f->{
+                assertTrue(plan.applyMeasured(image,new Matrix(),new Matrix(),f->{
                     assertTrue("another face was already edited",image.sameAs(before));
                     scans[0]++;
                     return f;
@@ -52,7 +52,7 @@ public class PortraitCoordinatesTest {
                 assertNotEquals(skin,image.getPixel(252,145));
                 image.eraseColor(skin);
                 try{
-                    assertFalse(plan.applyMeasured(image,new Matrix(),f->{
+                    assertFalse(plan.applyMeasured(image,new Matrix(),new Matrix(),f->{
                         if(f==plan.faces.get(1))throw new InterruptedException();
                         return f;
                     }));
@@ -61,6 +61,46 @@ public class PortraitCoordinatesTest {
                 }finally{Thread.interrupted();}
             }
         }finally{image.recycle();before.recycle();}
+    }
+
+    @Test public void reframeCannotPaintOutsideTheRotatedFaceAtFullScale(){
+        int w=1600,h=1200;
+        int[] pixels=new int[w*h];
+        for(int i=0;i<pixels.length;i++)pixels[i]=0xffaa806b+((i%w/4+i/w/4)%2)*0x0c0c0c;
+        Bitmap image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
+        frame.horizon=.39f;
+        RectF box=new RectF(80,75,200,215);
+        PointF[] eye={new PointF(82,112),new PointF(198,112)};
+        NaturalFaceFinish.Features close=new NaturalFaceFinish.Features(box,null,eye,null,null,null,
+                new PointF(102,148),new PointF(178,148),0,0,0);
+        RectF other=new RectF(220,75,340,215);
+        NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(400,300,Arrays.asList(close,cheekPair(other,true)));
+        try{
+            for(float angle:new float[]{-3,3}){
+                image.setPixels(pixels,0,w,0,0,w,h);
+                frame.slopeDegrees=angle;
+                Matrix m=frame.compositionMatrix(w,h),inverse=new Matrix();
+                assertTrue(plan.applyInFrame(image,m));
+                m.preScale(4,4);
+                assertTrue(m.invert(inverse));
+                int[] row=new int[w];
+                float[] point=new float[2];
+                int outside=0,left=0,right=0;
+                for(int y=0;y<h;y++){
+                    image.getPixels(row,0,w,0,y,w,1);
+                    for(int x=0;x<w;x++)if(row[x]!=pixels[y*w+x]){
+                        point[0]=x+.5f;point[1]=y+.5f;
+                        inverse.mapPoints(point);
+                        if(box.contains(point[0],point[1]))left++;
+                        else if(other.contains(point[0],point[1]))right++;
+                        else outside++;
+                    }
+                }
+                assertTrue(left>0&&right>0);
+                assertEquals(0,outside);
+            }
+        }finally{image.recycle();}
     }
 
     @Test public void framedGroupKeepsBothCheeksAndTheirSharedBoundary(){
