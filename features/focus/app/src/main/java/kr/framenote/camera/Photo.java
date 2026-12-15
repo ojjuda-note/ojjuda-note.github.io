@@ -522,11 +522,60 @@ final class Photo {
         int w=swap?image.getHeight():image.getWidth(),h=swap?image.getWidth():image.getHeight();
         float ratio=Math.min(1f,REVIEW_EDGE/(float)Math.max(w,h));
         Bitmap result=Bitmap.createBitmap(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),Bitmap.Config.ARGB_8888);
+        if(ratio<1&&!image.hasAlpha()&&image.getConfig()==Bitmap.Config.ARGB_8888
+                &&ColorSpace.get(ColorSpace.Named.SRGB).equals(image.getColorSpace())
+                &&(android.os.Build.VERSION.SDK_INT<34||!image.hasGainmap())){
+            sampleReview(image,result,degrees,reflect,swap);
+            return result;
+        }
         Canvas canvas=new Canvas(result);
         canvas.scale(result.getWidth()/(float)w,result.getHeight()/(float)h);
         if(reflect)canvas.scale(-1,1,w*.5f,h*.5f);
         drawUpright(canvas,image,degrees,w,h,new Paint(Paint.FILTER_BITMAP_FLAG));
         return result;
+    }
+
+    // A rotated Canvas can round filter taps differently from an upright one.
+    // Index in display order and round only once, even when axes are exchanged.
+    private static final class ReviewAxis {
+        final int[] first,second,weight;
+        ReviewAxis(int size,int count,boolean reverse){
+            first=new int[count];second=new int[count];weight=new int[count];
+            for(int i=0;i<count;i++){
+                long fixed=((2L*i+1)*size*128+count/2)/count-128;
+                int lo=(int)(fixed>>8),hi=Math.min(size-1,lo+1);
+                first[i]=reverse?size-1-lo:lo;
+                second[i]=reverse?size-1-hi:hi;
+                weight[i]=(int)fixed&255;
+            }
+        }
+    }
+
+    private static void sampleReview(Bitmap image,Bitmap result,int degrees,boolean reflect,boolean swap){
+        int width=image.getWidth(),height=image.getHeight();
+        int cols=swap?result.getHeight():result.getWidth(),rows=swap?result.getWidth():result.getHeight();
+        ReviewAxis x=new ReviewAxis(width,cols,swap?degrees==270:(degrees==180)^reflect);
+        ReviewAxis y=new ReviewAxis(height,rows,swap?(degrees==90)^reflect:degrees==180);
+        int[] top=new int[width],bottom=new int[width],line=new int[cols];
+        for(int j=0;j<rows;j++){
+            image.getPixels(top,0,width,0,y.first[j],width,1);
+            image.getPixels(bottom,0,width,0,y.second[j],width,1);
+            int v=y.weight[j];
+            for(int i=0;i<cols;i++){
+                int l=x.first[i],r=x.second[i],u=x.weight[i];
+                int a=top[l],b=top[r],c=bottom[l],d=bottom[r];
+                int tl=(256-u)*(256-v),tr=u*(256-v),bl=(256-u)*v,br=u*v;
+                int rgb=0xff000000;
+                for(int shift=0;shift<=16;shift+=8){
+                    int sum=((a>>>shift)&255)*tl+((b>>>shift)&255)*tr
+                            +((c>>>shift)&255)*bl+((d>>>shift)&255)*br;
+                    rgb|=((sum+32768)>>>16)<<shift;
+                }
+                line[i]=rgb;
+            }
+            if(swap)result.setPixels(line,0,1,j,0,1,cols);
+            else result.setPixels(line,0,cols,0,j,cols,1);
+        }
     }
 
     // DetailedRetouch has a single target. A missed face on a later pass must not

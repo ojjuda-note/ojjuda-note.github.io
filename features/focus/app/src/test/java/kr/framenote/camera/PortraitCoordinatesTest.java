@@ -21,6 +21,44 @@ public class PortraitCoordinatesTest {
                 measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
     }
 
+    @Test public void downsizedSensorPreviewMatchesUprightInAllExifOrientations(){
+        int w=1243,h=2019;
+        Bitmap upright=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        upright.setHasAlpha(false);
+        int[] row=new int[w];
+        for(int y=0;y<h;y++){
+            for(int x=0;x<w;x++)row[x]=0xff000000|(x%256)<<16|(y%256)<<8|(((y/15+x/31)&1)*255);
+            upright.setPixels(row,0,w,0,y,w,1);
+        }
+        Bitmap reference=Photo.reviewBitmap(upright,0,false);
+        try{
+            assertEquals(1280,reference.getHeight());
+            int width=reference.getWidth(),height=reference.getHeight();
+            int[] expected=new int[width*height],actual=new int[expected.length];
+            reference.getPixels(expected,0,width,0,0,width,height);
+            assertNotEquals(expected[0],expected[width*height-1]);
+            for(int tag=2;tag<=8;tag++){
+                int d=Photo.rotationDegrees(tag);
+                boolean reflect=Photo.isReflected(tag);
+                Matrix forward=new Matrix(),inverse=new Matrix();
+                forward.setRotate(d);
+                forward.postTranslate(d==90||d==180?w:0,d==180||d==270?h:0);
+                if(reflect)forward.postScale(-1,1,w*.5f,h*.5f);
+                assertTrue(forward.invert(inverse));
+                Bitmap sensor=Bitmap.createBitmap(tag>=5?h:w,tag>=5?w:h,Bitmap.Config.ARGB_8888);
+                sensor.setHasAlpha(false);
+                Canvas canvas=new Canvas(sensor);
+                canvas.concat(inverse);
+                canvas.drawBitmap(upright,0,0,null);
+                Bitmap preview=Photo.reviewBitmap(sensor,d,reflect);
+                try{
+                    preview.getPixels(actual,0,width,0,0,width,height);
+                    assertArrayEquals("EXIF "+tag,expected,actual);
+                }finally{preview.recycle();sensor.recycle();}
+            }
+        }finally{reference.recycle();upright.recycle();}
+    }
+
     @Test public void highResolutionPairNeedsTwoConfirmedFacesAndSpareMemory(){
         NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(960,1280,Arrays.asList(
                 cheekPair(new RectF(96,128,288,384),true),cheekPair(new RectF(624,128,816,384),true)));
