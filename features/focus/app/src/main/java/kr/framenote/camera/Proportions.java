@@ -505,6 +505,48 @@ final class Proportions {
         return torso(sample,original,faces.get(0).bounds,mask,profile,null,0,1,null);
     }
 
+    // Follow both polarities of a lapel or sleeve. Transpose for shallow lines.
+    // Work on the shared 128-cell grid, never on full-resolution output pixels.
+    private static void protectSlantedEdges(int[] rgb,byte[] allowed){
+        byte[] signs=new byte[GRID*GRID];
+        for(int direction=0;direction<2;direction++){
+            int major=direction==0?GRID:1,minor=direction==0?1:GRID;
+            int count=0;
+            for(int y=0;y<GRID;y++)for(int x=1;x<GRID-1;x++){
+                int at=y*major+x*minor;
+                int delta=Portrait.luminance(rgb[at+minor])-Portrait.luminance(rgb[at-minor]);
+                byte sign=(byte)(Math.abs(delta)<36?0:Integer.signum(delta));
+                signs[y*GRID+x]=sign;
+                if(sign!=0)count++;
+            }
+            if(count<12)continue;
+            // Candidate lines change by one to four cells over four rows.
+            for(int slope=-4;slope<=4;slope++){
+                if(slope==0)continue;
+                int end=(slope*(GRID-1)+2)>>2;
+                for(int offset=1-Math.max(0,end);offset<GRID-1-Math.min(0,end);offset++){
+                    int start=0,previous=0;
+                    for(int y=0;y<=GRID;y++){
+                        int x=offset+((slope*y+2)>>2);
+                        int sign=y==GRID||x<1||x>=GRID-1?0:signs[y*GRID+x];
+                        if(sign==previous)continue;
+                        if(previous!=0&&y-start>=12){
+                            for(int j=Math.max(0,start-1);j<Math.min(GRID,y+1);j++){
+                                int center=offset+((slope*j+2)>>2);
+                                for(int n=Math.max(0,center-4);n<=Math.min(GRID-1,center+4);n++){
+                                    int at=j*major+n*minor;
+                                    int keep=Math.max(0,Math.abs(n-center)-2)*100;
+                                    allowed[at]=(byte)Math.min(allowed[at]&255,keep);
+                                }
+                            }
+                        }
+                        start=y;previous=sign;
+                    }
+                }
+            }
+        }
+    }
+
     // A seam or stripe wholly inside the clothing never crosses the matte.
     // Scan once per pair. Only the resulting weights go into the saved plans.
     static final class PairTexture {
@@ -515,6 +557,7 @@ final class Proportions {
             rgb=grid(sample);
             java.util.Arrays.fill(allowed,(byte)255);
             protectLongEdges(rgb,allowed,null);
+            protectSlantedEdges(rgb,allowed);
         }
     }
 

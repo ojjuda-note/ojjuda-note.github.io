@@ -1657,6 +1657,34 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void diagonalLapelsStayPinnedWithoutFreezingBothBodies()throws Exception{
+        clasp();
+        for(int rise:new int[]{6,12,18,24}){
+            image.eraseColor(Color.GRAY);
+            calls=0;
+            // Opposite slopes on the two jackets. Keep the checks inside the matte.
+            for(int y=84;y<132;y++){
+                int x=72+(y-108)*rise/24;
+                for(int d=-3;d<=3;d++){
+                    image.setPixel(x+d,y,Color.WHITE);
+                    image.setPixel(255-x-d,y,Color.BLACK);
+                }
+            }
+            Proportions pair=plan(this::raised);
+            assertNotNull(pair);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            pair.write(new DataOutputStream(bytes));
+            Proportions replay=new Proportions(new DataInputStream(
+                    new ByteArrayInputStream(bytes.toByteArray())),true);
+            for(int y=90;y<126;y++){
+                int x=72+(y-108)*rise/24;
+                for(int edge:new int[]{x-3,x+3,252-x,258-x})
+                    assertEquals("slope "+rise+" y "+y,0,shift(replay,edge/256f,y/256f),0);
+            }
+            checkRenderedPattern(replay);
+        }
+    }
+
     @Test public void interiorStripesRemainStraightAfterSavingAndRenderingBothTorsos()throws Exception{
         Paint paint=new Paint();
         Canvas canvas=new Canvas(image);
