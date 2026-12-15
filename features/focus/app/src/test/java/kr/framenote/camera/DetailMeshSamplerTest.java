@@ -170,4 +170,37 @@ public class DetailMeshSamplerTest {
         DetailMeshSampler.draw(original,identity,N,N,mesh(0,0),new Rect(0,0,SIDE,SIDE));
         assertTrue(original.sameAs(identity));identity.recycle();original.recycle();out.recycle();
     }
+    @Test public void compactPairMatchesFullSourceOnFractionalGridAndOffset(){
+        int w=997,h=713,cols=31,rows=25;
+        Rect area=new Rect(17,23,17+w,23+h);
+        int width=area.right+7,height=area.bottom+9;
+        Bitmap target=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+        int[] rgb=new int[width*height];
+        java.util.Random random=new java.util.Random(173);
+        for(int i=0;i<rgb.length;i++)rgb[i]=0xff000000|random.nextInt(1<<24);
+        target.setPixels(rgb,0,width,0,0,width,height);
+        Bitmap reference=target.copy(Bitmap.Config.ARGB_8888,true);
+        Bitmap full=Bitmap.createBitmap(target,area.left,area.top,w,h);
+        try{
+            float[] v=new float[(rows+1)*(cols+1)*2];
+            for(int y=0,i=0;y<=rows;y++)for(int x=0;x<=cols;x++){
+                v[i++]=x*(w/(float)cols);
+                v[i++]=y*(h/(float)rows);
+            }
+            assertTrue(DetailMeshSampler.activeSource(w,h,cols,rows,v).isEmpty());
+            for(int col:new int[]{6,24,1,30})for(int row:new int[]{10,13,1,24}){
+                int i=(row*(cols+1)+col)*2;
+                v[i]+=col<15?.75f:-.625f;
+                v[i+1]+=.3f;
+                Rect bounds=DetailMeshSampler.activeSource(w,h,cols,rows,v);
+                if(col==6&&row==10)assertTrue(bounds.width()*bounds.height()<w*h/50);
+                DetailMeshSampler.drawPatch(full,reference,cols,rows,v,new Rect(0,0,w,h),area.left,area.top);
+                DetailMeshSampler.drawPair(target,cols,rows,v,area);
+                assertTrue(reference.sameAs(target));
+                target.setPixels(rgb,0,width,0,0,width,height);
+                reference.setPixels(rgb,0,width,0,0,width,height);
+            }
+        }finally{full.recycle();target.recycle();reference.recycle();}
+    }
+
 }

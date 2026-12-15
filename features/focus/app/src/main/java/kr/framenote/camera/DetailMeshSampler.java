@@ -166,14 +166,49 @@ final class DetailMeshSampler {
         drawPatch(src,dst,columns,rows,vertices,clip,0,0);
     }
 
+    // A pair matte can span almost the whole photo even when only a short
+    // band of both torsos moves. Copy the incident cells of every displaced
+    // vertex, plus the two-pixel halo used by the cubic sampler.
+    static Rect activeSource(int w,int h,int columns,int rows,float[] vertices){
+        int left=columns,right=0,top=rows,bottom=0,at=0;
+        float dx=w/(float)columns,dy=h/(float)rows;
+        for(int y=0;y<=rows;y++)for(int x=0;x<=columns;x++,at+=2){
+            if(vertices[at]==x*dx&&vertices[at+1]==y*dy)continue;
+            left=Math.min(left,x-1);right=Math.max(right,x+1);
+            top=Math.min(top,y-1);bottom=Math.max(bottom,y+1);
+        }
+        if(right<=left||bottom<=top)return new Rect();
+        return new Rect(Math.max(0,(int)Math.floor(left*dx)-2),Math.max(0,(int)Math.floor(top*dy)-2),
+                Math.min(w,(int)Math.ceil(right*dx)+2),Math.min(h,(int)Math.ceil(bottom*dy)+2));
+    }
+
+    static void drawPair(Bitmap out,int columns,int rows,float[] vertices,Rect area){
+        Rect local=new Rect(0,0,area.width(),area.height());
+        Rect src=activeSource(local.width(),local.height(),columns,rows,vertices);
+        if(src.isEmpty())return;
+        Bitmap patch=Bitmap.createBitmap(out,area.left+src.left,area.top+src.top,src.width(),src.height());
+        if(patch==out)patch=out.copy(Bitmap.Config.ARGB_8888,false);
+        try{
+            // Keep the full mesh coordinates, including fractional cell steps.
+            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src);
+        }finally{patch.recycle();}
+    }
+
     // Vertices and clip are local to the source crop. Offset only the destination
     // reads and writes so pinned cells never pass through a texture filter.
     static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
                           int offsetX,int offsetY){
+        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null);
+    }
+
+    private static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+                                  int offsetX,int offsetY,Rect source){
         if(clip.isEmpty())return;
-        int w=src.getWidth(),h=src.getHeight(),stride=2*(columns+1);
+        int w=source==null?src.getWidth():clip.width();
+        int h=source==null?src.getHeight():clip.height();
+        int stride=2*(columns+1);
         float stepX=w/(float)columns,stepY=h/(float)rows;
-        Patch patch=new Patch();
+        Patch patch=new Patch(source==null?0:source.left,source==null?0:source.top);
         for(int row=0;row<rows;row++){
             float sy=row*stepY,ey=(row+1)*stepY;
             for(int col=0;col<columns;col++){
@@ -198,14 +233,16 @@ final class DetailMeshSampler {
     private static final class Patch {
         private int[] color=new int[0],luma=new int[0],output=new int[0];
         private int sw,sh,sl,st,dw,dh,dl,dt;
+        private final int originX,originY;
+        Patch(int x,int y){originX=x;originY=y;}
 
         void load(Bitmap src,Bitmap dst,float sx,float sy,float ex,float ey,int left,int top,int right,int bottom,int offsetX,int offsetY){
             sl=Math.max(0,(int)Math.floor(sx)-2);st=Math.max(0,(int)Math.floor(sy)-2);
-            sw=Math.min(src.getWidth(),(int)Math.ceil(ex)+2)-sl;
-            sh=Math.min(src.getHeight(),(int)Math.ceil(ey)+2)-st;
+            sw=Math.min(originX+src.getWidth(),(int)Math.ceil(ex)+2)-sl;
+            sh=Math.min(originY+src.getHeight(),(int)Math.ceil(ey)+2)-st;
             int count=sw*sh;
             if(color.length<count){color=new int[count];luma=new int[count];}
-            src.getPixels(color,0,sw,sl,st,sw,sh);
+            src.getPixels(color,0,sw,sl-originX,st-originY,sw,sh);
             for(int i=0;i<count;i++){
                 int c=color[i];
                 luma[i]=(54*(c>>>16&255)+183*(c>>>8&255)+19*(c&255)+128)>>8;

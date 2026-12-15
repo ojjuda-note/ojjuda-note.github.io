@@ -729,13 +729,14 @@ final class Proportions {
             vertices[at++]=(partner==null?area.top:0)+y+dy*strength;
         }
         if(maximum<.4f||!primaryMoves||!partnerMoves)return false;
+        if(partner!=null){
+            DetailMeshSampler.drawPair(out,cols,rows,vertices,area);
+            return true;
+        }
         Bitmap patch = Bitmap.createBitmap(out,area.left,area.top,area.width(),area.height());
         if (patch == out) patch = out.copy(Bitmap.Config.ARGB_8888,false);
         try {
-            if(partner!=null){
-                Rect local=new Rect(0,0,area.width(),area.height());
-                DetailMeshSampler.drawPatch(patch,out,cols,rows,vertices,local,area.left,area.top);
-            }else new Canvas(out).drawBitmapMesh(patch,cols,rows,vertices,0,null,0,new Paint(Paint.FILTER_BITMAP_FLAG));
+            new Canvas(out).drawBitmapMesh(patch,cols,rows,vertices,0,null,0,new Paint(Paint.FILTER_BITMAP_FLAG));
             return true;
         } finally { patch.recycle(); }
     }
