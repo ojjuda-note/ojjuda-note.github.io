@@ -14,6 +14,36 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void halfPairReusesRefinedCheeksAndOnlyThePassesThatActuallyChanged(){
+        int skin=0xffaa806b;
+        Bitmap full=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);
+        Bitmap weak=Bitmap.createBitmap(400,300,Bitmap.Config.ARGB_8888);
+        try{
+            NaturalFaceFinish.Features a=cheekPair(new RectF(60,75,180,215),false);
+            NaturalFaceFinish.Features b=cheekPair(new RectF(220,75,340,215),false);
+            NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(400,300,Arrays.asList(a,b));
+            for(boolean second:new boolean[]{true,false}){
+                full.eraseColor(skin);
+                weak.eraseColor(skin);
+                assertTrue(plan.applyMeasured(full,new Matrix(),new Matrix(),
+                        f->cheekPair(f.bounds,second||f==a)));
+                assertNotNull(plan.pairReplay);
+                plan.pairReplay.applyHalf(weak);
+                for(int x:new int[]{100,260}){
+                    int light=Color.red(full.getPixel(x,145))-Color.red(skin);
+                    int half=Color.red(weak.getPixel(x,145))-Color.red(skin);
+                    if(x==260&&!second){assertEquals(0,half);continue;}
+                    assertTrue(half>0&&half<light);
+                    assertEquals(light,2*half,1);
+                }
+                assertEquals(skin,weak.getPixel(200,145));
+            }
+            full.eraseColor(skin);
+            assertFalse(plan.applyMeasured(full,new Matrix(),new Matrix(),null));
+            assertNull(plan.pairReplay);
+        }finally{full.recycle();weak.recycle();}
+    }
+
     @Test public void enlargedCropCannotBorrowLandmarksFromAnAdjacentFace(){
         NaturalFaceFinish.Features a=cheekPair(new RectF(80,75,200,215),true);
         NaturalFaceFinish.Features b=cheekPair(new RectF(126,75,246,215),true);
