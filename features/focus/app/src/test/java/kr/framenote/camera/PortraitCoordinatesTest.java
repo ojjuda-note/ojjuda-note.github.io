@@ -14,6 +14,31 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void automaticHorizonDoesNotCutAPartnerOrGuessAMissingBoundary(){
+        SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
+        frame.horizon=.39f;frame.slopeDegrees=2.6f;
+        RectF safe=new RectF(100,90,180,180),other=new RectF(220,90,300,180);
+        NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(400,300,Arrays.asList(
+                cheekPair(safe,true),cheekPair(other,true)));
+        Photo.CaptureSubjects two=Photo.captureSubjects(false,2,pair,null);
+        assertSame(frame,Photo.safeFraming(frame,pair,two,1600,1200));
+        assertSame(frame,Photo.safeFraming(frame,null,Photo.captureSubjects(false,0,null,null),1600,1200));
+        for(RectF edge:new RectF[]{new RectF(0,90,80,180),new RectF(320,90,400,180),
+                new RectF(220,0,300,90),new RectF(220,210,300,300)}){
+            RectF actual=new RectF(edge);
+            frame.compositionMatrix(400,300).mapRect(actual);
+            assertFalse(new RectF(0,0,400,300).contains(actual));
+            NaturalFaceFinish.Plan clipped=new NaturalFaceFinish.Plan(400,300,Arrays.asList(
+                    cheekPair(safe,true),cheekPair(edge,false)));
+            assertNull(Photo.safeFraming(frame,clipped,two,1600,1200));
+        }
+        NaturalFaceFinish.Plan one=new NaturalFaceFinish.Plan(400,300,Arrays.asList(cheekPair(safe,true)));
+        assertNull(Photo.safeFraming(frame,one,two,1600,1200));
+        assertNull(Photo.safeFraming(frame,null,two,1600,1200));
+        assertNull(Photo.safeFraming(frame,pair,Photo.captureSubjects(false,3,pair,null),1600,1200));
+        assertSame(frame,Photo.safeFraming(frame,one,Photo.captureSubjects(false,1,one,null),1600,1200));
+    }
+
     @Test public void liftedDetectorCopyMatchesCanvasIncludingLastStripAndAlpha(){
         int w=257,h=35;
         int[] colors=new int[w*h];

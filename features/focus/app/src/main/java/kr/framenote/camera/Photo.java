@@ -294,6 +294,8 @@ final class Photo {
         boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
         SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
         CaptureSubjects subjects=captureSubjects(Selfie.groupPose(id),previewPeople,facePlan,fills);
+        boolean rotated=deg==90||deg==270;
+        geometry=safeFraming(geometry,facePlan,subjects,rotated?height:width,rotated?width:height);
         if(style==0&&id!=14&&naturalFace)
             fills=captureFills(facePlan,original,fills,subjects);
         float[] gains=null;
@@ -620,6 +622,25 @@ final class Photo {
                 pair=null;
             }
         }
+    }
+
+    static SubjectStyle.Frame safeFraming(SubjectStyle.Frame frame,NaturalFaceFinish.Plan plan,
+                                           CaptureSubjects subjects,int w,int h){
+        if(frame==null||subjects.count==0)return frame;
+        // Horizon correction is optional. A bright partner can be absent from
+        // the fill list, so check every still box before cropping any pixels.
+        if(plan==null||plan.faces.size()<subjects.count||plan.width<=0||plan.height<=0)return null;
+        Matrix transform=frame.compositionMatrix(w,h);
+        transform.preScale(w/(float)plan.width,h/(float)plan.height);
+        RectF mapped=new RectF();
+        for(NaturalFaceFinish.Features face:plan.faces){
+            RectF b=face.bounds;
+            if(!(b.left>=0&&b.top>=0&&b.right<=plan.width&&b.bottom<=plan.height
+                    &&b.width()>0&&b.height()>0))return null;
+            transform.mapRect(mapped,b);
+            if(!(mapped.left>=1&&mapped.top>=1&&mapped.right<=w-1&&mapped.bottom<=h-1))return null;
+        }
+        return frame;
     }
 
     static boolean needsFaceRefresh(boolean reframed,Proportions applied,int faces){
