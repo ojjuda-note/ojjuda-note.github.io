@@ -117,7 +117,7 @@ test('quality evidence compares the complete series and verifies saved feedback 
     assert.equal(await page.locator('#entry-controls .yut-appearance .character-portrait').first().evaluate(el=>getComputedStyle(el).visibility),'visible');
     await page.locator('#entry-controls .yut-appearance [data-character-choice="12"]').click();
     await page.locator('#entry-controls .theme-picker summary').click();
-    assert.equal(await page.locator('#entry-controls [data-theme-choice]').count(),6);
+    assert.equal(await page.locator('#entry-controls [data-theme-choice]').count(),7);
     assert.equal(await page.locator('#entry-controls .theme-picker canvas').first().evaluate(el=>getComputedStyle(el).visibility),'visible');
     await page.locator('#entry-controls [data-theme-choice=forest]').click();
     await page.locator('#entry-controls [data-choice=pairs]').click();

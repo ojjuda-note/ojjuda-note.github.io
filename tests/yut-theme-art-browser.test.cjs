@@ -30,7 +30,7 @@ async function fixture(fail,run){
         <script type="module">
           import {createBoard} from '/games/yut/board.mjs';
           import {themePicker} from '/games/yut/customize.mjs';
-          import {THEME_IDS,loadThemeArt} from '/games/yut/themes.mjs?v=20261216-yut-presentation1';
+          import {THEME_IDS,loadThemeArt} from '/games/yut/themes.mjs?v=20261216-yut-taegeuk1';
           const paints=[],drawImage=CanvasRenderingContext2D.prototype.drawImage;
           CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
             if(source instanceof HTMLImageElement&&source.src.includes('minhwa-boards-v1.webp')){
@@ -51,7 +51,7 @@ async function fixture(fail,run){
             }
             return hits;
           };
-          window.art={paints,map,load:loadThemeArt,ids:THEME_IDS,
+          window.art={paints,map,load:loadThemeArt,ids:THEME_IDS.filter(id=>id!=='taegeuk'),
             retire(){retiredBoard.destroy();retiredPicker.destroy();retiredPicker.destroy();},
             theme:id=>board.setTheme(id),
             targets:on=>board.setTargets(on?[0,1,5,10,15,20,22,24,28]:[]),

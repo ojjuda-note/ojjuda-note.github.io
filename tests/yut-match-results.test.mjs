@@ -46,7 +46,7 @@ test('a winning partner sends one authenticated result per round, including afte
   const first=finished(),section=roundSummary(first,3);
   await flush();
   assert.equal(section.querySelectorAll('li').length,2);
-  assert.match(section.textContent,/바다 팀 승리 · 월간 기록 저장됨/);
+  assert.match(section.textContent,/민국 팀 승리 · 월간 기록 저장됨/);
   assert.deepEqual(calls,[{name:'record_yut_result',args:{p_round:first.roundId,p_won:true,p_guest_token:null,p_players:4}}]);
   roundSummary(first,3);await flush();assert.equal(calls.length,1);
   const second=finished();roundSummary(second,3);await flush();assert.equal(calls.length,2);
@@ -58,7 +58,7 @@ test('guest partner results use their shared winning side and spectators never s
   w.OjjudaGetClient=async()=>({auth:{async getSession(){return {data:{session:null}};}}});
   w.OjjudaGuestScores={async yut(...args){calls.push(args);return {ok:true};}};
   const game=finished(0),section=roundSummary(game,2);
-  await flush();assert.deepEqual(calls,[[game.roundId,true,4]]);assert.match(section.textContent,/산호 팀 승리/);
+  await flush();assert.deepEqual(calls,[[game.roundId,true,4]]);assert.match(section.textContent,/대한 팀 승리/);
   const watching=roundSummary(finished(),-1);await flush();
   assert.equal(calls.length,1);assert.equal(watching.querySelector('[role=status]'),null);
 });

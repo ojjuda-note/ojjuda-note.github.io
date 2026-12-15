@@ -62,14 +62,14 @@ test('surprise, running, carrying and cheering change the actual animal drawing'
   }
 });
 
-test('six illustrated themes have distinct previews and the exact same board hit targets',t=>{
-  assert.deepEqual(THEME_IDS,['storybook','forest','moonlight','winter','seaside','wood']);
+test('seven illustrated themes have distinct previews and the exact same board hit targets',t=>{
+  assert.deepEqual(THEME_IDS,['storybook','forest','moonlight','winter','seaside','wood','taegeuk']);
   const previews=new Set();
   for(const theme of THEMES){
     const ctx=traceContext();drawThemePreview(ctx,theme.id,180,112);
     previews.add(createHash('sha256').update(JSON.stringify(ctx.trace)).digest('hex'));
   }
-  assert.equal(previews.size,6);
+  assert.equal(previews.size,7);
   const {board,canvas,paint,click}=boardHarness(t,true);board.setTargets([0,1,5,10,15,20,22,24,28]);
   let reference;
   for(const theme of THEMES){

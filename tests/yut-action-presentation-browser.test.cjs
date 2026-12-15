@@ -20,7 +20,7 @@ async function fixture(run){
       if(url.pathname==='/presentation.html')return route.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/games/yut/presentation.css"><style>body{margin:0;font-family:system-ui;background:white}.scene{position:relative;width:320px;height:305px;background:#e1e7d9}#target{position:absolute;left:105px;top:30px;width:110px;height:44px}</style><section class="scene"><button id="target">말 선택</button></section><div id="victory" style="margin:8px;width:284px"></div><script type="module">
         import {createActionPresentation,createVictoryPortrait} from '/games/yut/presentation.mjs';
         window.testReduced=false;window.targetTouches=0;document.getElementById('target').onclick=()=>window.targetTouches++;
-        window.team={name:'산호',color:'#ed7057',mark:'●'};
+        window.team={name:'대한',color:'#ed7057',mark:'●'};
         window.actions=createActionPresentation(document.querySelector('.scene'),{reduced:()=>window.testReduced});
         window.victory=animals=>document.getElementById('victory').replaceChildren(createVictoryPortrait({team,animals,document}));
         window.ready=true;
