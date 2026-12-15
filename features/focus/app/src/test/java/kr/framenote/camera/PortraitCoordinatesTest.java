@@ -14,6 +14,20 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void groupCountsSurviveWithoutAMatchingPresetOrFill(){
+        Portrait[] oneLight={new Portrait(.3f,.5f,.18f,.8f,true)};
+        NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(320,400,Arrays.asList(
+                cheekPair(new RectF(20,20,120,180),true),cheekPair(new RectF(200,20,300,180),true)));
+        Photo.CaptureSubjects group=Photo.captureSubjects(false,3,pair,oneLight);
+        assertTrue(group.crowded());
+        assertNull(Photo.nativePairSource(pair,group,ColorSpace.get(ColorSpace.Named.SRGB),false,320*400,100,Long.MAX_VALUE));
+        assertEquals(0,Photo.captureFills(pair,null,oneLight,group).length);
+        Photo.CaptureSubjects two=Photo.captureSubjects(false,2,null,null);
+        assertTrue(two.multiple());
+        assertFalse(two.crowded());
+        assertFalse(Photo.captureSubjects(false,0,null,oneLight).multiple());
+    }
+
     @Test public void originalDraftReopensWithCameraRotationAndSelfieMirror()throws Exception{
         Bitmap raw=markers();
         try{

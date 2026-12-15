@@ -224,11 +224,11 @@ final class Photo {
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
                                ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft)throws Exception{
         return finishCapture(context,capture,style,light,id,v,blur,selfieFace,fills,stillVision,reference,sceneFilter,draft,
-                PersonalRetouch.snapshot(CommunityLearning.preferences(context)));
+                PersonalRetouch.snapshot(CommunityLearning.preferences(context)),0);
     }
     static Saved finishCapture(Context context,CameraJpeg capture,int style,Guide.Light light,int id,Vision.Mask v,
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
-                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch)throws Exception{
+                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch,int previewPeople)throws Exception{
         Guide.Light framingLight=light;
         CameraFilter chosen=CameraFilter.fromKey(style);
         if(chosen!=null){
@@ -293,9 +293,7 @@ final class Photo {
         if(!tone){filter=null;curve=null;}
         boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
         SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
-        // Count preview subjects before discarding stale lighting coordinates.
-        CaptureSubjects subjects=new CaptureSubjects(Selfie.groupPose(id),facePlan==null?0:facePlan.faces.size(),
-                fills==null?0:fills.length);
+        CaptureSubjects subjects=captureSubjects(Selfie.groupPose(id),previewPeople,facePlan,fills);
         if(style==0&&id!=14&&naturalFace)
             fills=captureFills(facePlan,original,fills,subjects);
         float[] gains=null;
@@ -577,6 +575,12 @@ final class Photo {
 
     // DetailedRetouch has a single target. A missed face on a later pass must not
     // promote the first face of a group to that target, even if no warp was applied.
+    static CaptureSubjects captureSubjects(boolean groupMode,int previewPeople,NaturalFaceFinish.Plan plan,Portrait[] fills){
+        CaptureSubjects subjects=new CaptureSubjects(groupMode,plan==null?0:plan.faces.size(),fills==null?0:fills.length);
+        subjects.observe(previewPeople);
+        return subjects;
+    }
+
     static final class CaptureSubjects {
         private int count;
 
