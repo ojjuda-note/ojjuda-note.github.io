@@ -1,0 +1,182 @@
+{
+  "checkedAt": "2026-12-15",
+  "scope": "festival-photo-supplement",
+  "departmentId": "D10",
+  "sourceBranch": "31919360934d1e26f34bdebecdff1cd8d5f52802",
+  "priorPullRequest": 1975,
+  "priorHead": "39b71d150b0ec64cd2625ac26a2c386425af48cf",
+  "imageApi": {
+    "url": "https://conlab.visitkorea.or.kr/TAP/com/getImage.do",
+    "method": "POST",
+    "fields": [
+      "langType",
+      "contentid"
+    ]
+  },
+  "detailApi": {
+    "url": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+    "method": "POST",
+    "fields": [
+      "langDiv",
+      "contentId"
+    ]
+  },
+  "policy": "Only individually verified KOGL types 1 and 3. Original images are linked without editing. Historical and venue photos keep visible labels.",
+  "entries": {
+    "ddp-winter-sleeping-contest-20261220": {
+      "name": "2026 서울윈터페스티벌 겨울잠자기대회",
+      "location": "동대문디자인플라자(DDP) 아트홀 1관",
+      "album": "2470006",
+      "venueOnly": true
+    },
+    "seoul-plaza-ice-rink-202627": {
+      "name": "서울광장 스케이트장 서울 온 아이스",
+      "location": "서울광장",
+      "album": "663785",
+      "archive": true
+    },
+    "daegu-apsan-winter-garden-202627": {
+      "name": "2026 앞산 겨울정원",
+      "location": "앞산 카페거리·맛둘레길·앞산빨래터공원 일원",
+      "album": "2998878",
+      "venueOnly": true
+    },
+    "daegu-apsan-christmas-festival-2026": {
+      "name": "2026 앞산 크리스마스 축제",
+      "location": "앞산빨래터공원 일원",
+      "album": "2998878",
+      "venueOnly": true
+    }
+  },
+  "albums": {
+    "663785": {
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=663785&langDiv=KOR",
+      "credit": "한국관광공사",
+      "checkedAt": "2026-12-15",
+      "photos": [
+        {
+          "file": "99/3043799_image2_1.jpg",
+          "title": "서울광장 스케이트장(5)",
+          "type": 3,
+          "preview": true
+        },
+        {
+          "file": "95/3043795_image2_1.jpg",
+          "title": "서울광장 스케이트장(1)",
+          "type": 3
+        },
+        {
+          "file": "96/3043796_image2_1.jpg",
+          "title": "서울광장 스케이트장(2)",
+          "type": 3
+        },
+        {
+          "file": "97/3043797_image2_1.jpg",
+          "title": "서울광장 스케이트장(3)",
+          "type": 3
+        },
+        {
+          "file": "98/3043798_image2_1.jpg",
+          "title": "서울광장 스케이트장(4)",
+          "type": 3
+        },
+        {
+          "file": "01/3043801_image2_1.jpg",
+          "title": "서울광장 스케이트장(7)",
+          "type": 3
+        }
+      ]
+    },
+    "2470006": {
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2470006&langDiv=KOR",
+      "credit": "한국관광공사",
+      "checkedAt": "2026-12-15",
+      "photos": [
+        {
+          "file": "07/3539607_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (2)",
+          "type": 1,
+          "preview": true
+        },
+        {
+          "file": "08/3539608_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (3)",
+          "type": 1
+        },
+        {
+          "file": "09/3539609_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (4)",
+          "type": 1
+        },
+        {
+          "file": "10/3539610_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (5)",
+          "type": 1
+        },
+        {
+          "file": "11/3539611_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (6)",
+          "type": 1
+        },
+        {
+          "file": "12/3539612_image2_1.jpg",
+          "title": "서울_동대문디자인플라자(DDP) (7)",
+          "type": 1
+        }
+      ]
+    },
+    "2998878": {
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2998878&langDiv=KOR",
+      "credit": "한국관광공사",
+      "checkedAt": "2026-12-15",
+      "photos": [
+        {
+          "file": "71/3569971_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (2)",
+          "type": 1,
+          "preview": true
+        },
+        {
+          "file": "72/3569972_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (3)",
+          "type": 1
+        },
+        {
+          "file": "73/3569973_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (4)",
+          "type": 1
+        },
+        {
+          "file": "74/3569974_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (5)",
+          "type": 1
+        },
+        {
+          "file": "75/3569975_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (6)",
+          "type": 1
+        },
+        {
+          "file": "76/3569976_image2_1.JPG",
+          "title": "대구_앞산빨래터공원 (7)",
+          "type": 1
+        }
+      ]
+    }
+  },
+  "pending": [
+    {
+      "eventId": "gwangju-acc-winter-festa-2026",
+      "reason": "Current event poster reuse terms not confirmed."
+    },
+    {
+      "eventId": "seoul-secret-christmas-station-2026",
+      "reason": "Current event poster reuse terms not confirmed; official venue-photo alternative investigated."
+    },
+    {
+      "eventId": "cheongju-cheoldanggan-carol-festa-20261224",
+      "reason": "Current event poster reuse terms not confirmed; official venue-photo alternative investigated."
+    }
+  ],
+  "execution": "Current user-authorized session; no scheduled task rerun. Original PR event data and registration timestamps preserved."
+}
