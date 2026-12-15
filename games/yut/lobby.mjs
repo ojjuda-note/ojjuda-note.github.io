@@ -1,4 +1,4 @@
-import {openRoom,roomIdentity} from './room.mjs?v=20261120-yut-lobby1';
+import {openRoom,roomIdentity} from './room.mjs?v=20261215-storybook1';
 
 const MESSAGES={
   not_signed_in:'로그인하면 대전방을 만들고 참여할 수 있어요.',
@@ -15,6 +15,7 @@ const MESSAGES={
   state_conflict:'참가자가 바뀌었어요. 확인한 뒤 다시 시작해 주세요.',
   invalid_title:'방 제목을 1~40자로 입력해 주세요.',
   invalid_capacity:'참가 인원은 2~8명으로 골라 주세요.',
+  invalid_character:'캐릭터를 다시 골라 주세요.',
   invalid_options:'놀이 설정을 다시 확인해 주세요.',
   unavailable:'연결하지 못했어요. 잠시 후 다시 시도해 주세요.'
 };
@@ -70,7 +71,7 @@ export function createYutLobby(client,{onAuthChange=()=>{},timeoutMs=14000}={}){
   async function open(action,roomNo,params,setup,update){
     if(opening)throw problem('unavailable');
     opening=true;
-    let registered=null,owner=null;
+    let registered=null,owner=null,releaseOnFailure=false;
     try{
       owner=await enter();
       if(!owner)throw problem('not_signed_in');
@@ -81,7 +82,10 @@ export function createYutLobby(client,{onAuthChange=()=>{},timeoutMs=14000}={}){
       const me=await identities.get(savedKey);store(savedKey,me.jwk);
       if(closed||epoch!==stamp)throw problem('not_signed_in');
       const options=action==='create'?{key:me.id,title:params.title,capacity:params.capacity,request_id:requestId,setup:setup||{}}:{key:me.id};
-      registered=(await call(action,roomNo,options,undefined,owner)).room;
+      const registration=await call(action,roomNo,options,undefined,owner);
+      registered=registration.room;
+      releaseOnFailure=action==='create'?registration.created!==false:
+        registration.joined??(registered?.status==='waiting'&&!registered?.is_host);
       if(!registered?.players?.some(p=>p.key===me.id&&!p.departed))throw problem('not_room_member');
       const id=number(registered.room_no);
       store(identityKey(owner,'room:'+id),me.jwk);
@@ -90,6 +94,7 @@ export function createYutLobby(client,{onAuthChange=()=>{},timeoutMs=14000}={}){
         identity:me,initial:registered,
         read:async()=>(await call('heartbeat',id,{},undefined,owner)).room,
         start:async(keys,fillBots)=>(await call('start',id,{keys,fill_bots:fillBots},undefined,owner)).room,
+        preference:async animal=>(await call('preference',id,{key:me.id,animal},undefined,owner)).room,
         leave:()=>call('leave',id,{},undefined,owner)
       });
       if(closed||epoch!==stamp){await game.close().catch(()=>{});throw problem('not_signed_in');}
@@ -97,8 +102,9 @@ export function createYutLobby(client,{onAuthChange=()=>{},timeoutMs=14000}={}){
       game.close=async()=>{active.delete(game);await close();};active.add(game);
       return game;
     }catch(error){
-      // A failed realtime subscription must not leave a phantom public seat.
-      if(registered&&userId===owner&&!closed)await call('leave',registered.room_no,{},undefined,owner).catch(()=>{});
+      // Release a newly registered seat if realtime setup fails. A failed
+      // rejoin must not close an existing match or forfeit an existing seat.
+      if(registered&&releaseOnFailure&&userId===owner&&!closed)await call('leave',registered.room_no,{},undefined,owner).catch(()=>{});
       throw error;
     }finally{opening=false;}
   }

@@ -1,7 +1,8 @@
-// Wood and tabletop recording credits live beside their WAVs.
+// Yut owns its wood recordings; retiring another game must not mute the sticks.
+// Recording provenance and CC0 credits are in ./audio/CREDITS.md.
 const recordings={
-  wood:'/games/roulette/audio/wood-ball-impact-clean.wav',
-  roll:'/games/roulette/audio/wood-ball-roll-clean.wav',
+  wood:'/games/yut/audio/wood-ball-impact-clean.wav',
+  roll:'/games/yut/audio/wood-ball-roll-clean.wav',
   table:'/games/drinking/audio/table-foley-v1.wav',
   // Hand claps from the Versilian Community Sample Library (CC0), https://github.com/sgossner/VCSL
   applause:'/games/yut/audio/bonus-applause.mp3'

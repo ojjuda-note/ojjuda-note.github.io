@@ -1,4 +1,4 @@
-import {TEAMS,FINISH,position} from './rules.mjs?v=21';
+import {TEAMS,FINISH,position,sideForSeat,playerCount} from './rules.mjs?v=20261215-storybook1';
 
 export function roundStandings(pawns){
   const teams=pawns.map((pieces,team)=>({
@@ -13,10 +13,13 @@ export function roundStandings(pawns){
   });
 }
 
-let receipt;
+const receipts=new Map();
 function saveRound(round,won,players){
-  if(receipt?.id!==round)receipt={id:round};
-  const entry=receipt;
+  if(!receipts.has(round)){
+    receipts.set(round,{id:round});
+    if(receipts.size>32)receipts.delete(receipts.keys().next().value);
+  }
+  const entry=receipts.get(round);
   if(entry.pending)return entry.pending;
   entry.pending=(async()=>{
     if(window.OjjudaAdminPreview?.isEnabled?.())return {ok:false,reason:'admin_preview'};
@@ -45,6 +48,12 @@ function saveRound(round,won,players){
   return entry.pending;
 }
 
+export function roundOutcome(state,seat){
+  const side=sideForSeat(state,seat);
+  if(!state.roundId||state.phase!=='won'||side<0||!Number.isInteger(state.winner)||state.winner<0||state.winner>=state.pawns.length)return null;
+  return {roundId:state.roundId,side,won:state.winner===side,players:playerCount(state)};
+}
+
 export function roundSummary(state,seat){
   const section=document.createElement('section');
   section.className='yut-round-summary';
@@ -58,13 +67,14 @@ export function roundSummary(state,seat){
     row.append(place,name,score);list.append(row);
   }
   section.append(heading,list);
-  if(!state.roundId||seat<0||seat>=state.pawns.length)return section;
+  const outcome=roundOutcome(state,seat);
+  if(!outcome)return section;
   const status=document.createElement('p');status.setAttribute('role','status');
   const retry=document.createElement('button');retry.type='button';retry.textContent='기록 다시 저장';
   async function submit(){
     retry.hidden=true;status.textContent='월간 기록 저장 중…';
-    const result=await saveRound(state.roundId,state.winner===seat,state.pawns.length);
-    if(result?.ok)status.textContent=TEAMS[seat].name+' 팀 '+(state.winner===seat?'승리':'패배')+' · 월간 기록 저장됨';
+    const result=await saveRound(outcome.roundId,outcome.won,outcome.players);
+    if(result?.ok)status.textContent=TEAMS[outcome.side].name+' 팀 '+(outcome.won?'승리':'패배')+' · 월간 기록 저장됨';
     else if(result?.reason==='admin_preview')status.textContent='';
     else if(['banned','owner_changed','request_conflict'].includes(result?.reason))status.textContent='이 플레이어의 월간 기록을 저장할 수 없어요.';
     else{status.textContent='월간 기록을 저장하지 못했어요.';retry.hidden=false;}
