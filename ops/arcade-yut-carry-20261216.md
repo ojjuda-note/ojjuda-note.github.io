@@ -64,4 +64,8 @@
 - 근거: `yut-carry-fix-evidence/`, `yut-jar-audit-evidence/`, `yut-taegeuk-evidence/`에 로컬 화면·테스트 로그·SQL 검증을 저장했다. 새 판의 선택→이동 영상은 5.72초의 무음 로컬 브라우저 녹화이며 운영 실플레이나 Android 영상으로 표현하지 않는다.
 - 배포: [PR #2064](https://github.com/ojjuda-note/ojjuda-note.github.io/pull/2064), 커밋 `4990034e0663b26e15120572a7510644ff91e9ec`. [Pages 49597655579](https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49597655579) 성공을 확인했다. 전송한 36파일의 Git blob SHA·크기와 병합 tree가 검수본과 일치했다.
 - 실제 공개 오락실을 새로 열어 윷놀이 링크가 `/games/yut/?v=20261216-yut-taegeuk1`인 것을 확인했다. 새 원화 주소에서도 이미지 로딩 완료·1024×1024를 브라우저로 확인했다. 실행 환경의 직접 HTTP는 네트워크 정책에 막혀 운영 파일 바이트 해시는 미검증이다.
-- 배포 중 추가 보고된 ‘컴퓨터가 꽝을 안 피함’은 후속 1.25.1로 진단·수정한다. 내용은 `ops/arcade-yut-ai-20261216.md`에서 이어간다.
+- 배포 중 추가 보고된 ‘컴퓨터가 꽝을 안 피함’은 후속 1.25.1로 진단·수정해 웹 배포했다. 내용은 `ops/arcade-yut-ai-20261216.md`에 기록했다.
+
+## 후속 컴퓨터 판단 수정 완료
+
+사용자가 추가 보고한 꽝 선택 오류는 1.25.1 / `20261216-yut-ai1`에서 수정해 배포했다. PR #2065, main `7bb1b1bcecee977d5f00920bea1a3cc3dd3c5721`, Pages `49601614043` 성공 및 공개 오락실의 새 revision을 확인했다. 태극기 원화와 선택·업기·팀 이름은 이 후속 변경에서 유지했다. 자세한 검수·복구·미검증 항목은 `ops/arcade-yut-ai-20261216.md`에 기록했다.
