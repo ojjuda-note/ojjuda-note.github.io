@@ -1,8 +1,8 @@
 // Canvas-native picture-book animals. Their IDs and projected feet stay stable
 // across saved games; an upright illustration keeps every expression readable.
-import {defaultTeamAnimal} from './rules.mjs?v=20261215-jar-suspense1';
-import {CHARACTERS,ANIMALS,ANIMAL_COUNT,isAnimal} from './characters.mjs?v=20261215-jar-suspense1';
-export {CHARACTERS,ANIMALS,ANIMAL_COUNT} from './characters.mjs?v=20261215-jar-suspense1';
+import {defaultTeamAnimal} from './rules.mjs?v=20261215-yut-quality1';
+import {CHARACTERS,ANIMALS,ANIMAL_COUNT,isAnimal} from './characters.mjs?v=20261215-yut-quality1';
+export {CHARACTERS,ANIMALS,ANIMAL_COUNT} from './characters.mjs?v=20261215-yut-quality1';
 export function animalFor(team,_index,offset=2,teamAnimals){
   const id=teamAnimals?.[team];return isAnimal(id)?id:defaultTeamAnimal(team,offset);
 }

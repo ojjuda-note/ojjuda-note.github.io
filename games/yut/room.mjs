@@ -1,5 +1,5 @@
-import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261215-jar-suspense1';
-import {ANIMAL_COUNT} from './characters.mjs?v=20261215-jar-suspense1';
+import {TEAMS,validTeamCount,defaultTeamAnimal,DEFAULT_MODE,DEFAULT_PIECES,BOARD_THEMES,DEFAULT_BOARD_THEME,newMatch,act,restoreGame,activeSeat,sideForSeat,canNextRound,moves,pendingRolls,FINISH} from './rules.mjs?v=20261215-yut-quality1';
+import {ANIMAL_COUNT} from './characters.mjs?v=20261215-yut-quality1';
 
 const encoder=new TextEncoder();
 const curve={name:'ECDSA',namedCurve:'P-256'};
@@ -59,21 +59,21 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
   if(!access)save('key:'+host,me.jwk);
   const topic=pack(await crypto.subtle.digest('SHA-256',encoder.encode(host)));
   const keys=new Map(),seen=new Map(),online=new Map(),hintTimes=new Map();
-  let closed=false,connected=false,timer=0,lastHost=Date.now(),notice='',clock=0,atHost=0,reading=null,lastRead=0,starting=false,closing=null,choosing=null,suggestion=null;
+  let closed=false,connected=false,awaitingState=!isHost,timer=0,lastHost=Date.now(),notice='',clock=0,atHost=0,reading=null,lastRead=0,starting=false,closing=null,choosing=null,suggestion=null;
   let directory=access?.initial??null,directoryError='',terminal=false;
   const initial={seats:directory?.players.filter(p=>!p.departed).map(p=>p.key)||[host],game:null,setup:roomSetup(directory?.setup??setup),preferences:{},directoryRevision:directory?.revision??0};
   const prior=isHost?saved('state:'+host):null;
   let snapshot=isHost&&Array.isArray(prior?.seats)?prior:isHost?initial:{...initial,seats:[]};
   if(directory&&isHost&&directory.status==='playing'&&!snapshot.game)throw Error('게임을 이어갈 정보가 없어요. 방을 새로 만들어 주세요.');
   if(directory&&isHost&&directory.status==='waiting')snapshot=initial;
-  snapshot={...snapshot,setup:roomSetup(snapshot.setup),preferences:snapshot.preferences??{},game:restoreGame(snapshot.game)};
+  snapshot={...snapshot,setup:roomSetup(snapshot.setup),preferences:snapshot.preferences??{},temporaryComputers:snapshot.temporaryComputers??{},game:restoreGame(snapshot.game)};
   const client=await clientFactory(),channel=client.channel('island-yut-v1-'+topic,{config:{broadcast:{ack:true,self:false}}});
   const limit=()=>snapshot.setup?.count??TEAMS.length;
   const ownSeat=()=>snapshot.seats.indexOf(me.id);
   const binding=game=>({roundId:game.roundId??null,revision:game.revision});
   const current=data=>!!snapshot.game&&data?.roundId===(snapshot.game.roundId??null)&&data?.revision===snapshot.game.revision;
   const authorized=id=>!directory||directory.players.some(p=>p.key===id&&!p.departed);
-  const usable=()=>!closing&&!closed&&!terminal&&!directoryError&&connected&&(isHost||Date.now()-lastHost<14000);
+  const usable=()=>!closing&&!closed&&!terminal&&!directoryError&&connected&&(isHost||!awaitingState&&Date.now()-lastHost<14000);
 
   function visibleSuggestion(){
     if(!suggestion||!current(suggestion))return null;
@@ -92,8 +92,8 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
         const seat=snapshot.seats.includes(p.key)?snapshot.seats.indexOf(p.key):index;
         return {...p,seat,animal:settings?.animals?.[seat]??p.animal,side:settings?.teamMode==='pairs'?seat%2:seat};
       })}:{}),
-      status:notice||directoryError||(!connected?'방에 연결 중이에요.':!isHost&&Date.now()-lastHost>14000?'방장 연결을 기다리고 있어요.':!isHost&&!snapshot.seats.includes(me.id)?'방장의 응답을 기다리고 있어요.':''),
-      connected:connected&&!directoryError&&!terminal&&(isHost||Date.now()-lastHost<14000)};
+      status:notice||directoryError||(!connected?'방에 연결 중이에요.':!isHost&&(awaitingState||Date.now()-lastHost>14000)?'최신 게임 상태를 확인하고 있어요.':!isHost&&!snapshot.seats.includes(me.id)?'방장의 응답을 기다리고 있어요.':''),
+      connected:connected&&!directoryError&&!terminal&&(isHost||!awaitingState&&Date.now()-lastHost<14000)};
   };
   function render(){if(!closed)update(view());}
   async function send(type,data){
@@ -103,16 +103,37 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
     if(!closed)await channel.send({type:'broadcast',event:'game',payload:{body,sig}});
   }
   function broadcast(){return send('state',snapshot);}
+  function hello(){
+    const resume=snapshot.temporaryComputers?.[me.id];
+    return send('hi',typeof resume==='string'?{resume}:null);
+  }
   function changed(){
     if(suggestion&&!current(suggestion))suggestion=null;
     save('state:'+host,snapshot);render();void broadcast().catch(()=>{});
   }
-  function addComputers(seats){
+  function addComputers(seats,temporary=false){
     if(!snapshot.game)return;
     const bots=[...new Set([...(snapshot.game.computerTeams||[]),...seats])];
-    if(bots.length!==(snapshot.game.computerTeams||[]).length){
-      snapshot={...snapshot,game:{...snapshot.game,computerTeams:bots,revision:snapshot.game.revision+1}};changed();
+    const pending={...snapshot.temporaryComputers};
+    for(const seat of seats){
+      const id=snapshot.seats[seat];if(!id)continue;
+      if(!temporary)delete pending[id];
+      else if(!snapshot.game.computerTeams?.includes(seat)){
+        // Only this signed player can return the fresh challenge. A hello
+        // recorded before a disconnect cannot reclaim a seat after a reload.
+        pending[id]=pack(crypto.getRandomValues(new Uint8Array(18)));
+      }
     }
+    if(bots.length!==(snapshot.game.computerTeams||[]).length||!same(pending,snapshot.temporaryComputers)){
+      snapshot={...snapshot,temporaryComputers:pending,game:{...snapshot.game,computerTeams:bots,revision:snapshot.game.revision+1}};changed();
+    }
+  }
+  function recoverComputer(id,data){
+    const seat=snapshot.seats.indexOf(id),challenge=snapshot.temporaryComputers?.[id],game=snapshot.game;
+    if(access||!usable()||seat<0||typeof challenge!=='string'||data?.resume!==challenge||!game?.computerTeams?.includes(seat))return false;
+    const pending={...snapshot.temporaryComputers};delete pending[id];
+    snapshot={...snapshot,temporaryComputers:pending,game:{...game,computerTeams:game.computerTeams.filter(index=>index!==seat),revision:game.revision+1}};
+    changed();return true;
   }
   function acceptDirectory(next){
     if(!next||next.host!==host||next.room_no!==directory?.room_no)throw Error('방 정보를 다시 확인해 주세요.');
@@ -207,8 +228,10 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
           if(next.game&&snapshot.game&&next.game.series?.id===snapshot.game.series?.id&&next.game.revision<snapshot.game.revision)return;
           if(!next.game&&(next.directoryRevision??0)<(directory?.revision??0))next.setup=roomSetup(directory.setup);
           snapshot=next;if(suggestion&&!current(suggestion))suggestion=null;
+          awaitingState=false;
           if(access&&(snapshot.directoryRevision??0)>(directory?.revision??0))void refreshDirectory(true).catch(()=>{});
           notice=snapshot.seats.includes(me.id)?'':snapshot.game?'이미 시작한 방이에요.':snapshot.seats.length>=limit()?'자리가 모두 찼어요.':'';
+          if(snapshot.temporaryComputers?.[me.id])void hello().catch(()=>{});
         }else if(body.type==='suggestion'){
           if(access&&!authorized(body.data?.from))await refreshDirectory(true);
           const next=hintData(body.data?.from,body.data);
@@ -226,7 +249,7 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
         online.set(id,Date.now());
         if(!access&&!snapshot.game&&!snapshot.seats.includes(id)&&snapshot.seats.length<limit()){
           snapshot={...snapshot,seats:[...snapshot.seats,id]};privatePreferences();changed();
-        }else if(!snapshot.seats.includes(id)||!atHost||Date.now()-atHost>700){atHost=Date.now();void broadcast().catch(()=>{});}
+        }else if(!recoverComputer(id,body.data)&&(snapshot.temporaryComputers?.[id]||!snapshot.seats.includes(id)||!atHost||Date.now()-atHost>700)){atHost=Date.now();void broadcast().catch(()=>{});}
       }
       if(body.type==='bye'&&!access){
         if(!snapshot.game){snapshot={...snapshot,seats:snapshot.seats.filter(s=>s!==id)};privatePreferences();changed();}
@@ -243,8 +266,9 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
       const timeout=setTimeout(()=>reject(Error('연결이 늦어지고 있어요. 다시 시도해 주세요.')),14000);
       channel.on('broadcast',{event:'game'},receive).subscribe(status=>{
         if(closed)return;
+        if(!isHost)awaitingState=true;
         connected=status==='SUBSCRIBED';
-        if(connected){clearTimeout(timeout);resolve();if(!isHost)void send('hi',null).catch(()=>{});}
+        if(connected){clearTimeout(timeout);resolve();if(!isHost)void hello().catch(()=>{});}
         else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){clearTimeout(timeout);reject(Error('방에 연결하지 못했어요. 다시 시도해 주세요.'));}
         render();
       });
@@ -257,10 +281,10 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
       if(!access){
         const missing=snapshot.seats.filter(s=>s!==host&&Date.now()-(online.get(s)||0)>=18000);
         if(!snapshot.game&&missing.length){snapshot={...snapshot,seats:snapshot.seats.filter(s=>!missing.includes(s))};privatePreferences();changed();}
-        else if(snapshot.game)addComputers(missing.map(s=>snapshot.seats.indexOf(s)));
+        else if(snapshot.game)addComputers(missing.map(s=>snapshot.seats.indexOf(s)),true);
       }
       void broadcast().catch(()=>{});
-    }else if(connected)void send('hi',null).catch(()=>{});
+    }else if(connected)void hello().catch(()=>{});
     render();
   },4000);
   render();

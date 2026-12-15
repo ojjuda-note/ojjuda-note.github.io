@@ -48,6 +48,7 @@ export function createJarOpening(container,onPick){
     container.hidden=false;container.classList.toggle('jar-suspense',suspense);
     container.classList.toggle('jar-drawn',showResult);container.classList.toggle('jar-unveiling',showResult&&!revealed);
     container.classList.toggle('resolved',!ready&&revealed);
+    container.setAttribute('aria-busy',String(!ready&&!revealed));
     title.textContent=ready?'어느 항아리를 열까요?':revealed?sideName(first)+' 선공!':showResult?'깃발이 올라와요!':'두근두근…';
     note.textContent=ready?(canChoose?'마음에 드는 항아리 하나를 골라 주세요.':'방장이 항아리를 고르고 있어요.'):revealed?'선을 정했어요. 이제 윷놀이를 시작해요.':showResult?'선공과 후공을 확인해요.':'누가 먼저 시작할까요?';
     caption.textContent=ready?'항아리 속 순서는 매번 새로 섞어요.':!revealed?'항아리 속 깃발이 곧 나와요.':

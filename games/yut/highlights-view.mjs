@@ -1,5 +1,5 @@
-import {createBoard} from './board.mjs?v=20261215-jar-suspense1';
-import {HOME,FINISH,position,animalForPawn,highlightReplay} from './rules.mjs?v=20261215-jar-suspense1';
+import {createBoard} from './board.mjs?v=20261215-yut-quality1';
+import {HOME,FINISH,position,animalForPawn,highlightReplay} from './rules.mjs?v=20261215-yut-quality1';
 
 /** Replay an immutable recorded move on its own board. It cannot dispatch a game action. */
 export function createHighlightReel(doc,state){
@@ -28,7 +28,7 @@ export function createHighlightReel(doc,state){
     stop();const token=sequence;paint(clip.before,undefined,true);play.disabled=true;
     const move=clip.after.lastMove;
     const base=layer(clip.before).filter(p=>p.team!==move.team||!move.indices.includes(p.index));
-    const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduced=doc.documentElement.dataset.yutMotion==='reduced'||win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const steps=reduced?[]:move.frames;
     let index=0;
     function frame(){

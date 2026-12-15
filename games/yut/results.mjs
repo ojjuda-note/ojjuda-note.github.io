@@ -1,4 +1,4 @@
-import {TEAMS,FINISH,position,sideForSeat,playerCount} from './rules.mjs?v=20261215-jar-suspense1';
+import {TEAMS,FINISH,position,sideForSeat,playerCount} from './rules.mjs?v=20261215-yut-quality1';
 
 export function roundStandings(pawns){
   const teams=pawns.map((pieces,team)=>({

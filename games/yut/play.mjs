@@ -1,24 +1,27 @@
-import {roundSummary} from './results.mjs?v=20261215-jar-suspense1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-jar-suspense1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-jar-suspense1';
-import {createToss,drawRack} from './toss.mjs?v=20261215-jar-suspense1';
-import {createTableSounds} from './sound.mjs?v=20261215-jar-suspense1';
-import {openRoom,roomCode} from './room.mjs?v=20261215-jar-suspense1';
-import {createYutLobby} from './lobby.mjs?v=20261215-jar-suspense1';
-import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-jar-suspense1';
-import {THEMES} from './themes.mjs?v=20261215-jar-suspense1';
-import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-jar-suspense1';
-import {createJarOpening} from './opening.mjs?v=20261215-jar-suspense1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261215-jar-suspense1';
+import {roundSummary} from './results.mjs?v=20261215-yut-quality1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-yut-quality1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-yut-quality1';
+import {createToss,drawRack} from './toss.mjs?v=20261215-yut-quality1';
+import {createTableSounds} from './sound.mjs?v=20261215-yut-quality1';
+import {openRoom,roomCode} from './room.mjs?v=20261215-yut-quality1';
+import {createYutLobby} from './lobby.mjs?v=20261215-yut-quality1';
+import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-yut-quality1';
+import {THEMES} from './themes.mjs?v=20261215-yut-quality1';
+import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-yut-quality1';
+import {createJarOpening} from './opening.mjs?v=20261215-yut-quality1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261215-yut-quality1';
 
+import {createGameFeedback} from './feedback.mjs?v=20261215-yut-quality1';
+
+const feedback=createGameFeedback(window);
 const $=id=>document.getElementById(id), board=createBoard($('board'),chooseTile,choosePawn,dropPawn), toss=createToss($('toss-canvas'));
-const dialog=$('sheet'), body=$('dialog-body'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const dialog=$('sheet'), body=$('dialog-body'), reduced=feedback;
 const sounds=createTableSounds();
 const bonusRoll=$('bonus-roll'),bursts=bonusRoll.querySelector('.game-result-effects');
 let bonusTimer;
 for(const event of ['pointerup','keydown','click'])document.addEventListener(event,sounds.unlock,true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){sounds.stop();clearBonus();}});
-window.addEventListener('pagehide',sounds.stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sounds.stop();feedback.stop();clearBonus();}});
+window.addEventListener('pagehide',()=>{sounds.stop();feedback.stop();});
 const YUT_DIFFICULTY_KEY='ojjuda.yut.difficulty.v1';
 function preferredYutDifficulty(){
   try{return localStorage.getItem(YUT_DIFFICULTY_KEY)==='easy'?'easy':DEFAULT_MODE;}catch{return DEFAULT_MODE;}
@@ -293,6 +296,7 @@ function openingView(s){
 }
 function advanceOpening(type,details={}){
   if(net&&(!net.isHost||!net.connected||!room))return;
+  if(type==='draw-first-seat')feedback.pulse('select');
   resumeActionFocus=true;
   const action={type,...details};
   if(net)room.opening(action,game.revision,game.roundId);
@@ -311,7 +315,7 @@ async function showFirstSeat(s,token){
       progress=openingProgress(s);
     }while(progress.elapsed<progress.suspenseMs);
     openingView(s);renderHUD();
-    if(progress.remaining>0)sounds.openingReveal?.();
+    if(progress.remaining>0){sounds.openingReveal?.();feedback.pulse('reveal');}
   }
   while(progress.remaining>0){
     await delay(progress.remaining);
@@ -338,7 +342,8 @@ async function showState(s,animate=true){
   firstSeatRevealed=false;
   const fresh=animate&&previous&&previous.revision+1===s.revision;
   const changed=fresh&&!reduced.matches;
-  const rolled=fresh&&previous.phase==='roll';
+  const rolled=fresh&&previous.phase==='roll'&&!!s.sticks&&lastThrowSeed(s)!==lastThrowSeed(previous);
+  const moved=fresh&&previous.phase==='move'&&!!s.lastMove&&pendingRolls(s).length<pendingRolls(previous).length;
   const launch=rolled&&releasedShuffle?.state===previous?releasedShuffle.pose:null;releasedShuffle=null;
   casting=!!(changed&&rolled);busy=!!changed||pickingFirst;
   if(casting)$('outcome').textContent='';else reveal(s);
@@ -354,11 +359,11 @@ async function showState(s,animate=true){
     let settled=false;
     const landed=()=>{
       if(settled||motion!==token)return;
-      settled=true;$('toss-label').textContent=result(s);reveal(s);showBonus(s);
+      settled=true;$('toss-label').textContent=result(s);reveal(s);showBonus(s);feedback.pulse('land');
     };
     await toss.play(s.sticks,lastThrowSeed(s),landed,sounds.throwSticks,launch);
     landed();
-  }else if(changed&&previous.phase==='move'&&s.lastMove){
+  }else if(changed&&moved){
     const {team,indices,frames}=s.lastMove,base=layer(previous).filter(p=>p.team!==team||!indices.includes(p.index));
     const dropAt=placed&&team===previous.team&&indices.includes(placed.index)?frames.indexOf(placed.to):-1;
     const remaining=dropAt<0?frames:frames.slice(dropAt+1);
@@ -392,12 +397,17 @@ async function showState(s,animate=true){
       draw(s,i===remaining.length-1?undefined:movingAt(node));await delay(pauseAt(node,i+dropAt+1));
     }
   }else if(rolled){
-    sounds.quickThrow();showBonus(s);
-  }else if(fresh&&previous.phase==='move'&&s.lastMove){
+    sounds.quickThrow();showBonus(s);feedback.pulse('land');
+  }else if(moved){
     const move=s.lastMove;
     sounds.land(move.frames.at(-1)===FINISH?'finish':move.pickedUp!=null?'carry':move.event||(move.captured?'capture':null));
   }
   if(token!==motion)return;
+  if(moved){
+    const move=s.lastMove;
+    if(move.frames.at(-1)===FINISH)feedback.pulse('finish');
+    else if(move.captured)feedback.pulse('capture');
+  }
   casting=false;busy=false;pickingFirst=false;$('toss-layer').hidden=true;reveal(s);draw(s);renderHUD();
   if(s.phase==='won'&&(animate||net?.game))showResult();
 }
@@ -767,6 +777,17 @@ function settings(){
     soundButton.setAttribute('aria-pressed',String(sounds.enabled));
   }
   soundLabel();menu.append(soundButton);
+  const motionButton=button('','secondary',()=>{feedback.setReduced(!feedback.matches);motionLabel();});
+  function motionLabel(){
+    motionButton.textContent=feedback.systemReduced?'동작 줄이기 · 기기 설정':feedback.matches?'동작 줄이기 켜짐':'동작 줄이기 꺼짐';
+    motionButton.setAttribute('aria-pressed',String(feedback.matches));motionButton.disabled=feedback.systemReduced;
+  }
+  motionLabel();menu.append(motionButton);
+  if(feedback.supported){
+    const vibrationButton=button('','secondary',()=>{feedback.setHaptics(!feedback.haptics);vibrationLabel();if(feedback.haptics)feedback.pulse('select');});
+    function vibrationLabel(){vibrationButton.textContent=feedback.haptics?'진동 켜짐':'진동 꺼짐';vibrationButton.setAttribute('aria-pressed',String(feedback.haptics));}
+    vibrationLabel();menu.append(vibrationButton);
+  }
   if((!net||net.game)&&game.eventTiles)menu.append(button('특수 칸','secondary',showEventGuide));
   menu.append(button('윷판 돌리기','secondary',()=>{board.rotate(1);closePanel();}));body.append(menu);
   if(net){
@@ -1117,7 +1138,11 @@ $('settings').onclick=()=>settings();$('team-title').onclick=standings;$('close'
 body.addEventListener('click',event=>{if(event.target.closest('[data-act="close"]'))closePanel();});
 dialog.addEventListener('close',()=>{if(!dialog.open){if(panel==='result')disposeHighlights();panel='';renderHUD();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}});
-reduced.addEventListener?.('change',()=>{if(hold)toss.shuffle(reduced.matches);else if(reduced.matches&&casting){toss.cancel();sounds.stop();}});
+reduced.addEventListener?.('change',()=>{
+  if(hold)toss.shuffle(reduced.matches);else if(reduced.matches&&casting){toss.cancel();sounds.stop();}
+  if(reduced.matches){board.clearReactions();clearBonus();}
+  draw(game,undefined,true);
+});
 void showState(local,false);
 const invite=new URLSearchParams(location.hash.slice(1));const embedded=document.querySelector('meta[name="yut-invite-room"]')?.content;
 const entryQuery=new URLSearchParams(location.search),publicRoom=entryQuery.get('room');
