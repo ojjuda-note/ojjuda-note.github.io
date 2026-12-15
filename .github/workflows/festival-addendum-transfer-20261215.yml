@@ -151,7 +151,8 @@ jobs:
           fs.writeFileSync(eventsPath,JSON.stringify(data,null,2)+'\n');
           
           const photoPath = 'features/doori/catalog-photos.json';
-          const photos = JSON.parse(fs.readFileSync(photoPath,'utf8'));
+          let photoRaw = fs.readFileSync(photoPath,'utf8');
+          const photos = JSON.parse(photoRaw);
           const photoMappings = {
             'jinju-hamohamo-history-park-20261218':{name:'문화가 있는 날 하모하모 페스타 · 진주대첩 역사공원',location:'진주대첩 역사공원',album:'3544009',venueOnly:true},
             'busan-haeundae-polar-bear-festival-2027':{name:'제40회 해운대 북극곰축제',location:'해운대해수욕장',album:'126081',venueOnly:true}
@@ -168,7 +169,15 @@ jobs:
             photos.events[id] = mapping;
           }
           photos.sourceCheckedAt = checkedAt;
-          fs.writeFileSync(photoPath,JSON.stringify(photos,null,2)+'\n');
+          const insertPhotoRows = (section,rows) => {
+            const needle = '  "'+section+'": {\n';
+            if (photoRaw.split(needle).length !== 2) throw new Error('Unexpected photo catalog layout');
+            const lines = Object.entries(rows).map(([id,value])=>'    '+JSON.stringify(id)+': '+JSON.stringify(value)+',\n').join('');
+            photoRaw = photoRaw.replace(needle,needle+lines);
+          };
+          insertPhotoRows('events',photoMappings);
+          insertPhotoRows('albums',{'126081':photos.albums['126081']});
+          fs.writeFileSync(photoPath,photoRaw);
           
           // Same immutable registration format as scripts/outing-registrations.py, using the pinned preparation time.
           const registrations = 'games/festival-schedule/registrations.js';
@@ -234,10 +243,22 @@ jobs:
           const outputs = Object.fromEntries(outputFiles.map(file=>[file,blob(fs.readFileSync(file))]));
           console.log(JSON.stringify({acceptedEvents:10,newRecords:additions.length,total:data.events.length,newIds,outputs},null,2));
           PREPARE_DATA
+          git fetch --no-tags --depth=1 origin 1a903a5c32215f77f867535d3ff633be1d1a5a9c
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:games/festival-schedule/events.json > games/festival-schedule/events.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:games/festival-schedule/registrations.js > games/festival-schedule/registrations.js
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:games/festival-schedule/index.html > games/festival-schedule/index.html
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/doori/catalog-photos.json > features/doori/catalog-photos.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/date-guide/exclusions.json > features/date-guide/exclusions.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/date-guide/places.json > features/date-guide/places.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/date-guide/drives.json > features/date-guide/drives.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/doori/walks.json > features/doori/walks.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:games/certified-restaurants/restaurants.json > games/certified-restaurants/restaurants.json
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/date-guide/model.js > features/date-guide/model.js
+          git show 1a903a5c32215f77f867535d3ff633be1d1a5a9c:features/date-guide/validate.mjs > features/date-guide/validate.mjs
           node /tmp/festival-addendum-20261215.cjs
           node <<'VERIFY_DATA'
           const fs=require('node:fs'),crypto=require('node:crypto');
-          const expected={"games/festival-schedule/events.json":"847b7d219ac7c7cb654d1230515e95f45262a615","games/festival-schedule/registrations.js":"d43c9719a0679087d7be919f48f93e7cf4a23da9","games/festival-schedule/index.html":"9bfe2a6c133e321e6799bcdc859a3fb13370b1b9","features/doori/catalog-photos.json":"c88b04ab54ef6633144934ee2211faeedd6056fd","features/date-guide/exclusions.json":"4a250438905f27c6ccbb58ef622165d1cd25dfda","ops/festival-candidate-audit-20261215-addendum.json":"c846ea0035a02dd959c9812102cfad56f91eab35"};
+          const expected={"games/festival-schedule/events.json":"847b7d219ac7c7cb654d1230515e95f45262a615","games/festival-schedule/registrations.js":"d43c9719a0679087d7be919f48f93e7cf4a23da9","games/festival-schedule/index.html":"9bfe2a6c133e321e6799bcdc859a3fb13370b1b9","features/doori/catalog-photos.json":"02e437bbfab860c9454b64de3c50fab8f7f1b6e1","features/date-guide/exclusions.json":"4a250438905f27c6ccbb58ef622165d1cd25dfda","ops/festival-candidate-audit-20261215-addendum.json":"c846ea0035a02dd959c9812102cfad56f91eab35"};
           for(const [file,sha] of Object.entries(expected)){const b=fs.readFileSync(file);const got=crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(got!==sha)throw new Error('Output mismatch: '+file);}
           console.log('Verified all six output blobs.');
           VERIFY_DATA
