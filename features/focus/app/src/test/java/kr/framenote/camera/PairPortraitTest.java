@@ -16,6 +16,50 @@ public class PairPortraitTest {
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
     private int calls,faceRetries,turnRetries;
+    @Test public void nativeCoupleLightingAndSkinMatchUprightWithBodyInAllOrientations()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        int w=720,h=960;
+        Portrait[] lights={new Portrait(.25f,.17f,.07f,.75f,false),new Portrait(.75f,.17f,.07f,.75f,false)};
+        float[] gains={.18f,.09f};
+        List<NaturalFaceFinish.Features> features=new ArrayList<>();
+        for(Portrait light:lights){
+            float x=w*light.x;
+            features.add(new NaturalFaceFinish.Features(new RectF(x-36,106,x+36,220),
+                    null,null,null,null,null,new PointF(x-16,176),new PointF(x+16,176),0,0,0));
+        }
+        NaturalFaceFinish.Plan finish=new NaturalFaceFinish.Plan(w,h,features);
+        for(int tag=1;tag<=8;tag++){
+            int bw=tag>=5?h:w,bh=tag>=5?w:h;
+            int[] pixels=new int[w*h];
+            for(int i=0;i<pixels.length;i++)
+                pixels[i]=0xff875d4e+0x010101*((i%bw/7+i/bw/9)%4*10);
+            Bitmap raw=Bitmap.createBitmap(pixels,bw,bh,Bitmap.Config.ARGB_8888);
+            byte[] jpeg=encode(raw);raw.recycle();
+            JpegSource source=new JpegSource(jpeg);
+            Bitmap original=AiPhotoFiles.preview(source.oriented(tag));
+            Bitmap expected=original.copy(Bitmap.Config.ARGB_8888,true);
+            try{
+                for(int i=0;i<2;i++)assertTrue(lights[i].fillShadows(expected,gains[i]));
+                assertTrue(pair.apply(expected));
+                assertTrue(finish.applyTo(expected,0,false));
+                NativePhoto.Edited edited=NativePhoto.edit(jpeg,source,ColorSpace.get(ColorSpace.Named.SRGB),
+                        Photo.rotationDegrees(tag),Photo.isReflected(tag),null,null,lights,gains,true,tag,
+                        null,finish,null,0,pair);
+                assertNotNull(edited);
+                try{
+                    assertTrue(edited.pairChange);
+                    assertTrue(edited.faceChange);
+                    int[] actual=new int[w*h];
+                    expected.getPixels(pixels,0,w,0,0,w,h);
+                    edited.review.getPixels(actual,0,w,0,0,w,h);
+                    assertArrayEquals("couple with lighting EXIF "+tag,pixels,actual);
+                }finally{edited.review.recycle();}
+            }finally{expected.recycle();original.recycle();}
+        }
+    }
+
     @Test public void oneVisibleArmCannotStandInForBothSidesOfOnePerson()throws Exception{
         for(int person=1;person<=2;person++)for(int joint:new int[]{7,9}){
             calls=0;

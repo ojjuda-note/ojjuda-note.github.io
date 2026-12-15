@@ -66,28 +66,45 @@ final class ReviewGeometry {
         compose(display,toned,0,false,sourceWasReflected);finish(display,faces,gains);return display;
     }
     void applyToNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
-        renderNative(base,degrees,reflect,faces,gains,false);
+        renderNative(base,degrees,reflect,display->{
+            finish(display,faces,gains);
+            return true;
+        });
     }
-    // Fresh captures have already received their lighting pass in sensor
-    // coordinates. Reuse the review transform, but apply the complete pair once.
-    static boolean applyNativePair(Bitmap base,int degrees,boolean reflect,Proportions pair){
-        if(pair==null||!pair.isPair())return false;
-        return new ReviewGeometry(null,pair,null).renderNative(base,degrees,reflect,null,null,true);
+
+    static final class CaptureChanges {
+        boolean lighting,body,face;
     }
-    private boolean renderNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains,
-                                 boolean fullPair){
+
+    // Filter in display order just like an ordinary capture. Running the
+    // complexion passes on the sensor axes changes their rounding and order.
+    static CaptureChanges applyNativePair(Bitmap base,int degrees,boolean reflect,Proportions pair,
+                                          Portrait[] faces,float[] gains,NaturalFaceFinish.Plan finish){
+        CaptureChanges changed=new CaptureChanges();
+        new ReviewGeometry(null,pair,null).renderNative(base,degrees,reflect,display->{
+            if(faces!=null&&gains!=null)for(int i=0;i<faces.length;i++){
+                if(gains[i]>0)changed.lighting|=faces[i].fillShadows(display,gains[i]);
+            }
+            changed.body=pair.apply(display);
+            changed.face=finish!=null&&finish.applyTo(display,0,false);
+            return changed.lighting||changed.body||changed.face;
+        });
+        return changed;
+    }
+
+    private interface DisplayEdit {boolean apply(Bitmap display);}
+
+    private void renderNative(Bitmap base,int degrees,boolean reflect,DisplayEdit edit){
         if(degrees==0&&!reflect&&framing==null&&blurMask==null){
-            if(fullPair)return body.apply(base);
-            finish(base,faces,gains);return true;
+            edit.apply(base);
+            return;
         }
         boolean swap=degrees==90||degrees==270;
         int w=swap?base.getHeight():base.getWidth(),h=swap?base.getWidth():base.getHeight();
         Bitmap display=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         try{
             compose(display,base,degrees,reflect,false);
-            if(fullPair){
-                if(!body.apply(display))return false;
-            }else finish(display,faces,gains);
+            if(!edit.apply(display))return;
             Matrix forward=new Matrix();
             forward.setRotate(degrees);
             forward.postTranslate(degrees==90||degrees==180?w:0,degrees==180||degrees==270?h:0);
@@ -95,7 +112,6 @@ final class ReviewGeometry {
             Matrix inverse=new Matrix();forward.invert(inverse);
             Canvas canvas=new Canvas(base);canvas.concat(inverse);
             canvas.drawBitmap(display,null,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
-            return true;
         }finally{display.recycle();}
     }
 }

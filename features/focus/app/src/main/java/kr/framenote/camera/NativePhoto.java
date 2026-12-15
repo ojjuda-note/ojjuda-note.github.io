@@ -63,7 +63,12 @@ final class NativePhoto {
             boolean noiseChanged=!source.auxiliaryImage&&!hasGainMap&&srgb.equals(space)&&ShadowChroma.apply(base,noise);
             boolean changed=profile!=null||curve!=null&&curve.changes;
             if(changed)applyTone(base,profile,curve);
-            if(geometry!=null){
+            ReviewGeometry.CaptureChanges capture=null;
+            if(pair!=null&&pair.isPair()&&geometry==null&&learned==null&&!source.auxiliaryImage
+                    &&!hasGainMap&&srgb.equals(space)){
+                capture=ReviewGeometry.applyNativePair(base,degrees,reflect,pair,faces,gains,finish);
+                changed|=capture.lighting||capture.body;
+            }else if(geometry!=null){
                 geometry.applyToNative(base,degrees,reflect,faces,gains);
                 changed=true;
             }else if(faces!=null&&gains!=null)for(int i=0;i<faces.length;i++){
@@ -76,10 +81,8 @@ final class NativePhoto {
                 float ny=degrees==90?1-x:degrees==270?x:degrees==180?1-y:y;
                 changed|=Portrait.fillShadows(base,gains[i],nx*w,ny*h,swap?ry:rx,swap?rx:ry);
             }
-            boolean pairChange=pair!=null&&geometry==null&&learned==null&&!source.auxiliaryImage
-                    &&!hasGainMap&&srgb.equals(space)&&ReviewGeometry.applyNativePair(base,degrees,reflect,pair);
-            changed|=pairChange;
-            boolean faceChange=finish!=null&&finish.applyTo(base,degrees,reflect);
+            boolean pairChange=capture!=null&&capture.body;
+            boolean faceChange=capture!=null?capture.face:finish!=null&&finish.applyTo(base,degrees,reflect);
             // HDR auxiliary pixels must stay aligned with the original primary image.
             if(learned!=null && !source.auxiliaryImage && !hasGainMap && geometry==null){
                 try {
