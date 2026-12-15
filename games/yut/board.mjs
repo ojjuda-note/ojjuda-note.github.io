@@ -574,13 +574,13 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
   function drawBeam(n,elapsed,hover){
     const {cx,cy,radius:r,reach}=beamShape(n);
     const h=Math.max(1,reach*beamRise),depth=r*tilt;
-    const gold=hover?'225,177,83':'211,175,100';
+    const gold=hover?'255,160,39':'255,190,67';
     ctx.save();ctx.translate(cx,cy);
     // Light rests on the tile and disperses upward; no opaque frame covers the art.
     ctx.save();ctx.scale(r*1.42,depth*1.42);
     const pool=ctx.createRadialGradient(0,0,.12,0,0,1);
-    pool.addColorStop(0,'rgba(251,235,184,'+(hover?.46:.36)+')');
-    pool.addColorStop(.58,'rgba('+gold+','+(hover?.31:.23)+')');
+    pool.addColorStop(0,'rgba(251,235,184,'+(hover?.66:.60)+')');
+    pool.addColorStop(.58,'rgba('+gold+','+(hover?.48:.42)+')');
     pool.addColorStop(1,'rgba('+gold+',0)');
     ctx.fillStyle=pool;ctx.fillRect(-1,-1,2,2);ctx.restore();
     const oval=(y,rx,ry,color,weight)=>{
@@ -591,8 +591,8 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       for(const [position,color] of stops)light.addColorStop(position,color);
       return light;
     };
-    oval(0,r*1.17,depth*1.17,hover?'rgba(126,89,39,.66)':'rgba(133,109,64,.56)',Math.max(1.4,scale*.043));
-    oval(0,r*1.17,depth*1.17,'rgba(246,225,174,.72)',Math.max(.75,scale*.023));
+    oval(0,r*1.17,depth*1.17,hover?'rgba(96,55,29,.88)':'rgba(121,80,41,.88)',Math.max(2.2,scale*.07));
+    oval(0,r*1.17,depth*1.17,'rgba(255,192,99,.90)',Math.max(1.1,scale*.035));
     ctx.fillStyle=vertical([[0,'rgba(248,230,178,.07)'],[.22,'rgba('+gold+','+(hover?.54:.42)+')'],
       [.67,'rgba(249,235,197,.24)'],[1,'rgba(249,235,197,0)']]);
     ctx.beginPath();ctx.moveTo(-r,0);
@@ -606,6 +606,7 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       const foot=Math.sqrt(1-edge*edge)*depth*.82;
       ctx.beginPath();ctx.moveTo(edge*r,foot);ctx.lineTo(edge*r*.84,-h+foot*.28);ctx.stroke();
     }
+    oval(0,r,depth,'rgba(255,254,221,.85)',Math.max(.95,scale*.035));
     // One subdued rising ring replaces sparkling particles; the settled light is still.
     if(elapsed<beamMs){
       const t=elapsed/beamMs,k=1-.18*t;
