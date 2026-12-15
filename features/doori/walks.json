@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "coverageRegions": [
     "서울",
     "부산",
@@ -22,7 +22,7 @@
     "경남",
     "제주"
   ],
-  "coverageNote": "전국 17개 시도의 공원·수목원·전망대·산책길·제주올레·등산로 등 261곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "전국 17개 시도의 공원·수목원·전망대·산책길·제주올레·등산로 등 306곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -5107,18 +5107,25 @@
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-15",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
-        "method": "official-page-map-coordinate",
-        "checkedAt": "2026-12-03",
-        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
       },
       "status": "active",
       "indoor": false,
       "reservation": "unknown",
-      "scheduleNote": "동절기(11월~2월) 10:00~16:00 / 하절기(3월~10월) 10:00~17:00 / 입장 마감은 폐장 30분 전. 1월 1일·설·추석 당일 휴원",
-      "priceNote": "",
+      "scheduleNote": "3~10월 10:00~17:00, 11~2월 10:00~16:00. 입장은 폐장 30분 전까지 가능하며 1월 1일·설·추석 당일 휴관해요.",
+      "priceNote": "관람료는 무료로 안내돼요.",
       "parkingStatus": "available",
       "parkingNote": "가능 / 요금 (무료)",
       "accessNote": "",
@@ -5129,7 +5136,7 @@
         "주제원"
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingSourceCheckedAt": "2026-12-15",
       "photos": [
         {
           "url": "https://tong.visitkorea.or.kr/cms/resource/85/3042785_image2_1.jpg",
@@ -5143,6 +5150,12 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3042785_image3_1.jpg"
         }
+      ],
+      "bookingNote": "10인 이상 단체견학과 숲해설은 수목원 예약시스템을 이용해 주세요. 개인 관람 예약 조건은 별도 확인해 주세요.",
+      "website": "https://www.gb.go.kr/page/13591/12265.do",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e197cf3a-43c1-4d4c-b4fa-1161c13bd475",
+        "https://www.gb.go.kr/page/13591/12265.do"
       ]
     },
     {
@@ -8077,7 +8090,7 @@
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1bb934c5-01bc-4be6-ad07-4a0962c75d80",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-15",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1bb934c5-01bc-4be6-ad07-4a0962c75d80",
         "method": "official-page-map-coordinate",
@@ -8088,10 +8101,10 @@
       "indoor": false,
       "reservation": "unknown",
       "scheduleNote": "동절기(11월~2월) 10:00~17:00, 입장 16:20까지 / 3월~10월 09:00~18:00, 입장 17:20까지 / 월요일·설·추석 연휴·근로자의 날 휴무. 월요일이 공휴일이면 다음 첫 평일 휴무",
-      "priceNote": "입장권과 할인 조건은 공식 예약·관광 안내에서 확인해요.",
+      "priceNote": "일반 입장료3000원, 제천시민1000원. 감면 대상과 증빙은 공식 안내를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingNote": "가능",
-      "accessNote": "",
+      "accessNote": "기상특보·적설·시야 제한 등 안전상 사유로 출입이 통제될 수 있어요. 방문일 현장 운영을 확인해 주세요.",
       "transitAccess": [],
       "tags": [
         "출렁다리",
@@ -8113,6 +8126,10 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/93/3491893_image3_1.jpg"
         }
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1bb934c5-01bc-4be6-ad07-4a0962c75d80",
+        "https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=94203&menuLevel=3&menuNo=852"
       ]
     },
     {
@@ -12153,19 +12170,19 @@
       "durationNote": "코스 편성 시 잡아 둔 산책·휴식 시간이에요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceCheckedAt": "2026-12-15",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
         "method": "official-page-public-map-response",
-        "checkedAt": "2026-12-04",
-        "note": "공식 관광 지도의 대표 위치예요.",
+        "checkedAt": "2026-12-15",
         "endpoint": "https://korean.visitkorea.or.kr/call",
         "command": "TOUR_CONTENT_BODY_DETAIL",
         "contentId": "abbe0a2e-9e07-498a-bf59-25d71b9c121a",
         "responseFields": [
           "body.detail.mapY",
           "body.detail.mapX"
-        ]
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
       },
       "status": "active",
       "indoor": false,
@@ -12179,7 +12196,7 @@
       "transitAccess": [],
       "parkingStatus": "available",
       "parkingNote": "공식 안내에 주차 시설이 있어요. 당일 요금과 빈자리는 현장에서 확인해 주세요.",
-      "scheduleNote": "기상특보 발효 시 출입이 통제돼요.",
+      "scheduleNote": "상시 개방·연중무휴로 안내되지만 기상특보 발효 시 출입이 금지돼요.",
       "accessNote": "",
       "priceNote": "",
       "verificationSources": [
@@ -12224,7 +12241,7 @@
         }
       ],
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=abbe0a2e-9e07-498a-bf59-25d71b9c121a",
-      "parkingSourceCheckedAt": "2026-12-04"
+      "parkingSourceCheckedAt": "2026-12-15"
     },
     {
       "id": "kto:walk-ad0041aa-62e9-4ab3-bd71-68daf3449d07",
@@ -17208,6 +17225,1903 @@
         ],
         "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
       }
+    },
+    {
+      "id": "official:geoje-maemiseong",
+      "name": "매미성",
+      "region": "경남",
+      "city": "거제시",
+      "address": "경상남도 거제시 장목면 복항길 29",
+      "lat": 34.968213125994275,
+      "lng": 128.705093383646,
+      "category": "waterfront",
+      "summary": "바닷가에 쌓은 돌 성벽과 해안 풍경을 함께 살펴보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내상 주차가 가능해요. 이용 조건은 현장에서 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3b212f0e-cc18-47cc-8c5d-b57125a32de7",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3b212f0e-cc18-47cc-8c5d-b57125a32de7",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3b212f0e-cc18-47cc-8c5d-b57125a32de7"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "돌성",
+        "바다전망",
+        "해안산책"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 현장 통제와 날씨를 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3b212f0e-cc18-47cc-8c5d-b57125a32de7",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "KTO 공식 페이지 공개 지도 응답 body.detail.mapY/mapX.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "3b212f0e-cc18-47cc-8c5d-b57125a32de7"
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3b212f0e-cc18-47cc-8c5d-b57125a32de7",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/03/3499903_image2_1.jpg",
+          "title": "거제_매미성 (3)",
+          "alt": "매미성의 돌 성벽과 해변 풍경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2536133&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "official:miryang-dalbit-ssamji",
+      "name": "달빛쌈지공원",
+      "region": "경남",
+      "city": "밀양시",
+      "address": "경상남도 밀양시 내일중앙1길 21-29 (내일동)",
+      "lat": 35.49567430988565,
+      "lng": 128.75443646301457,
+      "category": "park",
+      "summary": "옛 배수지 자리에 조성한 공원에서 밀양 도심을 내려다보며 산책할 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a9ba6f3d-1763-4380-9013-8161b358a661",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a9ba6f3d-1763-4380-9013-8161b358a661",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=a9ba6f3d-1763-4380-9013-8161b358a661"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "도심전망",
+        "공원",
+        "산책"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 개별 시설 이용시간은 따로 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a9ba6f3d-1763-4380-9013-8161b358a661",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=a9ba6f3d-1763-4380-9013-8161b358a661"
+    },
+    {
+      "id": "official:changwon-yongji-lake-park",
+      "name": "용지호수공원",
+      "region": "경남",
+      "city": "창원시",
+      "address": "경남 창원시 성산구 용지로169번길 26",
+      "lat": 35.2320799258082,
+      "lng": 128.681022931214,
+      "category": "waterfront",
+      "summary": "호수 가장자리 산책로와 잔디광장을 따라 걸으며 조각 작품과 물가 풍경을 만나는 공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공원 주차장은 무료로 안내돼요. 주변 노상 주차장은 유료예요.",
+      "sourceUrl": "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+      "sourceName": "창원시 문화관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+      "verificationSources": [
+        "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=686c2d01-650d-4262-b7ac-9a07edaf3368"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "호수",
+        "수변산책",
+        "조각공원"
+      ],
+      "scheduleNote": "공원은 상시 개방·연중무휴로 안내돼요. 음악분수는 4~10월 안내이며 가동일은 별도 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 공개 tourProgramView.do 응답 result.address.coordinateY/coordinateX.",
+        "endpoint": "https://www.changwon.go.kr/tour/tourUser/tourProgramView.do",
+        "request": {
+          "tourProgramNo": 112
+        }
+      },
+      "parkingSourceUrl": "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/47/3533647_image2_1.jpg",
+          "title": "용지호수공원",
+          "alt": "용지호수공원의 호숫가 산책로와 벤치",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2656383&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "official:tongyeong-gangguan",
+      "name": "강구안",
+      "region": "경남",
+      "city": "통영시",
+      "address": "경상남도 통영시 통영해안로 328",
+      "lat": 34.8436075777006,
+      "lng": 128.42418077367,
+      "category": "waterfront",
+      "summary": "배가 드나드는 통영 항구와 해안 풍경을 가까이에서 보며 걷는 수변 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에서 주차 가능 여부를 확인했어요. 위치와 요금은 별도 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ab6d6ed-abd9-456a-9623-0d2132e9686f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ab6d6ed-abd9-456a-9623-0d2132e9686f",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ab6d6ed-abd9-456a-9623-0d2132e9686f"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "항구",
+        "해안산책",
+        "통영"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 개별 시설·공연 운영은 따로 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ab6d6ed-abd9-456a-9623-0d2132e9686f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "KTO 공식 페이지 공개 지도 응답 body.detail.mapY/mapX.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "9ab6d6ed-abd9-456a-9623-0d2132e9686f"
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9ab6d6ed-abd9-456a-9623-0d2132e9686f",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/3533680_image2_1.jpg",
+          "title": "강구안",
+          "alt": "강구안 항구와 수변 공간의 전경",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=753302&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "official:tongyeong-yisunsin-park",
+      "name": "이순신공원",
+      "region": "경남",
+      "city": "통영시",
+      "address": "경상남도 통영시 정량동 688-1",
+      "lat": 34.8438,
+      "lng": 128.4429,
+      "category": "park",
+      "summary": "이순신 동상과 잔디광장을 지나 바다를 바라보는 해안 산책 공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 요금과 위치는 현장 안내를 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "해안공원",
+        "역사",
+        "바다전망"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a"
+    },
+    {
+      "id": "official:gochang-eupseong",
+      "name": "고창읍성",
+      "region": "전북",
+      "city": "고창군",
+      "address": "전북특별자치도 고창군 고창읍 모양성로 1",
+      "lat": 35.4302857661164,
+      "lng": 126.704391432351,
+      "category": "park",
+      "summary": "옛 성곽과 읍성 안의 길을 따라 걸으며 고창의 역사 공간을 살펴볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "개인 입장료: 어른 3,000원, 청소년·군인 2,000원, 초등학생 1,500원. 감면 조건은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=9fe29044-f475-4faf-a852-667dab3e5d50",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=9fe29044-f475-4faf-a852-667dab3e5d50",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=9fe29044-f475-4faf-a852-667dab3e5d50",
+        "https://www.gochang.go.kr/tour/index.gochang?menuCd=DOM_000000410002002000"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "읍성",
+        "역사산책",
+        "성곽"
+      ],
+      "scheduleNote": "05:00~22:00, 연중무휴로 안내돼요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=9fe29044-f475-4faf-a852-667dab3e5d50",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=9fe29044-f475-4faf-a852-667dab3e5d50"
+    },
+    {
+      "id": "official:gunsan-eunpa-lake-park",
+      "name": "은파호수공원",
+      "region": "전북",
+      "city": "군산시",
+      "address": "전북특별자치도 군산시 은파순환길 9 (나운동)",
+      "lat": 35.955332,
+      "lng": 126.689209,
+      "category": "waterfront",
+      "summary": "물빛다리와 호숫가 산책로를 따라 은파의 수변 풍경을 즐기는 공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://www.gunsan.go.kr/tour/m2094/view/305372",
+      "sourceName": "군산시 문화관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.gunsan.go.kr/tour/m2094/view/305372",
+      "verificationSources": [
+        "https://www.gunsan.go.kr/tour/m2094/view/305372"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "호수",
+        "물빛다리",
+        "수변산책"
+      ],
+      "scheduleNote": "연중무휴로 안내돼요. 분수·조명 등 개별 시설의 가동시간은 따로 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://www.gunsan.go.kr/tour/m2094/view/305372",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세 HTML lng 변수는 위도 35.9553320, lat 변수는 경도 126.6892090. mapControll(lng,lat) 호출로 순서를 확인."
+      },
+      "photoPageUrl": "https://www.gunsan.go.kr/tour/m2094/view/305372"
+    },
+    {
+      "id": "official:muju-byeolbit-bridge",
+      "name": "별빛다리",
+      "region": "전북",
+      "city": "무주군",
+      "address": "전북특별자치도 무주군 무주읍 읍내리 1395",
+      "lat": 36.0088145447,
+      "lng": 127.662304672,
+      "category": "waterfront",
+      "summary": "남대천을 가로지르는 다리에서 강변과 무주 읍내 풍경을 바라볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://tour.muju.go.kr/tour/selectTourCntntsDetail.do?key=723&tourNo=1354",
+      "sourceName": "무주군 문화관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://tour.muju.go.kr/tour/selectTourCntntsDetail.do?key=723&tourNo=1354",
+      "verificationSources": [
+        "https://tour.muju.go.kr/tour/selectTourCntntsDetail.do?key=723&tourNo=1354"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "남대천",
+        "다리",
+        "강변"
+      ],
+      "scheduleNote": "조명·개별 시설의 운영시간과 현장 통제 여부는 방문 전에 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://tour.muju.go.kr/tour/selectTourCntntsDetail.do?key=723&tourNo=1354",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "photoPageUrl": "https://tour.muju.go.kr/tour/selectTourCntntsDetail.do?key=723&tourNo=1354"
+    },
+    {
+      "id": "official:jeongeup-dalbit-love-forest",
+      "name": "정읍사달빛사랑숲",
+      "region": "전북",
+      "city": "정읍시",
+      "address": "정읍시 시기동 산9",
+      "lat": null,
+      "lng": null,
+      "category": "park",
+      "summary": "빛을 활용한 테마 공간과 숲길을 따라 걷는 정읍사의 야간 산책 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "입장료 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내의 입구 구역에 주차장이 있어요.",
+      "sourceUrl": "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000",
+      "sourceName": "정읍시 문화관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000",
+      "verificationSources": [
+        "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "야간산책",
+        "숲",
+        "경관조명"
+      ],
+      "scheduleNote": "10~3월 18:00~23:00, 4~9월 19:30~23:00, 마지막 입장 22:00. 월요일(공휴일이면 다음날), 1월 1일·5월 1일·설·추석 당일 휴무.",
+      "kind": "walk",
+      "parkingSourceUrl": "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000",
+      "closedDates": [
+        "2026-12-21",
+        "2026-12-28",
+        "2027-01-01",
+        "2027-01-04"
+      ]
+    },
+    {
+      "id": "official:sunchang-gangcheonsan-park",
+      "name": "강천산군립공원",
+      "region": "전북",
+      "city": "순창군",
+      "address": "전북특별자치도 순창군 팔덕면 강천산길 97 (청계리 979-1)",
+      "lat": null,
+      "lng": null,
+      "category": "trail",
+      "summary": "계곡과 숲길을 따라 강천산의 자연 경관을 살펴보는 군립공원이에요. 탐방 구간의 현장 통제를 확인해 주세요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "개인 입장료: 어른 5,000원, 초중고 학생 4,000원. 할인·단체 조건은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://www.sunchang.go.kr/gangcheonsan/board/post/view.do?boardUid=ff80808199f0d907019a2ec0577d06ae&menuUid=ff80808199f0d907019a101131e00391&postUid=4028a6f09f4b44cb019fea8de8627882",
+      "sourceName": "순창군 강천산군립공원",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.sunchang.go.kr/gangcheonsan/board/post/view.do?boardUid=ff80808199f0d907019a2ec0577d06ae&menuUid=ff80808199f0d907019a101131e00391&postUid=4028a6f09f4b44cb019fea8de8627882",
+      "verificationSources": [
+        "https://www.sunchang.go.kr/gangcheonsan/board/post/view.do?boardUid=ff80808199f0d907019a2ec0577d06ae&menuUid=ff80808199f0d907019a101131e00391&postUid=4028a6f09f4b44cb019fea8de8627882",
+        "https://www.sunchang.go.kr/gangcheonsan/index.do?menuUid=ff80808199f0d907019a100d6bd70361",
+        "https://www.sunchang.go.kr/gangcheonsan/board/post/view.do?boardUid=ff80808199f0d907019a2ec0577d06ae&menuUid=ff80808199f0d907019a101131e00391&postUid=4028a6f09f4b44cb019fea98b6757af4"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "계곡",
+        "숲길",
+        "군립공원"
+      ],
+      "scheduleNote": "2026년 8월 공식 공지: 11~3월 07:00~17:30, 4~10월 06:30~18:00. 기상·운영 상황에 따라 달라질 수 있어요. 겨울 야간 개방은 확인되지 않았어요.",
+      "kind": "walk",
+      "photoPageUrl": "https://www.sunchang.go.kr/gangcheonsan/board/post/view.do?boardUid=ff80808199f0d907019a2ec0577d06ae&menuUid=ff80808199f0d907019a101131e00391&postUid=4028a6f09f4b44cb019fea8de8627882"
+    },
+    {
+      "id": "official:iksan-mireuksaji",
+      "name": "익산 미륵사지",
+      "region": "전북",
+      "city": "익산시",
+      "address": "전북특별자치도 익산시 금마면 미륵사지로 362",
+      "lat": 36.0125495960849,
+      "lng": 127.030814671714,
+      "category": "park",
+      "summary": "백제 사찰 터와 석탑 주변의 야외 공간을 걸으며 유적의 배치를 살펴볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에서 주차 시설을 확인했어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "백제유적",
+        "석탑",
+        "역사산책"
+      ],
+      "scheduleNote": "야외 유적은 상시 개방·연중무휴로 안내돼요. 국립익산박물관과 개별 시설은 별도 운영해요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=520aba92-a6c1-4516-a91a-a33edf9374f3"
+    },
+    {
+      "id": "official:jeonju-gijije-waterfront",
+      "name": "기지제수변공원",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북특별자치도 전주시 덕진구 기지로 115 (장동)",
+      "lat": 35.8387888102003,
+      "lng": 127.065002492374,
+      "category": "waterfront",
+      "summary": "기지제 물가의 데크길과 쉼터를 따라 호수와 습지 풍경을 가까이에서 만나는 산책 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=01bab14c-bf8c-47e0-9915-802c7eba8789",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=01bab14c-bf8c-47e0-9915-802c7eba8789",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=01bab14c-bf8c-47e0-9915-802c7eba8789"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "수변공원",
+        "데크길",
+        "습지"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 데크길의 현장 통제와 날씨를 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=01bab14c-bf8c-47e0-9915-802c7eba8789",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=01bab14c-bf8c-47e0-9915-802c7eba8789"
+    },
+    {
+      "id": "official:chuncheon-soyang-dam",
+      "name": "소양강댐",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 신북읍 신샘밭로 1128",
+      "lat": 37.9487352126485,
+      "lng": 127.815050854517,
+      "category": "waterfront",
+      "summary": "소양호와 댐 주변의 탁 트인 풍경을 바라보는 야외 방문지예요. 댐 정상길은 기상과 현장 통제에 따라 이용이 달라져요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "물문화관은 화~일 10:00~17:00이며 월요일·공휴일·근로자의 날 휴관해요. 2층 제1·2전시실은 시설 고장으로 미운영 중이에요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 소양호유람선 선착장 주차장이 있어요. 요금은 따로 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430",
+        "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion4Page.do?s_mid=1057"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "댐",
+        "호수전망",
+        "야외산책"
+      ],
+      "scheduleNote": "야외 관광지는 상시 개방으로 안내돼요. 댐 정상길은 기상에 따라 출입이 통제돼요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=66d3f0a8-a818-43a0-b529-a092bd2f8430"
+    },
+    {
+      "id": "official:chuncheon-gongji-sculpture-park",
+      "name": "공지천조각공원",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 옛경춘로 880",
+      "lat": 37.8732449725279,
+      "lng": 127.712662841874,
+      "category": "park",
+      "summary": "잔디와 나무 사이에 놓인 조각 작품을 살펴보며 공지천 곁에서 걷는 공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "공원 이용은 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내상 주차가 가능해요.",
+      "sourceUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184",
+      "sourceName": "춘천시 춘천여행ON",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184",
+      "verificationSources": [
+        "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "조각공원",
+        "공지천",
+        "산책"
+      ],
+      "scheduleNote": "상시 이용·연중개방으로 안내돼요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=184"
+    },
+    {
+      "id": "official:gangneung-daedohobu",
+      "name": "강릉대도호부관아",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 임영로131번길 6",
+      "lat": 37.7532215015504,
+      "lng": 128.892094048853,
+      "category": "park",
+      "summary": "옛 관아 건물과 마당을 돌아보며 강릉의 행정·문화 역사를 살펴보는 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=5abe1748-2ee0-42bd-b8e7-52f754adaedc",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=5abe1748-2ee0-42bd-b8e7-52f754adaedc",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=5abe1748-2ee0-42bd-b8e7-52f754adaedc"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "관아",
+        "역사산책",
+        "전통건축"
+      ],
+      "scheduleNote": "09:00~18:00, 매주 월요일 휴관으로 안내돼요. 야간 내부 개방은 확인되지 않았어요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=5abe1748-2ee0-42bd-b8e7-52f754adaedc",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=5abe1748-2ee0-42bd-b8e7-52f754adaedc"
+    },
+    {
+      "id": "official:gangneung-gyeongpo-lake",
+      "name": "경포호",
+      "region": "강원",
+      "city": "강릉시",
+      "address": "강원특별자치도 강릉시 저동",
+      "lat": 37.7967,
+      "lng": 128.9021,
+      "category": "waterfront",
+      "summary": "호숫가를 따라 경포의 수면과 주변 숲, 계절에 따른 자연 풍경을 바라볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에서 주차 시설을 확인했어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "호수",
+        "철새",
+        "수변산책"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 개별 시설과 구간 통제는 현장에서 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8f82f247-b041-4223-8d0b-ab9deaa81ce6"
+    },
+    {
+      "id": "official:wonju-yongsomak-church",
+      "name": "용소막성당",
+      "region": "강원",
+      "city": "원주시",
+      "address": "강원특별자치도 원주시 신림면 구학산로 1857",
+      "lat": null,
+      "lng": null,
+      "category": "park",
+      "summary": "벽돌 성당과 오래된 나무가 어우러진 역사 공간이에요. 종교시설의 예배와 현장 출입 안내를 존중하며 둘러봐 주세요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "유물관 견학은 미리 수녀님께 문의하도록 공식 안내돼 있어요. 경내와 예배 공간의 이용 조건은 별도로 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "유물관은 10:00~11:00·14:00~17:00, 월요일 휴관으로 안내돼요. 성당 경내와 예배 공간의 출입 조건은 별도로 확인해 주세요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://www.wonju.go.kr/tour/contents.do?key=5528",
+      "sourceName": "원주시 원주관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.wonju.go.kr/tour/contents.do?key=5528",
+      "verificationSources": [
+        "https://www.wonju.go.kr/tour/contents.do?key=5528"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "성당",
+        "벽돌건축",
+        "역사산책"
+      ],
+      "scheduleNote": "경내 출입시간은 방문 전 확인해 주세요.",
+      "kind": "walk",
+      "photoPageUrl": "https://www.wonju.go.kr/tour/contents.do?key=5528"
+    },
+    {
+      "id": "official:chuncheon-sairo248-bridge",
+      "name": "춘천사이로248 출렁다리",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 수변공원길 18",
+      "lat": 37.874645534974654,
+      "lng": 127.70719894050588,
+      "category": "waterfront",
+      "summary": "의암공원과 근화동 유수지를 잇는 보행 다리에서 의암호 주변 풍경을 볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용료 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=183",
+      "sourceName": "춘천시 춘천여행ON",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=183",
+      "verificationSources": [
+        "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=183"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "출렁다리",
+        "의암호",
+        "호수전망"
+      ],
+      "scheduleNote": "11~2월 09:00~17:00, 3~10월 09:00~18:00(7~9월은 20:00까지) 안내. 기상 등에 따라 통제될 수 있어요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=183",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "photoPageUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=183"
+    },
+    {
+      "id": "official:goseong-cheonhakjeong",
+      "name": "천학정",
+      "region": "강원",
+      "city": "고성군",
+      "address": "강원특별자치도 고성군 토성면 천학정길 10",
+      "lat": 38.2888947856028,
+      "lng": 128.548002172586,
+      "category": "park",
+      "summary": "소나무와 해안 절벽 사이 정자에서 동해 바다 풍경을 바라보는 짧은 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요. 위치·요금은 따로 확인해 주세요.",
+      "sourceUrl": "https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_01/view.do?cntno=14",
+      "sourceName": "고성군 관광포털",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_01/view.do?cntno=14",
+      "verificationSources": [
+        "https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_01/view.do?cntno=14",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ea7a4576-78ad-4d85-9bd3-34fcd852fc15"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "정자",
+        "동해전망",
+        "소나무"
+      ],
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 해안의 날씨와 현장 통제를 확인해 주세요.",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_01/view.do?cntno=14",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "고성군 천학정 상세의 data-title=천학정, data-lat=38.2888947856028, data-lng=128.548002172586."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ea7a4576-78ad-4d85-9bd3-34fcd852fc15",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3515792_image2_1.jpg",
+          "title": "강원고성_천학정 문암포구 (1)",
+          "alt": "천학정 정자와 소나무 사이로 보이는 바다",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126791&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "official:sejong-lake-park",
+      "name": "세종호수공원",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 다솜로 216 (세종동)",
+      "summary": "호숫가 산책로를 따라 수상무대와 수변 정원을 둘러보는 도심 공원이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d25bea6d-fce9-4dea-b98c-76b70932ec01",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 36.49895345303314,
+      "lng": 127.27018405937929,
+      "indoor": false,
+      "reservation": "walk-in",
+      "bookingNote": "일반 공원 산책은 자유롭게 이용해요. 행사장·시설 대관은 별도예요.",
+      "priceNote": "공원 입장 무료.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "05:00~23:00, 연중무휴. 수중분수는 계절 운영이며 겨울 산책에서 분수 가동을 보장하지 않아요.",
+      "tags": [
+        "호수산책",
+        "수변정원",
+        "야경"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "waterfront",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d25bea6d-fce9-4dea-b98c-76b70932ec01",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "d25bea6d-fce9-4dea-b98c-76b70932ec01",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "verificationSources": [
+        "https://sjfmc.or.kr/sjpark/sub01_01_01.do"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/70/3353970_image2_1.jpg",
+          "title": "세종호수공원 일원 (7)",
+          "alt": "세종호수공원 정자에서 바라본 호수와 수변 정원",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1946955&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-b93c5403-3a3a-462a-a888-8b906393b818",
+      "name": "원수산습지생태원",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 도담1길 3-4 (세종동)",
+      "summary": "습지의 식생을 관찰하며 목재 산책로와 쉼터를 둘러보는 생태 공간이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b93c5403-3a3a-462a-a888-8b906393b818",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 36.5140450998596,
+      "lng": 127.268429542127,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 당일 조건은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "상시 개방, 연중무휴. 하천·산책로의 당일 통제는 현장 안내를 확인해 주세요.",
+      "tags": [
+        "습지",
+        "목재산책로",
+        "생태관찰"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "trail",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b93c5403-3a3a-462a-a888-8b906393b818",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "b93c5403-3a3a-462a-a888-8b906393b818",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b93c5403-3a3a-462a-a888-8b906393b818",
+      "parkingSourceCheckedAt": "2026-12-15"
+    },
+    {
+      "id": "official:sejong-pureun-garden-park",
+      "name": "푸른뜰근린공원",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 도움8로 75",
+      "summary": "계단식 정원과 잔디 공간, 연못 주변을 천천히 걷는 도심 공원이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=03884473-2392-421a-a59e-6dc08257e0ad",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "상시 개방으로 안내해요. 행복폭포와 수경시설은 여름철 탄력 운영이므로 겨울에는 물줄기 관람을 안내하지 않아요.",
+      "tags": [
+        "계단식정원",
+        "도심공원",
+        "산책"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "park",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요."
+    },
+    {
+      "id": "official:sejong-geumgang-arboretum-outdoor",
+      "name": "금강수목원 야외 산책로",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 금남면 산림박물관길 110",
+      "summary": "임시 개방한 황토메타길과 일부 야외 산책로를 둘러보는 방문이에요. 산림박물관과 자연휴양림은 관람 범위에 포함하지 않아요.",
+      "sourceUrl": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+      "sourceName": "세종시육아종합지원센터·한국관광공사",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "임시 개방 기간 입장·주차 무료.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "임시 개방 공지에 무료 주차를 안내해요.",
+      "scheduleNote": "11~2월09:00~17:00(입장16:00까지),3~10월09:00~18:00(입장17:00까지). 매월 첫째·셋째 수요일 휴무. 야외 일부만 임시 개방 중이며 현장 통제 구간을 따라 주세요.",
+      "tags": [
+        "야외산책",
+        "부분개방",
+        "수목원"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "garden",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "closedWeekdays": [
+        {
+          "day": 3,
+          "weeks": [
+            1,
+            3
+          ]
+        }
+      ],
+      "parkingSourceUrl": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80667"
+      ]
+    },
+    {
+      "id": "kto:walk-83ec7bcc-bb79-4a18-a094-2163f657d41c",
+      "name": "조천연꽃공원",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 조치원읍 번암리 226",
+      "summary": "조천 둔치의 산책 데크를 따라 강변과 연못을 둘러보는 생태공원이에요. 연꽃은 여름 개화기의 풍경이에요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83ec7bcc-bb79-4a18-a094-2163f657d41c",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 36.5852633384906,
+      "lng": 127.300687218499,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 당일 조건은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "상시 개방, 연중무휴. 연꽃 개화는7~8월로 소개되며 겨울 꽃 관람을 보장하지 않아요.",
+      "tags": [
+        "강변산책",
+        "생태공원",
+        "연못"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "waterfront",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83ec7bcc-bb79-4a18-a094-2163f657d41c",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "83ec7bcc-bb79-4a18-a094-2163f657d41c",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83ec7bcc-bb79-4a18-a094-2163f657d41c",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource_photo/60/3571960_image2_1.JPG",
+          "title": "조천연꽃공원",
+          "alt": "조천연꽃공원의 연꽃과 목재 울타리, 여름 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2661528&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-956334f7-b325-4bd4-8d87-cb9cf35870e2",
+      "name": "홍양저수지",
+      "region": "충남",
+      "city": "홍성군",
+      "address": "충청남도 홍성군 금마면 장성리",
+      "summary": "저수지 주변 둘레길에서 수양버들과 물가 풍경을 보며 걷는 산책 장소예요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=956334f7-b325-4bd4-8d87-cb9cf35870e2",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 36.5884,
+      "lng": 126.7074,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 당일 조건은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "상시 개방, 연중무휴로 안내해요. 눈·결빙 등 당일 산책로 상태는 현장 안내를 확인해 주세요.",
+      "tags": [
+        "저수지",
+        "둘레길",
+        "수변산책"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "waterfront",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=956334f7-b325-4bd4-8d87-cb9cf35870e2",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "956334f7-b325-4bd4-8d87-cb9cf35870e2",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=956334f7-b325-4bd4-8d87-cb9cf35870e2",
+      "parkingSourceCheckedAt": "2026-12-15"
+    },
+    {
+      "id": "official:jecheon-baeron-holy-ground",
+      "name": "배론성지",
+      "region": "충북",
+      "city": "제천시",
+      "address": "충청북도 제천시 봉양읍 배론성지길 296",
+      "summary": "성지의 건축물과 정원 주변을 조용히 둘러보는 방문 장소예요. 종교행사와 기도 공간의 이용 안내를 존중해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=3a300e8b-d3cf-4a52-b610-7b93f45d1b14",
+      "sourceName": "한국관광공사·천주교 원주교구 배론성지",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "관광 안내는09:00~17:00·연중무휴예요. 미사·기도 프로그램은 별도 일정이에요.",
+      "tags": [
+        "정원산책",
+        "성지",
+        "건축"
+      ],
+      "transitAccess": [],
+      "kind": "walk",
+      "category": "garden",
+      "suggestedStayMinutes": 45,
+      "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
+      "website": "https://www.baeron.or.kr/",
+      "verificationSources": [
+        "https://www.baeron.or.kr/"
+      ]
+    },
+    {
+      "id": "kto:walk-c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+      "name": "월영교",
+      "region": "경북",
+      "city": "안동시",
+      "address": "경상북도 안동시 상아동 569",
+      "lat": 36.5767,
+      "lng": 128.7609,
+      "summary": "안동댐 아래 물길을 가로지르는 목책교에서 강변과 정자를 둘러보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+        "https://www.tourandong.com/public/sub1/sub1_5.cshtml?idx=4&seq=1178"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "다리",
+        "강변",
+        "야경"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c5ea6ff8-ebfc-4bda-af4a-ffbf48cbe21a",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/92/3422992_image2_1.png",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/92/3422992_image2_1.png",
+          "title": "월영교 (1)",
+          "alt": "강 위로 이어지는 월영교의 저녁 풍경",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=988449&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-45739818-eb5d-436a-ae47-0fc177f27e65",
+      "name": "그라스원",
+      "region": "경북",
+      "city": "안동시",
+      "address": "경상북도 안동시 운흥동 300",
+      "lat": 36.5595,
+      "lng": 128.7348,
+      "summary": "안동 낙동강변에 조성된 초화와 풀 정원을 둘러보는 야외 산책 공간이에요. 식물 풍경은 계절에 따라 달라져요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=da6038cb-36ea-48d3-b11d-1be82e988d17"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "강변",
+        "정원",
+        "산책"
+      ],
+      "kind": "walk",
+      "category": "garden",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "45739818-eb5d-436a-ae47-0fc177f27e65",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=45739818-eb5d-436a-ae47-0fc177f27e65",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/4011191_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/4011191_image2_1.jpg",
+          "title": "안동_그라스원 (6).jpg",
+          "alt": "그라스원의 가을 핑크뮬리와 정원 조형물",
+          "credit": "안동시 공식블로그 / 한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2738018&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-12de0792-93d5-4aa4-a5d0-97f42010eed6",
+      "name": "부항댐 출렁다리",
+      "region": "경북",
+      "city": "김천시",
+      "address": "경상북도 김천시 부항면 부항댐길 352 (부항면)",
+      "lat": 35.9807734270371,
+      "lng": 127.996929067738,
+      "summary": "부항댐 호수 위 출렁다리를 걸으며 댐과 주변 산자락을 바라보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "12~2월 09:00~17:00, 3~11월 09:00~22:00. 연중무휴로 안내돼요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=6af52337-1011-45f6-ab5c-a71ce8cbdb47"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "출렁다리",
+        "호수",
+        "전망"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "12de0792-93d5-4aa4-a5d0-97f42010eed6",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12de0792-93d5-4aa4-a5d0-97f42010eed6",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/30/3072930_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/30/3072930_image2_1.jpg",
+          "title": "부항댐 출렁다리_10",
+          "alt": "부항댐 출렁다리 주변의 보행교와 정자",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2706622&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+      "name": "여수국가산단전망대",
+      "region": "전남",
+      "city": "여수시",
+      "address": "전라남도 여수시 여수산단2로 55 (화치동)",
+      "lat": 34.80389263726157,
+      "lng": 127.65441955413066,
+      "summary": "LG화학 남문 입구의 전망대와 보행데크에서 여수국가산단의 산업 경관을 바라보는 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "공식 시 관광안내는 무료로 안내해요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "여수시 관광안내에 무료 주차장이 있다고 안내돼요.",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+        "https://www.yeosu.go.kr/tour/travel/info_each_area?idx=520&mode=view"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전망대",
+        "야경",
+        "산업경관"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://www.yeosu.go.kr/tour/travel/info_each_area?idx=520&mode=view",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ec29d0f5-0fe8-4397-aa7f-a7d0b4d25dfc"
+    },
+    {
+      "id": "kto:walk-67c8cefb-2648-494d-a1cd-490e7d845bee",
+      "name": "돌산공원",
+      "region": "전남",
+      "city": "여수시",
+      "address": "전남광주통합특별시 여수시 돌산읍 우두리 산 1",
+      "lat": 34.7305587427295,
+      "lng": 127.741503087748,
+      "summary": "돌산도 언덕의 공원길에서 여수 바다와 돌산대교를 바라보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능(소형 150대 / 대형 15대)",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "공원",
+        "바다전망",
+        "야경"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "67c8cefb-2648-494d-a1cd-490e7d845bee",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c8cefb-2648-494d-a1cd-490e7d845bee",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/3534455_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/3534455_image2_1.jpg",
+          "title": "돌산공원 (2)",
+          "alt": "돌산공원의 산책로와 녹지를 내려다본 모습",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128755&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+      "name": "소호동동다리",
+      "region": "전남",
+      "city": "여수시",
+      "address": "전남광주통합특별시 여수시 소호로 392 (소호동)",
+      "lat": 34.7388034118458,
+      "lng": 127.650861365981,
+      "summary": "소호동 해안을 따라 놓인 해상 데크를 걸으며 바다와 여수의 야경을 보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "해안데크",
+        "바다",
+        "야경"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c80b45-8e79-4ddd-80d6-bb3b7219bad0",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/57/2647857_image2_1.bmp",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/57/2647857_image2_1.bmp",
+          "title": "소호동동다리_2",
+          "alt": "해안을 따라 이어지는 소호동동다리의 야경",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2647864&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+      "name": "삼화섬",
+      "region": "전남",
+      "city": "광양시",
+      "address": "전남광주통합특별시 광양시 마동 1301",
+      "lat": 34.9363205031997,
+      "lng": 127.711200074039,
+      "summary": "광양만의 작은 섬과 이를 잇는 보행교를 걸으며 바다와 주변 경관을 둘러보는 야외 산책 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "섬",
+        "보행교",
+        "야경"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5f4dfdf1-4d8e-4a2d-9c8a-4cb4f5cff60a",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/04/4167504_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/04/4167504_image2_1.jpg",
+          "title": "[가볼래-터] 긴 겨울밤을 이겨내는 야경 데이트_전남광주_광양_삼화섬_2.jpg",
+          "alt": "삼화섬으로 이어지는 보행교와 경관 조명",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4171215&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-27ea144b-b768-4851-8851-bdafef5dfd41",
+      "name": "죽도봉공원",
+      "region": "전남",
+      "city": "순천시",
+      "address": "전남광주통합특별시 순천시 죽도봉길 81 (조곡동)",
+      "lat": 34.95358,
+      "lng": 127.494581,
+      "summary": "순천 도심을 내려다보는 언덕 공원에서 산책로와 강남정을 둘러보는 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=a8f9f67f-2b51-4daf-b3d7-4f0992745d82"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "공원",
+        "전망",
+        "산책"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "27ea144b-b768-4851-8851-bdafef5dfd41",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=27ea144b-b768-4851-8851-bdafef5dfd41",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/96/3495696_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/96/3495696_image2_1.jpg",
+          "title": "죽도봉공원 (8)",
+          "alt": "죽도봉공원의 나무 데크와 야외 조형물",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126330&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "official:hwasun-gaemisan-observatory",
+      "name": "개미산전망대",
+      "region": "전남",
+      "city": "화순군",
+      "address": "전남광주통합특별시 화순군 화순읍 연양1길 31",
+      "lat": 35.04502905354559,
+      "lng": 126.96532151782073,
+      "summary": "화순천과 읍내 풍경을 바라보는 전망대예요. 전망 공간과 주변의 야외 산책을 함께 둘러볼 수 있어요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내에 지상 주차장 30면이 있어요.",
+      "scheduleNote": "10:00~21:30로 안내돼요.",
+      "sourceUrl": "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05",
+      "sourceName": "화순군 문화관광",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05",
+      "verificationSources": [
+        "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전망대",
+        "야경",
+        "강변"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "화순군 공식 HTML positions 배열에서 개미산 전망대로 명시한 마커 좌표예요. 지도 중심 또는 데크계단 좌표를 사용하지 않았어요."
+      },
+      "parkingSourceUrl": "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://hwasun.go.kr/culture/contents.do?M=010601000000&S=S05"
+    },
+    {
+      "id": "kto:walk-73f13674-b898-431d-932b-5754ccb6848b",
+      "name": "목포 스카이워크",
+      "region": "전남",
+      "city": "목포시",
+      "address": "전남광주통합특별시 목포시 해양대학로 59",
+      "lat": 34.7877286714086,
+      "lng": 126.367347629955,
+      "summary": "유달유원지 해안에서 바다 위로 뻗은 전망 보행 시설을 걸으며 목포대교와 해안을 바라보는 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "11~2월 09:00~20:00, 3~10월 09:00~21:00. 연중무휴로 안내돼요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "스카이워크",
+        "바다전망",
+        "산책"
+      ],
+      "kind": "walk",
+      "category": "park",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "73f13674-b898-431d-932b-5754ccb6848b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=73f13674-b898-431d-932b-5754ccb6848b",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/67/3430467_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/67/3430467_image2_1.jpg",
+          "title": "3",
+          "alt": "목포 스카이워크 입구와 바다 위 보행 시설",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2714513&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-22bce50c-489d-4216-ba08-2d2ef5b730f3",
+      "name": "유달산",
+      "region": "전남",
+      "city": "목포시",
+      "address": "전남광주통합특별시 목포시 죽교동 산27-3",
+      "lat": 34.790336,
+      "lng": 126.372467,
+      "summary": "목포 도심의 산길과 정자에서 항구와 다도해를 바라보는 산책·등산 장소예요. 경사와 계단이 있는 구간을 고려해 방문해 주세요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능으로 안내돼요. 주차 요금은 공식 출처 간 차이가 있어 현장 안내를 확인해 주세요.",
+      "scheduleNote": "상시 개방 / 휴무: 연중무휴",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+        "https://tourjp.mokpo.go.kr/tour/attraction/area?idx=7428&mode=view"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "산길",
+        "항구전망",
+        "정자"
+      ],
+      "kind": "walk",
+      "category": "trail",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "22bce50c-489d-4216-ba08-2d2ef5b730f3",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=22bce50c-489d-4216-ba08-2d2ef5b730f3",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/99/4054799_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/99/4054799_image2_1.jpg",
+          "title": "목포_유달산 (1).jpg",
+          "alt": "유달산의 단풍과 산자락 정자",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126257&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
     }
   ]
 }

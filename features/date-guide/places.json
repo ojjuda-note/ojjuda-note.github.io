@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-15",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 887곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 902곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -10458,7 +10458,7 @@
       "reservation": "unknown",
       "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
       "priceNote": "일반 캐빈 성인 왕복 17,000원, 크리스털 성인 왕복 24,000원. 할인 조건은 공식 안내를 확인해 주세요.",
-      "scheduleNote": "동절기 운행시간은 방문일의 공식 공지를 확인해 주세요. 2026년 12월 3일 확인한 안내에는 12월 16일 안전점검 후 14시 운행 예정으로 기록돼 있어요. 이 점검 일정은 현재 공지를 다시 확인해 주세요. 기상·점검에 따라 운행이 바뀔 수 있어요.",
+      "scheduleNote": "여수시 안내상 2026년 12월 6일~2027년 3월 31일 동절기는 09:30~21:00이며, 연휴에는 시간이 달라져요. 2026년 12월 3일 확인한 안내에는 12월 16일 안전점검 후 14시 운행 예정으로 기록돼 있어요. 이 점검 일정은 현재 공지를 다시 확인해 주세요. 기상·점검에 따라 운행이 바뀔 수 있어요.",
       "accessNote": "",
       "parkingStatus": "available",
       "parkingNote": "공식 관광정보의 주차 안내: 가능(돌산공원 공영주차장 250대 / 오동도입구 공영주차장 250대)",
@@ -10466,7 +10466,7 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1474d159-54e5-4e8c-862f-07d5c6021cdb",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-15",
       "status": "active",
       "geoApprox": false,
       "website": "http://www.yeosucablecar.com",
@@ -10524,7 +10524,7 @@
           "takenAt": "2022-01-07"
         }
       ],
-      "verificationNote": "2026-12-14 운영자 일반 안내와 여수시 동절기 안내의 마감시간이 달라 정확한 시간을 단정하지 않았어요."
+      "verificationNote": "2026-12-15 여수시의 날짜가 명시된 동절기 시간표를 직접 확인했어요. 운영자 일반 요금 안내의 21:30과 구분했으며, 12월 16일 점검 원공지는 다시 열람하지 못해 기존 12월 3일 확인 기록을 유지했어요."
     },
     {
       "id": "date-unique-9f9e4d69",
@@ -11240,7 +11240,7 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "sourceCheckedAt": "2026-12-03",
-      "status": "active",
+      "status": "unverified",
       "geoApprox": false,
       "website": "http://www.sorakcablecar.co.kr",
       "transitAccess": [],
@@ -11295,7 +11295,8 @@
           "dateTaken": "11 October 2022",
           "takenAt": "2022-10-11"
         }
-      ]
+      ],
+      "verificationNote": "2026-12-15 당일 운행 여부를 공식 원공지로 확인하지 못해 노출을 보류했어요. 운영자 공지 확인 후 상태를 다시 검토해요."
     },
     {
       "id": "date-unique-ca212214",
@@ -18175,16 +18176,16 @@
       ],
       "indoor": null,
       "reservation": "unknown",
-      "bookingNote": "마운틴 카트·목장·미디어아트 등 시설별 이용시간과 요금, 예약 조건이 달라요. 원하는 체험의 당일 운영 여부와 이용권을 각각 확인해 주세요.",
+      "bookingNote": "마운틴 카트·목장·미디어아트 등 시설별 이용권과 조건을 각각 확인해 주세요. 마운틴 카트는 현장·온라인 판매이며 유선 예약은 받지 않아요.",
       "priceNote": "시설별 이용료 상이하므로 홈페이지 참조",
-      "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
+      "accessNote": "마운틴 카트 그랜드포렛은 12~2월 휴장해요. 미니포렛은 화~일·공휴일 10:00~17:00, 매주 월요일 휴장으로 안내해요. 기상에 따라 중단될 수 있어요.",
       "parkingNote": "주차할 수 있어요. 요금은 운영기관에 확인해 주세요.",
       "parkingStatus": "available",
-      "scheduleNote": "운영시간: 시설별 이용시간 상이하므로 홈페이지 참조. 휴무: 시설별 운영일정 상이하므로 홈페이지 참조.",
+      "scheduleNote": "시설별 운영시간과 휴무가 달라요. 방문하려는 개별 시설의 운영 안내를 확인해 주세요.",
       "website": "https://belleforetresort.com/",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=103c08af-88a7-47b2-b388-0c66b4b55ea9",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-15",
       "status": "active",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=103c08af-88a7-47b2-b388-0c66b4b55ea9",
@@ -18213,6 +18214,11 @@
           "sourceName": "한국관광공사 관광콘텐츠랩",
           "sourceCheckedAt": "2026-12-04"
         }
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=103c08af-88a7-47b2-b388-0c66b4b55ea9",
+        "https://belleforetresort.com/attraction/10",
+        "https://belleforetresort.com/package/102"
       ]
     },
     {
@@ -56687,6 +56693,837 @@
         "checkedAt": "2026-12-15",
         "note": "공식 관람 안내 HTML의 지도 lat=35.1930364, lot=126.8514557."
       }
+    },
+    {
+      "id": "date-gimhae-observatory",
+      "name": "김해천문대",
+      "region": "경남",
+      "city": "김해시",
+      "address": "경상남도 김해시 가야테마길 254 (어방동)",
+      "lat": 35.25325639844285,
+      "lng": 128.88775584486865,
+      "category": "unique",
+      "summary": "천체 관측 시설과 천문 교육 공간을 갖춘 분산 위 천문대예요. 관측 프로그램은 날씨와 운영 안내를 확인해 주세요.",
+      "status": "active",
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "프로그램별 예약·현장 발권 조건은 운영자 안내를 확인해 주세요.",
+      "priceNote": "이용 요금은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에서 주차 가능 여부를 확인했어요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61c2654b-bdd2-4e76-a4dc-48c3b405134e",
+      "sourceName": "한국관광공사 열린관광 모두의 여행",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://astro.ghct.or.kr/",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=61c2654b-bdd2-4e76-a4dc-48c3b405134e"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "천문대",
+        "별관측",
+        "천문교육"
+      ],
+      "scheduleNote": "14:00~21:30, 준비시간 17:00~18:00. 월요일과 1월 1일 휴관으로 안내돼요.",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61c2654b-bdd2-4e76-a4dc-48c3b405134e",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "공식 상세의 지도에 제시된 해당 장소 대표 위치. 입구·주차장 위치와 다를 수 있음."
+      },
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61c2654b-bdd2-4e76-a4dc-48c3b405134e",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=61c2654b-bdd2-4e76-a4dc-48c3b405134e",
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-yangsan-tower",
+      "name": "양산타워",
+      "region": "경남",
+      "city": "양산시",
+      "address": "경상남도 양산시 동면 강변로 264",
+      "lat": 35.32591873755524,
+      "lng": 129.0240164849627,
+      "category": "unique",
+      "summary": "북카페와 홍보 전시실이 있는 전망타워에서 양산 시가지와 낙동강 방향을 바라볼 수 있어요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "홍보관 관람은 무료예요. 카페 주문 비용은 별도 확인해 주세요.",
+      "accessNote": "월요일에는 6층 홍보관이 휴관하고 5층 북카페는 정상 운영해요.",
+      "parkingStatus": "available",
+      "parkingNote": "공식 안내상 무료 주차장이 있어요.",
+      "sourceUrl": "https://www.yangsan.go.kr/yangsantower/main.do",
+      "sourceName": "양산시 양산타워",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.yangsan.go.kr/yangsantower/main.do",
+      "verificationSources": [
+        "https://www.yangsan.go.kr/yangsantower/main.do",
+        "https://www.yangsan.go.kr/yangsantower/contents.do?mid=0102000000",
+        "https://www.yangsan.go.kr/yangsantower/contents.do?mid=0103000000",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f3f79588-669a-4f84-893c-16f4b6b9e6af"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "전망타워",
+        "북카페",
+        "실내전시"
+      ],
+      "scheduleNote": "층별 운영이 달라요. 홍보관의 일반 관람시간은 10:00~23:00로 안내돼요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f3f79588-669a-4f84-893c-16f4b6b9e6af",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "KTO 공식 페이지 공개 지도 응답 body.detail.mapY/mapX.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f3f79588-669a-4f84-893c-16f4b6b9e6af"
+      },
+      "parkingSourceUrl": "https://www.yangsan.go.kr/yangsantower/main.do",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://www.yangsan.go.kr/yangsantower/main.do"
+    },
+    {
+      "id": "date-gimje-daeyuldam",
+      "name": "대율담",
+      "region": "전북",
+      "city": "김제시",
+      "address": "전북특별자치도 김제시 금구면 대화1길 95",
+      "lat": 35.7909718435002,
+      "lng": 127.038656972882,
+      "category": "cafe",
+      "summary": "통창과 테라스에서 대율저수지 풍경을 보며 쉬는 디저트 카페예요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "별도 체험·시설의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "음료·디저트 주문 비용은 운영자 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내상 주차가 가능해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f972716f-0307-40fa-a5fc-381e56b680bd",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.instagram.com/daeyuldam",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f972716f-0307-40fa-a5fc-381e56b680bd",
+        "https://www.instagram.com/daeyuldam"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "호수뷰",
+        "통창",
+        "테라스"
+      ],
+      "scheduleNote": "10:00~21:00, 매주 일요일 휴무로 안내돼요.",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f972716f-0307-40fa-a5fc-381e56b680bd",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "KTO 공식 페이지 공개 지도 응답 body.detail.mapY/mapX.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f972716f-0307-40fa-a5fc-381e56b680bd"
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f972716f-0307-40fa-a5fc-381e56b680bd",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "closedWeekdays": [
+        {
+          "day": 0,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/48/2837148_image2_1.jpg",
+          "title": "전라북도_김제시_대율담_외관1",
+          "alt": "대율담 카페 건물 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2837158&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "date-buan-cheongrim-observatory",
+      "name": "부안청림천문대",
+      "region": "전북",
+      "city": "부안군",
+      "address": "전북특별자치도 부안군 상서면 노적길 25",
+      "lat": 35.6574768,
+      "lng": 126.615067,
+      "category": "unique",
+      "summary": "천체망원경 관측과 별자리 해설을 만나는 천문 체험 시설이에요. 날씨에 따라 실내 해설·영상으로 바뀔 수 있어요.",
+      "status": "active",
+      "indoor": null,
+      "reservation": "walk-in",
+      "bookingNote": "개인 관측은 현장 매표이며 회차 10분 전부터 시작해요. 20명 이상 단체는 전화 예약이 필요해요. 숙박 예약과는 별개예요.",
+      "priceNote": "개인 관측 체험료: 성인 3,000원, 어린이·청소년 2,000원. 감면 조건은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "주차 이용 조건은 방문 전에 확인해 주세요.",
+      "sourceUrl": "https://www.buan.go.kr/star/index.buan?menuCd=DOM_000001405002000000",
+      "sourceName": "부안군 부안청림천문대",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www.buan.go.kr/star/index.buan?menuCd=DOM_000001405002000000",
+      "verificationSources": [
+        "https://www.buan.go.kr/star/index.buan?menuCd=DOM_000001405002000000",
+        "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&commentPage=1&dataSid=314014&listCel=1&listRow=6&menuCd=DOM_000000208010000000&orderBy=REGISTER_DATE+ASC&paging=ok&startPage=1",
+        "https://www.buan.go.kr/star/board/view.buan?boardId=BBS_0000166&dataSid=372614&menuCd=DOM_000001406003000000&startPage=1",
+        "https://www.buan.go.kr/star/board/view.buan?boardId=BBS_0000160&dataSid=369234&menuCd=DOM_000001406001000000&startPage=1"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간·보행 소요시간과 다를 수 있어요.",
+      "tags": [
+        "천문대",
+        "별관측",
+        "천문체험"
+      ],
+      "scheduleNote": "12월 안내: 주간 14:30·15:30, 야간 19:00·20:30 시작. 12월 7·14·21·28일 휴관. 월요일(공휴일이면 다음날), 1월 1일·설·추석 당일 휴관이며 별도 미운영 공지를 확인해 주세요.",
+      "coordinateSource": {
+        "url": "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&commentPage=1&dataSid=314014&listCel=1&listRow=6&menuCd=DOM_000000208010000000&orderBy=REGISTER_DATE+ASC&paging=ok&startPage=1",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "부안군 관광 상세 HTML var lat=35.6574768, var lng=126.615067, 해당 청림천문대 지도 중심."
+      },
+      "closedDates": [
+        "2026-12-07",
+        "2026-12-14",
+        "2026-12-21",
+        "2026-12-28",
+        "2027-01-01",
+        "2027-01-04"
+      ],
+      "photoPageUrl": "https://www.buan.go.kr/star/index.buan?menuCd=DOM_000001405002000000"
+    },
+    {
+      "id": "date-paradise-spa-dogo-asan",
+      "name": "파라다이스 스파 도고",
+      "region": "충남",
+      "city": "아산시",
+      "address": "충청남도 아산시 도고면 도고온천로 176",
+      "summary": "온천수 스파와 온천대욕장을 이용하는 도고면 시설이에요. 시설별 운영시간과 보수 공지를 확인한 뒤 이용 범위를 골라 주세요.",
+      "sourceUrl": "https://www.paradisespa.co.kr/Guidance/ServiceTime.do",
+      "sourceName": "파라다이스 스파 도고",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "현장·온라인 입장권 안내가 있으나 필수 사전예약 여부는 확인되지 않았어요. 구매 전 이용일과 시즌을 확인해 주세요.",
+      "priceNote": "2026-12-17까지 스파 주중45000원·주말53000원. 12-18~2027-03-01은 주중51000원·주말59000원으로 공지해요. 할인·별도 시설 조건은 공식 안내를 확인해 주세요. 주말 요금은 토·일·공휴일·공휴일 전일에 적용돼요.",
+      "accessNote": "12월3일 인피니티풀 보수·이용불가 공지 이후 재개는 확인되지 않았어요. 인피니티풀은 이 추천의 이용 범위에서 제외해요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "시즌·주중·주말별 시간이 달라요. 2026-12-18부터2027-03-01까지 온천대욕장은 주중08~20시·주말08~21시, 바데풀은 주중09~19시·주말09~20시로 안내해요.",
+      "tags": [
+        "온천",
+        "스파",
+        "실내외시설"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "website": "https://www.paradisespa.co.kr/",
+      "verificationSources": [
+        "https://www.paradisespa.co.kr/Customer/NoticeView.do?BN=1008&MM=401&NO=&SQC=ZB_874261203090451564",
+        "https://www.paradisespa.co.kr/Customer/NoticeView.do?BN=1008&MM=401&NO=&SQC=ZB_315261209162218862"
+      ]
+    },
+    {
+      "id": "date-namhangang-riding-chungju",
+      "name": "남한강 승마 클럽",
+      "region": "충북",
+      "city": "충주시",
+      "address": "충청북도 충주시 중앙탑면 북부로 2140",
+      "summary": "사전 상담으로 숙련도에 맞는 말과 코스를 정하는 충주 승마 체험 장소예요. 강변 풍경을 보는 외승 프로그램을 소개해요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb687b7f-57e8-4981-9626-7d2c0a4b3e7d",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 37.0704,
+      "lng": 127.8554,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전예약 시 승마 숙련도와 체험 코스를 상담한다고 안내해요. 원하는 날의 진행 가능 여부는 운영자에게 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 당일 조건은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "관광 안내는08:00~17:00(휴게11:00~13:30)이며 별도 휴장 기간이 있을 수 있다고 명시해요. 방문일 운영 여부를 사전 문의해 주세요.",
+      "tags": [
+        "승마",
+        "사전상담",
+        "강변체험"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "website": "https://blog.naver.com/nhg_riding",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb687b7f-57e8-4981-9626-7d2c0a4b3e7d",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "fb687b7f-57e8-4981-9626-7d2c0a4b3e7d",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb687b7f-57e8-4981-9626-7d2c0a4b3e7d",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/78/3075178_image2_1.jpg",
+          "title": "충북_충주_남한강승마클럽(2)",
+          "alt": "남한강 승마 클럽의 마사 외관",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3075194&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "date-im-tufting-cheongju",
+      "name": "아임터프팅",
+      "region": "충북",
+      "city": "청주시",
+      "address": "충청북도 청주시 흥덕구 흥덕로 141 (운천동)",
+      "summary": "직접 고른 도안을 바탕으로 터프팅 작품을 만들어 보는 청주 공방이에요.",
+      "sourceUrl": "https://skweb.cjsmarttour.kr/home/sub.do?menukey=6013&mode=viewApi&no=724&popupIs=Y",
+      "sourceName": "청주시 스마트관광 청주여기",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 36.6470591,
+      "lng": 127.4748254,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "체험 전 원하는 도안 전달 안내가 있어요. 수업 예약과 가능 시간은 공방에 문의해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "청주시 관광 상세에 무료 주차를 안내해요.",
+      "scheduleNote": "청주시 관광 상세에는 연중무휴로 안내되어 있으나 시각별 운영시간은 확인되지 않았어요.",
+      "tags": [
+        "터프팅",
+        "공방",
+        "실내체험"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "parkingSourceUrl": "https://skweb.cjsmarttour.kr/home/sub.do?menukey=6013&mode=viewApi&no=724&popupIs=Y",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "coordinateSource": {
+        "url": "https://skweb.cjsmarttour.kr/home/sub.do?menukey=6013&mode=viewApi&no=724&popupIs=Y",
+        "method": "official-page-map-link",
+        "checkedAt": "2026-12-15",
+        "note": "청주시 관광 상세의 네이버 길찾기 목적지 elat·elng 값. 출발지인 시청 좌표와 구분했어요.",
+        "mapUrl": "https://map.naver.com/index.nhn?elat=36.6470591&elng=127.4748254&etext=%EC%95%84%EC%9E%84%ED%84%B0%ED%94%84%ED%8C%85&slat=36.6346278&slng=127.4884384&stext=%EC%B2%AD%EC%A3%BC%EC%8B%9C%EC%B2%AD"
+      }
+    },
+    {
+      "id": "date-kangsane-leports-danyang",
+      "name": "강산에 레포츠",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 영춘면 북벽길 51-16",
+      "summary": "단양 영춘면에서 ATV 등 야외 레포츠 프로그램을 운영하는 체험 업체예요. 선택한 종목의 일정과 이용 조건을 미리 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=898e0203-7a5b-4405-bc9c-d231afba54a2",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": 37.08416726729201,
+      "lng": 128.4945830304606,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "공식 관광 자료에 체험 종목이 소개되어 있으나 예약 필수 여부는 확인되지 않았어요. 종목·이용일을 운영자에게 문의해 주세요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 당일 조건은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "공식 관광 안내는09:00~18:00·연중무휴예요. 계절별 종목 운영과 당일 기상 조건은 별도 확인이 필요해요.",
+      "tags": [
+        "ATV",
+        "야외체험",
+        "레포츠"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "website": "http://www.kangsane.co.kr",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=898e0203-7a5b-4405-bc9c-d231afba54a2",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "note": "공식 관광 안내의 대표 위치이며 출입구·주차장과 다를 수 있어요.",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "898e0203-7a5b-4405-bc9c-d231afba54a2",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ]
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=898e0203-7a5b-4405-bc9c-d231afba54a2",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/91/3014091_image2_1.JPG",
+          "title": "강산에레포츠 (6)",
+          "alt": "강산에 레포츠 ATV 체험 접수처 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3014111&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "date-danyang-paravillage",
+      "name": "단양패러마을",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 가곡면 두산길 196-54",
+      "summary": "두산활공장의 이륙장과 접수처에서 시작하는 패러글라이딩 체험 업체예요. 비행은 기상과 현장 판단에 따라 달라져요.",
+      "sourceUrl": "https://paravillage.com/map/",
+      "sourceName": "단양패러마을 운영자",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "운영자는 네이버·전화·카카오 예약 방법을 안내해요. 예약하더라도 당일 기상에 따라 비행이 취소될 수 있어요.",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "09:00~일몰, 연중 운영으로 안내하되 강풍·안개 등 비행 조건에 따라 운영이 제한돼요.",
+      "tags": [
+        "패러글라이딩",
+        "사전예약",
+        "기상확인"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "website": "https://paravillage.com/",
+      "verificationSources": [
+        "https://paravillage.com/faq/",
+        "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=e8db9a60-84ae-4363-ba4b-1bedbfcaff04"
+      ]
+    },
+    {
+      "id": "date-mancheonha-observatory-danyang",
+      "name": "만천하스카이워크 전망대",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 적성면 옷바위길 10",
+      "summary": "남한강과 단양 일대를 내려다보는 전망대예요. 이 안내는 전망대 방문이며 짚와이어·알파인코스터 등 개별 체험은 포함하지 않아요.",
+      "sourceUrl": "https://skywalk.dytc.or.kr/mancheonha/98",
+      "sourceName": "단양관광공사 만천하스카이워크",
+      "sourceCheckedAt": "2026-12-15",
+      "status": "active",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "전망대는 셔틀버스로 이동하도록 안내해요. 개별 체험시설의 정기휴장과 정비 일정은 전망대 운영과 달라요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "동절기09:00~17:00, 현장발권09:00~16:00. 하절기09:00~18:00, 현장발권09:00~17:00. 비·눈·안개 등 기상에 따라 제한될 수 있어요.",
+      "tags": [
+        "전망대",
+        "스카이워크",
+        "강조망"
+      ],
+      "transitAccess": [],
+      "category": "unique",
+      "website": "https://skywalk.dytc.or.kr/",
+      "verificationSources": [
+        "https://skywalk.dytc.or.kr/mancheonha/117?action=read&action-value=1be366b768833147f4acbcf52c802f6b&page=1"
+      ]
+    },
+    {
+      "id": "date-pohang-space-walk",
+      "name": "포항 스페이스워크",
+      "region": "경북",
+      "city": "포항시",
+      "address": "경북 포항시 북구 두호동 산8",
+      "lat": 36.0677158387722,
+      "lng": 129.393047439315,
+      "summary": "환호공원의 철제 조형물 위 보행 구간을 오르며 포항 바다와 도시를 바라보는 야외 체험 시설이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "walk-in",
+      "bookingNote": "예약 없이 현장에서 이용하며 대기할 수 있어요. 키 110cm 이하는 이용할 수 없어요.",
+      "priceNote": "입장료는 무료예요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "포항시 안내의 미술관 주차장(환호동 369-2) 또는 공원 대형주차장(환호동 323-3)에서 걸어서 이동해요.",
+      "scheduleNote": "11~3월 평일 10:00~17:00·주말과 공휴일 10:00~18:00, 4~10월 평일 10:00~20:00·주말과 공휴일 10:00~21:00. 매월 첫 월요일 휴무(공휴일이면 다음날). 우천 또는 초속 8m 이상 강풍 때 출입이 통제돼요.",
+      "sourceUrl": "https://www1.pohang.go.kr/dept/contents.do?mid=0603050000",
+      "sourceName": "포항시",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://www1.pohang.go.kr/dept/contents.do?mid=0603050000",
+      "verificationSources": [
+        "https://www1.pohang.go.kr/dept/contents.do?mid=0603050000",
+        "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?menu_idx=104&tour_info_idx=747"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전망",
+        "야외체험",
+        "조형물"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?menu_idx=104&tour_info_idx=747",
+        "method": "official-map",
+        "checkedAt": "2026-12-15",
+        "note": "포항시 관광 상세 HTML의 tour_info_idx 747, name 포항 스페이스워크 마커에 lat 36.0677158387722, lng 129.393047439315가 명시돼요."
+      },
+      "parkingSourceUrl": "https://www1.pohang.go.kr/dept/contents.do?mid=0603050000",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?menu_idx=104&tour_info_idx=747",
+      "closedDates": [
+        "2027-01-04"
+      ]
+    },
+    {
+      "id": "date-unique-e2c67db6",
+      "name": "문경오미자테마터널",
+      "region": "경북",
+      "city": "문경시",
+      "address": "경상북도 문경시 마성면 문경대로 1356-1",
+      "lat": 36.6607,
+      "lng": 128.1288,
+      "summary": "옛 철도 터널 안에서 오미자를 주제로 한 전시와 조명 공간을 둘러보는 실내 관람 장소예요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능",
+      "scheduleNote": "11~2월 10:00~18:00(입장 마감 17:00). 3~10월 평일 09:30~18:00(입장 마감 17:00), 주말·공휴일 09:30~19:00(입장 마감 18:00). 매주 월요일 휴무.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e2c67db6-d500-448d-a42a-426011d637cb",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "http://www.omijatt.com/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e2c67db6-d500-448d-a42a-426011d637cb"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "터널",
+        "전시",
+        "실내"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e2c67db6-d500-448d-a42a-426011d637cb",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "e2c67db6-d500-448d-a42a-426011d637cb",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e2c67db6-d500-448d-a42a-426011d637cb",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e2c67db6-d500-448d-a42a-426011d637cb",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/55/2990955_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/55/2990955_image2_1.jpg",
+          "title": "문경오미자테마터널 (4)",
+          "alt": "문경오미자테마터널 내부의 전시 보행 공간",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2727507&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "date-unique-98b6c444",
+      "name": "포항시립미술관",
+      "region": "경북",
+      "city": "포항시",
+      "address": "경상북도 포항시 북구 환호공원길 10 (환호동)",
+      "lat": 36.06627642187426,
+      "lng": 129.3910762723782,
+      "summary": "환호공원 안에서 미술 작품과 조각을 둘러보는 공립 미술관이에요. 전시 구성은 방문 시기에 따라 달라져요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능 요금(무료)",
+      "scheduleNote": "11~3월 10:00~18:00, 4~10월 10:00~19:00. 월요일·1월 1일·설·추석 연휴 휴관하며 월요일이 공휴일이면 정상 개관으로 안내돼요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=98b6c444-efaf-46fb-823d-37d9211f70a9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://poma.pohang.go.kr/poma/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=98b6c444-efaf-46fb-823d-37d9211f70a9"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "미술관",
+        "전시",
+        "조각"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=98b6c444-efaf-46fb-823d-37d9211f70a9",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "98b6c444-efaf-46fb-823d-37d9211f70a9",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=98b6c444-efaf-46fb-823d-37d9211f70a9",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=98b6c444-efaf-46fb-823d-37d9211f70a9",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/43/3413943_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/43/3413943_image2_1.jpg",
+          "title": "포항_포항시립미술관 (5)",
+          "alt": "포항시립미술관 외벽과 수변 조각",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2406280&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/4078982_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/82/4078982_image2_1.jpg",
+          "title": "경북_포항_포항시립미술관_외부_2.jpg",
+          "alt": "포항시립미술관 야외의 조각과 녹지",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2406280&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-406698b0",
+      "name": "신풍미술관",
+      "region": "경북",
+      "city": "예천군",
+      "address": "경상북도 예천군 지보면 신풍1리길 50",
+      "lat": 36.540118538570624,
+      "lng": 128.43678297537616,
+      "summary": "예천의 농촌 마을에서 미술 전시와 지역 문화를 만나는 사립 미술관이에요. 전시와 체험은 운영자 공지를 확인해 주세요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "운영자 관람 안내의 성인(만 19세 이상) 요금은 5,000원이에요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능 / 주차요금: 무료",
+      "scheduleNote": "화~토요일 10:00~17:00(점심시간 13:00~14:00). 일·월요일, 신정·설·추석 휴관. 임시휴관은 홈페이지 공지를 확인해 주세요.",
+      "sourceUrl": "http://www.sinpungartm.org/home/info02.php",
+      "sourceName": "신풍미술관",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "http://www.sinpungartm.org/home/index.php",
+      "verificationSources": [
+        "http://www.sinpungartm.org/home/info02.php",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=406698b0-809d-444d-9d83-676b029f6c3b",
+        "http://www.sinpungartm.org/home/notice.php?mode=read&mod_gno=152",
+        "http://www.sinpungartm.org/home/notice.php?mode=read&mod_gno=153",
+        "http://www.sinpungartm.org/images/DATA/nd_20240411154802/%EC%86%8C%EA%B0%9C3.png"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "미술관",
+        "전시",
+        "농촌"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=406698b0-809d-444d-9d83-676b029f6c3b",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "406698b0-809d-444d-9d83-676b029f6c3b",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=406698b0-809d-444d-9d83-676b029f6c3b",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "http://www.sinpungartm.org/home/info02.php",
+      "closedWeekdays": [
+        {
+          "day": 0,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-5a076654",
+      "name": "이순신대교홍보관",
+      "region": "전남",
+      "city": "여수시",
+      "address": "전남광주통합특별시 여수시 묘도7길 110 (묘도동)",
+      "lat": 34.88920399371538,
+      "lng": 127.7046765600503,
+      "summary": "이순신대교의 건설 이야기를 보고 전망 공간에서 대교와 광양만을 바라보는 홍보관이에요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "관람료는 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보의 주차 안내: 가능 / 주차요금: 무료",
+      "scheduleNote": "11~2월 09:00~17:30, 3~10월 09:00~17:50. 휴게시간 11:50~13:00. 법정공휴일과 설·추석 연휴 휴관.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-15",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=198ea934-6272-421f-8b5a-d23ea676ce5f"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전시",
+        "대교전망",
+        "홍보관"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-15",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "5a076654-1ede-4074-956c-469228fd6b6a",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+      "parkingSourceCheckedAt": "2026-12-15",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a076654-1ede-4074-956c-469228fd6b6a",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/02/3587402_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/02/3587402_image2_1.jpg",
+          "title": "여수_이순신대교홍보관 (3)",
+          "alt": "이순신대교홍보관의 실내 안내 공간",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778041&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/01/3587401_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/01/3587401_image2_1.jpg",
+          "title": "여수_이순신대교홍보관 (2)",
+          "alt": "이순신대교홍보관에서 바라보는 대교와 바다",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2778041&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-15"
+        }
+      ]
     }
   ]
 }
