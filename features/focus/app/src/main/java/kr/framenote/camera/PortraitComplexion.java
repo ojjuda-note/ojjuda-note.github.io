@@ -87,7 +87,13 @@ final class PortraitComplexion {
             }
             base[k]=0xff000000|(r/total<<16)|(g/total<<8)|b/total;
         }
-        int[] output=new int[box.width()];
+        // Reuse the small guide after sampling. Smooth only the proposed
+        // lighting correction, never the original luminance or skin texture.
+        contourMap(base,guide,w,h,cheekLight,left,right);
+        // Delay each automatic row until we can compare it to the next
+        // proposal. Never use a corrected neighbour to decide another cut.
+        int[] output=new int[box.width()],pending=new int[box.width()];
+        byte[] cuts=new byte[box.width()],pendingCuts=new byte[box.width()];
         int near=Math.max(1,Math.min(5,Math.round(Math.min(fw,fh)*.006f)));
         // Keep original rows on both sides of a crease. Reading the previous
         // row back from the bitmap would compare against already lifted skin.
@@ -102,11 +108,11 @@ final class PortraitComplexion {
             if(below!=null)image.getPixels(below,0,row.length,box.left,box.top+y+near,row.length,1);
             // roundOut covers the guide, but the outermost pixel centres
             // can still lie beyond the detected face.
-            if(box.top+y+.5f<bounds.top||box.top+y+.5f>=bounds.bottom)continue;
+            boolean inside=box.top+y+.5f>=bounds.top&&box.top+y+.5f<bounds.bottom;
             System.arraycopy(row,0,output,0,row.length);
             float gy=Math.max(0,Math.min(h-1,(y+.5f)*h/box.height()-.5f));
             int y0=(int)gy,y1=Math.min(h-1,y0+1);float ty=gy-y0;
-            for(int x=0;x<row.length;x++){
+            for(int x=0;inside&&x<row.length;x++){
                 if(box.left+x+.5f<bounds.left||box.left+x+.5f>=bounds.right)continue;
                 float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
@@ -129,30 +135,100 @@ final class PortraitComplexion {
                 // so adjacent pores receive the same illumination and keep their contrast.
                 float blend=.26f*(1-smooth(9,27,difference));
                 float lift=fill*smooth(24,76,mean)*(1-smooth(183,242,mean))*(1-smooth(28,58,difference));
-                // Keep the gentle modelling of lit and shaded skin. Bound the adjustment
-                // and taper it at strong edges so eyelashes and point highlights gain no halo.
-                float relief = Math.max(-4f,Math.min(4f,(lum - mean)*.24f))
-                        * smooth(4f,9f,difference) * (1-smooth(14f,30f,difference));
-                float toneOffset = mean - cheekLight;
-                float contour = Math.max(-5f,Math.min(3f,toneOffset*.14f)) * smooth(5f,15f,Math.abs(toneOffset));
-                lift = Math.max(0,lift + contour) + relief;
+                float contour=interpolate(guide[y0*w+x0],guide[y0*w+x1],
+                        guide[y1*w+x0],guide[y1*w+x1],tx,ty)/256f;
+                lift=Math.max(0,lift+contour);
                 int adjusted=p&0xff000000;
+                boolean fullLift=true;
                 for(int shift=0;shift<=16;shift+=8){
                     int value=p>>shift&255;
                     float nearby=interpolate(a>>shift&255,b>>shift&255,c>>shift&255,d>>shift&255,tx,ty);
                     float chromaCorrection = (nearby - mean) - (value - lum);
-                    int channel=Math.round(value+weight*(blend*chromaCorrection+lift*Math.min(1,(255-value)/35f)));
+                    float headroom=Math.min(1,(255-value)/35f);
+                    int channel=Math.round(value+weight*(blend*chromaCorrection+lift*headroom));
+                    if(headroom<1||channel<=0||channel>=255)fullLift=false;
                     adjusted|=Math.max(0,Math.min(255,channel))<<shift;
+                }
+                // Chroma rounding must not create a one-level speckle in a
+                // constant light field. Keep channel roll-off near clipping.
+                if(fullLift){
+                    int correction=lum+Math.round(weight*lift)-Portrait.luminance(adjusted);
+                    if(Math.abs(correction)==1)adjusted+=correction*0x010101;
                 }
                 if(useSkinColor){
                     FaceDetailExtras.Swatch nearest=leftMatch>=rightMatch?leftSample:rightSample;
                     adjusted=FaceDetailExtras.skinColor(adjusted,nearest,tone,warmth,weight);
                 }
-                changed|=p!=adjusted;output[x]=adjusted;
+                output[x]=adjusted;
             }
-            image.setPixels(output,0,row.length,box.left,box.top+y,row.length,1);
+            int[] previous=y==0?null:rows[(y-1)%rows.length];
+            if(!useSkinColor){
+                for(int x=0;x<row.length;x++){
+                    if(x>0)protectOrder(row[x-1],row[x],output[x-1],output[x],cuts,x-1,cuts,x);
+                    if(previous!=null)protectOrder(previous[x],row[x],pending[x],output[x],pendingCuts,x,cuts,x);
+                }
+            }
+            if(previous!=null)changed|=writeRow(image,box,y-1,previous,pending,pendingCuts);
+            int[] swap=output;output=pending;pending=swap;
+            byte[] next=cuts;cuts=pendingCuts;pendingCuts=next;
         }
+        int last=box.height()-1;
+        changed|=writeRow(image,box,last,rows[last%rows.length],pending,pendingCuts);
         return changed;
+    }
+
+    // Only trim the darker side when the fill would reverse a faint
+    // edge. A tie against a darker neighbour vetoes trimming, so that
+    // correcting one edge cannot invert another. -1 means veto.
+    private static void protectOrder(int a,int b,int fa,int fb,byte[] ac,int ai,byte[] bc,int bi){
+        if(a==fa&&b==fb)return;
+        int la=Portrait.luminance(a),lb=Portrait.luminance(b);
+        if(la==lb)return;
+        int ra=Portrait.luminance(fa),rb=Portrait.luminance(fb);
+        if(la<lb){
+            if(ra==rb)bc[bi]=-1;
+            if(ra>rb&&ra>la&&ac[ai]==0)ac[ai]=1;
+        }else{
+            if(rb==ra)ac[ai]=-1;
+            if(rb>ra&&rb>lb&&bc[bi]==0)bc[bi]=1;
+        }
+    }
+
+    private static boolean writeRow(Bitmap image,Rect box,int y,int[] source,int[] out,byte[] cuts){
+        boolean changed=false;
+        for(int x=0;x<out.length;x++){
+            int c=out[x];
+            if(cuts[x]>0&&(c>>16&255)>0&&(c>>8&255)>0&&(c&255)>0)out[x]-=0x010101;
+            cuts[x]=0;
+            changed|=source[x]!=out[x];
+        }
+        if(changed)image.setPixels(out,0,out.length,box.left,box.top+y,out.length,1);
+        return changed;
+    }
+
+    // Broad shadows shape the face. Pixel residuals also contain pores and
+    // compression noise, so do not add them back as sharpening. The bounded
+    // correction is stored in 1/256 levels on the at-most-128px guide.
+    private static void contourMap(int[] base,int[] map,int w,int h,float cheekLight,int left,int right){
+        for(int k=0;k<base.length;k++){
+            int light=Portrait.luminance(base[k]);
+            float offset=light-cheekLight;
+            float skin=Math.max(match(base[k],left,light),match(base[k],right,light));
+            float contour=Math.max(-5f,Math.min(3f,offset*.14f))*smooth(5f,15f,Math.abs(offset));
+            map[k]=Math.round(contour*skin*256);
+        }
+        int[] prefix=new int[Math.max(w,h)+1];
+        for(int y=0;y<h;y++)averageLine(map,y*w,1,w,prefix);
+        for(int x=0;x<w;x++)averageLine(map,x,w,h,prefix);
+    }
+
+    private static void averageLine(int[] map,int start,int stride,int size,int[] prefix){
+        // Nine cells span both sides of a four-cell block on the guide.
+        for(int i=0;i<size;i++)prefix[i+1]=prefix[i]+map[start+i*stride];
+        for(int i=0;i<size;i++){
+            int first=Math.max(0,i-4),end=Math.min(size,i+5);
+            map[start+i*stride]=(prefix[end]-prefix[first])/(end-first);
+        }
     }
 
     private static float interpolate(int a,int b,int c,int d,float tx,float ty){

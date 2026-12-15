@@ -80,4 +80,84 @@ public class PortraitComplexionTest {
             }
         }finally{mask.recycle();photo.recycle();}
     }
+
+    private static void checkTexture(int size,int period,int amplitude,boolean measured){
+        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            b.eraseColor(SKIN);
+            int c=size/2;
+            // Small alternating neutral steps on a uniform cheek. Neither
+            // local texture nor a codec block should gain an extra outline.
+            int radius=size/10;
+            for(int y=c-radius;y<c+radius;y++)for(int x=c-radius;x<c+radius;x++){
+                int sign=((x/period+y/period)&1)==0?1:-1;
+                b.setPixel(x,y,SKIN+sign*amplitude*0x010101);
+            }
+            PointF left=measured?new PointF(.29f*size,.64f*size):null;
+            PointF right=measured?new PointF(.71f*size,.64f*size):null;
+            assertTrue(PortraitComplexion.apply(b,new RectF(0,0,size,size),left,right,0,1,1));
+            int low=255,high=0;
+            for(int y=c-radius/2;y<c+radius/2;y++)for(int x=c-radius/2;x<c+radius/2;x++){
+                int value=Portrait.luminance(b.getPixel(x,y));
+                low=Math.min(low,value);
+                high=Math.max(high,value);
+            }
+            assertTrue("face still receives fill",low>Portrait.luminance(SKIN)-amplitude);
+            assertEquals("texture range at "+size+" with blocks of "+period,2*amplitude,high-low,1);
+        }finally{b.recycle();}
+    }
+
+    @Test public void fineTextureDoesNotGainSharpeningAfterGuideReduction(){
+        for(boolean measured:new boolean[]{false,true})
+            for(int size:new int[]{256,512})checkTexture(size,1,9,measured);
+    }
+
+    @Test public void smallBlockStepsStaySeparateFromBroadShading(){
+        for(boolean measured:new boolean[]{false,true})
+            for(int period:new int[]{2,4,8})checkTexture(256,period,8,measured);
+    }
+
+    @Test public void broadLightAndShadeStillModelTheFace(){
+        Bitmap b=Bitmap.createBitmap(128,128,Bitmap.Config.ARGB_8888);
+        try{
+            b.eraseColor(SKIN);
+            for(int y=40;y<88;y++)for(int x=32;x<96;x++)
+                b.setPixel(x,y,SKIN+(x<64?-20:20)*0x010101);
+            assertTrue(PortraitComplexion.apply(b,new RectF(0,0,128,128),null,null,0,1,1));
+            int shadow=Portrait.luminance(b.getPixel(48,64)),light=Portrait.luminance(b.getPixel(80,64));
+            assertTrue(shadow>Portrait.luminance(SKIN)-20);
+            assertTrue(light-shadow>40 && light-shadow<=48);
+        }finally{b.recycle();}
+    }
+
+    @Test public void chromaRoundingDoesNotAddGrainToFlatLight(){
+        Bitmap b=Bitmap.createBitmap(96,96,Bitmap.Config.ARGB_8888);
+        try{
+            for(int tint:new int[]{Color.rgb(172,129,101),Color.rgb(174,126,111),
+                    Color.rgb(176,126,106),Color.rgb(179,125,107)}){
+                assertEquals(Portrait.luminance(SKIN),Portrait.luminance(tint));
+                b.eraseColor(SKIN);
+                for(int y=36;y<60;y++)for(int x=36;x<60;x++)
+                    if(((x+y)&1)==0)b.setPixel(x,y,tint);
+                assertTrue(PortraitComplexion.apply(b,new RectF(0,0,96,96),null,null,0,1,1));
+                assertEquals(Portrait.luminance(b.getPixel(48,48)),Portrait.luminance(b.getPixel(49,48)));
+            }
+        }finally{b.recycle();}
+    }
+
+    @Test public void faintColorEdgesDoNotReverseAcrossRowsOrColumns(){
+        Bitmap b=Bitmap.createBitmap(96,96,Bitmap.Config.ARGB_8888);
+        try{
+            int dark=Color.rgb(154,133,107),light=Color.rgb(153,135,107);
+            assertEquals(1,Portrait.luminance(light)-Portrait.luminance(dark));
+            for(int[] step:new int[][]{{0,1},{1,0},{0,-1},{-1,0}}){
+                b.eraseColor(SKIN);
+                int x=48+step[0],y=48+step[1];
+                b.setPixel(48,48,dark);
+                b.setPixel(x,y,light);
+                assertTrue(PortraitComplexion.apply(b,new RectF(0,0,96,96),null,null,0,1,1));
+                assertTrue(Portrait.luminance(b.getPixel(48,48))<=Portrait.luminance(b.getPixel(x,y)));
+            }
+        }finally{b.recycle();}
+    }
 }
