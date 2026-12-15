@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-16",
   "sourceName": "대전광역시 대전의 맛 3대·30년 인증 전통업소",
   "sourceUrl": "https://www.daejeon.go.kr/fod/fodTraditionList.do?menuSeq=165",
   "completeRegionalCollection": false,
@@ -711,6 +711,19 @@
         "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=190242",
         "method": "published-official-tourism-coordinate-exact-name-address",
         "checkedAt": "2026-12-14"
+      }
+    },
+    {
+      "id": "local-daejeon-c1491db519a4",
+      "expectedName": "대선칼국수",
+      "expectedAddress": "대전 서구 둔산중로40번길 28 오성빌딩 2층",
+      "lat": 36.3499543296589,
+      "lng": 127.388285279024,
+      "coordinateSource": {
+        "name": "한국관광공사 VISITKOREA 공식 식당 상세·지도",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=190303",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
       }
     }
   ]

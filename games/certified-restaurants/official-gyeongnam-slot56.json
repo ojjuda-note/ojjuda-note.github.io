@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-08",
+  "updatedAt": "2026-12-16",
   "cycle": 1,
   "slot": 56,
   "sourceName": "한국관광공사 열린관광 · 대한민국 구석구석 디지털 관광주민증",
@@ -8,9 +8,31 @@
     "https://access.visitkorea.or.kr/food/detail.do?cotId=a648c248-31bb-4091-9823-cd63df64278d",
     "https://access.visitkorea.or.kr/food/detail.do?cotId=4c96d066-38d3-47c9-9bbf-5b4c93c38cce",
     "https://access.visitkorea.or.kr/food/detail.do?cotId=0315b0f6-1192-487f-8452-d194f064ed0f",
-    "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=cdb5d60f-180d-11ef-b16c-0242ac130002"
+    "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=cdb5d60f-180d-11ef-b16c-0242ac130002",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd48e09a-f9ea-4b1f-ae52-685d9c75fea4",
+    "https://festival.ttpk.co.kr/places/4102940",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c10cf12-4e3e-405d-9f5a-cc17c3a95a97",
+    "https://koreamate.co.kr/place/2853854",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5b20b3d5-882f-461e-b537-1b45aef6eef9",
+    "https://info.koreacharts.com/tour/2853831/contents.html",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=150533f5-833b-4e09-876f-fe581eba74d8",
+    "https://festival.ttpk.co.kr/places/2842124",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=42bc59e2-a54e-452c-83ea-8c1ccd2d1e2a",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=84a9e6b4-9dc7-4910-8ad4-14c3f71944b6",
+    "https://koreamate.co.kr/place/2875915",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ad546aae-43b4-4574-b2c7-ea8bb61e2c85",
+    "https://koreamate.co.kr/place/2875893",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=080b526d-e78c-480f-aabb-2a78bcda9e4c",
+    "https://www.diningcode.com/profile.php?rid=9abnsHFVNRX6",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bfc7210b-cbb8-4361-ba28-02526d4e4502",
+    "https://www.diningcode.com/profile.php?rid=fJ94VnWzetgM",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6ef6d448-56b0-481a-9218-c73f09b09a66",
+    "https://info.koreacharts.com/tour/2747743/contents.html",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aa6047ce-8fb2-484a-8d49-877fea18cb12",
+    "https://www.diningcode.com/profile.php?rid=mOqmR1BC02AD",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=4eac5bec-062f-4ac9-b79c-c18c2f1574a7"
   ],
-  "sourceScope": "경남 공식 공개 관광 음식점 소개 4곳과 관광주민증 제휴업소 1곳만 개별 확인; 경남 전체 식당/블루리본 전수 검증 아님.",
+  "sourceScope": "경남 공식 공개 관광 음식점 소개 4곳과 관광주민증 제휴업소 1곳만 개별 확인; 경남 전체 식당/블루리본 전수 검증 아님.; 2026-12-16 2순환 56회차 창녕군·함안군 한국관광공사 음식점 소개 대조.",
   "completeRegionalCollection": false,
   "currentOperatingStatusChecked": false,
   "coordinatePolicy": "상호·지점·현재 주소에 직접 귀속된 공개 수치좌표가 없으므로 null 유지. 일반 주소 지오코딩 금지.",
@@ -22,8 +44,8 @@
       "region": "경남",
       "district": "함안군",
       "address": "경상남도 함안군 산인면 모곡5길 19-59",
-      "lat": null,
-      "lng": null,
+      "lat": 35.2744039979,
+      "lng": 128.4684240122,
       "menu": [
         "빵",
         "커피"
@@ -43,7 +65,13 @@
         }
       ],
       "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=8f9eaa35-4c8e-4e4c-a818-6da317624350",
-      "addressSourceCheckedAt": "2026-11-08"
+      "addressSourceCheckedAt": "2026-11-08",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2843866&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
     },
     {
       "id": "local-gyeongnam-slot56-uiryeong-geumo-hanwoo",
@@ -162,6 +190,414 @@
       ],
       "addressSourceUrl": "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=cdb5d60f-180d-11ef-b16c-0242ac130002",
       "addressSourceCheckedAt": "2026-11-08"
+    },
+    {
+      "id": "local-gyeongnam-c2s56-daejeop",
+      "name": "대접방앗간",
+      "category": "디저트",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 이방면 이방로 637",
+      "lat": 35.5769456327,
+      "lng": 128.3875990634,
+      "menu": [
+        "깨깨깨비엔나커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fd48e09a-f9ea-4b1f-ae52-685d9c75fea4",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4102940&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=4102940&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-daejung",
+      "name": "대중분식당",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 창녕읍 창녕대로 27",
+      "lat": 35.5411635979,
+      "lng": 128.4915266829,
+      "menu": [
+        "메밀막국수"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1c10cf12-4e3e-405d-9f5a-cc17c3a95a97",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2853854&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2853854&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-samo",
+      "name": "삼오식당 창녕본점",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 창녕읍 창녕시장길 90",
+      "lat": 35.5413631113,
+      "lng": 128.4973588354,
+      "menu": [
+        "수구레국밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5b20b3d5-882f-461e-b537-1b45aef6eef9",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2853831&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2853831&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-osi",
+      "name": "오시우연",
+      "category": "디저트",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 영산면 연지길 26-6",
+      "lat": 35.4554028885,
+      "lng": 128.5280709209,
+      "menu": [
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=150533f5-833b-4e09-876f-fe581eba74d8",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2842124&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2842124&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-mulmangcho",
+      "name": "물망초횟집",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 남지강변길 112",
+      "lat": 35.3861001292,
+      "lng": 128.478297192,
+      "menu": [
+        "모둠회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=42bc59e2-a54e-452c-83ea-8c1ccd2d1e2a",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2842102&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2842102&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-yangban",
+      "name": "양반청국장",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 창녕읍 화왕산로 64",
+      "lat": 35.540272205,
+      "lng": 128.5062148598,
+      "menu": [
+        "청국장비빔밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=84a9e6b4-9dc7-4910-8ad4-14c3f71944b6",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2875915&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2875915&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-songi",
+      "name": "송이네밥상",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 원앙로 116",
+      "lat": 35.4412070845,
+      "lng": 128.5843337908,
+      "menu": [
+        "한정식"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ad546aae-43b4-4574-b2c7-ea8bb61e2c85",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2875893&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2875893&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-tteun",
+      "name": "뜬",
+      "category": "디저트",
+      "region": "경남",
+      "district": "함안군",
+      "address": "경상남도 함안군 법수면 부남1길 24-15",
+      "lat": 35.3162033979,
+      "lng": 128.3904485509,
+      "menu": [
+        "빵"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=080b526d-e78c-480f-aabb-2a78bcda9e4c",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2841715&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2841715&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-mujin",
+      "name": "무진",
+      "category": "디저트",
+      "region": "경남",
+      "district": "함안군",
+      "address": "경상남도 함안군 함안면 함안대로 257",
+      "lat": 35.2549095891,
+      "lng": 128.4233140944,
+      "menu": [
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bfc7210b-cbb8-4361-ba28-02526d4e4502",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2841757&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2841757&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-kwae",
+      "name": "쾌지나칭칭",
+      "category": "한식",
+      "region": "경남",
+      "district": "함안군",
+      "address": "경상남도 함안군 가야읍 새터길 168-2",
+      "lat": 35.2946843579,
+      "lng": 128.3917216979,
+      "menu": [
+        "왕돼지갈비"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6ef6d448-56b0-481a-9218-c73f09b09a66",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2747743&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2747743&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-coffee-pine",
+      "name": "커피와소나무",
+      "category": "디저트",
+      "region": "경남",
+      "district": "함안군",
+      "address": "경상남도 함안군 가야읍 광정로 145",
+      "lat": 35.2560307867,
+      "lng": 128.4098310829,
+      "menu": [
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=aa6047ce-8fb2-484a-8d49-877fea18cb12",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2843613&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2843613&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-gyeongnam-c2s56-doriwon",
+      "name": "도리원",
+      "category": "한식",
+      "region": "경남",
+      "district": "창녕군",
+      "address": "경상남도 창녕군 영산면 온천로 103-25",
+      "lat": 35.446266345,
+      "lng": 128.5389092943,
+      "menu": [
+        "삼겹살"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=4eac5bec-062f-4ac9-b79c-c18c2f1574a7",
+          "sourceName": "한국관광공사 대한민국 구석구석 / 열린관광",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 선정연도·현재 영업·다른 가이드 수상 여부는 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=134557&langDiv=KOR",
+      "addressSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "name": "한국관광공사 관광콘텐츠랩",
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=134557&langDiv=KOR",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
     }
   ]
 }
