@@ -57,7 +57,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   const dom=new JSDOM(html,{url:'https://example.test/games/yut/',runScripts:'outside-only'});
   const {window:w}=dom, doc=w.document, frames=new Map();
   const prefs={matches:false,addEventListener(){}};
-  for(const [key,val] of Object.entries({window:w,document:doc,location:w.location,history:w.history,matchMedia:()=>prefs})){
+  for(const [key,val] of Object.entries({window:w,document:doc,location:w.location,history:w.history,localStorage:w.localStorage,matchMedia:()=>prefs})){
     Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:val});
   }
   let fid=0;
@@ -81,13 +81,17 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
     // resetLocal awaits the guest access check before mounting the new board.
     await until(()=>!layer.hidden);
     assert.equal(layer.hidden,false);
-    assert.equal(first().textContent,'선 정하기');
-    assert.equal(first().disabled,false);
-    assert.equal(layer.classList.contains('resolved'),false);
-    first().click();
+    assert.equal(first().textContent,'항아리를 골라 주세요');
     assert.equal(first().disabled,true);
+    assert.equal(layer.classList.contains('resolved'),false);
+    const jars=[...layer.querySelectorAll('button[data-jar]')];
+    assert.ok(jars.length>=2);assert.ok(jars.every(jar=>!jar.disabled));
+    assert.equal(layer.querySelector('.is-first'),null);
+    jars[0].click();
+    assert.equal(first().disabled,true);
+    assert.ok(jars.every(jar=>jar.disabled));
     await until(()=>layer.classList.contains('resolved'),260);
-    assert.match(text('first-seat-heading'),/1번 산호 팀부터 시작/);
+    assert.match(text('first-seat-heading'),/산호 팀 선공!/);
     assert.equal(layer.hidden,false);
     assert.equal(first().textContent,'시작하기');
     assert.equal(first().disabled,false);
@@ -108,6 +112,11 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   const selectValue=(id,value)=>{
     const el=doc.getElementById(id);el.value=String(value);el.dispatchEvent(new w.Event('change'));
   };
+  const animalPicker=seat=>doc.querySelector('[aria-label="'+(seat+1)+'번 캐릭터 고르기"]').closest('.character-picker');
+  const selectAnimal=(seat,animal)=>{
+    const picker=animalPicker(seat);picker.querySelector('summary').click();
+    picker.querySelector('[data-character-choice="'+animal+'"]').click();
+  };
   const entryButton=name=>[...doc.querySelectorAll('#entry-controls button')].find(b=>b.textContent===name);
   assert.equal(doc.body.dataset.mpEntry,'true');assert.ok(doc.getElementById('tabletop').hidden);
   assert.equal(entryButton('컴퓨터 대전').getAttribute('aria-pressed'),'true');
@@ -116,11 +125,15 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   entryButton('같은 기기').click();assert.equal(doc.getElementById('public-room-host').hidden,true);
   const recordNote=doc.querySelector('#entry-controls .ge-copy');
   assert.equal(recordNote.hidden,false);
-  assert.match(recordNote.textContent,/첫 번째 팀\(산호 팀\).*내 월간 연승/);
+  assert.match(recordNote.textContent,/첫 번째 참가자가 속한 팀의 승패.*내 월간 연승/);
   assert.equal(doc.getElementById('game-mode').value,'island');
+  const theme=doc.querySelector('#entry-controls .theme-picker');theme.querySelector('summary').click();
+  assert.equal(theme.querySelectorAll('[data-theme-choice]').length,6);
+  theme.querySelector('[data-theme-choice="forest"]').click();
   selectValue('team-count',8);assert.equal(doc.getElementById('team-pieces-7').value,'4');
   selectValue('team-count',2);entryButton('컴퓨터 대전').click();assert.equal(recordNote.hidden,true);drawFirstSeat();entryButton('게임 시작하기').click();await firstSeatReady();
   assert.equal(doc.body.dataset.mpEntry,'false');assert.equal(doc.getElementById('tabletop').hidden,false);
+  assert.equal(doc.getElementById('board').dataset.boardTheme,'forest');
   assert.equal(doc.getElementById('entry-controls').childElementCount,0);
   const bonus=doc.getElementById('bonus-roll'),chips=doc.getElementById('result-picker');
   const chip=value=>chips.querySelectorAll('button')[value];
@@ -220,6 +233,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   t.mock.method(Math,'random',()=>.99);drawFirstSeat();resultButton('다시 한 판').click();await firstSeatReady();await until(()=>!doc.querySelector('.game-result-card'));
   assert.equal(doc.querySelector('dialog').open,false);
   assert.equal(text('goals'),'골인 0/4');
+  assert.equal(doc.getElementById('board').dataset.boardTheme,'forest');
   assert.equal(reserve.querySelectorAll('button').length,4);
   assert.equal(first().textContent,'윷 던지기');
   doc.getElementById('settings').click();
@@ -248,11 +262,12 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   doc.getElementById('board').dispatchEvent(new w.MouseEvent('click',{clientX:x,clientY:y,bubbles:true}));
   assert.equal(first().textContent,'컴퓨터 차례');
   doc.getElementById('settings').click();dialogButton('놀이 방법').click();
-  assert.equal(doc.querySelectorAll('#dialog-body ol li').length,2);
+  assert.equal(doc.querySelectorAll('#dialog-body ol li').length,3);
+  assert.match(doc.querySelector('#dialog-body ol li').textContent,/항아리를 골라 선공/);
   assert.equal(doc.querySelector('#dialog-body details').open,false);
   assert.ok(dialogButton('이번 판 특수 칸 보기'));
   doc.getElementById('close').click();doc.getElementById('settings').click();
-  const options=doc.querySelector('#dialog-body details');assert.equal(options.open,false);
+  const options=doc.querySelector('#dialog-body .game-details');assert.equal(options.open,false);
   const participantCount=doc.getElementById('team-count');
   assert.equal(participantCount.closest('details'),null);
   assert.deepEqual([...participantCount.options].map(o=>Number(o.value)),[2,3,4,5,6,7,8]);
@@ -260,7 +275,7 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   selectValue('team-count',8);assert.equal(doc.getElementById('game-mode').value,'island');
   const animals=new Set();
   for(let t=0;t<8;t++){
-    animals.add(doc.getElementById('team-animal-'+t).value);
+    animals.add(animalPicker(t).querySelector('summary strong').textContent);
     assert.equal(doc.getElementById('team-pieces-'+t).value,'4');
     assert.deepEqual([...doc.getElementById('team-pieces-'+t).options].map(o=>o.value),['2','3','4']);
   }
@@ -339,11 +354,14 @@ test('the arcade entrance, piece controls, winning move and rematch work togethe
   [...doc.querySelectorAll('#dialog-body button')].find(b=>b.textContent==='놀이 방법').click();
   assert.ok(dialogButton('이번 판 특수 칸 보기'));
   doc.getElementById('close').click();doc.getElementById('settings').click();
-  doc.querySelector('#dialog-body details summary').click();
-  assert.equal(doc.getElementById('team-animal-0').options.length,12);
+  doc.querySelector('#dialog-body .game-details summary').click();
+  animalPicker(0).querySelector('summary').click();
+  assert.equal(animalPicker(0).querySelectorAll('[data-character-choice]').length,24);
+  animalPicker(0).querySelector('[data-character-choice="23"]').click();
+  assert.equal(animalPicker(0).querySelector('summary strong').textContent,'사슴');
   dialogButton('컴퓨터 대결').click();
   selectValue('team-count',3);selectValue('team-pieces-0',4);selectValue('team-pieces-1',3);
-  selectValue('team-animal-0',11);selectValue('team-animal-1',6);selectValue('game-mode','island');
+  selectAnimal(0,11);selectAnimal(1,6);selectValue('game-mode','island');
   dialogButton('게임 시작').click();drawFirstSeat();dialogButton('계속하기').click();await firstSeatReady();
   doc.getElementById('team-title').click();
   assert.equal(text('goals'),'골인 0/4');
@@ -377,7 +395,7 @@ test('an invited player returning to a finished room sees their own outcome once
   t.after(()=>w.close());
   w.matchMedia=()=>({matches:true,addEventListener(){}});
   for(const [key,value] of Object.entries({window:w,document:doc,location:w.location,history:w.history,
-    sessionStorage:w.sessionStorage,matchMedia:w.matchMedia,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){
+    sessionStorage:w.sessionStorage,localStorage:w.localStorage,matchMedia:w.matchMedia,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){
     Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});
   }
   const game=newGame(2);
@@ -426,7 +444,7 @@ for(const reducedMotion of [false,true])test(`back-to-carry announces the pickup
   t.after(()=>w.close());
   w.matchMedia=()=>prefs;
   for(const [key,value] of Object.entries({window:w,document:doc,location:w.location,history:w.history,
-    sessionStorage:w.sessionStorage,matchMedia:w.matchMedia,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){
+    sessionStorage:w.sessionStorage,localStorage:w.localStorage,matchMedia:w.matchMedia,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){
     Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});
   }
   const game=newGame(2);
@@ -476,7 +494,7 @@ for(const alreadyCarried of [false,true])test(`capture on carry shows the resolv
   w.matchMedia=()=>prefs;
   let frameId=0;
   for(const [key,value] of Object.entries({window:w,document:doc,location:w.location,history:w.history,
-    sessionStorage:w.sessionStorage,matchMedia:w.matchMedia,
+    sessionStorage:w.sessionStorage,localStorage:w.localStorage,matchMedia:w.matchMedia,
     requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId;},cancelAnimationFrame:id=>frames.delete(id)})){
     Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});
   }

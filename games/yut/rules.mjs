@@ -1,6 +1,12 @@
+import {ANIMAL_COUNT} from './characters.mjs?v=20261215-storybook1';
+import {rememberMove} from './yut-match-highlights.mjs?v=20261215-storybook1';
+export {roundHighlights,highlightReplay} from './yut-match-highlights.mjs?v=20261215-storybook1';
+
 export const HOME = -1;
 export const FINISH = 29;
 export const DEFAULT_MODE='island', DEFAULT_PIECES=4;
+export const DEFAULT_BOARD_THEME='storybook';
+export const BOARD_THEMES=Object.freeze(['storybook','forest','moonlight','winter','seaside','wood']);
 export const TEAMS = [
   {name:'산호', color:'#ed7057', ink:'#863525', mark:'●', animalOffset:0},
   {name:'바다', color:'#239b90', ink:'#075d59', mark:'◆', animalOffset:3},
@@ -12,7 +18,7 @@ export const TEAMS = [
   {name:'밤톨', color:'#b08161', ink:'#573e2b', mark:'☾', animalOffset:10}
 ];
 export const validTeamCount=n=>Number.isInteger(n)&&n>=2&&n<=TEAMS.length;
-export const defaultTeamAnimal=(team,offset=2)=>(offset+TEAMS[team].animalOffset)%12;
+export const defaultTeamAnimal=(team,offset=2)=>(offset+TEAMS[team].animalOffset)%(offset<12?12:ANIMAL_COUNT);
 export const BACK_DO_STICK=3, BACK_DO_LABEL='한 칸 뒤로';
 export const YUT = Object.assign(['', '도', '개', '걸', '윷', '모'],{'-1':'뒤로'});
 const fork = new Set([5,10,22]);
@@ -37,26 +43,94 @@ export function tileEffect(state,node){
   const oldBack=state.islandTiles?state.islandTiles[node]==='stone'&&first(state.islandTiles,'stone')===String(node):node===3;
   if(oldBack&&!first(state.eventTiles,'back'))return 'back';
 }
-export function newGame(count=2,zodiacOffset=2,mode=DEFAULT_MODE,pieceCounts=DEFAULT_PIECES,computerTeams=[],teamAnimals=null) {
+export const playerCount=state=>state?.seatSides?.length??state?.pawns?.length??0;
+export function sideForSeat(state,seat){
+  return Number.isInteger(seat)&&seat>=0&&seat<playerCount(state)?state.seatSides?.[seat]??seat:-1;
+}
+export function activeSeat(state){
+  if(state?.teamMode!=='pairs')return state?.team??-1;
+  return sideForSeat(state,state.turnSeat)===state.team?state.turnSeat:state.seatSides.indexOf(state.team);
+}
+export const isComputerTurn=state=>!!state?.computerTeams?.includes(activeSeat(state));
+export function pawnOwnerSeat(state,side,index){
+  if(state.teamMode!=='pairs')return side;
+  const seats=state.seatSides.flatMap((team,seat)=>team===side?[seat]:[]);
+  const count=state.pawns[side]?.length??0;
+  return seats[Math.min(seats.length-1,Math.floor(index*seats.length/count))]??side;
+}
+export function animalForPawn(state,side,index){
+  const seat=pawnOwnerSeat(state,side,index);
+  return state.playerAnimals?.[seat]??state.teamAnimals?.[side]??defaultTeamAnimal(side,state.zodiacOffset);
+}
+function nextTurn(state){
+  const turnSeat=(activeSeat(state)+1)%playerCount(state);
+  return {turnSeat,team:sideForSeat(state,turnSeat),turn:state.turn+1};
+}
+function roundId(){
+  if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();
+  const bytes=new Uint8Array(16);
+  if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(bytes);
+  else bytes.forEach((_,index)=>{bytes[index]=Math.floor(Math.random()*256);});
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=[...bytes].map(value=>value.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+function newSeries(id,format,sides){
+  return {id,format,round:1,targetWins:format==='best3'?2:1,scores:Array(sides).fill(0),winner:null,completedRounds:[]};
+}
+function recordRound(state){
+  if(state.phase!=='won'||!Number.isInteger(state.winner)||!state.pawns[state.winner]?.every(p=>position(p)===FINISH))return state;
+  const series=state.series??newSeries(state.roundId,state.matchFormat??'single',state.pawns.length);
+  if(series.completedRounds.some(round=>round.roundId===state.roundId))return state;
+  const scores=[...series.scores];scores[state.winner]++;
+  return {...state,series:{...series,scores,winner:scores[state.winner]>=series.targetWins?state.winner:null,
+    completedRounds:[...series.completedRounds,{roundId:state.roundId,winner:state.winner,turns:state.turn}]}};
+}
+export function newGame(count=2,zodiacOffset=2,mode=DEFAULT_MODE,pieceCounts=DEFAULT_PIECES,computerTeams=[],teamAnimals=null,options={}) {
   if(!validTeamCount(count))throw Error('2~'+TEAMS.length+'팀을 골라 주세요.');
-  if (!Number.isInteger(zodiacOffset)||zodiacOffset<0||zodiacOffset>=12) throw new Error('십이지 동물을 골라 주세요.');
+  if (!Number.isInteger(zodiacOffset)||zodiacOffset<0||zodiacOffset>=ANIMAL_COUNT) throw new Error('동물을 골라 주세요.');
   if (mode!=='easy'&&mode!=='island') throw new Error('놀이 방식을 골라 주세요.');
-  const counts=Array.isArray(pieceCounts)?pieceCounts:Array(count).fill(pieceCounts);
-  if(counts.length!==count||!counts.every(n=>[2,3,4].includes(n)))throw Error('각 팀의 말은 2~4개로 골라 주세요.');
+  const {teamMode='individual',matchFormat='single',boardTheme=DEFAULT_BOARD_THEME}=options??{};
+  if(!['individual','pairs'].includes(teamMode)||teamMode==='pairs'&&count!==4)throw Error('협동 팀전은 네 명이 두 편으로 나눠요.');
+  if(!['single','best3'].includes(matchFormat))throw Error('한 판 또는 3판 2선승을 골라 주세요.');
+  if(matchFormat==='best3'&&teamMode!=='pairs'&&count!==2)throw Error('3판 2선승은 두 편 대전에서 선택해요.');
+  if(!BOARD_THEMES.includes(boardTheme))throw Error('윷판 모양을 골라 주세요.');
+  const seatSides=Array.from({length:count},(_,seat)=>teamMode==='pairs'?seat%2:seat),sides=teamMode==='pairs'?2:count;
+  let counts=Array.isArray(pieceCounts)?[...pieceCounts]:Array(count).fill(pieceCounts);
+  if(teamMode==='pairs'&&counts.length===2)counts=[...counts,...counts];
+  if(counts.length!==count||!counts.every(n=>[2,3,4].includes(n))||
+    teamMode==='pairs'&&(counts[0]!==counts[2]||counts[1]!==counts[3]))throw Error('같은 편은 말 2~4개를 함께 사용해요.');
   if(!Array.isArray(computerTeams)||!computerTeams.every(i=>Number.isInteger(i)&&i>=0&&i<count))throw Error('컴퓨터 팀을 다시 골라 주세요.');
   const animals=teamAnimals??Array.from({length:count},(_,i)=>defaultTeamAnimal(i,zodiacOffset));
-  if(!Array.isArray(animals)||animals.length!==count||!animals.every(i=>Number.isInteger(i)&&i>=0&&i<12))throw Error('각 팀의 동물을 골라 주세요.');
-  return {roundId:globalThis.crypto?.randomUUID?.()??null,mode,eventTiles:dealTiles(),islandTiles:{},teamAnimals:[...animals],computerTeams:[...new Set(computerTeams)], team:0, turn:1, phase:'roll', revision:0, sticks:null, steps:0,
-    pawns:counts.map(n=>Array.from({length:n},()=>[])), zodiacOffset, winner:null, lastMove:null,pendingRolls:[],
+  if(!Array.isArray(animals)||animals.length!==count||!animals.every(i=>Number.isInteger(i)&&i>=0&&i<ANIMAL_COUNT))throw Error('각 팀의 동물을 골라 주세요.');
+  const id=roundId();
+  return {roundId:id,mode,teamMode,matchFormat,boardTheme,seatSides,pieceCounts:counts,turnSeat:0,
+    series:newSeries(id,matchFormat,sides),highlights:[],eventTiles:dealTiles(),islandTiles:{},teamAnimals:animals.slice(0,sides),playerAnimals:[...animals],
+    computerTeams:[...new Set(computerTeams)], team:0, turn:1, phase:'roll', revision:0, sticks:null, steps:0,
+    pawns:counts.slice(0,sides).map(n=>Array.from({length:n},()=>[])), zodiacOffset, winner:null, lastMove:null,pendingRolls:[],
     note:'윷을 던져 첫 말을 출발시키세요.'};
 }
-export const FIRST_SEAT_SPIN_MS=4500;
+export const FIRST_SEAT_SPIN_MS=900;
 export function newMatch(...settings){
   return {...newGame(...settings),phase:'opening'};
 }
+export function canNextRound(state){
+  if(state?.phase!=='won')return false;
+  const series=recordRound(state).series;
+  return series?.format==='best3'&&series.winner==null&&series.round<3&&
+    series.completedRounds.some(round=>round.roundId===state.roundId&&round.winner===state.winner);
+}
+export function nextRound(state){
+  if(!canNextRound(state))return state;
+  const finished=recordRound(state);
+  const game=newMatch(playerCount(finished),finished.zodiacOffset,finished.mode,finished.pieceCounts??finished.pawns.map(p=>p.length),
+    finished.computerTeams??[],finished.playerAnimals??finished.teamAnimals,
+    {teamMode:finished.teamMode??'individual',matchFormat:finished.matchFormat??finished.series.format,boardTheme:finished.boardTheme??DEFAULT_BOARD_THEME});
+  return {...game,revision:finished.revision+1,series:{...finished.series,round:finished.series.round+1}};
+}
 export const firstSeatTiming=state=>[state.firstSeatSpinMs??2400,state.firstSeatResultMs??900];
 export function firstSeatRemaining(state,now=Date.now()){
-  if(state.revision!==0||!Number.isFinite(state.firstSeatAt))return 0;
+  if((state.phase!=='opening'&&state.revision!==0)||!Number.isFinite(state.firstSeatAt))return 0;
   const [spin,result]=firstSeatTiming(state),duration=spin+result;
   return Math.max(0,Math.min(duration,state.firstSeatAt+duration-now));
 }
@@ -77,17 +151,18 @@ export function singleResult(state){
   return held.length&&held.every(n=>n===held[0])?held[0]:null;
 }
 export function restoreGame(state){
-  if(!state||Array.isArray(state.pendingRolls))return state;
+  if(!state)return state;
+  if(Array.isArray(state.pendingRolls))return recordRound(state);
   const bonusDue=state.phase==='move'&&state.steps>=4;
-  return {...state,pendingRolls:pendingRolls(state),throwSeed:lastThrowSeed(state),
-    phase:bonusDue?'roll':state.phase,lastMove:bonusDue?null:state.lastMove};
+  return recordRound({...state,pendingRolls:pendingRolls(state),throwSeed:lastThrowSeed(state),
+    phase:bonusDue?'roll':state.phase,lastMove:bonusDue?null:state.lastMove});
 }
 export function throwSticks(random=Math.random) {
   return Array.from({length:4},()=>random()<0.5?1:0);
 }
 function passUnusedBackdo(state){
   if(state.phase!=='move'||singleResult(state)!==-1||moves(state,-1).length)return state;
-  return {...state,phase:'roll',pendingRolls:[],team:(state.team+1)%state.pawns.length,turn:state.turn+1,
+  return {...state,phase:'roll',pendingRolls:[],...nextTurn(state),
     passedBackdo:true,note:'물러날 말이 없어 차례를 넘겨요.'};
 }
 export function roll(state,sticks) {
@@ -142,7 +217,7 @@ export function moves(state,steps=singleResult(state)) {
   }
   return options;
 }
-export function move(state,index,shortcut=false,steps=singleResult(state)) {
+export function move(state,index,shortcut=false,steps=singleResult(state),saveHighlight=true) {
   if(!moves(state,steps).some(m=>m.index===index&&m.shortcut===shortcut)) return state;
   const pawns=state.pawns.map(team=>team.map(t=>[...t]));
   const team=pawns[state.team], trail=team[index], from=position(trail);
@@ -192,9 +267,10 @@ export function move(state,index,shortcut=false,steps=singleResult(state)) {
   if(!event&&at!==HOME&&at!==FINISH&&stackSize>moving.length)notes.push('말 '+stackSize+'개가 함께 가요.');
   if(won)notes.push('말 '+team.length+'개 모두 골인!');
   else if(extra)notes.push('한 번 더 던져요.');
-  return passUnusedBackdo({...state,passedBackdo:false,pawns,revision:state.revision+1,phase,winner:won?state.team:null,pendingRolls:won?[]:remaining,
-    team:keepTurn?state.team:(state.team+1)%pawns.length,turn:state.turn+(keepTurn?0:1),
-    lastMove:{team:state.team,steps,indices:moving,frames,from,landing,event:event??null,pickedUp,captured},note:notes.join(' ')});
+  const result=recordRound(passUnusedBackdo({...state,passedBackdo:false,pawns,revision:state.revision+1,phase,winner:won?state.team:null,pendingRolls:won?[]:remaining,
+    ...(keepTurn?{}:nextTurn(state)),
+    lastMove:{team:state.team,seat:activeSeat(state),steps,indices:moving,frames,from,landing,event:event??null,pickedUp,captured,finished:at===FINISH?moving.length:0},note:notes.join(' ')}));
+  return saveHighlight?{...result,highlights:rememberMove(state,result,activeSeat(state))}:result;
 }
 // Estimate the remaining path with the same forks and center-entry rule as a real move.
 function stepsLeft(trail){
@@ -214,7 +290,7 @@ export function computerAction(state){
   const team=state.team,progress=state.pawns[team].map(stepsLeft);
   let best=null,bestScore=-Infinity;
   for(const steps of new Set(pendingRolls(state)))for(const option of moves(state,steps)){
-    const next=move(state,option.index,option.shortcut,steps);
+    const next=move(state,option.index,option.shortcut,steps,false);
     const own=next.pawns[team];
     let score=next.phase==='won'?10000:0;
     for(let i=0;i<own.length;i++){
@@ -232,10 +308,22 @@ export function computerAction(state){
 }
 export function act(state,action) {
   if(!state||!action)return state;
+  if((action.roundId!=null&&action.roundId!==state.roundId)||(action.revision!=null&&action.revision!==state.revision))return state;
+  if(action.type==='next-round')return nextRound(state);
   if(state.phase==='opening'){
     if(action.type==='draw-first-seat'&&state.firstSeatAt==null){
+      const jar=action.jar??0;
+      if(!Number.isInteger(jar)||jar<0||jar>=state.pawns.length||state.firstSeatDraw)return state;
       const team=Math.floor(Math.random()*state.pawns.length);
-      return {...state,team,firstSeatAt:Date.now(),firstSeatSpinMs:FIRST_SEAT_SPIN_MS,firstSeatResultMs:0};
+      const remaining=state.pawns.flatMap((_,side)=>side===team?[]:[side]),jarSides=Array(state.pawns.length);
+      jarSides[jar]=team;
+      for(let index=0;index<jarSides.length;index++)if(index!==jar){
+        jarSides[index]=remaining.splice(Math.floor(Math.random()*remaining.length),1)[0];
+      }
+      const seat=state.seatSides?.indexOf(team)??team;
+      const flags=jarSides.map(side=>state.pawns.length===2?(side===0?'선공':'후공'):TEAMS[side].name+' 팀');
+      return {...state,team,turnSeat:seat,chosenJar:jar,firstSide:team,firstSeat:seat,
+        firstSeatDraw:{jar,side:team,seat,jarSides,flags},firstSeatAt:Date.now(),firstSeatSpinMs:FIRST_SEAT_SPIN_MS,firstSeatResultMs:0};
     }
     if(action.type==='begin-play'&&state.firstSeatAt!=null&&!firstSeatRemaining(state)){
       return {...state,phase:'roll',firstSeatAt:null};
@@ -243,6 +331,7 @@ export function act(state,action) {
     return state;
   }
   if(firstSeatRemaining(state))return state;
+  if(action.seat!=null&&action.seat!==activeSeat(state))return state;
   if(action.type==='roll')return roll(state,throwSticks());
   if(action.type==='move')return move(state,action.index,action.shortcut,action.steps);
   return state;

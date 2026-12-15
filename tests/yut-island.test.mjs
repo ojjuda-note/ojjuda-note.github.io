@@ -51,7 +51,7 @@ test('old boards retain a single back square and retire wind and whirlpools',()=
   assert.throws(()=>newGame(2,2,'unknown'));
 });
 test('all pieces of a team share its zodiac animal and throws reproduce after the turn',()=>{
-  assert.equal(new Set(ANIMALS).size,12);
+  assert.equal(new Set(ANIMALS).size,24);
   for(let offset=0;offset<12;offset++){
     const game=newGame(4,offset);
     const roster=game.pawns.flatMap((team,t)=>team.map((_,i)=>animalFor(t,i,game.zodiacOffset)));
@@ -216,7 +216,7 @@ test('three or four pieces stack by square even without pawn one; computer may f
   assert.ok(g.pawns[0].every((_,i)=>ANIMALS[animalFor(0,i,g.zodiacOffset,g.teamAnimals)]==='돼지'));
   assert.ok(g.pawns[1].every((_,i)=>ANIMALS[animalFor(1,i,g.zodiacOffset,g.teamAnimals)]==='쥐'));
   assert.throws(()=>newGame(2,11,'easy',[1,4]));
-  assert.throws(()=>newGame(2,11,'easy',[4,4],[],[12,0]));
+  assert.throws(()=>newGame(2,11,'easy',[4,4],[],[24,0]));
   g.pawns[0]=[[FINISH],[19],[19],[19]];
   const turn=roll(g,faces(2)),action=computerAction(turn);
   assert.deepEqual(moves(turn).map(m=>m.index),[1]);

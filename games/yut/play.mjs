@@ -1,11 +1,15 @@
-import {roundSummary} from './results.mjs?v=20261210-rank-criteria1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatRemaining,firstSeatTiming,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult} from './rules.mjs?v=21';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=29';
-import {createToss,drawRack,drawFirstSeatStick} from './toss.mjs?v=15';
-import {createTableSounds} from './sound.mjs?v=5';
-import {openRoom,roomCode} from './room.mjs?v=20261120-yut-lobby1';
-import {createYutLobby} from './lobby.mjs?v=20261120-yut-lobby1';
-import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=6';
+import {roundSummary} from './results.mjs?v=20261215-storybook1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261215-storybook1';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261215-storybook1';
+import {createToss,drawRack} from './toss.mjs?v=20261215-storybook1';
+import {createTableSounds} from './sound.mjs?v=20261215-storybook1';
+import {openRoom,roomCode} from './room.mjs?v=20261215-storybook1';
+import {createYutLobby} from './lobby.mjs?v=20261215-storybook1';
+import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261215-storybook1';
+import {THEMES} from './themes.mjs?v=20261215-storybook1';
+import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261215-storybook1';
+import {createJarOpening} from './opening.mjs?v=20261215-storybook1';
+import {createHighlightReel} from './highlights-view.mjs?v=20261215-storybook1';
 
 const $=id=>document.getElementById(id), board=createBoard($('board'),chooseTile,choosePawn,dropPawn), toss=createToss($('toss-canvas'));
 const dialog=$('sheet'), body=$('dialog-body'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,13 +27,14 @@ function rememberYutDifficulty(value){
   if(value!=='easy'&&value!=='island')return;
   try{localStorage.setItem(YUT_DIFFICULTY_KEY,value);}catch{}
 }
-let local=newGame(2,11,preferredYutDifficulty(),DEFAULT_PIECES,[1]), shown=null, net=null, room=null, pendingRoom=false, attempt=0, busy=false, motion=0, panel='',game=local;
+const savedAppearance=preferences();
+let local=newGame(2,savedAppearance.animal,preferredYutDifficulty(),DEFAULT_PIECES,[1],null,{boardTheme:savedAppearance.boardTheme}), shown=null, net=null, room=null, pendingRoom=false, attempt=0, busy=false, motion=0, panel='',game=local;
 let casting=false,selectedPawn=null,pawnPicked=false,selectedSteps=null,placement=null,resumeActionFocus=false;
 const tray=$('reserve-pawns');
 let trayKey='',trayDrag=null,suppressTrayClick=false;
 const rack=$('rack-canvas'),rackContext=rack.getContext('2d');
 let rackFaces=null,rackSeed=null,paintedFaces='',roomSetup=null,botTimer=null;
-let localRound=0,lastResultKey='';
+let localRound=0,lastResultKey='',highlightReel=null;
 let hold=null,releasedShuffle=null;
 const trialReady=window.OjjudaGuestAccess?.standalone()??Promise.resolve(true);
 let roomUI=null,directory=null,directoryPending=null,entryEpoch=0,entryKind='computer',startingRoom=false,roomIssue='';
@@ -41,7 +46,7 @@ const castButton=button('윷 던지기','primary cast-btn',event=>{
 });
 function canCast(){
   return $('setup').hidden&&!dialog.open&&!busy&&!pendingRoom&&game.phase==='roll'&&
-    !game.computerTeams?.includes(game.team)&&(!net||!!(room&&net.game&&net.connected&&net.seat===game.team));
+    !isComputerTurn(game)&&(!net||!!(room&&net.game&&net.connected&&net.seat===activeSeat(game)));
 }
 function beginHold(input){
   if(hold||!canCast())return false;
@@ -114,14 +119,14 @@ function element(tag,text,cls){const el=document.createElement(tag);if(text!==un
 function button(text,cls,fn,disabled=false){const b=element('button',text,cls);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
 function dot(t){const badge=element('span',TEAMS[t].mark,'team-dot');badge.setAttribute('aria-hidden','true');badge.style.setProperty('--team',TEAMS[t].color);return badge;}
 function pieceName(s,team,index){
-  return (index+1)+'번 말 · '+ANIMALS[animalFor(team,index,s.zodiacOffset,s.teamAnimals)];
+  return (index+1)+'번 말 · '+ANIMALS[animalForPawn(s,team,index)];
 }
-function animalIcon(team,index,offset,teamAnimals,numbered=true){
+function animalIcon(team,index,offset,teamAnimals,numbered=true,state=null){
   const canvas=element('canvas',undefined,'animal-icon');
   canvas.width=100;canvas.height=88;canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
   const project=([x,y,z])=>[50+(x*.966+z*.259)*58,73+(-x*.259+z*.966)*30-y*50];
-  if(ctx)drawZodiac(ctx,project,0,0,0,1,animalFor(team,index,offset,teamAnimals),TEAMS[team].color,numbered?index:undefined);
+  if(ctx)drawZodiac(ctx,project,0,0,0,1,state?animalForPawn(state,team,index):animalFor(team,index,offset,teamAnimals),TEAMS[team].color,numbered?index:undefined);
   return canvas;
 }
 const layer=(s)=>s.pawns.flatMap((team,t)=>team.flatMap((trail,i)=>{
@@ -135,9 +140,10 @@ function draw(s,override,snap=false){
   const pieces=override??layer(s);
   const waiting=s.pawns.flatMap((team,t)=>team.flatMap((trail,i)=>
     position(trail)===HOME&&!pieces.some(p=>p.team===t&&p.index===i)?[{team:t,index:i}]:[]));
-  const withAnimal=p=>({...p,animal:animalFor(p.team,p.index,s.zodiacOffset,s.teamAnimals)});
+  const withAnimal=p=>({...p,animal:animalForPawn(s,p.team,p.index)});
   const activeTeam=(s.phase==='won'&&!busy)||(net&&!net.game)?null:turnTeam(s);
-  board.setState({pieces:pieces.map(withAnimal),activeTeam,waiting:waiting.map(withAnimal),mode:s.mode??'island',eventTiles:s.eventTiles,islandTiles:s.islandTiles,snap});
+  board.setTheme(s.boardTheme??'storybook');
+  board.setState({pieces:pieces.map(withAnimal),activeTeam,waiting:waiting.map(withAnimal),mode:s.mode??'island',eventTiles:s.eventTiles,islandTiles:s.islandTiles,boardTheme:s.boardTheme,roundId:s.roundId,lastMove:s.lastMove,snap});
   const locations=s.pawns[s.team].map((trail,i)=>pieceName(s,s.team,i)+' · '+nodeName(position(trail)));
   $('board').setAttribute('aria-label',TEAMS[s.team].name+' 팀. '+locations.join(', ')+'.');
 }
@@ -146,12 +152,12 @@ function standings(){
   const rows=s.pawns.map((team,t)=>{
     const row=element('div',undefined,'score-card'+(t===s.team?' active':''));
     const top=element('div',undefined,'score-top');
-    top.append(dot(t),document.createTextNode(TEAMS[t].name+' 팀'+(s.computerTeams?.includes(t)?' · 컴퓨터':'')),element('small','골인 '+team.filter(p=>position(p)===FINISH).length+'/'+team.length));
+    top.append(dot(t),document.createTextNode(TEAMS[t].name+' 팀'+(s.teamMode==='pairs'?' · 두 명이 함께':s.computerTeams?.includes(t)?' · 컴퓨터':'')),element('small','골인 '+team.filter(p=>position(p)===FINISH).length+'/'+team.length));
     const pawns=element('div',undefined,'score-pieces');
     team.forEach((trail,i)=>{
       const info=element('span',undefined,'score-piece'),copy=element('span');
       copy.append(element('b',pieceName(s,t,i)),element('small',nodeName(position(trail))));
-      info.append(animalIcon(t,i,s.zodiacOffset,s.teamAnimals),copy);pawns.append(info);
+      info.append(animalIcon(t,i,s.zodiacOffset,s.teamAnimals,true,s),copy);pawns.append(info);
     });
     row.append(top,pawns);return row;
   });const scoreboard=element('div',undefined,'scoreboard');scoreboard.append(...rows);body.append(scoreboard);
@@ -161,8 +167,8 @@ const targetTile=m=>m.to===FINISH||m.to===HOME?0:m.to;
 const distanceLabel=steps=>steps===-1?'뒤로 1칸':steps+'칸';
 const rollLabel=(steps,separator=' · ')=>steps===-1?distanceLabel(steps):YUT[steps]+separator+distanceLabel(steps);
 function canMovePiece(){
-  return !game.computerTeams?.includes(game.team)&&game.phase==='move'&&!busy&&!pendingRoom&&!dialog.open&&
-    (!net||!!(room&&net.game&&net.connected&&net.seat===game.team));
+  return !isComputerTurn(game)&&game.phase==='move'&&!busy&&!pendingRoom&&!dialog.open&&
+    (!net||!!(room&&net.game&&net.connected&&net.seat===activeSeat(game)));
 }
 function currentSteps(){return selectedSteps??singleResult(game);}
 function allMoves(s){
@@ -266,85 +272,39 @@ function reveal(s){
   paintRack();
 }
 const firstSeatLayer=$('first-seat');
-const firstSeatStick=$('first-seat-stick');
-drawFirstSeatStick(firstSeatStick.querySelector('canvas'));
-let firstSeatAnimation, pickingFirst=false, firstSeatRevealed=false;
-function advanceOpening(type){
+const jarOpening=createJarOpening(firstSeatLayer,jar=>advanceOpening('draw-first-seat',{jar}));
+let pickingFirst=false,firstSeatRevealed=false;
+function openingView(s){
+  jarOpening.render(s,{canChoose:!net||!!(net.isHost&&net.connected&&room),revealed:firstSeatRevealed,
+    sideName:side=>TEAMS[side].name+' 팀'});
+}
+function advanceOpening(type,details={}){
   if(net&&(!net.isHost||!net.connected||!room))return;
   resumeActionFocus=true;
-  const action={type};
-  if(net)room.opening(action);
+  const action={type,...details};
+  if(net)room.opening(action,game.revision,game.roundId);
   else{local=act(local,action);void showState(local,false);}
 }
-
 async function showFirstSeat(s,token,remaining){
-  const circle=$('first-seat-circle');
-  const heading=$('first-seat-heading');
-  const order=$('first-seat-order');
-  const count=s.pawns.length;
-  const degrees=360/count;
-  const seats=s.pawns.map((_,seat)=>{
-    const radians=seat*degrees*Math.PI/180;
-    const badge=element('span',undefined,'first-seat-number');
-    badge.append(animalIcon(seat,0,s.zodiacOffset,s.teamAnimals,false),
-      element('b',String(seat+1)));
-    badge.style.left=50+40*Math.sin(radians)+'%';
-    badge.style.top=50-40*Math.cos(radians)+'%';
-    badge.style.setProperty('--seat-color',TEAMS[seat].color);
-    return badge;
-  });
-  circle.replaceChildren(firstSeatStick,...seats);
-  firstSeatLayer.classList.remove('resolved');
-  const ready=s.phase==='opening'&&s.firstSeatAt==null;
-  heading.textContent=ready?'윷을 돌려 선을 정해요':'선을 정하는 중…';
-  order.replaceChildren();
-  firstSeatLayer.style.setProperty('--winner-color',TEAMS[s.team].color);
-  const angle=1080+s.team*degrees;
-  const rotate=degrees=>`rotate(${degrees-90}deg)`;
-  const [spinMs,resultMs]=firstSeatTiming(s);
-  const spin=Math.max(0,remaining-resultMs);
-  firstSeatStick.style.transform=rotate(ready?0:angle);
-  firstSeatLayer.hidden=false;
-  if(ready)return;
-  if(spin){
-    if(!reduced.matches&&firstSeatStick.animate){
-      firstSeatAnimation=firstSeatStick.animate([
-        {transform:rotate(0)},{transform:rotate(angle)}
-      ],{duration:spinMs,easing:'cubic-bezier(.17,.25,.30,1)',fill:'forwards'});
-      firstSeatAnimation.currentTime=spinMs-spin;
-      sounds.spinFirstSeat(spinMs-spin);
-    }else firstSeatStick.style.transform=rotate(0);
-    await delay(spin);
-  }
+  openingView(s);
+  if(s.phase==='opening'&&s.firstSeatAt==null){jarOpening.focus();return;}
+  if(remaining>0)await delay(remaining);
   if(token!==motion)return;
-  firstSeatAnimation?.cancel();
-  firstSeatStick.style.transform=rotate(angle);
-  firstSeatLayer.classList.add('resolved');
-  seats[s.team].classList.add('is-first');
-  heading.textContent=(s.team+1)+'번 '+TEAMS[s.team].name+' 팀부터 시작!';
-  for(let i=0;i<count;i++){
-    const seat=(s.team+i)%count;
-    if(i)order.append(document.createTextNode(' → '));
-    const spot=element('b',String(seat+1));
-    spot.style.setProperty('--seat-color',TEAMS[seat].color);
-    order.append(spot);
-  }
-  if(spin)sounds.land('finish');
-  if(s.phase==='opening'){
-    firstSeatRevealed=true;renderHUD();return;
-  }
-  await delay(Math.min(remaining,resultMs));
-  if(token===motion)firstSeatLayer.hidden=true;
+  firstSeatRevealed=true;openingView(s);
+  if(remaining>0)sounds.land('finish');
+  if(s.phase==='opening'){renderHUD();return;}
+  jarOpening.hide();
 }
 async function showState(s,animate=true){
   if(shown===s)return;
   endHold();cancelTrayDrag();
   const previous=shown;shown=s;game=s;const token=++motion;
+  if(previous?.roundId!==s.roundId){window.OjjudaGameResults?.close();if(panel==='result'&&dialog.open)closePanel();disposeHighlights();}
   const placed=placement?.state===previous?placement.move:null;
   placement=null;selectedPawn=null;pawnPicked=false;selectedSteps=null;
-  if(panel==='destination'&&dialog.open)closePanel();
+  if(['destination','suggestion'].includes(panel)&&dialog.open)closePanel();
   toss.cancel();sounds.stop();clearBonus();$('toss-layer').hidden=true;
-  firstSeatAnimation?.cancel();firstSeatLayer.hidden=true;
+  jarOpening.hide();
   const opening=firstSeatRemaining(s);
   pickingFirst=s.phase==='opening'||opening>0;
   firstSeatRevealed=false;
@@ -413,53 +373,70 @@ async function showState(s,animate=true){
   casting=false;busy=false;pickingFirst=false;$('toss-layer').hidden=true;reveal(s);draw(s);renderHUD();
   if(s.phase==='won'&&(animate||net?.game))showResult();
 }
+function disposeHighlights(){highlightReel?.destroy();highlightReel=null;}
+function seriesLabel(s){
+  const scores=s.series?.scores??[];
+  return s.matchFormat==='best3'?s.series.round+'판 · '+TEAMS[0].name+' '+(scores[0]??0)+' : '+(scores[1]??0)+' '+TEAMS[1].name+' · 2선승':'';
+}
 function showResult(reopen=false){
   const s=game,winner=s.winner;
   if(s.phase!=='won'||busy||!$('setup').hidden)return;
   const key='yut:'+(s.roundId??(net?net.host:'local-'+localRound));
   if(!reopen&&lastResultKey===key)return;
-  lastResultKey=key;closePanel();
-  if(!net)window.OjjudaGuestAccess?.finished();
+  lastResultKey=key;closePanel();window.OjjudaGameResults?.close();disposeHighlights();
+  const continuing=canNextRound(s),seriesDone=s.matchFormat==='best3'&&!continuing;
+  if(!net&&!continuing)window.OjjudaGuestAccess?.finished();
   const name=TEAMS[winner].name+' 팀',count=s.pawns[winner].length;
-  const lost=net?net.seat>=0&&net.seat!==winner:s.computerTeams?.includes(winner);
+  const mySide=sideForSeat(s,net?net.seat:0),lost=mySide>=0&&mySide!==winner;
   const replay=async()=>{
+    if(continuing){
+      if(net){if(!net.isHost||!net.connected)return false;await room?.nextRound();}
+      else{local=nextRound(s);await showState(local,false);}
+      return;
+    }
     if(net){await leaveRoom();showEntry('online');return;}
-    resetLocal({count:s.pawns.length,offset:s.zodiacOffset,counts:s.pawns.map(p=>p.length),animals:s.teamAnimals,mode:s.mode},!!s.computerTeams?.length);
+    resetLocal({count:playerCount(s),offset:s.zodiacOffset,counts:s.pieceCounts??s.pawns.map(p=>p.length),animals:s.playerAnimals??s.teamAnimals,mode:s.mode,
+      teamMode:s.teamMode,matchFormat:s.matchFormat,boardTheme:s.boardTheme},!!s.computerTeams?.length);
   };
   const actions=[
     {label:'오락실로',role:'exit',onClick:()=>location.assign('/world.html?tab=arcade')},
     {label:'윷판 보기',role:'secondary'},
-    {label:net?'온라인 대전':'다시 한 판',role:'primary',onClick:replay,autofocus:true}
+    {label:continuing?(net&&!net.isHost?'방장이 다음 판을 열어요':'다음 판 시작'):net?'온라인 대전':'다시 한 판',role:'primary',onClick:replay,
+      disabled:continuing&&!!net&&(!net.isHost||!net.connected),autofocus:true}
   ];
-  const title=name+' 승리!',metric='말 '+count+'개 모두 골인';
+  const title=name+(seriesDone?' 최종 승리!':continuing?' · '+s.series.round+'판 승리!':' 승리!'),metric='말 '+count+'개 모두 골인';
   const summary=roundSummary(s,net?net.seat:0);
+  const extra=element('div');
+  if(s.matchFormat==='best3')extra.append(element('p',seriesLabel(s),'series-result-score'));
+  extra.append(summary);
+  highlightReel=createHighlightReel(document,s);if(highlightReel)extra.append(highlightReel.element);
   if(window.OjjudaGameResults){
-    const result=window.OjjudaGameResults.show({game:'yut',key,outcome:lost?'failure':'success',title,metric,actions});
-    result.card.querySelector('.game-result-extra').append(summary);
+    const result=window.OjjudaGameResults.show({game:'yut',key,outcome:lost?'failure':'success',title,metric,actions,onClose:disposeHighlights});
+    result.card.querySelector('.game-result-extra').append(extra);
   }else{
-    openPanel(title,'result');body.append(message(metric),summary);
+    openPanel(title,'result');body.append(message(metric),extra);
     const monthly=element('a','이번 달 1~10위 · 내 순위','secondary');
     monthly.href='/features/arcade/monthly-ranking.html?game=yut';monthly.target='_blank';monthly.rel='noopener';body.append(monthly);
     const controls=element('div',undefined,'game-result-actions');
-    for(const action of actions){const control=button(action.label,'secondary',action.onClick??closePanel);control.dataset.gameResultAction=action.role;controls.append(control);}
+    for(const action of actions){const control=button(action.label,'secondary',action.onClick??closePanel,action.disabled);control.dataset.gameResultAction=action.role;controls.append(control);}
     body.append(controls);
   }
 }
 function dispatch(action){
-  if(busy||pendingRoom||game.computerTeams?.includes(game.team))return;
-  if(net){if(net.seat===game.team&&net.connected)room?.action(action);}
+  if(busy||pendingRoom||isComputerTurn(game))return;
+  if(net){if(net.seat===activeSeat(game)&&net.connected)room?.action(action);}
   else{local=act(local,action);void showState(local);}
 }
 function scheduleComputer(){
   clearTimeout(botTimer);
   const s=game;
-  if(!$('setup').hidden||!s.computerTeams?.includes(s.team)||s.phase==='won'||busy||pendingRoom)return;
+  if(!$('setup').hidden||!isComputerTurn(s)||s.phase==='won'||busy||pendingRoom)return;
   if(net?(!room||!net.game||!net.isHost||!net.connected):dialog.open)return;
   botTimer=setTimeout(()=>{
     if(game!==s||busy||pendingRoom||(net?!net.isHost||!net.connected:dialog.open))return;
     const action=computerAction(s);
     if(!action)return;
-    if(net)room?.computerAction(action,s.revision);
+    if(net)room?.computerAction(action,s.revision,s.roundId);
     else{local=act(s,action);void showState(local);}
   },s.phase==='roll'?680:850);
 }
@@ -480,9 +457,9 @@ function renderReserve(s,team,options,lobby){
   $('reserve').hidden=!!lobby;
   if(lobby)return;
   const indices=s.pawns[team].flatMap((trail,index)=>position(trail)===HOME?[index]:[]);
-  const animal=ANIMALS[animalFor(team,0,s.zodiacOffset,s.teamAnimals)];
+  const animal=s.teamMode==='pairs'?'함께 쓰는 말':ANIMALS[animalForPawn(s,team,0)];
   $('reserve-team').textContent=TEAMS[team].name+' · '+animal;
-  const key=[team,animalFor(team,0,s.zodiacOffset,s.teamAnimals),...indices].join('/');
+  const key=[team,...s.pawns[team].map((_,i)=>animalForPawn(s,team,i)),...indices].join('/');
   if(key!==trayKey){
     cancelTrayDrag();trayKey=key;tray.replaceChildren();
     for(const index of indices){
@@ -490,7 +467,7 @@ function renderReserve(s,team,options,lobby){
       item.type='button';item.dataset.pawn=String(index);
       item.setAttribute('aria-label',TEAMS[team].name+' 팀 '+pieceName(s,team,index)+' · 대기');
       item.title=item.getAttribute('aria-label');
-      item.append(animalIcon(team,index,s.zodiacOffset,s.teamAnimals,false));tray.append(item);
+      item.append(animalIcon(team,index,s.zodiacOffset,s.teamAnimals,false,s));tray.append(item);
     }
     if(!indices.length)tray.append(element('span','대기 말 없음','reserve-empty'));
   }
@@ -556,7 +533,7 @@ function moveControls(s,options,steps){
     item.dataset.pawn=String(index);item.setAttribute('aria-pressed',String(selected));
     item.setAttribute('aria-label',pieceName(s,s.team,index)+' · '+nodeName(position(team[index]))+(group>1?' · 업은 말 '+group+'개':''));
     item.title=item.getAttribute('aria-label');
-    item.append(animalIcon(s.team,index,s.zodiacOffset,s.teamAnimals,false));
+    item.append(animalIcon(s.team,index,s.zodiacOffset,s.teamAnimals,false,s));
     picker.append(item);
   }
   if(restorePicker)picker.querySelector('[data-pawn="'+selectedPawn+'"]')?.focus({preventScroll:true});
@@ -590,12 +567,40 @@ function resultControls(s,steps,options){
   }
   if(focused)holder.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
+function seatLabel(s,seat){
+  return net?.names?.[net.seats[seat]]||(s.computerTeams?.includes(seat)?'컴퓨터 '+(seat+1):(seat+1)+'번');
+}
+function suggestionPanel(){
+  if(!room||!net?.canSuggest||busy)return;
+  const s=game;openPanel('같은 편에게 추천','suggestion');
+  const choices=element('div',undefined,'suggestion-choices');
+  const modes=choiceField(document,{id:'suggestion-kind',label:'추천 방법',choices:[['move','말 이동'],['pin','위치 표시']],value:s.phase==='move'?'move':'pin',onChange:drawChoices});
+  modes.disable('move',s.phase!=='move');body.append(modes.element,choices);drawChoices();
+  function drawChoices(){
+    choices.replaceChildren();
+    if(modes.value==='move'){
+      for(const m of allMoves(s)){
+        const label=(m.index+1)+'번 말 · '+YUT[m.steps]+' → '+nodeName(m.to)+(m.shortcut?' · 지름길':'');
+        choices.append(button(label,'secondary',async()=>{if(game!==s)return;await room?.suggestMove({index:m.index,shortcut:m.shortcut,steps:m.steps});closePanel();renderHUD();}));
+      }
+    }else{
+      const label=element('label','추천할 위치');label.htmlFor='suggestion-node';
+      const select=setupSelect(label.htmlFor,Array.from({length:FINISH+1},(_,node)=>[node,nodeName(node)]),22);
+      choices.append(label,select,button('같은 편에게 표시','primary',async()=>{if(game!==s)return;await room?.suggestPin(Number(select.value));closePanel();renderHUD();}));
+    }
+  }
+}
 function renderHUD(){
-  const s=game,lobby=net&&!net.game,other=net&&net.seat!==s.team;
-  const team=turnTeam(s),bot=s.computerTeams?.includes(s.team);
+  const s=game,lobby=net&&!net.game,other=net&&net.seat!==activeSeat(s);
+  const team=turnTeam(s),bot=isComputerTurn(s);
+  const turnName=TEAMS[team].name+' 팀'+(s.teamMode==='pairs'&&s.phase!=='won'?' · '+seatLabel(s,activeSeat(s)):'');
   $('team-title').replaceChildren(...(lobby?[document.createTextNode('온라인 대기실')]:
-    pickingFirst?[document.createTextNode('선 정하기')]:[dot(team),document.createTextNode((team+1)+'번 · '+TEAMS[team].name+' 팀'+(s.phase==='won'?' 승리!':busy&&!casting?' 이동 중':' 차례'))]));
+    pickingFirst?[document.createTextNode('선 정하기')]:[dot(team),document.createTextNode(turnName+(s.phase==='won'?' 승리!':busy&&!casting?' 이동 중':' 차례'))]));
   $('goals').textContent=lobby||pickingFirst?'':'골인 '+s.pawns[team].filter(p=>position(p)===FINISH).length+'/'+s.pawns[team].length;
+  $('series-score').textContent=seriesLabel(s);$('series-score').hidden=!!lobby||s.matchFormat!=='best3';
+  const suggestion=net?.suggestion;
+  $('team-suggestion').hidden=!suggestion||!!lobby;
+  if(suggestion)$('team-suggestion').textContent=(suggestion.fromSeat===net.seat?'보낸 추천':seatLabel(s,suggestion.fromSeat)+'의 추천')+' · '+(suggestion.kind==='move'?(suggestion.index+1)+'번 말 → ':'위치 · ')+nodeName(suggestion.node);
   const actions=$('actions');
   resumeActionFocus=actions.contains(document.activeElement)||(resumeActionFocus&&document.activeElement===document.body&&!dialog.open);
   const keepCast=actions.firstElementChild===castButton&&canCast();
@@ -611,6 +616,7 @@ function renderHUD(){
   const manyRolls=bankCounts(s).size>1;
   board.setMoves(options.map(m=>({team:s.team,index:m.index,from:position(s.pawns[s.team][m.index]),
     to:targetTile(m),label:manyRolls?YUT[m.steps]:destinationLabel(s,m,options)})),selectedPawn,moving);
+  board.setTargets(suggestion&&!pickingFirst?[suggestion.node===FINISH?0:suggestion.node]:[]);
   const rackWasHidden=$('stick-rack').hidden;
   $('move-tools').hidden=!moving;$('stick-rack').hidden=moving;
   if(rackWasHidden&&!moving)paintRack();
@@ -623,22 +629,23 @@ function renderHUD(){
   }else if(lobby)actions.append(button('대기실 열기','primary',lobbyPanel));
   else if(s.phase==='opening'){
     const host=!net||net.isHost;
+    openingView(s);
     if(s.firstSeatAt==null){
-      actions.append(button(host?'선 정하기':'방장이 선을 정해요','primary',
-        ()=>advanceOpening('draw-first-seat'),!host||!!net&&(!net.connected||!room)));
+      actions.append(button(host?'항아리를 골라 주세요':'방장이 항아리를 골라요','primary',null,true));
     }else if(firstSeatRevealed){
       actions.append(button(host?'시작하기':'방장이 시작하면 진행돼요','primary',
         ()=>advanceOpening('begin-play'),!host||!!net&&(!net.connected||!room)));
-    }else actions.append(button('선을 정하는 중…','primary',null,true));
+    }else actions.append(button('깃발이 나오는 중…','primary',null,true));
   }
   else if(s.phase==='won')actions.append(button('결과 보기','primary',()=>showResult(true),busy));
   else{
     const disabled=!canCast();
     const throwLabel=pendingRolls(s).length||s.lastMove?.captured&&s.team===s.lastMove.team?'한 번 더 던지기':'윷 던지기';
-    const label=pickingFirst?'선을 정하는 중…':casting?'윷 던지는 중…':busy?'말 이동 중…':bot?'컴퓨터 차례':other?'상대 팀 차례':s.phase==='move'?'말 옮기기':throwLabel;
+    const label=pickingFirst?'선을 정하는 중…':casting?'윷 던지는 중…':busy?'말 이동 중…':bot?'컴퓨터 차례':other?(sideForSeat(s,net.seat)===s.team?'같은 편 차례':'상대 팀 차례'):s.phase==='move'?'말 옮기기':throwLabel;
     if(disabled)actions.append(button(label,'primary',null,true));
     else{castButton.textContent=label;if(!keepCast)actions.append(castButton);}
   }
+  if(net?.canSuggest&&!busy&&!dialog.open)actions.append(button('같은 편에게 추천','secondary team-suggest-action',suggestionPanel));
   scheduleComputer();
   if(resumeActionFocus&&!dialog.open){
     const next=moving&&!steps?$('result-picker').querySelector('button'):actions.querySelector('button:enabled');
@@ -686,7 +693,7 @@ function showEventGuide(){
 function rules(){
   openPanel('놀이 방법','help');
   const list=element('ol');
-  list.append(element('li','윷 던지기를 누르면 섞이고, 떼면 던져요. 윷이나 모가 나오면 한 번 더 던져요.'),element('li','다 던지면 갈 수 있는 칸이 모두 빛나요. 원하는 칸을 누르세요.'));
+  list.append(element('li','항아리를 골라 선공을 정해요. 다음 판에는 새로 뽑아요.'),element('li','윷 던지기를 누르면 섞이고, 떼면 던져요. 윷이나 모가 나오면 한 번 더 던져요.'),element('li','다 던지면 갈 수 있는 칸이 모두 빛나요. 원하는 칸을 누르세요.'));
   const more=element('details',undefined,'game-details');
   more.append(element('summary','자세한 규칙'),
     element('p','‘한 칸 뒤로’가 적힌 윷만 평평한 면이 위로 나오면 ‘뒤로’예요. 판 위의 말 하나를 한 칸 물려요. 첫 도 칸에서 물러나면 나가기 칸에 서요. 거기서 한 칸 더 나가면 골인이에요.'),
@@ -694,14 +701,16 @@ function rules(){
     element('p','갈림길에 멈추면 다음에 지름길을 고를 수 있어요. 나가기 칸을 지나면 골인이에요.'),
     element('p','같은 팀 말은 업어서 함께 가요. 뒤로·도·개·걸로 상대 말을 잡으면 한 번 더 던져요. 남은 결과는 계속 쓸 수 있어요.'));
   if(game.eventTiles)more.append(button('이번 판 특수 칸 보기','secondary',showEventGuide));
+  if(game.teamMode==='pairs')more.append(element('p','2대2는 같은 편의 말을 함께 써요. 네 명이 차례로 던지고, 잡기나 윷·모가 나오면 지금 던진 사람이 계속해요. 온라인에서는 같은 편에게 이동이나 위치를 추천할 수 있어요.'));
+  if(game.matchFormat==='best3')more.append(element('p','3판 2선승은 두 판을 먼저 이긴 팀이 최종 승리해요. 다음 판에도 같은 방과 캐릭터를 그대로 사용해요.'));
   body.append(list,message('우리 팀 말을 먼저 모두 골인시키면 이겨요.'),more,button('알겠어요','primary',closePanel));
 }
 async function resetLocal(setup,computer){
   if(!await trialReady || window.OjjudaGuestAccess?.canPlay()===false)return;
-  const {count,offset,mode,counts,animals}=setup;
+  const {count,offset,mode,counts,animals,teamMode='individual',matchFormat='single',boardTheme='storybook'}=setup;
   const bots=computer?Array.from({length:count-1},(_,i)=>i+1):[];
   closePanel();showTable();localRound++;resumeActionFocus=true;
-  local=newMatch(count,offset,mode,counts,bots,animals);void showState(local,false);
+  local=newMatch(count,offset,mode,counts,bots,animals,{teamMode,matchFormat,boardTheme});void showState(local,false);
 }
 function modePicker(current,onChange){
   const box=element('div'),label=element('label','놀이 방식'),select=element('select');
@@ -739,38 +748,60 @@ function settings(){
   }
   setupControls(body,false);
 }
+function matchPicker(countSelect,{teamMode='individual',matchFormat='single',onChange=()=>{}}={}){
+  const box=element('div',undefined,'yut-match-options');
+  const pairNote=element('p','1·3번은 산호 팀, 2·4번은 바다 팀이에요. 같은 편의 말을 함께 움직여요.','yut-pair-note');
+  const formatNote=element('p','3판 2선승은 2인 대전 또는 2대2에서 선택해요.','yut-format-note');
+  const teams=choiceField(document,{id:'team-mode',label:'팀 구성',choices:[['individual','개인전'],['pairs','2대2 협동']],value:teamMode,onChange:()=>sync(true)});
+  const format=choiceField(document,{id:'match-format',label:'승부 방식',choices:[['single','단판 승부'],['best3','3판 2선승']],value:matchFormat});
+  function sync(notify=false){
+    const pairs=teams.value==='pairs';
+    if(pairs)countSelect.value='4';countSelect.disabled=pairs;
+    const best3=pairs||Number(countSelect.value)===2;
+    if(!best3)format.value='single';format.disable('best3',!best3);
+    pairNote.hidden=!pairs;formatNote.hidden=best3;
+    if(notify)onChange();
+  }
+  countSelect.addEventListener('change',()=>sync(true));
+  box.append(teams.element,pairNote,format.element,formatNote);sync();
+  return {element:box,get teamMode(){return teams.value;},get matchFormat(){return format.value;}};
+}
 function setupControls(target,entry,kind=entry?'computer':(local.computerTeams?.length?'computer':'together')){
   const kinds=element('div',undefined,entry?'seg':'play-kinds');kinds.setAttribute('role','group');kinds.setAttribute('aria-label','대결 방식');
-  const label=element('label','참가 팀');label.htmlFor='team-count';
-  const teamCounts=Array.from({length:TEAMS.length-1},(_,i)=>[i+2,(i+2)+'팀']);
-  const teams=setupSelect('team-count',teamCounts,local.pawns.length);
+  const label=element('label','참가 인원');label.htmlFor='team-count';
+  const teams=setupSelect('team-count',Array.from({length:TEAMS.length-1},(_,i)=>[i+2,(i+2)+'명']),playerCount(local));
   const mode=modePicker(entry?preferredYutDifficulty():(local.mode??DEFAULT_MODE),rememberYutDifficulty),numbers=element('div'),settingsRow=element('div',undefined,'settings-row');numbers.append(label,teams);settingsRow.append(numbers,mode.box);
-  const roster=element('div',undefined,'roster'),head=element('div',undefined,'roster-line roster-head');
-  head.append(element('b','팀 구성'),element('span','동물'),element('span','말 수'));
-  const counts=TEAMS.map((_,t)=>local.pawns[t]?.length??DEFAULT_PIECES);
-  const animals=TEAMS.map((_,t)=>animalFor(t,0,local.zodiacOffset,local.teamAnimals));
+  const counts=TEAMS.map((_,seat)=>local.pieceCounts?.[seat]??local.pawns[seat]?.length??DEFAULT_PIECES);
+  const animals=TEAMS.map((_,seat)=>local.playerAnimals?.[seat]??animalFor(seat,0,local.zodiacOffset,local.teamAnimals));
+  const roster=element('div',undefined,'roster');
+  const match=matchPicker(teams,{teamMode:local.teamMode,matchFormat:local.matchFormat,onChange:()=>drawTeams()});
+  const own=characterPicker(document,{value:animals[0],label:'내 캐릭터',onChange:value=>{animals[0]=value;rememberPreference({animal:value});drawTeams();}});
+  const theme=themePicker(document,{value:local.boardTheme??preferences().boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
+  const appearance=element('div',undefined,'yut-appearance');appearance.append(own.element,theme.element);
   function drawTeams(){
+    const pairs=match.teamMode==='pairs';
+    if(pairs){counts[2]=counts[0];counts[3]=counts[1];}
+    const head=element('div',undefined,'roster-line roster-head');head.append(element('b','참가자'),element('span','캐릭터'),element('span','말 수'));
     roster.replaceChildren(head);
-    for(let t=0;t<Number(teams.value);t++){
-      const row=element('div',undefined,'roster-line'),team=element('div',undefined,'roster-team');
-      team.append(animalIcon(t,0,animals[0],animals),element('span',TEAMS[t].name+' 팀'));
-      const species=setupSelect('team-animal-'+t,ANIMALS.map((name,id)=>[id,name]),animals[t]);
-      const count=setupSelect('team-pieces-'+t,[2,3,4].map(n=>[n,n+'개']),counts[t]);
-      species.setAttribute('aria-label',TEAMS[t].name+' 팀 동물');count.setAttribute('aria-label',TEAMS[t].name+' 팀 말 수');
-      species.onchange=()=>{animals[t]=Number(species.value);team.firstChild.replaceWith(animalIcon(t,0,animals[0],animals));};
-      count.onchange=()=>{counts[t]=Number(count.value);};
-      row.append(team,species,count);roster.append(row);
+    for(let seat=0;seat<Number(teams.value);seat++){
+      const side=pairs?seat%2:seat,row=element('div',undefined,'roster-line'),name=element('div',undefined,'roster-team');
+      name.append(dot(side),element('span',(seat+1)+'번 · '+TEAMS[side].name));
+      const species=characterPicker(document,{value:animals[seat],label:(seat+1)+'번 캐릭터',onChange:value=>{animals[seat]=value;if(seat===0){own.value=value;rememberPreference({animal:value});}}});
+      const count=setupSelect('team-pieces-'+seat,[2,3,4].map(n=>[n,n+'개']),counts[seat]);
+      count.setAttribute('aria-label',(seat+1)+'번 '+TEAMS[side].name+' 팀 말 수');
+      count.onchange=()=>{counts[seat]=Number(count.value);if(pairs){const partner=(seat+2)%4;counts[partner]=counts[seat];roster.querySelector('#team-pieces-'+partner).value=count.value;}};
+      row.append(name,species.element,count);roster.append(row);
     }
   }
-  teams.onchange=drawTeams;drawTeams();
+  drawTeams();
   const actions=element('div',undefined,entry?'entry-actions':'form-actions');
   const start=button('',entry?'ge-primary':'primary',()=>{
     const count=Number(teams.value);
-    const setup={count,counts:counts.slice(0,count),animals:animals.slice(0,count),offset:animals[0],mode:mode.select.value};
+    const setup={count,counts:counts.slice(0,count),animals:animals.slice(0,count),offset:animals[0],mode:mode.select.value,teamMode:match.teamMode,matchFormat:match.matchFormat,boardTheme:theme.value};
     const play=()=>resetLocal(setup,kind==='computer');
     if(local.revision&&local.phase!=='won')confirmPanel('새 판을 시작할까요?','진행 중인 한 기기 게임을 끝내고 새 판을 시작해요.',play);else play();
   });
-  const recordNote=element('p','한 기기에서는 첫 번째 팀('+TEAMS[0].name+' 팀)의 승패가 내 월간 연승에 반영돼요.','ge-copy');
+  const recordNote=element('p','한 기기에서는 첫 번째 참가자가 속한 팀의 승패가 내 월간 연승에 반영돼요.','ge-copy');
   const offlinePanel=element('div'),onlinePanel=entry?element('div'):null;
   if(onlinePanel){
     onlinePanel.id='public-room-host';
@@ -779,17 +810,14 @@ function setupControls(target,entry,kind=entry?'computer':(local.computerTeams?.
   function refresh(){
     for(const item of kinds.children)item.setAttribute('aria-pressed',String(item.dataset.kind===kind));
     start.textContent=entry?'게임 시작하기':'게임 시작';
-    recordNote.hidden=kind!=='together';
-    offlinePanel.hidden=kind==='online';
-    if(onlinePanel)onlinePanel.hidden=kind!=='online';
+    recordNote.hidden=kind!=='together';offlinePanel.hidden=kind==='online';if(onlinePanel)onlinePanel.hidden=kind!=='online';
     if(entry){entryKind=kind;if(kind==='online')void mountRooms();else disposeRooms();}
   }
   for(const [value,title,entryTitle] of [['computer','컴퓨터 대결','컴퓨터 대전'],['together','한 기기','같은 기기'],['online','온라인 멀티','온라인 대전']]){
     const item=button(entry?entryTitle:title,entry?'':'secondary',()=>{if(!entry&&value==='online'){showEntry('online');return;}kind=value;refresh();});item.dataset.kind=value;kinds.append(item);
   }
-  const options=element('details',undefined,entry?'ge-more':'game-details');
-  options.append(element('summary','팀별 동물·말 수'),roster);
-  actions.append(start);offlinePanel.append(settingsRow,recordNote,...(entry?[actions,options]:[options,actions]));
+  const options=element('details',undefined,entry?'ge-more':'game-details');options.append(element('summary','참가자별 캐릭터·말 수'),roster);
+  actions.append(start);offlinePanel.append(settingsRow,match.element,appearance,recordNote,actions,options);
   target.append(kinds,offlinePanel);if(onlinePanel)target.append(onlinePanel);refresh();
 }
 function disposeRooms(){entryEpoch++;roomUI?.dispose();roomUI=null;}
@@ -821,9 +849,10 @@ async function ensureDirectory(){
   try{return await pending;}finally{if(directoryPending===pending)directoryPending=null;}
 }
 function defaultRoomSetup(count){
-  return {count,counts:Array.from({length:count},(_,i)=>local.pawns[i]?.length??DEFAULT_PIECES),
-    animals:Array.from({length:count},(_,i)=>animalFor(i,0,local.zodiacOffset,local.teamAnimals)),
-    offset:local.zodiacOffset,mode:preferredYutDifficulty()};
+  const appearance=preferences();
+  return {count,counts:Array.from({length:count},(_,i)=>local.pieceCounts?.[i]??DEFAULT_PIECES),
+    animals:Array.from({length:count},(_,i)=>i===0?appearance.animal:local.playerAnimals?.[i]??animalFor(i,0,appearance.animal,null)),
+    offset:appearance.animal,mode:preferredYutDifficulty(),teamMode:'individual',matchFormat:'single',boardTheme:appearance.boardTheme};
 }
 function publicSetupForm(form){
   const details=element('details',undefined,'game-details'),content=element('div'),roster=element('div',undefined,'roster');
@@ -831,21 +860,25 @@ function publicSetupForm(form){
   mode.addEventListener('change',()=>rememberYutDifficulty(mode.value));
   const label=element('label','놀이 방식');label.htmlFor=mode.id;
   const settings=defaultRoomSetup(TEAMS.length);
-  details.append(element('summary','놀이 설정'),content);content.append(label,mode,roster);
+  const match=matchPicker(form.elements.capacity,{onChange:()=>draw()});
+  const own=characterPicker(document,{value:settings.animals[0],label:'내 캐릭터',onChange:value=>{settings.animals[0]=value;rememberPreference({animal:value});draw();}});
+  const theme=themePicker(document,{value:settings.boardTheme,onChange:boardTheme=>rememberPreference({boardTheme})});
+  const appearance=element('div',undefined,'yut-appearance');appearance.append(own.element,theme.element);
+  details.append(element('summary','놀이 설정·빈자리 캐릭터'),content);content.append(label,mode,roster);
   function draw(){
-    const count=Number(form.elements.capacity.value)||2;roster.replaceChildren();
-    for(let t=0;t<count;t++){
-      const row=element('div',undefined,'roster-line'),name=element('span',TEAMS[t].name+' 팀');
-      const animal=setupSelect('room-animal-'+t,ANIMALS.map((n,i)=>[i,n]),settings.animals[t]);
-      const pieces=setupSelect('room-pieces-'+t,[2,3,4].map(n=>[n,n+'개']),settings.counts[t]);
-      animal.setAttribute('aria-label',TEAMS[t].name+' 팀 동물');pieces.setAttribute('aria-label',TEAMS[t].name+' 팀 말 수');
-      animal.onchange=()=>{settings.animals[t]=Number(animal.value);};pieces.onchange=()=>{settings.counts[t]=Number(pieces.value);};
-      row.append(name,animal,pieces);roster.append(row);
+    const count=Number(form.elements.capacity.value)||2,pairs=match.teamMode==='pairs';roster.replaceChildren();
+    if(pairs){settings.counts[2]=settings.counts[0];settings.counts[3]=settings.counts[1];}
+    for(let seat=0;seat<count;seat++){
+      const side=pairs?seat%2:seat,row=element('div',undefined,'roster-line'),name=element('span',(seat+1)+'번 · '+TEAMS[side].name);
+      const animal=characterPicker(document,{value:settings.animals[seat],label:(seat+1)+'번 캐릭터',onChange:value=>{settings.animals[seat]=value;if(seat===0){own.value=value;rememberPreference({animal:value});}}});
+      const pieces=setupSelect('room-pieces-'+seat,[2,3,4].map(n=>[n,n+'개']),settings.counts[seat]);
+      pieces.setAttribute('aria-label',(seat+1)+'번 '+TEAMS[side].name+' 팀 말 수');
+      pieces.onchange=()=>{settings.counts[seat]=Number(pieces.value);if(pairs){const partner=(seat+2)%4;settings.counts[partner]=settings.counts[seat];roster.querySelector('#room-pieces-'+partner).value=pieces.value;}};
+      row.append(name,animal.element,pieces);roster.append(row);
     }
   }
-  form.elements.capacity.addEventListener('change',draw);
-  form.querySelector('[data-create-capacity]').after(details);queueMicrotask(()=>{if(form.isConnected)draw();});
-  return count=>({...settings,count,mode:mode.value,offset:settings.animals[0],counts:settings.counts.slice(0,count),animals:settings.animals.slice(0,count)});
+  form.querySelector('[data-create-capacity]').after(match.element,appearance,details);draw();
+  return count=>({...settings,count,mode:mode.value,offset:settings.animals[0],counts:settings.counts.slice(0,count),animals:settings.animals.slice(0,count),teamMode:match.teamMode,matchFormat:match.matchFormat,boardTheme:theme.value});
 }
 async function mountRooms(){
   const host=$('public-room-host');
@@ -892,15 +925,27 @@ function renderPublicLobby(){
     try{await navigator.clipboard.writeText(publicInviteUrl());copy.textContent='복사했어요';}
     catch{openPanel('친구 초대','invite');const input=element('input');input.value=publicInviteUrl();input.readOnly=true;input.setAttribute('aria-label','초대 링크');body.append(input);input.focus();input.select();}
   });meta.append(copy);target.append(meta);
+  const badges=element('div',undefined,'yut-setup-badges');
+  for(const text of [net.setup?.teamMode==='pairs'?'2대2 협동':'개인전',net.setup?.matchFormat==='best3'?'3판 2선승':'단판 승부',THEMES.find(t=>t.id===net.setup?.boardTheme)?.name||'초가집 마당'])badges.append(element('span',text));
+  target.append(badges);
   const players=element('ol',undefined,'room-players');players.setAttribute('aria-label','참가자');
   for(let seat=0;seat<capacity;seat++){
     const key=net.seats[seat],member=net.players?.find(p=>p.key===key),name=member?.name||net.names?.[key];
+    const side=net.setup?.teamMode==='pairs'?seat%2:seat,animal=net.setup?.animals?.[seat]??member?.animal??animalFor(seat,0,net.setup?.offset??11);
     const row=element('li',undefined,'lobby-player'+(key?'':' is-empty'));
-    row.append(dot(seat));const text=element('div');text.append(element('strong',key?(name||TEAMS[seat].name+' 팀'):'참가 대기'));
-    text.append(element('small',key?`${TEAMS[seat].name} 팀${seat===net.seat?' · 나':''}${member?.is_host||key===net.host?' · 방장':''}`:TEAMS[seat].name+' 팀'));
+    row.append(characterIcon(document,animal,TEAMS[side].color),dot(side));const text=element('div');text.append(element('strong',key?(name||TEAMS[side].name+' 팀'):'참가 대기'));
+    text.append(element('small',`${TEAMS[side].name} 팀 · ${ANIMALS[animal]}${seat===net.seat?' · 나':''}${member?.is_host||key===net.host?' · 방장':''}`));
     row.append(text);players.append(row);
   }
   target.append(players);
+  if(net.seat>=0){
+    const own=characterPicker(document,{value:net.setup?.animals?.[net.seat]??11,label:'내 캐릭터',disabled:startingRoom||!net.connected,onChange:async animal=>{
+      const active=room;
+      try{if(await active?.chooseCharacter(animal))rememberPreference({animal});}
+      catch(error){roomIssue=onlineMessage(error);}
+      finally{if(room===active&&net?.directory&&!net.game)renderPublicLobby();}
+    }});target.append(own.element);
+  }
   const status=roomIssue||net.status||(net.isHost?(net.seats.length<capacity?'시작하면 빈자리는 컴퓨터가 채워요.':'모두 모였어요. 게임을 시작하세요.'):'방장이 시작하면 게임판이 열려요.');
   target.append(message(status));
   const controls=element('div',undefined,'room-actions');
@@ -962,9 +1007,11 @@ function lobbyPanel(){
   if(net.directory&&!net.game){renderPublicLobby();return;}
   openPanel('온라인 대기실','lobby');
   const capacity=net.setup?.count??TEAMS.length;
-  const seat=net.seat<0?'자리 확인 중':TEAMS[net.seat].name+' 팀';
+  const side=net.game?sideForSeat(net.game,net.seat):net.setup?.teamMode==='pairs'?net.seat%2:net.seat;
+  const seat=net.seat<0?'자리 확인 중':TEAMS[side].name+' 팀';
   if(net.directory)body.append(message(`방 #${net.room_no} · ${net.title}`));
-  body.append(message('접속 '+net.seats.length+'/'+capacity+'팀 · 내 자리 '+seat));
+  body.append(message('접속 '+net.seats.length+'/'+capacity+'명 · 내 자리 '+seat));
+  if(!net.game&&net.seat>=0)body.append(characterPicker(document,{value:net.setup?.animals?.[net.seat]??11,label:'내 캐릭터',onChange:async animal=>{try{await room?.chooseCharacter(animal);rememberPreference({animal});}catch(error){body.append(message(onlineMessage(error)));}}}).element);
   const actions=element('div',undefined,'form-actions room-actions');
   actions.append(button('방 나가기','secondary',()=>confirmPanel('방 나가기',net.isHost?'이 방의 게임을 끝낼까요?':'현재 방에서 나갈까요?',leaveRoom)));
   if(net.isHost&&!net.game){
@@ -1010,8 +1057,8 @@ let lastLobby='';
 function networkUpdate(v){
   net=v;
   if(v.directory&&v.closed){const issue=v.status;void leaveRoom().then(()=>onlineNote(issue||'방이 닫혔어요. 다른 방을 골라 주세요.'));return;}
-  const signature=JSON.stringify([v.seats,v.status,!!v.game,v.seat,v.connected,v.names,v.title]);
-  if(v.game&&(!shown||!roomGame||v.game.revision!==game.revision||v.game.phase!==game.phase||v.game.firstSeatAt!==game.firstSeatAt)){const first=!roomGame;roomGame=true;showTable();if(first&&panel==='lobby')closePanel();void showState(v.game,!first);}
+  const signature=JSON.stringify([v.seats,v.status,!!v.game,v.seat,v.connected,v.names,v.title,v.setup,v.players,v.suggestion,v.canSuggest]);
+  if(v.game&&(!shown||!roomGame||v.game.roundId!==game.roundId||v.game.revision!==game.revision||v.game.phase!==game.phase||v.game.firstSeatAt!==game.firstSeatAt)){const first=!roomGame;roomGame=true;showTable();if(first&&panel==='lobby')closePanel();void showState(v.game,!first);}
   if(signature!==lastLobby){lastLobby=signature;if(v.directory&&!v.game)renderPublicLobby();else if(panel==='lobby'&&dialog.open)lobbyPanel();renderHUD();}
 }
 let roomGame=false;
@@ -1040,7 +1087,7 @@ async function leaveRoom(){
 }
 $('settings').onclick=()=>settings();$('team-title').onclick=standings;$('close').onclick=closePanel;
 body.addEventListener('click',event=>{if(event.target.closest('[data-act="close"]'))closePanel();});
-dialog.addEventListener('close',()=>{if(!dialog.open){panel='';renderHUD();}});
+dialog.addEventListener('close',()=>{if(!dialog.open){if(panel==='result')disposeHighlights();panel='';renderHUD();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}});
 reduced.addEventListener?.('change',()=>{if(hold)toss.shuffle(reduced.matches);else if(reduced.matches&&casting){toss.cancel();sounds.stop();}});
 void showState(local,false);
@@ -1062,7 +1109,7 @@ for(const link of document.querySelectorAll('.mp-entry-back,.rail-btn.back'))lin
   if(!net?.directory)return;event.preventDefault();const href=link.href;void leaveRoom().finally(()=>location.assign(href));
 });
 window.addEventListener('pagehide',()=>{
-  disposeRooms();returnToPublic=!!net?.directory||entryKind==='online';
+  disposeRooms();disposeHighlights();returnToPublic=!!net?.directory||entryKind==='online';
   const previous=directory,previousRoom=room;
   directory=null;directoryPending=null;directoryGeneration++;++attempt;pendingRoom=false;
   room=null;net=null;roomGame=false;lastLobby='';

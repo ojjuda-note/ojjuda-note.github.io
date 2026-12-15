@@ -5,6 +5,10 @@ import {JSDOM} from 'jsdom';
 import * as rules from '../games/yut/rules.mjs';
 import * as results from '../games/yut/results.mjs';
 import {ANIMALS,animalFor} from '../games/yut/zodiac.mjs';
+import * as customize from '../games/yut/customize.mjs';
+import * as themes from '../games/yut/themes.mjs';
+import {createJarOpening} from '../games/yut/opening.mjs';
+import {createHighlightReel} from '../games/yut/highlights-view.mjs';
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
@@ -15,7 +19,7 @@ const publicCard=(patch={})=>({room_no:1842,kind:'yut',native:true,title:'친구
 // form events and page lifecycle run the production code in the same DOM.
 function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards=[],enterGate=null,createGate=null,joinGate=null,storage=null,difficulty=null}={}){
   const dom=new JSDOM(source('../games/yut/index.html'),{url,runScripts:'outside-only',pretendToBeVisual:true});
-  const w=dom.window,doc=w.document,calls={enter:0,list:0,create:[],join:[],cancel:[],start:0,close:0,legacy:0,directoryCreated:0,directoryClosed:0};
+  const w=dom.window,doc=w.document,calls={enter:0,list:0,create:[],join:[],cancel:[],start:0,close:0,legacy:0,directoryCreated:0,directoryClosed:0,characters:[],nextRound:0,suggestions:[]};
   const state={actor,cards,room:null,onUpdate:null,onAuthChange:null,startGate:null,startError:null};
   const noop=()=>{};
   const board=new Proxy({},{get:()=>noop});
@@ -27,7 +31,7 @@ function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards
   if(storage)for(const [key,value] of Object.entries(storage))w.sessionStorage.setItem(key,JSON.stringify(value));
   if(difficulty)w.localStorage.setItem('ojjuda.yut.difficulty.v1',difficulty);
   function view(patch={}){
-    return {host:'host-key',isHost:true,seats:['host-key'],seat:0,setup:{count:4,mode:'easy',counts:[4,4,4,4],animals:[11,9,5,8],offset:11},game:null,status:'',connected:true,
+    return {host:'host-key',isHost:true,seats:['host-key'],seat:0,setup:{count:4,mode:'easy',counts:[4,4,4,4],animals:[11,9,5,8],offset:11,teamMode:'individual',matchFormat:'single',boardTheme:'storybook'},game:null,status:'',connected:true,suggestion:null,canSuggest:false,
       directory:true,room_no:1842,title:'친구와 윷놀이',names:{'host-key':'민준'},players:[{key:'host-key',name:'민준',seat:0,is_host:true}],...patch};
   }
   async function open(update,patch={}){
@@ -35,8 +39,13 @@ function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards
     return {view:()=>state.room,async start(){
       calls.start++;if(state.startGate)await state.startGate.promise;
       if(state.startError)throw state.startError;
-      state.room={...state.room,game:rules.newGame(state.room.setup.count)};update(state.room);
-    },opening:noop,computerAction:noop,action:noop,async close(){calls.close++;}};
+      const s=state.room.setup;
+      state.room={...state.room,game:rules.newGame(s.count,s.offset,s.mode,s.counts,[],s.animals,s)};update(state.room);
+    },opening:noop,computerAction:noop,action:noop,
+      async chooseCharacter(animal){calls.characters.push(animal);const animals=[...state.room.setup.animals];animals[state.room.seat]=animal;state.room={...state.room,setup:{...state.room.setup,animals}};update(state.room);return true;},
+      nextRound(){calls.nextRound++;const game=rules.nextRound(state.room.game);if(game===state.room.game)return false;state.room={...state.room,game};update(state.room);return true;},
+      async suggestMove(move){calls.suggestions.push({kind:'move',...move});return true;},async suggestPin(node){calls.suggestions.push({kind:'pin',node});return true;},
+      async close(){calls.close++;}};
   }
   const directory={
     get userId(){return state.actor;},
@@ -48,8 +57,11 @@ function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards
   };
   const client={auth:{async getSession(){return {data:{session:state.actor?{user:{id:state.actor}}:null}};}}};
   w.OjjudaGetClient=async()=>client;
+  w.__yutRules=rules;
+  const resultCode=source('../games/yut/results.mjs').replace(/^import\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"];?$/gm,(_line,names)=>`const {${names}}=window.__yutRules;`).replace(/^export /gm,'');
+  const domResults=w.eval(`(()=>{${resultCode};return {roundSummary,roundStandings,roundOutcome};})()`);
   const modules={
-    './results.mjs':results,
+    './results.mjs':{...results,...domResults},
     './rules.mjs':rules,
     './board.mjs':{createBoard:()=>board,PAWN_HOP_MS:0},
     './toss.mjs':{createToss:()=>({cancel:noop,shuffle:noop,play:async()=>{}}),drawRack:noop,drawFirstSeatStick:noop},
@@ -63,7 +75,11 @@ function fixture(t,{actor='member-a',url='https://example.test/games/yut/',cards
         close(){if(!closed){closed=true;calls.directoryClosed++;}}
       });
     }},
-    './zodiac.mjs':{ANIMALS,animalFor,drawZodiac:noop}
+    './zodiac.mjs':{ANIMALS,animalFor,drawZodiac:noop},
+    './themes.mjs':themes,
+    './customize.mjs':{...customize,preferences:()=>customize.preferences(w.localStorage),rememberPreference:patch=>customize.rememberPreference(patch,w.localStorage)},
+    './opening.mjs':{createJarOpening},
+    './highlights-view.mjs':{createHighlightReel}
   };
   w.__yutModules=modules;
   w.eval(source('../features/arcade/arcade-rooms.js'));
@@ -251,4 +267,87 @@ test('Yut opens in computer mode and restores the last selected normal/easy diff
   assert.match(reopened.doc.getElementById('game-mode').selectedOptions[0].textContent,/쉬움/);
   const invited=fixture(t,{url:'https://example.test/games/yut/?mode=online'});
   assert.equal(active(invited),'online','explicit online access still opens the multiplayer tab');
+});
+
+async function pickCharacter(f,container,animal){
+  const picker=container.querySelector('.character-picker');assert.ok(picker,'picture character picker');
+  picker.querySelector('summary').click();await f.settle();
+  const button=picker.querySelector('[data-character-choice="'+animal+'"]');assert.ok(button);button.click();await f.settle();
+}
+
+test('online creation sends cooperative match, chosen character and board theme together',async t=>{
+  const f=fixture(t);await f.online();f.doc.querySelector('[data-arcade-action="create"]').click();await f.settle();
+  const form=f.doc.getElementById('arcade-room-form');form.elements.title.value='네 명의 겨울 윷놀이';
+  form.querySelector('[data-choice="pairs"]').click();form.querySelector('[data-choice="best3"]').click();
+  assert.equal(form.elements.capacity.value,'4');assert.equal(form.elements.capacity.disabled,true);
+  await pickCharacter(f,form.querySelector('.yut-appearance'),23);
+  const theme=form.querySelector('.theme-picker');theme.querySelector('summary').click();await f.settle();theme.querySelector('[data-theme-choice="winter"]').click();
+  form.querySelector('#room-pieces-0').value='3';form.querySelector('#room-pieces-0').dispatchEvent(new f.w.Event('change'));
+  assert.equal(form.querySelector('#room-pieces-2').value,'3','partners use one shared piece count');
+  form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));await f.settle();
+  assert.equal(f.calls.create.length,1);const {params,setup}=f.calls.create[0];
+  assert.equal(params.capacity,4);assert.equal(setup.teamMode,'pairs');assert.equal(setup.matchFormat,'best3');assert.equal(setup.boardTheme,'winter');
+  assert.equal(setup.animals[0],23);assert.equal(setup.offset,23);assert.deepEqual(Array.from(setup.counts),[3,4,3,4]);
+  assert.match(f.doc.getElementById('online-lobby-body').textContent,/2대2 협동/);assert.match(f.doc.getElementById('online-lobby-body').textContent,/3판 2선승/);
+  assert.match(f.doc.getElementById('online-lobby-body').textContent,/사슴/);
+  f.button('게임 시작').click();await f.settle();
+  assert.equal(f.state.room.game.teamMode,'pairs');assert.equal(f.state.room.game.pawns.length,2);assert.equal(f.state.room.game.pawns[0].length,3);
+  assert.equal(f.state.room.game.boardTheme,'winter');assert.deepEqual(f.state.room.game.playerAnimals,Array.from(setup.animals));
+});
+
+test('individual rooms with more than two players switch back to a single game',async t=>{
+  const f=fixture(t);await f.online();f.doc.querySelector('[data-arcade-action="create"]').click();await f.settle();
+  const form=f.doc.getElementById('arcade-room-form');form.elements.capacity.value='2';form.elements.capacity.dispatchEvent(new f.w.Event('change'));
+  const best3=form.querySelector('[data-choice="best3"]');best3.click();assert.equal(best3.getAttribute('aria-pressed'),'true');
+  form.elements.capacity.value='3';form.elements.capacity.dispatchEvent(new f.w.Event('change'));
+  assert.equal(best3.disabled,true);assert.equal(form.querySelector('[data-choice="single"]').getAttribute('aria-pressed'),'true');
+  form.querySelector('[data-choice="pairs"]').click();assert.equal(best3.disabled,false);assert.equal(form.elements.capacity.value,'4');
+});
+
+test('a guest chooses their own character in the waiting room without changing the host',async t=>{
+  const f=fixture(t,{url:'https://example.test/games/yut/?room=1842'});await f.settle();
+  const before=[...f.state.room.setup.animals],body=f.doc.getElementById('online-lobby-body');
+  await pickCharacter(f,body,22);
+  assert.deepEqual(f.calls.characters,[22]);assert.equal(f.state.room.setup.animals[0],before[0]);assert.equal(f.state.room.setup.animals[1],22);
+  assert.match(body.querySelectorAll('.room-players li')[1].textContent,/카피바라.*나/);
+  assert.equal(JSON.parse(f.w.localStorage.getItem('ojjuda.yut.storybook.v1')).animal,22);
+  assert.equal(f.button('게임 시작'),undefined);
+});
+
+function finishedPairGame(){
+  const game=rules.newGame(4,12,'easy',4,[],[12,13,22,23],{teamMode:'pairs',matchFormat:'best3',boardTheme:'winter'});
+  return rules.move({...game,eventTiles:{},team:0,turnSeat:2,phase:'move',pendingRolls:[1],steps:1,pawns:[[[0],[rules.FINISH],[rules.FINISH],[rules.FINISH]],[[],[],[],[]]]},0,false,1);
+}
+
+test('the host starts the next online round without leaving or creating another room',async t=>{
+  const f=fixture(t);await createRoom(f,'3판 2선승',4);
+  const game=finishedPairGame();f.emit({game,setup:{...f.state.room.setup,teamMode:'pairs',matchFormat:'best3',boardTheme:'winter',animals:game.playerAnimals}});await f.settle();
+  assert.ok(f.button('다음 판 시작'));assert.ok(f.doc.querySelector('.yut-highlight'),'an actual finishing move is offered as the highlight');
+  const roundId=game.roundId;f.button('다음 판 시작').click();await f.settle();
+  assert.equal(f.calls.nextRound,1);assert.equal(f.calls.close,0);assert.equal(f.calls.create.length,1);
+  assert.equal(f.state.room.game.series.round,2);assert.notEqual(f.state.room.game.roundId,roundId);
+  assert.deepEqual(f.state.room.game.playerAnimals,[12,13,22,23]);assert.equal(f.state.room.game.boardTheme,'winter');
+  assert.equal(f.doc.getElementById('sheet').open,false,'the previous fallback result dialog does not cover the next jar draw');
+  assert.ok(f.doc.getElementById('online-lobby').closest('[hidden]'));assert.equal(f.doc.getElementById('tabletop').hidden,false);
+  assert.equal(f.doc.querySelectorAll('.storybook-jar').length,2);
+});
+
+test('a guest sees a disabled next-round control after a cooperative round',async t=>{
+  const f=fixture(t,{url:'https://example.test/games/yut/?room=1842'});await f.settle();
+  const game=finishedPairGame();f.emit({game,setup:{...f.state.room.setup,teamMode:'pairs',matchFormat:'best3',animals:game.playerAnimals}});await f.settle();
+  const wait=f.button('방장이 다음 판을 열어요');assert.ok(wait);assert.equal(wait.disabled,true);wait.click();
+  assert.equal(f.calls.nextRound,0);assert.equal(f.calls.close,0);assert.equal(f.calls.create.length,0);
+});
+
+test('a teammate can send a suggested move or position without moving a pawn',async t=>{
+  const f=fixture(t,{url:'https://example.test/games/yut/?room=1842'});await f.settle();
+  const base=rules.newGame(4,12,'easy',4,[],[12,13,22,23],{teamMode:'pairs',matchFormat:'best3',boardTheme:'winter'});
+  const game={...base,eventTiles:{},phase:'move',pendingRolls:[1],steps:1,team:1,turnSeat:3};
+  f.emit({game,canSuggest:true,setup:{...f.state.room.setup,teamMode:'pairs',matchFormat:'best3',animals:game.playerAnimals}});await f.settle();
+  const before=structuredClone(game.pawns);f.button('같은 편에게 추천').click();await f.settle();
+  f.doc.querySelector('#dialog-body [data-choice="pin"]').click();f.doc.getElementById('suggestion-node').value='22';
+  f.button('같은 편에게 표시').click();await f.settle();assert.deepEqual(f.calls.suggestions,[{kind:'pin',node:22}]);
+  f.button('같은 편에게 추천').click();await f.settle();f.doc.querySelector('.suggestion-choices > button').click();await f.settle();
+  assert.equal(f.calls.suggestions[1].kind,'move');assert.equal(f.calls.suggestions[1].index,0);assert.equal(f.calls.suggestions[1].steps,1);
+  assert.deepEqual(game.pawns,before);
 });

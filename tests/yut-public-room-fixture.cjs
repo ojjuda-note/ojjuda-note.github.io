@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
 const users=Array.from({length:12},(_,i)=>`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`);
-async function fixture(){
+async function fixture({upgrade=true}={}){
   const db=new PGlite();
   await db.exec(`
     create role anon; create role authenticated;
@@ -30,6 +30,11 @@ async function fixture(){
   const directory=path.join(__dirname,'../supabase/migrations');
   const migration=fs.readdirSync(directory).find(name=>name.endsWith('_yut_public_multiplayer_rooms.sql'));
   await db.exec(fs.readFileSync(path.join(directory,migration),'utf8'));
+  const applyUpgrade=async()=>{
+    const update=fs.readdirSync(directory).find(name=>name.endsWith('_yut_cooperative_matches.sql'));
+    await db.exec(fs.readFileSync(path.join(directory,update),'utf8'));
+  };
+  if(upgrade)await applyUpgrade();
   async function as(actor,query,params=[],role='authenticated'){
     return db.transaction(async tx=>{
       if(!['authenticated','anon'].includes(role))throw Error('invalid test role');
@@ -41,6 +46,6 @@ async function fixture(){
   const call=async(actor,action,room=null,options={},role)=>
     (await as(actor,'select public.yut_room_service($1,$2,$3) value',[action,room,options],role)).rows[0].value;
   const list=async actor=>(await as(actor,'select public.arcade_general_extra_rooms() value')).rows[0].value.rooms;
-  return {db,users,call,as,list,close:()=>db.close()};
+  return {db,users,call,as,list,upgrade:applyUpgrade,close:()=>db.close()};
 }
 module.exports={fixture,users};
