@@ -5,7 +5,7 @@
 - 기준 main: `399716ca8d000dc08ff85c589c09c32278e31307`, 운영 윷놀이 1.24.2.
 - 사용자 피드백: 이전 빛기둥이 더 예뻤고 전체 그래픽이 후퇴했다. 효과와 그림을 자연스럽고 세련되게 조정한다.
 - 목표: 윷놀이 **1.24.3**, release revision `20261216-yut-light1`.
-- 상태: 구현·로컬 화면 검수 완료, 배포 전. 운영 확인은 완료 후 기록한다.
+- 상태: 구현·로컬 화면 검수 및 1.24.3 Pages 배포 완료. 후속 업기 칸 오류는 `ops/arcade-yut-carry-20261216.md`에서 이어간다.
 
 ## 설계
 
@@ -36,7 +36,8 @@
 - 최종 무음 영상은 로컬 fixture의 실제 터치 선택→이동, 드래그→드롭을 기록했다. 콜백은 각각 1회였으며 renderer 이동을 확인했다. 운영 경기·점수·쭈 검증 영상으로 계산하지 않는다.
 - 성능: Chromium 152, 390px·DPR 2·CPU 4배 제한, 같은 선택/hover 장면 각 버전·상태별 80회. 선택 중앙값/p95는 2.20/3.20 → 3.25/4.70ms, hover는 2.25/3.90 → 2.80/4.60ms였다. 부드러운 광량 표현으로 동기 Canvas 제출 비용은 증가했으며, 이전에 정한 로컬 p95 16.7ms 예산 안이었다. 이 값은 GPU 합성·디스플레이 표시나 Android FPS 측정이 아니다. 실제 기기 60fps 합격으로 보고하지 않는다.
 - 근거: `capture-before-historical-beam-report.json`, `capture-after-report.json`, `touch-video-report.json`, `board-render-cpu-measurements.json`, `reaction-tests.log`, `board-tests.log`, `release-tests.log`. 중간 14개 시나리오는 `intermediate-balanced-light/capture-after-report.json`에 따로 기록한다.
-- 배포 근거는 운영 확인 후 갱신한다.
+- 배포: [PR #2063](https://github.com/ojjuda-note/ojjuda-note.github.io/pull/2063), 커밋 `c9eac1b17c88570e3cb5fb467090ac49098581ee`, [Pages 49588848953](https://github.com/ojjuda-note/ojjuda-note.github.io/actions/runs/49588848953) 성공. 업로드한 10개 파일의 Git blob은 검수한 로컬 파일과 일치했다.
+- 공개 파일 직접 HTTP 검사는 실행 환경의 네트워크 정책으로 `https://ojjuda.kr:443` 접근이 차단되어 완료하지 못했다. 이후 기존 공개 브라우저의 오락실을 새로고침하고 실제 카드 href가 `/games/yut/?v=20261216-yut-light1`인 것은 확인했다. Pages·입구·업로드 원본 검증을 운영 파일 HTTP 해시 검증이나 한 판 재플레이 성공으로 대체하지 않는다.
 - Android 실기기 및 실제 회원 2개 세션의 운영 멀티·기록·쭈 정산은 이번 실행에서도 미검증이다. 기존 비회원 한 판 사용 제한을 우회하지 않는다.
 
 ## 배포·복구
