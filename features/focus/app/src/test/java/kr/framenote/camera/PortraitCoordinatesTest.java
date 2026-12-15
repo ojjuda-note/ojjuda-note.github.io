@@ -21,6 +21,31 @@ public class PortraitCoordinatesTest {
                 measured?new PointF(b.centerX()+20,b.centerY()):null,0,0,0);
     }
 
+    @Test public void cropReplaySeparatesLightInFullImageCoordinates(){
+        Bitmap b=Bitmap.createBitmap(120,240,Bitmap.Config.ARGB_8888);
+        int dark=0xff685540;
+        try{
+            RectF crop=new RectF(.25f,.125f,.75f,.875f);
+            for(boolean vertical:new boolean[]{false,true}){
+                Portrait first=new Portrait(vertical?.5f:.4f,vertical?.4f:.5f,.24f,.75f,false);
+                Portrait second=new Portrait(vertical?.5f:.6f,vertical?.6f:.5f,.24f,.75f,false);
+                for(boolean reverse:new boolean[]{false,true}){
+                    Portrait[] pair=reverse?new Portrait[]{second,first}:new Portrait[]{first,second};
+                    b.eraseColor(dark);
+                    CaptureFinish.applyFaces(b,crop,pair,new float[]{.2f,.2f});
+                    assertEquals(dark,b.getPixel(60,120));
+                    assertNotEquals(dark,b.getPixel(vertical?60:36,vertical?88:120));
+                    assertNotEquals(dark,b.getPixel(vertical?60:84,vertical?152:120));
+                    assertSame(first,pair[reverse?1:0]);
+                }
+            }
+            Portrait single=new Portrait(.5f,.5f,.1f,.75f,false);
+            b.eraseColor(dark);
+            CaptureFinish.applyFaces(b,crop,new Portrait[]{single,single},new float[]{.2f,.2f});
+            assertEquals(dark,b.getPixel(60,120));
+        }finally{b.recycle();}
+    }
+
     @Test public void reopenedHalfLightDoesNotStackBetweenSubjects()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         Bitmap upright=Bitmap.createBitmap(240,320,Bitmap.Config.ARGB_8888);

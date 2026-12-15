@@ -137,6 +137,7 @@ def isolate(work):
             # Allow cache replay, never publish from a host test.
             'static android.net.Uri publish(android.content.Context c, Bitmap b, byte[] j, String s)'
             '{throw new AssertionError();}')
+    include('CaptureFinish', 'static void applyFaces(', '\n}')
     include('AiPhotoFiles', 'static Bitmap decodeUpright', 'static Uri publish')
     include('SubjectStyle', 'static final class Frame', 'void composePhoto',
             'static final SubjectStyle SEA=new SubjectStyle(); float focusY;')
