@@ -190,8 +190,9 @@ final class PortraitComplexion {
     private static final class OrderGuard {
         static final int UNIT=4, MAX=28*UNIT;
         final int width,depth;
-        final int[][] original,output;
-        final byte[][] fill,envelope;
+        final int[][] output;
+        final int[] before;
+        final byte[][] lightness,fill,envelope;
 
         // Depth-first work list. Each pending path has strictly increasing
         // caps and at most four neighbours per step. Avoid recursion on ART.
@@ -201,7 +202,8 @@ final class PortraitComplexion {
         OrderGuard(int width,int height){
             this.width=width;
             depth=Math.min(height,MAX+1);
-            original=new int[depth][width];
+            before=new int[width];
+            lightness=new byte[depth][width];
             output=new int[depth][width];
             fill=new byte[depth][width];
             envelope=new byte[depth][width];
@@ -209,11 +211,14 @@ final class PortraitComplexion {
 
         boolean write(Bitmap image,Rect box,int y){
             int slot=y%depth;
-            int[] before=original[slot],after=output[slot];
+            // Pending rows are still untouched in the bitmap. Keep only their
+            // luminance for edge checks, and read full RGB at the final write.
+            image.getPixels(before,0,width,box.left,box.top+y,width,1);
+            int[] after=output[slot];
             for(int x=0;x<width;x++){
                 int p=before[x],q=after[x];
                 if(p==q)continue;
-                int lift=Portrait.luminance(q)-Portrait.luminance(p);
+                int lift=Portrait.luminance(q)-(lightness[slot][x]&255);
                 int cut=lift-(fill[slot][x]+UNIT/2)/UNIT;
                 if(lift<0)after[x]=p;
                 if(cut<=0)continue;
@@ -227,9 +232,10 @@ final class PortraitComplexion {
 
         void add(int y,int[] row){
             int slot=y%depth;
-            System.arraycopy(row,0,original[slot],0,width);
+            byte[] levels=lightness[slot];
             for(int x=0;x<width;x++){
                 int light=Portrait.luminance(row[x]);
+                levels[x]=(byte)light;
                 int lift=Portrait.luminance(output[slot][x])-light;
                 int level=Math.max(0,Math.min(MAX,lift*UNIT));
                 fill[slot][x]=(byte)level;
@@ -262,7 +268,7 @@ final class PortraitComplexion {
             int a=y%depth,b=v%depth;
             int next=fill[b][u];
             if(next<=level+1)return;
-            int gap=Portrait.luminance(original[a][x])-Portrait.luminance(original[b][u]);
+            int gap=(lightness[a][x]&255)-(lightness[b][u]&255);
             int delta=gap==0?envelope[b][u]-envelope[a][x]:
                     (gap<0?-gap:gap-1)*UNIT;
             int cap=level+Math.max(1,delta);

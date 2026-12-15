@@ -207,6 +207,35 @@ public class PortraitComplexionTest {
         checkSubtleEdges(true,false);
     }
 
+    @Test public void delayedWritesPreserveOffsetFaceAcrossUnsignedLumaBoundary(){
+        int size=256,left=23,top=39;
+        Bitmap image=Bitmap.createBitmap(320,320,Bitmap.Config.ARGB_8888);
+        Bitmap crop=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        try{
+            image.eraseColor(Color.DKGRAY);
+            int[] source=new int[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                int tint=x>90&&x<166&&y>90&&y<166&&(y&1)==1?30:0;
+                int p=Color.rgb(170-tint,128+tint/3,107);
+                int target=127+(y&1);
+                source[y*size+x]=p+(target-Portrait.luminance(p))*0x010101;
+            }
+            image.setPixels(source,0,size,left,top,size,size);
+            crop.setPixels(source,0,size,0,0,size,size);
+            assertTrue(PortraitComplexion.apply(image,new RectF(left,top,left+size,top+size),null,null,0,1,1));
+            assertTrue(PortraitComplexion.apply(crop,new RectF(0,0,size,size),null,null,0,1,1));
+            int[] result=new int[size*size];
+            image.getPixels(result,0,size,left,top,size,size);
+            crop.getPixels(source,0,size,0,0,size,size);
+            assertArrayEquals(source,result);
+            assertEquals(Color.DKGRAY,image.getPixel(left-1,top+128));
+            for(int y=88;y<168;y+=2)for(int x=88;x<168;x++){
+                int i=y*size+x;
+                assertTrue(Portrait.luminance(result[i])<=Portrait.luminance(result[i+size]));
+            }
+        }finally{image.recycle();crop.recycle();}
+    }
+
     @Test public void featheringDoesNotStarveSmallFaces(){
         for(int size:new int[]{22,48,96,256}){
             Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
