@@ -10,6 +10,7 @@ import {ANIMALS,animalFor} from '../games/yut/zodiac.mjs';
 import {createJarOpening} from '../games/yut/opening.mjs';
 import {createHighlightReel} from '../games/yut/highlights-view.mjs';
 import {createGameFeedback} from '../games/yut/feedback.mjs';
+import * as presentation from '../games/yut/presentation.mjs';
 
 const source=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 
@@ -50,7 +51,8 @@ function fixture(t,{reduced=false}={}){
       rememberPreference:patch=>customize.rememberPreference(patch,w.localStorage)},
     './opening.mjs':{createJarOpening},
     './highlights-view.mjs':{createHighlightReel},
-    './feedback.mjs':{createGameFeedback}
+    './feedback.mjs':{createGameFeedback},
+    './presentation.mjs':presentation
   };
   const play=source('../games/yut/play.mjs').replace(
     /^import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"];?$/gm,

@@ -50,7 +50,7 @@ async function verifyPreferences(page){
 
 test('quality evidence compares the complete series and verifies saved feedback and reconnect rendering',async()=>{
   let browser,context,page,video;const errors=[];
-  const report={variant:baseline?'baseline':'current',fixtureRoot:root,sourceRevision:process.env.YUT_SOURCE_REVISION||'local-uncommitted',environment:(process.env.CI?'CI':'Local')+' Chromium emulated mobile; not an Android device or a real-device 60fps result',browser:null,node:process.version,viewport:{width:390,height:820},deviceScaleFactor:1,network:'local routed repository fixture; external requests stubbed; no network or CPU throttling',recording:proof?'Playwright video is enabled during measurement; audio is not captured':'disabled',haptics:'API support and requests are simulated; no hardware vibration is measured',newFeatureChecks:baseline?'skipped: baseline does not include this upgrade’s saved feedback controls, aria-busy status and revision-only rendering checks':'pending',passed:false};
+  const report={variant:baseline?'baseline':'current',fixtureRoot:root,sourceRevision:process.env.YUT_SOURCE_REVISION||'local-uncommitted',environment:(process.env.CI?'CI':'Local')+' Chromium emulated mobile; not an Android device or a real-device 60fps result',browser:null,node:process.version,viewport:{width:390,height:820},deviceScaleFactor:1,network:'local routed repository fixture; external requests stubbed; no network or CPU throttling',recording:proof?'Playwright video is enabled during measurement; audio is not captured':'disabled',haptics:'API support and requests are simulated; no hardware vibration is measured',newFeatureChecks:baseline?'skipped in this comparison run; saved feedback and reconnect regressions are exercised on the active revision':'pending',passed:false};
   try{
     browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})});
     report.browser=browser.version();
@@ -140,7 +140,7 @@ test('quality evidence compares the complete series and verifies saved feedback 
     await page.locator('#first-seat:not([hidden])').waitFor();
     assert.equal(await page.locator('#first-seat [data-jar]').count(),2);
     assert.equal(await page.locator('#first-seat .is-first').count(),0,'no winning jar cue before drawing');
-    assert.match(await page.locator('#first-seat').evaluate(el=>getComputedStyle(el).backgroundImage),/storybook-yard\.webp/);
+    assert.match(await page.locator('#first-seat').evaluate(el=>getComputedStyle(el).backgroundImage),baseline?/storybook-yard\.webp/:/minhwa-yard-v1\.webp/);
     for(const [width,height] of [[320,568],[390,820],[768,820]]){
       await page.setViewportSize({width,height});
       const bounds=await page.locator('#first-seat').boundingBox();
@@ -175,7 +175,7 @@ test('quality evidence compares the complete series and verifies saved feedback 
     let state=await page.evaluate(()=>__yutTest.state());
     assert.deepEqual(state.seatSides,[0,1,0,1]);assert.equal(state.playerAnimals[0],12);assert.equal(state.pawns.length,2);
     assert.match(await page.locator('#series-score').textContent(),/1판.*0 : 0/);
-    report.layout={mode:baseline?'diagnostic: known baseline control clipping is preserved':'enforced: every game action remains inside the viewport',viewports:[]};
+    report.layout={mode:baseline?'diagnostic: baseline control positions are recorded without new layout assertions':'enforced: every game action remains inside the viewport',viewports:[]};
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
