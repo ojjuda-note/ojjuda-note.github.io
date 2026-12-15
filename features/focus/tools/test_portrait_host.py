@@ -131,7 +131,7 @@ def isolate(work):
         'Bitmap b,Target t,int[] v,int d,boolean r){throw new AssertionError();} }\n', encoding='utf-8')
     include('Photo', 'static Bitmap reviewBitmap', 'private static Bitmap thumbnail',
             section('Photo', 'static void drawUpright', 'static Uri publish(')
-            + section('Photo', 'static int tonePixel', 'private static SubjectStyle.Frame composition')
+            + section('Photo', 'private static float[] matrix(', 'private static SubjectStyle.Frame composition')
             + section('Photo', 'static int rotationDegrees', 'private static InputStream openPhoto')
             + section('Photo', 'static final int REVIEW_EDGE', ';') + ';'
             # Allow cache replay, never publish from a host test.

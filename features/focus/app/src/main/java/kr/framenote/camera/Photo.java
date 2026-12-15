@@ -343,20 +343,8 @@ final class Photo {
                 }
             }
             if(fits&&(tone||faceLift||facePlan!=null||learned!=null||nativeNoise)){
-                // A failed optional warp may have partially written its bitmap.
-                // Retry from the original JPEG so tone and face edits can survive.
-                for(;;){
-                    try{
-                        edited=NativePhoto.edit(jpeg,source,bounds.outColorSpace,deg,reflect,
-                                filter==null?null:matrix(filter),curve,fills,gains,orient,originalDirection,
-                                null,facePlan,learned,noise,pair);
-                        break;
-                    }catch(RuntimeException|OutOfMemoryError failure){
-                        android.util.Log.w("OjjudaFocus","Native photo edit unavailable",failure);
-                        if(pair==null)break;
-                        pair=null;
-                    }
-                }
+                edited=editCapture(jpeg,source,bounds.outColorSpace,deg,reflect,filter,curve,fills,gains,
+                        orient,originalDirection,facePlan,learned,noise,pair);
             }
             if(edited!=null){
                 Bitmap thumb=thumbnail(edited.review);
@@ -608,6 +596,24 @@ final class Photo {
                 ||available<=pixels*12L+bytes*3L+32L*1024*1024)return null;
         return PairPortrait.mapFaces(plan.faces.get(0).bounds,plan.faces.get(1).bounds,
                 plan.width,plan.height,plan.width,plan.height,null);
+    }
+
+    // A failed warp or face pass may have already changed the working bitmap.
+    // Decode the untouched JPEG once more without the optional pair warp.
+    static NativePhoto.Edited editCapture(byte[] jpeg,JpegSource source,ColorSpace space,int degrees,boolean reflect,
+                                           ColorMatrixColorFilter filter,AutoToneCurve curve,Portrait[] fills,float[] gains,
+                                           boolean orient,int direction,NaturalFaceFinish.Plan facePlan,
+                                           ApprovedDetailModel learned,float noise,Proportions pair){
+        for(;;){
+            try{
+                return NativePhoto.edit(jpeg,source,space,degrees,reflect,filter==null?null:matrix(filter),
+                        curve,fills,gains,orient,direction,null,facePlan,learned,noise,pair);
+            }catch(RuntimeException|OutOfMemoryError failure){
+                android.util.Log.w("OjjudaFocus","Native photo edit unavailable",failure);
+                if(pair==null)return null;
+                pair=null;
+            }
+        }
     }
 
     static boolean needsFaceRefresh(boolean reframed,Proportions applied,int faces){

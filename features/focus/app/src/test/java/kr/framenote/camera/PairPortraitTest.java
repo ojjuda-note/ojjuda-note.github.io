@@ -16,6 +16,71 @@ public class PairPortraitTest {
     private Bitmap image,mask;
     private List<GroupSelfie.Face> faces;
     private int calls,faceRetries,turnRetries;
+    @Test public void nativeRetryDiscardsPartialPairAndDoesNotApplyLightTwice()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        int w=720,h=960;
+        int[] pixels=new int[w*h];
+        for(int i=0;i<pixels.length;i++)pixels[i]=0xff865847+0x010101*((i%h/4+i/h/8)%3*12);
+        Bitmap raw=Bitmap.createBitmap(pixels,h,w,Bitmap.Config.ARGB_8888);
+        byte[] jpeg=encode(raw);raw.recycle();
+        byte[] pristine=jpeg.clone();
+        JpegSource source=new JpegSource(jpeg);
+        ColorSpace space=ColorSpace.get(ColorSpace.Named.SRGB);
+        Portrait[] lights={new Portrait(.25f,.17f,.07f,.75f,false),new Portrait(.75f,.17f,.07f,.75f,false)};
+        float[] gains={.18f,.09f};
+        List<NaturalFaceFinish.Features> faces=new ArrayList<>();
+        for(Portrait light:lights){
+            float x=w*light.x;
+            faces.add(new NaturalFaceFinish.Features(new RectF(x-36,106,x+36,220),
+                    null,null,null,null,null,new PointF(x-16,176),new PointF(x+16,176),0,0,0));
+        }
+        int d=Photo.rotationDegrees(7);
+        boolean mirror=Photo.isReflected(7);
+        NaturalFaceFinish.Plan clean=new NaturalFaceFinish.Plan(w,h,faces);
+        NativePhoto.Edited control=Photo.editCapture(jpeg,source,space,d,mirror,null,null,lights,gains,true,7,clean,null,0,null);
+        assertNotNull(control);
+        try{
+            assertTrue(control.faceChange);
+            for(boolean memory:new boolean[]{true,false}){
+                int[] reads={0};
+                NaturalFaceFinish.Plan broken=new NaturalFaceFinish.Plan(w,h,new AbstractList<NaturalFaceFinish.Features>(){
+                    public int size(){return 2;}
+                    public NaturalFaceFinish.Features get(int index){
+                        // The first two reads collect bounds. Fail on the second
+                        // actual face, after lighting, warp and the first cheek.
+                        if(++reads[0]==4){
+                            if(memory)throw new OutOfMemoryError("injected face allocation");
+                            throw new IllegalStateException("injected face error");
+                        }
+                        return faces.get(index);
+                    }
+                });
+                NativePhoto.Edited retry=Photo.editCapture(jpeg,source,space,d,mirror,null,null,lights,gains,true,7,broken,null,0,pair);
+                assertNotNull(retry);
+                try{
+                    assertEquals(8,reads[0]);
+                    assertFalse(retry.pairChange);
+                    assertTrue(retry.faceChange);
+                    assertArrayEquals(control.jpeg,retry.jpeg);
+                    assertArrayEquals(pristine,jpeg);
+                }finally{retry.review.recycle();}
+            }
+            int[] failures={0};
+            NaturalFaceFinish.Plan persistent=new NaturalFaceFinish.Plan(w,h,new AbstractList<NaturalFaceFinish.Features>(){
+                public int size(){return 2;}
+                public NaturalFaceFinish.Features get(int index){
+                    if(++failures[0]>2)throw new AssertionError("unbounded retry");
+                    throw new OutOfMemoryError("persistent");
+                }
+            });
+            assertNull(Photo.editCapture(jpeg,source,space,d,mirror,null,null,lights,gains,true,7,persistent,null,0,pair));
+            assertEquals(2,failures[0]);
+            assertArrayEquals(pristine,jpeg);
+        }finally{control.review.recycle();}
+    }
+
     @Test public void nativeCoupleLightingAndSkinMatchUprightWithBodyInAllOrientations()throws Exception{
         clasp();
         Proportions pair=plan(this::raised);
