@@ -14,6 +14,40 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PortraitCoordinatesTest {
+    @Test public void framedGroupKeepsBothCheeksAndTheirSharedBoundary(){
+        SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
+        frame.horizon=.39f;
+        int skin=0xffaa806b;
+        for(float angle:new float[]{-3,0,3}){
+            frame.slopeDegrees=angle;
+            Bitmap image=Bitmap.createBitmap(800,600,Bitmap.Config.ARGB_8888);
+            try{
+                image.eraseColor(skin);
+                RectF left=new RectF(80,75,200,215),right=new RectF(172,75,292,215);
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(400,300,Arrays.asList(
+                        cheekPair(left,true),cheekPair(right,true)));
+                assertSame(frame,Photo.safeFraming(frame,plan,Photo.captureSubjects(false,2,plan,null),800,600));
+                assertFalse(Photo.needsFaceRefresh(true,null,plan.faces.size()));
+                assertTrue(plan.applyInFrame(image,frame.compositionMatrix(800,600)));
+                Matrix transform=frame.compositionMatrix(800,600);
+                transform.preScale(2,2);
+                float[] xy={120,145,252,145,186,145,36,54};
+                transform.mapPoints(xy);
+                for(int i=0;i<xy.length;i+=2){
+                    int actual=image.getPixel((int)xy[i],(int)xy[i+1]);
+                    if(i<4)assertTrue(Portrait.luminance(actual)>Portrait.luminance(skin));
+                    else assertEquals(skin,actual);
+                }
+                RectF shared=new RectF();
+                transform.mapRect(shared,left);transform.mapRect(right);
+                assertTrue(shared.intersect(right));
+                for(int y=(int)Math.ceil(shared.top);y<(int)shared.bottom;y++)
+                    for(int x=(int)Math.ceil(shared.left);x<(int)shared.right;x++)
+                        assertEquals(skin,image.getPixel(x,y));
+            }finally{image.recycle();}
+        }
+    }
+
     @Test public void automaticHorizonDoesNotCutAPartnerOrGuessAMissingBoundary(){
         SubjectStyle.Frame frame=new SubjectStyle.Frame(SubjectStyle.SEA);
         frame.horizon=.39f;frame.slopeDegrees=2.6f;

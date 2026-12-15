@@ -123,6 +123,15 @@ final class NaturalFaceFinish {
         Plan(int w,int h,List<Features> faces){this(w,h,faces,AUTO);}
         Plan(int w,int h,List<Features> faces,int style){width=w;height=h;this.faces=faces;this.style=style;}
         boolean hasFaces(){return !faces.isEmpty();}
+        boolean applyInFrame(Bitmap image,Matrix composition){
+            if(!hasFaces()||!image.isMutable()||width<=0||height<=0)return false;
+            // Review coordinates already include the camera rotation and mirror.
+            // Map landmarks and every exclusion box through exactly the same crop.
+            Matrix back=new Matrix(composition);
+            back.preScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
+            Matrix upright=new Matrix();
+            return back.invert(upright)&&applyMapped(image,upright,back);
+        }
         boolean applyTo(Bitmap image,int degrees,boolean mirrored){
             if(!hasFaces()||!image.isMutable())return false;
             int w=image.getWidth(),h=image.getHeight();
@@ -130,7 +139,10 @@ final class NaturalFaceFinish {
             RectF extent=new RectF(0,0,w,h);upright.mapRect(extent);upright.postTranslate(-extent.left,-extent.top);
             if(mirrored)upright.postScale(-1,1,extent.width()*.5f,extent.height()*.5f);
             upright.postScale(width/extent.width(),height/extent.height());
-            Matrix back=new Matrix();if(!upright.invert(back))return false;
+            Matrix back=new Matrix();
+            return upright.invert(back)&&applyMapped(image,upright,back);
+        }
+        private boolean applyMapped(Bitmap image,Matrix upright,Matrix back){
             boolean changed=false;
             // Every measured face can use the inexpensive landmarks. Only the largest ones
             // incur another detector call for detailed contours and small/partially hidden features.

@@ -2055,8 +2055,12 @@ public class PairPortraitTest {
         assertNotNull(pair);
         assertFalse(Photo.needsFaceRefresh(false,pair,2));
         assertFalse(Photo.needsFaceRefresh(false,null,2));
-        assertTrue(Photo.needsFaceRefresh(true,pair,2));
-        assertTrue(Photo.needsFaceRefresh(true,null,2));
+        assertFalse(Photo.needsFaceRefresh(true,pair,2));
+        assertFalse(Photo.needsFaceRefresh(true,null,2));
+        assertFalse(Photo.needsFaceRefresh(true,null,3));
+        assertTrue(Photo.needsFaceRefresh(true,null,1));
+        assertTrue(Photo.needsFaceRefresh(true,pair,1));
+        assertTrue(Photo.needsFaceRefresh(true,pair,3));
         // A body-only detector can find a second subject absent from the face plan.
         assertTrue(Photo.needsFaceRefresh(false,pair,1));
         assertTrue(Photo.needsFaceRefresh(false,pair,3));

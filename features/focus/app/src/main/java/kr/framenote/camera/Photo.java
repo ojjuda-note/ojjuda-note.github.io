@@ -644,9 +644,9 @@ final class Photo {
     }
 
     static boolean needsFaceRefresh(boolean reframed,Proportions applied,int faces){
-        // An unframed pair validated both original face boxes and pinned
-        // both chins. A second scan can lose one face or replace the pair.
-        if(reframed)return true;
+        // A checked group crop is affine and a verified pair warp pins both
+        // faces. Keep the known boundaries even if another scan could miss one.
+        if(reframed&&faces<2)return true;
         return applied!=null&&(!applied.isPair()||faces!=2);
     }
 
@@ -725,9 +725,12 @@ final class Photo {
             }
             boolean faceChange=false;
             if(facePlan!=null){
-                if(needsFaceRefresh(geometry!=null,proportions?body:null,facePlan.faces.size()))
-                    facePlan=NaturalFaceFinish.detect(out,facePlan.style);
-                faceChange=facePlan.applyTo(out,0,false);localChange|=faceChange;
+                boolean refresh=needsFaceRefresh(geometry!=null,proportions?body:null,facePlan.faces.size());
+                if(refresh)facePlan=NaturalFaceFinish.detect(out,facePlan.style);
+                faceChange=geometry!=null&&!refresh
+                        ?facePlan.applyInFrame(out,geometry.compositionMatrix(w,h))
+                        :facePlan.applyTo(out,0,false);
+                localChange|=faceChange;
             }
             if(facePlan!=null)subjects.observe(facePlan.faces.size());
             if(learned!=null&&!subjects.multiple()){
