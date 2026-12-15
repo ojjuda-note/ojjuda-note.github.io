@@ -1,0 +1,46 @@
+name: Isolated festival file transfer 20261216
+on:
+  push:
+    branches: [transfer/festival-20261216]
+    paths: [.github/workflows/transfer-festival-20261216.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: transfer/festival-20261216
+          fetch-depth: 3
+          sparse-checkout: |
+            features/date-guide
+            features/doori
+            games/festival-schedule
+            ops
+            .github/workflows
+      - name: Reproduce reviewed blobs on helper branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/transfer/festival-20261216
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = cefc3634f08ed1cf206a3d32bd60a93bfb31a46f
+          test "$(git rev-parse HEAD~2)" = ff9ba42ef592d27b8abdd19e77a2a238bd90e069
+          test "$(git rev-parse HEAD:features/date-guide/exclusions.json)" = bde253ef6861424b366e0102e7ce613422018c8e
+          test "$(git rev-parse HEAD:features/doori/catalog-photos.json)" = 02e437bbfab860c9454b64de3c50fab8f7f1b6e1
+          test "$(git rev-parse HEAD:games/festival-schedule/events.json)" = 847b7d219ac7c7cb654d1230515e95f45262a615
+          test "$(git rev-parse HEAD:games/festival-schedule/index.html)" = 9bfe2a6c133e321e6799bcdc859a3fb13370b1b9
+          test "$(git rev-parse HEAD:games/festival-schedule/registrations.js)" = d43c9719a0679087d7be919f48f93e7cf4a23da9
+          ! git cat-file -e HEAD:ops/festival-candidate-audit-20261216.json
+          git apply --index --whitespace=nowarn ops/transfer-festival-20261216.patch
+          test "$(git rev-parse :features/date-guide/exclusions.json)" = d7337b9de7fcf2dfca9fda30d48dec1e66be05c0
+          test "$(git rev-parse :features/doori/catalog-photos.json)" = 62fb778ee4589e382a9508cc9c96025fce2a802c
+          test "$(git rev-parse :games/festival-schedule/events.json)" = 3839aa6f234fd4de3ecdc400806d3e59c008ad26
+          test "$(git rev-parse :games/festival-schedule/index.html)" = 5c011a32d8d027ea4c08b621d3a28684a8473b15
+          test "$(git rev-parse :games/festival-schedule/registrations.js)" = a9ff220584e35313c2f3fdf62c5df51428149663
+          test "$(git rev-parse :ops/festival-candidate-audit-20261216.json)" = 3d19c6eff877d3b1def0a10c33a300b089cec810
+          test "$(git diff --cached --name-only)" = "$(printf '%s\n' features/date-guide/exclusions.json features/doori/catalog-photos.json games/festival-schedule/events.json games/festival-schedule/index.html games/festival-schedule/registrations.js ops/festival-candidate-audit-20261216.json)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Transfer independently verified festival data blobs'
+          git push origin HEAD:refs/heads/transfer/festival-20261216
