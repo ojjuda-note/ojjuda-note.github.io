@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-13",
+  "updatedAt": "2026-12-16",
   "sourceName": "한국관광공사 대한민국 구석구석 · 소상공인시장진흥공단 상권정보 공개 지도 자료",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3aa0ec5f-8c54-475a-9649-2516e583ccd1",
@@ -8,9 +8,25 @@
     "https://kphi.koreapost.go.kr/common/proc/678/bbs/98/fileDownLoad/100112599.do#page=45",
     "https://iaudience.kbs.co.kr/broadcast/11370",
     "https://iaudience.kbs.co.kr/broadcast/11359",
-    "https://iaudience.kbs.co.kr/broadcast/10827"
+    "https://iaudience.kbs.co.kr/broadcast/10827",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9f99f059-9357-46a4-bf62-2d0708e78b4d",
+    "https://www.alba.co.kr/job/Detail?adid=148705231",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=51d5dc56-424e-4dae-9fb9-7dd02bbb3eea",
+    "https://trip.happynowinfo.com/place/2910622/",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5930bc73-29fc-436b-8d5b-e29617570575",
+    "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet&wantedAuthNo=K131312612010023",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cd0bf052-c3c3-407d-a895-71d89b84b13d",
+    "https://trip.happynowinfo.com/place/2856975/",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b20ffe9f-4c9e-46bd-b941-8d7b50fb02f8",
+    "https://info.koreacharts.com/tour/2900500/contents.html",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=58551895-9d4c-4794-9050-cb786ebfac15",
+    "https://www.ktriptips.com/kor/food/2899900",
+    "https://korean.visitkorea.or.kr/localfood/main.do?ctpvCd=48",
+    "https://www.daangn.com/kr/local-profile/%EC%95%84%EB%A5%B4%EC%84%B8-kuvbwmdee6xk/",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1150a01d-413c-4e57-b77d-5a0832a7f57d",
+    "https://trip.happynowinfo.com/place/2822169/"
   ],
-  "sourceScope": "1순환44회차 관광/좌표 이력 보존. 2순환44회차 KBS 공식 사천 방송정보 병합. 전수 아님.",
+  "sourceScope": "1순환44회차 관광/좌표 이력 보존. 2순환44회차 KBS 공식 사천 방송정보 병합. 전수 아님. 2026-12-16 첨부 후보 중 8곳을 공식 관광 소개와 도로명주소 대조 후 추가함. 관광 소개/기사 수록은 인증 수상 및 현재 영업 여부와 별개.",
   "verificationLimit": "2025-03-14 KBS 스페셜 재방송은 2025-02-26 본 방송과 구별. 이력은 현재 운영이나 리본 등급을 확정하지 않음.",
   "coordinatePolicy": "현재 등록 ID·상호·정확한 도로명주소가 일치하는 공개 상권업소 좌표만 사용. 추정 주소 좌표와 개인 위치를 사용하지 않음.",
   "completeRegionalCollection": false,
@@ -57,6 +73,248 @@
           "addressAtSource": "경남 사천시 진삼로 269 삼천포맛집정서방"
         }
       ]
+    },
+    {
+      "id": "local-kto-20261216-9f99f059",
+      "name": "퍼시먼 커피",
+      "category": "디저트",
+      "region": "경남",
+      "district": "창원시 의창구",
+      "address": "경상남도 창원시 의창구 동읍 동읍로 617",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "빵"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9f99f059-9357-46a4-bf62-2d0708e78b4d",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.alba.co.kr/job/Detail?adid=148705231",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-51d5dc56",
+      "name": "과수원세레나데",
+      "category": "디저트",
+      "region": "경남",
+      "district": "창원시 의창구",
+      "address": "경상남도 창원시 의창구 북면 동전로 179-71",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리",
+        "초콜릿"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=51d5dc56-424e-4dae-9fb9-7dd02bbb3eea",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://trip.happynowinfo.com/place/2910622/",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-5930bc73",
+      "name": "올오버 베이커리&커피",
+      "category": "디저트",
+      "region": "경남",
+      "district": "김해시",
+      "address": "경상남도 김해시 율하로 515",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "빵"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5930bc73-29fc-436b-8d5b-e29617570575",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet&wantedAuthNo=K131312612010023",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-cd0bf052",
+      "name": "마소마레",
+      "category": "디저트",
+      "region": "경남",
+      "district": "거제시",
+      "address": "경상남도 거제시 일운면 거제대로 1828-5",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cd0bf052-c3c3-407d-a895-71d89b84b13d",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://trip.happynowinfo.com/place/2856975/",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-b20ffe9f",
+      "name": "카페 포뷰",
+      "category": "디저트",
+      "region": "경남",
+      "district": "거제시",
+      "address": "경상남도 거제시 장승포로 115 2~3층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "브런치"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b20ffe9f-4c9e-46bd-b941-8d7b50fb02f8",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://info.koreacharts.com/tour/2900500/contents.html",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-58551895",
+      "name": "디스커버리카페",
+      "category": "디저트",
+      "region": "경남",
+      "district": "거제시",
+      "address": "경상남도 거제시 장목면 옥포대첩로 1248 B동",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "케이크",
+        "브런치"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=58551895-9d4c-4794-9050-cb786ebfac15",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktriptips.com/kor/food/2899900",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-arce-tongyeong",
+      "name": "아르세",
+      "category": "디저트",
+      "region": "경남",
+      "district": "통영시",
+      "address": "경상남도 통영시 광도면 창포길 6-16",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 빅데이터 맛집차트 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/localfood/main.do?ctpvCd=48",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.daangn.com/kr/local-profile/%EC%95%84%EB%A5%B4%EC%84%B8-kuvbwmdee6xk/",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-kto-20261216-1150a01d",
+      "name": "바이사이드",
+      "category": "디저트",
+      "region": "경남",
+      "district": "통영시",
+      "address": "경상남도 통영시 항남1길 12 2층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1150a01d-413c-4e57-b77d-5a0832a7f57d",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://trip.happynowinfo.com/place/2822169/",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "locationEnrichments": [
