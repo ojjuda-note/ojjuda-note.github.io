@@ -178,18 +178,24 @@ def main():
                        cwd=work, check=True)
         common = ['-Drobolectric.offline=true', f'-Drobolectric.dependency.dir={cache}', '-cp', cp]
         classes = [f'{PACKAGE}.{name}' for name in TESTS]
+
+        def run_tests(heap, command):
+            # Robolectric can leave a full native runtime behind after JVM exit.
+            # Scope each extraction to its own invocation, including on failure.
+            with TemporaryDirectory(dir=work) as scratch:
+                subprocess.run(['java', *heap, f'-Djava.io.tmpdir={scratch}', *common,
+                                *command, *classes], cwd=work, check=True)
+
         if args.bounded:
             shards = 4
 
             def run_shard(index):
-                subprocess.run(['java', '-Xmx512m', '-XX:+UseSerialGC', *common,
-                                'PortraitShard', str(index), str(shards), *classes], cwd=work, check=True)
+                run_tests(['-Xmx512m', '-XX:+UseSerialGC'], ['PortraitShard', str(index), str(shards)])
 
             with ThreadPoolExecutor(max_workers=args.bounded) as pool:
                 list(pool.map(run_shard, range(shards)))
         else:
-            subprocess.run(['java', '-Xmx1536m', *common, 'org.junit.runner.JUnitCore', *classes],
-                           cwd=work, check=True)
+            run_tests(['-Xmx1536m'], ['org.junit.runner.JUnitCore'])
 
 
 if __name__ == '__main__':
