@@ -297,6 +297,7 @@ final class PairPortrait {
         int radius=(int)(margin*w);
         int first=split-radius,end=split+radius;
         int limit=(int)(Math.min(a.bottom,b.bottom)*h);
+        int handEnd=(int)(Math.min(a.centerY(),b.centerY())*h);
         int[] cuts=null;
         int run=0,priorLeft=0,priorRight=0,older=0,previous=0;
         boolean joined=false;
@@ -310,6 +311,10 @@ final class PairPortrait {
             // sloping sections. Test the entire gap, not just its center.
             int l=first,r=end;
             while(l<end&&(pixels[base+l]>>>24)>=155)l++;
+            // Fingers may enclose an opening longer than three rows.
+            // If the entire strip rejoins above both face centers, retain
+            // the clasp until the sleeves actually separate below it.
+            if(l==end&&run>=3&&y<handEnd)java.util.Arrays.fill(cuts,y-run,y,0);
             while(r>l&&(pixels[base+r-1]>>>24)>=155)r--;
             if(l-first<2||end-r<2){run=0;continue;}
             if((pixels[base+l]>>>24)>35)l++;

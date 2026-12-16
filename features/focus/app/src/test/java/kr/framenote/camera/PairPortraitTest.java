@@ -2413,6 +2413,30 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void enclosedHolesBetweenFingersDoNotSplitTheClasp()throws Exception{
+        for(int x:new int[]{117,125,134}){
+            clasp();
+            for(int y=28;y<33;y++)for(int i=x;i<x+6;i++)mask.setPixel(i,y,Color.TRANSPARENT);
+            for(boolean duplicate:new boolean[]{false,true}){
+                calls=0;
+                Proportions pair=plan(crop->{
+                    boolean left=calls==0;
+                    int offset=left?0:102;
+                    // The hands meet again below this opening. Do not
+                    // truncate them, but still hide the opposite sleeve.
+                    assertEquals(Color.GRAY,crop.getPixel((left?148:107)-offset,30));
+                    assertEquals(Color.BLACK,crop.getPixel((left?148:107)-offset,46));
+                    float[][] p=raised(crop);
+                    if(duplicate&&!left)p[9][1]=(.51f*256-offset)/154;
+                    return p;
+                });
+                if(duplicate)assertNull(pair);
+                else assertNotNull(pair);
+                assertEquals(2,calls);
+            }
+        }
+    }
+
     @Test public void shortOrInterruptedGapsMustNotEraseTheHandStrip()throws Exception{
         clasp();
         fill(98,20,158,55);
