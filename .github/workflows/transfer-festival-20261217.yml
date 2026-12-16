@@ -1,0 +1,390 @@
+name: Festival data transfer 20261217
+on:
+  push:
+    branches:
+      - 'transfer/festival-20261217'
+    paths:
+      - '.github/workflows/transfer-festival-20261217.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Apply fixed reviewed delta and verify blob hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = e16a175bb96c0adbe29b95af84e8b9d780134993
+          test "$(git rev-parse HEAD:features/date-guide/exclusions.json)" = 2fe9630ea1e19d1f9ef2f0c7989e5bd4aac16e8f
+          test "$(git rev-parse HEAD:features/doori/catalog-photos.json)" = 827bdf425ea35e2c364164ccc98af2822ae7116c
+          test "$(git rev-parse HEAD:games/festival-schedule/events.json)" = 6e75ab8ccbd54cc672b793733b3b2732a94e4884
+          test "$(git rev-parse HEAD:games/festival-schedule/index.html)" = 59ae6bc1ccbfeb5a58d4442ff39a0723123bead7
+          test "$(git rev-parse HEAD:games/festival-schedule/registrations.js)" = 89d25b29b69347c492ffeb80222d7f2f4031f9ff
+          test ! -e 'ops/festival-candidate-audit-20261217.json'
+          cat > /tmp/festival-data.patch <<'FESTIVAL_DATA_PATCH_EOF'
+          diff --git a/features/date-guide/exclusions.json b/features/date-guide/exclusions.json
+          index 2fe9630ea1..0156b288a9 100644
+          --- a/features/date-guide/exclusions.json
+          +++ b/features/date-guide/exclusions.json
+          @@ -3 +3 @@
+          -  "checkedAt": "2026-12-16",
+          +  "checkedAt": "2026-12-17",
+          @@ -15 +15 @@
+          -      "checkedAt": "2026-12-16"
+          +      "checkedAt": "2026-12-17"
+          @@ -21 +21 @@
+          -      "checkedAt": "2026-12-16"
+          +      "checkedAt": "2026-12-17"
+          @@ -27 +27 @@
+          -      "checkedAt": "2026-12-16"
+          +      "checkedAt": "2026-12-17"
+          @@ -33 +33 @@
+          -      "checkedAt": "2026-12-16"
+          +      "checkedAt": "2026-12-17"
+          @@ -37,3 +37,3 @@
+          -      "sha256": "191260365bf13c99e3c67c870c413f4235e76ac3ba595bfbee9dd6272d47632a",
+          -      "count": 990,
+          -      "checkedAt": "2026-12-16"
+          +      "sha256": "b97fbd54845bc359799caabc753ab0e4c06368e1f9d8d5685271d12bb2dbed0b",
+          +      "count": 996,
+          +      "checkedAt": "2026-12-17"
+          @@ -58,0 +59,7 @@
+          +    {
+          +      "id": "date-kto-3035091",
+          +      "catalog": "festivals",
+          +      "matchedId": "cheongju-short-track-chair-cup-2026",
+          +      "matchedName": "제42회 회장배 전국남녀 쇼트트랙스피드스케이팅 대회",
+          +      "reason": "같은 이름과 주소 또는 지도 위치"
+          +    },
+          diff --git a/features/doori/catalog-photos.json b/features/doori/catalog-photos.json
+          index 827bdf425e..d7bfb8130a 100644
+          --- a/features/doori/catalog-photos.json
+          +++ b/features/doori/catalog-photos.json
+          @@ -685,0 +686,2 @@
+          +    "daejeon-goaeni-cheolhyang-2026": {"name":"고애니 철가야금 독주회 〈철향〉","location":"대전시립연정국악원 작은마당","album":"3038788","venueOnly":true},
+          +    "daejeon-haeunbi-piri-recital-2026": {"name":"하은비 피리 독주회Ⅲ: 피리와 생황, 전통의 선율을 잇다","location":"대전시립연정국악원 작은마당","album":"3038788","venueOnly":true},
+          diff --git a/games/festival-schedule/events.json b/games/festival-schedule/events.json
+          index 6e75ab8ccb..631cf5bcad 100644
+          --- a/games/festival-schedule/events.json
+          +++ b/games/festival-schedule/events.json
+          @@ -3 +3 @@
+          -  "updatedAt": "2026-12-16",
+          +  "updatedAt": "2026-12-17",
+          @@ -25557,6 +25557,5 @@
+          -      "address": "",
+          -      "lat": null,
+          -      "lng": null,
+          -      "geoApprox": false,
+          -      "locationStatus": "unmapped",
+          -      "sourceCheckedAt": "2026-12-01",
+          +      "address": "충북 청주시 청원구 밀레니엄1로 45 (사천동)",
+          +      "lat": 36.680076201295186,
+          +      "lng": 127.47766369312208,
+          +      "geoApprox": true,
+          +      "sourceCheckedAt": "2026-12-17",
+          @@ -25572 +25571,2 @@
+          -        "https://result.sports.or.kr/SK/INF101.do"
+          +        "https://result.sports.or.kr/SK/INF101.do",
+          +        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3035091&langDiv=KOR"
+          @@ -30217,0 +30218,151 @@
+          +    },
+          +    {
+          +      "id": "seoul-unhyeongung-dongji-2026",
+          +      "title": "2026 운현궁에서 맞이하는 작은 설, 동지",
+          +      "category": "local",
+          +      "section": "festival",
+          +      "start": "2026-12-19",
+          +      "end": "2026-12-19",
+          +      "region": "서울",
+          +      "city": "종로구",
+          +      "venue": "운현궁 일원",
+          +      "address": "서울 종로구 삼일대로 464",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "전통놀이와 동지 체험, 팥죽 나눔 행사입니다.",
+          +      "scheduleNote": "11:00~16:00.",
+          +      "priceNote": "무료(일부 체험 유료).",
+          +      "sourceName": "서울특별시 펀서울",
+          +      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=1002",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "accessNote": "누구나 참여 가능. 재료 소진 시 체험 조기 종료 가능."
+          +    },
+          +    {
+          +      "id": "seoul-namsangol-dongji-2026",
+          +      "title": "2026 남산골 세시절기 동지",
+          +      "category": "local",
+          +      "section": "festival",
+          +      "start": "2026-12-19",
+          +      "end": "2026-12-19",
+          +      "region": "서울",
+          +      "city": "중구",
+          +      "venue": "남산골한옥마을",
+          +      "address": "서울 중구 퇴계로34길 28",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "동지 전통 체험과 팥죽 나눔, 공연을 진행합니다.",
+          +      "scheduleNote": "체험 11:00~16:00, 공연 14:00~14:40.",
+          +      "priceNote": "체험 무료, 공연 5,000원.",
+          +      "sourceName": "한국문화원연합회",
+          +      "sourceUrl": "https://www.kculture.or.kr/brd/board/399/L/menu/498?bbIdx=17436&brdType=R&recordCnt=10&searchField=&searchText=2026&thisPage=1",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "accessNote": "체험 선착순. 공연 6세 이상, 13시부터 현장 판매."
+          +    },
+          +    {
+          +      "id": "yangyang-naksan-everyone-christmas-2026",
+          +      "title": "낙산 크리스마스 마켓&축제 모두의 크리스마스",
+          +      "category": "local",
+          +      "section": "festival",
+          +      "start": "2026-12-24",
+          +      "end": "2026-12-26",
+          +      "region": "강원",
+          +      "city": "양양군",
+          +      "venue": "낙산해변 알바트로스 광장",
+          +      "address": "강원특별자치도 양양군 강현면 해맞이길 55",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "낙산해변에서 열리는 크리스마스 마켓과 축제입니다.",
+          +      "scheduleNote": "12월 24~26일 14:00~22:00. 트리 점등은 별도 기간.",
+          +      "priceNote": "공식 안내 확인.",
+          +      "sourceName": "양양문화재단",
+          +      "sourceUrl": "https://www.yycf.or.kr/contents/general_notices_view.html?idx=1995&bbs_idx=1&page=1&key=",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "verificationSources": [
+          +        "https://www.yycf.or.kr/ad_manager/upload/bbs/1/20261202/6b0fbd78b1313_1796193656.jpg",
+          +        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pageIndex=17&pblprfrSn=410582&srvcCstCdNm=02"
+          +      ]
+          +    },
+          +    {
+          +      "id": "jinju-gyungnam-christmas-africa-2026",
+          +      "title": "경남도립극단 가족뮤지컬 〈크리스마스 in 아프리카〉",
+          +      "category": "local",
+          +      "section": "performance",
+          +      "start": "2026-12-17",
+          +      "end": "2026-12-19",
+          +      "region": "경남",
+          +      "city": "진주시",
+          +      "venue": "경상남도문화예술회관 대공연장",
+          +      "address": "",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "가족이 함께 관람하는 창작 뮤지컬입니다.",
+          +      "scheduleNote": "목·금 19:30, 토 15:00, 약 80분.",
+          +      "priceNote": "10,000원.",
+          +      "sourceName": "경상남도문화예술회관",
+          +      "sourceUrl": "https://artcenter.gyeongnam.go.kr/concert/concertView.do?CONCERT_ID=CM0001629&sdate=20261201&type=month",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "accessNote": "36개월 이상. 사전예매 전날 13:00 마감."
+          +    },
+          +    {
+          +      "id": "daejeon-goaeni-cheolhyang-2026",
+          +      "title": "고애니 철가야금 독주회 〈철향〉",
+          +      "category": "local",
+          +      "section": "performance",
+          +      "start": "2026-12-20",
+          +      "end": "2026-12-20",
+          +      "region": "대전",
+          +      "city": "서구",
+          +      "venue": "대전시립연정국악원 작은마당",
+          +      "address": "대전 서구 둔산대로 181",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "철가야금 산조와 남도민요 공연입니다.",
+          +      "scheduleNote": "16:00, 약 60분.",
+          +      "priceNote": "전석 10,000원.",
+          +      "sourceName": "대전시립연정국악원",
+          +      "sourceUrl": "https://daejeon.go.kr/kmusic/kmsPublicPerformanceView.do?menuSeq=5307&pageIndex=2&pblprfrInfoId=2211&searchAllPblprfrAt=&searchPastPblprfrAt=&searchPblprfrFormClCode=",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "accessNote": "2019년 포함 및 이전 출생자."
+          +    },
+          +    {
+          +      "id": "daejeon-haeunbi-piri-recital-2026",
+          +      "title": "하은비 피리 독주회Ⅲ: 피리와 생황, 전통의 선율을 잇다",
+          +      "category": "local",
+          +      "section": "performance",
+          +      "start": "2026-12-19",
+          +      "end": "2026-12-19",
+          +      "region": "대전",
+          +      "city": "서구",
+          +      "venue": "대전시립연정국악원 작은마당",
+          +      "address": "대전 서구 둔산대로 181",
+          +      "lat": null,
+          +      "lng": null,
+          +      "geoApprox": false,
+          +      "locationStatus": "unmapped",
+          +      "summary": "피리와 생황을 중심으로 전통과 현대 음악을 연주합니다.",
+          +      "scheduleNote": "17:00.",
+          +      "priceNote": "전석 10,000원.",
+          +      "sourceName": "대전광역시 OK예약서비스",
+          +      "sourceUrl": "https://www.daejeon.go.kr/okr2019/pblcFcltView.do?menuSeq=8202&pageIndex=1&pblprfrInfoId=2172",
+          +      "sourceCheckedAt": "2026-12-17",
+          +      "status": "scheduled",
+          +      "accessNote": "사전예약 12월 16일 마감. 예약 완료 관객만 입장 가능, 당일 및 추가 예매 불가. 미취학아동 보호자 동반.",
+          +      "verificationSources": [
+          +        "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pRo=144&pSeq=79819",
+          +        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=412827"
+          +      ]
+          diff --git a/games/festival-schedule/index.html b/games/festival-schedule/index.html
+          index 59ae6bc1cc..b51cd0c294 100644
+          --- a/games/festival-schedule/index.html
+          +++ b/games/festival-schedule/index.html
+          @@ -19 +19 @@
+          -  <script src="/games/festival-schedule/registrations.js?v=808e1406c352" defer></script>
+          +  <script src="/games/festival-schedule/registrations.js?v=2d75b8e8ff34" defer></script>
+          diff --git a/games/festival-schedule/registrations.js b/games/festival-schedule/registrations.js
+          index 89d25b29b6..df4c1bf71e 100644
+          --- a/games/festival-schedule/registrations.js
+          +++ b/games/festival-schedule/registrations.js
+          @@ -103 +103,2 @@
+          -"1797421687":["changwon-light-streets-202627","cheongsong-uiaa-ice-climbing-world-cup-2027","cheongyang-chilgapsan-ice-fountain-19-2027","chuncheon-legoland-christmas-2026","gwangju-bitgoeul-winter-sing-20261219","hongcheon-river-kkongkkong-15-2027","jeju-weihnachten-christmas-market-202627","pohang-homigot-sunrise-29-2027","seoul-lotteworld-cookie-run-sweet-winter-202627","seoul-seokchon-lake-luminarie-202627","seoul-thehyundai-christmas-village-2026","yongin-everland-chiikawa-holiday-wish-202627","yongin-everland-christmas-wish-2026","yongin-korean-folk-village-winter-202627"]}/* registrations */;
+          +"1797421687":["changwon-light-streets-202627","cheongsong-uiaa-ice-climbing-world-cup-2027","cheongyang-chilgapsan-ice-fountain-19-2027","chuncheon-legoland-christmas-2026","gwangju-bitgoeul-winter-sing-20261219","hongcheon-river-kkongkkong-15-2027","jeju-weihnachten-christmas-market-202627","pohang-homigot-sunrise-29-2027","seoul-lotteworld-cookie-run-sweet-winter-202627","seoul-seokchon-lake-luminarie-202627","seoul-thehyundai-christmas-village-2026","yongin-everland-chiikawa-holiday-wish-202627","yongin-everland-christmas-wish-2026","yongin-korean-folk-village-winter-202627"],
+          +"1797451892":["daejeon-goaeni-cheolhyang-2026","daejeon-haeunbi-piri-recital-2026","jinju-gyungnam-christmas-africa-2026","seoul-namsangol-dongji-2026","seoul-unhyeongung-dongji-2026","yangyang-naksan-everyone-christmas-2026"]}/* registrations */;
+          diff --git a/ops/festival-candidate-audit-20261217.json b/ops/festival-candidate-audit-20261217.json
+          new file mode 100644
+          index 0000000000..0be104eed2
+          --- /dev/null
+          +++ b/ops/festival-candidate-audit-20261217.json
+          @@ -0,0 +1,113 @@
+          +{
+          +  "date": "2026-12-17",
+          +  "baseCommit": "e16a175bb96c0adbe29b95af84e8b9d780134993",
+          +  "newEvents": [
+          +    {
+          +      "id": "seoul-unhyeongung-dongji-2026",
+          +      "region": "서울",
+          +      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=1002"
+          +    },
+          +    {
+          +      "id": "seoul-namsangol-dongji-2026",
+          +      "region": "서울",
+          +      "sourceUrl": "https://www.kculture.or.kr/brd/board/399/L/menu/498?bbIdx=17436&brdType=R&recordCnt=10&searchField=&searchText=2026&thisPage=1"
+          +    },
+          +    {
+          +      "id": "yangyang-naksan-everyone-christmas-2026",
+          +      "region": "강원",
+          +      "sourceUrl": "https://www.yycf.or.kr/contents/general_notices_view.html?idx=1995&bbs_idx=1&page=1&key="
+          +    },
+          +    {
+          +      "id": "jinju-gyungnam-christmas-africa-2026",
+          +      "region": "경남",
+          +      "sourceUrl": "https://artcenter.gyeongnam.go.kr/concert/concertView.do?CONCERT_ID=CM0001629&sdate=20261201&type=month"
+          +    },
+          +    {
+          +      "id": "daejeon-goaeni-cheolhyang-2026",
+          +      "region": "대전",
+          +      "sourceUrl": "https://daejeon.go.kr/kmusic/kmsPublicPerformanceView.do?menuSeq=5307&pageIndex=2&pblprfrInfoId=2211&searchAllPblprfrAt=&searchPastPblprfrAt=&searchPblprfrFormClCode="
+          +    },
+          +    {
+          +      "id": "daejeon-haeunbi-piri-recital-2026",
+          +      "region": "대전",
+          +      "sourceUrl": "https://www.daejeon.go.kr/okr2019/pblcFcltView.do?menuSeq=8202&pageIndex=1&pblprfrInfoId=2172"
+          +    }
+          +  ],
+          +  "locationCorrections": [
+          +    {
+          +      "id": "cheongju-short-track-chair-cup-2026",
+          +      "source": "한국관광공사 관광콘텐츠랩 contentId 3035091 직접 응답",
+          +      "lat": 36.680076201295186,
+          +      "lng": 127.47766369312208,
+          +      "precision": "시설 대표점"
+          +    }
+          +  ],
+          +  "handoff20261216": {
+          +    "source": "ops/date-guide-audit.json user-candidates-20261216",
+          +    "retained": [
+          +      {
+          +        "ordinal": 7,
+          +        "reason": "전시명·기간 공식 미확인"
+          +      },
+          +      {
+          +        "ordinal": 14,
+          +        "reason": "11월 공지 이후 현재 운영기간 미확인"
+          +      },
+          +      {
+          +        "ordinal": 44,
+          +        "reason": "관광공사 기존 행사는 2025년 종료"
+          +      },
+          +      {
+          +        "ordinal": 57,
+          +        "reason": "대상 광장 위치 미확인"
+          +      },
+          +      {
+          +        "ordinal": 58,
+          +        "reason": "대구점 해당 전시 기간 미확인"
+          +      },
+          +      {
+          +        "ordinal": 68,
+          +        "reason": "눈썰매장 공식 개장일 미확인"
+          +      },
+          +      {
+          +        "ordinal": 69,
+          +        "reason": "조성 공고만 확인, 실제 점등 기간 공식 미확인"
+          +      },
+          +      {
+          +        "ordinal": 74,
+          +        "reason": "울산점 종료일 미확인"
+          +      },
+          +      {
+          +        "ordinal": 83,
+          +        "reason": "대전점 정확한 점등 기간 미확인"
+          +      },
+          +      {
+          +        "ordinal": 84,
+          +        "reason": "과거 사진만 확인, 금년 운영기간 미확인"
+          +      }
+          +    ],
+          +    "sameEvent": "seoul-lotteworld-cookie-run-sweet-winter-202627 기존 유지"
+          +  },
+          +  "priorCandidates": "12/16 첨부 18개 중 14개는 PR #2079 병합 완료; 보류 4개 그대로 유지.",
+          +  "notes": [
+          +    "양양 재단 원문 포스터의 24~26일을 반영; 별도 트리 점등 기간과 구분.",
+          +    "대전 공연장 공식 공연 주소 181과 관광공사 장소 주소 135가 달라 신규 좌표 미입력.",
+          +    "하은비 사전예약 마감 후 추가·현장 예매 불가 명시.",
+          +    "전국 17개 시도 전수 확인은 미완료.",
+          +    "청주빙상장 데이트 장소는 기존 중복 생성기 기준으로 축제와 중복 제외됨; 원본 상설 장소 유지."
+          +  ],
+          +  "photoReview": {
+          +    "album": "3038788",
+          +    "individualRights": "16장 모두 Type3 확인",
+          +    "originalResponses": 16,
+          +    "linkedEvents": 2,
+          +    "linkedPhotosPerEvent": 16,
+          +    "previewVerified": true
+          +  },
+          +  "counts": {
+          +    "new": 6,
+          +    "locationCorrections": 1,
+          +    "total": 996,
+          +    "scheduledDatedWithoutCoordinates": 131
+          +  }
+          +}
+          FESTIVAL_DATA_PATCH_EOF
+          git apply --unidiff-zero --index /tmp/festival-data.patch
+          test "$(git rev-parse :features/date-guide/exclusions.json)" = 0156b288a94aea5beeac503644eab21bcbb41e6a
+          test "$(git rev-parse :features/doori/catalog-photos.json)" = d7bfb8130ad77db8f45cac974349915e83232370
+          test "$(git rev-parse :games/festival-schedule/events.json)" = 631cf5bcadf739fa63e017cee4db9431c3eae98a
+          test "$(git rev-parse :games/festival-schedule/index.html)" = b51cd0c294a7e972384f3c28351aee7396a2b394
+          test "$(git rev-parse :games/festival-schedule/registrations.js)" = df4c1bf71e5bf02f9bbf5c4dbfc91fe7b4a075df
+          test "$(git rev-parse :ops/festival-candidate-audit-20261217.json)" = 0be104eed2614879c0646519d6ada2e224c2d116
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' 'features/date-guide/exclusions.json' 'features/doori/catalog-photos.json' 'games/festival-schedule/events.json' 'games/festival-schedule/index.html' 'games/festival-schedule/registrations.js' 'ops/festival-candidate-audit-20261217.json' | sort)"
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Transfer verified festival data blobs'
+          git push origin HEAD:refs/heads/transfer/festival-20261217
