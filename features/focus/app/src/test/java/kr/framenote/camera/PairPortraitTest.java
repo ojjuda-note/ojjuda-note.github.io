@@ -444,7 +444,7 @@ public class PairPortraitTest {
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
                 if(layout==Layout.OVERLAP||layout==Layout.SEPARATE||layout==Layout.EYES
-                        ||layout==Layout.LANDMARKS||layout==Layout.WIDE||layout==Layout.SKIN_ONLY){
+                        ||layout==Layout.LANDMARKS||layout==Layout.WIDE||layout==Layout.SKIN_ONLY||lit||layout==Layout.SHARED){
                     assertTrue("compact "+layout,edits.needsRegionPreview(640,1280,8L<<20));
                     assertFalse(edits.needsRegionPreview(640,1280,4L<<20));
                     int[] compactReads={0};
@@ -1424,6 +1424,14 @@ public class PairPortraitTest {
         Bitmap result=edits.regionPreview(original,reader);
         assertNotNull(result);
         assertEquals(2,calls[0]);
+        calls[0]=0;
+        Bitmap compact=edits.regionPreview(original,reader,8L<<20);
+        assertNotNull("18 MP compact preview",compact);
+        try{
+            assertEquals(2,calls[0]);
+            assertTrue(result.sameAs(compact));
+            assertFalse(edits.needsRegionPreview(640,1280,4L<<20));
+        }finally{compact.recycle();}
         calls[0]=0;
         assertNull(edits.regionPreview(original,r->calls[0]==1?null:reader.read(r)));
         calls[0]=0;

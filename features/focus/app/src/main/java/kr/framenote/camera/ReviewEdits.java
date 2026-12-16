@@ -299,8 +299,10 @@ final class ReviewEdits {
         if(geometry.body!=null||geometry.finishPair==null)return null;
         boolean subsampled=Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE;
         if(!subsampled&&!geometry.finishPair.skinOnly())return null;
-        if(halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0){
-            if(subsampled)return null;
+        // With a subsampled base, paintTile applies the same noise and
+        // tone to both native references. Only the local light and face
+        // changes are transferred, so no full-resolution bands are needed.
+        if(!subsampled&&(halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0)){
             // Output, encoded bytes and decoder copy, then 1.75 MiB for
             // filter buffers, axes and decoder overhead. Two ARGB bands
             // coexist only until the sensor read has been rotated.
