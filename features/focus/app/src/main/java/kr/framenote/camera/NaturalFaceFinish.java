@@ -292,6 +292,10 @@ final class NaturalFaceFinish {
         void applyHalf(Bitmap image){
             Matrix scale=new Matrix();
             scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
+            applyHalf(image,scale);
+        }
+
+        void applyHalf(Bitmap image,Matrix scale){
             Features[] mapped={faces[0].map(scale),faces[1].map(scale)};
             RectF[] boxes={mapped[0].bounds,mapped[1].bounds};
             for(int i=0;i<2;i++)if(passes[i]!=0){

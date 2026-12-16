@@ -132,13 +132,18 @@ final class ReviewGeometry {
         try{
             compose(display,base,degrees,reflect,false);
             if(!edit.apply(display))return;
-            Matrix forward=new Matrix();
-            forward.setRotate(degrees);
-            forward.postTranslate(degrees==90||degrees==180?w:0,degrees==180||degrees==270?h:0);
-            if(reflect)forward.postScale(-1,1,w*.5f,h*.5f);
-            Matrix inverse=new Matrix();forward.invert(inverse);
+            Matrix inverse=toSensor(degrees,reflect,w,h);
             Canvas canvas=new Canvas(base);canvas.concat(inverse);
             canvas.drawBitmap(display,null,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
         }finally{display.recycle();}
+    }
+
+    static Matrix toSensor(int degrees,boolean reflect,int w,int h){
+        Matrix forward=new Matrix();
+        forward.setRotate(degrees);
+        forward.postTranslate(degrees==90||degrees==180?w:0,degrees==180||degrees==270?h:0);
+        if(reflect)forward.postScale(-1,1,w*.5f,h*.5f);
+        Matrix inverse=new Matrix();forward.invert(inverse);
+        return inverse;
     }
 }

@@ -1,9 +1,7 @@
 package kr.framenote.camera;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.ColorMatrix;
+import android.graphics.*;
 import android.net.Uri;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -186,14 +184,17 @@ final class ReviewEdits {
 
     // Small eyes can disappear below the detail threshold on the preview.
     // Use the save grid only for that case and only within a bounded budget.
-    boolean needsNativePreview(int w,int h,long available){
+    private boolean smallReview(int w,int h){
         if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
                 ||!geometry.finishPair.losesDetailAt(w,h))return false;
         // Odd JPEG dimensions can round to a different sampled aspect.
         float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
+        return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio);
+    }
+
+    boolean needsNativePreview(int w,int h,long available){
         long pixels=(long)pairWidth*pairHeight;
-        return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio)
-                &&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
+        return smallReview(w,h)&&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
     }
 
     private Bitmap nativePreview(Bitmap upright)throws IOException{
@@ -233,26 +234,125 @@ final class ReviewEdits {
             original.getPixels(src,0,width,0,y,width,1);
             reference.getPixels(before,0,width,0,y,width,1);
             edited.getPixels(after,0,width,0,y,width,1);
-            for(int x=0;x<width;x++){
-                int a=before[x],b=after[x],c=src[x];
-                if(a==b)after[x]=c;
-                else if(a!=c){
-                    int color=c&0xff000000;
-                    for(int shift=0;shift<24;shift+=8){
-                        int value=((c>>shift)&255)+((b>>shift)&255)-((a>>shift)&255);
-                        color|=Math.max(0,Math.min(255,value))<<shift;
-                    }
-                    after[x]=color;
-                }
-            }
+            for(int x=0;x<width;x++)after[x]=transfer(src[x],before[x],after[x]);
             edited.setPixels(after,0,width,0,y,width,1);
+        }
+    }
+
+    private static int transfer(int src,int before,int after){
+        if(before==after)return src;
+        if(before==src)return after;
+        int color=src&0xff000000;
+        for(int shift=0;shift<24;shift+=8){
+            int value=((src>>shift)&255)+((after>>shift)&255)-((before>>shift)&255);
+            color|=Math.max(0,Math.min(255,value))<<shift;
+        }
+        return color;
+    }
+
+    // Only local edits can be replayed without reading the rest of the JPEG.
+    boolean needsRegionPreview(int w,int h,long available){
+        if(!smallReview(w,h)||halfNoise!=0||halfMatrix!=null||halfCurve!=null||geometry.body!=null
+                ||available<=entry.length()*2+24L*1024*1024)return false;
+        for(float gain:gains)if(gain>0)return false;
+        return true;
+    }
+
+    interface RegionSource { Bitmap read(Rect sensor); }
+
+    @SuppressWarnings("deprecation")
+    private Bitmap regionPreview(Bitmap upright)throws IOException{
+        byte[] data=jpeg(); // Fail on a replaced record even when decoding just a region.
+        if(new JpegSource(data).auxiliaryImage)return null;
+        BitmapRegionDecoder decoder;
+        try{decoder=BitmapRegionDecoder.newInstance(data,0,data.length,false);}
+        catch(IOException unsupported){return null;}
+        if(decoder==null)return null;
+        try{
+            boolean swap=direction>=5;
+            if(decoder.getWidth()!=(swap?pairHeight:pairWidth)||decoder.getHeight()!=(swap?pairWidth:pairHeight))return null;
+            BitmapFactory.Options options=new BitmapFactory.Options();
+            options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+            return regionPreview(upright,rect->decoder.decodeRegion(rect,options));
+        }finally{decoder.recycle();}
+    }
+
+    Bitmap regionPreview(Bitmap upright,RegionSource source){
+        NaturalFaceFinish.PairReplay pair=geometry.finishPair;
+        Matrix scale=new Matrix();
+        scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
+        Rect patch=new Rect();
+        for(int i=0;i<2;i++)if(pair.passes[i]!=0){
+            RectF box=new RectF();
+            scale.mapRect(box,pair.faces[i].bounds);
+            // Include the detail filter's 9% border, swatches and JPEG edge taps.
+            float pad=.12f*Math.min(box.width(),box.height())+8;
+            box.inset(-pad,-pad);
+            Rect rect=new Rect();box.roundOut(rect);
+            patch.union(rect);
+        }
+        if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
+        int degrees=Photo.rotationDegrees(direction);
+        boolean reflect=Photo.isReflected(direction);
+        RectF mapped=new RectF(patch);
+        ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight).mapRect(mapped);
+        Rect sensor=new Rect();mapped.round(sensor);
+        Bitmap raw=source.read(sensor);
+        if(raw==null)return null;
+        Bitmap tile=null;
+        try{
+            if(raw.getWidth()!=sensor.width()||raw.getHeight()!=sensor.height()
+                    ||raw.getConfig()!=Bitmap.Config.ARGB_8888||raw.hasAlpha()
+                    ||raw.getColorSpace()==null||!raw.getColorSpace().isSrgb()
+                    ||android.os.Build.VERSION.SDK_INT>=34&&raw.hasGainmap())return null;
+            tile=Bitmap.createBitmap(patch.width(),patch.height(),Bitmap.Config.ARGB_8888);
+            Canvas canvas=new Canvas(tile);
+            if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
+            Photo.drawUpright(canvas,raw,degrees,tile.getWidth(),tile.getHeight(),new Paint(Paint.FILTER_BITMAP_FLAG));
+            int[] before=new int[patch.width()*patch.height()];
+            tile.getPixels(before,0,patch.width(),0,0,patch.width(),patch.height());
+            scale.postTranslate(-patch.left,-patch.top);
+            pair.applyHalf(tile,scale);
+            int[] after=new int[before.length];
+            tile.getPixels(after,0,patch.width(),0,0,patch.width(),patch.height());
+            Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
+            try{
+                transferRegion(out,patch,before,after);
+                return out;
+            }catch(RuntimeException|OutOfMemoryError failure){out.recycle();throw failure;}
+        }finally{raw.recycle();if(tile!=null)tile.recycle();}
+    }
+
+    // Keep the full-frame pixel centers. Scaling the crop independently would
+    // shift the eyes at fractional scales and move pixels across the exclusion.
+    private void transferRegion(Bitmap out,Rect patch,int[] before,int[] after){
+        Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
+        Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
+        for(int j=0;j<out.getHeight();j++){
+            if(y.first[j]<patch.top||y.second[j]>=patch.bottom)continue;
+            int top=(y.first[j]-patch.top)*patch.width(),bottom=(y.second[j]-patch.top)*patch.width();
+            for(int i=0;i<out.getWidth();i++){
+                if(x.first[i]<patch.left||x.second[i]>=patch.right)continue;
+                int l=x.first[i]-patch.left,r=x.second[i]-patch.left,u=x.weight[i],v=y.weight[j];
+                int a=Photo.reviewPixel(before[top+l],before[top+r],before[bottom+l],before[bottom+r],u,v);
+                int b=Photo.reviewPixel(after[top+l],after[top+r],after[bottom+l],after[bottom+r],u,v);
+                if(a!=b)out.setPixel(i,j,transfer(out.getPixel(i,j),a,b));
+            }
         }
     }
 
     Bitmap previewHalf(Bitmap upright){
         Runtime runtime=Runtime.getRuntime();
-        if(needsNativePreview(upright.getWidth(),upright.getHeight(),
-                runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory())){
+        long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
+        int w=upright.getWidth(),h=upright.getHeight();
+        if(needsRegionPreview(w,h,available)){
+            try{
+                Bitmap result=regionPreview(upright);
+                if(result!=null)return result;
+            }catch(IOException invalid){throw new IllegalStateException(invalid);}
+            catch(OutOfMemoryError unavailable){available=0;}
+        }
+        if(needsNativePreview(w,h,available)){
             try{
                 Bitmap result=nativePreview(upright);
                 if(result!=null)return result;

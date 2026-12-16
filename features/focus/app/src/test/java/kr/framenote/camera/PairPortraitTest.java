@@ -13,6 +13,59 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void smallFacesAboveNativeBudgetUseTheFullFrameSamplingGrid()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
+        // 18 MP with a non-integer reduction. Texture near both eyes, flat background.
+        Bitmap raw=Bitmap.createBitmap(3000,6000,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        Canvas canvas=new Canvas(raw);
+        Paint paint=new Paint();paint.setColor(0xff875d48);
+        for(int y=850;y<1100;y+=7)canvas.drawRect(1200,y,1800,y+3,paint);
+        byte[] jpeg=encode(raw);raw.recycle();
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
+        for(int i=0;i<2;i++){
+            int x=302+36*i;
+            pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-11,195,x+11,227),null,
+                    new PointF[]{new PointF(x-5,206)},new PointF[]{new PointF(x+5,206)},
+                    null,null,new PointF(x-5,215),new PointF(x+5,215),0,0,0);
+            pair.passes[i]=3;
+        }
+        ReviewEdits.remember(context,uri,jpeg,1,false,null,null,null,null,
+                new ReviewGeometry(null,null,null,pair));
+        ReviewEdits edits=ReviewEdits.find(context,uri);
+        assertFalse(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
+        assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
+        Bitmap original=edits.preview();
+        BitmapFactory.Options options=new BitmapFactory.Options();options.inMutable=true;
+        Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
+        Bitmap control=Photo.reviewBitmap(source,0,false);
+        Bitmap result=edits.regionPreview(original,r->{
+            assertTrue(r.width()*r.height()<80000);
+            return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+        });
+        pair.applyHalf(source);
+        Bitmap expected=Photo.reviewBitmap(source,0,false);
+        source.recycle();
+        try{
+            int left=0,right=0;
+            int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
+            for(int y=0;y<1280;y++){
+                original.getPixels(a,0,640,0,y,640,1);
+                result.getPixels(b,0,640,0,y,640,1);
+                control.getPixels(c,0,640,0,y,640,1);
+                expected.getPixels(d,0,640,0,y,640,1);
+                for(int x=0;x<640;x++){
+                    assertEquals(d[x]-c[x],b[x]-a[x]);
+                    if(a[x]!=b[x]){
+                        if(x<320)left++;else right++;
+                    }
+                }
+            }
+            assertTrue(left>0&&right>0);
+        }finally{original.recycle();result.recycle();control.recycle();expected.recycle();}
+    }
+
     @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/small-pair");
@@ -38,7 +91,7 @@ public class PairPortraitTest {
             Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
             Bitmap control=Photo.reviewBitmap(source,Photo.rotationDegrees(tag),Photo.isReflected(tag));
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
-            source.recycle();
+
             try{
                 assertTrue(plan.applyTo(full,Photo.rotationDegrees(tag),Photo.isReflected(tag)));
                 assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
@@ -51,6 +104,21 @@ public class PairPortraitTest {
             assertFalse(edits.needsNativePreview(1280,2560,Long.MAX_VALUE));
             assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
+            assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
+            assertFalse(edits.needsNativePreview(640,1280,32L<<20));
+            assertFalse(edits.needsRegionPreview(640,1280,0));
+            assertFalse(edits.needsRegionPreview(639,1280,Long.MAX_VALUE));
+            // SDK 30's Robolectric region decoder returns empty pixels. Supply
+            // actual JPEG pixels to exercise the same sensor crop and replay.
+            Bitmap patch=edits.regionPreview(original,rect->{
+                assertTrue(rect.width()*rect.height()<16000);
+                return Bitmap.createBitmap(source,rect.left,rect.top,rect.width(),rect.height());
+            });
+            try{
+                assertNotNull(patch);
+                assertTrue("region "+tag,preview.sameAs(patch));
+                assertNull(edits.regionPreview(original,rect->null));
+            }finally{source.recycle();if(patch!=null)patch.recycle();}
             NativePhoto.Edited stored=edits.halfCopy(jpeg,new JpegSource(jpeg));
             try{
                 assertFalse(NaturalFaceFinish.apply(original,faces.get(0)));

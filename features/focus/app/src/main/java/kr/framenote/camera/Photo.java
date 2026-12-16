@@ -531,7 +531,7 @@ final class Photo {
 
     // A rotated Canvas can round filter taps differently from an upright one.
     // Index in display order and round only once, even when axes are exchanged.
-    private static final class ReviewAxis {
+    static final class ReviewAxis {
         final int[] first,second,weight;
         ReviewAxis(int size,int count,boolean reverse){
             first=new int[count];second=new int[count];weight=new int[count];
@@ -547,6 +547,16 @@ final class Photo {
 
     private static long redBlue(int rgb){
         return ((long)(rgb&0xff0000)<<8)|(rgb&255);
+    }
+
+    static int reviewPixel(int a,int b,int c,int d,int u,int v){
+        int tl=(256-u)*(256-v),tr=u*(256-v),bl=(256-u)*v,br=u*v;
+        // Each sum fits in 24 bits. Keep red and blue in independent
+        // lanes until the final rounding to avoid a second interpolation.
+        long rb=redBlue(a)*tl+redBlue(b)*tr+redBlue(c)*bl+redBlue(d)*br+0x8000008000L;
+        int green=(a&0xff00)*tl+(b&0xff00)*tr+(c&0xff00)*bl+(d&0xff00)*br;
+        return 0xff000000|((int)(rb>>>24)&0xff0000)
+                |(((green+0x800000)>>>16)&0xff00)|((int)(rb>>>16)&255);
     }
 
     private static void sampleReview(Bitmap image,Bitmap result,int degrees,boolean reflect,boolean swap){
@@ -566,13 +576,7 @@ final class Photo {
             for(int i=0;i<cols;i++){
                 int l=x.first[i],r=x.second[i],u=x.weight[i];
                 int a=top[l],b=top[r],c=bottom[l],d=bottom[r];
-                int tl=(256-u)*(256-v),tr=u*(256-v),bl=(256-u)*v,br=u*v;
-                // Each sum fits in 24 bits. Keep red and blue in independent
-                // lanes until the final rounding to avoid a second interpolation.
-                long rb=redBlue(a)*tl+redBlue(b)*tr+redBlue(c)*bl+redBlue(d)*br+0x8000008000L;
-                int green=(a&0xff00)*tl+(b&0xff00)*tr+(c&0xff00)*bl+(d&0xff00)*br;
-                line[offset+i*stride]=0xff000000|((int)(rb>>>24)&0xff0000)
-                        |(((green+0x800000)>>>16)&0xff00)|((int)(rb>>>16)&255);
+                line[offset+i*stride]=reviewPixel(a,b,c,d,u,v);
             }
             if(!swap)result.setPixels(line,0,cols,0,j,cols,1);
             else if(offset+1==stride||j+1==rows)result.setPixels(line,0,stride,j-offset,0,offset+1,cols);
