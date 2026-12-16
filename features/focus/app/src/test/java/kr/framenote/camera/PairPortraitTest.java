@@ -2471,6 +2471,37 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void pinchedSleeveGapRequiresClearOverlappingRowsOnBothSides()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int span:new int[]{1,2})
+        for(int depth:new int[]{1,2})for(int alpha:new int[]{0,36}){
+            calls=0;
+            clasp();
+            for(int y=35;y<60;y++){
+                int reach=y>=39&&y<39+depth?144-span:138;
+                if(left)fill(112,y,reach,y+1);
+                else fill(256-reach,y,144,y+1);
+            }
+            mask.setPixel(left?143:112,39,Color.argb(alpha,255,255,255));
+            int sleeve=left?135:120;
+            for(int y=39;y<39+depth;y++)image.setPixel(sleeve,y,Color.RED);
+            Proportions pair=plan(crop->{
+                boolean side=calls==0;
+                int offset=side?0:102;
+                assertEquals(Color.GRAY,crop.getPixel(128-offset,32));
+                int expected=side==left||alpha>0?Color.RED:Color.BLACK;
+                for(int y=39;y<39+depth;y++)assertEquals(expected,crop.getPixel(sleeve-offset,y));
+                return raised(crop);
+            });
+            assertNotNull(pair);
+            assertEquals(2,calls);
+            assertEquals(0,shift(pair,.5f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
     // A narrow gap drifts off the midpoint briefly. The two rows that
     // cross the midpoint are still part of the same open channel.
     @Test public void sleeveTraceSurvivesCrossingTheFaceMidpoint()throws Exception{

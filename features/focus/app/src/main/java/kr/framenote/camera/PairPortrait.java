@@ -346,7 +346,33 @@ final class PairPortrait {
             older=previous;
             previous=cut;
         }
+        // Only bridge between two confirmed runs after removing enclosed
+        // finger holes. A soft edge or a jump to a different gap is unsafe.
+        if(cuts!=null)for(int y=1;y<limit-1;y++){
+            if(cuts[y-1]==0||cuts[y]!=0)continue;
+            int next=cuts[y+1]!=0?y+1:y+2;
+            if(next<limit&&cuts[next]!=0)bridgeSleeves(cuts,y,next,first,end);
+        }
         return cuts;
+    }
+
+    private void bridgeSleeves(int[] cuts,int from,int to,int first,int end){
+        int priorLeft=first,priorRight=end,one=0,two=0;
+        for(int y=from-1;y<=to;y++){
+            int base=y*w,l=first,r=end;
+            while(l<end&&(pixels[base+l]>>>24)>=155)l++;
+            while(r>l&&(pixels[base+r-1]>>>24)>=155)r--;
+            if(l-first<2||end-r<2||l>=r||l>=priorRight||r<=priorLeft||!emptyRow(y,l,r))return;
+            priorLeft=l;
+            priorRight=r;
+            if(y<from||y==to)continue;
+            if(r-l>2)return;
+            int cut=Math.round((l+r)*.5f*image.getWidth()/w);
+            if(y==from)one=cut;
+            else two=cut;
+        }
+        cuts[from]=one;
+        if(to==from+2)cuts[from+1]=two;
     }
 
     private void hideSleeve(Canvas canvas,int start,int end,int top,int bottom,int split,int maskFrom){
