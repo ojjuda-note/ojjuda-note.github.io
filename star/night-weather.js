@@ -51,15 +51,45 @@ function nearest(loc){
  return distance(near)<1?near:null;
 }
 
-function condition(row,observer){
+// These are static drawing commands. No server text is interpreted as SVG.
+const artwork={
+ sun:'<circle cx="24" cy="24" r="12" fill="#ffce56"/><path stroke="#ffe795" stroke-width="3.5" stroke-linecap="round" d="M24 3v4m0 34v4M3 24h4m34 0h4M9 9l3 3m24 24 3 3M9 39l3-3m24-24 3-3"/><path fill="#ffeb93" d="M14 25a10 10 0 0 1 14-10q-10 0-14 10"/>',
+ moon:'<path fill="#ffe598" d="M23 6A18 18 0 1 0 42 29 16 16 0 0 1 23 6"/><path fill="#ffca62" d="M9 20a18 18 0 0 0 33 9Q20 45 9 20"/><path fill="#e1f7ff" d="m34 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm-8 14 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+ cloud:'<path fill="#ebf8ff" d="M12 37a9 9 0 0 1-1-18 13 13 0 0 1 25 1 8.6 8.6 0 0 1 0 17Z"/><path fill="#accde9" d="M4 31q4 3 11 1 5-10 15-5 5-7 12-4a8.5 8.5 0 0 1-6 14H12Q6 37 4 31"/>',
+ rain:'<path stroke="#62d6ff" stroke-width="3.6" stroke-linecap="round" d="m15 34-3 6m13-6-4 10m13-10-3 6"/>',
+ snow:'<g fill="#ddfaff"><circle cx="11" cy="38" r="2.6"/><circle cx="37" cy="38" r="2.6"/></g><path stroke="#b0efff" stroke-linecap="round" stroke-width="2.6" d="M24 33v12m-5-9 10 6m-10 0 10-6"/>',
+ mixed:'<path stroke="#64d9ff" stroke-width="3.5" stroke-linecap="round" d="m15 34-3 8"/><path stroke="#e1f8ff" stroke-width="2.8" stroke-linecap="round" d="M30 33v12m-5-9 10 6m-10 0 10-6"/>',
+ storm:'<path fill="#ffdc70" stroke="#172c49" d="M23 23h11l-8 10h6L17 47l4-11h-6Z"/>',
+ fog:'<path stroke="#ceeaff" stroke-linecap="round" stroke-width="3.5" d="M4 34h30M14 41h29"/>'
+};
+
+function weatherArt({icon,night}){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 48 48');
+ svg.setAttribute('aria-hidden','true');
+ svg.classList.add('weather-art');
+ svg.dataset.icon=icon;
+ const sky=night?artwork.moon:artwork.sun;
+ if(icon==='clear')svg.innerHTML=sky;
+ else if(icon==='partial')svg.innerHTML='<g transform="translate(14 0) scale(.7)">'+sky+'</g><g transform="translate(0 10) scale(.85)">'+artwork.cloud+'</g>';
+ else if(icon==='cloud')svg.innerHTML=artwork.cloud;
+ else svg.innerHTML='<g transform="translate(1 -5) scale(.96)">'+artwork.cloud+'</g>'+artwork[icon];
+ return svg;
+}
+
+function conditions(row,observer){
  const time=new Date(row.time);
  const sun=Equator('Sun',time,observer,true,true);
- const dark=Horizon(time,observer,sun.ra,sun.dec).altitude<=-12;
- if(!dark)return '낮·박명';
- if(row.rain>0)return '비·눈';
- if(row.cloud>70)return '흐림';
- if(row.cloud>30)return '구름';
- return '맑음';
+ const altitude=Horizon(time,observer,sun.ra,sun.dec).altitude;
+ const code=typeof row.symbol==='string'?row.symbol:'';
+ const [icon,label]=code.includes('thunder')?['storm','뇌우']:
+   code.includes('sleet')?['mixed','진눈깨비']:
+   code.includes('snow')?['snow','눈']:
+   code.includes('rain')?['rain','비']:
+   row.rain>0?['mixed','비·눈']:
+   code.startsWith('fog')?['fog','안개']:
+   row.cloud>70?['cloud','흐림']:row.cloud>30?['partial','구름 많음']:['clear','맑음'];
+ return {icon,label,night:altitude<0,good:altitude<=-12&&icon==='clear'&&row.rain===0};
 }
 
 function draw(root,city,{issued,hours}){
@@ -67,13 +97,14 @@ function draw(root,city,{issued,hours}){
  if(!Number.isFinite(issued)||issued<now-24*hour||issued>now+hour)throw Error('stale');
  const rows=hours.filter(r=>Date.parse(r.time)>now-hour && Date.parse(r.time)<=now+24*hour &&
   [r.temp,r.wind,r.rain,r.cloud,r.humidity].every(Number.isFinite))
-  .map(r=>({...r,start:Date.parse(r.time),sky:condition(r,observer)}));
+  .map(r=>({...r,start:Date.parse(r.time),sky:conditions(r,observer)}));
  const current=rows[0];
  if(!current||current.start>now+hour)throw Error('missing');
- const best=rows.filter(r=>r.start>=now&&r.sky==='맑음').sort((a,b)=>a.cloud-b.cloud)[0];
+ const best=rows.filter(r=>r.start>=now&&r.sky.good).sort((a,b)=>a.cloud-b.cloud)[0];
  const top=el('div',undefined,'night-overview');
- top.append(el('small',city[1]+' · '+clock(current.start)+' 예보'),
+ top.append(weatherArt(current.sky),el('small',city[1]+' · '+clock(current.start)+' 예보'),
    el('strong',Math.round(current.temp)+'°C'),
+   el('b',current.sky.label),
    el('span','구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%'),
    el('span','바람 '+current.wind+' m/s · 강수량 '+current.rain+' mm'));
  const summary=el('p',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start)
@@ -90,8 +121,11 @@ function draw(root,city,{issued,hours}){
   }
   const line=el('tr',undefined,'night-hour');
   for(const value of [clock(r.start).slice(0,2)+'시',Math.round(r.temp)+'°',Math.round(r.cloud)+'%',
-   r.rain+'',r.wind+'',r.sky])line.append(el('td',value));
-  if(r.sky==='맑음')line.classList.add('clear-night');
+   r.rain+'',r.wind+''])line.append(el('td',value));
+  const sky=el('td'),description=el('span',undefined,'hour-sky');
+  description.append(weatherArt(r.sky),el('span',r.sky.label));
+  sky.append(description);line.append(sky);
+  if(r.sky.good)line.classList.add('clear-night');
   body.append(line);
  }
  root.replaceChildren(top,summary,
@@ -147,14 +181,17 @@ export function mountForecast(button,loc,signal){
    const current=hours.find(r=>Date.parse(r.time)>now-hour&&Date.parse(r.time)<=now&&
      [r.temp,r.wind,r.cloud,r.rain].every(Number.isFinite));
    if(!current){cache.delete(point[0]);throw Error('stale')}
-   const sky=current.rain>0?'비·눈':current.cloud>70?'흐림':current.cloud>30?'구름 많음':'맑음';
+   const stateNow=conditions(current,new Observer(point[2],point[3],0));
+   const sky=stateNow.label;
    const metric=current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%';
    const place=el('span',label),temp=el('strong',Math.round(current.temp)+'°');
    const state=el('span',sky),info=el('span',metric,'sky-metric');
    const arrow=el('span','›','sky-more');
    arrow.setAttribute('aria-hidden','true');
    if(button.hidden)top.dataset.brief=label+' '+temp.textContent+' '+sky;
-   button.replaceChildren(place,temp,state,info,arrow);
+   const summary=el('span',undefined,'sky-now');
+   summary.append(place,state);
+   button.replaceChildren(weatherArt(stateNow),temp,summary,info,arrow);
   }catch{
    if(id!==run||signal.aborted)return;
    button.textContent=label+' · 날씨 다시 보기 ›';

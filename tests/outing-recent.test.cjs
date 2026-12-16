@@ -58,18 +58,24 @@ test('three cards advance one at a time, only today gets a label, reduced motion
   await rail.update(args);
   const names=()=>Array.from(d.querySelectorAll('.recent-place strong'),n=>n.textContent);
   assert.deepEqual(names(),['장소 a','장소 b','장소 c']);
-  assert.equal(d.querySelectorAll('.recent-stamp.today').length,2);
+  assert.equal(d.querySelectorAll('.recent-bar h2.recent-stamp.today').length,1);
+  assert.equal(d.querySelector('.recent-place .recent-stamp'),null);
+  assert.equal(d.querySelector('.recent-bar h2').textContent,'TODAY UPDATE');
+  assert.match(d.querySelector('.recent-place').getAttribute('aria-label'),/^오늘 등록 /);
   assert.equal(d.querySelector('.recent-place:last-child').textContent,'장소 c');
   assert.equal(d.querySelector('.recent-place:last-child').getAttribute('aria-label'),'장소 c 상세 보기');
   assert.ok(d.querySelector('.recent-auto').hidden);
   d.querySelector('[aria-label="다음 장소"]').click();
   assert.deepEqual(names(),['장소 b','장소 c','장소 d']);
+  assert.equal(d.querySelector('.recent-bar .today').textContent,'TODAY UPDATE');
+  assert.equal(d.querySelector('.recent-track .today'),null);
   d.querySelector('.recent-place').click();
   assert.equal(selected,'b');
   d.querySelector('[aria-label="이전 장소"]').click();
   assert.deepEqual(names(),['장소 a','장소 b','장소 c']);
   await rail.update({...args,rows:rows('c')});
   assert.equal(d.querySelector('.recent-stamp'),null);
+  assert.equal(d.querySelector('h2').textContent,'최근 등록');
   assert.equal(d.querySelector('.recent-step'),null);
   assert.equal(calls,1);
   await rail.update({...args,rows:[]});
@@ -89,7 +95,7 @@ test('late results never replace the active category and network issues are retr
   assert.ok(w.document.querySelector('section').hidden);
   await rail.update(args);
   resolve(reply());await slow;
-  assert.equal(w.document.querySelector('h2').textContent,'새로 올라온 축제');
+  assert.equal(w.document.querySelector('h2').textContent,'TODAY UPDATE');
   assert.equal(tries,2);
 });
 
@@ -123,7 +129,7 @@ test('the midnight refresh removes yesterday’s badge without removing a recent
   let next;
   const args={...makeRows(),reload(){next=w.OjjudaRecentOutings.update(args);}};
   await w.OjjudaRecentOutings.update(args);
-  assert.equal(w.document.querySelectorAll('.today').length,2);
+  assert.equal(w.document.querySelectorAll('.recent-bar .today').length,1);
   w.Date.now=()=>now+day;
   scheduled.get(day+100)();
   await next;
@@ -145,7 +151,7 @@ test('all interleaves categories, keeps identical IDs separate and opens the mat
   await rail.update(args);
   const cards=()=>Array.from(d.querySelectorAll('.recent-place'),el=>el.dataset.kind);
   assert.deepEqual(cards(),['food','event','date']);
-  assert.equal(d.querySelectorAll('.today').length,2);
+  assert.equal(d.querySelectorAll('.recent-bar .today').length,1);
   assert.equal(d.querySelector('.recent-place:last-child small').textContent,'데이트');
   d.querySelector('.recent-place:last-child').click();
   assert.deepEqual(picked,['항목3','date']);

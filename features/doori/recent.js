@@ -85,10 +85,11 @@
       return n;
     };
     const bar=el('div','recent-bar');
-    const heading=kind==='all'?'새로 올라온 곳':kind==='date'?'새로 올라온 데이트 코스':'새로 올라온 '+root.OutingDiscovery.label[kind];
+    const today=choices.some(choice=>choice.day===day);
+    const heading=today?'TODAY UPDATE':'최근 등록';
     rail.setAttribute('aria-label',heading);
     rail.dataset.group=kind;
-    bar.append(el('h2','',heading));
+    bar.append(el('h2',today?'recent-stamp today':'',heading));
     const frame=el('div','recent-window'),track=el('div','recent-track');
     frame.append(track);
     let start=0;
@@ -97,7 +98,7 @@
       const name=p.name;
       const title=el('button','recent-place');
       const area=[kind==='all'?root.OutingDiscovery.label[category]:'',p.region,p.city].filter(Boolean).join(' ');
-      const dateLabel=added===day?'TODAY UPDATE':'';
+      const dateLabel=added===day?'오늘 등록':'';
       title.type='button';title.dataset.kind=category;
       title.setAttribute('aria-label',[dateLabel,area,name,'상세 보기'].filter(Boolean).join(' '));
       const art=el('span','recent-art');
@@ -114,7 +115,6 @@
         if(p.photoLabel)art.append(el('small','recent-caption',p.photoLabel));
       }
       const copy=el('span','recent-copy');
-      if(dateLabel)copy.append(el('span','recent-stamp today',dateLabel));
       copy.append(el('strong','',name),el('small','',area));
       title.append(art,copy);
       title.onclick=e=>{clearTimeout(timer);if(e.detail)title.blur();show(p,category);};

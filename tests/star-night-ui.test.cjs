@@ -13,7 +13,9 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   const issued = Date.parse('2026-12-16T10:00:00Z');
   await page.clock.setFixedTime(new Date(issued+1000));
   const hours = Array.from({length:28}, (_,i) => ({
-    time:new Date(issued+i*3600000).toISOString(),temp:3,wind:2,humidity:42,cloud:i===3?4:85,rain:0
+    time:new Date(issued+i*3600000).toISOString(),temp:3,wind:2,humidity:42,cloud:i===3||i===16?4:i===15?45:85,
+    rain:[1,2,4,5,6].includes(i)?0.8:0,
+    symbol:({1:'lightrain',2:'snow',4:'sleet',5:'rainandthunder',7:'fog'})[i]
   }));
   const requests = [], headers = {'Access-Control-Allow-Origin':'*'};
   let attempts = 0;
@@ -51,6 +53,11 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   await page.locator('#weatherOpen').click();
   await page.locator('#nightContent .night-retry').click();
   await page.locator('.night-hour').first().waitFor();
+  const icons=await page.locator('.night-hour .weather-art[aria-hidden="true"]').evaluateAll(list=>list.map(i=>i.dataset.icon));
+  assert.deepEqual(icons.slice(0,8),['cloud','rain','snow','clear','mixed','storm','mixed','fog']);
+  assert.equal(icons[15],'partial');
+  assert.equal(await page.locator('.night-overview .weather-art').count(),1);
+  assert.ok(await page.locator('#nightWeather').evaluate(n=>n.scrollWidth<=n.clientWidth));
   assert.match(await page.locator('.night-hint').innerText(), /22:00/);
   await page.locator('#nightWeather select').selectOption('busan');
   await page.getByText('부산 · 19:00 예보').waitFor();
@@ -72,6 +79,7 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   await page.waitForFunction(()=>document.querySelector('#skyForecast strong')&&document.querySelector('#skyForecast').textContent.includes('대전 인근'));
   const brief=page.locator('#skyForecast');
   await brief.waitFor();
+  assert.equal(await brief.locator('.weather-art').count(),1);
   assert.match(await brief.innerText(),/3°/);
   const links=await page.locator('#groundBanners').boundingBox(),strip=await brief.boundingBox();
   assert.ok(strip.y+strip.height<=links.y);
