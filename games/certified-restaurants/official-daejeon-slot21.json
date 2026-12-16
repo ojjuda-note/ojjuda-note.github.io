@@ -3,7 +3,7 @@
   "sourceName": "대전광역시 대전의 맛 3대·30년 인증 전통업소",
   "sourceUrl": "https://www.daejeon.go.kr/fod/fodTraditionList.do?menuSeq=165",
   "completeRegionalCollection": false,
-  "selectionScope": "시청 공식 인증업소 6곳(웹페이지 진로집 중복 노출 제외) 중 기존 성심당의 이력을 병합하고 누락 5곳만 신규. 정규 블루리본/미쉐린 등급 아님. 선정 연도 및 현 영업 미확인. 공개 일치 좌표 2곳만 반영. 2순환21회차: 대전시 2026년10월 공식 시민추천 맛집 책자 수록 6곳(대덕3·동1·서1·유성1)을 별도 기록, 정규 리본·미쉐린 수상과 구분. 업소별 수치좌표·현 영업 미확정, 전체 수록 완결 아님.",
+  "selectionScope": "시청 공식 인증업소 6곳(웹페이지 진로집 중복 노출 제외) 중 기존 성심당의 이력을 병합하고 누락 5곳만 신규. 정규 블루리본/미쉐린 등급 아님. 선정 연도 및 현 영업 미확인. 공개 일치 좌표 2곳만 반영. 2순환21회차: 대전시 2026년10월 공식 시민추천 맛집 책자 수록 6곳(대덕3·동1·서1·유성1)을 별도 기록, 정규 리본·미쉐린 수상과 구분. 업소별 수치좌표·현 영업 미확정, 전체 수록 완결 아님. 2026-12-16 첨부 후보 중 1곳을 공식 관광 소개와 도로명주소 대조 후 추가함. 관광 소개/기사 수록은 인증 수상 및 현재 영업 여부와 별개.",
   "restaurants": [
     {
       "id": "local-daejeon-traditional-jinrojip",
@@ -567,6 +567,36 @@
       ],
       "addressSourceUrl": "https://ebook.ebooknara.com/2026/1008/files/basic-html/page113.html",
       "addressSourceCheckedAt": "2026-11-10"
+    },
+    {
+      "id": "local-kto-20261216-gleehaus-daejeon",
+      "name": "글리하우스",
+      "category": "디저트",
+      "region": "대전",
+      "district": "유성구",
+      "address": "대전광역시 유성구 유성대로 617-14",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "빙수",
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 여행기사 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5cc87c8a-0198-410a-9775-cce3ff248df3",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-16",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5cc87c8a-0198-410a-9775-cce3ff248df3",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "guideEnrichments": [
@@ -623,7 +653,8 @@
     "https://ebook.ebooknara.com/2026/1008/files/basic-html/page121.html",
     "https://ebook.ebooknara.com/2026/1008/files/basic-html/page99.html",
     "https://ebook.ebooknara.com/2026/1008/files/basic-html/page91.html",
-    "https://ebook.ebooknara.com/2026/1008/files/basic-html/page113.html"
+    "https://ebook.ebooknara.com/2026/1008/files/basic-html/page113.html",
+    "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=5cc87c8a-0198-410a-9775-cce3ff248df3"
   ],
   "cycle2Slot21Supplement": {
     "cycle": 2,
