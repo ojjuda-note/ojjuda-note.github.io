@@ -39,6 +39,19 @@ public class PairPortraitTest {
         assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
     }
 
+    @Test public void boundedReferenceKeepsOnlyCentersWithBothTapsInside(){
+        Rect patch=new Rect(189,209,653,673);
+        Photo.ReviewAxis x=new Photo.ReviewAxis(1283,640,false);
+        Photo.ReviewAxis y=new Photo.ReviewAxis(2565,1280,false);
+        ReviewEdits.RegionSamples samples=new ReviewEdits.RegionSamples(patch,x,y);
+        int count=0;
+        for(int j=0;j<1280;j++)for(int i=0;i<640;i++)
+            if(patch.contains(x.first[i],y.first[j])&&patch.contains(x.second[i],y.second[j]))count++;
+        assertEquals(count,samples.count());
+        assertTrue(count>0&&count<=patch.width()*patch.height()/4);
+        assertEquals(0,new ReviewEdits.RegionSamples(new Rect(0,0,1,1),x,y).count());
+    }
+
     private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{

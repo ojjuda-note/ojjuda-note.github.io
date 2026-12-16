@@ -357,13 +357,19 @@ final class ReviewEdits {
             reduceNoise(out);
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,patches))return null;
-            for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,plan.lights,new Matrix(plan.scale)))return null;
+            Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
+            Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
+            for(Rect patch:patches)if(!patch.isEmpty()){
+                RegionSamples samples=new RegionSamples(patch,x,y);
+                if(!paintRegion(out,source,samples,plan.lights,new Matrix(plan.scale)))return null;
+            }
             complete=true;
             return out;
         }finally{if(!complete)out.recycle();}
     }
 
-    private boolean paintRegion(Bitmap out,RegionSource source,Rect patch,Portrait[] lights,Matrix scale){
+    private boolean paintRegion(Bitmap out,RegionSource source,RegionSamples samples,Portrait[] lights,Matrix scale){
+        Rect patch=samples.patch;
         int degrees=Photo.rotationDegrees(direction);
         boolean reflect=Photo.isReflected(direction);
         RectF mapped=new RectF(patch);
@@ -389,8 +395,7 @@ final class ReviewEdits {
             // Use the same tone on both sides of the subtraction. Applying
             // the raw-to-toned difference here would double the global edit.
             NativePhoto.applyTone(tile,halfMatrix,halfCurve);
-            int[] before=new int[patch.width()*patch.height()];
-            tile.getPixels(before,0,patch.width(),0,0,patch.width(),patch.height());
+            samples.read(tile,null);
             scale.postTranslate(-patch.left,-patch.top);
             for(int i=0;i<lights.length;i++)if(gains[i]>0){
                 Portrait f=lights[i];
@@ -400,48 +405,71 @@ final class ReviewEdits {
             PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
             origin.offset(-patch.left,-patch.top);
             geometry.finishPair.applyHalf(tile,scale,origin);
-            transferRegion(out,patch,before,tile);
+            samples.read(tile,out);
             return true;
         }finally{if(raw!=null)raw.recycle();if(tile!=null)tile.recycle();}
     }
 
-    // Keep the full-frame pixel centers. Scaling the crop independently would
-    // shift the eyes at fractional scales and move pixels across the exclusion.
-    private void transferRegion(Bitmap out,Rect patch,int[] before,Bitmap tile){
-        Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
-        Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
-        // Both sampling axes increase. Only visit columns with both taps in
-        // the patch, and batch the bitmap calls instead of crossing per pixel.
-        int start=0,end=out.getWidth(),width=patch.width();
-        while(start<end&&x.first[start]<patch.left)start++;
-        while(end>start&&x.second[end-1]>=patch.right)end--;
-        if(start==end)return;
-        int[] row=new int[end-start];
-        int[] after=new int[width*Math.min(16,patch.height())];
-        int first=-1,limit=-1;
-        for(int j=0;j<out.getHeight();j++){
-            if(y.first[j]<patch.top)continue;
-            if(y.second[j]>=patch.bottom)break;
-            // A bilinear footprint can straddle two strips. Restart at its
-            // first row so the lower tap is always present, even at the edge.
-            if(y.second[j]>=limit){
-                first=y.first[j];
-                limit=Math.min(first+16,patch.bottom);
-                tile.getPixels(after,0,width,0,first-patch.top,width,limit-first);
+    // Retain the toned reference only at output pixel centers. The original
+    // and edited tile use identical full-frame taps, even at fractional scales.
+    static final class RegionSamples {
+        private static final int STRIP=16;
+        final Rect patch;
+        private final Photo.ReviewAxis x,y;
+        private final int left,right,top,bottom;
+        private int[] before,strip;
+
+        RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y){
+            this.patch=patch;this.x=x;this.y=y;
+            left=start(x,patch.left);right=end(x,patch.right,left);
+            top=start(y,patch.top);bottom=end(y,patch.bottom,top);
+        }
+
+        private static int start(Photo.ReviewAxis axis,int min){
+            int i=0;
+            while(i<axis.first.length&&axis.first[i]<min)i++;
+            return i;
+        }
+
+        private static int end(Photo.ReviewAxis axis,int max,int start){
+            int i=axis.second.length;
+            while(i>start&&axis.second[i-1]>=max)i--;
+            return i;
+        }
+
+        int count(){return (right-left)*(bottom-top);}
+
+        // Allocate after the sensor bitmap has been recycled. The first
+        // pass records samples, the second transfers only changed pixels.
+        void read(Bitmap tile,Bitmap out){
+            if(count()==0)return;
+            int width=patch.width();
+            if(out==null){
+                before=new int[count()];
+                strip=new int[width*Math.min(STRIP,patch.height())];
             }
-            int top=(y.first[j]-patch.top)*width,bottom=(y.second[j]-patch.top)*width;
-            int offset=(first-patch.top)*width;
-            boolean changed=false;
-            for(int i=start;i<end;i++){
-                int l=x.first[i]-patch.left,r=x.second[i]-patch.left,u=x.weight[i],v=y.weight[j];
-                int a=Photo.reviewPixel(before[top+l],before[top+r],before[bottom+l],before[bottom+r],u,v);
-                int b=Photo.reviewPixel(after[top-offset+l],after[top-offset+r],after[bottom-offset+l],after[bottom-offset+r],u,v);
-                if(a==b)continue;
-                if(!changed)out.getPixels(row,0,row.length,start,j,row.length,1);
-                changed=true;
-                row[i-start]=transfer(row[i-start],a,b);
+            int[] row=out==null?null:new int[right-left];
+            int first=-1,limit=-1,index=0;
+            for(int j=top;j<bottom;j++){
+                // A pair of taps can straddle a strip boundary.
+                if(y.second[j]>=limit){
+                    first=y.first[j];
+                    limit=Math.min(first+STRIP,patch.bottom);
+                    tile.getPixels(strip,0,width,0,first-patch.top,width,limit-first);
+                }
+                int up=(y.first[j]-first)*width,down=(y.second[j]-first)*width;
+                boolean changed=false;
+                for(int i=left;i<right;i++,index++){
+                    int l=x.first[i]-patch.left,r=x.second[i]-patch.left;
+                    int pixel=Photo.reviewPixel(strip[up+l],strip[up+r],strip[down+l],strip[down+r],x.weight[i],y.weight[j]);
+                    if(out==null){before[index]=pixel;continue;}
+                    if(before[index]==pixel)continue;
+                    if(!changed)out.getPixels(row,0,row.length,left,j,row.length,1);
+                    changed=true;
+                    row[i-left]=transfer(row[i-left],before[index],pixel);
+                }
+                if(changed)out.setPixels(row,0,row.length,left,j,row.length,1);
             }
-            if(changed)out.setPixels(row,0,row.length,start,j,row.length,1);
         }
     }
 
