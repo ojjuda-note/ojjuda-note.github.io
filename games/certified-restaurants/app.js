@@ -4,7 +4,7 @@
 
   const $ = id => document.getElementById(id);
   const CATEGORIES = ['한식', '중식', '일식', '양식', '분식', '디저트', '기타'];
-  const PROVIDERS = { michelin: '미쉐린', 'blue-ribbon': '블루리본', 'post-office': '우체국', 'local-guide': '지자체 지정' };
+  const PROVIDERS = { michelin: '미쉐린', 'blue-ribbon': '블루리본', 'post-office': '우체국', 'local-guide': '공식 소개·선정' };
   // Verified original publication registration dates. Never infer these from verification or page edits.
   const SOURCE_REGISTRATIONS = Object.freeze({ 'https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=2211': '2022-10-24' });
   // The build reads the same checked public records and never initializes the member UI.
@@ -648,7 +648,7 @@
       fetch('./official-gangwon-slot18.json?v=20261110-restaurants-c2s18-chuncheon4-wonju1-loc6', requestOptions),
       fetch('./official-gangwon-slot19.json?v=20261110-restaurants-c2s19-donghae-loc3', requestOptions),
        fetch('./official-gangwon-slot20.json?v=20261110-restaurants-c2s20-sokcho17-taebaek7-loc4', requestOptions),
-      fetch('./official-daejeon-slot21.json?v=20261216-c2s56', requestOptions),
+      fetch('./official-daejeon-slot21.json?v=20261216-candidates69', requestOptions),
       fetch('./official-chungbuk-slot23.json?v=20261110-restaurants-c2s24-chungju-jecheon-loc9', requestOptions),
       fetch('./official-chungnam-slot25.json?v=20261215-candidates1', requestOptions),
       fetch('./official-chungnam-slot26.json?v=20261110-restaurants-c2s26-gyeryong-tourism3', requestOptions),
@@ -663,7 +663,7 @@
       fetch('./official-gyeongbuk-slot38.json?v=20261110-restaurants-c2s38-sangju4-map2', requestOptions),
       fetch('./official-busan-slot39.json?v=20261213-geo63', requestOptions),
       fetch('./official-busan-slot41-michelin-map.json?v=20261107-restaurants-slot41-map1', requestOptions),
-      fetch('./official-gyeongnam-slot44.json?v=20261114-restaurants-c2s45-broadcast4', requestOptions),
+      fetch('./official-gyeongnam-slot44.json?v=20261216-candidates69', requestOptions),
       fetch('./official-gyeongnam-slot45-locations.json?v=20261107-restaurants-slot45-loc1', requestOptions),
       fetch('./official-jeju-slot47-locations.json?v=20261107-restaurants-slot47-jeju-loc4', requestOptions),
       fetch('./official-jeju-slot48-locations.json?v=20261107-restaurants-slot48-seogwipo-loc6', requestOptions),
@@ -674,7 +674,7 @@
       fetch('./official-jeonbuk-slot53.json?v=20261208-restaurants-c2s53-gunsan2', requestOptions),
       fetch('./official-gyeongbuk-slot55.json?v=20261214-restaurants-c2s55-gumi-yeongju', requestOptions),
       fetch('./official-gyeongnam-slot56.json?v=20261216-c2s56', requestOptions),
-      fetch('./official-jeju-slot57.json?v=20261108-restaurants-slot60-daejeon7-fix1', requestOptions),
+      fetch('./official-jeju-slot57.json?v=20261216-candidates69', requestOptions),
       fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
        fetch('./official-incheon-islands-slot61.json?v=20261108-restaurants-slot61-islands4', requestOptions),
       fetch('./official-daegu-slot62.json?v=20261108-restaurants-slot62-dalseong5', requestOptions),
