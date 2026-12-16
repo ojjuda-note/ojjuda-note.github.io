@@ -367,7 +367,64 @@ function summary(k){
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${pct}%</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
-function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+`<div class="cols">${summary(measure)}${barGraph(measure,range)}</div>`+tools.panel(measure)+history(measure)}
+function stepHero(){
+ const steps=Math.max(0,amount(x,'steps',day)??0),goal=Math.max(1000,x.goals.steps||10000);
+ const km=(steps*0.0007).toFixed(2),kcal=Math.round(steps*0.035),ratio=Math.min(1,steps/goal);
+ const prev=amount(x,'steps',shift(day,-1));
+ let streak=0;
+ for(let i=0;i<30;i++){if((amount(x,'steps',shift(day,-i))??0)>0)streak++;else break;}
+ const weekDots=Array.from({length:7},(_,i)=>{
+  const d=shift(day,-(6-i)),ok=(amount(x,'steps',d)??0)>0;
+  return `<i class="${ok?'on':''}" title="${shortDate(d)}"></i>`;
+ }).join('');
+ const compareText=prev==null?'어제 걸음 기록이 아직 없어요. 오늘 첫 걸음을 채워 보세요!'
+  :steps>=prev?`오늘은 어제보다 <b>${(steps-prev).toLocaleString()}걸음 더</b> 걸었어요!`
+  :`오늘은 어제보다 <b>${(prev-steps).toLocaleString()}걸음 덜</b> 걸었어요!`;
+ const burn=kcal<=15?['🍵','차 한 잔']:kcal<=60?['🍓','딸기 한 줌']:kcal<=110?['🍌','바나나 1개']
+  :kcal<=220?['🍙','삼각김밥 1개']:kcal<=350?['🍚','공기밥 한 그릇']:['🍜','라면 한 그릇'];
+ const pts=[[248,176],[186,148],[236,118],[156,90],[182,48]];
+ const marks=pts.map(([cx,cy],idx)=>{
+  const target=Math.round(goal*(idx+1)/5),doneMark=steps>=target;
+  return `<g class="milestone ${doneMark?'done':''}">
+   <circle cx="${cx}" cy="${cy}" r="${doneMark?13:11}" fill="${doneMark?'#22c55e':'rgba(255,255,255,.26)'}" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+   ${doneMark?`<path d="M${cx-4.5} ${cy}l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle cx="${cx}" cy="${cy}" r="2.8" fill="#fff"/>`}
+   <text x="${cx}" y="${cy+23}" text-anchor="middle">${target.toLocaleString()}</text>
+  </g>`;
+ }).join('');
+ const posIdx=Math.min(4,Math.floor(ratio*5)),[px,py]=ratio<=0?[278,192]:pts[posIdx];
+ return `<section class="stepHero">
+  <div class="stepScene">
+   <svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+     <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6fd9"/><stop offset="100%" stop-color="#48a3e8"/></linearGradient>
+     <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b7f5a"/><stop offset="100%" stop-color="#0a3b2c"/></linearGradient>
+     <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#146346"/><stop offset="100%" stop-color="#07271d"/></linearGradient>
+    </defs>
+    <rect width="360" height="220" fill="url(#skyG)"/>
+    <path d="M-10 220 L75 96 C92 72 118 72 135 96 L220 220 Z" fill="url(#mtn2)" opacity=".88"/>
+    <path d="M150 220 L258 76 C276 52 304 52 322 76 L380 220 Z" fill="url(#mtn2)" opacity=".84"/>
+    <path d="M35 220 L152 38 C170 12 198 12 216 38 L345 220 Z" fill="url(#mtn1)"/>
+    <path d="M278 192 C265 182 256 179 248 176 C220 164 205 156 186 148 C174 142 252 128 236 118 C216 105 170 100 156 90 C145 81 174 64 182 48" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 7"/>
+    <path d="M278 192 C265 182 256 179 248 176 C220 164 205 156 186 148 C174 142 252 128 236 118 C216 105 170 100 156 90 C145 81 174 64 182 48" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.round(ratio*100)} 100"/>
+    ${marks}
+    <circle cx="${px}" cy="${py}" r="8" fill="#ffffff" stroke="#16a34a" stroke-width="3"/>
+   </svg>
+   <div class="stepOverlay">
+    <div class="stepStat">
+     <span class="km num">${km} km</span>
+     <strong class="num">${steps.toLocaleString()}<em>걸음</em></strong>
+    </div>
+    <div class="stepSceneBtns">${action('goals','목표 '+goal.toLocaleString(),'soft tiny')}${action('log:steps',steps?'수정':'입력','soft tiny')}</div>
+   </div>
+  </div>
+  <div class="stepInsights">
+   <div class="insightCard streakCard"><span>연속 기록 <b>${streak}일째</b></span><div class="streakDots">${weekDots}</div></div>
+   <div class="insightCard compareCard"><span class="emoji" aria-hidden="true">${prev!=null&&steps>=prev?'🔥':'👟'}</span><p>${compareText}</p></div>
+   <div class="insightCard burnCard"><span class="emoji" aria-hidden="true">${burn[0]}</span><div><b>${burn[1]}만큼 불태웠어요</b><small class="num">${kcal.toLocaleString()} kcal</small></div></div>
+  </div>
+ </section>`;
+}
+function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+(measure==='steps'?stepHero():'')+`<div class="cols">${summary(measure)}${barGraph(measure,range)}</div>`+tools.panel(measure)+history(measure)}
 function categoryGrid(){
  return `<div class="categories">${Object.entries(M).map(([k,o])=>action('log:'+k,lineIcon(o)+o.name)).join('')}</div>`;
 }
