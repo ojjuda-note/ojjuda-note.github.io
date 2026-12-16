@@ -71,7 +71,8 @@ const byId=id=>clockRoot.getElementById(id);
 const birthInput=byId("birth"),birthTimeInput=byId("birth-time");
 const dialog=byId("condition-dialog");
 const form=byId("condition-form");
-const storageKey="life-clock-settings-v3";
+const originalClockKey="life-clock-settings-v3";
+const storageKey=activityClock?"life-clock-activity-v1":originalClockKey;
 let timer,clock=null;
 function put(id,value) {
   const el=byId(id);
@@ -300,7 +301,9 @@ function startup() {
   const now=Date.now(),today=isoDate(now);
   const blank={birth:"",birthTime:"",referenceDay:today,fields:cleanConditions()};
   try {
-    const current=JSON.parse(localStorage.getItem(storageKey)||"null");
+    const saved=localStorage.getItem(storageKey);
+    if(activityClock && saved==="null")return blank;
+    const current=JSON.parse((saved??(activityClock?localStorage.getItem(originalClockKey):null))||"null");
     if(current && (current.birth==="" || birthParts(current.birth,now))){
       const day=birthParts(current.referenceDay,now) && current.referenceDay>=current.birth?current.referenceDay:today;
       const fields=cleanConditions(current.fields),size=current.measurements;
@@ -379,7 +382,9 @@ function latestSettings() {
 function saveSettings(message) {
   clearTimeout(feedbackTimer);
   try {
-    localStorage.setItem(storageKey,JSON.stringify(applied));
+    // Do not persist web-only fields, even as empty strings, in the activity profile.
+    const serialized=JSON.stringify(applied,activityClock?(k,v)=>inactiveFields.includes(k)?undefined:v:null);
+    localStorage.setItem(storageKey,serialized);
     localChanges=false;
     put("save-feedback",message);
     feedbackTimer=setTimeout(()=>put("save-feedback",""),3000);
@@ -420,7 +425,7 @@ function applyEditor(event) {
   const referenceDay=modelChanged?isoDate(Date.now()):applied.referenceDay;
   applied={birth:applied.birth,birthTime:applied.birthTime||"",referenceDay,fields,measurements,play};
   dialog.close();
-  saveSettings(applied.birth?"생활·건강 정보를 저장했어요.":"정보를 저장했어요. 생일을 저장하면 시계가 시작돼요.");
+  saveSettings(applied.birth?"시계 설정을 저장했어요.":"정보를 저장했어요. 생일을 저장하면 시계가 시작돼요.");
   if(!applied.birth){
     byId("birth-settings").open=true;
     birthInput.focus();
@@ -486,7 +491,10 @@ calculate();
 // Never put a copy of birth or condition answers in the health journal.
 function resetClock(remove=true){
   if(remove){
-    try{for(const key of [storageKey,"life-clock-settings-v2","life-clock-settings-v1"])localStorage.removeItem(key)}
+    try{
+      if(activityClock)localStorage.setItem(storageKey,"null");
+      else for(const key of [storageKey,"life-clock-settings-v2","life-clock-settings-v1"])localStorage.removeItem(key);
+    }
     catch{return false}
   }
   clearTimeout(feedbackTimer);

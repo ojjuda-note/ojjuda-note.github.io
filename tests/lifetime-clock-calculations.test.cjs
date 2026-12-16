@@ -5,14 +5,14 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'lifetime/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'lifetime-journal/index.html'), 'utf8');
 const scripts = ['population', 'research', 'estimate', 'conditions', 'survival', 'clock-scenery', 'clock-display', 'clock'];
 const source = scripts.map(file => fs.readFileSync(path.join(root, 'features/lifetime', file + '.js'), 'utf8')).join('\n');
 const kst = iso => Date.parse(iso + '+09:00');
 const key = 'life-clock-settings-v3';
 const day = 86400000;
 function page(t, settings = {}, instant = '2026-11-28T16:00:00') {
-  const dom = new JSDOM(html, { url: 'https://ojjuda.kr/lifetime/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM(html, { url: 'https://ojjuda.kr/lifetime-journal/', runScripts: 'outside-only', pretendToBeVisual: true });
   t.after(() => dom.window.close());
   const w = dom.window;
   const id = name => w.document.getElementById(name);

@@ -57,7 +57,7 @@ const clockYesNoHabits=[
   ["travel","여행을 좋아하나요?","여행"],
   ["canDrive","운전할 수 있나요?","운전"]
 ];
-const conditionSections = {
+const allClockSections = {
   base:[
     ["basis","성별",optionalGroups.basis],
     ["region","어느 지역에 사세요?",Object.fromEntries(Object.keys(population.regions).filter(x=>x!=="전국").map(x=>[x,x]))]
@@ -102,7 +102,17 @@ const conditionSections = {
     ["diet","식생활 평가 점수(KHEI)",moreStudies.diet.groups,"‘식생활평가지수(KHEI)’ 평가를 받아 본 경우에만 골라요."]
   ]
 };
+// Only the independent journal document supplies a checkup form.
+const activityClock = typeof document!=="undefined" && !!document.getElementById("condition-form") && !document.getElementById("health-fields");
+const activityFields = new Set(["basis","region","travel","canDrive","moreScary",
+  "smoke","drink","exercise","sleepBand","bmi","household","pet","marriage","education",
+  "discussionNetwork","socialParticipation","economicActivity","workerType","activity","income"]);
+const conditionSections = activityClock ? Object.fromEntries(
+  Object.entries(allClockSections).filter(([key])=>key!=="health").map(([key,defs])=>[key,
+    defs.filter(([name])=>activityFields.has(name)).map(def=>def[0]==="bmi"?["bmi","체질량지수(BMI)",def[2]]:def)])
+) : allClockSections;
 const fieldDefs=Object.values(conditionSections).flat();
+const inactiveFields=activityClock?Object.values(allClockSections).flat().filter(([name])=>!activityFields.has(name)).map(([name])=>name):[];
 const fieldNames=fieldDefs.map(d=>d[0]);
 
 function allowedValue(key,value) {
@@ -110,7 +120,9 @@ function allowedValue(key,value) {
   return typeof value==="string" && value!=="" && options && Object.prototype.propertyIsEnumerable.call(options,value) ? value : "";
 }
 function cleanConditions(obj={}) {
-  return Object.fromEntries([...fieldNames,"mode","bonus"].map(k=>[k,allowedValue(k,obj?.[k])]));
+  const result=Object.fromEntries([...fieldNames,"mode","bonus"].map(k=>[k,allowedValue(k,obj?.[k])]));
+  for (const k of inactiveFields) result[k]="";
+  return result;
 }
 function playAdjustment(stories,fields) {
   const stress=Number(fields.stressLevel);
