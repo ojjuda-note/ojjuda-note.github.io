@@ -149,6 +149,20 @@ test('a round in progress follows the account, and finishing it clears the other
   assert.equal(third.getItem('ojjuda-onecard-solo-v1'), null, 'and a new device does not start a finished round');
 });
 
+test('a round cleared on the account also clears the device that still held it', async () => {
+  const server = accountServer();
+  const row = { game: 'solitaire', rank: 0, payload: {}, updated_at: '2026-12-16T09:30:00.000Z' };
+  server.rows.set('solitaire', row);
+  const storage = memoryStorage({
+    'ojjuda-solitaire-v1:member': '{"table":1}',
+    'ojjuda.arcade.cloud.v1:member': JSON.stringify({ solitaire: { rank: 0, at: Date.parse('2026-12-16T09:00:00.000Z') } })
+  });
+  const state = sync(storage, server);
+  await state.load();
+  assert.equal(storage.getItem('ojjuda-solitaire-v1:member'), null, 'the finished round does not come back on this device');
+  assert.equal(server.calls.includes('save'), false, 'and it is not uploaded again');
+});
+
 test('a write by a game is uploaded once, shortly after it lands', async () => {
   const server = accountServer();
   const storage = memoryStorage();
