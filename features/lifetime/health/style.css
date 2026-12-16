@@ -375,6 +375,10 @@ dialog input[type=file]{display:none}
 @media (max-width:740px){.stepInsights{grid-template-columns:1fr}}
 
 /* Live Sky & Weather Clock Backgrounds */
+.night.lifeCard[data-sky="day"] .lifeHorizon,
+.night.lifeCard[data-weather="cloudy"] .lifeHorizon,
+.night.lifeCard[data-weather="rain"] .lifeHorizon,
+.night.lifeCard[data-weather="snow"] .lifeHorizon{opacity:0}
 .night.lifeCard[data-sky="day"][data-weather="clear"]{background:linear-gradient(135deg,#1d6fd6 0%,#3898ec 58%,#6cc0f5 100%)}
 .night.lifeCard[data-sky="day"][data-weather="cloudy"]{background:linear-gradient(135deg,#4f657e 0%,#6c829a 58%,#8ca0b5 100%)}
 .night.lifeCard[data-sky="day"][data-weather="rain"]{background:linear-gradient(135deg,#2d435a 0%,#3c556e 60%,#4f6b86 100%)}
