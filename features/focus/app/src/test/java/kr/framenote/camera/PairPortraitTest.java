@@ -14,6 +14,14 @@ import static org.junit.Assert.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
     @Test public void smallFacesAboveNativeBudgetUseTheFullFrameSamplingGrid()throws Exception{
+        checkLargePair(false);
+    }
+
+    @Test public void smallFacesRetainLocalChangesOnTopOfReducedAutoTone()throws Exception{
+        checkLargePair(true);
+    }
+
+    private void checkLargePair(boolean tone)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         // 18 MP with a non-integer reduction. Texture near both eyes, flat background.
@@ -34,7 +42,9 @@ public class PairPortraitTest {
         Portrait[] lights={new Portrait(530/640f,211/1280f,.028f,.5f,false),
                 new Portrait(110/640f,211/1280f,.028f,.5f,false)};
         float[] gains={.23f,.18f};
-        ReviewEdits.remember(context,uri,jpeg,1,false,null,null,lights,gains,
+        float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
+        AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
+        ReviewEdits.remember(context,uri,jpeg,1,false,matrix,curve,lights,gains,
                 new ReviewGeometry(null,null,null,pair));
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertFalse(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
@@ -42,7 +52,6 @@ public class PairPortraitTest {
         Bitmap original=edits.preview();
         BitmapFactory.Options options=new BitmapFactory.Options();options.inMutable=true;
         Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
-        Bitmap control=Photo.reviewBitmap(source,0,false);
         int[] calls={0};
         ReviewEdits.RegionSource reader=r->{
             calls[0]++;
@@ -54,6 +63,19 @@ public class PairPortraitTest {
         assertEquals(2,calls[0]);
         calls[0]=0;
         assertNull(edits.regionPreview(original,r->calls[0]==1?null:reader.read(r)));
+        Bitmap baseline=original.copy(Bitmap.Config.ARGB_8888,true);
+        if(tone){
+            assertTrue(curve.changes);
+            float[] half=new ColorMatrix().getArray();
+            for(int i=0;i<20;i++)half[i]=(half[i]+matrix[i])*.5f;
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            curve.writeHalf(new DataOutputStream(bytes));
+            AutoToneCurve weak=new AutoToneCurve(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())));
+            NativePhoto.applyTone(source,half,weak);
+            NativePhoto.applyTone(baseline,half,weak);
+            assertFalse(original.sameAs(baseline));
+        }
+        Bitmap control=Photo.reviewBitmap(source,0,false);
         for(int i=0;i<2;i++)assertTrue(lights[i].fillShadows(source,gains[i]*.5f));
         Bitmap lit=Photo.reviewBitmap(source,0,false);
         pair.applyHalf(source);
@@ -63,7 +85,7 @@ public class PairPortraitTest {
             int left=0,right=0,detailLeft=0,detailRight=0;
             int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
             for(int y=0;y<1280;y++){
-                original.getPixels(a,0,640,0,y,640,1);
+                baseline.getPixels(a,0,640,0,y,640,1);
                 result.getPixels(b,0,640,0,y,640,1);
                 control.getPixels(c,0,640,0,y,640,1);
                 expected.getPixels(d,0,640,0,y,640,1);
@@ -79,7 +101,7 @@ public class PairPortraitTest {
             }
             assertTrue(left>0&&right>0);
             assertTrue("face changes after lighting "+detailLeft+"/"+detailRight,detailLeft>0&&detailRight>0);
-        }finally{original.recycle();result.recycle();lit.recycle();control.recycle();expected.recycle();}
+        }finally{original.recycle();baseline.recycle();result.recycle();lit.recycle();control.recycle();expected.recycle();}
     }
 
     @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{

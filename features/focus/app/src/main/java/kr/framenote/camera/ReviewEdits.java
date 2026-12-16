@@ -250,11 +250,12 @@ final class ReviewEdits {
         return color;
     }
 
-    // Only local edits can be replayed without reading the rest of the JPEG.
+    // Keep full-resolution color when it fits. With a smaller budget use the
+    // usual reduced tone as a base, then add only the native local changes.
     boolean needsRegionPreview(int w,int h,long available){
-        if(!smallReview(w,h)||halfNoise!=0||halfMatrix!=null||halfCurve!=null||geometry.body!=null
+        if(!smallReview(w,h)||halfNoise!=0||geometry.body!=null||faces.length>2
                 ||available<=entry.length()*2+24L*1024*1024)return false;
-        return faces.length<=2;
+        return (halfMatrix==null&&halfCurve==null)||!needsNativePreview(w,h,available);
     }
 
     interface RegionSource { Bitmap read(Rect sensor); }
@@ -313,6 +314,7 @@ final class ReviewEdits {
         Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
         try{
+            NativePhoto.applyTone(out,halfMatrix,halfCurve);
             for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,lights,new Matrix(scale)))return null;
             complete=true;
             return out;
@@ -337,6 +339,9 @@ final class ReviewEdits {
             Canvas canvas=new Canvas(tile);
             if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
             Photo.drawUpright(canvas,raw,degrees,tile.getWidth(),tile.getHeight(),new Paint(Paint.FILTER_BITMAP_FLAG));
+            // Use the same tone on both sides of the subtraction. Applying
+            // the raw-to-toned difference here would double the global edit.
+            NativePhoto.applyTone(tile,halfMatrix,halfCurve);
             int[] before=new int[patch.width()*patch.height()];
             tile.getPixels(before,0,patch.width(),0,0,patch.width(),patch.height());
             scale.postTranslate(-patch.left,-patch.top);
