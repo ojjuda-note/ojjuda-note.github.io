@@ -53,8 +53,8 @@ final class StudioAuto {
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         try {
             boolean changed=applyTone(photo,result,portrait,curve,strength);
-            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth);
-            if(faces.size()==2 && prefs.getBoolean("naturalProportions",true)){
+            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth,subjects,null);
+            if(allowPair(faces,subjects) && prefs.getBoolean("naturalProportions",true)){
                 StudioEffects.check();
                 // A missed detection on the smaller preview must never trigger a single-body warp.
                 try(Vision vision=new Vision(context);Vision.Mask mask=new Vision.Mask(context)){
@@ -99,13 +99,19 @@ final class StudioAuto {
         return changed;
     }
 
-    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
-                                  float skinTone,float skinWarmth){
-        return applyFaceLight(result,faces,strength,skinTone,skinWarmth,null);
+    static boolean allowPair(List<GroupSelfie.Face> faces,Photo.CaptureSubjects subjects){
+        return faces.size()==2&&!subjects.crowded();
     }
 
     static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
-                                  float skinTone,float skinWarmth,NaturalFaceFinish.CropScan scan){
+                                  float skinTone,float skinWarmth){
+        return applyFaceLight(result,faces,strength,skinTone,skinWarmth,
+                new Photo.CaptureSubjects(false,faces.size(),0),null);
+    }
+
+    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
+                                  float skinTone,float skinWarmth,Photo.CaptureSubjects subjects,
+                                  NaturalFaceFinish.CropScan scan){
         boolean changed=false;
         RectF[] boxes=new RectF[faces.size()];
         for(int i=0;i<boxes.length;i++){
@@ -120,7 +126,7 @@ final class StudioAuto {
         }
         // Light both faces first. Detail contrast must not feed back into
         // the broad complexion guide or alter pixels far from a landmark.
-        changed|=NaturalFaceFinish.galleryDetails(result,boxes,strength/255f,scan);
+        if(allowPair(faces,subjects))changed|=NaturalFaceFinish.galleryDetails(result,boxes,strength/255f,subjects,scan);
         return changed;
     }
 

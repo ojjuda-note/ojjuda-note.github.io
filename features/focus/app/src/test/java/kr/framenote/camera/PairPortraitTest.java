@@ -33,13 +33,14 @@ public class PairPortraitTest {
         Bitmap light=source.copy(Bitmap.Config.ARGB_8888,true);
         Bitmap first=null;
         try{
-            assertTrue(StudioAuto.applyFaceLight(light,boxes,255,0,0,b->Collections.emptyList()));
-            for(int mode=0;mode<8;mode++){
+            assertTrue(StudioAuto.applyFaceLight(light,boxes,255,0,0,new Photo.CaptureSubjects(false,2,0),b->Collections.emptyList()));
+            for(int mode=0;mode<10;mode++){
                 final int scenario=mode;
                 int[] scans={0};
                 Bitmap output=source.copy(Bitmap.Config.ARGB_8888,true);
                 try{
-                    assertTrue(StudioAuto.applyFaceLight(output,boxes,255,0,0,b->{
+                    Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,mode==9?3:2,0);
+                    assertTrue(StudioAuto.applyFaceLight(output,boxes,255,0,0,subjects,b->{
                         assertTrue(light.sameAs(output));
                         assertEquals(349,b.getWidth());
                         assertEquals(440,b.getHeight());
@@ -49,6 +50,11 @@ public class PairPortraitTest {
                         local.setTranslate(88.8f-x,-32);
                         local.postScale(440f/224,440f/224);
                         NaturalFaceFinish.Features a=marks.get(0).map(local),z=marks.get(1).map(local);
+                        if(scenario==8&&scans[0]==2){
+                            NaturalFaceFinish.Features third=new NaturalFaceFinish.Features(
+                                    new RectF(133,33,177,78),null,null,null,null,null,null,null,0,0,0);
+                            return Arrays.asList(a,third.map(local));
+                        }
                         if(scenario>=5&&scans[0]==2){
                             // Only one partner is unsafe. Neither should be sharpened.
                             a=new NaturalFaceFinish.Features(a.bounds,null,a.leftEye,a.rightEye,null,null,
@@ -59,7 +65,8 @@ public class PairPortraitTest {
                         if(scenario==4)return Arrays.asList(a,a,z);
                         return Arrays.asList(a,z);
                     }));
-                    assertEquals(2,scans[0]);
+                    assertEquals(mode==9?0:2,scans[0]);
+                    assertEquals("body gate "+mode,mode<8,StudioAuto.allowPair(boxes,subjects));
                     if(mode>=2){
                         assertTrue("lighting only "+mode,light.sameAs(output));
                         continue;

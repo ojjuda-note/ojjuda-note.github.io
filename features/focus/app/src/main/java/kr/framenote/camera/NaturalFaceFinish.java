@@ -446,7 +446,7 @@ final class NaturalFaceFinish {
 
     // The gallery has normalized boxes but no pose or landmarks. Reuse the
     // shutter's local detector on two bounded crops before touching either face.
-    static boolean galleryDetails(Bitmap image,RectF[] boxes,float amount,CropScan scan){
+    static boolean galleryDetails(Bitmap image,RectF[] boxes,float amount,Photo.CaptureSubjects subjects,CropScan scan){
         if(boxes.length!=2||!(amount>0))return false;
         List<Features> group=new ArrayList<>(2);
         for(RectF b:boxes){
@@ -461,6 +461,15 @@ final class NaturalFaceFinish {
             for(int i=0;i<2;i++){
                 StudioEffects.check();
                 List<Features> found=scanCrop(image,boxes[i],upright,reader);
+                // A close-up may reveal a bystander the full-frame scan missed.
+                // Keep this veto through the subsequent gallery body pass.
+                for(Features local:found){
+                    float x=local.bounds.centerX(),y=local.bounds.centerY();
+                    if(!boxes[0].contains(x,y)&&!boxes[1].contains(x,y)){
+                        subjects.observe(3);
+                        return false;
+                    }
+                }
                 Features best=detailMatch(group.get(i),group,found);
                 if(best==null)continue;
                 // Retain both original exclusion boxes, but never assume a frontal pose.
