@@ -500,6 +500,15 @@ final class PairPortrait {
         return Math.min(p.p[11][0],p.p[12][0]);
     }
 
+    // Connectivity through joined fingers is insufficient if the measured
+    // joint lies beyond a confirmed gap on the partner's sleeve.
+    private boolean acrossSleeveGap(float[] joint,int direction){
+        if(sleeveCuts==null)return false;
+        int row=(int)(joint[0]*h);
+        if(row<0||row>=sleeveCuts.length||sleeveCuts[row]==0)return false;
+        return (joint[1]*image.getWidth()<sleeveCuts[row])!=(direction>0);
+    }
+
     private float[] raisedInner(Guide.Pose p,RectF face,float center,float margin,int direction){
         float[][] q=p.p;
         for(int j:new int[]{5,6,11,12})if((center-q[j][1])*direction<=margin)return null;
@@ -511,6 +520,7 @@ final class PairPortrait {
         // crop can belong to the partner even inside the usual drift bound.
         // Hands can cross the center, elbows must stay on their own side.
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
+        if(acrossSleeveGap(elbow,direction)||acrossSleeveGap(wrist,direction))return null;
         // A lifted shoulder can put a level sleeve below its own joint.
         // Keep the elbow above the other shoulder and require a direct
         // upper-arm path, so a detour through hair cannot supply the sleeve.

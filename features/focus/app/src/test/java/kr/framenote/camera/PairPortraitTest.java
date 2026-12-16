@@ -2328,6 +2328,36 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void aWristOnTheMaskedSleeveCannotBorrowTheBridgeAboveIt()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            clasp();
+            if(left)fill(112,35,136,55);
+            else fill(120,35,144,55);
+            for(boolean retry:new boolean[]{false,true}){
+                calls=0;
+                Proportions edit=plan(crop->{
+                    boolean check=crop.getHeight()!=256;
+                    boolean side=check?!left:++calls==1;
+                    float[][] p=raised(crop,side);
+                    if(side!=left){
+                        if(retry&&!check)p[0][2]=.38f;
+                        // Both wrist pixels are strong and connected via
+                        // the clasp, but only the other sleeve reaches here.
+                        int wrist=side?10:9;
+                        p[wrist][1]=((left?132:123)-(side?0:102))/154f;
+                        p[wrist][0]=retry&&!check?33/256f:40/256f;
+                    }
+                    if(check)for(float[] q:p)q[0]*=256f/crop.getHeight();
+                    return p;
+                });
+                assertNull("borrowed wrist "+left+" retry "+retry,edit);
+            }
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
     @Test public void shortOrInterruptedGapsMustNotEraseTheHandStrip()throws Exception{
         clasp();
         fill(98,20,158,55);
