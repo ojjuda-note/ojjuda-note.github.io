@@ -16,7 +16,7 @@ import java.util.UUID;
 final class ReviewEdits {
     private static final long BUDGET=96L*1024*1024;
     private static final int MAX_JPEG=40*1024*1024,MAX_PHOTOS=24,OLD_FORMAT=0x46524332,GEOMETRY_FORMAT=0x46524333,FORMAT=0x46524334;
-    private static final int PAIR_FORMAT=0x46524335;
+    private static final int PAIR_FORMAT=0x46524335,BODY_PAIR_FORMAT=0x46524336;
     private final File entry;
     private final UUID pairId;
     private final int direction;
@@ -46,8 +46,10 @@ final class ReviewEdits {
         try{
             try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(temp)))){
                 boolean pair=geometry!=null&&geometry.finishPair!=null;
-                out.writeInt(pair?PAIR_FORMAT:FORMAT);
-                if(pair){
+                boolean bodyOnly=!pair&&geometry!=null&&geometry.body!=null&&geometry.body.isPair()
+                        &&geometry.framing==null&&geometry.blurMask==null;
+                out.writeInt(pair?PAIR_FORMAT:bodyOnly?BODY_PAIR_FORMAT:FORMAT);
+                if(pair||bodyOnly){
                     UUID id=UUID.randomUUID();
                     out.writeLong(id.getMostSignificantBits());out.writeLong(id.getLeastSignificantBits());
                 }
@@ -96,8 +98,9 @@ final class ReviewEdits {
 
     private ReviewEdits(File entry,DataInputStream in,boolean readBounds)throws IOException{
         int format=in.readInt();
-        if(format!=PAIR_FORMAT && format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
-        pairId=format==PAIR_FORMAT?new UUID(in.readLong(),in.readLong()):null;
+        boolean identified=format==PAIR_FORMAT||format==BODY_PAIR_FORMAT;
+        if(!identified && format!=FORMAT && format!=GEOMETRY_FORMAT && format!=OLD_FORMAT)throw new IOException("Review format");
+        pairId=identified?new UUID(in.readLong(),in.readLong()):null;
         this.entry=entry;direction=in.readUnsignedByte();rewrite=in.readBoolean();
         if(direction<1||direction>8)throw new IOException("Review orientation");
         if(in.readBoolean()){
@@ -112,13 +115,14 @@ final class ReviewEdits {
             gains[i]=in.readFloat();
         }
         ReviewGeometry shape=in.readBoolean()?ReviewGeometry.read(in,format!=OLD_FORMAT):null;
-        if(format==PAIR_FORMAT){
+        if(identified){
             if(shape==null||shape.framing!=null||shape.blurMask!=null||shape.body!=null&&!shape.body.isPair())
                 throw new IOException("Invalid paired review");
-            shape=new ReviewGeometry(null,shape.body,null,NaturalFaceFinish.PairReplay.read(in));
+            if(format==PAIR_FORMAT)shape=new ReviewGeometry(null,shape.body,null,NaturalFaceFinish.PairReplay.read(in));
+            else if(shape.body==null)throw new IOException("Missing body pair");
         }
         geometry=shape;
-        halfNoise=format==FORMAT||format==PAIR_FORMAT?in.readFloat():0;
+        halfNoise=format==FORMAT||identified?in.readFloat():0;
         if(!(halfNoise>=0&&halfNoise<=1))throw new IOException("Invalid noise strength");
         nativeEdge=halfNoise>0?in.readInt():0;
         if(halfNoise>0&&nativeEdge<1)throw new IOException("Invalid photo size");
@@ -184,11 +188,14 @@ final class ReviewEdits {
         finally{decoded.recycle();}
     }
 
-    // Small or partly occluded eyes can disappear on a reduced preview.
-    // Use the save grid only for that case and only within a bounded budget.
+    // JPEG subsampling can erase eye detail or change the torso warp even
+    // when no face finish was recorded. Legacy records without a snapshot
+    // ID retain their projected preview instead of reopening a reused URI.
     private boolean needsSaveGrid(int w,int h){
-        if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
-                ||!geometry.finishPair.losesDetailAt(w,h,Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE))return false;
+        if(pairId==null||pairWidth<=w||pairHeight<=h)return false;
+        boolean subsampled=Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE;
+        if(!(subsampled&&geometry.body!=null)
+                &&(geometry.finishPair==null||!geometry.finishPair.losesDetailAt(w,h,subsampled)))return false;
         // Do not transfer edits to a cropped or differently sized preview.
         float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
         return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio);
@@ -311,7 +318,6 @@ final class ReviewEdits {
 
     @SuppressWarnings("deprecation")
     private Bitmap regionPreview(Bitmap upright,RegionPlan plan,byte[] data){
-        if(new JpegSource(data).auxiliaryImage)return null;
         BitmapRegionDecoder decoder;
         try{decoder=BitmapRegionDecoder.newInstance(data,0,data.length,false);}
         catch(IOException|RuntimeException unsupported){return null;}
@@ -336,13 +342,13 @@ final class ReviewEdits {
     private RegionPlan planPatches(){
         NaturalFaceFinish.PairReplay pair=geometry.finishPair;
         Matrix scale=new Matrix();
-        scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
+        if(pair!=null)scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
         Portrait[] lights=Portrait.separateFills(faces,pairWidth/(float)pairHeight);
         Rect[] patches={new Rect(),new Rect()};
         // A smaller decode must never shrink the body mesh exclusion zone.
         // Keep both original padded faces and the final crops including lights.
         Rect[] protectedRegions=geometry.body==null?null:new Rect[]{new Rect(),new Rect(),null,null};
-        for(int i=0;i<2;i++)if(pair.passes[i]!=0){
+        for(int i=0;i<2;i++)if(pair!=null&&pair.passes[i]!=0){
             RectF box=new RectF();
             scale.mapRect(box,pair.faces[i].bounds);
             // Include the detail filter's 9% border, swatches and JPEG edge taps.
@@ -454,7 +460,7 @@ final class ReviewEdits {
                 float rx=f.radius*pairWidth;
                 Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
             }
-            if(scale==null)return;
+            if(scale==null||geometry.finishPair==null)return;
             scale.postTranslate(-patch.left,-patch.top);
             PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
             origin.offset(-patch.left,-patch.top);
@@ -585,6 +591,7 @@ final class ReviewEdits {
         // Validate the private record once per action. If the decoder cannot
         // read a region, reuse this snapshot only until this action returns.
         byte[] data=jpeg();
+        if((plan!=null||geometry.finishPair==null)&&new JpegSource(data).auxiliaryImage)return null;
         if(plan!=null){
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;

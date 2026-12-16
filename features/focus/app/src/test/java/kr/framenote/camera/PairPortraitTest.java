@@ -3390,6 +3390,43 @@ public class PairPortraitTest {
         }finally{preview.recycle();}
     }
 
+    @Test public void legacyBodyCacheRemainsReadableWithoutReopeningAnUnidentifiedSource()throws Exception{
+        Proportions pair=waistFold(9,0);
+        assertNotNull(pair);
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/legacy-fold");
+        Bitmap raw=Bitmap.createBitmap(1920,2560,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffa38862);
+        byte[] jpeg=encode(raw);
+        raw.recycle();
+        File directory=new File(context.getCacheDir(),"photo-review");
+        assertTrue(directory.isDirectory()||directory.mkdirs());
+        String name=UUID.nameUUIDFromBytes(uri.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8))+".edit";
+        File entry=new File(directory,name);
+        try{
+            try(DataOutputStream out=new DataOutputStream(new FileOutputStream(entry))){
+                out.writeInt(0x46524334); // FRC4 has no snapshot UUID
+                out.writeByte(1);out.writeBoolean(true);
+                out.writeBoolean(false);out.writeBoolean(false);out.writeByte(0);
+                out.writeBoolean(true);
+                new ReviewGeometry(null,pair,null).write(out);
+                out.writeFloat(0);
+                out.writeInt(jpeg.length);out.write(jpeg);
+            }
+            ReviewEdits legacy=ReviewEdits.find(context,uri);
+            assertTrue(legacy.hasHalf());
+            assertFalse(legacy.needsRegionPreview(960,1280,48L<<20));
+            assertFalse(legacy.needsNativePreview(960,1280,Long.MAX_VALUE));
+            Bitmap before=legacy.preview();
+            try{
+                assertEquals(960,before.getWidth());
+                assertTrue(entry.delete());
+                Bitmap preview=legacy.previewHalf(before);
+                try{assertTrue(preview.sameAs(before));}finally{preview.recycle();}
+            }finally{before.recycle();}
+        }finally{if(entry.exists())entry.delete();}
+    }
+
     @Test public void halfReviewKeepsTheNativePairDecisionOnSmallDisplays()throws Exception{
         Proportions pair=waistFold(9,0);
         assertNotNull(pair);
@@ -3415,10 +3452,34 @@ public class PairPortraitTest {
                 assertEquals(960,before.getWidth());
                 Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
                 Bitmap original=Photo.reviewBitmap(decoded,Photo.rotationDegrees(tag),Photo.isReflected(tag));
-                decoded.recycle();
-                try{checkProtectedPixels(original,copy.review,.23f,.43f,.43f);}
-                finally{original.recycle();}
-                checkProtectedPixels(before,after,.23f,.43f,.43f);
+                try{
+                    checkProtectedPixels(original,copy.review,.23f,.43f,.43f);
+                    checkProtectedPixels(before,after,.23f,.43f,.43f);
+                    int[] a=new int[960],b=new int[960],c=new int[960],d=new int[960];
+                    int mismatch=0;
+                    for(int y=0;y<1280;y++){
+                        before.getPixels(a,0,960,0,y,960,1);
+                        after.getPixels(b,0,960,0,y,960,1);
+                        original.getPixels(c,0,960,0,y,960,1);
+                        copy.review.getPixels(d,0,960,0,y,960,1);
+                        for(int x=0;x<960;x++)if(b[x]-a[x]!=d[x]-c[x])mismatch++;
+                    }
+                    assertEquals("body-only delta "+tag,0,mismatch);
+                    assertTrue(saved.needsRegionPreview(960,1280,48L<<20));
+                    int[] reads={0};
+                    Bitmap partial=saved.regionPreview(before,r->{
+                        reads[0]++;
+                        assertTrue(r.width()*r.height()<=512*512);
+                        return Bitmap.createBitmap(decoded,r.left,r.top,r.width(),r.height());
+                    });
+                    assertNotNull(partial);
+                    try{
+                        assertTrue(reads[0]>0&&reads[0]<=8);
+                        assertTrue(after.sameAs(partial));
+                    }finally{partial.recycle();}
+                    ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,new ReviewGeometry(null,pair,null));
+                    assertThrows(IOException.class,saved::preview);
+                }finally{decoded.recycle();original.recycle();}
             }finally{before.recycle();after.recycle();copy.review.recycle();}
         }
     }
