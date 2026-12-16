@@ -526,21 +526,21 @@ final class PairPortrait {
         return wrist;
     }
 
-    private Guide.Pose readPose(int start,int end,int bottom,Clasp clasp,int shoulderRow)throws Exception{
+    private Guide.Pose readPose(int start,int end,int bottom,Clasp clasp,int maskFrom)throws Exception{
         int top=clasp==null?0:clasp.top;
         int height=bottom-top;
-        boolean maskPartner=clasp!=null&&shoulderRow>0;
+        boolean maskPartner=clasp!=null&&maskFrom>0;
         Bitmap crop=!maskPartner?Bitmap.createBitmap(image,start,top,end-start,height)
                 :Bitmap.createBitmap(end-start,height,Bitmap.Config.ARGB_8888);
         Guide.Pose local;
         try{
             if(maskPartner){
-                // Only the detector's retry sees this mask. Keep the hand join above
+                // Only the detector sees this mask. Keep the hand join above
                 // the shoulders, exclude the other torso without rescaling our side.
                 Canvas canvas=new Canvas(crop);
                 canvas.drawBitmap(image,new Rect(start,top,end,bottom),new Rect(0,0,end-start,height),null);
                 int split=Math.round(clasp.center*image.getWidth())-start;
-                canvas.clipRect(start==0?split:0,shoulderRow-top,start==0?end-start:split,height);
+                canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,height);
                 canvas.drawColor(Color.BLACK);
             }
             local=new Guide.Pose(joints.read(crop));
@@ -595,9 +595,23 @@ final class PairPortrait {
         return measure(box,start,end,clasp,false);
     }
 
+    // Keep the shared hand strip, including soft edges below the face top.
+    // A sleeve in the far half of the overlap can attract the first elbow
+    // before we have any reliable joints to use for a retry.
+    private int partnerStart(RectF face,Clasp clasp){
+        int split=Math.round(clasp.center*w);
+        int row=0;
+        int middle=(int)Math.ceil(face.centerY()*h);
+        for(int y=(int)(face.top*h);y<middle;y++)if(!emptyRow(y,split-1,split+1))row=y+1;
+        if(row==0)return Math.round(face.top*image.getHeight());
+        while(row<h&&!emptyRow(row,split-1,split+1))row++;
+        return Math.min(clasp.bottom,(int)Math.ceil(row*(double)image.getHeight()/h));
+    }
+
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         int direction=start==0?1:-1;
-        Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,0);
+        Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,
+                clasp==null?0:partnerStart(box,clasp));
         if(p==null||!distinctArms(p))return null;
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;

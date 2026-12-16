@@ -2199,6 +2199,33 @@ public class PairPortraitTest {
         return p;
     }
 
+    @Test public void firstClaspReadingIsolatesBothPartnersWithoutLosingCrossedHands()throws Exception{
+        clasp();
+        image.setPixel(140,104,Color.RED);
+        image.setPixel(116,104,Color.BLUE);
+        image.setPixel(130,32,Color.GREEN);
+        image.setPixel(126,32,Color.YELLOW);
+        Proportions edit=plan(crop->{
+            boolean left=calls==0;
+            int offset=left?0:102;
+            // Both hands extend below the face top. Keep the entire bridge.
+            assertEquals(Color.GREEN,crop.getPixel(130-offset,32));
+            assertEquals(Color.YELLOW,crop.getPixel(126-offset,32));
+            assertEquals(left?Color.BLUE:Color.RED,crop.getPixel((left?116:140)-offset,104));
+            float[][] p=raised(crop);
+            // A visible partner sleeve draws the inner elbow across the split.
+            if(crop.getPixel((left?140:116)-offset,104)!=Color.BLACK)
+                p[left?8:7][1]=((left?134:122)-offset)/154f;
+            return p;
+        });
+        assertNotNull(edit);
+        assertEquals(2,calls);
+        assertEquals(Color.RED,image.getPixel(140,104));
+        assertEquals(Color.BLUE,image.getPixel(116,104));
+        assertTrue(shift(edit,.28f,.43f)>0&&shift(edit,.78f,.43f)>0);
+        assertEquals(0,shift(edit,.50f,.12f),0);
+    }
+
     @Test public void overheadContactPinsBothArmsAndOnlyMovesSeparatedTorsos()throws Exception{
         clasp();
         Proportions p=plan(this::raised);
