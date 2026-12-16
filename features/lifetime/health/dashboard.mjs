@@ -54,7 +54,7 @@ export async function mount(panel,render){
   get('classicClock').remove();
   panel.sync();
   root.addEventListener('submit',()=>{
-    if(document.querySelector('#nav [data-do="nav5"].on'))queueMicrotask(render);
+    if(!host.hidden)queueMicrotask(render);
   });
   document.documentElement.dataset.lifetimeVersion='2.0.0';
 }
