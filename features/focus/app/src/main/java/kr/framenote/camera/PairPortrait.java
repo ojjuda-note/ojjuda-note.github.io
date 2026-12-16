@@ -33,6 +33,7 @@ final class PairPortrait {
     // The left crop is always measured first. Keep its original reading
     // and at most two confirmations until the other crop is checked.
     private final List<Guide.Pose> leftReadings=new ArrayList<>(3);
+    private int[] sleeveCuts;
     private final int[] guardedWrist={-1,-1};
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
@@ -289,6 +290,68 @@ final class PairPortrait {
         return -1;
     }
 
+    // Only for detector crops. Track a single empty channel bounded by
+    // two solid sleeves below the clasp, even when one sleeve crosses the
+    // midpoint. Never assign these pixels to either editable silhouette.
+    private int[] traceSleeves(RectF a,RectF b,int split,float margin){
+        int radius=(int)(margin*w);
+        int first=split-radius,end=split+radius;
+        int limit=(int)(Math.min(a.bottom,b.bottom)*h);
+        int[] cuts=null;
+        int run=0,priorLeft=0,priorRight=0,older=0,previous=0;
+        boolean joined=false;
+        for(int y=0;y<limit;y++){
+            int base=y*w;
+            if(!joined){
+                joined=(pixels[base+split-1]>>>24)>=155&&(pixels[base+split]>>>24)>=155;
+                continue;
+            }
+            if(!solidJoin(y,split)){run=0;continue;}
+            int l=first,r=end;
+            while(l<end&&(pixels[base+l]>>>24)>=155)l++;
+            while(r>l&&(pixels[base+r-1]>>>24)>=155)r--;
+            if(l-first<2||end-r<2){run=0;continue;}
+            if((pixels[base+l]>>>24)>35)l++;
+            if(r>l&&(pixels[base+r-1]>>>24)>35)r--;
+            if(r-l<3||!emptyRow(y,l,r)){run=0;continue;}
+            if(l>=priorRight||r<=priorLeft)run=0;
+            priorLeft=l;
+            priorRight=r;
+            int cut=Math.round((l+r)*.5f*image.getWidth()/w);
+            // Do not cut into isolated holes in the joined hands.
+            if(++run>=3){
+                if(cuts==null)cuts=new int[limit];
+                if(run==3){
+                    cuts[y-2]=older;
+                    cuts[y-1]=previous;
+                }
+                cuts[y]=cut;
+            }
+            older=previous;
+            previous=cut;
+        }
+        return cuts;
+    }
+
+    private void hideSleeve(Canvas canvas,int start,int end,int top,int bottom,int split,int maskFrom){
+        if(sleeveCuts==null){
+            canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,bottom-top);
+            canvas.drawColor(Color.BLACK);
+            return;
+        }
+        android.graphics.Paint black=new android.graphics.Paint();
+        int from=top,cut=-1;
+        for(int y=top;y<=bottom;y++){
+            int row=(int)((y+.5)*h/image.getHeight());
+            int x=y<maskFrom?-1:split;
+            if(row<sleeveCuts.length&&sleeveCuts[row]>0)x=sleeveCuts[row]-start;
+            if(cut==x&&y<bottom)continue;
+            if(cut>=0)canvas.drawRect(start==0?cut:0,from-top,start==0?end-start:cut,y-top,black);
+            from=y;
+            cut=x;
+        }
+    }
+
     private Proportions joinedPair(RectF a,RectF b,int required)throws Exception{
         float center=(a.right+b.left)*.5f, margin=(b.left-a.right)*.25f;
         int split=Math.round(center*w),pad=(required+1)/2;
@@ -305,6 +368,7 @@ final class PairPortrait {
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
         float handScale=Math.min(a.height(),b.height());
+        sleeveCuts=traceSleeves(a,b,split,margin);
         Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin,handScale));
         if(left==null)return null;
         // A rejected arm cannot be rescued by another pose inference.
@@ -544,11 +608,11 @@ final class PairPortrait {
                 canvas.drawBitmap(image,new Rect(start,top,end,bottom),new Rect(0,0,end-start,height),null);
                 if(lowMask!=null){
                     canvas.clipRect(lowMask.left-start,0,lowMask.right-start,lowMask.bottom);
+                    canvas.drawColor(Color.BLACK);
                 }else{
                     int split=Math.round(clasp.center*image.getWidth())-start;
-                    canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,height);
+                    hideSleeve(canvas,start,end,top,bottom,split,maskFrom);
                 }
-                canvas.drawColor(Color.BLACK);
             }
             local=new Guide.Pose(joints.read(crop));
         }finally{if(crop!=image)crop.recycle();}

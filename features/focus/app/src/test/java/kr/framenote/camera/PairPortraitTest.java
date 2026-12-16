@@ -2279,6 +2279,71 @@ public class PairPortraitTest {
         return p;
     }
 
+    // The negative space under the hands slopes to one side. A vertical
+    // cut at the face midpoint exposes the other person's sleeve.
+    private Proportions slopingClasp(boolean left,boolean retry,boolean duplicate)throws Exception{
+        calls=0;
+        clasp();
+        for(int row=35;row<60;row++){
+            int reach=138-(row-35)/3;
+            if(left)fill(112,row,reach,row+1);
+            else fill(256-reach,row,144,row+1);
+        }
+        int sleeve=left?132:123;
+        image.setPixel(sleeve,46,Color.RED);
+        image.setPixel(left?148:107,46,Color.BLUE);
+        return plan(crop->{
+            boolean check=crop.getHeight()!=256;
+            boolean side=check?!left:++calls==1;
+            int offset=side?0:102;
+            float[][] p=raised(crop,side);
+            assertEquals(Color.GRAY,crop.getPixel(128-offset,28));
+            if(side==left){
+                assertEquals(Color.RED,crop.getPixel(sleeve-offset,46));
+                assertEquals(Color.BLACK,crop.getPixel((left?148:107)-offset,46));
+            }else{
+                assertEquals(Color.BLUE,crop.getPixel((left?148:107)-offset,46));
+                // A visible second sleeve attracts the detector to the same wrist.
+                if(duplicate||crop.getPixel(sleeve-offset,46)!=Color.BLACK)
+                    p[side?10:9][1]=((side?.49f:.51f)*256-offset)/154;
+                if(retry&&!check)p[0][2]=.38f;
+            }
+            if(check)for(float[] joint:p)joint[0]*=256f/crop.getHeight();
+            return p;
+        });
+    }
+
+    @Test public void slopingGapKeepsEachSleeveOnlyInItsOwnCrop()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(boolean retry:new boolean[]{false,true}){
+            Proportions pair=slopingClasp(left,retry,false);
+            assertNotNull(pair);
+            assertEquals(2,calls);
+            assertEquals(Color.RED,image.getPixel(left?132:123,46));
+            assertEquals(0,shift(pair,.50f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            assertNull(slopingClasp(left,retry,true));
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
+    @Test public void shortOrInterruptedGapsMustNotEraseTheHandStrip()throws Exception{
+        clasp();
+        fill(98,20,158,55);
+        for(int y=36;y<41;y++)for(int x=134;x<144;x++)
+            mask.setPixel(x,y,Color.TRANSPARENT);
+        for(int alpha:new int[]{36,155}){
+            mask.setPixel(138,38,Color.argb(alpha,255,255,255));
+            calls=0;
+            assertNotNull(plan(crop->{
+                assertEquals(Color.GRAY,crop.getPixel(calls==0?148:6,37));
+                assertEquals(Color.GRAY,crop.getPixel(calls==0?148:6,39));
+                return raised(crop);
+            }));
+        }
+    }
+
     @Test public void softTrailBelowClaspCannotRevealAnUnrelatedSleeve()throws Exception{
         clasp();
         for(int y=35;y<72;y++){
