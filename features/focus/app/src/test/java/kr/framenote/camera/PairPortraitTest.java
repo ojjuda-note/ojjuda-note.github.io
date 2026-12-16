@@ -13,6 +13,45 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void borderPreviewMemoryBudgetKeepsTheSavedBytesAndBothDisplaySizes()throws Exception{
+        Bitmap raw=Bitmap.createBitmap(1920,1920,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        byte[] bytes=StudioEffects.jpeg(raw,true);raw.recycle();
+        byte[] saved=bytes.clone();
+        long threshold=8L*3072*3072+AiQualityRules.MAX_OUTPUT_BYTES+8L*1600*1600;
+        for(int i=0;i<4;i++){
+            boolean low=(i&1)!=0,failFirst=i>=2;
+            List<Integer> attempts=new ArrayList<>();
+            Bitmap before=StudioEffects.originalPreview(low?threshold-1:threshold,edge->{
+                attempts.add(edge);
+                if(failFirst&&attempts.size()==1)throw new OutOfMemoryError("simulated decoder");
+                return AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)),edge);
+            });
+            Bitmap after=AiPhotoFiles.preview(bytes,before.getWidth(),before.getHeight());
+            try{
+                int expected=failFirst?(low?960:1280):(low?1280:1600);
+                assertEquals(failFirst?2:1,attempts.size());
+                assertEquals(low?1280:1600,attempts.get(0).intValue());
+                assertEquals(expected,before.getWidth());
+                assertTrue(before.sameAs(after));
+                assertEquals(8L*expected*expected,(long)before.getByteCount()+after.getByteCount());
+                assertArrayEquals(saved,bytes);
+            }finally{before.recycle();after.recycle();}
+        }
+    }
+
+    @Test public void borderPreviewDoesNotRetryOtherFailuresOrLoop(){
+        int[] calls={0};
+        assertThrows(IOException.class,()->StudioEffects.originalPreview(Long.MAX_VALUE,edge->{
+            calls[0]++;throw new IOException("unreadable");
+        }));
+        assertEquals(1,calls[0]);calls[0]=0;
+        assertThrows(OutOfMemoryError.class,()->StudioEffects.originalPreview(0,edge->{
+            calls[0]++;throw new OutOfMemoryError("simulated decoder");
+        }));
+        assertEquals(2,calls[0]);
+    }
+
     private static boolean galleryArcs(Bitmap edit,PointF[] arc,int dx,int dy){
         RectF[] boxes={new RectF(0,16,80,112),new RectF(64,16,144,112)};
         int[] scan={0};

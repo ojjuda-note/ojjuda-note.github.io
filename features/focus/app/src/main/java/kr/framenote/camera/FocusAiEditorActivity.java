@@ -309,8 +309,9 @@ public final class FocusAiEditorActivity extends Activity {
         worker.execute(()->{
             Bitmap img=null;
             try{
-                try{img=AiPhotoFiles.decode(getApplicationContext(),uri,AiPhotoFiles.PREVIEW_EDGE);}
-                catch(OutOfMemoryError limited){img=AiPhotoFiles.decode(getApplicationContext(),uri,1280);}
+                Runtime runtime=Runtime.getRuntime();
+                long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
+                img=StudioEffects.originalPreview(available,edge->AiPhotoFiles.decode(getApplicationContext(),uri,edge));
             }catch(Exception|OutOfMemoryError ignored){}
             Bitmap loaded=img;main.post(()->{
                 if(closed||token!=revision){if(loaded!=null)loaded.recycle();return;}
