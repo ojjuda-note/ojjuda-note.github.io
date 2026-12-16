@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script src="/features/lifetime/health/device-entry.js?v=20261216-life201"></script>
 <link rel="canonical" href="https://ojjuda.kr/lifetime/">
-<link rel="manifest" href="/lifetime/manifest.webmanifest?v=20261216-life200">
+<link rel="manifest" href="/lifetime/manifest.webmanifest?v=20261216-active1">
 <link rel="apple-touch-icon" href="/lifetime/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffce2c">
 <title>수명시계</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="오쭈다 수명시계">
-<meta property="og:description" content="내 생의 24시간과 오늘의 걸음, 수면, 생리 주기, 병원 일정, 하루 이동 경로를 한곳에서 확인하세요.">
+<meta property="og:description" content="내 생의 24시간과 오늘의 걸음, 수면, 운동, 식사, 생리 주기, 하루 이동 경로를 한곳에서 확인하세요.">
 <meta property="og:url" content="https://ojjuda.kr/lifetime/">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=6123ec516">
 <script defer src="/shared/share/page-share.js?v=20261130-partyroom1"></script>
@@ -19,18 +19,18 @@
 <script defer src="/features/lifetime/population.js?v=5f56da251"></script>
 <script defer src="/features/lifetime/research.js?v=5bc04de35"></script>
 <script defer src="/features/lifetime/estimate.js?v=ac4ec5200"></script>
-<script defer src="/features/lifetime/conditions.js?v=c934a3b59"></script>
+<script defer src="/features/lifetime/conditions.js?v=20261216-active1"></script>
 <script defer src="/features/lifetime/survival.js?v=9247fe780"></script>
 <script defer src="/features/lifetime/clock-scenery.js?v=f8560ee27"></script>
 <script defer src="/features/lifetime/clock-display.js?v=41e64a48f"></script>
-<script defer src="/features/lifetime/clock.js?v=20261216-life200"></script>
+<script defer src="/features/lifetime/clock.js?v=20261216-active1"></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
-<meta name="description" content="내 생의 24시간과 오늘의 걸음, 수면, 생리 주기, 병원 일정, 하루 이동 경로를 한곳에서 확인하세요.">
+<meta name="description" content="내 생의 24시간과 오늘의 걸음, 수면, 운동, 식사, 생리 주기, 하루 이동 경로를 한곳에서 확인하세요.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="road-tiles" content="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
 <link rel="preload" href="/features/lifetime/health/fonts/dmsans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-integrations1" media="not all">
+<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-active1" media="not all">
 <link rel="stylesheet" id="mapStyle" href="/features/lifetime/health/leaflet/leaflet.css?v=20261216-life200" media="not all">
 <link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261216-life200" media="not all">
 </head>
@@ -74,7 +74,7 @@
       <span class="sr-only" id="remaining" role="timer" aria-live="off">—</span>
     </div>
   </section>
-  <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활·건강 정보 입력</button>
+  <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활 정보 입력</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
   <div id="birth-edit-position"></div>
   <section id="daily-goal" aria-label="오늘의 작은 목표" style="margin:16px 0;padding:16px;border:1px solid #9285bb70;border-radius:18px">
@@ -138,7 +138,7 @@
   <script defer src="/features/lifetime/daily.js?v=20261216-health1"></script>
   <dialog id="condition-dialog" aria-labelledby="dialog-title">
     <form id="condition-form">
-      <header class="form-head"><h2 id="dialog-title" tabindex="-1">생활·건강 정보 입력</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>
+      <header class="form-head"><h2 id="dialog-title" tabindex="-1">생활 정보 입력</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>
       <div class="form-body">
         <section><h3>기본 정보</h3><div class="fields" id="base-fields"></div></section>
         <section><h3>생활 조건</h3>
@@ -146,12 +146,11 @@
         </section>
         <section><h3>생활습관</h3><div class="fields" id="habit-fields"></div></section>
         <section><h3>가족과 생활</h3><div class="fields" id="social-fields"></div></section>
-        <details class="preferences" id="extra-conditions"><summary>생활·건강 정보 더 넣기</summary><div class="fields" id="extra-fields"></div></details>
+        <details class="preferences" id="extra-conditions"><summary>생활 정보 더 넣기</summary><div class="fields" id="extra-fields"></div></details>
         <details class="preferences" id="play-conditions"><summary>왠지 오래 살 것 같은 이유</summary>
           <div id="play-questions"></div>
           <label id="previous-story-bonus" hidden><input id="keep-previous-stories" type="checkbox"><span id="previous-story-label">지난 질문 보너스 유지</span></label>
         </details>
-        <details class="preferences" id="exam-conditions"><summary>검진 결과 넣기</summary><p class="optional-note">검진표가 있으면 아는 수치만 골라 주세요.</p><div class="fields" id="health-fields"></div></details>
       </div>
       <footer class="form-actions"><button id="cancel" type="button">취소</button><button type="submit" class="apply">저장</button></footer>
     </form>
@@ -176,32 +175,11 @@
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7594310/" target="_blank" rel="noopener noreferrer">수면시간</a>
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11300113/" target="_blank" rel="noopener noreferrer">식생활평가지수</a>
         <a href="https://www.kihasa.re.kr/api/kihasa/file/download?seq=29368" target="_blank" rel="noopener noreferrer">가구 소득분위</a>
-        <a href="https://doi.org/10.1186/s12889-023-16682-9" target="_blank" rel="noopener noreferrer">등록 장애</a>
         <a href="https://doi.org/10.3346/jkms.2016.31.7.1020" target="_blank" rel="noopener noreferrer">경제활동</a>
         <a href="https://doi.org/10.2196/48047" target="_blank" rel="noopener noreferrer">일하는 형태</a>
         <a href="https://doi.org/10.1093/eurjpc/zwag340" target="_blank" rel="noopener noreferrer">중요한 일을 의논하는 사람</a>
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9925289/" target="_blank" rel="noopener noreferrer">모임과 사회활동</a>
         <a href="https://doi.org/10.3346/jkms.2016.31.7.1020" target="_blank" rel="noopener noreferrer">스스로 느끼는 건강</a></div>
-      <p><strong>건강검진</strong></p>
-      <div class="sources"><a href="https://doi.org/10.4178/epih.e2023055" target="_blank" rel="noopener noreferrer">누워서 잰 혈압</a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/35836264/" target="_blank" rel="noopener noreferrer">당화혈색소·당뇨 진단</a>
-        <a href="https://doi.org/10.3346/jkms.2019.34.e74" target="_blank" rel="noopener noreferrer">현재 제2형 당뇨 신규 진단</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9837041/" target="_blank" rel="noopener noreferrer">대사증후군 · 검진 기준</a>
-        <a href="https://www.krcp-ksn.org/upload/pdf/j-krcp-22-088.pdf" target="_blank" rel="noopener noreferrer">신장 기능·요단백 함께</a>
-        <a href="https://www.krcp-ksn.org/upload/pdf/j-krcp-22-088.pdf" target="_blank" rel="noopener noreferrer">신장 기능 · eGFR</a>
-        <a href="https://www.krcp-ksn.org/upload/pdf/j-krcp-22-088.pdf" target="_blank" rel="noopener noreferrer">소변 시험지 단백</a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/32397655/" target="_blank" rel="noopener noreferrer">청력검사</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6527975/" target="_blank" rel="noopener noreferrer">악력</a>
-        <a href="https://doi.org/10.3389/fmed.2022.837743" target="_blank" rel="noopener noreferrer">치과 검진에서 빠진 치아 수</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619780/#pone.0185458.t001" target="_blank" rel="noopener noreferrer">공복혈당</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619780/#pone.0185458.t001" target="_blank" rel="noopener noreferrer">총콜레스테롤</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619780/#pone.0185458.t001" target="_blank" rel="noopener noreferrer">혈색소</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619780/#pone.0185458.t001" target="_blank" rel="noopener noreferrer">간 수치(ALT)</a>
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619780/#pone.0185458.t001" target="_blank" rel="noopener noreferrer">간질환 병력</a></div>
-      <p><strong>추가 읽을거리</strong></p>
-      <div class="sources"><a href="https://pubmed.ncbi.nlm.nih.gov/32152164/" target="_blank" rel="noopener noreferrer">스트레스 연구</a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/29150678/" target="_blank" rel="noopener noreferrer">반려견 연구 · 스웨덴</a>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/29241716/" target="_blank" rel="noopener noreferrer">반려견 연구 · 영국</a></div>
     </details></div>
   </details>
   <nav class="service-banners" aria-label="오쭈다 서비스">
@@ -236,9 +214,9 @@
   <nav id="nav" aria-label="주 메뉴"></nav>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <footer id="healthFooter"><a href="/lifetime/privacy.html">기록과 개인정보</a></footer>
+  <footer id="healthFooter"><span class="wellnessNote">생활 기록과 통계 참고용이며 의료기기가 아닙니다. 진단이나 치료는 의료 전문가와 상담하세요.</span><a href="/lifetime/privacy.html">기록과 개인정보</a></footer>
 </div>
-<script type="module" src="/features/lifetime/health/app.mjs?v=20261216-integrations1"></script>
+<script type="module" src="/features/lifetime/health/app.mjs?v=20261216-active1"></script>
 <script src="/features/home/tester-popup.js?v=20261215-hide1" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>

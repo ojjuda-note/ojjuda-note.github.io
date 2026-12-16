@@ -1,0 +1,607 @@
+import {healthTools} from './tools.mjs?v=20261216-active1';
+import {deviceSnapshot} from './device.mjs?v=20261216-active1';
+import {mount,showExtras} from './dashboard.mjs';
+import {motionSession} from './steps.mjs';
+import {advice} from './assistant.mjs?v=20261216-active1';
+import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,routePreview,dateInKorea,timeInKorea,summarize,lengthLabel,duration,parseGPX} from './route.mjs';
+import {setDeviceDays,insights,M as activities,E as plans,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-active1';
+import {ic} from './icon.mjs';
+import {activityProfile} from './activity-profile.mjs?v=20261216-active1';
+export function start(journal=null){
+const M={...activities,...journal?.records},E={...plans,...journal?.events};
+const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowTime=()=>new Date(Date.now()+32400000).toISOString().slice(11,16);
+const tabs=[['home','오늘'],['activity','활동'],['record','기록'],['calendar','달력'],['book','건강정보'],['clock','수명시계']];
+const legacyKey='ojjuda:lifetime:health:v2:';
+const storeKey=journal?legacyKey:'ojjuda:lifetime:fitness:v1:';
+function profile(){
+ const saved=read('my',null);
+ if(journal)return saved??initial();
+ // Import only supported daily records on the first launch after separation.
+ // Never write into the web journal. An empty saved profile is authoritative.
+ let legacy;
+ if(!saved)try{legacy=JSON.parse(localStorage.getItem(legacyKey+'my'))}catch{}
+ const next=activityProfile(saved??legacy);
+ if(!saved&&legacy)write('my',next);
+ return next;
+}
+
+function read(k,alt){try{return JSON.parse(localStorage.getItem(storeKey+k))??alt}catch{return alt}}
+function write(k,v){try{localStorage.setItem(storeKey+k,JSON.stringify(v));return true}catch{return false}}
+let current=today(),day=current,active=0,range=7,measure='steps',onlySaved=false;
+let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=false;
+if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
+const instrument=window.lifetimePanel;
+const motion=motionSession((count,d)=>{
+ const old=rows(x,'steps',d).at(-1);
+ const n=Math.min(M.steps.max,(old?.v||0)+count);
+ saveEntry(x,{id:old?.id||id(),k:'steps',tm:nowTime(),v:n,d,note:old?.note||'',source:'motion'});
+ persist();
+ if(failed){motion.stop();flash('저장 공간을 확인해 주세요. 걸음 측정을 멈췄어요.')}
+ if(!modal.open && (active===0||active===1))render();
+},msg=>{flash(msg);render()});
+let timer,anchor;
+function flash(msg){clearTimeout(timer);toast.textContent=msg;toast.classList.add('show');timer=setTimeout(()=>toast.classList.remove('show'),2600)}
+function persist(){const {birth,birthTime,lifeSettings,projection,target,...journal}=personal;failed=!write('my',journal)}
+function action(a,body,cl='',attr=''){return `<button type="button" data-do="${a}" class="${cl}" ${attr}>${body}</button>`}
+function ib(a,k,label,cl=''){return action(a,ic(k),'ib '+cl,'aria-label="'+safe(label)+'" title="'+safe(label)+'"')}
+function lineIcon(o){return `<span class="bubble" style="--color:${o.color}">${ic(o.icon,21)}</span>`}
+function blank(msg,cta='',label=''){return `<div class="blank"><p>${msg}</p>${cta?action(cta,ic('plus',17)+label,'soft'):''}</div>`}
+function show(title,html,cl=''){
+ if(!modal.open)anchor=document.activeElement;
+ modal.className=cl;
+ modal.innerHTML=`<div class="sheetTop"><h2 id="sheetTitle">${title}</h2>${ib('close','close','닫기')}</div><div class="inside">${html}</div>`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;document.documentElement.classList.add('locked');
+}
+modal.addEventListener('close',()=>{document.documentElement.classList.remove('locked');if(anchor?.isConnected)anchor.focus({preventScroll:true})});
+modal.addEventListener('click',e=>{const r=modal.getBoundingClientRect();if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()});
+function done(msg){if(modal.open)modal.close();persist();render();flash(failed?'브라우저에 저장할 수 없어요. 이 탭을 닫으면 기록이 사라져요.':msg)}
+function move(i){active=i;if(active!==3&&day>current)day=current;if(modal.open)modal.close();render();window.scrollTo(0,0);main.focus({preventScroll:true})}
+function val(k,v,s=false){
+ if(v==null)return '—';
+ if(k==='sleep')return (v>=60?`${Math.floor(v/60)}<small>시간</small> `:'')+((v%60||v===0)?`${v%60}<small>분</small>`:'');
+ if(k==='water'&&s&&v>=1000)return `${Number((v/1000).toFixed(3))}<small>L</small>`;
+ if(M[k].items)return safe(v);
+ return `${k==='bp'?safe(v):fmt(v)}<small>${M[k].unit}</small>`;
+}
+function top(){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
+ <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ nav.innerHTML=tabs.map(([k,t],i)=>action('nav'+i,ic(k,22)+`<span>${t}</span>`,(i===active?'on':''),i===active?'aria-current="page"':'')).join('');
+}
+const atDay=()=>action('pickday',`<b>${day.slice(0,4)!==current.slice(0,4)?day.slice(0,4)+'년 ':''}${dayLabel(day)}</b> <span>${weekday(day)}요일</span>${ic('calendar',20)}`,'pickday'+(day.slice(0,4)!==current.slice(0,4)?' long':''));
+const backNow=()=>day!==current?action('today','오늘','soft tiny'):'';
+function title(text,button='add',name='기록하기'){return `<div class="pagetitle"><h1>${text}</h1>${button?action(button,ic(button==='route'?'map':'plus',19)+name,'solid'):''}</div>`}
+function dateRow(){return `<div class="inlineDate">${atDay()}${backNow()}</div>`}
+function mini(k){
+ const v=amount(x,k,day),o=M[k],series=numbers(x,k,day,14),max=Math.max(...series.map(t=>t.v||0),1);
+ let chart='';
+ if(k==='water'){
+ const pct=v===null?0:Math.min(100,100*v/x.goals[k]);
+ chart=`<div class="cups" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i><b style="height:${Math.max(0,Math.min(100,(pct-i*10)*10))}%"></b></i>`).join('')}</div>`;
+ }else if(k==='sleep'){
+ chart=`<div class="minibar" aria-hidden="true">${series.map((t,i)=>`<i class="${i===13?'latest':''}" style="height:${t.v?Math.round(t.v/max*100):8}%"></i>`).join('')}</div>`;
+ }else{
+ let points=series.map((t,i)=>t.v==null?null:[i*10,33-(t.v/max)*30]);
+ let path=points.map((p,i)=>{if(!p)return '';const b=points[i-1];return b?'C'+(p[0]-5)+' '+b[1]+' '+(p[0]-5)+' '+p[1]+' '+p.join(' '):'M'+p.join(' ')}).join('');
+ chart=`<svg class="spark" aria-hidden="true" viewBox="-3 0 136 37" preserveAspectRatio="none">${series.every(z=>z.v!=null)?`<path d="${path}L130 37H0Z" fill="currentColor" opacity=".10"/>`:''}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${points.filter(Boolean).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="currentColor"/>`).join('')}</svg>`;
+ }
+ return action('metric:'+k,`<span class="metricLabel">${ic(o.icon,20)}${o.name}</span><strong class="num${(k==='sleep'&&v>=600||k==='water'&&v>=1000&&v%100)?' little':''}">${v==null?'기록하기':val(k,v,true)}</strong>${v==null?'<div class="emptyline"></div>':chart}`,'panel mini'+(v==null?' vacant':''),'style="--color:'+o.color+'"');
+}
+function dailyMetrics(){
+ const v=amount(x,'steps',day),g=x.goals.steps,pct=v==null?0:Math.round(100*v/g);
+ return `<section class="overview">
+ ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${pct}%</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span></span>`,'hero','aria-label="걸음 기록과 목표 보기"')}
+ <div class="metrics">${tracked.slice(1).map(mini).join('')}</div></section>`;
+}
+function eventRow(i,dt,withDate=false){
+ const yes=i.done.includes(dt),e=E[i.k],extra=care?.scheduleText(i)||'';
+
+ return `<div class="eventrow ${yes?'checked':''}">${action('event:'+i.id+':'+dt,`${lineIcon(e)}<span><b>${safe(i.title)}</b><small>${withDate?shortDate(dt)+' · ':''}${i.tm}${i.repeat?' · 매일':''}${extra}</small></span>`,'eventName')}${dt<=current?action('mark:'+i.id+':'+dt,`<span>${ic('check',17)}</span>`,'tick','aria-label="'+safe(i.title)+(yes?' 완료 취소':' 완료')+'" aria-pressed="'+yes+'"'):''}</div>`;
+}
+function tasks(dt,home=true){
+ const list=items(x,dt),n=list.filter(i=>i.done.includes(dt)).length,period=cycleDate(x)===dt;
+ return `<section class="panel tasks"><div class="panelTitle"><h2>${home&&dt===current?'오늘 할 일':dayLabel(dt)+' 일정'} ${list.length?`<small class="count num">${n}/${list.length}</small>`:''}</h2>${ib('eventadd','plus','일정 추가','circleBtn')}</div>
+ <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${care?.medicationLink()||''}</section>`;
+}
+function barGraph(k,len=7,home=false){
+ const values=numbers(x,k,day,len),mean=avg(values),prev=avg(numbers(x,k,shift(day,-len),len)),goal=x.goals[k],max=Math.max(...values.map(i=>i.v||0),goal,1);
+ const desc=mean==null?'':prev==null||values.some(i=>i.v==null)||numbers(x,k,shift(day,-len),len).some(i=>i.v==null)?'기록한 날의 평균':prev===mean?'이전 '+len+'일과 같아요':`이전 ${len}일보다 ${val(k,Math.abs(mean-prev))} ${prev>mean?'적어요':'많아요'}`;
+ return `<section class="panel bars" style="--color:${M[k].color}"><div class="panelTitle"><h2>${home?'최근 7일 걸음 수':M[k].name+' 변화'}</h2>${home?action('stats:steps','자세히','textbtn'):`<div class="switch">${[7,30].map(n=>action('range:'+n,n+'일',range===n?'chosen':'')).join('')}</div>`}</div>
+ <div class="barInfo"><span class="num">${mean==null?'—':val(k,mean,true)} <small>평균</small></span><span>${desc}</span></div>
+ ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,''))+'"')).join('')}</div>`}
+ ${home?action('week',ic('doc',18)+'일주일 건강 요약','reportLink'):''}</section>`;
+}
+function tipCard(i){const t=tips[i];return action('article:'+i,`<span class="eyebrow">${ic('book',18)} 오늘의 건강 정보</span><b>${t[2]}</b><span class="source">${t[4]}</span><span class="tipIcon">${ic(t[0],65)}</span>`,'panel tipCard','style="--color:'+t[6]+'"')}
+
+let watch=null,session=0,splitRoute=true,gpsText='',mapObject=null,mapSerial=0,roadLayer=false,routeDate='',pendingTracks=null;
+let appReady=false;
+const phone=deviceSnapshot(window.lifetimeDevice,()=>{
+ if(!appReady)return;
+ render();
+ if(modal.open&&routeDate&&modal.querySelector('.routeBody')){
+  const all=routeList(routeDate);
+  if(mapObject&&all.length){mapObject.update(all);$('#trackReadings').innerHTML=routeStats(all)}
+  else routeView(routeDate);
+ }
+},()=>routeDate||day);
+function deviceButton(label,cl='soft wide'){
+ return '<a href="intent://lifetime/tracking#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="deviceLink '+cl+'">'+safe(label)+'</a>';
+}
+function phoneBar(){
+ if(!phone.enabled)return '';
+ const mode=phone.steps[day]?.phone?'헬스 커넥트':phone.steps[day]?'휴대폰 센서':phone.linked?'걸음 연동 중':'걸음 불러오기';
+ const status=[phone.walking?'걸음 측정 중':mode,phone.gps?'경로 기록 중':'GPS 경로 기록'].join('  ·  ');
+ return deviceButton(status+'  〉','activitySwitch');
+}
+const localTrack=dt=>phone.date===dt&&phone.points.length>0;
+const routeList=dt=>example?sampleRoute(dt,current):localTrack(dt)?phone.points:readRoute(dt);
+const routeActive=()=>watch!==null;
+const hasRoute=d=>{try{return localTrack(d)|| (example?dayDiff(current,d)>=0&&dayDiff(current,d)<7:!!localStorage.getItem(routeKey+d))}catch{return false}};
+function routeStats(pts){
+ const {first,last,ms,m,sections}=summarize(pts);
+ return `<div class="routeStats">
+ <div><small>이동 거리</small><strong class="num">${lengthLabel(m)}</strong></div>
+ <div><small>기록 시간</small><strong class="num">${duration(ms)}</strong></div>
+ <div><small>이동 구간</small><strong class="num">${sections.length}개</strong></div></div>
+ <div class="mapTimes"><span><i></i>출발 ${timeInKorea(first.t)}</span>${last!==first?`<span><i></i>${routeActive()&&routeDate===today()?'최근':'도착'} ${timeInKorea(last.t)}</span>`:''}</div>${tools.routeAnalysis(sections,routeDate)}`;
+}
+function trackCard(){
+ const pts=routeList(day),s=summarize(pts);
+ const body=pts.length
+  ? `<div class="mapSnippet">${routePreview(pts,example)}<small>${example?'대전 · 예시 약도':'경로 미리보기'}</small></div>
+     <div class="mapTimes"><span><i></i>출발 ${timeInKorea(s.first.t)}</span>${pts.length>1?`<span><i></i>${routeActive()&&day===today()?'최근':'도착'} ${timeInKorea(s.last.t)}</span>`:''}<b>약 ${lengthLabel(s.m)}</b></div>`
+  : `<div class="noTrack">${ic('map',34)}<span>${routeActive()&&day===today()?safe(gpsText):'이날 저장한 경로가 없어요.'}</span></div>`;
+ return `<section class="panel routeCard"><div class="panelTitle"><h2>${ic('map',21)}하루 이동 경로</h2>${action('route',pts.length?'지도 보기':day===current?'경로 기록':'경로 가져오기','soft tiny')}</div>${action('route',body,'openRoute','aria-label="'+dayLabel(day)+' 이동 경로 열기"')}</section>`;
+}
+function releaseMap(){
+ mapSerial++;mapObject?.destroy();mapObject=null;
+}
+function cleanupRoute(){
+ releaseMap();routeDate='';pendingTracks=null;
+}
+function routeStatus(){
+ if(!routeActive())return '';
+ return `<button type="button" data-do="routeLive" class="gpsStatus"><i></i><span id="gpsMessage">${safe(gpsText)}</span><b>경로 보기</b></button>`;
+}
+function syncTrackCard(){
+ const card=main.querySelector('.routeCard');
+ if(card)card.outerHTML=trackCard();
+ const el=$('#gpsMessage');if(el)el.textContent=gpsText;
+ const live=$('#liveGps');if(live)live.textContent=gpsText;
+}
+function positionError(msg){
+ stopWatch();gpsText=msg;
+ render();
+ if(modal.open&&modal.querySelector('.routeBody'))routeView(routeDate||today(),msg);else flash(msg);
+}
+function stopWatch(){
+ if(routeActive()){navigator.geolocation?.clearWatch(watch);watch=null}
+ session++;splitRoute=true;
+}
+function watchStart(){
+ if(!window.isSecureContext||!navigator.geolocation){positionError('이 브라우저는 위치 기록을 지원하지 않아요.');return}
+ stopWatch();const token=++session;
+ gpsText='현재 위치 확인 중';
+ try{
+  watch=navigator.geolocation.watchPosition(pos=>{
+   if(session!==token||example||document.hidden)return;
+   const dt=dateInKorea(pos.timestamp);if(dt!==today())return;
+   const pts=readRoute(dt);
+   const p=acceptPosition(pos,pts.at(-1),splitRoute);
+   if(!p){
+    if(pos.coords.accuracy>65)gpsText='정확한 위치를 기다리고 있어요.';
+    else if(pts.length)gpsText='위치 기록 중 · '+timeInKorea(pts.at(-1).t);
+    syncTrackCard();return;
+   }
+   pts.push(p);splitRoute=false;
+   if(!putRoute(dt,pts)){positionError('이 브라우저에 저장할 수 없어 위치 기록을 멈췄어요.');return}
+   gpsText='위치 기록 중 · '+timeInKorea(p.t);
+   refreshDay();syncTrackCard();
+   if(routeDate===dt&&modal.open&&modal.querySelector('.routeBody')){
+    if(mapObject){mapObject.update(pts);$('#trackReadings').innerHTML=routeStats(pts)}
+    else routeView(dt);
+   }
+  },err=>{
+   if(token!==session)return;
+   if(err.code===1){positionError('위치 권한이 꺼져 있어요. 휴대폰 위치와 브라우저의 사이트 권한을 확인해 주세요.');return}
+   gpsText=err.code===3?'위치 응답이 늦어 다시 확인 중이에요.':'위치 신호를 기다리고 있어요.';
+   syncTrackCard();
+  },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+  day=today();current=day;render();routeView(day);
+ }catch{positionError('위치 기록을 시작하지 못했어요. 위치 권한을 확인해 주세요.')}
+}
+function startPrompt(){
+ releaseMap();
+ show('이동 경로 기록',`<div class="routeBody"><p class="lead">${example?'내 기록으로 전환하고 ':''}지금부터 위치와 시각을 이 브라우저에 저장해요.</p>
+ <ul class="routeNotes"><li>시작을 누르고 위치 권한을 허용해 주세요.</li><li>이 화면이 보일 때 기록해요. 화면이 꺼지거나 다른 앱으로 전환하면 경로가 빠질 수 있어요.</li><li>새로고침하거나 페이지를 닫으면 기록이 종료돼요. 날짜별로 지울 수 있어요.</li></ul>
+ <p class="note">경로에는 집과 직장 등 민감한 위치가 포함될 수 있어요. 공용 기기에서는 기록을 피하세요.</p>
+ <div class="formBtns">${action('close','취소','soft')}${action('startGPS','기록 시작','accent')}</div></div>`);
+}
+function routeView(dt=day,warning=''){
+ releaseMap();routeDate=dt;
+ const pts=routeList(dt),live=routeActive(),isNow=dt===today();
+ const base=roadLayer?'일반 지도':example?'예시 약도':'경로만 표시';
+ const actions=phone.enabled?deviceButton(phone.gps?'경로 중지 및 기록 관리':'휴대폰에서 경로 기록','accent'):live?action('stopGPS','기록 중지','danger'):isNow?action('gpsPrompt',example?'내 경로 기록하기':'위치 기록 시작','accent'):action('routeToday','오늘 보기','accent');
+ const nav=`<div class="routeDay">${action('routePrev','전날','soft tiny')}<label><span class="a11y">이동 경로 날짜</span><input id="routePick" type="date" value="${dt}" max="${today()}" min="1900-01-01"></label>${action('routeNext','다음 날','soft tiny',isNow?'disabled':'')}</div>`;
+ const view=pts.length?`<div id="routeMap" class="routeMap" aria-label="이동 경로 지도"></div>
+ <div class="mapTools"><small id="baseType">${base}</small>${action('fitRoute','전체 경로','textbtn')+action('mapType',roadLayer?(example?'예시 약도':'경로만 보기'):'일반 지도','textbtn')}</div>
+ <div id="trackReadings">${routeStats(pts)}</div>`:`<div class="noTrack">${ic('map',38)}<span>${live&&isNow?'첫 위치를 확인하면 여기에 경로가 나타나요.':'저장된 이동 경로가 없어요.'}</span></div>`;
+ show('하루 이동 경로',`<div class="routeBody">${nav}${warning?`<p class="noteBox" role="alert">${safe(warning)}</p>`:''}${live?`<p id="liveGps" role="status">${safe(gpsText)}</p>`:''}
+ ${phone.enabled?`<p class="noteBox">${phone.gps?safe(phone.status||'경로 기록 중'):'휴대폰에서 시작하면 화면을 꺼도 경로를 저장해요.'}${localTrack(dt)?' · 휴대폰 GPS':''}</p>`:''}
+ ${view}
+ <div class="formBtns">${actions}${!live?action('pickGpx','GPX 불러오기','soft'):''}</div>
+ <input id="trackFile" type="file" hidden accept=".gpx,application/gpx+xml,application/xml,text/xml">
+ <p class="note">${example?'대전 일대의 가상 산책 기록이에요. 실제 위치를 사용하지 않아요.':(pts.length?'기록한 지점을 이은 대략적인 거리예요. 신호가 끊긴 구간은 제외해요.':'하루 동안 기록한 GPX 파일도 불러올 수 있어요.')}</p>
+ ${roadLayer?'<p class="note">OpenStreetMap에 지도 표시 영역을 요청해요. <a href="https://www.openstreetmap.org/fixthemap" rel="noreferrer noopener" target="_blank">지도 오류 신고</a></p>':''}
+ ${!localTrack(dt)&&!example&&pts.length&&(!live||!isNow)?action('eraseTrack','이날 경로 삭제','danger wide'):''}
+ </div>`,'mapSheet');
+ if(pts.length)loadRoute(pts);
+ if(phone.connected&&phone.date!==dt)phone.refresh();
+}
+async function loadRoute(pts){
+ const serial=mapSerial,el=$('#routeMap');
+ const fail=()=>{
+  if(serial!==mapSerial||!el.isConnected)return;
+  roadLayer=false;routeView(routeDate,'도로 지도를 불러오지 못했어요. 저장된 경로를 표시합니다.');
+ };
+ try{
+  const {createMap}=await import('./map.mjs');
+  if(!el.isConnected||serial!==mapSerial)return;
+  mapObject=createMap(el,pts,{demo:example,roads:roadLayer,fail});
+ }catch{
+  if(!el.isConnected||serial!==mapSerial)return;
+  el.innerHTML=routePreview(pts,example);$('#baseType').textContent='경로 미리보기';
+  modal.querySelector('.mapTools [data-do=fitRoute]')?.remove();
+ }
+}
+function roadPrompt(){
+ if(roadLayer){roadLayer=false;routeView(routeDate);return}
+ releaseMap();
+ show('일반 지도 보기',`<p class="lead">도로와 지명을 보려면 OpenStreetMap에서 현재 지도 영역에 해당하는 이미지를 불러옵니다.</p>
+ <p class="note">지도 제공자는 조회한 지역과 IP 주소를 알 수 있어요. 경로 파일과 건강 기록은 전송하지 않아요. 지도 창을 닫으면 선택이 해제돼요.</p>
+ <div class="formBtns">${action('routeBack','취소','soft')}${action('roads','지도 불러오기','accent')}</div>`);
+}
+async function readFile(file){
+ if(!file)return;
+ const serial=mapSerial;
+ try{
+  if(file.size>8*1024*1024)throw Error('8MB 이하 GPX 파일로 선택해 주세요.');
+  const raw=await file.text();if(serial!==mapSerial||!modal.open)return;
+  const groups=parseGPX(raw);
+  releaseMap();pendingTracks=groups;const days=[...groups.keys()].sort();
+  const start=days[0],end=days.at(-1);
+  const existing=days.filter(d=>routeList(d).length);
+  show('GPX 경로 가져오기',`<p class="lead">${start}${start!==end?' ~ '+end:''} · ${days.length}일</p>
+  <p class="note">${example?'내 기록으로 전환해 ':''}한국 날짜 기준으로 경로를 나누고 이 브라우저에만 저장해요. 원본 파일은 전송하지 않아요.</p>
+  ${existing.length?`<p class="noteBox">겹치는 ${existing.length}일은 기존 위치 기록을 보존하고 새 파일에서 제외해요.</p>`:''}
+  <div class="formBtns">${action('routeCancelImport','돌아가기','soft')}${days.length>existing.length?action('importGpx','가져오기','accent'):''}</div>`);
+ }catch(err){routeView(routeDate,err.message||'파일을 읽을 수 없어요.')}
+}
+function toPersonal(){
+ example=false;x=personal;onlySaved=false;roadLayer=false;
+}
+function importRoutes(){
+ if(!pendingTracks)return;
+ const dates=[...pendingTracks.keys()].filter(d=>!routeList(d).length).sort();
+ const written=[];
+ for(const dt of dates){if(!putRoute(dt,pendingTracks.get(dt)))break;written.push(dt)}
+ pendingTracks=null;
+ if(!written.length){routeView(routeDate,'새 경로를 저장하지 못했어요. 중복 날짜와 브라우저 저장 공간을 확인해 주세요.');return}
+ toPersonal();day=written.at(-1);render();
+ routeView(day,written.length<dates.length?written.length+'일만 저장했어요. 남은 저장 공간을 확인해 주세요.':'');
+}
+function selectRoute(d){
+ if(!/^\d{4}-\d\d-\d\d$/.test(d)||d<'1900-01-01'||d>today())return;
+ day=d;render();routeView(d);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&routeActive())splitRoute=true;
+});
+window.addEventListener('pagehide',()=>{if(routeActive()){stopWatch();gpsText='기록을 마쳤어요.'}});
+window.addEventListener('pageshow',e=>{if(e.persisted){render();if(modal.open&&modal.querySelector('#liveGps'))routeView(routeDate)}});
+modal.addEventListener('close',()=>{cleanupRoute();roadLayer=false});
+modal.addEventListener('change',e=>{
+ if(e.target.id==='routePick'&&e.target.value)selectRoute(e.target.value);
+ if(e.target.id==='trackFile')readFile(e.target.files[0]);
+});
+
+
+function coachBar(){
+ const next=care?.answer(x,current,nowTime())||advice(x,current,nowTime());
+ return `<div class="advisor">${action('coach',ic('heart',19)+'<span><b>건강비서</b><span>'+safe(next.line)+'</span></span>','talk')}${action(next.action,next.button,'soft tiny')}</div>`;
+}
+function coach(q=''){
+ const next=care?.answer(x,current,nowTime(),q)||advice(x,current,nowTime(),q);
+ show('나의 건강비서',`<div class="coachBody">
+ ${q?'<p class="question">'+safe(q)+'</p>':''}
+ <div class="reply"><span>${ic('heart',18)} ${example?'예시 기록':'오늘의 기록'} 기준</span><p>${safe(next.line)}</p>${action(next.action,next.button,'accent')}</div>
+ <div class="askChips">${['다음 일정',...(journal?.questions||['오늘 운동']),'오늘 식사 열량','얼마나 잤어?','몇 걸음 걸었어?','이번 주 요약','오늘 경로'].map(s=>action('ask:'+s,s,'soft tiny')).join('')}</div>
+ <form data-form="ask" class="askForm"><input name="q" aria-label="건강 기록 질문" placeholder="오늘 기록에 대해 물어보세요" required maxlength="90" autocomplete="off"><button class="accent">확인</button></form>
+ <p class="note">이 브라우저에 있는 기록을 검색해 답해요. 질문은 저장하거나 전송하지 않아요.</p></div>`);
+}
+function home(){
+ const tip=Math.abs(dayDiff(day,'2026-12-16'))%tips.length;
+ return title(`${atDay()}${backNow()}`)+dailyMetrics()+phoneBar()+(day===current?coachBar():'')+
+  `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
+}
+function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
+function summary(k){
+ const p=amount(x,k,day),goal=x.goals[k],pct=Math.round(100*(p??0)/goal);
+ return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
+ <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${pct}%</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
+ <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
+}
+function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+`<div class="cols">${summary(measure)}${barGraph(measure,range)}</div>`+tools.panel(measure)+history(measure)}
+function categoryGrid(){
+ return `<div class="categories">${Object.entries(M).map(([k,o])=>action('log:'+k,lineIcon(o)+o.name)).join('')}</div>`;
+}
+function history(k){
+ const list=x.entries.filter(i=>k?i.k===k&&i.d<=day:i.d===day).sort((a,b)=>(b.d+b.tm).localeCompare(a.d+a.tm)).slice(0,k?range:50);
+ return `<section class="panel history"><div class="panelTitle"><h2>${k?'최근 기록':dayLabel(day)+' 기록'}</h2>${!k&&care?care.link():''}</div>
+ ${list.length?list.map(i=>action('edit:'+i.id,`${lineIcon(M[i.k])}<span class="rowInfo"><b>${M[i.k].name}</b><small>${k?shortDate(i.d)+' · ':''}${i.tm}${i.note?' · '+safe(i.note):''}</small>${tools.historyDetail(i)}</span><strong class="num">${val(i.k,i.v)}</strong>${ic('pencil',16)}`,'entry')).join(''):blank('기록을 추가하면 여기에 모여요.',k?'log:'+k:'add','첫 기록 남기기')}</section>`;
+}
+function records(){return title('건강 기록','add')+dateRow()+`<div class="cols recordCols"><section class="panel"><h2>무엇을 기록할까요?</h2>${categoryGrid()}</section><div>${tools.meals()}${history()}${cycleDate(x)?cycleLine():''}</div></div>`}
+function cycleLine(){
+ const d=cycleDate(x);
+ return action('cycleSettings',lineIcon(M.cycle)+`<span>생리 예상일 <b>${dayLabel(d)}</b><small>${tools.cycleBasis()} 기준 · 실제와 다를 수 있어요.</small></span>`,'panel cycleLine');
+}
+function calendar(){
+ const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
+ const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
+ const grid=Array.from({length:count},(_,i)=>{
+  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||hasRoute(d),scheduled=items(x,d).length;
+  const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
+  return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
+ }).join('');
+ return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>
+ <div class="calGrid">${dayname.map(n=>'<small>'+n+'</small>').join('')}${grid}</div><div class="legend"><span><em></em>일정</span><span><em class="rec"></em>기록</span>${predicted?'<span><em class="period"></em>생리 예상일</span>':''}${x.entries.some(i=>i.k==='cycle'&&i.symptoms?.length&&i.d.slice(0,7)===day.slice(0,7))?'<span><em class="symptomMark"></em>생리 증상</span>':''}</div></section>
+ <div>${tasks(day,false)}${day<=current?action('route',ic('map',20)+'하루 이동 경로','soft wide routeAccess'):''}${day<=current?history():''}</div></div>`;
+}
+function library(){
+ return title('건강 정보','')+`<div class="switch librarySwitch">${action('alltips','전체',onlySaved?'':'chosen')+action('favorites','저장한 글 '+x.favorites.length,onlySaved?'chosen':'')}</div><div class="articles">${tips.map((t,i)=>onlySaved&&!x.favorites.includes(i)?'':`<article class="panel" style="--color:${t[6]}"><div class="panelTitle">${lineIcon({icon:t[0],color:t[6]})}${ib('save:'+i,'save',x.favorites.includes(i)?'저장 취소':'글 저장',x.favorites.includes(i)?'saved':'')}</div>${action('article:'+i,`<small>${t[1]}</small><h2>${t[2]}</h2><p>${t[3]}</p><span class="source">${t[4]}</span>`,'articleOpen')}</article>`).join('')}</div>${onlySaved&&!x.favorites.length?blank('책갈피를 누르면 여기에 모여요.'):''}<p class="note">일반적인 건강 정보입니다. 개인의 치료나 진단에 사용하지 마세요.</p>`;
+}
+function clockPage(){
+ return title('시계 안내','')+'<section class="panel"><h2>계산 방법</h2><p class="note">생년월일과 태어난 시각을 0시로 두고, 전국·지역 생명표와 생활 정보를 반영한 추정 기간을 하루로 환산해요. 태어난 시각을 모르면 한국 시간 00시를 사용해요.</p><p class="note">기존 수명 증가 추세가 이어진다고 가정한 통계적 참고값이에요. 개인의 실제 수명을 예측할 수 없어요. 24시를 지나면 보너스 시간이 쌓여요.</p><p class="note">오늘의 건강 기록과 시계 입력값은 따로 관리해요. 생활 정보는 직접 저장한 항목만 적용해요.</p><h3>기존 수명시계의 참고 자료</h3><div class="clockSources"><a href="https://mods.go.kr/board.es?act=view&amp;bid=208&amp;list_no=439533&amp;mid=a10301040300" target="_blank" rel="noopener noreferrer">전국 생명표</a>      <a href="https://kostat.go.kr/boardDownload.es?bid=208&amp;list_no=434042&amp;seq=3" target="_blank" rel="noopener noreferrer">지역 생명표</a>      <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?freq=Y&amp;idx_cd=2758&amp;period=N&amp;stts_cd=275801" target="_blank" rel="noopener noreferrer">연도별 기대수명</a>      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7314763/" target="_blank" rel="noopener noreferrer">한국 생활습관 연구</a></div>'+
+ (instrument.configured?action('unset','시계 설정 지우기','soft wide'):'')+'</section>';
+}
+const clockHost=$('#originalClock');
+function render(){
+ if(phone.enabled)setDeviceDays(x,phone.steps);
+ top();
+ clockHost.hidden=active!==0 && active!==5;
+ instrument.sync();
+ showExtras(active);
+ main.innerHTML=tools.watch()+(care?'<div id="medNow" role="status">'+care.banner()+'</div>':'')+routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();
+ tools.drawRest();
+ document.title=tabs[active][1]+' · 오쭈다 수명시계';
+}
+
+function form(type,inner,submit='저장',extra='',attrs=''){
+ return `<form data-form="${type}" ${attrs}>${inner}<div class="formBtns">${extra}<button class="accent" type="submit">${submit}</button></div></form>`;
+}
+const field=(text,control)=>`<label>${text}${control}</label>`;
+const numinput=(label,name,value,min,max,decimal=false)=>field(label,`<input required name="${name}" inputmode="${decimal?'decimal':'numeric'}" type="number" min="${min}" step="${decimal?'0.1':'1'}" max="${max}" value="${safe(value)}">`);
+const dateinput=(text,name,v,max=current,min='1900-01-01')=>field(text,`<input type="date" name="${name}" required min="${min}" max="${max}" value="${v}">`);
+const timeinput=tm=>field('시각',`<input type="time" name="tm" value="${tm}" required>`);
+const choose=(name,opts,v)=>`<div class="optgroup">${opts.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}" required ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const tools=healthTools({state:()=>({x,current,day,range}),action,field,choose,numinput,safe,show,done,flash,ic,modal,routeList,nowTime,goTo:d=>{day=d}});
+const care=journal?.create({state:()=>({x,current,example}),action,show,safe,nowTime,ic,field,numinput,val,M});
+function addLog(k,item=null,dt=day){
+ if(!Object.hasOwn(M,k))return;
+ const o=M[k],existing=item??(o.total?rows(x,k,dt).at(-1):null),v=existing?.v??'';
+ const tm=existing?.tm??nowTime();
+ let controls='';
+ controls=care?.customField(k,v)||'';
+ if(!controls&&k==='sleep')controls=`<div class="two">${numinput('수면 시간','h',v===''?'':Math.floor(v/60),0,24)}${numinput('분','min',v===''?0:v%60,0,59)}</div>`;
+ else if(!controls&&o.items)controls=choose('v',o.items.map(q=>[q,q]),v||o.items[0]);
+ else if(!controls)controls=numinput((o.total?'하루 총 ':'')+o.name+' ('+o.unit+')','v',v,o.total||['alcohol','smoking','caffeine'].includes(k)?0:o.decimal?0.1:1,o.max,o.decimal);
+ if(k==='water'||k==='workout')controls+=`<div class="inline increments">${(k==='water'?[100,200,500]:[10,20,30]).map(n=>action('increase:'+n,'+'+n+' '+o.unit,'soft')).join('')}</div>`;
+ if(k==='meal')controls+=tools.mealFields(existing);
+ if(k==='sleep')controls=tools.sleepFields(existing,controls);
+ if(k==='workout')controls+=tools.workoutFields(existing,dt);
+ if(k==='steps'&&phone.steps[dt])controls+='<p class="note">직접 입력한 값은 일지에 남아요. 걸음 합계에는 휴대폰 기록이 우선 표시돼요.</p>';
+ if(k==='cycle')controls+=tools.cycleFields(existing);
+ const text=`<div class="two">${dateinput(k==='sleep'?'기상일':'날짜','d',existing?.d||dt)}${timeinput(tm)}</div>${controls}
+ ${field('메모 (선택)',`<input type="text" name="note" maxlength="140" placeholder="짧은 메모" value="${safe(existing?.note)}">`)}
+ ${o.total&&k!=='sleep'?'<p class="note">선택한 날짜의 하루 총량으로 저장해요.</p>':''}
+ ${example?'<p class="note">체험 중에는 새로고침하면 예시 기록으로 돌아가요.</p>':''}`;
+ show(o.name+(existing?' 수정':' 기록'),form('entry',text,'저장',existing?action('deleteEntry:'+existing.id,'삭제','danger'):'',`data-k="${k}" data-id="${existing?.id||''}"`));
+ tools.refresh(modal.querySelector('form'));
+}
+function editEvent(i){
+ const type=i?.k??journal?.defaultEvent??'walk',repeat=!!i?.repeat;
+ const body=choose('k',Object.keys(E).map(k=>[k,E[k].name]),type)+
+ field('일정 이름',`<input type="text" required name="title" maxlength="48" placeholder="${journal?.exampleTitle||'예) 저녁 산책'}" value="${safe(i?.title)}">`)+
+ `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||'09:00')}</div>
+ <label class="checkrow"><input name="repeat" type="checkbox" ${repeat?'checked':''}>매일 반복</label>
+ <div id="repeatUntil" ${repeat?'':'hidden'}>${field('종료일 (선택)',`<input type="date" name="until" max="2200-12-31" value="${i?.until||''}">`)}</div>
+ ${care?.stockField(i,type)||''}
+ <p class="note">${i?.repeat?'수정과 삭제는 반복 일정 전체에 적용돼요. ':''}저장한 일정은 오늘 화면과 건강 달력에서 확인할 수 있어요.</p>`;
+ show(i?'일정 수정':'일정 추가',form('event',body,'저장',i?action('deleteEvent:'+i.id,'삭제','danger'):'','data-id="'+(i?.id||'')+'"'));
+}
+function goals(){
+ show('하루 목표',form('goals',`<div class="two">${tracked.map(k=>numinput(M[k].name+' ('+M[k].unit+')',k,x.goals[k],1,M[k].max)).join('')}</div><p class="note">기본값은 예시입니다. 내 생활에 맞게 목표를 조정하세요.</p>`));
+}
+function settings(){
+ const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');
+ show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
+ `<p class="note">수명시계 2.0 · 한국 시간 기준<br>${journal?'웹 건강 일지와 활동 앱의 입력 기록은 별도로 관리해요.':'활동 앱에 입력한 일지와 휴대폰 센서 기록은 따로 관리해요.'} 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스와 식품 자료</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
+}
+function article(i){
+ const t=tips[i],saved=x.favorites.includes(i);
+ show(t[1],`<article class="read"><h2>${t[2]}</h2><p>${t[3]}</p><a href="${t[5]}" target="_blank" rel="noreferrer noopener">${t[4]} 원문</a></article>${action('favorite:'+i,ic('save',19,saved)+(saved?'저장 취소':'글 저장하기'),'accent wide')}`);
+}
+function weekly(){
+ const last=insights(x,day);
+ const sums=last.map(({mean,change,k,count})=>{
+  const msg=change==null?count+'일 기록':change===0?'지난 7일과 같아요':val(k,Math.abs(change),true)+(change>0?' 증가':' 감소');
+  return `<div class="fact"><span>${M[k].name}<small style="display:block">${msg}</small></span><b>${val(k,mean,true)}</b></div>`;
+ }).join('');
+ show('일주일 건강 요약',`<p class="lead">${dayLabel(shift(day,-6))}부터 ${dayLabel(day)}까지 기록한 날의 평균이에요.</p>${sums||blank('이 기간에 기록이 없어요.')}<p class="note">두 주 모두 빠짐없이 기록했을 때만 지난주와 비교해요.</p>${care?.summary()||''}`);
+}
+function agenda(){
+ let list='';
+ for(let i=0;i<7;i++){const dt=shift(current,i);list+=items(x,dt).filter(e=>!e.done.includes(dt)).map(e=>eventRow(e,dt,true)).join('')}
+ const low=care?.stockInfo(x,current)||'';
+ show('다가오는 일정',`<p class="note">오늘부터 7일 동안 남은 일정이에요.</p>${low}${list||blank('예정된 일정이 없어요.')}${care?.medicationLink()||''}${action('nav3','달력 보기','accent wide')}`);
+}
+function confirm(title,message,cta,act){
+ show(title,`<p class="lead">${message}</p><div class="formBtns">${action('close','취소','soft')}${action(act,cta,'danger')}</div>`);
+}
+function clocksetup(){move(5);instrument.openBirth()}
+function stepControl(){
+ if(phone.enabled)return deviceButton(phone.walking?'걸음 측정 중 · 관리':'걸음 불러오기 및 직접 측정','soft wide stepAction');
+
+ return action(motion.active?'stopSteps':'stepsSetup',ic('steps',19)+(motion.active?' 걸음 측정 중 · 중지':' 만보기 시작'),'soft wide stepAction');
+}
+function stepSetup(){
+ if(phone.enabled){
+  show('만보기','<p class="lead">휴대폰에 저장된 걸음을 먼저 확인해요.</p><p class="note">Android 14 이상에서 헬스 커넥트를 연결해 주세요. 오늘의 저장된 걸음과 직접 측정한 값은 합산하지 않아요. 화면을 꺼도 직접 측정은 계속돼요.</p>'+deviceButton('휴대폰 활동 기록 열기','accent wide')+action('logSteps','오늘 걸음 수 직접 입력','soft wide stepAction'));
+  return;
+ }
+
+ show('만보기','<p class="lead">휴대폰의 움직임으로 걸음을 추정해요.</p><p class="note">화면이 보일 때만 측정해 오늘의 걸음 수에 더해요. 휴대폰을 흔들거나 차량을 타면 오차가 생길 수 있어요. 다른 만보기와 중복으로 더하지 않도록 확인하세요.</p>'+action(motion.active?'stopSteps':'startSteps',motion.active?'측정 중지':'걸음 측정 시작','accent wide')+action('logSteps','오늘 걸음 수 직접 입력','soft wide stepAction'));
+}
+function metric(k){
+ show(M[k].name+' · '+dayLabel(day),summary(k)+tools.panel(k)+(k==='steps'&&day===current?stepControl():'')+action('stats:'+k,'기간별 변화 보기','soft wide'));
+}
+function handle(a,btn){
+ const [cmd,b,c]=a.split(':');
+ if(tools.handle(cmd,b,c,btn)||care?.handle(cmd,b))return;
+ if(/^nav\d$/.test(cmd)){const t=+cmd[3];if(t===0)day=current;move(t);return}
+ switch(cmd){
+ case 'coach':coach();break;
+ case 'ask':coach(b);break;
+ case 'route':routeView();break;
+ case 'routeBack':routeView(routeDate);break;
+ case 'routeLive':case 'routeToday':selectRoute(today());break;
+ case 'routePrev':selectRoute(shift(routeDate,-1));break;
+ case 'routeNext':selectRoute(shift(routeDate,1));break;
+ case 'fitRoute':mapObject?.fit();break;
+ case 'mapType':roadPrompt();break;
+ case 'roads':roadLayer=true;routeView(routeDate);break;
+ case 'gpsPrompt':startPrompt();break;
+ case 'startGPS':toPersonal();watchStart();break;
+ case 'stopGPS':stopWatch();render();routeView(routeDate,'위치 기록을 마쳤어요.');break;
+ case 'pickGpx':$('#trackFile').click();break;
+ case 'routeCancelImport':pendingTracks=null;routeView(routeDate);break;
+ case 'importGpx':importRoutes();break;
+ case 'eraseTrack':releaseMap();confirm('이동 경로 삭제',dayLabel(routeDate)+'에 저장한 위치와 시각을 모두 지울까요? 이 날짜의 건강 기록은 남아요.','삭제','eraseTrackOK');break;
+ case 'eraseTrackOK':if(!example&&routeDate&&putRoute(routeDate,[])){render();modal.close();flash('이날 경로를 삭제했어요.')}else routeView(routeDate,'삭제하지 못했어요.');break;
+
+ case 'close':modal.close();break;
+ case 'agenda':agenda();break;
+ case 'week':weekly();break;
+ case 'today':day=current;render();break;
+ case 'day':day=b;render();break;
+ case 'pickday':show('기록 날짜 선택',form('date',dateinput('날짜','d',day),'보기',action('dateNow','오늘','soft')));break;
+ case 'dateNow':day=current;modal.close();render();break;
+ case 'month':{let m=dateOf(day.slice(0,7)+'-01');m.setUTCMonth(m.getUTCMonth()+Number(b));const d=keyOf(m);if(d>='1900-01-01'&&d<='2200-12-01')day=d;render();break}
+ case 'metric':metric(b);break;
+ case 'goals':goals();break;
+ case 'measure':measure=b;render();break;
+ case 'range':range=Number(b);render();break;
+ case 'stats':measure=b;move(1);break;
+ case 'bar':day=c;measure=b;move(1);break;
+ case 'add':show('건강 기록 추가',categoryGrid());break;
+ case 'log':addLog(b);break;
+ case 'edit':{const item=x.entries.find(i=>i.id===b);if(item)addLog(item.k,item,item.d);break}
+ case 'water':{
+   const prev=rows(x,'water',day).at(-1),v=(prev?.v||0)+200;if(v>M.water.max){addLog('water');break}
+   saveEntry(x,{id:prev?.id||id(),k:'water',d:day,v,tm:nowTime(),note:prev?.note||''});done('물 200 mL를 더했어요.');break}
+ case 'increase':{const input=modal.querySelector('[name=v]');input.value=Number(input.value)+Number(b);break}
+ case 'eventadd':editEvent();break;
+ case 'event':editEvent(x.events.find(i=>i.id===b));break;
+ case 'mark':{
+   const checked=mark(x,b,c);
+   if(modal.open){persist();render();care&&modal.querySelector(".medSheet")?care.meds():agenda()}else done(checked?'완료했어요. 한 번 더 누르면 취소돼요.':'완료 표시를 취소했어요.');break}
+ case 'deleteEntry':confirm('기록 삭제','선택한 기록을 지울까요?','삭제','removeEntry:'+b);break;
+ case 'deleteEvent':confirm('일정 삭제',x.events.find(i=>i.id===b)?.repeat?'이 반복 일정과 완료 기록이 모두 삭제돼요.':'선택한 일정을 지울까요?','삭제','removeEvent:'+b);break;
+ case 'removeEntry':x.entries=x.entries.filter(i=>i.id!==b);done('기록을 삭제했어요.');break;
+ case 'removeEvent':x.events=x.events.filter(i=>i.id!==b);done('일정을 삭제했어요.');break;
+ case 'article':article(+b);break;
+ case 'save':case 'favorite':{const i=+b;x.favorites=x.favorites.includes(i)?x.favorites.filter(j=>j!==i):[...x.favorites,i];persist();render();if(cmd==='favorite')article(i);break}
+ case 'alltips':onlySaved=false;render();break;
+ case 'favorites':onlySaved=true;render();break;
+ case 'clocksetup':clocksetup();break;
+ case 'unset':confirm('시계 지우기','생년월일, 태어난 시각, 시계에 입력한 생활 정보를 지울까요? 다른 건강 기록은 유지돼요.','지우기','removeBirth');break;
+ case 'removeBirth':if(!instrument.reset()){flash('시계 설정을 지우지 못했어요.');return}done('시계 설정을 지웠어요.');break;
+ case 'cycleSettings':show('생리 주기',form('cycle',tools.cycleFields(null,false)));break;
+ case 'settings':settings();break;
+ case 'stepsSetup':stepSetup();break;
+ case 'logSteps':day=current;addLog('steps');break;
+ case 'startSteps':modal.close();motion.start().then(render);break;
+ case 'stopSteps':motion.stop();if(modal.open)modal.close();render();flash('걸음 측정을 중지했어요.');break;
+ case 'theme':dark=!dark;write('dark',dark);render();settings();break;
+ case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 화면의 일지와 일정, 목표, 시계 설정, 공용 이동 경로와 주간 목표를 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
+ case 'wipeOK':
+  tools.stop();motion.stop();stopWatch();
+  if(!eraseRoutes()||!instrument.reset()){modal.close();flash('일부 기록을 지우지 못했어요. 저장 권한을 확인해 주세요.');return}
+  try{if(journal)localStorage.removeItem(storeKey+'my');else localStorage.setItem(storeKey+'my',JSON.stringify(initial()));localStorage.removeItem('ojjuda:lifetime:week')}
+  catch{flash('저장 권한을 확인해 주세요.');return}
+  window.dispatchEvent(new StorageEvent('storage',{key:'ojjuda:lifetime:week'}));
+  personal=initial();x=personal;day=current;active=0;done('기록을 삭제했어요.');break;
+ }
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-do]');if(btn)handle(btn.dataset.do,btn)});
+modal.addEventListener('change',e=>{
+ const f=e.target.form;if(!f)return;
+ if(f.dataset.form==='event'){
+  care?.change(f);$('#repeatUntil').hidden=!f.elements.repeat.checked;
+  f.elements.until.disabled=$('#repeatUntil').hidden;
+ }
+});
+modal.addEventListener('input',e=>{
+ const f=e.target.form;
+ f?.querySelectorAll('input').forEach(n=>n.setCustomValidity(''));
+ tools.refresh(f,e.target);
+});
+modal.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,q=Object.fromEntries(new FormData(f)),code=f.dataset.id;
+ function warn(name,msg){const input=f.elements[name];input.setCustomValidity(msg);input.reportValidity()}
+ switch(f.dataset.form){
+ case 'ask':coach(q.q.trim());return;
+ case 'date':day=q.d;modal.close();render();return;
+ case 'goals':for(const k of tracked)x.goals[k]=+q[k];break;
+ case 'entry':{
+  const k=f.dataset.k;if(!Object.hasOwn(M,k))return;const o=M[k];let v=o.items?q.v:+q.v;
+  const details=tools.collect(f,q,x.entries.find(i=>i.id===code),warn);if(!details)return;
+  const value=care?.customValue(k,q,warn);if(value===null)return;if(value!==undefined)v=value;
+  if(o.total&&rows(x,k,q.d).some(z=>z.id!==code))return warn('d','이 날짜에 이미 기록이 있어요. 기존 기록을 수정해 주세요.');
+  if(k==='cycle'){x.cycle=+q.cycle;x.useCycles=!!q.useCycles}
+  saveEntry(x,{id:code||id(),k,d:q.d,tm:q.tm,note:q.note.trim(),v,...details});day=q.d;break}
+ case 'event':{
+  if(!Object.hasOwn(E,q.k))return;
+  if(!q.title.trim())return warn('title','일정 이름을 입력해 주세요.');
+  const repeat=!!q.repeat,until=repeat?(q.until||''):'';
+  if(until&&until<q.d)return warn('until','종료일은 시작일보다 빠를 수 없어요.');
+  const old=x.events.find(i=>i.id===code),event={id:code||id(),k:q.k,title:q.title.trim(),tm:q.tm,d:q.d,repeat,until,done:old?.done.filter(d=>d===q.d||repeat&&d>=q.d&&(!until||d<=until))||[]};
+  care?.decorate(event,q,old);
+  x.events=x.events.filter(i=>i.id!==code);x.events.push(event);
+  if(!code||q.d!==old?.d){day=q.d;if(day>current)active=3}break}
+ case 'cycle':x.cycle=+q.cycle;x.useCycles=!!q.useCycles;break;
+ }
+ done(example?'예시 기록에 반영했어요.':'이 브라우저에 저장했어요.');
+});
+function refreshDay(){
+ const d=today();
+ if(modal.open)return;
+ if(current!==d){if(day===current)day=d;current=d;render()}
+ care?.refreshBanner();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
+setInterval(refreshDay,30000);
+if(!instrument)throw new Error('Clock unavailable');
+mount(instrument,render).then(()=>{appReady=true;if(phone.connected)render()});
+window.addEventListener('storage',e=>{
+ if(e.key!==null && e.key!==storeKey+'my')return;
+ const fresh=profile();
+ if(!fresh||!Array.isArray(fresh.entries)||!Array.isArray(fresh.events)||!fresh.goals)return;
+ x=personal=fresh;
+ render();
+});
+
+}

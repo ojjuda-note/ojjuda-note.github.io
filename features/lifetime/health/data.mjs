@@ -17,23 +17,10 @@ export const M={
  workout:{name:'운동',icon:'fire',unit:'분',color:'var(--orange)',total:true,max:1440},
  water:{name:'수분',icon:'drop',unit:'mL',color:'var(--blue)',total:true,max:25000},
  weight:{name:'체중',icon:'scale',unit:'kg',color:'var(--green)',decimal:true,max:750},
- bp:{name:'혈압',icon:'pulse',unit:'mmHg',color:'var(--red)',max:400},
- sugar:{name:'혈당',icon:'drop',unit:'mg/dL',color:'var(--orange)',max:1500},
- pulse:{name:'심박수',icon:'heart',unit:'bpm',color:'var(--red)',max:350},
  cycle:{name:'생리',icon:'flower',color:'var(--pink)',items:['시작','종료','통증','기타']},
  meal:{name:'식사',icon:'fork',color:'var(--green)',items:['아침','점심','저녁','간식']},
- mood:{name:'기분',icon:'smile',color:'var(--purple)',items:['아주 좋아요','좋아요','보통이에요','지쳤어요','힘들어요']},
- symptom:{name:'증상',icon:'medical',color:'var(--red)',items:['두통','피로','복통','어지럼','기타']},
- alcohol:{name:'음주',icon:'cup',unit:'잔',color:'var(--gold)',decimal:true,max:200},
- smoking:{name:'흡연',icon:'wind',unit:'개비',color:'var(--green)',max:300},
- caffeine:{name:'카페인 음료',icon:'coffee',unit:'잔',color:'var(--orange)',decimal:true,max:100},
- checkup:{name:'검진 메모',icon:'doc',color:'var(--blue)',items:['일반검진','암검진','구강검진','기타']}
 };
 export const E={
- med:{name:'복약',icon:'pill',color:'var(--purple)'},
- hospital:{name:'병원',icon:'medical',color:'var(--blue)'},
- checkup:{name:'건강검진',icon:'doc',color:'var(--green)'},
- vaccine:{name:'예방접종',icon:'shield',color:'var(--pink)'},
  walk:{name:'운동',icon:'steps',color:'var(--orange)'},
  sleep:{name:'취침',icon:'moon',color:'var(--purple)'},
  task:{name:'기타',icon:'calendar',color:'var(--gold)'}
@@ -50,13 +37,8 @@ export function demo(d){
  [950,1250,1750,1800,900,970,1200,1050,950,1400,1500,1450,1600,1300,1100,1200,1300,1450,1700,1500,1150,1500,1800,950,1350,1450,1100,1650,1250,1400]];
  tracked.forEach((k,j)=>sets[j].forEach((v,i)=>x.entries.push({id:id(),k,v,d:shift(d,i-29),note:'',tm:['15:40','07:22','13:10','15:00'][j]})));
  const add=(k,title,tm,offset,repeat,done=[],stock=0)=>x.events.push({id:id(),k,title,tm,d:shift(d,offset),repeat,done:done.map(n=>shift(d,n)),stock});
- add('med','아침 약 복용','08:30',-2,true,[-2,-1,0],10);
  add('walk','가볍게 산책하기','17:30',0,false);
- add('hospital','치과 정기 검진','18:00',0,false);
  add('sleep','취침 준비','23:00',-1,true,[-1]);
- add('checkup','건강검진 예약','10:00',4,false);
- add('vaccine','예방접종 상담','14:00',9,false);
- add('hospital','정기 진료','16:30',-5,false,[-5]);
  return x;
 }
 export function rows(x,k,d){return x.entries.filter(i=>i.k===k&&i.d===d)}
@@ -69,7 +51,7 @@ export function amount(x,k,d){
 export function numbers(x,k,d,len){return Array.from({length:len},(_,i)=>{const dt=shift(d,i+1-len);return {d:dt,v:amount(x,k,dt)}})}
 export function avg(arr){const s=arr.filter(i=>i.v!=null);return s.length?Math.round(s.reduce((a,b)=>a+b.v,0)/s.length):null}
 export function saveEntry(x,item){
- x.entries=x.entries.filter(i=>i.id!==item.id&&!(M[item.k].total&&i.d===item.d&&i.k===item.k));
+ x.entries=x.entries.filter(i=>i.id!==item.id&&!(M[item.k]?.total&&i.d===item.d&&i.k===item.k));
  x.entries.push(item);
 }
 export function items(x,d){return x.events.filter(i=>(i.d===d||i.repeat&&i.d<=d)&&(!i.until||d<=i.until)).sort((a,b)=>a.tm.localeCompare(b.tm))}
@@ -100,14 +82,6 @@ export const tips=[
  ['heart','식사','한 끼에 콩이나 현미 더하기','통곡물, 채소, 과일, 콩류는 식이섬유를 섭취하는 데 도움이 됩니다. 평소 먹는 밥에 콩이나 현미를 조금 더해 보세요.','세계보건기구 · 건강한 식사','https://www.who.int/news-room/fact-sheets/detail/healthy-diet','var(--red)']
 ];
 
-export function stockNotes(x,dt){
- return x.events.filter(i=>i.k==='med'&&i.stock&&i.repeat&&i.d<=dt&&(!i.until||i.until>=dt)).flatMap(i=>{
-  const doses=Math.max(0,i.stock-i.done.filter(d=>d<=dt).length);
-  const gap=shift(dt,doses+Number(i.done.includes(dt)));
-  if(doses>3||(i.until&&gap>i.until))return [];
-  return [{title:i.title,doses,gap}];
- });
-}
 export function insights(x,end){
  return tracked.flatMap(k=>{
   const arr=numbers(x,k,end,7).filter(i=>i.v!=null),prev=numbers(x,k,shift(end,-7),7).filter(i=>i.v!=null);

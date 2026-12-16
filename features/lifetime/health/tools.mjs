@@ -7,7 +7,7 @@ import {
   saveEntry,
   id,
   pad,
-} from './data.mjs?v=20261216-integrations1';
+} from './data.mjs?v=20261216-active1';
 import { summarize, lengthLabel, timeInKorea, duration } from './route.mjs';
 import { analyzeRoute, formatPace, overlaps, withRun } from './activity.mjs?v=1';
 import {
@@ -19,10 +19,7 @@ import {
   previousWorkout,
   volume,
   validSet,
-  medDays,
-  medDue,
-  alarmCalendar,
-} from './journal.mjs?v=1';
+} from './fitness-stats.mjs?v=20261216-active1';
 import { Timer } from './vendor/easytimer.mjs?v=1';
 
 const symptoms = ['아랫배 통증', '허리 통증', '두통', '피로', '붓기', '기분 변화', '여드름'];
@@ -348,63 +345,6 @@ export function healthTools({
      )
      .join('')}</section>`;
   }
-  function medicationLink() {
-    return state().x.events.some((i) => i.k === 'med')
-      ? action('meds', ic('pill', 18) + '복약 기록과 알림', 'soft wide medLink')
-      : '';
-  }
-  function meds() {
-    const { x, current } = state();
-    const list = medDays(x, current),
-      events = x.events.filter((i) => i.k === 'med');
-    show(
-      '복약 기록과 알림',
-      `<div class="medSheet"><h3>지난 7일 · 오늘 포함</h3>
-   <p class="note">총 ${list.length}건 중 ${list.filter((i) => i.checked).length}건 확인 · 표시 시각은 완료를 누른 때예요.</p>
-   ${list
-     .map(({ event: i, date, checked, time }) => {
-       const late = date < current || i.tm <= nowTime();
-       return `<div class="lifeLine"><span><b>${safe(i.title)}</b><small>${shortDate(date)} · ${i.tm}${time ? ' · ' + shortDate(new Date(time + 32400000).toISOString().slice(0, 10)) + ' ' + timeInKorea(time) + ' 확인' : ''}</small></span>
-     ${action('mark:' + i.id + ':' + date, checked ? '확인 완료' : late ? '확인 전' : '예정', 'soft tiny', 'aria-pressed="' + checked + '"')}</div>`;
-     })
-     .join('')}
-   <h3>휴대폰 달력에 알림 추가</h3>
-   <p class="note">파일을 받아 달력에서 열고 저장하세요. 약 이름 없이 ‘복약 시간’과 일정만 담아요. 달력의 알림·동기화 설정이 적용되며, 이후 변경과 삭제는 달력에서도 따로 해야 해요.</p>
-   ${events.map((i) => `<div class="lifeLine"><span><b>${safe(i.title)}</b><small>${shortDate(i.d)} · ${i.tm}${i.repeat ? '부터 매일' : ''}${i.until ? ' · ' + shortDate(i.until) + '까지' : ''}</small></span>${action('alarm:' + i.id, '알림 파일', 'soft tiny')}</div>`).join('')}
-   </div>`,
-    );
-  }
-  function exportAlarm(code) {
-    const i = state().x.events.find((e) => e.id === code && e.k === 'med');
-    if (!i) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([alarmCalendar(i)], { type: 'text/calendar;charset=utf-8' }));
-    a.download = 'lifetime-reminder.ics';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-  }
-  function banner() {
-    const { x, current } = state(),
-      due = medDue(x, current, nowTime());
-    return due.length
-      ? action(
-          'meds',
-          ic('pill', 19) + '복약 일정 ' + due.length + '건 확인 전 · ' + due[0].tm + ' 〉',
-          'medBanner soft wide',
-        )
-      : '';
-  }
-  function refreshBanner() {
-    const root = document.getElementById('medNow');
-    if (!root) return;
-    const html = banner();
-    if (root.dataset.last !== html) {
-      root.innerHTML = html;
-      root.dataset.last = html;
-    }
-  }
   function refresh(f, source) {
     if (f?.dataset.form !== 'entry') return;
     const toggle = (sel, on) => {
@@ -547,12 +487,6 @@ export function healthTools({
       case 'endRest':
         startRest(0);
         break;
-      case 'meds':
-        meds();
-        break;
-      case 'alarm':
-        exportAlarm(b);
-        break;
       default:
         return false;
     }
@@ -572,10 +506,6 @@ export function healthTools({
     collect,
     handle,
     panel,
-    medicationLink,
-    meds,
-    banner,
-    refreshBanner,
     watch,
     drawRest,
     stop: () => startRest(0),

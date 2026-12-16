@@ -6,6 +6,7 @@
   document[installed] = true;
   const pages = {
     lifetime: { title: '오쭈다 수명시계', text: '내 인생을 하루로 보면 지금은 몇 시일까요?', path: 'https://ojjuda.kr/lifetime/' },
+    'lifetime-journal': { title: '오쭈다 웹 건강 일지', text: '나의 생활과 일정을 기기에서 기록해요.', path: 'https://ojjuda.kr/lifetime-journal/' },
     festival: { title: '축제일정 · 오쭈다', text: '전국 축제와 행사 일정을 지도와 캘린더에서 확인해 보세요.', path: '/world.html?game=festival' },
     restaurants: { title: '인증맛집 · 오쭈다', text: '지역과 음식 종류별로 인증맛집을 찾아보세요.', path: '/world.html?game=restaurants' },
     agit: { title: '우리 모임의 파티룸, 오쭈다 아지트', text: '우리 아지트로 놀러 와! 모임 사진도 보고, 다음에 뭐 할지 같이 정하자.', path: '/world.html?tab=hub', invite: true },
