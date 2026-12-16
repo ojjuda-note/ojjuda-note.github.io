@@ -1,0 +1,43 @@
+#outing-recent{--tone:#a0460f;--gap:clamp(6px,2vw,14px);margin:6px var(--gutter) 0;min-width:0;flex:none}
+#outing-recent[data-group=event]{--tone:#6a38ad}
+#outing-recent[data-group=date]{--tone:#ac2859}
+#outing-recent[hidden],#outing-recent [hidden]{display:none}
+.recent-bar{display:flex;align-items:center;min-height:44px}
+.recent-bar h2{font-size:16px;letter-spacing:-.045em;margin-right:auto}
+.recent-bar button{width:44px;min-height:44px;padding:0;font-size:25px;color:var(--ink)}
+.recent-bar .recent-auto{font-size:13px;font-weight:800}
+.recent-window{overflow:hidden;touch-action:pan-y pinch-zoom}
+.recent-track{display:flex;gap:var(--gap)}
+.recent-place{touch-action:pan-y pinch-zoom;display:flex;flex:0 0 calc((100% - var(--gap)*2)/3);flex-direction:column;align-items:stretch;justify-content:start;gap:5px;min-width:0;padding:0 0 6px;overflow:hidden;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.recent-place:focus-visible{outline:3px solid var(--accent-ink);outline-offset:-3px}
+.recent-art{position:relative;display:grid;place-items:center;background:var(--surface-2);background:color-mix(in srgb,var(--tone) 10%,var(--surface));height:clamp(50px,16vw,85px);overflow:hidden}
+.recent-art svg{width:28px;height:28px;stroke:var(--tone);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.recent-art img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.recent-caption{position:absolute;right:0;bottom:0;color:white;background:#181a1dcc;font-size:10px;padding:1px 4px}
+.recent-copy{min-width:0;padding:0 7px;display:flex;align-items:flex-start;flex-direction:column;gap:3px}
+.recent-stamp{display:inline-block;color:var(--ink-2);font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}
+.recent-stamp.today{font-size:10px;letter-spacing:-.02em;padding:1px 5px;border-radius:4px;background:var(--tone);color:white;line-height:1.45;font-family:Arial,sans-serif;font-weight:700}
+.recent-copy strong,.recent-copy small{display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.recent-copy strong{font-size:14px;font-weight:700;color:var(--ink)}
+.recent-copy small{font-size:12px;color:var(--ink-2);font-weight:500}
+.recent-detail .details{padding:8px 16px 16px}
+.recent-detail .photo-bar{z-index:1}
+.recent-detail .details>img{display:block;max-height:30dvh;width:100%;object-fit:contain;margin-bottom:12px}
+/* Keep the map still as the last TODAY UPDATE badge slides out. */
+@media(max-width:759px){
+  .recent-copy{min-height:59px;justify-content:center}
+  .recent-copy strong:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.28}
+}
+@media(max-width:359px){
+  .recent-copy{padding:0 4px}
+  .recent-stamp.today{letter-spacing:-.04em;padding-inline:3px}
+  .recent-copy strong{font-size:13px}
+  .recent-bar button{width:40px}
+}
+@media(min-width:760px){
+  .recent-place{flex-direction:row;align-items:center;justify-content:flex-start;padding:0;gap:0}
+  .recent-art{flex:none;width:34%;height:88px}
+  .recent-copy{padding-inline:clamp(8px,1.1vw,16px)}
+  .recent-copy strong{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.recent-auto{display:none}}

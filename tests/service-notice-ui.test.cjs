@@ -21,7 +21,7 @@ const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
 world=world.slice(0,boot)+`
  window.noticeFixture={set(value){wt.notice=value;H()},tab(value){g.tab=value;H()},open:()=>sr['notice-open'](),close:dt,tick:Ts,render:H,
  async load(value){const previous=S;S={from:()=>({select:async()=>({data:[{key:'notice',value}],error:null})})};try{return await Ls()}finally{S=previous}}};
- D.isAdmin=false;g.tab='friends';H();worldParkNotes.route();D.online=true;wt.notice=${JSON.stringify(notice)};H();
+ D.isAdmin=false;g.tab='friends';H();sr.tab({tab:'park'});D.online=true;wt.notice=${JSON.stringify(notice)};H();
  `+world.slice(world.indexOf('</script>',boot));
 const identity=`authKnown=ready=true;session={user:{id:'fixture-member'}};myIdentity={gender:'male'};myIdentityReady=true;myGender='male';updateAuth();
  document.getElementById('connection-status').hidden=true;
@@ -39,9 +39,8 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
    const file=path.join(root,url.pathname);return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort();
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  // Explicit legacy embedded fixture: privileged-route syntax prevents the new
-  // early standalone redirect, while this fake account stays non-admin.
-  await page.goto('https://fixture.test/world.html?place=park&admin=cards');
+  // Exercise the embedded Park UI through the actual tab action. Old admin links now lead to settings.
+  await page.goto('https://fixture.test/world.html');
   const iframe=page.locator('[data-park-app] iframe');await iframe.waitFor();
   const frame=await (await iframe.elementHandle()).contentFrame();await frame.waitForFunction(()=>window.OjjudaParkFull?.navigate);
   await frame.evaluate(()=>loadNoticeStateFixture());

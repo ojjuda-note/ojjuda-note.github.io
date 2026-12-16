@@ -239,7 +239,7 @@
     const today = missions(date).filter(id => !communityOnly || id !== 'recommend');
     const done = today.filter(id => isComplete(settings, id, date)).length;
     return `<details class="agit-fold" id="agit-missions">
-      <summary class="agit-row">${lineIcon('tasks')}오늘의 미션<span class="agit-value" role="progressbar" aria-label="미션 완료" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료">${done} / ${today.length}</span></summary>
+      <summary class="agit-row">${lineIcon('tasks')}오늘의 미션${!done && /^\d{4}-\d{2}-\d{2}$/.test(date) ? badge('missions',date,'TODAY') : ''}<span class="agit-value" role="progressbar" aria-label="미션 완료" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료">${done} / ${today.length}</span></summary>
       <div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
@@ -366,7 +366,50 @@
     }
     return '';
   }
-  const api = {recentGames, personalPicks, kstDate, missions, visitTarget, quizMode, recommended, themeFor, safeState, mergeProgress, visitStreak, isComplete, complete, stamp, trivia, chosung, initials, baseballAnswer, appendBaseballDigit, baseballResultMarkup, guessBaseball, markup, puzzleMarkup};
+  // Show one label per actual release, day or qualifying competition.
+  const seen = new Map();
+  function badge(id, rev, label, read = false) {
+    const key = 'ojjuda:agit:seen:' + id;
+    if (read) {
+      seen.set(id, rev);
+      try { root.localStorage.setItem(key, rev); } catch {}
+      return '';
+    }
+    if (seen.get(id) === rev) return '';
+    try { if (root.localStorage.getItem(key) === rev) return ''; } catch {}
+    return '<small class="agit-mark agit-mark-'+id+'" data-agit-mark="'+id+'" data-revision="'+rev+'">'+label+'</small>';
+  }
+  function menuMark(id, selected, today = kstDate()) {
+    if (id !== 'together' && id !== 'arcade') return '';
+    const release = id === 'together' ? '2026-12-16' : '2026-12-15';
+    const age = dayNumber(today) - dayNumber(release);
+    if (!(age >= 0 && age < 7)) return '';
+    return badge(id, release, id === 'together' ? 'NEW' : 'UPDATE', selected);
+  }
+  function competitionMark(card, data) {
+    const fold = card.closest?.('#agit-competition');
+    const row = fold?.querySelector('summary');
+    if (!row) return;
+    row.querySelector('.agit-mark')?.remove();
+    if (data.players >= 10 && /^\d{4}-\d{2}-\d{2}$/.test(data.week))
+      row.querySelector('.agit-value')?.insertAdjacentHTML('beforebegin', badge('competition',data.week,'HOT',fold.open));
+  }
+  function dismissMark(node) {
+    const mark = node?.querySelector?.('[data-agit-mark]');
+    if (!mark) return;
+    const {agitMark,revision} = mark.dataset;
+    badge(agitMark, revision, '', true);
+    root.document.querySelectorAll('[data-agit-mark]').forEach(el => {
+      if (el.dataset.agitMark === agitMark && el.dataset.revision === revision) el.remove();
+    });
+  }
+  root.document?.addEventListener?.('toggle', e => {
+    if (e.target.open && ['agit-missions','agit-competition'].includes(e.target.id)) dismissMark(e.target);
+  }, true);
+  root.document?.addEventListener?.('click', e => {
+    dismissMark(e.target.closest?.('.agit-together-link,[data-tab="arcade"]'));
+  }, true);
+  const api = {menuMark, competitionMark, recentGames, personalPicks, kstDate, missions, visitTarget, quizMode, recommended, themeFor, safeState, mergeProgress, visitStreak, isComplete, complete, stamp, trivia, chosung, initials, baseballAnswer, appendBaseballDigit, baseballResultMarkup, guessBaseball, markup, puzzleMarkup};
   root.OjjudaAgitHub = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -173,6 +173,60 @@
       actions.before(fragment);
     }
   }
+  function detailsFor(p,line,mapped,onMap){
+    const body=el('div',null,'details');
+    for(const s of new Set([p.venue,p.address,p.summary,p.priceNote,p.scheduleNote,p.bookingNote,p.accessNote||p.driveAccessNote,p.parkingNote||p.driveParkingNote])){
+      if(s&&s!==line)body.append(el('p',s));
+    }
+    addGallery(body,p);
+    const actions=el('div',null,'actions');
+    if(map&&mapped){
+      const focus=el('button','지도에서 보기');focus.onclick=onMap;actions.append(focus);
+    }
+    const destination=mapped&&mapLinks.routeUrl([p]);
+    if(destination)link(actions,'길찾기',destination);
+    else if(!p.address&&p.venue)link(actions,'장소 검색',mapLinks.mapSearchUrl({name:[p.region,p.city,p.venue].filter(Boolean).join(' ')}));
+    else link(actions,'주소로 검색',mapLinks.mapSearchUrl(p));
+    link(actions,'출처',p.sourceUrl);
+    body.append(actions);return body;
+  }
+  // Open details without mounting all preceding result pages or disturbing search order.
+  let recentMarker;
+  function showRecent(p){
+    const dialog=el('dialog',null,'outing-gallery recent-detail');
+    const label=p.name;
+    dialog.setAttribute('aria-label',label);
+    dialog.dataset.worldSwipe='off';
+    const bar=el('div',null,'photo-bar'),close=el('button','닫기');
+    close.autofocus=true;
+    close.onclick=()=>dialog.close();
+    bar.append(el('strong',label),close);
+    const body=detailsFor(p,'',model.hasCoordinates(p),()=>{
+      dialog.close();
+      map.setView([p.lat,p.lng],Math.max(15,map.getZoom()),{animate:false});
+      if(recentMarker)pins.removeLayer(recentMarker);
+      const existing=$('place-'+rows.findIndex(row=>row.p===p))?.marker;
+      if(existing)existing.openTooltip();
+      else{
+        const icon=L.divIcon({className:'pin '+kind,html:'•',iconSize:[30,30]});
+        recentMarker=L.marker([p.lat,p.lng],{icon,title:label,alt:label})
+          .bindTooltip(el('span',label)).on('click',()=>showRecent(p)).addTo(pins);
+        recentMarker.openTooltip();
+      }
+      $('map').scrollIntoView({block:'nearest'});
+    });
+    const area=[p.region,p.city,p.driveName,p.start&&p.end?p.start+' ~ '+p.end:p.menu.slice(0,3).join(' · ')].filter(Boolean).join(' · ');
+    if(area)body.prepend(el('p',area));
+    const photo=p.photos?.[0];
+    if(photo)body.prepend(makePhoto(photo,true,img=>img.remove()));
+    dialog.append(bar,body);
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);dialog.showModal();
+  }
+  function updateRecent(){
+    window.OjjudaRecentOutings?.update({kind,rows,show:showRecent,makePhoto,
+      attach:p=>discovery.attachPhotos(p,catalog.photos),reload:render});
+  }
   function addCard({p,kind,km},i){
     const mapped=model.hasCoordinates(p);
     const card=el('details',null,kind);
@@ -192,21 +246,7 @@
       if(active&&active!==card)active.open=false;
       active=card;
       if(!card.querySelector('.actions')){
-        const body=el('div',null,'details');
-        for(const s of new Set([p.venue,p.address,p.summary,p.priceNote,p.scheduleNote,p.bookingNote,p.accessNote||p.driveAccessNote,p.parkingNote||p.driveParkingNote])){
-          if(s&&s!==line)body.append(el('p',s));
-        }
-        addGallery(body,p);
-        const actions=el('div',null,'actions');
-        if(map&&mapped){
-          const focus=el('button','지도에서 보기');focus.onclick=()=>select(i,false);actions.append(focus);
-        }
-        const destination=mapped&&mapLinks.routeUrl([p]);
-        if(destination)link(actions,'길찾기',destination);
-        else if(!p.address&&p.venue)link(actions,'장소 검색',mapLinks.mapSearchUrl({name:[p.region,p.city,p.venue].filter(Boolean).join(' ')}));
-        else link(actions,'주소로 검색',mapLinks.mapSearchUrl(p));
-        link(actions,'출처',p.sourceUrl);
-        body.append(actions);card.append(body);
+        card.append(detailsFor(p,line,mapped,()=>select(i,false)));
       }
     });
     $('cards').append(card);
@@ -226,8 +266,8 @@
   function render(){
     if(!catalog)return;
     rows=discovery.search(catalog.index,{kind,region:$('region').value,q:$('q').value,date:$('when').value,point:me,bounds});
-    limit=pageSize;active=null;$('cards').replaceChildren();pins?.clearLayers();
-    page(0);
+    limit=pageSize;active=null;recentMarker=null;$('cards').replaceChildren();pins?.clearLayers();
+    page(0);updateRecent();
     if(!rows.length)$('cards').append(el('p',catalog.index.length?'조건에 맞는 곳이 없어요. 날짜나 지역을 바꿔 보세요.':'장소를 불러오지 못했어요. 새로고침을 눌러 주세요.','empty'));
     if(map&&!bounds){
       const points=rows.slice(0,me?6:limit).filter(({p})=>model.hasCoordinates(p)).map(({p})=>[p.lat,p.lng]);
@@ -305,10 +345,11 @@
       const photos=read('/features/doori/catalog-photos.json').catch(()=>null);
       const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,read);
       const region=$('region').value;
-      catalog=result;
+      catalog=result;window.OjjudaRecentOutings?.reset();
+      window.dispatchEvent(new CustomEvent('ojjuda:outing-catalog',{detail:result.index}));
       photos.then(data=>{
         if(!data?.albums||catalog!==result)return;
-        result.photos=data;
+        result.photos=data;updateRecent();
         for(let i=0;i<Math.min(limit,rows.length);i++)showCatalogPhotos($('place-'+i),rows[i].p);
       });
       $('region').length=1;

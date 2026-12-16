@@ -7,9 +7,23 @@
   const day = () => Math.floor((Date.now()+32400000)/86400000);
   const choice = host.querySelector('select'), done = host.querySelector('button'), status = host.querySelector('output');
   goals.forEach((label,i)=>choice.add(new Option(label,i)));
+  // Rotate categories before advancing to the next tip in each one.
+  // Neither the birthday nor the saved conditions select these public tips.
+  const library = document.getElementById('health-tips');
+  const topics = library?.querySelectorAll('.tip-library section');
+  function showTip(dayNumber) {
+    if (!topics?.length) return;
+    const section = topics[dayNumber % topics.length];
+    const items = section.querySelectorAll('li');
+    if (!items.length) return;
+    const index = Math.floor(dayNumber / topics.length) % items.length;
+    library.querySelector('#tip-topic').textContent = ' · ' + section.querySelector('h3').textContent;
+    library.querySelector('#tip-text').textContent = items[index].textContent;
+  }
   let today, state;
   function render(save=false) {
     today = day();
+    showTip(today);
     if (!save) {
       try { state = JSON.parse(localStorage.getItem(key)); } catch { state = null; }
       if (!state || typeof state !== 'object' || Array.isArray(state)) state = {};

@@ -67,3 +67,10 @@
 .word-action{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-2);font-size:13px;font-weight:650}
 .word-empty{padding:22px 4px;color:var(--ink-2);font-size:14px}
 @media(max-width:340px){.word-filters{grid-template-columns:minmax(0,1fr)}}
+
+.outing-review{overflow-wrap:anywhere}
+.outing-review article{padding:16px 0;border-block-start:1px solid #8886}
+.outing-review article img{display:block;max-width:100%;max-height:380px;object-fit:contain}
+.outing-review :is(button,select,input){min-height:44px;padding:6px 10px;margin:4px 5px 4px 0;max-width:100%}
+.outing-review input{width:112px}
+.outing-review article p{white-space:pre-wrap}

@@ -372,14 +372,21 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
   .agit-hub .agit-entry-top{margin-bottom:3px}
 }
 
-/* The home notice opens in full on tap. Keep its text still while reading. */
+/* Use the original one-line ticker, including its reduced-motion fallback. */
+.agit-mark{display:inline-block;flex:none;border-radius:5px;padding:2px 5px;line-height:1.15;font-size:10px;letter-spacing:0;font-weight:750;background:#21634e;color:white;pointer-events:none}
+.agit-mark-competition{background:#b13335}
+.agit-mark-arcade{background:#6743a6}
+.agit-mark-together{background:#aa304d}
+:is(.navbtn,.bottomnav > *)[data-tab]:has(.agit-mark){position:relative}
+.bottomnav [data-tab] .agit-mark{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:9px;padding:1px 4px}
+.navbtn .agit-mark{margin-left:auto}
+@media(max-width:360px){.agit-actions .agit-row:has(.agit-mark){gap:6px}}
+
 .main:has(#agit-hub-view) > .notice-tk {
   min-height:44px;margin:0 0 8px;padding:0 4px;border:0;background:transparent;
   color:var(--ink-2);font-size:13px;
 }
-.main:has(#agit-hub-view) > .notice-tk .nb-flow{animation:none;display:block;width:auto;will-change:auto}
-.main:has(#agit-hub-view) > .notice-tk :is(.nb-season,.nb-divider,.nb-ico,.nb-copy){display:none}
-.main:has(#agit-hub-view) > .notice-tk .nb-text{min-width:0;max-width:100%;padding:0;overflow:hidden;text-overflow:ellipsis}
+.main:has(#agit-hub-view) > .notice-tk :is(.nb-season,.nb-divider,.nb-ico){display:none}
 .main:has(#agit-hub-view) > .notice-tk::before{content:"공지";font-weight:700;color:var(--accent-ink)}
 .main:has(#agit-hub-view) > .notice-tk::after{content:"›";font-size:19px}
 
