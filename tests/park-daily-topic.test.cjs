@@ -40,7 +40,8 @@ test('same-day news includes source and opens a blank card without filling its p
   const { w, requests, get, source, question } = await setup(t);
   assert.equal(question.textContent, article.question);
   assert.equal(source.href, article.url);
-  assert.match(source.textContent, /부산 김장 나눔 · 연합뉴스 12월 16일/);
+  assert.equal(source.textContent, '부산 김장 나눔 · 연합뉴스 ↗');
+  assert.match(source.getAttribute('aria-label'), /부산 김장 나눔 · 연합뉴스 12월 16일/);
   assert.equal(source.rel, 'noopener noreferrer');
   w.dispatchEvent(new w.Event('pageshow'));
   assert.equal(requests.length, 1);

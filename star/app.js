@@ -14,7 +14,7 @@ import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js?v=20261216-sky1';
+import {groundBanners} from './ground-banners.js?v=20261216-sky1-weather1';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
@@ -645,6 +645,7 @@ function setLocationBusy(pending){
 function applyPlace(site,manual){
  if(loc.live&&!site.live)$('nightWeather')?.close();
  Object.assign(loc,{height:0},site);
+ refreshForecast?.();
  $('place').textContent=loc.live?'현재 위치':'서울 기준';
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
  lunarRise=null;
@@ -727,26 +728,37 @@ function suspendMap(){
  for(const layer of [chart,$('space'),$('meteors')]){layer.width=1;layer.height=1;}
 }
 
-let firstMapVisit=true,lastMapSearch='';
+let firstMapVisit=true,lastMapSearch='',refreshForecast;
 export async function showMap(params,signal){
  if(!initialized||signal.aborted)return;
  mapActive=true;
  resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
- if(weatherButton)weatherButton.onclick=async()=>{
+ const preview=$('skyForecast');
+ const weatherModule=()=>import('./night-weather.js?v=20261216-map1');
+ if(preview){
+  refreshForecast=null;
+  $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
+  weatherModule().then(({mountForecast})=>{
+   if(!signal.aborted)refreshForecast=mountForecast(preview,loc,signal);
+  }).catch(()=>{if(!signal.aborted)preview.textContent='날씨 다시 보기 ›'});
+ }
+ const openWeather=async followMap=>{
   const dialog=$('nightWeather'),content=$('nightContent');
   content.textContent='날씨를 준비하고 있어요.';
   dialog.showModal();
   dialog.scrollTop=0;
   try{
-   const {showWeather}=await import('./night-weather.js?v=20261216-night2');
-   if(dialog.open&&!signal.aborted)showWeather(dialog,content,loc);
+   const {showWeather}=await weatherModule();
+   if(dialog.open&&!signal.aborted)showWeather(dialog,content,loc,followMap);
   }catch{
    content.textContent='날씨 화면을 열 수 없어요. 연결을 확인하고 페이지를 새로고침해 주세요.';
   }
  };
+ if(preview)preview.onclick=()=>openWeather(true);
  if(weatherButton){
+  weatherButton.onclick=()=>openWeather(false);
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }

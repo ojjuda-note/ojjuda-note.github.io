@@ -130,3 +130,43 @@ test('the midnight refresh removes yesterday’s badge without removing a recent
   assert.equal(w.document.querySelectorAll('.recent-place').length,3);
   assert.equal(w.document.querySelectorAll('.recent-stamp').length,0);
 });
+
+test('all interleaves categories, keeps identical IDs separate and opens the matching detail',async t=>{
+  const calls=[];
+  const w=browser(t,async url=>{
+    calls.push(url);
+    const dayOffset=url.includes('date-guide')?1:0;
+    return {ok:true,text:async()=>ledger({[now/1000-dayOffset]:['shared','extra']})};
+  });
+  const d=w.document,rail=w.OjjudaRecentOutings;
+  const list=['food','food','event','date'].map((kind,i)=>({kind,p:{name:'항목'+i,sourceId:i===1?'extra':'shared'}}));
+  let picked;
+  const args={...makeRows(),kind:'all',rows:list,show:(p,kind)=>picked=[p.name,kind]};
+  await rail.update(args);
+  const cards=()=>Array.from(d.querySelectorAll('.recent-place'),el=>el.dataset.kind);
+  assert.deepEqual(cards(),['food','event','date']);
+  assert.equal(d.querySelectorAll('.today').length,2);
+  assert.equal(d.querySelector('.recent-place:last-child small').textContent,'데이트');
+  d.querySelector('.recent-place:last-child').click();
+  assert.deepEqual(picked,['항목3','date']);
+  d.querySelector('[aria-label="다음 장소"]').click();
+  assert.deepEqual(cards(),['event','date','food']);
+  await rail.update({...args,kind:'food',rows:list.slice(0,2)});
+  await rail.update(args);
+  assert.equal(calls.length,3);
+  assert.deepEqual(cards(),['food','event','date']);
+});
+
+test('all fills gaps after a failed ledger and never fetches a filtered-out category',async t=>{
+  let calls=0;
+  const w=browser(t,async url=>{
+    calls++;
+    if(url.includes('festival'))throw Error('offline');
+    return reply();
+  });
+  const list=rows('a','b','c','d').map((item,i)=>({...item,kind:i?'food':'event'}));
+  await w.OjjudaRecentOutings.update({...makeRows(),rows:list,kind:'all'});
+  assert.equal(calls,2);
+  assert.equal(w.document.querySelectorAll('.recent-place').length,3);
+  assert.equal(w.document.querySelector('.recent-place strong').textContent,'장소 b');
+});

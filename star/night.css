@@ -56,3 +56,19 @@
  .journal-grid {grid-template-columns:minmax(0,1fr);gap:24px}
  .journal-stories {grid-row:1}
 }
+
+#skyForecast:not([hidden]){
+ position:absolute;transform:translateX(-50%);height:44px;display:flex;
+ align-items:center;justify-content:center;gap:clamp(8px,3vw,18px);padding:0 10px;
+ border:1px solid #33485f;border-radius:13px;background:#101c2c;color:#e2eefb;
+ font:550 13px/1.3 system-ui;pointer-events:auto;cursor:pointer;white-space:nowrap;
+}
+#skyForecast strong{font-size:20px;letter-spacing:-.03em;color:#a4e6ff}
+#skyForecast .sky-metric{color:#c1d5ee;font-size:12px}
+#skyForecast .sky-more{color:#a4e6ff;font-size:20px}
+#skyForecast:focus-visible{outline:2px solid #9de6ff;outline-offset:-3px}
+.sky-app.quiet #skyForecast{visibility:hidden}
+@media(max-width:350px){#skyForecast:not([hidden]){gap:7px;font-size:12px}}
+@media(min-width:600px){#weatherOpen[data-brief]::after{content:attr(data-brief);font-size:12px;margin-left:6px}}
+/* The two rows must follow the horizon together during a resize or tilt. */
+#skyForecast:not([hidden]) + .ground-links{transition:none}

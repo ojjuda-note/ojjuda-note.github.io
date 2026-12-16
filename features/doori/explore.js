@@ -192,7 +192,7 @@
   }
   // Open details without mounting all preceding result pages or disturbing search order.
   let recentMarker;
-  function showRecent(p){
+  function showRecent(p,category=kind){
     const dialog=el('dialog',null,'outing-gallery recent-detail');
     const label=p.name;
     dialog.setAttribute('aria-label',label);
@@ -208,9 +208,9 @@
       const existing=$('place-'+rows.findIndex(row=>row.p===p))?.marker;
       if(existing)existing.openTooltip();
       else{
-        const icon=L.divIcon({className:'pin '+kind,html:'•',iconSize:[30,30]});
+        const icon=L.divIcon({className:'pin '+category,html:'•',iconSize:[30,30]});
         recentMarker=L.marker([p.lat,p.lng],{icon,title:label,alt:label})
-          .bindTooltip(el('span',label)).on('click',()=>showRecent(p)).addTo(pins);
+          .bindTooltip(el('span',label)).on('click',()=>showRecent(p,category)).addTo(pins);
         recentMarker.openTooltip();
       }
       $('map').scrollIntoView({block:'nearest'});
