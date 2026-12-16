@@ -148,14 +148,18 @@ public class PairPortraitTest {
     }
 
     @Test public void limitedTonedSkinMatchesNativeSaveAcrossOrientations()throws Exception{
-        for(int tag=1;tag<=8;tag++)checkSkinOrigin(tag,true);
+        for(int tag=1;tag<=8;tag++)checkSkinOrigin(tag,true,false);
     }
 
     private void checkSkinOrigin(int tag)throws Exception{
-        checkSkinOrigin(tag,false);
+        checkSkinOrigin(tag,false,false);
     }
 
-    private void checkSkinOrigin(int tag,boolean tone)throws Exception{
+    @Test public void broadLightAcrossBothFacesDoesNotRequireSeparateTiles()throws Exception{
+        for(int tag:new int[]{1,7})checkSkinOrigin(tag,true,true);
+    }
+
+    private void checkSkinOrigin(int tag,boolean tone,boolean sharedLight)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/skin-origin");
         Bitmap raw=Bitmap.createBitmap(1080,1680,Bitmap.Config.ARGB_8888);
@@ -182,7 +186,8 @@ public class PairPortraitTest {
         }
         float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
         AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
-        ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,curve,null,null,
+        Portrait[] lights=sharedLight?new Portrait[]{new Portrait(.5f,.26f,.36f,.64f,false)}:null;
+        ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,curve,lights,sharedLight?new float[]{.18f}:null,
                 new ReviewGeometry(null,null,null,pair),tone?.5f:0);
         ReviewEdits edit=ReviewEdits.find(context,uri);
         Bitmap before=edit.preview();
@@ -190,6 +195,10 @@ public class PairPortraitTest {
         long budget=32L<<20;
         assertFalse(edit.canPreviewSkinDirectly(823,1280,24L<<20));
         assertFalse(edit.canPreviewSkinDirectly(820,1280,32L<<20));
+        if(sharedLight){
+            assertFalse(edit.needsRegionPreview(823,1280,budget));
+            assertFalse(edit.needsNativePreview(823,1280,budget));
+        }
         Bitmap shown=edit.sourcePreview(before,budget);
         try{
             assertNotNull(shown);

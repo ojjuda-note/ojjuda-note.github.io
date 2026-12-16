@@ -652,18 +652,17 @@ final class ReviewEdits {
                     +Math.max(24L<<20,peak+(14L<<20));
     }
 
-    // Some decoders reject a valid JPEG subset or return transparent
-    // pixels. For a small SDR pair, keep one sensor bitmap and borrow only
-    // bounded crops from it instead of rotating and editing the entire photo.
-    private Bitmap sensorPreview(Bitmap upright,RegionPlan plan,byte[] data,long available,boolean direct){
+    // A null plan renders the small SDR pair directly. Otherwise borrow
+    // bounded crops when a region decoder rejected the same JPEG.
+    private Bitmap sensorPreview(Bitmap upright,RegionPlan plan,byte[] data,long available){
         long pixels=(long)pairWidth*pairHeight;
-        // Retain the existing region budget check. Also account for the
-        // sensor, JPEG buffers, output, two-read workspace and filter strips.
+        // Direct replay and regional replay have separate admission checks.
+        // Both must fit the sensor and scratch space before decoding.
         if(geometry.body!=null||pixels>4_000_000L
                 ||available<=pixels*4+2L*data.length+(14L<<20))return null;
         BitmapFactory.Options options=new BitmapFactory.Options();
         options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-        options.inMutable=direct;
+        options.inMutable=plan==null;
         Bitmap sensor=BitmapFactory.decodeByteArray(data,0,data.length,options);
         if(sensor==null)return null;
         try{
@@ -672,7 +671,8 @@ final class ReviewEdits {
                     ||sensor.getConfig()!=Bitmap.Config.ARGB_8888||sensor.hasAlpha()
                     ||sensor.getColorSpace()==null||!sensor.getColorSpace().isSrgb()
                     ||android.os.Build.VERSION.SDK_INT>=34&&sensor.hasGainmap())return null;
-            if(direct&&sensor.isMutable()){
+            if(plan==null){
+                if(!sensor.isMutable())return null;
                 // Match the save order before rotating. Tone and denoising
                 // reuse the sensor and only need narrow scratch strips.
                 ShadowChroma.apply(sensor,halfNoise);
@@ -686,6 +686,14 @@ final class ReviewEdits {
 
     Bitmap sourcePreview(Bitmap upright,long available)throws IOException{
         int w=upright.getWidth(),h=upright.getHeight();
+        // A broad light can span both faces and exceed the tile limit.
+        // The single-sensor path edits the entire display once, so it
+        // does not depend on a valid partition into independent tiles.
+        if(canPreviewSkinDirectly(w,h,available)){
+            byte[] data=jpeg();
+            if(new JpegSource(data).auxiliaryImage)return null;
+            return sensorPreview(upright,null,data,available);
+        }
         RegionPlan plan=regionPlan(w,h,available);
         boolean full=needsNativePreview(w,h,available);
         if(plan==null&&!full)return null;
@@ -694,10 +702,9 @@ final class ReviewEdits {
         byte[] data=jpeg();
         if((plan!=null||geometry.finishPair==null)&&new JpegSource(data).auxiliaryImage)return null;
         if(plan!=null){
-            if(canPreviewSkinDirectly(w,h,available))return sensorPreview(upright,plan,data,available,true);
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;
-            if(!full)return sensorPreview(upright,plan,data,available,false);
+            if(!full)return sensorPreview(upright,plan,data,available);
         }
         return full?nativePreview(upright,data):null;
     }
