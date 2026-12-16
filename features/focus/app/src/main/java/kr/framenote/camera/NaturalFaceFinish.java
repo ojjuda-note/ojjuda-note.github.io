@@ -561,6 +561,9 @@ final class NaturalFaceFinish {
     private static float feature(float x,float y,PointF[] path,boolean closed,float size){
         if(path.length==0)return 0;
         float width=path.length==1?.060f:.045f;
+        // A single eye landmark lacks a contour. Aim for a three-pixel radius
+        // on small faces without exceeding 8% of the face width.
+        if(path.length==1&&closed)width=clamp(3f/size,.060f,.080f);
         float d=distance(x,y,path,closed&&path.length>=5)/size;
         return (1-fade(width*.25f,width*1.65f,d))*(path.length<3?.67f:1);
     }
@@ -692,6 +695,9 @@ final class NaturalFaceFinish {
     private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit,PortraitComplexion.Overlap overlap,float amount){
         int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
         if(w<2*far+1||h<2*far+1)return false;
+        // A small eye can span only a few pixels. Keep the central sample
+        // instead of averaging it away before the strength slider is applied.
+        float centerWeight=1-fade(32,64,size);
         final int strip=32, halo=PortraitFinishGuard.HALO;
         int[] src=new int[w*(strip+2*(far+halo))],dst=new int[w*strip],previous=new int[w*(far+halo)];
         byte[] shifts=new byte[w*(strip+2*halo)],limited=new byte[w*(strip+2*(halo-1))];
@@ -708,11 +714,12 @@ final class NaturalFaceFinish {
             java.util.Arrays.fill(shifts,(byte)0);
             boolean proposed=false;
             for(int j=-above;j<rows+below;j++){
-                float fy=(y+j)*(gh-1f)/h;int iy=(int)fy;fy-=iy;
+                // Use the same pixel centers as the face and overlap tests.
+                float fy=(y+j+.5f)*(gh-1f)/h;int iy=(int)fy;fy-=iy;
                 int y0=iy*gw,y1=(iy+1)*gw;
                 if(top+y+j+.5f<bounds.top||top+y+j+.5f>=bounds.bottom)continue;
                 for(int x=Math.max(far,(int)Math.ceil(bounds.left-left-.5f));x<w-far&&left+x+.5f<bounds.right;x++){
-                    float fx=x*(gw-1f)/w;int ix=(int)fx;fx-=ix;
+                    float fx=(x+.5f)*(gw-1f)/w;int ix=(int)fx;fx-=ix;
                     float a=mask[y0+ix]+fx*(mask[y0+ix+1]-mask[y0+ix]);
                     float b=mask[y1+ix]+fx*(mask[y1+ix+1]-mask[y1+ix]);
                     float strength=a+fy*(b-a);
@@ -744,6 +751,7 @@ final class NaturalFaceFinish {
                         lift*=skin;
                     }
                     float local=(inner-outer)*strength;
+                    if(strength>0)local+=(lum-inner)*strength*centerWeight;
                     if(strength<0){
                         // Bound the softer cheek texture to mid-amplitude detail; retain pores,
                         // hard freckles and strong edges such as eyeglasses and facial hair.

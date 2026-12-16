@@ -13,6 +13,35 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void galleryMirrorKeepsSmallEyeChangesSymmetric(){
+        for(int size:new int[]{24,36,48,64,96,144}){
+            Bitmap image=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
+            try{
+                RectF b=new RectF(96-size/2,96-size/2,96+size/2,96+size/2);
+                NaturalFaceFinish.Features face=new NaturalFaceFinish.Features(b,null,
+                        new PointF[]{new PointF(96-size*.23f,96-size*.12f)},
+                        new PointF[]{new PointF(96+size*.23f,96-size*.12f)},null,null,null,null,0,0,0);
+                image.eraseColor(0xff988374);
+                assertFalse(NaturalFaceFinish.apply(image,face));
+                for(int y=0;y<192;y++)for(int x=0;x<192;x++){
+                    int v=(int)Math.round(12*Math.cos((x-95.5)*.91)+7*Math.sin(.75*y));
+                    image.setPixel(x,y,0xff988374+v*0x010101);
+                }
+                Bitmap before=image.copy(Bitmap.Config.ARGB_8888,false);
+                try{
+                    assertTrue("detail "+size,NaturalFaceFinish.apply(image,face));
+                    for(int y=0;y<192;y++)for(int x=0;x<96;x++){
+                        int c=image.getPixel(x,y);
+                        assertEquals("mirror "+size,c,image.getPixel(191-x,y));
+                        int delta=Math.abs((c&255)-(before.getPixel(x,y)&255));
+                        assertTrue(delta<=2);
+                        if(!b.contains(x+.5f,y+.5f))assertEquals(0,delta);
+                    }
+                }finally{before.recycle();}
+            }finally{image.recycle();}
+        }
+    }
+
     @Test public void gallerySmallPairSurvivesSavedJpegAndComparison()throws Exception{
         Bitmap raw=Bitmap.createBitmap(2049,4096,Bitmap.Config.ARGB_8888);
         raw.eraseColor(0xffaa806b);
@@ -20,7 +49,7 @@ public class PairPortraitTest {
         Paint paint=new Paint();paint.setColor(0xff875d48);
         for(int y=900;y<1150;y+=6)canvas.drawRect(900,y,1150,y+3,paint);
         byte[] jpeg=encode(raw);raw.recycle();
-        for(int edge:new int[]{3072,4096}){
+        for(int strength:new int[]{128,255})for(int edge:new int[]{3072,4096}){
             Bitmap source=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(jpeg)),edge);
             Bitmap light=source.copy(Bitmap.Config.ARGB_8888,true);
             Bitmap edit=source.copy(Bitmap.Config.ARGB_8888,true);
@@ -33,9 +62,9 @@ public class PairPortraitTest {
                         bounds.right/edit.getWidth(),bounds.bottom/edge),.96f));
             }
             try{
-                StudioAuto.applyFaceLight(light,faces,255,0,0,new Photo.CaptureSubjects(false,2,0),crop->Collections.emptyList());
+                StudioAuto.applyFaceLight(light,faces,strength,0,0,new Photo.CaptureSubjects(false,2,0),crop->Collections.emptyList());
                 int[] scans={0};
-                StudioAuto.applyFaceLight(edit,faces,255,0,0,new Photo.CaptureSubjects(false,2,0),crop->{
+                StudioAuto.applyFaceLight(edit,faces,strength,0,0,new Photo.CaptureSubjects(false,2,0),crop->{
                     scans[0]++;
                     float unit=440f/(64*1.4f),cx=48*.74f*unit;
                     RectF b=new RectF(cx-24*unit,220-32*unit,cx+24*unit,220+32*unit);
