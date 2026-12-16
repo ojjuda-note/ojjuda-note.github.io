@@ -485,12 +485,34 @@ final class NaturalFaceFinish {
             return false;
         }
         // A missing or ambiguous partner keeps the existing lighting-only path.
-        for(Features f:measured)if(f==null||!f.hasMeasurements()||!usablePose(f))return false;
+        PortraitComplexion.Overlap[] exclusions=new PortraitComplexion.Overlap[2];
+        for(int i=0;i<2;i++){
+            Features f=measured[i];
+            exclusions[i]=PortraitComplexion.Overlap.between(boxes,i);
+            if(f==null||!usablePose(f)||!hasVisibleDetail(f,exclusions[i],image))return false;
+        }
         StudioEffects.check();
         boolean changed=false;
-        for(int i=0;i<2;i++)
-            changed|=apply(image,measured[i],AUTO,PortraitComplexion.Overlap.between(boxes,i),amount);
+        for(int i=0;i<2;i++)changed|=apply(image,measured[i],AUTO,exclusions[i],amount);
         return changed;
+    }
+
+    // A point in crop padding or inside the partner's box cannot authorize
+    // a two-person finish. Check both people before writing to either one.
+    private static boolean hasVisibleDetail(Features face,PortraitComplexion.Overlap overlap,Bitmap image){
+        RectF area=new RectF(face.bounds);
+        if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
+        if(visiblePoint(face.leftCheek,area,overlap)||visiblePoint(face.rightCheek,area,overlap))return true;
+        for(PointF[] line:new PointF[][]{face.leftEye,face.rightEye,face.nose,face.lips,face.outline}){
+            if(line==face.outline&&line.length<12)continue;
+            int count=0;
+            for(PointF p:line)if(visiblePoint(p,area,overlap)&&++count==Math.min(2,line.length))return true;
+        }
+        return false;
+    }
+
+    private static boolean visiblePoint(PointF p,RectF area,PortraitComplexion.Overlap overlap){
+        return inside(p,area)&&(overlap==null||overlap.weight(p.x,p.y)>0);
     }
 
     private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details,List<Features> group)throws Exception{

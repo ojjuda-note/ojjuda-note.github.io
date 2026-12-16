@@ -13,6 +13,60 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    private static boolean galleryArcs(Bitmap edit,PointF[] arc,int dx,int dy){
+        RectF[] boxes={new RectF(0,16,80,112),new RectF(64,16,144,112)};
+        int[] scan={0};
+        return NaturalFaceFinish.galleryDetails(edit,boxes,.5f,new Photo.CaptureSubjects(false,2,0),crop->{
+            int i=scan[0]++;
+            PointF[] eye=i==0?arc:ring(97+dx,56+dy,8,5);
+            NaturalFaceFinish.Features face=new NaturalFaceFinish.Features(boxes[i],null,eye,null,null,null,null,null,0,0,0);
+            Matrix local=new Matrix();
+            local.setTranslate(80*.24f-boxes[i].left,96*.20f-16);
+            local.postScale(440f/(96*1.4f),440f/(96*1.4f));
+            return Collections.singletonList(face.map(local));
+        });
+    }
+
+    @Test public void borderGalleryRequiresTwoVisibleMeasurements(){
+        Bitmap original=stripeChart();
+        try{
+            for(PointF[] arc:new PointF[][]{ring(-4,56,2,5),ring(72,56,5,5)}){
+                Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    assertFalse(galleryArcs(edit,arc,0,0));
+                    assertTrue(original.sameAs(edit));
+                }finally{edit.recycle();}
+            }
+        }finally{original.recycle();}
+    }
+
+    @Test public void borderGalleryComparesEveryJpegBlockOffset()throws Exception{
+        Bitmap raw=stripeChart();
+        Bitmap original=AiPhotoFiles.preview(encode(raw));raw.recycle();
+        Bitmap control=AiPhotoFiles.preview(StudioEffects.jpeg(original,true));
+        try{
+            for(int dx=0;dx<8;dx++)for(int dy=0;dy<8;dy++){
+                Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    String at=dx+","+dy;
+                    assertTrue(at,galleryArcs(edit,ring(10.5f+dx,56+dy,17.625f,5),dx,dy));
+                    Bitmap saved=AiPhotoFiles.preview(StudioEffects.jpeg(edit,true));
+                    try{
+                        int a=0,b=0;
+                        for(int y=32;y<88;y++)for(int x=0;x<144;x++){
+                            if(x>=64&&x<80)assertEquals(at,original.getPixel(x,y),edit.getPixel(x,y));
+                            if(saved.getPixel(x,y)==control.getPixel(x,y))continue;
+                            if(x<64)a++;
+                            else if(x>=80)b++;
+                            else fail("overlap "+at);
+                        }
+                        assertTrue("missing saved eye "+at,a>0&&b>0);
+                    }finally{saved.recycle();}
+                }finally{edit.recycle();}
+            }
+        }finally{original.recycle();control.recycle();}
+    }
+
     private static PointF[] ring(float x,float y,float rx,float ry){
         PointF[] points=new PointF[16];
         for(int i=0;i<points.length;i++){
