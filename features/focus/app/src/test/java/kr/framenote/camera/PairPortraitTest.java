@@ -2556,6 +2556,30 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void reopenedFingerHoleStillClosesBeforeTheSleeves()throws Exception{
+        for(int span:new int[]{1,2})for(int alpha:new int[]{0,80})for(int tail:new int[]{1,2,3,4}){
+            clasp();
+            fill(98,20,158,40);
+            for(int y=30;y<35+tail;y++){
+                boolean narrow=y==33||y==34;
+                int start=narrow?124:121;
+                for(int x=start;x<(narrow?start+span:130);x++)
+                    mask.setPixel(x,y,Color.argb(narrow?alpha:0,255,255,255));
+            }
+            calls=0;
+            Proportions pair=plan(crop->{
+                int opposite=calls==0?148:5;
+                for(int y=30;y<35+tail;y++)assertEquals(Color.GRAY,crop.getPixel(opposite,y));
+                assertEquals(Color.BLACK,crop.getPixel(opposite,46));
+                return raised(crop);
+            });
+            assertNotNull(pair);
+            assertEquals(2,calls);
+            assertEquals(0,shift(pair,.5f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+        }
+    }
+
     @Test public void taperedFingerOpeningPreservesBothHandsUntilSleevesSeparate()throws Exception{
         for(int tail:new int[]{1,2})for(int alpha:new int[]{0,80}){
             clasp();
