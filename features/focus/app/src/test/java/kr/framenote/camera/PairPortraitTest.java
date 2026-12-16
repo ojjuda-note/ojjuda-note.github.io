@@ -2281,6 +2281,49 @@ public class PairPortraitTest {
         assertEquals(0,shift(edit,.50f,.12f),0);
     }
 
+    // When one shoulder is lifted the inside upper arm can be level.
+    // The entire arm must still be above the edit and on its own sleeve.
+    private Proportions levelClasp(boolean left,float y)throws Exception{
+        calls=0;
+        return plan(crop->{
+            float[][] p=raised(crop);
+            if(calls==(left?1:2)){
+                p[left?6:5][0]=.25f;
+                p[left?8:7][0]=y;
+            }
+            return p;
+        });
+    }
+
+    @Test public void levelClaspAboveLowerShoulderKeepsBothTorsosAndPinsSleeves()throws Exception{
+        clasp();
+        fill(98,35,112,72);
+        fill(144,35,158,72);
+        for(boolean left:new boolean[]{true,false}){
+            for(float y:new float[]{.25f,.26f}){
+                Proportions edit=levelClasp(left,y);
+                assertNotNull(edit);
+                assertEquals(2,calls);
+                for(float x:new float[]{.28f,.78f})assertTrue(shift(edit,x,.43f)>0);
+                for(int x=0;x<=256;x++)for(int row=0;row<=76;row++)
+                    assertEquals(0,shift(edit,x/256f,row/256f),0);
+            }
+        }
+    }
+
+    @Test public void levelClaspRejectsLowOrBrokenSleeveEvenOnConnectedMatte()throws Exception{
+        clasp();
+        fill(98,35,112,80);
+        fill(144,35,158,80);
+        for(boolean left:new boolean[]{true,false}){
+            assertNull(levelClasp(left,.285f));
+            int x=left?96:159;
+            for(int y=61;y<70;y++)mask.setPixel(x,y,Color.TRANSPARENT);
+            assertNull(levelClasp(left,.26f));
+            fill(x,61,x+1,70);
+        }
+    }
+
     @Test public void overheadContactPinsBothArmsAndOnlyMovesSeparatedTorsos()throws Exception{
         clasp();
         Proportions p=plan(this::raised);

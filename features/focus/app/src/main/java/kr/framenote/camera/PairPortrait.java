@@ -437,12 +437,19 @@ final class PairPortrait {
         for(int j:new int[]{5,6,11,12})if((center-q[j][1])*direction<=margin)return null;
         int inner=(q[5][1]-q[6][1])*direction>0?5:6;
         float[] shoulder=q[inner],elbow=q[inner+2],wrist=q[inner+4];
-        if(elbow[0]>=shoulder[0]||wrist[0]>=Math.min(elbow[0],face.centerY())
+        if(wrist[0]>=Math.min(elbow[0],face.centerY())
                 ||(elbow[1]-shoulder[1])*direction<=0||Math.abs(wrist[1]-center)>=margin)return null;
         // Both people share this foreground. A nearby joint in the second
         // crop can belong to the partner even inside the usual drift bound.
         // Hands can cross the center, elbows must stay on their own side.
         if((center-elbow[1])*direction<=0||(wrist[1]-elbow[1])*direction<=0)return null;
+        // A lifted shoulder can put a level sleeve below its own joint.
+        // Keep the elbow above the other shoulder and require a direct
+        // upper-arm path, so a detour through hair cannot supply the sleeve.
+        if(elbow[0]>=shoulder[0]&&(elbow[0]>=q[11-inner][0]
+                ||elbow[0]-shoulder[0]>.25f*face.height()
+                ||elbow[0]-wrist[0]<.5f*face.height()
+                ||!onForeground(shoulder,elbow)))return null;
         // A continuous clasp can still belong to a different body. Require
         // a local path on both sides of this elbow, including on retries.
         // Keep the upper arm on its owner's side. Otherwise the flood
