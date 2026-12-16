@@ -30,6 +30,7 @@
     .preview-player{position:absolute;left:calc(69% - 7px);top:calc(33% - 7px);width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:#f08aae;box-shadow:0 0 16px #f6a9bf}
     .primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(180deg,#a898ee,#7e69d6);font-size:17px;font-weight:bold;box-shadow:0 10px 20px -10px #6f5fcb}
     .primary:disabled{opacity:.6;cursor:wait}.secondary{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:13px;color:#7c739a}
+    #retry-age{border:1px solid #44365e;border-radius:10px;background:#44365e;color:#fff;padding:0 16px;min-height:44px}
     .note{margin:12px 0 0;color:#7c739a;font-size:12px} .status{margin:10px 0 0;font-size:13px;color:#7c739a}
     .game-shell{flex:1;min-height:0;display:flex;position:relative}.game-shell iframe{width:100%;flex:1;min-height:0;border:0;background:#1c1730}
     body.playing{height:100dvh;min-height:0;overflow:hidden}body.playing .page-header{background:#1c1730}
@@ -42,7 +43,7 @@
   <script src="/games/photo-ttang/photo-ttang-access.js?v=20261213-arcade-all1"></script>
 <script src="/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1" defer></script>
   <script src="/games/photo-ttang/photo-ttang-ranking.js?v=20261211-member-settings1" defer></script>
-  <script src="/games/photo-ttang/photo-ttang-page.js?v=20261211-member-settings1" defer></script>
+  <script src="/games/photo-ttang/photo-ttang-page.js?v=20261216-photo-login1" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오쭈다 아지트">
 <meta property="og:url" content="https://ojjuda.kr/photo-ttang.html">
@@ -63,7 +64,7 @@
 <body>
   <header class="page-header">
     <a class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a>
-    <a class="header-link" id="header-login" href="/?auth=login&amp;next=photo">로그인</a>
+    <a class="header-link" id="header-login" href="/?auth=login&amp;next=photo" hidden>로그인</a>
     <button class="exit" id="exit-game" type="button" hidden>나가기 ✕</button>
   </header>
   <p class="entry-loading" id="entry-loading" role="status">게임을 준비하고 있어요…</p>
