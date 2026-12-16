@@ -1,20 +1,20 @@
-import {bindLocationButton} from './location-access.js?v=20261216-sky1-hero1';
+import {bindLocationSwitch} from './location-access.js?v=20261217-sky1-gps1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261216-sky1-hero1';
-import {observerPlace,positionOf} from './sky-location.js?v=20261216-sky1-hero1';
-import {readStar,starLink} from './star-entry.js?v=20261216-sky1-hero1';
+import {photoViewer} from './photos.js?v=20261217-sky1-gps1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261217-sky1-gps1';
+import {readStar,starLink} from './star-entry.js?v=20261217-sky1-gps1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js?v=20261216-sky1-hero1';
+import {groundBanners} from './ground-banners.js?v=20261217-sky1-gps1';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
@@ -638,10 +638,6 @@ function listenForMotion(quiet){
   sensorTimer=setTimeout(()=>{if(sensor==='waiting'){stopSensor();if(!quiet)toast('나침반 신호가 없어요. 지도를 손으로 돌려보세요.');}},4800);
 }
 $('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();};
-function setLocationBusy(pending){
- $('locate').disabled=pending;
- $('locate').querySelector('span').textContent=pending?'확인 중':'내 위치';
-}
 function applyPlace(site,manual){
  if((loc.live&&!site.live)||(loc.approx&&!site.approx))$('nightWeather')?.close();
  Object.assign(loc,{height:0,live:false,approx:false},site);
@@ -736,7 +732,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261216-sky1-hero1');
+ const weatherModule=()=>import('./night-weather.js?v=20261217-sky1-gps1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
@@ -762,7 +758,7 @@ export async function showMap(params,signal){
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }
- $('locate').onclick=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
+ bindLocationSwitch({signal,input:$('gpsSwitch'),change:applyPlace,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();

@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261216-sky1-hero1';
+import {bindSkyLocation} from './sky-location.js?v=20261217-sky1-gps1';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){
@@ -12,6 +12,53 @@ function guidance(){
  if(/iPhone|iPad|iPod/i.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
   return 'Safari 페이지 메뉴 → 웹사이트 설정 → 위치에서 허용해 주세요.';
  return '주소창 왼쪽의 사이트 정보에서 위치를 허용해 주세요.';
+}
+
+const GPS_PREF_KEY='ojjuda.star.gps';
+function isGpsEnabled(){
+ try{return localStorage.getItem(GPS_PREF_KEY)!=='off';}catch{return true;}
+}
+function setGpsEnabled(on){
+ try{if(on)localStorage.removeItem(GPS_PREF_KEY);else localStorage.setItem(GPS_PREF_KEY,'off');}catch{}
+}
+
+export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}}){
+ let panel,enabled=isGpsEnabled();
+ if(input)input.checked=enabled;
+ function close(){
+  if(!panel)return;
+  const old=panel;panel=null;
+  old.close();old.remove();
+ }
+ function help(){
+  if(signal.aborted||panel)return;
+  const dialog=document.createElement('dialog');panel=dialog;
+  dialog.className='sky-access';dialog.setAttribute('aria-labelledby','sky-access-title');
+  dialog.innerHTML='<h2 id="sky-access-title">기기에서 위치가 차단됐어요</h2><p></p><button type="button">닫기</button>';
+  dialog.querySelector('p').textContent=guidance()+' 돌아오면 자동으로 적용돼요.';
+  dialog.querySelector('button').onclick=close;
+  dialog.addEventListener('close',()=>{if(panel===dialog)close();},{once:true});
+  document.body.append(dialog);dialog.showModal();
+ }
+ const request=bindSkyLocation({signal,enabled:()=>enabled,
+  status:next=>{if(next==='granted')close();},
+  busy,
+  change:(site,manual)=>{if(site.live)close();change(site,manual);},
+  error:reason=>{
+   if(reason!=='denied'){error(reason);return;}
+   if(enabled)help();
+  }
+ });
+ if(input){
+  input.addEventListener('change',()=>{
+   enabled=Boolean(input.checked);
+   setGpsEnabled(enabled);
+   if(enabled)request(true);
+   else{close();request.reset();}
+  },{signal});
+ }
+ signal.addEventListener('abort',close,{once:true});
+ return request;
 }
 
 export function bindLocationButton({signal,button,change,busy,error}){

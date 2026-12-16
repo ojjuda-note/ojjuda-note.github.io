@@ -37,20 +37,21 @@ function fallbackPlace(){return approxPlace?{...approxPlace}:observerPlace();}
 
 // Navigation reuses the map module. Only the visible route owns a request.
 // getCurrentPosition cannot be cancelled, so retire callbacks with their route.
-export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false}){
+export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false,enabled=()=>true}){
  let permission,deadline,revision=0,pending=false,live=false,away=false;
  const active=()=>!signal.aborted&&!away&&!document.hidden;
+ const fallback=()=>enabled()?fallbackPlace():observerPlace();
  function reset(){
   clearTimeout(deadline);
   revision++;
   if(pending){pending=false;busy(false);}
-  if(live){live=false;change(fallbackPlace());}
+  if(live){live=false;change(fallback());}
  }
  function useApprox(){
-  if(article)return;
-  if(approxPlace){if(active()&&!pending&&!live)change({...approxPlace});return;}
+  if(article||!enabled())return;
+  if(approxPlace){if(active()&&!pending&&!live&&enabled())change({...approxPlace});return;}
   lookupApprox().then(place=>{
-   if(place&&active()&&!pending&&!live)change({...place});
+   if(place&&active()&&!pending&&!live&&enabled())change({...place});
   });
  }
  function permissionChanged(){
@@ -58,8 +59,8 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   if(permission.state!=='granted'){
    usedHere=false;
    reset();
-   if(permission.state==='denied')useApprox();
-  }else if(!pending&&!live&&(!article||usedHere))request(false);
+   if(permission.state==='denied'&&enabled())useApprox();
+  }else if(enabled()&&!pending&&!live&&(!article||usedHere))request(false);
  }
  function observe(next){
   if(permission===next)return;
@@ -72,9 +73,9 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   try{return await navigator.permissions?.query({name:'geolocation'});}catch{return null;}
  }
  async function resume(){
-  if(!active()||pending||live)return;
+  if(!active()||pending||live||!enabled())return;
   const ticket=++revision,next=await check();
-  if(!active()||ticket!==revision)return;
+  if(!active()||ticket!==revision||!enabled())return;
   observe(next);
   const state=next?.state;
   if(state==='granted'&&(!article||usedHere)){request(false);return;}
@@ -89,7 +90,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   else if(approxPlace&&!live&&!pending)change({...approxPlace});
  }
  function request(manual=true){
-  if(!active()||pending)return;
+  if(!active()||pending||(!manual&&!enabled()))return;
   const ticket=++revision;
   function fail(reason){
    if(ticket!==revision||signal.aborted)return;
@@ -137,7 +138,9 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
  window.addEventListener('pagehide',hide,{signal});
  window.addEventListener('pageshow',show,{signal});
  signal.addEventListener('abort',()=>{observe(null);reset();},{once:true});
- resume();
+ request.reset=()=>{const wasLive=live;reset();if(!wasLive)change(observerPlace());};
+ if(enabled())resume();
+ else change(observerPlace());
  return request;
 }
 export function coordinates(vec){

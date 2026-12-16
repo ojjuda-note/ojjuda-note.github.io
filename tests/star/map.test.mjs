@@ -12,8 +12,9 @@ test('별지도 도구 다섯 개와 위치·방향 연동이 유지되고 항�
  assert.doesNotMatch(map+app+styles,/aircraft|adsb\.lol|비행기|항공편/i);
  const ids=[...map.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
- for(const id of ['locate','track','satelliteLayer','satelliteFinder'])assert.ok(ids.includes(id));
- assert.match(app,/bindLocationButton\(/);
+ for(const id of ['gpsSwitch','track','satelliteLayer','satelliteFinder'])assert.ok(ids.includes(id));
+ assert.ok(!ids.includes('locate'));
+ assert.match(app,/bindLocationSwitch\(/);
  assert.match(app,/satellites\.resume\(\)/);
  assert.match(app,/satellites\.pause\(\)/);
 });
@@ -21,8 +22,8 @@ test('별지도 도구 다섯 개와 위치·방향 연동이 유지되고 항�
 test('지도와 별 이야기 모두 같은 새 지도 모듈과 스타일을 읽는다',async()=>{
  const [map,stories,nav]=await Promise.all(['index.html','stories.html','navigation.js'].map(read));
  for(const html of [map,stories]){
-  assert.match(html,/navigation\.js\?v=20261216-sky1/);
-  assert.match(html,/orbit\.css\?v=20261216-sky1/);
+  assert.match(html,/navigation\.js\?v=20261217-sky1/);
+  assert.match(html,/orbit\.css\?v=20261217-sky1/);
  }
- assert.match(nav,/app\.js\?v=20261216-sky1/);
+ assert.match(nav,/app\.js\?v=20261217-sky1/);
 });
