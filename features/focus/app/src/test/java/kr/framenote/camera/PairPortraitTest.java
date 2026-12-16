@@ -13,6 +13,27 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void galleryGridKeepsOriginalAndSavedEdgesAligned()throws Exception{
+        Bitmap raw=Bitmap.createBitmap(2049,4096,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        byte[] jpeg=encode(raw);raw.recycle();
+        for(int tag:new int[]{1,7}){
+            byte[] input=new JpegSource(jpeg).oriented(tag);
+            for(int edge:new int[]{3072,4096}){
+                Bitmap output=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(input)),edge);
+                byte[] saved=encode(output);output.recycle();
+                for(int limit:new int[]{AiPhotoFiles.PREVIEW_EDGE,1280}){
+                    Bitmap original=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(input)),limit);
+                    Bitmap result=AiPhotoFiles.preview(saved,original.getWidth(),original.getHeight());
+                    try{
+                        assertEquals(original.getWidth(),result.getWidth());
+                        assertEquals(original.getHeight(),result.getHeight());
+                    }finally{original.recycle();result.recycle();}
+                }
+            }
+        }
+    }
+
     @Test public void galleryAutoUsesOnlyVerifiedPairDetailsAndRetainsLightOnFailure()throws Exception{
         Bitmap raw=Bitmap.createBitmap(400,320,Bitmap.Config.ARGB_8888);
         raw.eraseColor(0xffaa806b);
