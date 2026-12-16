@@ -836,6 +836,10 @@ public class PairPortraitTest {
         checkBodyReview(wide,tag,width,height,false);
     }
 
+    @Test public void jointReviewSkinAndJawAcrossToneAndNoiseSeam()throws Exception{
+        checkBodyReview(true,7,2560,3413,true,.06f,true,true);
+    }
+
     @Test public void jointReviewDenoisedPairKeepsLocalChangesOverReducedTone()throws Exception{
         checkBodyReview(true,7,2560,3413,true);
     }
@@ -892,6 +896,11 @@ public class PairPortraitTest {
 
     private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius,
                                  boolean finish)throws Exception{
+        checkBodyReview(wide,tag,width,height,tone,radius,finish,false);
+    }
+
+    private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius,
+                                 boolean finish,boolean skin)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
@@ -915,6 +924,14 @@ public class PairPortraitTest {
             int x=240+i*480;
             lights[i]=new Portrait(x/(float)w,218f/h,radius,.75f,false);
             if(!finish)continue;
+            if(skin){
+                pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-115,102,x+115,294),
+                        ring(x,198,108,93),ring(x-36,180,8,4),ring(x+36,180,8,4),
+                        new PointF[]{new PointF(x,204)},ring(x,237,14,5),
+                        new PointF(x-41,213),new PointF(x+41,213),0,0,0);
+                pair.passes[i]=3;
+                continue;
+            }
             if(wide){
                 pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-115,102,x+115,294),null,
                         ring(x-16,213,4,3),ring(x+16,213,4,3),null,null,null,null,0,0,0);
@@ -949,7 +966,8 @@ public class PairPortraitTest {
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        if(width==3264){
+        if(skin)assertEquals(10,reads[0]);
+        else if(width==3264){
             assertTrue("native torso reads",reads[0]>10&&reads[0]<=14);
             assertTrue("skip fixed background",pixels[0]<2500000);
         }else if(!finish)assertEquals(radius>.12f?14:12,reads[0]);
@@ -962,6 +980,28 @@ public class PairPortraitTest {
                     Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height())));
             Bitmap clean=edits.preview();
             try{assertTrue(original.sameAs(clean));}finally{clean.recycle();}
+        }
+        if(skin){
+            // Subtract the exact same tone, lighting and torso edits. A lit
+            // face alone must not count as successful skin or detail replay.
+            android.net.Uri alternate=android.net.Uri.parse("content://focus/one-pass");
+            for(int pass:new int[]{1,2}){
+                Arrays.fill(pair.passes,3-pass);
+                ReviewEdits.remember(context,alternate,jpeg,tag,true,matrix,curve,lights,gains,
+                        new ReviewGeometry(null,body,null,pair),.5f);
+                Bitmap other=ReviewEdits.find(context,alternate).regionPreview(original,r->
+                        Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()));
+                assertNotNull(other);
+                try{
+                    for(int cx:new int[]{240,720}){
+                        int n=0;
+                        for(int y=125;y<292;y++)for(int x=cx-110;x<cx+110;x++)
+                            if(partial.getPixel(x,y)!=other.getPixel(x,y))n++;
+                        assertTrue("missing pass "+pass+" at "+cx,n>0);
+                    }
+                }finally{other.recycle();}
+            }
+            Arrays.fill(pair.passes,3);
         }
         // Compare local changes against each path's own global tone. At this
         // scale only the full-resolution path includes native chroma cleanup.
