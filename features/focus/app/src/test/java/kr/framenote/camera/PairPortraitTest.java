@@ -52,7 +52,7 @@ public class PairPortraitTest {
         assertEquals(0,new ReviewEdits.RegionSamples(new Rect(0,0,1,1),x,y).count());
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE }
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
         checkLargeEyes(Layout.OVERLAP);
@@ -78,11 +78,16 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.COMPLETE);
     }
 
+    @Test public void wideLandmarksKeepNativeGridWhenEvenOneFaceExceedsBudget()throws Exception{
+        checkLargeEyes(Layout.WIDE);
+    }
+
     private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
         boolean complete=layout==Layout.COMPLETE;
-        boolean landmarks=complete||layout==Layout.LANDMARKS;
+        boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
         int x=left?210:440,center=complete?x:(left?250:400);
-        return new NaturalFaceFinish.Features(new RectF(center-90,130,center+90,310),
+        int radius=layout==Layout.WIDE?120:90;
+        return new NaturalFaceFinish.Features(new RectF(center-radius,220-radius,center+radius,220+radius),
                 complete?ring(x,220,83,87):null,ring(x,206,2,4),null,
                 landmarks?new PointF[]{new PointF(x,228)}:null,
                 landmarks?ring(x,254,10,4):null,
@@ -102,7 +107,7 @@ public class PairPortraitTest {
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
-            int band=large?5:3;
+            int band=layout==Layout.WIDE?8:large?5:3;
             for(int y=0;y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
@@ -142,6 +147,7 @@ public class PairPortraitTest {
             // Inject decoded JPEG crops because the host region decoder returns blank pixels.
             Bitmap patch=edits.regionPreview(original,r->{
                 assertTrue((long)r.width()*r.height()<=512*512);
+                if(layout==Layout.WIDE)assertTrue(r.width()*r.height()<100000);
                 reads[0]++;
                 return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
             });
@@ -152,14 +158,14 @@ public class PairPortraitTest {
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
                     if(change!=0){if(x<319)a++;else if(x>=327)b++;else fail("saved overlap");}
-                    if(change!=0&&layout==Layout.LANDMARKS){
+                    if(change!=0&&(layout==Layout.LANDMARKS||layout==Layout.WIDE)){
                         int bit=y<217?1:y<241?2:4;
                         features[x<319?0:1]|=bit;
                     }
                     assertEquals(change,shown);
                 }
                 assertTrue("both eyes "+tag,a>0&&b>0);
-                if(layout==Layout.LANDMARKS)assertArrayEquals(new int[]{7,7},features);
+                if(layout==Layout.LANDMARKS||layout==Layout.WIDE)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
                 assertEquals(overlap?1:2,reads[0]);
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));

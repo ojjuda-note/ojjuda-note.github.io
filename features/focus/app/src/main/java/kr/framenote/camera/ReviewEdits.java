@@ -307,6 +307,11 @@ final class ReviewEdits {
             float pad=.12f*Math.min(box.width(),box.height())+8;
             box.inset(-pad,-pad);
             box.roundOut(patches[i]);
+            Rect patch=patches[i];
+            if(geometry.body==null&&(long)patch.width()*patch.height()>512*512){
+                RectF support=pair.detailSupport(i,pair.faces[i].map(scale));
+                if(support!=null)support.roundOut(patch);
+            }
         }
         // Lighting can arrive in a different detection order. Group by spatial
         // support only. Merge touching filters before either face is painted.
@@ -404,7 +409,8 @@ final class ReviewEdits {
             }
             PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
             origin.offset(-patch.left,-patch.top);
-            geometry.finishPair.applyHalf(tile,scale,origin);
+            Rect frame=new Rect(-patch.left,-patch.top,pairWidth-patch.left,pairHeight-patch.top);
+            geometry.finishPair.applyHalf(tile,scale,origin,frame);
             samples.read(tile,out);
             return true;
         }finally{if(raw!=null)raw.recycle();if(tile!=null)tile.recycle();}

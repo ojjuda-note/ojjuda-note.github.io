@@ -318,18 +318,29 @@ final class NaturalFaceFinish {
                 float border=.09f*Math.min(area.width(),area.height())+2;
                 area.inset(-border,-border);
                 if(!RectF.intersects(area,other))continue;
-                if(passes[i]!=DETAIL||f.leftCheek!=null||f.rightCheek!=null
-                        ||f.outline.length!=0||!f.hasMeasurements())return false;
-                RectF support=new RectF(Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE);
-                for(PointF[] line:new PointF[][]{f.leftEye,f.rightEye,f.nose,f.lips})
-                    for(PointF p:line)support.union(p.x,p.y);
-                // Cover the 0.132 maximum falloff, mask interpolation,
-                // far taps, strip guard and review interpolation.
-                float pad=.18f*Math.max(f.bounds.width(),f.bounds.height())+10;
-                support.inset(-pad,-pad);
-                if(RectF.intersects(support,other))return false;
+                RectF support=detailSupport(i,f);
+                if(support==null||RectF.intersects(support,other))return false;
             }
             return true;
+        }
+
+        private boolean sparse(int i,Features f){
+            // Skin and jaw passes sample the entire face. Sparse landmarks
+            // have compact support including the segments between points.
+            return passes[i]==DETAIL&&f.leftCheek==null&&f.rightCheek==null
+                    &&f.outline.length==0&&f.hasMeasurements();
+        }
+
+        RectF detailSupport(int i,Features f){
+            if(!sparse(i,f))return null;
+            RectF support=new RectF(Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE);
+            for(PointF[] line:new PointF[][]{f.leftEye,f.rightEye,f.nose,f.lips})
+                for(PointF p:line)support.union(p.x,p.y);
+            // Cover the 0.132 maximum falloff, mask interpolation,
+            // far taps, strip guard and review interpolation.
+            float pad=.18f*Math.max(f.bounds.width(),f.bounds.height())+10;
+            support.inset(-pad,-pad);
+            return support;
         }
 
         void applyHalf(Bitmap image){
@@ -339,14 +350,17 @@ final class NaturalFaceFinish {
         void applyHalf(Bitmap image,PointF origin){
             Matrix scale=new Matrix();
             scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
-            applyHalf(image,scale,origin);
+            applyHalf(image,scale,origin,null);
         }
 
-        void applyHalf(Bitmap image,Matrix scale,PointF origin){
+        void applyHalf(Bitmap image,Matrix scale,PointF origin,Rect frame){
             Features[] mapped={faces[0].map(scale),faces[1].map(scale)};
             RectF[] boxes={mapped[0].bounds,mapped[1].bounds};
             for(int i=0;i<2;i++)if(passes[i]!=0){
-                paintFace(image,mapped[i],AUTO,PortraitComplexion.Overlap.forJpeg(boxes,i,origin),.5f,passes[i]);
+                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.forJpeg(boxes,i,origin);
+                if(frame!=null&&sparse(i,mapped[i]))
+                    apply(image,mapped[i],AUTO,overlap,.5f,frame);
+                else paintFace(image,mapped[i],AUTO,overlap,.5f,passes[i]);
             }
         }
     }
@@ -653,6 +667,9 @@ final class NaturalFaceFinish {
     static boolean apply(Bitmap image,Features face){return apply(image,face,AUTO);}
     static boolean apply(Bitmap image,Features face,int style){return apply(image,face,style,null,1f);}
     private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,float amount){
+        return apply(image,face,style,overlap,amount,null);
+    }
+    private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,float amount,Rect frame){
         if(image==null||face==null||!image.isMutable()||image.getConfig()!=Bitmap.Config.ARGB_8888)return false;
         RectF b=face.bounds;
         if(!Float.isFinite(b.left)||!Float.isFinite(b.top)||!Float.isFinite(b.right)||!Float.isFinite(b.bottom)
@@ -660,12 +677,18 @@ final class NaturalFaceFinish {
         float size=Math.min(b.width(),b.height());
         if(size<24)return false;
         RectF area=new RectF(b);area.inset(-size*.09f,-size*.09f);
-        if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
+        // A tile can be smaller than the face. Build the mask on the same
+        // grid as the save pass, clipping the pixel loop only after sampling.
+        if(frame!=null){
+            if(!area.intersect(frame.left,frame.top,frame.right,frame.bottom))return false;
+        }else if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
         // The polygon still excludes hair and background even if a vertex
         // falls outside the frame. Only the output area is clipped.
         PointF[] outline=face.outline.length>=12?face.outline:NONE;
-        PointF[] le=visibleChain(face.leftEye,area),re=visibleChain(face.rightEye,area);
-        PointF[] nose=visibleChain(face.nose,area),lips=visibleChain(face.lips,area);
+        RectF visible=frame==null?area:new RectF(area);
+        if(frame!=null&&!visible.intersect(0,0,image.getWidth(),image.getHeight()))return false;
+        PointF[] le=visibleChain(face.leftEye,visible),re=visibleChain(face.rightEye,visible);
+        PointF[] nose=visibleChain(face.nose,visible),lips=visibleChain(face.lips,visible);
         PointF lc=inside(face.leftCheek,area)?face.leftCheek:null,rc=inside(face.rightCheek,area)?face.rightCheek:null;
         if(overlap!=null){
             if(lc!=null&&overlap.weight(lc.x,lc.y)==0)lc=null;
@@ -773,6 +796,10 @@ final class NaturalFaceFinish {
     }
     private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit,PortraitComplexion.Overlap overlap,float amount){
         int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
+        int maskWidth=w,maskHeight=h,dx=Math.max(0,-left),dy=Math.max(0,-top);
+        left+=dx;top+=dy;
+        w=Math.min(w-dx,image.getWidth()-left);
+        h=Math.min(h-dy,image.getHeight()-top);
         if(w<2*far+1||h<2*far+1)return false;
         // A small eye can span only a few pixels. Keep the central sample
         // instead of averaging it away before the strength slider is applied.
@@ -794,11 +821,11 @@ final class NaturalFaceFinish {
             boolean proposed=false;
             for(int j=-above;j<rows+below;j++){
                 // Use the same pixel centers as the face and overlap tests.
-                float fy=(y+j+.5f)*(gh-1f)/h;int iy=(int)fy;fy-=iy;
+                float fy=(dy+y+j+.5f)*(gh-1f)/maskHeight;int iy=(int)fy;fy-=iy;
                 int y0=iy*gw,y1=(iy+1)*gw;
                 if(top+y+j+.5f<bounds.top||top+y+j+.5f>=bounds.bottom)continue;
                 for(int x=Math.max(far,(int)Math.ceil(bounds.left-left-.5f));x<w-far&&left+x+.5f<bounds.right;x++){
-                    float fx=(x+.5f)*(gw-1f)/w;int ix=(int)fx;fx-=ix;
+                    float fx=(dx+x+.5f)*(gw-1f)/maskWidth;int ix=(int)fx;fx-=ix;
                     float a=mask[y0+ix]+fx*(mask[y0+ix+1]-mask[y0+ix]);
                     float b=mask[y1+ix]+fx*(mask[y1+ix+1]-mask[y1+ix]);
                     float strength=a+fy*(b-a);
