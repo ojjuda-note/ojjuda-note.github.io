@@ -4,11 +4,13 @@ const legacy=get('classicClock');
 const extras=get('dailyExtras');
 const goals=get('daily-goal'), tips=get('health-tips'), sources=legacy.querySelector('details.more');
 const banners=legacy.querySelector('.service-banners'),share=legacy.querySelector('[data-share-page]');
+// The clock page owns the original lifetime features. Every other tab is the new dashboard only.
 export function showExtras(tab){
-  extras.hidden=![0,4,5].includes(tab);
-  goals.hidden=tab!==0;
-  tips.hidden=tab!==0&&tab!==4;
-  sources.hidden=tab!==5;
+  const clock=tab===5;
+  extras.hidden=!clock;
+  goals.hidden=!clock;
+  tips.hidden=!clock;
+  sources.hidden=!clock;
   if(banners)banners.hidden=tab!==4;
 }
 function ready(style){
@@ -46,7 +48,8 @@ export async function mount(panel,render){
   panel.mount(root);
   if(share)get('healthFooter').prepend(share);
   extras.append(goals,tips,sources);
-  if(banners)extras.append(banners);
+  const bannerHost=get('serviceBanners');
+  if(banners)(bannerHost||extras).append(banners);
   get('classicTheme').disabled=true;
   theme.media='all';get('mapStyle').media='all';
   legacy.hidden=true;main.hidden=false;

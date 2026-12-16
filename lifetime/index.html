@@ -30,7 +30,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="road-tiles" content="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
 <link rel="preload" href="/features/lifetime/health/fonts/dmsans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-active1" media="not all">
+<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-clock1" media="not all">
 <link rel="stylesheet" id="mapStyle" href="/features/lifetime/health/leaflet/leaflet.css?v=20261216-life200" media="not all">
 <link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261216-life200" media="not all">
 </head>
@@ -77,13 +77,13 @@
   <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활 정보 입력</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
   <div id="birth-edit-position"></div>
-  <section id="daily-goal" aria-label="오늘의 작은 목표" style="margin:16px 0;padding:16px;border:1px solid #9285bb70;border-radius:18px">
+  <section id="daily-goal" aria-label="오늘의 작은 목표">
     <label for="daily-choice">오늘의 작은 목표</label>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
-      <select id="daily-choice" style="min-width:0;max-width:100%;flex:auto;min-height:44px;border-radius:12px;background:#fff;color:#27223c"></select>
-      <button type="button" style="min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#ffe19c;color:#31254b"></button>
+    <div class="goalrow">
+      <select id="daily-choice"></select>
+      <button type="button"></button>
     </div>
-    <output aria-live="polite"></output> <small>· 이 기기에서만 기록</small>
+    <p class="goalnote"><output aria-live="polite"></output> <small>· 이 기기에서만 기록</small></p>
   </section>
   <details id="health-tips">
     <summary>
@@ -155,13 +155,8 @@
       <footer class="form-actions"><button id="cancel" type="button">취소</button><button type="submit" class="apply">저장</button></footer>
     </form>
   </dialog>
-  <details class="more"><summary>더보기</summary>
+  <details class="more"><summary>계산 근거와 조건별 연구 원문</summary>
     <p>전국·지역 생명표와 생활습관 연구를 바탕으로, 과거의 수명 증가 추세가 이어진다고 가정해 예상한 시간이에요. 가벼운 운동은 시간 구간별로 추정해요.</p>
-    <h3>참고 자료</h3>
-    <div class="sources"><a href="https://mods.go.kr/board.es?act=view&amp;bid=208&amp;list_no=439533&amp;mid=a10301040300" target="_blank" rel="noopener noreferrer">전국 생명표</a>
-      <a href="https://kostat.go.kr/boardDownload.es?bid=208&amp;list_no=434042&amp;seq=3" target="_blank" rel="noopener noreferrer">지역 생명표</a>
-      <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?freq=Y&amp;idx_cd=2758&amp;period=N&amp;stts_cd=275801" target="_blank" rel="noopener noreferrer">연도별 기대수명</a>
-      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7314763/" target="_blank" rel="noopener noreferrer">한국 생활습관 연구</a></div>
     <div><details class="reference"><summary>조건별 연구 원문</summary>
       <p><strong>생활·사회</strong></p>
       <div class="sources"><a href="https://pubmed.ncbi.nlm.nih.gov/42383937/" target="_blank" rel="noopener noreferrer">가구 형태</a>
@@ -211,12 +206,13 @@
   <div id="originalClock"></div>
   <main id="app" tabindex="-1"></main>
   <div id="dailyExtras"></div>
+  <div id="serviceBanners"></div>
   <nav id="nav" aria-label="주 메뉴"></nav>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <footer id="healthFooter"><span class="wellnessNote">생활 기록과 통계 참고용이며 의료기기가 아닙니다. 진단이나 치료는 의료 전문가와 상담하세요.</span><a href="/lifetime/privacy.html">기록과 개인정보</a></footer>
 </div>
-<script type="module" src="/features/lifetime/health/app.mjs?v=20261216-active1"></script>
+<script type="module" src="/features/lifetime/health/app.mjs?v=20261216-clock1"></script>
 <script src="/features/home/tester-popup.js?v=20261215-hide1" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
