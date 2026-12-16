@@ -345,3 +345,6 @@ form[data-k=sleep] .lifeFields .two label{margin-top:0}
 .calRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .calRow small{display:block;color:var(--gray);font-size:.82rem;margin-top:2px}
 .calImport .routeNotes{margin:12px 0}
+
+/* File pickers are opened by their buttons, never shown in the sheet itself. */
+dialog input[type=file]{display:none}
