@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 902곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-16",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 933곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -779,12 +779,13 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "전시실10:00~18:00, 입장마감17:30. 월요일·1월1일 휴관하되 공휴일인 월요일은 일반 전시를 운영해요. 어린이박물관·아카이브실과 야간개관은 별도 안내를 확인해 주세요.",
       "website": "https://craftmuseum.seoul.go.kr/main",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fe96029-fd94-4232-bb02-e22798f87dcc",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://craftmuseum.seoul.go.kr/preview/visit",
+      "sourceName": "서울공예박물관 공식 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "verificationSources": [
-        "https://craftmuseum.seoul.go.kr/preview/visit"
+        "https://craftmuseum.seoul.go.kr/preview/visit",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4fe96029-fd94-4232-bb02-e22798f87dcc"
       ],
       "transitAccess": [
         {
@@ -828,6 +829,9 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/17/4131717_image3_1.jpg"
         }
+      ],
+      "closedDates": [
+        "2027-01-01"
       ]
     },
     {
@@ -1287,15 +1291,16 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "scheduleNote": "09:00~18:00, 입장 마감 17:00. 월요일 휴관이며 계절별 연장 운영은 공지를 확인해 주세요.",
       "website": "http://www.gm.go.kr/cv/index.do",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e03a5b1-51f6-4679-a0e1-2a61f395c4c8",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.gm.go.kr/cv/gc/CVGC_14000.jsp",
+      "sourceName": "광명시 광명동굴 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "verificationSources": [
         "https://www.gm.go.kr/cv/gc/CVGC_14000.jsp",
         "https://www.gm.go.kr/cv/user/bbs/BD_selectBbsList.do?q_bbsCode=1005",
         "https://www.gm.go.kr/cv/gc/CVGC_16000.jsp",
-        "https://www.gm.go.kr/cv/user/bbs/BD_selectBbs.do?q_bbsCode=1005&q_bbscttSn=20260629142628816"
+        "https://www.gm.go.kr/cv/user/bbs/BD_selectBbs.do?q_bbsCode=1005&q_bbscttSn=20260629142628816",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e03a5b1-51f6-4679-a0e1-2a61f395c4c8"
       ],
       "transitAccess": [
         {
@@ -11231,18 +11236,18 @@
       "reservation": "walk-in",
       "bookingNote": "사전예약 없이 현장 매표소에서 왕복권을 구매해요. 상하행 등산로가 없어 왕복 모두 케이블카를 이용해요.",
       "priceNote": "요금과 할인 조건은 방문일의 공식 안내에서 확인해 주세요.",
-      "scheduleNote": "기상과 현장 상황에 따라 운행시간이 달라져요. 방문 전 운영자 홈페이지의 당일 운행 안내를 확인해 주세요.",
+      "scheduleNote": "운영자 한국어 안내에서 2026년 12월 16~17일 안전점검 운휴를 확인했어요. 12월 18일 09:00~17:00은 예정 안내이며, 실제 재개 여부는 공식 당일 운행 정보를 확인해 주세요.",
       "accessNote": "소공원 안 탑승장에서 출발해요. 운행시간은 기상에 따라 바뀌며 공식 홈페이지에서 매일 확인해야 해요.",
       "parkingStatus": "available",
       "parkingNote": "케이블카 전용주차장은 없으며 신흥사 유료 주차장을 이용해요. 요금은 현장 안내에서 확인해 주세요.",
       "parkingSourceUrl": "https://www.sorakcablecar.co.kr/guide",
       "parkingSourceCheckedAt": "2026-12-14",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
-      "status": "unverified",
+      "sourceUrl": "https://www.sorakcablecar.co.kr/",
+      "sourceName": "설악케이블카 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "temporarily_closed",
       "geoApprox": false,
-      "website": "http://www.sorakcablecar.co.kr",
+      "website": "https://www.sorakcablecar.co.kr/",
       "transitAccess": [],
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f5433080-87a1-46cf-bc2f-617f62ccba2c",
@@ -11296,7 +11301,11 @@
           "takenAt": "2022-10-11"
         }
       ],
-      "verificationNote": "2026-12-15 당일 운행 여부를 공식 원공지로 확인하지 못해 노출을 보류했어요. 운영자 공지 확인 후 상태를 다시 검토해요."
+      "verificationNote": "2026-12-16 공식 공개 운행정보의 한국어 날짜 지정 안내로 점검 운휴를 확인했어요. 실제 재개 확인 전까지 노출을 보류해요. 기존 사진·좌표·주차 확인일은 유지했어요.",
+      "closedDates": [
+        "2026-12-16",
+        "2026-12-17"
+      ]
     },
     {
       "id": "date-unique-ca212214",
@@ -11991,7 +12000,7 @@
       "parkingSourceCheckedAt": "2026-12-03",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=92f1866e-26a4-4c74-94dd-55640a5a6d3c",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "geoApprox": false,
       "website": "http://www.djexpoaqua.com/",
@@ -14057,16 +14066,16 @@
       "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용시간과 다를 수 있어요.",
       "reservation": "recommended",
       "bookingNote": "상설 전시와 천체투영관 등 시설별 예약·입장 조건을 공식 홈페이지에서 확인해 주세요.",
-      "priceNote": "전시관·체험별 요금과 통합권 구성이 달라요. 현재 판매하는 입장권을 공식 안내에서 확인해 주세요.",
+      "priceNote": "상설전시관 성인 3,000원·청소년 2,000원. 어린이과학관·천체투영관 등 별도 시설과 통합권은 요금이 달라요.",
       "scheduleNote": "09:30~17:30 (입장 마감 16:30); 휴무: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴관) / 1월 1일 / 설·추석 당일",
-      "accessNote": "",
+      "accessNote": "사이언스파크·워터플레이그라운드·꼬마기차는 야외전시장 개선공사로 2026년 8월 24일~12월 말(예정) 운영하지 않아요. 재개 여부는 별도 공지를 확인해 주세요.",
       "parkingStatus": "available",
       "parkingNote": "공식 관광정보의 주차 안내: 가능",
       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9e51e9f8-4184-4133-ad61-cfa1490718a5",
       "parkingSourceCheckedAt": "2026-12-03",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9e51e9f8-4184-4133-ad61-cfa1490718a5",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "geoApprox": false,
       "website": "https://www.sciport.or.kr/",
@@ -14074,7 +14083,8 @@
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9e51e9f8-4184-4133-ad61-cfa1490718a5",
         "https://archive.sciport.or.kr/archives/main",
-        "https://www.sciport.or.kr/kor/CMS/Contents/Contents.do?mCode=MN002"
+        "https://www.sciport.or.kr/kor/CMS/Contents/Contents.do?mCode=MN002",
+        "https://www.sciport.or.kr/kor/CMS/Board/Board.do?board_seq=16281&mCode=MN044&mgr_seq=3&mode=view&page=2&searchID=title"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9e51e9f8-4184-4133-ad61-cfa1490718a5",
@@ -14106,6 +14116,9 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/20/3511020_image3_1.jpg"
         }
+      ],
+      "closedDates": [
+        "2027-01-01"
       ]
     },
     {
@@ -14135,16 +14148,17 @@
       "parkingNote": "공식 FAQ는 주차건물·야외주차장·공영주차장과 무료 주차를 안내해요. 혼잡 시 현장 안내를 따라 주세요.",
       "parkingSourceUrl": "https://djaquarium.com/base/mobile/sub4.php",
       "parkingSourceCheckedAt": "2026-12-03",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=515e6c9a-186d-4054-8799-39b39bb3c7ca",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.djaquarium.com/base/sub4/02.php",
+      "sourceName": "대전아쿠아리움 공식 FAQ",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "geoApprox": false,
       "website": "https://djaquarium.com/base/mobile/sub4.php",
       "transitAccess": [],
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=515e6c9a-186d-4054-8799-39b39bb3c7ca",
-        "https://djaquarium.com/base/mobile/sub4.php"
+        "https://djaquarium.com/base/mobile/sub4.php",
+        "https://www.djaquarium.com/base/sub4/02.php"
       ],
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=515e6c9a-186d-4054-8799-39b39bb3c7ca",
@@ -16295,15 +16309,15 @@
       "indoor": null,
       "reservation": "unknown",
       "bookingNote": "개인 방문에 사전 예약이 필요한지는 확인되지 않았어요. 입장권과 체험 예약은 공식 안내를 확인해 주세요.",
-      "priceNote": "- 대인 20,000원 - 소인 18,000원 ※ 무료 : 24개월 미만 유아 ※ 자세한 사항은 홈페이지 참조",
+      "priceNote": "대인(중학생이상)20,000원,소인(24개월~초등학생)18,000원으로 안내돼요. 할인과 상품별 조건은 공식 안내를 확인해 주세요.",
       "accessNote": "가까운 대중교통 정류장과 도보 동선은 공식 안내에서 확인하지 못했어요. 지도에서 이동 방법을 확인해 주세요.",
       "parkingNote": "주차할 수 있어요. 공식 안내 요금: [평일] -무료 [금요일~일요일/공휴일] - 4,000원",
       "parkingStatus": "available",
-      "scheduleNote": "운영시간: [주중/일요일/공휴일] - 10:00~18:00 - 입장 마감 17:00 [토요일] - 10:00~21:00 - 입장 마감 20:00. 휴무: ※ 시즌 별로 상이하므로 자세한 휴무일은 공식 홈페이지 참조.",
+      "scheduleNote": "2026-11-17~2027-03-08 동절기는10:00~18:00(입장마감17:00), 공휴일을 제외한 화요일 휴무로 안내돼요. 기상·동물 건강 상태에 따라 운영이 달라질 수 있어요.",
       "website": "https://spavalley.co.kr/naturepark/",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=88e185da-85b6-4c9d-b730-13c5cd126066",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://naturepark.co.kr/naturepark/m/information/charge_timetable.asp",
+      "sourceName": "네이처파크 공식 이용 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=88e185da-85b6-4c9d-b730-13c5cd126066",
@@ -16333,6 +16347,10 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/13/4080913_image3_1.jpg"
         }
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=88e185da-85b6-4c9d-b730-13c5cd126066",
+        "https://naturepark.co.kr/naturepark/m/information/charge_timetable.asp"
       ]
     },
     {
@@ -43667,8 +43685,8 @@
       "region": "대전",
       "city": "대덕구",
       "address": "대전광역시 대덕구 선비마을로 178 (법동)",
-      "lat": null,
-      "lng": null,
+      "lat": 36.3721959455284,
+      "lng": 127.43767441897,
       "summary": "계족산 자락에서 정원과 루프탑을 즐기는 베이커리 카페예요. 운영자가 직접 건축과 인테리어를 준비한 공간으로, 산책 전후에 쉬어가기 좋아요.",
       "tags": [
         "정원",
@@ -43677,16 +43695,16 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "좌석 예약 가능 여부는 방문 전 매장에 확인해 주세요.",
-      "priceNote": "음료·디저트별 현재 가격은 매장 메뉴에서 확인해 주세요.",
+      "bookingNote": "평일은 4인 이상 예약을 받으며 방문 전 매장 연락을 안내해요. 주말·공휴일은 예약이 어렵다고 안내돼요. 실제 좌석 상황은 문의해 주세요.",
+      "priceNote": "운영자 메뉴에 아메리카노 5,500원부터로 안내돼요. 원두·추가 선택에 따른 금액은 확인해 주세요.",
       "accessNote": "대중교통과 도보 경로는 지도에서 확인해 주세요.",
-      "parkingNote": "주차 가능 여부와 이용 조건은 방문 전 매장에 확인해 주세요.",
-      "parkingStatus": "unknown",
-      "scheduleNote": "운영시간과 휴무일은 방문 전 공식 안내를 확인해 주세요.",
+      "parkingNote": "운영자 소개에 무료 주차가 안내돼요. 이용 구역과 현장 조건은 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영자 안내상 매일 09:00~21:00, 연중무휴예요.",
       "website": "https://www.instagram.com/cafe_meon_official/",
       "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
       "sourceName": "메온 사업자 공식 안내(당근)",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "suggestedStayMinutes": 60,
       "durationNote": "코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
@@ -43696,10 +43714,16 @@
       ],
       "coordinateSource": {
         "url": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
-        "method": "official-address-only",
-        "checkedAt": "2026-12-03",
-        "note": "공식 안내로 주소를 확인했으며 지도에 표시할 대표 좌표는 아직 확인하지 못했어요."
-      }
+        "method": "operator-public-json-ld-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "LocalBusiness.geo.latitude",
+          "LocalBusiness.geo.longitude"
+        ],
+        "note": "운영자 공개 프로필의 선비마을로178 지점 지도 좌표예요."
+      },
+      "parkingSourceUrl": "https://www.daangn.com/kr/local-profile/%EB%A9%94%EC%98%A8-v5fd5pomnxa1/",
+      "parkingSourceCheckedAt": "2026-12-16"
     },
     {
       "id": "date-daejeon-sanago-cafe",
@@ -46134,15 +46158,15 @@
       ],
       "indoor": true,
       "reservation": "unknown",
-      "bookingNote": "",
+      "bookingNote": "어린이박물관은 온라인 사전예약이 필요하고 30명 이상 학생단체도 사전예약 대상이에요. 특별전의 입장권과 예약 조건은 전시별 안내를 확인해 주세요.",
       "priceNote": "일반 관람은 무료예요. 특별전은 별도 요금이 있을 수 있어요.",
       "accessNote": "",
       "parkingNote": "주차할 수 있어요.",
       "parkingStatus": "available",
       "scheduleNote": "[실내 전시실] 월요일~화요일 / 목요일~금요일 / 일요일 09:30~17:30 (입장 마감 17:00) · 수요일 / 토요일 09:30~21:00 (입장 마감 20:30) · [옥외 전시장(정원)] 07:00~22:00 / 쉬는 날 [휴관일]1월 1일 / 설·추석 당일 · [정기휴실일]매년 3월 / 6월 / 9월 / 12월 첫 번째 월요일",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129703&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://www.museum.go.kr/MUSEUM/contents/M0101000000.do?menuId=tour-guidance-142",
+      "sourceName": "국립중앙박물관 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129703&langDiv=KOR",
@@ -46183,7 +46207,14 @@
       ],
       "website": "http://www.museum.go.kr",
       "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129703&langDiv=KOR",
-      "parkingSourceCheckedAt": "2026-12-04"
+      "parkingSourceCheckedAt": "2026-12-04",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=129703&langDiv=KOR",
+        "https://www.museum.go.kr/MUSEUM/contents/M0101000000.do?menuId=tour-guidance-142"
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
     },
     {
       "id": "date-kto-cid-129778",
@@ -46400,16 +46431,16 @@
         "패션"
       ],
       "indoor": true,
-      "reservation": "unknown",
-      "bookingNote": "",
+      "reservation": "walk-in",
+      "bookingNote": "일반 관람은 1층 안내데스크에서 관람권을 발급받아요. 해설·단체·체험 프로그램은 개별 신청 안내를 확인해 주세요.",
       "priceNote": "일반 관람은 무료예요. 특별전은 별도 요금이 있을 수 있어요.",
       "accessNote": "",
-      "parkingNote": "주차할 수 있어요. 주차요금은 무료예요.",
+      "parkingNote": "공식 관람 안내에서 무료 주차를 확인했어요.",
       "parkingStatus": "available",
-      "scheduleNote": "09:00~18:00 / 쉬는 날 매주 월요일 / 1월 1일 / 설날·추석 당일 · 단, 휴관일이 공휴일인 경우 그 다음 평일에 휴관",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2470055&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "scheduleNote": "09:00~18:00(입장 마감17:00). 월요일·1월1일·설·추석 당일 휴관하며, 월요일이 공휴일이면 다음 평일에 쉬어요. 2026년12월은 매주 월요일 휴관, 12월25일은 정상 운영으로 공지됐어요.",
+      "sourceUrl": "https://www.dtmuseum.org/page/1",
+      "sourceName": "대구섬유박물관 공식 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2470055&langDiv=KOR",
@@ -46449,8 +46480,16 @@
         }
       ],
       "website": "https://www.dtmuseum.org/",
-      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2470055&langDiv=KOR",
-      "parkingSourceCheckedAt": "2026-12-04"
+      "parkingSourceUrl": "https://www.dtmuseum.org/page/1",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2470055&langDiv=KOR",
+        "https://www.dtmuseum.org/page/1",
+        "https://www.dtmuseum.org/article/notice/detail/1882"
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
     },
     {
       "id": "date-kto-cid-1284966",
@@ -47002,14 +47041,14 @@
       "indoor": true,
       "reservation": "unknown",
       "bookingNote": "",
-      "priceNote": "일반 성인 관람료는 10,000원이에요.",
+      "priceNote": "박물관 개인 관람은 성인 10,000원, 어린이·청소년 7,000원이에요. 씨네뮤지엄을 포함한 통합권 성인은 14,000원이며 할인 조건은 공식 안내를 확인해 주세요.",
       "accessNote": "",
       "parkingNote": "주차할 수 있어요.",
       "parkingStatus": "available",
       "scheduleNote": "10:00~18:00 (입장 마감 17:00) / 쉬는 날 매주 월요일 (단, 월요일이 공휴일과 겹치는 경우에는 그 다음 날) / 1월 1일 / 설·추석 당일",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2554068&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://busanbom.kr/contents/01_info/sub0101.html",
+      "sourceName": "부산영화체험박물관 운영자 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2554068&langDiv=KOR",
@@ -47047,9 +47086,17 @@
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/22/3539022_image3_1.jpg"
         }
       ],
-      "website": "https://busanbom.kr/공식",
+      "website": "https://busanbom.kr/",
       "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2554068&langDiv=KOR",
-      "parkingSourceCheckedAt": "2026-12-04"
+      "parkingSourceCheckedAt": "2026-12-04",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2554068&langDiv=KOR",
+        "https://busanbom.kr/contents/01_info/sub0101.html",
+        "https://busanbom.kr/"
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
     },
     {
       "id": "date-kto-cid-2014616",
@@ -53228,14 +53275,14 @@
       "indoor": true,
       "reservation": "unknown",
       "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
-      "priceNote": "",
+      "priceNote": "관광공사 안내 기준 성인 평일 15,000원, 주말·공휴일 18,000원이며 스케이트 대여는 6,000원이에요. 할인과 방문일 요금은 공식 안내에서 확인해 주세요.",
       "accessNote": "",
-      "parkingStatus": "unknown",
-      "parkingNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사는 주차 가능으로 안내해요. 주차 요금과 할인 조건은 방문 전에 확인해 주세요.",
       "website": "https://adventure.lotteworld.com/icerink",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111397",
+      "sourceName": "한국관광공사 VISITKOREA",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
@@ -53251,7 +53298,9 @@
       },
       "verificationSources": [
         "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131297&langDiv=KOR",
-        "https://adventure.lotteworld.com/icerink"
+        "https://adventure.lotteworld.com/icerink",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111397",
+        "https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab"
       ],
       "photos": [
         {
@@ -53276,7 +53325,18 @@
           "sourceName": "한국관광공사 관광콘텐츠랩",
           "sourceCheckedAt": "2026-12-04"
         }
-      ]
+      ],
+      "scheduleNote": "관광공사 안내 기준 일~목 11:00~20:50, 금·토 11:00~21:20이며 연중 운영해요. 현장 사정과 정빙 일정에 따라 바뀔 수 있어요.",
+      "parkingSourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111397",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "excludeFromDateGuide": true,
+      "exclusionSource": {
+        "catalog": "festivals",
+        "matchedId": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+        "sourceUrl": "https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab",
+        "checkedAt": "2026-12-16",
+        "reason": "공식 행사 소개에 롯데월드 아이스링크의 쿠키런 장식·에어벌룬·사진 프레임 운영이 포함되어 동일 행사장으로 확인."
+      }
     },
     {
       "id": "date-kto-131607",
@@ -54275,14 +54335,14 @@
       "indoor": true,
       "reservation": "unknown",
       "bookingNote": "방문일의 일반 개장 회차와 정빙 시간을 확인해 주세요.",
-      "priceNote": "",
+      "priceNote": "유료이며 스케이트 대화료는 별도로 안내돼요. 현재 금액은 운영자에게 확인해 주세요.",
       "accessNote": "",
-      "parkingStatus": "unknown",
-      "parkingNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광 안내에서 무료 주차를 확인했어요.",
       "website": "https://www.gmcc.co.kr",
-      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
-      "sourceName": "한국관광공사 관광콘텐츠랩",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceUrl": "https://tour.gwangju.go.kr/home/tour/info/sports.cs?act=view&guNm=&infoId=36&pageIndex=9&searchCondition=&searchKeyword=",
+      "sourceName": "광주 공식 관광 안내",
+      "sourceCheckedAt": "2026-12-16",
       "status": "active",
       "coordinateSource": {
         "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
@@ -54298,7 +54358,8 @@
       },
       "verificationSources": [
         "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=131516&langDiv=KOR",
-        "https://www.gmcc.co.kr"
+        "https://www.gmcc.co.kr",
+        "https://tour.gwangju.go.kr/home/tour/info/sports.cs?act=view&guNm=&infoId=36&pageIndex=9&searchCondition=&searchKeyword="
       ],
       "photos": [
         {
@@ -54323,7 +54384,18 @@
           "sourceName": "한국관광공사 관광콘텐츠랩",
           "sourceCheckedAt": "2026-12-04"
         }
-      ]
+      ],
+      "scheduleNote": "평일09:00~17:50,일요일09:30~16:40. 매월둘째목요일휴장. 정빙11:50~13:00/14:20~14:50/16:00~16:30에는 이용이 제한돼요. 토요일 시간과 현장 변동은 운영자에게 확인해 주세요.",
+      "closedWeekdays": [
+        {
+          "day": 4,
+          "weeks": [
+            2
+          ]
+        }
+      ],
+      "parkingSourceUrl": "https://tour.gwangju.go.kr/home/tour/info/sports.cs?act=view&guNm=&infoId=36&pageIndex=9&searchCondition=&searchKeyword=",
+      "parkingSourceCheckedAt": "2026-12-16"
     },
     {
       "id": "date-kto-3060292",
@@ -57524,6 +57596,1830 @@
           "sourceCheckedAt": "2026-12-15"
         }
       ]
+    },
+    {
+      "id": "date-weatt-seongsu",
+      "name": "위에트 성수",
+      "category": "unique",
+      "region": "서울",
+      "city": "성동구",
+      "address": "서울특별시 성동구 서울숲2길 8-8 3층",
+      "lat": 37.547253,
+      "lng": 127.039443,
+      "summary": "은반지를 만들고 보석과 마감 방식을 고르는 주얼리 공방이에요. 서로의 취향을 담은 반지를 만들어 볼 수 있어요.",
+      "tags": [
+        "반지만들기",
+        "공방",
+        "실내체험"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "성수점 공식 예약 페이지에서 클래스와 방문 시간을 확인해 주세요. 지각·변경·취소 규정이 있어요.",
+      "priceNote": "1인 Basic 75,000원, Premium 95,000원으로 안내해요. 클래스와 추가 옵션에 따른 금액은 예약 전에 확인해 주세요.",
+      "scheduleNote": "매일 10:00~19:00, 마지막 주문 18:00이며 휴무 없음으로 안내해요.",
+      "accessNote": "",
+      "parkingStatus": "unavailable",
+      "parkingNote": "별도 주차장이 없어요.",
+      "website": "https://weatt.com/lookaround",
+      "sourceUrl": "https://weatt.com/lookaround",
+      "sourceName": "위에트 성수 공식 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://weatt.com/lookaround",
+        "https://weatt.com/Price",
+        "https://weatt.com/sungsu-schedule"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://weatt.com/lookaround",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://weatt.com/lookaround",
+        "method": "official-page-map-link",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "naver route dlat/dlng",
+          "Tmap goalx/goaly"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요."
+      }
+    },
+    {
+      "id": "date-seoul-sky",
+      "name": "서울스카이",
+      "category": "unique",
+      "region": "서울",
+      "city": "송파구",
+      "address": "서울특별시 송파구 올림픽로 300 롯데월드타워 117~123층",
+      "lat": 37.512525,
+      "lng": 127.102322,
+      "summary": "롯데월드타워 위에서 서울의 강과 도심을 내려다보는 전망대예요. 밝은 낮 풍경과 해 진 뒤 불빛을 서로 다른 분위기로 볼 수 있어요.",
+      "tags": [
+        "전망대",
+        "도심조망",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "서울관광재단의 2026년 10월 수정 안내 기준 일반 어른 33,000원, 어린이 29,000원이에요. 특별 상품·할인 요금은 별도 확인해 주세요.",
+      "scheduleNote": "일~목 10:30~22:00, 금·토 10:30~23:00이며 입장은 종료 1시간 전에 마감해요. 연중 운영 안내가 있지만 특별 운영 공지는 확인해 주세요.",
+      "accessNote": "잠실역 2·8호선 2번 출구 접근을 안내해요.",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능으로 안내해요. 주차 요금과 할인 조건은 별도 확인해 주세요.",
+      "website": "https://seoulsky.lotteworld.com/ko/main/index.do",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/SeoulSky_/44180",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitseoul.net/attractions/SeoulSky_/44180",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2492348&langDiv=KOR"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2492348&langDiv=KOR",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e26f7f5-dde8-4eab-b2e9-42d6d37aded1",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "7e26f7f5-dde8-4eab-b2e9-42d6d37aded1"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/60/3092260_image2_1.jpg",
+          "title": "[아시아중동]서울스카이10(전망대)_일반_1유형",
+          "alt": "서울스카이 실내 전망 공간 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2492348&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-ringuniv-hongdae",
+      "name": "반지대학 홍대본점",
+      "category": "unique",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울특별시 마포구 잔다리로 7 4층",
+      "lat": null,
+      "lng": null,
+      "summary": "도구 사용을 안내받으며 은반지나 작은 주얼리를 만드는 공방이에요. 디자인을 고르고 서로에게 어울리는 반지를 만들어 볼 수 있어요.",
+      "tags": [
+        "반지만들기",
+        "공방",
+        "실내체험"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "판매자 안내의 반지 만들기는 45,000원이에요. 디자인과 선택 사항에 따른 최종 요금은 문의해 주세요.",
+      "scheduleNote": "매일 10:30~21:00, 라스트오더 19:00로 안내해요. 고객이 없으면 일찍 마감할 수 있어 방문 전 문의해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unavailable",
+      "parkingNote": "매장 주차는 불가해요.",
+      "website": "https://pf.kakao.com/_mGgNl",
+      "sourceUrl": "https://booking.kakao.com/detail/ticketStore/25878?t_src=sharing",
+      "sourceName": "반지대학 홍대본점 판매자 예약 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://booking.kakao.com/detail/ticketStore/25878?t_src=sharing"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://booking.kakao.com/detail/ticketStore/25878?t_src=sharing",
+      "parkingSourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "date-theclimb-yeonnam",
+      "name": "더클라임 클라이밍 연남점",
+      "category": "unique",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울특별시 마포구 양화로 186 3층",
+      "lat": null,
+      "lng": null,
+      "summary": "실내 벽의 홀드를 잡고 문제를 풀어 가는 클라이밍 공간이에요. 처음이라면 안전교육이 포함된 입문 강습 안내를 먼저 확인해 주세요.",
+      "tags": [
+        "클라이밍",
+        "실내스포츠",
+        "체험"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "첫 방문이라면 공식 예약의 입문 강습과 안전교육 조건을 확인해 주세요. 실제 예약 가능 회차는 예약 페이지에서 확인해야 해요.",
+      "priceNote": "요금은 공식 확인이 필요해요.",
+      "scheduleNote": "운영시간과 휴무일은 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "운영자 예약 페이지는 주차 가능으로 안내해요. 요금·지원 조건은 미확인이에요.",
+      "website": "https://m.booking.naver.com/booking/6/bizes/689986?area=pll&entry=pll&theme=place",
+      "sourceUrl": "https://m.booking.naver.com/booking/6/bizes/689986?area=pll&entry=pll&theme=place",
+      "sourceName": "더클라임 연남점 운영자 네이버 예약",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://linktr.ee/theclimb_life",
+        "https://m.booking.naver.com/booking/6/bizes/689986?area=pll&entry=pll&theme=place"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://m.booking.naver.com/booking/6/bizes/689986?area=pll&entry=pll&theme=place",
+      "parkingSourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "date-4233-apgujeong",
+      "name": "4233 마음센터 압구정점",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 언주로170길 22 B1",
+      "lat": 37.5266091,
+      "lng": 127.035422,
+      "summary": "두 사람이 함께 활동하며 서로의 반응과 생각을 살펴보는 체험 전시예요. 체험 후 제공되는 결과를 보며 대화를 이어갈 수 있어요.",
+      "tags": [
+        "둘이체험",
+        "인터랙티브전시",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "공식 안내에 따라 네이버 사전예약이 필요해요. 2인 이상·만 14세 이상 이용할 수 있고 예약시간 10분 전 도착을 안내해요.",
+      "priceNote": "요금은 공식 확인이 필요해요.",
+      "scheduleNote": "10:00~21:00, 마지막 예약은 19:45예요. 휴무일은 예약 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "website": "https://www.4233.kr/4233_Apgujeong",
+      "sourceUrl": "https://www.4233.kr/4233_Apgujeong",
+      "sourceName": "4233 마음센터 압구정점 공식 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://www.4233.kr/4233_Apgujeong"
+      ],
+      "transitAccess": [],
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://www.4233.kr/4233_Apgujeong",
+        "method": "official-page-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "naver.maps.LatLng"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요."
+      }
+    },
+    {
+      "id": "date-songeun-cheongdam",
+      "name": "송은",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 도산대로 441",
+      "lat": 37.5241627891516,
+      "lng": 127.044120642323,
+      "summary": "동시대 미술을 소개하는 전시 공간이에요. 전시와 함께 청담동 건물의 형태와 공간을 살펴볼 수 있어요.",
+      "tags": [
+        "미술관",
+        "현대미술",
+        "건축"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "자율관람과 도슨트 모두 네이버 사전예약으로 운영해요. 방문할 전시와 회차를 공식 안내에서 확인해 주세요.",
+      "priceNote": "무료 관람으로 안내해요.",
+      "scheduleNote": "기본 관람은 월~토 11:00~18:30이며 일요일과 공휴일에는 일반 관람을 쉬어요. 2026년 12월 20일은 특별 개관 안내가 있으므로 당일 시간은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unavailable",
+      "parkingNote": "일반 관람객은 주차할 수 없어요. 교통약자는 미리 문의해 주세요.",
+      "website": "https://songeun.or.kr/",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EC%86%A1%EC%9D%80%EA%B0%A4%EB%9F%AC%EB%A6%AC/KOP003778",
+      "sourceName": "서울관광재단 Visit Seoul",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitseoul.net/attractions/%EC%86%A1%EC%9D%80%EA%B0%A4%EB%9F%AC%EB%A6%AC/KOP003778",
+        "https://songeun.or.kr/",
+        "https://www.gangnam.go.kr/office/gfac/board/gfac_artcube_02/514/view.do?mid=gfac_artcube_02"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://korean.visitseoul.net/attractions/%EC%86%A1%EC%9D%80%EA%B0%A4%EB%9F%AC%EB%A6%AC/KOP003778",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitseoul.net/attractions/%EC%86%A1%EC%9D%80%EA%B0%A4%EB%9F%AC%EB%A6%AC/KOP003778",
+        "method": "official-tourism-page-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "f_open_route_map latitude/longitude",
+          "data-map-y",
+          "data-map-x"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요."
+      },
+      "closedDates": [
+        "2026-12-25",
+        "2026-12-27",
+        "2027-01-01",
+        "2027-01-03",
+        "2027-01-10",
+        "2027-01-17",
+        "2027-01-24",
+        "2027-01-31"
+      ]
+    },
+    {
+      "id": "date-leeum-museum",
+      "name": "리움미술관",
+      "category": "unique",
+      "region": "서울",
+      "city": "용산구",
+      "address": "서울특별시 용산구 이태원로55길 60-16",
+      "lat": 37.53854914108885,
+      "lng": 126.9984927659692,
+      "summary": "고미술과 현대미술을 함께 볼 수 있는 미술관이에요. 서로 다른 건물의 공간을 걸으며 작품과 건축을 살펴볼 수 있어요.",
+      "tags": [
+        "미술관",
+        "고미술",
+        "현대미술"
+      ],
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "개인 관람은 현장 입장도 가능하지만 사전예약을 권장해요. 10명 이상 단체는 사전예약이 필요해요.",
+      "priceNote": "고미술 상설전은 무료이며 기획전은 전시별 요금을 확인해 주세요.",
+      "scheduleNote": "화~일 10:00~18:00, 입장 마감 17:30. 월요일·1월1일·설과 추석 당일 휴관해요.",
+      "accessNote": "",
+      "parkingStatus": "limited",
+      "parkingNote": "주차공간이 협소해요. 2026년 12월2일부터 고객주차장 엘리베이터 공사로 대중교통 이용을 권장하고 있어요.",
+      "website": "https://www.leeumhoam.org/leeum/",
+      "sourceUrl": "https://www.leeumhoam.org/leeum/info/visit",
+      "sourceName": "리움미술관 공식 방문 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://www.leeumhoam.org/leeum/info/visit",
+        "https://www.leeumhoam.org/leeum/info/notice/256"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://www.leeumhoam.org/leeum/info/notice/256",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bc6296bf-45e7-4384-bb6a-c92f934ed321",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "bc6296bf-45e7-4384-bb6a-c92f934ed321"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/42/4104642_image2_1.jpg",
+          "title": "서울_리움미술관 (1).jpg",
+          "alt": "리움미술관 원형 천장과 실내 공간 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130525&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-kmca-seoul",
+      "name": "K현대미술관",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울특별시 강남구 선릉로 807",
+      "lat": 37.5243794081,
+      "lng": 127.0391717657,
+      "summary": "다양한 현대미술 전시를 소개하는 사립 미술관이에요. 관람할 전시에 따라 작품 구성과 이용 요금이 달라질 수 있어요.",
+      "tags": [
+        "미술관",
+        "현대미술",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 공식 확인이 필요해요.",
+      "scheduleNote": "화~일 10:00~19:00, 마지막 입장 18:00이며 월요일 휴관해요.",
+      "accessNote": "",
+      "parkingStatus": "limited",
+      "parkingNote": "미술관 뒤편 외부 유료주차장을 안내해요. 공간이 협소하므로 대중교통 이용을 권장해요.",
+      "website": "https://www.kmcaseoul.org/contact",
+      "sourceUrl": "https://www.kmcaseoul.org/contact",
+      "sourceName": "K현대미술관 공식 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://www.kmcaseoul.org/contact"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://www.kmcaseoul.org/contact",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2773265&langDiv=KOR",
+        "method": "official-tourism-content-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "tourDb.yCoord",
+          "tourDb.xCoord",
+          "visible=true"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "contentId": "2773265"
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/2778977_image2_1.jpg",
+          "title": "서울_강남구_K현대미술관_ 외경",
+          "alt": "K현대미술관 건물 외관 자료사진",
+          "credit": "K Museum of Contemporary Art · 한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2773265&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-2670917c",
+      "name": "해운대 블루라인파크",
+      "category": "unique",
+      "region": "부산",
+      "city": "해운대구",
+      "address": "부산광역시 해운대구 청사포로 116 (중동)",
+      "lat": 35.16124801200132,
+      "lng": 129.19140031201013,
+      "summary": "해안 옛 철길을 활용한 해변열차와 스카이캡슐을 타고 바다를 바라보는 관광시설이에요. 열차와 캡슐의 탑승권·출발 정거장은 따로 확인해 주세요.",
+      "tags": [
+        "해변열차",
+        "스카이캡슐",
+        "바다전망"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "공식 온라인 예매 안내가 있어요. 상품별 출발 정거장·탑승 시간을 확인해 주세요. 당일 잔여 좌석과 예약 필수 여부는 확인하지 않았어요.",
+      "priceNote": "해변열차 1회 8,000원, 2회 12,000원, 모든역 탑승권 16,000원. 스카이캡슐·패키지는 별도 요금이에요.",
+      "accessNote": "표시된 대표 위치는 청사포정거장이에요. 상품별 출발 정거장과 탑승 안내를 확인해 주세요.",
+      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 정거장별 주차 지원 조건은 별도 확인이 필요해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "동절기(11~2월) 해변열차 09:00~19:00, 스카이캡슐 08:30~18:00. 연중무휴 안내이며 기상·안전 사유로 운행이 달라질 수 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2670917c-c7b0-43be-a174-bd5ae40372f1",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.bluelinepark.com/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2670917c-c7b0-43be-a174-bd5ae40372f1",
+        "https://www.bluelinepark.com/beachTramTime.do",
+        "https://www.bluelinepark.com/beachTramFare.do",
+        "https://www.bluelinepark.com/faqList.do"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2672393&langDiv=KOR",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2670917c-c7b0-43be-a174-bd5ae40372f1",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2670917c-c7b0-43be-a174-bd5ae40372f1",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "2670917c-c7b0-43be-a174-bd5ae40372f1",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/73/3484873_image2_1.jpg",
+          "title": "해운대블루라인파크 (4)",
+          "alt": "해운대 블루라인파크의 바닷가 고가 선로와 스카이캡슐 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2672393&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-f7a32cb8",
+      "name": "부산현대미술관",
+      "category": "unique",
+      "region": "부산",
+      "city": "사하구",
+      "address": "부산광역시 사하구 낙동남로 1191 부산현대미술관",
+      "lat": 35.1093302595485,
+      "lng": 128.942691888704,
+      "summary": "을숙도에서 현대미술 전시를 만나는 미술관이에요. 전시마다 작품과 관람 구성이 달라 방문 전에 현재 전시를 확인하기 좋아요.",
+      "tags": [
+        "현대미술",
+        "미술관",
+        "실내전시"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "기본 관람은 무료이며 일부 전시는 유료예요.",
+      "accessNote": "",
+      "parkingNote": "공식 관광 안내에 주차장이 있어요. 적용 요금과 운영 조건은 방문 전에 확인해 주세요.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~18:00, 입장 마감 17:30. 월요일과 1월 1일 휴관하며 월요일이 공휴일이면 다음 날 쉬어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7a32cb8-ef8c-4302-8d75-48a573906a88",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.busan.go.kr/moca/index",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7a32cb8-ef8c-4302-8d75-48a573906a88"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605688&langDiv=KOR",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7a32cb8-ef8c-4302-8d75-48a573906a88",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7a32cb8-ef8c-4302-8d75-48a573906a88",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f7a32cb8-ef8c-4302-8d75-48a573906a88",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/82/3506182_image2_1.jpg",
+          "title": "부산_부산현대미술관 (1)",
+          "alt": "부산현대미술관 전시 공간 자료사진. 현재 전시 구성과 다를 수 있어요.",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605688&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-official-arte-museum-busan",
+      "name": "아르떼뮤지엄 부산",
+      "category": "unique",
+      "region": "부산",
+      "city": "영도구",
+      "address": "부산광역시 영도구 해양로247번길 29",
+      "lat": 35.08648,
+      "lng": 129.07591,
+      "summary": "빛과 소리로 재해석한 자연 풍경을 걸으며 감상하는 미디어아트 전시관이에요. 부산 지점의 전시 안내에서 방문할 때의 작품 구성을 확인해 주세요.",
+      "tags": [
+        "미디어아트",
+        "실내전시",
+        "영도"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "공식 FAQ에서 현장 구매도 가능하다고 안내해요.",
+      "priceNote": "2026-12-16 공식 표시 성인 관람권은 평일 19,000원, 주말·공휴일 22,000원이에요. 할인 종료일은 미확인이므로 구매 전에 금액을 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "비짓부산 안내에 일반·장애인 주차장이 있어요. 주차 요금은 별도 확인이 필요해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "매일 10:00~20:00, 입장 마감 19:00. 연중무휴로 안내해요.",
+      "sourceUrl": "https://kr.artemuseum.com/busan",
+      "sourceName": "아르떼뮤지엄 부산 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://kr.artemuseum.com/busan",
+      "verificationSources": [
+        "https://kr.artemuseum.com/busan",
+        "https://kr.artemuseum.com/faq-busan",
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2091"
+      ],
+      "photoPageUrl": "https://kr.artemuseum.com/busan",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2091",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201001001000&uc_seq=2091",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "lat",
+          "lng"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      }
+    },
+    {
+      "id": "date-official-halla-digital-art-museum",
+      "name": "한라디지털아트뮤지엄",
+      "category": "unique",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 한라대학로 38 제주한라대학교 금호세계교육관 로비층",
+      "lat": 33.4773741,
+      "lng": 126.4746605,
+      "summary": "제주한라대학교 안에서 영상과 소리로 구성한 디지털아트를 감상하는 전시관이에요. 관람 안내에서 현재 전시 내용을 확인해 주세요.",
+      "tags": [
+        "디지털아트",
+        "실내전시",
+        "미디어아트"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "공식 안내에 예약 없이 현장에서 티켓을 구매해 입장할 수 있다고 명시돼요.",
+      "priceNote": "일반 관람권은 성인 15,000원·청소년 13,000원·어린이 10,000원이에요. 할인 조건은 별도 확인이 필요해요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "매일 10:00~19:30, 입장 마감 18:30. 연중무휴로 안내해요.",
+      "sourceUrl": "https://www.halladigitalartmuseum.com/preview/guide.htm",
+      "sourceName": "한라디지털아트뮤지엄 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.halladigitalartmuseum.com/preview/guide.htm",
+      "verificationSources": [
+        "https://www.halladigitalartmuseum.com/preview/guide.htm",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013579"
+      ],
+      "photoPageUrl": "https://www.halladigitalartmuseum.com/preview/guide.htm",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013579",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "pre[data-key=latitude]",
+          "pre[data-key=longitude]"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      }
+    },
+    {
+      "id": "date-kto-cid-2740014",
+      "name": "노형수퍼마켙",
+      "category": "unique",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 노형로 89",
+      "lat": 33.4649770932056,
+      "lng": 126.455206510471,
+      "summary": "수퍼마켓 콘셉트의 입구에서 시작해 빛과 영상으로 꾸민 공간을 둘러보는 미디어아트 전시관이에요. 현재 전시 구성은 공식 안내를 확인해 주세요.",
+      "tags": [
+        "미디어아트",
+        "실내전시",
+        "노형"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "성인15,000원·청소년13,000원·어린이10,000원이에요. 할인·패키지 요금은 별도예요.",
+      "accessNote": "운영자는 휠체어와 유모차 이용이 제한된다고 안내해요.",
+      "parkingNote": "한국관광공사 안내에 주차시설이 있어요. 주차 요금은 미확인이에요.",
+      "parkingStatus": "available",
+      "scheduleNote": "매일09:00~19:00, 입장 마감18:00. 연중무휴로 안내해요.",
+      "sourceUrl": "https://nohyung-supermarket.com/",
+      "sourceName": "노형수퍼마켙 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://nohyung-supermarket.com/",
+      "verificationSources": [
+        "https://nohyung-supermarket.com/",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=60bf63e2-6a3c-4ac6-88b3-91b1790e45a8"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2740014&langDiv=KOR",
+      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=60bf63e2-6a3c-4ac6-88b3-91b1790e45a8",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=60bf63e2-6a3c-4ac6-88b3-91b1790e45a8",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "locationX (latitude)",
+          "locationY (longitude)",
+          "kakao.maps.LatLng(locationX, locationY)"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/76/3350676_image2_1.jpg",
+          "title": "제주_노형수퍼마겥 (3)",
+          "alt": "노형수퍼마켙의 빛과 영상 전시실 자료사진. 현재 전시 구성과 다를 수 있어요.",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2740014&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-kto-fc6bb5d6",
+      "name": "아이바가든",
+      "category": "unique",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 고성남서길 10",
+      "lat": 33.433618657926296,
+      "lng": 126.42206427226039,
+      "summary": "애월에서 여러 주제의 빛과 영상 공간을 둘러보는 미디어아트 전시관이에요. 상설 전시관을 중심으로 방문하고 개별 공연·매장 운영은 따로 확인해 주세요.",
+      "tags": [
+        "미디어아트",
+        "실내전시",
+        "애월"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "운영자가 현장·온라인 입장권을 각각 안내해요. 온라인 예약의 할인·사용 조건은 구매 전에 확인해 주세요.",
+      "priceNote": "일반 현장 관람권은 성인15,000원·청소년13,000원·어린이10,000원이에요. 온라인·패키지·할인 조건은 별도로 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 관광정보에 주차시설이 있어요. 주차 요금은 미확인이에요.",
+      "parkingStatus": "available",
+      "scheduleNote": "매일09:00~19:00, 입장 마감18:00. 연중무휴로 안내해요.",
+      "sourceUrl": "https://xn--o39a91o96f18j9vc.kr/",
+      "sourceName": "아이바가든 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://xn--o39a91o96f18j9vc.kr/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc6bb5d6-e6ca-49b8-88d0-78d0acdae513",
+        "https://xn--o39a91o96f18j9vc.kr/",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013561"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3005374&langDiv=KOR",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc6bb5d6-e6ca-49b8-88d0-78d0acdae513",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc6bb5d6-e6ca-49b8-88d0-78d0acdae513",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "fc6bb5d6-e6ca-49b8-88d0-78d0acdae513",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/36/3552836_image2_1.jpg",
+          "title": "제주_아이바가든 (2)",
+          "alt": "아이바가든 입장권 매표소와 건물 앞 공간 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3005374&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-starfield-library-suwon",
+      "name": "별마당도서관 스타필드 수원점",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기도 수원시 장안구 수성로 175 스타필드 수원 4~7층",
+      "lat": 37.28743012071515,
+      "lng": 126.99154442061335,
+      "summary": "여러 층 높이로 이어진 서가 주변에서 책과 공간을 즐기는 열린 도서관이에요. 각자 고른 책을 보며 잠시 쉬어 갈 수 있어요.",
+      "tags": [
+        "도서관",
+        "독서",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "열린 도서관은 누구나 자유롭게 이용할 수 있어요. 별도 강연·행사는 개별 안내를 확인해 주세요.",
+      "priceNote": "도서관 이용은 무료예요.",
+      "scheduleNote": "매일 10:00~22:00로 안내해요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "스타필드 주차장을 이용할 수 있어요. 방문일 주차 안내를 확인해 주세요.",
+      "website": "https://www.starfield.co.kr/suwon/starfieldLibrary/library.do",
+      "sourceUrl": "https://www.starfield.co.kr/suwon/starfieldLibrary/library.do",
+      "sourceName": "스타필드 수원 별마당도서관 공식 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://www.starfield.co.kr/suwon/starfieldLibrary/library.do"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0b02669f-d1ce-4f43-881c-c1a8d881381a",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0b02669f-d1ce-4f43-881c-c1a8d881381a",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "0b02669f-d1ce-4f43-881c-c1a8d881381a"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/76/3546876_image2_1.JPG",
+          "title": "수원_별마당 도서관 스타필드 수원점 (1)",
+          "alt": "별마당도서관 스타필드 수원점 서가와 실내 공간 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3335521&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-hyundai-motorstudio-goyang",
+      "name": "현대모터스튜디오 고양",
+      "category": "unique",
+      "region": "경기",
+      "city": "고양시",
+      "address": "경기도 고양시 일산서구 킨텍스로 217-6",
+      "lat": 37.6662056038261,
+      "lng": 126.747682828314,
+      "summary": "자동차가 만들어지는 과정과 기술을 전시·체험으로 만나는 공간이에요. 차량을 보거나 예약한 체험전시를 함께 둘러볼 수 있어요.",
+      "tags": [
+        "자동차",
+        "체험전시",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "상설 체험전시와 4D Ride는 사전예약이 필수예요. 예약 가능 회차와 각 체험의 이용 제한을 공식 페이지에서 확인해 주세요.",
+      "priceNote": "개인 성인 상설전시 10,000원, 4D Ride 7,000원, 통합권 16,000원이에요. 연령·할인 조건은 공식 안내를 확인해 주세요.",
+      "scheduleNote": "전시 공간은 09:00~20:00, 체험전시는 평일 10:00~18:20·주말과 공휴일 10:00~19:00예요. 체험전시는 월요일 휴관해요. 신정은 휴관하며, 설날과 추석은 당일과 다음 날 휴관해요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차장이 있고 유료 체험전시 이용객은 2시간 무료 주차를 안내해요. 구매·프로그램별 지원 시간과 초과 요금은 공식 안내를 확인해 주세요.",
+      "website": "https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01",
+      "sourceUrl": "https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01",
+      "sourceName": "현대 모터스튜디오 고양 공식 이용 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01",
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=112797"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://motorstudio.hyundai.com/goyang/cotn/at/utzInfo.do?strgCd=01",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=112797",
+        "method": "official-tourism-page-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "JSON-LD geo.latitude/longitude",
+          "map var lat/lot"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요."
+      },
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-yeoju-museum",
+      "name": "여주박물관",
+      "category": "unique",
+      "region": "경기",
+      "city": "여주시",
+      "address": "경기도 여주시 신륵사길 6-12",
+      "lat": 37.29965325034427,
+      "lng": 127.65337922243431,
+      "summary": "여주의 역사와 생활문화를 담은 유물을 둘러보는 박물관이에요. 상설전시를 보며 지역의 옛 이야기를 만나볼 수 있어요.",
+      "tags": [
+        "박물관",
+        "지역역사",
+        "무료관람"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "무료 관람으로 안내해요.",
+      "scheduleNote": "3~10월 09:00~18:00, 11~2월 09:00~17:00예요. 월요일·1월1일·설과 추석 당일 휴관해요. 임시 운영 변경은 방문 전 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능으로 안내해요.",
+      "website": "https://www.yeoju.go.kr/museum/index.do",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d85f4ff6-6c01-4964-a465-c557b1d45d7e",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d85f4ff6-6c01-4964-a465-c557b1d45d7e"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d85f4ff6-6c01-4964-a465-c557b1d45d7e",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d85f4ff6-6c01-4964-a465-c557b1d45d7e",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "d85f4ff6-6c01-4964-a465-c557b1d45d7e"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/94/3540494_image2_1.jpg",
+          "title": "여주_여주박물관 (1)",
+          "alt": "여주박물관 출입구와 건물 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130965&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-the-sky-184",
+      "name": "청라하늘대교 더스카이184",
+      "region": "인천",
+      "city": "서해구",
+      "address": "인천광역시 서해구 로봇랜드로 127-85 (청라동)",
+      "lat": 37.5169378996247,
+      "lng": 126.602929682858,
+      "summary": "청라하늘대교의 전망 공간에서 바다와 도시 풍경을 둘러보는 체험 시설이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "recommended",
+      "bookingNote": "시간대별 사전 예매를 권장해요. 현장 구매와 체험 가능 여부는 잔여 인원·기상·운영 사정에 따라 달라지므로 공식 예매 안내를 확인해 주세요.",
+      "priceNote": "상품별 현재 요금은 공식 예매 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 FAQ에 방문객 주차장 이용이 안내돼요. 현재 요금과 주차 조건은 방문 전 확인해 주세요.",
+      "scheduleNote": "10:00~20:00. 월요일 휴무이며 공휴일인 월요일은 다음날 휴무예요. 1월1일·설·추석 당일 휴무. 회차·입장 마감은 상품별 안내를 확인해 주세요.",
+      "sourceUrl": "https://mirihae.com/thesky184/sub/panorama.do",
+      "sourceName": "청라하늘대교 더스카이184 공식 운영 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://mirihae.com/thesky184/",
+      "verificationSources": [
+        "https://mirihae.com/thesky184/sub/panorama.do",
+        "https://mirihae.com/thesky184/board/faq.do",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD26052715445472658"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전망",
+        "대교",
+        "체험"
+      ],
+      "category": "unique",
+      "photoPageUrl": "https://mirihae.com/thesky184/sub/facility.do",
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD26052715445472658",
+        "method": "official-page-map-script",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "mapy",
+          "mapx"
+        ],
+        "note": "인천관광공사 상세 페이지에서 제공하는 해당 전망시설 대표 지도 좌표예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://mirihae.com/thesky184/board/faq.do",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-f01dbcf5",
+      "name": "대구 계산동성당",
+      "region": "대구",
+      "city": "중구",
+      "address": "대구광역시 중구 서성로 10 (계산동2가)",
+      "lat": 35.86759223473635,
+      "lng": 128.58716328386916,
+      "summary": "벽돌 외관과 첨탑이 있는 성당 건축을 둘러보는 장소예요. 미사와 종교행사가 진행되는 공간이니 현장 안내를 따라 주세요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보에 주차 가능으로 안내돼요. 관광 방문객의 이용 조건과 요금은 성당 안내를 확인해 주세요.",
+      "scheduleNote": "일반 방문객 관람 시간과 휴무는 확인되지 않았어요. 공식 미사 일정은 관광 관람 시간이 아니므로 내부 방문은 성당에 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f01dbcf5-1ac0-48f5-900b-e5c4bf761260",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "http://www.gyesancathedral.kr/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f01dbcf5-1ac0-48f5-900b-e5c4bf761260",
+        "http://www.gyesancathedral.kr/"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "건축",
+        "성당",
+        "도심산책"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f01dbcf5-1ac0-48f5-900b-e5c4bf761260",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f01dbcf5-1ac0-48f5-900b-e5c4bf761260",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f01dbcf5-1ac0-48f5-900b-e5c4bf761260",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3533035_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/35/3533035_image2_1.jpg",
+          "title": "대구 계산동성당 (1)",
+          "alt": "대구 계산동성당의 벽돌 외관과 첨탑",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=250332&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f01dbcf5-1ac0-48f5-900b-e5c4bf761260"
+    },
+    {
+      "id": "date-unique-03666968",
+      "name": "대구예술발전소",
+      "region": "대구",
+      "city": "중구",
+      "address": "대구광역시 중구 달성로22길 31-12",
+      "lat": 35.8754440376733,
+      "lng": 128.584526388293,
+      "summary": "옛 산업시설을 활용한 문화 공간에서 전시와 예술 프로그램을 만나는 장소예요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "일반 관람은 무료로 안내되며 기획전·프로그램은 별도 요금이 있을 수 있어요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능·무료로 안내돼요.",
+      "scheduleNote": "11~3월10:00~18:00(입장마감17:30),4~10월10:00~19:00(입장마감18:30). 월요일·1월1일·설·추석당일 휴관하며 월요일이 공휴일이면 다음 평일에 쉬어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03666968-9f2e-4a9c-add8-51e89fde65a9",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.daeguartfactory.kr/front/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03666968-9f2e-4a9c-add8-51e89fde65a9",
+        "https://www.daeguartfactory.kr/front/",
+        "https://dgfca.or.kr/article/REPORT_NEWS/detail/8591"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전시",
+        "예술",
+        "실내"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03666968-9f2e-4a9c-add8-51e89fde65a9",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "03666968-9f2e-4a9c-add8-51e89fde65a9",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03666968-9f2e-4a9c-add8-51e89fde65a9",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/3403233_image2_1.JPG",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/33/3403233_image2_1.JPG",
+          "title": "대구예술발전소 (2)",
+          "alt": "대구예술발전소의 붉은 벽돌 건물 외관",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1935424&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03666968-9f2e-4a9c-add8-51e89fde65a9",
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-306e5076",
+      "name": "전일빌딩245",
+      "region": "광주",
+      "city": "동구",
+      "address": "전남광주통합특별시 동구 금남로 245",
+      "lat": 35.1483590456295,
+      "lng": 126.918717121719,
+      "summary": "5·18의 기록과 전시 공간을 둘러보며 광주의 역사를 살펴보는 문화시설이에요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "공식 운영자는 주차공간이 협소해 대중교통 이용을 권장해요. 관광정보의 주차 안내와 차이가 있어 일반 방문객의 주차 조건은 확인이 필요해요.",
+      "scheduleNote": "일반 이용09:00~22:00(동절기09:00~21:00). 5·18기념공간·관광센터·디지털정보도서관은10:00~19:00(입장마감18:30). 1월1일·설·추석당일 휴관하며 공간별 운영이 달라요.",
+      "sourceUrl": "https://www.gwangju.go.kr/jeonil/contentsView.do?pageId=jeonil22",
+      "sourceName": "전일빌딩245 공식 운영 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.gwangju.go.kr/jeonil/",
+      "verificationSources": [
+        "https://www.gwangju.go.kr/jeonil/contentsView.do?pageId=jeonil22",
+        "https://www.gwangju.go.kr/jeonil/contentsView.do?pageId=jeonil5",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=306e5076-398c-4780-8137-b1f0a9f98c47"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "전시",
+        "역사",
+        "실내"
+      ],
+      "category": "unique",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=306e5076-398c-4780-8137-b1f0a9f98c47",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "306e5076-398c-4780-8137-b1f0a9f98c47",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/77/4007777_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/77/4007777_image2_1.jpg",
+          "title": "광주 당일치기 도보 여행 코스 실내 가볼만한곳_전일빌딩245_4-1.jpg",
+          "alt": "전일빌딩245의 입구 표지",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2666987&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=306e5076-398c-4780-8137-b1f0a9f98c47",
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-unique-redone-cheomdan",
+      "name": "레드원클라이밍 첨단",
+      "region": "광주",
+      "city": "광산구",
+      "address": "광주광역시 광산구 첨단강변로87번길 20 (상상포레스트)",
+      "lat": 35.21478985914041,
+      "lng": 126.85127432634135,
+      "summary": "볼더링과 클라이밍을 체험할 수 있는 실내 운동 공간이에요. 수업과 일일 이용 조건은 운영자 안내를 확인해 주세요.",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "운영자 등록 프로필에서 무료 주차를 안내해요.",
+      "scheduleNote": "운영자 등록 정보는11:00~23:00,연중무휴로 안내해요. 방문 전 최신 공지를 확인해 주세요.",
+      "sourceUrl": "https://www.daangn.com/kr/local-profile/레드원클라이밍-첨단-uc4bsexrhteb/",
+      "sourceName": "레드원클라이밍 첨단 운영자 등록 프로필",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.instagram.com/redone_cheomdan/",
+      "verificationSources": [
+        "https://www.daangn.com/kr/local-profile/레드원클라이밍-첨단-uc4bsexrhteb/"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "클라이밍",
+        "볼더링",
+        "실내"
+      ],
+      "category": "unique",
+      "photoPageUrl": "https://www.instagram.com/redone_cheomdan/",
+      "coordinateSource": {
+        "url": "https://www.daangn.com/kr/local-profile/레드원클라이밍-첨단-uc4bsexrhteb/",
+        "method": "operator-public-profile-jsonld",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "geo.latitude",
+          "geo.longitude"
+        ],
+        "note": "업체 관리자가 직접 등록한 공식 매장 프로필의 공개 지도 좌표예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://www.daangn.com/kr/local-profile/레드원클라이밍-첨단-uc4bsexrhteb/",
+      "parkingSourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "date-kto-c15dd89a",
+      "name": "태화강동굴피아",
+      "category": "unique",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 남산로 306",
+      "lat": 35.5452411711422,
+      "lng": 129.302437747633,
+      "summary": "일제강점기에 만든 인공동굴을 전시·관람 공간으로 조성한 곳이에요. 동굴을 따라 역사와 전시물을 둘러볼 수 있어요.",
+      "tags": [
+        "인공동굴",
+        "역사전시",
+        "실내체험"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "개인 성인2,000원·청소년 및 군인1,500원·어린이1,000원이에요. 면제·단체 조건은 공식 안내를 확인해 주세요.",
+      "accessNote": "안전모를 착용해야 하며 동굴 내부 음식물 반입이 제한돼요.",
+      "parkingNote": "운영자는 동굴피아·태화강전망대 무료 주차장과 태화교 유료 공영주차장을 안내해요. 주차 후 도보 이동이 필요해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:00~18:00, 월요일·설날·추석 당일 휴무. 기상 악화나 시설 점검 때 운영이 달라질 수 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c15dd89a-5f88-4f16-897d-60384c54c604",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.uncmc.or.kr/portal/index.ulsan?menuCd=DOM_000000101001008000",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c15dd89a-5f88-4f16-897d-60384c54c604",
+        "https://www.uncmc.or.kr/portal/index.ulsan?menuCd=DOM_000000101001008000"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605809&langDiv=KOR",
+      "parkingSourceUrl": "https://www.uncmc.or.kr/portal/index.ulsan?menuCd=DOM_000000101001008000",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c15dd89a-5f88-4f16-897d-60384c54c604",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "c15dd89a-5f88-4f16-897d-60384c54c604",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/08/2601308_image2_1.jpg",
+          "title": "울산_썸 타는 우리 ‘오늘부터 1일’, 울산 태화강_14",
+          "alt": "태화강동굴피아 동굴 내부 전시 공간 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2605809&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-official-jangsaengpo-culture-warehouse",
+      "name": "장생포문화창고",
+      "category": "unique",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 장생포고래로 110",
+      "lat": null,
+      "lng": null,
+      "summary": "옛 냉동창고를 활용한 복합문화공간으로, 상설 기념관과 갤러리·북카페를 둘러볼 수 있어요. 개별 전시·공연은 별도 일정을 확인해 주세요.",
+      "tags": [
+        "복합문화공간",
+        "전시",
+        "장생포"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "전시·공연·체험에 따라 예약 조건이 달라요. 일반 방문의 예약 필수 여부는 미확인이에요.",
+      "priceNote": "전시·공연·체험별 요금은 해당 프로그램 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "운영자 FAQ에 제1·2주차장 무료 이용 안내가 있어요. 주차장 운영10:00~21:00,월요일휴무.",
+      "parkingStatus": "available",
+      "scheduleNote": "10:00~21:00. 월요일·1월1일·설날과 추석 당일 휴무로 안내해요. 개별 전시·프로그램 시간은 다를 수 있어요.",
+      "sourceUrl": "https://www.uwcf.or.kr/jspculturedepot/index_main",
+      "sourceName": "고래문화재단 장생포문화창고",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.uwcf.or.kr/jspculturedepot/index_main",
+      "verificationSources": [
+        "https://www.uwcf.or.kr/jspculturedepot/index_main",
+        "https://www.uwcf.or.kr/jspculturedepot/intro/map",
+        "https://www.uwcf.or.kr/jspculturedepot/community/faq?prc=view&n=2&pg="
+      ],
+      "photoPageUrl": "https://www.uwcf.or.kr/jspculturedepot/index_main",
+      "parkingSourceUrl": "https://www.uwcf.or.kr/jspculturedepot/community/faq?prc=view&n=2&pg=",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-kto-6e2ba08b",
+      "name": "태화복합문화공간 만디",
+      "category": "unique",
+      "region": "울산",
+      "city": "중구",
+      "address": "울산광역시 중구 백양로 62 (성안동)",
+      "lat": 35.57371957165376,
+      "lng": 129.31267108307713,
+      "summary": "성안동에서 전시와 문화·명상 프로그램을 운영하는 복합문화공간이에요. 전시실과 교육·명상 프로그램의 이용 조건은 따로 확인해 주세요.",
+      "tags": [
+        "복합문화공간",
+        "전시",
+        "문화체험"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "전시·교육·명상 프로그램의 예약 조건은 각각 확인해 주세요. 일반 방문의 예약 필수 여부는 미확인이에요.",
+      "priceNote": "시설·프로그램별 요금이 달라요. 이용할 전시·프로그램의 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "한국관광공사 안내에 무료 주차가 가능해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영자 기본 안내는 화~일10:00~18:00,월요일·설날·추석당일휴관이에요. 프로그램별로 탄력 운영해요.",
+      "sourceUrl": "https://www.mandi.co.kr/",
+      "sourceName": "태화복합문화공간 만디 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.mandi.co.kr/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e2ba08b-6a99-46eb-9c12-7125d88ddb49",
+        "https://www.mandi.co.kr/"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3410708&langDiv=KOR",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e2ba08b-6a99-46eb-9c12-7125d88ddb49",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e2ba08b-6a99-46eb-9c12-7125d88ddb49",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "6e2ba08b-6a99-46eb-9c12-7125d88ddb49",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/80/3410680_image2_1.jpg",
+          "title": "울산_태화복합문화공간 만디 (1)",
+          "alt": "태화복합문화공간 만디의 건물과 야외 공간 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3410708&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-daejeon-museum-art",
+      "name": "대전시립미술관",
+      "category": "unique",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 둔산대로 155",
+      "lat": 36.366988348016,
+      "lng": 127.385704504338,
+      "summary": "현대미술과 지역 작가의 작품을 소개하는 미술관이에요. 관심 있는 전시를 고르고 작품을 함께 감상할 수 있어요.",
+      "tags": [
+        "미술관",
+        "현대미술",
+        "실내"
+      ],
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약·현장 이용 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "일반전시 성인 개인 관람료는 500원이에요. 기획·특별전은 전시별로 별도 요금을 확인해 주세요.",
+      "scheduleNote": "3~10월 10:00~19:00, 11~2월 10:00~18:00예요. 마지막 수요일은 각각21:00·20:00까지 운영해요. 월요일·1월1일·설과 추석 당일 휴관이며 공휴일인 월요일에는 운영 후 다음날 쉬어요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "관광공사는 주차 가능으로 안내해요. 상세 주차 조건은 방문 전에 확인해 주세요.",
+      "website": "https://www.daejeon.go.kr/dma/index.do",
+      "sourceUrl": "https://daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
+      "sourceName": "대전시립미술관 공식 관람 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e9a066c-e236-4b40-91d7-291804562fe8",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e9a066c-e236-4b40-91d7-291804562fe8",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "5e9a066c-e236-4b40-91d7-291804562fe8"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/36/4065136_image2_1.jpg",
+          "title": "대전_대전시립미술관 (2).jpg",
+          "alt": "대전시립미술관 정문과 건물 자료사진",
+          "credit": "대전광역시 서구청 공식블로그 · 한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=130551&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "date-namsun-ice-rink",
+      "name": "남선공원종합체육관 빙상장",
+      "category": "unique",
+      "region": "대전",
+      "city": "서구",
+      "address": "대전광역시 서구 남선로 66",
+      "lat": null,
+      "lng": null,
+      "summary": "남선공원종합체육관 안에서 사계절 이용하는 실내 빙상장이에요. 자유 스케이팅이나 별도 강습 안내를 확인할 수 있어요.",
+      "tags": [
+        "스케이트",
+        "실내빙상장",
+        "실내스포츠"
+      ],
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "자유스케이트는 온라인 또는 현장 상시 접수를 안내해요. 강습은 별도 신청이 필요하며 장갑·보호구를 착용해야 해요.",
+      "priceNote": "성인 2시간 이용료 4,000원, 스케이트 대여 3,000원, 보호구 2,000원으로 합계 9,000원이에요. 개인 장비·종일권·할인 조건은 별도로 확인해 주세요.",
+      "scheduleNote": "평일 10:00~17:45, 주말·공휴일 10:00~18:45. 매월 넷째 일요일은 정기휴무예요. 단축 운영과 정빙은 공지를 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "체육관 공영주차장을 안내하며 일일 스케이트 이용은 결제 후3시간 주차를 안내해요. 현장 조건을 확인해 주세요.",
+      "website": "https://www.namsunpark.co.kr/",
+      "sourceUrl": "https://www.namsunpark.co.kr/sub/view/skate",
+      "sourceName": "남선공원종합체육관 공식 빙상장 안내",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://www.namsunpark.co.kr/sub/view/skate",
+        "https://www.namsunpark.co.kr/"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://www.namsunpark.co.kr/sub/view/skate",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "closedWeekdays": [
+        {
+          "day": 0,
+          "weeks": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "date-heredium-daejeon",
+      "name": "헤레디움",
+      "category": "unique",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 대전로 735",
+      "lat": 36.32557925667235,
+      "lng": 127.43545474797318,
+      "summary": "옛 근대 건축물을 복원해 전시와 공연을 여는 문화공간이에요. 건물의 흔적을 살펴보고 예약한 전시를 함께 감상할 수 있어요.",
+      "tags": [
+        "문화공간",
+        "전시",
+        "근대건축"
+      ],
+      "indoor": true,
+      "reservation": "required",
+      "bookingNote": "전시와 공연은 공식 웹 또는 앱에서 사전예약한 뒤 관람해요. 당일 예매 조건과 회차를 확인해 주세요.",
+      "priceNote": "전시와 공연별로 요금이 달라 공식 예매 안내를 확인해 주세요.",
+      "scheduleNote": "수~일 11:00~19:00, 입장 마감18:30이며 월요일·화요일은 휴관해요. 내부 사정에 따른 임시 제한 공지도 방문 전 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "limited",
+      "parkingNote": "주차공간이 협소해 대중교통 이용을 권장해요.",
+      "website": "https://heredium.art/",
+      "sourceUrl": "https://heredium.art/community/faq",
+      "sourceName": "헤레디움 공식 FAQ",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "verificationSources": [
+        "https://heredium.art/community/faq",
+        "https://heredium.art/community/notice/39",
+        "https://heredium.art/"
+      ],
+      "transitAccess": [],
+      "parkingSourceUrl": "https://heredium.art/community/faq",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "day": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=54bcbe18-3a2c-441e-9518-66ca30e56145",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "54bcbe18-3a2c-441e-9518-66ca30e56145"
+        }
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/59/3084459_image2_1.JPG",
+          "title": "헤레디움 (2)",
+          "alt": "헤레디움 복원 건물 외관 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=3085034&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-daejeon-daecheong-ecology",
+      "name": "대청호자연생태관",
+      "category": "unique",
+      "region": "대전",
+      "city": "동구",
+      "address": "대전광역시 동구 천개동로 41 (추동)",
+      "lat": 36.3732641216964,
+      "lng": 127.470818404134,
+      "summary": "대청호의 자연과 수몰마을 이야기를 전시와 미디어 체험으로 만나는 생태관이에요.",
+      "tags": [
+        "전시",
+        "문화공간"
+      ],
+      "indoor": true,
+      "status": "active",
+      "reservation": "walk-in",
+      "bookingNote": "일반 관람은 예약 없이 이용할 수 있어요. 단체 체험·교육 프로그램은 별도 예약 안내를 확인해 주세요.",
+      "priceNote": "일반 관람은 무료예요.",
+      "scheduleNote": "화~일요일 야외 09:00~18:00, 실내 09:00~17:30. 월요일·1월 1일·설날과 추석 당일 휴관.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "생태관 안팎에 주차장이 있어요. 장애인 전용 구역을 포함해 안내돼요.",
+      "parkingSourceUrl": "https://www.donggu.go.kr/dg/tour/contents/490",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "sourceUrl": "https://www.donggu.go.kr/dg/tour/contents/490",
+      "sourceName": "대전광역시 동구",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.donggu.go.kr/dg/tour/contents/490",
+      "verificationSources": [
+        "https://www.donggu.go.kr/dg/tour/contents/490",
+        "https://www.donggu.go.kr/dg/tour/contents/542",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d54951fb-3c00-4dfb-bd7d-6f3b532a9e63"
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d54951fb-3c00-4dfb-bd7d-6f3b532a9e63",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d54951fb-3c00-4dfb-bd7d-6f3b532a9e63",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "736422",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에 표시된 시설 대표 위치예요. 현장 입구 위치와 다를 수 있어요."
+      },
+      "suggestedStayMinutes": 60,
+      "durationNote": "방문 계획을 위한 체류시간이며 실제 관람시간과 다를 수 있어요.",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "closedDates": [
+        "2027-01-01"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/23/1585923_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/23/1585923_image2_1.jpg",
+          "title": "대청호생태체험관",
+          "alt": "대청호자연생태관 건물과 앞마당 자료사진",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=736422&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-daejeon-modern-history-hall",
+      "name": "대전근현대사전시관",
+      "category": "unique",
+      "region": "대전",
+      "city": "중구",
+      "address": "대전광역시 중구 중앙로 101 (선화동)",
+      "lat": 36.3259454983819,
+      "lng": 127.420294275893,
+      "summary": "옛 충남도청사 본관에서 대전의 근현대사와 도시 변화를 살펴보는 전시관이에요.",
+      "tags": [
+        "전시",
+        "문화공간"
+      ],
+      "indoor": true,
+      "status": "active",
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 관람 안내에서 확인해 주세요.",
+      "priceNote": "일반 관람은 무료예요.",
+      "scheduleNote": "11~2월 10:00~18:00, 3~10월 10:00~19:00. 입장은 종료 30분 전까지예요. 월요일 휴관하되 공휴일인 월요일은 개관 후 다음 날 쉬어요. 1월 1일·설날·추석 당일 휴관.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "공식 관광정보에 주차 가능으로 안내돼요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8e82a75c-af44-4a76-ae47-71f1e61d1311",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "sourceUrl": "https://www.daejeon.go.kr/his/HisContentsHtmlView.do?menuSeq=5804",
+      "sourceName": "대전광역시",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.daejeon.go.kr/his/HisContentsHtmlView.do?menuSeq=5804",
+      "verificationSources": [
+        "https://www.daejeon.go.kr/his/HisContentsHtmlView.do?menuSeq=5804",
+        "https://www.daejeon.go.kr/his/HisContentsHtmlView.do?menuSeq=633",
+        "https://www.daejeon.go.kr/djBrand/djBrand50View.do?menuSeq=7863&ntatcSeq=1496616596",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8e82a75c-af44-4a76-ae47-71f1e61d1311"
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8e82a75c-af44-4a76-ae47-71f1e61d1311",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8e82a75c-af44-4a76-ae47-71f1e61d1311",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "1964617",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에 표시된 시설 대표 위치예요. 현장 입구 위치와 다를 수 있어요."
+      },
+      "suggestedStayMinutes": 60,
+      "durationNote": "방문 계획을 위한 체류시간이며 실제 관람시간과 다를 수 있어요.",
+      "closedDates": [
+        "2026-12-21",
+        "2026-12-28",
+        "2027-01-01",
+        "2027-01-04"
+      ],
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/19/3512219_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/19/3512219_image2_1.jpg",
+          "title": "대전_대전근현대사전시관 (2)",
+          "alt": "대전근현대사전시관이 있는 옛 충남도청사 외관",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1964617&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/46/4108646_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/46/4108646_image2_1.jpg",
+          "title": "대전_중구_대전근현대사전시관_내부_1.jpg",
+          "alt": "대전근현대사전시관 건물 내부의 계단과 복도",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1964617&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "date-daejeon-born-to-be-classic-banseok",
+      "name": "본투비클래식 반석점",
+      "category": "cafe",
+      "region": "대전",
+      "city": "유성구",
+      "address": "대전광역시 유성구 반석동로40번길 54-15, 1층 (반석동)",
+      "lat": 36.3909184508506,
+      "lng": 127.313969510269,
+      "summary": "재즈 음악을 들으며 커피와 디저트를 즐기는 아메리칸 빈티지 분위기의 카페예요.",
+      "tags": [
+        "음악",
+        "빈티지",
+        "디저트"
+      ],
+      "indoor": true,
+      "status": "active",
+      "reservation": "unknown",
+      "bookingNote": "운영자 소개에 예약 항목이 있지만 필수 예약 여부와 당일 이용 가능 여부는 확인해 주세요.",
+      "priceNote": "운영자 메뉴에 아메리카노 4,500원으로 안내돼요. 메뉴별 가격은 방문 전 확인해 주세요.",
+      "scheduleNote": "운영자 안내상 매일 08:00~23:00, 연중무휴예요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "운영자 소개에 무료 주차가 안내돼요. 이용 구역과 조건은 매장에 확인해 주세요.",
+      "parkingSourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B3%B8%ED%88%AC%EB%B9%84%ED%81%B4%EB%9E%98%EC%8B%9D-%EB%B0%98%EC%84%9D%EC%A0%90-kfr9475z23ke/",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B3%B8%ED%88%AC%EB%B9%84%ED%81%B4%EB%9E%98%EC%8B%9D-%EB%B0%98%EC%84%9D%EC%A0%90-kfr9475z23ke/",
+      "sourceName": "본투비클래식 반석점 운영자 프로필",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://m.place.naver.com/restaurant/2030760881/home",
+      "verificationSources": [
+        "https://www.daangn.com/kr/local-profile/%EB%B3%B8%ED%88%AC%EB%B9%84%ED%81%B4%EB%9E%98%EC%8B%9D-%EB%B0%98%EC%84%9D%EC%A0%90-kfr9475z23ke/"
+      ],
+      "photoPageUrl": "https://www.daangn.com/kr/local-profile/%EB%B3%B8%ED%88%AC%EB%B9%84%ED%81%B4%EB%9E%98%EC%8B%9D-%EB%B0%98%EC%84%9D%EC%A0%90-kfr9475z23ke/",
+      "coordinateSource": {
+        "url": "https://www.daangn.com/kr/local-profile/%EB%B3%B8%ED%88%AC%EB%B9%84%ED%81%B4%EB%9E%98%EC%8B%9D-%EB%B0%98%EC%84%9D%EC%A0%90-kfr9475z23ke/",
+        "method": "operator-public-json-ld-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "LocalBusiness.geo.latitude",
+          "LocalBusiness.geo.longitude"
+        ],
+        "note": "운영자 공개 프로필의 해당 지점 지도 좌표예요."
+      },
+      "suggestedStayMinutes": 60,
+      "durationNote": "방문 계획을 위한 체류시간이며 실제 이용시간과 다를 수 있어요."
     }
   ]
 }

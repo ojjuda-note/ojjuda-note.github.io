@@ -10,8 +10,8 @@
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "fd6dfcbaeba93e239f8629ed0e541b5a15a68eb656ac2d8d82cfa52fc7628b90",
-      "count": 902,
+      "sha256": "ccd71456b2ede612a27885ebb7f39136b4e01ed0810f27eb06fc903e7282de3d",
+      "count": 933,
       "checkedAt": "2026-12-16"
     },
     {
@@ -22,8 +22,8 @@
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "ed3513d8d78a8431ac6c49fd7a6cb4c987f30c181945ea2bd066dd393758821c",
-      "count": 306,
+      "sha256": "fbbc38bc6ac0278fb6510276c6dbc9927b1e9b9e8615834f24e1c68a78c4073e",
+      "count": 319,
       "checkedAt": "2026-12-16"
     },
     {
@@ -46,6 +46,15 @@
       "matchedId": "yongin-korean-folk-village-winter-202627",
       "matchedName": "한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대",
       "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "date-kto-131297",
+      "catalog": "festivals",
+      "matchedId": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+      "matchedName": "쿠키런 X 롯데월드: 스위트 윈터 어드벤처",
+      "reason": "공식 행사 소개에 롯데월드 아이스링크의 쿠키런 장식·에어벌룬·사진 프레임 운영이 포함되어 동일 행사장으로 확인.",
+      "sourceUrl": "https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab",
+      "sourceCheckedAt": "2026-12-16"
     },
     {
       "id": "date-kto-78a00ac3",

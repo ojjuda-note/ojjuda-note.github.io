@@ -24,6 +24,11 @@ const stringify = value => JSON.stringify(value);
 const STATUSES = ['active','closed','temporarily_closed','unverified','removed'];
 const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0,10) === value;
+const exclusionTarget = (data, source) => {
+  const rows = source?.catalog === 'restaurants' ? data.restaurants?.restaurants :
+    source?.catalog === 'festivals' ? data.events?.events : [];
+  return Array.isArray(rows) ? rows.find(row => row?.id === source?.matchedId) : undefined;
+};
 
 export function todayInSeoul(now = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
@@ -135,6 +140,16 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
       }
       if (has(row,'excludeFromDateGuide') && typeof row.excludeFromDateGuide !== 'boolean')
         fail(`${where}.excludeFromDateGuide`,'expected boolean');
+      if (row.excludeFromDateGuide === true) {
+        const source = row.exclusionSource, at = `${where}.exclusionSource`;
+        if (!isObject(source)) fail(at,'expected a documented cross-catalog exclusion');
+        else {
+          if (!['restaurants','festivals'].includes(source.catalog)) fail(at+'.catalog','expected restaurants or festivals');
+          string(source,'matchedId',at,{max:160}); string(source,'reason',at);
+          url(source,'sourceUrl',at); date(source.checkedAt,at+'.checkedAt');
+          if (!exclusionTarget(data,source)) fail(at+'.matchedId','must refer to an existing restaurant or event');
+        }
+      }
       if (has(row,'coordinateSource')) {
         if (!isObject(row.coordinateSource)) fail(`${where}.coordinateSource`,'expected an object');
         else {
@@ -176,6 +191,16 @@ export function inspectData(data = {}, {checkedAt = todayInSeoul()} = {}) {
 
 function duplicateMatches(data, places) {
   const matches = model.crossCatalogMatches(places,data.restaurants,data.events);
+  // Human-verified aliases and subsidiary venues must also reach the shared map.
+  // normalizeCatalog has already removed these rows, so read their documented IDs.
+  for (const key of ['places','drives','walks']) {
+    for (const row of data[key][key].filter(row => row.excludeFromDateGuide === true)) {
+      const source = row.exclusionSource, target = exclusionTarget(data,source);
+      matches.push({id:row.id,catalog:source.catalog,matchedId:target.id,
+        matchedName:target.name || target.title,reason:source.reason,
+        sourceUrl:source.sourceUrl,sourceCheckedAt:source.checkedAt});
+    }
+  }
   // A route is one card: a duplicated visiting point excludes that card as well.
   for (const place of places.filter(place => place.category === 'drive')) {
     for (const stop of place.route) {
