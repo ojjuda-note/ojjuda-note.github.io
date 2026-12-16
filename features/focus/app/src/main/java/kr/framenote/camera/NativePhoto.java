@@ -121,6 +121,10 @@ final class NativePhoto {
                 channels[512+v]=result&255;
             }
         }
+        // JPEG blocks often reuse colours. Cache only exact mixed-matrix
+        // results for this invocation, never quantize neighbouring shades.
+        // The output is opaque, so zero marks an unused slot.
+        int[] cache=profile!=null&&channels==null&&(long)w*h>=16384?new int[8192]:null;
         for(int y=0;y<h;y+=16){
             int rows=Math.min(16,h-y),count=w*rows;
             image.getPixels(strip,0,w,0,y,w,rows);
@@ -130,6 +134,15 @@ final class NativePhoto {
                     strip[i]=channels[(c>>>16)&255]|channels[256+((c>>>8)&255)]|channels[512+(c&255)];
                 }
                 if(useCurve)curve.applyStrip(strip,count);
+            }else if(cache!=null){
+                for(int i=0;i<count;i++){
+                    int c=strip[i],slot=((c*0x9e3779b9)>>>20)*2;
+                    if(cache[slot]!=c||cache[slot+1]==0){
+                        cache[slot]=c;
+                        cache[slot+1]=Photo.tonePixel(c,profile,curve);
+                    }
+                    strip[i]=cache[slot+1];
+                }
             }else if(profile!=null){
                 for(int i=0;i<count;i++)strip[i]=Photo.tonePixel(strip[i],profile,curve);
             }else if(!curve.applyStrip(strip,count)){

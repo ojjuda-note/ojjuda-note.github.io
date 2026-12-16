@@ -13,6 +13,29 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void mixedToneMatchesEveryScalarPixelAcrossStripsAndCollisions(){
+        int w=263,h=67;
+        Bitmap target=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        int[] pixels=new int[w*h],actual=new int[pixels.length];
+        Random random=new Random(53);
+        // Mix repeated dark cloth, similar but distinct threads, flat JPEG
+        // blocks and dense colours. Include a final partial strip.
+        int[] cloth={0xff000000,0xff000001,0xff011000,0xff101010,0xfffffefe,0xffffffff};
+        for(int i=0;i<pixels.length;i++){
+            int y=i/w,x=i%w;
+            pixels[i]=y<16||y>=48?cloth[(x/3+y)%cloth.length]:random.nextInt()|0xff000000;
+        }
+        AutoToneCurve curve=new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee});
+        try{
+            for(PortraitTone tone:PortraitTone.values())for(AutoToneCurve mix:new AutoToneCurve[]{null,curve}){
+                target.setPixels(pixels,0,w,0,0,w,h);
+                NativePhoto.applyTone(target,tone.matrix,mix);
+                target.getPixels(actual,0,w,0,0,w,h);
+                for(int i=0;i<pixels.length;i++)assertEquals(Photo.tonePixel(pixels[i],tone.matrix,mix),actual[i]);
+            }
+        }finally{target.recycle();}
+    }
+
     @Test public void mergedFacesRequireHeadroomAndAtMostTwoReads()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/merged-budget");
