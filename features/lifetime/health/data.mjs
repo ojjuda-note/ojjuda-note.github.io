@@ -1,3 +1,4 @@
+import {getAverageLengthOfCycle} from './vendor/peri.mjs?v=1';
 export const pad = n=>String(n).padStart(2,'0');
 export const dayname=['일','월','화','수','목','금','토'];
 export const dateOf=d=>new Date(d+'T00:00:00Z');
@@ -72,16 +73,24 @@ export function saveEntry(x,item){
  x.entries.push(item);
 }
 export function items(x,d){return x.events.filter(i=>(i.d===d||i.repeat&&i.d<=d)&&(!i.until||d<=i.until)).sort((a,b)=>a.tm.localeCompare(b.tm))}
-export function mark(x,eventID,d){
+export function mark(x,eventID,d,stamp=Date.now()){
  const event=items(x,d).find(i=>i.id===eventID);if(!event)return;
  const done=event.done;const idx=done.indexOf(d);
  if(idx===-1)done.push(d);else done.splice(idx,1);
+ if(event.k==='med'){
+  event.doneAt??={};
+  if(idx===-1)event.doneAt[d]=stamp;else delete event.doneAt[d];
+ }
  return idx===-1;
 }
-export function cycleDate(x){
- const s=x.entries.filter(i=>i.k==='cycle'&&i.v==='시작').map(i=>i.d).sort().at(-1);
- return s?shift(s,x.cycle):'';
+export function cycleInfo(x){
+ const starts=[...new Set(x.entries.filter(i=>i.k==='cycle'&&i.v==='시작').map(i=>i.d))].sort().reverse().slice(0,7);
+ const complete=starts.slice(1).map((d,i)=>({cycleLength:dayDiff(starts[i],d)}));
+ const use=!!x.useCycles&&complete.length>=2;
+ const days=use?getAverageLengthOfCycle([{cycleLength:0},...complete],7):x.cycle;
+ return {date:starts.length?shift(starts[0],days):'',days,use,count:complete.length};
 }
+export const cycleDate=x=>cycleInfo(x).date;
 export const tips=[
  ['moon','수면','잠들기 30분 전, 화면 끄기','잠자리에 들기 30분 전에는 휴대폰과 TV를 꺼 보세요. 주말에도 일어나는 시간을 비슷하게 맞춰 보세요.','미국 질병통제예방센터 · 수면','https://www.cdc.gov/sleep/about/index.html','var(--purple)'],
  ['steps','활동','잠깐의 움직임도 운동이 돼요','오래 앉아 있었다면 편안한 만큼 몸을 움직여 보세요. 한 번에 길게 운동하기 어렵다면 짧게 나눠 걸어도 좋아요.','세계보건기구 · 신체 활동','https://www.who.int/news-room/fact-sheets/detail/physical-activity','var(--green)'],

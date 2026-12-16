@@ -1,4 +1,5 @@
-import {fmt,amount,items,dayLabel,stockNotes,cycleDate,shift,numbers,avg} from './data.mjs?v=20261216-life201';
+import {mealSummary} from './journal.mjs?v=1';
+import {fmt,amount,items,dayLabel,stockNotes,cycleDate,shift,numbers,avg} from './data.mjs?v=20261216-integrations1';
 const sleepText=v=>(Math.floor(v/60)?Math.floor(v/60)+'시간 ':'')+((v%60||!v)?v%60+'분':'');
 export function advice(x,d,tm,q=''){
  const text=q.trim().replace(/\s+/g,'');
@@ -13,6 +14,11 @@ export function advice(x,d,tm,q=''){
   const before=amount(x,'steps',shift(d,-1));
   if(before==null)return info('어제 걸음 기록이 없어서 비교할 수 없어요.','stats:steps','활동 보기');
   return info('어제 '+fmt(before)+'걸음'+(steps==null?'':steps===before?' · 오늘과 같아요.':' · 오늘은 지금까지 '+fmt(Math.abs(steps-before))+'걸음 '+(steps>before?'더':'덜')+' 걸었어요.'),'stats:steps','활동 보기');
+ }
+ if(/식사|열량|칼로리|음식/.test(text)){
+  const s=mealSummary(x,d);
+  return s.kcal==null?info('오늘 기록된 열량이 없어요.','log:meal','식사 기록'):
+   info('오늘 입력한 열량은 총 '+fmt(s.kcal)+' kcal예요.'+(s.missing?' 열량을 비워 둔 기록 '+s.missing+'건은 뺐어요.':''),'nav2','식사 보기');
  }
  if(/경로|어디|이동|지도/.test(text))return info('오늘 기록한 경로와 이동 거리를 지도에서 확인할 수 있어요.','route','지도 보기');
  if(/생리|월경|주기/.test(text)){

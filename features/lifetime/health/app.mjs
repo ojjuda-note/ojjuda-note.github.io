@@ -1,9 +1,10 @@
-import {deviceSnapshot} from './device.mjs?v=20261216-life201';
+import {healthTools} from './tools.mjs?v=1';
+import {deviceSnapshot} from './device.mjs?v=20261216-integrations1';
 import {mount,showExtras} from './dashboard.mjs';
 import {motionSession} from './steps.mjs';
-import {advice} from './assistant.mjs?v=20261216-life201';
+import {advice} from './assistant.mjs?v=20261216-integrations1';
 import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,routePreview,dateInKorea,timeInKorea,summarize,lengthLabel,duration,parseGPX} from './route.mjs';
-import {setDeviceDays,stockNotes,insights,M,E,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-life201';
+import {setDeviceDays,stockNotes,insights,M,E,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-integrations1';
 import {ic} from './icon.mjs';
 const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,7 +88,7 @@ function eventRow(i,dt,withDate=false){
 function tasks(dt,home=true){
  const list=items(x,dt),n=list.filter(i=>i.done.includes(dt)).length,period=cycleDate(x)===dt;
  return `<section class="panel tasks"><div class="panelTitle"><h2>${home&&dt===current?'오늘 할 일':dayLabel(dt)+' 일정'} ${list.length?`<small class="count num">${n}/${list.length}</small>`:''}</h2>${ib('eventadd','plus','일정 추가','circleBtn')}</div>
- <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${period?'<p class="note">생리 예상일 · 설정한 주기 기준</p>':''}${!list.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div></section>`;
+ <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${list.some(i=>i.k==='med')?tools.medicationLink():''}</section>`;
 }
 function barGraph(k,len=7,home=false){
  const values=numbers(x,k,day,len),mean=avg(values),prev=avg(numbers(x,k,shift(day,-len),len)),goal=x.goals[k],max=Math.max(...values.map(i=>i.v||0),goal,1);
@@ -129,7 +130,7 @@ function routeStats(pts){
  <div><small>이동 거리</small><strong class="num">${lengthLabel(m)}</strong></div>
  <div><small>기록 시간</small><strong class="num">${duration(ms)}</strong></div>
  <div><small>이동 구간</small><strong class="num">${sections.length}개</strong></div></div>
- <div class="mapTimes"><span><i></i>출발 ${timeInKorea(first.t)}</span>${last!==first?`<span><i></i>${routeActive()&&routeDate===today()?'최근':'도착'} ${timeInKorea(last.t)}</span>`:''}</div>`;
+ <div class="mapTimes"><span><i></i>출발 ${timeInKorea(first.t)}</span>${last!==first?`<span><i></i>${routeActive()&&routeDate===today()?'최근':'도착'} ${timeInKorea(last.t)}</span>`:''}</div>${tools.routeAnalysis(sections,routeDate)}`;
 }
 function trackCard(){
  const pts=routeList(day),s=summarize(pts);
@@ -301,7 +302,7 @@ function coach(q=''){
  show('나의 건강비서',`<div class="coachBody">
  ${q?'<p class="question">'+safe(q)+'</p>':''}
  <div class="reply"><span>${ic('heart',18)} ${example?'예시 기록':'오늘의 기록'} 기준</span><p>${safe(next.line)}</p>${action(next.action,next.button,'accent')}</div>
- <div class="askChips">${['다음 일정','약 남았어?','다음 병원','얼마나 잤어?','몇 걸음 걸었어?','이번 주 요약','오늘 경로'].map(s=>action('ask:'+s,s,'soft tiny')).join('')}</div>
+ <div class="askChips">${['다음 일정','약 남았어?','다음 병원','오늘 식사 열량','얼마나 잤어?','몇 걸음 걸었어?','이번 주 요약','오늘 경로'].map(s=>action('ask:'+s,s,'soft tiny')).join('')}</div>
  <form data-form="ask" class="askForm"><input name="q" aria-label="건강 기록 질문" placeholder="오늘 기록에 대해 물어보세요" required maxlength="90" autocomplete="off"><button class="accent">확인</button></form>
  <p class="note">이 브라우저에 있는 기록을 검색해 답해요. 질문은 저장하거나 전송하지 않아요.</p></div>`);
 }
@@ -317,29 +318,30 @@ function summary(k){
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${pct}%</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
-function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+`<div class="cols">${summary(measure)}${barGraph(measure,range)}</div>`+history(measure)}
+function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+`<div class="cols">${summary(measure)}${barGraph(measure,range)}</div>`+tools.panel(measure)+history(measure)}
 function categoryGrid(){
  return `<div class="categories">${Object.entries(M).map(([k,o])=>action('log:'+k,lineIcon(o)+o.name)).join('')}</div>`;
 }
 function history(k){
  const list=x.entries.filter(i=>k?i.k===k&&i.d<=day:i.d===day).sort((a,b)=>(b.d+b.tm).localeCompare(a.d+a.tm)).slice(0,k?range:50);
  return `<section class="panel history"><div class="panelTitle"><h2>${k?'최근 기록':dayLabel(day)+' 기록'}</h2>${!k?action('report','진료용 요약','soft tiny'):''}</div>
- ${list.length?list.map(i=>action('edit:'+i.id,`${lineIcon(M[i.k])}<span class="rowInfo"><b>${M[i.k].name}</b><small>${k?shortDate(i.d)+' · ':''}${i.tm}${i.note?' · '+safe(i.note):''}</small></span><strong class="num">${val(i.k,i.v)}</strong>${ic('pencil',16)}`,'entry')).join(''):blank('기록을 추가하면 여기에 모여요.',k?'log:'+k:'add','첫 기록 남기기')}</section>`;
+ ${list.length?list.map(i=>action('edit:'+i.id,`${lineIcon(M[i.k])}<span class="rowInfo"><b>${M[i.k].name}</b><small>${k?shortDate(i.d)+' · ':''}${i.tm}${i.note?' · '+safe(i.note):''}</small>${tools.historyDetail(i)}</span><strong class="num">${val(i.k,i.v)}</strong>${ic('pencil',16)}`,'entry')).join(''):blank('기록을 추가하면 여기에 모여요.',k?'log:'+k:'add','첫 기록 남기기')}</section>`;
 }
-function records(){return title('건강 기록','add')+dateRow()+`<div class="cols recordCols"><section class="panel"><h2>무엇을 기록할까요?</h2>${categoryGrid()}</section><div>${history()}${cycleDate(x)?cycleLine():''}</div></div>`}
+function records(){return title('건강 기록','add')+dateRow()+`<div class="cols recordCols"><section class="panel"><h2>무엇을 기록할까요?</h2>${categoryGrid()}</section><div>${tools.meals()}${history()}${cycleDate(x)?cycleLine():''}</div></div>`}
 function cycleLine(){
  const d=cycleDate(x);
- return action('cycleSettings',lineIcon(M.cycle)+`<span>생리 예상일 <b>${dayLabel(d)}</b><small>설정한 ${x.cycle}일 주기 기준 · 실제와 다를 수 있어요.</small></span>`,'panel cycleLine');
+ return action('cycleSettings',lineIcon(M.cycle)+`<span>생리 예상일 <b>${dayLabel(d)}</b><small>${tools.cycleBasis()} 기준 · 실제와 다를 수 있어요.</small></span>`,'panel cycleLine');
 }
 function calendar(){
  const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
  const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
  const grid=Array.from({length:count},(_,i)=>{
   const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||hasRoute(d),scheduled=items(x,d).length;
-  return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(hasRecords?' 기록 있음':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
+  const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
+  return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
  }).join('');
  return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>
- <div class="calGrid">${dayname.map(n=>'<small>'+n+'</small>').join('')}${grid}</div><div class="legend"><span><em></em>일정</span><span><em class="rec"></em>기록</span>${predicted?'<span><em class="period"></em>생리 예상일</span>':''}</div></section>
+ <div class="calGrid">${dayname.map(n=>'<small>'+n+'</small>').join('')}${grid}</div><div class="legend"><span><em></em>일정</span><span><em class="rec"></em>기록</span>${predicted?'<span><em class="period"></em>생리 예상일</span>':''}${x.entries.some(i=>i.k==='cycle'&&i.symptoms?.length&&i.d.slice(0,7)===day.slice(0,7))?'<span><em class="symptomMark"></em>생리 증상</span>':''}</div></section>
  <div>${tasks(day,false)}${day<=current?action('route',ic('map',20)+'하루 이동 경로','soft wide routeAccess'):''}${day<=current?history():''}</div></div>`;
 }
 function library(){
@@ -356,7 +358,8 @@ function render(){
  clockHost.hidden=active!==0 && active!==5;
  instrument.sync();
  showExtras(active);
- main.innerHTML=routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();
+ main.innerHTML=tools.watch()+'<div id="medNow" role="status">'+tools.banner()+'</div>'+routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();
+ tools.drawRest();
  document.title=tabs[active][1]+' · 오쭈다 수명시계';
 }
 
@@ -368,6 +371,7 @@ const numinput=(label,name,value,min,max,decimal=false)=>field(label,`<input req
 const dateinput=(text,name,v,max=current,min='1900-01-01')=>field(text,`<input type="date" name="${name}" required min="${min}" max="${max}" value="${v}">`);
 const timeinput=tm=>field('시각',`<input type="time" name="tm" value="${tm}" required>`);
 const choose=(name,opts,v)=>`<div class="optgroup">${opts.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}" required ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const tools=healthTools({state:()=>({x,current,day,range}),action,field,choose,numinput,safe,show,done,flash,ic,modal,routeList,nowTime,goTo:d=>{day=d}});
 function addLog(k,item=null,dt=day){
  const o=M[k],existing=item??(o.total?rows(x,k,dt).at(-1):null),v=existing?.v??'';
  const tm=existing?.tm??nowTime();
@@ -377,13 +381,17 @@ function addLog(k,item=null,dt=day){
  else if(o.items)controls=choose('v',o.items.map(q=>[q,q]),v||o.items[0]);
  else controls=numinput((o.total?'하루 총 ':'')+o.name+' ('+o.unit+')','v',v,o.total||['alcohol','smoking','caffeine'].includes(k)?0:o.decimal?0.1:1,o.max,o.decimal);
  if(k==='water'||k==='workout')controls+=`<div class="inline increments">${(k==='water'?[100,200,500]:[10,20,30]).map(n=>action('increase:'+n,'+'+n+' '+o.unit,'soft')).join('')}</div>`;
+ if(k==='meal')controls+=tools.mealFields(existing);
+ if(k==='sleep')controls=tools.sleepFields(existing,controls);
+ if(k==='workout')controls+=tools.workoutFields(existing,dt);
  if(k==='steps'&&phone.steps[dt])controls+='<p class="note">직접 입력한 값은 일지에 남아요. 걸음 합계에는 휴대폰 기록이 우선 표시돼요.</p>';
- if(k==='cycle')controls+=numinput('평소 주기 (일)','cycle',x.cycle,1,365)+'<p class="note">시작일에 평소 주기를 더해 다음 예상일을 표시해요. 피임이나 임신 판단에 사용할 수 없어요.</p>';
- const text=`<div class="two">${dateinput('날짜','d',existing?.d||dt)}${timeinput(tm)}</div>${controls}
+ if(k==='cycle')controls+=tools.cycleFields(existing);
+ const text=`<div class="two">${dateinput(k==='sleep'?'기상일':'날짜','d',existing?.d||dt)}${timeinput(tm)}</div>${controls}
  ${field('메모 (선택)',`<input type="text" name="note" maxlength="140" placeholder="짧은 메모" value="${safe(existing?.note)}">`)}
- ${o.total?'<p class="note">선택한 날짜의 하루 총량으로 저장해요.</p>':''}
+ ${o.total&&k!=='sleep'?'<p class="note">선택한 날짜의 하루 총량으로 저장해요.</p>':''}
  ${example?'<p class="note">체험 중에는 새로고침하면 예시 기록으로 돌아가요.</p>':''}`;
  show(o.name+(existing?' 수정':' 기록'),form('entry',text,'저장',existing?action('deleteEntry:'+existing.id,'삭제','danger'):'',`data-k="${k}" data-id="${existing?.id||''}"`));
+ tools.refresh(modal.querySelector('form'));
 }
 function editEvent(i){
  const type=i?.k??'hospital',repeat=!!i?.repeat;
@@ -392,7 +400,7 @@ function editEvent(i){
  `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||'09:00')}</div>
  <label class="checkrow"><input name="repeat" type="checkbox" ${repeat?'checked':''}>매일 반복</label>
  <div id="repeatUntil" ${repeat?'':'hidden'}>${field('종료일 (선택)',`<input type="date" name="until" max="2200-12-31" value="${i?.until||''}">`)}</div>
- <div id="stock" ${type==='med'?'':'hidden'}>${field('처음 받은 약 (선택, 복용 횟수 기준)',`<input name="stock" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="예) 30회분" value="${i?.stock||''}">`)}<p class="note">복용 완료를 누를 때마다 1회분씩 차감해요. 실제 남은 약과 함께 확인하세요.</p></div>
+ <div id="stock" ${type==='med'?'':'hidden'}>${field('처음 받은 약 (선택, 복용 횟수 기준)',`<input name="stock" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="예) 30회분" value="${i?.stock||''}">`)}<p class="note">복용 완료를 누를 때마다 1회분씩 차감해요. 실제 남은 약과 함께 확인하세요. 저장 후 복약 기록에서 달력 알림 파일을 받을 수 있어요.</p></div>
  <p class="note">${i?.repeat?'수정과 삭제는 반복 일정 전체에 적용돼요. ':''}저장한 일정은 오늘 화면과 건강 달력에서 확인할 수 있어요.</p>`;
  show(i?'일정 수정':'일정 추가',form('event',body,'저장',i?action('deleteEvent:'+i.id,'삭제','danger'):'','data-id="'+(i?.id||'')+'"'));
 }
@@ -401,8 +409,8 @@ function goals(){
 }
 function settings(){
  const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');
- show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',x.cycle+'일')+opt('report','doc','진료용 요약','최근 30일')+
- `<p class="note">수명시계 2.0 · 한국 시간 기준<br>브라우저 기록과 휴대폰 활동 기록은 따로 관리해요. 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="/lifetime/privacy.html">개인정보 안내</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
+ show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+opt('report','doc','진료용 요약','최근 30일')+
+ `<p class="note">수명시계 2.0 · 한국 시간 기준<br>브라우저 기록과 휴대폰 활동 기록은 따로 관리해요. 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="/lifetime/privacy.html">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스와 식품 자료</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
 }
 function article(i){
  const t=tips[i],saved=x.favorites.includes(i);
@@ -420,7 +428,7 @@ function agenda(){
  let list='';
  for(let i=0;i<7;i++){const dt=shift(current,i);list+=items(x,dt).filter(e=>!e.done.includes(dt)).map(e=>eventRow(e,dt,true)).join('')}
  const low=stockNotes(x,current).map(i=>`<div class="noteBox"><b>${safe(i.title)} · ${i.doses}회분 남음</b><br>기록상 매일 한 번 복용하면 ${dayLabel(i.gap)}부터 약이 부족할 수 있어요. 실제 남은 양을 확인하세요.</div>`).join('');
- show('다가오는 일정',`<p class="note">오늘부터 7일 동안 남은 일정이에요.</p>${low}${list||blank('예정된 일정이 없어요.')}${action('nav3','달력 보기','accent wide')}`);
+ show('다가오는 일정',`<p class="note">오늘부터 7일 동안 남은 일정이에요.</p>${low}${list||blank('예정된 일정이 없어요.')}${tools.medicationLink()}${action('nav3','달력 보기','accent wide')}`);
 }
 function report(){
  const first=shift(current,-29);
@@ -450,10 +458,11 @@ function stepSetup(){
  show('만보기','<p class="lead">휴대폰의 움직임으로 걸음을 추정해요.</p><p class="note">화면이 보일 때만 측정해 오늘의 걸음 수에 더해요. 휴대폰을 흔들거나 차량을 타면 오차가 생길 수 있어요. 다른 만보기와 중복으로 더하지 않도록 확인하세요.</p>'+action(motion.active?'stopSteps':'startSteps',motion.active?'측정 중지':'걸음 측정 시작','accent wide')+action('logSteps','오늘 걸음 수 직접 입력','soft wide stepAction'));
 }
 function metric(k){
- show(M[k].name+' · '+dayLabel(day),summary(k)+(k==='steps'&&day===current?stepControl():'')+action('stats:'+k,'기간별 변화 보기','soft wide'));
+ show(M[k].name+' · '+dayLabel(day),summary(k)+tools.panel(k)+(k==='steps'&&day===current?stepControl():'')+action('stats:'+k,'기간별 변화 보기','soft wide'));
 }
-function handle(a){
+function handle(a,btn){
  const [cmd,b,c]=a.split(':');
+ if(tools.handle(cmd,b,c,btn))return;
  if(/^nav\d$/.test(cmd)){const t=+cmd[3];if(t===0)day=current;move(t);return}
  switch(cmd){
  case 'coach':coach();break;
@@ -500,7 +509,7 @@ function handle(a){
  case 'event':editEvent(x.events.find(i=>i.id===b));break;
  case 'mark':{
    const checked=mark(x,b,c);
-   if(modal.open){persist();render();agenda()}else done(checked?'완료했어요. 한 번 더 누르면 취소돼요.':'완료 표시를 취소했어요.');break}
+   if(modal.open){persist();render();modal.querySelector(".medSheet")?tools.meds():agenda()}else done(checked?'완료했어요. 한 번 더 누르면 취소돼요.':'완료 표시를 취소했어요.');break}
  case 'deleteEntry':confirm('기록 삭제','선택한 기록을 지울까요?','삭제','removeEntry:'+b);break;
  case 'deleteEvent':confirm('일정 삭제',x.events.find(i=>i.id===b)?.repeat?'이 반복 일정과 완료 기록이 모두 삭제돼요.':'선택한 일정을 지울까요?','삭제','removeEvent:'+b);break;
  case 'removeEntry':x.entries=x.entries.filter(i=>i.id!==b);done('기록을 삭제했어요.');break;
@@ -512,7 +521,7 @@ function handle(a){
  case 'clocksetup':clocksetup();break;
  case 'unset':confirm('시계 지우기','생년월일, 태어난 시각, 시계에 입력한 생활·건강 정보를 지울까요? 다른 건강 기록은 유지돼요.','지우기','removeBirth');break;
  case 'removeBirth':if(!instrument.reset()){flash('시계 설정을 지우지 못했어요.');return}done('시계 설정을 지웠어요.');break;
- case 'cycleSettings':show('생리 주기',form('cycle',numinput('평소 주기 (일)','cycle',x.cycle,1,365)+'<p class="note">달력에는 마지막으로 기록한 생리 시작일과 평소 주기로 계산한 다음 예상일만 표시해요. 실제와 다를 수 있으며 피임에 사용할 수 없어요.</p>'));break;
+ case 'cycleSettings':show('생리 주기',form('cycle',tools.cycleFields(null,false)));break;
  case 'settings':settings();break;
  case 'stepsSetup':stepSetup();break;
  case 'logSteps':day=current;addLog('steps');break;
@@ -523,7 +532,7 @@ function handle(a){
  case 'print':window.print();break;
  case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 브라우저의 건강 기록, 이동 경로, 일정, 목표와 시계 설정을 모두 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
  case 'wipeOK':
-  motion.stop();stopWatch();
+  tools.stop();motion.stop();stopWatch();
   if(!eraseRoutes()||!instrument.reset()){modal.close();flash('일부 기록을 지우지 못했어요. 저장 권한을 확인해 주세요.');return}
   try{localStorage.removeItem(storeKey+'my');localStorage.removeItem('ojjuda:lifetime:week')}
   catch{flash('저장 권한을 확인해 주세요.');return}
@@ -531,7 +540,7 @@ function handle(a){
   personal=initial();x=personal;day=current;active=0;done('기록을 삭제했어요.');break;
  }
 }
-document.addEventListener('click',e=>{const btn=e.target.closest('[data-do]');if(btn)handle(btn.dataset.do)});
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-do]');if(btn)handle(btn.dataset.do,btn)});
 modal.addEventListener('change',e=>{
  const f=e.target.form;if(!f)return;
  if(f.dataset.form==='event'){
@@ -539,7 +548,11 @@ modal.addEventListener('change',e=>{
   f.elements.stock.disabled=$('#stock').hidden;f.elements.until.disabled=$('#repeatUntil').hidden;
  }
 });
-modal.addEventListener('input',e=>e.target.form?.querySelectorAll('input').forEach(n=>n.setCustomValidity('')));
+modal.addEventListener('input',e=>{
+ const f=e.target.form;
+ f?.querySelectorAll('input').forEach(n=>n.setCustomValidity(''));
+ tools.refresh(f,e.target);
+});
 modal.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,q=Object.fromEntries(new FormData(f)),code=f.dataset.id;
  function warn(name,msg){const input=f.elements[name];input.setCustomValidity(msg);input.reportValidity()}
@@ -549,19 +562,20 @@ modal.addEventListener('submit',e=>{
  case 'goals':for(const k of tracked)x.goals[k]=+q[k];break;
  case 'entry':{
   const k=f.dataset.k,o=M[k];let v=o.items?q.v:+q.v;
-  if(k==='sleep'){v=+q.h*60+(+q.min);if(v>1440)return warn('min','하루 총 수면 시간은 24시간 이내로 입력해 주세요.')}
+  const details=tools.collect(f,q,x.entries.find(i=>i.id===code),warn);if(!details)return;
   if(k==='bp'){if(+q.v<+q.v2)return warn('v2','수축기와 이완기 값을 다시 확인해 주세요.');v=q.v+'/'+q.v2}
   if(o.total&&rows(x,k,q.d).some(z=>z.id!==code))return warn('d','이 날짜에 이미 기록이 있어요. 기존 기록을 수정해 주세요.');
-  if(k==='cycle')x.cycle=+q.cycle;
-  saveEntry(x,{id:code||id(),k,d:q.d,tm:q.tm,note:q.note.trim(),v});day=q.d;break}
+  if(k==='cycle'){x.cycle=+q.cycle;x.useCycles=!!q.useCycles}
+  saveEntry(x,{id:code||id(),k,d:q.d,tm:q.tm,note:q.note.trim(),v,...details});day=q.d;break}
  case 'event':{
   if(!q.title.trim())return warn('title','일정 이름을 입력해 주세요.');
   const repeat=!!q.repeat,until=repeat?(q.until||''):'';
   if(until&&until<q.d)return warn('until','종료일은 시작일보다 빠를 수 없어요.');
   const old=x.events.find(i=>i.id===code),event={id:code||id(),k:q.k,title:q.title.trim(),tm:q.tm,d:q.d,repeat,until,stock:q.k==='med'?Number(q.stock||0):0,done:old?.done.filter(d=>d===q.d||repeat&&d>=q.d&&(!until||d<=until))||[]};
+  if(q.k==='med'&&old?.k==='med'&&old.doneAt)event.doneAt=Object.fromEntries(Object.entries(old.doneAt).filter(([d])=>event.done.includes(d)));
   x.events=x.events.filter(i=>i.id!==code);x.events.push(event);
   if(!code||q.d!==old.d){day=q.d;if(day>current)active=3}break}
- case 'cycle':x.cycle=+q.cycle;break;
+ case 'cycle':x.cycle=+q.cycle;x.useCycles=!!q.useCycles;break;
  }
  done(example?'예시 기록에 반영했어요.':'이 브라우저에 저장했어요.');
 });
@@ -569,6 +583,7 @@ function refreshDay(){
  const d=today();
  if(modal.open)return;
  if(current!==d){if(day===current)day=d;current=d;render()}
+ tools.refreshBanner();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 setInterval(refreshDay,30000);
