@@ -59,7 +59,12 @@ export function demo(d){
  return x;
 }
 export function rows(x,k,d){return x.entries.filter(i=>i.k===k&&i.d===d)}
-export function amount(x,k,d){return rows(x,k,d).at(-1)?.v??null}
+const deviceDays=new WeakMap();
+export function setDeviceDays(x,days){deviceDays.set(x,days)}
+export function amount(x,k,d){
+ if(k==='steps'&&deviceDays.get(x)?.[d])return deviceDays.get(x)[d].v;
+ return rows(x,k,d).at(-1)?.v??null;
+}
 export function numbers(x,k,d,len){return Array.from({length:len},(_,i)=>{const dt=shift(d,i+1-len);return {d:dt,v:amount(x,k,dt)}})}
 export function avg(arr){const s=arr.filter(i=>i.v!=null);return s.length?Math.round(s.reduce((a,b)=>a+b.v,0)/s.length):null}
 export function saveEntry(x,item){

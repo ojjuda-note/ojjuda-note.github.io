@@ -1,4 +1,125 @@
 package kr.ojjuda.lifetime;
 
-/** Trusted Web Activity entry point; the site is opened in full-screen tab. */
-public class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActivity { }
+import android.content.ComponentName;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.browser.customtabs.*;
+import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+import com.google.androidbrowserhelper.trusted.TwaProviderPicker;
+import kr.ojjuda.lifetime.recording.ActivitySnapshot;
+import kr.ojjuda.lifetime.recording.Steps;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Retain the existing web origin and storage. Only a verified TWA can read a session snapshot.
+ * No permission requests, recording commands, or writes are exposed through the message port. */
+public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActivity {
+    private static final Uri ORIGIN=Uri.parse("https://ojjuda.kr");
+    private static final String CHROME="com.android.chrome";
+    private static final ExecutorService IO=Executors.newSingleThreadExecutor();
+    private final String ticket=UUID.randomUUID().toString();
+    private final AtomicBoolean reading=new AtomicBoolean();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private CustomTabsSession session;
+    private CustomTabsServiceConnection connection;
+    private boolean bound,fallback,launched,validated,loaded,asked,ready,disposed;
+    private int page;
+
+    private boolean home(Uri u){
+        return u!=null && "https".equals(u.getScheme()) && "ojjuda.kr".equals(u.getAuthority())
+            && ("/lifetime/".equals(u.getPath())||"/lifetime".equals(u.getPath()))
+            && u.getFragment()==null;
+    }
+    @Override protected Uri getLaunchingUrl(){
+        Uri u=super.getLaunchingUrl();
+        return home(u)?u.buildUpon().fragment("lt-device-"+ticket).build():u;
+    }
+    @Override protected void launchTwa(){
+        try{
+            if(!home(super.getLaunchingUrl()) || !CHROME.equals(TwaProviderPicker.pickProvider(getPackageManager()).provider)){
+                standardLaunch();return;
+            }
+            connection=new CustomTabsServiceConnection(){
+                @Override public void onCustomTabsServiceConnected(ComponentName component,CustomTabsClient client){
+                    if(fallback||disposed||isFinishing())return;
+                    try{
+                        if(!CHROME.equals(component.getPackageName())){standardLaunch();return;}
+                        client.warmup(0);
+                        session=client.newSession(callback);
+                        if(session==null){standardLaunch();return;}
+                        session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);
+                        new TrustedWebActivityIntentBuilder(getLaunchingUrl()).setToolbarColor(0xffffce2c)
+                                .setNavigationBarColor(0xfff5f6f8).build(session).launchTrustedWebActivity(LauncherActivity.this);
+                        launched=true;
+                    }catch(RuntimeException problem){standardLaunch();}
+                }
+                @Override public void onServiceDisconnected(ComponentName name){
+                    invalidate();session=null;
+                    if(!launched)standardLaunch();
+                }
+            };
+            bound=CustomTabsClient.bindCustomTabsService(this,CHROME,connection);
+            if(!bound)standardLaunch();
+            else main.postDelayed(this::standardLaunch,3000);
+        }catch(RuntimeException unsupported){standardLaunch();}
+    }
+    private void standardLaunch(){
+        if(launched||fallback||disposed||isFinishing())return;
+        fallback=true;invalidate();session=null;
+        super.launchTwa();
+    }
+    private void invalidate(){page++;ready=false;loaded=false;asked=false;}
+    private void connect(){
+        if(validated && loaded && !asked && session!=null && !disposed){
+            try{asked=session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle());}
+            catch(RuntimeException ignored){asked=false;}
+        }
+    }
+    private final CustomTabsCallback callback=new CustomTabsCallback(){
+        @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean result,Bundle extras){
+            if(relation!=CustomTabsService.RELATION_USE_AS_ORIGIN || !ORIGIN.equals(origin))return;
+            validated=result;
+            if(result)connect();else invalidate();
+        }
+        @Override public void onNavigationEvent(int event,Bundle extras){
+            if(event==NAVIGATION_STARTED)invalidate();
+            if(event==NAVIGATION_FINISHED){loaded=true;connect();}
+        }
+        @Override public void onMessageChannelReady(Bundle extras){
+            if(!asked||!loaded||!validated||session==null||disposed)return;
+            ready=true;
+            send("ojjuda-lifetime-device-v1");
+        }
+        @Override public void onPostMessage(String message,Bundle extras){
+            if(!ready||!validated||disposed||message==null||message.length()>100||
+                !message.startsWith(ticket+"|")||!reading.compareAndSet(false,true))return;
+            final int requestPage=page;
+            IO.execute(()->{
+                String response=ActivitySnapshot.read(getApplicationContext(),message.substring(ticket.length()+1));
+                main.post(()->{
+                    reading.set(false);
+                    if(page==requestPage && response!=null)send(response);
+                });
+            });
+        }
+    };
+    private void send(String payload){
+        if(ready&&validated&&session!=null&&!disposed){
+            try{session.postMessage(payload,null);}catch(RuntimeException e){invalidate();}
+        }
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(!isFinishing())Steps.refresh(this);
+    }
+    @Override protected void onRestart(){super.onRestart();if(launched)finish();}
+    @Override protected void onDestroy(){
+        disposed=true;invalidate();main.removeCallbacksAndMessages(null);
+        if(bound)try{unbindService(connection);}catch(RuntimeException ignored){}
+        super.onDestroy();
+    }
+}

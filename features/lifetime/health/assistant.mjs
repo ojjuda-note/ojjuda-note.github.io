@@ -1,4 +1,4 @@
-import {fmt,amount,items,dayLabel,stockNotes,cycleDate,shift,numbers,avg} from './data.mjs';
+import {fmt,amount,items,dayLabel,stockNotes,cycleDate,shift,numbers,avg} from './data.mjs?v=20261216-life201';
 const sleepText=v=>(Math.floor(v/60)?Math.floor(v/60)+'시간 ':'')+((v%60||!v)?v%60+'분':'');
 export function advice(x,d,tm,q=''){
  const text=q.trim().replace(/\s+/g,'');

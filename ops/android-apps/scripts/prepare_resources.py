@@ -73,6 +73,46 @@ AGIT_LOCATION_COMPONENTS = '''
 '''
 
 
+LIFETIME_PERMISSIONS = '''
+  <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+  <uses-permission android:name="android.permission.health.READ_STEPS" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-feature android:name="android.hardware.location" android:required="false" />
+  <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+  <uses-feature android:name="android.hardware.location.network" android:required="false" />
+  <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+  <uses-feature android:name="android.hardware.sensor.stepdetector" android:required="false" />
+  <queries><intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent></queries>
+'''
+LIFETIME_COMPONENTS = '''
+    <activity android:name="kr.ojjuda.lifetime.recording.TrackingActivity"
+        android:exported="true" android:launchMode="singleTop"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="ojjuda" android:host="lifetime" android:path="/tracking" />
+      </intent-filter>
+    </activity>
+    <activity android:name="kr.ojjuda.lifetime.recording.PrivacyActivity"
+        android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+      </intent-filter>
+    </activity>
+    <service android:name="kr.ojjuda.lifetime.recording.WalkService" android:exported="false" android:foregroundServiceType="health" />
+    <service android:name="kr.ojjuda.lifetime.recording.PathService" android:exported="false" android:foregroundServiceType="location" />
+    <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
+'''
+
+
 def xml_string(value):
     # Android resource quoting preserves JSON quotation marks and Korean text literally.
     return '"' + escape(str(value)).replace('\\', '\\\\').replace('"', '\\"').replace("'", "\\'") + '"'
@@ -151,6 +191,8 @@ def flavor_manifest(app, initial=None):
     permissions = '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
     if app == 'agit':
         permissions = AGIT_LOCATION_PERMISSIONS + AGIT_LOCATION_FEATURES
+    elif app == 'lifetime':
+        permissions += LIFETIME_PERMISSIONS
     elif app == 'star':
         permissions += ('  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
                         '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n')
@@ -180,7 +222,7 @@ def flavor_manifest(app, initial=None):
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
-  <application android:name="${applicationId}.Application" android:allowBackup="''' + ('false' if app == 'agit' else 'true') + '''"
+  <application android:name="${applicationId}.Application" android:allowBackup="''' + ('false' if app in ('agit', 'lifetime') else 'true') + '''"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_''' + initial + '''" android:label="@string/appName"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"
@@ -218,7 +260,7 @@ def flavor_manifest(app, initial=None):
         <action android:name="android.intent.action.TIMEZONE_CHANGED" />
       </intent-filter>
     </receiver>
-''' + (AGIT_LOCATION_COMPONENTS if app == 'agit' else '') + '''  </application>
+''' + (AGIT_LOCATION_COMPONENTS if app == 'agit' else LIFETIME_COMPONENTS if app == 'lifetime' else '') + '''  </application>
 </manifest>
 '''
 

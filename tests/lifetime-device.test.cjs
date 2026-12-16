@@ -1,0 +1,65 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const path=require('node:path');
+const {JSDOM}=require('jsdom');
+const read=f=>readFileSync(path.resolve(__dirname,'..',f),'utf8');
+const ticket='c60ac521-e844-4c78-a91f-712d2bac24db';
+function page(url){
+ const w=new JSDOM('<!doctype html>',{runScripts:'outside-only',url}).window;
+ w.eval(read('features/lifetime/health/device-entry.js'));
+ return w;
+}
+test('native entry is restricted to the original lifetime screen, no IDs or measurements saved',()=>{
+ for(const origin of ['https://ojjuda.kr/park/','https://example.org/lifetime/','https://ojjuda.kr/lifetime/']){
+  const w=page(origin);assert.equal(w.lifetimeDevice,undefined);w.close();
+ }
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ assert.equal(w.location.hash,'');
+ let ready=0;
+ w.lifetimeDevice.onReady(()=>ready++,()=>{});
+ const events=[],port={postMessage:v=>events.push(v)};
+ function open(origin){w.dispatchEvent(new w.MessageEvent('message',{origin,data:'ojjuda-lifetime-device-v1',ports:[port]}))}
+ open('https://other.example');assert.equal(ready,0);
+ open('https://ojjuda.kr');assert.equal(ready,1);
+ w.lifetimeDevice.read('delete',0,0);
+ w.lifetimeDevice.read('2026-12-16',0,-1);
+ assert.deepEqual(events,[ticket+'|2026-12-16|0|-1']);
+ assert.equal(w.localStorage.length,0);
+ assert.equal(w.sessionStorage.length,1);assert.equal(w.sessionStorage.getItem('lt-device-host'),'1');
+ w.close();
+});
+test('overlay prefers the selected total without altering manual health entries',async()=>{
+ const {amount,initial,setDeviceDays}=await import('../features/lifetime/health/data.mjs?v=20261216-life201');
+ const d='2026-12-16',journal=initial();
+ journal.entries.push({k:'steps',v:1234,d});
+ const before=JSON.stringify(journal);
+ setDeviceDays(journal,{[d]:{v:5011,phone:true}});
+ assert.equal(amount(journal,'steps',d),5011);
+ assert.equal(JSON.stringify(journal),before);
+ setDeviceDays(journal,{});assert.equal(amount(journal,'steps',d),1234);
+});
+test('device route reads are scoped to the selected day and recover from page suspension and deletion',async t=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ const previous={document:global.document,window:global.window,setInterval:global.setInterval};
+ Object.assign(global,{document:w.document,window:w,setInterval:()=>0});
+ Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
+ t.after(()=>{Object.assign(global,previous);w.close()});
+ const {deviceSnapshot}=await import('../features/lifetime/health/device.mjs');
+ const d='2021-02-12';let updates=0;
+ const reads=[],bridge={onReady(start,receive){this.deliver=receive;start()},read(...args){reads.push(args)}};
+ const state=deviceSnapshot(bridge,()=>updates++,()=>d);
+ const p={t:Date.parse(d+'T08:00:00+09:00'),lat:36.321,lng:127.411};
+ const data={kind:'lifetime.activity.1',d,rev:0,offset:0,points:[p],gps:true,steps:{[d]:{v:400,phone:true}}};
+ const send=more=>bridge.deliver(JSON.stringify({...data,...more}));
+ send({points:[{...p,lat:-99}]});send({d:'2021-02-11'});send({steps:{[d]:{v:2e6}}});assert.equal(updates,0);
+ send({});assert.equal(state.points.length,1);assert.equal(state.steps[d].v,400);
+ Object.defineProperty(w.document,'hidden',{value:true});
+ w.document.dispatchEvent(new w.Event('visibilitychange'));assert.equal(reads.length,1);
+ Object.defineProperty(w.document,'hidden',{value:false});
+ w.document.dispatchEvent(new w.Event('visibilitychange'));assert.deepEqual(reads.at(-1),[d,1,0]);
+ send({offset:1,points:[{...p,t:p.t+6100}]});assert.equal(state.points.length,2);
+ send({offset:1,points:[{...p,t:p.t+6100}]});assert.equal(state.points.length,2);
+ send({rev:1,gps:false,points:[],steps:{}});assert.equal(state.gps,false);assert.equal(state.points.length,0);
+ assert.equal(w.localStorage.length,0);
+});
