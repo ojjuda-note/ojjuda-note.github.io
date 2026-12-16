@@ -1,0 +1,316 @@
+name: Transfer verified Dec 16 festival addendum
+on:
+  push:
+    branches: [transfer/festival-addendum-20261216]
+    paths: ['.github/workflows/festival-addendum-transfer-20261216.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reproduce reviewed data and verify exact output
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/festival-addendum-20261216.cjs <<'PREPARE_DATA'
+          // Verified 2026-12-16 attachment addendum. This file only prepares reviewed data.
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const {pathToFileURL}=require('node:url');
+          const DAY='2026-12-16';
+          const BASE='18f79843c5d2a14cc3616c0ff878340654269ce1';
+          const STAMP='1797421687'; // 2026-12-16 20:48:07 KST
+          const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+          const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const expectedInputs={
+            "games/festival-schedule/events.json": "3839aa6f234fd4de3ecdc400806d3e59c008ad26",
+            "games/festival-schedule/registrations.js": "a9ff220584e35313c2f3fdf62c5df51428149663",
+            "games/festival-schedule/index.html": "5c011a32d8d027ea4c08b621d3a28684a8473b15",
+            "features/doori/catalog-photos.json": "0f3b2e097bb8b760f06d530484102d423b587da9",
+            "features/date-guide/exclusions.json": "d7337b9de7fcf2dfca9fda30d48dec1e66be05c0",
+            "features/date-guide/places.json": "91dfe359fb7fead117278678834f518cd1d6a623",
+            "features/date-guide/drives.json": "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb",
+            "features/doori/walks.json": "7365d1d61924dfc757d1c70f51de9b5525103bd9",
+            "games/certified-restaurants/restaurants.json": "c170ade43696ff74c5f2f1e17885a0a99232fcb0",
+            "features/date-guide/model.js": "fe38cf4426530f0869832e87b9376418d3984856",
+            "features/date-guide/validate.mjs": "b233b9947504a3edac3baf99038ccbecbd5b3824"
+          };
+          const photoSets=[{"contentId":"1745001","eventIds":["gwangju-bitgoeul-winter-sing-20261219"],"photos":[{"file":"06/3366706_image2_1.jpg","title":"빛고을시민문화관 외관과 입구 · 행사장 참고","type":3,"preview":true},{"file":"07/3366707_image2_1.jpg","title":"빛고을시민문화관 실내 로비 · 행사장 참고","type":3,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1745001&langDiv=KOR","evidence":[{"file":"06/3366706_image2_1.jpg","type":3,"title":"빛고을시민문화관 외관과 입구 · 행사장 참고","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/06/3366706_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"89a7c6f761b2f9580e29126b577bf8c23c5d92dd3da4b9c49406fd86cd9febe8","visuallyReviewed":true},{"file":"07/3366707_image2_1.jpg","type":3,"title":"빛고을시민문화관 실내 로비 · 행사장 참고","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/07/3366707_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"c42fe8f043d4e220f1236110e407a56912bae0a7a29954d3462185d1028b79da","visuallyReviewed":true}],"note":"행사장 참고 사진. 빛고을은 외관·로비, 제주는 박물관 실내 전경이며 야외 공연·마켓 현장 사진으로 소개하지 않음."},{"contentId":"2751836","eventIds":["jeju-weihnachten-christmas-market-202627"],"photos":[{"file":"83/3548183_image2_1.jpg","title":"바이나흐튼 크리스마스박물관의 트리와 전시 공간 · 행사장 참고","type":1,"preview":true},{"file":"85/3548185_image2_1.jpg","title":"바이나흐튼 크리스마스박물관의 실내 전경 · 행사장 참고","type":1,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2751836&langDiv=KOR","evidence":[{"file":"83/3548183_image2_1.jpg","type":1,"title":"바이나흐튼 크리스마스박물관의 트리와 전시 공간 · 행사장 참고","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/83/3548183_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"3e073c51c202a369cfad98331cc99fa4ae0546f872cb89220f6461bf06ec74ce","visuallyReviewed":true},{"file":"85/3548185_image2_1.jpg","type":1,"title":"바이나흐튼 크리스마스박물관의 실내 전경 · 행사장 참고","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/85/3548185_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"5b10a39c78e13bbf7cf4c31d51d45865c8d3d97b86363145b9f6bbddd7c45e5e","visuallyReviewed":true}],"note":"행사장 참고 사진. 빛고을은 외관·로비, 제주는 박물관 실내 전경이며 야외 공연·마켓 현장 사진으로 소개하지 않음."},{"contentId":"125578","eventIds":["yongin-korean-folk-village-winter-202627"],"photos":[{"file":"70/3563970_image2_1.jpg","title":"용인_한국민속촌 (1)","type":1,"preview":true},{"file":"71/3563971_image2_1.jpg","title":"용인_한국민속촌 (2)","type":1,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125578&langDiv=KOR","evidence":[{"file":"70/3563970_image2_1.jpg","type":1,"title":"용인_한국민속촌 (1)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/70/3563970_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"7e3a7fff39dc6bff9cd14185752a357be703bcae02749840e06d9b00d5a7b8b1","visuallyReviewed":true},{"file":"71/3563971_image2_1.jpg","type":1,"title":"용인_한국민속촌 (2)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/71/3563971_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"c8aa698c7fac9df521c20bbc3c68c3de0e962ac4d401f840e96757eb907a58d7","visuallyReviewed":true}],"note":"행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."},{"contentId":"127797","eventIds":["yongin-everland-christmas-wish-2026","yongin-everland-chiikawa-holiday-wish-202627"],"photos":[{"file":"28/3095328_image2_1.jpg","title":"에버랜드_1","type":1,"preview":true},{"file":"44/3095444_image2_1.jpg","title":"에버랜드_6","type":1,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR","evidence":[{"file":"28/3095328_image2_1.jpg","type":1,"title":"에버랜드_1","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/28/3095328_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"066598a3c07f4caac5d7f06d86bf0e0d92ad2deb336959c55fa180acae379435","visuallyReviewed":true},{"file":"44/3095444_image2_1.jpg","type":1,"title":"에버랜드_6","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/44/3095444_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"5b4a498a6ef76dda7399343ebbc130960aac8e3101abbfa4e216476bdd9c3041","visuallyReviewed":true}],"note":"행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."},{"contentId":"126498","eventIds":["seoul-lotteworld-cookie-run-sweet-winter-202627"],"photos":[{"file":"87/3304287_image2_1.jpg","title":"롯데월드 어드벤처 (5)","type":3,"preview":true},{"file":"88/3304288_image2_1.jpg","title":"롯데월드 어드벤처 (6)","type":3,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126498&langDiv=KOR","evidence":[{"file":"87/3304287_image2_1.jpg","type":3,"title":"롯데월드 어드벤처 (5)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/87/3304287_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"835c17b1bf65730afd6fb03006f837d1c3aa13a7bc8738f0f15b58d9aaf2b5f5","visuallyReviewed":true},{"file":"88/3304288_image2_1.jpg","type":3,"title":"롯데월드 어드벤처 (6)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/88/3304288_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"3ffd043c225184402a56e788df62d072897f8eff8b638b0614340786f9178bd5","visuallyReviewed":true}],"note":"행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."},{"contentId":"2815362","eventIds":["chuncheon-legoland-christmas-2026"],"photos":[{"file":"33/3057033_image2_1.jpg","title":"레고랜드 코리아 리조트_9","type":3,"preview":true},{"file":"39/3057039_image2_1.jpg","title":"레고랜드 코리아 리조트_6","type":3,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2815362&langDiv=KOR","evidence":[{"file":"33/3057033_image2_1.jpg","type":3,"title":"레고랜드 코리아 리조트_9","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/33/3057033_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"2f6e542efbd8052530e0cef4f81d09b17e29da0d8b1023d8a3ff18516d481c4f","visuallyReviewed":true},{"file":"39/3057039_image2_1.jpg","type":3,"title":"레고랜드 코리아 리조트_6","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/39/3057039_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"dc177f1d12b3fccc67ef801fa74a5399cd336c002a185944cea36a02073d549b","visuallyReviewed":true}],"note":"행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."},{"contentId":"127131","eventIds":["pohang-homigot-sunrise-29-2027"],"photos":[{"file":"51/4056751_image2_1.jpg","title":"포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true},{"file":"52/4056752_image2_1.jpg","title":"포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR","evidence":[{"file":"51/4056751_image2_1.jpg","type":3,"title":"포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/51/4056751_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"279cca273704dd9dc9a0d6d9071145213eebd282e37e41693065a4e8c883fe8d","visuallyReviewed":true},{"file":"52/4056752_image2_1.jpg","type":3,"title":"포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/52/4056752_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":"bcd17ce6958e2f693660ae8a3ce5ab7e8c48f9468863f314befa8d544aa71ff0","visuallyReviewed":true}],"note":"행사장 자료사진. 사진 제공처 경상북도청 공식블로그를 제목에도 표시. 기존 compact 경로와 호환되는 공식 Type3 두 장."},{"contentId":"754052","eventIds":["seoul-seokchon-lake-luminarie-202627"],"photos":[{"file":"71/3500871_image2_1.jpg","title":"서울_송파나루공원(석촌호수) (1)","type":1,"preview":true},{"file":"72/3500872_image2_1.jpg","title":"서울_송파나루공원(석촌호수) (2)","type":1,"preview":false}],"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=754052&langDiv=KOR","evidence":[{"file":"71/3500871_image2_1.jpg","type":1,"title":"서울_송파나루공원(석촌호수) (1)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/71/3500871_image2_1.jpg","originalHttp":200,"previewHttp":200,"originalSha256":null,"visuallyReviewed":true},{"file":"72/3500872_image2_1.jpg","type":1,"title":"서울_송파나루공원(석촌호수) (2)","originalUrl":"https://tong.visitkorea.or.kr/cms/resource/72/3500872_image2_1.jpg","originalHttp":200,"previewHttp":null,"originalSha256":null,"visuallyReviewed":true}],"note":"행사장 호수 풍경 사진. 올해 루미나리에 점등 사진으로 소개하지 않음."}];
+          const coordinateUpdates=[{"id":"gwangju-bitgoeul-winter-sing-20261219","lat":35.1479055222584,"lng":126.907896870694,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1745001&langDiv=KOR"},{"id":"jeju-weihnachten-christmas-market-202627","lat":33.2913119441,"lng":126.3278083869,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2751836&langDiv=KOR"},{"id":"yongin-korean-folk-village-winter-202627","lat":37.2567146727,"lng":127.1145805575,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125578&langDiv=KOR"},{"id":"yongin-everland-christmas-wish-2026","lat":37.294066696,"lng":127.2021280299,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR"},{"id":"yongin-everland-chiikawa-holiday-wish-202627","lat":37.294066696,"lng":127.2021280299,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR"},{"id":"seoul-lotteworld-cookie-run-sweet-winter-202627","lat":37.5112974856,"lng":127.0978836077,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126498&langDiv=KOR"},{"id":"chuncheon-legoland-christmas-2026","lat":37.884728,"lng":127.698461,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2815362&langDiv=KOR"},{"id":"pohang-homigot-sunrise-29-2027","lat":36.076781,"lng":129.56797,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"},{"id":"seoul-seokchon-lake-luminarie-202627","lat":37.507916,"lng":127.098944,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=754052&langDiv=KOR"},{"id":"cheongyang-chilgapsan-ice-fountain-19-2027","lat":36.4097442882,"lng":126.9141791475,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1977629&langDiv=KOR"},{"id":"seoul-thehyundai-christmas-village-2026","lat":37.5270972265,"lng":126.9273012282,"sourceUrl":"https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2708109&langDiv=KOR"}];
+          const event = (id,title,start,end,region,city,venue,address,fields) => ({
+            id,title,category:'local',section:'festival',start,end,region,city,venue,address,
+            lat:null,lng:null,geoApprox:false,locationStatus:'unmapped',
+            sourceCheckedAt:'2026-12-16',status:'scheduled',...fields
+          });
+          const additions = [
+            event('gwangju-bitgoeul-winter-sing-20261219','2026 빛고을 겨울축제 · 함께 노래하자!',
+              '2026-12-19','2026-12-19','광주','남구','빛고을시민문화관 야외 광장','광주 남구 천변좌로338번길 7',{
+              section:'performance',
+              summary:'빛고을 겨울축제의 남은 토요 공연으로, 야외 광장에서 함께 노래하는 무대입니다.',
+              scheduleNote:'12월 19일 16:00 시작. 종료 시간은 공식 안내 확인.',priceNote:'무료',
+              sourceName:'광주문화재단',sourceUrl:'https://www.gjcf.or.kr/cf/cultureart/list/calendar/21893/view.do',
+              verificationSources:['https://www.gjcf.or.kr/cf/space/citizen.do'],tags:['겨울','합창','공연','크리스마스']
+            }),
+            event('yongin-korean-folk-village-winter-202627','한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대',
+              '2026-11-28','2027-01-24','경기','용인시','한국민속촌','경기도 용인시 기흥구 민속촌로 90',{
+              summary:'한국민속촌에서 정령들의 초대를 주제로 선물 미션과 공연을 선보이는 겨울축제입니다.',
+              scheduleNote:'날짜별 운영시간과 공연 일정은 공식 안내 확인.',priceNote:'입장권·체험별 요금은 공식 안내 확인.',
+              accessNote:'방문일의 운영시간과 입장권 조건을 공식 홈페이지에서 확인해 주세요.',
+              sourceName:'한국민속촌',sourceUrl:'https://koreanfolk.co.kr/home/promotion/event/69',
+              verificationSources:['https://koreanfolk.co.kr/operation/transportation'],tags:['겨울축제','크리스마스','전통문화','체험']
+            }),
+            event('changwon-light-streets-202627','2026 창원시 빛의거리',
+              '2026-10-30','2027-02-28','경남','창원시','창원·마산·진해 도심 7곳','',{
+              summary:'창원·마산·진해의 도심 상권 7곳에 빛 조형물과 미디어트리 등을 설치한 빛의거리 행사입니다.',
+              scheduleNote:'10월 30일부터 2027년 2월 28일까지. 권역별 점등 시간은 공식 안내 확인.',
+              priceNote:'공식 안내 확인',
+              accessNote:'창원2호문화공원, 가로수길·용호광장·상남동 분수광장, 마산 오동동문화광장·불종거리·창동상상길, 합성동 상가거리, 진해 중원로터리 등으로 분산됩니다. 방문할 권역을 확인해 주세요.',
+              sourceName:'창원특례시 관광과',sourceUrl:'https://www.changwon.go.kr/cwportal/10310/10429/10432.web?amode=view&idx=886629',
+              tags:['빛축제','겨울','야경','상권']
+            }),
+            event('jeju-weihnachten-christmas-market-202627','바이나흐튼 크리스마스마켓',
+              '2026-11-21','2027-01-03','제주','서귀포시','바이나흐튼 크리스마스박물관 앞 광장','제주 서귀포시 안덕면 평화로 654',{
+              summary:'크리스마스박물관 앞 광장에서 열리는 유럽풍 크리스마스마켓입니다.',
+              scheduleNote:'11월 21일~12월 25일 16:00~20:00, 12월 26일~2027년 1월 3일 14:00~18:00.',
+              priceNote:'마켓 입장 무료 / 박물관 관람료 1,000원 별도',
+              accessNote:'박물관 실내 운영시간과 야외마켓 운영시간이 다릅니다.',
+              sourceName:'제주관광공사 비짓제주',sourceUrl:'https://visitjeju.net/kr/themtour/view?contentsid=CNTS_300000000015307&menuId=DOM_000002000000000221',
+              verificationSources:['https://api.cdn.visitjeju.net/photomng/imgpath/202611/24/40c62dcb-edd9-4a95-b762-ba1e831458cb.webp'],
+              tags:['크리스마스','마켓','겨울']
+            }),
+            event('pohang-homigot-sunrise-29-2027','제29회 호미곶한민족해맞이축전',
+              '2026-12-31','2027-01-01','경북','포항시','호미곶 해맞이광장','경북 포항시 남구 호미곶면 해맞이로 136',{
+              summary:'호미곶 해맞이광장에서 전야 행사와 함께 새해 일출을 맞이하는 축전입니다.',
+              scheduleNote:'12월 31일~2027년 1월 1일. 세부 프로그램별 시간은 공식 안내 확인.',
+              priceNote:'무료',
+              sourceName:'포항문화재단',sourceUrl:'https://www.phcf.or.kr/phcf/festival_detail/view.do?festivalId=FST_HOMIGOT_2026_001&tab=program',
+              verificationSources:[
+                'https://www.phcf.or.kr/api/template/festival/getSliderDetail.do?PRJ_ID=phcf&FESTIVAL_ID=FST_HOMIGOT_2026_001',
+                'https://www.phcf.or.kr/api/template/festival/getDirections.do?PRJ_ID=phcf&FESTIVAL_ID=FST_HOMIGOT_2026_001'
+              ],tags:['해맞이','새해','카운트다운','바다']
+            }),
+            event('hongcheon-river-kkongkkong-15-2027','제15회 홍천강 꽁꽁축제',
+              '2027-01-08','2027-01-24','강원','홍천군','홍천강변 일원','강원 홍천군 홍천읍 신장대리 85',{
+              summary:'홍천강변에서 인삼송어 낚시와 겨울 놀이를 즐기는 축제입니다.',
+              scheduleNote:'09:00~17:30. 얼음·부교 낚시는 오전 09:00~13:00, 오후 13:30~17:30로 구분합니다.',
+              priceNote:'얼음·부교 낚시 일반권(초등학생 이상) 20,000원. 전체 축제 입장료가 아니며 다른 체험 요금은 별도 확인.',
+              accessNote:'현장 발권만 가능. 날씨와 얼음 상태에 따라 운영이 달라질 수 있으니 방문 전 공지를 확인해 주세요.',
+              sourceName:'홍천문화재단 홍천축제포털',sourceUrl:'https://xn--9y5b95fmvab9w.kr/Home/H60000/H60100/html',
+              verificationSources:['https://xn--9y5b95fmvab9w.kr/Home/H60000/H60500/html','https://www.hongcheon.go.kr/tour/selectBbsNttList.do?bbsNo=210&key=2797'],
+              tags:['겨울축제','송어','얼음낚시','체험']
+            }),
+            event('cheongsong-uiaa-ice-climbing-world-cup-2027','2027 UIAA 청송 아이스클라이밍 월드컵',
+              '2027-01-16','2027-01-17','경북','청송군','청송얼음골 아이스클라이밍 월드컵 경기장','경북 청송군 주왕산면 팔각산로 140',{
+              category:'sport',section:'sports',sportType:'아이스클라이밍',
+              summary:'대한산악연맹이 공지한 국제 아이스클라이밍 월드컵 경기입니다.',
+              scheduleNote:'1월 16일 예선·스피드 경기, 17일 준결승·결승. 양일 첫 경기 08:30. 1월 15일은 선수 등록일로 경기 일정에 포함하지 않습니다.',
+              priceNote:'일반 관람 가능 여부와 관람료는 공식 안내 확인.',
+              accessNote:'선수 참가 등록과 일반 관람 조건은 별도입니다. 관람 구역·입장 조건은 주최 측에 확인해 주세요.',
+              sourceName:'대한산악연맹',sourceUrl:'https://kaf.or.kr/cheongsong_en',tags:['아이스클라이밍','월드컵','스포츠','겨울']
+            }),
+            event('yongin-everland-christmas-wish-2026','에버랜드 크리스마스 위시',
+              '2026-11-21','2026-12-31','경기','용인시','에버랜드','경기도 용인시 처인구 포곡읍 에버랜드로 199',{
+              summary:'대형 크리스마스트리와 시즌 공연을 선보이는 에버랜드의 크리스마스 행사입니다.',
+              scheduleNote:'11월 21일~12월 31일. 퍼레이드·불꽃쇼는 11월 27일부터 시작한 프로그램으로, 방문일별 운영 여부와 시간은 공식 안내 확인.',
+              priceNote:'날짜별 이용권과 체험 요금은 공식 안내 확인.',
+              sourceName:'에버랜드 공식 블로그',sourceUrl:'https://www.witheverland.com/427949',
+              verificationSources:['https://rnc.samsungcnt.com/company/location/resort/index.html'],tags:['크리스마스','놀이공원','퍼레이드','겨울']
+            }),
+            event('yongin-everland-chiikawa-holiday-wish-202627','에버랜드 X 먼작귀 홀리데이 위시',
+              '2026-12-19','2027-03-24','경기','용인시','에버랜드','경기도 용인시 처인구 포곡읍 에버랜드로 199',{
+              summary:'에버랜드와 먼작귀 캐릭터가 함께 꾸미는 홀리데이 시즌 행사입니다.',
+              scheduleNote:'12월 19일~2027년 3월 24일. 캐릭터 포토타임은 12월 19~21일 안내분이며 전체 행사 기간과 다릅니다. 날짜별 프로그램은 공식 안내 확인.',
+              priceNote:'날짜별 이용권·상품·체험 요금은 공식 안내 확인.',
+              sourceName:'에버랜드',sourceUrl:'https://web.everland.com/pick/2026/holiday-wish/index.html',
+              verificationSources:['https://www.witheverland.com/427971?category=408661','https://rnc.samsungcnt.com/company/location/resort/index.html'],
+              tags:['먼작귀','캐릭터','크리스마스','놀이공원']
+            }),
+            event('seoul-lotteworld-cookie-run-sweet-winter-202627','쿠키런 X 롯데월드: 스위트 윈터 어드벤처',
+              '2026-11-21','2027-03-01','서울','송파구','롯데월드 어드벤처','서울특별시 송파구 올림픽로 240',{
+              summary:'쿠키런과 서울 롯데월드 어드벤처가 함께 선보이는 겨울 시즌 행사입니다.',
+              scheduleNote:'11월 21일~2027년 3월 1일. 파크 운영시간과 퍼레이드·포토타임의 당일 일정은 공식 안내 확인.',
+              priceNote:'날짜별 이용권과 상품·체험 요금은 공식 안내 확인.',
+              accessNote:'서울 잠실 롯데월드 어드벤처 행사입니다.',
+              sourceName:'데브시스터즈 공식 협업 발표',sourceUrl:'https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab',
+              verificationSources:['https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111276'],
+              tags:['쿠키런','크리스마스','놀이공원','겨울']
+            }),
+            event('chuncheon-legoland-christmas-2026','CHRISTMAS AT LEGOLAND®',
+              '2026-11-20','2026-12-27','강원','춘천시','레고랜드 코리아 리조트','강원특별자치도 춘천시 하중도길 128',{
+              summary:'레고랜드에서 크리스마스트리와 시즌 공연을 선보이는 겨울 행사입니다.',
+              scheduleNote:'남은 파크 개장일은 12월 18~20일, 24~27일입니다. 10:00~17:00, 12월 25·26일은 18:00까지. 12월 16·17·21·22·23일은 휴장.',
+              closedDates:['2026-12-16','2026-12-17','2026-12-21','2026-12-22','2026-12-23'],
+              priceNote:'날짜별 파크 이용권 요금은 공식 안내 확인.',
+              accessNote:'테마파크 개장일에만 관람할 수 있습니다. 호텔 운영 및 호텔 프로그램과 구분해 주세요.',
+              sourceName:'레고랜드 코리아 리조트',sourceUrl:'https://www.legoland.kr/en/things-to-do/seasonal-event/christmas-at-legoland/',
+              verificationSources:['https://www.legoland.kr/방문-정보/방문-계획/운영-캘린더/','https://www.legoland.kr/api/openinghours/getcalendar?lang=en-US&locationIds=11321','https://www.legoland.kr/방문-정보/방문-계획/주차-오시는-길/'],
+              tags:['레고','크리스마스','놀이공원','겨울']
+            }),
+            event('seoul-seokchon-lake-luminarie-202627','석촌호수 루미나리에 · 2026 호수의 가을과 겨울, 그리고 루미나리에',
+              '2026-10-30','2027-02-28','서울','송파구','석촌호수 동·서호','서울 송파구 송파나루길 166',{
+              summary:'석촌호수 동호와 서호를 따라 빛 터널과 조형물을 감상하는 야간 행사입니다.',
+              scheduleNote:'17:30~22:30. 일몰 시각과 현장 여건에 따라 점등 시간이 조정될 수 있습니다.',
+              priceNote:'공식 안내 확인',
+              sourceName:'송파구 문화관광',sourceUrl:'https://www.songpa.go.kr/culture/detailInfo.do?key=3796&resrceCd=CT0155-1030773',
+              verificationSources:['https://songpa.newstool.co.kr/view.php?aid=18428&eid=9060'],tags:['빛축제','야경','호수','산책']
+            }),
+            event('seoul-thehyundai-christmas-village-2026','더현대 서울 크리스마스 H빌리지 · Christmas in New York City',
+              '2026-11-10','2026-12-31','서울','영등포구','더현대 서울 5층 사운즈포레스트','서울 영등포구 여의대로 108',{
+              summary:'뉴욕 거리를 주제로 더현대 서울 사운즈포레스트에 마련한 크리스마스 빌리지입니다.',
+              scheduleNote:'10:30~19:30. 11월 26일·12월 18일 빌리지 미운영. 백화점 전체 휴점 안내와는 별개입니다.',
+              closedDates:['2026-11-26','2026-12-18'],priceNote:'빌리지 입장 무료 / 상품 구매 별도',
+              accessNote:'사전 예약·현장 웨이팅 운영 방식과 잔여 입장 가능 여부는 더현대 공식 안내를 확인해 주세요.',
+              sourceName:'현대백화점·더현대Hi',sourceUrl:'https://home.ehyundai.com/newPortal/EV/EV000003_14_V.do?eventCd=B0349900&eventNo=37057',
+              verificationSources:['https://hi.thehyundai.com/contents/780956','https://thehyundaiseoul.ehyundai.com/'],tags:['크리스마스','실내','빌리지','마켓']
+            }),
+            event('cheongyang-chilgapsan-ice-fountain-19-2027','제19회 칠갑산 얼음분수축제',
+              '2026-12-24','2027-02-14','충남','청양군','알프스마을','충남 청양군 정산면 천장호길 223-35',{
+              summary:'알프스마을의 얼음분수와 눈썰매를 즐기는 겨울축제입니다.',
+              scheduleNote:'12월 24~31일 임시개장, 2027년 1월 1일~2월 14일 본축제. 평일 09:30~19:00, 금·토·일·공휴일 09:00~20:00. 매표는 종료 1시간 전 마감. 체험존은 17:00 종료(체험 발권 16:30 마감).',
+              priceNote:'현장 입장권 12,000원 / 입장+눈썰매 34,000원. 기타 체험 요금 별도.',
+              accessNote:'날씨·점검에 따라 평일 18:00 조기 종료 가능. 18:00 이후 방문은 당일 운영 여부를 확인해 주세요.',
+              sourceName:'알프스마을',sourceUrl:'https://alpsvill.com/%ec%bb%a4%eb%ae%a4%eb%8b%88%ed%8b%b0/%ec%95%8c%ed%94%84%ec%8a%a4%ec%86%8c%ec%8b%9d/?mod=document&uid=5874',
+              tags:['겨울축제','얼음분수','눈썰매','체험']
+            })
+          ];
+          
+          const held = [
+            {title:'2026 서울랜드 겨울축제 미리 매일 크리스마스',region:'경기',reason:'주최 측 공식 공지·포스터는 확인했으나 전체 시작일·종료일 미확인. 11월 1일~12월 31일은 별도 할인 기간이므로 행사 기간으로 전용하지 않음.',sourceUrl:'https://seoulland.co.kr/?idx=10679&p=11_view',candidateUrl:'https://www.instagram.com/reel/DgwPt6WjtTH/'},
+            {title:'프리덤 250 크리스마스 빌리지',region:'서울',reason:'올해 개최를 보도한 언론 자료는 있으나 주최 측 공식 원문 미확인. 관람 종료 시간도 매체별로 달라 확정 등록 보류.',candidateUrl:'https://www.instagram.com/reel/DgziwAcy7BZ/'},
+            {title:'늘보 프랑스 크리스마스 플리마켓',region:'울산',reason:'후보 링크는 공유 글. 올해 행사 날짜·시간을 확인할 주최 측 원문 미확인.',sourceUrl:'https://www.neulbo.com/',candidateUrl:'https://www.instagram.com/p/DgRt-qASSjO/'},
+            {title:'인디밴드 스페셜 콘서트 2027 카운트다운 파티',region:'부산',reason:'소개 계정의 게시물만 확인. 공연장·출연진의 해당 행사 공식 원문 및 종료 시간 미확인.',candidateUrl:'https://www.instagram.com/p/Dg3nOh8vqC7/'}
+          ];
+          
+          
+          async function main(){
+            for(const [file,sha] of Object.entries(expectedInputs)) if(blob(fs.readFileSync(file))!==sha) throw new Error('Input changed: '+file);
+            const eventsPath='games/festival-schedule/events.json';
+            const photoPath='features/doori/catalog-photos.json';
+            const registrations='games/festival-schedule/registrations.js';
+            const htmlPath='games/festival-schedule/index.html';
+            const auditPath='ops/festival-candidate-audit-20261216-addendum.json';
+            const data=JSON.parse(fs.readFileSync(eventsPath,'utf8'));
+            const originalEvents=JSON.stringify(data.events);
+            const existingIds=new Set(data.events.map(e=>e.id));
+            const originalCount=data.events.length;
+            if(originalCount!==976)throw new Error('Unexpected baseline count');
+            for(const e of additions){
+              if(existingIds.has(e.id))throw new Error('Existing event: '+e.id);
+              existingIds.add(e.id);
+              if(e.end<DAY)throw new Error('Expired candidate: '+e.id);
+            }
+            for(const p of coordinateUpdates){
+              const e=additions.find(e=>e.id===p.id); if(!e)throw new Error('Unknown coordinate target: '+p.id);
+              e.lat=p.lat;e.lng=p.lng;e.geoApprox=true;delete e.locationStatus;
+              e.verificationSources=[...new Set([...(e.verificationSources||[]),p.sourceUrl])];
+            }
+            data.events.push(...additions);data.updatedAt=DAY;
+            if(JSON.stringify(data.events.slice(0,originalCount))!==originalEvents)throw new Error('Existing events changed');
+            fs.writeFileSync(eventsPath,JSON.stringify(data,null,2)+'\n');
+          
+            const oldRegistrations=fs.readFileSync(registrations,'utf8');
+            const groups=JSON.parse(oldRegistrations.split('/* registrations */')[1]);
+            const originalGroups=JSON.parse(JSON.stringify(groups));
+            const known=new Set(Object.values(groups).flat());
+            const newIds=additions.map(e=>e.id).sort();
+            for(const id of newIds)if(known.has(id))throw new Error('Registration already exists: '+id);
+            if(groups[STAMP])throw new Error('Timestamp group already exists');
+            groups[STAMP]=newIds;
+            for(const [stamp,ids] of Object.entries(originalGroups))if(JSON.stringify(groups[stamp])!==JSON.stringify(ids))throw new Error('Old registration changed');
+            const regParts=oldRegistrations.split('/* registrations */');
+            const regCode=regParts[0]+'/* registrations */'+JSON.stringify(groups).replaceAll('],','],\n')+'/* registrations */'+regParts[2];
+            fs.writeFileSync(registrations,regCode);
+            const html=fs.readFileSync(htmlPath,'utf8');
+            const matches=html.match(/registrations\.js\?v=[\w-]+/g)||[];
+            if(matches.length!==1)throw new Error('Missing registration cache reference');
+            fs.writeFileSync(htmlPath,html.replace(matches[0],'registrations.js?v='+sha256(regCode).slice(0,12)));
+          
+            let rawPhotos=fs.readFileSync(photoPath,'utf8');
+            const photos=JSON.parse(rawPhotos),newAlbums={},newMappings={};
+            for(const set of photoSets){
+              if(photos.albums[set.contentId])throw new Error('Album exists: '+set.contentId);
+              for(const p of set.photos){if(![1,3].includes(p.type)||!/^\d+\/\d+_image2_\d+\.(jpg|jpeg|png|bmp)$/i.test(p.file))throw new Error('Invalid verified photo');}
+              newAlbums[set.contentId]=set.photos;
+              for(const id of set.eventIds){
+                if(photos.events[id])throw new Error('Photo mapping exists: '+id);
+                const e=additions.find(e=>e.id===id);if(!e)throw new Error('Unknown photo target');
+                newMappings[id]={name:e.title,location:e.venue,album:set.contentId,venueOnly:true};
+              }
+            }
+            const insert=(key,entries)=>{
+              const marker='  "'+key+'": {\n';
+              if(rawPhotos.split(marker).length!==2)throw new Error('Unexpected compact photo format');
+              const lines=Object.entries(entries).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>'    '+JSON.stringify(k)+': '+JSON.stringify(v)+',\n').join('');
+              rawPhotos=rawPhotos.replace(marker,marker+lines);
+            };
+            insert('events',newMappings);insert('albums',newAlbums);
+            const resultingPhotos=JSON.parse(rawPhotos);
+            for(const group of ['restaurants','events','albums'])for(const [id,value]of Object.entries(photos[group]))if(JSON.stringify(value)!==JSON.stringify(resultingPhotos[group][id]))throw new Error('Old photo metadata changed');
+            fs.writeFileSync(photoPath,rawPhotos);
+          
+            const oldExclusions=JSON.parse(fs.readFileSync('features/date-guide/exclusions.json','utf8'));
+            const {validateRepository}=await import(pathToFileURL(path.resolve('features/date-guide/validate.mjs')));
+            const exclusionResult=validateRepository({rootDir:process.cwd(),writeExclusions:true,checkedAt:DAY});
+            if(!exclusionResult.ok)throw new Error(exclusionResult.errors.join('\n'));
+            const exclusions=JSON.parse(fs.readFileSync('features/date-guide/exclusions.json','utf8'));
+            const newExclusions=exclusions.exclusions.filter(e=>!oldExclusions.exclusions.some(old=>old.id===e.id));
+            const audit={
+              checkedAt:DAY,baseCommit:BASE,sourceFile:'ojjuda-festival-list(4).md',sourceSection:'2026-12-16 추가 업데이트',
+              department:'OJ-AI-D10 자료콘텐츠부',scope:'첨부 후보 18건의 공식 원문·운영자료 대조. 전국 17개 시도 전수조사 결과가 아님.',
+              counts:{candidates:18,acceptedEvents:14,heldEvents:held.length,newRecords:additions.length,baselineRecords:originalCount,totalRecords:data.events.length,eventsWithPhotos:Object.keys(newMappings).length,newVenueAlbums:photoSets.length,newUniquePhotos:photoSets.reduce((n,s)=>n+s.photos.length,0),newMappedRecords:coordinateUpdates.length,newUnmappedRecords:additions.filter(e=>e.locationStatus==='unmapped').length},
+              accepted:additions.map(e=>({id:e.id,title:e.title,section:e.section,start:e.start,end:e.end,closedDates:e.closedDates||[],sourceUrl:e.sourceUrl,verificationSources:e.verificationSources||[],locationStatus:e.locationStatus||'official-venue-representative-point'})),
+              held,
+              corrections:[
+                '빛고을은 개막일 보도 차이를 추정하지 않고 남은 12월 19일 16시 공식 공연만 등록. 희경루 조명 전시 종료일과 구분.',
+                '제주 야외마켓은 12월 26일부터 14~18시로 변경. 마켓 무료와 박물관 별도 관람료 구분.',
+                '청송은 1월 15일 선수 등록일을 제외하고 16~17일 경기만 스포츠로 등록. 일반 관람 조건·요금 추정 안 함.',
+                '레고랜드는 공식 공개 운영 캘린더의 남은 개장일과 휴장일 반영. 현재 API에 없는 과거 휴장일은 추정 안 함.',
+                '더현대는 공식 지점 이벤트 JSON-LD로 11월 10일~12월 31일 확인. 빌리지 휴무 11월 26일·12월 18일 반영.',
+                '칠갑산은 12월 24~31일 임시개장과 1월 1일~2월 14일 본축제를 상세 안내에 구분.',
+                '창원은 분산된 7개 권역 행사이므로 하나의 추정 지도 핀을 지정하지 않음.'
+              ],
+              sourceAccessNotes:[
+                {url:'https://www.gjcf.or.kr/cf/cultureart/list/calendar/21893/view.do',method:'공식 기관 원문 검색 색인에서 공연 날짜·시간·장소·무료 확인. 직접 요청은 503 응답.'},
+                {url:'https://hi.thehyundai.com/contents/780956',method:'공식 더현대Hi 원문 검색 색인에서 운영시간·휴무·무료 확인. 공식 ehyundai 사이트의 Hi 연결로 유래 확인. 현재 직접 열기는 방화벽 차단. litt.ly는 공식작성 연결 미확인으로 주 근거에서 제외.'}
+              ],
+              coordinates:coordinateUpdates.map(p=>({...p,geoApprox:true,note:'공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님.'})),
+              photoReview:{sourceCheckedAt:DAY,detailApi:'https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do',rightsApi:'https://conlab.visitkorea.or.kr/TAP/com/getImage.do',rightsPolicy:'사진별 Type1 또는 Type3 확인. 출처·공공누리 유형을 기존 카드와 갤러리에 표시. 원본 또는 공식 미리보기 사용.',displayPolicy:'venueOnly=true로 행사장 참고 사진 표시. 이번 회차 축제 현장 사진으로 소개하지 않음.',albums:photoSets},
+              deduplication:{duplicateCandidateAdditions:0,existingExcludedByUploader:['양림&크리스마스 문화축제','럭키칠곡 크리스마스 마켓'],existingEventRecordsPreserved:true,firstRegistrationHistoryPreserved:true,newCrossCatalogExclusions:newExclusions,policyNote:'기존 중복 정책은 행사 날짜·상태를 보지 않음. 이번 갱신으로 제외된 상설 장소 원본은 보존되며 축제 항목에서 조회됨. 행사 종료 후 상설 장소 자동 복원 개선은 별도 과제로 남음.'},
+              dateDisplay:{outing:'나들이 방문 날짜 검색은 closedDates를 적용.',legacyFestival:'기존 축제 달력·ICS는 start/end 전체 기간을 표시하고 상세에서 휴무를 안내. 이번 자료 갱신에는 UI·달력 코드 변경 없음.'},
+              verification:{manualFestivalTestsRun:false,exclusionManifestGeneration:exclusionResult,releaseGate:'GitHub PR의 자동 Guide publication checks 확인 후 병합·배포·운영 화면 확인'}
+            };
+            fs.mkdirSync(path.dirname(auditPath),{recursive:true});fs.writeFileSync(auditPath,JSON.stringify(audit,null,2)+'\n');
+            const outputFiles=[eventsPath,registrations,htmlPath,photoPath,'features/date-guide/exclusions.json',auditPath];
+            const outputs=Object.fromEntries(outputFiles.map(file=>[file,blob(fs.readFileSync(file))]));
+            console.log(JSON.stringify({counts:audit.counts,newIds,newExclusions,outputs},null,2));
+          }
+          main().catch(error=>{console.error(error);process.exitCode=1;});
+          PREPARE_DATA
+          git fetch --no-tags --depth=1 origin 18f79843c5d2a14cc3616c0ff878340654269ce1
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:games/festival-schedule/events.json > games/festival-schedule/events.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:games/festival-schedule/registrations.js > games/festival-schedule/registrations.js
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:games/festival-schedule/index.html > games/festival-schedule/index.html
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/doori/catalog-photos.json > features/doori/catalog-photos.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/date-guide/exclusions.json > features/date-guide/exclusions.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/date-guide/places.json > features/date-guide/places.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/date-guide/drives.json > features/date-guide/drives.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/doori/walks.json > features/doori/walks.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:games/certified-restaurants/restaurants.json > games/certified-restaurants/restaurants.json
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/date-guide/model.js > features/date-guide/model.js
+          git show 18f79843c5d2a14cc3616c0ff878340654269ce1:features/date-guide/validate.mjs > features/date-guide/validate.mjs
+          node /tmp/festival-addendum-20261216.cjs
+          node <<'VERIFY_DATA'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const expected={"games/festival-schedule/events.json":"6e75ab8ccbd54cc672b793733b3b2732a94e4884","games/festival-schedule/registrations.js":"89d25b29b69347c492ffeb80222d7f2f4031f9ff","games/festival-schedule/index.html":"59ae6bc1ccbfeb5a58d4442ff39a0723123bead7","features/doori/catalog-photos.json":"827bdf425ea35e2c364164ccc98af2822ae7116c","features/date-guide/exclusions.json":"2fafc6a797775c147978db70bb8be8cbb60a6079","ops/festival-candidate-audit-20261216-addendum.json":"e50c79f32446065923e2abf2242bbb005efd540d"};
+          for(const [file,sha] of Object.entries(expected)){const b=fs.readFileSync(file);const got=crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(got!==sha)throw new Error('Output mismatch: '+file);}
+          console.log('Verified all six reviewed output blobs.');
+          VERIFY_DATA
+          git diff --check -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/doori/catalog-photos.json features/date-guide/exclusions.json ops/festival-candidate-audit-20261216-addendum.json
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/doori/catalog-photos.json features/date-guide/exclusions.json ops/festival-candidate-audit-20261216-addendum.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage verified Dec 16 festival addendum data'
+          git push origin HEAD:refs/heads/transfer/festival-addendum-20261216
