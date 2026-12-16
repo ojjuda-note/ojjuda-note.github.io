@@ -93,14 +93,14 @@ test('all published aliases resolve to the same Play boundary as their destinati
   for (const route of catalog.routes) {
     const target = new URL(route.target, home);
     const pathName = target.pathname.replace(/index\.html$/, '');
-    const expected = target.searchParams.get('game') === 'photo_ttang' || pathName.startsWith('/games/drinking/');
+    const expected = pathName.startsWith('/games/drinking/');
     for (const suffix of ['', '/', '/index.html']) assert.equal(f.scope.isBlockedUrl('/' + route.slug + suffix), expected, route.slug + suffix);
   }
-  for (const url of ['/photo-territory/index.html', '/photo-ttang.html', '/games/drinking/index.html', '/world.html?game=yut&game=photo_ttang', '/games/liar/', '/agit/?game=matgo&game=photo_ttang', '/matgo/?game=drinking']) {
+  for (const url of ['/games/drinking/index.html', '/world.html?game=yut&game=drinking', '/games/liar/', '/agit/?game=photo_ttang&game=drinking', '/matgo/?game=drinking']) {
     assert.equal(f.scope.isBlockedUrl(url), true, url);
     assert.equal(f.scope.urlFor(url), home, url);
   }
-  for (const url of ['/matgo', '/matgo/', '/matgo/index.html', '/agit/?game=matgo', '/games/matgo.html', '/games/matgo-online.html', '/ranking/', '/world.html?place=arcade', '/world.html?game=tank', '/games/yut/index.html', '/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) {
+  for (const url of ['/photo-territory/index.html', '/photo-ttang.html', '/games/photo-ttang.html', '/world.html?game=photo_ttang', '/matgo', '/matgo/', '/matgo/index.html', '/agit/?game=matgo', '/games/matgo.html', '/games/matgo-online.html', '/ranking/', '/world.html?place=arcade', '/world.html?game=tank', '/games/yut/index.html', '/groups/?standalone=1', '/park/', '/pajang/', '/games/certified-restaurants/index.html']) {
     assert.equal(f.scope.isBlockedUrl(url), false, url);
     const decorated = new URL(f.scope.urlFor(url));
     assert.equal(decorated.pathname, new URL(url, home).pathname, url);
@@ -110,7 +110,7 @@ test('all published aliases resolve to the same Play boundary as their destinati
 });
 
 test('direct blocked entries install an early script/frame policy and leave for the hub', () => {
-  for (const entry of ['/photo-ttang.html', '/world.html?game=photo_ttang', '/games/drinking/', '/world.html?game=matgo&game=drinking']) {
+  for (const entry of ['/games/liar/', '/world.html?game=photo_ttang&game=drinking', '/games/drinking/', '/world.html?game=matgo&game=drinking']) {
     const url = new URL(entry, home); url.searchParams.set('play_store', '1');
     const f = fixture({url: url.href});
     assert.deepEqual(f.navigations, [home]);
@@ -121,8 +121,8 @@ test('direct blocked entries install an early script/frame policy and leave for 
   }
 });
 
-test('direct Matgo entries retain Play scope without preventing the age-gated game from loading', () => {
-  for (const entry of ['/matgo/', '/matgo/index.html', '/world.html?game=matgo', '/games/matgo.html', '/games/matgo-online.html']) {
+test('direct Matgo and Photo entries retain Play scope while their server age gates handle access', () => {
+  for (const entry of ['/photo-ttang.html', '/games/photo-ttang.html', '/world.html?game=photo_ttang', '/matgo/', '/matgo/index.html', '/world.html?game=matgo', '/games/matgo.html', '/games/matgo-online.html']) {
     const url = new URL(entry, home); url.searchParams.set('play_store', '1');
     const f = fixture({url: url.href});
     assert.deepEqual(f.navigations, [], entry);
@@ -233,8 +233,10 @@ test('window.open and history preserve scope, URL state and direct-game restrict
   assert.equal(f.window.location.search, '?tab=arcade&play_store=1');
   f.window.history.pushState(null, '', '/world.html?game=matgo');
   assert.equal(f.window.location.search, '?game=matgo&play_store=1');
-  f.window.history.pushState(null, '', '/world.html?game=matgo&game=photo_ttang');
-  assert.equal(f.window.location.search, '?game=matgo&play_store=1', 'mixed restricted games cannot enter through history');
+  f.window.history.pushState(null, '', '/world.html?game=photo_ttang');
+  assert.equal(f.window.location.search, '?game=photo_ttang&play_store=1');
+  f.window.history.pushState(null, '', '/world.html?game=photo_ttang&game=drinking');
+  assert.equal(f.window.location.search, '?game=photo_ttang&play_store=1', 'mixed restricted games cannot enter through history');
   f.window.history.replaceState(null, '', '/world.html?tab=hub&code=example#return');
   assert.equal(f.window.location.href, 'https://ojjuda.kr/world.html?tab=hub&code=example&play_store=1#return');
   f.close();
@@ -271,13 +273,13 @@ test('Play mission display keeps trivia/baseball and saved completion from ordin
   assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '5');
 });
 
-test('Play permits Matgo, practice, party missions and stock photos, with no mixed-query escape',()=>{
+test('Play permits gated Photo and Matgo routes while mixed restricted-game queries remain blocked',()=>{
   const f=fixture();
-  for(const path of ['/features/arcade/basic.html?game=party','/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1','/games/matgo.html','/games/matgo-online.html','/world.html?game=matgo']){
+  for(const path of ['/features/arcade/basic.html?game=party','/features/arcade/basic.html?game=matgo','/features/arcade/basic.html?game=photo_ttang','/games/photo-ttang.html?demo=1','/games/photo-ttang.html','/photo-ttang.html','/world.html?game=photo_ttang','/games/matgo.html','/games/matgo-online.html','/world.html?game=matgo']){
     assert.equal(f.scope.isBlockedUrl(path),false);
     assert.equal(new URL(f.scope.urlFor(path)).searchParams.get('play_store'),'1');
   }
-  for(const path of ['/features/arcade/basic.html?game=drinking','/features/arcade/basic.html?game=matgo&game=drinking','/features/arcade/basic.html?game=matgo&game=photo_ttang','/games/photo-ttang.html?demo=0&demo=1','/games/photo-ttang.html?demo=1&demo=0','/games/photo-ttang.html?demo=1&game=matgo','/games/photo-ttang.html','/world.html?game=matgo&game=photo_ttang','/world.html?game=photo_ttang&game=matgo','/games/matgo-online.html?game=drinking']){
+  for(const path of ['/features/arcade/basic.html?game=drinking','/features/arcade/basic.html?game=matgo&game=drinking','/features/arcade/basic.html?game=photo_ttang&game=drinking','/games/photo-ttang.html?demo=1&game=drinking','/photo-ttang.html?game=drinking','/world.html?game=matgo&game=drinking','/world.html?game=drinking&game=photo_ttang','/games/matgo-online.html?game=drinking']){
     assert.equal(f.scope.isBlockedUrl(path),true,path);
   }
   f.close();
@@ -297,7 +299,7 @@ test('Play shows a usable local party card while the full room stays blocked',as
   assert.equal(f.scope.isBlockedUrl('/games/drinking/'),true);
 });
 
-test('Play restores the real multiplayer Matgo card after server eligibility resolves and revokes it for minors and guests', async t => {
+test('Play restores member Photo and multiplayer Matgo cards only after server eligibility resolves', async t => {
   const f = fixture({html: '<html><head></head><body><div id="ppanel"><div data-arcade-games="all"><button id="ordinary" data-v="mines">지뢰 찾기</button></div><input id="draft"></div></body></html>'});
   t.after(() => f.close());
   const context = vm.createContext({...f.context, setTimeout, clearTimeout,
@@ -339,6 +341,9 @@ test('Play restores the real multiplayer Matgo card after server eligibility res
     assert.equal(new URL(practice.href).searchParams.get('play_store'), '1');
     assert.equal(practice.hidden, false);
     assert.equal(practice.hasAttribute('data-play-scope-blocked'), false);
+    const photo = grid.querySelector('[data-basic-game="photo_ttang"]');
+    assert.equal(new URL(photo.href).pathname, '/photo-ttang.html', 'the photo entrance resolves membership instead of forcing a stock demo');
+    assert.equal(new URL(photo.href).searchParams.get('play_store'), '1');
   };
   grid.insertAdjacentHTML('beforeend', context.worldArcadeAdultMarkup());
   await tick();
@@ -361,18 +366,23 @@ test('Play restores the real multiplayer Matgo card after server eligibility res
   assert.equal(matgo.hidden, false);
   assert.equal(matgo.hasAttribute('data-play-scope-blocked'), false);
   assert.notEqual(f.window.getComputedStyle(matgo).display, 'none', 'neither the adult gate nor Play scope hides the verified adult action');
-  assert.equal(grid.querySelectorAll('[data-arcade-adult]').length, 1);
-  assert.deepEqual([...grid.querySelectorAll('[data-basic-game]')].map(card => card.dataset.basicGame), ['photo_ttang', 'drinking']);
-  for (const id of ['photo_ttang', 'drinking']) {
-    const card = grid.querySelector(`[data-basic-game="${id}"]`);
-    assert.equal(card.hidden, false);
-    assert.equal(f.scope.isBlockedUrl(card.href), false);
-    assert.equal(new URL(card.href).searchParams.get('play_store'), '1');
-    assert.equal(f.scope.allowsFeature(id), false);
-  }
-  assert.equal(f.scope.isBlockedUrl('/photo-ttang.html'), true);
+  assert.equal(grid.querySelectorAll('[data-arcade-adult]').length, 2);
+  assert.deepEqual([...grid.querySelectorAll('[data-basic-game]')].map(card => card.dataset.basicGame), ['drinking']);
+  const photo = grid.querySelector('[data-act="game-open"][data-v="photo_ttang"]');
+  assert.ok(photo, 'the verified member gets the full photo action');
+  assert.equal(photo.hidden, false);
+  assert.equal(photo.hasAttribute('data-play-scope-blocked'), false);
+  assert.notEqual(f.window.getComputedStyle(photo).display, 'none');
+  const party = grid.querySelector('[data-basic-game="drinking"]');
+  assert.equal(party.hidden, false);
+  assert.equal(new URL(party.href).pathname, '/features/arcade/party.html');
+  assert.equal(new URL(party.href).searchParams.get('play_store'), '1');
+  assert.equal(f.scope.isBlockedUrl(party.href), false);
+  assert.equal(f.scope.isBlockedUrl('/photo-ttang.html'), false);
   assert.equal(f.scope.isBlockedUrl('/games/drinking/'), true);
+  assert.equal(f.scope.allowsFeature('drinking'), false);
   assert.equal(f.scope.allowsFeature('matgo'), true);
+  assert.equal(f.scope.allowsFeature('photo_ttang'), true);
   let clicked = false;
   matgo.addEventListener('click', () => { clicked = true; });
   const click = new f.window.MouseEvent('click', {bubbles: true, cancelable: true});
