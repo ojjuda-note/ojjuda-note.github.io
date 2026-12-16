@@ -79,9 +79,12 @@ final class ReviewGeometry {
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains,int pairWidth,int pairHeight,int degrees){
         Bitmap display=Bitmap.createBitmap(toned.getWidth(),toned.getHeight(),Bitmap.Config.ARGB_8888);
         compose(display,toned,0,false,sourceWasReflected);
-        finish(display,faces,gains,pairWidth,pairHeight,
-                sensorOrigin(degrees,sourceWasReflected,display.getWidth(),display.getHeight()));
+        finishReview(display,faces,gains,pairWidth,pairHeight,degrees,sourceWasReflected);
         return display;
+    }
+    void finishReview(Bitmap display,Portrait[] faces,float[] gains,int pairWidth,int pairHeight,int degrees,boolean reflected){
+        finish(display,faces,gains,pairWidth,pairHeight,
+                sensorOrigin(degrees,reflected,display.getWidth(),display.getHeight()));
     }
     // Preview never needs a second transform back to the sensor grid.
     Bitmap previewNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){

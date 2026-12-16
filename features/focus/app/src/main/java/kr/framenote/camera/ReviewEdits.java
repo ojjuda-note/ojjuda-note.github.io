@@ -687,19 +687,22 @@ final class ReviewEdits {
             if(result!=null)return result;
         }catch(IOException invalid){throw new IllegalStateException(invalid);}
         catch(OutOfMemoryError unavailable){/* Retry on the original preview. */}
+        return reducedPreview(upright);
+    }
+
+    Bitmap reducedPreview(Bitmap upright){
         Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
         if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight,Photo.rotationDegrees(direction));
         Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
         reduceNoise(edited);
-        if(changeColor){
-            int width=edited.getWidth(),height=edited.getHeight();
-            int[] row=new int[width];
-            for(int y=0;y<height;y++){
-                edited.getPixels(row,0,width,0,y,width,1);
-                for(int x=0;x<width;x++)row[x]=Photo.tonePixel(row[x],halfMatrix,halfCurve);
-                edited.setPixels(row,0,width,0,y,width,1);
-            }
+        if(changeColor)NativePhoto.applyTone(edited,halfMatrix,halfCurve);
+        // Identified pairs cannot have framing or blur. The toned copy is
+        // already upright, so finish it without another full-size canvas.
+        if(pairId!=null){
+            geometry.finishReview(edited,fills,gains,pairWidth,pairHeight,
+                    Photo.rotationDegrees(direction),Photo.isReflected(direction));
+            return edited;
         }
         if(geometry!=null){
             try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight,Photo.rotationDegrees(direction));}

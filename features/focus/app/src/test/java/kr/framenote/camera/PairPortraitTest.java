@@ -1105,6 +1105,15 @@ public class PairPortraitTest {
                 NativePhoto.applyTone(clean,half,weak);
                 NativePhoto.applyTone(base,half,weak);
                 assertFalse(original.sameAs(base));
+                Bitmap fallback=edits.reducedPreview(original);
+                Bitmap expected=new ReviewGeometry(null,body,null,finish?pair:null).preview(
+                        base,Photo.isReflected(tag),lights,new float[]{.075f,.095f},width,height,Photo.rotationDegrees(tag));
+                Bitmap untouched=edits.preview();
+                try{
+                    assertTrue("low-memory pair",expected.sameAs(fallback));
+                    assertTrue("original retained",original.sameAs(untouched));
+                    assertFalse(base.sameAs(fallback));
+                }finally{untouched.recycle();expected.recycle();fallback.recycle();}
                 reference=Photo.reviewBitmap(clean,Photo.rotationDegrees(tag),Photo.isReflected(tag));
             }finally{clean.recycle();}
         }
