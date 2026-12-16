@@ -119,7 +119,7 @@ public final class TrackingActivity extends Activity {
         health.setText(connected?"저장된 걸음 새로고침":"저장된 걸음 불러오기");
         disconnect.setVisibility(connected?View.VISIBLE:View.GONE);
         connectStatus.setText(Build.VERSION.SDK_INT<34?"휴대폰의 걸음 센서로 측정해요.":Steps.message.isEmpty()?
-             "헬스 커넥트에 공유된 걸음 수를 우선 표시해요. 직접 잰 값과 더하지 않아요.":Steps.message);
+             "자체 만보기를 기본으로 쓰고, 헬스 커넥트 기록이 더 높으면 높은 쪽을 자동으로 써요.":Steps.message);
         if(!manuallySelected)selected=LocalDate.now(ClockMath.KOREA);
         String date=selected.toString();
         day.setText((date.equals(ClockMath.date(System.currentTimeMillis()))?"오늘   ":"")+date);
@@ -129,7 +129,7 @@ public final class TrackingActivity extends Activity {
             int value=summary.getJSONObject("values").optInt(date,-1);
             int measured=summary.getJSONObject("sensor").optInt(date,-1);
             int fromHealth=summary.getJSONObject("health").optInt(date,-1);
-            boolean primary=fromHealth>=0&&value==fromHealth;
+            boolean primary=fromHealth>measured&&value==fromHealth;
             total.setText(value<0?"— 걸음":String.format(Locale.KOREA,"%,d 걸음",value));
             String info=primary?"헬스 커넥트":measured>=0?"휴대폰 센서":"저장된 걸음이 없어요.";
             if(primary&&measured>=0)info+="  ·  별도 측정 "+measured+"걸음";

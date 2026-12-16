@@ -41,8 +41,7 @@ public final class Steps {
         JSONObject imported=connected?new JSONObject(db.read("connect","{}")):new JSONObject();
         JSONObject health=imported.optJSONObject("days");
         JSONObject selected=new JSONObject();
-        // A daily aggregate already includes other eligible apps and wearables.
-        // A sensor-only day is a fallback. The two sources are never added.
+        // Use local step sensor by default, and prefer external Health Connect only when its count is higher.
         for(Iterator<String> it=device.keys();it.hasNext();){
             String key=it.next();
             selected.put(key,device.getInt(key));
@@ -50,7 +49,8 @@ public final class Steps {
         if(health!=null)for(Iterator<String> it=health.keys();it.hasNext();){
             String key=it.next();
             int n=health.getInt(key);
-            if(n>0 || !selected.has(key))selected.put(key,n);
+            int cur=selected.optInt(key,-1);
+            if(n>cur)selected.put(key,n);
         }
         return new JSONObject().put("values",selected).put("sensor",device)
             .put("health",health==null?new JSONObject():health).put("linked",connected)

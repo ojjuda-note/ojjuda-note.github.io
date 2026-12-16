@@ -24,13 +24,15 @@ public final class ActivitySnapshot {
                 if(revision!=Integer.parseInt(fields[2]))offset=0;
                 JSONObject totals=Steps.summary(c);
                 JSONObject values=totals.getJSONObject("values"),steps=new JSONObject();
+                JSONObject sensor=totals.getJSONObject("sensor");
                 JSONObject health=totals.getJSONObject("health");
                 // Send the selected day and visible chart range, never the raw Health Connect records.
                 for(int i=0;i<31;i++){
                     String day=target.minusDays(i).toString();
                     if(!values.has(day))continue;
                     int value=values.getInt(day);
-                    steps.put(day,new JSONObject().put("v",value).put("phone",health.optInt(day,-1)==value));
+                    int fromHealth=health.optInt(day,-1),fromSensor=sensor.optInt(day,-1);
+                    steps.put(day,new JSONObject().put("v",value).put("phone",fromHealth>fromSensor && value==fromHealth));
                 }
                 JSONArray points=new JSONArray(db.slice(fields[0],offset));
                 return out.put("steps",steps).put("offset",offset).put("points",points)

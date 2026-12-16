@@ -564,7 +564,16 @@ function goals(){
 }
 function settings(){
  const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');
- show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
+ const sw=(a,k,title,on,sub)=>phone.enabled
+  ? `<a href="intent://lifetime/tracking#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="setting switchRow">${ic(k)}<b>${title}<small>${sub}</small></b><span class="pillSwitch ${on?'on':''}" aria-label="${title} ${on?'켜짐':'꺼짐'}"><i></i></span></a>`
+  : action(a,ic(k)+`<b>${title}<small>${sub}</small></b><span class="pillSwitch ${on?'on':''}" aria-label="${title} ${on?'켜짐':'꺼짐'}"><i></i></span>`,'setting switchRow');
+ const walkOn=phone.enabled?phone.walking:motion.active;
+ const gpsOn=phone.enabled?phone.gps:routeActive();
+ show('설정',
+  sw('toggleSteps','steps','만보기',walkOn,walkOn?'측정 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
+  sw('toggleGps','map','위치 (경로 기록)',gpsOn,gpsOn?'기록 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
+  (phone.enabled?deviceButton('휴대폰 걸음·경로 상세 관리','soft wide'):'')+
+  opt('coach','smile','건강비서','물어보기')+opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
  `<p class="note">수명시계 2.0 · 한국 시간 기준<br>${journal?'웹 건강 일지와 활동 앱의 입력 기록은 별도로 관리해요.':'활동 앱에 입력한 일지와 휴대폰 센서 기록은 따로 관리해요.'} 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스와 식품 자료</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
 }
 function article(i){
@@ -755,6 +764,8 @@ function handle(a,btn){
  case 'removeBirth':if(!instrument.reset()){flash('시계 설정을 지우지 못했어요.');return}done('시계 설정을 지웠어요.');break;
  case 'cycleSettings':show('생리 주기',form('cycle',tools.cycleFields(null,false)));break;
  case 'settings':settings();break;
+ case 'toggleSteps':if(motion.active){motion.stop();flash('만보기를 껐어요.');render();settings();}else{motion.start().then(()=>{render();settings();});}break;
+ case 'toggleGps':if(routeActive()){stopWatch();flash('위치 경로 기록을 껐어요.');render();settings();}else{day=current;startWatch();settings();}break;
  case 'stepsSetup':stepSetup();break;
  case 'logSteps':day=current;addLog('steps');break;
  case 'startSteps':modal.close();motion.start().then(render);break;
