@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Matrix;
 import android.graphics.RectF;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Two independently measured bodies. Never split foreground inside the editable band. */
@@ -29,6 +30,9 @@ final class PairPortrait {
     // Per-person, per-arm uncertainty in units of image height. Zero for single reads.
     private final float[] leftDrift=new float[2],rightDrift=new float[2];
 
+    // The left crop is always measured first. Keep its original reading
+    // and at most two confirmations until the other crop is checked.
+    private final List<Guide.Pose> claspReadings=new ArrayList<>(3);
     private final int[] guardedWrist={-1,-1};
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
@@ -555,7 +559,18 @@ final class PairPortrait {
             points[i][1]=(start+local.p[i][1]*(end-start))/image.getWidth();
             points[i][2]=local.p[i][2];
         }
-        return new Guide.Pose(points);
+        Guide.Pose pose=new Guide.Pose(points);
+        if(clasp!=null){
+            if(start==0)claspReadings.add(pose);
+            else for(Guide.Pose left:claspReadings){
+                // Elbows and wrists share the overhead strip. Check every
+                // label pairing, including when a retry alone borrows a joint.
+                for(int j=7;j<=10;j++)if(left.has(j)){
+                    for(int k=7;k<=10;k++)if(pose.has(k)&&!distinct(left.p[j],points[k]))return null;
+                }
+            }
+        }
+        return pose;
     }
 
     private boolean distinct(float[] a,float[] b){

@@ -2240,6 +2240,39 @@ public class PairPortraitTest {
         }));
     }
 
+    // The other person's wrist can be mislabeled as the elbow even when
+    // both hands are distinct and each crop has a connected foreground.
+    private Proportions sharedBend(boolean left,int mode)throws Exception{
+        calls=0;
+        clasp();
+        fill(98,20,158,60);
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            float[][] p=retry?raised(crop,left):raised(crop);
+            if(retry||calls==(left?1:2)){
+                if(mode==2&&!retry)p[0][2]=.38f;
+                int elbow=left?8:7;
+                p[elbow][1]=left?.49f*256/154:(.51f*256-102)/154;
+                p[elbow][0]=mode==3||mode==2&&!retry?.12f:mode==1?.102f:.10f;
+                p[elbow+2][0]=.085f;
+                if(retry)for(float[] q:p)q[0]*=256f/crop.getHeight();
+            }
+            return p;
+        });
+    }
+
+    @Test public void partnersWristCannotServeAsAnElbowInEitherCrop()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNotNull(sharedBend(left,3));
+            for(int mode=0;mode<=2;mode++)
+                assertNull("mode "+mode,sharedBend(left,mode));
+        }
+    }
+
+    @Test public void confirmedBendPinsHandsAndSleevesInSavedJpeg()throws Exception{
+        checkNativePair(uncertainBend(true,0),.298f,.43f,.60f,.16f,.84f);
+    }
+
     @Test public void nearbyWristsNeedAConnectedHandRegion()throws Exception{
         clasp();
         // A strong overhead pixel at the split survives, but the wrists
