@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-11-08",
+  "updatedAt": "2026-12-16",
   "cycle": 1,
   "slot": 57,
   "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
-  "sourceScope": "제주시 공식 음식점 7곳 이름/주소/공개 수치좌표 확인과 기존 황금어장 1곳 좌표 보강, 제주 전역 명단 전수 아님.",
+  "sourceScope": "제주시 공식 음식점 7곳 이름/주소/공개 수치좌표 확인과 기존 황금어장 1곳 좌표 보강, 제주 전역 명단 전수 아님. 2026-12-16 첨부 후보 중 2곳을 공식 관광 소개와 도로명주소 대조 후 추가함. 관광 소개/기사 수록은 인증 수상 및 현재 영업 여부와 별개.",
   "completeRegionalCollection": false,
   "sourceUrls": [
     "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013071",
@@ -13,7 +13,9 @@
     "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021325",
     "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014911",
     "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021051",
-    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001507"
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001507",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013083",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015773"
   ],
   "restaurants": [
     {
@@ -260,6 +262,78 @@
       },
       "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021051",
       "addressSourceCheckedAt": "2026-11-08"
+    },
+    {
+      "id": "local-kto-20261216-visitjeju-miju",
+      "name": "미주크크",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 동광로5길 26",
+      "lat": 33.5038019,
+      "lng": 126.5306509,
+      "menu": [
+        "커피",
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013083",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013083",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 관광 음식점 상세",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013083",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
+    },
+    {
+      "id": "local-kto-20261216-visitjeju-oddsing",
+      "name": "오드씽",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 고다시길 25",
+      "lat": 33.4618313,
+      "lng": 126.5268556,
+      "menu": [
+        "커피",
+        "파스타"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015773",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-16",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광자료의 상호·지역 수록 사실이며 정규 미쉐린·블루리본 선정, 현재 운영 또는 현재 영업시간·가격·예약 조건은 별도 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015773",
+      "addressSourceCheckedAt": "2026-12-16",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 관광 음식점 상세",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015773",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-16"
+      }
     }
   ],
   "locationEnrichments": [
@@ -279,6 +353,7 @@
   ],
   "notes": [
     "정규 블루리본·미쉐린 선정 등급과 관광포털 수록을 구분. 영업 상태는 확정하지 않음.",
-    "업소 이름과 현주소에 귀속된 제주관광공사 공식 숫자 좌표만 사용. 개인위치·추정 좌표 없음."
+    "업소 이름과 현주소에 귀속된 제주관광공사 공식 숫자 좌표만 사용. 개인위치·추정 좌표 없음.",
+    "2026-12-16 첨부 후보 중 2곳을 공식 관광 소개와 도로명주소 대조 후 추가함. 관광 소개/기사 수록은 인증 수상 및 현재 영업 여부와 별개."
   ]
 }
