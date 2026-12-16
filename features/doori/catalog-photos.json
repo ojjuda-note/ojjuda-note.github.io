@@ -1,6 +1,8 @@
 {
-  "sourceCheckedAt": "2026-12-16",
+  "sourceCheckedAt": "2026-12-17",
   "restaurants": {
+    "local-jeju-c2s57-aewol-sunset": {"name":"애월더선셋","location":"제주특별자치도 제주시 애월읍 일주서로 6111","album":"2862045"},
+    "local-jeju-c2s57-mamarron": {"name":"마마롱","location":"제주특별자치도 제주시 애월읍 평화로 2783","album":"2860662"},
     "local-gyeongnam-c2s56-daejeop": {"name":"대접방앗간","location":"경상남도 창녕군 이방면 이방로 637","album":"4102940"},
     "local-gyeongnam-c2s56-daejung": {"name":"대중분식당","location":"경상남도 창녕군 창녕읍 창녕대로 27","album":"2853854"},
     "local-gyeongnam-c2s56-samo": {"name":"삼오식당 창녕본점","location":"경상남도 창녕군 창녕읍 창녕시장길 90","album":"2853831"},
@@ -758,6 +760,8 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "2860662": [{"file":"42/2860642_image2_1.jpg","title":"제주_제주시_마마롱_내부 (1)","type":3,"preview":true},{"file":"43/2860643_image2_1.jpg","title":"제주_제주시_마마롱_내부 (2)","type":3,"preview":true},{"file":"44/2860644_image2_1.jpg","title":"제주_제주시_마마롱_메뉴 (1)","type":3,"preview":true},{"file":"45/2860645_image2_1.jpg","title":"제주_제주시_마마롱_메뉴 (3)","type":3,"preview":true}],
+    "2862045": [{"file":"39/2862039_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (1)","type":3,"preview":true},{"file":"40/2862040_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (2)","type":3,"preview":true},{"file":"41/2862041_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (3)","type":3,"preview":true},{"file":"42/2862042_image2_1.jpg","title":"제주_제주시_애월더선셋_외관","type":3,"preview":true}],
     "125578": [{"file":"70/3563970_image2_1.jpg","title":"용인_한국민속촌 (1)","type":1,"preview":true},{"file":"71/3563971_image2_1.jpg","title":"용인_한국민속촌 (2)","type":1,"preview":true}],
     "126498": [{"file":"87/3304287_image2_1.jpg","title":"롯데월드 어드벤처 (5)","type":3,"preview":true},{"file":"88/3304288_image2_1.jpg","title":"롯데월드 어드벤처 (6)","type":3,"preview":true}],
     "127131": [{"file":"51/4056751_image2_1.jpg","title":"포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true},{"file":"52/4056752_image2_1.jpg","title":"포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true}],
