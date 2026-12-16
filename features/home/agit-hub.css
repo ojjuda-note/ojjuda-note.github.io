@@ -194,10 +194,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
   .agit-hub .agit-life-grid { grid-template-columns:minmax(0,1fr); }
 }
 
-.agit-replay{display:flex;gap:8px;margin:12px 0;grid-column:1/-1}
-.agit-replay button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:60px;padding:10px;border:1px solid var(--agit-line);border-radius:16px;background:var(--card,#fff);color:var(--agit-muted);font:inherit;font-size:12px;text-align:left;cursor:pointer}
-.agit-replay strong{display:block;color:var(--agit-ink);font-size:15px;word-break:keep-all}
-.agit-replay button:focus-visible{outline:3px solid var(--agit-accent)}
 
 .agit-week{grid-column:1/-1;margin:12px 0;padding:8px 16px 14px;border-radius:22px;color:#fff;background:radial-gradient(ellipse at top right,#44578c,transparent 70%),#19243d;font-size:13px}
 .agit-week header,.agit-week-body,.agit-week-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -308,8 +304,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-hub .agit-week small{margin-top:5px}
 .agit-hub .agit-week-actions{gap:6px}
 .agit-hub .agit-week header button{min-width:44px}
-.agit-hub .agit-replay button{min-height:46px;padding:4px 8px;line-height:1.3}
-.agit-hub .agit-replay strong{font-size:13px}
 @media(max-width:899px){
   .agit-hub .agit-guest-hero{padding:16px}
   .agit-hub .agit-entry-copy{margin:10px 0;font-size:14px}
@@ -421,7 +415,6 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-fold[open] > .agit-row::after{transform:rotate(225deg);margin-bottom:-4px}
 .agit-actions #agit-recommend{background:none;border-width:1px 0 0;border-radius:0}
 .agit-actions #agit-recommend::after{transform:rotate(-45deg);margin-bottom:0}
-#agit-recent .agit-row::after{margin-left:auto}
 .agit-actions .agit-checkin{display:grid}
 .agit-checkin > *{grid-area:1/1}
 .agit-checkin .agit-row{width:fit-content;max-width:calc(100% - 114px)}
@@ -434,7 +427,27 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-stamp-info{font-size:13px;color:var(--agit-muted);margin-bottom:12px}
 .agit-actions :is(.agit-stamp-days,.agit-quest-grid){padding-bottom:16px}
 .agit-actions .agit-week{margin:0;padding:0 0 16px;border-radius:0}
-.agit-actions .agit-replay{margin:0;padding-bottom:16px}
+.agit-actions .agit-replay{display:flex;gap:8px;padding:10px 0}
+.agit-replay button{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 0;min-width:0;
+  min-height:56px;padding:8px 6px;border:1px solid var(--agit-line);border-radius:14px;
+  background:var(--card,#fff);color:var(--agit-muted);font:inherit;font-size:12px;
+  line-height:1.4;text-align:left;cursor:pointer;
+}
+.agit-replay button:first-child{
+  background:var(--menu-tint,var(--card,#fff));color:var(--menu-tone,var(--agit-ink));
+  border-color:var(--menu-tint,currentColor);
+}
+.agit-replay img{flex:none}
+.agit-replay span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.agit-replay strong{display:block;color:var(--agit-ink);font-size:15px}
+.agit-replay button:focus-visible{outline:3px solid var(--agit-accent);outline-offset:1px}
+.agit-replay button:active{border-color:currentColor}
+@media(max-width:359px){
+  .agit-replay button{gap:5px;padding-inline:4px}
+  .agit-replay img{width:26px;height:26px}
+  .agit-replay strong{font-size:14px}
+}
 .agit-hub .agit-reading-grid{gap:0;background:var(--surface);border-radius:18px;align-items:center}
 .agit-hub .agit-reading-grid .agit-reading-card{
   display:flex;align-items:center;justify-content:center;min-height:64px;height:auto;

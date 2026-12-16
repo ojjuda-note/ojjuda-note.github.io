@@ -425,9 +425,27 @@ test('daily personal games stay on device, separated by account and Play scope',
   assert.equal(picks[0].id,'spot');
   assert.ok(['screw','mines','solitaire','sacheonseong'].includes(picks[1].id));
   assert.notEqual(picks[1].id,hub.recommended(games,day).id);
-  assert.match(hub.markup({},games,day,{owner:'a'}),/다시 한 판/);
+  const {JSDOM}=require('jsdom');
+  const render=(owner,library=games)=>new JSDOM(hub.markup({},library,day,{owner})).window.document;
+  const recent=render('a').querySelector('#agit-recent');
+  assert.equal(recent.closest('details'),null);
+  const buttons=[...recent.querySelectorAll('button[data-act="agit-replay"]')];
+  assert.deepEqual(buttons.map(b=>b.dataset.v),picks.map(p=>p.id));
+  assert.match(buttons[0].textContent,/다시 한 판/);
+  assert.match(buttons[1].textContent,/비슷한 게임/);
+  assert.equal(render('b').querySelector('#agit-recent'),null);
+  assert.equal(render('a',{}).querySelector('#agit-recent'),null);
+  const single=render('a',{spot:{name:'<i>spot</i>'}}).querySelector('#agit-recent');
+  assert.equal(single.querySelectorAll('button').length,1);
+  assert.equal(single.querySelector('strong').textContent,'<i>spot</i>');
   for(const extra of [{communityOnly:true},{guest:true}])
     assert.doesNotMatch(hub.markup({},games,day,{owner:'a',...extra}),/agit-replay/);
   games.spot.age=19;
   assert.deepEqual(hub.personalPicks(games,day,'a'),[]);
+  assert.equal(render('a').querySelector('#agit-recent'),null);
+  delete games.spot.age;
+  values.set('ojjuda:agit:recent:a','[broken');
+  assert.equal(render('a').querySelector('#agit-recent'),null);
+  globalThis.localStorage.getItem=()=>{throw new Error('blocked');};
+  assert.equal(render('a').querySelector('#agit-recent'),null);
 });

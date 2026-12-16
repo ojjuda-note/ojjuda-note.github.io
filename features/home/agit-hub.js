@@ -89,7 +89,7 @@
     const last = recent[0], daily = recommended(games,date)?.id;
     const groups = [['spot','sacheonseong','mines','solitaire','screw'],['archery','breakout','stacker','mole','saetbyeol','runner']];
     const similar = groups.find(group => group.includes(last));
-    const choices = similar.filter(id => eligible(id) && id !== daily && !recent.includes(id));
+    const choices = (similar || []).filter(id => eligible(id) && id !== daily && !recent.includes(id));
     const pick = choices.length ? choices[Math.abs(dayNumber(date)) % choices.length] : null;
     return [last, pick].filter(Boolean).map(id => ({id, name:games[id].name}));
   }
@@ -97,7 +97,7 @@
     if (options.guest || options.communityOnly) return '';
     const picks = personalPicks(games,date,options.owner);
     if (!picks.length) return '';
-    return '<section class="agit-replay" aria-label="내 게임 추천">' + picks.map(({id,name},i) =>
+    return '<section class="agit-replay" id="agit-recent" aria-label="최근 게임과 비슷한 게임">' + picks.map(({id,name},i) =>
       `<button type="button" data-act="agit-replay" data-v="${id}"><img src="/assets/design/games/${id}.svg" alt="" width="32" height="32"><span>${i ? '비슷한 게임' : '다시 한 판'}<strong>${escapeHtml(name)}</strong></span></button>`
     ).join('') + '</section>';
   }
@@ -229,8 +229,7 @@
     calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
     tasks:'M3 7l2 2 4-5m3 3h9M3 16l2 2 4-5m3 3h9',
     game:'M7 6h10c3 0 4 4 5 11 0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1C3 10 4 6 7 6ZM6 11h4m-2-2v4m7-1h.2m2.5-2h.2',
-    trophy:'M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 2v6m-4 0h8',
-    replay:'M4 10a8 8 0 1 1 1 7M4 5v5h5m3-2v5l3 1'
+    trophy:'M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 2v6m-4 0h8'
   };
   function lineIcon(name) {
     return `<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
@@ -312,7 +311,7 @@
         <input readonly hidden aria-label="친구 도전 링크">
         <small>1층부터 집계 · 한국시간 월요일 0시에 새로 시작해요.</small>
       </section></details>` : ''}
-        ${replay ? `<details class="agit-fold" id="agit-recent"><summary class="agit-row">${lineIcon('replay')}최근 게임</summary>${replay}</details>` : ''}
+        ${replay}
       </div>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
