@@ -21,17 +21,20 @@ public class PairPortraitTest {
         raw.eraseColor(0xffaa806b);
         Canvas canvas=new Canvas(raw);
         Paint paint=new Paint();paint.setColor(0xff875d48);
-        for(int y=850;y<1100;y+=7)canvas.drawRect(1200,y,1800,y+3,paint);
+        for(int y=850;y<1100;y+=7)canvas.drawRect(0,y,3000,y+3,paint);
         byte[] jpeg=encode(raw);raw.recycle();
         NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
         for(int i=0;i<2;i++){
-            int x=302+36*i;
+            int x=110+420*i;
             pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-11,195,x+11,227),null,
                     new PointF[]{new PointF(x-5,206)},new PointF[]{new PointF(x+5,206)},
                     null,null,new PointF(x-5,215),new PointF(x+5,215),0,0,0);
             pair.passes[i]=3;
         }
-        ReviewEdits.remember(context,uri,jpeg,1,false,null,null,null,null,
+        Portrait[] lights={new Portrait(530/640f,211/1280f,.028f,.5f,false),
+                new Portrait(110/640f,211/1280f,.028f,.5f,false)};
+        float[] gains={.23f,.18f};
+        ReviewEdits.remember(context,uri,jpeg,1,false,null,null,lights,gains,
                 new ReviewGeometry(null,null,null,pair));
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertFalse(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
@@ -40,15 +43,24 @@ public class PairPortraitTest {
         BitmapFactory.Options options=new BitmapFactory.Options();options.inMutable=true;
         Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
         Bitmap control=Photo.reviewBitmap(source,0,false);
-        Bitmap result=edits.regionPreview(original,r->{
-            assertTrue(r.width()*r.height()<80000);
+        int[] calls={0};
+        ReviewEdits.RegionSource reader=r->{
+            calls[0]++;
+            assertTrue(r.width()*r.height()<50000);
             return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
-        });
+        };
+        Bitmap result=edits.regionPreview(original,reader);
+        assertNotNull(result);
+        assertEquals(2,calls[0]);
+        calls[0]=0;
+        assertNull(edits.regionPreview(original,r->calls[0]==1?null:reader.read(r)));
+        for(int i=0;i<2;i++)assertTrue(lights[i].fillShadows(source,gains[i]*.5f));
+        Bitmap lit=Photo.reviewBitmap(source,0,false);
         pair.applyHalf(source);
         Bitmap expected=Photo.reviewBitmap(source,0,false);
         source.recycle();
         try{
-            int left=0,right=0;
+            int left=0,right=0,detailLeft=0,detailRight=0;
             int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
             for(int y=0;y<1280;y++){
                 original.getPixels(a,0,640,0,y,640,1);
@@ -57,13 +69,17 @@ public class PairPortraitTest {
                 expected.getPixels(d,0,640,0,y,640,1);
                 for(int x=0;x<640;x++){
                     assertEquals(d[x]-c[x],b[x]-a[x]);
+                    if(y>=195&&y<227&&lit.getPixel(x,y)!=d[x]){
+                        if(x<320)detailLeft++;else detailRight++;
+                    }
                     if(a[x]!=b[x]){
                         if(x<320)left++;else right++;
                     }
                 }
             }
             assertTrue(left>0&&right>0);
-        }finally{original.recycle();result.recycle();control.recycle();expected.recycle();}
+            assertTrue("face changes after lighting "+detailLeft+"/"+detailRight,detailLeft>0&&detailRight>0);
+        }finally{original.recycle();result.recycle();lit.recycle();control.recycle();expected.recycle();}
     }
 
     @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{

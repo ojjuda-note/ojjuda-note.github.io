@@ -254,8 +254,7 @@ final class ReviewEdits {
     boolean needsRegionPreview(int w,int h,long available){
         if(!smallReview(w,h)||halfNoise!=0||halfMatrix!=null||halfCurve!=null||geometry.body!=null
                 ||available<=entry.length()*2+24L*1024*1024)return false;
-        for(float gain:gains)if(gain>0)return false;
-        return true;
+        return faces.length<=2;
     }
 
     interface RegionSource { Bitmap read(Rect sensor); }
@@ -281,30 +280,59 @@ final class ReviewEdits {
         NaturalFaceFinish.PairReplay pair=geometry.finishPair;
         Matrix scale=new Matrix();
         scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
-        Rect patch=new Rect();
+        Portrait[] lights=Portrait.separateFills(faces,pairWidth/(float)pairHeight);
+        Rect[] patches={new Rect(),new Rect()};
         for(int i=0;i<2;i++)if(pair.passes[i]!=0){
             RectF box=new RectF();
             scale.mapRect(box,pair.faces[i].bounds);
             // Include the detail filter's 9% border, swatches and JPEG edge taps.
             float pad=.12f*Math.min(box.width(),box.height())+8;
             box.inset(-pad,-pad);
-            Rect rect=new Rect();box.roundOut(rect);
-            patch.union(rect);
+            box.roundOut(patches[i]);
         }
-        if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
+        // Lighting can arrive in a different detection order. Group by spatial
+        // support only. Merge touching filters before either face is painted.
+        for(int i=0;i<lights.length;i++)if(gains[i]>0){
+            Portrait f=lights[i];
+            float cx=f.x*pairWidth,cy=f.y*pairHeight,rx=f.radius*pairWidth,ry=rx*1.25f;
+            Rect light=new Rect();
+            new RectF(cx-rx-8,cy-ry-8,cx+rx+8,cy+ry+8).roundOut(light);
+            if(Rect.intersects(patches[0],light))patches[0].union(light);
+            else if(Rect.intersects(patches[1],light))patches[1].union(light);
+            else if(patches[0].isEmpty())patches[0].set(light);
+            else if(patches[1].isEmpty())patches[1].set(light);
+            else return null;
+        }
+        if(Rect.intersects(patches[0],patches[1])){
+            patches[0].union(patches[1]);
+            patches[1].setEmpty();
+        }
+        for(Rect patch:patches)if(!patch.isEmpty()){
+            if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
+        }
+        Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
+        boolean complete=false;
+        try{
+            for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,lights,new Matrix(scale)))return null;
+            complete=true;
+            return out;
+        }finally{if(!complete)out.recycle();}
+    }
+
+    private boolean paintRegion(Bitmap out,RegionSource source,Rect patch,Portrait[] lights,Matrix scale){
         int degrees=Photo.rotationDegrees(direction);
         boolean reflect=Photo.isReflected(direction);
         RectF mapped=new RectF(patch);
         ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight).mapRect(mapped);
         Rect sensor=new Rect();mapped.round(sensor);
         Bitmap raw=source.read(sensor);
-        if(raw==null)return null;
+        if(raw==null)return false;
         Bitmap tile=null;
         try{
             if(raw.getWidth()!=sensor.width()||raw.getHeight()!=sensor.height()
                     ||raw.getConfig()!=Bitmap.Config.ARGB_8888||raw.hasAlpha()
                     ||raw.getColorSpace()==null||!raw.getColorSpace().isSrgb()
-                    ||android.os.Build.VERSION.SDK_INT>=34&&raw.hasGainmap())return null;
+                    ||android.os.Build.VERSION.SDK_INT>=34&&raw.hasGainmap())return false;
             tile=Bitmap.createBitmap(patch.width(),patch.height(),Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(tile);
             if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
@@ -312,14 +340,16 @@ final class ReviewEdits {
             int[] before=new int[patch.width()*patch.height()];
             tile.getPixels(before,0,patch.width(),0,0,patch.width(),patch.height());
             scale.postTranslate(-patch.left,-patch.top);
-            pair.applyHalf(tile,scale);
+            for(int i=0;i<lights.length;i++)if(gains[i]>0){
+                Portrait f=lights[i];
+                float rx=f.radius*pairWidth;
+                Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
+            }
+            geometry.finishPair.applyHalf(tile,scale);
             int[] after=new int[before.length];
             tile.getPixels(after,0,patch.width(),0,0,patch.width(),patch.height());
-            Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
-            try{
-                transferRegion(out,patch,before,after);
-                return out;
-            }catch(RuntimeException|OutOfMemoryError failure){out.recycle();throw failure;}
+            transferRegion(out,patch,before,after);
+            return true;
         }finally{raw.recycle();if(tile!=null)tile.recycle();}
     }
 
