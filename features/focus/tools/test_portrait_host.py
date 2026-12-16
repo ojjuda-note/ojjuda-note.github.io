@@ -162,20 +162,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--offline', action='store_true', help='require cached dependencies')
     parser.add_argument('--cache', type=Path, default=Path.home() / '.cache/ojjuda-focus/portrait')
+    parser.add_argument('--bounded', type=int, choices=(1, 2), nargs='?', const=1, metavar='JOBS',
+                        help='split the suite into four JVMs, running 1 (default) or 2 at once, 512 MiB heap each')
     args = parser.parse_args()
     cache = args.cache.resolve()
     with TemporaryDirectory() as temp:
         work = Path(temp)
         files = isolate(work)
+        if args.bounded:
+            files.append(TOOLS / 'PortraitShard.java')
         jars = dependencies(cache, work, args.offline)
         cp = os.pathsep.join(map(str, [work, *jars]))
         subprocess.run(['java', '-m', 'jdk.compiler/com.sun.tools.javac.Main',
                         '-proc:none', '-encoding', 'UTF-8', '-cp', cp, '-d', work, *files],
                        cwd=work, check=True)
-        subprocess.run(['java', '-Xmx1536m', '-Drobolectric.offline=true',
-                        f'-Drobolectric.dependency.dir={cache}', '-cp', cp,
-                        'org.junit.runner.JUnitCore', *(f'{PACKAGE}.{name}' for name in TESTS)],
-                       cwd=work, check=True)
+        common = ['-Drobolectric.offline=true', f'-Drobolectric.dependency.dir={cache}', '-cp', cp]
+        classes = [f'{PACKAGE}.{name}' for name in TESTS]
+        if args.bounded:
+            shards = 4
+
+            def run_shard(index):
+                subprocess.run(['java', '-Xmx512m', '-XX:+UseSerialGC', *common,
+                                'PortraitShard', str(index), str(shards), *classes], cwd=work, check=True)
+
+            with ThreadPoolExecutor(max_workers=args.bounded) as pool:
+                list(pool.map(run_shard, range(shards)))
+        else:
+            subprocess.run(['java', '-Xmx1536m', *common, 'org.junit.runner.JUnitCore', *classes],
+                           cwd=work, check=True)
 
 
 if __name__ == '__main__':
