@@ -292,6 +292,12 @@ final class ReviewEdits {
         }finally{decoder.recycle();}
     }
 
+    private static long combinedPixels(Rect a,Rect b){
+        Rect joint=new Rect(a);
+        joint.union(b);
+        return (long)joint.width()*joint.height();
+    }
+
     // Validate the combined footprint before copying the JPEG or opening
     // the decoder. Two individually small face crops may merge into one.
     private RegionPlan planPatches(){
@@ -308,9 +314,9 @@ final class ReviewEdits {
             box.inset(-pad,-pad);
             box.roundOut(patches[i]);
             Rect patch=patches[i];
-            if(geometry.body==null&&(long)patch.width()*patch.height()>512*512){
+            if(geometry.body==null){
                 RectF support=pair.detailSupport(i,pair.faces[i].map(scale));
-                if(support!=null)support.roundOut(patch);
+                if(support!=null&&support.intersect(box))support.roundOut(patch);
             }
         }
         // Lighting can arrive in a different detection order. Group by spatial
@@ -325,7 +331,13 @@ final class ReviewEdits {
             else if(Rect.intersects(patches[1],light))patches[1].union(light);
             else if(patches[0].isEmpty())patches[0].set(light);
             else if(patches[1].isEmpty())patches[1].set(light);
-            else return null;
+            else if(geometry.body!=null)return null;
+            else{
+                // A fill between two compact landmark crops can be read
+                // with either. Keep a single owner and recheck intersections.
+                int owner=combinedPixels(patches[0],light)<=combinedPixels(patches[1],light)?0:1;
+                patches[owner].union(light);
+            }
         }
         if(Rect.intersects(patches[0],patches[1])){
             Rect joint=new Rect(patches[0]);

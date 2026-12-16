@@ -20,7 +20,7 @@ public class PairPortraitTest {
         raw.eraseColor(0xffaa806b);
         byte[] jpeg=encode(raw);
         raw.recycle();
-        // Each padded crop fits by itself. Their shared filter area requires
+        // Eye-only filters now fit. Adding both jaw contours requires
         // one combined tile that exceeds the 512 x 512 pixel budget.
         NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
         for(int i=0;i<2;i++){
@@ -33,6 +33,15 @@ public class PairPortraitTest {
                 new ReviewGeometry(null,null,null,pair));
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertNotNull(edits);
+        assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
+        for(int i=0;i<2;i++){
+            NaturalFaceFinish.Features f=pair.faces[i];
+            pair.faces[i]=new NaturalFaceFinish.Features(f.bounds,ring(f.bounds.centerX(),250,86,86),
+                    f.leftEye,null,null,null,null,null,0,0,0);
+        }
+        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,
+                new ReviewGeometry(null,null,null,pair));
+        edits=ReviewEdits.find(context,uri);
         assertFalse(edits.needsRegionPreview(640,1280,32L<<20));
         assertFalse(edits.needsNativePreview(640,1280,32L<<20));
         assertFalse(edits.needsRegionPreview(640,1280,Long.MAX_VALUE));
@@ -52,7 +61,7 @@ public class PairPortraitTest {
         assertEquals(0,new ReviewEdits.RegionSamples(new Rect(0,0,1,1),x,y).count());
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE }
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
         checkLargeEyes(Layout.OVERLAP);
@@ -82,6 +91,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.WIDE);
     }
 
+    @Test public void wideSharedLightTransfersOnceAcrossTwoFaceBoxes()throws Exception{
+        checkLargeEyes(Layout.SHARED);
+    }
+
     private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
         boolean complete=layout==Layout.COMPLETE;
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
@@ -96,6 +109,7 @@ public class PairPortraitTest {
 
     private void checkLargeEyes(Layout layout)throws Exception{
         boolean overlap=layout==Layout.OVERLAP;
+        boolean shared=layout==Layout.SHARED;
         boolean lit=layout==Layout.LIT;
         boolean large=!overlap&&layout!=Layout.SEPARATE;
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
@@ -132,11 +146,12 @@ public class PairPortraitTest {
             Portrait[] lights=lit?new Portrait[]{
                     new Portrait(440/640f,206/1280f,.061f,.5f,false),
                     new Portrait(210/640f,206/1280f,.061f,.5f,false)}:null;
-            float[] gains=lit?new float[]{.16f,.23f}:null;
+            if(shared)lights=new Portrait[]{new Portrait(325/640f,206/1280f,.06f,.5f,false)};
+            float[] gains=lit||shared?new float[]{.16f,.23f}:null;
             ReviewGeometry geometry=new ReviewGeometry(null,null,null,plan.pairReplay);
             if(lit&&tag==1){
-                Portrait shared=new Portrait(325/640f,206/1280f,.06f,.5f,false);
-                ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,new Portrait[]{shared},gains,geometry);
+                Portrait oversized=new Portrait(325/640f,206/1280f,.21f,.5f,false);
+                ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,new Portrait[]{oversized},gains,geometry);
                 assertFalse(ReviewEdits.find(context,uri).needsRegionPreview(640,1280,32L<<20));
             }
             ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,geometry);
@@ -152,12 +167,17 @@ public class PairPortraitTest {
                 return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
             });
             try{
-                int a=0,b=0;
+                int a=0,b=0,middle=0;
                 int[] features=new int[2];
                 for(int y=120;y<320;y++)for(int x=110;x<540;x++){
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
-                    if(change!=0){if(x<319)a++;else if(x>=327)b++;else fail("saved overlap");}
+                    if(change!=0){
+                        if(shared&&x>=276&&x<374)middle++;
+                        else if(x<319)a++;
+                        else if(x>=327)b++;
+                        else fail("saved overlap");
+                    }
                     if(change!=0&&(layout==Layout.LANDMARKS||layout==Layout.WIDE)){
                         int bit=y<217?1:y<241?2:4;
                         features[x<319?0:1]|=bit;
@@ -170,7 +190,14 @@ public class PairPortraitTest {
                 assertEquals(overlap?1:2,reads[0]);
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
-                checkLargeEyeJpeg(source,saved.jpeg,tag);
+                if(shared){
+                    assertTrue(middle>0);
+                    Bitmap lightOnly=source.copy(Bitmap.Config.ARGB_8888,true);
+                    try{
+                        new ReviewGeometry(null,null,null).applyToNative(lightOnly,degrees,mirror,lights,new float[]{gains[0]*.5f});
+                        checkLargeEyeJpeg(lightOnly,saved.jpeg,tag);
+                    }finally{lightOnly.recycle();}
+                }else checkLargeEyeJpeg(source,saved.jpeg,tag);
                 if(tag==1&&overlap){
                     // A second action must revalidate the cache, even if the
                     // previous action retried the same bytes at full size.
