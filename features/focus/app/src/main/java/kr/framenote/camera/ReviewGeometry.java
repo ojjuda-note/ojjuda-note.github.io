@@ -63,27 +63,31 @@ final class ReviewGeometry {
         }
     }
     void finish(Bitmap upright,Portrait[] faces,float[] gains){
-        finish(upright,faces,gains,0,0);
+        finish(upright,faces,gains,0,0,null);
     }
-    private void finish(Bitmap upright,Portrait[] faces,float[] gains,int pairWidth,int pairHeight){
+    private void finish(Bitmap upright,Portrait[] faces,float[] gains,int pairWidth,int pairHeight,PointF origin){
         for(int i=0;i<faces.length;i++)faces[i].fillShadows(upright,gains[i],framing);
         if(body!=null)body.applyReview(upright,.5f,pairWidth,pairHeight);
-        if(finishPair!=null)finishPair.applyHalf(upright);
+        if(finishPair!=null)finishPair.applyHalf(upright,origin);
     }
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains){
         return preview(toned,sourceWasReflected,faces,gains,0,0);
     }
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains,int pairWidth,int pairHeight){
+        return preview(toned,sourceWasReflected,faces,gains,pairWidth,pairHeight,0);
+    }
+    Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains,int pairWidth,int pairHeight,int degrees){
         Bitmap display=Bitmap.createBitmap(toned.getWidth(),toned.getHeight(),Bitmap.Config.ARGB_8888);
         compose(display,toned,0,false,sourceWasReflected);
-        finish(display,faces,gains,pairWidth,pairHeight);
+        finish(display,faces,gains,pairWidth,pairHeight,
+                sensorOrigin(degrees,sourceWasReflected,display.getWidth(),display.getHeight()));
         return display;
     }
     // Preview never needs a second transform back to the sensor grid.
     Bitmap previewNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
         Bitmap[] review=new Bitmap[1];
         renderNative(base,degrees,reflect,display->{
-            finish(display,faces,gains);
+            finish(display,faces,gains,0,0,sensorOrigin(degrees,reflect,display.getWidth(),display.getHeight()));
             // As in the JPEG path, sample the opaque camera pixels in display order.
             if(display!=base&&!base.hasAlpha())display.setHasAlpha(false);
             review[0]=Photo.reviewBitmap(display,0,false);
@@ -94,7 +98,7 @@ final class ReviewGeometry {
 
     void applyToNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
         renderNative(base,degrees,reflect,display->{
-            finish(display,faces,gains);
+            finish(display,faces,gains,0,0,sensorOrigin(degrees,reflect,display.getWidth(),display.getHeight()));
             return true;
         });
     }
@@ -113,7 +117,8 @@ final class ReviewGeometry {
                 if(gains[i]>0)changed.lighting|=faces[i].fillShadows(display,gains[i]);
             }
             changed.body=pair.apply(display);
-            changed.face=finish!=null&&finish.applyTo(display,0,false);
+            changed.face=finish!=null&&finish.applyTo(display,0,false,
+                    sensorOrigin(degrees,reflect,display.getWidth(),display.getHeight()));
             return changed.lighting||changed.body||changed.face;
         });
         return changed;
@@ -136,6 +141,13 @@ final class ReviewGeometry {
             Canvas canvas=new Canvas(base);canvas.concat(inverse);
             canvas.drawBitmap(display,null,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
         }finally{display.recycle();}
+    }
+
+    // Reversed axes start at the far edge. Odd dimensions shift the JPEG
+    // lattice in display space, even for a lossless quarter turn.
+    static PointF sensorOrigin(int degrees,boolean reflect,int w,int h){
+        return new PointF(((degrees==90||degrees==180)^reflect)?w:0,
+                degrees==180||degrees==270?h:0);
     }
 
     static Matrix toSensor(int degrees,boolean reflect,int w,int h){

@@ -132,9 +132,12 @@ final class NaturalFaceFinish {
             Matrix back=new Matrix(composition);
             back.preScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
             Matrix upright=new Matrix();
-            return back.invert(upright)&&applyMapped(image,upright,back);
+            return back.invert(upright)&&applyMapped(image,upright,back,null);
         }
         boolean applyTo(Bitmap image,int degrees,boolean mirrored){
+            return applyTo(image,degrees,mirrored,null);
+        }
+        boolean applyTo(Bitmap image,int degrees,boolean mirrored,PointF origin){
             pairReplay=null;
             if(!hasFaces()||!image.isMutable())return false;
             int w=image.getWidth(),h=image.getHeight();
@@ -143,20 +146,23 @@ final class NaturalFaceFinish {
             if(mirrored)upright.postScale(-1,1,extent.width()*.5f,extent.height()*.5f);
             upright.postScale(width/extent.width(),height/extent.height());
             Matrix back=new Matrix();
-            return upright.invert(back)&&applyMapped(image,upright,back);
+            return upright.invert(back)&&applyMapped(image,upright,back,origin);
         }
-        private boolean applyMapped(Bitmap image,Matrix upright,Matrix back){
+        private boolean applyMapped(Bitmap image,Matrix upright,Matrix back,PointF origin){
             // Every measured face can use the inexpensive landmarks. Only the largest ones
             // incur another detector call for detailed contours and small/partially hidden features.
             FaceDetector details=null;
             try{
                 try{if(Looper.myLooper()!=Looper.getMainLooper())details=FaceDetection.getClient(DETAILS);}catch(RuntimeException|LinkageError ignored){}
                 FaceDetector detector=details;
-                return applyMeasured(image,back,upright,detector==null?null:f->refine(image,f,upright,detector,faces));
+                return applyMeasured(image,back,upright,detector==null?null:f->refine(image,f,upright,detector,faces),origin);
             }finally{if(details!=null)details.close();}
         }
         interface DetailScan {Features read(Features face)throws Exception;}
         boolean applyMeasured(Bitmap image,Matrix back,Matrix upright,DetailScan scan){
+            return applyMeasured(image,back,upright,scan,null);
+        }
+        private boolean applyMeasured(Bitmap image,Matrix back,Matrix upright,DetailScan scan,PointF origin){
             pairReplay=null;
             // Each expanded crop can include a neighbor. Finish all measurements
             // before writing any pixels. Retain landmarks, not a full bitmap copy.
@@ -176,7 +182,9 @@ final class NaturalFaceFinish {
             }
             for(int i=0;i<boxes.length;i++){
                 Features original=faces.get(i);
-                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.between(boxes,i,original.bounds,clip);
+                PortraitComplexion.Overlap overlap=replay!=null&&clip==null
+                        ?PortraitComplexion.Overlap.forJpeg(boxes,i,origin)
+                        :PortraitComplexion.Overlap.between(boxes,i,original.bounds,clip);
                 Features measured=i<details.length&&details[i]!=null?details[i]:original;
                 int applied=paintFace(image,measured.map(back),style,overlap,1f,DETAIL|SKIN);
                 changed|=applied!=0;
@@ -292,16 +300,20 @@ final class NaturalFaceFinish {
         }
 
         void applyHalf(Bitmap image){
-            Matrix scale=new Matrix();
-            scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
-            applyHalf(image,scale);
+            applyHalf(image,null);
         }
 
-        void applyHalf(Bitmap image,Matrix scale){
+        void applyHalf(Bitmap image,PointF origin){
+            Matrix scale=new Matrix();
+            scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
+            applyHalf(image,scale,origin);
+        }
+
+        void applyHalf(Bitmap image,Matrix scale,PointF origin){
             Features[] mapped={faces[0].map(scale),faces[1].map(scale)};
             RectF[] boxes={mapped[0].bounds,mapped[1].bounds};
             for(int i=0;i<2;i++)if(passes[i]!=0){
-                paintFace(image,mapped[i],AUTO,PortraitComplexion.Overlap.between(boxes,i),.5f,passes[i]);
+                paintFace(image,mapped[i],AUTO,PortraitComplexion.Overlap.forJpeg(boxes,i,origin),.5f,passes[i]);
             }
         }
     }

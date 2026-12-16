@@ -79,8 +79,13 @@ final class PortraitComplexion {
         }
 
         // A JPEG luminance block can carry a one-level edit into otherwise
-        // untouched pixels. Protect shared blocks on the final gallery grid.
+        // untouched pixels. Protect shared blocks on the final encoding grid.
         static Overlap forJpeg(RectF[] boxes,int index){
+            return forJpeg(boxes,index,null);
+        }
+
+        static Overlap forJpeg(RectF[] boxes,int index,PointF origin){
+            float x=origin==null?0:origin.x,y=origin==null?0:origin.y;
             Overlap guard=between(boxes,index);
             if(guard==null)return null;
             // Sampling reads the original pixels. A cheek outside the actual
@@ -88,8 +93,8 @@ final class PortraitComplexion {
             guard.sampleGuard=between(boxes,index);
             for(int i=0;i<guard.neighbors.length;i++){
                 RectF b=guard.neighbors[i];
-                guard.neighbors[i]=new RectF((float)Math.floor(b.left/8)*8,(float)Math.floor(b.top/8)*8,
-                        (float)Math.ceil(b.right/8)*8,(float)Math.ceil(b.bottom/8)*8);
+                guard.neighbors[i]=new RectF(x+(float)Math.floor((b.left-x)/8)*8,y+(float)Math.floor((b.top-y)/8)*8,
+                        x+(float)Math.ceil((b.right-x)/8)*8,y+(float)Math.ceil((b.bottom-y)/8)*8);
             }
             return guard;
         }

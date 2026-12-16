@@ -13,6 +13,62 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void sensorBlocksStayProtectedOnFullAndHalfJpeg()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/sensor-block");
+        Bitmap chart=stripeChart();
+        Bitmap raw=Bitmap.createBitmap(chart,0,0,191,189);
+        byte[] jpeg=encode(raw);
+        raw.recycle();chart.recycle();
+        Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+        JpegSource source=new JpegSource(jpeg);
+        try{
+            for(int tag=1;tag<=8;tag++){
+                int angle=Photo.rotationDegrees(tag);
+                boolean mirror=Photo.isReflected(tag);
+                Bitmap control=AiPhotoFiles.preview(new JpegSource(encode(decoded)).oriented(tag));
+                try{
+                    for(int offset=0;offset<8;offset++){
+                        int start=64+offset,end=80+offset;
+                        NaturalFaceFinish.Features a=new NaturalFaceFinish.Features(new RectF(4,16,end,112),null,
+                                ring(52+offset,56,8,5),null,null,null,new PointF(30,76),null,0,0,0);
+                        NaturalFaceFinish.Features b=new NaturalFaceFinish.Features(new RectF(start,16,160,112),null,
+                                ring(90+offset,56,8,5),null,null,null,null,new PointF(128,76),0,0,0);
+                        NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(control.getWidth(),control.getHeight(),Arrays.asList(a,b));
+                        NativePhoto.Edited full=NativePhoto.edit(jpeg,source,decoded.getColorSpace(),angle,mirror,
+                                null,null,null,null,true,tag,null,plan);
+                        assertNotNull(full);
+                        try{
+                            assertArrayEquals(new int[]{3,3},plan.pairReplay.passes);
+                            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,
+                                    new ReviewGeometry(null,null,null,plan.pairReplay));
+                            ReviewEdits edits=ReviewEdits.find(context,uri);
+                            NativePhoto.Edited half=edits.halfCopy(jpeg,source);
+                            try{
+                                checkSensorOverlap(control,full.jpeg,start,end,"capture "+tag);
+                                checkSensorOverlap(control,half.jpeg,start,end,"half "+tag);
+                            }finally{half.review.recycle();}
+                        }finally{full.review.recycle();}
+                    }
+                }finally{control.recycle();}
+            }
+        }finally{decoded.recycle();}
+    }
+
+    private static void checkSensorOverlap(Bitmap control,byte[] jpeg,int start,int end,String stage)throws Exception{
+        Bitmap saved=AiPhotoFiles.preview(jpeg);
+        try{
+            int left=0,right=0;
+            for(int y=16;y<112;y++)for(int x=4;x<160;x++){
+                if(saved.getPixel(x,y)==control.getPixel(x,y))continue;
+                if(x<start)left++;
+                else if(x>=end)right++;
+                else fail(stage+" boundary "+start+" at "+x+","+y);
+            }
+            assertTrue(stage,left>0&&right>0);
+        }finally{saved.recycle();}
+    }
+
     @Test public void borderGallerySkinProtectsSharedBlocksAfterSaving()throws Exception{
         Bitmap raw=stripeChart();
         Bitmap original=AiPhotoFiles.preview(encode(raw));raw.recycle();

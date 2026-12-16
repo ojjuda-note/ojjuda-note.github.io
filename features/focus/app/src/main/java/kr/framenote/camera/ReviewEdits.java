@@ -358,7 +358,9 @@ final class ReviewEdits {
                 float rx=f.radius*pairWidth;
                 Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
             }
-            geometry.finishPair.applyHalf(tile,scale);
+            PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
+            origin.offset(-patch.left,-patch.top);
+            geometry.finishPair.applyHalf(tile,scale,origin);
             int[] after=new int[before.length];
             tile.getPixels(after,0,patch.width(),0,0,patch.width(),patch.height());
             transferRegion(out,patch,before,after);
@@ -411,7 +413,7 @@ final class ReviewEdits {
         }
         Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
-        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);
+        if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight,Photo.rotationDegrees(direction));
         Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
         reduceNoise(edited);
         if(changeColor){
@@ -424,7 +426,7 @@ final class ReviewEdits {
             }
         }
         if(geometry!=null){
-            try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);}
+            try{return geometry.preview(edited,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight,Photo.rotationDegrees(direction));}
             finally{edited.recycle();}
         }
         for(int i=0;i<fills.length;i++)fills[i].fillShadows(edited,gains[i]);
