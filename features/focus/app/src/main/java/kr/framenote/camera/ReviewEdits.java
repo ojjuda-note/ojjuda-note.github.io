@@ -187,7 +187,7 @@ final class ReviewEdits {
     // Use the save grid only for that case and only within a bounded budget.
     private boolean needsSaveGrid(int w,int h){
         if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
-                ||!geometry.finishPair.losesDetailAt(w,h))return false;
+                ||!geometry.finishPair.losesDetailAt(w,h,Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE))return false;
         // Do not transfer edits to a cropped or differently sized preview.
         float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
         return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio);

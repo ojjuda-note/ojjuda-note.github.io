@@ -14,6 +14,14 @@ import static org.junit.Assert.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
+        checkLargeEyes(true);
+    }
+
+    @Test public void reducedSeparateEyesMatchTwoNativePatchesAfterSubsampling()throws Exception{
+        checkLargeEyes(false);
+    }
+
+    private void checkLargeEyes(boolean overlap)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         for(int tag=1;tag<=8;tag++){
@@ -28,10 +36,10 @@ public class PairPortraitTest {
                 else canvas.drawRect(y,0,y+3,width,paint);
             }
             byte[] jpeg=encode(raw);raw.recycle();
-            NaturalFaceFinish.Features left=new NaturalFaceFinish.Features(new RectF(220,150,327,260),null,
-                    ring(313,206,2,4),null,null,null,null,null,0,0,0);
-            NaturalFaceFinish.Features right=new NaturalFaceFinish.Features(new RectF(319,150,426,260),null,
-                    ring(337,206,2,4),null,null,null,null,null,0,0,0);
+            NaturalFaceFinish.Features left=new NaturalFaceFinish.Features(overlap?new RectF(220,150,327,260):new RectF(170,150,277,260),null,
+                    ring(overlap?313:249,206,2,4),null,null,null,null,null,0,0,0);
+            NaturalFaceFinish.Features right=new NaturalFaceFinish.Features(overlap?new RectF(319,150,426,260):new RectF(369,150,476,260),null,
+                    ring(overlap?337:401,206,2,4),null,null,null,null,null,0,0,0);
             NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(640,1280,Arrays.asList(left,right));
             int degrees=Photo.rotationDegrees(tag);
             boolean mirror=Photo.isReflected(tag);
@@ -47,10 +55,15 @@ public class PairPortraitTest {
             ReviewEdits edits=ReviewEdits.find(context,uri);
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
             NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));
-            Bitmap patch=edits.regionPreview(original,r->Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()));
+            int[] reads={0};
+            // Inject decoded JPEG crops because the host region decoder returns blank pixels.
+            Bitmap patch=edits.regionPreview(original,r->{
+                reads[0]++;
+                return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+            });
             try{
                 int a=0,b=0;
-                for(int y=150;y<260;y++)for(int x=220;x<426;x++){
+                for(int y=150;y<260;y++)for(int x=170;x<476;x++){
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
                     if(change!=0){if(x<319)a++;else if(x>=327)b++;else fail("saved overlap");}
@@ -58,7 +71,9 @@ public class PairPortraitTest {
                 }
                 assertTrue("both eyes "+tag,a>0&&b>0);
                 assertNotNull(patch);
+                assertEquals(overlap?1:2,reads[0]);
                 assertTrue(preview.sameAs(patch));
+                checkLargeEyeJpeg(source,saved.jpeg,tag);
                 assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
                 assertFalse(edits.needsRegionPreview(640,1280,0));
                 assertFalse(edits.needsNativePreview(641,1280,Long.MAX_VALUE));
@@ -67,6 +82,20 @@ public class PairPortraitTest {
                 source.recycle();control.recycle();saved.review.recycle();original.recycle();preview.recycle();
             }
         }
+    }
+
+    private static void checkLargeEyeJpeg(Bitmap source,byte[] jpeg,int tag)throws Exception{
+        Bitmap control=AiPhotoFiles.preview(new JpegSource(encode(source)).oriented(tag));
+        Bitmap result=AiPhotoFiles.preview(jpeg);
+        try{
+            int a=0,b=0;
+            for(int y=215;y<300;y++)for(int x=270;x<540;x++){
+                if(control.getPixel(x,y)==result.getPixel(x,y))continue;
+                float col=(x+.5f)*640/result.getWidth();
+                if(col<319)a++;else if(col>=327)b++;else fail("JPEG overlap "+tag);
+            }
+            assertTrue("gallery "+tag+" "+a+"/"+b,a>0&&b>0);
+        }finally{control.recycle();result.recycle();}
     }
 
     @Test public void sensorTiltProtectsTheSharedRectangleAfterEncoding()throws Exception{
