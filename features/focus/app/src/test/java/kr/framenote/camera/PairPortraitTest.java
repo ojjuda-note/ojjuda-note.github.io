@@ -266,22 +266,33 @@ public class PairPortraitTest {
             if(tone)assertNotEquals(before.getPixel(50,50),saved.review.getPixel(50,50));
             assertTrue("EXIF "+tag,shown.sameAs(saved.review));
             assertTrue(edit.canPreviewSkinDirectly(823,1280,budget));
-            if(!tone&&!sharedLight){
-                assertTrue(edit.needsRegionPreview(823,1280,8L<<20));
-                assertFalse(edit.needsRegionPreview(823,1280,6L<<20));
-                assertFalse(edit.needsRegionPreview(822,1280,8L<<20));
-                // Supply decoded sensor pixels because Robolectric's region
-                // decoder does not provide the JPEG contents.
-                Bitmap full=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
-                Bitmap tiled=null;
-                try{
-                    tiled=edit.regionPreview(before,r->Bitmap.createBitmap(full,r.left,r.top,r.width(),r.height()));
-                    assertNotNull(tiled);
-                    assertTrue("translated cheek guide "+tag,tiled.sameAs(saved.review));
-                }finally{
-                    if(tiled!=null)tiled.recycle();
-                    full.recycle();
+            assertTrue(edit.needsRegionPreview(823,1280,8L<<20));
+            assertFalse(edit.needsRegionPreview(823,1280,6L<<20));
+            assertFalse(edit.needsRegionPreview(822,1280,8L<<20));
+            // Supply decoded sensor pixels because Robolectric's region
+            // decoder does not provide the JPEG contents.
+            Bitmap full=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            Bitmap tiled=null;
+            int[] reads={0};
+            try{
+                tiled=edit.regionPreview(before,r->{
+                    assertTrue(r.width()*r.height()<=512*512);
+                    reads[0]++;
+                    return Bitmap.createBitmap(full,r.left,r.top,r.width(),r.height());
+                },8L<<20);
+                assertNotNull(tiled);
+                assertTrue("translated cheek guide "+tag,tiled.sameAs(saved.review));
+                if(tone||sharedLight)assertTrue(reads[0]>2&&reads[0]<=16);
+                else assertEquals(2,reads[0]);
+                if(tag==1&&sharedLight){
+                    int[] remaining={reads[0]};
+                    assertNull(edit.regionPreview(before,r->--remaining[0]==0?null:
+                            Bitmap.createBitmap(full,r.left,r.top,r.width(),r.height()),8L<<20));
+                    assertEquals(0,remaining[0]);
                 }
+            }finally{
+                if(tiled!=null)tiled.recycle();
+                full.recycle();
             }
             assertNull(edit.sourcePreview(before,4L<<20));
         }finally{

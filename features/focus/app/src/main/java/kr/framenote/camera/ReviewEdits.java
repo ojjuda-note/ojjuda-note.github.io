@@ -264,13 +264,47 @@ final class ReviewEdits {
         return regionPlan(w,h,available)!=null;
     }
 
+    // Tone and fill must precede reduction, including outside the cheeks.
+    // Process bounded horizontal bands, keeping both faces in one band
+    // so the skin sampler never sees a clipped partner or a partial guide.
+    private RegionPlan skinBands(long room){
+        int rows=(int)(Math.min(READ_PIXELS,room/8)/pairWidth)-6;
+        if(rows<1||pairWidth>1600||pairHeight>16*rows)return null;
+        NaturalFaceFinish.PairReplay pair=geometry.finishPair;
+        Matrix scale=new Matrix();
+        scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
+        RectF area=new RectF(pair.faces[0].bounds);
+        area.union(pair.faces[1].bounds);
+        scale.mapRect(area);
+        if(!area.intersect(0,0,pairWidth,pairHeight))return null;
+        int top=Math.max(0,(int)Math.floor(area.top)-2);
+        int bottom=Math.min(pairHeight,(int)Math.ceil(area.bottom)+2);
+        if(bottom-top>rows)return null;
+        RegionPlan plan=new RegionPlan(null,Portrait.separateFills(faces,pairWidth/(float)pairHeight),scale);
+        plan.compact=true;
+        plan.bands=true;
+        Rect frame=new Rect(0,0,pairWidth,pairHeight);
+        int from=Math.max(0,Math.min(top,pairHeight-rows));
+        int to=Math.min(pairHeight,from+rows);
+        for(int y=0;y<from;y+=rows)plan.tiles.add(new FaceTile(frame,y,Math.min(y+rows,from),false));
+        plan.tiles.add(new FaceTile(frame,from,to,true));
+        for(int y=to;y<pairHeight;y+=rows)plan.tiles.add(new FaceTile(frame,y,Math.min(y+rows,pairHeight),false));
+        return plan.tiles.size()<=16?plan:null;
+    }
+
     // A pair of small skin-only crops needs neither a full sensor copy
     // nor the detail mesh workspace. Hold one crop at a time. Never retry
     // a full decode against this budget if the region decoder fails.
     private RegionPlan compactSkin(int w,int h,long available){
         if(geometry.body!=null||geometry.finishPair==null||!geometry.finishPair.skinOnly()
-                ||Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE
-                ||halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0)return null;
+                ||Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE)return null;
+        if(halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0){
+            // Output, encoded bytes and decoder copy, then 1.75 MiB for
+            // filter buffers, axes and decoder overhead. Two ARGB bands
+            // coexist only until the sensor read has been rotated.
+            long room=available-4L*w*h-entry.length()*2-(1792L<<10);
+            return room>0?skinBands(room):null;
+        }
         long fixed=entry.length()*2+4L*w*h+(2L<<20);
         if(available<=fixed)return null;
         RegionPlan plan=planPatches();
@@ -301,7 +335,7 @@ final class ReviewEdits {
     private static final int READ_PIXELS=512*512;
 
     private static final class RegionPlan {
-        boolean joinReads,compact;
+        boolean joinReads,compact,bands;
         final ArrayList<FaceTile> tiles=new ArrayList<>(2);
         final Rect[] protectedRegions;
         final Portrait[] lights;
@@ -483,18 +517,27 @@ final class ReviewEdits {
         return plan==null?null:regionPreview(upright,source,plan);
     }
 
+    Bitmap regionPreview(Bitmap upright,RegionSource source,long available){
+        RegionPlan plan=regionPlan(upright.getWidth(),upright.getHeight(),available);
+        return plan==null?null:regionPreview(upright,source,plan);
+    }
+
     private Bitmap regionPreview(Bitmap upright,RegionSource source,RegionPlan plan){
-        Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
+        Bitmap out=plan.bands?Bitmap.createBitmap(upright.getWidth(),upright.getHeight(),Bitmap.Config.ARGB_8888)
+                :upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
         try{
-            reduceNoise(out);
-            NativePhoto.applyTone(out,halfMatrix,halfCurve);
+            if(!plan.bands){
+                reduceNoise(out);
+                NativePhoto.applyTone(out,halfMatrix,halfCurve);
+            }
             Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
             Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions,
                     bands->paintBody(out,source,x,y,bands)))return null;
             for(FaceTile tile:plan.tiles){
                 RegionSamples samples=new RegionSamples(tile.crop,x,y,tile.crop.left,tile.crop.right,tile.from,tile.to);
+                samples.replace=plan.bands;
                 if(!paintRegion(out,source,samples,plan.lights,tile.finish?new Matrix(plan.scale):null))return null;
             }
             complete=true;
@@ -553,7 +596,7 @@ final class ReviewEdits {
             // Use the same tone on both sides of the subtraction. Applying
             // the raw-to-toned difference here would double the global edit.
             NativePhoto.applyTone(tile,halfMatrix,halfCurve);
-            samples.read(tile,null);
+            if(!samples.replace)samples.read(tile,null);
             edit.apply(tile);
             samples.read(tile,out);
             return true;
@@ -590,6 +633,7 @@ final class ReviewEdits {
         private final Photo.ReviewAxis x,y;
         private final int left,right,top,bottom;
         private int[] before,strip;
+        private boolean replace;
 
         RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y){
             this(patch,x,y,patch.left,patch.right);
@@ -624,8 +668,8 @@ final class ReviewEdits {
         void read(Bitmap tile,Bitmap out){
             if(count()==0)return;
             int width=patch.width();
-            if(out==null){
-                before=new int[count()];
+            if(out==null||replace){
+                if(!replace)before=new int[count()];
                 strip=new int[width*Math.min(STRIP,patch.height())];
             }
             int[] row=out==null?null:new int[right-left];
@@ -638,11 +682,12 @@ final class ReviewEdits {
                     tile.getPixels(strip,0,width,0,first-patch.top,width,limit-first);
                 }
                 int up=(y.first[j]-first)*width,down=(y.second[j]-first)*width;
-                boolean changed=false;
+                boolean changed=replace;
                 for(int i=left;i<right;i++,index++){
                     int l=x.first[i]-patch.left,r=x.second[i]-patch.left;
                     int pixel=Photo.reviewPixel(strip[up+l],strip[up+r],strip[down+l],strip[down+r],x.weight[i],y.weight[j]);
                     if(out==null){before[index]=pixel;continue;}
+                    if(replace){row[i-left]=pixel;continue;}
                     if(before[index]==pixel)continue;
                     if(!changed)out.getPixels(row,0,row.length,left,j,row.length,1);
                     changed=true;
