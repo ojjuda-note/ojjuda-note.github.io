@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
 
-  const REVISION = '20261216-cloud-progress1';
+  const REVISION = '20261216-cloud-progress2';
   // Writes during play are mirrored a moment later, not on every frame.
   const PUSH_DELAY = 900;
   const MIN_PUSH_GAP = 4000;
@@ -249,15 +249,18 @@
     function adopt(game, remote) {
       const payload = dict(remote.payload);
       const current = collect(game);
-      // Keys this device pushed before and the account no longer holds were
-      // cleared elsewhere; a key that was never uploaded is left alone.
+      // An account save with no keys is a save that was cleared: a finished
+      // round or a reset keeps its cleared state here too. Otherwise only a key
+      // this device uploaded before is removed, so a key the account never held
+      // is left alone.
+      const cleared = !Object.keys(payload).length;
       const uploaded = snapshots.get(game.id) || {};
       for (const [key, value] of Object.entries(payload)) {
         if (typeof value !== 'string' || current[key] === value) continue;
         try { storage.setItem(key, value); } catch {}
       }
       for (const key of Object.keys(current)) {
-        if (key in payload || !(key in uploaded)) continue;
+        if (key in payload || (!cleared && !(key in uploaded))) continue;
         try { storage.removeItem(key); } catch {}
       }
       snapshots.set(game.id, collect(game));
