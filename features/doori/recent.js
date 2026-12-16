@@ -31,6 +31,13 @@
       (a.km??Infinity)-(b.km??Infinity)||Number(!!b.photo)-Number(!!a.photo));
     return choices.filter(({id})=>!seen.has(id)&&seen.add(id));
   }
+  // Keep registration ids local to their own catalog. Give each category a turn.
+  function mix(groups){
+    const result=[];
+    const count=Math.max(0,...groups.map(group=>group.length));
+    for(let n=0;n<count;n++)for(const group of groups)if(group[n])result.push(group[n]);
+    return result;
+  }
   if(typeof module==='object'&&module.exports){
     module.exports={registrationTimes,selectRecent,kstDay};return;
   }
@@ -78,7 +85,7 @@
       return n;
     };
     const bar=el('div','recent-bar');
-    const heading=kind==='date'?'새로 올라온 데이트 코스':'새로 올라온 '+root.OutingDiscovery.label[kind];
+    const heading=kind==='all'?'새로 올라온 곳':kind==='date'?'새로 올라온 데이트 코스':'새로 올라온 '+root.OutingDiscovery.label[kind];
     rail.setAttribute('aria-label',heading);
     rail.dataset.group=kind;
     bar.append(el('h2','',heading));
@@ -86,16 +93,16 @@
     frame.append(track);
     let start=0;
     const item=i=>choices[(i+choices.length)%choices.length];
-    function card({p,day:added,photo}){
+    function card({p,day:added,photo,category=kind}){
       const name=p.name;
       const title=el('button','recent-place');
-      const area=[p.region,p.city].filter(Boolean).join(' ');
+      const area=[kind==='all'?root.OutingDiscovery.label[category]:'',p.region,p.city].filter(Boolean).join(' ');
       const dateLabel=added===day?'TODAY UPDATE':'';
-      title.type='button';
+      title.type='button';title.dataset.kind=category;
       title.setAttribute('aria-label',[dateLabel,area,name,'상세 보기'].filter(Boolean).join(' '));
       const art=el('span','recent-art');
       const fallback=()=>{
-        const icon=document.querySelector('#kinds [data-kind="'+kind+'"] svg')?.cloneNode(true);
+        const icon=document.querySelector('#kinds [data-kind="'+category+'"] svg')?.cloneNode(true);
         if(icon)art.replaceChildren(icon);
       };
       fallback();
@@ -110,7 +117,7 @@
       if(dateLabel)copy.append(el('span','recent-stamp today',dateLabel));
       copy.append(el('strong','',name),el('small','',area));
       title.append(art,copy);
-      title.onclick=e=>{clearTimeout(timer);if(e.detail)title.blur();show(p);};
+      title.onclick=e=>{clearTimeout(timer);if(e.detail)title.blur();show(p,category);};
       return title;
     }
     for(const choice of choices.slice(0,3))track.append(card(choice));
@@ -177,12 +184,17 @@
       clearTimeout(timer);clearTimeout(midnight);
       rail.hidden=true;rail.replaceChildren();advance=()=>{};
       day=kstDay(Date.now());refresh=reload;
-      if(!Object.prototype.hasOwnProperty.call(ledgers,kind)||!rows.length){refresh=null;return;}
+      if((kind!=='all'&&!Object.hasOwn(ledgers,kind))||!rows.length){refresh=null;return;}
       midnight=setTimeout(()=>{requests.clear();reload();},(day+1)*span-32400000-Date.now()+100);
       try{
-        const times=await timesFor(kind);
+        const groups=kind==='all'
+          ? Object.keys(ledgers).map(key=>[key,rows.filter(row=>row.kind===key)]).filter(([,items])=>items.length)
+          : [[kind,rows]];
+        const dates=await Promise.all(groups.map(([key])=>timesFor(key)));
         if(run!==serial)return;
-        const choices=selectRecent(rows,times,Date.now(),attach);
+        const now=Date.now();
+        const choices=mix(groups.map(([category,items],index)=>
+          selectRecent(items,dates[index],now,attach).map(entry=>({...entry,category}))));
         if(choices.length)build(kind,choices,show,makePhoto);
       }catch{if(run===serial)rail.hidden=true;}
     }

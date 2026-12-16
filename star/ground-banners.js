@@ -63,7 +63,7 @@ export function bannerLayout(view, controls, count = 6) {
 }
 
 export function groundBanners(view, strip, controls, redraw) {
- const mask=strip.parentElement;
+ const mask=strip.parentElement,forecast=mask.querySelector('#skyForecast');
  const count=Math.max(1,strip.children.length);
  let blockers=[],previous='';
  const measure=()=>{
@@ -82,14 +82,32 @@ export function groundBanners(view, strip, controls, redraw) {
   if(key===previous)return;
   previous=key;
   if(box){
-   const {slot,x,y,size}=box;
+   const {slot,x,size}=box;
+   let y=box.y,rowHeight=box.rowHeight;
+   if(forecast){
+    const rows=Math.ceil(count/box.columns);
+    const tight=rows===1&&slot.height>=88&&slot.height<104;
+    if(tight)rowHeight=44;
+    const grid=(rows*rowHeight+(rows-1)*5)*size;
+    const room=slot.height-grid,needed=tight?44:50;
+    if(forecast.hidden!==(room<needed))forecast.hidden=room<needed;
+    if(!forecast.hidden){
+     forecast.style.height=tight?'40px':'44px';
+     const spare=room-needed;
+     const top=slot.top+spare*.36;
+     y=top+needed+spare*.34;
+     forecast.style.top=top.toFixed(1)+'px';
+     forecast.style.width=Math.min(slot.width,490)+'px';
+     forecast.style.left=(slot.x+slot.width/2)+'px';
+    }
+   }
    // The mask follows the actual terrain immediately, including during an
    // animated resize or a fast tilt. Sky and map controls stay unobstructed.
    mask.style.clipPath='inset('+slot.top+'px '+(width-slot.x-slot.width)+'px '+(height-slot.top-slot.height)+'px '+slot.x+'px)';
    strip.style.width=slot.width+'px';
    strip.style.setProperty('--columns',box.columns);
    strip.dataset.columns=String(box.columns);
-   strip.style.setProperty('--card-height',box.rowHeight.toFixed(2)+'px');
+   strip.style.setProperty('--card-height',rowHeight.toFixed(2)+'px');
    strip.style.setProperty('--banner-x',x.toFixed(2)+'px');
    strip.style.setProperty('--banner-y',y.toFixed(2)+'px');
    strip.style.setProperty('--banner-scale',size.toFixed(4));
@@ -98,6 +116,7 @@ export function groundBanners(view, strip, controls, redraw) {
    strip.toggleAttribute('data-visible',true);
    strip.inert=false;
   }else{
+   if(forecast&&!forecast.hidden)forecast.hidden=true;
    mask.style.clipPath='inset(50%)';
    strip.style.opacity='0';
    strip.style.setProperty('--banner-scale','.36');

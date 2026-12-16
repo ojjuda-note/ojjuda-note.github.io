@@ -100,7 +100,78 @@ function draw(root,city,{issued,hours}){
    table,el('p',date(issued)+' '+clock(issued)+' 발표 · 한국 시간','night-note'));
 }
 
-export function showWeather(dialog,content,loc){
+// The preview and the detail panel share a regional forecast, never a raw position.
+const pending=new Map();
+async function forecast(point){
+ const code=point[0],entry=cache.get(code);
+ if(entry&&Date.now()-entry.at<900000)return entry.data;
+ if(pending.has(code))return pending.get(code);
+ const controller=new AbortController(),{signal}=controller;
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ const request=(async()=>{
+    const response=await fetch(endpoint+'?city='+point[0],{signal,headers:{apikey:'sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo'},credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('forecast unavailable');
+    const data=await response.json();
+    if(!Array.isArray(data.hours)||!Number.isFinite(data.issued)||
+       data.issued<Date.now()-24*hour||data.issued>Date.now()+hour)throw Error('stale');
+    cache.set(code,{data,at:Date.now()});
+    return data;
+ })().finally(()=>{clearTimeout(timeout);pending.delete(code)});
+ pending.set(code,request);
+ return request;
+}
+
+export function mountForecast(button,loc,signal){
+ let run=0,timer;
+ const top=document.getElementById('weatherOpen');
+ const wide=matchMedia('(min-width:600px)');
+ async function refresh(){
+  const id=++run;
+  clearTimeout(timer);
+  const point=nearest(loc);
+  top.removeAttribute('data-brief');
+  if(signal.aborted||document.hidden||(button.hidden&&!wide.matches)){
+   button.replaceChildren();
+   return;
+  }
+  const label=!loc.live?'서울 기준':point?point[1]+' 인근':'';
+  if(!point){
+   button.textContent='가까운 예보 지점이 없어요 · 지역 선택 ›';
+   return;
+  }
+  button.textContent=label+' · 날씨 확인 중…';
+  try{
+   const {hours}=await forecast(point);
+   if(id!==run||signal.aborted)return;
+   const now=Date.now();
+   const current=hours.find(r=>Date.parse(r.time)>now-hour&&Date.parse(r.time)<=now&&
+     [r.temp,r.wind,r.cloud,r.rain].every(Number.isFinite));
+   if(!current){cache.delete(point[0]);throw Error('stale')}
+   const sky=current.rain>0?'비·눈':current.cloud>70?'흐림':current.cloud>30?'구름 많음':'맑음';
+   const metric=current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%';
+   const place=el('span',label),temp=el('strong',Math.round(current.temp)+'°');
+   const state=el('span',sky),info=el('span',metric,'sky-metric');
+   const arrow=el('span','›','sky-more');
+   arrow.setAttribute('aria-hidden','true');
+   if(button.hidden)top.dataset.brief=label+' '+temp.textContent+' '+sky;
+   button.replaceChildren(place,temp,state,info,arrow);
+  }catch{
+   if(id!==run||signal.aborted)return;
+   button.textContent=label+' · 날씨 다시 보기 ›';
+  }
+  timer=setTimeout(refresh,Math.min(900000,hour-Date.now()%hour+500));
+ }
+ const observer=new MutationObserver(refresh);
+ observer.observe(button,{attributes:true,attributeFilter:['hidden']});
+ wide.addEventListener('change',refresh,{signal});
+ document.addEventListener('visibilitychange',refresh,{signal});
+ signal.addEventListener('abort',()=>{++run;clearTimeout(timer);observer.disconnect();top.removeAttribute('data-brief');button.replaceChildren()},{once:true});
+ refresh();
+ return refresh;
+}
+
+export function showWeather(dialog,content,loc,followMap=false){
+ if(followMap)manual=undefined;
  const near=nearest(loc),city=manual||near||cities[0];
  const select=el('select'),label=el('label','예보 지역'),result=el('div'),source=el('p',undefined,'night-note');
  for(const [code,name] of cities)select.add(new Option(name,code));
@@ -116,26 +187,17 @@ export function showWeather(dialog,content,loc){
   request?.abort();
   request=new AbortController();
   const {signal}=request;
-  const timeout=setTimeout(()=>request.abort(),10000);
   result.replaceChildren(el('p','예보를 불러오고 있어요.'));
   try{
-   let entry=cache.get(point[0]);
-   if(!entry||Date.now()-entry.at>900000){
-    const response=await fetch(endpoint+'?city='+point[0],{signal,headers:{apikey:'sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo'},credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!response.ok)throw Error('forecast unavailable');
-    entry={data:await response.json(),at:Date.now()};
-   }
-   if(!signal.aborted&&dialog.open){
-    draw(result,point,entry.data);
-    cache.set(point[0],entry);
-   }
+   const data=await forecast(point);
+   if(!signal.aborted&&dialog.open)draw(result,point,data);
   }catch{
    if(!dialog.open||request.signal!==signal)return;
    cache.delete(point[0]);
    const retry=el('button','다시 시도','night-retry');
    retry.onclick=()=>update(point);
    result.replaceChildren(el('p','지금은 예보를 가져올 수 없어요. 잠시 후 다시 시도해 주세요.'),retry);
-  }finally{clearTimeout(timeout);}
+  }
  }
  select.onchange=()=>{
   manual=cities.find(c=>c[0]===select.value);

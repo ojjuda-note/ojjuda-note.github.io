@@ -59,6 +59,29 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   await page.getByText('부산 · 19:00 예보').waitFor();
   assert.deepEqual(requests,['?city=seoul','?city=seoul','?city=busan']);
   await page.keyboard.press('Escape');
+  // An already permitted fix replaces the default label, not the user's map position.
+  // Chromium timestamps a mock fix in wall time, independent of page.clock.
+  await page.evaluate(()=>{
+    const request=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition=(accept,fail,options)=>
+      request(({coords})=>accept({coords,timestamp:Date.now()}),fail,options);
+  });
+  await page.context().setGeolocation({latitude:36.35,longitude:127.38});
+  await page.context().grantPermissions(['geolocation'],{origin:'https://fixture.test'});
+  await page.setViewportSize({width:390,height:820});
+  await page.waitForFunction(()=>document.querySelector('#skyForecast strong')&&document.querySelector('#skyForecast').textContent.includes('대전 인근'));
+  const brief=page.locator('#skyForecast');
+  await brief.waitFor();
+  assert.match(await brief.innerText(),/3°/);
+  const links=await page.locator('#groundBanners').boundingBox(),strip=await brief.boundingBox();
+  assert.ok(strip.y+strip.height<=links.y);
+  await brief.click();
+  await page.getByText('대전 · 19:00 예보').waitFor();
+  assert.equal(requests.filter(q=>q==='?city=daejeon').length,1);
+  assert.ok(requests.every(q=>/^\?city=[a-z]+$/.test(q)));
+  await page.keyboard.press('Escape');
+  await page.context().clearPermissions();
+  await page.waitForFunction(()=>document.querySelector('#skyForecast').textContent.includes('서울 기준'));
   await page.locator('.explore-nav a').click();
   await page.locator('[data-section=journal]').click();
   await page.locator('summary').filter({hasText:'UFO'}).click();

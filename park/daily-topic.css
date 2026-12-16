@@ -1,49 +1,43 @@
 .park-feed:has(#park-feed-sort[hidden], #feed-search-context:not([hidden]), [data-sort="tag"][aria-pressed="true"]) #park-topic,
 #park-topic[hidden], #park-topic-source[hidden], #park-topic-prompt[hidden] { display: none !important; }
 #park-topic {
-  width: 100%;
-  max-width: 750px;
-  margin: 0 auto 16px;
-  padding: 4px 14px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
-  background: color-mix(in srgb, var(--accent-soft) 54%, var(--surface));
+  width:100%; max-width:750px; margin:0 auto 6px; padding:0 14px 6px;
+  background:var(--surface); border-radius:15px;
+}
+#park-topic .topic-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px;
+  color:var(--accent-ink); font-size:13px; font-weight:750;
+}
+#park-topic .topic-head span { flex:none; }
+#park-topic-source {
+  min-width:0; min-height:44px; line-height:44px; color:var(--ink-2);
+  font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; text-decoration:none;
 }
 #park-topic-write {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 1fr auto;
-  gap: 4px 10px;
-  align-items: center;
-  padding: 10px 0;
-  background: none;
-  border: 0;
-  text-align: left;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  width:100%; min-height:44px; padding:0 0 4px; border:0; background:none;
+  text-align:left; color:var(--ink); font:inherit; cursor:pointer;
 }
-#park-topic-write span { font-size: 13px; color: var(--accent-ink); font-weight: 750; }
-#park-topic-question { font-size: 17px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-#park-topic-write .topic-action {
-  grid-area: 1 / 2 / 3;
-  padding: 9px 11px;
-  border-radius: 14px;
-  background: var(--surface);
-  white-space: nowrap;
+#park-topic-question {font-size:16px; letter-spacing:-.025em; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
+#park-topic-write svg {color:var(--accent-ink); flex:none}
+#park-topic-write .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#park-topic :focus-visible {outline:2px solid var(--accent-ink); outline-offset:2px}
+#park-topic-source:hover {text-decoration:underline}
+.park-feed #park-feed-sort.tabs {
+  justify-content:flex-start; gap:4px; margin:0 0 6px; border-radius:0;
+  border-bottom:1px solid var(--line);
 }
-#park-topic-source {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  border-top: 1px solid var(--line);
-  color: var(--accent-ink);
-  font-size: 13px;
-  line-height: 1.5;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.park-feed #park-feed-sort.tabs button {
+  min-width:44px; min-height:44px; padding:6px 10px; border:0;
+  border-radius:0; background:none; font-size:14px; color:var(--ink-2);
+}
+.park-feed #park-feed-sort.tabs button:is(.selected,[aria-pressed="true"]) {
+  color:var(--accent-ink); font-weight:750; border-bottom:2px solid currentColor;
+}
+.park-feed #park-distance-status {margin:0 0 6px;font-size:12px}
+.park-feed #park-distance-status .button {
+  padding:4px; min-height:44px; background:none; border:0; font-size:13px;
 }
 #park-topic-prompt {
   color: var(--accent-ink);

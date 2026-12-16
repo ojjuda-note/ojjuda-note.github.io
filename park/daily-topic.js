@@ -53,6 +53,8 @@
       question.textContent = questions[today % questions.length];
       source.hidden = true;
       source.removeAttribute('href');
+      source.removeAttribute('aria-label');
+      source.removeAttribute('title');
       source.textContent = '';
       root.hidden = false;
     }
@@ -74,7 +76,10 @@
       question.textContent = item.question;
       const [, month, day] = date.split('-');
       source.href = href;
-      source.textContent = (item.topic ? item.topic + ' · ' : '') + item.source + ' ' + Number(month) + '월 ' + Number(day) + '일 ↗';
+      const headline = (item.topic ? item.topic + ' · ' : '') + item.source;
+      source.textContent = headline + ' ↗';
+      source.title = headline + ' ' + Number(month) + '월 ' + Number(day) + '일';
+      source.setAttribute('aria-label', source.title + ' 기사 새 창에서 보기');
       source.hidden = false;
     } catch {
       // The local question remains available without network or valid news.
