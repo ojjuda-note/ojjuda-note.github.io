@@ -55,13 +55,14 @@ final class PortraitComplexion {
     static final class Overlap {
         private final RectF[] neighbors;
         private final float feather;
-        private Overlap sampleGuard;
+        private final Overlap sampleGuard;
 
         private final RectF original;
         private final float[] inverse;
         private final float scaleX,scaleY;
 
         private Overlap(RectF[] neighbors,RectF face,RectF original,Matrix upright){
+            this.sampleGuard=null;
             this.neighbors=neighbors;
             this.original=original;
             inverse=upright==null?null:new float[9];
@@ -85,18 +86,31 @@ final class PortraitComplexion {
         }
 
         static Overlap forJpeg(RectF[] boxes,int index,PointF origin){
+            return forJpeg(boxes,index,origin,null,null);
+        }
+
+        static Overlap forJpeg(RectF[] boxes,int index,PointF origin,RectF original,Matrix upright){
+            Overlap measured=between(boxes,index,original,upright);
+            if(measured==null||measured.neighbors.length==0)return measured;
+            return new Overlap(measured,origin);
+        }
+
+        private Overlap(Overlap measured,PointF origin){
+            // Preserve the inverse clip for tilted crops. Only expand the
+            // partner's exclusion on output, never the cheek sampling mask.
+            sampleGuard=measured;
+            original=measured.original;
+            inverse=measured.inverse;
+            scaleX=measured.scaleX;
+            scaleY=measured.scaleY;
+            feather=measured.feather;
             float x=origin==null?0:origin.x,y=origin==null?0:origin.y;
-            Overlap guard=between(boxes,index);
-            if(guard==null)return null;
-            // Sampling reads the original pixels. A cheek outside the actual
-            // intersection is still usable even when its JPEG block is locked.
-            guard.sampleGuard=between(boxes,index);
-            for(int i=0;i<guard.neighbors.length;i++){
-                RectF b=guard.neighbors[i];
-                guard.neighbors[i]=new RectF(x+(float)Math.floor((b.left-x)/8)*8,y+(float)Math.floor((b.top-y)/8)*8,
+            neighbors=new RectF[measured.neighbors.length];
+            for(int i=0;i<neighbors.length;i++){
+                RectF b=measured.neighbors[i];
+                neighbors[i]=new RectF(x+(float)Math.floor((b.left-x)/8)*8,y+(float)Math.floor((b.top-y)/8)*8,
                         x+(float)Math.ceil((b.right-x)/8)*8,y+(float)Math.ceil((b.bottom-y)/8)*8);
             }
-            return guard;
         }
 
         static Overlap between(RectF[] boxes,int index,RectF original,Matrix upright){

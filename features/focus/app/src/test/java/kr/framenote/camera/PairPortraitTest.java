@@ -13,6 +13,38 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void sensorTiltProtectsTheSharedRectangleAfterEncoding()throws Exception{
+        Bitmap original=stripeChart();
+        Bitmap control=AiPhotoFiles.preview(encode(original,97));
+        try{
+            for(int tilt:new int[]{-3,3})for(int shift=0;shift<8;shift++){
+                Matrix frame=new Matrix();
+                frame.setRotate(tilt,96,96);
+                frame.postTranslate(shift,0);
+                RectF first=new RectF(4,16,80,112),second=new RectF(64,16,160,112);
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(192,192,Arrays.asList(
+                        new NaturalFaceFinish.Features(first,null,ring(52,56,8,5),null,null,null,new PointF(30,76),null,0,0,0),
+                        new NaturalFaceFinish.Features(second,null,ring(90,56,8,5),null,null,null,null,new PointF(128,76),0,0,0)));
+                Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    assertTrue(plan.applyInFrame(edit,frame));
+                    assertArrayEquals(new int[]{3,3},plan.pairReplay.passes);
+                    RectF shared=new RectF(),other=new RectF();
+                    frame.mapRect(shared,first);frame.mapRect(other,second);
+                    assertTrue(shared.intersect(other));
+                    Bitmap saved=AiPhotoFiles.preview(encode(edit,97));
+                    try{
+                        for(int y=(int)Math.ceil(shared.top-.5f);y+.5f<shared.bottom;y++)
+                            for(int x=(int)Math.ceil(shared.left-.5f);x+.5f<shared.right;x++){
+                                assertEquals(original.getPixel(x,y),edit.getPixel(x,y));
+                                assertEquals("tilt "+tilt+" shift "+shift,control.getPixel(x,y),saved.getPixel(x,y));
+                            }
+                    }finally{saved.recycle();}
+                }finally{edit.recycle();}
+            }
+        }finally{control.recycle();original.recycle();}
+    }
+
     @Test public void sensorBlocksStayProtectedOnFullAndHalfJpeg()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/sensor-block");
@@ -3562,8 +3594,12 @@ public class PairPortraitTest {
     }
 
     private static byte[] encode(Bitmap bitmap){
+        return encode(bitmap,98);
+    }
+
+    private static byte[] encode(Bitmap bitmap,int quality){
         ByteArrayOutputStream stream=new ByteArrayOutputStream();
-        assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,98,stream));
+        assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,quality,stream));
         return stream.toByteArray();
     }
 

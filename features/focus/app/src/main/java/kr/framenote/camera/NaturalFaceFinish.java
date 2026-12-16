@@ -182,8 +182,8 @@ final class NaturalFaceFinish {
             }
             for(int i=0;i<boxes.length;i++){
                 Features original=faces.get(i);
-                PortraitComplexion.Overlap overlap=replay!=null&&clip==null
-                        ?PortraitComplexion.Overlap.forJpeg(boxes,i,origin)
+                PortraitComplexion.Overlap overlap=replay!=null
+                        ?PortraitComplexion.Overlap.forJpeg(boxes,i,origin,original.bounds,clip)
                         :PortraitComplexion.Overlap.between(boxes,i,original.bounds,clip);
                 Features measured=i<details.length&&details[i]!=null?details[i]:original;
                 int applied=paintFace(image,measured.map(back),style,overlap,1f,DETAIL|SKIN);
