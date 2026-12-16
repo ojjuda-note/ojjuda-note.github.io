@@ -249,7 +249,7 @@ final class Photo {
                 || (bounds.outColorSpace!=null&&bounds.outColorSpace.isWideGamut()) || editSampleSize(width,height)>1;
         float noise=style==0&&!protectSource?ShadowChroma.measureCapture(capture,previewSample==1?small:null):0;
         Bitmap original;
-        try{original=reviewBitmap(small,deg,reflect);}finally{small.recycle();}
+        try{original=reviewBitmap(small,deg,reflect,width,height);}finally{small.recycle();}
         boolean orient=capture.rewrite;
         int originalDirection=capture.direction;
         int[] samples=ReferenceLook.sample(original);
@@ -512,11 +512,20 @@ final class Photo {
         });
     }
     static Bitmap reviewBitmap(Bitmap image,int degrees,boolean reflect){
+        return reviewBitmap(image,degrees,reflect,image.getWidth(),image.getHeight());
+    }
+
+    // A sampled JPEG rounds each axis separately. Use the header for the
+    // destination grid shared by shutter, cache and export, and the decoded
+    // dimensions only for reading the source pixels.
+    static Bitmap reviewBitmap(Bitmap image,int degrees,boolean reflect,int rawWidth,int rawHeight){
         boolean swap=degrees==90||degrees==270;
         int w=swap?image.getHeight():image.getWidth(),h=swap?image.getWidth():image.getHeight();
-        float ratio=Math.min(1f,REVIEW_EDGE/(float)Math.max(w,h));
-        Bitmap result=Bitmap.createBitmap(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),Bitmap.Config.ARGB_8888);
-        if(ratio<1&&!image.hasAlpha()&&image.getConfig()==Bitmap.Config.ARGB_8888
+        float ratio=Math.min(1f,REVIEW_EDGE/(float)Math.max(rawWidth,rawHeight));
+        int cols=Math.max(1,Math.round((swap?rawHeight:rawWidth)*ratio));
+        int rows=Math.max(1,Math.round((swap?rawWidth:rawHeight)*ratio));
+        Bitmap result=Bitmap.createBitmap(cols,rows,Bitmap.Config.ARGB_8888);
+        if(cols<=w&&rows<=h&&(cols<w||rows<h)&&!image.hasAlpha()&&image.getConfig()==Bitmap.Config.ARGB_8888
                 &&ColorSpace.get(ColorSpace.Named.SRGB).equals(image.getColorSpace())
                 &&(android.os.Build.VERSION.SDK_INT<34||!image.hasGainmap())){
             sampleReview(image,result,degrees,reflect,swap);

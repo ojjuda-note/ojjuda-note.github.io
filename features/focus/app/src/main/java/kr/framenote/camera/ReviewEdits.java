@@ -173,12 +173,13 @@ final class ReviewEdits {
     Bitmap preview()throws IOException{
         byte[] jpeg=jpeg();
         BitmapFactory.Options options=bounds(jpeg);
+        int rawWidth=options.outWidth,rawHeight=options.outHeight;
         options.inJustDecodeBounds=false;
         options.inSampleSize=1;
         while(Math.max(options.outWidth,options.outHeight)/(options.inSampleSize*2)>=Photo.REVIEW_EDGE)options.inSampleSize*=2;
         Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
         if(decoded==null)throw new IOException("Original preview");
-        try{return Photo.reviewBitmap(decoded,Photo.rotationDegrees(direction),Photo.isReflected(direction));}
+        try{return Photo.reviewBitmap(decoded,Photo.rotationDegrees(direction),Photo.isReflected(direction),rawWidth,rawHeight);}
         finally{decoded.recycle();}
     }
 
@@ -187,7 +188,7 @@ final class ReviewEdits {
     private boolean smallReview(int w,int h){
         if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
                 ||!geometry.finishPair.losesDetailAt(w,h))return false;
-        // Odd JPEG dimensions can round to a different sampled aspect.
+        // Do not transfer edits to a cropped or differently sized preview.
         float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
         return w==Math.round(pairWidth*ratio)&&h==Math.round(pairHeight*ratio);
     }

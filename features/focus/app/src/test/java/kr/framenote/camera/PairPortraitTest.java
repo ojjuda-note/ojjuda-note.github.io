@@ -193,18 +193,27 @@ public class PairPortraitTest {
     }
 
     @Test public void smallOverlapKeepsBothEyePassesOnReducedReview()throws Exception{
+        checkOverlap(1280,2560,1,2,3,4,5,6,7,8);
+    }
+
+    @Test public void oddCaptureKeepsTheSameEyeGridAfterCacheReload()throws Exception{
+        checkOverlap(1283,2564,1,7);
+        checkOverlap(1279,2560,2,6);
+    }
+
+    private void checkOverlap(int width,int height,int... tags)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/small-pair");
-        for(int tag=1;tag<=8;tag++){
-            Bitmap raw=Bitmap.createBitmap(tag<5?1280:2560,tag<5?2560:1280,Bitmap.Config.ARGB_8888);
+        for(int tag:tags){
+            Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(raw);
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
-            for(int y=0;y<2560;y+=6){
-                int start=tag==3||tag==4||tag>=7?2560-y-3:y;
-                if(tag<5)canvas.drawRect(0,start,1280,start+3,paint);
-                else canvas.drawRect(start,0,start+3,1280,paint);
+            for(int y=0;y<height;y+=6){
+                int start=tag==3||tag==4||tag>=7?height-y-3:y;
+                if(tag<5)canvas.drawRect(0,start,width,start+3,paint);
+                else canvas.drawRect(start,0,start+3,width,paint);
             }
             byte[] jpeg=encode(raw);raw.recycle();
             List<NaturalFaceFinish.Features> faces=new ArrayList<>();
@@ -230,6 +239,8 @@ public class PairPortraitTest {
             assertFalse(edits.needsNativePreview(1280,2560,Long.MAX_VALUE));
             assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
+            assertEquals("JPEG "+width+"x"+height,control.getWidth(),original.getWidth());
+            assertEquals(control.getHeight(),original.getHeight());
             assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
             assertFalse(edits.needsNativePreview(640,1280,32L<<20));
             assertFalse(edits.needsRegionPreview(640,1280,0));
@@ -250,7 +261,7 @@ public class PairPortraitTest {
                 assertFalse(NaturalFaceFinish.apply(original,faces.get(0)));
                 checkSmallEyes(control,stored.review,"saved "+tag);
                 checkSmallEyes(original,preview,"preview "+tag);
-                if(tag==1||tag==7)checkReopenedPair(stored.jpeg);
+                if(tag==1||tag==7)checkReopenedPair(stored.jpeg,(int)Math.round(1600.0*width/height));
                 int[] a=new int[640],b=new int[640],c=new int[640],d=new int[640];
                 for(int y=0;y<1280;y++){
                     original.getPixels(a,0,640,0,y,640,1);
@@ -264,11 +275,11 @@ public class PairPortraitTest {
     }
 
     // The gallery uses normalized boxes and its own 1600px decode.
-    private static void checkReopenedPair(byte[] jpeg)throws Exception{
+    private static void checkReopenedPair(byte[] jpeg,int galleryWidth)throws Exception{
         Bitmap image=AiPhotoFiles.preview(jpeg);
         Bitmap result=image.copy(Bitmap.Config.ARGB_8888,true);
         try{
-            assertEquals(800,image.getWidth());
+            assertEquals(galleryWidth,image.getWidth());
             assertEquals(1600,image.getHeight());
             List<GroupSelfie.Face> faces=new ArrayList<>();
             for(int x:new int[]{311,329})
@@ -277,7 +288,7 @@ public class PairPortraitTest {
             int left=0,right=0;
             for(int y=219;y<300;y++)for(int x=350;x<450;x++){
                 if(image.getPixel(x,y)==result.getPixel(x,y))continue;
-                float u=(x+.5f)/800,v=(y+.5f)/1600;
+                float u=(x+.5f)/galleryWidth,v=(y+.5f)/1600;
                 boolean a=faces.get(0).bounds.contains(u,v),b=faces.get(1).bounds.contains(u,v);
                 assertTrue(a!=b);
                 if(a)left++;else right++;
