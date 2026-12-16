@@ -34,12 +34,33 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "5ed54adc989330a13af7a1d80e9c298aff4ccf511c9bb6f9976796990e7826b3",
-      "count": 976,
+      "sha256": "191260365bf13c99e3c67c870c413f4235e76ac3ba595bfbee9dd6272d47632a",
+      "count": 990,
       "checkedAt": "2026-12-16"
     }
   ],
   "exclusions": [
+    {
+      "id": "date-korean-folk-village-yongin",
+      "catalog": "festivals",
+      "matchedId": "yongin-korean-folk-village-winter-202627",
+      "matchedName": "한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "date-kto-78a00ac3",
+      "catalog": "festivals",
+      "matchedId": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+      "matchedName": "쿠키런 X 롯데월드: 스위트 윈터 어드벤처",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "date-kto-7be6babf",
+      "catalog": "festivals",
+      "matchedId": "yongin-everland-christmas-wish-2026",
+      "matchedName": "에버랜드 크리스마스 위시",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
     {
       "id": "date-kto-e5012310",
       "catalog": "festivals",
