@@ -2262,6 +2262,10 @@ public class PairPortraitTest {
     private float[][] raised(Bitmap crop,boolean left){
         // Detector crops overlap around the clasp. Coordinates here are in the full frame.
         assertEquals(154,crop.getWidth());
+        return raisedFixture(left);
+    }
+
+    private float[][] raisedFixture(boolean left){
         float cx=left?.25f:.75f, sign=left?1:-1;
         float[][] p=new float[17][3];
         p[0]=new float[]{.17f,cx,.95f};
@@ -4838,6 +4842,33 @@ public class PairPortraitTest {
                 }finally{edited.review.recycle();}
             }finally{gallery.recycle();expected.recycle();}
         }
+    }
+
+    @Test public void slopingSleevesSurviveNonSquarePreviewAndSavedPair()throws Exception{
+        clasp();
+        for(int y=35;y<60;y++)fill(112,y,138-(y-35)/3,y+1);
+        image.setPixel(132,46,Color.RED);
+        image.setPixel(148,46,Color.BLUE);
+        Bitmap small=Bitmap.createScaledBitmap(image,309,480,false);
+        try{
+            RectF[] source={faces.get(1).bounds,faces.get(0).bounds};
+            Proportions pair=PairPortrait.detect(small,faces,source,()->faces,
+                    Proportions.BALANCED,crop->{
+                boolean left=++calls==1;
+                int start=left?0:124;
+                assertEquals(185,crop.getWidth());
+                assertEquals(left?Color.RED:Color.BLACK,crop.getPixel(159-start,87));
+                assertEquals(left?Color.BLACK:Color.BLUE,crop.getPixel(179-start,87));
+                float[][] p=raisedFixture(left);
+                for(float[] point:p)if(point[2]>0){
+                    float full=(point[1]*154+(left?0:102))/256;
+                    point[1]=(full*309-start)/crop.getWidth();
+                }
+                return p;
+            },()->mask.copy(Bitmap.Config.ARGB_8888,false));
+            assertEquals(2,calls);
+            checkCaptureAndGallery(pair,.60f);
+        }finally{small.recycle();}
     }
 
     @Test public void savedPairMatchesGalleryAfterNativeRotationAndMirror()throws Exception{
