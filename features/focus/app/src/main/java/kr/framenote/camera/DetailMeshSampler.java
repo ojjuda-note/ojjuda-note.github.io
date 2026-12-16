@@ -190,19 +190,63 @@ final class DetailMeshSampler {
         if(patch==out)patch=out.copy(Bitmap.Config.ARGB_8888,false);
         try{
             // Keep the full mesh coordinates, including fractional cell steps.
-            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src);
+            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null);
         }finally{patch.recycle();}
+    }
+
+    // Replay narrow vertical bands with the save mesh. Each output belongs
+    // to the band containing its first tap. Include its second tap and enough
+    // source for an entire incident cell, cubic interpolation and denoising.
+    static final class PairBands {
+        private final Rect area,active;
+        private final int cols,rows,halo,step;
+        private final float[] vertices;
+
+        PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int pad){
+            this.area=area;this.cols=cols;this.rows=rows;this.vertices=vertices;
+            this.active=active;
+            halo=(int)Math.ceil(area.width()/(float)cols)+2*pad+4;
+            step=512*512/active.height()-2*halo;
+        }
+
+        boolean fits(){return step>0&&active.width()<=8*step;}
+
+        Rect band(int index){
+            int x=active.left+index*step;
+            if(x>=active.right)return null;
+            return new Rect(x,active.top,Math.min(active.right,x+step),active.bottom);
+        }
+
+        Rect crop(Rect band){
+            return new Rect(Math.max(active.left,band.left-halo),active.top,
+                    Math.min(active.right,band.right+halo),active.bottom);
+        }
+
+        void draw(Bitmap tile,Rect crop,Rect band){
+            Rect src=new Rect(crop);
+            if(!src.intersect(area))return;
+            Bitmap input=Bitmap.createBitmap(tile,src.left-crop.left,src.top-crop.top,src.width(),src.height());
+            if(input==tile)input=tile.copy(Bitmap.Config.ARGB_8888,false);
+            try{
+                src.offset(-area.left,-area.top);
+                Rect taps=new Rect(band);
+                taps.right++;
+                taps.offset(-area.left,-area.top);
+                drawPatch(input,tile,cols,rows,vertices,new Rect(0,0,area.width(),area.height()),
+                        area.left-crop.left,area.top-crop.top,src,taps);
+            }finally{input.recycle();}
+        }
     }
 
     // Vertices and clip are local to the source crop. Offset only the destination
     // reads and writes so pinned cells never pass through a texture filter.
     static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
                           int offsetX,int offsetY){
-        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null);
+        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null,null);
     }
 
     private static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
-                                  int offsetX,int offsetY,Rect source){
+                                  int offsetX,int offsetY,Rect source,Rect band){
         if(clip.isEmpty())return;
         int w=source==null?src.getWidth():clip.width();
         int h=source==null?src.getHeight():clip.height();
@@ -222,6 +266,9 @@ final class DetailMeshSampler {
                 int top=Math.max(clip.top,(int)Math.floor(Math.min(Math.min(y0,y1),Math.min(y2,y3))));
                 int bottom=Math.min(clip.bottom,(int)Math.ceil(Math.max(Math.max(y0,y1),Math.max(y2,y3))));
                 if(left>=right||top>=bottom)continue;
+                // Skip whole cells only. Clipping a triangle would change the
+                // starting point of its incremental floating-point sampler.
+                if(band!=null&&(right<=band.left||left>=band.right))continue;
                 patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom,offsetX,offsetY);
                 patch.triangle(x0,y0,x1,y1,x2,y2,sx,sy,ex,sy,ex,ey);
                 patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey);

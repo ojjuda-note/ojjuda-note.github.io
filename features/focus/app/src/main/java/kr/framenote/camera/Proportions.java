@@ -751,6 +751,12 @@ final class Proportions {
     }
 
     boolean applyReview(Bitmap out,float strength,int width,int height,Rect[] protectedRegions){
+        return applyReview(out,strength,width,height,protectedRegions,null);
+    }
+
+    interface NativeReview { boolean draw(DetailMeshSampler.PairBands bands); }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height,Rect[] protectedRegions,NativeReview nativeReview){
         if (!(strength>0)) return false;
         strength=Math.min(1,strength);
         boolean preview=partner!=null&&width>=out.getWidth()&&height>=out.getHeight()
@@ -811,6 +817,12 @@ final class Proportions {
                     int pad=(int)Math.ceil(maximum*strength+4*Math.max(width/(float)out.getWidth(),height/(float)out.getHeight()));
                     active.inset(-pad,-pad);
                     for(Rect region:protectedRegions)if(!region.isEmpty()&&Rect.intersects(active,region))return false;
+                    if(nativeReview!=null&&active.intersect(0,0,width,height)){
+                        DetailMeshSampler.PairBands bands=new DetailMeshSampler.PairBands(area,cols,rows,vertices,active,pad);
+                        // Oversized meshes still use the existing projected fallback.
+                        // A failed decode must discard the entire partial result.
+                        if(bands.fits())return nativeReview.draw(bands);
+                    }
                 }
                 // Test visibility and both owners at save resolution. Project only
                 // displacement so that pinned vertices remain exactly on the grid.

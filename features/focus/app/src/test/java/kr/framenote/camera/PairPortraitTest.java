@@ -766,12 +766,20 @@ public class PairPortraitTest {
         checkBodyReview(true,7);
     }
 
+    @Test public void jointReviewOddBandsMatchBothTorsoEditsAtFractionalScale()throws Exception{
+        checkBodyReview(true,6,1921,2561);
+    }
+
     private void checkBodyReview(boolean wide,int tag)throws Exception{
+        checkBodyReview(wide,tag,1920,2560);
+    }
+
+    private void checkBodyReview(boolean wide,int tag,int width,int height)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
         int w=960,h=1280;
-        Bitmap raw=Bitmap.createBitmap(tag<5?w*2:h*2,tag<5?h*2:w*2,Bitmap.Config.ARGB_8888);
+        Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
         int[] line=new int[raw.getWidth()];
         for(int y=0;y<raw.getHeight();y++){
             for(int x=0;x<line.length;x++)line[x]=0xff875d4e+0x010101*((x/5+y/7)%4*10);
@@ -811,15 +819,22 @@ public class PairPortraitTest {
             reads[0]++;
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
-        sensor.recycle();
         assertNotNull(partial);
-        assertEquals(2,reads[0]);
+        assertTrue("body and face bands",reads[0]>2&&reads[0]<=10);
+        if(tag==1){
+            int[] attempts={0};
+            assertNull(edits.regionPreview(original,r->++attempts[0]==2?null:
+                    Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height())));
+            Bitmap clean=edits.preview();
+            try{assertTrue(original.sameAs(clean));}finally{clean.recycle();}
+        }
+        sensor.recycle();
         Bitmap stored=edits.halfCopy(jpeg,new JpegSource(jpeg)).review;
         Bitmap projected=original.copy(Bitmap.Config.ARGB_8888,true);
         try{
-            assertFalse(body.applyReview(projected,.5f,w*2,h*2,new Rect[]{new Rect(0,0,w*2,h*2)}));
+            assertFalse(body.applyReview(projected,.5f,width,height,new Rect[]{new Rect(0,0,width,height)}));
             assertTrue(original.sameAs(projected));
-            assertTrue(body.applyReview(projected,.5f,w*2,h*2));
+            assertTrue(body.applyReview(projected,.5f,width,height));
             int[] counts=new int[4];
             int[] a=new int[w],b=new int[w],c=new int[w],d=new int[w],e=new int[w],f=new int[w];
             for(int y=0;y<h;y++){
@@ -831,7 +846,8 @@ public class PairPortraitTest {
                 projected.getPixels(f,0,w,0,y,w,1);
                 for(int x=0;x<w;x++){
                     assertEquals(d[x]-c[x],b[x]-a[x]);
-                    assertEquals(y<300?b[x]:f[x],e[x]);
+                    assertEquals(b[x],e[x]);
+                    if(y<300)assertEquals(a[x],f[x]);
                     if(x>=435&&x<525&&y>=100&&y<170)assertEquals(a[x],e[x]);
                     if(e[x]!=a[x])counts[(x<w/2?0:1)+(y<300?0:2)]++;
                 }

@@ -385,9 +385,10 @@ final class ReviewEdits {
         try{
             reduceNoise(out);
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
-            if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions))return null;
             Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
             Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
+            if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions,
+                    bands->paintBody(out,source,x,y,bands)))return null;
             for(Rect patch:patches)if(!patch.isEmpty()){
                 RegionSamples samples=new RegionSamples(patch,x,y);
                 if(!paintRegion(out,source,samples,plan.lights,new Matrix(plan.scale)))return null;
@@ -397,7 +398,38 @@ final class ReviewEdits {
         }finally{if(!complete)out.recycle();}
     }
 
+    private boolean paintBody(Bitmap out,RegionSource source,Photo.ReviewAxis x,Photo.ReviewAxis y,
+                              DetailMeshSampler.PairBands bands){
+        for(int i=0;;i++){
+            Rect band=bands.band(i);
+            if(band==null)return true;
+            Rect crop=bands.crop(band);
+            RegionSamples samples=new RegionSamples(crop,x,y,band.left,band.right);
+            if(!paintTile(out,source,samples,tile->bands.draw(tile,crop,band)))return false;
+        }
+    }
+
     private boolean paintRegion(Bitmap out,RegionSource source,RegionSamples samples,Portrait[] lights,Matrix scale){
+        Rect patch=samples.patch;
+        int degrees=Photo.rotationDegrees(direction);
+        boolean reflect=Photo.isReflected(direction);
+        return paintTile(out,source,samples,tile->{
+            scale.postTranslate(-patch.left,-patch.top);
+            for(int i=0;i<lights.length;i++)if(gains[i]>0){
+                Portrait f=lights[i];
+                float rx=f.radius*pairWidth;
+                Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
+            }
+            PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
+            origin.offset(-patch.left,-patch.top);
+            Rect frame=new Rect(-patch.left,-patch.top,pairWidth-patch.left,pairHeight-patch.top);
+            geometry.finishPair.applyHalf(tile,scale,origin,frame);
+        });
+    }
+
+    private interface TileEdit { void apply(Bitmap tile); }
+
+    private boolean paintTile(Bitmap out,RegionSource source,RegionSamples samples,TileEdit edit){
         Rect patch=samples.patch;
         int degrees=Photo.rotationDegrees(direction);
         boolean reflect=Photo.isReflected(direction);
@@ -425,16 +457,7 @@ final class ReviewEdits {
             // the raw-to-toned difference here would double the global edit.
             NativePhoto.applyTone(tile,halfMatrix,halfCurve);
             samples.read(tile,null);
-            scale.postTranslate(-patch.left,-patch.top);
-            for(int i=0;i<lights.length;i++)if(gains[i]>0){
-                Portrait f=lights[i];
-                float rx=f.radius*pairWidth;
-                Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
-            }
-            PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
-            origin.offset(-patch.left,-patch.top);
-            Rect frame=new Rect(-patch.left,-patch.top,pairWidth-patch.left,pairHeight-patch.top);
-            geometry.finishPair.applyHalf(tile,scale,origin,frame);
+            edit.apply(tile);
             samples.read(tile,out);
             return true;
         }finally{if(raw!=null)raw.recycle();if(tile!=null)tile.recycle();}
@@ -450,8 +473,12 @@ final class ReviewEdits {
         private int[] before,strip;
 
         RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y){
+            this(patch,x,y,patch.left,patch.right);
+        }
+
+        RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y,int from,int to){
             this.patch=patch;this.x=x;this.y=y;
-            left=start(x,patch.left);right=end(x,patch.right,left);
+            left=start(x,from);right=Math.min(start(x,to),end(x,patch.right,left));
             top=start(y,patch.top);bottom=end(y,patch.bottom,top);
         }
 
