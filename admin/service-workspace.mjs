@@ -91,6 +91,10 @@ export function mountWorkspace({client, service, tab, owner, getAdminId}) {
   dialog.addEventListener('close', clearModal);
   function clearModal() { modal.replaceChildren(); }
   async function mountPanel() {
+    if (tab === 'outing-review' && service === 'agit') {
+      const review = await import('./outing-review.mjs?v=20261216-review1');
+      return current() ? review.mount(common) : null;
+    }
     if (Object.hasOwn(noteTabs, tab)) {
       await window.OjjudaNoteAdmin.mount(container, {...options, externalNav:true, initialTab:noteTabs[tab]});
       if (!current()) return null;

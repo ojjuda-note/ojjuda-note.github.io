@@ -643,6 +643,7 @@ function setLocationBusy(pending){
  $('locate').querySelector('span').textContent=pending?'확인 중':'내 위치';
 }
 function applyPlace(site,manual){
+ if(loc.live&&!site.live)$('nightWeather')?.close();
  Object.assign(loc,{height:0},site);
  $('place').textContent=loc.live?'현재 위치':'서울 기준';
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
@@ -732,6 +733,18 @@ export async function showMap(params,signal){
  mapActive=true;
  resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
+ if($('weatherOpen'))$('weatherOpen').onclick=async()=>{
+  const dialog=$('nightWeather'),content=$('nightContent');
+  content.textContent='날씨를 준비하고 있어요.';
+  dialog.showModal();
+  dialog.scrollTop=0;
+  try{
+   const {showWeather}=await import('./night-weather.js?v=20261216-night2');
+   if(dialog.open&&!signal.aborted)showWeather(dialog,content,loc);
+  }catch{
+   content.textContent='날씨 화면을 열 수 없어요. 연결을 확인하고 페이지를 새로고침해 주세요.';
+  }
+ };
  $('locate').onclick=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();

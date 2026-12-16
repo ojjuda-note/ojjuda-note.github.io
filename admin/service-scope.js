@@ -9,7 +9,7 @@
     focus: Object.freeze({label:'포커스', home:'focus-review', page:'/admin/focus-review/'})
   });
   const dedicated = Object.freeze({
-    agit: Object.freeze(['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets']),
+    agit: Object.freeze(['messages','groups','outing-review','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets']),
     park: Object.freeze(['cards','risk','map','note-users','spam','trash-cards']),
     pajang: Object.freeze(['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters']),
     focus: Object.freeze(['focus-review'])

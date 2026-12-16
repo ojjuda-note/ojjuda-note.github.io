@@ -55,6 +55,7 @@
         if (!valid(data)) throw Error('invalid_week_response');
         if (!cached) cache = {owner,data,time:Date.now()};
         const {best,place,top,players} = data;
+        globalThis.OjjudaAgitHub?.competitionMark?.(card,data);
         if (!goal && !target && best>=weeklyGoal) notice.textContent += ' · 달성했어요!';
         status.textContent = players ? players+'명 참여 · 선두 '+top+'층' : '첫 기록을 남겨 보세요.';
         card.querySelector('[data-week-best]').textContent = best ? best+'층 · '+place+'위' : '도전 전';

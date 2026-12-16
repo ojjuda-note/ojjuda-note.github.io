@@ -1,0 +1,65 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이야기를 읽을 수 있다', async t => {
+  const root = path.resolve(__dirname,'..','star');
+  const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  page.setDefaultTimeout(10000);
+  const issued = Date.parse('2026-12-16T10:00:00Z');
+  await page.clock.setFixedTime(new Date(issued+1000));
+  const hours = Array.from({length:28}, (_,i) => ({
+    time:new Date(issued+i*3600000).toISOString(),temp:3,wind:2,humidity:42,cloud:i===3?4:85,rain:0
+  }));
+  const requests = [], headers = {'Access-Control-Allow-Origin':'*'};
+  let attempts = 0;
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/star-weather')) {
+      requests.push(url.search);
+      return requests.length===1 ? route.fulfill({status:503,headers}) : route.fulfill({headers,json:{issued,hours}});
+    }
+    if (url.hostname==='science.nasa.gov') {
+      if (++attempts===1) return route.abort();
+      const body = '<rss xmlns:apod="https://science.nasa.gov/apod/"xmlns:media="https://example.org/"><channel>'+
+        ['https://evil.example/', 'https://science.nasa.gov/moon/test/'].map(link =>
+          '<item><title>&lt;img src=x&gt;</title><link>'+link+'</link><pubDate>Tue, 15 Dec 2026 19:00:00 GMT</pubDate></item>'
+        ).join('')+'</channel></rss>';
+      return route.fulfill({headers,body,contentType:'application/xml'});
+    }
+    const file = path.resolve(root,url.pathname.slice('/star/'.length)||'index.html');
+    if (url.hostname!=='fixture.test'||!file.startsWith(root+path.sep)||!fs.existsSync(file)) return route.abort();
+    return route.fulfill({path:file});
+  });
+  await page.goto('https://fixture.test/star/');
+  await page.waitForFunction(()=>!!document.getElementById('weatherOpen')?.onclick);
+  assert.deepEqual(requests,[]);
+  const bounds = await page.locator('.explore-nav').boundingBox();
+  assert.ok(bounds.x+bounds.width<=320);
+  await page.locator('#weatherOpen').click();
+  await page.locator('#nightContent .night-retry').click();
+  await page.locator('.night-hour').first().waitFor();
+  assert.match(await page.locator('.night-hint').innerText(), /22:00/);
+  await page.locator('#nightWeather select').selectOption('busan');
+  await page.getByText('부산 · 19:00 예보').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#weatherOpen').click();
+  await page.getByText('부산 · 19:00 예보').waitFor();
+  assert.deepEqual(requests,['?city=seoul','?city=seoul','?city=busan']);
+  await page.keyboard.press('Escape');
+  await page.locator('.explore-nav a').click();
+  await page.locator('[data-section=journal]').click();
+  await page.locator('summary').filter({hasText:'UFO'}).click();
+  await page.getByText(/외계에서 왔다는 증거/).waitFor();
+  await page.locator('.journal-grid .night-retry').click();
+  await page.locator('.journal-item').waitFor();
+  assert.equal(await page.locator('.journal-item').count(),1);
+  assert.equal(await page.locator('.journal-item img').count(),0);
+  assert.match(await page.locator('.journal-item').textContent(), /2026\.12\.16/);
+  await page.goBack();
+  await page.locator('[data-section=stories][aria-current=page]').waitFor();
+});

@@ -1,0 +1,57 @@
+.explore-nav #weatherOpen {color:#a5e8f5;background:#16425175}
+.star-styles label span i {font-style:normal}
+.star-styles label span b {display:none}
+@media(max-width:445px){
+ .explore-nav #shareSky span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .explore-nav a {white-space:nowrap;padding-inline:4px}
+ .explore-nav a svg {display:none}
+ .explore-nav .star-styles label span {padding-inline:4px}
+ .explore-nav #weatherOpen {padding-inline:3px}
+}
+@media(max-width:355px){
+ .star-styles label span i {display:none}
+ .star-styles label span b {display:inline;font-weight:inherit}
+ .explore-nav {left:max(4px,env(safe-area-inset-left))}
+}
+@media(max-width:415px){
+ .story-sections a {font-size:13px;white-space:nowrap;padding:0 2px}
+}
+#nightWeather {width:min(480px,calc(100vw - 20px));padding:0 15px 18px;font-size:14px;line-height:1.55;word-break:keep-all}
+#nightWeather .dialog-head {position:sticky;top:0;background:#172136;padding:10px 0;margin-bottom:12px}
+#nightWeather label {display:flex;align-items:center;justify-content:space-between;color:#c7ddff;font-weight:600}
+#nightWeather select,.night-retry {background:#213857;border:1px solid #54739f;color:#e1f0ff;font:inherit;border-radius:10px;min-height:44px;padding:6px 10px}
+#nightWeather select {min-width:42%}
+#nightWeather p,.journal-grid p {line-height:1.6;margin:8px 0}
+#nightWeather .night-note,.journal-grid .night-note {font-size:13px;color:#b6c9e1}
+#nightWeather a,.journal-grid .original {color:#9edffc;text-underline-offset:3px}
+.night-overview {display:grid;gap:3px;background:linear-gradient(120deg,#1d4665,#29335b 80%);border:1px solid #3a5871;border-radius:14px;padding:14px;margin:14px 0}
+.night-overview small {font-size:14px;color:#c6edff}
+.night-overview strong {font-size:32px;font-variant-numeric:tabular-nums}
+#nightWeather .night-hint {font-weight:700;color:#9de6d8}
+#nightWeather h3 {font-size:17px;margin:18px 0 3px}
+#nightWeather table {border-collapse:collapse;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#nightWeather th,#nightWeather td {padding:8px 0;border-bottom:1px solid #344359}
+#nightWeather th {color:#bacfe6}
+#nightWeather .night-day {text-align:left;padding-left:6px;background:#253854;color:#e6f5ff}
+#nightWeather .clear-night {color:#94ead2;background:#13484250}
+@media(max-width:355px){
+ #nightWeather {padding-inline:10px}
+ #nightWeather table {font-size:12px}
+}
+.journal-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;word-break:keep-all;overflow-wrap:anywhere}
+.journal-grid h2 {font-size:21px;margin:0 0 10px;letter-spacing:-.03em}
+.journal-grid small {color:#a5deff;font-weight:600;font-size:13px;display:block;margin-bottom:6px}
+.journal-grid strong {line-height:1.5;font-weight:600}
+.journal-grid .journal-item {display:block;padding:15px 0;border-bottom:1px solid #2e4058;text-decoration:none}
+.journal-item strong::after {content:' ↗';color:#8cbeda}
+.journal-grid details {border:1px solid #394360;background:linear-gradient(130deg,#282743,#142238);border-radius:15px;margin:12px 0;padding:0 16px}
+.journal-grid summary {cursor:pointer;list-style:none;padding:16px 18px 16px 0;position:relative}
+.journal-grid summary::after {position:absolute;right:0;top:calc(50% - 11px);content:'+';font-size:18px;color:#c8bbff}
+.journal-grid details[open] summary::after {content:'−'}
+.journal-grid summary small {color:#d1bafa}
+.journal-stories p {color:#d4d9eb}
+.journal-stories .original {display:inline-block;margin-bottom:8px;padding:10px 0}
+@media(max-width:740px){
+ .journal-grid {grid-template-columns:minmax(0,1fr);gap:24px}
+ .journal-stories {grid-row:1}
+}

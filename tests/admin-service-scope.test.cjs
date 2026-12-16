@@ -13,7 +13,7 @@ test('every current tab is either shared by all services or dedicated to exactly
   const {scope,menu}=scopeAndMenu();
   const services=Object.keys(scope.services);
   const expected={
-    agit:['messages','groups','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets'],
+    agit:['messages','groups','outing-review','photo-stages','drinking-prompts','fortune-purchases','trash-messages','assets'],
     park:['cards','risk','map','note-users','spam','trash-cards'],
     focus:['focus-review'],
     pajang:['pajang-answers','pajang-catalog','pajang-assessments','pajang-questions','pajang-chats','pajang-characters']
