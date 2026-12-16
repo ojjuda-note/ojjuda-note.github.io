@@ -37,6 +37,28 @@ let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=n
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
+let skyState={day:true,weather:'clear',label:'맑음'};
+function updateSkyByClock(){
+ const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date())%24;
+ skyState.day=h>=6&&h<18;
+}
+updateSkyByClock();
+(function loadSkyWeather(){
+ const apply=(lat,lon)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
+  .then(r=>r.ok?r.json():null).then(d=>{
+   const c=d?.current;if(!c)return;
+   const code=+c.weather_code;
+   let weather='clear',label='맑음';
+   if((code>=71&&code<=77)||code===85||code===86){weather='snow';label='눈';}
+   else if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95){weather='rain';label='비';}
+   else if(code>=2&&code<=48){weather='cloudy';label='흐림';}
+   skyState={day:c.is_day===1,weather,label};
+   if(active===0)updateLifeCard(instrument?.card);
+  }).catch(()=>{});
+ if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)),()=>apply(36.3504,127.3845),{timeout:3500,maximumAge:600000});
+ }else apply(36.3504,127.3845);
+})();
 function realClockInfo(){
  const now=new Date();
  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
@@ -50,19 +72,25 @@ function realClockInfo(){
 }
 function lifeCard(info=instrument?.card){
  const real=realClockInfo();
+ const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
+ const skyAttr=`data-sky="${skyState.day?'day':'night'}" data-weather="${skyState.weather}"`;
  if(!info||info.state!=='ready'){
   const off=info?.state==='unavailable';
-  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
+  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
  }
- return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.meridiem)} ${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
+ return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.meridiem)} ${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
 }
 function updateLifeCard(info=instrument?.card){
  const card=$('#app .lifeCard');
  if(!card)return;
+ updateSkyByClock();
  const real=realClockInfo();
+ const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
+ card.dataset.sky=skyState.day?'day':'night';
+ card.dataset.weather=skyState.weather;
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
  if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
- set('realPhase',real.meridiem+' '+real.daypart);
+ set('realPhase',real.meridiem+' '+real.daypart+' · '+weatherIcon+' '+skyState.label);
  set('realTime',real.time);
  const dial=card.querySelector('.lifeDial');
  if(dial){

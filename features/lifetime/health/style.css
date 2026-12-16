@@ -373,3 +373,19 @@ dialog input[type=file]{display:none}
 .streakDots i{width:9px;height:9px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:block}
 .streakDots i.on{background:var(--green);border-color:var(--green)}
 @media (max-width:740px){.stepInsights{grid-template-columns:1fr}}
+
+/* Live Sky & Weather Clock Backgrounds */
+.night.lifeCard[data-sky="day"][data-weather="clear"]{background:linear-gradient(135deg,#1d6fd6 0%,#3898ec 58%,#6cc0f5 100%)}
+.night.lifeCard[data-sky="day"][data-weather="cloudy"]{background:linear-gradient(135deg,#4f657e 0%,#6c829a 58%,#8ca0b5 100%)}
+.night.lifeCard[data-sky="day"][data-weather="rain"]{background:linear-gradient(135deg,#2d435a 0%,#3c556e 60%,#4f6b86 100%)}
+.night.lifeCard[data-sky="day"][data-weather="snow"]{background:linear-gradient(135deg,#5a7899 0%,#7a98b8 60%,#a8c0d8 100%)}
+.night.lifeCard[data-sky="night"][data-weather="clear"]{background:linear-gradient(135deg,#0d1729 0%,#172844 60%,#21395e 100%)}
+.night.lifeCard[data-sky="night"][data-weather="cloudy"]{background:linear-gradient(135deg,#1a2333 0%,#2b374b 60%,#3a485e 100%)}
+.night.lifeCard[data-sky="night"][data-weather="rain"]{background:linear-gradient(135deg,#111b29 0%,#1d2e42 60%,#283e57 100%)}
+.night.lifeCard[data-sky="night"][data-weather="snow"]{background:linear-gradient(135deg,#1d2b44 0%,#2f4363 60%,#465e82 100%)}
+.night.lifeCard[data-weather="rain"]::after,.night.lifeCard[data-weather="snow"]::after,.night.lifeCard[data-weather="cloudy"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.38}
+.night.lifeCard[data-weather="rain"]::after{background-image:repeating-linear-gradient(108deg,transparent 0 14px,rgba(255,255,255,.35) 14px 15.5px,transparent 15.5px 32px);animation:lifeRain .75s linear infinite}
+.night.lifeCard[data-weather="snow"]::after{background-image:radial-gradient(2px 2px at 18px 20px,#fff,transparent),radial-gradient(2.5px 2.5px at 56px 46px,#fff,transparent),radial-gradient(2px 2px at 94px 16px,#fff,transparent),radial-gradient(3px 3px at 132px 60px,#fff,transparent);background-size:150px 80px;opacity:.55;animation:lifeSnow 5s linear infinite}
+.night.lifeCard[data-weather="cloudy"]::after{background:radial-gradient(circle at 75% 22%,rgba(255,255,255,.28),transparent 42%),radial-gradient(circle at 28% 18%,rgba(255,255,255,.2),transparent 38%);opacity:.55}
+@keyframes lifeRain{from{background-position:0 0}to{background-position:-18px 42px}}
+@keyframes lifeSnow{from{background-position:0 0}to{background-position:14px 80px}}
