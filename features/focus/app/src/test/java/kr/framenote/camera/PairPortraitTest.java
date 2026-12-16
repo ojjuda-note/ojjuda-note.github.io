@@ -2488,6 +2488,34 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void lateralFingerGapKeepsOnlyFullySupportedRaisedWrists()throws Exception{
+        for(boolean leftGap:new boolean[]{true,false}){
+            // The nearest mesh cell blends a column of background two
+            // native pixels away, although all nine wrist pixels are solid.
+            clasp();
+            int gap=leftGap?127:128;
+            for(int y=22;y<30;y++)mask.setPixel(gap,y,Color.TRANSPARENT);
+            for(boolean missing:new boolean[]{false,true}){
+                if(missing)mask.setPixel(leftGap?124:131,24,Color.TRANSPARENT);
+                calls=0;
+                Proportions pair=plan(crop->{
+                    boolean left=calls==0;
+                    float[][] p=raised(crop);
+                    if(left==leftGap)p[left?10:9][1]=((left?.49215f:.50785f)*256-(left?0:102))/154;
+                    else p[left?10:9][1]=((left?.49f:.51f)*256-(left?0:102))/154;
+                    return p;
+                });
+                assertEquals(2,calls);
+                if(missing)assertNull(pair);
+                else{
+                    assertNotNull(pair);
+                    assertEquals(0,shift(pair,.5f,.10f),0);
+                    assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+                }
+            }
+        }
+    }
+
     @Test public void raisedWristUsesSolidNativeSupportAtASoftGridEdge()throws Exception{
         // y=.10 is inside row 25. On the 128 grid the rounded sample
         // blends rows 26 and 27, where the finger opening already starts.

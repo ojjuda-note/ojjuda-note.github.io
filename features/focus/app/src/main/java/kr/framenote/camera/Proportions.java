@@ -573,17 +573,23 @@ final class Proportions {
         }
     }
 
-    // The rounded mesh sample can straddle the first row of a finger gap
+    // The rounded mesh sample can straddle the edge of a finger gap
     // even though the measured wrist is fully inside the clasp. Keep the
     // face-connected mesh requirement and verify the original neighborhood
     // only for an overhead wrist, never for joints in the editable band.
     private static boolean supportedRaisedWrist(int[] alpha,Bitmap mask,float x,float y){
         int cell=index(x,y);
-        if(alpha[cell]<105||cell<GRID||alpha[cell-GRID]<185
-                ||mask.getWidth()!=2*GRID||mask.getHeight()!=2*GRID)return false;
+        if(alpha[cell]<105||mask.getWidth()!=2*GRID||mask.getHeight()!=2*GRID)return false;
         int col=(int)(x*mask.getWidth()),row=(int)(y*mask.getHeight());
-        if(col<1||col+1>=mask.getWidth()||row<1||row+1>=mask.getHeight()
-                ||row+1!=2*(cell/GRID))return false;
+        if(col<1||col+1>=mask.getWidth()||row<1||row+1>=mask.getHeight())return false;
+        // The 2x2 downsample can reach outside the native 3x3 on the
+        // bottom or either side. Require a solid cell towards the wrist
+        // on the same axis as the rounding error.
+        int gx=cell%GRID,gy=cell/GRID;
+        boolean supported=row+1==2*gy&&gy>0&&alpha[cell-GRID]>=185;
+        if(col+1==2*gx&&gx>0)supported|=alpha[cell-1]>=185;
+        if(col==2*gx+2&&gx+1<GRID)supported|=alpha[cell+1]>=185;
+        if(!supported)return false;
         for(int j=row-1;j<=row+1;j++)for(int i=col-1;i<=col+1;i++)
             if((mask.getPixel(i,j)>>>24)<185)return false;
         return true;
