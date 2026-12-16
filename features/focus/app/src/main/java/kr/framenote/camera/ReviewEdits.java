@@ -639,7 +639,30 @@ final class ReviewEdits {
         }
     }
 
-    private Bitmap sourcePreview(Bitmap upright,long available)throws IOException{
+    // Some decoders reject a valid JPEG subset or return transparent
+    // pixels. For a small SDR pair, keep one sensor bitmap and borrow only
+    // bounded crops from it instead of rotating and editing the entire photo.
+    private Bitmap sensorPreview(Bitmap upright,RegionPlan plan,byte[] data,long available){
+        long pixels=(long)pairWidth*pairHeight;
+        // Retain the existing region budget check. Also account for the
+        // sensor, JPEG buffers, output, two-read workspace and filter strips.
+        if(geometry.body!=null||pixels>4_000_000L
+                ||available<=pixels*4+2L*data.length+(14L<<20))return null;
+        BitmapFactory.Options options=new BitmapFactory.Options();
+        options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+        Bitmap sensor=BitmapFactory.decodeByteArray(data,0,data.length,options);
+        if(sensor==null)return null;
+        try{
+            boolean swap=direction>=5;
+            if(sensor.getWidth()!=(swap?pairHeight:pairWidth)||sensor.getHeight()!=(swap?pairWidth:pairHeight)
+                    ||sensor.getConfig()!=Bitmap.Config.ARGB_8888||sensor.hasAlpha()
+                    ||sensor.getColorSpace()==null||!sensor.getColorSpace().isSrgb()
+                    ||android.os.Build.VERSION.SDK_INT>=34&&sensor.hasGainmap())return null;
+            return regionPreview(upright,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()),plan);
+        }finally{sensor.recycle();}
+    }
+
+    Bitmap sourcePreview(Bitmap upright,long available)throws IOException{
         int w=upright.getWidth(),h=upright.getHeight();
         RegionPlan plan=regionPlan(w,h,available);
         boolean full=needsNativePreview(w,h,available);
@@ -651,6 +674,7 @@ final class ReviewEdits {
         if(plan!=null){
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;
+            if(!full)return sensorPreview(upright,plan,data,available);
         }
         return full?nativePreview(upright,data):null;
     }

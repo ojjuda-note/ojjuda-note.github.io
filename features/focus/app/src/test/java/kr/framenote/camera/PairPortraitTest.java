@@ -273,6 +273,14 @@ public class PairPortraitTest {
                 }
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
+                // Exercise automatic selection without the full native preview
+                // budget. A rejected region decoder must not erase the edits.
+                if(layout.complexionOnly()||layout==Layout.JOINED||layout==Layout.BROAD_SHARED){
+                    Bitmap limited=edits.sourcePreview(original,32L<<20);
+                    assertNotNull("bounded preview "+tag,limited);
+                    try{assertTrue(limited.sameAs(patch));}finally{limited.recycle();}
+                    assertNull(edits.sourcePreview(original,8L<<20));
+                }
                 if(shared){
                     assertTrue(middle>0);
                     Bitmap lightOnly=source.copy(Bitmap.Config.ARGB_8888,true);
