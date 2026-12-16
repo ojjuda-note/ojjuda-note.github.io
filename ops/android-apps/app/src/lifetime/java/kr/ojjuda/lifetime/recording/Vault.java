@@ -47,7 +47,7 @@ final class Vault {
         if (!ks.containsAlias(ALIAS)) {
             KeyGenerator kg = KeyGenerator.getInstance("AES","AndroidKeyStore");
             kg.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
-                    .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build());
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
             kg.generateKey();
         }
         SecretKey master = (SecretKey)ks.getKey(ALIAS, null);

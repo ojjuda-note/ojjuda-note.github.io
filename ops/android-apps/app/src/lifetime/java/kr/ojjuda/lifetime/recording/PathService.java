@@ -1,5 +1,7 @@
 package kr.ojjuda.lifetime.recording;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.location.*;
 import android.os.Bundle;
 import android.os.Build;
@@ -20,8 +22,10 @@ public final class PathService extends Recording implements LocationListener {
         else if (locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) provider=LocationManager.GPS_PROVIDER;
         else if (locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) provider=LocationManager.NETWORK_PROVIDER;
         if(provider==null)return false;
+        if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)return false;
         status="현재 위치 확인 중";
-        locations.requestLocationUpdates(provider,12000L,8f,this);
+        try{locations.requestLocationUpdates(provider,12000L,8f,this);}
+        catch(SecurityException denied){return false;}
         return true;
     }
     @Override void setActive(boolean on){active=on;}
