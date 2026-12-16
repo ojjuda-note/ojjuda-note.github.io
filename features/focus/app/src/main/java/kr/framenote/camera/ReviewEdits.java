@@ -198,8 +198,7 @@ final class ReviewEdits {
         return needsSaveGrid(w,h)&&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
     }
 
-    private Bitmap nativePreview(Bitmap upright)throws IOException{
-        byte[] data=jpeg();
+    private Bitmap nativePreview(Bitmap upright,byte[] data){
         BitmapFactory.Options options=new BitmapFactory.Options();
         options.inMutable=true;
         options.inPreferredConfig=Bitmap.Config.ARGB_8888;
@@ -278,8 +277,7 @@ final class ReviewEdits {
     interface RegionSource { Bitmap read(Rect sensor); }
 
     @SuppressWarnings("deprecation")
-    private Bitmap regionPreview(Bitmap upright,RegionPlan plan)throws IOException{
-        byte[] data=jpeg(); // Fail on a replaced record even when decoding just a region.
+    private Bitmap regionPreview(Bitmap upright,RegionPlan plan,byte[] data){
         if(new JpegSource(data).auxiliaryImage)return null;
         BitmapRegionDecoder decoder;
         try{decoder=BitmapRegionDecoder.newInstance(data,0,data.length,false);}
@@ -441,25 +439,29 @@ final class ReviewEdits {
         }
     }
 
+    private Bitmap sourcePreview(Bitmap upright,long available)throws IOException{
+        int w=upright.getWidth(),h=upright.getHeight();
+        RegionPlan plan=regionPlan(w,h,available);
+        boolean full=needsNativePreview(w,h,available);
+        if(plan==null&&!full)return null;
+        // Validate the private record once per action. If the decoder cannot
+        // read a region, reuse this snapshot only until this action returns.
+        byte[] data=jpeg();
+        if(plan!=null){
+            Bitmap result=regionPreview(upright,plan,data);
+            if(result!=null)return result;
+        }
+        return full?nativePreview(upright,data):null;
+    }
+
     Bitmap previewHalf(Bitmap upright){
         Runtime runtime=Runtime.getRuntime();
         long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
-        int w=upright.getWidth(),h=upright.getHeight();
         try{
-            RegionPlan plan=regionPlan(w,h,available);
-            if(plan!=null){
-                Bitmap result=regionPreview(upright,plan);
-                if(result!=null)return result;
-            }
+            Bitmap result=sourcePreview(upright,available);
+            if(result!=null)return result;
         }catch(IOException invalid){throw new IllegalStateException(invalid);}
-        catch(OutOfMemoryError unavailable){available=0;}
-        if(needsNativePreview(w,h,available)){
-            try{
-                Bitmap result=nativePreview(upright);
-                if(result!=null)return result;
-            }catch(IOException invalid){throw new IllegalStateException(invalid);}
-            catch(OutOfMemoryError unavailable){/* Retry on the original preview. */}
-        }
+        catch(OutOfMemoryError unavailable){/* Retry on the original preview. */}
         Portrait[] fills=Portrait.separateFills(faces,upright.getWidth()/(float)upright.getHeight());
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
         if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight,Photo.rotationDegrees(direction));

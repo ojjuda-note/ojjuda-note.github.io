@@ -100,6 +100,20 @@ public class PairPortraitTest {
                 assertEquals(overlap?1:2,reads[0]);
                 assertTrue(preview.sameAs(patch));
                 checkLargeEyeJpeg(source,saved.jpeg,tag);
+                if(tag==1&&overlap){
+                    // A second action must revalidate the cache, even if the
+                    // previous action retried the same bytes at full size.
+                    ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,
+                            new ReviewGeometry(null,null,null,plan.pairReplay));
+                    try{
+                        Bitmap stale=edits.previewHalf(original);
+                        stale.recycle();
+                        fail("reused stale review");
+                    }catch(IllegalStateException replaced){
+                        assertTrue(replaced.getCause() instanceof IOException);
+                        assertEquals("Review replaced",replaced.getCause().getMessage());
+                    }
+                }
                 assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
                 assertFalse(edits.needsRegionPreview(640,1280,0));
                 assertFalse(edits.needsNativePreview(641,1280,Long.MAX_VALUE));
