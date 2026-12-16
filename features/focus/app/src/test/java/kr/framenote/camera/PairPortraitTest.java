@@ -465,6 +465,27 @@ public class PairPortraitTest {
                         assertEquals(0,remaining[0]);
                     }
                 }
+                if(overlap){
+                    // Two partial reads keep the shared eye mask intact
+                    // without fitting a second full sensor crop in RAM.
+                    int[] pieces={0};
+                    Bitmap small=edits.regionPreview(original,r->{
+                        assertTrue(r.width()*r.height()<10000);
+                        pieces[0]++;
+                        return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+                    },6L<<20);
+                    assertNotNull("6 MiB eye replay "+tag,small);
+                    try{
+                        assertEquals(2,pieces[0]);
+                        assertTrue(patch.sameAs(small));
+                    }finally{small.recycle();}
+                    if(tag==1){
+                        pieces[0]=0;
+                        assertNull(edits.regionPreview(original,r->++pieces[0]==2?null:
+                                Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),6L<<20));
+                        assertEquals(2,pieces[0]);
+                    }
+                }
                 // Exercise automatic selection without the full native preview
                 // budget. A rejected region decoder must not erase the edits.
                 if(layout.complexionOnly()||layout==Layout.JOINED||layout==Layout.BROAD_SHARED){

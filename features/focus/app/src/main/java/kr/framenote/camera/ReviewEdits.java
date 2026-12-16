@@ -320,8 +320,18 @@ final class ReviewEdits {
             // recycling the decoded sensor region. Two ARGB buffers cover
             // either phase. Keep the fixed reserve for strips and masks.
             int edge=subsampled?512:768;
-            if(!tile.finish||r.width()>edge||r.height()>edge
-                    ||available<=fixed+8L*r.width()*r.height())return null;
+            if(!tile.finish||r.width()>edge||r.height()>edge)return null;
+            long pixels=(long)r.width()*r.height();
+            if(available<=fixed+8L*pixels){
+                // At >=2x reduction, one half-read also covers the later
+                // reference array. Assemble the whole filter support before
+                // evaluating either face, including taps across the seam.
+                if(!subsampled)return null;
+                int rows=(r.height()+1)/2;
+                long part=(long)rows*r.width();
+                if(available<=fixed+4L*(pixels+part))return null;
+                tile.splitRead=true;
+            }
         }
         plan.compact=true;
         return plan;
@@ -399,6 +409,7 @@ final class ReviewEdits {
         final Rect crop;
         final int from,to;
         final boolean finish;
+        boolean splitRead;
         FaceTile(Rect patch,int from,int to,boolean finish){
             this.from=from;this.to=to;this.finish=finish;
             // Adjacent tiles share the interpolation and denoiser taps.
@@ -546,6 +557,7 @@ final class ReviewEdits {
             for(FaceTile tile:plan.tiles){
                 RegionSamples samples=new RegionSamples(tile.crop,x,y,tile.crop.left,tile.crop.right,tile.from,tile.to);
                 samples.replace=plan.bands;
+                if(tile.splitRead)samples.readRows=(tile.crop.height()+1)/2;
                 if(!paintRegion(out,source,samples,plan.lights,tile.finish?new Matrix(plan.scale):null))return null;
             }
             complete=true;
@@ -593,7 +605,7 @@ final class ReviewEdits {
         try{
             Canvas canvas=new Canvas(tile);
             Matrix sensorMap=ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight);
-            int step=READ_PIXELS/patch.width();
+            int step=Math.min(samples.readRows,READ_PIXELS/patch.width());
             if(step<=0)return false;
             for(int top=patch.top;top<patch.bottom;top+=step){
                 Rect part=new Rect(patch.left,top,patch.right,Math.min(top+step,patch.bottom));
@@ -642,6 +654,7 @@ final class ReviewEdits {
         private final int left,right,top,bottom;
         private int[] before,strip;
         private boolean replace;
+        private int readRows=Integer.MAX_VALUE;
 
         RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y){
             this(patch,x,y,patch.left,patch.right);
