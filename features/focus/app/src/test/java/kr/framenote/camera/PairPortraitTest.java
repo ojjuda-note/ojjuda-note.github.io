@@ -820,6 +820,36 @@ public class PairPortraitTest {
         checkBodyReview(true,7,3024,4032,false,.098f);
     }
 
+    @Test public void largeFillOddGalleryReopensWithoutLightingTheClasp()throws Exception{
+        checkBodyReview(true,1,2560,3413,false,.112f);
+    }
+
+    private static void checkBroadGallery(byte[] control,byte[] saved)throws Exception{
+        Bitmap before=AiPhotoFiles.preview(control);
+        Bitmap after=AiPhotoFiles.preview(saved);
+        try{
+            int w=before.getWidth(),h=before.getHeight();
+            assertEquals(w,after.getWidth());
+            assertEquals(h,after.getHeight());
+            int[] a=new int[w],b=new int[w],counts=new int[8];
+            for(int y=0;y<h;y++){
+                before.getPixels(a,0,w,0,y,w,1);
+                after.getPixels(b,0,w,0,y,w,1);
+                int row=y*1280/h;
+                for(int x=0;x<w;x++)if(a[x]!=b[x]){
+                    int col=x*960/w;
+                    if(col>=435&&col<525&&row>=100&&row<170)fail("JPEG clasp changed");
+                    int side=x<w/2?0:1;
+                    if(row>=105&&row<150)counts[side]++;
+                    if(row>=190&&row<240)counts[2+side]++;
+                    if(row>=292&&row<330)counts[4+side]++;
+                    if(row>=410&&row<760)counts[6+side]++;
+                }
+            }
+            for(int count:counts)assertTrue(Arrays.toString(counts),count>0);
+        }finally{before.recycle();after.recycle();}
+    }
+
     private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
@@ -878,8 +908,9 @@ public class PairPortraitTest {
         if(radius>.09f)assertTrue("bounded face strips",reads[0]>10&&reads[0]<=14);
         else assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
         if(tag==1){
+            int failAt=radius>.09f?reads[0]:2;
             int[] attempts={0};
-            assertNull(edits.regionPreview(original,r->++attempts[0]==2?null:
+            assertNull(edits.regionPreview(original,r->++attempts[0]==failAt?null:
                     Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height())));
             Bitmap clean=edits.preview();
             try{assertTrue(original.sameAs(clean));}finally{clean.recycle();}
@@ -903,10 +934,13 @@ public class PairPortraitTest {
                 reference=Photo.reviewBitmap(clean,Photo.rotationDegrees(tag),Photo.isReflected(tag));
             }finally{clean.recycle();}
         }
+        byte[] recompressed=radius>.09f&&!tone?new JpegSource(encode(sensor)).oriented(tag):null;
         sensor.recycle();
-        Bitmap stored=edits.halfCopy(jpeg,new JpegSource(jpeg)).review;
+        NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));
+        Bitmap stored=saved.review;
         Bitmap projected=original.copy(Bitmap.Config.ARGB_8888,true);
         try{
+            if(recompressed!=null)checkBroadGallery(recompressed,saved.jpeg);
             assertFalse(body.applyReview(projected,.5f,width,height,new Rect[]{new Rect(0,0,width,height)}));
             assertTrue(original.sameAs(projected));
             assertTrue(body.applyReview(projected,.5f,width,height));
