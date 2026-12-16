@@ -397,10 +397,14 @@ final class PairPortrait {
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
-        Guide.Pose left=measure(a,0,end,null,true);
+        // Hide the opposite descending sleeve, but keep the complete
+        // contact row on both crops, including a fractional mask cell.
+        int seam=Math.round(center*width);
+        int until=(int)(first*(double)image.getHeight()/h);
+        Guide.Pose left=measure(a,0,end,null,new Rect(seam,0,end,until));
         float[] l=lowHand(left,center,margin,1,first,last);
         if(l==null)return null;
-        Guide.Pose right=measure(b,start,width,null,true);
+        Guide.Pose right=measure(b,start,width,null,new Rect(start,0,seam,until));
         float[] r=lowHand(right,center,margin,-1,first,last);
         if(r==null||distance(l,r,width/(float)image.getHeight())>handScale||!onForeground(l,r))return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
@@ -525,21 +529,25 @@ final class PairPortrait {
         return wrist;
     }
 
-    private Guide.Pose readPose(int start,int end,int bottom,Clasp clasp,int maskFrom)throws Exception{
+    private Guide.Pose readPose(int start,int end,int bottom,Clasp clasp,int maskFrom,Rect lowMask)throws Exception{
         int top=clasp==null?0:clasp.top;
         int height=bottom-top;
-        boolean maskPartner=clasp!=null&&maskFrom>0;
+        boolean maskPartner=clasp!=null||lowMask!=null;
         Bitmap crop=!maskPartner?Bitmap.createBitmap(image,start,top,end-start,height)
                 :Bitmap.createBitmap(end-start,height,Bitmap.Config.ARGB_8888);
         Guide.Pose local;
         try{
             if(maskPartner){
-                // Only the detector sees this mask. Keep the hand join above
-                // the shoulders, exclude the other torso without rescaling our side.
+                // Only the detector sees this mask. Keep the shared hands
+                // and exclude the opposite sleeve without rescaling our side.
                 Canvas canvas=new Canvas(crop);
                 canvas.drawBitmap(image,new Rect(start,top,end,bottom),new Rect(0,0,end-start,height),null);
-                int split=Math.round(clasp.center*image.getWidth())-start;
-                canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,height);
+                if(lowMask!=null){
+                    canvas.clipRect(lowMask.left-start,0,lowMask.right-start,lowMask.bottom);
+                }else{
+                    int split=Math.round(clasp.center*image.getWidth())-start;
+                    canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,height);
+                }
                 canvas.drawColor(Color.BLACK);
             }
             local=new Guide.Pose(joints.read(crop));
@@ -598,7 +606,7 @@ final class PairPortrait {
     }
 
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp)throws Exception{
-        return measure(box,start,end,clasp,false);
+        return measure(box,start,end,clasp,null);
     }
 
     // Keep the shared hand strip, including soft edges below the face top.
@@ -622,20 +630,20 @@ final class PairPortrait {
         return Math.min(shoulderRow,partnerStart(box,clasp));
     }
 
-    private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
+    private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,Rect lowMask)throws Exception{
         // A retry can mix original and remeasured joints. Validate the
         // final arm paths before spending an inference on the partner.
-        Guide.Pose pose=measurePose(box,start,end,clasp,strict);
+        Guide.Pose pose=measurePose(box,start,end,clasp,lowMask);
         if(pose==null||!distinctArms(pose))return null;
         // The raised arm has its own connectivity check in raisedHand.
         boolean outerFirst=start==0?pose.p[5][1]<pose.p[6][1]:pose.p[5][1]>pose.p[6][1];
         return visibleArms(pose,clasp==null||outerFirst,clasp==null||!outerFirst)?pose:null;
     }
 
-    private Guide.Pose measurePose(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
+    private Guide.Pose measurePose(RectF box,int start,int end,Clasp clasp,Rect lowMask)throws Exception{
         int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,
-                clasp==null?0:partnerStart(box,clasp));
+                clasp==null?0:partnerStart(box,clasp),lowMask);
         if(p==null||!distinctArms(p))return null;
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;
@@ -656,7 +664,7 @@ final class PairPortrait {
         float span=distance(points[5],points[6],aspect);
         if(span<.045f||!alignedTorso(p,box,aspect,span))return null;
         // Overlapping low crops have no isolated retry. Never infer a missing hand.
-        if(strict)return weak<0&&armsWithin(p,aspect,ARM_LIMIT*span)?p:null;
+        if(lowMask!=null)return weak<0&&armsWithin(p,aspect,ARM_LIMIT*span)?p:null;
         if(!armsWithin(p,aspect,ARM_LIMIT*span)){
             // A rotated torso can shorten the projected shoulder span. Only
             // retry with reliable landmarks and visible arm paths. A clear
@@ -774,7 +782,7 @@ final class PairPortrait {
         int maskFrom=retryMaskStart(p,box,clasp);
         Guide.Pose first=null;
         for(int bottom:new int[]{large,small}){
-            Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom);
+            Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom,null);
             if(check==null)return null;
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
@@ -920,7 +928,7 @@ final class PairPortrait {
         }
         if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int maskFrom=retryMaskStart(p,box,clasp);
-        Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom);
+        Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom,null);
         return check!=null&&consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,narrow)?check:null;
     }
 

@@ -2085,6 +2085,31 @@ public class PairPortraitTest {
         return p;
     }
 
+    @Test public void lowClaspHidesOppositeSleeveButRetainsBothHands()throws Exception{
+        lowClasp();
+        image.setPixel(112,140,Color.RED);
+        image.setPixel(144,140,Color.BLUE);
+        image.setPixel(125,158,Color.YELLOW);
+        image.setPixel(131,158,Color.GREEN);
+        Proportions pair=plan(crop->{
+            boolean left=calls==0;
+            int offset=left?0:102;
+            assertEquals(Color.YELLOW,crop.getPixel(125-offset,158));
+            assertEquals(Color.GREEN,crop.getPixel(131-offset,158));
+            assertEquals(left?Color.RED:Color.BLUE,crop.getPixel((left?112:144)-offset,140));
+            float[][] p=lowered(crop);
+            if(crop.getPixel((left?144:112)-offset,140)!=Color.BLACK)
+                p[left?8:7][1]=((left?144:112)-offset)/154f;
+            return p;
+        });
+        assertNotNull(pair);
+        assertEquals(2,calls);
+        assertEquals(Color.RED,image.getPixel(112,140));
+        assertEquals(Color.BLUE,image.getPixel(144,140));
+        assertEquals(0,shift(pair,.5f,158/256f),0);
+        assertTrue(shift(pair,.28f,.39f)>0&&shift(pair,.78f,.39f)>0);
+    }
+
     @Test public void lowClaspFreezesBothForearmsAndAllRowsBelowElbows()throws Exception{
         lowClasp();
         Proportions edit=plan(this::lowered);
