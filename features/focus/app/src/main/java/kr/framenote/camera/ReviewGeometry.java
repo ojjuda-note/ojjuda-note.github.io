@@ -68,7 +68,7 @@ final class ReviewGeometry {
     private void finish(Bitmap upright,Portrait[] faces,float[] gains,int pairWidth,int pairHeight,PointF origin){
         for(int i=0;i<faces.length;i++)faces[i].fillShadows(upright,gains[i],framing);
         if(body!=null)body.applyReview(upright,.5f,pairWidth,pairHeight);
-        if(finishPair!=null)finishPair.applyHalf(upright,origin);
+        if(finishPair!=null)finishPair.applyReview(upright,origin,pairWidth,pairHeight);
     }
     Bitmap preview(Bitmap toned,boolean sourceWasReflected,Portrait[] faces,float[] gains){
         return preview(toned,sourceWasReflected,faces,gains,0,0);

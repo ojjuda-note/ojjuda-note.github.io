@@ -358,11 +358,34 @@ final class NaturalFaceFinish {
             applyHalf(image,scale,origin,null);
         }
 
+        void applyReview(Bitmap image,PointF origin,int fullWidth,int fullHeight){
+            if(fullWidth<=image.getWidth()||fullHeight<=image.getHeight()
+                    ||!RectF.intersects(faces[0].bounds,faces[1].bounds)){
+                applyHalf(image,origin);
+                return;
+            }
+            Matrix scale=new Matrix();
+            scale.setScale(image.getWidth()/(float)width,image.getHeight()/(float)height);
+            PointF nativeOrigin=new PointF(origin.x==0?0:fullWidth,origin.y==0?0:fullHeight);
+            applyHalf(image,scale,nativeOrigin,null,fullWidth,fullHeight);
+        }
+
         void applyHalf(Bitmap image,Matrix scale,PointF origin,Rect frame){
+            applyHalf(image,scale,origin,frame,0,0);
+        }
+
+        private void applyHalf(Bitmap image,Matrix scale,PointF origin,Rect frame,int fullWidth,int fullHeight){
             Features[] mapped={faces[0].map(scale),faces[1].map(scale)};
             RectF[] boxes={mapped[0].bounds,mapped[1].bounds};
             for(int i=0;i<2;i++)if(passes[i]!=0){
-                PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.forJpeg(boxes,i,origin);
+                PortraitComplexion.Overlap overlap;
+                if(fullWidth>0){
+                    RectF partner=faces[1-i].bounds;
+                    float x=fullWidth/(float)width,y=fullHeight/(float)height;
+                    RectF nativeBox=new RectF(partner.left*x,partner.top*y,partner.right*x,partner.bottom*y);
+                    overlap=PortraitComplexion.Overlap.forReducedPair(boxes,i,origin,nativeBox,
+                            image.getWidth()/(float)fullWidth,image.getHeight()/(float)fullHeight);
+                }else overlap=PortraitComplexion.Overlap.forJpeg(boxes,i,origin);
                 paintFace(image,mapped[i],AUTO,overlap,.5f,passes[i],frame);
             }
         }

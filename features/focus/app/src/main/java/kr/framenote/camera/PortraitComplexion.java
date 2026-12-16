@@ -92,10 +92,18 @@ final class PortraitComplexion {
         static Overlap forJpeg(RectF[] boxes,int index,PointF origin,RectF original,Matrix upright){
             Overlap measured=between(boxes,index,original,upright);
             if(measured==null||measured.neighbors.length==0)return measured;
-            return new Overlap(measured,origin);
+            return new Overlap(measured,origin,null,1,1);
         }
 
-        private Overlap(Overlap measured,PointF origin){
+        // Round in sensor pixels before projecting the protected blocks.
+        // Sample selection still uses the unexpanded review rectangles.
+        static Overlap forReducedPair(RectF[] boxes,int index,PointF sensorOrigin,
+                                      RectF sensorPartner,float sx,float sy){
+            Overlap measured=between(boxes,index);
+            return measured==null?null:new Overlap(measured,sensorOrigin,sensorPartner,sx,sy);
+        }
+
+        private Overlap(Overlap measured,PointF origin,RectF sensorPartner,float sx,float sy){
             // Preserve the inverse clip for tilted crops. Only expand the
             // partner's exclusion on output, never the cheek sampling mask.
             sampleGuard=measured;
@@ -107,9 +115,13 @@ final class PortraitComplexion {
             float x=origin==null?0:origin.x,y=origin==null?0:origin.y;
             neighbors=new RectF[measured.neighbors.length];
             for(int i=0;i<neighbors.length;i++){
-                RectF b=measured.neighbors[i];
+                RectF b=sensorPartner==null?measured.neighbors[i]:sensorPartner;
                 neighbors[i]=new RectF(x+(float)Math.floor((b.left-x)/8)*8,y+(float)Math.floor((b.top-y)/8)*8,
                         x+(float)Math.ceil((b.right-x)/8)*8,y+(float)Math.ceil((b.bottom-y)/8)*8);
+                if(sensorPartner!=null){
+                    RectF n=neighbors[i];
+                    n.set(n.left*sx,n.top*sy,n.right*sx,n.bottom*sy);
+                }
             }
         }
 

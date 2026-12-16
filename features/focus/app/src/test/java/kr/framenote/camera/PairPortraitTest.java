@@ -568,6 +568,52 @@ public class PairPortraitTest {
         return points;
     }
 
+    @Test public void reducedGuardTracksNativeJpegBlocks(){
+        Bitmap original=stripeChart();
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(192,192);
+        pair.passes[0]=1;
+        pair.faces[0]=new NaturalFaceFinish.Features(new RectF(6,16,92,112),null,
+                ring(66,56,9,5),null,null,null,null,null,0,0,0);
+        ReviewGeometry geometry=new ReviewGeometry(null,null,null,pair);
+        int changed=0;
+        try{
+            for(int start:new int[]{73,77}){
+                pair.faces[1]=new NaturalFaceFinish.Features(new RectF(start,16,160,112),null,
+                        null,null,null,null,null,null,0,0,0);
+                Bitmap out=geometry.preview(original,false,new Portrait[0],new float[0],384,384,0);
+                try{
+                    int boundary=start/4*4;
+                    for(int y=40;y<72;y++)for(int x=45;x<92;x++){
+                        if(x>=boundary)assertEquals(original.getPixel(x,y),out.getPixel(x,y));
+                        else if(x>=64&&original.getPixel(x,y)!=out.getPixel(x,y))changed+=start==73?-1:1;
+                    }
+                }finally{out.recycle();}
+            }
+            assertTrue("different source blocks "+changed,changed>0);
+        }finally{original.recycle();}
+    }
+
+    @Test public void fractionalReviewProtectsTheSameSensorBlocksInAllDirections(){
+        int w=1283,h=2565;
+        float sx=640f/w,sy=1280f/h;
+        RectF[] nativeBoxes={new RectF(144,121,604,716),new RectF(485,464,890,912)};
+        RectF[] reduced=new RectF[2];
+        for(int i=0;i<2;i++){
+            RectF r=nativeBoxes[i];
+            reduced[i]=new RectF(r.left*sx,r.top*sy,r.right*sx,r.bottom*sy);
+        }
+        for(int tag=1;tag<=8;tag++){
+            PointF origin=ReviewGeometry.sensorOrigin(Photo.rotationDegrees(tag),Photo.isReflected(tag),w,h);
+            for(int i=0;i<2;i++){
+                PortraitComplexion.Overlap saved=PortraitComplexion.Overlap.forJpeg(nativeBoxes,i,origin);
+                PortraitComplexion.Overlap preview=PortraitComplexion.Overlap.forReducedPair(
+                        reduced,i,origin,nativeBoxes[1-i],sx,sy);
+                for(int y=222;y<370;y++)for(int x=228;x<315;x++)
+                    assertEquals(saved.weight((x+.5f)/sx,(y+.5f)/sy)==0,preview.weight(x+.5f,y+.5f)==0);
+            }
+        }
+    }
+
     private static Bitmap stripeChart(){
         Bitmap image=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
         for(int y=0;y<192;y++)for(int x=0;x<192;x++){
