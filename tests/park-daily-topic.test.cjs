@@ -115,3 +115,98 @@ test('an inactive embedded Park tab waits until it becomes visible to request ne
   assert.equal(requests.length, 2);
   assert.equal(source.hidden, true);
 });
+
+async function startText(t, record = article) {
+  const state = await setup(t, record);
+  const { w, get } = state;
+  w.identityEpoch = 1;
+  w.busy = w.draftLoading = w.cardPhotoPreparing = false;
+  w.cardPhotoBlob = null;
+  w.closeComposer = () => {
+    w.composerRun++;
+    get('composer-backdrop').hidden = true;
+  };
+  w.confirm = () => true;
+  get('park-topic-write').click();
+  await tick();
+  const input = get('compose-text');
+  input.value = '저녁에 공원을 걷고 싶어요.';
+  input.setSelectionRange(2, 5);
+  input.dispatchEvent(new w.Event('input'));
+  return { ...state, input, body:input.value };
+}
+
+for (const record of [article, null]) test('topic pause restores text and selection once, ' + (record ? 'news' : 'offline'), async t => {
+  const { w, get, input, body, requests, question } = await startText(t, record);
+  const original = question.textContent;
+  get('park-topic-pause').click();
+  await tick();
+  assert.equal(get('composer-backdrop').hidden,true);
+  assert.equal(get('park-topic-paused').hidden,false);
+  assert.equal(input.value, '');
+  assert.ok(!get('park-topic').textContent.includes(body));
+  assert.equal(w.localStorage.length + w.sessionStorage.length,0);
+  question.textContent = '새 질문인가요?';
+  get('park-topic-resume').click();
+  get('park-topic-resume').click();
+  await tick();
+  assert.equal(w.composerRun,3);
+  assert.equal(get('park-topic-prompt').textContent,original);
+  assert.equal(input.value,body);
+  assert.deepEqual([input.selectionStart,input.selectionEnd],[2,5]);
+  assert.equal(get('park-topic-paused').hidden,true);
+  assert.equal(requests.length,1);
+  w.closeComposer();
+  input.value = '';
+  await tick();
+  get('park-topic-write').click();
+  await tick();
+  assert.equal(input.value,'');
+  assert.equal(get('park-topic-prompt').textContent,question.textContent);
+});
+
+test('cancel, blocked opens, attachments and account changes cannot replace a topic text', async t => {
+  const { w, get, input, body } = await startText(t);
+  const pause = get('park-topic-pause');
+  w.confirm = () => false;
+  pause.click();
+  assert.equal(input.value, body);
+  w.confirm = () => true;
+  w.cardPhotoBlob = {};
+  pause.click();
+  assert.equal(get('composer-backdrop').hidden,false);
+  w.cardPhotoBlob = null;
+  input.dispatchEvent(new w.Event('input'));
+  pause.click();
+  await tick();
+  w.openComposer = async () => {};
+  get('park-topic-resume').click();
+  await tick();
+  assert.equal(get('park-topic-paused').hidden,false);
+  w.identityEpoch++;
+  w.document.dispatchEvent(new w.Event('ojjuda:park-identity-change'));
+  get('park-topic-resume').click();
+  await tick();
+  assert.equal(get('park-topic-paused').hidden,true);
+  assert.equal(input.value,'');
+});
+
+test('deleting paused text is explicit and leaving the page clears it',async t=>{
+  const { w, get } = await startText(t);
+  get('park-topic-pause').click();
+  await tick();
+  w.confirm = () => false;
+  get('park-topic-delete').click();
+  assert.equal(get('park-topic-paused').hidden,false);
+  w.confirm = () => true;
+  get('park-topic-delete').click();
+  assert.equal(get('park-topic-paused').hidden,true);
+  get('park-topic-write').click();
+  await tick();
+  get('compose-text').value='다른 글';
+  get('compose-text').dispatchEvent(new w.Event('input'));
+  get('park-topic-pause').click();
+  assert.equal(get('park-topic-paused').hidden,false);
+  w.dispatchEvent(new w.Event('pagehide'));
+  assert.equal(get('park-topic-paused').hidden,true);
+});
