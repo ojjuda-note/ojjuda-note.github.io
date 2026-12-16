@@ -747,11 +747,16 @@ final class Proportions {
     }
 
     boolean applyReview(Bitmap out,float strength,int width,int height){
+        return applyReview(out,strength,width,height,null);
+    }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height,Rect[] protectedRegions){
         if (!(strength>0)) return false;
         strength=Math.min(1,strength);
         boolean preview=partner!=null&&width>=out.getWidth()&&height>=out.getHeight()
                 &&(width>out.getWidth()||height>out.getHeight())
                 &&Math.abs((double)width*out.getHeight()-(double)height*out.getWidth())<=Math.max(width,height);
+        if(protectedRegions!=null&&!preview)return false;
         if(!preview){width=out.getWidth();height=out.getHeight();}
         int left = GRID, right = 0, top = GRID, bottom = 0;
         for (int i = 0; i < matte.length; i++) if (matte[i] > 0 || partner!=null && partner.matte[i]>0) {
@@ -797,6 +802,16 @@ final class Proportions {
         if(maximum<.4f||!primaryMoves||!partnerMoves)return false;
         if(partner!=null){
             if(preview){
+                // A local face replay skips the warp. Only allow this if the
+                // complete source and destination footprint stays clear of
+                // both patches, including rounding on the projected grid.
+                if(protectedRegions!=null){
+                    Rect active=DetailMeshSampler.activeSource(area.width(),area.height(),cols,rows,vertices);
+                    active.offset(area.left,area.top);
+                    int pad=(int)Math.ceil(maximum*strength+4*Math.max(width/(float)out.getWidth(),height/(float)out.getHeight()));
+                    active.inset(-pad,-pad);
+                    for(Rect region:protectedRegions)if(!region.isEmpty()&&Rect.intersects(active,region))return false;
+                }
                 // Test visibility and both owners at save resolution. Project only
                 // displacement so that pinned vertices remain exactly on the grid.
                 float scaleX=out.getWidth()/(float)width,scaleY=out.getHeight()/(float)height;

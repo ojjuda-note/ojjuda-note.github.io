@@ -13,6 +13,71 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void smallFacesWithPairedBodyKeepBothTorsoEditsAndClasp()throws Exception{
+        clasp();
+        Proportions body=plan(this::raised);
+        assertNotNull(body);
+        int w=960,h=1280;
+        Bitmap raw=Bitmap.createBitmap(h*2,w*2,Bitmap.Config.ARGB_8888);
+        int[] line=new int[h*2];
+        for(int y=0;y<w*2;y++){
+            for(int x=0;x<line.length;x++)line[x]=0xff875d4e+0x010101*((x/5+y/7)%4*10);
+            raw.setPixels(line,0,line.length,0,y,line.length,1);
+        }
+        byte[] jpeg=encode(raw);raw.recycle();
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(w,h);
+        Portrait[] lights=new Portrait[2];
+        for(int i=0;i<2;i++){
+            int x=240+i*480;
+            lights[i]=new Portrait(x/(float)w,218f/h,.018f,.75f,false);
+            pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-11,202,x+11,234),null,
+                    new PointF[]{new PointF(x-5,213)},new PointF[]{new PointF(x+5,213)},
+                    null,null,new PointF(x-5,222),new PointF(x+5,222),0,0,0);
+            pair.passes[i]=3;
+        }
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/small-body");
+        float[] gains={.15f,.19f};
+        ReviewEdits.remember(context,uri,jpeg,7,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));
+        ReviewEdits edits=ReviewEdits.find(context,uri);
+        assertTrue(edits.needsNativePreview(w,h,Long.MAX_VALUE));
+        assertFalse(edits.needsRegionPreview(w,h,Long.MAX_VALUE));
+        assertTrue(edits.needsRegionPreview(w,h,48L<<20));
+        Bitmap sensor=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+        Bitmap original=edits.preview(),control=Photo.reviewBitmap(sensor,270,true);
+        Bitmap preview=edits.previewHalf(original);
+        Bitmap partial=edits.regionPreview(original,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()));
+        sensor.recycle();
+        assertNotNull(partial);
+        Bitmap stored=edits.halfCopy(jpeg,new JpegSource(jpeg)).review;
+        Bitmap projected=original.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            assertFalse(body.applyReview(projected,.5f,w*2,h*2,new Rect[]{new Rect(0,0,w*2,h*2)}));
+            assertTrue(original.sameAs(projected));
+            assertTrue(body.applyReview(projected,.5f,w*2,h*2));
+            int[] counts=new int[4];
+            int[] a=new int[w],b=new int[w],c=new int[w],d=new int[w],e=new int[w],f=new int[w];
+            for(int y=0;y<h;y++){
+                original.getPixels(a,0,w,0,y,w,1);
+                preview.getPixels(b,0,w,0,y,w,1);
+                control.getPixels(c,0,w,0,y,w,1);
+                stored.getPixels(d,0,w,0,y,w,1);
+                partial.getPixels(e,0,w,0,y,w,1);
+                projected.getPixels(f,0,w,0,y,w,1);
+                for(int x=0;x<w;x++){
+                    assertEquals(d[x]-c[x],b[x]-a[x]);
+                    assertEquals(y<300?b[x]:f[x],e[x]);
+                    if(x>=435&&x<525&&y>=100&&y<170)assertEquals(a[x],e[x]);
+                    if(e[x]!=a[x])counts[(x<w/2?0:1)+(y<300?0:2)]++;
+                }
+            }
+            for(int count:counts)assertTrue(Arrays.toString(counts),count>0);
+        }finally{
+            original.recycle();preview.recycle();control.recycle();
+            stored.recycle();partial.recycle();projected.recycle();
+        }
+    }
+
     @Test public void smallFacesAboveNativeBudgetUseTheFullFrameSamplingGrid()throws Exception{
         checkLargePair(false);
     }

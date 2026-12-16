@@ -253,9 +253,10 @@ final class ReviewEdits {
     // Keep full-resolution color when it fits. With a smaller budget use the
     // usual reduced tone as a base, then add only the native local changes.
     boolean needsRegionPreview(int w,int h,long available){
-        if(!smallReview(w,h)||halfNoise!=0||geometry.body!=null||faces.length>2
-                ||available<=entry.length()*2+24L*1024*1024)return false;
-        return (halfMatrix==null&&halfCurve==null)||!needsNativePreview(w,h,available);
+        if(!smallReview(w,h)||halfNoise!=0||faces.length>2)return false;
+        long reserve=(geometry.body==null?24L:36L)*1024*1024;
+        if(available<=entry.length()*2+reserve)return false;
+        return (halfMatrix==null&&halfCurve==null&&geometry.body==null)||!needsNativePreview(w,h,available);
     }
 
     interface RegionSource { Bitmap read(Rect sensor); }
@@ -315,6 +316,7 @@ final class ReviewEdits {
         boolean complete=false;
         try{
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
+            if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,patches))return null;
             for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,lights,new Matrix(scale)))return null;
             complete=true;
             return out;
