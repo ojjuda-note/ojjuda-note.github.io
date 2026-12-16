@@ -476,7 +476,7 @@ final class NaturalFaceFinish {
             return false;
         }
         // A missing or ambiguous partner keeps the existing lighting-only path.
-        for(Features f:measured)if(f==null||!f.hasMeasurements())return false;
+        for(Features f:measured)if(f==null||!f.hasMeasurements()||!usablePose(f))return false;
         StudioEffects.check();
         boolean changed=false;
         for(int i=0;i<2;i++)
@@ -560,15 +560,19 @@ final class NaturalFaceFinish {
         float dx=(x-cheek.x)/size,dy=(y-cheek.y)/size;
         return 1-fade(.045f,.185f,(float)Math.hypot(dx,dy));
     }
+    private static boolean usablePose(Features face){
+        return Math.abs(face.yaw)<=68&&Math.abs(face.pitch)<=53&&Float.isFinite(face.roll);
+    }
+
     static boolean apply(Bitmap image,Features face){return apply(image,face,AUTO);}
     static boolean apply(Bitmap image,Features face,int style){return apply(image,face,style,null,1f);}
     private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,float amount){
         if(image==null||face==null||!image.isMutable()||image.getConfig()!=Bitmap.Config.ARGB_8888)return false;
         RectF b=face.bounds;
         if(!Float.isFinite(b.left)||!Float.isFinite(b.top)||!Float.isFinite(b.right)||!Float.isFinite(b.bottom)
-                ||!Float.isFinite(face.yaw)||!Float.isFinite(face.pitch)||!Float.isFinite(face.roll))return false;
+                ||!usablePose(face))return false;
         float size=Math.min(b.width(),b.height());
-        if(size<24||Math.abs(face.yaw)>68||Math.abs(face.pitch)>53)return false;
+        if(size<24)return false;
         RectF area=new RectF(b);area.inset(-size*.09f,-size*.09f);
         if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
         PointF[] outline=face.outline.length>=12&&valid(face.outline,area)?face.outline:NONE;

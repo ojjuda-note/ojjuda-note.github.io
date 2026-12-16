@@ -34,7 +34,7 @@ public class PairPortraitTest {
         Bitmap first=null;
         try{
             assertTrue(StudioAuto.applyFaceLight(light,boxes,255,0,0,b->Collections.emptyList()));
-            for(int mode=0;mode<5;mode++){
+            for(int mode=0;mode<8;mode++){
                 final int scenario=mode;
                 int[] scans={0};
                 Bitmap output=source.copy(Bitmap.Config.ARGB_8888,true);
@@ -49,6 +49,11 @@ public class PairPortraitTest {
                         local.setTranslate(88.8f-x,-32);
                         local.postScale(440f/224,440f/224);
                         NaturalFaceFinish.Features a=marks.get(0).map(local),z=marks.get(1).map(local);
+                        if(scenario>=5&&scans[0]==2){
+                            // Only one partner is unsafe. Neither should be sharpened.
+                            a=new NaturalFaceFinish.Features(a.bounds,null,a.leftEye,a.rightEye,null,null,
+                                    null,null,scenario==5?69:0,scenario==6?-54:0,scenario==7?Float.NaN:0);
+                        }
                         if(scenario==2)return Collections.singletonList(a);
                         if(scenario==3&&scans[0]==2)throw new IOException("missing second crop");
                         if(scenario==4)return Arrays.asList(a,a,z);
@@ -56,7 +61,7 @@ public class PairPortraitTest {
                     }));
                     assertEquals(2,scans[0]);
                     if(mode>=2){
-                        assertTrue(light.sameAs(output));
+                        assertTrue("lighting only "+mode,light.sameAs(output));
                         continue;
                     }
                     int left=0,right=0;
