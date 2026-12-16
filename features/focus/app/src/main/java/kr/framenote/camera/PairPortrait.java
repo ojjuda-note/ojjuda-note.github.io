@@ -33,7 +33,6 @@ final class PairPortrait {
     // The left crop is always measured first. Keep its original reading
     // and at most two confirmations until the other crop is checked.
     private final List<Guide.Pose> leftReadings=new ArrayList<>(3);
-    private final List<Guide.Pose> rightReadings=new ArrayList<>(3);
     private final int[] guardedWrist={-1,-1};
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
@@ -179,9 +178,10 @@ final class PairPortrait {
     // A clasp above the heads can connect two otherwise separate figures. Let the
     // detector see across the join, but pin that entire band in both saved mattes.
     private static final class Clasp {
-        final float center,margin;
+        final float center,margin,handScale;
         final int top,bottom;
-        Clasp(float center,float margin,int top,int bottom){
+        Clasp(float center,float margin,float handScale,int top,int bottom){
+            this.handScale=handScale;
             this.center=center;
             this.margin=margin;
             this.top=top;
@@ -191,7 +191,7 @@ final class PairPortrait {
 
     // Trim only substantial empty margins for pose inference. Include the
     // overlapping hand strip on both sides, even at soft mask edges.
-    private Clasp claspCrop(RectF face,int start,int end,float center,float margin){
+    private Clasp claspCrop(RectF face,int start,int end,float center,float margin,float handScale){
         int width=image.getWidth(),height=image.getHeight();
         int from=(int)Math.floor(start*(double)w/width);
         int to=(int)Math.ceil(end*(double)w/width);
@@ -205,8 +205,8 @@ final class PairPortrait {
         if(height-bottom<2*padding)bottom=height;
         // The model pads to a square. A wider crop cannot gain resolution
         // from further vertical trimming.
-        if(bottom-top<=end-start)return new Clasp(center,margin,0,height);
-        return new Clasp(center,margin,top,bottom);
+        if(bottom-top<=end-start)return new Clasp(center,margin,handScale,0,height);
+        return new Clasp(center,margin,handScale,top,bottom);
     }
 
     private boolean emptyRow(int row,int from,int to){
@@ -304,25 +304,13 @@ final class PairPortrait {
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
-        Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin));
+        float handScale=Math.min(a.height(),b.height());
+        Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin,handScale));
         if(left==null)return null;
         // A rejected arm cannot be rescued by another pose inference.
         if(raisedHand(left,a,center,margin,1)==null)return null;
-        Guide.Pose right=measure(b,start,width,claspCrop(b,start,width,center,margin));
-        if(right==null)return null;
-        float aspect=width/(float)image.getHeight();
-        if(raisedHand(right,b,center,margin,-1)==null)return null;
-        float handScale=Math.min(a.height(),b.height());
-        // All readings passed the individual arm checks. Opposite drift
-        // can still break a clasp only when both retry crops are compared.
-        // readPose already excluded every shared elbow or wrist.
-        for(Guide.Pose first:leftReadings){
-            float[] u=first.p[first.p[5][1]>first.p[6][1]?9:10];
-            for(Guide.Pose second:rightReadings){
-                float[] v=second.p[second.p[5][1]<second.p[6][1]?9:10];
-                if(distance(u,v,aspect)>handScale||!connected(u,v,handScale,0,w))return null;
-            }
-        }
+        Guide.Pose right=measure(b,start,width,claspCrop(b,start,width,center,margin,handScale));
+        if(right==null||raisedHand(right,b,center,margin,-1)==null)return null;
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
@@ -565,13 +553,20 @@ final class PairPortrait {
         }
         Guide.Pose pose=new Guide.Pose(points);
         if(clasp!=null){
-            (start==0?leftReadings:rightReadings).add(pose);
-            if(start!=0)for(Guide.Pose left:leftReadings){
+            if(start==0)leftReadings.add(pose);
+            else for(Guide.Pose left:leftReadings){
                 // Elbows and wrists share the overhead strip. Check every
                 // label pairing, including when a retry alone borrows a joint.
                 for(int j=7;j<=10;j++)if(left.has(j)){
                     for(int k=7;k<=10;k++)if(pose.has(k)&&!distinct(left.p[j],points[k]))return null;
                 }
+                // A retry may restore an outside arm, never the clasp.
+                // Check every left/right combination as soon as it exists,
+                // before spending another inference on an unrelated joint.
+                float[] u=left.p[left.p[5][1]>left.p[6][1]?9:10];
+                float[] v=points[points[5][1]<points[6][1]?9:10];
+                if(distance(u,v,image.getWidth()/(float)image.getHeight())>clasp.handScale
+                        ||!connected(u,v,clasp.handScale,0,w))return null;
             }
         }
         return pose;
@@ -913,7 +908,7 @@ final class PairPortrait {
             // hand strip and partner mask. Only one retry is allowed.
             if(available<image.getHeight()&&(p.p[9][2]<MIN_SCORE||p.p[10][2]<MIN_SCORE)){
                 bottom=image.getHeight();
-                clasp=new Clasp(clasp.center,clasp.margin,0,bottom);
+                clasp=new Clasp(clasp.center,clasp.margin,clasp.handScale,0,bottom);
             }
         }
         if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;

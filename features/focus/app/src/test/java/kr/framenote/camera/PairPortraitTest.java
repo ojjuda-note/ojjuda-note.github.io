@@ -4219,6 +4219,28 @@ public class PairPortraitTest {
         });
     }
 
+    @Test public void separatedClaspSkipsUnusableRightArmRetries()throws Exception{
+        clasp();
+        for(boolean missingArm:new boolean[]{false,true}){
+            calls=faceRetries=0;
+            assertNull(plan(crop->{
+                boolean retry=crop.getHeight()!=256;
+                if(retry)faceRetries++;
+                boolean left=!retry&&++calls==1;
+                float[][] p=raised(crop,left);
+                p[left?10:9][1]=left?.43f*256/154:(.57f*256-102)/154;
+                if(!left&&!retry){
+                    if(missingArm)p[8][2]=p[10][2]=.1f;
+                    else p[0][2]=.38f;
+                }
+                if(retry)for(float[] point:p)point[0]*=256f/crop.getHeight();
+                return p;
+            }));
+            assertEquals(2,calls);
+            assertEquals(0,faceRetries);
+        }
+    }
+
     @Test public void claspSeparationOnEitherRetryCancelsPair()throws Exception{
         for(int sides:new int[]{1,2,3}){
             assertNull("sides "+sides,retryClaspGap(sides,sides==3?.06f:.09f));
