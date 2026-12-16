@@ -80,7 +80,7 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, TALL, EDGE, JOINED;
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, BROAD_SHARED, WIDE_FULL, TALL, EDGE, JOINED, SKIN_ONLY;
         boolean fullFace(){return this==JOINED||this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
         boolean wide(){return this==WIDE||this==WIDE_FULL||this==TALL||this==EDGE;}
     }
@@ -117,6 +117,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.SHARED);
     }
 
+    @Test public void broadSharedLightAndEyesUseOneWorkspace()throws Exception{
+        checkLargeEyes(Layout.BROAD_SHARED);
+    }
+
     @Test public void wideFaceKeepsTextureSamplesBeyondTheCheek(){
         RectF box=new RectF(100,100,580,580);
         PointF cheek=new PointF(587,310);
@@ -132,6 +136,10 @@ public class PairPortraitTest {
 
     @Test public void wideFullFaceIncludesComplexionAndJawWithinTileLimit()throws Exception{
         checkLargeEyes(Layout.WIDE_FULL);
+    }
+
+    @Test public void skinOnlyKeepsCheekSamplesAfterSubsampling()throws Exception{
+        checkLargeEyes(Layout.SKIN_ONLY);
     }
 
     @Test public void joinedComplexionsKeepBothContoursAndProtectSharedJpegBlocks()throws Exception{
@@ -151,6 +159,9 @@ public class PairPortraitTest {
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
         int x=layout==Layout.EDGE?(left?96:544):(layout==Layout.WIDE_FULL||layout==Layout.TALL)?(left?190:460):(left?210:440);
         if(layout==Layout.JOINED)x=left?245:395;
+        if(layout==Layout.SKIN_ONLY)return new NaturalFaceFinish.Features(
+                new RectF(x-90,130,x+90,310),null,null,null,null,null,
+                new PointF(x-36,235),null,0,0,0);
         int center=complete?x:(left?250:400);
         int radius=layout.wide()?120:90;
         int ry=layout==Layout.TALL?155:radius;
@@ -164,7 +175,7 @@ public class PairPortraitTest {
 
     private void checkLargeEyes(Layout layout)throws Exception{
         boolean overlap=layout==Layout.OVERLAP;
-        boolean shared=layout==Layout.SHARED;
+        boolean shared=layout==Layout.SHARED||layout==Layout.BROAD_SHARED;
         boolean lit=layout==Layout.LIT;
         boolean large=!overlap&&layout!=Layout.SEPARATE;
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
@@ -177,7 +188,8 @@ public class PairPortraitTest {
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
             int band=layout.wide()?8:large?5:3;
-            for(int y=0;y<height;y+=2*band){
+            // A uniform cheek needs a complexion lift but no detail filter.
+            for(int y=0;layout!=Layout.SKIN_ONLY&&y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
             }
@@ -196,16 +208,18 @@ public class PairPortraitTest {
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(plan.applyTo(full,degrees,mirror));
-                assertArrayEquals(layout.fullFace()?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
+                int bits=layout==Layout.SKIN_ONLY?2:layout.fullFace()?3:1;
+                assertArrayEquals(new int[]{bits,bits},plan.pairReplay.passes);
             }finally{full.recycle();}
             Portrait[] lights=lit?new Portrait[]{
                     new Portrait(440/640f,206/1280f,.061f,.5f,false),
                     new Portrait(210/640f,206/1280f,.061f,.5f,false)}:null;
-            if(shared)lights=new Portrait[]{new Portrait(325/640f,206/1280f,.06f,.5f,false)};
+            if(shared)lights=new Portrait[]{new Portrait(325/640f,206/1280f,
+                    layout==Layout.BROAD_SHARED?.21f:.06f,.5f,false)};
             float[] gains=lit||shared?new float[]{.16f,.23f}:null;
             ReviewGeometry geometry=new ReviewGeometry(null,null,null,plan.pairReplay);
             if(lit&&tag==1){
-                Portrait oversized=new Portrait(325/640f,206/1280f,.21f,.5f,false);
+                Portrait oversized=new Portrait(325/640f,206/1280f,.31f,.5f,false);
                 ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,new Portrait[]{oversized},gains,geometry);
                 assertFalse(ReviewEdits.find(context,uri).needsRegionPreview(640,1280,32L<<20));
             }
@@ -240,7 +254,7 @@ public class PairPortraitTest {
                     }
                     assertEquals(change,shown);
                 }
-                assertTrue("both eyes "+tag,a>0&&b>0);
+                assertTrue("both faces "+tag,a>0&&b>0);
                 if(layout==Layout.LANDMARKS||layout==Layout.WIDE)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
                 assertEquals(overlap?1:layout==Layout.TALL?4:2,reads[0]);
