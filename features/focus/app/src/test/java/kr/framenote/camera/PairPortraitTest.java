@@ -3013,11 +3013,38 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void protectedElbowWithoutTorsoRoomStopsBeforeAnotherInference()throws Exception{
+        clasp();
+        for(boolean left:new boolean[]{true,false})for(boolean missing:new boolean[]{false,true}){
+            calls=turnRetries=0;
+            assertNull(plan(crop->{
+                boolean retry=crop.getHeight()!=256;
+                boolean side=retry?left:++calls==1;
+                float[][] p=raised(crop,side);
+                if(side==left){
+                    int elbow=left?7:8;
+                    p[elbow][0]=.41f; // protected bottom .392, required .398
+                    if(!retry){
+                        p[elbow+2][2]=.1f;
+                        if(missing)p[elbow][2]=.1f;
+                    }else{
+                        turnRetries++;
+                        for(float[] q:p)q[0]*=256f/crop.getHeight();
+                    }
+                }
+                return p;
+            }));
+            assertEquals(missing?1:0,turnRetries);
+            assertEquals(left?1:2,calls);
+        }
+    }
+
     @Test public void missingWristRetainsOriginalElbowWhenCheckingForeground()throws Exception{
         assertNotNull(missingWrist(true,9));
         // Both retries miss the gap. The retained elbow-to-wrist path crosses it.
         mask.setPixel(40,118,Color.TRANSPARENT);
         assertNull(missingWrist(true,9));
+        assertEquals(1,turnRetries);
     }
 
     @Test public void separatedPairRechecksOnlyOneWeakFaceAndPinsBothHeads()throws Exception{
@@ -3672,7 +3699,7 @@ public class PairPortraitTest {
         // The two measured forearms miss this gap but the stored one crosses it.
         mask.setPixel(40,138,Color.TRANSPARENT);
         assertNull(isolatedElbow(true,9));
-        assertEquals(2,turnRetries);
+        assertEquals(1,turnRetries);
     }
 
     @Test public void lowerWristMustFitBothCropsAndShortForearmsCannotReverse()throws Exception{

@@ -809,6 +809,13 @@ final class PairPortrait {
         return p;
     }
 
+    // Recovery retains this torso and the first available elbow. Their
+    // protected interval can only shrink on confirmation or pairing.
+    private static boolean hasRecoveryRoom(Guide.Pose p,RectF face,int elbow){
+        float bottom=Math.min(hipLine(p),p.p[elbow][0]-.15f*face.height());
+        return bottom-shoulders(p,face)>=MIN_TORSO_HEIGHT;
+    }
+
     // A clasp fixes which arm is raised. Recover the other arm only when
     // a joint is absent or the outside elbow needs confirmation. Retain every
     // measured joint and require both masked crops to confirm it.
@@ -839,7 +846,7 @@ final class PairPortrait {
         float lowest=Math.max(p.p[11][0],p.p[12][0]);
         if(knownElbow){
             float[] bend=p.p[elbow];
-            if(bend[0]<=p.p[outer][0]||(p.mean(1,5,6)-bend[1])*direction<=0
+            if(!hasRecoveryRoom(p,box,elbow)||bend[0]<=p.p[outer][0]||(p.mean(1,5,6)-bend[1])*direction<=0
                     ||(clasp.center-bend[1])*direction<=clasp.margin
                     ||distance(p.p[outer],bend,aspect)>ARM_LIMIT*span
                     ||!onForeground(p.p[outer],bend))return null;
@@ -869,6 +876,11 @@ final class PairPortrait {
             if(bottom==large){
                 if(!knownElbow)p.p[elbow]=check.p[elbow];
                 if(!knownWrist)p.p[wrist]=check.p[wrist];
+                // The retained and recovered endpoints now form the final
+                // arm. A second crop cannot repair a break in that path.
+                if(!hasRecoveryRoom(p,box,elbow)||!hanging(p,outer,direction)
+                        ||!armWithin(p,outer,aspect,ARM_LIMIT*span)
+                        ||!visibleArms(p,outer==5,outer==6))return null;
                 first=check;
             }else if(knownWrist||knownElbow){
                 // Two forearms may each agree with the retained endpoint
@@ -881,7 +893,6 @@ final class PairPortrait {
             if(!consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,false)
                     ||!hanging(check,outer,direction)||!visibleArms(check,outer==5,outer==6))return null;
         }
-        if(!hanging(p,outer,direction)||!armWithin(p,outer,aspect,ARM_LIMIT*span))return null;
         // Use the weak-wrist guard below the higher of the two elbow readings.
         guardedWrist[start==0?0:1]=wrist;
         return p;
