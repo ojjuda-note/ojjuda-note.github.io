@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 오쭈다(ㅇ) 둥근 외곽 링 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2.5 A9.5,9.5 0 1,0 12,21.5 A9.5,9.5 0 1,0 12,2.5 Z M12,6 A6,6 0 1,1 12,18 A6,6 0 1,1 12,6 Z" />
+    <!-- 왼쪽 눈 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.6,10.2 A1.2,1.2 0 1,0 9.6,12.6 A1.2,1.2 0 1,0 9.6,10.2 Z" />
+    <!-- 오른쪽 눈 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14.4,10.2 A1.2,1.2 0 1,0 14.4,12.6 A1.2,1.2 0 1,0 14.4,10.2 Z" />
+</vector>

@@ -65,6 +65,6 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pageshow',refresh);
  window.addEventListener('focus',refresh);
- setInterval(refresh,4500);
+ setInterval(refresh,1000);
  return state;
 }

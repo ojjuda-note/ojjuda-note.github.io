@@ -39,27 +39,21 @@ abstract class Recording extends Service {
         boolean walk=this instanceof WalkService;
         int code=walk?120:121;
         try{
-            Notification.Builder b;
             if(Build.VERSION.SDK_INT>=26){
                 NotificationManager m=getSystemService(NotificationManager.class);
                 m.createNotificationChannel(new NotificationChannel(CHANNEL,"걸음과 경로 기록",NotificationManager.IMPORTANCE_LOW));
-                b=new Notification.Builder(this,CHANNEL);
-            } else b=new Notification.Builder(this);
+            }
             if(!alertsEnabled(this)){finish("알림을 켜고 다시 시작해 주세요.");return START_NOT_STICKY;}
             int opts=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
             PendingIntent stop=PendingIntent.getService(this,code,new Intent(this,getClass()).setAction(STOP),opts);
             PendingIntent ui=PendingIntent.getActivity(this,code,new Intent(this,TrackingActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),opts);
-            b.setSmallIcon(walk?android.R.drawable.ic_media_play:android.R.drawable.ic_menu_mylocation)
-             .setContentTitle(walk?"수명시계 · 걸음 측정 중":"수명시계 · 이동 경로 기록 중")
-             .setContentText("화면을 꺼도 기록해요. 탭하면 기록을 볼 수 있어요.")
-             .setContentIntent(ui).setOngoing(true).setOnlyAlertOnce(true)
-             .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_SERVICE)
-             .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,walk?"걸음 중지":"경로 중지",stop).build());
-            if(Build.VERSION.SDK_INT>=31)b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-            if(Build.VERSION.SDK_INT>=34 && walk) startForeground(code,b.build(),ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
-            else if(Build.VERSION.SDK_INT>=29 && !walk) startForeground(code,b.build(),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-            else startForeground(code,b.build());
+            String title=stepSummaryTitle(this);
+            String text=walk?"실시간 걸음 측정 중 · 탭하면 기록을 볼 수 있어요.":"이동 경로 기록 중 · 화면을 꺼도 기록해요.";
+            Notification note=buildNotice(walk,code,ui,stop,title,text);
+            if(Build.VERSION.SDK_INT>=34 && walk) startForeground(code,note,ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
+            else if(Build.VERSION.SDK_INT>=29 && !walk) startForeground(code,note,ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            else startForeground(code,note);
             issue="";
             if(!startReading())finish(walk?"이 휴대폰에서 걸음 센서를 사용할 수 없어요. 저장된 걸음을 불러올 수 있어요.":"위치를 켜고 다시 시작해 주세요.");
             else {running=true;setActive(true);}
@@ -69,6 +63,54 @@ abstract class Recording extends Service {
     abstract boolean startReading();
     abstract void stopReading();
     abstract void setActive(boolean active);
+    Notification buildNotice(boolean walk,int code,PendingIntent ui,PendingIntent stop,String title,String text) {
+        Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
+        b.setSmallIcon(kr.ojjuda.shell.R.drawable.ic_ojjuda_notify)
+         .setContentTitle(title).setContentText(text)
+         .setContentIntent(ui).setOngoing(true).setOnlyAlertOnce(true)
+         .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_SERVICE)
+         .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,walk?"걸음 중지":"경로 중지",stop).build());
+        int iconRes=getApplicationInfo().icon;
+        if(iconRes!=0){
+            android.graphics.Bitmap logo=android.graphics.BitmapFactory.decodeResource(getResources(),iconRes);
+            if(logo!=null)b.setLargeIcon(logo);
+        }
+        if(Build.VERSION.SDK_INT>=31)b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        return b.build();
+    }
+    void updateNotice(String title,String text) {
+        if(!running)return;
+        boolean walk=this instanceof WalkService;
+        int code=walk?120:121;
+        int opts=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
+        PendingIntent stop=PendingIntent.getService(this,code,new Intent(this,getClass()).setAction(STOP),opts);
+        PendingIntent ui=PendingIntent.getActivity(this,code,new Intent(this,TrackingActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),opts);
+        NotificationManager m=getSystemService(NotificationManager.class);
+        if(m!=null)m.notify(code,buildNotice(walk,code,ui,stop,title,text));
+    }
+    static int todaySteps(Context c) {
+        try{
+            String day=ClockMath.date(System.currentTimeMillis());
+            Vault db=Vault.open(c);
+            int local=new org.json.JSONObject(db.read("steps","{}")).optInt(day,0);
+            int health=0;
+            if(Steps.linked(c)&&Steps.permission(c)){
+                org.json.JSONObject imp=new org.json.JSONObject(db.read("connect","{}"));
+                org.json.JSONObject days=imp.optJSONObject("days");
+                if(days!=null)health=days.optInt(day,0);
+            }
+            return Math.max(local,health);
+        }catch(Exception ignored){return 0;}
+    }
+    static String stepSummaryTitle(Context c) {
+        int n=Math.max(0,todaySteps(c));
+        int meters=(int)Math.round(n*0.70);
+        String dist=meters>=1000
+            ?String.format(java.util.Locale.KOREA,"%.2f km",meters/1000.0)
+            :String.format(java.util.Locale.KOREA,"%,d m",meters);
+        return String.format(java.util.Locale.KOREA,"%,d 걸음 · 예상 %s",n,dist);
+    }
     void finish(String reason) {
         if(!reason.isEmpty())issue=reason;
         running=false;setActive(false);stopSelf();

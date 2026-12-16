@@ -19,10 +19,11 @@ public final class WalkService extends Recording implements SensorEventListener 
         since=SystemClock.elapsedRealtimeNanos();estimating=false;
         for(int type:new int[]{Sensor.TYPE_STEP_COUNTER,Sensor.TYPE_STEP_DETECTOR}){
             Sensor sensor=preferred(sensors,type);
-            if(sensor!=null && sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL,5000000))return true;
+            if(sensor!=null && sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_UI,0))return true;
+            if(sensor!=null && sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL,0))return true;
         }
         Sensor accel=preferred(sensors,Sensor.TYPE_ACCELEROMETER);
-        estimating=accel!=null && sensors.registerListener(this,accel,40000,1000000);
+        estimating=accel!=null && sensors.registerListener(this,accel,40000,0);
         return estimating;
     }
     @Override void setActive(boolean on){active=on;}
@@ -57,6 +58,7 @@ public final class WalkService extends Recording implements SensorEventListener 
                 totals.put(day,Math.min(200000,totals.optInt(day)+diff));
                 db.write("steps",totals.toString());
             }
+            updateNotice(stepSummaryTitle(this),"실시간 걸음 측정 중 · 탭하면 기록을 볼 수 있어요.");
         }catch(Exception e){finish("저장할 수 없어 걸음 측정을 멈췄어요.");}
     }
 }
