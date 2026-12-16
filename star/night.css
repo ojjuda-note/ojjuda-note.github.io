@@ -62,20 +62,86 @@
  .journal-stories {grid-row:1}
 }
 
-#skyForecast:not([hidden]){
- position:absolute;transform:translateX(-50%);height:44px;display:flex;
- align-items:center;justify-content:center;gap:clamp(8px,3vw,18px);padding:0 10px;
- border:1px solid #33485f;border-radius:13px;background:#101c2c;color:#e2eefb;
- font:550 13px/1.3 system-ui;pointer-events:auto;cursor:pointer;white-space:nowrap;
+/* The weather is the main subject of the map; service links below stay slim. */
+#skyForecast {
+ position:absolute;box-sizing:border-box;width:min(490px,calc(100% - 20px));height:150px;left:0;top:0;
+ transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;
+ padding:12px 14px;border:1px solid #42688c;border-radius:20px;
+ background:
+  radial-gradient(120% 150% at 0% 0%,#2d6694 0%,#1a3a5c 34%,transparent 68%),
+  linear-gradient(150deg,#172d46 0%,#0e1c30 56%,#0a1424 100%);
+ color:#e8f2ff;font:500 13px/1.3 system-ui,sans-serif;white-space:nowrap;
+ pointer-events:auto;cursor:pointer;text-align:left;overflow:hidden;
+ box-shadow:inset 0 1px 0 #d5eaff30,0 14px 36px #02060d8f,0 0 0 1px #08111e;
 }
-#skyForecast .weather-art{flex:none;width:34px;height:34px}
-#skyForecast .sky-now{display:flex;flex-direction:column;align-items:flex-start}
-#skyForecast .sky-now span:first-child{color:#b9d5ee;font-size:11px}
-#skyForecast strong{font-size:20px;letter-spacing:-.03em;color:#a4e6ff}
-#skyForecast .sky-metric{color:#c1d5ee;font-size:12px}
-#skyForecast .sky-more{color:#a4e6ff;font-size:20px}
-#skyForecast:focus-visible{outline:2px solid #9de6ff;outline-offset:-3px}
-.sky-app.quiet #skyForecast{visibility:hidden}
+#skyForecast[hidden]{display:none!important}
+#skyForecast[data-state="ready"] {
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art body" "foot foot";
+ grid-template-rows:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;
+}
+#skyForecast .weather-art {grid-area:art;width:88px;height:88px;align-self:center;filter:drop-shadow(0 6px 14px #04101d85)}
+#skyForecast .sky-body {grid-area:body;display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
+#skyForecast .sky-hero-head {display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:12px;line-height:1.3}
+#skyForecast .sky-place {color:#b8dcf8;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
+#skyForecast .sky-time {color:#8fb2d2;font-size:11px;white-space:nowrap}
+#skyForecast .sky-time::before {content:"· ";color:#5d80a3}
+#skyForecast .sky-hero-main {display:flex;align-items:baseline;gap:10px;line-height:1}
+#skyForecast strong {
+ font-size:50px;font-weight:760;letter-spacing:-.05em;color:#f3faff;line-height:.98;
+ font-variant-numeric:tabular-nums;text-shadow:0 2px 16px #57c2ff40;
+}
+#skyForecast .sky-state {font-size:22px;font-weight:700;color:#b7e8ff;letter-spacing:-.03em}
+#skyForecast .sky-conditions {display:flex;flex-direction:column;gap:1px;font-size:12px;color:#c8ddf3;line-height:1.42;min-width:0}
+#skyForecast .sky-cond {overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#skyForecast .sky-metric {display:none;color:#c8ddf3;font-size:11px}
+#skyForecast .sky-foot {
+ grid-area:foot;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+ padding-top:8px;border-top:1px solid #84b0dc38;
+}
+#skyForecast .sky-hint {min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9fe9d2;font-size:12px;font-weight:650;letter-spacing:-.02em}
+#skyForecast .sky-detail {flex:none;display:inline-flex;align-items:center;gap:3px;color:#c4e7ff;font-size:12px;font-weight:650}
+#skyForecast .sky-detail i {font-style:normal;font-size:17px;line-height:1;margin-top:-2px;color:#9cdcff}
+#skyForecast:focus-visible {outline:2px solid #9de6ff;outline-offset:-4px;border-radius:20px}
+#skyForecast[data-state="loading"],#skyForecast[data-state="error"] {color:#c9def4;font-size:13px;justify-content:center;text-align:center;white-space:normal}
+@media(hover:hover){#skyForecast:hover {border-color:#5f8db8}}
+/* A slightly shorter hero keeps every row by tightening type and art. */
+#skyForecast[data-dense] {padding:8px 12px;column-gap:10px;row-gap:4px}
+#skyForecast[data-dense] .weather-art {width:68px;height:68px}
+#skyForecast[data-dense] .sky-body {gap:1px}
+#skyForecast[data-dense] .sky-hero-head {font-size:11px}
+#skyForecast[data-dense] .sky-hero-main {gap:8px}
+#skyForecast[data-dense] strong {font-size:36px}
+#skyForecast[data-dense] .sky-state {font-size:17px}
+#skyForecast[data-dense] .sky-conditions {font-size:11px;gap:0;line-height:1.35}
+#skyForecast[data-dense] .sky-foot {padding-top:4px}
+#skyForecast[data-dense] .sky-hint,#skyForecast[data-dense] .sky-detail {font-size:11px}
+/* A shorter ground slot keeps the same card in two tighter shapes. */
+#skyForecast[data-state="ready"][data-mode="mid"] {
+ grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art body";grid-template-rows:minmax(0,1fr);
+ column-gap:10px;row-gap:0;padding:7px 12px;border-radius:16px;
+}
+#skyForecast[data-mode="mid"] .weather-art {width:42px;height:42px}
+#skyForecast[data-mode="mid"] .sky-body {gap:1px}
+#skyForecast[data-mode="mid"] .sky-hero-head {font-size:11px}
+#skyForecast[data-mode="mid"] .sky-hero-main {gap:8px}
+#skyForecast[data-mode="mid"] strong {font-size:30px}
+#skyForecast[data-mode="mid"] .sky-state {font-size:16px}
+#skyForecast[data-mode="mid"] .sky-conditions,
+#skyForecast[data-mode="mid"] .sky-foot,
+#skyForecast[data-mode="mid"] .sky-metric {display:none}
+#skyForecast[data-state="ready"][data-mode="mini"] {
+ display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 10px;border-radius:12px;
+}
+#skyForecast[data-mode="mini"] .weather-art {width:24px;height:24px;flex:none;align-self:center}
+#skyForecast[data-mode="mini"] .sky-body {flex:1;flex-direction:row;align-items:baseline;gap:5px;min-width:0}
+#skyForecast[data-mode="mini"] .sky-hero-head {font-size:10px;flex:none}
+#skyForecast[data-mode="mini"] .sky-time {display:none}
+#skyForecast[data-mode="mini"] .sky-hero-main {gap:3px;flex:none}
+#skyForecast[data-mode="mini"] strong {font-size:20px;letter-spacing:-.04em}
+#skyForecast[data-mode="mini"] .sky-state {font-size:12px}
+#skyForecast[data-mode="mini"] .sky-conditions,
+#skyForecast[data-mode="mini"] .sky-foot {display:none}
+#skyForecast[data-mode="mini"] .sky-metric {display:inline;margin-left:auto;flex:none}
 @media(max-width:350px){#skyForecast:not([hidden]){gap:7px;font-size:12px}}
 @media(min-width:600px){#weatherOpen[data-brief]::after{content:attr(data-brief);font-size:12px;margin-left:6px}}
 /* The two rows must follow the horizon together during a resize or tilt. */

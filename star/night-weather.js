@@ -45,10 +45,37 @@ const date=t=>kst(t).slice(5,10).replace('-','.');
 let manual;
 
 function nearest(loc){
- if(!loc.live)return cities[0];
+ if(!loc.live&&!loc.approx)return cities[0];
  const distance=([,,lat,lon])=>Math.hypot(lat-loc.lat,(lon-loc.lon)*Math.cos(loc.lat*Math.PI/180));
  const near=cities.reduce((a,b)=>distance(a)<distance(b)?a:b);
- return distance(near)<1?near:null;
+ return distance(near)<(loc.approx?2.5:1)?near:null;
+}
+function bestTime(hours,observer,now){
+ return hours.filter(r=>{
+  const start=Date.parse(r.time);
+  return start>=now&&start<=now+24*hour&&[r.temp,r.wind,r.rain,r.cloud,r.humidity].every(Number.isFinite);
+ }).map(r=>({...r,start:Date.parse(r.time),sky:conditions(r,observer)}))
+  .filter(r=>r.sky.good).sort((a,b)=>a.cloud-b.cloud)[0];
+}
+
+function heroContent({label,current,stateNow,best,now}){
+ const art=weatherArt(stateNow);
+ const place=el('span',label,'sky-place'),time=el('span',clock(current.start)+' 예보','sky-time');
+ const head=el('span',undefined,'sky-hero-head');head.append(place,time);
+ const temp=el('strong',Math.round(current.temp)+'°'),state=el('span',stateNow.label,'sky-state');
+ const main=el('span',undefined,'sky-hero-main');main.append(temp,state);
+ const conditions=el('span',undefined,'sky-conditions');
+ conditions.append(el('span','구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%','sky-cond'),
+  el('span','바람 '+current.wind+' m/s · 강수 '+current.rain+' mm','sky-cond'));
+ const metric=el('span',current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%','sky-metric');
+ const body=el('span',undefined,'sky-body');body.append(head,main,conditions,metric);
+ const hint=el('span',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 무렵'
+  :'앞으로 하루 맑은 밤 예보가 없어요','sky-hint');
+ const more=el('span',undefined,'sky-detail'),arrow=el('i','›');
+ arrow.setAttribute('aria-hidden','true');more.append('자세히 ',arrow);
+ const foot=el('span',undefined,'sky-foot');foot.append(hint,more);
+ const content=document.createDocumentFragment();content.append(art,body,foot);
+ return content;
 }
 
 // These are static drawing commands. No server text is interpreted as SVG.
@@ -166,13 +193,16 @@ export function mountForecast(button,loc,signal){
   top.removeAttribute('data-brief');
   if(signal.aborted||document.hidden||(button.hidden&&!wide.matches)){
    button.replaceChildren();
+   delete button.dataset.state;
    return;
   }
-  const label=!loc.live?'서울 기준':point?point[1]+' 인근':'';
+  const label=!loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근'+(loc.approx?' (IP 추정)':''):'';
   if(!point){
+   button.dataset.state='error';
    button.textContent='가까운 예보 지점이 없어요 · 지역 선택 ›';
    return;
   }
+  button.dataset.state='loading';
   button.textContent=label+' · 날씨 확인 중…';
   try{
    const {hours}=await forecast(point);
@@ -181,19 +211,16 @@ export function mountForecast(button,loc,signal){
    const current=hours.find(r=>Date.parse(r.time)>now-hour&&Date.parse(r.time)<=now&&
      [r.temp,r.wind,r.cloud,r.rain].every(Number.isFinite));
    if(!current){cache.delete(point[0]);throw Error('stale')}
-   const stateNow=conditions(current,new Observer(point[2],point[3],0));
-   const sky=stateNow.label;
-   const metric=current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%';
-   const place=el('span',label),temp=el('strong',Math.round(current.temp)+'°');
-   const state=el('span',sky),info=el('span',metric,'sky-metric');
-   const arrow=el('span','›','sky-more');
-   arrow.setAttribute('aria-hidden','true');
-   if(button.hidden)top.dataset.brief=label+' '+temp.textContent+' '+sky;
-   const summary=el('span',undefined,'sky-now');
-   summary.append(place,state);
-   button.replaceChildren(weatherArt(stateNow),temp,summary,info,arrow);
+   const observer=new Observer(point[2],point[3],0);
+   const stateNow=conditions(current,observer);
+   const shown={...current,start:Date.parse(current.time)};
+   const best=bestTime(hours,observer,now);
+   if(button.hidden)top.dataset.brief=label+' '+Math.round(current.temp)+'° '+stateNow.label;
+   button.replaceChildren(heroContent({label,current:shown,stateNow,best,now}));
+   button.dataset.state='ready';
   }catch{
    if(id!==run||signal.aborted)return;
+   button.dataset.state='error';
    button.textContent=label+' · 날씨 다시 보기 ›';
   }
   timer=setTimeout(refresh,Math.min(900000,hour-Date.now()%hour+500));
@@ -218,6 +245,7 @@ export function showWeather(dialog,content,loc,followMap=false){
   ' · 일부 수치는 반올림했어요. 관측 조건은 오쭈다 기준이에요.');
  result.setAttribute('role','region');result.setAttribute('aria-label','예보');
  content.replaceChildren(label,el('p',(!near&&!manual?'가까운 지역이 없어 서울을 표시해요. ':'')+
+  (loc.approx&&!manual?'IP로 확인한 대략 위치 기준이에요. 위치 권한을 허용하면 더 정확한 위치로 바뀌어요. ':'')+
   '국내 주요 지역의 예보예요. 지역을 바꿔도 별지도 위치는 그대로예요.','night-note'),result,source);
  let request;
  async function update(point){

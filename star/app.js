@@ -1,20 +1,20 @@
-import {bindLocationButton} from './location-access.js?v=20261216-sky1';
+import {bindLocationButton} from './location-access.js?v=20261216-sky1-hero1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261216-sky1';
-import {observerPlace,positionOf} from './sky-location.js?v=20261216-sky1';
-import {readStar,starLink} from './star-entry.js?v=20261216-sky1';
+import {photoViewer} from './photos.js?v=20261216-sky1-hero1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261216-sky1-hero1';
+import {readStar,starLink} from './star-entry.js?v=20261216-sky1-hero1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js?v=20261216-sky1-weather1';
+import {groundBanners} from './ground-banners.js?v=20261216-sky1-hero1';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
@@ -643,14 +643,14 @@ function setLocationBusy(pending){
  $('locate').querySelector('span').textContent=pending?'확인 중':'내 위치';
 }
 function applyPlace(site,manual){
- if(loc.live&&!site.live)$('nightWeather')?.close();
- Object.assign(loc,{height:0},site);
+ if((loc.live&&!site.live)||(loc.approx&&!site.approx))$('nightWeather')?.close();
+ Object.assign(loc,{height:0,live:false,approx:false},site);
  refreshForecast?.();
- $('place').textContent=loc.live?'현재 위치':'서울 기준';
+ $('place').textContent=loc.live?'현재 위치':loc.approx?'대략 위치':'서울 기준';
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
  lunarRise=null;
  updateSky(true);refreshPhoto();satellites.resume();drawSoon();
- if(manual)toast('현재 위치를 적용했어요.',1700);
+ if(manual&&loc.live)toast('현재 위치를 적용했어요.',1700);
  else if(!loc.live&&$('toast').textContent==='현재 위치를 적용했어요.')toast('');
 }
 chart.addEventListener('pointerdown',e=>{
@@ -736,7 +736,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261216-weather-art1');
+ const weatherModule=()=>import('./night-weather.js?v=20261216-sky1-hero1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});

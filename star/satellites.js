@@ -60,7 +60,7 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
   if(m.type!=='sky')return;
   marks=m.sky.map(([id,name,az,alt,featured])=>({id,name,az,alt,featured,local:altaz(az,alt),satellite:true}));
   failed=(!m.activeCount||!m.validCount)&&!m.busy;
-  const where=place.live?'현재 위치':'서울 기준';
+  const where=place.live?'현재 위치':place.approx?'대략 위치':'서울 기준';
   const catalog=m.activeCount?'공개 운용 위성 '+number(m.activeCount)+'개':m.validCount?'주요 위성 '+number(m.validCount)+'개':m.busy?'위성 위치를 계산하는 중…':'최신 궤도 자료를 불러오지 못했어요.';
   display(status,catalog+(m.validCount?' · '+where+' 지평선 위 '+number(m.sky.length)+'개':m.activeCount&&!m.busy?' · 최신 위치 자료가 필요해요.':''));
   const other=byId('satelliteExtra'),extras=m.count-m.activeCount;

@@ -23,7 +23,7 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/star-weather')) {
       requests.push(url.search);
-      return requests.length===1 ? route.fulfill({status:503,headers}) : route.fulfill({headers,json:{issued,hours}});
+      return requests.length<=2 ? route.fulfill({status:503,headers}) : route.fulfill({headers,json:{issued,hours}});
     }
     if (url.hostname==='science.nasa.gov') {
       if (++attempts===1) return route.abort();
@@ -47,7 +47,9 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   resume();
   await page.waitForFunction(()=>!document.getElementById('weatherOpen')?.disabled);
   assert.equal(await weather.getAttribute('aria-busy'),null);
-  assert.deepEqual(requests,[]);
+  // The compact weather card on the map asks first; its retry text stays on the map.
+  await page.waitForFunction(()=>document.querySelector('#skyForecast')?.dataset.state==='error');
+  assert.deepEqual(requests,['?city=seoul']);
   const bounds = await page.locator('.explore-nav').boundingBox();
   assert.ok(bounds.x+bounds.width<=320);
   await page.locator('#weatherOpen').click();
@@ -64,7 +66,7 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   await page.keyboard.press('Escape');
   await page.locator('#weatherOpen').click();
   await page.getByText('부산 · 19:00 예보').waitFor();
-  assert.deepEqual(requests,['?city=seoul','?city=seoul','?city=busan']);
+  assert.deepEqual(requests,['?city=seoul','?city=seoul','?city=seoul','?city=busan']);
   await page.keyboard.press('Escape');
   // An already permitted fix replaces the default label, not the user's map position.
   // Chromium timestamps a mock fix in wall time, independent of page.clock.
