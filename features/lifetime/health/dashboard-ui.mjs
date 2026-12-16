@@ -37,27 +37,43 @@ let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=n
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
+function realClockInfo(){
+ const now=new Date();
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
+ const g=t=>+p.find(i=>i.type===t).value;
+ const h24=g('hour')%24,m=g('minute'),s=g('second');
+ const h12=h24%12||12;
+ const meridiem=h24<12?'AM':'PM';
+ const daypart=h24<6?'새벽':h24<12?'오전':h24<14?'점심':h24<18?'오후':h24<21?'저녁':'밤';
+ const pad2=n=>String(n).padStart(2,'0');
+ return {meridiem,daypart,time:`${pad2(h12)}:${pad2(m)}:${pad2(s)}`,sec:(h24%12)*3600+m*60+s+now.getMilliseconds()/1000};
+}
 function lifeCard(info=instrument?.card){
+ const real=realClockInfo();
  if(!info||info.state!=='ready'){
   const off=info?.state==='unavailable';
-  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">내 생의 24시간</span><strong class="setlife">${off?'수명시계를 확인해 보세요':'생일 입력하고<br>내 수명시계 보기'}</strong><span class="lifehint">${off?'생일과 생활 정보를 다시 확인해 주세요':'생년월일을 넣으면 남은 추정 수명을 알려드려요'}</span></span></button>`;
+  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
  }
- return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">내 생의 24시간<span class="lifePhase" data-life="phase">${safe(info.meridiem)} ${safe(info.daypart)}</span></span><strong class="lifevalue num" data-life="time">${safe(info.time)}</strong><span class="lifehint"><span class="lifeLabel" data-life="label">${safe(info.label)}</span><span class="lifeRemain"><b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
+ return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.meridiem)} ${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
 }
 function updateLifeCard(info=instrument?.card){
  const card=$('#app .lifeCard');
- if(!card||!info)return;
- if(card.dataset.state!==info.state){card.outerHTML=lifeCard(info);if(info.state==='ready')updateLifeCard(info);return}
- if(info.state!=='ready')return;
+ if(!card)return;
+ const real=realClockInfo();
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
- card.dataset.phase=info.phase||'';
- set('phase',info.meridiem+' '+info.daypart);set('time',info.time);set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
+ if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
+ set('realPhase',real.meridiem+' '+real.daypart);
+ set('realTime',real.time);
  const dial=card.querySelector('.lifeDial');
  if(dial){
-  dial.style.setProperty('--h',((info.lifeSeconds/120)%360).toFixed(4)+'deg');
-  dial.style.setProperty('--m',((info.lifeSeconds/10)%360).toFixed(4)+'deg');
-  dial.style.setProperty('--s',((info.lifeSeconds*6)%360).toFixed(4)+'deg');
+  dial.style.setProperty('--h',((real.sec/120)%360).toFixed(4)+'deg');
+  dial.style.setProperty('--m',((real.sec/10)%360).toFixed(4)+'deg');
+  dial.style.setProperty('--s',((real.sec*6)%360).toFixed(4)+'deg');
  }
+ if(!info||info.state!=='ready')return;
+ card.dataset.phase=info.phase||'';
+ set('lifeSub',info.meridiem+' '+info.daypart+' '+info.time);
+ set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
 }
 const motion=motionSession((count,d)=>{
  const old=rows(x,'steps',d).at(-1);
@@ -776,6 +792,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay
 setInterval(refreshDay,30000);
 if(!instrument)throw new Error('Clock unavailable');
 instrument.onCard?.(updateLifeCard);
+setInterval(()=>{if(active===0)updateLifeCard(instrument?.card)},1000);
 mount(instrument,render).then(()=>{appReady=true;if(phone.connected)render()});
 window.addEventListener('storage',e=>{
  if(e.key!==null && e.key!==storeKey+'my')return;
