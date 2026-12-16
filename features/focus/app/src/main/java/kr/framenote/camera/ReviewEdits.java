@@ -253,10 +253,10 @@ final class ReviewEdits {
     // Keep full-resolution color when it fits. With a smaller budget use the
     // usual reduced tone as a base, then add only the native local changes.
     boolean needsRegionPreview(int w,int h,long available){
-        if(!smallReview(w,h)||halfNoise!=0||faces.length>2)return false;
+        if(!smallReview(w,h)||faces.length>2)return false;
         long reserve=(geometry.body==null?24L:36L)*1024*1024;
         if(available<=entry.length()*2+reserve)return false;
-        return (halfMatrix==null&&halfCurve==null&&geometry.body==null)||!needsNativePreview(w,h,available);
+        return (halfMatrix==null&&halfCurve==null&&halfNoise==0&&geometry.body==null)||!needsNativePreview(w,h,available);
     }
 
     interface RegionSource { Bitmap read(Rect sensor); }
@@ -267,7 +267,7 @@ final class ReviewEdits {
         if(new JpegSource(data).auxiliaryImage)return null;
         BitmapRegionDecoder decoder;
         try{decoder=BitmapRegionDecoder.newInstance(data,0,data.length,false);}
-        catch(IOException unsupported){return null;}
+        catch(IOException|RuntimeException unsupported){return null;}
         if(decoder==null)return null;
         try{
             boolean swap=direction>=5;
@@ -315,6 +315,7 @@ final class ReviewEdits {
         Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
         try{
+            reduceNoise(out);
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,patches))return null;
             for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,lights,new Matrix(scale)))return null;
@@ -329,7 +330,9 @@ final class ReviewEdits {
         RectF mapped=new RectF(patch);
         ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight).mapRect(mapped);
         Rect sensor=new Rect();mapped.round(sensor);
-        Bitmap raw=source.read(sensor);
+        Bitmap raw;
+        try{raw=source.read(sensor);}
+        catch(RuntimeException unavailable){return false;}
         if(raw==null)return false;
         Bitmap tile=null;
         try{
@@ -341,6 +344,8 @@ final class ReviewEdits {
             Canvas canvas=new Canvas(tile);
             if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
             Photo.drawUpright(canvas,raw,degrees,tile.getWidth(),tile.getHeight(),new Paint(Paint.FILTER_BITMAP_FLAG));
+            // The padded border covers the denoiser's one-pixel neighborhood.
+            ShadowChroma.apply(tile,halfNoise);
             // Use the same tone on both sides of the subtraction. Applying
             // the raw-to-toned difference here would double the global edit.
             NativePhoto.applyTone(tile,halfMatrix,halfCurve);
@@ -378,6 +383,13 @@ final class ReviewEdits {
         }
     }
 
+    private void reduceNoise(Bitmap edited){
+        if(halfNoise>0){
+            float scale=(float)Math.max(edited.getWidth(),edited.getHeight())/nativeEdge;
+            ShadowChroma.apply(edited,halfNoise*Guide.clamp(2*scale-1,0,1));
+        }
+    }
+
     Bitmap previewHalf(Bitmap upright){
         Runtime runtime=Runtime.getRuntime();
         long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
@@ -400,10 +412,7 @@ final class ReviewEdits {
         boolean changeColor=halfMatrix!=null||halfCurve!=null&&halfCurve.changes;
         if(!changeColor&&halfNoise==0&&geometry!=null)return geometry.preview(upright,Photo.isReflected(direction),fills,gains,pairWidth,pairHeight);
         Bitmap edited=upright.copy(Bitmap.Config.ARGB_8888,true);
-        if(halfNoise>0){
-            float scale=(float)Math.max(edited.getWidth(),edited.getHeight())/nativeEdge;
-            ShadowChroma.apply(edited,halfNoise*Guide.clamp(2*scale-1,0,1));
-        }
+        reduceNoise(edited);
         if(changeColor){
             int width=edited.getWidth(),height=edited.getHeight();
             int[] row=new int[width];

@@ -79,14 +79,18 @@ public class PairPortraitTest {
     }
 
     @Test public void smallFacesAboveNativeBudgetUseTheFullFrameSamplingGrid()throws Exception{
-        checkLargePair(false);
+        checkLargePair(false,0);
     }
 
     @Test public void smallFacesRetainLocalChangesOnTopOfReducedAutoTone()throws Exception{
-        checkLargePair(true);
+        checkLargePair(true,0);
     }
 
-    private void checkLargePair(boolean tone)throws Exception{
+    @Test public void smallFacesUseDenoisedSamplesBeforeAutoToneAndLighting()throws Exception{
+        checkLargePair(true,.52f);
+    }
+
+    private void checkLargePair(boolean tone,float noise)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         // 18 MP with a non-integer reduction. Texture near both eyes, flat background.
@@ -95,6 +99,17 @@ public class PairPortraitTest {
         Canvas canvas=new Canvas(raw);
         Paint paint=new Paint();paint.setColor(0xff875d48);
         for(int y=850;y<1100;y+=7)canvas.drawRect(0,y,3000,y+3,paint);
+        if(noise>0){
+            Random random=new Random(72);
+            for(int start:new int[]{410,2380}){
+                int[] pixels=new int[210*230];
+                for(int i=0;i<pixels.length;i++){
+                    int v=random.nextInt(41)-20;
+                    pixels[i]=Color.rgb(118+v,72-v/4,53+random.nextInt(37));
+                }
+                raw.setPixels(pixels,0,210,start,875,210,230);
+            }
+        }
         byte[] jpeg=encode(raw);raw.recycle();
         NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
         for(int i=0;i<2;i++){
@@ -110,7 +125,7 @@ public class PairPortraitTest {
         float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
         AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
         ReviewEdits.remember(context,uri,jpeg,1,false,matrix,curve,lights,gains,
-                new ReviewGeometry(null,null,null,pair));
+                new ReviewGeometry(null,null,null,pair),noise);
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertFalse(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
         assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
@@ -128,7 +143,15 @@ public class PairPortraitTest {
         assertEquals(2,calls[0]);
         calls[0]=0;
         assertNull(edits.regionPreview(original,r->calls[0]==1?null:reader.read(r)));
+        calls[0]=0;
+        assertNull(edits.regionPreview(original,r->{
+            if(calls[0]==1)throw new IllegalArgumentException("region unavailable");
+            return reader.read(r);
+        }));
         Bitmap baseline=original.copy(Bitmap.Config.ARGB_8888,true);
+        // At this reduction the preview noise strength is zero, but the
+        // reference for the face passes still includes the native denoise.
+        if(noise>0)assertTrue(ShadowChroma.apply(source,noise*.5f));
         if(tone){
             assertTrue(curve.changes);
             float[] half=new ColorMatrix().getArray();
