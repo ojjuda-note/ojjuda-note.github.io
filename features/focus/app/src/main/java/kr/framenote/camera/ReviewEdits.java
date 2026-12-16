@@ -183,9 +183,9 @@ final class ReviewEdits {
         finally{decoded.recycle();}
     }
 
-    // Small eyes can disappear below the detail threshold on the preview.
+    // Small or partly occluded eyes can disappear on a reduced preview.
     // Use the save grid only for that case and only within a bounded budget.
-    private boolean smallReview(int w,int h){
+    private boolean needsSaveGrid(int w,int h){
         if(geometry==null||geometry.finishPair==null||pairWidth<=w||pairHeight<=h
                 ||!geometry.finishPair.losesDetailAt(w,h))return false;
         // Do not transfer edits to a cropped or differently sized preview.
@@ -195,7 +195,7 @@ final class ReviewEdits {
 
     boolean needsNativePreview(int w,int h,long available){
         long pixels=(long)pairWidth*pairHeight;
-        return smallReview(w,h)&&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
+        return needsSaveGrid(w,h)&&pixels<=16_000_000L&&available>pixels*12+entry.length()*2+32L*1024*1024;
     }
 
     private Bitmap nativePreview(Bitmap upright)throws IOException{
@@ -254,7 +254,7 @@ final class ReviewEdits {
     // Keep full-resolution color when it fits. With a smaller budget use the
     // usual reduced tone as a base, then add only the native local changes.
     boolean needsRegionPreview(int w,int h,long available){
-        if(!smallReview(w,h)||faces.length>2)return false;
+        if(!needsSaveGrid(w,h)||faces.length>2)return false;
         long reserve=(geometry.body==null?24L:36L)*1024*1024;
         if(available<=entry.length()*2+reserve)return false;
         return (halfMatrix==null&&halfCurve==null&&halfNoise==0&&geometry.body==null)||!needsNativePreview(w,h,available);

@@ -292,6 +292,9 @@ final class NaturalFaceFinish {
         }
 
         boolean losesDetailAt(int w,int h){
+            // Even large overlapping faces can lose both eyes: a reduced JPEG
+            // block covers more of the face and downsampling removes texture.
+            if(((passes[0]|passes[1])&DETAIL)!=0&&RectF.intersects(faces[0].bounds,faces[1].bounds))return true;
             for(int i=0;i<2;i++)if((passes[i]&DETAIL)!=0){
                 RectF box=faces[i].bounds;
                 if(box.width()*w/width<24||box.height()*h/height<24)return true;

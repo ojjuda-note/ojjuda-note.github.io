@@ -13,6 +13,62 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
+        for(int tag=1;tag<=8;tag++){
+            int width=1283,height=2565;
+            Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
+            Canvas canvas=new Canvas(raw);
+            Paint paint=new Paint();
+            raw.eraseColor(0xffaa806b);
+            paint.setColor(0xff875d48);
+            for(int y=0;y<height;y+=6){
+                if(tag<5)canvas.drawRect(0,y,width,y+3,paint);
+                else canvas.drawRect(y,0,y+3,width,paint);
+            }
+            byte[] jpeg=encode(raw);raw.recycle();
+            NaturalFaceFinish.Features left=new NaturalFaceFinish.Features(new RectF(220,150,327,260),null,
+                    ring(313,206,2,4),null,null,null,null,null,0,0,0);
+            NaturalFaceFinish.Features right=new NaturalFaceFinish.Features(new RectF(319,150,426,260),null,
+                    ring(337,206,2,4),null,null,null,null,null,0,0,0);
+            NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(640,1280,Arrays.asList(left,right));
+            int degrees=Photo.rotationDegrees(tag);
+            boolean mirror=Photo.isReflected(tag);
+            Bitmap source=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            Bitmap control=Photo.reviewBitmap(source,degrees,mirror);
+            Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
+            try{
+                assertTrue(plan.applyTo(full,degrees,mirror));
+                assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
+            }finally{full.recycle();}
+            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,
+                    new ReviewGeometry(null,null,null,plan.pairReplay));
+            ReviewEdits edits=ReviewEdits.find(context,uri);
+            Bitmap original=edits.preview(),preview=edits.previewHalf(original);
+            NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));
+            Bitmap patch=edits.regionPreview(original,r->Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()));
+            try{
+                int a=0,b=0;
+                for(int y=150;y<260;y++)for(int x=220;x<426;x++){
+                    int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
+                    int shown=preview.getPixel(x,y)-original.getPixel(x,y);
+                    if(change!=0){if(x<319)a++;else if(x>=327)b++;else fail("saved overlap");}
+                    assertEquals(change,shown);
+                }
+                assertTrue("both eyes "+tag,a>0&&b>0);
+                assertNotNull(patch);
+                assertTrue(preview.sameAs(patch));
+                assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
+                assertFalse(edits.needsRegionPreview(640,1280,0));
+                assertFalse(edits.needsNativePreview(641,1280,Long.MAX_VALUE));
+            }finally{
+                if(patch!=null)patch.recycle();
+                source.recycle();control.recycle();saved.review.recycle();original.recycle();preview.recycle();
+            }
+        }
+    }
+
     @Test public void sensorTiltProtectsTheSharedRectangleAfterEncoding()throws Exception{
         Bitmap original=stripeChart();
         Bitmap control=AiPhotoFiles.preview(encode(original,97));
