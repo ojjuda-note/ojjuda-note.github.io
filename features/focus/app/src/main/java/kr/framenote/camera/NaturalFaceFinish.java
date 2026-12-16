@@ -293,15 +293,14 @@ final class NaturalFaceFinish {
         }
 
         boolean losesDetailAt(int w,int h,boolean subsampled){
-            // Even large overlapping faces can lose both eyes: a reduced JPEG
-            // block covers more of the face. JPEG subsampling can also erase
-            // eye texture on separated faces before the detail filter runs.
-            // Subsampling changes cheek reference samples and rounding even
-            // when the only edit recorded on either face is complexion.
+            // Cheek samples and their local tone guides depend on the
+            // original pixel grid even below the JPEG subsampling threshold.
+            // needsSaveGrid already checked that the review is smaller.
             int applied=passes[0]|passes[1];
-            // Both passes also use the original JPEG block boundaries to
-            // exclude shared pixels, even for a resize below 2:1.
-            if((applied&(DETAIL|SKIN))!=0&&(subsampled
+            if((applied&SKIN)!=0)return true;
+            // Subsampling can erase eye texture. Overlap protection also
+            // depends on native JPEG block boundaries at any reduction.
+            if((applied&DETAIL)!=0&&(subsampled
                     ||RectF.intersects(faces[0].bounds,faces[1].bounds)))return true;
             for(int i=0;i<2;i++)if((passes[i]&DETAIL)!=0){
                 RectF box=faces[i].bounds;

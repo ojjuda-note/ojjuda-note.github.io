@@ -80,8 +80,8 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, BROAD_SHARED, WIDE_FULL, TALL, EDGE, JOINED, SKIN_ONLY, SKIN_OVERLAP;
-        boolean complexionOnly(){return this==SKIN_ONLY||this==SKIN_OVERLAP;}
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, BROAD_SHARED, WIDE_FULL, TALL, EDGE, JOINED, SKIN_ONLY, SKIN_OVERLAP, SKIN_RESIZED;
+        boolean complexionOnly(){return this==SKIN_ONLY||this==SKIN_OVERLAP||this==SKIN_RESIZED;}
         boolean fullFace(){return this==JOINED||this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
         boolean wide(){return this==WIDE||this==WIDE_FULL||this==TALL||this==EDGE;}
     }
@@ -143,6 +143,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.SKIN_ONLY);
     }
 
+    @Test public void separateCheeksKeepTheirLightBeforeJpegSubsampling()throws Exception{
+        checkLargeEyes(Layout.SKIN_RESIZED);
+    }
+
     @Test public void overlappingCheeksProtectJpegBlocksEvenBeforeSubsampling()throws Exception{
         checkLargeEyes(Layout.SKIN_OVERLAP);
     }
@@ -186,8 +190,9 @@ public class PairPortraitTest {
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         for(int tag=1;tag<=8;tag++){
-            int width=layout==Layout.SKIN_OVERLAP?961:1283;
-            int height=layout==Layout.SKIN_OVERLAP?1922:2565;
+            boolean resized=layout==Layout.SKIN_OVERLAP||layout==Layout.SKIN_RESIZED;
+            int width=resized?961:1283;
+            int height=resized?1922:2565;
             Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(raw);
             Paint paint=new Paint();
@@ -263,7 +268,8 @@ public class PairPortraitTest {
                 assertTrue("both faces "+tag,a>0&&b>0);
                 if(layout==Layout.LANDMARKS||layout==Layout.WIDE)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
-                assertEquals(overlap||layout==Layout.SKIN_OVERLAP?1:layout==Layout.TALL?4:2,reads[0]);
+                // At 961px the padded cheeks fit in one read even for separate faces.
+                assertEquals(overlap||resized?1:layout==Layout.TALL?4:2,reads[0]);
                 if(layout==Layout.TALL){
                     assertFalse(edits.needsRegionPreview(640,1280,27L<<20));
                     int[] count={0};
