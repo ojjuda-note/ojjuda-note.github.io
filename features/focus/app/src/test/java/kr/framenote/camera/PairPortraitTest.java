@@ -73,7 +73,10 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL }
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, EDGE;
+        boolean fullFace(){return this==COMPLETE||this==WIDE_FULL||this==EDGE;}
+        boolean wide(){return this==WIDE||this==WIDE_FULL||this==EDGE;}
+    }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
         checkLargeEyes(Layout.OVERLAP);
@@ -124,17 +127,22 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.WIDE_FULL);
     }
 
+    @Test public void clippedCheekSamplesMatchSaveAcrossSensorOrientations()throws Exception{
+        checkLargeEyes(Layout.EDGE);
+    }
+
     private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
-        boolean complete=layout==Layout.COMPLETE||layout==Layout.WIDE_FULL;
+        boolean complete=layout.fullFace();
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
-        int x=layout==Layout.WIDE_FULL?(left?190:460):(left?210:440);
+        int x=layout==Layout.EDGE?(left?96:544):layout==Layout.WIDE_FULL?(left?190:460):(left?210:440);
         int center=complete?x:(left?250:400);
-        int radius=layout==Layout.WIDE||layout==Layout.WIDE_FULL?120:90;
+        int radius=layout.wide()?120:90;
         return new NaturalFaceFinish.Features(new RectF(center-radius,220-radius,center+radius,220+radius),
                 complete?ring(x,220,radius-7,radius-3):null,ring(x,206,2,4),null,
                 landmarks?new PointF[]{new PointF(x,228)}:null,
                 landmarks?ring(x,254,10,4):null,
-                complete?new PointF(x-36,235):null,complete?new PointF(x+36,235):null,0,0,0);
+                complete?new PointF(layout==Layout.EDGE&&left?4:x-36,235):null,
+                complete?new PointF(layout==Layout.EDGE&&!left?636:x+36,235):null,0,0,0);
     }
 
     private void checkLargeEyes(Layout layout)throws Exception{
@@ -151,7 +159,7 @@ public class PairPortraitTest {
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
-            int band=layout==Layout.WIDE||layout==Layout.WIDE_FULL?8:large?5:3;
+            int band=layout.wide()?8:large?5:3;
             for(int y=0;y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
@@ -171,7 +179,7 @@ public class PairPortraitTest {
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(plan.applyTo(full,degrees,mirror));
-                assertArrayEquals(layout==Layout.COMPLETE||layout==Layout.WIDE_FULL?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
+                assertArrayEquals(layout.fullFace()?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
             }finally{full.recycle();}
             Portrait[] lights=lit?new Portrait[]{
                     new Portrait(440/640f,206/1280f,.061f,.5f,false),
@@ -199,7 +207,8 @@ public class PairPortraitTest {
             try{
                 int a=0,b=0,middle=0;
                 int[] features=new int[2];
-                for(int y=95;y<345;y++)for(int x=65;x<585;x++){
+                int edge=layout==Layout.EDGE?0:65;
+                for(int y=95;y<345;y++)for(int x=edge;x<640-edge;x++){
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
                     if(change!=0){
@@ -225,9 +234,9 @@ public class PairPortraitTest {
                     Bitmap lightOnly=source.copy(Bitmap.Config.ARGB_8888,true);
                     try{
                         new ReviewGeometry(null,null,null).applyToNative(lightOnly,degrees,mirror,lights,new float[]{gains[0]*.5f});
-                        checkLargeEyeJpeg(lightOnly,saved.jpeg,tag);
+                        checkLargeEyeJpeg(lightOnly,saved.jpeg,tag,false);
                     }finally{lightOnly.recycle();}
-                }else checkLargeEyeJpeg(source,saved.jpeg,tag);
+                }else checkLargeEyeJpeg(source,saved.jpeg,tag,layout==Layout.EDGE);
                 if(tag==1&&overlap){
                     // A second action must revalidate the cache, even if the
                     // previous action retried the same bytes at full size.
@@ -252,12 +261,13 @@ public class PairPortraitTest {
         }
     }
 
-    private static void checkLargeEyeJpeg(Bitmap source,byte[] jpeg,int tag)throws Exception{
+    private static void checkLargeEyeJpeg(Bitmap source,byte[] jpeg,int tag,boolean edge)throws Exception{
         Bitmap control=AiPhotoFiles.preview(new JpegSource(encode(source)).oriented(tag));
         Bitmap result=AiPhotoFiles.preview(jpeg);
         try{
             int a=0,b=0;
-            for(int y=215;y<300;y++)for(int x=210;x<610;x++){
+            int start=edge?0:210,end=edge?result.getWidth():610;
+            for(int y=215;y<300;y++)for(int x=start;x<end;x++){
                 if(control.getPixel(x,y)==result.getPixel(x,y))continue;
                 float col=(x+.5f)*640/result.getWidth();
                 if(col<319)a++;else if(col>=327)b++;else fail("JPEG overlap "+tag);
