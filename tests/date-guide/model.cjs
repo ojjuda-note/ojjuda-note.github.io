@@ -332,6 +332,37 @@ test('validator also excludes a drive whose visiting point repeats an existing l
   assert.equal(drive.matchedRoutePoint,stop.name);
 });
 
+test('documented subsidiary venues are excluded from both date and shared map catalogs',async t => {
+  const f = await repositoryFixture(t);
+  const row = place('inside-event',{name:'이름이 다른 부속 빙상장',category:'unique',excludeFromDateGuide:true,
+    exclusionSource:{catalog:'festivals',matchedId:'festival-one',sourceUrl:'https://tour.example.org/festival',
+      checkedAt:CHECKED,reason:'공식 행사 소개에 빙상장이 같은 행사장으로 명시되어 있어요.'}});
+  f.data.places.places.push(row); f.write('places',f.data.places);
+  const result = f.check({writeExclusions:true});
+  assert.equal(result.ok,true,result.errors.join('\n'));
+  const manifest = JSON.parse(fs.readFileSync(f.manifestPath,'utf8'));
+  assert.equal(result.excludedCount,3);
+  assert.equal(manifest.exclusions.find(item => item.id === row.id).matchedId,'festival-one');
+  assert.equal(f.check().ok,true);
+  assert.equal(M.normalizeCatalog(f.data.places,f.data.drives,f.data.walks,manifest).places.some(p => p.id === row.id),false);
+  const shared = require('../../features/doori/date-model.js').normalizeData(f.data.restaurants,f.data.events,f.data.walks,
+    {...f.data.places,drives:f.data.drives.drives,exclusions:manifest.exclusions});
+  assert.equal(shared.some(p => p.publicId === row.id),false);
+  assert.equal(row.status,'active');
+});
+
+test('manual cross-catalog exclusions require a source, real check date and existing target',async () => {
+  const V = await validator;
+  const source = {catalog:'festivals',matchedId:'festival-one',sourceUrl:'https://tour.example.org/festival',
+    checkedAt:CHECKED,reason:'공식 행사에 포함된 부속 시설'};
+  for (const invalid of [null,{}, {...source,catalog:'unknown'}, {...source,matchedId:'missing'},
+    {...source,sourceUrl:'javascript:alert(1)'}, {...source,checkedAt:'2027-01-01'}, {...source,reason:''}]) {
+    const data = fixtureData();
+    Object.assign(data.places.places[0],{excludeFromDateGuide:true,exclusionSource:invalid});
+    assert.ok(V.inspectData(data,{checkedAt:CHECKED}).errors.some(error => error.includes('.exclusionSource')));
+  }
+});
+
 test('validator rejects each stale data hash and the stale deduplication-model hash',async t => {
   const f = await repositoryFixture(t);
   assert.equal(f.check({writeExclusions:true}).ok,true);
