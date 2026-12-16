@@ -1,4 +1,4 @@
-import {today} from './data.mjs?v=20261216-life201';
+import {today} from './data.mjs?v=20261216-integrations1';
 import {dateInKorea,valid} from './route.mjs';
 
 // Data from the private Android store is held in memory, never in the web journal.
