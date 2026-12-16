@@ -581,7 +581,7 @@ final class PairPortrait {
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
                 ||!source.contains(points[0][1],points[0][0]))return null;
-        if(clasp!=null&&(!p.has(7)||!p.has(8)||!p.has(9)||!p.has(10)))
+        if(clasp!=null&&(points[7][2]<MIN_SCORE||points[8][2]<MIN_SCORE||!p.has(9)||!p.has(10)))
             return recoverOutside(p,box,start,end,clasp);
         // Otherwise only one uncertain landmark may trigger a second crop.
         int weak=points[0][2]<MIN_SCORE?0:-1;
@@ -662,16 +662,17 @@ final class PairPortrait {
     }
 
     // A clasp fixes which arm is raised. Recover the other arm only when
-    // a joint is absent and every remaining anchor is strong. Retain every
+    // a joint is absent or the outside elbow needs confirmation. Retain every
     // measured joint and require both masked crops to confirm it.
     private Guide.Pose recoverOutside(Guide.Pose p,RectF box,int start,int end,Clasp clasp)throws Exception{
         int direction=start==0?1:-1;
         int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
         int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
         boolean knownElbow=p.has(elbow),knownWrist=p.has(wrist);
-        if((knownElbow&&knownWrist)||p.p[0][2]<MIN_SCORE)return null;
+        boolean weakBend=knownElbow&&knownWrist&&p.p[elbow][2]<MIN_SCORE;
+        if((knownElbow&&knownWrist&&!weakBend)||p.p[0][2]<MIN_SCORE)return null;
         for(int j=5;j<=12;j++){
-            if((j==elbow&&!knownElbow)||(j==wrist&&!knownWrist))continue;
+            if((j==elbow&&(!knownElbow||weakBend))||(j==wrist&&!knownWrist))continue;
             if(!p.has(j)||p.p[j][2]<MIN_SCORE)return null;
         }
         float aspect=image.getWidth()/(float)image.getHeight();
@@ -679,6 +680,13 @@ final class PairPortrait {
         if(span<.045f||!alignedTorso(p,box,aspect,span)
                 ||raisedInner(p,box,clasp.center,clasp.margin,direction)==null
                 ||!armWithin(p,inner,aspect,ARM_LIMIT*span))return null;
+
+        // A weak but visible bend is evidence, never an invitation to
+        // substitute a different arm. Check both original segments before
+        // spending two inferences and keep the original elbow for replay.
+        if(weakBend&&(!hanging(p,outer,direction)
+                ||!onForeground(p.p[elbow],p.p[wrist])
+                ||!armWithin(p,outer,aspect,ARM_LIMIT*span)))return null;
 
         float lowest=Math.max(p.p[11][0],p.p[12][0]);
         if(knownElbow){

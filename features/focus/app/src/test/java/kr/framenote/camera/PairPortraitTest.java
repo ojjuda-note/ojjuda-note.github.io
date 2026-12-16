@@ -3252,6 +3252,53 @@ public class PairPortraitTest {
         });
     }
 
+    // A partly visible outside elbow still constrains both masked readings.
+    private Proportions uncertainBend(boolean left,int fault)throws Exception{
+        calls=turnRetries=0;
+        clasp();
+        int elbow=left?7:8,wrist=elbow+2;
+        return plan(crop->{
+            if(crop.getHeight()==256){
+                float[][] p=raised(crop);
+                if(calls==(left?1:2)){
+                    p[elbow][2]=fault==1?.30f:.42f;
+                    if(fault==2)p[elbow][1]=.5f;
+                    if(fault==3)p[elbow][0]=.58f;
+                    if(fault==4)p[11][2]=.42f;
+                    if(fault==5)p[left?8:7][2]=.42f;
+                    if(fault==6)p[wrist][2]=.1f;
+                }
+                return p;
+            }
+            assertEquals(++turnRetries==1?230:192,crop.getHeight());
+            assertEquals(Color.BLACK,crop.getPixel(left?145:8,120));
+            float[][] p=raised(crop,left);
+            if(fault==7&&turnRetries==1)p[elbow][2]=.42f;
+            if(fault==8&&turnRetries==2)p[elbow][2]=.42f;
+            if(fault==9)p[elbow][1]+=left?.09f:-.09f;
+            if(fault==10)p[elbow][1]+=turnRetries==1?.05f:-.05f;
+            if(fault==11&&turnRetries==2)p[0][1]+=.08f;
+            for(float[] point:p)point[0]*=256f/crop.getHeight();
+            return p;
+        });
+    }
+
+    @Test public void uncertainBendRequiresTwoClearReadingsAndPinsTheOriginalArm()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int mode=0;mode<=1;mode++){
+            verifyRecoveredArm(uncertainBend(left,mode),left);
+        }
+    }
+
+    @Test public void uncertainBendCannotMoveToAnotherArmOrBorrowAWeakAnchor()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int mode=2;mode<=11;mode++){
+            assertNull("mode "+mode,uncertainBend(left,mode));
+            assertEquals("mode "+mode,mode<=6?0:mode==7||mode==9?1:2,turnRetries);
+        }
+        mask.setPixel(40,138,Color.TRANSPARENT);
+        assertNull(uncertainBend(true,0));
+        assertEquals(0,turnRetries);
+    }
+
     @Test public void missingOutsideElbowKeepsWristAndProtectsHandsOnReplay()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             Proportions edit=isolatedElbow(left,0);
