@@ -105,7 +105,7 @@ final class StudioAuto {
     }
 
     static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
-                                  float skinTone,float skinWarmth,NaturalFaceFinish.GalleryScan scan){
+                                  float skinTone,float skinWarmth,NaturalFaceFinish.CropScan scan){
         boolean changed=false;
         RectF[] boxes=new RectF[faces.size()];
         for(int i=0;i<boxes.length;i++){

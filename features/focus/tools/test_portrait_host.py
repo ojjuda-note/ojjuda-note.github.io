@@ -117,13 +117,11 @@ def isolate(work):
         'final class NaturalFaceFinish {\n'
         'static class FaceDetector implements AutoCloseable {public void close(){}} static final Object DETAILS=null;\n'
         'static class FaceDetection {static FaceDetector getClient(Object o){return null;}}\n'
-        'static List<Features> scanCrop(Bitmap b,RectF r,Matrix m,FaceDetector d){throw new AssertionError();}\n'
-        'static Features refine(Bitmap b,Features f,Matrix m,FaceDetector d,List<Features> group) throws InterruptedException '
-        '{throw new AssertionError();}\n'
+        'static List<Features> readFeatures(FaceDetector d,Bitmap b){throw new AssertionError();}\n'
         + section(finish, 'static final int AUTO=', 'private static final FaceDetectorOptions')
         + section(finish, 'static final class Features', 'private static PointF[] landmark')
         + section(finish, 'static final class Plan', 'static Plan detect(')
-        + section(finish, 'interface LiftedScan', 'private static Features refine(')
+        + section(finish, 'interface LiftedScan', 'private static List<Features> readFeatures(')
         + section(finish, 'private static int luma(', '\n}') + '\n}\n', encoding='utf-8')
     (work / 'FaceDependencies.java').write_text(
         f'package {PACKAGE}; import android.graphics.Bitmap;\n'

@@ -190,7 +190,7 @@ final class NaturalFaceFinish {
         }
     }
 
-    interface GalleryScan {List<Features> read(RectF box)throws Exception;}
+    interface CropScan {List<Features> read(Bitmap crop)throws Exception;}
 
     private static final int DETAIL=1,SKIN=2;
     private static int paintFace(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,
@@ -446,7 +446,7 @@ final class NaturalFaceFinish {
 
     // The gallery has normalized boxes but no pose or landmarks. Reuse the
     // shutter's local detector on two bounded crops before touching either face.
-    static boolean galleryDetails(Bitmap image,RectF[] boxes,float amount,GalleryScan scan){
+    static boolean galleryDetails(Bitmap image,RectF[] boxes,float amount,CropScan scan){
         if(boxes.length!=2||!(amount>0))return false;
         List<Features> group=new ArrayList<>(2);
         for(RectF b:boxes){
@@ -457,9 +457,10 @@ final class NaturalFaceFinish {
         if(scan==null&&Looper.myLooper()==Looper.getMainLooper())return false;
         try(FaceDetector detector=scan==null?FaceDetection.getClient(DETAILS):null){
             Matrix upright=new Matrix();
+            CropScan reader=scan==null?crop->readFeatures(detector,crop):scan;
             for(int i=0;i<2;i++){
                 StudioEffects.check();
-                List<Features> found=scan==null?scanCrop(image,boxes[i],upright,detector):scan.read(boxes[i]);
+                List<Features> found=scanCrop(image,boxes[i],upright,reader);
                 Features best=detailMatch(group.get(i),group,found);
                 if(best==null)continue;
                 // Retain both original exclusion boxes, but never assume a frontal pose.
@@ -484,7 +485,7 @@ final class NaturalFaceFinish {
     }
 
     private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details,List<Features> group)throws Exception{
-        List<Features> mapped=scanCrop(image,coarse.bounds,upright,details);
+        List<Features> mapped=scanCrop(image,coarse.bounds,upright,crop->readFeatures(details,crop));
         Features best=detailMatch(coarse,group,mapped);
         if(best==null)return coarse;
         return new Features(coarse.bounds,best.outline,
@@ -493,7 +494,7 @@ final class NaturalFaceFinish {
                 best.leftCheek!=null?best.leftCheek:coarse.leftCheek,best.rightCheek!=null?best.rightCheek:coarse.rightCheek,
                 coarse.yaw,coarse.pitch,coarse.roll);
     }
-    private static List<Features> scanCrop(Bitmap image,RectF bounds,Matrix upright,FaceDetector details)throws Exception{
+    private static List<Features> scanCrop(Bitmap image,RectF bounds,Matrix upright,CropScan reader)throws Exception{
         RectF region=new RectF(bounds);region.inset(-region.width()*.24f,-region.height()*.20f);
         float scale=440f/Math.max(region.width(),region.height());int w=Math.max(1,Math.round(region.width()*scale)),h=Math.max(1,Math.round(region.height()*scale));
         Matrix crop=new Matrix(upright);crop.postTranslate(-region.left,-region.top);crop.postScale(scale,scale);
@@ -501,14 +502,21 @@ final class NaturalFaceFinish {
         try{
             Canvas canvas=new Canvas(view);canvas.concat(crop);
             canvas.drawBitmap(image,null,new RectF(0,0,image.getWidth(),image.getHeight()),new Paint(Paint.FILTER_BITMAP_FLAG));
-            List<Face> found=Tasks.await(details.process(InputImage.fromBitmap(view,0)));
+            List<Features> found=reader.read(view);
             Matrix toScene=new Matrix();toScene.setScale(1/scale,1/scale);toScene.postTranslate(region.left,region.top);
             List<Features> mapped=new ArrayList<>(found.size());
-            for(Face f:found)mapped.add(features(f).map(toScene));
+            for(Features f:found)mapped.add(f.map(toScene));
             return mapped;
         }finally{view.recycle();}
     }
     private static PointF[] better(PointF[] detailed,PointF[] coarse){return detailed.length>=coarse.length?detailed:coarse;}
+
+    private static List<Features> readFeatures(FaceDetector detector,Bitmap crop)throws Exception{
+        List<Face> found=Tasks.await(detector.process(InputImage.fromBitmap(crop,0)));
+        List<Features> result=new ArrayList<>(found.size());
+        for(Face face:found)result.add(features(face));
+        return result;
+    }
 
     private static int luma(int c){return (54*((c>>16)&255)+183*((c>>8)&255)+19*(c&255)+128)>>8;}
     private static float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}

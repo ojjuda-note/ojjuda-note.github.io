@@ -41,11 +41,18 @@ public class PairPortraitTest {
                 try{
                     assertTrue(StudioAuto.applyFaceLight(output,boxes,255,0,0,b->{
                         assertTrue(light.sameAs(output));
-                        scans[0]++;
-                        if(scenario==2)return Collections.singletonList(marks.get(0));
+                        assertEquals(349,b.getWidth());
+                        assertEquals(440,b.getHeight());
+                        // Return coordinates on the detector's actual expanded crop.
+                        float x=boxes.get(scans[0]++).bounds.centerX()*400;
+                        Matrix local=new Matrix();
+                        local.setTranslate(88.8f-x,-32);
+                        local.postScale(440f/224,440f/224);
+                        NaturalFaceFinish.Features a=marks.get(0).map(local),z=marks.get(1).map(local);
+                        if(scenario==2)return Collections.singletonList(a);
                         if(scenario==3&&scans[0]==2)throw new IOException("missing second crop");
-                        if(scenario==4)return Arrays.asList(marks.get(0),marks.get(0),marks.get(1));
-                        return marks;
+                        if(scenario==4)return Arrays.asList(a,a,z);
+                        return Arrays.asList(a,z);
                     }));
                     assertEquals(2,scans[0]);
                     if(mode>=2){
