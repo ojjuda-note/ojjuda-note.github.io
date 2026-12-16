@@ -22,7 +22,7 @@ class TestLocationManifest(unittest.TestCase):
                                  {'scheme':'ojjuda', 'host':'agit-location', 'path':'/enable'})
                 self.assertEqual(activity.get(ANDROID+'exported'), 'true')
 
-    def test_only_agit_adds_location_permissions(self):
+    def test_location_permissions_are_separate_for_each_app(self):
         expected = {'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'POST_NOTIFICATIONS'}
         sharing_only = {'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION',
                         'WAKE_LOCK'}
@@ -32,9 +32,21 @@ class TestLocationManifest(unittest.TestCase):
                            for p in root.findall('uses-permission')}
             if app == 'agit':
                 self.assertTrue(expected <= permissions, permissions)
-            self.assertEqual(permissions & sharing_only, set(), app)
+            if app == 'lifetime':
+                self.assertEqual(permissions & sharing_only, {'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION'})
+                self.assertTrue({'ACTIVITY_RECOGNITION', 'health.READ_STEPS', 'FOREGROUND_SERVICE_HEALTH'} <= permissions)
+                self.assertFalse({'ACCESS_BACKGROUND_LOCATION','health.WRITE_STEPS','health.READ_SLEEP'} & permissions)
+                services = root.find('application').findall('service')
+                for name, kind in [('PathService','location'),('WalkService','health')]:
+                    service, = [s for s in services if s.get(ANDROID+'name').endswith('.'+name)]
+                    self.assertEqual(service.get(ANDROID+'exported'), 'false')
+                    self.assertEqual(service.get(ANDROID+'foregroundServiceType'), kind)
+            else:
+                self.assertEqual(permissions & sharing_only, set(), app)
+                self.assertNotIn('health.READ_STEPS', permissions)
+                self.assertNotIn('ACTIVITY_RECOGNITION', permissions)
             self.assertIn('POST_NOTIFICATIONS', permissions, app)
-            self.assertEqual('ACCESS_FINE_LOCATION' in permissions, app in ('agit', 'star'), app)
+            self.assertEqual('ACCESS_FINE_LOCATION' in permissions, app in ('agit', 'star', 'lifetime'), app)
         # The shared manifest keeps no permissions or components of its own.
         common = ET.fromstring(main_manifest())
         self.assertEqual(common.findall('uses-permission'), [])
