@@ -322,8 +322,17 @@ final class ReviewEdits {
             else return null;
         }
         if(Rect.intersects(patches[0],patches[1])){
-            patches[0].union(patches[1]);
-            patches[1].setEmpty();
+            Rect joint=new Rect(patches[0]);
+            joint.union(patches[1]);
+            if(!joint.intersect(0,0,pairWidth,pairHeight))return null;
+            if((long)joint.width()*joint.height()<=512*512){
+                patches[0]=joint;
+                patches[1].setEmpty();
+            }else{
+                if(geometry.body!=null)return null;
+                for(float gain:gains)if(gain>0)return null;
+                if(!pair.independentEyes(scale,patches))return null;
+            }
         }
         for(Rect patch:patches)if(!patch.isEmpty()){
             if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;

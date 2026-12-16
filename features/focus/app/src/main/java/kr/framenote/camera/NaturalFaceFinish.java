@@ -8,6 +8,7 @@ import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PointF;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Looper;
 import com.google.android.gms.tasks.Tasks;
@@ -302,6 +303,26 @@ final class NaturalFaceFinish {
                 if(box.width()*w/width<24||box.height()*h/height<24)return true;
             }
             return false;
+        }
+
+        // Keep both exclusion boxes and each face's original sampling grid.
+        // A second pass over shared padding is safe only when neither eye
+        // filter reaches the other tile. visibleChain then drops that partner.
+        boolean independentEyes(Matrix scale,Rect[] patches){
+            for(int i=0;i<2;i++){
+                if(passes[i]!=DETAIL)return false;
+                Features f=faces[i].map(scale);
+                if(f.leftCheek!=null||f.rightCheek!=null||f.outline.length+f.nose.length+f.lips.length!=0
+                        ||f.leftEye.length+f.rightEye.length==0)return false;
+                RectF eyes=new RectF(Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE);
+                for(PointF[] eye:new PointF[][]{f.leftEye,f.rightEye})for(PointF p:eye)eyes.union(p.x,p.y);
+                // Cover the 0.132 eye falloff, mask interpolation, far taps,
+                // strip guard and review interpolation, even for a single point.
+                float pad=.18f*Math.max(f.bounds.width(),f.bounds.height())+10;
+                eyes.inset(-pad,-pad);
+                if(RectF.intersects(eyes,new RectF(patches[1-i])))return false;
+            }
+            return true;
         }
 
         void applyHalf(Bitmap image){
