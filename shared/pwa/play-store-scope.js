@@ -6,8 +6,8 @@
   const guide = '/features/guide/agit-play.html';
   const serviceHosts = new Set(['ojjuda.kr', 'ojjuda.com']);
   const shortRoutes = /* staged short routes */ {};
-  // Matgo keeps its server-verified member age gate in both the app and web.
-  const adultGames = new Set(('photo_ttang photo-ttang drinking croc liar king minority mission bottle bomb stopwatch truth initial fingers imagevote updown partyroulette secretcount shapematch party-live party-vote').split(' '));
+  // Matgo and Photo Ttang keep their server-verified member age gates in the app and web.
+  const adultGames = new Set(('drinking croc liar king minority mission bottle bomb stopwatch truth initial fingers imagevote updown partyroulette secretcount shapematch party-live party-vote').split(' '));
   const adult = id => adultGames.has(String(id).trim().toLowerCase());
   const adultQuery = url => url.searchParams.getAll('game').some(adult);
   let installed = false;
@@ -44,7 +44,7 @@
     if (alias) { url = new URL(alias, url.origin); path = pathname(url); }
     if (adultQuery(url)) return true;
     const gamePath = path.toLowerCase().replace(/^\/games\//, '/').split('/')[1].replace(/\.html$/, '');
-    return (path.startsWith('/games/') && adult(gamePath)) || ['photo-ttang', 'drinking'].includes(gamePath) || gamePath === 'photo-territory';
+    return (path.startsWith('/games/') && adult(gamePath)) || gamePath === 'drinking';
   }
   function urlFor(value) {
     let url;
@@ -98,7 +98,7 @@
 
     const style = document.createElement('style');
     style.id = 'ojjuda-play-community-scope';
-    style.textContent = '[data-play-scope-blocked],[data-arcade-adult]:not([data-act="matgo-open"]),[data-drinking-shortcut]{display:none!important}';
+    style.textContent = '[data-play-scope-blocked],[data-arcade-adult]:not([data-act="matgo-open"]):not([data-v="photo_ttang"]),[data-drinking-shortcut]{display:none!important}';
     document.head.appendChild(style);
     const observed = new WeakSet();
     const observer = new MutationObserver(records => {
