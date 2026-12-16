@@ -805,6 +805,14 @@ public class PairPortraitTest {
     }
 
     private void checkBodyReview(boolean wide,int tag,int width,int height)throws Exception{
+        checkBodyReview(wide,tag,width,height,false);
+    }
+
+    @Test public void jointReviewDenoisedPairKeepsLocalChangesOverReducedTone()throws Exception{
+        checkBodyReview(true,7,2560,3413,true);
+    }
+
+    private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
@@ -812,7 +820,13 @@ public class PairPortraitTest {
         Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
         int[] line=new int[raw.getWidth()];
         for(int y=0;y<raw.getHeight();y++){
-            for(int x=0;x<line.length;x++)line[x]=0xff875d4e+0x010101*((x/5+y/7)%4*10);
+            for(int x=0;x<line.length;x++){
+                int band=(x/5+y/7)%4;
+                if(tone){
+                    int v=(x*17+y*41+x*y%13)%33-16;
+                    line[x]=Color.rgb(106+v,67-v/4,53+band*9);
+                }else line[x]=0xff875d4e+0x010101*(band*10);
+            }
             raw.setPixels(line,0,line.length,0,y,line.length,1);
         }
         byte[] jpeg=encode(raw);raw.recycle();
@@ -835,7 +849,10 @@ public class PairPortraitTest {
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/small-body");
         float[] gains={.15f,.19f};
-        ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));
+        float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
+        AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
+        ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,curve,lights,gains,
+                new ReviewGeometry(null,body,null,pair),tone?.5f:0);
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertTrue(edits.needsNativePreview(w,h,Long.MAX_VALUE));
         assertFalse(edits.needsRegionPreview(w,h,Long.MAX_VALUE));
@@ -858,6 +875,25 @@ public class PairPortraitTest {
             Bitmap clean=edits.preview();
             try{assertTrue(original.sameAs(clean));}finally{clean.recycle();}
         }
+        // Compare local changes against each path's own global tone. At this
+        // scale only the full-resolution path includes native chroma cleanup.
+        Bitmap base=original,reference=control;
+        if(tone){
+            Bitmap clean=sensor.copy(Bitmap.Config.ARGB_8888,true);
+            base=original.copy(Bitmap.Config.ARGB_8888,true);
+            try{
+                assertTrue(ShadowChroma.apply(clean,.25f));
+                float[] half=new ColorMatrix().getArray();
+                for(int i=0;i<20;i++)half[i]=(half[i]+matrix[i])*.5f;
+                ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                curve.writeHalf(new DataOutputStream(bytes));
+                AutoToneCurve weak=new AutoToneCurve(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())));
+                NativePhoto.applyTone(clean,half,weak);
+                NativePhoto.applyTone(base,half,weak);
+                assertFalse(original.sameAs(base));
+                reference=Photo.reviewBitmap(clean,Photo.rotationDegrees(tag),Photo.isReflected(tag));
+            }finally{clean.recycle();}
+        }
         sensor.recycle();
         Bitmap stored=edits.halfCopy(jpeg,new JpegSource(jpeg)).review;
         Bitmap projected=original.copy(Bitmap.Config.ARGB_8888,true);
@@ -867,7 +903,10 @@ public class PairPortraitTest {
             assertTrue(body.applyReview(projected,.5f,width,height));
             int[] counts=new int[4];
             int[] a=new int[w],b=new int[w],c=new int[w],d=new int[w],e=new int[w],f=new int[w];
+            int[] reducedTone=new int[w],nativeTone=new int[w];
             for(int y=0;y<h;y++){
+                base.getPixels(reducedTone,0,w,0,y,w,1);
+                reference.getPixels(nativeTone,0,w,0,y,w,1);
                 original.getPixels(a,0,w,0,y,w,1);
                 preview.getPixels(b,0,w,0,y,w,1);
                 control.getPixels(c,0,w,0,y,w,1);
@@ -876,10 +915,10 @@ public class PairPortraitTest {
                 projected.getPixels(f,0,w,0,y,w,1);
                 for(int x=0;x<w;x++){
                     assertEquals(d[x]-c[x],b[x]-a[x]);
-                    assertEquals(b[x],e[x]);
+                    assertEquals(d[x]-nativeTone[x],e[x]-reducedTone[x]);
                     if(y<300)assertEquals(a[x],f[x]);
-                    if(x>=435&&x<525&&y>=100&&y<170)assertEquals(a[x],e[x]);
-                    if(e[x]!=a[x])counts[(x<w/2?0:1)+(y<300?0:2)]++;
+                    if(x>=435&&x<525&&y>=100&&y<170)assertEquals(reducedTone[x],e[x]);
+                    if(e[x]!=reducedTone[x])counts[(x<w/2?0:1)+(y<300?0:2)]++;
                 }
             }
             for(int count:counts)assertTrue(Arrays.toString(counts),count>0);
@@ -891,6 +930,7 @@ public class PairPortraitTest {
                 assertNull(conflict.regionPreview(original,r->{fail("read before checking overlap");return null;}));
             }
         }finally{
+            if(tone){base.recycle();reference.recycle();}
             original.recycle();preview.recycle();control.recycle();
             stored.recycle();partial.recycle();projected.recycle();
         }
