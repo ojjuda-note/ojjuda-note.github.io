@@ -2437,6 +2437,34 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void taperedFingerOpeningPreservesBothHandsUntilSleevesSeparate()throws Exception{
+        for(int tail:new int[]{1,2})for(int alpha:new int[]{0,80}){
+            clasp();
+            for(int y=28;y<32;y++)for(int x=121;x<129;x++)mask.setPixel(x,y,Color.TRANSPARENT);
+            for(int y=32;y<32+tail;y++)for(int x=124;x<126;x++)
+                mask.setPixel(x,y,Color.argb(alpha,255,255,255));
+            for(boolean duplicate:new boolean[]{false,true}){
+                calls=0;
+                Proportions pair=plan(crop->{
+                    boolean left=calls==0;
+                    int opposite=left?148:5;
+                    assertEquals(Color.GRAY,crop.getPixel(opposite,30));
+                    assertEquals(Color.BLACK,crop.getPixel(opposite,46));
+                    float[][] p=raised(crop);
+                    if(duplicate&&!left)p[9][1]=(.51f*256-102)/154;
+                    return p;
+                });
+                assertEquals(2,calls);
+                if(duplicate)assertNull(pair);
+                else{
+                    assertNotNull(pair);
+                    assertEquals(0,shift(pair,.50f,.10f),0);
+                    assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+                }
+            }
+        }
+    }
+
     @Test public void raisedWristUsesSolidNativeSupportAtASoftGridEdge()throws Exception{
         // y=.10 is inside row 25. On the 128 grid the rounded sample
         // blends rows 26 and 27, where the finger opening already starts.

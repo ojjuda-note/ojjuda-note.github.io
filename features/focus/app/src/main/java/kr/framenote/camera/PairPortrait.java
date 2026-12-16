@@ -299,7 +299,7 @@ final class PairPortrait {
         int limit=(int)(Math.min(a.bottom,b.bottom)*h);
         int handEnd=(int)(Math.min(a.centerY(),b.centerY())*h);
         int[] cuts=null;
-        int run=0,priorLeft=0,priorRight=0,older=0,previous=0;
+        int run=0,taper=0,priorLeft=0,priorRight=0,older=0,previous=0;
         boolean joined=false;
         for(int y=0;y<limit;y++){
             int base=y*w;
@@ -314,8 +314,18 @@ final class PairPortrait {
             // Fingers may enclose an opening longer than three rows.
             // If the entire strip rejoins above both face centers, retain
             // the clasp until the sleeves actually separate below it.
-            if(l==end&&run>=3&&y<handEnd)java.util.Arrays.fill(cuts,y-run,y,0);
+            if(l==end&&run>=3&&y<handEnd)java.util.Arrays.fill(cuts,y-run-taper,y,0);
             while(r>l&&(pixels[base+r-1]>>>24)>=155)r--;
+            // A rounded opening can end in one or two soft pixels.
+            // Follow that tip only to confirm closure. Never use it as
+            // a cut or as evidence for a new sleeve channel.
+            if(run>=3&&y<handEnd&&r-l<=2&&l<priorRight&&r>priorLeft){
+                taper++;
+                priorLeft=l;
+                priorRight=r;
+                continue;
+            }
+            if(taper>0){taper=0;run=0;}
             if(l-first<2||end-r<2){run=0;continue;}
             if((pixels[base+l]>>>24)>35)l++;
             if(r>l&&(pixels[base+r-1]>>>24)>35)r--;
