@@ -12,7 +12,7 @@ test('walking estimate filters single jolts, noise and sampling pauses',async()=
   }
   assert.equal(n,16);assert.equal(s({x:0,y:0,z:13},20000),0);
 });
-test('upgrade preserves the original TWA settings, goals and estimates without duplicating them',async t=>{
+test('upgrade preserves the original TWA settings and estimates without duplicating them',async t=>{
  const w=new JSDOM(read('lifetime/index.html'),{url:'https://ojjuda.kr/lifetime/',runScripts:'outside-only',pretendToBeVisual:true}).window;
  t.after(()=>w.close());
  const fixed=Date.parse(today+'T18:00:00+09:00');
@@ -28,9 +28,8 @@ test('upgrade preserves the original TWA settings, goals and estimates without d
  const key='life-clock-settings-v3';
  const journal='ojjuda:lifetime:fitness:v1:my';
  w.localStorage.setItem(key,raw);
- w.localStorage.setItem('ojjuda:lifetime:week',JSON.stringify({[Math.floor((fixed+32400000)/86400000)]:0}));
  w.localStorage.setItem('other-app','keep');
- const code=['population','research','estimate','conditions','survival','clock-scenery','clock-display','clock','daily'].map(f=>read('features/lifetime/'+f+'.js')).join('\n');
+ const code=['population','research','estimate','conditions','survival','clock-scenery','clock-display','clock'].map(f=>read('features/lifetime/'+f+'.js')).join('\n');
  w.eval(code);
  const before=w.document.getElementById('remaining').textContent;
  const old={};
@@ -48,7 +47,6 @@ test('upgrade preserves the original TWA settings, goals and estimates without d
  assert.equal(get('remaining').textContent,before);assert.equal(get('birth-time').value,'08:45');
  assert.equal(get('remaining-label').textContent,'남은 시간');
  for(const field of ['exam-conditions','input-pressure','input-glucose','input-history','input-newdiabetes','input-kidney','input-liver'])assert.equal(get(field),null,field);
- assert.equal(doc.getElementById('daily-choice').options.length,7);
  assert.equal(doc.querySelectorAll('#nav button').length,6);
  assert(!doc.getElementById('app').textContent.includes('6,842'));
  for(let n=1;n<=5;n++){click('nav'+n);assert(doc.querySelector('#app').textContent.length>20)}

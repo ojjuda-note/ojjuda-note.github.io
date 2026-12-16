@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://ojjuda.kr/lifetime-journal/">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=6123ec516">
 <script defer src="/shared/share/page-share.js?v=20261216-journal1"></script>
-<link rel="stylesheet" id="classicTheme" href="/features/lifetime/style.css?v=20261216-health1">
+<link rel="stylesheet" id="classicTheme" href="/features/lifetime/style.css?v=20261216-goalclean1">
 <script defer src="/features/lifetime/population.js?v=5f56da251"></script>
 <script defer src="/features/lifetime/research.js?v=5bc04de35"></script>
 <script defer src="/features/lifetime/estimate.js?v=ac4ec5200"></script>
@@ -28,7 +28,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="road-tiles" content="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
 <link rel="preload" href="/features/lifetime/health/fonts/dmsans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-clock1" media="not all">
+<link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261216-goalclean1" media="not all">
 <link rel="stylesheet" id="mapStyle" href="/features/lifetime/health/leaflet/leaflet.css?v=20261216-life200" media="not all">
 <link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261216-life200" media="not all">
 </head>
@@ -75,65 +75,6 @@
   <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활·건강 정보 입력</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
   <div id="birth-edit-position"></div>
-  <section id="daily-goal" aria-label="오늘의 작은 목표">
-    <label for="daily-choice">오늘의 작은 목표</label>
-    <div class="goalrow">
-      <select id="daily-choice"></select>
-      <button type="button"></button>
-    </div>
-    <p class="goalnote"><output aria-live="polite"></output> <small>· 이 기기에서만 기록</small></p>
-  </section>
-  <details id="health-tips">
-    <summary>
-      <span class="tip-label">오늘의 건강 팁<span id="tip-topic"></span></span>
-      <span class="tip-action"><span>모아보기</span><span>접기</span></span>
-      <span id="tip-text">수면부터 손 씻기까지, 생활 속 건강 습관을 살펴보세요.</span>
-    </summary>
-    <div class="tip-library">
-      <section>
-        <h3>수면</h3>
-        <ul>
-          <li>잠들기 30분 전에는 휴대폰과 TV를 꺼 보세요.</li>
-          <li>주말에도 평소와 비슷한 시간에 일어나 보세요.</li>
-          <li>오후에는 카페인이 없는 음료를 골라 보세요.</li>
-          <li>잠들기 전에 방을 조용하고 서늘하게 해 보세요.</li>
-        </ul>
-        <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener noreferrer">미국 CDC · 수면 안내</a>
-      </section>
-      <section>
-        <h3>식사</h3>
-        <ul>
-          <li>오늘은 과일 주스 대신 과일을 그대로 먹어 보세요.</li>
-          <li>식품을 고를 때는 같은 양을 기준으로 나트륨 함량을 비교해 보세요.</li>
-          <li>밥을 지을 때 콩이나 현미를 조금 섞어 보세요.</li>
-          <li>간장을 더 넣기 전에 먼저 맛을 보세요.</li>
-        </ul>
-        <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener noreferrer">WHO · 건강한 식사</a>
-      </section>
-      <section>
-        <h3>신체 활동</h3>
-        <ul>
-          <li>가까운 곳에 갈 때는 천천히 걸어 보세요.</li>
-          <li>오래 앉아 있었다면 편한 자세로 잠깐 몸을 움직여 보세요.</li>
-          <li>좋아하는 노래 한 곡에 맞춰 가볍게 몸을 움직여 보세요.</li>
-          <li>오늘은 친구와 이야기하며 가볍게 산책해 보세요.</li>
-        </ul>
-        <a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity" target="_blank" rel="noopener noreferrer">WHO · 신체 활동</a>
-      </section>
-      <section>
-        <h3>손 씻기</h3>
-        <ul>
-          <li>손을 씻을 때는 손등과 손가락 사이, 손톱 밑도 꼼꼼히 문질러 주세요.</li>
-          <li>요리하기 전과 후에는 비누로 손을 씻어 주세요.</li>
-          <li>코를 풀거나 재채기를 한 뒤에는 손을 씻어 주세요.</li>
-          <li>반려동물이나 사료를 만진 뒤에는 비누로 손을 씻어 주세요.</li>
-        </ul>
-        <a href="https://www.cdc.gov/clean-hands/about/index.html" target="_blank" rel="noopener noreferrer">미국 CDC · 손 씻기</a>
-      </section>
-    </div>
-    <p>일반적인 생활 정보예요. 내 몸 상태에 맞게 실천하세요.</p>
-  </details>
-  <script defer src="/features/lifetime/daily.js?v=20261216-health1"></script>
   <dialog id="condition-dialog" aria-labelledby="dialog-title">
     <form id="condition-form">
       <header class="form-head"><h2 id="dialog-title" tabindex="-1">생활·건강 정보 입력</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>
@@ -225,14 +166,14 @@
   <header id="header"></header>
   <div id="originalClock"></div>
   <main id="app" tabindex="-1"></main>
-  <div id="dailyExtras"></div>
+  <div id="clockExtras"></div>
   <div id="serviceBanners"></div>
   <nav id="nav" aria-label="주 메뉴"></nav>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <footer id="healthFooter"><a href="/lifetime-journal/privacy.html">기록과 개인정보</a></footer>
 </div>
-<script type="module" src="/features/lifetime/health/web-journal.mjs?v=20261216-clock1"></script>
+<script type="module" src="/features/lifetime/health/web-journal.mjs?v=20261216-goalclean1"></script>
 <script src="/features/home/tester-popup.js?v=20261215-hide1" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>

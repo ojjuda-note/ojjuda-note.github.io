@@ -1,15 +1,13 @@
 // Upgrade only after the existing forms, storage, styles and all essential modules are ready.
 const get=id=>document.getElementById(id);
 const legacy=get('classicClock');
-const extras=get('dailyExtras');
-const goals=get('daily-goal'), tips=get('health-tips'), sources=legacy.querySelector('details.more');
+const extras=get('clockExtras');
+const sources=legacy.querySelector('details.more');
 const banners=legacy.querySelector('.service-banners'),share=legacy.querySelector('[data-share-page]');
 // The clock page owns the original lifetime features. Every other tab is the new dashboard only.
 export function showExtras(tab){
   const clock=tab===5;
   extras.hidden=!clock;
-  goals.hidden=!clock;
-  tips.hidden=!clock;
   sources.hidden=!clock;
   if(banners)banners.hidden=tab!==4;
 }
@@ -47,7 +45,7 @@ export async function mount(panel,render){
   root.append(style,instrument,actions,feedback,dialog);
   panel.mount(root);
   if(share)get('healthFooter').prepend(share);
-  extras.append(goals,tips,sources);
+  extras.append(sources);
   const bannerHost=get('serviceBanners');
   if(banners)(bannerHost||extras).append(banners);
   get('classicTheme').disabled=true;
