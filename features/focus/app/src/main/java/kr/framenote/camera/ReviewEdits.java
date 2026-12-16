@@ -7,6 +7,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.UUID;
@@ -266,12 +267,43 @@ final class ReviewEdits {
     }
 
     private static final class RegionPlan {
-        final Rect[] patches,protectedRegions;
+        final ArrayList<FaceTile> tiles=new ArrayList<>(2);
+        final Rect[] protectedRegions;
         final Portrait[] lights;
         final Matrix scale;
-        RegionPlan(Rect[] patches,Rect[] protectedRegions,Portrait[] lights,Matrix scale){
+        RegionPlan(Rect[] protectedRegions,Portrait[] lights,Matrix scale){
             this.protectedRegions=protectedRegions;
-            this.patches=patches;this.lights=lights;this.scale=scale;
+            this.lights=lights;this.scale=scale;
+        }
+
+        // Keep the filter and all its inputs together. A shadow fill is
+        // pointwise, so its upper and lower margins can run independently.
+        boolean add(Rect patch,Rect core){
+            int rows=512*512/patch.width();
+            if(patch.height()<=rows){
+                tiles.add(new FaceTile(patch,patch.top,patch.bottom,true));
+                return true;
+            }
+            if(core==null||!core.intersect(patch)||rows<core.height()+6)return false;
+            int top=Math.max(patch.top,core.centerY()-rows/2+3);
+            int bottom=Math.min(patch.bottom,top+rows-6);
+            if(top-patch.top+3>rows||patch.bottom-bottom+3>rows)return false;
+            if(top>patch.top)tiles.add(new FaceTile(patch,patch.top,top,false));
+            tiles.add(new FaceTile(patch,top,bottom,true));
+            if(bottom<patch.bottom)tiles.add(new FaceTile(patch,bottom,patch.bottom,false));
+            return true;
+        }
+    }
+
+    private static final class FaceTile {
+        final Rect crop;
+        final int from,to;
+        final boolean finish;
+        FaceTile(Rect patch,int from,int to,boolean finish){
+            this.from=from;this.to=to;this.finish=finish;
+            // Adjacent tiles share the interpolation and denoiser taps.
+            // Transfer each review row only in the tile owning its first tap.
+            crop=new Rect(patch.left,Math.max(patch.top,from-3),patch.right,Math.min(patch.bottom,to+3));
         }
     }
 
@@ -330,6 +362,7 @@ final class ReviewEdits {
                 }
             }
         }
+        Rect[] cores={new Rect(patches[0]),new Rect(patches[1])};
         // Lighting can arrive in a different detection order. Group by spatial
         // support only. Merge touching filters before either face is painted.
         Rect[] fills=new Rect[lights.length];
@@ -350,7 +383,8 @@ final class ReviewEdits {
                 patches[owner].union(light);
             }
         }
-        if(Rect.intersects(patches[0],patches[1])){
+        boolean shared=Rect.intersects(patches[0],patches[1]);
+        if(shared){
             Rect joint=new Rect(patches[0]);
             joint.union(patches[1]);
             if(!joint.intersect(0,0,pairWidth,pairHeight))return null;
@@ -366,11 +400,13 @@ final class ReviewEdits {
                 if(!pair.independentFilters(scale,patches))return null;
             }
         }
-        for(Rect patch:patches)if(!patch.isEmpty()){
-            if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
+        RegionPlan plan=new RegionPlan(protectedRegions,lights,scale);
+        for(int i=0;i<patches.length;i++)if(!patches[i].isEmpty()){
+            if(!patches[i].intersect(0,0,pairWidth,pairHeight)
+                    ||!plan.add(patches[i],shared?null:cores[i]))return null;
         }
         if(protectedRegions!=null)System.arraycopy(patches,0,protectedRegions,2,2);
-        return new RegionPlan(patches,protectedRegions,lights,scale);
+        return plan;
     }
 
     Bitmap regionPreview(Bitmap upright,RegionSource source){
@@ -379,7 +415,6 @@ final class ReviewEdits {
     }
 
     private Bitmap regionPreview(Bitmap upright,RegionSource source,RegionPlan plan){
-        Rect[] patches=plan.patches;
         Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
         try{
@@ -389,9 +424,9 @@ final class ReviewEdits {
             Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions,
                     bands->paintBody(out,source,x,y,bands)))return null;
-            for(Rect patch:patches)if(!patch.isEmpty()){
-                RegionSamples samples=new RegionSamples(patch,x,y);
-                if(!paintRegion(out,source,samples,plan.lights,new Matrix(plan.scale)))return null;
+            for(FaceTile tile:plan.tiles){
+                RegionSamples samples=new RegionSamples(tile.crop,x,y,tile.crop.left,tile.crop.right,tile.from,tile.to);
+                if(!paintRegion(out,source,samples,plan.lights,tile.finish?new Matrix(plan.scale):null))return null;
             }
             complete=true;
             return out;
@@ -414,12 +449,13 @@ final class ReviewEdits {
         int degrees=Photo.rotationDegrees(direction);
         boolean reflect=Photo.isReflected(direction);
         return paintTile(out,source,samples,tile->{
-            scale.postTranslate(-patch.left,-patch.top);
             for(int i=0;i<lights.length;i++)if(gains[i]>0){
                 Portrait f=lights[i];
                 float rx=f.radius*pairWidth;
                 Portrait.fillShadows(tile,gains[i],f.x*pairWidth-patch.left,f.y*pairHeight-patch.top,rx,rx*1.25f);
             }
+            if(scale==null)return;
+            scale.postTranslate(-patch.left,-patch.top);
             PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
             origin.offset(-patch.left,-patch.top);
             Rect frame=new Rect(-patch.left,-patch.top,pairWidth-patch.left,pairHeight-patch.top);
@@ -477,9 +513,13 @@ final class ReviewEdits {
         }
 
         RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y,int from,int to){
+            this(patch,x,y,from,to,patch.top,patch.bottom);
+        }
+
+        RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y,int from,int to,int firstRow,int limit){
             this.patch=patch;this.x=x;this.y=y;
             left=start(x,from);right=Math.min(start(x,to),end(x,patch.right,left));
-            top=start(y,patch.top);bottom=end(y,patch.bottom,top);
+            top=start(y,firstRow);bottom=Math.min(start(y,limit),end(y,patch.bottom,top));
         }
 
         private static int start(Photo.ReviewAxis axis,int min){

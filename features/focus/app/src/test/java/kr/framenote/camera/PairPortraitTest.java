@@ -813,6 +813,14 @@ public class PairPortraitTest {
     }
 
     private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone)throws Exception{
+        checkBodyReview(wide,tag,width,height,tone,.018f);
+    }
+
+    @Test public void largeFillWithTorsoKeepsBothEyesAndLightingAcrossCuts()throws Exception{
+        checkBodyReview(true,7,3024,4032,false,.098f);
+    }
+
+    private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
@@ -834,7 +842,7 @@ public class PairPortraitTest {
         Portrait[] lights=new Portrait[2];
         for(int i=0;i<2;i++){
             int x=240+i*480;
-            lights[i]=new Portrait(x/(float)w,218f/h,.018f,.75f,false);
+            lights[i]=new Portrait(x/(float)w,218f/h,radius,.75f,false);
             if(wide){
                 pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-115,102,x+115,294),null,
                         ring(x-16,213,4,3),ring(x+16,213,4,3),null,null,null,null,0,0,0);
@@ -867,7 +875,8 @@ public class PairPortraitTest {
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
+        if(radius>.09f)assertTrue("bounded face strips",reads[0]>10&&reads[0]<=14);
+        else assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
         if(tag==1){
             int[] attempts={0};
             assertNull(edits.regionPreview(original,r->++attempts[0]==2?null:
