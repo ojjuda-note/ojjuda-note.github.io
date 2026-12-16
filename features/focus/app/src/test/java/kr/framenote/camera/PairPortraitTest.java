@@ -266,6 +266,20 @@ public class PairPortraitTest {
             if(tone)assertNotEquals(before.getPixel(50,50),saved.review.getPixel(50,50));
             assertTrue("EXIF "+tag,shown.sameAs(saved.review));
             assertTrue(edit.canPreviewSkinDirectly(823,1280,budget));
+            if(!tone&&!sharedLight){
+                // Supply decoded sensor pixels because Robolectric's region
+                // decoder does not provide the JPEG contents.
+                Bitmap full=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+                Bitmap tiled=null;
+                try{
+                    tiled=edit.regionPreview(before,r->Bitmap.createBitmap(full,r.left,r.top,r.width(),r.height()));
+                    assertNotNull(tiled);
+                    assertTrue("translated cheek guide "+tag,tiled.sameAs(saved.review));
+                }finally{
+                    if(tiled!=null)tiled.recycle();
+                    full.recycle();
+                }
+            }
             assertNull(edit.sourcePreview(before,8L<<20));
         }finally{
             if(shown!=null)shown.recycle();

@@ -25,6 +25,38 @@ final class PortraitComplexion {
         return Math.max(Math.abs((a>>16&255)-(b>>16&255)-dg),Math.abs((a&255)-(b&255)-dg));
     }
 
+    // Anchor the guide to the face, not to the bitmap's origin. A scaled
+    // Canvas can round taps differently on a translated JPEG crop. Use
+    // the review sampler's fixed-point weights without copying a full face.
+    private static int[] faceGuide(Bitmap image,Rect box,int w,int h){
+        int[] guide=new int[w*h];
+        int width=box.width(),height=box.height();
+        if(width==w&&height==h){
+            image.getPixels(guide,0,w,box.left,box.top,w,h);
+        }else if(width>=w&&height>=h){
+            Photo.ReviewAxis x=new Photo.ReviewAxis(width,w,false);
+            Photo.ReviewAxis y=new Photo.ReviewAxis(height,h,false);
+            int[] rows=new int[2*width];
+            for(int j=0;j<h;j++){
+                int count=y.second[j]-y.first[j]+1;
+                image.getPixels(rows,0,width,box.left,box.top+y.first[j],width,count);
+                int down=count==1?0:width;
+                for(int i=0;i<w;i++){
+                    int a=x.first[i],b=x.second[i];
+                    guide[j*w+i]=Photo.reviewPixel(rows[a],rows[b],rows[down+a],rows[down+b],x.weight[i],y.weight[j]);
+                }
+            }
+        }else{
+            // A clipped sliver can be narrower than the 3x3 cheek sample.
+            Bitmap small=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                new Canvas(small).drawBitmap(image,box,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
+                small.getPixels(guide,0,w,0,0,w,h);
+            }finally{small.recycle();}
+        }
+        return guide;
+    }
+
     private static int cheek(int[] guide,int w,int h,Rect box,float x,float y){
         int col=Math.round((x-box.left)*w/box.width()-.5f);
         int row=Math.round((y-box.top)*h/box.height()-.5f);
@@ -168,14 +200,12 @@ final class PortraitComplexion {
         boolean sideways=Math.abs(downX)>Math.abs(downY);
         float fw=sideways?bounds.height():bounds.width(),fh=sideways?bounds.width():bounds.height();
         float cx=bounds.centerX(),cy=bounds.centerY();
+        // Compute the mask center after removing the integer crop offset.
+        float localX=((bounds.left-box.left)+(bounds.right-box.left))*.5f;
+        float localY=((bounds.top-box.top)+(bounds.bottom-box.top))*.5f;
         float scale=Math.min(1,128f/Math.max(box.width(),box.height()));
         int w=Math.max(3,Math.round(box.width()*scale)),h=Math.max(3,Math.round(box.height()*scale));
-        Bitmap small=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
-        int[] guide=new int[w*h];
-        try {
-            new Canvas(small).drawBitmap(image,box,new Rect(0,0,w,h),new Paint(Paint.FILTER_BITMAP_FLAG));
-            small.getPixels(guide,0,w,0,0,w,h);
-        } finally {small.recycle();}
+        int[] guide=faceGuide(image,box,w,h);
         float cheekY=.14f*fh,offset=.21f*fw;
         boolean boxOnly=leftCheek==null&&rightCheek==null;
         float lx=leftCheek==null?cx-offset*downY+cheekY*downX:leftCheek.x;
@@ -236,7 +266,7 @@ final class PortraitComplexion {
             int y0=(int)gy,y1=Math.min(h-1,y0+1);float ty=gy-y0;
             for(int x=0;inside&&x<row.length;x++){
                 if(box.left+x+.5f<bounds.left||box.left+x+.5f>=bounds.right)continue;
-                float dx=box.left+x+.5f-cx,dy=box.top+y+.5f-cy;
+                float dx=x+.5f-localX,dy=y+.5f-localY;
                 float u=(dx*downY-dy*downX)/(.49f*fw),v=(dy*downY+dx*downX)/(.52f*fh);
                 float mask=1-smooth(.46f,1,u*u+v*v);
                 if(overlap!=null){
