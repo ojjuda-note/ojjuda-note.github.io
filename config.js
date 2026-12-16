@@ -4,7 +4,11 @@ window.OJJUDA_CONFIG = {
   // JavaScript SDK domain and a web link domain before enabling this feature.
   kakaoJavaScriptKey: '',
   supabaseUrl: 'https://ziezbdjofcugznowiuda.supabase.co',
-  supabaseKey: "sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo"
+  supabaseKey: "sb_publishable_iUpPUBr2HlJr9LhDRVtB0Q_toJUMazo",
+  // Google Calendar (수명시계 일정 연동): put the OAuth web client ID here and register
+  // https://ojjuda.kr as an authorised JavaScript origin in the same Google Cloud project.
+  // The calendar.readonly scope keeps the connection read-only.
+  googleCalendarClientId: ''
 };
 
 // Standalone tools and member history share one auth client, including during SDK loading.

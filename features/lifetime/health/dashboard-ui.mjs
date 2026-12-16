@@ -1,5 +1,7 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot} from './device.mjs?v=20261216-active1';
+import {deviceSnapshot} from './device.mjs?v=20261217-cal1';
+import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
+import {configured as googleReady,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
 import {motionSession} from './steps.mjs';
 import {advice} from './assistant.mjs?v=20261216-active1';
@@ -31,6 +33,7 @@ function read(k,alt){try{return JSON.parse(localStorage.getItem(storeKey+k))??al
 function write(k,v){try{localStorage.setItem(storeKey+k,JSON.stringify(v));return true}catch{return false}}
 let current=today(),day=current,active=0,range=7,measure='steps',onlySaved=false;
 let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=false;
+let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=null;
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
@@ -91,7 +94,7 @@ function val(k,v,s=false){
 function top(){
  document.documentElement.dataset.theme=dark?'dark':'light';
  header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
- <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
  nav.innerHTML=tabs.map(([k,t],i)=>action('nav'+i,ic(k,22)+`<span>${t}</span>`,(i===active?'on':''),i===active?'aria-current="page"':'')).join('');
 }
 const atDay=()=>action('pickday',`<b>${day.slice(0,4)!==current.slice(0,4)?day.slice(0,4)+'년 ':''}${dayLabel(day)}</b> <span>${weekday(day)}요일</span>${ic('calendar',20)}`,'pickday'+(day.slice(0,4)!==current.slice(0,4)?' long':''));
@@ -125,9 +128,9 @@ function eventRow(i,dt,withDate=false){
  return `<div class="eventrow ${yes?'checked':''}">${action('event:'+i.id+':'+dt,`${lineIcon(e)}<span><b>${safe(i.title)}</b><small>${withDate?shortDate(dt)+' · ':''}${i.tm}${i.repeat?' · 매일':''}${extra}</small></span>`,'eventName')}${dt<=current?action('mark:'+i.id+':'+dt,`<span>${ic('check',17)}</span>`,'tick','aria-label="'+safe(i.title)+(yes?' 완료 취소':' 완료')+'" aria-pressed="'+yes+'"'):''}</div>`;
 }
 function tasks(dt,home=true){
- const list=items(x,dt),n=list.filter(i=>i.done.includes(dt)).length,period=cycleDate(x)===dt;
+ const list=items(x,dt),ext=externalAt(dt),n=list.filter(i=>i.done.includes(dt)).length,period=cycleDate(x)===dt;
  return `<section class="panel tasks"><div class="panelTitle"><h2>${home&&dt===current?'오늘 할 일':dayLabel(dt)+' 일정'} ${list.length?`<small class="count num">${n}/${list.length}</small>`:''}</h2>${ib('eventadd','plus','일정 추가','circleBtn')}</div>
- <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${care?.medicationLink()||''}</section>`;
+ <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${ext.map(e=>externalRow(e,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length&&!ext.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${care?.medicationLink()||''}</section>`;
 }
 function barGraph(k,len=7,home=false){
  const values=numbers(x,k,day,len),mean=avg(values),prev=avg(numbers(x,k,shift(day,-len),len)),goal=x.goals[k],max=Math.max(...values.map(i=>i.v||0),goal,1);
@@ -149,7 +152,13 @@ const phone=deviceSnapshot(window.lifetimeDevice,()=>{
   if(mapObject&&all.length){mapObject.update(all);$('#trackReadings').innerHTML=routeStats(all)}
   else routeView(routeDate);
  }
-},()=>routeDate||day);
+},()=>routeDate||day,()=>phoneCal);
+const phoneEvents=()=>phoneCal&&phone.calendar?.granted?phone.calendar.events:null;
+const externalAt=dt=>eventsOn(calendars,dt,phoneEvents());
+function externalRow(e,dt,withDate=false){
+ const source=e.calendar&&e.calendar!==e.label?e.label+' · '+e.calendar:e.label;
+ return `<div class="eventrow ext">${action('calendars',`<span class="bubble ext">${ic('calendar',21)}</span><span><b>${safe(e.title)}</b><small>${withDate?shortDate(dt)+' · ':''}${timeLabel(e)}</small></span>`,'eventName')}<span class="extTag" aria-label="${safe(source)}에서 불러온 일정">${safe(source)}</span></div>`;
+}
 function deviceButton(label,cl='soft wide'){
  return '<a href="intent://lifetime/tracking#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="deviceLink '+cl+'">'+safe(label)+'</a>';
 }
@@ -329,6 +338,7 @@ modal.addEventListener('close',()=>{cleanupRoute();roadLayer=false});
 modal.addEventListener('change',e=>{
  if(e.target.id==='routePick'&&e.target.value)selectRoute(e.target.value);
  if(e.target.id==='trackFile')readFile(e.target.files[0]);
+ if(e.target.id==='calendarFile')readCalendarFile(e.target.files[0]);
 });
 
 
@@ -374,14 +384,15 @@ function cycleLine(){
 function calendar(){
  const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
  const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
+ const externalDays=daysWithExternal(calendars,start,shift(start,count-1),phoneEvents());
  const grid=Array.from({length:count},(_,i)=>{
-  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||hasRoute(d),scheduled=items(x,d).length;
+  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
   const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
-  return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
+  return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${external?'<em class="ext"></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(external?' 연동 일정 있음':'')+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
  }).join('');
  return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>
- <div class="calGrid">${dayname.map(n=>'<small>'+n+'</small>').join('')}${grid}</div><div class="legend"><span><em></em>일정</span><span><em class="rec"></em>기록</span>${predicted?'<span><em class="period"></em>생리 예상일</span>':''}${x.entries.some(i=>i.k==='cycle'&&i.symptoms?.length&&i.d.slice(0,7)===day.slice(0,7))?'<span><em class="symptomMark"></em>생리 증상</span>':''}</div></section>
- <div>${tasks(day,false)}${day<=current?action('route',ic('map',20)+'하루 이동 경로','soft wide routeAccess'):''}${day<=current?history():''}</div></div>`;
+ <div class="calGrid">${dayname.map(n=>'<small>'+n+'</small>').join('')}${grid}</div><div class="legend"><span><em></em>일정</span>${externalDays.size?'<span><em class="ext"></em>연동 일정</span>':''}<span><em class="rec"></em>기록</span>${predicted?'<span><em class="period"></em>생리 예상일</span>':''}${x.entries.some(i=>i.k==='cycle'&&i.symptoms?.length&&i.d.slice(0,7)===day.slice(0,7))?'<span><em class="symptomMark"></em>생리 증상</span>':''}</div></section>
+ <div>${tasks(day,false)}${action('calendars',ic('calendar',20)+(calendars.calendars.length||phoneCal?'일정 연동 관리':'구글·휴대폰 달력 연결'),'soft wide routeAccess')}${day<=current?action('route',ic('map',20)+'하루 이동 경로','soft wide routeAccess'):''}${day<=current?history():''}</div></div>`;
 }
 function library(){
  return title('건강 정보','')+`<div class="switch librarySwitch">${action('alltips','전체',onlySaved?'':'chosen')+action('favorites','저장한 글 '+x.favorites.length,onlySaved?'chosen':'')}</div><div class="articles">${tips.map((t,i)=>onlySaved&&!x.favorites.includes(i)?'':`<article class="panel" style="--color:${t[6]}"><div class="panelTitle">${lineIcon({icon:t[0],color:t[6]})}${ib('save:'+i,'save',x.favorites.includes(i)?'저장 취소':'글 저장',x.favorites.includes(i)?'saved':'')}</div>${action('article:'+i,`<small>${t[1]}</small><h2>${t[2]}</h2><p>${t[3]}</p><span class="source">${t[4]}</span>`,'articleOpen')}</article>`).join('')}</div>${onlySaved&&!x.favorites.length?blank('책갈피를 누르면 여기에 모여요.'):''}<p class="note">일반적인 건강 정보입니다. 개인의 치료나 진단에 사용하지 마세요.</p>`;
@@ -452,7 +463,7 @@ function goals(){
 }
 function settings(){
  const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');
- show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
+ show('설정',(phone.enabled?deviceButton('휴대폰 걸음과 경로 관리','soft wide'):'')+opt('coach','smile','건강비서','물어보기')+opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+opt('stepsSetup','steps','만보기',motion.active?'측정 중':'설정')+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
  `<p class="note">수명시계 2.0 · 한국 시간 기준<br>${journal?'웹 건강 일지와 활동 앱의 입력 기록은 별도로 관리해요.':'활동 앱에 입력한 일지와 휴대폰 센서 기록은 따로 관리해요.'} 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스와 식품 자료</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
 }
 function article(i){
@@ -469,9 +480,87 @@ function weekly(){
 }
 function agenda(){
  let list='';
- for(let i=0;i<7;i++){const dt=shift(current,i);list+=items(x,dt).filter(e=>!e.done.includes(dt)).map(e=>eventRow(e,dt,true)).join('')}
+ for(let i=0;i<7;i++){const dt=shift(current,i);list+=items(x,dt).filter(e=>!e.done.includes(dt)).map(e=>eventRow(e,dt,true)).join('')+externalAt(dt).map(e=>externalRow(e,dt,true)).join('')}
  const low=care?.stockInfo(x,current)||'';
- show('다가오는 일정',`<p class="note">오늘부터 7일 동안 남은 일정이에요.</p>${low}${list||blank('예정된 일정이 없어요.')}${care?.medicationLink()||''}${action('nav3','달력 보기','accent wide')}`);
+ const linked=calendars.calendars.length>0||phoneEvents();
+ show('다가오는 일정',`<p class="note">오늘부터 7일 동안 남은 일정이에요.${linked?' 불러온 일정은 원래 달력에서 수정·삭제해요.':''}</p>${low}${list||blank('예정된 일정이 없어요.')}${care?.medicationLink()||''}${action('calendars',ic('calendar',19)+'일정 연동','soft wide')}${action('nav3','달력 보기','accent wide')}`);
+}
+function calendarSources(){
+ const supported=typeof window.lifetimeDevice?.calendar==='function';
+ const granted=phone.calendar?.granted===true;
+ const googleCals=calendars.calendars.filter(c=>c.source==='google');
+ const files=calendars.calendars.filter(c=>c.source==='ics');
+ const row=c=>`<div class="calRow"><span><b>${safe(c.name)}</b><small>${c.events.length}개 일정</small></span>${action('calRemove:'+c.id,'지우기','soft tiny')}</div>`;
+ const phoneBox=supported
+  ? `<p class="note">${granted?'휴대폰에 동기화된 삼성·구글 달력 일정을 이 화면에서 읽어요.':'달력 읽기 권한을 허용하면 휴대폰 달력 일정을 함께 보여 드려요.'}</p>${granted?action('calPhone',phoneCal?'휴대폰 달력 끄기':'휴대폰 달력 켜기',phoneCal?'soft wide':'accent wide'):deviceButton('휴대폰 달력 권한 허용','accent wide')}`
+  : `<p class="note">안드로이드 수명시계 앱에서 휴대폰 달력을 불러올 수 있어요. 웹에서는 아래 파일 가져오기를 이용해 주세요.</p>${deviceButton('휴대폰에서 달력 연결','soft wide')}`;
+ const googleBox=googleReady()
+  ? `${googleCals.length?googleCals.map(row).join(''):'<p class="note">연결한 구글 캘린더가 없어요.</p>'}
+    <div class="inlineActions">${action('calGoogle',googleCals.length?'다른 구글 계정으로 연결':'구글 캘린더 연결','accent')}${googleCals.length?action('calGoogleSync','새로고침','soft'):''}</div>
+    ${googleCals.length?action('calGoogleOff','구글 연결 해제','danger wide'):''}`
+  : `<p class="note">구글 캘린더 직접 연결은 아직 준비 중이에요. 지금은 구글 캘린더에서 내보낸 .ics 파일을 아래에서 가져오면 같은 일정을 볼 수 있어요.</p>`;
+ show('일정 연동',`<div class="calSources">
+ <section><h3>${ic('calendar',18)}휴대폰 달력</h3>${phoneBox}</section>
+ <section><h3>${ic('bell',18)}구글 캘린더</h3>${googleBox}</section>
+ <section><h3>${ic('doc',18)}파일에서 가져오기</h3><p class="note">삼성 캘린더·구글 캘린더에서 내보낸 .ics 파일을 불러와요. 반복 일정과 종일 일정도 규칙에 맞춰 표시해요.</p>${files.map(row).join('')}${action('calPickIcs',ic('plus',18)+'캘린더 파일(.ics) 가져오기','soft wide')}<input id="calendarFile" type="file" hidden accept=".ics,text/calendar,text/x-vcalendar"></section>
+ <p class="note">불러온 일정은 이 브라우저에서 읽기만 해요. 원래 달력을 바꾸지 않고, 일정 수정·삭제는 원래 달력에서 해요. 휴대폰 달력 일정은 이 화면에만 보이고 어디에도 저장하지 않아요.</p></div>`);
+}
+async function readCalendarFile(file){
+ if(!file)return;
+ try{
+  if(file.size>4*1024*1024)throw Error('4MB 이하 .ics 파일로 선택해 주세요.');
+  const parsed=parseIcs(decodeCalendar(await file.arrayBuffer()));
+  pendingCalendars=parsed;
+  const total=parsed.reduce((n,c)=>n+c.events.length,0);
+  show('캘린더 가져오기',`<div class="calImport"><p class="lead">${parsed.length}개 달력 · 일정 ${total}개</p>
+  <ul class="routeNotes">${parsed.map(c=>`<li>${safe(c.name)} · ${c.events.length}개</li>`).join('')}</ul>
+  <p class="note">이 브라우저에만 저장하고 원본 파일은 전송하지 않아요. 같은 이름의 달력을 다시 가져오면 이전에 가져온 복사본과 바뀌어요.</p>
+  <div class="formBtns">${action('calendars','돌아가기','soft')}${total?action('calImport','가져오기','accent'):''}</div></div>`);
+ }catch(error){flash(error.message||'파일을 읽을 수 없어요.');calendarSources()}
+}
+function importCalendars(){
+ if(!pendingCalendars)return;
+ const names=[];
+ for(const calendar of pendingCalendars)if(addCalendar(calendars,{source:'ics',name:calendar.name,events:calendar.events}))names.push(calendar.name);
+ pendingCalendars=null;
+ if(!names.length){flash('가져올 일정이 없어요.');calendarSources();return}
+ if(!saveState(calendars)){calendars=loadState();flash('이 브라우저에 저장할 수 없어요. 저장 공간을 확인해 주세요.');calendarSources();return}
+ done(names.length+'개 달력을 가져왔어요.');
+}
+async function googleSync(){
+ const access=await googleToken(true);
+ const from=shift(today(),-31),to=shift(today(),92);
+ const list=await googleEvents(access,new Date(dateOf(from)+'T00:00:00+09:00').toISOString(),new Date(dateOf(to)+'T00:00:00+09:00').toISOString());
+ for(const calendar of list)addCalendar(calendars,{source:'google',name:calendar.name,events:calendar.events.map(e=>({title:e.title,date:e.date,time:e.time,endTime:e.endTime,allDay:e.allDay,recur:null,skip:[]}))});
+ const names=new Set(list.map(c=>c.name));
+ calendars.calendars=calendars.calendars.filter(c=>c.source!=='google'||names.has(c.name));
+ if(!saveState(calendars)){calendars=loadState();throw Error('storage_full')}
+ return list.length;
+}
+async function googleConnect(){
+ flash('구글 계정 연결을 확인하고 있어요.');
+ try{
+  await googleToken(false);
+  const count=await googleSync();
+  calendarSources();
+  flash(count?'구글 달력 '+count+'개를 불러왔어요.':'표시할 구글 일정이 없어요.');
+ }catch(error){calendarSources();flash(googleError(error))}
+}
+async function googleRefresh(){
+ try{
+  const count=await googleSync();
+  calendarSources();
+  flash(count?'구글 달력 '+count+'개를 새로 고쳤어요.':'표시할 구글 일정이 없어요.');
+ }catch(error){flash(googleError(error))}
+}
+async function googleOff(){
+ await googleDisconnect();
+ calendars.calendars=calendars.calendars.filter(c=>c.source!=='google');
+ saveState(calendars);calendarSources();flash('구글 캘린더 연결을 해제했어요.');
+}
+function phoneCalendar(){
+ phoneCal=!phoneCal;write('calendarPhone',phoneCal);calendarSources();render();
+ flash(phoneCal?'휴대폰 달력 일정을 함께 표시해요.':'휴대폰 달력 일정을 숨겼어요.');
 }
 function confirm(title,message,cta,act){
  show(title,`<p class="lead">${message}</p><div class="formBtns">${action('close','취소','soft')}${action(act,cta,'danger')}</div>`);
@@ -520,6 +609,14 @@ function handle(a,btn){
 
  case 'close':modal.close();break;
  case 'agenda':agenda();break;
+ case 'calendars':calendarSources();break;
+ case 'calPickIcs':$('#calendarFile')?.click();break;
+ case 'calImport':importCalendars();break;
+ case 'calRemove':if(removeCalendar(calendars,b)&&saveState(calendars)){calendarSources();flash('달력을 지웠어요.')}else flash('지우지 못했어요.');break;
+ case 'calGoogle':googleConnect();break;
+ case 'calGoogleSync':googleRefresh();break;
+ case 'calGoogleOff':googleOff();break;
+ case 'calPhone':phoneCalendar();break;
  case 'week':weekly();break;
  case 'today':day=current;render();break;
  case 'day':day=b;render();break;
@@ -562,12 +659,13 @@ function handle(a,btn){
  case 'startSteps':modal.close();motion.start().then(render);break;
  case 'stopSteps':motion.stop();if(modal.open)modal.close();render();flash('걸음 측정을 중지했어요.');break;
  case 'theme':dark=!dark;write('dark',dark);render();settings();break;
- case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 화면의 일지와 일정, 시계 설정, 공용 이동 경로를 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
+ case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 화면의 일지와 일정, 일정 연동, 시계 설정, 공용 이동 경로를 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
  case 'wipeOK':
   tools.stop();motion.stop();stopWatch();
   if(!eraseRoutes()||!instrument.reset()){modal.close();flash('일부 기록을 지우지 못했어요. 저장 권한을 확인해 주세요.');return}
   try{if(journal)localStorage.removeItem(storeKey+'my');else localStorage.setItem(storeKey+'my',JSON.stringify(initial()))}
   catch{flash('저장 권한을 확인해 주세요.');return}
+  calendars={v:1,calendars:[]};saveState(calendars);phoneCal=false;write('calendarPhone',false);
   personal=initial();x=personal;day=current;active=0;done('기록을 삭제했어요.');break;
  }
 }

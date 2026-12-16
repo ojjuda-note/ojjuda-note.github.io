@@ -9,6 +9,7 @@ import org.json.JSONArray;
 public final class ActivitySnapshot {
     public static String read(Context c,String args){
         try{
+            if(args.startsWith("cal|"))return CalendarReader.read(c,args);
             if(!args.matches("\\d{4}-\\d{2}-\\d{2}\\|\\d{1,5}\\|-?\\d{1,10}"))return null;
             String[] fields=args.split("\\|");
             LocalDate target=LocalDate.parse(fields[0]),today=LocalDate.now(ClockMath.KOREA);

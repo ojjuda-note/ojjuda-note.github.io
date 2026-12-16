@@ -76,6 +76,7 @@ AGIT_LOCATION_COMPONENTS = '''
 LIFETIME_PERMISSIONS = '''
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <uses-permission android:name="android.permission.health.READ_STEPS" />
+  <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -97,6 +98,16 @@ LIFETIME_COMPONENTS = '''
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="ojjuda" android:host="lifetime" android:path="/tracking" />
+      </intent-filter>
+    </activity>
+    <activity android:name="kr.ojjuda.lifetime.recording.CalendarActivity"
+        android:exported="true" android:launchMode="singleTop"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="ojjuda" android:host="lifetime" android:path="/calendar" />
       </intent-filter>
     </activity>
     <activity android:name="kr.ojjuda.lifetime.recording.PrivacyActivity"

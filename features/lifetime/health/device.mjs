@@ -1,28 +1,54 @@
-import {today} from './data.mjs?v=20261216-active1';
+import {shift,today} from './data.mjs?v=20261216-active1';
 import {dateInKorea,valid} from './route.mjs';
 
 // Data from the private Android store is held in memory, never in the web journal.
-export function deviceSnapshot(bridge,change,focused){
- const state={enabled:!!bridge,connected:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:''};
+// The phone calendar is read only when the person turns it on, and it is never stored.
+export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
+ const state={enabled:!!bridge,connected:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
+  calendar:{supported:!!(bridge&&typeof bridge.calendar==='function'),granted:false,events:[],at:0}};
  if(!bridge)return state;
- let offset=0,revision=-1,stamp='',requested='';
+ let offset=0,revision=-1,stamp='',requested='',calendarAsked=0;
  function refresh(){
   if(document.hidden)return;
   const dt=focused()||today();
   const selection=dt<=today()?dt:today();
   if(selection!==requested){requested=selection;offset=0;revision=-1}
   bridge.read(requested,offset,revision);
+  if(state.calendar.supported&&wantCalendar()&&Date.now()-calendarAsked>60000){
+   calendarAsked=Date.now();
+   try{bridge.calendar(124,shift(today(),-31));}catch{}
+  }
  }
  state.refresh=refresh;
+ function acceptCalendar(data){
+  if(typeof data.granted!=='boolean'||!Array.isArray(data.events)||data.events.length>300)return;
+  const events=[];
+  for(const item of data.events){
+   if(!item||!/^\d{4}-\d{2}-\d{2}$/.test(item.d))return;
+   if(typeof item.t!=='string'||item.t.length>80)return;
+   if(!item.all&&!/^\d{2}:\d{2}$/.test(item.tm||''))return;
+   events.push({
+    date:item.d,
+    time:item.all?'':item.tm,
+    endTime:!/^\d{2}:\d{2}$/.test(item.end||'')?'':item.end,
+    allDay:!!item.all,
+    title:item.t.slice(0,70),
+    calendar:typeof item.cal==='string'?item.cal.slice(0,24):'',
+   });
+  }
+  state.calendar={...state.calendar,granted:data.granted,events,at:Date.now()};
+  change();
+ }
  bridge.onReady(refresh,raw=>{
   let data;
   try{data=JSON.parse(raw)}catch{return}
+  if(data?.kind==='lifetime.calendar.1'){acceptCalendar(data);return}
   const {kind,d,rev,points,steps}=data||{};
   if(kind!=='lifetime.activity.1'||d!==requested||!Number.isInteger(rev)||
     !Array.isArray(points)||points.length>240||!steps||typeof steps!=='object'||Object.keys(steps).length>31)return;
   const received={};
   for(const [day,record] of Object.entries(steps)){
-    if(!/^\d{4}-\d\d-\d\d$/.test(day)||!record||!Number.isInteger(record.v)||record.v<0||record.v>200000)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!record||!Number.isInteger(record.v)||record.v<0||record.v>200000)return;
     received[day]={v:record.v,phone:record.phone===true};
   }
   if(data.offset!==0 && (rev!==revision||data.offset!==offset||state.date!==d))return;
