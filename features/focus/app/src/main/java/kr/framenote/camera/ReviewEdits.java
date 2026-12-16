@@ -315,8 +315,13 @@ final class ReviewEdits {
             box.roundOut(patches[i]);
             Rect patch=patches[i];
             if(geometry.body==null){
-                RectF support=pair.detailSupport(i,pair.faces[i].map(scale));
-                if(support!=null&&support.intersect(box))support.roundOut(patch);
+                NaturalFaceFinish.Features face=pair.faces[i].map(scale);
+                RectF support=pair.detailSupport(i,face);
+                if(support!=null){
+                    if(support.intersect(box))support.roundOut(patch);
+                }else if((long)patch.width()*patch.height()>512*512){
+                    NaturalFaceFinish.faceSupport(face).roundOut(patch);
+                }
             }
         }
         // Lighting can arrive in a different detection order. Group by spatial

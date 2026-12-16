@@ -73,7 +73,7 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED }
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
         checkLargeEyes(Layout.OVERLAP);
@@ -107,13 +107,31 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.SHARED);
     }
 
+    @Test public void wideFaceKeepsTextureSamplesBeyondTheCheek(){
+        RectF box=new RectF(100,100,580,580);
+        PointF cheek=new PointF(587,310);
+        PointF lip=new PointF(300,610);
+        NaturalFaceFinish.Features face=new NaturalFaceFinish.Features(box,null,null,null,null,
+                new PointF[]{lip},cheek,null,0,0,0);
+        RectF area=NaturalFaceFinish.faceSupport(face);
+        assertTrue(area.contains(607,310)); // two texture steps and a near tap
+        assertTrue(area.contains(300,612));
+        assertTrue(area.contains(box));
+        assertTrue(area.width()*area.height()>512*512);
+    }
+
+    @Test public void wideFullFaceIncludesComplexionAndJawWithinTileLimit()throws Exception{
+        checkLargeEyes(Layout.WIDE_FULL);
+    }
+
     private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
-        boolean complete=layout==Layout.COMPLETE;
+        boolean complete=layout==Layout.COMPLETE||layout==Layout.WIDE_FULL;
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
-        int x=left?210:440,center=complete?x:(left?250:400);
-        int radius=layout==Layout.WIDE?120:90;
+        int x=layout==Layout.WIDE_FULL?(left?190:460):(left?210:440);
+        int center=complete?x:(left?250:400);
+        int radius=layout==Layout.WIDE||layout==Layout.WIDE_FULL?120:90;
         return new NaturalFaceFinish.Features(new RectF(center-radius,220-radius,center+radius,220+radius),
-                complete?ring(x,220,83,87):null,ring(x,206,2,4),null,
+                complete?ring(x,220,radius-7,radius-3):null,ring(x,206,2,4),null,
                 landmarks?new PointF[]{new PointF(x,228)}:null,
                 landmarks?ring(x,254,10,4):null,
                 complete?new PointF(x-36,235):null,complete?new PointF(x+36,235):null,0,0,0);
@@ -133,7 +151,7 @@ public class PairPortraitTest {
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
-            int band=layout==Layout.WIDE?8:large?5:3;
+            int band=layout==Layout.WIDE||layout==Layout.WIDE_FULL?8:large?5:3;
             for(int y=0;y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
@@ -153,7 +171,7 @@ public class PairPortraitTest {
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(plan.applyTo(full,degrees,mirror));
-                assertArrayEquals(layout==Layout.COMPLETE?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
+                assertArrayEquals(layout==Layout.COMPLETE||layout==Layout.WIDE_FULL?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
             }finally{full.recycle();}
             Portrait[] lights=lit?new Portrait[]{
                     new Portrait(440/640f,206/1280f,.061f,.5f,false),
@@ -181,7 +199,7 @@ public class PairPortraitTest {
             try{
                 int a=0,b=0,middle=0;
                 int[] features=new int[2];
-                for(int y=120;y<320;y++)for(int x=110;x<540;x++){
+                for(int y=95;y<345;y++)for(int x=65;x<585;x++){
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
                     if(change!=0){

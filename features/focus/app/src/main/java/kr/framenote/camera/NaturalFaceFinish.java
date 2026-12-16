@@ -187,7 +187,7 @@ final class NaturalFaceFinish {
                         ?PortraitComplexion.Overlap.forJpeg(boxes,i,origin,original.bounds,clip)
                         :PortraitComplexion.Overlap.between(boxes,i,original.bounds,clip);
                 Features measured=i<details.length&&details[i]!=null?details[i]:original;
-                int applied=paintFace(image,measured.map(back),style,overlap,1f,DETAIL|SKIN);
+                int applied=paintFace(image,measured.map(back),style,overlap,1f,DETAIL|SKIN,null);
                 changed|=applied!=0;
                 if(replay!=null){
                     replay.faces[i]=measured;
@@ -203,9 +203,9 @@ final class NaturalFaceFinish {
 
     private static final int DETAIL=1,SKIN=2;
     private static int paintFace(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,
-                                 float amount,int allowed){
+                                 float amount,int allowed,Rect frame){
         int applied=0;
-        if((allowed&DETAIL)!=0&&apply(image,face,style,overlap,amount))applied|=DETAIL;
+        if((allowed&DETAIL)!=0&&apply(image,face,style,overlap,amount,frame))applied|=DETAIL;
         if((allowed&SKIN)!=0&&style==AUTO&&Math.abs(face.yaw)<=55&&Math.abs(face.pitch)<=42
                 &&(face.leftCheek!=null||face.rightCheek!=null)
                 &&PortraitComplexion.apply(image,face.bounds,face.leftCheek,face.rightCheek,
@@ -358,9 +358,7 @@ final class NaturalFaceFinish {
             RectF[] boxes={mapped[0].bounds,mapped[1].bounds};
             for(int i=0;i<2;i++)if(passes[i]!=0){
                 PortraitComplexion.Overlap overlap=PortraitComplexion.Overlap.forJpeg(boxes,i,origin);
-                if(frame!=null&&sparse(i,mapped[i]))
-                    apply(image,mapped[i],AUTO,overlap,.5f,frame);
-                else paintFace(image,mapped[i],AUTO,overlap,.5f,passes[i]);
+                paintFace(image,mapped[i],AUTO,overlap,.5f,passes[i],frame);
             }
         }
     }
@@ -552,7 +550,7 @@ final class NaturalFaceFinish {
         }
         StudioEffects.check();
         boolean changed=false;
-        for(int i=0;i<2;i++)changed|=apply(image,measured[i],AUTO,exclusions[i],amount);
+        for(int i=0;i<2;i++)changed|=apply(image,measured[i],AUTO,exclusions[i],amount,null);
         return changed;
     }
 
@@ -677,10 +675,7 @@ final class NaturalFaceFinish {
     }
 
     static boolean apply(Bitmap image,Features face){return apply(image,face,AUTO);}
-    static boolean apply(Bitmap image,Features face,int style){return apply(image,face,style,null,1f);}
-    private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,float amount){
-        return apply(image,face,style,overlap,amount,null);
-    }
+    static boolean apply(Bitmap image,Features face,int style){return apply(image,face,style,null,1f,null);}
     private static boolean apply(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,float amount,Rect frame){
         if(image==null||face==null||!image.isMutable()||image.getConfig()!=Bitmap.Config.ARGB_8888)return false;
         RectF b=face.bounds;
@@ -720,7 +715,7 @@ final class NaturalFaceFinish {
         float noseGain=style==MASCULINE?.273f:style==FEMININE?.146f:.223f-.05f*texture;
         float lipGain=style==MASCULINE?.161f:style==FEMININE?.284f:.245f-.045f*texture;
         float jawGain=style==MASCULINE?.265f:style==FEMININE?.136f:.218f-.055f*texture;
-        int radius=Math.max(1,Math.min(6,Math.round(size*.005f)));
+        int radius=nearRadius(size);
         int refA=swatch(image,lc,radius),refB=swatch(image,rc,radius);
         float meanCheek=refA==0?luma(refB):refB==0?luma(refA):(luma(refA)+luma(refB))*.5f;
         float leftGain=eyeGain*referenceDetail(image,le,meanCheek,REFERENCE_EYE_CONTRAST);
@@ -777,8 +772,29 @@ final class NaturalFaceFinish {
         return luma(image.getPixel(Math.max(0,Math.min(image.getWidth()-1,Math.round(x))),
                 Math.max(0,Math.min(image.getHeight()-1,Math.round(y)))));
     }
+    private static int nearRadius(float size){return Math.max(1,Math.min(6,Math.round(size*.005f)));}
+    private static int farRadius(float size,int near){return Math.max(near+2,Math.min(20,Math.round(size*.019f)));}
+    private static int textureStep(float size){return Math.max(1,Math.round(size*.018f));}
+
+    // Keep every skin pixel and the detail filter's complete input footprint.
+    // The mask grid can extend farther without reading those pixels.
+    static RectF faceSupport(Features face){
+        RectF area=new RectF(face.bounds);
+        float size=Math.min(area.width(),area.height());
+        int near=nearRadius(size);
+        int border=farRadius(size,near)+PortraitFinishGuard.HALO+2;
+        area.inset(-border,-border);
+        int radius=2*textureStep(size)+near+2;
+        for(PointF p:new PointF[]{face.leftCheek,face.rightCheek})if(p!=null)
+            area.union(p.x-radius,p.y-radius,p.x+radius,p.y+radius);
+        // A partly clipped contour must still sample the same reference.
+        for(PointF[] path:new PointF[][]{face.leftEye,face.rightEye,face.nose,face.lips})
+            for(PointF p:path)area.union(p.x-3,p.y-3,p.x+3,p.y+3);
+        return area;
+    }
+
     private static float sourceTexture(Bitmap image,float size,PointF left,PointF right){
-        int step=Math.max(1,Math.round(size*.018f)),near=Math.max(1,Math.min(6,Math.round(size*.005f)));
+        int step=textureStep(size),near=nearRadius(size);
         float residual=0,contrast=0;int n=0;
         for(PointF p:new PointF[]{left,right})if(p!=null){
             int midX=Math.round(p.x),midY=Math.round(p.y);
@@ -809,7 +825,7 @@ final class NaturalFaceFinish {
         return Math.max(Math.abs(dr),Math.abs(db));
     }
     private static boolean finishPixels(Bitmap image,RectF bounds,int left,int top,int w,int h,float size,float[] mask,float[] lifts,int gw,int gh,int refA,int refB,int detailLimit,PortraitComplexion.Overlap overlap,float amount){
-        int near=Math.max(1,Math.min(6,Math.round(size*.005f))),far=Math.max(near+2,Math.min(20,Math.round(size*.019f)));
+        int near=nearRadius(size),far=farRadius(size,near);
         int maskWidth=w,maskHeight=h,dx=Math.max(0,-left),dy=Math.max(0,-top);
         left+=dx;top+=dy;
         w=Math.min(w-dx,image.getWidth()-left);
