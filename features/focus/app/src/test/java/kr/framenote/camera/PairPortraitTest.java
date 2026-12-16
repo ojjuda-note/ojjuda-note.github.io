@@ -55,7 +55,15 @@ public class PairPortraitTest {
         checkLargeEyes(overlap,0);
     }
 
+    @Test public void boundedLightsFollowTheirOwnEyeInReverseDetectionOrder()throws Exception{
+        checkLargeEyes(true,180,true);
+    }
+
     private void checkLargeEyes(boolean overlap,int side)throws Exception{
+        checkLargeEyes(overlap,side,false);
+    }
+
+    private void checkLargeEyes(boolean overlap,int side,boolean lit)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         for(int tag=1;tag<=8;tag++){
@@ -91,8 +99,17 @@ public class PairPortraitTest {
                 assertTrue(plan.applyTo(full,degrees,mirror));
                 assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
             }finally{full.recycle();}
-            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,
-                    new ReviewGeometry(null,null,null,plan.pairReplay));
+            Portrait[] lights=lit?new Portrait[]{
+                    new Portrait(440/640f,206/1280f,.061f,.5f,false),
+                    new Portrait(210/640f,206/1280f,.061f,.5f,false)}:null;
+            float[] gains=lit?new float[]{.16f,.23f}:null;
+            ReviewGeometry geometry=new ReviewGeometry(null,null,null,plan.pairReplay);
+            if(lit&&tag==1){
+                Portrait shared=new Portrait(325/640f,206/1280f,.06f,.5f,false);
+                ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,new Portrait[]{shared},gains,geometry);
+                assertFalse(ReviewEdits.find(context,uri).needsRegionPreview(640,1280,32L<<20));
+            }
+            ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,geometry);
             ReviewEdits edits=ReviewEdits.find(context,uri);
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
             NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));

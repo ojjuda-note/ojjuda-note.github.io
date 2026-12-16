@@ -310,10 +310,11 @@ final class ReviewEdits {
         }
         // Lighting can arrive in a different detection order. Group by spatial
         // support only. Merge touching filters before either face is painted.
+        Rect[] fills=new Rect[lights.length];
         for(int i=0;i<lights.length;i++)if(gains[i]>0){
             Portrait f=lights[i];
             float cx=f.x*pairWidth,cy=f.y*pairHeight,rx=f.radius*pairWidth,ry=rx*1.25f;
-            Rect light=new Rect();
+            Rect light=fills[i]=new Rect();
             new RectF(cx-rx-8,cy-ry-8,cx+rx+8,cy+ry+8).roundOut(light);
             if(Rect.intersects(patches[0],light))patches[0].union(light);
             else if(Rect.intersects(patches[1],light))patches[1].union(light);
@@ -330,7 +331,10 @@ final class ReviewEdits {
                 patches[1].setEmpty();
             }else{
                 if(geometry.body!=null)return null;
-                for(float gain:gains)if(gain>0)return null;
+                // Test the final bounds after all unions. A shadow fill
+                // touching both tiles would be added twice in the overlap.
+                for(Rect fill:fills)if(fill!=null&&Rect.intersects(fill,patches[0])
+                        &&Rect.intersects(fill,patches[1]))return null;
                 if(!pair.independentEyes(scale,patches))return null;
             }
         }
