@@ -351,11 +351,11 @@ dialog input[type=file]{display:none}
 
 /* Toss-inspired Step Hero & Insights */
 .stepHero{margin:12px 0 14px;display:grid;gap:10px}
-.stepScene{position:relative;border-radius:20px;overflow:hidden;min-height:220px;background:#0a3b2c;box-shadow:0 8px 24px rgba(10,35,28,.16)}
+.stepScene{position:relative;border-radius:20px;overflow:hidden;min-height:220px;background:#0b1526;box-shadow:0 8px 24px rgba(11,21,38,.22)}
 .stepScene svg{display:block;width:100%;height:230px}
-.stepScene svg text{fill:rgba(255,255,255,.88);font-size:10.5px;font-weight:700;paint-order:stroke;stroke:rgba(7,39,29,.65);stroke-width:3px}
-.stepScene svg .milestone.done text{fill:#bbf7d0}
-.stepOverlay{position:absolute;inset:auto 0 0 0;padding:16px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:linear-gradient(180deg,rgba(7,39,29,0) 0%,rgba(7,39,29,.78) 100%);color:#fff}
+.stepScene svg text{fill:rgba(255,255,255,.85);font-size:10.5px;font-weight:700;paint-order:stroke;stroke:rgba(8,16,29,.78);stroke-width:3px}
+.stepScene svg .milestone.done text{fill:#fde68a}
+.stepOverlay{position:absolute;inset:auto 0 0 0;padding:16px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:linear-gradient(180deg,rgba(8,16,29,0) 0%,rgba(8,16,29,.84) 100%);color:#fff}
 .stepStat .km{display:block;font-size:.9rem;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:2px}
 .stepStat strong{display:flex;align-items:baseline;gap:4px;font-size:2.15rem;line-height:1;font-weight:800;letter-spacing:-.03em}
 .stepStat em{font-style:normal;font-size:1rem;font-weight:600;opacity:.88}

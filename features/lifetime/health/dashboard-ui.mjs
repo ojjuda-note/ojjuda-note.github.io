@@ -382,32 +382,32 @@ function stepHero(){
   :`오늘은 어제보다 <b>${(prev-steps).toLocaleString()}걸음 덜</b> 걸었어요!`;
  const burn=kcal<=15?['🍵','차 한 잔']:kcal<=60?['🍓','딸기 한 줌']:kcal<=110?['🍌','바나나 1개']
   :kcal<=220?['🍙','삼각김밥 1개']:kcal<=350?['🍚','공기밥 한 그릇']:['🍜','라면 한 그릇'];
- const pts=[[248,176],[186,148],[236,118],[156,90],[182,48]];
+ const pts=[[72,158],[132,126],[194,142],[248,92],[302,52]];
  const marks=pts.map(([cx,cy],idx)=>{
   const target=Math.round(goal*(idx+1)/5),doneMark=steps>=target;
   return `<g class="milestone ${doneMark?'done':''}">
-   <circle cx="${cx}" cy="${cy}" r="${doneMark?13:11}" fill="${doneMark?'#22c55e':'rgba(255,255,255,.26)'}" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
-   ${doneMark?`<path d="M${cx-4.5} ${cy}l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle cx="${cx}" cy="${cy}" r="2.8" fill="#fff"/>`}
-   <text x="${cx}" y="${cy+23}" text-anchor="middle">${target.toLocaleString()}</text>
+   ${doneMark?`<circle cx="${cx}" cy="${cy}" r="16" fill="rgba(251,191,36,.22)"/>`:''}
+   <circle cx="${cx}" cy="${cy}" r="${doneMark?11:9}" fill="${doneMark?'#f59e0b':'rgba(255,255,255,.16)'}" stroke="${doneMark?'#fde68a':'rgba(255,255,255,.45)'}" stroke-width="1.5"/>
+   ${doneMark?`<path d="M${cx} ${cy-5.5}L${cx+1.5} ${cy-1.5}L${cx+5.5} ${cy}L${cx+1.5} ${cy+1.5}L${cx} ${cy+5.5}L${cx-1.5} ${cy+1.5}L${cx-5.5} ${cy}L${cx-1.5} ${cy-1.5}Z" fill="#fff"/>`:`<circle cx="${cx}" cy="${cy}" r="2.2" fill="rgba(255,255,255,.8)"/>`}
+   <text x="${cx}" y="${cy+22}" text-anchor="middle">${target.toLocaleString()}</text>
   </g>`;
  }).join('');
- const posIdx=Math.min(4,Math.floor(ratio*5)),[px,py]=ratio<=0?[278,192]:pts[posIdx];
+ const posIdx=Math.min(4,Math.floor(ratio*5)),[px,py]=ratio<=0?[34,178]:pts[posIdx];
  return `<section class="stepHero">
   <div class="stepScene">
    <svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-     <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6fd9"/><stop offset="100%" stop-color="#48a3e8"/></linearGradient>
-     <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b7f5a"/><stop offset="100%" stop-color="#0a3b2c"/></linearGradient>
-     <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#146346"/><stop offset="100%" stop-color="#07271d"/></linearGradient>
+     <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1526"/><stop offset="55%" stop-color="#152946"/><stop offset="100%" stop-color="#1f3a5f"/></linearGradient>
+     <radialGradient id="glowG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(251,191,36,.28)"/><stop offset="100%" stop-color="rgba(251,191,36,0)"/></radialGradient>
     </defs>
     <rect width="360" height="220" fill="url(#skyG)"/>
-    <path d="M-10 220 L75 96 C92 72 118 72 135 96 L220 220 Z" fill="url(#mtn2)" opacity=".88"/>
-    <path d="M150 220 L258 76 C276 52 304 52 322 76 L380 220 Z" fill="url(#mtn2)" opacity=".84"/>
-    <path d="M35 220 L152 38 C170 12 198 12 216 38 L345 220 Z" fill="url(#mtn1)"/>
-    <path d="M278 192 C265 182 256 179 248 176 C220 164 205 156 186 148 C174 142 252 128 236 118 C216 105 170 100 156 90 C145 81 174 64 182 48" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 7"/>
-    <path d="M278 192 C265 182 256 179 248 176 C220 164 205 156 186 148 C174 142 252 128 236 118 C216 105 170 100 156 90 C145 81 174 64 182 48" fill="none" stroke="#86efac" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.round(ratio*100)} 100"/>
+    <circle cx="295" cy="48" r="56" fill="url(#glowG)"/>
+    <circle cx="48" cy="36" r="1.3" fill="#fff" opacity=".6"/><circle cx="98" cy="54" r="1" fill="#fff" opacity=".45"/><circle cx="152" cy="28" r="1.4" fill="#fde68a" opacity=".7"/><circle cx="212" cy="42" r="1" fill="#fff" opacity=".5"/><circle cx="268" cy="24" r="1.2" fill="#fff" opacity=".65"/><circle cx="328" cy="88" r="1.1" fill="#fff" opacity=".4"/><circle cx="28" cy="112" r="1.1" fill="#fff" opacity=".45"/><circle cx="318" cy="156" r="1.3" fill="#fde68a" opacity=".55"/>
+    <path d="M0 220 Q90 188 185 202 T360 184 L360 220 Z" fill="#08101d"/>
+    <path d="M34 178 L72 158 L132 126 L194 142 L248 92 L302 52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+    <path d="M34 178 L72 158 L132 126 L194 142 L248 92 L302 52" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="${Math.round(ratio*100)} 100"/>
     ${marks}
-    <circle cx="${px}" cy="${py}" r="8" fill="#ffffff" stroke="#16a34a" stroke-width="3"/>
+    <circle cx="${px}" cy="${py}" r="7" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
    </svg>
    <div class="stepOverlay">
     <div class="stepStat">
