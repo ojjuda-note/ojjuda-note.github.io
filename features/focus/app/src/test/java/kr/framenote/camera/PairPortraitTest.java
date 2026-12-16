@@ -13,6 +13,61 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void gallerySmallPairSurvivesSavedJpegAndComparison()throws Exception{
+        Bitmap raw=Bitmap.createBitmap(2049,4096,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        Canvas canvas=new Canvas(raw);
+        Paint paint=new Paint();paint.setColor(0xff875d48);
+        for(int y=900;y<1150;y+=6)canvas.drawRect(900,y,1150,y+3,paint);
+        byte[] jpeg=encode(raw);raw.recycle();
+        for(int edge:new int[]{3072,4096}){
+            Bitmap source=AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(jpeg)),edge);
+            Bitmap light=source.copy(Bitmap.Config.ARGB_8888,true);
+            Bitmap edit=source.copy(Bitmap.Config.ARGB_8888,true);
+            source.recycle();
+            float scale=edge/4096f;
+            List<GroupSelfie.Face> faces=new ArrayList<>();
+            for(int x:new int[]{1000,1036}){
+                RectF bounds=new RectF((x-24)*scale,992*scale,(x+24)*scale,1056*scale);
+                faces.add(new GroupSelfie.Face(new RectF(bounds.left/edit.getWidth(),bounds.top/edge,
+                        bounds.right/edit.getWidth(),bounds.bottom/edge),.96f));
+            }
+            try{
+                StudioAuto.applyFaceLight(light,faces,255,0,0,new Photo.CaptureSubjects(false,2,0),crop->Collections.emptyList());
+                int[] scans={0};
+                StudioAuto.applyFaceLight(edit,faces,255,0,0,new Photo.CaptureSubjects(false,2,0),crop->{
+                    scans[0]++;
+                    float unit=440f/(64*1.4f),cx=48*.74f*unit;
+                    RectF b=new RectF(cx-24*unit,220-32*unit,cx+24*unit,220+32*unit);
+                    return Collections.singletonList(new NaturalFaceFinish.Features(b,null,
+                            new PointF[]{new PointF(cx-11*unit,220-8*unit)},
+                            new PointF[]{new PointF(cx+11*unit,220-8*unit)},null,null,null,null,0,0,0));
+                });
+                assertEquals(2,scans[0]);
+                checkEyeDelta(light,edit);
+                byte[] plain=StudioEffects.jpeg(light,true),finished=StudioEffects.jpeg(edit,true);
+                for(int limit:new int[]{edge,1600}){
+                    Bitmap a=limit==1600?AiPhotoFiles.preview(plain,800,1600):AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(plain)),limit);
+                    Bitmap b=limit==1600?AiPhotoFiles.preview(finished,800,1600):AiPhotoFiles.decodeUpright(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(finished)),limit);
+                    try{checkEyeDelta(a,b);}finally{a.recycle();b.recycle();}
+                }
+            }finally{light.recycle();edit.recycle();}
+        }
+    }
+
+    private static void checkEyeDelta(Bitmap a,Bitmap b){
+        int left=0,right=0,overlap=0;
+        float scale=b.getHeight()/4096f;
+        for(int y=(int)(990*scale);y<1056*scale;y++)for(int x=(int)(964*scale);x<1072*scale;x++){
+            if(a.getPixel(x,y)==b.getPixel(x,y))continue;
+            if(x+.5f<1012*scale)left++;
+            else if(x+.5f>=1024*scale)right++;
+            else overlap++;
+        }
+        assertTrue("eyes "+b.getHeight(),left>0&&right>0);
+        assertEquals(0,overlap);
+    }
+
     @Test public void galleryGridKeepsOriginalAndSavedEdgesAligned()throws Exception{
         Bitmap raw=Bitmap.createBitmap(2049,4096,Bitmap.Config.ARGB_8888);
         raw.eraseColor(0xffaa806b);

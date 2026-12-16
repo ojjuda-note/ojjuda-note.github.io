@@ -99,7 +99,8 @@ def isolate(work):
         'private List<Face> detectRegion(Bitmap f,Rect r,float min){throw new AssertionError();}\n'
         + scan + '}\n', encoding='utf-8')
     include('StudioAuto', 'static boolean applyTone(', 'static Bitmap clean(')
-    include('StudioEffects', 'static void check()', 'static int luma(')
+    include('StudioEffects', 'static void check()', 'static int luma(',
+            section('StudioEffects', 'static byte[] jpeg(', 'static Bitmap apply('))
 
     include('Vision', 'static RectF restoreFace', 'private static Bitmap quarterTurn')
     include('Portrait', 'final float x, y, radius, aspect;', 'static float eyeSpan',

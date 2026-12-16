@@ -133,7 +133,7 @@ final class StudioEffects {
         }
     }
 
-    private static byte[] jpeg(Bitmap image, boolean preserveTexture)throws IOException{
+    static byte[] jpeg(Bitmap image, boolean preserveTexture)throws IOException{
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         if(!image.compress(Bitmap.CompressFormat.JPEG,preserveTexture ? 99 : 96,bytes))
             throw new IOException("결과를 저장할 수 없어요");
