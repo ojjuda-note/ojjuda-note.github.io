@@ -139,6 +139,44 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.WIDE_FULL);
     }
 
+    @Test public void limitedUprightSkinKeepsTheSavedGuideOrigin()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/skin-origin");
+        Bitmap raw=Bitmap.createBitmap(1080,1680,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        int[] row=new int[1080];
+        Random rng=new Random(2);
+        for(int y=240;y<720;y++){
+            for(int x=0;x<row.length;x++)
+                row[x]=0xff98664c+0x010101*(rng.nextInt(32)+((x/5+y/6)%2)*16);
+            raw.setPixels(row,0,row.length,0,y,row.length,1);
+        }
+        byte[] jpeg=encode(raw);
+        raw.recycle();
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(823,1280);
+        for(int i=0;i<2;i++){
+            float x=235.35f+i*338.2f;
+            pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-45,240.4f,x+45,349.8f),
+                    null,null,null,null,null,new PointF(x-18.7f,310.4f),new PointF(x+18.7f,310.4f),0,0,0);
+            pair.passes[i]=2;
+        }
+        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,new ReviewGeometry(null,null,null,pair));
+        ReviewEdits edit=ReviewEdits.find(context,uri);
+        Bitmap before=edit.preview();
+        NativePhoto.Edited saved=edit.halfCopy(jpeg,new JpegSource(jpeg));
+        Bitmap shown=edit.sourcePreview(before,32L<<20);
+        try{
+            assertNotNull(shown);
+            assertFalse(before.sameAs(saved.review));
+            assertTrue(shown.sameAs(saved.review));
+            assertNull(edit.sourcePreview(before,8L<<20));
+        }finally{
+            if(shown!=null)shown.recycle();
+            before.recycle();
+            saved.review.recycle();
+        }
+    }
+
     @Test public void skinOnlyKeepsCheekSamplesAfterSubsampling()throws Exception{
         checkLargeEyes(Layout.SKIN_ONLY);
     }

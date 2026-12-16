@@ -648,8 +648,17 @@ final class ReviewEdits {
         // sensor, JPEG buffers, output, two-read workspace and filter strips.
         if(geometry.body!=null||pixels>4_000_000L
                 ||available<=pixels*4+2L*data.length+(14L<<20))return null;
+        // For an upright, unsampled JPEG the fallback already holds every
+        // source pixel. Paint in place so a translated tile cannot shift
+        // bilinear guide taps. Budget the output bitmap as well. Rotation,
+        // subsampling or a global filter would need separate buffers.
+        boolean direct=direction==1&&Math.max(pairWidth,pairHeight)<2*Photo.REVIEW_EDGE
+                &&halfMatrix==null&&halfCurve==null&&halfNoise==0
+                &&available>pixels*4+2L*data.length+(14L<<20)
+                    +4L*upright.getWidth()*upright.getHeight();
         BitmapFactory.Options options=new BitmapFactory.Options();
         options.inPreferredConfig=Bitmap.Config.ARGB_8888;
+        options.inMutable=direct;
         Bitmap sensor=BitmapFactory.decodeByteArray(data,0,data.length,options);
         if(sensor==null)return null;
         try{
@@ -658,6 +667,8 @@ final class ReviewEdits {
                     ||sensor.getConfig()!=Bitmap.Config.ARGB_8888||sensor.hasAlpha()
                     ||sensor.getColorSpace()==null||!sensor.getColorSpace().isSrgb()
                     ||android.os.Build.VERSION.SDK_INT>=34&&sensor.hasGainmap())return null;
+            if(direct&&sensor.isMutable())
+                return geometry.previewNative(sensor,0,false,Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains);
             return regionPreview(upright,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()),plan);
         }finally{sensor.recycle();}
     }
