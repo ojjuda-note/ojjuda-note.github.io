@@ -270,10 +270,17 @@ final class ReviewEdits {
         if(available<=entry.length()*2+reserve)return null;
         if((halfMatrix!=null||halfCurve!=null||halfNoise!=0||geometry.body!=null)
                 &&needsNativePreview(w,h,available))return null;
-        return planPatches();
+        RegionPlan plan=planPatches();
+        // The larger face workspace and its reference samples are reused
+        // sequentially. Retain the reduced preview if headroom is marginal.
+        if(plan!=null&&plan.joinReads&&available<=entry.length()*2+reserve+(4L<<20))return null;
+        return plan;
     }
 
+    private static final int READ_PIXELS=512*512;
+
     private static final class RegionPlan {
+        boolean joinReads;
         final ArrayList<FaceTile> tiles=new ArrayList<>(2);
         final Rect[] protectedRegions;
         final Portrait[] lights;
@@ -286,7 +293,7 @@ final class ReviewEdits {
         // Keep the filter and all its inputs together. A shadow fill is
         // pointwise, so its upper and lower margins can run independently.
         boolean add(Rect patch,Rect core){
-            int rows=512*512/patch.width();
+            int rows=READ_PIXELS/patch.width();
             if(patch.height()<=rows){
                 tiles.add(new FaceTile(patch,patch.top,patch.bottom,true));
                 return true;
@@ -305,7 +312,16 @@ final class ReviewEdits {
                 }
                 return true;
             }
-            if(!core.intersect(patch)||rows<core.height()+6)return false;
+            if(!core.intersect(patch))return false;
+            if(rows<core.height()+6){
+                // Both cheek references, the complexion guide and the jaw mask
+                // need the same complete face. Join at most two bounded reads
+                // before processing, never two independently filtered halves.
+                if(patch.height()>2*rows)return false;
+                joinReads=true;
+                tiles.add(new FaceTile(patch,patch.top,patch.bottom,true));
+                return true;
+            }
             int top=Math.max(patch.top,core.centerY()-rows/2+3);
             int bottom=Math.min(patch.bottom,top+rows-6);
             if(top-patch.top+3>rows||patch.bottom-bottom+3>rows)return false;
@@ -490,24 +506,16 @@ final class ReviewEdits {
         Rect patch=samples.patch;
         int degrees=Photo.rotationDegrees(direction);
         boolean reflect=Photo.isReflected(direction);
-        RectF mapped=new RectF(patch);
-        ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight).mapRect(mapped);
-        Rect sensor=new Rect();mapped.round(sensor);
-        Bitmap raw;
-        try{raw=source.read(sensor);}
-        catch(RuntimeException unavailable){return false;}
-        if(raw==null)return false;
-        Bitmap tile=null;
+        Bitmap tile=Bitmap.createBitmap(patch.width(),patch.height(),Bitmap.Config.ARGB_8888);
         try{
-            if(raw.getWidth()!=sensor.width()||raw.getHeight()!=sensor.height()
-                    ||raw.getConfig()!=Bitmap.Config.ARGB_8888||raw.hasAlpha()
-                    ||raw.getColorSpace()==null||!raw.getColorSpace().isSrgb()
-                    ||android.os.Build.VERSION.SDK_INT>=34&&raw.hasGainmap())return false;
-            tile=Bitmap.createBitmap(patch.width(),patch.height(),Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(tile);
-            if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
-            Photo.drawUpright(canvas,raw,degrees,tile.getWidth(),tile.getHeight(),new Paint(Paint.FILTER_BITMAP_FLAG));
-            raw.recycle();raw=null;
+            Matrix sensorMap=ReviewGeometry.toSensor(degrees,reflect,pairWidth,pairHeight);
+            int step=READ_PIXELS/patch.width();
+            if(step<=0)return false;
+            for(int top=patch.top;top<patch.bottom;top+=step){
+                Rect part=new Rect(patch.left,top,patch.right,Math.min(top+step,patch.bottom));
+                if(!readPart(source,canvas,sensorMap,part,top-patch.top,degrees,reflect))return false;
+            }
             // The padded border covers the denoiser's one-pixel neighborhood.
             ShadowChroma.apply(tile,halfNoise);
             // Use the same tone on both sides of the subtraction. Applying
@@ -517,7 +525,29 @@ final class ReviewEdits {
             edit.apply(tile);
             samples.read(tile,out);
             return true;
-        }finally{if(raw!=null)raw.recycle();if(tile!=null)tile.recycle();}
+        }finally{tile.recycle();}
+    }
+
+    private static boolean readPart(RegionSource source,Canvas canvas,Matrix sensorMap,Rect part,
+                                    int offset,int degrees,boolean reflect){
+        RectF mapped=new RectF(part);
+        sensorMap.mapRect(mapped);
+        Rect sensor=new Rect();mapped.round(sensor);
+        Bitmap raw;
+        try{raw=source.read(sensor);}
+        catch(RuntimeException unavailable){return false;}
+        if(raw==null)return false;
+        int state=canvas.save();
+        try{
+            if(raw.getWidth()!=sensor.width()||raw.getHeight()!=sensor.height()
+                    ||raw.getConfig()!=Bitmap.Config.ARGB_8888||raw.hasAlpha()
+                    ||raw.getColorSpace()==null||!raw.getColorSpace().isSrgb()
+                    ||android.os.Build.VERSION.SDK_INT>=34&&raw.hasGainmap())return false;
+            canvas.translate(0,offset);
+            if(reflect)canvas.scale(-1,1,part.width()*.5f,part.height()*.5f);
+            Photo.drawUpright(canvas,raw,degrees,part.width(),part.height(),new Paint(Paint.FILTER_BITMAP_FLAG));
+            return true;
+        }finally{canvas.restoreToCount(state);raw.recycle();}
     }
 
     // Retain the toned reference only at output pixel centers. The original

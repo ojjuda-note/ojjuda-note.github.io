@@ -73,9 +73,9 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, EDGE;
-        boolean fullFace(){return this==COMPLETE||this==WIDE_FULL||this==EDGE;}
-        boolean wide(){return this==WIDE||this==WIDE_FULL||this==EDGE;}
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, TALL, EDGE;
+        boolean fullFace(){return this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
+        boolean wide(){return this==WIDE||this==WIDE_FULL||this==TALL||this==EDGE;}
     }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
@@ -127,6 +127,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.WIDE_FULL);
     }
 
+    @Test public void tallFullFaceKeepsComplexionAndJawAcrossDecodeBoundary()throws Exception{
+        checkLargeEyes(Layout.TALL);
+    }
+
     @Test public void clippedCheekSamplesMatchSaveAcrossSensorOrientations()throws Exception{
         checkLargeEyes(Layout.EDGE);
     }
@@ -134,11 +138,12 @@ public class PairPortraitTest {
     private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
         boolean complete=layout.fullFace();
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
-        int x=layout==Layout.EDGE?(left?96:544):layout==Layout.WIDE_FULL?(left?190:460):(left?210:440);
+        int x=layout==Layout.EDGE?(left?96:544):(layout==Layout.WIDE_FULL||layout==Layout.TALL)?(left?190:460):(left?210:440);
         int center=complete?x:(left?250:400);
         int radius=layout.wide()?120:90;
-        return new NaturalFaceFinish.Features(new RectF(center-radius,220-radius,center+radius,220+radius),
-                complete?ring(x,220,radius-7,radius-3):null,ring(x,206,2,4),null,
+        int ry=layout==Layout.TALL?155:radius;
+        return new NaturalFaceFinish.Features(new RectF(center-radius,220-ry,center+radius,220+ry),
+                complete?ring(x,220,radius-7,ry-3):null,ring(x,206,2,4),null,
                 landmarks?new PointF[]{new PointF(x,228)}:null,
                 landmarks?ring(x,254,10,4):null,
                 complete?new PointF(layout==Layout.EDGE&&left?4:x-36,235):null,
@@ -226,7 +231,14 @@ public class PairPortraitTest {
                 assertTrue("both eyes "+tag,a>0&&b>0);
                 if(layout==Layout.LANDMARKS||layout==Layout.WIDE)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
-                assertEquals(overlap?1:2,reads[0]);
+                assertEquals(overlap?1:layout==Layout.TALL?4:2,reads[0]);
+                if(layout==Layout.TALL){
+                    assertFalse(edits.needsRegionPreview(640,1280,27L<<20));
+                    int[] count={0};
+                    assertNull(edits.regionPreview(original,r->++count[0]==4?null:
+                            Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height())));
+                    assertEquals(4,count[0]);
+                }
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
                 if(shared){
