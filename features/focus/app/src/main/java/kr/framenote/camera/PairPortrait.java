@@ -541,6 +541,13 @@ final class PairPortrait {
             }
             local=new Guide.Pose(joints.read(crop));
         }finally{if(crop!=image)crop.recycle();}
+        // A detected arm outside its crop is evidence of clipping.
+        // Do not erase it and let a later crop supply a different arm.
+        for(int i=7;i<=10;i++){
+            float[] joint=local.p[i];
+            if(!Float.isFinite(joint[0])||!Float.isFinite(joint[1])||!Float.isFinite(joint[2])
+                    ||(joint[2]>=.30f&&!local.has(i)))return null;
+        }
         float[][] points=new float[17][3];
         for(int i=0;i<17;i++)if(local.has(i)){
             points[i][0]=top==0?local.p[i][0]*(height/(float)image.getHeight())
@@ -576,7 +583,7 @@ final class PairPortrait {
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,0);
-        if(!distinctArms(p))return null;
+        if(p==null||!distinctArms(p))return null;
         float[][] points=p.p;
         RectF source=start==0?leftSource:rightSource;
         if(!p.has(0)||!box.contains(points[0][1],points[0][0])
@@ -715,6 +722,7 @@ final class PairPortrait {
         Guide.Pose first=null;
         for(int bottom:new int[]{large,small}){
             Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
+            if(check==null)return null;
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
             if(bottom==large){
@@ -860,7 +868,7 @@ final class PairPortrait {
         if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
         int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
         Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
-        return consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,narrow)?check:null;
+        return check!=null&&consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,narrow)?check:null;
     }
 
     private boolean consistentCrop(Guide.Pose p,Guide.Pose check,RectF box,int start,int end,

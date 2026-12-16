@@ -3157,6 +3157,14 @@ public class PairPortraitTest {
                 float[][] p=raised(crop);
                 if(calls==(left?1:2)){
                     p[elbow][2]=p[wrist][2]=.1f;
+                    if(error>=13){
+                        float[] clipped=p[error<16?elbow:wrist];
+                        clipped[2]=.9f;
+                        int axis=(error-13)%3;
+                        if(axis==0)clipped[1]=left?-.01f:1.01f;
+                        if(axis==1)clipped[0]=1.01f;
+                        if(axis==2)clipped[1]=Float.NaN;
+                    }
                     if(error==1)p[11][2]=.36f;
                     if(error==2)p[left?10:9][2]=.37f;
                     if(error==3)p[0][2]=.38f;
@@ -3200,6 +3208,13 @@ public class PairPortraitTest {
         for(boolean left:new boolean[]{true,false}){
             Proportions edit=recoverArm(left,0);
             verifyRecoveredArm(edit,left);
+        }
+    }
+
+    @Test public void clippedOrInvalidOutsideJointCannotBecomeAMissingArm()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int mode=13;mode<=18;mode++){
+            assertNull("mode "+mode,recoverArm(left,mode));
+            assertEquals(0,turnRetries);
         }
     }
 
