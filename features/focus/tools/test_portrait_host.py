@@ -115,8 +115,9 @@ def isolate(work):
     (work / 'NaturalFaceFinish.java').write_text(
         f'package {PACKAGE}; import android.graphics.*; import android.os.Looper; import java.util.*; '
         'final class NaturalFaceFinish {\n'
-        'static class FaceDetector {void close(){}} static final Object DETAILS=null;\n'
+        'static class FaceDetector implements AutoCloseable {public void close(){}} static final Object DETAILS=null;\n'
         'static class FaceDetection {static FaceDetector getClient(Object o){return null;}}\n'
+        'static List<Features> scanCrop(Bitmap b,RectF r,Matrix m,FaceDetector d){throw new AssertionError();}\n'
         'static Features refine(Bitmap b,Features f,Matrix m,FaceDetector d,List<Features> group) throws InterruptedException '
         '{throw new AssertionError();}\n'
         + section(finish, 'static final int AUTO=', 'private static final FaceDetectorOptions')

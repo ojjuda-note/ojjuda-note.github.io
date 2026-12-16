@@ -101,6 +101,11 @@ final class StudioAuto {
 
     static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
                                   float skinTone,float skinWarmth){
+        return applyFaceLight(result,faces,strength,skinTone,skinWarmth,null);
+    }
+
+    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
+                                  float skinTone,float skinWarmth,NaturalFaceFinish.GalleryScan scan){
         boolean changed=false;
         RectF[] boxes=new RectF[faces.size()];
         for(int i=0;i<boxes.length;i++){
@@ -113,6 +118,9 @@ final class StudioAuto {
             changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
                     PortraitComplexion.Overlap.between(boxes,i));
         }
+        // Light both faces first. Detail contrast must not feed back into
+        // the broad complexion guide or alter pixels far from a landmark.
+        changed|=NaturalFaceFinish.galleryDetails(result,boxes,strength/255f,scan);
         return changed;
     }
 

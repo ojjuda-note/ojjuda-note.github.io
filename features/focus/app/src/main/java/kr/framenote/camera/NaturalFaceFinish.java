@@ -190,6 +190,8 @@ final class NaturalFaceFinish {
         }
     }
 
+    interface GalleryScan {List<Features> read(RectF box)throws Exception;}
+
     private static final int DETAIL=1,SKIN=2;
     private static int paintFace(Bitmap image,Features face,int style,PortraitComplexion.Overlap overlap,
                                  float amount,int allowed){
@@ -441,8 +443,58 @@ final class NaturalFaceFinish {
         }
         return best;
     }
+
+    // The gallery has normalized boxes but no pose or landmarks. Reuse the
+    // shutter's local detector on two bounded crops before touching either face.
+    static boolean galleryDetails(Bitmap image,RectF[] boxes,float amount,GalleryScan scan){
+        if(boxes.length!=2||!(amount>0))return false;
+        List<Features> group=new ArrayList<>(2);
+        for(RectF b:boxes){
+            if(!(Math.min(b.width(),b.height())>=24)||!b.intersects(0,0,image.getWidth(),image.getHeight()))return false;
+            group.add(new Features(b,null,null,null,null,null,null,null,0,0,0));
+        }
+        Features[] measured=new Features[2];
+        if(scan==null&&Looper.myLooper()==Looper.getMainLooper())return false;
+        try(FaceDetector detector=scan==null?FaceDetection.getClient(DETAILS):null){
+            Matrix upright=new Matrix();
+            for(int i=0;i<2;i++){
+                StudioEffects.check();
+                List<Features> found=scan==null?scanCrop(image,boxes[i],upright,detector):scan.read(boxes[i]);
+                Features best=detailMatch(group.get(i),group,found);
+                if(best==null)continue;
+                // Retain both original exclusion boxes, but never assume a frontal pose.
+                measured[i]=new Features(boxes[i],best.outline,best.leftEye,best.rightEye,best.nose,best.lips,
+                        best.leftCheek,best.rightCheek,best.yaw,best.pitch,best.roll);
+            }
+        }catch(InterruptedException interrupted){
+            Thread.currentThread().interrupt();
+            throw new java.util.concurrent.CancellationException();
+        }catch(java.util.concurrent.CancellationException cancelled){
+            throw cancelled;
+        }catch(Exception|LinkageError|OutOfMemoryError unavailable){
+            return false;
+        }
+        // A missing or ambiguous partner keeps the existing lighting-only path.
+        for(Features f:measured)if(f==null||!f.hasMeasurements())return false;
+        StudioEffects.check();
+        boolean changed=false;
+        for(int i=0;i<2;i++)
+            changed|=apply(image,measured[i],AUTO,PortraitComplexion.Overlap.between(boxes,i),amount);
+        return changed;
+    }
+
     private static Features refine(Bitmap image,Features coarse,Matrix upright,FaceDetector details,List<Features> group)throws Exception{
-        RectF region=new RectF(coarse.bounds);region.inset(-region.width()*.24f,-region.height()*.20f);
+        List<Features> mapped=scanCrop(image,coarse.bounds,upright,details);
+        Features best=detailMatch(coarse,group,mapped);
+        if(best==null)return coarse;
+        return new Features(coarse.bounds,best.outline,
+                better(best.leftEye,coarse.leftEye),better(best.rightEye,coarse.rightEye),
+                better(best.nose,coarse.nose),better(best.lips,coarse.lips),
+                best.leftCheek!=null?best.leftCheek:coarse.leftCheek,best.rightCheek!=null?best.rightCheek:coarse.rightCheek,
+                coarse.yaw,coarse.pitch,coarse.roll);
+    }
+    private static List<Features> scanCrop(Bitmap image,RectF bounds,Matrix upright,FaceDetector details)throws Exception{
+        RectF region=new RectF(bounds);region.inset(-region.width()*.24f,-region.height()*.20f);
         float scale=440f/Math.max(region.width(),region.height());int w=Math.max(1,Math.round(region.width()*scale)),h=Math.max(1,Math.round(region.height()*scale));
         Matrix crop=new Matrix(upright);crop.postTranslate(-region.left,-region.top);crop.postScale(scale,scale);
         Bitmap view=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
@@ -453,13 +505,7 @@ final class NaturalFaceFinish {
             Matrix toScene=new Matrix();toScene.setScale(1/scale,1/scale);toScene.postTranslate(region.left,region.top);
             List<Features> mapped=new ArrayList<>(found.size());
             for(Face f:found)mapped.add(features(f).map(toScene));
-            Features best=detailMatch(coarse,group,mapped);
-            if(best==null)return coarse;
-            return new Features(coarse.bounds,best.outline,
-                    better(best.leftEye,coarse.leftEye),better(best.rightEye,coarse.rightEye),
-                    better(best.nose,coarse.nose),better(best.lips,coarse.lips),
-                    best.leftCheek!=null?best.leftCheek:coarse.leftCheek,best.rightCheek!=null?best.rightCheek:coarse.rightCheek,
-                    coarse.yaw,coarse.pitch,coarse.roll);
+            return mapped;
         }finally{view.recycle();}
     }
     private static PointF[] better(PointF[] detailed,PointF[] coarse){return detailed.length>=coarse.length?detailed:coarse;}

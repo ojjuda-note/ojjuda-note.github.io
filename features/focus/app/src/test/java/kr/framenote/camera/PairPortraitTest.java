@@ -13,6 +13,62 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void galleryAutoUsesOnlyVerifiedPairDetailsAndRetainsLightOnFailure()throws Exception{
+        Bitmap raw=Bitmap.createBitmap(400,320,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        Canvas canvas=new Canvas(raw);
+        Paint paint=new Paint();paint.setColor(0xff875d48);
+        for(int y=0;y<320;y+=6)canvas.drawRect(0,y,400,y+3,paint);
+        byte[] jpeg=encode(raw);raw.recycle();
+        Bitmap source=AiPhotoFiles.preview(jpeg);
+        List<GroupSelfie.Face> boxes=new ArrayList<>();
+        List<NaturalFaceFinish.Features> marks=new ArrayList<>();
+        for(int x:new int[]{155,245}){
+            RectF b=new RectF(x-60,64,x+60,224);
+            boxes.add(new GroupSelfie.Face(new RectF(b.left/400,b.top/320,b.right/400,b.bottom/320),.96f));
+            marks.add(new NaturalFaceFinish.Features(b,null,
+                    new PointF[]{new PointF(x-27,121)},new PointF[]{new PointF(x+27,121)},null,null,
+                    null,null,0,0,0));
+        }
+        Bitmap light=source.copy(Bitmap.Config.ARGB_8888,true);
+        Bitmap first=null;
+        try{
+            assertTrue(StudioAuto.applyFaceLight(light,boxes,255,0,0,b->Collections.emptyList()));
+            for(int mode=0;mode<5;mode++){
+                final int scenario=mode;
+                int[] scans={0};
+                Bitmap output=source.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    assertTrue(StudioAuto.applyFaceLight(output,boxes,255,0,0,b->{
+                        assertTrue(light.sameAs(output));
+                        scans[0]++;
+                        if(scenario==2)return Collections.singletonList(marks.get(0));
+                        if(scenario==3&&scans[0]==2)throw new IOException("missing second crop");
+                        if(scenario==4)return Arrays.asList(marks.get(0),marks.get(0),marks.get(1));
+                        return marks;
+                    }));
+                    assertEquals(2,scans[0]);
+                    if(mode>=2){
+                        assertTrue(light.sameAs(output));
+                        continue;
+                    }
+                    int left=0,right=0;
+                    for(int y=0;y<320;y++)for(int x=0;x<400;x++){
+                        if(output.getPixel(x,y)==light.getPixel(x,y))continue;
+                        assertTrue(x<185||x>=215);
+                        assertTrue(Math.abs(y-121)<18);
+                        if(x<185)left++;else right++;
+                    }
+                    assertTrue("both measured eyes",left>0&&right>0);
+                    if(mode==0){
+                        first=output.copy(Bitmap.Config.ARGB_8888,false);
+                        Collections.reverse(boxes);
+                    }else assertTrue(first.sameAs(output));
+                }finally{output.recycle();}
+            }
+        }finally{source.recycle();light.recycle();if(first!=null)first.recycle();}
+    }
+
     @Test public void smallFacesWithPairedBodyKeepBothTorsoEditsAndClasp()throws Exception{
         clasp();
         Proportions body=plan(this::raised);
