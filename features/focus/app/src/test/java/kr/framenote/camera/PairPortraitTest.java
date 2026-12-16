@@ -61,6 +61,18 @@ public class PairPortraitTest {
         assertEquals(0,new ReviewEdits.RegionSamples(new Rect(0,0,1,1),x,y).count());
     }
 
+    @Test public void wideFeatureBoundsIncludeSingleEyeAndContourExtremes(){
+        assertNull(NaturalFaceFinish.featureBounds(new PointF[0],240));
+        RectF eye=NaturalFaceFinish.featureBounds(new PointF[]{new PointF(40,60)},24);
+        assertTrue(eye.contains(40+24*.132f,60));
+        assertFalse(eye.contains(46,60));
+        PointF[] contour={new PointF(145,107),new PointF(200,120),new PointF(100,104)};
+        RectF area=NaturalFaceFinish.featureBounds(contour,240);
+        assertTrue(area.contains(100-240*.132f,104));
+        assertTrue(area.contains(200,120+240*.132f));
+        assertFalse(area.contains(250,120));
+    }
+
     private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED }
 
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{

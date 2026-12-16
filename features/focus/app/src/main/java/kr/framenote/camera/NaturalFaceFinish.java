@@ -646,8 +646,20 @@ final class NaturalFaceFinish {
         }
         return in;
     }
-    private static float feature(float x,float y,PointF[] path,boolean closed,float size){
-        if(path.length==0)return 0;
+    // Every segment lies within the extrema of its endpoints. Even the
+    // widest single eye fades to zero at .080 * 1.65 of the face size.
+    static RectF featureBounds(PointF[] path,float size){
+        if(path.length==0)return null;
+        PointF first=path[0];
+        RectF box=new RectF(first.x,first.y,first.x,first.y);
+        for(PointF p:path)box.union(p.x,p.y);
+        float margin=.132f*size+1;
+        box.inset(-margin,-margin);
+        return box;
+    }
+
+    private static float feature(float x,float y,PointF[] path,boolean closed,float size,RectF box){
+        if(box==null||!box.contains(x,y))return 0;
         float width=path.length==1?.060f:.045f;
         // A single eye landmark lacks a contour. Aim for a three-pixel radius
         // on small faces without exceeding 8% of the face width.
@@ -721,12 +733,14 @@ final class NaturalFaceFinish {
         float shadowLift=refA!=0&&refB!=0?2f*fade(REFERENCE_CHEEK_IMBALANCE,.38f,imbalance):0;
         PointF shadowCheek=cheekDifference<0?lc:rc;
         float[] lifts=shadowLift>.05f?new float[gw*gh]:null;
+        RectF leftBox=featureBounds(le,size),rightBox=featureBounds(re,size);
+        RectF noseBox=featureBounds(nose,size),lipBox=featureBounds(lips,size);
         float[] masks=new float[gw*gh];boolean any=false;
         for(int j=0;j<gh;j++)for(int i=0;i<gw;i++){
             float x=left+i*w/(float)(gw-1),y=top+j*h/(float)(gh-1);
             if(!b.contains(x,y)||outline.length>0&&!inPolygon(x,y,outline))continue;
-            float strength=Math.max(Math.max(leftGain*feature(x,y,le,true,size),rightGain*feature(x,y,re,true,size)),
-                    Math.max(noseGain*feature(x,y,nose,false,size),lipGain*feature(x,y,lips,false,size)));
+            float strength=Math.max(Math.max(leftGain*feature(x,y,le,true,size,leftBox),rightGain*feature(x,y,re,true,size,rightBox)),
+                    Math.max(noseGain*feature(x,y,nose,false,size,noseBox),lipGain*feature(x,y,lips,false,size,lipBox)));
             if(outline.length>0){
                 float depth=distance(x,y,outline,true)/size;
                 float below=((x-b.centerX())*face.downX+(y-b.centerY())*face.downY)/size;
