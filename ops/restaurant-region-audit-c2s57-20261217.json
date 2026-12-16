@@ -1,0 +1,443 @@
+{
+  "cycle": 2,
+  "slot": 57,
+  "checkedAt": "2026-12-17",
+  "region": "제주시·서귀포시",
+  "status": "prepared_pending_ci_and_deployment",
+  "baselineMain": "5cc7f6976b587a90901b465d6b505641da6aabe0",
+  "previousDeployment": {
+    "pr": 2069,
+    "pages": 49653278551,
+    "publicCatalogs": 3846,
+    "newIdsPresent": 12,
+    "coordinatesCorrected": 2,
+    "photos": 37,
+    "standaloneConfirmed": true,
+    "embeddedFrameOpened": true,
+    "embeddedSearchPending": true
+  },
+  "added": [
+    {
+      "id": "local-jeju-c2s57-aewol-sunset",
+      "name": "애월더선셋",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 일주서로 6111",
+      "lat": 33.4560041,
+      "lng": 126.3089078,
+      "menu": [
+        "브런치"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018299",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018299",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018299",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-mamarron",
+      "name": "마마롱",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 평화로 2783",
+      "lat": 33.45217805149892,
+      "lng": 126.43922869934768,
+      "menu": [
+        "에끌레어"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020017",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020017",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020017",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-muroi",
+      "name": "무로이",
+      "category": "디저트",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 안덕면 동광본동로 21",
+      "lat": 33.3074121,
+      "lng": 126.3365942,
+      "menu": [
+        "티라미수"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015902",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015902",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015902",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-tanswallo",
+      "name": "탄스왈로키친&카페",
+      "category": "디저트",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 정방연로 6",
+      "lat": 33.2484882,
+      "lng": 126.5783109,
+      "menu": [
+        "정낭빵"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014054",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014054",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014054",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-griewool",
+      "name": "그리울땐제주",
+      "category": "디저트",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 태신해안로 271",
+      "lat": 33.300986,
+      "lng": 126.770717,
+      "menu": [
+        "크로플"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013605",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013605",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013605",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-dayuki",
+      "name": "다육이풍경",
+      "category": "한식",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 하효중앙로98번길 27",
+      "lat": 33.2588358,
+      "lng": 126.6225341,
+      "menu": [
+        "강된장비빔밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000022232",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000022232",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000022232",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-damsoyo",
+      "name": "담소요",
+      "category": "디저트",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 신례천로 193",
+      "lat": 33.3330338,
+      "lng": 126.6180657,
+      "menu": [
+        "브런치"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013388",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013388",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013388",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-yuju",
+      "name": "카페유주",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 한림읍 한림상로 17",
+      "lat": 33.405404,
+      "lng": 126.2574231,
+      "menu": [
+        "치즈케이크"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013053",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013053",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000013053",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "local-jeju-c2s57-bisugi",
+      "name": "비수기애호가",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 해맞이해안로 997",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "당근케이크"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015644",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015644",
+      "addressSourceCheckedAt": "2026-12-17"
+    },
+    {
+      "id": "local-jeju-c2s57-honestmilk",
+      "name": "어니스트밀크 본점",
+      "category": "디저트",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 중산간동로 3147-7",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "요거트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015831",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015831",
+      "addressSourceCheckedAt": "2026-12-17"
+    },
+    {
+      "id": "local-jeju-c2s57-jejudang",
+      "name": "제주당",
+      "category": "디저트",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 월각로 927",
+      "lat": 33.364338,
+      "lng": 126.3552026,
+      "menu": [
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "제주관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013066",
+          "sourceName": "제주관광공사 VisitJeju 공식 음식점 상세",
+          "verifiedAt": "2026-12-17",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 관광 음식점 소개 수록. 현재 영업 및 별도 수상은 미확인."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013066",
+      "addressSourceCheckedAt": "2026-12-17",
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013066",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    }
+  ],
+  "coordinateCorrection": [
+    {
+      "id": "local-jeju-13",
+      "expectedName": "유리네식당",
+      "expectedAddress": "제주특별자치도 제주시 연북로 146",
+      "lat": 33.4814363,
+      "lng": 126.4971069,
+      "coordinateSource": {
+        "name": "제주관광공사 VisitJeju 공식 음식점 상세·지도",
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001340",
+        "method": "published-official-tourism-coordinate-exact-name-address",
+        "checkedAt": "2026-12-17"
+      }
+    }
+  ],
+  "deferred": [
+    {
+      "name": "태광식당",
+      "reason": "기존 탑동로 144와 공식 142 불일치"
+    },
+    {
+      "name": "대우정",
+      "reason": "제주시 기존과 서귀포시 동명, 공식 페이지 과거 설명 혼재"
+    }
+  ],
+  "beforeCount": 3846,
+  "afterCount": 3857,
+  "missingCoordinatesBefore": 2616,
+  "missingCoordinatesAfter": 2617,
+  "photosAdded": 8,
+  "photoPlaces": 2,
+  "photoEntries": {
+    "local-jeju-c2s57-aewol-sunset": {
+      "name": "애월더선셋",
+      "location": "제주특별자치도 제주시 애월읍 일주서로 6111",
+      "album": "2862045"
+    },
+    "local-jeju-c2s57-mamarron": {
+      "name": "마마롱",
+      "location": "제주특별자치도 제주시 애월읍 평화로 2783",
+      "album": "2860662"
+    }
+  },
+  "photoDeferred": [
+    "local-jeju-c2s57-muroi",
+    "local-jeju-c2s57-tanswallo",
+    "local-jeju-c2s57-griewool",
+    "local-jeju-c2s57-dayuki",
+    "local-jeju-c2s57-damsoyo",
+    "local-jeju-c2s57-yuju",
+    "local-jeju-c2s57-bisugi",
+    "local-jeju-c2s57-honestmilk",
+    "local-jeju-c2s57-jejudang",
+    "local-jeju-13"
+  ],
+  "deployed": false,
+  "nextRegion": "2/58 서울·인천 (57 배포 확인 뒤)",
+  "notes": "기존 ID·가이드·회원 자료 보존. 12/14 기준 목록 및 12/15·16 후보 감사 확인. 현재 영업·수상·미확인 위치/사진 추정 안 함. 2/53·54 기존 감사 유지.",
+  "priorUiNote": "12/16 배포 성공, 공개 두 카탈로그·단독 검색 확인. 실제 iframe 검색 및 나들이 사진 화면은 미확인.",
+  "manualValidation": "원본·생성 카탈로그 ID, 주소, 좌표, 합계 직접 대조. 지정 나들이 검사 7/7 통과. 제외 목록 입력 원본 미변경."
+}

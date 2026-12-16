@@ -674,7 +674,7 @@
       fetch('./official-jeonbuk-slot53.json?v=20261208-restaurants-c2s53-gunsan2', requestOptions),
       fetch('./official-gyeongbuk-slot55.json?v=20261214-restaurants-c2s55-gumi-yeongju', requestOptions),
       fetch('./official-gyeongnam-slot56.json?v=20261216-c2s56', requestOptions),
-      fetch('./official-jeju-slot57.json?v=20261216-candidates69', requestOptions),
+      fetch('./official-jeju-slot57.json?v=20261217-restaurants-c2s57', requestOptions),
       fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
        fetch('./official-incheon-islands-slot61.json?v=20261108-restaurants-slot61-islands4', requestOptions),
       fetch('./official-daegu-slot62.json?v=20261108-restaurants-slot62-dalseong5', requestOptions),
@@ -991,7 +991,7 @@
       if (!officialUrl.startsWith('https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_')) continue;
       if (!restaurant.guides?.some(g => g.provider === 'blue-ribbon' || g.provider === 'local-guide')) continue;
       restaurant.lat = patch.lat; restaurant.lng = patch.lng;
-      restaurant.coordinateSource = { name: '제주관광공사 VisitJeju 공식 음식점 상세·지도', url: officialUrl, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: '2026-11-08' };
+      restaurant.coordinateSource = { name: '제주관광공사 VisitJeju 공식 음식점 상세·지도', url: officialUrl, method: 'published-official-tourism-coordinate-exact-name-address', checkedAt: patch.coordinateSource.checkedAt || '2026-11-08' };
     }
     const busanById = new Map(combined.filter(row => row.region === '부산').map(row => [row.id, row]));
     for (const page of slot39.visitBusanMaps || []) {
