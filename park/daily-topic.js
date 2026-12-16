@@ -86,26 +86,86 @@
     } finally { clearTimeout(timeout); }
   }
 
-  // Keep the question outside the card, autosaved draft, tags and login payload.
-  write.addEventListener('click', async () => {
-    const selected = question.textContent;
-    const previousRun = composerRun;
-    await openComposer('new');
-    if (composerRun !== previousRun + 1 || dialog.hidden || input.value) return;
-    prompt.textContent = selected;
-    prompt.hidden = false;
-    input.placeholder = '내 생각을 적어 보세요';
-    input.setAttribute('aria-describedby', prompt.id);
-    resizeComposerText();
-  });
-  new MutationObserver(() => {
-    if (dialog.hidden && !prompt.hidden) {
-      prompt.hidden = true;
-      prompt.textContent = '';
-      input.placeholder = defaultPlaceholder;
-      input.removeAttribute('aria-describedby');
+  // A single opt-in, text-only pause. Never put the body in the feed, history or storage.
+  const pause = document.getElementById('park-topic-pause');
+  const paused = document.getElementById('park-topic-paused');
+  const resume = document.getElementById('park-topic-resume');
+  const discard = document.getElementById('park-topic-delete');
+  const epoch = () => typeof identityEpoch === 'undefined' ? 0 : identityEpoch;
+  let held = null, activeRun = -1, opening = false;
+
+  function forget() {
+    held = null;
+    paused.hidden = true;
+  }
+  function resetPrompt() {
+    activeRun = -1;
+    pause.hidden = prompt.hidden = true;
+    prompt.textContent = '';
+    input.placeholder = defaultPlaceholder;
+    input.removeAttribute('aria-describedby');
+  }
+  function syncPause() {
+    pause.hidden = prompt.hidden || !!held;
+    pause.disabled = input.disabled || !input.value.trim() ||
+      (typeof cardPhotoPreparing !== 'undefined' && (cardPhotoPreparing || !!cardPhotoBlob));
+  }
+  async function start(saved) {
+    if (opening || !dialog.hidden || (saved && saved.owner !== epoch())) return;
+    const selected = saved ? saved.question : question.textContent;
+    const run = composerRun + 1, owner = epoch();
+    opening = true;
+    try {
+      await openComposer('new');
+      if (composerRun !== run || owner !== epoch() || dialog.hidden || input.value) return;
+      if (saved && held !== saved) return;
+      activeRun = run;
+      prompt.textContent = selected;
+      prompt.hidden = false;
+      input.placeholder = '내 생각을 적어 보세요';
+      input.setAttribute('aria-describedby', prompt.id);
+      if (saved) {
+        input.value = saved.body;
+        input.setSelectionRange(saved.start, saved.end);
+        forget();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      syncPause();
+      resizeComposerText();
+    } finally { opening = false; }
+  }
+  write.addEventListener('click', () => start(null));
+  resume.addEventListener('click', () => { if (held) start(held); });
+  discard.addEventListener('click', () => {
+    if (!opening && held && confirm('접어 둔 글을 지울까요?')) {
+      forget();
+      write.focus({ preventScroll: true });
     }
+  });
+  pause.addEventListener('click', () => {
+    syncPause();
+    if (pause.hidden || pause.disabled || dialog.hidden || activeRun !== composerRun || busy || draftLoading) return;
+    if (!confirm('본문만 잠시 접어 둘까요? 사진과 꾸미기 설정은 유지되지 않아요. 새로고침하거나 공원을 나가면 글이 사라져요.')) return;
+    const saved = { owner: epoch(), question: prompt.textContent, body: input.value,
+      start: input.selectionStart, end: input.selectionEnd };
+    closeComposer();
+    if (!dialog.hidden || saved.owner !== epoch()) return;
+    input.value = '';
+    const tags = document.getElementById('compose-tags');
+    if (tags) tags.value = '';
+    held = saved;
+    paused.hidden = false;
+    resume.focus();
+  });
+  input.addEventListener('input', syncPause);
+  new MutationObserver(syncPause).observe(input, { attributes:true, attributeFilter:['disabled'] });
+  const removePhoto = document.getElementById('card-photo-remove');
+  if (removePhoto) new MutationObserver(syncPause).observe(removePhoto, { attributes:true, attributeFilter:['hidden'] });
+  new MutationObserver(() => {
+    if (!prompt.hidden && (dialog.hidden || activeRun !== composerRun)) resetPrompt();
   }).observe(dialog, { attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('pagehide', forget);
+  document.addEventListener('ojjuda:park-identity-change', () => { forget(); resetPrompt(); });
 
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pageshow', refresh);

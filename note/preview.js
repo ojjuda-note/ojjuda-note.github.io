@@ -112,7 +112,10 @@ try {
 let initialParkCompose = location.pathname.startsWith('/park/') && new URL(location.href).searchParams.get('compose') === 'memo';
 window.canCloseParkNote = () => {
   if (busy) { message('저장이 끝날 때까지 기다려 주세요.'); return false; }
-  return backdrop.hidden || (!text.value.trim() && !cardPhotoBlob && !eventPhotoBlob) || confirm('작성 중인 카드를 닫고 이동할까요?');
+  return backdrop.hidden || (!text.value.trim() && !cardPhotoBlob && !eventPhotoBlob) || confirm(
+    document.getElementById('park-topic-prompt')?.hidden === false
+      ? '닫으면 작성 중인 내용이 사라져요. 닫을까요?'
+      : '작성 중인 카드를 닫고 이동할까요?');
 };
 let initialCardId = new URL(location.href).searchParams.get('card');
 let initialKeepId = ['memo','comment'].includes(new URL(location.href).searchParams.get('keep')) ? initialCardId : null;
@@ -4885,6 +4888,7 @@ function receiveAuth(current) {
     if (previousUserId && !current?.user) { window.OjjudaLocation?.clearParkFix?.(previousUserId); forgetParkAutoFix(previousUserId); }
     accountNickname = null; accountProfileRun++;
     identityEpoch++;
+    document.dispatchEvent(new Event('ojjuda:park-identity-change'));
     resetAutomaticFix();
     feedTerm = ''; tagTabReset?.();
     myIdentity = null; myIdentityReady = false; myIdentityPromise = null; myGender = 'private'; setGenderInputs(true);
