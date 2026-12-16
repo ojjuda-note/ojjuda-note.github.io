@@ -39,31 +39,47 @@ public class PairPortraitTest {
         assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
     }
 
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE }
+
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
-        checkLargeEyes(true);
+        checkLargeEyes(Layout.OVERLAP);
     }
 
     @Test public void reducedSeparateEyesMatchTwoNativePatchesAfterSubsampling()throws Exception{
-        checkLargeEyes(false);
+        checkLargeEyes(Layout.SEPARATE);
     }
 
     @Test public void boundedEyesKeepBothChangesWhenJointTileExceedsBudget()throws Exception{
-        checkLargeEyes(true,180);
-    }
-
-    private void checkLargeEyes(boolean overlap)throws Exception{
-        checkLargeEyes(overlap,0);
+        checkLargeEyes(Layout.EYES);
     }
 
     @Test public void boundedLightsFollowTheirOwnEyeInReverseDetectionOrder()throws Exception{
-        checkLargeEyes(true,180,true);
+        checkLargeEyes(Layout.LIT);
     }
 
-    private void checkLargeEyes(boolean overlap,int side)throws Exception{
-        checkLargeEyes(overlap,side,false);
+    @Test public void boundedLandmarksKeepNoseAndLipsWithTheirOwnEyes()throws Exception{
+        checkLargeEyes(Layout.LANDMARKS);
     }
 
-    private void checkLargeEyes(boolean overlap,int side,boolean lit)throws Exception{
+    @Test public void boundedCompleteFacesShareOnlyTheOuterPadding()throws Exception{
+        checkLargeEyes(Layout.COMPLETE);
+    }
+
+    private static NaturalFaceFinish.Features largeFace(Layout layout,boolean left){
+        boolean complete=layout==Layout.COMPLETE;
+        boolean landmarks=complete||layout==Layout.LANDMARKS;
+        int x=left?210:440,center=complete?x:(left?250:400);
+        return new NaturalFaceFinish.Features(new RectF(center-90,130,center+90,310),
+                complete?ring(x,220,83,87):null,ring(x,206,2,4),null,
+                landmarks?new PointF[]{new PointF(x,228)}:null,
+                landmarks?ring(x,254,10,4):null,
+                complete?new PointF(x-36,235):null,complete?new PointF(x+36,235):null,0,0,0);
+    }
+
+    private void checkLargeEyes(Layout layout)throws Exception{
+        boolean overlap=layout==Layout.OVERLAP;
+        boolean lit=layout==Layout.LIT;
+        boolean large=!overlap&&layout!=Layout.SEPARATE;
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         for(int tag=1;tag<=8;tag++){
@@ -73,22 +89,18 @@ public class PairPortraitTest {
             Paint paint=new Paint();
             raw.eraseColor(0xffaa806b);
             paint.setColor(0xff875d48);
-            int band=side>0?5:3;
+            int band=large?5:3;
             for(int y=0;y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
             }
             byte[] jpeg=encode(raw);raw.recycle();
-            NaturalFaceFinish.Features left=new NaturalFaceFinish.Features(overlap?new RectF(220,150,327,260):new RectF(170,150,277,260),null,
+            NaturalFaceFinish.Features left=large?largeFace(layout,true):new NaturalFaceFinish.Features(
+                    overlap?new RectF(220,150,327,260):new RectF(170,150,277,260),null,
                     ring(overlap?313:249,206,2,4),null,null,null,null,null,0,0,0);
-            NaturalFaceFinish.Features right=new NaturalFaceFinish.Features(overlap?new RectF(319,150,426,260):new RectF(369,150,476,260),null,
+            NaturalFaceFinish.Features right=large?largeFace(layout,false):new NaturalFaceFinish.Features(
+                    overlap?new RectF(319,150,426,260):new RectF(369,150,476,260),null,
                     ring(overlap?337:401,206,2,4),null,null,null,null,null,0,0,0);
-            if(side>0){
-                left=new NaturalFaceFinish.Features(new RectF(340-side,130,340,130+side),null,
-                        ring(210,206,2,4),null,null,null,null,null,0,0,0);
-                right=new NaturalFaceFinish.Features(new RectF(310,130,310+side,130+side),null,
-                        ring(440,206,2,4),null,null,null,null,null,0,0,0);
-            }
             NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(640,1280,Arrays.asList(left,right));
             int degrees=Photo.rotationDegrees(tag);
             boolean mirror=Photo.isReflected(tag);
@@ -97,7 +109,7 @@ public class PairPortraitTest {
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(plan.applyTo(full,degrees,mirror));
-                assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
+                assertArrayEquals(layout==Layout.COMPLETE?new int[]{3,3}:new int[]{1,1},plan.pairReplay.passes);
             }finally{full.recycle();}
             Portrait[] lights=lit?new Portrait[]{
                     new Portrait(440/640f,206/1280f,.061f,.5f,false),
@@ -122,15 +134,21 @@ public class PairPortraitTest {
             });
             try{
                 int a=0,b=0;
-                for(int y=150;y<260;y++)for(int x=170;x<476;x++){
+                int[] features=new int[2];
+                for(int y=120;y<320;y++)for(int x=110;x<540;x++){
                     int change=saved.review.getPixel(x,y)-control.getPixel(x,y);
                     int shown=preview.getPixel(x,y)-original.getPixel(x,y);
                     if(change!=0){if(x<319)a++;else if(x>=327)b++;else fail("saved overlap");}
+                    if(change!=0&&layout==Layout.LANDMARKS){
+                        int bit=y<217?1:y<241?2:4;
+                        features[x<319?0:1]|=bit;
+                    }
                     assertEquals(change,shown);
                 }
                 assertTrue("both eyes "+tag,a>0&&b>0);
+                if(layout==Layout.LANDMARKS)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
-                assertEquals(overlap&&side==0?1:2,reads[0]);
+                assertEquals(overlap?1:2,reads[0]);
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
                 checkLargeEyeJpeg(source,saved.jpeg,tag);

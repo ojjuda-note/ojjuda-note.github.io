@@ -305,22 +305,29 @@ final class NaturalFaceFinish {
             return false;
         }
 
-        // Keep both exclusion boxes and each face's original sampling grid.
-        // A second pass over shared padding is safe only when neither eye
-        // filter reaches the other tile. visibleChain then drops that partner.
-        boolean independentEyes(Matrix scale,Rect[] patches){
+        // Both exclusion boxes stay active. When only outer padding is
+        // shared, the partner is entirely outside this tile. Otherwise
+        // accept only isolated landmarks that visibleChain drops on the
+        // other tile, so no edits can be transferred twice.
+        boolean independentFilters(Matrix scale,Rect[] patches){
             for(int i=0;i<2;i++){
-                if(passes[i]!=DETAIL)return false;
+                if(passes[i]==0)return false;
                 Features f=faces[i].map(scale);
-                if(f.leftCheek!=null||f.rightCheek!=null||f.outline.length+f.nose.length+f.lips.length!=0
-                        ||f.leftEye.length+f.rightEye.length==0)return false;
-                RectF eyes=new RectF(Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE);
-                for(PointF[] eye:new PointF[][]{f.leftEye,f.rightEye})for(PointF p:eye)eyes.union(p.x,p.y);
-                // Cover the 0.132 eye falloff, mask interpolation, far taps,
-                // strip guard and review interpolation, even for a single point.
+                RectF other=new RectF(patches[1-i]);
+                RectF area=new RectF(f.bounds);
+                float border=.09f*Math.min(area.width(),area.height())+2;
+                area.inset(-border,-border);
+                if(!RectF.intersects(area,other))continue;
+                if(passes[i]!=DETAIL||f.leftCheek!=null||f.rightCheek!=null
+                        ||f.outline.length!=0||!f.hasMeasurements())return false;
+                RectF support=new RectF(Float.MAX_VALUE,Float.MAX_VALUE,-Float.MAX_VALUE,-Float.MAX_VALUE);
+                for(PointF[] line:new PointF[][]{f.leftEye,f.rightEye,f.nose,f.lips})
+                    for(PointF p:line)support.union(p.x,p.y);
+                // Cover the 0.132 maximum falloff, mask interpolation,
+                // far taps, strip guard and review interpolation.
                 float pad=.18f*Math.max(f.bounds.width(),f.bounds.height())+10;
-                eyes.inset(-pad,-pad);
-                if(RectF.intersects(eyes,new RectF(patches[1-i])))return false;
+                support.inset(-pad,-pad);
+                if(RectF.intersects(support,other))return false;
             }
             return true;
         }

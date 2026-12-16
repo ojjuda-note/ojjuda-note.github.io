@@ -335,7 +335,7 @@ final class ReviewEdits {
                 // touching both tiles would be added twice in the overlap.
                 for(Rect fill:fills)if(fill!=null&&Rect.intersects(fill,patches[0])
                         &&Rect.intersects(fill,patches[1]))return null;
-                if(!pair.independentEyes(scale,patches))return null;
+                if(!pair.independentFilters(scale,patches))return null;
             }
         }
         for(Rect patch:patches)if(!patch.isEmpty()){
