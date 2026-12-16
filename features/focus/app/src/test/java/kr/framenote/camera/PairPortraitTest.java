@@ -4186,6 +4186,41 @@ public class PairPortraitTest {
         }
     }
 
+    // Each wrist moves by less than a quarter shoulder width. The pair
+    // can still separate beyond one face height, even only on a joint retry.
+    private Proportions retryClaspGap(int retrySides,float gap)throws Exception{
+        clasp();
+        calls=faceRetries=0;
+        return plan(crop->{
+            boolean retry=crop.getHeight()!=256;
+            boolean left=retry?calls==1:++calls==1;
+            float[][] p=raised(crop,left);
+            if(!retry&&(retrySides&(left?1:2))!=0)p[0][2]=.38f;
+            float x=.5f+(left?-1:1)*(gap*.5f+(retry?.035f:0));
+            p[left?10:9][1]=(x*256-(left?0:102))/154;
+            if(retry){
+                faceRetries++;
+                for(float[] point:p)point[0]*=256f/crop.getHeight();
+            }
+            return p;
+        });
+    }
+
+    @Test public void claspSeparationOnEitherRetryCancelsPair()throws Exception{
+        for(int sides:new int[]{1,2,3}){
+            assertNull("sides "+sides,retryClaspGap(sides,sides==3?.06f:.09f));
+            assertEquals(Integer.bitCount(sides),faceRetries);
+        }
+    }
+
+    @Test public void consistentClaspAcrossBothRetriesKeepsTorsoAndPinsHands()throws Exception{
+        Proportions pair=retryClaspGap(3,.04f);
+        assertNotNull(pair);
+        assertEquals(2,faceRetries);
+        assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+        assertEquals(0,shift(pair,.50f,.10f),0);
+    }
+
     // Both arms are on the same foreground component above the heads.
     // The retry moves by .035, below the .045 joint drift limit.
     private Proportions claspDrift(boolean left,float elbow,float wrist)throws Exception{

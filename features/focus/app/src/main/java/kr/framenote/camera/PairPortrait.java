@@ -32,7 +32,8 @@ final class PairPortrait {
 
     // The left crop is always measured first. Keep its original reading
     // and at most two confirmations until the other crop is checked.
-    private final List<Guide.Pose> claspReadings=new ArrayList<>(3);
+    private final List<Guide.Pose> leftReadings=new ArrayList<>(3);
+    private final List<Guide.Pose> rightReadings=new ArrayList<>(3);
     private final int[] guardedWrist={-1,-1};
 
     private PairPortrait(Bitmap image,Bitmap mask,int profile,Joints joints,RectF left,RectF right,
@@ -306,19 +307,22 @@ final class PairPortrait {
         Guide.Pose left=measure(a,0,end,claspCrop(a,0,end,center,margin));
         if(left==null)return null;
         // A rejected arm cannot be rescued by another pose inference.
-        float[] l=raisedHand(left,a,center,margin,1);
-        if(l==null)return null;
+        if(raisedHand(left,a,center,margin,1)==null)return null;
         Guide.Pose right=measure(b,start,width,claspCrop(b,start,width,center,margin));
         if(right==null)return null;
         float aspect=width/(float)image.getHeight();
-        float[] r=raisedHand(right,b,center,margin,-1);
+        if(raisedHand(right,b,center,margin,-1)==null)return null;
         float handScale=Math.min(a.height(),b.height());
-        if(r==null||distance(l,r,aspect)>handScale)return null;
-        // Both overlapping crops can lock onto the same visible wrist.
-        // Require distinct evidence on at least one axis of the original matte,
-        // without imposing a left/right order on crossed hands.
-        if(!distinct(l,r))return null;
-        if(!connected(l,r,handScale,0,w))return null;
+        // All readings passed the individual arm checks. Opposite drift
+        // can still break a clasp only when both retry crops are compared.
+        // readPose already excluded every shared elbow or wrist.
+        for(Guide.Pose first:leftReadings){
+            float[] u=first.p[first.p[5][1]>first.p[6][1]?9:10];
+            for(Guide.Pose second:rightReadings){
+                float[] v=second.p[second.p[5][1]<second.p[6][1]?9:10];
+                if(distance(u,v,aspect)>handScale||!connected(u,v,handScale,0,w))return null;
+            }
+        }
         float top=Math.max(shoulders(left,a),shoulders(right,b));
         float bottom=Math.min(hipLine(left),hipLine(right));
         if(bottom-top<MIN_TORSO_HEIGHT)return null;
@@ -561,8 +565,8 @@ final class PairPortrait {
         }
         Guide.Pose pose=new Guide.Pose(points);
         if(clasp!=null){
-            if(start==0)claspReadings.add(pose);
-            else for(Guide.Pose left:claspReadings){
+            (start==0?leftReadings:rightReadings).add(pose);
+            if(start!=0)for(Guide.Pose left:leftReadings){
                 // Elbows and wrists share the overhead strip. Check every
                 // label pairing, including when a retry alone borrows a joint.
                 for(int j=7;j<=10;j++)if(left.has(j)){
