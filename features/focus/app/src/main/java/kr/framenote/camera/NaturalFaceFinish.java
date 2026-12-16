@@ -292,12 +292,14 @@ final class NaturalFaceFinish {
             return pair;
         }
 
+        boolean hasSkin(){return ((passes[0]|passes[1])&SKIN)!=0;}
+
         boolean losesDetailAt(int w,int h,boolean subsampled){
             // Cheek samples and their local tone guides depend on the
             // original pixel grid even below the JPEG subsampling threshold.
             // needsSaveGrid already checked that the review is smaller.
             int applied=passes[0]|passes[1];
-            if((applied&SKIN)!=0)return true;
+            if(hasSkin())return true;
             // Subsampling can erase eye texture. Overlap protection also
             // depends on native JPEG block boundaries at any reduction.
             if((applied&DETAIL)!=0&&(subsampled

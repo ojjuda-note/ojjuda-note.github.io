@@ -164,6 +164,9 @@ public class PairPortraitTest {
         ReviewEdits edit=ReviewEdits.find(context,uri);
         Bitmap before=edit.preview();
         NativePhoto.Edited saved=edit.halfCopy(jpeg,new JpegSource(jpeg));
+        assertTrue(edit.canPaintInPlace(823,1280,32L<<20));
+        assertFalse(edit.canPaintInPlace(823,1280,24L<<20));
+        assertFalse(edit.canPaintInPlace(820,1280,32L<<20));
         Bitmap shown=edit.sourcePreview(before,32L<<20);
         try{
             assertNotNull(shown);
@@ -274,6 +277,7 @@ public class PairPortraitTest {
             }
             ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,geometry);
             ReviewEdits edits=ReviewEdits.find(context,uri);
+            if(resized)assertEquals(tag==1,edits.canPaintInPlace(640,1280,32L<<20));
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
             NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));
             int[] reads={0};

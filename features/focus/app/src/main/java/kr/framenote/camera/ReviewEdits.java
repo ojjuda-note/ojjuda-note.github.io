@@ -639,23 +639,27 @@ final class ReviewEdits {
         }
     }
 
+    // A translated tile can shift bilinear complexion taps even with a
+    // working region decoder. A small upright JPEG needs only one mutable
+    // source plus the review output. Keep the region workspace reserve.
+    boolean canPaintInPlace(int w,int h,long available){
+        long pixels=(long)pairWidth*pairHeight;
+        return direction==1&&geometry!=null&&geometry.body==null&&geometry.finishPair!=null
+                &&geometry.finishPair.hasSkin()&&halfMatrix==null&&halfCurve==null&&halfNoise==0
+                &&Math.max(pairWidth,pairHeight)<2*Photo.REVIEW_EDGE&&pixels<=4_000_000L
+                &&needsSaveGrid(w,h)&&available>entry.length()*2
+                    +Math.max(24L<<20,pixels*4+4L*w*h+(14L<<20));
+    }
+
     // Some decoders reject a valid JPEG subset or return transparent
     // pixels. For a small SDR pair, keep one sensor bitmap and borrow only
     // bounded crops from it instead of rotating and editing the entire photo.
-    private Bitmap sensorPreview(Bitmap upright,RegionPlan plan,byte[] data,long available){
+    private Bitmap sensorPreview(Bitmap upright,RegionPlan plan,byte[] data,long available,boolean direct){
         long pixels=(long)pairWidth*pairHeight;
         // Retain the existing region budget check. Also account for the
         // sensor, JPEG buffers, output, two-read workspace and filter strips.
         if(geometry.body!=null||pixels>4_000_000L
                 ||available<=pixels*4+2L*data.length+(14L<<20))return null;
-        // For an upright, unsampled JPEG the fallback already holds every
-        // source pixel. Paint in place so a translated tile cannot shift
-        // bilinear guide taps. Budget the output bitmap as well. Rotation,
-        // subsampling or a global filter would need separate buffers.
-        boolean direct=direction==1&&Math.max(pairWidth,pairHeight)<2*Photo.REVIEW_EDGE
-                &&halfMatrix==null&&halfCurve==null&&halfNoise==0
-                &&available>pixels*4+2L*data.length+(14L<<20)
-                    +4L*upright.getWidth()*upright.getHeight();
         BitmapFactory.Options options=new BitmapFactory.Options();
         options.inPreferredConfig=Bitmap.Config.ARGB_8888;
         options.inMutable=direct;
@@ -683,9 +687,10 @@ final class ReviewEdits {
         byte[] data=jpeg();
         if((plan!=null||geometry.finishPair==null)&&new JpegSource(data).auxiliaryImage)return null;
         if(plan!=null){
+            if(canPaintInPlace(w,h,available))return sensorPreview(upright,plan,data,available,true);
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;
-            if(!full)return sensorPreview(upright,plan,data,available);
+            if(!full)return sensorPreview(upright,plan,data,available,false);
         }
         return full?nativePreview(upright,data):null;
     }
