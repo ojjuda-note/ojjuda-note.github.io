@@ -538,6 +538,13 @@ final class NaturalFaceFinish {
         for(PointF p:chain)if(!inside(p,region))return false;
         return true;
     }
+    // Features already validated each chain against the expanded face box.
+    // Keep its original segments: dropping vertices would bridge the cut.
+    private static PointF[] visibleChain(PointF[] chain,RectF area){
+        int visible=0;
+        for(PointF p:chain)if(inside(p,area)&&++visible==Math.min(2,chain.length))return chain;
+        return NONE;
+    }
     private static float distance(float x,float y,PointF[] chain,boolean closed){
         float best=Float.POSITIVE_INFINITY;
         int n=chain.length;
@@ -587,9 +594,11 @@ final class NaturalFaceFinish {
         if(size<24)return false;
         RectF area=new RectF(b);area.inset(-size*.09f,-size*.09f);
         if(!area.intersect(0,0,image.getWidth(),image.getHeight()))return false;
-        PointF[] outline=face.outline.length>=12&&valid(face.outline,area)?face.outline:NONE;
-        PointF[] le=valid(face.leftEye,area)?face.leftEye:NONE,re=valid(face.rightEye,area)?face.rightEye:NONE;
-        PointF[] nose=valid(face.nose,area)?face.nose:NONE,lips=valid(face.lips,area)?face.lips:NONE;
+        // The polygon still excludes hair and background even if a vertex
+        // falls outside the frame. Only the output area is clipped.
+        PointF[] outline=face.outline.length>=12?face.outline:NONE;
+        PointF[] le=visibleChain(face.leftEye,area),re=visibleChain(face.rightEye,area);
+        PointF[] nose=visibleChain(face.nose,area),lips=visibleChain(face.lips,area);
         PointF lc=inside(face.leftCheek,area)?face.leftCheek:null,rc=inside(face.rightCheek,area)?face.rightCheek:null;
         if(overlap!=null){
             if(lc!=null&&overlap.weight(lc.x,lc.y)==0)lc=null;
@@ -649,7 +658,10 @@ final class NaturalFaceFinish {
         float cx=0,cy=0;
         int[] values=new int[contour.length+1];
         for(int i=0;i<contour.length;i++){
-            PointF p=contour[i];cx+=p.x;cy+=p.y;
+            PointF p=contour[i];
+            // A clipped contour has no reliable full-eye or lip contrast.
+            if(p.x<0||p.y<0||p.x>=image.getWidth()||p.y>=image.getHeight())return 1;
+            cx+=p.x;cy+=p.y;
             values[i]=pointLuma(image,p.x,p.y);
         }
         values[contour.length]=pointLuma(image,cx/contour.length,cy/contour.length);

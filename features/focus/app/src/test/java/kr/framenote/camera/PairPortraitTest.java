@@ -13,6 +13,73 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    private static PointF[] ring(float x,float y,float rx,float ry){
+        PointF[] points=new PointF[16];
+        for(int i=0;i<points.length;i++){
+            double angle=i*Math.PI/8;
+            points[i]=new PointF(x+rx*(float)Math.cos(angle),y+ry*(float)Math.sin(angle));
+        }
+        return points;
+    }
+
+    private static Bitmap stripeChart(){
+        Bitmap image=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
+        for(int y=0;y<192;y++)for(int x=0;x<192;x++){
+            int v=(int)Math.round(13*Math.cos(.91*x)+9*Math.sin(.75*y));
+            image.setPixel(x,y,0xff988374+v*0x010101);
+        }
+        return image;
+    }
+
+    @Test public void borderCaptureRetainsVisibleEyeArcAndHalfReplay()throws Exception{
+        Bitmap original=stripeChart();
+        RectF b=new RectF(0,16,80,112);
+        NaturalFaceFinish.Features left=new NaturalFaceFinish.Features(b,null,
+                ring(11,56,14,5),null,null,null,null,null,0,0,0);
+        NaturalFaceFinish.Features other=new NaturalFaceFinish.Features(new RectF(64,16,144,112),null,
+                ring(109,56,14,5),null,null,null,null,null,0,0,0);
+        try{
+            for(int angle:new int[]{0,90,180,270}){
+                Matrix rotate=new Matrix();rotate.setRotate(angle,96,96);
+                NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(192,192,
+                        Arrays.asList(left.map(rotate),other.map(rotate)));
+                Bitmap edited=original.copy(Bitmap.Config.ARGB_8888,true);
+                Bitmap half=original.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    assertTrue(plan.applyMeasured(edited,new Matrix(),new Matrix(),null));
+                    assertArrayEquals(new int[]{1,1},plan.pairReplay.passes);
+                    ByteArrayOutputStream out=new ByteArrayOutputStream();
+                    plan.pairReplay.write(new DataOutputStream(out));
+                    NaturalFaceFinish.PairReplay.read(new DataInputStream(new ByteArrayInputStream(out.toByteArray()))).applyHalf(half);
+                    for(Bitmap result:new Bitmap[]{edited,half}){
+                        int first=0,second=0;
+                        Matrix inverse=new Matrix();assertTrue(rotate.invert(inverse));
+                        float[] pt=new float[2];
+                        for(int y=0;y<192;y++)for(int x=0;x<192;x++){
+                            if(result.getPixel(x,y)==original.getPixel(x,y))continue;
+                            pt[0]=x+.5f;pt[1]=y+.5f;inverse.mapPoints(pt);
+                            assertTrue(Math.abs(pt[1]-56)<14);
+                            if(pt[0]<34)first++;
+                            else{assertTrue(pt[0]>86&&pt[0]<132);second++;}
+                        }
+                        assertTrue("both arcs "+angle,first>0&&second>0);
+                    }
+                }finally{edited.recycle();half.recycle();}
+            }
+        }finally{original.recycle();}
+    }
+
+    @Test public void borderOutlineStillExcludesBackgroundWhenPartlyOffscreen(){
+        Bitmap original=stripeChart(),edit=original.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            NaturalFaceFinish.Features face=new NaturalFaceFinish.Features(new RectF(0,16,80,112),
+                    ring(32,64,36,45),ring(38,55,9,4),ring(76,28,2,2),null,null,null,null,0,0,0);
+            assertTrue(NaturalFaceFinish.apply(edit,face));
+            for(int y=19;y<38;y++)for(int x=66;x<80;x++)
+                assertEquals("outside silhouette",original.getPixel(x,y),edit.getPixel(x,y));
+        }finally{original.recycle();edit.recycle();}
+    }
+
     @Test public void galleryMirrorKeepsSmallEyeChangesSymmetric(){
         for(int size:new int[]{24,36,48,64,96,144}){
             Bitmap image=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
