@@ -3,13 +3,15 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const trialKey = 'ojjuda-photo-ttang-demo-v1';
-  const gameUrl = '/games/photo-ttang.html?v=20261211-member-settings1';
+  const gameUrl = '/games/photo-ttang.html?v=20261216-photo-login1';
   const access = window.OjjudaPhotoTtangAccess;
   const config = window.OJJUDA_CONFIG;
-  const client = config?.supabaseUrl && config?.supabaseKey && window.supabase?.createClient
-    ? window.supabase.createClient(config.supabaseUrl, config.supabaseKey) : null;
+  const client = window.ojjudaSupabase?.auth ? window.ojjudaSupabase
+    : config?.supabaseUrl && config?.supabaseKey && window.supabase?.createClient
+      ? window.supabase.createClient(config.supabaseUrl, config.supabaseKey) : null;
+  if (client) window.ojjudaSupabase = client;
   let member = null, signedUser = null, ageCode = '', frame = null, loading = false, reserved = false, started = false;
-  let authEpoch = 0, loadTimer = null, rankDispose = null, identityPending = true;
+  let authEpoch = 0, loadTimer = null, rankDispose = null, identityPending = true, identityUnavailable = false;
   let demoRound = null, guestCompletion = null, loginTimer = null;
   window.OjjudaPhotoTtangBridge = { client: null, nick: '' };
   access?.configure(client);
@@ -19,11 +21,11 @@
   }
   function scheduleGuestLogin() {
     clearTimeout(loginTimer); loginTimer = null;
-    if (!guestCompletion || identityPending || signedUser || member) return;
+    if (!guestCompletion || identityPending || identityUnavailable || signedUser || member) return;
     const completion = guestCompletion, epoch = authEpoch;
     loginTimer = setTimeout(() => {
       loginTimer = null;
-      if (guestCompletion !== completion || epoch !== authEpoch || identityPending || signedUser || member) return;
+      if (guestCompletion !== completion || epoch !== authEpoch || identityPending || identityUnavailable || signedUser || member) return;
       guestCompletion = null;
       location.assign('/?auth=login&next=photo');
     }, Math.max(0, completion.dueAt - Date.now()));
@@ -52,25 +54,26 @@
     return navigator.locks?.request ? navigator.locks.request(trialKey, reserve) : reserve();
   }
   function renderEntry() {
-    const used = !member && usedTrial();
+    const unavailable = identityUnavailable || Boolean(signedUser && ageCode === 'unavailable');
+    const used = !member && !unavailable && usedTrial();
     $('hero-wrap').hidden = loading || identityPending;
     $('entry-loading').hidden = !(loading || identityPending);
     $('game-shell').hidden = true;
     document.body.classList.remove('playing');
     $('exit-game').hidden = true;
-    $('header-login').hidden = Boolean(signedUser);
-    $('trial-badge').textContent = member ? '솔로 게임' : used ? '체험 완료' : '로그인 없이 한 판';
+    $('header-login').hidden = identityPending || unavailable || Boolean(signedUser);
+    $('trial-badge').textContent = unavailable ? '연결 확인 필요' : member ? '솔로 게임' : used ? '체험 완료' : signedUser ? '한 판 체험' : '로그인 없이 한 판';
     $('trial-title').textContent = used ? '체험이 끝났어요' : '포토땅따먹기';
     $('trial-intro').textContent = used ? '무료 체험은 1판이에요.' : '90%를 채우고 사진을 열어보세요.';
-    $('start-demo').hidden = used;
+    $('start-demo').hidden = used || unavailable;
     $('start-demo').disabled = loading;
     $('start-demo').textContent = member ? '게임 시작하기' : '한 판 체험하기';
-    $('continue-login').hidden = !used || Boolean(signedUser && ageCode);
+    $('continue-login').hidden = unavailable || !used || Boolean(signedUser && ageCode);
     $('complete-identity').hidden = !(used && signedUser && ageCode === 'identity');
-    $('retry-age').hidden = !(used && signedUser && ageCode);
-    $('signup-link').hidden = Boolean(signedUser);
+    $('retry-age').hidden = !(unavailable || used && signedUser && ageCode);
+    $('signup-link').hidden = unavailable || Boolean(signedUser);
     $('trial-note').hidden = Boolean(member);
-    $('page-status').textContent = loading ? '불러오는 중…' : used && signedUser ? ({underage:window.OjjudaMatgoAccess?.eligibilityNotice || '성인 회원만 이용할 수 있어요.',identity:'본게임을 하려면 생년월일을 등록해 주세요.',unavailable:'나이를 확인하지 못했어요. 다시 시도해 주세요.'}[ageCode] || '') : '';
+    $('page-status').textContent = loading ? '불러오는 중…' : identityUnavailable ? '로그인 상태를 확인하지 못했어요. 다시 확인해 주세요.' : signedUser ? ({underage:window.OjjudaMatgoAccess?.eligibilityNotice || '성인 회원만 이용할 수 있어요.',identity:'본게임을 하려면 생년월일을 등록해 주세요.',unavailable:'나이를 확인하지 못했어요. 다시 시도해 주세요.'}[ageCode] || '') : '';
   }
   function stopFrame() {
     clearTimeout(loadTimer);
@@ -102,7 +105,7 @@
     candidate.focus();
   }
   function openGame(demo) {
-    if (loading || frame || identityPending) return;
+    if (loading || frame || identityPending || identityUnavailable || signedUser && ageCode === 'unavailable') return;
     if (!demo && !access?.allowed()) { void verifyIdentity(); return; }
     loading = true;
     renderEntry();
@@ -152,11 +155,12 @@
     const epoch = ++authEpoch;
     identityPending = true;
     clearTimeout(loginTimer); loginTimer = null;
-    let user = null, verified = null, code = '';
+    let user = null, verified = null, code = '', unavailable = false;
     try {
       const result = await client?.auth.getUser();
-      if (!result?.error && result?.data?.user?.id && !result.data.user.is_anonymous) user = result.data.user;
-    } catch { /* A public demo remains available when account lookup fails. */ }
+      if (!result || (result.error && result.error.name !== 'AuthSessionMissingError')) throw result?.error || new Error('Auth unavailable');
+      if (!result.error && result.data?.user?.id && !result.data.user.is_anonymous) user = result.data.user;
+    } catch { unavailable = true; }
     if (user) {
       try {
         if (!access) throw Object.assign(new Error(), {code:'unavailable'});
@@ -165,12 +169,12 @@
       } catch (error) { code = error?.code || 'unavailable'; }
     }
     if (epoch !== authEpoch) return;
-    identityPending = false;
+    identityPending = false; identityUnavailable = unavailable;
     signedUser = user; ageCode = code;
     if (demoRound && demoRound.owner !== (user?.id || null)) demoRound.ownerChanged = true;
     const oldId = member?.id;
     member = verified;
-    if (signedUser) cancelGuestLogin();
+    if (signedUser || identityUnavailable) cancelGuestLogin();
     else scheduleGuestLogin();
     window.OjjudaPhotoTtangBridge.client = member ? client : null;
     window.OjjudaPhotoTtangBridge.nick = String(member?.user_metadata?.nickname || '');
@@ -206,12 +210,13 @@
     if (event.key === trialKey && !frame && !member) renderEntry();
   });
   addEventListener('pageshow', event => { if (event.persisted) void verifyIdentity(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && member) void verifyIdentity(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (member || identityUnavailable || ageCode === 'unavailable')) void verifyIdentity(); });
+  addEventListener('online', () => { if (identityUnavailable || ageCode === 'unavailable') void verifyIdentity(); });
   setInterval(() => { if (member) void verifyIdentity(); }, 30000);
   client?.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION') return;
     if (event === 'SIGNED_OUT') {
-      authEpoch++; identityPending = false; member = signedUser = null; ageCode = '';
+      authEpoch++; identityPending = identityUnavailable = false; member = signedUser = null; ageCode = '';
       window.OjjudaPhotoTtangBridge.client = null;
       window.OjjudaPhotoTtangBridge.nick = '';
       if (frame?.dataset.demo === '0') closeGame(true);

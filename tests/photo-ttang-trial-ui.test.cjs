@@ -182,7 +182,7 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
       assert.equal(await demo.evaluate(() => PUBLIC_DEMO), true, 'underage players may try the same single public round');
       assert.equal(await minor.page.evaluate(() => fixtureReads), reads, 'starting the demo does not check age');
       await minor.page.getByRole('button', { name: '나가기 ✕', exact: true }).click();
-      await minor.page.getByText('한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
+      await minor.page.getByText('한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
       assert.equal(await minor.page.locator('iframe').count(), 0);
       assert.equal(await minor.page.getByRole('link', { name: '로그인하고 계속하기', exact: true }).count(), 0, 'a signed-in minor is not asked to log in again');
       await minor.context.close();
@@ -199,7 +199,7 @@ const portal = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<
     await birthday.locator('details:has(#grid)>summary').click();await birthday.locator('#grid .cell').first().waitFor();
     assert.equal(await birthday.locator('#grid .cell').count(), 40, 'the 19th birthday opens full play');
     await missing.page.evaluate(() => { fixtureUser = { id: 'younger' }; fixtureIdentity = { age: 18, adult_eligible: false, locked: true }; fixtureAuthChange('SIGNED_IN', fixtureUser); });
-    await missing.page.getByText('한국시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
+    await missing.page.getByText('한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.', { exact: true }).waitFor();
     assert.equal(await missing.page.locator('iframe').count(), 0, 'switching to an underage account closes an active full game');
     await missing.context.close();
     assert.deepEqual(errors, []);

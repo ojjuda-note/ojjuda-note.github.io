@@ -70,7 +70,7 @@
       tab = kind;
       const pending = renderGrid(), revision = gridEpoch;
       details.open = true;
-      details.scrollIntoView?.({block:'start'});
+      details.scrollIntoView?.({block:'nearest'});
       await pending;
       if (revision !== gridEpoch || tab !== kind || mode !== 'menu' || !photoAllowed()) return;
       const grid = document.getElementById('grid');
