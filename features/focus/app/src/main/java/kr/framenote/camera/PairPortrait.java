@@ -609,16 +609,22 @@ final class PairPortrait {
         return measure(box,start,end,clasp,null);
     }
 
-    // Keep the shared hand strip, including soft edges below the face top.
-    // A sleeve in the far half of the overlap can attract the first elbow
-    // before we have any reliable joints to use for a retry.
+    private boolean solidJoin(int row,int split){
+        int right=row*w+split;
+        return (pixels[right-1]>>>24)>=155||(pixels[right]>>>24)>=155;
+    }
+
+    // Follow the solid hand bridge, then retain its first soft boundary
+    // cell. A long translucent trail can otherwise expose the opposite
+    // sleeve all the way down to the shoulder in the detector crop.
     private int partnerStart(RectF face,Clasp clasp){
         int split=Math.round(clasp.center*w);
         int row=0;
         int middle=(int)Math.ceil(face.centerY()*h);
-        for(int y=(int)(face.top*h);y<middle;y++)if(!emptyRow(y,split-1,split+1))row=y+1;
+        for(int y=(int)(face.top*h);y<middle;y++)if(solidJoin(y,split))row=y+1;
         if(row==0)return Math.round(face.top*image.getHeight());
-        while(row<h&&!emptyRow(row,split-1,split+1))row++;
+        while(row<h&&solidJoin(row,split))row++;
+        if(row<h&&!emptyRow(row,split-1,split+1))row++;
         return Math.min(clasp.bottom,(int)Math.ceil(row*(double)image.getHeight()/h));
     }
 

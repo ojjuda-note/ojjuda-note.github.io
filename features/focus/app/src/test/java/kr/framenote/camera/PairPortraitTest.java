@@ -2279,6 +2279,30 @@ public class PairPortraitTest {
         return p;
     }
 
+    @Test public void softTrailBelowClaspCannotRevealAnUnrelatedSleeve()throws Exception{
+        clasp();
+        for(int y=35;y<72;y++){
+            for(int x=127;x<=128;x++)
+                mask.setPixel(x,y,Color.argb(120,255,255,255));
+        }
+        image.setPixel(148,46,Color.RED);
+        image.setPixel(108,46,Color.BLUE);
+        Proportions pair=plan(crop->{
+            boolean left=calls==0;
+            int offset=left?0:102;
+            assertEquals(Color.GRAY,crop.getPixel((left?130:126)-offset,35));
+            assertEquals(left?Color.BLUE:Color.RED,crop.getPixel((left?108:148)-offset,46));
+            float[][] p=raised(crop);
+            if(crop.getPixel((left?148:108)-offset,46)!=Color.BLACK)
+                p[left?8:7][1]=((left?132:124)-offset)/154f;
+            return p;
+        });
+        assertNotNull(pair);
+        assertEquals(2,calls);
+        assertEquals(0,shift(pair,.5f,.1f),0);
+        assertEquals(120,mask.getPixel(128,50)>>>24);
+    }
+
     @Test public void firstClaspReadingIsolatesBothPartnersWithoutLosingCrossedHands()throws Exception{
         clasp();
         image.setPixel(140,104,Color.RED);
