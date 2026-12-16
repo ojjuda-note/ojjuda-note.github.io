@@ -71,7 +71,7 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
   position:absolute;inset:0;clip-path:inset(50%);pointer-events:none;
 }
 .ground-links {
-  position:absolute;inset:0 auto auto 0;display:grid;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));gap:5px;
+  position:absolute;inset:0 auto auto 0;display:grid;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));gap:4px;
   width:min(510px,calc(100% - 20px));pointer-events:none;opacity:0;transform-origin:0 0;
   transform:translate(var(--banner-x,0px),var(--banner-y,0px)) scale(var(--banner-scale,.36));
   transition:transform 230ms cubic-bezier(.22,.68,.26,1),--card-height 230ms cubic-bezier(.22,.68,.26,1),width 230ms ease-out,opacity 170ms ease-out;
@@ -79,11 +79,12 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce) {
   .ground-links {transition:none}
 }
+/* Slim secondary links so the weather card above them stays the main subject. */
 .ground-links a {
-  --tint:#857667;display:flex;align-items:center;gap:7px;min-width:0;height:var(--card-height,44px);
-  padding:2px clamp(6px,1.4vw,10px);border:1px solid #62718a6b;border-radius:10px;text-decoration:none;color:#d1d8e3;
-  background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 16%,#111823),#101622 78%);
-  box-shadow:inset 0 1px 0 #d5dbf40a;pointer-events:auto;
+  --tint:#857667;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;min-width:0;height:var(--card-height,30px);
+  padding:0 4px;border:1px solid #62718a4d;border-radius:8px;text-decoration:none;color:#aeb8c9;
+  background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 12%,#0c1320),#0b111c 82%);
+  box-shadow:inset 0 1px 0 #d5dbf408;pointer-events:auto;
 }
 .ground-links .service-park {--tint:#718675}
 .ground-links .service-pajang {--tint:#937980}
@@ -92,25 +93,22 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 /* Five cards in two columns leave a single empty cell; the last one fills the row. */
 .ground-links[data-columns="2"] a:last-child {grid-column:span 2}
 .ground-links .service-art {
-  flex:none;width:clamp(22px,calc(var(--card-height) * .58),30px);height:clamp(22px,calc(var(--card-height) * .58),30px);
-  object-fit:contain;border-radius:6px;filter:saturate(.72) brightness(.9);
+  flex:none;width:clamp(12px,calc(var(--card-height) * .5),16px);height:clamp(12px,calc(var(--card-height) * .5),16px);
+  object-fit:contain;border-radius:4px;opacity:.84;filter:saturate(.68) brightness(.9);
 }
-.service-copy {min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
-.service-copy strong {font-size:clamp(13px,calc(var(--card-height) * .3),15px);line-height:1.15;font-weight:650;letter-spacing:-.04em;white-space:nowrap}
-.service-copy em {color:#cbacb4;font:600 9px system-ui;margin-left:3px;vertical-align:middle}
-.service-description,.service-short {color:#b3bdcd;line-height:1.2;font-size:clamp(10.5px,calc(var(--card-height) * .23),12px);letter-spacing:-.03em;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.service-short {display:none}
-.ground-links[data-compact] .service-description {display:none}
-.ground-links[data-compact] .service-short {display:block}
-.ground-links[data-compact] a {gap:6px;padding:2px 7px}
-.ground-links[data-compact] .service-copy {gap:1px}
-.ground-links[data-compact] .service-art {width:clamp(22px,calc(var(--card-height) * .56),28px);height:clamp(22px,calc(var(--card-height) * .56),28px)}
-@media(max-width:699px) {
-  .ground-links[data-columns="5"] a {flex-direction:column;justify-content:center;gap:3px;padding:1px}
-  .ground-links[data-columns="5"] .service-short {display:none}
-  .ground-links[data-columns="5"] strong {font-size:12px}
-  .ground-links[data-columns="5"] em {margin:0;font-size:9px}
-  .ground-links[data-columns="5"] .service-art {width:22px;height:22px}
+.service-copy {min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:2px}
+.service-copy strong {font-size:clamp(10px,calc(var(--card-height) * .36),11px);line-height:1.1;font-weight:600;letter-spacing:-.04em;white-space:nowrap}
+.service-copy em {color:#c4a4ad;font:600 8px system-ui;margin-left:1px;vertical-align:middle;letter-spacing:0}
+.service-description,.service-short {display:none}
+.ground-links[data-compact] a {gap:3px;padding:0 4px}
+.ground-links[data-compact] .service-art {width:clamp(12px,calc(var(--card-height) * .5),16px);height:clamp(12px,calc(var(--card-height) * .5),16px)}
+@media(max-width:369px) {
+  .ground-links[data-columns="5"] .service-art {display:none}
+  .ground-links[data-columns="5"] a {padding:0 2px;gap:2px}
+  .ground-links[data-columns="5"] .service-copy strong {font-size:11px;letter-spacing:-.045em}
+}
+@media(max-width:320px) {
+  .ground-links .service-copy strong {font-size:10.5px;letter-spacing:-.055em}
 }
 .focus-art {display:grid;place-items:center}
 .focus-art i {position:relative;display:block;width:84%;height:62%;border:1px solid #91a3b7;border-radius:22%;background:linear-gradient(155deg,#9aaac1,#3f526e 47%,#293449);box-shadow:inset 0 -2px 2px #182538}
@@ -120,8 +118,8 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 .sky-app.quiet .ground-links {visibility:hidden}
 @media(hover:hover) {
   .actions button:hover,.explore-nav :is(a,button):hover,.layer:not(.planet-tool):hover,.zoom button:hover {background:#29364b;color:#f0f6ff}
-  .ground-links a:hover {border-color:#8a9ab48c;color:#e1e6ef}
-  .ground-links a:hover img {filter:saturate(.75) brightness(.94)}
+  .ground-links a:hover {border-color:#8a9ab47a;color:#dfe6f2;background:linear-gradient(112deg,#1a2538,#111a2a)}
+  .ground-links a:hover img {opacity:1;filter:saturate(.85) brightness(.98)}
 }
 @media(max-width:680px) {
   .sky-brand {gap:7px}

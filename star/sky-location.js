@@ -3,8 +3,37 @@ import {constellationOf} from './deep-sky.js';
 
 // Never restore coordinates from the old ten-minute session cache.
 try{sessionStorage.removeItem('sky-place');}catch{}
-export function observerPlace(){return {lat:37.5665,lon:126.978,live:false};}
-let usedHere=false;
+const SEOUL={lat:37.5665,lon:126.978,live:false};
+export function observerPlace(){return {...SEOUL};}
+let usedHere=false,approxPlace=null,approxPending=null,approxAt=0,autoTried=false;
+
+// When the device cannot give a fix, use the network's approximate Korean
+// location for the map. Raw coordinates stay in this module and are never sent
+// to the weather function, which receives only a named city.
+function lookupApprox(){
+ if(approxPlace)return Promise.resolve(approxPlace);
+ if(approxPending)return approxPending;
+ if(typeof fetch!=='function'||(approxAt&&Date.now()-approxAt<60000))return Promise.resolve(null);
+ approxAt=Date.now();
+ const controller=typeof AbortController==='function'?new AbortController():null;
+ const timer=setTimeout(()=>controller?.abort(),4000);
+ approxPending=(async()=>{
+  try{
+   const response=await fetch('https://ipwho.is/?fields=success,country_code,latitude,longitude',{
+    signal:controller?.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)return null;
+   const data=await response.json();
+   if(!data||data.success===false||data.country_code!=='KR')return null;
+   const lat=Number(data.latitude),lon=Number(data.longitude);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<33||lat>39.5||lon<124||lon>132)return null;
+   approxPlace={lat,lon,live:false,approx:true};
+   return approxPlace;
+  }catch{return null;}
+  finally{clearTimeout(timer);approxPending=null;}
+ })();
+ return approxPending;
+}
+function fallbackPlace(){return approxPlace?{...approxPlace}:observerPlace();}
 
 // Navigation reuses the map module. Only the visible route owns a request.
 // getCurrentPosition cannot be cancelled, so retire callbacks with their route.
@@ -15,12 +44,22 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   clearTimeout(deadline);
   revision++;
   if(pending){pending=false;busy(false);}
-  if(live){live=false;change(observerPlace());}
+  if(live){live=false;change(fallbackPlace());}
+ }
+ function useApprox(){
+  if(article)return;
+  if(approxPlace){if(active()&&!pending&&!live)change({...approxPlace});return;}
+  lookupApprox().then(place=>{
+   if(place&&active()&&!pending&&!live)change({...place});
+  });
  }
  function permissionChanged(){
   status(permission.state);
-  if(permission.state!=='granted'){usedHere=false;reset();}
-  else if(!pending&&!live&&(!article||usedHere))request(false);
+  if(permission.state!=='granted'){
+   usedHere=false;
+   reset();
+   if(permission.state==='denied')useApprox();
+  }else if(!pending&&!live&&(!article||usedHere))request(false);
  }
  function observe(next){
   if(permission===next)return;
@@ -34,10 +73,20 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
  }
  async function resume(){
   if(!active()||pending||live)return;
-  const ticket=++revision,status=await check();
+  const ticket=++revision,next=await check();
   if(!active()||ticket!==revision)return;
-  observe(status);
-  if(status?.state==='granted'&&(!article||usedHere))request(false);
+  observe(next);
+  const state=next?.state;
+  if(state==='granted'&&(!article||usedHere)){request(false);return;}
+  // The map asks once on entry even before the browser has decided, so a first
+  // visit does not stay on Seoul until the separate control is tapped.
+  if(!article&&(state==='prompt'||!state)&&!autoTried){
+   autoTried=true;
+   request(false);
+   return;
+  }
+  if(!article)useApprox();
+  else if(approxPlace&&!live&&!pending)change({...approxPlace});
  }
  function request(manual=true){
   if(!active()||pending)return;
@@ -46,16 +95,27 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
    if(ticket!==revision||signal.aborted)return;
    if(reason?.code===1)usedHere=false;
    reset();
-   if(manual)error(reason?.code===1?'denied':'unavailable');
+   if(manual){
+    error(reason?.code===1?'denied':'unavailable');
+    if(!article)useApprox();
+    return;
+   }
+   // Automatic attempts stay silent. Refresh the permission state so recovery
+   // controls can appear, then use the approximate location fallback.
+   check().then(next=>{
+    if(signal.aborted||!active())return;
+    if(next)observe(next);
+    if(!article&&!live&&!pending)useApprox();
+   },()=>{if(!article&&!live&&!pending)useApprox();});
   }
   if(!navigator.geolocation){fail();return;}
   pending=true;busy(true);
   deadline=setTimeout(fail,manual?15000:10000);
   async function accept({coords,timestamp}){
    if(ticket!==revision||!active())return;
-   const status=await check();
+   const next=await check();
    if(ticket!==revision||!active())return;
-   if(status)observe(status);
+   if(next)observe(next);
    if(permission&&permission.state!=='granted'){fail({code:1});return;}
    const {latitude:lat,longitude:lon}=coords||{};
    if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||
@@ -90,7 +150,7 @@ export function positionOf(target,site,catalog,date=new Date()){
  const {az,alt}=horizontal;
  const id=constellationOf(vec,catalog.bounds);
  const con=catalog.figures.find(f=>f[0]===id)?.[1]||'';
- return {ra,dec,az,alt,con,site:site.live?'현재 위치':'서울 기준',
+ return {ra,dec,az,alt,con,site:site.live?'현재 위치':site.approx?'대략 위치':'서울 기준',
   bearing:bearing(az)+' · 고도 '+alt.toFixed(1)+'°',
   state:alt<0?'지평선 아래':'지평선 위'};
 }

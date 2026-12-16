@@ -13,7 +13,9 @@ async function fixture(t,initial='granted'){
  const calls=[],changes=[],busy=[],errors=[];
  const navigator={geolocation:{getCurrentPosition(ok,fail,options){calls.push({ok,fail,options});}}};
  if(initial!==null)navigator.permissions={query:async()=>permission};
- for(const [key,value] of Object.entries({navigator,document,window,sessionStorage:{removeItem:key=>cache.delete(key)}})){
+ const fetched=[];let approxReply=null;
+ const fetchStub=async url=>{fetched.push(String(url));if(approxReply)return {ok:true,json:async()=>approxReply};throw Error('offline');};
+ for(const [key,value] of Object.entries({navigator,document,window,fetch:fetchStub,sessionStorage:{removeItem:key=>cache.delete(key)}})){
   const old=Object.getOwnPropertyDescriptor(globalThis,key);
   Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
   t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
@@ -28,7 +30,8 @@ async function fixture(t,initial='granted'){
   await flush();
   return {request,leave:()=>route.abort()};
  };
- return {bind,window,document,permission,calls,cache,busy,changes,errors,
+ return {bind,window,document,permission,calls,cache,busy,changes,errors,fetched,
+  setApprox(reply){approxReply=reply;},
   set(state){permission.state=state;permission.dispatchEvent(new Event('change'));}};
 }
 
@@ -98,11 +101,11 @@ test('suspension forgets coordinates and a restored tab checks permissions again
  assert.equal(s.calls.length,2);
  assert.deepEqual(s.changes.at(-1),fallback);
 });
-test('manual-only browsers clear after denial and reject invalid or stale fixes',async t=>{
+test('browsers without a permission query try on entry and reject invalid or stale fixes',async t=>{
  const s=await fixture(t,null);
  const {request}=await s.bind();
- assert.equal(s.calls.length,0);
- request();await s.calls[0].ok(fix);assert.equal(s.changes.at(-1).live,true);
+ assert.equal(s.calls.length,1);
+ await s.calls[0].ok(fix);assert.equal(s.changes.at(-1).live,true);
  request();s.calls[1].fail({code:1});assert.deepEqual(s.changes.at(-1),fallback);
  request();await s.calls[2].ok({coords:{latitude:99,longitude:95}});
  request();await s.calls[3].ok({...fix,timestamp:Date.now()-60000});
@@ -122,13 +125,18 @@ test('map and stories load the same version of the Star GPS module',()=>{
  }
 });
 
-test('first permission request follows a tap, not the initial page load',async t=>{
+test('the map tries location on entry before permission is decided, while an article waits',async t=>{
  const s=await fixture(t,'prompt');
- const {request}=await s.bind();
- assert.equal(s.calls.length,0);
- request();s.set('granted');assert.equal(s.calls.length,1);
+ await s.bind();
+ assert.equal(s.calls.length,1);
+ assert.equal(s.calls[0].options.maximumAge,0);
+ s.set('granted');assert.equal(s.calls.length,1);
  await s.calls[0].ok(fix);
  assert.equal(s.changes.at(-1).live,true);
+ const article=await fixture(t,'prompt');
+ await article.bind({article:true});
+ assert.equal(article.calls.length,0);
+ assert.equal(article.fetched.length,0);
 });
 
 async function accessFixture(t,{native=true,wide=true,initial='denied'}={}){
@@ -166,23 +174,35 @@ test('a blocked wide screen exposes one real recovery control and rechecks witho
  s.set('denied');assert.ok(s.find('geolocation'));
  s.leave();assert.equal(s.find('geolocation'),null);assert.equal(s.button.style.display,'');
 });
-for(const initial of ['denied','prompt']){
- test('narrow screen offers a direct browser control without a second step: '+initial,async t=>{
-  const s=await accessFixture(t,{wide:false,initial});
-  assert.ok(s.find('.sky-head > geolocation'));
-  assert.equal(s.find('dialog'),null);
-  assert.equal(s.calls.length,0);
-  s.set('granted');
-  assert.equal(s.calls.length,1);
-  assert.equal(s.find('geolocation'),null);
-  assert.equal(s.find('dialog'),null);
-  await s.calls[0].ok(fix);
-  assert.equal(s.changes.at(-1).live,true);
-  s.set('denied');assert.ok(s.find('.sky-head > geolocation'));
-  assert.equal(s.find('dialog'),null);
-  s.leave();
- });
-}
+test('narrow screen offers a direct browser control without a second step: denied',async t=>{
+ const s=await accessFixture(t,{wide:false,initial:'denied'});
+ assert.ok(s.find('.sky-head > geolocation'));
+ assert.equal(s.find('dialog'),null);
+ assert.equal(s.calls.length,0);
+ s.set('granted');
+ assert.equal(s.calls.length,1);
+ assert.equal(s.find('geolocation'),null);
+ assert.equal(s.find('dialog'),null);
+ await s.calls[0].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+ s.set('denied');assert.ok(s.find('.sky-head > geolocation'));
+ assert.equal(s.find('dialog'),null);
+ s.leave();
+});
+test('undecided narrow screen asks automatically and restores the browser control after a denial',async t=>{
+ const s=await accessFixture(t,{wide:false,initial:'prompt'});
+ assert.equal(s.calls.length,1);
+ assert.equal(s.find('geolocation'),null);
+ await s.calls[0].fail({code:1});
+ await flush();await flush();
+ assert.ok(s.find('.sky-head > geolocation'));
+ assert.equal(s.find('dialog'),null);
+ s.set('granted');
+ assert.equal(s.calls.length,2);
+ await s.calls[1].ok(fix);
+ assert.equal(s.changes.at(-1).live,true);
+ s.leave();
+});
 test('unsupported browsers try directly before showing device help and resume automatically',async t=>{
  const s=await accessFixture(t,{native:false});
  assert.equal(s.find('geolocation'),null);
@@ -219,12 +239,48 @@ test('manual Star reconnect releases a silent device and ignores the prior fix',
  const s=await fixture(t,null);
  t.mock.timers.enable({apis:['setTimeout']});
  const route=await s.bind();
+ assert.equal(s.calls.length,1);
+ t.mock.timers.tick(10000);
  route.request();
  t.mock.timers.tick(15000);
  assert.deepEqual(s.errors,['unavailable']);
  route.request();
- await s.calls[0].ok(fix);
- assert.equal(s.changes.filter(x=>x.live).length,0);
  await s.calls[1].ok(fix);
+ assert.equal(s.changes.filter(x=>x.live).length,0);
+ await s.calls[2].ok(fix);
  assert.equal(s.changes.at(-1).live,true);
+});
+test('denied map entry falls back to an approximate Korean location',async t=>{
+ const s=await fixture(t,'denied');
+ s.setApprox({success:true,country_code:'KR',latitude:36.35,longitude:127.43});
+ const {leave}=await s.bind();
+ await flush();await flush();
+ assert.deepEqual(s.changes.at(-1),{lat:36.35,lon:127.43,live:false,approx:true});
+ assert.equal(s.fetched.length,1);
+ assert.match(s.fetched[0],/^https:\/\/ipwho\.is\//);
+ leave();
+});
+test('non-Korean IP data is ignored as a location fallback',async t=>{
+ const other=await fixture(t,'denied');
+ other.setApprox({success:true,country_code:'US',latitude:45.8,longitude:-119.7});
+ const second=await other.bind();
+ await flush();await flush();
+ assert.equal(other.changes.length,0);
+ assert.equal(other.fetched.length,1);
+ second.leave();
+});
+test('a dismissed first-visit prompt uses the fallback and does not ask again on return',async t=>{
+ const s=await fixture(t,'prompt');
+ s.setApprox({success:true,country_code:'KR',latitude:36.35,longitude:127.43});
+ const {leave}=await s.bind();
+ assert.equal(s.calls.length,1);
+ s.calls[0].fail({code:1});
+ await flush();await flush();
+ assert.deepEqual(s.changes.at(-1),{lat:36.35,lon:127.43,live:false,approx:true});
+ const before=s.calls.length;
+ s.document.hidden=true;s.document.dispatchEvent(new Event('visibilitychange'));
+ s.document.hidden=false;s.document.dispatchEvent(new Event('visibilitychange'));
+ await flush();await flush();
+ assert.equal(s.calls.length,before);
+ leave();
 });

@@ -30,10 +30,9 @@ function largestGroundSlot(x, span, view, controls) {
  return {x,top:bestTop,width:span,height:bestHeight};
 }
 
-export function bannerLayout(view, controls, count = 6) {
- const {width}=view, gap=5;
- const mobile=width<700;
- const span=Math.min(width-20,mobile?510:780);
+export function bannerLayout(view, controls, count = 5) {
+ const {width}=view;
+ const span=Math.min(width-20,width<840?510:780);
  const slots=[largestGroundSlot((width-span)/2,span,view,controls)];
  if(width>=840){
   const sideWidth=Math.min(356,Math.max(272,(width-780)/2-20));
@@ -41,23 +40,18 @@ export function bannerLayout(view, controls, count = 6) {
  }
  let best=null;
  for(const slot of slots){
-  const singleRow=mobile&&count===5&&slot.width>=300;
-  const columns=singleRow?count:slot.width<460?2:slot.width<680?3:Math.min(count,6), rows=Math.ceil(count/columns);
-  const available=(slot.height-(rows-1)*gap)/rows;
-  if(available<12)continue;
-  // Keep the grid compact and stable as the horizon moves. At small sizes shrink
-  // the entire composition so lettering and illustrations keep their proportions.
-  const maxRow=rows>=3?46:rows===2?50:54;
-  const rowHeight=Math.min(maxRow, Math.max(36,available*.9));
+  if(slot.height<24)continue;
+  // Service links stay a slim secondary strip; the weather card takes the rest.
+  const columns=slot.width>=280?Math.min(count,5):Math.min(count,3);
+  const rows=Math.ceil(count/columns), gap=4;
+  const rowHeight=rows===1?(slot.width>=300?30:26):26;
   const gridHeight=rows*rowHeight+(rows-1)*gap;
-  const size=Math.min(1,slot.height*.96/gridHeight);
-  // A tilted or short screen may only fit tiny, unreadable links.
-  if(size<.9 || (singleRow && rowHeight*size<48))continue;
-  const cardWidth=(slot.width-(columns-1)*gap)/columns;
-  const area=cardWidth*rowHeight*size*size;
+  if(gridHeight>slot.height)continue;
+  const heroRoom=slot.height-gridHeight-5;
+  const weight=slot.height+Math.min(slot.height,heroRoom)*2;
+  const area=slot.width*weight;
   if(best&&best.area>=area)continue;
-  best={area,slot,columns,rowHeight,size,compact:cardWidth<188,
-   x:slot.x+slot.width*(1-size)/2,y:slot.top+(slot.height-gridHeight*size)/2};
+  best={area,slot,columns,rows,rowHeight,gap,gridHeight};
  }
  return best;
 }
@@ -78,24 +72,22 @@ export function groundBanners(view, strip, controls, redraw) {
  measure();
  return (width,height,scale,camera,ceiling,clear)=>{
   const box=clear?bannerLayout({width,height,scale,camera,ceiling},blockers,count):null;
-  const key=box?[width,height,box.slot.x,box.slot.top,box.slot.width,box.slot.height].join(','):'hidden';
+  const key=box?[width,height,box.slot.x,box.slot.top,box.slot.width,box.slot.height,box.columns,box.rowHeight].join(','):'hidden';
   if(key===previous)return;
   previous=key;
   if(box){
-   const {slot,x,size}=box;
-   let y=box.y,rowHeight=box.rowHeight;
+   const {slot,gridHeight}=box, gap=5;
+   let y=slot.top+(slot.height-gridHeight)/2;
    if(forecast){
-    const rows=Math.ceil(count/box.columns);
-    const tight=rows===1&&slot.height>=88&&slot.height<104;
-    if(tight)rowHeight=44;
-    const grid=(rows*rowHeight+(rows-1)*5)*size;
-    const room=slot.height-grid,needed=tight?44:50;
-    if(forecast.hidden!==(room<needed))forecast.hidden=room<needed;
-    if(!forecast.hidden){
-     forecast.style.height=tight?'40px':'44px';
-     const spare=room-needed;
-     const top=slot.top+spare*.36;
-     y=top+needed+spare*.34;
+    const room=slot.height-gridHeight-gap;
+    const heroH=room>=112?Math.min(158,room):room>=30?room:0;
+    if(forecast.hidden!==(heroH<=0))forecast.hidden=heroH<=0;
+    if(heroH>0){
+     forecast.dataset.mode=heroH>=120?'hero':heroH>=54?'mid':'mini';
+     forecast.toggleAttribute('data-dense',heroH>=120&&heroH<152);
+     const total=heroH+gap+gridHeight, top=slot.top+(slot.height-total)/2;
+     y=top+heroH+gap;
+     forecast.style.height=heroH.toFixed(1)+'px';
      forecast.style.top=top.toFixed(1)+'px';
      forecast.style.width=Math.min(slot.width,490)+'px';
      forecast.style.left=(slot.x+slot.width/2)+'px';
@@ -107,12 +99,12 @@ export function groundBanners(view, strip, controls, redraw) {
    strip.style.width=slot.width+'px';
    strip.style.setProperty('--columns',box.columns);
    strip.dataset.columns=String(box.columns);
-   strip.style.setProperty('--card-height',rowHeight.toFixed(2)+'px');
-   strip.style.setProperty('--banner-x',x.toFixed(2)+'px');
+   strip.style.setProperty('--card-height',box.rowHeight.toFixed(2)+'px');
+   strip.style.setProperty('--banner-x',slot.x.toFixed(2)+'px');
    strip.style.setProperty('--banner-y',y.toFixed(2)+'px');
-   strip.style.setProperty('--banner-scale',size.toFixed(4));
+   strip.style.setProperty('--banner-scale','1');
    strip.style.opacity='1';
-   strip.toggleAttribute('data-compact',box.compact);
+   strip.toggleAttribute('data-compact',true);
    strip.toggleAttribute('data-visible',true);
    strip.inert=false;
   }else{
