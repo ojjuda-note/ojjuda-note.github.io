@@ -25,7 +25,7 @@ public final class TrackingActivity extends Activity {
     private LinearLayout page;
     private TextView total,source,pathInfo,reason,day,connectStatus;
     private Button stepBtn,pathBtn,health,disconnect;
-    private boolean resumed,manuallySelected;
+    private boolean resumed,manuallySelected,quickAction;
     private int pending;
     private LocalDate selected=LocalDate.now(ClockMath.KOREA);
     private final Runnable tick=new Runnable(){public void run(){if(resumed){update();h.postDelayed(this,2000);}}};
@@ -95,6 +95,25 @@ public final class TrackingActivity extends Activity {
         button(page,"앱 권한 설정",WHITE,this::settings);
         button(page,"휴대폰 활동 기록 지우기",WHITE,this::clear);
         setContentView(scroll);
+        handleQuickAction(getIntent());
+    }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleQuickAction(intent);}
+    void handleQuickAction(Intent intent){
+        Uri data=intent!=null?intent.getData():null;
+        String act=data!=null?data.getQueryParameter("do"):null;
+        if(act==null)return;
+        quickAction=true;
+        if("walk".equals(act)){
+            if(WalkService.active){stopService(new Intent(this,WalkService.class));finish();}
+            else prepare(WALK);
+        }else if("gps".equals(act)){
+            if(PathService.active){stopService(new Intent(this,PathService.class));finish();}
+            else prepare(GPS);
+        }else if("connect".equals(act)){
+            quickAction=false;connect();
+        }else if("clear".equals(act)){
+            quickAction=false;clear();
+        }
     }
     void settings(){open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
     void open(Intent i){try{startActivity(i);}catch(RuntimeException e){toast("휴대폰 설정에서 확인해 주세요.");}}
@@ -189,8 +208,9 @@ public final class TrackingActivity extends Activity {
         try{
             manuallySelected=false;selected=LocalDate.now(ClockMath.KOREA);
             Recording.begin(this,what==GPS?PathService.class:WalkService.class);
+            if(quickAction){quickAction=false;finish();return;}
             h.postDelayed(this::update,250);
-        }catch(RuntimeException e){toast("앱을 화면에 열고 권한을 확인한 뒤 다시 시도해 주세요.");}
+        }catch(RuntimeException e){quickAction=false;toast("앱을 화면에 열고 권한을 확인한 뒤 다시 시도해 주세요.");}
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] result){
         super.onRequestPermissionsResult(code,permissions,result);

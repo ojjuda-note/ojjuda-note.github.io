@@ -203,8 +203,8 @@ function externalRow(e,dt,withDate=false){
  const source=e.calendar&&e.calendar!==e.label?e.label+' · '+e.calendar:e.label;
  return `<div class="eventrow ext">${action('calendars',`<span class="bubble ext">${ic('calendar',21)}</span><span><b>${safe(e.title)}</b><small>${withDate?shortDate(dt)+' · ':''}${timeLabel(e)}</small></span>`,'eventName')}<span class="extTag" aria-label="${safe(source)}에서 불러온 일정">${safe(source)}</span></div>`;
 }
-function deviceButton(label,cl='soft wide'){
- return '<a href="intent://lifetime/tracking#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="deviceLink '+cl+'">'+safe(label)+'</a>';
+function deviceButton(label,cl='soft wide',act=''){
+ return '<a href="intent://lifetime/tracking'+(act?'?do='+act:'')+'#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="deviceLink '+cl+'">'+safe(label)+'</a>';
 }
 function phoneBar(){
  if(!phone.enabled)return '';
@@ -401,7 +401,7 @@ function coach(q=''){
 }
 function home(){
  const tip=Math.abs(dayDiff(day,'2026-12-16'))%tips.length;
- return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+phoneBar()+(day===current?coachBar():'')+
+ return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
@@ -564,15 +564,15 @@ function goals(){
 }
 function settings(){
  const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');
- const sw=(a,k,title,on,sub)=>phone.enabled
-  ? `<a href="intent://lifetime/tracking#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="setting switchRow">${ic(k)}<b>${title}<small>${sub}</small></b><span class="pillSwitch ${on?'on':''}" aria-label="${title} ${on?'켜짐':'꺼짐'}"><i></i></span></a>`
+ const sw=(a,act,k,title,on,sub)=>phone.enabled
+  ? `<a href="intent://lifetime/tracking?do=${act}#Intent;scheme=ojjuda;package=kr.ojjuda.lifetime;end" class="setting switchRow">${ic(k)}<b>${title}<small>${sub}</small></b><span class="pillSwitch ${on?'on':''}" aria-label="${title} ${on?'켜짐':'꺼짐'}"><i></i></span></a>`
   : action(a,ic(k)+`<b>${title}<small>${sub}</small></b><span class="pillSwitch ${on?'on':''}" aria-label="${title} ${on?'켜짐':'꺼짐'}"><i></i></span>`,'setting switchRow');
  const walkOn=phone.enabled?phone.walking:motion.active;
  const gpsOn=phone.enabled?phone.gps:routeActive();
  show('설정',
-  sw('toggleSteps','steps','만보기',walkOn,walkOn?'측정 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
-  sw('toggleGps','map','위치 (경로 기록)',gpsOn,gpsOn?'기록 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
-  (phone.enabled?deviceButton('휴대폰 걸음·경로 상세 관리','soft wide'):'')+
+  sw('toggleSteps','walk','steps','만보기',walkOn,walkOn?'측정 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
+  sw('toggleGps','gps','map','위치 (경로 기록)',gpsOn,gpsOn?'기록 중 · 탭하여 끄기':'꺼짐 · 탭하여 켜기')+
+  (phone.enabled?deviceButton(phone.linked?'외부 걸음 연동 중 (헬스 커넥트)':'외부 걸음 불러오기 (헬스 커넥트)','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):'')+
   opt('coach','smile','건강비서','물어보기')+opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
  `<p class="note">수명시계 2.0 · 한국 시간 기준<br>${journal?'웹 건강 일지와 활동 앱의 입력 기록은 별도로 관리해요.':'활동 앱에 입력한 일지와 휴대폰 센서 기록은 따로 관리해요.'} 공용 기기에서는 입력을 피하세요. 센서와 위치는 직접 켰을 때만 사용해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스와 식품 자료</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}`);
 }
