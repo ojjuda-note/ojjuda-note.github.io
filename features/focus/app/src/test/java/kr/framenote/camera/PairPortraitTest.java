@@ -4022,12 +4022,23 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void missingFirstSleeveStopsBeforePartnerInference()throws Exception{
+        mask.setPixel(40,128,Color.TRANSPARENT);
+        assertNull(plan(this::pose));
+        assertEquals(1,calls);
+        calls=0;
+        lowClasp();
+        assertNull(plan(this::lowered));
+        assertEquals(1,calls);
+    }
+
     @Test public void raisedClaspStillRequiresBothOutsideArmsOnForeground()throws Exception{
         clasp();
         for(int x:new int[]{40,215}){
             calls=0;
             mask.setPixel(x,128,Color.TRANSPARENT);
             assertNull(plan(this::raised));
+            assertEquals(x==40?1:2,calls);
             mask.setPixel(x,128,Color.WHITE);
         }
     }

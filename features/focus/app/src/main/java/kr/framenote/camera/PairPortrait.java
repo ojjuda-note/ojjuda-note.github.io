@@ -609,6 +609,16 @@ final class PairPortrait {
     }
 
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
+        // A retry can mix original and remeasured joints. Validate the
+        // final arm paths before spending an inference on the partner.
+        Guide.Pose pose=measurePose(box,start,end,clasp,strict);
+        if(pose==null||!distinctArms(pose))return null;
+        // The raised arm has its own connectivity check in raisedHand.
+        boolean outerFirst=start==0?pose.p[5][1]<pose.p[6][1]:pose.p[5][1]>pose.p[6][1];
+        return visibleArms(pose,clasp==null||outerFirst,clasp==null||!outerFirst)?pose:null;
+    }
+
+    private Guide.Pose measurePose(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         int direction=start==0?1:-1;
         Guide.Pose p=readPose(start,end,clasp==null?image.getHeight():clasp.bottom,clasp,
                 clasp==null?0:partnerStart(box,clasp));
@@ -968,18 +978,6 @@ final class PairPortrait {
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
                                 int split,float top,float bottom,int overlap,int pin,int below){
-        // A retry can combine retained and remeasured landmarks.
-        if(!distinctArms(left)||!distinctArms(right))return null;
-        // Check the final paths even when strong landmarks needed no retry.
-        // Only an overhead clasp puts both inner arms above the editable band.
-        if(overlap==0){
-            if(!visibleArms(left,true,true)||!visibleArms(right,true,true))return null;
-        }else{
-            boolean leftOuterFirst=left.p[5][1]<left.p[6][1];
-            boolean rightOuterFirst=right.p[5][1]>right.p[6][1];
-            if(!visibleArms(left,leftOuterFirst,!leftOuterFirst)
-                    ||!visibleArms(right,rightOuterFirst,!rightOuterFirst))return null;
-        }
         Proportions.PairTexture texture=new Proportions.PairTexture(image);
         // pairTorso consumes the mask synchronously and only retains its
         // own downsampled weights. Never carry the first silhouette across.
