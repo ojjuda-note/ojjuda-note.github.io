@@ -488,7 +488,7 @@ final class NaturalFaceFinish {
         PortraitComplexion.Overlap[] exclusions=new PortraitComplexion.Overlap[2];
         for(int i=0;i<2;i++){
             Features f=measured[i];
-            exclusions[i]=PortraitComplexion.Overlap.between(boxes,i);
+            exclusions[i]=PortraitComplexion.Overlap.forJpeg(boxes,i);
             if(f==null||!usablePose(f)||!hasVisibleDetail(f,exclusions[i],image))return false;
         }
         StudioEffects.check();

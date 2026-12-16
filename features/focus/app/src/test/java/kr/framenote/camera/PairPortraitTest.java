@@ -13,6 +13,36 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void borderGallerySkinProtectsSharedBlocksAfterSaving()throws Exception{
+        Bitmap raw=stripeChart();
+        Bitmap original=AiPhotoFiles.preview(encode(raw));raw.recycle();
+        Bitmap control=AiPhotoFiles.preview(StudioEffects.jpeg(original,true));
+        try{
+            for(int shift=0;shift<16;shift++)for(int strength:new int[]{128,255}){
+                int start=64+shift,end=80+shift;
+                List<GroupSelfie.Face> faces=Arrays.asList(
+                        new GroupSelfie.Face(new RectF(0,16/192f,end/192f,112/192f),.98f),
+                        new GroupSelfie.Face(new RectF(start/192f,16/192f,160/192f,112/192f),.98f));
+                Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
+                try{
+                    assertTrue(StudioAuto.applyFaceLight(edit,faces,strength,0,0,
+                            new Photo.CaptureSubjects(false,2,0),crop->Collections.emptyList()));
+                    Bitmap saved=AiPhotoFiles.preview(StudioEffects.jpeg(edit,true));
+                    try{
+                        int a=0,b=0;
+                        for(int y=16;y<112;y++)for(int x=0;x<160;x++){
+                            if(saved.getPixel(x,y)==control.getPixel(x,y))continue;
+                            if(x<start)a++;
+                            else if(x>=end)b++;
+                            else fail("spill "+shift+" "+strength+" "+x+","+y);
+                        }
+                        assertTrue(a>0&&b>0);
+                    }finally{saved.recycle();}
+                }finally{edit.recycle();}
+            }
+        }finally{original.recycle();control.recycle();}
+    }
+
     @Test public void borderPreviewMemoryBudgetKeepsTheSavedBytesAndBothDisplaySizes()throws Exception{
         Bitmap raw=Bitmap.createBitmap(1920,1920,Bitmap.Config.ARGB_8888);
         raw.eraseColor(0xffaa806b);
@@ -52,15 +82,15 @@ public class PairPortraitTest {
         assertEquals(2,calls[0]);
     }
 
-    private static boolean galleryArcs(Bitmap edit,PointF[] arc,int dx,int dy){
-        RectF[] boxes={new RectF(0,16,80,112),new RectF(64,16,144,112)};
+    private static boolean galleryArcs(Bitmap edit,PointF[] arc,int dx,int dy,int offset){
+        RectF[] boxes={new RectF(0,16,80+offset,112),new RectF(64,16,144,112)};
         int[] scan={0};
         return NaturalFaceFinish.galleryDetails(edit,boxes,.5f,new Photo.CaptureSubjects(false,2,0),crop->{
             int i=scan[0]++;
-            PointF[] eye=i==0?arc:ring(97+dx,56+dy,8,5);
+            PointF[] eye=i==0?arc:ring(90+dx,56+dy,8,5);
             NaturalFaceFinish.Features face=new NaturalFaceFinish.Features(boxes[i],null,eye,null,null,null,null,null,0,0,0);
             Matrix local=new Matrix();
-            local.setTranslate(80*.24f-boxes[i].left,96*.20f-16);
+            local.setTranslate(boxes[i].width()*.24f-boxes[i].left,96*.20f-16);
             local.postScale(440f/(96*1.4f),440f/(96*1.4f));
             return Collections.singletonList(face.map(local));
         });
@@ -72,7 +102,7 @@ public class PairPortraitTest {
             for(PointF[] arc:new PointF[][]{ring(-4,56,2,5),ring(72,56,5,5)}){
                 Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
                 try{
-                    assertFalse(galleryArcs(edit,arc,0,0));
+                    assertFalse(galleryArcs(edit,arc,0,0,0));
                     assertTrue(original.sameAs(edit));
                 }finally{edit.recycle();}
             }
@@ -84,19 +114,20 @@ public class PairPortraitTest {
         Bitmap original=AiPhotoFiles.preview(encode(raw));raw.recycle();
         Bitmap control=AiPhotoFiles.preview(StudioEffects.jpeg(original,true));
         try{
-            for(int dx=0;dx<8;dx++)for(int dy=0;dy<8;dy++){
+            for(int dx=0;dx<8;dx++)for(int dy=0;dy<8;dy++)for(int offset:new int[]{0,dx}){
+                int end=80+offset;
                 Bitmap edit=original.copy(Bitmap.Config.ARGB_8888,true);
                 try{
-                    String at=dx+","+dy;
-                    assertTrue(at,galleryArcs(edit,ring(10.5f+dx,56+dy,17.625f,5),dx,dy));
+                    String at=dx+","+dy+" end="+end;
+                    assertTrue(at,galleryArcs(edit,ring(10.5f+dx,56+dy,17.625f,5),dx,dy,offset));
                     Bitmap saved=AiPhotoFiles.preview(StudioEffects.jpeg(edit,true));
                     try{
                         int a=0,b=0;
                         for(int y=32;y<88;y++)for(int x=0;x<144;x++){
-                            if(x>=64&&x<80)assertEquals(at,original.getPixel(x,y),edit.getPixel(x,y));
+                            if(x>=64&&x<end)assertEquals(at,original.getPixel(x,y),edit.getPixel(x,y));
                             if(saved.getPixel(x,y)==control.getPixel(x,y))continue;
                             if(x<64)a++;
-                            else if(x>=80)b++;
+                            else if(x>=end)b++;
                             else fail("overlap "+at);
                         }
                         assertTrue("missing saved eye "+at,a>0&&b>0);

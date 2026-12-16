@@ -122,7 +122,7 @@ final class StudioAuto {
         for(int i=0;i<boxes.length;i++){
             StudioEffects.check();
             changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
-                    PortraitComplexion.Overlap.between(boxes,i));
+                    PortraitComplexion.Overlap.forJpeg(boxes,i));
         }
         // Light both faces first. Detail contrast must not feed back into
         // the broad complexion guide or alter pixels far from a landmark.

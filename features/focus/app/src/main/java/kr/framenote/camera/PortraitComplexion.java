@@ -55,6 +55,7 @@ final class PortraitComplexion {
     static final class Overlap {
         private final RectF[] neighbors;
         private final float feather;
+        private Overlap sampleGuard;
 
         private final RectF original;
         private final float[] inverse;
@@ -75,6 +76,22 @@ final class PortraitComplexion {
         // The overlap belongs to neither pass, independent of detection order.
         static Overlap between(RectF[] boxes,int index){
             return between(boxes,index,null,null);
+        }
+
+        // A JPEG luminance block can carry a one-level edit into otherwise
+        // untouched pixels. Protect shared blocks on the final gallery grid.
+        static Overlap forJpeg(RectF[] boxes,int index){
+            Overlap guard=between(boxes,index);
+            if(guard==null)return null;
+            // Sampling reads the original pixels. A cheek outside the actual
+            // intersection is still usable even when its JPEG block is locked.
+            guard.sampleGuard=between(boxes,index);
+            for(int i=0;i<guard.neighbors.length;i++){
+                RectF b=guard.neighbors[i];
+                guard.neighbors[i]=new RectF((float)Math.floor(b.left/8)*8,(float)Math.floor(b.top/8)*8,
+                        (float)Math.ceil(b.right/8)*8,(float)Math.ceil(b.bottom/8)*8);
+            }
+            return guard;
         }
 
         static Overlap between(RectF[] boxes,int index,RectF original,Matrix upright){
@@ -134,8 +151,9 @@ final class PortraitComplexion {
         float ly=leftCheek==null?cy+offset*downX+cheekY*downY:leftCheek.y;
         float rx=rightCheek==null?cx+offset*downY+cheekY*downX:rightCheek.x;
         float ry=rightCheek==null?cy-offset*downX+cheekY*downY:rightCheek.y;
-        int left=(leftCheek==null&&!boxOnly)||(overlap!=null&&overlap.weight(lx,ly)==0)?0:cheek(guide,w,h,box,lx,ly);
-        int right=(rightCheek==null&&!boxOnly)||(overlap!=null&&overlap.weight(rx,ry)==0)?0:cheek(guide,w,h,box,rx,ry);
+        Overlap samples=overlap!=null&&overlap.sampleGuard!=null?overlap.sampleGuard:overlap;
+        int left=(leftCheek==null&&!boxOnly)||(samples!=null&&samples.weight(lx,ly)==0)?0:cheek(guide,w,h,box,lx,ly);
+        int right=(rightCheek==null&&!boxOnly)||(samples!=null&&samples.weight(rx,ry)==0)?0:cheek(guide,w,h,box,rx,ry);
         if(left==0 && right==0)return false;
         boolean useSkinColor=tone!=0||warmth!=0;
         FaceDetailExtras.Swatch leftSample=useSkinColor&&left!=0?new FaceDetailExtras.Swatch(left):null;
