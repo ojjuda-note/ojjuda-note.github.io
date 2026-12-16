@@ -47,9 +47,23 @@ test('upgrade preserves the original TWA settings and estimates without duplicat
  assert.equal(get('remaining').textContent,before);assert.equal(get('birth-time').value,'08:45');
  assert.equal(get('remaining-label').textContent,'남은 시간');
  for(const field of ['exam-conditions','input-pressure','input-glucose','input-history','input-newdiabetes','input-kidney','input-liver'])assert.equal(get(field),null,field);
- assert.equal(doc.querySelectorAll('#nav button').length,6);
+ assert.equal(doc.querySelectorAll('#nav button').length,5);
+ assert.equal(doc.querySelector('#nav [data-do="nav5"]'),null);
  assert(!doc.getElementById('app').textContent.includes('6,842'));
- for(let n=1;n<=5;n++){click('nav'+n);assert(doc.querySelector('#app').textContent.length>20)}
+ const homeCard=doc.querySelector('#app .lifeCard');
+ assert(homeCard,'today tab shows the lifetime clock card');
+ assert.equal(homeCard.dataset.state,'ready');
+ assert.equal(homeCard.querySelector('[data-life="time"]').textContent,get('life-time').textContent);
+ assert.match(homeCard.querySelector('[data-life="clock"]').textContent,/^\d\d:\d\d:\d\d$/);
+ homeCard.click();
+ assert.equal(doc.getElementById('originalClock').hidden,false);
+ assert.equal(doc.getElementById('clockBar').hidden,false);
+ assert(doc.querySelector('#app').textContent.includes('계산 방법'));
+ doc.querySelector('#clockBar [data-do="nav0"]').click();
+ assert.equal(doc.getElementById('originalClock').hidden,true);
+ assert.equal(doc.getElementById('clockBar').hidden,true);
+ assert(doc.querySelector('#app .lifeCard'));
+ for(let n=1;n<=4;n++){click('nav'+n);assert(doc.querySelector('#app').textContent.length>20)}
  click('nav2');
  assert.equal(doc.querySelector('[data-do="log:bp"]'),null);
  assert.equal(doc.querySelector('[data-do="report"]'),null);
@@ -65,7 +79,7 @@ test('upgrade preserves the original TWA settings and estimates without duplicat
  f.dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
  const data=JSON.parse(w.localStorage.getItem(journal));assert.equal(data.entries[0].v,4321);
  assert(!Object.hasOwn(data,'birth'));assert.equal(w.localStorage.getItem(key),raw);
- click('nav5');click('unset');click('removeBirth');
+ click('clock');click('unset');click('removeBirth');
  assert.equal(w.localStorage.getItem(key),raw);assert.equal(w.localStorage.getItem('life-clock-activity-v1'),'null');
  assert.equal(get('remaining').textContent,'—');
  assert.equal(JSON.parse(w.localStorage.getItem(journal)).entries[0].v,4321);

@@ -89,8 +89,17 @@ test('Satellite retry, explanation and search do not overlap, including in lands
 
 test('Lifetime leads back to missing birthday and exposes changes without opening More',async t=>{
   const page = await screen(t,'/lifetime/');
+  const card = page.locator('#app [data-do="clock"]');
+  await card.waitFor();
+  assert.equal(await page.locator('#nav button').count(),5);
+  assert.equal(await page.locator('#nav [data-do="nav5"]').count(),0);
+  assert.match(await card.innerText(),/생일 입력하고/);
   assert.equal(await page.locator('#originalClock').isVisible(),false,'the clock page stays off the today tab');
-  await page.click('#nav [data-do="nav5"]');
+  await card.click();
+  assert.equal(await page.locator('#originalClock').isVisible(),true);
+  await page.click('#clockBar [data-do="nav0"]');
+  assert.equal(await page.locator('#originalClock').isVisible(),false);
+  await card.click();
   assert.equal(await page.locator('#originalClock').isVisible(),true);
   await page.click('#open-conditions');
   await page.click('#condition-form button[type="submit"]');
@@ -101,6 +110,12 @@ test('Lifetime leads back to missing birthday and exposes changes without openin
   await change.click();
   assert.equal(await page.inputValue('#birth'),'2000-01-01');
   assert.equal(await page.locator('details.more').evaluate(el=>el.open),false);
+  await page.click('#clockBar [data-do="nav0"]');
+  const ready = page.locator('#app .lifeCard[data-state="ready"]');
+  await ready.waitFor();
+  const first = await ready.locator('[data-life="clock"]').textContent();
+  assert.match(first,/^\d\d:\d\d:\d\d$/);
+  await page.waitForFunction(prev=>document.querySelector('#app .lifeCard [data-life="clock"]')?.textContent!==prev,first);
 });
 
 test('Tester registration accepts a second account and recovers from a stalled submission',async t=>{
@@ -178,7 +193,7 @@ test('Star map recovery loads the module after a transient download failure',asy
 
 test('Lifetime reopens the latest saved conditions without erasing a birthday draft', async t=>{
   const page=await screen(t,'/lifetime/');
-  await page.click('#nav [data-do="nav5"]');
+  await page.click('#app [data-do="clock"]');
   await page.fill('#birth','2000-01-01');
   await page.click('#birth-form .apply');
   await page.click('#birth-settings summary');

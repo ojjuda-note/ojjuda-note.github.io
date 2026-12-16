@@ -132,21 +132,47 @@ const bonusLines=[
   "오늘도 내 속도로, 보너스 라운드 진행 중!",
   "하루를 꽉 채웠어요. 앙코르가 시작됐어요!"
 ];
-function tick() {
-  clearTimeout(timer);
-  if(!clock || document.hidden || clockRoot.host?.hidden) return;
-  const now=Math.floor(Date.now()/1000)*1000;
+// The home card shows the same live reading as the clock screen, even while the screen is hidden.
+const cardListeners=new Set();
+let lastCardKey="";
+function cardInfo(now=Date.now()) {
+  if(!clock) return {state:applied.birth?"unavailable":"empty"};
+  now=Math.floor(now/1000)*1000;
   const elapsed=Math.max(0,(now-clock.born)/1000);
   const span=(clock.target-clock.born)/1000;
   const lifeSeconds=(elapsed*DAY)/span;
-  drawLifeDial(lifeSeconds,timeText(Math.floor(lifeSeconds)));
+  const phase=dialPhase(lifeSeconds);
   const inBonus=now>=clock.target;
-  const bonusDay=Math.floor((now+KST)/(DAY*1000))-Math.floor((clock.target+KST)/(DAY*1000));
-  put("encouragement",inBonus?bonusLines[bonusDay%bonusLines.length]:hourlyCheers[Math.floor(lifeSeconds/3600)]);
-  put("remaining-label",inBonus?(clock.play?"재미 시계의 연장전":"쌓인 보너스 시간"):(clock.play?"남은 시간":"남은 추정 수명"));
   const left=calendarRemainder(clock.target,now);
-  drawFlipBoard(left,clock,now);
-  put("remaining",left.years+"년 "+left.months+"개월 "+left.days+"일 "+timeText(left.seconds));
+  return {
+    state:"ready",lifeSeconds,time:timeText(Math.floor(lifeSeconds)),
+    phase:phase.id,meridiem:phase.meridiem,daypart:phase.name,bonus:inBonus,
+    label:inBonus?(clock.play?"재미 시계의 연장전":"쌓인 보너스 시간"):(clock.play?"남은 시간":"남은 추정 수명"),
+    left,remainingDays:left.years+"년 "+left.months+"개월 "+left.days+"일",remainingClock:timeText(left.seconds)
+  };
+}
+function publishCard(info=cardInfo()) {
+  const key=info.state+"|"+(info.state==="ready"?[info.time,info.remainingDays,info.remainingClock,info.label,info.phase].join("|"):"");
+  if(key===lastCardKey) return;
+  lastCardKey=key;
+  for(const fn of cardListeners) try { fn(info); } catch {}
+}
+function tick() {
+  clearTimeout(timer);
+  if(document.hidden) return;
+  const now=Math.floor(Date.now()/1000)*1000;
+  if(!clock) { publishCard(cardInfo(now)); return; }
+  const info=cardInfo(now);
+  if(!clockRoot.host?.hidden) {
+    const lifeSeconds=info.lifeSeconds,inBonus=info.bonus;
+    drawLifeDial(lifeSeconds,timeText(Math.floor(lifeSeconds)));
+    const bonusDay=Math.floor((now+KST)/(DAY*1000))-Math.floor((clock.target+KST)/(DAY*1000));
+    put("encouragement",inBonus?bonusLines[bonusDay%bonusLines.length]:hourlyCheers[Math.floor(lifeSeconds/3600)]);
+    put("remaining-label",info.label);
+    drawFlipBoard(info.left,clock,now);
+    put("remaining",info.remainingDays+" "+info.remainingClock);
+  }
+  publishCard(info);
   timer=setTimeout(tick,1000-Date.now()%1000);
 }
 
@@ -438,6 +464,7 @@ function calculate() {
     clock=null;
     clearClockDisplay();
     put("encouragement","생일을 입력하면 시계가 시작돼요.");
+    lastCardKey="";publishCard(cardInfo(now));
     return;
   }
   const refDate=birthParts(applied.referenceDay,now)??parts(now);
@@ -457,7 +484,7 @@ function calculate() {
   const adjustment=playAdjustment(knownStories(applied.play),f);
   const hasPlay=adjustment.terms.length>0;
   target+=adjustment.days*DAY*1000;
-  if(!Number.isFinite(target) || target<=born){clock=null;clearClockDisplay();put("encouragement","");put("remaining-label","계산 범위 밖");put("remaining","계산 범위 밖");return;}
+  if(!Number.isFinite(target) || target<=born){clock=null;clearClockDisplay();put("encouragement","");put("remaining-label","계산 범위 밖");put("remaining","계산 범위 밖");lastCardKey="";publishCard(cardInfo(now));return;}
   clock={born,target,play:hasPlay};
   tick();
 }
@@ -512,6 +539,8 @@ function resetClock(remove=true){
 }
 window.lifetimePanel={
   mount(root){clockRoot=root;tick()},
+  get card(){return cardInfo()},
+  onCard(fn){cardListeners.add(fn);return()=>cardListeners.delete(fn)},
   get configured(){return !!applied.birth || !!applied.measurements || !!applied.play?.length ||
     Object.values(applied.fields).some(Boolean)},
   get hasBirth(){return !!applied.birth},

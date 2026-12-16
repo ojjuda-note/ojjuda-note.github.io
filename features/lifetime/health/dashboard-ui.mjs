@@ -1,6 +1,6 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
 import {deviceSnapshot} from './device.mjs?v=20261216-active1';
-import {mount,showExtras} from './dashboard.mjs?v=20261216-goalclean1';
+import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
 import {motionSession} from './steps.mjs';
 import {advice} from './assistant.mjs?v=20261216-active1';
 import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,routePreview,dateInKorea,timeInKorea,summarize,lengthLabel,duration,parseGPX} from './route.mjs';
@@ -12,7 +12,7 @@ const M={...activities,...journal?.records},E={...plans,...journal?.events};
 const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nowTime=()=>new Date(Date.now()+32400000).toISOString().slice(11,16);
-const tabs=[['home','오늘'],['activity','활동'],['record','기록'],['calendar','달력'],['book','건강정보'],['clock','수명시계']];
+const tabs=[['home','오늘'],['activity','활동'],['record','기록'],['calendar','달력'],['book','건강정보']];
 const legacyKey='ojjuda:lifetime:health:v2:';
 const storeKey=journal?legacyKey:'ojjuda:lifetime:fitness:v1:';
 function profile(){
@@ -33,6 +33,29 @@ let current=today(),day=current,active=0,range=7,measure='steps',onlySaved=false
 let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=false;
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
+const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
+function lifeCard(info=instrument?.card){
+ if(!info||info.state!=='ready'){
+  const off=info?.state==='unavailable';
+  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">내 생의 24시간</span><strong class="setlife">${off?'수명시계를 확인해 보세요':'생일 입력하고<br>내 수명시계 보기'}</strong><span class="lifehint">${off?'생일과 생활 정보를 다시 확인해 주세요':'생년월일을 넣으면 남은 추정 수명을 알려드려요'}</span></span></button>`;
+ }
+ return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}"><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">내 생의 24시간<span class="lifePhase" data-life="phase">${safe(info.meridiem)} ${safe(info.daypart)}</span></span><strong class="lifevalue num" data-life="time">${safe(info.time)}</strong><span class="lifehint"><span class="lifeLabel" data-life="label">${safe(info.label)}</span><span class="lifeRemain"><b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
+}
+function updateLifeCard(info=instrument?.card){
+ const card=$('#app .lifeCard');
+ if(!card||!info)return;
+ if(card.dataset.state!==info.state){card.outerHTML=lifeCard(info);if(info.state==='ready')updateLifeCard(info);return}
+ if(info.state!=='ready')return;
+ const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
+ card.dataset.phase=info.phase||'';
+ set('phase',info.meridiem+' '+info.daypart);set('time',info.time);set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
+ const dial=card.querySelector('.lifeDial');
+ if(dial){
+  dial.style.setProperty('--h',((info.lifeSeconds/120)%360).toFixed(4)+'deg');
+  dial.style.setProperty('--m',((info.lifeSeconds/10)%360).toFixed(4)+'deg');
+  dial.style.setProperty('--s',((info.lifeSeconds*6)%360).toFixed(4)+'deg');
+ }
+}
 const motion=motionSession((count,d)=>{
  const old=rows(x,'steps',d).at(-1);
  const n=Math.min(M.steps.max,(old?.v||0)+count);
@@ -324,7 +347,7 @@ function coach(q=''){
 }
 function home(){
  const tip=Math.abs(dayDiff(day,'2026-12-16'))%tips.length;
- return title(`${atDay()}${backNow()}`)+dailyMetrics()+phoneBar()+(day===current?coachBar():'')+
+ return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+phoneBar()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
@@ -367,16 +390,18 @@ function clockPage(){
  return title('시계 안내','')+'<section class="panel"><h2>계산 방법</h2><p class="note">생년월일과 태어난 시각을 0시로 두고, 전국·지역 생명표와 생활 정보를 반영한 추정 기간을 하루로 환산해요. 태어난 시각을 모르면 한국 시간 00시를 사용해요.</p><p class="note">기존 수명 증가 추세가 이어진다고 가정한 통계적 참고값이에요. 개인의 실제 수명을 예측할 수 없어요. 24시를 지나면 보너스 시간이 쌓여요.</p><p class="note">오늘의 건강 기록과 시계 입력값은 따로 관리해요. 생활 정보는 직접 저장한 항목만 적용해요.</p><h3>기존 수명시계의 참고 자료</h3><div class="clockSources"><a href="https://mods.go.kr/board.es?act=view&amp;bid=208&amp;list_no=439533&amp;mid=a10301040300" target="_blank" rel="noopener noreferrer">전국 생명표</a>      <a href="https://kostat.go.kr/boardDownload.es?bid=208&amp;list_no=434042&amp;seq=3" target="_blank" rel="noopener noreferrer">지역 생명표</a>      <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?freq=Y&amp;idx_cd=2758&amp;period=N&amp;stts_cd=275801" target="_blank" rel="noopener noreferrer">연도별 기대수명</a>      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7314763/" target="_blank" rel="noopener noreferrer">한국 생활습관 연구</a></div>'+
  (instrument.configured?action('unset','시계 설정 지우기','soft wide'):'')+'</section>';
 }
-const clockHost=$('#originalClock');
+const clockHost=$('#originalClock'),clockBar=$('#clockBar');
 function render(){
  if(phone.enabled)setDeviceDays(x,phone.steps);
  top();
  clockHost.hidden=active!==5;
+ if(clockBar)clockBar.hidden=active!==5;
  instrument.sync();
  showExtras(active);
  main.innerHTML=tools.watch()+(care?'<div id="medNow" role="status">'+care.banner()+'</div>':'')+routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();
  tools.drawRest();
- document.title=tabs[active][1]+' · 오쭈다 수명시계';
+ updateLifeCard(instrument.card);
+ document.title=(active===5?'수명시계':tabs[active][1])+' · 오쭈다 수명시계';
 }
 
 function form(type,inner,submit='저장',extra='',attrs=''){
@@ -473,6 +498,7 @@ function handle(a,btn){
  if(tools.handle(cmd,b,c,btn)||care?.handle(cmd,b))return;
  if(/^nav\d$/.test(cmd)){const t=+cmd[3];if(t===0)day=current;move(t);return}
  switch(cmd){
+ case 'clock':move(5);break;
  case 'coach':coach();break;
  case 'ask':coach(b);break;
  case 'route':routeView();break;
@@ -594,6 +620,7 @@ function refreshDay(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 setInterval(refreshDay,30000);
 if(!instrument)throw new Error('Clock unavailable');
+instrument.onCard?.(updateLifeCard);
 mount(instrument,render).then(()=>{appReady=true;if(phone.connected)render()});
 window.addEventListener('storage',e=>{
  if(e.key!==null && e.key!==storeKey+'my')return;
