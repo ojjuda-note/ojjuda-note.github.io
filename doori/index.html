@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/games/festival-schedule/assets/vendor/leaflet.css">
 <link rel="stylesheet" href="/features/doori/explore.css?v=20261214-nadeuri1">
 <link rel="stylesheet" href="/features/doori/picks.css?v=20261216-picks1">
-<link rel="stylesheet" href="/features/doori/recent.css?v=20261216-recent1">
+<link rel="stylesheet" href="/features/doori/recent.css?v=20261216-ready1">
 <script src="/shared/pwa/play-store-scope.js"></script>
 <script src="/shared/location/agit-device.js?v=20261214-tab4"></script>
 <script src="/config.js?v=20261211-member-settings1" data-junior-route-only></script>
@@ -33,7 +33,7 @@
 <script defer src="/features/doori/discovery.js?v=20261215-photos1"></script>
 <script defer src="/features/doori/recent.js?v=20261216-recent1"></script>
 <script defer src="/features/doori/picks.js?v=20261216-picks1"></script>
-<script defer src="/features/doori/explore.js?v=20261216-recent1"></script>
+<script defer src="/features/doori/explore.js?v=20261216-ready1"></script>
 </head>
 <body>
 <main>
@@ -51,10 +51,10 @@
       </div>
     </div>
     <nav id="kinds" aria-label="종류">
-      <button data-kind="all" aria-pressed="true"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>전체</button>
-      <button data-kind="food" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3 M7 3v18 M19 21V3c-4 1-5 6-5 11h5"/></svg>맛집</button>
-      <button data-kind="event" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>축제</button>
-      <button data-kind="date" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg>데이트</button>
+      <button disabled data-kind="all" aria-pressed="true"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>전체</button>
+      <button disabled data-kind="food" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3 M7 3v18 M19 21V3c-4 1-5 6-5 11h5"/></svg>맛집</button>
+      <button disabled data-kind="event" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>축제</button>
+      <button disabled data-kind="date" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg>데이트</button>
     </nav>
     <div class="limits"><select id="region" aria-label="지역"><option value="">전국</option></select><label class="date-filter"><span>방문 날짜</span><input id="when" aria-label="방문 날짜" type="date"></label><button id="reset">초기화</button></div>
     <div id="notice" role="status"></div><div id="partial" role="status"></div>

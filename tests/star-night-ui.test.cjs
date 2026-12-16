@@ -35,8 +35,16 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
     if (url.hostname!=='fixture.test'||!file.startsWith(root+path.sep)||!fs.existsSync(file)) return route.abort();
     return route.fulfill({path:file});
   });
-  await page.goto('https://fixture.test/star/');
-  await page.waitForFunction(()=>!!document.getElementById('weatherOpen')?.onclick);
+  let resume;
+  const gate=new Promise(resolve=>{resume=resolve});
+  await page.route('**/star/assets/catalog.json',async route=>{await gate;await route.fallback()});
+  await page.goto('https://fixture.test/star/',{waitUntil:'commit'});
+  const weather=page.locator('#weatherOpen');
+  await weather.waitFor();
+  assert.equal(await weather.isDisabled(),true);
+  resume();
+  await page.waitForFunction(()=>!document.getElementById('weatherOpen')?.disabled);
+  assert.equal(await weather.getAttribute('aria-busy'),null);
   assert.deepEqual(requests,[]);
   const bounds = await page.locator('.explore-nav').boundingBox();
   assert.ok(bounds.x+bounds.width<=320);
