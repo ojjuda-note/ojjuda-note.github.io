@@ -28,12 +28,17 @@ public class PairPortraitTest {
                 boolean mirror=Photo.isReflected(tag);
                 Bitmap control=AiPhotoFiles.preview(new JpegSource(encode(decoded)).oriented(tag));
                 try{
-                    for(int offset=0;offset<8;offset++){
+                    for(boolean vertical:new boolean[]{false,true})for(int offset=0;offset<8;offset++){
                         int start=64+offset,end=80+offset;
                         NaturalFaceFinish.Features a=new NaturalFaceFinish.Features(new RectF(4,16,end,112),null,
                                 ring(52+offset,56,8,5),null,null,null,new PointF(30,76),null,0,0,0);
                         NaturalFaceFinish.Features b=new NaturalFaceFinish.Features(new RectF(start,16,160,112),null,
                                 ring(90+offset,56,8,5),null,null,null,null,new PointF(128,76),0,0,0);
+                        if(vertical){
+                            Matrix swap=new Matrix();
+                            swap.setValues(new float[]{0,1,0,1,0,0,0,0,1});
+                            a=a.map(swap);b=b.map(swap);
+                        }
                         NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(control.getWidth(),control.getHeight(),Arrays.asList(a,b));
                         NativePhoto.Edited full=NativePhoto.edit(jpeg,source,decoded.getColorSpace(),angle,mirror,
                                 null,null,null,null,true,tag,null,plan);
@@ -45,8 +50,21 @@ public class PairPortraitTest {
                             ReviewEdits edits=ReviewEdits.find(context,uri);
                             NativePhoto.Edited half=edits.halfCopy(jpeg,source);
                             try{
-                                checkSensorOverlap(control,full.jpeg,start,end,"capture "+tag);
-                                checkSensorOverlap(control,half.jpeg,start,end,"half "+tag);
+                                checkSensorOverlap(control,full.jpeg,start,end,vertical,"capture "+tag);
+                                checkSensorOverlap(control,half.jpeg,start,end,vertical,"half "+tag);
+                                Bitmap original=edits.preview();
+                                Bitmap weak=edits.previewHalf(original);
+                                // Supply real decoded pixels in place of the host region decoder.
+                                Bitmap patch=edits.regionPreview(original,rect->
+                                        Bitmap.createBitmap(decoded,rect.left,rect.top,rect.width(),rect.height()));
+                                try{
+                                    assertTrue("preview "+tag+"/"+offset,weak.sameAs(half.review));
+                                    assertNotNull(patch);
+                                    assertTrue("region "+tag+"/"+offset,patch.sameAs(half.review));
+                                }finally{
+                                    if(patch!=null)patch.recycle();
+                                    weak.recycle();original.recycle();
+                                }
                             }finally{half.review.recycle();}
                         }finally{full.review.recycle();}
                     }
@@ -55,12 +73,13 @@ public class PairPortraitTest {
         }finally{decoded.recycle();}
     }
 
-    private static void checkSensorOverlap(Bitmap control,byte[] jpeg,int start,int end,String stage)throws Exception{
+    private static void checkSensorOverlap(Bitmap control,byte[] jpeg,int start,int end,boolean vertical,String stage)throws Exception{
         Bitmap saved=AiPhotoFiles.preview(jpeg);
         try{
             int left=0,right=0;
             for(int y=16;y<112;y++)for(int x=4;x<160;x++){
-                if(saved.getPixel(x,y)==control.getPixel(x,y))continue;
+                int u=vertical?y:x,v=vertical?x:y;
+                if(saved.getPixel(u,v)==control.getPixel(u,v))continue;
                 if(x<start)left++;
                 else if(x>=end)right++;
                 else fail(stage+" boundary "+start+" at "+x+","+y);

@@ -345,6 +345,7 @@ final class ReviewEdits {
             Canvas canvas=new Canvas(tile);
             if(reflect)canvas.scale(-1,1,tile.getWidth()*.5f,tile.getHeight()*.5f);
             Photo.drawUpright(canvas,raw,degrees,tile.getWidth(),tile.getHeight(),new Paint(Paint.FILTER_BITMAP_FLAG));
+            raw.recycle();raw=null;
             // The padded border covers the denoiser's one-pixel neighborhood.
             ShadowChroma.apply(tile,halfNoise);
             // Use the same tone on both sides of the subtraction. Applying
@@ -361,28 +362,48 @@ final class ReviewEdits {
             PointF origin=ReviewGeometry.sensorOrigin(degrees,reflect,pairWidth,pairHeight);
             origin.offset(-patch.left,-patch.top);
             geometry.finishPair.applyHalf(tile,scale,origin);
-            int[] after=new int[before.length];
-            tile.getPixels(after,0,patch.width(),0,0,patch.width(),patch.height());
-            transferRegion(out,patch,before,after);
+            transferRegion(out,patch,before,tile);
             return true;
-        }finally{raw.recycle();if(tile!=null)tile.recycle();}
+        }finally{if(raw!=null)raw.recycle();if(tile!=null)tile.recycle();}
     }
 
     // Keep the full-frame pixel centers. Scaling the crop independently would
     // shift the eyes at fractional scales and move pixels across the exclusion.
-    private void transferRegion(Bitmap out,Rect patch,int[] before,int[] after){
+    private void transferRegion(Bitmap out,Rect patch,int[] before,Bitmap tile){
         Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
         Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
+        // Both sampling axes increase. Only visit columns with both taps in
+        // the patch, and batch the bitmap calls instead of crossing per pixel.
+        int start=0,end=out.getWidth(),width=patch.width();
+        while(start<end&&x.first[start]<patch.left)start++;
+        while(end>start&&x.second[end-1]>=patch.right)end--;
+        if(start==end)return;
+        int[] row=new int[end-start];
+        int[] after=new int[width*Math.min(16,patch.height())];
+        int first=-1,limit=-1;
         for(int j=0;j<out.getHeight();j++){
-            if(y.first[j]<patch.top||y.second[j]>=patch.bottom)continue;
-            int top=(y.first[j]-patch.top)*patch.width(),bottom=(y.second[j]-patch.top)*patch.width();
-            for(int i=0;i<out.getWidth();i++){
-                if(x.first[i]<patch.left||x.second[i]>=patch.right)continue;
+            if(y.first[j]<patch.top)continue;
+            if(y.second[j]>=patch.bottom)break;
+            // A bilinear footprint can straddle two strips. Restart at its
+            // first row so the lower tap is always present, even at the edge.
+            if(y.second[j]>=limit){
+                first=y.first[j];
+                limit=Math.min(first+16,patch.bottom);
+                tile.getPixels(after,0,width,0,first-patch.top,width,limit-first);
+            }
+            int top=(y.first[j]-patch.top)*width,bottom=(y.second[j]-patch.top)*width;
+            int offset=(first-patch.top)*width;
+            boolean changed=false;
+            for(int i=start;i<end;i++){
                 int l=x.first[i]-patch.left,r=x.second[i]-patch.left,u=x.weight[i],v=y.weight[j];
                 int a=Photo.reviewPixel(before[top+l],before[top+r],before[bottom+l],before[bottom+r],u,v);
-                int b=Photo.reviewPixel(after[top+l],after[top+r],after[bottom+l],after[bottom+r],u,v);
-                if(a!=b)out.setPixel(i,j,transfer(out.getPixel(i,j),a,b));
+                int b=Photo.reviewPixel(after[top-offset+l],after[top-offset+r],after[bottom-offset+l],after[bottom-offset+r],u,v);
+                if(a==b)continue;
+                if(!changed)out.getPixels(row,0,row.length,start,j,row.length,1);
+                changed=true;
+                row[i-start]=transfer(row[i-start],a,b);
             }
+            if(changed)out.setPixels(row,0,row.length,start,j,row.length,1);
         }
     }
 
