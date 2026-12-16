@@ -13,7 +13,7 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
-    @Test public void reducedRegionRejectsOversizedMergedFacesBeforeDecoding()throws Exception{
+    @Test public void mergedFacesRequireHeadroomAndAtMostTwoReads()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/merged-budget");
         Bitmap raw=Bitmap.createBitmap(1283,2565,Bitmap.Config.ARGB_8888);
@@ -21,7 +21,7 @@ public class PairPortraitTest {
         byte[] jpeg=encode(raw);
         raw.recycle();
         // Eye-only filters now fit. Adding both jaw contours requires
-        // one combined tile that exceeds the 512 x 512 pixel budget.
+        // one shared workspace and a second bounded read.
         NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
         for(int i=0;i<2;i++){
             int x=160+i*150;
@@ -42,6 +42,13 @@ public class PairPortraitTest {
         ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,
                 new ReviewGeometry(null,null,null,pair));
         edits=ReviewEdits.find(context,uri);
+        assertTrue(edits.needsRegionPreview(640,1280,32L<<20));
+        assertFalse(edits.needsRegionPreview(640,1280,27L<<20));
+        for(NaturalFaceFinish.Features face:pair.faces)face.bounds.inset(0,-100);
+        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,
+                new ReviewGeometry(null,null,null,pair));
+        edits=ReviewEdits.find(context,uri);
+        assertNull(edits.regionPreview(null,r->{fail("oversized joint read");return null;}));
         assertFalse(edits.needsRegionPreview(640,1280,32L<<20));
         assertFalse(edits.needsNativePreview(640,1280,32L<<20));
         assertFalse(edits.needsRegionPreview(640,1280,Long.MAX_VALUE));
@@ -73,8 +80,8 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, TALL, EDGE;
-        boolean fullFace(){return this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, WIDE_FULL, TALL, EDGE, JOINED;
+        boolean fullFace(){return this==JOINED||this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
         boolean wide(){return this==WIDE||this==WIDE_FULL||this==TALL||this==EDGE;}
     }
 
@@ -127,6 +134,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.WIDE_FULL);
     }
 
+    @Test public void joinedComplexionsKeepBothContoursAndProtectSharedJpegBlocks()throws Exception{
+        checkLargeEyes(Layout.JOINED);
+    }
+
     @Test public void tallFullFaceKeepsComplexionAndJawAcrossDecodeBoundary()throws Exception{
         checkLargeEyes(Layout.TALL);
     }
@@ -139,6 +150,7 @@ public class PairPortraitTest {
         boolean complete=layout.fullFace();
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
         int x=layout==Layout.EDGE?(left?96:544):(layout==Layout.WIDE_FULL||layout==Layout.TALL)?(left?190:460):(left?210:440);
+        if(layout==Layout.JOINED)x=left?245:395;
         int center=complete?x:(left?250:400);
         int radius=layout.wide()?120:90;
         int ry=layout==Layout.TALL?155:radius;

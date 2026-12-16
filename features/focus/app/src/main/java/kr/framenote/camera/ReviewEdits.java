@@ -386,7 +386,7 @@ final class ReviewEdits {
             box.inset(-pad,-pad);
             box.roundOut(patches[i]);
             Rect patch=patches[i];
-            boolean oversized=(long)patch.width()*patch.height()>512*512;
+            boolean oversized=(long)patch.width()*patch.height()>READ_PIXELS;
             if(protectedRegions!=null)protectedRegions[i].set(patch);
             if(protectedRegions==null||oversized){
                 NaturalFaceFinish.Features face=pair.faces[i].map(scale);
@@ -419,12 +419,20 @@ final class ReviewEdits {
                 patches[owner].union(light);
             }
         }
+        RegionPlan plan=new RegionPlan(protectedRegions,lights,scale);
         boolean shared=Rect.intersects(patches[0],patches[1]);
         if(shared){
             Rect joint=new Rect(patches[0]);
             joint.union(patches[1]);
             if(!joint.intersect(0,0,pairWidth,pairHeight))return null;
-            if((long)joint.width()*joint.height()<=512*512){
+            // Keep both exclusion masks on the same native grid. If the pair
+            // fits the existing two-read workspace, join before either pass,
+            // so shared light and skin references are evaluated only once.
+            int rows=READ_PIXELS/joint.width();
+            if(joint.height()<=rows||joint.height()<=2*rows&&pair!=null
+                    &&!cores[0].isEmpty()&&!cores[1].isEmpty()
+                    &&!pair.independentFilters(scale,patches)){
+                plan.joinReads=joint.height()>rows;
                 patches[0]=joint;
                 patches[1].setEmpty();
             }else{
@@ -436,8 +444,11 @@ final class ReviewEdits {
                 if(!pair.independentFilters(scale,patches))return null;
             }
         }
-        RegionPlan plan=new RegionPlan(protectedRegions,lights,scale);
         for(int i=0;i<patches.length;i++)if(!patches[i].isEmpty()){
+            if(shared&&plan.joinReads){
+                plan.tiles.add(new FaceTile(patches[i],patches[i].top,patches[i].bottom,true));
+                continue;
+            }
             boolean canSplit=!shared&&(pair==null||!cores[i].isEmpty());
             if(!patches[i].intersect(0,0,pairWidth,pairHeight)
                     ||!plan.add(patches[i],canSplit?cores[i]:null))return null;
