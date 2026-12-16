@@ -8,16 +8,6 @@ function page(t,html){
   t.after(()=>dom.window.close());
   return dom.window;
 }
-test('seven-day log keeps the current run through yesterday and supports undo',t=>{
-  const w=page(t,'<div id="daily-goal"><select></select><button></button><output></output></div>');
-  const day=Math.floor((w.Date.now()+32400000)/86400000);
-  w.localStorage.setItem('ojjuda:lifetime:week',JSON.stringify({[day-1]:0,[day-2]:1,[day-4]:2}));
-  w.eval(read('features/lifetime/daily.js'));
-  const output=w.document.querySelector('output'),button=w.document.querySelector('button');
-  assert.match(output.textContent,/2일 연속 완료/);
-  button.click();assert.match(output.textContent,/3일 연속 완료/);
-  button.click();assert.match(output.textContent,/2일 연속 완료/);
-});
 test('combined tag search uses only checked pins and respects account changes',t=>{
   const w=page(t,'<div></div>');
   const source=read('note/preview.js');

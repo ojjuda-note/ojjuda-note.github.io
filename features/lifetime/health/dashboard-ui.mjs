@@ -1,6 +1,6 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
 import {deviceSnapshot} from './device.mjs?v=20261216-active1';
-import {mount,showExtras} from './dashboard.mjs?v=20261216-clock1';
+import {mount,showExtras} from './dashboard.mjs?v=20261216-goalclean1';
 import {motionSession} from './steps.mjs';
 import {advice} from './assistant.mjs?v=20261216-active1';
 import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,routePreview,dateInKorea,timeInKorea,summarize,lengthLabel,duration,parseGPX} from './route.mjs';
@@ -536,13 +536,12 @@ function handle(a,btn){
  case 'startSteps':modal.close();motion.start().then(render);break;
  case 'stopSteps':motion.stop();if(modal.open)modal.close();render();flash('걸음 측정을 중지했어요.');break;
  case 'theme':dark=!dark;write('dark',dark);render();settings();break;
- case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 화면의 일지와 일정, 목표, 시계 설정, 공용 이동 경로와 주간 목표를 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
+ case 'wipe':confirm(example?'예시 초기화':'내 기록 삭제',example?'시작할 때의 예시 기록으로 되돌릴까요?':'이 화면의 일지와 일정, 시계 설정, 공용 이동 경로를 삭제해요. 삭제한 내용은 복구할 수 없어요.',example?'초기화':'모두 삭제','wipeOK');break;
  case 'wipeOK':
   tools.stop();motion.stop();stopWatch();
   if(!eraseRoutes()||!instrument.reset()){modal.close();flash('일부 기록을 지우지 못했어요. 저장 권한을 확인해 주세요.');return}
-  try{if(journal)localStorage.removeItem(storeKey+'my');else localStorage.setItem(storeKey+'my',JSON.stringify(initial()));localStorage.removeItem('ojjuda:lifetime:week')}
+  try{if(journal)localStorage.removeItem(storeKey+'my');else localStorage.setItem(storeKey+'my',JSON.stringify(initial()))}
   catch{flash('저장 권한을 확인해 주세요.');return}
-  window.dispatchEvent(new StorageEvent('storage',{key:'ojjuda:lifetime:week'}));
   personal=initial();x=personal;day=current;active=0;done('기록을 삭제했어요.');break;
  }
 }

@@ -19,9 +19,8 @@ test('independent web journal keeps the original settings, full editor and saved
  const key='life-clock-settings-v3';
  const journal='ojjuda:lifetime:health:v2:my';
  w.localStorage.setItem(key,raw);
- w.localStorage.setItem('ojjuda:lifetime:week',JSON.stringify({[Math.floor((fixed+32400000)/86400000)]:0}));
  w.localStorage.setItem('other-app','keep');
- const code=['population','research','estimate','conditions','survival','clock-scenery','clock-display','clock','daily'].map(f=>read('features/lifetime/'+f+'.js')).join('\n');
+ const code=['population','research','estimate','conditions','survival','clock-scenery','clock-display','clock'].map(f=>read('features/lifetime/'+f+'.js')).join('\n');
  w.eval(code);
  const before=w.document.getElementById('remaining').textContent;
  const old={};
@@ -38,7 +37,6 @@ test('independent web journal keeps the original settings, full editor and saved
  assert.equal(w.localStorage.getItem(key),raw);
  assert.equal(get('remaining').textContent,before);assert.equal(get('birth-time').value,'08:45');
  assert.equal(get('remaining-label').textContent,'남은 시간');
- assert.equal(doc.getElementById('daily-choice').options.length,7);
  assert.equal(doc.querySelectorAll('#nav button').length,6);
  assert(!doc.getElementById('app').textContent.includes('6,842'));
  for(let n=1;n<=5;n++){click('nav'+n);assert(doc.querySelector('#app').textContent.length>20)}
