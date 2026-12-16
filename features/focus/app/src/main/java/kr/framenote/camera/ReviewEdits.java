@@ -264,10 +264,31 @@ final class ReviewEdits {
         return regionPlan(w,h,available)!=null;
     }
 
+    // A pair of small skin-only crops needs neither a full sensor copy
+    // nor the detail mesh workspace. Hold one crop at a time. Never retry
+    // a full decode against this budget if the region decoder fails.
+    private RegionPlan compactSkin(int w,int h,long available){
+        if(geometry.body!=null||geometry.finishPair==null||!geometry.finishPair.skinOnly()
+                ||Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE
+                ||halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0)return null;
+        long fixed=entry.length()*2+4L*w*h+(2L<<20);
+        if(available<=fixed)return null;
+        RegionPlan plan=planPatches();
+        if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||plan.joinReads)return null;
+        for(FaceTile tile:plan.tiles){
+            Rect r=tile.crop;
+            // Decoder and rotated crop, sample references and row guards.
+            if(!tile.finish||r.width()>256||r.height()>256
+                    ||available<=fixed+16L*r.width()*r.height())return null;
+        }
+        plan.compact=true;
+        return plan;
+    }
+
     private RegionPlan regionPlan(int w,int h,long available){
         if(!needsSaveGrid(w,h)||faces.length>2)return null;
         long reserve=(geometry.body==null?24L:36L)*1024*1024;
-        if(available<=entry.length()*2+reserve)return null;
+        if(available<=entry.length()*2+reserve)return compactSkin(w,h,available);
         if((halfMatrix!=null||halfCurve!=null||halfNoise!=0||geometry.body!=null)
                 &&needsNativePreview(w,h,available))return null;
         RegionPlan plan=planPatches();
@@ -280,7 +301,7 @@ final class ReviewEdits {
     private static final int READ_PIXELS=512*512;
 
     private static final class RegionPlan {
-        boolean joinReads;
+        boolean joinReads,compact;
         final ArrayList<FaceTile> tiles=new ArrayList<>(2);
         final Rect[] protectedRegions;
         final Portrait[] lights;
@@ -704,6 +725,7 @@ final class ReviewEdits {
         if(plan!=null){
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;
+            if(plan.compact)return null;
             if(!full)return sensorPreview(upright,plan,data,available);
         }
         return full?nativePreview(upright,data):null;

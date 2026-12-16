@@ -267,6 +267,9 @@ public class PairPortraitTest {
             assertTrue("EXIF "+tag,shown.sameAs(saved.review));
             assertTrue(edit.canPreviewSkinDirectly(823,1280,budget));
             if(!tone&&!sharedLight){
+                assertTrue(edit.needsRegionPreview(823,1280,8L<<20));
+                assertFalse(edit.needsRegionPreview(823,1280,6L<<20));
+                assertFalse(edit.needsRegionPreview(822,1280,8L<<20));
                 // Supply decoded sensor pixels because Robolectric's region
                 // decoder does not provide the JPEG contents.
                 Bitmap full=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
@@ -280,7 +283,7 @@ public class PairPortraitTest {
                     full.recycle();
                 }
             }
-            assertNull(edit.sourcePreview(before,8L<<20));
+            assertNull(edit.sourcePreview(before,4L<<20));
         }finally{
             if(shown!=null)shown.recycle();
             before.recycle();

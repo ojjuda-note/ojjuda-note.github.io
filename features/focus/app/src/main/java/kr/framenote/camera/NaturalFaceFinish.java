@@ -293,6 +293,7 @@ final class NaturalFaceFinish {
         }
 
         boolean hasSkin(){return ((passes[0]|passes[1])&SKIN)!=0;}
+        boolean skinOnly(){return (passes[0]|passes[1])==SKIN;}
 
         boolean losesDetailAt(int w,int h,boolean subsampled){
             // Cheek samples and their local tone guides depend on the
