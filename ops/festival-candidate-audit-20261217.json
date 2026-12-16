@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-17",
+  "baseCommit": "e16a175bb96c0adbe29b95af84e8b9d780134993",
+  "newEvents": [
+    {
+      "id": "seoul-unhyeongung-dongji-2026",
+      "region": "서울",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=1002"
+    },
+    {
+      "id": "seoul-namsangol-dongji-2026",
+      "region": "서울",
+      "sourceUrl": "https://www.kculture.or.kr/brd/board/399/L/menu/498?bbIdx=17436&brdType=R&recordCnt=10&searchField=&searchText=2026&thisPage=1"
+    },
+    {
+      "id": "yangyang-naksan-everyone-christmas-2026",
+      "region": "강원",
+      "sourceUrl": "https://www.yycf.or.kr/contents/general_notices_view.html?idx=1995&bbs_idx=1&page=1&key="
+    },
+    {
+      "id": "jinju-gyungnam-christmas-africa-2026",
+      "region": "경남",
+      "sourceUrl": "https://artcenter.gyeongnam.go.kr/concert/concertView.do?CONCERT_ID=CM0001629&sdate=20261201&type=month"
+    },
+    {
+      "id": "daejeon-goaeni-cheolhyang-2026",
+      "region": "대전",
+      "sourceUrl": "https://daejeon.go.kr/kmusic/kmsPublicPerformanceView.do?menuSeq=5307&pageIndex=2&pblprfrInfoId=2211&searchAllPblprfrAt=&searchPastPblprfrAt=&searchPblprfrFormClCode="
+    },
+    {
+      "id": "daejeon-haeunbi-piri-recital-2026",
+      "region": "대전",
+      "sourceUrl": "https://www.daejeon.go.kr/okr2019/pblcFcltView.do?menuSeq=8202&pageIndex=1&pblprfrInfoId=2172"
+    }
+  ],
+  "locationCorrections": [
+    {
+      "id": "cheongju-short-track-chair-cup-2026",
+      "source": "한국관광공사 관광콘텐츠랩 contentId 3035091 직접 응답",
+      "lat": 36.680076201295186,
+      "lng": 127.47766369312208,
+      "precision": "시설 대표점"
+    }
+  ],
+  "handoff20261216": {
+    "source": "ops/date-guide-audit.json user-candidates-20261216",
+    "retained": [
+      {
+        "ordinal": 7,
+        "reason": "전시명·기간 공식 미확인"
+      },
+      {
+        "ordinal": 14,
+        "reason": "11월 공지 이후 현재 운영기간 미확인"
+      },
+      {
+        "ordinal": 44,
+        "reason": "관광공사 기존 행사는 2025년 종료"
+      },
+      {
+        "ordinal": 57,
+        "reason": "대상 광장 위치 미확인"
+      },
+      {
+        "ordinal": 58,
+        "reason": "대구점 해당 전시 기간 미확인"
+      },
+      {
+        "ordinal": 68,
+        "reason": "눈썰매장 공식 개장일 미확인"
+      },
+      {
+        "ordinal": 69,
+        "reason": "조성 공고만 확인, 실제 점등 기간 공식 미확인"
+      },
+      {
+        "ordinal": 74,
+        "reason": "울산점 종료일 미확인"
+      },
+      {
+        "ordinal": 83,
+        "reason": "대전점 정확한 점등 기간 미확인"
+      },
+      {
+        "ordinal": 84,
+        "reason": "과거 사진만 확인, 금년 운영기간 미확인"
+      }
+    ],
+    "sameEvent": "seoul-lotteworld-cookie-run-sweet-winter-202627 기존 유지"
+  },
+  "priorCandidates": "12/16 첨부 18개 중 14개는 PR #2079 병합 완료; 보류 4개 그대로 유지.",
+  "notes": [
+    "양양 재단 원문 포스터의 24~26일을 반영; 별도 트리 점등 기간과 구분.",
+    "대전 공연장 공식 공연 주소 181과 관광공사 장소 주소 135가 달라 신규 좌표 미입력.",
+    "하은비 사전예약 마감 후 추가·현장 예매 불가 명시.",
+    "전국 17개 시도 전수 확인은 미완료.",
+    "청주빙상장 데이트 장소는 기존 중복 생성기 기준으로 축제와 중복 제외됨; 원본 상설 장소 유지."
+  ],
+  "photoReview": {
+    "album": "3038788",
+    "individualRights": "16장 모두 Type3 확인",
+    "originalResponses": 16,
+    "linkedEvents": 2,
+    "linkedPhotosPerEvent": 16,
+    "previewVerified": true
+  },
+  "counts": {
+    "new": 6,
+    "locationCorrections": 1,
+    "total": 996,
+    "scheduledDatedWithoutCoordinates": 131
+  }
+}
