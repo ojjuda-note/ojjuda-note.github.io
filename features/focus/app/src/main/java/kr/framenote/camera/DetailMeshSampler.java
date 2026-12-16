@@ -198,55 +198,69 @@ final class DetailMeshSampler {
     // to the band containing its first tap. Include its second tap and enough
     // source for an entire incident cell, cubic interpolation and denoising.
     static final class PairBands {
-        private final Rect area,active;
-        private final int cols,rows,halo;
-        private final Rect[] bands=new Rect[8];
+        private final Rect area;
+        private final int cols,rows;
+        private final Rect[] bands=new Rect[8],crops=new Rect[bands.length];
         private final boolean complete;
         private final float[] vertices;
 
-        PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int pad){
+        PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int margin){
             this.area=area;this.cols=cols;this.rows=rows;this.vertices=vertices;
-            this.active=active;
-            halo=(int)Math.ceil(area.width()/(float)cols)+2*pad+4;
-            int step=512*512/active.height()-2*halo;
-            complete=step>0&&plan(step,pad);
+            complete=plan(active,margin);
         }
 
-        // Only incident cells move. Leave pinned columns between people
-        // undecoded when they would occupy a separate band.
-        private boolean plan(int step,int pad){
+        // Bound each column by the rows incident to moved vertices. The margin
+        // covers displacement, both sampling taps, cubic input and denoising.
+        private boolean plan(Rect active,int margin){
             float dx=area.width()/(float)cols,dy=area.height()/(float)rows;
-            int count=0;
-            Rect last=null;
+            Rect[] columns=new Rect[cols];
             for(int i=0;i<=cols;i++){
-                boolean moved=false;
+                int top=rows,bottom=0;
                 for(int j=0;j<=rows;j++){
                     int at=2*(j*(cols+1)+i);
-                    if(vertices[at]!=i*dx||vertices[at+1]!=j*dy){moved=true;break;}
+                    if(vertices[at]==i*dx&&vertices[at+1]==j*dy)continue;
+                    top=Math.min(top,j-1);
+                    bottom=Math.max(bottom,j+1);
                 }
-                if(!moved)continue;
-                int x=Math.max(active.left,area.left+(int)Math.floor((i-1)*dx)-pad);
-                int end=Math.min(active.right,area.left+(int)Math.ceil((i+1)*dx)+pad);
-                if(last!=null)x=Math.max(x,last.right);
-                while(x<end){
-                    if(last==null||x>=last.left+step){
-                        if(count==bands.length)return false;
-                        last=bands[count++]=new Rect(x,active.top,x,active.bottom);
-                    }
-                    last.right=Math.min(end,last.left+step);
-                    x=last.right;
+                if(top>=bottom)continue;
+                for(int c=Math.max(0,i-1);c<=Math.min(cols-1,i);c++){
+                    if(columns[c]==null)columns[c]=new Rect();
+                    columns[c].union(area.left+(int)Math.floor(c*dx)-margin,
+                            area.top+(int)Math.floor(top*dy)-margin,
+                            area.left+(int)Math.ceil((c+1)*dx)+margin,
+                            area.top+(int)Math.ceil(bottom*dy)+margin);
                 }
             }
-            return count>0;
+            int count=0,start=active.left;
+            while(true){
+                Rect crop=new Rect(),candidate=new Rect();
+                int end=active.right;
+                for(Rect column:columns){
+                    if(column==null||column.right<=start)continue;
+                    candidate.set(crop);
+                    candidate.union(column);
+                    if(!candidate.intersect(active))return false;
+                    if((long)candidate.width()*candidate.height()>512*512
+                            ||!crop.isEmpty()&&column.left-crop.right>active.height()/3){
+                        end=column.left;
+                        break;
+                    }
+                    crop.set(candidate);
+                }
+                if(crop.isEmpty())return end==active.right&&count>0;
+                if(count==bands.length||end<=start)return false;
+                // A cell touching the cut must be rendered in both tiles,
+                // but transfer each output sample only once, by its first tap.
+                bands[count]=new Rect(Math.max(start,crop.left),crop.top,Math.min(end,crop.right),crop.bottom);
+                crops[count++]=crop;
+                if(end==active.right)return true;
+                start=end;
+            }
         }
 
         boolean fits(){return complete;}
         Rect band(int index){return index<bands.length?bands[index]:null;}
-
-        Rect crop(Rect band){
-            return new Rect(Math.max(active.left,band.left-halo),active.top,
-                    Math.min(active.right,band.right+halo),active.bottom);
-        }
+        Rect crop(int index){return crops[index];}
 
         void draw(Bitmap tile,Rect crop,Rect band){
             Rect src=new Rect(crop);

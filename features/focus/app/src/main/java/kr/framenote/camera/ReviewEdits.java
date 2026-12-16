@@ -403,7 +403,7 @@ final class ReviewEdits {
         for(int i=0;;i++){
             Rect band=bands.band(i);
             if(band==null)return true;
-            Rect crop=bands.crop(band);
+            Rect crop=bands.crop(i);
             RegionSamples samples=new RegionSamples(crop,x,y,band.left,band.right);
             if(!paintTile(out,source,samples,tile->bands.draw(tile,crop,band)))return false;
         }

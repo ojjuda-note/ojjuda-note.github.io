@@ -818,7 +818,8 @@ final class Proportions {
                     active.inset(-pad,-pad);
                     for(Rect region:protectedRegions)if(!region.isEmpty()&&Rect.intersects(active,region))return false;
                     if(nativeReview!=null&&active.intersect(0,0,width,height)){
-                        DetailMeshSampler.PairBands bands=new DetailMeshSampler.PairBands(area,cols,rows,vertices,active,pad);
+                        DetailMeshSampler.PairBands bands=new DetailMeshSampler.PairBands(area,cols,rows,vertices,active,
+                                (int)Math.ceil(maximum*strength)+4);
                         // Oversized meshes still use the existing projected fallback.
                         // A failed decode must discard the entire partial result.
                         if(bands.fits())return nativeReview.draw(bands);

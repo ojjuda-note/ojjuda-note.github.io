@@ -773,6 +773,10 @@ public class PairPortraitTest {
         assertTrue(sparse.band(1).contains(3300,480));
         assertNull(sparse.band(2));
         for(int i=1;i<cols;i++)vertices[2*(12*(cols+1)+i)]+=.5f;
+        DetailMeshSampler.PairBands oneRow=new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,10);
+        assertTrue(oneRow.fits());
+        assertTrue(oneRow.crop(0).height()<frame.height());
+        for(int j=1;j<rows;j++)for(int i=1;i<cols;i++)vertices[2*(j*(cols+1)+i)]+=.5f;
         assertFalse(new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,10).fits());
     }
 
@@ -786,6 +790,14 @@ public class PairPortraitTest {
 
     @Test public void jointReviewOddBandsMatchBothTorsoEditsAtFractionalScale()throws Exception{
         checkBodyReview(true,6,1921,2561);
+    }
+
+    @Test public void jointReviewTallBodiesUseNativeCellsAtOddHeight()throws Exception{
+        checkBodyReview(true,1,2560,3413);
+    }
+
+    @Test public void jointReviewTwelveMegapixelReflectedPairUsesNativeCells()throws Exception{
+        checkBodyReview(true,7,3024,4032);
     }
 
     private void checkBodyReview(boolean wide,int tag)throws Exception{
@@ -838,7 +850,7 @@ public class PairPortraitTest {
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        assertTrue("body and face bands",reads[0]>2&&reads[0]<=6);
+        assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
         if(tag==1){
             int[] attempts={0};
             assertNull(edits.regionPreview(original,r->++attempts[0]==2?null:
