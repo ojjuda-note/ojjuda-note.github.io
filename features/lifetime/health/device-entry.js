@@ -4,7 +4,7 @@
   const tag=/^#lt-device-([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/.exec(location.hash);
   // Keep the entry to the native control panel on a reload, without persisting the ticket.
   if(!tag){
-    try{if(sessionStorage.getItem('lt-device-host')==='1')window.lifetimeDevice={onReady(){},read(){}}}catch{}
+    try{if(sessionStorage.getItem('lt-device-host')==='1')window.lifetimeDevice={onReady(){},read(){},calendar(){}}}catch{}
     return;
   }
   try{sessionStorage.setItem('lt-device-host','1')}catch{}
@@ -16,6 +16,11 @@
     read(day,offset,rev){
       if(!port||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isInteger(offset)||!Number.isInteger(rev))return;
       port.postMessage([ticket,day,offset,rev].join('|'));
+    },
+    // Phone calendars are read only after the person allows it in the native screen.
+    calendar(days,from){
+      if(!port||!Number.isInteger(days)||days<1||days>180||!/^\d{4}-\d{2}-\d{2}$/.test(from||''))return;
+      port.postMessage([ticket,'cal',from,days].join('|'));
     }
   });
   window.addEventListener('message',event=>{
