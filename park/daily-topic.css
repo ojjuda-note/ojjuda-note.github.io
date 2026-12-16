@@ -2,7 +2,25 @@
 #park-topic[hidden], #park-topic-source[hidden], #park-topic-prompt[hidden] { display: none !important; }
 #park-topic {
   width:100%; max-width:750px; margin:0 auto 6px; padding:0 14px 6px;
-  background:var(--surface); border-radius:15px;
+  position:relative; isolation:isolate; border-radius:15px;
+  background:var(--surface);
+  background:color-mix(in srgb,#5ebb87 13%,var(--surface));
+}
+/* The scenery stays behind both tap targets, even if the question wraps. */
+#park-topic::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 76'%3E%3Ccircle cx='161' cy='38' r='17' fill='%23f7d487' opacity='.58'/%3E%3Cpath fill='%23cde8d5' d='M0 76Q35 69 79 68T153 51T220 38V76'/%3E%3Cpath fill='%23b3dac9' d='M63 76Q112 56 168 63T220 47V76'/%3E%3Cpath fill='%2398c9b4' d='M119 76Q158 67 189 59T220 62V76'/%3E%3Cg fill='none' stroke='%2373ad8b' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M178 76Q184 40 221 15M181 63Q192 53 213 54'/%3E%3C/g%3E%3Cg fill='%2378b89b'%3E%3Cpath d='M188 48Q172 37 185 18Q197 34 188 48M199 33Q192 16 205 5Q212 19 199 33M202 30Q213 32 220 20V10Q207 13 202 30'/%3E%3Cpath d='M185 56Q196 35 218 39Q207 54 185 56M193 56Q210 49 219 65Q200 69 193 56'/%3E%3C/g%3E%3Cg fill='%237ab99f' opacity='.72'%3E%3Cpath d='M124 75Q120 61 106 60Q108 73 124 75M125 75Q119 59 133 51Q140 62 125 75M130 75Q138 62 151 66Q145 76 130 75'/%3E%3C/g%3E%3C/svg%3E") right bottom / 208px auto no-repeat;
+  opacity:.54;
+}
+#park-topic .topic-head span,#park-topic-write svg {color:#19674c}
+#park-topic #park-topic-source {color:#345e50}
+@media (prefers-color-scheme:dark) {
+  #park-topic::before {opacity:.26}
+  #park-topic .topic-head span,#park-topic-write svg {color:var(--accent-ink)}
+  #park-topic #park-topic-source {color:var(--ink)}
+}
+@media (forced-colors:active) {
+  #park-topic::before {display:none}
 }
 #park-topic .topic-head {
   display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px;

@@ -25,9 +25,14 @@
 #nightWeather p,.journal-grid p {line-height:1.6;margin:8px 0}
 #nightWeather .night-note,.journal-grid .night-note {font-size:13px;color:#b6c9e1}
 #nightWeather a,.journal-grid .original {color:#9edffc;text-underline-offset:3px}
-.night-overview {display:grid;gap:3px;background:linear-gradient(120deg,#1d4665,#29335b 80%);border:1px solid #3a5871;border-radius:14px;padding:14px;margin:14px 0}
+.night-overview {display:grid;grid-template-columns:1fr 76px;align-items:center;gap:2px 6px;background:#1b3853;border:1px solid #3a5871;border-radius:14px;padding:14px;margin:14px 0}
+.night-overview .weather-art {grid-column:2;grid-row:1/4;width:74px;height:74px;justify-self:end}
+.night-overview span {grid-column:1/-1;color:#d4e9ff}
+.night-overview b {color:#b0edff;font-size:16px;margin-bottom:4px}
+.hour-sky {display:flex;align-items:center;justify-content:center;gap:3px}
+.hour-sky .weather-art {flex:none;width:22px;height:22px}
 .night-overview small {font-size:14px;color:#c6edff}
-.night-overview strong {font-size:32px;font-variant-numeric:tabular-nums}
+.night-overview strong {font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
 #nightWeather .night-hint {font-weight:700;color:#9de6d8}
 #nightWeather h3 {font-size:17px;margin:18px 0 3px}
 #nightWeather table {border-collapse:collapse;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
@@ -63,6 +68,9 @@
  border:1px solid #33485f;border-radius:13px;background:#101c2c;color:#e2eefb;
  font:550 13px/1.3 system-ui;pointer-events:auto;cursor:pointer;white-space:nowrap;
 }
+#skyForecast .weather-art{flex:none;width:34px;height:34px}
+#skyForecast .sky-now{display:flex;flex-direction:column;align-items:flex-start}
+#skyForecast .sky-now span:first-child{color:#b9d5ee;font-size:11px}
 #skyForecast strong{font-size:20px;letter-spacing:-.03em;color:#a4e6ff}
 #skyForecast .sky-metric{color:#c1d5ee;font-size:12px}
 #skyForecast .sky-more{color:#a4e6ff;font-size:20px}

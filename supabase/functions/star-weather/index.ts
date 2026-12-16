@@ -43,7 +43,7 @@ type Slot = {
   time: string;
   data: {
     instant: { details: Record<string, number> };
-    next_1_hours?: { details: { precipitation_amount: number } };
+    next_1_hours?: { details: { precipitation_amount: number }; summary?: { symbol_code?: string } };
   };
 };
 
@@ -65,7 +65,10 @@ async function forecast(city: string, [lat, lon]: [number,number]) {
       cloud_area_fraction: cloud } = data.instant.details;
     const rain = data.next_1_hours?.details.precipitation_amount;
     if (![Date.parse(time), temp, wind, humidity, cloud, rain].every(Number.isFinite)) return [];
-    return [{ time, temp, wind, humidity, cloud, rain }];
+    // Optional for clients with cached forecasts. Only forward a bounded MET symbol.
+    const symbol = data.next_1_hours?.summary?.symbol_code;
+    return [{ time, temp, wind, humidity, cloud, rain,
+      symbol: typeof symbol === 'string' && /^[a-z_]{1,48}$/.test(symbol) ? symbol : undefined }];
   });
   if (!Number.isFinite(issued) || !hours.length) throw Error('missing');
   const until = Math.max(Date.now() + 1800_000, Date.parse(response.headers.get('Expires') || '') || 0);
