@@ -32,7 +32,11 @@ final class Portrait {
     }
 
     static int luminance(int rgb) {
-        return (54*Color.red(rgb)+183*Color.green(rgb)+19*Color.blue(rgb))>>8;
+        return luminance(Color.red(rgb),Color.green(rgb),Color.blue(rgb));
+    }
+
+    private static int luminance(int r,int g,int b) {
+        return (54*r+183*g+19*b)>>8;
     }
 
     // Sample cheeks inside the eye landmarks, then the background beside each temple.
@@ -324,9 +328,11 @@ final class Portrait {
                     float distance=along*along+across*across;
                     if(distance>=1)continue;
                     int c=strip[offset+i];
-                    float local=perLuma[luminance(c)]*feather(distance);
-                    if(local==0)continue;
                     int r=Color.red(c),g=Color.green(c),b=Color.blue(c);
+                    float gainAtPixel=perLuma[luminance(r,g,b)];
+                    if(gainAtPixel==0)continue;
+                    float local=gainAtPixel*feather(distance);
+                    if(local==0)continue;
                     // Apply the same gain to every channel. Do not brighten clipped colours.
                     float allowed=255f/Math.max(1,Math.max(r,Math.max(g,b)))-1;
                     float factor=1+Math.min(local,allowed);
