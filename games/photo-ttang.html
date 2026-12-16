@@ -103,7 +103,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script src="/shared/games/game-controls.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-entry.css?v=20261109-unified-multiplayer-ui2">
 <script src="/shared/games/game-entry.js?v=20261106-source-folders1" defer></script>
-<script src="/games/photo-ttang/photo-ttang-entry.js?v=20261106-source-folders1" defer></script>
+<script src="/games/photo-ttang/photo-ttang-entry.js?v=20261216-photo-login1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1">
 <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>.overlay>.panel:has(> .game-result-card){padding:0;background:transparent;border:0;box-shadow:none;width:min(430px,100%);max-width:430px}.game-result-extra .fullimg{display:block;max-height:min(34vh,calc(100dvh - 380px))!important;margin:0 auto 8px}@media(max-height:520px){.game-result-extra .fullimg{display:none}}</style>
@@ -637,10 +637,28 @@ async function renderGrid(){ if(!photoAllowed())return lockPhotoGame(); const re
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ tab=t.dataset.t; renderGrid(); });
 // ================= 오쭈다 아지트 서버 연결 (Supabase) =================
 const Comm={ sb:null, uid:null, _r:null,
-  async ready(){ if(this._r) return this._r; this._r=(async()=>{ try{ let c=null; try{ const P=window.parent; if(P&&P!==window) c=P.OjjudaPhotoTtangBridge?.client||P.ojjudaSupabase||P.supabaseClient||P.sb; }catch{} c=c||window.ojjudaSupabase;
-      const q=new URLSearchParams(location.search); if(!c&&q.get('sbUrl')&&q.get('sbKey')){ if(!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); c=window.supabase.createClient(q.get('sbUrl'),q.get('sbKey')); }
-      if(!c||!c.from) return false; this.sb=c; const {data}=await c.auth.getUser(); this.uid=data&&data.user?data.user.id:null;syncCommunityProgress(this.uid);
-      return true; }catch(e){ console.warn(e); return false; } })(); return this._r; },
+  async ready(){
+    if(this._r)return this._r;
+    // Share in-flight checks only: a late bridge or refreshed account must be retried.
+    this._r=(async()=>{try{
+      if(!photoAllowed()||mode==='closed')return false;
+      let c=null;try{const P=window.parent;if(P&&P!==window)c=P.OjjudaPhotoTtangBridge?.client||P.ojjudaSupabase||P.supabaseClient||P.sb;}catch{}
+      c=c||window.ojjudaSupabase;
+      const q=new URLSearchParams(location.search);
+      if(!c&&q.get('sbUrl')&&q.get('sbKey')){
+        if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+        c=window.supabase.createClient(q.get('sbUrl'),q.get('sbKey'));
+      }
+      if(typeof c?.from!=='function'||typeof c?.auth?.getUser!=='function')return false;
+      const {data,error}=await c.auth.getUser();
+      if(error||!data?.user?.id||data.user.is_anonymous||!photoAllowed()||mode==='closed')return false;
+      this.sb=c;this.uid=data.user.id;syncCommunityProgress(this.uid);return true;
+    }catch(e){console.warn(e);return false;}})().then(ok=>{
+      if(!ok){this.sb=null;this.uid=null;syncCommunityProgress(null);}
+      return ok;
+    }).finally(()=>{this._r=null;});
+    return this._r;
+  },
   async url(path){ const {data,error}=await this.sb.storage.from('photo-stages').createSignedUrl(path,3600); if(error) throw error; return data.signedUrl; },
   async listAll(){ const {data,error}=await this.sb.from('photo_stages').select('*').neq('status','rejected').order('created_at',{ascending:false}).limit(100); if(error) throw error; return data.filter(r=>r.owner===this.uid||r.status==='approved'); },
   async setVisibility(id,vis){ const {data,error}=await this.sb.rpc('photo_set_visibility',{p_id:id,p_vis:vis}); if(error) throw error; return data; },
