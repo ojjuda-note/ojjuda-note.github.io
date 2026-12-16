@@ -254,16 +254,31 @@ final class ReviewEdits {
     // Keep full-resolution color when it fits. With a smaller budget use the
     // usual reduced tone as a base, then add only the native local changes.
     boolean needsRegionPreview(int w,int h,long available){
-        if(!needsSaveGrid(w,h)||faces.length>2)return false;
+        return regionPlan(w,h,available)!=null;
+    }
+
+    private RegionPlan regionPlan(int w,int h,long available){
+        if(!needsSaveGrid(w,h)||faces.length>2)return null;
         long reserve=(geometry.body==null?24L:36L)*1024*1024;
-        if(available<=entry.length()*2+reserve)return false;
-        return (halfMatrix==null&&halfCurve==null&&halfNoise==0&&geometry.body==null)||!needsNativePreview(w,h,available);
+        if(available<=entry.length()*2+reserve)return null;
+        if((halfMatrix!=null||halfCurve!=null||halfNoise!=0||geometry.body!=null)
+                &&needsNativePreview(w,h,available))return null;
+        return planPatches();
+    }
+
+    private static final class RegionPlan {
+        final Rect[] patches;
+        final Portrait[] lights;
+        final Matrix scale;
+        RegionPlan(Rect[] patches,Portrait[] lights,Matrix scale){
+            this.patches=patches;this.lights=lights;this.scale=scale;
+        }
     }
 
     interface RegionSource { Bitmap read(Rect sensor); }
 
     @SuppressWarnings("deprecation")
-    private Bitmap regionPreview(Bitmap upright)throws IOException{
+    private Bitmap regionPreview(Bitmap upright,RegionPlan plan)throws IOException{
         byte[] data=jpeg(); // Fail on a replaced record even when decoding just a region.
         if(new JpegSource(data).auxiliaryImage)return null;
         BitmapRegionDecoder decoder;
@@ -275,11 +290,13 @@ final class ReviewEdits {
             if(decoder.getWidth()!=(swap?pairHeight:pairWidth)||decoder.getHeight()!=(swap?pairWidth:pairHeight))return null;
             BitmapFactory.Options options=new BitmapFactory.Options();
             options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-            return regionPreview(upright,rect->decoder.decodeRegion(rect,options));
+            return regionPreview(upright,rect->decoder.decodeRegion(rect,options),plan);
         }finally{decoder.recycle();}
     }
 
-    Bitmap regionPreview(Bitmap upright,RegionSource source){
+    // Validate the combined footprint before copying the JPEG or opening
+    // the decoder. Two individually small face crops may merge into one.
+    private RegionPlan planPatches(){
         NaturalFaceFinish.PairReplay pair=geometry.finishPair;
         Matrix scale=new Matrix();
         scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
@@ -313,13 +330,23 @@ final class ReviewEdits {
         for(Rect patch:patches)if(!patch.isEmpty()){
             if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
         }
+        return new RegionPlan(patches,lights,scale);
+    }
+
+    Bitmap regionPreview(Bitmap upright,RegionSource source){
+        RegionPlan plan=planPatches();
+        return plan==null?null:regionPreview(upright,source,plan);
+    }
+
+    private Bitmap regionPreview(Bitmap upright,RegionSource source,RegionPlan plan){
+        Rect[] patches=plan.patches;
         Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
         try{
             reduceNoise(out);
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,patches))return null;
-            for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,lights,new Matrix(scale)))return null;
+            for(Rect patch:patches)if(!patch.isEmpty()&&!paintRegion(out,source,patch,plan.lights,new Matrix(plan.scale)))return null;
             complete=true;
             return out;
         }finally{if(!complete)out.recycle();}
@@ -418,13 +445,14 @@ final class ReviewEdits {
         Runtime runtime=Runtime.getRuntime();
         long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
         int w=upright.getWidth(),h=upright.getHeight();
-        if(needsRegionPreview(w,h,available)){
-            try{
-                Bitmap result=regionPreview(upright);
+        try{
+            RegionPlan plan=regionPlan(w,h,available);
+            if(plan!=null){
+                Bitmap result=regionPreview(upright,plan);
                 if(result!=null)return result;
-            }catch(IOException invalid){throw new IllegalStateException(invalid);}
-            catch(OutOfMemoryError unavailable){available=0;}
-        }
+            }
+        }catch(IOException invalid){throw new IllegalStateException(invalid);}
+        catch(OutOfMemoryError unavailable){available=0;}
         if(needsNativePreview(w,h,available)){
             try{
                 Bitmap result=nativePreview(upright);

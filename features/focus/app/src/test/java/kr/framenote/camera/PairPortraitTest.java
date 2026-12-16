@@ -13,6 +13,32 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void reducedRegionRejectsOversizedMergedFacesBeforeDecoding()throws Exception{
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/merged-budget");
+        Bitmap raw=Bitmap.createBitmap(1283,2565,Bitmap.Config.ARGB_8888);
+        raw.eraseColor(0xffaa806b);
+        byte[] jpeg=encode(raw);
+        raw.recycle();
+        // Each padded crop fits by itself. Their shared filter area requires
+        // one combined tile that exceeds the 512 x 512 pixel budget.
+        NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(640,1280);
+        for(int i=0;i<2;i++){
+            int x=160+i*150;
+            pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x,160,x+180,340),null,
+                    ring(x+90,245,10,6),null,null,null,null,null,0,0,0);
+            pair.passes[i]=1;
+        }
+        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,
+                new ReviewGeometry(null,null,null,pair));
+        ReviewEdits edits=ReviewEdits.find(context,uri);
+        assertNotNull(edits);
+        assertFalse(edits.needsRegionPreview(640,1280,32L<<20));
+        assertFalse(edits.needsNativePreview(640,1280,32L<<20));
+        assertFalse(edits.needsRegionPreview(640,1280,Long.MAX_VALUE));
+        assertTrue(edits.needsNativePreview(640,1280,Long.MAX_VALUE));
+    }
+
     @Test public void reducedOverlapPreservesNativeEyeChangesAtOddSizes()throws Exception{
         checkLargeEyes(true);
     }
