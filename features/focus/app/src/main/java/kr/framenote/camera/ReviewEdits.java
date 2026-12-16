@@ -315,14 +315,13 @@ final class ReviewEdits {
         if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||plan.joinReads)return null;
         for(FaceTile tile:plan.tiles){
             Rect r=tile.crop;
-            // At >=2x reduction the retained reference needs at most
-            // a quarter of the tile plus boundary taps. The decoded
-            // sensor is recycled before allocating the reference. The
-            // fixed reserve covers filter strips, masks and decoder state.
-            int edge=subsampled?512:256;
-            long bytesPerPixel=subsampled?8L:16L;
+            // Both axes shrink. The retained reference therefore has
+            // no more pixels than the crop, and is allocated only after
+            // recycling the decoded sensor region. Two ARGB buffers cover
+            // either phase. Keep the fixed reserve for strips and masks.
+            int edge=subsampled?512:768;
             if(!tile.finish||r.width()>edge||r.height()>edge
-                    ||available<=fixed+bytesPerPixel*r.width()*r.height())return null;
+                    ||available<=fixed+8L*r.width()*r.height())return null;
         }
         plan.compact=true;
         return plan;

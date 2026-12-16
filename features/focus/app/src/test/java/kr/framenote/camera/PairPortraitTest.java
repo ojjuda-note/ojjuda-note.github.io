@@ -444,7 +444,7 @@ public class PairPortraitTest {
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
                 if(layout==Layout.OVERLAP||layout==Layout.SEPARATE||layout==Layout.EYES
-                        ||layout==Layout.LANDMARKS||layout==Layout.WIDE||layout==Layout.SKIN_ONLY||lit||layout==Layout.SHARED){
+                        ||layout==Layout.LANDMARKS||layout==Layout.WIDE||layout.complexionOnly()||lit||layout==Layout.SHARED){
                     assertTrue("compact "+layout,edits.needsRegionPreview(640,1280,8L<<20));
                     assertFalse(edits.needsRegionPreview(640,1280,4L<<20));
                     int[] compactReads={0};
