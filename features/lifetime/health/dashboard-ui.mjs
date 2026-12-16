@@ -1,6 +1,6 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
 import {deviceSnapshot} from './device.mjs?v=20261216-active1';
-import {mount,showExtras} from './dashboard.mjs';
+import {mount,showExtras} from './dashboard.mjs?v=20261216-clock1';
 import {motionSession} from './steps.mjs';
 import {advice} from './assistant.mjs?v=20261216-active1';
 import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,routePreview,dateInKorea,timeInKorea,summarize,lengthLabel,duration,parseGPX} from './route.mjs';
@@ -371,7 +371,7 @@ const clockHost=$('#originalClock');
 function render(){
  if(phone.enabled)setDeviceDays(x,phone.steps);
  top();
- clockHost.hidden=active!==0 && active!==5;
+ clockHost.hidden=active!==5;
  instrument.sync();
  showExtras(active);
  main.innerHTML=tools.watch()+(care?'<div id="medNow" role="status">'+care.banner()+'</div>':'')+routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();

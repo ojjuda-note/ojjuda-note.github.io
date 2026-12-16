@@ -89,9 +89,12 @@ test('Satellite retry, explanation and search do not overlap, including in lands
 
 test('Lifetime leads back to missing birthday and exposes changes without opening More',async t=>{
   const page = await screen(t,'/lifetime/');
+  assert.equal(await page.locator('#originalClock').isVisible(),false,'the clock page stays off the today tab');
+  await page.click('#nav [data-do="nav5"]');
+  assert.equal(await page.locator('#originalClock').isVisible(),true);
   await page.click('#open-conditions');
   await page.click('#condition-form button[type="submit"]');
-  await page.waitForFunction(()=>document.activeElement.id==='birth');
+  await page.waitForFunction(()=>document.getElementById('originalClock').shadowRoot?.activeElement?.id==='birth');
   await page.fill('#birth','2000-01-01');
   await page.click('#birth-form .apply');
   const change=page.getByText('생일 변경',{exact:true});
@@ -175,12 +178,13 @@ test('Star map recovery loads the module after a transient download failure',asy
 
 test('Lifetime reopens the latest saved conditions without erasing a birthday draft', async t=>{
   const page=await screen(t,'/lifetime/');
+  await page.click('#nav [data-do="nav5"]');
   await page.fill('#birth','2000-01-01');
   await page.click('#birth-form .apply');
   await page.click('#birth-settings summary');
   await page.fill('#birth','1999-01-01');
   await page.evaluate(()=>{
-    const key='life-clock-settings-v3';
+    const key='life-clock-activity-v1';
     const data=JSON.parse(localStorage.getItem(key));
     data.birth='1980-01-01';
     data.fields.basis='women';
