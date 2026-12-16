@@ -2362,6 +2362,36 @@ public class PairPortraitTest {
         }
     }
 
+    // A narrow gap drifts off the midpoint briefly. The two rows that
+    // cross the midpoint are still part of the same open channel.
+    @Test public void sleeveTraceSurvivesCrossingTheFaceMidpoint()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            calls=0;
+            clasp();
+            for(int y=35;y<60;y++){
+                int reach=y==37||y==38?131:126;
+                if(left)fill(112,y,reach,y+1);
+                else fill(256-reach,y,144,y+1);
+            }
+            int sleeve=left?130:125;
+            image.setPixel(sleeve,37,Color.RED);
+            Proportions pair=plan(crop->{
+                boolean side=calls==0;
+                int offset=side?0:102;
+                assertEquals(Color.GRAY,crop.getPixel(128-offset,32));
+                assertEquals(side==left?Color.RED:Color.BLACK,crop.getPixel(sleeve-offset,37));
+                return raised(crop);
+            });
+            assertNotNull(pair);
+            assertEquals(2,calls);
+            assertEquals(0,shift(pair,.5f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
     @Test public void shortOrInterruptedGapsMustNotEraseTheHandStrip()throws Exception{
         clasp();
         fill(98,20,158,55);

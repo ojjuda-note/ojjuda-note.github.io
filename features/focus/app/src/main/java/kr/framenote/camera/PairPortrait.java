@@ -306,7 +306,8 @@ final class PairPortrait {
                 joined=(pixels[base+split-1]>>>24)>=155&&(pixels[base+split]>>>24)>=155;
                 continue;
             }
-            if(!solidJoin(y,split)){run=0;continue;}
+            // A continuous channel can straddle the midpoint between two
+            // sloping sections. Test the entire gap, not just its center.
             int l=first,r=end;
             while(l<end&&(pixels[base+l]>>>24)>=155)l++;
             while(r>l&&(pixels[base+r-1]>>>24)>=155)r--;
