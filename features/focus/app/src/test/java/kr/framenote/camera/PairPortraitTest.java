@@ -851,6 +851,19 @@ public class PairPortraitTest {
     }
 
     private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius)throws Exception{
+        checkBodyReview(wide,tag,width,height,tone,radius,true);
+    }
+
+    @Test public void fillOnlyWithPairedBodyKeepsLightingWhenFaceFinishWasSkipped()throws Exception{
+        checkBodyReview(false,6,3024,4032,false,.098f,false);
+    }
+
+    @Test public void fillOnlyUsesThreeStripsPerFaceAndDiscardsFailedLastRead()throws Exception{
+        checkBodyReview(false,1,3024,4032,false,.126f,false);
+    }
+
+    private void checkBodyReview(boolean wide,int tag,int width,int height,boolean tone,float radius,
+                                 boolean finish)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
@@ -873,6 +886,7 @@ public class PairPortraitTest {
         for(int i=0;i<2;i++){
             int x=240+i*480;
             lights[i]=new Portrait(x/(float)w,218f/h,radius,.75f,false);
+            if(!finish)continue;
             if(wide){
                 pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-115,102,x+115,294),null,
                         ring(x-16,213,4,3),ring(x+16,213,4,3),null,null,null,null,0,0,0);
@@ -890,7 +904,7 @@ public class PairPortraitTest {
         float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
         AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
         ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,curve,lights,gains,
-                new ReviewGeometry(null,body,null,pair),tone?.5f:0);
+                new ReviewGeometry(null,body,null,finish?pair:null),tone?.5f:0);
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertTrue(edits.needsNativePreview(w,h,Long.MAX_VALUE));
         assertFalse(edits.needsRegionPreview(w,h,Long.MAX_VALUE));
@@ -905,7 +919,8 @@ public class PairPortraitTest {
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        if(radius>.09f)assertTrue("bounded face strips",reads[0]>10&&reads[0]<=14);
+        if(!finish)assertEquals(radius>.12f?14:12,reads[0]);
+        else if(radius>.09f)assertTrue("bounded face strips",reads[0]>10&&reads[0]<=14);
         else assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
         if(tag==1){
             int failAt=radius>.09f?reads[0]:2;
@@ -965,7 +980,14 @@ public class PairPortraitTest {
                 }
             }
             for(int count:counts)assertTrue(Arrays.toString(counts),count>0);
-            if(wide){
+            if(!finish){
+                // The original fill extent is still protected before any strip is decoded.
+                lights[0]=new Portrait(.25f,.32f,radius,.75f,false);
+                ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,new ReviewGeometry(null,body,null));
+                ReviewEdits conflict=ReviewEdits.find(context,uri);
+                assertTrue(conflict.needsRegionPreview(w,h,48L<<20));
+                assertNull(conflict.regionPreview(original,r->{fail("lighting intersects torso");return null;}));
+            }else if(wide){
                 // Eyes remain clear, but the original face now crosses the active torso.
                 pair.faces[0].bounds.bottom=465;
                 ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));

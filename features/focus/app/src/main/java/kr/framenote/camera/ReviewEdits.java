@@ -291,7 +291,21 @@ final class ReviewEdits {
                 tiles.add(new FaceTile(patch,patch.top,patch.bottom,true));
                 return true;
             }
-            if(core==null||!core.intersect(patch)||rows<core.height()+6)return false;
+            if(core==null)return false;
+            if(core.isEmpty()){
+                // Lighting without a face pass needs no central filter tile.
+                // Balance the strips so the last one is never a sliver.
+                int step=rows-6;
+                if(step<=0||patch.height()>3*step)return false;
+                int count=(patch.height()+step-1)/step;
+                for(int i=0;i<count;i++){
+                    int from=patch.top+i*patch.height()/count;
+                    int to=patch.top+(i+1)*patch.height()/count;
+                    tiles.add(new FaceTile(patch,from,to,false));
+                }
+                return true;
+            }
+            if(!core.intersect(patch)||rows<core.height()+6)return false;
             int top=Math.max(patch.top,core.centerY()-rows/2+3);
             int bottom=Math.min(patch.bottom,top+rows-6);
             if(top-patch.top+3>rows||patch.bottom-bottom+3>rows)return false;
@@ -408,8 +422,9 @@ final class ReviewEdits {
         }
         RegionPlan plan=new RegionPlan(protectedRegions,lights,scale);
         for(int i=0;i<patches.length;i++)if(!patches[i].isEmpty()){
+            boolean canSplit=!shared&&(pair==null||!cores[i].isEmpty());
             if(!patches[i].intersect(0,0,pairWidth,pairHeight)
-                    ||!plan.add(patches[i],shared?null:cores[i]))return null;
+                    ||!plan.add(patches[i],canSplit?cores[i]:null))return null;
         }
         if(protectedRegions!=null)System.arraycopy(patches,0,protectedRegions,2,2);
         return plan;
