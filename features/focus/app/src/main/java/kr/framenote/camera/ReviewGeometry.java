@@ -88,11 +88,20 @@ final class ReviewGeometry {
     }
     // Preview never needs a second transform back to the sensor grid.
     Bitmap previewNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains){
+        return previewNative(base,degrees,reflect,faces,gains,false);
+    }
+
+    Bitmap previewNative(Bitmap base,int degrees,boolean reflect,Portrait[] faces,float[] gains,
+                         boolean releaseSensor){
         Bitmap[] review=new Bitmap[1];
+        boolean opaque=!base.hasAlpha();
         renderNative(base,degrees,reflect,display->{
+            // Only a private decode may be released. The callback returns
+            // false, so renderNative will never draw back onto this sensor.
+            if(releaseSensor&&display!=base)base.recycle();
             finish(display,faces,gains,0,0,sensorOrigin(degrees,reflect,display.getWidth(),display.getHeight()));
             // As in the JPEG path, sample the opaque camera pixels in display order.
-            if(display!=base&&!base.hasAlpha())display.setHasAlpha(false);
+            if(display!=base&&opaque)display.setHasAlpha(false);
             review[0]=Photo.reviewBitmap(display,0,false);
             return false;
         });

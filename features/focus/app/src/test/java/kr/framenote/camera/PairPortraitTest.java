@@ -140,6 +140,14 @@ public class PairPortraitTest {
     }
 
     @Test public void limitedUprightSkinKeepsTheSavedGuideOrigin()throws Exception{
+        checkSkinOrigin(1);
+    }
+
+    @Test public void limitedRotatedSkinKeepsTheSavedGuideOrigin()throws Exception{
+        for(int tag=2;tag<=8;tag++)checkSkinOrigin(tag);
+    }
+
+    private void checkSkinOrigin(int tag)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/skin-origin");
         Bitmap raw=Bitmap.createBitmap(1080,1680,Bitmap.Config.ARGB_8888);
@@ -151,7 +159,11 @@ public class PairPortraitTest {
                 row[x]=0xff98664c+0x010101*(rng.nextInt(32)+((x/5+y/6)%2)*16);
             raw.setPixels(row,0,row.length,0,y,row.length,1);
         }
-        byte[] jpeg=encode(raw);
+        Bitmap sensor=Bitmap.createBitmap(tag<5?1080:1680,tag<5?1680:1080,Bitmap.Config.ARGB_8888);
+        Matrix toSensor=ReviewGeometry.toSensor(Photo.rotationDegrees(tag),Photo.isReflected(tag),1080,1680);
+        new Canvas(sensor).drawBitmap(raw,toSensor,null);
+        byte[] jpeg=encode(sensor);
+        sensor.recycle();
         raw.recycle();
         NaturalFaceFinish.PairReplay pair=new NaturalFaceFinish.PairReplay(823,1280);
         for(int i=0;i<2;i++){
@@ -160,18 +172,19 @@ public class PairPortraitTest {
                     null,null,null,null,null,new PointF(x-18.7f,310.4f),new PointF(x+18.7f,310.4f),0,0,0);
             pair.passes[i]=2;
         }
-        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,new ReviewGeometry(null,null,null,pair));
+        ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,new ReviewGeometry(null,null,null,pair));
         ReviewEdits edit=ReviewEdits.find(context,uri);
         Bitmap before=edit.preview();
         NativePhoto.Edited saved=edit.halfCopy(jpeg,new JpegSource(jpeg));
-        assertTrue(edit.canPaintInPlace(823,1280,32L<<20));
-        assertFalse(edit.canPaintInPlace(823,1280,24L<<20));
-        assertFalse(edit.canPaintInPlace(820,1280,32L<<20));
-        Bitmap shown=edit.sourcePreview(before,32L<<20);
+        long budget=32L<<20;
+        assertFalse(edit.canPreviewSkinDirectly(823,1280,24L<<20));
+        assertFalse(edit.canPreviewSkinDirectly(820,1280,32L<<20));
+        Bitmap shown=edit.sourcePreview(before,budget);
         try{
             assertNotNull(shown);
             assertFalse(before.sameAs(saved.review));
-            assertTrue(shown.sameAs(saved.review));
+            assertTrue("EXIF "+tag,shown.sameAs(saved.review));
+            assertTrue(edit.canPreviewSkinDirectly(823,1280,budget));
             assertNull(edit.sourcePreview(before,8L<<20));
         }finally{
             if(shown!=null)shown.recycle();
@@ -277,7 +290,7 @@ public class PairPortraitTest {
             }
             ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,geometry);
             ReviewEdits edits=ReviewEdits.find(context,uri);
-            if(resized)assertEquals(tag==1,edits.canPaintInPlace(640,1280,32L<<20));
+            if(resized)assertTrue(edits.canPreviewSkinDirectly(640,1280,32L<<20));
             Bitmap original=edits.preview(),preview=edits.previewHalf(original);
             NativePhoto.Edited saved=edits.halfCopy(jpeg,new JpegSource(jpeg));
             int[] reads={0};

@@ -640,15 +640,16 @@ final class ReviewEdits {
     }
 
     // A translated tile can shift bilinear complexion taps even with a
-    // working region decoder. A small upright JPEG needs only one mutable
-    // source plus the review output. Keep the region workspace reserve.
-    boolean canPaintInPlace(int w,int h,long available){
+    // working region decoder. A rotated JPEG temporarily needs two full
+    // bitmaps. Release the sensor before filtering and scaling the display.
+    boolean canPreviewSkinDirectly(int w,int h,long available){
         long pixels=(long)pairWidth*pairHeight;
-        return direction==1&&geometry!=null&&geometry.body==null&&geometry.finishPair!=null
+        long peak=pixels*4+Math.max(direction==1?0L:pixels*4,4L*w*h);
+        return geometry!=null&&geometry.body==null&&geometry.finishPair!=null
                 &&geometry.finishPair.hasSkin()&&halfMatrix==null&&halfCurve==null&&halfNoise==0
                 &&Math.max(pairWidth,pairHeight)<2*Photo.REVIEW_EDGE&&pixels<=4_000_000L
                 &&needsSaveGrid(w,h)&&available>entry.length()*2
-                    +Math.max(24L<<20,pixels*4+4L*w*h+(14L<<20));
+                    +Math.max(24L<<20,peak+(14L<<20));
     }
 
     // Some decoders reject a valid JPEG subset or return transparent
@@ -672,9 +673,10 @@ final class ReviewEdits {
                     ||sensor.getColorSpace()==null||!sensor.getColorSpace().isSrgb()
                     ||android.os.Build.VERSION.SDK_INT>=34&&sensor.hasGainmap())return null;
             if(direct&&sensor.isMutable())
-                return geometry.previewNative(sensor,0,false,Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains);
+                return geometry.previewNative(sensor,Photo.rotationDegrees(direction),Photo.isReflected(direction),
+                        Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains,true);
             return regionPreview(upright,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()),plan);
-        }finally{sensor.recycle();}
+        }finally{if(!sensor.isRecycled())sensor.recycle();}
     }
 
     Bitmap sourcePreview(Bitmap upright,long available)throws IOException{
@@ -687,7 +689,7 @@ final class ReviewEdits {
         byte[] data=jpeg();
         if((plan!=null||geometry.finishPair==null)&&new JpegSource(data).auxiliaryImage)return null;
         if(plan!=null){
-            if(canPaintInPlace(w,h,available))return sensorPreview(upright,plan,data,available,true);
+            if(canPreviewSkinDirectly(w,h,available))return sensorPreview(upright,plan,data,available,true);
             Bitmap result=regionPreview(upright,plan,data);
             if(result!=null)return result;
             if(!full)return sensorPreview(upright,plan,data,available,false);
