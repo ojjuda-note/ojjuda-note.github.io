@@ -733,7 +733,8 @@ export async function showMap(params,signal){
  mapActive=true;
  resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
- if($('weatherOpen'))$('weatherOpen').onclick=async()=>{
+ const weatherButton=$('weatherOpen');
+ if(weatherButton)weatherButton.onclick=async()=>{
   const dialog=$('nightWeather'),content=$('nightContent');
   content.textContent='날씨를 준비하고 있어요.';
   dialog.showModal();
@@ -745,6 +746,10 @@ export async function showMap(params,signal){
    content.textContent='날씨 화면을 열 수 없어요. 연결을 확인하고 페이지를 새로고침해 주세요.';
   }
  };
+ if(weatherButton){
+  weatherButton.removeAttribute('aria-busy');
+  weatherButton.disabled=false;
+ }
  $('locate').onclick=bindLocationButton({signal,button:$('locate'),change:applyPlace,busy:setLocationBusy,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();

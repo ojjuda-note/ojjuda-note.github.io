@@ -1,3 +1,4 @@
+#kinds button:disabled{opacity:.6;cursor:progress}
 #outing-recent{--tone:#a0460f;--gap:clamp(6px,2vw,14px);margin:6px var(--gutter) 0;min-width:0;flex:none}
 #outing-recent[data-group=event]{--tone:#6a38ad}
 #outing-recent[data-group=date]{--tone:#ac2859}

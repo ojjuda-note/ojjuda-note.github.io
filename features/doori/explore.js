@@ -368,6 +368,7 @@
   $('when').min=discovery.today();
   for(const button of $('kinds').children){
     button.onclick=()=>{kind=button.dataset.kind;filters();};
+    button.disabled=false;
   }
   $('area').onclick=()=>{bounds=map.getBounds();render();};
   $('reset').onclick=reset;$('refresh').onclick=load;

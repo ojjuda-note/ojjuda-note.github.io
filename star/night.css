@@ -1,3 +1,4 @@
+.explore-nav #weatherOpen:disabled {opacity:.6;cursor:progress}
 .explore-nav #weatherOpen {color:#a5e8f5;background:#16425175}
 .star-styles label span i {font-style:normal}
 .star-styles label span b {display:none}
