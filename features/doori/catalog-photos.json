@@ -627,6 +627,15 @@
     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
   },
   "events": {
+    "chuncheon-legoland-christmas-2026": {"name":"CHRISTMAS AT LEGOLAND®","location":"레고랜드 코리아 리조트","album":"2815362","venueOnly":true},
+    "gwangju-bitgoeul-winter-sing-20261219": {"name":"2026 빛고을 겨울축제 · 함께 노래하자!","location":"빛고을시민문화관 야외 광장","album":"1745001","venueOnly":true},
+    "jeju-weihnachten-christmas-market-202627": {"name":"바이나흐튼 크리스마스마켓","location":"바이나흐튼 크리스마스박물관 앞 광장","album":"2751836","venueOnly":true},
+    "pohang-homigot-sunrise-29-2027": {"name":"제29회 호미곶한민족해맞이축전","location":"호미곶 해맞이광장","album":"127131","venueOnly":true},
+    "seoul-lotteworld-cookie-run-sweet-winter-202627": {"name":"쿠키런 X 롯데월드: 스위트 윈터 어드벤처","location":"롯데월드 어드벤처","album":"126498","venueOnly":true},
+    "seoul-seokchon-lake-luminarie-202627": {"name":"석촌호수 루미나리에 · 2026 호수의 가을과 겨울, 그리고 루미나리에","location":"석촌호수 동·서호","album":"754052","venueOnly":true},
+    "yongin-everland-chiikawa-holiday-wish-202627": {"name":"에버랜드 X 먼작귀 홀리데이 위시","location":"에버랜드","album":"127797","venueOnly":true},
+    "yongin-everland-christmas-wish-2026": {"name":"에버랜드 크리스마스 위시","location":"에버랜드","album":"127797","venueOnly":true},
+    "yongin-korean-folk-village-winter-202627": {"name":"한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대","location":"한국민속촌","album":"125578","venueOnly":true},
     "yeongju-rowa-time-travel-festa-2026": {"name":"영주로와 시간여행 페스타","location":"영주로 분수대 일원 및 자율상권구역","album":"4258191"},
     "jinju-hamohamo-history-park-20261218": {"name":"문화가 있는 날 하모하모 페스타 · 진주대첩 역사공원","location":"진주대첩 역사공원","album":"3544009","venueOnly":true},
     "busan-haeundae-polar-bear-festival-2027": {"name":"제40회 해운대 북극곰축제","location":"해운대해수욕장","album":"126081","venueOnly":true},
@@ -747,6 +756,14 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "125578": [{"file":"70/3563970_image2_1.jpg","title":"용인_한국민속촌 (1)","type":1,"preview":true},{"file":"71/3563971_image2_1.jpg","title":"용인_한국민속촌 (2)","type":1,"preview":true}],
+    "126498": [{"file":"87/3304287_image2_1.jpg","title":"롯데월드 어드벤처 (5)","type":3,"preview":true},{"file":"88/3304288_image2_1.jpg","title":"롯데월드 어드벤처 (6)","type":3,"preview":true}],
+    "127131": [{"file":"51/4056751_image2_1.jpg","title":"포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true},{"file":"52/4056752_image2_1.jpg","title":"포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그","type":3,"preview":true}],
+    "127797": [{"file":"28/3095328_image2_1.jpg","title":"에버랜드_1","type":1,"preview":true},{"file":"44/3095444_image2_1.jpg","title":"에버랜드_6","type":1,"preview":true}],
+    "1745001": [{"file":"06/3366706_image2_1.jpg","title":"빛고을시민문화관 외관과 입구 · 행사장 참고","type":3,"preview":true},{"file":"07/3366707_image2_1.jpg","title":"빛고을시민문화관 실내 로비 · 행사장 참고","type":3,"preview":true}],
+    "2751836": [{"file":"83/3548183_image2_1.jpg","title":"바이나흐튼 크리스마스박물관의 트리와 전시 공간 · 행사장 참고","type":1,"preview":true},{"file":"85/3548185_image2_1.jpg","title":"바이나흐튼 크리스마스박물관의 실내 전경 · 행사장 참고","type":1,"preview":true}],
+    "2815362": [{"file":"33/3057033_image2_1.jpg","title":"레고랜드 코리아 리조트_9","type":3,"preview":true},{"file":"39/3057039_image2_1.jpg","title":"레고랜드 코리아 리조트_6","type":3,"preview":true}],
+    "754052": [{"file":"71/3500871_image2_1.jpg","title":"서울_송파나루공원(석촌호수) (1)","type":1,"preview":true},{"file":"72/3500872_image2_1.jpg","title":"서울_송파나루공원(석촌호수) (2)","type":1,"preview":false}],
     "134557": [{"file":"86/1892886_image2_1.jpg","title":"경남_창녕_도리원01","type":3,"preview":true},{"file":"88/1892888_image2_1.jpg","title":"경남_창녕_도리원03","type":3,"preview":true},{"file":"90/1892890_image2_1.jpg","title":"경남_창녕_도리원05","type":3,"preview":true},{"file":"91/1892891_image2_1.jpg","title":"경남_창녕_도리원06","type":3,"preview":true}],
     "2842102": [{"file":"92/2842092_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_음식_01","type":3,"preview":true},{"file":"93/2842093_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_음식_02","type":3,"preview":true},{"file":"90/2842090_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_실내_01","type":3,"preview":true},{"file":"91/2842091_image2_1.JPG","title":"경상남도_창녕군_물망초횟집_실내_03","type":3,"preview":true}],
     "2842124": [{"file":"78/4163278_image2_1.jpg","title":"창녕_오시우연 (1).jpg","type":3,"preview":true},{"file":"80/4163280_image2_1.jpg","title":"창녕_오시우연 (3).jpg","type":3,"preview":true},{"file":"81/4163281_image2_1.jpg","title":"창녕_오시우연 (4).jpg","type":3,"preview":true},{"file":"82/4163282_image2_1.jpg","title":"창녕_오시우연 (5).jpg","type":3,"preview":true},{"file":"83/4163283_image2_1.jpg","title":"창녕_오시우연 (6).jpg","type":3,"preview":true}],
