@@ -80,7 +80,8 @@ public class PairPortraitTest {
         assertFalse(area.contains(250,120));
     }
 
-    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, BROAD_SHARED, WIDE_FULL, TALL, EDGE, JOINED, SKIN_ONLY;
+    private enum Layout { OVERLAP, SEPARATE, EYES, LIT, LANDMARKS, COMPLETE, WIDE, SHARED, BROAD_SHARED, WIDE_FULL, TALL, EDGE, JOINED, SKIN_ONLY, SKIN_OVERLAP;
+        boolean complexionOnly(){return this==SKIN_ONLY||this==SKIN_OVERLAP;}
         boolean fullFace(){return this==JOINED||this==COMPLETE||this==WIDE_FULL||this==TALL||this==EDGE;}
         boolean wide(){return this==WIDE||this==WIDE_FULL||this==TALL||this==EDGE;}
     }
@@ -142,6 +143,10 @@ public class PairPortraitTest {
         checkLargeEyes(Layout.SKIN_ONLY);
     }
 
+    @Test public void overlappingCheeksProtectJpegBlocksEvenBeforeSubsampling()throws Exception{
+        checkLargeEyes(Layout.SKIN_OVERLAP);
+    }
+
     @Test public void joinedComplexionsKeepBothContoursAndProtectSharedJpegBlocks()throws Exception{
         checkLargeEyes(Layout.JOINED);
     }
@@ -158,8 +163,8 @@ public class PairPortraitTest {
         boolean complete=layout.fullFace();
         boolean landmarks=complete||layout==Layout.LANDMARKS||layout==Layout.WIDE;
         int x=layout==Layout.EDGE?(left?96:544):(layout==Layout.WIDE_FULL||layout==Layout.TALL)?(left?190:460):(left?210:440);
-        if(layout==Layout.JOINED)x=left?245:395;
-        if(layout==Layout.SKIN_ONLY)return new NaturalFaceFinish.Features(
+        if(layout==Layout.JOINED||layout==Layout.SKIN_OVERLAP)x=left?245:395;
+        if(layout.complexionOnly())return new NaturalFaceFinish.Features(
                 new RectF(x-90,130,x+90,310),null,null,null,null,null,
                 new PointF(x-36,235),null,0,0,0);
         int center=complete?x:(left?250:400);
@@ -181,7 +186,8 @@ public class PairPortraitTest {
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/large-pair");
         for(int tag=1;tag<=8;tag++){
-            int width=1283,height=2565;
+            int width=layout==Layout.SKIN_OVERLAP?961:1283;
+            int height=layout==Layout.SKIN_OVERLAP?1922:2565;
             Bitmap raw=Bitmap.createBitmap(tag<5?width:height,tag<5?height:width,Bitmap.Config.ARGB_8888);
             Canvas canvas=new Canvas(raw);
             Paint paint=new Paint();
@@ -189,7 +195,7 @@ public class PairPortraitTest {
             paint.setColor(0xff875d48);
             int band=layout.wide()?8:large?5:3;
             // A uniform cheek needs a complexion lift but no detail filter.
-            for(int y=0;layout!=Layout.SKIN_ONLY&&y<height;y+=2*band){
+            for(int y=0;!layout.complexionOnly()&&y<height;y+=2*band){
                 if(tag<5)canvas.drawRect(0,y,width,y+band,paint);
                 else canvas.drawRect(y,0,y+band,width,paint);
             }
@@ -208,7 +214,7 @@ public class PairPortraitTest {
             Bitmap full=source.copy(Bitmap.Config.ARGB_8888,true);
             try{
                 assertTrue(plan.applyTo(full,degrees,mirror));
-                int bits=layout==Layout.SKIN_ONLY?2:layout.fullFace()?3:1;
+                int bits=layout.complexionOnly()?2:layout.fullFace()?3:1;
                 assertArrayEquals(new int[]{bits,bits},plan.pairReplay.passes);
             }finally{full.recycle();}
             Portrait[] lights=lit?new Portrait[]{
@@ -257,7 +263,7 @@ public class PairPortraitTest {
                 assertTrue("both faces "+tag,a>0&&b>0);
                 if(layout==Layout.LANDMARKS||layout==Layout.WIDE)assertArrayEquals(new int[]{7,7},features);
                 assertNotNull(patch);
-                assertEquals(overlap?1:layout==Layout.TALL?4:2,reads[0]);
+                assertEquals(overlap||layout==Layout.SKIN_OVERLAP?1:layout==Layout.TALL?4:2,reads[0]);
                 if(layout==Layout.TALL){
                     assertFalse(edits.needsRegionPreview(640,1280,27L<<20));
                     int[] count={0};

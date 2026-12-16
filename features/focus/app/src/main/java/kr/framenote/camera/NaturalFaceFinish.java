@@ -299,8 +299,10 @@ final class NaturalFaceFinish {
             // Subsampling changes cheek reference samples and rounding even
             // when the only edit recorded on either face is complexion.
             int applied=passes[0]|passes[1];
-            if(subsampled&&(applied&(DETAIL|SKIN))!=0)return true;
-            if((applied&DETAIL)!=0&&RectF.intersects(faces[0].bounds,faces[1].bounds))return true;
+            // Both passes also use the original JPEG block boundaries to
+            // exclude shared pixels, even for a resize below 2:1.
+            if((applied&(DETAIL|SKIN))!=0&&(subsampled
+                    ||RectF.intersects(faces[0].bounds,faces[1].bounds)))return true;
             for(int i=0;i<2;i++)if((passes[i]&DETAIL)!=0){
                 RectF box=faces[i].bounds;
                 if(box.width()*w/width<24||box.height()*h/height<24)return true;
