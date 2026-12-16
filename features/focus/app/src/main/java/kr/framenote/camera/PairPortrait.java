@@ -608,6 +608,14 @@ final class PairPortrait {
         return Math.min(clasp.bottom,(int)Math.ceil(row*(double)image.getHeight()/h));
     }
 
+    // A tighter crop or restored context must not expose a sleeve that
+    // was hidden on the first pass. Both limits use full image coordinates.
+    private int retryMaskStart(Guide.Pose pose,RectF box,Clasp clasp){
+        if(clasp==null)return 0;
+        int shoulderRow=(int)Math.ceil(shoulders(pose,box)*image.getHeight());
+        return Math.min(shoulderRow,partnerStart(box,clasp));
+    }
+
     private Guide.Pose measure(RectF box,int start,int end,Clasp clasp,boolean strict)throws Exception{
         // A retry can mix original and remeasured joints. Validate the
         // final arm paths before spending an inference on the partner.
@@ -757,10 +765,10 @@ final class PairPortrait {
         int small=Math.max(clasp.top+Math.round(.75f*available),
                 (int)Math.ceil((lowest+.50f*span)*image.getHeight()));
         if(end-start>small-clasp.top||large-small<.05f*available)return null;
-        int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
+        int maskFrom=retryMaskStart(p,box,clasp);
         Guide.Pose first=null;
         for(int bottom:new int[]{large,small}){
-            Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
+            Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom);
             if(check==null)return null;
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.
@@ -905,8 +913,8 @@ final class PairPortrait {
             }
         }
         if(lowest+.25f*span>=bottom/(float)image.getHeight())return null;
-        int shoulderRow=(int)Math.ceil(shoulders(p,box)*image.getHeight());
-        Guide.Pose check=readPose(start,end,bottom,clasp,shoulderRow);
+        int maskFrom=retryMaskStart(p,box,clasp);
+        Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom);
         return check!=null&&consistentCrop(p,check,box,start,end,bottom,span,aspect,clasp,narrow)?check:null;
     }
 

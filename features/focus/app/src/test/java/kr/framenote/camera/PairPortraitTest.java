@@ -2963,6 +2963,35 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void retryCannotReintroducePartnerSleeveBetweenClaspAndShoulder()throws Exception{
+        clasp();
+        image.setPixel(148,46,Color.RED);
+        image.setPixel(108,46,Color.BLUE);
+        for(boolean left:new boolean[]{true,false}){
+            calls=faceRetries=0;
+            Proportions edit=plan(crop->{
+                boolean retry=crop.getHeight()!=256;
+                boolean side=retry?left:++calls==1;
+                int offset=side?0:102;
+                float[][] p=raised(crop,side);
+                assertEquals(side?Color.BLUE:Color.RED,crop.getPixel((side?108:148)-offset,46));
+                assertEquals(Color.GRAY,crop.getPixel((side?130:126)-offset,32));
+                if(!retry&&side==left)p[0][2]=.38f;
+                if(retry){
+                    faceRetries++;
+                    if(crop.getPixel((side?148:108)-offset,46)!=Color.BLACK)
+                        p[side?8:7][1]=((side?134:122)-offset)/154f;
+                    for(float[] point:p)point[0]*=256f/crop.getHeight();
+                }
+                return p;
+            });
+            assertNotNull(edit);
+            assertEquals(1,faceRetries);
+            assertEquals(0,shift(edit,.50f,.12f),0);
+            assertTrue(shift(edit,.28f,.43f)>0&&shift(edit,.78f,.43f)>0);
+        }
+    }
+
     @Test public void overheadRetryHidesPartnerBelowShouldersButKeepsClaspOnBothSides()throws Exception{
         clasp();
         image.setPixel(140,104,Color.RED);
@@ -3141,7 +3170,8 @@ public class PairPortraitTest {
             }else{
                 faceRetries++;
                 if(crop.getHeight()==256){
-                    assertEquals(Color.GRAY,crop.getPixel(left?145:8,95));
+                    assertEquals(Color.GRAY,crop.getPixel(left?145:8,68));
+                    assertEquals(Color.BLACK,crop.getPixel(left?145:8,95));
                     assertEquals(Color.BLACK,crop.getPixel(left?145:8,130));
                 }else if(fault==0){
                     // A tighter crop still loses the wrist.
@@ -3198,7 +3228,7 @@ public class PairPortraitTest {
         }
     }
 
-    @Test public void paddedRetryMasksPartnerFromOriginalShoulderRowAndRejectsWrongFace()throws Exception{
+    @Test public void paddedRetryMasksPartnerFromOriginalClaspEdgeAndRejectsWrongFace()throws Exception{
         paddedClasp();
         for(boolean wrong:new boolean[]{false,true}){
             calls=0;
@@ -3208,7 +3238,8 @@ public class PairPortraitTest {
                 float[][] p=paddedPose(crop,step!=4,44);
                 if(step==1)p[7][2]=p[9][2]=.1f;
                 if(step==2||step==3){
-                    assertEquals(Color.GRAY,crop.getPixel(144,60));
+                    assertEquals(Color.GRAY,crop.getPixel(144,24));
+                    assertEquals(Color.BLACK,crop.getPixel(144,60));
                     assertEquals(Color.BLACK,crop.getPixel(144,80));
                 }
                 if(wrong&&step==3)p[0][1]=.85f;
