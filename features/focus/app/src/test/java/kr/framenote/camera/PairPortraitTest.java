@@ -792,6 +792,18 @@ public class PairPortraitTest {
         assertFalse(new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,10).fits());
     }
 
+    @Test public void jointReviewRejectsExcessTotalAreaEvenWhenTwelveReadsFit(){
+        // Eleven bounded reads suffice, but their combined area exceeds nine tiles.
+        Rect frame=new Rect(0,0,2500,1000);
+        int cols=100,rows=25;
+        float[] vertices=new float[2*(cols+1)*(rows+1)];
+        for(int j=0,k=0;j<=rows;j++)for(int i=0;i<=cols;i++){
+            vertices[k++]=25*i+(i>0&&i<cols&&j>0&&j<rows?.5f:0);
+            vertices[k++]=40*j;
+        }
+        assertFalse(new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,5).fits());
+    }
+
     @Test public void jointReviewOversizedEyeRegionsKeepBothBodiesAndGuardFullFaces()throws Exception{
         checkBodyReview(true,1);
     }
@@ -802,6 +814,10 @@ public class PairPortraitTest {
 
     @Test public void jointReviewOddBandsMatchBothTorsoEditsAtFractionalScale()throws Exception{
         checkBodyReview(true,6,1921,2561);
+    }
+
+    @Test public void jointReviewFourteenMegapixelPairSkipsFixedBackground()throws Exception{
+        checkBodyReview(true,7,3264,4352);
     }
 
     @Test public void jointReviewTallBodiesUseNativeCellsAtOddHeight()throws Exception{
@@ -925,13 +941,18 @@ public class PairPortraitTest {
         Bitmap original=edits.preview(),control=Photo.reviewBitmap(sensor,Photo.rotationDegrees(tag),Photo.isReflected(tag));
         Bitmap preview=edits.previewHalf(original);
         int[] reads={0};
+        int[] pixels={0};
         Bitmap partial=edits.regionPreview(original,r->{
             assertTrue((long)r.width()*r.height()<=512*512);
+            pixels[0]+=r.width()*r.height();
             reads[0]++;
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        if(!finish)assertEquals(radius>.12f?14:12,reads[0]);
+        if(width==3264){
+            assertTrue("native torso reads",reads[0]>10&&reads[0]<=14);
+            assertTrue("skip fixed background",pixels[0]<2500000);
+        }else if(!finish)assertEquals(radius>.12f?14:12,reads[0]);
         else if(radius>.09f)assertTrue("bounded face strips",reads[0]>10&&reads[0]<=14);
         else assertTrue("body and face bands",reads[0]>2&&reads[0]<=(width>1921?10:6));
         if(tag==1){

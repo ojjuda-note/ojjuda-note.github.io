@@ -200,7 +200,8 @@ final class DetailMeshSampler {
     static final class PairBands {
         private final Rect area;
         private final int cols,rows;
-        private final Rect[] bands=new Rect[8],crops=new Rect[bands.length];
+        private static final int MAX_PIXELS=512*512;
+        private final Rect[] bands=new Rect[12],crops=new Rect[bands.length];
         private final boolean complete;
         private final float[] vertices;
 
@@ -231,7 +232,18 @@ final class DetailMeshSampler {
                             area.top+(int)Math.ceil(bottom*dy)+margin);
                 }
             }
+            if(pack(columns,active,8,active.height()/3))return true;
+            // A narrow movement beside each torso can waste much of a decode
+            // on a fixed gap. Retry before reading any pixels. Allow more small
+            // crops, but no more than nine tiles worth of input in total.
+            java.util.Arrays.fill(bands,null);
+            java.util.Arrays.fill(crops,null);
+            return pack(columns,active,bands.length,active.height()/12);
+        }
+
+        private boolean pack(Rect[] columns,Rect active,int limit,int gap){
             int count=0,start=active.left;
+            long remaining=9L*MAX_PIXELS;
             while(true){
                 Rect crop=new Rect(),candidate=new Rect();
                 int end=active.right;
@@ -240,15 +252,16 @@ final class DetailMeshSampler {
                     candidate.set(crop);
                     candidate.union(column);
                     if(!candidate.intersect(active))return false;
-                    if((long)candidate.width()*candidate.height()>512*512
-                            ||!crop.isEmpty()&&column.left-crop.right>active.height()/3){
+                    if((long)candidate.width()*candidate.height()>MAX_PIXELS
+                            ||!crop.isEmpty()&&column.left-crop.right>gap){
                         end=column.left;
                         break;
                     }
                     crop.set(candidate);
                 }
                 if(crop.isEmpty())return end==active.right&&count>0;
-                if(count==bands.length||end<=start)return false;
+                remaining-=(long)crop.width()*crop.height();
+                if(count==limit||end<=start||remaining<0)return false;
                 // A cell touching the cut must be rendered in both tiles,
                 // but transfer each output sample only once, by its first tap.
                 bands[count]=new Rect(Math.max(start,crop.left),crop.top,Math.min(end,crop.right),crop.bottom);
