@@ -191,6 +191,7 @@ let appReady=false;
 const phone=deviceSnapshot(window.lifetimeDevice,()=>{
  if(!appReady)return;
  render();
+ if(modal.open&&modal.querySelector('.switchRow'))settings();
  if(modal.open&&routeDate&&modal.querySelector('.routeBody')){
   const all=routeList(routeDate);
   if(mapObject&&all.length){mapObject.update(all);$('#trackReadings').innerHTML=routeStats(all)}

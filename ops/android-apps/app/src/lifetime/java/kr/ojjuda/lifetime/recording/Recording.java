@@ -113,11 +113,12 @@ abstract class Recording extends Service {
     }
     void finish(String reason) {
         if(!reason.isEmpty())issue=reason;
-        running=false;setActive(false);stopSelf();
+        running=false;setActive(false);PathService.revision++;stopSelf();
     }
     @Override public void onDestroy(){
         running=false;
         setActive(false);
+        PathService.revision++;
         try{stopReading();}catch(RuntimeException ignored){}
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
