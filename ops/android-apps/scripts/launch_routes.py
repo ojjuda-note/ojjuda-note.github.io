@@ -61,15 +61,15 @@ NEW_APPS = {
     "lifetime": {
         "name": "오쭈다 수명시계",
         "short_name": "수명시계",
-        "description": "내 인생을 하루로 보면 지금은 몇 시일까요? 생일과 생활 조건으로 남은 시간을 가늠해 보는 수명시계입니다.",
+        "description": "내 생의 24시간과 오늘의 걸음, 수면, 생리 주기, 병원 일정, 하루 이동 경로를 한곳에서 확인하세요.",
         "colors": {
-            "backgroundColor": "#fff2f5f4",
-            "colorPrimary": "#ff24665e",
-            "colorPrimaryDark": "#ff183b40",
-            "navigationColor": "#fff2f5f4",
-            "navigationColorDark": "#ff183b40",
-            "navigationDividerColor": "#ffd6e2df",
-            "navigationDividerColorDark": "#ff183b40",
+            "backgroundColor": "#fff5f6f8",
+            "colorPrimary": "#ffffce2c",
+            "colorPrimaryDark": "#ff182137",
+            "navigationColor": "#fff5f6f8",
+            "navigationColorDark": "#ff182137",
+            "navigationDividerColor": "#ffe7e9ed",
+            "navigationDividerColorDark": "#ff182137",
         },
         "booleans": {
             "enableNotification": True,

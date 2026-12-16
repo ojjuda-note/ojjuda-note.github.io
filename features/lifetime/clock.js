@@ -66,7 +66,8 @@ function trendTarget(birth,sex,shift=0) {
 }
 
 const YEAR_MS=365.2425*DAY*1000;
-const byId=id=>document.getElementById(id);
+let clockRoot=document;
+const byId=id=>clockRoot.getElementById(id);
 const birthInput=byId("birth"),birthTimeInput=byId("birth-time");
 const dialog=byId("condition-dialog");
 const form=byId("condition-form");
@@ -132,7 +133,7 @@ const bonusLines=[
 ];
 function tick() {
   clearTimeout(timer);
-  if(!clock || document.hidden) return;
+  if(!clock || document.hidden || clockRoot.host?.hidden) return;
   const now=Math.floor(Date.now()/1000)*1000;
   const elapsed=Math.max(0,(now-clock.born)/1000);
   const span=(clock.target-clock.born)/1000;
@@ -458,7 +459,7 @@ function calculate() {
 byId("open-conditions").addEventListener("click",openEditor);
 for(const id of ["cancel","cancel-x"]) byId(id).addEventListener("click",()=>dialog.close());
 dialog.addEventListener("close",()=>{
-  if(document.activeElement!==birthInput)byId("open-conditions").focus({preventScroll:true});
+  if(clockRoot.activeElement!==birthInput)byId("open-conditions").focus({preventScroll:true});
 });
 for(const input of [birthInput,birthTimeInput]) input.addEventListener("input",()=>{birthInput.setCustomValidity("");birthTimeInput.setCustomValidity("");});
 form.addEventListener("submit",applyEditor);
@@ -474,6 +475,44 @@ function refreshSavedClock(){
   syncSavedSettings();
   calculate();
 }
-window.addEventListener("storage",event=>{if(event.key===storageKey)refreshSavedClock();});
+window.addEventListener("storage",event=>{
+  if(event.key===storageKey && event.newValue!==null)refreshSavedClock();
+  else if(event.key===storageKey || event.key===null) resetClock(false);
+});
 window.addEventListener("pageshow",refreshSavedClock);
 calculate();
+
+// The TWA keeps using the existing origin, storage keys, inputs and clock instance.
+// Never put a copy of birth or condition answers in the health journal.
+function resetClock(remove=true){
+  if(remove){
+    try{for(const key of [storageKey,"life-clock-settings-v2","life-clock-settings-v1"])localStorage.removeItem(key)}
+    catch{return false}
+  }
+  clearTimeout(feedbackTimer);
+  localChanges=false;
+  if(dialog.open)dialog.close();
+  form.reset();
+  applied=startup();
+  showBirthSettings();
+  if(!applied.birth){
+    byId("birth-settings").open=true;
+    byId("birth-settings").querySelector("summary").textContent="생일 입력";
+  }
+  put("save-feedback","");put("remaining","—");put("remaining-label","남은 추정 수명");
+  calculate();return true;
+}
+window.lifetimePanel={
+  mount(root){clockRoot=root;tick()},
+  get configured(){return !!applied.birth || !!applied.measurements || !!applied.play?.length ||
+    Object.values(applied.fields).some(Boolean)},
+  get hasBirth(){return !!applied.birth},
+  sync:tick,
+  reset:()=>resetClock(true),
+  openBirth(){
+    const section=byId("birth-settings");
+    section.open=true;
+    section.scrollIntoView?.({block:"nearest"});
+    birthInput.focus({preventScroll:true});
+  }
+};

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" fill="none">
+<defs>
+ <g id="tree"><path d="M0 0C-1-22-15-24-6-53C-2-66-2-73 0-85C3-72 13-43 10-30C8-20 3-9 0 0Z" fill="currentColor"/><path stroke="currentColor" stroke-width="2" d="M0-40V8"/></g>
+ <g id="bird" stroke="#161b20" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 1Q7 1 10 6Q13 0 21-1"/></g>
+</defs>
+<circle cx="250" cy="145" r="119" fill="#fffbea"/>
+<path d="M116 136A135 135 0 0 1 385 145" stroke="#161b20" stroke-width="5.5" stroke-dasharray="1.1 9.45" opacity=".57"/>
+<path d="M115 145A135 135 0 0 1 385 145" stroke="#161b20" stroke-width="11" stroke-dasharray="2 68.68"/>
+<path d="M53 219L174 164L235 192L333 131L362 145L420 94V300H90Z" fill="#ffb312"/>
+<path d="M102 240Q174 171 228 189T420 123V300H125Z" fill="#ee8a12"/>
+<path d="M0 300Q92 217 217 218Q287 215 420 153V300Z" fill="#f2a10e"/>
+<path d="M28 300Q147 231 234 237T420 192V300Z" fill="#dd6e16"/>
+<use href="#tree" transform="translate(362 200) scale(.63 .78)" color="#af501c"/>
+<use href="#tree" transform="translate(374 195) scale(.37 .49)" color="#af501c"/>
+<use href="#bird" transform="translate(77 84) rotate(-15) scale(.88)"/><use href="#bird" transform="translate(104 64) rotate(-8) scale(.65)"/>
+<use href="#bird" transform="translate(337 90) rotate(-6) scale(.66)"/>
+<path d="M23 152H98M60 140H85M93 140H118M128 140H150M16 164H51" stroke="#fff8e5" stroke-width="3" stroke-linecap="round"/>
+<!-- Hair and tie -->
+<path fill="#141820" d="M226 52C213 42 203 52 192 59C175 70 145 54 121 70C130 56 146 51 155 51C144 49 138 52 131 53C147 43 154 45 164 43C184 40 198 21 216 35C225 41 223 47 226 52Z"/>
+<path d="M216 44C196 28 181 65 143 53" stroke="#141820" stroke-width="2.6"/>
+<path d="M207 43C192 44 184 62 160 59" stroke="#3a3e44" stroke-width="3" stroke-linecap="round"/>
+<path d="M218 49L223 41" stroke="#f45522" stroke-width="6"/>
+<!-- Far arm -->
+<path fill="#bf451b" d="M234 82C247 86 256 106 267 115L293 96L299 85L307 82L312 84L316 90L318 96L313 100L306 101L298 107C291 117 277 134 266 139C252 137 239 129 224 110Z"/>
+<path fill="#15191f" d="M256 130Q265 135 277 123L302 103L306 102Q290 122 268 140L245 131Z"/>
+<path d="M290 97L298 107" stroke="#171a20" stroke-width="6"/>
+<path d="M291 100L293 103" stroke="#fff" stroke-width="2"/>
+<!-- Back leg -->
+<path d="M191 149C173 157 159 177 147 194L132 210C111 202 92 198 68 195L60 206C85 215 105 237 134 241Q144 244 153 232C174 217 202 201 217 166Z" fill="#141920"/>
+<path d="M71 196C91 199 113 201 132 210L151 189L140 223L126 226L95 209Z" fill="#333640"/>
+<path d="M65 193L91 199L84 215L62 207Z" fill="#fffdf2"/>
+<path d="M82 198L75 211M86 199L79 213" stroke="#151a21" stroke-width="2"/>
+<path fill="#fc5323" d="M68 189L72 195L68 202L71 208L59 219L54 237Q45 245 39 238L46 209L49 188Z"/>
+<path fill="#15191e" d="M48 186L55 188L51 204L60 218L53 237L43 242L37 240L41 217Z"/>
+<path d="M49 186L42 214L37 237Q38 245 48 241" stroke="#fffdf2" stroke-width="6" stroke-linejoin="round"/>
+<path d="M61 207L68 209M59 211L65 213M56 215L62 217" stroke="#fff" stroke-width="2"/>
+<!-- Leading leg and running shoe -->
+<path fill="#141920" d="M179 139L222 143L222 154C235 153 271 144 285 153C297 158 309 199 317 221L302 232C291 219 278 200 270 180L219 194C197 201 170 189 171 170C171 158 176 147 179 139Z"/>
+<path d="M172 171Q185 190 211 180L270 163Q279 160 285 179L303 220L316 220L317 225L303 231L274 186Q270 179 266 182C239 187 219 198 200 196Q175 193 172 171Z" fill="#30343c"/>
+<path d="M181 148L221 154M215 163Q235 159 250 158" stroke="#515459" stroke-width="2.3" stroke-linecap="round"/>
+<path fill="#fffdf2" d="M290 213L310 203L322 226L305 235Z"/>
+<path d="M292 215L312 206M295 219L314 210" stroke="#16191e" stroke-width="2"/>
+<path fill="#fa5221" d="M300 231L314 225L319 219L332 227L353 227L365 232L365 238L310 248Z"/>
+<path d="M302 233L311 235L320 230L331 234L349 228L359 229L366 234L353 240L309 247Z" fill="#141920"/>
+<path d="M303 246Q337 246 366 236L366 241Q342 251 304 252Z" fill="#fffdf2"/>
+<path d="M324 223L320 228M328 225L325 230M333 227L330 231" stroke="#fff" stroke-width="2"/>
+<!-- Face and neck -->
+<path d="M214 75L226 62L227 50L246 40L262 52L262 60L266 68L261 69Q259 82 254 81L244 78L237 92Z" fill="#f46a30"/>
+<path d="M228 57L249 77L244 83L235 86L215 75Z" fill="#c64219"/>
+<path d="M224 72Q208 60 220 40C231 26 255 31 262 45L266 52L250 52L243 61L242 66L235 61L233 68Z" fill="#12161c"/>
+<path d="M225 52L269 52L279 56L258 56L249 54L225 57Z" fill="#141820"/>
+<path d="M218 44L258 43L263 50L218 52Z" fill="#ff5e23"/>
+<path d="M250 57L264 57L262 62L253 64Z" fill="#151920"/>
+<circle cx="240" cy="63" r="3.5" fill="#fb8444"/><path d="M239 62V66" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Running singlet -->
+<path d="M182 127L225 126L220 152L176 143Z" fill="#eb5b24"/>
+<path d="M211 70Q231 69 240 86L248 103Q258 119 240 122L228 142Q193 142 164 126L187 109L182 105Z" fill="#fffdf5"/>
+<path d="M221 74Q241 86 241 112L235 126L224 139L216 137Q227 127 227 115Z" fill="#f0dfc2"/>
+<path d="M185 113Q208 117 226 110L217 120L194 122L207 129L173 126Z" fill="#eee3cd"/>
+<path d="M215 72Q234 73 241 92M165 126Q196 139 227 140" stroke="#15191e" stroke-width="3"/>
+<path d="M231 100L243 99L243 103L231 105Z" fill="#15191e"/>
+<!-- Near arm -->
+<path fill="#fa6b2a" d="M211 77C197 75 180 83 158 90L147 94C137 99 130 119 120 137L107 142L103 155L118 158L126 148L146 130L158 112C179 111 203 108 216 97C227 88 221 78 211 77Z"/>
+<path fill="#bd4319" d="M121 146L147 108L157 104L186 98Q215 96 221 84Q232 107 160 114L143 135Z"/>
+<path d="M119 137L126 145M111 147L109 155M115 149L113 156" stroke="#d84612" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M187 109Q209 108 219 97" stroke="#15191e" stroke-width="3"/>
+<!-- Foreground and ridge -->
+<path d="M0 300Q114 270 226 258C310 248 365 250 420 228V300Z" fill="#181c22"/>
+<path d="M98 300Q199 266 290 268T420 255Q363 273 291 275T160 300Z" fill="#ffce2c"/>
+<path d="M229 300L265 286L315 282L268 291L252 300M358 277L387 271L396 271L368 277" fill="#ffce2c"/>
+<use href="#tree" transform="translate(391 236) scale(.75 1.07)" color="#181c22"/>
+<use href="#tree" transform="translate(406 237) scale(1 1.34)" color="#181c22"/>
+<path d="M356 247Q368 229 379 234Q390 211 420 210V245Z" fill="#181c22"/>
+</svg>

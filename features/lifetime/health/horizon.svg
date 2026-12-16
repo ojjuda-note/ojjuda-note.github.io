@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" fill="none" preserveAspectRatio="none">
+ <defs>
+   <path id="spark" d="M0-5Q.4-.45 4.5 0Q.4.45 0 5Q-.4.45-4.5 0Q-.4-.45 0-5" fill="#ffda68"/>
+   <path id="fir" d="M0 0L-9 1L-3-8L-8-6L-3-14L-6-13L-2-21L-4-20L0-31L4-20L2-21L6-13L3-14L8-6L3-8L9 1Z"/>
+   <g id="forest"><use href="#fir" transform="translate(0 0) scale(.73 .86)"/><use href="#fir" transform="translate(8 2) scale(.68 .48)"/><use href="#fir" transform="translate(15 0) scale(.98 1.16)"/><use href="#fir" transform="translate(25 1) scale(.8 .78)"/><use href="#fir" transform="translate(33 1) scale(.5 .55)"/><use href="#fir" transform="translate(39 1) scale(.8 .91)"/></g>
+ </defs>
+ <g fill="#dbe6f6" opacity=".73">
+   <circle cx="50" cy="170" r=".9"/><circle cx="116" cy="83" r="1.3"/><circle cx="169" cy="138" r="1.1"/>
+   <circle cx="264" cy="32" r="1"/><circle cx="181" cy="51" r=".9"/><circle cx="294" cy="108" r=".9"/>
+   <circle cx="348" cy="44" r="1.1"/><circle cx="400" cy="78" r="1.3"/><circle cx="367" cy="141" r="1"/>
+   <circle cx="525" cy="93" r="1.6"/><circle cx="480" cy="29" r=".8"/><circle cx="595" cy="59" r="1"/>
+   <circle cx="611" cy="133" r=".8"/><circle cx="644" cy="42" r="1.4"/><circle cx="786" cy="21" r="1"/>
+   <circle cx="871" cy="90" r="1"/><circle cx="851" cy="28" r="1.4"/><circle cx="825" cy="53" r="1"/>
+ </g>
+ <use href="#spark" transform="translate(235 86) scale(.66)"/><use href="#spark" transform="translate(359 88) scale(.96)"/>
+ <use href="#spark" transform="translate(541 42) scale(1.25)"/><use href="#spark" transform="translate(593 103) scale(.67)"/>
+ <use href="#spark" transform="translate(881 56) scale(.85)"/>
+ <path d="M295 152L332 140L355 141L390 130M465 76L486 70" stroke="#758099" stroke-width="1.5" stroke-linecap="round"/>
+ <circle cx="467" cy="148" r="50" fill="#ffce2c"/>
+ <path stroke="#171e2b" stroke-width="3" d="M411 137H521M412 147H523M414 156H526M420 165H522"/>
+ <path d="M90 240L193 198L218 202L279 160L313 163L347 143L374 150L414 125L433 136L448 130L498 152L543 135L557 139L606 99L652 131L731 150L844 100L900 121V240Z" fill="#394760"/>
+ <path d="M214 240L328 181L348 184L413 125L390 165L410 158L366 208L488 176L603 100L552 175L654 155L900 99V240Z" fill="#2b374d"/>
+ <path d="M0 240L144 228L178 219L210 216L289 189L344 202L411 172L425 174L467 165L487 173L546 158L607 183L753 125L814 154L900 107V240Z" fill="#202b3d"/>
+ <path d="M0 240L128 234L152 221L216 209L259 214L307 210L337 220L393 210L460 213L495 205L521 213L628 180L715 198L833 169L900 182V240Z" fill="#121a27"/>
+ <g fill="#121a27"><use href="#forest" transform="translate(165 224) scale(.68 .54)"/><use href="#forest" transform="translate(192 215) scale(.8 .7)"/><use href="#forest" transform="translate(224 215) scale(1 .45)"/><use href="#forest" transform="translate(280 215) scale(.71 .52)"/><use href="#forest" transform="translate(574 203) scale(.95 .92)"/><use href="#forest" transform="translate(613 189) scale(.88 .7)"/><use href="#forest" transform="translate(824 180) scale(1.2 1.5)"/><use href="#forest" transform="translate(867 186) scale(1.6 2)"/></g>
+ <g fill="#090f19"><path d="M0 240L74 238L176 220L205 226L244 226L316 238L352 236L404 231L474 232L529 221L544 223L637 211L696 225L735 218L813 201L845 201L900 178V240Z"/><use href="#forest" transform="translate(174 228) scale(.6 .9)"/><use href="#forest" transform="translate(481 233) scale(.92 .71)"/><use href="#forest" transform="translate(518 229) scale(1.1 .94)"/><use href="#forest" transform="translate(832 206) scale(1 .81)"/><use href="#forest" transform="translate(867 199) scale(1.2 1.32)"/></g>
+</svg>

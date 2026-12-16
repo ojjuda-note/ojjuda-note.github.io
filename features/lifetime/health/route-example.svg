@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840">
+<defs>
+ <pattern id="city" width="114" height="91" patternUnits="userSpaceOnUse"><rect width="114" height="91" fill="#fff"/><rect width="108" height="85" rx="8" fill="#edece9"/><path fill="#e3e1df" d="M11 13h27v44H11zm38 0h47v22H49zm0 32h37v30H49z"/></pattern>
+ <pattern id="forest" width="84" height="62" patternUnits="userSpaceOnUse"><rect width="84" height="62" fill="#d2edce"/><g fill="#c2e4bf"><circle cx="19" cy="17" r="9"/><circle cx="29" cy="21" r="8"/><circle cx="66" cy="53" r="12"/></g></pattern>
+</defs>
+<path fill="url(#city)" d="M0 0h1200v840H0z"/>
+<path d="M0 155L350 118L387 0H0M0 672L107 683L162 556L0 548M741 657L980 628L1040 501L716 524Z" fill="#d9edc8"/>
+<path fill="#d5eccb" d="M0 253Q381 337 791 270L1200 184V480Q747 578 0 553Z"/>
+<path fill="#a5d9fa" d="M0 287Q305 341 544 339T1200 247V440Q746 533 0 475Z"/>
+<path d="M0 273Q353 344 849 280L1200 208M0 511Q364 536 730 496L1200 454" fill="none" stroke="#fbfaf7" stroke-width="11"/>
+<path fill="url(#forest)" d="M209 518L556 523L557 745L198 744ZM645 525L820 504L942 518L912 737L647 741Z"/>
+<path fill="#d8e7ce" d="M348 269L413 100L744 115L787 243Z"/>
+<path fill="#ebe8e4" d="M546 263L496 135L663 127L692 255Z"/>
+<path d="M0 145L1200 48M0 773L1200 763M0 238Q403 301 711 268L1200 175M197 0L146 284L121 552L62 840M964 0L1000 840" fill="none" stroke="#d8d8d6" stroke-width="34"/>
+<path d="M0 145L1200 48M0 773L1200 763M0 238Q403 301 711 268L1200 175M197 0L146 284L121 552L62 840M964 0L1000 840" fill="none" stroke="#fffefb" stroke-width="24"/>
+<path d="M0 145L1200 48M0 773L1200 763M0 238Q403 301 711 268L1200 175M197 0L146 284L121 552L62 840M964 0L1000 840" fill="none" stroke="#fae5ad" stroke-width="10"/>
+<path d="M603 277L600 745" stroke="#c7ced4" stroke-width="52"/><path d="M606 271L600 745" stroke="white" stroke-width="38"/>
+<g fill="none" stroke="#fff" stroke-width="9">
+ <path d="M208 537L287 569L352 602L404 580L419 547L467 540L518 578L552 569L600 527L692 583L771 553L891 538M630 701L746 685L755 609L857 569L898 617M398 122L481 194L526 146L622 177L679 163L718 220L847 229M739 0L762 237L913 204"/>
+ <path d="M266 721L234 636L285 568M402 749L350 677L258 676M550 695L472 673L464 616L561 539M484 644L346 651L346 559M642 119Q715 143 722 251M493 136L480 250M813 121L853 178L866 201"/>
+ <ellipse cx="604" cy="231" rx="65" ry="42"/>
+</g>
+<path d="M757 558Q812 527 853 563T797 641Q786 646 769 619L733 599Q725 573 757 558ZM302 610Q346 591 364 616L333 636Q269 661 302 610" fill="#a5d9fa"/>
+<g font-family="Noto Sans CJK KR, sans-serif" font-weight="bold" font-size="29" text-anchor="middle" stroke="white" stroke-width="6" paint-order="stroke" stroke-linejoin="round" fill="#455669">
+ <text x="393" y="213">엑스포공원</text>
+ <text x="750" y="426">엑스포다리</text>
+ <text x="493" y="585" fill="#3e7754">한밭수목원</text>
+ <text x="329" y="430" fill="#34759b" stroke="#d1edff" letter-spacing="13">갑천</text>
+</g>
+</svg>
