@@ -296,12 +296,16 @@ final class PairPortrait {
     private int[] traceSleeves(RectF a,RectF b,int split,float margin){
         int radius=(int)(margin*w);
         int first=split-radius,end=split+radius;
-        int limit=(int)(Math.min(a.bottom,b.bottom)*h);
+        int chin=(int)(Math.min(a.bottom,b.bottom)*h);
+        int limit=Math.min(h,chin+(int)(.5f*Math.min(a.height(),b.height())*h));
         int handEnd=(int)(Math.min(a.centerY(),b.centerY())*h);
         int[] cuts=null;
         int run=0,opening=-1,priorLeft=0,priorRight=0,older=0,previous=0;
         boolean joined=false;
         for(int y=0;y<limit;y++){
+            // A sloped sleeve can cross the split below the chin. Only
+            // continue a proven channel here, never start one on clothing.
+            if(y>=chin&&run<3)break;
             int base=y*w;
             if(!joined){
                 joined=(pixels[base+split-1]>>>24)>=155&&(pixels[base+split]>>>24)>=155;
@@ -330,6 +334,7 @@ final class PairPortrait {
             if(r>l&&(pixels[base+r-1]>>>24)>35)r--;
             if(r-l<3||!emptyRow(y,l,r)){run=0;opening=-1;continue;}
             if(opening<0||l>=priorRight||r<=priorLeft){
+                if(y>=chin)break;
                 run=0;
                 opening=y;
             }
