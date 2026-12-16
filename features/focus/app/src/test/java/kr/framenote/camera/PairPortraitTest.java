@@ -745,13 +745,25 @@ public class PairPortraitTest {
     }
 
     @Test public void smallFacesWithPairedBodyKeepBothTorsoEditsAndClasp()throws Exception{
+        checkBodyReview(false,7);
+    }
+
+    @Test public void jointReviewOversizedEyeRegionsKeepBothBodiesAndGuardFullFaces()throws Exception{
+        checkBodyReview(true,1);
+    }
+
+    @Test public void jointReviewReflectedEyesKeepBothBodiesAndGuardFullFaces()throws Exception{
+        checkBodyReview(true,7);
+    }
+
+    private void checkBodyReview(boolean wide,int tag)throws Exception{
         clasp();
         Proportions body=plan(this::raised);
         assertNotNull(body);
         int w=960,h=1280;
-        Bitmap raw=Bitmap.createBitmap(h*2,w*2,Bitmap.Config.ARGB_8888);
-        int[] line=new int[h*2];
-        for(int y=0;y<w*2;y++){
+        Bitmap raw=Bitmap.createBitmap(tag<5?w*2:h*2,tag<5?h*2:w*2,Bitmap.Config.ARGB_8888);
+        int[] line=new int[raw.getWidth()];
+        for(int y=0;y<raw.getHeight();y++){
             for(int x=0;x<line.length;x++)line[x]=0xff875d4e+0x010101*((x/5+y/7)%4*10);
             raw.setPixels(line,0,line.length,0,y,line.length,1);
         }
@@ -761,6 +773,12 @@ public class PairPortraitTest {
         for(int i=0;i<2;i++){
             int x=240+i*480;
             lights[i]=new Portrait(x/(float)w,218f/h,.018f,.75f,false);
+            if(wide){
+                pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-115,102,x+115,294),null,
+                        ring(x-16,213,4,3),ring(x+16,213,4,3),null,null,null,null,0,0,0);
+                pair.passes[i]=1;
+                continue;
+            }
             pair.faces[i]=new NaturalFaceFinish.Features(new RectF(x-11,202,x+11,234),null,
                     new PointF[]{new PointF(x-5,213)},new PointF[]{new PointF(x+5,213)},
                     null,null,new PointF(x-5,222),new PointF(x+5,222),0,0,0);
@@ -769,17 +787,23 @@ public class PairPortraitTest {
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/small-body");
         float[] gains={.15f,.19f};
-        ReviewEdits.remember(context,uri,jpeg,7,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));
+        ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));
         ReviewEdits edits=ReviewEdits.find(context,uri);
         assertTrue(edits.needsNativePreview(w,h,Long.MAX_VALUE));
         assertFalse(edits.needsRegionPreview(w,h,Long.MAX_VALUE));
         assertTrue(edits.needsRegionPreview(w,h,48L<<20));
         Bitmap sensor=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
-        Bitmap original=edits.preview(),control=Photo.reviewBitmap(sensor,270,true);
+        Bitmap original=edits.preview(),control=Photo.reviewBitmap(sensor,Photo.rotationDegrees(tag),Photo.isReflected(tag));
         Bitmap preview=edits.previewHalf(original);
-        Bitmap partial=edits.regionPreview(original,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()));
+        int[] reads={0};
+        Bitmap partial=edits.regionPreview(original,r->{
+            assertTrue((long)r.width()*r.height()<=512*512);
+            reads[0]++;
+            return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
+        });
         sensor.recycle();
         assertNotNull(partial);
+        assertEquals(2,reads[0]);
         Bitmap stored=edits.halfCopy(jpeg,new JpegSource(jpeg)).review;
         Bitmap projected=original.copy(Bitmap.Config.ARGB_8888,true);
         try{
@@ -803,6 +827,13 @@ public class PairPortraitTest {
                 }
             }
             for(int count:counts)assertTrue(Arrays.toString(counts),count>0);
+            if(wide){
+                // Eyes remain clear, but the original face now crosses the active torso.
+                pair.faces[0].bounds.bottom=465;
+                ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,lights,gains,new ReviewGeometry(null,body,null,pair));
+                ReviewEdits conflict=ReviewEdits.find(context,uri);
+                assertNull(conflict.regionPreview(original,r->{fail("read before checking overlap");return null;}));
+            }
         }finally{
             original.recycle();preview.recycle();control.recycle();
             stored.recycle();partial.recycle();projected.recycle();

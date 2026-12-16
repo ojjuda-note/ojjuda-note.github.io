@@ -266,10 +266,11 @@ final class ReviewEdits {
     }
 
     private static final class RegionPlan {
-        final Rect[] patches;
+        final Rect[] patches,protectedRegions;
         final Portrait[] lights;
         final Matrix scale;
-        RegionPlan(Rect[] patches,Portrait[] lights,Matrix scale){
+        RegionPlan(Rect[] patches,Rect[] protectedRegions,Portrait[] lights,Matrix scale){
+            this.protectedRegions=protectedRegions;
             this.patches=patches;this.lights=lights;this.scale=scale;
         }
     }
@@ -306,6 +307,9 @@ final class ReviewEdits {
         scale.setScale(pairWidth/(float)pair.width,pairHeight/(float)pair.height);
         Portrait[] lights=Portrait.separateFills(faces,pairWidth/(float)pairHeight);
         Rect[] patches={new Rect(),new Rect()};
+        // A smaller decode must never shrink the body mesh exclusion zone.
+        // Keep both original padded faces and the final crops including lights.
+        Rect[] protectedRegions=geometry.body==null?null:new Rect[]{new Rect(),new Rect(),null,null};
         for(int i=0;i<2;i++)if(pair.passes[i]!=0){
             RectF box=new RectF();
             scale.mapRect(box,pair.faces[i].bounds);
@@ -314,12 +318,14 @@ final class ReviewEdits {
             box.inset(-pad,-pad);
             box.roundOut(patches[i]);
             Rect patch=patches[i];
-            if(geometry.body==null){
+            boolean oversized=(long)patch.width()*patch.height()>512*512;
+            if(protectedRegions!=null)protectedRegions[i].set(patch);
+            if(protectedRegions==null||oversized){
                 NaturalFaceFinish.Features face=pair.faces[i].map(scale);
                 RectF support=pair.detailSupport(i,face);
                 if(support!=null){
                     if(support.intersect(box))support.roundOut(patch);
-                }else if((long)patch.width()*patch.height()>512*512){
+                }else if(oversized){
                     NaturalFaceFinish.faceSupport(face).roundOut(patch);
                 }
             }
@@ -363,7 +369,8 @@ final class ReviewEdits {
         for(Rect patch:patches)if(!patch.isEmpty()){
             if(!patch.intersect(0,0,pairWidth,pairHeight)||(long)patch.width()*patch.height()>512*512)return null;
         }
-        return new RegionPlan(patches,lights,scale);
+        if(protectedRegions!=null)System.arraycopy(patches,0,protectedRegions,2,2);
+        return new RegionPlan(patches,protectedRegions,lights,scale);
     }
 
     Bitmap regionPreview(Bitmap upright,RegionSource source){
@@ -378,7 +385,7 @@ final class ReviewEdits {
         try{
             reduceNoise(out);
             NativePhoto.applyTone(out,halfMatrix,halfCurve);
-            if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,patches))return null;
+            if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions))return null;
             Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
             Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
             for(Rect patch:patches)if(!patch.isEmpty()){
