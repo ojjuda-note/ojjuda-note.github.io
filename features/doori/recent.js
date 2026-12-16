@@ -2,7 +2,7 @@
    the JSON data block of the selected guide, without running the other apps. */
 (function(root){
   'use strict';
-  const ledgers={food:'/games/certified-restaurants',event:'/games/festival-schedule',date:'/features/date-guide'};
+  const ledgers={food:'/games/certified-restaurants/registrations.js',event:'/games/festival-schedule/registrations.js',date:'/features/date-guide/registrations.js'};
   const span=86400000;
   const kstDay=ms=>Math.floor((ms+32400000)/span);
   function registrationTimes(source){
@@ -40,7 +40,7 @@
   const requests=new Map();
   function timesFor(kind){
     if(!requests.has(kind)){
-      const request=fetch(ledgers[kind]+'/registrations.js',{
+      const request=fetch(ledgers[kind],{
         credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(10000)
       }).then(r=>{if(!r.ok)throw Error('No ledger');return r.text();}).then(registrationTimes)
         .catch(()=>{if(requests.get(kind)===request)requests.delete(kind);return new Map();});
