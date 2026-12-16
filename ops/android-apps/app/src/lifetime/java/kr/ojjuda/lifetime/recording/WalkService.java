@@ -17,14 +17,28 @@ public final class WalkService extends Recording implements SensorEventListener 
     @Override boolean startReading() {
         sensors=getSystemService(SensorManager.class);
         since=SystemClock.elapsedRealtimeNanos();estimating=false;
-        for(int type:new int[]{Sensor.TYPE_STEP_COUNTER,Sensor.TYPE_STEP_DETECTOR}){
+        for(int type:new int[]{Sensor.TYPE_STEP_DETECTOR,Sensor.TYPE_STEP_COUNTER}){
             Sensor sensor=preferred(sensors,type);
-            if(sensor!=null && sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_UI,0))return true;
-            if(sensor!=null && sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL,0))return true;
+            if(sensor!=null && (sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_UI,0) ||
+                sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL,0))){
+                ensureTodayRow();
+                return true;
+            }
         }
         Sensor accel=preferred(sensors,Sensor.TYPE_ACCELEROMETER);
         estimating=accel!=null && sensors.registerListener(this,accel,40000,0);
+        if(estimating)ensureTodayRow();
         return estimating;
+    }
+    void ensureTodayRow(){
+        try{
+            Vault db=Vault.open(this);
+            String day=ClockMath.date(System.currentTimeMillis());
+            synchronized(db){
+                JSONObject totals=new JSONObject(db.read("steps","{}"));
+                if(!totals.has(day)){totals.put(day,0);db.write("steps",totals.toString());}
+            }
+        }catch(Exception ignored){}
     }
     @Override void setActive(boolean on){active=on;}
     @Override void stopReading(){if(sensors!=null)sensors.unregisterListener(this);}
