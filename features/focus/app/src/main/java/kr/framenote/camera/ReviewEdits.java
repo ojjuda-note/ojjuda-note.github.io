@@ -646,7 +646,7 @@ final class ReviewEdits {
         long pixels=(long)pairWidth*pairHeight;
         long peak=pixels*4+Math.max(direction==1?0L:pixels*4,4L*w*h);
         return geometry!=null&&geometry.body==null&&geometry.finishPair!=null
-                &&geometry.finishPair.hasSkin()&&halfMatrix==null&&halfCurve==null&&halfNoise==0
+                &&geometry.finishPair.hasSkin()
                 &&Math.max(pairWidth,pairHeight)<2*Photo.REVIEW_EDGE&&pixels<=4_000_000L
                 &&needsSaveGrid(w,h)&&available>entry.length()*2
                     +Math.max(24L<<20,peak+(14L<<20));
@@ -672,9 +672,14 @@ final class ReviewEdits {
                     ||sensor.getConfig()!=Bitmap.Config.ARGB_8888||sensor.hasAlpha()
                     ||sensor.getColorSpace()==null||!sensor.getColorSpace().isSrgb()
                     ||android.os.Build.VERSION.SDK_INT>=34&&sensor.hasGainmap())return null;
-            if(direct&&sensor.isMutable())
+            if(direct&&sensor.isMutable()){
+                // Match the save order before rotating. Tone and denoising
+                // reuse the sensor and only need narrow scratch strips.
+                ShadowChroma.apply(sensor,halfNoise);
+                NativePhoto.applyTone(sensor,halfMatrix,halfCurve);
                 return geometry.previewNative(sensor,Photo.rotationDegrees(direction),Photo.isReflected(direction),
                         Portrait.separateFills(faces,pairWidth/(float)pairHeight),gains,true);
+            }
             return regionPreview(upright,r->Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height()),plan);
         }finally{if(!sensor.isRecycled())sensor.recycle();}
     }

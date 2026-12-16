@@ -147,7 +147,15 @@ public class PairPortraitTest {
         for(int tag=2;tag<=8;tag++)checkSkinOrigin(tag);
     }
 
+    @Test public void limitedTonedSkinMatchesNativeSaveAcrossOrientations()throws Exception{
+        for(int tag=1;tag<=8;tag++)checkSkinOrigin(tag,true);
+    }
+
     private void checkSkinOrigin(int tag)throws Exception{
+        checkSkinOrigin(tag,false);
+    }
+
+    private void checkSkinOrigin(int tag,boolean tone)throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         android.net.Uri uri=android.net.Uri.parse("content://focus/skin-origin");
         Bitmap raw=Bitmap.createBitmap(1080,1680,Bitmap.Config.ARGB_8888);
@@ -172,7 +180,10 @@ public class PairPortraitTest {
                     null,null,null,null,null,new PointF(x-18.7f,310.4f),new PointF(x+18.7f,310.4f),0,0,0);
             pair.passes[i]=2;
         }
-        ReviewEdits.remember(context,uri,jpeg,tag,true,null,null,null,null,new ReviewGeometry(null,null,null,pair));
+        float[] matrix=tone?PortraitTone.WINDOW.matrix:null;
+        AutoToneCurve curve=tone?new AutoToneCurve(new int[]{0xff131313,0xff4b4040,0xff514333,0xffeeeeee}):null;
+        ReviewEdits.remember(context,uri,jpeg,tag,true,matrix,curve,null,null,
+                new ReviewGeometry(null,null,null,pair),tone?.5f:0);
         ReviewEdits edit=ReviewEdits.find(context,uri);
         Bitmap before=edit.preview();
         NativePhoto.Edited saved=edit.halfCopy(jpeg,new JpegSource(jpeg));
@@ -183,6 +194,7 @@ public class PairPortraitTest {
         try{
             assertNotNull(shown);
             assertFalse(before.sameAs(saved.review));
+            if(tone)assertNotEquals(before.getPixel(50,50),saved.review.getPixel(50,50));
             assertTrue("EXIF "+tag,shown.sameAs(saved.review));
             assertTrue(edit.canPreviewSkinDirectly(823,1280,budget));
             assertNull(edit.sourcePreview(before,8L<<20));
