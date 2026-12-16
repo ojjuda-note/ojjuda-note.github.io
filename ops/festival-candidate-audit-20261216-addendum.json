@@ -1,0 +1,781 @@
+{
+  "checkedAt": "2026-12-16",
+  "baseCommit": "18f79843c5d2a14cc3616c0ff878340654269ce1",
+  "sourceFile": "ojjuda-festival-list(4).md",
+  "sourceSection": "2026-12-16 추가 업데이트",
+  "department": "OJ-AI-D10 자료콘텐츠부",
+  "scope": "첨부 후보 18건의 공식 원문·운영자료 대조. 전국 17개 시도 전수조사 결과가 아님.",
+  "counts": {
+    "candidates": 18,
+    "acceptedEvents": 14,
+    "heldEvents": 4,
+    "newRecords": 14,
+    "baselineRecords": 976,
+    "totalRecords": 990,
+    "eventsWithPhotos": 9,
+    "newVenueAlbums": 8,
+    "newUniquePhotos": 16,
+    "newMappedRecords": 11,
+    "newUnmappedRecords": 3
+  },
+  "accepted": [
+    {
+      "id": "gwangju-bitgoeul-winter-sing-20261219",
+      "title": "2026 빛고을 겨울축제 · 함께 노래하자!",
+      "section": "performance",
+      "start": "2026-12-19",
+      "end": "2026-12-19",
+      "closedDates": [],
+      "sourceUrl": "https://www.gjcf.or.kr/cf/cultureart/list/calendar/21893/view.do",
+      "verificationSources": [
+        "https://www.gjcf.or.kr/cf/space/citizen.do",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1745001&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "yongin-korean-folk-village-winter-202627",
+      "title": "한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대",
+      "section": "festival",
+      "start": "2026-11-28",
+      "end": "2027-01-24",
+      "closedDates": [],
+      "sourceUrl": "https://koreanfolk.co.kr/home/promotion/event/69",
+      "verificationSources": [
+        "https://koreanfolk.co.kr/operation/transportation",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125578&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "changwon-light-streets-202627",
+      "title": "2026 창원시 빛의거리",
+      "section": "festival",
+      "start": "2026-10-30",
+      "end": "2027-02-28",
+      "closedDates": [],
+      "sourceUrl": "https://www.changwon.go.kr/cwportal/10310/10429/10432.web?amode=view&idx=886629",
+      "verificationSources": [],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "jeju-weihnachten-christmas-market-202627",
+      "title": "바이나흐튼 크리스마스마켓",
+      "section": "festival",
+      "start": "2026-11-21",
+      "end": "2027-01-03",
+      "closedDates": [],
+      "sourceUrl": "https://visitjeju.net/kr/themtour/view?contentsid=CNTS_300000000015307&menuId=DOM_000002000000000221",
+      "verificationSources": [
+        "https://api.cdn.visitjeju.net/photomng/imgpath/202611/24/40c62dcb-edd9-4a95-b762-ba1e831458cb.webp",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2751836&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "pohang-homigot-sunrise-29-2027",
+      "title": "제29회 호미곶한민족해맞이축전",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "closedDates": [],
+      "sourceUrl": "https://www.phcf.or.kr/phcf/festival_detail/view.do?festivalId=FST_HOMIGOT_2026_001&tab=program",
+      "verificationSources": [
+        "https://www.phcf.or.kr/api/template/festival/getSliderDetail.do?PRJ_ID=phcf&FESTIVAL_ID=FST_HOMIGOT_2026_001",
+        "https://www.phcf.or.kr/api/template/festival/getDirections.do?PRJ_ID=phcf&FESTIVAL_ID=FST_HOMIGOT_2026_001",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "hongcheon-river-kkongkkong-15-2027",
+      "title": "제15회 홍천강 꽁꽁축제",
+      "section": "festival",
+      "start": "2027-01-08",
+      "end": "2027-01-24",
+      "closedDates": [],
+      "sourceUrl": "https://xn--9y5b95fmvab9w.kr/Home/H60000/H60100/html",
+      "verificationSources": [
+        "https://xn--9y5b95fmvab9w.kr/Home/H60000/H60500/html",
+        "https://www.hongcheon.go.kr/tour/selectBbsNttList.do?bbsNo=210&key=2797"
+      ],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "cheongsong-uiaa-ice-climbing-world-cup-2027",
+      "title": "2027 UIAA 청송 아이스클라이밍 월드컵",
+      "section": "sports",
+      "start": "2027-01-16",
+      "end": "2027-01-17",
+      "closedDates": [],
+      "sourceUrl": "https://kaf.or.kr/cheongsong_en",
+      "verificationSources": [],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "yongin-everland-christmas-wish-2026",
+      "title": "에버랜드 크리스마스 위시",
+      "section": "festival",
+      "start": "2026-11-21",
+      "end": "2026-12-31",
+      "closedDates": [],
+      "sourceUrl": "https://www.witheverland.com/427949",
+      "verificationSources": [
+        "https://rnc.samsungcnt.com/company/location/resort/index.html",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "yongin-everland-chiikawa-holiday-wish-202627",
+      "title": "에버랜드 X 먼작귀 홀리데이 위시",
+      "section": "festival",
+      "start": "2026-12-19",
+      "end": "2027-03-24",
+      "closedDates": [],
+      "sourceUrl": "https://web.everland.com/pick/2026/holiday-wish/index.html",
+      "verificationSources": [
+        "https://www.witheverland.com/427971?category=408661",
+        "https://rnc.samsungcnt.com/company/location/resort/index.html",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+      "title": "쿠키런 X 롯데월드: 스위트 윈터 어드벤처",
+      "section": "festival",
+      "start": "2026-11-21",
+      "end": "2027-03-01",
+      "closedDates": [],
+      "sourceUrl": "https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=111276",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126498&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "chuncheon-legoland-christmas-2026",
+      "title": "CHRISTMAS AT LEGOLAND®",
+      "section": "festival",
+      "start": "2026-11-20",
+      "end": "2026-12-27",
+      "closedDates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "sourceUrl": "https://www.legoland.kr/en/things-to-do/seasonal-event/christmas-at-legoland/",
+      "verificationSources": [
+        "https://www.legoland.kr/방문-정보/방문-계획/운영-캘린더/",
+        "https://www.legoland.kr/api/openinghours/getcalendar?lang=en-US&locationIds=11321",
+        "https://www.legoland.kr/방문-정보/방문-계획/주차-오시는-길/",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2815362&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "seoul-seokchon-lake-luminarie-202627",
+      "title": "석촌호수 루미나리에 · 2026 호수의 가을과 겨울, 그리고 루미나리에",
+      "section": "festival",
+      "start": "2026-10-30",
+      "end": "2027-02-28",
+      "closedDates": [],
+      "sourceUrl": "https://www.songpa.go.kr/culture/detailInfo.do?key=3796&resrceCd=CT0155-1030773",
+      "verificationSources": [
+        "https://songpa.newstool.co.kr/view.php?aid=18428&eid=9060",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=754052&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "seoul-thehyundai-christmas-village-2026",
+      "title": "더현대 서울 크리스마스 H빌리지 · Christmas in New York City",
+      "section": "festival",
+      "start": "2026-11-10",
+      "end": "2026-12-31",
+      "closedDates": [
+        "2026-11-26",
+        "2026-12-18"
+      ],
+      "sourceUrl": "https://home.ehyundai.com/newPortal/EV/EV000003_14_V.do?eventCd=B0349900&eventNo=37057",
+      "verificationSources": [
+        "https://hi.thehyundai.com/contents/780956",
+        "https://thehyundaiseoul.ehyundai.com/",
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2708109&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    },
+    {
+      "id": "cheongyang-chilgapsan-ice-fountain-19-2027",
+      "title": "제19회 칠갑산 얼음분수축제",
+      "section": "festival",
+      "start": "2026-12-24",
+      "end": "2027-02-14",
+      "closedDates": [],
+      "sourceUrl": "https://alpsvill.com/%ec%bb%a4%eb%ae%a4%eb%8b%88%ed%8b%b0/%ec%95%8c%ed%94%84%ec%8a%a4%ec%86%8c%ec%8b%9d/?mod=document&uid=5874",
+      "verificationSources": [
+        "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1977629&langDiv=KOR"
+      ],
+      "locationStatus": "official-venue-representative-point"
+    }
+  ],
+  "held": [
+    {
+      "title": "2026 서울랜드 겨울축제 미리 매일 크리스마스",
+      "region": "경기",
+      "reason": "주최 측 공식 공지·포스터는 확인했으나 전체 시작일·종료일 미확인. 11월 1일~12월 31일은 별도 할인 기간이므로 행사 기간으로 전용하지 않음.",
+      "sourceUrl": "https://seoulland.co.kr/?idx=10679&p=11_view",
+      "candidateUrl": "https://www.instagram.com/reel/DgwPt6WjtTH/"
+    },
+    {
+      "title": "프리덤 250 크리스마스 빌리지",
+      "region": "서울",
+      "reason": "올해 개최를 보도한 언론 자료는 있으나 주최 측 공식 원문 미확인. 관람 종료 시간도 매체별로 달라 확정 등록 보류.",
+      "candidateUrl": "https://www.instagram.com/reel/DgziwAcy7BZ/"
+    },
+    {
+      "title": "늘보 프랑스 크리스마스 플리마켓",
+      "region": "울산",
+      "reason": "후보 링크는 공유 글. 올해 행사 날짜·시간을 확인할 주최 측 원문 미확인.",
+      "sourceUrl": "https://www.neulbo.com/",
+      "candidateUrl": "https://www.instagram.com/p/DgRt-qASSjO/"
+    },
+    {
+      "title": "인디밴드 스페셜 콘서트 2027 카운트다운 파티",
+      "region": "부산",
+      "reason": "소개 계정의 게시물만 확인. 공연장·출연진의 해당 행사 공식 원문 및 종료 시간 미확인.",
+      "candidateUrl": "https://www.instagram.com/p/Dg3nOh8vqC7/"
+    }
+  ],
+  "corrections": [
+    "빛고을은 개막일 보도 차이를 추정하지 않고 남은 12월 19일 16시 공식 공연만 등록. 희경루 조명 전시 종료일과 구분.",
+    "제주 야외마켓은 12월 26일부터 14~18시로 변경. 마켓 무료와 박물관 별도 관람료 구분.",
+    "청송은 1월 15일 선수 등록일을 제외하고 16~17일 경기만 스포츠로 등록. 일반 관람 조건·요금 추정 안 함.",
+    "레고랜드는 공식 공개 운영 캘린더의 남은 개장일과 휴장일 반영. 현재 API에 없는 과거 휴장일은 추정 안 함.",
+    "더현대는 공식 지점 이벤트 JSON-LD로 11월 10일~12월 31일 확인. 빌리지 휴무 11월 26일·12월 18일 반영.",
+    "칠갑산은 12월 24~31일 임시개장과 1월 1일~2월 14일 본축제를 상세 안내에 구분.",
+    "창원은 분산된 7개 권역 행사이므로 하나의 추정 지도 핀을 지정하지 않음."
+  ],
+  "sourceAccessNotes": [
+    {
+      "url": "https://www.gjcf.or.kr/cf/cultureart/list/calendar/21893/view.do",
+      "method": "공식 기관 원문 검색 색인에서 공연 날짜·시간·장소·무료 확인. 직접 요청은 503 응답."
+    },
+    {
+      "url": "https://hi.thehyundai.com/contents/780956",
+      "method": "공식 더현대Hi 원문 검색 색인에서 운영시간·휴무·무료 확인. 공식 ehyundai 사이트의 Hi 연결로 유래 확인. 현재 직접 열기는 방화벽 차단. litt.ly는 공식작성 연결 미확인으로 주 근거에서 제외."
+    }
+  ],
+  "coordinates": [
+    {
+      "id": "gwangju-bitgoeul-winter-sing-20261219",
+      "lat": 35.1479055222584,
+      "lng": 126.907896870694,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1745001&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "jeju-weihnachten-christmas-market-202627",
+      "lat": 33.2913119441,
+      "lng": 126.3278083869,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2751836&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "yongin-korean-folk-village-winter-202627",
+      "lat": 37.2567146727,
+      "lng": 127.1145805575,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125578&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "yongin-everland-christmas-wish-2026",
+      "lat": 37.294066696,
+      "lng": 127.2021280299,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "yongin-everland-chiikawa-holiday-wish-202627",
+      "lat": 37.294066696,
+      "lng": 127.2021280299,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+      "lat": 37.5112974856,
+      "lng": 127.0978836077,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126498&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "chuncheon-legoland-christmas-2026",
+      "lat": 37.884728,
+      "lng": 127.698461,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2815362&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "pohang-homigot-sunrise-29-2027",
+      "lat": 36.076781,
+      "lng": 129.56797,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "seoul-seokchon-lake-luminarie-202627",
+      "lat": 37.507916,
+      "lng": 127.098944,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=754052&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "cheongyang-chilgapsan-ice-fountain-19-2027",
+      "lat": 36.4097442882,
+      "lng": 126.9141791475,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1977629&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    },
+    {
+      "id": "seoul-thehyundai-christmas-village-2026",
+      "lat": 37.5270972265,
+      "lng": 126.9273012282,
+      "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2708109&langDiv=KOR",
+      "geoApprox": true,
+      "note": "공식 관광자료의 행사장 대표 좌표이며 입구·실내 층 위치의 정밀 안내가 아님."
+    }
+  ],
+  "photoReview": {
+    "sourceCheckedAt": "2026-12-16",
+    "detailApi": "https://conlab.visitkorea.or.kr/TAP/hub/public/getTourCatDetail.do",
+    "rightsApi": "https://conlab.visitkorea.or.kr/TAP/com/getImage.do",
+    "rightsPolicy": "사진별 Type1 또는 Type3 확인. 출처·공공누리 유형을 기존 카드와 갤러리에 표시. 원본 또는 공식 미리보기 사용.",
+    "displayPolicy": "venueOnly=true로 행사장 참고 사진 표시. 이번 회차 축제 현장 사진으로 소개하지 않음.",
+    "albums": [
+      {
+        "contentId": "1745001",
+        "eventIds": [
+          "gwangju-bitgoeul-winter-sing-20261219"
+        ],
+        "photos": [
+          {
+            "file": "06/3366706_image2_1.jpg",
+            "title": "빛고을시민문화관 외관과 입구 · 행사장 참고",
+            "type": 3,
+            "preview": true
+          },
+          {
+            "file": "07/3366707_image2_1.jpg",
+            "title": "빛고을시민문화관 실내 로비 · 행사장 참고",
+            "type": 3,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=1745001&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "06/3366706_image2_1.jpg",
+            "type": 3,
+            "title": "빛고을시민문화관 외관과 입구 · 행사장 참고",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/06/3366706_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "89a7c6f761b2f9580e29126b577bf8c23c5d92dd3da4b9c49406fd86cd9febe8",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "07/3366707_image2_1.jpg",
+            "type": 3,
+            "title": "빛고을시민문화관 실내 로비 · 행사장 참고",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/07/3366707_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "c42fe8f043d4e220f1236110e407a56912bae0a7a29954d3462185d1028b79da",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 빛고을은 외관·로비, 제주는 박물관 실내 전경이며 야외 공연·마켓 현장 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "2751836",
+        "eventIds": [
+          "jeju-weihnachten-christmas-market-202627"
+        ],
+        "photos": [
+          {
+            "file": "83/3548183_image2_1.jpg",
+            "title": "바이나흐튼 크리스마스박물관의 트리와 전시 공간 · 행사장 참고",
+            "type": 1,
+            "preview": true
+          },
+          {
+            "file": "85/3548185_image2_1.jpg",
+            "title": "바이나흐튼 크리스마스박물관의 실내 전경 · 행사장 참고",
+            "type": 1,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2751836&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "83/3548183_image2_1.jpg",
+            "type": 1,
+            "title": "바이나흐튼 크리스마스박물관의 트리와 전시 공간 · 행사장 참고",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/83/3548183_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "3e073c51c202a369cfad98331cc99fa4ae0546f872cb89220f6461bf06ec74ce",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "85/3548185_image2_1.jpg",
+            "type": 1,
+            "title": "바이나흐튼 크리스마스박물관의 실내 전경 · 행사장 참고",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/85/3548185_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "5b10a39c78e13bbf7cf4c31d51d45865c8d3d97b86363145b9f6bbddd7c45e5e",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 빛고을은 외관·로비, 제주는 박물관 실내 전경이며 야외 공연·마켓 현장 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "125578",
+        "eventIds": [
+          "yongin-korean-folk-village-winter-202627"
+        ],
+        "photos": [
+          {
+            "file": "70/3563970_image2_1.jpg",
+            "title": "용인_한국민속촌 (1)",
+            "type": 1,
+            "preview": true
+          },
+          {
+            "file": "71/3563971_image2_1.jpg",
+            "title": "용인_한국민속촌 (2)",
+            "type": 1,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=125578&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "70/3563970_image2_1.jpg",
+            "type": 1,
+            "title": "용인_한국민속촌 (1)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/70/3563970_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "7e3a7fff39dc6bff9cd14185752a357be703bcae02749840e06d9b00d5a7b8b1",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "71/3563971_image2_1.jpg",
+            "type": 1,
+            "title": "용인_한국민속촌 (2)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/71/3563971_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "c8aa698c7fac9df521c20bbc3c68c3de0e962ac4d401f840e96757eb907a58d7",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "127797",
+        "eventIds": [
+          "yongin-everland-christmas-wish-2026",
+          "yongin-everland-chiikawa-holiday-wish-202627"
+        ],
+        "photos": [
+          {
+            "file": "28/3095328_image2_1.jpg",
+            "title": "에버랜드_1",
+            "type": 1,
+            "preview": true
+          },
+          {
+            "file": "44/3095444_image2_1.jpg",
+            "title": "에버랜드_6",
+            "type": 1,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127797&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "28/3095328_image2_1.jpg",
+            "type": 1,
+            "title": "에버랜드_1",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/28/3095328_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "066598a3c07f4caac5d7f06d86bf0e0d92ad2deb336959c55fa180acae379435",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "44/3095444_image2_1.jpg",
+            "type": 1,
+            "title": "에버랜드_6",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/44/3095444_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "5b4a498a6ef76dda7399343ebbc130960aac8e3101abbfa4e216476bdd9c3041",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "126498",
+        "eventIds": [
+          "seoul-lotteworld-cookie-run-sweet-winter-202627"
+        ],
+        "photos": [
+          {
+            "file": "87/3304287_image2_1.jpg",
+            "title": "롯데월드 어드벤처 (5)",
+            "type": 3,
+            "preview": true
+          },
+          {
+            "file": "88/3304288_image2_1.jpg",
+            "title": "롯데월드 어드벤처 (6)",
+            "type": 3,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=126498&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "87/3304287_image2_1.jpg",
+            "type": 3,
+            "title": "롯데월드 어드벤처 (5)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/87/3304287_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "835c17b1bf65730afd6fb03006f837d1c3aa13a7bc8738f0f15b58d9aaf2b5f5",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "88/3304288_image2_1.jpg",
+            "type": 3,
+            "title": "롯데월드 어드벤처 (6)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/88/3304288_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "3ffd043c225184402a56e788df62d072897f8eff8b638b0614340786f9178bd5",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "2815362",
+        "eventIds": [
+          "chuncheon-legoland-christmas-2026"
+        ],
+        "photos": [
+          {
+            "file": "33/3057033_image2_1.jpg",
+            "title": "레고랜드 코리아 리조트_9",
+            "type": 3,
+            "preview": true
+          },
+          {
+            "file": "39/3057039_image2_1.jpg",
+            "title": "레고랜드 코리아 리조트_6",
+            "type": 3,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2815362&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "33/3057033_image2_1.jpg",
+            "type": 3,
+            "title": "레고랜드 코리아 리조트_9",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/33/3057033_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "2f6e542efbd8052530e0cef4f81d09b17e29da0d8b1023d8a3ff18516d481c4f",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "39/3057039_image2_1.jpg",
+            "type": 3,
+            "title": "레고랜드 코리아 리조트_6",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/39/3057039_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "dc177f1d12b3fccc67ef801fa74a5399cd336c002a185944cea36a02073d549b",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 참고 사진. 이번 겨울 행사 프로그램을 촬영한 사진으로 소개하지 않음."
+      },
+      {
+        "contentId": "127131",
+        "eventIds": [
+          "pohang-homigot-sunrise-29-2027"
+        ],
+        "photos": [
+          {
+            "file": "51/4056751_image2_1.jpg",
+            "title": "포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그",
+            "type": 3,
+            "preview": true
+          },
+          {
+            "file": "52/4056752_image2_1.jpg",
+            "title": "포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그",
+            "type": 3,
+            "preview": true
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127131&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "51/4056751_image2_1.jpg",
+            "type": 3,
+            "title": "포항_호미곶 해맞이광장 (1).jpg · 사진: 경상북도청 공식블로그",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/51/4056751_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "279cca273704dd9dc9a0d6d9071145213eebd282e37e41693065a4e8c883fe8d",
+            "visuallyReviewed": true
+          },
+          {
+            "file": "52/4056752_image2_1.jpg",
+            "type": 3,
+            "title": "포항_호미곶 해맞이광장 (2).jpg · 사진: 경상북도청 공식블로그",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/52/4056752_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": "bcd17ce6958e2f693660ae8a3ce5ab7e8c48f9468863f314befa8d544aa71ff0",
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 자료사진. 사진 제공처 경상북도청 공식블로그를 제목에도 표시. 기존 compact 경로와 호환되는 공식 Type3 두 장."
+      },
+      {
+        "contentId": "754052",
+        "eventIds": [
+          "seoul-seokchon-lake-luminarie-202627"
+        ],
+        "photos": [
+          {
+            "file": "71/3500871_image2_1.jpg",
+            "title": "서울_송파나루공원(석촌호수) (1)",
+            "type": 1,
+            "preview": true
+          },
+          {
+            "file": "72/3500872_image2_1.jpg",
+            "title": "서울_송파나루공원(석촌호수) (2)",
+            "type": 1,
+            "preview": false
+          }
+        ],
+        "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=754052&langDiv=KOR",
+        "evidence": [
+          {
+            "file": "71/3500871_image2_1.jpg",
+            "type": 1,
+            "title": "서울_송파나루공원(석촌호수) (1)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/71/3500871_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": 200,
+            "originalSha256": null,
+            "visuallyReviewed": true
+          },
+          {
+            "file": "72/3500872_image2_1.jpg",
+            "type": 1,
+            "title": "서울_송파나루공원(석촌호수) (2)",
+            "originalUrl": "https://tong.visitkorea.or.kr/cms/resource/72/3500872_image2_1.jpg",
+            "originalHttp": 200,
+            "previewHttp": null,
+            "originalSha256": null,
+            "visuallyReviewed": true
+          }
+        ],
+        "note": "행사장 호수 풍경 사진. 올해 루미나리에 점등 사진으로 소개하지 않음."
+      }
+    ]
+  },
+  "deduplication": {
+    "duplicateCandidateAdditions": 0,
+    "existingExcludedByUploader": [
+      "양림&크리스마스 문화축제",
+      "럭키칠곡 크리스마스 마켓"
+    ],
+    "existingEventRecordsPreserved": true,
+    "firstRegistrationHistoryPreserved": true,
+    "newCrossCatalogExclusions": [
+      {
+        "id": "date-korean-folk-village-yongin",
+        "catalog": "festivals",
+        "matchedId": "yongin-korean-folk-village-winter-202627",
+        "matchedName": "한국민속촌 겨울축제 · 설레는 신비마을, 정령들의 초대",
+        "reason": "같은 이름과 주소 또는 지도 위치"
+      },
+      {
+        "id": "date-kto-78a00ac3",
+        "catalog": "festivals",
+        "matchedId": "seoul-lotteworld-cookie-run-sweet-winter-202627",
+        "matchedName": "쿠키런 X 롯데월드: 스위트 윈터 어드벤처",
+        "reason": "같은 이름과 주소 또는 지도 위치"
+      },
+      {
+        "id": "date-kto-7be6babf",
+        "catalog": "festivals",
+        "matchedId": "yongin-everland-christmas-wish-2026",
+        "matchedName": "에버랜드 크리스마스 위시",
+        "reason": "같은 이름과 주소 또는 지도 위치"
+      }
+    ],
+    "policyNote": "기존 중복 정책은 행사 날짜·상태를 보지 않음. 이번 갱신으로 제외된 상설 장소 원본은 보존되며 축제 항목에서 조회됨. 행사 종료 후 상설 장소 자동 복원 개선은 별도 과제로 남음."
+  },
+  "dateDisplay": {
+    "outing": "나들이 방문 날짜 검색은 closedDates를 적용.",
+    "legacyFestival": "기존 축제 달력·ICS는 start/end 전체 기간을 표시하고 상세에서 휴무를 안내. 이번 자료 갱신에는 UI·달력 코드 변경 없음."
+  },
+  "verification": {
+    "manualFestivalTestsRun": false,
+    "exclusionManifestGeneration": {
+      "ok": true,
+      "errors": [],
+      "counts": {
+        "places": 902,
+        "drives": 35,
+        "walks": 306,
+        "restaurants": 3119,
+        "events": 990
+      },
+      "excludedCount": 7,
+      "visibleCount": 1235,
+      "routeReadyCount": 35,
+      "wroteExclusions": true
+    },
+    "releaseGate": "GitHub PR의 자동 Guide publication checks 확인 후 병합·배포·운영 화면 확인"
+  }
+}
