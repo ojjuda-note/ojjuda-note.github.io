@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "coverageRegions": [
     "서울",
     "부산",
@@ -22,7 +22,7 @@
     "경남",
     "제주"
   ],
-  "coverageNote": "전국 17개 시도의 공원·수목원·전망대·산책길·제주올레·등산로 등 306곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
+  "coverageNote": "전국 17개 시도의 공원·수목원·전망대·산책길·제주올레·등산로 등 319곳을 담았어요. 맛집·축제와 같은 장소는 데이트 목록에서 제외해요.",
   "planningNote": "권장 체류시간은 코스 편성을 위한 계획값이에요. 실제 걷는 시간이나 완주 시간을 뜻하지 않아요.",
   "coordinateNote": "각 공식 관광 안내의 대표 위치를 사용해요. 산책길의 실제 도로 경로나 출입구를 모두 표시하는 자료는 아니에요.",
   "parkingStatusNote": "available은 공식 페이지에 주차장 안내가 있다는 뜻이에요. 실시간 빈자리나 무료 주차를 뜻하지 않아요.",
@@ -9631,9 +9631,9 @@
       "summary": "아라뱃길 협곡 위 원형 전망대에서 물길을 내려다볼 수 있어요. 유리 바닥과 주변 조망 공간을 둘러보는 방문이에요.",
       "suggestedStayMinutes": 30,
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cd68fa2d-44bd-4f81-b78f-85a024dbc261",
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceUrl": "https://www.kwater.or.kr/giwaterway/ara/sub03_03.do",
+      "sourceName": "K-water 경인아라뱃길",
+      "sourceCheckedAt": "2026-12-16",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cd68fa2d-44bd-4f81-b78f-85a024dbc261",
         "method": "official-page-map-coordinate",
@@ -9643,11 +9643,11 @@
       "status": "active",
       "indoor": false,
       "reservation": "unknown",
-      "scheduleNote": "09:00~22:00 / 휴무 안내: 연중무휴",
+      "scheduleNote": "아라마루 전망대는 09:00~22:00로 안내돼요. 강우·강설·태풍 등 안전 우려가 있으면 이용이 제한돼요. 인접 아라폭포·대포분수는 2026-11-16부터 2027년 3월까지 동절기 가동 중단으로 안내됐어요. 전망대 이용과 폭포 가동은 구분해 확인해 주세요.",
       "priceNote": "",
       "parkingStatus": "available",
       "parkingNote": "가능",
-      "accessNote": "",
+      "accessNote": "기상 통제와 재개방 여부는 K-water 경인아라뱃길 공지를 확인해 주세요. 2026-12-05 우천 통제는 12-06 재개방으로 안내됐어요.",
       "transitAccess": [],
       "tags": [
         "아라뱃길",
@@ -9669,6 +9669,12 @@
           "sourceCheckedAt": "2026-12-04",
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/91/3542091_image3_1.jpg"
         }
+      ],
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=cd68fa2d-44bd-4f81-b78f-85a024dbc261",
+        "https://www.kwater.or.kr/giwaterway/ara/sub03_03.do",
+        "https://www.kwater.or.kr/giwaterway/ara/BBSMSTR_000000000021/1236/view.do",
+        "https://www.kwater.or.kr/giwaterway/ara/BBSMSTR_000000000021/1241/view.do"
       ]
     },
     {
@@ -19122,6 +19128,703 @@
           "sourceCheckedAt": "2026-12-15"
         }
       ]
+    },
+    {
+      "id": "official:busan-jukseong-dream-set",
+      "name": "죽성성당",
+      "category": "waterfront",
+      "region": "부산",
+      "city": "기장군",
+      "address": "부산광역시 기장군 기장읍 죽성리 134-7",
+      "lat": 35.241013,
+      "lng": 129.24864,
+      "summary": "바닷가 드라마 세트장과 주변 해안을 둘러보는 산책 장소예요. 실제 성당은 아니며, 내부 갤러리 관람은 전시 일정에 따라 달라요.",
+      "tags": [
+        "해안산책",
+        "드라마세트장",
+        "바다전망"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "무료로 안내해요.",
+      "accessNote": "두호마을 주민의 생활을 배려해 야간 소음과 통행을 막는 주차를 피해주세요.",
+      "parkingNote": "비짓부산 안내에 인근 무료 주차장이 있어요.",
+      "parkingStatus": "available",
+      "scheduleNote": "야외 공간은 상시·연중무휴로 안내해요. 내부 갤러리는 전시 일정을 따로 확인해 주세요.",
+      "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259",
+      "sourceName": "부산광역시 비짓부산",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259",
+      "verificationSources": [
+        "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259"
+      ],
+      "photoPageUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000301001001000&uc_seq=259",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "lat",
+          "lng"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      }
+    },
+    {
+      "id": "kto:walk-91c9d21b-50cc-4875-a717-c4fff63e3372",
+      "name": "흰여울문화마을",
+      "category": "waterfront",
+      "region": "부산",
+      "city": "영도구",
+      "address": "부산광역시 영도구 절영로 194 (영선동4가)",
+      "lat": 35.0798897489113,
+      "lng": 129.043539607828,
+      "summary": "영도 해안의 골목을 따라 바다와 마을 풍경을 만나는 산책 장소예요. 주민이 생활하는 골목이므로 조용히 걸으며 주변을 둘러봐 주세요.",
+      "tags": [
+        "해안골목",
+        "마을산책",
+        "바다전망"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "마을 산책과 개별 매장·전시의 이용 조건은 구분해 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "공식 관광정보에 주차 시설이 있어요. 이용 위치와 요금은 별도 확인이 필요해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "관광공사에는 상시 개방·연중무휴로 안내돼요. 골목 안 개별 시설의 운영시간은 서로 달라요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c9d21b-50cc-4875-a717-c4fff63e3372",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.ydculture.com/huinnyeoulculturetown1/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c9d21b-50cc-4875-a717-c4fff63e3372"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2684712&langDiv=KOR",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c9d21b-50cc-4875-a717-c4fff63e3372",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=91c9d21b-50cc-4875-a717-c4fff63e3372",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "91c9d21b-50cc-4875-a717-c4fff63e3372",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/51/3495851_image2_1.jpg",
+          "title": "부산_흰여울문화마을 (1)",
+          "alt": "흰여울문화마을 골목 사이로 보이는 바다 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2684712&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "official:jeju-hubak-tree-path",
+      "name": "후박나무길",
+      "category": "trail",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 선교로 807-31",
+      "lat": 33.4402971,
+      "lng": 126.6993798,
+      "summary": "선흘리 후박나무가 이어진 길에서 나무 그늘과 초록 풍경을 둘러보는 산책 장소예요. 별도 주차장이 없으니 접근 방법을 먼저 확인해 주세요.",
+      "tags": [
+        "후박나무",
+        "숲길",
+        "선흘리"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "요금은 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "비짓제주에 주차장이 없다고 안내돼요.",
+      "parkingStatus": "unavailable",
+      "scheduleNote": "운영시간과 휴무일은 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101"
+      ],
+      "photoPageUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013101",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "pre[data-key=latitude]",
+          "pre[data-key=longitude]"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      }
+    },
+    {
+      "id": "kto:walk-10301f56-cc9d-4d90-88a4-5e9fbae4942d",
+      "name": "동백포레스트",
+      "category": "garden",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 생기악로 53-38",
+      "lat": null,
+      "lng": null,
+      "summary": "동백나무 사이의 길을 걷고 정원을 바라보는 겨울 운영 정원이에요. 개화 상태는 날씨에 따라 달라지며 운영 기간 안에 방문해야 해요.",
+      "tags": [
+        "동백정원",
+        "겨울운영",
+        "정원산책"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "공식 일반 입장료는 성인 7,000원, 청소년·경로 5,000원이에요. 카페 이용은 별도예요.",
+      "accessNote": "",
+      "parkingNote": "운영자 안내에 무료 주차가 가능해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "11월 중순~2월 말에 휴무 없이 09:00~18:00 운영하고 입장은 17:00에 마감해요. 3~10월은 휴장 안내예요.",
+      "sourceUrl": "https://cameliaforest.com/",
+      "sourceName": "동백포레스트 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://cameliaforest.com/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=10301f56-cc9d-4d90-88a4-5e9fbae4942d",
+        "https://cameliaforest.com/",
+        "https://cameliaforest.com/data.js",
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008003"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2806043&langDiv=KOR",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://cameliaforest.com/",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "seasonal": true,
+      "operatingMonths": [
+        1,
+        2,
+        12
+      ],
+      "seasonSourceUrl": "https://cameliaforest.com/",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/83/4118283_image2_1.jpg",
+          "title": "서귀포_동백포레스트 (1).jpg",
+          "alt": "동백포레스트 동백나무와 건물 주변 자료사진. 현재 개화 상태와 다를 수 있어요.",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2806043&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "kto:walk-f1f6a489-bd74-42a8-be35-afd75748aa00",
+      "name": "제주동백수목원",
+      "category": "garden",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 태위로 288",
+      "lat": 33.2757380001488,
+      "lng": 126.678223990568,
+      "summary": "둥글게 가꾼 동백나무 사이를 걸으며 겨울 정원을 둘러보는 수목원이에요. 계절 운영 시설로 개장·휴장 공지와 개화 상태를 확인해 주세요.",
+      "tags": [
+        "동백",
+        "수목원",
+        "겨울운영"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "일반 성인 8,000원·어린이 5,000원이에요. 단체·할인 조건은 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "운영자가 안내한 주차장 주소는 남원읍 위미리 931-1이에요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영자 공지상 2026년 11월 20일 겨울 시즌 개장. 운영기에는 매일 09:00~18:00, 발권 마감 17:00이며 겨울 외 기간에는 휴장해요.",
+      "sourceUrl": "https://jejucamellia.co.kr/information/?bmode=view&idx=176125342",
+      "sourceName": "제주동백수목원 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://jejucamellia.co.kr/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f1f6a489-bd74-42a8-be35-afd75748aa00",
+        "https://jejucamellia.co.kr/",
+        "https://jejucamellia.co.kr/information/?bmode=view&idx=176125342"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2806115&langDiv=KOR",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://jejucamellia.co.kr/",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f1f6a489-bd74-42a8-be35-afd75748aa00",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f1f6a489-bd74-42a8-be35-afd75748aa00",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "seasonal": true,
+      "operatingMonths": [
+        1,
+        2,
+        12
+      ],
+      "seasonSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f1f6a489-bd74-42a8-be35-afd75748aa00",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3582835_image2_1.jpg",
+          "title": "서귀포_제주동백수목원 (1)",
+          "alt": "제주동백수목원의 둥근 동백나무 군락 자료사진. 현재 개화 상태와 다를 수 있어요.",
+          "credit": "한국관광공사",
+          "license": "공공누리 제3유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType3.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2806115&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "official:jeju-saryeoni-forest-trail",
+      "name": "사려니숲길",
+      "category": "trail",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 교래리 산 137-1",
+      "lat": null,
+      "lng": null,
+      "summary": "삼나무와 여러 수종이 있는 숲길을 걷는 장소예요. 입구와 반환 지점을 미리 정하고, 통제 구간을 넘어가지 않도록 현장 안내를 확인해 주세요.",
+      "tags": [
+        "숲길",
+        "삼나무",
+        "구간통제확인"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "요금은 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "물찻오름은 평소 출입이 제한돼요. 방문 전 기상·탐방로 통제 공지를 확인하고 입구 부근에서 안내된 길로만 걸어 주세요.",
+      "parkingNote": "비자림로변 입구에는 주차공간이 없어요. 공식 안내는 남조로변 붉은오름 입구 쪽 주차장 이용을 권해요.",
+      "parkingStatus": "available",
+      "scheduleNote": "09:00~17:00, 17:00까지 퇴장. 연중무휴 안내이나 우천·폭설 등 기상 악화 때 일부 또는 전 구간이 통제될 수 있어요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500281",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500281",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500281"
+      ],
+      "photoPageUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500281",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500281",
+      "parkingSourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "official:jeju-keuneong-coastal-scenery",
+      "name": "큰엉해안경승지",
+      "category": "waterfront",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 남원읍 태위로 522-17",
+      "lat": 33.27337869999999,
+      "lng": 126.7037541,
+      "summary": "남원 해안절벽 위 산책로를 따라 바다와 바위 풍경을 둘러보는 장소예요. 잔디밭과 벤치에서 잠시 쉬며 해안을 감상할 수 있어요.",
+      "tags": [
+        "해안산책",
+        "경승지",
+        "남원"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "요금은 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "accessNote": "",
+      "parkingNote": "",
+      "parkingStatus": "unknown",
+      "scheduleNote": "운영시간과 휴무일은 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014270",
+      "sourceName": "제주관광공사 비짓제주",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014270",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014270"
+      ],
+      "photoPageUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014270",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014270",
+        "method": "official-page-embedded-map",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "pre[data-key=latitude]",
+          "pre[data-key=longitude]"
+        ],
+        "note": "공식 안내에 연결된 장소 대표 지도 좌표예요. 현장의 입구 안내를 확인해 주세요."
+      }
+    },
+    {
+      "id": "kto:walk-4cefafc0-d9ff-4d8b-a90c-de80289a95b6",
+      "name": "제주허브동산",
+      "category": "garden",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주특별자치도 서귀포시 표선면 돈오름로 170",
+      "lat": 33.33042766946981,
+      "lng": 126.81557953413197,
+      "summary": "표선에서 허브와 정원 풍경을 걸으며 둘러보는 장소예요. 족욕 등 별도 체험은 운영 조건을 확인한 뒤 이용해 주세요.",
+      "tags": [
+        "허브",
+        "정원산책",
+        "표선"
+      ],
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "사전 예약이 필요한지는 확인되지 않았어요. 방문 전 공식 안내를 확인해 주세요.",
+      "priceNote": "일반 성인13,000원·청소년11,000원·어린이10,000원이에요. 족욕 체험은 입장료와 별도15,000원으로 안내해요.",
+      "accessNote": "",
+      "parkingNote": "공식 관광정보에 주차 시설이 있어요. 주차 요금은 미확인이에요.",
+      "parkingStatus": "available",
+      "scheduleNote": "운영자 관람 안내는09:00~22:00이며 연중무휴예요. 야간 최종 입장 시간은 출발 전에 확인해 주세요.",
+      "sourceUrl": "http://www.herbdongsan.com/page.php?p=1_2",
+      "sourceName": "제주허브동산 운영자",
+      "sourceCheckedAt": "2026-12-16",
+      "status": "active",
+      "website": "http://www.herbdongsan.com/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4cefafc0-d9ff-4d8b-a90c-de80289a95b6",
+        "http://www.herbdongsan.com/",
+        "http://www.herbdongsan.com/page.php?p=1_2"
+      ],
+      "photoPageUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128345&langDiv=KOR",
+      "kind": "walk",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4cefafc0-d9ff-4d8b-a90c-de80289a95b6",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4cefafc0-d9ff-4d8b-a90c-de80289a95b6",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "4cefafc0-d9ff-4d8b-a90c-de80289a95b6",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "공식 관광 안내의 대표 위치이며 입구·주차장 위치와 다를 수 있어요."
+      },
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/85/3551485_image2_1.jpg",
+          "title": "제주_제주허브동산 (7)",
+          "alt": "제주허브동산 정원과 산책로 자료사진",
+          "credit": "한국관광공사",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=128345&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "official:incheon-gyeyang-araon",
+      "name": "계양 아라온 빛의거리",
+      "region": "인천",
+      "city": "계양구",
+      "address": "인천광역시 계양구 장기동 109-1",
+      "lat": null,
+      "lng": null,
+      "summary": "경인아라뱃길의 수변 공간을 따라 걸으며 경관조명을 만나는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "공식 대표 좌표가 확인되지 않아 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "수변 공간은 00:00~24:00, 연중무휴로 안내돼요. 조명 점등 시간과 운영 변경은 확인 후 방문해 주세요.",
+      "sourceUrl": "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA24121115092826324",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA24121115092826324",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA24121115092826324",
+        "https://itour.incheon.go.kr/thmtour/cardnews/detail.do?cotId=CAR25091111243853354"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "수변산책",
+        "경관조명",
+        "야경"
+      ],
+      "category": "waterfront",
+      "kind": "walk"
+    },
+    {
+      "id": "official:incheon-sorae-rail-bridge",
+      "name": "소래철교",
+      "region": "인천",
+      "city": "남동구",
+      "address": "인천광역시 남동구 장도로 86-18",
+      "lat": 37.3973244589083,
+      "lng": 126.738828295614,
+      "summary": "옛 철교 위 보행 공간에서 소래포구와 수로의 풍경을 바라보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "관람료는 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능·유료로 안내돼요. 세부 요금은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "00:00~24:00, 연중무휴로 안내돼요. 기상과 현장 통제에 따라 이용이 달라질 수 있어요.",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122814445089920",
+      "sourceName": "인천관광공사 인천투어",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122814445089920",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122814445089920"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "보행교",
+        "수변산책",
+        "포구전망"
+      ],
+      "category": "waterfront",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122814445089920",
+        "method": "official-page-map-script",
+        "checkedAt": "2026-12-16",
+        "responseFields": [
+          "mapy",
+          "mapx"
+        ],
+        "note": "인천관광공사 소래철교 상세 페이지가 사용하는 장소 대표 지도 좌표예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21122814445089920",
+      "parkingSourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "kto:walk-131dfad7-e8ea-4d82-a850-3923bc2b3a7c",
+      "name": "청라호수공원",
+      "region": "인천",
+      "city": "서해구",
+      "address": "인천광역시 서해구 크리스탈로 59 (경서동)",
+      "lat": 37.530542400508,
+      "lng": 126.636266993779,
+      "summary": "호수 둘레 수변 산책로에서 물가와 도심 풍경을 즐기는 공원이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능으로 안내돼요. 주차 요금은 별도 확인해 주세요.",
+      "scheduleNote": "상시 개방·연중무휴로 안내돼요. 음악분수와 경관조명 운영은 공원 공지에서 별도로 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=131dfad7-e8ea-4d82-a850-3923bc2b3a7c",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://www.insiseol.or.kr/park/cheongna/",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=131dfad7-e8ea-4d82-a850-3923bc2b3a7c"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "호수",
+        "수변산책",
+        "도심공원"
+      ],
+      "category": "waterfront",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=131dfad7-e8ea-4d82-a850-3923bc2b3a7c",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "131dfad7-e8ea-4d82-a850-3923bc2b3a7c",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=131dfad7-e8ea-4d82-a850-3923bc2b3a7c",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/16/4123316_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/16/4123316_image2_1.jpg",
+          "title": "인천_서구_청라호수공원 (7).jpg",
+          "alt": "청라호수공원의 호수와 수변 산책로",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=2465152&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=131dfad7-e8ea-4d82-a850-3923bc2b3a7c"
+    },
+    {
+      "id": "kto:walk-f7115d9a-46c6-4715-a676-e774116dfe8f",
+      "name": "수봉공원(수봉별마루)",
+      "region": "인천",
+      "city": "미추홀구",
+      "address": "인천광역시 미추홀구 수봉안길 84 (숭의동)",
+      "lat": 37.45982981398641,
+      "lng": 126.66329471570951,
+      "summary": "공원의 숲길과 전망 공간을 걸으며 수봉별마루의 경관조명을 함께 둘러보는 산책 장소예요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "공원 관람은 무료로 안내돼요.",
+      "accessNote": "",
+      "parkingStatus": "available",
+      "parkingNote": "주차 가능·유료로 안내돼요. 세부 요금은 현장 안내를 확인해 주세요.",
+      "scheduleNote": "공원은 00:00~24:00, 연중무휴로 안내돼요. 경관조명은 일몰 후~23:00 안내를 확인했으며 기상과 시설 사정에 따라 달라질 수 있어요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7115d9a-46c6-4715-a676-e774116dfe8f",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7115d9a-46c6-4715-a676-e774116dfe8f",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7115d9a-46c6-4715-a676-e774116dfe8f",
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121615505259129",
+        "https://itour.incheon.go.kr/thmtour/cardnews/detail.do?cotId=CAR25091111243853354"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "공원",
+        "전망",
+        "경관조명"
+      ],
+      "category": "park",
+      "kind": "walk",
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7115d9a-46c6-4715-a676-e774116dfe8f",
+        "method": "official-page-public-map-response",
+        "checkedAt": "2026-12-16",
+        "endpoint": "https://korean.visitkorea.or.kr/call",
+        "command": "TOUR_CONTENT_BODY_DETAIL",
+        "contentId": "f7115d9a-46c6-4715-a676-e774116dfe8f",
+        "responseFields": [
+          "body.detail.mapY",
+          "body.detail.mapX"
+        ],
+        "note": "한국관광공사 공식 지도에서 제공한 해당 장소의 대표 위치예요. 입구·주차장 위치와 다를 수 있어요."
+      },
+      "parkingSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD21121615505259129",
+      "parkingSourceCheckedAt": "2026-12-16",
+      "photos": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/08/4123308_image2_1.jpg",
+          "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/08/4123308_image2_1.jpg",
+          "title": "인천_미추홀구_수봉공원 (6).jpg",
+          "alt": "수봉공원의 나무 데크 전망길과 주변 도심 풍경",
+          "credit": "한국관광공사 관광콘텐츠랩",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/hubTourSearchCatDetail?contentId=127544&langDiv=KOR",
+          "sourceName": "한국관광공사 관광콘텐츠랩",
+          "sourceCheckedAt": "2026-12-16"
+        }
+      ],
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f7115d9a-46c6-4715-a676-e774116dfe8f"
+    },
+    {
+      "id": "official:incheon-gulpo-bitnuri",
+      "name": "굴포빛누리",
+      "region": "인천",
+      "city": "부평구",
+      "address": "인천광역시 부평구 장제로 267 일원 (갈산유수지)",
+      "lat": null,
+      "lng": null,
+      "summary": "갈산유수지와 굴포천 주변에서 야간 경관조명을 만나는 야외 산책 공간이에요.",
+      "status": "active",
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "",
+      "priceNote": "",
+      "accessNote": "공식 대표 좌표가 확인되지 않아 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "야간 경관조명이 있는 산책 공간이에요. 현재 점등 시간과 운영 변경은 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e0c4d5a4-2f33-4de5-b610-d296ffe27c72",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-16",
+      "website": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e0c4d5a4-2f33-4de5-b610-d296ffe27c72",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e0c4d5a4-2f33-4de5-b610-d296ffe27c72",
+        "https://blog.naver.com/withbupyeong/223533862480",
+        "https://portal.icbp.go.kr/bpgncce/"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 체류시간 계획이며 실제 이용·보행시간과 다를 수 있어요.",
+      "tags": [
+        "수변산책",
+        "경관조명",
+        "갈산유수지"
+      ],
+      "category": "waterfront",
+      "kind": "walk",
+      "photoPageUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e0c4d5a4-2f33-4de5-b610-d296ffe27c72"
     }
   ]
 }
