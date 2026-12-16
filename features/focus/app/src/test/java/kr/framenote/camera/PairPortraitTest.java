@@ -443,6 +443,28 @@ public class PairPortraitTest {
                 }
                 assertFalse(edits.needsNativePreview(640,1280,32L<<20));
                 assertTrue(preview.sameAs(patch));
+                if(layout==Layout.OVERLAP||layout==Layout.SEPARATE||layout==Layout.EYES
+                        ||layout==Layout.LANDMARKS||layout==Layout.WIDE||layout==Layout.SKIN_ONLY){
+                    assertTrue("compact "+layout,edits.needsRegionPreview(640,1280,8L<<20));
+                    assertFalse(edits.needsRegionPreview(640,1280,4L<<20));
+                    int[] compactReads={0};
+                    Bitmap compact=edits.regionPreview(original,r->{
+                        assertTrue(r.width()*r.height()<=512*512);
+                        compactReads[0]++;
+                        return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+                    },8L<<20);
+                    assertNotNull(compact);
+                    try{
+                        assertTrue(compact.sameAs(patch));
+                        assertEquals(reads[0],compactReads[0]);
+                    }finally{compact.recycle();}
+                    if(tag==1){
+                        int[] remaining={reads[0]};
+                        assertNull(edits.regionPreview(original,r->--remaining[0]==0?null:
+                                Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),8L<<20));
+                        assertEquals(0,remaining[0]);
+                    }
+                }
                 // Exercise automatic selection without the full native preview
                 // budget. A rejected region decoder must not erase the edits.
                 if(layout.complexionOnly()||layout==Layout.JOINED||layout==Layout.BROAD_SHARED){

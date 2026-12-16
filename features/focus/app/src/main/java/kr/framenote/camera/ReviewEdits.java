@@ -292,13 +292,15 @@ final class ReviewEdits {
         return plan.tiles.size()<=16?plan:null;
     }
 
-    // A pair of small skin-only crops needs neither a full sensor copy
-    // nor the detail mesh workspace. Hold one crop at a time. Never retry
-    // a full decode against this budget if the region decoder fails.
-    private RegionPlan compactSkin(int w,int h,long available){
-        if(geometry.body!=null||geometry.finishPair==null||!geometry.finishPair.skinOnly()
-                ||Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE)return null;
+    // Subsampling can remove both eyes even when a native pass was
+    // recorded. Transfer only the change at the review taps, keeping
+    // the original subsampled JPEG as the base. Never retry a full decode.
+    private RegionPlan compactFaces(int w,int h,long available){
+        if(geometry.body!=null||geometry.finishPair==null)return null;
+        boolean subsampled=Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE;
+        if(!subsampled&&!geometry.finishPair.skinOnly())return null;
         if(halfMatrix!=null||halfCurve!=null||halfNoise!=0||faces.length!=0){
+            if(subsampled)return null;
             // Output, encoded bytes and decoder copy, then 1.75 MiB for
             // filter buffers, axes and decoder overhead. Two ARGB bands
             // coexist only until the sensor read has been rotated.
@@ -311,9 +313,14 @@ final class ReviewEdits {
         if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||plan.joinReads)return null;
         for(FaceTile tile:plan.tiles){
             Rect r=tile.crop;
-            // Decoder and rotated crop, sample references and row guards.
-            if(!tile.finish||r.width()>256||r.height()>256
-                    ||available<=fixed+16L*r.width()*r.height())return null;
+            // At >=2x reduction the retained reference needs at most
+            // a quarter of the tile plus boundary taps. The decoded
+            // sensor is recycled before allocating the reference. The
+            // fixed reserve covers filter strips, masks and decoder state.
+            int edge=subsampled?512:256;
+            long bytesPerPixel=subsampled?8L:16L;
+            if(!tile.finish||r.width()>edge||r.height()>edge
+                    ||available<=fixed+bytesPerPixel*r.width()*r.height())return null;
         }
         plan.compact=true;
         return plan;
@@ -322,7 +329,7 @@ final class ReviewEdits {
     private RegionPlan regionPlan(int w,int h,long available){
         if(!needsSaveGrid(w,h)||faces.length>2)return null;
         long reserve=(geometry.body==null?24L:36L)*1024*1024;
-        if(available<=entry.length()*2+reserve)return compactSkin(w,h,available);
+        if(available<=entry.length()*2+reserve)return compactFaces(w,h,available);
         if((halfMatrix!=null||halfCurve!=null||halfNoise!=0||geometry.body!=null)
                 &&needsNativePreview(w,h,available))return null;
         RegionPlan plan=planPatches();
