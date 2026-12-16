@@ -13,6 +13,43 @@ import static org.junit.Assert.*;
 @Config(sdk=30)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class PairPortraitTest {
+    @Test public void unchangedFillDoesNotRewriteHighlightsOrSolidBlack(){
+        Bitmap target=Bitmap.createBitmap(179,93,Bitmap.Config.ARGB_8888);
+        try{
+            for(int color:new int[]{Color.WHITE,Color.BLACK,Color.RED}){
+                target.eraseColor(color);
+                int version=target.getGenerationId();
+                assertFalse(Portrait.fillShadows(target,.18f,93.3f,41.7f,62,47));
+                assertEquals(version,target.getGenerationId());
+            }
+        }finally{target.recycle();}
+    }
+
+    @Test public void clippedFillMatchesScalarAcrossStripBoundaries(){
+        int w=137,h=103;
+        Bitmap target=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        int[] expected=new int[w*h],actual=new int[w*h];
+        Random rng=new Random(75);
+        float cy=46.75f,rx=42.5f,ry=53.125f;
+        float[] gains=Portrait.gainByLuma(.18f);
+        try{
+            for(float cx:new float[]{8.4f,66.5f,129.3f}){
+                for(int i=0;i<expected.length;i++)expected[i]=rng.nextInt()|0xff000000;
+                target.setPixels(expected,0,w,0,0,w,h);
+                assertTrue(Portrait.fillShadows(target,.18f,cx,cy,rx,ry));
+                target.getPixels(actual,0,w,0,0,w,h);
+                for(int i=0;i<expected.length;i++){
+                    float u=(i%w+.5f-cx)/rx,v=(i/w+.5f-cy)/ry;
+                    int c=expected[i],r=Color.red(c),g=Color.green(c),b=Color.blue(c);
+                    float gain=gains[Portrait.luminance(c)]*Portrait.feather(u*u+v*v);
+                    float scale=1+Math.min(gain,255f/Math.max(1,Math.max(r,Math.max(g,b)))-1);
+                    expected[i]=Color.rgb(Math.round(r*scale),Math.round(g*scale),Math.round(b*scale));
+                }
+                assertArrayEquals(expected,actual);
+            }
+        }finally{target.recycle();}
+    }
+
     @Test public void mixedToneMatchesEveryScalarPixelAcrossStripsAndCollisions(){
         int w=263,h=67;
         Bitmap target=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);

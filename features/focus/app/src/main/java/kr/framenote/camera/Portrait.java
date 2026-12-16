@@ -305,27 +305,39 @@ final class Portrait {
         int top=Math.max(0,(int)Math.floor(cy-extentY)),bottom=Math.min(h,(int)Math.ceil(cy+extentY));
         if(left>=right||top>=bottom)return false;
         float[] perLuma=gainByLuma(gain);
-        int[] row=new int[right-left];
+        int width=right-left;
+        // Bound the temporary buffer on wide photos. An unchanged strip
+        // needs no write back, including the clipped edges of the ellipse.
+        int rows=Math.min(bottom-top,Math.min(16,Math.max(1,16384/width)));
+        int[] strip=new int[width*rows];
         boolean changed=false;
-        for(int py=top;py<bottom;py++){
-            image.getPixels(row,0,row.length,left,py,row.length,1);
-            float dy=py+.5f-cy;
-            for(int i=0;i<row.length;i++){
-                float dx=left+i+.5f-cx;
-                float along=(cos*dx+sin*dy)/rx,across=(cos*dy-sin*dx)/ry;
-                float distance=along*along+across*across;
-                if(distance>=1)continue;
-                int c=row[i];
-                float local=perLuma[luminance(c)]*feather(distance);
-                if(local==0)continue;
-                int r=Color.red(c),g=Color.green(c),b=Color.blue(c);
-                // Apply the same gain to every channel. Do not brighten clipped colours.
-                float allowed=255f/Math.max(1,Math.max(r,Math.max(g,b)))-1;
-                float factor=1+Math.min(local,allowed);
-                row[i]=Color.rgb(Math.round(r*factor),Math.round(g*factor),Math.round(b*factor));
-                changed|=c!=row[i];
+        for(int start=top;start<bottom;start+=rows){
+            int end=Math.min(bottom,start+rows);
+            image.getPixels(strip,0,width,left,start,width,end-start);
+            boolean dirty=false;
+            for(int py=start;py<end;py++){
+                float dy=py+.5f-cy;
+                int offset=(py-start)*width;
+                for(int i=0;i<width;i++){
+                    float dx=left+i+.5f-cx;
+                    float along=(cos*dx+sin*dy)/rx,across=(cos*dy-sin*dx)/ry;
+                    float distance=along*along+across*across;
+                    if(distance>=1)continue;
+                    int c=strip[offset+i];
+                    float local=perLuma[luminance(c)]*feather(distance);
+                    if(local==0)continue;
+                    int r=Color.red(c),g=Color.green(c),b=Color.blue(c);
+                    // Apply the same gain to every channel. Do not brighten clipped colours.
+                    float allowed=255f/Math.max(1,Math.max(r,Math.max(g,b)))-1;
+                    float factor=1+Math.min(local,allowed);
+                    strip[offset+i]=Color.rgb(Math.round(r*factor),Math.round(g*factor),Math.round(b*factor));
+                    dirty|=c!=strip[offset+i];
+                }
             }
-            image.setPixels(row,0,row.length,left,py,row.length,1);
+            if(dirty){
+                image.setPixels(strip,0,width,left,start,width,end-start);
+                changed=true;
+            }
         }
         return changed;
     }
