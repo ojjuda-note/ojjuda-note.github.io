@@ -2437,6 +2437,25 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void raisedWristUsesSolidNativeSupportAtASoftGridEdge()throws Exception{
+        // y=.10 is inside row 25. On the 128 grid the rounded sample
+        // blends rows 26 and 27, where the finger opening already starts.
+        for(int width=6;width<=12;width++){
+            clasp();
+            for(int y=27;y<33;y++)for(int x=122;x<122+width;x++)mask.setPixel(x,y,Color.TRANSPARENT);
+            calls=0;
+            Proportions pair=plan(this::raised);
+            assertNotNull("width "+width,pair);
+            assertEquals(2,calls);
+            assertEquals(0,shift(pair,.49f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            // Keep the center connected, but break its local support.
+            mask.setPixel(125,24,Color.TRANSPARENT);
+            calls=0;
+            assertNull(plan(this::raised));
+        }
+    }
+
     @Test public void shortOrInterruptedGapsMustNotEraseTheHandStrip()throws Exception{
         clasp();
         fill(98,20,158,55);

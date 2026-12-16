@@ -573,6 +573,22 @@ final class Proportions {
         }
     }
 
+    // The rounded mesh sample can straddle the first row of a finger gap
+    // even though the measured wrist is fully inside the clasp. Keep the
+    // face-connected mesh requirement and verify the original neighborhood
+    // only for an overhead wrist, never for joints in the editable band.
+    private static boolean supportedRaisedWrist(int[] alpha,Bitmap mask,float x,float y){
+        int cell=index(x,y);
+        if(alpha[cell]<105||cell<GRID||alpha[cell-GRID]<185
+                ||mask.getWidth()!=2*GRID||mask.getHeight()!=2*GRID)return false;
+        int col=(int)(x*mask.getWidth()),row=(int)(y*mask.getHeight());
+        if(col<1||col+1>=mask.getWidth()||row<1||row+1>=mask.getHeight()
+                ||row+1!=2*(cell/GRID))return false;
+        for(int j=row-1;j<=row+1;j++)for(int i=col-1;i<=col+1;i++)
+            if((mask.getPixel(i,j)>>>24)<185)return false;
+        return true;
+    }
+
     static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,
                                   float top,float bottom,float[] armDrift,PairTexture texture){
         return torso(sample,original,b,mask,profile,armDrift,top,bottom,texture);
@@ -595,7 +611,13 @@ final class Proportions {
                 ||!jointOnPerson(alpha,original.p[6][1],original.p[6][0]))return null;
         if(pair){
             // Every arm and hip must be in the same connected component as this face.
-            for(int j=7;j<=12;j++)if(!original.has(j)||!jointOnPerson(alpha,original.p[j][1],original.p[j][0]))return null;
+            for(int j=7;j<=12;j++){
+                if(!original.has(j))return null;
+                float x=original.p[j][1],y=original.p[j][0];
+                if(jointOnPerson(alpha,x,y))continue;
+                if((j!=9&&j!=10)||y>=b.centerY()||y>=original.p[j-2][0]
+                        ||!supportedRaisedWrist(alpha,mask,x,y))return null;
+            }
             if(!jointOnPerson(alpha,original.p[0][1],original.p[0][0]))return null;
         }
         boolean hips=original.has(11)&&original.has(12);
