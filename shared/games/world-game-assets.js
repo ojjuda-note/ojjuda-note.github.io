@@ -1,11 +1,11 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261216-photo-login1'
+ const revision='20261216-cloud-progress1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
-  onecard:'2.8.5',
+  onecard:'2.8.6',
   croc:'1.10.2',
   liar:'1.12.2',
   king:'1.17.2',
@@ -28,24 +28,24 @@
   festival:'1.6.26',
   restaurants:'1.13.38',
   recommendations:'1.7.2',
-  archery:'3.8.6',
-  bang:'1.16.4',
+  archery:'3.8.7',
+  bang:'1.16.5',
   tank:'1.22.2',
-  solitaire:'1.11.0',
-  mines:'1.9.5',
-  sacheonseong:'1.23.3',
-  saetbyeol:'1.14.3',
+  solitaire:'1.11.1',
+  mines:'1.9.6',
+  sacheonseong:'1.23.4',
+  saetbyeol:'1.14.4',
   yut:'1.25.1',
-  tour:'1.10.3',
+  tour:'1.10.4',
   ttang:'1.11.2',
   photo_ttang:'1.12.1',
   mole:'1.15.0',
-  ant:'1.3.1',
+  ant:'1.3.2',
   runner:'3.9.0',
   stacker:'1.11.0',
-  breakout:'1.13.0',
-  spot:'1.18.7',
-  screw:'2.29.3',
+  breakout:'1.13.1',
+  spot:'1.18.8',
+  screw:'2.29.4',
   janggi:'1.21.3',
   chess:'1.9.4',
   billiards:'1.9.4',
@@ -128,6 +128,12 @@
   revision,updateRevision,
   version:id=>versions[id]||'',
   ready:id=>(groups[id]||[]).every(resourceReady),
-  load:id=>waitForAssets(Promise.all((groups[id]||[]).map(loadResource)))
+  load:id=>waitForAssets((async()=>{
+   // The files start downloading now; the game waits for the account's save too.
+   const assets=Promise.all((groups[id]||[]).map(loadResource));
+   assets.catch(()=>{});
+   try{await window.OjjudaArcadeProgress?.ready?.();}catch{}
+   return assets;
+  })())
  };
 })();
