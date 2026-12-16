@@ -199,23 +199,49 @@ final class DetailMeshSampler {
     // source for an entire incident cell, cubic interpolation and denoising.
     static final class PairBands {
         private final Rect area,active;
-        private final int cols,rows,halo,step;
+        private final int cols,rows,halo;
+        private final Rect[] bands=new Rect[8];
+        private final boolean complete;
         private final float[] vertices;
 
         PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int pad){
             this.area=area;this.cols=cols;this.rows=rows;this.vertices=vertices;
             this.active=active;
             halo=(int)Math.ceil(area.width()/(float)cols)+2*pad+4;
-            step=512*512/active.height()-2*halo;
+            int step=512*512/active.height()-2*halo;
+            complete=step>0&&plan(step,pad);
         }
 
-        boolean fits(){return step>0&&active.width()<=8*step;}
-
-        Rect band(int index){
-            int x=active.left+index*step;
-            if(x>=active.right)return null;
-            return new Rect(x,active.top,Math.min(active.right,x+step),active.bottom);
+        // Only incident cells move. Leave pinned columns between people
+        // undecoded when they would occupy a separate band.
+        private boolean plan(int step,int pad){
+            float dx=area.width()/(float)cols,dy=area.height()/(float)rows;
+            int count=0;
+            Rect last=null;
+            for(int i=0;i<=cols;i++){
+                boolean moved=false;
+                for(int j=0;j<=rows;j++){
+                    int at=2*(j*(cols+1)+i);
+                    if(vertices[at]!=i*dx||vertices[at+1]!=j*dy){moved=true;break;}
+                }
+                if(!moved)continue;
+                int x=Math.max(active.left,area.left+(int)Math.floor((i-1)*dx)-pad);
+                int end=Math.min(active.right,area.left+(int)Math.ceil((i+1)*dx)+pad);
+                if(last!=null)x=Math.max(x,last.right);
+                while(x<end){
+                    if(last==null||x>=last.left+step){
+                        if(count==bands.length)return false;
+                        last=bands[count++]=new Rect(x,active.top,x,active.bottom);
+                    }
+                    last.right=Math.min(end,last.left+step);
+                    x=last.right;
+                }
+            }
+            return count>0;
         }
+
+        boolean fits(){return complete;}
+        Rect band(int index){return index<bands.length?bands[index]:null;}
 
         Rect crop(Rect band){
             return new Rect(Math.max(active.left,band.left-halo),active.top,

@@ -758,6 +758,24 @@ public class PairPortraitTest {
         checkBodyReview(false,7);
     }
 
+    @Test public void jointReviewSkipsEmptyGapButRejectsDenseOversizedMesh(){
+        Rect frame=new Rect(0,0,3600,1000);
+        int cols=120,rows=25;
+        float[] vertices=new float[2*(cols+1)*(rows+1)];
+        for(int j=0,k=0;j<=rows;j++)for(int i=0;i<=cols;i++){
+            vertices[k++]=30*i;
+            vertices[k++]=40*j;
+        }
+        for(int i:new int[]{10,110})vertices[2*(12*(cols+1)+i)]+=.5f;
+        DetailMeshSampler.PairBands sparse=new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,10);
+        assertTrue(sparse.fits());
+        assertTrue(sparse.band(0).contains(300,480));
+        assertTrue(sparse.band(1).contains(3300,480));
+        assertNull(sparse.band(2));
+        for(int i=1;i<cols;i++)vertices[2*(12*(cols+1)+i)]+=.5f;
+        assertFalse(new DetailMeshSampler.PairBands(frame,cols,rows,vertices,frame,10).fits());
+    }
+
     @Test public void jointReviewOversizedEyeRegionsKeepBothBodiesAndGuardFullFaces()throws Exception{
         checkBodyReview(true,1);
     }
@@ -820,7 +838,7 @@ public class PairPortraitTest {
             return Bitmap.createBitmap(sensor,r.left,r.top,r.width(),r.height());
         });
         assertNotNull(partial);
-        assertTrue("body and face bands",reads[0]>2&&reads[0]<=10);
+        assertTrue("body and face bands",reads[0]>2&&reads[0]<=6);
         if(tag==1){
             int[] attempts={0};
             assertNull(edits.regionPreview(original,r->++attempts[0]==2?null:
