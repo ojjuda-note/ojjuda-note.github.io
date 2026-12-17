@@ -118,6 +118,9 @@ LIFETIME_COMPONENTS = '''
         <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
       </intent-filter>
     </activity>
+    <receiver android:name="kr.ojjuda.lifetime.recording.WalkBootReceiver" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+    </receiver>
     <service android:name="kr.ojjuda.lifetime.recording.WalkService" android:exported="false" android:foregroundServiceType="health" />
     <service android:name="kr.ojjuda.lifetime.recording.PathService" android:exported="false" android:foregroundServiceType="location" />
     <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
@@ -366,3 +369,4 @@ def prepare():
 
 if __name__ == '__main__':
     prepare()
+

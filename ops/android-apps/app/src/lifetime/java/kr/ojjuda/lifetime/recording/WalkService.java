@@ -6,6 +6,27 @@ import org.json.JSONObject;
 
 public final class WalkService extends Recording implements SensorEventListener {
     static volatile boolean active;
+    private static WalkService instance;
+    private final android.os.Handler clock=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable permissionCheck=new Runnable(){public void run(){
+        if(!running)return;
+        if(!WalkAccess.canResume(WalkService.this)){finish("만보기 권한 또는 알림 설정을 확인해 주세요.");return;}
+        clock.postDelayed(this,30000);
+    }};
+    private final Runnable midnight=new Runnable(){public void run(){
+        if(running){ensureTodayRow();refreshNotice();scheduleMidnight();}
+    }};
+    private void scheduleMidnight(){
+        long now=System.currentTimeMillis();
+        long next=java.time.Instant.ofEpochMilli(now).atZone(ClockMath.KOREA).toLocalDate()
+            .plusDays(1).atStartOfDay(ClockMath.KOREA).toInstant().toEpochMilli();
+        clock.removeCallbacks(midnight);
+        clock.postDelayed(midnight,Math.max(1000,next-now+100));
+    }
+    static void refreshNotice(){
+        WalkService self=instance;
+        if(self!=null&&active)self.updateNotice(stepSummaryTitle(self),"실시간 걸음 측정 중 · 탭하면 기록을 볼 수 있어요.");
+    }
     private final StrideDetector fallback=new StrideDetector();
     static volatile boolean estimating;
     SensorManager sensors;
@@ -40,7 +61,11 @@ public final class WalkService extends Recording implements SensorEventListener 
             }
         }catch(Exception ignored){}
     }
-    @Override void setActive(boolean on){active=on;}
+    @Override void setActive(boolean on){
+        active=on;
+        if(on){instance=this;scheduleMidnight();clock.postDelayed(permissionCheck,30000);}
+        else{if(instance==this)instance=null;clock.removeCallbacks(midnight);clock.removeCallbacks(permissionCheck);}
+    }
     @Override void stopReading(){if(sensors!=null)sensors.unregisterListener(this);}
     @Override public void onAccuracyChanged(Sensor s,int accuracy){}
     @Override public void onSensorChanged(SensorEvent event){
@@ -68,11 +93,9 @@ public final class WalkService extends Recording implements SensorEventListener 
             String day=ClockMath.date(time);
             synchronized(db){
                 if(started!=generation)return;
-                JSONObject totals=new JSONObject(db.read("steps","{}"));
-                totals.put(day,Math.min(200000,totals.optInt(day)+diff));
-                db.write("steps",totals.toString());
+                Steps.credit(this,day,diff);
             }
-            updateNotice(stepSummaryTitle(this),"실시간 걸음 측정 중 · 탭하면 기록을 볼 수 있어요.");
+            refreshNotice();
         }catch(Exception e){finish("저장할 수 없어 걸음 측정을 멈췄어요.");}
     }
 }

@@ -402,3 +402,8 @@ dialog input[type=file]{display:none}
 .pillSwitch.on i{transform:translateX(20px)}
 [data-theme=dark] .pillSwitch{background:#334155}
 [data-theme=dark] .pillSwitch.on{background:#eab308}
+
+.settingsAdvanced{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.settingsAdvanced summary{font-weight:650;cursor:pointer;padding:10px 0}
+.settingsAdvanced[open] summary{margin-bottom:10px}
+.settingsAdvanced .note a{white-space:nowrap}

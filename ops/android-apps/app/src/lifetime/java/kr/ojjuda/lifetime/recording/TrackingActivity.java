@@ -28,7 +28,7 @@ public final class TrackingActivity extends Activity {
     private boolean resumed,manuallySelected,quickAction;
     private int pending;
     private LocalDate selected=LocalDate.now(ClockMath.KOREA);
-    private final Runnable tick=new Runnable(){public void run(){if(resumed){update();h.postDelayed(this,2000);}}};
+    private final Runnable tick=new Runnable(){public void run(){if(resumed){update();h.postDelayed(this,500);}}};
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     LinearLayout.LayoutParams box(int top){
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
@@ -89,8 +89,8 @@ public final class TrackingActivity extends Activity {
         disconnect=button(steps,"걸음 연동 해제",BG,()->confirm("연동을 해제할까요?","이 앱이 불러온 걸음을 지우고 더 이상 읽지 않아요. 헬스 커넥트 원본은 남아요.", "연동 해제",()->{
             try{Steps.setLinked(this,false);update();}catch(Exception e){toast("기록을 지우지 못했어요.");}
         }));
-        stepBtn=button(steps,"직접 걸음 측정 시작",BG,()->toggle(WALK));
-        label(page,"직접 시작한 측정은 화면을 끄거나 다른 앱을 사용해도 계속돼요. 중지하려면 알림을 펼쳐 중지 버튼을 누르세요.",13,MUTED,false,13);
+        stepBtn=button(steps,"만보기 권한 확인",BG,()->toggle(WALK));
+        label(page,"만보기는 권한 허용 후 자동 기록해요. 이동 경로는 별도로 시작하고 중지할 수 있어요.",13,MUTED,false,13);
         button(page,"기록과 개인정보",WHITE,()->startActivity(new Intent(this,PrivacyActivity.class)));
         button(page,"앱 권한 설정",WHITE,this::settings);
         button(page,"휴대폰 활동 기록 지우기",WHITE,this::clear);
@@ -104,8 +104,9 @@ public final class TrackingActivity extends Activity {
         if(act==null)return;
         quickAction=true;
         if("walk".equals(act)){
-            if(WalkService.active){stopService(new Intent(this,WalkService.class));finish();}
-            else prepare(WALK);
+            if(WalkService.active)finish();
+            else if(WalkAccess.allowed(this)){WalkAccess.ensure(this,true);finish();}
+            else toggle(WALK);
         }else if("gps".equals(act)){
             if(PathService.active){stopService(new Intent(this,PathService.class));finish();}
             else prepare(GPS);
@@ -132,13 +133,14 @@ public final class TrackingActivity extends Activity {
         if(total==null)return;
         boolean walk=WalkService.active,gps=PathService.active;
         pathBtn.setText(gps?"경로 기록 중지":"경로 기록 시작");
-        stepBtn.setText(walk?"걸음 측정 중지":"직접 걸음 측정 시작");
+        stepBtn.setText(walk?"자동 측정 중":"만보기 권한 확인");
+        stepBtn.setEnabled(!walk);
         boolean connected=Steps.linked(this)&&Steps.permission(this);
         health.setVisibility(Build.VERSION.SDK_INT>=34?View.VISIBLE:View.GONE);
         health.setText(connected?"저장된 걸음 새로고침":"저장된 걸음 불러오기");
         disconnect.setVisibility(connected?View.VISIBLE:View.GONE);
         connectStatus.setText(Build.VERSION.SDK_INT<34?"휴대폰의 걸음 센서로 측정해요.":Steps.message.isEmpty()?
-             "자체 만보기를 기본으로 쓰고, 헬스 커넥트 기록이 더 높으면 높은 쪽을 자동으로 써요.":Steps.message);
+             "휴대폰 센서와 연동 걸음을 하나의 합계로 표시해요. 새 걸음은 실시간으로 더해요.":Steps.message);
         if(!manuallySelected)selected=LocalDate.now(ClockMath.KOREA);
         String date=selected.toString();
         day.setText((date.equals(ClockMath.date(System.currentTimeMillis()))?"오늘   ":"")+date);
@@ -148,10 +150,9 @@ public final class TrackingActivity extends Activity {
             int value=summary.getJSONObject("values").optInt(date,-1);
             int measured=summary.getJSONObject("sensor").optInt(date,-1);
             int fromHealth=summary.getJSONObject("health").optInt(date,-1);
-            boolean primary=fromHealth>measured&&value==fromHealth;
+            boolean primary=fromHealth>=0&&value>measured;
             total.setText(value<0?"— 걸음":String.format(Locale.KOREA,"%,d 걸음",value));
-            String info=primary?"헬스 커넥트":measured>=0?"휴대폰 센서":"저장된 걸음이 없어요.";
-            if(primary&&measured>=0)info+="  ·  별도 측정 "+measured+"걸음";
+            String info=primary?"연동 + 센서 합계":measured>=0||walk?"휴대폰 센서":"저장된 걸음이 없어요.";
             if(walk)info+=WalkService.estimating?"  ·  움직임으로 추정 중":"  ·  측정 중";
             source.setText(info);
             boolean saved=Vault.open(this).has(date);
@@ -161,6 +162,7 @@ public final class TrackingActivity extends Activity {
     }
     void clear(){
         confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
+            WalkAccess.pause(this);
             Recording.generation++;
             stopService(new Intent(this,WalkService.class));stopService(new Intent(this,PathService.class));
             try{Steps.setLinked(this,false);Vault.open(this).clearAll();DayMap.clear(this);Recording.issue="";update();toast("활동 기록을 삭제했어요.");}
@@ -174,13 +176,14 @@ public final class TrackingActivity extends Activity {
     }
     void toggle(int what){
         boolean gps=what==GPS;
-        if(gps?PathService.active:WalkService.active){
-            stopService(new Intent(this,gps?PathService.class:WalkService.class));return;
+        if(!gps&&WalkService.active)return;
+        if(gps&&PathService.active){
+            stopService(new Intent(this,PathService.class));return;
         }
         confirm(gps?"경로 기록 시작":"걸음 측정 시작",gps?
             "수명시계가 이동 경로를 지도에 표시하기 위해 정확한 위치와 시각을 사용해요. 화면을 꺼도, 다른 앱을 사용해도 중지할 때까지 기록해요. 이 휴대폰에만 저장하며 알림에서 중지할 수 있어요. GPS를 켜면 배터리를 더 사용해요.":
-            "휴대폰의 신체 활동 센서로 지금부터 걸음을 세요. 전용 센서가 없으면 움직임으로 추정해 절전 중 일부 걸음이 빠질 수 있어요. 화면을 끄거나 다른 앱을 사용해도 계속돼요. 이 휴대폰에만 저장하며 알림에서 중지할 수 있어요.",
-            "시작",()->prepare(what));
+            "신체 활동 권한을 허용하면 화면을 꺼도 걸음을 기록하고 재부팅 후 자동으로 다시 시작해요. 이 휴대폰에만 저장하며 알림이나 휴대폰 설정에서 중지할 수 있어요.",
+            "시작",()->{if(what==WALK)WalkAccess.answer(this,true);prepare(what);});
     }
     void prepare(int what){
         if(what==CONNECT){
@@ -207,7 +210,8 @@ public final class TrackingActivity extends Activity {
         if(!resumed){pending=what;return;}
         try{
             manuallySelected=false;selected=LocalDate.now(ClockMath.KOREA);
-            Recording.begin(this,what==GPS?PathService.class:WalkService.class);
+            if(what==WALK){WalkAccess.answer(this,true);WalkAccess.ensure(this,true);}
+            else Recording.begin(this,PathService.class);
             if(quickAction){quickAction=false;finish();return;}
             h.postDelayed(this::update,250);
         }catch(RuntimeException e){quickAction=false;toast("앱을 화면에 열고 권한을 확인한 뒤 다시 시도해 주세요.");}
@@ -226,7 +230,7 @@ public final class TrackingActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();resumed=true;
         if(pending!=0){int n=pending;pending=0;prepare(n);}
-        else Steps.refresh(this);
+        else {WalkAccess.ensure(this,false);Steps.refresh(this);}
         h.post(tick);
     }
     @Override protected void onPause(){resumed=false;h.removeCallbacksAndMessages(null);super.onPause();}

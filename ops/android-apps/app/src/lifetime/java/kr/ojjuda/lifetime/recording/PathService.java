@@ -52,7 +52,7 @@ public final class PathService extends Recording implements LocationListener {
             }
             prev=new Location(l);
             status="위치 기록 중 · "+java.time.Instant.ofEpochMilli(t).atZone(ClockMath.KOREA).toLocalTime().toString().substring(0,5);
-            updateNotice(stepSummaryTitle(this),status);
+            updateNotice("이동 경로 기록 중",status);
         } catch(Exception e){finish("경로를 저장하지 못해 기록을 멈췄어요.");}
     }
 }

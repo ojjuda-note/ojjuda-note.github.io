@@ -35,8 +35,8 @@ final class HealthReader {
                             if(n==null || n<0 || n>200000 || g.getStartTime().isBefore(from) || g.getStartTime().isAfter(to))continue;
                             days.put(ClockMath.date(g.getStartTime().toEpochMilli()),n);
                         }
-                        JSONObject result=new JSONObject().put("days",days).put("updated",System.currentTimeMillis());
-                        Vault.open(c).write("connect",result.toString());
+                        Steps.acceptImported(c,days);
+                        WalkService.refreshNotice();
                         Steps.message=days.length()>0?"저장된 걸음을 불러왔어요.":"기록이 없어요. 삼성 헬스 등 원본 앱에서 걸음 공유를 확인해 주세요.";
                     }catch(Exception e){Steps.message="걸음 수를 저장할 수 없어요.";}
                 }

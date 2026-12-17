@@ -1,4 +1,4 @@
-import {today} from './data.mjs';
+import {today} from './data.mjs?v=20261216-active1';
 
 // A foreground estimate. Discard isolated jolts and require a short, regular cadence.
 export function strideDetector(){
@@ -46,19 +46,21 @@ export function motionSession(credit,notify){
     const increment=detector(raw,e.timeStamp);
     if(increment)credit(increment,day);
   }
-  async function start(){
-    if(active)return;
+  async function start(ask=true){
+    if(active)return true;
     const api=window.DeviceMotionEvent;
     if(!api||!window.isSecureContext){noData();return}
     try{
-      if(typeof api.requestPermission==='function'&&await api.requestPermission()!=='granted'){
-        notify('동작 센서 권한을 확인해 주세요.');return;
+      if(typeof api.requestPermission==='function'){
+        if(!ask)return false;
+        if(await api.requestPermission()!=='granted'){notify('동작 센서 권한을 확인해 주세요.');return false;}
       }
       if(document.hidden)return;
       detector=strideDetector();active=true;
       window.addEventListener('devicemotion',sample);
       timeout=setTimeout(noData,7500);
-    }catch{noData()}
+      return true;
+    }catch{noData();return false}
   }
   document.addEventListener('visibilitychange',()=>{
     if(!active)return;

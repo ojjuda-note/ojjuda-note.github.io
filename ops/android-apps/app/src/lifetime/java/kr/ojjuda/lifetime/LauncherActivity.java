@@ -1,6 +1,11 @@
 package kr.ojjuda.lifetime;
 
 import android.content.ComponentName;
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import kr.ojjuda.lifetime.recording.WalkAccess;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -28,6 +33,8 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
     private CustomTabsServiceConnection connection;
     private boolean bound,fallback,launched,validated,loaded,asked,ready,disposed;
     private int page;
+    private static final int WALK_PERMISSION=417, WALK_NOTICE=418;
+    private boolean setupPending;
 
     private boolean home(Uri u){
         return u!=null && "https".equals(u.getScheme()) && "ojjuda.kr".equals(u.getAuthority())
@@ -39,6 +46,39 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         return home(u)?u.buildUpon().fragment("lt-device-"+ticket).build():u;
     }
     @Override protected void launchTwa(){
+        if(home(super.getLaunchingUrl()) && !WalkAccess.asked(this)){
+            if(setupPending)return;
+            setupPending=true;
+            new AlertDialog.Builder(this).setTitle("자동 만보기")
+                .setMessage("신체 활동 권한을 허용하면 화면을 꺼도 걸음을 기록하고, 재부팅 후에도 자동으로 시작해요. 이 휴대폰에만 저장하며 알림이나 휴대폰 설정에서 중지할 수 있어요.")
+                .setNegativeButton("나중에",(d,w)->{WalkAccess.answer(this,false);finishWalkSetup();})
+                .setPositiveButton("허용",(d,w)->{WalkAccess.answer(this,true);requestWalkPermissions();})
+                .setOnCancelListener(d->{WalkAccess.answer(this,false);finishWalkSetup();}).show();
+            return;
+        }
+        WalkAccess.ensure(this,true);
+        launchWeb();
+    }
+    private void requestWalkPermissions(){
+        if(Build.VERSION.SDK_INT>=29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},WALK_PERMISSION);return;
+        }
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},WALK_NOTICE);return;
+        }
+        finishWalkSetup();
+    }
+    private void finishWalkSetup(){
+        setupPending=false;
+        WalkAccess.ensure(this,true);
+        launchWeb();
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] result){
+        super.onRequestPermissionsResult(request,permissions,result);
+        if(request==WALK_PERMISSION && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)requestWalkPermissions();
+        else if(request==WALK_PERMISSION||request==WALK_NOTICE)finishWalkSetup();
+    }
+    private void launchWeb(){
         try{
             if(!home(super.getLaunchingUrl()) || !CHROME.equals(TwaProviderPicker.pickProvider(getPackageManager()).provider)){
                 standardLaunch();return;
@@ -114,7 +154,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
     }
     @Override protected void onResume(){
         super.onResume();
-        if(!isFinishing())Steps.refresh(this);
+        if(!isFinishing()){if(!launched && !setupPending)WalkAccess.ensure(this,true);Steps.refresh(this);}
     }
     @Override protected void onRestart(){super.onRestart();if(launched)finish();}
     @Override protected void onDestroy(){
