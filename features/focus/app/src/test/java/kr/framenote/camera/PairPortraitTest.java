@@ -2557,6 +2557,37 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void straightCutCannotBorrowAWristThroughTheClasp()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(boolean retry:new boolean[]{false,true}){
+            calls=0;
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            clasp();
+            // The partner's glove hangs below the bridge. An uncertain
+            // strip prevents a traced cut, leaving the straight crop mask.
+            int x=left?132:123;
+            fill(x,35,x+1,40);
+            for(int y=35;y<43;y++)mask.setPixel(128,y,Color.argb(80,255,255,255));
+            Proportions edit=plan(crop->{
+                boolean check=crop.getHeight()!=256;
+                boolean side=check?left:++calls==1;
+                float[][] p=raised(crop,side);
+                if(side==left){
+                    int wrist=side?10:9;
+                    assertEquals(Color.GRAY,crop.getPixel(x-(side?0:102),32));
+                    assertEquals(Color.BLACK,crop.getPixel(x-(side?0:102),38));
+                    if(retry&&!check)p[0][2]=.38f;
+                    p[wrist][1]=(x+.25f-(side?0:102))/154f;
+                    p[wrist][0]=(retry&&!check?32:38)/256f;
+                }
+                if(check)for(float[] point:p)point[0]*=256f/crop.getHeight();
+                return p;
+            });
+            assertNull("hidden glove "+left+" retry "+retry,edit);
+        }
+    }
+
     @Test public void aWristOnTheMaskedSleeveCannotBorrowTheBridgeAboveIt()throws Exception{
         for(boolean left:new boolean[]{true,false}){
             clasp();

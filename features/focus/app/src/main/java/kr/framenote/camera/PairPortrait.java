@@ -437,6 +437,16 @@ final class PairPortrait {
         if(to==from+2)cuts[from+1]=two;
     }
 
+    // Return the exact detector crop boundary, including straight rows
+    // where a sleeve could not be traced. Negative means a shared row.
+    private int cropCut(int y,int start,int split,int maskFrom){
+        if(sleeveCuts!=null){
+            int row=(int)((y+.5)*h/image.getHeight());
+            if(row<sleeveCuts.length&&sleeveCuts[row]>0)return sleeveCuts[row]-start;
+        }
+        return y<maskFrom?-1:split;
+    }
+
     private void hideSleeve(Canvas canvas,int start,int end,int top,int bottom,int split,int maskFrom){
         if(sleeveCuts==null){
             canvas.clipRect(start==0?split:0,maskFrom-top,start==0?end-start:split,bottom-top);
@@ -446,9 +456,7 @@ final class PairPortrait {
         android.graphics.Paint black=new android.graphics.Paint();
         int from=top,cut=-1;
         for(int y=top;y<=bottom;y++){
-            int row=(int)((y+.5)*h/image.getHeight());
-            int x=y<maskFrom?-1:split;
-            if(row<sleeveCuts.length&&sleeveCuts[row]>0)x=sleeveCuts[row]-start;
+            int x=cropCut(y,start,split,maskFrom);
             if(cut==x&&y<bottom)continue;
             if(cut>=0)canvas.drawRect(start==0?cut:0,from-top,start==0?end-start:cut,y-top,black);
             from=y;
@@ -714,6 +722,7 @@ final class PairPortrait {
         Bitmap crop=!maskPartner?Bitmap.createBitmap(image,start,top,end-start,height)
                 :Bitmap.createBitmap(end-start,height,Bitmap.Config.ARGB_8888);
         Guide.Pose local;
+        int split=clasp==null?0:Math.round(clasp.center*image.getWidth())-start;
         try{
             if(maskPartner){
                 // Only the detector sees this mask. Keep the shared hands
@@ -724,7 +733,6 @@ final class PairPortrait {
                     canvas.clipRect(lowMask.left-start,0,lowMask.right-start,lowMask.bottom);
                     canvas.drawColor(Color.BLACK);
                 }else{
-                    int split=Math.round(clasp.center*image.getWidth())-start;
                     hideSleeve(canvas,start,end,top,bottom,split,maskFrom);
                 }
             }
@@ -736,6 +744,12 @@ final class PairPortrait {
             float[] joint=local.p[i];
             if(!Float.isFinite(joint[0])||!Float.isFinite(joint[1])||!Float.isFinite(joint[2])
                     ||(joint[2]>=.30f&&!local.has(i)))return null;
+            // A retry can hallucinate a wrist in the blacked-out glove
+            // and still pass connectivity on the unmasked original.
+            if(clasp!=null&&local.has(i)){
+                int cut=cropCut(top+(int)(joint[0]*height),start,split,maskFrom);
+                if(cut>=0&&(joint[1]*(end-start)<cut)!=(start==0))return null;
+            }
         }
         float[][] points=new float[17][3];
         for(int i=0;i<17;i++)if(local.has(i)){
