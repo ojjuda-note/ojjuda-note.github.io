@@ -483,14 +483,16 @@ public class PairPortraitTest {
                         assertNull(edits.regionPreview(original,r->++parts[0]==total?null:
                                 Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),8L<<20));
                         assertEquals(total,parts[0]);
-                        if(layout!=Layout.TALL)assertFalse(edits.needsRegionPreview(640,1280,6L<<20));
+                        if(layout!=Layout.TALL)assertFalse(edits.needsRegionPreview(640,1280,5L<<20));
                     }
                 }
-                if(layout==Layout.EYES||layout==Layout.LANDMARKS||layout==Layout.SKIN_ONLY
+                if(layout==Layout.COMPLETE||layout==Layout.BROAD_SHARED||layout==Layout.JOINED
+                        ||layout==Layout.EYES||layout==Layout.LANDMARKS||layout==Layout.SKIN_ONLY
                         ||layout==Layout.TALL||layout==Layout.LIT||layout==Layout.EDGE){
                     Bitmap untouched=original.copy(Bitmap.Config.ARGB_8888,false);
                     int[] pieces={0};
                     Bitmap delayed=edits.regionPreview(original,r->{
+                        assertTrue((long)r.width()*r.height()<=512*512);
                         pieces[0]++;
                         return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
                     },6L<<20);

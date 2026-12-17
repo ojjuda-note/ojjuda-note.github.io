@@ -309,7 +309,8 @@ final class ReviewEdits {
             long room=available-4L*w*h-entry.length()*2-(1792L<<10);
             return room>0?skinBands(room):null;
         }
-        long fixed=entry.length()*2+4L*w*h+(2L<<20);
+        long encoded=entry.length();
+        long fixed=encoded*2+4L*w*h+(2L<<20);
         if(available<=fixed)return null;
         RegionPlan plan=planPatches();
         if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||(!subsampled&&plan.joinReads))return null;
@@ -322,23 +323,33 @@ final class ReviewEdits {
         if(halfNoise!=0||halfMatrix!=null||halfCurve!=null)return null;
         // planPatches already merged interacting filters. The two
         // remaining regions can share padding, never edited pixels.
-        long capacity=0;
+        long capacity=0,workspace=0;
         for(FaceTile tile:plan.tiles){
             Rect r=tile.crop;
-            // During filtering, the tile and the larger of the read and
-            // reference must fit in the space reserved for the future copy.
-            if(!tile.finish||r.width()>768||r.height()>768
-                    ||2L*r.width()*r.height()>(long)w*h)return null;
+            if(!tile.finish||r.width()>768||r.height()>768)return null;
             tile.readRows=Integer.MAX_VALUE;
             // A run starts at the first column or after an unchanged
             // pixel. At most one extra position per row is needed.
             long columns=((long)r.width()*w+pairWidth-1)/pairWidth;
             long lines=((long)r.height()*h+pairHeight-1)/pairHeight;
             capacity+=(columns+1)*lines;
+            // Each sensor read is recycled before reference sampling.
+            long pixels=(long)r.width()*r.height();
+            long scratch=Math.max(Math.min(pixels,READ_PIXELS),columns*lines);
+            workspace=Math.max(workspace,pixels+scratch);
         }
-        plan.pending=(int)Math.min(capacity,Math.min(READ_PIXELS,(available-fixed-1)/4));
-        // Avoid spending a native pass on dense changes that may not fit.
-        if(plan.pending==0||((plan.joinReads||geometry.finishPair.hasSkin())&&plan.pending<capacity))return null;
+        // Charge the decoder copy only while filtering. Recycle it
+        // before allocating the output. Keep the entire fixed reserve
+        // in both phases, and count the original JPEG in both.
+        long room=available-fixed-1;
+        long filtering=room+4L*((long)w*h-workspace);
+        // Only dense edits need to reserve every possible run. Keep
+        // the smaller, fallible buffer for sparse landmark adjustments.
+        boolean dense=plan.joinReads||geometry.finishPair.hasSkin();
+        long output=dense?room+encoded:room;
+        if(filtering<4)return null;
+        plan.pending=(int)Math.min(capacity,Math.min(READ_PIXELS,Math.min(filtering,output)/4));
+        if(plan.pending==0||(dense&&plan.pending<capacity))return null;
         plan.compact=true;
         return plan;
     }
@@ -461,13 +472,17 @@ final class ReviewEdits {
         try{decoder=BitmapRegionDecoder.newInstance(data,0,data.length,false);}
         catch(IOException|RuntimeException unsupported){return null;}
         if(decoder==null)return null;
+        PendingPixels pending;
         try{
             boolean swap=direction>=5;
             if(decoder.getWidth()!=(swap?pairHeight:pairWidth)||decoder.getHeight()!=(swap?pairWidth:pairHeight))return null;
             BitmapFactory.Options options=new BitmapFactory.Options();
             options.inPreferredConfig=Bitmap.Config.ARGB_8888;
-            return regionPreview(upright,rect->decoder.decodeRegion(rect,options),plan);
+            RegionSource source=rect->decoder.decodeRegion(rect,options);
+            if(plan.pending==0)return regionPreview(upright,source,plan);
+            pending=collectChanges(upright,source,plan);
         }finally{decoder.recycle();}
+        return pending==null?null:pending.applyTo(upright);
     }
 
     private static long combinedPixels(Rect a,Rect b){
@@ -592,7 +607,15 @@ final class ReviewEdits {
             next=pos+1;
             return true;
         }
-        void apply(Bitmap out){
+        Bitmap applyTo(Bitmap upright){
+            Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
+            if(out==null)return null;
+            try{
+                apply(out);
+                return out;
+            }catch(RuntimeException|OutOfMemoryError e){out.recycle();throw e;}
+        }
+        private void apply(Bitmap out){
             int w=out.getWidth();
             for(int i=0;i<size;){
                 int pos=data[i++],first=i;
@@ -602,7 +625,7 @@ final class ReviewEdits {
         }
     }
 
-    private Bitmap delayedPreview(Bitmap upright,RegionSource source,RegionPlan plan){
+    private PendingPixels collectChanges(Bitmap upright,RegionSource source,RegionPlan plan){
         PendingPixels pending=new PendingPixels(plan.pending);
         Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,upright.getWidth(),false);
         Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,upright.getHeight(),false);
@@ -611,15 +634,14 @@ final class ReviewEdits {
             samples.pending=pending;
             if(!paintRegion(upright,source,samples,plan.lights,new Matrix(plan.scale)))return null;
         }
-        Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
-        try{
-            pending.apply(out);
-            return out;
-        }catch(RuntimeException|OutOfMemoryError e){out.recycle();throw e;}
+        return pending;
     }
 
     private Bitmap regionPreview(Bitmap upright,RegionSource source,RegionPlan plan){
-        if(plan.pending!=0)return delayedPreview(upright,source,plan);
+        if(plan.pending!=0){
+            PendingPixels pending=collectChanges(upright,source,plan);
+            return pending==null?null:pending.applyTo(upright);
+        }
         Bitmap out=plan.bands?Bitmap.createBitmap(upright.getWidth(),upright.getHeight(),Bitmap.Config.ARGB_8888)
                 :upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
