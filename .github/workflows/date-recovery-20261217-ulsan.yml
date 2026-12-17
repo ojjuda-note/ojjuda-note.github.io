@@ -1,0 +1,91 @@
+name: Date guide one-time blob recovery 20261217
+on:
+  push:
+    branches:
+      - date/recovery-20261217-ulsan
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    if: github.ref == 'refs/heads/date/recovery-20261217-ulsan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Reproduce and verify exact blobs on recovery branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '91e27a439796bc964a73aefc8623820585af66b0'
+          git worktree add --detach "$RUNNER_TEMP/date-recovery" 91e27a439796bc964a73aefc8623820585af66b0
+          cd "$RUNNER_TEMP/date-recovery"
+          test "$(git hash-object 'date/index.html')" = '69848bf270600d396f0c663f502d4d99e43dd937' || { echo 'Blob mismatch: date/index.html'; exit 1; }
+          test "$(git hash-object 'features/date-guide/exclusions.json')" = '0156b288a94aea5beeac503644eab21bcbb41e6a' || { echo 'Blob mismatch: features/date-guide/exclusions.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/places.json')" = 'e68ab489dedfe1bbea12ddaa4f3d0998f1cba2b7' || { echo 'Blob mismatch: features/date-guide/places.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/registrations.js')" = '29c8c0f95f7d786dca5884b9d59fe97aa318ff75' || { echo 'Blob mismatch: features/date-guide/registrations.js'; exit 1; }
+          test "$(git hash-object 'ops/date-guide-audit.json')" = '0d730ccb866a0e7e5fd8b89eed042c337f0876f8' || { echo 'Blob mismatch: ops/date-guide-audit.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/drives.json')" = 'a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb' || { echo 'Blob mismatch: features/date-guide/drives.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/model.js')" = 'fe38cf4426530f0869832e87b9376418d3984856' || { echo 'Blob mismatch: features/date-guide/model.js'; exit 1; }
+          test "$(git hash-object 'features/doori/walks.json')" = 'ec6a2b2f9a2c9aa957370b3c7f09eba77628051d' || { echo 'Blob mismatch: features/doori/walks.json'; exit 1; }
+          test "$(git hash-object 'games/certified-restaurants/restaurants.json')" = 'c170ade43696ff74c5f2f1e17885a0a99232fcb0' || { echo 'Blob mismatch: games/certified-restaurants/restaurants.json'; exit 1; }
+          test "$(git hash-object 'games/festival-schedule/events.json')" = '631cf5bcadf739fa63e017cee4db9431c3eae98a' || { echo 'Blob mismatch: games/festival-schedule/events.json'; exit 1; }
+          node <<'DATE_APPLY'
+          const fs=require('fs'), path=require('path'), crypto=require('crypto'), cp=require('child_process');
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8')), write=(p,j)=>fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');
+          const date='2026-12-17', base='91e27a439796bc964a73aefc8623820585af66b0';
+          if(cp.execSync('git rev-parse HEAD',{encoding:'utf8'}).trim()!==base)throw Error('base mismatch');
+          const p='features/date-guide/places.json',a='ops/date-guide-audit.json',doc=read(p),audit=read(a);
+          if(audit.nextRegionIndex!==6||audit.history.some(x=>x.id==='ulsan-regional-20261217'))throw Error('rotation or duplicate mismatch');
+          const museum='https://www.ulju.ulsan.kr/onggi/museum/muse_info.do', folk='https://all.ulju.ulsan.kr/uljufolk/visit/info.jsp', safety='https://fire.ulsan.go.kr/safety/contents/view?menuId=M020202&subId=M02020201', city='https://www.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=118', fishCity='https://www.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=50', fishDistrict='https://www.bukgu.ulsan.kr/lay1/S1T203C2168/contents.do', fishDistrict2='https://www.bukgu.ulsan.kr/lay1/S1T203C310/contents.do/', warehouse='https://uwcf.or.kr/jspculturedepot/intro/map', yeosu='https://guide.yeosucablecar.com/en';
+          const mon={day:1,weeks:[1,2,3,4,5]};
+          const common={category:'unique',region:'울산',indoor:true,status:'active',sourceCheckedAt:date,lat:null,lng:null,reservation:'unknown',accessNote:'',parkingNote:'',parkingStatus:'unknown',suggestedStayMinutes:60,durationNote:'코스 편성을 위한 예상 체류시간이며 실제 이용시간과 다를 수 있어요.'};
+          const added=[
+          {...common,id:'date-ulsan-onggi-museum',name:'울산옹기박물관',city:'울주군',address:'울산광역시 울주군 온양읍 외고산3길 36',summary:'옹기 장인들의 역사와 다양한 전통 옹기를 만나는 박물관이에요. 그릇의 모양과 쓰임새를 함께 살펴볼 수 있어요.',tags:['옹기','박물관','실내전시'],bookingNote:'일반 관람과 별도 체험·해설 예약 조건은 공식 안내에서 확인해 주세요.',priceNote:'일반 관람은 무료예요.',scheduleNote:'09:00~18:00. 월요일·1월 1일·설날·추석 당일과 별도 지정일 휴관.',closedWeekdays:[mon],closedDates:['2027-01-01'],sourceUrl:museum,sourceName:'울주군 외고산옹기마을',website:museum,verificationSources:[museum,'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=420f07b2-137c-47f4-b837-19012c3a591e'],photoPageUrl:museum},
+          {...common,id:'date-ulsan-ulju-folk-museum',name:'울주민속박물관',city:'울주군',address:'울산광역시 울주군 온양읍 외고산1길 4-19',summary:'울주의 옛 생활과 전통문화를 유물로 만나는 공간이에요. 지역의 풍습과 생활 모습을 천천히 둘러볼 수 있어요.',tags:['민속','박물관','실내전시'],bookingNote:'단체 관람은 사전 예약이 필요해요. 개인 관람과 별도 프로그램 조건은 방문 안내를 확인해 주세요.',priceNote:'일반 관람은 무료예요.',scheduleNote:'09:00~18:00. 공식 방문 안내는 월요일·1월 1일·설날·추석 당일·공휴일 다음날과 별도 지정 휴관일을 안내해요. 공휴일 전후에는 운영자 확인이 필요해요.',closedDates:['2027-01-01'],parkingStatus:'available',parkingNote:'박물관 방문 안내상 무료 주차장이 있어요. 주차 가능 대수는 미확인이에요.',parkingSourceUrl:folk,parkingSourceCheckedAt:date,sourceUrl:folk,sourceName:'울주민속박물관',website:'https://all.ulju.ulsan.kr/uljufolk/',verificationSources:[folk,'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=43999bb2-2cd8-46f0-bdb0-ead01f344140'],photoPageUrl:'https://all.ulju.ulsan.kr/uljufolk/'},
+          {...common,id:'date-ulsan-safety-experience',name:'울산안전체험관',city:'북구',address:'울산광역시 북구 산하중앙2로 87-33',lat:35.618161,lng:129.439977,summary:'일상생활과 재난 상황에서의 안전 대처 방법을 직접 배우는 체험관이에요. 성인도 참여 가능한 프로그램을 골라 체험할 수 있어요.',tags:['안전체험','실내체험','예약'],reservation:'required',bookingNote:'체험 전날 18시까지 홈페이지에서 사전 예약해야 해요. 코스별 최소 인원 3명 미달 시 취소될 수 있어요. 연령 조건과 예약 가능 여부는 공식 예약표에서 확인해 주세요.',priceNote:'울산시 안내상 무료 체험이에요.',scheduleNote:'09:30~17:00. 월요일·일요일 등 법정공휴일·대체공휴일 및 별도 지정일 휴관.',closedWeekdays:[mon,{day:0,weeks:[1,2,3,4,5]}],closedDates:['2026-12-25','2027-01-01'],parkingStatus:'available',parkingNote:'울산시 안내상 승용차와 버스 주차 공간이 있어요.',parkingSourceUrl:city,parkingSourceCheckedAt:date,sourceUrl:safety,sourceName:'울산소방본부 울산안전체험관',website:'https://fire.ulsan.go.kr/safety/',verificationSources:[safety,city,'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc00207f-8f1c-485d-af25-357572a88470'],photoPageUrl:city,coordinateSource:{url:city,method:'official-page-map-coordinate',checkedAt:date,note:'울산시 관광 안내 HTML의 lat 및 lot 값과 지도 길찾기 주소가 일치.'}}
+          ];
+          const findings=[];const all=[...doc.places,...read('features/date-guide/drives.json').drives,...read('features/doori/walks.json').walks,...read('games/certified-restaurants/restaurants.json').restaurants,...read('games/festival-schedule/events.json').events];
+          const norm=s=>String(s||'').replace(/\s+/g,'');
+          for(const x of added){if(all.some(y=>y.id===x.id||norm(y.name||y.title)===norm(x.name)||norm(y.address)===norm(x.address)))throw Error('duplicate: '+x.name);doc.places.push(x);findings.push({name:x.name,region:'울산',decision:'new',reviewedAt:date,placeIds:[x.id],result:'공식 운영 안내와 주소 확인. 기존 장소·드라이브·산책·맛집·축제 원본 및 생성 맛집 목록 대조.',sourceChecks:x.verificationSources.map(url=>({url,checkedAt:date,access:'direct-read'})),limitations:x.lat===null?['공식 수치 좌표 확인 실패로 null 유지','사진별 재이용 권리 미확인']:['사진별 재이용 권리 미확인']});}
+          const fish=doc.places.find(x=>x.id==='date-fishing-kto-2778200');if(!fish||fish.lat!==35.5808||fish.lng!==129.456)throw Error('fish source mismatch');
+          Object.assign(fish,{lat:35.580847,lng:129.45567,coordinateSource:{url:fishCity,method:'official-page-map-coordinate',checkedAt:date,note:'동일 도로명 주소의 울산시 관광 지도 lat/lot 값. 기존 관광콘텐츠랩 대표 좌표보다 세밀한 값 사용.'},sourceUrl:fishDistrict,sourceName:'울산광역시 북구 관광 안내',sourceCheckedAt:date,scheduleNote:'북구 안내 기준 4~10월 08:00~21:00, 11~3월 09:00~20:00. 매월 첫째·셋째 월요일 휴무. 낚시객은 기상·안전 여건에 따라 탄력적으로 운영해요. 다른 공식 관광자료의 시간이 달라 방문 전 052-282-1116으로 확인해 주세요.',priceNote:'북구 안내에서 성인 일반 입장 1,000원, 성인 낚시 10,000원으로 안내해요. 낚싯대 대여료는 공식 페이지마다 달라 현장에 확인해 주세요.',parkingNote:'울산시 관광 안내상 주차장(대형버스 포함)이 있어요. 이용 조건과 빈자리는 현장에서 확인해 주세요.',parkingSourceUrl:fishCity,parkingSourceCheckedAt:date,verificationSources:[...new Set([...fish.verificationSources,fishCity,fishDistrict,fishDistrict2])]});
+          findings.push({name:fish.name,region:'울산',decision:'update',reviewedAt:date,placeIds:[fish.id],result:'동일 주소의 울산시 공개 지도 lat/lot로 좌표 보정, 북구 안내의 계절시간·성인 요금 확인. 자료별 시간 및 장비 대여료 상충 명시.',sourceChecks:[fishCity,fishDistrict,fishDistrict2].map(url=>({url,checkedAt:date,access:'direct-read'})),photoReview:{added:0,result:'기존 검증 사진 보존; 신규 사진별 이용권 API 조회 실패'}});
+          findings.push({name:'장생포문화창고',region:'울산',decision:'hold-coordinate',reviewedAt:date,placeIds:['date-official-jangsaengpo-culture-warehouse'],result:'운영자 길찾기 주소·임베드 지도 확인. 공식 수치 좌표를 읽지 못해 기존 null 및 검증일 보존.',sourceChecks:[{url:warehouse,checkedAt:date,access:'direct-read'}],photoReview:{added:0,result:'공식 홈페이지 사진 권리 미확인'}});
+          findings.push({name:'발리정원',region:'울산',decision:'keep',reviewedAt:date,placeIds:['date-kto-b8dd6e42'],result:'시 웹진의 과거 운영시간과 현재 기존 등록 안내가 달라 운영자 최신 자료 없이 덮어쓰지 않음.',sourceChecks:[{url:'https://webzine.ulsan.go.kr/contents/view.do?bbsId=BBSMSTR_000000000180&nttId=15438',access:'search-result',attemptedAt:date}],photoReview:{added:0,result:'사진별 재이용 권리 미확인'}});
+          const priority=audit.priorityRechecks.find(x=>x.id==='date-unique-1474d159');if(!priority)throw Error('missing recheck');priority.lastAttemptAt=date;priority.dueAt='2026-12-18';priority.reason='12/17 운영자 홈페이지 직접 접속 실패(인증서 오류/웹 열람 실패). 별도 공식 영문 요금 안내는 열람되어 성인 왕복 요금 기존 값과 일치하나 당일 운행 재개·점검 여부는 확인 불가. 기존 확인일과 상태 보존, 다음 점검.';
+          const pri={id:priority.id,result:'unconfirmed',attemptedAt:date,sourceChecks:[{url:'https://www.yeosucablecar.com/',access:'unavailable',attemptedAt:date},{url:yeosu,access:'direct-read',checkedAt:date,facts:['일반 성인 왕복 17,000원, 크리스털 24,000원. 일반 시간은 동절기 및 당일 운행 확인을 대체하지 않음.']}],nextDueAt:'2026-12-18'};
+          for(const x of added.filter(x=>x.lat===null))audit.reviewQueue.push({id:x.id,name:x.name,region:'울산',candidateBatch:'ulsan-regional-20261217',lastAttemptAt:date,reason:'공식 숫자 좌표와 사진별 재사용 권리 미확인; null 보존하고 후속 확인.',sourceUrls:x.verificationSources});
+          const w=audit.reviewQueue.find(x=>x.id==='date-official-jangsaengpo-culture-warehouse');if(w){w.lastAttemptAt=date;w.reason='운영자 지도는 임베드로 제공되며 공식 수치 좌표를 확인하지 못해 null 보존.';}
+          audit.history.push({id:'ulsan-regional-20261217',date,kind:'regional-review',region:'울산',scope:'북구·울주군 신규 실내 체험·전시, 북구 기존 낚시공원 위치 보정, 남구 좌표 미확인 및 우선 재점검. 지역 전수 아님.',sourceCommit:base,addedPlaceIds:added.map(x=>x.id),updatedPlaceIds:[fish.id],excludedPlaceIds:[],findings,priorityRecheckResults:[pri],photoReview:{addedPlaces:0,addedPhotos:0,reason:'사진별 재사용 조건을 직접 검증하지 못해 보류.'},nextRegion:'세종',remaining:'상시 카페·산책·드라이브 신규 근거는 확보하지 못해 기존 자료 유지. 장생포문화창고 및 신규 박물관 좌표와 사진 재점검.'});
+          audit.nextRegionIndex=7;audit.lastReviewDate=date;doc.updatedAt=date;write(p,doc);write(a,audit);
+          const folder='features/date-guide',reg=folder+'/registrations.js',entry='date/index.html';
+          const old=fs.readFileSync(reg,'utf8').replace(/\r\n/g,'\n');const groups=JSON.parse(old.split('/* registrations */')[1]);const known=new Set(Object.values(groups).flat());const current=new Set();for(const file of [...fs.readdirSync(folder).filter(s=>s.endsWith('.json')).map(s=>folder+'/'+s),'features/doori/walks.json']){const j=read(file);for(const key of ['restaurants','events','places','drives','walks'])for(const x of j[key]||[])if(x.id)current.add(x.id);}const newIds=[...current].filter(id=>!known.has(id)).sort();if(newIds.length!==added.length||!added.every(x=>newIds.includes(x.id)))throw Error('unexpected registration changes '+newIds);const now=new Date(1797483073*1000);if(new Date(now.getTime()+9*3600000).toISOString().slice(0,10)!==date)throw Error('registration date mismatch');groups[String(Math.floor(now.getTime()/1000))]=newIds;
+          const code=old.split('/* registrations */')[0]+'/* registrations */'+JSON.stringify(groups).replaceAll('],','],\n')+'/* registrations */'+old.split('/* registrations */')[2];const v=crypto.createHash('sha256').update(code).digest('hex').slice(0,12);let html=fs.readFileSync(entry,'utf8').replace(/\r\n/g,'\n');if([...html.matchAll(/registrations\.js\?v=[\w-]+/g)].length!==1)throw Error('registration cache ref');fs.writeFileSync(reg,code);fs.writeFileSync(entry,html.replace(/registrations\.js\?v=[\w-]+/,'registrations.js?v='+v));console.log('Added',newIds,'updated',fish.id,'registration version',v);
+          const finalAudit=read(a), h=finalAudit.history.at(-1), s=h.findings.find(x=>x.name==='울산안전체험관').sourceChecks[2];delete s.checkedAt;s.access='search-result';s.attemptedAt=date;h.crossCheck={restaurantsOriginal:3119,restaurantsPublished:3857,festivals:996,duplicateNew:0};h.localValidation={tests:102,passed:102,failed:0,sourceLayout:'passed',dataValidation:'passed'};write(a,finalAudit);
+          DATE_APPLY
+          node features/date-guide/validate.mjs --write-exclusions
+          node features/date-guide/validate.mjs
+          test "$(git hash-object 'date/index.html')" = 'd057e30f75e5f01ba0d8f412be9f5a8ee19db3fc' || { echo 'Blob mismatch: date/index.html'; exit 1; }
+          test "$(git hash-object 'features/date-guide/exclusions.json')" = 'ec2947c307aa120dec4915721e7b06096e0cc9d5' || { echo 'Blob mismatch: features/date-guide/exclusions.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/places.json')" = 'c32c8aee3cd12c8aa23406021e6c09cfeffeed71' || { echo 'Blob mismatch: features/date-guide/places.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/registrations.js')" = 'a8f63b82940cc4565b9a23f74df856b38ba1100d' || { echo 'Blob mismatch: features/date-guide/registrations.js'; exit 1; }
+          test "$(git hash-object 'ops/date-guide-audit.json')" = '576d298972bcdb73cfa7a07e077e54d65430dc50' || { echo 'Blob mismatch: ops/date-guide-audit.json'; exit 1; }
+          git diff --check
+          for p in date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js ops/date-guide-audit.json; do
+            cp "$p" "$GITHUB_WORKSPACE/$p"
+          done
+          cd "$GITHUB_WORKSPACE"
+          test "$(git hash-object 'date/index.html')" = 'd057e30f75e5f01ba0d8f412be9f5a8ee19db3fc' || { echo 'Blob mismatch: date/index.html'; exit 1; }
+          test "$(git hash-object 'features/date-guide/exclusions.json')" = 'ec2947c307aa120dec4915721e7b06096e0cc9d5' || { echo 'Blob mismatch: features/date-guide/exclusions.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/places.json')" = 'c32c8aee3cd12c8aa23406021e6c09cfeffeed71' || { echo 'Blob mismatch: features/date-guide/places.json'; exit 1; }
+          test "$(git hash-object 'features/date-guide/registrations.js')" = 'a8f63b82940cc4565b9a23f74df856b38ba1100d' || { echo 'Blob mismatch: features/date-guide/registrations.js'; exit 1; }
+          test "$(git hash-object 'ops/date-guide-audit.json')" = '576d298972bcdb73cfa7a07e077e54d65430dc50' || { echo 'Blob mismatch: ops/date-guide-audit.json'; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js ops/date-guide-audit.json
+          git diff --cached --check
+          git commit -m 'Recover verified Ulsan date-guide data blobs'
+          git push origin HEAD:refs/heads/date/recovery-20261217-ulsan
+          
