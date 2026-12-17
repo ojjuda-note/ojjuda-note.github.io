@@ -12,6 +12,7 @@
   const HIDDEN_FOREVER = String(Number.MAX_SAFE_INTEGER);
   const SUBMITTED_KEY = 'ojjuda:tester-popup:submitted';
   const SESSION_CLOSED_KEY = 'ojjuda:tester-popup:session-closed';
+  const ENTRY_PROMPT_KEY = 'ojjuda:agit:entry-prompt-shown';
   const HOST_ID = 'ojjuda-tester-popup-host';
   const OTHER_MODALS = 'dialog[open], [role="dialog"][aria-modal="true"], .modal.open, .ov.on, .auth-loading';
   const MODAL_WAIT_MS = 10000;
@@ -20,7 +21,8 @@
     try {
       // A previous day-only selection still counts, even after its old deadline.
       const hidden = Number(localStorage.getItem(HIDDEN_KEY));
-      return (Number.isSafeInteger(hidden) && hidden > 0) ||
+      return (isAgit && sessionStorage.getItem(ENTRY_PROMPT_KEY) === '1') ||
+        (Number.isSafeInteger(hidden) && hidden > 0) ||
         !!localStorage.getItem(SUBMITTED_KEY) ||
         sessionStorage.getItem(SESSION_CLOSED_KEY) === '1';
     } catch {
@@ -480,6 +482,9 @@
         // Another tab may have opted out while a welcome dialog was open.
         if (suppressed()) return stopWatching();
         popup = mountPopup(stopWatching);
+        if (isAgit) {
+          try { sessionStorage.setItem(ENTRY_PROMPT_KEY, '1'); } catch {}
+        }
       } else if (popup.host.style.display === 'none') {
         popup.host.style.display = 'flex';
         popup.show();
