@@ -313,32 +313,62 @@ final class ReviewEdits {
         if(available<=fixed)return null;
         RegionPlan plan=planPatches();
         if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||(!subsampled&&plan.joinReads))return null;
+        if(compactReads(plan,w,h,available-fixed-1,subsampled)){
+            plan.compact=true;
+            return plan;
+        }
+        // A sparse edit need not hold the output while filtering. Use
+        // the same allowance for the decoder and strips in both phases.
+        if(halfNoise!=0||halfMatrix!=null||halfCurve!=null)return null;
+        // planPatches already merged interacting filters. The two
+        // remaining regions can share padding, never edited pixels.
+        long capacity=0;
+        for(FaceTile tile:plan.tiles){
+            Rect r=tile.crop;
+            // During filtering, the tile and the larger of the read and
+            // reference must fit in the space reserved for the future copy.
+            if(!tile.finish||r.width()>768||r.height()>768
+                    ||2L*r.width()*r.height()>(long)w*h)return null;
+            tile.readRows=Integer.MAX_VALUE;
+            // A run starts at the first column or after an unchanged
+            // pixel. At most one extra position per row is needed.
+            long columns=((long)r.width()*w+pairWidth-1)/pairWidth;
+            long lines=((long)r.height()*h+pairHeight-1)/pairHeight;
+            capacity+=(columns+1)*lines;
+        }
+        plan.pending=(int)Math.min(capacity,Math.min(READ_PIXELS,(available-fixed-1)/4));
+        // Avoid spending a native pass on dense changes that may not fit.
+        if(plan.pending==0||((plan.joinReads||geometry.finishPair.hasSkin())&&plan.pending<capacity))return null;
+        plan.compact=true;
+        return plan;
+    }
+
+    private boolean compactReads(RegionPlan plan,int w,int h,long room,boolean subsampled){
         for(FaceTile tile:plan.tiles){
             Rect r=tile.crop;
             // Keep the whole filter support, including both cheeks and
             // shared light. Only the sensor read is split. The fixed reserve
             // covers filter strips, masks, axes and decoder overhead.
             int edge=plan.joinReads||!subsampled?768:512;
-            if(!tile.finish||r.width()>edge||r.height()>edge)return null;
+            if(!tile.finish||r.width()>edge||r.height()>edge)return false;
             long pixels=(long)r.width()*r.height();
-            long spare=(available-fixed-1)/4-pixels;
+            long spare=room/4-pixels;
             if(spare>=pixels)continue;
             // The toned reference is retained only after recycling the
             // sensor bitmap. Bound it independently on both review axes.
-            if(!subsampled)return null;
+            if(!subsampled)return false;
             long columns=((long)r.width()*w+pairWidth-1)/pairWidth;
             long lines=((long)r.height()*h+pairHeight-1)/pairHeight;
-            if(spare<columns*lines)return null;
+            if(spare<columns*lines)return false;
             // Balance the reads, bounding total decoder calls even when
             // only a fraction of a second ARGB buffer fits.
             int rows=(int)Math.min(spare,READ_PIXELS)/r.width();
-            if(rows<1)return null;
+            if(rows<1)return false;
             int parts=(r.height()+rows-1)/rows;
-            if(parts>4)return null;
+            if(parts>4)return false;
             tile.readRows=(r.height()+parts-1)/parts;
         }
-        plan.compact=true;
-        return plan;
+        return true;
     }
 
     private RegionPlan regionPlan(int w,int h,long available){
@@ -358,6 +388,7 @@ final class ReviewEdits {
 
     private static final class RegionPlan {
         boolean joinReads,compact,bands;
+        int pending;
         final ArrayList<FaceTile> tiles=new ArrayList<>(2);
         final Rect[] protectedRegions;
         final Portrait[] lights;
@@ -545,7 +576,50 @@ final class ReviewEdits {
         return plan==null?null:regionPreview(upright,source,plan);
     }
 
+    // Save only changed runs. Each starts with a nonnegative position
+    // followed by opaque (negative) JPEG pixels. A dense edit or failed
+    // read discards the buffer before any output bitmap is allocated.
+    private static final class PendingPixels {
+        private final int[] data;
+        private int size,next=-1;
+        PendingPixels(int limit){data=new int[limit];}
+        boolean add(int x,int y,int width,int color){
+            int pos=y*width+x;
+            boolean start=x==0||pos!=next;
+            if(color>=0||size+(start?2:1)>data.length)return false;
+            if(start)data[size++]=pos;
+            data[size++]=color;
+            next=pos+1;
+            return true;
+        }
+        void apply(Bitmap out){
+            int w=out.getWidth();
+            for(int i=0;i<size;){
+                int pos=data[i++],first=i;
+                while(i<size&&data[i]<0)i++;
+                out.setPixels(data,first,i-first,pos%w,pos/w,i-first,1);
+            }
+        }
+    }
+
+    private Bitmap delayedPreview(Bitmap upright,RegionSource source,RegionPlan plan){
+        PendingPixels pending=new PendingPixels(plan.pending);
+        Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,upright.getWidth(),false);
+        Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,upright.getHeight(),false);
+        for(FaceTile tile:plan.tiles){
+            RegionSamples samples=new RegionSamples(tile.crop,x,y);
+            samples.pending=pending;
+            if(!paintRegion(upright,source,samples,plan.lights,new Matrix(plan.scale)))return null;
+        }
+        Bitmap out=upright.copy(Bitmap.Config.ARGB_8888,true);
+        try{
+            pending.apply(out);
+            return out;
+        }catch(RuntimeException|OutOfMemoryError e){out.recycle();throw e;}
+    }
+
     private Bitmap regionPreview(Bitmap upright,RegionSource source,RegionPlan plan){
+        if(plan.pending!=0)return delayedPreview(upright,source,plan);
         Bitmap out=plan.bands?Bitmap.createBitmap(upright.getWidth(),upright.getHeight(),Bitmap.Config.ARGB_8888)
                 :upright.copy(Bitmap.Config.ARGB_8888,true);
         boolean complete=false;
@@ -622,8 +696,7 @@ final class ReviewEdits {
             NativePhoto.applyTone(tile,halfMatrix,halfCurve);
             if(!samples.replace)samples.read(tile,null);
             edit.apply(tile);
-            samples.read(tile,out);
-            return true;
+            return samples.read(tile,out);
         }finally{tile.recycle();}
     }
 
@@ -658,6 +731,7 @@ final class ReviewEdits {
         private final int left,right,top,bottom;
         private int[] before,strip;
         private boolean replace;
+        private PendingPixels pending;
         private int readRows=Integer.MAX_VALUE;
 
         RegionSamples(Rect patch,Photo.ReviewAxis x,Photo.ReviewAxis y){
@@ -690,8 +764,8 @@ final class ReviewEdits {
 
         // Allocate after the sensor bitmap has been recycled. The first
         // pass records samples, the second transfers only changed pixels.
-        void read(Bitmap tile,Bitmap out){
-            if(count()==0)return;
+        boolean read(Bitmap tile,Bitmap out){
+            if(count()==0)return true;
             int width=patch.width();
             if(out==null||replace){
                 if(!replace)before=new int[count()];
@@ -717,9 +791,11 @@ final class ReviewEdits {
                     if(!changed)out.getPixels(row,0,row.length,left,j,row.length,1);
                     changed=true;
                     row[i-left]=transfer(row[i-left],before[index],pixel);
+                    if(pending!=null&&!pending.add(i,j,out.getWidth(),row[i-left]))return false;
                 }
-                if(changed)out.setPixels(row,0,row.length,left,j,row.length,1);
+                if(changed&&pending==null)out.setPixels(row,0,row.length,left,j,row.length,1);
             }
+            return true;
         }
     }
 

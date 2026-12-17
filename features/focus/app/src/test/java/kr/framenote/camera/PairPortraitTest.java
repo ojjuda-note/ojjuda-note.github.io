@@ -483,7 +483,49 @@ public class PairPortraitTest {
                         assertNull(edits.regionPreview(original,r->++parts[0]==total?null:
                                 Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),8L<<20));
                         assertEquals(total,parts[0]);
-                        assertFalse(edits.needsRegionPreview(640,1280,6L<<20));
+                        if(layout!=Layout.TALL)assertFalse(edits.needsRegionPreview(640,1280,6L<<20));
+                    }
+                }
+                if(layout==Layout.EYES||layout==Layout.LANDMARKS||layout==Layout.SKIN_ONLY
+                        ||layout==Layout.TALL||layout==Layout.LIT||layout==Layout.EDGE){
+                    Bitmap untouched=original.copy(Bitmap.Config.ARGB_8888,false);
+                    int[] pieces={0};
+                    Bitmap delayed=edits.regionPreview(original,r->{
+                        pieces[0]++;
+                        return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+                    },6L<<20);
+                    try{
+                        assertNotNull("delayed "+layout+" "+tag,delayed);
+                        assertTrue(patch.sameAs(delayed));
+                        assertEquals(reads[0],pieces[0]);
+                        assertTrue(untouched.sameAs(original));
+                        if(tag==1){
+                            pieces[0]=0;
+                            assertNull(edits.regionPreview(original,r->++pieces[0]==2?null:
+                                    Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),6L<<20));
+                            assertEquals(2,pieces[0]);
+                            assertTrue(untouched.sameAs(original));
+                        }
+                        if(tag==1&&layout==Layout.EYES){
+                            // The smallest admitted buffer cannot store
+                            // even one changed run. Never publish a prefix.
+                            long low=4L<<20,high=6L<<20;
+                            while(low+1<high){
+                                long mid=(low+high)/2;
+                                if(edits.needsRegionPreview(640,1280,mid))high=mid;
+                                else low=mid;
+                            }
+                            pieces[0]=0;
+                            assertNull(edits.regionPreview(original,r->{
+                                pieces[0]++;
+                                return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+                            },high));
+                            assertEquals(1,pieces[0]);
+                            assertTrue(untouched.sameAs(original));
+                        }
+                    }finally{
+                        untouched.recycle();
+                        if(delayed!=null)delayed.recycle();
                     }
                 }
                 if(overlap){
