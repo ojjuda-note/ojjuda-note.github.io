@@ -181,3 +181,23 @@
 @media (prefers-reduced-motion: reduce) {
   .park-entry-actions > a { transition: none; }
 }
+
+/* Keep the writing action recognizable on small touch screens. */
+@media (max-width: 520px) {
+  .shell .write-fab { border-radius: 100px; padding-inline: 14px; }
+  .shell .write-fab span { display: inline; white-space: nowrap; }
+}
+/* Keep the existing submit button and its draft state; show its current action. */
+#composer-backdrop .composer-tools-ready .composer-head:has(#publish-card:not(.has-price)) {
+  grid-template-columns: 44px minmax(0, 1fr) minmax(66px, max-content);
+}
+#composer-backdrop .composer-tools-ready .composer-head #publish-card:not(.has-price) {
+  width: auto;
+  min-width: 66px;
+  padding-inline: 8px;
+  font: 700 13px/1.2 var(--font-b, sans-serif);
+  white-space: nowrap;
+}
+#composer-backdrop .composer-tools-ready .composer-head #publish-card:not(.has-price)::after {
+  content: none;
+}
