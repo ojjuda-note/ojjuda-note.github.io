@@ -3162,6 +3162,25 @@ public class PairPortraitTest {
         assertNull(plan(this::touching));
     }
 
+    @Test public void isolatedColumnsBelowClaspCannotTriggerPoseInference()throws Exception{
+        clasp();
+        fill(104,35,152,230);
+        // Two faint bands or one strong column on either side can mimic
+        // separated legs for a full ten percent of the image height.
+        for(int side:new int[]{-1,1})for(int alpha:new int[]{36,154,155,255}){
+            int x=128+side*60;
+            for(int y=230;y<256;y++){
+                mask.setPixel(x,y,Color.argb(alpha,255,255,255));
+                mask.setPixel(x+1,y,alpha<155?Color.argb(alpha,255,255,255):Color.TRANSPARENT);
+                mask.setPixel(256-x,y,Color.WHITE);
+                mask.setPixel(257-x,y,Color.WHITE);
+            }
+            calls=0;
+            assertNull(plan(this::raised));
+            assertEquals("side "+side+" alpha "+alpha,0,calls);
+        }
+    }
+
     @Test public void emptySpaceBelowTheCoupleCannotQualifyAsTorsoSeparation()throws Exception{
         clasp();
         // Only 25 separated rows between two contacts. More than 10% of

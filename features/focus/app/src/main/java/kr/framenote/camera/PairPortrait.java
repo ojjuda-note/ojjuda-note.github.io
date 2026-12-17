@@ -215,9 +215,19 @@ final class PairPortrait {
         return true;
     }
 
+    // A pair of isolated specks below the subjects is not a torso gap.
+    // Require the same two solid neighbours as the outer jacket probes.
+    private boolean hasCloth(int y,int from,int to){
+        int end=y*w+to;
+        for(int i=y*w+from+1;i<end;i++){
+            if((pixels[i]>>>24)>=155&&(pixels[i-1]>>>24)>=155)return true;
+        }
+        return false;
+    }
+
     private boolean separatedRow(int y,int split,int pad){
         return emptyRow(y,split-pad,split+pad)
-                &&!emptyRow(y,0,split-pad)&&!emptyRow(y,split+pad,w);
+                &&hasCloth(y,0,split-pad)&&hasCloth(y,split+pad,w);
     }
 
     // The hand midpoint can fall inside one wide silhouette. Only consider a
