@@ -177,6 +177,15 @@
       }));
       versions.replaceChildren(...lines);
     });
+    const directServices = document.getElementById('park-direct-services')?.content.cloneNode(true).firstElementChild;
+    if (directServices) {
+      directServices.addEventListener('click', event => {
+        if (!event.target.closest?.('a[href]')) return;
+        event.stopPropagation();
+        if (!canLeave()) event.preventDefault();
+      });
+      settings.append(directServices);
+    }
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {
