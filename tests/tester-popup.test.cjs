@@ -161,3 +161,36 @@ for (const target of ['backdrop', 'pop-x']) {
     assert.equal(window.document.getElementById(host.id), null);
   });
 }
+
+test('Agit admits only one automatic acquisition prompt per tab, independent of order', async t => {
+  const welcome = readFileSync(join(__dirname, '../features/home/agit-welcome.js'), 'utf8');
+  const markup = '<body><div id="app"><div class="shell"><header class="agit-guest-hero"></header></div></div></body>';
+  for (const pathname of ['/world.html', '/agit/app.html']) {
+    for (const testerFirst of [false, true]) {
+      const dom = new JSDOM(markup, {url:'https://ojjuda.kr'+pathname, pretendToBeVisual:true, runScripts:'outside-only'});
+      const w=dom.window, d=w.document;
+      t.after(()=>{d.getElementById('ojjuda-tester-popup-host')?.shadowRoot.getElementById('pop-close').click();w.close();});
+      await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
+      w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open',''); };
+      w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+      w.setTimeout = callback => callback();
+      const tester=()=>w.eval(script);
+      const signup=()=>{w.eval(welcome); w.OjjudaAgitWelcome.enter({member:false});};
+      if (testerFirst) { tester(); signup(); } else { signup(); tester(); }
+      assert.equal(Boolean(d.querySelector('.agit-join-dialog[open]')), !testerFirst);
+      assert.equal(Boolean(d.getElementById('ojjuda-tester-popup-host')), testerFirst);
+      // Reload uses the same tab's copied storage but fresh script and DOM state.
+      const reopened = new JSDOM(markup,{url:w.location.href,pretendToBeVisual:true,runScripts:'outside-only'});
+      t.after(()=>reopened.window.close());
+      const next = reopened.window;
+      await new Promise(resolve=>next.addEventListener('load',resolve,{once:true}));
+      next.HTMLDialogElement.prototype.showModal = w.HTMLDialogElement.prototype.showModal;
+      next.setTimeout = callback=>callback();
+      next.sessionStorage.setItem('ojjuda:agit:entry-prompt-shown',w.sessionStorage.getItem('ojjuda:agit:entry-prompt-shown'));
+      next.eval(welcome);
+      next.OjjudaAgitWelcome.enter({member:false});
+      next.eval(script);
+      assert.equal(next.document.querySelector('.agit-join-dialog,[id="ojjuda-tester-popup-host"]'),null);
+    }
+  }
+});
