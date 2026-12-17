@@ -151,9 +151,13 @@ test('device snapshot accepts a bounded calendar window and ignores broken rows'
  const realSetInterval=global.setInterval;
  global.window=dom.window;global.document=dom.window.document;global.setInterval=()=>0;
  const {deviceSnapshot}=await import('../features/lifetime/health/device.mjs?test=20261217-cal1');
- const state=deviceSnapshot(bridge,()=>changes++,()=>'2026-12-17',()=>true);
+ const selected=todayKst();
+ const state=deviceSnapshot(bridge,()=>changes++,()=>selected,()=>true);
  assert.equal(state.calendar.supported,true);
  const from=new Date(Date.now()+32400000-31*86400000).toISOString().slice(0,10);
+ assert.equal(bridge.asked,undefined,'activity request gets the first channel turn');
+ receive(JSON.stringify({kind:'lifetime.activity.1',d:selected,rev:1,offset:0,points:[],steps:{}}));
+ state.refresh();
  assert.deepEqual(bridge.asked,[124,from]);
  receive(JSON.stringify({kind:'lifetime.calendar.1',granted:true,events:[
   {d:'2026-12-18',tm:'09:00',end:'10:00',t:'치과',cal:'내 폰',all:false},

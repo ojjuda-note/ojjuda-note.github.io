@@ -7,19 +7,23 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
  const state={enabled:!!bridge,connected:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
   calendar:{supported:!!(bridge&&typeof bridge.calendar==='function'),granted:false,events:[],at:0}};
  if(!bridge)return state;
- let offset=0,revision=-1,stamp='',requested='',calendarAsked=0;
+ let offset=0,revision=-1,stamp='',requested='',calendarAsked=0,lastReceived=0;
  function refresh(){
   if(document.hidden)return;
+  if(state.connected&&Date.now()-lastReceived>5000){state.connected=false;stamp='';change();}
   const dt=focused()||today();
   const selection=dt<=today()?dt:today();
   if(selection!==requested){requested=selection;offset=0;revision=-1}
-  bridge.read(requested,offset,revision);
-  if(state.calendar.supported&&wantCalendar()&&Date.now()-calendarAsked>60000){
+  // The native channel accepts one request at a time. Alternate a due calendar
+  // read with the next activity refresh instead of dropping the second request.
+  if(state.connected&&state.calendar.supported&&wantCalendar()&&Date.now()-calendarAsked>60000){
    calendarAsked=Date.now();
-   try{bridge.calendar(124,shift(today(),-31));}catch{}
+   try{bridge.calendar(124,shift(today(),-31));return}catch{}
   }
+  bridge.read(requested,offset,revision);
  }
  state.refresh=refresh;
+ state.refreshCalendar=()=>{calendarAsked=0;refresh()};
  function acceptCalendar(data){
   if(typeof data.granted!=='boolean'||!Array.isArray(data.events)||data.events.length>300)return;
   const events=[];
@@ -45,7 +49,7 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   if(data?.kind==='lifetime.calendar.1'){acceptCalendar(data);return}
   const {kind,d,rev,points,steps}=data||{};
   if(kind!=='lifetime.activity.1'||d!==requested||!Number.isInteger(rev)||
-    !Array.isArray(points)||points.length>240||!steps||typeof steps!=='object'||Object.keys(steps).length>31)return;
+    !Array.isArray(points)||points.length>240||!steps||typeof steps!=='object'||Object.keys(steps).length>91)return;
   const received={};
   for(const [day,record] of Object.entries(steps)){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!record||!Number.isInteger(record.v)||record.v<0||record.v>200000)return;
@@ -56,11 +60,12 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   if(data.offset===0){state.points=[];offset=0}
   state.points.push(...points);
   offset+=points.length;revision=rev;
+  lastReceived=Date.now();
   Object.assign(state,{connected:true,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
     status:typeof data.status==='string'?data.status.slice(0,70):'',linked:data.linked===true});
-  if(data.more===true&&points.length===240&&offset<86400){setTimeout(refresh,10);return}
   const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received]);
   if(stamp!==updated){stamp=updated;change()}
+  if(data.more===true&&points.length===240&&offset<86400)setTimeout(refresh,10);
  });
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pageshow',refresh);

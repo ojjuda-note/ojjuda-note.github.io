@@ -26,13 +26,14 @@ public final class ActivitySnapshot {
                 JSONObject values=totals.getJSONObject("values"),steps=new JSONObject();
                 JSONObject sensor=totals.getJSONObject("sensor");
                 JSONObject health=totals.getJSONObject("health");
-                // Send the selected day and visible chart range, never the raw Health Connect records.
-                for(int i=0;i<31;i++){
-                    String day=target.minusDays(i).toString();
+                // Both the selected chart (including its comparison) and today's summary
+                // use this same snapshot. No raw Health Connect records leave the vault.
+                for(int i=0;i<91;i++){
+                    String day=(i<60?target.minusDays(i):today.minusDays(i-60)).toString();
                     if(!values.has(day))continue;
                     int value=values.getInt(day);
                     int fromHealth=health.optInt(day,-1),fromSensor=sensor.optInt(day,-1);
-                    steps.put(day,new JSONObject().put("v",value).put("phone",fromHealth>fromSensor && value==fromHealth));
+                    steps.put(day,new JSONObject().put("v",value).put("phone",fromHealth>=0 && value>fromSensor));
                 }
                 JSONArray points=new JSONArray(db.slice(fields[0],offset));
                 return out.put("steps",steps).put("offset",offset).put("points",points)

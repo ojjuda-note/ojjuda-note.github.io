@@ -3,13 +3,16 @@
   if(window!==window.top || location.origin!=='https://ojjuda.kr' || !/^\/lifetime\/?$/.test(location.pathname))return;
   const tag=/^#lt-device-([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/.exec(location.hash);
   // Keep the entry to the native control panel on a reload, without persisting the ticket.
-  if(!tag){
+  const historyTicket=history.state?.ltDeviceTicket;
+  if(!tag&&!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(historyTicket||'')){
     try{if(sessionStorage.getItem('lt-device-host')==='1')window.lifetimeDevice={onReady(){},read(){},calendar(){}}}catch{}
     return;
   }
   try{sessionStorage.setItem('lt-device-host','1')}catch{}
-  history.replaceState(history.state,'',location.pathname+location.search);
-  const ticket=tag[1];
+  // Retain the nonce only in this history entry so a reload can reconnect.
+  // Do not save it in origin-wide storage or include it in HTTP requests.
+  const ticket=tag?tag[1]:historyTicket;
+  history.replaceState({...history.state,ltDeviceTicket:ticket},'',location.pathname+location.search);
   let port,message,ready;
   window.lifetimeDevice=Object.freeze({
     onReady(fn,receive){ready=fn;message=receive;if(port)ready()},
