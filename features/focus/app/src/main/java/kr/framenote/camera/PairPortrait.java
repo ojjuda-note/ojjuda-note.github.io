@@ -349,7 +349,17 @@ final class PairPortrait {
                 priorRight=r;
                 continue;
             }
-            if(l-first<2||end-r<2){run=0;opening=-1;continue;}
+            // A confirmed gap may widen all the way to one crop edge.
+            // Verify the missing sleeve just outside, but keep the cut
+            // inside the shared strip. Never start a trace this way.
+            if(l-first<2||end-r<2){
+                boolean anchored=run>=3&&l<priorRight&&r>priorLeft;
+                if(!anchored||!sleeveEdge(base,first,end,l,r)){
+                    run=0;
+                    opening=-1;
+                    continue;
+                }
+            }
             // A one- or two-row neck may straddle the chin. Carry only
             // continuity, never a cut, until three wide rows confirm it.
             // bridgeSleeves checks the raw endpoints before filling it.
@@ -394,6 +404,18 @@ final class PairPortrait {
             if(next<limit&&cuts[next]!=0)bridgeSleeves(cuts,y,next,first,end);
         }
         return cuts;
+    }
+
+    private boolean sleeveEdge(int base,int first,int end,int l,int r){
+        if(l-first<2&&end-r<2)return false;
+        boolean left=l-first<2;
+        int step=left?-1:1;
+        int edge=left?first-1:end;
+        if(edge<2||edge>=w-2)return false;
+        // One empty column is possible from rounding the overlapping
+        // crops outwards. An isolated solid pixel must not be skipped.
+        if((left?l==first:r==end)&&(pixels[base+edge]>>>24)<=35)edge+=step;
+        return (pixels[base+edge]>>>24)>=155&&(pixels[base+edge+step]>>>24)>=155;
     }
 
     private void bridgeSleeves(int[] cuts,int from,int to,int first,int end){

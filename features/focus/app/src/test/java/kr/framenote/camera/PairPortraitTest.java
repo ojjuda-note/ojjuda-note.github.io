@@ -2587,6 +2587,44 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void wideningSleeveGapKeepsTheOppositeArmHiddenNearTheProbeEdge()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int inset:new int[]{0,1,2})
+        for(boolean duplicate:new boolean[]{false,true}){
+            calls=0;
+            clasp();
+            for(int y=35;y<60;y++){
+                int edge=Math.min(154-inset,144+Math.max(0,y-42));
+                if(left){
+                    fill(112,y,138,y+1);
+                    for(int x=144;x<edge;x++)mask.setPixel(x,y,Color.TRANSPARENT);
+                }else{
+                    fill(118,y,144,y+1);
+                    for(int x=144;x<edge;x++)mask.setPixel(255-x,y,Color.TRANSPARENT);
+                }
+            }
+            int sleeve=left?134:121;
+            image.setPixel(sleeve,54,Color.RED);
+            Proportions pair=plan(crop->{
+                boolean side=calls==0;
+                int offset=side?0:102;
+                assertEquals(Color.GRAY,crop.getPixel(128-offset,30));
+                assertEquals(side==left?Color.RED:Color.BLACK,crop.getPixel(sleeve-offset,54));
+                float[][] p=raised(crop);
+                if(duplicate&&!side)p[9][1]=(.51f*256-offset)/154;
+                return p;
+            });
+            if(duplicate)assertNull(pair);
+            else{
+                assertNotNull(pair);
+                assertEquals(0,shift(pair,.5f,.1f),0);
+                assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            }
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
     @Test public void sleeveContinuesBelowChinOnlyWithAnUnbrokenGap()throws Exception{
         for(boolean left:new boolean[]{true,false})for(boolean duplicate:new boolean[]{false,true}){
             calls=0;
