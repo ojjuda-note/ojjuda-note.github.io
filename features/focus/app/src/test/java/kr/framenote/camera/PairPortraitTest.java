@@ -2552,6 +2552,36 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void pinchedGapAtChinNeedsConfirmedSleevesOnBothSides()throws Exception{
+        for(boolean left:new boolean[]{true,false})for(int y:new int[]{56,57,58,59})
+        for(int depth:new int[]{1,2,3})for(int alpha:new int[]{0,36}){
+            calls=0;
+            clasp();
+            fill(98,35,left?138:112,67);
+            fill(left?144:118,35,158,67);
+            fill(112,y,144,y+depth);
+            for(int row=y;row<y+depth;row++)
+                mask.setPixel(left?142:113,row,Color.argb(alpha,255,255,255));
+            boolean clear=alpha==0&&depth<=2;
+            int sleeve=left?134:121;
+            image.setPixel(sleeve,63,Color.RED);
+            Proportions pair=plan(crop->{
+                boolean side=calls==0;
+                int offset=side?0:102;
+                assertEquals(Color.GRAY,crop.getPixel(128-offset,30));
+                assertEquals(side==left||!clear?Color.RED:Color.BLACK,crop.getPixel(sleeve-offset,63));
+                return raised(crop);
+            });
+            assertNotNull(pair);
+            assertEquals(2,calls);
+            assertEquals(0,shift(pair,.5f,.10f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+        }
+    }
+
     @Test public void separateGapBelowChinCannotExtendSleeveMask()throws Exception{
         clasp();
         fill(98,35,138,67);
