@@ -3,8 +3,8 @@
 const clockPanel=document.querySelector(".life-reading");
 const skyWindow=document.getElementById("sky-window");
 const rangeOfDay=[
-  [3,"night","밤"],[6,"dawn","새벽"],[11,"morning","아침"],
-  [17,"noon","점심"],[20,"evening","저녁"],[24,"night","밤"]
+  [3,"night","밤"],[6,"dawn","새벽"],[12,"morning","오전"],
+  [14,"noon","점심"],[18,"noon","오후"],[21,"evening","저녁"],[24,"night","밤"]
 ];
 const clockHands=["hour-hand","minute-hand","second-hand"].map(id=>document.getElementById(id));
 const dialNumbers=document.getElementById("dial-numbers");
