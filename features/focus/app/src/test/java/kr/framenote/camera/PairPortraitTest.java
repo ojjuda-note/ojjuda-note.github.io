@@ -3286,6 +3286,35 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void distantJacketNeedsAContinuousLaneAndBothSolidEdges()throws Exception{
+        for(boolean mirror:new boolean[]{false,true}){
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            clasp();
+            calls=0;
+            for(int y=70;y<165;y++)for(int x=100;x<166;x++){
+                // The near coat covers the center probe, the far one
+                // starts outside it. Neither crosses the clear lane.
+                int a=x<123||x>=164?255:x==123||x==163?120:x==124||x==162?60:0;
+                mask.setPixel(mirror?255-x:x,y,Color.argb(a,255,255,255));
+            }
+            Proportions pair=plan(this::raised);
+            assertNotNull("distant coat "+mirror,pair);
+            if(!mirror)checkCaptureAndGallery(pair,.60f);
+            assertEquals(2,calls);
+            for(int x=102;x<=154;x++)assertEquals(0,shift(pair,x/256f,.43f),0);
+            assertTrue(shift(pair,.28f,.43f)>0&&shift(pair,.78f,.43f)>0);
+            for(int[] fault:new int[][]{{137,36},{154,255},{163,45},{165,0},{123,60},{120,0}}){
+                calls=0;
+                int x=mirror?255-fault[0]:fault[0],old=mask.getPixel(x,110);
+                mask.setPixel(x,110,Color.argb(fault[1],255,255,255));
+                assertNull("broken edge "+fault[0],plan(this::raised));
+                mask.setPixel(x,110,old);
+            }
+        }
+    }
+
     @Test public void asymmetricGapMayReachProbeEdgeOnlyWithConfirmedOuterCloth()throws Exception{
         for(boolean mirror:new boolean[]{false,true})for(int extra:new int[]{0,1,4}){
             calls=0;

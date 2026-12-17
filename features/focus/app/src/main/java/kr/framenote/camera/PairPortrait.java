@@ -247,7 +247,53 @@ final class PairPortrait {
                 if(right>=required)return split+offset;
             }
         }
-        return interiorDivider(first,end,required,split,pad,offset);
+        int inner=interiorDivider(first,end,required,split,pad,offset);
+        if(inner>=0||offset<=pad)return inner;
+        // A far jacket can stay entirely outside the probes. Require
+        // the same outer lane and distant side for the full interval.
+        // The whole overlap stays pinned, as in the offset case.
+        left=right=0;
+        for(int y=first;y<end;y++){
+            left=wideRow(y,split,pad,offset,-1)?left+1:0;
+            right=wideRow(y,split,pad,offset,1)?right+1:0;
+            if(left>=required)return split-offset;
+            if(right>=required)return split+offset;
+        }
+        return -1;
+    }
+
+    private boolean wideRow(int y,int split,int pad,int offset,int side){
+        int row=y*w;
+        int lane=split+side*offset;
+        if(!emptyRow(y,lane-pad,lane+pad))return false;
+        // Start at the two sides of the clear lane. On the far side
+        // there must be no specks even beyond the usual cloth probe.
+        int far=side>0?lane+pad:lane-pad-1;
+        int limit=(int)((side>0?rightSource:leftSource).centerX()*w);
+        int x=far;
+        while((limit-x)*side>0&&(pixels[row+x]>>>24)<=35)x+=side;
+        if((x-far)*side<=pad||!jacketEdge(row,x,limit,side,pad,false))return false;
+        // The near silhouette must stay solid all the way back to the
+        // opposite probe. Do not step past any isolated arm or finger.
+        x=side>0?lane-pad-1:lane+pad;
+        int near=side>0?split-offset-pad:split+offset+pad-1;
+        while((x-near)*side>0&&(pixels[row+x]>>>24)<=35)x-=side;
+        return jacketEdge(row,x,near,-side,pad,true);
+    }
+
+    private boolean jacketEdge(int row,int x,int limit,int step,int pad,boolean continuous){
+        // An antialiased boundary must rise strictly towards the cloth.
+        int previous=35,soft=0,solid=0;
+        for(;(limit-x)*step>=0;x+=step){
+            int alpha=pixels[row+x]>>>24;
+            if(alpha>=155){
+                if(++solid>=2&&!continuous)return true;
+            }else{
+                if(solid!=0||alpha<=previous||++soft>pad)return false;
+                previous=alpha;
+            }
+        }
+        return solid>=2;
     }
 
     // The probe bounds limit where we can split, not where a jacket
