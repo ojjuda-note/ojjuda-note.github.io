@@ -766,7 +766,7 @@ function handle(a,btn){
  case 'cycleSettings':show('생리 주기',form('cycle',tools.cycleFields(null,false)));break;
  case 'settings':settings();break;
  case 'toggleSteps':if(motion.active){motion.stop();flash('만보기를 껐어요.');render();settings();}else{motion.start().then(()=>{render();settings();});}break;
- case 'toggleGps':if(routeActive()){stopWatch();flash('위치 경로 기록을 껐어요.');render();settings();}else{day=current;startWatch();settings();}break;
+ case 'toggleGps':if(routeActive()){stopWatch();flash('위치 경로 기록을 껐어요.');render();settings();}else{day=current;watchStart();settings();}break;
  case 'stepsSetup':stepSetup();break;
  case 'logSteps':day=current;addLog('steps');break;
  case 'startSteps':modal.close();motion.start().then(render);break;
