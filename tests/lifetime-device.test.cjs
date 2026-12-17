@@ -29,6 +29,28 @@ test('native entry is restricted to the original lifetime screen, no IDs or meas
  assert.equal(w.sessionStorage.length,1);assert.equal(w.sessionStorage.getItem('lt-device-host'),'1');
  w.close();
 });
+test('Chrome TWA transfers an empty window message, then authenticates on its port',()=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ try{
+  let ready=0;const received=[],sent=[];
+  w.lifetimeDevice.onReady(()=>{ready++;w.lifetimeDevice.read('2026-12-17',0,-1)},raw=>received.push(raw));
+  function candidate(){return {postMessage:v=>sent.push(v),close(){this.closed=true}}}
+  function transfer(p,origin=w.location.origin,source=null){w.dispatchEvent(new w.MessageEvent('message',{origin,source,data:'',ports:[p]}))}
+  const invalid=candidate();transfer(invalid,'https://other.example');assert.equal(invalid.onmessage,undefined);
+  const windowPort=candidate();transfer(windowPort,w.location.origin,w);assert.equal(windowPort.onmessage,undefined);
+  const bad=candidate();transfer(bad);assert.equal(typeof bad.onmessage,'function');bad.onmessage({data:'unexpected'});assert.equal(ready,0);assert.equal(bad.closed,true);
+  const p=candidate();transfer(p);assert.equal(ready,0);assert.deepEqual(sent,[]);
+  p.onmessage({data:'ojjuda-lifetime-device-v1'});assert.equal(ready,1);
+  assert.deepEqual(sent,[ticket+'|2026-12-17|0|-1']);
+  const snapshot=JSON.stringify({kind:'lifetime.activity.1',d:'2026-12-17',rev:0,offset:0,points:[],walking:true,steps:{'2026-12-17':{v:214,phone:true}}});
+  p.onmessage({data:snapshot});assert.deepEqual(received,[snapshot]);
+  // A fresh Chrome channel can replace a stale one only after its own handshake.
+  const p2=candidate();transfer(p2);assert.equal(p.closed,undefined);
+  p2.onmessage({data:'ojjuda-lifetime-device-v1'});assert.equal(ready,2);assert.equal(p.closed,true);
+  p2.onmessage({data:snapshot});assert.deepEqual(received,[snapshot,snapshot]);
+  assert.equal(w.localStorage.length,0);
+ }finally{w.close()}
+});
 test('overlay prefers the selected total without altering manual health entries',async()=>{
  const {amount,initial,setDeviceDays}=await import('../features/lifetime/health/data.mjs?v=20261216-life201');
  const d='2026-12-16',journal=initial();
