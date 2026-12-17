@@ -465,6 +465,27 @@ public class PairPortraitTest {
                         assertEquals(0,remaining[0]);
                     }
                 }
+                if(layout==Layout.BROAD_SHARED||layout==Layout.TALL||layout==Layout.JOINED){
+                    int[] parts={0};
+                    Bitmap compact=edits.regionPreview(original,r->{
+                        assertTrue(r.width()*r.height()<=512*512);
+                        parts[0]++;
+                        return Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height());
+                    },8L<<20);
+                    assertNotNull("joined "+layout+" "+tag,compact);
+                    try{
+                        assertTrue("joined "+layout+" "+tag,compact.sameAs(patch));
+                        assertTrue(parts[0]>=2&&parts[0]<=8);
+                    }finally{compact.recycle();}
+                    if(tag==1){
+                        int total=parts[0];
+                        parts[0]=0;
+                        assertNull(edits.regionPreview(original,r->++parts[0]==total?null:
+                                Bitmap.createBitmap(source,r.left,r.top,r.width(),r.height()),8L<<20));
+                        assertEquals(total,parts[0]);
+                        assertFalse(edits.needsRegionPreview(640,1280,6L<<20));
+                    }
+                }
                 if(overlap){
                     // Two partial reads keep the shared eye mask intact
                     // without fitting a second full sensor crop in RAM.

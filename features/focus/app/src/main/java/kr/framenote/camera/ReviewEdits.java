@@ -312,26 +312,30 @@ final class ReviewEdits {
         long fixed=entry.length()*2+4L*w*h+(2L<<20);
         if(available<=fixed)return null;
         RegionPlan plan=planPatches();
-        if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||plan.joinReads)return null;
+        if(plan==null||plan.tiles.isEmpty()||plan.tiles.size()>2||(!subsampled&&plan.joinReads))return null;
         for(FaceTile tile:plan.tiles){
             Rect r=tile.crop;
-            // Both axes shrink. The retained reference therefore has
-            // no more pixels than the crop, and is allocated only after
-            // recycling the decoded sensor region. Two ARGB buffers cover
-            // either phase. Keep the fixed reserve for strips and masks.
-            int edge=subsampled?512:768;
+            // Keep the whole filter support, including both cheeks and
+            // shared light. Only the sensor read is split. The fixed reserve
+            // covers filter strips, masks, axes and decoder overhead.
+            int edge=plan.joinReads||!subsampled?768:512;
             if(!tile.finish||r.width()>edge||r.height()>edge)return null;
             long pixels=(long)r.width()*r.height();
-            if(available<=fixed+8L*pixels){
-                // At >=2x reduction, one half-read also covers the later
-                // reference array. Assemble the whole filter support before
-                // evaluating either face, including taps across the seam.
-                if(!subsampled)return null;
-                int rows=(r.height()+1)/2;
-                long part=(long)rows*r.width();
-                if(available<=fixed+4L*(pixels+part))return null;
-                tile.splitRead=true;
-            }
+            long spare=(available-fixed-1)/4-pixels;
+            if(spare>=pixels)continue;
+            // The toned reference is retained only after recycling the
+            // sensor bitmap. Bound it independently on both review axes.
+            if(!subsampled)return null;
+            long columns=((long)r.width()*w+pairWidth-1)/pairWidth;
+            long lines=((long)r.height()*h+pairHeight-1)/pairHeight;
+            if(spare<columns*lines)return null;
+            // Balance the reads, bounding total decoder calls even when
+            // only a fraction of a second ARGB buffer fits.
+            int rows=(int)Math.min(spare,READ_PIXELS)/r.width();
+            if(rows<1)return null;
+            int parts=(r.height()+rows-1)/rows;
+            if(parts>4)return null;
+            tile.readRows=(r.height()+parts-1)/parts;
         }
         plan.compact=true;
         return plan;
@@ -409,7 +413,7 @@ final class ReviewEdits {
         final Rect crop;
         final int from,to;
         final boolean finish;
-        boolean splitRead;
+        int readRows=Integer.MAX_VALUE;
         FaceTile(Rect patch,int from,int to,boolean finish){
             this.from=from;this.to=to;this.finish=finish;
             // Adjacent tiles share the interpolation and denoiser taps.
@@ -557,7 +561,7 @@ final class ReviewEdits {
             for(FaceTile tile:plan.tiles){
                 RegionSamples samples=new RegionSamples(tile.crop,x,y,tile.crop.left,tile.crop.right,tile.from,tile.to);
                 samples.replace=plan.bands;
-                if(tile.splitRead)samples.readRows=(tile.crop.height()+1)/2;
+                samples.readRows=tile.readRows;
                 if(!paintRegion(out,source,samples,plan.lights,tile.finish?new Matrix(plan.scale):null))return null;
             }
             complete=true;
