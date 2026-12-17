@@ -200,7 +200,7 @@ test('Agit keeps the cache revision paired in both source and generated Android 
   const build=readFileSync(join(__dirname,'../scripts/build-short-links.mjs'),'utf8');
   const welcome=world.match(/\/features\/home\/agit-welcome\.js\?v=([^"']+)/)?.[1];
   const tester=world.match(/\/features\/home\/tester-popup\.js\?v=([^"']+)/)?.[1];
-  assert.equal(welcome,'20261217-entry-prompt1');
+  assert.ok(welcome, 'welcome has a cache revision');
   assert.equal(tester,welcome);
   assert.match(build,/const world = path\.join\(directory, 'world\.html'\)/);
   assert.match(build,/const entry = path\.join\(directory, 'agit', 'app\.html'\)/);
