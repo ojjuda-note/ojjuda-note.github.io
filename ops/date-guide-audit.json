@@ -22,8 +22,8 @@
     "경남",
     "제주"
   ],
-  "nextRegionIndex": 6,
-  "lastReviewDate": "2026-12-16",
+  "nextRegionIndex": 7,
+  "lastReviewDate": "2026-12-17",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -604,8 +604,8 @@
       "region": "울산",
       "candidateBatch": "user-candidates-20261216",
       "ordinal": 73,
-      "lastAttemptAt": "2026-12-16",
-      "reason": "공식 숫자좌표 미확인 또는 상충으로 null 보존. 주소 검색은 제공하되 지도 핀·거리·좌표 길찾기를 생성하지 않음.",
+      "lastAttemptAt": "2026-12-17",
+      "reason": "운영자 지도는 임베드로 제공되며 공식 수치 좌표를 확인하지 못해 null 보존.",
       "sourceUrls": [
         "https://www.uwcf.or.kr/jspculturedepot/index_main",
         "https://www.uwcf.or.kr/jspculturedepot/intro/map",
@@ -623,6 +623,30 @@
       "sourceUrls": [
         "https://www.namsunpark.co.kr/sub/view/skate",
         "https://www.namsunpark.co.kr/"
+      ]
+    },
+    {
+      "id": "date-ulsan-onggi-museum",
+      "name": "울산옹기박물관",
+      "region": "울산",
+      "candidateBatch": "ulsan-regional-20261217",
+      "lastAttemptAt": "2026-12-17",
+      "reason": "공식 숫자 좌표와 사진별 재사용 권리 미확인; null 보존하고 후속 확인.",
+      "sourceUrls": [
+        "https://www.ulju.ulsan.kr/onggi/museum/muse_info.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=420f07b2-137c-47f4-b837-19012c3a591e"
+      ]
+    },
+    {
+      "id": "date-ulsan-ulju-folk-museum",
+      "name": "울주민속박물관",
+      "region": "울산",
+      "candidateBatch": "ulsan-regional-20261217",
+      "lastAttemptAt": "2026-12-17",
+      "reason": "공식 숫자 좌표와 사진별 재사용 권리 미확인; null 보존하고 후속 확인.",
+      "sourceUrls": [
+        "https://all.ulju.ulsan.kr/uljufolk/visit/info.jsp",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=43999bb2-2cd8-46f0-bdb0-ead01f344140"
       ]
     }
   ],
@@ -22722,6 +22746,223 @@
           "tests/date-guide/model.cjs": "ede125bc821e1c7f67142c834d422e69969e113570434d493fc90c7d096fe825"
         }
       }
+    },
+    {
+      "id": "ulsan-regional-20261217",
+      "date": "2026-12-17",
+      "kind": "regional-review",
+      "region": "울산",
+      "scope": "북구·울주군 신규 실내 체험·전시, 북구 기존 낚시공원 위치 보정, 남구 좌표 미확인 및 우선 재점검. 지역 전수 아님.",
+      "sourceCommit": "91e27a439796bc964a73aefc8623820585af66b0",
+      "addedPlaceIds": [
+        "date-ulsan-onggi-museum",
+        "date-ulsan-ulju-folk-museum",
+        "date-ulsan-safety-experience"
+      ],
+      "updatedPlaceIds": [
+        "date-fishing-kto-2778200"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "울산옹기박물관",
+          "region": "울산",
+          "decision": "new",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-ulsan-onggi-museum"
+          ],
+          "result": "공식 운영 안내와 주소 확인. 기존 장소·드라이브·산책·맛집·축제 원본 및 생성 맛집 목록 대조.",
+          "sourceChecks": [
+            {
+              "url": "https://www.ulju.ulsan.kr/onggi/museum/muse_info.do",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=420f07b2-137c-47f4-b837-19012c3a591e",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "공식 수치 좌표 확인 실패로 null 유지",
+            "사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "울주민속박물관",
+          "region": "울산",
+          "decision": "new",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-ulsan-ulju-folk-museum"
+          ],
+          "result": "공식 운영 안내와 주소 확인. 기존 장소·드라이브·산책·맛집·축제 원본 및 생성 맛집 목록 대조.",
+          "sourceChecks": [
+            {
+              "url": "https://all.ulju.ulsan.kr/uljufolk/visit/info.jsp",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=43999bb2-2cd8-46f0-bdb0-ead01f344140",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "공식 수치 좌표 확인 실패로 null 유지",
+            "사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "울산안전체험관",
+          "region": "울산",
+          "decision": "new",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-ulsan-safety-experience"
+          ],
+          "result": "공식 운영 안내와 주소 확인. 기존 장소·드라이브·산책·맛집·축제 원본 및 생성 맛집 목록 대조.",
+          "sourceChecks": [
+            {
+              "url": "https://fire.ulsan.go.kr/safety/contents/view?menuId=M020202&subId=M02020201",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=118",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc00207f-8f1c-485d-af25-357572a88470",
+              "access": "search-result",
+              "attemptedAt": "2026-12-17"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "당사해양낚시공원",
+          "region": "울산",
+          "decision": "update",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-fishing-kto-2778200"
+          ],
+          "result": "동일 주소의 울산시 공개 지도 lat/lot로 좌표 보정, 북구 안내의 계절시간·성인 요금 확인. 자료별 시간 및 장비 대여료 상충 명시.",
+          "sourceChecks": [
+            {
+              "url": "https://www.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=50",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.bukgu.ulsan.kr/lay1/S1T203C2168/contents.do",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.bukgu.ulsan.kr/lay1/S1T203C310/contents.do/",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            }
+          ],
+          "photoReview": {
+            "added": 0,
+            "result": "기존 검증 사진 보존; 신규 사진별 이용권 API 조회 실패"
+          }
+        },
+        {
+          "name": "장생포문화창고",
+          "region": "울산",
+          "decision": "hold-coordinate",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-official-jangsaengpo-culture-warehouse"
+          ],
+          "result": "운영자 길찾기 주소·임베드 지도 확인. 공식 수치 좌표를 읽지 못해 기존 null 및 검증일 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://uwcf.or.kr/jspculturedepot/intro/map",
+              "checkedAt": "2026-12-17",
+              "access": "direct-read"
+            }
+          ],
+          "photoReview": {
+            "added": 0,
+            "result": "공식 홈페이지 사진 권리 미확인"
+          }
+        },
+        {
+          "name": "발리정원",
+          "region": "울산",
+          "decision": "keep",
+          "reviewedAt": "2026-12-17",
+          "placeIds": [
+            "date-kto-b8dd6e42"
+          ],
+          "result": "시 웹진의 과거 운영시간과 현재 기존 등록 안내가 달라 운영자 최신 자료 없이 덮어쓰지 않음.",
+          "sourceChecks": [
+            {
+              "url": "https://webzine.ulsan.go.kr/contents/view.do?bbsId=BBSMSTR_000000000180&nttId=15438",
+              "access": "search-result",
+              "attemptedAt": "2026-12-17"
+            }
+          ],
+          "photoReview": {
+            "added": 0,
+            "result": "사진별 재이용 권리 미확인"
+          }
+        }
+      ],
+      "priorityRecheckResults": [
+        {
+          "id": "date-unique-1474d159",
+          "result": "unconfirmed",
+          "attemptedAt": "2026-12-17",
+          "sourceChecks": [
+            {
+              "url": "https://www.yeosucablecar.com/",
+              "access": "unavailable",
+              "attemptedAt": "2026-12-17"
+            },
+            {
+              "url": "https://guide.yeosucablecar.com/en",
+              "access": "direct-read",
+              "checkedAt": "2026-12-17",
+              "facts": [
+                "일반 성인 왕복 17,000원, 크리스털 24,000원. 일반 시간은 동절기 및 당일 운행 확인을 대체하지 않음."
+              ]
+            }
+          ],
+          "nextDueAt": "2026-12-18"
+        }
+      ],
+      "photoReview": {
+        "addedPlaces": 0,
+        "addedPhotos": 0,
+        "reason": "사진별 재사용 조건을 직접 검증하지 못해 보류."
+      },
+      "nextRegion": "세종",
+      "remaining": "상시 카페·산책·드라이브 신규 근거는 확보하지 못해 기존 자료 유지. 장생포문화창고 및 신규 박물관 좌표와 사진 재점검.",
+      "crossCheck": {
+        "restaurantsOriginal": 3119,
+        "restaurantsPublished": 3857,
+        "festivals": 996,
+        "duplicateNew": 0
+      },
+      "localValidation": {
+        "tests": 102,
+        "passed": 102,
+        "failed": 0,
+        "sourceLayout": "passed",
+        "dataValidation": "passed"
+      }
     }
   ],
   "priorityRechecks": [
@@ -22816,12 +23057,12 @@
     },
     {
       "id": "date-unique-1474d159",
-      "dueAt": "2026-12-17",
+      "dueAt": "2026-12-18",
       "createdAt": "2026-12-14",
       "candidateBatch": "user-candidates-20261214",
-      "lastAttemptAt": "2026-12-16",
+      "lastAttemptAt": "2026-12-17",
       "sourceUrl": "https://www.yeosucablecar.com/",
-      "reason": "12/16 점검 원공지는503으로 재확인하지 못함. 날짜가 지났다는 이유로 재개 확정하지 않고 공식 운영자 현재 운행정보를 다시 확인."
+      "reason": "12/17 운영자 홈페이지 직접 접속 실패(인증서 오류/웹 열람 실패). 별도 공식 영문 요금 안내는 열람되어 성인 왕복 요금 기존 값과 일치하나 당일 운행 재개·점검 여부는 확인 불가. 기존 확인일과 상태 보존, 다음 점검."
     },
     {
       "id": "date-songeun-cheongdam",
