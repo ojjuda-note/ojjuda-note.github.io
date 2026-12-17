@@ -60,7 +60,7 @@ async function display(url,initial=false){
     if(name==='map'){
       document.getElementById('page')?.replaceChildren();
       document.title='오쭈다 별보기';
-      const [{showMap}]=await Promise.all([import('./app.js?v=20261217-sky1-gps1'),import('./share.js')]);
+      const [{showMap}]=await Promise.all([import('./app.js?v=20261217-sky-loading1'),import('./share.js')]);
       if(!signal.aborted)await showMap(url.searchParams,signal);
     }else{
       const {showStories}=await import('./story-hub.js?v=20261217-sky1-gps1');
@@ -77,6 +77,8 @@ async function display(url,initial=false){
   }catch(error){
     if(signal.aborted)return;
     console.error(error);
+    const status=document.getElementById('skyLoadStatus');
+    if(name==='map'&&status&&!status.hidden)status.textContent='별지도를 불러오지 못했어요.';
     const retry=document.getElementById('navigation-error')||document.createElement('button');
     retry.id='navigation-error';
     retry.textContent='화면을 다시 불러오기';

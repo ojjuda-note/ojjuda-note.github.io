@@ -714,7 +714,7 @@ try{
  }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
  new ResizeObserver(resize).observe($('view'));
  if(mapScreen.hidden)suspendMap();
-}catch(e){console.error(e);toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}
+}catch(e){console.error(e);const status=$('skyLoadStatus');if(status)status.textContent='별지도를 불러오지 못했어요.';toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}
 
 function suspendMap(){
  mapActive=false;syncMapActivity();
@@ -758,6 +758,8 @@ export async function showMap(params,signal){
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }
+ $('clock').hidden=false;
+ const status=$('skyLoadStatus');if(status)status.hidden=true;
  bindLocationSwitch({signal,input:$('gpsSwitch'),change:applyPlace,
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
