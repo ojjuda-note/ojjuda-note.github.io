@@ -47,10 +47,11 @@
     <summary>생일 입력</summary>
     <form id="birth-form">
       <div class="fields">
-        <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required></div>
-        <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">모르면 00시로 계산해요.</small></div>
+        <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required aria-describedby="birth-date-note"><small id="birth-date-note">예: 2004년 3월 15일</small></div>
+        <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">예: 오전 8시 30분. 비워 두면 밤 12시(00:00)로 계산해요.</small></div>
       </div>
-      <button type="submit" class="apply">생일 저장</button>
+      <button type="submit" class="apply" aria-describedby="birth-submit-note">생일 저장</button>
+      <small id="birth-submit-note" class="optional-note">저장하면 아래 ‘내 생의 24시간’에 바로 반영돼요.</small>
     </form>
   </details>
   <section class="instrument" aria-label="수명시계">
