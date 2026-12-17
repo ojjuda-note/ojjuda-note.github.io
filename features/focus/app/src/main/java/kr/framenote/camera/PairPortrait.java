@@ -988,10 +988,15 @@ final class PairPortrait {
         int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
         int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
         boolean knownElbow=p.has(elbow),knownWrist=p.has(wrist);
+        // A tight crop can lose the outside elbow and weaken its wrist.
+        // Only a genuinely trimmed view can regain the original context.
+        // Keep the first wrist as a constraint on BOTH strong readings.
+        boolean restore=!knownElbow&&knownWrist&&p.p[wrist][2]<MIN_SCORE
+                &&clasp.bottom-clasp.top<image.getHeight();
         boolean weakBend=knownElbow&&knownWrist&&p.p[elbow][2]<MIN_SCORE;
         if((knownElbow&&knownWrist&&!weakBend)||p.p[0][2]<MIN_SCORE)return null;
         for(int j=5;j<=12;j++){
-            if((j==elbow&&(!knownElbow||weakBend))||(j==wrist&&!knownWrist))continue;
+            if((j==elbow&&(!knownElbow||weakBend))||(j==wrist&&(!knownWrist||restore)))continue;
             if(!p.has(j)||p.p[j][2]<MIN_SCORE)return null;
         }
         float aspect=image.getWidth()/(float)image.getHeight();
@@ -1032,8 +1037,10 @@ final class PairPortrait {
         if(end-start>small-clasp.top||large-small<.05f*available)return null;
         int maskFrom=retryMaskStart(p,box,clasp);
         Guide.Pose first=null;
+        Clasp context=restore?new Clasp(clasp.center,clasp.margin,clasp.handScale,0,image.getHeight()):clasp;
+        if(restore)large=image.getHeight();
         for(int bottom:new int[]{large,small}){
-            Guide.Pose check=readPose(start,end,bottom,clasp,maskFrom,null);
+            Guide.Pose check=readPose(start,end,bottom,bottom==large?context:clasp,maskFrom,null);
             if(check==null)return null;
             // Preserve the initial torso and raised arm. The first measured
             // outside arm is provisional until the smaller crop confirms it.

@@ -4048,6 +4048,51 @@ public class PairPortraitTest {
         });
     }
 
+    @Test public void trimmedMissingBendRequiresContextAndIndependentWristAgreement()throws Exception{
+        paddedClasp();
+        for(boolean left:new boolean[]{true,false})for(int fault=0;fault<=7;fault++){
+            final int mode=fault;
+            calls=turnRetries=0;
+            int elbow=left?7:8,wrist=elbow+2;
+            Proportions edit=plan(crop->{
+                boolean original=crop.getHeight()==212;
+                boolean side=original?++calls==1:left;
+                int top=crop.getHeight()==256?0:44;
+                float[][] p=paddedPose(crop,side,top);
+                if(side!=left)return p;
+                if(original){
+                    p[elbow][2]=.1f;
+                    p[wrist][2]=.38f;
+                    if(mode==1)p[11][2]=.39f;
+                    if(mode==2)p[left?8:7][2]=.4f;
+                    if(mode==3)p[wrist][1]=left?.49f:.51f;
+                }else{
+                    assertEquals(++turnRetries==1?256:173,crop.getHeight());
+                    assertEquals(Color.BLACK,crop.getPixel(left?145:8,120-top));
+                    assertEquals(Color.GRAY,crop.getPixel(left?145:8,68-top));
+                    if(mode==4&&turnRetries==1)p[wrist][2]=.42f;
+                    if(mode==5&&turnRetries==2)p[elbow][2]=.42f;
+                    if(mode==6)p[wrist][1]+=left?.09f:-.09f;
+                    if(mode==7)p[wrist][1]+=turnRetries==1?.05f:-.05f;
+                }
+                return p;
+            });
+            if(mode==0){
+                assertNotNull(edit);
+                assertEquals(2,turnRetries);
+                float x=left?.28f:.72f;
+                assertTrue(shift(edit,x,.51f)>0);
+                assertTrue(shift(edit,1-x,.63f)>0);
+                for(int col=0;col<128;col++)for(int row=0;row<256;row++)
+                    if(row>=150||row<=116)
+                        assertEquals(0,shift(edit,(col+(left?0:128))/256f,row/256f),0);
+            }else{
+                assertNull("fault "+fault,edit);
+                assertEquals(fault<=3?0:fault==4||fault==6?1:2,turnRetries);
+            }
+        }
+    }
+
     @Test public void weakOutsideWristRegainsContextWithoutMovingHands()throws Exception{
         paddedClasp();
         for(boolean left:new boolean[]{true,false}){
