@@ -52,7 +52,8 @@ test('verified device ticket survives reload only in its own history entry',()=>
 });
 
 test('the same live value updates home, activity, records, calendar, and assistant',async t=>{
- const w=new JSDOM(read('lifetime/index.html'),{url:'https://ojjuda.kr/lifetime/',runScripts:'outside-only',pretendToBeVisual:true}).window;
+ const ticket='c60ac521-e844-4c78-a91f-712d2bac24db';
+ const w=new JSDOM(read('lifetime/index.html'),{url:'https://ojjuda.kr/lifetime/#lt-device-'+ticket,runScripts:'outside-only',pretendToBeVisual:true}).window;
  t.after(()=>w.close());
  // All external calls are mocked: no real location, weather, or health request.
  const blocked=async()=>({ok:false});
@@ -73,13 +74,18 @@ test('the same live value updates home, activity, records, calendar, and assista
  previous.navigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
  t.after(()=>{for(const [k,v] of Object.entries(previous)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k]}});
- let receive,requested=today;
- w.lifetimeDevice={onReady(start,cb){receive=cb;start()},read(d){requested=d}};
+ let requested=today;
+ w.eval(read('features/lifetime/health/device-entry.js'));
+ const port={postMessage(raw){const [nonce,day]=raw.split('|');assert.equal(nonce,ticket);requested=day}};
  w.localStorage.setItem('ojjuda:lifetime:fitness:v1:my',JSON.stringify({entries:[{id:'manual',k:'steps',v:123,d:today,tm:'08:00'}],events:[],goals:{steps:8000,sleep:480,water:2000,workout:45}}));
  await import('../features/lifetime/health/app.mjs?test=live-steps');
  await new Promise(r=>setImmediate(r));
  const doc=w.document, q=s=>doc.querySelector(s);
- const send=n=>receive(JSON.stringify({kind:'lifetime.activity.1',d:requested,rev:1,offset:0,points:[],steps:{[today]:{v:n,phone:true}},walking:true,gps:false}));
+ // Reproduce Chrome's real two-stage handshake, then use this port for readings.
+ w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,data:'',ports:[port]}));
+ assert.equal(typeof port.onmessage,'function');
+ port.onmessage({data:'ojjuda-lifetime-device-v1'});
+ const send=n=>port.onmessage({data:JSON.stringify({kind:'lifetime.activity.1',d:requested,rev:1,offset:0,points:[],steps:{[today]:{v:n,phone:true}},walking:true,gps:false})});
  const click=a=>{const node=(q('#sheet[open]')||doc).querySelector('[data-do="'+a+'"]');assert(node,a);node.click()};
  send(4321);assert.match(q('.heroV').textContent,/4,321/);
  click('metric:steps');assert.match(q('#sheet .bigvalue').textContent,/4,321/);

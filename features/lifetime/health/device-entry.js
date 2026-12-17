@@ -13,7 +13,8 @@
   // Do not save it in origin-wide storage or include it in HTTP requests.
   const ticket=tag?tag[1]:historyTicket;
   history.replaceState({...history.state,ltDeviceTicket:ticket},'',location.pathname+location.search);
-  let port,message,ready;
+  const hello='ojjuda-lifetime-device-v1';
+  let port,pending,message,ready;
   window.lifetimeDevice=Object.freeze({
     onReady(fn,receive){ready=fn;message=receive;if(port)ready()},
     read(day,offset,rev){
@@ -26,11 +27,33 @@
       port.postMessage([ticket,'cal',from,days].join('|'));
     }
   });
-  window.addEventListener('message',event=>{
-    if(event.origin!==location.origin||event.data!=='ojjuda-lifetime-device-v1'||event.ports?.length!==1||event.source)return;
-    port?.close();
-    port=event.ports[0];
-    port.onmessage=e=>{if(typeof e.data==='string'&&e.data.length<100000)message?.(e.data)};
+  function activate(candidate){
+    if(pending!==candidate)return;
+    pending=null;
+    if(port&&port!==candidate)port.close?.();
+    port=candidate;
+    candidate.onmessage=e=>{
+      if(port!==candidate||typeof e.data!=='string'||e.data.length>=100000)return;
+      if(e.data===hello){ready?.();return;}
+      message?.(e.data);
+    };
     ready?.();
+  }
+  window.addEventListener('message',event=>{
+    // Chrome's TWA first transfers a MessagePort in an empty window event.
+    // The app's hello arrives afterwards on that port, not on the window.
+    // Retain support for a hello accompanying the port in older clients/tests.
+    if(event.origin!==location.origin||event.ports?.length!==1||event.source||
+       (event.data!==''&&event.data!==hello))return;
+    const candidate=event.ports[0];
+    if(!candidate||candidate===port||candidate===pending)return;
+    pending?.close?.();
+    pending=candidate;
+    if(event.data===hello){activate(candidate);return;}
+    candidate.onmessage=e=>{
+      if(pending!==candidate)return;
+      if(e.data===hello){activate(candidate);return;}
+      pending=null;candidate.close?.();
+    };
   });
 })();
