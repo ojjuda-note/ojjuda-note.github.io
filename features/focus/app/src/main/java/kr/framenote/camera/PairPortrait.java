@@ -250,6 +250,18 @@ final class PairPortrait {
         return interiorDivider(first,end,required,split,pad,offset);
     }
 
+    // The probe bounds limit where we can split, not where a jacket
+    // must start. Look just beyond a clear edge for two solid columns.
+    // Never look past a weak island or move the editable boundary.
+    private boolean clothBeyond(int row,int edge,int step,int pad){
+        for(int i=0;i<=pad;i++,edge+=step){
+            if(edge<1||edge>=w-1)return false;
+            int alpha=pixels[row+edge]>>>24;
+            if(alpha>35)return alpha>=155&&(pixels[row+edge+step]>>>24)>=155;
+        }
+        return false;
+    }
+
     // A gap between the three probes can be wide enough even when neither
     // probe fits. Require strong clothing on both sides, a single clear run
     // and the SAME clear columns for the entire interval. Never stitch a path
@@ -266,7 +278,9 @@ final class PairPortrait {
             // The midpoint can lie inside an asymmetric gap without the
             // full centered probe fitting. The run counters below still
             // require the same full-width corridor on every measured row.
-            if(left==from||right==to||right-left<2*pad){
+            if(right-left<2*pad
+                    ||(left==from&&!clothBeyond(row,from-1,-1,pad))
+                    ||(right==to&&!clothBeyond(row,to,1,pad))){
                 java.util.Arrays.fill(runs,0);
                 continue;
             }

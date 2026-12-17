@@ -3173,6 +3173,36 @@ public class PairPortraitTest {
         }
     }
 
+    @Test public void asymmetricGapMayReachProbeEdgeOnlyWithConfirmedOuterCloth()throws Exception{
+        for(boolean mirror:new boolean[]{false,true})for(int extra:new int[]{0,1,4}){
+            calls=0;
+            mask.eraseColor(Color.TRANSPARENT);
+            fill(24,24,104,230);
+            fill(152,24,232,230);
+            clasp();
+            // The near edge blocks the center probe. The far jacket
+            // starts at or just beyond the end of the search interval.
+            if(mirror)fill(131,70,156,165);
+            else fill(100,70,125,165);
+            for(int y=70;y<165;y++)for(int x=152;x<152+extra;x++)
+                mask.setPixel(mirror?255-x:x,y,Color.TRANSPARENT);
+            Proportions edit=plan(this::raised);
+            assertNotNull("extended gap "+mirror+" "+extra,edit);
+            assertEquals(2,calls);
+            assertTrue(shift(edit,.28f,.43f)>0&&shift(edit,.78f,.43f)>0);
+            for(int x=102;x<=154;x++)assertEquals(0,shift(edit,x/256f,.43f),0);
+            for(int alpha:new int[]{36,155,255}){
+                calls=0;
+                mask.setPixel(mirror?118:137,110,Color.argb(alpha,255,255,255));
+                assertNull(plan(this::raised));
+            }
+            calls=0;
+            mask.setPixel(mirror?118:137,110,Color.TRANSPARENT);
+            for(int x=152;x<165;x++)mask.setPixel(mirror?255-x:x,110,Color.TRANSPARENT);
+            assertNull(plan(this::raised));
+        }
+    }
+
     @Test public void nearCenterGapCannotHideAContactOrSwitchColumns()throws Exception{
         for(int offset:new int[]{-3,3}){
             for(int alpha:new int[]{36,155,255}){
