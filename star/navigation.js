@@ -19,7 +19,7 @@ async function mountScreen(name){
   if(mounted)return mounted;
   if(!screens.has(name)){
     const pending=(async()=>{
-      const response=await fetch(new URL(name==='map'?'./':'stories.html',base));
+      const response=await fetch(new URL(name==='map'?'./':'stories.html',base),{cache:'no-cache'});
       if(!response.ok)throw Error('Screen unavailable');
       const html=new DOMParser().parseFromString(await response.text(),'text/html');
       const element=html.getElementById(id);
@@ -60,8 +60,30 @@ async function display(url,initial=false){
     if(name==='map'){
       document.getElementById('page')?.replaceChildren();
       document.title='오쭈다 별보기';
-      const [{showMap}]=await Promise.all([import('./app.js?v=20261217-sky1-gps1'),import('./share.js')]);
-      if(!signal.aborted)await showMap(url.searchParams,signal);
+      const status=document.getElementById('skyLoad'),message=document.getElementById('skyLoadMessage'),retry=document.getElementById('skyLoadRetry');
+      retry.onclick=()=>location.reload();
+      // The first module/catalog fetch can be slow; preserve a visible way out.
+      const timeout=setTimeout(()=>{
+        if(!signal.aborted&&!status.hidden){
+          message.textContent='연결이 지연되고 있어요.';
+          retry.hidden=false;
+        }
+      },15000);
+      try{
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261217-skyload1'),import('./share.js')]);
+        if(!signal.aborted){
+          await showMap(url.searchParams,signal);
+          if(!signal.aborted)status.hidden=true;
+        }
+      }catch(error){
+        if(!signal.aborted){
+          status.hidden=false;
+          message.textContent='하늘 지도를 불러오지 못했어요.';
+          retry.hidden=false;
+        }
+        console.error(error);
+        return;
+      }finally{clearTimeout(timeout);}
     }else{
       const {showStories}=await import('./story-hub.js?v=20261217-sky1-gps1');
       if(!signal.aborted)await showStories(url,signal);

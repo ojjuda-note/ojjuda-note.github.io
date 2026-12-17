@@ -1,0 +1,67 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'/tester/?from=focus',star:'/star/',lifetime:'/lifetime/'};
+
+async function newPage(t){
+  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:360,height:740}});
+  page.setDefaultTimeout(8000);
+  return page;
+}
+
+test('Other service cards navigate to web apps and clearly name native Focus tester signup',async t=>{
+  const page=await newPage(t);
+  await page.setContent('<ojjuda-service-banners current="park"></ojjuda-service-banners>');
+  await page.addScriptTag({content:read('shared/brand/service-banners.js')});
+  for(const current of ['agit','park','pajang','doori','star','lifetime','focus']){
+    const links=await page.evaluate(current=>{
+      const element=document.querySelector('ojjuda-service-banners');element.setAttribute('current',current);
+      return [...element.querySelectorAll('a')].map(a=>[a.dataset.service,a.getAttribute('href'),a.innerText,a.target]);
+    },current);
+    assert.deepEqual(links.map(l=>l[0]),Object.keys(destinations).filter(id=>id!==current));
+    for(const [id,href,label,target] of links){
+      assert.equal(href,destinations[id]);assert.equal(target,'_top');
+      if(id==='focus')assert.match(label,/테스터 신청/);
+    }
+  }
+  for(const [file,selector] of [['star/index.html','#groundBanners'],['lifetime/index.html','.service-banners']]){
+    const links=await page.evaluate(({html,selector})=>[...new DOMParser().parseFromString(html,'text/html').querySelectorAll(selector+' a')].map(a=>({id:a.className.split(/[- ]/).at(-1),href:a.getAttribute('href'),text:a.textContent,aria:a.getAttribute('aria-label')})),{html:read(file),selector});
+    assert.equal(links.length,5);
+    for(const link of links){assert.equal(link.href,destinations[link.id]);if(link.id==='focus')assert.match(link.text+' '+link.aria,/테스터 신청/);}
+  }
+});
+
+test('Star displays first-load progress, then a persistent retry after a failed module load',async t=>{
+  const page=await newPage(t);
+  let fail=false,release;
+  let wait=new Promise(r=>{release=r;});
+  await page.route('https://fixture.test/**',async route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname==='/star/')return route.fulfill({contentType:'text/html',body:read('star/index.html')});
+    if(url.pathname==='/star/navigation.js')return route.fulfill({contentType:'text/javascript',body:read('star/navigation.js')});
+    if(url.pathname==='/star/orbit.css')return route.fulfill({contentType:'text/css',body:read('star/orbit.css')});
+    if(url.pathname==='/star/guitar-music.js')return route.fulfill({contentType:'text/javascript',body:'export function leaveFilm(){};export function updateMusicButtons(){}'});
+    if(url.pathname==='/star/share.js')return route.fulfill({contentType:'text/javascript',body:''});
+    if(url.pathname==='/star/app.js'){
+      await wait;
+      return fail?route.fulfill({status:503,contentType:'text/javascript',body:''}):route.fulfill({contentType:'text/javascript',body:'export async function showMap(){}'});
+    }
+    return route.abort();
+  });
+  await page.goto('https://fixture.test/star/',{waitUntil:'commit'});
+  await page.locator('#skyLoadMessage').waitFor({state:'visible'});
+  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오는 중/);
+  assert.ok(await page.locator('#skyLoadRetry').isHidden());
+  release();
+  await page.locator('#skyLoad').waitFor({state:'hidden'});
+  fail=true;wait=Promise.resolve();
+  await page.reload({waitUntil:'commit'});
+  await page.locator('#skyLoadRetry').waitFor({state:'visible'});
+  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오지 못했어요/);
+  assert.equal(await page.locator('#skyLoadRetry').innerText(),'다시 불러오기');
+});

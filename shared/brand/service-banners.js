@@ -1,5 +1,4 @@
-/* Shared links between Ojjuda services. Every card opens the tester page so a
-   visitor can join the 14-day Play test of that app. */
+/* Navigation between web services. Focus needs a native app test registration. */
 (() => {
   'use strict';
   if (customElements.get('ojjuda-service-banners')) return;
@@ -36,7 +35,10 @@
     }
   };
 
-  const testerHref = id => '/tester/?from=' + encodeURIComponent(id);
+  const destinations = {
+    agit: '/world.html?tab=hub', park: '/park/', pajang: '/pajang/',
+    focus: '/tester/?from=focus', star: '/star/', lifetime: '/lifetime/'
+  };
 
   class ServiceBanners extends HTMLElement {
     static get observedAttributes() { return ['current']; }
@@ -53,15 +55,15 @@
         const link = document.createElement('a');
         link.className = 'ojjuda-service-banner';
         link.dataset.service = id;
-        link.href = testerHref(id);
+        link.href = destinations[id];
         link.target = '_top';
-        link.setAttribute('aria-label', service.label);
+        link.setAttribute('aria-label', id === 'focus' ? '포커스 테스터 신청' : service.name + ' 열기');
         const copy = document.createElement('span');
         copy.className = 'ojjuda-service-banner-copy';
         const title = document.createElement('strong');
         title.textContent = service.name;
         const caption = document.createElement('small');
-        caption.textContent = service.caption;
+        caption.textContent = id === 'focus' ? '테스터 신청' : service.caption;
         const arrow = document.createElement('span');
         arrow.className = 'ojjuda-service-banner-arrow';
         arrow.setAttribute('aria-hidden', 'true');
