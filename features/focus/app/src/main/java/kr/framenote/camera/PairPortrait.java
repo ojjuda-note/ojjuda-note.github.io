@@ -254,7 +254,10 @@ final class PairPortrait {
     // must start. Look just beyond a clear edge for two solid columns.
     // Never look past a weak island or move the editable boundary.
     private boolean clothBeyond(int row,int edge,int step,int pad){
-        for(int i=0;i<=pad;i++,edge+=step){
+        // A translucent last cell inside the probe can only be
+        // antialiasing if the jacket touches it on the very next cell.
+        int limit=(pixels[row+edge-step]>>>24)>35?0:pad;
+        for(int i=0;i<=limit;i++,edge+=step){
             if(edge<1||edge>=w-1)return false;
             int alpha=pixels[row+edge]>>>24;
             if(alpha>35)return alpha>=155&&(pixels[row+edge+step]>>>24)>=155;
@@ -279,6 +282,8 @@ final class PairPortrait {
             // full centered probe fitting. The run counters below still
             // require the same full-width corridor on every measured row.
             if(right-left<2*pad
+                    ||(left==from+1&&(pixels[row+from-1]>>>24)<155)
+                    ||(right==to-1&&(pixels[row+to]>>>24)<155)
                     ||(left==from&&!clothBeyond(row,from-1,-1,pad))
                     ||(right==to&&!clothBeyond(row,to,1,pad))){
                 java.util.Arrays.fill(runs,0);

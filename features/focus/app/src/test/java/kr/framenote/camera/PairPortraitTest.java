@@ -3240,6 +3240,15 @@ public class PairPortraitTest {
             }
             calls=0;
             mask.setPixel(mirror?118:137,110,Color.TRANSPARENT);
+            if(extra>0)for(int alpha:new int[]{36,155,255}){
+                // An isolated pixel at the edge of the probe must
+                // touch solid cloth to count as a jacket boundary.
+                int rim=mirror?104:151;
+                mask.setPixel(rim,110,Color.argb(alpha,255,255,255));
+                assertNull("detached rim",plan(this::raised));
+                mask.setPixel(rim,110,Color.TRANSPARENT);
+                calls=0;
+            }
             for(int x=152;x<165;x++)mask.setPixel(mirror?255-x:x,110,Color.TRANSPARENT);
             assertNull(plan(this::raised));
         }
