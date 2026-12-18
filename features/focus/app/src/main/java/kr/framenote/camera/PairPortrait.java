@@ -998,6 +998,9 @@ final class PairPortrait {
         int outer=(p.p[5][1]-p.p[6][1])*direction<0?5:6;
         int inner=outer==5?6:5,elbow=outer+2,wrist=outer+4;
         boolean knownElbow=p.has(elbow),knownWrist=p.has(wrist);
+        // Two retries may agree on another arm when the original crop has
+        // no outside-arm anchor. Never reshape from an entirely reconstructed arm.
+        if(!knownElbow&&!knownWrist)return null;
         // A tight crop can lose the outside elbow and weaken its wrist.
         // Only a genuinely trimmed view can regain the original context.
         // Keep the first wrist as a constraint on BOTH strong readings.

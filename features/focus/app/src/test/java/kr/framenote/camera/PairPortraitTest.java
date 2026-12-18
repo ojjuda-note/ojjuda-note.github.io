@@ -4293,6 +4293,7 @@ public class PairPortraitTest {
                 if(calls==(left?1:2)){
                     p[elbow][2]=.1f;
                     if(error==1)p[wrist][2]=.39f;
+                    if(error==12)p[wrist][2]=.1f;
                     if(error==2)p[wrist][1]=left?.48f:.52f;
                     if(error==3)p[wrist][0]=.24f;
                     if(error==4)p[left?8:7][2]=.1f;
@@ -4381,6 +4382,13 @@ public class PairPortraitTest {
         for(boolean left:new boolean[]{true,false})for(int mode=1;mode<=8;mode++){
             assertNull("mode "+mode,isolatedElbow(left,mode));
             assertEquals("mode "+mode,mode<=5?0:mode==6?1:2,turnRetries);
+        }
+    }
+
+    @Test public void missingOutsideArmCannotBeInventedByTwoMaskedCrops()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNull(isolatedElbow(left,12));
+            assertEquals("no measured joint anchors the outside arm",0,turnRetries);
         }
     }
 
