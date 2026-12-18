@@ -68,9 +68,10 @@ test('Lifetime updates an open settings sheet after a denied GPS watch and rotat
   assert.equal(adminIcon.split('?')[0], '/admin/app/icon-192.png');
 });
 
-test('Tester copy keeps Korean words on one line at 320px', async t => {
+test('Tester copy avoids prize wording and keeps Korean words on one line at 320px', async t => {
   const page = await fixturePage(t, 320);
   await page.goto(origin + '/tester/');
+  assert.doesNotMatch(await page.content(), /스타벅스|아메리카노|기프티콘|경품/);
   const measured = await page.evaluate(() => {
     const lineCount = (selector, word) => {
       const walker = document.createTreeWalker(document.querySelector(selector), NodeFilter.SHOW_TEXT);
@@ -86,12 +87,12 @@ test('Tester copy keeps Korean words on one line at 320px', async t => {
       return 0;
     };
     return {
-      coffee: lineCount('.hero-note', '아메리카노'),
+      lead: lineCount('.hero-lead', '체험할'),
       please: lineCount('#emailHint', '주세요'),
       width: document.documentElement.scrollWidth
     };
   });
-  assert.deepEqual(measured, { coffee: 1, please: 1, width: 320 });
+  assert.deepEqual(measured, { lead: 1, please: 1, width: 320 });
 });
 
 test('A partial outing load retries only the failed feeds and keeps successful ones available', async () => {

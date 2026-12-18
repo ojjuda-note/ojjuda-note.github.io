@@ -25,8 +25,8 @@ test('every service settings page shows one tester recruitment banner',()=>{
  }
  const bogus=new Component('ojjuda-service-banners');bogus.setAttribute('current','unknown');bogus.connectedCallback();
  assert.equal(bogus.children.length,0,'unknown services do not render a banner');
- const bannerSources=[read('shared/brand/service-banners.js'),read('star/index.html'),read('lifetime/index.html'),read('lifetime-journal/index.html')].join('\n');
- assert.doesNotMatch(bannerSources,/아메리카노|스타벅스|커피|기프티콘|경품/,'banners never promise a drink or prize');
+ const bannerSources=[read('shared/brand/service-banners.js'),read('star/index.html'),read('lifetime/index.html'),read('lifetime-journal/index.html'),read('tester/index.html'),read('features/home/tester-popup.js')].join('\n');
+ assert.doesNotMatch(bannerSources,/아메리카노|스타벅스|커피|기프티콘|경품/,'banners and tester entry points never promise a drink or prize');
  for(const [p,from,pattern] of [['star/index.html','star',/id="groundBanners"[\s\S]*?<\/nav>/],['lifetime/index.html','lifetime',/<nav class="service-banners"[\s\S]*?<\/nav>/],['lifetime-journal/index.html','lifetime',/<nav class="service-banners"[\s\S]*?<\/nav>/]]){
    const html=read(p),nav=html.match(pattern)?.[0];assert.ok(nav,p+' keeps its banner container');
    assert.equal((nav.match(/<a\b/g)||[]).length,1,p+' shows exactly one banner');

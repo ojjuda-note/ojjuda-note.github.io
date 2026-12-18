@@ -245,7 +245,7 @@
         </div>
         <h2 id="ojjuda-pop-title">오쭈다 앱 14일 테스터를 찾아요</h2>
         <div id="pop-main">
-          <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요. <br>앱 설치 후 <strong>14일 유지 완료 시 스타벅스 아메리카노 기프티콘</strong>을 보내드려요!</p>
+          <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요. <br>앱 설치 후 <strong>14일 동안 함께 사용</strong>해 주세요!</p>
           <div class="app-banners" aria-label="오쭈다 앱 목록">
             <a class="app-banner${isAgit ? ' is-current' : ''}" href="/tester/?from=agit">
               <div class="ab-left">

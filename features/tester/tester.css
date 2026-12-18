@@ -122,14 +122,6 @@ body {
   place-items: center;
 }
 
-.hero-note {
-  margin: 12px 2px 0;
-  font-size: 13px;
-  color: var(--ink-mute);
-}
-
-.hero-note b { color: var(--ink-soft); font-weight: 700; }
-
 /* ---------- register card ---------- */
 
 .card {
