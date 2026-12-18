@@ -53,7 +53,7 @@ test('upgrade preserves the original TWA settings and estimates without duplicat
  const homeCard=doc.querySelector('#app .lifeCard');
  assert(homeCard,'today tab shows the lifetime clock card');
  assert.equal(homeCard.dataset.state,'ready');
- assert.equal(homeCard.querySelector('[data-life="time"]').textContent,get('life-time').textContent);
+ assert.equal(homeCard.querySelector('[data-life="lifeSub"]').textContent.trim().split(/\s+/).at(-1),get('life-time').textContent);
  assert.match(homeCard.querySelector('[data-life="clock"]').textContent,/^\d\d:\d\d:\d\d$/);
  homeCard.click();
  assert.equal(doc.getElementById('originalClock').hidden,false);
@@ -89,4 +89,17 @@ test('upgrade preserves the original TWA settings and estimates without duplicat
  click('settings');click('wipe');click('wipeOK');
  assert.equal(w.localStorage.getItem(key),raw);assert.equal(w.localStorage.getItem('life-clock-activity-v1'),'null');assert.equal(JSON.parse(w.localStorage.getItem(journal)).entries.length,0);
  assert.equal(w.localStorage.getItem('other-app'),'keep');
+});
+
+test('birth form gives accessible date, time and result examples without requiring a time',t=>{
+ const w=new JSDOM(read('lifetime/index.html'),{url:'https://ojjuda.kr/lifetime/'}).window;
+ t.after(()=>w.close());
+ const d=w.document,form=d.getElementById('birth-form');
+ const birth=form.querySelector('#birth'),time=form.querySelector('#birth-time'),submit=form.querySelector('button[type="submit"]');
+ assert.equal(birth.required,true);assert.equal(time.required,false);
+ for(const [input,id,expected] of [[birth,'birth-date-note',/2004년 3월 15일/],[time,'birth-time-note',/오전 8시 30분.*00:00/],[submit,'birth-submit-note',/내 생의 24시간.*반영/]]){
+  assert.equal(input.getAttribute('aria-describedby'),id);
+  assert.match(form.querySelector('#'+id).textContent,expected);
+ }
+ assert.equal(d.getElementById('life-label').textContent,'내 생의 24시간');
 });

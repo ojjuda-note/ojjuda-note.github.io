@@ -1,6 +1,6 @@
-import {bindLocationButton} from './location-access.js?v=20261217-sky1-gps1';
+import {bindLocationButton} from './location-access.js?v=20261218-map2';
 import {asset,el,fail,link,photo,sourceLink} from './reading-ui.js';
-import {drawLocator,equatorialText,observerPlace,positionOf} from './sky-location.js?v=20261217-sky1-gps1';
+import {drawLocator,equatorialText,observerPlace,positionOf} from './sky-location.js?v=20261218-map2';
 
 const galleryUrl='./stories.html?section=gallery';
 const pageFor=id=>galleryUrl+'&photo='+encodeURIComponent(id);

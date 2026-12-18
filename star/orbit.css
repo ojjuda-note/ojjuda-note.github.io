@@ -350,5 +350,5 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .sky-load p{margin:0;line-height:1.45}
 .sky-load button{display:block;margin:8px auto 0;padding:8px 12px;min-height:44px;color:#eff3f8;background:#26354c;border:1px solid #64738d;border-radius:8px;cursor:pointer}
 .sky-load button[hidden]{display:none}
-.ground-links .service-focus .service-copy strong{display:flex;flex-direction:column;align-items:center;white-space:nowrap}
-.ground-links .service-focus .service-copy em{margin:0;line-height:1}
+.ground-links .service-copy {flex-direction:column;align-items:center;gap:1px}
+.ground-links .service-copy small {font-size:9px;line-height:1.1;color:#c1ccdc;white-space:nowrap}

@@ -61,31 +61,35 @@ async function display(url,initial=false){
       document.getElementById('page')?.replaceChildren();
       document.title='오쭈다 별보기';
       const status=document.getElementById('skyLoad'),message=document.getElementById('skyLoadMessage'),retry=document.getElementById('skyLoadRetry');
-      retry.onclick=()=>location.reload();
-      // The first module/catalog fetch can be slow; preserve a visible way out.
+      // Older cached entry documents use the general navigation error button.
+      const canReport=status&&message&&retry;
+      function showFailure(text){
+        if(signal.aborted||!canReport)return;
+        status.hidden=false;
+        message.textContent=text;
+        retry.hidden=false;
+      }
+      if(canReport){
+        retry.onclick=()=>location.reload();
+        retry.hidden=true;
+        message.textContent='하늘 지도를 불러오는 중이에요.';
+      }
       const timeout=setTimeout(()=>{
-        if(!signal.aborted&&!status.hidden){
-          message.textContent='연결이 지연되고 있어요.';
-          retry.hidden=false;
-        }
+        if(status&&!status.hidden)showFailure('연결이 지연되고 있어요.');
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261217-skyload1'),import('./share.js')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261218-map2'),import('./share.js')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
-          if(!signal.aborted)status.hidden=true;
+          if(!signal.aborted&&status)status.hidden=true;
         }
       }catch(error){
-        if(!signal.aborted){
-          status.hidden=false;
-          message.textContent='하늘 지도를 불러오지 못했어요.';
-          retry.hidden=false;
-        }
-        console.error(error);
+        if(!canReport)throw error;
+        showFailure('하늘 지도를 불러오지 못했어요.');
         return;
       }finally{clearTimeout(timeout);}
     }else{
-      const {showStories}=await import('./story-hub.js?v=20261217-sky1-gps1');
+      const {showStories}=await import('./story-hub.js?v=20261218-map2');
       if(!signal.aborted)await showStories(url,signal);
     }
     if(signal.aborted)return;

@@ -350,7 +350,9 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
   w.eval(fs.readFileSync(path.join(root,'shared/brand/service-banners.js'),'utf8'));
   await f.menu('내 정보');
   const destinations={agit:'/world.html?tab=hub',park:'/park/',star:'/star/',lifetime:'/lifetime/',focus:'/tester/?from=focus'};
-  const banners=w.document.querySelector('ojjuda-service-banners[current="pajang"]');
+  const host=w.document.querySelector('ojjuda-service-banners[current="pajang"]');
+  const banners=host.querySelector('.ojjuda-direct-services');
+  for(const id of Object.keys(destinations))assert.ok(host.querySelector('.ojjuda-service-banner[href="/tester/?from='+id+'"]'));
   assert.ok(banners);
   assert.equal(banners.querySelectorAll('a[data-service]').length,Object.keys(destinations).length);
   for(const [service,destination] of Object.entries(destinations)){

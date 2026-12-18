@@ -73,6 +73,10 @@
       if (!anchor) return;
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { event.stopPropagation(); return; }
       if (!canLeave()) { event.preventDefault(); event.stopPropagation(); return; }
+      const paused = document.getElementById('park-topic-paused');
+      if (paused && !paused.hidden && !confirm('공원을 나가면 접어 둔 글이 사라져요. 이동할까요?')) {
+        event.preventDefault(); event.stopPropagation(); return;
+      }
       const url = new URL(anchor.href, location.href);
       if (hosted && url.origin === location.origin && url.pathname === '/world.html' && url.searchParams.get('tab') === 'hub') {
         event.preventDefault(); event.stopPropagation(); navigate('world');
