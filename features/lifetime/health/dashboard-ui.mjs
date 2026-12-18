@@ -724,6 +724,17 @@ function stepControl(){
  if(phone.enabled)return deviceButton(stepStatus(),'soft wide stepAction', phone.unavailable||phone.walking?'':'walk');
  return action('stepsSetup',ic('steps',19)+' '+stepStatus(),'soft wide stepAction');
 }
+// Temporary connection diagnostic line shown only while the phone link is delayed.
+function deviceDiag(){
+ try{const d=window.lifetimeDevice?.diag?.();if(typeof d==='string'&&d)return d}catch{}
+ return typeof window.__ltDiag==='string'?window.__ltDiag:'';
+}
+function stepDiag(){
+ if(!phone.unavailable)return '';
+ const text=deviceDiag();
+ if(!text)return '';
+ return `<p class="stepDiag" style="font-size:11px;color:#666;word-break:break-all;margin-top:8px">진단: ${safe(text)}</p>`;
+}
 function stepSetup(){
  if(phone.enabled){
   show('만보기','<p class="lead">권한을 허용하면 자동으로 걸음을 기록해요.</p><p class="note">헬스 커넥트에서 읽은 걸음은 센서와 한 합계로 표시해요. 화면을 꺼도 측정해요.</p>'+deviceButton('휴대폰 만보기 확인','accent wide','walk'));
@@ -733,7 +744,7 @@ function stepSetup(){
  show('만보기','<p class="lead">휴대폰의 움직임으로 걸음을 추정해요.</p><p class="note">브라우저는 화면이 보일 때만 측정할 수 있어요. 권한을 한 번 허용하면 지원되는 브라우저에서 자동으로 시작해요.</p>'+(motion.active?'<p class="note">자동 측정 중</p>'+(journal?action('stopSteps','측정 중지','soft wide'):''):action('startSteps','동작 센서 허용','accent wide'))+action('logSteps','오늘 걸음 수 직접 입력','soft wide stepAction'));
 }
 function metric(k){
- show(M[k].name+' · '+dayLabel(day),summary(k)+tools.panel(k)+(k==='steps'&&day===current?stepControl():'')+action('stats:'+k,'기간별 변화 보기','soft wide'));
+ show(M[k].name+' · '+dayLabel(day),summary(k)+tools.panel(k)+(k==='steps'&&day===current?stepControl()+stepDiag():'')+action('stats:'+k,'기간별 변화 보기','soft wide'));
  if(k==='steps')modal.dataset.liveView='steps';
 }
 function refreshStepSheet(){
@@ -743,6 +754,10 @@ function refreshStepSheet(){
   if(summaryNode)summaryNode.outerHTML=summary('steps');
   const control=modal.querySelector('.stepAction');
   if(control)control.outerHTML=stepControl();
+  const diagNode=modal.querySelector('.stepDiag');
+  if(diagNode)diagNode.remove();
+  const diagHtml=stepDiag();
+  if(diagHtml)modal.querySelector('.stepAction')?.insertAdjacentHTML('afterend',diagHtml);
  }
  if(modal.dataset.liveView==='week'){
   const y=modal.scrollTop;weekly();modal.scrollTop=y;
