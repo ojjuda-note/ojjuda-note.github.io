@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2026-12-17",
+  "lastReviewDate": "2026-12-18",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -22963,6 +22963,1940 @@
         "sourceLayout": "passed",
         "dataValidation": "passed"
       }
+    },
+    {
+      "id": "user-candidates-20261217",
+      "date": "2026-12-18",
+      "kind": "user-candidate-review",
+      "scope": "2026-12-17 첨부 전국 후보 138곳. 공식 확인 가능한 상시 장소만 공개 등록.",
+      "sourceCommit": "7556a36f8aeda1bc0daea58a928b7d4e814582f7",
+      "addedPlaceIds": [
+        "date-user-20261217-001",
+        "date-user-20261217-007",
+        "date-user-20261217-009",
+        "date-user-20261217-010",
+        "date-user-20261217-014",
+        "date-user-20261217-018",
+        "date-user-20261217-020",
+        "date-user-20261217-024",
+        "date-user-20261217-027",
+        "date-user-20261217-035",
+        "date-user-20261217-036",
+        "date-user-20261217-038",
+        "date-user-20261217-044",
+        "date-user-20261217-045",
+        "date-user-20261217-048",
+        "date-user-20261217-052",
+        "date-user-20261217-053",
+        "date-user-20261217-057",
+        "date-user-20261217-062",
+        "date-user-20261217-064",
+        "date-user-20261217-066",
+        "date-user-20261217-068",
+        "date-user-20261217-073",
+        "date-user-20261217-075",
+        "date-user-20261217-077",
+        "date-user-20261217-082",
+        "date-user-20261217-083",
+        "date-user-20261217-084",
+        "date-user-20261217-085",
+        "date-user-20261217-100",
+        "date-user-20261217-103",
+        "date-user-20261217-104",
+        "date-user-20261217-109",
+        "date-user-20261217-112",
+        "date-user-20261217-117",
+        "date-user-20261217-119",
+        "date-user-20261217-121",
+        "date-user-20261217-136"
+      ],
+      "updatedPlaceIds": [],
+      "excludedPlaceIds": [],
+      "counts": {
+        "new": 38,
+        "keep-existing": 14,
+        "hold": 70,
+        "seasonal-hold": 5,
+        "exclude-festival": 8,
+        "alias-hold": 3
+      },
+      "findings": [
+        {
+          "name": "해피초원목장",
+          "region": "강원",
+          "area": "강원 춘천",
+          "candidateUrl": "https://www.instagram.com/p/DSWqfMklJpy/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-001"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=172",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "강원특별자치도립화목원",
+          "region": "강원",
+          "area": "강원 춘천",
+          "candidateUrl": "https://www.instagram.com/p/DUzKjqKDHVb/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "date-kto-cid-127433"
+          ]
+        },
+        {
+          "name": "펌프랠리 춘천명동점",
+          "region": "강원",
+          "area": "강원 춘천 명동",
+          "candidateUrl": "https://www.instagram.com/p/DSwPkt_jxzP/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "춘천 카누 체험",
+          "region": "강원",
+          "area": "강원 춘천",
+          "candidateUrl": "https://www.instagram.com/p/DW8fuCvFFRB/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "경포생태저류지 경포 달빛아트쇼",
+          "region": "강원",
+          "area": "강원 강릉 경포",
+          "candidateUrl": "https://www.instagram.com/reel/Df1-_YGSO47/",
+          "reviewedAt": "2026-12-18",
+          "decision": "seasonal-hold",
+          "result": "기간이 한정된 행사·조명 후보, 공식 일정 확인 전 상시 코스 제외."
+        },
+        {
+          "name": "하슬라 강릉 이머시브 아트 쇼",
+          "region": "강원",
+          "area": "강원 강릉",
+          "candidateUrl": "https://www.instagram.com/p/DXs-UHWlKSy/",
+          "reviewedAt": "2026-12-18",
+          "decision": "seasonal-hold",
+          "result": "기간이 한정된 행사·조명 후보, 공식 일정 확인 전 상시 코스 제외."
+        },
+        {
+          "name": "강문해변",
+          "region": "강원",
+          "area": "강원 강릉",
+          "candidateUrl": "https://www.instagram.com/reel/DXxzoPIhvdJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-007"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=77680",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "사천진해중공원전망대",
+          "region": "강원",
+          "area": "강원 강릉 사천진",
+          "candidateUrl": "https://www.instagram.com/reel/DJnc6GUStXx/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "아들바위공원",
+          "region": "강원",
+          "area": "강원 강릉",
+          "candidateUrl": "https://www.instagram.com/reel/DKrk9S8hSPK/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-009"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=31ca4383-d0f5-4c50-a24a-6553e358dd78",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "남항진해변",
+          "region": "강원",
+          "area": "강원 강릉 남항진",
+          "candidateUrl": "https://www.instagram.com/reel/DdwLJv3SKoD/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-010"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=24d422c4-4037-4bda-b18b-787d95f8e02a",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "하이원리조트",
+          "region": "강원",
+          "area": "강원",
+          "candidateUrl": "https://www.instagram.com/reel/DSthxztko1Y/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "설악워터피아",
+          "region": "강원",
+          "area": "강원",
+          "candidateUrl": "https://www.instagram.com/reel/DECQpQlTipY/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "date-waterpark-kto-126714"
+          ]
+        },
+        {
+          "name": "동궁과 월지",
+          "region": "경북",
+          "area": "경북 경주",
+          "candidateUrl": "https://www.instagram.com/reel/DQ21KlNkguI/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:walk-b046dbdc-67db-49f0-acca-fffa75befdf9"
+          ]
+        },
+        {
+          "name": "월정교",
+          "region": "경북",
+          "area": "경북 경주",
+          "candidateUrl": "https://www.instagram.com/p/DgzoVIszoU2/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-014"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=161&mnu_uid=4715",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "보문정",
+          "region": "경북",
+          "area": "경북 경주 보문",
+          "candidateUrl": "https://www.instagram.com/reel/DI2bJ6pTdkV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "official:gyeongbuk-bomunjeong"
+          ]
+        },
+        {
+          "name": "황룡원",
+          "region": "경북",
+          "area": "경북 경주",
+          "candidateUrl": "https://www.instagram.com/reel/DI2bJ6pTdkV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "포항운하 문보트",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DKLeZc-PJ1e/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "해상스카이워크",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DLjq6eRodfd/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-018"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=744",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "마장지",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DLjq6eRodfd/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "철길숲",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DLjq6eRodfd/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-020"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=112",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "영일교",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DLjq6eRodfd/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "송도해수욕장",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/p/DLjq6eRodfd/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "pohang-steel-art-festival-2026"
+          ]
+        },
+        {
+          "name": "영일대",
+          "region": "경북",
+          "area": "경북 포항",
+          "candidateUrl": "https://www.instagram.com/reel/DPqhQlJE3Jv/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "이가리닻전망대",
+          "region": "경북",
+          "area": "경북 포항 이가리",
+          "candidateUrl": "https://www.instagram.com/reel/DIYCM_qSmuh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-024"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=740",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "대가야수목원",
+          "region": "경북",
+          "area": "경북 고령",
+          "candidateUrl": "https://www.instagram.com/p/DZL_-s6CXFy/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "창원 마산합포 크리스마스 거리",
+          "region": "경남",
+          "area": "경남 창원 마산합포구",
+          "candidateUrl": "https://www.instagram.com/reel/DgvoaPvz5uS/",
+          "reviewedAt": "2026-12-18",
+          "decision": "seasonal-hold",
+          "result": "기간이 한정된 행사·조명 후보, 공식 일정 확인 전 상시 코스 제외."
+        },
+        {
+          "name": "진해보타닉뮤지엄",
+          "region": "경남",
+          "area": "경남 창원 진해",
+          "candidateUrl": "https://www.instagram.com/p/Dgtq7ajgi-I/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-027"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8088a882-0b60-42df-904c-67774a6cae60",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "롯데프리미엄아울렛 김해점",
+          "region": "경남",
+          "area": "경남 김해 장유",
+          "candidateUrl": "https://www.instagram.com/reel/DfrsZSTzEN5/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "창원 중동 문화공원",
+          "region": "경남",
+          "area": "경남 창원 중동",
+          "candidateUrl": "https://www.instagram.com/reel/DgHYxCNx8f_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "seasonal-hold",
+          "result": "기간이 한정된 행사·조명 후보, 공식 일정 확인 전 상시 코스 제외."
+        },
+        {
+          "name": "창원 가로수길",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/reel/DgHYxCNx8f_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:walk-8a482735-e896-4329-89d9-16cd14688e3d"
+          ]
+        },
+        {
+          "name": "용호광장",
+          "region": "경남",
+          "area": "경남 창원 용호동",
+          "candidateUrl": "https://www.instagram.com/reel/DgHYxCNx8f_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "seasonal-hold",
+          "result": "기간이 한정된 행사·조명 후보, 공식 일정 확인 전 상시 코스 제외."
+        },
+        {
+          "name": "3.15해양누리공원",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "masan-chrysanthemum-2026"
+          ]
+        },
+        {
+          "name": "마창대교·귀산해안로",
+          "region": "경남",
+          "area": "경남 창원 귀산",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "로봇랜드",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "date-kto-6f14c3a3"
+          ]
+        },
+        {
+          "name": "진해루",
+          "region": "경남",
+          "area": "경남 창원 진해",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-035"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=8955a4e4-ef91-42fa-9d40-eb40a2fb490c",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "광암해수욕장",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-036"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=b82e4d16-4bec-446e-9851-7e908e819ba8",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "덕주봉",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "본포수변공원",
+          "region": "경남",
+          "area": "경남 창원 본포",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-038"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4fe478c1-9a44-4e9c-89ea-180979a3f4ee",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "장복산",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "콰이강의다리",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "안민고개",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "팔용산",
+          "region": "경남",
+          "area": "경남 창원",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "저도연육교",
+          "region": "경남",
+          "area": "경남 창원 저도",
+          "candidateUrl": "https://www.instagram.com/p/DD3FDKCCNC_/",
+          "reviewedAt": "2026-12-18",
+          "decision": "alias-hold",
+          "result": "저도연육교와 콰이강의다리의 구교·신교 구분 확인 필요"
+        },
+        {
+          "name": "소망진산 유등테마공원",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DSJqB2_jwIY/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-044"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=1ac48974-4d77-4352-bae2-a78198e68fd7",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "진주성",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/reel/DSHnvgzkYUR/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-045"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/opentour/detail.do?cotId=b88972d2-38ad-48b8-9f3e-2a4b828a0377",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "망진산봉수대",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DPaIgXmDZl7/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "남가람별빛길",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DPaIgXmDZl7/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "물초울공원",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DPaIgXmDZl7/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-048"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4577154e-0e4c-4a70-b879-ddbb7425c912",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "진치령터널",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DPaIgXmDZl7/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "호반전망대",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/p/DPaIgXmDZl7/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "남강음악분수",
+          "region": "경남",
+          "area": "경남 진주",
+          "candidateUrl": "https://www.instagram.com/reel/DHaisugSSmM/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "전주덕진공원",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DTWeaDzGIrR/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-052"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail_print.do?cotId=0ad53d20-cbd5-47bf-a3c8-85a1d825f369",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "아중호수",
+          "region": "전북",
+          "area": "전북 전주 아중",
+          "candidateUrl": "https://www.instagram.com/p/DTWeaDzGIrR/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-053"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=195019",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "물빛정원",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DTWeaDzGIrR/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "승암산전망대",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DD_lK8chMzD/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "기린봉",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DD_lK8chMzD/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "전동성당",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DMo6zWeyZND/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-057"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=1ab603c0-24e1-48c5-89de-c3d60e4ab071",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "동고사 전망대",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/p/DMo6zWeyZND/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "완산칠봉꽃동산",
+          "region": "전북",
+          "area": "전북 전주시 완산구 동완산동 산124-1",
+          "candidateUrl": "https://www.instagram.com/p/DISXzrcNYfG/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "장자공원",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/reel/DJOnSpFS-u0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "전라감영",
+          "region": "전북",
+          "area": "전북 전주",
+          "candidateUrl": "https://www.instagram.com/reel/DdskTN5Syjh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "jeonju-jeolla-governor-history-2026"
+          ]
+        },
+        {
+          "name": "신시도",
+          "region": "전북",
+          "area": "전북 군산 신시도",
+          "candidateUrl": "https://www.instagram.com/reel/DEpPmy8zEaN/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-062"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.gunsan.go.kr/tour/m2207",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "관방제림",
+          "region": "전남",
+          "area": "전남 담양",
+          "candidateUrl": "https://www.instagram.com/reel/DFYERKcvkeh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:walk-2cb8fa15-499c-466c-9094-73b5d5e818af"
+          ]
+        },
+        {
+          "name": "죽녹원",
+          "region": "전남",
+          "area": "전남 담양",
+          "candidateUrl": "https://www.instagram.com/reel/DFYERKcvkeh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-064"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d8cb5563-3461-46c9-ae33-78f25ed09c22",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "메타세쿼이아길",
+          "region": "전남",
+          "area": "전남 담양",
+          "candidateUrl": "https://www.instagram.com/reel/DFYERKcvkeh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:walk-6e6fad62-1c2a-43ec-8cd9-760e662d8fc7",
+            "drive-gokseong-meta"
+          ]
+        },
+        {
+          "name": "메타프로방스",
+          "region": "전남",
+          "area": "전남 담양",
+          "candidateUrl": "https://www.instagram.com/reel/DFYERKcvkeh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-066"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=87e12acf-cc0f-4fe8-b954-491169ef07bc",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "개구리생태공원",
+          "region": "전남",
+          "area": "전남 담양",
+          "candidateUrl": "https://www.instagram.com/reel/DFYERKcvkeh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "구례 산수유마을",
+          "region": "전남",
+          "area": "전남 구례",
+          "candidateUrl": "https://www.instagram.com/reel/DgTpBaMSGRp/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-068"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=e96f150d-dc41-49cc-8978-a3fb5ad032e4",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "구봉산전망대",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "종포해양공원",
+          "region": "전남",
+          "area": "전남 여수 종포",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "중마금호수변공원",
+          "region": "전남",
+          "area": "전남 광양 중마",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "동천천변공원",
+          "region": "전남",
+          "area": "전남 순천",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "배알도수변공원",
+          "region": "전남",
+          "area": "전남 광양 배알도",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-073"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://gwangyang.go.kr/tour/gallery.es?act=view&bid=0008&list_no=11127&mid=a31101040000",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "두다하우스",
+          "region": "전남",
+          "area": "전남 순천",
+          "candidateUrl": "https://www.instagram.com/p/DQLl-ZVjUhJ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "녹테마레",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DSKKuFukoyL/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-075"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d01214a1-a7ab-44f9-a2c9-48d98828b982",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "여수해양공원",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DJPyqRUTQw6/",
+          "reviewedAt": "2026-12-18",
+          "decision": "alias-hold",
+          "result": "종포해양공원과 동일 명칭권; 별도 장소로 확정하지 않음"
+        },
+        {
+          "name": "하멜등대",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DM8CCe-plqn/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-077"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=4471c466-874b-46b2-beb4-3fcdcbe794b3",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "이순신광장",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DOacJNuAVd8/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "yeosu-jinnamgwan-media-art-2026"
+          ]
+        },
+        {
+          "name": "진남관",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DOacJNuAVd8/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": []
+        },
+        {
+          "name": "스카이타워",
+          "region": "전남",
+          "area": "전남 여수",
+          "candidateUrl": "https://www.instagram.com/reel/DLN-MIOzKSp/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 검색 결과는 확보했으나 상세 원문 직접 확인 실패 또는 동일 시설 검토 필요.",
+          "sourceChecks": [
+            {
+              "url": "https://www.yeosu.go.kr/smartyeosu/trrsrt/detailTrrsrt.ac?trrsrtGoodsUuid=TGD_b29ed3499113414f952d0bb06b643da2",
+              "access": "search-result",
+              "attemptedAt": "2026-12-18"
+            }
+          ]
+        },
+        {
+          "name": "광양파노라마워크",
+          "region": "전남",
+          "area": "전남 광양",
+          "candidateUrl": "https://www.instagram.com/p/Dfl-EDYk-xs/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "와온해변",
+          "region": "전남",
+          "area": "전남 순천 와온",
+          "candidateUrl": "https://www.instagram.com/reel/DKb0Iz8Szm0FwZcefTBg5Q0V0tA2XJMSUME2bo0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-082"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?big_area=38&big_category=A01&cotid=75d0a3f2-157e-4a10-a1df-015bac9d67a2&mid_category=A0101",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "선암사",
+          "region": "전남",
+          "area": "전남 순천",
+          "candidateUrl": "https://www.instagram.com/reel/DKb0Iz8Szm0FwZcefTBg5Q0V0tA2XJMSUME2bo0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-083"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=110583",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "대한다원",
+          "region": "전남",
+          "area": "전남 보성",
+          "candidateUrl": "https://www.instagram.com/reel/DKb0Iz8Szm0FwZcefTBg5Q0V0tA2XJMSUME2bo0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-084"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=900a2023-e05e-4435-993a-9783ca080d1c",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "조례호수공원",
+          "region": "전남",
+          "area": "전남 순천 조례동",
+          "candidateUrl": "https://www.instagram.com/reel/DKb0Iz8Szm0FwZcefTBg5Q0V0tA2XJMSUME2bo0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-085"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=fedf4389-460d-48d6-9d98-a0c720f5dec0",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "것대산활공장",
+          "region": "충북",
+          "area": "충북 청주",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "수암골전망대",
+          "region": "충북",
+          "area": "충북 청주 수암골",
+          "candidateUrl": "https://www.instagram.com/reel/DeeLV9-TEgn/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:walk-a32a00f2-f223-44e1-a1aa-1774a849221c"
+          ]
+        },
+        {
+          "name": "정북동토성",
+          "region": "충북",
+          "area": "충북 청주 정북동",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 검색 결과는 확보했으나 상세 원문 직접 확인 실패 또는 동일 시설 검토 필요.",
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=60&searchMainSe=ATTR&tourNo=545",
+              "access": "search-result",
+              "attemptedAt": "2026-12-18"
+            }
+          ]
+        },
+        {
+          "name": "명암저수지",
+          "region": "충북",
+          "area": "충북 청주 명암동",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "오창호수공원",
+          "region": "충북",
+          "area": "충북 청주 오창",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 검색 결과는 확보했으나 상세 원문 직접 확인 실패 또는 동일 시설 검토 필요.",
+          "sourceChecks": [
+            {
+              "url": "https://freetour.chungbuk.go.kr/www/selectTourCntntsWebView.do?ctgry=5&key=5&tourNo=774",
+              "access": "search-result",
+              "attemptedAt": "2026-12-18"
+            }
+          ]
+        },
+        {
+          "name": "서문교",
+          "region": "충북",
+          "area": "충북 청주",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "대청댐전망대",
+          "region": "충북",
+          "area": "충북 청주",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "오송자동차극장",
+          "region": "충북",
+          "area": "충북 청주 오송",
+          "candidateUrl": "https://www.instagram.com/p/DF5OLhFTYzV/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "상당산성",
+          "region": "충북",
+          "area": "충북 청주",
+          "candidateUrl": "https://www.instagram.com/p/DPQKCp2CqGx/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "kto:hike-125964"
+          ]
+        },
+        {
+          "name": "수피아자작나무농원",
+          "region": "충북",
+          "area": "충북 청주",
+          "candidateUrl": "https://www.instagram.com/reel/DeUBbjBP-JW/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "무심천음악분수",
+          "region": "충북",
+          "area": "충북 청주 무심천",
+          "candidateUrl": "https://www.instagram.com/reel/DQBhdkskuua/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "중앙탑사적공원",
+          "region": "충북",
+          "area": "충북 충주",
+          "candidateUrl": "https://www.instagram.com/p/DRBTomCEsZa/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "탄금호무지개길",
+          "region": "충북",
+          "area": "충북 충주 탄금호",
+          "candidateUrl": "https://www.instagram.com/p/DRBTomCEsZa/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "고수대교",
+          "region": "충북",
+          "area": "충북 단양",
+          "candidateUrl": "https://www.instagram.com/p/DRBTomCEsZa/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "수양개빛터널",
+          "region": "충북",
+          "area": "충북 단양",
+          "candidateUrl": "https://www.instagram.com/p/DRBTomCEsZa/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-100"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=60027",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "우륵대교",
+          "region": "충북",
+          "area": "충북 충주",
+          "candidateUrl": "https://www.instagram.com/reel/DZzDr71TXpj/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "의림지솔밭공원",
+          "region": "충북",
+          "area": "충북 제천",
+          "candidateUrl": "https://www.instagram.com/p/DZezgZpmLVh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "성성호수공원",
+          "region": "충남",
+          "area": "충남 천안 성성동",
+          "candidateUrl": "https://www.instagram.com/p/DG4nqZRywIP/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-103"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_01/view.do?trsrcnNo=968",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "천호지",
+          "region": "충남",
+          "area": "충남 천안",
+          "candidateUrl": "https://www.instagram.com/p/DKMJaFyKYIc/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-104"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_01/view.do?trsrcnNo=991",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "타운홀전망대",
+          "region": "충남",
+          "area": "충남 천안",
+          "candidateUrl": "https://www.instagram.com/p/DaPiaBEj40l/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "date-kto-e70e18b6"
+          ]
+        },
+        {
+          "name": "단대호수공원",
+          "region": "충남",
+          "area": "충남 천안",
+          "candidateUrl": "https://www.instagram.com/p/DOH7E-gFYIK/",
+          "reviewedAt": "2026-12-18",
+          "decision": "alias-hold",
+          "result": "천호지(단대호수)와 동일 장소"
+        },
+        {
+          "name": "태조산공원",
+          "region": "충남",
+          "area": "충남 천안",
+          "candidateUrl": "https://www.instagram.com/p/DOH7E-gFYIK/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "신방공원",
+          "region": "충남",
+          "area": "충남 천안 신방동",
+          "candidateUrl": "https://www.instagram.com/p/DOH7E-gFYIK/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "청수호수공원",
+          "region": "충남",
+          "area": "충남 천안 청수동",
+          "candidateUrl": "https://www.instagram.com/p/DaPiaBEj40l/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-109"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=998",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "흑성산성",
+          "region": "충남",
+          "area": "충남 천안",
+          "candidateUrl": "https://www.instagram.com/p/DaPiaBEj40l/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "곡교천은행나무길",
+          "region": "충남",
+          "area": "충남 아산 곡교천",
+          "candidateUrl": "https://www.instagram.com/p/DKMJaFyKYIc/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "asan-art-street-2026"
+          ]
+        },
+        {
+          "name": "당림미술관",
+          "region": "충남",
+          "area": "충남 아산",
+          "candidateUrl": "https://www.instagram.com/p/DWBECHkEvfU/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-112"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=824",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "바운스슈퍼파크",
+          "region": "충남",
+          "area": "충남 천안·아산권",
+          "candidateUrl": "https://www.instagram.com/p/DF6sxnUBwm5/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "태조산산림레포츠",
+          "region": "충남",
+          "area": "충남 천안 태조산",
+          "candidateUrl": "https://www.instagram.com/p/DF6sxnUBwm5/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "아산레일바이크",
+          "region": "충남",
+          "area": "충남 아산",
+          "candidateUrl": "https://www.instagram.com/p/DF6sxnUBwm5/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "date-unique-d3b3c020"
+          ]
+        },
+        {
+          "name": "이순신빙상장",
+          "region": "충남",
+          "area": "충남 아산",
+          "candidateUrl": "https://www.instagram.com/p/DFuW7RUyAXo/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "서산호수공원",
+          "region": "충남",
+          "area": "충남 서산",
+          "candidateUrl": "https://www.instagram.com/reel/DfCs746pu5l/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-117"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=733",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "레버링 서산",
+          "region": "충남",
+          "area": "충남 서산",
+          "candidateUrl": "https://www.instagram.com/reel/DeecIoiJzcM/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "공산성",
+          "region": "충남",
+          "area": "충남 공주",
+          "candidateUrl": "https://www.instagram.com/reel/DFwjqJHyxHy/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-119"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=15",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "금강교",
+          "region": "충남",
+          "area": "충남 공주",
+          "candidateUrl": "https://www.instagram.com/reel/DFwjqJHyxHy/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "숲뜰근린공원",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/reel/DPqDFctEv_M/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-121"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "한두리대교",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/reel/Df6tZGFD3GQ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "전월산",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/reel/Df6tZGFD3GQ/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "금강스포츠공원",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DKI0at7MAU3/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "나성동독락정역사공원",
+          "region": "세종",
+          "area": "세종 나성동",
+          "candidateUrl": "https://www.instagram.com/p/DKI0at7MAU3/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "세종예술의전당",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DKI0at7MAU3/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "sejong-mecenat-concert-2026",
+            "sejong-knco-night-third-2026",
+            "sejong-knco-dvorak-2026",
+            "sejong-les-vents-francais-2026",
+            "sejong-secret-schubert-beer-20261120",
+            "sejong-dream-orchestra-musical-tonight-20261120",
+            "sejong-blue-note-tokyo-all-star-20261126",
+            "sejong-national-symphony-academy-bisang-20261128",
+            "sejong-knco-beethoven-choral-20261202",
+            "sejong-musical-gwanghwamun-love-song-20261226",
+            "sejong-national-ballet-gala2-20261203",
+            "sejong-play-the-dresser-20261218",
+            "sejong-knco-just-beside-20261230",
+            "sejong-youth-orchestra-winter-harmony-20261212"
+          ]
+        },
+        {
+          "name": "금강수변공원캠핑장",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DKI0at7MAU3/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "세종리은행나무역사공원",
+          "region": "세종",
+          "area": "세종 세종리",
+          "candidateUrl": "https://www.instagram.com/p/DfEUE6ej3-S/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "전월산누리길",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DfEUE6ej3-S/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "원수산누리길",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DfEUE6ej3-S/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "한글놀이터 세종관",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DSbmer0Eo1R/",
+          "reviewedAt": "2026-12-18",
+          "decision": "exclude-festival",
+          "result": "기존 축제 행사장 또는 동일 시설 후보로 공개 데이트 등록 제외.",
+          "placeIds": [
+            "sejong-hangeul-playground-exhibit-2026"
+          ]
+        },
+        {
+          "name": "바운스더퍼스트 세종센터",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DHdE6JIxNp3/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "세종사격장",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DOFup_eEkSf/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "고복자연공원",
+          "region": "세종",
+          "area": "세종 고복",
+          "candidateUrl": "https://www.instagram.com/reel/DPSyf9ICYbe/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 장소 또는 동일 명칭·부속시설 재등록 방지.",
+          "placeIds": [
+            "official:sejong-gobok-park"
+          ]
+        },
+        {
+          "name": "고복저수지",
+          "region": "세종",
+          "area": "세종 연서면",
+          "candidateUrl": "https://www.instagram.com/p/Df1BWcGI_Sx/",
+          "reviewedAt": "2026-12-18",
+          "decision": "keep-existing",
+          "result": "기존 고복자연공원과 동일 저수지권으로 중복 등록 보류.",
+          "placeIds": []
+        },
+        {
+          "name": "국립세종도서관",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/p/DRVf1N_k2Bh/",
+          "reviewedAt": "2026-12-18",
+          "decision": "new",
+          "result": "공식 관광 안내에서 장소와 위치를 확인. 계절 조명 및 미확인 요금·시간은 확정하지 않음.",
+          "placeIds": [
+            "date-user-20261217-136"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
+              "checkedAt": "2026-12-18",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "사진별 재이용 권리 미확인",
+            "공식 수치 좌표 미확인"
+          ]
+        },
+        {
+          "name": "잭슨나인스 세종",
+          "region": "세종",
+          "area": "세종",
+          "candidateUrl": "https://www.instagram.com/reel/DSegJMKEoj0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        },
+        {
+          "name": "고운동 한옥마을",
+          "region": "세종",
+          "area": "세종 고운동",
+          "candidateUrl": "https://www.instagram.com/reel/DSrkyMqD9G0/",
+          "reviewedAt": "2026-12-18",
+          "decision": "hold",
+          "result": "공식 장소·운영·주소 및 별칭 검증 부족, 공개 보류."
+        }
+      ],
+      "photoReview": {
+        "addedPlaces": 0,
+        "addedPhotos": 0,
+        "reason": "개별 사진 재이용 권리 미확인"
+      },
+      "remaining": "보류 후보는 공식 상세와 중복·좌표·사진 권리 재확인 필요. 기존 정기 지역 인덱스 유지."
     }
   ],
   "priorityRechecks": [
