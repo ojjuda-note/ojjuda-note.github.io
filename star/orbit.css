@@ -86,12 +86,7 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
   background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 12%,#0c1320),#0b111c 82%);
   box-shadow:inset 0 1px 0 #d5dbf408;pointer-events:auto;
 }
-.ground-links .service-park {--tint:#718675}
-.ground-links .service-pajang {--tint:#937980}
-.ground-links .service-focus {--tint:#698397}
-.ground-links .service-lifetime {--tint:#7e749b}
-/* Five cards in two columns leave a single empty cell; the last one fills the row. */
-.ground-links[data-columns="2"] a:last-child {grid-column:span 2}
+.ground-links .service-tester {--tint:#5d7bb0}
 .ground-links .service-art {
   flex:none;width:clamp(12px,calc(var(--card-height) * .5),16px);height:clamp(12px,calc(var(--card-height) * .5),16px);
   object-fit:contain;border-radius:4px;opacity:.84;filter:saturate(.68) brightness(.9);
@@ -102,18 +97,17 @@ dialog::backdrop {background:#040712a8;backdrop-filter:blur(3px)}
 .service-description,.service-short {display:none}
 .ground-links[data-compact] a {gap:3px;padding:0 4px}
 .ground-links[data-compact] .service-art {width:clamp(12px,calc(var(--card-height) * .5),16px);height:clamp(12px,calc(var(--card-height) * .5),16px)}
-@media(max-width:369px) {
-  .ground-links[data-columns="5"] .service-art {display:none}
-  .ground-links[data-columns="5"] a {padding:0 2px;gap:2px}
-  .ground-links[data-columns="5"] .service-copy strong {font-size:11px;letter-spacing:-.045em}
-}
+/* One tester banner spans the strip and stays readable beside the icon. */
+.ground-links[data-columns="1"] a {justify-content:center;gap:7px;padding:0 10px}
+.ground-links[data-columns="1"] .service-art {width:18px;height:18px}
+.ground-links[data-columns="1"] .service-copy {gap:7px;overflow:hidden}
+.ground-links[data-columns="1"] .service-copy strong {font-size:12px;letter-spacing:-.035em}
+.ground-links[data-columns="1"] .service-description {display:inline;flex:none;color:#9fb0ca;font-size:11px;letter-spacing:-.02em;white-space:nowrap}
 @media(max-width:320px) {
   .ground-links .service-copy strong {font-size:10.5px;letter-spacing:-.055em}
+  .ground-links[data-columns="1"] .service-copy strong {font-size:11px}
+  .ground-links[data-columns="1"] .service-description {display:none}
 }
-.focus-art {display:grid;place-items:center}
-.focus-art i {position:relative;display:block;width:84%;height:62%;border:1px solid #91a3b7;border-radius:22%;background:linear-gradient(155deg,#9aaac1,#3f526e 47%,#293449);box-shadow:inset 0 -2px 2px #182538}
-.focus-art i::before {content:"";position:absolute;left:15%;top:-17%;width:31%;height:16%;background:#91a2ba;border-radius:3px 3px 0 0}
-.focus-art i::after {content:"";position:absolute;inset:13% 18% 13% auto;aspect-ratio:1;border:2px solid #96aaca;border-radius:50%;background:radial-gradient(circle at 35% 27%,#adcadb 0 9%,#4c6f91 16%,#1a314b 56%,#344a66 75%)}
 .ground-links a:focus-visible {outline:2px solid #b0c9ec}
 .sky-app.quiet .ground-links {visibility:hidden}
 @media(hover:hover) {
@@ -350,5 +344,4 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 .sky-load p{margin:0;line-height:1.45}
 .sky-load button{display:block;margin:8px auto 0;padding:8px 12px;min-height:44px;color:#eff3f8;background:#26354c;border:1px solid #64738d;border-radius:8px;cursor:pointer}
 .sky-load button[hidden]{display:none}
-.ground-links .service-focus .service-copy strong{display:flex;flex-direction:column;align-items:center;white-space:nowrap}
-.ground-links .service-focus .service-copy em{margin:0;line-height:1}
+

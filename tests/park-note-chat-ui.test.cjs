@@ -41,8 +41,8 @@ const checkPageNavigationRestored=async(page,label)=>{
 const returnToAgit=async(page,frame)=>{
  await page.locator('.bottomnav:visible [data-park-action="settings"],.sidenav:visible [data-park-action="settings"]').click();
  await frame.locator('[data-park-settings-root]').waitFor();
- // Service banners lead to tester signup. Use the embedded host's navigation action.
- assert.equal(await frame.locator('.ojjuda-service-banner[data-service="agit"]').getAttribute('href'),'/tester/?from=agit');
+ // The single service banner leads to tester signup. Use the embedded host's navigation action.
+ assert.equal(await frame.locator('.ojjuda-service-banner[data-service="tester"]').getAttribute('href'),'/tester/?from=park');
  await frame.evaluate(()=>window.OjjudaParkFull.navigate('world'));
  await page.locator('.agit-hub').waitFor();
  await page.locator('[data-park-app] iframe').waitFor({state:'hidden'});

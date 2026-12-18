@@ -116,39 +116,34 @@ world=world.slice(0,boot)+`
  await serviceBanners.locator('.ojjuda-service-banner').first().waitFor();
  assert.equal(await serviceBanners.evaluate(node=>node.parentElement.lastElementChild===node),true,'the service banners close the Settings list');
  assert.equal(await serviceBanners.evaluate(node=>!node.parentElement.querySelector('.app-store-downloads,[data-store-app]')),true,'app download links are gone from Settings');
- assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['park','pajang','focus','star','lifetime']);
+ assert.deepEqual(await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>link.dataset.service)),['tester']);
  for(const width of [320,390,750]){
   await page.setViewportSize({width,height:850});
   const boxes=await serviceBanners.locator('.ojjuda-service-banner').evaluateAll(links=>links.map(link=>{
    const {x,y,width,height}=link.getBoundingClientRect();return {x,y,width,height,fits:link.scrollWidth<=link.clientWidth+1};
   }));
-  assert.ok(boxes.every(box=>box.fits&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1),'service banners fit at '+width);
-  assert.ok(Math.abs(boxes[0].y-boxes[1].y)<=1&&boxes[1].x>=boxes[0].x+boxes[0].width,'both service banners share one row at '+width);
+  assert.equal(boxes.length,1);
+  assert.ok(boxes.every(box=>box.fits&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1),'tester banner fits at '+width);
  }
  await page.setViewportSize({width:390,height:850});
  // Read rendered colors, not only the theme attribute or illustration URL.
- const placeAppearances={};
+ const bannerAppearances={};
  for(const appearance of ['light','dark']){
   await page.emulateMedia({colorScheme:appearance});
   const samples=[];
   for(const [theme,date] of calendarCases){
    await selectCalendarDate(page,date);
-   const colors=await palette(page,{park:'.ojjuda-service-banner[data-service="park"]',pajang:'.ojjuda-service-banner[data-service="pajang"]'});
+   const colors=await palette(page,{tester:'.ojjuda-service-banner[data-service="tester"]'});
    assert.equal(colors.theme,theme);assert.equal(colors.body,colors.bg,'Agit background follows '+theme);
-   for(const name of ['park','pajang']){
-    assert.notEqual(colors.nodes[name].image,'none',name+' has its own visible background');
-    if(samples.length)assert.deepEqual(colors.nodes[name],samples[0].nodes[name],name+' keeps its identity across calendar themes in '+appearance);
-   }
-   assert.notEqual(colors.nodes.park.image,colors.nodes.pajang.image,'Park and Pajang remain visually distinct in '+appearance);
+   assert.notEqual(colors.nodes.tester.image,'none','the tester banner has its own visible background');
+   if(samples.length)assert.deepEqual(colors.nodes.tester,samples[0].nodes.tester,'the tester banner keeps its identity across calendar themes in '+appearance);
    samples.push(colors);
   }
   distinctPalettes(samples,'Agit '+appearance,['bg','accent']);
-  placeAppearances[appearance]=samples[0].nodes;
+  bannerAppearances[appearance]=samples[0].nodes.tester;
  }
- for(const name of ['park','pajang']){
-  assert.notEqual(placeAppearances.light[name].image,placeAppearances.dark[name].image,name+' entrance background adapts to dark mode');
-  assert.notEqual(placeAppearances.light[name].color,placeAppearances.dark[name].color,name+' entrance text adapts to dark mode');
- }
+ assert.notEqual(bannerAppearances.light.image,bannerAppearances.dark.image,'tester banner background adapts to dark mode');
+ assert.notEqual(bannerAppearances.light.color,bannerAppearances.dark.color,'tester banner text adapts to dark mode');
  await page.emulateMedia({colorScheme:'light'});await page.evaluate(()=>OjjudaThemes.sync());
  await page.locator('.bottomnav [data-tab=my]').click();assert.equal(await page.locator('[data-ju-shop-open]').count(),0);
  await page.locator('.my-hub').waitFor();
@@ -206,7 +201,7 @@ world=world.slice(0,boot)+`
  // or inherit a second header/iframe. Keep season/weather checks in the real page.
  await page.emulateMedia({colorScheme:'light'});
  await page.locator('.sidenav [data-tab=my]').click();
- assert.equal(await page.locator('.ojjuda-service-banner[data-service="park"]').getAttribute("href"),"/tester/?from=park");
+ assert.equal(await page.locator('.ojjuda-service-banner[data-service="tester"]').getAttribute("href"),"/tester/?from=agit");
  await page.goto("https://fixture.test/park/");
  assert.equal(await page.locator('iframe').count(),0,'Park does not embed another World');
  assert.equal(await page.locator('.park-desktop-actions [data-share-page="park"]').isVisible(),true);

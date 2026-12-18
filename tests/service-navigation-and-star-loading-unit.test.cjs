@@ -11,22 +11,27 @@ class Tag{
  append(...children){this.children.push(...children);}
  replaceChildren(...children){this.children=children;}
 }
-test('service banner targets and Focus label for every settings page',()=>{
+test('every service settings page shows one tester recruitment banner',()=>{
  let Component;
  const context={document:{createElement:name=>new Tag(name)},HTMLElement:Tag,customElements:{get(){},define(_,c){Component=c;}}};
  vm.runInNewContext(read('shared/brand/service-banners.js'),context);
- const expected={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'/tester/?from=focus',star:'/star/',lifetime:'/lifetime/'};
- for(const current of [...Object.keys(expected),'doori']){
+ for(const current of ['agit','park','pajang','focus','star','lifetime','doori']){
    const el=new Component('ojjuda-service-banners');
    el.setAttribute('current',current);el.connectedCallback();
-   const nav=el.children[0];assert.equal(Number(nav.dataset.bannerCount),current==='doori'?6:5);
-   for(const a of nav.children){assert.notEqual(a.dataset.service,current);assert.equal(a.href,expected[a.dataset.service]);assert.equal(a.target,'_top');
-     if(a.dataset.service==='focus')assert.equal(a.children[0].children[1].textContent,'테스터 신청');}
+   const nav=el.children[0];assert.equal(nav.dataset.bannerCount,'1');assert.equal(nav.children.length,1);
+   const a=nav.children[0];assert.equal(a.dataset.service,'tester');assert.equal(a.href,'/tester/?from='+current);assert.equal(a.target,'_top');
+   const text=a.children[0].children[0].textContent+' '+a.children[0].children[1].textContent;
+   assert.match(text,/14일 테스터 참여/);assert.match(text,/6개 앱 먼저 써보기/);
  }
- for(const [p,ids] of [['star/index.html',['agit','park','pajang','focus','lifetime']],['lifetime/index.html',['agit','park','pajang','focus','star']]]){
-   const html=read(p);
-   for(const id of ids)assert.ok(html.includes('href="'+expected[id]+'"'),p+': '+id);
-   assert.match(html,/테스터 신청/);
+ const bogus=new Component('ojjuda-service-banners');bogus.setAttribute('current','unknown');bogus.connectedCallback();
+ assert.equal(bogus.children.length,0,'unknown services do not render a banner');
+ const bannerSources=[read('shared/brand/service-banners.js'),read('star/index.html'),read('lifetime/index.html'),read('lifetime-journal/index.html')].join('\n');
+ assert.doesNotMatch(bannerSources,/아메리카노|스타벅스|커피|기프티콘|경품/,'banners never promise a drink or prize');
+ for(const [p,from,pattern] of [['star/index.html','star',/id="groundBanners"[\s\S]*?<\/nav>/],['lifetime/index.html','lifetime',/<nav class="service-banners"[\s\S]*?<\/nav>/],['lifetime-journal/index.html','lifetime',/<nav class="service-banners"[\s\S]*?<\/nav>/]]){
+   const html=read(p),nav=html.match(pattern)?.[0];assert.ok(nav,p+' keeps its banner container');
+   assert.equal((nav.match(/<a\b/g)||[]).length,1,p+' shows exactly one banner');
+   assert.ok(nav.includes('href="/tester/?from='+from+'"'),p+' opens the tester page');
+   assert.match(nav,/14일 테스터 참여/);
  }
 });
 function routeFixture(fail,skip=false){
