@@ -39,10 +39,10 @@
       text.append(title, caption, arrow);
       const art = document.createElement('img');
       art.className = 'ojjuda-service-banner-art';
-      art.src = '/icon-192.png';
+      art.src = '/brand/ojjuda-logo.svg';
       art.alt = '';
-      art.width = 192;
-      art.height = 192;
+      art.width = 512;
+      art.height = 512;
       art.loading = 'lazy';
       art.decoding = 'async';
       link.append(text, art);
