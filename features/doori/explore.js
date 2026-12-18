@@ -304,7 +304,7 @@
     clearLocation();render();
     notice.textContent='현재 위치를 확인하고 있어요.';
     try{
-      const {coords}=await geo.read({interactive:true,force:true,feature:'doori',signal:controller.signal,
+      const {coords}=await geo.read({interactive:true,feature:'doori',signal:controller.signal,
         onProgress:text=>{if(request===controller)notice.textContent=text+(canCancel?' 내 위치를 다시 누르면 취소돼요.':'');}});
       if(controller.signal.aborted||request!==controller)return;
       me={lat:coords.latitude,lng:coords.longitude};
@@ -343,20 +343,23 @@
         return reply.json();
       };
       const photos=read('/features/doori/catalog-photos.json').catch(()=>null);
-      const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,read);
-      const region=$('region').value;
-      catalog=result;window.OjjudaRecentOutings?.reset();
-      window.dispatchEvent(new CustomEvent('ojjuda:outing-catalog',{detail:result.index}));
-      photos.then(data=>{
-        if(!data?.albums||catalog!==result)return;
-        result.photos=data;updateRecent();
-        for(let i=0;i<Math.min(limit,rows.length);i++)showCatalogPhotos($('place-'+i),rows[i].p);
-      });
-      $('region').length=1;
-      for(const name of [...new Set(result.index.map(x=>x.p.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')))$('region').add(new Option(name,name));
-      $('region').value=region;$('region').selectedIndex=Math.max(0,$('region').selectedIndex);
-      $('partial').textContent=result.failed.length?'불러오지 못한 자료 · '+result.failed.join(', '):'';
-      filters();
+      const publish=(result,retrying=false)=>{
+        const region=$('region').value;
+        catalog=result;window.OjjudaRecentOutings?.reset();
+        window.dispatchEvent(new CustomEvent('ojjuda:outing-catalog',{detail:result.index}));
+        photos.then(data=>{
+          if(!data?.albums||catalog!==result)return;
+          result.photos=data;updateRecent();
+          for(let i=0;i<Math.min(limit,rows.length);i++)showCatalogPhotos($('place-'+i),rows[i].p);
+        });
+        $('region').length=1;
+        for(const name of [...new Set(result.index.map(x=>x.p.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')))$('region').add(new Option(name,name));
+        $('region').value=region;$('region').selectedIndex=Math.max(0,$('region').selectedIndex);
+        $('partial').textContent=result.failed.length?(retrying?'다시 불러오는 중 · ':'불러오지 못한 자료 · ')+result.failed.join(', '):'';
+        filters();
+      };
+      const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,read,result=>publish(result,true));
+      publish(result);
     }catch{$('count').textContent='다시 불러와 주세요.';}
     finally{loading=false;$('refresh').disabled=false;}
   }

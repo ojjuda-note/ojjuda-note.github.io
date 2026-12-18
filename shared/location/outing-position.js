@@ -110,7 +110,7 @@
   }
   // Android WebView can keep window focus during the system permission sheet.
   // Use a single cancellable high-accuracy request with time for the first prompt.
-  function directoryFix(signal,authorize,progress,firstGrant=false){
+  function directoryFix(signal,authorize,progress,firstGrant=false,maximumAge=0){
     const geo=sensor();
     if(!geo||surface.isSecureContext===false)throw failure('unsupported');
     return new Promise((resolve,reject)=>{
@@ -133,7 +133,7 @@
         const capturedAt=value?.timestamp??Date.now();
         const age=Date.now()-capturedAt;
         if(Number.isFinite(latitude)&&Math.abs(latitude)<=90&&Number.isFinite(longitude)&&Math.abs(longitude)<=180&&
-           Number.isFinite(capturedAt)&&age>=0&&age<=60000&&Number.isFinite(accuracy)&&accuracy>=0&&accuracy<=5000){
+           Number.isFinite(capturedAt)&&age>=0&&age<=Math.max(60000,maximumAge)&&Number.isFinite(accuracy)&&accuracy>=0&&accuracy<=5000){
           if(!best||accuracy<best.accuracy)best={latitude,longitude,accuracy,capturedAt};
           if(accuracy<=2000){finish();return;}
           if(!grace)grace=setTimeout(()=>finish(),1800);
@@ -171,7 +171,7 @@
       // Keep the network provider alive while GPS starts on slow devices.
       if(firstGrant){void improve();return;}
       slow=setTimeout(improve,1800);
-      try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge:0});}
+      try{geo.getCurrentPosition(receive,failed,{enableHighAccuracy:false,timeout:10000,maximumAge});}
       catch(error){failed(error);}
     });
   }
@@ -204,8 +204,9 @@
     const service=surface.OjjudaLocation;
     check();
     if(!service)throw failure('unavailable');
-    const reuse=['restaurants','date','festival'].includes(service.app);
-    const direct=interactive&&(reuse||service.app==='doori');
+    const reuse=['restaurants','date','festival','doori'].includes(service.app);
+    const direct=interactive&&reuse;
+    const maximumAge=service.app==='doori'&&!force?120000:0;
     function current({data,error}){
       check();
       if(error)throw failure('account');
@@ -288,9 +289,9 @@
             fix=await directoryFix(signal,async retry=>{
               await authorize(retry);
               if(!insideAgitTab()||permission.state!=='granted')throw failure('cancelled');
-            },onProgress);
+            },onProgress,false,maximumAge);
           }
-        }else fix=await directoryFix(signal,authorize,onProgress,androidMap()&&status?.state!=='granted');
+        }else fix=await directoryFix(signal,authorize,onProgress,androidMap()&&status?.state!=='granted',maximumAge);
       }
       catch(error){
         if(error?.code==='denied'&&recoverable&&!signal.aborted)error.canRequest=true;

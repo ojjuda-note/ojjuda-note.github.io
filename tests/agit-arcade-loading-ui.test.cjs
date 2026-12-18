@@ -26,8 +26,13 @@ function serve(route) {
 test('Ant first entry paints the rank before slow game artwork, and retries a hung RPC', async t => {
   const page = await testPage(t);
   let unlock;
+  let releaseFrame;
+  let frameRequested;
   const heldArt = new Promise(resolve => { unlock = resolve; });
+  const heldFrame = new Promise(resolve => { releaseFrame = resolve; });
+  const frameStarted = new Promise(resolve => { frameRequested = resolve; });
   t.after(unlock);
+  t.after(releaseFrame);
   let requestedArt = 0;
   await page.route('**/*', async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -40,6 +45,10 @@ test('Ant first entry paints the rank before slow game artwork, and retries a hu
     if (pathname.startsWith('/games/ant-hunter/art/')) {
       requestedArt++;
       await heldArt;
+    }
+    if (pathname === '/games/ant-hunter/index.html') {
+      frameRequested();
+      await heldFrame;
     }
     return serve(route);
   });
@@ -61,6 +70,9 @@ test('Ant first entry paints the rank before slow game artwork, and retries a hu
   const leader = frame.getByText('내 순위 1위 · 44 P', { exact: true });
   const started = performance.now();
   await page.evaluate(() => startAnt(false));
+  await frameStarted;
+  await page.waitForFunction(() => reads === 1, null, { timeout: 1500 });
+  releaseFrame();
   await leader.waitFor({ timeout: 5000 });
   const loaded = performance.now() - started;
   t.diagnostic(`First opening to visible rank with artwork still pending: ${Math.round(loaded)} ms`);

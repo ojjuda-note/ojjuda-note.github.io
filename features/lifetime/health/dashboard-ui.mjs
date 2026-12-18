@@ -197,7 +197,7 @@ const phone=deviceSnapshot(window.lifetimeDevice,()=>{
   const s=modal.querySelector('[data-auto-status]');
   if(s)s.textContent=stepStatus();
   const g=modal.querySelector('[data-gps-state]');
-  if(g&&g.dataset.gpsState!==String(phone.gps)){const y=modal.scrollTop,open=modal.querySelector('details')?.open;settings();modal.scrollTop=y;if(open)modal.querySelector('details').open=true;}
+  if(g&&g.dataset.gpsState!==String(phone.gps))refreshOpenSettings();
  }
  if(modal.open&&routeDate&&modal.querySelector('.routeBody')){
   const all=routeList(routeDate);
@@ -258,6 +258,7 @@ function syncTrackCard(){
 function positionError(msg){
  stopWatch();gpsText=msg;
  render();
+ refreshOpenSettings();
  if(modal.open&&modal.querySelector('.routeBody'))routeView(routeDate||today(),msg);else flash(msg);
 }
 function stopWatch(){
@@ -408,7 +409,8 @@ function coach(q=''){
  modal.dataset.liveView='coach';
 }
 function home(){
- const tip=Math.abs(dayDiff(day,'2026-12-16'))%tips.length;
+ const offset=dayDiff(current,'2026-12-16')%tips.length;
+ const tip=(offset+tips.length)%tips.length;
  return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
@@ -577,6 +579,16 @@ function stepStatus(){
  if(phone.unavailable)return '연결 지연 · 휴대폰 기록 보기';
  if(phone.enabled)return !phone.connected?'휴대폰 연결 확인 중':phone.walking?'자동 측정 중':'권한 확인 필요';
  return motion.active?'화면에서 자동 측정 중':'동작 센서 권한 확인';
+}
+function refreshOpenSettings(){
+ if(!modal.open||modal.dataset.liveView!=='settings')return;
+ const scroll=modal.scrollTop;
+ const advanced=modal.querySelector('.settingsAdvanced').open;
+ const gpsFocused=document.activeElement?.matches('[data-do="toggleGps"]');
+ settings();
+ modal.querySelector('.settingsAdvanced').open=advanced;
+ if(gpsFocused)modal.querySelector('[data-do="toggleGps"]')?.focus({preventScroll:true});
+ modal.scrollTop=scroll;
 }
 function settings(){
  const opt=(a,k,title,right)=>action(a,ic(k)+`<b>${title}</b><span>${right}</span>`,'setting');

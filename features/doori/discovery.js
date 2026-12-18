@@ -35,26 +35,37 @@
     }),40);
     if(photos.length){p.photos=photos;p.photoLabel=label;}
   }
-  async function load(sources,venue,read){
+  async function load(sources,venue,read,onPartial){
     const urls={restaurants:sources.certifiedRestaurants,events:sources.festivals,...sources.dateGuide};
     const names={restaurants:'맛집',events:'축제',places:'카페·체험',walks:'산책',drives:'드라이브',
       exclusions:'데이트 제외 목록'};
-    const data={},failed=[];
-    await Promise.all(Object.entries(urls).map(async ([key,path])=>{
-      try{
-        const body=await read(path);
-        const rows=Array.isArray(body)?body:body[key];
-        if(!Array.isArray(rows))throw Error(key);
-        data[key]=rows;
-      }catch{failed.push(names[key]);}
-    }));
-    const guide=data.exclusions?data:{};
-    const places=model.normalizeData(data.restaurants||[],(data.events||[]).map(venue),guide.walks||[],guide);
-    const index=places.filter(p=>model.hasCoordinates(p)||p.address||
-      (p.kind==='event'&&p.locationStatus==='unmapped'&&p.venue&&p.venue!=='장소 미정')).map(p=>({
-      p,kind:category(p),match:clean([p.name,p.region,p.city,p.address,p.venue,p.driveName,p.category,p.summary,...p.menu,...(p.kind==='event'?p.tags:[])].join(' '))
-    }));
-    return {index,failed};
+    const data={};
+    async function fetchSources(entries){
+      const results=await Promise.all(entries.map(async ([key,path])=>{
+        try{
+          const body=await read(path);
+          const rows=Array.isArray(body)?body:body?.[key];
+          if(!Array.isArray(rows))throw Error(key);
+          data[key]=rows;
+        }catch{return [key,path];}
+      }));
+      return results.filter(Boolean);
+    }
+    function snapshot(failed){
+      const guide=data.exclusions?data:{};
+      const places=model.normalizeData(data.restaurants||[],(data.events||[]).map(venue),guide.walks||[],guide);
+      const index=places.filter(p=>model.hasCoordinates(p)||p.address||
+        (p.kind==='event'&&p.locationStatus==='unmapped'&&p.venue&&p.venue!=='장소 미정')).map(p=>({
+        p,kind:category(p),match:clean([p.name,p.region,p.city,p.address,p.venue,p.driveName,p.category,p.summary,...p.menu,...(p.kind==='event'?p.tags:[])].join(' '))
+      }));
+      return {index,failed:failed.map(([key])=>names[key]||key)};
+    }
+    let failed=await fetchSources(Object.entries(urls));
+    if(failed.length){
+      onPartial?.(snapshot(failed));
+      failed=await fetchSources(failed);
+    }
+    return snapshot(failed);
   }
   function search(index,{kind='all',date='',now=today(),region='',q='',point=null,bounds=null}={}){
     const words=q.toLowerCase().trim().split(/\s+/).filter(Boolean);

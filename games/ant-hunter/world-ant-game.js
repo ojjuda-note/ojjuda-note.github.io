@@ -20,6 +20,7 @@
       const records = new Map();
       let closed = false;
       let rankingRequest = null;
+      let rankingReply = null;
       const current = () => active?.dialog === dialog && !closed;
       function send(message) {
         if (!current() || !frame.contentWindow) return;
@@ -36,31 +37,30 @@
         if (!wasGaming) document.body.classList.remove('gaming');
         if (previous?.isConnected) previous.focus({ preventScroll: true });
       }
-      async function ranking(requestId) {
-        if (!owner || !authorized() || !Number.isSafeInteger(requestId)) return;
-        if (rankingRequest) return;
+      function startRanking() {
         const controller = new AbortController();
-        const request = { controller };
-        rankingRequest = request;
         let timer;
-        try {
-          const rows = await Promise.race([
-            Promise.resolve().then(() => onRanking(controller.signal)),
-            new Promise((_, reject) => {
-              timer = setTimeout(() => {
-                reject(Error('ranking_timeout'));
-                controller.abort();
-              }, 4300);
-            })
-          ]);
-          if (!Array.isArray(rows)) throw Error('invalid_ranking_response');
-          if (authorized()) send({ type: 'ojjuda-ant-ranking', requestId, rows: rows.slice(0, 10) });
-        } catch {
-          if (authorized()) send({ type: 'ojjuda-ant-ranking', requestId, error: true });
-        } finally {
-          clearTimeout(timer);
-          if (rankingRequest === request) rankingRequest = null;
-        }
+        const deadline = new Promise(resolve => {
+          const cancelled = () => resolve({ error: true });
+          controller.signal.addEventListener('abort', cancelled, { once: true });
+          timer = setTimeout(() => controller.abort(), 4300);
+        });
+        const result = Promise.resolve().then(() => {
+          if (!current() || controller.signal.aborted || !authorized()) return null;
+          return onRanking(controller.signal);
+        }).then(rows => Array.isArray(rows) ? { rows: rows.slice(0, 10) } : { error: true })
+          .catch(() => ({ error: true }));
+        return { controller, promise: Promise.race([result, deadline]).finally(() => clearTimeout(timer)) };
+      }
+      async function ranking(requestId) {
+        if (!owner || !authorized() || typeof onRanking !== 'function') return;
+        if (requestId !== undefined && !Number.isSafeInteger(requestId)) return;
+        const request = rankingRequest ||= startRanking();
+        const reply = rankingReply = {};
+        const response = await request.promise;
+        if (rankingReply !== reply) return;
+        rankingRequest = null;
+        if (authorized()) send({ type: 'ojjuda-ant-ranking', requestId, ...response });
       }
       async function record(message) {
         const { runId } = message;
@@ -98,6 +98,7 @@
       }
       active = { dialog, close };
       window.addEventListener('message', receive);
+      if (owner && authorized() && typeof onRanking === 'function') rankingRequest = startRanking();
       dialog.querySelector('button').addEventListener('click', close);
       dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
       document.body.append(dialog);
