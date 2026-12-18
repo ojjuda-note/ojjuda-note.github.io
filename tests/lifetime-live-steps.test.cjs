@@ -82,7 +82,7 @@ test('the same live value updates home, activity, records, calendar, and assista
  await new Promise(r=>setImmediate(r));
  const doc=w.document, q=s=>doc.querySelector(s);
  // Reproduce Chrome's real two-stage handshake, then use this port for readings.
- w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://ojjuda.kr',data:'',ports:[port]}));
+ w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[port]}));
  assert.equal(typeof port.onmessage,'function');
  port.onmessage({data:'ojjuda-lifetime-device-v1'});
  const send=n=>port.onmessage({data:JSON.stringify({kind:'lifetime.activity.1',d:requested,rev:1,offset:0,points:[],steps:{[today]:{v:n,phone:true}},walking:true,gps:false})});
