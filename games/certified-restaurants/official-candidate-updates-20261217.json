@@ -1,0 +1,444 @@
+{
+  "updatedAt": "2026-12-18",
+  "receivedAtKST": "2026-12-17",
+  "sourceName": "2026-12-17 추가 업데이트 · 공식 출처와 동일 업소/주소 대조",
+  "sourceUrls": [
+    "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
+    "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
+    "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=2602",
+    "https://news.jeonnam-gwangju.go.kr/gallery.es?act=view&bid=0009&cg_code=C03&list_no=3083&mid=a50101000000",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=b26a0573-160c-4d43-8e1b-824841c147cc",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ce791f27-5481-48bc-93d1-1709e45b62de",
+    "https://www.koreatriptips.com/dining/2930097.html",
+    "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&contentsSid=1&dataSid=14425&menuCd=DOM_000000112001000000&paging=ok&startPage=1",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14caaa31-6ec3-43f4-bfc8-89b3da19386d",
+    "https://www.1577-0365.or.kr/pro/workview/K161132611130006?wantedInfoUrl=https%3A%2F%2Fwww.work24.go.kr%2Fwk%2Fa%2Fb%2F1500%2FempDetailAuthView.do%3FwantedAuthNo%3DK161132611130006%26infoTypeCd%3DVALIDATION%26infoTypeGroup%3Dtb_workinfoworknet",
+    "https://festival.gunsan.go.kr/contents.htm?code=5_1&idx=4938&mode=view&page=5",
+    "https://m.yeosu.go.kr/tour/lodge_food/food/group_restaurant/foodsafety_new",
+    "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6905&mnu_uid=4833",
+    "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7489&listType=list&mnu_uid=2501&pageNo=2&sortKwd=&srchKwd=",
+    "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4699",
+    "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702"
+  ],
+  "sourceScope": "첨부 파일 103곳 가운데 공식 관광·지자체 자료와 주소가 확인되고 맛집·데이트 기존 게시 자료와 중복되지 않는 곳만 수록",
+  "completeRegionalCollection": false,
+  "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
+  "currentOperatingStatusVerified": false,
+  "restaurants": [
+    {
+      "id": "local-candidate-20261217-manhole-coffee",
+      "name": "맨홀커피",
+      "category": "디저트",
+      "region": "서울",
+      "district": "영등포구",
+      "address": "서울특별시 영등포구 영신로 247 B동상가 지하 1층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 여행기사 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-cafe-mandi",
+      "name": "카페 만디",
+      "category": "디저트",
+      "region": "부산",
+      "district": "사하구",
+      "address": "부산광역시 사하구 오작로 104-7",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "부산관광공사 공식 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
+          "sourceName": "부산관광공사 Visit Busan",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-tanti",
+      "name": "탄티",
+      "category": "디저트",
+      "region": "부산",
+      "district": "기장군",
+      "address": "부산광역시 기장군 정관읍 달음산길 37",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "부산관광공사 공식 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=2602",
+          "sourceName": "부산관광공사 Visit Busan",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202002001000&uc_seq=2602",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-millmill-seha",
+      "name": "카페 밀밀 세하점",
+      "category": "디저트",
+      "region": "광주",
+      "district": "서구",
+      "address": "광주광역시 서구 동하길 4",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "광주 공식 디저트 맛집 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://news.jeonnam-gwangju.go.kr/gallery.es?act=view&bid=0009&cg_code=C03&list_no=3083&mid=a50101000000",
+          "sourceName": "광주 공식 온라인뉴스",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://news.jeonnam-gwangju.go.kr/gallery.es?act=view&bid=0009&cg_code=C03&list_no=3083&mid=a50101000000",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-longblack",
+      "name": "롱블랙",
+      "category": "디저트",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 창해로362번길 12",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "베이커리",
+        "음료"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=b26a0573-160c-4d43-8e1b-824841c147cc",
+          "sourceName": "한국관광공사 열린관광 모두의 여행",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=b26a0573-160c-4d43-8e1b-824841c147cc",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-offing-house",
+      "name": "오핑하우스",
+      "category": "디저트",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 연곡면 해안로 1459",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ce791f27-5481-48bc-93d1-1709e45b62de",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "한국관광공사 관광자료 재게시와 동일 상호 도로명 주소 대조 공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.koreatriptips.com/dining/2930097.html",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified",
+      "locationEvidenceNote": "한국관광공사 관광자료 재게시와 동일 상호 도로명 주소 대조"
+    },
+    {
+      "id": "local-candidate-20261217-individual-hanok",
+      "name": "인디비주얼 전주한옥마을점",
+      "category": "디저트",
+      "region": "전북",
+      "district": "전주시",
+      "address": "전북특별자치도 전주시 완산구 한지길 9-4 1층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "전주시 공식 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&contentsSid=1&dataSid=14425&menuCd=DOM_000000112001000000&paging=ok&startPage=1",
+          "sourceName": "전주시 비짓전주",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&contentsSid=1&dataSid=14425&menuCd=DOM_000000112001000000&paging=ok&startPage=1",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-milui-ondo",
+      "name": "밀의온도",
+      "category": "디저트",
+      "region": "전북",
+      "district": "완주군",
+      "address": "전북특별자치도 완주군 상관면 월암길 20",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "베이커리",
+        "커피"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "한국관광공사 공식 관광 음식점 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=14caaa31-6ec3-43f4-bfc8-89b3da19386d",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "전북특별자치도 일자리센터 사업장 주소와 한국관광공사 관광자료 재게시 주소 일치 공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.1577-0365.or.kr/pro/workview/K161132611130006?wantedInfoUrl=https%3A%2F%2Fwww.work24.go.kr%2Fwk%2Fa%2Fb%2F1500%2FempDetailAuthView.do%3FwantedAuthNo%3DK161132611130006%26infoTypeCd%3DVALIDATION%26infoTypeGroup%3Dtb_workinfoworknet",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified",
+      "locationEvidenceNote": "전북특별자치도 일자리센터 사업장 주소와 한국관광공사 관광자료 재게시 주소 일치"
+    },
+    {
+      "id": "local-candidate-20261217-shinminhoe",
+      "name": "카페 신민회",
+      "category": "디저트",
+      "region": "전북",
+      "district": "군산시",
+      "address": "전북특별자치도 군산시 구영7길 55",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "군산시간여행축제 공식 참여업소 수록 이력",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://festival.gunsan.go.kr/contents.htm?code=5_1&idx=4938&mode=view&page=5",
+          "sourceName": "군산시 군산시간여행축제 공식 홈페이지",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "2024년 행사 참여업소 이력이며 현재 참여·인증·영업을 뜻하지 않음. 공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://festival.gunsan.go.kr/contents.htm?code=5_1&idx=4938&mode=view&page=5",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified",
+      "locationEvidenceNote": "2024년 행사 참여업소 이력이며 현재 참여·인증·영업을 뜻하지 않음."
+    },
+    {
+      "id": "local-candidate-20261217-avec-soho",
+      "name": "아베크 소호",
+      "category": "디저트",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전라남도 여수시 소호6길 7-5 1층",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "여수시 음식점 위생등급 공개 목록 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://m.yeosu.go.kr/tour/lodge_food/food/group_restaurant/foodsafety_new",
+          "sourceName": "여수시 여수관광문화",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공개 목록의 2026-01-21 기재 이력. 현재 유효 여부 미확인. 공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://m.yeosu.go.kr/tour/lodge_food/food/group_restaurant/foodsafety_new",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified",
+      "locationEvidenceNote": "공개 목록의 2026-01-21 기재 이력. 현재 유효 여부 미확인."
+    },
+    {
+      "id": "local-candidate-20261217-sopoong-gada",
+      "name": "소풍가다 양남본점",
+      "category": "디저트",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 양남면 다래길 15",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "베이커리"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "경주시 공식 관광 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6905&mnu_uid=4833",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6905&mnu_uid=4833",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-bihwa",
+      "name": "비화",
+      "category": "디저트",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 사정로50번길 6",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "디저트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "경주시 공식 관광 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7489&listType=list&mnu_uid=2501&pageNo=2&sortKwd=&srchKwd=",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-18",
+          "status": "official_tourism_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7489&listType=list&mnu_uid=2501&pageNo=2&sortKwd=&srchKwd=",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-cheongsudang",
+      "name": "청수당 경주",
+      "category": "디저트",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 첨성로81번길 21-1",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "케이크"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "경주시 공식 여행기사 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4699",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4699",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261217-lumpen",
+      "name": "카페 룸펜",
+      "category": "디저트",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 강변로 184-11",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "커피",
+        "파이"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "경주시 공식 여행기사 카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-18",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력입니다. 정규 미쉐린·블루리본 선정, 현재 영업·가격·예약·계절 장식은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702",
+      "addressSourceCheckedAt": "2026-12-18",
+      "addressCurrentOperatingStatus": "unverified"
+    }
+  ]
+}
