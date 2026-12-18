@@ -1,5 +1,5 @@
 {
-  "sourceCheckedAt": "2026-12-17",
+  "sourceCheckedAt": "2026-12-18",
   "restaurants": {
     "local-jeju-c2s57-aewol-sunset": {"name":"애월더선셋","location":"제주특별자치도 제주시 애월읍 일주서로 6111","album":"2862045"},
     "local-jeju-c2s57-mamarron": {"name":"마마롱","location":"제주특별자치도 제주시 애월읍 평화로 2783","album":"2860662"},
@@ -629,6 +629,14 @@
     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
   },
   "events": {
+    "busan-withly-reset-rave-2026": {"name":"Withly Reset Rave · 위슬리 리셋 레이브","location":"피아크(P.ARK) 1층 아트홀","album":"2720650","venueOnly":true},
+    "gangneung-christmas-winter-festival-2026": {"name":"제6회 강릉 크리스마스 겨울축제","location":"월화거리(홈플러스) 일대","album":"2588752","venueOnly":true},
+    "gangneung-sunrise-2027": {"name":"2027 정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제","location":"주문진 도깨비 방파제 / 경포해변 중앙광장 / 정동진 모래시계공원","album":"131271","venueOnly":true},
+    "gunpo-banwollake-sunrise-2027": {"name":"2027년 군포반월호수 해맞이 행사","location":"군포반월호수 수변공원 일원","album":"2703447","venueOnly":true},
+    "gyeongju-haeryong-sunrise-2027": {"name":"2027 문무대왕릉 신년 해룡축제","location":"문무대왕릉 일원","album":"126218","venueOnly":true},
+    "haenam-ttangkkeut-sunset-sunrise-202627": {"name":"제28회 땅끝해남 해넘이해맞이 축제","location":"송지면 땅끝관광지(땅끝마을) 일원","album":"129024","venueOnly":true},
+    "jeju-boromwat-christmas-night-2026": {"name":"보롬왓 크리스마스 야간개장","location":"보롬왓","album":"2714659","venueOnly":true},
+    "jeju-seongsan-sunrise-202627": {"name":"제34회 성산일출축제","location":"성산일출봉 일원","album":"126435","venueOnly":true},
     "chuncheon-legoland-christmas-2026": {"name":"CHRISTMAS AT LEGOLAND®","location":"레고랜드 코리아 리조트","album":"2815362","venueOnly":true},
     "gwangju-bitgoeul-winter-sing-20261219": {"name":"2026 빛고을 겨울축제 · 함께 노래하자!","location":"빛고을시민문화관 야외 광장","album":"1745001","venueOnly":true},
     "jeju-weihnachten-christmas-market-202627": {"name":"바이나흐튼 크리스마스마켓","location":"바이나흐튼 크리스마스박물관 앞 광장","album":"2751836","venueOnly":true},
@@ -760,6 +768,14 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "126218": [{"file":"05/3534305_image2_1.jpg","title":"해변에서 바라본 경주 문무대왕릉 · 다님 9기 서인호 · 장소 참고","type":1,"preview":true},{"file":"08/3534308_image2_1.jpg","title":"경주 문무대왕릉 전경 · 다님 9기 서인호 · 장소 참고","type":1,"preview":true}],
+    "126435": [{"file":"00/2613500_image2_1.jpg","title":"성산일출봉_전경 · 장소 참고","type":3,"preview":true},{"file":"86/2653586_image2_1.jpg","title":"성산일출봉 · 장소 참고","type":3,"preview":true}],
+    "129024": [{"file":"45/4142845_image2_1.jpg","title":"해남 땅끝마을 전경 · 장소 참고","type":1,"preview":true},{"file":"46/4142846_image2_1.jpg","title":"해남 땅끝마을 항구 · 장소 참고","type":1,"preview":true}],
+    "131271": [{"file":"80/4120480_image2_1.jpg","title":"강릉 해맞이 3개 장소 중 주문진방파제 · 장소 참고","type":1,"preview":true},{"file":"81/4120481_image2_1.jpg","title":"강릉 해맞이 3개 장소 중 주문진방파제 주변 해변 · 장소 참고","type":1,"preview":true}],
+    "2588752": [{"file":"02/4136302_image2_1.jpg","title":"강릉 월화거리의 산책 공간 · 장소 참고","type":1,"preview":true},{"file":"03/4136303_image2_1.jpg","title":"강릉 월화거리의 소원 공간 · 장소 참고","type":1,"preview":true}],
+    "2703447": [{"file":"72/3523672_image2_1.jpg","title":"군포_반월호수 (1) · 장소 참고","type":1},{"file":"73/3523673_image2_1.jpg","title":"군포_반월호수 (2) · 장소 참고","type":1}],
+    "2714659": [{"file":"37/3551437_image2_1.jpg","title":"제주_보롬왓 (7) · 장소 참고","type":1,"preview":true},{"file":"38/3551438_image2_1.jpg","title":"제주_보롬왓 (1) · 장소 참고","type":1,"preview":true}],
+    "2720650": [{"file":"79/4130179_image2_1.jpg","title":"피아크 P.ARK 입구 · 장소 참고","type":1,"preview":true},{"file":"80/4130180_image2_1.jpg","title":"피아크 P.ARK 내부 — 행사 개최 건물 참고 사진 · 장소 참고","type":1,"preview":true}],
     "2860662": [{"file":"42/2860642_image2_1.jpg","title":"제주_제주시_마마롱_내부 (1)","type":3,"preview":true},{"file":"43/2860643_image2_1.jpg","title":"제주_제주시_마마롱_내부 (2)","type":3,"preview":true},{"file":"44/2860644_image2_1.jpg","title":"제주_제주시_마마롱_메뉴 (1)","type":3,"preview":true},{"file":"45/2860645_image2_1.jpg","title":"제주_제주시_마마롱_메뉴 (3)","type":3,"preview":true}],
     "2862045": [{"file":"39/2862039_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (1)","type":3,"preview":true},{"file":"40/2862040_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (2)","type":3,"preview":true},{"file":"41/2862041_image2_1.JPG","title":"제주_제주시_애월더선셋_ 메뉴 (3)","type":3,"preview":true},{"file":"42/2862042_image2_1.jpg","title":"제주_제주시_애월더선셋_외관","type":3,"preview":true}],
     "125578": [{"file":"70/3563970_image2_1.jpg","title":"용인_한국민속촌 (1)","type":1,"preview":true},{"file":"71/3563971_image2_1.jpg","title":"용인_한국민속촌 (2)","type":1,"preview":true}],
