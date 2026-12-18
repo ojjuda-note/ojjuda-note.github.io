@@ -19,10 +19,8 @@ test('service banner targets and Focus label for every settings page',()=>{
  for(const current of [...Object.keys(expected),'doori']){
    const el=new Component('ojjuda-service-banners');
    el.setAttribute('current',current);el.connectedCallback();
-   const [menu,nav]=el.children;assert.equal(Number(nav.dataset.bannerCount),current==='doori'?6:5);
-   for(const a of nav.children){assert.notEqual(a.dataset.service,current);assert.equal(a.href,'/tester/?from='+a.dataset.service);
-     const direct=menu.children[1].children.map(li=>li.children[0]).find(link=>link.dataset.service===a.dataset.service);
-     assert.equal(direct.href,expected[a.dataset.service]);assert.equal(a.target,'_top');
+   const nav=el.children[0];assert.equal(Number(nav.dataset.bannerCount),current==='doori'?6:5);
+   for(const a of nav.children){assert.notEqual(a.dataset.service,current);assert.equal(a.href,expected[a.dataset.service]);assert.equal(a.target,'_top');
      if(a.dataset.service==='focus')assert.equal(a.children[0].children[1].textContent,'테스터 신청');}
  }
  for(const [p,ids] of [['star/index.html',['agit','park','pajang','focus','lifetime']],['lifetime/index.html',['agit','park','pajang','focus','star']]]){

@@ -554,7 +554,7 @@ test('Focus tester signup does not replace the current Park history', async () =
     const banner=f.root().querySelector('.ojjuda-service-banner[data-service="focus"]');
     assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=focus');
     assert.equal(banner.querySelector('small').textContent,'테스터 신청');
-    assert.equal(f.root().querySelector('.ojjuda-direct-services [data-service="star"]').getAttribute('href'),'/star/');
+    assert.equal(f.root().querySelector('.ojjuda-service-banner[data-service="star"]').getAttribute('href'),'/star/');
     assert.equal(banner.target,'_top');
     let allowed=false;
     f.w.document.addEventListener('click',event=>{
@@ -706,11 +706,11 @@ test('legacy My bookmarks and hosted history open the current settings without a
   }
 });
 
-test('Park direct links respect pending saves and cancellation with a paused card', async t=>{
+test('Park service links respect pending saves and cancellation with a paused card', async t=>{
   const f=await fixture(false);
   t.after(()=>f.close());
   f.api.navigate('settings');
-  const link=f.root().querySelector('.ojjuda-direct-services a[href="/star/"]');
+  const link=f.root().querySelector('ojjuda-service-banners a[href="/star/"]');
   const click=()=>link.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
   let asked=0;
   f.w.confirm=()=>{asked++;return false;};

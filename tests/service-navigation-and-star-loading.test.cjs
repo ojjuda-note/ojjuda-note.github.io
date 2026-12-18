@@ -21,9 +21,9 @@ test('Other service cards navigate to web apps and clearly name native Focus tes
   for(const current of ['agit','park','pajang','doori','star','lifetime','focus']){
     const links=await page.evaluate(current=>{
       const element=document.querySelector('ojjuda-service-banners');element.setAttribute('current',current);
-      return [...element.querySelectorAll('.ojjuda-direct-services a')].map(a=>[a.dataset.service,a.getAttribute('href'),a.innerText,a.target]);
+      return [...element.querySelectorAll('a')].map(a=>[a.dataset.service,a.getAttribute('href'),a.innerText,a.target]);
     },current);
-    assert.deepEqual(links.map(l=>l[0]).sort(),Object.keys(destinations).filter(id=>id!==current).sort());
+    assert.deepEqual(links.map(l=>l[0]),Object.keys(destinations).filter(id=>id!==current));
     for(const [id,href,label,target] of links){
       assert.equal(href,destinations[id]);assert.equal(target,'_top');
       if(id==='focus')assert.match(label,/테스터 신청/);
@@ -32,7 +32,7 @@ test('Other service cards navigate to web apps and clearly name native Focus tes
   for(const [file,selector] of [['star/index.html','#groundBanners'],['lifetime/index.html','.service-banners']]){
     const links=await page.evaluate(({html,selector})=>[...new DOMParser().parseFromString(html,'text/html').querySelectorAll(selector+' a')].map(a=>({id:a.className.split(/[- ]/).at(-1),href:a.getAttribute('href'),text:a.textContent,aria:a.getAttribute('aria-label')})),{html:read(file),selector});
     assert.equal(links.length,5);
-    for(const link of links){assert.equal(link.href,'/tester/?from='+link.id);if(link.id==='focus')assert.match(link.text+' '+link.aria,/테스터 신청/);}
+    for(const link of links){assert.equal(link.href,destinations[link.id]);if(link.id==='focus')assert.match(link.text+' '+link.aria,/테스터 신청/);}
   }
 });
 
@@ -75,10 +75,6 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   const documents={'/star/':'star/index.html','/lifetime/':'lifetime/index.html','/guide.html':'guide.html'};
   await page.route('https://fixture.test/**',route=>{
     const url=new URL(route.request().url());
-    if(url.pathname.startsWith('/features/lifetime/')||url.pathname==='/shared/brand/direct-services.css'){
-      const file=path.join(__dirname,'..',url.pathname);
-      if(fs.statSync(file,{throwIfNoEntry:false})?.isFile())return route.fulfill({path:file});
-    }
     if(documents[url.pathname])return route.fulfill({contentType:'text/html',body:read(documents[url.pathname])});
     if(url.pathname==='/star/orbit.css')return route.fulfill({contentType:'text/css',body:read('star/orbit.css')});
     if(url.pathname==='/star/style.css')return route.fulfill({contentType:'text/css',body:read('star/style.css')});
@@ -95,11 +91,9 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   await more.getByRole('link',{name:'공원',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/park/');
   await page.goto('https://fixture.test/lifetime/');
-  await page.locator('#nav button').nth(4).click();
   const cards=page.locator('.service-banners');
   assert.equal(await cards.locator('a').count(),5);
-  assert.equal(await cards.getByRole('link',{name:/아지트/}).getAttribute('href'),'/tester/?from=agit');
-  await page.locator('.ojjuda-direct-services').getByRole('link',{name:'아지트'}).click();
+  await cards.getByRole('link',{name:/아지트/}).click();
   assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,destinations.agit);
   await page.goto('https://fixture.test/guide.html');
   await page.getByRole('link',{name:'별보기 열기',exact:true}).click();
