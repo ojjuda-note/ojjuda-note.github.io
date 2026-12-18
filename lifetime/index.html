@@ -41,6 +41,7 @@
 <link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261217-walk1" media="not all">
 <link rel="stylesheet" id="mapStyle" href="/features/lifetime/health/leaflet/leaflet.css?v=20261216-life200" media="not all">
 <link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261216-life200" media="not all">
+<link rel="stylesheet" href="/shared/brand/direct-services.css?v=20261218-menu1">
 </head>
 <body>
 <main id="classicClock" inert aria-hidden="true">
@@ -55,10 +56,11 @@
     <summary>생일 입력</summary>
     <form id="birth-form">
       <div class="fields">
-        <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required></div>
-        <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">모르면 00시로 계산해요.</small></div>
+        <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required aria-describedby="birth-date-note"><small id="birth-date-note">예: 2004년 3월 15일</small></div>
+        <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">예: 오전 8시 30분. 비워 두면 밤 12시(00:00)로 계산해요.</small></div>
       </div>
-      <button type="submit" class="apply">생일 저장</button>
+      <button type="submit" class="apply" aria-describedby="birth-submit-note">생일 저장</button>
+      <small id="birth-submit-note" class="optional-note">저장하면 ‘내 생의 24시간’에 바로 반영돼요.</small>
     </form>
   </details>
   <section class="instrument" aria-label="수명시계">
@@ -126,16 +128,16 @@
         <a href="https://doi.org/10.3346/jkms.2016.31.7.1020" target="_blank" rel="noopener noreferrer">스스로 느끼는 건강</a></div>
     </details></div>
   </details>
-  <nav class="service-banners" aria-label="오쭈다 서비스">
-    <a class="service-banner agit" href="/world.html?tab=hub" target="_self">
+  <nav class="service-banners" aria-label="앱 테스터 모집">
+    <a class="service-banner agit" href="/tester/?from=agit" aria-label="아지트 테스터 신청" target="_self">
       <span><strong>아지트</strong><small>모임의 파티룸</small></span>
       <img src="/features/lifetime/agit.webp" width="310" height="207" loading="lazy" decoding="async" alt="">
     </a>
-    <a class="service-banner park" href="/park/" target="_self">
+    <a class="service-banner park" href="/tester/?from=park" aria-label="공원 테스터 신청" target="_self">
       <span><strong>공원</strong><small>일상·소통</small></span>
       <img src="/features/lifetime/park.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
-    <a class="service-banner pajang" href="/pajang/" target="_self">
+    <a class="service-banner pajang" href="/tester/?from=pajang" aria-label="파장 테스터 신청" target="_self">
       <span><strong>파장</strong><small>성인 회원 소개팅</small></span>
       <img src="/features/lifetime/pajang.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
@@ -143,7 +145,7 @@
       <span><strong>포커스</strong><small>테스터 신청</small></span>
       <img src="/features/lifetime/focus.webp" width="260" height="260" loading="lazy" decoding="async" alt="">
     </a>
-    <a class="service-banner star" href="/star/" target="_self">
+    <a class="service-banner star" href="/tester/?from=star" aria-label="별보기 테스터 신청" target="_self">
       <span><strong>별보기</strong><small>밤하늘 별자리</small></span>
       <img src="/star/icon-192.png" width="192" height="192" loading="lazy" decoding="async" alt="">
     </a>
@@ -156,7 +158,18 @@
   <div id="originalClock"></div>
   <main id="app" tabindex="-1"></main>
   <div id="clockExtras"></div>
-  <div id="serviceBanners"></div>
+  <div id="serviceBanners">
+  <nav class="ojjuda-direct-services" aria-label="다른 서비스 바로가기">
+    <p><strong>다른 서비스 바로가기</strong></p>
+    <ul>
+      <li><a href="/world.html?tab=hub">아지트</a></li>
+      <li><a href="/park/">공원</a></li>
+      <li><a href="/pajang/">파장</a></li>
+      <li><a href="/star/">별보기</a></li>
+      <li><a href="/tester/?from=focus">포커스 테스터 신청</a></li>
+    </ul>
+  </nav>
+  </div>
   <nav id="nav" aria-label="주 메뉴"></nav>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>

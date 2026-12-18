@@ -14,6 +14,11 @@
   let openDialog = null;
   let openGameGreeting = false;
   let guestInvitationFinished = false;
+  const ENTRY_PROMPT_KEY = 'ojjuda:agit:entry-prompt-shown';
+  function entryPromptAlreadyShown() {
+    try { return root.sessionStorage?.getItem(ENTRY_PROMPT_KEY) === '1'; }
+    catch { return false; }
+  }
 
   function communityOnly() {
     return root.OjjudaPlayScope?.active === true ||
@@ -553,11 +558,13 @@
   }
   async function greetGuest(session) {
     // Cancelling sign-in returns focus to the chosen action on the public home.
-    if (['#agit-entry-login', '#agit-entry-signup'].includes(root.location?.hash)) return;
+    if (entryPromptAlreadyShown() || ['#agit-entry-login', '#agit-entry-signup'].includes(root.location?.hash)) return;
     for (let attempts = 0; attempts < 180 && isCurrent(session) && !guestInvitationFinished; attempts++) {
       if (document.querySelector('.agit-guest-hero') && !blocked()) {
         guestInvitationFinished = true;
-        drawJoin(session);
+        if (!entryPromptAlreadyShown() && !document.getElementById?.('ojjuda-tester-popup-host') && drawJoin(session)) {
+          try { root.sessionStorage?.setItem(ENTRY_PROMPT_KEY, '1'); } catch {}
+        }
         return;
       }
       // A direct Park/game entry, a hidden tab or an existing dialog has priority.

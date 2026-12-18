@@ -1,20 +1,20 @@
-import {bindLocationSwitch} from './location-access.js?v=20261217-sky1-gps1';
+import {bindLocationSwitch} from './location-access.js?v=20261218-map2';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261217-sky1-gps1';
-import {observerPlace,positionOf} from './sky-location.js?v=20261217-sky1-gps1';
-import {readStar,starLink} from './star-entry.js?v=20261217-sky1-gps1';
+import {photoViewer} from './photos.js?v=20261218-map2';
+import {observerPlace,positionOf} from './sky-location.js?v=20261218-map2';
+import {readStar,starLink} from './star-entry.js?v=20261218-map2';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
 import {createStarBrush,paintSimpleStar,colorIndex} from './star-light.js';
 import {depthText,targetGuide} from './target-guide.js';
 import {meteorLayer} from './meteors.js';
-import {groundBanners} from './ground-banners.js?v=20261217-sky1-gps1';
+import {groundBanners} from './ground-banners.js?v=20261218-map2';
 
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
@@ -735,7 +735,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261217-sky1-gps1');
+ const weatherModule=()=>import('./night-weather.js?v=20261218-map2');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});

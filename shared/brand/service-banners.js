@@ -49,21 +49,39 @@
       if (current !== 'doori' && !Object.hasOwn(services, current)) { this.replaceChildren(); return; }
       const nav = document.createElement('nav');
       nav.className = 'ojjuda-service-banners';
-      nav.setAttribute('aria-label', '다른 오쭈다 서비스');
+      nav.setAttribute('aria-label', '앱 테스터 모집');
+      const menu = document.createElement('nav');
+      menu.className = 'ojjuda-direct-services';
+      menu.setAttribute('aria-label', '다른 서비스 바로가기');
+      const title = document.createElement('p');
+      title.textContent = '다른 서비스 바로가기';
+      const list = document.createElement('ul');
+      menu.append(title, list);
+      let nativeItem;
       for (const [id, service] of Object.entries(services)) {
         if (id === current) continue;
+        const item = document.createElement('li');
+        const direct = document.createElement('a');
+        direct.href = destinations[id];
+        direct.target = '_top';
+        direct.dataset.service = id;
+        direct.textContent = id === 'focus' ? '포커스 테스터 신청' : service.name;
+        item.append(direct);
+        if (id === "focus") nativeItem = item;
+        else list.append(item);
+
         const link = document.createElement('a');
         link.className = 'ojjuda-service-banner';
         link.dataset.service = id;
-        link.href = destinations[id];
+        link.href = '/tester/?from=' + id;
         link.target = '_top';
-        link.setAttribute('aria-label', id === 'focus' ? '포커스 테스터 신청' : service.name + ' 열기');
+        link.setAttribute('aria-label', service.name + ' 테스터 신청');
         const copy = document.createElement('span');
         copy.className = 'ojjuda-service-banner-copy';
         const title = document.createElement('strong');
         title.textContent = service.name;
         const caption = document.createElement('small');
-        caption.textContent = id === 'focus' ? '테스터 신청' : service.caption;
+        caption.textContent = '테스터 신청';
         const arrow = document.createElement('span');
         arrow.className = 'ojjuda-service-banner-arrow';
         arrow.setAttribute('aria-hidden', 'true');
@@ -84,7 +102,8 @@
       // used by the room-presence counter, which rewrites the text of every
       // element that carries it.
       nav.dataset.bannerCount = String(nav.children.length);
-      this.replaceChildren(nav);
+      if (nativeItem) list.append(nativeItem);
+      this.replaceChildren(menu, nav);
     }
   }
   customElements.define('ojjuda-service-banners', ServiceBanners);
