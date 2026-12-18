@@ -118,6 +118,8 @@ jobs:
             tests/pajang-answer-owner-scope-ui.test.cjs \
             tests/pajang-peer-answers.test.cjs \
             tests/pajang-today-answer-save-ui.test.cjs \
+            tests/pajang-answer-delete-signal-cancel-db.test.cjs \
+            tests/pajang-answer-delete-signal-cancel-ui.test.cjs \
             tests/pajang-mixed-day-ui.test.cjs \
             tests/pajang-two-windows-ui.test.cjs \
             tests/pajang-past-balance-save-ui.test.cjs \
