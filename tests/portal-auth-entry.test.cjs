@@ -27,13 +27,13 @@ for (const path of ['/?auth=login', '/?auth=signup&next=world', '/?auth=forgot',
 }
 
 // Exercise the real controller with a fake Auth service: no accounts or emails are created.
-function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null, referrer = '', historyLength = 1 } = {}) {
+function setup(query, { user = null, confirmed = false, sessionError = false, sessionResponse = null, userResponse = null, signInResponse = null, signupResponse = null, resendResponse = null, guardianResponse = null, nicknameResponse = null, noteResponse = null, profileResponse = null, recoveryResponse = null, recoveryError = null, recoveryVerified = true, resetError = null, now = Date.now(), invitation = false, referralValue, referralVerify = null, referrer = '', historyLength = 1 } = {}) {
   let clock = now;
   let taskId = 0;
   let serviceUser = user;
   let savedNickname = null;
   let focused = null;
-  const elements = new Map(), tasks = new Map(), navigations = [], navigationKinds = [], signups = [], signins = [], passwordUpdates = [], recoveries = [], storage = new Map(), nicknameChecks = [], profileReads = [], noteWrites = [];
+  const elements = new Map(), tasks = new Map(), navigations = [], navigationKinds = [], signups = [], resends = [], signins = [], passwordUpdates = [], recoveries = [], storage = new Map(), nicknameChecks = [], profileReads = [], noteWrites = [];
   const authListeners = [], referralReads = [], referralVerifications = [], referralResets = [];
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
@@ -80,6 +80,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
         if (invitation && result.data?.session) for (const callback of authListeners) callback('SIGNED_IN', result.data.session);
         return result;
       },
+      async resend(args) { resends.push(args); return resendResponse ? await resendResponse(args) : { data: {} }; },
       async signUp(args) {
         signups.push(args);
         const result = signupResponse ? await signupResponse(args) : { data: { session: confirmed ? { user: { id: 'new-member', email: args.email, is_anonymous: false } } : null } };
@@ -146,7 +147,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     for (const [key, value] of Object.entries({ email: 'signup-fixture@ojjuda.kr', password: 'test-password', 'password-confirm': 'test-password', 'signup-birth': '000101', 'signup-code': '3', 'signup-phone': '010-2345-6789' })) element(key).value = value;
     element('age-check').checked = element('policy-check').checked = true;
   };
-  return { element, flush, emit, emitNow, submit, fill, navigations, navigationKinds, signups, signins, passwordUpdates, recoveries, storage, nicknameChecks, profileReads, noteWrites, referralReads, referralVerifications, referralResets, location, history: context.history, window: context.window, client, get focused() { return focused; }, advance: ms => { clock += ms; } };
+  return { element, flush, emit, emitNow, submit, fill, navigations, navigationKinds, signups, resends, signins, passwordUpdates, recoveries, storage, nicknameChecks, profileReads, noteWrites, referralReads, referralVerifications, referralResets, location, history: context.history, window: context.window, client, get focused() { return focused; }, advance: ms => { clock += ms; } };
 }
 
 // The login controller shares its auth client with navigation tracking.
@@ -156,6 +157,33 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
 }
 
 (async () => {
+// Confirmation can be retried without creating a second account or bypassing verification.
+{
+  const a=setup('?auth=signup&next=pajang');
+  await a.flush(); a.fill(); await a.submit();
+  const b=a.element('signup-email-resend');
+  assert.equal(b.hidden,false); assert.equal(b.disabled,true); assert.equal(a.signups.length,1);
+  assert.equal(a.navigations.length,0);
+  await b.listeners.click(); assert.equal(a.resends.length,0);
+  a.advance(60000); await a.flush(); assert.equal(b.disabled,false);
+  await b.listeners.click(); assert.equal(a.resends.length,1); assert.equal(a.signups.length,1);
+  assert.equal(a.resends[0].type,'signup'); assert.equal(a.resends[0].email,a.signups[0].email);
+  assert.equal(a.resends[0].options.emailRedirectTo,a.signups[0].options.emailRedirectTo);
+  assert.equal('password' in a.resends[0],false); assert.equal(b.disabled,true);
+  assert.match(a.element('auth-state-message').textContent,/다시 보냈어요/);
+  await b.listeners.click(); assert.equal(a.resends.length,1);
+  a.element('back-to-login').listeners.click(); await a.flush(); assert.equal(b.hidden,true);
+  a.advance(60000); await a.flush(); assert.equal(b.hidden,true);
+}
+{
+  let finish; const a=setup('?auth=signup',{resendResponse:()=>new Promise(r=>{finish=r;})});
+  await a.flush();a.fill();await a.submit();a.advance(60000);await a.flush();
+  const b=a.element('signup-email-resend'),retry=b.listeners.click();
+  await a.flush();await b.listeners.click();assert.equal(a.resends.length,1);
+  a.element('back-to-login').listeners.click();finish({error:{message:'rate limit'}});await retry;await a.flush();
+  assert.equal(b.hidden,true);assert.equal(a.element('auth-form').hidden,false);assert.equal(a.signups.length,1);
+}
+
   for (const role of [true,false,'true']) {
     const user={id:'fixture-admin',user_metadata:{is_admin:true}};
     const app=setup('?auth=login',{user});
@@ -358,7 +386,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.equal(app.element('nickname').readOnly, false, 'the automatic nickname remains editable');
     assert.equal(app.element('nickname').tabIndex, 0);
     assert.equal(app.element('nickname-auto-help').hidden, false);
-    assert.equal(app.focused, destination === 'pajang' ? 'email' : 'signup-birth', 'signup starts with the first editable field');
+    assert.equal(app.focused, destination === 'pajang' ? 'nickname' : 'signup-birth', 'signup starts with the first editable field');
     assert.equal(app.element('auth-dialog').open, true);
     assert.equal(app.element('signup-tab').attributes['aria-selected'], 'true');
     entryIdentity(app, destination);
@@ -398,7 +426,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   ]) {
     corrected.element('auth-submit').focus();
     await corrected.submit();
-    assert.match(corrected.element('auth-feedback').textContent, message);
+    assert.match(corrected.element(field === 'email' ? 'email-error' : 'auth-feedback').textContent, message);
     assert.equal(corrected.focused, field);
     assert.equal(corrected.signups.length, 0);
     corrected.element(field)[value === true ? 'checked' : 'value'] = value;
@@ -417,7 +445,11 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     app.element('email').value = email;
     await app.submit();
     assert.equal(app.signups.length, 0, `invalid email must not reach Auth: ${email}`);
-    assert.match(app.element('auth-feedback').textContent, /올바른 이메일/);
+    assert.match(app.element('email-error').textContent, /올바른 이메일/);
+    assert.equal(app.element('auth-feedback').textContent,'');
+    assert.equal(app.element('email').attributes['aria-invalid'],'true');
+    app.element('auth-form').listeners.input({target:app.element('email')});
+    assert.equal(app.element('email-error').hidden,true);
   }
   for (const phone of ['010-1234-5678', '010-1111-1111', '070-2345-6789']) {
     const app = setup('?auth=signup'); await app.flush(); app.fill();
@@ -511,6 +543,12 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   await failedSignup.submit();
   assert.equal(failedSignup.signups.length, 1, 'an account creation failure never triggers an automatic retry');
   assert.equal(failedSignup.element('nickname').value, failedName);
+  const invalidAddress=setup('?auth=signup',{signupResponse:()=>({error:{code:'email_address_invalid',message:'invalid email'}})});
+  await invalidAddress.flush();invalidAddress.fill();await invalidAddress.submit();
+  assert.equal(invalidAddress.signups.length,1);
+  assert.match(invalidAddress.element('email-error').textContent,/이메일 주소/);
+  assert.equal(invalidAddress.focused,'email');
+  assert.equal(invalidAddress.element('auth-feedback').textContent,'');
   const takenName=setup('?auth=signup',{nicknameResponse:name=>({data:name.replaceAll('금칙','❤️❤️')}),
     signupResponse:()=>({error:{code:'23505',message:'duplicate key violates profiles_nickname_key'}})});
   await takenName.flush();takenName.fill();takenName.element('nickname').value='금칙별명';await takenName.submit();
@@ -849,7 +887,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     const app = setup('?auth=forgot'); await app.flush(); fillRecovery(app); app.element(field).value = invalid;
     app.element('auth-submit').focus(); await app.submit();
     assert.equal(app.recoveries.length, 0);
-    assert.match(app.element('auth-feedback').textContent, hint);
+    assert.match(app.element(field === 'email' ? 'email-error' : 'auth-feedback').textContent, hint);
     assert.equal(app.focused, field);
   }
   const remembered = setup('?auth=login'); await remembered.flush();

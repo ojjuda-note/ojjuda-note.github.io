@@ -29,3 +29,5 @@ dialog{border:0;padding:0;background:transparent;max-width:calc(100vw - 30px);ma
 .field input::placeholder{color:#746d77;opacity:1}
 
 .guest-browse{border:1px solid #e4dde1;background:#f7f4f5;color:#65546a;text-decoration:none}.guest-browse:hover{background:#eee6ed}.guest-browse[hidden]{display:none}
+
+.auth-field-error{margin:0;color:#b42347;font-size:12px;line-height:1.4}.field input[aria-invalid="true"]{border-color:#b42347}.auth-field-error[hidden]{display:none}

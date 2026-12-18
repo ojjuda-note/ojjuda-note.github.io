@@ -29,6 +29,26 @@
   const tabs = dialog.querySelector('.auth-tabs');
   const feedback = $('auth-feedback');
   const email = $('email');
+  // New and cached entry documents use the same local email feedback.
+  const emailError = $('email-error') || (() => {
+    const node = document.createElement('p');
+    node.id = 'email-error'; node.className = 'auth-field-error';
+    node.setAttribute('role', 'alert'); node.hidden = true;
+    email.closest('.field').append(node);
+    email.setAttribute('aria-describedby', node.id);
+    return node;
+  })();
+  function emailFeedback(message = '') {
+    emailError.textContent = message; emailError.hidden = !message;
+    email.setAttribute('aria-invalid', String(Boolean(message)));
+    if (message) email.focus();
+  }
+  function signupEmailError(error) {
+    const code = String(error?.code || '').toLowerCase();
+    const text = String(error?.message || '').toLowerCase();
+    return ['email_address_invalid','email_exists','user_already_exists','invalid_signup_email'].includes(code)
+      || /invalid_signup_email|email address.*invalid|email.*already (registered|exists)|user already registered/.test(text);
+  }
   const password = $('password');
   const passwordConfirm = $('password-confirm');
   const nickname = $('nickname');
@@ -178,6 +198,49 @@
   let authReady = false;
   let pendingDestination = null;
   let busy = false;
+  const resendButton = $('signup-email-resend');
+  let pendingSignupMail = null, signupMailTimer = null;
+  function clearSignupMail() {
+    pendingSignupMail = null;
+    if (signupMailTimer !== null) clearTimeout(signupMailTimer);
+    signupMailTimer = null;
+    if (resendButton) { resendButton.hidden = true; resendButton.disabled = false; }
+  }
+  function signupMailCooldown(mail) {
+    if (!resendButton || pendingSignupMail !== mail) return;
+    resendButton.disabled = true;
+    if (signupMailTimer !== null) clearTimeout(signupMailTimer);
+    signupMailTimer = setTimeout(() => {
+      signupMailTimer = null;
+      if (pendingSignupMail === mail && authMode === 'state' && dialog.open) resendButton.disabled = false;
+    }, 60000);
+  }
+  function showSignupMail(address, redirectTo) {
+    const canResend = Boolean(resendButton && client?.auth?.resend);
+    showState('이메일을 확인해 주세요', '가입 확인 메일을 보냈어요. 받은편지함·스팸함을 확인해 주세요.' + (canResend ? ' 1분 뒤 다시 보낼 수 있어요.' : ''));
+    if (!canResend) return;
+    const mail = { address, redirectTo, view: authViewVersion, busy: false };
+    pendingSignupMail = mail;
+    resendButton.hidden = false;
+    signupMailCooldown(mail);
+  }
+  async function resendSignupMail() {
+    const mail = pendingSignupMail;
+    if (!mail || mail.busy || resendButton.disabled || authMode !== 'state' || !dialog.open || mail.view !== authViewVersion) return;
+    mail.busy = true;
+    resendButton.disabled = true;
+    const current = () => pendingSignupMail === mail && authMode === 'state' && dialog.open && mail.view === authViewVersion;
+    try {
+      const { error } = await client.auth.resend({ type: 'signup', email: mail.address, options: { emailRedirectTo: mail.redirectTo } });
+      if (error) throw error;
+      if (current()) $('auth-state-message').textContent = '인증 메일을 다시 보냈어요. 받은편지함·스팸함을 확인해 주세요.';
+    } catch {
+      if (current()) $('auth-state-message').textContent = '메일을 다시 보내지 못했어요. 1분 뒤 다시 시도해 주세요.';
+    } finally {
+      mail.busy = false;
+      if (current()) signupMailCooldown(mail);
+    }
+  }
   let recoveryGrant = null, recoveryCompleted = false;
   let identityVersion = 0;
   let pendingIdentity = null;
@@ -358,6 +421,8 @@
   function setAuthMode(mode, notice = '') {
     if (dialog.open && authMode === 'signup') signupNickname = nickname.value.trim();
     authViewVersion++;
+    clearSignupMail();
+    emailFeedback();
     authMode = mode;
     resetGuardian();
     $('park-guardian-code').value = '';
@@ -452,11 +517,12 @@
       return;
     }
     submit.disabled = busy || (['signup', 'forgot'].includes(mode) && !window.OjjudaIdentity);
-    (guardianService() ? $('signup-birth') : mode === 'nickname' ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
+    (guardianService() ? $('signup-birth') : (mode === 'nickname' || mode === 'signup') ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
   }
 
   function showState(title, body, buttonText = '로그인 화면으로') {
     authViewVersion++;
+    clearSignupMail();
     password.value = passwordConfirm.value = '';
     clearRecoveryGrant();
     recoveryCompleted = false;
@@ -781,6 +847,7 @@
     }
     if (busy || !client) return;
     feedback.textContent = '';
+    emailFeedback();
     const address = email.value.trim();
     const secret = password.value;
     let guardianCode = null;
@@ -817,9 +884,8 @@
     }
     if (!isPasswordReset && authMode !== 'nickname' && (authMode === 'signup'
       ? !window.OjjudaIdentity.validSignupEmail(address) : !validEmail(address))) {
-      if (!address) feedback.textContent = '이메일을 입력해 주세요.';
-      else feedback.textContent = authMode === 'signup' ? '올바른 이메일을 입력해 주세요. 일회용 이메일은 가입할 수 없어요.' : '이메일 주소를 확인해 주세요.';
-      email.focus();
+      emailFeedback(!address ? '이메일을 입력해 주세요.' : authMode === 'signup'
+        ? '올바른 이메일을 입력해 주세요. 일회용 이메일은 가입할 수 없어요.' : '이메일 주소를 확인해 주세요.');
       return;
     }
     if (authMode === 'forgot') {
@@ -948,7 +1014,7 @@
         } else {
           rememberAfterEmail(destination, address);
           pendingDestination = null;
-          showState('이메일을 확인해 주세요', '가입 확인 메일을 보냈어요. 메일함에서 인증한 뒤 로그인해 주세요.');
+          showSignupMail(address, confirmationUrl.href);
         }
       } else if (authMode === 'nickname') {
         await enterNote(nickname.value.trim());
@@ -989,6 +1055,9 @@
         syncGuardianSignup();
         feedback.textContent = '가입 정보를 확인해 주세요. 보호자가 신청한 이메일과 생년월일, 사용하지 않은 코드가 필요해요.';
         $('park-guardian-code').focus();
+      } else if (authMode === 'signup' && !duplicateNickname && signupEmailError(error)) {
+        emailFeedback(['email_exists','user_already_exists'].includes(error?.code) || /already (registered|exists)/i.test(error?.message || '')
+          ? '이미 가입된 이메일이에요. 로그인해 주세요.' : '사용할 수 있는 이메일 주소를 확인해 주세요.');
       } else feedback.textContent = messageFor(error);
     } finally {
       if (authViewVersion === requestView) {
@@ -1065,6 +1134,7 @@
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
   $('park-guardian-verify').addEventListener('click', verifyGuardian);
   form.addEventListener('input', event => {
+    if (event.target === email) emailFeedback();
     if (!guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
     resetGuardian();
     feedback.textContent = '';
@@ -1074,10 +1144,12 @@
   dialog.addEventListener('close', () => {
     // A login can close this dialog and immediately reopen it for a nickname retry.
     if (dialog.open) return;
+    clearSignupMail();
     clearRecoveryGrant();
     resetGuardian();
     recoveryCompleted = false;
     form.reset();
+    emailFeedback();
     signupNickname = null;
     referral?.reset(); referral?.setActive(false);
     feedback.textContent = '';
@@ -1089,6 +1161,7 @@
     setAuthMode('forgot');
     (validEmail(email.value.trim()) ? $('recovery-phone') : email).focus();
   });
+  resendButton?.addEventListener('click', resendSignupMail);
   $('back-to-login').addEventListener('click', () => {
     if (authMode === 'note-retry') { void enterNote(); return; }
     if (recoveryGrant) { setAuthMode('forgot'); email.focus(); }
