@@ -4,13 +4,15 @@ import {dateInKorea,valid} from './route.mjs';
 // Data from the private Android store is held in memory, never in the web journal.
 // The phone calendar is read only when the person turns it on, and it is never stored.
 export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
- const state={enabled:!!bridge,connected:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
+ const state={enabled:!!bridge,connected:false,unavailable:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
   calendar:{supported:!!(bridge&&typeof bridge.calendar==='function'),granted:false,events:[],at:0}};
  if(!bridge)return state;
- let offset=0,revision=-1,stamp='',requested='',calendarAsked=0,lastReceived=0;
+ let offset=0,revision=-1,stamp='',requested='',calendarAsked=0,lastReceived=Date.now();
  function refresh(){
   if(document.hidden)return;
-  if(state.connected&&Date.now()-lastReceived>5000){state.connected=false;stamp='';change();}
+  if(!state.unavailable&&Date.now()-lastReceived>5000){
+   state.connected=false;state.unavailable=true;stamp='';change();
+  }
   const dt=focused()||today();
   const selection=dt<=today()?dt:today();
   if(selection!==requested){requested=selection;offset=0;revision=-1}
@@ -61,7 +63,7 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   state.points.push(...points);
   offset+=points.length;revision=rev;
   lastReceived=Date.now();
-  Object.assign(state,{connected:true,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
+  Object.assign(state,{connected:true,unavailable:false,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
     status:typeof data.status==='string'?data.status.slice(0,70):'',linked:data.linked===true});
   const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received]);
   if(stamp!==updated){stamp=updated;change()}

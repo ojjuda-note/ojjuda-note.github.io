@@ -1,5 +1,5 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot} from './device.mjs?v=20261217-walk1';
+import {deviceSnapshot} from './device.mjs?v=20261218-origin1';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
@@ -164,7 +164,7 @@ function mini(k){
 function dailyMetrics(){
  const v=amount(x,'steps',day),g=x.goals.steps,pct=v==null?0:Math.round(100*v/g);
  return `<section class="overview">
- ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${pct}%</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span></span>`,'hero','aria-label="걸음 기록과 목표 보기"')}
+ ${action('metric:steps',`<img src="/features/lifetime/health/run.svg" class="runner" alt=""><span class="stats"><span class="heroCaption">${ic('steps',21)}${day===current?'오늘의 걸음':'걸음 수'}</span><span class="heroV num${v>=100000?' denser':v>=10000?' dense':''}">${v==null?'—':fmt(v)}<small>걸음</small></span><span class="goal"><span>목표 ${fmt(g)}</span><b class="num">${v==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></span><span class="track"><i style="width:${Math.min(pct,100)}%"></i></span></span>`,'hero','aria-label="걸음 기록과 목표 보기"')}
  <div class="metrics">${tracked.slice(1).map(mini).join('')}</div></section>`;
 }
 function eventRow(i,dt,withDate=false){
@@ -416,7 +416,7 @@ function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('me
 function summary(k){
  const p=amount(x,k,day),goal=x.goals[k],pct=Math.round(100*(p??0)/goal);
  return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
- <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${pct}%</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
+ <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
 function stepHero(){
@@ -574,6 +574,7 @@ function goals(){
  show('하루 목표',form('goals',`<div class="two">${tracked.map(k=>numinput(M[k].name+' ('+M[k].unit+')',k,x.goals[k],1,M[k].max)).join('')}</div><p class="note">기본값은 예시입니다. 내 생활에 맞게 목표를 조정하세요.</p>`));
 }
 function stepStatus(){
+ if(phone.unavailable)return '연결 지연 · 휴대폰 기록 보기';
  if(phone.enabled)return !phone.connected?'휴대폰 연결 확인 중':phone.walking?'자동 측정 중':'권한 확인 필요';
  return motion.active?'화면에서 자동 측정 중':'동작 센서 권한 확인';
 }
@@ -708,7 +709,7 @@ function confirm(title,message,cta,act){
 }
 function clocksetup(){move(5);instrument.openBirth()}
 function stepControl(){
- if(phone.enabled)return deviceButton(stepStatus(),'soft wide stepAction', phone.walking?'':'walk');
+ if(phone.enabled)return deviceButton(stepStatus(),'soft wide stepAction', phone.unavailable||phone.walking?'':'walk');
  return action('stepsSetup',ic('steps',19)+' '+stepStatus(),'soft wide stepAction');
 }
 function stepSetup(){

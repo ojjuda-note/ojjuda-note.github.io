@@ -85,3 +85,37 @@ test('device route reads are scoped to the selected day and recover from page su
  send({rev:1,gps:false,points:[],steps:{}});assert.equal(state.gps,false);assert.equal(state.points.length,0);
  assert.equal(w.localStorage.length,0);
 });
+
+test('verified Android source uses a real MessageChannel, never a lookalike origin',async t=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ const {port1,port2}=new MessageChannel();
+ t.after(()=>{port1.close();port2.close();w.close()});
+ const transfer=origin=>w.dispatchEvent(new w.MessageEvent('message',{origin,data:'',ports:[port1]}));
+ for(const bad of ['null','android-app://ojjuda.kr.evil.test','android-app://ojjuda.kr/kr.ojjuda.park','android-app://other.test','http://ojjuda.kr']){
+  transfer(bad);assert.equal(port1.onmessage,null);
+ }
+ const {once}=require('node:events');
+ const reply=once(port2,'message',{signal:AbortSignal.timeout(2000)});
+ w.lifetimeDevice.onReady(()=>w.lifetimeDevice.read('2026-12-18',0,-1),()=>{});
+ transfer('android-app://ojjuda.kr/kr.ojjuda.lifetime');
+ port2.postMessage('ojjuda-lifetime-device-v1');
+ assert.deepEqual(await reply,[ticket+'|2026-12-18|0|-1']);
+});
+
+test('a missing bridge times out, then recovers even for a measured zero',async t=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ const prev={document:global.document,window:global.window,setInterval:global.setInterval};
+ Object.assign(global,{document:w.document,window:w,setInterval:()=>0});
+ Object.defineProperty(w.document,'hidden',{value:false});
+ t.after(()=>{Object.assign(global,prev);w.close()});
+ const {deviceSnapshot}=await import('../features/lifetime/health/device.mjs');
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-18T01:00Z')});
+ const d='2026-12-18';
+ let receive;
+ const state=deviceSnapshot({onReady(start,fn){receive=fn;start()},read(){}},()=>{},()=>d);
+ t.mock.timers.tick(6000);state.refresh();assert.equal(state.unavailable,true);
+ const reply=()=>receive(JSON.stringify({kind:'lifetime.activity.1',d,rev:1,offset:0,points:[],steps:{[d]:{v:0}},walking:true}));
+ reply();assert.equal(state.connected,true);assert.equal(state.unavailable,false);assert.equal(state.steps[d].v,0);
+ t.mock.timers.tick(6000);state.refresh();assert.equal(state.unavailable,true);assert.equal(state.steps[d].v,0);
+ reply();assert.equal(state.unavailable,false);
+});
