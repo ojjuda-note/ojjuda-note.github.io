@@ -7,7 +7,8 @@ test('public discovery retains no private pair, location or saved-course storage
   assert.match(html,/features\/home\/app-visit\.js/);
   const client=read('features/doori/explore.js')+read('features/doori/discovery.js');
   assert.doesNotMatch(client,/localStorage|sessionStorage|indexedDB|doori_(couple|spaces|members|push|location|cycle)|watchPosition/);
-  assert.match(client,/geo\.read\(\{interactive:true,force:true,feature:'doori'/);
+  assert.match(client,/geo\.read\(\{interactive:true,feature:'doori',signal:controller\.signal,/);
+  assert.doesNotMatch(client,/geo\.read\(\{[^}]*\bforce:\s*true/);
   assert.match(client,/clearLocation\(\)/);
 });
 test('the retirement worker releases only its own subscription and does not display pushes',()=>{
