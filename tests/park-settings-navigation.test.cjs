@@ -153,7 +153,8 @@ test('standalone mobile and desktop settings buttons open the canonical settings
         assert.equal(f.w.document.getElementById('note-my-screen'),null,'legacy dashboard is removed');
         assert.equal(f.w.document.getElementById('note-account-menu'),null,'there is no second account menu');
         assert.equal(f.root().lastElementChild.localName,'ojjuda-service-banners','service banners close the settings list');
-        assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang','focus','star','lifetime']);
+        assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['tester']);
+        assert.equal(f.root().querySelector('.ojjuda-service-banner').getAttribute('href'),'/tester/?from=park');
         assert.ok(f.root().querySelector('.ojjuda-settings-group .ojjuda-settings-list .ojjuda-settings-row'));
         assert.deepEqual([...f.root().querySelectorAll('.ojjuda-settings-heading')].map(el=>el.textContent),
           ['내 정보','이용 설정','활동·도움']);
@@ -178,7 +179,8 @@ test('guests can open Park settings, read policies and reach login', async () =>
     assert.equal(f.api.navigate('settings'),true);
     assert.ok(f.root());
     assert.equal(f.root().lastElementChild.localName,'ojjuda-service-banners','service banners close the settings list');
-    assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['agit','pajang','focus','star','lifetime']);
+    assert.deepEqual([...f.root().querySelectorAll('.ojjuda-service-banner')].map(link=>link.dataset.service),['tester']);
+    assert.equal(f.root().querySelector('.ojjuda-service-banner').getAttribute('href'),'/tester/?from=park');
     assert.equal(f.api.navigationAction(),'settings');
     assert.ok(f.setting('login'),'guest settings have a login entry');
     assert.equal(f.setting('world'),null,'the service banner is the only Agit entry');
@@ -546,15 +548,15 @@ test('Park teardown cannot navigate Back and BFCache restores its displayed rout
 });
 
 
-test('Focus tester signup does not replace the current Park history', async () => {
+test('Tester recruitment banner does not replace the current Park history', async () => {
   const f=await fixture(true,{hosted:true});
   try {
     f.api.navigate('settings');await f.settle();
     const before=f.api.navigationSnapshot(),length=f.w.history.length;
-    const banner=f.root().querySelector('.ojjuda-service-banner[data-service="focus"]');
-    assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=focus');
-    assert.equal(banner.querySelector('small').textContent,'테스터 신청');
-    assert.equal(f.root().querySelector('.ojjuda-service-banner[data-service="star"]').getAttribute('href'),'/star/');
+    const banner=f.root().querySelector('.ojjuda-service-banner[data-service="tester"]');
+    assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=park');
+    assert.equal(banner.querySelector('strong').textContent,'오쭈다 앱 14일 테스터 참여');
+    assert.equal(banner.querySelector('small').textContent,'Google Play에서 6개 앱 먼저 써보기');
     assert.equal(banner.target,'_top');
     let allowed=false;
     f.w.document.addEventListener('click',event=>{
@@ -710,7 +712,7 @@ test('Park service links respect pending saves and cancellation with a paused ca
   const f=await fixture(false);
   t.after(()=>f.close());
   f.api.navigate('settings');
-  const link=f.root().querySelector('ojjuda-service-banners a[href="/star/"]');
+  const link=f.root().querySelector('ojjuda-service-banners a[href="/tester/?from=park"]');
   const click=()=>link.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
   let asked=0;
   f.w.confirm=()=>{asked++;return false;};

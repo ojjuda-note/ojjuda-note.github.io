@@ -349,18 +349,15 @@ test('a directly opened chat replaces itself with its list and legal pages stay 
   assert.equal(w.history.length,1);
   w.eval(fs.readFileSync(path.join(root,'shared/brand/service-banners.js'),'utf8'));
   await f.menu('내 정보');
-  const destinations={agit:'/world.html?tab=hub',park:'/park/',star:'/star/',lifetime:'/lifetime/',focus:'/tester/?from=focus'};
   const banners=w.document.querySelector('ojjuda-service-banners[current="pajang"]');
   assert.ok(banners);
-  assert.equal(banners.querySelectorAll('a[data-service]').length,Object.keys(destinations).length);
-  for(const [service,destination] of Object.entries(destinations)){
-    const link=banners.querySelector('a[data-service="'+service+'"]');
-    assert.ok(link,service);
-    const url=new URL(link.href);
-    assert.equal(url.pathname+url.search,destination,service);
-    assert.equal(link.target,'_top',service);
-  }
-  assert.equal(banners.querySelectorAll('a[href^="/tester/"]').length,1);
+  const links=banners.querySelectorAll('a[data-service]');
+  assert.equal(links.length,1,'Pajang settings shows a single tester banner');
+  const link=links[0];
+  assert.equal(link.dataset.service,'tester');
+  const url=new URL(link.href);
+  assert.equal(url.pathname+url.search,'/tester/?from=pajang');
+  assert.equal(link.target,'_top');
   for(const name of ['이용약관','개인정보처리방침'])assert.equal(f.byText('.account-settings a .ojjuda-settings-label',name).closest('a').target,'');
   assert.deepEqual(f.errors,[]);
 });

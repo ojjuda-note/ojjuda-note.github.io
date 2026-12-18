@@ -14,7 +14,7 @@ async function newPage(t){
   return page;
 }
 
-test('Other service cards navigate to web apps and clearly name native Focus tester signup',async t=>{
+test('Every service settings page shows the single tester recruitment banner',async t=>{
   const page=await newPage(t);
   await page.setContent('<ojjuda-service-banners current="park"></ojjuda-service-banners>');
   await page.addScriptTag({content:read('shared/brand/service-banners.js')});
@@ -23,16 +23,17 @@ test('Other service cards navigate to web apps and clearly name native Focus tes
       const element=document.querySelector('ojjuda-service-banners');element.setAttribute('current',current);
       return [...element.querySelectorAll('a')].map(a=>[a.dataset.service,a.getAttribute('href'),a.innerText,a.target]);
     },current);
-    assert.deepEqual(links.map(l=>l[0]),Object.keys(destinations).filter(id=>id!==current));
-    for(const [id,href,label,target] of links){
-      assert.equal(href,destinations[id]);assert.equal(target,'_top');
-      if(id==='focus')assert.match(label,/테스터 신청/);
-    }
+    assert.equal(links.length,1,'a single tester banner at '+current);
+    const [id,href,label,target]=links[0];
+    assert.equal(id,'tester');assert.equal(href,'/tester/?from='+current);assert.equal(target,'_top');
+    assert.match(label,/14일 테스터 참여/);
+    assert.doesNotMatch(label,/아메리카노|스타벅스|커피|기프티콘|경품/);
   }
-  for(const [file,selector] of [['star/index.html','#groundBanners'],['lifetime/index.html','.service-banners']]){
-    const links=await page.evaluate(({html,selector})=>[...new DOMParser().parseFromString(html,'text/html').querySelectorAll(selector+' a')].map(a=>({id:a.className.split(/[- ]/).at(-1),href:a.getAttribute('href'),text:a.textContent,aria:a.getAttribute('aria-label')})),{html:read(file),selector});
-    assert.equal(links.length,5);
-    for(const link of links){assert.equal(link.href,destinations[link.id]);if(link.id==='focus')assert.match(link.text+' '+link.aria,/테스터 신청/);}
+  for(const [file,selector,from] of [['star/index.html','#groundBanners','star'],['lifetime/index.html','.service-banners','lifetime'],['lifetime-journal/index.html','.service-banners','lifetime']]){
+    const links=await page.evaluate(({html,selector})=>[...new DOMParser().parseFromString(html,'text/html').querySelectorAll(selector+' a')].map(a=>({href:a.getAttribute('href'),text:a.textContent,aria:a.getAttribute('aria-label')})),{html:read(file),selector});
+    assert.equal(links.length,1,file+' shows one tester banner');
+    assert.equal(links[0].href,'/tester/?from='+from);
+    assert.match(links[0].text+' '+links[0].aria,/테스터 참여/);
   }
 });
 
@@ -102,9 +103,12 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   await page.getByRole('button',{name:'건강정보',exact:true}).click();
   const cards=page.locator('#serviceBanners .service-banners');
   await cards.waitFor({state:'visible'});
-  assert.equal(await cards.locator('a').count(),5);
-  await cards.getByRole('link',{name:/아지트/}).click();
-  assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,destinations.agit);
+  assert.equal(await cards.locator('a').count(),1);
+  const testerBanner=cards.locator('a').first();
+  assert.equal(await testerBanner.getAttribute('href'),'/tester/?from=lifetime');
+  await testerBanner.click();
+  assert.equal(new URL(page.url()).pathname,'/tester/');
+  assert.equal(new URL(page.url()).searchParams.get('from'),'lifetime');
   await page.goto('https://fixture.test/guide.html');
   await page.getByRole('link',{name:'별보기 열기',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/star/');
