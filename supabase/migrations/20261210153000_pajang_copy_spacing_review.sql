@@ -62,7 +62,9 @@ begin
      set samples = array['어떤 점이 재미있는지 물어봐요.','친구가 보여 주는 사진을 함께 봐요.','그 취미를 시작한 계기가 궁금해요.']::text[]
    where id = 20554 and samples = array['어떤 점이 재미있는지 물어봐요.','친구가 보여주는 사진을 함께 봐요.','그 취미를 시작한 계기가 궁금해요.']::text[];
   get diagnostics changed = row_count;
-  if changed = 0 and not exists (select from pajang_private.personality_question_catalog
+  -- Some installations no longer have 20554. A copy migration cannot bring back a removed question.
+  if changed = 0 and exists (select from pajang_private.personality_question_catalog where id = 20554)
+     and not exists (select from pajang_private.personality_question_catalog
         where id = 20554 and samples = array['어떤 점이 재미있는지 물어봐요.','친구가 보여 주는 사진을 함께 봐요.','그 취미를 시작한 계기가 궁금해요.']::text[]) then
     raise exception '질문 20554 예시 답변이 예상과 달라 멈춥니다';
   end if;
