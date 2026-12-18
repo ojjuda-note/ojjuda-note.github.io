@@ -14,6 +14,11 @@
   const ticket=tag?tag[1]:historyTicket;
   history.replaceState({...history.state,ltDeviceTicket:ticket},'',location.pathname+location.search);
   const hello='ojjuda-lifetime-device-v1';
+  // Chromium OriginVerifier.getPostMessageUriFromVerifiedOrigin constructs
+  // android-app://<verified host>/<package>. DOM origin serialization can
+  // strip the package path. Accept only exact known forms, never opaque origins.
+  const trusted=new Set([location.origin,'android-app://ojjuda.kr',
+    'android-app://ojjuda.kr/kr.ojjuda.lifetime']);
   let port,pending,message,ready;
   window.lifetimeDevice=Object.freeze({
     onReady(fn,receive){ready=fn;message=receive;if(port)ready()},
@@ -43,7 +48,7 @@
     // Chrome's TWA first transfers a MessagePort in an empty window event.
     // The app's hello arrives afterwards on that port, not on the window.
     // Retain support for a hello accompanying the port in older clients/tests.
-    if(event.origin!==location.origin||event.ports?.length!==1||event.source||
+    if(!trusted.has(event.origin)||event.ports?.length!==1||event.source||
        (event.data!==''&&event.data!==hello))return;
     const candidate=event.ports[0];
     if(!candidate||candidate===port||candidate===pending)return;
