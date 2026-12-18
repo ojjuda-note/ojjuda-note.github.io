@@ -159,12 +159,15 @@ test('a pending port is dropped after abnormal data or when hello never arrives'
   w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[bad]}));
   bad.onmessage({data:'{"unexpected":true}'});assert.equal(bad.closed,true);assert.equal(ready,0);
   assert.equal(timers.length,1);assert.equal(timers[0].cleared,true);
+  assert.match(w.lifetimeDevice.diag(),/reason=port_closed$/);
   const silent=make();
   w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[silent]}));
   assert.equal(typeof silent.onmessage,'function');
+  assert.match(w.lifetimeDevice.diag(),/reason=waiting_hello$/);
   assert.equal(timers.length,2);assert.equal(timers[1].ms,10000);
   timers[1].fn();
   assert.equal(silent.closed,true);assert.equal(ready,0);
+  assert.match(w.lifetimeDevice.diag(),/reason=hello_timeout$/);
  }finally{w.close()}
 });
 
@@ -184,4 +187,90 @@ test('a missing bridge times out, then recovers even for a measured zero',async 
  reply();assert.equal(state.connected,true);assert.equal(state.unavailable,false);assert.equal(state.steps[d].v,0);
  t.mock.timers.tick(6000);state.refresh();assert.equal(state.unavailable,true);assert.equal(state.steps[d].v,0);
  reply();assert.equal(state.unavailable,false);
+});
+
+test('temporary diagnostic reports connection metadata only, never the ticket or health data',t=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ try{
+  let ready=0;w.lifetimeDevice.onReady(()=>ready++,()=>{});
+  const diag=()=>w.lifetimeDevice.diag();
+  assert.equal(diag(),'ver=diag1 ticket=1 wmsg=0 origin=- src=- ports=- data=- pmsg=0 hello=0 reason=waiting');
+  assert.equal(w.__ltDiag,diag());
+  const port={postMessage(){},close(){this.closed=true}};
+  w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://com.other.app',data:'',ports:[port]}));
+  assert.equal(diag(),'ver=diag1 ticket=1 wmsg=1 origin=android-app://com.other.app src=0 ports=1 data=empty pmsg=0 hello=0 reason=origin_blocked:android-app://com.other.app');
+  assert.equal(port.onmessage,undefined);
+  w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:w,data:'',ports:[port]}));
+  assert.match(diag(),/wmsg=2 origin=https:\/\/ojjuda\.kr src=1 ports=1 data=empty pmsg=0 hello=0 reason=source_nonzero$/);
+  w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,data:'',ports:[]}));
+  assert.match(diag(),/wmsg=3 .* ports=0 data=empty pmsg=0 hello=0 reason=ports_ne_1$/);
+  w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,data:'x'.repeat(40),ports:[port]}));
+  assert.match(diag(),/wmsg=4 .* data=str:40 pmsg=0 hello=0 reason=bad_data$/);
+  w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,data:{},ports:[port]}));
+  assert.match(diag(),/wmsg=5 .* data=object pmsg=0 hello=0 reason=bad_data$/);
+  assert.equal(port.onmessage,undefined);
+  const live={postMessage(){},close(){}};
+  w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[live]}));
+  live.onmessage({data:''});
+  assert.match(diag(),/wmsg=6 origin=android-app:\/\/kr\.ojjuda\.lifetime src=0 ports=1 data=empty pmsg=1 hello=0 reason=waiting_hello$/);
+  live.onmessage({data:'ojjuda-lifetime-device-v1'});
+  assert.match(diag(),/pmsg=2 hello=1 reason=ok$/);
+  assert.equal(ready,1);
+  assert.ok(!diag().includes(ticket));
+ }finally{w.close()}
+});
+
+test('a missing ticket leaves a no_ticket diagnostic and the host stub exposes it',()=>{
+ const w=new JSDOM('<!doctype html>',{runScripts:'outside-only',url:'https://ojjuda.kr/lifetime/'}).window;
+ try{
+  w.eval(read('features/lifetime/health/device-entry.js'));
+  assert.equal(w.__ltDiag,'ver=diag1 ticket=0 wmsg=0 origin=- src=- ports=- data=- pmsg=0 hello=0 reason=no_ticket');
+  assert.equal(w.lifetimeDevice,undefined);
+  w.sessionStorage.setItem('lt-device-host','1');
+  w.eval(read('features/lifetime/health/device-entry.js'));
+  assert.equal(w.lifetimeDevice.diag(),w.__ltDiag);
+  assert.match(w.lifetimeDevice.diag(),/ticket=0 .* reason=no_ticket$/);
+ }finally{w.close()}
+});
+
+test('the steps sheet shows the connection diagnostic only while the phone link is delayed',async t=>{
+ const w=new JSDOM(read('lifetime/index.html'),{url:'https://ojjuda.kr/lifetime/#lt-device-'+ticket,runScripts:'outside-only',pretendToBeVisual:true}).window;
+ t.after(()=>w.close());
+ const blocked=async()=>({ok:false});
+ w.fetch=blocked;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+ for(const [id,url] of [['healthStyle','style.css'],['faceStyle','clock.css']]){
+  const style=w.document.createElement('style');style.textContent=read('features/lifetime/health/'+url);w.document.head.append(style);
+  Object.defineProperty(w.document.getElementById(id),'sheet',{value:style.sheet});
+ }
+ w.eval(['population','research','estimate','conditions','survival','clock-scenery','clock-display','clock'].map(f=>read('features/lifetime/'+f+'.js')).join('\n'));
+ const previous={};
+ for(const k of ['window','document','localStorage','FormData','StorageEvent','setInterval','fetch']){
+  previous[k]=Object.getOwnPropertyDescriptor(globalThis,k);
+  Object.defineProperty(globalThis,k,{value:k==='window'?w:k==='setInterval'?w.setInterval.bind(w):k==='fetch'?blocked:w[k],configurable:true,writable:true});
+ }
+ previous.navigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+ Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
+ t.after(()=>{for(const [k,v] of Object.entries(previous)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k]}});
+ w.eval(read('features/lifetime/health/device-entry.js'));
+ await import('../features/lifetime/health/app.mjs?test=diag-sheet');
+ await new Promise(r=>setImmediate(r));
+ const doc=w.document,q=s=>doc.querySelector(s);
+ const click=a=>{const node=(q('#sheet[open]')||doc).querySelector('[data-do="'+a+'"]');assert(node,a);node.click()};
+ // Nothing arrives from the native side: after five seconds the link is reported delayed.
+ await new Promise(r=>setTimeout(r,5200));
+ click('metric:steps');
+ const line=q('#sheet .stepDiag');
+ assert(line,'diagnostic line is shown while the phone link is delayed');
+ assert.match(line.textContent,/^진단: ver=diag1 ticket=1 wmsg=0 .* reason=waiting$/);
+ assert.ok(!line.textContent.includes(ticket));
+ // Once the native port answers, the delayed line disappears.
+ const port={postMessage(){},close(){}};
+ w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[port]}));
+ port.onmessage({data:'ojjuda-lifetime-device-v1'});
+ const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+ port.onmessage({data:JSON.stringify({kind:'lifetime.activity.1',d:today,rev:1,offset:0,points:[],steps:{[today]:{v:1200,phone:true}},walking:true,gps:false})});
+ assert.equal(q('#sheet .stepDiag'),null);
+ assert.equal(q('#sheet .stepAction').textContent,'자동 측정 중');
 });
