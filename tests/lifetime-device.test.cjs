@@ -91,7 +91,7 @@ test('verified Android source uses a real MessageChannel, never a lookalike orig
  const {port1,port2}=new MessageChannel();
  t.after(()=>{port1.close();port2.close();w.close()});
  const transfer=origin=>w.dispatchEvent(new w.MessageEvent('message',{origin,data:'',ports:[port1]}));
- for(const bad of ['null','android-app://ojjuda.kr.evil.test','android-app://ojjuda.kr/kr.ojjuda.park','android-app://other.test','http://ojjuda.kr']){
+ for(const bad of ['null','https://other.example','android-app://com.other.app','android-app://ojjuda.kr.evil.test','android-app://ojjuda.kr/kr.ojjuda.park','android-app://other.test','http://ojjuda.kr']){
   transfer(bad);assert.equal(port1.onmessage,null);
  }
  const {once}=require('node:events');
@@ -100,6 +100,72 @@ test('verified Android source uses a real MessageChannel, never a lookalike orig
  transfer('android-app://ojjuda.kr/kr.ojjuda.lifetime');
  port2.postMessage('ojjuda-lifetime-device-v1');
  assert.deepEqual(await reply,[ticket+'|2026-12-18|0|-1']);
+});
+
+test('package-name Android app origin connects after an empty port frame',async t=>{
+ const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+ const {port1,port2}=new MessageChannel();
+ t.after(()=>{port1.close();port2.close();w.close()});
+ let ready=0;const received=[];
+ w.lifetimeDevice.onReady(()=>{ready++;w.lifetimeDevice.read('2026-12-19',0,-1)},raw=>received.push(raw));
+ for(const bad of ['https://other.example','android-app://com.other.app','null','android-app://kr.ojjuda.lifetime.evil.test','android-app://kr.ojjuda.other']){
+  w.dispatchEvent(new w.MessageEvent('message',{origin:bad,data:'',ports:[port1]}));
+  assert.equal(port1.onmessage,null);
+ }
+ w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[port1]}));
+ assert.equal(typeof port1.onmessage,'function');assert.equal(ready,0);
+ // A native client may flush an empty frame on the port before hello.
+ port2.postMessage('');
+ await new Promise(r=>setTimeout(r,20));
+ const {once}=require('node:events');
+ const reply=once(port2,'message',{signal:AbortSignal.timeout(2000)});
+ port2.postMessage('ojjuda-lifetime-device-v1');
+ assert.deepEqual(await reply,[ticket+'|2026-12-19|0|-1']);
+ assert.equal(ready,1);
+ const snapshot=JSON.stringify({kind:'lifetime.activity.1',d:'2026-12-19',rev:0,offset:0,points:[],steps:{}});
+ port2.postMessage(snapshot);
+ await new Promise(r=>setTimeout(r,20));
+ assert.deepEqual(received,[snapshot]);
+});
+
+test('only exact Android app origin forms for this site and package are trusted',()=>{
+ for(const origin of ['https://ojjuda.kr','android-app://ojjuda.kr','android-app://ojjuda.kr/',
+  'android-app://ojjuda.kr/kr.ojjuda.lifetime','android-app://ojjuda.kr/kr.ojjuda.lifetime/',
+  'android-app://kr.ojjuda.lifetime','android-app://kr.ojjuda.lifetime/']){
+  const w=page('https://ojjuda.kr/lifetime/#lt-device-'+ticket);
+  try{
+   let ready=0;const sent=[];
+   w.lifetimeDevice.onReady(()=>ready++,()=>{});
+   const port={postMessage:v=>sent.push(v)};
+   w.dispatchEvent(new w.MessageEvent('message',{origin,data:'ojjuda-lifetime-device-v1',ports:[port]}));
+   assert.equal(ready,1,origin);
+   w.lifetimeDevice.read('2026-12-19',0,-1);
+   assert.deepEqual(sent,[ticket+'|2026-12-19|0|-1'],origin);
+  }finally{w.close()}
+ }
+});
+
+test('a pending port is dropped after abnormal data or when hello never arrives',t=>{
+ const w=new JSDOM('<!doctype html>',{runScripts:'outside-only',url:'https://ojjuda.kr/lifetime/#lt-device-'+ticket}).window;
+ try{
+  const timers=[];
+  w.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length};
+  w.clearTimeout=id=>{if(timers[id-1])timers[id-1].cleared=true};
+  w.eval(read('features/lifetime/health/device-entry.js'));
+  let ready=0;
+  w.lifetimeDevice.onReady(()=>ready++,()=>{});
+  const make=()=>({postMessage(){},close(){this.closed=true}});
+  const bad=make();
+  w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[bad]}));
+  bad.onmessage({data:'{"unexpected":true}'});assert.equal(bad.closed,true);assert.equal(ready,0);
+  assert.equal(timers.length,1);assert.equal(timers[0].cleared,true);
+  const silent=make();
+  w.dispatchEvent(new w.MessageEvent('message',{origin:'android-app://kr.ojjuda.lifetime',data:'',ports:[silent]}));
+  assert.equal(typeof silent.onmessage,'function');
+  assert.equal(timers.length,2);assert.equal(timers[1].ms,10000);
+  timers[1].fn();
+  assert.equal(silent.closed,true);assert.equal(ready,0);
+ }finally{w.close()}
 });
 
 test('a missing bridge times out, then recovers even for a measured zero',async t=>{

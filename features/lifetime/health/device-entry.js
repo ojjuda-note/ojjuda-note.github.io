@@ -15,11 +15,16 @@
   history.replaceState({...history.state,ltDeviceTicket:ticket},'',location.pathname+location.search);
   const hello='ojjuda-lifetime-device-v1';
   // Chromium OriginVerifier.getPostMessageUriFromVerifiedOrigin constructs
-  // android-app://<verified host>/<package>. DOM origin serialization can
-  // strip the package path. Accept only exact known forms, never opaque origins.
-  const trusted=new Set([location.origin,'android-app://ojjuda.kr',
-    'android-app://ojjuda.kr/kr.ojjuda.lifetime']);
-  let port,pending,message,ready;
+  // android-app://<verified host>/<package>. Chrome/WebView can also report
+  // the app origin from the package name (android-app://<package>) or strip
+  // the package path. Accept only exact known forms for this site and app,
+  // never opaque origins or other sites/apps.
+  const trusted=new Set([location.origin,
+    'android-app://ojjuda.kr','android-app://ojjuda.kr/',
+    'android-app://ojjuda.kr/kr.ojjuda.lifetime','android-app://ojjuda.kr/kr.ojjuda.lifetime/',
+    'android-app://kr.ojjuda.lifetime','android-app://kr.ojjuda.lifetime/']);
+  const HELLO_TIMEOUT=10000;
+  let port,pending,pendingTimer,message,ready;
   window.lifetimeDevice=Object.freeze({
     onReady(fn,receive){ready=fn;message=receive;if(port)ready()},
     read(day,offset,rev){
@@ -32,14 +37,18 @@
       port.postMessage([ticket,'cal',from,days].join('|'));
     }
   });
+  function clearPendingTimer(){if(pendingTimer){clearTimeout(pendingTimer);pendingTimer=null;}}
+  function dropPending(){clearPendingTimer();if(pending){const old=pending;pending=null;old.close?.();}}
   function activate(candidate){
     if(pending!==candidate)return;
+    clearPendingTimer();
     pending=null;
     if(port&&port!==candidate)port.close?.();
     port=candidate;
     candidate.onmessage=e=>{
       if(port!==candidate||typeof e.data!=='string'||e.data.length>=100000)return;
       if(e.data===hello){ready?.();return;}
+      if(e.data==='')return;
       message?.(e.data);
     };
     ready?.();
@@ -52,12 +61,20 @@
        (event.data!==''&&event.data!==hello))return;
     const candidate=event.ports[0];
     if(!candidate||candidate===port||candidate===pending)return;
-    pending?.close?.();
+    dropPending();
     pending=candidate;
     if(event.data===hello){activate(candidate);return;}
+    // Wait for hello on the port. A native client may flush an empty frame on
+    // the port before hello; ignore it instead of closing a valid channel.
+    pendingTimer=setTimeout(()=>{
+      if(pending!==candidate)return;
+      pending=null;pendingTimer=null;candidate.close?.();
+    },HELLO_TIMEOUT);
     candidate.onmessage=e=>{
       if(pending!==candidate)return;
       if(e.data===hello){activate(candidate);return;}
+      if(e.data==='')return;
+      clearPendingTimer();
       pending=null;candidate.close?.();
     };
   });
