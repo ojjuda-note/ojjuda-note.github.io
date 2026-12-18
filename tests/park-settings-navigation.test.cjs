@@ -546,13 +546,15 @@ test('Park teardown cannot navigate Back and BFCache restores its displayed rout
 });
 
 
-test('service banners reach tester signup without replacing the current Park history', async () => {
+test('Focus tester signup does not replace the current Park history', async () => {
   const f=await fixture(true,{hosted:true});
   try {
     f.api.navigate('settings');await f.settle();
     const before=f.api.navigationSnapshot(),length=f.w.history.length;
-    const banner=f.root().querySelector('.ojjuda-service-banner[data-service="agit"]');
-    assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=agit');
+    const banner=f.root().querySelector('.ojjuda-service-banner[data-service="focus"]');
+    assert.equal(new URL(banner.href).pathname+new URL(banner.href).search,'/tester/?from=focus');
+    assert.equal(banner.querySelector('small').textContent,'테스터 신청');
+    assert.equal(f.root().querySelector('.ojjuda-service-banner[data-service="star"]').getAttribute('href'),'/star/');
     assert.equal(banner.target,'_top');
     let allowed=false;
     f.w.document.addEventListener('click',event=>{

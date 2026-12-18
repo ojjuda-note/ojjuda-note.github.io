@@ -41,7 +41,7 @@ const positionBanners=groundBanners($('view'),$('groundBanners'),[
  document.querySelector('.sky-head'),document.querySelector('.explore-nav')
 ],()=>{if(initialized)drawSoon();});
 const image=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src;});
-const read=async name=>{const r=await fetch('./assets/'+name);if(!r.ok)throw Error(name);return r.json();};
+const read=async (name,signal)=>{const r=await fetch('./assets/'+name,{signal});if(!r.ok)throw Error(name);return r.json();};
 function toast(text,ms=3200){clearTimeout(noticeTimer);$('toast').textContent=text;$('toast').hidden=!text;if(text)noticeTimer=setTimeout(()=>{$('toast').hidden=true;},ms);}
 const mapScreen=$('map-screen');
 let mapActive=!mapScreen.hidden;
@@ -693,11 +693,14 @@ function syncMapActivity(){
 }
 document.addEventListener('visibilitychange',syncMapActivity);
 
+tick();
+const catalogController=new AbortController();
+const catalogTimeout=setTimeout(()=>catalogController.abort(),15000);
 try{
  // The star catalog and terrain drive the map. Optional artwork must not block navigation.
  const artwork=Promise.all([image('./assets/milkyway.webp'),image('./assets/horizon.webp')]).catch(()=>null);
  const photos=read('photos/index.json').catch(()=>({}));
- const [data,ridge]=await Promise.all([read('catalog.json'),read('horizon.json')]);
+ const [data,ridge]=await Promise.all([read('catalog.json',catalogController.signal),read('horizon.json',catalogController.signal)]);
  photoReady=photos.then(index=>{photoIndex=index||{};});
  catalog=data;terrain=ridge.map(alt=>alt/1.7-8.7);groundCeiling=Math.sin((Math.min(...terrain)-.55)*rad);stars=catalog.stars.map(([ra,dec,mag,bv,hip,name,con,ly])=>({vec:eq(ra,dec),mag,hip,name,con,ly,color:colorIndex(bv===''?.4:Number(bv))}));
  figures=catalog.figures.map(([id,name,latin,ra,dec,raw],i)=>({id,key:id+i,name,latin,ra,dec,vec:eq(ra,dec),raw,paths:raw.map(l=>l.map(p=>eq(...p))),color:colors[i%colors.length]}));
@@ -714,7 +717,7 @@ try{
  }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
  new ResizeObserver(resize).observe($('view'));
  if(mapScreen.hidden)suspendMap();
-}catch(e){console.error(e);toast('별지도를 불러오지 못했어요. 새로고침해 주세요.',60000);}
+}finally{clearTimeout(catalogTimeout);}
 
 function suspendMap(){
  mapActive=false;syncMapActivity();
