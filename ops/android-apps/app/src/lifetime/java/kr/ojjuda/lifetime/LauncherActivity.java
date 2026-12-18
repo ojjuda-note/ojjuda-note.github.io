@@ -31,7 +31,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
     private final Handler main=new Handler(Looper.getMainLooper());
     private CustomTabsSession session;
     private CustomTabsServiceConnection connection;
-    private boolean bound,fallback,launched,validated,loaded,asked,ready,disposed;
+    private boolean bound,fallback,launched,disposed;
     private int page;
     private static final int WALK_PERMISSION=417, WALK_NOTICE=418;
     private boolean setupPending;
@@ -112,46 +112,48 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         fallback=true;invalidate();session=null;
         super.launchTwa();
     }
-    private void invalidate(){page++;ready=false;loaded=false;asked=false;}
-    private void connect(){
-        if(validated && loaded && !asked && session!=null && !disposed){
-            try{asked=session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle());}
-            catch(RuntimeException ignored){asked=false;}
+    private final DeviceChannel channel=new DeviceChannel(new DeviceChannel.Transport(){
+        public boolean request(){
+            if(session==null||disposed||fallback)return false;
+            try{return session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle());}
+            catch(RuntimeException error){return false;}
         }
+        public boolean hello(){return post("ojjuda-lifetime-device-v1");}
+        public void later(Runnable task,int delay){main.postDelayed(task,delay);}
+    });
+    private void invalidate(){page++;channel.reset();}
+    private boolean post(String payload){
+        if(session==null||disposed||fallback||!channel.ready())return false;
+        try{return session.postMessage(payload,null)==CustomTabsService.RESULT_SUCCESS;}
+        catch(RuntimeException error){return false;}
     }
     private final CustomTabsCallback callback=new CustomTabsCallback(){
         @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean result,Bundle extras){
             if(relation!=CustomTabsService.RELATION_USE_AS_ORIGIN || !ORIGIN.equals(origin))return;
-            validated=result;
-            if(result)connect();else invalidate();
+            if(!result)page++;
+            channel.validate(result);
         }
         @Override public void onNavigationEvent(int event,Bundle extras){
             if(event==NAVIGATION_STARTED)invalidate();
-            if(event==NAVIGATION_FINISHED){loaded=true;connect();}
+            if(event==NAVIGATION_FINISHED)channel.loaded();
         }
         @Override public void onMessageChannelReady(Bundle extras){
-            if(!asked||!loaded||!validated||session==null||disposed)return;
-            ready=true;
-            send("ojjuda-lifetime-device-v1");
+            if(!disposed&&session!=null)channel.connected();
         }
         @Override public void onPostMessage(String message,Bundle extras){
-            if(!ready||!validated||disposed||message==null||message.length()>100||
+            if(!channel.ready()||disposed||message==null||message.length()>100||
                 !message.startsWith(ticket+"|")||!reading.compareAndSet(false,true))return;
+            channel.acknowledge();
             final int requestPage=page;
             IO.execute(()->{
                 String response=ActivitySnapshot.read(getApplicationContext(),message.substring(ticket.length()+1));
                 main.post(()->{
                     reading.set(false);
-                    if(page==requestPage && response!=null)send(response);
+                    if(page==requestPage && response!=null && !post(response))channel.failed();
                 });
             });
         }
     };
-    private void send(String payload){
-        if(ready&&validated&&session!=null&&!disposed){
-            try{session.postMessage(payload,null);}catch(RuntimeException e){invalidate();}
-        }
-    }
     @Override protected void onResume(){
         super.onResume();
         if(!isFinishing()){if(!launched && !setupPending)WalkAccess.ensure(this,true);Steps.refresh(this);}
