@@ -1,15 +1,11 @@
 // The URL fragment lives only until the first paint. It contains no health data.
 (() => {
   if(window!==window.top || location.origin!=='https://ojjuda.kr' || !/^\/lifetime\/?$/.test(location.pathname))return;
-  const DIAG_VERSION='diag1';
   const tag=/^#lt-device-([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/.exec(location.hash);
   // Keep the entry to the native control panel on a reload, without persisting the ticket.
   const historyTicket=history.state?.ltDeviceTicket;
   if(!tag&&!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(historyTicket||'')){
-    // Temporary connection diagnostic. It holds only connection metadata, never the
-    // ticket value, location or health records.
-    window.__ltDiag='ver='+DIAG_VERSION+' ticket=0 wmsg=0 origin=- src=- ports=- data=- pmsg=0 hello=0 reason=no_ticket';
-    try{if(sessionStorage.getItem('lt-device-host')==='1')window.lifetimeDevice={onReady(){},read(){},calendar(){},diag(){return window.__ltDiag||''}}}catch{}
+    try{if(sessionStorage.getItem('lt-device-host')==='1')window.lifetimeDevice={onReady(){},read(){},calendar(){}}}catch{}
     return;
   }
   try{sessionStorage.setItem('lt-device-host','1')}catch{}
@@ -29,13 +25,6 @@
     'android-app://kr.ojjuda.lifetime','android-app://kr.ojjuda.lifetime/']);
   const HELLO_TIMEOUT=10000;
   let port,pending,pendingTimer,message,ready;
-  // Temporary connection diagnostic (diag1): connection metadata only, no ticket,
-  // location or health records. Remove together with the sheet line after diagnosis.
-  let diagReason='waiting',diagMsgs=0,diagPortMsgs=0,diagHello=0,
-    diagOrigin='-',diagSource='-',diagPorts='-',diagData='-';
-  const diag=()=>'ver='+DIAG_VERSION+' ticket=1 wmsg='+diagMsgs+' origin='+diagOrigin+' src='+diagSource+
-    ' ports='+diagPorts+' data='+diagData+' pmsg='+diagPortMsgs+' hello='+diagHello+' reason='+diagReason;
-  try{Object.defineProperty(window,'__ltDiag',{get:diag,configurable:true})}catch{}
   window.lifetimeDevice=Object.freeze({
     onReady(fn,receive){ready=fn;message=receive;if(port)ready()},
     read(day,offset,rev){
@@ -46,8 +35,7 @@
     calendar(days,from){
       if(!port||!Number.isInteger(days)||days<1||days>180||!/^\d{4}-\d{2}-\d{2}$/.test(from||''))return;
       port.postMessage([ticket,'cal',from,days].join('|'));
-    },
-    diag(){return diag()}
+    }
   });
   function clearPendingTimer(){if(pendingTimer){clearTimeout(pendingTimer);pendingTimer=null;}}
   function dropPending(){clearPendingTimer();if(pending){const old=pending;pending=null;old.close?.();}}
@@ -57,12 +45,8 @@
     pending=null;
     if(port&&port!==candidate)port.close?.();
     port=candidate;
-    diagHello=1;
-    diagReason='ok';
     candidate.onmessage=e=>{
-      diagPortMsgs++;
-      if(port!==candidate)return;
-      if(typeof e.data!=='string'||e.data.length>=100000){diagReason='bad_port_data';return;}
+      if(port!==candidate||typeof e.data!=='string'||e.data.length>=100000)return;
       if(e.data===hello){ready?.();return;}
       if(e.data==='')return;
       message?.(e.data);
@@ -70,43 +54,28 @@
     ready?.();
   }
   window.addEventListener('message',event=>{
-    // Temporary diagnostic: count and classify every window message before any filter.
-    diagMsgs++;
-    const origin=String(event.origin??'').slice(0,48).replace(/[\s\u0000-\u001f]/g,'_')||'-';
-    diagOrigin=origin;
-    diagSource=event.source?'1':'0';
-    diagPorts=event.ports?.length||0;
-    const data=event.data;
-    diagData=typeof data==='string'?(data===''?'empty':data===hello?'hello':'str:'+data.length):typeof data;
     // Chrome's TWA first transfers a MessagePort in an empty window event.
     // The app's hello arrives afterwards on that port, not on the window.
     // Retain support for a hello accompanying the port in older clients/tests.
-    if(!trusted.has(event.origin)){diagReason='origin_blocked:'+origin;return;}
-    if(event.source){diagReason='source_nonzero';return;}
-    if(event.ports?.length!==1){diagReason='ports_ne_1';return;}
-    if(data!==''&&data!==hello){diagReason='bad_data';return;}
+    if(!trusted.has(event.origin)||event.ports?.length!==1||event.source||
+       (event.data!==''&&event.data!==hello))return;
     const candidate=event.ports[0];
-    if(!candidate){diagReason='no_port';return;}
-    if(candidate===port||candidate===pending){diagReason='duplicate_port';return;}
+    if(!candidate||candidate===port||candidate===pending)return;
     dropPending();
     pending=candidate;
-    if(data===hello){activate(candidate);return;}
-    diagReason='waiting_hello';
+    if(event.data===hello){activate(candidate);return;}
     // Wait for hello on the port. A native client may flush an empty frame on
     // the port before hello; ignore it instead of closing a valid channel.
     pendingTimer=setTimeout(()=>{
       if(pending!==candidate)return;
       pending=null;pendingTimer=null;candidate.close?.();
-      diagReason='hello_timeout';
     },HELLO_TIMEOUT);
     candidate.onmessage=e=>{
       if(pending!==candidate)return;
-      diagPortMsgs++;
       if(e.data===hello){activate(candidate);return;}
       if(e.data==='')return;
       clearPendingTimer();
       pending=null;candidate.close?.();
-      diagReason='port_closed';
     };
   });
 })();
