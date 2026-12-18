@@ -64,4 +64,41 @@ test('Star displays first-load progress, then a persistent retry after a failed 
   await page.locator('#skyLoadRetry').waitFor({state:'visible'});
   assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오지 못했어요/);
   assert.equal(await page.locator('#skyLoadRetry').innerText(),'다시 불러오기');
+  fail=false;
+  await page.locator('#skyLoadRetry').click();
+  await page.locator('#skyLoad').waitFor({state:'hidden'});
+
+});
+
+test('Star More, Lifetime and the guide expose direct navigation in the real browser',async t=>{
+  const page=await newPage(t);
+  const documents={'/star/':'star/index.html','/lifetime/':'lifetime/index.html','/guide.html':'guide.html'};
+  await page.route('https://fixture.test/**',route=>{
+    const url=new URL(route.request().url());
+    if(documents[url.pathname])return route.fulfill({contentType:'text/html',body:read(documents[url.pathname])});
+    if(url.pathname==='/star/orbit.css')return route.fulfill({contentType:'text/css',body:read('star/orbit.css')});
+    if(url.pathname==='/star/style.css')return route.fulfill({contentType:'text/css',body:read('star/style.css')});
+    if(url.pathname==='/world.html'||url.pathname==='/park/'||url.pathname==='/pajang/'||url.pathname==='/tester/')return route.fulfill({contentType:'text/html',body:'destination'});
+    return route.abort();
+  });
+  await page.goto('https://fixture.test/star/');
+  // Open the actual native dialog; the full map engine is not needed for link routing.
+  await page.locator('#mapTools').evaluate(dialog=>dialog.showModal());
+  const more=page.locator('#mapTools .map-service-links');
+  await more.waitFor({state:'visible'});
+  assert.deepEqual(await more.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+    ['agit','park','pajang','lifetime','focus'].map(id=>destinations[id]));
+  await more.getByRole('link',{name:'공원',exact:true}).click();
+  assert.equal(new URL(page.url()).pathname,'/park/');
+  await page.goto('https://fixture.test/lifetime/');
+  const cards=page.locator('.service-banners');
+  assert.equal(await cards.locator('a').count(),5);
+  await cards.getByRole('link',{name:/아지트/}).click();
+  assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,destinations.agit);
+  await page.goto('https://fixture.test/guide.html');
+  await page.getByRole('link',{name:'별보기 열기',exact:true}).click();
+  assert.equal(new URL(page.url()).pathname,'/star/');
+  await page.goto('https://fixture.test/guide.html');
+  await page.getByRole('link',{name:'수명시계 열기',exact:true}).click();
+  assert.equal(new URL(page.url()).pathname,'/lifetime/');
 });
