@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 933곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-18",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 941곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -59579,6 +59579,188 @@
         "checkedAt": "2026-12-17",
         "note": "울산시 관광 안내 HTML의 lat 및 lot 값과 지도 길찾기 주소가 일치."
       }
+    },
+    {
+      "id": "date-user-20261217-001",
+      "name": "해피초원목장",
+      "region": "강원",
+      "city": "춘천시",
+      "address": "강원특별자치도 춘천시 사북면 춘화로 330-48",
+      "lat": null,
+      "lng": null,
+      "summary": "목장 풍경을 보며 동물 체험을 할 수 있는 농장입니다.",
+      "status": "active",
+      "indoor": false,
+      "category": "unique",
+      "reservation": "unknown",
+      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간과 요금은 계절별 운영자 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=172",
+      "sourceName": "춘천시 관광 포털",
+      "sourceCheckedAt": "2026-12-18",
+      "website": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=172",
+      "photoPageUrl": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=172",
+      "verificationSources": [
+        "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=172"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+      "tags": [
+        "체험",
+        "강원"
+      ]
+    },
+    {
+      "id": "date-user-20261217-075",
+      "name": "녹테마레",
+      "region": "전남",
+      "city": "여수시",
+      "address": "전남광주통합특별시 여수시 만성로 294",
+      "lat": null,
+      "lng": null,
+      "summary": "여수 밤바다를 소재로 빛과 음악을 감상하는 미디어아트 전시관입니다.",
+      "status": "active",
+      "indoor": true,
+      "category": "unique",
+      "reservation": "unknown",
+      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "관광공사 안내 10:00~19:00, 입장 마감 18:00.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d01214a1-a7ab-44f9-a2c9-48d98828b982",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-18",
+      "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d01214a1-a7ab-44f9-a2c9-48d98828b982",
+      "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=d01214a1-a7ab-44f9-a2c9-48d98828b982",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=d01214a1-a7ab-44f9-a2c9-48d98828b982"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+      "tags": [
+        "체험",
+        "전남"
+      ]
+    },
+    {
+      "id": "date-user-20261217-100",
+      "name": "수양개빛터널",
+      "region": "충북",
+      "city": "단양군",
+      "address": "충청북도 단양군 적성면 수양개유적로 390",
+      "lat": null,
+      "lng": null,
+      "summary": "터널 안에서 빛을 이용한 전시를 관람하는 체험 공간입니다.",
+      "status": "active",
+      "indoor": true,
+      "category": "unique",
+      "reservation": "unknown",
+      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간과 입장료는 공식 안내 확인.",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=60027",
+      "sourceName": "한국관광공사 대한민국 구석구석",
+      "sourceCheckedAt": "2026-12-18",
+      "website": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=60027",
+      "photoPageUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=60027",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=60027"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+      "tags": [
+        "체험",
+        "충북"
+      ]
+    },
+    {
+      "id": "date-user-20261217-112",
+      "name": "당림미술관",
+      "region": "충남",
+      "city": "아산시",
+      "address": "충청남도 아산시 송악면 외암로1182번길 34-19",
+      "lat": null,
+      "lng": null,
+      "summary": "회화 전시와 야외 조각 정원을 함께 둘러보는 미술관입니다.",
+      "status": "active",
+      "indoor": true,
+      "category": "unique",
+      "reservation": "unknown",
+      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "10:00~18:00, 월요일 휴무. 공식 안내 요금 성인 4,000원.",
+      "sourceUrl": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=824",
+      "sourceName": "충남관광",
+      "sourceCheckedAt": "2026-12-18",
+      "website": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=824",
+      "photoPageUrl": "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=824",
+      "verificationSources": [
+        "https://tour.chungnam.go.kr/prog/trsrcn/kor/sub02_01_02/view.do?trsrcnNo=824"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+      "tags": [
+        "체험",
+        "충남"
+      ],
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "date-user-20261217-136",
+      "name": "국립세종도서관",
+      "region": "세종",
+      "city": "세종시",
+      "address": "세종특별자치시 다솜3로 48",
+      "lat": null,
+      "lng": null,
+      "summary": "책을 펼친 듯한 건축의 도서관에서 자료와 전시를 만나볼 수 있습니다.",
+      "status": "active",
+      "indoor": true,
+      "category": "unique",
+      "reservation": "unknown",
+      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "자료실별 시간과 휴관일은 도서관 공식 안내 확인.",
+      "sourceUrl": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
+      "sourceName": "국립세종도서관",
+      "sourceCheckedAt": "2026-12-18",
+      "website": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
+      "photoPageUrl": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
+      "verificationSources": [
+        "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+      "tags": [
+        "체험",
+        "세종"
+      ]
     }
   ]
 }
