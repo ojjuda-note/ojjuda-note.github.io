@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -30251,18 +30251,20 @@
       "city": "중구",
       "venue": "남산골한옥마을",
       "address": "서울 중구 퇴계로34길 28",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
+      "lat": 37.55837283140702,
+      "lng": 126.99401515881358,
+      "geoApprox": true,
       "summary": "동지 전통 체험과 팥죽 나눔, 공연을 진행합니다.",
       "scheduleNote": "체험 11:00~16:00, 공연 14:00~14:40.",
       "priceNote": "체험 무료, 공연 5,000원.",
       "sourceName": "한국문화원연합회",
       "sourceUrl": "https://www.kculture.or.kr/brd/board/399/L/menu/498?bbIdx=17436&brdType=R&recordCnt=10&searchField=&searchText=2026&thisPage=1",
-      "sourceCheckedAt": "2026-12-17",
+      "sourceCheckedAt": "2026-12-18",
       "status": "scheduled",
-      "accessNote": "체험 선착순. 공연 6세 이상, 13시부터 현장 판매."
+      "accessNote": "체험 선착순. 공연 6세 이상, 13시부터 현장 판매.",
+      "verificationSources": [
+        "https://korean.visitseoul.net/attractions/%EB%82%A8%EC%82%B0%EA%B3%A8-%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84/KOP000276"
+      ]
     },
     {
       "id": "yangyang-naksan-everyone-christmas-2026",
@@ -30365,6 +30367,138 @@
       "verificationSources": [
         "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pRo=144&pSeq=79819",
         "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=412827"
+      ]
+    },
+    {
+      "id": "seoul-beattitude-goodbuy-market-2026",
+      "title": "BE(ATTITUDE) SPACE Preview – 크리스마스 마켓 2026 «GOOD(BUY)»",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-18",
+      "end": "2026-12-19",
+      "region": "서울",
+      "city": "종로구",
+      "venue": "비애티튜드 스페이스 1층",
+      "address": "서울 종로구 삼청로7길 28",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "창작자들의 소장품과 직접 만든 물건을 만나는 마켓과 참여 프로그램입니다.",
+      "scheduleNote": "11:00~19:00.",
+      "priceNote": "입장 무료.",
+      "sourceName": "비애티튜드 매거진",
+      "sourceUrl": "https://magazine.beattitude.kr/space/2026-christmas-market/",
+      "sourceCheckedAt": "2026-12-18",
+      "status": "scheduled",
+      "accessNote": "사전예약 없이 방문 가능. 전용 주차장 없음."
+    },
+    {
+      "id": "goyang-countdown-fantasy-202627",
+      "title": "COUNTDOWN FANTASY 2026-2027",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "region": "경기",
+      "city": "고양시",
+      "venue": "킨텍스 제2전시장 6~10홀",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "밴드 음악과 새해 카운트다운이 이어지는 실내 음악 페스티벌입니다.",
+      "scheduleNote": "12월 31일 시작, 새해 첫 순간까지 진행. 세부 공연 시각은 공식 안내 확인.",
+      "priceNote": "유료 예매. 티켓 종류별 공식 안내 확인.",
+      "sourceName": "민트페이퍼",
+      "sourceUrl": "https://www.mintpaper.co.kr/festivals/178/notice/4821",
+      "sourceCheckedAt": "2026-12-18",
+      "status": "scheduled",
+      "accessNote": "12월 31일 1일권으로 판매. 1월 1일 별도 공연·입장을 뜻하지 않음.",
+      "verificationSources": [
+        "https://www.mintpaper.co.kr/festivals/178",
+        "https://www.mintpaper.co.kr/posts/4887"
+      ]
+    },
+    {
+      "id": "gangneung-jeongmi-sunrise-202627",
+      "title": "정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "region": "강원",
+      "city": "강릉시",
+      "venue": "주문진 도깨비 방파제·경포해변·정동진 모래시계공원",
+      "address": "",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "세 곳에서 새해맞이 공연, 체험과 불꽃 행사가 열립니다.",
+      "scheduleNote": "공식 안내 21:00~00:30, 07:00~08:00. 장소별 세부 일정 확인.",
+      "priceNote": "무료.",
+      "sourceName": "문화체육관광부·강릉시",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=-1&pSeq=13573",
+      "sourceCheckedAt": "2026-12-18",
+      "status": "scheduled",
+      "accessNote": "복수 행사장으로 대표 지도 핀 미표시.",
+      "verificationSources": [
+        "https://app.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=513a8a6a-bb81-4f07-ac87-b58b40d14db9"
+      ]
+    },
+    {
+      "id": "jeju-christmas-village-seongahn-2026",
+      "title": "2026 제주 크리스마스 빌리지",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-11-28",
+      "end": "2026-12-25",
+      "region": "제주",
+      "city": "제주시",
+      "venue": "제주성안교회 앞마당 및 일대",
+      "address": "제주특별자치도 제주시 중앙로 470",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "성탄 조형물, 스탬프 투어와 날짜별 무료 공연을 즐길 수 있는 행사입니다.",
+      "scheduleNote": "매일 10:00~21:00. 공연·먹거리 부스 시간은 별도.",
+      "priceNote": "입장 및 공연 무료.",
+      "sourceName": "제주 크리스마스 빌리지",
+      "sourceUrl": "https://jejuchristmasvillage.co.kr/news/?bmode=view&idx=175558774",
+      "sourceCheckedAt": "2026-12-18",
+      "status": "scheduled",
+      "accessNote": "예약 없이 누구나 방문 가능. 야간 해설사 투어는 현장 예약.",
+      "verificationSources": [
+        "https://jejuchristmasvillage.co.kr/"
+      ]
+    },
+    {
+      "id": "jeju-seongsan-sunrise-34-202627",
+      "title": "제34회 성산일출축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "region": "제주",
+      "city": "서귀포시",
+      "venue": "성산일출봉 일원",
+      "address": "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+      "lat": 33.462147,
+      "lng": 126.936424,
+      "geoApprox": true,
+      "summary": "성산일출봉 일대의 전야제와 새해맞이 축제입니다.",
+      "scheduleNote": "12월 31일~1월 1일. 프로그램별 시각은 공식 안내 확인.",
+      "priceNote": "축제 관람 무료.",
+      "sourceName": "성산일출축제위원회",
+      "sourceUrl": "https://www.sunrisefestival.kr/",
+      "sourceCheckedAt": "2026-12-18",
+      "status": "scheduled",
+      "accessNote": "해맞이 등반은 사전 신청자 600명 한정. 지도는 성산일출봉 대표 위치.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500349&menuId=DOM_000001718002000000"
       ]
     }
   ]

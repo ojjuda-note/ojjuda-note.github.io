@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-18",
+  "baseCommit": "0b508443b8c4129a78c02f61ebf6aec7f218f61a",
+  "inputEventBlob": "631cf5bcadf739fa63e017cee4db9431c3eae98a",
+  "expectedEventBlob": "90d5383e05fa0b0abfc8c4e7449da136bec06107",
+  "source": "ojjuda-festival-list(5).md 2026-12-17 추가 업데이트",
+  "newEvents": [
+    {
+      "id": "seoul-beattitude-goodbuy-market-2026",
+      "title": "BE(ATTITUDE) SPACE Preview – 크리스마스 마켓 2026 «GOOD(BUY)»",
+      "region": "서울",
+      "start": "2026-12-18",
+      "end": "2026-12-19",
+      "sourceUrl": "https://magazine.beattitude.kr/space/2026-christmas-market/",
+      "verificationSources": []
+    },
+    {
+      "id": "goyang-countdown-fantasy-202627",
+      "title": "COUNTDOWN FANTASY 2026-2027",
+      "region": "경기",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "sourceUrl": "https://www.mintpaper.co.kr/festivals/178/notice/4821",
+      "verificationSources": [
+        "https://www.mintpaper.co.kr/festivals/178",
+        "https://www.mintpaper.co.kr/posts/4887"
+      ]
+    },
+    {
+      "id": "gangneung-jeongmi-sunrise-202627",
+      "title": "정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제",
+      "region": "강원",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=-1&pSeq=13573",
+      "verificationSources": [
+        "https://app.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=513a8a6a-bb81-4f07-ac87-b58b40d14db9"
+      ]
+    },
+    {
+      "id": "jeju-christmas-village-seongahn-2026",
+      "title": "2026 제주 크리스마스 빌리지",
+      "region": "제주",
+      "start": "2026-11-28",
+      "end": "2026-12-25",
+      "sourceUrl": "https://jejuchristmasvillage.co.kr/news/?bmode=view&idx=175558774",
+      "verificationSources": [
+        "https://jejuchristmasvillage.co.kr/"
+      ]
+    },
+    {
+      "id": "jeju-seongsan-sunrise-34-202627",
+      "title": "제34회 성산일출축제",
+      "region": "제주",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "sourceUrl": "https://www.sunrisefestival.kr/",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500349&menuId=DOM_000001718002000000"
+      ]
+    }
+  ],
+  "locationCorrections": [
+    {
+      "id": "seoul-namsangol-dongji-2026",
+      "lat": 37.55837283140702,
+      "lng": 126.99401515881358,
+      "precision": "시설 대표점",
+      "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%82%A8%EC%82%B0%EA%B3%A8-%ED%95%9C%EC%98%A5%EB%A7%88%EC%9D%84/KOP000276",
+      "evidence": "최신 main의 공식 좌표 기록 features/doori/walks.json official:seoul-namsangol (2026-12-03)과 현재 공식 관광 안내의 장소·주소 및 공식 동지 행사 원문 대조. 좌표 자체는 기존 공식 지도 기록 재사용."
+    }
+  ],
+  "held": [
+    {
+      "title": "christmas market (oddring)",
+      "reason": "공식 행사 원문 미확인"
+    },
+    {
+      "title": "Seoul Glow Society Christmas Holiday Market",
+      "reason": "주최자 직접 원문 미확인",
+      "sourceUrl": "https://www.kfm.co.kr/news/2026113073665"
+    },
+    {
+      "title": "군포 반월호수 해맞이",
+      "reason": "시 발표 인용 보도만 확인",
+      "sourceUrl": "https://www.hkbs.co.kr/news/articleView.html?idxno=841410"
+    },
+    {
+      "title": "모다아울렛 행담도 해맞이",
+      "reason": "공식 원문 미확인"
+    },
+    {
+      "title": "서산 해맞이",
+      "reason": "공식 원문 미확인"
+    },
+    {
+      "title": "강릉 크리스마스 윈터 페스티벌",
+      "reason": "공식 원문 미확인"
+    },
+    {
+      "title": "해남 땅끝 해맞이",
+      "reason": "12/18 해남군 발표 인용 기사 확인, 직접 원문 미확인",
+      "sourceUrl": "https://www.thepowernews.co.kr/view.php?ud=202612181421264056caa2b7671d_7"
+    },
+    {
+      "title": "경주 신년 해룡축제",
+      "reason": "경주시 관광 안내 1/1 06:00 예정, 전야제 직접 공식 원문 미확인",
+      "sourceUrl": "https://search.gyeongju.go.kr/tour/page.do?mnu_uid=4933"
+    },
+    {
+      "title": "군위 복나눔 해맞이",
+      "reason": "재단 공식 사이트 검색 색인에 1/1 07:00~08:30·군위종합운동장 확인, 직접 열람 실패",
+      "sourceUrl": "https://gunwi3964.co.kr/gunwi/main.do"
+    },
+    {
+      "title": "THEBOX CHRISTMAS MARKET",
+      "reason": "제공 공식 주소 직접 열람 실패",
+      "sourceUrl": "http://theboxis.com/news/notices-20261208-3dd415.html"
+    },
+    {
+      "title": "RESET RAVE",
+      "reason": "제3자 행사 안내 확인, 공동주최자 직접 원문 미확인",
+      "sourceUrl": "https://ourbusan.life/events/reset-rave-2026-busan-global-christmas-festival"
+    },
+    {
+      "title": "울산 병영성 해맞이",
+      "reason": "공식 원문 미확인"
+    },
+    {
+      "title": "보롬왓 크리스마스 야간개장",
+      "reason": "비짓제주 공식 안내 10/17 시작·10/30 야간개장, 종료일 직접 공식 확인 불가",
+      "sourceUrl": "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000015306"
+    },
+    {
+      "title": "제야의 용고타고",
+      "reason": "공식 원문 미확인"
+    },
+    {
+      "title": "JSW COUNTDOWN 2027",
+      "reason": "운영사 검색 색인상 12/31 20:30 투숙객·초청객 전용, 직접 열람 실패; 일반 공개행사로 등록 금지",
+      "sourceUrl": "https://web.shinhwaworld.com/eventhotel/43310.jhtml"
+    }
+  ],
+  "dateConflict": {
+    "id": "daejeon-hanbit-christmas-2026",
+    "registered": "2026-12-25 17:30~21:00",
+    "cityGuide": "https://www.daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3999&menuSeq=5928",
+    "vendorRecruitment": "https://djto.kr/kor/board.do?bbsIdx=13528&menuIdx=606",
+    "note": "시 월간지 직접 확인. 이전 판매자 모집 12/24 15:00~21:00는 사용자 제공 불일치 기록, 이번 직접 접속 실패. 최신 관람객 안내 확인 전 날짜 수정·확정 추천 보류. 외부 문의 미발송."
+  },
+  "photoReview": {
+    "checkedExistingCatalog": true,
+    "album": "250465",
+    "note": "킨텍스 기존 앨범 확인, 관광콘텐츠랩은 JS 필요 및 원본 직접 열람 실패. 개별 권리·원본 재확인 안 되어 사진 추가 보류.",
+    "addedEvents": 0,
+    "addedPhotos": 0
+  },
+  "counts": {
+    "previous": 996,
+    "new": 5,
+    "locationCorrections": 1,
+    "total": 1001
+  },
+  "limitations": [
+    "전국 17개 시도 및 스포츠·공연 전수조사 미완료",
+    "후보 20건 우선 검토; 직접 원문과 검색 색인 확인을 구분",
+    "사진 원본·권리 미확인으로 기존 사진 유지",
+    "축제 자동검사 수동 실행 없음"
+  ]
+}
