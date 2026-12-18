@@ -78,6 +78,13 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
     if(documents[url.pathname])return route.fulfill({contentType:'text/html',body:read(documents[url.pathname])});
     if(url.pathname==='/star/orbit.css')return route.fulfill({contentType:'text/css',body:read('star/orbit.css')});
     if(url.pathname==='/star/style.css')return route.fulfill({contentType:'text/css',body:read('star/style.css')});
+    // Lifetime moves the original cards out of the inert legacy screen once
+    // the real health dashboard is mounted. Serve its actual local modules.
+    if(url.pathname.startsWith('/features/lifetime/')){
+      const file=path.join(__dirname,'..',url.pathname);
+      const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.webp':'image/webp'}[path.extname(file)];
+      if(mime&&fs.existsSync(file))return route.fulfill({contentType:mime,path:file});
+    }
     if(url.pathname==='/world.html'||url.pathname==='/park/'||url.pathname==='/pajang/'||url.pathname==='/tester/')return route.fulfill({contentType:'text/html',body:'destination'});
     return route.abort();
   });
@@ -91,7 +98,10 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   await more.getByRole('link',{name:'공원',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/park/');
   await page.goto('https://fixture.test/lifetime/');
-  const cards=page.locator('.service-banners');
+  await page.locator('#healthDashboard').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'건강정보',exact:true}).click();
+  const cards=page.locator('#serviceBanners .service-banners');
+  await cards.waitFor({state:'visible'});
   assert.equal(await cards.locator('a').count(),5);
   await cards.getByRole('link',{name:/아지트/}).click();
   assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,destinations.agit);
