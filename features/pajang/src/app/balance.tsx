@@ -77,6 +77,7 @@ type HeroProps = {
   // A question window is answered in place, with the same rules the answer
   // dialog uses (1-220 characters, one year of publication).
   onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;
+  onDeleteAnswer:()=>void;answerDeletionRevision:number;
 };
 
 // The top sheet asks today's open window. Half of the days open with a value
@@ -92,7 +93,7 @@ export function BalanceHero(props:HeroProps){
   return <BalanceHeroWindow key={identity} {...props}/>;
 }
 
-function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer}:HeroProps){
+function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,onSuggestion,onNearby,onShowSide,onVoted,onSetup,onAnswer,onDeleteAnswer,answerDeletionRevision}:HeroProps){
   const today=station.day;
   const slot=station.slot;
   const currentQuestion=currentStationQuestion(station);
@@ -209,7 +210,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       {!station.me?<div className="balance-join">
         <p>오늘의 {topicWord(label)} 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
         <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
-      </div>:!currentQuestion?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>:!isBalance?<QuestionBody station={station} onAnswer={onAnswer} busy={pending}
+      </div>:!currentQuestion?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>:!isBalance?<QuestionBody key={answerDeletionRevision} station={station} onAnswer={onAnswer} onDeleteAnswer={onDeleteAnswer} busy={pending}
         onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>다시 시도</button></p>:
         !question?(data?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>
           :<div className="balance-skeleton" aria-hidden="true"><i/><i/><i/></div>):
@@ -277,8 +278,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
 
 // A sample answer and a written answer are alternatives. The written draft keeps
 // its original save baseline while the member temporarily selects a sample.
-function QuestionBody({station,onAnswer,busy,onShowSide}:{
-  station:Station;onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;busy:boolean;onShowSide:()=>void;
+function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
+  station:Station;onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;onDeleteAnswer:()=>void;busy:boolean;onShowSide:()=>void;
 }){
   const saved=station.me?.body??"";
   const limit=220;
@@ -378,6 +379,7 @@ function QuestionBody({station,onAnswer,busy,onShowSide}:{
     <div className="balance-actions">
       {!unchanged||pending?<button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
         onClick={()=>void save(value)}>{pending?"저장 중…":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>:null}
+      {saved&&<button type="button" className="textbtn" disabled={pending||busy} onClick={onDeleteAnswer}>답변 삭제</button>}
       {saved?<button type="button" className="textbtn" onClick={onShowSide}>모두의 선택 보기<I n="right" s={13}/></button>:null}
     </div>
   </>;

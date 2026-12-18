@@ -38,7 +38,7 @@ import {StationNavigation,readRoute,routeHref,type Tab,type RouteAnchor} from ".
 import {createStationHistory} from "../lib/navigation.mjs";
 import {attachStationSwipe} from "../lib/station-swipe.mjs";
 type BalanceContext={choice:number;reason:string;day?:string;slot?:"am"|"pm";question?:string;body?:string;at?:number;signalable?:boolean};
-type Modal = {kind:"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"cardBackground"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;cardOwner?:string;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
+type Modal = {kind:"deleteAnswer"|"cancelSignal"|"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"cardBackground"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;cardOwner?:string;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget&{replacementId?:string};signalAt?:number;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -47,7 +47,11 @@ async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const db=await window.OjjudaGetClient();
   const query=action==="profile"||action==="participate"
     ?db.rpc("pajang_profile_save",{p_data:params,p_setup:action==="participate"})
-    :db.rpc("pajang_member",{p_action:action,p_data:peer?{peer}:params});
+    :action==="delete-answer"
+      ?db.rpc("pajang_answer_delete",{p_person:params.expectedPerson,p_day:params.day,p_slot:params.slot,p_question:params.question,p_body:params.body,p_replacement:params.replacementId??null})
+      :action==="cancel-signal"
+        ?db.rpc("pajang_signal_cancel",{p_person:params.expectedPerson,p_peer:params.peer,p_at:params.at})
+        :db.rpc("pajang_member",{p_action:action,p_data:peer?{peer}:params});
   const {data,error}=await (init?.signal && query.abortSignal?query.abortSignal(init.signal):query);
   if(error)throw Object.assign(new Error(error.message),{code:error.code});
   return data as T;
@@ -82,9 +86,9 @@ function Editor({initial="",max,label,submit,onSave,busy,hint,optional=false,pub
     {publicationNote&&<p className="publication-note" id="member-publication-note">질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.</p>}
     <button className="primary wide" disabled={busy||maskedTextLength(body)>max||(!optional&&!body.trim())}>{submit}<I n="arrow" s={17}/></button></form>;
 }
-function ListPerson({p,type,station,busy,onProfile,onAction,loadedMessages=[]}:{
+function ListPerson({p,type,station,busy,onProfile,onAction,onCancel,loadedMessages=[]}:{
   p:Person;type:"received"|"sent"|"chat";station:Station;busy:boolean;
-  onProfile:()=>void;onAction:()=>void;loadedMessages?:Message[];
+  onProfile:()=>void;onAction:()=>void;onCancel?:()=>void;loadedMessages?:Message[];
 }){
     const v=signalsWith(station,p.id);const sig=type==="received"?v.incoming:v.outgoing;
     if(type==="chat"){
@@ -117,7 +121,7 @@ function ListPerson({p,type,station,busy,onProfile,onAction,loadedMessages=[]}:{
         </button>
       </div>
     </div>;
-    return <div className="listperson"><button type="button" className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{sig?.note||(v.match?"서로의 신호가 닿았어요.":"상대의 신호를 기다리고 있어요.")}</p><button type="button" className="secondary small" data-kind="sent" disabled={busy} onClick={onAction}>{v.match?"대화 열기":"상태 보기"}<I n="right" s={15}/></button></div>;
+    return <div className="listperson"><button type="button" className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{sig?.note||(v.match?"서로의 신호가 닿았어요.":"상대의 신호를 기다리고 있어요.")}</p><button type="button" className="secondary small" data-kind="sent" disabled={busy} onClick={onAction}>{v.match?"대화 열기":"상태 보기"}<I n="right" s={15}/></button>{!v.match&&sig&&onCancel&&<button type="button" className="secondary small" disabled={busy} onClick={onCancel}>신호 취소</button>}</div>;
   }
 
 export default function StationApp({initialStation}:{initialStation:Station}){
@@ -164,6 +168,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   const [pendingDay,setPendingDay]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]),[draft,setDraft]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(initialStation.locationNotice||""),[net,setNet]=useState("");
   const [historyRevision,setHistoryRevision]=useState(0);
+  const [answerDeletionRevision,setAnswerDeletionRevision]=useState(0);
   const lock=useRef(false),serverRevision=useRef(0),bottom=useRef<HTMLDivElement>(null);
   const liveRef=useRef(live);liveRef.current=live;
   const answerWrite=useRef<AbortController|null>(null);
@@ -449,6 +454,18 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     setError("");
     if(!navigation.current?.open(next,null,{stack}))setModal(next);
   }
+  function deleteOwnAnswer(answer:AnswerEditTarget&{replacementId?:string},stack=false){
+    const state=liveRef.current;
+    if(!state.authenticated||state.me?.id!==answer.owner||!canLeaveDialog())return;
+    const next:Modal={kind:"deleteAnswer",editTarget:answer};setError("");
+    if(!navigation.current?.open(next,null,{stack}))setModal(next);
+  }
+  function cancelOwnSignal(person:string,stack=false){
+    const state=liveRef.current,owner=state.me?.id,relationship=signalsWith(state,person);
+    if(!state.authenticated||!owner||!relationship.outgoing||relationship.match)return;
+    const next:Modal={kind:"cancelSignal",peer:person,signalAt:relationship.outgoing.at,pastOwner:owner};setError("");
+    if(!navigation.current?.open(next,null,{stack}))setModal(next);
+  }
   function answerPastQuestion(question:PastQuestion,stack=false){
     const owner=liveRef.current.me?.id;
     if(!owner||!liveRef.current.authenticated||!canLeaveDialog())return;
@@ -497,6 +514,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       }
       b={...b,expectedPerson:current.me?.id};
     }
+    if((action==="delete-answer"||action==="cancel-signal")&&(!liveRef.current.authenticated||!b.expectedPerson||liveRef.current.me?.id!==b.expectedPerson))return null;
     const origin=navigationId.current;lock.current=true;setBusy(true);setError("");
     try{
       if(action==="delete"){
@@ -521,9 +539,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           if(!next?.authenticated||next.me?.id!==owner)throw Error("account_changed");
         }finally{submission.dispose();if(answerWrite.current===controller)answerWrite.current=null;}
       }else next=await request<Station>("/api/station",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...b})});
+      if((action==="delete-answer"||action==="cancel-signal")&&(!next?.authenticated||next.me?.id!==b.expectedPerson||liveRef.current.me?.id!==b.expectedPerson))return null;
       serverRevision.current++;if(action==="delete"){location.replace("./");return next;}setLive(next);setNet("");
-      if(action==="radar-enable"||action==="radar-disable")setFeedRevision(value=>value+1);
-      if(action==="block"||action==="answer"||action==="edit-answer"||action==="profile"||action==="participate")setHistoryRevision(n=>n+1);
+      if(action==="radar-enable"||action==="radar-disable"||action==="delete-answer"||action==="cancel-signal")setFeedRevision(value=>value+1);
+      if(action==="delete-answer"&&!b.replacementId&&b.day===next.day&&b.slot===next.slot)setAnswerDeletionRevision(v=>v+1);
+      if(action==="block"||action==="answer"||action==="edit-answer"||action==="delete-answer"||action==="cancel-signal"||action==="profile"||action==="participate")setHistoryRevision(n=>n+1);
       return next;
     }catch(e){
       if(action==='radar-enable'||action==='radar-disable'){
@@ -533,7 +553,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       if(origin!==navigationId.current)return null;
       if(b.answerDay && e instanceof Error && "code" in e && (e.code==="PT409"||e.code==="42501")){
         dismiss();setToast("이 답변은 더 이상 볼 수 없어요.");setHistoryRevision(n=>n+1);void refresh();
-      }else if(e instanceof Error && "code" in e && e.code==="PT409"){
+      }else if(action!=="delete-answer"&&action!=="cancel-signal"&&e instanceof Error && "code" in e && e.code==="PT409"){
         dismiss();setToast("질문 시간이 바뀌었어요. 새 질문을 확인해 주세요.");void refresh();
       }else{
         setError(e instanceof Error?(e.message==="account_changed"?"계정이 바뀌었어요. 다시 열어 주세요.":e.message):"다시 시도해 주세요.");
@@ -899,7 +919,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     if(tab!=="harmony"){navigate("harmony");return;}
     selectHarmony("people");
   }
-  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",cardBackground:"배경 꾸미기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
+  const modalTitle=modal?({answer:answerTitle,historyAnswer:"답변 수정",deleteAnswer:"답변 삭제",cancelSignal:"신호 취소",pastQuestions:"지난 질문",pastAnswer:"지난 질문에 답변하기",pastBalance:"지난 선택 질문",questionPicker:"질문 고르기",cardBackground:"배경 꾸미기",suggestion:"이 질문 어때요?",signal:"신호 보내기",buySignals:"추가 신호 구매",result:"신호 상태",setup:"회원 프로필 만들기",channels:"채널 선택",help:"파장 이용 안내",block:"프로필 차단",report:"신고하기",delete:"파장 기록 삭제",person:"상대 프로필",answers:"내가 남긴 답변",logout:"로그아웃",withdraw:"오쭈다 회원탈퇴"}[modal.kind]):"";
   return <AnswerLikesProvider key={s.authenticated?me?.id:"guest"} owner={me?.id??""}><div className="station-layout" ref={swipeHost}>
     <StationNavigation tab={tab} onGo={go} pending={signalCount}/>
     <main className="wrap station-content" id="station-content">
@@ -910,6 +930,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         onAnswer={async (body,previousBody)=>Boolean(await act(previousBody===undefined?"answer":"edit-answer",{
           body,day:s.day,slot:s.slot,questionId:theme?.id,
           ...(previousBody===undefined?{archive:true,publicationPolicy:"year-v1"}:{previousBody})}))}
+        onDeleteAnswer={()=>{if(me?.body&&theme)deleteOwnAnswer({owner:me.id,day:s.day,slot:s.slot,question:themeText,body:me.body});}}
+        answerDeletionRevision={answerDeletionRevision}
         onBuySignals={()=>open({kind:"buySignals"})}
         onPastQuestions={()=>open({kind:"pastQuestions",pastOwner:me?.id})}
         onSuggestion={()=>open({kind:"suggestion"})}
@@ -971,7 +993,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         {shownSignals.length?<div className={inbox==="sent"?"listbox":"pj-visual-incoming-grid"}>
           {shownSignals.map(p=><ListPerson key={p.id} p={p} station={s} busy={busy}
             onProfile={()=>open({kind:"person",peer:p.id})}
-            onAction={()=>inbox==="sent"?signal(p):void deliver(p.id,"")} type={inbox==="sent"?"sent":"received"}/>)}
+            onCancel={inbox==="sent"?()=>cancelOwnSignal(p.id):undefined} onAction={()=>inbox==="sent"?signal(p):void deliver(p.id,"")} type={inbox==="sent"?"sent":"received"}/>)}
         </div>:<Blank icon="letter" title={inbox==="sent"?"아직 보낸 신호가 없어요":"아직 받은 신호가 없어요"}
           body="마음이 닿는 사람에게 먼저 인사해 보세요." button="사람 둘러보기" onClick={goMatches}/>}
         {inbox!=="sent"&&waiting.length>0&&<small className="accept-note">수락하면 신호 1개를 써요 · 남은 {available}개{!!s.paidRemaining&&` (무료 ${s.freeRemaining??0} · 구매 ${s.paidRemaining})`}</small>}
@@ -1059,7 +1081,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="suggestion"&&me&&<QuestionSuggestionForm key={me.id} period={period} onBusyChange={accountBusy} onSaved={()=>{close();setToast("질문을 보냈어요. 고마워요!");}}/>}
     {(modal.kind==="logout"||modal.kind==="withdraw")&&<AccountActionForm action={modal.kind} close={close} onBusyChange={accountBusy}/>}
     {modal.kind==="answers"&&me&&<MyAnswers key={me.id+period} owner={me.id} answered={Boolean(me.body)} revision={historyRevision}
-      onEdit={answer=>editOwnAnswer({...answer,owner:me.id},true)} onWrite={()=>open({kind:"answer"})}/>}
+      onEdit={answer=>editOwnAnswer({...answer,owner:me.id},true)} onDelete={answer=>deleteOwnAnswer({...answer,owner:me.id},true)} onWrite={()=>open({kind:"answer"})}/>}
     {modal.kind==="pastQuestions"&&me&&<PastQuestions key={me.id} owner={me.id} revision={historyRevision} onChoose={question=>answerPastQuestion(question,true)}/>}
     {modal.kind==="questionPicker"&&<AnswerPicker groups={answerGroups} day={answerView.day} slot={answerView.slot}
       onChoose={chooseAnswer} onMore={()=>setPickDaysWant(value=>Math.min(365,value+20))}
@@ -1083,14 +1105,14 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         if(liveRef.current.me?.id!==modal.pastOwner)return false;
         setHistoryRevision(value=>value+1);dismiss();setToast("답변을 남겼어요.");void refresh();return true;
       }}/>}
-    {modal.kind==="historyAnswer"&&modal.editTarget&&<AnswerEditForm
+    {modal.kind==="historyAnswer"&&modal.editTarget&&<><AnswerEditForm
       key={modal.editTarget.owner+"/"+modal.editTarget.day+"/"+modal.editTarget.slot} answer={modal.editTarget}
       onBusyChange={accountBusy} onDirtyChange={dirty=>{historyEditDirty.current=dirty;}}
       onSaved={next=>{
         if(next.me?.id!==modal.editTarget?.owner||liveRef.current.me?.id!==modal.editTarget.owner)return false;
         serverRevision.current++;liveRef.current=next;setLive(next);setNet("");setHistoryRevision(value=>value+1);
         dismiss();setToast("답변을 수정했어요.");return true;
-      }}/>}
+      }}/><button type="button" className="secondary wide" disabled={busy} onClick={()=>deleteOwnAnswer(modal.editTarget!)}>답변 삭제</button></>}
     {modal.kind==="answer"&&theme&&<><span className="modalicon"><I n="pencil"/></span><h2>{answerTitle}</h2><p className="questionbox">{themeText}</p>
       {editingAnswer&&<p className="sub">저장하면 공개 기간이 남아 있는 답변에 수정한 내용이 보여요. 공개 기간은 바뀌지 않아요.</p>}
       <Editor key={period+themeText} initial={modal.originalBody} choices={theme.answers} max={220} label="내 이야기" hint="평소 내 생각이나 행동을 편하게 적어 주세요."
@@ -1102,9 +1124,20 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           if(!next||origin!==navigationId.current)return;
           historyEditDirty.current=false;dismiss();setToast(slotName+(editingAnswer?" 답변을 수정했어요.":" 답변을 저장했어요."));
         }}/>
+      {editingAnswer&&modal.editTarget&&<button type="button" className="secondary wide" disabled={busy} onClick={()=>deleteOwnAnswer(modal.editTarget!)}>답변 삭제</button>}
     </>}
+    {modal.kind==="deleteAnswer"&&modal.editTarget&&<><h2>이 답변을 삭제할까요?</h2><p className="questionbox">{modal.editTarget.question}<br/>{modal.editTarget.body}</p><p className="sub">삭제한 답변은 복구할 수 없어요.</p>
+      <button className="primary wide" disabled={busy} onClick={async()=>{const target=modal.editTarget!,origin=navigationId.current;
+        const next=await act("delete-answer",{expectedPerson:target.owner,day:target.day,slot:target.slot,question:target.question,body:target.body,replacementId:target.replacementId});
+        if(next&&origin===navigationId.current){dismiss();setToast("답변을 삭제했어요.");}
+      }}>답변 삭제하기</button><button className="textbtn" disabled={busy} onClick={close}>취소</button></>}
+    {modal.kind==="cancelSignal"&&modal.peer&&<><h2>보낸 신호를 취소할까요?</h2><p className="sub">사용한 신호는 반환되지 않아요.</p>
+      <button className="primary wide" disabled={busy} onClick={async()=>{const origin=navigationId.current;
+        const next=await act("cancel-signal",{expectedPerson:modal.pastOwner,peer:modal.peer,at:modal.signalAt});
+        if(next&&origin===navigationId.current){dismiss();setInbox("sent");setToast("신호를 취소했어요.");}
+      }}>신호 취소하기</button><button className="textbtn" disabled={busy} onClick={close}>돌아가기</button></>}
     {modal.kind==="signal"&&peer&&!(available===0&&s.purchasingEnabled)&&<><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><h2>{peer.name}님{row?.received || signalsWith(s,peer.id).incoming?"의 신호 수락":"에게 신호 보내기"}</h2><p className="sub">{available?"서로 신호를 보내면 대화를 시작할 수 있어요.":"오늘의 신호를 모두 썼어요. 내일 다시 만나요."}</p><div className="questionbox">{row&&<small>{row.question}</small>}{modal.intro?<><small>{modal.intro.at?"자기소개 · "+modal.intro.at.slice(0,10).replaceAll("-","."):"자기소개"}</small>{modal.intro.body}</>:modal.balance?<><small>{(modal.balance.day??s.day).replaceAll("-",".")} {modal.balance.slot?slotLabel(modal.balance.slot):""} · {modal.balance.question??"모두의 선택"}</small>{modal.balance.body&&<b>{modal.balance.body}</b>}{modal.balance.reason?<p>{modal.balance.reason}</p>:!modal.balance.body?"한 줄 속마음은 남기지 않았어요.":null}</>:modal.match?<><small>{modal.match.assessment?"공개 성향 비교":"최근 활동"}</small>{modal.match.text||"최근에 파장에 활동을 남긴 회원이에요."}</>:peer.body||signalsWith(s,peer.id).incoming?.note}</div><Editor key={signalDraftKey(peer.id,row)} initial={signalDrafts.current.get(signalDraftKey(peer.id,row))} onDraftChange={value=>signalDrafts.current.set(signalDraftKey(peer.id,row),value)} max={120} label="함께 보낼 한마디 (선택)" hint="어떤 부분에 마음이 닿았나요?" submit={(row?.received || signalsWith(s,peer.id).incoming?"신호 수락하기":"신호 보내기")+" · 남은 "+available+"개"} busy={busy||available===0} optional onSave={note=>void deliver(peer.id,note,row,modal.balance,modal.intro,modal.match)}/></>}
-    {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네 보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button></div>}
+    {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네 보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button>{!signalsWith(s,peer.id).match&&signalsWith(s,peer.id).outgoing&&<button className="secondary wide" disabled={busy} onClick={()=>cancelOwnSignal(peer.id)}>신호 취소</button>}</div>}
     {modal.kind==="person"&&peer&&me&&<>
       <PublicProfilePreferences key={me.id+peer.id} viewer={me.id} person={peer.id} avatarId={peer.avatarId} fullBodyPreview>
         <h2>{peer.name}</h2><p className="sub">{introDetails(peer)}</p><PeerAnswers key={peer.id} person={peer.id}/><PeerAssessments key={me.id+peer.id} viewer={me.id} person={peer.id} revision={feedRevision}/>{modal.intro?<div className="questionbox"><small>자기소개</small>{modal.intro.body}</div>:null}{peer.body&&!modal.balance&&!modal.intro&&<div className="questionbox"><small>{row?.question||themeText}</small>{peer.body}</div>}{modal.balance&&<div className="questionbox"><small>{(modal.balance.day??s.day).replaceAll("-",".")} {modal.balance.slot?slotLabel(modal.balance.slot):""} · {modal.balance.question??"모두의 선택"}</small>{modal.balance.body&&<b>{modal.balance.body}</b>}{modal.balance.reason?<p>{modal.balance.reason}</p>:!modal.balance.body?"한 줄 속마음은 남기지 않았어요.":null}</div>}{row&&<AnswerLike answer={row}/>}
