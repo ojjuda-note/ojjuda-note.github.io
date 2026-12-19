@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 941곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-20",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 944곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -59734,32 +59734,210 @@
       "region": "세종",
       "city": "세종시",
       "address": "세종특별자치시 다솜3로 48",
-      "lat": null,
-      "lng": null,
+      "lat": 36.498824694632,
+      "lng": 127.268388383531,
       "summary": "책을 펼친 듯한 건축의 도서관에서 자료와 전시를 만나볼 수 있습니다.",
       "status": "active",
       "indoor": true,
       "category": "unique",
       "reservation": "unknown",
       "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
-      "priceNote": "",
-      "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
+      "priceNote": "일반 이용 무료로 안내돼요.",
+      "accessNote": "어진동 다솜3로 48. 자료실 내부 촬영은 제한돼요.",
       "parkingStatus": "unknown",
       "parkingNote": "",
-      "scheduleNote": "자료실별 시간과 휴관일은 도서관 공식 안내 확인.",
+      "scheduleNote": "인문예술·일반자료실 평일 09:00~21:00, 주말 09:00~18:00. 매월 둘째·넷째 월요일 및 공휴일(일요일 제외, 설·추석 연휴 예외) 휴관. 시설별 운영시간 확인.",
       "sourceUrl": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
       "sourceName": "국립세종도서관",
-      "sourceCheckedAt": "2026-12-18",
+      "sourceCheckedAt": "2026-12-20",
       "website": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
       "photoPageUrl": "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
       "verificationSources": [
-        "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100"
+        "https://nls.go.kr/html/c6/c606.jsp?menuId=O135&upperMenuId=O100",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=c7bb3433-8cf3-4b19-b072-af447157c368",
+        "https://nls.go.kr/html/c1/c101.jsp?menuId=O111&upperMenuId=O100",
+        "https://sejong.nl.go.kr/brd/NttList.do?bbsSe=BBST021&menuId=O152&sel=O150&upperMenuId=O150"
       ],
       "suggestedStayMinutes": 60,
       "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
       "tags": [
         "체험",
         "세종"
+      ],
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=c7bb3433-8cf3-4b19-b072-af447157c368",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-20",
+        "evidenceFields": [
+          "findingAway latitude/longitude",
+          "locationX latitude",
+          "locationY longitude"
+        ],
+        "note": "한국관광공사 공식 지도 길안내에 표시된 시설 대표 위치."
+      },
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            2,
+            4
+          ]
+        }
+      ],
+      "photos": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Sejong_National_Library.jpg/1280px-Sejong_National_Library.jpg",
+          "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Sejong_National_Library.jpg/330px-Sejong_National_Library.jpg",
+          "alt": "국립세종도서관 외관 (2014년 자료사진)",
+          "title": "Sejong National Library.jpg",
+          "credit": "Minseong Kim",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sejong_National_Library.jpg",
+          "sourceName": "Wikimedia Commons",
+          "sourceCheckedAt": "2026-12-20",
+          "takenAt": "2014-11-29"
+        }
+      ]
+    },
+    {
+      "lat": null,
+      "lng": null,
+      "category": "unique",
+      "status": "active",
+      "indoor": true,
+      "reservation": "recommended",
+      "bookingNote": "온라인 사전 예매를 권장해요. 회차별 정원 8명이며 중도 입장은 불가해요.",
+      "priceNote": "성인 일반 평일 33,000원, 주말·공휴일 38,000원. 청소년 및 할인은 공식 예매 안내 확인.",
+      "accessNote": "한강진역 6호선과 블루스퀘어가 연결돼 있어요. 공식 수치 좌표는 미확인.",
+      "parkingStatus": "limited",
+      "parkingNote": "블루스퀘어 주차장이 혼잡해 입차가 제한될 수 있어요. 대중교통 권장.",
+      "sourceCheckedAt": "2026-12-20",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성용 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "id": "date-dialogue-in-the-dark-seoul-yongsan",
+      "name": "어둠속의대화 서울",
+      "region": "서울",
+      "city": "용산구",
+      "address": "서울특별시 용산구 이태원로 294 블루스퀘어 3층 다이얼로그뮤지엄",
+      "summary": "빛이 없는 공간에서 다른 감각으로 주변을 탐색하고 함께 소통하는 상설 체험 전시예요.",
+      "tags": [
+        "실내체험",
+        "감각체험",
+        "전시"
+      ],
+      "scheduleNote": "수~일 10:00~19:00 입장 기준, 월·화 정기 휴관. 평일 체험 80분, 주말·공휴일 120분.",
+      "parkingSourceUrl": "https://www.dialogueinthedark.co.kr/2014/bukchon/location.nhn",
+      "parkingSourceCheckedAt": "2026-12-20",
+      "sourceUrl": "https://www.dialogueinthedark.co.kr/2014/aboutus/reservation.nhn",
+      "sourceName": "어둠속의대화 공식 운영자",
+      "website": "https://dialogueinthedark.co.kr/2014/bukchon/plan.nhn",
+      "verificationSources": [
+        "https://www.dialogueinthedark.co.kr/2014/aboutus/reservation.nhn",
+        "https://www.dialogueinthedark.co.kr/2014/bukchon/location.nhn",
+        "https://dialogueinthedark.co.kr/2014/bukchon/plan.nhn",
+        "https://dialogueinthedark.co.kr/2014/bukchon/reservation.nhn"
+      ],
+      "photoPageUrl": "https://dialogueinthedark.co.kr/2014/bukchon/plan.nhn"
+    },
+    {
+      "lat": null,
+      "lng": null,
+      "category": "unique",
+      "status": "active",
+      "indoor": true,
+      "reservation": "walk-in",
+      "bookingNote": "일반 자료 열람은 누구나 가능해요. 디지털 좌석 예약은 정회원 대상이에요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표를 확인하지 못해 지도 거리 계산에서는 제외해요.",
+      "parkingStatus": "available",
+      "parkingNote": "주차장 09:00~21:00, 1시간 이내 무료. 이후 요금과 할인은 공식 안내 확인.",
+      "sourceCheckedAt": "2026-12-20",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성용 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "id": "date-ulsan-library",
+      "name": "울산도서관",
+      "region": "울산",
+      "city": "남구",
+      "address": "울산광역시 남구 꽃대나리로 140 (여천동)",
+      "summary": "일반자료실에서 책을 골라 읽고, 디지털 자료실의 영상·음악 공간도 이용할 수 있는 도서관이에요.",
+      "tags": [
+        "도서관",
+        "실내문화"
+      ],
+      "scheduleNote": "종합자료실 화~금 09:00~21:00, 토·일 09:00~18:00. 매주 월요일·법정공휴일 및 별도 공지일 휴관. 시설별 시간은 달라요.",
+      "parkingSourceUrl": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005010000000000",
+      "parkingSourceCheckedAt": "2026-12-20",
+      "sourceUrl": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005004000000000",
+      "sourceName": "울산도서관 공식",
+      "website": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005004000000000",
+      "verificationSources": [
+        "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005004000000000",
+        "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005010000000000",
+        "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001002007001000000"
+      ],
+      "photoPageUrl": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005004000000000",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "lat": null,
+      "lng": null,
+      "category": "unique",
+      "status": "active",
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "일반 이용과 별도 체험의 예약 조건은 공식 안내에서 확인해 주세요.",
+      "priceNote": "",
+      "accessNote": "공식 수치 좌표를 확인하지 못해 지도 거리 계산에서는 제외해요.",
+      "parkingStatus": "available",
+      "parkingNote": "도서관 공식 주차장 안내가 있어요. 요금·당일 이용조건 확인.",
+      "sourceCheckedAt": "2026-12-20",
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성용 예상 체류시간이며 실제 이용시간과 다를 수 있어요.",
+      "id": "date-ulsan-jonggatjip-library",
+      "name": "울산종갓집도서관",
+      "region": "울산",
+      "city": "중구",
+      "address": "울산광역시 중구 종가3길 29 (유곡동)",
+      "summary": "일반자료실과 열린마루를 함께 둘러보며 책을 읽을 수 있는 중구 공공도서관이에요.",
+      "tags": [
+        "도서관",
+        "실내문화"
+      ],
+      "scheduleNote": "일반자료실·재미·열린마루 화~금 09:00~22:00, 토·일 09:00~18:00. 월요일·법정공휴일 및 별도 공지일 휴관.",
+      "parkingSourceUrl": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+      "parkingSourceCheckedAt": "2026-12-20",
+      "sourceUrl": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+      "sourceName": "울산중구도서관 공식",
+      "website": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+      "verificationSources": [
+        "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+        "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001002001000000000"
+      ],
+      "photoPageUrl": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+      "closedWeekdays": [
+        {
+          "day": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
       ]
     }
   ]
