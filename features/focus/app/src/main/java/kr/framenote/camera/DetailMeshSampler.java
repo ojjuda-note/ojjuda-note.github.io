@@ -163,10 +163,149 @@ final class DetailMeshSampler {
     }
 
     static void draw(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip){
+        drawPatch(src,dst,columns,rows,vertices,clip,0,0);
+    }
+
+    // A pair matte can span almost the whole photo even when only a short
+    // band of both torsos moves. Copy the incident cells of every displaced
+    // vertex, plus the two-pixel halo used by the cubic sampler.
+    static Rect activeSource(int w,int h,int columns,int rows,float[] vertices){
+        int left=columns,right=0,top=rows,bottom=0,at=0;
+        float dx=w/(float)columns,dy=h/(float)rows;
+        for(int y=0;y<=rows;y++)for(int x=0;x<=columns;x++,at+=2){
+            if(vertices[at]==x*dx&&vertices[at+1]==y*dy)continue;
+            left=Math.min(left,x-1);right=Math.max(right,x+1);
+            top=Math.min(top,y-1);bottom=Math.max(bottom,y+1);
+        }
+        if(right<=left||bottom<=top)return new Rect();
+        return new Rect(Math.max(0,(int)Math.floor(left*dx)-2),Math.max(0,(int)Math.floor(top*dy)-2),
+                Math.min(w,(int)Math.ceil(right*dx)+2),Math.min(h,(int)Math.ceil(bottom*dy)+2));
+    }
+
+    static void drawPair(Bitmap out,int columns,int rows,float[] vertices,Rect area){
+        Rect local=new Rect(0,0,area.width(),area.height());
+        Rect src=activeSource(local.width(),local.height(),columns,rows,vertices);
+        if(src.isEmpty())return;
+        Bitmap patch=Bitmap.createBitmap(out,area.left+src.left,area.top+src.top,src.width(),src.height());
+        if(patch==out)patch=out.copy(Bitmap.Config.ARGB_8888,false);
+        try{
+            // Keep the full mesh coordinates, including fractional cell steps.
+            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null);
+        }finally{patch.recycle();}
+    }
+
+    // Replay narrow vertical bands with the save mesh. Each output belongs
+    // to the band containing its first tap. Include its second tap and enough
+    // source for an entire incident cell, cubic interpolation and denoising.
+    static final class PairBands {
+        private final Rect area;
+        private final int cols,rows;
+        private static final int MAX_PIXELS=512*512;
+        private final Rect[] bands=new Rect[12],crops=new Rect[bands.length];
+        private final boolean complete;
+        private final float[] vertices;
+
+        PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int margin){
+            this.area=area;this.cols=cols;this.rows=rows;this.vertices=vertices;
+            complete=plan(active,margin);
+        }
+
+        // Bound each column by the rows incident to moved vertices. The margin
+        // covers displacement, both sampling taps, cubic input and denoising.
+        private boolean plan(Rect active,int margin){
+            float dx=area.width()/(float)cols,dy=area.height()/(float)rows;
+            Rect[] columns=new Rect[cols];
+            for(int i=0;i<=cols;i++){
+                int top=rows,bottom=0;
+                for(int j=0;j<=rows;j++){
+                    int at=2*(j*(cols+1)+i);
+                    if(vertices[at]==i*dx&&vertices[at+1]==j*dy)continue;
+                    top=Math.min(top,j-1);
+                    bottom=Math.max(bottom,j+1);
+                }
+                if(top>=bottom)continue;
+                for(int c=Math.max(0,i-1);c<=Math.min(cols-1,i);c++){
+                    if(columns[c]==null)columns[c]=new Rect();
+                    columns[c].union(area.left+(int)Math.floor(c*dx)-margin,
+                            area.top+(int)Math.floor(top*dy)-margin,
+                            area.left+(int)Math.ceil((c+1)*dx)+margin,
+                            area.top+(int)Math.ceil(bottom*dy)+margin);
+                }
+            }
+            if(pack(columns,active,8,active.height()/3))return true;
+            // A narrow movement beside each torso can waste much of a decode
+            // on a fixed gap. Retry before reading any pixels. Allow more small
+            // crops, but no more than nine tiles worth of input in total.
+            java.util.Arrays.fill(bands,null);
+            java.util.Arrays.fill(crops,null);
+            return pack(columns,active,bands.length,active.height()/12);
+        }
+
+        private boolean pack(Rect[] columns,Rect active,int limit,int gap){
+            int count=0,start=active.left;
+            long remaining=9L*MAX_PIXELS;
+            while(true){
+                Rect crop=new Rect(),candidate=new Rect();
+                int end=active.right;
+                for(Rect column:columns){
+                    if(column==null||column.right<=start)continue;
+                    candidate.set(crop);
+                    candidate.union(column);
+                    if(!candidate.intersect(active))return false;
+                    if((long)candidate.width()*candidate.height()>MAX_PIXELS
+                            ||!crop.isEmpty()&&column.left-crop.right>gap){
+                        end=column.left;
+                        break;
+                    }
+                    crop.set(candidate);
+                }
+                if(crop.isEmpty())return end==active.right&&count>0;
+                remaining-=(long)crop.width()*crop.height();
+                if(count==limit||end<=start||remaining<0)return false;
+                // A cell touching the cut must be rendered in both tiles,
+                // but transfer each output sample only once, by its first tap.
+                bands[count]=new Rect(Math.max(start,crop.left),crop.top,Math.min(end,crop.right),crop.bottom);
+                crops[count++]=crop;
+                if(end==active.right)return true;
+                start=end;
+            }
+        }
+
+        boolean fits(){return complete;}
+        Rect band(int index){return index<bands.length?bands[index]:null;}
+        Rect crop(int index){return crops[index];}
+
+        void draw(Bitmap tile,Rect crop,Rect band){
+            Rect src=new Rect(crop);
+            if(!src.intersect(area))return;
+            Bitmap input=Bitmap.createBitmap(tile,src.left-crop.left,src.top-crop.top,src.width(),src.height());
+            if(input==tile)input=tile.copy(Bitmap.Config.ARGB_8888,false);
+            try{
+                src.offset(-area.left,-area.top);
+                Rect taps=new Rect(band);
+                taps.right++;
+                taps.offset(-area.left,-area.top);
+                drawPatch(input,tile,cols,rows,vertices,new Rect(0,0,area.width(),area.height()),
+                        area.left-crop.left,area.top-crop.top,src,taps);
+            }finally{input.recycle();}
+        }
+    }
+
+    // Vertices and clip are local to the source crop. Offset only the destination
+    // reads and writes so pinned cells never pass through a texture filter.
+    static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+                          int offsetX,int offsetY){
+        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null,null);
+    }
+
+    private static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+                                  int offsetX,int offsetY,Rect source,Rect band){
         if(clip.isEmpty())return;
-        int w=src.getWidth(),h=src.getHeight(),stride=2*(columns+1);
+        int w=source==null?src.getWidth():clip.width();
+        int h=source==null?src.getHeight():clip.height();
+        int stride=2*(columns+1);
         float stepX=w/(float)columns,stepY=h/(float)rows;
-        Patch patch=new Patch();
+        Patch patch=new Patch(source==null?0:source.left,source==null?0:source.top);
         for(int row=0;row<rows;row++){
             float sy=row*stepY,ey=(row+1)*stepY;
             for(int col=0;col<columns;col++){
@@ -180,10 +319,13 @@ final class DetailMeshSampler {
                 int top=Math.max(clip.top,(int)Math.floor(Math.min(Math.min(y0,y1),Math.min(y2,y3))));
                 int bottom=Math.min(clip.bottom,(int)Math.ceil(Math.max(Math.max(y0,y1),Math.max(y2,y3))));
                 if(left>=right||top>=bottom)continue;
-                patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom);
+                // Skip whole cells only. Clipping a triangle would change the
+                // starting point of its incremental floating-point sampler.
+                if(band!=null&&(right<=band.left||left>=band.right))continue;
+                patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom,offsetX,offsetY);
                 patch.triangle(x0,y0,x1,y1,x2,y2,sx,sy,ex,sy,ex,ey);
                 patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey);
-                dst.setPixels(patch.output,0,patch.dw,left,top,patch.dw,patch.dh);
+                dst.setPixels(patch.output,0,patch.dw,left+offsetX,top+offsetY,patch.dw,patch.dh);
             }
         }
     }
@@ -191,14 +333,16 @@ final class DetailMeshSampler {
     private static final class Patch {
         private int[] color=new int[0],luma=new int[0],output=new int[0];
         private int sw,sh,sl,st,dw,dh,dl,dt;
+        private final int originX,originY;
+        Patch(int x,int y){originX=x;originY=y;}
 
-        void load(Bitmap src,Bitmap dst,float sx,float sy,float ex,float ey,int left,int top,int right,int bottom){
+        void load(Bitmap src,Bitmap dst,float sx,float sy,float ex,float ey,int left,int top,int right,int bottom,int offsetX,int offsetY){
             sl=Math.max(0,(int)Math.floor(sx)-2);st=Math.max(0,(int)Math.floor(sy)-2);
-            sw=Math.min(src.getWidth(),(int)Math.ceil(ex)+2)-sl;
-            sh=Math.min(src.getHeight(),(int)Math.ceil(ey)+2)-st;
+            sw=Math.min(originX+src.getWidth(),(int)Math.ceil(ex)+2)-sl;
+            sh=Math.min(originY+src.getHeight(),(int)Math.ceil(ey)+2)-st;
             int count=sw*sh;
             if(color.length<count){color=new int[count];luma=new int[count];}
-            src.getPixels(color,0,sw,sl,st,sw,sh);
+            src.getPixels(color,0,sw,sl-originX,st-originY,sw,sh);
             for(int i=0;i<count;i++){
                 int c=color[i];
                 luma[i]=(54*(c>>>16&255)+183*(c>>>8&255)+19*(c&255)+128)>>8;
@@ -206,7 +350,7 @@ final class DetailMeshSampler {
             dl=left;dt=top;dw=right-left;dh=bottom-top;
             if(output.length<dw*dh)output=new int[dw*dh];
             // Two deformed cells may have overlapping bounding boxes. Preserve other cells' results.
-            dst.getPixels(output,0,dw,dl,dt,dw,dh);
+            dst.getPixels(output,0,dw,dl+offsetX,dt+offsetY,dw,dh);
         }
 
         void triangle(float x0,float y0,float x1,float y1,float x2,float y2,

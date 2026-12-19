@@ -177,7 +177,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     final BurstAlbum.Run burstAlbumRun=new BurstAlbum.Run();
     private TextView burstBadge;
     String reviewedBurst;
-    static class Shot{PersonalRetouch personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
+    static class Shot{int previewPeople;PersonalRetouch personalRetouch;String captureId,saveNote;Uri sourceUri;EditDraft editDraft;boolean chooseEdits;String burstScene;RectF[] burstEyes;float burstShake;long takenAt;ReferenceLook reference;SceneFilter filter;int style,id,epoch;long sequence,startedAt;float pitch;boolean front,automatic,collapsed,preserveDark;Guide.Light light;boolean blur,selfieFace,mirror,proportions;RectF reviewFace;Portrait[] fills;}
     int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
     GradientDrawable shape(int fill,int border,int r){GradientDrawable g=new GradientDrawable();g.setColor(fill);g.setCornerRadius(dp(r));if(border!=0)g.setStroke(dp(1),border);return g;}
     TextView label(String t,int size,int color,boolean bold){
@@ -1711,9 +1711,12 @@ if(flipKey!=null){
             RectF f=frame.target;
             s.reviewFace=lens.front&&!s.mirror?new RectF(1-f.right,f.top,1-f.left,f.bottom):new RectF(f);
         }
-        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&!Selfie.groupPose(locked)
+        boolean stablePair=frame!=null&&frame.group!=null&&frame.group.stable
+                &&frame.group.faces.size()==2&&Selfie.groupPose(s.id);
+        boolean singleCandidate=!Selfie.groupPose(locked)
                 &&(frame==null||frame.group==null&&(frame.p.person||frame.referencePeople==1||frame.portraitMode>=0
                         ||!frame.scenic&&frame.target==null&&frame.food==null));
+        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&(stablePair||singleCandidate);
         boolean treePortrait=s.id==Holiday.MODE&&frame!=null&&frame.p.person&&!frame.p.full
                 &&frame.group==null&&now-frame.frameTime<900;
         boolean busyPortrait=frame!=null&&frame.p.person&&frame.light.busyBackdrop
@@ -1722,6 +1725,8 @@ if(flipKey!=null){
         if(filterCapture()){s.id=-1;s.reference=null;}
         boolean fresh=frame!=null&&now-Math.min(frame.subjectAt,frame.frameTime)<=1500&&Math.abs(frame.frameZoom-lens.zoom)<.05f;
         int people=fresh?(frame.group!=null?frame.group.faces.size():frame.target!=null||frame.p.person?1:0):0;
+        // A bright or occluded face may have no fill. Keep the fresh group count separately.
+        s.previewPeople=people;
         float movement=fresh?subjectMovement.speed(now):0;
         boolean requireNightMerge=automatic&&frame!=null&&lens.waitingForRoomLight(frame);
         boolean submitted=automatic&&fireworks?lens.shootAutomaticFireworks(people,movement,captureShake())
@@ -1784,9 +1789,9 @@ if(flipKey!=null){
                 recordLatest(s,original,null,jpegAt);
             }
             if((s.blur||s.proportions)&&mask==null)try{mask=new Vision.Mask(this);}
-            catch(RuntimeException|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait effect unavailable",e);}
+            catch(RuntimeException|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait effect unavailable",e);}
             if(s.proportions&&mask!=null&&stillVision==null)try{stillVision=new Vision(this);}
-            catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
+            catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait analysis unavailable",e);}
             EditDraft draft=null;
             if(s.chooseEdits)try{draft=EditDraft.create(this,captureId);}
             catch(java.io.IOException failure){android.util.Log.w("OjjudaFocus","Optional edit workspace unavailable",failure);}
@@ -1847,7 +1852,7 @@ if(flipKey!=null){
     }
     private Photo.Saved finishShot(Photo.CameraJpeg capture,Shot s,EditDraft draft)throws Exception{
         return Photo.finishCapture(this,capture,s.style,s.light,s.id,mask,s.blur,s.selfieFace,s.fills,
-                s.proportions?stillVision:null,s.reference,s.filter,draft,s.personalRetouch);
+                s.proportions?stillVision:null,s.reference,s.filter,draft,s.personalRetouch,s.previewPeople);
     }
     static void recoveredPhoto(Context app,Uri saved,long takenAt,String id,boolean corrected){
         String name=new android.content.ComponentName(app,MainActivity.class).getShortClassName();

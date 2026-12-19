@@ -224,11 +224,11 @@ final class Photo {
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
                                ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft)throws Exception{
         return finishCapture(context,capture,style,light,id,v,blur,selfieFace,fills,stillVision,reference,sceneFilter,draft,
-                PersonalRetouch.snapshot(CommunityLearning.preferences(context)));
+                PersonalRetouch.snapshot(CommunityLearning.preferences(context)),0);
     }
     static Saved finishCapture(Context context,CameraJpeg capture,int style,Guide.Light light,int id,Vision.Mask v,
                                boolean blur,boolean selfieFace,Portrait[] fills,Vision stillVision,
-                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch)throws Exception{
+                               ReferenceLook reference,SceneFilter sceneFilter,EditDraft draft,PersonalRetouch personalRetouch,int previewPeople)throws Exception{
         Guide.Light framingLight=light;
         CameraFilter chosen=CameraFilter.fromKey(style);
         if(chosen!=null){
@@ -244,11 +244,12 @@ final class Photo {
         while(Math.max(width,height)/(previewSample*2)>=REVIEW_EDGE)previewSample*=2;
         Bitmap small=decode(jpeg,previewSample,false);
         JpegSource source=capture.source;
-        boolean protectSource=source.auxiliaryImage || (android.os.Build.VERSION.SDK_INT>=34&&small.hasGainmap())
+        boolean linkedPixels=source.auxiliaryImage || (android.os.Build.VERSION.SDK_INT>=34&&small.hasGainmap());
+        boolean protectSource=linkedPixels
                 || (bounds.outColorSpace!=null&&bounds.outColorSpace.isWideGamut()) || editSampleSize(width,height)>1;
         float noise=style==0&&!protectSource?ShadowChroma.measureCapture(capture,previewSample==1?small:null):0;
         Bitmap original;
-        try{original=reviewBitmap(small,deg,reflect);}finally{small.recycle();}
+        try{original=reviewBitmap(small,deg,reflect,width,height);}finally{small.recycle();}
         boolean orient=capture.rewrite;
         int originalDirection=capture.direction;
         int[] samples=ReferenceLook.sample(original);
@@ -271,7 +272,7 @@ final class Photo {
             try{
                 int finishStyle=capture.recipe!=null?capture.recipe.faceStyle:CommunityLearning.preferences(context).getInt("faceFinishStyle",NaturalFaceFinish.AUTO);
                 boolean portraitExpected=selfieFace||fills!=null&&fills.length>0||id>=0&&id<=GroupSelfie.MODE;
-                NaturalFaceFinish.Plan found=NaturalFaceFinish.detect(original,finishStyle,portraitExpected);
+                NaturalFaceFinish.Plan found=NaturalFaceFinish.detect(original,finishStyle,portraitExpected,previewPeople);
                 if(found.hasFaces())facePlan=found;
             }catch(RuntimeException|OutOfMemoryError unavailable){android.util.Log.w("OjjudaFocus","Still face analysis unavailable",unavailable);}
         }
@@ -292,10 +293,11 @@ final class Photo {
         if(!tone){filter=null;curve=null;}
         boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
         SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
-        // With no recent preview (including a returned stock-camera JPEG), use
-        // landmarks measured in this still to decide whether a local lift is needed.
-        if(style==0&&id!=14&&facePlan!=null&&(fills==null||fills.length==0))
-            fills=Portrait.stillFills(facePlan,original);
+        CaptureSubjects subjects=captureSubjects(Selfie.groupPose(id),previewPeople,facePlan,fills);
+        boolean rotated=deg==90||deg==270;
+        geometry=safeFraming(geometry,facePlan,subjects,rotated?height:width,rotated?width:height);
+        if(style==0&&id!=14&&naturalFace)
+            fills=captureFills(facePlan,original,fills,subjects);
         float[] gains=null;
         boolean faceLift=false;
         if(style==0&&fills!=null&&fills.length>0){
@@ -306,13 +308,16 @@ final class Photo {
                 if(measured>=.055f){gains[i]=measured;faceLift=true;}
             }
         }
-        int[] learnedValues=null;
-        if(style==0&&!Food.mode(id))learnedValues=capture.recipe!=null?capture.recipe.learned(samples):
-                ApprovedDetailModel.cached(CommunityLearning.preferences(context),System.currentTimeMillis(),samples);
-        if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
-            learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
-        learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
-        ApprovedDetailModel learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,stillVision);
+        ApprovedDetailModel learned=null;
+        if(!subjects.multiple()){
+            int[] learnedValues=null;
+            if(style==0&&!Food.mode(id))learnedValues=capture.recipe!=null?capture.recipe.learned(samples):
+                    ApprovedDetailModel.cached(CommunityLearning.preferences(context),System.currentTimeMillis(),samples);
+            if(style==0 && naturalFace && id!=14 && !Food.mode(id) && sceneFilter!=SceneFilter.NIGHT)
+                learnedValues=PortraitLightBalance.apply(original,facePlan,samples,learnedValues);
+            learnedValues=PersonalRetouch.forScene(learnedValues,personalRetouch,style,id,samples);
+            learned=ApprovedDetailModel.forPhoto(learnedValues,facePlan,original,stillVision);
+        }
         // A colour-only edit can keep the camera's EXIF and JPEG dimensions in its original coordinates.
         boolean nativeNoise=noise>0&&geometry==null&&!(blur&&v!=null)
                 &&(stillVision==null||v==null||Food.mode(id));
@@ -326,40 +331,42 @@ final class Photo {
             boolean measuredPortrait=naturalFace&&fills!=null&&fills.length>0;
             boolean fits=editSampleSize(width,height)==1 || (chosen!=null||facePlan!=null||measuredPortrait||learned!=null) && pixels<=50_000_000L
                     && available>pixels*6L+(long)jpeg.length*3+32L*1024*1024;
-            if(fits&&(tone||faceLift||facePlan!=null||learned!=null||nativeNoise)){
-                try{
-                    edited=NativePhoto.edit(jpeg,source,bounds.outColorSpace,deg,reflect,
-                            filter==null?null:matrix(filter),curve,fills,gains,orient,originalDirection,null,facePlan,learned,noise);
-                }catch(RuntimeException|OutOfMemoryError failure){
-                    android.util.Log.w("OjjudaFocus","Native color edit unavailable",failure);
+            Proportions pair=null;
+            if(fits&&style==0&&stillVision!=null&&v!=null&&!Food.mode(id)&&geometry==null&&!blur){
+                RectF[] boxes=nativePairSource(facePlan,subjects,bounds.outColorSpace,linkedPixels,
+                        pixels,jpeg.length,available);
+                if(boxes!=null)try{
+                    Proportions candidate=stillVision.portraitProportionPlan(original,v,true,boxes,false,subjects);
+                    if(candidate!=null&&candidate.isPair())pair=candidate;
+                }catch(Exception|LinkageError|OutOfMemoryError unavailable){
+                    android.util.Log.w("OjjudaFocus","Native pair detection unavailable",unavailable);
                 }
+            }
+            if(fits&&(tone||faceLift||facePlan!=null||learned!=null||nativeNoise)){
+                edited=editCapture(jpeg,source,bounds.outColorSpace,deg,reflect,filter,curve,fills,gains,
+                        orient,originalDirection,facePlan,learned,noise,pair);
             }
             if(edited!=null){
                 Bitmap thumb=thumbnail(edited.review);
-                Saved result=new Saved(draft==null?capture.publishCorrected(context,null,edited.jpeg):draft.write(null,edited.jpeg,jpeg,orient,originalDirection),thumb,edited.review,shutter,false,original);
+                Saved result=new Saved(draft==null?capture.publishCorrected(context,null,edited.jpeg):draft.write(null,edited.jpeg,jpeg,orient,originalDirection),thumb,edited.review,shutter,edited.pairChange,original);
                 if(draft!=null&&capture.galleryUri!=null)result=capture.commitDraft(context,draft,result);
-                if(edited.faceChange)return remember(context,result,jpeg,originalDirection,orient,null,null,null,null,null,0);
-                return remember(context,result,jpeg,originalDirection,orient,filter,curve,fills,gains,null,edited.noiseChanged?noise:0);
+                ReviewGeometry shape=edited.pairChange?new ReviewGeometry(null,pair,null):null;
+                if(edited.faceChange){
+                    shape=pairReview(facePlan,shape,subjects,bounds.outColorSpace,linkedPixels,learned,1);
+                    if(shape==null)return remember(context,result,jpeg,originalDirection,orient,null,null,null,null,null,0);
+                }
+                return remember(context,result,jpeg,originalDirection,orient,filter,curve,fills,gains,
+                        shape,edited.noiseChanged?noise:0);
             }
             if(protectSource&&(chosen==null||chosen==CameraFilter.ORIGINAL)){
                 if(tone||faceLift)capture.fallback="원본 화질을 유지하려고 보정본을 저장하지 못했어요";
-                byte[] encoded=capture.displayBytes();
-                if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
-                // A malformed metadata directory cannot safely express the requested transform.
-                // Keep the full camera file and show the same orientation the gallery will use.
-                Bitmap rawPreview=decode(jpeg,previewSample,false);
-                try{
-                    Bitmap savedOrientation=reviewBitmap(rawPreview,rotationDegrees(capture.orientation),isReflected(capture.orientation));
-                    original.recycle();
-                    return saveOriginal(context,draft,capture,jpeg,savedOrientation);
-                }finally{rawPreview.recycle();}
+                return saveOriginal(context,draft,capture,original);
             }
         }
         boolean localEdits=noise>0||learned!=null||facePlan!=null||blur&&v!=null||faceLift||stillVision!=null&&v!=null&&!Food.mode(id);
         boolean mayKeep=!tone&&geometry==null;
         if(mayKeep&&!localEdits){
-            byte[] encoded=capture.displayBytes();
-            if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+            return saveOriginal(context,draft,capture,original);
         }
         int initialSample=editSampleSize(width,height);
         for(int sample=initialSample;;sample*=2){
@@ -367,12 +374,11 @@ final class Photo {
                 if(sample>1 && draft!=null && chosen!=null && chosen!=CameraFilter.ORIGINAL)
                     draft.rememberFilter(chosen);
                 return render(context,draft,capture,sample,id,v,blur,fills,gains,stillVision,
-                        filter,curve,geometry,mayKeep,original,facePlan,learned,noise);
+                        filter,curve,geometry,mayKeep,original,facePlan,learned,subjects,noise);
             }catch(OutOfMemoryError allocation){
                 if(style==0){
                     capture.fallback="메모리가 부족해 원본만 저장했어요";
-                    byte[] encoded=capture.displayBytes();
-                    if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+                    return saveOriginal(context,draft,capture,original);
                 }
                 if(Math.max(width,height)/sample<=1280)throw allocation;
                 android.util.Log.w("OjjudaFocus","Retrying photo edit at smaller size");
@@ -396,10 +402,23 @@ final class Photo {
         return result;
     }
 
-    private static Saved saveOriginal(Context context,EditDraft draft,CameraJpeg capture,byte[] jpeg,Bitmap original)throws Exception{
+    static Saved saveOriginal(Context context,EditDraft draft,CameraJpeg capture,Bitmap original)throws Exception{
+        byte[] jpeg=capture.displayBytes();
+        boolean raw=jpeg==null;
+        if(raw)jpeg=capture.bytes;
         Uri uri=capture.galleryUri;
         if(draft!=null){Uri working=draft.write(null,jpeg,null,false,1);if(uri==null)uri=working;}
         else if(uri==null)uri=publish(context,null,jpeg,"");
+        if(raw){
+            // The gallery sees only the sensor EXIF when a rewrite fails. Undo the
+            // additional selfie flip and/or missing-tag rotation on the small review.
+            // A reflected quarter turn is its own inverse. Never decode the JPEG again.
+            boolean flip=capture.reflect!=isReflected(capture.orientation);
+            int extra=capture.degrees-rotationDegrees(capture.orientation);
+            Bitmap stored=reviewBitmap(original,flip?extra:(360-extra)%360,flip);
+            original.recycle();
+            original=stored;
+        }
         return new Saved(uri,thumbnail(original),original,capture.shutter,false);
     }
 
@@ -493,10 +512,25 @@ final class Photo {
         });
     }
     static Bitmap reviewBitmap(Bitmap image,int degrees,boolean reflect){
+        return reviewBitmap(image,degrees,reflect,image.getWidth(),image.getHeight());
+    }
+
+    // A sampled JPEG rounds each axis separately. Use the header for the
+    // destination grid shared by shutter, cache and export, and the decoded
+    // dimensions only for reading the source pixels.
+    static Bitmap reviewBitmap(Bitmap image,int degrees,boolean reflect,int rawWidth,int rawHeight){
         boolean swap=degrees==90||degrees==270;
         int w=swap?image.getHeight():image.getWidth(),h=swap?image.getWidth():image.getHeight();
-        float ratio=Math.min(1f,REVIEW_EDGE/(float)Math.max(w,h));
-        Bitmap result=Bitmap.createBitmap(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),Bitmap.Config.ARGB_8888);
+        float ratio=Math.min(1f,REVIEW_EDGE/(float)Math.max(rawWidth,rawHeight));
+        int cols=Math.max(1,Math.round((swap?rawHeight:rawWidth)*ratio));
+        int rows=Math.max(1,Math.round((swap?rawWidth:rawHeight)*ratio));
+        Bitmap result=Bitmap.createBitmap(cols,rows,Bitmap.Config.ARGB_8888);
+        if(cols<=w&&rows<=h&&(cols<w||rows<h)&&!image.hasAlpha()&&image.getConfig()==Bitmap.Config.ARGB_8888
+                &&ColorSpace.get(ColorSpace.Named.SRGB).equals(image.getColorSpace())
+                &&(android.os.Build.VERSION.SDK_INT<34||!image.hasGainmap())){
+            sampleReview(image,result,degrees,reflect,swap);
+            return result;
+        }
         Canvas canvas=new Canvas(result);
         canvas.scale(result.getWidth()/(float)w,result.getHeight()/(float)h);
         if(reflect)canvas.scale(-1,1,w*.5f,h*.5f);
@@ -504,12 +538,168 @@ final class Photo {
         return result;
     }
 
+    // A rotated Canvas can round filter taps differently from an upright one.
+    // Index in display order and round only once, even when axes are exchanged.
+    static final class ReviewAxis {
+        final int[] first,second,weight;
+        ReviewAxis(int size,int count,boolean reverse){
+            first=new int[count];second=new int[count];weight=new int[count];
+            for(int i=0;i<count;i++){
+                long fixed=((2L*i+1)*size*128+count/2)/count-128;
+                int lo=(int)(fixed>>8),hi=Math.min(size-1,lo+1);
+                first[i]=reverse?size-1-lo:lo;
+                second[i]=reverse?size-1-hi:hi;
+                weight[i]=(int)fixed&255;
+            }
+        }
+    }
+
+    private static long redBlue(int rgb){
+        return ((long)(rgb&0xff0000)<<8)|(rgb&255);
+    }
+
+    static int reviewPixel(int a,int b,int c,int d,int u,int v){
+        int tl=(256-u)*(256-v),tr=u*(256-v),bl=(256-u)*v,br=u*v;
+        // Each sum fits in 24 bits. Keep red and blue in independent
+        // lanes until the final rounding to avoid a second interpolation.
+        long rb=redBlue(a)*tl+redBlue(b)*tr+redBlue(c)*bl+redBlue(d)*br+0x8000008000L;
+        int green=(a&0xff00)*tl+(b&0xff00)*tr+(c&0xff00)*bl+(d&0xff00)*br;
+        return 0xff000000|((int)(rb>>>24)&0xff0000)
+                |(((green+0x800000)>>>16)&0xff00)|((int)(rb>>>16)&255);
+    }
+
+    private static void sampleReview(Bitmap image,Bitmap result,int degrees,boolean reflect,boolean swap){
+        int width=image.getWidth(),height=image.getHeight();
+        int cols=swap?result.getHeight():result.getWidth(),rows=swap?result.getWidth():result.getHeight();
+        ReviewAxis x=new ReviewAxis(width,cols,swap?degrees==270:(degrees==180)^reflect);
+        ReviewAxis y=new ReviewAxis(height,rows,swap?(degrees==90)^reflect:degrees==180);
+        // Group transposed columns to avoid a strided bitmap write per pixel.
+        int stride=swap?Math.min(16,rows):1;
+        int[] top=new int[width],bottom=new int[width],line=new int[cols*stride];
+        for(int j=0;j<rows;j++){
+            if(j>0&&y.first[j]==y.second[j-1]){
+                int[] reuse=top;top=bottom;bottom=reuse;
+            }else image.getPixels(top,0,width,0,y.first[j],width,1);
+            image.getPixels(bottom,0,width,0,y.second[j],width,1);
+            int v=y.weight[j],offset=j%stride;
+            for(int i=0;i<cols;i++){
+                int l=x.first[i],r=x.second[i],u=x.weight[i];
+                int a=top[l],b=top[r],c=bottom[l],d=bottom[r];
+                line[offset+i*stride]=reviewPixel(a,b,c,d,u,v);
+            }
+            if(!swap)result.setPixels(line,0,cols,0,j,cols,1);
+            else if(offset+1==stride||j+1==rows)result.setPixels(line,0,stride,j-offset,0,offset+1,cols);
+        }
+    }
+
+    // DetailedRetouch has a single target. A missed face on a later pass must not
+    // promote the first face of a group to that target, even if no warp was applied.
+    static CaptureSubjects captureSubjects(boolean groupMode,int previewPeople,NaturalFaceFinish.Plan plan,Portrait[] fills){
+        CaptureSubjects subjects=new CaptureSubjects(groupMode,plan==null?0:plan.faces.size(),fills==null?0:fills.length);
+        subjects.observe(previewPeople);
+        return subjects;
+    }
+
+    static final class CaptureSubjects {
+        private int count;
+
+        CaptureSubjects(boolean groupMode,int faces,int fills){
+            count=Math.max(groupMode?2:0,Math.max(faces,fills));
+        }
+
+        void observe(int faces){count=Math.max(count,faces);}
+        boolean multiple(){return count>1;}
+        boolean crowded(){return count>2;}
+    }
+
+    // Replay only an upright pair on the same source grid. A learned solo
+    // finish or a crop needs its own transform and cannot reuse these points.
+    static ReviewGeometry pairReview(NaturalFaceFinish.Plan plan,ReviewGeometry shape,CaptureSubjects subjects,
+                                     ColorSpace space,boolean linked,ApprovedDetailModel learned,int sample){
+        if(plan==null||plan.pairReplay==null||subjects.crowded()||learned!=null||sample!=1||linked
+                ||!ColorSpace.get(ColorSpace.Named.SRGB).equals(space))return null;
+        if(shape!=null&&(shape.framing!=null||shape.blurMask!=null||shape.body!=null&&!shape.body.isPair()))
+            return null;
+        return new ReviewGeometry(null,shape==null?null:shape.body,null,plan.pairReplay);
+    }
+
+    // Never trade sensor resolution or HDR registration for a body edit.
+    // Reserve the base, an upright copy, the mesh patch and JPEG buffers.
+    static RectF[] nativePairSource(NaturalFaceFinish.Plan plan,CaptureSubjects subjects,
+                                    ColorSpace space,boolean linkedPixels,long pixels,int bytes,long available){
+        if(plan==null||plan.faces.size()!=2||subjects.crowded()||linkedPixels
+                ||!ColorSpace.get(ColorSpace.Named.SRGB).equals(space)
+                ||available<=pixels*12L+bytes*3L+32L*1024*1024)return null;
+        return PairPortrait.mapFaces(plan.faces.get(0).bounds,plan.faces.get(1).bounds,
+                plan.width,plan.height,plan.width,plan.height,null);
+    }
+
+    // A failed warp or face pass may have already changed the working bitmap.
+    // Decode the untouched JPEG once more without the optional pair warp.
+    static NativePhoto.Edited editCapture(byte[] jpeg,JpegSource source,ColorSpace space,int degrees,boolean reflect,
+                                           ColorMatrixColorFilter filter,AutoToneCurve curve,Portrait[] fills,float[] gains,
+                                           boolean orient,int direction,NaturalFaceFinish.Plan facePlan,
+                                           ApprovedDetailModel learned,float noise,Proportions pair){
+        for(;;){
+            try{
+                return NativePhoto.edit(jpeg,source,space,degrees,reflect,filter==null?null:matrix(filter),
+                        curve,fills,gains,orient,direction,null,facePlan,learned,noise,pair);
+            }catch(RuntimeException|OutOfMemoryError failure){
+                android.util.Log.w("OjjudaFocus","Native photo edit unavailable",failure);
+                if(pair==null)return null;
+                pair=null;
+            }
+        }
+    }
+
+    static SubjectStyle.Frame safeFraming(SubjectStyle.Frame frame,NaturalFaceFinish.Plan plan,
+                                           CaptureSubjects subjects,int w,int h){
+        if(frame==null||subjects.count==0)return frame;
+        // Horizon correction is optional. A bright partner can be absent from
+        // the fill list, so check every still box before cropping any pixels.
+        if(plan==null||plan.faces.size()<subjects.count||plan.width<=0||plan.height<=0)return null;
+        Matrix transform=frame.compositionMatrix(w,h);
+        transform.preScale(w/(float)plan.width,h/(float)plan.height);
+        RectF mapped=new RectF();
+        for(NaturalFaceFinish.Features face:plan.faces){
+            RectF b=face.bounds;
+            if(!(b.left>=0&&b.top>=0&&b.right<=plan.width&&b.bottom<=plan.height
+                    &&b.width()>0&&b.height()>0))return null;
+            transform.mapRect(mapped,b);
+            if(!(mapped.left>=1&&mapped.top>=1&&mapped.right<=w-1&&mapped.bottom<=h-1))return null;
+        }
+        return frame;
+    }
+
+    static boolean needsFaceRefresh(boolean reframed,Proportions applied,int faces){
+        // A checked group crop is affine and a verified pair warp pins both
+        // faces. Keep the known boundaries even if another scan could miss one.
+        if(reframed&&faces<2)return true;
+        return applied!=null&&(!applied.isPair()||faces!=2);
+    }
+
+    static Portrait[] captureFills(NaturalFaceFinish.Plan plan,Bitmap review,Portrait[] preview,CaptureSubjects subjects){
+        // A group may have just one metered shadow. Missing faces remove
+        // the boundaries needed to keep a fill away from the other person.
+        if(subjects.multiple()&&(plan==null||plan.faces.size()<subjects.count))return new Portrait[0];
+        if(plan==null||!plan.hasFaces())return preview;
+        if(preview==null||preview.length==0)return Portrait.stillFills(plan,review);
+        if(plan.faces.size()==1)return preview;
+        Portrait[] measured=Portrait.stillFills(plan,review);
+        // Holiday lighting describes the scene, not the order of the faces.
+        if(preview[0].nightLights)for(int i=0;i<measured.length;i++){
+            Portrait f=measured[i];
+            measured[i]=new Portrait(f.x,f.y,f.radius,f.aspect,true);
+        }
+        return measured;
+    }
+
     private static Bitmap thumbnail(Bitmap review){
         return Bitmap.createScaledBitmap(review,95,Math.max(1,Math.round(95f*review.getHeight()/review.getWidth())),true);
     }
     private static Saved render(Context context,EditDraft draft,CameraJpeg capture,int sample,int id,Vision.Mask mask,boolean blur,Portrait[] fills,float[] gains,
                                 Vision stillVision,ColorMatrixColorFilter filter,AutoToneCurve curve,SubjectStyle.Frame geometry,
-                                boolean keepEncoding,Bitmap original,NaturalFaceFinish.Plan facePlan,ApprovedDetailModel learned,float noise)throws Exception{
+                                boolean keepEncoding,Bitmap original,NaturalFaceFinish.Plan facePlan,ApprovedDetailModel learned,CaptureSubjects subjects,float noise)throws Exception{
         byte[] jpeg=capture.bytes;
         int deg=capture.degrees,originalDirection=capture.direction;
         boolean reflect=capture.reflect,orient=capture.rewrite;
@@ -539,7 +729,7 @@ final class Photo {
                             localChange=true;reducedMask=ReviewGeometry.mask(alpha);
                         }
                     }
-                }catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Background softening unavailable",e);}
+                }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Background softening unavailable",e);}
                 finally{if(alpha!=null)alpha.recycle();}
             }
             if(out!=raw){raw.recycle();raw=null;}
@@ -547,16 +737,31 @@ final class Photo {
             if(gains!=null)for(int i=0;i<gains.length;i++)localChange|=fills[i].fillShadows(out,gains[i],geometry);
             boolean proportions=false;
             Proportions body=null;
-            if(stillVision!=null&&mask!=null&&!Food.mode(id)){
-                try{body=stillVision.portraitProportionPlan(out,mask);proportions=body!=null&&body.apply(out);}
-                catch(Exception|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
+            if(stillVision!=null&&mask!=null&&!Food.mode(id)&&!subjects.crowded()){
+                try{
+                    int knownFaces=facePlan==null?0:facePlan.faces.size();
+                    RectF[] source=null;
+                    if(knownFaces==2){
+                        source=PairPortrait.mapFaces(facePlan.faces.get(0).bounds,facePlan.faces.get(1).bounds,
+                                facePlan.width,facePlan.height,w,h,geometry==null?null:geometry.compositionMatrix(w,h));
+                    }
+                    // A clipped pair must not fall back to two unrelated detections in the new frame.
+                    if(knownFaces<2||source!=null)body=stillVision.portraitProportionPlan(out,mask,
+                            subjects.multiple(),source,geometry!=null,subjects);
+                    proportions=body!=null&&body.apply(out);
+                }catch(Exception|LinkageError|OutOfMemoryError e){android.util.Log.w("OjjudaFocus","Portrait proportions unavailable",e);}
             }
             boolean faceChange=false;
             if(facePlan!=null){
-                if(geometry!=null||proportions)facePlan=NaturalFaceFinish.detect(out,facePlan.style);
-                faceChange=facePlan.applyTo(out,0,false);localChange|=faceChange;
+                boolean refresh=needsFaceRefresh(geometry!=null,proportions?body:null,facePlan.faces.size());
+                if(refresh)facePlan=NaturalFaceFinish.detect(out,facePlan.style);
+                faceChange=geometry!=null&&!refresh
+                        ?facePlan.applyInFrame(out,geometry.compositionMatrix(w,h))
+                        :facePlan.applyTo(out,0,false);
+                localChange|=faceChange;
             }
-            if(learned!=null){
+            if(facePlan!=null)subjects.observe(facePlan.faces.size());
+            if(learned!=null&&!subjects.multiple()){
                 try {
                     // Cropping or a previous warp changes which coordinates correspond to this person.
                     if(geometry!=null || proportions)
@@ -574,8 +779,7 @@ final class Photo {
                 }
             }
             if(keepEncoding&&!proportions&&!localChange){
-                byte[] encoded=capture.displayBytes();
-                if(encoded!=null)return saveOriginal(context,draft,capture,encoded,original);
+                return saveOriginal(context,draft,capture,original);
             }
             // An HDR gain map from the source no longer describes the edited pixels.
             if(android.os.Build.VERSION.SDK_INT>=34&&out.hasGainmap())out.setGainmap(null);
@@ -590,7 +794,10 @@ final class Photo {
             ReviewGeometry shape=geometry!=null||proportions||reducedMask!=null
                     ?new ReviewGeometry(geometry,proportions?body:null,reducedMask):null;
             if(draft!=null&&capture.galleryUri!=null)saved=capture.commitDraft(context,draft,saved);
-            if(faceChange)return remember(context,saved,jpeg,originalDirection,orient,null,null,null,null,null,0);
+            if(faceChange){
+                shape=pairReview(facePlan,shape,subjects,capture.bounds.outColorSpace,capture.source.auxiliaryImage,learned,sample);
+                if(shape==null)return remember(context,saved,jpeg,originalDirection,orient,null,null,null,null,null,0);
+            }
             return remember(context,saved,jpeg,originalDirection,orient,filter,curve,fills,gains,shape,noiseChanged?noise:0);
         }finally{
             if(raw!=null&&raw!=out)raw.recycle();

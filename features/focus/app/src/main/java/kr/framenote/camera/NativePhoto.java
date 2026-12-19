@@ -10,9 +10,9 @@ final class NativePhoto {
     static final class Edited {
         final byte[] jpeg;
         final Bitmap review;
-        final boolean faceChange,noiseChanged;
-        Edited(byte[] jpeg,Bitmap review,boolean faceChange,boolean noiseChanged){
-            this.jpeg=jpeg;this.review=review;this.faceChange=faceChange;this.noiseChanged=noiseChanged;
+        final boolean faceChange,noiseChanged,pairChange;
+        Edited(byte[] jpeg,Bitmap review,boolean faceChange,boolean noiseChanged,boolean pairChange){
+            this.jpeg=jpeg;this.review=review;this.faceChange=faceChange;this.noiseChanged=noiseChanged;this.pairChange=pairChange;
         }
     }
 
@@ -35,6 +35,14 @@ final class NativePhoto {
     static Edited edit(byte[] jpeg,JpegSource source,ColorSpace space,int degrees,boolean reflect,
                        float[] profile,AutoToneCurve curve,Portrait[] faces,float[] gains,
                        boolean orient,int direction,ReviewGeometry geometry,NaturalFaceFinish.Plan finish,ApprovedDetailModel learned,float noise){
+        return edit(jpeg,source,space,degrees,reflect,profile,curve,faces,gains,orient,direction,
+                geometry,finish,learned,noise,null);
+    }
+
+    static Edited edit(byte[] jpeg,JpegSource source,ColorSpace space,int degrees,boolean reflect,
+                       float[] profile,AutoToneCurve curve,Portrait[] faces,float[] gains,
+                       boolean orient,int direction,ReviewGeometry geometry,NaturalFaceFinish.Plan finish,ApprovedDetailModel learned,float noise,
+                       Proportions pair){
         if(geometry!=null&&source.auxiliaryImage)return null;
         // The common tone and face curves use the sRGB transfer function. Display P3 shares it.
         ColorSpace srgb=ColorSpace.get(ColorSpace.Named.SRGB),p3=ColorSpace.get(ColorSpace.Named.DISPLAY_P3);
@@ -47,6 +55,7 @@ final class NativePhoto {
         try{
             if(base.getConfig()!=Bitmap.Config.ARGB_8888||!space.equals(base.getColorSpace()))return null;
             boolean hasGainMap=android.os.Build.VERSION.SDK_INT>=34&&base.hasGainmap();
+            if(hasGainMap&&geometry!=null)return null;
             if(hasGainMap)base.setGainmap(null);
             // setColorSpace changes the tag only. getPixels/setPixels thus read and write the
             // original channel codes, even for P3 colors outside sRGB. Never convert through sRGB.
@@ -54,7 +63,12 @@ final class NativePhoto {
             boolean noiseChanged=!source.auxiliaryImage&&!hasGainMap&&srgb.equals(space)&&ShadowChroma.apply(base,noise);
             boolean changed=profile!=null||curve!=null&&curve.changes;
             if(changed)applyTone(base,profile,curve);
-            if(geometry!=null){
+            ReviewGeometry.CaptureChanges capture=null;
+            if(pair!=null&&pair.isPair()&&geometry==null&&learned==null&&!source.auxiliaryImage
+                    &&!hasGainMap&&srgb.equals(space)){
+                capture=ReviewGeometry.applyNativePair(base,degrees,reflect,pair,faces,gains,finish);
+                changed|=capture.lighting||capture.body;
+            }else if(geometry!=null){
                 geometry.applyToNative(base,degrees,reflect,faces,gains);
                 changed=true;
             }else if(faces!=null&&gains!=null)for(int i=0;i<faces.length;i++){
@@ -67,7 +81,8 @@ final class NativePhoto {
                 float ny=degrees==90?1-x:degrees==270?x:degrees==180?1-y:y;
                 changed|=Portrait.fillShadows(base,gains[i],nx*w,ny*h,swap?ry:rx,swap?rx:ry);
             }
-            boolean faceChange=finish!=null&&finish.applyTo(base,degrees,reflect);
+            boolean pairChange=capture!=null&&capture.body;
+            boolean faceChange=capture!=null?capture.face:finish!=null&&finish.applyTo(base,degrees,reflect);
             // HDR auxiliary pixels must stay aligned with the original primary image.
             if(learned!=null && !source.auxiliaryImage && !hasGainMap && geometry==null){
                 try {
@@ -85,7 +100,7 @@ final class NativePhoto {
             if(result==null)return null;
             if(orient){result=new JpegSource(result).oriented(direction);if(result==null)return null;}
             base.setColorSpace(space);
-            return new Edited(result,Photo.reviewBitmap(base,degrees,reflect),faceChange,noiseChanged);
+            return new Edited(result,Photo.reviewBitmap(base,degrees,reflect),faceChange,noiseChanged,pairChange);
         }finally{base.recycle();}
     }
 
@@ -106,6 +121,10 @@ final class NativePhoto {
                 channels[512+v]=result&255;
             }
         }
+        // JPEG blocks often reuse colours. Cache only exact mixed-matrix
+        // results for this invocation, never quantize neighbouring shades.
+        // The output is opaque, so zero marks an unused slot.
+        int[] cache=profile!=null&&channels==null&&(long)w*h>=16384?new int[8192]:null;
         for(int y=0;y<h;y+=16){
             int rows=Math.min(16,h-y),count=w*rows;
             image.getPixels(strip,0,w,0,y,w,rows);
@@ -115,6 +134,15 @@ final class NativePhoto {
                     strip[i]=channels[(c>>>16)&255]|channels[256+((c>>>8)&255)]|channels[512+(c&255)];
                 }
                 if(useCurve)curve.applyStrip(strip,count);
+            }else if(cache!=null){
+                for(int i=0;i<count;i++){
+                    int c=strip[i],slot=((c*0x9e3779b9)>>>20)*2;
+                    if(cache[slot]!=c||cache[slot+1]==0){
+                        cache[slot]=c;
+                        cache[slot+1]=Photo.tonePixel(c,profile,curve);
+                    }
+                    strip[i]=cache[slot+1];
+                }
             }else if(profile!=null){
                 for(int i=0;i<count;i++)strip[i]=Photo.tonePixel(strip[i],profile,curve);
             }else if(!curve.applyStrip(strip,count)){
