@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2026-12-18",
+  "lastReviewDate": "2026-12-20",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -24897,6 +24897,509 @@
         "reason": "개별 사진 재이용 권리 미확인"
       },
       "remaining": "보류 후보는 공식 상세와 중복·좌표·사진 권리 재확인 필요. 기존 정기 지역 인덱스 유지."
+    },
+    {
+      "id": "user-candidates-20261218-partial-20261220",
+      "date": "2026-12-20",
+      "kind": "user-candidates-partial",
+      "scope": "12/18 첨부 90곳 중 5곳 부분 검토 및 세종 순환 일부·기한 도래 우선 재점검. 미처리 85곳과 세종 순환 유지.",
+      "sourceDocument": "daejeon-date-list(6).md, 2026-12-18 추가 업데이트 557~666행",
+      "sourceCommit": "f44d64fc2d371d33079e58cf991f664740bdb83b",
+      "addedPlaceIds": [
+        "date-dialogue-in-the-dark-seoul-yongsan",
+        "date-ulsan-library",
+        "date-ulsan-jonggatjip-library"
+      ],
+      "updatedPlaceIds": [
+        "date-user-20261217-136",
+        "date-user-20261217-121",
+        "official:sejong-gobok-park",
+        "official:sejong-geumgang-arboretum-outdoor",
+        "kto:walk-d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee"
+      ],
+      "excludedPlaceIds": [],
+      "counts": {
+        "candidateTotal": 90,
+        "candidateReviewed": 5,
+        "candidateRemaining": 85,
+        "new": 3,
+        "updated": 5,
+        "excluded": 0,
+        "coordinatesCorrected": 2,
+        "photoItems": 1,
+        "photos": 1
+      },
+      "findings": [
+        {
+          "name": "어둠속의대화",
+          "region": "서울",
+          "reviewedAt": "2026-12-20",
+          "decision": "new",
+          "result": "현재 서울 지점은 북촌이 아닌 용산 블루스퀘어 3층. 상설 운영·시간·요금·사전예매 권장 확인.",
+          "placeIds": [
+            "date-dialogue-in-the-dark-seoul-yongsan"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.dialogueinthedark.co.kr/2014/aboutus/reservation.nhn",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.dialogueinthedark.co.kr/2014/bukchon/location.nhn",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://dialogueinthedark.co.kr/2014/bukchon/plan.nhn",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://dialogueinthedark.co.kr/2014/bukchon/reservation.nhn",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ],
+          "candidateUrl": "https://www.instagram.com/p/DSJ-nyFEXjc/"
+        },
+        {
+          "name": "울산도서관",
+          "region": "울산",
+          "reviewedAt": "2026-12-20",
+          "decision": "new",
+          "result": "일반 열람·주소·시간·정기휴관·주차 확인. 디지털자료실 예약 조건은 별도.",
+          "placeIds": [
+            "date-ulsan-library"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005004000000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001005010000000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://library.ulsan.go.kr/lib/lib/contents.do?mId=001002007001000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ],
+          "candidateUrl": "https://www.instagram.com/p/DfB9BYZAfsC/"
+        },
+        {
+          "name": "울산종갓집도서관",
+          "region": "울산",
+          "reviewedAt": "2026-12-20",
+          "decision": "new",
+          "result": "공식 지점·주소·운영·정기휴관 확인.",
+          "placeIds": [
+            "date-ulsan-jonggatjip-library"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001001003001000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://lib.junggu.ulsan.kr/lib/contents.do?mId=001002001000000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ],
+          "candidateUrl": "https://www.instagram.com/p/DfB9BYZAfsC/"
+        },
+        {
+          "name": "청사포 다릿돌전망대",
+          "region": "부산",
+          "reviewedAt": "2026-12-20",
+          "decision": "updated",
+          "result": "기존 산책 ID 유지. 관광기관 개방시간 상충하여 특정 시간 단정 제거. 주소·무료·주차 공식 확인.",
+          "placeIds": [
+            "kto:walk-d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=3d00a4cd-36ff-4d13-8528-fb86a7567258",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&dataSid=3004344&menuCd=DOM_000000301001000000",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201013001000&uc_seq=282",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=112698",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ],
+          "candidateUrl": "https://www.instagram.com/reel/DgfJf2OTR0J/"
+        },
+        {
+          "name": "서울시립미술관 서소문본관",
+          "region": "서울",
+          "reviewedAt": "2026-12-20",
+          "decision": "cross-catalog",
+          "result": "현재 축제 목록의 동일 주소·행사장(sema-lynn-hershman-leeson-2026 등)과 중복되어 추가하지 않음.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://sema.seoul.go.kr/kr/visit/seosomun",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ],
+          "candidateUrl": "https://www.instagram.com/p/DhFB0vaoBQz/"
+        }
+      ],
+      "regionalFindings": [
+        {
+          "name": "국립세종도서관",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "updated",
+          "result": "기존 ID 유지, 공식 지도 좌표·휴관·자료실 시간 및 CC BY-SA 사진 1장.",
+          "placeIds": [
+            "date-user-20261217-136"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=c7bb3433-8cf3-4b19-b072-af447157c368",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://nls.go.kr/html/c1/c101.jsp?menuId=O111&upperMenuId=O100",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://sejong.nl.go.kr/brd/NttList.do?bbsSe=BBST021&menuId=O152&sel=O150&upperMenuId=O150",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sejong_National_Library.jpg",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "숲뜰근린공원",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "updated",
+          "result": "공식 지도 좌표 보완 및 예약 시설과 산책 구분.",
+          "placeIds": [
+            "date-user-20261217-121"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "고복저수지",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "keep-existing",
+          "result": "고복자연공원이 저수지 둘레를 포함하는 동일 방문 단위임을 관광공사 안내로 확인. 기존 ID 보완, 중복 신규 없음.",
+          "placeIds": [
+            "official:sejong-gobok-park"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=922af699-b9a2-4a74-bf1b-5199abd91844",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=107219",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세종예술의전당",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "cross-catalog",
+          "result": "동일 공연장 등록 행사 다수, 신규 데이트로 중복 추가하지 않음.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://www.sjac.or.kr/base/contents/view?contentsNo=42&menuLevel=2&menuNo=85",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "한글놀이터 세종관",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "cross-catalog",
+          "result": "어린이 대상 예약제 기획전이며 기존 sejong-hangeul-playground-exhibit-2026과 동일. 종료일 안내도 기관별 상이.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=76&performanceNo=598",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.sjcf.or.kr/hangeul/www/prfr/view.do?key=2504150023&prfrSn=2512090001",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "바운스 더퍼스트 세종센터",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "hold",
+          "result": "운영자 브랜드 기준 3~10세 어린이 시설로 성인 데이트 체험으로 신규 등록하지 않음.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://www.vaunce.co.kr/brand",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.vaunce.co.kr/center",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "금강수변공원캠핑장",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "hold",
+          "result": "첨부 명칭만으로 공단의 합강·전월산 캠핑장 중 어느 시설인지 특정할 수 없음. 전월산은 12/21~2027/2/26 동절기 휴장 공지.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://www.sjfmc.or.kr/hapgang.do",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardArticle.do?nttId=13069",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "카페리즌",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "hold",
+          "result": "공식 관광 설명은 식사 중심 브런치와 카페 혼합. 최신 운영자 안내 확인 부족으로 보류.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=bcd574bb-784a-42b2-a100-3478ae02b9b8",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "priorityRecheckResults": [
+        {
+          "name": "금강수목원 야외 산책로",
+          "region": "세종",
+          "reviewedAt": "2026-12-20",
+          "decision": "updated",
+          "result": "공식 시정소식지 11/2와 임시개방 공지 확인. 산림박물관·자연휴양림 완전 재개 미확인, 기존 부분개방 유지.",
+          "placeIds": [
+            "official:sejong-geumgang-arboretum-outdoor"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4956",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "벨포레 마운틴 카트",
+          "region": "충북",
+          "reviewedAt": "2026-12-20",
+          "decision": "keep-existing",
+          "result": "공식 운영자 그랜드포렛 동절기 휴장·미니포렛만 운영 재확인. 성인 코스 재개 추정 안 함.",
+          "placeIds": [
+            "date-kto-103c08af"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://belleforetresort.com/attraction/10",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "송은",
+          "region": "서울",
+          "reviewedAt": "2026-12-20",
+          "decision": "keep-existing",
+          "result": "12/20 특별 개관·정규 도슨트 미운영, 기존 12/20 예외 일정과 일치.",
+          "placeIds": [
+            "date-songeun-cheongdam"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.gangnam.go.kr/office/gfac/board/gfac_artcube_02/514/view.do?mid=gfac_artcube_02",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "설악산 케이블카",
+          "region": "강원",
+          "reviewedAt": "2026-12-20",
+          "decision": "hold",
+          "result": "공식 운영 안내는 열리지만 당일 실운행 재개 확인 불가. 기존 temporarily_closed 및 확인일 보존.",
+          "placeIds": [
+            "date-unique-f5433080"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.sorakcablecar.co.kr/guide",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "파라다이스 스파 도고",
+          "region": "충남",
+          "reviewedAt": "2026-12-20",
+          "decision": "hold",
+          "result": "12/3 시설 보수 공지 열람, 인피니티풀 재개 확인 불가. 기존 확인일 유지.",
+          "placeIds": [
+            "date-paradise-spa-dogo-asan"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.paradisespa.co.kr/Customer/NoticeView.do?BN=1008&MM=401&NO=&SQC=ZB_874261203090451564",
+              "checkedAt": "2026-12-20",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "여수해상케이블카",
+          "region": "전남",
+          "decision": "hold",
+          "reviewedAt": "2026-12-20",
+          "result": "공식 원문 열람 실패. 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-unique-1474d159"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.yeosucablecar.com/",
+              "checkedAt": "2026-12-20",
+              "access": "failed"
+            }
+          ]
+        },
+        {
+          "name": "남한강승마클럽",
+          "region": "충북",
+          "decision": "hold",
+          "reviewedAt": "2026-12-20",
+          "result": "공식 원문 열람 실패. 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-namhangang-riding-chungju"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://blog.naver.com/nhg_riding",
+              "checkedAt": "2026-12-20",
+              "access": "failed"
+            }
+          ]
+        },
+        {
+          "name": "강산에레포츠",
+          "region": "충북",
+          "decision": "hold",
+          "reviewedAt": "2026-12-20",
+          "result": "공식 원문 열람 실패. 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-kangsane-leports-danyang"
+          ],
+          "sourceChecks": [
+            {
+              "url": "http://www.kangsane.co.kr",
+              "checkedAt": "2026-12-20",
+              "access": "failed"
+            }
+          ]
+        },
+        {
+          "name": "만천하스카이워크",
+          "region": "충북",
+          "decision": "hold",
+          "reviewedAt": "2026-12-20",
+          "result": "공식 원문 열람 실패. 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-mancheonha-observatory-danyang"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://skywalk.dytc.or.kr/mancheonha/117",
+              "checkedAt": "2026-12-20",
+              "access": "failed"
+            }
+          ]
+        }
+      ],
+      "crossCheck": "최신 main places/drives/walks/restaurants/events의 이름·주소·행사장 대조. 기존 ID 및 기존 사진 보존.",
+      "rotation": {
+        "nextRegionIndex": 7,
+        "reason": "세종 부분 점검으로 다음 지역 이동하지 않음."
+      },
+      "remaining": "12/18 미처리 85곳 및 세종 미처리, 공식 좌표 누락·사진 권리 미확인 및 우선 재점검 계속. 12/17 배치는 #2108 이미 병합/Pages 성공.",
+      "localValidation": {
+        "dateValidator": "passed: 1321 visible, 9 excluded, 35 routable drives",
+        "relatedTests": "109 passed, 0 failed; initial sparse checkout and missing jsdom resolved",
+        "sourceLayout": "passed: 162 moves, 17 server functions, 2011 local references",
+        "registrations": "3 new IDs via scripts/outing-registrations.py date",
+        "remainingCoordinateNull": 77
+      }
     }
   ],
   "priorityRechecks": [
