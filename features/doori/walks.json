@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-04",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "coverageRegions": [
     "서울",
     "부산",
@@ -1943,7 +1943,7 @@
       "indoor": false,
       "reservation": "walk-in",
       "durationNote": "코스에 잡아 둔 산책·휴식 시간이며 실제 보행 소요시간은 아니에요.",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-20",
       "parkingStatus": "available",
       "transitAccess": [],
       "id": "official:sejong-gobok-park",
@@ -1957,8 +1957,8 @@
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=24dc8003-7616-4fcf-870d-0405e1a06543",
       "sourceName": "한국관광공사 대한민국 구석구석",
       "scheduleNote": "상시 개방·연중무휴로 안내돼요. 수영장 등 별도 시설 운영과는 달라요.",
-      "priceNote": "",
-      "parkingNote": "공식 관광 안내에 주차 가능으로 표시돼요. 주차 요금과 빈자리는 현장에서 확인해 주세요.",
+      "priceNote": "일반 공원 이용 무료로 안내돼요.",
+      "parkingNote": "공식 관광 안내에 무료 주차 가능으로 표시돼요. 빈자리는 보장하지 않아요.",
       "accessNote": "저수지 전체 일주가 아닌 가까운 공원 구간을 골라 걸어 보세요. 표기한 시간은 산책·휴식 계획용이에요.",
       "tags": [
         "저수지",
@@ -1974,8 +1974,8 @@
         "checkedAt": "2026-12-03",
         "note": "공식 관광 안내의 대표 위치이며 출입구·주차장 위치와 다를 수 있어요."
       },
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=24dc8003-7616-4fcf-870d-0405e1a06543",
-      "parkingSourceCheckedAt": "2026-12-03",
+      "parkingSourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=107219",
+      "parkingSourceCheckedAt": "2026-12-20",
       "photos": [
         {
           "title": "고복자연공원",
@@ -1988,6 +1988,10 @@
           "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
           "sourceCheckedAt": "2026-12-04"
         }
+      ],
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=922af699-b9a2-4a74-bf1b-5199abd91844",
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=351&vcontsId=107219"
       ]
     },
     {
@@ -14942,7 +14946,7 @@
       "durationNote": "코스 편성용 산책·휴식 시간이며 실제 보행시간은 선택한 구간에 따라 달라요.",
       "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-04",
+      "sourceCheckedAt": "2026-12-20",
       "coordinateSource": {
         "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee",
         "method": "official-page-public-map-response",
@@ -14965,13 +14969,17 @@
         "해안산책"
       ],
       "parkingStatus": "available",
-      "parkingNote": "공식 관광 안내에 주차 시설이 있어요. 위치와 당일 이용 조건은 출발 전 확인해 주세요.",
-      "accessNote": "",
-      "scheduleNote": "[12월~2월] 07:00~20:00 [3월~5월/9월~11월] 07:00~21:00 [6~8월] 07:00~22:00 ※ 단, 눈·비·강풍 주의보 발령 시 개방 제한 / 연중무휴",
-      "priceNote": "",
+      "parkingNote": "청사포 공영주차장 이용 안내. 요금·빈자리 확인.",
+      "accessNote": "해운대구 공식 안내: 장산역 7번 출구에서 마을버스 2번, 청사포 종점에서 송정 방향으로 약 400m.",
+      "scheduleNote": "연중무휴 안내이나 관광기관별 개방 시각이 서로 달라 방문 전 해운대구 안내소(051-749-5720)에 확인해 주세요. 눈·비·강풍 및 시설 보수 때 제한될 수 있어요.",
+      "priceNote": "무료 입장으로 안내돼요.",
       "transitAccess": [],
       "verificationSources": [
-        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee"
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee",
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=3d00a4cd-36ff-4d13-8528-fb86a7567258",
+        "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&dataSid=3004344&menuCd=DOM_000000301001000000",
+        "https://www.visitbusan.net/index.do?menuCd=DOM_000000201013001000&uc_seq=282",
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=112698"
       ],
       "photos": [
         {
@@ -15011,8 +15019,8 @@
           "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/66/4130266_image3_1.jpg"
         }
       ],
-      "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d24fc1d9-56ee-4cec-b8c5-8ba1f20101ee",
-      "parkingSourceCheckedAt": "2026-12-04"
+      "parkingSourceUrl": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&dataSid=3004344&menuCd=DOM_000000301001000000",
+      "parkingSourceCheckedAt": "2026-12-20"
     },
     {
       "id": "kto:walk-d2b5307c-07dc-44a7-ac7e-b42ebd4d6a32",
@@ -18263,14 +18271,14 @@
       "summary": "임시 개방한 황토메타길과 일부 야외 산책로를 둘러보는 방문이에요. 산림박물관과 자연휴양림은 관람 범위에 포함하지 않아요.",
       "sourceUrl": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
       "sourceName": "세종시육아종합지원센터·한국관광공사",
-      "sourceCheckedAt": "2026-12-15",
+      "sourceCheckedAt": "2026-12-20",
       "status": "active",
       "lat": null,
       "lng": null,
       "indoor": false,
       "reservation": "unknown",
       "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
-      "priceNote": "임시 개방 기간 입장·주차 무료.",
+      "priceNote": "2026년 말까지 임시 개방 야외공간 입장 무료 안내. 이후 요금은 새 공지 확인.",
       "accessNote": "",
       "parkingStatus": "available",
       "parkingNote": "임시 개방 공지에 무료 주차를 안내해요.",
@@ -18297,7 +18305,9 @@
       "parkingSourceUrl": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
       "parkingSourceCheckedAt": "2026-12-15",
       "verificationSources": [
-        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80667"
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80667",
+        "https://news.sejong.go.kr/news/articleView.html?idxno=4956",
+        "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl"
       ]
     },
     {
@@ -20967,22 +20977,22 @@
       "region": "세종",
       "city": "세종시",
       "address": "세종특별자치시 대평동 580-3",
-      "lat": null,
-      "lng": null,
+      "lat": 36.4674018903556,
+      "lng": 127.264896671808,
       "summary": "산책로와 잔디 공간이 마련된 근린공원입니다.",
       "status": "active",
       "indoor": false,
       "category": "park",
       "reservation": "unknown",
-      "bookingNote": "예약이 필요한 체험은 운영자 안내를 확인해 주세요.",
+      "bookingNote": "일반 산책과 별도로 피크닉존·바비큐존·축구장 이용은 사전 예약이 필요해요.",
       "priceNote": "",
       "accessNote": "공식 수치 좌표 미확인으로 지도 이동 경로 계산에 포함하지 않아요.",
       "parkingStatus": "unknown",
       "parkingNote": "",
-      "scheduleNote": "공원 상시 개방. 피크닉·바비큐·축구장은 예약 별도 확인.",
+      "scheduleNote": "공원 산책은 상시 개방·연중무휴 안내. 피크닉존·바비큐존·축구장은 사전 예약 필요.",
       "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
       "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceCheckedAt": "2026-12-18",
+      "sourceCheckedAt": "2026-12-20",
       "website": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
       "photoPageUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
       "verificationSources": [
@@ -20994,7 +21004,19 @@
         "산책",
         "세종"
       ],
-      "kind": "walk"
+      "kind": "walk",
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f62afd5e-aec2-44da-a302-6b8349549b2f",
+        "method": "official-page-map-coordinate",
+        "checkedAt": "2026-12-20",
+        "evidenceFields": [
+          "findingAway latitude/longitude",
+          "locationX latitude",
+          "locationY longitude"
+        ],
+        "note": "공식 관광 안내의 대표 위치."
+      }
     }
   ]
 }
