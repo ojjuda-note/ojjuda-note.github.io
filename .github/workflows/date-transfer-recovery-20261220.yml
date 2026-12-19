@@ -1,0 +1,27 @@
+name: Date data transfer recovery 20261220
+on:
+  push:
+    branches: ['automation/date-guide-20261220-recovery']
+    paths: ['.github/workflows/date-transfer-recovery-20261220.yml']
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - name: Reproduce verified data blobs
+        env:
+          TZ: Asia/Seoul
+        run: |
+          test "$GITHUB_REF" = "refs/heads/automation/date-guide-20261220-recovery"
+          node ops/date-transfer-recovery-20261220.cjs
+          git diff --check
+          git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js features/doori/walks.json ops/date-guide-audit.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Reproduce independently verified date data blobs'
+          git push origin HEAD:refs/heads/automation/date-guide-20261220-recovery
