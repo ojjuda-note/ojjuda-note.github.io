@@ -38,17 +38,20 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261208-hangeul-zu1')
+        import('/groups/app.js?v=20261220-party1')
       ]);
-      if (host === element) board = window.OjjudaGroups.mount(root,{onlyMine:element.hasAttribute('data-open-mine'), entry});
+      if (host === element) board = window.OjjudaGroups.mount(root,{
+        onlyMine:element.hasAttribute('data-open-mine'), openParty:element.hasAttribute('data-open-party'), entry
+      });
     } catch {
       if (host !== element) return;
       content.innerHTML='<button type="button">그룹 다시 불러오기</button>';
       content.firstElementChild.onclick=()=>{
-        const mine = element.hasAttribute('data-open-mine');
+        const mine = element.hasAttribute('data-open-mine'), party = element.hasAttribute('data-open-party');
         clear();
         sync('group',account);
-        if (mine) void window.OjjudaGroupTab.openMine();
+        if (party) void window.OjjudaGroupTab.openParty();
+        else if (mine) void window.OjjudaGroupTab.openMine();
       };
     }
   }
@@ -67,7 +70,10 @@
       document.getElementById('app').after(host);
       loading = load(host, account);
     }
-    if (active() && tab !== 'group') board?.suspend();
+    if (active() && tab !== 'group') {
+      host.removeAttribute('data-open-party');
+      board?.suspend();
+    }
     if (host) host.hidden = tab !== 'group';
     document.documentElement.classList.toggle('world-group-open', active());
     if (entering) { board?.resume(); window.scrollTo(0,0); }
@@ -80,6 +86,15 @@
   window.OjjudaGroupTab = Object.freeze({
     sync, clear,
     roomHash() { return board?.roomHash() || ''; },
+    // Only the member shortcut asks for a room. Normal tab visits stay unchanged.
+    async openParty() {
+      if (!active() || !owner || /^(?:#room|#invite)=/.test(location.hash)) return;
+      if (board) return board.openParty();
+      host.setAttribute('data-open-party','');
+      const status = host.shadowRoot.querySelector('[data-group-loading]');
+      if (status) status.textContent = '내 그룹을 불러오고 있어요…';
+      await loading;
+    },
     async openMine() {
       const element = host;
       if (!element || !active()) return;

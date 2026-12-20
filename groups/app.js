@@ -91,6 +91,31 @@ const mediaCache=new Map(),mediaPending=new Map(),mediaQueue=[];
 let mediaBytes=0,mediaActive=0,mediaGeneration=0;
 const MEDIA_CACHE_LIMIT=48*1024*1024,MEDIA_PARALLEL=3;
 const currentRoom=()=>rooms.find(r=>r.id===roomId), activeRooms=()=>rooms.filter(r=>!r.deleting&&r.age_eligible!==false&&!r.password_confirmation_required);
+// A remembered ID is only a hint. Membership and room gates always come from
+// the current account's verified directory response, never from storage.
+let partyVisit=0;
+const partyKey=()=> 'ojjuda:agit:last-group:'+user.id;
+function canResumeParty(visit){
+ return visit===partyVisit&&integrated&&user&&visible()&&!document.hidden&&!lifetime.signal.aborted&&
+  !roomId&&!linkedRoom()&&!sharedCode()&&!root.querySelector('dialog[open]');
+}
+function resumeParty(){
+ const joined=rooms.filter(r=>r.is_member!==false&&UUID.test(r.id));
+ if(!joined.length){onlyMine=false;render();return true;}
+ let last;
+ try{last=localStorage.getItem(partyKey());}catch{}
+ const target=joined.find(r=>r.id===last)||(joined.length===1?joined[0]:null);
+ if(!target||target.deleting||target.age_eligible===false)return false;
+ route(target.id);
+ // A shortcut bypasses the directory's cover lookup. Fetch just this image
+ // without holding up the room or replacing its contents when it arrives.
+ if(!roomCover(target))void loadCovers([target.id]).then(()=>{
+  const cover=roomCover(target),hero=$('.group-room-hero'),img=hero?.querySelector('.group-artwork');
+  if(!cover||!img||img.dataset.coverPath||currentRoom()!==target||!visible()||!user)return;
+  hero.setAttribute('data-cover','');img.dataset.coverPath=cover;applyCovers(hero);
+ });
+ return true;
+}
 const lockIcon='<svg class="group-lock" role="img" aria-label="비밀번호 그룹" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>';
 function notify(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200);}
@@ -326,7 +351,7 @@ function toggleRoomMenu(open){
  menu.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
  if(show)menu.querySelector('[role="menuitem"]')?.focus?.();else toggle.focus?.();
 }
-function render(unavailable=false){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
+function render(unavailable=false,party=null){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
  if(integrated)root.host.toggleAttribute('data-group-room',!!r);
  if(r?.password_confirmation_required||r?.age_eligible===false)discardRoomContent();else clearMedia();
 $('#app').innerHTML=`${r?`<div class="room-body" ${GroupAppearance.attributes(r)}><div class="room-head"><section class="hero group-room-hero" ${GroupAppearance.attributes(r)}>${GroupAppearance.artwork(r,true)}<div class="hero-top"><button type="button" class="room-back" data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button><h1>${esc(r.name)}</h1><button type="button" class="room-more-toggle" data-action="room-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="room-more-menu" aria-label="그룹 메뉴 더보기">···</button></div></section>${roomMenuMarkup(r)}</div>`:`<section class="hero group-directory-hero"><div class="hero-top"><h1>그룹</h1><button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button></div><div class="actions"><button class="primary" data-action="create">＋ 그룹 만들기</button><button type="button" class="page-share" data-action="share-page" aria-label="그룹 목록 공유">목록 공유</button></div></section>`}
@@ -358,7 +383,7 @@ for (const form of $('#app').querySelectorAll('[data-group-search]')) {
  });
 }
 $('#load-more')?.addEventListener('click',()=>loadFeed(true));$('#directory-more')?.addEventListener('click',()=>loadDirectory(true));
-if(!r)void loadHome();}
+if(!r)void loadHome({party});}
 function discardRoomContent(){
  privateAccessEpoch++;posts=[];clearMedia(true);
  for(const d of root.querySelectorAll('dialog[open]'))d.close();
@@ -454,11 +479,13 @@ function beginResults(box,scope,moreButton){
 function readError(error){
  return `<div class="empty"><p class="error" role="alert">${esc(failure(error))}</p><button type="button" data-action="refresh">다시 불러오기</button></div>`;
 }
-async function loadHome({preserve=false}={}){
+async function loadHome({preserve=false,party=null}={}){
  const box=$('#directory');if(!box)return;const ticket=++epoch,q=directoryQuery,sort=directorySort,mine=onlyMine,run=mutationRun;directoryLoading=true;$('#directory-more').disabled=true;
  if(beginResults(box,[q,sort,mine],$('#directory-more'))){directory=[];directoryHasMore=false;}
  try{const data=await rpc('group_home_sorted',{p_query:q,p_sort:sort,p_mine:mine},true);if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
-  rooms=data.rooms;if(!preserve||directory.length<=40)paintDirectory(data.directory);else drawDirectory();paintInvitations(data.invitations);
+  rooms=data.rooms;
+  if(canResumeParty(party)&&!directoryDraft&&resumeParty())return;
+  if(!preserve||directory.length<=40)paintDirectory(data.directory);else drawDirectory();paintInvitations(data.invitations);
   void ensureCovers([...data.rooms,...data.directory],ticket);
  }catch(e){
   if(ticket!==epoch||!box.isConnected)return;
@@ -485,6 +512,9 @@ async function loadFeed(append=false,{quiet=false}={}){
   const [data,days]=await Promise.all([api('feed',payload),view==='calendar'&&!append?api('calendar',{room_id:roomId,filter,query,month:month+'-01'}):null]);
   if(ticket!==epoch||run!==mutationRun||!box.isConnected)return;
   const firstPage=!append&&!signatures.has(box)&&view==='list'&&!navigator.connection?.saveData;
+  if(integrated&&!append&&!quiet&&visible()&&!document.hidden&&UUID.test(roomId)){
+   try{localStorage.setItem(partyKey(),roomId);}catch{}
+  }
   more=data.length>40;const incoming=data.slice(0,40),next=append?[...new Map([...posts,...incoming].map(p=>[p.id,p])).values()]:incoming;
   if(append){const ids=new Set(posts.map(p=>p.id));box.insertAdjacentHTML('beforeend',incoming.filter(p=>!ids.has(p.id)).map(postCard).join(''));}
   else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':query?'search':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${query?'검색한 글이나 일정이 없어요.':date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
@@ -1343,7 +1373,9 @@ async function initialize(){
   roomId=target;
   if(roomId)await reloadRooms();
   if(ticket!==authEpoch)return;
-  render(!!target&&!roomId);if(roomId)await loadFeed();await showSharedInvitation();
+  const party=options.openParty&&!target&&canResumeParty(0)?0:null;
+  if(party!==null)onlyMine=true;
+  render(!!target&&!roomId,party);if(roomId)await loadFeed();await showSharedInvitation();
  }catch(e){if(!lifetime.signal.aborted)gate(failure(e));}
  finally{markReady();}
 }
@@ -1407,9 +1439,16 @@ if(groupLink)window.OjjudaWorldNavigation?.installTabSwipes({
 });
 void initialize();
 return {
- suspend(){coverRoom();},
+ suspend(){partyVisit++;coverRoom();},
  resume(){if(accessStatus)void checkRoomAccess();},
  roomHash:()=>user&&currentRoom()?'#room='+roomId:'',
+ async openParty(){
+  const visit=partyVisit;
+  await ready;
+  if(!canResumeParty(visit))return;
+  onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;
+  render(false,visit);
+ },
  async openMine(){
   await ready;
   if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;

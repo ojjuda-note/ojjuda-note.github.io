@@ -58,7 +58,8 @@ async function fixture({tab='hub',referrer,gameUrl,initialState,initialEntries,p
     document.body.classList.toggle('gaming',depth>0);
     if(depth){const element=document.createElement('div');element.id='game';document.body.append(element);}
   }
-  const settle=()=>new Promise(resolve=>w.setTimeout(resolve,15));
+  // Windows can schedule JSDOM's two history traversal tasks on separate 16 ms ticks.
+  const settle=()=>new Promise(resolve=>w.setTimeout(resolve,process.platform==='win32'?55:15));
   navigation.sync();await settle();
   return {w,document,navigation,settle,
     get route(){return JSON.parse(JSON.stringify(route));},get rootCalls(){return rootCalls;},get restores(){return restores;},

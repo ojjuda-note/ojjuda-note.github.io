@@ -273,17 +273,7 @@
     const replay = replayMarkup(games, date, options);
     const [, month, day] = date.split('-');
     const weekday = ['일','월','화','수','목','금','토'][new Date(date+'T00:00:00Z').getUTCDay()];
-    return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
-      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
-        <div class="agit-hero-story">
-          <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일</span>
-          <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
-          <p${options.greeting ? '' : ' hidden'}><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
-          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups" aria-label="내 그룹 바로가기">내 그룹</button>
-        </div>
-        <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
-      </header>`}
-      <div class="agit-actions">
+    const actions = `<div class="agit-actions">
         <div class="agit-checkin" id="agit-stamp">
           <details class="agit-fold" id="agit-calendar">
             <summary class="agit-row">${lineIcon('calendar')}방문 도장</summary>
@@ -313,7 +303,24 @@
         <small>1층부터 집계 · 한국시간 월요일 0시에 새로 시작해요.</small>
       </section></details>` : ''}
         ${replay}
-      </div>
+      </div>`;
+    if (root.OjjudaPartyHome && root.OjjudaPartyRooms && root.OjjudaArcadeRooms && !options.communityOnly) {
+      const tasks = missions(date);
+      return root.OjjudaPartyHome.markup({options, games, actions, total:tasks.length,
+        done:tasks.filter(id => isComplete(settings,id,date)).length});
+    }
+    // Still usable if an optional party script could not load.
+    return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
+      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
+        <div class="agit-hero-story">
+          <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일</span>
+          <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
+          <p${options.greeting ? '' : ' hidden'}><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
+          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups" aria-label="내 그룹 바로가기">내 그룹</button>
+        </div>
+        <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
+      </header>`}
+      ${actions}
       <a class="agit-row" href="/star/" aria-label="오늘 밤 하늘 별보기">오늘 밤 하늘<span class="agit-value">별보기 →</span></a>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
