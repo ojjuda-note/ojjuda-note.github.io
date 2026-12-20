@@ -87,9 +87,15 @@ test('a failed or still-restricted preparation cannot admit or endlessly retry t
 
 test('real age denials and unrelated permission errors never start profile preparation',async t=>{
   for(const message of ['파장은 만 19세 이상 회원만 이용할 수 있어요.','permission denied for schema pajang_private']){
-    const f=fixture(t,()=>({error:{code:'42501',message}}));
+    const ageDenied=message.startsWith('파장은');
+    const f=fixture(t,call=>call.name==='get_my_member_identity'
+      ?{data:{birth_date:'2010-01-01',gender:'female'}}
+      :{error:{code:'42501',message}});
     assert.equal(await f.run(),undefined);
-    assert.deepEqual(f.state.calls.map(x=>x.name),['pajang_member']);
+    assert.deepEqual(f.state.calls.map(x=>x.name),ageDenied?['pajang_member','get_my_member_identity']:['pajang_member']);
+    if(ageDenied)assert.equal(f.state.calls[1].headers.Authorization,'Bearer account-one-token');
+    assert.doesNotMatch(f.gate(),/생년월일과 성별을 확인/);
+    assert.equal(f.state.profileReads.length,0);
     assert.equal(f.state.warmed,0);assert.equal(f.state.rendered,0);
     assert.equal(await f.api.sameMember(f.db),false);
   }
