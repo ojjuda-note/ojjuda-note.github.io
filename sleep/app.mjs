@@ -1,5 +1,5 @@
-import {Session,tonight,fade} from './core.mjs?v=3'
-import {verify,release,remember} from './media.mjs?v=3'
+import {Session,tonight,fade} from './core.mjs?v=4'
+import {verify,release,remember} from './media.mjs?v=4'
 
 const $ = selector => document.querySelector(selector)
 const main = $('main'), night = $('#night'), hint = $('#night span')
@@ -154,9 +154,9 @@ document.onvisibilitychange = () => {
   if (active) tick(active)
   if (active && !document.hidden) wake(active)
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=3').catch(()=>{})
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=4').catch(()=>{})
 try {
-  const catalog = await fetch('catalog.json?v=3').then(response=>response.json())
+  const catalog = await fetch('catalog.json?v=4').then(response=>response.json())
   items = catalog.filter(item=>item.status === 'pending')
   for (const name of new Set(['전체',...items.map(item=>item.category)])) {
     const tab = document.createElement('button')

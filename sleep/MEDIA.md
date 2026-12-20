@@ -1,0 +1,43 @@
+# 수면제 미디어 배치
+
+첫 세 테마는 파일을 검수한 뒤 아래 경로에 **한 쌍씩 함께** 배포한다. 공개 경로의 기준은 `https://ojjuda.kr/`이다. 처음 배포할 때 웹 코드 변경이나 Android 재빌드는 필요 없다. 웹을 새로고침하거나 앱을 다시 열어 확인한다.
+
+| 테마 | 저장소 영상 경로 | 저장소 음원 경로 |
+|---|---|---|
+| 창문 빗소리 | `sleep/media/window-rain/video.mp4` | `sleep/media/window-rain/audio.m4a` |
+| 캠프파이어 모닥불 | `sleep/media/campfire/video.mp4` | `sleep/media/campfire/audio.m4a` |
+| 달빛 밤바다 | `sleep/media/moonlit-sea/video.mp4` | `sleep/media/moonlit-sea/audio.m4a` |
+
+| 파일 | 인코딩 | 길이 | 파일당 상한 |
+|---|---|---|---|
+| video.mp4 | MP4, H.264, yuv420p, 1920×1080 이상 또는 세로형 1080×1920 이상, 영상 트랙 1개, 무음 | 120~180초 | 90 MiB |
+| audio.m4a | M4A, AAC-LC, 48 kHz 스테레오, 권장 256 kbps, 음성 트랙 1개 | 120~180초 | 8 MiB |
+| audio.m4a 낭독용 | M4A, AAC-LC, 48 kHz 스테레오, 권장 128 kbps | 60~90분 | 90 MiB |
+
+- 실사 원본을 고정 카메라로 촬영한다. 팬·줌 없이 1900~2700 K의 웜 앰버와 딥 블랙으로 보정한다. 가로·세로 모두 중앙을 기준으로 잘리므로 주요 피사체를 중앙에 둔다. 1.5~2초 교차 편집 후 이음새를 확인한다.
+- 실녹음 환경음은 6 kHz 위를 부드럽게 감쇠하고 루프 경계는 3초 크로스페이드한다. 실제 연주는 약 60 BPM, 낭독은 차분한 목소리로 준비한다. 영상과 음원은 독립적으로 반복한다. 낭독은 한 번만 재생하므로 90분보다 짧으면 이후 소리가 없다.
+- 두 파일 모두 일반 MP4 컨테이너에 앞쪽 인덱스(`-movflags +faststart`)를 둔다. 180초 영상은 평균 4 Mbps 이내로 맞추면 용량에 여유가 있다. Git LFS 포인터, 다른 주소로 보내는 리디렉션, 로그인 페이지는 사용할 수 없다.
+- 원본 서버는 HTTPS GET과 바이트 범위 요청을 지원해야 한다. 영상은 `video/mp4`, 음원은 `audio/mp4` 또는 `audio/x-m4a`로 응답한다. 웹과 출처가 다르면 CORS도 허용한다.
+
+## 카탈로그와 확인 순서
+
+`sleep/catalog.json`이 원본이다. 각 항목은 `id`, `title`, `category`, `kind`(loop 또는 narration), `status`, `media.video`, `media.audio`를 갖는다. ID는 소문자 영숫자와 단어 사이의 하이픈만 허용한다. 예시는 다음과 같다.
+
+```json
+{
+  "id": "window-rain",
+  "title": "창문 빗소리",
+  "category": "비",
+  "kind": "loop",
+  "status": "pending",
+  "media": {
+    "video": "https://ojjuda.kr/sleep/media/window-rain/video.mp4",
+    "audio": "https://ojjuda.kr/sleep/media/window-rain/audio.m4a"
+  }
+}
+```
+
+1. `planned`는 숨긴다. 추가 테마를 공개하려면 해당 항목을 `pending`으로 전환한다. `pending`은 파일 확인 대상이다. 두 URL이 규칙과 일치하고 두 응답을 확인한 경우에만 런타임에 추천과 선택을 허용한다. 누락·접근 불가 시 준비 중으로 표시한다. 재생 오류가 나면 두 트랙 모두 중지한다.
+2. 카탈로그 또는 페이드 함수 변경 시 저장소 루트에서 `python3 ops/android-apps/scripts/sync_sleep.py`를 실행한다. Android CI의 제한된 체크아웃에 포함되는 사본도 커밋하고 앱을 다시 빌드한다. 미디어 파일은 AAB에 넣지 않는다. 이미 캐시된 파일을 교체할 때는 새 ID와 경로를 사용한다.
+3. 배포 전에 `node --test tests/sleep-*.test.mjs`로 확인한다. 로컬 파일이 있으면 ffprobe가 필요하다. 한쪽만 있거나 규격과 다르면 실패한다. 실사 여부, 색감, 음압, 끊김과 이용 권리는 별도 검수한다.
+4. 실기기에서 각 방향의 화면 채움, 반복 경계, 연결 실패, 2.7초 잠금 해제, 화면 꺼짐·백그라운드와 90분 종료를 확인한다. 브라우저의 전체 화면과 화면 잠금 지원은 기기별로 다르다.

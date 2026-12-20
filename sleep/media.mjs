@@ -1,4 +1,4 @@
-import {canProbe,playable} from './core.mjs?v=3'
+import {canProbe,playable} from './core.mjs?v=4'
 
 const cacheName = 'sleep-recordings-3'
 async function cache() {
@@ -8,6 +8,21 @@ async function cache() {
 async function resolve(url) {
   const hit = await (await cache())?.match(url)
   return hit ? URL.createObjectURL(await hit.blob()) : url
+}
+
+function hasFiles(pair) {
+  return new Promise(resolve => {
+    const worker = new Worker('./probe.js?v=4')
+    const timeout = setTimeout(()=>finish(false),9000)
+    function finish(ok) {
+      clearTimeout(timeout)
+      worker.terminate()
+      resolve(ok)
+    }
+    worker.onmessage = event => finish(event.data === true)
+    worker.onerror = () => finish(false)
+    worker.postMessage(pair)
+  })
 }
 
 // A URL in the catalogue is only a candidate. Require decodable metadata
@@ -43,8 +58,10 @@ export async function verify(item) {
   try {
     pair.video = await resolve(item.media.video)
     pair.audio = await resolve(item.media.audio)
-    const results = await Promise.all([metadata(pair.video,'video'),metadata(pair.audio,'audio')])
-    if (playable(item,...results)) return pair
+    if (await hasFiles(pair)) {
+      const results = await Promise.all([metadata(pair.video,'video'),metadata(pair.audio,'audio')])
+      if (playable(item,...results)) return pair
+    }
   } catch { /* Unreachable files stay unavailable. */ }
   release(pair)
   return null
