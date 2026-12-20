@@ -1,0 +1,89 @@
+.rooftop-games {
+  --lamp: #ffd284;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: #fbf7ef;
+}
+.rooftop-games h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 3px; }
+.rooftop-games h1::before { content: '✦'; font-size: 21px; color: var(--lamp); }
+.rooftop-games h2 { margin: 6px 0 0; font-size: 16px; letter-spacing: -.5px; }
+.rooftop-games .rg-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.rooftop-games button {
+  display: flex;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  background: #20263a;
+  border: 1px solid #353d57;
+  border-radius: 18px;
+  justify-content: start;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -.6px;
+}
+.rooftop-games button:focus-visible { outline: 2px solid var(--lamp); }
+.rooftop-games .rg-pair button { background: #252e50; display: block; }
+.rooftop-games .rg-pair button:last-child { background: #422b36; border-color: #603941; }
+.rooftop-games .rg-pair span { display: block; padding: 9px 13px 12px; }
+.rooftop-games small { display: block; color: #c4cde4; font-size: 12px; font-weight: 550; margin-top: 2px; }
+.rooftop-games .rg-pair button:last-child small { color: #ffd4c6; }
+.rooftop-games .rg-solo { gap: 12px; }
+.rooftop-games .rg-solo::after { content: '›'; margin-left: auto; padding-right: 16px; font-size: 20px; color: var(--lamp); }
+.rooftop-games svg { display: block; width: 100%; height: clamp(65px,12dvh,116px); stroke: none; fill: none; }
+.rooftop-games .rg-solo svg { flex: 0 0 29%; width: 29%; height: clamp(68px,10.5dvh,102px); }
+.rooftop-games .rg-solo svg+span { flex: 1; }
+.rooftop-games .rg-best { color: var(--lamp); font-variant-numeric: tabular-nums; }
+dialog.rg-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: max(4px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+  background: #0a1020;
+  color: #f5f3eb;
+  border-radius: 0;
+  border: 0;
+  margin: auto;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+dialog.rg-stage[open] { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+.rg-stage .rg-bar {
+  display: flex;
+  gap: 6px;
+  width: min(100%,490px);
+  align-items: center;
+}
+.rg-stage .rg-bar strong { margin-right: auto; font-size: 16px; letter-spacing: -.8px; }
+.rg-stage button { background: #222b40; color: #faf5eb; padding: 7px 10px; border-radius: 13px; min-width: 44px; font-size: 13px; }
+.rg-stage canvas {
+  display: block;
+  width: min(100%,490px,calc((100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .72));
+  aspect-ratio: 360/500;
+  height: auto;
+  touch-action: none;
+  border-radius: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rg-stage canvas:focus { outline: none; }
+.rg-stage canvas:focus-visible { outline: 2px solid #ffd284; }
+.rg-stage .rg-info { min-height: 25px; text-align: center; color: #e2e5f2; font-size: 14px; }
+@media(max-width:355px) {
+  .rooftop-games button { font-size: 16px; }
+  .rooftop-games .rg-pair span { padding-inline: 9px; }
+  .rooftop-games .rg-solo { gap: 8px; }
+  .rooftop-games .rg-solo::after { padding-right: 10px; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  dialog.rg-stage[open] { display: grid; grid-template-columns: minmax(115px,180px) auto; grid-template-rows: 1fr 1fr; }
+  .rg-stage canvas { grid-column: 2; grid-row: 1/3; width: min(calc((100dvh - 32px) * .72),55vw); }
+  .rg-stage .rg-bar { justify-content: center; align-self: end; flex-wrap: wrap; }
+  .rg-stage .rg-bar strong { width: 100%; text-align: center; padding-bottom: 10px; }
+  .rg-stage .rg-info { align-self: start; padding-inline: 12px; }
+}
