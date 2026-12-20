@@ -116,7 +116,7 @@ test('real visits and all five missions persist independently of game preview',a
       assert.deepEqual(JSON.parse(savedCloud).agitHub.completed[today].sort(),[...expected].sort(),'every mission also reaches cloud settings');
     };
     context.sr['agit-task']({v:'park'});
-    assert.deepEqual(departures,['/park/?compose=memo'],'Park mission now opens the independent writer');
+    assert.deepEqual(departures,['/park/'],'Park mission opens the feed before writing');
     assert.deepEqual(parkOpens,[],'the large World iframe is not required for a Park mission');
     session.set('ojjuda:agit-park-card:member-a',JSON.stringify({
       cardId:'12345678-1234-4123-8123-000000000001',date:today
@@ -396,10 +396,12 @@ test('visit streak continues through yesterday but resets after a missed day',()
   assert.equal(hub.visitStreak(settings,plus(date,2)),0);
 });
 
-test('only members see mission controls, while guests still have the visit stamp',()=>{
+test('only members record missions and guests see a clear login action',()=>{
  const page=hub.markup({}, {}, '2026-11-29',{guest:true});
  assert.doesNotMatch(page,/data-act="agit-task"/);
- assert.match(page,/data-act="agit-stamp"/);
+ assert.match(page,/data-act="agit-stamp">로그인하고 도장 찍기/);
+ assert.match(page,/오늘의 미션/);
+ assert.match(page,/href="\/star\/"/);
 });
 
 test('a guest can discover the Arcade from the main Agit entrance before creating an account',()=>{
@@ -448,4 +450,15 @@ test('daily personal games stay on device, separated by account and Play scope',
   assert.equal(render('a').querySelector('#agit-recent'),null);
   globalThis.localStorage.getItem=()=>{throw new Error('blocked');};
   assert.equal(render('a').querySelector('#agit-recent'),null);
+});
+
+test('a guest stamp never writes a member record or shows a success toast',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
+ const begin=html.indexOf("sr['agit-stamp']=function(){");
+ const end=html.indexOf("\nsr['agit-week']",begin);
+ const links=[],scope={sr:{},isAgitMember:()=>false,location:{assign:url=>links.push(url)},
+  updateAgitProgress(){throw Error('guest must not write progress');},M(){throw Error('guest must not show a success toast');}};
+ vm.runInNewContext(html.slice(begin,end),scope);
+ scope.sr['agit-stamp']();
+ assert.deepEqual(links,['/?auth=login&next=world&from=agit']);
 });

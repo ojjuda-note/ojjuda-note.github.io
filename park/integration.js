@@ -68,7 +68,7 @@
     settings.setAttribute('data-park-settings-root', '');
     const serviceBanners = document.createElement('ojjuda-service-banners');
     serviceBanners.setAttribute('current', 'park');
-    serviceBanners.addEventListener('click', event => {
+    const leaveForApp = event => {
       const anchor = event.target.closest?.('a[href]');
       if (!anchor) return;
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { event.stopPropagation(); return; }
@@ -81,7 +81,8 @@
       if (hosted && url.origin === location.origin && url.pathname === '/world.html' && url.searchParams.get('tab') === 'hub') {
         event.preventDefault(); event.stopPropagation(); navigate('world');
       }
-    });
+    };
+    serviceBanners.addEventListener('click', leaveForApp);
     const group = title => {
       const section = node('section', 'park-settings-group ojjuda-settings-group');
       section.setAttribute('aria-label', title);
@@ -181,6 +182,12 @@
       }));
       versions.replaceChildren(...lines);
     });
+    const apps = group('다른 앱 열기');
+    apps.addEventListener('click', leaveForApp);
+    link(apps, 'app-agit', '아지트', '/world.html?tab=hub');
+    link(apps, 'app-pajang', '파장', '/pajang/');
+    link(apps, 'app-star', '별보기', '/star/');
+    link(apps, 'app-lifetime', '수명시계', '/lifetime/');
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {

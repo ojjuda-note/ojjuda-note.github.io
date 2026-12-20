@@ -67,9 +67,10 @@ function heroContent({label,current,stateNow,best,now}){
  const conditions=el('span',undefined,'sky-conditions');
  conditions.append(el('span','구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%','sky-cond'),
   el('span','바람 '+current.wind+' m/s · 강수 '+current.rain+' mm','sky-cond'));
+ if(current.cloud>30||current.rain>0) conditions.append(el('span','별지도는 시뮬레이션 · 실제 관측이 어려울 수 있어요.','sky-cond'));
  const metric=el('span',current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%','sky-metric');
  const body=el('span',undefined,'sky-body');body.append(head,main,conditions,metric);
- const hint=el('span',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 무렵'
+ const hint=el('span',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 · 구름 '+Math.round(best.cloud)+'%, 어두운 밤·비 없음'
   :'앞으로 하루 맑은 밤 예보가 없어요','sky-hint');
  const more=el('span',undefined,'sky-detail'),arrow=el('i','›');
  arrow.setAttribute('aria-hidden','true');more.append('자세히 ',arrow);
@@ -156,7 +157,7 @@ function draw(root,city,{issued,hours}){
   body.append(line);
  }
  root.replaceChildren(top,summary,
-   el('p','태양 고도가 −12° 이하이고 구름이 30% 이하인 시간 중 강수량이 0인 때를 골라요. 달빛과 주변 조명도 확인해 주세요.','night-note'),
+   el('p','태양 고도 −12° 이하, 구름 30% 이하, 비·눈·안개 없는 시간 중 구름이 가장 적은 때를 골라요. 별지도는 시뮬레이션이며 구름이나 달빛에 따라 실제 관측이 어려울 수 있어요.','night-note'),
    el('h3','시간별 예보'),el('p','강수량은 한 시간 동안의 양(mm), 바람은 풍속(m/s)이에요.','night-note'),
    table,el('p',date(issued)+' '+clock(issued)+' 발표 · 한국 시간','night-note'));
 }

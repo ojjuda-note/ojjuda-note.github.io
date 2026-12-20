@@ -735,7 +735,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261217-sky1-gps1');
+ const weatherModule=()=>import('./night-weather.js?v=20261220-evening1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});

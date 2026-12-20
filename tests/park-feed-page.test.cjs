@@ -165,3 +165,37 @@ test('like and bookmark refresh keep the visible distance only while Park locati
   await f.run(`toggleReaction('${id(1)}','bookmark')`);
   assert.equal(band(), undefined);
 });
+
+test('a guest or anonymous visitor can reach login but never writes a reaction', async t => {
+  const f=fixture(t,{guest:true});
+  await f.load('latest');
+  f.run("authKnown=true; window.loginTargets=[]; openParkLogin=id=>window.loginTargets.push(id); client.schema=()=>({from(){throw Error('guest wrote a reaction');}})");
+  for (const identity of ["null","{user:{id:'guest',is_anonymous:true}}"]) {
+    f.run('session='+identity+'; updateReactionButtons()');
+    assert.equal(f.doc.querySelector('[data-reaction="like"]').disabled,false);
+    await f.run(`toggleReaction('${id(1)}','like')`);
+  }
+  assert.deepEqual(Array.from(f.w.loginTargets),[id(1),id(1)]);
+});
+
+test('member like is painted immediately, deduplicated while pending and rolled back on error', async t => {
+  const f=fixture(t);
+  await f.load('latest');
+  const selector=`[data-reaction="like"][data-card-id="${id(1)}"]`;
+  const button=()=>f.doc.querySelector(selector), count=()=>Number(button().querySelector('.action-count').textContent);
+  assert.equal(count(),100);
+  f.run(`noteState={is_restricted:false}; window.writes=0;
+    client.schema=()=>({from:()=>({insert:()=>{window.writes++;return new Promise(resolve=>window.finishReaction=resolve);}})});`);
+  const pending=f.run(`toggleReaction('${id(1)}','like')`);
+  assert.equal(count(),101);
+  assert.equal(button().getAttribute('aria-pressed'),'true');
+  assert.equal(button().disabled,true);
+  await f.run(`toggleReaction('${id(1)}','like')`);
+  assert.equal(f.w.writes,1);
+  f.w.finishReaction({error:{message:'fixture write failure'}});
+  await pending;
+  assert.equal(count(),100);
+  assert.equal(button().getAttribute('aria-pressed'),'false');
+  assert.equal(button().disabled,false);
+  assert.match(f.doc.querySelector('.note-feature-message').textContent,/확인하지 못했어요/);
+});

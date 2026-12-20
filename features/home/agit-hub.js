@@ -256,6 +256,7 @@
     return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="아지트 시작하기">
       <div class="agit-entry-top">${escapeHtml(theme.name)}의 아지트</div>
       <div class="agit-entry-story"><h1>우리 모임의<br><em>파티룸</em></h1></div>
+      <div class="agit-entry-note"><strong>오늘의 미션</strong> · 공원 카드, 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
       <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
       <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
       <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">공원</a><a class="agit-entry-secondary" href="/pajang/">파장</a></nav><nav class="agit-entry-account" aria-label="아지트 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a></nav></div>
@@ -263,12 +264,12 @@
     </header>`;
   }
   function markup(settings, games, date = kstDate(), options = {}) {
-    const state = safeState(settings), game = recommended(games, date), theme = themeFor(date);
+    const state = safeState(options.guest ? {} : settings), game = recommended(games, date), theme = themeFor(date);
     const weekStart = addDays(date, -((new Date(date+'T00:00:00Z').getUTCDay()+6)%7));
     const weekDays = Array.from({length:7}, (_, i) => addDays(weekStart, i));
     const stamped = state.stamps.includes(date);
     const stampedCount = weekDays.filter(d => state.stamps.includes(d)).length;
-    const streak = visitStreak(settings, date);
+    const streak = options.guest ? 0 : visitStreak(settings, date);
     const replay = replayMarkup(games, date, options);
     const [, month, day] = date.split('-');
     const weekday = ['일','월','화','수','목','금','토'][new Date(date+'T00:00:00Z').getUTCDay()];
@@ -292,7 +293,7 @@
               return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;
             }).join('')}</div>
           </details>
-          <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped?' disabled':''}>${stamped?'오늘 도장 완료 ✓':'도장 콕 찍기'}</button>
+          <button type="button" class="agit-stamp-button" data-act="agit-stamp"${stamped&&!options.guest?' disabled':''}>${options.guest?'로그인하고 도장 찍기':stamped?'오늘 도장 완료 ✓':'도장 콕 찍기'}</button>
         </div>
         ${options.guest ? '' : missionMarkup(settings,date,options.communityOnly)}
         ${!options.guest && !options.communityOnly && game ? `<button type="button" class="agit-row" id="agit-recommend" data-act="agit-play" data-v="${game.id}" aria-label="오늘의 추천게임 ${escapeHtml(game.name)} 시작">
@@ -313,6 +314,7 @@
       </section></details>` : ''}
         ${replay}
       </div>
+      <a class="agit-row" href="/star/" aria-label="오늘 밤 하늘 별보기">오늘 밤 하늘<span class="agit-value">별보기 →</span></a>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 나들이">

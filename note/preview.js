@@ -1417,7 +1417,8 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   reply.append(icon('reply'), node('span', 'action-label', '답글'), node('span', 'action-count', card.reply_count || 0));
   const like = node('button');
   like.type = 'button'; like.dataset.reaction = 'like'; like.dataset.cardId = card.id;
-  like.setAttribute('aria-label', card.is_liked ? '공감 취소' : '공감');
+  like.setAttribute('aria-label', !parkMember() ? '로그인하고 공감하기' : card.is_liked ? '공감 취소' : '공감');
+  if (!parkMember()) like.title = '로그인하고 공감하기';
   like.setAttribute('aria-pressed', String(!!card.is_liked));
   like.disabled = reactionPending.has(`like:${card.id}`) || !canReact(!!card.is_liked);
   like.append(icon('heart'), node('span', 'action-count', card.like_count || 0));
@@ -1425,7 +1426,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   if (!compact && card.kind !== 'event') {
     const save = node('button', 'save');
     save.type = 'button'; save.dataset.reaction = 'bookmark'; save.dataset.cardId = card.id;
-    save.setAttribute('aria-label', card.is_bookmarked ? '메모함에서 빼기' : '메모함에 담기');
+    save.setAttribute('aria-label', !parkMember() ? '로그인하고 메모함에 담기' : card.is_bookmarked ? '메모함에서 빼기' : '메모함에 담기');
     save.setAttribute('aria-pressed', String(!!card.is_bookmarked));
     save.disabled = reactionPending.has(`bookmark:${card.id}`) || !canReact(!!card.is_bookmarked);
     save.append(icon('bookmark'));
@@ -1615,6 +1616,12 @@ async function loadFeed(more = false, quiet = false) {
     : (positionIsFresh(nearbyPosition) ? nearbyPosition : null);
   // Public cards load before location warm-up, which starts after first paint.
   let data, error, requestedAt = new Date().toISOString();
+  const slowFeedTimer = !more && !quiet ? setTimeout(() => {
+    if (version !== feedRun || !feedLoading || feed.hidden) return;
+    banner('카드 연결이 늦어지고 있어요. 잠시만 기다려 주세요.');
+    const status = list.querySelector('.park-feed-loading-status, .reply-empty');
+    if (status) status.textContent = '카드 연결이 늦어지고 있어요. 잠시만 기다려 주세요.';
+  }, 5000) : null;
   if (feedMode === 'events') {
     try { data = await feedWithinDeadline(noteRpc('list_my_events', {})); } catch (cause) { error = cause; }
   } else if (feedMode === 'all' && !feedTerm) {
@@ -1632,6 +1639,7 @@ async function loadFeed(more = false, quiet = false) {
   } else {
     try { ({ data, error } = await feedWithinDeadline(filteredFeed())); } catch (cause) { error = cause; }
   }
+  clearTimeout(slowFeedTimer);
   if (version !== feedRun) return false;
   feedLoading = false;
   if (error) {
@@ -2320,7 +2328,7 @@ function canWrite() {
   return !!noteState && !noteState.is_restricted;
 }
 function canReact(alreadySelected = false) {
-  return alreadySelected || (!!noteState && !noteState.is_restricted);
+  return !parkMember() ? authKnown : alreadySelected || (!!noteState && !noteState.is_restricted);
 }
 function writingMessage() {
   if (!noteState) return '공원 운영 상태를 확인하는 중이에요';
@@ -2381,10 +2389,20 @@ async function toggleReaction(cardId, reaction) {
   if (!['like', 'bookmark'].includes(reaction)) return;
   const card = cache.get(cardId), key = `${reaction}:${cardId}`, userId = session?.user?.id, epoch = identityEpoch;
   if (!card || reactionPending.has(key)) return;
-  if (!userId) { message('대문에서 로그인하면 공감하고 메모함에 저장할 수 있어요.'); return; }
+  if (!parkMember()) { openParkLogin(cardId); return; }
   const field = reaction === 'like' ? 'is_liked' : 'is_bookmarked', wasSelected = !!card[field];
   if (!canReact(wasSelected)) { message(writingMessage()); return; }
   reactionPending.add(key); updateReactionButtons(); message('');
+  // Paint a provisional count immediately; the authoritative card read below
+  // replaces it. Do not mutate the cache or persist an unconfirmed reaction.
+  if (reaction === 'like') for (const button of document.querySelectorAll('[data-reaction="like"]')) {
+    if (button.dataset.cardId !== cardId) continue;
+    button.setAttribute('aria-pressed', String(!wasSelected));
+    button.setAttribute('aria-label', wasSelected ? '공감' : '공감 취소');
+    button.setAttribute('aria-busy', 'true');
+    const count = button.querySelector('.action-count');
+    if (count) count.textContent = String(Math.max(0, Number(card.like_count || 0) + (wasSelected ? -1 : 1)));
+  }
   try {
     const request = wasSelected
       ? query().from('reactions').delete().eq('card_id', cardId).eq('user_id', userId).eq('kind', reaction)
@@ -2408,6 +2426,8 @@ async function toggleReaction(cardId, reaction) {
   } catch (error) {
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
     console.warn('Note reaction:', error);
+    // Restore the last confirmed state if the write or its verification fails.
+    if (reaction === 'like' && cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
     message('반영 여부를 확인하지 못했어요. 카드를 새로고침한 뒤 다시 확인해 주세요.');
   } finally {
     if (session?.user?.id === userId && identityEpoch === epoch) { reactionPending.delete(key); updateReactionButtons(); }
