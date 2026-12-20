@@ -1000,7 +1000,9 @@ function onPointerUp(e){
   e.preventDefault();const now=pointerTime(e);
   if(pointer.waiting){clearPointer();updatePower();return;}
   const automatic=!laserEnabled()&&drawElapsed(now)>=DRAW_LIMIT;
-  if(!automatic)moveTouchAim(e);
+  // Small finger roll on lift should not pull a lined-up shot off target.
+  const roll=e.pointerType==='touch'&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<3;
+  if(!automatic&&!roll)moveTouchAim(e);
   releaseShot(automatic,now);
 }
 for(const el of [touchpad]){
@@ -1781,6 +1783,18 @@ function drawReticle(){
   if(drawSightEdge(p))return;
   const scoped=hasScope()&&state.zoom===equippedScope();
   const radius=scoped?4:held?10:8;ctx.save();ctx.lineCap='round';
+  if(held){
+    // Keep eyes on the target during the stable window and final countdown.
+    const elapsed=drawElapsed(), left=DRAW_LIMIT-elapsed;
+    const timed=steady&&activeBow().handSwayFactor!==0;
+    if(timed||left<=2){
+      const fraction=timed?(state.steadyStart+state.steadyDuration-elapsed)/state.steadyDuration:left/2;
+      const r=scoped?47:25;
+      circle(p.x,p.y,r,null,'#142e37a0',4);
+      ctx.beginPath();ctx.arc(p.x,p.y,r,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.max(0,Math.min(1,fraction)));
+      ctx.strokeStyle=timed?'#98ffc7':'#ffba61';ctx.lineWidth=3;ctx.stroke();
+    }
+  }
   if(scoped){
     circle(p.x,p.y,43,'#b3d0b209','#314d3c66',1.2);
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){line(p.x+dx*19,p.y+dy*19,p.x+dx*39,p.y+dy*39,'#244532b3',1);}

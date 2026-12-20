@@ -222,6 +222,7 @@ function startRun(mode = 'hunt') {
     seed: (Date.now() % 2147483647) ^ (p.kills + 1), mode,
   });
   state.world.silent = false;
+  resetDrag();
   state.aim = null;
   state.active = false;
   state.anims = [];
@@ -598,6 +599,15 @@ function render() {
        도구가 조수 얼굴·몸을 덮지 않고 앞쪽 사냥감 위로만 내려온다. */
     for (const anim of state.anims) if (anim.helper) drawWeapon(ctx, anim, state.clock);
     for (const [i, helper] of world.helpers.entries()) drawHelper(ctx, helper, state.clock, i);
+    if (state.pointerDown && state.aim && state.running) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(state.aim.x, state.aim.y, world.player.attack.radius + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fff3b9';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
     if (state.aim && state.running) drawAim(ctx, state.aim, world.player.attack.radius, state.clock);
     for (const anim of state.anims) if (!anim.helper) drawWeapon(ctx, anim, state.clock);
   }
@@ -676,17 +686,26 @@ function frame(now) {
 function pointerPos(event) {
   const rect = el.canvas.getBoundingClientRect();
   const sx = state.width / rect.width, sy = state.height / rect.height;
-  const lift = TOUCH_LIFT[event.pointerType] ?? 0;
+  // Fade the offset at both edges so the entire field stays reachable.
+  const y = (event.clientY - rect.top) * sy;
+  const lift = Math.min(TOUCH_LIFT[event.pointerType] ?? 0,
+    Math.max(0, y * .48), Math.max(0, (state.height - y) * .65));
   return {
     x: clamp((event.clientX - rect.left) * sx, 8, state.width - 8),
     y: clamp((event.clientY - rect.top) * sy - lift, 8, state.height - 8),
   };
 }
 
+function resetDrag() {
+  state.pointerDown = false;
+  state.dragId = null;
+}
+
 function bindInput() {
   const canvas = el.canvas;
   canvas.addEventListener('pointerdown', event => {
-    if (!state.running || state.paused) return;
+    if (!state.running || state.paused || state.pointerDown || event.isPrimary === false || event.button !== 0) return;
+    state.dragId = event.pointerId;
     event.preventDefault();
     try { canvas.setPointerCapture?.(event.pointerId); } catch { /* capture is optional */ }
     state.pointerDown = true;
@@ -695,23 +714,27 @@ function bindInput() {
     audio.resume();
   });
   canvas.addEventListener('pointermove', event => {
-    if (!state.pointerDown || !state.running) return;
+    if (!state.pointerDown || state.dragId !== event.pointerId || !state.running || state.paused) return;
     event.preventDefault();
     state.aim = pointerPos(event);
   });
   const release = event => {
-    if (!state.pointerDown) return;
-    state.pointerDown = false;
+    if (!state.pointerDown || event.pointerId !== state.dragId) return;
+    resetDrag();
     if (state.running) state.aim = pointerPos(event);
   };
   canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  // Cancellation has no valid lift position. Keep the last valid target.
+  const cancel = e => { if (state.dragId === e.pointerId) resetDrag(); };
+  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('lostpointercapture', cancel);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 /* ---------------------------------------------------------------- sheets -- */
 
 function openSheet(name) {
+  resetDrag();
   state.sheet = name;
   el.sheet.hidden = false;
   if (state.running) state.paused = true;
@@ -1200,10 +1223,12 @@ function bindUi() {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      resetDrag();
       if (state.running && !state.sheet) { state.paused = true; }
       audio.stopBgm();
       persist();
     } else if (state.running && !state.sheet) {
+      state.last = performance.now();
       state.paused = false;
       audio.startBgm(state.mode === 'boss' ? 'boss' : 'hunt');
     }

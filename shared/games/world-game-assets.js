@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261220-motion2'
+ const revision='20261220-aim3'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -28,7 +28,7 @@
   festival:'1.6.26',
   restaurants:'1.13.39',
   recommendations:'1.7.2',
-  archery:'3.8.7',
+  archery:'3.9.0',
   bang:'1.16.5',
   tank:'1.22.2',
   solitaire:'1.11.1',
@@ -40,7 +40,7 @@
   ttang:'1.11.2',
   photo_ttang:'1.12.1',
   mole:'1.16.0',
-  ant:'1.3.3',
+  ant:'1.4.0',
   runner:'3.10.0',
   stacker:'2.0.0',
   breakout:'1.14.0',
@@ -65,7 +65,7 @@
   festival:['/games/festival-schedule/world-festival-schedule.css?v=20261204-outing-map1','/games/festival-schedule/world-festival-schedule.js?v=20261214-agit-device1'],
   restaurants:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/world-restaurant-guide.css?v=20261204-outing-map1','/games/certified-restaurants/world-restaurant-guide.js?v=20261217-restaurants-c2s57','/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
-  archery:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261129-guest-trial1'],
+  archery:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261220-aim3'],
   bang:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/bang/world-bang-game.js?v=20261208-zu2'],
   sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261208-hangeul-zu1'],
   tank:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261208-zu2'],
@@ -76,7 +76,7 @@
   spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261211-member-settings1'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261204-agit-menu2'],
   photo_ttang:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/photo-ttang/photo-ttang-access.js?v=20261213-arcade-all1','/games/photo-ttang/photo-ttang-ranking.js?v=20261211-member-settings1','/games/photo-ttang/photo-ttang-bridge.js?v=20261216-photo-login1'],
-  ant:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ant-hunter/world-ant-game.css?v=20261212-helperart4','/games/ant-hunter/world-ant-game.js?v=20261218-ant-rank1'],
+  ant:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ant-hunter/world-ant-game.css?v=20261212-helperart4','/games/ant-hunter/world-ant-game.js?v=20261220-aim3'],
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261220-motion2'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261220-motion2'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261220-motion2'],

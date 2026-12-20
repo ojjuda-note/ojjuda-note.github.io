@@ -71,6 +71,8 @@ assert.doesNotMatch(gameButton('festival'),/game-test-badge/,'daily festival inf
 let launchOptions;
 ctx.window.OjjudaArcheryGame={open:options=>{launchOptions=options;}};
 vm.runInContext(world.slice(world.indexOf('function Al('),world.indexOf('// User-requested exits ask first;',world.indexOf('function Al('))),ctx);
+ctx.isAgitMember=()=>false;
+ctx.worldPlayFeatureAllowed=()=>true;
 ctx.Al('archery');assert.deepEqual(Object.keys(launchOptions).sort(),['owner','authorized','onAmmoStatus','onRoundStart','onRoundComplete','onAmmoSpend','onAmmoBuy','onCoachBuy','onAmmoReceipt','onCoinExchange','onCoinReceipt'].sort(),'event ammo and ranked completion use explicit parent callbacks');
 assert.equal(launchOptions.owner,null);assert.ok(!('client' in launchOptions),'the authenticated client stays in the arcade');
 assert.equal(launchOptions.authorized(),true);ctx.D.online=true;ctx.D.user={id:'other'};assert.equal(launchOptions.authorized(),false);
@@ -155,7 +157,7 @@ assert.equal(read('games/forest-archer/bullet-cinematic.mjs').match(/from '\.\/v
  assert.equal(rpcCalls.length,4,'old account callbacks cannot submit another score');
  ctx.D.online=false;
  let assetsReady=false,completeLoad,opened=0,rendered=0;
- const boot=vm.createContext({URL,Promise,console,
+ const boot=vm.createContext({URL,Promise,console,worldPlayFeatureAllowed:()=>true,isAgitMember:()=>false,
   window:{OjjudaGameAssets:{ready:()=>assetsReady,load:()=>new Promise(resolve=>{completeLoad=()=>{assetsReady=true;resolve();};})},
    OjjudaArcheryGame:{open:()=>{opened++;assert.equal(boot.g.tab,'place');assert.equal(boot.g.place.id,'arcade');}}},
   location:{href:'https://ojjuda.kr/world.html?game=archery'},D:{online:false},g:{tab:'arcade',place:null},
@@ -163,7 +165,7 @@ assert.equal(read('games/forest-archer/bullet-cinematic.mjs').match(/from '\.\/v
   py:()=>{},H:()=>{rendered++;},sr:{tab:({tab})=>{boot.g.tab='place';boot.g.place={id:tab};}},
   worldParkNotes:null,resolveWorldProfilePhoto:()=>{},m1:()=>{},x1:()=>Promise.resolve(),bm:true});
  const start=world.indexOf('function openWorldGameLink(');
- vm.runInContext(world.slice(start,world.indexOf('// Member rooms use their own account;',start)),boot);
+ vm.runInContext(world.slice(start,world.indexOf('function notifyStreakSaved(',start)),boot);
  vm.runInContext(world.slice(world.indexOf('function Al('),world.indexOf('// User-requested exits ask first;',world.indexOf('function Al('))),boot);
  boot.my();
  assert.equal(typeof completeLoad,'function','initialized direct entry starts the asset load');

@@ -20,17 +20,20 @@ const proof = process.env.ARCHERY_MOBILE_PROOF_DIR;
       {width: 768, height: 900},
       {width: 1280, height: 800}
     ]) {
-      const page = await browser.newPage({viewport, isMobile: viewport.width < 800, hasTouch: true, reducedMotion: 'reduce'});
+      const host = await browser.newPage({viewport, isMobile: viewport.width < 800, hasTouch: true, reducedMotion: 'reduce'});
       const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
-      await page.route('**/*', route => {
+      host.on('pageerror', error => errors.push(error.message));
+      await host.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.hostname !== 'fixture.test') return route.abort();
+        if(url.pathname==='/host')return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>dialog{padding:0;border:0;max-width:100vw;max-height:100vh;width:100%;height:100%}header{display:none}iframe{width:100%;height:100%;border:0;display:block}</style><body><script src="/games/forest-archer/world-archery-game.js"></script><script>OjjudaArcheryGame.open()</script>'});
         const file = path.resolve(root, '.' + decodeURIComponent(url.pathname));
         if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return route.abort();
         return route.fulfill({path: file});
       });
-      await page.goto('https://fixture.test/games/forest-archer/index.html');
+      // Direct visits redirect to the arcade. Exercise the same embedded layout.
+      await host.goto('https://fixture.test/host');
+      const page = await (await host.waitForSelector('iframe')).contentFrame();
       await page.locator('#gameCanvas').waitFor({state: 'visible'});
       await page.locator('#stageName').waitFor({state: 'visible'});
 
@@ -70,7 +73,7 @@ const proof = process.env.ARCHERY_MOBILE_PROOF_DIR;
         await page.waitForSelector('#aimTouchpad[aria-disabled="false"]');
         const bounds = await pad.boundingBox();
         const finger = {x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2};
-        const input = await page.context().newCDPSession(page);
+        const input = await host.context().newCDPSession(host);
         await input.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [finger]});
         await page.waitForSelector('#aimTouchpad[data-active="true"]');
         // A changing browser toolbar relays a height-only resize to the playfield.
@@ -92,9 +95,9 @@ const proof = process.env.ARCHERY_MOBILE_PROOF_DIR;
 
       if (proof) {
         fs.mkdirSync(proof, {recursive: true});
-        await page.screenshot({path: path.join(proof, `archery-${viewport.width}.png`)});
+        await host.screenshot({path: path.join(proof, `archery-${viewport.width}.png`)});
       }
-      await page.close();
+      await host.close();
     }
     console.log('PASS: archery range, ranking shortcut and menu fit 320/360/390/768/1280px screens');
   } finally {
