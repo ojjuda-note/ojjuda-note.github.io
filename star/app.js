@@ -640,9 +640,11 @@ function listenForMotion(quiet){
 }
 $('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();};
 function applyPlace(site,manual){
- if((loc.live&&!site.live)||(loc.approx&&!site.approx))$('nightWeather')?.close();
+ const weather=$('nightWeather');
+ if((loc.live&&!site.live)||(loc.approx&&!site.approx&&!site.live))weather?.close();
  Object.assign(loc,{height:0,live:false,approx:false},site);
  refreshForecast?.();
+ if(weather?.open)weather.dispatchEvent(new Event('skyplacechange'));
  $('place').textContent=loc.live?'내 위치':loc.approx?'주변 지역':'서울 기준';
  $('gpsSource').textContent='사용 위치: '+$('place').textContent;
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
@@ -737,7 +739,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261220-ux2');
+ const weatherModule=()=>import('./night-weather.js?v=20261221-forecast1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
