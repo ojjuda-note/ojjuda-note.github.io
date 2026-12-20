@@ -23,11 +23,11 @@ const tags='utm_source=threads&utm_medium=social&utm_campaign=onecard-20261121&u
     const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
     for(const offline of [false,true]){
       await page.goto('https://ojjuda.kr/?auth=signup&ref=00000000-0000-4000-8000-000000000001&'+tags+(offline?'&fixture_offline=1':''));
-      await page.locator('#signup-birth').waitFor();
-      assert.equal(await page.evaluate(() => campaignFixture.calls.some(x => x.name === 'record_campaign_event')),false,'signup does not measure an unclassified age');
-      await page.locator('#signup-birth').fill('000101');await page.locator('#signup-code').fill('3');
+      await page.locator('#nickname').waitFor();
+      assert.equal(await page.evaluate(() => campaignFixture.calls.some(x => x.name === 'record_campaign_event')),false,'signup does not measure before age attestation');
+      assert.equal(await page.locator('#signup-birth').isVisible(),false);
       await page.locator('#signup-referrer').waitFor();await page.waitForFunction(()=>document.getElementById('signup-referrer').value==='초대회원');
-      for(const [id,value]of Object.entries({email:'campaign-fixture@ojjuda.kr',password:'fixture-password','password-confirm':'fixture-password','signup-birth':'000101','signup-code':'3','signup-phone':'01023456789'}))await page.locator('#'+id).fill(value);
+      for(const [id,value]of Object.entries({email:'campaign-fixture@ojjuda.kr',password:'fixture-password'}))await page.locator('#'+id).fill(value);
       await page.locator('#age-check').check();await page.locator('#policy-check').check();await page.locator('#auth-submit').click();
       await page.waitForFunction(()=>campaignFixture.signups.length===1);
       const sent=await page.evaluate(()=>campaignFixture.signups[0].options.data);

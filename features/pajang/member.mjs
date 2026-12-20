@@ -129,6 +129,39 @@ function correctMissingNickname(candidate,error,save,signal) {
   });
 }
 
+// Only an account with missing private registration fields gets this form.
+// No program is warmed before a fresh server authorization after the save.
+function showIdentityCompletion(db, expected, identity, signal) {
+  showGate('파장 이용에 필요한 생년월일과 성별을 확인해 주세요.');
+  const gate=document.getElementById('gate'), form=document.createElement('form');
+  form.className='pajang-nickname-recovery'; form.dataset.pajangIdentityCompletion='';
+  const addField=(labelText,control)=>{const label=document.createElement('label');label.textContent=labelText;label.append(control);form.append(label);return control;};
+  let birth,gender;
+  if(!identity?.birth_date){birth=document.createElement('input');birth.type='date';birth.min='1900-01-01';birth.required=true;birth.name='birth_date';addField('생년월일',birth);}
+  if(!identity?.gender){gender=document.createElement('select');gender.name='gender';gender.required=true;
+    for(const [value,text] of [['','선택'],['male','남성'],['female','여성']]){const option=document.createElement('option');option.value=value;option.textContent=text;gender.append(option);}addField('성별',gender);}
+  const consent=document.createElement('input');consent.type='checkbox';consent.required=true;addField('입력 정보의 비공개 저장에 동의해요.',consent);
+  const status=document.createElement('p');status.setAttribute('role','alert');const button=document.createElement('button');button.type='submit';button.textContent='저장하고 계속하기';form.append(status,button);gate.insertBefore(form,gate.querySelector('a'));
+  let saving=false;
+  signal.addEventListener('abort',()=>{if(birth)birth.value='';if(gender)gender.value='';for(const input of form.elements)input.disabled=true;},{once:true});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(saving||signal.aborted||!form.reportValidity()||!consent.checked)return;
+    saving=true;button.disabled=true;status.textContent='저장 중…';
+    try{
+      const current=accountData(await db.auth.getSession())?.session;
+      if(signal.aborted||current?.user?.id!==expected||current.user.is_anonymous||!current.access_token)return;
+      const write=db.rpc('complete_my_member_identity',{p_birth_six:birth?.value||null,p_gender_code:gender?.value||null,p_phone:null,p_consent:true});
+      const result=await write.setHeader('Authorization','Bearer '+current.access_token);
+      if(signal.aborted)return;
+      if(result.error)throw result.error;
+      const after=accountData(await db.auth.getSession())?.session;
+      if(!signal.aborted&&after?.user?.id===expected)location.reload();
+    }catch(error){if(!signal.aborted)status.textContent=/signup_age_14|invalid_birth/.test(error.message||'')?'생년월일을 확인해 주세요.': '저장하지 못했어요. 다시 시도해 주세요.';}
+    finally{saving=false;if(!signal.aborted)button.disabled=false;}
+  });
+  (birth||gender)?.focus({preventScroll:true});
+}
+
 export async function requireMember(action='entry',onSession,onResult) {
   verifiedUser=undefined;
   try {
@@ -205,6 +238,17 @@ export async function requireMember(action='entry',onSession,onResult) {
       if(!await recoverySession())return;
     }
     if(result.error){
+      if(result.error.code==='42501' && ['파장은 성인 회원만 이용할 수 있어요.','파장은 만 19세 이상 회원만 이용할 수 있어요.'].includes(result.error.message)){
+        const current=accountData(await db.auth.getSession())?.session;
+        if(changed||current?.user?.id!==expected||current.user.is_anonymous||!current.access_token)return;
+        const lookup=db.rpc('get_my_member_identity');
+        const own=await (typeof lookup.setHeader==='function'?lookup.setHeader('Authorization','Bearer '+current.access_token):lookup);
+        const after=accountData(await db.auth.getSession())?.session;
+        if(changed||after?.user?.id!==expected)return;
+        if(!own.error && (own.data===null || (own.data && ('birth_date' in own.data) && (!own.data.birth_date || !own.data.gender)))){
+          showIdentityCompletion(db,expected,own.data,recovery.signal);return;
+        }
+      }
       if(action==='state' && result.error.code==='42501' && result.error.message==='먼저 파장에 참여해 주세요.'){
         const entry=await db.rpc('pajang_member',{p_action:'entry',p_data:{}});
         if(changed)return;

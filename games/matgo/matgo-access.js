@@ -91,7 +91,7 @@
         authUserId = userId;
         const result = await timed(service.rpc('get_my_member_identity'));
         if (result.error) throw reject('unavailable');
-        if (!result.data) throw reject('identity');
+        if (!result.data || result.data.age === null) throw reject('identity');
         if (result.data.locked !== true || !Number.isInteger(result.data.age) || result.data.age < 0 || result.data.age > 150) throw reject('unavailable');
         if (typeof result.data.adult_eligible !== 'boolean') throw reject('unavailable');
         if (!result.data.adult_eligible) throw reject('underage');

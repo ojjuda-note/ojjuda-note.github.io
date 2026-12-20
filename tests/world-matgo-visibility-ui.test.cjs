@@ -18,7 +18,8 @@ S={auth:{getUser:async()=>({data:{user:D.online?D.user:null}}),
   if(name==='get_my_member_identity')return window.identityError?{error:{message:'offline'}}:{data:window.memberRecord};
   if(window.saveError)return {error:{message:'offline'}};
   if(name==='complete_my_member_identity'){
-   const info=window.OjjudaIdentity.parseBirth(params.p_birth_six,params.p_gender_code,undefined,false);
+   const birth=params.p_birth_six, gender=params.p_gender_code;
+   const info={birthDate:birth,gender,age:Number(window.OjjudaIdentity.todayKorea().slice(0,4))-Number(birth.slice(0,4))};
    window.memberRecord={birth_date:info.birthDate,gender:info.gender,age:info.age,adult_eligible:info.age>=19,locked:true,phone_number:params.p_phone};
   }else if(name==='update_my_phone_number')window.memberRecord.phone_number=params.p_phone;
   return {data:window.memberRecord};
@@ -53,8 +54,8 @@ g.tab='my';H();
     assert.equal(await button.count(), 0, 'missing identity initially hides Matgo');
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'Arcade uses a room list without public chat');
     const register = async () => {
-      await page.locator('#wm-birth').fill('900101');
-      await page.locator('#wm-code').fill('1');
+      await page.locator('#wm-birth').fill('1990-01-01');
+      await page.locator('#wm-code').selectOption('male');
       await page.locator('#wm-phone').fill('01012345678');
       await page.locator('#wm-consent').check();
       await page.getByRole('button', { name: '개인정보 등록', exact: true }).click();
@@ -68,19 +69,23 @@ g.tab='my';H();
     assert.equal(await button.count(), 1);
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'age-gate refresh does not restore public chat');
     assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '막고', 'ranking includes newly eligible game');
-    await button.click();
+    await page.evaluate(()=>matgoTest.actions['enter-place']({id:'arcade'}));
+    // This fixture strips external layout CSS; check the real delegated handler instead of hit-testing.
+    await button.evaluate(el=>el.click());
     await page.locator('#matgo-overlay iframe').waitFor();
     await page.getByRole('button', { name: '막고 닫기', exact: true }).click();
 
-    // Legacy-member entry prompt uses the same save hook, without re-login.
+    // General entry does not show an identity prompt; the explicit settings use the same save hook.
     await page.evaluate(() => {
       matgoTest.actions.tab({ tab: 'my' });
       matgoTest.switchUser('entry-member', null);
       matgoTest.actions.tab({ tab: 'arcade' });
     });
-    await page.getByRole('dialog', { name: '기본정보를 입력해 주세요', exact: true }).waitFor();
+    assert.equal(await page.locator('#world-member-info').count(),0);
+    await page.evaluate(()=>matgoTest.actions['member-info-open']());
     await register();
-    await page.locator('#world-member-info').waitFor({ state: 'detached' });
+    await page.locator('#wm-birth-date').waitFor();
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => OjjudaMatgoAccess.visible());
     await page.evaluate(() => matgoTest.actions['enter-place']({ id: 'arcade' }));
     await button.waitFor();
@@ -123,6 +128,6 @@ g.tab='my';H();
     assert.equal(await page.evaluate(() => OjjudaMatgoAccess.visible()), false);
     assert.equal(await button.count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS: both identity forms restore Matgo immediately; game opens, room-only Arcade survives, re-entry recovers, minors and failed saves remain blocked.');
+    console.log('PASS: explicit identity registration restores Matgo immediately; game opens, room-only Arcade survives, re-entry recovers, minors and failed saves remain blocked.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

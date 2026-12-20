@@ -57,9 +57,9 @@
       function renderSaved() {
         birth.value = info.birth_date || ''; gender.value = info.gender || '';
         masked.textContent = info.phone_masked || '등록된 전화번호가 없어요.';
-        phone.value = ''; phone.required = !info.registered;
+        phone.value = ''; phone.required = false;
         phone.placeholder = info.registered ? '변경할 때만 입력' : '010-0000-0000';
-        age.textContent = info.registered ? `현재 만 ${info.age}세 · 가입 당시 만 ${info.age_at_signup}세` : '회원정보를 아직 등록하지 않았어요.';
+        age.textContent = info.age != null ? `현재 만 ${info.age}세 · 가입 당시 만 ${info.age_at_signup}세` : '회원정보를 아직 등록하지 않았어요.';
       }
       renderSaved(); body.append(form);
       let busy = false;

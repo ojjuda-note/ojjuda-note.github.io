@@ -28,9 +28,9 @@ const {chromium}=require('playwright'),root=path.resolve(__dirname,'..'),origin=
    }};window.supabase={createClient:()=>client};window.OjjudaGetClient=async()=>client;
   });
   page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async(query='')=>{await page.goto(origin+'/?auth=signup'+query);await page.locator('#auth-dialog[open]').waitFor();await page.locator('#signup-birth').fill('000101');await page.locator('#signup-code').fill('3');await page.locator('#signup-referrer').waitFor();};
+  const open=async(query='')=>{await page.goto(origin+'/?auth=signup'+query);await page.locator('#auth-dialog[open]').waitFor();assert.equal(await page.locator('#signup-birth').isVisible(),false);if(await page.locator('#signup-referral-toggle').isVisible())await page.locator('#signup-referral-toggle').click();await page.locator('#signup-referrer').waitFor();};
   const fill=async()=>{
-   for(const[id,value]of Object.entries({email:'referral-fixture@ojjuda.kr',password:'fixture-password','password-confirm':'fixture-password','signup-birth':'000101','signup-code':'3','signup-phone':'01023456789'}))await page.locator('#'+id).fill(value);
+   for(const[id,value]of Object.entries({email:'referral-fixture@ojjuda.kr',password:'fixture-password'}))await page.locator('#'+id).fill(value);
    await page.locator('#age-check').check();await page.locator('#policy-check').check();
   };
   const confirm=async()=>{await page.getByRole('button',{name:'민준 추천인으로 선택',exact:true}).click();await page.getByRole('button',{name:'이 사람이 맞아요',exact:true}).click();};
@@ -98,7 +98,8 @@ const {chromium}=require('playwright'),root=path.resolve(__dirname,'..'),origin=
   assert.equal(await page.evaluate(()=>referralFixture.searches.length),3,'switching tabs preserves candidates and confirmation without a new lookup');
   await page.locator('[data-close-dialog]').click();
   await page.locator('#account-actions [data-open-auth="signup"]').click();
-  await page.locator('#signup-birth').fill('000101');await page.locator('#signup-code').fill('3');
+  assert.equal(await page.locator('#signup-birth').isVisible(),false);
+  if(await page.locator('#signup-referral-toggle').isVisible())await page.locator('#signup-referral-toggle').click();
   assert.equal(await page.locator('#signup-referrer').inputValue(),'');
 
   await page.clock.install({time:new Date('2026-11-16T00:00:00Z')});

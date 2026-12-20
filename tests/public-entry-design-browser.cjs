@@ -330,12 +330,12 @@ async function openSpace(page, space) {
       await dialog.waitFor(); await settled(page);
       await doubleText(page, '#auth-dialog');
       await fits(page, checkpoint, ['#login-tab', '#signup-tab', '[data-close-dialog]']);
-      const labelFits = await dialog.locator('label[for="signup-birth"]').evaluate(label => {
+      const labelFits = await dialog.locator('label[for="nickname"]').evaluate(label => {
         const text = document.createRange();
         text.selectNodeContents(label);
         return text.getBoundingClientRect().right <= label.closest('dialog').getBoundingClientRect().right;
       });
-      assert.ok(labelFits, 'double-size birth label stays inside the signup dialog');
+      assert.ok(labelFits, 'double-size nickname label stays inside the signup dialog');
     }
 
     for (const mode of ['signup', 'login']) {
@@ -376,8 +376,7 @@ async function openSpace(page, space) {
       await page.locator(`#auth-dialog[open][data-entry-space="${space.id}"]`).waitFor();
       assert.equal(new URL(page.url()).searchParams.get('ref'), receivedReferral);
       if (space.id === 'park') {
-        await page.locator('#signup-birth').fill('000101');
-        await page.locator('#signup-code').fill('3');
+        assert.equal(await page.locator('#signup-birth').isVisible(),false);
       }
       await page.waitForFunction(() => document.getElementById('signup-referrer')?.value === '초대한이웃');
       assert.ok((await page.evaluate(() => entryFixture.calls)).some(call => call.name === 'resolve_signup_referrer' && call.args.p_ref === receivedReferral), `${space.id}: signup resolves the exact invitation code`);

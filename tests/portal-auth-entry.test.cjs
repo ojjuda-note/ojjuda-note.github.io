@@ -33,7 +33,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   let serviceUser = user;
   let savedNickname = null;
   let focused = null;
-  const elements = new Map(), tasks = new Map(), navigations = [], navigationKinds = [], signups = [], resends = [], signins = [], passwordUpdates = [], recoveries = [], storage = new Map(), nicknameChecks = [], profileReads = [], noteWrites = [];
+  const elements = new Map(), tasks = new Map(), navigations = [], navigationKinds = [], signups = [], resends = [], resetEmails = [], signins = [], passwordUpdates = [], recoveries = [], storage = new Map(), nicknameChecks = [], profileReads = [], noteWrites = [];
   const authListeners = [], referralReads = [], referralVerifications = [], referralResets = [];
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
@@ -80,6 +80,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
         if (invitation && result.data?.session) for (const callback of authListeners) callback('SIGNED_IN', result.data.session);
         return result;
       },
+      async resetPasswordForEmail(address, options) { resetEmails.push({address,options}); return {data:{}}; },
       async resend(args) { resends.push(args); return resendResponse ? await resendResponse(args) : { data: {} }; },
       async signUp(args) {
         signups.push(args);
@@ -147,7 +148,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     for (const [key, value] of Object.entries({ email: 'signup-fixture@ojjuda.kr', password: 'test-password', 'password-confirm': 'test-password', 'signup-birth': '000101', 'signup-code': '3', 'signup-phone': '010-2345-6789' })) element(key).value = value;
     element('age-check').checked = element('policy-check').checked = true;
   };
-  return { element, flush, emit, emitNow, submit, fill, navigations, navigationKinds, signups, resends, signins, passwordUpdates, recoveries, storage, nicknameChecks, profileReads, noteWrites, referralReads, referralVerifications, referralResets, location, history: context.history, window: context.window, client, get focused() { return focused; }, advance: ms => { clock += ms; } };
+  return { element, flush, emit, emitNow, submit, fill, navigations, navigationKinds, signups, resends, resetEmails, signins, passwordUpdates, recoveries, storage, nicknameChecks, profileReads, noteWrites, referralReads, referralVerifications, referralResets, location, history: context.history, window: context.window, client, get focused() { return focused; }, advance: ms => { clock += ms; } };
 }
 
 // The login controller shares its auth client with navigation tracking.
@@ -262,35 +263,16 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   assert.deepEqual(invitedReturn.navigations,['/pajang/?ref='+returnReferral],'direct cancellation preserves the validated invitation');
   assert.equal(invitedReturn.storage.get('ojjuda:signup-referral'),returnReferral);
   for (const destination of ['pajang', 'world', 'note']) {
-    const minimumAge = destination === 'pajang' ? 19 : 14;
     const app = setup(`?auth=login&next=${destination}`); await app.flush();
     app.element('signup-tab').listeners.click();
-    assert.equal(app.element('age-check-text').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${minimumAge}세 이상입니다.`));
-    assert.equal(app.element('[data-identity-prefix]').dataset.pajangSignup, String(destination === 'pajang'));
+    assert.equal(app.element('age-check-text').textContent, '만 14세 이상입니다.');
+    assert.equal(app.element('signup-identity-slot').hidden,true);
     app.fill(); app.element('age-check').checked = false; await app.submit();
-    assert.equal(app.element('auth-feedback').textContent, (minimumAge===19 ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${minimumAge}세 이상인지 확인해 주세요.`));
-    assert.equal(app.focused, 'age-check'); assert.equal(app.signups.length, 0);
-    app.element('age-check').checked = true;
-    app.element('signup-birth').value = String(Number(identity.todayKorea().slice(0, 4)) - 18).slice(2) + '0101';
-    await app.submit();
-    if (destination === 'pajang') {
-      assert.equal(app.signups.length, 0, 'Pajang rejects an 18-year-old before shared Auth signup');
-      assert.match(app.element('auth-feedback').textContent, /만 19세/);
-      assert.equal(app.focused, 'signup-birth');
-      app.element('login-tab').listeners.click(); app.element('signup-tab').listeners.click();
-      assert.equal(app.element('age-check-text').textContent, '올해 만 19세가 되거나 그보다 나이가 많습니다.');
-      app.fill(); await app.submit(); assert.equal(app.signups.length, 1);
-    } else assert.equal(app.signups.length, 1, 'other services retain their existing age boundary');
-  }
-  const ageSwitch = setup('?auth=signup&next=world'); await ageSwitch.flush();
-  for (const [destination, age] of [['pajang',19], ['world',14], ['pajang',19]]) {
-    ageSwitch.element('age-check').checked = true;
-    await closeDialog(ageSwitch);
-    ageSwitch.element(`destination-${destination}`).listeners.click({preventDefault(){}});
-    ageSwitch.element('signup-tab').listeners.click();
-    assert.equal(ageSwitch.element('age-check-text').textContent, (age===19 ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${age}세 이상입니다.`));
-    assert.equal(ageSwitch.element('age-check').checked, false, 'a changed age statement needs a fresh check');
-    assert.equal(ageSwitch.element('[data-identity-prefix]').dataset.pajangSignup, String(age === 19));
+    assert.equal(app.element('auth-feedback').textContent,'만 14세 이상인지 확인해 주세요.');
+    assert.equal(app.focused,'age-check'); assert.equal(app.signups.length,0);
+    app.element('age-check').checked=true; await app.submit();
+    assert.equal(app.signups.length,1);
+    for(const field of ['birth_yymmdd','gender_code','phone_number']) assert.equal(field in app.signups[0].options.data,false);
   }
   assert.match(entrance, /<label id="age-check-label"><input id="age-check" type="checkbox">\s*<span id="age-check-text">만 14세 이상입니다\.<\/span><\/label>/,
     'the native checkbox name comes from the same visible age statement');
@@ -386,42 +368,36 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     assert.equal(app.element('nickname').readOnly, false, 'the automatic nickname remains editable');
     assert.equal(app.element('nickname').tabIndex, 0);
     assert.equal(app.element('nickname-auto-help').hidden, false);
-    assert.equal(app.focused, destination === 'pajang' ? 'nickname' : 'signup-birth', 'signup starts with the first editable field');
+    assert.equal(app.focused, 'nickname', 'signup starts with the first editable field');
     assert.equal(app.element('auth-dialog').open, true);
     assert.equal(app.element('signup-tab').attributes['aria-selected'], 'true');
     entryIdentity(app, destination);
-    assert.equal(app.element('.password-confirm-field').hidden, false);
-    assert.equal(app.element('password-confirm-label').textContent, '비밀번호 확인');
-    assert.equal(app.element('password-confirm').required, true);
-    assert.equal(app.element('password-confirm').disabled, false);
+    assert.equal(app.element('.password-confirm-field').hidden, true);
+    assert.equal(app.element('password-confirm').required, false);
+    assert.equal(app.element('password-confirm').disabled, true);
     assert.equal(app.location.searchParams.get('auth'), null);
     app.fill(); await app.submit();
     assert.equal(app.signups.length, 1);
     const sent = app.signups[0];
     assert.equal(sent.options.data.nickname, generatedNickname, 'signup uses the displayed automatic nickname without manual input');
     assert.equal(sent.options.emailRedirectTo, `https://ojjuda.kr/?next=${destination}`);
-    assert.equal(sent.options.data.phone_number, '01023456789');
-    assert.equal(sent.options.data.birth_yymmdd, '000101');
-    assert.equal(sent.options.data.gender_code, '3');
+    for (const field of ['phone_number','birth_yymmdd','gender_code']) assert.equal(field in sent.options.data,false);
     assert.equal(sent.options.data.age_14_or_older, true);
     assert.equal('age_15_to_69' in sent.options.data, false);
     assert.equal(JSON.parse(app.storage.get('ojjuda_post_confirm_destination')).destination, destination);
     assert.equal(app.element('auth-title').textContent, '이메일을 확인해 주세요');
   }
-  for (const missing of ['nickname', 'email', 'password', 'password-confirm', 'signup-birth', 'signup-code', 'signup-phone', 'age-check', 'policy-check']) {
+  for (const missing of ['nickname', 'email', 'password', 'age-check', 'policy-check']) {
     const app = setup('?auth=signup&next=world'); await app.flush(); app.fill();
     if (missing.endsWith('check')) app.element(missing).checked = false;
     else app.element(missing).value = '';
     await app.submit(); assert.equal(app.signups.length, 0, `${missing} must be required`);
     assert.equal(app.focused, missing, `focus the missing signup field: ${missing}`);
     if (missing === 'age-check') assert.equal(app.element('auth-feedback').textContent, '만 14세 이상인지 확인해 주세요.');
-    if (missing === 'password-confirm') assert.match(app.element('auth-feedback').textContent, /비밀번호 확인을 입력/);
   }
   const corrected = setup('?auth=signup'); await corrected.flush();
   for (const [field, value, message] of [
-    ['signup-birth', '000101', /생년월일/], ['signup-code', '3', /성별/],
     ['email', 'signup-fixture@ojjuda.kr', /^이메일을 입력해 주세요\.$/], ['password', 'test-password', /비밀번호/],
-    ['password-confirm', 'test-password', /비밀번호 확인/], ['signup-phone', '010-2345-6789', /전화번호/],
     ['age-check', true, /14세/], ['policy-check', true, /이용약관/]
   ]) {
     corrected.element('auth-submit').focus();
@@ -433,13 +409,6 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   }
   await corrected.submit();
   assert.equal(corrected.signups.length, 1, 'the corrected form submits once');
-  for (const [field, value] of [['signup-birth', '000230'], ['signup-code', '9'], ['signup-phone', '010-1111-1111']]) {
-    const app = setup('?auth=signup'); await app.flush(); app.fill();
-    app.element(field).value = value;
-    app.element('auth-submit').focus(); await app.submit();
-    assert.equal(app.focused, field);
-    assert.equal(app.signups.length, 0);
-  }
   for (const email of ['person@example.invalid', 'somebody@example.com', 'guest@mailinator.com', 'broken-email']) {
     const app = setup('?auth=signup'); await app.flush(); app.fill();
     app.element('email').value = email;
@@ -451,26 +420,10 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     app.element('auth-form').listeners.input({target:app.element('email')});
     assert.equal(app.element('email-error').hidden,true);
   }
-  for (const phone of ['010-1234-5678', '010-1111-1111', '070-2345-6789']) {
-    const app = setup('?auth=signup'); await app.flush(); app.fill();
-    app.element('signup-phone').value = phone;
-    await app.submit();
-    assert.equal(app.signups.length, 0, `invalid phone must not reach Auth: ${phone}`);
-    assert.match(app.element('auth-feedback').textContent, /휴대전화/);
-  }
-  for (const destination of ['world', 'note']) {
-    const app = setup(`?auth=signup&next=${destination}`); await app.flush(); app.fill();
-    for (const value of ['different-password', 'test-password ']) {
-      app.element('password-confirm').value = value;
-      await app.submit();
-      assert.equal(app.signups.length, 0, 'mismatched passwords must not reach Auth');
-      assert.match(app.element('auth-feedback').textContent, /두 비밀번호가 달라요/);
-    }
-    app.element('password-confirm').value = 'test-password'; await app.submit();
-    assert.equal(app.signups.length, 1, 'correcting the confirmation permits signup');
-    assert.equal(app.element('password').value, '');
-    assert.equal(app.element('password-confirm').value, '');
-  }
+  // Obsolete cached input values must never be sent in an ordinary signup.
+  const stale=setup('?auth=signup');await stale.flush();stale.fill();
+  stale.element('signup-phone').value='invalid';stale.element('signup-birth').value='000230';
+  await stale.submit();assert.equal(stale.signups.length,1);assert.equal('phone_number' in stale.signups[0].options.data,false);
   const login = setup('?auth=login'); await login.flush();
   assert.ok(!login.element('signup-identity-slot').innerHTML, 'only signup needs the generated identity fields');
   login.element('password').value = 'fixture-password';
@@ -480,7 +433,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   assert.ok(login.element('recovery-birth').max);
   assert.ok(!login.element('signup-identity-slot').innerHTML, 'recovery uses its own identity fields');
   login.element('signup-tab').listeners.click();
-  assert.ok(login.element('signup-identity-slot').innerHTML);
+  assert.equal(login.element('signup-identity-slot').hidden,true);
   login.fill();
   login.element('signup-tab').listeners.click();
   assert.equal(login.element('password-confirm').value, 'test-password', 'selecting the current signup tab keeps confirmation');
@@ -640,6 +593,9 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
       }
     });
     await app.flush();
+    app.fill();
+    if (!open) {assert.equal(app.element('guardian-signup-toggle').hidden,true);assert.match(app.element('agit-enrollment-message').textContent,/2027년 1월 5일/);continue;}
+    app.element('guardian-signup-toggle').listeners.click();
     app.fill();
     const today = identity.todayKorea();
     const born = years => String(Number(today.slice(0,4)) - years).slice(2) + today.slice(5).replace('-', '');
@@ -811,7 +767,10 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const failedSession = setup('?auth=signup&next=world', { sessionError: true }); await failedSession.flush();
   assert.equal(failedSession.element('signup-tab').attributes['aria-selected'], 'true');
   const recoveryValues = { email: 'recovery@example.invalid', 'recovery-phone': '+82 10-1234-5678', 'recovery-birth': '2000-02-29', 'recovery-gender': 'male' };
-  const fillRecovery = app => { for (const [key, value] of Object.entries(recoveryValues)) app.element(key).value = value; };
+  const fillRecovery = app => { if(app.element('recovery-identity-slot').hidden)app.element('legacy-recovery-toggle').listeners.click(); for (const [key, value] of Object.entries(recoveryValues)) app.element(key).value = value; };
+  const emailRecovery=setup('?auth=forgot&next=pajang');await emailRecovery.flush();
+  emailRecovery.element('email').value='new-member@ojjuda.kr';await emailRecovery.submit();
+  assert.equal(emailRecovery.resetEmails.length,1);assert.equal(emailRecovery.resetEmails[0].options.redirectTo,'https://ojjuda.kr/?next=pajang');assert.equal(emailRecovery.recoveries.length,0);
   for (const [destination, route] of loginRoutes) {
     const app = setup(`?auth=login&next=${destination}`); await app.flush();
     app.element('forgot-trigger').listeners.click(); fillRecovery(app); await app.submit();
@@ -844,7 +803,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   for (const user of [null, { id: 'existing' }]) {
     const app = setup('?auth=forgot&next=world', { user }); await app.flush();
     assert.equal(app.element('auth-dialog').open, true);
-    assert.equal(app.element('recovery-identity-slot').hidden, false);
+    assert.equal(app.element('recovery-identity-slot').hidden, true);
     fillRecovery(app); await app.submit();
     assert.equal(app.recoveries.length, 1);
     assert.equal(app.recoveries[0].name, 'member-recovery');
@@ -871,6 +830,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   const forgot = guided.element('forgot-trigger');
   forgot.focus(); forgot.listeners.click();
   assert.equal(guided.focused, 'email', 'opening recovery starts at the first input');
+  guided.element('legacy-recovery-toggle').listeners.click();
   for (const [field, value] of Object.entries(recoveryValues)) {
     guided.element('auth-submit').focus();
     await guided.submit();
@@ -894,7 +854,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   remembered.element('email').value = recoveryValues.email;
   remembered.element('forgot-trigger').listeners.click();
   assert.equal(remembered.element('email').value, recoveryValues.email);
-  assert.equal(remembered.focused, 'recovery-phone');
+  assert.equal(remembered.focused, 'email');
   const mismatch = setup('?auth=forgot', { recoveryVerified: false });
   await mismatch.flush(); fillRecovery(mismatch); await mismatch.submit();
   assert.equal(mismatch.element('recovery-reset-button').hidden, true);
@@ -912,7 +872,7 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
   failedReset.element('recovery-reset-button').listeners.click();
   failedReset.element('password').value = failedReset.element('password-confirm').value = 'new-password';
   await failedReset.submit();
-  assert.equal(failedReset.element('recovery-identity-slot').hidden, false);
+  assert.equal(failedReset.element('recovery-identity-slot').hidden, true);
   assert.match(failedReset.element('auth-feedback').textContent, /확인부터 다시/);
   assert.equal(failedReset.element('recovery-reset-button').hidden, true);
   const closed = setup('?auth=forgot'); await closed.flush(); fillRecovery(closed); await closed.submit();

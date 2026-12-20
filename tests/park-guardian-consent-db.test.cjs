@@ -245,6 +245,47 @@ test('Agit grants a scoped 12–13 membership, protects existing apps and revoke
     create function ojjuda_account_deletion.finish(uuid) returns void language plpgsql as $$begin delete from auth.users where id=$1 and id=auth.uid(); end$$;
   `);
   await db.exec(migration('20261204155549_agit_guardian_membership.sql'));
+  // Run both guardian branches on the nullable-identity schema, not only the old trigger.
+  await db.exec(`create table ojjuda_note_internal.member_gender(user_id uuid primary key,gender text,updated_at timestamptz);
+    create schema ojjuda_restaurants_internal;
+    create function ojjuda_restaurants_internal.member_allowed() returns boolean language sql as $$select true$$;
+    create function public.admin_note(text,uuid,text,jsonb) returns void language plpgsql as $$begin end$$;`);
+  for (const name of ['20260928154555_member_phone_edit.sql','20260928154916_member_admin_identity_edit.sql',
+    '20260928155858_retain_withdrawn_member_accounts_one_month.sql','20260929025624_unique_phone_and_verified_recovery.sql',
+    '20260929032535_direct_member_password_recovery.sql','20261122163836_pajang_age_groups.sql']) await db.exec(migration(name));
+  const legacyId=randomUUID();
+  await db.query(`insert into auth.users(id,email,encrypted_password,raw_user_meta_data) values($1,'legacy-member@ojjuda.kr','fixture',$2)`,[legacyId,{birth_yymmdd:'900101',gender_code:'1',phone_number:'01024681357',age_14_or_older:true,terms_version:'ordinary'}]);
+  const oldIdentity=await scalar('select to_jsonb(i) as value from ojjuda_account_internal.member_identity i where user_id=$1',[legacyId]);
+  await db.exec(migration('20261220143000_optional_signup_identity.sql'));
+  assert.deepEqual(await scalar('select to_jsonb(i) as value from ojjuda_account_internal.member_identity i where user_id=$1',[legacyId]),oldIdentity,'existing identity is byte-for-byte unchanged');
+  const minimal=(id,email,metadata={})=>db.query(`insert into auth.users(id,email,encrypted_password,raw_user_meta_data) values($1,$2,'fixture',$3)`,[id,email,{age_14_or_older:true,terms_version:'ordinary',...metadata}]);
+  const first=randomUUID(),second=randomUUID();
+  await minimal(first,'minimal-one@ojjuda.kr'); await minimal(second,'minimal-two@ojjuda.kr');
+  for(const name of ['birth_date','gender','phone_number','age_at_signup'])assert.equal(await scalar('select '+name+' as value from ojjuda_account_internal.member_identity where user_id=$1',[first]),null);
+  await assert.rejects(()=>minimal(randomUUID(),'bad-consent@ojjuda.kr',{age_14_or_older:false}),/signup_consent_required/);
+  await assert.rejects(()=>minimal(randomUUID(),'bad-digits@ojjuda.kr',{birth_yymmdd:'000101'}),/invalid_birth_or_gender_code/);
+  await assert.rejects(()=>minimal(randomUUID(),'bad-phone@ojjuda.kr',{phone_number:'01011111111'}),/invalid_signup_phone/);
+  await claims(first,'authenticated'); await db.exec('set role authenticated');
+  const complete=(birth,gender,phone,consent=true)=>scalar('select public.complete_my_member_identity($1,$2,$3,$4) as value',[birth,gender,phone,consent]);
+  assert.equal(await scalar('select public.pajang_age_group() as value'),'blocked');
+  await assert.rejects(()=>complete('1990-01-01','male',null,false),/identity_consent_required/);
+  const dob='1990-01-01';
+  assert.equal((await complete(dob,null,null)).phone_number,null);
+  assert.equal(await scalar('select public.pajang_age_group() as value'),'blocked','DOB alone does not complete Pajang gender');
+  assert.equal((await complete(null,'male',null)).gender,'male');
+  assert.equal(await scalar('select public.pajang_age_group() as value'),'adult');
+  await assert.rejects(()=>complete('1991-01-01',null,null),/member_identity_locked/);
+  await assert.rejects(()=>complete(null,'female',null),/member_identity_locked/);
+  await assert.rejects(()=>complete(null,null,'01024681357'),/phone_already_registered/);
+  assert.equal((await complete(null,null,'01035682479')).phone_number,'01035682479');
+  await assert.rejects(()=>db.query('select * from ojjuda_account_internal.member_identity'),/permission denied/);
+  await db.exec('reset role');
+  await db.query('delete from auth.users where id=$1',[first]);
+  await assert.rejects(()=>minimal(randomUUID(),'minimal-one@ojjuda.kr'),/rejoin_wait_3_days/);
+  await claims(second,'authenticated'); await db.exec('set role authenticated');
+  await assert.rejects(()=>complete(null,null,'01035682479'),/rejoin_wait_3_days/);
+  await db.exec('reset role');
+
   assert.equal(await scalar("select public.agit_guardian_signup_open()=(now()>=timestamptz '2027-01-05 00:00:00+09') as value"),true);
   const admin=randomUUID(),child=randomUUID(),guardian='guardian-fixture@ojjuda.kr';
   const twelve=await scalar("select ((now() at time zone 'Asia/Seoul')::date-interval '12 years')::date::text as value");
@@ -278,7 +319,8 @@ test('Agit grants a scoped 12–13 membership, protects existing apps and revoke
   assert.equal(await scalar('select public.agit_guardian_code_valid($1) as value',[old]),false);
   assert.equal(await scalar('select public.agit_guardian_code_valid($1) as value',[code]),true);
   assert.equal(await scalar('select public.park_guardian_code_valid($1) as value',[code]),false);
-  await assert.rejects(()=>signup(child,email,twelve,{age_14_or_older:true,terms_version:'ordinary'}),/park_guardian_consent_required/);
+  await assert.rejects(()=>signup(child,email,twelve,{age_14_or_older:true,terms_version:'ordinary'}),/signup_age_14_or_older_required/);
+  await assert.rejects(()=>minimal(child,email),/guardian_consent_required/);
   await assert.rejects(()=>signup(child,email,eleven,metadata(code)),/signup_age_12/);
   await assert.rejects(()=>signup(child,email,thirteen,metadata(code)),/agit_guardian_consent_required/);
   await assert.rejects(()=>signup(child,'different@ojjuda.kr',twelve,metadata(code)),/agit_guardian_consent_required/);

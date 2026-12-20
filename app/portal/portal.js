@@ -54,7 +54,8 @@
   const nickname = $('nickname');
   const submit = $('auth-submit');
   let referral;
-  let verifiedGuardian = null, guardianCheck = 0;
+  let referralExpanded = false;
+  let verifiedGuardian = null, guardianCheck = 0, guardianMode = false, legacyRecovery = false;
   const enrollments = new Map();
   function guardianService() {
     if (authMode !== 'signup') return null;
@@ -107,6 +108,12 @@
     if (active) referral ??= window.OjjudaSignupReferral?.mount($('signup-referral-slot'), client);
     referral?.setActive(active);
   }
+  function syncReferralVisibility() {
+    const active = !guardianMode;
+    const show = active && (referralExpanded || Boolean(window.OjjudaInvite?.pending()));
+    $('signup-referral-slot').hidden = !show;
+    $('signup-referral-toggle').hidden = !active || show;
+  }
   function syncGuardianSignup() {
     const service = guardianService();
     if (!service || !window.OjjudaIdentity?.fields) return;
@@ -125,21 +132,29 @@
       $('guardian-notice-link').href = '/' + service + '/guardian/';
     }
     const junior = birth && birth.age < 14;
-    const ready = Boolean(birth && (!junior || guardianMatches(birth.birthDate)));
-    $('park-guardian-panel').hidden = !junior;
-    $('age-check-label').hidden = !birth || junior;
-    $('signup-phone').closest('.field').hidden = !ready;
-    $('signup-identity-slot').querySelector('.identity-hint').hidden = !ready;
-    for (const input of [nickname, email, password, passwordConfirm]) input.closest('.field').hidden = !ready;
+    const ready = !guardianMode || Boolean(junior && guardianMatches(birth.birthDate));
+    $('guardian-signup-toggle').hidden = !enrollmentOpen(service);
+    $('guardian-signup-toggle').textContent = guardianMode ? '일반 회원가입' : '만 12~13세 보호자 동의 가입';
+    $('signup-identity-slot').hidden = !guardianMode;
+    $('park-guardian-panel').hidden = !guardianMode || !junior;
+    $('age-check-label').hidden = guardianMode;
+    if (guardianMode) {
+      $('signup-phone').closest('.field').hidden = !ready;
+      $('signup-identity-slot').querySelector('.identity-hint').hidden = !ready;
+    }
+    for (const input of [nickname, email, password]) input.closest('.field').hidden = !ready;
+    passwordConfirm.closest('.field').hidden = !guardianMode || !ready;
+    passwordConfirm.disabled = !guardianMode || !ready;
+    passwordConfirm.required = guardianMode && ready;
     $('policy-check').closest('.consent-field').hidden = !ready;
-    $('signup-referral-slot').hidden = !birth || junior;
-    enableReferral(Boolean(birth && !junior));
-    if (service === 'agit' && birth && !junior) window.OjjudaGrowthAttribution?.startSignup();
+    syncReferralVisibility();
+    enableReferral(!guardianMode);
+    if (service === 'agit' && !guardianMode && $('age-check').checked) window.OjjudaGrowthAttribution?.startSignup();
     submit.hidden = !ready;
   }
   async function verifyGuardian() {
     const service = guardianService();
-    if (!client || !service || !enrollmentOpen(service)) return;
+    if (!client || !service || !guardianMode || !enrollmentOpen(service)) return;
     let birth;
     try { birth = signupBirth(); } catch { return; }
     if (birth.age >= 14) return;
@@ -174,7 +189,8 @@
   }
   function prepareSignupFields() {
     const slot = $('signup-identity-slot');
-    if (!slot.hasChildNodes() && window.OjjudaIdentity?.fields) {
+    if (!guardianMode) slot.innerHTML = '';
+    else if (!slot.hasChildNodes() && window.OjjudaIdentity?.fields) {
       slot.innerHTML = window.OjjudaIdentity.fields('signup');
     }
     const group = slot.querySelector('[data-identity-prefix]');
@@ -184,7 +200,7 @@
     }
     const service = guardianService();
     if (service) { loadEnrollmentStatus(service); syncGuardianSignup(); }
-    else enableReferral(true);
+    else { $('signup-identity-slot').hidden = true; $('guardian-signup-toggle').hidden = true; enableReferral(true); syncReferralVisibility(); }
   }
   const forgot = $('forgot-trigger');
   const accountActions = $('account-actions');
@@ -218,6 +234,7 @@
   function showSignupMail(address, redirectTo) {
     const canResend = Boolean(resendButton && client?.auth?.resend);
     showState('이메일을 확인해 주세요', '가입 확인 메일을 보냈어요. 받은편지함·스팸함을 확인해 주세요.' + (canResend ? ' 1분 뒤 다시 보낼 수 있어요.' : ''));
+    $('guest-browse').hidden = false; $('guest-browse').textContent = '인증 전 손님으로 둘러보기';
     if (!canResend) return;
     const mail = { address, redirectTo, view: authViewVersion, busy: false };
     pendingSignupMail = mail;
@@ -304,7 +321,7 @@
     if (text.includes('invalid_signup_email')) return '이메일 형식 또는 일회용 이메일 주소를 확인해 주세요.';
     if (text.includes('invalid_signup_phone')) return '정상적인 010 휴대전화 번호를 입력해 주세요.';
     if (text.includes('user is banned') || text.includes('account_banned')) return '정지된 계정이에요. 관리자에게 문의해 주세요.';
-    if (authMode === 'signup' && text.includes('database error')) return '이미 가입된 전화번호인지 확인해 주세요. 탈퇴 후 3일(72시간) 동안도 같은 이메일이나 전화번호로 다시 가입할 수 없어요.';
+    if (authMode === 'signup' && text.includes('database error')) return '가입 정보를 확인해 주세요. 탈퇴한 이메일은 72시간 동안 다시 가입할 수 없어요.';
     if (text.includes('recovery_rate_limited')) return '확인 요청이 많아요. 15분 뒤 다시 시도해 주세요.';
     if (text.includes('recovery_expired')) return '확인 시간이 지났거나 이미 사용했어요. 회원정보를 다시 확인해 주세요.';
     if (text.includes('recovery_restart_required')) return '변경 결과를 확인하지 못했어요. 회원정보 확인부터 다시 진행해 주세요.';
@@ -424,6 +441,8 @@
     clearSignupMail();
     emailFeedback();
     authMode = mode;
+    guardianMode = false; legacyRecovery = false;
+    $('signup-identity-slot').innerHTML = '';
     resetGuardian();
     $('park-guardian-code').value = '';
     $('park-guardian-panel').hidden = true;
@@ -431,9 +450,9 @@
     $('age-check-label').hidden = false;
     submit.hidden = false;
     $('guest-browse').hidden = mode !== 'login';
+    $('guest-browse').textContent = '둘러보기';
     const guestDestination = pendingDestination || entryDestination || returnQueryDestination || 'world';
-    const yearRule = signupMinimumAge() === 19;
-    const ageStatement = yearRule ? '올해 만 19세가 되거나 그보다 나이가 많습니다.' : `만 ${signupMinimumAge()}세 이상입니다.`;
+    const ageStatement = '만 14세 이상입니다.';
     const pajangAgeNotice = '파장은 한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
     let ageText = $('age-check-text');
     if (!ageText) {
@@ -469,7 +488,10 @@
       button.tabIndex = selected ? 0 : -1;
     });
     dialog.querySelectorAll('.signup-only').forEach(field => { field.hidden = !isSignup; });
-    $('recovery-identity-slot').hidden = !isForgot;
+    $('recovery-identity-slot').hidden = true;
+    $('legacy-recovery-toggle').hidden = !isForgot;
+    $('legacy-recovery-toggle').textContent = '기존 회원정보로 찾기';
+    $('guardian-signup-toggle').hidden = !isSignup || !guardianService() || !enrollmentOpen();
     if (isForgot && window.OjjudaIdentity?.fields) $('recovery-birth').max = window.OjjudaIdentity.todayKorea();
     nickname.closest('.field').hidden = !(isSignup || isNickname);
     nickname.setAttribute('aria-describedby', isSignup ? 'nickname-auto-help' : '');
@@ -477,27 +499,27 @@
     if (isSignup) ensureSignupNickname();
     dialog.querySelector('.email-field').hidden = isReset || isNickname;
     dialog.querySelector('.password-field').hidden = isForgot || isNickname;
-    dialog.querySelector('.password-confirm-field').hidden = !(isSignup || isReset);
-    passwordConfirm.required = isSignup || isReset;
-    passwordConfirm.disabled = !(isSignup || isReset);
+    dialog.querySelector('.password-confirm-field').hidden = !isReset;
+    passwordConfirm.required = isReset;
+    passwordConfirm.disabled = !isReset;
     forgot.hidden = isSignup || isReset || isNickname;
     forgot.textContent = isForgot ? '로그인으로 돌아가기' : '비밀번호를 잊었어요';
     $('password-label').textContent = isReset ? '새 비밀번호' : '비밀번호';
     $('password-confirm-label').textContent = isReset ? '새 비밀번호 확인' : '비밀번호 확인';
     password.autocomplete = isSignup || isReset ? 'new-password' : 'current-password';
     $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : '오쭈다 ' + entrySpace.name;
-    $('auth-intro').textContent = isSignup ? (guardianService() ? '생년월일을 입력해 가입 방법을 확인해 주세요.' : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정 하나로 함께해요.')
-      : isForgot ? '등록된 이메일·전화번호·생년월일·성별을 모두 입력해 주세요.'
+    $('auth-intro').textContent = isSignup ? (guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정 하나로 함께해요.')
+      : isForgot ? '이메일로 비밀번호 재설정 링크를 보내 드려요.'
         : isReset ? '새 비밀번호를 입력하고, 확인 칸에 한 번 더 입력해 주세요.'
           : isNickname ? '공원에서 사용할 닉네임을 정해 주세요.'
           : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정으로 함께해요.';
-    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '회원정보 확인 ' : isReset ? '확인 ' : isNickname ? '공원 시작하기 ' : '로그인 ';
+    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '재설정 메일 보내기 ' : isReset ? '확인 ' : isNickname ? '공원 시작하기 ' : '로그인 ';
     feedback.textContent = notice;
     if ((isSignup || isForgot) && !window.OjjudaIdentity?.fields) feedback.textContent = '회원정보 입력 화면을 불러오지 못했어요. 다시 시도해 주세요.';
     submit.disabled = busy || !client || ((isSignup || isForgot) && !window.OjjudaIdentity);
     if (isSignup && window.OjjudaIdentity?.fields) {
-      $('signup-phone').closest('.field').hidden = false;
-      $('signup-identity-slot').querySelector('.identity-hint').hidden = false;
+      $('signup-identity-slot').hidden = true;
+      syncReferralVisibility();
       syncGuardianSignup();
     }
   }
@@ -517,7 +539,7 @@
       return;
     }
     submit.disabled = busy || (['signup', 'forgot'].includes(mode) && !window.OjjudaIdentity);
-    (guardianService() ? $('signup-birth') : (mode === 'nickname' || mode === 'signup') ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
+    ((mode === 'nickname' || mode === 'signup') ? nickname : mode === 'reset' ? password : email)?.focus({ preventScroll: true });
   }
 
   function showState(title, body, buttonText = '로그인 화면으로') {
@@ -532,6 +554,7 @@
     tabs.hidden = true;
     form.hidden = true;
     $('auth-state').hidden = false;
+    $('guest-browse').hidden = true;
     $('auth-state-message').textContent = body;
     $('back-to-login').textContent = buttonText;
     showDialog();
@@ -852,9 +875,10 @@
     const secret = password.value;
     let guardianCode = null;
     const service = guardianService();
-    if (service) {
+    if (service && guardianMode) {
       try {
         const birth = signupBirth();
+        if (birth.age >= 14) { feedback.textContent = '만 14세 이상은 일반 회원가입을 선택해 주세요.'; return; }
         if (birth.age < 14) {
           if (!guardianMatches(birth.birthDate)) {
             feedback.textContent = '보호자가 받은 가입 코드를 먼저 확인해 주세요.';
@@ -888,7 +912,7 @@
         ? '올바른 이메일을 입력해 주세요. 일회용 이메일은 가입할 수 없어요.' : '이메일 주소를 확인해 주세요.');
       return;
     }
-    if (authMode === 'forgot') {
+    if (authMode === 'forgot' && legacyRecovery) {
       const phoneInput = $('recovery-phone'), birthInput = $('recovery-birth'), genderInput = $('recovery-gender');
       let phone;
       try { phone = window.OjjudaIdentity.normalizePhone(phoneInput.value); }
@@ -911,7 +935,7 @@
       password.focus();
       return;
     }
-    if ((authMode === 'signup' || isPasswordReset) && secret !== passwordConfirm.value) {
+    if ((isPasswordReset || guardianCode) && secret !== passwordConfirm.value) {
       feedback.textContent = passwordConfirm.value ? '두 비밀번호가 달라요. 다시 확인해 주세요.' : '비밀번호 확인을 입력해 주세요.';
       passwordConfirm.focus();
       return;
@@ -919,7 +943,7 @@
     if (authMode === 'signup') {
       prepareSignupFields();
       try {
-        signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, enrollmentOpen(service) ? 12 : signupMinimumAge());
+        if (guardianCode) signupIdentity = window.OjjudaIdentity.read(form, 'signup', true, 12);
         if (!guardianCode) {
           if(window.OjjudaInvite?.pending()&&!referral)throw Error('추천인 입력 화면을 불러오지 못했어요. 새로고침한 뒤 다시 가입해 주세요.');
           signupReferrer = referral?.read() || null;
@@ -930,8 +954,7 @@
         return;
       }
       if (!guardianCode && !$('age-check').checked) {
-        feedback.textContent = signupMinimumAge() === 19
-          ? '올해 만 19세가 되거나 그보다 나이가 많은지 확인해 주세요.' : `만 ${signupMinimumAge()}세 이상인지 확인해 주세요.`;
+        feedback.textContent = '만 14세 이상인지 확인해 주세요.';
         $('age-check').focus();
         return;
       }
@@ -984,10 +1007,8 @@
               nickname: name,
               terms_version: guardianCode ? service + '-guardian-v1' : termsVersion,
               agreed_at: new Date().toISOString(),
-              birth_yymmdd: signupIdentity.birthSix,
-              gender_code: signupIdentity.genderCode,
-              phone_number: signupIdentity.phone,
-              ...(guardianCode ? { [service + '_signup']: true, [service + '_guardian_code']: guardianCode } : { age_14_or_older: true }),
+              ...(guardianCode ? { birth_yymmdd: signupIdentity.birthSix, gender_code: signupIdentity.genderCode,
+                phone_number: signupIdentity.phone, [service + '_signup']: true, [service + '_guardian_code']: guardianCode } : { age_14_or_older: true }),
               ...campaignMetadata,
               ...(signupReferrer?.code ? {referrer_code:signupReferrer.code}
                 : signupReferrer ? { referrer_id: signupReferrer.id, referrer_nickname: signupReferrer.nickname } : {})
@@ -1018,6 +1039,12 @@
         }
       } else if (authMode === 'nickname') {
         await enterNote(nickname.value.trim());
+      } else if (authMode === 'forgot' && !legacyRecovery) {
+        const redirectTo = authReturnUrl(pendingDestination || entryDestination || returnQueryDestination);
+        const { error } = await client.auth.resetPasswordForEmail(address, { redirectTo: redirectTo.href });
+        if (!currentView()) return;
+        if (error) throw error;
+        showState('이메일을 확인해 주세요', '가입한 이메일이라면 비밀번호 재설정 링크를 받을 수 있어요. 받은편지함·스팸함을 확인해 주세요.');
       } else if (authMode === 'forgot') {
         const data = await recoveryRequest({ action: 'check', ...recoveryDetails });
         if (!currentView()) return;
@@ -1055,7 +1082,8 @@
         syncGuardianSignup();
         feedback.textContent = '가입 정보를 확인해 주세요. 보호자가 신청한 이메일과 생년월일, 사용하지 않은 코드가 필요해요.';
         $('park-guardian-code').focus();
-      } else if (authMode === 'signup' && !duplicateNickname && signupEmailError(error)) {
+      } else if (authMode === 'forgot' && signupEmailError(error)) emailFeedback('이메일 주소를 확인해 주세요.');
+      else if (authMode === 'signup' && !duplicateNickname && signupEmailError(error)) {
         emailFeedback(['email_exists','user_already_exists'].includes(error?.code) || /already (registered|exists)/i.test(error?.message || '')
           ? '이미 가입된 이메일이에요. 로그인해 주세요.' : '사용할 수 있는 이메일 주소를 확인해 주세요.');
       } else feedback.textContent = messageFor(error);
@@ -1133,9 +1161,29 @@
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); cancelAuth(); });
   $('park-guardian-verify').addEventListener('click', verifyGuardian);
+  $('signup-referral-toggle').addEventListener('click', () => {
+    if (busy || authMode !== 'signup' || guardianMode) return;
+    referralExpanded = true; syncReferralVisibility();
+  });
+  $('guardian-signup-toggle').addEventListener('click', () => {
+    if (busy || !guardianService() || !enrollmentOpen()) return;
+    guardianMode = !guardianMode; resetGuardian();
+    $('signup-identity-slot').innerHTML = ''; $('park-guardian-code').value = '';
+    prepareSignupFields(); (guardianMode ? $('signup-birth') : nickname).focus();
+  });
+  $('legacy-recovery-toggle').addEventListener('click', () => {
+    if (busy || authMode !== 'forgot') return;
+    legacyRecovery = !legacyRecovery;
+    $('recovery-identity-slot').hidden = !legacyRecovery;
+    $('legacy-recovery-toggle').textContent = legacyRecovery ? '이메일로 찾기' : '기존 회원정보로 찾기';
+    $('auth-intro').textContent = legacyRecovery ? '기존에 등록한 이메일·전화번호·생년월일·성별을 입력해 주세요.' : '이메일로 비밀번호 재설정 링크를 보내 드려요.';
+    submit.firstChild.textContent = legacyRecovery ? '회원정보 확인 ' : '재설정 메일 보내기 ';
+    feedback.textContent = ''; (legacyRecovery ? $('recovery-phone') : email).focus();
+  });
   form.addEventListener('input', event => {
     if (event.target === email) emailFeedback();
-    if (!guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
+    if (event.target.id === 'age-check' && event.target.checked && guardianService() === 'agit' && !guardianMode) window.OjjudaGrowthAttribution?.startSignup();
+    if (!guardianMode || !guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
     resetGuardian();
     feedback.textContent = '';
     syncGuardianSignup();
@@ -1151,7 +1199,8 @@
     form.reset();
     emailFeedback();
     signupNickname = null;
-    referral?.reset(); referral?.setActive(false);
+    referral?.reset(); referral?.setActive(false); referralExpanded = false;
+    $('signup-identity-slot').innerHTML = '';
     feedback.textContent = '';
     if ($('signup-result')) $('signup-result').textContent = '';
     pendingDestination = null;
@@ -1159,7 +1208,7 @@
   forgot.addEventListener('click', () => {
     if (authMode === 'forgot') { setAuthMode('login'); return; }
     setAuthMode('forgot');
-    (validEmail(email.value.trim()) ? $('recovery-phone') : email).focus();
+    email.focus();
   });
   resendButton?.addEventListener('click', resendSignupMail);
   $('back-to-login').addEventListener('click', () => {
