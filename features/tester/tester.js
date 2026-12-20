@@ -53,6 +53,7 @@
   const cards = Array.from(document.querySelectorAll('.app-list > .app-card[data-app]'));
   const selected = cards.find(card => card.dataset.app === requested);
   const from = selected?.dataset.app || '';
+  if (from === 'focus') document.getElementById('focusPreview').hidden = false;
   if (selected) {
     selected.classList.add('is-from');
     selected.parentElement.prepend(selected);
@@ -61,7 +62,7 @@
   const previous = readSubmitted();
   if (previous) {
     showDone(previous);
-    if (selected && !location.hash) selected.scrollIntoView({ block: 'center' });
+    if (selected && from !== 'focus' && !location.hash) selected.scrollIntoView({ block: 'center' });
   } else {
     showForm(false);
   }

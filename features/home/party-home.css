@@ -247,3 +247,7 @@ body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab][aria
   .party-home .party-game .party-cover {max-height:11svh}
   .party-home .party-tools {padding:2px 0}
 }
+
+/* Native dialog must remain opaque even under the world dialog rules. */
+body:has([data-party-home]) dialog.party-sheet[open] {background:#171d30!important;color:#f8f9ff;border:1px solid #434d66;opacity:1;}
+body:has([data-party-home]) dialog.party-sheet::backdrop {background:rgb(2 5 16 / .76)!important;}

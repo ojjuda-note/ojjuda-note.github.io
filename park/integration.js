@@ -185,9 +185,11 @@
     const apps = group('다른 앱 열기');
     apps.addEventListener('click', leaveForApp);
     link(apps, 'app-agit', '아지트', '/world.html?tab=hub');
+    link(apps, 'app-park', '공원 · 현재 앱', '/park/');
     link(apps, 'app-pajang', '파장', '/pajang/');
     link(apps, 'app-star', '별보기', '/star/');
     link(apps, 'app-lifetime', '수명시계', '/lifetime/');
+    link(apps, 'app-focus', '포커스 · 테스터 신청', '/tester/?from=focus');
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {

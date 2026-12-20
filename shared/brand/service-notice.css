@@ -8,3 +8,8 @@
 .notice-tk:focus-visible .nb-flow{animation-play-state:paused}
 @keyframes noticeFlow{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.notice-tk .nb-flow{animation:none;width:auto}.notice-tk .nb-copy{display:none}.notice-tk .nb-text{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:0}}
+
+/* Read at your own pace; the existing notice button opens the full announcement. */
+.notice-tk .nb-flow{animation:none;width:auto;will-change:auto;display:block}
+.notice-tk .nb-copy{display:none}
+.notice-tk .nb-text{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-right:0;line-height:1.5}

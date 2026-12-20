@@ -183,6 +183,11 @@ async function forecast(point){
  return request;
 }
 
+export function forecastPlaceLabel(loc){
+ const point=nearest(loc);
+ return !loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근':'주변 지역';
+}
+
 export function mountForecast(button,loc,signal){
  let run=0,timer;
  const top=document.getElementById('weatherOpen');
@@ -197,7 +202,7 @@ export function mountForecast(button,loc,signal){
    delete button.dataset.state;
    return;
   }
-  const label=!loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근':'';
+  const label=forecastPlaceLabel(loc);
   if(!point){
    button.dataset.state='error';
    button.textContent='가까운 예보 지점이 없어요 · 지역 선택 ›';

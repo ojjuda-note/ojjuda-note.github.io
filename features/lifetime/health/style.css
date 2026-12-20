@@ -407,3 +407,5 @@ dialog input[type=file]{display:none}
 .settingsAdvanced summary{font-weight:650;cursor:pointer;padding:10px 0}
 .settingsAdvanced[open] summary{margin-bottom:10px}
 .settingsAdvanced .note a{white-space:nowrap}
+
+.water-goal{display:block;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}.weather-region{display:block;margin:8px 0 0 auto}

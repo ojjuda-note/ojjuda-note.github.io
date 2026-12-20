@@ -116,7 +116,7 @@ test('real visits and all five missions persist independently of game preview',a
       assert.deepEqual(JSON.parse(savedCloud).agitHub.completed[today].sort(),[...expected].sort(),'every mission also reaches cloud settings');
     };
     context.sr['agit-task']({v:'park'});
-    assert.deepEqual(departures,['/park/'],'Park mission opens the feed before writing');
+    assert.deepEqual(departures,['/park/?compose=memo'],'Park writing mission opens the composer explicitly');
     assert.deepEqual(parkOpens,[],'the large World iframe is not required for a Park mission');
     session.set('ojjuda:agit-park-card:member-a',JSON.stringify({
       cardId:'12345678-1234-4123-8123-000000000001',date:today

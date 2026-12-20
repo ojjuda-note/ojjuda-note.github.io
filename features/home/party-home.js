@@ -88,7 +88,7 @@
         ${guest?`<a id="agit-entry-signup" href="/?auth=signup&amp;next=world&amp;from=agit">${icon('users')}회원가입${icon('next')}</a>`:
         links([['cup','게임 순위',ranking]])}
         ${weekly?button('data-party-week',icon('play')+'주간 대회 · 탑 쌓기'+icon('next')):''}
-        ${links([['pin','나들이','/doori/'],['moon','별보기','/star/'],['pulse','바이오리듬','/features/biorhythm/','5 ZU · 24시간'],['star','오늘의 운세','/features/fortune/','10 ZU · 24시간'],['chat','공원','/park/'],['users','파장','/pajang/']])}
+        ${links([['pin','나들이','/doori/'],['pulse','바이오리듬','/features/biorhythm/','5 ZU · 24시간'],['star','오늘의 운세','/features/fortune/','10 ZU · 24시간'],['play','아지트 · 현재 앱','/world.html?tab=hub'],['chat','공원','/park/'],['users','파장','/pajang/'],['moon','별보기','/star/'],['pulse','수명시계','/lifetime/'],['star','포커스 · 테스터 신청','/tester/?from=focus']])}
         ${button('data-act="feedback-open"',icon('chat')+'의견 보내기'+icon('next'))}</div>`)}
     </div>`;
   }

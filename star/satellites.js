@@ -139,6 +139,7 @@ export function satelliteLayer({place,daylight,isActive,redraw,onPick,onRemove})
    if(o.featured||o.id===tracked){
     ctx.save();ctx.translate(...xy);ctx.rotate(-.55);ctx.fillStyle='#142c37';
     ctx.fillRect(-3,-4,6,8);ctx.strokeRect(-3,-4,6,8);ctx.strokeRect(-8,-2,4,4);ctx.strokeRect(4,-2,4,4);ctx.restore();
+    if(o.id===tracked){ctx.font='12px sans-serif';ctx.fillStyle='#a2f4e4';ctx.textBaseline='bottom';ctx.fillText(o.name,xy[0]+11,xy[1]-6);}
    }else{
     ctx.fillStyle='#80d8d1';ctx.fillRect(xy[0]-1.4,xy[1]-1.4,2.8,2.8);
    }

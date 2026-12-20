@@ -118,6 +118,7 @@ test('old day-only choices are honoured after expiry, even when made during the 
   const { window, host, get } = await popup(t);
   get('pop-close').click();
   window.sessionStorage.clear();
+  window.localStorage.removeItem('ojjuda:tester-popup:last-shown-day'); // emulate next calendar day
   let start;
   window.setTimeout = callback => { start = callback; };
   window.eval(script);
@@ -126,7 +127,7 @@ test('old day-only choices are honoured after expiry, even when made during the 
   assert.equal(window.document.getElementById(host.id), null);
 });
 
-test('unchecking before close restores the next-session prompt', async t => {
+test('unchecking before close restores the next-day prompt, not a second prompt today', async t => {
   const { window, host, get } = await popup(t);
   get('pop-hide-day').click();
   get('pop-hide-day').click();
@@ -134,6 +135,9 @@ test('unchecking before close restores the next-session prompt', async t => {
   window.eval(script);
   assert.equal(window.document.getElementById(host.id), null);
   window.sessionStorage.clear();
+  window.eval(script);
+  assert.equal(window.document.getElementById(host.id),null);
+  window.localStorage.removeItem('ojjuda:tester-popup:last-shown-day');
   window.eval(script);
   assert.ok(window.document.getElementById(host.id));
 });
@@ -216,4 +220,26 @@ test('Park guests can read without an automatic tester modal', async t => {
   dom.window.setTimeout = callback => callback();
   dom.window.eval(script);
   assert.equal(dom.window.document.getElementById('ojjuda-tester-popup-host'),null);
+});
+
+test('the popup is limited to one appearance per Korean calendar day across visits', async t => {
+  const {window,host,get}=await popup(t);
+  assert.ok(host);
+  const day=window.localStorage.getItem('ojjuda:tester-popup:last-shown-day');
+  assert.match(day,/^\d{4}-\d{2}-\d{2}$/);
+  get('pop-close').click();
+  window.sessionStorage.clear();
+  window.eval(script);
+  assert.equal(window.document.getElementById('ojjuda-tester-popup-host'),null);
+});
+test('a tap before the delayed prompt prevents an interruption',async t=>{
+  const {window:w}=new JSDOM('<body><button>Record</button></body>',{url:'https://ojjuda.kr/lifetime/',runScripts:'outside-only'});
+  t.after(()=>w.close());
+  await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
+  let launch;
+  w.setTimeout=fn=>{launch=fn;return 1;};
+  w.eval(script);
+  w.document.querySelector('button').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));
+  launch();
+  assert.equal(w.document.getElementById('ojjuda-tester-popup-host'),null);
 });
