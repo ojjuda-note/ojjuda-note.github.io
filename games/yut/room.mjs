@@ -163,7 +163,7 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
       if(!closed){
         directoryError=error.message||'방 연결을 다시 확인하고 있어요.';
         if(['room_unavailable','not_room_member','not_signed_in','banned'].includes(error.code)){
-          terminal=true;clearInterval(timer);void client.removeChannel(channel);
+          terminal=true;stopResume();clearInterval(timer);void client.removeChannel(channel);
         }
         render();
       }throw error;
@@ -238,7 +238,7 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
           if(next)suggestion=next;
         }else if(body.type==='closed'){
           notice='방장이 방을 닫았어요.';
-          if(access){directoryError=notice;terminal=true;clearInterval(timer);void client.removeChannel(channel);}
+          if(access){directoryError=notice;terminal=true;stopResume();clearInterval(timer);void client.removeChannel(channel);}
         }
         render();return;
       }
@@ -275,6 +275,25 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
     });
   }catch(e){closed=true;void client.removeChannel(channel);throw e;}
   snapshot.seats.forEach(id=>online.set(id,Date.now()));
+  // A resumed guest asks for a snapshot. Never replay a roll or a move.
+  let resumedAt=-Infinity;
+  function resumeRoom(){
+    if(closing||closed||terminal||globalThis.document?.hidden||!connected)return;
+    if(Date.now()-resumedAt<450)return;
+    resumedAt=Date.now();
+    if(access)void refreshDirectory().catch(()=>{});
+    if(isHost)void broadcast().catch(()=>{});
+    else void hello().catch(()=>{});
+    render();
+  }
+  function stopResume(){
+    globalThis.removeEventListener?.('online',resumeRoom);
+    globalThis.removeEventListener?.('pageshow',resumeRoom);
+    globalThis.document?.removeEventListener?.('visibilitychange',resumeRoom);
+  }
+  globalThis.addEventListener?.('online',resumeRoom);
+  globalThis.addEventListener?.('pageshow',resumeRoom);
+  globalThis.document?.addEventListener?.('visibilitychange',resumeRoom);
   timer=setInterval(()=>{
     if(access)void refreshDirectory(true).catch(()=>{});
     if(isHost&&connected){
@@ -347,7 +366,7 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
     async close(){
       if(closed)return;
       if(closing)return closing;
-      clearInterval(timer);
+      stopResume();clearInterval(timer);
       closing=(async()=>{
         try{if(access)await access.leave();await send(isHost?'closed':'bye',null);}
         finally{closed=true;connected=false;await client.removeChannel(channel);}
