@@ -2111,6 +2111,13 @@ function updatePower(){
   if(state.modal==='stabilizer')renderStabilizers();
   const reloading=usingGun()&&state.reloadRemaining>0,drawing=state.mode==='drawing',steady=isSteady(),replay=cinematicFrame(),laser=laserEnabled();
   touchpad.dataset.laser=laser?'true':'false';
+  const focus=drawing&&steady&&!reloading;
+  if(touchpad.dataset.stable!==String(focus)){
+    touchpad.dataset.stable=String(focus);
+    if(focus&&pointer?.id!=null&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      $('powerFill').animate?.([{filter:'brightness(1.75)'},{filter:'brightness(1)'}],{duration:240});
+    }
+  }
   $('flightBadge').classList.toggle('bullseye',replay?.phase==='impact');
   updateGunReload(reloading);
   const motionFree=activeBow().handSwayFactor===0;

@@ -18,7 +18,7 @@ async function fixture(){
  }
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261012024936_marble_online_rooms.sql'),'utf8'));
  await require('./game-handoff-migration.cjs')(db,'marble');
- const {createHandler}=await import(path.join(root,'supabase/functions/marble/handler.mjs'));
+ const {createHandler}=await import(require('node:url').pathToFileURL(path.join(root,'supabase/functions/marble/handler.mjs')).href);
  let roll=[],holdDeadlines=false;
  const fetchImpl=async(url,options)=>{
   if(url.endsWith('/auth/v1/user')){

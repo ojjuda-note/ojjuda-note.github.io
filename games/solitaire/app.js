@@ -250,15 +250,18 @@ function abortDrag(){
 window.addEventListener('blur',abortDrag);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)abortDrag();});
 $('#board').addEventListener('lostpointercapture',e=>endDrag(e,true));
+let hintTimer;
 function hint(){
-  if(locked)return;selected=null;render();const h=suggest(state);
+  if(locked)return;
+  clearTimeout(hintTimer);
+  selected=null;render();const h=suggest(state);
   if(!h){toast('추천할 이동이 없어요. 되돌리거나 새 게임을 시작해 보세요.');return;}
   if(h.draw){$('#stock').classList.add('hinted');toast(state.stock.length?'왼쪽 카드 더미에서 카드를 뽑아 보세요.':'왼쪽 ↻ 버튼을 눌러 카드를 다시 돌려 보세요.');}
   else{
     const c=getPile(state,h.source)[h.source.index];$(`[data-card-id="${c.id}"]`).classList.add('hinted');$(`.pile[data-type="${h.target.type}"][data-col="${h.target.col}"]`).classList.add('target');
     toast(`${cardName(c)} → ${h.target.type==='foundation'?'위쪽 미션칸':`${h.target.col+1}번째 줄`}`);
   }
-  setTimeout(()=>document.querySelectorAll('.hinted,.target').forEach(el=>el.classList.remove('hinted','target')),3300);
+  hintTimer=setTimeout(()=>document.querySelectorAll('.hinted,.target').forEach(el=>el.classList.remove('hinted','target')),3300);
 }
 async function finish(){
   if(locked||!canFinish(state))return;locked=true;updateStats();

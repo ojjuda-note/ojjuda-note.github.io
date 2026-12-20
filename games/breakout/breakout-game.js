@@ -182,9 +182,12 @@
         if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);}
         if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);}
         if(ball.y<60+ball.r){ball.y=60+ball.r;ball.vy=Math.abs(ball.vy);avoidVerticalTrap(ball);}
-        if(ball.vy>0&&beforeY+ball.r<=paddle.y+1&&ball.y+ball.r>=paddle.y&&ball.x>paddle.x-ball.r&&ball.x<paddle.x+paddle.w+ball.r){
-          const offset=Math.max(-1,Math.min(1,(ball.x-paddle.x-paddle.w/2)/(paddle.w/2))),angle=-Math.PI/2+offset*1.05;
-          ball.vx=Math.cos(angle)*speed;ball.vy=Math.sin(angle)*speed;ball.y=paddle.y-ball.r;countPiercingPaddleBounce(ball);api.sound?.tap?.();
+        // Intersect the swept ball with the paddle at contact, even on slow frames.
+        const fraction=ball.y>beforeY?Math.max(0,(paddle.y-ball.r-beforeY)/(ball.y-beforeY)):Infinity;
+        const contactX=beforeX+(ball.x-beforeX)*fraction;
+        if(ball.vy>0&&beforeY+ball.r<=paddle.y+1&&fraction<=1&&contactX>paddle.x-ball.r&&contactX<paddle.x+paddle.w+ball.r){
+          const offset=Math.max(-1,Math.min(1,(contactX-paddle.x-paddle.w/2)/(paddle.w/2))),angle=-Math.PI/2+offset*1.05;
+          ball.vx=Math.cos(angle)*speed;ball.vy=Math.sin(angle)*speed;ball.x=contactX;ball.y=paddle.y-ball.r;countPiercingPaddleBounce(ball);api.sound?.tap?.();
           chain=0;ball.lastPaddleTouch=++paddleTouchOrder;
         }
         const touching=new Set();let bounced=false;

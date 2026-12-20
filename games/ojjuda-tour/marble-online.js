@@ -48,7 +48,7 @@
     if (result?.ok) pendingRequest.resolve(result);
     else { const code = Object.hasOwn(messages, result?.error) ? result.error : 'unavailable'; pendingRequest.reject(Object.assign(Error(messages[code]), {code})); }
   });
-  function schedule() { clearTimeout(timer); if (selected && available()) timer = setTimeout(refresh, document.hidden ? 8000 : 2200); }
+  function schedule() { clearTimeout(timer); if (selected && available() && !document.hidden && window.navigator?.onLine!==false) timer = setTimeout(refresh,2200); }
   function renderLobby() {
     $('#tourLocal').hidden = selected;
     $('#marbleLobby').hidden = !selected;
@@ -156,6 +156,7 @@
   }
   async function refresh() {
     clearTimeout(timer); timer = 0;
+    if (document.hidden || window.navigator?.onLine===false) return;
     if (!selected || busy || polling || animating || !available()) { schedule(); return; }
     const at = epoch; polling = true;
     try {
@@ -234,6 +235,12 @@
     if(confirmed&&room?.id===roomId&&room.status==='active'&&!spectating())void mutate({action:'surrender',room_id:room.id,version:room.version});
   };
   $('#s2Btns').addEventListener('click', event => { if (event.target.closest('[data-marble-lobby]') && room) { $('#sheet2').classList.add('hidden'); void mutate({action:'leave',room_id:room.id}); } });
+  window.addEventListener('offline',()=>{
+    clearTimeout(timer);timer=0;
+    if(selected){connected=false;if(active())controls();else renderLobby()}
+  });
+  window.addEventListener('online',()=>{if(selected)void refresh()});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&selected)void refresh()});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && selected) void refresh(); });
   function ready() {
     const code = access()?.joinCode;

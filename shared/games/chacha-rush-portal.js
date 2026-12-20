@@ -54,16 +54,24 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     retry.hidden=true;
     bar.insertBefore(retry,music);
     let listening=true;
+    let offlineStart=navigator.onLine===false;
+    const resumeInitial=()=>{
+      if(!offlineStart||!listening||!sessions.has(nonce)||currentOwner()!==owner)return;
+      offlineStart=false;
+      retry.hidden=true;
+      frame.src=frame.src;
+    };
+    window.addEventListener('online',resumeInitial);
     const timeout=setTimeout(()=>{if(listening)retry.hidden=false;},9000);
     const connected=()=>{
-      listening=false;
+      listening=false;window.removeEventListener('online',resumeInitial);
       clearTimeout(timeout);
       retry.hidden=true;
     };
     frame.addEventListener('load',()=>{
       if(navigator.onLine!==false)connected();
-      else if(listening)retry.hidden=false;
-    },{once:true});
+      else if(listening){offlineStart=true;retry.hidden=false;}
+    });
     frame.addEventListener('error',()=>{if(listening)retry.hidden=false;},{once:true});
     retry.addEventListener('click',()=>{
       if(!listening||retry.hidden||!sessions.has(nonce))return;

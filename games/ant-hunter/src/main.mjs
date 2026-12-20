@@ -721,8 +721,12 @@ function bindInput() {
   const release = event => {
     if (!state.pointerDown || event.pointerId !== state.dragId) return;
     resetDrag();
-    if (state.running) state.aim = pointerPos(event);
+    if (state.running && !state.paused && canvas.getBoundingClientRect().width>0) {
+      const end=pointerPos(event);
+      if (event.pointerType!=='touch'||!state.aim||Math.hypot(end.x-state.aim.x,end.y-state.aim.y)>2) state.aim=end;
+    }
   };
+  window.addEventListener('blur',resetDrag);
   canvas.addEventListener('pointerup', release);
   // Cancellation has no valid lift position. Keep the last valid target.
   const cancel = e => { if (state.dragId === e.pointerId) resetDrag(); };

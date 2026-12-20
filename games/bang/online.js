@@ -25,13 +25,22 @@ export const online={embedded:window.parent!==window,available:false,owner:null,
  },
  schedule(){
   clearTimeout(this.timer);
-  if(!this.closed&&this.room&&['waiting','active'].includes(this.room.status))this.timer=setTimeout(()=>this.poll(),document.hidden?6000:1800);
+  if(!this.closed&&!document.hidden&&window.navigator?.onLine!==false&&this.room&&['waiting','active'].includes(this.room.status))this.timer=setTimeout(()=>this.poll(),document.hidden?6000:1800);
  },
  async poll(){
-  if(this.busy||!this.room){this.schedule();return;}
-  try{const result=await this.request({action:'read',room_id:this.room.id});if(result.ok)this.accept(result.room);else this.error=messages[result.error]||messages.unavailable;}
-  catch{this.error=messages.unavailable;}
-  if(this.error)this.onNotice(this.error);this.schedule();
+  if(this.closed||document.hidden||window.navigator?.onLine===false)return;
+  if(this.busy||!this.room||this.reading){this.schedule();return;}
+  const expected=this.room,owner=this.owner;
+  const valid=()=>!this.closed&&!this.busy&&this.owner===owner&&this.room===expected;
+  this.reading=true;
+  try{
+   const result=await this.request({action:'read',room_id:expected.id});
+   if(!valid())return;
+   if(result.ok)this.accept(result.room);
+   else this.error=messages[result.error]||messages.unavailable;
+  }catch{if(valid())this.error=messages.unavailable}
+  finally{this.reading=false;this.schedule()}
+  if(valid()&&this.error)this.onNotice(this.error);
  },
  async run(action,extra={},preview=false){
   if(this.busy)return;
@@ -81,5 +90,7 @@ window.addEventListener('message',event=>{
  }
 });
 window.addEventListener('pagehide',()=>{online.closed=true;clearTimeout(online.timer);});
-window.addEventListener('pageshow',()=>{online.closed=false;online.schedule();});
+window.addEventListener('pageshow',e=>{online.closed=false;if(e.persisted)void online.poll();else online.schedule();});
+window.addEventListener('offline',()=>clearTimeout(online.timer));
+window.addEventListener('online',()=>void online.poll());
 window.addEventListener('visibilitychange',()=>{if(!document.hidden)void online.poll();});

@@ -2,7 +2,7 @@ import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './en
 import {createCard,cardLabel} from './cards.mjs?v=20261202-onecard-casual1';
 import {createOnecardSound} from './sound.mjs?v=20261120-onecard9';
 import {createCardMotion} from './motion.mjs?v=20261120-onecard9';
-import {createOnlineClient} from './online.mjs?v=20261220-return7';
+import {createOnlineClient} from './online.mjs?v=20261220-relay10';
 import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261202-onecard-casual1';
 import {createDirectionOrbit} from './orbit.mjs?v=20261120-onecard11';
 

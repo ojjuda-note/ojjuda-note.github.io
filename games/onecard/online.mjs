@@ -129,12 +129,12 @@ export function createOnlineClient({ onRoom = () => {}, onError = () => {}, onCo
 
   function schedule() {
     clearTimeout(pollTimer);
-    if (!closed && room) pollTimer = setTimeout(() => { void read(); },
+    if (!closed && room && globalThis.navigator?.onLine!==false) pollTimer = setTimeout(() => { void read(); },
       pollDelay(room, { hidden: globalThis.document?.hidden, failures }));
   }
 
   async function read() {
-    if (closed || !room || busy) { schedule(); return room; }
+    if (closed || !room || busy || globalThis.navigator?.onLine===false) { schedule(); return room; }
     if (reading) return reading;
     const id = room.id;
     reading = (async () => {
@@ -209,6 +209,7 @@ export function createOnlineClient({ onRoom = () => {}, onError = () => {}, onCo
   }
   function restored(event){if(event.persisted)visible();}
   function offline(){
+    clearTimeout(pollTimer);
     if(!closed&&room)onConnection('연결이 돌아오면 현재 차례를 확인해요.');
   }
   globalThis.addEventListener?.('offline',offline);
