@@ -629,6 +629,8 @@
     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
   },
   "events": {
+    "seoul-hangang-playplace-christmas-candycane-2026": {"name":"한강플플 크리스마스 캔디케인","location":"뚝섬한강공원","album":"1030763","venueOnly":true},
+    "seoul-ttukseom-hangang-snow-sled-202627": {"name":"2026~2027 뚝섬한강공원 눈썰매장","location":"뚝섬한강공원","album":"1030763","venueOnly":true},
     "daejeon-seonyang-bare-body-marathon-2027": {"name":"2027 선양 맨몸마라톤","location":"엑스포과학공원 물빛광장(한빛탑 앞)","album":"125994","venueOnly":true},
     "dalseong-winter-wonder-lake-202627": {"name":"2026 달성 윈터 원더 레이크","location":"송해공원 일원(옥포읍 기세리)","album":"2606236","venueOnly":true},
     "gapyeong-morningcalm-light-garden-202627": {"name":"아침고요수목원 오색별빛정원전","location":"아침고요수목원","album":"126668","venueOnly":true},

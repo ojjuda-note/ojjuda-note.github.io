@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "e0607c44178ab2d778b7e43e42c452b3837c08a199f8719a2f9db09e52e2503b",
-      "count": 1071,
+      "sha256": "3faba8fff91cc7e075b14bd3892822743d821c4c949c4d70b446d27ede054a5d",
+      "count": 1086,
       "checkedAt": "2026-12-20"
     }
   ],
@@ -99,6 +99,14 @@
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
+      "id": "drive-taean-anmyeon-coast",
+      "catalog": "festivals",
+      "matchedId": "taean-kkotji-sunset-festival-2026",
+      "matchedName": "2026 태안 꽃지 해넘이 행사",
+      "reason": "같은 이름과 주소 또는 지도 위치",
+      "matchedRoutePoint": "꽃지해수욕장"
+    },
+    {
       "id": "kto:walk-7f26ffeb-6f49-449f-b4ad-18fee17be1eb",
       "catalog": "festivals",
       "matchedId": "ulju-ganjeolgot-sunrise-2027",
@@ -117,6 +125,13 @@
       "catalog": "festivals",
       "matchedId": "busan-haeundae-polar-bear-festival-2027",
       "matchedName": "제40회 해운대 북극곰축제",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "official:busan-yongdusan",
+      "catalog": "festivals",
+      "matchedId": "busan-citizens-bell-202627",
+      "matchedName": "2027 부산 시민의 종 타종행사",
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
