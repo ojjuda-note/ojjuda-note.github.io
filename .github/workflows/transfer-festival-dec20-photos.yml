@@ -1,0 +1,52 @@
+name: Prepare December 20 photo identities
+on:
+  push:
+    branches:
+      - transfer/festival-dec20-photos-20261220
+    paths:
+      - .github/workflows/transfer-festival-dec20-photos.yml
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'ojjuda-note/ojjuda-note.github.io' && github.ref == 'refs/heads/transfer/festival-dec20-photos-20261220'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Correct the two reviewed venue labels
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/festival-dec20-photos.cjs" <<'OJ_PHOTOS_DEC20'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const P={"expectedInputs":{"features/doori/catalog-photos.json":"53b9cd2dd5b7ebaeb725574ef2fe13dfc96f3de8","games/festival-schedule/events.json":"9c3328c28034c11c72003a4451bee4d64b70423f"},"changes":[{"id":"seoul-hangang-playplace-christmas-candycane-2026","previous":{"name":"한강플플 크리스마스 캔디케인","location":"뚝섬한강공원","album":"1030763","venueOnly":true},"next":{"name":"한강플플 크리스마스 캔디케인","location":"뚝섬한강공원 한강플플(자벌레) 1·3층","album":"1030763","venueOnly":true}},{"id":"seoul-ttukseom-hangang-snow-sled-202627","previous":{"name":"2026~2027 뚝섬한강공원 눈썰매장","location":"뚝섬한강공원","album":"1030763","venueOnly":true},"next":{"name":"2026~2027 뚝섬한강공원 눈썰매장","location":"뚝섬한강공원 눈썰매장","album":"1030763","venueOnly":true}}],"output":{"path":"features/doori/catalog-photos.json","sha":"b62b0bddd176f63a217a0e91f0b23acf14aa51b3","bytes":466631}};
+          const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+          for(const [p,sha] of Object.entries(P.expectedInputs))if(blob(fs.readFileSync(p))!==sha)throw Error('Input changed: '+p);
+          const file=P.output.path;
+          let raw=fs.readFileSync(file,'utf8');
+          const catalog=JSON.parse(raw),events=new Map(JSON.parse(fs.readFileSync('games/festival-schedule/events.json','utf8')).events.map(e=>[e.id,e]));
+          for(const c of P.changes){
+           const e=events.get(c.id),entry=catalog.events[c.id];
+           if(JSON.stringify(entry)!==JSON.stringify(c.previous)||!e||c.next.name!==e.title||c.next.location!==e.venue||c.next.album!==entry.album||!c.next.venueOnly)throw Error('Venue identity mismatch: '+c.id);
+           const before='    '+JSON.stringify(c.id)+': '+JSON.stringify(c.previous)+',';
+           const after='    '+JSON.stringify(c.id)+': '+JSON.stringify(c.next)+',';
+           if(raw.split(before).length!==2)throw Error('Mapping not unique: '+c.id);
+           raw=raw.replace(before,after);
+          }
+          const bytes=Buffer.from(raw);
+          if(bytes.length!==P.output.bytes||blob(bytes)!==P.output.sha)throw Error('Reviewed output mismatch');
+          fs.writeFileSync(file,bytes);
+          console.log(JSON.stringify(P.output));
+          OJ_PHOTOS_DEC20
+          node "$RUNNER_TEMP/festival-dec20-photos.cjs"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- features/doori/catalog-photos.json
+          git commit -m 'Match December 20 event photo venue identities'
+          git push origin HEAD:refs/heads/transfer/festival-dec20-photos-20261220
