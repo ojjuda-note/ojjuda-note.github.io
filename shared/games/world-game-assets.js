@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261218-ant-rank1'
+ const revision='20261220-night1'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -42,7 +42,7 @@
   mole:'1.15.0',
   ant:'1.3.3',
   runner:'3.9.0',
-  stacker:'1.11.0',
+  stacker:'2.0.0',
   breakout:'1.13.1',
   spot:'1.18.8',
   screw:'2.29.4',
@@ -81,7 +81,7 @@
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261213-runner-duel1'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261213-breakout-stage1'],
   screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261129-guest-trial1'],
-  stacker:controls
+  stacker:[...controls,'/games/stacker/night.js?v=20261220-night1']
  };
  const requests=new Map(),complete=new Set();
  // Pull-to-refresh must notice game releases even when the Agit version stays
