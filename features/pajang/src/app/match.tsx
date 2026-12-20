@@ -70,13 +70,14 @@ type Props = {
   onPeople:(items:MatchPerson[])=>void;
   onProfile:(person:MatchPerson)=>void;
   onSignal:(person:MatchPerson)=>void;
+  onCancelSignal:(id:string)=>void;
   onChat:(id:string)=>void;
   onNext?:()=>void;
   onAssessments?:()=>void;
   onChanged?:()=>void;
 };
 
-export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onChat,onNext,onAssessments,onChanged}:Props){
+export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSignal,onCancelSignal,onChat,onNext,onAssessments,onChanged}:Props){
   const [gender,setGender]=useState<Gender>("all");
   const [items,setItems]=useState<MatchPerson[]>([]);
   const [meta,setMeta]=useState<{total:number;next:number|null}|null>(null);
@@ -185,9 +186,9 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
             <div className="answer-foot">
               <time className="match-when" dateTime={item.activity?.at}>{when(item.activity?.at)}</time>
               <button type="button" className={"sendlink "+(item.sent?"issent":"")}
-                disabled={!matched&&(item.sent||(station.remaining===0&&!station.purchasingEnabled))}
-                onClick={()=>matched?onChat(item.id):onSignal(item)}>
-                <span><I n={matched?"chat":item.sent?"check":"signal"} s={17}/>{matched?"대화하기":item.sent?"보낸 신호":item.received?"신호 수락하기":"신호 보내기"}</span>
+                disabled={!matched&&!item.sent&&station.remaining===0&&!station.purchasingEnabled}
+                onClick={()=>matched?onChat(item.id):item.sent?onCancelSignal(item.id):onSignal(item)}>
+                <span><I n={matched?"chat":item.sent?"check":"signal"} s={17}/>{matched?"대화하기":item.sent?"보낸 신호 취소":item.received?"신호 수락하기":"신호 보내기"}</span>
               </button>
             </div>
           </div>

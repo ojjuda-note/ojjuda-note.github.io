@@ -173,8 +173,13 @@ test('a unified match signal needs no today answer and spends exactly one free s
   assert.equal(f.state.paidRemaining,0);
   assert.deepEqual(f.state.signals.map(signal=>({src:signal.src,dst:signal.dst,note:signal.note})),
     [{src:'pajang-me',dst:'pajang-a',note:''}]);
-  await wait(()=>cardFor(f,'은하')?.querySelector('.sendlink').disabled);
-  assert.match(cardFor(f,'은하').querySelector('.sendlink').textContent,/보낸 신호/);
+  await wait(()=>cardFor(f,'은하')?.querySelector('.sendlink').textContent.includes('보낸 신호 취소'));
+  const cancel=cardFor(f,'은하').querySelector('.sendlink');
+  assert.equal(cancel.disabled,false);
+  cancel.click();
+  await wait(()=>f.w.document.querySelector('dialog[open]')?.textContent.includes('보낸 신호를 취소할까요?'));
+  assert.match(f.w.document.querySelector('dialog[open]').textContent,/반환되지 않아요/);
+  assert.equal(f.state.remaining,1,'opening the cancellation dialog does not spend or refund a signal');
   assert.equal(f.calls.some(call=>call.name==='pajang_balance_vote'),false);
 });
 
