@@ -47,6 +47,10 @@ LAUNCH_ROUTES = {
         "scope": "/star/",
         "icons": "/star/",
     },
+    "sleep": {
+        "start": "/sleep/", "manifest": "/sleep/manifest.webmanifest",
+        "id": "/sleep/", "scope": "/sleep/", "icons": "/sleep/",
+    },
     "admin": {
         "start": "/admin/",
         "manifest": "/admin/manifest.webmanifest",
@@ -58,6 +62,12 @@ LAUNCH_ROUTES = {
 
 # New products: no original upload exists, so these values are the source of truth.
 NEW_APPS = {
+    "sleep": {
+        "name": "오쭈다 수면제", "short_name": "수면제",
+        "description": "90분 동안 함께하는 밤의 풍경과 소리",
+        "colors": {"backgroundColor": "#ff000000", "colorPrimary": "#ff000000"},
+        "booleans": {}, "integers": {},
+    },
     "lifetime": {
         "name": "오쭈다 수명시계",
         "short_name": "수명시계",
@@ -156,6 +166,7 @@ def app_manifest(app):
     if app != "admin":
         icons.append({"src": route["icons"] + "icon-maskable-512.png", "sizes": "512x512",
                       "type": "image/png", "purpose": "maskable"})
+    prefix = "#" if app == "sleep" else ""
     return {
         "id": route["id"],
         "name": spec["name"],
@@ -166,8 +177,8 @@ def app_manifest(app):
         "scope": route["scope"],
         "display": "standalone",
         "orientation": "any",
-        "background_color": spec["colors"]["backgroundColor"][3:],
-        "theme_color": spec["colors"]["colorPrimary"][3:],
+        "background_color": prefix + spec["colors"]["backgroundColor"][3:],
+        "theme_color": prefix + spec["colors"]["colorPrimary"][3:],
         "icons": icons,
     }
 

@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {fade,Session,tonight,canProbe,playable} from '../sleep/core.mjs'
+const data=readFileSync(new URL('../sleep/catalog.json',import.meta.url),'utf8')
+const items=JSON.parse(data)
+
+test('constant first hour, continuous onset, monotone exponential tail, hard stop',()=>{
+  for(let t=0;t<=3600;t++)assert.equal(fade(t),1)
+  assert.ok(1-fade(3600.000001)<1e-8)
+  for(let t=3601;t<5400;t++){
+    assert.ok(fade(t)<fade(t-1))
+    assert.ok(Math.abs(20*Math.log10(fade(t))+(t-3600)/30)<1e-10)
+  }
+  assert.equal(fade(5400),0)
+  assert.equal(fade(5401),0)
+})
+test('one terminal transition even after suspended ticks',()=>{
+  for(const end of [5400,7000]){
+    const s=new Session()
+    assert.equal(s.state,'idle')
+    s.start(12)
+    for(const t of [0,3600,3601,5399.999]){
+      assert.equal(s.tick(12+t),false)
+      assert.equal(s.state,t<=3600?'playing':'fading')
+    }
+    assert.equal(s.tick(12+end),true)
+    assert.equal(s.state,'ended')
+    assert.equal(s.tick(13+end),false)
+  }
+})
+test('nine categories, unique theme IDs and canonical media pairs',()=>{
+  const minimum={'비':15,'바다·물':15,'바람·자연':15,'불·따뜻함':10,'실내·생활':15,'명상·종교':10,'자장가·연주':10,'성경 낭독':5,'동화책 낭독':5}
+  assert.ok(items.length>=100)
+  assert.equal(new Set(items.map(i=>i.id)).size,items.length)
+  for(const [key,n] of Object.entries(minimum))assert.ok(items.filter(i=>i.category===key).length>=n)
+  for(const i of items){
+    assert.ok(i.id && i.title && minimum[i.category])
+    assert.equal(i.kind,i.category.endsWith('낭독')?'narration':'loop')
+    assert.ok(['pending','planned'].includes(i.status))
+    assert.ok(canProbe({...i,status:'pending'}))
+    assert.deepEqual(Object.keys(i.media).sort(),['audio','video'])
+    assert.ok(!('sound' in i || 'visual' in i))
+    assert.equal(canProbe(i),i.status==='pending')
+  }
+  assert.deepEqual(items.filter(canProbe).map(i=>i.id),['window-rain','moonlit-sea','campfire'])
+})
+test('no buttons until both hosted files have passed verification',()=>{
+  const item=items[0]
+  assert.equal(playable(item,true,true),true)
+  for(const pair of [[true,false],[false,true],[false,false],[]])assert.equal(playable(item,...pair),false)
+  assert.equal(playable({...item,status:'planned'},true,true),false)
+  for(const media of [null,{}, {video:item.media.video},{audio:item.media.audio}])
+    assert.equal(playable({...item,media},true,true),false)
+})
+test('only exact HTTPS media paths are eligible',()=>{
+  const item=items[0]
+  for (const field of ['video','audio']){
+    const src=item.media[field]
+    for (const url of [src.replace('https:', 'http:'),src.replace('ojjuda.kr','other.example'),
+        src.replace(item.id,'campfire'),src+'?x',src+'#',src+'/..','',null]){
+      assert.equal(canProbe({...item,media:{...item.media,[field]:url}}),false)
+    }
+  }
+  assert.equal(canProbe({...item,id:'../x'}),false)
+})
+test('empty and limited libraries never suggest missing or duplicate items',()=>{
+  for(let n=0;n<=3;n++){
+    const ready=items.filter(canProbe).slice(0,n)
+    assert.deepEqual(new Set(tonight(ready)),new Set(ready))
+    assert.equal(tonight(ready).length,n)
+  }
+})
+test('local calendar day selects a stable trio',()=>{
+  const picks=h=>tonight(items,new Date(2026,11,31,h))
+  assert.equal(new Set(picks(0)).size,3)
+  assert.deepEqual(picks(0),picks(23))
+  assert.notDeepEqual(picks(0),picks(24))
+})
+
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+test('Android sparse build contains current contract and catalogue',()=>{
+  execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])
+})
