@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "receivedAtKST": "2026-12-17",
-  "sourceName": "2026-12-17 추가 업데이트 · 공식 출처와 동일 업소/주소 대조",
+  "sourceName": "2026-12-17~19 추가 업데이트 · 공식 자료 대조",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
@@ -18,9 +18,21 @@
     "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6905&mnu_uid=4833",
     "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7489&listType=list&mnu_uid=2501&pageNo=2&sortKwd=&srchKwd=",
     "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4699",
-    "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702"
+    "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702",
+    "https://www.foodsafetykorea.go.kr/portal/petKorea.do",
+    "https://www.daegufood.go.kr/kor/sub/food_clean.asp?area=&gotoPage=142&snm=108&srch_flag=",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f0e867d7-be53-4909-b4db-4affd5728dd5",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013131",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008869&menuId=DOM_000001719000000000",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015967",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000009010&menuId=DOM_000001718000000000",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020474",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000012669",
+    "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=215571",
+    "https://rda.go.kr/webzine/2026/12/3_2.html",
+    "https://www.wonju.go.kr/wonjusarang/md_biz_store/user_biz_store_read.php?biz_store_idx=47590&gid=www&mu_idx=14"
   ],
-  "sourceScope": "첨부 파일 103곳 가운데 공식 관광·지자체 자료와 주소가 확인되고 맛집·데이트 기존 게시 자료와 중복되지 않는 곳만 수록",
+  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
   "completeRegionalCollection": false,
   "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
   "currentOperatingStatusVerified": false,
@@ -439,6 +451,362 @@
       "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4702",
       "addressSourceCheckedAt": "2026-12-18",
       "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-miny-cafe",
+      "name": "미니카페",
+      "region": "경남",
+      "district": "양산시",
+      "address": "경상남도 양산시 동면 금오11길 34-14 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "반려동물 동반 가능 업소 목록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.foodsafetykorea.go.kr/portal/petKorea.do",
+          "sourceName": "식품안전나라",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.foodsafetykorea.go.kr/portal/petKorea.do",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-i-was-green",
+      "name": "아이워즈그린 황금점",
+      "region": "대구",
+      "district": "수성구",
+      "address": "대구광역시 수성구 들안로 176-1 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "식품안심업소 수록 이력",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.daegufood.go.kr/kor/sub/food_clean.asp?area=&gotoPage=142&snm=108&srch_flag=",
+          "sourceName": "대구푸드",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.daegufood.go.kr/kor/sub/food_clean.asp?area=&gotoPage=142&snm=108&srch_flag=",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-warehouse-2",
+      "name": "2번창고",
+      "region": "인천",
+      "district": "강화군",
+      "address": "인천광역시 강화군 불은면 강화동로 680",
+      "category": "디저트",
+      "menu": [
+        "브런치"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f0e867d7-be53-4909-b4db-4affd5728dd5",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://koreatourinfo.com/korea-info-2891600/",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-haejigae",
+      "name": "해지개",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 애월북서길 52",
+      "category": "디저트",
+      "menu": [
+        "커피"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013131",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013131",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-one-and-only",
+      "name": "원앤온리",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 안덕면 산방로 141",
+      "category": "디저트",
+      "menu": [
+        "브런치",
+        "커피"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008869&menuId=DOM_000001719000000000",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008869&menuId=DOM_000001719000000000",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-chogahun",
+      "name": "초가헌",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 표선면 중산간동로 4628",
+      "category": "디저트",
+      "menu": [
+        "기름떡",
+        "음료"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015967",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015967",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-cafe-901",
+      "name": "카페901",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 1100로 2977-10",
+      "category": "디저트",
+      "menu": [
+        "샐러드",
+        "샌드위치",
+        "스무디"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000009010&menuId=DOM_000001718000000000",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000009010&menuId=DOM_000001718000000000",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-bokjassi",
+      "name": "복자씨연탄구이 성산본점",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 해맞이해안로 2764",
+      "category": "한식",
+      "menu": [
+        "흑돼지 구이"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020474",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020474",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-nansanri-dabang",
+      "name": "난산리다방",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 난산로41번길 39-2",
+      "category": "디저트",
+      "menu": [
+        "브런치",
+        "커피"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000012669",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000012669",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-floyeast",
+      "name": "플로이스트 베이커리 카페",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 섭지코지로 107",
+      "category": "디저트",
+      "menu": [
+        "베이커리",
+        "커피"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=215571",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=215571",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261218-today-fine",
+      "name": "오늘도화창",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 월정5길 56",
+      "category": "디저트",
+      "menu": [
+        "당근 케이크",
+        "주스"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 기관 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://rda.go.kr/webzine/2026/12/3_2.html",
+          "sourceName": "농촌진흥청 그린매거진",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://rda.go.kr/webzine/2026/12/3_2.html",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261219-nib-coffee",
+      "name": "닙커피",
+      "region": "강원",
+      "district": "원주시",
+      "address": "강원특별자치도 원주시 솔우물2길 31-1 1층",
+      "category": "디저트",
+      "menu": [
+        "커피"
+      ],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 가맹점 목록 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.wonju.go.kr/wonjusarang/md_biz_store/user_biz_store_read.php?biz_store_idx=47590&gid=www&mu_idx=14",
+          "sourceName": "원주시 원주사랑상품권",
+          "verifiedAt": "2026-12-20",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상, 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.wonju.go.kr/wonjusarang/md_biz_store/user_biz_store_read.php?biz_store_idx=47590&gid=www&mu_idx=14",
+      "addressSourceCheckedAt": "2026-12-20",
+      "addressCurrentOperatingStatus": "unverified"
     }
+  ],
+  "receivedDatesKST": [
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19"
   ]
 }

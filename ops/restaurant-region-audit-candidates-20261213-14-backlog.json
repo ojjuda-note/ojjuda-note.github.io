@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "ojjuda-restaurant-list(6).md",
+  "reviewedAtKST": "2026-12-20",
+  "candidateCount": 88,
+  "policy": "이전 날짜 전용 수신 원장을 찾지 못해 누락 방지 목적으로 보존. 동일 이름 일치는 지점 재확인 전 확정하지 않음. 공개 목록 아님.",
+  "candidates": [
+    {
+      "date": "2026-12-13",
+      "region": "대전",
+      "name": "칸 스테이크하우스",
+      "locationHint": "",
+      "description": "크리스마스 디저트 게시물이 있는 스테이크하우스.",
+      "sourceUrl": "https://www.instagram.com/p/DgPPEfcTtew/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "대전",
+      "name": "알바노 어반",
+      "locationHint": "대전 둔산동",
+      "description": "해산물, 스테이크, 피자, 샐러드가 한 상에 나오는 양식당 분위기.",
+      "sourceUrl": "https://www.instagram.com/p/DdzmXTSyHu2/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "대전",
+      "name": "노릇노릇",
+      "locationHint": "",
+      "description": "트리와 조명으로 꾸민 크리스마스 포토존이 보이는 곳. 정확한 위치는 게시물에서 재확인 필요.",
+      "sourceUrl": "https://www.instagram.com/p/Df7ndLQhAaN/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "대전",
+      "name": "카페 본투비클래식 반석",
+      "locationHint": "",
+      "description": "저녁 카페 디저트와 라테 사진이 올라온 카페.",
+      "sourceUrl": "https://www.instagram.com/p/DTSGRYEk3J0/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "대전",
+      "name": "솔솔키친 대전",
+      "locationHint": "",
+      "description": "연말 식사 테이블 세팅이 보이는 식당.",
+      "sourceUrl": "https://www.instagram.com/p/DSUr8jfkUln/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "WE gather. seoul",
+      "locationHint": "서울",
+      "description": "12월 25일 크리스마스 스페셜 메뉴, 관자 아뮤즈부슈와 방어·갑오징어 카르파초 등. 가격: 2인 쉐어 세트 99,000원(게시물 기준) / 영업시간·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dgxsx3zkxKp/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Park Hyatt Seoul",
+      "locationHint": "서울",
+      "description": "Cornerstone·The Lounge·The Timber House의 페스티브 디너와 Cornerstone 브런치. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgPZmXhoxym/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "pipeground",
+      "locationHint": "서울",
+      "description": "크리스마스 시즌 플레이스 세팅과 예약 기간 안내 게시물. 예약: 12월 24~25일 관련 예약 창구 언급 / 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgRdTGMPxY0/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "ON:TABLE",
+      "locationHint": "서울, The Westin Seoul Parnas",
+      "description": "대게 다리와 사시미, 오마카세 스시 스테이션이 있는 뷔페 레스토랑. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgpAX_aSXMo/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "THE 26",
+      "locationHint": "서울, Seoul Dragon City",
+      "description": "호텔 26층에서 파노라마 야경을 볼 수 있는 파인 다이닝. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg12VmaRHIV/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "BEEKEND",
+      "locationHint": "서울 망원동",
+      "description": "골목에 숨은 크리스마스 카페, 벽돌 아치와 대형 트리 장식. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgmaKrpzmqU/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Fluming",
+      "locationHint": "서울 홍대",
+      "description": "서울 동네별 크리스마스 디저트 가이드의 홍대 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgzZsnxtUro/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Only Dessert Bakery",
+      "locationHint": "서울 홍대",
+      "description": "서울 동네별 크리스마스 디저트 가이드의 홍대 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgzZsnxtUro/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Berry Berry",
+      "locationHint": "서울 홍대",
+      "description": "서울 동네별 크리스마스 디저트 가이드의 홍대 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgzZsnxtUro/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Sadelle's",
+      "locationHint": "서울, Kith Seoul",
+      "description": "크리스마스 장식과 샴페인이 있는 레스토랑. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg2C-nIEhoa/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "OSE Seoul",
+      "locationHint": "서울 연남",
+      "description": "조명·붉은 오너먼트·트리로 꾸민 야외 정원 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df-IkaJzHmi/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "All The Ugly Cookie",
+      "locationHint": "서울 성수",
+      "description": "서울·경기 크리스마스 장식 명소 목록에 소개된 쿠키 가게. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dfbktq-gZlI/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Cafe Mellare",
+      "locationHint": "서울",
+      "description": "대리석 바닥과 샹들리에가 있는 호텔 로비 카페, 대형 크리스마스 트리. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df66AS4SFWS/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Pibon cafe",
+      "locationHint": "서울",
+      "description": "작은 트리를 둔 미니멀한 크리스마스 장식 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df66AS4SFWS/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "서울",
+      "name": "Macho Western",
+      "locationHint": "서울",
+      "description": "웨스턴풍 인테리어의 붉은 벽돌 카페, 책 아치와 대형 트리. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgUNxqaRude/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "부산",
+      "name": "ORRO Cafe",
+      "locationHint": "부산",
+      "description": "'White Christmas Everyday' 크리스마스 장식, 대형 트리와 인공 눈. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzG4SThqdZ/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "부산",
+      "name": "Seven Theme Cafe 본점",
+      "locationHint": "부산",
+      "description": "미니돼지가 있는 동물카페, 바다 조망 언급. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg1O3HOmMbj/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "부산",
+      "name": "PARK HYATT BUSAN PATISSERIE",
+      "locationHint": "부산",
+      "description": "크로크무슈와 초콜릿 음료, 크리스마스 마카롱. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgMhLsvAYfQ/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "부산",
+      "name": "LUCE",
+      "locationHint": "부산",
+      "description": "크리스마스 트리와 선물 장식, 따뜻한 펜던트 조명의 12월 분위기 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgdH0JfBSjf/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "부산",
+      "name": "The Bay 101",
+      "locationHint": "부산 해운대",
+      "description": "통창으로 바다를 볼 수 있는 대형 북카페로 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DfOxHDAGiNH/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Hadopink",
+      "locationHint": "제주",
+      "description": "원목 들보와 돌벽의 러스틱한 크리스마스 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dgte6xEBeli/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Aewol the Sunset",
+      "locationHint": "제주 애월",
+      "description": "바다 일몰을 볼 수 있는 해변 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DfZWSYlElfC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Arangdi",
+      "locationHint": "제주",
+      "description": "대형 야외 크리스마스트리와 인공 눈이 있는 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg2Tc2ezY0m/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "GOHYO",
+      "locationHint": "제주 애월",
+      "description": "조용한 신상 한옥 카페, 라테와 페이스트리. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzG9Fth66k/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Jimiho",
+      "locationHint": "제주",
+      "description": "연말에 가기 좋은 카페·바, 파스타와 칵테일. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgrpTDYy2OW/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "July August",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Crackers Coffee Roasters",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Hoowoo",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "3rd Person Jeju",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Indigo Indeed",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Slab Coffee",
+      "locationHint": "제주 서쪽",
+      "description": "제주 서쪽 카페 30곳 목록에 포함된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df8dKyshsxC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "JEJU CAFE HOLZ BÄKEREI",
+      "locationHint": "제주",
+      "description": "A프레임 목조 건물과 독일식 베이커리. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgZCOjlSlCX/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "If Today Were Christmas",
+      "locationHint": "제주",
+      "description": "크리스마스 장식이 가득한 테마 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxAiXPlLu4/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "MOASI LE ROCHER",
+      "locationHint": "제주",
+      "description": "원형 콘크리트 구조와 반영 연못이 있는 건축적인 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg4xxLJFHsz/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "祐湯",
+      "locationHint": "제주",
+      "description": "돈카츠로 보이는 튀김과 매운 라멘을 소개한 겨울 다이닝 식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgANSz4gpBt/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "TAQUERIA NO.1",
+      "locationHint": "제주",
+      "description": "옥수수 토르티야 타코를 파는 식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgtdUBlgtdg/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "PARNAS HOTEL JEJU – Taste of Parnas",
+      "locationHint": "제주",
+      "description": "홀리데이 디저트 메뉴를 소개한 호텔 다이닝. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzQPodRq3R/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "ABEBE bakery",
+      "locationHint": "제주",
+      "description": "겨울 제주 여행 중 방문한 베이커리, 말차 페이스트리 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgICBsEv6kJ/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "MAMARRON",
+      "locationHint": "제주 제주시 애월읍 평화로 2783",
+      "description": "파티세리, 거꾸로 매달린 크리스마스 트리가 특징. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgUHr16hR6b/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "Jeju booboo cafe",
+      "locationHint": "제주",
+      "description": "초콜릿 곰 케이크, 딸기 케이크 등 크리스마스 디저트. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dgyj-HZTvm7/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "제주당 베이커리 카페",
+      "locationHint": "제주",
+      "description": "다층 구조의 넓은 베이커리 카페, 대형 트리와 빈티지 레드 트랙터. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dgcxs4sxwL2/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "제주",
+      "name": "BARK MOSS CAFE & ART CLASS",
+      "locationHint": "제주",
+      "description": "카페와 아트 클래스를 함께 표기한 미니멀한 건물. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgCb1I3JvlE/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "전주·양주·울산",
+      "name": "Baeksong Hoegwan",
+      "locationHint": "전주",
+      "description": "전주 여행 중 소개된 육회비빔밥 세트. 가격: 육회비빔밥 세트 12,000원(게시물 기준) / 영업시간·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dgzsa2_GGyd/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "전주·양주·울산",
+      "name": "럿지",
+      "locationHint": "경기 양주",
+      "description": "겨울 산장 콘셉트의 크리스마스 장식 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg1Se_fEdtK/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "전주·양주·울산",
+      "name": "라메르판지",
+      "locationHint": "울산",
+      "description": "대형 크리스마스트리와 인공 눈 연출이 있는 2층 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgfKLGXSjls/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-13",
+      "region": "전주·양주·울산",
+      "name": "청연",
+      "locationHint": "울산 달동",
+      "description": "연어 사시미 중심의 바·레스토랑으로 커플 데이트 장소로 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzFBAOBJ5u/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "itti",
+      "locationHint": "대구",
+      "description": "12월 24~25일 크리스마스 코스(딸기 샐러드, 참치 타르타르, 파스타, 스테이크, 바질 아이스크림) 안내 게시물이 있는 레스토랑. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgcXFagkq-z/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "앞산주택",
+      "locationHint": "대구",
+      "description": "작은 크리스마스 트리가 가득한 마당과 피자·크리미 파스타가 소개된 곳. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dghrb9dhris/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "Stable Moment",
+      "locationHint": "대구",
+      "description": "인더스트리얼 공간에 대형 트리와 베이커리 카운터, 파스타 등 식사 메뉴가 있는 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df9Sp8hzBFO/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "cafeporrch",
+      "locationHint": "대구 중구 서성로 60",
+      "description": "딸기 시즌 디저트(크리스마스 포레스트 케이크 등)를 파는 카페. 영업시간: 매일 09:00–22:00, 가격: 크리스마스 포레스트 42,000원·글라스 레이어 22,000원·트리 베리 12,000원·스노우 베리 브라우니 32,000원(게시물 기준) / 예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgkY6MvE-Op/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "HEUREUM",
+      "locationHint": "대구 칠곡",
+      "description": "야외 마당에 작은 트리와 인공 눈 연출이 있는 크리스마스 카페, 소금빵·크림번 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg6WgvCOwyN/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "가야산식육식당",
+      "locationHint": "대구 송현로 198-1",
+      "description": "삼겹살을 구워 쌈으로 먹는 로컬 고깃집으로 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxNn99FzWd/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "NORD",
+      "locationHint": "대구 북성로",
+      "description": "뇨키, 버섯 리조또, 새우 파스타가 소개된 양식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgXl4mTz0Y6/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "Eert",
+      "locationHint": "대구 중구",
+      "description": "한옥 스타일의 아늑한 카페, 드립커피와 무화과 파르페 소개. 가격: 드립커피 6,500원·무화과 파르페 14,000원(게시물 기준) / 영업시간·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfQxM2goTW_/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "MIDDLE 31",
+      "locationHint": "대구",
+      "description": "스파이시 치킨 볼, 포크 플레이트, 오일 파스타, 치킨 크림 파스타가 소개된 식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg42mztztXi/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "대구",
+      "name": "Notting Hill Coffee House",
+      "locationHint": "대구 봉산동",
+      "description": "딸기 파르페로 소개된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxXQYCHxeS/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "광주",
+      "name": "CREAM ZIP BAKERY",
+      "locationHint": "광주",
+      "description": "파란 기와지붕의 2층 유럽풍 대형 베이커리 카페, 딸기 케이크류 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg6XKnLgrB2/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "인천",
+      "name": "Browncat",
+      "locationHint": "인천 부평",
+      "description": "바스크 치즈케이크와 고양이 쿠키가 올라간 커피가 소개된 크리스마스 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dgg35jApi8U/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "인천",
+      "name": "Forest Outings Songdo",
+      "locationHint": "인천 송도",
+      "description": "유리 천장의 다층 아트리움에 대형 크리스마스 장식과 베이커리 카운터가 있는 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgFG5hRPmp9/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "인천",
+      "name": "Karma Coffee",
+      "locationHint": "인천역",
+      "description": "원목 들보와 큰 창이 있는 카페로 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg09eTAIHty/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경기",
+      "name": "STEAMERS COFFEE HOUSE",
+      "locationHint": "경기 과천",
+      "description": "벽돌 외관의 디자인 중심 커피하우스. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgzgzAwEm3o/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경기",
+      "name": "Pier 52",
+      "locationHint": "경기 시흥 오이도",
+      "description": "수산시장 콘셉트로 붕어빵과 흰색·회색 소프트아이스크림을 파는 디저트 가게. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg1mnj9EepB/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경기",
+      "name": "수잇해피",
+      "locationHint": "경기 의정부",
+      "description": "딸기 파르페로 소개된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxXQYCHxeS/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경기",
+      "name": "환상",
+      "locationHint": "경기 수원",
+      "description": "딸기 파르페로 소개된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxXQYCHxeS/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "케이프라운지",
+      "locationHint": "경북 포항 호미곶",
+      "description": "바다와 인피니티 풀을 볼 수 있는 브런치 라운지, 불고기 버거·에그마요 샌드위치 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzQBYYux9v/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "Petrico Coffee",
+      "locationHint": "경북 구미",
+      "description": "코타츠 자리와 오렌지 시그니처 음료, 카이막 소금빵이 소개된 크리스마스 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg2QjHPHWJz/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "CAFE SANDNIC",
+      "locationHint": "경북 경주",
+      "description": "버섯 트러플 리가토니와 무화과 리코타 치아바타 샌드위치가 있는 브런치 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgP6XlwSsKN/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "아덴",
+      "locationHint": "경북 경주 보문",
+      "description": "기와지붕 한옥 외관과 넓은 모던 인더스트리얼 실내를 갖춘 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Df-uc-RzbI-/",
+      "status": "possible_existing_match",
+      "existingId": "date-aden-gyeongju-bomun"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "보우하사",
+      "locationHint": "경북 경주",
+      "description": "전통 스타일 외관과 돌담, 정원 좌석이 있는 드립커피 가게로 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfWxrAIPP1q/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "경북",
+      "name": "Cafe Nerd",
+      "locationHint": "경북 경주 원효로 101-1",
+      "description": "올데이 브런치·커피 가게, 아보카도 오픈 토스트와 샌드위치 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg5LyGlk6Y8/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "충청",
+      "name": "the Spring",
+      "locationHint": "충북 청주",
+      "description": "분수와 크리스마스 트리, 체크무늬 바닥의 다이닝룸이 있는 레스토랑. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgHbjIJNEgi/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "충청",
+      "name": "Oregano",
+      "locationHint": "충북 청주 성안길 인근",
+      "description": "사각 피자, 새우 알리오 올리오 파스타, 구운 고기 플래터가 소개된 양식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DghIGfxTtNn/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "충청",
+      "name": "Bakery Cafe Gonggan",
+      "locationHint": "충북 청주",
+      "description": "곰 인형과 작은 트리, 대형 야외 트리로 꾸민 베이커리 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgcWBWQhuFZ/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "충청",
+      "name": "Gamaseol Dak Hanmari Kalguksu",
+      "locationHint": "충북 충주 충인동",
+      "description": "닭한마리 칼국수집으로 충주 데이트 코스에 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxihUzki0A/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "충청",
+      "name": "Pyeongjeong",
+      "locationHint": "충북 충주 성남동",
+      "description": "커스터드 푸딩과 음료가 소개된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgxihUzki0A/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "FRANK",
+      "locationHint": "전남 여수",
+      "description": "벽돌 벽과 빈티지 소품이 있는 카페, 아이스크림 와플과 라테 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfUJ4DTyTa2/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "WOOS BRUNCH",
+      "locationHint": "전남 여수",
+      "description": "플랫아이언 스테이크와 오징어 먹물 리조또 메뉴가 있는 브런치 식당. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DfSF3tFnZ_e/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "MOI FIN SKY",
+      "locationHint": "전남 여수",
+      "description": "바다를 내려다보는 대형 카페, 베이커리 카운터의 타르트·케이크 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgZuEETTYCC/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "낭만카페",
+      "locationHint": "전남 여수 고소5길 11",
+      "description": "여수항과 돌산대교를 보는 오션뷰 카페, 아사이볼 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg6zeBVke-K/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "Bleu Bridge",
+      "locationHint": "전남 여수",
+      "description": "바다를 보는 모던 커피·디저트 카페, 라테와 페이스트리 소개. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgURZaRBSPp/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "돌산바다카페",
+      "locationHint": "전남 여수 돌산",
+      "description": "바다 전망 창가 좌석과 게 모양 소금빵, 티라미수가 소개된 카페. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgFA4m-Seqw/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "Namnyeokdeul Bapsang",
+      "locationHint": "전남 순천",
+      "description": "순천 저녁 식사로 소개된 밥상 식당. 영업시간: 17:00 오픈(게시물 기준), 그 외 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+      "status": "pending_verification"
+    },
+    {
+      "date": "2026-12-14",
+      "region": "전라",
+      "name": "Samdae Gwangyang Bulgogi House",
+      "locationHint": "전남 광양",
+      "description": "광양불고기 점심 식당으로 겨울 여행 일정에 소개됨. 영업시간·가격·예약 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dg3bxROkWOt/",
+      "status": "pending_verification"
+    }
+  ]
+}
