@@ -401,7 +401,7 @@ async function openSpace(page, space) {
     await parkFrame.locator('#feed-list article').first().waitFor();
     const feedBefore = await parkFrame.locator('#feed-list').evaluate(node => node.getBoundingClientRect().top);
     const browse = parkFrame.getByRole('button', { name: '카드 둘러보기' });
-    assert.equal(await parkFrame.locator('.park-entry-footer').locator('button, a').first().getAttribute('id'), 'park-entry-browse');
+    assert.equal(await parkFrame.locator('.park-entry-footer').locator('button, a').first().textContent(), '카드 쓰기');
     assert.ok((await browse.boundingBox()).height >= 48, 'the primary browse action is comfortably tappable');
     await browse.press('Enter');
     await parkFrame.waitForFunction(before => document.getElementById('feed-list').getBoundingClientRect().top < before - 30, feedBefore);

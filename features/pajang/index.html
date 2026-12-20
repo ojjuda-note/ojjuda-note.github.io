@@ -62,7 +62,7 @@
   <template data-pajang-member-asset>
   <link rel="stylesheet" href="./signal-purchase.css?v=20261119-signal-purchase1" media="print" onload="this.media='all'">
   </template>
-  <link rel="stylesheet" href="./entry-design.css?v=20261214-access1">
+  <link rel="stylesheet" href="./entry-design.css?v=20261220-ux2">
   <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
   <link rel="stylesheet" href="./visual.css?v=20261210-brand-color1" data-pajang-station-style="visual" onerror="this.dataset.pajangStyleError='true'">
@@ -110,12 +110,29 @@
       <div class="pajang-entry-hero">
         <span class="pajang-entry-eyebrow">취향으로 만나는 소개팅</span>
         <h1 class="pajang-entry-title" id="pajang-entry-title">마음이 닿는<br><span>오늘의 한마디.</span></h1>
+        <p class="pajang-entry-access">한국 시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요. 로그인해 주세요.</p>
         <p class="pajang-entry-lead">답변으로 시작하는 새로운 인연.</p>
         <p class="pajang-entry-sub">사진과 스펙 대신, 오늘의 질문 하나로 서로를 알아가요.</p>
         <button class="pajang-entry-start" type="button" data-pajang-taste="now">
           <span>오늘의 질문 맛보기</span><i aria-hidden="true">→</i>
         </button>
         <p class="pajang-entry-micro">로그인 없이 · 1분</p>
+        <nav class="pajang-entry-member-menu" aria-label="회원 전용 메뉴">
+          <span>회원 전용</span>
+          <a href="/?auth=login&amp;next=pajang" target="_top">모두의 답변</a>
+          <a href="/?auth=login&amp;next=pajang" target="_top">매칭</a>
+          <a href="/?auth=login&amp;next=pajang" target="_top">채팅</a>
+        </nav>
+        <section id="pajang-public-settings" class="ojjuda-settings pajang-public-settings" aria-label="파장 설정">
+          <div class="ojjuda-settings-list">
+            <details class="ojjuda-settings-details">
+              <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">설정</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
+              <div class="ojjuda-settings-body">
+                <ojjuda-service-banners current="pajang"></ojjuda-service-banners>
+              </div>
+            </details>
+          </div>
+        </section>
       </div>
       <section class="pajang-entry-questions" data-pajang-questions aria-labelledby="pajang-entry-questions-title" hidden>
         <div class="pajang-entry-section-head">
@@ -153,17 +170,7 @@
             <a class="ojjuda-guest-account-login" href="/?auth=login&amp;next=pajang" target="_top">로그인</a>
           </div>
         </div>
-        <p class="pajang-entry-access">한국 시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요. 로그인해 주세요.</p>
-        <section class="ojjuda-settings pajang-public-settings" aria-label="파장 설정">
-          <div class="ojjuda-settings-list">
-            <details class="ojjuda-settings-details">
-              <summary class="ojjuda-settings-row"><span class="ojjuda-settings-label">설정</span><span class="ojjuda-settings-arrow" aria-hidden="true">›</span></summary>
-              <div class="ojjuda-settings-body">
-                <ojjuda-service-banners current="pajang"></ojjuda-service-banners>
-              </div>
-            </details>
-          </div>
-        </section>
+
       </div>
     </section>
   </template>

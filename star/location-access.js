@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261217-sky1-gps1';
+import {bindSkyLocation} from './sky-location.js?v=20261220-ux2';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){
@@ -24,7 +24,7 @@ function setGpsEnabled(on){
 
 export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}}){
  let panel,enabled=isGpsEnabled();
- if(input)input.checked=enabled;
+ if(input)input.checked=false;
  function close(){
   if(!panel)return;
   const old=panel;panel=null;
@@ -42,9 +42,10 @@ export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}
  }
  const request=bindSkyLocation({signal,enabled:()=>enabled,
   status:next=>{if(next==='granted')close();},
-  busy,
-  change:(site,manual)=>{if(site.live)close();change(site,manual);},
+  busy:value=>{if(input)input.disabled=value;busy(value);},
+  change:(site,manual)=>{if(input)input.checked=!!site.live;if(site.live)close();change(site,manual);},
   error:reason=>{
+   if(input)input.checked=false;
    if(reason!=='denied'){error(reason);return;}
    if(enabled)help();
   }
@@ -53,7 +54,7 @@ export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}
   input.addEventListener('change',()=>{
    enabled=Boolean(input.checked);
    setGpsEnabled(enabled);
-   if(enabled)request(true);
+   if(enabled){input.checked=false;request(true);}
    else{close();request.reset();}
   },{signal});
  }

@@ -3600,7 +3600,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   $('#compose-context').textContent = editingId ? kind === 'event'
     ? '글·태그·꾸미기·사진을 수정할 수 있어요. 구매한 위치·반경·기간은 그대로 유지돼요.'
     : '글과 태그를 수정할 수 있어요.' : kind === 'comment' ? replyContext() : '마음을 카드에 적어 주세요.';
-  submit.textContent = editingId ? '수정하기' : kind === 'event' ? '100 ZU 결제 후 등록' : '등록하기';
+  submit.textContent = editingId ? '수정하기' : kind === 'event' ? '100 ZU 결제 후 등록' : '등록';
   const style = editingId ? (card.style && typeof card.style === 'object' ? card.style : {}) : readComposerSettings();
   window.OjjudaDecorations?.setStyle(style);
   $('#compose-font').value = FONT_CODES.includes(style.font) ? style.font : 'default';

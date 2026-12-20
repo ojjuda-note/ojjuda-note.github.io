@@ -201,3 +201,9 @@ dialog .preferences,dialog input,dialog select{border-color:#c9c0d0}
 .form-body section:first-child{margin-top:0}
 @media(max-width:380px){.service-banner{min-height:48px;padding:7px 9px}.service-banner img{width:32px;height:32px}}
 
+
+#birth-account-consent:not([hidden]){display:flex;align-items:center;gap:7px;margin:8px 0;font-size:.85rem}
+#birth-account-consent[hidden],#birth-account-status:empty{display:none!important}
+#birth-account-save{width:18px;height:18px;flex:none;accent-color:currentColor}
+#birth-account-status{display:block;margin:6px 0}
+#birth[readonly]{opacity:.8;cursor:default}

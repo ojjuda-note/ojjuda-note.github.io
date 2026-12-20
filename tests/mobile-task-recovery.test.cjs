@@ -156,6 +156,8 @@ test('Park guest copy stays clear of the paper artwork on small displays', async
   await page.locator('#park-guest-entry').waitFor();
   for (const width of [320,360,390,768]) {
     await page.setViewportSize({width,height:740});
+    const write=await page.locator('#park-guest-entry [data-compose="new"]').boundingBox();
+    assert.ok(write.y>=0&&write.y+write.height<=740,'card write visible at '+width);
     const [copy,art]=await Promise.all(['.park-entry-description','.park-entry-paper-front'].map(s=>page.locator(s).boundingBox()));
     const textEnd=await page.locator('.park-entry-description').evaluate(el=>{
       const range=document.createRange();
@@ -264,4 +266,21 @@ test('Unknown tester sources are not sent and the native fallback omits the emai
   assert.doesNotMatch(body,/unlisted-code/);
   assert.match(body,/one@example\.invalid/);
   assert.match(body,/\/tester\/\r?\n/);
+});
+
+
+test('Pajang guest sees age notice and member menu without scrolling',async t=>{
+  const page=await screen(t,'/features/pajang/',{width:360,height:640,setup:async page=>{
+    await page.route('**/*supabase-js*',r=>r.fulfill({contentType:'application/javascript',
+      body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}},rpc:async()=>({data:null})})}'}));
+  }});
+  const age=page.locator('#gate .pajang-entry-access');
+  await age.waitFor();
+  const box=await age.boundingBox();
+  assert.ok(box.y>=0&&box.y+box.height<=640);
+  const menu=page.locator('#gate .pajang-entry-member-menu');
+  assert.match(await menu.textContent(),/회원 전용/);
+  assert.equal(await menu.locator('a').count(),3);
+  await page.locator('#pajang-public-settings summary').click();
+  assert.ok(await page.locator('#pajang-public-settings details').evaluate(d=>d.open));
 });

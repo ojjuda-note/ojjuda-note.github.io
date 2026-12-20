@@ -201,3 +201,24 @@
 #composer-backdrop .composer-tools-ready .composer-head #publish-card:not(.has-price)::after {
   content: none;
 }
+
+/* The guest's primary writing action stays visible even while the feed loads. */
+.park-entry-main{min-height:140px;padding:18px 20px}
+.park-entry-title{font-size:clamp(23px,6vw,30px)}
+.park-entry-description{margin-top:8px;font-size:13px}
+.park-entry-still-life{right:14px;bottom:12px;height:98px;width:36%}
+.park-entry-footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}
+.park-entry-footer [data-compose="new"]{margin:0;flex:1;min-height:44px;justify-content:center}
+.park-entry-footer #park-entry-browse{margin:0;flex:1;min-height:44px;justify-content:center;background:transparent;color:var(--accent-ink)}
+.park-entry-footer .park-entry-actions{width:100%;flex-basis:100%}
+@container park-grid (min-width:620px){
+  .park-entry-main{min-height:190px;padding:24px 32px}
+  .park-entry-still-life{height:160px;width:150px;right:28px}
+  .park-entry-title{font-size:34px}
+}
+
+.park-entry-main .park-entry-title>em{display:inline;font-size:1em;margin:0}
+.park-entry-main .park-entry-description{max-width:56%}
+.park-entry-main .park-entry-paper-text{bottom:12px;left:8px;right:8px}
+.park-entry-main .park-entry-paper-text>strong{font-size:13px}
+#composer-backdrop .composer[data-guest] #convert-calligraphy{display:none!important}
