@@ -42,9 +42,13 @@ android {
                     versionCode = 1
                     versionName = "1.0.0"
                 } else if (app in newerApps) {
-                    // New products start their own version line at 1.0.0.
-                    versionCode = providers.gradleProperty("newAppVersionCode").orElse("4").get().toInt()
-                    versionName = providers.gradleProperty("newAppVersionName").orElse("1.0.2").get()
+                    // Keep the existing -PnewAppVersion* release interface.
+                    // Lifetime 2.0.5 was code 14; its next candidate is 15.
+                    // The Star default line is deliberately unchanged.
+                    versionCode = providers.gradleProperty("newAppVersionCode")
+                        .orElse(if (app == "lifetime") "15" else "4").get().toInt()
+                    versionName = providers.gradleProperty("newAppVersionName")
+                        .orElse(if (app == "lifetime") "2.0.6" else "1.0.2").get()
                 }
             }
         }

@@ -87,7 +87,6 @@ LIFETIME_PERMISSIONS = '''
   <uses-feature android:name="android.hardware.location.network" android:required="false" />
   <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
   <uses-feature android:name="android.hardware.sensor.stepdetector" android:required="false" />
-  <queries><intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent></queries>
 '''
 LIFETIME_COMPONENTS = '''
     <activity android:name="kr.ojjuda.lifetime.recording.TrackingActivity"
@@ -210,6 +209,11 @@ def flavor_manifest(app, initial=None):
     elif app == 'star':
         permissions += ('  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
                         '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n')
+    # Keep one queries block. Chrome is explicitly discoverable for Lifetime's
+    # pinned channel, even when another TWA provider is preferred.
+    channel_queries = ('<package android:name="com.android.chrome" />'
+                       '<intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>'
+                       if app == 'lifetime' else '')
     aliases = []
     if app in LEGACY_DEFAULT_ALIASES:
         # Old pinned explicit intents still resolve, but the launcher never lists this bridge.
@@ -235,7 +239,7 @@ def flavor_manifest(app, initial=None):
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
+''' + permissions + '''  <queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent>''' + channel_queries + '''</queries>
   <application android:name="${applicationId}.Application" android:allowBackup="''' + ('false' if app in ('agit', 'lifetime') else 'true') + '''"
       android:extractNativeLibs="false" android:supportsRtl="true"
       android:icon="@mipmap/icon_''' + initial + '''" android:label="@string/appName"
