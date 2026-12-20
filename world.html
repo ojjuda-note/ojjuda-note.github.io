@@ -363,7 +363,7 @@ window.OjjudaMoleRound ??= (() => {
 </style>
 <link rel="stylesheet" href="/app/world/world-together-tab.css?v=20261214-tabs1">
 <script src="/app/world/world-together-tab.js?v=20261214-nadeuri1" defer></script>
-<script src="/app/world/world-group-tab.js?v=20261220-spaces1" defer></script>
+<script src="/app/world/world-group-tab.js?v=20261220-spaces2" defer></script>
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
@@ -504,7 +504,7 @@ window.OjjudaMoleRound ??= (() => {
 
 <script src="/games/matgo/matgo-bridge.js?v=20261205-adult-year1" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
-<script src="/features/arcade/arcade-rooms.js?v=20261220-spaces1" defer></script>
+<script src="/features/arcade/arcade-rooms.js?v=20261220-spaces2" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261213-nav" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
@@ -562,8 +562,8 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
 <link rel="stylesheet" href="/features/home/party-home.css?v=20261220-party1">
 <script src="/features/home/party-rooms.js?v=20261220-party1" defer></script>
-<link rel="stylesheet" href="/features/home/party-spaces.css?v=20261220-spaces1">
-<script src="/features/home/party-spaces.js?v=20261220-spaces1" defer></script>
+<link rel="stylesheet" href="/features/home/party-spaces.css?v=20261220-spaces2">
+<script src="/features/home/party-spaces.js?v=20261220-spaces2" defer></script>
 <script src="/features/home/party-home.js?v=20261220-party1" defer></script>
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
@@ -3227,6 +3227,7 @@ async function worldRecheckRestriction(){
  }catch{}
 }
 function invalidateWorldAuth(user=null){
+ partyOrigin=null;
  if(typeof window!=="undefined"){window.OjjudaGroupTab?.clear();window.OjjudaTogetherTab?.clear();}
  if(typeof window!=="undefined")window.OjjudaAgitWelcome?.revoke();
  worldAdminDownload=null;
@@ -4252,12 +4253,33 @@ function agitMissionStillCurrent(id){
  if(window.OjjudaAgitHub?.missions().includes(id))return true;
  refreshAgitHub();M('오늘의 미션이 새로 바뀌었어요.');return false;
 }
+var partyOrigin=null;
+window.OjjudaAgitParty={
+ play(actor,id){
+  if(g.tab!=='group'||!isAgitMember()||D.user.id!==actor)return;
+  partyOrigin={actor,id,until:Date.now()+3600000};
+  sr.tab({tab:'arcade'});
+  const root=document.querySelector('.space-arcade');
+  root?.querySelector('.space-nav button:nth-child(2)')?.click();
+  if(!root?.querySelector('.arcade-room-card.mine'))worldArcadeRooms?.openCreate('yut');
+ },
+ plan(frame,name,place,day){
+  if(g.tab!=='together'||!frame||frame!==document.getElementById('world-together-tab'))return;
+  if(!isAgitMember())return M('로그인하면 그룹에 약속을 올릴 수 있어요.');
+  const actor=D.user.id;
+  const outing={name:String(name).slice(0,120),place:String(place).slice(0,200),day:/^\d{4}-\d{2}-\d{2}$/.test(day)?day:''};
+  sr.tab({tab:'group'});
+  void window.OjjudaGroupTab?.draftInvite(actor,null,()=>isAgitMember()&&D.user.id===actor,null,outing);
+ }
+};
 sr['party-invite-group']=function(action){
  const actor=D.user?.id,number=Number(action.v);
  const valid=()=>isAgitMember()&&worldArcadeRooms?.waitingFor?.(actor,number);
  if(!valid())return M('방 상태를 다시 확인해 주세요.');
  sr.tab({tab:'group'});
- void window.OjjudaGroupTab?.draftInvite?.(actor,number,valid);
+ const preferred=partyOrigin?.actor===actor&&partyOrigin.until>Date.now()?partyOrigin.id:null;
+ partyOrigin=null;
+ void window.OjjudaGroupTab?.draftInvite?.(actor,number,valid,preferred);
 };
 sr['party-group']=function(){
  if(!isAgitMember()||g.tab!=='hub')return;

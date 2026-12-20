@@ -171,3 +171,24 @@ test('Group invitations only link to an exact local room, never unchecked post t
  assert.equal(await link.getAttribute('href'),'/world.html?tab=hub&partyRoom=123');
  assert.equal(await page.locator('#feed .body script').count(),0);
 });
+
+test('An outing carries a public place and day into an editable appointment, never posts it',async t=>{
+ const page=await fixture(t,[room(first)]);
+ await page.waitForSelector('#feed .empty');
+ await page.evaluate(actor=>OjjudaGroupTab.draftInvite(actor,null,()=>true,null,{day:'2026-12-29',name:'밤 산책',place:'한밭수목원'}),user);
+ const get=name=>page.locator('#composer [name='+name+']').inputValue();
+ assert.equal(await get('kind'),'event');
+ assert.equal(await get('title'),'밤 산책');
+ assert.equal(await get('location'),'한밭수목원');
+ assert.equal(await get('starts_at'),'2026-12-29T12:00');
+ assert.equal(await get('ends_at'),'2026-12-29T13:00');
+ assert.equal(await get('body'),'');
+});
+test('A game invitation keeps the selected group and cannot silently switch to another',async t=>{
+ const page=await fixture(t,[room(first),room(second)],{action:null});
+ await page.waitForSelector('[data-room]');
+ await page.evaluate(actor=>OjjudaGroupTab.draftInvite(actor,3210,()=>true,'gone'),user);
+ assert.equal(await page.locator('#composer').count(),0);
+ await page.evaluate(({actor,id})=>OjjudaGroupTab.draftInvite(actor,3210,()=>true,id),{actor:user,id:second});
+ assert.equal(await page.locator('#composer [name=room_id]').inputValue(),second);
+});
