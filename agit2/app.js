@@ -155,7 +155,7 @@ function board(){
  const status=g.result!=null?(g.result===0?'무승부':name(g.players[g.result-1])+' 승리!'):g.players.length===1?'친구를 기다리고 있어요':active?'내 차례':name(g.players[g.turn-1])+' 차례';
  return line('<h1>별 잇기</h1>',b('play','놀이 목록','sub'))+line('<span class="gold">★ '+name(g.players[0])+'</span>','<span>☾ '+(g.players[1]?name(g.players[1]):'빈자리')+'</span>')+
  '<div class="board">'+g.cells.map((v,i)=>'<button aria-label="'+(i+1)+'번 칸 '+['빈칸','별','달'][v]+'" data-a="move" data-v="'+i+'" class="p'+v+(g.line?.includes(i)?' win':'')+'" '+(!active||v?'disabled':'')+'>'+['·','★','☾'][v]+'</button>').join('')+'</div>'+
- '<h2>'+(player||g.players.length<2?'':'관전 중 · ')+status+'</h2>'+note('어느 방향이든 세 칸을 먼저 이어요.')+
+ '<h2>'+(player||g.players.length<2?'':'관전 중 · ')+status+'</h2>'+(g.result==null&&!player&&g.players.length===1?note('어느 방향이든 세 칸을 먼저 이어요.'):'')+
  (g.result!=null?b('sit','새 판 열기','primary'):g.players.length===1&&!player?b('sit','대전 참가','primary'):player||Date.now()-Date.parse(g.last)>300000?b('quit','판 닫기','sub'):'');
 }
 const topics=[['비 오는 밤','옥상에서 빗소리 듣기','막차 타고 심야 영화'],['단골집에서','늘 먹던 메뉴','오늘의 신메뉴'],['하루의 초능력','친구와 순간 이동','오늘 밤 두 번 살기'],['즉흥 여행','해 뜨는 바다','별 쏟아지는 산'],['모임 사진','한 장뿐인 필름','끝없는 연속 촬영'],['겨울 간식','갓 구운 붕어빵','김 나는 어묵'],['의문의 초대장','내일의 나 만나기','열 살의 친구 만나기'],['밤 열한 시','한 판 더','간식 먹으러 가기']];
