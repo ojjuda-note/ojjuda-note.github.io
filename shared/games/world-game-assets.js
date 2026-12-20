@@ -1,11 +1,11 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261220-touch6'
+ const revision='20261220-return7'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
-  onecard:'2.8.6',
+  onecard:'2.9.0',
   croc:'1.10.2',
   liar:'1.12.2',
   king:'1.17.2',
@@ -29,14 +29,14 @@
   restaurants:'1.13.39',
   recommendations:'1.7.2',
   archery:'3.9.0',
-  bang:'1.16.5',
-  tank:'1.22.2',
+  bang:'1.16.6',
+  tank:'1.22.3',
   solitaire:'1.12.0',
   mines:'1.10.0',
   sacheonseong:'1.24.0',
   saetbyeol:'1.15.0',
-  yut:'1.25.1',
-  tour:'1.10.4',
+  yut:'1.26.0',
+  tour:'1.10.5',
   ttang:'1.11.2',
   photo_ttang:'1.12.1',
   mole:'1.16.0',
@@ -53,7 +53,7 @@
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];
- const session='/shared/games/game-session.js?v=20261108-streak-exit1';
+ const session='/shared/games/game-session.js?v=20261220-return7';
  const minesRules='/games/mines/rules.js?v=20261204-arcade-focus1';
  const solitaireRules='/games/solitaire/rules.js?v=20261106-solitaire-ranking1';
  const restaurantRatings=['/games/certified-restaurants/restaurant-ratings.css?v=20261106-source-folders1','/games/certified-restaurants/restaurant-ratings.js?v=20261106-source-folders1'];

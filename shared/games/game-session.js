@@ -3,12 +3,18 @@
  function create({kind,dialog,frame,authorized,available,invoke,dispose,keepCode=''}){
   let alive=true,ready=false,entering=null,leaving=null,closing=false;
   const operations=new Set();
+  let resumeEntry=null;
+  function reconnect(){
+   if(!resumeEntry||!alive||closing||ready||entering||!authorized())return;
+   const init=resumeEntry;resumeEntry=null;void enter(init);
+  }
+  window.addEventListener('online',reconnect);
   const status=document.createElement('div');status.className='game-session-status';status.setAttribute('role','status');status.hidden=true;
   status.style.cssText='padding:12px 16px;background:#fff3d5;color:#312717;display:none;align-items:center;gap:12px;flex-wrap:wrap';
   const copy=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='다시 시도';status.append(copy,retry);dialog.insertBefore(status,frame);
   function notice(text,action){status.hidden=!text;status.style.display=text?'flex':'none';copy.textContent=text;retry.hidden=!action;retry.onclick=action||null;}
   function block(value){frame.inert=value;frame.setAttribute('aria-busy',String(value));}
-  function remove(){if(!alive)return true;alive=false;ready=false;window.removeEventListener('pagehide',pageHide);notice('');dispose();return true;}
+  function remove(){if(!alive)return true;alive=false;ready=false;resumeEntry=null;window.removeEventListener('online',reconnect);window.removeEventListener('pagehide',pageHide);notice('');dispose();return true;}
   function pageHide(event){if(!event.persisted)void close();}
   window.addEventListener('pagehide',pageHide);
   async function call(body){
@@ -40,7 +46,7 @@
   function enter(sendInit){
    if(!alive||closing||ready)return entering||Promise.resolve(ready);
    if(entering)return entering;
-   block(true);notice('새 게임을 준비하고 있어요…');
+   resumeEntry=null;block(true);notice('새 게임을 준비하고 있어요…');
    entering=(async()=>{
     try{
      await finishPrevious(keepCode);
@@ -49,7 +55,8 @@
     }catch{
      if(alive&&!closing){
       if(!authorized())return remove();
-      notice('이전 게임에서 나오지 못했어요. 연결을 확인하고 다시 시도해 주세요.',()=>void enter(sendInit));
+      if(window.navigator?.onLine===false)resumeEntry=sendInit;
+      notice(resumeEntry?'연결이 돌아오면 입장을 이어갈게요.':'이전 게임에서 나오지 못했어요. 연결을 확인하고 다시 시도해 주세요.',()=>void enter(sendInit));
      }
      return false;
     }finally{entering=null;}

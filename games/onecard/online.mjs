@@ -201,13 +201,26 @@ export function createOnlineClient({ onRoom = () => {}, onError = () => {}, onCo
     } finally { busy = false; schedule(); }
   }
 
-  function visible() { if (!globalThis.document?.hidden) void read(); else schedule(); }
+  function visible() {
+    if(closed)return;
+    if(globalThis.document?.hidden){schedule();return;}
+    clearTimeout(pollTimer);
+    void read();
+  }
+  function restored(event){if(event.persisted)visible();}
+  function offline(){
+    if(!closed&&room)onConnection('연결이 돌아오면 현재 차례를 확인해요.');
+  }
+  globalThis.addEventListener?.('offline',offline);
+  globalThis.addEventListener?.('pageshow',restored);
   globalThis.document?.addEventListener('visibilitychange', visible);
   globalThis.addEventListener?.('online', visible);
   function close() {
     closed = true; sessionEpoch++; clearTimeout(pollTimer); authSubscription?.unsubscribe();
     globalThis.document?.removeEventListener('visibilitychange', visible);
     globalThis.removeEventListener?.('online', visible);
+    globalThis.removeEventListener?.('offline',offline);
+    globalThis.removeEventListener?.('pageshow',restored);
   }
   return {
     enter, read, close,

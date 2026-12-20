@@ -14,13 +14,25 @@
 <script defer src="/features/arcade/arcade-rooms.js?v=20261213-party1"></script>
 <script defer src="/shared/games/guest-game-scores.js?v=20261210-rank-criteria1"></script>
 <script defer src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
-<script type="module" src="./play.mjs?v=20261216-yut-ai1"></script><script defer src="/shared/games/arcade-music.js?v=20261130-yut-gugak1" data-game="yut"></script>
+<script type="module" src="./play.mjs?v=20261220-return7"></script><script defer src="/shared/games/arcade-music.js?v=20261130-yut-gugak1" data-game="yut"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="yut"></script>
 <link rel="stylesheet" href="./storybook.css?v=20261216-yut-presentation1">
 <link rel="stylesheet" href="./presentation.css?v=20261216-yut-light1">
+<style>
+@media(max-width:680px){
+ #setup #yut-entry:before{height:clamp(62px,11dvh,100px);margin-bottom:10px;background-position:center 17%}
+ #setup #yut-entry .ge-kicker,#setup #yut-entry .ge-copy{display:none}
+ #setup #yut-entry .ge-title{font-size:21px;margin:0 0 8px}
+ #setup #yut-entry .seg{margin-block:6px}
+ #setup #yut-entry .entry-actions{position:sticky;bottom:0;z-index:2;background:#fffaf0;padding-block:5px}
+}
+@media(max-height:680px) and (max-width:680px){
+ #setup #yut-entry:before{display:none}
+}
+</style>
 </head>
 <body data-mp-entry="true">
 <header class="mp-entry-bar"><a class="mp-entry-back arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a><span>오쭈다 오락실</span></header>
