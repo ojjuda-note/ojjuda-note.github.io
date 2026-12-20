@@ -363,7 +363,7 @@ window.OjjudaMoleRound ??= (() => {
 </style>
 <link rel="stylesheet" href="/app/world/world-together-tab.css?v=20261214-tabs1">
 <script src="/app/world/world-together-tab.js?v=20261214-nadeuri1" defer></script>
-<script src="/app/world/world-group-tab.js?v=20261220-party1" defer></script>
+<script src="/app/world/world-group-tab.js?v=20261220-spaces1" defer></script>
 <script src="/app/world/world-navigation.js?v=20261204-makgo-name1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
@@ -504,7 +504,7 @@ window.OjjudaMoleRound ??= (() => {
 
 <script src="/games/matgo/matgo-bridge.js?v=20261205-adult-year1" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
-<script src="/features/arcade/arcade-rooms.js?v=20261220-party1" defer></script>
+<script src="/features/arcade/arcade-rooms.js?v=20261220-spaces1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261213-nav" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
@@ -562,6 +562,8 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
 <link rel="stylesheet" href="/features/home/party-home.css?v=20261220-party1">
 <script src="/features/home/party-rooms.js?v=20261220-party1" defer></script>
+<link rel="stylesheet" href="/features/home/party-spaces.css?v=20261220-spaces1">
+<script src="/features/home/party-spaces.js?v=20261220-spaces1" defer></script>
 <script src="/features/home/party-home.js?v=20261220-party1" defer></script>
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
@@ -4041,6 +4043,7 @@ function syncWorldArcadeRooms(){
  });
  worldArcadeRooms?.sync();
  window.OjjudaPartyRooms?.sync(worldArcadeRooms);
+ window.OjjudaPartySpaces?.sync();
  window.OjjudaPartyHome?.sync(isAgitMember()?D.user.id:null);
 }
 window.OjjudaArcadeRoomCreated=room=>{
@@ -4249,6 +4252,13 @@ function agitMissionStillCurrent(id){
  if(window.OjjudaAgitHub?.missions().includes(id))return true;
  refreshAgitHub();M('오늘의 미션이 새로 바뀌었어요.');return false;
 }
+sr['party-invite-group']=function(action){
+ const actor=D.user?.id,number=Number(action.v);
+ const valid=()=>isAgitMember()&&worldArcadeRooms?.waitingFor?.(actor,number);
+ if(!valid())return M('방 상태를 다시 확인해 주세요.');
+ sr.tab({tab:'group'});
+ void window.OjjudaGroupTab?.draftInvite?.(actor,number,valid);
+};
 sr['party-group']=function(){
  if(!isAgitMember()||g.tab!=='hub')return;
  sr.tab({tab:'group'});

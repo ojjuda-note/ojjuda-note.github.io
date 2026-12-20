@@ -83,8 +83,8 @@
       return `<article class="arcade-room-card${room.is_member ? ' mine' : ''}">
         <div class="arcade-room-game"><img src="${artworkUrl}" alt="" width="36" height="28"><b>${name}</b></div>
         <div class="arcade-room-copy"><span class="arcade-room-number">방 #${escape(room.room_no)}${room.is_host ? ' · 내 방' : room.is_member ? ' · 참여한 방' : ''}</span><h4>${escape(room.title)}</h4><p>${escape(room.host_name)} <span>· ${escape(room.players)}/${escape(room.capacity)}명</span></p>
-          ${room.is_member && !playing && window.OjjudaPartyRooms && root?.closest('.arcade-home') ?
-            `<div class="party-share"><button type="button" class="btn sm" data-party-invite="${escape(room.room_no)}">친구 초대</button><span role="status"></span></div>` : ''}</div>
+          ${room.is_member && !playing && window.OjjudaPartyRooms && root?.closest('.arcade-home,[data-party-home]') ?
+            `<div class="party-share"><button type="button" class="btn sm" data-party-invite="${escape(room.room_no)}">친구 초대</button><button type="button" class="btn sm" data-act="party-invite-group" data-v="${escape(room.room_no)}">그룹에 초대</button><span role="status"></span></div>` : ''}</div>
         <div class="arcade-room-actions"><span class="arcade-room-state${playing ? ' playing' : ''}">${playing ? '대전 중' : '상대 기다리는 중'}</span>
         <div class="arcade-room-buttons">${room.is_host && !playing ? `<button class="btn sm arcade-cancel" data-arcade-action="cancel" data-room="${escape(room.room_no)}"${busy ? ' disabled' : ''}>대기 취소</button>` : ''}
         <button class="btn sm${!playing || room.is_member ? ' pri' : ''}" data-arcade-action="join" data-room="${escape(room.room_no)}"${busy || (playing && !room.is_member) || (!playing && room.is_member && !room.native) || (!room.is_member && room.players>=room.capacity) ? ' disabled' : ''}>${action}</button></div></div></article>`;
@@ -440,7 +440,11 @@
     if (modalRoot) observer.observe(modalRoot, { childList: true });
     const refresh = () => poll(true);
     window.addEventListener('ojjuda:arcade-rooms-changed', refresh);
-    return { sync, openCreate, created, refresh, dispose() { disposed = true; epoch++; readController?.abort(); clearTimeout(timer); stopAccessWatch?.(); observer.disconnect(); window.removeEventListener('offline', connectionChanged); window.removeEventListener('online', connectionChanged); document.removeEventListener('visibilitychange', activityChanged); document.removeEventListener('click', click); document.removeEventListener('input', input); document.removeEventListener('change', input); window.removeEventListener('ojjuda:arcade-rooms-changed', refresh); } };
+    function waitingFor(actor,number) {
+      return current(actor) && actor===owner && !issue && !busy && mine?.status==='waiting' &&
+        mine.is_member && mine.room_no===number && Number.isSafeInteger(number) && number>0;
+    }
+    return { sync, openCreate, created, refresh, waitingFor, dispose() { disposed = true; epoch++; readController?.abort(); clearTimeout(timer); stopAccessWatch?.(); observer.disconnect(); window.removeEventListener('offline', connectionChanged); window.removeEventListener('online', connectionChanged); document.removeEventListener('visibilitychange', activityChanged); document.removeEventListener('click', click); document.removeEventListener('input', input); document.removeEventListener('change', input); window.removeEventListener('ojjuda:arcade-rooms-changed', refresh); } };
   }
   window.OjjudaArcadeRooms = { create, markup, feedMarkup, shortcut, message };
 })();

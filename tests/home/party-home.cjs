@@ -14,7 +14,7 @@ const screen = async (browser,guest=false,params='')=>{
     if(url.origin!=='https://agit.test') return route.abort();
     if(url.pathname==='/world.html') {
       let html=read('world.html').replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src)=>
-        /app\/world\/world-(?:navigation|themes|group-tab|together-tab)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/(?:arcade-rooms|library)\.js|features\/home\/(?:agit-hub|party-rooms|party-home|stack-week)\.js/.test(src)?tag:'');
+        /app\/world\/world-(?:navigation|themes|group-tab|together-tab)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/(?:arcade-rooms|library)\.js|features\/home\/(?:agit-hub|party-rooms|party-home|party-spaces|stack-week)\.js/.test(src)?tag:'');
       const boot=html.indexOf('j1(()=>H());gm(');
       assert.ok(boot>0);
       html=html.slice(0,boot)+`
@@ -118,4 +118,43 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('.party-room-login').waitFor();
     assert.equal(await page.evaluate(()=>saves),0);
     assert.equal(await page.locator('[data-v=drinking],[data-v=matgo]').count(),0);
+  });
+
+  test('Arcade search and room switching keep the original game and room actions',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>inspectParty.tab('arcade'));
+    const input=page.locator('.space-tools input');
+    await input.fill('탑쌓기');
+    const games=page.locator('.space-arcade .gbtn:visible');
+    assert.equal(await games.count(),1);
+    assert.match(await games.innerText(),/탑 쌓기/);
+    await page.locator('.space-nav button').nth(1).click();
+    await page.locator('.space-arcade [data-room="3210"]').first().waitFor();
+    assert.equal(await games.count(),0);
+    await page.locator('.space-nav button').first().click();
+    assert.equal(await games.count(),1);
+    await input.fill('');
+    assert.ok(await games.count()>10);
+    await page.locator('.space-tools button').click();
+    await page.locator('.space-arcade .space-empty').waitFor();
+    await page.locator('.space-tools button').click();
+    for(const width of [320,390,768,1280]){
+      await page.setViewportSize({width,height:720});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+  });
+  test('Settings search reveals nested items without changing preferences',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>inspectParty.tab('my'));
+    const field=page.locator('.space-account .space-search');
+    const profile=page.locator('.my-profile-account');
+    assert.equal(await profile.isVisible(),false);
+    await field.fill('닉네임');
+    assert.equal(await profile.isVisible(),true);
+    await field.fill('해당없음');
+    await page.locator('.space-account .space-empty').waitFor();
+    await field.fill('');
+    assert.equal(await profile.isVisible(),false);
+    await page.locator('.ojjuda-settings-heading button').filter({hasText:'내 계정'}).click();
+    assert.equal(await profile.isVisible(),true);
   });

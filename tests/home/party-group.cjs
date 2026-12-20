@@ -46,7 +46,8 @@ async function fixture(t,rooms,{hash='',last,account=user,action='openParty',del
     }
     if(name==='group_covers')return {data:{}};
     if(p_action==='rooms')return {data:joined};
-    if(p_action==='feed')return {data:[]};
+    if(p_action==='feed')return {data:window.testPosts||[]};
+    if(p_action==='calendar')return {data:[{day:p_payload.month.slice(0,8)+'15',events:0,count:0}]};
     if(p_action==='preview_link')return {data:{group_name:'초대받은 모임'}};
     throw Error('Unexpected mutation or RPC '+name);
    }
@@ -125,4 +126,48 @@ test('a delayed result cannot navigate a hidden, revisited or signed-out tab',as
   assert.equal(new URL(page.url()).hash,'');
   assert.equal(await page.evaluate(()=>requests.some(([name])=>name==='feed')),false);
  }
+});
+
+test('Calendar opens a private unsent draft on the selected day',async t=>{
+ const page=await fixture(t,[room(first)]);
+ await page.click('[data-view=calendar]');
+ const day=page.locator('[data-date]').first();
+ await day.click();
+ await page.waitForSelector('.day.selected');
+ const date=await day.getAttribute('data-date');
+ await page.click('[data-action=compose]');
+ assert.equal(await page.locator('#composer [name=kind]').inputValue(),'event');
+ assert.equal(await page.locator('#composer [name=starts_at]').inputValue(),date+'T12:00');
+ assert.equal(await page.locator('#composer [name=ends_at]').inputValue(),date+'T13:00');
+ assert.ok(await page.locator('#schedule-fields').isVisible());
+});
+
+test('Only an active owner can open a game invitation draft and no post is sent',async t=>{
+ const page=await fixture(t,[room(first)]);
+ await page.waitForSelector('#feed .empty');
+ await page.evaluate(async user=>{
+   await OjjudaGroupTab.draftInvite('wrong',42,()=>true);
+   await OjjudaGroupTab.draftInvite(user,42,()=>false);
+ },user);
+ assert.equal(await page.locator('#composer').count(),0);
+ await page.evaluate(user=>OjjudaGroupTab.draftInvite(user,42,()=>true),user);
+ assert.equal(await page.locator('#composer [name=body]').inputValue(),'https://test.invalid/world.html?tab=hub&partyRoom=42');
+ assert.equal(await page.evaluate(()=>requests.some(([key])=>/create|insert|publish|save/.test(key))),false);
+});
+test('Group invitations only link to an exact local room, never unchecked post text',async t=>{
+ const page=await fixture(t,[room(first)],{action:null});
+ await page.waitForSelector('[data-room]');
+ await page.evaluate(()=>{
+   const time=new Date().toISOString();
+   window.testPosts=[{id:'10000000-0000-4000-8000-000000000003',kind:'post',created_at:time,updated_at:time,
+    author_name:'테스트',room_name:'그룹',media:[],body:['<script>window.unsafe=true</script>',
+    location.origin+'/world.html?tab=hub&partyRoom=123',location.origin+'/world.html?tab=hub&partyRoom=901&x=1',
+    'https://example.org/world.html?tab=hub&partyRoom=71'].join('\n')}];
+ });
+ await page.click('[data-room]');
+ const link=page.locator('#feed .body a');
+ await link.first().waitFor();
+ assert.equal(await link.count(),1);
+ assert.equal(await link.getAttribute('href'),'/world.html?tab=hub&partyRoom=123');
+ assert.equal(await page.locator('#feed .body script').count(),0);
 });

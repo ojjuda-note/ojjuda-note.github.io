@@ -7,7 +7,8 @@
     '/groups/composer.css?v=20261129-group-photos1',
     '/features/groups/appearance.css?v=20261208-groupcover2',
     '/shared/share/page-share.css?v=20261123-park-share1',
-    '/groups/navigation.css?v=20261208-groupcover2'
+    '/groups/navigation.css?v=20261208-groupcover2',
+    '/features/home/party-spaces.css?v=20261220-spaces1'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;
@@ -23,6 +24,12 @@
   async function load(element, account) {
     const root = element.shadowRoot;
     const content = root.querySelector('main');
+    content.addEventListener('error',event=>{
+      if(event.target.matches?.('.group-artwork'))event.target.setAttribute('data-failed','');
+    },true);
+    content.addEventListener('load',event=>{
+      if(event.target.matches?.('.group-artwork'))event.target.removeAttribute('data-failed');
+    },true);
     try {
       // Verify the current member while the board downloads. Its data reads still
       // wait for verification, and the board checks the local session after mount.
@@ -38,7 +45,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261220-party1')
+        import('/groups/app.js?v=20261220-spaces1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         onlyMine:element.hasAttribute('data-open-mine'), openParty:element.hasAttribute('data-open-party'), entry
@@ -103,6 +110,11 @@
       if (status) status.textContent = '내 그룹을 불러오고 있어요…';
       await loading;
       if (element === host && active()) await board?.openMine();
+    },
+    async draftInvite(actor,number,valid) {
+      const element=host;
+      await loading;
+      if(element===host&&active()&&owner===actor)await board?.draftInvite(actor,number,valid);
     },
     async openRoom(id) {
       const element = host;
