@@ -138,13 +138,18 @@
     $('signup-identity-slot').hidden = !guardianMode;
     $('park-guardian-panel').hidden = !guardianMode || !junior;
     $('age-check-label').hidden = guardianMode;
-    $('signup-phone').closest('.field').hidden = !guardianMode || !ready;
-    $('signup-identity-slot').querySelector('.identity-hint').hidden = !guardianMode || !ready;
-    for (const input of [nickname, email, password, passwordConfirm]) input.closest('.field').hidden = !ready;
+    if (guardianMode) {
+      $('signup-phone').closest('.field').hidden = !ready;
+      $('signup-identity-slot').querySelector('.identity-hint').hidden = !ready;
+    }
+    for (const input of [nickname, email, password]) input.closest('.field').hidden = !ready;
+    passwordConfirm.closest('.field').hidden = !guardianMode || !ready;
+    passwordConfirm.disabled = !guardianMode || !ready;
+    passwordConfirm.required = guardianMode && ready;
     $('policy-check').closest('.consent-field').hidden = !ready;
     syncReferralVisibility();
     enableReferral(!guardianMode);
-    if (service === 'agit' && !guardianMode) window.OjjudaGrowthAttribution?.startSignup();
+    if (service === 'agit' && !guardianMode && $('age-check').checked) window.OjjudaGrowthAttribution?.startSignup();
     submit.hidden = !ready;
   }
   async function verifyGuardian() {
@@ -184,7 +189,8 @@
   }
   function prepareSignupFields() {
     const slot = $('signup-identity-slot');
-    if (!slot.hasChildNodes() && window.OjjudaIdentity?.fields) {
+    if (!guardianMode) slot.innerHTML = '';
+    else if (!slot.hasChildNodes() && window.OjjudaIdentity?.fields) {
       slot.innerHTML = window.OjjudaIdentity.fields('signup');
     }
     const group = slot.querySelector('[data-identity-prefix]');
@@ -436,6 +442,7 @@
     emailFeedback();
     authMode = mode;
     guardianMode = false; legacyRecovery = false;
+    $('signup-identity-slot').innerHTML = '';
     resetGuardian();
     $('park-guardian-code').value = '';
     $('park-guardian-panel').hidden = true;
@@ -928,7 +935,7 @@
       password.focus();
       return;
     }
-    if (isPasswordReset && secret !== passwordConfirm.value) {
+    if ((isPasswordReset || guardianCode) && secret !== passwordConfirm.value) {
       feedback.textContent = passwordConfirm.value ? '두 비밀번호가 달라요. 다시 확인해 주세요.' : '비밀번호 확인을 입력해 주세요.';
       passwordConfirm.focus();
       return;
@@ -1161,9 +1168,8 @@
   $('guardian-signup-toggle').addEventListener('click', () => {
     if (busy || !guardianService() || !enrollmentOpen()) return;
     guardianMode = !guardianMode; resetGuardian();
-    for (const input of $('signup-identity-slot').querySelectorAll('input')) input.value = '';
-    $('signup-result').textContent = ''; $('park-guardian-code').value = '';
-    syncGuardianSignup(); (guardianMode ? $('signup-birth') : nickname).focus();
+    $('signup-identity-slot').innerHTML = ''; $('park-guardian-code').value = '';
+    prepareSignupFields(); (guardianMode ? $('signup-birth') : nickname).focus();
   });
   $('legacy-recovery-toggle').addEventListener('click', () => {
     if (busy || authMode !== 'forgot') return;
@@ -1176,6 +1182,7 @@
   });
   form.addEventListener('input', event => {
     if (event.target === email) emailFeedback();
+    if (event.target.id === 'age-check' && event.target.checked && guardianService() === 'agit' && !guardianMode) window.OjjudaGrowthAttribution?.startSignup();
     if (!guardianMode || !guardianService() || !['signup-birth', 'signup-code', 'park-guardian-code'].includes(event.target.id)) return;
     resetGuardian();
     feedback.textContent = '';
@@ -1192,7 +1199,8 @@
     form.reset();
     emailFeedback();
     signupNickname = null;
-    referral?.reset(); referral?.setActive(false);
+    referral?.reset(); referral?.setActive(false); referralExpanded = false;
+    $('signup-identity-slot').innerHTML = '';
     feedback.textContent = '';
     if ($('signup-result')) $('signup-result').textContent = '';
     pendingDestination = null;

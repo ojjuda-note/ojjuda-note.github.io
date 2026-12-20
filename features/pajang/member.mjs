@@ -239,8 +239,12 @@ export async function requireMember(action='entry',onSession,onResult) {
     }
     if(result.error){
       if(result.error.code==='42501' && ['파장은 성인 회원만 이용할 수 있어요.','파장은 만 19세 이상 회원만 이용할 수 있어요.'].includes(result.error.message)){
-        const own=await db.rpc('get_my_member_identity');
-        if(changed)return;
+        const current=accountData(await db.auth.getSession())?.session;
+        if(changed||current?.user?.id!==expected||current.user.is_anonymous||!current.access_token)return;
+        const lookup=db.rpc('get_my_member_identity');
+        const own=await (typeof lookup.setHeader==='function'?lookup.setHeader('Authorization','Bearer '+current.access_token):lookup);
+        const after=accountData(await db.auth.getSession())?.session;
+        if(changed||after?.user?.id!==expected)return;
         if(!own.error && (own.data===null || (own.data && ('birth_date' in own.data) && (!own.data.birth_date || !own.data.gender)))){
           showIdentityCompletion(db,expected,own.data,recovery.signal);return;
         }

@@ -53,8 +53,8 @@ g.tab='my';H();
     assert.equal(await button.count(), 0, 'missing identity initially hides Matgo');
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'Arcade uses a room list without public chat');
     const register = async () => {
-      await page.locator('#wm-birth').fill('900101');
-      await page.locator('#wm-code').fill('1');
+      await page.locator('#wm-birth').fill('1990-01-01');
+      await page.locator('#wm-code').selectOption('male');
       await page.locator('#wm-phone').fill('01012345678');
       await page.locator('#wm-consent').check();
       await page.getByRole('button', { name: '개인정보 등록', exact: true }).click();
@@ -72,15 +72,17 @@ g.tab='my';H();
     await page.locator('#matgo-overlay iframe').waitFor();
     await page.getByRole('button', { name: '막고 닫기', exact: true }).click();
 
-    // Legacy-member entry prompt uses the same save hook, without re-login.
+    // General entry does not show an identity prompt; the explicit settings use the same save hook.
     await page.evaluate(() => {
       matgoTest.actions.tab({ tab: 'my' });
       matgoTest.switchUser('entry-member', null);
       matgoTest.actions.tab({ tab: 'arcade' });
     });
-    await page.getByRole('dialog', { name: '기본정보를 입력해 주세요', exact: true }).waitFor();
+    assert.equal(await page.locator('#world-member-info').count(),0);
+    await page.evaluate(()=>matgoTest.actions['member-info-open']());
     await register();
-    await page.locator('#world-member-info').waitFor({ state: 'detached' });
+    await page.locator('#wm-birth-date').waitFor();
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => OjjudaMatgoAccess.visible());
     await page.evaluate(() => matgoTest.actions['enter-place']({ id: 'arcade' }));
     await button.waitFor();

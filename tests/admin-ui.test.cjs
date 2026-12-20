@@ -164,6 +164,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
       }) };
     });
     for (const file of ['shared/auth/signup-identity.js', 'app/portal/portal.js']) await recoveryPage.addScriptTag({ content: read(file) });
+    await recoveryPage.locator('#legacy-recovery-toggle').click();
     await recoveryPage.locator('#recovery-phone').waitFor({ state: 'visible' });
     assert.equal(await recoveryPage.locator('#password').isVisible(), false);
     await recoveryPage.locator('#email').fill('member@example.invalid');

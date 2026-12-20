@@ -160,3 +160,31 @@ test('participation refuses an account switch while obtaining the client or sess
     assert.equal(writes,0);
   }
 });
+
+test('missing identity collects only missing Pajang fields and keeps the adult bundle blocked',async t=>{
+  const denied={error:{code:'42501',message:'파장은 성인 회원만 이용할 수 있어요.'}};
+  for(const identity of [null,{birth_date:null,gender:null},{birth_date:'1990-01-01',gender:null},{birth_date:null,gender:'female'}]){
+    const writes=[];
+    const app=fixture(t,(name,args)=>{
+      if(name==='get_my_member_identity')return Promise.resolve({data:identity});
+      if(name==='complete_my_member_identity')return {setHeader(k,v){writes.push({args,k,v});return Promise.resolve({error:{message:'fixture denied'}});}};
+      return Promise.resolve(denied);
+    });
+    let warmed=0,rendered=0;
+    assert.equal(await app.requireMember('entry',()=>warmed++,()=>rendered++),undefined);
+    const form=app.w.document.querySelector('[data-pajang-identity-completion]');
+    assert.ok(form);assert.equal(Boolean(form.querySelector('[name=birth_date]')), !identity?.birth_date);
+    assert.equal(Boolean(form.querySelector('[name=gender]')), !identity?.gender);
+    assert.equal(form.querySelector('input[type=tel]'),null);
+    if(form.elements.birth_date)form.elements.birth_date.value='1990-01-01';
+    if(form.elements.gender)form.elements.gender.value='female';
+    form.querySelector('input[type=checkbox]').checked=true;
+    form.dispatchEvent(new app.w.Event('submit',{cancelable:true}));
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(writes.length,1);assert.equal(writes[0].args.p_phone,null);
+    assert.equal(writes[0].args.p_birth_six,identity?.birth_date?null:'1990-01-01');
+    assert.equal(writes[0].args.p_gender_code,identity?.gender?null:'female');
+    assert.equal(writes[0].k,'Authorization');assert.equal(writes[0].v,'Bearer member-fixture-token');
+    assert.equal(warmed,0);assert.equal(rendered,0);assert.equal(await app.verified(),false);
+  }
+});

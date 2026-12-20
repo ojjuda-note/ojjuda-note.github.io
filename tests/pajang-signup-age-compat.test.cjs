@@ -28,6 +28,8 @@ for(const legacy of [false,true])for(const [destination,age] of [['pajang',19],[
     for(let turn=0;turn<5;turn++)await new Promise(resolve=>setImmediate(resolve));
     assert.equal(document.getElementById('auth-dialog').open,true,'cached markup must not break account entry');
     assert.deepEqual(warnings,[]);
+    for(const id of ['signup-birth','signup-code','signup-phone'])assert.equal(document.getElementById(id),null);
+    assert.equal(document.querySelector('.password-confirm-field').hidden,true);
     assert.equal(document.getElementById('age-check'),checkbox,'upgrade preserves the original input node');
     assert.equal(checkbox.labels[0].control,checkbox);
     assert.equal(checkbox.labels[0].textContent.trim(),'만 14세 이상입니다.','visible text is also the native accessible name');
