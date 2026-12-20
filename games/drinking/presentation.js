@@ -461,7 +461,7 @@
     const local = options.local === true;
     if (!active || active.kind !== kind || active.local !== local) {
       leave();
-      active = { kind, local, phase: 'entry', roundKey: null, urgent: false, guidePending: !!visits && !visits.has(kind,true), pendingResult: null };
+      active = { kind, local, phase: 'entry', roundKey: null, urgent: false, guidePending: !!visits && !visits.has(kind,true) && !(local && document.querySelector('[data-local-party]')), pendingResult: null };
     }
     if (mount()) {
       if (accessible() && active.musicKind!==kind) {window.OjjudaArcadeMusic?.mount(kind);active.musicKind=kind;}
