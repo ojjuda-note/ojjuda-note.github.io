@@ -30,7 +30,7 @@
   const panel = id => `data-party-panel="${id}" aria-controls="${id}" aria-haspopup="dialog"`;
   const links = entries => entries.map(([glyph,label,href,fee])=>
     `<a href="${href}">${icon(glyph)}${label}${fee?`<small>${fee}</small>`:''}${icon('next')}</a>`).join('');
-  const ranking = '/features/arcade/monthly-ranking.html?v=20261214-rank-loading1';
+  const ranking = '/features/arcade/monthly-ranking.html?v=20261220-table11';
   const artwork = new Set([...defaults,'archery','breakout','mines','mole','sacheonseong','saetbyeol','solitaire','screw','spot','runner','tour','ttang']);
   let member, challengeOpened = false;
   function remember(owner,id) {
