@@ -51,3 +51,9 @@ test('local calendar day selects a stable trio',()=>{
   assert.deepEqual(picks(0),picks(23))
   assert.notDeepEqual(picks(0),picks(24))
 })
+
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+test('Android sparse build contains current contract and catalogue',()=>{
+  execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])
+})

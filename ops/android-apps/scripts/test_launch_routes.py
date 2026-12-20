@@ -51,12 +51,13 @@ class TestNativeLaunchRoutes(unittest.TestCase):
             self.assertEqual(result.stdout.strip(), "ok")
 
     def test_every_app_opens_its_service_instead_of_a_second_splash(self):
-        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star", "admin"})
+        self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star", "sleep", "admin"})
         self.assertEqual(LAUNCH_ROUTES["agit"]["start"], "/world.html?tab=hub&play_store=1")
         self.assertEqual(LAUNCH_ROUTES["park"]["start"], "/park/")
         self.assertEqual(LAUNCH_ROUTES["pajang"]["start"], "/features/pajang/")
         self.assertEqual(LAUNCH_ROUTES["lifetime"]["start"], "/lifetime/")
         self.assertEqual(LAUNCH_ROUTES["star"]["start"], "/star/")
+        self.assertEqual(LAUNCH_ROUTES["sleep"]["start"], "/sleep/")
         self.assertEqual(LAUNCH_ROUTES["admin"]["start"], "/admin/")
         for app, route in LAUNCH_ROUTES.items():
             with self.subTest(app=app):
@@ -120,6 +121,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                 ("/note/index.html", "park"), ("/pajang", "pajang"), ("/pajang/", "pajang"),
                 ("/features/pajang/station.html", "pajang"), ("/agit/", "agit"),
                 ("/lifetime/", "lifetime"), ("/star/", "star"), ("/star/stories.html", "star"),
+                ("/sleep/", "sleep"), ("/sleeping", None),
                 ("/admin", "admin"), ("/admin/", "admin"), ("/admin/focus-review/", "admin"),
                 ("/administrator/", None), ("/parked/", None), ("/pajang-story/", None), ("/world.html", None),
                 ("/", "park" if host == "ojjuda.com" else None),
@@ -140,7 +142,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                                 owners.append(app)
                     # New products are published on ojjuda.kr only; the legacy .com
                     # domain keeps its original three apps.
-                    if host == "ojjuda.com" and expected in ("lifetime", "star", "admin"):
+                    if host == "ojjuda.com" and expected in ("lifetime", "star", "sleep", "admin"):
                         expected = None
                     self.assertEqual(owners, [expected] if expected else [])
 
@@ -165,6 +167,11 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                                      ["${applicationId}.icon.default"] if app in ("lifetime", "star") else [])
                     for a in bridge:
                         self.assertIsNone(a.find("intent-filter"))
+                    if app == "sleep":
+                        self.assertNotIn("trusted", flavor_manifest(app, initial))
+                        self.assertEqual(xml.find(".//service").get(ANDROID + "foregroundServiceType"), "mediaPlayback")
+                        self.assertIsNotNone(xml.find(".//activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']"))
+                        continue
                     self.assertIsNotNone(xml.find(".//receiver[@" + ANDROID + "name='kr.ojjuda.shell.SeasonalIconReceiver']"))
                     self.assertIsNotNone(xml.find(".//activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']"))
 
