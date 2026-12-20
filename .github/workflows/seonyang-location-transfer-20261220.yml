@@ -1,0 +1,81 @@
+name: Transfer Seonyang plaza location correction
+on:
+  push:
+    branches: [transfer/seonyang-location-20261220]
+    paths: ['.github/workflows/seonyang-location-transfer-20261220.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Apply the reviewed single venue correction
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/seonyang-location.cjs <<'LOCATION_PATCH'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const blob = b => crypto.createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');
+          const eventsPath = 'games/festival-schedule/events.json';
+          const auditPath = 'ops/festival-candidate-audit-20261220-backlog.json';
+          const expected = {
+            [eventsPath]: 'fc6a4a4042b4e756a3a32a3bd0b4f3d7704c7f47',
+            [auditPath]: '6cc5ce33b1b5afeba341712d148af5c6a9ed50a8'
+          };
+          for (const [file, sha] of Object.entries(expected)) {
+            if (blob(fs.readFileSync(file)) !== sha) throw Error('Reviewed input changed: ' + file);
+          }
+          const id = 'daejeon-seonyang-bare-body-marathon-2027';
+          const url = 'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e';
+          const data = JSON.parse(fs.readFileSync(eventsPath, 'utf8'));
+          const event = data.events.find(e => e.id === id);
+          if (!event || event.lat !== 36.37594806839107 || event.lng !== 127.38025324592535) {
+            throw Error('Unexpected event coordinate');
+          }
+          const previous = {lat: event.lat, lng: event.lng};
+          event.lat = 36.3766;
+          event.lng = 127.3882;
+          event.geoApprox = true;
+          event.verificationSources = [...new Set([...(event.verificationSources || []), url])];
+          fs.writeFileSync(eventsPath, JSON.stringify(data, null, 2) + '\n');
+          const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
+          const coord = audit.coordinates.find(c => c.eventIds.includes(id));
+          if (!coord || coord.eventIds.length !== 1) throw Error('Unexpected coordinate audit mapping');
+          Object.assign(coord, {
+            lat: event.lat, lng: event.lng, geoApprox: true,
+            sourceName: '한국관광공사 대한민국 구석구석 — 한빛탑',
+            sourceUrl: url, contentId: '2779504', cotId: 'c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e',
+            checkedAt: '2026-12-20',
+            basis: '공식 대회 포스터가 지정한 물빛광장에 맞춰 한빛탑 시설 대표 좌표를 사용. 공원 전체 대표 좌표는 서쪽에 있어 대체했으며 정확한 출발선 좌표를 뜻하지 않음.'
+          });
+          const candidate = audit.candidates.find(c => c.eventIds.includes(id));
+          candidate.evidence.push({
+            url, authority: '한국관광공사 한빛탑 시설 원문 API TOUR_CONTENT_BODY_DETAIL',
+            facts: ['한빛탑 시설 좌표 36.3766, 127.3882', '공식 대회 장소는 한빛탑 앞 물빛광장', '공원 전체 대표 좌표 대신 한빛탑 대표 좌표로 정정, geoApprox=true 유지'],
+            checkedAt: '2026-12-20'
+          });
+          audit.locationCorrections = [...(audit.locationCorrections || []), {
+            id, checkedAt: '2026-12-20', previous,
+            corrected: {lat: event.lat, lng: event.lng, geoApprox: true},
+            sourceUrl: url,
+            reason: 'PR #2137 운영 지도 확인에서 공원 전체 대표 핀이 물빛광장보다 서쪽에 표시됨을 발견. 실제 행사장의 한빛탑 시설 좌표로 보정.'
+          }];
+          fs.writeFileSync(auditPath, JSON.stringify(audit, null, 2) + '\n');
+          console.log(JSON.stringify({outputs: Object.fromEntries(Object.keys(expected).map(p => [p, {sha: blob(fs.readFileSync(p)), bytes: fs.statSync(p).size}]))}, null, 2));
+          LOCATION_PATCH
+          node /tmp/seonyang-location.cjs
+          node <<'VERIFY_OUTPUTS'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const expected={"games/festival-schedule/events.json":"5f155c042b9f45d6f4e7b00082541fb2020e170e","ops/festival-candidate-audit-20261220-backlog.json":"330b944dbd6d14db97b59d6a4b1f6197518519f9"};
+          for(const[file,sha]of Object.entries(expected)){const b=fs.readFileSync(file);if(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')!==sha)throw Error('Output differs: '+file);}
+          VERIFY_OUTPUTS
+          git diff --check -- games/festival-schedule/events.json ops/festival-candidate-audit-20261220-backlog.json
+          git add -- games/festival-schedule/events.json ops/festival-candidate-audit-20261220-backlog.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Correct Seonyang marathon map to Hanbit plaza'
+          git push origin HEAD:refs/heads/transfer/seonyang-location-20261220
