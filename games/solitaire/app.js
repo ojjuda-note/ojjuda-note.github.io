@@ -201,6 +201,7 @@ $('#board').addEventListener('pointermove',e=>{
     p.dx=p.startX-first.left;p.dy=p.grouped?p.startY-firstTop:Math.min(p.startY-firstTop,first.height*.5);
     p.dy=Math.max(8,p.dy);
     p.candidates=dropCandidates(p.source);clearTargets();
+    for(const {element} of p.candidates)element.classList.add('legal-drop');
     sourceCards.forEach((el,index)=>{const clone=el.cloneNode(true);clone.classList.remove('selected');clone.style.top=`${sourceRects[index].top-firstTop}px`;clone.style.left='0';clone.setAttribute('aria-hidden','true');p.ghost.append(clone);el.classList.add('drag-origin');});
     p.ghost.style.height=`${p.height}px`;document.body.append(p.ghost);
   }
@@ -237,11 +238,18 @@ function endDrag(e,cancel=false){
   if(!cancel){p.left=e.clientX-p.dx;p.top=e.clientY-p.dy;}
   const target=cancel?null:findDropTarget(p)?.target;
   ignoreClickUntil=Date.now()+450;p.ghost.remove();p.origins.forEach(el=>el.classList.remove('drag-origin'));clearTargets();
-  if(cancel)return;
+  document.querySelectorAll('.legal-drop').forEach(el=>el.classList.remove('legal-drop'));
+  if(cancel){selected=null;render();return;}
   if(target && canMove(state,p.source,target))commit(()=>move(state,p.source,target));else{selected=p.source;render();}
 }
 $('#board').addEventListener('pointerup',e=>endDrag(e));$('#board').addEventListener('pointercancel',e=>endDrag(e,true));
 $('#board').addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault();});
+function abortDrag(){
+  if(pointer)endDrag({pointerId:pointer.id},true);
+}
+window.addEventListener('blur',abortDrag);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)abortDrag();});
+$('#board').addEventListener('lostpointercapture',e=>endDrag(e,true));
 function hint(){
   if(locked)return;selected=null;render();const h=suggest(state);
   if(!h){toast('추천할 이동이 없어요. 되돌리거나 새 게임을 시작해 보세요.');return;}

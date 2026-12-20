@@ -71,7 +71,10 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .mb .qi{font:900 20px/1 Arial,sans-serif}
 .mb[aria-pressed="true"]{border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:none;background:#d4d0c8}
 .c{width:var(--s);height:var(--s);background:var(--g);border:calc(var(--s)*.12) solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);border-radius:0;display:grid;place-items:center;padding:0;font:900 calc(var(--s)*.6)/1 Arial,'Arial Black',sans-serif}
-.c.press{border:0;box-shadow:inset 1px 1px 0 var(--lo)}
+@keyframes holdFlag{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.c.press::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#f4bd45;transform-origin:left;animation:holdFlag .38s linear both;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.c.press::after{animation:none}}
+.c.press{position:relative;border:0;box-shadow:inset 1px 1px 0 var(--lo)}
 .c.o{border:0;box-shadow:inset 1px 1px 0 var(--lo)}
 .c.boom{background:#ff0000}
 .c svg{width:70%;height:70%;pointer-events:none}
@@ -115,6 +118,30 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="mines"></script>
+<style>
+
+body,#app,#win{background:#101827;color:#f4f7ff;font-family:system-ui,sans-serif}
+#win,#win .sunken,#win .raised,#status,#title{border-color:transparent;box-shadow:none}
+#title,#menu,#bar,#status{background:#101827}
+#win #inner{border-color:transparent}
+#win #minesRecord{color:#c8d6e6}
+#win .mb[aria-pressed=true] .qi{color:#142033}
+#title{color:#f6ca65;font-weight:800}
+#menu button,#miniHint,#status,#win .raised{color:#c8d6e6}
+#menu button,#win .raised,.led{border-radius:10px}
+#win .raised,.led{background:#22334b}
+#win #menu button[aria-selected=true],#win .mb[aria-pressed=true]{background:#f8cc67;color:#121b2b;box-shadow:none;border-color:transparent;font-weight:800}
+#win #face{background:#243753}
+#win .led{color:#ffdb81;font-family:ui-monospace,monospace;font-size:22px;font-variant-numeric:tabular-nums}
+#wrap,#board{background:#0c1320;border-radius:10px}
+#board .c{border:1px solid #101827;background:#7d99b7;border-radius:calc(var(--s)*.15);box-shadow:none}
+#board .c.press{background:#ffde8a}
+#board .c.o{background:#253349;color:#fcfdff}
+#board .c.o.n1{color:#76d6ff}#board .c.o.n2{color:#74e5b9}#board .c.o.n3{color:#ff978c}#board .c.o.n4{color:#dbc3ff}
+#board .c.boom{background:#ff7864}
+#win button:focus-visible{outline:2px solid #f8cc67}
+
+</style>
 </head>
 <body>
 <main id="minesEntry" aria-label="지뢰찾기 시작화면"><section class="game-entry">
@@ -314,7 +341,14 @@ $('#zfit').onclick=()=>zoomAt(zMin,...zc());
 // input
 const ptrs=new Map();let press=null,pinch=null,pan=null;
 function cancelPress(){if(press){clearTimeout(press.t);press.el.classList.remove('press');press=null;if(state==='play'||state==='ready')face('smile')}}
+function cancelBoardGesture(){
+  cancelPress();ptrs.clear();pinch=null;pan=null;miniDrag=false;
+}
+window.addEventListener('blur',cancelBoardGesture);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBoardGesture();});
+wrap.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))cancelBoardGesture();});
 wrap.addEventListener('pointerdown',e=>{
+  if(ptrs.size>=2)return;
   if(e.target.closest('#zoom')||e.target===mini)return;
   ensureAudio();try{wrap.setPointerCapture(e.pointerId)}catch(_){}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});

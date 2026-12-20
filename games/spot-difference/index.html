@@ -38,7 +38,7 @@
   <script src="vendor/supabase.js" defer></script>
   <script src="wallet.js?v=20261211-member-settings1" defer></script>
 <script src="/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1" defer></script>
-  <script src="app.js?v=20261211-member-settings1" defer></script>
+  <script src="app.js?v=20261220-puzzle5" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/ju-coins/ju-coins.css?v=20261106-source-folders1">
@@ -51,6 +51,17 @@
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="spot"></script>
+<style>
+
+@media(max-width:640px) and (orientation:portrait){
+ .board-shell .pair{gap:6px;width:min(100%,max(230px,calc((100dvh - 218px)*.74)));margin-inline:auto}
+ .pair figure.picture-card figcaption{padding:3px 8px;font-size:12px}
+ .picture-timer.time-dock{padding:5px 10px}
+ main .playbar{padding:3px 8px;gap:4px}
+ main .playbar .message{line-height:1.25;font-size:12px}
+}
+
+</style>
 </head>
 <body>
   <header class="topbar">

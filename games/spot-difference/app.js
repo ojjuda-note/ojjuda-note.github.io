@@ -473,6 +473,9 @@
       down={id:e.pointerId,pointerType:e.pointerType,x:e.clientX,y:e.clientY,scrollX:surface.parentElement.scrollLeft,scrollY:surface.parentElement.scrollTop};
     });
     surface.addEventListener('pointercancel',e=>{if(down?.id===e.pointerId)down=null;});
+    function cancelTap(){down=null;touchStart=null;}
+    window.addEventListener('blur',cancelTap);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTap();});
     function finishPointer(e){
       if(!down||down.id!==e.pointerId||down.pointerType==='mouse')return;
       const dragged=moved(e)||pictureDrag||!!picturePinch||picturePointers.size>1;
@@ -630,6 +633,7 @@
   },{passive:false});
   function endPicturePointer(event){if(!picturePointers.has(event.pointerId))return;if(pictureDrag||picturePinch)ignorePictureClickUntil=Date.now()+400;picturePointers.delete(event.pointerId);picturePinch=null;if(!picturePointers.size){pictureDrag=false;picturePane=null;}}
   window.addEventListener('pointerup',endPicturePointer);window.addEventListener('pointercancel',endPicturePointer);window.addEventListener('blur',clearPictureGesture);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPictureGesture();});
   document.addEventListener('wheel',event=>{
     const surface=event.target.closest?.('.picture');if(!event.ctrlKey||!surface||surface.classList.contains('loading'))return;
     const ready=enterPairedZoom(surface,event.clientX,event.clientY);if(!ready)return;event.preventDefault();resizeZoom(zoomScale*Math.exp(-event.deltaY*.01),ready.anchor);

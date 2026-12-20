@@ -11,6 +11,17 @@
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-agit-menu2" data-game="solitaire"></script>
+<style>
+#board .legal-drop:not(.target) :is(.card:last-child,.slot:only-child){outline:2px dashed #efc151;outline-offset:-3px}
+</style>
+<style>
+
+body .topbar,body .toolbar{background:#101827;color:#f9f4df}
+body .topbar button,body .toolbar button{border-radius:10px}
+body .board-viewport{background-color:var(--table-edge)}
+body .pile.target .card:last-child{outline:3px solid #ffe498;outline-offset:-3px}
+
+</style>
 </head>
 <body>
 <main class="app" aria-label="솔리테어">
@@ -74,5 +85,5 @@
 <dialog id="dialog"><div id="dialog-content"></div></dialog>
 <div id="confetti" aria-hidden="true"></div>
 <script src="/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1"></script>
-<script type="module" src="./app.js?v=20261209-solitaire-table1"></script>
+<script type="module" src="./app.js?v=20261220-puzzle5"></script>
 </body></html>
