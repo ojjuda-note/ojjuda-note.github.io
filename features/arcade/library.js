@@ -150,6 +150,7 @@
     const view=current={key,grid,byId,bar,data};
     top.firstElementChild.append(control('☆ 즐겨찾기 · 순서',()=>edit(view)));
     host.prepend(top);
+    window.dispatchEvent?.(new Event('agit-town'));
     if(!data.cleared&&!data.recent.length&&owner)data.recent=[...new Set(window.OjjudaAgitHub?.recentGames?.(owner)||[])];
     arrange(view);recent(view);
   }

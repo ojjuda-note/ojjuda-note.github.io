@@ -23,6 +23,39 @@
   };
   const visited=new Set(),key='ojjuda.agit.dawn.1';
   let sceneTimer,banner;
+  function skyline(){
+    const el=document.querySelector('.arcade-shortcuts');if(!el)return;
+    let ids=[];
+    try{ids=JSON.parse(localStorage.getItem(key)||'[]').filter(s=>Object.hasOwn(scenes,s))}catch{ids=[]}
+    const n=ids.length;
+    let view=el.querySelector('[data-town]');
+    if(view?.dataset.town===String(n))return;
+    if(!view){view=document.createElement('div');el.append(view)}
+    view.dataset.town=n;
+    view.style.cssText='position:relative;overflow:hidden;border-radius:14px;background:#0f1d36;color:#fff;margin-top:9px;display:flex;align-items:center;height:78px';
+    const sky=['#101d38','#122950','#253463','#523858','#944856','#ca663f'][Math.min(5,Math.floor(n/8)+(n===39?1:0))];
+    const still=window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
+    let out='<svg width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true" viewBox="0 0 340 78" preserveAspectRatio="xMaxYMid slice">';
+    out+='<path fill="'+sky+'" d="M0 0H340V78H0Z"/>';
+    for(let i=0;i<37;i++)out+='<circle cx="'+(115+i*73%225)+'" cy="'+(4+i*31%39)+'" r="'+(i%6?.53:1.1)+'" fill="#ffedb6"/>';
+    out+='<circle cx="277" cy="'+(16+n*.27)+'" r="'+(12+n*.22)+'" fill="#ffdf95"/><path fill="#304874" d="M90 66L174 28 190 37 208 30 239 48 290 29 311 40 340 24V78H90Z"/>';
+    out+='<path fill="#132541" d="M0 62L144 47 188 60 218 41 242 53 286 36 340 49V78H0Z"/><path fill="#0c192e" d="M229 46l4-25h-3v-5h4V4h1v12h4v5h-3l4 25Z"/><circle cx="234.5" cy="4" r="1.3" fill="#ff8c70"/>';
+    for(let k=0;k<13;k++){
+      const x=145+k*15,y=45+((k*11)%17);
+      out+='<rect x="'+x+'" y="'+y+'" width="14" height="30" fill="'+(k%2?'#254568':'#1b3552')+'"/>';
+      out+='<path d="M'+(x-2)+' '+y+'q5 0 9-5q4 5 9 5v1h-18Z" fill="#09162c"/>';
+      for(let j=0;j<3;j++)out+='<path fill="'+(((k*3+j)*17)%39<n?'#ffcf65':'#0c192e')+'" d="M'+(x+2+j*4)+' '+(y+4)+'h2.7v5H'+(x+2+j*4)+'Z"/>';
+    }
+    out+='<path fill="#08182d" d="M0 69H340V78H0Z"/><path d="M132 71H340" stroke="#6988a0"/>';
+    out+='<g fill="#eb815a"><path d="M0 0h31l5 4H0Z"/><path d="M3 1h5m3 0h5m3 0h5" stroke="#ffe893"/>'+(still?'':'<animateTransform attributeName="transform" type="translate" from="110 67" to="344 67" dur="11s" repeatCount="indefinite"/>')+'</g></svg>';
+    const subtitle=n===39?'우리, 옥상에서 만나!':n>31?'동이 트는 옥상':n>23?'모여드는 친구들':n>15?'움직이는 시계탑':n>7?'깨어나는 골목':'자정에 멈춘 마을';
+    view.innerHTML=out+'<div style="position:relative;padding:6px 12px;background:#0f1d36;border-radius:0 12px 12px 0;text-align:left;line-height:1.55"><b style="font-size:15px">사라진 새벽</b><br><span style="font-size:11px;color:#ffe2a0">'+subtitle+'　'+n+'/39</span></div>';
+  }
+  window.addEventListener('storage',e=>{if(e.key===key)skyline()});
+  window.addEventListener('agit-town',skyline);
+  document.addEventListener('DOMContentLoaded',skyline);
+
+
   function showScene(id){
    if(!Object.hasOwn(scenes,id)||visited.has(id)||document.hidden)return;
    let found=[];
@@ -31,6 +64,7 @@
    if(found.includes(id))return;
    found=[...new Set([...found,id])];
    try{localStorage.setItem(key,JSON.stringify(found))}catch{}
+   skyline();
    const n=found.length,total=Object.keys(scenes).length,final=n===total;
    const hue=['#77e4ee','#fec568','#d5bafa','#fba98a','#ffdb74'][Math.floor((n-1)/8)];
    const box=document.createElement('aside');
@@ -117,6 +151,7 @@
   function interact(event) {
     if (!event.isTrusted || event.target.closest?.(controls)) return;
     activated=true;
+    if(banner?.isConnected)banner.remove();
     const surface=event.target.closest?.('[data-music-game]');
     if (surface && (surface!==root || surface.dataset.musicGame!==game)) mount(surface.dataset.musicGame,surface);
     else if (game && (!root || root.contains(event.target))) sync();
