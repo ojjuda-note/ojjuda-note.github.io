@@ -945,8 +945,14 @@ function updateRun(dt){
 function satPos(cur,rad,i){const a=R.satA+i*TAU/st.sats;return{x:cur.x+Math.cos(a)*rad*1.5,y:cur.y+Math.sin(a)*rad*1.5}}
 function damageTick(cur,rad){
   const base=st.dmg*.1;
-  const target=R.nodes.filter(n=>!n.dead&&Math.hypot(cur.x-n.x,cur.y-n.y)<rad+n.r).sort((a,b)=>Math.hypot(cur.x-a.x,cur.y-a.y)-Math.hypot(cur.x-b.x,cur.y-b.y))[0];
-  $('#targetName').textContent=target?TYPES[target.t].name:'';
+  let target=null,nearest=Infinity,hits=0;
+  for(const n of R.nodes){
+    if(n.dead)continue;
+    const d=Math.hypot(cur.x-n.x,cur.y-n.y);
+    if(d>=rad+n.r)continue;
+    hits++;if(d<nearest){target=n;nearest=d}
+  }
+  $('#targetName').textContent=target?TYPES[target.t].name+(hits>1?' 외 '+(hits-1)+'개':''):'';
   R.beams=[];for(const n of R.nodes){if(!n.dead&&Math.hypot(cur.x-n.x,cur.y-n.y)<rad+n.r){if(R.beams.length<14)R.beams.push({x:n.x,y:n.y,c:pc()});hurt(n,base*(Math.hypot(cur.x-n.x,cur.y-n.y)>rad*.65?st.edgeDamage:1))}}
   const sats=[];for(let i=0;i<st.sats;i++)sats.push(satPos(cur,rad,i));
   for(const s of sats)for(const n of R.nodes){if(!n.dead&&Math.hypot(s.x-n.x,s.y-n.y)<st.satRadius*U+n.r)hurt(n,base*st.satDamage)}

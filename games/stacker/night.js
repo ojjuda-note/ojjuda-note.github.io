@@ -51,7 +51,7 @@
     const blocks=[{x:80,w:200}],debris=[],sparks=[];
     let active={x:0,w:200,dir:1},score=0,streak=0,fall=0,scroll=0,flash=0,lock=0,done=false,ended=false;
     if(player!==api.player){player=api.player;previous=best=0;}
-    const last=previous,record=best;
+    const last=previous,record=best;let deviation=0;
     const top=i=>468-i*22+scroll;
     const scene=document.createElement('canvas');scene.width=width;scene.height=height;
     const sky=scene.getContext('2d');
@@ -72,7 +72,7 @@
         if(reduced)finish();
         return;
       }
-      const left=active.x<next.x;
+      deviation=active.x-base.x;const left=active.x<next.x;
       if(!next.perfect)drop(left?active.x:next.x+next.w,active.w-next.w);
       streak=next.perfect?streak+1:0;
       if(next.perfect)api.sound.bonus();else api.sound.hit();
@@ -117,10 +117,18 @@
         label(record+'층',32,y-5,12,'#ffdf70')}
       }
       if(score===0&&!done)label('맞을 때 터치',180,156,17,'#ffda58');
+      if(score&&!done&&!streak&&flash>0)label((deviation<0?'← 왼쪽 ':'오른쪽 → ')+Math.round(Math.abs(deviation))+'px',180,153,14,'#ffe6ad');
       if(streak&&flash>0&&!done)label(streak>1?'퍼펙트 × '+streak:'퍼펙트!',180,153,21,'#ffda58');
       if(!done){
         const base=blocks.at(-1);
         const fit=cut(base,active);
+        // The center marks coincide exactly inside the scoring window.
+        const mid=base.x+base.w/2,hand=active.x+active.w/2;
+        ctx.fillStyle='#ffdf70';ctx.fillRect(mid-1,top(score+1)-16,2,4);
+        if(Math.abs(hand-mid)<36){
+          ctx.fillStyle=fit?.perfect?'#ffdf70':'#ffffff';
+          ctx.fillRect(hand-2,top(score+1)-12,4,7);
+        }
         if(fit){
           ctx.fillStyle=fit.perfect?'#ffdf70':'#bafaf2';
           ctx.fillRect(fit.x,top(score+1)-4,fit.w,3);

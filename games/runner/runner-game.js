@@ -1213,6 +1213,15 @@
             else pearl(c, item.x, item.y, time);
           }
         }
+        if(offset<0&&vy>0&&!ended&&!vortexRemaining){
+          // Project the landing with the same gravity and scrolling speed as a jump.
+          const landingAt=y=>(Math.sqrt(vy*vy+4600*(y-GROUND-offset))-vy)/2300;
+          const ledge=platforms.filter(p=>p.y>=GROUND+offset&&(dropFromY===null||Math.abs(p.y-dropFromY)>8))
+            .sort((a,b)=>a.y-b.y).find(p=>{const x=HERO_X+speed*landingAt(p.y);return x+18>p.x&&x-18<p.x+p.w});
+          const y=ledge?.y??GROUND,x=HERO_X+speed*landingAt(y);
+          const risk=!ledge&&gaps.some(g=>x>=g.x+12&&x<=g.x+g.w-12);
+          if(x<W)ellipse(c,x,y-3,21,4,risk?'#ff6352':'#fff59b');
+        }
         ellipse(c, HERO_X, (offset < 0 ? GROUND : GROUND + offset) + 3,
           Math.max(12, 33 + offset / 17), 5, '#315b6e64');
         if (invulnerable <= 0 || Math.floor(time * 12) % 2 === 0) {

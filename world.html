@@ -346,7 +346,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261220-table11" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261220-play12" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -505,7 +505,7 @@ window.OjjudaMoleRound ??= (() => {
 
 
 
-<script src="/games/matgo/matgo-bridge.js?v=20261220-relay10" defer></script>
+<script src="/games/matgo/matgo-bridge.js?v=20261220-play12" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
 <script src="/features/arcade/arcade-rooms.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
@@ -1416,13 +1416,13 @@ function blStartFineAim(event){
  if(event.button!==0||event.isPrimary===false||k?.fineAimHold||!blCanFineAim())return;
  event.preventDefault();
  const button=event.currentTarget,owner=k,direction=button.dataset.bl==="left"?-1:1;
- const hold={button,pointerId:event.pointerId,timer:null};
+ const hold={button,pointerId:event.pointerId,timer:null,steps:0};
  owner.fineAimHold=hold;button.focus({preventScroll:true});
  try{button.setPointerCapture(event.pointerId)}catch{}
  if(!blFineAimStep(direction))return;
  const repeat=()=>{
   if(k!==owner||owner.fineAimHold!==hold)return;
-  if(blFineAimStep(direction))hold.timer=setTimeout(repeat,60);
+  hold.steps++;if(blFineAimStep(direction))hold.timer=setTimeout(repeat,hold.steps>16?28:60);
  };
  hold.timer=setTimeout(repeat,350);
 }
@@ -1764,6 +1764,7 @@ var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{
  let pending=null;
  function clear(){
    if(!pending)return;
+   pending.guides?.forEach(n=>n.remove());
    pending.preview?.removeAttribute('stroke');
    pending.tile.removeAttribute('stroke');
    pending=null;
@@ -1781,7 +1782,20 @@ var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{
    const p=pending;
    if(!p||event.pointerId!==p.id)return;
    if(!p.moved&&Math.hypot(event.clientX-p.x,event.clientY-p.y)<9)return;
-   if(!p.moved){p.moved=true;p.tile.setPointerCapture?.(p.id);p.tile.setAttribute('stroke','#1b7059');}
+   if(!p.moved){
+     p.moved=true;p.tile.setPointerCapture?.(p.id);p.tile.setAttribute('stroke','#1b7059');
+     // Mark all legal destinations, preserving SVG coordinates and hit testing.
+     const targets=new Set(p.legal.map(m=>m.t));
+     p.guides=[];
+     for(const square of root.querySelectorAll(selector)){
+       if(!targets.has(+square.dataset.i)||!square.ownerSVGElement)continue;
+       const box=square.getBBox(),r=Math.min(box.width,box.height)*.13;
+       const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+       for(const [key,value] of Object.entries({cx:box.x+box.width/2,cy:box.y+box.height/2,r,fill:'#106548',stroke:'#fff8d9','stroke-width':r*.26,'pointer-events':'none','aria-hidden':'true'}))dot.setAttribute(key,String(value));
+       if(square.hasAttribute('transform'))dot.setAttribute('transform',square.getAttribute('transform'));
+       square.parentNode.append(dot);p.guides.push(dot);
+     }
+   }
    const tile=hit(event);
    p.preview?.removeAttribute('stroke');p.preview=null;
    if(tile&&root.contains(tile)&&p.legal.some(m=>m.t===Number(tile.dataset.i))){
@@ -2865,7 +2879,7 @@ function Dn(t){if(!ce.ready)return hf("신고");void openWorldSupport("report",{
  <div class="arcade-overview"><a class="arcade-ranking-entry" href="/features/arcade/monthly-ranking.html?v=20261220-table11" aria-label="전체·게임별·지난달 게임순위 보기"><span class="arcade-ranking-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8v4a4 4 0 0 1-8 0zM8 7H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 1v4m-3 1h6"/></svg></span><strong>게임순위</strong><small>전체 · 게임별 · 지난달</small><span class="arcade-ranking-entry-arrow" aria-hidden="true">›</span></a></div>
  ${'<div class="panel" id="ppanel">'+Df()+'</div>'}</section>`;
 }
-function Mf(t){const render=e=>e.sys?`<div class="msg sys">${w(e.text)}</div>`:`<div class="msg${e.me?" me":""}">${e.me||!e.aid?`<b style="${e.me?"":`color:${br(e.who)}`}">${w(e.who)}</b>`:`<button class="nick" data-act="pl-nick" data-id="${w(e.aid)}" style="color:${br(e.who)}" title="프로필, 신고, 차단">${w(e.who)}</button>`}${w(e.text)}</div>`;return t.log.map(render).join("")}function Df(){let t=g.place,e=Pt[t.id];if(t.id==="park")return "";return e.chat?`${e.quiz?`<div class="quizcard" id="quizcard" aria-live="polite">${Sf(t)}</div>`:""}${e.arcade?`<div class="arcade-card"><header class="game-section-heading"><div><h2>전체 게임 <span class="bd-badge" data-arcade-board-invites${g.bdInvites?"":" hidden"}>${g.bdInvites?"신청 "+g.bdInvites:""}</span></h2></div><button type="button" class="btn sm ghost" data-arcade-practice-menu>튜토리얼</button></header><div class="gbtns" data-arcade-games="all"><a class="gbtn" data-v="chacha_rush" href="https://chacharush-arcade-2611.mj830417686850.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="차차 러시! · 오쭈다 안에서 플레이" style="text-decoration:none;cursor:pointer"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/chacha-rush.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">차차 러시!</span></a>${Object.entries(_r).filter(([id,r])=>!["onecard","ttang"].includes(id)&&!(r.age>=19)&&!r.test).map(([o,r])=>`<button class="gbtn" ${r.maintenance?"disabled":'data-act="game-open"'} data-v="${o}" aria-label="${r.name}${r.maintenance?" · "+r.maintenance:""}${r.age?" · 만 "+r.age+"세 이상":""}${r.test?" · 일상":""}${r.memberOnly?" · 회원 전용":""}"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${o}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${r.name}${r.maintenance?'<small class="game-maintenance-badge">'+r.maintenance+'</small>':""}${r.age?" <small>"+r.age+"+</small>":""}${r.test?'<small class="game-test-badge">'+(r.memberOnly?"회원 전용":"일상")+'</small>':""}</span></button>`).join("")}<a class="gbtn" data-v="onecard" href="/games/onecard/?v=20261220-relay10" aria-label="원카드" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/onecard.webp?v=20261120-onecard7" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">원카드</span></a><button class="gbtn" data-act="game-open" data-v="tank" aria-label="탱크게임 · 1~12명"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/tank.webp" alt="" width="480" height="320" loading="lazy"></span><span>탱크게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~12명</small></span></button><a class="gbtn" data-v="yut" href="/games/yut/?v=20261220-relay10" aria-label="윷놀이 · 1~8명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/games/yut/cover.webp?v=1" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">윷놀이<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~8명</small></span></a><button class="gbtn" data-act="game-open" data-v="tour" aria-label="마블 · 1~8명"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/tour.webp" alt="" width="480" height="320" loading="lazy"></span><span>마블<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~8명</small></span></button><button class="gbtn" data-act="game-open" data-v="ttang"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/ttang.webp" alt="" width="480" height="320" loading="lazy"></span><span>월드땅따먹기<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bd-open" data-v="janggi"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/janggi.webp" alt="" width="480" height="320" loading="lazy"></span><span>장기<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bd-open" data-v="chess"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/chess.webp" alt="" width="480" height="320" loading="lazy"></span><span>체스<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bl-open" data-v="carom4"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/carom4.webp" alt="" width="480" height="320" loading="lazy"></span><span>당구<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button>${worldArcadeAdultMarkup()}</div>
+function Mf(t){const render=e=>e.sys?`<div class="msg sys">${w(e.text)}</div>`:`<div class="msg${e.me?" me":""}">${e.me||!e.aid?`<b style="${e.me?"":`color:${br(e.who)}`}">${w(e.who)}</b>`:`<button class="nick" data-act="pl-nick" data-id="${w(e.aid)}" style="color:${br(e.who)}" title="프로필, 신고, 차단">${w(e.who)}</button>`}${w(e.text)}</div>`;return t.log.map(render).join("")}function Df(){let t=g.place,e=Pt[t.id];if(t.id==="park")return "";return e.chat?`${e.quiz?`<div class="quizcard" id="quizcard" aria-live="polite">${Sf(t)}</div>`:""}${e.arcade?`<div class="arcade-card"><header class="game-section-heading"><div><h2>전체 게임 <span class="bd-badge" data-arcade-board-invites${g.bdInvites?"":" hidden"}>${g.bdInvites?"신청 "+g.bdInvites:""}</span></h2></div><button type="button" class="btn sm ghost" data-arcade-practice-menu>튜토리얼</button></header><div class="gbtns" data-arcade-games="all"><a class="gbtn" data-v="chacha_rush" href="https://chacharush-arcade-2611.mj830417686850.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="차차 러시! · 오쭈다 안에서 플레이" style="text-decoration:none;cursor:pointer"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/chacha-rush.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">차차 러시!</span></a>${Object.entries(_r).filter(([id,r])=>!["onecard","ttang"].includes(id)&&!(r.age>=19)&&!r.test).map(([o,r])=>`<button class="gbtn" ${r.maintenance?"disabled":'data-act="game-open"'} data-v="${o}" aria-label="${r.name}${r.maintenance?" · "+r.maintenance:""}${r.age?" · 만 "+r.age+"세 이상":""}${r.test?" · 일상":""}${r.memberOnly?" · 회원 전용":""}"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${o}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${r.name}${r.maintenance?'<small class="game-maintenance-badge">'+r.maintenance+'</small>':""}${r.age?" <small>"+r.age+"+</small>":""}${r.test?'<small class="game-test-badge">'+(r.memberOnly?"회원 전용":"일상")+'</small>':""}</span></button>`).join("")}<a class="gbtn" data-v="onecard" href="/games/onecard/?v=20261220-play12" aria-label="원카드" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/onecard.webp?v=20261120-onecard7" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">원카드</span></a><button class="gbtn" data-act="game-open" data-v="tank" aria-label="탱크게임 · 1~12명"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/tank.webp" alt="" width="480" height="320" loading="lazy"></span><span>탱크게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~12명</small></span></button><a class="gbtn" data-v="yut" href="/games/yut/?v=20261220-play12" aria-label="윷놀이 · 1~8명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/games/yut/cover.webp?v=1" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">윷놀이<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~8명</small></span></a><button class="gbtn" data-act="game-open" data-v="tour" aria-label="마블 · 1~8명"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/tour.webp" alt="" width="480" height="320" loading="lazy"></span><span>마블<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~8명</small></span></button><button class="gbtn" data-act="game-open" data-v="ttang"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/ttang.webp" alt="" width="480" height="320" loading="lazy"></span><span>월드땅따먹기<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bd-open" data-v="janggi"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/janggi.webp" alt="" width="480" height="320" loading="lazy"></span><span>장기<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bd-open" data-v="chess"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/chess.webp" alt="" width="480" height="320" loading="lazy"></span><span>체스<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button><button class="gbtn" data-act="bl-open" data-v="carom4"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/carom4.webp" alt="" width="480" height="320" loading="lazy"></span><span>당구<small style="display:block;font-size:10px;font-weight:400;opacity:.7">1~2명</small></span></button>${worldArcadeAdultMarkup()}</div>
     <header class="game-section-heading" data-arcade-test-heading><div><span class="world-eyebrow">DAILY</span><h2>일상</h2></div></header><div class="gbtns" data-arcade-games="test">${Object.entries(_r).filter(([,r])=>r.test&&!(r.age>=19)).map(([o,r])=>`<button class="gbtn" data-act="game-open" data-v="${o}" aria-label="${r.name}${r.age?" · 만 "+r.age+"세 이상":""}${r.memberOnly?" · 회원 전용":""}"><span class="ge" aria-hidden="true"><img src="/assets/design/games/${o}.svg${o==='runner'?'?v=20261110-runner-card-v3-3-1':''}" alt="" width="120" height="84" loading="lazy"></span><span class="game-name">${r.name}${r.age?" <small>"+r.age+"+</small>":""}${r.memberOnly?'<small class="game-test-badge">회원 전용</small>':""}</span></button>`).join("")}</div></div>`:""}<aside class="arcade-social" aria-label="대전방"><span class="world-eyebrow">PLAY TOGETHER</span><header class="arcade-status" aria-label="오락실 채널"><div class="visit-banner"><span class="world-live-dot" aria-hidden="true"></span><span id="pcount" aria-live="polite">${worldPlacePresenceText(t)}</span><span id="pch">${t.ch?t.ch+"호점":""}</span><button class="btn sm" data-act="pl-channel">채널 변경</button></div></header>${window.OjjudaArcadeRooms?.markup()||'<section class="arcade-rooms"><h3>대전방</h3><p class="note">대전방을 불러오는 중이에요.</p></section>'}</aside>`:""}function eo(){let t=z("#plog");if(!t||!g.place)return;let e=t.scrollHeight-t.scrollTop-t.clientHeight<40;(t.querySelector("[data-place-messages]")||t).innerHTML=Mf(g.place),e&&(t.scrollTop=t.scrollHeight)}function Bf(){if(g.place?.id==="park"&&worldParkNotes){worldParkNotes.sync();return}let t=z("#ppanel");if(t&&g.place){
  if(g.place.id==="arcade" && t.querySelector("[data-arcade-games]")){
   // Joining or updating presence must keep the card under the pointer and keyboard focus.
@@ -3743,13 +3757,13 @@ function fy(){
 }
 var bm=null;var worldEntryRouted=false;
 function openWorldOnecard(options={}){
- const target=new URL('/games/onecard/',location.origin);target.searchParams.set('v','20261220-relay10');
+ const target=new URL('/games/onecard/',location.origin);target.searchParams.set('v','20261220-play12');
  if(/^[a-f0-9]{8}$/i.test(options.joinCode||''))target.searchParams.set('room',options.joinCode);
  else if(options.mode==='online')target.searchParams.set('mode','online');
  return location.assign(target.pathname+target.search);
 }
 function openWorldYut(options={}){
- const target=new URL('/games/yut/',location.origin);target.searchParams.set('v','20261220-relay10');
+ const target=new URL('/games/yut/',location.origin);target.searchParams.set('v','20261220-play12');
  const roomNo=Number(options.roomNo??options.joinCode);
  if(Number.isSafeInteger(roomNo)&&roomNo>=1001)target.searchParams.set('room',String(roomNo));
  else if(options.mode==='online'||options.create===true){target.searchParams.set('mode','online');if(options.create===true)target.searchParams.set('create','1');}
@@ -3757,7 +3771,7 @@ function openWorldYut(options={}){
 }
 function openWorldGameLink(id,options={}){
  if(!worldPlayFeatureAllowed(id))return;
- if(['matgo','photo_ttang'].includes(id)&&(!D.online||!D.user?.id)){location.assign(id==='photo_ttang'?'/photo-ttang.html?v=20261220-relay10':'/features/arcade/basic.html?game='+id);return;}
+ if(['matgo','photo_ttang'].includes(id)&&(!D.online||!D.user?.id)){location.assign(id==='photo_ttang'?'/photo-ttang.html?v=20261220-play12':'/features/arcade/basic.html?game='+id);return;}
  if(id==='onecard')return openWorldOnecard(options);
  if(id==='yut')return openWorldYut(options);
  if(id==='chacha_rush')return chachaRushPortal.open();
@@ -3859,7 +3873,7 @@ const chachaRushPortal = {
  async open() {
   try {
    const request=++worldGameAssetRequest,tab=worldMainTab(),owner=worldRewardOwner();
-   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261220-relay10').then(({installChachaRushPortal}) => installChachaRushPortal({
+   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261220-play12').then(({installChachaRushPortal}) => installChachaRushPortal({
     currentOwner:()=>worldRewardOwner(),
     onReturn:()=>{if(worldMainTab()!=='arcade')sr.tab({tab:'arcade'});history.replaceState(history.state,'',worldGameCloseUrl());},
     submitScore:(score,round,onSettled)=>worldArcadeRound('chacha_rush',score,round,onSettled),
@@ -3951,7 +3965,7 @@ function worldArcadeAdultMarkup(){
   return [['matgo','막고','1명'],['photo_ttang','포토땅따먹기','1명'],['drinking','파티게임','2~12명']].map(([id,name,count])=>{
    if(id==='matgo'&&matgoAllowed)return worldMatgoButton();
    if(id==='photo_ttang'&&D.online&&D.user?.id&&window.OjjudaMatgoAccess?.visible(19)===true)return worldPhotoTtangButton();
-   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261220-table11':'/photo-ttang.html?v=20261220-relay10'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
+   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261220-table11':'/photo-ttang.html?v=20261220-play12'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
   }).join('');
  }
  return `${worldMatgoButton()}${worldPhotoTtangButton()}<a class="gbtn" data-arcade-adult data-v="drinking" href="/games/drinking/?v=20261213-party3" aria-label="파티게임 · 2~12명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/drinking.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">파티게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">2~12명</small></span></a>`;
@@ -4522,7 +4536,7 @@ document.addEventListener('visibilitychange',scheduleAgitMidnight);
 window.addEventListener('pagehide',()=>clearTimeout(agitMidnightTimer));
 window.addEventListener('pageshow',scheduleAgitMidnight);
 const entryGame=new URL(location.href).searchParams.get('game');
-if(entryGame==='onecard')location.replace('/games/onecard/?v=20261220-relay10');
+if(entryGame==='onecard')location.replace('/games/onecard/?v=20261220-play12');
 if(entryGame==='bang')location.replace('/agit/');
 if(entryGame==='tank')Al('tank');
 if(entryGame==='saetbyeol')Al('saetbyeol');

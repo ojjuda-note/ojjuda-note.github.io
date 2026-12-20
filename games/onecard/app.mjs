@@ -2,7 +2,7 @@ import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './en
 import {createCard,cardLabel} from './cards.mjs?v=20261202-onecard-casual1';
 import {createOnecardSound} from './sound.mjs?v=20261120-onecard9';
 import {createCardMotion} from './motion.mjs?v=20261120-onecard9';
-import {createOnlineClient} from './online.mjs?v=20261220-relay10';
+import {createOnlineClient} from './online.mjs?v=20261220-play12';
 import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261202-onecard-casual1';
 import {createDirectionOrbit} from './orbit.mjs?v=20261120-onecard11';
 
@@ -88,6 +88,7 @@ function renderDiscard(cardId){
 function renderSort(){
   for(const [id,value] of [['sort-number','number'],['sort-color','color']]){const node=$(id);node.setAttribute('aria-pressed',String(handSort===value));node.disabled=locked();}
 }
+let focusHandKey='';
 function renderHand(){
   const player=me(),cards=sortHand(player?.hand||[],handSort),keep=new Set(cards),scrollLeft=handScroll.scrollLeft,focused=document.activeElement;
   for(const [id,node] of cardNodes)if(!keep.has(id)){node.remove();cardNodes.delete(id);}
@@ -105,7 +106,18 @@ function renderHand(){
     node.setAttribute('aria-label',`${cardLabel(id)}${legal&&myTurn()?', 낼 수 있어요':''}`);
   });
   if(focused?.isConnected&&hand.contains(focused)&&document.activeElement!==focused)focused.focus({preventScroll:true});
-  handScroll.scrollLeft=Math.max(0,Math.min(scrollLeft,layout.width-width));renderSort();
+  let nextScroll=scrollLeft;
+  const playable=myTurn()?cards.filter(id=>view?.legalCardIds?.includes(id)):[];
+  const turnKey=JSON.stringify([cards,playable]);
+  if(turnKey!==focusHandKey&&playable.length&&layout.width>width&&!handGesture&&!hand.contains(focused)){
+    const starts=playable.map(id=>layout.width/2+(cards.indexOf(id)-(cards.length-1)/2)*layout.step-cardWidth/2);
+    if(!starts.some(x=>x>=scrollLeft&&x+layout.step<=scrollLeft+width)){
+      const nearest=starts.sort((a,b)=>Math.abs(a-scrollLeft-width/2)-Math.abs(b-scrollLeft-width/2))[0];
+      nextScroll=nearest-(width-cardWidth)/2;
+    }
+  }
+  focusHandKey=turnKey;
+  handScroll.scrollLeft=Math.max(0,Math.min(nextScroll,layout.width-width));renderSort();
   setText('my-name',player?.name||'나');setText('my-count',`${cards.length}장`);
 }
 function renderBoard({deferDiscard=false}={}){

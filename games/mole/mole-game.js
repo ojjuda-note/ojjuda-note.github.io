@@ -264,6 +264,11 @@ window.OjjudaMoleRound ??= (() => {
     const zoom=Math.min(1.5,1/h.scale);
     const width=(target.trap?25:33)*zoom, label=target.trap?'!':'+'+target.points;
     const badgeY=preview?21:Math.min(23,top+69);
+    if(!preview&&!target.trap){
+      const remaining=Math.min(1,Math.max(0,(target.rise+target.hold-h.age)/target.hold));
+      c.fillStyle='#1b2535';c.fillRect(-width/2,badgeY+17*zoom,width,4);
+      c.fillStyle=remaining<.28?'#ff8555':'#f3d85c';c.fillRect(-width/2,badgeY+17*zoom,width*remaining,4);
+    }
     pill(c,-width/2,badgeY,width,17*zoom,target.trap?'#9b302c':'#244239');
     text(c,label,0,badgeY+9*zoom,14*zoom,'#fff8e5',850);
   }

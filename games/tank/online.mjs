@@ -198,7 +198,7 @@ function render(){
  const survivors=current.game.tanks.flatMap((t,i)=>t.hp>0?[i]:[]);
  $('teamScore').hidden=!teams;
  if(teams)$('teamScore').textContent=TEAM_NAMES.map((name,team)=>name+' '+survivors.filter(i=>teamOf(i,current.game.teams)===team).length).join(' · ');
- $('netTurn').textContent=animation?flightLabel():current.status==='finished'?'전투 종료':!alive?'탈락 · 관전 중':`${teams?teamLabel(current.game.turn)+' · ':''}${current.game.names[current.game.turn]}${!local&&current.game.turn===current.seat?' (나)':''} 차례${current.computerSeats?.includes(current.game.turn)?' · 자동 진행':local?' · 번갈아 조작해 주세요':solo?'':' · '+remaining+'초'}`;
+ $('netTurn').textContent=animation?flightLabel():current.status==='finished'?'전투 종료':!alive?'관전 중 · '+current.game.names[current.game.turn]+' 차례 · 생존 '+survivors.length+'명 · '+remaining+'초':`${teams?teamLabel(current.game.turn)+' · ':''}${current.game.names[current.game.turn]}${!local&&current.game.turn===current.seat?' (나)':''} 차례${current.computerSeats?.includes(current.game.turn)?' · 자동 진행':local?' · 번갈아 조작해 주세요':solo?'':' · '+remaining+'초'}`;
  $('surrender').textContent=privateMatch?'그만하기':'항복';$('surrender').hidden=!alive||current.status!=='active';$('surrender').disabled=busy||animation;
  $('bAgain').title=privateMatch?'다시 하기':'대기실로';$('bMenu').title=privateMatch?'처음 화면으로':'게임 목록';
  if(current.status==='finished'&&!animation&&!view.hasEffects()){

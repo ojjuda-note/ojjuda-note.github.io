@@ -603,7 +603,13 @@ function render() {
       ctx.save();
       ctx.beginPath();
       ctx.arc(state.aim.x, state.aim.y, world.player.attack.radius + 4, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fff3b9';
+      const count=list.reduce((n,a)=>n+Number(!a.hidden&&!['dying','diving','burrowed'].includes(a.state)&&Math.hypot(a.x-state.aim.x,a.y-state.aim.y)<=world.player.attack.radius),0);
+      if(count>1){
+        const x=clamp(state.aim.x,26,w-26),y=Math.max(22,state.aim.y-world.player.attack.radius-10);
+        ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#152933';ctx.fillRect(x-23,y-16,46,21);
+        ctx.fillStyle='#ffdf75';ctx.fillText(count+'마리',x,y);
+      }
+      ctx.strokeStyle = count>1?'#82ffd3':'#fff3b9';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();

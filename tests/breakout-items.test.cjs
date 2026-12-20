@@ -19,7 +19,7 @@ function fixture({speed='normal'}={}){
   let game=context.window.OjjudaBreakoutGame.create(api);
   const state=()=>game.inspect();
   function advance(seconds){const n=Math.ceil(seconds*240);for(let i=0;i<n;i++)game.update(seconds/n);}
-  function launch(){randomValues.push(.5);game.onKey(' ');}
+  function launch(){game.onKey(' ');}
   function park(){for(const ball of state().balls)Object.assign(ball,{x:180,y:380,vx:0,vy:-state().speed});}
   function hit(kind='two'){
     if(state().waiting)launch();park();const s=state(),brick=s.bricks.filter(b=>b.on&&!b.solid&&b.hp===1).at(-1),ball=s.balls[0];
@@ -458,4 +458,11 @@ for(const x of [0,66,274,360]){
   const {balls,paddle}=f.state();
   near(balls[0].x,paddle.x+paddle.w/2,'launch follows first touch even at edges');
   assert.ok(balls[0].vy<0);
+}
+
+for(const x of [40,320]){
+  const f=fixture();f.game.onDown(x);
+  const b=f.state().balls[0];
+  assert.ok(b.vy<0&&Math.sign(b.vx)===Math.sign(180-x));
+  near(Math.hypot(b.vx,b.vy),f.state().speed,'opening angle keeps the stage speed');
 }

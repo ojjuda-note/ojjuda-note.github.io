@@ -426,7 +426,7 @@
     if(!['touch','pen','mouse'].includes(event.pointerType)||pointers.size>=2)return;
     const button=event.pointerType==='mouse'?null:touchTarget(event);
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,button,type:event.pointerType});
-    if(pointers.size===2){clearPressed();pinch={...pair(),size:tileSize()};dragging=true;for(const id of pointers.keys())capture(id);event.preventDefault();}
+    if(pointers.size===2){for(const p of pointers.values())p.paired=true;clearPressed();pinch={...pair(),size:tileSize()};dragging=true;for(const id of pointers.keys())capture(id);event.preventDefault();}
     else{dragging=false;if(!locked&&!state.pendingPurchase&&!$('modal').open&&!$('options').open)button?.classList.add('pressed');}
   });
   window.addEventListener('pointermove',event=>{
@@ -450,6 +450,17 @@
   function endPointer(event){
     const point=pointers.get(event.pointerId);if(!point)return;
     const tap=event.type==='pointerup'&&!dragging&&!pinch&&Math.hypot(event.clientX-point.startX,event.clientY-point.startY)<=TOUCH_SLOP;
+    if(event.type==='pointerup'&&dragging&&!point.paired&&!pinch&&!selected&&point.button?.isConnected&&
+        viewport.scrollWidth<=viewport.clientWidth+1&&viewport.scrollHeight<=viewport.clientHeight+1){
+      const dst=document.elementFromPoint?.(event.clientX,event.clientY)?.closest('.tile');
+      if(dst&&dst!==point.button&&viewport.contains(dst)&&!dst.disabled){
+        const pos=b=>({layer:+b.dataset.layer,r:+b.dataset.r,c:+b.dataset.c});
+        const a=pos(point.button),b=pos(dst);
+        if(a.layer===b.layer&&grids[a.layer][a.r][a.c]===grids[b.layer][b.r][b.c]&&E.visiblePath(grids,a,b)){
+          select(a);if(selected)select(b);
+        }
+      }
+    }
     point.button?.classList.remove('pressed');ignoreClickUntil=point.type==='mouse'?(dragging?Date.now()+80:0):Date.now()+700;
     pointers.delete(event.pointerId);pinch=null;if(!pointers.size)dragging=false;
     // Commit a tap on release, without waiting for the browser's compatibility click.

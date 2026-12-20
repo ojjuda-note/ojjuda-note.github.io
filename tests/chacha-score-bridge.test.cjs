@@ -161,3 +161,12 @@ test('a race that connected or started is protected against reconnect',t=>{
     assert.equal(doc.querySelector('iframe'),first);
   }
 });
+
+test('error documents do not mark an iframe as a connected race',t=>{
+ const f=fixture(t),doc=f.w.document,frame=doc.querySelector('iframe');
+ frame.dispatchEvent(new f.w.Event('load'));
+ frame.dispatchEvent(new f.w.Event('error'));
+ assert.equal(doc.querySelector('.chacha-reconnect').hidden,false);
+ f.send({action:'hello',round:1});
+ assert.equal(doc.querySelector('.chacha-reconnect').hidden,true);
+});
