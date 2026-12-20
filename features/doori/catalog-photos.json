@@ -1,5 +1,5 @@
 {
-  "sourceCheckedAt": "2026-12-18",
+  "sourceCheckedAt": "2026-12-20",
   "restaurants": {
     "local-jeju-c2s57-aewol-sunset": {"name":"애월더선셋","location":"제주특별자치도 제주시 애월읍 일주서로 6111","album":"2862045"},
     "local-jeju-c2s57-mamarron": {"name":"마마롱","location":"제주특별자치도 제주시 애월읍 평화로 2783","album":"2860662"},
@@ -629,6 +629,17 @@
     "yukjeon-hoekwan": {"name":"역전회관","location":"서울 마포구 토정로37길 47","album":"2438633"}
   },
   "events": {
+    "daejeon-seonyang-bare-body-marathon-2027": {"name":"2027 선양 맨몸마라톤","location":"엑스포과학공원 물빛광장(한빛탑 앞)","album":"125994","venueOnly":true},
+    "dalseong-winter-wonder-lake-202627": {"name":"2026 달성 윈터 원더 레이크","location":"송해공원 일원(옥포읍 기세리)","album":"2606236","venueOnly":true},
+    "gapyeong-morningcalm-light-garden-202627": {"name":"아침고요수목원 오색별빛정원전","location":"아침고요수목원","album":"126668","venueOnly":true},
+    "hwasun-unju-christmas-2026": {"name":"2026 운주로운 크리스마스","location":"화순군립운주사문화관","album":"3489556","venueOnly":true},
+    "mona-yongpyong-countdown-202627": {"name":"모나용평 2026 카운트다운","location":"모나용평 야외무대 앞·레드 슬로프","album":"131634","venueOnly":true},
+    "seocheon-maryang-sunset-sunrise-202627": {"name":"서천 마량진항 해넘이·해돋이 행사","location":"마량진항 일원","album":"140682","venueOnly":false},
+    "seoul-bosingak-new-year-bell-2026": {"name":"2026 제야의 종 타종행사","location":"보신각 일대","album":"126516","venueOnly":true},
+    "ulju-ganjeolgot-sunrise-2027": {"name":"2027 간절곶 해맞이","location":"간절곶 일원","album":"128022","venueOnly":true},
+    "yeongdeok-gyeongbuk-new-year-bell-202627": {"name":"2027 도민화합 새해맞이 타종식","location":"삼사해상공원 경북대종 일원","album":"126143","venueOnly":true},
+    "yeongju-sunbeeworld-snow-story-theater-2026": {"name":"2026 선비세상 윈터페스티벌 — 눈꽃 이야기 극장","location":"선비세상 한음악당(B1)","album":"2961095","venueOnly":true},
+    "yeosu-hyangiram-sunrise-festival-202627": {"name":"제31회 여수향일암일출제","location":"향일암 일출공원 및 향일암 일원","album":"127715","venueOnly":true},
     "busan-withly-reset-rave-2026": {"name":"Withly Reset Rave · 위슬리 리셋 레이브","location":"피아크(P.ARK) 1층 아트홀","album":"2720650","venueOnly":true},
     "gangneung-christmas-winter-festival-2026": {"name":"제6회 강릉 크리스마스 겨울축제","location":"월화거리(홈플러스) 일대","album":"2588752","venueOnly":true},
     "gangneung-sunrise-2027": {"name":"2027 정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제","location":"주문진 도깨비 방파제 / 경포해변 중앙광장 / 정동진 모래시계공원","album":"131271","venueOnly":true},
@@ -768,6 +779,17 @@
     "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
   },
   "albums": {
+    "125994": [{"file":"23/3486423_image2_1.jpg","title":"엑스포과학공원 물빛광장 분수 (장소 참고 사진)","type":3,"preview":true},{"file":"24/3486424_image2_1.jpg","title":"엑스포과학공원 한빛탑과 분수 야경 (장소 참고 사진)","type":3,"preview":true}],
+    "126143": [{"file":"52/4076752_image2_1.jpg","title":"영덕 여행지 추천, 영덕 블루로드 러닝 코스_삼사해상공원_2-1.jpg","type":1,"preview":true},{"file":"53/4076753_image2_1.jpg","title":"영덕 여행지 추천, 영덕 블루로드 러닝 코스_삼사해상공원_2-4.jpg","type":1,"preview":true}],
+    "126516": [{"file":"22/3568322_image2_1.jpg","title":"서울_보신각 터 (3)","type":1,"preview":true},{"file":"24/3568324_image2_1.jpg","title":"서울_보신각 터 (2)","type":1,"preview":true}],
+    "126668": [{"file":"37/4079237_image2_1.jpg","title":"경기_가평_아침고요수목원_외부_1-1.jpg","type":1,"preview":true},{"file":"39/4079239_image2_1.jpg","title":"경기_가평_아침고요수목원_외부_3-5.jpg","type":1,"preview":true}],
+    "127715": [{"file":"89/4077489_image2_1.jpg","title":"향일암 전각과 바다 (장소 참고 사진)","type":1,"preview":true},{"file":"88/4077488_image2_1.JPG","title":"향일암에서 바라본 해안 풍경 (장소 참고 사진)","type":1,"preview":true}],
+    "128022": [{"file":"53/3583353_image2_1.jpg","title":"간절곶 (3)","type":1,"preview":true},{"file":"52/3583352_image2_1.jpg","title":"간절곶 (2)","type":1,"preview":true}],
+    "131634": [{"file":"22/4064122_image2_1.jpg","title":"모나용평 스키장 설경 (장소 참고 사진)","type":1,"preview":true},{"file":"21/4064121_image2_1.jpg","title":"모나용평 스키장 리프트 (장소 참고 사진)","type":1,"preview":true}],
+    "140682": [{"file":"87/4184787_image2_1.jpg","title":"2026 서천 마량진항 해넘이 해돋이 행사 포스터.jpg","type":3,"preview":true}],
+    "2606236": [{"file":"34/4041134_image2_1.jpg","title":"달성_옥연지 송해공원 (2).jpg","type":3,"preview":true},{"file":"33/4041133_image2_1.jpg","title":"달성_옥연지 송해공원 (1).jpg","type":3,"preview":true}],
+    "2961095": [{"file":"52/3588852_image2_1.jpg","title":"선비세상 야외 장승과 산책로 (장소 참고 사진)","type":1,"preview":true},{"file":"53/3588853_image2_1.jpg","title":"선비세상 정음정 (장소 참고 사진)","type":1,"preview":true}],
+    "3489556": [{"file":"50/3489550_image2_1.jpg","title":"화순군립운주사문화관 (1)","type":3,"preview":true},{"file":"31/4094531_image2_1.jpg","title":"전남_화순_운주사문화관_내부_3.jpg","type":1,"preview":true}],
     "126218": [{"file":"05/3534305_image2_1.jpg","title":"해변에서 바라본 경주 문무대왕릉 · 다님 9기 서인호 · 장소 참고","type":1,"preview":true},{"file":"08/3534308_image2_1.jpg","title":"경주 문무대왕릉 전경 · 다님 9기 서인호 · 장소 참고","type":1,"preview":true}],
     "126435": [{"file":"00/2613500_image2_1.jpg","title":"성산일출봉_전경 · 장소 참고","type":3,"preview":true},{"file":"86/2653586_image2_1.jpg","title":"성산일출봉 · 장소 참고","type":3,"preview":true}],
     "129024": [{"file":"45/4142845_image2_1.jpg","title":"해남 땅끝마을 전경 · 장소 참고","type":1,"preview":true},{"file":"46/4142846_image2_1.jpg","title":"해남 땅끝마을 항구 · 장소 참고","type":1,"preview":true}],
