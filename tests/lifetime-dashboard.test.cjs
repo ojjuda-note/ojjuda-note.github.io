@@ -37,9 +37,18 @@ test('upgrade preserves the original TWA settings and estimates without duplicat
    old[k]=global[k];global[k]=k==='window'?w:k==='setInterval'?w.setInterval.bind(w):w[k];
  }
  t.after(()=>{Object.assign(global,old)});
+ // Keep the dashboard's weather request inside the lifetime of this DOM.
+ // An unavailable forecast must not interrupt migration or leak a real request.
+ const weather=[];
+ t.mock.method(global,'fetch',async url=>{
+   weather.push(new URL(url).origin);
+   return {ok:false,status:503};
+ });
  await import('../features/lifetime/health/app.mjs');
  await new Promise(r=>setImmediate(r));
  const doc=w.document,root=doc.getElementById('originalClock').shadowRoot;
+ assert.deepEqual(weather,['https://api.open-meteo.com']);
+ assert.match(doc.querySelector('.lifeCard').textContent,/날씨 확인 불가/);
  const get=id=>root.getElementById(id);
  const click=v=>{const p=doc.querySelector('dialog#sheet[open]')||doc;const btn=p.querySelector('[data-do="'+v+'"]');assert(btn,v);btn.click()};
  assert.equal(doc.documentElement.dataset.lifetimeVersion,'2.0.0');
