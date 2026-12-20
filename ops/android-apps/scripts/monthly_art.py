@@ -279,13 +279,6 @@ def event(p, theme, top, bottom):
 
 
 def artwork(app, theme):
-    if app == 'sleep':
-        p = Painting()
-        p.path('M-250 -250H1050V1050H-250Z', '#000000')
-        p.circle(387,422,236,'#DC863E')
-        p.circle(476,334,206,'#000000')
-        p.path('M515 225L527 269L566 282L527 294L515 338L502 294L462 282L502 269Z','#DC863E')
-        return p
     name,light,base,shade = BRANDS[app]
     vivid = app in HIGHLIGHTS.get(theme, BRANDS)
     ink = None

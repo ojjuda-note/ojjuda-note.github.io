@@ -14,14 +14,13 @@ val prepareSeasonalResources by tasks.registering(Exec::class) {
     inputs.file(rootProject.file("../../shared/app-icons/calendar.json"))
     inputs.files(rootProject.fileTree("baselines") { include("*.json") })
     inputs.files(rootProject.fileTree("scripts") { include("prepare_resources.py", "launch_routes.py", "monthly_art.py") })
-    inputs.file("src/sleep/moon.png")
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
-// Sleep uses a standalone native launcher. Keep the seasonal shell in the existing variants.
+// All apps share the launcher. The administrator APK has its own version line.
 val originalApps = listOf("agit", "park", "pajang")
 val newerApps = listOf("lifetime", "star")
-val appFlavors = originalApps + newerApps + "admin" + "sleep"
+val appFlavors = originalApps + newerApps + "admin"
 
 android {
     namespace = "kr.ojjuda.shell"
@@ -39,7 +38,7 @@ android {
             create(app) {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
-                if (app == "admin" || app == "sleep") {
+                if (app == "admin") {
                     versionCode = 1
                     versionName = "1.0.0"
                 } else if (app in newerApps) {
@@ -60,9 +59,7 @@ android {
             getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))
             getByName(app).res.srcDir(layout.buildDirectory.dir("generated/seasonal/$app/res"))
         }
-        (appFlavors - "sleep").forEach { app ->
-            getByName(app).java.srcDir("src/seasonalShell/java")
-        }
+        getByName("main").java.srcDir("src/seasonalShell/java")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -83,20 +80,16 @@ androidComponents { beforeVariants(selector().withBuildType("debug")) { it.enabl
 tasks.named("preBuild").configure { dependsOn(prepareSeasonalResources) }
 // The repository workflow file is owned by the Google account connection, which cannot be
 // edited from this session. Until the proposed `ci/android-apps-5products.proposed.yml.txt`
-// replaces it, building or linting the last existing flavor also builds the additional products.
-listOf("bundlePajangRelease" to listOf("bundleLifetimeRelease", "bundleStarRelease", "bundleSleepRelease"),
-       "lintPajangRelease" to listOf("lintLifetimeRelease", "lintStarRelease", "lintSleepRelease")).forEach { (owner, extra) ->
+// replaces it, building or linting the last existing flavor also builds the two new products.
+listOf("bundlePajangRelease" to listOf("bundleLifetimeRelease", "bundleStarRelease"),
+       "lintPajangRelease" to listOf("lintLifetimeRelease", "lintStarRelease")).forEach { (owner, extra) ->
     tasks.matching { it.name == owner }.configureEach {
         dependsOn(extra.map { ":app:$it" })
     }
 }
 dependencies {
-    add("sleepImplementation", "androidx.media3:media3-exoplayer:1.7.1")
-    add("sleepImplementation", "androidx.media3:media3-ui:1.7.1")
     implementation(project(":core"))
     add("agitImplementation", "com.google.android.gms:play-services-location:21.4.0")
-    (appFlavors - "sleep").forEach { app ->
-        add("${app}Implementation", "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
-    }
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
