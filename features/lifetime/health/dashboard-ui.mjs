@@ -37,27 +37,27 @@ let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=n
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
-let skyState={day:true,weather:'clear',label:'맑음'};
+let skyState={day:true,weather:'clear',label:'날씨 확인 중'};
 function updateSkyByClock(){
  const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date())%24;
  skyState.day=h>=6&&h<18;
 }
 updateSkyByClock();
 (function loadSkyWeather(){
- const apply=(lat,lon)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
+ const apply=(lat,lon,source)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
   .then(r=>r.ok?r.json():null).then(d=>{
-   const c=d?.current;if(!c)return;
-   const code=+c.weather_code;
+   const c=d?.current;if(!c||!Number.isFinite(c.weather_code))throw Error('weather unavailable');
+   const code=c.weather_code;
    let weather='clear',label='맑음';
    if((code>=71&&code<=77)||code===85||code===86){weather='snow';label='눈';}
    else if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95){weather='rain';label='비';}
    else if(code>=2&&code<=48){weather='cloudy';label='흐림';}
-   skyState={day:c.is_day===1,weather,label};
+   skyState={day:c.is_day===1,weather,label:label+' · '+source};
    if(active===0)updateLifeCard(instrument?.card);
-  }).catch(()=>{});
+  }).catch(()=>{skyState={...skyState,label:'날씨 확인 불가'};if(active===0)updateLifeCard(instrument?.card);});
  if(navigator.geolocation){
-  navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)),()=>apply(36.3504,127.3845),{timeout:3500,maximumAge:600000});
- }else apply(36.3504,127.3845);
+  navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
+ }else apply(36.3504,127.3845,'대전 기준');
 })();
 function realClockInfo(){
  const now=new Date();
@@ -606,6 +606,8 @@ function settings(){
   opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+gpsRow+
   opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
+  '<details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
+  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'</nav></details>'+
   `<details class="settingsAdvanced"><summary>연동 및 데이터 관리</summary>${phone.enabled?deviceButton(phone.linked?'헬스 커넥트 연동 관리':'헬스 커넥트 연결','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):''}
   <p class="note">한국 시간 기준 · 건강 기록은 이 기기에 저장해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}</details>`);
  modal.dataset.liveView='settings';

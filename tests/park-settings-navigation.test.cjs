@@ -157,7 +157,9 @@ test('standalone mobile and desktop settings buttons open the canonical settings
         assert.equal(f.root().querySelector('.ojjuda-service-banner').getAttribute('href'),'/tester/?from=park');
         assert.ok(f.root().querySelector('.ojjuda-settings-group .ojjuda-settings-list .ojjuda-settings-row'));
         assert.deepEqual([...f.root().querySelectorAll('.ojjuda-settings-heading')].map(el=>el.textContent),
-          ['내 정보','이용 설정','활동·도움']);
+          ['내 정보','이용 설정','활동·도움','다른 앱 열기']);
+        assert.equal(f.setting('app-star').getAttribute('href'),'/star/');
+        assert.equal(f.setting('app-lifetime').getAttribute('href'),'/lifetime/');
         for (const id of ['events','event-new','notifications']) assert.equal(f.setting(id),null);
         for (const id of ['profile','friends','friend-alert']) {
           if (!member) { assert.equal(f.setting(id),null); continue; }
@@ -713,17 +715,20 @@ test('Park service links respect pending saves and cancellation with a paused ca
   t.after(()=>f.close());
   f.api.navigate('settings');
   const link=f.root().querySelector('ojjuda-service-banners a[href="/tester/?from=park"]');
-  const click=()=>link.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
+  const click=(target=link)=>target.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true,cancelable:true}));
   let asked=0;
   f.w.confirm=()=>{asked++;return false;};
   f.w.parkFixture.setBusy(true);
   assert.equal(click(),false);
+  assert.equal(click(f.setting('app-star')),false);
   assert.equal(asked,0);
   f.w.parkFixture.setBusy(false);
   const paused=f.w.document.getElementById('park-topic-paused');
   paused.hidden=false;
   assert.equal(click(),false);
   assert.equal(asked,1);
+  assert.equal(click(f.setting('app-lifetime')),false);
+  assert.equal(asked,2);
   assert.equal(paused.hidden,false);
   assert.equal(f.api.navigationAction(),'settings');
 });
