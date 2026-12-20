@@ -435,6 +435,13 @@
       if(dragging){event.preventDefault();viewport.scrollLeft-=dx;viewport.scrollTop-=dy;}
     }
   },{passive:false});
+  function cancelBoardGesture(){
+    if(!pointers.size)return;
+    clearPressed();pointers.clear();dragging=false;pinch=null;
+    ignoreClickUntil=Date.now()+350;
+  }
+  window.addEventListener('blur',cancelBoardGesture);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBoardGesture();});
   function endPointer(event){
     const point=pointers.get(event.pointerId);if(!point)return;
     const tap=event.type==='pointerup'&&!dragging&&!pinch&&Math.hypot(event.clientX-point.startX,event.clientY-point.startY)<=TOUCH_SLOP;
