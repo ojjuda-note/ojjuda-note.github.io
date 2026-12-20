@@ -346,7 +346,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261220-aim3" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261220-pit4" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -3792,7 +3792,7 @@ const chachaRushPortal = {
  async open() {
   try {
    const request=++worldGameAssetRequest,tab=worldMainTab(),owner=worldRewardOwner();
-   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261204-agit-menu2').then(({installChachaRushPortal}) => installChachaRushPortal({
+   chachaRushPortalPromise ??= import('/shared/games/chacha-rush-portal.js?v=20261220-pit4').then(({installChachaRushPortal}) => installChachaRushPortal({
     currentOwner:()=>worldRewardOwner(),
     onReturn:()=>{if(worldMainTab()!=='arcade')sr.tab({tab:'arcade'});history.replaceState(history.state,'',worldGameCloseUrl());},
     submitScore:(score,round,onSettled)=>worldArcadeRound('chacha_rush',score,round,onSettled),

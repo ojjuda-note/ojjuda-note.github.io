@@ -45,6 +45,31 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     const oldOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement;
     let expiryTimer = null;
+    // Race entry can load before the score bridge sends its first message.
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.className='chacha-reconnect';
+    retry.textContent='다시 연결';
+    retry.style.cssText='min-height:44px;border:0;border-radius:12px;background:#152a31;color:white;padding:0 12px;font-weight:700';
+    retry.hidden=true;
+    bar.insertBefore(retry,music);
+    let listening=true;
+    const timeout=setTimeout(()=>{if(listening)retry.hidden=false;},9000);
+    const connected=()=>{
+      listening=false;
+      clearTimeout(timeout);
+      retry.hidden=true;
+    };
+    frame.addEventListener('load',()=>{
+      if(navigator.onLine!==false)connected();
+      else if(listening)retry.hidden=false;
+    },{once:true});
+    frame.addEventListener('error',()=>{if(listening)retry.hidden=false;},{once:true});
+    retry.addEventListener('click',()=>{
+      if(!listening||retry.hidden||!sessions.has(nonce))return;
+      closeGame();
+      open();
+    });
     const onKeyDown = event => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -53,6 +78,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     };
     const onPageHide = () => closeGame();
     const closeGame = () => {
+      connected();
       overlay.remove();
       document.body.style.overflow = oldOverflow;
       clearTimeout(expiryTimer);
@@ -70,7 +96,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('pagehide', onPageHide, { once: true });
     close.focus({ preventScroll: true });
-    sessions.set(nonce, { target: frame.contentWindow, owner, startedAt: 0, round: 0, finished: false, createdAt: Date.now() });
+    sessions.set(nonce, { target: frame.contentWindow, connected, owner, startedAt: 0, round: 0, finished: false, createdAt: Date.now() });
     expiryTimer = setTimeout(() => { if (sessions.has(nonce)) closeGame(); }, SESSION_LIFETIME_MS);
     return true;
   }
@@ -94,6 +120,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     if (!session || event.source !== session.target || Date.now() - session.createdAt > SESSION_LIFETIME_MS) return;
 
     if (data.action === 'hello') {
+      session.connected();
       respond(session, data.nonce, 'connected', { signedIn: !!session.owner && session.owner === currentOwner() });
       return;
     }
@@ -110,6 +137,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     if (data.action === 'start') {
       if (!Number.isSafeInteger(data.round) || data.round <= session.round) return;
       if (window.OjjudaGuestAccess?.canPlay() === false) return;
+      session.connected();
       session.round = data.round;
       session.startedAt = Date.now();
       session.finished = false;

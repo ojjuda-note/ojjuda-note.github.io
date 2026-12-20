@@ -135,3 +135,29 @@ test('a zero-score guest race consumes the trial exactly once',async t=>{
  f.close();f.owner(null);f.open();f.start(1);f.finish(1,0);f.finish(1,0);await tick();
  assert.equal(finishes,1);assert.deepEqual(f.calls,[]);
 });
+
+test('a delayed connection can retry once without replacing a running race', t=>{
+  const f=fixture(t),doc=f.w.document;
+  const first=doc.querySelector('iframe');
+  const retry=doc.querySelector('.chacha-reconnect');
+  assert.ok(retry.hidden);
+  first.dispatchEvent(new f.w.Event("error"));
+  assert.equal(retry.hidden,false);
+  retry.click();
+  const next=doc.querySelector('iframe');
+  assert.notEqual(next.src,first.src);
+  assert.equal(doc.querySelectorAll('iframe').length,1);
+  retry.click();
+  assert.equal(doc.querySelector('iframe'),next);
+});
+test('a race that connected or started is protected against reconnect',t=>{
+  for(const action of ['start','hello']){
+    const f=fixture(t),doc=f.w.document;
+    const first=doc.querySelector('iframe');
+    first.dispatchEvent(new f.w.Event('error'));
+    f.send({action,round:1});
+    assert.equal(doc.querySelector('.chacha-reconnect').hidden,true);
+    doc.querySelector('.chacha-reconnect').click();
+    assert.equal(doc.querySelector('iframe'),first);
+  }
+});
