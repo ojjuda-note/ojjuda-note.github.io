@@ -245,6 +245,17 @@ function navigation(inGame){
   back.querySelector('[data-local-back-label]').textContent=inGame?'파티게임으로':'오락실로';
   if(!publicParty) $('.mode-back').hidden=inGame;
 }
+// Keep a rotation per table. Never persist votes, roles or secret words.
+const playedHere=new Set();
+function drawGame(){
+  const eligible=games.filter(g=>g.min<=players.length);
+  let pool=eligible.filter(g=>!playedHere.has(g.id));
+  if(!pool.length){
+    playedHere.clear();
+    pool=eligible.filter(g=>g.id!==lastMenuFocus);
+  }
+  return (pool.length?pool[rand(pool.length)]:eligible[0]).id;
+}
 function renderMenu(){
   window.DrinkingPresentation?.leave();
   navigation(false);
@@ -252,9 +263,21 @@ function renderMenu(){
   const roster='<section class="main-roster" aria-label="함께할 참가자"><div><h2>참가자 <b>'+players.length+'명</b></h2>'+
     '<p>'+preview+'</p><p id="roster-feedback" role="status"></p></div>'+btn('참가자 설정','people','quiet')+'</section>';
   const count=cards().length;
-  app.innerHTML='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="/games/drinking/local/art/hero-small.webp"><img src="/games/drinking/local/art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>파티게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 파티게임 · 테스트판</footer>';
-  app.querySelector('.games').replaceChildren(...cards().map(g=>{
+  const hero='<section class="hero"><picture class="hero-art"><source media="(max-width: 720px)" srcset="/games/drinking/local/art/hero-small.webp"><img src="/games/drinking/local/art/hero.webp" width="1788" height="596" alt="" fetchpriority="high"></picture><div class="hero-copy"><h1>파티게임</h1><p>한 대를 돌려가며 즐기는<br>게임 '+games.length+'가지</p><button class="hero-play" data-action="random">'+icon('random')+'랜덤 게임</button></div></section>'+roster;
+  app.innerHTML=(publicParty?'':hero)+'<div class="catalog-head"><div class="section-title"><h2>게임 선택</h2><span class="num">'+String(count).padStart(2,'0')+'</span></div><div class="chips" aria-label="게임 분류">'+['전체','운과 감각','추리와 대화','순발력'].map(f=>'<button class="chip" data-action="filter" data-value="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><section class="games" aria-label="게임 목록"></section><footer class="catalog-foot">오쭈다 파티게임 · 테스트판</footer>';
+  if(publicParty){
+    const bar=document.createElement('section');
+    bar.className='party-tools';
+    bar.innerHTML='<h1>파티게임</h1>'+btn('참가자 '+players.length+'명','people','quiet')+btn('랜덤 한 판','random')+'<p id="roster-feedback" role="status"></p>';
+    app.prepend(bar);
+  }
+  const sorted=cards().sort((a,b)=>Number(a.min>players.length)-Number(b.min>players.length));
+  app.querySelector('.games').replaceChildren(...sorted.map(g=>{
     const tile=window.DrinkingTableView.card(g);
+    if(publicParty&&g.min>players.length){
+      tile.classList.add('need-seats');
+      tile.querySelector('.card-players').textContent=g.min+'명부터';
+    }
     tile.dataset.action='open';tile.dataset.value=g.id;
     return tile;
   }));
@@ -321,7 +344,7 @@ function route(){let id=location.hash.slice(1);if(id==='jenga'){
   }
   game=games.find(g=>g.id===id)||null;
   if(game){
-    lastMenuFocus=game.id;
+    lastMenuFocus=game.id;playedHere.add(game.id);
     intro();
     scrollTo(0,0);
     app.focus({preventScroll:true});
@@ -1048,7 +1071,7 @@ function upDown(lastGuess){
 function fingerPrompt(){
   const r=round,turn=r.turn,picker=window.FingerConditions;
   r.phase='party-prompt';
-  shell(tag(turn)+'<h2>접을 지시를 정해 주세요</h2><form class="party-prompt" id="party-prompt">'+picker.markup()+
+  shell(tag(turn)+'<h2>접을 조건을 골라요</h2><form class="party-prompt" id="party-prompt">'+picker.markup()+
     '<button class="start" type="submit" disabled>이 지시로 시작</button></form>'+fingerScoreboard());
   picker.mount($('#party-prompt'),picker.draft(),()=>prompts.fingerBank(),(prompt,manual)=>{
     if(round!==r||r.phase!=='party-prompt'||r.turn!==turn)return;
@@ -1076,7 +1099,7 @@ function showFold(r,prompt){
 function chooseVotePrompt(){
   const r=round,kind=game.id,paired=kind==='minority';
   r.phase='party-prompt';
-  shell('<h2>'+(paired?'투표할 선택지를 정해 주세요':'지목할 질문을 정해 주세요')+'</h2>'+
+  shell('<h2>'+(paired?'선택지를 골라요':'질문을 골라요')+'</h2>'+
     '<form id="party-prompt">'+questionMenu.markup(kind,'비밀 투표 시작')+'</form>');
   questionMenu.mount($('#party-prompt'),{kind,load:()=>questionMenu.catalog(kind),apply:(value,manual)=>{
     if(round!==r||r.phase!=='party-prompt')return false;
@@ -1147,6 +1170,7 @@ $('#more').onclick=()=>{if(draft.length<12){draft.push('참가자 '+(draft.lengt
 $('#dismiss').onclick=()=>settings.close();
 settings.addEventListener('close',()=>{if(!game)app.querySelector('[data-action="people"]')?.focus({preventScroll:true})});
 function applyPlayers(next){
+  playedHere.clear();
   if(players.length!==next.length)bombSeconds=bombLimit(next.length);
   seatNames=next;
   players=next;
@@ -1190,7 +1214,7 @@ $('#audio-check').onchange=e=>fx.change('sound',e.target.checked);$('#haptic-che
 function handle(action,value){
   const r=round;
   if(action==='filter'){filter=value;fx.play('tap');renderMenu();app.querySelector('.chip[aria-pressed=true]').focus({preventScroll:true});return}
-  if(action==='random'||action==='open'){const eligible=games.filter(g=>g.min<=players.length);const id=action==='random'?eligible[rand(eligible.length)].id:value;fx.play(id==='croc'?'tooth':'tap');return openLocal(id)}
+  if(action==='random'||action==='open'){const id=action==='random'?drawGame():value;fx.play(id==='croc'?'tooth':'tap');return openLocal(id)}
   if(game?.id==='shapematch'&&action==='shape-go')return shapeGo();
   if(game?.id==='shapematch'&&action==='shape-next')return nextShape();
   if(game?.id==='bomb'){
@@ -1252,8 +1276,8 @@ function handle(action,value){
     case 'watch-go':return startWatch();
     case 'watch-stop':return stopWatch();
     case 'watch-next':return nextWatch();
-    case 'reveal':r.revealed=true;fx.play('flip');return deal();
-    case 'hide':r.revealed=false;r.pos++;fx.play('deal');return r.pos===players.length?afterDeal():deal();
+    case 'reveal':if(r.phase!=='deal'||r.revealed)return;r.revealed=true;fx.play('flip');return deal();
+    case 'hide':if(r.phase!=='deal'||!r.revealed)return;r.revealed=false;r.pos++;fx.play('deal');return r.pos===players.length?afterDeal():deal();
     case 'start-vote':return startVotes(game.id);
     case 'party-suggest':
       if(r.phase==='party-prompt'){
@@ -1301,9 +1325,16 @@ $('#local-back').addEventListener('click',event=>{
   event.preventDefault();
   handle('menu');
 });
+let handoffUntil=0;
 app.addEventListener('click',e=>{
   const b=e.target.closest('button[data-action]');
-  if(b&&!b.disabled)handle(b.dataset.action,b.dataset.value);
+  if(!b||b.disabled||!app.contains(b))return;
+  const now=performance.now();
+  const action=b.dataset.action;
+  if(e.isTrusted&&e.detail>0&&['reveal','open-vote'].includes(action)&&now<handoffUntil)return;
+  const wasPrivate=round?.revealed;
+  handle(action,b.dataset.value);
+  if(wasPrivate&&!round?.revealed)handoffUntil=now+500;
 });
 document.addEventListener('visibilitychange',()=>{lastStamp=performance.now();if(document.hidden){interruptWatch();privateCover()}
   else if(round?.phase==='bite')fx.startBite();

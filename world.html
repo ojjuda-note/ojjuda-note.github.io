@@ -346,7 +346,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261220-board8" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261220-table9" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -3903,7 +3903,7 @@ function worldArcadeAdultMarkup(){
   return [['matgo','막고','1명'],['photo_ttang','포토땅따먹기','1명'],['drinking','파티게임','2~12명']].map(([id,name,count])=>{
    if(id==='matgo'&&matgoAllowed)return worldMatgoButton();
    if(id==='photo_ttang'&&D.online&&D.user?.id&&window.OjjudaMatgoAccess?.visible(19)===true)return worldPhotoTtangButton();
-   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261213-party3':'/photo-ttang.html?v=20261220-board8'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
+   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261220-table9':'/photo-ttang.html?v=20261220-board8'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
   }).join('');
  }
  return `${worldMatgoButton()}${worldPhotoTtangButton()}<a class="gbtn" data-arcade-adult data-v="drinking" href="/games/drinking/?v=20261213-party3" aria-label="파티게임 · 2~12명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/drinking.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">파티게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">2~12명</small></span></a>`;
