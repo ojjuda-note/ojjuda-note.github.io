@@ -185,3 +185,14 @@ const invited=sandbox.window.OjjudaRunnerGame.create({targetScore:1234,setScore:
 const labels=[];
 invited.draw(new Proxy(context,{get(obj,key){return key==='fillText'?label=>labels.push(label):obj[key];}}));
 assert.ok(labels.includes('친구 1,234점'));
+
+{
+  const run=make();
+  run.onDown(40);
+  run.update(1/60);
+  run.onSwipe('U');
+  assert.equal(run.state.jumps,1,'one gesture consumes only one jump');
+  run.onDown(40);
+  assert.equal(run.state.jumps,2,'a distinct tap still allows a double jump');
+  run.destroy();
+}

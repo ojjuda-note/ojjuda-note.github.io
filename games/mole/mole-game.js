@@ -103,7 +103,7 @@ window.OjjudaMoleRound ??= (() => {
   function create(api, number=3, paint=paintSimple) {
     const board=makeBoard(number), size=Math.sqrt(board.length);
     const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const state={board,score:0,strikes:0,remaining:30,effects:[],hammer:null,phase:1,reduced};
+    const state={board,streak:0,peak:0,score:0,strikes:0,remaining:30,effects:[],hammer:null,phase:1,reduced};
     api.canvas?.parentElement?.querySelectorAll('.mole-burst').forEach(el=>el.remove());
     let spawnIn=.26, finished=false;
     function finish(reason) {
@@ -126,7 +126,7 @@ window.OjjudaMoleRound ??= (() => {
           if (h.hit) {
             h.hit=Math.max(0,h.hit-dt);
             if (!h.hit) h.target=null;
-          } else if (h.age >= h.target.rise+h.target.hold+h.target.fall) h.target=null;
+          } else if (h.age >= h.target.rise+h.target.hold+h.target.fall) {if(!h.target.trap)state.streak=0;h.target=null;}
         }
         state.effects=state.effects.filter(e=>(e.t+=dt)<.6);
         if (state.hammer) state.hammer.t+=dt;
@@ -157,6 +157,8 @@ window.OjjudaMoleRound ??= (() => {
           const target=h.target;
           h.struckAt=visible; h.hit=.18;
           state.score=Math.max(0,state.score+target.points);
+          state.streak=target.trap?0:state.streak+1;
+          state.peak=Math.max(state.peak,state.streak);
           if (target.trap) state.strikes++;
           state.effects.push({x:h.x,y:h.y-29*h.scale,v:target.points,t:0});
           api.setScore(state.score);
@@ -173,6 +175,7 @@ window.OjjudaMoleRound ??= (() => {
           else api.sound?.hit?.();
           return;
         }
+        state.streak=0;
       },
       destroy(){finished=true;state.effects=[];state.hammer=null;}
     };
@@ -277,9 +280,13 @@ window.OjjudaMoleRound ??= (() => {
     text(c,score+'점',284,36,21,'#ffdf87');
     pill(c,24,66,312,6,'#1c302989');
     if(state.remaining>0)pill(c,24,66,Math.max(.5,312*state.remaining/30),6,'#ffdf87');
+    if(state.streak>=2){
+      pill(c,119,80,122,26,'#142f2d');
+      text(c,state.streak+' 연속 성공',180,93,14,'#ffdf87');
+    }
     const warning=state.strikes>0;
     pill(c,43,488,274,33,warning?'#822e27f2':'#183831ee');
-    text(c,warning?(state.strikes===2?'함정 2/2 · 게임오버':'함정 1/2 · 한 번 더 누르면 끝!'):'함정 0/2 · 두 번째면 게임오버',180,505,15,'#fff7df');
+    text(c,warning?(state.strikes===2?'함정 2/2 · 게임오버':'함정 1/2 · 한 번 더 누르면 끝!'):state.peak>1?'최고 '+state.peak+'연속 · 함정 0/2':'함정 0/2 · 두 번째면 게임오버',180,505,15,'#fff7df');
   }
   function paint(c,state,preview=false){
     const reduced=preview || state.reduced;

@@ -812,6 +812,7 @@
     let time = 0, distance = 0, speed = 455, offset = 0, vy = 0;
     let peakSpeed = 455, chapter = 1, nextVortexAt = SPEED_GATE;
     let vortexRemaining = 0, vortexTarget = 2;
+    let bufferedJump = 0, tapDirection = null, tapAt = -1;
     let jumps = 0, slide = 0, dropFromY = null;
     let hearts = 3, invulnerable = 0, shielded = false;
     let hazardIn = 1.2, pearlIn = .55, shieldIn = 15, platformIn = 8.8;
@@ -872,12 +873,18 @@
       }
     }
     function jump() {
-      if (paused || ended || vortexRemaining > 0 || jumps >= 2) return;
+      if (paused || ended || vortexRemaining > 0) return;
+      if (jumps >= 2) {
+        if(vy>0&&offset<0)bufferedJump=.105;
+        return;
+      }
+      bufferedJump=0;
       ensureAudio(); slide = 0; dropFromY = null;
       vy = jumps === 0 ? -840 : -775; jumps++;
       particle(HERO_X, GROUND + offset - 5, 'foam', 12); sound('jump');
     }
     function crouch() {
+      bufferedJump=0;
       if (paused || ended || vortexRemaining > 0) return;
       ensureAudio();
       if (offset < -6 && vy < 820) {
@@ -892,7 +899,7 @@
     }
     function togglePause() {
       if (ended) return;
-      paused = !paused;
+      paused = !paused;bufferedJump=0;tapDirection=null;
       window.OjjudaArcadeMusic?.setPlaying(musicOn && !paused,'runner');
       const button = document.querySelector('#gov [data-g="key:p"]');
       if (button) { button.textContent = paused ? '▶ 계속' : 'Ⅱ 일시정지'; button.setAttribute('aria-pressed', String(paused)); }
@@ -1037,6 +1044,7 @@
         dt = Math.max(0, Math.min(.05, Number(dt) || 0));
         if (!dt) return;
         time += dt;
+        bufferedJump=Math.max(0,bufferedJump-dt);
         fever = Math.max(0, fever - dt);
         // No speed ceiling: every additional 300px/s past 1300 raises difficulty.
         speed = 455 + time * 11.2 + (fever > 0 ? 135 : 0);
@@ -1133,6 +1141,7 @@
         for (const p of effects) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; p.life -= dt; }
         effects = effects.filter(p => p.life > 0);
         dustIn -= dt;
+        if(bufferedJump>0&&jumps===0&&vy===0)jump();
         if (vy === 0 && !slide && !reduced && dustIn <= 0) {
           dustIn = .095; particle(HERO_X - 34, GROUND + offset - 2, 'foam', 2);
         }
@@ -1212,6 +1221,10 @@
         if (flash > 0) { c.fillStyle = `rgba(255,190,187,${Math.min(.33, flash)})`; c.fillRect(0, 0, W, view.h); }
         hud(c, { targetLabel, targetScore, retained:targetLabel ? retainedScore() : 0, hearts, pearls, combo, stage, shielded, fever,
           chapter, difficulty: difficulty(), speed }, view, score());
+        if(jumps>0&&!slide&&!ended){
+          const y=Math.max(98,GROUND+offset-110);
+          for(let i=0;i<2;i++)rounded(c,HERO_X-20+i*22,y,18,6,3,i<2-jumps?'#fff69c':'#113955');
+        }
         if (sharkIn < .85 && sharkIn > 0) {
           rounded(c, 754, 120, 180, 35, 16, '#17395ed9');
           c.textAlign = 'center'; c.font = `bold 18px ${FONT}`;
@@ -1230,8 +1243,15 @@
         c.restore();
       },
       // World translates pointer coordinates to its common 0–360 range.
-      onDown(x) { if (x >= 180) crouch(); else jump(); },
+      onDown(x) {
+        tapDirection=x>=180?'D':'U';tapAt=time;
+        if (x >= 180) crouch(); else jump();
+      },
       onSwipe(direction) {
+        // A single upward swipe beginning on the left must not use both jumps.
+        const same=direction===tapDirection&&time-tapAt<.42;
+        tapDirection=null;
+        if(same)return;
         if (direction === 'D') {
           crouch();
         } else if (direction === 'U') jump();
