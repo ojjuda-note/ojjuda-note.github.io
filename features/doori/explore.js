@@ -180,8 +180,17 @@
     }
     addGallery(body,p);
     const actions=el('div',null,'actions');
+    if(document.documentElement.classList.contains('agit-map-panel')&&window.frameElement?.id==='world-together-tab'&&parent.OjjudaAgitParty){
+      const plan=el('button','그룹 약속 잡기','outing-plan');
+      plan.type='button';
+      plan.onclick=()=>parent.OjjudaAgitParty.plan(window.frameElement,p.driveName||p.name,p.address||p.venue||p.name,$('when').value);
+      actions.append(plan);
+    }
     if(map&&mapped){
-      const focus=el('button','지도에서 보기');focus.onclick=onMap;actions.append(focus);
+      const focus=el('button','지도에서 보기');focus.onclick=()=>{
+        document.querySelector('.space-map button:first-child')?.click();
+        onMap();
+      };actions.append(focus);
     }
     const destination=mapped&&mapLinks.routeUrl([p]);
     if(destination)link(actions,'길찾기',destination);

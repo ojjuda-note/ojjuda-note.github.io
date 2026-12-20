@@ -195,13 +195,15 @@ test('Agit admits only one automatic acquisition prompt per tab, independent of 
   }
 });
 
-test('Agit keeps the cache revision paired in both source and generated Android entry',()=>{
+test('Agit source and generated Android entry keep tester registration in Settings, off the party screen',()=>{
   const world=readFileSync(join(__dirname,'../world.html'),'utf8');
   const build=readFileSync(join(__dirname,'../scripts/build-short-links.mjs'),'utf8');
   const welcome=world.match(/\/features\/home\/agit-welcome\.js\?v=([^"']+)/)?.[1];
   const tester=world.match(/\/features\/home\/tester-popup\.js\?v=([^"']+)/)?.[1];
   assert.ok(welcome, 'welcome has a cache revision');
-  assert.equal(tester,welcome);
+  assert.equal(tester,undefined,'do not load the automatic tester modal on Agit');
+  assert.match(world,/<ojjuda-service-banners current="agit">/);
+  assert.match(world,/\/features\/home\/party-home\.js\?v=[\w-]+/);
   assert.match(build,/const world = path\.join\(directory, 'world\.html'\)/);
   assert.match(build,/const entry = path\.join\(directory, 'agit', 'app\.html'\)/);
   assert.match(build,/writeFileSync\(entry, html\.replace\('<head>'/);

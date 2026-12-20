@@ -1,0 +1,160 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const root = path.resolve(__dirname,'../..');
+const read = file=>fs.readFileSync(path.join(root,file),'utf8');
+const screen = async (browser,guest=false,params='')=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message,e.stack?.split('\n')[1])});
+  page.setDefaultTimeout(5000);
+  await page.route('**/*',route=>{
+    const url = new URL(route.request().url());
+    if(url.origin!=='https://agit.test') return route.abort();
+    if(url.pathname==='/world.html') {
+      let html=read('world.html').replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src)=>
+        /app\/world\/world-(?:navigation|themes|group-tab|together-tab)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/(?:arcade-rooms|library)\.js|features\/home\/(?:agit-hub|party-rooms|party-home|party-spaces|stack-week)\.js/.test(src)?tag:'');
+      const boot=html.indexOf('j1(()=>H());gm(');
+      assert.ok(boot>0);
+      html=html.slice(0,boot)+`
+        window.calls=[];window.saves=0;window.matchRooms=[{kind:'yut',title:'같이 한 판',host_name:'테스트',room_no:3210,players:1,capacity:4,native:true,status:'waiting'}];
+        S={rpc:async(name,args)=>{
+          calls.push([name,args?.p_action]);
+          if(name==='agit_stack_week')return {data:{week:'2026-12-14',players:2,best:4,top:9,place:2}};
+          return {data:{ok:true,rooms:name==='arcade_room_service'?matchRooms:[]}};
+        },from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),update:()=>({eq:async()=>{saves++;return {error:null}}})})};
+        $.coins=127;
+        D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
+        if(D.user)X1(D.user.id,$);
+        window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab})};
+        gm();sr.tab({tab:'hub'});
+      `+html.slice(html.indexOf('</script>',boot));
+      return route.fulfill({contentType:'text/html',body:html});
+    }
+    const file=path.join(root,url.pathname);
+    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
+    return route.fulfill({path:file});
+  });
+  await page.goto('https://agit.test/world.html?tab=hub'+params);
+  await page.locator('[data-party-home]').waitFor();
+  await page.locator('.party-scene').evaluate(img=>img.decode());
+  return {page,errors};
+};
+  const {test,before,after}=require('node:test');
+  let browser;
+  before(async()=>{browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});});
+  after(async()=>{await browser?.close()});
+  async function open(t,...args) {
+    const {page,errors}=await screen(browser,...args);
+    t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
+    return page;
+  }
+  test('Main actions fit above navigation and retain 5 destinations',async t=>{
+    const page=await open(t);
+    for(const [width,height] of [[320,568],[360,740],[375,700],[390,844],[412,815],[430,932],[520,740],[768,1024],[900,740],[1280,720],[1280,800],[1440,900]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const layout=await page.evaluate(()=>{
+        const nav=document.querySelector(innerWidth<900?'.bottomnav':'.sidenav');
+        const rect=el=>el.getBoundingClientRect();
+        return {
+          scroll:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight,
+          bottom:rect(document.querySelector('.party-tools')).bottom,
+          limit:innerWidth<900?rect(nav).top:innerHeight, count:nav.querySelectorAll('[data-tab]').length,
+          controls:[...document.querySelectorAll('.party-start button,.party-game,.party-tools>*')].every(el=>rect(el).height>=44&&el.scrollWidth<=el.clientWidth+1)
+        };
+      });
+      assert.ok(layout.controls && layout.count===5 && layout.scroll===width && layout.bottom<=layout.limit && layout.height<=height+1,`${width} x ${height} ${JSON.stringify(layout)}`);
+    }
+  });
+  test('Member is stamped once, recent selections prefill the game and never auto-submit',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>{
+      inspectParty.draw();inspectParty.hub();
+      window.OjjudaTankGame={open:()=>window.openedTank=true};
+      document.querySelector('.party-games [data-v=tank]').click();
+      if(!window.openedTank) throw Error('Tank did not start');
+      inspectParty.hub();
+    });
+    assert.deepEqual(await page.evaluate(()=>[inspectParty.today().length,saves]),[1,1]);
+    assert.equal(await page.locator('.party-game').first().getAttribute('data-v'),'tank');
+    await page.locator('.party-primary').click();
+    assert.equal(await page.locator('#arcade-room-form select[name=kind]').inputValue(),'tank');
+    assert.equal(await page.locator('#arcade-room-form select[name=kind]').evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator('#arcade-room-form [name=title]').inputValue(),'탱크게임 같이 한 판 해요');
+    assert.equal(await page.evaluate(()=>calls.some(([,action])=>action==='create')),false);
+  });
+  test('Opening and closing auxiliary panels returns to the lobby, including browser Back',async t=>{
+    const page=await open(t);
+    await page.locator('[data-party-panel=party-today]').click();
+    await page.locator('#agit-missions[open]').waitFor();
+    assert.equal(await page.locator('#agit-missions .agit-quest-card').count(),5);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-party-panel=party-more]').click();
+    await page.locator('[data-party-week]').click();
+    await page.locator('#agit-competition[open]').waitFor();
+    await page.locator('#party-today [data-party-close]').click();
+    await page.locator('[data-party-browse]').click();
+    await page.locator('#party-room-panel[open] [data-room="3210"]').first().waitFor();
+    await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===true);
+    await page.goBack();
+    await page.locator('#party-room-panel').waitFor({state:'hidden'});
+    await page.locator('.party-primary').waitFor();
+  });
+  test('An explicit invitation takes priority over other login prompts and never joins by itself',async t=>{
+    const page=await open(t,false,'&partyRoom=3210');
+    await page.locator('#party-room-panel[open] [data-room="3210"]').first().waitFor();
+    assert.equal(await page.locator('[data-room-search]').inputValue(),'#3210');
+    assert.equal(await page.evaluate(()=>calls.some(([,a])=>a==='join')),false);
+    assert.equal(new URL(page.url()).searchParams.has('partyRoom'),false);
+  });
+  test('Guest quick play, no visit write, no stale private actions, membership only on demand',async t=>{
+    const page=await open(t,true,'&play_store=1');
+    assert.equal(await page.locator('.party-game').count(),4);
+    assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
+    assert.match(await page.locator('.party-primary').getAttribute('href'),/auth=login/);
+    await page.locator('[data-party-browse]').click();
+    await page.locator('.party-room-login').waitFor();
+    assert.equal(await page.evaluate(()=>saves),0);
+    assert.equal(await page.locator('[data-v=drinking],[data-v=matgo]').count(),0);
+  });
+
+  test('Arcade search and room switching keep the original game and room actions',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>inspectParty.tab('arcade'));
+    const input=page.locator('.space-tools input');
+    await input.fill('탑쌓기');
+    const games=page.locator('.space-arcade .gbtn:visible');
+    assert.equal(await games.count(),1);
+    assert.match(await games.innerText(),/탑 쌓기/);
+    await page.locator('.space-nav button').nth(1).click();
+    await page.locator('.space-arcade [data-room="3210"]').first().waitFor();
+    assert.equal(await games.count(),0);
+    await page.locator('.space-nav button').first().click();
+    assert.equal(await games.count(),1);
+    await input.fill('');
+    assert.ok(await games.count()>10);
+    await page.locator('.space-tools button').click();
+    await page.locator('.space-arcade .space-empty').waitFor();
+    await page.locator('.space-tools button').click();
+    for(const width of [320,390,768,1280]){
+      await page.setViewportSize({width,height:720});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+  });
+  test('Settings search reveals nested items without changing preferences',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>inspectParty.tab('my'));
+    const field=page.locator('.space-account .space-search');
+    const profile=page.locator('.my-profile-account');
+    assert.equal(await profile.isVisible(),false);
+    await field.fill('닉네임');
+    assert.equal(await profile.isVisible(),true);
+    await field.fill('해당없음');
+    await page.locator('.space-account .space-empty').waitFor();
+    await field.fill('');
+    assert.equal(await profile.isVisible(),false);
+    await page.locator('.ojjuda-settings-heading button').filter({hasText:'내 계정'}).click();
+    assert.equal(await profile.isVisible(),true);
+  });

@@ -98,16 +98,15 @@ for (const store of [false,true]) test('group switches in the same document by s
     const firstLoad=await groupRequests();
     for(const dark of [true,false]){
       await page.emulateMedia({colorScheme:dark?'dark':'light'});
-      // The board keeps the group's own warm palette in every Agit theme, so the
-      // directory and the room look the same here as they do on their own.
+      // Embedded groups use the party palette in both OS modes.
       await page.waitForFunction(isDark=>{
         const html=document.documentElement,host=document.querySelector('#world-group-tab'),main=host.shadowRoot.querySelector('main');
         const card=main.querySelector('.group-card'),token=(el,k)=>getComputedStyle(el).getPropertyValue(k).trim();
-        const probe=document.createElement('span');probe.style.color='var(--room-accent)';card.append(probe);
+        const probe=document.createElement('span');probe.style.color='var(--accent)';card.append(probe);
         const roomAccent=getComputedStyle(probe).color;probe.remove();
         return getComputedStyle(card.querySelector('.group-card-footer .primary')).backgroundColor===roomAccent &&
-          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#38574b' && token(main,'--paper')==='#fffef9' &&
-          getComputedStyle(host).backgroundColor==='rgb(245, 246, 240)';
+          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#ffd338' && token(main,'--paper')==='#181f34' &&
+          getComputedStyle(host).backgroundColor==='rgb(14, 18, 32)';
       },dark);
     }
     await card.waitFor();
@@ -299,6 +298,11 @@ for (const store of [false,true]) test('group switches in the same document by s
         const map=page.frameLocator('#world-together-tab');
         await map.locator('#kinds [data-kind=date]').click();
         await map.locator('#q').fill('서울');
+        await map.locator('.space-map button').last().click();
+        assert.equal(await map.locator('.canvas').isVisible(),false);
+        await map.locator('.space-map button').first().click();
+        assert.equal(await map.locator('.canvas').isVisible(),true);
+        assert.equal(await map.locator('#q').inputValue(),'서울');
         assert.equal(await map.locator('#kinds [aria-pressed=true]').textContent(),'데이트');
         assert.equal(await map.locator('header').isVisible(),false);
         assert.deepEqual(await chrome(),hubChrome);
