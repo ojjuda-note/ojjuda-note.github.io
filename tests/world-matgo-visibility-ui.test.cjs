@@ -18,7 +18,8 @@ S={auth:{getUser:async()=>({data:{user:D.online?D.user:null}}),
   if(name==='get_my_member_identity')return window.identityError?{error:{message:'offline'}}:{data:window.memberRecord};
   if(window.saveError)return {error:{message:'offline'}};
   if(name==='complete_my_member_identity'){
-   const info=window.OjjudaIdentity.parseBirth(params.p_birth_six,params.p_gender_code,undefined,false);
+   const birth=params.p_birth_six, gender=params.p_gender_code;
+   const info={birthDate:birth,gender,age:Number(window.OjjudaIdentity.todayKorea().slice(0,4))-Number(birth.slice(0,4))};
    window.memberRecord={birth_date:info.birthDate,gender:info.gender,age:info.age,adult_eligible:info.age>=19,locked:true,phone_number:params.p_phone};
   }else if(name==='update_my_phone_number')window.memberRecord.phone_number=params.p_phone;
   return {data:window.memberRecord};
@@ -68,7 +69,9 @@ g.tab='my';H();
     assert.equal(await button.count(), 1);
     assert.equal(await page.locator('#pmsg,#plog').count(),0,'age-gate refresh does not restore public chat');
     assert.equal(await page.evaluate(() => matgoTest.rankings().matgo.name), '막고', 'ranking includes newly eligible game');
-    await button.click();
+    await page.evaluate(()=>matgoTest.actions['enter-place']({id:'arcade'}));
+    // This fixture strips external layout CSS; check the real delegated handler instead of hit-testing.
+    await button.evaluate(el=>el.click());
     await page.locator('#matgo-overlay iframe').waitFor();
     await page.getByRole('button', { name: '막고 닫기', exact: true }).click();
 
@@ -125,6 +128,6 @@ g.tab='my';H();
     assert.equal(await page.evaluate(() => OjjudaMatgoAccess.visible()), false);
     assert.equal(await button.count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS: both identity forms restore Matgo immediately; game opens, room-only Arcade survives, re-entry recovers, minors and failed saves remain blocked.');
+    console.log('PASS: explicit identity registration restores Matgo immediately; game opens, room-only Arcade survives, re-entry recovers, minors and failed saves remain blocked.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

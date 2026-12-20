@@ -38,7 +38,7 @@ g.tab='my';H();
   assert.equal(await page.locator('#wm-email').inputValue(),'member@example.invalid');
   assert.equal(await page.locator('#wm-birth-date').getAttribute('readonly'),'');
   await page.locator('#wm-phone').fill('123');await save();
-  assert.equal(await page.evaluate(()=>memberCalls.length),1,'invalid number never sent');
+  assert.equal(await page.evaluate(()=>memberCalls.filter(c=>['update_my_phone_number','complete_my_member_identity'].includes(c.name)).length),0,'invalid number never sent');
   await page.locator('#wm-phone').fill('010-9876-5432');
   await page.evaluate(()=>window.memberError='phone_already_registered');await save();
   assert.match(await page.locator('#wm-message').textContent(),/이미 가입/);
