@@ -18,7 +18,7 @@ val prepareSeasonalResources by tasks.registering(Exec::class) {
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
-// All apps share the launcher. The administrator APK has its own version line.
+// Sleep uses a standalone native launcher. Keep the seasonal shell in the existing variants.
 val originalApps = listOf("agit", "park", "pajang")
 val newerApps = listOf("lifetime", "star")
 val appFlavors = originalApps + newerApps + "admin" + "sleep"
@@ -60,7 +60,9 @@ android {
             getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))
             getByName(app).res.srcDir(layout.buildDirectory.dir("generated/seasonal/$app/res"))
         }
-        getByName("main").java.srcDir("src/seasonalShell/java")
+        (appFlavors - "sleep").forEach { app ->
+            getByName(app).java.srcDir("src/seasonalShell/java")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -93,6 +95,8 @@ dependencies {
     add("sleepImplementation", "androidx.media3:media3-ui:1.7.1")
     implementation(project(":core"))
     add("agitImplementation", "com.google.android.gms:play-services-location:21.4.0")
-    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
+    (appFlavors - "sleep").forEach { app ->
+        add("${app}Implementation", "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
+    }
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

@@ -14,11 +14,22 @@ final class Synth {
     private final Random random;
     private final double[] slow = new double[2], mid = new double[2], fast = new double[2];
     private final double[] low = new double[2];
+    private final double[] tail = new double[2], phase = new double[2], step = new double[2];
+    private final double falloff;
     private volatile boolean closed;
 
     Synth(Theme theme, float volume) {
         this.theme = theme;
         random = new Random(theme.seed);
+        double duration;
+        switch (theme.texture) {
+            case "drops": duration=.024; break;
+            case "crackle": duration=.012; break;
+            case "surf": duration=.8; break;
+            case "gust": duration=1.4; break;
+            default: duration=.05;
+        }
+        falloff = Math.exp(-1/(RATE*duration));
         int minimum = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_STEREO,
                 AudioFormat.ENCODING_PCM_FLOAT);
         output = new AudioTrack.Builder()
@@ -33,8 +44,9 @@ final class Synth {
         new Thread(this::render, "sleep-pcm").start();
     }
 
-    void volume(float value) { if (!closed) output.setVolume(value); }
-    void close() {
+    synchronized void volume(float value) { if (!closed) output.setVolume(value); }
+    synchronized void close() {
+        if (closed) return;
         closed = true;
         output.pause();
         output.flush();
@@ -45,7 +57,18 @@ final class Synth {
         slow[ch] = .99886*slow[ch]+.0555*w;
         mid[ch] = .963*mid[ch]+.296*w;
         fast[ch] = .57*fast[ch]+1.05*w;
-        return brown ? slow[ch]*.24 : (slow[ch]+mid[ch]+fast[ch]+w*.18)*.11;
+        double bed = brown ? slow[ch]*.24 : (slow[ch]+mid[ch]+fast[ch]+w*.18)*.11;
+        if (random.nextDouble()<theme.eventsPerSec/RATE) {
+            phase[ch]=0;
+            int pitch = theme.texture.equals("drops") ? 5 : 2;
+            step[ch]=2*Math.PI*pitch*theme.root*(.7+random.nextDouble()*.6)/RATE;
+            tail[ch]=.12*random.nextDouble();
+        }
+        phase[ch]+=step[ch];
+        tail[ch]*=falloff;
+        if (theme.texture.equals("surf") || theme.texture.equals("gust"))
+            return bed*(.65+tail[ch]*4);
+        return bed+tail[ch]*(theme.texture.equals("crackle") ? w : Math.sin(phase[ch]));
     }
 
     private void render() {
@@ -75,7 +98,7 @@ final class Synth {
                 if (output.write(samples,0,samples.length,AudioTrack.WRITE_BLOCKING)<0) break;
             }
         } finally {
-            output.release();
+            synchronized (this) { closed = true; output.release(); }
         }
     }
 }

@@ -1,6 +1,6 @@
-import {Session,tonight} from './core.mjs?v=1'
-import {scene} from './scene.mjs?v=1'
-import {sound} from './audio.mjs?v=1'
+import {Session,tonight} from './core.mjs?v=2'
+import {scene} from './scene.mjs?v=2'
+import {sound} from './audio.mjs?v=2'
 const $=s=>document.querySelector(s)
 const night=$('#night'), hint=$('span'), main=$('main'), video=$('video')
 const clock=()=>performance.now()/1000
@@ -42,7 +42,7 @@ function stop(ended=false){
   }
   s.urls.forEach(u=>URL.revokeObjectURL(u))
   s.lock?.release().catch(()=>{})
-  night.querySelector('canvas').style.opacity=0
+  s.canvas.style.opacity=video.style.opacity=0
   hint.hidden=!ended
   hint.textContent=ended?'화면을 꺼 주세요':'한 번 더 누르면 종료'
   if(!ended){
@@ -54,27 +54,30 @@ function stop(ended=false){
 async function media(s,el,url){
   if(!url)return
   try{
-    const cache=await caches.open('sleep-media-1').catch(()=>null)
+    const cache=await window.caches?.open('sleep-media-1').catch(()=>null)
     const hit=await cache?.match(url)
     if(active!==s)return
-    el.crossOrigin='anonymous'
-    el.src=hit?URL.createObjectURL(await hit.blob()):url
-    if(hit)s.urls.push(el.src)
+    const blob=hit?await hit.blob():null
     if(active!==s)return
+    el.crossOrigin='anonymous'
+    el.src=blob?URL.createObjectURL(blob):url
+    if(blob)s.urls.push(el.src)
     if(el===s.audio){
       el.loop=s.theme.kind==='loop'
       s.ctx.createMediaElementSource(el).connect(s.master)
-      el.onplaying=()=>s.source.disconnect()
-      el.onerror=el.onended=()=>{if(active===s)s.source.connect(s.master)}
+      el.onplaying=()=>s.fallback.gain.value=0
+      el.onerror=el.onended=()=>{if(active===s)s.fallback.gain.value=1}
     }
     await el.play()
-    if(!hit)await cache?.add(url)
+    if(!hit && active===s)await cache?.add(url)
   }catch{/* Keep the procedural scene and audio on network failure. */}
 }
 function tick(s){
   if(s!==active)return
   if(s.tick(clock()))return stop(true)
-  s.canvas.style.opacity=video.style.opacity=.16*s.level
+  const opacity=.16*s.level
+  s.canvas.style.opacity=video.readyState>=2?0:opacity
+  video.style.opacity=opacity
 }
 function play(theme){
   if(active)return
@@ -115,7 +118,8 @@ document.onvisibilitychange=()=>{
   if(active)tick(active)
   if(active&&!document.hidden)wake(active)
 }
-const items=await fetch('catalog.json?v=1').then(r=>r.json())
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=2').catch(()=>{})
+const items=await fetch('catalog.json?v=2').then(r=>r.json())
 cards($('#picks'),tonight(items),true)
 for(const category of new Set(items.map(item=>item.category))){
   const tab=document.createElement('button')

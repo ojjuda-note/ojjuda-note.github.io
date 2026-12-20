@@ -6,6 +6,8 @@ import org.json.*;
 public final class Theme {
     public final String id, title, category, motion, color, voice, audio, video;
     public final int seed, root, cutoff, pulse;
+    public final String texture;
+    public final double eventsPerSec;
     public final boolean narration;
 
     private Theme(JSONObject item) throws JSONException {
@@ -22,6 +24,8 @@ public final class Theme {
         root = sound.getInt("root");
         cutoff = sound.getInt("lowpassHz");
         pulse = sound.getInt("pulse");
+        texture = sound.optString("texture", "");
+        eventsPerSec = sound.optDouble("eventsPerSec", 0);
         JSONObject media = item.getJSONObject("media");
         audio = media.optString("audio", "");
         video = media.optString("video", "");
