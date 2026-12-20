@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2026-12-20",
+  "lastReviewDate": "2026-12-21",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -29649,6 +29649,285 @@
       "photoReview": "실제 장소 사진의 재이용 권리 확인이 끝나지 않아 신규 사진을 복사하지 않음. 공식 안내 링크 보존.",
       "remaining": "공식 주소나 현재 운영을 충분히 확인하지 못한 hold 후보는 이후 재점검. 기간 한정 행사는 축제 목록에서 관리.",
       "localValidation": "카탈로그 원본과 중복 제외 재생성, 공개 데이터 검증."
+    },
+    {
+      "id": "user-candidates-20261220-partial-20261221",
+      "date": "2026-12-21",
+      "kind": "user-candidate-review",
+      "scope": "12/20 첨부 후보 121곳 중 세종 우선 일부 및 기존 우선 재점검, 신규 발굴 연기향토박물관",
+      "sourceDocument": "daejeon-date-list(8).md / file_00000000304c81fd9302ac6b780e4a7d / 828–970행",
+      "sourceCommit": "8faa4412fab9603884b667a13811ded6c254f8a2",
+      "addedPlaceIds": [
+        "date-sejong-bandabi-ice-rink",
+        "date-sejong-choi-drive-in",
+        "date-sejong-zoorarium",
+        "date-sejong-yeongi-folk-museum"
+      ],
+      "updatedPlaceIds": [
+        "official:sejong-geumgang-arboretum-outdoor",
+        "date-songeun-cheongdam"
+      ],
+      "excludedPlaceIds": [],
+      "counts": {
+        "new": 4,
+        "updated": 2,
+        "coordinateCorrected": 1,
+        "photoPlaces": 1,
+        "photos": 1,
+        "excluded": 0
+      },
+      "findings": [
+        {
+          "name": "세종시 반다비 빙상장",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "new",
+          "result": "공식 주소와 상시 체험 확인. 미확인 좌표·사진 권리·이용조건은 보류.",
+          "placeIds": [
+            "date-sejong-bandabi-ice-rink"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www2.sejong.go.kr/sports/bandabi/center",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www2.sejong.go.kr/sports/bandabi/freeskatinginfo",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www2.sejong.go.kr/sports/bandabi/map",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "초이자동차극장",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "new",
+          "result": "공식 주소와 상시 체험 확인. 미확인 좌표·사진 권리·이용조건은 보류.",
+          "placeIds": [
+            "date-sejong-choi-drive-in"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://choicinema.kr/",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://choicinema.co.kr/shopinfo/map.html",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://choicinema.kr/shopinfo/faq.html",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "쥬라리움 세종점",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "new",
+          "result": "공식 주소와 상시 체험 확인. 미확인 좌표·사진 권리·이용조건은 보류.",
+          "placeIds": [
+            "date-sejong-zoorarium"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://zoorarium.mega-mkt.com/sejong",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://zoorarium.com/branches/sejong",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "연기향토박물관",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "new",
+          "result": "공식 주소와 상시 체험 확인. 미확인 좌표·사진 권리·이용조건은 보류.",
+          "placeIds": [
+            "date-sejong-yeongi-folk-museum"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80475",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b2840a97-5a67-49fa-b839-70b1b15e35c0",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "금강수목원 야외 산책로",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "update",
+          "result": "공식 시설 대표 좌표 보정, 공공누리 1유형 가을 자료사진 1장 원본·미리보기 HTTP 200, 원본 육안 확인. 일부 야외만 개방, 재개 추정하지 않음.",
+          "placeIds": [
+            "official:sejong-geumgang-arboretum-outdoor"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80667",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.sjcf.or.kr/archv/www/view.do?archvSn=2506230021&key=2506240001",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "송은",
+          "region": "서울",
+          "reviewedAt": "2026-12-21",
+          "decision": "update",
+          "result": "전시 기간 내 2월 일요일 2일 추가. 기존 출처확인일 및 다른 운영정보 유지.",
+          "placeIds": [
+            "date-songeun-cheongdam"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.gangnam.go.kr/office/gfac/board/gfac_artcube_02/514/view.do?mid=gfac_artcube_02",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "이응다리 남측광장",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "keep-existing",
+          "result": "금강보행교 기존 ID와 연결되는 남측 공간. 별도 신규 등록하지 않음.",
+          "placeIds": [
+            "kto:walk-c95db770-ff20-4a0c-bf2b-c45bc2a6335d"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=3617",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4981",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "푸른뜰근린공원",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "hold",
+          "result": "공식 주소와 외부 좌표의 지점 불일치, null 유지.",
+          "placeIds": [],
+          "sourceChecks": []
+        },
+        {
+          "name": "한글사랑 세종책문화센터",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "hold",
+          "result": "공식 안내 대상 세종시민, 일반 방문 조건 미확인.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4310",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세종스파찜질방",
+          "region": "세종",
+          "reviewedAt": "2026-12-21",
+          "decision": "hold",
+          "result": "온천협회 주소만 확인, 현재 운영 미확인.",
+          "placeIds": [],
+          "sourceChecks": [
+            {
+              "url": "https://hotspring.or.kr/info/hotspring_pop.php?nmno=1211",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "설악산 케이블카",
+          "region": "강원",
+          "reviewedAt": "2026-12-21",
+          "decision": "hold",
+          "result": "공식 운행 안내 확인중, 당일 재개 미확인. 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-unique-f5433080"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://www.sorakcablecar.co.kr/guide",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "여수 해상케이블카",
+          "region": "전남",
+          "reviewedAt": "2026-12-21",
+          "decision": "hold",
+          "result": "운영자 일반 시간 21:30과 기존 지자체 날짜별 동절기 21:00 구분. 당일 운행 재개 미확인, 기존 상태·확인일 유지.",
+          "placeIds": [
+            "date-unique-1474d159"
+          ],
+          "sourceChecks": [
+            {
+              "url": "https://guide.yeosucablecar.com/ko",
+              "checkedAt": "2026-12-21",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "crossCheck": "최신 main의 데이트·산책·드라이브·맛집 원본 및 restaurants 배열을 포함한 보조 JSON·축제 이름과 주소 검색. 신규 이름/주소 동일 항목 없음. 반다비 타지역 행사 제외.",
+      "rotation": {
+        "nextRegionIndex": 7,
+        "reason": "세종 및 12/20 첨부 부분검토로 순환 유지"
+      },
+      "remaining": "12/20 첨부 121곳의 미처리·보류 후보 계속. 미확인 좌표·사진·운영일은 보완하지 않음.",
+      "localValidation": {
+        "dateValidator": "passed: 1377 visible, 14 excluded, 34 routable drives",
+        "relatedTests": "85 passed, 0 failed (jsdom installed in isolated temp directory)",
+        "sourceLayout": "passed: 162 moves, 17 server functions, 3348 local references",
+        "registrations": "4 new IDs via scripts/outing-registrations.py date",
+        "remainingCoordinateNull": 134
+      }
     }
   ],
   "priorityRechecks": [
