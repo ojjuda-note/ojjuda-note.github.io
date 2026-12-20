@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261220-play12'
+ const revision='20261220-pair13'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -33,7 +33,7 @@
   tank:'1.23.0',
   solitaire:'1.13.0',
   mines:'1.12.0',
-  sacheonseong:'1.25.0',
+  sacheonseong:'1.25.1',
   saetbyeol:'1.16.0',
   yut:'1.27.0',
   tour:'1.11.0',
@@ -67,7 +67,7 @@
   recommendations:[...restaurantRatings,...restaurantComments,...restaurantLocation,'/games/certified-restaurants/recommended-restaurants.css?v=20261106-source-folders1',recommendedRestaurantScript],
   archery:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/forest-archer/world-archery-game.css?v=20261128-wildlife1','/games/forest-archer/world-archery-game.js?v=20261220-play12'],
 
-  sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261220-play12'],
+  sacheonseong:['/games/sacheonseong/world-sacheonseong-game.css?v=20261106-source-folders1','/games/sacheonseong/world-sacheonseong-game.js?v=20261220-pair13'],
   tank:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261220-play12'],
   solitaire:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',solitaireRules,'/games/solitaire/world-solitaire-game.js?v=20261220-play12'],
   mines:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',minesRules,'/games/mines/world-mines-game.js?v=20261220-play12'],
