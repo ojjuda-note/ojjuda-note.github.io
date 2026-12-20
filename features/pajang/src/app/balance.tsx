@@ -278,6 +278,12 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
 
 // A sample answer and a written answer are alternatives. The written draft keeps
 // its original save baseline while the member temporarily selects a sample.
+const saveMessages={
+  unknown:"저장 여부를 확인하지 못했어요. 답변은 이 화면에 남아 있어요.",
+  conflict:"저장된 답변이 바뀌었어요. 작성 중인 답변은 그대로 남아 있어요.",
+  account:"계정을 확인할 수 없어요. 다시 로그인해 주세요.",
+  question:"지금은 저장할 수 없어요. 현재 질문을 확인해 주세요."
+};
 function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
   station:Station;onAnswer:(body:string,previousBody?:string)=>Promise<boolean>;onDeleteAnswer:()=>void;busy:boolean;onShowSide:()=>void;
 }){
@@ -289,14 +295,14 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
   const [picked,setPicked]=useState(savedSample);
   const [writing,setWriting]=useState(!samples.length||Boolean(saved&&!savedSample));
   const [pending,setPending]=useState(false);
-  const [error,setError]=useState("");
+  const [error,setError]=useState<keyof typeof saveMessages|"">("");
   const dirty=useRef(false),saving=useRef(false);
   const draftBase=useRef(saved);
   const customDraft=useRef({body:savedSample?"":saved,base:saved,dirty:false});
   const committed=useRef<"sample"|"write"|null>(null);
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return ()=>{alive.current=false;};},[]);
-  const tooLong=maskedTextLength(value)>limit;
+  const length=maskedTextLength(value),tooLong=length>limit;
   const unchanged=Boolean(saved)&&!dirty.current&&value.trim()===saved;
   useLayoutEffect(()=>{
     if(!dirty.current&&!pending&&(committed.current||!customDraft.current.dirty)){
@@ -337,9 +343,14 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
       const done=await onAnswer(body.trim(),draftBase.current||undefined);
       if(!alive.current)return;
       if(done){dirty.current=false;committed.current=writing?"write":"sample";}
-      else setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
-    }catch{
-      if(alive.current)setError("저장하지 못했어요. 쓴 내용은 그대로예요. 다시 시도해 주세요.");
+      else setError("question");
+    }catch(e){
+      if(!alive.current)return;
+      const code=e instanceof Error&&"code" in e?e.code:null;
+      if(code==="PT412")setError("conflict");
+      else if(code==="42501"||e instanceof Error&&e.message==="account_changed")
+        setError("account");
+      else setError("unknown");
     }finally{
       saving.current=false;
       if(alive.current)setPending(false);
@@ -362,10 +373,12 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
   const writtenField=writing?<div key="written" className="pajang-written">
         <label className="formlabel pajang-screen-reader" htmlFor="today-answer-body">내 답변</label>
         <textarea id="today-answer-body" rows={3} value={value} disabled={pending||busy}
-          aria-invalid={tooLong||undefined}
+          aria-invalid={tooLong||undefined} aria-describedby="today-answer-count"
           onChange={event=>editDraft(event.target.value)}
           placeholder="평소 내 생각이나 행동을 편하게 적어 주세요."/>
-        <div className="counter">{maskedTextLength(value)} / {limit}</div>
+        <div className="counter" id="today-answer-count">
+          {tooLong?<span role="alert">{length-limit}자 줄여 주세요. </span>:null}{length} / {limit}
+        </div>
       </div>:null;
   return <>
     <div className={"pajang-answer-split pj-answer-flow"+(hasWrittenAnswer?" pj-has-written-answer":"")}>
@@ -375,10 +388,11 @@ function QuestionBody({station,onAnswer,onDeleteAnswer,busy,onShowSide}:{
       </div>
       {writtenField}
     </div>
-    {error?<p className="notice" role="alert">{error}</p>:null}
+    {error?<p id="today-answer-error" className="notice" role="alert">{saveMessages[error]}</p>:null}
     <div className="balance-actions">
       {!unchanged||pending?<button type="button" className="primary" disabled={pending||busy||!value.trim()||tooLong||unchanged}
-        onClick={()=>void save(value)}>{pending?"저장 중…":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>:null}
+        aria-describedby={error?"today-answer-error":undefined}
+        onClick={()=>void save(value)}>{pending?"저장 중…":error==="unknown"?"다시 시도":saved?"변경 저장":"답변 저장"}<I n="arrow" s={17}/></button>:null}
       {saved&&<button type="button" className="textbtn" disabled={pending||busy} onClick={onDeleteAnswer}>답변 삭제</button>}
       {saved?<button type="button" className="textbtn" onClick={onShowSide}>모두의 선택 보기<I n="right" s={13}/></button>:null}
     </div>

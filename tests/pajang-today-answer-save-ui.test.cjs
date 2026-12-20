@@ -36,13 +36,17 @@ async function refresh(f){
 }
 
 async function setup(t,options={}){
-  let mutations=0,loseEdit=Boolean(options.loseEdit);
+  let mutations=0,loseEdit=Boolean(options.loseEdit),failCreate=Boolean(options.failCreate);
   const f=await fixture(t,{question:options.question??{id:241,kind:'question',q:['오늘 무엇이 기억에 남았나요?'],answers:[]},
     rpc(name,args,state){
       if(name!=='pajang_member')return undefined;
       const data=args.p_data??{},body=(data.body??'').replaceAll('금칙','❤️❤️');
       // Production contract: creation is insert-on-conflict-do-nothing;
       // editing requires the old body and preserves identical retry safety.
+      if(args.p_action==='answer'&&failCreate){
+        failCreate=false;
+        return {data:null,error:{message:'internal_failure_marker'}};
+      }
       if(args.p_action==='answer'&&!state.me.body){state.me.body=body;mutations++;}
       if(args.p_action==='edit-answer'){
         if(!state.me.body||![data.previousBody,body].includes(state.me.body))
@@ -76,6 +80,35 @@ test('the inline today editor creates once, then really edits the stored answer 
   assert.equal(f.state.me.body,'고쳐 쓴 답변');assert.equal(selectedValue(f),'고쳐 쓴 답변');
 });
 
+test('failed first save keeps the sample and policy, and rapid retry creates just one answer',async t=>{
+  const f=await setup(t,{question:lateCallQuestion,failCreate:true}),sample=await chooseSample(f,1);
+  await submit(f);
+  await wait(()=>button(f)?.textContent.includes('다시 시도'));
+  const notice=f.w.document.getElementById(button(f).getAttribute('aria-describedby'));
+  assert.equal(notice.getAttribute('role'),'alert');
+  assert.match(notice.textContent,/저장 여부/);
+  assert.doesNotMatch(f.w.document.body.textContent,/internal_failure_marker/);
+  assert.equal(selectedValue(f),sample.value);
+  assert.equal(writes(f).length,1);
+  const retry=button(f);retry.click();retry.click();
+  await wait(()=>acknowledged(f,sample.value));
+  assert.equal(f.mutations(),1);assert.equal(writes(f).length,2);
+  for(const {args:{p_data:data}} of writes(f)){
+    assert.equal(data.body,sample.value);assert.equal(data.archive,true);
+    assert.equal(data.publicationPolicy,'year-v1');assert.equal(data.answerLocation,null);
+  }
+  assert.equal(f.w.document.getElementById('today-answer-error'),null);
+});
+
+test('changing a failed draft clears retry feedback without sending or deleting the new text',async t=>{
+  const f=await setup(t,{failCreate:true});input(f.w,'처음 작성한 답변');await submit(f);
+  await wait(()=>button(f)?.textContent.includes('다시 시도'));
+  input(f.w,'다시 작성한 답변');
+  await wait(()=>button(f)?.textContent.includes('답변 저장'));
+  assert.equal(f.w.document.getElementById('today-answer-error'),null);
+  assert.equal(field(f).value,'다시 작성한 답변');assert.equal(writes(f).length,1);
+});
+
 test('a background refresh cannot silently rebase and overwrite a draft made against an older answer',async t=>{
   const f=await setup(t);await create(f,'수정 전 기준 답변');
   input(f.w,'이 화면에서 쓰는 수정 초안');
@@ -86,13 +119,15 @@ test('a background refresh cannot silently rebase and overwrite a draft made aga
   assert.equal(writes(f)[1].args.p_data.previousBody,'수정 전 기준 답변');
   assert.equal(f.state.me.body,'다른 기기에서 먼저 수정');
   assert.equal(f.w.document.querySelector('#today-answer-body').value,'이 화면에서 쓰는 수정 초안');
-  assert.ok(f.w.document.querySelector('.today-page [role="alert"]'));
+  assert.match(f.w.document.querySelector('.today-page [role="alert"]').textContent,/저장된 답변이 바뀌었어요/);
+  assert.doesNotMatch(button(f).textContent,/다시 시도/);
 });
 
 test('a lost edit response retains its CAS baseline and retry adopts the server-masked body without a second write',async t=>{
   const f=await setup(t,{loseEdit:true});await create(f,'원래 답변');
   input(f.w,'금칙 대신 이 문장');await submit(f);
   await wait(()=>f.w.document.querySelector('.today-page [role="alert"]')&&!button(f).disabled);
+  assert.match(button(f).textContent,/다시 시도/);
   assert.equal(f.w.document.querySelector('#today-answer-body').value,'금칙 대신 이 문장');
   await submit(f);await wait(()=>writes(f).length===3&&acknowledged(f,'❤️❤️ 대신 이 문장'));
   assert.deepEqual(writes(f).slice(1).map(row=>[row.args.p_action,row.args.p_data.previousBody]),
@@ -110,6 +145,7 @@ test('the inline editor accepts 220 Unicode characters and preserves an over-lim
   field.dispatchEvent(new f.w.CompositionEvent('compositionstart',{bubbles:true}));
   input(f.w,value+'가');await wait(()=>button(f).disabled);
   assert.equal(field.value,value+'가');assert.equal(writes(f).length,0);
+  assert.match(f.w.document.getElementById(field.getAttribute('aria-describedby')).textContent,/1자 줄여 주세요/);
   field.dispatchEvent(new f.w.CompositionEvent('compositionend',{bubbles:true,data:'가'}));
   input(f.w,value);await submit(f);
   await wait(()=>writes(f).length===1&&acknowledged(f,value));

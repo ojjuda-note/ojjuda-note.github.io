@@ -556,6 +556,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       }else if(action!=="delete-answer"&&action!=="cancel-signal"&&e instanceof Error && "code" in e && e.code==="PT409"){
         dismiss();setToast("질문 시간이 바뀌었어요. 새 질문을 확인해 주세요.");void refresh();
       }else{
+        // The inline editor handles its own errors. Keep RPC messages out of unrelated dialogs.
+        if(!modal&&(action==="answer"||action==="edit-answer")){
+          if(e instanceof Error && "code" in e && e.code==="PT412")await refresh();
+          throw e;
+        }
         setError(e instanceof Error?(e.message==="account_changed"?"계정이 바뀌었어요. 다시 열어 주세요.":e.message):"다시 시도해 주세요.");
         if(e instanceof Error && "code" in e && e.code==="PT412")await refresh();
       }
