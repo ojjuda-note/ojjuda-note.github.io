@@ -18,7 +18,7 @@ function fixture(){
  vm.runInContext(part('function arcadeResultNavigation(', 'function focusBreakoutChoice(')+
   part('function syncFlatDrills()', 'function screwStageResult(')+
   part('function pendingScrewScore(', 'async function _2(')+
-  part('async function _2(', 'function sf(')+part('var worldResultIds=', 'async function S2(')+part('async function S2(', 'function z2(')+
+  part('async function _2(', 'function sf(')+part('var worldResultIds=', 'async function S2(')+part('async function S2(', 'function T2(')+
   part('function El(', 'var Cl=')+part('function M2(', 'function Ja(')+part('function Ja(', 'function D2('),context);
  context.ti=noop;context.nf=noop;
  return {context,calls,timers,messages,storage,setOwner:value=>{owner=value;},setSubmit:value=>{submit=value;},

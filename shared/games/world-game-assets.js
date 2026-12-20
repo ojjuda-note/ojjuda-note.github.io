@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261220-puzzle5'
+ const revision='20261220-touch6'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -34,7 +34,7 @@
   solitaire:'1.12.0',
   mines:'1.10.0',
   sacheonseong:'1.24.0',
-  saetbyeol:'1.14.4',
+  saetbyeol:'1.15.0',
   yut:'1.25.1',
   tour:'1.10.4',
   ttang:'1.11.2',
@@ -45,7 +45,7 @@
   stacker:'2.0.0',
   breakout:'1.14.0',
   spot:'1.19.0',
-  screw:'2.29.4',
+  screw:'2.30.0',
   janggi:'1.21.3',
   chess:'1.9.4',
   billiards:'1.9.4',
@@ -71,7 +71,7 @@
   tank:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/tank/world-tank-game.css?v=20261106-source-folders1','/games/tank/world-tank-game.js?v=20261208-zu2'],
   solitaire:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',solitaireRules,'/games/solitaire/world-solitaire-game.js?v=20261220-puzzle5'],
   mines:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1',minesRules,'/games/mines/world-mines-game.js?v=20261220-puzzle5'],
-  saetbyeol:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/saetbyeol/world-saetbyeol-game.js?v=20261211-member-settings1'],
+  saetbyeol:['/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/saetbyeol/world-saetbyeol-game.js?v=20261220-touch6'],
   tour:[session,'/shared/games/world-tour-game.css?v=20261204-arcade-retirement1','/games/ojjuda-tour/world-tour-game.js?v=20261210-rank-criteria1'],
   spot:['/shared/games/puzzle-record-queue.js?v=20261201-one-am-rankings1','/games/spot-difference/world-spot-game.css?v=20261106-source-folders1','/games/spot-difference/world-spot-game.js?v=20261220-puzzle5'],
   ttang:['/games/ttang/ttang-bridge.js?v=20261204-agit-menu2'],
@@ -80,7 +80,7 @@
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261220-motion2'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261220-motion2'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261220-motion2'],
-  screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261129-guest-trial1'],
+  screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261220-touch6'],
   stacker:[...controls,'/games/stacker/night.js?v=20261220-night1']
  };
  const requests=new Map(),complete=new Set();
