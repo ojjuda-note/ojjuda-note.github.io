@@ -28,6 +28,12 @@ test('independent web journal keeps the original settings, full editor and saved
    old[k]=global[k];global[k]=k==='window'?w:k==='setInterval'?w.setInterval.bind(w):w[k];
  }
  t.after(()=>{Object.assign(global,old)});
+ // Settle the shared dashboard's weather request before tearing down the journal DOM.
+ const weather=[];
+ t.mock.method(global,'fetch',async url=>{
+  weather.push(new URL(url).origin);
+  return {ok:false,status:503};
+ });
  await import('../features/lifetime/health/web-journal.mjs');
  await new Promise(r=>setImmediate(r));
  const doc=w.document,root=doc.getElementById('originalClock').shadowRoot;
@@ -43,7 +49,11 @@ test('independent web journal keeps the original settings, full editor and saved
  const homeCard=doc.querySelector('#app .lifeCard');
  assert(homeCard,'today tab shows the lifetime clock card');
  assert.equal(homeCard.dataset.state,'ready');
- assert.equal(homeCard.querySelector('[data-life="time"]').textContent,get('life-time').textContent);
+ assert.deepEqual(weather,['https://api.open-meteo.com']);
+ assert.match(homeCard.querySelector('[data-life="realPhase"]').textContent,/날씨 확인 불가/);
+ assert.match(homeCard.querySelector('[data-life="realTime"]').textContent,/^\d\d:\d\d:\d\d$/);
+ assert.equal(homeCard.querySelector('[data-life="lifeSub"]').textContent.trim().split(/\s+/).at(-1),get('life-time').textContent);
+ assert.match(homeCard.querySelector('[data-life="clock"]').textContent,/^\d\d:\d\d:\d\d$/);
  homeCard.click();
  assert.equal(doc.getElementById('originalClock').hidden,false);
  assert.equal(doc.getElementById('clockBar').hidden,false);
