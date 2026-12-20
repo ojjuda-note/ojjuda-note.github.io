@@ -29,7 +29,7 @@
     const promise = (async () => {
       if (mode === 'box') {
         const retry = boxAttempts++;
-        return (await import('./screw3d.js?v=20261220-play12' + (retry ? '&retry=' + retry : ''))).screw3d;
+        return (await import('./screw3d.js?v=20261220-pair13' + (retry ? '&retry=' + retry : ''))).screw3d;
       }
       await script('/vendor/matter-0.20.0.min.js', () => !!window.Matter);
       await script('/vendor/poly-decomp-0.3.0.min.js',()=>!!window.decomp);
@@ -38,7 +38,7 @@
       await script('/shared/art/cozy-scenes.js?v=20261118-cozy100-1',()=>!!window.OjjudaCozyArt);
       await script('/games/screw/screw-flat-pictures.js?v=20261129-guest-trial1', () => !!window.OjjudaFlatPictures);
       await script('/games/screw/screw-flat-drills.js?v=20261129-guest-trial1',()=>!!window.OjjudaFlatDrills);
-      await script('/games/screw/screw-flat.js?v=20261220-play12', () => !!window.OjjudaScrewGames?.flat);
+      await script('/games/screw/screw-flat.js?v=20261220-pair13', () => !!window.OjjudaScrewGames?.flat);
       return window.OjjudaScrewGames.flat;
     })().catch(error => { modes.delete(mode); throw error; });
     modes.set(mode, promise);

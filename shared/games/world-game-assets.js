@@ -45,7 +45,7 @@
   stacker:'2.2.0',
   breakout:'1.15.0',
   spot:'1.20.0',
-  screw:'2.31.0',
+  screw:'2.31.1',
   janggi:'1.24.0',
   chess:'1.12.0',
   billiards:'1.11.0',
@@ -80,7 +80,7 @@
   mole:[moleRanking,...controls,'/games/mole/mole-game.css?v=20261108-mole-grids1','/games/mole/mole-game.js?v=20261220-play12'],
   runner:[...controls,'/games/runner/runner-game.css?v=20261110-runner-seahorse-v3-1','/games/runner/runner-game.js?v=20261220-play12'],
   breakout:[...controls,'/games/breakout/breakout-game.css?v=20261106-source-folders1','/games/breakout/breakout-game.js?v=20261220-play12'],
-  screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261220-play12'],
+  screw:[...controls,'/games/screw/screw-games.css?v=20261106-source-folders1','/games/screw/screw-loader.js?v=20261220-pair13'],
   stacker:[...controls,'/games/stacker/night.js?v=20261220-play12']
  };
  const requests=new Map(),complete=new Set();
