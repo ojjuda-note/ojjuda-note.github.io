@@ -346,7 +346,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261220-return7" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261220-board8" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -505,7 +505,7 @@ window.OjjudaMoleRound ??= (() => {
 
 
 
-<script src="/games/matgo/matgo-bridge.js?v=20261205-adult-year1" defer></script>
+<script src="/games/matgo/matgo-bridge.js?v=20261220-board8" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
 <script src="/features/arcade/arcade-rooms.js?v=20261220-spaces2" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
@@ -571,6 +571,21 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
+<style>
+/* Do not interrupt a turn, a login prompt or the arcade game picker. */
+body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #ojjuda-push-banner,body.gaming #ojjuda-push-banner{display:none!important}
+#bd-menu .ge-board-entry{--entry-ink:#192337;--entry-muted:#45516a;--entry-green:#193656}
+#bd-menu .ge-board-entry .seg button{color:#eef4ff!important}
+#bd-menu .ge-board-entry .seg button.on,#bd-menu .ge-board-entry .seg button[aria-pressed=true]{background:#ffda77!important;color:#142033!important}
+#bd-menu .ge-board-entry .ge-primary{color:#122037!important;background:#ffd25b!important}
+#bd-menu .ge-board-entry .ge-kicker,#bd-menu .ge-board-entry .ge-copy{display:none}
+#bd-menu .ge-board-entry .ge-icon{display:none}
+#bd-menu .ge-board-entry .ge-title{margin:2px 0 12px}
+#bd-menu .ge-board-entry .seg{background:#21314b!important;margin-block:5px}
+#bd-menu .ge-board-entry .ge-primary:disabled{opacity:.55}
+#bd-menu .jg-entry-settings{margin:4px 0}
+#bd-menu .jg-ai-note{font-size:12px}
+</style>
 </head>
 <body class="world-redesign">
 <div id="app"><main class="world-boot-screen" role="status" aria-live="polite" aria-busy="true"><div class="world-boot-card"><span class="world-boot-mark" aria-hidden="true">✦</span><strong>오쭈다 아지트</strong><p>잠시만요, 아지트를 준비하고 있어요.</p><span class="world-boot-spinner" aria-hidden="true"></span><a class="world-boot-retry" href="">오래 걸리면 다시 불러오기</a></div></main></div>
@@ -1373,6 +1388,10 @@ function blPinchUp(event){
 }
 function blCancelPinch(event){
  if(!k||event?.type==='lostpointercapture'&&!k.touchPoints?.has(event.pointerId))return;
+ if(event?.type==='visibilitychange'&&!document.hidden)return;
+ if(event?.type==='blur'||event?.type==='visibilitychange'||event?.type==='resize'){
+  blCancelPower();k.panPointer=null;k.aiming=false;k.dragPlace=false;
+ }
  if(k.touchPoints?.size||k.touchGestureBlocked){k.touchPoints?.clear();k.touchGestureBlocked=false;k.touchStart=null;k.pinch=null;k.aiming=false;k.dragPlace=false;k.panPointer=null;}
 }
 function blBindPinch(canvas){
@@ -1849,7 +1868,7 @@ function $2(t,e){let o=E.online.id,r=E;r.online.moveBusy=!0,r.pendingAction=veri
  const e=Xe[t],o=g.bdLevel||'normal',r=g.bdSide||'first';
  return `<div class="game-entry ge-board-entry" data-entry-key="${t}"><button class="ge-close" data-act="close" aria-label="닫기">×</button><div class="ge-icon" aria-hidden="true">${e.emoji}</div><span class="ge-kicker">오쭈다 오락실</span><h3 class="ge-title">${e.name}</h3><p class="ge-copy">한 수씩 천천히, 나만의 승부를 즐겨보세요.</p>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" aria-pressed="false">상대와 하기</button></div>
- ${t==='janggi'?jgChooser():''}
+ ${t==='janggi'?'<details class="ge-more"><summary>상·마 배치 변경</summary>'+jgChooser()+'</details>':''}
  <section data-entry-panel="computer">${t==='janggi'?'<div class="jg-entry-settings"><div class="jg-entry-difficulty">':''}<span class="ge-label">난이도</span><div class="seg bd-seg${t==='janggi'?' jg-level-grid':''}">${(t==='janggi'?[...Rp,...JG_EXTRA_LEVELS]:Rp).map(([l,s])=>`<button class="${o===l?'on':''}" data-act="bd-lv" data-v="${l}" data-k="${t}" aria-pressed="${o===l}">${s}</button>`).join('')}</div>
  ${t==='janggi'?'<p class="note jg-ai-note">AI 수읽기: 프로 약 3초 · 마스터 약 5초 · 그랜드마스터 약 8초. <a href="/games/janggi/ai.html?v=20261128-janggi-levels1" target="_blank" rel="noopener">AI 정보</a></p></div>':''}
  ${t==='janggi'?`<div class="ge-janggi-colors" role="group" aria-label="내 장기 진영 색상"><span class="ge-label">내 말 색상</span><div class="seg bd-seg jg-color-choices">${[['first','파랑 · 초','blue'],['second','빨강 · 한','red']].map(([side,label,color])=>`<button type="button" class="${r===side?'on':''}" data-act="bd-side" data-v="${side}" data-k="janggi" aria-pressed="${r===side}"><span class="jg-color-dot ${color}" aria-hidden="true"></span>${label}</button>`).join('')}</div><p class="ge-color-note">파랑(초)이 먼저, 빨강(한)은 나중에 둬요.</p></div>`:''}
@@ -3690,7 +3709,7 @@ function openWorldYut(options={}){
 }
 function openWorldGameLink(id,options={}){
  if(!worldPlayFeatureAllowed(id))return;
- if(['matgo','photo_ttang'].includes(id)&&(!D.online||!D.user?.id)){location.assign(id==='photo_ttang'?'/photo-ttang.html?v=20261216-photo-login1':'/features/arcade/basic.html?game='+id);return;}
+ if(['matgo','photo_ttang'].includes(id)&&(!D.online||!D.user?.id)){location.assign(id==='photo_ttang'?'/photo-ttang.html?v=20261220-board8':'/features/arcade/basic.html?game='+id);return;}
  if(id==='onecard')return openWorldOnecard(options);
  if(id==='yut')return openWorldYut(options);
  if(id==='chacha_rush')return chachaRushPortal.open();
@@ -3884,7 +3903,7 @@ function worldArcadeAdultMarkup(){
   return [['matgo','막고','1명'],['photo_ttang','포토땅따먹기','1명'],['drinking','파티게임','2~12명']].map(([id,name,count])=>{
    if(id==='matgo'&&matgoAllowed)return worldMatgoButton();
    if(id==='photo_ttang'&&D.online&&D.user?.id&&window.OjjudaMatgoAccess?.visible(19)===true)return worldPhotoTtangButton();
-   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261213-party3':'/photo-ttang.html?v=20261216-photo-login1'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
+   return `<a class="gbtn" data-basic-game="${id}" data-v="${play?'basic_':''}${id}" href="${id==='matgo'?'/games/makgo-practice.html?v=20261213-party3':id==='drinking'?'/features/arcade/party.html?v=20261213-party3':'/photo-ttang.html?v=20261220-board8'}" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/${id}.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">${name}<small style="display:block;font-size:10px;font-weight:400;opacity:.7">${count}</small></span></a>`;
   }).join('');
  }
  return `${worldMatgoButton()}${worldPhotoTtangButton()}<a class="gbtn" data-arcade-adult data-v="drinking" href="/games/drinking/?v=20261213-party3" aria-label="파티게임 · 2~12명" style="text-decoration:none"><span class="ge arcade-cover" aria-hidden="true"><img src="/assets/design/games/drinking.webp" alt="" width="480" height="320" loading="lazy"></span><span class="game-name">파티게임<small style="display:block;font-size:10px;font-weight:400;opacity:.7">2~12명</small></span></a>`;

@@ -74,7 +74,7 @@ test('online validation rejects a forged third shuttle, accepts legacy histories
  assert.deepEqual(act(game,'a',computer.move),computer);
 });
 
-test('the visible pre-game chooser selects actual starting pieces and reopens for another game',async()=>{
+test('the expandable pre-game chooser selects actual starting pieces and reopens for another game',async()=>{
  const dom=new JSDOM('<div id="bd-menu"></div>',{runScripts:'outside-only'}),w=dom.window;
  try{
   w.eval(engineSource);
@@ -90,7 +90,11 @@ test('the visible pre-game chooser selects actual starting pieces and reopens fo
   assert.equal(menu.querySelectorAll('.jg-entry-settings .jg-entry-difficulty [data-act="bd-lv"]').length,6,'all difficulties share a compact group');
   assert.equal(menu.querySelectorAll('.jg-entry-settings .ge-janggi-colors [data-act="bd-side"]').length,2,'color selection stays alongside difficulty');
   assert(menu.querySelector('[data-entry-panel="computer"] [data-act="bd-start"]'),'start button stays in the computer panel');
-  for(const button of menu.querySelectorAll('[data-act="bd-layout"]'))assert.equal(button.closest('details,[hidden]'),null);
+  const details=menu.querySelector('.bd-layout').closest('details');
+  assert.equal(details.open,false);
+  details.querySelector('summary').click();
+  assert.equal(details.open,true);
+  for(const button of menu.querySelectorAll('[data-act="bd-layout"]'))assert.equal(button.closest('details:not([open]),[hidden]'),null);
   for(const side of ['c','h'])for(const code of ['eheh','ehhe','heeh','hehe']){
    const button=menu.querySelector(`[data-side="${side}"][data-v="${code}"]`);
    w.Qp['bd-layout'](button.dataset);

@@ -493,6 +493,14 @@ const joys=new Map(), JR=28, JOY_DEAD_ZONE=2;
 gameCanvas.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode!=='play'||!me||joys.size) return; const el=document.createElement('div'); el.className='joy'; el.innerHTML='<i></i>'; const control=window.OjjudaGameControls?.styleJoystick(el,'photo_ttang')||{range:JR,dead:JOY_DEAD_ZONE}; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; el.style.setProperty('--c',PAL[me.color].c); document.body.appendChild(el); joys.set(e.pointerId,{x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); gameCanvas.setPointerCapture&&gameCanvas.setPointerCapture(e.pointerId); });
 gameCanvas.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; } j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead){ world.steer(me,Math.atan2(dy,dx)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } });
 const endJ=e=>{ const j=joys.get(e.pointerId); if(!j) return; j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); }; gameCanvas.addEventListener('pointerup',endJ); gameCanvas.addEventListener('pointercancel',endJ);
+function resetSteering(){
+  keys.clear();
+  for(const j of joys.values())j.el.remove();
+  joys.clear();
+}
+gameCanvas.addEventListener('lostpointercapture',endJ);
+window.addEventListener('blur',resetSteering);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSteering();});
 const keys=new Set(), KS={u:['w','W','ArrowUp'],d:['s','S','ArrowDown'],l:['a','A','ArrowLeft'],r:['d','D','ArrowRight']};
 function keySteer(){ if(mode!=='play'||!me) return; let x=0,y=0; if(KS.u.some(k=>keys.has(k))) y--; if(KS.d.some(k=>keys.has(k))) y++; if(KS.l.some(k=>keys.has(k))) x--; if(KS.r.some(k=>keys.has(k))) x++; if(x||y){ world.steer(me,Math.atan2(y,x)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } }
 addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key); keySteer(); }); addEventListener('keyup',e=>{ keys.delete(e.key); keySteer(); });
@@ -846,10 +854,10 @@ function stepFix(box,src,o){ const {m,mw,mh,canvas}=src, W=canvas.width, H=canva
   const zoom=d=>{ const a=Math.max(VIEW_MIN,Math.min(VIEW_MAX,Math.round((crop.a+d)*100)/100)); crop=cropFor(src,a,crop.L+crop.cw/2,crop.T+crop.ch/2); redraw(); };
   box.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{ modeV=+b.dataset.m; box.querySelectorAll('.fb').forEach(x=>x.classList.toggle('on',x===b)); });
   box.querySelector('#zin').onclick=()=>zoom(-.05); box.querySelector('#zout').onclick=()=>zoom(.05);
-  let drawing=false; const paint=ev=>{ const r=ed.getBoundingClientRect(); const u=(ev.clientX-r.left)/r.width, v=(ev.clientY-r.top)/r.height; const X=(crop.L+u*crop.cw)/sx, Y=(crop.T+v*crop.ch)/sy, R=.045*Math.max(crop.cw/sx,crop.ch/sy);
+  let drawing=null; const paint=ev=>{ const r=ed.getBoundingClientRect(); const u=(ev.clientX-r.left)/r.width, v=(ev.clientY-r.top)/r.height; const X=(crop.L+u*crop.cw)/sx, Y=(crop.T+v*crop.ch)/sy, R=.045*Math.max(crop.cw/sx,crop.ch/sy);
     for(let y=Math.max(0,Math.floor(Y-R));y<=Math.min(mh-1,Math.ceil(Y+R));y++) for(let x=Math.max(0,Math.floor(X-R));x<=Math.min(mw-1,Math.ceil(X+R));x++) if((x-X)**2+(y-Y)**2<=R*R) m[y*mw+x]=modeV; schedule(); };
-  ed.addEventListener('pointerdown',ev=>{ drawing=true; ed.setPointerCapture&&ed.setPointerCapture(ev.pointerId); paint(ev); });
-  ed.addEventListener('pointermove',ev=>{ if(drawing) paint(ev); }); const up=()=>{ drawing=false; redraw(); }; ed.addEventListener('pointerup',up); ed.addEventListener('pointercancel',up);
+  ed.addEventListener('pointerdown',ev=>{ if(drawing!==null||ev.isPrimary===false)return;drawing=ev.pointerId; ed.setPointerCapture&&ed.setPointerCapture(ev.pointerId); paint(ev); });
+  ed.addEventListener('pointermove',ev=>{ if(drawing===ev.pointerId)paint(ev); }); const up=ev=>{if(drawing!==ev.pointerId)return;drawing=null;redraw();}; ed.addEventListener('lostpointercapture',up); ed.addEventListener('pointerup',up); ed.addEventListener('pointercancel',up);
   redraw(); box.querySelector('#done').onclick=()=>{ const pct=gridFor(src,crop).pct; if(pct<SIL_MIN||pct>SIL_MAX) return; src.crop=crop; stepPreview(box,src,o); }; }
 $('uploadBtn').onclick=()=>uploadPanel();
 $('snd').onclick=()=>{ sound=!sound; $('snd').textContent=sound?'🔊':'🔇'; };
