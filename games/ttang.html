@@ -360,6 +360,14 @@ cv.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) ret
   j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead) steerMe(Math.atan2(dy,dx)); });
 const endJ=e=>{ const j=joys.get(e.pointerId); if(!j) return; j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); };
 cv.addEventListener('pointerup',endJ); cv.addEventListener('pointercancel',endJ);
+function resetSteering(){
+  keys.clear();
+  for(const j of joys.values())j.el.remove();
+  joys.clear();
+}
+cv.addEventListener('lostpointercapture',endJ);
+window.addEventListener('blur',resetSteering);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSteering();});
 const keys=new Set(); const KS={u:['w','W','ArrowUp'],d:['s','S','ArrowDown'],l:['a','A','ArrowLeft'],r:['d','D','ArrowRight']};
 function keySteer(){ if(!me||mode==='attract') return; let x=0,y=0; if(KS.u.some(k=>keys.has(k))) y--; if(KS.d.some(k=>keys.has(k))) y++; if(KS.l.some(k=>keys.has(k))) x--; if(KS.r.some(k=>keys.has(k))) x++; if(x||y) steerMe(Math.atan2(y,x)); }
 addEventListener('keydown',e=>{ if(e.target&&e.target.tagName==='INPUT') return; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key); keySteer(); });

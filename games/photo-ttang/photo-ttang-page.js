@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const trialKey = 'ojjuda-photo-ttang-demo-v1';
-  const gameUrl = '/games/photo-ttang.html?v=20261216-photo-login1';
+  const gameUrl = '/games/photo-ttang.html?v=20261220-board8';
   const access = window.OjjudaPhotoTtangAccess;
   const config = window.OJJUDA_CONFIG;
   const client = window.ojjudaSupabase?.auth ? window.ojjudaSupabase

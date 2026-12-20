@@ -21,6 +21,7 @@ function fixture(savedPreferences = {}) {
     var J0=[['easy','쉬움'],['normal','보통'],['hard','어려움']];
     var z=selector=>document.querySelector(selector),Pr=(selector,root)=>[...root.querySelectorAll(selector)],w=value=>String(value);
     function worldGameEntryGate(){return true;} function Sa(){} function Ui(){} function Uo(){} function dn(){}
+    ${source.slice(source.indexOf('function worldPlayFeatureAllowed('), source.indexOf('function Al(t,options='))}
     ${modalSource}
     ${menuSource}
   `);
