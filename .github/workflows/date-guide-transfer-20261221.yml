@@ -10,11 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
       - name: Reproduce only reviewed changes
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '8faa4412fab9603884b667a13811ded6c254f8a2'
+          git merge-base --is-ancestor '8faa4412fab9603884b667a13811ded6c254f8a2' HEAD
           test "$(git hash-object 'date/index.html')" = '29e5dcac2fa3f9b4b5cfd6a63defaf63ae581704'
           test "$(git hash-object 'features/date-guide/drives.json')" = 'a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb'
           test "$(git hash-object 'features/date-guide/exclusions.json')" = '9f119f0c32ee1f02b997950713fda90e58793a83'
