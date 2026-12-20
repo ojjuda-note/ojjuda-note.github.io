@@ -209,6 +209,14 @@
         if(x>=left&&x<=left+150&&y>=top&&y<=top+108&&st.collection.has(p.id))st.albumPicture=start+slot;
       });
     }
+    function keepFastenerVisible(){
+      if(st.view.zoom<=1||st.complete||st.pending||st.albumOpen)return;
+      const holes=st.level.holes.filter(h=>h.owner!==null&&h.screw!==null&&canAccessHole(st.level,h));
+      if(!holes.length||holes.some(visibleHole))return;
+      const distance=h=>Math.hypot(h.x-st.view.x,h.y-st.view.y);
+      const nearest=holes.sort((a,b)=>distance(a)-distance(b))[0];
+      zoomTo(st.view.zoom,180,316,nearest);
+    }
     function dragSeat(down,x,y){
       if(st.pending||st.selected!==null||st.complete||st.failed||st.albumOpen||st.shopBusy||movesLeft()<=0||down.pan||!inBoard(down.x,down.y)||y>=491||y<50)return;
       const nearest=(x,y)=>st.level.holes.filter(h=>visibleHole(h)&&canAccessHole(st.level,h)).map(h=>{
@@ -484,7 +492,7 @@
         const down=st.down;if(down?.id!==id||(!down.moved&&Math.hypot(x-down.x,y-down.y)<=10))return;down.moved=true;
         if(down.pan&&!st.albumOpen&&!st.complete){const {zoom}=down.view;st.view.x=clamp(down.view.x-(x-down.x)/zoom,BOARD.x+BOARD.w/(2*zoom),BOARD.x+BOARD.w-BOARD.w/(2*zoom));st.view.y=clamp(down.view.y-(y-down.y)/zoom,BOARD.y+BOARD.h/(2*zoom),BOARD.y+BOARD.h-BOARD.h/(2*zoom));}
       },
-      onUp(x,y,id=0){if(!st.pointers.delete(id))return;const down=st.down;st.down=null;if(st.pointers.size<2)st.pinch=null;if(down?.id===id&&down.moved&&!st.gestureBlocked&&!st.pointers.size)dragSeat(down,x,y);if(down&&down.id===id&&!down.moved&&!st.gestureBlocked&&!st.pointers.size&&Math.hypot(x-down.x,y-down.y)<=10)tap(x,y);if(!st.pointers.size)st.gestureBlocked=false;},
+      onUp(x,y,id=0){if(!st.pointers.delete(id))return;const down=st.down;st.down=null;if(st.pointers.size<2)st.pinch=null;if(down?.id===id&&down.moved&&!st.gestureBlocked&&!st.pointers.size)dragSeat(down,x,y);if(down&&down.id===id&&!down.moved&&!st.gestureBlocked&&!st.pointers.size&&Math.hypot(x-down.x,y-down.y)<=10)tap(x,y);if(!st.pointers.size){if(st.gestureBlocked||down?.pan&&down.moved)keepFastenerVisible();st.gestureBlocked=false;}},
       onCancel(id=0){if(!st.pointers.delete(id))return;st.down=null;if(st.pointers.size<2)st.pinch=null;if(!st.pointers.size)st.gestureBlocked=false;},
       onKey(key){
         if(st.destroyed||st.ended)return false;

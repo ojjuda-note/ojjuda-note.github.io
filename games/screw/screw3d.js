@@ -1571,7 +1571,17 @@ function screw3d(api,startStage) {
     onUp(x, y, id = 0) {
       if (!st.ptrs.has(id)) return; // ignore unrelated/repeated pointer-up events
       st.ptrs.delete(id);
-      if (st.pinch) { if (!st.ptrs.size) st.pinch = null; st.drag = null; return; }
+      if (st.pinch) {
+        if (!st.ptrs.size){
+          st.pinch=null;
+          // Keep the model inside the play field when a pinch starts above it.
+          const visible=[...st.heads.values()].some(p=>p.x>=14&&p.x<W-14&&p.y>=SCENE_TOP+14&&p.y<SCENE_BOTTOM-14);
+          if(!visible&&(Math.abs(st.pan[0])>CX-44||CY+st.pan[1]>SCENE_BOTTOM-64||CY+st.pan[1]<SCENE_TOP+50)){
+            st.pan=[0,(SCENE_TOP+SCENE_BOTTOM)/2-CY];
+          }
+        }
+        st.drag=null;return;
+      }
       const d = st.drag; st.drag = null;
       if (st.lensHold) { st.lensHold = false; st.lens = null; return; }   // 꾹 누르기는 보기만 해요
       // A small wobble is still a tap; resolve touch targets at finger-down.
