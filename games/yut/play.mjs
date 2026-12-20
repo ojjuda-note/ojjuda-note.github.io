@@ -1,9 +1,9 @@
 import {roundSummary} from './results.mjs?v=20261216-yut-ai1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261216-yut-ai1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,move as previewMove,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261216-yut-ai1';
 import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-ai1';
 import {createToss,drawRack} from './toss.mjs?v=20261216-yut-ai1';
 import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
-import {openRoom,roomCode} from './room.mjs?v=20261220-play12';
+import {openRoom,roomCode} from './room.mjs?v=20261220-night14';
 import {createYutLobby} from './lobby.mjs?v=20261216-yut-ai1';
 import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-ai1';
 import {THEMES} from './themes.mjs?v=20261216-yut-taegeuk1';
@@ -189,6 +189,22 @@ function canMovePiece(){
     (!net||!!(room&&net.game&&net.connected&&net.seat===activeSeat(game)));
 }
 function currentSteps(){return selectedSteps??singleResult(game);}
+// Resolve the complete legal route, including event tiles, before offering it.
+function assessRoute(s,m){
+  const after=previewMove(s,m.index,m.shortcut,m.steps,false);
+  if(after===s)return {tip:'',priority:-100};
+  const {captured,finished,indices,event}=after.lastMove,team=after.pawns[s.team];
+  const at=position(team[m.index]);
+  const joined=at===HOME||at===FINISH?0:team.filter(t=>position(t)===at).length-indices.length;
+  const notes=[];
+  if(after.phase==='won')notes.push('승리');
+  else if(finished>1)notes.push(finished+'마리 골인');
+  if(event==='home'||event==='back')notes.push(at===HOME?'대기석 복귀':nodeName(at)+' 복귀');
+  if(captured)notes.push(captured+'마리 잡기'+(m.steps<4?' +한 번':''));
+  if(joined>0)notes.push((joined+indices.length)+'마리 업기');
+  const priority=after.phase==='won'?100:finished?60+finished:captured?40+captured:joined?20+joined:at===HOME?-20:event==='back'?-10:position(s.pawns[s.team][m.index])===HOME?0:1;
+  return {tip:notes.join(' · '),priority};
+}
 function allMoves(s){
   return [...new Set(pendingRolls(s))].flatMap(steps=>moves(s,steps).map(m=>({...m,steps})));
 }
@@ -223,10 +239,8 @@ function chooseDestination(tile,index=null){
     const from=position(s.pawns[s.team][m.index]);
     const who=from===HOME?'새 말':(m.index+1)+'번 말';
     const route=m.to===FINISH?'골인':m.to===HOME?'대기석':m.to===0?nodeName(0):choices.some(o=>o.index===m.index&&o.steps===m.steps&&o.shortcut!==m.shortcut)?(m.shortcut?'지름길':'바깥길'):'';
-    const onBoard=m.to!==HOME&&m.to!==FINISH;
-    const stacked=onBoard&&s.pawns[s.team].some((trail,i)=>i!==m.index&&position(trail)===m.to);
-    const caught=onBoard&&s.pawns.some((pieces,t)=>t!==s.team&&pieces.some(trail=>position(trail)===m.to));
-    const name=who+' · '+rollLabel(m.steps,' ')+(route?' · '+route:'')+(caught?' · 잡기':stacked?' · 업기':'');
+    const {tip}=assessRoute(s,m);
+    const name=who+' · '+rollLabel(m.steps,' ')+(route?' · '+route:'')+(tip?' · '+tip:'');
     body.append(button(name,'secondary',()=>{
       closePanel();if(game===s)place(m,dragged);
     }));
@@ -609,7 +623,8 @@ function moveControls(s,options,steps){
     const cue=destinationLabel(s,m,options);
     const label=m.to===0?'나가기 칸으로':m.to===HOME?'대기석으로':cue==='골인'?'골인하기':paths.length>1?cue+'로 이동':distanceLabel(steps)+' 이동';
     const eventName=EVENT_NAMES[tileEffect(s,m.to)];
-    const action=button(eventName?label+' · '+eventName:label,i?'secondary route-btn':'primary advance-btn',()=>{if(game===s)place(m);});
+    const {tip}=assessRoute(s,m);
+    const action=button([label,tip||eventName].filter(Boolean).join(' · '),i?'secondary route-btn':'primary advance-btn',()=>{if(game===s)place(m);});
     action.setAttribute('aria-label',action.textContent+' · '+nodeName(m.to));actions.append(action);
   }
 }
@@ -644,7 +659,8 @@ function suggestionPanel(){
     choices.replaceChildren();
     if(modes.value==='move'){
       for(const m of allMoves(s)){
-        const label=(m.index+1)+'번 말 · '+YUT[m.steps]+' → '+nodeName(m.to)+(m.shortcut?' · 지름길':'');
+        const {tip}=assessRoute(s,m);
+        const label=(m.index+1)+'번 말 · '+YUT[m.steps]+' → '+nodeName(m.to)+(m.shortcut?' · 지름길':'')+(tip?' · '+tip:'');
         choices.append(button(label,'secondary',async()=>{if(game!==s)return;await room?.suggestMove({index:m.index,shortcut:m.shortcut,steps:m.steps});closePanel();renderHUD();}));
       }
     }else{
@@ -673,7 +689,7 @@ function renderHUD(){
   const options=s.phase==='move'&&!busy&&!pendingRoom&&!lobby&&!dialog.open?allMoves(s):[];
   if(moving&&steps&&!options.some(o=>o.index===selectedPawn&&o.steps===steps)){
     const eligible=options.filter(o=>o.steps===steps);
-    const preferred=eligible.find(o=>position(s.pawns[s.team][o.index])!==HOME)??eligible[0];
+    const preferred=eligible.map(m=>({...m,priority:assessRoute(s,m).priority})).sort((a,b)=>b.priority-a.priority)[0];
     selectedPawn=preferred?.index??null;pawnPicked=false;
   }
   renderReserve(s,team,moving?options:[],lobby||pickingFirst);

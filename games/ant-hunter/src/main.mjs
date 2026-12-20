@@ -16,7 +16,7 @@ import {
   createFx, updateFx, drawFx, drawBeams, onAttack, onHit, onKill, onObstacleBreak, onSwarm, onBossDown,
   onChain, onDrone, onPulse, onHook, onDodge, onTakeoff, onLand, onDive, onSurface, onCratePush, onCrackOpen, onCrit,
 } from './fx.mjs';
-import { createAudio } from './audio.mjs';
+import { createAudio } from './audio.mjs?v=20261220-night14';
 import { loadProfile, saveProfile, switchSeason, seasonIdForWeapon } from './storage.mjs';
 
 const $ = id => document.getElementById(id);
@@ -178,7 +178,7 @@ function refreshStart() {
   if (el.entrySeason) el.entrySeason.textContent = s.name;
   if (el.entryTitle) el.entryTitle.textContent = '개미 사냥';
   if (el.entryCopy) {
-    el.entryCopy.innerHTML = `손가락을 대면 그 <strong>위쪽</strong>에 도구가 내려꽂혀요. <br>${s.intro}`;
+    el.entryCopy.innerHTML = `개미를 탭하면 <strong>추적</strong>해요. 끌면 손끝 위를 공격해요. <br>${s.intro}`;
   }
   const rec = p.seasons[s.id];
   el.startRecord.textContent = rec?.kills
@@ -225,6 +225,7 @@ function startRun(mode = 'hunt') {
   resetDrag();
   state.aim = null;
   state.active = false;
+  state.lockedAnt = null;
   state.anims = [];
   fx.parts.length = 0; fx.texts.length = 0; fx.rings.length = 0; fx.beams.length = 0; fx.bolts.length = 0;
   state.running = true;
@@ -615,6 +616,7 @@ function render() {
       ctx.restore();
     }
     if (state.aim && state.running) drawAim(ctx, state.aim, world.player.attack.radius, state.clock);
+    if (state.running && state.lockedAnt && canTrack(world,state.lockedAnt)) drawLock(ctx,world,state.lockedAnt,w,h);
     for (const anim of state.anims) if (!anim.helper) drawWeapon(ctx, anim, state.clock);
   }
   drawFx(ctx, fx, true);
@@ -673,6 +675,11 @@ function frame(now) {
     if (world.ants.length > 26) world.ants.splice(0, world.ants.length - 26);
   }
   if (state.running && !state.paused && world) {
+    const target = state.lockedAnt;
+    if (target) {
+      if (!canTrack(world,target) || !world.ants.includes(target)) state.lockedAnt=null;
+      else state.aim={x:target.x, y:target.y};
+    }
     stepWorld(world, dt, { aim: state.aim, active: state.active && !!state.aim });
     drainEvents();
     if (world.ended) endRun();
@@ -702,7 +709,41 @@ function pointerPos(event) {
   };
 }
 
+function canTrack(world, ant) {
+  return ant.hp > 0 && !ant.hidden && !['diving','burrowed','dying','dead'].includes(ant.state)
+    && ant.x >= 0 && ant.y >= 0 && ant.x <= world.arena.width && ant.y <= world.arena.height
+    && (!ant.air || world.player.attack.antiAir || world.stats?.airClip || world.player.attack.mode === 'pulse');
+}
+
+function lockTappedAnt(event) {
+  const world = state.world;
+  const pos = pointerPos({ clientX:event.clientX, clientY:event.clientY, pointerType:'mouse' });
+  let best = 10;
+  for (const ant of world.ants) {
+    if (!canTrack(world,ant)) continue;
+    const gap = Math.hypot(pos.x-ant.x,pos.y-ant.y) - ant.r;
+    if (gap < best) { state.lockedAnt = ant; best = gap; }
+  }
+}
+
+function drawLock(ctx, world, ant, w, h) {
+  const r = Math.max(14, ant.r+5);
+  const x = clamp(ant.x,22,w-22), y = clamp(ant.y<r+14?ant.y+r+9:ant.y-r-9,7,h-7);
+  const ready = clamp(1-world.player.next/Math.max(.01,world.player.attack.cd),0,1);
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(ant.x,ant.y,r,0,2*Math.PI);
+  ctx.strokeStyle='#102532cf'; ctx.lineWidth=5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(ant.x,ant.y,r,-Math.PI/2,Math.PI*(ready*2-.5));
+  ctx.strokeStyle='#6afbe8'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.fillStyle='#102532'; ctx.fillRect(x-20,y-4,40,8);
+  ctx.fillStyle=ant.hp<ant.maxHp*.3?'#ff8576':'#ffe599';
+  ctx.fillRect(x-18,y-2,36*clamp(ant.hp/ant.maxHp,0,1),4);
+  ctx.restore();
+}
+
 function resetDrag() {
+  state.lockPress = null;
   state.pointerDown = false;
   state.dragId = null;
 }
@@ -715,27 +756,38 @@ function bindInput() {
     event.preventDefault();
     try { canvas.setPointerCapture?.(event.pointerId); } catch { /* capture is optional */ }
     state.pointerDown = true;
-    state.aim = pointerPos(event);
+    state.lockedAnt = null;
+    state.lockPress = {x:event.clientX, y:event.clientY};
+    lockTappedAnt(event);
+    state.aim = state.lockedAnt ? {x:state.lockedAnt.x,y:state.lockedAnt.y} : pointerPos(event);
     state.active = true;
     audio.resume();
   });
   canvas.addEventListener('pointermove', event => {
     if (!state.pointerDown || state.dragId !== event.pointerId || !state.running || state.paused) return;
     event.preventDefault();
+    const press = state.lockPress;
+    if (press && Math.hypot(event.clientX-press.x,event.clientY-press.y)>10) {
+      state.lockPress=null;
+      state.lockedAnt=null;
+    }
     state.aim = pointerPos(event);
   });
   const release = event => {
     if (!state.pointerDown || event.pointerId !== state.dragId) return;
+    const press = state.lockPress;
     resetDrag();
     if (state.running && !state.paused && canvas.getBoundingClientRect().width>0) {
       const end=pointerPos(event);
+      if (state.lockedAnt && press && Math.hypot(event.clientX-press.x,event.clientY-press.y)<=10) return;
+      state.lockedAnt=null;
       if (event.pointerType!=='touch'||!state.aim||Math.hypot(end.x-state.aim.x,end.y-state.aim.y)>2) state.aim=end;
     }
   };
   window.addEventListener('blur',resetDrag);
   canvas.addEventListener('pointerup', release);
   // Cancellation has no valid lift position. Keep the last valid target.
-  const cancel = e => { if (state.dragId === e.pointerId) resetDrag(); };
+  const cancel = e => { if (state.dragId === e.pointerId) { state.lockedAnt=null; resetDrag(); } };
   canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('lostpointercapture', cancel);
   canvas.addEventListener('contextmenu', e => e.preventDefault());

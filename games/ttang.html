@@ -120,7 +120,7 @@ button:active:not(:disabled){transform:translateY(3px)}
 <style>.overlay>.panel:has(> .game-result-card){padding:0;background:transparent;border:0;box-shadow:none;width:min(430px,100%);max-width:430px}</style>
 <style>#toast.life-lost{animation:ttang-life-lost .65s ease both}@keyframes ttang-life-lost{0%{translate:0 -5px;rotate:0deg}35%{translate:0 4px;rotate:-2deg}70%{rotate:2deg}100%{translate:0 0;rotate:0deg}}@media(prefers-reduced-motion:reduce){#toast.life-lost{animation:none}}</style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="ttang"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="ttang"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
@@ -134,12 +134,12 @@ button:active:not(:disabled){transform:translateY(3px)}
 </div>
 <div class="timer" id="timer">2:00</div>
 <div class="duo" id="duoBar"><div id="duo1"></div><b class="a" id="duoA">0%</b><b class="b" id="duoB">0%</b></div>
-<div class="zs" id="zs"><span>화면 아무 데나 손가락을 대고 움직이면 조이스틱이 나와요</span></div>
+<div class="zs" id="zs"><span>탭으로 방향 전환 · 끌어서 조종</span></div>
 <div class="zone l" id="zl"><span>아래 화면에 손가락 = 플레이어1 조이스틱</span></div>
 <div class="zone r" id="zr"><span>위 화면에 손가락 = 플레이어2 조이스틱</span></div>
 <div class="btns" id="btns" style="display:none"><button type="button" data-arcade-music-toggle data-compact class="rb" aria-label="배경음악 켜기·끄기">♫</button><button class="rb" id="snd" aria-label="소리 켜기·끄기" aria-pressed="true">소리</button><button class="rb" id="pause" aria-label="일시정지">멈춤</button><button class="rb" id="quit" aria-label="그만하기">✕</button></div>
 <div class="toast" id="toast"></div>
-<div class="overlay" id="menu"><div class="panel game-entry" data-entry-key="ttang"><div class="ge-icon" aria-hidden="true">🟣</div><span class="ge-kicker">오쭈다 오락실</span><h1 class="ge-title">월드땅따먹기</h1><p class="ge-copy">한 바퀴 돌아오면 내 땅! 영역을 넓혀보세요.</p><div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" aria-pressed="false">상대와 하기</button></div><section data-entry-panel="computer"><button class="big a ge-primary" id="soloBtn">시작하기</button><span class="ge-hint">컴퓨터 6명과 대결해요 · 땅의 절반을 차지하면 승리</span></section><section data-entry-panel="opponent" hidden><button class="big a ge-primary" id="publicRoomBtn">방 만들기</button><button class="big g ge-secondary" id="duoBtn">친구 초대</button><span class="ge-hint" id="roomEntryStatus" role="status">공개 방은 오락실 대전방에 표시돼요 · 2명</span></section><details class="ge-more arcade-rules"><summary>게임 방법 · 순위</summary><p class="ge-hint">혼자 하기와 상대와 하기 모두 이번 달 최고 연승으로 순위를 정해요. 패배·무승부와 혼자 하기 중도 종료는 현재 연승을 끊지만, 이번 달 최고 연승은 남아요. 상대와 하기에서 나가면 컴퓨터가 그 자리를 이어받고, 나간 사람의 이번 판은 순위에서 제외해요.</p>    <div class="how"><b style="color:#2E2748">조작</b> 화면 아무 데나 손가락을 대면 조이스틱이 나와요 (PC: 마우스로 끌기 또는 방향키·WASD)<br><b style="color:#2E2748">규칙</b> 내 땅 밖으로 나가면 선이 생기고, 돌아오면 둘러싼 곳이 내 땅. 남의 선을 밟으면 그 사람 탈락, 내 선을 밟으면 내가 탈락. 부딪히면 땅 주인이 승리. 처치하면 그 땅은 내 것. 벽에 1초 넘게 있으면 펑!<br><b style="color:#2E2748">아이템</b> ⚡ 5초 동안 속도 2배 · 🛡 5초 동안 무적 (선을 밟혀도, 벽에 닿아도 안 터져요)<br><b style="color:#2E2748">친구와 대결</b> 공개 방을 만들면 오락실 대전방에서 참여할 수 있어요. 친구를 초대하면 초대를 받은 친구와 바로 2분 대결해요.</div></details><details class="ge-more"><summary>조작 설정</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><div data-game-settings="ttang"></div></details></div></div>
+<div class="overlay" id="menu"><div class="panel game-entry" data-entry-key="ttang"><div class="ge-icon" aria-hidden="true">🟣</div><span class="ge-kicker">오쭈다 오락실</span><h1 class="ge-title">월드땅따먹기</h1><p class="ge-copy">한 바퀴 돌아오면 내 땅! 영역을 넓혀보세요.</p><div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" aria-pressed="false">상대와 하기</button></div><section data-entry-panel="computer"><button class="big a ge-primary" id="soloBtn">시작하기</button><span class="ge-hint">컴퓨터 6명과 대결해요 · 땅의 절반을 차지하면 승리</span></section><section data-entry-panel="opponent" hidden><button class="big a ge-primary" id="publicRoomBtn">방 만들기</button><button class="big g ge-secondary" id="duoBtn">친구 초대</button><span class="ge-hint" id="roomEntryStatus" role="status">공개 방은 오락실 대전방에 표시돼요 · 2명</span></section><details class="ge-more arcade-rules"><summary>게임 방법 · 순위</summary><p class="ge-hint">혼자 하기와 상대와 하기 모두 이번 달 최고 연승으로 순위를 정해요. 패배·무승부와 혼자 하기 중도 종료는 현재 연승을 끊지만, 이번 달 최고 연승은 남아요. 상대와 하기에서 나가면 컴퓨터가 그 자리를 이어받고, 나간 사람의 이번 판은 순위에서 제외해요.</p>    <div class="how"><b style="color:#2E2748">조작</b> 갈 방향을 탭하거나 끌어요. ×는 위험, ○는 귀환 지점이에요. (PC: 마우스로 끌기 또는 방향키·WASD)<br><b style="color:#2E2748">규칙</b> 내 땅 밖으로 나가면 선이 생기고, 돌아오면 둘러싼 곳이 내 땅. 남의 선을 밟으면 그 사람 탈락, 내 선을 밟으면 내가 탈락. 부딪히면 땅 주인이 승리. 처치하면 그 땅은 내 것. 벽에 1초 넘게 있으면 펑!<br><b style="color:#2E2748">아이템</b> ⚡ 5초 동안 속도 2배 · 🛡 5초 동안 무적 (선을 밟혀도, 벽에 닿아도 안 터져요)<br><b style="color:#2E2748">친구와 대결</b> 공개 방을 만들면 오락실 대전방에서 참여할 수 있어요. 친구를 초대하면 초대를 받은 친구와 바로 2분 대결해요.</div></details><details class="ge-more"><summary>조작 설정</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><div data-game-settings="ttang"></div></details></div></div>
 <script>
 'use strict';
 /*ENGINE*/
@@ -351,11 +351,12 @@ function newSolo(m){ mode=m; role=null; world=new World(64,'solo'); me=null; p2=
   if(m==='solo') me=world.addPlayer({name:'나',color:0,speed:6.6,turn:5.2});
   makeBots(6); setupUI(); }
 // ---------- 입력: 조이스틱(터치·마우스) + 키보드 ----------
+let playerAnchor=null;
 const joys=new Map(); const JR=56, JOY_DEAD_ZONE=4;
 cv.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode==='attract'||!me) return; if(joys.size) return;
   const el=document.createElement('div'); el.className='joy'; el.innerHTML='<i></i>'; const control=window.OjjudaGameControls?.styleJoystick(el,'ttang')||{range:JR,dead:JOY_DEAD_ZONE}; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; el.style.setProperty('--c',PAL[me.color].c); document.body.appendChild(el);
-  joys.set(e.pointerId,{x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range;
+  joys.set(e.pointerId,{began:performance.now(),owner:me,x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>j.dead)j.dragged=true;
   if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; }
   j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead) steerMe(steadyStick(j,dx,dy)); });
 // Ease small thumb drift near a cardinal line without locking diagonal movement.
@@ -372,7 +373,15 @@ function steeringAngle(dx,dy){
   const delta=angle-axis;
   return axis+delta*Math.min(1,Math.abs(delta)/.105);
 }
-const endJ=e=>{ const j=joys.get(e.pointerId); if(!j) return; j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); };
+const endJ=e=>{
+  const j=joys.get(e.pointerId); if(!j) return;
+  if(e.type==='pointerup'&&!j.dragged&&j.owner===me&&me?.alive&&mode!=='attract'&&playerAnchor?.owner===me&&performance.now()-j.began<290){
+    const dx=e.clientX-playerAnchor.x,dy=e.clientY-playerAnchor.y;
+    if(Math.hypot(dx,dy)>18){
+      steerMe(steeringAngle(dx,dy));
+    }
+  }
+  j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); };
 cv.addEventListener('pointerup',endJ); cv.addEventListener('pointercancel',endJ);
 function resetSteering(){
   keys.clear();
@@ -427,6 +436,44 @@ function drawItem(it,X,Y,S){ const t=world.time-it.born, pop=Math.min(1,t/.3), b
   else { ctx.beginPath(); ctx.moveTo(0,-R*.6); ctx.quadraticCurveTo(R*.5,-R*.45,R*.5,-R*.4); ctx.quadraticCurveTo(R*.5,R*.25,0,R*.62); ctx.quadraticCurveTo(-R*.5,R*.25,-R*.5,-R*.4); ctx.quadraticCurveTo(-R*.5,-R*.45,0,-R*.6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   for(let i=0;i<3;i++){ const a=world.time*2+i*2.1+it.id; ctx.fillStyle='#fff'; ctx.globalAlpha=.8; ctx.beginPath(); ctx.arc(Math.cos(a)*R*1.35,Math.sin(a)*R*1.35,S*.05,0,TAU); ctx.fill(); } ctx.globalAlpha=1;
   ctx.restore(); }
+// Project the same turn and boost limits as World without advancing gameplay.
+function previewTurn(p,W){
+  const dots=[],probe={x:p.x,y:p.y,pts:p.pts},dt=.035;
+  let a=p.ang,exposed=p.pts.length>0;
+  const timed=Number.isFinite(p.pts[0]?.t);
+  for(let i=1;i<=12;i++){
+    const turn=p.turn*dt,dx=probe.x,dy=probe.y,t=i*dt;
+    a=wrapA(a+Math.max(-turn,Math.min(turn,wrapA(p.target-a))));
+    const step=p.speed*(p.boostT>t-dt?2:1)*dt;
+    probe.x+=Math.cos(a)*step;probe.y+=Math.sin(a)*step;
+    const {x,y}=probe,edge=x<0||y<0||x>W.U||y>W.U;
+    const home=!edge&&W.own[W.si(x,y)]===p.id;
+    // Network snapshots omit trail timestamps. Avoid false neck collisions.
+    const cut=!edge&&!home&&exposed&&timed&&p.shieldT<=t&&
+      W.touchesTrail.call({time:W.time+t},probe,probe,dx,dy);
+    dots.push({x,y,a,danger:edge||cut,safe:home&&exposed});
+    if(edge||cut||home&&exposed)break;
+  }
+  return dots;
+}
+function drawTurnGuide(ox,oy,S){
+  playerAnchor={owner:me,x:ox+me.x*S,y:oy+me.y*S};
+  const dots=previewTurn(me,world),tip=dots[dots.length-1];
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(playerAnchor.x,playerAnchor.y);
+  for(const q of dots)ctx.lineTo(ox+q.x*S,oy+q.y*S);
+  ctx.setLineDash([3,6]);ctx.lineWidth=5;ctx.strokeStyle='#332346ac';ctx.stroke();
+  const ink=tip.danger?'#ff6a6a':tip.safe?'#5fffc6':'#fff';
+  ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();ctx.setLineDash([]);
+  ctx.translate(ox+tip.x*S,oy+tip.y*S);ctx.rotate(tip.a);
+  ctx.beginPath();
+  if(tip.danger){ctx.moveTo(-5,-5);ctx.lineTo(5,5);ctx.moveTo(-5,5);ctx.lineTo(5,-5)}
+  else if(tip.safe)ctx.arc(0,0,6,0,TAU);
+  else{ctx.moveTo(-4,-6);ctx.lineTo(3,0);ctx.lineTo(-4,6)}
+  ctx.lineWidth=6;ctx.strokeStyle='#362342';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=ink;ctx.stroke();
+  ctx.restore();
+}
 function drawView(V,C,focus,dt,sh){
   ctx.save(); ctx.beginPath(); ctx.rect(V.x,V.y,V.w,V.h); ctx.clip();
   C.s=Math.max(20,Math.min(44,Math.min(V.w,V.h)/(mode==='attract'?18:14)));
@@ -449,6 +496,7 @@ function drawView(V,C,focus,dt,sh){
     path(); ctx.strokeStyle=c.d; ctx.globalAlpha=.6; ctx.lineWidth=S*TRAIL_RADIUS*2; ctx.stroke();
     path(); ctx.globalAlpha=.92; ctx.strokeStyle=p.shieldT>0?'#F2C14E':c.c; ctx.lineWidth=S*TRAIL_RADIUS*1.5; ctx.stroke();
     path(); ctx.globalAlpha=.7; ctx.strokeStyle='#fff'; ctx.lineWidth=S*.12; ctx.setLineDash([S*.3,S*.4]); ctx.lineDashOffset=-world.time*S*2.2; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; }
+  if(me?.alive&&focus===me&&mode!=='attract')drawTurnGuide(ox,oy,S);
   const leader=world.players.reduce((a,b)=>world.counts[b.id]>world.counts[a.id]?b:a);
   for(const p of world.players){ if(!p.alive) continue; const c=PAL[p.color], X=ox+p.x*S, Y=oy+p.y*S; if(X<V.x-S*2||X>V.x+V.w+S*2||Y<V.y-S*2||Y>V.y+V.h+S*2) continue;
     const R=S*PLAYER_RADIUS;

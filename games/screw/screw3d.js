@@ -1494,7 +1494,7 @@ function screw3d(api,startStage) {
     }
     return owner;
   };
-  function pick(x, y) {   // 손가락 아래 가장 앞에 보이는 것, 조금 빗나가면 가까운 보이는 나사 (돋보기로 드러난 나사가 먼저)
+  function pick(x, y, quiet=false) {   // 손가락 아래 가장 앞에 보이는 것, 조금 빗나가면 가까운 보이는 나사 (돋보기로 드러난 나사가 먼저)
     if(x<0||x>W||y<SCENE_TOP||y>SCENE_BOTTOM)return null;
     const o = topAt(x, y); if (o && o.p) return o;
     let best = null, bd = touchRadius(),runnerUp=Infinity;
@@ -1504,8 +1504,26 @@ function screw3d(api,startStage) {
       if(d<bd){runnerUp=best?bd:Infinity;bd=d;best=s}else runnerUp=d;
     }
     // Ambiguous near-misses must not spend a storage slot. Direct hits win above.
-    if(best&&bd>9&&runnerUp-bd<3){say('두 나사 사이예요 · 조금 더 가까이 눌러요',1);return null}
+    if(best&&bd>9&&runnerUp-bd<3){if(!quiet)say('두 나사 사이예요 · 조금 더 가까이 눌러요',1);return null}
     return best;
+  }
+  function previewTransfer(c){
+    const d=st.drag;
+    if(!d||d.moved||st.t-d.t0<.095||st.over||st.next||buying||restoreBlocked||st.lensHold)return;
+    const s=pick(d.touch?d.x0:d.x,d.touch?d.y0:d.y,true),h=st.heads.get(s);
+    if(!h||s.state!=='in')return;
+    const bi=bestBox(s.color),b=st.boxes[bi],k=st.buf.indexOf(null);
+    const to=blocked(s,st.lvl)?null:b?boxHole(bi,b.n+b.res,st.boxes.length,st.boxes.length<BOX_MAX):
+      k<0?null:bufHole(k,st.buf.length,st.buf.length<BUF_MAX);
+    c.save();c.strokeStyle=!to?'#ee4767':b?'#1af2c3':'#ffc447';
+    c.shadowColor='#172641';c.shadowBlur=4;c.lineWidth=3;
+    circ(c,h.x,h.y,20);c.stroke();
+    if(to){
+      circ(c,to.x,to.y,12);c.stroke();
+      c.setLineDash?.([5,7]);c.lineDashOffset=-st.t*36;c.lineWidth=2;
+      c.beginPath();c.moveTo(h.x,h.y);c.quadraticCurveTo(h.x,to.y,to.x,to.y);c.stroke();
+    }
+    c.restore();
   }
   function tap(x, y) {
     if (buying || restoreBlocked || (walletUser && !sameWallet()) || st.over || st.next) return;
@@ -1982,6 +2000,7 @@ function screw3d(api,startStage) {
       c.fillText(`색상 ${colorCount(st.L)}종 · 우회 ${st.detours}회`,336,SORT_Y+SORT_H/2);
       c.restore();
       for (const bt of BTN) { c.beginPath(); c.arc(bt.x, bt.y, 15, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,0.85)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(35,38,74,0.25)'; c.stroke(); c.fillStyle = '#4A4F7A'; c.font = 'bold 17px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(bt.t, bt.x, bt.y + 1); }   // 확대·축소·가운데로
+      previewTransfer(c);
       for (const f of st.fly) {
         if (f.wait > 0) continue;
         const t = ease(Math.min(1, f.t)), x = f.fx + (f.to.x - f.fx) * t, y = f.fy + (f.to.y - f.fy) * t - Math.sin(Math.PI * t) * 46;

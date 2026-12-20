@@ -1,5 +1,61 @@
 import './matgo-captured-zoom.mjs?v=20261106-source-folders3';
 
+// Dragging chooses a hand card only. The engine still resolves every floor
+// choice, bomb, shake and scoring decision through the regular pick handler.
+export function bindMonthDrop(card,month,getTargets,turnKey,pick){
+  let blockClick=false;
+  card.style.touchAction='pan-x';
+  card.addEventListener('click',e=>{
+    if(blockClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  card.addEventListener('pointerdown',down=>{
+    if(down.button!==0||down.isPrimary===false)return;
+    blockClick=false;
+    const key=turnKey();
+    if(key==null||card.disabled||!getTargets().length)return;
+    const doc=card.ownerDocument,win=doc.defaultView,events=new win.AbortController();
+    const opts={capture:true,signal:events.signal};
+    let badge=null,focus=null,original='';
+    const hit=e=>getTargets().find(stack=>{
+      const r=stack.getBoundingClientRect();
+      return r.width&&r.height&&e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6;
+    });
+    function mark(stack){
+      if(focus===stack)return;
+      if(focus)focus.style.outline=original;
+      focus=stack;
+      if(stack){original=stack.style.outline;stack.style.outline='3px solid #fff2a6';}
+    }
+    function finish(e){
+      if(e.pointerId!=null&&e.pointerId!==down.pointerId)return;
+      events.abort();
+      const play=badge&&e.type==='pointerup'&&card.isConnected&&!card.disabled&&key===turnKey()&&hit(e);
+      mark(null);badge?.remove();
+      if(play)pick();
+    }
+    win.addEventListener('pointermove',e=>{
+      if(e.pointerId!==down.pointerId)return;
+      const dx=e.clientX-down.clientX,up=down.clientY-e.clientY;
+      if(!badge){
+        if(Math.hypot(dx,up)<9)return;
+        blockClick=true;
+        if(up<=Math.abs(dx))return finish(e);
+        if(!card.isConnected||key!==turnKey())return finish(e);
+        badge=doc.createElement('span');
+        badge.style.cssText='position:fixed;z-index:5000;pointer-events:none;transform:translate(-50%,-100%);padding:8px 14px;color:white;border-radius:24px;font:bold 14px system-ui;box-shadow:0 6px 18px #0006';
+        doc.body.append(badge);
+        try{card.setPointerCapture(e.pointerId);}catch{}
+      }
+      mark(hit(e));
+      badge.style.left=Math.max(68,Math.min(win.innerWidth-68,e.clientX))+'px';
+      badge.style.top=Math.max(50,e.clientY-34)+'px';
+      badge.style.background=focus?'#00634b':'#2d263a';
+      badge.textContent=month+'월 · '+(focus?'놓아서 내기':'바닥 패로');
+    },opts);
+    for(const name of ['pointerup','pointercancel','blur','pagehide'])win.addEventListener(name,finish,{...opts,capture:name.startsWith('pointer')});
+  });
+}
+
 // Keep required go/stop choices over the felt, clear of both players' cards.
 export function positionGoStopPrompt(element) {
   const doc=element.ownerDocument,win=doc.defaultView;

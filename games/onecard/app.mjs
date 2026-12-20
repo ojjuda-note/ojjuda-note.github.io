@@ -2,7 +2,7 @@ import {createGame,applyAction,projectState,chooseBotAction,cardInfo} from './en
 import {createCard,cardLabel} from './cards.mjs?v=20261202-onecard-casual1';
 import {createOnecardSound} from './sound.mjs?v=20261120-onecard9';
 import {createCardMotion} from './motion.mjs?v=20261120-onecard9';
-import {createOnlineClient} from './online.mjs?v=20261220-play12';
+import {createOnlineClient} from './online.mjs?v=20261220-night14';
 import {sortHand,handLayout,visibleHandRect} from './hand.mjs?v=20261202-onecard-casual1';
 import {createDirectionOrbit} from './orbit.mjs?v=20261120-onecard11';
 
@@ -132,14 +132,20 @@ function renderBoard({deferDiscard=false}={}){
 }
 function hint(){
   if(!view)return '같은 색이나 숫자를 내면 돼요.';
-  if(me()?.active===false)return me()?.eliminatedReason==='too-many-cards'?'20장이 되어 이번 판은 관전해요.':'남은 사람들의 게임을 보고 있어요.';
   if(view.status==='finished')return '한 판 더, 가볍게 즐겨요.';
+  if(me()?.active===false){
+    const active=view.players.filter(p=>p.active!==false&&Number.isFinite(p.handCount));
+    const count=Math.min(...active.map(p=>p.handCount)),leaders=active.filter(p=>p.handCount===count);
+    const reason=me()?.eliminatedReason==='too-many-cards'?'20장 탈락 · 관전':'관전';
+    if(view.pendingDraw)return reason+' · '+view.pendingDraw+'장 공격 중';
+    return leaders.length?reason+' · '+(leaders.length===1?leaders[0].name:leaders.length+'명 공동 선두')+' '+count+'장':reason;
+  }
   if(animating)return '카드를 놓고 있어요.';
   if(myTurn()){
     if(view.pendingDraw)return `공격 카드로 넘기거나 ${view.pendingDraw}장 받으세요.`;
     if(me()?.hand?.length===2&&!me()?.calledOne&&!armed)return '한 장을 남기기 전, 원카드!를 눌러 주세요.';
     if(!view.legalCardIds?.length)return '낼 카드가 없어요. 한 장 가져오세요.';
-    return '밝게 표시된 카드 중 한 장을 누르세요.';
+    return '밝은 카드를 누르거나 위로 밀어 내세요.';
   }
   return '내 차례를 기다려 주세요.';
 }
@@ -276,14 +282,35 @@ handScroll.addEventListener('pointerdown',event=>{
   if(animating){event.preventDefault();return;}
   if(event.isPrimary===false||event.button!==0)return;
   clearTimeout(handClickTimer);suppressHandClick=false;handGesture={id:event.pointerId,type:event.pointerType,x:event.clientX,y:event.clientY,left:handScroll.scrollLeft,dragged:false};
+  const card=event.target.closest?.('.hand-card.is-playable');
+  if(card&&!card.disabled&&!locked()){handGesture.card=card;handGesture.view=view;}
 });
+function readyToPlay(g,e){
+  const up=g.y-e.clientY;
+  return g.view===view&&g.card.isConnected&&up>=56&&up>Math.abs(e.clientX-g.x)&&
+    e.clientX>=0&&e.clientY>=0&&e.clientX<=window.innerWidth;
+}
 handScroll.addEventListener('pointermove',event=>{
   if(animating)return;
   const gesture=handGesture;if(!gesture||gesture.id!==event.pointerId)return;
   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
   if(!gesture.dragged&&Math.hypot(dx,dy)>8){
     gesture.dragged=true;suppressHandClick=true;
-    if(gesture.type!=='touch'){handScroll.classList.add('is-dragging');try{handScroll.setPointerCapture(event.pointerId);}catch{}}
+    if(gesture.card&&-dy>Math.abs(dx)*1.35){
+      const badge=gesture.badge=element('div','');
+      badge.style.cssText='position:fixed;z-index:5000;pointer-events:none;padding:9px 14px;border-radius:24px;font:bold 14px system-ui;color:#fff;transform:translate(-50%,-100%);box-shadow:0 5px 20px #0006';
+      document.body.append(badge);
+    }
+    if(gesture.badge||gesture.type!=='touch'){handScroll.classList.add('is-dragging');try{handScroll.setPointerCapture(event.pointerId);}catch{}}
+  }
+  if(gesture.badge){
+    const ready=readyToPlay(gesture,event),badge=gesture.badge;
+    badge.textContent=cardLabel(gesture.card.dataset.card)+(ready?' · 놓아서 내기':' · ↑ 밀기');
+    badge.style.background=ready?'#007055':'#282d46';
+    badge.style.left=Math.max(100,Math.min(window.innerWidth-100,event.clientX))+'px';
+    badge.style.top=Math.max(48,event.clientY-36)+'px';
+    gesture.card.style.translate='0 '+Math.max(-16,Math.min(0,dy/3))+'px';
+    return;
   }
   if(gesture.dragged&&gesture.type!=='touch'){event.preventDefault();handScroll.scrollLeft=gesture.left-dx;}
 });
@@ -293,7 +320,12 @@ function finishHandGesture(event){
   if(suppressHandClick){clearTimeout(handClickTimer);handClickTimer=setTimeout(()=>{suppressHandClick=false;},450);}
   handGesture=null;handScroll.classList.remove('is-dragging');
   try{if(handScroll.hasPointerCapture(event.pointerId))handScroll.releasePointerCapture(event.pointerId);}catch{}
+  if(gesture.badge){
+    gesture.badge.remove();gesture.card.style.translate='';
+    if(event.type==='pointerup'&&readyToPlay(gesture,event))void playCard(gesture.card.dataset.card);
+  }
 }
+window.addEventListener('blur',()=>{if(handGesture)finishHandGesture({pointerId:handGesture.id,type:'pointercancel'});});
 handScroll.addEventListener('pointerup',finishHandGesture);handScroll.addEventListener('pointercancel',finishHandGesture);handScroll.addEventListener('lostpointercapture',finishHandGesture);
 handScroll.addEventListener('click',event=>{if(suppressHandClick){suppressHandClick=false;event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
 handScroll.addEventListener('keydown',event=>{

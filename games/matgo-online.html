@@ -43,11 +43,28 @@
 <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>.dialog>.card:has(> .game-result-card){padding:0;background:transparent;border:0;box-shadow:none;width:min(430px,100%);max-width:430px}</style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="matgo"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="matgo"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-makgo-name1" data-game="matgo"></script>
+<style>
+/* Keep the hand above the navigation area between visualViewport callbacks. */
+@supports (height:100dvh){
+  #app{max-height:100dvh}
+}
+@media(max-height:639px){
+  .board .hand.op{display:none}
+  .board .zone{padding:2px 8px}
+  .board .who{min-height:22px;font-size:11px;gap:5px;padding-bottom:2px}
+  .board .zone.op :is(.caps,.cap){height:42px;min-height:42px}
+  .board .zone.op .cap{padding:2px 5px}
+  .board .zone.op .cap .c{width:16px;height:24px;top:15px}
+  .board .zone.op :is(.cap-cards,.cap-cards svg){height:24px}
+  .board .hand.me,.board .hand-row{height:105px;min-height:105px}
+  .board .hand.me{padding-top:16px;padding-bottom:2px}
+}
+</style>
 </head>
 <body data-mp-entry="true">
 <div id="gate" class="gate" hidden><h1>오쭈다 막고</h1><p id="gate-message">입장 정보를 확인하고 있어요.</p><button id="retry" class="btn" hidden>다시 확인</button></div>
@@ -61,6 +78,6 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="event" class="event" aria-live="polite" hidden></div>
-<script type="module" src="/games/matgo/matgo-online.mjs?v=20261220-play12"></script>
+<script type="module" src="/games/matgo/matgo-online.mjs?v=20261220-night14"></script>
 </body>
 </html>

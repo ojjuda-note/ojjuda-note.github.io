@@ -160,7 +160,7 @@ body:not(.in-match) #controls{display:none}
 #waitingRoom .tank-room-actions>button{min-width:0;width:100%;margin:0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="tank"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="tank"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
@@ -543,23 +543,56 @@ function step(){
  frame++;window.TankOnline?.tick();updateCam();
  for(const m of motes){m.x+=(wind/WINDMAX)*.004*m.l+.0002;if(m.x>1)m.x-=1;if(m.x<0)m.x+=1;}
 }
+let cameraSeat=-1;
+function miniBounds(){
+  const cw=cv.width/dpr,mw=Math.min(180,cw*.24);
+  return {mw,mh:mw*MH/W,mx:clamp(miniRight-mw,8,cw-mw-8),my:miniY};
+}
+function followAt(e){
+  if(!GW||state==='menu'||state==='end'||state==='aim'||state==='charge'||pickerOpen)return;
+  const box=cv.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+  const {mx,my,mw,mh}=miniBounds();
+  const mini=x>=mx-6&&x<=mx+mw+6&&y>=my-6&&y<=my+mh+6;
+  let nearest=-1,limit=mini?14:Math.max(26,scale*24);
+  tanks.forEach((t,i)=>{
+    if(t.hp<=0)return;
+    const dx=x-(mini?mx+t.x/W*mw:(t.x-camX)*scale);
+    const dy=y-(mini?my+t.y/MH*mh-1:(t.y-camY-7)*scale);
+    const dist=Math.hypot(dx,dy);
+    if(dist<limit){nearest=i;limit=dist;}
+  });
+  if(nearest<0&&cameraSeat<0&&!camManual)return;
+  cameraSeat=nearest===cameraSeat?-1:nearest;
+  camManual=false;
+  showBanner(cameraSeat<0?'자동 시점':tanks[cameraSeat].name+' · 추적 중');
+}
 function updateCam(){
+  if(cameraSeat>=0&&(!(tanks[cameraSeat]?.hp>0)||state==='aim'||state==='charge'||state==='end'))cameraSeat=-1;
   if(camManual||pan||state==='settle'||(state==='fly'&&!shots.length&&!booms.length))return;
   let tx=null,ty=null;const live=shots.find(s=>!s.dead);
-  if(live){tx=live.x;ty=live.y;}else if(booms.length){const b=booms[booms.length-1];tx=b.x;ty=b.y;}else if(tanks[turn]){tx=tanks[turn].x;ty=tanks[turn].y;}
+  if(live){tx=live.x;ty=live.y;}else if(booms.length){const b=booms[booms.length-1];tx=b.x;ty=b.y;}else {const focus=tanks[cameraSeat]||tanks[turn];if(focus){tx=focus.x;ty=focus.y;}}
   if(tx!=null){const goal=clamp(tx-VW/2,0,W-VW);camX+=(goal-camX)*(live?0.12:0.06);}
   if(ty!=null){const gy=clamp(ty-(PL-40),0,MH-PL+40);camY+=(gy-camY)*0.08;}
   camX=clamp(camX,0,Math.max(0,W-VW));camY=clamp(camY,0,Math.max(0,MH-PL+40));
 }
 function drawMini(){
   if(!GW||state==='menu')return;
-  const cw=cv.width/dpr,mw=Math.min(180,cw*0.24),mh=mw*MH/W,mx=clamp(miniRight-mw,8,cw-mw-8),my=miniY;
+  const {mw,mh,mx,my}=miniBounds();
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
   // No background panel; the battlefield stays visible through the faint terrain.
   ctx.globalAlpha=.2;ctx.imageSmoothingEnabled=true;ctx.drawImage(tc,0,0,GW,GH,mx,my,GW*CS/W*mw,Math.min(mh,GH*CS/MH*mh));
   ctx.globalAlpha=.55;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(mx+camX/W*mw+0.5,my+camY/MH*mh+0.5,VW/W*mw-1,H/MH*mh-1);
   ctx.globalAlpha=.8;
   for(const t of tanks){if(t.hp<=0)continue;ctx.fillStyle=t.color;ctx.beginPath();ctx.arc(mx+t.x/W*mw,my+t.y/MH*mh-1,2.6,0,Math.PI*2);ctx.fill();}
+  const focus=tanks[cameraSeat];
+  if(focus?.hp>0){
+    ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(mx+focus.x/W*mw,my+focus.y/MH*mh-1,5.5,0,Math.PI*2);ctx.stroke();
+    ctx.font='bold 12px system-ui';ctx.textAlign='right';ctx.textBaseline='top';
+    ctx.lineWidth=3;ctx.strokeStyle='#182133';ctx.fillStyle='#fff';
+    const caption='◎ '+focus.name+' · '+focus.hp+' HP';
+    ctx.strokeText(caption,mx+mw,my+mh+4,mw+18);ctx.fillText(caption,mx+mw,my+mh+4,mw+18);
+  }
   ctx.fillStyle='#fff';for(const s of shots)ctx.fillRect(mx+clamp(s.x/W*mw,0,mw)-1,my+clamp(s.y/MH*mh,0,mh)-1,2,2);
   ctx.restore();
 }
@@ -967,11 +1000,13 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   if(!pan||pan.id!==e.pointerId)return;
   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(Math.hypot(dx,dy)>8)pan.moved=true;
-  if(pan.moved){camManual=true;camX=clamp(pan.camX-dx/scale,0,Math.max(0,W-VW));camY=clamp(pan.camY-dy/scale,0,Math.max(0,MH-PL+40));}
+  if(pan.moved){cameraSeat=-1;camManual=true;camX=clamp(pan.camX-dx/scale,0,Math.max(0,W-VW));camY=clamp(pan.camY-dy/scale,0,Math.max(0,MH-PL+40));}
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>cv.addEventListener(type,e=>{
   if(!pan||pan.id!==e.pointerId)return;
+  const tap=type==='pointerup'&&!pan.moved&&Math.hypot(e.clientX-pan.x,e.clientY-pan.y)<=8;
   pan=null;
+  if(tap)followAt(e);
 }));
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault();});
 [[lB,-1],[rB,1]].forEach(([b,d])=>{
@@ -1123,7 +1158,11 @@ window.TankView={
   if(state==='end'&&oldState!=='end'&&parent!==window)parent.postMessage({source:'ojjuda-tank',type:'finished'},location.origin);
   paths=[...tankHistory,...v.paths];
   if(changed){tankRenderEngine=engine;prepTerrainCanvas();tankRenderDirty=-1;buildRoster();this.resize();
-   if(!pan){camManual=false;camX=clamp(tanks[turn].x-VW/2,0,Math.max(0,W-VW));camY=0;}
+   if(!pan){
+    camManual=false;
+    const focus=state==='watch'&&tanks[cameraSeat]?.hp>0?tanks[cameraSeat]:tanks[turn];
+    camX=clamp(focus.x-VW/2,0,Math.max(0,W-VW));camY=0;
+   }
    tanks.forEach((t,i)=>{t.chip.title=t.name;const label=document.createElement('small');label.textContent=(v.teamBattle?((v.teams?.[i]??i%2)?'홍팀':'청팀')+' · ':'')+t.name+(i===window.TankOnline?.seat?.()?' (나)':'');t.chip.prepend(label);});
    resetAimInput();closePicker();}
   if(tankRenderDirty!==v.dirty){tDirty=true;tankRenderDirty=v.dirty;}
@@ -1147,7 +1186,7 @@ window.TankView={
   shake=Math.max(0,shake-.45);
   return had&&!this.hasEffects();
  },
- resetHistory(){tankHistory=[];paths=[];tankHP=null;tankDeaths.clear();tankBursts=[];tankDebris=[];tankQuake=null;tankQuakeFX=null;tankAimPreview=null;shake=0;},
+ resetHistory(){cameraSeat=-1;tankHistory=[];paths=[];tankHP=null;tankDeaths.clear();tankBursts=[];tankDebris=[];tankQuake=null;tankQuakeFX=null;tankAimPreview=null;shake=0;},
  refresh:syncUI,
  notify:showBanner,
  sound:sfx,
@@ -1168,6 +1207,6 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="./online.mjs?v=20261220-play12"></script>
+<script type="module" src="./online.mjs?v=20261220-night14"></script>
 </body>
 </html>

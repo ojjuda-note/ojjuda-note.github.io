@@ -77,9 +77,18 @@
     const seconds = Math.max(0, Math.ceil((Date.parse(room.deadline) - Date.now() - offset) / 1000));
     $('#marbleClock').textContent = room.status === 'active' ? (room.computerSeats?.includes(room.game.turn) ? '컴퓨터가 이어서 진행 · ' : spectating() ? '관전 중 · ' : room.seat === room.game.turn ? '내 차례 · ' : '상대 차례 · ') + seconds+'초' : '게임 종료';
   }
+  let pinnedSeat=null, previousAssets=[], assetChanges=[];
+  function trackStandings(first){
+    if(first){pinnedSeat=null;previousAssets=[];}
+    const totals=G.players.map(p=>p.bankrupt?0:assets(p));
+    assetChanges=totals.map((value,i)=>value-(previousAssets[i]??value));
+    previousAssets=totals;
+    if(!spectating()||!G.players[pinnedSeat]||G.players[pinnedSeat].bankrupt)pinnedSeat=null;
+    if(spectating()&&room.status==='active')camFollow(G.players[pinnedSeat??G.turn]);
+  }
   function controls() {
     if (!active()) return;
-    $('#marbleGameBar').hidden = false; $('#marbleControls').hidden = false;
+    $('#marbleGameBar').hidden = false;
     $('#marbleGameRoom').textContent = `방 ${room.code} · ${room.game.players[room.seat]?.name || ''}`;
     $('#quitBtn').textContent = '기권'; $('#quitBtn').classList.toggle('hidden', spectating() || room.status !== 'active');
     tick();
@@ -88,7 +97,19 @@
     if (controlsKey === key) return; controlsKey = key;
     rollResolve = null; pickResolve = null; pickAllowed = null; R.pickSet = null; R.diceReady = false; R.holding = false;
     $('#rollBtn').classList.add('hidden'); $('#seg').classList.add('off');
-    const el = $('#marbleControls'); el.classList.toggle('waiting', !own);
+    const controlsPanel=$('#marbleControls');
+    controlsPanel.hidden=false;
+    let el=controlsPanel;
+    $('#tourCameraPanel')?.remove();
+    if(spectating()&&room.status==='active'&&connected&&!animating&&G?.players?.length){
+      controlsPanel.hidden=true;
+      controlsPanel.replaceChildren();
+      el=document.createElement('nav');
+      el.id='tourCameraPanel';el.className='marble-controls';
+      el.setAttribute('aria-label','관전 시점 선택');
+      controlsPanel.after(el);
+    }
+    el.classList.toggle('waiting', !own);
     if (room.status === 'finished') { el.innerHTML = '<p>게임이 끝났어요. 결과를 확인해 주세요.</p>'; return; }
     if (!own) {
       if (spectating() && connected && !animating && G?.players?.length) {
@@ -97,17 +118,35 @@
         const current = G.players[turn];
         const event = room.game.events?.find(e=>e.kind==='dice');
         const dice = event ? ' · 주사위 '+event.a+' + '+event.b : '';
-        el.innerHTML = '<p aria-live="polite">'+escape(current.name)+' 차례'+dice+'</p><div class="tour-spectate">'+seats.map(({p,i},n)=>
-          '<button type="button" data-camera="'+i+'" aria-label="'+escape(p.name)+' 말 보기">'+(turn===i?'▶ ':'')+(n+1)+'위 '+escape(p.name)+' · '+fmt(assets(p))+'</button>').join('')+'</div>';
-        el.querySelectorAll('[data-camera]').forEach(button=>button.onclick=()=>{
-          if(spectating() && G.players[button.dataset.camera]) camFollow(G.players[button.dataset.camera]);
+        const seatsHTML=seats.map(({p,i},n)=>{
+          const diff=assetChanges[i];
+          const delta=diff?' ('+(diff>0?'+':'')+fmt(diff)+')':'';
+          const summary=(n+1)+'위 '+escape(p.name)+' · '+fmt(assets(p))+delta;
+          return '<button type="button" data-camera="'+i+'" aria-pressed="'+(i===pinnedSeat)+'" aria-label="'+summary+' 시점 고정">'+(turn===i?'▶ ':'')+summary+'</button>';
+        }).join('');
+        el.innerHTML='<p aria-live="polite">'+escape(current.name)+' 차례'+dice+'</p><div class="tour-spectate">'+seatsHTML+'</div>';
+        const buttons=el.querySelectorAll('[data-camera]');
+        const mark=()=>buttons.forEach(button=>{
+          const on=Number(button.dataset.camera)===pinnedSeat;
+          button.setAttribute('aria-pressed',String(on));
+          button.style.boxShadow=on?'inset 0 0 0 2px #ffdb74':'';
+          button.style.color=on?'#ffdb74':'';
         });
+        buttons.forEach(button=>button.onclick=()=>{
+          const i=Number(button.dataset.camera);
+          if(!spectating()||!G.players[i]||G.players[i].bankrupt)return;
+          pinnedSeat=pinnedSeat===i?null:i;
+          camFollow(G.players[pinnedSeat??turn]);mark();
+        });
+        mark();
+        if(pinnedSeat!==null)el.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
         return;
       }
       const text = !connected ? messages.unavailable : busy || pending ? '선택을 전달하고 있어요…' : animating ? '게임이 진행되고 있어요…' : room.computerSeats?.includes(room.game.turn) ? `${room.game.players[room.game.turn].name}님의 자리를 컴퓨터가 이어서 진행해요.` : `${room.game.players[room.game.turn].name}님이 선택하고 있어요.`;
       el.innerHTML = `<p>${escape(text)}</p>`; say(text); return;
     }
-    say(pr.title);
+    const change=assetChanges[room.seat];
+    say(pr.title+(change&&pr.kind==='roll'?' · 자산 '+(change>0?'+':'')+fmt(change):''));
     let choices;
     if (pr.kind === 'roll') {
       choices = '<button type="button" data-marble-roll>🎲 주사위 굴리기</button>';
@@ -157,7 +196,7 @@
       G = JSON.parse(JSON.stringify(room.game));
       if (first) { begin({online:true}); activeId = room.id; }
       if (!R.ok) { issue('이 기기에서 3D 화면을 열지 못했어요. 다른 브라우저에서 다시 열어 주세요.'); return; }
-      render(); placePieces(); setFace(cur());
+      render(); placePieces(); setFace(cur());trackStandings(first);
       $('#log').innerHTML = G.log.map(text => `<li>${escape(text)}</li>`).join('');
       if (room.status === 'finished') showResult();
       else if(room.game.players[room.seat]?.bankrupt&&eliminationKey!==room.id){
@@ -215,6 +254,7 @@
     if (!selected) return;
     selected = false; epoch++; GEN++; clearTimeout(timer); timer = 0; pending = null; busy = false; activeId = null;
     if (room?.game) G = null; room = null; rollResolve = null; pickResolve = null; R.pickSet = null; R.diceReady = false;
+    $('#tourCameraPanel')?.remove();
     $('#tourLocal').hidden = false; $('#marbleLobby').hidden = true; $('#marbleGameBar').hidden = true; $('#marbleControls').hidden = true;
     $('#quitBtn').textContent = '끝내기'; $('#sheet2').classList.add('hidden'); $('#sheet2').classList.remove('result-view'); issue('');
   }

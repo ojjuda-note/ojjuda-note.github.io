@@ -230,6 +230,7 @@ function markLocalHost(){
   window.DrinkingTableView?.result(app.querySelector('.play-body'),r.nextHost);
 }
 function cleanup(){
+  clearTimeout(round?.coverTimer);
   round?.stopShape?.();
   round?.rouletteBoard?.destroy();
   if(round?.nextHost)players=hostFirst(round.nextHost);
@@ -315,6 +316,7 @@ function shell(body,scene=false){
   if(round?.phase==='done'&&game.id!=='partyroulette')markLocalHost();
   if(publicParty&&round?.phase==='done')offerRelay();
   window.DrinkingGameScreen?.local(game.id,round,app);
+  if(publicParty)app.querySelector('.play-shell').dataset.stage=round?.phase||'intro';
 }
 function pageIntro(copy,enough){
   shell('<h2><span class="suite-kicker">'+game.num+' · '+esc(game.category)+'</span>'+copy.heading.map(esc).join('<br>')+'</h2>'+
@@ -428,7 +430,7 @@ function secretPlay(){
   const press=app.querySelector('[data-sc-press]'),pass=app.querySelector('[data-sc-pass]');
   if(publicParty)press.setAttribute('aria-label','비밀 숫자 누르기 · 이번 차례 3회 남음');
   press.onclick=()=>{
-    if(round!==r||r.phase!=='press'||r.used>=3)return;
+    if(round!==r||r.phase!=='press'||r.used>=3||performance.now()<(r.passUntil||0))return;
     const until=controls.pressFeedback(press);
     r.total++;r.used++;
     if(publicParty){press.setAttribute('aria-label','비밀 숫자 누르기 · 이번 차례 '+(3-r.used)+'회 남음');pass.textContent='넘기기 · '+r.used+'/3'}
@@ -439,9 +441,14 @@ function secretPlay(){
       return;
     }
     press.disabled=r.used===3;pass.disabled=false;
+    if(publicParty&&r.used===3){
+      pass.textContent='다음은 '+players[(r.turn+1)%players.length]+' · 자동 전달';
+      setTimeout(()=>{if(round===r&&press.isConnected&&r.phase==='press'&&r.used===3&&!document.hidden&&!feedback.open)pass.click()},Math.max(650,until-performance.now()+260));
+    }
   };
   pass.onclick=()=>{
     if(round!==r||r.phase!=='press'||!r.used)return;
+    if(publicParty)r.passUntil=performance.now()+330;
     r.hand=(r.hand||1)+1;r.used=0;r.turn=(r.turn+1)%players.length;fx.play('turn');
     secretPlay();
   };
@@ -482,9 +489,22 @@ async function begin(){
           end('가리킨 사람이 당첨!',publicParty?(model.turn-1)+'회 통과 · 마지막에 가리킨 사람이 당첨이에요.':'방금 휴대폰이 가리킨 사람이 이번 판의 당첨자예요.',null);
         }
       });
+      if(publicParty){
+        const trigger=app.querySelector('.pr-trigger'),status=app.querySelector('.pr-status');
+        // Only show chances after the cylinder is locked. Never expose the loaded index.
+        function odds(){
+          if(round!==r||model.step!=='play'||r.phase!=='play')return;
+          const left=model.chambers-model.turn+1;
+          if(left<1)return;
+          model.message=(model.turn>1?'불발 · 폰을 넘겨요':'한 사람을 가리켜요')+' · '+left+'칸 중 1칸 ('+Math.round(100/left)+'%)';
+          status.textContent=model.message;
+        }
+        app.querySelector('.pr-next')?.addEventListener('click',odds);
+        trigger?.addEventListener('click',()=>{if(status.textContent!=='팡!')odds()});
+      }
       return;
     }
-    case 'croc':r.trap=rand(CROC_TOOTH_COUNT);r.pressed=new Set();return croc();
+    case 'croc':r.escapes=new Set();r.trap=rand(CROC_TOOTH_COUNT);r.pressed=new Set();return croc();
     case 'bottle':return chooseBottleTable();
     case 'shapematch':r.records=[];return shapeReady();
     case 'stopwatch':
@@ -528,7 +548,8 @@ function croc(snap=false){
   shell(tag(r.turn)+'<h2>'+(snap?'딱! 악어한테 물렸어요':'이빨 하나를 골라요')+'</h2><p class="croc-hint" role="status">'+hint+'</p>'+
     (snap?actions(btn('확인','ack-bite')):'')+
     '<div class="croc-toy'+(snap?' snapped':'')+'">'+art('croc-board','croc-board')+
-    '<div class="teeth">'+teeth+'</div></div>');
+    '<div class="teeth">'+teeth+'</div></div>'+
+    (publicParty&&!snap&&!r.escapes.has(r.turn)&&r.pressed.size<CROC_TOOTH_COUNT-1?btn('이번 차례 넘기기 · 한 번','croc-pass','play-chip'):''));
   if(snap)app.querySelector('[data-action="ack-bite"]').focus();
 }
 const bottleTables={
@@ -547,15 +568,23 @@ function chooseBottleTable(){
   shell('<h2>어떤 테이블에 앉았나요?</h2><div class="bottle-setup">'+
     '<fieldset><legend>테이블 모양</legend><div class="table-options">'+shapes+'</div></fieldset>'+
     '<fieldset><legend>테이블 방향</legend><div class="direction-options">'+directions+'</div></fieldset></div>'+
-    actions(btn('자리 선택하기','set-bottle-table')));
+    actions(...(publicParty?[btn('자동 배치','auto-seat'),btn('직접 배치','set-bottle-table','quiet')]:[btn('자리 선택하기','set-bottle-table')])));
 }
-function setBottleTable(){
+function setBottleTable(auto=false){
   if(round.phase!=='table')return;
   const table=$('input[name="table-shape"]:checked').value;
   const direction=$('input[name="table-direction"]:checked').value;
   if(!Object.hasOwn(bottleTables,table)||!['horizontal','vertical'].includes(direction))return;
   const sameTable=round.table===table&&round.direction===direction&&Array.isArray(round.positions);
   const positions=seatNames.map((_,i)=>sameTable?round.positions[i]??null:null);
+  if(auto){
+    for(let i=0;i<positions.length;i++){
+      const angle=(i/positions.length)*Math.PI*2-Math.PI/2;
+      const x=Math.cos(angle),y=Math.sin(angle);
+      const distance=(table==='square'||table==='long')?39/Math.max(Math.abs(x),Math.abs(y)):39;
+      positions[i]={left:50+distance*x,top:50+distance*y};
+    }
+  }
   Object.assign(round,{table,direction,positions,seatHistory:[],angle:0});
   fx.play('tap');editBottleSeats();
 }
@@ -649,13 +678,13 @@ function showBottle(){
   const roster=seatNames.map((name,i)=>'<li>'+(picking?'<button data-action="edit-player" data-value="'+i+'" aria-pressed="'+(i===r.activePlayer)+'" aria-label="'+esc(name)+(r.positions[i]?' 자리 옮기기':' 자리 놓기')+'">':'')+
     '<b>'+(i+1)+'</b>'+esc(name)+(picking?'</button>':'')+'</li>').join('');
   const heading=picking?(complete?'자리를 확인해 주세요':esc(seatNames[r.activePlayer])+'님의 자리는 어디인가요?'):'병을 돌려 보세요';
-  const hint=picking?(complete?'자리를 끌어 옮길 수 있어요. 준비되면 병을 돌려요.':'테이블에서 앉은 곳을 누르세요. 다른 이름을 골라 자리를 정할 수도 있어요.'):'화면을 터치하면 병이 서서히 멈춰요.';
+  const hint=publicParty&&picking&&complete?'번호를 끌어 자리를 옮겨요.':picking?(complete?'자리를 끌어 옮길 수 있어요. 준비되면 병을 돌려요.':'테이블에서 앉은 곳을 누르세요. 다른 이름을 골라 자리를 정할 수도 있어요.'):'화면을 터치하면 병이 서서히 멈춰요.';
   const controls=picking?actions(complete?btn('병 돌리기','spin'):'',r.seatHistory.length?btn('한 번 되돌리기','undo-seat','quiet'):'',btn('테이블 다시 선택','change-table','quiet')):'';
   const ratio=bottleTables[r.table].ratio,vertical=r.direction==='vertical';
   const size=ratio===1?340:vertical?490/ratio:490;
   const surface=picking?'<button type="button" class="seat-surface" aria-label="'+esc(seatNames[r.activePlayer])+' 자리 놓기. 방향키로 위치를 정한 뒤 엔터를 누르세요."></button>':'';
   shell('<h2 id="bottle-title">'+heading+'</h2><p id="bottle-hint" aria-live="polite">'+hint+'</p>'+
-    '<div class="dial bottle-dial table-'+r.table+' '+r.direction+'" style="aspect-ratio:'+(vertical?1/ratio:ratio)+';--board-width:'+size+'px">'+art('pointer')+surface+seats+'</div>'+
+    '<div class="dial bottle-dial table-'+r.table+' '+r.direction+'" style="aspect-ratio:'+(vertical?1/ratio:ratio)+';--seat-ratio:'+(vertical?1/ratio:ratio)+';--board-width:'+size+'px">'+art('pointer')+surface+seats+'</div>'+
     '<div id="spin-status">'+controls+'</div><ul class="bottle-seats" aria-label="참가자 자리">'+roster+'</ul>');
   if(picking)bindSeatBoard();
 }
@@ -770,7 +799,22 @@ function animateBottle(now){
   r.lastTick=tick;
   r.bottleFrame=requestAnimationFrame(animateBottle);
 }
-function bomb(){const r=round;shell(tag(r.turn)+'<h2>'+esc(r.topic)+'</h2>'+art('bomb','mini-art pulse')+'<p>주제에 맞는 답을 하나 말하고 바로 넘기세요. 이미 나온 답은 안 돼요.</p>'+actions(btn('말했어요 · 다음 사람','pass-bomb')))}
+function bomb(){
+  const r=round;
+  const info=publicParty?'<div class="fuse" aria-label="전달 '+r.passes+'회">'+players.map((_,i)=>'<i class="'+(i===r.turn?'current':i<r.turn?'past':'')+'"></i>').join('')+'</div><p>대답하고 폭탄을 옆으로 밀어요</p>':'<p>주제에 맞는 답을 하나 말하고 바로 넘기세요. 이미 나온 답은 안 돼요.</p>';
+  shell(tag(r.turn)+'<h2>'+esc(r.topic)+'</h2>'+art('bomb','mini-art pulse')+info+actions(btn('말했어요 · 다음 사람','pass-bomb')));
+  if(!publicParty)return;
+  const fuse=app.querySelector('.play-body');let down;
+  fuse.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+    down={id:e.pointerId,x:e.clientX,y:e.clientY};fuse.setPointerCapture?.(e.pointerId);
+  };
+  fuse.onpointercancel=()=>{down=null};
+  fuse.onpointerup=e=>{
+    if(down?.id!==e.pointerId)return;const dx=Math.abs(e.clientX-down.x),dy=Math.abs(e.clientY-down.y);down=null;
+    if(r===round&&dx>56&&dx>dy*1.4)handle('pass-bomb');
+  };
+}
 let watchTenths=50;
 function watchCase(reading,live=false){
   return '<span class="watch-case"><span class="watch-crown"></span><span class="watch-bezel">'+
@@ -799,6 +843,13 @@ function watchSetup(){
   $('#watch-plus').onclick=()=>setWatchTarget(watchTenths+1);
   $('#watch-target').oninput=e=>setWatchTarget(Math.round(Number(e.target.value)*10));
 }
+function precisionChart(records,target){
+  const extent=Math.max(20,...records.map(v=>Math.abs(v-target)));
+  return '<div class="precision-chart" aria-label="목표 시간 오차">'+records.map((v,i)=>{
+    const d=v-target,at=50+d*45/extent;
+    return '<div><strong>'+name(i)+'</strong><span><i style="left:'+at+'%"></i></span><b>'+(d>0?'+':'')+(d/100).toFixed(2)+'초</b></div>';
+  }).join('')+'</div>';
+}
 function watchScreen(running,interrupted=false){
   const r=round;
   shell(tag(r.turn)+'<h2>목표 '+(r.target/100).toFixed(1)+'초</h2>'+
@@ -812,10 +863,56 @@ function readyWatch(interrupted=false){
 }
 function shapeReady(){
   round.phase='shape-ready';
-  shell(tag(round.turn)+'<h2>휴대폰을 받아 주세요</h2><p>녹색 동그라미가 보이면 화면을 누르세요.</p>'+
-    actions(btn('내 차례 시작','shape-go')));
+  const r=round;
+  shell(tag(r.turn)+'<h2>'+(r.trials?'반응 측정 · '+(r.splits.length+1)+'/3':'휴대폰을 받아 주세요')+'</h2><p>녹색 동그라미가 보이면 화면을 누르세요.</p>'+
+    (r.trials?'<p>'+r.splits.map(ms=>ms+' ms').join(' · ')+'</p>':'')+
+    actions(btn('내 차례 시작','shape-go'),publicParty&&!r.turn&&!r.trials?btn('3회 중앙값 대결','shape-triple','quiet'):''));
+
 }
 
+// This surface belongs to the one-phone table. Cancel on every interruption.
+function reactionBoard(field,{finish,interrupt}){
+  const controller=new AbortController(),{signal}=controller;
+  const kinds=['amber','violet','mint','red'];
+  const sequence=shuffled(kinds).slice(0,2+rand(3));
+  sequence.push('go');
+  let timer,frame,started=null,penalty=0,lastTap=-Infinity;
+  const symbol=document.createElement('i'),cue=document.createElement('span');
+  field.replaceChildren(symbol,cue);field.classList.add('reflex');
+  cue.setAttribute('role','status');
+  function stop(){controller.abort();clearTimeout(timer);cancelAnimationFrame(frame)}
+  function pause(){if(signal.aborted)return;stop();interrupt()}
+  function next(){
+    frame=requestAnimationFrame(()=>{
+      if(!field.isConnected||document.hidden)return pause();
+      const kind=sequence.shift();
+      symbol.className='reflex-'+kind;
+      symbol.style.left=(25+rand(51))+'%';
+      symbol.style.top=(26+rand(35))+'%';
+      cue.textContent=penalty?'성급한 터치 +'+penalty+' ms':'녹색 원을 기다려요';
+      if(kind==='go'){
+        started=performance.now();cue.textContent='지금 누르세요!';
+        timer=setTimeout(pause,10000);
+      }else timer=setTimeout(next,560+rand(510));
+    });
+  }
+  function tap(){
+    const now=performance.now();
+    if(document.hidden||now-lastTap<250)return;
+    lastTap=now;
+    if(started===null){
+      penalty+=350;cue.textContent='성급한 터치 +'+penalty+' ms';return;
+    }
+    handoffUntil=now+260;stop();finish(Math.max(1,Math.round(now-started))+penalty);
+  }
+  field.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0){e.preventDefault();tap()}},{signal});
+  field.addEventListener('click',e=>{if(e.detail===0)tap()},{signal});
+  field.addEventListener('keydown',e=>{if(!e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();tap()}},{signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
+  document.addEventListener('click',e=>{if(e.target.closest('#effects,[data-drinking-help]'))pause()},{capture:true,signal});
+  window.addEventListener('blur',pause,{signal});
+  field.focus({preventScroll:true});next();return stop;
+}
 function shapeGo(){
   const r=round;
   if(r?.phase!=='shape-ready'||document.hidden)return;
@@ -824,13 +921,19 @@ function shapeGo(){
     '<div class="sm-field" role="button" tabindex="0" aria-label="도형이 들어오는 게임 화면">'+
     '<span class="sm-piece" hidden></span><img class="sm-ghost" src="/games/shapematch/ghost.svg" alt="귀신" hidden>'+
     '<span class="sm-hint"></span><span class="sm-live" aria-live="polite"></span></div>');
-  r.stopShape=window.OjjudaShapeMatch.play(app.querySelector('.sm-field'),{
+  const play=publicParty?reactionBoard:window.OjjudaShapeMatch.play;
+  r.stopShape=play(app.querySelector('.sm-field'),{
     scare:()=>fx.play('shape-scare'),
     interrupt:()=>{if(r===round&&r.phase==='shape-live'){fx.quiet();r.stopShape=null;shapeReady()}},
     finish:ms=>{
       if(r!==round||r.phase!=='shape-live')return;
+      if(r.trials){
+        r.splits.push(ms);r.stopShape=null;
+        if(r.splits.length<3)return shapeReady();
+        ms=[...r.splits].sort((a,b)=>a-b)[1];r.splits=[];
+      }
       r.stopShape=null;r.records.push(ms);r.phase='shape-score';fx.play('stop');
-      shell(tag(r.turn)+'<h2>'+ms+' ms</h2><p>반응 시간'+(publicParty?personal('shape',r.turn,ms,' ms'):'')+'</p>'+
+      shell(tag(r.turn)+'<h2>'+ms+' ms</h2><p>'+(r.trials?'3회 중앙값':'반응 시간')+(publicParty?personal('shape',r.turn,ms,' ms'):'')+'</p>'+
         actions(btn(r.turn+1<players.length?'다음 참가자':'당첨자 보기','shape-next')));
       app.querySelector('[data-action="shape-next"]').focus({preventScroll:true});
     }
@@ -902,17 +1005,23 @@ function nextWatch(){
   const winners=ordered.filter(p=>p.error===ordered[0].error);
   const rows=ordered.map(p=>'<tr><th scope="row">'+name(p.i)+'</th><td>'+(p.score/100).toFixed(2)+'초</td><td>'+(p.error/100).toFixed(2)+'초</td></tr>').join('');
   shell('<span class="turn-tag">라운드 결과</span><h2>'+winners.map(p=>name(p.i)).join(' · ')+(winners.length>1?' 공동 1등!':' 1등!')+'</h2>'+
-    '<p>목표 시간에 가장 가깝게 멈췄어요.</p><p>목표 '+(r.target/100).toFixed(1)+'초</p><table class="watch-results"><thead><tr><th>참가자</th><th>기록</th><th>목표와 차이</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    (publicParty?'<p>목표 '+(r.target/100).toFixed(1)+'초 · 왼쪽은 빠름, 오른쪽은 늦음</p>'+precisionChart(r.records,r.target):'<p>목표 시간에 가장 가깝게 멈췄어요.</p><p>목표 '+(r.target/100).toFixed(1)+'초</p><table class="watch-results"><thead><tr><th>참가자</th><th>기록</th><th>목표와 차이</th></tr></thead><tbody>'+rows+'</tbody></table>')+
     roundActions(btn('게임 목록','menu','quiet'),btn('한 판 더','watch-setup')));
 }
 function privateScreen(title,description,face,button){
   shell('<span class="turn-tag">비공개 · '+(round.pos+1)+' / '+players.length+'</span><h2>'+title+'</h2><p>'+description+'</p><div class="private-card '+(round.revealed?'':'hidden-face')+'">'+art(round.revealed?game.id:'back','secret-art')+'<strong>'+face+'</strong></div>'+button)
 }
+function guardCard(r){
+  clearTimeout(r.coverTimer);
+  if(publicParty&&r.revealed)r.coverTimer=setTimeout(()=>{if(round===r)privateCover()},15000);
+}
+window.addEventListener('blur',()=>{if(publicParty)privateCover()});
 function deal(){
   const r=round;let info='비밀 카드';
   if(r.revealed){if(game.id==='king')info=r.roles[r.pos]===0?'당신은 왕!':r.roles[r.pos]+'번';
     if(game.id==='liar')info=r.secret===r.pos?'당신은 라이어':esc(r.word);
     if(game.id==='mission')info=esc(r.pair[Number(r.secret===r.pos)]);}
+  guardCard(r);
   privateScreen(name(r.pos)+'님'+(r.revealed?'의 카드':'에게 폰을 주세요'),r.revealed?'혼자 확인한 뒤 카드를 가려 주세요.':'다른 사람은 잠시 화면을 보지 마세요.',info,actions(r.revealed?btn('카드 가리기','hide'):btn('내 카드 보기','reveal')))
 }
 function afterDeal(){const r=round;r.revealed=false;
@@ -920,7 +1029,32 @@ function afterDeal(){const r=round;r.revealed=false;
     r.phase='king';r.number=publicParty?1+rand(players.length-1):1;r.second=null;return king();
   }
   r.phase='talk';
+  if(publicParty){
+    if(game.id==='mission')return cueMission();
+    r.speaker=rand(players.length);r.clues=0;return clueTurn();
+  }
   shell('<h2>'+(game.id==='liar'?'한 사람씩 힌트를 말해요':'하나, 둘, 셋! 동시에 흉내 내요')+'</h2><p>'+(game.id==='liar'?'정답과 초성은 말하지 마세요. 각자 힌트를 하나씩 주고, 누가 단어를 모르는지 찾아봐요.':'말이나 소품 없이 혼자 표현해 주세요. 다른 사람에게 닿지 않아요. 누가 다른 동작을 했나요?')+'</p>'+actions(btn('비밀 투표 시작','start-vote')),true)
+}
+function clueTurn(){
+  const r=round;
+  if(r.clues===players.length)return startVotes('liar');
+  shell(tag((r.speaker+r.clues)%players.length)+'<h2>한마디 힌트</h2><p>정답과 초성은 비밀이에요</p>'+
+    progressDots(r.clues)+actions(btn(r.clues+1===players.length?'마지막 힌트 · 투표':'다음 힌트','next-clue'),btn('바로 투표','start-vote','quiet')));
+}
+function cueMission(){
+  const r=round;
+  if(r.phase!=='talk')return;
+  r.phase='mission-cue';
+  shell('<h2>동시에 흉내 내요</h2><div class="countdown" id="mission-beat" role="status">3</div>');
+  fx.play('count');
+  timed(3000,()=>{
+    if(round!==r)return;
+    r.phase='talk';fx.play('stop');
+    shell('<h2>지금!</h2><p>누구의 동작이 달랐나요?</p>'+actions(btn('비밀 투표 시작','start-vote'),btn('다시 맞추기','cue-again','quiet')));
+  },1000,b=>{$('#mission-beat').textContent=b;fx.play('count')});
+}
+function progressDots(pos){
+  return '<div class="fuse" aria-label="'+(pos+1)+' / '+players.length+'">'+players.map((_,i)=>'<i class="'+(i===pos?'current':i<pos?'past':'')+'"></i>').join('')+'</div>';
 }
 function king(){
   const r=round,count=players.length-1;
@@ -947,6 +1081,16 @@ function king(){
     switchRecipients(r.second===r.number?null:r.second);
     if(count>1)$('#king-second').innerHTML=secondOptions();
   };
+  if(publicParty&&count>1){
+    const draw=document.createElement('button');
+    draw.type='button';draw.className='play-chip';draw.textContent='두 번호 무작위 추첨';
+    $('#king-order-form .king-numbers').after(draw);
+    draw.onclick=()=>{
+      const [first,other]=shuffled(Array.from({length:count},(_,i)=>i+1));
+      r.number=first;$('#king-number').value=first;switchRecipients(other);
+      $('#king-second').innerHTML=secondOptions();fx.play('deal');
+    };
+  }
   if(count>1)$('#king-second').onchange=e=>switchRecipients(Number(e.target.value)||null);
 }
 function kingResult(){
@@ -1070,18 +1214,21 @@ function dealTruth(){
 function revealTruth(value){
   if(round.phase!=='truth-pick'||(value!=='0'&&value!=='1'))return;
   const card=round.truthCards[Number(value)];
+  round.reserve=publicParty?round.truthCards[1-Number(value)]:null;
   if(card.question)showTruthQuestion(round,card.flavor==='spicy',card.question);
 }
 function showTruthQuestion(r,spicy,question){
   r.phase='truth-answer';fx.play('truth');
   shell(truthTurn(r)+'<div class="truth-front '+(spicy?'truth-spicy':'truth-mild')+'">'+
     '<h2 tabindex="-1" id="truth-title">'+(spicy?'빨간맛':'순한맛')+'</h2><p>'+esc(question)+'</p></div>'+
-    actions(btn('답했어요','truth-next'),btn('패스','truth-pass','quiet')));
+    actions(btn('답했어요','truth-next'),btn('패스','truth-pass','quiet'))+
+    (r.reserve?.question&&r.reserve.question!==question?btn('다른 카드로 교환'+(r.truthSettings.showFlavor?' · '+(r.reserve.flavor==='spicy'?'빨간맛':'순한맛'):''),'truth-swap','play-chip'):''));
+
   $('#truth-title').focus({preventScroll:true});
 }
 function initialReady(){
   const r=round;r.seconds=publicParty?Math.max(3,5-Math.floor((r.chain||0)/r.alive.length)):5;r.phase='initial-ready';const turn=r.alive[r.turn];
-  shell(tag(turn)+'<h2>준비되면 시작하세요</h2><p>초성 <b>'+esc(r.initial)+'</b> · 남은 사람 '+r.alive.length+'명<br>'+r.seconds+'초 안에 두 글자 단어를 말해요. 같은 초성에서 이미 나온 단어는 안 돼요.</p>'+actions(btn(r.seconds+'초 시작','initial-go')),true)
+  shell(tag(turn)+(publicParty?progressDots(r.turn):'')+'<h2>'+(publicParty&&r.chain?r.chain+'개 성공 · 다음 단어':'준비되면 시작하세요')+'</h2><p>초성 <b>'+esc(r.initial)+'</b> · 남은 사람 '+r.alive.length+'명<br>'+r.seconds+'초 안에 두 글자 단어를 말해요. 같은 초성에서 이미 나온 단어는 안 돼요.</p>'+actions(btn(r.seconds+'초 시작','initial-go')),true)
 }
 function initialGo(){
   const r=round;if(r.phase==='intermission')r.seconds=5;r.phase='initial-live';shell(tag(r.alive[r.turn])+'<h2>'+esc(r.initial)+'</h2><p>새 단어를 소리 내어 말해요.</p><div class="countdown" id="seconds">'+r.seconds+'</div>'+actions(btn('말했어요','word-ok'),btn('중복·오답','word-out','quiet')));
@@ -1101,7 +1248,7 @@ function upDown(lastGuess){
     '<h2 class="updown-hint '+(higher?'higher':'lower')+'">'+lastGuess+' '+(higher?'↑ 업!':'↓ 다운!')+'</h2><p>'+
     (higher?'더 큰 숫자예요.':'더 작은 숫자예요.')+'</p>';
   shell(tag(r.turn)+feedback+(publicParty?spread:'')+'<form class="party-prompt updown-form" id="updown-form" novalidate>'+
-    '<label id="updown-range" for="updown-value">남은 범위 <strong>'+range+'</strong></label>'+
+    '<label id="updown-range" for="updown-value">'+(publicParty&&r.high-r.low<9?'바로 선택':'남은 범위')+' <strong>'+range+'</strong></label>'+
     '<div><input class="field" id="updown-value" inputmode="numeric" type="text" required autocomplete="off" aria-describedby="updown-range updown-error" aria-label="추측할 숫자">'+
     '<button class="start" type="submit">숫자 외치기</button></div><p id="updown-error" role="alert"></p></form>');
   const form=$('#updown-form'),field=$('#updown-value'),error=$('#updown-error');
@@ -1111,6 +1258,15 @@ function upDown(lastGuess){
     for(const n of [1,2,3,4,5,6,7,8,9,'지움',0,'⌫']){
       const key=document.createElement('button');key.type='button';key.textContent=n;
       key.onclick=()=>{field.value=n==='지움'?'':n==='⌫'?field.value.slice(0,-1):String(Number((field.value+n).slice(0,3)));error.textContent='';field.removeAttribute('aria-invalid')};pad.append(key);
+    }
+    if(r.high-r.low<9){
+      pad.replaceChildren();
+      for(let v=r.low;v<=r.high;v++){
+        const choice=document.createElement('button');choice.type='button';choice.textContent=v;
+        choice.onclick=()=>{field.value=v;form.requestSubmit()};pad.append(choice);
+      }
+      pad.setAttribute('aria-label','남은 숫자 바로 선택');
+      form.querySelector('button[type=submit]').textContent='직접 입력 확인';
     }
     form.append(pad);
     if(r.low===r.high)field.value=r.low;
@@ -1134,7 +1290,7 @@ function fingerPrompt(){
   const r=round,turn=r.turn,picker=window.FingerConditions;
   r.phase='party-prompt';
   shell(tag(turn)+'<h2>접을 조건을 골라요</h2><form class="party-prompt" id="party-prompt">'+picker.markup()+
-    '<button class="start" type="submit" disabled>이 지시로 시작</button></form>'+fingerScoreboard());
+    '<button class="start" type="submit" disabled>이 지시로 시작</button></form>'+fingerScoreboard()+(publicParty&&r.lastFold?btn('직전 차례 수정','undo-fold','play-chip'):''));
   picker.mount($('#party-prompt'),picker.draft(),()=>prompts.fingerBank(),(prompt,manual)=>{
     if(round!==r||r.phase!=='party-prompt'||r.turn!==turn)return;
     if(manual)prompts.submit('fingers',prompt);
@@ -1156,6 +1312,7 @@ function showFold(r,prompt){
     e.preventDefault();
     if(round!==r||r.phase!=='fold')return;
     const checked=e.currentTarget.querySelectorAll('input:checked');
+    if(publicParty)r.lastFold={turn:r.turn,prompt:r.prompt,fingers:r.fingers.slice(),checked:[...checked].map(box=>box.value)};
     for(const box of checked)r.fingers[Number(box.value)]--;
     const losers=players.filter((_,i)=>r.fingers[i]===0);
     if(losers.length)return end(losers.join(' · ')+(losers.length>1?' 함께 걸렸어요!':'님이 걸렸어요!'),'다섯 손가락을 모두 접었어요.');
@@ -1194,9 +1351,9 @@ function canVoteFor(index){
   return index<players.length&&(index!==round.pos||(round.voteKind==='imagevote'&&players.length===2));
 }
 function vote(){
-  const r=round;if(!r.revealed)return privateScreen(name(r.pos)+'님에게 폰을 주세요',r.voteKind==='imagevote'?'누가 누구를 골랐는지는 공개되지 않아요.':'선택은 마지막에 함께 공개해요.',r.finalists?'동점 · 결선 투표':'비밀 투표',actions(btn('내 투표 열기','open-vote')));
+  const r=round;guardCard(r);if(!r.revealed)return privateScreen(name(r.pos)+'님에게 폰을 주세요',r.voteKind==='imagevote'?'누가 누구를 골랐는지는 공개되지 않아요.':'선택은 마지막에 함께 공개해요.',r.finalists?'동점 · 결선 투표':'비밀 투표',actions(btn('내 투표 열기','open-vote')));
   const items=r.voteKind==='minority'?r.pair.map((v,i)=>[i,v]):players.flatMap((v,i)=>canVoteFor(i)?[[i,v]]:[]);
-  shell('<span class="turn-tag">비공개 · '+(r.pos+1)+' / '+players.length+'</span><h2>'+name(r.pos)+'님의 선택</h2><p>'+(r.voteKind==='imagevote'?esc(r.prompt)+'<br>'+(players.length===2?'둘이 할 때는 나도 고를 수 있어요.':'나를 제외한 한 명을 골라요.'):r.voteKind==='minority'?'둘 중 하나만 고른다면?':'가장 의심되는 한 명을 골라 주세요.')+'</p>'+choiceList(items,'cast'));
+  shell('<span class="turn-tag">비공개 · '+(r.pos+1)+' / '+players.length+'</span><h2>'+name(r.pos)+'님의 선택</h2><p>'+(r.voteKind==='imagevote'?esc(r.prompt)+'<br>'+(players.length===2?'둘이 할 때는 나도 고를 수 있어요.':'나를 제외한 한 명을 골라요.'):r.voteKind==='minority'?'둘 중 하나만 고른다면?':'가장 의심되는 한 명을 골라 주세요.')+'</p>'+(publicParty?progressDots(r.pos):'')+choiceList(publicParty&&r.voteKind==='imagevote'?shuffled(items):items,'cast'));
 }
 function votesDone(){
   const r=round;r.phase='done';fx.play('result');
@@ -1212,7 +1369,8 @@ function votesDone(){
     const sets=[[],[]];r.votes.forEach((v,i)=>sets[v].push(name(i)));
     const [a,b]=sets.map(group=>group.length);
     const heading=publicParty&&Math.min(a,b)===1&&a!==b?players[r.votes.indexOf(a<b?0:1)]+' · 단독 소수파!':a===b?'정확히 반반!':a*b===0?'모두 같은 선택!':'소수파는 '+r.pair[a<b?0:1]+'!';
-    return shell('<span class="turn-tag">투표 결과</span><h2>'+esc(heading)+'</h2>'+sets.map((group,i)=>'<div class="results-line"><strong>'+esc(r.pair[i])+' · '+group.length+'표</strong><br>'+(group.join(', ')||'선택한 사람 없음')+'</div>').join('')+roundActions(btn('게임 목록','menu','quiet'),btn('다른 질문으로 한 판','start')),true)
+    return shell('<span class="turn-tag">투표 결과</span><h2>'+esc(heading)+'</h2>'+
+      (publicParty?'<div class="vote-split"><span style="--share:'+a*100/players.length+'%"></span></div><p>'+Math.round(a*100/players.length)+'% 대 '+(100-Math.round(a*100/players.length))+'%</p>':'')+sets.map((group,i)=>'<div class="results-line"><strong>'+esc(r.pair[i])+' · '+group.length+'표</strong><br>'+(group.join(', ')||'선택한 사람 없음')+'</div>').join('')+roundActions(btn('게임 목록','menu','quiet'),btn('다른 질문으로 한 판','start')),true)
   }
   const counts=players.map(()=>0);r.votes.forEach(i=>counts[i]++);const highest=Math.max(...counts),picks=counts.flatMap((v,i)=>v===highest?[i]:[]);
   if(publicParty&&!r.finalists&&picks.length>1&&picks.length<players.length)return runoff(r.voteKind,picks);
@@ -1251,7 +1409,7 @@ $('#more').onclick=()=>{if(draft.length<12){draft.push('참가자 '+(draft.lengt
 $('#dismiss').onclick=()=>settings.close();
 settings.addEventListener('close',()=>{if(!game)app.querySelector('[data-action="people"]')?.focus({preventScroll:true})});
 function applyPlayers(next){
-  playedHere.clear();lastRole.clear();topicHistory.clear();
+  playedHere.clear();lastRole.clear();topicHistory.clear();bestTimes.clear();
   if(players.length!==next.length)bombSeconds=bombLimit(next.length);
   seatNames=next;
   players=next;
@@ -1302,6 +1460,9 @@ function handle(action,value){
   }
   if(action==='filter'){filter=value;fx.play('tap');renderMenu();app.querySelector('.chip[aria-pressed=true]').focus({preventScroll:true});return}
   if(action==='random'||action==='open'){const id=action==='random'?drawGame():value;fx.play(id==='croc'?'tooth':'tap');return openLocal(id)}
+  if(action==='shape-triple'&&game?.id==='shapematch'&&publicParty&&r?.phase==='shape-ready'&&!r.turn&&!r.trials){
+    r.trials=3;r.splits=[];return shapeGo();
+  }
   if(game?.id==='shapematch'&&action==='shape-go')return shapeGo();
   if(game?.id==='shapematch'&&action==='shape-next')return nextShape();
   if(game?.id==='bomb'){
@@ -1324,7 +1485,10 @@ function handle(action,value){
   if(game?.id==='truth'&&action==='menu'&&$('#truth-settings-title')){intro();app.querySelector('[data-action="truth-settings"]').focus();return;}
   if(action==='menu')return go('menu');if(action==='people')return playerSettings();if(action==='start')return begin();if(!r)return;
   switch(action){
-    case 'tooth':{const i=Number(value);if(r.lock||r.pressed.has(i))return;r.pressed.add(i);
+    case 'croc-pass':
+      if(!publicParty||game.id!=='croc'||r.phase!=='play'||r.escapes.has(r.turn)||r.pressed.size>=CROC_TOOTH_COUNT-1)return;
+      r.escapes.add(r.turn);r.lastSafe=null;r.turn=(r.turn+1)%players.length;fx.play('turn');return croc();
+    case 'tooth':{const i=Number(value);if(r.lock||r.phase!=='play'||!Number.isInteger(i)||i<0||i>=CROC_TOOTH_COUNT||r.pressed.has(i))return;r.pressed.add(i);
       if(r.trap===i){
         r.lock=true;
         r.phase='bite';
@@ -1338,6 +1502,7 @@ function handle(action,value){
       if(r.phase!=='bite')return;
       fx.quiet();
       return end(players[r.turn]+' 당첨!','아픈 '+(r.trap+1)+'번 이빨 · '+(r.pressed.size-1)+'번 무사 통과',null);
+    case 'auto-seat':return setBottleTable(true);
     case 'set-bottle-table':return setBottleTable();
     case 'change-table':
       if(r.phase==='seating')return chooseBottleTable();
@@ -1359,7 +1524,7 @@ function handle(action,value){
       return;
     case 'spin':return spin();
     case 'brake':return brakeBottle();
-    case 'pass-bomb':if(r.phase!=='play'||r.lock||performance.now()<(r.unlockAt||0))return;
+    case 'pass-bomb':if(game.id!=='bomb'||r.phase!=='play'||r.lock||performance.now()<(r.unlockAt||0))return;
       r.unlockAt=performance.now()+360;r.turn=(r.turn+1)%players.length;
       if(publicParty&&++r.passes%players.length===0)r.topic=freshTopic(r.bank);
       fx.play('turn');return bomb();
@@ -1368,7 +1533,20 @@ function handle(action,value){
     case 'watch-next':return nextWatch();
     case 'reveal':if(r.phase!=='deal'||r.revealed)return;r.revealed=true;fx.play('flip');return deal();
     case 'hide':if(r.phase!=='deal'||!r.revealed)return;r.revealed=false;r.pos++;fx.play('deal');return r.pos===players.length?afterDeal():deal();
-    case 'start-vote':return startVotes(game.id);
+    case 'next-clue':
+      if(game.id!=='liar'||r.phase!=='talk')return;
+      r.clues++;fx.play('turn');return clueTurn();
+    case 'cue-again':if(game.id==='mission')return cueMission();return;
+    case 'start-vote':if(r.phase==='talk')return startVotes(game.id);return;
+    case 'undo-fold':{
+      if(game.id!=='fingers'||r.phase!=='party-prompt'||!r.lastFold)return;
+      const {turn,prompt,fingers,checked}=r.lastFold;
+      Object.assign(r,{turn,prompt,fingers,lastFold:null});showFold(r,prompt);
+      for(const box of $('#fold-form').querySelectorAll('input'))if(checked.includes(box.value)){
+        box.checked=true;box.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      return;
+    }
     case 'party-suggest':
       if(r.phase==='party-prompt'){
         const field=$('#party-question');
@@ -1392,6 +1570,10 @@ function handle(action,value){
       fx.play(r.phase==='done'?'result':'vote');
       return kingResult();
     }
+    case 'truth-swap':{
+      if(r.phase!=='truth-answer'||!r.reserve?.question)return;
+      const card=r.reserve;r.reserve=null;return showTruthQuestion(r,card.flavor==='spicy',card.question);
+    }
     case 'truth-pick':return revealTruth(value);
     case 'truth-next':case 'truth-pass':
       if(r.phase!=='truth-answer')return;
@@ -1404,7 +1586,9 @@ function handle(action,value){
       fx.play('turn');return dealTruth();
     case 'initial-go':if(r.phase==='initial-ready')initialGo();return;
     case 'initial-next':if(r.phase==='intermission')initialGo();return;
-    case 'word-ok':if(r.phase!=='initial-live')return;r.chain=(r.chain||0)+1;stopClock();r.turn=(r.turn+1)%r.alive.length;fx.play('turn');return initialReady();
+    case 'word-ok':if(r.phase!=='initial-live')return;r.chain=(r.chain||0)+1;
+      if(publicParty&&r.chain%(2*r.alive.length)===0)r.initial=freshTopic(r.bank);
+      stopClock();r.turn=(r.turn+1)%r.alive.length;fx.play('turn');return initialReady();
     case 'word-out':if(r.phase==='initial-live')return initialOut('중복·오답');
   }
 }
@@ -1422,11 +1606,11 @@ app.addEventListener('click',e=>{
   if(!b||b.disabled||!app.contains(b))return;
   const now=performance.now();
   const action=b.dataset.action;
-  if(e.isTrusted&&e.detail>0&&['reveal','open-vote','tooth','pass-bomb','initial-go','truth-pick','shape-go','watch-go'].includes(action)&&now<handoffUntil)return;
+  if(e.isTrusted&&e.detail>0&&['reveal','open-vote','croc-pass','tooth','pass-bomb','initial-go','truth-pick','shape-go','shape-triple','shape-next','watch-go'].includes(action)&&now<handoffUntil)return;
   const wasPrivate=round?.revealed;
   handle(action,b.dataset.value);
   if(wasPrivate&&!round?.revealed)handoffUntil=now+500;
-  if(['tooth','pass-bomb','word-ok','word-out','truth-next','truth-pass','shape-next','watch-next'].includes(action))handoffUntil=now+300;
+  if(['croc-pass','tooth','pass-bomb','word-ok','word-out','truth-next','truth-pass','shape-next','watch-next'].includes(action))handoffUntil=now+300;
 });
 document.addEventListener('visibilitychange',()=>{
   const r=round;
