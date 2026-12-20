@@ -1,7 +1,7 @@
 import {bindLocationSwitch} from './location-access.js?v=20261220-ux2';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
-import {satelliteLayer} from './satellites.js?v=20261214-switch1';
+import {satelliteLayer} from './satellites.js?v=20261220-nightux1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
@@ -19,7 +19,7 @@ import {groundBanners} from './ground-banners.js?v=20261220-ux2';
 const $=id=>document.getElementById(id), chart=$('chart'),ctx=chart.getContext('2d');
 const ui={lines:true,grid:false};
 const moonCheck=$('showMoon'),moonKey='ojjuda.sky.show-moon';
-try{moonCheck.checked=localStorage.getItem(moonKey)==='true';}catch{}
+try{moonCheck.checked=localStorage.getItem(moonKey)!=='false';}catch{}
 const starStyleKey='ojjuda.sky.star-style';
 let realisticBrush,paintStar,light,detailPending=false,detailLoaded=false,starStyle='realistic',moonDisc=null;
 const lunar=lunarRenderer(drawSoon);
@@ -274,6 +274,7 @@ function showPlanetInfo(p){
 }
 function choosePlanet(p,center){
  if(!p)return;
+ if(p.id==='Moon')moonCheck.checked=true;
  if($('planetFinder').open)$('planetFinder').close();
  selected=null;shownObject=p;userMoved=true;
  if(center){
@@ -639,12 +640,16 @@ function listenForMotion(quiet){
   sensorTimer=setTimeout(()=>{if(sensor==='waiting'){stopSensor();if(!quiet)toast('나침반 신호가 없어요. 지도를 손으로 돌려보세요.');}},4800);
 }
 $('track').onclick=()=>{if(sensor==='on'||(sensor==='waiting'&&!quietPending)){stopSensor();drawSoon();return;}if(quietPending)stopSensor();startSensor();};
+let regionalLabel;
+function renderPlace(){
+ $('place').textContent=loc.live?'내 위치':regionalLabel?.(loc)||(loc.approx?'주변 지역':'서울 기준');
+ $('gpsSource').textContent='사용 위치: '+$('place').textContent;
+}
 function applyPlace(site,manual){
  if((loc.live&&!site.live)||(loc.approx&&!site.approx))$('nightWeather')?.close();
  Object.assign(loc,{height:0,live:false,approx:false},site);
  refreshForecast?.();
- $('place').textContent=loc.live?'내 위치':loc.approx?'주변 지역':'서울 기준';
- $('gpsSource').textContent='사용 위치: '+$('place').textContent;
+ renderPlace();
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
  lunarRise=null;
  updateSky(true);refreshPhoto();satellites.resume();drawSoon();
@@ -737,12 +742,12 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261220-ux2');
+ const weatherModule=()=>import('./night-weather.js?v=20261220-nightux1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
-  weatherModule().then(({mountForecast})=>{
-   if(!signal.aborted)refreshForecast=mountForecast(preview,loc,signal);
+  weatherModule().then(({mountForecast,forecastPlaceLabel})=>{
+   if(!signal.aborted){regionalLabel=forecastPlaceLabel;renderPlace();refreshForecast=mountForecast(preview,loc,signal);}
   }).catch(()=>{if(!signal.aborted)preview.textContent='날씨 다시 보기 ›'});
  }
  const openWeather=async followMap=>{

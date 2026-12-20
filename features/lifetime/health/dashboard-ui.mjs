@@ -43,9 +43,19 @@ function updateSkyByClock(){
  skyState.day=h>=6&&h<18;
 }
 updateSkyByClock();
-(function loadSkyWeather(){
- const apply=(lat,lon,source)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
+const weatherRegions={서울:[37.5665,126.978],대전:[36.3504,127.3845],부산:[35.1796,129.0756],대구:[35.8714,128.6014],광주:[35.1595,126.8526],인천:[37.4563,126.7052],울산:[35.5384,129.3114],제주:[33.4996,126.5312],세종:[36.4800,127.2890],춘천:[37.8813,127.7300],청주:[36.6424,127.4890],전주:[35.8242,127.1480],창원:[35.2270,128.6811],목포:[34.8118,126.3922],안동:[36.5684,128.7294],수원:[37.2636,127.0286],천안:[36.8151,127.1139]};
+const weatherRegionKey='ojjuda:lifetime:weather-region';
+let weatherRegion='',weatherRun=0;
+try {const saved=localStorage.getItem(weatherRegionKey);if(Object.hasOwn(weatherRegions,saved))weatherRegion=saved;} catch {}
+function loadSkyWeather(){
+ const run=++weatherRun;
+ const apply=(lat,lon,source)=>{
+ if(run!==weatherRun)return;
+ skyState={...skyState,label:'날씨 확인 중 · '+source};
+ if(active===0)updateLifeCard(instrument?.card);
+ return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
   .then(r=>r.ok?r.json():null).then(d=>{
+   if(run!==weatherRun)return;
    const c=d?.current;if(!c||!Number.isFinite(c.weather_code))throw Error('weather unavailable');
    const code=c.weather_code;
    let weather='clear',label='맑음';
@@ -54,11 +64,16 @@ updateSkyByClock();
    else if(code>=2&&code<=48){weather='cloudy';label='흐림';}
    skyState={day:c.is_day===1,weather,label:label+' · '+source};
    if(active===0)updateLifeCard(instrument?.card);
-  }).catch(()=>{skyState={...skyState,label:'날씨 확인 불가'};if(active===0)updateLifeCard(instrument?.card);});
+  }).catch(()=>{if(run!==weatherRun)return;skyState={...skyState,label:'날씨 확인 불가 · '+source};if(active===0)updateLifeCard(instrument?.card);});};
+ if(weatherRegion)return apply(...weatherRegions[weatherRegion],weatherRegion+' 기준');
  if(navigator.geolocation){
   navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
  }else apply(36.3504,127.3845,'대전 기준');
-})();
+}
+queueMicrotask(loadSkyWeather);
+function chooseWeatherRegion(){
+ show('날씨 지역', '<div class="inlineActions">'+action('weatherRegion:auto','내 위치','soft')+Object.keys(weatherRegions).map(name=>action('weatherRegion:'+name,name,weatherRegion===name?'accent':'soft')).join('')+'</div><p class="note">내 위치를 사용할 수 없으면 대전 기준으로 표시해요.</p>');
+}
 function realClockInfo(){
  const now=new Date();
  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
@@ -151,7 +166,7 @@ function mini(k){
  let chart='';
  if(k==='water'){
  const pct=v===null?0:Math.min(100,100*v/x.goals[k]);
- chart=`<div class="cups" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i><b style="height:${Math.max(0,Math.min(100,(pct-i*10)*10))}%"></b></i>`).join('')}</div>`;
+ chart=`<span class="water-goal">${fmt(v??0)}/${fmt(x.goals[k])} mL</span><div class="cups" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i><b style="height:${Math.max(0,Math.min(100,(pct-i*10)*10))}%"></b></i>`).join('')}</div>`;
  }else if(k==='sleep'){
  chart=`<div class="minibar" aria-hidden="true">${series.map((t,i)=>`<i class="${i===13?'latest':''}" style="height:${t.v?Math.round(t.v/max*100):8}%"></i>`).join('')}</div>`;
  }else{
@@ -159,7 +174,7 @@ function mini(k){
  let path=points.map((p,i)=>{if(!p)return '';const b=points[i-1];return b?'C'+(p[0]-5)+' '+b[1]+' '+(p[0]-5)+' '+p[1]+' '+p.join(' '):'M'+p.join(' ')}).join('');
  chart=`<svg class="spark" aria-hidden="true" viewBox="-3 0 136 37" preserveAspectRatio="none">${series.every(z=>z.v!=null)?`<path d="${path}L130 37H0Z" fill="currentColor" opacity=".10"/>`:''}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${points.filter(Boolean).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="currentColor"/>`).join('')}</svg>`;
  }
- return action('metric:'+k,`<span class="metricLabel">${ic(o.icon,20)}${o.name}</span><strong class="num${(k==='sleep'&&v>=600||k==='water'&&v>=1000&&v%100)?' little':''}">${v==null?'기록하기':val(k,v,true)}</strong>${v==null?'<div class="emptyline"></div>':chart}`,'panel mini'+(v==null?' vacant':''),'style="--color:'+o.color+'"');
+ return action('metric:'+k,`<span class="metricLabel">${ic(o.icon,20)}${o.name}</span><strong class="num${(k==='sleep'&&v>=600||k==='water'&&v>=1000&&v%100)?' little':''}">${v==null?'기록하기':val(k,v,true)}</strong>${v==null&&k!=='water'?'<div class="emptyline"></div>':chart}`,'panel mini'+(v==null?' vacant':''),'style="--color:'+o.color+'"');
 }
 function dailyMetrics(){
  const v=amount(x,'steps',day),g=x.goals.steps,pct=v==null?0:Math.round(100*v/g);
@@ -411,7 +426,7 @@ function coach(q=''){
 function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
  const tip=(offset+tips.length)%tips.length;
- return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+ return lifeCard()+action('weatherRegionPicker','날씨 지역 변경','soft tiny weather-region')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
@@ -607,7 +622,7 @@ function settings(){
   opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
   '<details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
-  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'</nav></details>'+
+  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기'],['/lifetime/','수명시계 · 현재 앱'],['/tester/?from=focus','포커스 · 테스터 신청']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'</nav></details>'+
   `<details class="settingsAdvanced"><summary>연동 및 데이터 관리</summary>${phone.enabled?deviceButton(phone.linked?'헬스 커넥트 연동 관리':'헬스 커넥트 연결','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):''}
   <p class="note">한국 시간 기준 · 건강 기록은 이 기기에 저장해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}</details>`);
  modal.dataset.liveView='settings';
@@ -763,6 +778,12 @@ function handle(a,btn){
  if(/^nav\d$/.test(cmd)){const t=+cmd[3];if(t===0)day=current;move(t);return}
  switch(cmd){
  case 'clock':move(5);break;
+ case 'weatherRegionPicker':chooseWeatherRegion();break;
+ case 'weatherRegion':
+  if(b!=='auto'&&!Object.hasOwn(weatherRegions,b))break;
+  weatherRegion=b==='auto'?'':b;
+  try {if(weatherRegion)localStorage.setItem(weatherRegionKey,weatherRegion);else localStorage.removeItem(weatherRegionKey);} catch {}
+  modal.close();loadSkyWeather();break;
  case 'coach':coach();break;
  case 'ask':coach(b);break;
  case 'route':routeView();break;

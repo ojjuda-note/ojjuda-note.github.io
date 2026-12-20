@@ -84,3 +84,21 @@ test('both clock pages, guest entrance, outing status and Park write labels keep
   assert.match(read('doori/index.html'),/id="outing-load" role="status"/);
   assert.match(read('features/doori/explore.js'),/finally\{loading=false;.*outing-load.*hidden=true/);
 });
+
+test('December 20 web links retain real apps and only Focus routes to tester signup',()=>{
+  const targets=['/world.html?tab=hub','/park/','/pajang/','/star/','/lifetime/','/tester/?from=focus'];
+  for(const f of ['features/home/party-home.js','park/integration.js','features/lifetime/health/dashboard-ui.mjs','star/index.html','features/pajang/index.html']){
+    const source=read(f);
+    for(const href of targets)assert.ok(source.includes(href),f+' '+href);
+    assert.match(source,/포커스 · 테스터 신청/);
+  }
+  const park=new JSDOM(read('park/index.html')).window.document;
+  assert.equal(park.querySelector('#park-topic-write .topic-write-label').textContent,'카드 쓰기');
+  assert.match(read('world.html'),/if\(id==='park'\)return location.assign\('\/park\/\?compose=memo'\)/);
+  const star=new JSDOM(read('star/index.html')).window.document;
+  assert.equal(star.querySelector('#showMoon').checked,true);
+  assert.equal(star.querySelector('#satelliteLayer').checked,false);
+  const focus=new JSDOM(read('tester/index.html')).window.document;
+  assert.ok(focus.querySelector('#focusPreview img[src="/assets/guide/focus-settings.webp"]'));
+  assert.ok(focus.querySelector('#focusPreview').compareDocumentPosition(focus.querySelector('#register'))&4);
+});

@@ -87,3 +87,7 @@
 #park-topic-paused #park-topic-resume {flex:1; min-width:0}
 #park-topic-pause:focus-visible {outline:2px solid var(--accent-ink); outline-offset:2px}
 #park-topic-pause:disabled {background:var(--surface);color:var(--ink-2);cursor:default}
+
+#park-topic-write .topic-write-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;flex:none}
+
+.park-feed:has(#ojjuda-push-banner:not([hidden])) #park-distance-status{display:none}

@@ -11,6 +11,10 @@
   // Keep the old key so a cached page also respects a permanent opt-out.
   const HIDDEN_KEY = 'ojjuda:tester-popup:hide-until';
   const HIDDEN_FOREVER = String(Number.MAX_SAFE_INTEGER);
+  const DAY_KEY = 'ojjuda:tester-popup:last-shown-day';
+  const day = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  let interacted = false;
+  const markInteraction = () => { interacted = true; };
   const SUBMITTED_KEY = 'ojjuda:tester-popup:submitted';
   const SESSION_CLOSED_KEY = 'ojjuda:tester-popup:session-closed';
   const ENTRY_PROMPT_KEY = 'ojjuda:agit:entry-prompt-shown';
@@ -25,12 +29,15 @@
       return (isAgit && sessionStorage.getItem(ENTRY_PROMPT_KEY) === '1') ||
         (Number.isSafeInteger(hidden) && hidden > 0) ||
         !!localStorage.getItem(SUBMITTED_KEY) ||
+        localStorage.getItem(DAY_KEY) === day() ||
         sessionStorage.getItem(SESSION_CLOSED_KEY) === '1';
     } catch {
       return true;
     }
   }
   if (suppressed()) return;
+  document.addEventListener('pointerdown', markInteraction, {capture:true, once:true});
+  document.addEventListener('keydown', markInteraction, {capture:true, once:true});
 
   const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSekjXwmF-rNTsG03KKAuQP37aK1R2gNH3tevZptjYt240EItQ/formResponse';
   const ENTRY_EMAIL = 'entry.871701563';
@@ -436,6 +443,7 @@
 
     document.body.appendChild(host);
     show();
+    try { localStorage.setItem(DAY_KEY, day()); } catch {}
     import('/shared/app-icons/monthly.mjs?v=20261210-monthly1')
       .then(({mountMonthlyIcons}) => {
         if (host.isConnected) stopIcons = mountMonthlyIcons(shadow);
@@ -445,7 +453,7 @@
   }
 
   function waitForModal() {
-    if (document.getElementById(HOST_ID)) return;
+    if (interacted || document.getElementById(HOST_ID)) return;
     // Don't interrupt a visitor who has already started filling out a form.
     if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
 
@@ -476,6 +484,9 @@
         if (popup && popup.host.style.display !== 'none') {
           popup.hide();
           popup.host.style.display = 'none';
+          interacted = false;
+          document.addEventListener('pointerdown', markInteraction, {capture:true, once:true});
+          document.addEventListener('keydown', markInteraction, {capture:true, once:true});
         }
         timer = setTimeout(check, Math.min(100, deadline - now));
         return;
@@ -484,12 +495,22 @@
       deadline = null;
       if (!popup) {
         // Another tab may have opted out while a welcome dialog was open.
-        if (suppressed()) return stopWatching();
+        if (interacted || suppressed()) return stopWatching();
+        document.removeEventListener('pointerdown', markInteraction, true);
+        document.removeEventListener('keydown', markInteraction, true);
         popup = mountPopup(stopWatching);
         if (isAgit) {
           try { sessionStorage.setItem(ENTRY_PROMPT_KEY, '1'); } catch {}
         }
       } else if (popup.host.style.display === 'none') {
+        document.removeEventListener('pointerdown', markInteraction, true);
+        document.removeEventListener('keydown', markInteraction, true);
+        if (interacted) {
+          stopWatching();
+          popup.stopIcons();
+          popup.host.remove();
+          return;
+        }
         popup.host.style.display = 'flex';
         popup.show();
       }

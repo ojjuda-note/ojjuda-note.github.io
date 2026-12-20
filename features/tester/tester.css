@@ -519,3 +519,5 @@ body {
 @media (forced-colors: active) {
   .app-btn, .primary-btn, .done-jump { border: 1px solid currentColor; }
 }
+
+.focus-preview figure{margin:12px 0;text-align:center}.focus-preview img{height:auto;width:min(100%,220px);display:block;margin:0 auto}.focus-preview figcaption{font-size:13px;margin-top:5px}.focus-preview[hidden]{display:none}
