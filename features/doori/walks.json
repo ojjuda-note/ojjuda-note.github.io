@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "partial",
   "sourceCheckedAt": "2026-12-20",
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "coverageRegions": [
     "서울",
     "부산",
@@ -18273,8 +18273,8 @@
       "sourceName": "세종시육아종합지원센터·한국관광공사",
       "sourceCheckedAt": "2026-12-20",
       "status": "active",
-      "lat": null,
-      "lng": null,
+      "lat": 36.4376993757342,
+      "lng": 127.232743326942,
       "indoor": false,
       "reservation": "unknown",
       "bookingNote": "예약 필요 여부는 공식 안내에서 확인되지 않았어요. 방문 전 운영기관에 확인해 주세요.",
@@ -18307,7 +18307,36 @@
       "verificationSources": [
         "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=80667",
         "https://news.sejong.go.kr/news/articleView.html?idxno=4956",
-        "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl"
+        "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80667",
+        "https://www.sjcf.or.kr/archv/www/view.do?archvSn=2506230021&key=2506240001"
+      ],
+      "geoApprox": false,
+      "coordinateSource": {
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80667",
+        "method": "official-tourism-page-map",
+        "checkedAt": "2026-12-21",
+        "evidenceFields": [
+          "latitude",
+          "longitude",
+          "var lat",
+          "var lot"
+        ],
+        "note": "시설 대표 위치이며 개방 산책로의 정확한 입구나 경로는 현장 안내 확인."
+      },
+      "photos": [
+        {
+          "url": "https://www.sjcf.or.kr/archv/common/getImgOrdr.do?key=archv&sn=2506230021&ordr=0&orgn=Y",
+          "thumbnailUrl": "https://www.sjcf.or.kr/archv/common/getImgOrdr.do?key=archv&sn=2506230021&ordr=0&orgn=N",
+          "title": "금강수목원",
+          "alt": "금강수목원 가을 메타세쿼이아 산책길 자료사진",
+          "credit": "세종시 관광사진 누리집(세종관광아카이브)",
+          "license": "공공누리 제1유형",
+          "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+          "sourceUrl": "https://www.sjcf.or.kr/archv/www/view.do?archvSn=2506230021&key=2506240001",
+          "sourceName": "세종관광아카이브",
+          "sourceCheckedAt": "2026-12-21"
+        }
       ]
     },
     {
