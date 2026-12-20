@@ -1,8 +1,8 @@
 (function () {
   'use strict';
-  const games = { onecard: ['▦', '원카드'], yut: ['♧', '윷놀이'], drinking: ['🎉', '파티게임'], bang: ['🤠', '뱅!'], tank: ['🪖', '탱크게임'], tour: ['🌏', '마블'], ttang: ['🟣', '월드땅따먹기'], janggi: ['🀄', '장기'], chess: ['♟️', '체스'], carom4: ['🎱', '4구'], carom3: ['🎯', '3구'], pool8: ['🎱', '포켓볼'], matgo: ['🎴', '막고'] };
+  const games = { onecard: ['▦', '원카드'], yut: ['♧', '윷놀이'], drinking: ['🎉', '파티게임'], tank: ['🪖', '탱크게임'], tour: ['🌏', '마블'], ttang: ['🟣', '월드땅따먹기'], janggi: ['🀄', '장기'], chess: ['♟️', '체스'], carom4: ['🎱', '4구'], carom3: ['🎯', '3구'], pool8: ['🎱', '포켓볼'], matgo: ['🎴', '막고'] };
   const drinkingKinds = new Set(['drinking','croc','liar','king','minority','mission','bottle','bomb','stopwatch','truth','initial','fingers','imagevote','updown']);
-  const nativeGames = new Set(['onecard','yut','bang','tank','tour','ttang']);
+  const nativeGames = new Set(['onecard','yut','tank','tour','ttang']);
   const drinkingLink = (shortcut = false) => `<a class="btn pri" data-drinking-hub${shortcut ? ' data-drinking-shortcut' : ''} href="/games/drinking/?mode=multi">파티게임 입장</a>`;
   const ACTIVE_POLL_MS = 4000, IDLE_POLL_MS = 6000;
   const layouts = [['eheh', '상마상마'], ['hehe', '마상마상'], ['ehhe', '상마마상'], ['heeh', '마상상마']];
@@ -33,7 +33,7 @@
     let openingRoom = null, retryDelay = 0, readController = null;
     let filter = fixedKind, query = '', availableOnly = false;
     const inPlay = () => document.documentElement.dataset.playStoreAgit === 'true';
-    const allowedRoom = room => !drinkingKinds.has(room.kind) && !['poker','roulette'].includes(room.kind) &&
+    const allowedRoom = room => !drinkingKinds.has(room.kind) && !['poker','roulette','bang'].includes(room.kind) &&
       (!fixedKind || room.kind === fixedKind);
     const joinable = room => room.status === 'waiting' && !room.is_member && !room.is_host &&
       Number(room.players) < Number(room.capacity) && (room.kind !== 'matgo' || canMatgo);
@@ -293,7 +293,7 @@
         if (form.elements.title.value === previousTitle) form.elements.title.value = games[value][1] + ' 같이 한 판 해요';
         previousTitle = games[value][1] + ' 같이 한 판 해요';
         form.querySelector('[data-create-layout]').hidden = value !== 'janggi';
-        const min=value==='onecard'?5:value==='bang'?4:2,max=value==='onecard'?5:value==='bang'?7:value==='tank'?12:['tour','yut'].includes(value)?8:2;
+        const min=value==='onecard'?5:2,max=value==='onecard'?5:value==='tank'?12:['tour','yut'].includes(value)?8:2;
         form.querySelector('[data-create-capacity]').hidden=min===max;
         form.elements.capacity.innerHTML=Array.from({length:max-min+1},(_,i)=>`<option value="${i+min}"${i+min===(value==='onecard'?5:Math.min(4,max))?' selected':''}>${i+min}명</option>`).join('');
       };

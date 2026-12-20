@@ -6,7 +6,7 @@
  try{playStore ||= sessionStorage.getItem('ojjuda:play-store:agit:v1')==='1';}catch{}
  const groups = [
   {id:'multi',name:'함께하는 플레이',games:[
-   ['onecard','원카드','연승'],['bang','뱅','연승'],['tank','탱크게임','연승'],
+   ['onecard','원카드','연승'],['tank','탱크게임','연승'],
    ['tour','오쭈다 마블','연승'],['yut','윷놀이','연승'],['ttang','월드땅따먹기','연승'],
    ['janggi','장기','연승'],['chess','체스','연승'],['billiards','당구','연승']
   ]},
@@ -23,7 +23,7 @@
  ].filter(group=>!playStore||group.id!=='adult');
  const byId = new Map(groups.flatMap(group=>group.games.map(([id,name,unit])=>[id,{name,unit,group:group.id}])));
  const gameIds=[...byId.keys()];
- const guideGroups={tour:'bang',billiards:'chess',breakout:'runner',chacha_rush:'runner',screw_flat:'screw_box'};
+ const guideGroups={billiards:'chess',breakout:'runner',chacha_rush:'runner',screw_flat:'screw_box'};
  const aliases = {__proto__:null,screw:'screw_box',carom4:'billiards',carom3:'billiards',pool8:'billiards'};
  const $ = selector=>document.querySelector(selector);
  const option=$('#ranking-game'),period=$('#ranking-period'),status=$('#ranking-status'),guide=$('#ranking-guide');

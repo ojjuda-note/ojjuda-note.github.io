@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  // Count people, excluding computer seats. Bang has separate solo and online modes.
-  const players = {onecard:'1~5명', bang:'1명 / 4~7명', tank:'1~12명', yut:'1~8명', tour:'1~8명',
+  // Count people, excluding computer seats.
+  const players = {onecard:'1~5명', tank:'1~12명', yut:'1~8명', tour:'1~8명',
     ttang:'1~2명', janggi:'1~2명', chess:'1~2명', carom4:'1~2명', matgo:'1~2명', drinking:'2~12명'};
   const idOf = card => card.dataset.basicGame || (card.dataset.act === 'matgo-open' ? 'matgo' : card.dataset.v);
   const memory = new Map();
