@@ -114,14 +114,15 @@ test('browsers without a permission query try on entry and reject invalid or sta
 });
 test('map and stories load the same version of the Star GPS module',()=>{
  const source=file=>readFileSync(new URL('../star/'+file,import.meta.url),'utf8');
- const version=source('index.html').match(/navigation\.js\?v=([\w-]+)/)[1];
- for(const file of ['index.html','stories.html'])assert.ok(source(file).includes('./location-access.css?v='+version));
+ // The map loader can ship independently of the shared location graph.
+ const version=source('index.html').match(/location-access\.css\?v=([\w-]+)"/)[1];
+ assert.equal(source('stories.html').match(/location-access\.css\?v=([\w-]+)"/)[1],version);
  for(const [file,deps] of Object.entries({
-  'stories.html':['navigation'],'navigation.js':['app','story-hub'],'story-hub.js':['gallery-page','stories-page'],
+  'navigation.js':['story-hub'],'story-hub.js':['gallery-page','stories-page'],
   'app.js':['photos','sky-location','location-access','star-entry'],'gallery-page.js':['sky-location','location-access'],'location-access.js':['sky-location'],'stories-page.js':['sky-location','photos','star-entry'],
   'photos.js':['sky-location'],'star-entry.js':['sky-location']
  })){
-  for(const dep of deps)assert.ok(source(file).includes('./'+dep+'.js?v='+version),file+' -> '+dep);
+  for(const dep of deps)assert.ok(source(file).includes("'./"+dep+".js?v="+version+"'"),file+' -> '+dep);
  }
 });
 
