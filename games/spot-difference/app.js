@@ -390,17 +390,21 @@
     const id=puzzle().id;
     state.found[id]=[];state.rounds[id]=core.freshRound();show(state.current);
   }
+  let lastMiss;
   function guess(x,y,surface,padding){
     tick();const r=round();if(!canPlay(state.current)||r.status!=='playing'||paymentBusy||!imagesReady)return;
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)return;
     const result=core.hitTest(puzzle(),x,y,found(),padding);
     if(!result){
+      const now=performance.now();
+      if(lastMiss?.r===r&&now-lastMiss.at<350&&Math.hypot(x-lastMiss.x,y-lastMiss.y)<2.5)return;
+      lastMiss={r,x,y,at:now};
       r.hearts--;if(r.hearts===0){finish('hearts');return;}
       refreshControls();save();speak(`아쉬워요. 하트가 ${r.hearts}개 남았어요.`);
       if(surface){const miss=document.createElement('span');miss.className='miss';miss.textContent='×';miss.setAttribute('aria-hidden','true');Object.assign(miss.style,{left:`${x}%`,top:`${y}%`});surface.querySelector('.marks').append(miss);setTimeout(()=>miss.remove(),800);}return;
     }
     if(result.alreadyFound){speak('이미 찾은 곳이에요.');return;}
-    found().push(result.index);if(r.hintIndex===result.index)hideHint(true);
+    lastMiss=null;found().push(result.index);if(r.hintIndex===result.index)hideHint(true);
     if(found().length===targetCount()){finish('won');return;}refresh();speak('맞았어요!',true);
   }
   function openAuth(){if(zoomDialog.open)zoomDialog.close();$('auth-error').textContent='';authDialog.showModal();}

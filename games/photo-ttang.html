@@ -491,8 +491,16 @@ function flushDirty(){ if(world.dirty.size){ if(world.dirty.size>256)redrawTerri
 // ---------- 조이스틱 + 키보드 ----------
 const joys=new Map(), JR=28, JOY_DEAD_ZONE=2;
 gameCanvas.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode!=='play'||!me||joys.size) return; const el=document.createElement('div'); el.className='joy'; el.innerHTML='<i></i>'; const control=window.OjjudaGameControls?.styleJoystick(el,'photo_ttang')||{range:JR,dead:JOY_DEAD_ZONE}; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; el.style.setProperty('--c',PAL[me.color].c); document.body.appendChild(el); joys.set(e.pointerId,{x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); gameCanvas.setPointerCapture&&gameCanvas.setPointerCapture(e.pointerId); });
-gameCanvas.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; } j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead){ world.steer(me,steeringAngle(dx,dy)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } });
+gameCanvas.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; } j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead){ world.steer(me,steadyStick(j,dx,dy)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } });
 // Ease small thumb drift near a cardinal line without locking diagonal movement.
+function steadyStick(j,dx,dy){
+  const a=steeringAngle(dx,dy),axis=Math.round(a/(Math.PI/2))*Math.PI/2;
+  // A wider release angle than entry angle keeps straight runs stable.
+  const delta=j.axis==null?Infinity:Math.abs(Math.atan2(Math.sin(a-j.axis),Math.cos(a-j.axis)));
+  if(delta<.135)return j.axis;
+  j.axis=Math.abs(a-axis)<.047?axis:null;
+  return j.axis??a;
+}
 function steeringAngle(dx,dy){
   const angle=Math.atan2(dy,dx),axis=Math.round(angle/(Math.PI/2))*Math.PI/2;
   const delta=angle-axis;

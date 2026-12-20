@@ -109,10 +109,15 @@
       paddle.w=Math.max(MIN_PADDLE,Math.min(MAX_PADDLE,paddle.w+amount));
       paddle.x=Math.max(0,Math.min(W-paddle.w,center-paddle.w/2));
     }
+    // Aim toward the opposite half. Positioning the bat selects a reproducible opening.
+    function serveAngle(){
+      const displacement=(W/2-paddle.x-paddle.w/2)/((W-paddle.w)/2);
+      return -Math.PI/2+(Math.abs(displacement)<.18?.16*Math.sign(displacement||1):displacement*.76);
+    }
     function launch(){
       if(finished||stageCleared||!waiting)return;
       balls[0].x=paddle.x+paddle.w/2;balls[0].y=paddle.y-8;
-      waiting=false;const angle=-Math.PI/2+(Math.random()-.5)*.8;
+      waiting=false;const angle=serveAngle();
       balls[0].vx=Math.cos(angle)*speed;balls[0].vy=Math.sin(angle)*speed;api.sound?.tap?.();
     }
     function dropFrom(brick){
@@ -297,7 +302,10 @@
         c.textAlign='center';c.font='13px sans-serif';c.fillStyle='#ACB7DD';c.fillText(level+' / '+LEVELS+'단계',W/2,38);
         c.fillText('공 '+balls.length+'개'+(balls.some(ball=>ball.piercing)?' · 관통 '+balls.find(ball=>ball.piercing).pierceBounces+'회':'') ,W/2,63);
         if(noticeTime>0){rounded(c,80,426,200,29,10,noticeBad?'#111111':'#343B58');c.fillStyle=noticeBad?'#FFFFFF':'#FFF2CA';c.font='bold 14px sans-serif';c.fillText(notice,W/2,446);}
-        if(waiting&&!finished){c.fillStyle='#FFFFFF';c.font='bold 16px sans-serif';c.fillText('탭하면 출발',W/2,407);}
+        if(waiting&&!finished){
+          const a=serveAngle();
+          for(let dist=14;dist<=56;dist+=10)circle(c,paddle.x+paddle.w/2+Math.cos(a)*dist,paddle.y-8+Math.sin(a)*dist,2.1,'#fff3ac');
+          c.fillStyle='#FFFFFF';c.font='bold 16px sans-serif';c.fillText('탭한 위치에서 발사',W/2,407);}
       },
       onDown(x){if(finished||stageCleared)return;movePaddle(x);launch();},
       onMove(x){if(!finished&&!stageCleared)movePaddle(x);},

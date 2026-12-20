@@ -3,7 +3,7 @@ import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect
 import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-ai1';
 import {createToss,drawRack} from './toss.mjs?v=20261216-yut-ai1';
 import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
-import {openRoom,roomCode} from './room.mjs?v=20261220-relay10';
+import {openRoom,roomCode} from './room.mjs?v=20261220-play12';
 import {createYutLobby} from './lobby.mjs?v=20261216-yut-ai1';
 import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-ai1';
 import {THEMES} from './themes.mjs?v=20261216-yut-taegeuk1';
@@ -223,7 +223,10 @@ function chooseDestination(tile,index=null){
     const from=position(s.pawns[s.team][m.index]);
     const who=from===HOME?'새 말':(m.index+1)+'번 말';
     const route=m.to===FINISH?'골인':m.to===HOME?'대기석':m.to===0?nodeName(0):choices.some(o=>o.index===m.index&&o.steps===m.steps&&o.shortcut!==m.shortcut)?(m.shortcut?'지름길':'바깥길'):'';
-    const name=who+' · '+rollLabel(m.steps,' ')+(route?' · '+route:'');
+    const onBoard=m.to!==HOME&&m.to!==FINISH;
+    const stacked=onBoard&&s.pawns[s.team].some((trail,i)=>i!==m.index&&position(trail)===m.to);
+    const caught=onBoard&&s.pawns.some((pieces,t)=>t!==s.team&&pieces.some(trail=>position(trail)===m.to));
+    const name=who+' · '+rollLabel(m.steps,' ')+(route?' · '+route:'')+(caught?' · 잡기':stacked?' · 업기':'');
     body.append(button(name,'secondary',()=>{
       closePanel();if(game===s)place(m,dragged);
     }));

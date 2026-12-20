@@ -146,7 +146,12 @@ function commit(action){
   const previous=copy(state);if(!action())return false;
   history.push(previous);if(history.length>100)history.shift();
   selected=null;lastTap=null;if(!started)lastTick=Date.now();started=true;render();save();
-  if(isWon(state))win();return true;
+  if(isWon(state))win();
+  else if(!locked&&canFinish(state)){
+    const dealt=state;
+    queueMicrotask(()=>{if(state===dealt&&!locked&&!dialog.open&&!entryDialog.open&&canFinish(state))void finish()});
+  }
+  return true;
 }
 function undo(){if(locked||!history.length)return;state=history.pop();selected=null;lastTap=null;render();save();toast('한 번의 이동을 되돌렸어요.');}
 function targetFrom(el){const pile=el?.closest('.pile');return pile?{type:pile.dataset.type,col:Number(pile.dataset.col)}:null;}

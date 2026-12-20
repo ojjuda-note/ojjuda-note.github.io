@@ -1497,11 +1497,14 @@ function screw3d(api,startStage) {
   function pick(x, y) {   // 손가락 아래 가장 앞에 보이는 것, 조금 빗나가면 가까운 보이는 나사 (돋보기로 드러난 나사가 먼저)
     if(x<0||x>W||y<SCENE_TOP||y>SCENE_BOTTOM)return null;
     const o = topAt(x, y); if (o && o.p) return o;
-    let best = null, bd = touchRadius();
+    let best = null, bd = touchRadius(),runnerUp=Infinity;
     for (const [s, h] of st.heads) {
       const d = Math.hypot(h.x - x, h.y - y);
-      if (d < bd && topAt(h.x, h.y) === s) { bd = d; best = s; }
+      if(d>=runnerUp||d>touchRadius()||topAt(h.x,h.y)!==s)continue;
+      if(d<bd){runnerUp=best?bd:Infinity;bd=d;best=s}else runnerUp=d;
     }
+    // Ambiguous near-misses must not spend a storage slot. Direct hits win above.
+    if(best&&bd>9&&runnerUp-bd<3){say('두 나사 사이예요 · 조금 더 가까이 눌러요',1);return null}
     return best;
   }
   function tap(x, y) {

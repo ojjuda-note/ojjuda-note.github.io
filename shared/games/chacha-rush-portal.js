@@ -69,8 +69,8 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
       retry.hidden=true;
     };
     frame.addEventListener('load',()=>{
-      if(navigator.onLine!==false)connected();
-      else if(listening){offlineStart=true;retry.hidden=false;}
+      // A network error document can also fire load. Wait for a valid game message.
+      if(listening&&navigator.onLine===false){offlineStart=true;retry.hidden=false;}
     });
     frame.addEventListener('error',()=>{if(listening)retry.hidden=false;},{once:true});
     retry.addEventListener('click',()=>{

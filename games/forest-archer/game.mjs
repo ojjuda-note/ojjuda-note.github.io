@@ -1783,6 +1783,13 @@ function drawReticle(){
   if(drawSightEdge(p))return;
   const scoped=hasScope()&&state.zoom===equippedScope();
   const radius=scoped?4:held?10:8;ctx.save();ctx.lineCap='round';
+  if(held&&state.stage.wind&&!usingGun()){
+    const sign=Math.sign(state.stage.wind),dx=Math.min(22,7+Math.abs(state.stage.wind)*3);
+    const y=p.y-(scoped?56:34),end=p.x+sign*dx;
+    ctx.beginPath();ctx.moveTo(p.x-sign*dx,y);ctx.lineTo(end,y);
+    ctx.lineTo(end-5*sign,y-4);ctx.moveTo(end,y);ctx.lineTo(end-5*sign,y+4);
+    ctx.lineWidth=4;ctx.strokeStyle='#142831';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#ffdb7d';ctx.stroke();
+  }
   if(held){
     // Keep eyes on the target during the stable window and final countdown.
     const elapsed=drawElapsed(), left=DRAW_LIMIT-elapsed;

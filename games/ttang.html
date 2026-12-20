@@ -357,8 +357,16 @@ cv.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode===
   joys.set(e.pointerId,{x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range;
   if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; }
-  j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead) steerMe(steeringAngle(dx,dy)); });
+  j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead) steerMe(steadyStick(j,dx,dy)); });
 // Ease small thumb drift near a cardinal line without locking diagonal movement.
+function steadyStick(j,dx,dy){
+  const a=steeringAngle(dx,dy),axis=Math.round(a/(Math.PI/2))*Math.PI/2;
+  // A wider release angle than entry angle keeps straight runs stable.
+  const delta=j.axis==null?Infinity:Math.abs(Math.atan2(Math.sin(a-j.axis),Math.cos(a-j.axis)));
+  if(delta<.135)return j.axis;
+  j.axis=Math.abs(a-axis)<.047?axis:null;
+  return j.axis??a;
+}
 function steeringAngle(dx,dy){
   const angle=Math.atan2(dy,dx),axis=Math.round(angle/(Math.PI/2))*Math.PI/2;
   const delta=angle-axis;

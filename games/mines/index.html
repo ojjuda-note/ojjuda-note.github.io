@@ -258,6 +258,13 @@ function open(c){
 function chord(c){
   if(state!=='play')return false;
   const ns=nb(c),marked=ns.filter(o=>o.flag).length;
+  const closed=ns.filter(o=>!o.open);
+  // All covered neighbors must be mines. Never inspect the concealed mine field.
+  if(marked<c.n && closed.length===c.n && !closed.some(o=>o.q)){
+    for(const o of closed)if(!o.flag)flag(o);
+    els[c.i].setAttribute('aria-label',c.n+' · 주변 깃발 완료');
+    return true;
+  }
   if(marked!==c.n){
     // Only information already visible to the player is used here.
     for(const cell of ns.filter(o=>!o.open&&!o.flag)){
