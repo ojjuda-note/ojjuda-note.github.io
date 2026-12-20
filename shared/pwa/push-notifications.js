@@ -345,7 +345,7 @@
   }
 
   function maybeShowPromptBanner(active) {
-    if (!HAS_INAPP_INBOX || !supported() || active || promptDismissed ||
+    if (APP === 'pajang' || !HAS_INAPP_INBOX || !supported() || active || promptDismissed ||
         Notification.permission === 'denied') return removePrompt();
     try {
       const dismissedAt = Number(localStorage.getItem(PROMPT_DISMISS_KEY) || '0');

@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 const script = readFileSync(join(__dirname, '../features/home/tester-popup.js'), 'utf8');
 
 async function popup(t) {
-  const dom = new JSDOM('<body></body>', { url: 'https://ojjuda.kr/park/', runScripts: 'outside-only' });
+  const dom = new JSDOM('<body></body>', { url: 'https://ojjuda.kr/star/', runScripts: 'outside-only' });
   const { window } = dom;
   t.after(() => {
     window.document.getElementById('ojjuda-tester-popup-host')?.shadowRoot.getElementById('pop-close').click();
@@ -94,7 +94,7 @@ test('clicking inside the tester form keeps it open through validation and submi
   get('pop-email').value = 'test@example.invalid';
   get('pop-submit').click();
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(calls, [['test@example.invalid', '/park/']]);
+  assert.deepEqual(calls, [['test@example.invalid', '/star/']]);
   assert.ok(host.isConnected);
   assert.ok(get('pop-done').classList.contains('show'));
 });
@@ -205,4 +205,13 @@ test('Agit keeps the cache revision paired in both source and generated Android 
   assert.match(build,/const world = path\.join\(directory, 'world\.html'\)/);
   assert.match(build,/const entry = path\.join\(directory, 'agit', 'app\.html'\)/);
   assert.match(build,/writeFileSync\(entry, html\.replace\('<head>'/);
+});
+
+test('Park guests can read without an automatic tester modal', async t => {
+  const dom = new JSDOM('<body></body>', {url:'https://ojjuda.kr/park/',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  await new Promise(resolve=>dom.window.addEventListener('load',resolve,{once:true}));
+  dom.window.setTimeout = callback => callback();
+  dom.window.eval(script);
+  assert.equal(dom.window.document.getElementById('ojjuda-tester-popup-host'),null);
 });

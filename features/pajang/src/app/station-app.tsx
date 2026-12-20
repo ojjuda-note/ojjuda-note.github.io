@@ -462,7 +462,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
   }
   function cancelOwnSignal(person:string,stack=false){
     const state=liveRef.current,owner=state.me?.id,relationship=signalsWith(state,person);
-    if(!state.authenticated||!owner||!relationship.outgoing||relationship.match)return;
+    if(lock.current||!state.authenticated||!owner||!relationship.outgoing||relationship.match)return;
     const next:Modal={kind:"cancelSignal",peer:person,signalAt:relationship.outgoing.at,pastOwner:owner};setError("");
     if(!navigation.current?.open(next,null,{stack}))setModal(next);
   }
@@ -927,9 +927,10 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {tab==="radar"&&<><button className="return-today" onClick={()=>go("today")}><I n="back" s={15}/>오늘</button><NearbyRadar station={s} sample={false} autoLocation={autoLocation} onLocationChange={cancelAutoLocation} onProfile={openNearbyProfile} onJoin={()=>location.assign("./")} onSettings={async (cell,accountId)=>Boolean(await act(cell?"radar-enable":"radar-disable",cell?{...cell,consent:true,shareBearing:true,accountId,locationVersion:s.locationVersion}:{accountId,locationVersion:s.locationVersion},true))}/></>}
     {visitedToday&&<div className="today-page" hidden={tab!=="today"}>
       <BalanceHero station={s} active={tab==="today"} onToast={setToast}
-        onAnswer={async (body,previousBody)=>Boolean(await act(previousBody===undefined?"answer":"edit-answer",{
+        onAnswer={async (body,previousBody)=>{const saved=await act(previousBody===undefined?"answer":"edit-answer",{
           body,day:s.day,slot:s.slot,questionId:theme?.id,
-          ...(previousBody===undefined?{archive:true,publicationPolicy:"year-v1"}:{previousBody})}))}
+          ...(previousBody===undefined?{archive:true,publicationPolicy:"year-v1"}:{previousBody})});
+          if(saved)setToast(previousBody===undefined?"답변을 저장했어요.":"답변을 수정했어요.");return Boolean(saved);}}
         onDeleteAnswer={()=>{if(me?.body&&theme)deleteOwnAnswer({owner:me.id,day:s.day,slot:s.slot,question:themeText,body:me.body});}}
         answerDeletionRevision={answerDeletionRevision}
         onBuySignals={()=>open({kind:"buySignals"})}
@@ -959,7 +960,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
           onPeople={setMatchPeople}
           onChanged={()=>setFeedRevision(value=>value+1)}
           onProfile={item=>open({kind:"person",peer:item.id,match:{text:item.activity?.text??"",assessment:item.activity?.kind==="assessment"}})}
-          onSignal={openMatchSignal} onChat={startChat} onNext={goAnswers} onAssessments={goAssessments}/>
+          onSignal={openMatchSignal} onCancelSignal={cancelOwnSignal} onChat={startChat} onNext={goAnswers} onAssessments={goAssessments}/>
       </div>
       <div className="harmony-panel" role="tabpanel" id="harmony-panel-answers" aria-labelledby="harmony-tab-answers"
         hidden={harmonyView!=="answers"}>

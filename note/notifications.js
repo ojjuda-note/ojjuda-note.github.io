@@ -265,11 +265,14 @@
         && typeof item.summary === 'string' && item.summary.length <= 200;
       const cardAction = app === 'park' && (retention || ['reply','like'].includes(item.kind))
         && UUID.test(item.card_id || '') && typeof onOpenCard === 'function';
+      const worldAction = app === 'agit' && item.source==='world' && validNoticeId(item.target_id)
+        && ['guestbook','friends','media','message'].includes(item.target_type)
+        && canOpenWorldTarget(item.target_type) && typeof onOpenWorld==='function';
       const message = retention
         ? item.reason === 'parent_due' ? '상위 카드와 함께 공개 종료 예정이에요.' : '내 카드가 곧 공개 종료돼요.'
         : item.kind === 'drinking_invite' ? `${item.sender_name || '친구'}님이 ‘${item.room_title || '파티게임방'}’에 초대했어요.`
         : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind];
-      const text = update ? updateCopy(item.kind, item.summary) : cardAction
+      const text = update ? updateCopy(item.kind, item.summary) : (cardAction || worldAction)
         ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', coupon ? coupon.title : message, 'nn-copy');
       const meta = el('div', undefined, 'nn-meta'), source = el('span',item.source==='updates'?'오쭈다':item.kind==='drinking_invite'?'파티게임':item.kind==='group_invite'?'그룹':item.kind==='inquiry_reply'?'문의':item.source==='world'?(item.kind==='world_message'?'쪽지':'친구'):'익명카드','nn-source'), state = el('span', item.read_at ? '읽음' : '안 읽음');
       const time = el('time'); const created = new Date(item.created_at);

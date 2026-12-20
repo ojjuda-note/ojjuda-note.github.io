@@ -4,6 +4,7 @@
   if (window.top !== window.self) return;
 
   const path = location.pathname || '/';
+  if (path === '/park' || path.startsWith('/park/') || path === '/note' || path.startsWith('/note/')) return;
   if (path.startsWith('/agit/junior/') || path === '/terms.html' || path === '/privacy.html') return;
 
   const isAgit = ['/', '/world.html', '/agit/app.html'].includes(path);
@@ -246,8 +247,8 @@
         <h2 id="ojjuda-pop-title">오쭈다 앱 14일 테스터를 찾아요</h2>
         <div id="pop-main">
           <p class="desc">플레이스토어 정식 출시를 위해 테스터를 모집 중이에요. <br>앱 설치 후 <strong>14일 동안 함께 사용</strong>해 주세요!</p>
-          <div class="app-banners" aria-label="오쭈다 앱 목록">
-            <a class="app-banner${isAgit ? ' is-current' : ''}" href="/tester/?from=agit">
+          <div class="app-banners" aria-label="오쭈다 앱 둘러보기">
+            <a class="app-banner${isAgit ? ' is-current' : ''}" href="/world.html?tab=hub">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="agit" src="/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
@@ -257,7 +258,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="/tester/?from=park">
+            <a class="app-banner${path.startsWith('/park') ? ' is-current' : ''}" href="/park/">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="park" src="/shared/app-icons/monthly/park/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
@@ -267,12 +268,12 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="/tester/?from=pajang">
+            <a class="app-banner${path.includes('pajang') ? ' is-current' : ''}" href="/pajang/">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="pajang" src="/shared/app-icons/monthly/pajang/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 파장${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
-                  <div class="ab-sub">가짜 사람 없는 무료 소개팅</div>
+                  <div class="ab-sub">질문으로 시작하는 소개팅</div>
                 </div>
               </div>
               <span class="ab-go">보기 ›</span>
@@ -282,12 +283,12 @@
                 <img class="ab-icon" data-monthly-app-icon="focus" src="/shared/app-icons/monthly/focus/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
                   <div class="ab-name">오쭈다 포커스${path.startsWith('/focus') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
-                  <div class="ab-sub">구도가 맞으면 자동으로 찍히는 카메라</div>
+                  <div class="ab-sub">안드로이드 · 테스터 신청</div>
                 </div>
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="/tester/?from=star">
+            <a class="app-banner${path.startsWith('/star') ? ' is-current' : ''}" href="/star/">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="star" src="/shared/app-icons/monthly/star/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
@@ -297,7 +298,7 @@
               </div>
               <span class="ab-go">보기 ›</span>
             </a>
-            <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="/tester/?from=lifetime">
+            <a class="app-banner${path.startsWith('/lifetime') ? ' is-current' : ''}" href="/lifetime/">
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="lifetime" src="/shared/app-icons/monthly/lifetime/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
@@ -355,6 +356,9 @@
       host.remove();
     };
 
+    for (const link of shadow.querySelectorAll('.app-banners a')) link.addEventListener('click', () => {
+      try { sessionStorage.setItem(SESSION_CLOSED_KEY, '1'); } catch {}
+    });
     hideCheckbox.addEventListener('change', () => {
       try {
         if (hideCheckbox.checked) {
