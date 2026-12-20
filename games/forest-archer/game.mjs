@@ -167,6 +167,7 @@ function loadProgress(){
   }catch{persistence=false;return defaults();}
 }
 let progress=loadProgress();
+globalThis.OjjudaArcadeMusic?.mount('archery',null,progress.sound);
 if(adminPreview){
   const scopeLoadouts={};
   for(const item of BOWS){
@@ -916,7 +917,12 @@ function releaseShot(automatic=false,now=performance.now()){
   if(automatic&&laserEnabled())return;
   if(document.hidden||state.modal){cancelDraw();return;}
   syncDraw(now);clearDrawTimer();
-  const shots=launchVolley(shotParams(now));
+  const params=shotParams(now);
+  const shots=launchVolley(params);
+  // Remember only the actual release; never simulate a future landing.
+  state.previousRelease=!usingGun()&&!laserEnabled()&&shots.length===1
+    ?{epoch:state.roundEpoch, yaw:params.yaw, pitch:params.pitch, charge:params.charge}
+    :null;
   const launchedAt=performance.now(),sight=screenAim();
   const held=state.heldShaft;
   if(held&&!usingGun()&&!motionPreference?.matches){
@@ -1611,7 +1617,7 @@ document.addEventListener('click',e=>{
   if(act==='stages')showStages();
   if(act==='help')showHelp();
   if(act==='stabilizers')showStabilizers();
-  if(act==='toggle-sound'&&state.modal==='menu'){progress.sound=!progress.sound;save();updateHeader();showMenu();if(progress.sound)sound('hit');$('modalContent').querySelector?.('[data-action="toggle-sound"]')?.focus();}
+  if(act==='toggle-sound'&&state.modal==='menu'){progress.sound=!progress.sound;globalThis.OjjudaArcadeMusic?.setPlaying(progress.sound,'archery');save();updateHeader();showMenu();if(progress.sound)sound('hit');$('modalContent').querySelector?.('[data-action="toggle-sound"]')?.focus();}
 });
 document.addEventListener('change',e=>{
 
@@ -1776,11 +1782,51 @@ function drawSightEdge(point,laser=false){
   ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore();return true;
 }
 
+function drawReleaseReference(p,held,steady){
+  const ref=state.previousRelease;
+  if(!ref||ref.epoch!==state.roundEpoch||!state.used||usingGun()||laserEnabled())return;
+  const impact=state.shotLog.at(-1)?.[0]?.point;
+  if(!impact)return;
+  const x=camera.cx+Math.tan(ref.yaw)*camera.focal;
+  const y=camera.horizon-Math.tan(ref.pitch)/Math.cos(ref.yaw)*camera.focal;
+  if(x<16||x>w-16||y<24||y>h-20)return;
+  const d=Math.hypot(p.x-x,p.y-y);
+  const aligned=d<=5,matched=aligned&&steady&&Math.abs(state.charge-ref.charge)<.025;
+  if(held&&matched&&!ref.confirmed){
+    ref.confirmed=true;
+    if(pointer?.type==='touch'&&!motionPreference?.matches)navigator.vibrate?.(9);
+  }
+  const color=matched?'#89ffcc':aligned?'#ffe8a1':'#b7e8ff';
+  ctx.save();ctx.lineCap='round';
+  if(d>38&&d<Math.min(w,h)*.45){
+    const dx=(p.x-x)/d,dy=(p.y-y)/d;
+    ctx.beginPath();ctx.moveTo(x+dx*19,y+dy*19);ctx.lineTo(p.x-dx*16,p.y-dy*16);
+    ctx.setLineDash([3,5]);ctx.strokeStyle='#cbf0ffbc';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.beginPath();
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    ctx.moveTo(x+Math.cos(a)*16,y+Math.sin(a)*16);
+    ctx.arc(x,y,16,a,a+.66);
+  }
+  ctx.lineWidth=4;ctx.strokeStyle='#112832b8';ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
+  // Miniature of the last hit lives beside the reference only before drawing.
+  if(!held&&d>30){
+    const u=x+(x>w/2?-34:34);
+    ctx.fillStyle='#0e2538df';ctx.beginPath();ctx.arc(u,y,11,0,Math.PI*2);ctx.fill();
+    ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(u,y,5,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#ffdb7d';ctx.beginPath();ctx.arc(u+impact.x*9,y-impact.y*9,2.5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawReticle(){
   if(state.mode==='flight'||state.mode==='settling'||state.mode==='finished'||state.mode==='preview')return;
   if(state.mode==='drawing'&&laserEnabled())return;
   const p=screenAim(),held=state.mode==='drawing',steady=isSteady();
   if(drawSightEdge(p))return;
+  drawReleaseReference(p,held,steady);
   const scoped=hasScope()&&state.zoom===equippedScope();
   const radius=scoped?4:held?10:8;ctx.save();ctx.lineCap='round';
   if(held&&state.stage.wind&&!usingGun()){

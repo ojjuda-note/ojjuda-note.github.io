@@ -272,6 +272,19 @@ window.OjjudaMoleRound ??= (() => {
     pill(c,-width/2,badgeY,width,17*zoom,target.trap?'#9b302c':'#244239');
     text(c,label,0,badgeY+9*zoom,14*zoom,'#fff8e5',850);
   }
+  function blossom(c,x,y,r){
+    for(let j=0;j<5;j++){
+      const a=j*TAU/5;
+      oval(c,x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,r*.6,r*.6,'#fff5da');
+    }
+    oval(c,x,y,r*.6,r*.6,'#ffab2d');
+  }
+  // A three-hit chain links the two ripest flowers. The shared engine
+  // still validates exposure, scores and retires each mole separately.
+  function pair(state){
+    if(!state.bloom||state.streak<3)return [];
+    return state.linked;
+  }
   function hud(c,state,preview){
     if(preview){
       pill(c,84,18,192,46,'#16342deb');text(c,'두더지 잡기',180,41,25,'#fff7df');
@@ -286,8 +299,9 @@ window.OjjudaMoleRound ??= (() => {
     pill(c,24,66,312,6,'#1c302989');
     if(state.remaining>0)pill(c,24,66,Math.max(.5,312*state.remaining/30),6,'#ffdf87');
     if(state.streak>=2){
-      pill(c,119,80,122,26,'#142f2d');
-      text(c,state.streak+' 연속 성공',180,93,14,'#ffdf87');
+      const ready=state.bloom&&state.streak>=3;
+      pill(c,94,80,172,26,'#142f2d');
+      text(c,ready?(pair(state).length===2?'꽃을 누르면 두 마리!':'꽃 연결 준비 완료'):state.streak+' 연속 · 꽃 '+state.petals+'/3',180,93,14,'#ffdf87');
     }
     const warning=state.strikes>0;
     pill(c,43,488,274,33,warning?'#822e27f2':'#183831ee');
@@ -298,9 +312,30 @@ window.OjjudaMoleRound ??= (() => {
     c.save();
     if(ready(field))c.drawImage(field,0,0,W,H);
     else {const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#b4ddcc');g.addColorStop(.35,'#abc484');g.addColorStop(1,'#6b925f');c.fillStyle=g;c.fillRect(0,0,W,H);}
+    const linked=pair(state);
+    if(!reduced)for(let i=0;i<11;i++){
+      const t=state.remaining*1.3+i*4,x=(i*97+22)%360+6*Math.sin(t),y=93+i*47%380+4*Math.cos(t*.83);
+      oval(c,x,y,4,4,'#fffdd429');oval(c,x,y,1.4,1.4,'#fffcc4');
+    }
+    if(linked.length===2){
+      const [a,b]=linked;
+      c.beginPath();c.moveTo(a.x,a.y);
+      c.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-29,b.x,b.y);
+      c.strokeStyle='#32673e';c.lineWidth=6;c.stroke();
+      c.strokeStyle='#f3ff94';c.lineWidth=2;c.stroke();
+    }
     for(const h of state.board){
       c.save();c.translate(h.x,h.y);c.scale(h.scale,h.scale);drawHole(c);
       if(h.target)drawTarget(c,h,preview,reduced);
+      if(linked.length===2&&linked.includes(h))blossom(c,-24,-29,10);
+      if(h.hit&&!h.target?.trap&&!reduced){
+        const p=1-h.hit/.18;
+        c.globalAlpha=1-p;
+        for(let j=0;j<6;j++){
+          const a=j*TAU/6;
+          oval(c,Math.cos(a)*(20+p*25),Math.sin(a)*(12+p*20)-18-p*22,4,2,j%2?'#fff5c2':'#ffaeaa');
+        }
+      }
       c.restore();
     }
     for(const e of state.effects){
@@ -312,7 +347,45 @@ window.OjjudaMoleRound ??= (() => {
     hud(c,state,preview);c.restore();
   }
   function create(api,size){
-    return window.OjjudaMoleRound.create(api,size,(c,state)=>{previewOn.delete(c);paint(c,state);});
+    let state;
+    const game=window.OjjudaMoleRound.create(api,size,(c,round)=>{
+      state=round;
+      if(c){previewOn.delete(c);paint(c,state);}
+    });
+    game.draw(null);
+    const tap=game.onDown,advance=game.update;
+    const reset=()=>{state.petals=0;state.bloom=false;state.linked=[];};
+    function refresh(){
+      if(!state.streak)return reset();
+      if(!state.bloom)return;
+      const eligible=h=>h.target&&!h.target.trap&&!h.hit&&exposure(h)>=.8;
+      if(state.linked.length===2&&state.linked.every(eligible))return;
+      state.linked=state.board.filter(eligible)
+        .sort((a,b)=>b.target.points-a.target.points).slice(0,2);
+    }
+    reset();
+    game.update=dt=>{
+      advance(dt);
+      refresh();
+    };
+    game.onDown=(x,y)=>{
+      const linked=pair(state),before=state.streak;
+      tap(x,y);
+      if(!state.streak)return reset();
+      if(state.streak===before)return;
+      if(linked.length===2&&linked.some(h=>h.hit)){
+        const other=linked.find(h=>!h.hit);
+        const hammer=state.hammer;
+        tap(other.x,other.y);
+        state.hammer=hammer;
+        reset();
+      }else{
+        state.petals=Math.min(3,state.petals+1);
+        state.bloom=state.petals===3;
+        refresh();
+      }
+    };
+    return game;
   }
   function drawPreview(c,size){
     const board=makeBoard(size), sample=[0,5,9,1,7,12,2,6,10,3,4,8,11,13,14,15];

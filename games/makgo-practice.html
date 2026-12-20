@@ -34,7 +34,7 @@
 <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>.modal>.card:has(> .game-result-card){padding:0;background:transparent;border:0;box-shadow:none;width:min(430px,100%);max-width:430px}</style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="matgo"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="matgo"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
@@ -48,7 +48,7 @@
 import {shuffledFloorSlots} from "./matgo/matgo-table-flip.mjs?v=20261106-source-folders3";
 import {cpuPortraitHTML} from "./matgo/matgo-opponent.mjs?v=20261106-source-folders3";
 import {CARDS,isPi,piVal,score,Game,aiChooseCard,aiGoStop,aiChoose,aiChooseGukjin} from "./matgo/matgo-engine.mjs?v=20261112-matgo-gold-tiers";
-import {floorLayout,heldPairMonths,piClaimMessage,positionGoStopPrompt} from "./matgo/matgo-view.mjs?v=20261106-source-folders3";
+import {floorLayout,heldPairMonths,piClaimMessage,positionGoStopPrompt,bindMonthDrop} from "./matgo/matgo-view.mjs?v=20261220-match-drag1";
 import {createFlightArt} from "./matgo/matgo-flight-art.mjs?v=20261106-source-folders3";
 (async () => {
 'use strict';
@@ -468,7 +468,10 @@ function render(){
   const floorMonths=new Set(game.floor.map(st=>st[0].m));
   const pairs=heldPairMonths(game.hand[ME],game.caps);
   const sortedHand=[...game.hand[ME]].sort((a,b)=>a.m-b.m||a.id-b.id);
-  const hm=$('#handMe'); syncCards(hm,sortedHand,c2=>{ const el=cardEl(c2); el.onclick=()=>onPick(c2.id); el.onpointerenter=()=>hot(c2.m,true); el.onpointerleave=()=>hot(c2.m,false); return el; },(el,c2)=>{ el.classList.toggle('ok',myTurn); el.classList.toggle('dim',!myTurn); el.classList.toggle('match',myTurn&&floorMonths.has(c2.m));let badge=el.querySelector('.pair-mark');if(!badge){badge=document.createElement('span');badge.className='pair-mark';badge.textContent='짝';el.appendChild(badge);}badge.hidden=!pairs.has(c2.m);el.title=pairs.has(c2.m)?c2.m+'월 짝패 · 나머지 두 장은 이미 먹은 패예요':''; });
+  const hm=$('#handMe'); syncCards(hm,sortedHand,c2=>{ const el=cardEl(c2); el.onclick=()=>onPick(c2.id);
+    bindMonthDrop(el,c2.m,()=>[...stackEls].filter(([st])=>st[0].m===c2.m).map(([,node])=>node),
+      ()=>game.turn===ME&&!game.over&&!game._playing&&!ui.busy&&!ui.dealing&&game.hand[ME].includes(c2)?game:null,
+      ()=>onPick(c2.id)); el.onpointerenter=()=>hot(c2.m,true); el.onpointerleave=()=>hot(c2.m,false); return el; },(el,c2)=>{ el.classList.toggle('ok',myTurn); el.classList.toggle('dim',!myTurn); el.classList.toggle('match',myTurn&&floorMonths.has(c2.m));let badge=el.querySelector('.pair-mark');if(!badge){badge=document.createElement('span');badge.className='pair-mark';badge.textContent='짝';el.appendChild(badge);}badge.hidden=!pairs.has(c2.m);el.title=pairs.has(c2.m)?c2.m+'월 짝패 · 나머지 두 장은 이미 먹은 패예요':''; });
   sortedHand.forEach((c,i)=>{ const el=hm.querySelector(`.c[data-id="${c.id}"]`); if(hm.children[i]!==el)hm.insertBefore(el,hm.children[i]||null); });
   const handMonths=new Set(game.hand[ME].map(c=>c.m)); for(const [st,el] of stackEls) el.classList.toggle('hot',myTurn&&handMonths.has(st[0].m));
   const ho=$('#handOp');

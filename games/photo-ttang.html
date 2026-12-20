@@ -107,7 +107,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1">
 <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>.overlay>.panel:has(> .game-result-card){padding:0;background:transparent;border:0;box-shadow:none;width:min(430px,100%);max-width:430px}.game-result-extra .fullimg{display:block;max-height:min(34vh,calc(100dvh - 380px))!important;margin:0 auto 8px}@media(max-height:520px){.game-result-extra .fullimg{display:none}}</style>
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="photo_ttang"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="photo_ttang"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
@@ -125,7 +125,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <div class="ge-icon" aria-hidden="true">🖼️</div><span class="ge-kicker">오쭈다 오락실</span><h1 class="ge-title">포토땅따먹기</h1><p class="ge-copy">땅을 넓혀 가려진 사진을 완성해보세요.</p><div class="row2" role="group" aria-label="사진 종류 선택"><button class="big a ge-primary" id="photoStart" type="button" data-t="base" aria-pressed="true">기본</button><button class="big a ge-primary" id="photoPublicStart" type="button" data-t="public" aria-pressed="false">공개</button></div><p class="ge-hint" id="photoEntryStatus" role="status" hidden></p><span class="ge-hint">실루엣 90%를 채우면 사진이 공개돼요.</span><span id="cleared"></span><details class="ge-more"><summary>사진 선택 · 내 사진 등록</summary>
   <div class="tabs"><button class="tab" data-t="all">사진 판</button></div>
   <button class="big b2" id="uploadBtn" style="display:none">＋ 내 사진으로 판 만들기</button>
-  <div class="grid" id="grid"></div></details><details class="ge-more"><summary>게임 방법 · 조작 설정</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>드래그로 이동 · PC 방향키<br>내 땅으로 돌아오면 영역 차지<br>몹·내 선에 닿으면 탈락</p><div data-game-settings="photo_ttang"></div></details>
+  <div class="grid" id="grid"></div></details><details class="ge-more"><summary>게임 방법 · 조작 설정</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>탭·드래그로 이동 · PC 방향키<br>내 땅으로 돌아오면 영역 차지<br>몹·내 선에 닿으면 탈락</p><div data-game-settings="photo_ttang"></div></details>
 </div></div>
 <script src="/assets/photo-ttang/men-stages-v2.js"></script>
 <script>
@@ -428,6 +428,45 @@ function updateMobs(dt){ if(!me) return; const W=world;
   for(let i=respawnQ.length-1;i>=0;i--){ if(W.time>=respawnQ[i].at){ const m=newMob(respawnQ[i].type,diff(LIST[stage].level??stage).speed); if(!W.own[W.si(m.x,m.y)]||W.own[W.si(m.x,m.y)]!==me.id){ m.born=W.time; mobs.push(m); burst(m.x,m.y,MOB[m.type].col,18,4); floats.push({x:m.x,y:m.y-1,txt:`${MOB[m.type].name} 등장!`,col:'#E53935',life:1}); respawnQ.splice(i,1); } else respawnQ[i].at=W.time+.5; } } }
 let respawnQ=[];
 let allClearShown=false; const MOB_RESPAWN=30;
+// Short horizon forecast. Stop at solid ground rather than guessing a random ricochet.
+function trailThreat(m){
+  const r=world.mobRadius(m),dt=.06;
+  let x=m.x,y=m.y,a=Math.atan2(m.vy,m.vx);
+  for(let i=1;i<=12;i++){
+    if(m.type==='spin')a+=Math.sin((m.ph+i*dt)*1.7)*1.8*dt;
+    if(m.type==='chase')a+=Math.max(-2.2*dt,Math.min(2.2*dt,wrapA(Math.atan2(me.y-y,me.x-x)-a)));
+    const nx=x+Math.cos(a)*m.v*dt,ny=y+Math.sin(a)*m.v*dt;
+    if(blocked(nx,ny,r))return null;
+    if(world.hitsTrail(me,x,y,nx,ny,r+world.trailRadius))return {x:nx,y:ny,soon:i<=5};
+    x=nx;y=ny;
+  }
+  return null;
+}
+let alerts=[],nextScan=0,alertWorld=null;
+function drawTrailAlerts(ox,oy,S){
+  if(!me?.alive||!me.trail.length||me.shieldT>0||over||mode!=='play'){
+    alerts=[];nextScan=0;return;
+  }
+  if(alertWorld!==world||nextScan<=world.time){
+    alertWorld=world;nextScan=world.time+.09;alerts=[];
+    for(const m of mobs){
+      if(!m.alive)continue;
+      const danger=trailThreat(m);
+      if(danger)alerts.push({m,...danger});
+    }
+  }
+  if(!alerts.length)return;
+  ctx.save();ctx.lineCap='round';
+  for(const {m,x,y,soon} of alerts){
+    if(!m.alive)continue;
+    const X=ox+x*S,Y=oy+y*S,ink=soon?'#ff775d':'#ffdc72';
+    ctx.beginPath();ctx.moveTo(ox+m.x*S,oy+m.y*S);ctx.lineTo(X,Y);
+    ctx.lineWidth=2.5;ctx.setLineDash([3,5]);ctx.strokeStyle=ink;ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(X,Y,soon?12:10,0,TAU);ctx.fillStyle='#301b3b';ctx.fill();ctx.stroke();
+    ctx.fillStyle=ink;ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',X,Y);
+  }
+  ctx.restore();
+}
 function drawMob(m,ox,oy,S){ const T=MOB[m.type], X=ox+m.x*S, Y=oy+m.y*S, R=world.mobRadius(m)*S, t=m.ph;
   ctx.save(); ctx.translate(X,Y);
   ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0,R*.95,R*.85,R*.25,0,0,TAU); ctx.fill();
@@ -490,8 +529,8 @@ function flushDirty(){ if(world.dirty.size){ if(world.dirty.size>256)redrawTerri
   const t=performance.now(); if(revDirty&&photoImg.complete&&photoImg.naturalWidth>0&&t-revLast>60){ revLast=t; revDirty=false; rctx.globalCompositeOperation='source-over'; rctx.clearRect(0,0,rev.width,rev.height); rctx.drawImage(gamePhotoSource(),0,0,rev.width,rev.height); rctx.globalCompositeOperation='destination-in'; rctx.imageSmoothingEnabled=true; rctx.drawImage(mk,0,0,rev.width,rev.height); rctx.globalCompositeOperation='source-over'; } }
 // ---------- 조이스틱 + 키보드 ----------
 const joys=new Map(), JR=28, JOY_DEAD_ZONE=2;
-gameCanvas.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode!=='play'||!me||joys.size) return; const el=document.createElement('div'); el.className='joy'; el.innerHTML='<i></i>'; const control=window.OjjudaGameControls?.styleJoystick(el,'photo_ttang')||{range:JR,dead:JOY_DEAD_ZONE}; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; el.style.setProperty('--c',PAL[me.color].c); document.body.appendChild(el); joys.set(e.pointerId,{x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); gameCanvas.setPointerCapture&&gameCanvas.setPointerCapture(e.pointerId); });
-gameCanvas.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; } j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead){ world.steer(me,steadyStick(j,dx,dy)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } });
+gameCanvas.addEventListener('pointerdown',e=>{ try{ AC&&AC.resume(); }catch{} if(mode!=='play'||!me||joys.size) return; const el=document.createElement('div'); el.className='joy'; el.innerHTML='<i></i>'; const control=window.OjjudaGameControls?.styleJoystick(el,'photo_ttang')||{range:JR,dead:JOY_DEAD_ZONE}; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; el.style.setProperty('--c',PAL[me.color].c); document.body.appendChild(el); joys.set(e.pointerId,{began:performance.now(),owner:me,x:e.clientX,y:e.clientY,el,knob:el.firstChild,range:control.range,dead:control.dead}); gameCanvas.setPointerCapture&&gameCanvas.setPointerCapture(e.pointerId); });
+gameCanvas.addEventListener('pointermove',e=>{ const j=joys.get(e.pointerId); if(!j) return; let dx=e.clientX-j.x, dy=e.clientY-j.y; const L=Math.hypot(dx,dy), JR=j.range; if(L>j.dead)j.dragged=true; if(L>JR){ j.x+=dx*(1-JR/L); j.y+=dy*(1-JR/L); j.el.style.left=j.x+'px'; j.el.style.top=j.y+'px'; dx=e.clientX-j.x; dy=e.clientY-j.y; } j.knob.style.transform=`translate(${dx}px,${dy}px)`; if(Math.hypot(dx,dy)>j.dead){ world.steer(me,steadyStick(j,dx,dy)); if(startWait>0) startWait=Math.min(startWait,.01); if(me.freezeT>0) me.freezeT=.001; } });
 // Ease small thumb drift near a cardinal line without locking diagonal movement.
 function steadyStick(j,dx,dy){
   const a=steeringAngle(dx,dy),axis=Math.round(a/(Math.PI/2))*Math.PI/2;
@@ -506,7 +545,17 @@ function steeringAngle(dx,dy){
   const delta=angle-axis;
   return axis+delta*Math.min(1,Math.abs(delta)/.105);
 }
-const endJ=e=>{ const j=joys.get(e.pointerId); if(!j) return; j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); }; gameCanvas.addEventListener('pointerup',endJ); gameCanvas.addEventListener('pointercancel',endJ);
+const endJ=e=>{
+  const j=joys.get(e.pointerId); if(!j) return;
+  if(e.type==='pointerup'&&!j.dragged&&j.owner===me&&me?.alive&&mode==='play'&&!over&&revealT<0&&performance.now()-j.began<290){
+    const {S,ox,oy}=view();const dx=e.clientX-(ox+me.x*S),dy=e.clientY-(oy+me.y*S);
+    if(Math.hypot(dx,dy)>18){
+      world.steer(me,steeringAngle(dx,dy));
+      if(startWait>0)startWait=Math.min(startWait,.01);
+      if(me.freezeT>0)me.freezeT=.001;
+    }
+  }
+  j.el.classList.add('out'); setTimeout(()=>j.el.remove(),180); joys.delete(e.pointerId); }; gameCanvas.addEventListener('pointerup',endJ); gameCanvas.addEventListener('pointercancel',endJ);
 function resetSteering(){
   keys.clear();
   for(const j of joys.values())j.el.remove();
@@ -562,6 +611,7 @@ function draw(dt){ ctx.setTransform(DPR,0,0,DPR,0,0); const g=ctx.createLinearGr
   for(const p of world.players){ if(!p.alive||!p.pts.length) continue; const c=PAL[p.color]; const path=()=>{ ctx.beginPath(); const P=p.pts; ctx.moveTo(ox+P[0].x*S,oy+P[0].y*S); for(let i=1;i<P.length;i++) ctx.lineTo(ox+P[i].x*S,oy+P[i].y*S); ctx.lineTo(ox+p.x*S,oy+p.y*S); };
     ctx.lineCap='round'; ctx.lineJoin='round'; path(); ctx.strokeStyle='#fff'; ctx.globalAlpha=.7; ctx.lineWidth=world.trailRadius*S*2; ctx.stroke(); path(); ctx.globalAlpha=1; ctx.strokeStyle=p.shieldT>0?'#F2C14E':c.c; ctx.lineWidth=Math.max(3,S*.5); ctx.stroke(); }
   // 캐릭터
+  drawTrailAlerts(ox,oy,S);
   for(const p of world.players){ if(!p.alive) continue; const c=PAL[p.color], X=ox+p.x*S, Y=oy+p.y*S, R=world.bodyRadius(p)*S;
     ctx.save(); ctx.translate(X,Y);
     if(p.boostT>0){ ctx.save(); ctx.rotate(p.ang); ctx.strokeStyle='#8FC4F2'; ctx.lineWidth=2.5; for(let i=0;i<3;i++){ const yy=(i-1)*R*.5; ctx.beginPath(); ctx.moveTo(-R*1.1,yy); ctx.lineTo(-R*(2+((world.time*9+i*.7)%1)),yy); ctx.stroke(); } ctx.restore(); }
@@ -583,7 +633,7 @@ function draw(dt){ ctx.setTransform(DPR,0,0,DPR,0,0); const g=ctx.createLinearGr
     const ay=Y-R*3.4-pul*8; ctx.fillStyle='#F2C14E'; ctx.beginPath(); ctx.moveTo(X,ay+22); ctx.lineTo(X-12,ay+6); ctx.lineTo(X+12,ay+6); ctx.closePath(); ctx.fill();
     ctx.font='700 16px "Gowun Dodum",sans-serif'; ctx.textAlign='center'; const lbl='나 여기!'; const tw=ctx.measureText(lbl).width+20; ctx.fillStyle='#F2C14E'; roundRect(ctx,X-tw/2,ay-22,tw,28,14); ctx.fill(); ctx.fillStyle='#3A2800'; ctx.fillText(lbl,X,ay-3);
     const n=Math.ceil(startWait), f=startWait-Math.floor(startWait); ctx.font=`700 ${Math.round(70+40*f)}px "Gowun Dodum",sans-serif`; ctx.globalAlpha=.4+.6*f; ctx.lineWidth=8; ctx.strokeStyle='rgba(0,0,0,.35)'; const CY=Y>VH*.5?VH*.3:VH*.72; ctx.strokeText(String(n),VW/2,CY); ctx.fillStyle='#fff'; ctx.fillText(String(n),VW/2,CY); ctx.globalAlpha=1;
-    ctx.font='14px "Gowun Dodum",sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(photoImg?.naturalWidth?'손가락을 대고 움직이면 바로 시작해요':'사진을 불러오는 중이에요',VW/2,CY+44); ctx.restore(); } }
+    ctx.font='14px "Gowun Dodum",sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(photoImg?.naturalWidth?'탭하거나 끌어서 시작해요':'사진을 불러오는 중이에요',VW/2,CY+44); ctx.restore(); } }
 // 다 깼을 때: 판 가운데서부터 원 모양으로 원본 사진이 퍼지며, 판 크기에서 원본 전체 크기로 넓어져요
 function drawReveal(ox,oy,MW,MH){ const P=LIST[stage], img=fullImg&&fullImg.complete&&fullImg.naturalWidth?fullImg:photoImg; if(!img.complete||!img.naturalWidth) return;
   const fw=img.naturalWidth||P.fw||600, fh=img.naturalHeight||P.fh||800, c=P.crop||[0,0,1,1];

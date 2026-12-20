@@ -71,6 +71,38 @@
     const paddle={x:140,y:490,w:BASE_PADDLE,h:12};
     const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const chips=[];
+    let impulse=0,orbit=0,impact=null;
+    function bankAngle(x,kick=impulse){
+      const offset=Math.max(-1,Math.min(1,(x-paddle.x-paddle.w/2)/(paddle.w/2)));
+      const english=Math.sign(kick)*Math.max(0,Math.abs(kick)-15)*.016;
+      return -Math.PI/2+Math.max(-1.16,Math.min(1.16,offset*1.05+english));
+    }
+    function drawOrbit(c){
+      const sector=Math.floor((level-1)/10);
+      const [shade,rim,dark]=[
+        ['#142e51','#275481','#10203e'],['#372647','#643959','#221b38'],
+        ['#133846','#23615e','#0e2335'],['#292650','#484584','#1c193e']
+      ][sector%4];
+      const x=sector%2?90:270,y=340;
+      circle(c,x,y,73,rim);circle(c,x,y,71,shade);circle(c,x+14,y-5,61,dark);
+      // Tilted ring, back half occluded by the planet.
+      for(let i=0;i<120;i++){
+        const a=i*Math.PI/60,dx=117*Math.cos(a),dy=24*Math.sin(a);
+        if(dy<0&&Math.hypot(dx,dy)<73)continue;
+        c.fillStyle=i%4?rim:shade;c.fillRect(x+dx,y+dy-.28*dx,4,2);
+      }
+      const a=orbit*.32+sector;
+      if(Math.sin(a)>0||Math.abs(Math.cos(a))>.62){
+        const dx=117*Math.cos(a);
+        circle(c,x+dx,y+24*Math.sin(a)-.28*dx,8,rim);
+        circle(c,x+dx+3,y+24*Math.sin(a)-.28*dx-1,6,shade);
+      }
+      for(let i=0;i<42;i++)circle(c,i*97%W,70+(i*53+orbit*(2+i%3))%405,i%4?1:1.5,'#FFFFFF46');
+      for(const edge of [0,W-2]){
+        c.fillStyle=rim;
+        for(let j=84;j<485;j+=32)c.fillRect(edge,j,2,18);
+      }
+    }
     let chain=0,chainTime=0,remaining=0,total=0;
     let balls=[],bricks=[],drops=[],waiting=true,finished=false,completed=false,stageCleared=false,lives=3,score=0,level=Number.isInteger(startStage)&&startStage>=1&&startStage<=LEVELS?startStage:1,speed=280*pace;
     let nextBallId=1,paddleTouchOrder=0,notice='',noticeTime=0,noticeBad=false;
@@ -94,7 +126,7 @@
       if(!api.stageChallenge)saveStage(level);
     }
     function newTurn(){
-      chain=chainTime=0;chips.length=0;balls=[ballAt(paddle.x+paddle.w/2,paddle.y-8)];drops=[];waiting=true;
+      impulse=0;impact=null;chain=chainTime=0;chips.length=0;balls=[ballAt(paddle.x+paddle.w/2,paddle.y-8)];drops=[];waiting=true;
     }
     function setNotice(text,bad=false){notice=text;noticeTime=1.6;noticeBad=bad;}
     function setSpeed(value){
@@ -168,7 +200,13 @@
       setNotice(message,meta.bad===true);
       if(meta.bad)api.sound?.bad?.();else api.sound?.bonus?.();
     }
-    function movePaddle(x){if(Number.isFinite(x))paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));}
+    function movePaddle(x){
+      if(!Number.isFinite(x))return;
+      const old=paddle.x;
+      paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));
+      // Only recent, continuous travel imparts spin. A fresh tap is a reposition.
+      if(!waiting)impulse=Math.max(-40,Math.min(40,impulse+paddle.x-old));
+    }
     function touchBrick(ball,brick){
       const nearX=Math.max(brick.x,Math.min(ball.x,brick.x+brick.w)),nearY=Math.max(brick.y,Math.min(ball.y,brick.y+brick.h));
       return (ball.x-nearX)**2+(ball.y-nearY)**2<ball.r**2;
@@ -181,6 +219,7 @@
     }
     function step(dt){
       if(waiting){balls[0].x=paddle.x+paddle.w/2;balls[0].y=paddle.y-8;return;}
+      impulse*=Math.exp(-dt*11);
       faster(2*dt);
       for(const ball of balls){
         const beforeX=ball.x,beforeY=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
@@ -191,7 +230,8 @@
         const fraction=ball.y>beforeY?Math.max(0,(paddle.y-ball.r-beforeY)/(ball.y-beforeY)):Infinity;
         const contactX=beforeX+(ball.x-beforeX)*fraction;
         if(ball.vy>0&&beforeY+ball.r<=paddle.y+1&&fraction<=1&&contactX>paddle.x-ball.r&&contactX<paddle.x+paddle.w+ball.r){
-          const offset=Math.max(-1,Math.min(1,(contactX-paddle.x-paddle.w/2)/(paddle.w/2))),angle=-Math.PI/2+offset*1.05;
+          const angle=bankAngle(contactX);
+          if(!reduced)impact={x:contactX,time:.18,spin:Math.abs(impulse)>15};
           ball.vx=Math.cos(angle)*speed;ball.vy=Math.sin(angle)*speed;ball.x=contactX;ball.y=paddle.y-ball.r;countPiercingPaddleBounce(ball);api.sound?.tap?.();
           chain=0;ball.lastPaddleTouch=++paddleTouchOrder;
         }
@@ -244,6 +284,8 @@
       update(dt){
         if(finished||stageCleared||!Number.isFinite(dt)||dt<=0)return;
         const elapsed=Math.min(.1,dt),steps=Math.ceil(elapsed*240);noticeTime=Math.max(0,noticeTime-elapsed);
+        if(!reduced)orbit+=elapsed;
+        if(impact&&(impact.time-=elapsed)<=0)impact=null;
         chainTime=Math.max(0,chainTime-elapsed);
         for(let i=chips.length-1;i>=0;i--){
           const p=chips[i];p.t-=elapsed;p.vy+=660*elapsed;p.x+=p.vx*elapsed;p.y+=p.vy*elapsed;
@@ -253,7 +295,7 @@
         for(let i=0;i<steps&&!finished&&!stageCleared;i++)step(elapsed/steps);
       },
       draw(c){
-        c.fillStyle='#0b152f';c.fillRect(0,0,W,H);
+        c.fillStyle='#0b152f';c.fillRect(0,0,W,H);drawOrbit(c);
         c.fillStyle='#202f50';c.fillRect(16,48,W-32,4);
         c.fillStyle='#57e1d4';c.fillRect(16,48,(W-32)*(1-remaining/Math.max(1,total)),4);
         for(const p of chips){c.fillStyle=p.color;c.fillRect(p.x,p.y,4,3);}
@@ -265,9 +307,20 @@
             const pos=((b.x-b.r+time*b.vx)%(2*span)+2*span)%(2*span);
             const landing=b.r+Math.min(pos,2*span-pos);
             c.fillStyle='#ffd95e';c.fillRect(landing-5,paddle.y+19,10,3);
+            if(landing>paddle.x-b.r&&landing<paddle.x+paddle.w+b.r){
+              const angle=bankAngle(landing,impulse*Math.exp(-time*11));
+              for(let d=12;d<49;d+=10){
+                const x=landing+Math.cos(angle)*d;
+                if(x<b.r||x>W-b.r)break;
+                circle(c,x,paddle.y-b.r+Math.sin(angle)*d,1.6,'#92ffeac0');
+              }
+            }
           }
         }
-        for(let i=0;i<24;i++)circle(c,i*97%W,70+i*53%420,1,'#FFFFFF50');
+        if(impact){
+          c.beginPath();c.arc(impact.x,paddle.y,6+(.18-impact.time)*150,Math.PI,2*Math.PI);
+          c.strokeStyle=impact.spin?'#ffd88b':'#92ffea';c.lineWidth=impact.time*15;c.stroke();
+        }
         if(brickContext){
           for(const brick of bricks){
             const state=brick.on?brick.hp:0;
@@ -287,6 +340,12 @@
         }
         rounded(c,paddle.x,paddle.y,paddle.w,paddle.h,6,'#51d8cf');
         rounded(c,paddle.x+5,paddle.y+2,paddle.w-10,3,1,'#dcffff');
+        for(const dir of [-1,1]){
+          const cx=paddle.x+paddle.w/2+dir*(paddle.w/2-6),charged=dir*impulse>15;
+          rounded(c,cx-5,paddle.y,10,12,4,charged?'#ffb656':'#417abb');
+          c.fillStyle=charged?'#fff8bf':'#92ffea';c.fillRect(cx-2,paddle.y+3,4,6);
+        }
+        if(waiting){c.fillStyle='#b6ccdf';c.textAlign='center';c.font='13px sans-serif';c.fillText('받을 때 밀어서 방향 전환',W/2,530);}
         if(chainTime>0&&chain>1){
           c.fillStyle='#ffda65';c.font='bold 14px sans-serif';c.textAlign='left';c.fillText(chain+' 연속',16,67);
         }
@@ -307,7 +366,7 @@
           for(let dist=14;dist<=56;dist+=10)circle(c,paddle.x+paddle.w/2+Math.cos(a)*dist,paddle.y-8+Math.sin(a)*dist,2.1,'#fff3ac');
           c.fillStyle='#FFFFFF';c.font='bold 16px sans-serif';c.fillText('탭한 위치에서 발사',W/2,407);}
       },
-      onDown(x){if(finished||stageCleared)return;movePaddle(x);launch();},
+      onDown(x){if(finished||stageCleared)return;movePaddle(x);impulse=0;launch();},
       onMove(x){if(!finished&&!stageCleared)movePaddle(x);},
       onKey(key){
         if(finished||stageCleared)return false;

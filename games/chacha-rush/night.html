@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>차차 러시 · 한밤의 질주</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#091326;color:white;font:700 15px/1.4 system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:none}
+main{position:absolute;inset:0;margin:auto;max-width:900px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}
+button{border:0;cursor:pointer;color:white;background:#15233a;border-radius:14px;padding:13px;font:inherit;min-height:46px}
+button:focus-visible{outline:3px solid white}button:active{transform:translateY(2px)}[hidden]{display:none!important}
+#panel{position:absolute;top:5%;inset-inline:0;text-align:center;pointer-events:none}
+#panel p{margin:3px 0;font-weight:700;color:#cde8ff;font-size:clamp(13px,2vh,18px)}
+h1{font-size:clamp(32px,7vh,68px);letter-spacing:-.07em;line-height:1.12;margin:5px 0;font-weight:1000;transform:skewX(-8deg)}
+#course{font-size:13px;letter-spacing:.13em;color:#6cffff}
+#menu{position:absolute;bottom:max(env(safe-area-inset-bottom),3%);display:flex;gap:8px;left:6%;right:6%;max-width:460px;margin:auto}
+#start{background:#ffcf4b;color:#121526;flex:1.35;font-weight:900}#classic{flex:1;border:1px solid #516481}
+#hud{position:absolute;inset:14px 15px auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-variant-numeric:tabular-nums}
+#hud b{font-size:23px}#hud small{display:block;color:#a8c5e1}#pause{justify-self:end;min-width:46px}
+#bar{grid-column:1/-1;background:#283950;height:5px;margin-top:10px}#bar i{display:block;height:100%;background:#67f2de}
+#note{position:absolute;inset:19% 0 auto;text-align:center;font-size:17px;pointer-events:none;color:#ffe999}
+#note span{background:#09162be8;border-radius:10px;padding:6px 12px}
+#drive{position:absolute;inset:auto 15px 3%;display:flex;align-items:center;gap:8px;pointer-events:none}
+#drive button{pointer-events:auto;flex:1;min-height:50px;background:#182544eb;border:1px solid #6f879f;font-size:21px}
+#speed{min-width:105px;text-align:center;font-size:24px;font-style:italic}#speed small{font-size:11px}#drive button:active{background:#147168}
+@media(max-height:500px){#panel{top:3%}#hud{top:5px}#menu{max-width:340px;margin-left:auto;margin-right:0;left:42%}#drive{bottom:2%}#drive button{flex:0 1 90px}#speed{flex:1}#note{top:23%}}
+</style></head><body>
+<main><canvas aria-label="야간 고속도로. 좌우를 누르거나 손가락으로 차선을 옮기세요"></canvas>
+<section id="panel"><div id="course">01　·　한강 야경</div><h1>차차 러시</h1><p id="desc">좌우로 피하고, 금빛 고리를 통과하세요</p></section>
+<div id="menu"><button id="start">야간 질주 시작</button><button id="classic">클래식 순위전</button></div>
+<div id="hud" hidden><div><small id="area"></small><b id="distance"></b></div><div><small>남은 시간</small><b id="time"></b></div><button id="pause" aria-label="일시정지">Ⅱ</button><div id="bar"><i></i></div></div>
+<div id="note"></div><div id="drive" hidden><button aria-label="왼쪽 차선" id="left">◀</button><div id="speed"></div><button aria-label="오른쪽 차선" id="right">▶</button></div>
+</main><script src="night.js?v=20261220-rush14"></script></body></html>
+

@@ -815,6 +815,7 @@
     let bufferedJump = 0, tapDirection = null, tapAt = -1;
     let jumps = 0, slide = 0, dropFromY = null;
     let hearts = 3, invulnerable = 0, shielded = false;
+    let dodges = 0, wake = 0;
     let hazardIn = 1.2, pearlIn = .55, shieldIn = 15, platformIn = 8.8;
     let sharkIn = 6.2 + Math.random() * 5.8;
     let courseIn = 0, inkIn = 12, inkRemaining = 0;
@@ -1011,6 +1012,7 @@
     }
     function hit() {
       if (invulnerable > 0 || ended) return;
+      dodges = 0; wake = 0;
       if (shielded) {
         shielded = false; invulnerable = .75;
         particle(HERO_X, GROUND + offset - 55, 'shield', 18); sound('shield'); return;
@@ -1062,6 +1064,7 @@
         shake = Math.max(0, shake - dt * 38);
         flash = Math.max(0, flash - dt);
         bonusLife = Math.max(0, bonusLife - dt);
+        wake = Math.max(0, wake - dt);
         // Falling feet can land on moving bridges; below-platform collisions stay pass-through.
         const previousFeet = GROUND + offset;
         vy += 2300 * dt; offset += vy * dt;
@@ -1152,16 +1155,36 @@
           : { l: HERO_X - 31, r: HERO_X + 31, t: foot - 91, b: foot - 4 };
         for (const item of hazards) {
           const inset = item.kind === 'urchin' ? 6 : item.kind === 'shark' ? 17 : 8;
-          if ((item.prevX ?? item.x) + item.w - inset > box.l && item.x + inset < box.r &&
-              item.y + item.h - inset > box.t && item.y + inset < box.b) {
-            hit(); if (ended) break;
+          const crossing = (item.prevX ?? item.x) + item.w - inset > box.l && item.x + inset < box.r;
+          if (crossing) {
+            const clearance = Math.max(box.t - (item.y + item.h - inset), item.y + inset - box.b);
+            if (clearance < 0) {
+              item.failed = true;
+              hit(); if (ended) break;
+            } else if (shielded || invulnerable > 0) {
+              item.failed = true;
+            } else if (sliding ? clearance <= 43 : jumps > 0 && clearance <= 24) {
+              item.close = true;
+            }
+          }
+          // Wait for the entire obstacle to clear the widest (sliding) pose.
+          if (item.close && !item.failed && item.x + item.w - inset <= HERO_X - 39) {
+            item.close = false;
+            if (!shielded && invulnerable <= 0) {
+              wake = .48;
+              if (++dodges === 3) {
+                dodges = 0; shielded = true;
+                sound('shield'); particle(HERO_X, foot - 55, 'shield', 13);
+                bonus = '회피 성공! 버블 보호막'; bonusLife = 1.25;
+              } else tone(540 + dodges * 120, .12, .025, 'sine');
+            }
           }
         }
         for (const item of pickups) {
           if (item.x < box.r + 31 && (item.prevX ?? item.x) > box.l - 31 &&
               item.y > box.t - 20 && item.y < box.b + 20) {
             item.got = true;
-            if (item.kind === 'shield') { shielded = true; sound('shield'); particle(item.x, item.y, 'shield', 13); }
+            if (item.kind === 'shield') { dodges = 0; shielded = true; sound('shield'); particle(item.x, item.y, 'shield', 13); }
             else {
               pearls++; combo++; sound('pearl'); particle(item.x, item.y, 'pearl', 9);
               if (combo % 12 === 0) {
@@ -1224,6 +1247,27 @@
         }
         ellipse(c, HERO_X, (offset < 0 ? GROUND : GROUND + offset) + 3,
           Math.max(12, 33 + offset / 17), 5, '#315b6e64');
+        if (dodges || wake) {
+          // A small manta carries each stored dodge in its luminous tail.
+          const wave = reduced ? 0 : Math.sin(time * 7);
+          c.save();
+          c.translate(HERO_X - 95, GROUND + offset - (slide ? 30 : 60) + wave * 6);
+          if (!reduced && wake > 0) {
+            c.globalAlpha = wake * 1.6;
+            bubble(c, 0, 0, 22 + (.48 - wake) * 65, .85);
+            c.globalAlpha = 1;
+          }
+          c.beginPath(); c.moveTo(-18, 0);
+          c.bezierCurveTo(-24, -5, -17, -10, -28, -23 - wave * 6);
+          c.bezierCurveTo(2, -20, 17, -9, 21, 0);
+          c.bezierCurveTo(15, 11, -3, 13, -25, 17 + wave * 4);
+          c.quadraticCurveTo(-11, 6, -18, 0);
+          c.fillStyle = '#3655a2'; c.fill(); c.strokeStyle = '#c3ffff'; c.lineWidth = 2; c.stroke();
+          ellipse(c, 3, 2, 14, 7, '#84ebea'); ellipse(c, 10, 0, 3, 4, '#182f62');
+          ellipse(c, 11, -1, 1, 1, '#fff');
+          for (let j = 0; j < dodges; j++) pearl(c, -27 - 17 * j, wave * (j + 1) * 3, 0, 7);
+          c.restore();
+        }
         if (invulnerable <= 0 || Math.floor(time * 12) % 2 === 0) {
           hero(c, HERO_X, GROUND + offset, time, vy !== 0, slide > 0,
             Math.sin(time * 1.7) > .994, shielded, reduced);
@@ -1240,6 +1284,12 @@
         if (flash > 0) { c.fillStyle = `rgba(255,190,187,${Math.min(.33, flash)})`; c.fillRect(0, 0, W, view.h); }
         hud(c, { targetLabel, targetScore, retained:targetLabel ? retainedScore() : 0, hearts, pearls, combo, stage, shielded, fever,
           chapter, difficulty: difficulty(), speed }, view, score());
+        if (dodges && !shielded) {
+          rounded(c, 763, 81, 167, 33, 17, '#164b74df');
+          c.font = 'bold 17px ' + FONT; c.fillStyle = '#d1fff4'; c.textAlign = 'center';
+          c.fillText('회피 ' + dodges + '/3 · 보호막', 846, 103);
+          c.textAlign = 'left';
+        }
         if(jumps>0&&!slide&&!ended){
           const y=Math.max(98,GROUND+offset-110);
           for(let i=0;i<2;i++)rounded(c,HERO_X-20+i*22,y,18,6,3,i<2-jumps?'#fff69c':'#113955');
@@ -1287,7 +1337,7 @@
         return false;
       },
       get state() { return { hearts, pearls, combo, distance, jumps, sliding: slide > 0,
-        paused, ended, stage, chapter, difficulty: difficulty(), shielded,
+        paused, ended, stage, chapter, difficulty: difficulty(), shielded, dodges,
         score: score(), speed, peakSpeed, fever, vortexRemaining, nextVortexAt,
         platforms: platforms.length, platformFloors: platforms.map(p => p.floor || 1),
         gaps: gaps.map(g => ({ x: g.x, w: g.w })), inkRemaining,

@@ -16,15 +16,31 @@
     ctx.fillStyle=['#0b1436','#16163f','#251639','#0c2539'][Math.floor(level/15)%4];
     ctx.fillRect(0,0,width,height);
     for(let i=0;i<46;i++){
-      const x=(i*73+17)%width,y=(i*113+26)%375;
+      const x=(i*73+17+i*i*13)%width,y=(i*113+26+i*i*37)%375;
       ctx.fillStyle=i%4?'#546699':'#d8ecff';ctx.fillRect(x,y,i%4?1:2,i%4?1:2);
     }
-    ctx.fillStyle='#ffdf93';ctx.beginPath();ctx.arc(291,100,22,0,2*Math.PI);ctx.fill();
+    for(const [r,color] of [[41,'#ffd88609'],[32,'#ffd88613'],[26,'#ffd88621'],[22,'#ffdf93']]){
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(291,100,r,0,2*Math.PI);ctx.fill();
+    }
+    ctx.fillStyle='#f7c37a';
+    for(const [x,y,r] of [[302,106,5],[296,113,2],[301,91,3],[279,101,3]]){
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    }
+    // Distant ridge, cool silhouettes at two elevations.
+    for(let x=0;x<width;x+=3){
+      const h=289+Math.sin(x/31)*12+Math.cos(x/10)*4+Math.sin(x/87)*35;
+      ctx.fillStyle='#192544';ctx.fillRect(x,h,3,height-h);
+    }
     for(let layer=0;layer<2;layer++){
       let x=-12;
       for(let i=0;x<width;i++){
-        const w=19+((i*23+layer*42)%27),y=312+layer*72+((i*51+layer*29)%102);
+        const w=19+((i*23+layer*42)%27),y=312+layer*72+((i*41+layer*29)%102);
         ctx.fillStyle=layer?'#101a36':'#24325b';ctx.fillRect(x,y,w-2,height-y);
+        ctx.fillRect(x+5,y-6,w-12,7);
+        if(i%3===0){
+          ctx.fillRect(x+10,y-23,2,18);
+          ctx.fillStyle='#f78c78';ctx.fillRect(x+10,y-24,2,2);
+        }
         for(let j=0;j<5;j++)for(let k=0;k<3;k++){
           if((i*5+j*11+k*3)%7<3)continue;
           ctx.fillStyle=(i+k)%5?'#475b86':'#eeb470';ctx.fillRect(x+4+k*(w-8)/3,y+7+j*10,3,4);
@@ -36,7 +52,7 @@
     ctx.fillStyle='#f5b56a';ctx.fillRect(34,273,21,3);ctx.fillRect(44,237,1,34);
     ctx.fillStyle='#ff707b';ctx.fillRect(43,235,3,3);
   }
-  function slab(ctx,x,y,w,index) {
+  function slab(ctx,x,y,w,index,level) {
     const [light,front,edge]=colors[Math.floor(index/3)%colors.length];
     const bevel=Math.min(5,w/3);
     ctx.fillStyle=front;ctx.fillRect(x,y+4,w,17);
@@ -44,6 +60,19 @@
     ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x+bevel,y);
     ctx.lineTo(x+w,y);ctx.lineTo(x+w-bevel,y+5);ctx.closePath();ctx.fill();
     ctx.fillStyle='#ffffffa0';ctx.fillRect(x,y+5,w-bevel,1);
+    // Glass bays stay dark until the floor locks into the grid.
+    for(let j=0;j*11+14<=w;j++){
+      const u=x+4+j*11;
+      ctx.fillStyle='#122344';ctx.fillRect(u,y+8,7,8);
+      if(level&&(level.perfect||(index*3+j*7)%5>1)){
+        ctx.fillStyle=level.bridge?'#fff3a4':level.perfect?'#d2fffe':light;
+        ctx.fillRect(u+1,y+9,5,6);
+      }
+    }
+    if(level?.bridge){
+      ctx.fillStyle='#ffdc72';ctx.fillRect(x,y+18,w,3);
+      for(let j=0;j<6;j++)for(const side of [x+j,x+w-j-2])ctx.fillRect(side,y+21+j,2,1);
+    }
   }
   let previous=0,best=0,player;
   function create(api){
@@ -51,7 +80,7 @@
     const blocks=[{x:80,w:200}],debris=[],sparks=[];
     let active={x:0,w:200,dir:1},score=0,streak=0,fall=0,scroll=0,flash=0,lock=0,done=false,ended=false;
     if(player!==api.player){player=api.player;previous=best=0;}
-    const last=previous,record=best;let deviation=0;
+    const last=previous,record=best;let clock=0;
     const top=i=>468-i*22+scroll;
     const scene=document.createElement('canvas');scene.width=width;scene.height=height;
     const sky=scene.getContext('2d');
@@ -72,9 +101,16 @@
         if(reduced)finish();
         return;
       }
-      deviation=active.x-base.x;const left=active.x<next.x;
+      const left=active.x<next.x;
       if(!next.perfect)drop(left?active.x:next.x+next.w,active.w-next.w);
       streak=next.perfect?streak+1:0;
+      if(streak&&streak%3===0){
+        // A reinforced skybridge can project eight pixels past either edge.
+        next.bridge=true;
+        next.gain=Math.min(16,200-next.w);
+        next.w+=next.gain;
+        next.x=Math.max(0,Math.min(width-next.w,next.x-next.gain/2));
+      }
       if(next.perfect)api.sound.bonus();else api.sound.hit();
       flash=.52;lock=.075;
       if(!reduced)for(let i=0;i<(next.perfect?16:6);i++){
@@ -89,6 +125,7 @@
     function update(dt){
       if(ended)return;
       dt=Math.min(.05,Math.max(0,dt));
+      if(!reduced)clock+=dt;
       if(!done){
         const limit=width-active.w;
         active.x+=active.dir*Math.min(430,170+score*9)*dt;
@@ -106,6 +143,16 @@
     }
     function draw(ctx){
       ctx.save();ctx.drawImage(scene,0,0);
+      // Elevated night train passes behind the growing tower.
+      ctx.fillStyle='#354779';ctx.fillRect(0,411,width,4);
+      for(let x=20;x<width;x+=83)ctx.fillRect(x,415,5,125);
+      const train=(clock*36+70)%560-156;
+      for(let i=0;i<4;i++){
+        const x=train+i*39;
+        ctx.fillStyle='#556798';ctx.fillRect(x,400,38,11);
+        ctx.fillStyle='#ffd794';for(let j=0;j<5;j++)ctx.fillRect(x+3+j*7,402,4,4);
+        ctx.fillStyle='#de677e';ctx.fillRect(x,408,38,2);
+      }
       const label=(s,x,y,size,color)=>{
         ctx.fillStyle=color;ctx.font='800 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(s,x,y);
       };
@@ -117,8 +164,17 @@
         label(record+'층',32,y-5,12,'#ffdf70')}
       }
       if(score===0&&!done)label('맞을 때 터치',180,156,17,'#ffda58');
-      if(score&&!done&&!streak&&flash>0)label((deviation<0?'← 왼쪽 ':'오른쪽 → ')+Math.round(Math.abs(deviation))+'px',180,153,14,'#ffe6ad');
-      if(streak&&flash>0&&!done)label(streak>1?'퍼펙트 × '+streak:'퍼펙트!',180,153,21,'#ffda58');
+      if(score&&!done){
+        const roof=blocks.at(-1);
+        if(roof.w<200||roof.gain){
+          const filled=roof.bridge&&flash>0?3:streak%3;
+          for(let i=0;i<3;i++){
+            ctx.fillStyle=i<filled?'#ffe797':'#556894';ctx.fillRect(146+24*i,170,20,4);
+          }
+          if(!flash||!streak)label('퍼펙트 3회로 폭 회복',180,153,14,'#ffe6ad');
+        }
+      }
+      if(streak&&flash>0&&!done)label(blocks.at(-1).gain?'폭 회복!':streak>1?'퍼펙트 × '+streak:'퍼펙트!',180,153,21,'#ffda58');
       if(!done){
         const base=blocks.at(-1);
         const fit=cut(base,active);
@@ -137,7 +193,7 @@
         for(const x of [base.x,base.x+base.w-1])for(let y=top(score)-42;y<top(score);y+=7)ctx.fillRect(x,y,1,4);
         slab(ctx,active.x,top(score+1),active.w,score+1);
       }
-      for(let i=Math.max(0,score-16);i<=score;i++)slab(ctx,blocks[i].x,top(i),blocks[i].w,i);
+      for(let i=Math.max(0,score-16);i<=score;i++)slab(ctx,blocks[i].x,top(i),blocks[i].w,i,blocks[i]);
       for(const d of debris){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);slab(ctx,-d.w/2,-10,d.w,d.i);ctx.restore();}
       for(const p of sparks){ctx.fillStyle=streak?'#ffdf67':'#ffffff';ctx.fillRect(p.x,p.y,3,3);}
       ctx.restore();

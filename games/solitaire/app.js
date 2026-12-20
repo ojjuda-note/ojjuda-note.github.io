@@ -124,6 +124,11 @@ function render(){
   const table=$('#tableau');table.replaceChildren();
   state.tableau.forEach((p,col)=>{const pile=makePile('tableau',col,`${col+1}번째 줄, 빈칸에는 K`,'');p.forEach((c,index)=>{const card=makeCard(c,{type:'tableau',col,index});card.dataset.index=index;card.style.zIndex=index+1;pile.append(card);});table.append(pile);});
   layout();updateStats();
+  if(selected){
+    for(const pile of document.querySelectorAll('#board .pile')){
+      if(canMove(state,selected,targetFrom(pile)))pile.classList.add('legal-drop');
+    }
+  }
   // Warm the complete 52-card deck, including the next stock/waste/foundation
   // cards. Re-renders reuse these decoded images instead of requesting on reveal.
   for(const c of [...state.stock,...state.waste,...state.foundations.flat()])if(!cardElements.has(c.id))makeCard(c,null);
@@ -142,10 +147,30 @@ function layout(){
   });
   view.updateSize();
 }
+// Preserve the exact landing position of moving cards. Only animate face-up
+// cards that were already visible; a hidden card must never be revealed early.
+function captureDeal(){
+  const before=new Map();
+  if(pointer?.dragging||locked||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return before;
+  for(const card of document.querySelectorAll('#board .card[data-source]')){
+    if(card.animate)before.set(card,card.getBoundingClientRect());
+  }
+  return before;
+}
+function playDeal(before){
+  for(const [card,start] of before){
+    if(!card.isConnected||!card.dataset.source||!start.width)continue;
+    const end=card.getBoundingClientRect(),dx=start.left-end.left,dy=start.top-end.top;
+    if(Math.hypot(dx,dy)<12)continue;
+    card.animate([{translate:dx+'px '+dy+'px'},{translate:dx*.45+'px '+(dy*.45-10)+'px',offset:.5},{translate:'0px 0px'}],
+      {duration:175,easing:'cubic-bezier(.18,.74,.25,1)'});
+  }
+}
 function commit(action){
-  const previous=copy(state);if(!action())return false;
+  const before=captureDeal(),previous=copy(state);if(!action())return false;
   history.push(previous);if(history.length>100)history.shift();
   selected=null;lastTap=null;if(!started)lastTick=Date.now();started=true;render();save();
+  playDeal(before);
   if(isWon(state))win();
   else if(!locked&&canFinish(state)){
     const dealt=state;
@@ -155,6 +180,18 @@ function commit(action){
 }
 function undo(){if(locked||!history.length)return;state=history.pop();selected=null;lastTap=null;render();save();toast('한 번의 이동을 되돌렸어요.');}
 function targetFrom(el){const pile=el?.closest('.pile');return pile?{type:pile.dataset.type,col:Number(pile.dataset.col)}:null;}
+// A lone usable landing is enough for a tap. If a move involves a choice,
+// highlight the available piles and let the player choose. Never pull cards
+// back out of a completed suit unless the player specifies where they go.
+function singleLanding(source){
+  if(source.type==='foundation')return null;
+  const destinations=[...SUITS.map((_,col)=>({type:'foundation',col})),...state.tableau.map((_,col)=>({type:'tableau',col}))];
+  const choices=destinations.filter(t=>canMove(state,source,t));
+  if(choices.length!==1)return null;
+  const dest=choices[0];
+  if(dest.type==='tableau'&&!getPile(state,dest).length&&source.type==='tableau'&&source.index===0)return null;
+  return dest;
+}
 function autoMove(source){
   const top=gestureSource(state,source),card=getPile(state,top)?.[top.index];
   if(!card)return;
@@ -167,9 +204,11 @@ $('#board').addEventListener('click',e=>{
   const target=targetFrom(e.target),card=e.target.closest('.card[data-source]');
   if(selected && target && canMove(state,selected,target)){commit(()=>move(state,selected,target));return;}
   if(card){
-    const source=gestureSource(state,JSON.parse(card.dataset.source));
+    const touched=JSON.parse(card.dataset.source),source=gestureSource(state,touched);
     if(source.type==='waste' && source.index!==state.waste.length-1)return;
     if(lastTap?.id===card.dataset.cardId && Date.now()-lastTap.time<380){lastTap=null;autoMove(source);return;}
+    const landing=!selected&&touched.index===source.index&&singleLanding(source);
+    if(landing&&commit(()=>move(state,source,landing)))return;
     lastTap={id:card.dataset.cardId,time:Date.now()};
     const same=selected&&selected.type===source.type&&selected.col===source.col&&selected.index===source.index;
     selected=same?null:source;render();
@@ -411,7 +450,7 @@ function startNewGame(drawCount=state.drawCount){
 }
 function help(){
   if(locked)return;
-  openDialog('<div class="dialog-icon">♣</div><div class="dialog-kicker">HOW TO PLAY</div><h2 class="dialog-title">한 장씩, 차근차근</h2><ol class="rules"><li>위쪽 미션칸 네 곳에 <strong>같은 무늬끼리 A부터 K까지</strong> 모으면 완성이에요.</li><li>아래 줄은 <strong>빨강·검정을 번갈아, 큰 숫자부터</strong> 놓아요. 순서가 맞는 카드 묶음도 함께 옮길 수 있어요.</li><li><strong>빈 줄에는 K</strong> 또는 K로 시작하는 묶음만 놓을 수 있어요.</li><li>왼쪽 더미를 누르면 <strong>초보는 1장, 보통은 3장</strong>씩 공개돼요. 다 뽑으면 <strong>↻</strong>로 다시 돌릴 수 있어요.</li><li><strong>바로 끌면 맨 위 한 장</strong>, <strong>0.25초 누른 뒤 끌면 연결된 묶음</strong>을 옮겨요. 중간 카드를 길게 누르면 그 카드부터 선택돼요.</li><li>카드를 <strong>두 번 터치하면 미션칸으로 자동 이동</strong>해요. 선택 후 목적지를 눌러 옮길 수도 있어요.</li><li>옮기는 카드가 목적지 카드에 닿으면 놓을 수 있어요. <strong>두 손가락으로 확대·축소와 화면 이동</strong>이 가능해요. 아래 % 버튼을 누르면 화면에 다시 맞춰요.</li></ol><div class="rules-example">♠ K &nbsp; <span class="r">♥ Q</span> &nbsp; ♣ J &nbsp; <span class="r">♦ 10</span></div><div class="dialog-buttons"><button class="primary" data-close>알겠어요</button></div>');
+  openDialog('<div class="dialog-icon">♣</div><div class="dialog-kicker">HOW TO PLAY</div><h2 class="dialog-title">한 장씩, 차근차근</h2><ol class="rules"><li>위쪽 미션칸 네 곳에 <strong>같은 무늬끼리 A부터 K까지</strong> 모으면 완성이에요.</li><li>아래 줄은 <strong>빨강·검정을 번갈아, 큰 숫자부터</strong> 놓아요. 순서가 맞는 카드 묶음도 함께 옮길 수 있어요.</li><li><strong>빈 줄에는 K</strong> 또는 K로 시작하는 묶음만 놓을 수 있어요.</li><li>왼쪽 더미를 누르면 <strong>초보는 1장, 보통은 3장</strong>씩 공개돼요. 다 뽑으면 <strong>↻</strong>로 다시 돌릴 수 있어요.</li><li><strong>바로 끌면 맨 위 한 장</strong>, <strong>0.25초 누른 뒤 끌면 연결된 묶음</strong>을 옮겨요. 중간 카드를 길게 누르면 그 카드부터 선택돼요.</li><li>맨 위 카드를 누르면 <strong>갈 곳이 하나일 때 바로 이동</strong>해요. 여러 곳이면 빛나는 칸을 고르세요.</li><li>옮기는 카드가 목적지 카드에 닿으면 놓을 수 있어요. <strong>두 손가락으로 확대·축소와 화면 이동</strong>이 가능해요. 아래 % 버튼을 누르면 화면에 다시 맞춰요.</li></ol><div class="rules-example">♠ K &nbsp; <span class="r">♥ Q</span> &nbsp; ♣ J &nbsp; <span class="r">♦ 10</span></div><div class="dialog-buttons"><button class="primary" data-close>알겠어요</button></div>');
   const music=document.createElement('button');
   music.type='button';music.className='dialog-btn';music.dataset.arcadeMusicToggle='';
   $('#dialog-content').append(music);window.OjjudaArcadeMusic?.refresh();

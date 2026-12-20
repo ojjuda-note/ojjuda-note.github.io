@@ -5,11 +5,11 @@ const CHANNEL = 'ojjuda:chacha-rush';
 const MAX_SCORE = 1_999_999_999;
 const SESSION_LIFETIME_MS = 6 * 60 * 60 * 1000;
 
-export function installChachaRushPortal({ currentOwner, submitScore, onSaved, onNotice, onReturn }) {
+export function installChachaRushPortal({ currentOwner, submitScore, onSaved, onNotice, onReturn, nightCourse=false }) {
   const sessions = new Map();
   let active = null;
 
-  function open() {
+  function open(night=nightCourse) {
     if (window.OjjudaGuestAccess?.canPlay() === false) return false;
     const owner = currentOwner();
     if (active && active.owner === owner) return true;
@@ -32,9 +32,9 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     close.className = 'arcade-return chacha-arcade-return';
     const frame = document.createElement('iframe');
     frame.title = '차차 러시 3D 레이싱';
-    frame.src = `${GAME_ORIGIN}/#${fragment}`;
+    frame.src = night?'/games/chacha-rush/night.html?v=20261220-rush14#'+fragment:`${GAME_ORIGIN}/#${fragment}`;
     frame.style.cssText = 'display:block;flex:1;min-height:0;width:100%;border:0;background:#edf2e3;';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock');
+    frame.setAttribute('sandbox', night?'allow-scripts':'allow-scripts allow-same-origin allow-forms allow-pointer-lock');
     frame.setAttribute('allow', 'autoplay; fullscreen');
     frame.setAttribute('referrerpolicy', 'no-referrer');
     const bar=document.createElement('div');
@@ -76,7 +76,7 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     retry.addEventListener('click',()=>{
       if(!listening||retry.hidden||!sessions.has(nonce))return;
       closeGame();
-      open();
+      open(night);
     });
     const onKeyDown = event => {
       if (event.key !== 'Escape') return;
@@ -104,13 +104,13 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('pagehide', onPageHide, { once: true });
     close.focus({ preventScroll: true });
-    sessions.set(nonce, { target: frame.contentWindow, connected, owner, startedAt: 0, round: 0, finished: false, createdAt: Date.now() });
+    sessions.set(nonce, { night, target: frame.contentWindow, connected, owner, startedAt: 0, round: 0, finished: false, createdAt: Date.now() });
     expiryTimer = setTimeout(() => { if (sessions.has(nonce)) closeGame(); }, SESSION_LIFETIME_MS);
     return true;
   }
 
   function respond(session, nonce, action, extra = {}, round = session.round) {
-    session.target?.postMessage({ channel: CHANNEL, nonce, action, round, ...extra }, GAME_ORIGIN);
+    session.target?.postMessage({ channel: CHANNEL, nonce, action, round, ...extra }, session.night?'*':GAME_ORIGIN);
   }
 
   document.addEventListener('click', event => {
@@ -121,12 +121,35 @@ export function installChachaRushPortal({ currentOwner, submitScore, onSaved, on
   }, true);
 
   window.addEventListener('message', async event => {
-    if (event.origin !== GAME_ORIGIN) return;
+    if (event.origin !== GAME_ORIGIN && event.origin!=='null') return;
     const data = event.data;
     if (!data || typeof data !== 'object' || data.channel !== CHANNEL || typeof data.nonce !== 'string') return;
     const session = sessions.get(data.nonce);
     if (!session || event.source !== session.target || Date.now() - session.createdAt > SESSION_LIFETIME_MS) return;
 
+    if(event.origin!==(session.night?'null':GAME_ORIGIN))return;
+    if(session.night){
+      if(data.action==='sector'&&data.round===session.round&&[1,2].includes(data.sector))window.OjjudaArcadeMusic?.change?.(data.sector,'chacha_rush');
+      if(data.action==='hello'){session.connected();return}
+      if(data.action==='classic'){
+        if(currentOwner()!==session.owner)return;
+        active?.close();open(false);return;
+      }
+      if(data.action==='start'){
+        if(!Number.isSafeInteger(data.round)||data.round<=session.round)return;
+        if(currentOwner()!==session.owner||window.OjjudaGuestAccess?.canPlay()===false){
+          respond(session,data.nonce,'denied',{},data.round);return;
+        }
+        window.OjjudaArcadeMusic?.change?.(0,'chacha_rush');session.round=data.round;session.finished=false;session.connected();
+        respond(session,data.nonce,'ready');return;
+      }
+      if(data.action==='finish'&&session.round>0&&data.round===session.round&&!session.finished){
+        session.finished=true;
+        if(!session.owner&&!currentOwner())window.OjjudaGuestAccess?.finished();
+      }
+      if(data.action==='exit'){active?.close();onReturn?.()}
+      return;
+    }
     if (data.action === 'hello') {
       session.connected();
       respond(session, data.nonce, 'connected', { signedIn: !!session.owner && session.owner === currentOwner() });

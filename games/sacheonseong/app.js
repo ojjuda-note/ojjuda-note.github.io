@@ -418,12 +418,38 @@
   }
   function pair(){const [a,b]=[...pointers.values()];return {distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
   function capture(id){try{viewport.setPointerCapture(id);}catch{}}
-  function clearPressed(){for(const point of pointers.values())point.button?.classList.remove('pressed');}
+  function clearTrace(point){
+    if(!point.to)return;
+    point.to.classList.remove('pressed');point.to=null;
+    if(!locked&&!hints.length)$('connection').replaceChildren();
+  }
+  function clearPressed(){for(const point of pointers.values()){clearTrace(point);point.button?.classList.remove('pressed');}}
+  function linkedTiles(point,event){
+    const dst=document.elementFromPoint?.(event.clientX,event.clientY)?.closest('.tile');
+    if(!dst||dst===point.button||dst.disabled||!viewport.contains(dst)||!point.button?.isConnected||point.button.disabled||selected||locked)return;
+    const pos=b=>({layer:+b.dataset.layer,r:+b.dataset.r,c:+b.dataset.c});
+    const grids=layers(),a=pos(point.button),b=pos(dst);
+    if(a.layer!==b.layer||grids[a.layer][a.r][a.c]!==grids[b.layer][b.r][b.c])return;
+    const path=E.visiblePath(grids,a,b);if(!path)return;
+    return {a,b,path,dst};
+  }
+  function tracePair(point,event){
+    if(hints.length)return;
+    const link=linkedTiles(point,event);
+    if(link?.dst===point.to)return;
+    clearTrace(point);if(!link)return;
+    const {dst,path,a}=link;
+    point.to=dst;dst.classList.add('pressed');draw(path,true,a.layer);
+    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+      $('connection').firstElementChild?.animate?.([{strokeDashoffset:'22'},{strokeDashoffset:'0'}],{duration:600,iterations:Infinity});
+  }
   viewport.addEventListener('pointerdown',event=>{
     if(event.pointerType==='mouse'&&event.button!==0)return;
     if(!['touch','pen','mouse'].includes(event.pointerType)||pointers.size>=2)return;
-    const button=event.pointerType==='mouse'?null:touchTarget(event);
+    const button=event.pointerType==='mouse'?event.target.closest('.tile:not(:disabled)'):touchTarget(event);
+    const started=Date.now();
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,button,type:event.pointerType});
+    pointers.get(event.pointerId).started=started;
     if(pointers.size===2){for(const p of pointers.values())p.paired=true;clearPressed();pinch={...pair(),size:tileSize()};dragging=true;for(const id of pointers.keys())capture(id);event.preventDefault();}
     else{dragging=false;if(!locked&&!state.pendingPurchase&&!$('modal').open&&!$('options').open)button?.classList.add('pressed');}
   });
@@ -435,7 +461,13 @@
       viewport.scrollLeft+=pinch.x-next.x;viewport.scrollTop+=pinch.y-next.y;pinch.x=next.x;pinch.y=next.y;
     }else{
       if(!dragging&&Math.hypot(point.x-point.startX,point.y-point.startY)>TOUCH_SLOP){dragging=true;clearPressed();capture(event.pointerId);panHintDismissed=true;$('board-pan-tip').hidden=true;}
-      if(dragging){event.preventDefault();viewport.scrollLeft-=dx;viewport.scrollTop-=dy;}
+      if(dragging){
+        event.preventDefault();
+        point.link??=!!(!point.paired&&point.button?.isConnected&&!selected&&!locked&&!state.pendingPurchase&&
+          (Date.now()-point.started>=240||(viewport.scrollWidth<=viewport.clientWidth+1&&viewport.scrollHeight<=viewport.clientHeight+1)));
+        if(point.link)tracePair(point,event);
+        else{viewport.scrollLeft-=dx;viewport.scrollTop-=dy;}
+      }
     }
   },{passive:false});
   function cancelBoardGesture(){
@@ -448,16 +480,10 @@
   function endPointer(event){
     const point=pointers.get(event.pointerId);if(!point)return;
     const tap=event.type==='pointerup'&&!dragging&&!pinch&&Math.hypot(event.clientX-point.startX,event.clientY-point.startY)<=TOUCH_SLOP;
-    if(event.type==='pointerup'&&dragging&&!point.paired&&!pinch&&!selected&&point.button?.isConnected&&
-        viewport.scrollWidth<=viewport.clientWidth+1&&viewport.scrollHeight<=viewport.clientHeight+1){
-      const dst=document.elementFromPoint?.(event.clientX,event.clientY)?.closest('.tile');
-      if(dst&&dst!==point.button&&viewport.contains(dst)&&!dst.disabled){
-        const pos=b=>({layer:+b.dataset.layer,r:+b.dataset.r,c:+b.dataset.c});
-        const a=pos(point.button),b=pos(dst);
-        if(a.layer===b.layer&&grids[a.layer][a.r][a.c]===grids[b.layer][b.r][b.c]&&E.visiblePath(grids,a,b)){
-          select(a);if(selected)select(b);
-        }
-      }
+    clearTrace(point);
+    if(event.type==='pointerup'&&dragging&&!point.paired&&!pinch&&!selected&&point.button?.isConnected&&point.link){
+      const link=linkedTiles(point,event);
+      if(link){select(link.a);if(selected)select(link.b);}
     }
     point.button?.classList.remove('pressed');ignoreClickUntil=point.type==='mouse'?(dragging?Date.now()+80:0):Date.now()+700;
     pointers.delete(event.pointerId);pinch=null;if(!pointers.size)dragging=false;

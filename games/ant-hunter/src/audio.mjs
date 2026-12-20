@@ -137,6 +137,7 @@ export function createAudio() {
   }
 
   function startBgm(kind = 'hunt') {
+    if(globalThis.OjjudaArcadeMusic){globalThis.OjjudaArcadeMusic.mount('ant',null,!!settings.bgm);return}
     if (!settings.bgm) return;
     ensure();
     if (ctx?.state === 'suspended') ctx.resume().catch(() => {});
@@ -148,6 +149,7 @@ export function createAudio() {
   }
 
   function stopBgm() {
+    globalThis.OjjudaArcadeMusic?.stop('ant');
     clearInterval(bgmTimer);
     bgmTimer = null;
     bgm = null;

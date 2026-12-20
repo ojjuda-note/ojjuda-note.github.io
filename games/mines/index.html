@@ -113,7 +113,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 <link rel="stylesheet" href="/shared/games/game-results.css?v=20261204-arcade-retirement1">
 <script src="/shared/games/game-results.js?v=20261204-arcade-retirement1"></script>
 <style>#minesResultCard:has(> .game-result-card){padding:0;min-width:0;width:min(430px,100%);background:transparent;border:0;box-shadow:none}#result{background:rgba(0,0,0,.4)}</style>
-<script defer src="/shared/games/arcade-music.js?v=20261127-ensemble1" data-game="mines"></script>
+<script defer src="/shared/games/arcade-music.js?v=20261220-night14" data-game="mines"></script>
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261127-coach1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
@@ -136,6 +136,8 @@ body,#app,#win{background:#101827;color:#f4f7ff;font-family:system-ui,sans-serif
 #wrap,#board{background:#0c1320;border-radius:10px}
 #board .c{border:1px solid #101827;background:#7d99b7;border-radius:calc(var(--s)*.15);box-shadow:none}
 #board .c.press{background:#ffde8a}
+#board .c.sweep-open,#board .c.sweep-mark{outline:3px solid #65efcd;outline-offset:-4px}
+#board .c.sweep-mark{outline-color:#ffbf49}
 #board .c.o{background:#253349;color:#fcfdff}
 #board .c.o.n1{color:#76d6ff}#board .c.o.n2{color:#74e5b9}#board .c.o.n3{color:#ff978c}#board .c.o.n4{color:#dbc3ff}
 #board .c.boom{background:#ff7864}
@@ -151,7 +153,7 @@ body,#app,#win{background:#101827;color:#f4f7ff;font-family:system-ui,sans-serif
   <label class="ge-label" for="minesLevel">난이도 선택</label><select id="minesLevel"></select><p id="minesProgress"></p>
   <button id="minesStart" class="ge-primary" type="button" disabled>시작하기</button>
   <span id="minesEntryHint" class="ge-hint" role="status">게임을 연결하고 있어요…</span>
-  <details class="ge-more"><summary>게임 방법 · 순위 기준</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>숫자는 주변 8칸에 있는 지뢰 개수예요. 칸을 누르면 열리고, 길게 누르면 깃발을 꽂아요. 아래의 선택·깃발·의심 버튼으로도 바꿀 수 있어요. 두 손가락이나 +·− 버튼으로 판을 확대하고, 끌어서 이동해요.</p><p>첫 칸은 안전해요. 지뢰가 없는 칸을 모두 열면 성공! 오늘과 이번 달 순위는 높은 난이도가 먼저예요. 같은 난이도에서는 완료 시간이 짧은 사람이 앞서고, 시간도 같으면 먼저 달성한 사람이 앞서요. 예를 들어 고급 1분은 초보 10초보다 높은 순위예요. 커스텀은 이 기기의 개인 최고 기록만 남겨요.</p></details>
+  <details class="ge-more"><summary>게임 방법 · 순위 기준</summary><button type="button" class="ge-secondary" data-practice-replay>튜토리얼</button><p>숫자는 주변 8칸에 있는 지뢰 개수예요. 칸을 누르면 열리고, 길게 누르면 깃발을 꽂아요. 그대로 끌면 여러 칸에 표시할 수 있어요. 아래의 선택·깃발·의심 버튼으로도 바꿀 수 있어요. 두 손가락이나 +·− 버튼으로 판을 확대하고, 끌어서 이동해요.</p><p>첫 칸은 안전해요. 지뢰가 없는 칸을 모두 열면 성공! 오늘과 이번 달 순위는 높은 난이도가 먼저예요. 같은 난이도에서는 완료 시간이 짧은 사람이 앞서고, 시간도 같으면 먼저 달성한 사람이 앞서요. 예를 들어 고급 1분은 초보 10초보다 높은 순위예요. 커스텀은 이 기기의 개인 최고 기록만 남겨요.</p></details>
   <details id="minesRankingDetails" class="ge-more"><summary>오늘의 순위</summary><ol id="minesRanking"></ol></details>
 </section></main>
 <div id="app" hidden><div id="win">
@@ -167,7 +169,7 @@ body,#app,#win{background:#101827;color:#f4f7ff;font-family:system-ui,sans-serif
     <div id="tools"><canvas id="mini" aria-label="미니맵"></canvas><span id="miniHint">판 전체가 보여요</span><div id="zoom"><button class="zb raised" id="zout" aria-label="축소">−</button><button class="zb raised" id="zin" aria-label="확대">+</button><button class="zb raised t" id="zfit" aria-label="전체 보기">전체</button></div></div>
   </div>
   <div id="foot" style="margin-top:6px"><button class="mb raised" data-m="dig"><svg viewBox="0 0 24 24"><use href="#i-dig"/></svg>선택</button><button class="mb raised" data-m="flag"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg>깃발</button><button class="mb raised" data-m="q"><span class="qi">?</span>의심</button></div>
-  <div id="status"><span id="best"></span><span>꾹 누르기: 깃발</span></div>
+  <div id="status"><span id="best"></span><span>꾹 눌러 끌기 · 깃발</span></div>
   <div id="minesRecord" role="status"><span id="minesRecordText">완료하면 게임순위에 기록돼요.</span><button id="minesRetry" class="raised" type="button" hidden>다시 등록</button></div>
 </div></div>
 <div id="cust" role="dialog" aria-label="커스텀 설정"><div id="card2" class="cc" style="min-width:270px"><div class="t">커스텀</div><div class="body"><div class="row"><span>가로</span><button class="st raised" data-t="cw" data-v="-1" aria-label="가로 줄이기">−</button><input id="cw" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="st raised" data-t="cw" data-v="1" aria-label="가로 늘리기">+</button></div><input type="range" id="cwR" min="2" max="100" aria-label="가로"><div class="row"><span>세로</span><button class="st raised" data-t="ch" data-v="-1" aria-label="세로 줄이기">−</button><input id="ch" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="st raised" data-t="ch" data-v="1" aria-label="세로 늘리기">+</button></div><input type="range" id="chR" min="2" max="100" aria-label="세로"><div class="row"><span>지뢰</span><button class="st raised" data-t="cm" data-v="-1" aria-label="지뢰 줄이기">−</button><input id="cm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="st raised" data-t="cm" data-v="1" aria-label="지뢰 늘리기">+</button></div><input type="range" id="cmR" min="1" max="9999" aria-label="지뢰"><p id="cinfo"></p><p id="cerr"></p></div><div class="btns"><button id="cok" class="raised">확인</button><button id="ccancel" class="raised">취소</button></div></div></div>
@@ -357,7 +359,8 @@ $('#zfit').onclick=()=>zoomAt(zMin,...zc());
 
 // input
 const ptrs=new Map();let press=null,pinch=null,pan=null;
-function cancelPress(){if(press){clearTimeout(press.t);press.el.classList.remove('press');press=null;if(state==='play'||state==='ready')face('smile')}}
+function clearPreview(p){for(const el of p.preview||[])el.classList.remove('sweep-open','sweep-mark')}
+function cancelPress(){if(press){clearTimeout(press.t);clearPreview(press);press.el.classList.remove('press');press=null;if(state==='play'||state==='ready')face('smile')}}
 function cancelBoardGesture(){
   cancelPress();ptrs.clear();pinch=null;pan=null;miniDrag=false;
 }
@@ -374,11 +377,23 @@ wrap.addEventListener('pointerdown',e=>{
     const el=e.target.closest('.c');
     if(e.button===0&&el&&state!=='won'&&state!=='lost'){const c=cells[+el.dataset.i];press={el,c,long:false};
       if(!c.open){el.classList.add('press');face('oh')}
-      press.t=setTimeout(()=>{if(press&&press.c===c&&!c.open){press.long=true;el.classList.remove('press');flag(c);face('smile')}},380)}
+      else if(c.n){
+        const closed=nb(c).filter(o=>!o.open),marked=closed.filter(o=>o.flag).length;
+        const mode=marked===c.n?'sweep-open':closed.length===c.n&&!closed.some(o=>o.q)?'sweep-mark':null;
+        if(mode){press.preview=closed.filter(o=>!o.flag).map(o=>els[o.i]);for(const tile of press.preview)tile.classList.add(mode)}
+      }
+      press.t=setTimeout(()=>{if(press&&press.c===c&&!c.open){press.long=true;el.classList.remove('press');flag(c);press.brush={mark:c.flag,seen:new Set([c.i])};face('smile')}},380)}
   }else if(ptrs.size===2){cancelPress();const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:view.z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:view.x,vy:view.y};pan=null}
 });
 wrap.addEventListener('pointermove',e=>{
   if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(press?.brush&&ptrs.size===1){
+    const b=press.brush,el=document.elementFromPoint?.(e.clientX,e.clientY)?.closest('.c'),c=el&&cells[+el.dataset.i];
+    if(c&&els[c.i]===el&&!c.open&&!c.q&&!b.seen.has(c.i)){
+      b.seen.add(c.i);if(c.flag!==b.mark)flag(c);
+    }
+    return;
+  }
   const r=wrap.getBoundingClientRect();
   if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     const px=(pinch.cx-r.left-pinch.vx)/pinch.z,py=(pinch.cy-r.top-pinch.vy)/pinch.z,nz=clampZ(pinch.z*d/pinch.d);
@@ -391,7 +406,7 @@ const up=e=>{
   if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2){pinch=null;if(ptrs.size===1){const p=[...ptrs.values()][0];pan={x:p.x,y:p.y,vx:view.x,vy:view.y,moved:true}}}return}
   const pr=press;press=null;
-  if(pr){clearTimeout(pr.t);pr.el.classList.remove('press');if(state==='play'||state==='ready')face('smile');
+  if(pr){clearTimeout(pr.t);clearPreview(pr);pr.el.classList.remove('press');if(state==='play'||state==='ready')face('smile');
     if(!pr.long&&e.type==='pointerup'&&!(pan&&pan.moved)){const c=pr.c;if(c.open){if(c.n)chord(c)}else act(c)}}
   if(ptrs.size===0)pan=null;
 };
