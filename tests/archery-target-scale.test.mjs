@@ -120,7 +120,10 @@ test('the face-size correction preserves released animal lessons, legacy event g
   // Guns have their own main-range progression and ballistic tests.
   const animals = STAGES.filter(stage => stage.kind !== 'target');
   assert.equal(animals.length, 58);
-  assert.equal(fingerprint(animals), 'b52e88fc5489bd5e4d51860def2afa5190306c20015bf1ff8b0963c04614b324');
+  // Only passDuration and derived difficulty changed for these 58 lessons
+  // between 761825ec and the deployed wildlife gait update in f9f2d23.
+  assert.ok(animals.every(stage=>stage.passDuration>0 && Number.isFinite(stage.difficulty.score)));
+  assert.equal(fingerprint(animals), '46f6b5f812299a0661d22009405b38f6322520814e6e552e3b0bfa4c61371abb');
   assert.equal(fingerprint(Array.from({length: 10}, (_, index) => createClayEvent(index + 1))),
     '2b0d487979ec36277fedb8f20b0d4c99d7798fe6b7061fd828afa2d42f1af65a');
   assert.equal(fingerprint({BOWS:BOWS.filter(item => item.weaponType !== 'gun'), ARROWS, SCOPES}), 'aa985ae4b61de4cd22e367aba8ca995cf1b21484d5cd0052a530617df6feec6a');

@@ -54,6 +54,17 @@
     #access-content #app #party-prompt :is(label,button,select){font-size:16px!important;line-height:1.4!important;min-width:0;max-width:100%;width:100%;grid-column:1/-1;grid-row:auto;min-height:44px;height:auto}
     #access-content #app #party-prompt select{padding:8px 24px 8px 9px!important}
     #access-content #app .play-body h2{word-break:keep-all;text-wrap:balance}
+    #app :is(.guess-track,.watch-error){width:90%;height:8px;position:relative;background:#ffffff2b;border-radius:8px;margin:10px auto}
+    #app .guess-track i,#app .watch-error i{display:block;position:absolute;height:100%;min-width:3px;background:#ffcf67;border-radius:8px}
+    #app .watch-error:before{content:"";position:absolute;left:50%;top:-7px;height:22px;border-left:2px solid white}
+    #app .watch-error i{width:12px;height:12px;top:-2px;transform:translateX(-50%)}
+    #app #seconds{position:relative;isolation:isolate;display:grid;place-items:center;width:112px;height:112px;margin:10px auto}
+    #app #seconds:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#6de3fb var(--arc,360deg),#ffffff20 0);mask:radial-gradient(closest-side,transparent 86%,#000 87%);pointer-events:none}
+    @media(prefers-reduced-motion:no-preference){
+      #app .private-card{animation:deal-in .22s ease-out}
+      #app .drinking-round-actions{animation:deal-in .18s ease-out}
+      @keyframes deal-in{from{opacity:.2;transform:translateY(8px)}}
+    }
   </style>
 </head>
 <body>
@@ -87,12 +98,12 @@
 <script defer src="/games/drinking/feedback.js?v=20261116-shapematch-scream1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261205-party-drums1"></script>
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
-<script defer src="/games/drinking/presentation.js?v=20261220-table9"></script>
+<script defer src="/games/drinking/presentation.js?v=20261220-relay10"></script>
 <script defer src="/games/partyroulette/prop-art.js?v=20261116-drinking-foley1"></script>
 <script defer src="/games/partyroulette/phone-board.js?v=20261120-partyroulette-extra1"></script>
 <script defer src="/games/drinking/game-screen.js?v=20261120-partyroulette-extra1"></script>
 <script defer src="/games/shapematch/board.js?v=20261116-shapematch-selected1"></script>
 <script defer src="/games/secretcount/controls.js?v=20261115-secretcount-turn2"></script>
-<script defer src="/games/drinking/local/app.js?v=20261220-table9"></script>
+<script defer src="/games/drinking/local/app.js?v=20261220-relay10"></script>
 </body>
 </html>

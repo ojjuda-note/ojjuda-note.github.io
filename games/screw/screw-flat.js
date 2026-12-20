@@ -462,7 +462,10 @@
         if(st.pinch&&st.pointers.size===2){
           const [a,b]=[...st.pointers.values()];
           const distance=Math.hypot(a.x-b.x,a.y-b.y);
-          zoomTo(st.pinch.zoom*distance/st.pinch.distance,(a.x+b.x)/2,(a.y+b.y)/2,st.pinch.anchor);
+          // Start zooming only after the fingers have moved beyond tap jitter.
+            const scale=distance/st.pinch.distance;
+            if(!st.pinch.scaling&&Math.abs(distance-st.pinch.distance)>3)st.pinch.scaling=true;
+            zoomTo(st.pinch.zoom*(st.pinch.scaling?scale:1),(a.x+b.x)/2,(a.y+b.y)/2,st.pinch.anchor);
           return;
         }
         const down=st.down;if(down?.id!==id||(!down.moved&&Math.hypot(x-down.x,y-down.y)<=10))return;down.moved=true;

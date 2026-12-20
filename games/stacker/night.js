@@ -45,13 +45,13 @@
     ctx.lineTo(x+w,y);ctx.lineTo(x+w-bevel,y+5);ctx.closePath();ctx.fill();
     ctx.fillStyle='#ffffffa0';ctx.fillRect(x,y+5,w-bevel,1);
   }
-  let previous=0,player;
+  let previous=0,best=0,player;
   function create(api){
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const blocks=[{x:80,w:200}],debris=[],sparks=[];
     let active={x:0,w:200,dir:1},score=0,streak=0,fall=0,scroll=0,flash=0,lock=0,done=false,ended=false;
-    if(player!==api.player){player=api.player;previous=0;}
-    const last=previous;
+    if(player!==api.player){player=api.player;previous=best=0;}
+    const last=previous,record=best;
     const top=i=>468-i*22+scroll;
     const scene=document.createElement('canvas');scene.width=width;scene.height=height;
     const sky=scene.getContext('2d');
@@ -62,7 +62,7 @@
     }
     function finish(){
       if(ended)return;
-      ended=true;previous=score;api.end(score);
+      ended=true;previous=score;best=Math.max(score,best);api.end(score);
     }
     function place(){
       if(done||lock>0)return;
@@ -110,11 +110,21 @@
         ctx.fillStyle=color;ctx.font='800 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(s,x,y);
       };
       label(String(score),180,92,50,'#ffffff');
-      if(last>0)label('직전 '+last+'층',180,117,13,'#becff5');
+      if(record>0)label(score>record?'최고 기록 돌파!':'직전 '+last+'층  ·  최고 '+record+'층',180,117,13,'#becff5');
+      if(record>0 && score<=record && record-score<=10){
+        const y=top(record)+10;
+        if(y>160){ctx.fillStyle='#ffdf70';for(let x=4;x<width;x+=13)ctx.fillRect(x,y,6,1);
+        label(record+'층',32,y-5,12,'#ffdf70')}
+      }
       if(score===0&&!done)label('맞을 때 터치',180,156,17,'#ffda58');
       if(streak&&flash>0&&!done)label(streak>1?'퍼펙트 × '+streak:'퍼펙트!',180,153,21,'#ffda58');
       if(!done){
         const base=blocks.at(-1);
+        const fit=cut(base,active);
+        if(fit){
+          ctx.fillStyle=fit.perfect?'#ffdf70':'#bafaf2';
+          ctx.fillRect(fit.x,top(score+1)-4,fit.w,3);
+        }
         ctx.fillStyle='#ffffff45';
         for(const x of [base.x,base.x+base.w-1])for(let y=top(score)-42;y<top(score);y+=7)ctx.fillRect(x,y,1,4);
         slab(ctx,active.x,top(score+1),active.w,score+1);

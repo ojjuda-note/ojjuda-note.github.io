@@ -255,9 +255,9 @@ async function list(revision){
  $('rooms').innerHTML=result.rooms?.length?result.rooms.map(r=>`<div class="roomRow"><div class="roomInfo">${esc(r.title)}<small>${r.teamBattle?'두 팀전':'개인전'} · ${esc(r.code)} · ${r.players}/${r.capacity}명</small></div><button class="ge-secondary" data-code="${esc(r.code)}"${r.players>=r.capacity?' disabled':''}>참여</button></div>`).join(''):'<p>아직 열린 방이 없어요. 첫 방을 만들어 보세요.</p>';
 }
 // Returning to a hidden game fetches the current server state immediately.
-function schedule(){clearTimeout(timer);if(ready&&available&&!document.hidden)timer=setTimeout(refresh,current?2000:6000);}
+function schedule(){clearTimeout(timer);if(ready&&available&&!document.hidden&&window.navigator?.onLine!==false)timer=setTimeout(refresh,current?2000:6000);}
 async function refresh(){
- if(document.hidden)return;
+ if(document.hidden||window.navigator?.onLine===false)return;
  if(busy||polling){schedule();return;}
  polling=true;const revision=epoch;
  try{
@@ -415,7 +415,12 @@ document.addEventListener('visibilitychange',()=>{
  if(animation&&current?.game){animation=false;chargeFrames=0;engine=createEngine(current.game);view.use(engine,false);}
  uncertain=true;void refresh();
 });
-addEventListener('online',()=>void refresh());
+addEventListener('offline',()=>{
+ clearTimeout(timer);
+ if(ready&&available&&current){view.resetInput();uncertain=true;render()}
+});
+addEventListener('pageshow',e=>{if(e.persisted&&ready&&available)void refresh()});
+addEventListener('online',()=>{if(ready&&available)void refresh()});
 setInterval(()=>{if(current&&!document.hidden)render();},1000);
 parent.postMessage({source:'ojjuda-tank',type:'ready'},origin);
 if(parent===window){notify('오쭈다 오락실에서 탱크게임을 열어 주세요.');const link=document.createElement('a');link.href='/world.html?game=tank';link.textContent='오쭈다 탱크게임으로 이동';link.style.color='#f6c27a';$('menu').append(link);}

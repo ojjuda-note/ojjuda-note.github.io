@@ -110,17 +110,15 @@ async function checkRuntime(){
   assert.equal(f.$('artwork-credit').querySelector('a'),null,'non-HTTPS source URLs never become links');
  }finally{f.w.close();}
  const review=domFixture(undefined,{admin:true});try{
-  const before=review.state();
-  assert.equal(review.$('start').disabled,true,'administrator preview opens the answers without starting a scored round');
-  assert.equal(review.$('answer-count').textContent,'다른 곳 10개');assert.equal(review.$('review-answers').children.length,10);
-  assert.equal(review.w.document.querySelectorAll('.answer-mark').length,40);
-  assert.equal(review.registered.find(t=>t.name==='read_game_progress').execute().status,'ready');
-  assert.match(review.$('message').textContent,/정답 10곳/);assert.deepEqual(review.scores,[]);assert.deepEqual(review.requests,[]);
-  review.$('close-answers').click();assert.equal(review.$('start').disabled,false);
+  // A legacy flag in an old session must not expose the retired admin preview.
+  assert.equal(review.$('start').disabled,false);
+  assert.equal(review.w.document.querySelectorAll('.answer-mark').length,0);
+  assert.equal(review.$('review-answers')?.children.length??0,0);
+  assert.doesNotMatch(review.$('message').textContent,/정답 10곳/);
+  assert.deepEqual(review.scores,[]);assert.deepEqual(review.requests,[]);
   review.$('start').click();
-  for(let i=0;i<10;i++)review.tap(i);await flush();
-  assert.deepEqual(review.scores,[],'administrator preview never records a clear');
-  assert.deepEqual(review.state(),before,'administrator preview preserves saved progress');
+  assert.equal(review.round().hearts,3);
+  assert.equal(review.w.document.querySelectorAll('.answer-mark').length,0);
  }finally{review.w.close();}
  const pending={kind:'hint',spot:9,requestId,userId};
  const recovery=domFixture({version:2,current:1,found:{82:[...Array(9).keys()]},rounds:{82:{...core.freshRound(),status:'payment',hearts:1,remainingMs:1000,totalMs:120000,paid:[0,8],hintIndex:8,timeBought:true,assisted:true,rankOwner:userId,pending}}});
@@ -223,6 +221,7 @@ async function checkRenderedCircles(){
   let paintLayer=null;
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url());
+   if(url.pathname==='/arcade-host')return route.fulfill({contentType:'text/html',body:'<style>body{margin:0}</style><iframe name="spot" style="border:0;width:100vw;height:100vh;display:block" src="/games/spot-difference/index.html"></iframe>'});
    if(url.pathname.endsWith('/puzzles.js'))return route.fulfill({contentType:'text/javascript',body:`window.JJUDA_PUZZLES=${JSON.stringify(paintLayer?[{...fixtures[0],layers:[paintLayer]},fixtures[1]]:fixtures)};`});
    if(url.origin!=='https://fixture.test'||/\/(photo-puzzles|masterpiece-puzzles|fairytale-pets-puzzles|wallet|supabase)\.js$/.test(url.pathname))return route.fulfill({body:'',contentType:'text/javascript'});
    if(['/portrait.svg','/landscape.svg'].includes(url.pathname)){
@@ -233,27 +232,28 @@ async function checkRenderedCircles(){
    const file=path.join(root,url.pathname);
    return fs.existsSync(file)?route.fulfill({path:file,contentType:file.endsWith('.js')?'text/javascript':undefined}):route.fulfill({status:404,body:''});
   });
-  await page.goto('https://fixture.test/games/spot-difference/index.html');await page.waitForFunction(()=>!document.querySelector('#start').disabled);
+  await page.goto('https://fixture.test/arcade-host');
+  const gameFrame=page.frame({name:'spot'});await gameFrame.waitForFunction(()=>!document.querySelector('#start').disabled);
   for(const index of [0,1]){
-   await page.locator('#stage-picker').evaluate((select,index)=>{select.value=String(index);select.dispatchEvent(new Event('change'));},index);
-   await page.waitForFunction(()=>!document.querySelector('#start').disabled);await page.locator('#start').click();
-   await page.locator('#original').evaluate(im=>{
+   await gameFrame.locator('#stage-picker').evaluate((select,index)=>{select.value=String(index);select.dispatchEvent(new Event('change'));},index);
+   await gameFrame.waitForFunction(()=>!document.querySelector('#start').disabled);await gameFrame.locator('#start').click();
+   await gameFrame.locator('#original').evaluate(im=>{
     const p=JJUDA_PUZZLES[Number(document.querySelector('#stage-picker').value)],r=im.parentElement.getBoundingClientRect(),s=p.spots[0];
     const event={bubbles:true,clientX:r.x+r.width*s.x/100,clientY:r.y+r.height*s.y/100};
     im.parentElement.dispatchEvent(new PointerEvent('pointerdown',event));im.parentElement.dispatchEvent(new MouseEvent('click',event));
    });
-   await page.locator('#hint').click();await page.waitForFunction(()=>document.querySelectorAll('.hint-mark').length===4);
-   await page.locator('#zoom').click();await page.waitForTimeout(250);
+   await gameFrame.locator('#hint').click();await gameFrame.waitForFunction(()=>document.querySelectorAll('.hint-mark').length===4);
+   await gameFrame.locator('#zoom').click();await gameFrame.waitForTimeout(250);
    const ratio=fixtures[index].aspectRatio||1.5;
-   for(const actual of await page.locator('#original,#difference,#zoom-original,#zoom-difference').evaluateAll(images=>images.map(im=>{const r=im.getBoundingClientRect();return r.width/r.height;})))assert.ok(Math.abs(actual-ratio)<.001,'normal and zoom pictures preserve their aspect ratio');
-   const marks=await page.locator('.mark').evaluateAll(nodes=>nodes.map(mark=>{const r=mark.getBoundingClientRect(),style=getComputedStyle(mark);return {width:r.width,height:r.height,text:mark.textContent,hint:mark.classList.contains('hint-mark'),border:style.borderWidth,color:style.borderColor,shape:style.borderStyle};}));
+   for(const actual of await gameFrame.locator('#original,#difference,#zoom-original,#zoom-difference').evaluateAll(images=>images.map(im=>{const r=im.getBoundingClientRect();return r.width/r.height;})))assert.ok(Math.abs(actual-ratio)<.001,'normal and zoom pictures preserve their aspect ratio');
+   const marks=await gameFrame.locator('.mark').evaluateAll(nodes=>nodes.map(mark=>{const r=mark.getBoundingClientRect(),style=getComputedStyle(mark);return {width:r.width,height:r.height,text:mark.textContent,hint:mark.classList.contains('hint-mark'),border:style.borderWidth,color:style.borderColor,shape:style.borderStyle};}));
    assert.equal(marks.length,8,'found and hint rings appear on all four pictures');
    for(const mark of marks){
     assert.ok(mark.width>0&&Math.abs(mark.width-mark.height)<.1,'portrait and landscape markers stay circular');assert.equal(mark.text,'');
     if(mark.hint){assert.equal(mark.shape,'dashed');assert.equal(mark.border,'3px');}
     else{assert.equal(mark.border,'2px');assert.equal(mark.color,'rgb(229, 57, 53)');}
    }
-   await page.locator('#close-zoom').click();
+   await gameFrame.locator('#close-zoom').click();
   }
   // Check painted output, not only the generated CSS: a red crop must expose
   // the untouched gray scene outside its global answer mask.
@@ -264,8 +264,8 @@ async function checkRenderedCircles(){
    {name:'feather and local polygon',regions:[{...rect,feather:.1}],clipPolygon:[[0,0],[60,0],[60,100],[0,100]],samples:[[42,30],[48,30],[30.5,30]],expected:['red','base','soft']}
   ];
   const paintedSamples=async samples=>{
-   const png=await page.locator('#difference').locator('..').screenshot({animations:'disabled'});
-   return page.evaluate(async({data,samples})=>{
+   const png=await gameFrame.locator('#difference').locator('..').screenshot({animations:'disabled'});
+   return gameFrame.evaluate(async({data,samples})=>{
     const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
     const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
@@ -273,7 +273,7 @@ async function checkRenderedCircles(){
    },{data:png.toString('base64'),samples});
   };
   const checkPlacement=async id=>{
-   const box=await page.locator('#'+id).locator('..').evaluate(surface=>{
+   const box=await gameFrame.locator('#'+id).locator('..').evaluate(surface=>{
     const parent=surface.getBoundingClientRect(),image=surface.querySelector('.contrast-overlay').getBoundingClientRect();
     return {left:(image.x-parent.x)/parent.width*100,top:(image.y-parent.y)/parent.height*100,width:image.width/parent.width*100,height:image.height/parent.height*100};
    });
@@ -281,8 +281,8 @@ async function checkRenderedCircles(){
   };
   for(const example of cases){
    paintLayer={image:'/crop.svg',imageBounds:bounds,regions:example.regions,clipPolygon:example.clipPolygon};
-   await page.evaluate(()=>localStorage.clear());await page.reload();
-   await page.waitForFunction(()=>!document.querySelector('#start').disabled);await page.locator('#start').click();
+   await gameFrame.evaluate(()=>localStorage.clear());await gameFrame.goto(gameFrame.url());
+   await gameFrame.waitForFunction(()=>!document.querySelector('#start').disabled);await gameFrame.locator('#start').click();
    await checkPlacement('difference');
    const colors=await paintedSamples(example.samples);
    for(let i=0;i<colors.length;i++){
@@ -291,19 +291,19 @@ async function checkRenderedCircles(){
     else if(expected==='base')assert.deepEqual(colors[i],[231,236,239],label);
     else assert.ok(r>231&&r<255&&g>5&&g<230&&b>5&&b<235,label+' keeps a blended feather edge');
    }
-   await page.locator('#zoom').click();await checkPlacement('zoom-difference');
-   await page.locator('#zoom-more').click();await page.locator('#zoom-level').selectOption('2');await checkPlacement('zoom-difference');await page.locator('#close-zoom').click();
+   await gameFrame.locator('#zoom').click();await checkPlacement('zoom-difference');
+   await gameFrame.locator('#zoom-more').click();await gameFrame.locator('#zoom-level').selectOption('2');await checkPlacement('zoom-difference');await gameFrame.locator('#close-zoom').click();
   }
-  await page.locator('#stage-picker').evaluate(select=>{
+  await gameFrame.locator('#stage-picker').evaluate(select=>{
    JJUDA_PUZZLES[0].layers[0].image='/missing-crop.svg';select.dispatchEvent(new Event('change'));
   });
-  await page.locator('#load-error').waitFor();assert.equal(await page.locator('#start').isDisabled(),true,'a real failed crop request blocks play');
-  assert.equal(await page.locator('.contrast-overlay').count(),2,'both views keep the same failed crop source');
+  await gameFrame.locator('#load-error').waitFor();assert.equal(await gameFrame.locator('#start').isDisabled(),true,'a real failed crop request blocks play');
+  assert.equal(await gameFrame.locator('.contrast-overlay').count(),2,'both views keep the same failed crop source');
   assert.deepEqual(errors,[]);await context.close();
  }finally{await browser.close();}
 }
 
 (async()=>{
  checkPreciseTargetBounds();checkProgressNormalization();checkLayerClipping();checkCropLayers();await checkRuntime();await checkRenderedCircles();
- console.log('PASS: precise masterpiece edit hits without changing legacy ellipses, safe crop bounds and polygon clipping, painted rect/ellipse/feather masks, crop loading/error/stale-event guards, six/ten-answer completion, stage82 single recording, spot9 hint/receipt recovery, safe artwork credits, ten-answer review, portrait/landscape circles and crop placement in normal and zoom views');
+ console.log('PASS: precise masterpiece edit hits without changing legacy ellipses, safe crop bounds and polygon clipping, painted rect/ellipse/feather masks, crop loading/error/stale-event guards, six/ten-answer completion, stage82 single recording, spot9 hint/receipt recovery, safe artwork credits, retired preview isolation, portrait/landscape circles and crop placement in normal and zoom views');
 })().catch(error=>{console.error(error);process.exitCode=1;});

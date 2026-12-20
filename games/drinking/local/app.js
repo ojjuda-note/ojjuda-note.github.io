@@ -186,7 +186,7 @@ async function startBomb(){
   const base=r.randomTime?bombMinSeconds+rand(bombLimit(players.length)-bombMinSeconds+1):bombSeconds;
   const [first,last]=bombWindow(base);
   const seconds=first+rand(last-first+1);
-  r.topic=draw(r.bank);fx.play('deal');bomb();
+  r.topic=freshTopic(r.bank);fx.play('deal');bomb();
   timed(seconds*1000,bombBurst,850,()=>fx.play('tick'));
 }
 function bombBurst(){
@@ -247,6 +247,25 @@ function navigation(inGame){
 }
 // Keep a rotation per table. Never persist votes, roles or secret words.
 const playedHere=new Set();
+// Keep all roles possible, even in the last round of a group.
+const lastRole=new Map();
+function roleSeat(kind){
+  let index=rand(players.length);
+  if(players[index]===lastRole.get(kind))index=rand(players.length);
+  lastRole.set(kind,players[index]);
+  return index;
+}
+const topicHistory=new Map();
+function freshTopic(items){
+  const key=game.id;
+  if(!items.length)return '';
+  let seen=topicHistory.get(key);
+  if(!seen){seen=new Set();topicHistory.set(key,seen)}
+  let rest=items.filter(t=>!seen.has(JSON.stringify(t)));
+  if(!rest.length){seen.clear();rest=items}
+  const item=rest[rand(rest.length)];
+  seen.add(JSON.stringify(item));return item;
+}
 function drawGame(){
   const eligible=games.filter(g=>g.min<=players.length);
   let pool=eligible.filter(g=>!playedHere.has(g.id));
@@ -282,6 +301,11 @@ function renderMenu(){
     return tile;
   }));
 }
+function offerRelay(){
+  const menu=app.querySelector('.drinking-round-actions [data-action=menu]');
+  if(!menu)return;
+  menu.dataset.action='relay';menu.textContent='다른 게임';
+}
 function shell(body,scene=false){
   navigation(true);
   app.innerHTML='<article class="play-shell"><header class="round-head"><h1>'+art(game.id,'round-mark')+game.title+'</h1><span>'+players.length+'명 플레이</span></header>'+(scene&&game.id!=='secretcount'?'<div class="stage-art" style="--pastel:'+game.color+';--scene:url('+artPath(game.id)+')">'+art(game.id)+'</div>':'')+'<div class="play-body">'+body+'</div></article>';
@@ -289,6 +313,7 @@ function shell(body,scene=false){
     app.querySelector('.round-head').replaceWith(window.DrinkingTableView.heading(game.id,game.title,players.length));
   }
   if(round?.phase==='done'&&game.id!=='partyroulette')markLocalHost();
+  if(publicParty&&round?.phase==='done')offerRelay();
   window.DrinkingGameScreen?.local(game.id,round,app);
 }
 function pageIntro(copy,enough){
@@ -408,6 +433,7 @@ function clock(){
     const now=performance.now(),delta=now-lastStamp;lastStamp=now;
     if(!round||document.hidden||feedback.open||settings.open||round.paused)return;
     const r=round;r.remain-=delta;
+    if(publicParty&&r.phase==='initial-live')$('#seconds')?.style.setProperty('--arc',Math.max(0,r.remain*.072)+'deg');
     if(r.remain<=0){stopClock();r.onLimit();return}
     if(r.beat){const b=Math.ceil(r.remain/r.beat);if(b!==r.lastBeat){r.lastBeat=b;r.onBeat?.(b)}}
   },45)
@@ -453,11 +479,13 @@ async function begin(){
     case 'updown':
       r.answer=1+rand(100);r.low=1;r.high=100;r.guesses=0;
       return upDown();
-    case 'initial':r.alive=players.map((_,i)=>i);r.initial=draw(r.bank);return initialReady();
+    case 'initial':r.alive=players.map((_,i)=>i);r.initial=freshTopic(r.bank);return initialReady();
     case 'minority':return chooseVotePrompt();
-    case 'liar':r.secret=rand(players.length);r.word=draw(r.bank);break;
-    case 'mission':r.secret=rand(players.length);r.pair=draw(r.bank);break;
-    case 'king':r.roles=shuffled(players.map((_,i)=>i));r.king=r.roles.indexOf(0);break;
+    case 'liar':r.secret=roleSeat(game.id);r.word=freshTopic(r.bank);break;
+    case 'mission':r.secret=roleSeat(game.id);r.pair=freshTopic(r.bank);break;
+    case 'king':r.roles=shuffled(players.map((_,i)=>i));r.king=roleSeat('king');
+      {const zero=r.roles.indexOf(0);[r.roles[zero],r.roles[r.king]]=[r.roles[r.king],0]}
+      break;
   }
   r.phase='deal';r.pos=0;r.revealed=false;deal();
 }
@@ -642,7 +670,7 @@ function brakeBottle(){
   r.startAngle=(r.startAngle+r.speed*(now-r.started))%360;
   r.started=now;
   r.phase='braking';
-  r.duration=10000+rand(10001);
+  r.duration=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?1200:5500+rand(2501);
   r.winningSeat=rand(seatNames.length);
   const rect=$('.bottle-dial').getBoundingClientRect();
   const bearings=r.positions.map(p=>Math.atan2((p.left-50)*rect.width,(50-p.top)*rect.height)*180/Math.PI);
@@ -650,7 +678,7 @@ function brakeBottle(){
   r.reverseArc=0;
   r.returnDuration=0;
   r.forwardDuration=r.duration;
-  const roll=rand(100);
+  const roll=r.duration<2000?99:rand(100);
   const steps=roll<10?1:roll<15?2:0;
   if(steps){
     // Sort by the physical seating order starting at the winner, regardless of marker number.
@@ -688,6 +716,7 @@ function brakeBottle(){
 function animateBottle(now){
   const r=round;
   if(!r||!['spinning','braking'].includes(r.phase))return;
+  if(document.hidden||r.bottleAway!=null){r.bottleFrame=requestAnimationFrame(animateBottle);return}
   const elapsed=Math.max(0,now-r.started);
   const braking=r.phase==='braking';
   if(!braking){
@@ -712,7 +741,7 @@ function animateBottle(now){
     $('#bottle-hint').textContent='병 입구가 '+(seat+1)+'번 자리를 가리켰어요.';
     $('#spin-status').innerHTML=roundActions(btn('게임 목록','menu','quiet'),btn('자리 옮기기','edit-seats','quiet'),btn('다시 돌리기','spin'));
     fx.play('finish');
-    markLocalHost();
+    markLocalHost();if(publicParty)offerRelay();
     window.DrinkingGameScreen?.local(game.id,r,app);
     return;
   }
@@ -837,9 +866,10 @@ function stopWatch(){
   if(r.watchFrame!=null)cancelAnimationFrame(r.watchFrame);
   r.watchFrame=null;r.phase='watch-score';r.records.push(score);fx.play('stop');
   const delta=score-r.target;
+  const marker='<div class="watch-error" aria-hidden="true"><i style="left:'+Math.max(2,Math.min(98,50+delta*.48))+'%"></i></div>';
   shell(tag(r.turn)+'<h2>'+(!delta?'정확히 맞혔어요!':(Math.abs(delta)/100).toFixed(2)+'초 '+(delta<0?'빨랐어요':'늦었어요'))+'</h2>'+
     '<div class="watch-board">'+watchCase((score/100).toFixed(2))+'</div>'+
-    '<p>내 기록 '+(score/100).toFixed(2)+'초 · 목표 '+(r.target/100).toFixed(1)+'초</p>'+
+    (publicParty?marker:'')+'<p>내 기록 '+(score/100).toFixed(2)+'초 · 목표 '+(r.target/100).toFixed(1)+'초</p>'+
     actions(btn(r.turn+1<players.length?'다음 참가자':'결과 보기','watch-next')));
   app.querySelector('[data-action="watch-next"]').focus({preventScroll:true});
 }
@@ -1039,17 +1069,18 @@ function initialGo(){
 }
 function initialOut(reason){
   stopClock();const r=round,who=r.alive.splice(r.turn,1)[0];if(r.alive.length===1)return end(players[r.alive[0]]+'님 승리!',players[who]+'님이 탈락했어요. ('+reason+')');
-  r.turn%=r.alive.length;r.initial=draw(r.bank);r.phase='intermission';fx.play('snap');
+  r.turn%=r.alive.length;r.initial=freshTopic(r.bank);r.phase='intermission';fx.play('snap');
   shell('<span class="turn-tag">'+esc(reason)+'</span><h2>'+name(who)+'님 탈락</h2><p>새 초성으로 이어갑니다. '+r.alive.length+'명이 남았어요.</p>'+actions(btn('다음 차례','initial-next')))
 }
 function upDown(lastGuess){
   const r=round,attempt=r.guesses;
   const range=r.low===r.high?String(r.low):r.low+' ~ '+r.high;
   const higher=lastGuess<r.answer;
+  const spread='<div class="guess-track" aria-hidden="true"><i style="left:'+(r.low-1)+'%;width:'+(r.high-r.low+1)+'%"></i></div>';
   const feedback=lastGuess===undefined?'<h2>숨은 숫자는 뭘까요?</h2>':
     '<h2 class="updown-hint '+(higher?'higher':'lower')+'">'+lastGuess+' '+(higher?'↑ 업!':'↓ 다운!')+'</h2><p>'+
     (higher?'더 큰 숫자예요.':'더 작은 숫자예요.')+'</p>';
-  shell(tag(r.turn)+feedback+'<form class="party-prompt updown-form" id="updown-form" novalidate>'+
+  shell(tag(r.turn)+feedback+(publicParty?spread:'')+'<form class="party-prompt updown-form" id="updown-form" novalidate>'+
     '<label id="updown-range" for="updown-value">남은 범위 <strong>'+range+'</strong></label>'+
     '<div><input class="field" id="updown-value" inputmode="numeric" type="text" required autocomplete="off" aria-describedby="updown-range updown-error" aria-label="추측할 숫자">'+
     '<button class="start" type="submit">숫자 외치기</button></div><p id="updown-error" role="alert"></p></form>');
@@ -1170,7 +1201,7 @@ $('#more').onclick=()=>{if(draft.length<12){draft.push('참가자 '+(draft.lengt
 $('#dismiss').onclick=()=>settings.close();
 settings.addEventListener('close',()=>{if(!game)app.querySelector('[data-action="people"]')?.focus({preventScroll:true})});
 function applyPlayers(next){
-  playedHere.clear();
+  playedHere.clear();lastRole.clear();topicHistory.clear();
   if(players.length!==next.length)bombSeconds=bombLimit(next.length);
   seatNames=next;
   players=next;
@@ -1213,6 +1244,11 @@ $('#fx-close').onclick=()=>feedback.close();$('#fx-test').onclick=()=>{fx.unlock
 $('#audio-check').onchange=e=>fx.change('sound',e.target.checked);$('#haptic-check').onchange=e=>fx.change('vibration',e.target.checked);
 function handle(action,value){
   const r=round;
+  if(action==='relay'&&publicParty&&r?.phase==='done'){
+    const id=drawGame();
+    history.replaceState(null,'','#'+id);
+    route();return;
+  }
   if(action==='filter'){filter=value;fx.play('tap');renderMenu();app.querySelector('.chip[aria-pressed=true]').focus({preventScroll:true});return}
   if(action==='random'||action==='open'){const id=action==='random'?drawGame():value;fx.play(id==='croc'?'tooth':'tap');return openLocal(id)}
   if(game?.id==='shapematch'&&action==='shape-go')return shapeGo();
@@ -1282,7 +1318,7 @@ function handle(action,value){
     case 'party-suggest':
       if(r.phase==='party-prompt'){
         const field=$('#party-question');
-        field.value=draw(r.bank);field.setCustomValidity('');fx.play('flip');
+        field.value=freshTopic(r.bank);field.setCustomValidity('');fx.play('flip');
       }
       return;
     case 'open-vote':if(r.phase!=='vote'||r.revealed)return;r.revealed=true;fx.play('flip');return vote();
@@ -1331,10 +1367,17 @@ app.addEventListener('click',e=>{
   if(!b||b.disabled||!app.contains(b))return;
   const now=performance.now();
   const action=b.dataset.action;
-  if(e.isTrusted&&e.detail>0&&['reveal','open-vote'].includes(action)&&now<handoffUntil)return;
+  if(e.isTrusted&&e.detail>0&&['reveal','open-vote','tooth','pass-bomb','initial-go','truth-pick','shape-go','watch-go'].includes(action)&&now<handoffUntil)return;
   const wasPrivate=round?.revealed;
   handle(action,b.dataset.value);
   if(wasPrivate&&!round?.revealed)handoffUntil=now+500;
+  if(['tooth','pass-bomb','word-ok','word-out','truth-next','truth-pass','shape-next','watch-next'].includes(action))handoffUntil=now+300;
+});
+document.addEventListener('visibilitychange',()=>{
+  const r=round;
+  if(game?.id!=='bottle'||!['spinning','braking'].includes(r?.phase))return;
+  if(document.hidden)r.bottleAway??=performance.now();
+  else if(r.bottleAway!=null){r.started+=performance.now()-r.bottleAway;delete r.bottleAway}
 });
 document.addEventListener('visibilitychange',()=>{lastStamp=performance.now();if(document.hidden){interruptWatch();privateCover()}
   else if(round?.phase==='bite')fx.startBite();

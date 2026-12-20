@@ -1552,7 +1552,8 @@ function screw3d(api,startStage) {
     },
     onMove(x, y, id = 0) {
       if (st.ptrs.has(id)) st.ptrs.set(id, { x, y });
-      if (st.pinch) { if (st.ptrs.size >= 2) { const [a, b] = [...st.ptrs.values()], d2 = Math.hypot(a.x - b.x, a.y - b.y), m = [(a.x + b.x) / 2, (a.y + b.y) / 2]; st.zm = Math.max(0.6, Math.min(9, st.pinch.zm0 * d2 / st.pinch.d0)); 
+      if (st.pinch) { if (st.ptrs.size >= 2) { const [a, b] = [...st.ptrs.values()], d2 = Math.hypot(a.x - b.x, a.y - b.y), m = [(a.x + b.x) / 2, (a.y + b.y) / 2]; if(Math.abs(d2-st.pinch.d0)>3)st.pinch.scaling=true;
+        st.zm = Math.max(0.6, Math.min(9, st.pinch.zm0 * (st.pinch.scaling?d2/st.pinch.d0:1))); 
         // The projected point between the fingers stays under their moving midpoint.
         const ratio=st.zm/st.pinch.zm0;
         st.pan=[CX,CY].map((center,i)=>m[i]-center-(st.pinch.m0[i]-center-st.pinch.pan0[i])*ratio);

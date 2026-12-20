@@ -56,7 +56,10 @@ test('price changes preserve every released equipment property and mission excep
   const oldPrice=item=>({...item,price:item.price/2,...('scopePrice' in item?{scopePrice:item.scopePrice/2}:{})});
   assert.equal(fingerprint({BOWS:BOWS.filter(weapon => weapon.weaponType !== 'gun').map(oldPrice), ARROWS:ARROWS.map(oldPrice), SCOPES}),
     'cbb8e518058169685b5a8004046c51d4b87b36ff61c09cdc50727e156ff8abb2');
-  assert.equal(fingerprint(STAGES), 'afc0eddd2bcedc511034e61ad1bcf06062818fe3a1af3fcb29691e9d82b83d2d');
+  // The wildlife release changed crossing time and its derived difficulty.
+  // Keep the original equipment check above and freeze all 220 missions at f9f2d23.
+  assert.equal(STAGES.length,220);
+  assert.equal(fingerprint(STAGES), 'b63337e0c6f671c9cdb68a8d26c4a07689f75ce16219d262cd23dc87d4179bc9');
 });
 
 test('actual bullets arrive twice as fast and drop exactly half as far at the same distance and aim angle', () => {

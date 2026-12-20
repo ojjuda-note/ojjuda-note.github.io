@@ -256,7 +256,17 @@ function open(c){
   if(opened===cells.length-L.m)win();
 }
 function chord(c){
-  const ns=nb(c);if(ns.filter(o=>o.flag).length!==c.n)return false;
+  if(state!=='play')return false;
+  const ns=nb(c),marked=ns.filter(o=>o.flag).length;
+  if(marked!==c.n){
+    // Only information already visible to the player is used here.
+    for(const cell of ns.filter(o=>!o.open&&!o.flag)){
+      const tile=els[cell.i];
+      tile.animate?.([{outline:'2px solid '+(marked>c.n?'#ff856f':'#5fd8ed'),outlineOffset:'-3px'},{outline:'2px solid transparent',outlineOffset:'-3px'}],{duration:750});
+    }
+    els[c.i].setAttribute('aria-label',c.n+' · 주변 깃발 '+marked+'개');
+    return false;
+  }
   for(const o of ns)if(!o.open&&!o.flag){open(o);if(state!=='play')break}
   return true;
 }

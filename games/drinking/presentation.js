@@ -413,6 +413,12 @@
   }
 
   function showResult(result) {
+    // The local board already shows names, result and replay actions.
+    if(active.local && document.querySelector('[data-local-party] .drinking-round-actions')){
+      seenResults.add(result.identity);
+      active.pendingResult=null;active.guidePending=false;
+      return;
+    }
     const panel = open('result', result.title || '라운드 결과');
     if (!panel) return;
     seenResults.add(result.identity);

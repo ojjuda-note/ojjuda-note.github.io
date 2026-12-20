@@ -160,7 +160,7 @@ window.OjjudaMoleRound ??= (() => {
           state.streak=target.trap?0:state.streak+1;
           state.peak=Math.max(state.peak,state.streak);
           if (target.trap) state.strikes++;
-          state.effects.push({x:h.x,y:h.y-29*h.scale,v:target.points,t:0});
+          state.effects.push({x:h.x,y:h.y-29*h.scale,v:target.points,t:0,combo:state.streak});
           api.setScore(state.score);
           if (target.trap) {
             const bomb=target.id==='bomb';

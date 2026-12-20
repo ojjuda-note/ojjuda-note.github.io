@@ -1197,6 +1197,16 @@
         c.save(); c.translate(0, view.ground - GROUND);
         for (const item of platforms) platform(c, item);
         for (const item of hazards) drawObstacle(c, item, time, reduced, stage);
+        // Only signal low obstacles on the floor. Never direct a jump into a shark.
+        if(offset===0 && !slide && !vortexRemaining && !ended){
+          const danger=[...hazards,...gaps].filter(h=>h.x>HERO_X+34&&h.x<HERO_X+speed*.62).sort((a,b)=>a.x-b.x)[0];
+          if(danger&&danger.kind!=='shark'&&!hazards.some(h=>h.kind==='shark'&&h.x>HERO_X-80&&h.x<danger.x+300)){
+            const low=Number.isFinite(danger.y)&&danger.y+danger.h<GROUND-42;
+            const x=danger.x+danger.w/2,y=GROUND-200;
+            c.save();c.fillStyle='#09233e';c.beginPath();c.arc(x,y,20,0,2*Math.PI);c.fill();
+            c.fillStyle='#ffeb88';c.textAlign='center';c.font='bold 28px sans-serif';c.fillText(low?'↓':'↑',x,y+9);c.restore();
+          }
+        }
         for (const item of pickups) {
           if (!item.got) {
             if (item.kind === 'shield') shield(c, item.x, item.y, time);

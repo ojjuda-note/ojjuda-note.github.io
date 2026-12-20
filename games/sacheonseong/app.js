@@ -216,6 +216,7 @@
     state.hintPair=null;save();renderBoard();
     $('status').textContent='선택할 수 있는 짝이 없어 위쪽 패를 자동으로 다시 섞었어요.';toast('막힌 정원을 자동으로 다시 섞었어요.');return true;
   }
+  let lastBlocked=null;
   function select(p){
     const grids=layers(),grid=grids[p.layer??0];
     if(locked||state.pendingPurchase||$('modal').open||$('options').open||!E.isExposed(grids,p))return;
@@ -226,7 +227,11 @@
     const a=selected;
     if(a.layer!==p.layer||grids[a.layer][a.r][a.c]!==grid[p.r][p.c]){clearSelection();selected=p;cell(p).classList.add('selected');cell(p).setAttribute('aria-pressed','true');wrongPair(a.layer!==p.layer?'같은 층에 있는 패끼리 연결할 수 있어요.':'같은 그림의 패를 찾아주세요.');return;}
     const route=E.visiblePath(grids,a,p);
-    if(!route){cell(p).classList.remove('wrong');void cell(p).offsetWidth;cell(p).classList.add('wrong');wrongPair('눈에 보이는 다른 패가 길을 막고 있어요.');return;}
+    if(!route){
+      const now=performance.now();
+      if(lastBlocked?.from===a&&lastBlocked.to===cell(p)&&now-lastBlocked.at<480)return;
+      lastBlocked={from:a,to:cell(p),at:now};
+      cell(p).classList.remove('wrong');void cell(p).offsetWidth;cell(p).classList.add('wrong');wrongPair('눈에 보이는 다른 패가 길을 막고 있어요.');return;}
     const floorCleared=occupied(grid)===2,willFinish=count()===2;
     const finishDuration=willFinish?ms():null;clearSelection();draw(route,false,p.layer);sound('match');
     const buttons=[cell(a),cell(p)],line=$('connection').firstElementChild;

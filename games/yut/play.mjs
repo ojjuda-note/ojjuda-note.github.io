@@ -3,7 +3,7 @@ import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect
 import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-ai1';
 import {createToss,drawRack} from './toss.mjs?v=20261216-yut-ai1';
 import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
-import {openRoom,roomCode} from './room.mjs?v=20261220-return7';
+import {openRoom,roomCode} from './room.mjs?v=20261220-relay10';
 import {createYutLobby} from './lobby.mjs?v=20261216-yut-ai1';
 import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-ai1';
 import {THEMES} from './themes.mjs?v=20261216-yut-taegeuk1';

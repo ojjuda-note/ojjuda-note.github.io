@@ -29,7 +29,7 @@ async function fixture({handoff=true}={}){
  await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_energy_pack.sql'))),'utf8'));
  if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_two_teams.sql'))),'utf8'));
  if(handoff)await db.exec(fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(f=>f.endsWith('_tank_team_choices.sql'))),'utf8'));
- const {createHandler}=await import(path.join(root,'supabase/functions/tank/handler.mjs'));
+ const {createHandler}=await import(require('node:url').pathToFileURL(path.join(root,'supabase/functions/tank/handler.mjs')).href);
  let roll=[],holdDeadlines=false;
  const fetchImpl=async(url,options)=>{
   if(url.endsWith('/auth/v1/user')){

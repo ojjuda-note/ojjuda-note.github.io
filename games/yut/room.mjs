@@ -277,6 +277,15 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
   snapshot.seats.forEach(id=>online.set(id,Date.now()));
   // A resumed guest asks for a snapshot. Never replay a roll or a move.
   let resumedAt=-Infinity;
+  // A suspended host cannot infer that everyone else disconnected.
+  // Allow two heartbeat exchanges after this device regains the network.
+  let recoverUntil=0;
+  function grace(){recoverUntil=Date.now()+10000}
+  function regain(){grace();resumeRoom()}
+  globalThis.addEventListener?.('offline',grace);
+  globalThis.addEventListener?.('online',regain);
+  globalThis.addEventListener?.('pageshow',regain);
+  globalThis.document?.addEventListener?.('visibilitychange',grace);
   function resumeRoom(){
     if(closing||closed||terminal||globalThis.document?.hidden||!connected)return;
     if(Date.now()-resumedAt<450)return;
@@ -287,17 +296,17 @@ export async function openRoom(invite,update,clientFactory=()=>window.OjjudaGetC
     render();
   }
   function stopResume(){
-    globalThis.removeEventListener?.('online',resumeRoom);
-    globalThis.removeEventListener?.('pageshow',resumeRoom);
+    globalThis.removeEventListener?.('offline',grace);
+    globalThis.removeEventListener?.('online',regain);
+    globalThis.removeEventListener?.('pageshow',regain);
+    globalThis.document?.removeEventListener?.('visibilitychange',grace);
     globalThis.document?.removeEventListener?.('visibilitychange',resumeRoom);
   }
-  globalThis.addEventListener?.('online',resumeRoom);
-  globalThis.addEventListener?.('pageshow',resumeRoom);
   globalThis.document?.addEventListener?.('visibilitychange',resumeRoom);
   timer=setInterval(()=>{
     if(access)void refreshDirectory(true).catch(()=>{});
     if(isHost&&connected){
-      if(!access){
+      if(!access&&!globalThis.document?.hidden&&globalThis.navigator?.onLine!==false&&Date.now()>=recoverUntil){
         const missing=snapshot.seats.filter(s=>s!==host&&Date.now()-(online.get(s)||0)>=18000);
         if(!snapshot.game&&missing.length){snapshot={...snapshot,seats:snapshot.seats.filter(s=>!missing.includes(s))};privatePreferences();changed();}
         else if(snapshot.game)addComputers(missing.map(s=>snapshot.seats.indexOf(s)),true);

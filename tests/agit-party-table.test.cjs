@@ -39,5 +39,18 @@ test('public party fits 16 games, rotates by seat count and shields the next pla
  assert.equal(await p.locator('[data-action=reveal]').count(),1);
  await p.waitForTimeout(520);await tap('reveal');
  assert.equal(await p.locator('[data-action=hide]').count(),1);
+ await p.locator('#local-back').tap();
+ await p.locator('.table-card[data-value=updown]').tap();
+ await tap('start');
+ for(let i=0;i<8;i++){
+   const numbers=await p.locator('#updown-range strong').innerText();
+   const [lo,hi=lo]=numbers.match(/\d+/g).map(Number);
+   await p.locator('#updown-value').fill(String(Math.floor((lo+hi)/2)));
+   await p.locator('#updown-form button[type=submit]').tap();
+   if(await p.locator('[data-action=relay]').count())break;
+ }
+ await tap('relay');
+ assert.notEqual(await p.evaluate(()=>location.hash),'#updown');
+ assert.equal(await p.locator('.play-shell').count(),1);
  assert.deepEqual(errors,[]);
 });
