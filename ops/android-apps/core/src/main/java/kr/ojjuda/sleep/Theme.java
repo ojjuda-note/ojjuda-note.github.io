@@ -1,0 +1,46 @@
+package kr.ojjuda.sleep;
+
+import java.util.*;
+import org.json.*;
+
+public final class Theme {
+    public final String id, title, category, audio, video;
+    public final boolean narration, pending;
+
+    private Theme(JSONObject item) throws JSONException {
+        id = item.getString("id");
+        title = item.getString("title");
+        category = item.getString("category");
+        String kind = item.getString("kind");
+        narration = "narration".equals(kind);
+        if (!id.matches("[a-z0-9]+(-[a-z0-9]+)*") || title.trim().isEmpty()
+                || category.trim().isEmpty() || !(narration || "loop".equals(kind))) {
+            throw new JSONException("Invalid Sleep theme");
+        }
+        pending = "pending".equals(item.optString("status"));
+        JSONObject media = item.optJSONObject("media");
+        audio = media == null ? "" : media.optString("audio", "");
+        video = media == null ? "" : media.optString("video", "");
+    }
+
+    public boolean canProbe() {
+        String base = "https://ojjuda.kr/sleep/media/" + id + "/";
+        return pending && video.equals(base+"video.mp4") && audio.equals(base+"audio.m4a");
+    }
+
+    public boolean playable(boolean videoAvailable, boolean audioAvailable) {
+        return canProbe() && videoAvailable && audioAvailable;
+    }
+
+    public static List<Theme> parse(String json) throws JSONException {
+        List<Theme> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        JSONArray items = new JSONArray(json);
+        for (int i = 0; i < items.length(); i++) {
+            Theme theme = new Theme(items.getJSONObject(i));
+            if (!ids.add(theme.id)) throw new JSONException("Duplicate " + theme.id);
+            result.add(theme);
+        }
+        return result;
+    }
+}

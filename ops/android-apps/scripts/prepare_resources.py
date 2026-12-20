@@ -166,6 +166,7 @@ def app_links_filters(app):
         'pajang': ('pajang', 'features/pajang'),
         'lifetime': ('lifetime',),
         'star': ('star',),
+        'sleep': ('sleep',),
         'admin': ('admin',),
     }[app]
     hosts = ('ojjuda.kr', 'ojjuda.com') if app in BASELINE_APPS else ('ojjuda.kr',)
@@ -232,6 +233,25 @@ def flavor_manifest(app, initial=None):
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
 {metadata()}
     </activity-alias>''')
+    if app == 'sleep':
+        icons = '\n'.join(aliases).replace(metadata(), '')
+        return f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <application android:allowBackup="false" android:label="@string/appName"
+      android:icon="@mipmap/icon_{initial}" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name="${{applicationId}}.LauncherActivity" android:exported="true"
+        android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize">
+{app_links_filters(app)}
+    </activity>
+{icons}
+    <service android:name="${{applicationId}}.SleepService" android:exported="false"
+        android:stopWithTask="true" android:foregroundServiceType="mediaPlayback" />
+  </application>
+</manifest>
+'''
     activity_options = ('android:theme="@android:style/Theme.Material.Light.NoActionBar" '
                         'android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" '
                         'android:windowSoftInputMode="adjustResize" ' if app == 'agit' else '')
@@ -306,6 +326,8 @@ def prepare():
             raise SystemExit(f'Unknown app without baseline: {app}')
         splash_name = 'summer' if app in BASELINE_APPS else 'default'
         source = REPO / f'brand/app-icons/seasonal/{app}/{splash_name}.png'
+        if app == 'sleep':
+            source = PROJECT / 'app/src/sleep/moon.png'
         if not source.is_file():
             raise SystemExit(f'Missing prepared splash: {source.relative_to(REPO)}')
         data = source.read_bytes()
@@ -344,6 +366,8 @@ def prepare():
         statements = [{'relation': ['delegate_permission/common.handle_all_urls'], 'target': {'namespace': 'web', 'site': origin}} for origin in origins]
         strings['assetStatements'] = json.dumps(statements, ensure_ascii=False)
         strings['generatorApp'] = 'ojjuda-seasonal-reconstruction' if baseline else 'ojjuda-twa'
+        if app == 'sleep':
+            strings['generatorApp'] = 'ojjuda-native'
         entries = [f'  <string name="{key}" translatable="false">{xml_string(value)}</string>' for key, value in strings.items()]
         entries += [f'  <color name="{key}">{value}</color>' for key, value in colors.items()]
         entries += [f'  <bool name="{key}">{str(value).lower()}</bool>' for key, value in booleans.items()]
