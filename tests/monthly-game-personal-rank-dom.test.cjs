@@ -209,7 +209,7 @@ test('shared entry/result links remain while extra ranking tiles stay out of the
  assert.match(rendered,/monthly-ranking\.html\?game=sacheonseong/);
  assert.match(rendered,/game-result-social/);
  assert.match(rendered,/noopener noreferrer/);
- for(const game of ['onecard','bang','sacheonseong','tank','saetbyeol','solitaire','mines','tour','billiards',
+ for(const game of ['onecard','sacheonseong','tank','saetbyeol','solitaire','mines','tour','billiards',
   'janggi','chess','screw_box','screw_flat','spot','ttang','mole','runner','stacker',
   'breakout','matgo','photo_ttang','archery','chacha_rush']) {
   assert.match(window.OjjudaGameResults.markup({game,outcome:'success'}),
@@ -287,7 +287,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  })};
  w.eval(script);await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document,entries=doc.querySelectorAll('.rank-entry'),one=doc.querySelector('[data-game="onecard"]');
- assert.equal(entries.length,25,'all 25 games are present without swiping or paging');
+ assert.equal(entries.length,24,'all 24 games are present without swiping or paging');
  assert.equal(doc.querySelectorAll('.rank-section').length,1,'one ranking list');
  assert.ok(one,'One Card cannot be hidden behind a carousel');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드회원');
@@ -295,7 +295,7 @@ test('full arcade ranking page lists every game including a recorded One Card wi
  assert.match(one.href,/monthly-ranking\.html\?game=onecard$/);
  assert.equal(calls.length,2,'one batch request and an independent One Card recovery');
  const batch=calls.find(call=>call.name==='community_game_monthly_leaders');
- assert.equal(batch.args.p_games.length,25);
+ assert.equal(batch.args.p_games.length,24);assert.ok(!batch.args.p_games.includes('bang'));
  assert.deepEqual([...doc.querySelectorAll('.rank-entry[data-game=matgo],.rank-entry[data-game=photo_ttang]')].map(row=>row.dataset.game),['matgo','photo_ttang']);
  assert.ok(['poker','roulette'].every(id=>!batch.args.p_games.includes(id)&&!doc.querySelector('#ranking-game option[value='+id+']')));
 });
@@ -317,7 +317,7 @@ test('guest arcade overview keeps one-card details member-only but shows all gam
  w.eval(read('features/arcade/monthly-ranking.js'));
  await new Promise(resolve=>setImmediate(resolve));
  const doc=w.document;
- assert.equal(doc.querySelectorAll('.rank-entry').length,25);
+ assert.equal(doc.querySelectorAll('.rank-entry').length,24);
  assert.match(doc.querySelector('[data-game="onecard"] .first-name').textContent,/로그인/);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'—');
  assert.equal(doc.querySelector('[data-game="saetbyeol"] .first-score').textContent,'—');
@@ -347,7 +347,7 @@ test('full leaderboard recovers One Card when the shared monthly batch fails',as
  const one= w.document.querySelector('[data-game="onecard"]');
  assert.equal(one.querySelector('.first-name').textContent,'1위 · 원카드복구');
  assert.equal(one.querySelector('.first-score').textContent,'2연승');
- assert.equal(calls.filter(call=>call.name==='community_game_monthly_personal').length,25);
+ assert.equal(calls.filter(call=>call.name==='community_game_monthly_personal').length,24);
 });
 
 test('the arcade leaderboard shares the existing automatic calendar themes and artwork',t=>{
@@ -438,7 +438,7 @@ test('all-game overview shows ranking conditions directly under the winning name
  assert.equal(d.querySelector('[data-game="onecard"] .first-name').textContent,'1위 · 카드 승자');
  assert.equal(d.querySelector('[data-game="tank"] .first-score').textContent,'16연승');
  assert.equal(d.querySelector('[data-game="chess"] .first-detail').textContent,'','empty leaders show no fake detail');
- assert.equal(d.querySelectorAll('.rank-entry').length,25);
+ assert.equal(d.querySelectorAll('.rank-entry').length,24);
 });
 
 test('monthly top ten also shows real opponents and difficulty for each winner',async t=>{
@@ -494,7 +494,7 @@ test('the rules link follows each game without requesting protected ranking data
   assert.ok(target,option.value+' has a matching rules section');
   if(option.value==='all')assert.equal(link.hash,'#rankings');
   else assert.ok(target.closest('.ranking-table'),option.value+' opens a rules row');
-  if(['bang','tour','yut'].includes(option.value)){
+  if(['tour','yut'].includes(option.value)){
    assert.match(target.textContent,/2026년 12월/);
    assert.match(target.textContent,/2027년 1월/);
   }
@@ -568,7 +568,7 @@ test('one screen switches from all games to a top ten and back without losing th
  assert.equal(doc.querySelector('#ranking-game').value,'all');
  assert.equal(doc.querySelector('#ranking-overview').hidden,false);
  assert.equal(doc.querySelector('#ranking-leaders').hidden,true);
- assert.equal(doc.querySelectorAll('.rank-entry').length,25);
+ assert.equal(doc.querySelectorAll('.rank-entry').length,24);
  assert.equal(doc.querySelector('[data-game="onecard"] .first-score').textContent,'3연승');
  doc.querySelector('[data-game="onecard"]').click();await settle();
  assert.equal(w.location.pathname,'/features/arcade/monthly-ranking.html');

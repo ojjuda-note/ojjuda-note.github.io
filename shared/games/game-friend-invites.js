@@ -160,7 +160,7 @@
         const data=await rpc({p_action:'list'});
         if(refreshRequest!==request||request.version!==generation||request.sequence!==refreshSequence)return;
         const now=Date.now(),serverNow=Date.parse(data.server_now);
-        incoming=data.invites||[];responses=data.responses||[];
+        incoming=(data.invites||[]).filter(item=>item.kind!=='bang');responses=(data.responses||[]).filter(item=>item.kind!=='bang');
         for(const invite of incoming){
           const expires=Date.parse(invite.expires_at);
           const remaining=expires-(Number.isFinite(serverNow)?serverNow+(now-request.started):now);

@@ -69,6 +69,6 @@ assert.equal(fresh(release - 1), false);
 
 // 7. 오락실 순위 페이지의 게임 선택 목록에도 같은 id와 단위로 들어간다.
 assert.match(monthly, /\['ant','개미 사냥','점'\]/);
-assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261214-rank-loading1/);
+assert.match(read('features/arcade/monthly-ranking.html'), /monthly-ranking\.js\?v=20261220-table11/);
 
 console.log('PASS: ant hunt monthly ranking — DB allowlists, entry ladder, score submission, new badge and ranking filters stay wired');

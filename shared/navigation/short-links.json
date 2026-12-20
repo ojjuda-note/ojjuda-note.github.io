@@ -123,11 +123,6 @@
       "label": "나사 풀기"
     },
     {
-      "slug": "bang",
-      "target": "/games/bang/index.html",
-      "label": "뱅!"
-    },
-    {
       "slug": "tank",
       "target": "/games/tank/index.html",
       "label": "탱크게임"

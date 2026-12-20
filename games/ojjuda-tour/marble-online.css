@@ -33,3 +33,5 @@
 .marble-destination select{flex:1;min-width:0;max-width:100%;padding:10px;border:1px solid #d9cee8;border-radius:10px;background:white;font:14px 'Jua',sans-serif;color:#302d43;min-height:44px}
 .marble-controls.waiting{background:#f7f5fa;border-style:dashed}
 @media(max-width:360px){.tour-entry .tour-mode button{font-size:11px}.marble-code{gap:6px}.marble-code strong{font-size:17px;letter-spacing:1px}.marble-choices button{flex-basis:95px}}
+
+.tour-spectate{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity}.tour-spectate button{flex:none;min-height:44px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;scroll-snap-align:start;border:0;border-radius:10px;padding:8px 12px;background:#282247;color:white;font:14px Jua,sans-serif}.tour-spectate button:active{background:#58409a}

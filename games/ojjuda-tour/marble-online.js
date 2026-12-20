@@ -91,7 +91,20 @@
     const el = $('#marbleControls'); el.classList.toggle('waiting', !own);
     if (room.status === 'finished') { el.innerHTML = '<p>게임이 끝났어요. 결과를 확인해 주세요.</p>'; return; }
     if (!own) {
-      const text = spectating() ? '탈락 · 남은 참가자의 경기를 지켜보세요.' : busy || pending ? '선택을 전달하고 있어요…' : animating ? '게임이 진행되고 있어요…' : !connected ? messages.unavailable : room.computerSeats?.includes(room.game.turn) ? `${room.game.players[room.game.turn].name}님의 자리를 컴퓨터가 이어서 진행해요.` : `${room.game.players[room.game.turn].name}님이 선택하고 있어요.`;
+      if (spectating() && connected && !animating && G?.players?.length) {
+        const turn = room.game.turn;
+        const seats = G.players.map((p,i)=>({p,i})).filter(({p})=>!p.bankrupt).sort((a,b)=>assets(b.p)-assets(a.p));
+        const current = G.players[turn];
+        const event = room.game.events?.find(e=>e.kind==='dice');
+        const dice = event ? ' · 주사위 '+event.a+' + '+event.b : '';
+        el.innerHTML = '<p aria-live="polite">'+escape(current.name)+' 차례'+dice+'</p><div class="tour-spectate">'+seats.map(({p,i},n)=>
+          '<button type="button" data-camera="'+i+'" aria-label="'+escape(p.name)+' 말 보기">'+(turn===i?'▶ ':'')+(n+1)+'위 '+escape(p.name)+' · '+fmt(assets(p))+'</button>').join('')+'</div>';
+        el.querySelectorAll('[data-camera]').forEach(button=>button.onclick=()=>{
+          if(spectating() && G.players[button.dataset.camera]) camFollow(G.players[button.dataset.camera]);
+        });
+        return;
+      }
+      const text = !connected ? messages.unavailable : busy || pending ? '선택을 전달하고 있어요…' : animating ? '게임이 진행되고 있어요…' : room.computerSeats?.includes(room.game.turn) ? `${room.game.players[room.game.turn].name}님의 자리를 컴퓨터가 이어서 진행해요.` : `${room.game.players[room.game.turn].name}님이 선택하고 있어요.`;
       el.innerHTML = `<p>${escape(text)}</p>`; say(text); return;
     }
     say(pr.title);
@@ -149,7 +162,7 @@
       if (room.status === 'finished') showResult();
       else if(room.game.players[room.seat]?.bankrupt&&eliminationKey!==room.id){
         eliminationKey=room.id;
-        eliminationPopup=window.OjjudaGameResults.show({game:'tour',outcome:'failure',key:`tour-out:${room.id}`,metric:'파산 · 관전으로 전환',dismissible:true,actions:[{label:'나가기',onClick:()=>{$('#exitBtn').click();return false;}},{label:'계속하기',autofocus:true,onClick:()=>{eliminationPopup=null;}}]});
+        eliminationPopup=window.OjjudaGameResults.show({game:'tour',outcome:'failure',key:`tour-out:${room.id}`,metric:'관전으로 전환',dismissible:true,actions:[{label:'나가기',onClick:()=>{$('#exitBtn').click();return false;}},{label:'계속하기',autofocus:true,onClick:()=>{eliminationPopup=null;}}]});
       }
     } catch(e) { if (e !== STALE) { G = JSON.parse(JSON.stringify(room.game)); render(); } }
     finally { if (at === epoch) { animating = false; controlsKey = ''; controls(); } }

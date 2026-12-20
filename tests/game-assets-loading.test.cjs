@@ -90,12 +90,19 @@ test('a stale administrator preview flag cannot block normal Tank entry',()=>{
  assert.deepEqual(starts,['gate']);
 });
 
-test('a Bang direct link uses the guarded game entrance',()=>{
- const starts=[];let onLoad;
- const context=vm.createContext({entryGame:'bang',window:{addEventListener(type,handler){assert.equal(type,'load');onLoad=handler;}},Al:game=>starts.push(game)});
+test('retired game cannot launch from catalog, rankings or old URLs',()=>{
+ const redirects=[];
+ const context=vm.createContext({entryGame:'bang',location:{replace:url=>redirects.push(url)}});
  const start=world.indexOf("if(entryGame==='bang')"),end=world.indexOf("if(entryGame==='tank')",start);
  assert.ok(start>=0&&end>start);vm.runInContext(world.slice(start,end),context);
- onLoad();assert.deepEqual(starts,['bang']);
+ assert.deepEqual(redirects,['/agit/']);
+ assert.doesNotMatch(world,/OjjudaBangGame|data-v="bang"|뱅!/);
+ assert.doesNotMatch(source,/bang:/);
+ for(const file of ['features/arcade/monthly-ranking.js','features/home/party-home.js','features/arcade/library.js','guide.html','shared/navigation/short-links.json']){
+  assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/['"]bang['"]|뱅!/,file);
+ }
+ const old=fs.readFileSync(path.join(root,'games/bang/index.html'),'utf8');
+ assert.ok(old.includes("url=/agit/"));assert.doesNotMatch(old,/<script/);
 });
 
 for(const order of [['restaurants','recommendations'],['recommendations','restaurants'],['concurrent']]){
