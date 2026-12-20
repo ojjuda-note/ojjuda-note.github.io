@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "14d97559154e600e598d1ad7def0af373bdd0ef107953ae9614c54260a8f7825",
-      "count": 1014,
+      "sha256": "a5499acc35da53ece1adf9ed1899f3935d4f1be22fc552a946623f55f24e5cfe",
+      "count": 1071,
       "checkedAt": "2026-12-20"
     }
   ],
@@ -55,6 +55,13 @@
       "reason": "공식 행사 소개에 롯데월드 아이스링크의 쿠키런 장식·에어벌룬·사진 프레임 운영이 포함되어 동일 행사장으로 확인.",
       "sourceUrl": "https://www.devsisters.com/stories/news/IP-LotteWorld-WinterCollab",
       "sourceCheckedAt": "2026-12-16"
+    },
+    {
+      "id": "date-kto-20f8834a",
+      "catalog": "festivals",
+      "matchedId": "gwacheon-seoulland-miri-christmas-2026",
+      "matchedName": "2026 서울랜드 미리매일 크리스마스",
+      "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
       "id": "date-kto-3035091",
@@ -78,10 +85,24 @@
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
+      "id": "date-kto-c560c170",
+      "catalog": "festivals",
+      "matchedId": "daegu-eworld-winter-wonderland-2026",
+      "matchedName": "이월드 라이츠업, 윈터 원더랜드",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
       "id": "date-kto-e5012310",
       "catalog": "festivals",
       "matchedId": "jeju-vicheollin-winter-butterfly-flowers-2026",
       "matchedName": "비체올린 겨울꽃&나비꽃축제",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "kto:walk-7f26ffeb-6f49-449f-b4ad-18fee17be1eb",
+      "catalog": "festivals",
+      "matchedId": "ulju-ganjeolgot-sunrise-2027",
+      "matchedName": "2027 간절곶 해맞이",
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
