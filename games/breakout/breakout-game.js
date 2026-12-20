@@ -69,6 +69,9 @@
   function create(api,startStage=readStage()){
     const pace=({slow:.8,normal:1,fast:1.15})[window.OjjudaGameControls?.get('breakout').speed]||1;
     const paddle={x:140,y:490,w:BASE_PADDLE,h:12};
+    const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const chips=[];
+    let chain=0,chainTime=0,remaining=0,total=0;
     let balls=[],bricks=[],drops=[],waiting=true,finished=false,completed=false,stageCleared=false,lives=3,score=0,level=Number.isInteger(startStage)&&startStage>=1&&startStage<=LEVELS?startStage:1,speed=280*pace;
     let nextBallId=1,paddleTouchOrder=0,notice='',noticeTime=0,noticeBad=false;
     let brickBuckets=new Map(),brickPaint=[];
@@ -83,7 +86,7 @@
     }
     function ballAt(x,y,vx=0,vy=0){return{id:nextBallId++,x,y,vx,vy,r:5,piercing:false,pierceBounces:0,contacts:new Set(),lastPaddleTouch:0};}
     function fillBricks(){
-      bricks=stageBricks(level);brickBuckets=new Map();brickPaint=[];brickContext?.clearRect(0,0,W,H);
+      bricks=stageBricks(level);total=remaining=bricks.filter(b=>!b.solid).length;brickBuckets=new Map();brickPaint=[];brickContext?.clearRect(0,0,W,H);
       for(const brick of bricks)for(let y=Math.floor(brick.y/32);y<=Math.floor((brick.y+brick.h)/32);y++)
         for(let x=Math.floor(brick.x/32);x<=Math.floor((brick.x+brick.w)/32);x++){
           const key=x+','+y;if(!brickBuckets.has(key))brickBuckets.set(key,[]);brickBuckets.get(key).push(brick);
@@ -91,7 +94,7 @@
       if(!api.stageChallenge)saveStage(level);
     }
     function newTurn(){
-      balls=[ballAt(paddle.x+paddle.w/2,paddle.y-8)];drops=[];waiting=true;
+      chain=chainTime=0;chips.length=0;balls=[ballAt(paddle.x+paddle.w/2,paddle.y-8)];drops=[];waiting=true;
     }
     function setNotice(text,bad=false){notice=text;noticeTime=1.6;noticeBad=bad;}
     function setSpeed(value){
@@ -108,6 +111,7 @@
     }
     function launch(){
       if(finished||stageCleared||!waiting)return;
+      balls[0].x=paddle.x+paddle.w/2;balls[0].y=paddle.y-8;
       waiting=false;const angle=-Math.PI/2+(Math.random()-.5)*.8;
       balls[0].vx=Math.cos(angle)*speed;balls[0].vy=Math.sin(angle)*speed;api.sound?.tap?.();
     }
@@ -118,7 +122,12 @@
       drops.push({x:Math.max(DROP_W/2,Math.min(W-DROP_W/2,brick.x+brick.w/2)),y:brick.y+brick.h/2,kind});
     }
     function breakBrick(brick){
-      brick.on=false;score+=10;dropFrom(brick);api.sound?.hit?.();api.setScore(score);
+      brick.on=false;remaining--;chain++;chainTime=.72;
+      if(!reduced&&chips.length<48)for(let i=0;i<4;i++)chips.push({
+        x:brick.x+brick.w*(i+.5)/4,y:brick.y+brick.h/2,vx:(i-1.5)*45,vy:-55-i%2*45,
+        color:brick.color,t:.32
+      });
+      score+=10;dropFrom(brick);api.sound?.hit?.();api.setScore(score);
     }
     function collect(item){
       if(!balls.length||waiting||!ITEMS[item.kind])return;
@@ -176,7 +185,7 @@
         if(ball.vy>0&&beforeY+ball.r<=paddle.y+1&&ball.y+ball.r>=paddle.y&&ball.x>paddle.x-ball.r&&ball.x<paddle.x+paddle.w+ball.r){
           const offset=Math.max(-1,Math.min(1,(ball.x-paddle.x-paddle.w/2)/(paddle.w/2))),angle=-Math.PI/2+offset*1.05;
           ball.vx=Math.cos(angle)*speed;ball.vy=Math.sin(angle)*speed;ball.y=paddle.y-ball.r;countPiercingPaddleBounce(ball);api.sound?.tap?.();
-          ball.lastPaddleTouch=++paddleTouchOrder;
+          chain=0;ball.lastPaddleTouch=++paddleTouchOrder;
         }
         const touching=new Set();let bounced=false;
         for(const brick of nearbyBricks(ball))if(brick.on&&touchBrick(ball,brick)){
@@ -227,11 +236,29 @@
       update(dt){
         if(finished||stageCleared||!Number.isFinite(dt)||dt<=0)return;
         const elapsed=Math.min(.1,dt),steps=Math.ceil(elapsed*240);noticeTime=Math.max(0,noticeTime-elapsed);
+        chainTime=Math.max(0,chainTime-elapsed);
+        for(let i=chips.length-1;i>=0;i--){
+          const p=chips[i];p.t-=elapsed;p.vy+=660*elapsed;p.x+=p.vx*elapsed;p.y+=p.vy*elapsed;
+          if(p.t<=0)chips.splice(i,1);
+        }
         // Small physics steps prevent fast balls skipping a brick or paddle.
         for(let i=0;i<steps&&!finished&&!stageCleared;i++)step(elapsed/steps);
       },
       draw(c){
-        c.fillStyle='#1F2238';c.fillRect(0,0,W,H);
+        c.fillStyle='#0b152f';c.fillRect(0,0,W,H);
+        c.fillStyle='#202f50';c.fillRect(16,48,W-32,4);
+        c.fillStyle='#57e1d4';c.fillRect(16,48,(W-32)*(1-remaining/Math.max(1,total)),4);
+        for(const p of chips){c.fillStyle=p.color;c.fillRect(p.x,p.y,4,3);}
+        // The final unobstructed approach is predictable, including side wall rebounds.
+        if(balls.length===1&&!waiting){
+          const b=balls[0],time=(paddle.y-b.r-b.y)/b.vy;
+          if(b.vy>0&&time>0&&time<.48&&!bricks.some(k=>k.on&&k.y+k.h>=b.y-b.r)){
+            const span=W-2*b.r;
+            const pos=((b.x-b.r+time*b.vx)%(2*span)+2*span)%(2*span);
+            const landing=b.r+Math.min(pos,2*span-pos);
+            c.fillStyle='#ffd95e';c.fillRect(landing-5,paddle.y+19,10,3);
+          }
+        }
         for(let i=0;i<24;i++)circle(c,i*97%W,70+i*53%420,1,'#FFFFFF50');
         if(brickContext){
           for(const brick of bricks){
@@ -250,8 +277,15 @@
           c.strokeStyle=box.edge;c.lineWidth=1.2;c.stroke();
           c.fillStyle=box.ink;c.textAlign='center';c.font='bold 12px sans-serif';c.fillText('?',item.x,item.y+4);
         }
-        rounded(c,paddle.x,paddle.y,paddle.w,paddle.h,6,'#F4F6FB');
+        rounded(c,paddle.x,paddle.y,paddle.w,paddle.h,6,'#51d8cf');
+        rounded(c,paddle.x+5,paddle.y+2,paddle.w-10,3,1,'#dcffff');
+        if(chainTime>0&&chain>1){
+          c.fillStyle='#ffda65';c.font='bold 14px sans-serif';c.textAlign='left';c.fillText(chain+' 연속',16,67);
+        }
         for(const ball of balls){
+          if(!reduced&&balls.length<=8&&!waiting){
+            for(let j=3;j>0;j--)circle(c,ball.x-j*ball.vx*.014,ball.y-j*ball.vy*.014,5-j,'#ffde8960');
+          }
           if(ball.piercing){circle(c,ball.x,ball.y,12,'#FFE08B33');c.strokeStyle='#FFE08B';c.lineWidth=1.5;c.beginPath();c.arc(ball.x,ball.y,10,0,Math.PI*2);c.stroke();}
           circle(c,ball.x,ball.y,ball.r,ball.piercing?'#FFF5C9':'#FFD37A');circle(c,ball.x-2,ball.y-2,2,'#FFFFFFB3');
         }

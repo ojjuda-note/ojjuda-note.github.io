@@ -265,7 +265,7 @@ window.OjjudaMoleRound ??= (() => {
   function create(api, number=3, paint=paintSimple) {
     const board=makeBoard(number), size=Math.sqrt(board.length);
     const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const state={board,score:0,strikes:0,remaining:30,effects:[],hammer:null,phase:1,reduced};
+    const state={board,streak:0,peak:0,score:0,strikes:0,remaining:30,effects:[],hammer:null,phase:1,reduced};
     api.canvas?.parentElement?.querySelectorAll('.mole-burst').forEach(el=>el.remove());
     let spawnIn=.26, finished=false;
     function finish(reason) {
@@ -288,7 +288,7 @@ window.OjjudaMoleRound ??= (() => {
           if (h.hit) {
             h.hit=Math.max(0,h.hit-dt);
             if (!h.hit) h.target=null;
-          } else if (h.age >= h.target.rise+h.target.hold+h.target.fall) h.target=null;
+          } else if (h.age >= h.target.rise+h.target.hold+h.target.fall) {if(!h.target.trap)state.streak=0;h.target=null;}
         }
         state.effects=state.effects.filter(e=>(e.t+=dt)<.6);
         if (state.hammer) state.hammer.t+=dt;
@@ -319,6 +319,8 @@ window.OjjudaMoleRound ??= (() => {
           const target=h.target;
           h.struckAt=visible; h.hit=.18;
           state.score=Math.max(0,state.score+target.points);
+          state.streak=target.trap?0:state.streak+1;
+          state.peak=Math.max(state.peak,state.streak);
           if (target.trap) state.strikes++;
           state.effects.push({x:h.x,y:h.y-29*h.scale,v:target.points,t:0});
           api.setScore(state.score);
@@ -335,6 +337,7 @@ window.OjjudaMoleRound ??= (() => {
           else api.sound?.hit?.();
           return;
         }
+        state.streak=0;
       },
       destroy(){finished=true;state.effects=[];state.hammer=null;}
     };
@@ -343,7 +346,7 @@ window.OjjudaMoleRound ??= (() => {
 })();
 // End shared mole round.
 </script>
-<script src="/shared/games/world-game-assets.js?v=20261220-night1" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261220-motion2" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261204-makgo-name1" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">

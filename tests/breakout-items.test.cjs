@@ -451,3 +451,11 @@ for(const [setting,pace]of [['slow',.8],['normal',1],['fast',1.15]]){
   assert.equal(f.state().balls.filter(b=>!b.piercing).every(b=>b.pierceBounces===0),true);
 }
 console.log('PASS: 100 stages; eight real falling mystery pickups; white/yellow/black boxes at exact 1:1:2 odds with hidden effects and black boxes falling 30% slower; current-count doubling and tenfold up to 100 balls; single preserves the latest living paddle contact and its motion/piercing; bounded center-preserving paddle sizes; ten-percent speed changes for all balls/settings; skipped pickups, run reset and stage continuity; piercing, multiball lives, acceleration, collision and teardown');
+
+for(const x of [0,66,274,360]){
+  const f=fixture();
+  f.game.onDown(x);
+  const {balls,paddle}=f.state();
+  near(balls[0].x,paddle.x+paddle.w/2,'launch follows first touch even at edges');
+  assert.ok(balls[0].vy<0);
+}
