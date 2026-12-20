@@ -69,7 +69,7 @@
 <meta id="park-composer-tools-style" data-stylesheet="/note/composer-tools.css?v=20261120-video1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
-<link rel="stylesheet" href="/park/entry-design.css?v=20261218-write-label2">
+<link rel="stylesheet" href="/park/entry-design.css?v=20261220-ux2">
 <link rel="stylesheet" href="/park/daily-topic.css?v=20261217-fold1">
 <script src="/app/world/world-themes.js?v=20261208-hangeul-zu1" defer></script>
 <script src="/app/world/world-weather.js?v=20261210-app-gps1" defer></script>
@@ -92,7 +92,7 @@
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261123-park-share1" media="print" onload="this.media='all'">
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
-  <meta name="ojjuda-app-version" content="1.21.9">
+  <meta name="ojjuda-app-version" content="1.21.10">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 </head>
 <body>
@@ -168,7 +168,7 @@
               </div>
             </div>
             <div class="park-entry-footer">
-              <button id="park-entry-browse" class="park-entry-browse" type="button" aria-controls="park-feed-sort">카드 둘러보기<span aria-hidden="true">↓</span></button>
+              <button class="park-entry-browse" type="button" data-compose="new">카드 쓰기</button><button id="park-entry-browse" class="park-entry-browse" type="button" aria-controls="park-feed-sort">카드 둘러보기<span aria-hidden="true">↓</span></button>
               <div class="park-entry-actions">
                 <a class="park-entry-signup" href="/?auth=signup&amp;next=note" target="_top">회원가입<span aria-hidden="true">↗</span></a>
                 <a class="park-entry-login" href="/?auth=login&amp;next=note" target="_top">로그인</a>
@@ -268,7 +268,7 @@
 
         <section class="note-event-fields" id="note-event-fields" hidden><h3>이벤트 위치와 범위</h3><p id="event-location-status" role="status">지도를 누르거나 Tab으로 지도에 초점을 맞춘 뒤 방향키로 이동하고 아래 버튼으로 중심을 선택해 주세요. 지정한 위치와 범위는 다른 사람에게 보입니다.</p><div id="event-map" class="note-map"></div><button class="button" id="event-select-center" type="button">현재 지도 중심을 위치로 선택</button><div class="note-event-options"><label>반경 (1~30km)<input id="event-radius" type="number" inputmode="numeric" min="1" max="30" step="1" value="1"></label><label>시간 (1~24시간)<input id="event-hours" type="number" inputmode="numeric" min="1" max="24" step="1" value="1"></label></div><p id="event-price" class="ju-paid-price">1km × 1시간 = 100 ZU</p></section>
       </div>
-      <footer class="composer-footer"><span id="compose-message" role="status" aria-live="polite">로그인 확인 중</span><div class="compose-quick"><label class="quick-choice"><span class="quick-label">이름</span><select id="quick-identity" aria-label="표시 이름" title="같은 대화에서는 내 익명 이름이 유지돼요."><option value="anonymous">익명</option><option value="nickname">닉네임</option></select></label></div><button class="button primary" id="publish-card" type="button" disabled>등록하기</button></footer>
+      <footer class="composer-footer"><span id="compose-message" role="status" aria-live="polite">로그인 확인 중</span><div class="compose-quick"><label class="quick-choice"><span class="quick-label">이름</span><select id="quick-identity" aria-label="표시 이름" title="같은 대화에서는 내 익명 이름이 유지돼요."><option value="anonymous">익명</option><option value="nickname">닉네임</option></select></label></div><button class="button primary" id="publish-card" type="button" disabled>등록</button></footer>
     </section>
   </div>
   <script src="/note/support.js?v=20261208-hangeul-zu1" defer></script>
@@ -277,7 +277,7 @@
   <script src="/note/feed-swipe.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/account/account-deletion.js?v=7e6e765d7d77" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261220-signup2" defer></script>
+  <script src="/note/preview.js?v=20261220-ux2" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>

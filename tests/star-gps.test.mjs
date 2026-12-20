@@ -285,3 +285,26 @@ test('a dismissed first-visit prompt uses the fallback and does not ask again on
  assert.equal(s.calls.length,before);
  leave();
 });
+
+test('GPS switch reflects the location actually used, not just the permission preference',async t=>{
+ const s=await fixture(t,'granted');
+ const {JSDOM}=await import('jsdom');
+ const dom=new JSDOM('<input type="checkbox" id="gps">',{url:'https://star.test/',pretendToBeVisual:true});
+ const w=dom.window,input=w.document.getElementById('gps');
+ globalThis.window=w;globalThis.document=w.document;
+ const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{value:w.localStorage,configurable:true});
+ t.after(()=>{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage;w.close();});
+ const {bindLocationSwitch}=await import('../star/location-access.js?switch='+ ++n);
+ const route=new w.AbortController();
+ bindLocationSwitch({signal:route.signal,input,change:p=>s.changes.push(p)});
+ await flush();
+ assert.equal(input.checked,false);assert.equal(s.calls.length,1);
+ await s.calls[0].ok(fix);
+ assert.equal(input.checked,true);assert.equal(s.changes.at(-1).live,true);
+ s.set('denied');assert.equal(input.checked,false);assert.equal(s.changes.at(-1).live,false);
+ s.set('granted');await s.calls.at(-1).ok(fix);
+ assert.equal(input.checked,true);
+ input.click();assert.equal(input.checked,false);assert.equal(s.changes.at(-1).live,false);
+ route.abort();
+});

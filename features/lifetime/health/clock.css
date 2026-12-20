@@ -116,3 +116,8 @@ select.is-empty{color:var(--gray)}input[type=checkbox]{accent-color:var(--gold);
 
 #sky-window{display:none}
 #birth-form input{max-width:100%}
+#birth-account-consent:not([hidden]){display:flex;align-items:center;gap:7px;margin:8px 0;font-size:.85rem}
+#birth-account-consent[hidden],#birth-account-status:empty{display:none!important}
+#birth-account-save{width:18px;height:18px;flex:none;accent-color:currentColor}
+#birth-account-status{display:block;margin:6px 0}
+#birth[readonly]{opacity:.8;cursor:default}

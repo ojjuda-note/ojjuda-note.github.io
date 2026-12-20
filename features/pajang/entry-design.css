@@ -425,3 +425,9 @@
   background:var(--pj-accent-strong); color:#fff; font:700 15px/1.4 var(--sans,system-ui,sans-serif);
 }
 @media(hover:hover) {#gate .pajang-entry-cta:hover {background:var(--pj-accent-ink); border-color:var(--pj-accent-ink)}}
+
+#gate .pajang-entry-hero .pajang-entry-access{margin:7px 0 0;font-size:12px;color:var(--pj-body)}
+.pajang-entry-member-menu{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:12px}
+.pajang-entry-member-menu>span{color:var(--pj-sub);font-weight:700}
+.pajang-entry-member-menu>a,.pajang-entry-settings-link{color:var(--pj-ink);text-decoration:underline;text-underline-offset:3px;min-height:34px;display:inline-flex;align-items:center}
+.pajang-entry-settings-link{font-size:12px}

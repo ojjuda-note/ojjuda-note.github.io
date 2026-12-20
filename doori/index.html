@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/features/home/agit-hub.css?v=20261213-fit1">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
 <link rel="stylesheet" href="/games/festival-schedule/assets/vendor/leaflet.css">
-<link rel="stylesheet" href="/features/doori/explore.css?v=20261214-nadeuri1">
+<link rel="stylesheet" href="/features/doori/explore.css?v=20261220-ux2">
 <link rel="stylesheet" href="/features/doori/picks.css?v=20261216-picks1">
 <link rel="stylesheet" href="/features/doori/recent.css?v=20261216-heading1">
 <script src="/shared/pwa/play-store-scope.js"></script>
@@ -33,7 +33,7 @@
 <script defer src="/features/doori/discovery.js?v=20261218-retry1"></script>
 <script defer src="/features/doori/recent.js?v=20261216-heading1"></script>
 <script defer src="/features/doori/picks.js?v=20261216-picks1"></script>
-<script defer src="/features/doori/explore.js?v=20261218-retry1"></script>
+<script defer src="/features/doori/explore.js?v=20261220-ux2"></script>
 </head>
 <body>
 <main>
@@ -57,7 +57,7 @@
       <button disabled data-kind="date" aria-pressed="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg>데이트</button>
     </nav>
     <div class="limits"><select id="region" aria-label="지역"><option value="">전국</option></select><label class="date-filter"><span>방문 날짜</span><input id="when" aria-label="방문 날짜" type="date"></label><button id="reset">초기화</button></div>
-    <div id="notice" role="status"></div><div id="partial" role="status"></div>
+    <p id="outing-load" role="status" aria-live="polite">나들이 장소를 불러오는 중이에요.</p><div id="notice" role="status"></div><div id="partial" role="status"></div>
   </section>
   <section id="outing-recent" data-world-swipe="off" hidden></section>
   <div class="surface">

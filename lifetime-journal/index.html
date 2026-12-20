@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://ojjuda.kr/lifetime-journal/">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=6123ec516">
 <script defer src="/shared/share/page-share.js?v=20261216-journal1"></script>
-<link rel="stylesheet" id="classicTheme" href="/features/lifetime/style.css?v=20261218-tester-banner1">
+<link rel="stylesheet" id="classicTheme" href="/features/lifetime/style.css?v=20261220-ux2">
 <script defer src="/features/lifetime/population.js?v=5f56da251"></script>
 <script defer src="/features/lifetime/research.js?v=5bc04de35"></script>
 <script defer src="/features/lifetime/estimate.js?v=ac4ec5200"></script>
@@ -21,7 +21,10 @@
 <script defer src="/features/lifetime/survival.js?v=9247fe780"></script>
 <script defer src="/features/lifetime/clock-scenery.js?v=f8560ee27"></script>
 <script defer src="/features/lifetime/clock-display.js?v=20261217daypart"></script>
-<script defer src="/features/lifetime/clock.js?v=20261216-homecard1"></script>
+<script defer src="/features/lifetime/clock.js?v=20261220-ux2"></script>
+<script defer src="/shared/vendor/supabase-js/2.117.2/supabase.js"></script>
+<script defer src="/config.js?v=20261211-member-settings1"></script>
+<script defer src="/features/lifetime/member-birth.js?v=20261220-ux2"></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 <meta name="description" content="내 생의 24시간과 오늘의 걸음, 수면, 생리 주기, 병원 일정, 하루 이동 경로를 한곳에서 확인하세요.">
@@ -30,7 +33,7 @@
 <link rel="preload" href="/features/lifetime/health/fonts/dmsans.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" id="healthStyle" href="/features/lifetime/health/style.css?v=20261217-walk1" media="not all">
 <link rel="stylesheet" id="mapStyle" href="/features/lifetime/health/leaflet/leaflet.css?v=20261216-life200" media="not all">
-<link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261216-life200" media="not all">
+<link rel="stylesheet" id="faceStyle" href="/features/lifetime/health/clock.css?v=20261220-ux2" media="not all">
 </head>
 <body>
 <main id="classicClock">
@@ -48,6 +51,8 @@
         <div class="field"><label for="birth">생년월일</label><input type="date" id="birth" required></div>
         <div class="field"><label for="birth-time">태어난 시각 (선택)</label><input type="time" id="birth-time" step="60" aria-describedby="birth-time-note"><small id="birth-time-note">모르면 00시로 계산해요.</small></div>
       </div>
+      <label id="birth-account-consent" class="optional-note" hidden><input type="checkbox" id="birth-account-save"> 이 생일을 계정에 저장해 다른 기기에서도 이어 쓰기</label>
+      <small class="optional-note">생일은 비공개예요.</small>
       <button type="submit" class="apply">생일 저장</button>
     </form>
   </details>
@@ -74,7 +79,7 @@
   </section>
   <button class="open-conditions" id="open-conditions" type="button" aria-haspopup="dialog" aria-controls="condition-dialog">생활·건강 정보 입력</button>
   <p id="save-feedback" class="save-feedback" role="status"></p>
-  <div id="birth-edit-position"></div>
+  <div id="birth-edit-position"><small id="birth-account-status" class="optional-note" role="status"></small></div>
   <dialog id="condition-dialog" aria-labelledby="dialog-title">
     <form id="condition-form">
       <header class="form-head"><h2 id="dialog-title" tabindex="-1">생활·건강 정보 입력</h2><button id="cancel-x" type="button" aria-label="닫기">×</button></header>

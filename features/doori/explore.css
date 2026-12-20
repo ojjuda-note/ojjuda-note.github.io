@@ -123,3 +123,5 @@ html:has(.outing-gallery[open]){overflow:hidden}
 
 html.agit-map-panel main>header.ojjuda-service-header{display:none!important}
 .agit-map-panel main{padding-top:0;padding-bottom:12px}
+
+#outing-load:not([hidden]){margin:9px 3px 0;font-size:14px;font-weight:650;color:var(--accent-ink)}

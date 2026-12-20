@@ -335,7 +335,7 @@
   }
   async function load(){
     if(loading)return;
-    loading=true;$('refresh').disabled=true;
+    loading=true;$('refresh').disabled=true;$('outing-load').hidden=false;
     try{
       const read=async path=>{
         const reply=await fetch(path,{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(15000)});
@@ -361,7 +361,7 @@
       const result=await discovery.load(window.OjjudaOutingSources,window.OjjudaOutingVenue,read,result=>publish(result,true));
       publish(result);
     }catch{$('count').textContent='다시 불러와 주세요.';}
-    finally{loading=false;$('refresh').disabled=false;}
+    finally{loading=false;$('refresh').disabled=false;$('outing-load').hidden=true;}
   }
   $('locate').onclick=locate;
   geo?.subscribe(()=>{if(me){clearLocation();render();}});

@@ -197,7 +197,7 @@ export function mountForecast(button,loc,signal){
    delete button.dataset.state;
    return;
   }
-  const label=!loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근'+(loc.approx?' (IP 추정)':''):'';
+  const label=!loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근':'';
   if(!point){
    button.dataset.state='error';
    button.textContent='가까운 예보 지점이 없어요 · 지역 선택 ›';
@@ -246,7 +246,7 @@ export function showWeather(dialog,content,loc,followMap=false){
   ' · 일부 수치는 반올림했어요. 관측 조건은 오쭈다 기준이에요.');
  result.setAttribute('role','region');result.setAttribute('aria-label','예보');
  content.replaceChildren(label,el('p',(!near&&!manual?'가까운 지역이 없어 서울을 표시해요. ':'')+
-  (loc.approx&&!manual?'IP로 확인한 대략 위치 기준이에요. 위치 권한을 허용하면 더 정확한 위치로 바뀌어요. ':'')+
+  (loc.approx&&!manual?'주변 지역 기준이에요. GPS를 켜면 내 위치 기준으로 바뀌어요. ':'')+
   '국내 주요 지역의 예보예요. 지역을 바꿔도 별지도 위치는 그대로예요.','night-note'),result,source);
  let request;
  async function update(point){

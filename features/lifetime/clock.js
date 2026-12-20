@@ -345,14 +345,38 @@ function startup() {
   return blank;
 }
 buildEditor();
-let applied=startup();
+let applied=startup(), accountBirth=null, savedLocalBirth=null;
+function birthFields(settings){return {birth:settings.birth,birthTime:settings.birthTime,referenceDay:settings.referenceDay};}
+function withAccountBirth(settings){
+  if(!accountBirth)return settings;
+  savedLocalBirth=birthFields(settings);
+  return {...settings,birth:accountBirth.date,birthTime:accountBirth.time,referenceDay:accountBirth.referenceDay};
+}
+function setAccountBirth(date,owner){
+  if(accountBirth){
+    applied={...applied,...savedLocalBirth};
+    accountBirth=null;savedLocalBirth=null;
+  }
+  if(date && birthParts(date,Date.now())){
+    const key=storageKey+":member-time:"+owner;
+    let time=applied.birth===date?applied.birthTime||"":"";
+    let referenceDay=applied.birth===date?applied.referenceDay:isoDate(Date.now());
+    try{const stored=JSON.parse(localStorage.getItem(key)||"null");if(stored && birthMoment(date,stored.time,Date.now()))time=stored.time;if(stored && birthParts(stored.referenceDay,Date.now()) && stored.referenceDay>=date)referenceDay=stored.referenceDay;}catch{}
+    accountBirth={date,time,key,referenceDay};
+    applied=withAccountBirth(applied);
+  }
+  birthInput.readOnly=!!accountBirth;
+  showBirthSettings();
+  calculate();
+}
 function showBirthSettings() {
   const settings=byId("birth-settings");
   if(applied.birth){
     byId("birth-edit-position").append(settings);
     settings.open=false;
-    settings.querySelector("summary").textContent="생일 변경";
+    settings.querySelector("summary").textContent=accountBirth?"계정 생일":"생일 변경";
   }
+  else{settings.open=true;settings.querySelector("summary").textContent="생일 입력";}
   birthInput.max=isoDate(Date.now());
   birthInput.value=applied.birth;
   birthTimeInput.value=applied.birthTime||"";
@@ -401,7 +425,7 @@ let feedbackTimer, localChanges=false;
 function latestSettings() {
   if(localChanges)return applied;
   try {
-    if(localStorage.getItem(storageKey)!==null)return startup();
+    if(localStorage.getItem(storageKey)!==null)return withAccountBirth(startup());
   } catch {}
   return applied;
 }
@@ -409,7 +433,13 @@ function saveSettings(message) {
   clearTimeout(feedbackTimer);
   try {
     // Do not persist web-only fields, even as empty strings, in the activity profile.
-    const serialized=JSON.stringify(applied,activityClock?(k,v)=>inactiveFields.includes(k)?undefined:v:null);
+    if(accountBirth){
+      accountBirth.referenceDay=applied.referenceDay;
+      accountBirth.time=applied.birthTime||"";
+      localStorage.setItem(accountBirth.key,JSON.stringify({time:accountBirth.time,referenceDay:accountBirth.referenceDay}));
+    }
+    const local=accountBirth?{...applied,...savedLocalBirth}:applied;
+    const serialized=JSON.stringify(local,activityClock?(k,v)=>inactiveFields.includes(k)?undefined:v:null);
     localStorage.setItem(storageKey,serialized);
     localChanges=false;
     put("save-feedback",message);
@@ -422,6 +452,7 @@ function saveSettings(message) {
 }
 function saveBirth(event) {
   event.preventDefault();
+  if(accountBirth)birthInput.value=accountBirth.date;
   const now=Date.now(),birth=birthParts(birthInput.value,now);
   if(!birth){
     birthInput.setCustomValidity("오늘까지의 생년월일을 입력해 주세요.");birthInput.reportValidity();return;
@@ -436,6 +467,7 @@ function saveBirth(event) {
   applied={...applied,birth:birthInput.value,birthTime:birthTimeInput.value,referenceDay};
   showBirthSettings();
   saveSettings("생일을 저장했어요.");
+  if(!accountBirth)window.dispatchEvent(new CustomEvent("lifetime:birth-saved",{detail:applied.birth}));
   (wasFirst?byId("open-conditions"):byId("birth-settings").querySelector("summary")).focus();
 }
 function applyEditor(event) {
@@ -528,7 +560,11 @@ function resetClock(remove=true){
   localChanges=false;
   if(dialog.open)dialog.close();
   form.reset();
-  applied=startup();
+  if(accountBirth){
+    accountBirth.time="";accountBirth.referenceDay=isoDate(Date.now());
+    if(remove){try{localStorage.removeItem(accountBirth.key);}catch{}}
+  }
+  applied=withAccountBirth(startup());
   showBirthSettings();
   if(!applied.birth){
     byId("birth-settings").open=true;
@@ -545,6 +581,7 @@ window.lifetimePanel={
     Object.values(applied.fields).some(Boolean)},
   get hasBirth(){return !!applied.birth},
   sync:tick,
+  setAccountBirth,
   reset:()=>resetClock(true),
   openBirth(){
     const section=byId("birth-settings");
