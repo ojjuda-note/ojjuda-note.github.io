@@ -3662,6 +3662,16 @@
             "사진 원본·썸네일 URL HTTP 200 및 육안 확인"
           ],
           "evidenceCache": "research-dec20-c-cache/kto-57-detail.json; kto-57-images.json"
+        },
+        {
+          "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e",
+          "authority": "한국관광공사 한빛탑 시설 원문 API TOUR_CONTENT_BODY_DETAIL",
+          "facts": [
+            "한빛탑 시설 좌표 36.3766, 127.3882",
+            "공식 대회 장소는 한빛탑 앞 물빛광장",
+            "공원 전체 대표 좌표 대신 한빛탑 대표 좌표로 정정, geoApprox=true 유지"
+          ],
+          "checkedAt": "2026-12-20"
         }
       ],
       "reason": "공식포스터로일자·출발시각·종료된접수기간까지확인. category sport/section sports/sportType running. 공식대회홈페이지403은우회하지않고KTO공식자료사용.",
@@ -4833,15 +4843,15 @@
       ]
     },
     {
-      "lat": 36.37594806839107,
-      "lng": 127.38025324592535,
+      "lat": 36.3766,
+      "lng": 127.3882,
       "geoApprox": true,
-      "sourceName": "한국관광공사 대한민국 구석구석",
-      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b2b8cedb-5a9c-494b-9d9e-acbbe731bc04",
-      "contentId": "125994",
-      "cotId": "b2b8cedb-5a9c-494b-9d9e-acbbe731bc04",
+      "sourceName": "한국관광공사 대한민국 구석구석 — 한빛탑",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e",
+      "contentId": "2779504",
+      "cotId": "c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e",
       "checkedAt": "2026-12-20",
-      "basis": "행사 개최 시설의 대표 좌표입니다. 시설 안의 개별 무대·출발선 위치까지 특정한 좌표는 아닙니다.",
+      "basis": "공식 대회 포스터가 지정한 물빛광장에 맞춰 한빛탑 시설 대표 좌표를 사용. 공원 전체 대표 좌표는 서쪽에 있어 대체했으며 정확한 출발선 좌표를 뜻하지 않음.",
       "apiUrl": "https://korean.visitkorea.or.kr/call",
       "apiCommand": "TOUR_CONTENT_BODY_DETAIL",
       "eventIds": [
@@ -6021,5 +6031,22 @@
       "wroteExclusions": true
     },
     "releaseGate": "자동 PR Guide publication checks 성공 후 병합, Pages 배포와 운영화면 확인"
-  }
+  },
+  "locationCorrections": [
+    {
+      "id": "daejeon-seonyang-bare-body-marathon-2027",
+      "checkedAt": "2026-12-20",
+      "previous": {
+        "lat": 36.37594806839107,
+        "lng": 127.38025324592535
+      },
+      "corrected": {
+        "lat": 36.3766,
+        "lng": 127.3882,
+        "geoApprox": true
+      },
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e",
+      "reason": "PR #2137 운영 지도 확인에서 공원 전체 대표 핀이 물빛광장보다 서쪽에 표시됨을 발견. 실제 행사장의 한빛탑 시설 좌표로 보정."
+    }
+  ]
 }

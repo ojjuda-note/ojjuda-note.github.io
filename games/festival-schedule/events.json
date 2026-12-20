@@ -32009,8 +32009,8 @@
       "city": "유성구",
       "venue": "엑스포과학공원 물빛광장(한빛탑 앞)",
       "address": "대전광역시 유성구 대덕대로 480 (도룡동)",
-      "lat": 36.37594806839107,
-      "lng": 127.38025324592535,
+      "lat": 36.3766,
+      "lng": 127.3882,
       "geoApprox": true,
       "summary": "새해 첫날 함께 달리며 공연과 체험을 즐기는 선양 맨몸마라톤입니다.",
       "scheduleNote": "1/1 10:00~15:00, 출발 11:11:11.",
@@ -32023,7 +32023,8 @@
       "sportType": "running",
       "verificationSources": [
         "https://tong.visitkorea.or.kr/cms/resource/49/4169049_image2_1.jpg",
-        "https://www.djmmrun.co.kr/"
+        "https://www.djmmrun.co.kr/",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c1e3c24f-69c8-4d46-9b86-20b2bb8fd58e"
       ],
       "id": "daejeon-seonyang-bare-body-marathon-2027"
     },
