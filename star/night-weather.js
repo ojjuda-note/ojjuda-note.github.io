@@ -237,18 +237,32 @@ export function mountForecast(button,loc,signal){
 
 export function showWeather(dialog,content,loc,followMap=false){
  if(followMap)manual=undefined;
- const near=nearest(loc),city=manual||near||cities[0];
+ const note=el('p',undefined,'night-note'),follow=el('button',undefined,'night-follow');
+ follow.type='button';
+ note.setAttribute('role','status');
  const select=el('select'),label=el('label','예보 지역'),result=el('div'),source=el('p',undefined,'night-note');
  for(const [code,name] of cities)select.add(new Option(name,code));
- select.value=city[0];label.append(select);
+ label.append(select);
  source.append(sourceLink('MET Norway','https://api.met.no/weatherapi/locationforecast/2.0/documentation'),
   ' · ',sourceLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),
   ' · 일부 수치는 반올림했어요. 관측 조건은 오쭈다 기준이에요.');
  result.setAttribute('role','region');result.setAttribute('aria-label','예보');
- content.replaceChildren(label,el('p',(!near&&!manual?'가까운 지역이 없어 서울을 표시해요. ':'')+
-  (loc.approx&&!manual?'주변 지역 기준이에요. GPS를 켜면 내 위치 기준으로 바뀌어요. ':'')+
-  '국내 주요 지역의 예보예요. 지역을 바꿔도 별지도 위치는 그대로예요.','night-note'),result,source);
- let request;
+ content.replaceChildren(label,note,follow,result,source);
+ let request,displayed;
+ function sync(){
+  if(!dialog.open)return;
+  const near=nearest(loc),city=manual||near||cities[0];
+  select.value=city[0];
+  follow.hidden=!manual;
+  note.hidden=!!manual;
+  if(manual)follow.textContent=near?'별지도 지역으로 돌아가기 · '+near[1]:'기본 예보로 돌아가기 · 서울';
+  else note.textContent=!near?'가까운 예보 지점이 없어 서울을 표시해요.':
+   loc.live?'내 위치에서 가장 가까운 예보 지점이에요.':
+   loc.approx?'대략적인 위치를 기준으로 한 예보예요.':'위치를 사용하면 가까운 지역의 예보가 보여요.';
+  if(displayed===city)return;
+  displayed=city;
+  update(city);
+ }
  async function update(point){
   request?.abort();
   request=new AbortController();
@@ -258,7 +272,7 @@ export function showWeather(dialog,content,loc,followMap=false){
    const data=await forecast(point);
    if(!signal.aborted&&dialog.open)draw(result,point,data);
   }catch{
-   if(!dialog.open||request.signal!==signal)return;
+   if(signal.aborted||!dialog.open||request.signal!==signal)return;
    cache.delete(point[0]);
    const retry=el('button','다시 시도','night-retry');
    retry.onclick=()=>update(point);
@@ -267,8 +281,17 @@ export function showWeather(dialog,content,loc,followMap=false){
  }
  select.onchange=()=>{
   manual=cities.find(c=>c[0]===select.value);
-  update(manual);
+  sync();
  };
- dialog.addEventListener('close',()=>request?.abort(),{once:true});
- update(city);
+ follow.onclick=()=>{
+  manual=undefined;
+  sync();
+  select.focus({preventScroll:true});
+ };
+ dialog.addEventListener('skyplacechange',sync);
+ dialog.addEventListener('close',()=>{
+  dialog.removeEventListener('skyplacechange',sync);
+  request?.abort();
+ },{once:true});
+ sync();
 }

@@ -22,6 +22,8 @@
 #nightWeather label {display:flex;align-items:center;justify-content:space-between;color:#c7ddff;font-weight:600}
 #nightWeather select,.night-retry {background:#213857;border:1px solid #54739f;color:#e1f0ff;font:inherit;border-radius:10px;min-height:44px;padding:6px 10px}
 #nightWeather select {min-width:42%}
+#nightWeather .night-follow {width:100%;min-height:44px;margin-top:8px;padding:6px 8px;color:#a4e8ff;background:#162f46;border:1px solid #416983;border-radius:10px;font:inherit;font-weight:600}
+#nightWeather .night-follow:focus-visible {outline:2px solid #a4e8ff;outline-offset:2px}
 #nightWeather p,.journal-grid p {line-height:1.6;margin:8px 0}
 #nightWeather .night-note,.journal-grid .night-note {font-size:13px;color:#b6c9e1}
 #nightWeather a,.journal-grid .original {color:#9edffc;text-underline-offset:3px}
