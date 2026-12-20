@@ -1,0 +1,71 @@
+name: Temporary evening feedback transfer
+on:
+  push:
+    branches: [automation/evening-feedback-20261220-transfer]
+    paths:
+      - '.github/workflows/temporary-evening-feedback-transfer.yml'
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/temporary-evening-feedback-transfer.yml
+            /.github/temporary-evening-feedback.patch
+            /.github/temporary-evening-feedback.json
+            /assets/guide/focus-tester-qr.svg
+            /features/home/agit-hub.js
+            /features/home/tester-popup.js
+            /features/lifetime/health/app.mjs
+            /features/lifetime/health/dashboard-ui.mjs
+            /features/lifetime/health/web-journal.mjs
+            /features/pajang/index.html
+            /features/pajang/src/app/match.tsx
+            /features/pajang/src/app/station-app.tsx
+            /features/pajang/station.html
+            /guide.html
+            /lifetime-journal/index.html
+            /lifetime/index.html
+            /note/notifications.js
+            /note/preview.js
+            /park/index.html
+            /park/integration.js
+            /park/version.json
+            /shared/pwa/push-notifications.js
+            /star/app.js
+            /star/index.html
+            /star/navigation.js
+            /star/night-weather.js
+            /supabase/functions/pajang-assets/index.ts
+            /tests/agit-hub.test.cjs
+            /tests/pajang-match-percent-ui.test.cjs
+            /tests/park-settings-navigation.test.cjs
+            /tests/tester-popup.test.cjs
+            /version.json
+            /world.html
+      - name: Apply and verify exact local changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check --index .github/temporary-evening-feedback.patch
+          git apply --index .github/temporary-evening-feedback.patch
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          expected=json.loads(Path('.github/temporary-evening-feedback.json').read_text())
+          paths=subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines()
+          assert sorted(paths)==sorted(expected),paths
+          for path,sha in expected.items():
+              actual=subprocess.check_output(['git','hash-object',path],text=True).strip()
+              assert actual==sha,(path,actual,sha)
+          print('Verified',len(paths),'changed blobs')
+          PY
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m 'Apply verified evening feedback patch'
+          git push origin HEAD:automation/evening-feedback-20261220-transfer
