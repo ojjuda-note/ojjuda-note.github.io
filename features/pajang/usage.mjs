@@ -1,5 +1,5 @@
 import '../../shared/analytics/site-usage.js?v=20261210-cleanup1';
-import {client} from './member.mjs?v=20261214-access1';
+import {client} from './member.mjs?v=20261220-signup2';
 
 export function installPajangUsage() {
   let pending=null,db=null,host=null,frame=null,observer=null;

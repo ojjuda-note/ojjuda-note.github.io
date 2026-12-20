@@ -557,15 +557,15 @@ async function showMemberInfo(afterSave = null) {
     await loadMyGender(userId);
     if (run !== managementRun || session?.user?.id !== userId) return;
     managementBody.replaceChildren();
-    if (myIdentity) {
+    if (myIdentity?.gender && !afterSave) {
       const info = node('dl', 'member-identity-summary');
-      for (const [label, value] of [['생년월일', myIdentity.birth_date], ['현재 나이', `만 ${myIdentity.age}세`], ['가입 당시 나이', `만 ${myIdentity.age_at_signup}세`], ['성별', myIdentity.gender === 'male' ? '남성' : '여성']]) info.append(node('dt', '', label), node('dd', '', value));
+      for (const [label, value] of [['생년월일', myIdentity.birth_date || '미등록'], ['현재 나이', myIdentity.age == null ? '미등록' : `만 ${myIdentity.age}세`], ['가입 당시 나이', myIdentity.age_at_signup == null ? '미등록' : `만 ${myIdentity.age_at_signup}세`], ['성별', myIdentity.gender === 'male' ? '남성' : '여성']]) info.append(node('dt', '', label), node('dd', '', value));
       managementBody.append(info, node('p', 'management-help', '생년월일·나이·전화번호는 다른 회원에게 공개되지 않아요. 생년월일·성별은 직접 수정할 수 없으며, 잘못 입력한 정보는 고객지원으로 정정을 요청해 주세요.'));
       const form = node('form', 'member-identity-fields');
       const label = node('label', '', '전화번호'); label.htmlFor = 'member-phone-edit';
       const phone = node('input'); phone.id = 'member-phone-edit'; phone.type = 'tel'; phone.inputMode = 'tel';
       phone.autocomplete = 'tel'; phone.maxLength = 20; phone.required = true;
-      phone.placeholder = '010-0000-0000'; phone.value = myIdentity.phone_number;
+      phone.placeholder = '010-0000-0000'; phone.value = myIdentity.phone_number || '';
       form.append(label, phone, node('p', 'identity-hint', '전화번호는 수정할 수 있어요.'));
       managementBody.append(form);
       const save = managementButton('전화번호 저장', () => form.requestSubmit(), true);
@@ -592,25 +592,25 @@ async function showMemberInfo(afterSave = null) {
       });
       return;
     }
-    managementBody.append(node('p', 'management-help', '카드에 표시할 성별을 위해 기존 회원은 생년월일·성별·전화번호를 한 번 등록해 주세요. 저장 후 생년월일과 성별은 직접 바꿀 수 없어요.'));
+    managementBody.append(node('p', 'management-help', '카드에 표시할 성별을 등록해 주세요.'));
     const form = node('form');
-    form.innerHTML = window.OjjudaIdentity.fields('member');
-    form.querySelector('[data-identity-prefix]').dataset.existingMember = 'true';
+    const label = node('label', '', '성별'), gender = node('select');
+    gender.id = 'member-gender'; gender.required = true; label.htmlFor = gender.id;
+    for (const [value, text] of [['','선택'],['male','남성'],['female','여성']]) { const option = node('option','',text); option.value=value; gender.append(option); }
+    form.append(label,gender);
     const consentLabel = node('label', 'identity-consent');
     const consent = node('input'); consent.type = 'checkbox'; consent.required = true;
-    consentLabel.append(consent, node('span', '', '입력한 정보가 정확하며 생년월일·성별·전화번호의 비공개 저장과 회원정보 관리 목적의 이용에 동의해요.'));
+    consentLabel.append(consent, node('span', '', '입력 정보의 비공개 저장에 동의해요.'));
     const policy = node('a', '', '개인정보처리방침 보기'); policy.href = '/privacy.html'; policy.target = '_blank'; policy.rel = 'noopener';
     form.append(consentLabel, policy); managementBody.append(form);
     const save = managementButton('회원정보 저장', () => form.requestSubmit(), true);
     managementFooter.append(save);
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (managementBusy || !consent.checked) return;
-      let identity;
-      try { identity = window.OjjudaIdentity.read(form, 'member', false); }
-      catch (error) { managementMessage.textContent = error.message; return; }
+      if (!['male','female'].includes(gender.value)) { managementMessage.textContent = '성별을 선택해 주세요.'; return; }
       managementBusy = true; save.disabled = true; managementClose.disabled = true;
       try {
-        const { error } = await client.rpc('complete_my_member_identity', { p_birth_six: identity.birthSix, p_gender_code: identity.genderCode, p_phone: identity.phone, p_consent: true });
+        const { error } = await client.rpc('complete_my_member_identity', { p_birth_six: null, p_gender_code: gender.value, p_phone: null, p_consent: true });
         if (error) throw error;
         if (run !== managementRun || session?.user?.id !== userId) return;
         myIdentityReady = false; await loadMyGender(userId);
@@ -3538,7 +3538,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
       catch { message('회원정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
     }
     if (run !== composerRun || epoch !== identityEpoch || session?.user?.id !== userId) return;
-    if (!myIdentity) { showMemberInfo(() => openComposer(mode, card, replyTarget, pending)); return; }
+    if (!myIdentity?.gender) { showMemberInfo(() => openComposer(mode, card, replyTarget, pending)); return; }
   }
   if (card?.kind === 'event' && card.is_mine) {
     try {

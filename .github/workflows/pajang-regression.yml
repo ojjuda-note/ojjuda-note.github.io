@@ -16,6 +16,9 @@ on:
       - 'index.html'
       - 'supabase/functions/pajang-*/**'
       - 'supabase/migrations/*pajang*.sql'
+      - 'supabase/migrations/*optional_signup_identity.sql'
+      - 'tests/park-guardian-consent-db.test.cjs'
+      - 'tests/account-recovery-*.test.cjs'
       - 'tests/pajang-*'
       - 'tests/fixtures/pajang-*'
       - 'tests/portal-auth-entry.test.cjs'
@@ -39,6 +42,9 @@ on:
       - 'index.html'
       - 'supabase/functions/pajang-*/**'
       - 'supabase/migrations/*pajang*.sql'
+      - 'supabase/migrations/*optional_signup_identity.sql'
+      - 'tests/park-guardian-consent-db.test.cjs'
+      - 'tests/account-recovery-*.test.cjs'
       - 'tests/pajang-*'
       - 'tests/fixtures/pajang-*'
       - 'tests/portal-auth-entry.test.cjs'
@@ -103,6 +109,9 @@ jobs:
             tests/pajang-input-focus-cascade.test.cjs \
             tests/pajang-feed-races-ui.test.cjs \
             tests/pajang-feed-polling-ui.test.cjs
+      - name: Check optional account identity, guardian gates and recovery
+        run: |
+          node --test --test-concurrency=1 tests/park-guardian-consent-db.test.cjs tests/pajang-adult-entry.test.cjs tests/pajang-signup-age-compat.test.cjs tests/account-recovery-db.test.cjs tests/account-recovery-edge.test.cjs tests/account-recovery-forgot-error.test.cjs
       - name: Check consent, public score presentation and answer windows
         run: |
           node --test --test-concurrency=2 \

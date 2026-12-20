@@ -3,7 +3,7 @@
  'use strict';
  const scripts=[
  "/admin/visitors.js?v=20261211-visitor-graphs1","/admin/trash.js?v=20261021-trash1",
-  "/admin/friend-messages.js?v=20261116-message-page1","/admin/member-identity.js?v=20260929-phone-unique",
+  "/admin/friend-messages.js?v=20261116-message-page1","/admin/member-identity.js?v=20261220-signup2",
   "/admin/pajang-moderation.js?v=20261201-admin-integration1",
   "/admin/connections.js?v=20261022-entry1","/admin/accounts.js?v=20261205-agit-guardian1",
   "/admin/activity.js?v=20261201-question-delete1","/admin/photo-stages.js?v=20261006-photo1",
