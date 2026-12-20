@@ -353,8 +353,17 @@
       }
       c.restore();
       if(!st.complete){
-        for(const h of st.level.holes)if(visibleHole(h)&&canAccessHole(st.level,h)) {
+        let nearest=null,hasHead=false;
+        for(const h of st.level.holes)if((visibleHole(h)||(!holding&&!st.pending&&h.screw!==null))&&canAccessHole(st.level,h)) {
           const q=screenPoint(h),scale=h.owner===null?h.storageScale||1:size*st.view.zoom;
+          if(st.view.zoom>1&&!holding&&!st.pending&&h.owner!==null&&h.screw!==null){
+            if(inBoard(q.x,q.y))hasHead=true;
+            else{
+              const dx=q.x-180,dy=q.y-316,dist=Math.hypot(dx,dy);
+              if(!nearest||dist<nearest.dist)nearest={dx,dy,dist};
+            }
+          }
+          if(h.owner!==null&&!inBoard(q.x,q.y))continue;
           c.save();if(h.owner!==null){round(c,BOARD.x,BOARD.y,BOARD.w,BOARD.h,30);c.clip();}
           if(h.owner===null)drawHole(c,q,scale);
           if(h.owner===null&&h.screw!==null&&h.screw!==st.pending?.screw)drawScrew(c,q.x,q.y,SCREW_COLOR,0,scale);
@@ -364,6 +373,15 @@
             if(target){c.fillStyle='#7BAF8C28';c.fill();}
           }
           c.restore();
+        }
+        if(nearest&&!hasHead){
+          // Only point toward exposed screw heads, never through a plate.
+          const {dx,dy}=nearest;
+          const k=Math.min((BOARD.w/2-30)/Math.abs(dx),(BOARD.h/2-30)/Math.abs(dy));
+          c.save();c.translate(180+dx*k,316+dy*k);c.rotate(Math.atan2(dy,dx));
+          c.beginPath();c.arc(0,0,14,0,Math.PI*2);c.fillStyle='#192b40';c.fill();
+          c.beginPath();c.moveTo(-7,0);c.lineTo(6,0);c.moveTo(0,-6);c.lineTo(6,0);c.lineTo(0,6);
+          c.lineWidth=3;c.lineCap='round';c.strokeStyle='#ffdc81';c.stroke();c.restore();
         }
       }
       if(st.pending){
@@ -426,6 +444,7 @@
       },
       onWheel(deltaY,x,y){if(st.destroyed||st.albumOpen||st.complete||!inBoard(x,y))return false;zoomTo(st.view.zoom*Math.exp(-clamp(deltaY,-180,180)*.003),x,y);return true;},
       onDown(x,y,id=0){
+        if(st.pointers.size>=2||st.pointers.has(id))return;
         st.pointers.set(id,{x,y});
         if(st.pointers.size===2){
           const [a,b]=[...st.pointers.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
@@ -446,11 +465,11 @@
           zoomTo(st.pinch.zoom*distance/st.pinch.distance,(a.x+b.x)/2,(a.y+b.y)/2,st.pinch.anchor);
           return;
         }
-        const down=st.down;if(down?.id!==id||Math.hypot(x-down.x,y-down.y)<=10)return;down.moved=true;
+        const down=st.down;if(down?.id!==id||(!down.moved&&Math.hypot(x-down.x,y-down.y)<=10))return;down.moved=true;
         if(down.pan&&!st.albumOpen&&!st.complete){const {zoom}=down.view;st.view.x=clamp(down.view.x-(x-down.x)/zoom,BOARD.x+BOARD.w/(2*zoom),BOARD.x+BOARD.w-BOARD.w/(2*zoom));st.view.y=clamp(down.view.y-(y-down.y)/zoom,BOARD.y+BOARD.h/(2*zoom),BOARD.y+BOARD.h-BOARD.h/(2*zoom));}
       },
-      onUp(x,y,id=0){st.pointers.delete(id);const down=st.down;st.down=null;if(st.pointers.size<2)st.pinch=null;if(down&&down.id===id&&!down.moved&&!st.gestureBlocked&&!st.pointers.size&&Math.hypot(x-down.x,y-down.y)<=10)tap(x,y);if(!st.pointers.size)st.gestureBlocked=false;},
-      onCancel(id=0){st.pointers.delete(id);st.down=null;if(st.pointers.size<2)st.pinch=null;if(!st.pointers.size)st.gestureBlocked=false;},
+      onUp(x,y,id=0){if(!st.pointers.delete(id))return;const down=st.down;st.down=null;if(st.pointers.size<2)st.pinch=null;if(down&&down.id===id&&!down.moved&&!st.gestureBlocked&&!st.pointers.size&&Math.hypot(x-down.x,y-down.y)<=10)tap(x,y);if(!st.pointers.size)st.gestureBlocked=false;},
+      onCancel(id=0){if(!st.pointers.delete(id))return;st.down=null;if(st.pointers.size<2)st.pinch=null;if(!st.pointers.size)st.gestureBlocked=false;},
       onKey(key){
         if(st.destroyed||st.ended)return false;
         if(st.shopBusy==='buying')return true;

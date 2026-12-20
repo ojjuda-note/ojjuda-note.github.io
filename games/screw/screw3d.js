@@ -1545,13 +1545,18 @@ function screw3d(api,startStage) {
     destroy() { finishAttempt(); destroyed = true; depthRenderer.destroy();if(warmWorker)warmWorker.terminate();warmWorker=null;warmLevel=null;
       st.drag = null; st.ptrs.clear(); st.pinch = null; st.lens = null; },
     onDown(x, y, id = 0, pointerType = 'mouse') {
+      if(st.ptrs.size>=2||st.ptrs.has(id))return;
       st.ptrs.set(id, { x, y });
       if (st.ptrs.size >= 2) { const [a, b] = [...st.ptrs.values()]; st.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, zm0: st.zm, m0: [(a.x + b.x) / 2, (a.y + b.y) / 2], pan0: st.pan.slice() }; st.drag = null; st.lensHold = false; st.lens = null; return; }   // 두 손가락: 벌려서 확대, 끌어서 이동
       st.drag = { id, x, y, x0: x, y0: y, moved: false, t0: st.t, touch: pointerType === 'touch' }; if (st.lens && !st.lens.hold) st.lens = { x, y, hold: false, t: st.t };
     },
     onMove(x, y, id = 0) {
       if (st.ptrs.has(id)) st.ptrs.set(id, { x, y });
-      if (st.pinch) { if (st.ptrs.size >= 2) { const [a, b] = [...st.ptrs.values()], d2 = Math.hypot(a.x - b.x, a.y - b.y), m = [(a.x + b.x) / 2, (a.y + b.y) / 2]; st.zm = Math.max(0.6, Math.min(9, st.pinch.zm0 * d2 / st.pinch.d0)); st.pan = [st.pinch.pan0[0] + m[0] - st.pinch.m0[0], st.pinch.pan0[1] + m[1] - st.pinch.m0[1]]; st.touched = true; } return; }
+      if (st.pinch) { if (st.ptrs.size >= 2) { const [a, b] = [...st.ptrs.values()], d2 = Math.hypot(a.x - b.x, a.y - b.y), m = [(a.x + b.x) / 2, (a.y + b.y) / 2]; st.zm = Math.max(0.6, Math.min(9, st.pinch.zm0 * d2 / st.pinch.d0)); 
+        // The projected point between the fingers stays under their moving midpoint.
+        const ratio=st.zm/st.pinch.zm0;
+        st.pan=[CX,CY].map((center,i)=>m[i]-center-(st.pinch.m0[i]-center-st.pinch.pan0[i])*ratio);
+        st.touched = true; } return; }
       const d = st.drag;
       if (d && d.id !== id) return; // another pointer cannot rotate this camera
       if (!d) { if (y > 196) st.lens = { x, y, hold: false, t: st.t }; else st.lens = null; return; }   // 마우스를 올리면 투시 돋보기
@@ -1576,6 +1581,7 @@ function screw3d(api,startStage) {
       }
     },
     onCancel(id = 0) {
+      if(!st.ptrs.has(id))return;
       // A cancelled touch must never count as a tap or trigger a ZU purchase.
       // Clear the entire gesture so the remaining pointer cannot accidentally tap.
       st.ptrs.clear(); st.pinch = null; st.drag = null;

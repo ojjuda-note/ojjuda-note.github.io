@@ -375,9 +375,9 @@ addEventListener('resize',resize);resize();
 // ---------- pointer ----------
 const P={x:0,y:0,has:false};
 const treeView={zoom:1,x:0,y:0};let treeControls=null;
-function setP(e){P.x=e.clientX;P.y=e.clientY;P.has=true;P.touch=e.pointerType!=='mouse'}
+function setP(e){if(e.isPrimary===false)return;P.x=e.clientX;P.y=e.clientY;P.has=true;P.touch=e.pointerType!=='mouse'}
 cv.addEventListener('pointermove',setP);
-cv.addEventListener('pointerdown',e=>{setP(e);ensureAudio();if(mode==='run')tapShadow(e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.button>0)return;setP(e);ensureAudio();if(mode==='run')tapShadow(e.clientX,e.clientY)});
 
 // ---------- UI ----------
 let mode='entry',R=null,st=stats();
@@ -646,7 +646,12 @@ $('#boostBtn').onclick=async()=>{
   }else toast(result.reason==='coins'?'ZU가 부족해요. 부스터는 3ZU예요.':result.reason==='sign_in'?'로그인하면 부스터를 사용할 수 있어요.':'지금은 부스터를 사용할 수 없어요.');
   refreshBooster();
 };
-const cursor=()=>P.has?{x:P.x,y:P.touch?P.y-60:P.y}:{x:W/2,y:H*.6};
+// Keep the star clear of the finger without losing the edges of the playfield.
+const cursor=()=>{
+  if(!P.has)return {x:W/2,y:H*.6};
+  const lift=P.touch?Math.min(60,Math.max(0,P.y*.5),Math.max(0,(H-P.y)*.65)):0;
+  return {x:Math.max(0,Math.min(W,P.x)),y:Math.max(0,Math.min(H,P.y-lift))};
+};
 const radPx=()=>Math.min(st.radius*U,Math.min(W,H)*.42);
 const topY=()=>90,botY=()=>H-30;
 function pickType(){return ENCOUNTERS.pick(S.stage,st.comet,ENCOUNTERS.canSpawnHeat(R));}
