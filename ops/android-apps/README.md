@@ -166,6 +166,21 @@ python3 scripts/inspect_original.py /path/to/original.aab --output baselines/agi
 
 아지트의 나들이 지도는 앱 안에서 열립니다. 내 위치를 선택하면 활성 지도에 한 번만 위치를 전달합니다. 위치를 다른 이용자에게 보내거나 백그라운드에서 추적하지 않습니다.
 
+## 수명시계 2.0.6 (만보기 연결 복구)
+
+- 앱 ID `kr.ojjuda.lifetime` 유지. 2.0.5(code 14) 다음 후보는 2.0.6(code 15)입니다. 실제 Play의 모든 트랙에서 사용된 코드와 대조 후 업로드하세요.
+- 이전과 동일한 `-PnewAppVersionCode=15 -PnewAppVersionName=2.0.6` 인자를 사용합니다. 수명시계에만 같은 기본값을 적용했고 별보기 기본 버전은 그대로입니다.
+- Chrome task ID 기반 Custom Tabs 세션으로 연결하고, 유효한 HTTPS 원점의 DAL 관계 성공을 받은 뒤 같은 원점을 source/target으로 요청합니다. 콜백이 누락되거나 메시지가 유실되면 30초 상한의 재시도를 계속합니다. 활동 종료/세션 교체 시 기존 읽기 응답을 폐기합니다.
+- 로그는 `adb logcat -s LifetimeChannel`로 확인합니다. 연결/검증/요청/READY/hello의 결과만 기록하며 티켓, 걸음 수, 위치, 달력 원문은 기록하지 않습니다. 오래된 Chrome에서 ID 세션을 지원하지 않으면 최초 연결은 기존 방식으로 시도하나, 그 세션이 끊기면 앱을 닫고 다시 열어야 합니다. Chrome을 사용할 수 없는 표준 브라우저 대체 경로에는 네이티브 티켓을 붙이지 않습니다.
+
+```sh
+# 검수 후 SDK 36 및 build-tools 36.0.0 환경에서 수명시계만 빌드
+./gradlew :app:lintLifetimeRelease :app:bundleLifetimeRelease :app:assembleLifetimeRelease \
+  -Pandroid.builder.sdkDownload=false -PnewAppVersionCode=15 -PnewAppVersionName=2.0.6
+```
+
+AAB/APK는 서명 전 산출물입니다. 검수·승인 뒤 기존 업로드 키로만 서명하고, Play 서명과 다른 업로드 키 APK는 기존 Play 앱 위에 바로 설치할 수 없을 수 있습니다. 데이터 삭제나 Play 업로드는 자동 수행하지 않습니다.
+
 ## 검증 범위
 
 핵심 JVM 테스트는 12개월 전환·설과 추석·연말연시·한국 시간 자정·잘못된 데이터·중복 행사 ID와 API 33 원자 전환·구버전 enable-first·전환 실패 때 기존 진입점 보존을 검사합니다. `scripts/CalendarParity.java`는 공통 JS 선택기와 날짜별 결과를 대조할 때 사용합니다.

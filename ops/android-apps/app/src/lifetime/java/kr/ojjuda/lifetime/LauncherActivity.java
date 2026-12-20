@@ -1,6 +1,8 @@
 package kr.ojjuda.lifetime;
 
 import android.content.ComponentName;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
@@ -10,9 +12,11 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
 import androidx.browser.customtabs.*;
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
-import com.google.androidbrowserhelper.trusted.TwaProviderPicker;
+import com.google.androidbrowserhelper.trusted.SessionStore;
 import kr.ojjuda.lifetime.recording.ActivitySnapshot;
 import kr.ojjuda.lifetime.recording.Steps;
 import java.util.UUID;
@@ -24,15 +28,26 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * No permission requests, recording commands, or writes are exposed through the message port. */
 public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActivity {
     private static final Uri ORIGIN=Uri.parse("https://ojjuda.kr");
-    private static final String CHROME="com.android.chrome";
+    private static final String CHROME="com.android.chrome", TAG="LifetimeChannel";
+    private static final int INITIAL_TIMEOUT_MS=18000, BIND_TIMEOUT_MS=7000;
+    private static final String STATE_TICKET="lifetime.device.ticket";
     private static final ExecutorService IO=Executors.newSingleThreadExecutor();
-    private final String ticket=UUID.randomUUID().toString();
+    private String ticket=UUID.randomUUID().toString();
     private final AtomicBoolean reading=new AtomicBoolean();
     private final Handler main=new Handler(Looper.getMainLooper());
+    private CustomTabsClient browser;
     private CustomTabsSession session;
     private CustomTabsServiceConnection connection;
-    private boolean bound,fallback,launched,disposed;
-    private int page;
+    private boolean bound,fallback,launched,disposed,warmed;
+    private boolean stableSession,resumed,returning;
+    private int callbackGeneration,bindAttempts;
+    private long initialDeadline;
+    private Runnable bindTimer,rebindTimer;
+    private final Runnable finishReturn=()->{
+        // Launcher resumed *under* a closing TWA. A brief transition or split
+        // screen must not dispose the session that Chrome is still using.
+        if(resumed&&returning&&launched&&hasWindowFocus()&&!isInMultiWindowMode())finish();
+    };
     private static final int WALK_PERMISSION=417, WALK_NOTICE=418;
     private boolean setupPending;
 
@@ -41,11 +56,24 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
             && ("/lifetime/".equals(u.getPath())||"/lifetime".equals(u.getPath()))
             && u.getFragment()==null;
     }
-    @Override protected Uri getLaunchingUrl(){
-        Uri u=super.getLaunchingUrl();
-        return home(u)?u.buildUpon().fragment("lt-device-"+ticket).build():u;
+    @Override protected void onCreate(Bundle state){
+        if(state!=null){
+            String saved=state.getString(STATE_TICKET);
+            if(saved!=null && saved.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"))ticket=saved;
+        }
+        super.onCreate(state);
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        // The nonce is confined to this Activity instance/task state; never
+        // persist it to shared preferences or transmit it as an HTTP parameter.
+        state.putString(STATE_TICKET,ticket);
+        super.onSaveInstanceState(state);
+    }
+    private Uri channelUrl(){
+        return super.getLaunchingUrl().buildUpon().fragment("lt-device-"+ticket).build();
     }
     @Override protected void launchTwa(){
+        if(unavailable()||launched||connection!=null||rebindTimer!=null)return;
         if(home(super.getLaunchingUrl()) && !WalkAccess.asked(this)){
             if(setupPending)return;
             setupPending=true;
@@ -78,90 +106,264 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         if(request==WALK_PERMISSION && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)requestWalkPermissions();
         else if(request==WALK_PERMISSION||request==WALK_NOTICE)finishWalkSetup();
     }
-    private void launchWeb(){
+    private boolean unavailable(){return disposed||fallback||isFinishing();}
+    private boolean chromeAvailable(){
         try{
-            if(!home(super.getLaunchingUrl()) || !CHROME.equals(TwaProviderPicker.pickProvider(getPackageManager()).provider)){
-                standardLaunch();return;
+            Intent intent=new Intent("android.support.customtabs.action.CustomTabsService").setPackage(CHROME);
+            ResolveInfo info=getPackageManager().resolveService(intent,0);
+            return info!=null && info.serviceInfo!=null && info.serviceInfo.enabled
+                && info.serviceInfo.exported && CHROME.equals(info.serviceInfo.packageName);
+        }catch(RuntimeException error){return false;}
+    }
+    private void launchWeb(){
+        if(unavailable()||launched||connection!=null||rebindTimer!=null)return;
+        // This data channel needs a Chrome Custom Tabs session, even when a
+        // different browser is the preferred generic TWA provider.
+        if(!home(super.getLaunchingUrl())||!chromeAvailable()){standardLaunch();return;}
+        initialDeadline=SystemClock.uptimeMillis()+INITIAL_TIMEOUT_MS;
+        bindBrowser();
+    }
+    private void bindBrowser(){
+        if(unavailable()||connection!=null)return;
+        if(!launched&&SystemClock.uptimeMillis()>=initialDeadline){standardLaunch();return;}
+        bindAttempts=Math.min(bindAttempts+1,16);
+        CustomTabsServiceConnection candidate=new CustomTabsServiceConnection(){
+            @Override public void onCustomTabsServiceConnected(ComponentName component,CustomTabsClient client){
+                main.post(()->connectedBrowser(this,component,client));
             }
-            connection=new CustomTabsServiceConnection(){
-                @Override public void onCustomTabsServiceConnected(ComponentName component,CustomTabsClient client){
-                    if(fallback||disposed||isFinishing())return;
-                    try{
-                        if(!CHROME.equals(component.getPackageName())){standardLaunch();return;}
-                        client.warmup(0);
-                        session=client.newSession(callback);
-                        if(session==null){standardLaunch();return;}
-                        session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);
-                        new TrustedWebActivityIntentBuilder(getLaunchingUrl()).setToolbarColor(0xffffce2c)
-                                .setNavigationBarColor(0xfff5f6f8).build(session).launchTrustedWebActivity(LauncherActivity.this);
-                        launched=true;
-                    }catch(RuntimeException problem){standardLaunch();}
-                }
-                @Override public void onServiceDisconnected(ComponentName name){
-                    invalidate();session=null;
-                    if(!launched)standardLaunch();
-                }
-            };
-            bound=CustomTabsClient.bindCustomTabsService(this,CHROME,connection);
-            if(!bound)standardLaunch();
-            else main.postDelayed(this::standardLaunch,3000);
-        }catch(RuntimeException unsupported){standardLaunch();}
+            @Override public void onServiceDisconnected(ComponentName component){
+                main.post(()->lostBrowser(this));
+            }
+            @Override public void onBindingDied(ComponentName component){
+                main.post(()->lostBrowser(this));
+            }
+            @Override public void onNullBinding(ComponentName component){
+                main.post(()->lostBrowser(this));
+            }
+        };
+        connection=candidate;
+        try{
+            bound=CustomTabsClient.bindCustomTabsService(this,CHROME,candidate);
+            Log.d(TAG,"bind accepted="+bound+" attempt="+bindAttempts);
+            if(!bound){lostBrowser(candidate);return;}
+        }catch(RuntimeException error){lostBrowser(candidate);return;}
+        bindTimer=()->{if(connection==candidate&&session==null)lostBrowser(candidate);};
+        long timeout=launched?BIND_TIMEOUT_MS:Math.max(0,Math.min(BIND_TIMEOUT_MS,initialDeadline-SystemClock.uptimeMillis()));
+        main.postDelayed(bindTimer,timeout);
+    }
+    private void connectedBrowser(CustomTabsServiceConnection candidate,ComponentName component,CustomTabsClient client){
+        if(unavailable()||connection!=candidate||session!=null)return;
+        if(!CHROME.equals(component.getPackageName())){lostBrowser(candidate);return;}
+        if(bindTimer!=null)main.removeCallbacks(bindTimer);
+        bindTimer=null;
+        // AndroidX delivers callbacks on the UI thread. Queue them again so
+        // even an immediate callback cannot observe a half-installed session.
+        int generation=++callbackGeneration;
+        channel.stop();
+        browser=client;
+        warmup();
+        try{
+            CustomTabsCallback callback=callback(generation);
+            CustomTabsSession next=client.newSession(callback,SessionStore.makeSessionId(getTaskId()));
+            boolean withId=next!=null;
+            if(next==null&&!launched)next=client.newSession(callback(++callbackGeneration));
+            if(next==null){lostBrowser(candidate);return;}
+            // A legacy session without an ID cannot attach a new callback to
+            // an already-open tab. Never open another tab from the background.
+            if(launched&&(!stableSession||!withId)){
+                Log.w(TAG,"legacy session lost; reopen Lifetime to reconnect");
+                releaseBrowser();
+                return;
+            }
+            stableSession=withId;
+            session=next;
+            bindAttempts=0;
+            Log.d(TAG,"session established id-supported="+withId+" existing-tab="+launched);
+            if(!launched){
+                // The very same session associates the intent and the callbacks,
+                // with a fixed verified target origin for every message request.
+                new TrustedWebActivityIntentBuilder(channelUrl()).setToolbarColor(0xffffce2c)
+                    .setNavigationBarColor(0xfff5f6f8).build(session).launchTrustedWebActivity(this);
+                launched=true;
+            }
+            // An existing tab may not repeat TAB_SHOWN after rebinding.
+            channel.start(true);
+        }catch(RuntimeException error){lostBrowser(candidate);}
+    }
+    private void warmup(){
+        if(browser==null||warmed)return;
+        try{warmed=browser.warmup(0);}
+        catch(RuntimeException error){warmed=false;}
+        Log.d(TAG,"warmup accepted="+warmed);
+    }
+    private void lostBrowser(CustomTabsServiceConnection candidate){
+        if(connection!=candidate)return;
+        Log.d(TAG,"browser disconnected or unavailable");
+        releaseBrowser();
+        if(unavailable())return;
+        if(launched&&!stableSession)return;
+        long delay=Math.min(30000,750L<<Math.min(5,Math.max(0,bindAttempts-1)));
+        if(!launched)delay=Math.min(delay,Math.max(0,initialDeadline-SystemClock.uptimeMillis()));
+        rebindTimer=()->{
+            rebindTimer=null;
+            bindBrowser();
+        };
+        main.postDelayed(rebindTimer,delay);
+    }
+    private void releaseBrowser(){
+        // Revoke proof and readiness before callbacks from the old binder can run.
+        callbackGeneration++;
+        channel.stop();
+        session=null;browser=null;warmed=false;
+        if(bindTimer!=null)main.removeCallbacks(bindTimer);
+        bindTimer=null;
+        CustomTabsServiceConnection old=connection;
+        connection=null;
+        if(bound&&old!=null)try{unbindService(old);}catch(RuntimeException ignored){}
+        bound=false;
     }
     private void standardLaunch(){
-        if(launched||fallback||disposed||isFinishing())return;
-        fallback=true;invalidate();session=null;
+        if(launched||unavailable())return;
+        fallback=true;
+        if(rebindTimer!=null)main.removeCallbacks(rebindTimer);
+        rebindTimer=null;
+        releaseBrowser();
+        Log.w(TAG,"standard browser fallback; no native channel ticket");
+        // The generic browser has no verified native channel. Do not mark it
+        // as a native client and leave the web UI waiting for an impossible port.
         super.launchTwa();
     }
+
     private final DeviceChannel channel=new DeviceChannel(new DeviceChannel.Transport(){
-        public boolean request(){
-            if(session==null||disposed||fallback)return false;
-            try{return session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle());}
-            catch(RuntimeException error){return false;}
+        public boolean validate(){
+            if(session==null||unavailable())return false;
+            warmup();
+            boolean accepted=false;
+            try{accepted=session.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN,ORIGIN,null);}
+            catch(RuntimeException ignored){}
+            Log.d(TAG,"validation requested="+accepted);
+            return accepted;
         }
-        public boolean hello(){return post("ojjuda-lifetime-device-v1");}
+        public boolean request(){
+            if(session==null||unavailable()||!launched)return false;
+            boolean accepted=false;
+            try{accepted=session.requestPostMessageChannel(ORIGIN,ORIGIN,new Bundle());}
+            catch(RuntimeException ignored){}
+            Log.d(TAG,"channel requested="+accepted);
+            return accepted;
+        }
+        public boolean hello(){
+            // The state machine has verified the current session, accepted a
+            // pinned request and observed READY. This is a non-sensitive hello,
+            // before the web page proves possession of the per-launch ticket.
+            boolean sent=send("ojjuda-lifetime-device-v1");
+            Log.d(TAG,"hello sent="+sent);
+            return sent;
+        }
         public void later(Runnable task,int delay){main.postDelayed(task,delay);}
+        public void cancel(Runnable task){main.removeCallbacks(task);}
+        public long now(){return SystemClock.uptimeMillis();}
     });
-    private void invalidate(){page++;channel.reset();}
-    private boolean post(String payload){
-        if(session==null||disposed||fallback||!channel.ready())return false;
+    private boolean send(String payload){
+        if(session==null||unavailable())return false;
         try{return session.postMessage(payload,null)==CustomTabsService.RESULT_SUCCESS;}
         catch(RuntimeException error){return false;}
     }
-    private final CustomTabsCallback callback=new CustomTabsCallback(){
-        @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean result,Bundle extras){
-            if(relation!=CustomTabsService.RELATION_USE_AS_ORIGIN || !ORIGIN.equals(origin))return;
-            if(!result)page++;
-            channel.validate(result);
-        }
-        @Override public void onNavigationEvent(int event,Bundle extras){
-            if(event==NAVIGATION_STARTED)invalidate();
-            if(event==NAVIGATION_FINISHED)channel.loaded();
-        }
-        @Override public void onMessageChannelReady(Bundle extras){
-            if(!disposed&&session!=null)channel.connected();
-        }
-        @Override public void onPostMessage(String message,Bundle extras){
-            if(!channel.ready()||disposed||message==null||message.length()>100||
-                !message.startsWith(ticket+"|")||!reading.compareAndSet(false,true))return;
-            channel.acknowledge();
-            final int requestPage=page;
+    private void receive(String message){
+        if(!channel.ready()||message==null||message.length()>100||
+            !message.startsWith(ticket+"|"))return;
+        if(!channel.acknowledge()||!reading.compareAndSet(false,true))return;
+        final int requestPage=channel.generation(),requestSession=callbackGeneration;
+        final String args=message.substring(ticket.length()+1);
+        try{
             IO.execute(()->{
-                String response=ActivitySnapshot.read(getApplicationContext(),message.substring(ticket.length()+1));
-                main.post(()->{
-                    reading.set(false);
-                    if(page==requestPage && response!=null && !post(response))channel.failed();
-                });
+                String snapshot=null;
+                try{snapshot=ActivitySnapshot.read(getApplicationContext(),args);}
+                finally{
+                    final String response=snapshot;
+                    main.post(()->{
+                        reading.set(false);
+                        if(!unavailable() && requestSession==callbackGeneration &&
+                            requestPage==channel.generation() && response!=null && channel.ready() &&
+                            !send(response))channel.failed();
+                    });
+                }
             });
-        }
-    };
+        }catch(RuntimeException error){reading.set(false);channel.failed();}
+    }
+    private CustomTabsCallback callback(int generation){
+        return new CustomTabsCallback(){
+            private void deliver(Runnable action){
+                main.post(()->{
+                    if(!unavailable()&&session!=null&&generation==callbackGeneration)action.run();
+                });
+            }
+            @Override public void onRelationshipValidationResult(int relation,Uri origin,boolean result,Bundle extras){
+                deliver(()->{
+                    if(relation!=CustomTabsService.RELATION_USE_AS_ORIGIN ||
+                        !DeviceChannel.trustedOrigin(origin==null?null:origin.toString())){
+                        Log.d(TAG,"unrelated validation callback ignored");
+                        return;
+                    }
+                    Log.d(TAG,"relationship verified="+result);
+                    channel.validate(result);
+                });
+            }
+            @Override public void onNavigationEvent(int event,Bundle extras){
+                deliver(()->{
+                    Log.d(TAG,"navigation event="+event);
+                    if(event==NAVIGATION_STARTED)channel.navigationStarted();
+                    else if(event==NAVIGATION_FINISHED)channel.navigationFinished();
+                    else if(event==NAVIGATION_FAILED||event==NAVIGATION_ABORTED)channel.navigationFailed();
+                    else if(event==TAB_SHOWN){returning=false;main.removeCallbacks(finishReturn);channel.shown();}
+                    else if(event==TAB_HIDDEN){channel.hidden();}
+                });
+            }
+            @Override public void onMessageChannelReady(Bundle extras){
+                deliver(()->{Log.d(TAG,"channel ready callback");channel.connected();});
+            }
+            @Override public void onPostMessage(String message,Bundle extras){
+                deliver(()->receive(message));
+            }
+        };
+    }
     @Override protected void onResume(){
         super.onResume();
-        if(!isFinishing()){if(!launched && !setupPending)WalkAccess.ensure(this,true);Steps.refresh(this);}
+        resumed=true;
+        if(!isFinishing()){
+            if(!launched&&!setupPending)WalkAccess.ensure(this,true);
+            Steps.refresh(this);
+            if(launched){
+                if(session!=null)channel.shown();
+                else if(connection==null&&rebindTimer==null&&stableSession)bindBrowser();
+                if(returning){
+                    main.removeCallbacks(finishReturn);
+                    main.postDelayed(finishReturn,1000);
+                }
+            }
+        }
     }
-    @Override protected void onRestart(){super.onRestart();if(launched)finish();}
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        main.removeCallbacks(finishReturn);
+        if(focused&&resumed&&returning&&launched)main.postDelayed(finishReturn,1000);
+    }
+    @Override protected void onPause(){
+        resumed=false;
+        main.removeCallbacks(finishReturn);
+        super.onPause();
+    }
+    @Override protected void onRestart(){
+        super.onRestart();
+        // TAB_SHOWN (Chrome returns to foreground) retries independently.
+        // Only finish after the actual Launcher remains resumed, not simply
+        // because the Activity was restarted during a transient transition.
+        returning=launched;
+    }
     @Override protected void onDestroy(){
-        disposed=true;invalidate();main.removeCallbacksAndMessages(null);
-        if(bound)try{unbindService(connection);}catch(RuntimeException ignored){}
+        disposed=true;
+        releaseBrowser();
+        main.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 }

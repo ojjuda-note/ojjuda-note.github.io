@@ -1,5 +1,8 @@
 """Native app launch tests; run after prepare_resources.py in Android CI."""
 import json
+import re
+import subprocess
+import tempfile
 from datetime import date
 import unittest
 from pathlib import Path
@@ -14,6 +17,39 @@ BASELINE_APPS = ("agit", "park", "pajang")
 
 
 class TestNativeLaunchRoutes(unittest.TestCase):
+    def test_lifetime_channel_manifest_is_pinned_and_read_only(self):
+        lifetime = ET.fromstring(flavor_manifest("lifetime"))
+        queries = lifetime.findall("queries")
+        self.assertEqual(len(queries), 1)
+        self.assertIsNotNone(queries[0].find("package[@" + ANDROID + "name='com.android.chrome']"))
+        self.assertIsNotNone(queries[0].find("intent/action[@" + ANDROID + "name='android.support.customtabs.action.CustomTabsService']"))
+        service = lifetime.find(".//service[@" + ANDROID + "name='androidx.browser.customtabs.PostMessageService']")
+        self.assertIsNotNone(service)
+        self.assertEqual(service.get(ANDROID + "exported"), "true")
+        for name, kind in [("WalkService", "health"), ("PathService", "location")]:
+            component = lifetime.find(".//service[@" + ANDROID + "name='kr.ojjuda.lifetime.recording." + name + "']")
+            self.assertIsNotNone(component)
+            self.assertEqual(component.get(ANDROID + "exported"), "false")
+            self.assertEqual(component.get(ANDROID + "foregroundServiceType"), kind)
+        for app in set(LAUNCH_ROUTES) - {"lifetime"}:
+            xml = ET.fromstring(flavor_manifest(app))
+            self.assertIsNone(xml.find(".//service[@" + ANDROID + "name='androidx.browser.customtabs.PostMessageService']"))
+            self.assertIsNone(xml.find("queries/package[@" + ANDROID + "name='com.android.chrome']"))
+
+    def test_lifetime_channel_state_machine(self):
+        # Also runs in the existing manual Android CI (before Gradle). The
+        # same harness is used by tests/lifetime-channel.test.cjs.
+        source = (PROJECT / "app/src/lifetime/java/kr/ojjuda/lifetime/DeviceChannel.java").read_text()
+        harness = (PROJECT / "scripts/DeviceChannelCheck.java").read_text()
+        imports = re.findall(r"^import .*;$", source, re.MULTILINE)
+        source = re.sub(r"^package[^;]+;|^import .*;$", "", source, flags=re.MULTILINE)
+        harness = re.sub(r"^package[^;]+;", "", harness)
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "DeviceChannelCheck.java"
+            file.write_text("\n".join(imports) + "\n" + harness + "\n" + source, encoding="utf-8")
+            result = subprocess.run(["java", str(file)], check=True, capture_output=True, text=True)
+            self.assertEqual(result.stdout.strip(), "ok")
+
     def test_every_app_opens_its_service_instead_of_a_second_splash(self):
         self.assertEqual(set(LAUNCH_ROUTES), {"agit", "park", "pajang", "lifetime", "star", "admin"})
         self.assertEqual(LAUNCH_ROUTES["agit"]["start"], "/world.html?tab=hub&play_store=1")
