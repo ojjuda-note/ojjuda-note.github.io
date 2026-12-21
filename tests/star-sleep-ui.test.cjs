@@ -107,7 +107,9 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
     await page.locator('#map-screen .mode-switch').waitFor({state:'hidden'});
     await page.click('#expand');
     await page.locator('#map-screen .mode-switch').waitFor();
-    if (await guitar.getAttribute('aria-pressed')!=='true') await guitar.click();
+    // The expand clicks are first interactions, so the default-on BGM may already be starting.
+    await page.waitForFunction(()=>!document.querySelector('body > audio').paused,null,{timeout:5000}).catch(()=>{});
+    if (await page.evaluate(()=>document.querySelector('body > audio').paused)) await guitar.click();
     await page.waitForFunction(()=>!document.querySelector('body > audio').paused);
     await page.evaluate(()=>{ window.guitarStarts=0; window.sameDocument=true; });
     await page.click('#map-screen a[href="./sleep.html"]');
@@ -144,6 +146,12 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
       await page.goBack();
     } else await page.click('#sleep-screen a[href="./"]');
     await guitar.waitFor();
+    // A fullscreen request still settling from the second play() can resolve after the
+    // route cleanup and exit a moment later, so wait for the settled state.
+    await page.waitForFunction(()=>recording.paused && !recording.hasAttribute('src') &&
+      !document.querySelector('#sleep-screen video[src]') && !document.fullscreenElement);
+    await page.waitForTimeout(300);
+    await page.waitForFunction(()=>!document.fullscreenElement);
     assert.equal(await page.evaluate(()=>recording.paused && !recording.hasAttribute('src') &&
       !document.querySelector('#sleep-screen video[src]') && !document.fullscreenElement),true);
     await guitar.click();
