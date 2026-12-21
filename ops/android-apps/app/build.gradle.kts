@@ -41,8 +41,8 @@ android {
                 applicationId = "kr.ojjuda.$app"
                 if (app == "admin" || app == "sleep") {
                     if (app == "sleep") {
-                        versionCode = 3
-                        versionName = "1.0.2"
+                        versionCode = 4
+                        versionName = "1.0.3"
                     } else {
                         versionCode = 1
                         versionName = "1.0.0"

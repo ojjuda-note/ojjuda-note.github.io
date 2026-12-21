@@ -122,12 +122,12 @@ test('natural color for 30 minutes, gentle warm grade over the next 30, then the
 test('bumped cache versions clear older shell and recording caches',()=>{
   for(const name of ['index.html','standalone.mjs','app.mjs','media.mjs','manifest.webmanifest']){
     const versions=readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8').match(/\?v=\d+/g)
-    assert.deepEqual([...new Set(versions)],['?v=8'])
+    assert.deepEqual([...new Set(versions)],['?v=9'])
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
-  assert.match(offline,/sleep-shell-8/)
-  assert.match(offline,/sleep-recordings-5/)
-  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-5/)
+  assert.match(offline,/sleep-shell-9/)
+  assert.match(offline,/sleep-recordings-6/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-6/)
 })
 test('Android sparse build contains current contract and catalogue',()=>{
   execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])

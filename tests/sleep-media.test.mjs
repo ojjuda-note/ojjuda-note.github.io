@@ -71,11 +71,21 @@ test('local media are either absent or a complete release pair',()=>{
     if (!existsSync(video) && !existsSync(audio)) continue
     assert.ok(canProbe(item),item.id+' must be pending before publishing')
     assert.ok(existsSync(video) && existsSync(audio),item.id+' incomplete pair')
-    const film = inspect(video,90)
+    // True 4K masters: native 3840x2160 pixels (no upscale), High@L5.1, 12-15 Mbps,
+    // a 30-45 s seamless loop and a file small enough for the ~64 MB push request ceiling.
+    const film = inspect(video,64)
     assert.equal(film.codec_name,'h264')
+    assert.equal(film.profile,'High')
+    assert.equal(film.level,51)
     assert.equal(film.pix_fmt,'yuv420p')
-    assert.ok(Math.min(film.width,film.height)>=1080 && Math.max(film.width,film.height)>=1920)
-    assert.ok(film.seconds>=119.9 && film.seconds<=180.1)
+    assert.equal(film.width,3840)
+    assert.equal(film.height,2160)
+    assert.equal(film.color_range,'tv')
+    assert.equal(film.color_space,'bt709')
+    assert.equal(film.color_transfer,'bt709')
+    assert.equal(film.color_primaries,'bt709')
+    assert.ok(film.seconds>=30 && film.seconds<=45, item.id+' video length '+film.seconds)
+    assert.ok(Number(film.bit_rate)>=11900000 && Number(film.bit_rate)<=15000000, item.id+' video bitrate '+film.bit_rate)
     const spoken = item.kind==='narration'
     const track = inspect(audio,spoken ? 90 : 8)
     assert.equal(track.codec_name,'aac')

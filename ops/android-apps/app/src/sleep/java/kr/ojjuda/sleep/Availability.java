@@ -13,9 +13,10 @@ import java.util.Locale;
 final class Availability {
     private Availability() {}
 
-    // Remastered audio shares its URL with the previous release.
+    // Remastered audio and the 4K video masters keep their previous URLs, so cached copies
+    // use versioned keys to discard the older 1080p videos held by the SimpleCache.
     static String cacheKey(String url) {
-        return url.endsWith(".m4a") ? "sleep-recordings-5:"+url : url;
+        return url.endsWith(".m4a") ? "sleep-recordings-5:"+url : "sleep-video-4k:"+url;
     }
 
     static boolean check(SimpleCache cache, Theme item) {
