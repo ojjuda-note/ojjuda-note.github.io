@@ -347,7 +347,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20261221-pool3d3" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20261221-pool3d4" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -1156,7 +1156,11 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
   kind:k.kind,names:[k.names.p1,k.names.p2],online:k.mode==='online',
   read:()=>game.st,ready:()=>game===k&&go(),anim:()=>game.anim,message:()=>game.msg,
   ai:()=>game.aiAiming?{a:Math.atan2(game.aim.dx,-game.aim.dy),p:game.power}:null,
-  sound:kr,toggle:Vi,exit:()=>game===k&&exitWorldBilliards(),
+  sound:kr,toggle:Vi,exit:()=>{
+   if(game!==k||game.closing)return;
+   if(!game.st.over&&worldNavigation?.requestGameExit())return;
+   return exitWorldBilliards();
+  },
   again:()=>game===k&&game.mode!=='online'&&go()&&ep(game.kind,game.mode,{level:game.level,target:game.st.target,names:game.names}),
   legal:(x,z)=>Qa(game.st,Math.round(x*10+250),Math.round(z*10+500)),
   hit(a,p,side,top,x,z){
@@ -1167,7 +1171,7 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    rl(Ke(k.aim.dx,k.aim.dy,Mo+(Er-Mo)*p,top,side,pos),null);return true;
   }
  };
- frame.src='/games/billiards/club.html?v=3d3';o.append(frame);k.ov=o;
+ frame.src='/games/billiards/club.html?v=3d4';o.append(frame);k.ov=o;
  o.addEventListener('click',Ph);document.body.appendChild(o);window.OjjudaGameFocus?.mount(o);document.body.classList.add('gaming');
 }
 function mn(){blCancelPinch();window.removeEventListener("blur",blCancelPinch);window.removeEventListener("resize",blCancelPinch);document.removeEventListener("visibilitychange",blCancelPinch);blStopFineAim();window.removeEventListener("blur",blStopFineAim);document.removeEventListener("visibilitychange",blStopFineAim);let t=document.getElementById("gov");t&&(gt.rollStop(),k&&(cancelAnimationFrame(k.raf),k.layoutObserver?.disconnect(),window.removeEventListener("resize",k.fit),window.removeEventListener("pointerup",ip),window.removeEventListener("pointercancel",ip),window.removeEventListener("pointermove",jh),window.removeEventListener("pointerup",Ih),window.removeEventListener("pointercancel",blCancelPower),window.removeEventListener("blur",blCancelPower),window.removeEventListener("keydown",k.keyH),k.powering=!1,k.powerPointer=null,k.power=0),t.remove(),document.body.classList.remove("gaming"),Uo())}var Ht=t=>K+t,It=t=>K+t;// Common lacquer finish and contact lighting for carom and rotating pool balls.

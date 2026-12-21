@@ -61,18 +61,18 @@ gm(()=>sr.tab({tab:'hub'}));H();
 ` + world.slice(world.indexOf('</script>', boot));
 
 const child = `<!doctype html><p>Game transport fixture</p><script>
-const parentFixture=parent.backFixture;
+const parentFixture=()=>parent.backFixture;
 const source=location.pathname.includes('mines')?'ojjuda-mines':'ojjuda-saetbyeol';
-window.OjjudaPhotoTtang={canLeave:()=>parentFixture.allowExit,menu(){}};
+window.OjjudaPhotoTtang={canLeave:()=>parentFixture().allowExit,menu(){}};
 addEventListener('message',event=>{
   const type=event.data?.type||'';
   if(type.endsWith('-exit-request')){
-    parentFixture.exitRequests++;
-    if(parentFixture.allowExit)parent.postMessage({source,type:'ojjuda-game-exit'},location.origin);
+    parentFixture().exitRequests++;
+    if(parentFixture().allowExit)parent.postMessage({source,type:'ojjuda-game-exit'},location.origin);
   }
   if(type==='ojjuda:matgo:request-close'){
-    parentFixture.exitRequests++;
-    if(parentFixture.allowExit)parent.postMessage({type:'ojjuda:matgo:close'},location.origin);
+    parentFixture().exitRequests++;
+    if(parentFixture().allowExit)parent.postMessage({type:'ojjuda:matgo:close'},location.origin);
   }
 });
 if(/mines|saetbyeol/.test(location.pathname))parent.postMessage({source,type:'ojjuda-game-ready'},location.origin);
@@ -137,7 +137,7 @@ window.childReady=true;
         ['janggi','#bd-menu'],['chess','#bd-menu'],['carom4','#bd-menu'],['carom3','#bd-menu'],['pool8','#bd-menu'],
         ['screw','#gov'],['mole','#gov'],['runner','#gov'],['breakout','#gov'],['stacker','#gov'],['mines','.tour-game-dialog'],['saetbyeol','.tour-game-dialog'],
         ['tour','.tour-game-dialog'],['tank','.tank-game-dialog'],['spot','.spot-game-dialog'],
-        ['ttang','#ttang-overlay'],['photo_ttang','#photo-ttang-overlay'],['matgo','#matgo-overlay'],['billiards','[data-bl="close"]']
+        ['ttang','#ttang-overlay'],['photo_ttang','#photo-ttang-overlay'],['matgo','#matgo-overlay'],['billiards','#gov.bl-ov iframe']
       ];
       for (const [game, selector] of games) {
         console.log('CHECK:',native?'native':'browser','Back from',game);
@@ -149,6 +149,10 @@ window.childReady=true;
           else if (['janggi','chess','carom4','carom3','pool8'].includes(game)) await backFixture.link(game);
           else backFixture.open(game);
         }, game);
+        if(game==='bang'){
+          assert.equal(await page.locator(selector).count(),0,'retired Bang must not mount a game');
+          continue;
+        }
         await page.locator(selector).first().waitFor();
         await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === true);
         for (const frame of page.frames().slice(1)) await frame.waitForFunction(() => window.childReady);
