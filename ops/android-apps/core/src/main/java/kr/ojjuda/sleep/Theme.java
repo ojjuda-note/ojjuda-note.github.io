@@ -4,7 +4,8 @@ import java.util.*;
 import org.json.*;
 
 public final class Theme {
-    public final String id, title, category, audio, video;
+    public final String id, title, category, audio, video, mood, poster, preview;
+    public final List<String> layers;
     public final boolean narration, pending;
 
     private Theme(JSONObject item) throws JSONException {
@@ -18,6 +19,15 @@ public final class Theme {
             throw new JSONException("Invalid Sleep theme");
         }
         pending = "pending".equals(item.optString("status"));
+        mood = item.optString("mood", "");
+        poster = item.optString("poster", "");
+        preview = item.optString("preview", "");
+        JSONArray sounds = item.optJSONArray("layers");
+        List<String> names = new ArrayList<>();
+        if (sounds != null) {
+            for (int i=0; i<sounds.length(); i++) names.add(sounds.getString(i));
+        }
+        layers = Collections.unmodifiableList(names);
         JSONObject media = item.optJSONObject("media");
         audio = media == null ? "" : media.optString("audio", "");
         video = media == null ? "" : media.optString("video", "");

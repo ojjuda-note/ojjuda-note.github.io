@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>오쭈다 수면제</title>
-<link rel="icon" href="icon-192.png?v=6">
-<link rel="manifest" href="manifest.webmanifest?v=6">
-<link rel="stylesheet" href="sleep.css?v=6">
+<link rel="icon" href="icon-192.png?v=7">
+<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="stylesheet" href="sleep.css?v=7">
 </head>
 <body>
 <main>
-<header><h1>오쭈다 수면제</h1><small>90분</small></header>
+<header>
+  <h1>오쭈다 수면제</h1>
+  <div>하루를 내려놓는 고요한 밤</div>
+</header>
+<section class="course">
+  <h2>90분 수면 코스 <small>자동 종료</small></h2>
+  <ol>
+    <li><small>0~30분</small>자연 색감</li>
+    <li><small>30~60분</small>따뜻한 온기</li>
+    <li><small>60~90분</small>서서히 소등</li>
+  </ol>
+</section>
 <p role="status" hidden></p>
-<section id="tonight" hidden><h2>오늘 밤 추천</h2><div id="picks"></div></section>
 <nav aria-label="카테고리"></nav>
-<section id="list" aria-label="테마"></section>
+<section id="tonight"><h2>오늘 밤 추천</h2><div id="list"></div></section>
 </main>
 <div id="night" hidden><div id="warm"></div><span hidden></span></div>
-<script type="module" src="app.mjs?v=6"></script>
+<script type="module" src="app.mjs?v=7"></script>
 </body>
 </html>

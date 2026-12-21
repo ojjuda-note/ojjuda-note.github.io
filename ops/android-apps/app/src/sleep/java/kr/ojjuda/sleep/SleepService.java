@@ -24,6 +24,7 @@ public final class SleepService extends Service {
             java.util.concurrent.Executors.newFixedThreadPool(3);
     private long bufferingSince;
     private boolean started;
+    private long playbackStart;
     final java.util.Set<String> available = new java.util.HashSet<>();
 
     @Override public void onCreate() {
@@ -96,7 +97,7 @@ public final class SleepService extends Service {
         ExoPlayer player = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(source)).build();
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).build(),false);
-        player.setVolume(silent ? 0 : GAIN);
+        player.setVolume(0f);
         player.setRepeatMode(silent || !theme.narration ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF);
         player.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException error) {
@@ -110,12 +111,17 @@ public final class SleepService extends Service {
                 }
             }
         });
-        player.setMediaItem(MediaItem.fromUri(url));
+        player.setMediaItem(new MediaItem.Builder().setUri(url)
+                .setCustomCacheKey(Availability.cacheKey(url)).build());
         player.prepare();
         return player;
     }
 
+    private float entrance(long now) {
+        return started ? (float)Fade.fadeIn((now-playbackStart)/1000.0) : 0f;
+    }
     float level() { return session.level(); }
+    float intro() { return entrance(SystemClock.elapsedRealtime()); }
     double elapsed() { return session==null ? 0 : session.elapsed(SystemClock.elapsedRealtime()); }
 
     private void tick() {
@@ -138,6 +144,7 @@ public final class SleepService extends Service {
                     fail();
                     return;
                 }
+                playbackStart=now;
                 started=true;
                 video.play();
                 audio.play();
@@ -147,10 +154,12 @@ public final class SleepService extends Service {
             fail();
             return;
         }
+        float intro = entrance(now);
         float level = session.level();
-        if (audio!=null) audio.setVolume(GAIN*level);
+        if (audio!=null) audio.setVolume(GAIN*level*intro);
         if (screen!=null) screen.dim(level,session.elapsed(now));
-        handler.postDelayed(this::tick,Math.min(200, Math.max(1,session.remaining(now))));
+        handler.postDelayed(this::tick,Math.min(started && intro<1 ? 16 : 200,
+                Math.max(1,session.remaining(SystemClock.elapsedRealtime()))));
     }
 
     void stopPlayback() {
