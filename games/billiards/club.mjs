@@ -197,13 +197,13 @@ canvas.onpointerdown=e=>{
  if(moving){orbitOrigin=null;move(e);return}
  if(points.size===1){
   beforePinch={angle,state:s,position:{x:cue().x,z:cue().z}};
-  if(now()-lastTap<285&&lastTap&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
+  if(e.timeStamp-lastTap<285&&lastTap&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
    if(table.zoomLevel()>1.01)table.home();
    else table.zoom(3,e.x,e.y,0,0);
    lastTap=0;
    if(lastPoint.state===s&&ready()){angle=lastPoint.angle;Object.assign(cue(),lastPoint.position)}
    pinch=-1;dirty=true;return
-  }else {lastTap=now();lastPoint={...beforePinch,x:e.x,y:e.y}}
+  }else {lastTap=e.timeStamp;lastPoint={...beforePinch,x:e.x,y:e.y}}
  }else lastTap=0;
  const q=table.point(e.clientX,e.clientY);
  placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);
