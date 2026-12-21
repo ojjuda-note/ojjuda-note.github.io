@@ -61,18 +61,18 @@ gm(()=>sr.tab({tab:'hub'}));H();
 ` + world.slice(world.indexOf('</script>', boot));
 
 const child = `<!doctype html><p>Game transport fixture</p><script>
-const parentFixture=parent.backFixture;
+const parentFixture=()=>parent.backFixture;
 const source=location.pathname.includes('mines')?'ojjuda-mines':'ojjuda-saetbyeol';
-window.OjjudaPhotoTtang={canLeave:()=>parentFixture.allowExit,menu(){}};
+window.OjjudaPhotoTtang={canLeave:()=>parentFixture().allowExit,menu(){}};
 addEventListener('message',event=>{
   const type=event.data?.type||'';
   if(type.endsWith('-exit-request')){
-    parentFixture.exitRequests++;
-    if(parentFixture.allowExit)parent.postMessage({source,type:'ojjuda-game-exit'},location.origin);
+    parentFixture().exitRequests++;
+    if(parentFixture().allowExit)parent.postMessage({source,type:'ojjuda-game-exit'},location.origin);
   }
   if(type==='ojjuda:matgo:request-close'){
-    parentFixture.exitRequests++;
-    if(parentFixture.allowExit)parent.postMessage({type:'ojjuda:matgo:close'},location.origin);
+    parentFixture().exitRequests++;
+    if(parentFixture().allowExit)parent.postMessage({type:'ojjuda:matgo:close'},location.origin);
   }
 });
 if(/mines|saetbyeol/.test(location.pathname))parent.postMessage({source,type:'ojjuda-game-ready'},location.origin);
