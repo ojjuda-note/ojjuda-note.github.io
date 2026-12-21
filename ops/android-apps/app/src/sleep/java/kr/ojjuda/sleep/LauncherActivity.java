@@ -17,6 +17,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
     private SleepService service;
     private List<Theme> items;
     private FrameLayout stage;
+    private View warm;
     private View shade;
     private TextView hint;
     private PlayerView player;
@@ -192,6 +193,12 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             player.setPlayer(service.video);
             stage.addView(player);
         }
+        warm=new View(this);
+        warm.setBackgroundColor(0xffffaa5f);
+        warm.setAlpha(0f);
+        warm.setClickable(false);
+        warm.setFocusable(false);
+        stage.addView(warm);
         shade=new View(this);
         shade.setBackgroundColor(Color.BLACK);
         stage.addView(shade);
@@ -202,7 +209,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         setContentView(stage);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive(true);
-        dim(service.level());
+        dim(service.level(),service.elapsed());
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
@@ -232,7 +239,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         failed=true;
         end(false);
     }
-    void dim(float level) {
+    void dim(float level, double seconds) {
         if (stage==null) return;
         WindowManager.LayoutParams params=getWindow().getAttributes();
         float brightness=Fade.START_BRIGHTNESS*level;
@@ -240,6 +247,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             params.screenBrightness=brightness;
             getWindow().setAttributes(params);
         }
+        if (warm!=null) warm.setAlpha((float)(Fade.MAX_WARM_ALPHA*Fade.warmth(seconds)*level));
         shade.setAlpha(1-level);
     }
 

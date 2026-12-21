@@ -1,11 +1,21 @@
 // Peak video brightness during the constant first hour.
-// This value and fade() are also exported to :core by sync_sleep.py.
-export const START_BRIGHTNESS = 0.85
+// These values and the timeline functions are also exported to :core by sync_sleep.py.
+export const START_BRIGHTNESS = 0.95
+
+// Maximum strength of the warm amber veil that fades in from 30 to 60 minutes.
+export const MAX_WARM_ALPHA = 0.16
 
 export function fade(t) {
   if (t <= 3600) return 1.0;
   if (t >= 5400) return 0.0;
   return Math.pow(10, -3 * (t - 3600) / 1800);
+}
+
+// 0 for the first 30 minutes (natural color), smooth 0..1 during 30-60 minutes, then held.
+export function warmth(t) {
+  if (t <= 1800) return 0;
+  if (t >= 3600) return 1;
+  return Math.pow((t - 1800) / 1800, 2) * (3 - 2 * (t - 1800) / 1800);
 }
 
 export class Session {

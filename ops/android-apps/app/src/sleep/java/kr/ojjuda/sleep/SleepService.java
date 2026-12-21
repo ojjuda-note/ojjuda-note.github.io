@@ -116,6 +116,7 @@ public final class SleepService extends Service {
     }
 
     float level() { return session.level(); }
+    double elapsed() { return session==null ? 0 : session.elapsed(SystemClock.elapsedRealtime()); }
 
     private void tick() {
         if (theme==null) return;
@@ -148,7 +149,7 @@ public final class SleepService extends Service {
         }
         float level = session.level();
         if (audio!=null) audio.setVolume(GAIN*level);
-        if (screen!=null) screen.dim(level);
+        if (screen!=null) screen.dim(level,session.elapsed(now));
         handler.postDelayed(this::tick,Math.min(200, Math.max(1,session.remaining(now))));
     }
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {fade,Session,tonight,canProbe,playable,START_BRIGHTNESS} from '../sleep/core.mjs'
+import {fade,warmth,Session,tonight,canProbe,playable,START_BRIGHTNESS,MAX_WARM_ALPHA} from '../sleep/core.mjs'
 const data=readFileSync(new URL('../sleep/catalog.json',import.meta.url),'utf8')
 const items=JSON.parse(data)
 
@@ -81,11 +81,40 @@ test('local calendar day selects a stable trio',()=>{
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 test('starts clearly visible and shares the start brightness with Android',()=>{
-  assert.ok(START_BRIGHTNESS>=0.85 && START_BRIGHTNESS<=1)
+  assert.ok(START_BRIGHTNESS>=0.92 && START_BRIGHTNESS<=1)
   const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
   assert.match(web,/s\.video\.style\.opacity\s*=\s*START_BRIGHTNESS\s*\*\s*s\.level/)
   const android=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/LauncherActivity.java',import.meta.url),'utf8')
   assert.match(android,/float brightness=Fade\.START_BRIGHTNESS\*level;/)
+})
+test('natural color for 30 minutes, gentle warm grade over the next 30, then the same fade',()=>{
+  for(const t of [0,60,1799.999,1800]) assert.equal(warmth(t),0)
+  assert.ok(Math.abs(warmth(2700)-0.5)<1e-9)
+  assert.equal(warmth(3600),1)
+  for(let t=1801;t<=3600;t++) assert.ok(warmth(t)>=warmth(t-1))
+  for(let t=1801;t<3600;t++) assert.ok(warmth(t)>warmth(t-1))
+  for(const t of [3600,4000,5400]) assert.equal(warmth(t),1)
+  assert.ok(MAX_WARM_ALPHA>0 && MAX_WARM_ALPHA<=0.25)
+  assert.equal(fade(3600),1)
+  assert.equal(fade(5400),0)
+  const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
+  assert.match(web,/warm\.style\.opacity\s*=\s*MAX_WARM_ALPHA\s*\*\s*warmth\(now\s*-\s*s\.origin\)\s*\*\s*s\.level/)
+  const css=readFileSync(new URL('../sleep/sleep.css',import.meta.url),'utf8')
+  assert.match(css,/#warm\s*\{[^}]*pointer-events:none/)
+  const html=readFileSync(new URL('../sleep/index.html',import.meta.url),'utf8')
+  assert.match(html,/<div id="night" hidden><div id="warm"><\/div>/)
+  const android=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/LauncherActivity.java',import.meta.url),'utf8')
+  assert.match(android,/Fade\.MAX_WARM_ALPHA\s*\*\s*Fade\.warmth\(seconds\)\s*\*\s*level/)
+  assert.match(android,/warm\.setClickable\(false\)/)
+})
+test('bumped cache versions clear older shell and recording caches',()=>{
+  for(const name of ['index.html','app.mjs','media.mjs','manifest.webmanifest']){
+    assert.doesNotMatch(readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8'),/\?v=5/)
+  }
+  const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
+  assert.match(offline,/sleep-shell-6/)
+  assert.match(offline,/sleep-recordings-4/)
+  assert.doesNotMatch(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-3/)
 })
 test('Android sparse build contains current contract and catalogue',()=>{
   execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])
