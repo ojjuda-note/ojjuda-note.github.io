@@ -12,7 +12,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
-  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.billiardTest);
@@ -45,9 +45,29 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.waitForTimeout(360);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'short.jpg'});
   const cdp=await context.newCDPSession(page);
+  const original=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}));
+  for(const factor of [2,4,6]){
+   await page.locator('#zoom').click();
+   await page.waitForFunction(f=>document.querySelector('#zoom').textContent==='확대 '+f+'×',factor);
+   const closeup=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}));
+   assert(closeup.width>original.width&&closeup.height>original.height);
+   assert(closeup.width*closeup.height<=3500000);
+   if(process.env.CLUB_SCREEN)await page.screenshot({path:'zoom24-after-'+factor+'.png'});
+  }
+  await page.locator('#cam').click();
+  assert.equal(await page.locator('#viewMode').isVisible(),true);
+  assert.equal(await page.locator('#viewMode').textContent(),'이동');
+  await page.mouse.move(180,290);await page.mouse.down();await page.mouse.move(220,330,{steps:3});await page.mouse.up();
+  await page.locator('#viewMode').click();assert.equal(await page.locator('#viewMode').textContent(),'회전');
+  await page.locator('#homeView').click();await page.locator('#doneView').click();
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
+  // Reset with the same button and check resize, then continue to shot replay.
+  for(let i=0;i<4;i++){await page.locator('#zoom').click();await page.waitForTimeout(50)}
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
+  console.log('zoom 2/4/6× and higher DPI, pan, rotate and reset OK');
   for(const v of [{width:320,height:568},{width:568,height:320},{width:768,height:1024},{width:360,height:636}]){
    await page.setViewportSize(v);await page.locator('#cam').click();
-   for(const name of ['homeView','cueView','doneView']){
+   for(const name of ['homeView','cueView','doneView','zoom']){
     const button=await page.locator('#'+name).boundingBox();
     assert(button.width>=40&&button.height>=40&&button.x>=0&&button.x+button.width<=v.width&&button.y>=0&&button.y+button.height<=v.height,JSON.stringify({v,button}));
    }
