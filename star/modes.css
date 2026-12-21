@@ -1,0 +1,52 @@
+#sleep-screen {
+  position:fixed;
+  inset:0;
+  background:#000;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#sleep-screen main {padding-top:calc(14px + env(safe-area-inset-top))}
+.mode-switch {
+  --accent:#9ce8d8;
+  display:grid;
+  grid-template-columns:repeat(2, 86px);
+  width:max-content;
+  padding:3px;
+  border:1px solid #759fb55e;
+  border-radius:99px;
+  background:#091627f5;
+  color:#c1d1e2;
+  box-shadow:0 3px 14px #0004;
+}
+.mode-switch a {
+  display:grid;
+  place-items:center;
+  min-height:40px;
+  border-radius:inherit;
+  color:inherit;
+  font:600 14px/1.4 system-ui,sans-serif;
+  text-decoration:none;
+}
+.mode-switch a[aria-current] {color:#081923;background:var(--accent)}
+.mode-switch a:focus-visible {outline:2px solid white;outline-offset:2px}
+#sleep-screen .mode-switch {
+  --accent:#efc58e;
+  background:#130f0b;
+  border-color:#58422c;
+  color:#decbb2;
+  margin:0 auto 22px;
+}
+#map-screen .mode-switch {
+  position:absolute;
+  top:calc(144px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+}
+@media(max-width:680px) {
+  #map-screen .mode-switch {top:calc(119px + env(safe-area-inset-top))}
+}
+.sky-app.quiet .mode-switch, :root:fullscreen #map-screen .mode-switch {display:none}
+@media(max-width:680px) and (min-height:491px) {
+  .sky-head:has(#dayPreview:not([hidden])) ~ .explore-nav {top:calc(76px + env(safe-area-inset-top))}
+  #map-screen .sky-head:has(#dayPreview:not([hidden])) ~ .mode-switch {top:calc(136px + env(safe-area-inset-top))}
+}

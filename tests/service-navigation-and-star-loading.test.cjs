@@ -46,7 +46,7 @@ test('Star displays first-load progress, then a persistent retry after a failed 
     if(url.pathname==='/star/')return route.fulfill({contentType:'text/html',body:read('star/index.html')});
     if(url.pathname==='/star/navigation.js')return route.fulfill({contentType:'text/javascript',body:read('star/navigation.js')});
     if(url.pathname==='/star/orbit.css')return route.fulfill({contentType:'text/css',body:read('star/orbit.css')});
-    if(url.pathname==='/star/guitar-music.js')return route.fulfill({contentType:'text/javascript',body:'export function leaveFilm(){};export function updateMusicButtons(){}'});
+    if(url.pathname==='/star/guitar-music.js')return route.fulfill({contentType:'text/javascript',body:'export function setSleepMode(){};export function leaveFilm(){};export function updateMusicButtons(){}'});
     if(url.pathname==='/star/share.js')return route.fulfill({contentType:'text/javascript',body:''});
     if(url.pathname==='/star/app.js'){
       await wait;

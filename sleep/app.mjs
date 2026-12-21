@@ -1,259 +1,285 @@
-import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=7'
-import {verify,release,remember} from './media.mjs?v=7'
+import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=8'
+import {verify,release,remember} from './media.mjs?v=8'
 
-const $ = selector => document.querySelector(selector)
-const main = $('main'), night = $('#night'), hint = $('#night span'), warm = $('#warm')
-const clock = () => performance.now()/1000
-const verified = new Map()
-let items = [], category = '전체', active, hold, hide
+export function mountSleep(root, {beforePlay} = {}) {
+  let suspended = false
+  const $ = selector => root.querySelector(selector)
+  const main = $('main'), night = $('#night'), hint = $('#night span'), warm = $('#warm')
+  const clock = () => performance.now()/1000
+  const verified = new Map()
+  let items = [], category = '전체', active, hold, hide
 
-function message(text) {
-  $('p').textContent = text
-  $('p').hidden = !text
-}
+  function message(text) {
+    $('p').textContent = text
+    $('p').hidden = !text
+  }
 
-const motion = matchMedia('(prefers-reduced-motion: reduce)')
-const visible = new Set()
-function updatePreviews() {
-  for (const video of visible) {
-    if (active || document.hidden || motion.matches || navigator.connection?.saveData) {
-      video.pause()
-    } else {
-      if (!video.hasAttribute('src')) video.src = video.dataset.src
-      video.play().catch(() => video.classList.remove('playing'))
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const visible = new Set()
+  function updatePreviews() {
+    for (const video of visible) {
+      if (suspended || active || document.hidden || motion.matches || navigator.connection?.saveData) {
+        video.pause()
+      } else {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src
+        video.play().catch(() => video.classList.remove('playing'))
+      }
     }
   }
-}
-const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
-  for (const {target,isIntersecting} of entries) {
-    if (isIntersecting && target.isConnected) visible.add(target)
-    else {
-      visible.delete(target)
-      target.pause()
+  const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting && target.isConnected) visible.add(target)
+      else {
+        visible.delete(target)
+        target.pause()
+      }
     }
-  }
-  updatePreviews()
-})
-motion.addEventListener?.('change',updatePreviews)
-navigator.connection?.addEventListener('change',updatePreviews)
-
-function card(item) {
-  const ready = verified.has(item)
-  const row = document.createElement(ready ? 'button' : 'article')
-  row.className = 'card'
-  const poster = new Image()
-  poster.alt = ''
-  poster.loading = 'lazy'
-  poster.decoding = 'async'
-  poster.onerror = () => poster.remove()
-  if (item.poster) {
-    poster.src = item.poster
-    row.append(poster)
-  }
-  if (ready && item.preview && observer) {
-    const clip = document.createElement('video')
-    clip.defaultMuted = clip.muted = clip.loop = clip.playsInline = true
-    clip.preload = 'none'
-    clip.poster = item.poster
-    clip.dataset.src = item.preview
-    clip.onplaying = () => clip.classList.add('playing')
-    clip.onpause = clip.onerror = clip.onwaiting = () => clip.classList.remove('playing')
-    row.append(clip)
-    observer.observe(clip)
-  }
-  function line(name,text) {
-    const el = document.createElement('span')
-    el.className = name
-    el.textContent = text
-    row.append(el)
-  }
-  line('badge',ready ? '90분' : '준비 중')
-  line('category',item.category)
-  line('title',item.title)
-  if (item.mood) line('mood',item.mood)
-  if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
-  if (ready) row.onclick = () => play(item)
-  return row
-}
-
-function render() {
-  if (observer) observer.disconnect()
-  for (const video of visible) video.pause()
-  visible.clear()
-  const picks = tonight(items.filter(item => verified.has(item)))
-  const all = category === '전체'
-  const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
-    : items.filter(item=>item.category === category)
-  $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
-  for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
-  $('#list').replaceChildren(...rows.map(card))
-  if (!rows.length) $('#list').textContent = '준비 중'
-}
-
-async function wake(s) {
-  if (!navigator.wakeLock || document.hidden || s.lock || s.requesting) return
-  s.requesting = true
-  try {
-    const lock = await navigator.wakeLock.request('screen')
-    if (active !== s) await lock.release()
-    else {
-      s.lock = lock
-      lock.onrelease = () => s.lock = null
-    }
-  } catch { /* Some browsers deny wake locks. */ }
-  finally { s.requesting = false }
-}
-
-function stop(s, reason) {
-  if (!s || active !== s) return
-  active = null
-  clearTimeout(hold)
-  clearTimeout(hide)
-  clearTimeout(s.timeout)
-  clearInterval(s.timer)
-  cancelAnimationFrame(s.frame)
-  clearTimeout(s.deadline)
-  s.abort.abort()
-  for (const el of [s.audio,s.video]) {
-    el.onerror = el.onwaiting = el.onplaying = null
-    el.pause()
-    el.removeAttribute('src')
-    el.load()
-    el.remove()
-  }
-  s.ctx?.close().catch(()=>{})
-  s.lock?.release().catch(()=>{})
-  warm.style.opacity = 0
-  hint.hidden = reason !== 'ended'
-  if (reason === 'ended') {
-    hint.textContent = '화면을 꺼 주세요'
-    return
-  }
-  if (reason === 'error') {
-    release(s.pair)
-    verified.delete(s.item)
-    message('미디어를 재생할 수 없어요.')
-    render()
-  }
-  night.hidden = true
-  main.hidden = false
-  updatePreviews()
-  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{})
-}
-
-function tick(s) {
-  if (s !== active) return
-  const now = clock()
-  if (s.tick(now)) return stop(s,'ended')
-  s.video.style.opacity = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
-  warm.style.opacity = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
-}
-
-async function play(item) {
-  const pair = verified.get(item)
-  if (active || !pair) return
-  const s = active = Object.assign(new Session(), {
-    item,pair,intro:Infinity,video:document.createElement('video'),audio:new Audio(),abort:new AbortController()
+    updatePreviews()
   })
-  message('')
-  main.hidden = true
-  updatePreviews()
-  night.hidden = false
-  hint.hidden = true
-  night.prepend(s.video)
-  s.start(clock())
-  const fail = () => stop(s,'error')
-  const waiting = new Set([s.video,s.audio])
-  function watch() {
+  motion.addEventListener?.('change',updatePreviews)
+  navigator.connection?.addEventListener('change',updatePreviews)
+
+  function card(item) {
+    const ready = verified.has(item)
+    const row = document.createElement(ready ? 'button' : 'article')
+    row.className = 'card'
+    const poster = new Image()
+    poster.alt = ''
+    poster.loading = 'lazy'
+    poster.decoding = 'async'
+    poster.onerror = () => poster.remove()
+    if (item.poster) {
+      poster.src = item.poster
+      row.append(poster)
+    }
+    if (ready && item.preview && observer) {
+      const clip = document.createElement('video')
+      clip.defaultMuted = clip.muted = clip.loop = clip.playsInline = true
+      clip.preload = 'none'
+      clip.poster = item.poster
+      clip.dataset.src = item.preview
+      clip.onplaying = () => clip.classList.add('playing')
+      clip.onpause = clip.onerror = clip.onwaiting = () => clip.classList.remove('playing')
+      row.append(clip)
+      observer.observe(clip)
+    }
+    function line(name,text) {
+      const el = document.createElement('span')
+      el.className = name
+      el.textContent = text
+      row.append(el)
+    }
+    line('badge',ready ? '90분' : '준비 중')
+    line('category',item.category)
+    line('title',item.title)
+    if (item.mood) line('mood',item.mood)
+    if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
+    if (ready) row.onclick = () => play(item)
+    return row
+  }
+
+  function render() {
+    if (observer) observer.disconnect()
+    for (const video of visible) video.pause()
+    visible.clear()
+    const picks = tonight(items.filter(item => verified.has(item)))
+    const all = category === '전체'
+    const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
+      : items.filter(item=>item.category === category)
+    $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
+    for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
+    $('#list').replaceChildren(...rows.map(card))
+    if (!rows.length) $('#list').textContent = '준비 중'
+  }
+
+  async function wake(s) {
+    if (!navigator.wakeLock || document.hidden || s.lock || s.requesting) return
+    s.requesting = true
+    try {
+      const lock = await navigator.wakeLock.request('screen')
+      if (active !== s) await lock.release()
+      else {
+        s.lock = lock
+        lock.onrelease = () => s.lock = null
+      }
+    } catch { /* Some browsers deny wake locks. */ }
+    finally { s.requesting = false }
+  }
+
+  function stop(s, reason) {
+    if (!s || active !== s) return
+    active = null
+    clearTimeout(hold)
+    clearTimeout(hide)
     clearTimeout(s.timeout)
-    if (waiting.size) s.timeout = setTimeout(fail,15000)
+    clearInterval(s.timer)
+    cancelAnimationFrame(s.frame)
+    clearTimeout(s.deadline)
+    s.abort.abort()
+    for (const el of [s.audio,s.video]) {
+      el.onerror = el.onwaiting = el.onplaying = null
+      el.pause()
+      el.removeAttribute('src')
+      el.load()
+      el.remove()
+    }
+    s.ctx?.close().catch(()=>{})
+    s.lock?.release().catch(()=>{})
+    warm.style.opacity = 0
+    hint.hidden = reason !== 'ended'
+    if (document.fullscreenElement === night) document.exitFullscreen().catch(()=>{})
+    if (reason === 'ended') {
+      hint.textContent = '화면을 꺼 주세요'
+      return
+    }
+    if (reason === 'error') {
+      release(s.pair)
+      verified.delete(s.item)
+      message('미디어를 재생할 수 없어요.')
+      render()
+    }
+    night.hidden = true
+    main.hidden = false
+    updatePreviews()
   }
-  try {
-    s.ctx = new AudioContext()
-    const gain = s.ctx.createGain()
-    s.ctx.createMediaElementSource(s.audio).connect(gain).connect(s.ctx.destination)
-    gain.gain.value = 0
-    const resume = s.ctx.resume()
-    s.video.playsInline = true
-    s.video.muted = true
-    s.video.disablePictureInPicture = true
-    s.video.loop = true
-    s.audio.loop = item.kind === 'loop'
-    for (const el of waiting) {
-      el.crossOrigin = 'anonymous'
-      el.onerror = fail
-      el.onwaiting = () => { waiting.add(el); watch() }
-      el.onplaying = () => { waiting.delete(el); watch() }
-    }
-    s.video.src = pair.video
-    s.audio.src = pair.audio
-    watch()
-    const playing = Promise.all([resume,s.video.play(),s.audio.play()])
-    night.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})
-    wake(s)
-    s.deadline = setTimeout(()=>tick(s),Math.ceil((s.origin+5400-clock())*1000))
-    s.timer = setInterval(()=>tick(s),100)
-    await playing
-    if (active !== s) return
-    // Start the entrance after buffering, keeping the original session deadline.
-    s.intro = clock()
-    const now = s.ctx.currentTime
-    const origin = now - (s.intro - s.origin)
-    gain.gain.setValueAtTime(0,now)
-    gain.gain.linearRampToValueAtTime(.18,now+FADE_IN)
-    gain.gain.setValueAtTime(.18,origin+3600)
-    gain.gain.exponentialRampToValueAtTime(.18*fade(5399.999),origin+5399.999)
-    gain.gain.setValueAtTime(0,origin+5400)
-    function enter() {
-      tick(s)
-      if (active === s && clock()-s.intro < FADE_IN) s.frame = requestAnimationFrame(enter)
-    }
-    enter()
-    remember(pair,s.abort.signal).catch(()=>{})
-  } catch { fail() }
-}
 
-night.oncontextmenu = event => event.preventDefault()
-night.onpointerdown = event => {
-  if (!active || !event.isPrimary || event.button !== 0) return
-  if (!hint.hidden) return stop(active)
-  night.setPointerCapture(event.pointerId)
-  hold = setTimeout(()=>{
-    hint.textContent = '한 번 더 누르면 종료'
-    hint.hidden = false
-    hide = setTimeout(()=>hint.hidden = true,6000)
-  },2700)
-}
-night.onpointerup = night.onpointercancel = night.onlostpointercapture = () => clearTimeout(hold)
-addEventListener('pagehide',()=>stop(active))
-document.onvisibilitychange = () => {
-  updatePreviews()
-  clearTimeout(hold)
-  if (active) tick(active)
-  if (active && !document.hidden) wake(active)
-}
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=7').catch(()=>{})
-try {
-  const catalog = await fetch('catalog.json?v=7').then(response=>response.json())
-  items = catalog.filter(item=>item.status === 'pending')
-  const counts = new Map()
-  for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)
-  for (const name of ['전체',...counts.keys()]) {
-    const tab = document.createElement('button')
-    tab.dataset.name = name
-    tab.textContent = name
-    if (counts.has(name)) {
-      const count = document.createElement('small')
-      count.textContent = counts.get(name) + (items.some(i=>i.category===name) ? '' : ' · 준비 중')
-      tab.append(count)
-    }
-    tab.onclick = () => { category = name; render() }
-    $('nav').append(tab)
+  function tick(s) {
+    if (s !== active) return
+    const now = clock()
+    if (s.tick(now)) return stop(s,'ended')
+    s.video.style.opacity = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
+    warm.style.opacity = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
   }
-  render()
-  for (const item of items) verify(item).then(pair=>{
-    if (!pair) return
-    verified.set(item,pair)
-    render()
+
+  async function play(item) {
+    const pair = verified.get(item)
+    if (suspended || active || !pair) return
+    beforePlay?.()
+    const s = active = Object.assign(new Session(), {
+      item,pair,intro:Infinity,video:document.createElement('video'),audio:new Audio(),abort:new AbortController()
+    })
+    message('')
+    main.hidden = true
+    updatePreviews()
+    night.hidden = false
+    hint.hidden = true
+    night.prepend(s.video)
+    s.start(clock())
+    const fail = () => stop(s,'error')
+    const waiting = new Set([s.video,s.audio])
+    function watch() {
+      clearTimeout(s.timeout)
+      if (waiting.size) s.timeout = setTimeout(fail,15000)
+    }
+    try {
+      s.ctx = new AudioContext()
+      const gain = s.ctx.createGain()
+      s.ctx.createMediaElementSource(s.audio).connect(gain).connect(s.ctx.destination)
+      gain.gain.value = 0
+      const resume = s.ctx.resume()
+      s.video.playsInline = true
+      s.video.muted = true
+      s.video.disablePictureInPicture = true
+      s.video.loop = true
+      s.audio.loop = item.kind === 'loop'
+      for (const el of waiting) {
+        el.crossOrigin = 'anonymous'
+        el.onerror = fail
+        el.onwaiting = () => { waiting.add(el); watch() }
+        el.onplaying = () => { waiting.delete(el); watch() }
+      }
+      s.video.src = pair.video
+      s.audio.src = pair.audio
+      watch()
+      const playing = Promise.all([resume,s.video.play(),s.audio.play()])
+      night.requestFullscreen?.({navigationUI:'hide'}).then(()=>{
+        if (!active && document.fullscreenElement === night) return document.exitFullscreen()
+      }).catch(()=>{})
+      wake(s)
+      s.deadline = setTimeout(()=>tick(s),Math.ceil((s.origin+5400-clock())*1000))
+      s.timer = setInterval(()=>tick(s),100)
+      await playing
+      if (active !== s) return
+      // Start the entrance after buffering, keeping the original session deadline.
+      s.intro = clock()
+      const now = s.ctx.currentTime
+      const origin = now - (s.intro - s.origin)
+      gain.gain.setValueAtTime(0,now)
+      gain.gain.linearRampToValueAtTime(.18,now+FADE_IN)
+      gain.gain.setValueAtTime(.18,origin+3600)
+      gain.gain.exponentialRampToValueAtTime(.18*fade(5399.999),origin+5399.999)
+      gain.gain.setValueAtTime(0,origin+5400)
+      function enter() {
+        tick(s)
+        if (active === s && clock()-s.intro < FADE_IN) s.frame = requestAnimationFrame(enter)
+      }
+      enter()
+      remember(pair,s.abort.signal).catch(()=>{})
+    } catch { fail() }
+  }
+
+  night.oncontextmenu = event => event.preventDefault()
+  night.onpointerdown = event => {
+    if (!active || !event.isPrimary || event.button !== 0) return
+    if (!hint.hidden) return stop(active)
+    night.setPointerCapture(event.pointerId)
+    hold = setTimeout(()=>{
+      hint.textContent = '한 번 더 누르면 종료'
+      hint.hidden = false
+      hide = setTimeout(()=>hint.hidden = true,6000)
+    },2700)
+  }
+  night.onpointerup = night.onpointercancel = night.onlostpointercapture = () => clearTimeout(hold)
+  function suspend() {
+    suspended = true
+    stop(active)
+    night.hidden = true
+    main.hidden = false
+    for (const video of root.querySelectorAll('.card video[src]')) {
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    }
+  }
+  function resume() {
+    suspended = false
+    updatePreviews()
+  }
+  addEventListener('pagehide',suspend)
+  addEventListener('pageshow',()=>{ if (!root.hidden) resume() })
+  document.addEventListener('visibilitychange', () => {
+    updatePreviews()
+    clearTimeout(hold)
+    if (active) tick(active)
+    if (active && !document.hidden) wake(active)
   })
-} catch { message('목록을 불러올 수 없어요.') }
+
+  async function loadCatalog() {
+    try {
+      const catalog = await fetch(new URL('./catalog.json?v=8',import.meta.url)).then(response=>response.json())
+      items = catalog.filter(item=>item.status === 'pending')
+      const counts = new Map()
+      for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)
+      for (const name of ['전체',...counts.keys()]) {
+        const tab = document.createElement('button')
+        tab.dataset.name = name
+        tab.textContent = name
+        if (counts.has(name)) {
+          const count = document.createElement('small')
+          count.textContent = counts.get(name) + (items.some(i=>i.category===name) ? '' : ' · 준비 중')
+          tab.append(count)
+        }
+        tab.onclick = () => { category = name; render() }
+        $('nav').append(tab)
+      }
+      render()
+      for (const item of items) verify(item).then(pair=>{
+        if (!pair) return
+        verified.set(item,pair)
+        render()
+      })
+    } catch { message('목록을 불러올 수 없어요.') }
+  }
+  loadCatalog()
+  return {suspend,resume}
+}
