@@ -23,6 +23,23 @@ public class SleepTest {
         assertFalse(session.tick(6000000));
     }
 
+    @Test public void naturalColorWarmTimeline() {
+        assertEquals(0, Fade.warmth(0), 0);
+        assertEquals(0, Fade.warmth(1800), 0);
+        assertEquals(0.5, Fade.warmth(2700), 1e-9);
+        assertEquals(1, Fade.warmth(3600), 0);
+        assertEquals(1, Fade.warmth(5400), 0);
+        for (int t=1801; t<3600; t++) assertTrue(Fade.warmth(t)>Fade.warmth(t-1));
+        assertEquals(0.95f, Fade.START_BRIGHTNESS, 1e-6);
+        assertEquals(0.16f, Fade.MAX_WARM_ALPHA, 1e-6);
+        assertEquals(1, Fade.fade(3600), 0);
+        assertEquals(0, Fade.fade(5400), 0);
+        Session session = new Session();
+        session.start(1000);
+        assertEquals(0, session.elapsed(1000), 0);
+        assertEquals(2700, session.elapsed(1000+2700000), 0);
+    }
+
     @Test public void bundledCatalog() throws Exception {
         byte[] bytes=Files.readAllBytes(Paths.get("../app/src/sleep/assets/catalog.json"));
         List<Theme> themes=Theme.parse(new String(bytes,"UTF-8"));

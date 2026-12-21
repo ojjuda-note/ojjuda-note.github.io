@@ -1,6 +1,6 @@
-import {canProbe,playable} from './core.mjs?v=5'
+import {canProbe,playable} from './core.mjs?v=6'
 
-const cacheName = 'sleep-recordings-3'
+const cacheName = 'sleep-recordings-4'
 async function cache() {
   try { return await window.caches?.open(cacheName) } catch { return null }
 }
@@ -12,7 +12,7 @@ async function resolve(url) {
 
 function hasFiles(pair) {
   return new Promise(resolve => {
-    const worker = new Worker('./probe.js?v=5')
+    const worker = new Worker('./probe.js?v=6')
     const timeout = setTimeout(()=>finish(false),9000)
     function finish(ok) {
       clearTimeout(timeout)
@@ -72,7 +72,7 @@ export async function remember(pair, signal) {
   if (!store) return
   for (const url of [pair.audio,pair.video]) {
     if (signal.aborted || url.startsWith('blob:') || await store.match(url)) continue
-    const response = await fetch(url,{signal})
+    const response = await fetch(url,{signal,cache:'no-store'})
     if (response.status === 200 && /^(audio|video)\//.test(response.headers.get('content-type'))) {
       await store.put(url,response)
     }

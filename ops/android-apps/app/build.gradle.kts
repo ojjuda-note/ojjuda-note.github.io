@@ -40,8 +40,13 @@ android {
                 dimension = "app"
                 applicationId = "kr.ojjuda.$app"
                 if (app == "admin" || app == "sleep") {
-                    versionCode = 1
-                    versionName = "1.0.0"
+                    if (app == "sleep") {
+                        versionCode = 2
+                        versionName = "1.0.1"
+                    } else {
+                        versionCode = 1
+                        versionName = "1.0.0"
+                    }
                 } else if (app in newerApps) {
                     // Keep the existing -PnewAppVersion* release interface.
                     // Lifetime 2.0.5 was code 14; its next candidate is 15.

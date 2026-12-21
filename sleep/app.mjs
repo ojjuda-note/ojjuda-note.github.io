@@ -1,8 +1,8 @@
-import {Session,tonight,fade,START_BRIGHTNESS} from './core.mjs?v=5'
-import {verify,release,remember} from './media.mjs?v=5'
+import {Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=6'
+import {verify,release,remember} from './media.mjs?v=6'
 
 const $ = selector => document.querySelector(selector)
-const main = $('main'), night = $('#night'), hint = $('#night span')
+const main = $('main'), night = $('#night'), hint = $('#night span'), warm = $('#warm')
 const clock = () => performance.now()/1000
 const verified = new Map()
 let items = [], category = '전체', active, hold, hide
@@ -62,6 +62,7 @@ function stop(s, reason) {
   }
   s.ctx?.close().catch(()=>{})
   s.lock?.release().catch(()=>{})
+  warm.style.opacity = 0
   hint.hidden = reason !== 'ended'
   if (reason === 'ended') {
     hint.textContent = '화면을 꺼 주세요'
@@ -80,8 +81,10 @@ function stop(s, reason) {
 
 function tick(s) {
   if (s !== active) return
-  if (s.tick(clock())) return stop(s,'ended')
+  const now = clock()
+  if (s.tick(now)) return stop(s,'ended')
   s.video.style.opacity = START_BRIGHTNESS*s.level
+  warm.style.opacity = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
 }
 
 async function play(item) {
@@ -154,9 +157,9 @@ document.onvisibilitychange = () => {
   if (active) tick(active)
   if (active && !document.hidden) wake(active)
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=5').catch(()=>{})
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./offline.js?v=6').catch(()=>{})
 try {
-  const catalog = await fetch('catalog.json?v=5').then(response=>response.json())
+  const catalog = await fetch('catalog.json?v=6').then(response=>response.json())
   items = catalog.filter(item=>item.status === 'pending')
   for (const name of new Set(['전체',...items.map(item=>item.category)])) {
     const tab = document.createElement('button')

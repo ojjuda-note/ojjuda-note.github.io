@@ -7,6 +7,7 @@ public final class Session {
     private double level;
 
     public long remaining(long now) { return origin + 5400000L - now; }
+    public double elapsed(long now) { return state == State.IDLE ? 0 : (now - origin) / 1000.0; }
     public State state() { return state; }
     public float level() { return (float) level; }
     public void start(long elapsedMs) {
