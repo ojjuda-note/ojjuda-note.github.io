@@ -1,6 +1,9 @@
-import {build} from './scene.mjs?v=3d6';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d6';
+import {build} from './scene.mjs?v=3d7';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d7';
+import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d7';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
+const mission=!host&&new URLSearchParams(location.search).has('mission');
+let missionIndex=0,cleared=0,missionWon=false;
 const table=build(canvas,host?.kind.startsWith('carom'));
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
@@ -43,26 +46,26 @@ function sync(){
 function start(){
  hudKey="";
  if(host){sync();return}
- level=+$('level').value;s=rack(+$('kind').value);clip=last=null;aiAt=0;note='';aim();
+ level=mission?-1:+$('level').value;s=mission?missionRack(missionIndex):rack(+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();
 }
 $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 start();
-function players(){return host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
-function label(){return s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
+function players(){return mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
+function label(){return mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
 function hud(){
  const names=players();
  names.forEach((name,i)=>{
   const el=$(i?'right':'left');el.className=i===s.turn?'on':'';
   el.textContent=name;const sub=document.createElement('small');
-  sub.textContent=s.carom?source.score[i?'p2':'p1']+' / '+source.target:s.team[i]?[null,'단색','줄무늬'][s.team[i]]:i===s.turn?'차례':'';
+  sub.textContent=mission?(i===0?missionStages[missionIndex].title:''):s.carom?source.score[i?'p2':'p1']+' / '+source.target:s.team[i]?[null,'단색','줄무늬'][s.team[i]]:i===s.turn?'차례':'';
   el.append(sub)
  });
  $('rule').textContent=label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
- const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?'경기 종료':host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 노란 버튼을 당기세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 노란 버튼을 당기세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
- $('replay').disabled=!last||(!ready()&&!clip?.replay);
+ $('replay').disabled=!last||(!ready()&&!clip?.replay&&s.winner===null);
  $('replay').textContent=clip?.replay?'다시 보기 종료':'다시 보기';$('new').disabled=!!host&&!ready();
 }
 function hit(p){
@@ -111,8 +114,16 @@ function tick(time){
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155)}
   if(t>=clip.frames.length){
    if(!clip.replay){
-    s=clip.next;toast(clip.note);aiAt=time+1100;
-    if(s.winner===null)aim();else openMenu()
+    if(mission){
+     missionWon=missionCleared(clip,missionIndex);s=clip.next;
+     s.turn=0;s.hand=false;s.winner=missionWon?0:1;
+     if(missionWon)cleared++;
+     toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
+     openMenu()
+    }else{
+     s=clip.next;toast(clip.note);aiAt=time+1100;
+     if(s.winner===null)aim();else openMenu()
+    }
    }
    clip=null;draw=s;show=ready()
   }else{
@@ -129,7 +140,7 @@ function tick(time){
  }
  if(moving){
   const [az,el]=table.angles();
-  readout=panMode?'화면을 끌어 이동':innerHeight<=540&&innerWidth>innerHeight?'회전 '+az+'°\n높이 '+el+'°':'화면을 끌어 회전 '+az+'° · 높이 '+el+'°'
+  readout=panMode?'화면을 끌어 이동':table.eye()?'샷 시점':innerHeight<=540&&innerWidth>innerHeight?'회전 '+az+'°\n높이 '+el+'°':'화면을 끌어 회전 '+az+'° · 높이 '+el+'°'
  }
  const zoom=table.zoomLevel(),zoomLabel='확대 '+(Math.round(zoom*10)/10)+'×';
  if($('zoom').textContent!==zoomLabel){
@@ -137,18 +148,21 @@ function tick(time){
   $('zoom').textContent=zoomLabel;
   $('zoom').setAttribute('aria-label',zoom>=5.95?'당구대 원래 크기':'당구대 확대 '+Math.round(zoom*100)+'%')
  }
- const key=[innerWidth,innerHeight,moving,readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
+ const key=[innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
- table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact);dirty=false;requestAnimationFrame(tick)
+ const eyeActive=ready()||stroke!==null&&(host||!s.turn||level<0)||!!clip?.replay&&moving;
+ if(clip?.replay&&moving&&table.eye())a=clip.direction;
+ table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving);dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
 const points=new Map();
-let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint;
+let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 function move(e){
  if(!points.has(e.pointerId))return;
  points.set(e.pointerId,e);
  if(points.size===2){
+  eyeDrag=null;
   const d=distance(),[a,b]=[...points.values()],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   if(!pinch&&beforePinch&&!moving&&beforePinch.state===s){
    angle=beforePinch.angle;
@@ -164,6 +178,13 @@ function move(e){
   orbitOrigin={x:e.x,y:e.y};return
  }
  if(!ready()||beforePinch?.state!==s)return;
+ if(eyeDrag&&eyeDrag.id===e.pointerId){
+  const dx=e.x-eyeDrag.x,dy=e.y-eyeDrag.y;
+  if(eyeDrag.dragged||Math.hypot(dx,dy)>5){
+   eyeDrag.dragged=true;lastTap=0;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
+  }
+  return
+ }
  const q=table.point(e.clientX,e.clientY);if(!q)return;
  const c=cue();
  if(placing){
@@ -185,10 +206,20 @@ canvas.onpointerdown=e=>{
   }else {lastTap=now();lastPoint={...beforePinch,x:e.x,y:e.y}}
  }else lastTap=0;
  const q=table.point(e.clientX,e.clientY);
- placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);move(e)
+ placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);
+ if(points.size===1&&table.eye()&&ready()&&!placing){eyeDrag={id:e.pointerId,x:e.x,y:e.y,angle,dragged:false};return}
+ move(e)
 };
 canvas.onpointermove=move;
-canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(!points.size){pinch=0;orbitOrigin=null}};
+canvas.onpointerup=e=>{
+ if(eyeDrag?.id===e.pointerId&&!eyeDrag.dragged&&!pinch&&ready()&&beforePinch?.state===s){
+  const q=table.point(e.clientX,e.clientY),c=cue();
+  if(q&&Math.abs(q.x)<=25&&Math.abs(q.z)<=50&&Math.hypot(q.x-c.x,q.z-c.z)>2){
+   angle=Math.atan2(q.x-c.x,c.z-q.z);dirty=true
+  }
+ }
+};
+canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 function charge(p){
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';power.querySelector('span').textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';dirty=true
 }
@@ -199,7 +230,7 @@ power.onpointerup=e=>{
  const p=force;drag=null;charge(0);
  if(ready()&&p>.045)hit(p);else toast('노란 버튼을 위로 당겼다가 놓으세요')
 };
-addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0});
+addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0;eyeDrag=null});
 power.onlostpointercapture=()=>{drag=null;charge(0)};
 for(const sign of [-1,1]){
  const el=$(sign===1?'plus':'minus');let timer;
@@ -246,15 +277,30 @@ $('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').o
 $('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-78)/61,(78-e.y+r.y)/61)};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
 function openMenu(){
+ if(mission){
+  const all=missionWon&&missionIndex===missionStages.length-1;
+  $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
+  $('guide').textContent=all?'5개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
+  $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
+  $('resume').textContent=s.winner===null?'계속하기':'당구대 보기';
+  $('new').classList.toggle('gold',s.winner!==null);$('resume').classList.toggle('gold',s.winner===null);
+ }else{
  $('title').textContent=!host&&s.winner!==null?players()[s.winner]+' 승리':label()+' · 경기 메뉴';
- $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점을 누르고 화면을 끌어 방향과 높이를 맞추세요. 확대 버튼 또는 두 손가락으로 확대·이동하세요.';
- $('setup').hidden=!!host;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
+ $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점 → 샷 시점에서 큐 뒤 눈높이로 조준할 수 있어요. 좌우로 끌어 조준하고 공을 친 뒤에는 전체 화면으로 돌아갑니다.';
+ }
+ $('setup').hidden=!!host||mission;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
  if(!panel.open)panel.showModal()
 }
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
-$('new').onclick=()=>{panel.close();if(host)host.again();else start()};
+$('new').onclick=()=>{panel.close();if(host)host.again();else{
+ if(mission&&missionWon){
+  if(missionIndex+1<missionStages.length)missionIndex++;
+  else {missionIndex=0;cleared=0}
+ }
+ start()
+ }};
 $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;openMenu()};
-$('replay').onclick=()=>{if(clip?.replay){clip=null;panel.close();hudKey='';dirty=true;return}if(!last||!ready())return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){clip=null;panel.close();hudKey='';dirty=true;return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
  if(panel.open||$('english').open)return;
  if(moving){

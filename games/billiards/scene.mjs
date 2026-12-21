@@ -1,6 +1,6 @@
-import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d6';
+import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d7';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d6';
+import {R,holes,ray} from './physics.mjs?v=3d7';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -152,6 +152,8 @@ export function build(canvas,carom){
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(64,64,g=>{
   const f=g.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,'#000818df');f.addColorStop(.48,'#00081780');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,64,64)
  })});
+ const missionMarker=mesh(new T.TorusGeometry(2.9,.115,10,48),new T.MeshBasicMaterial({color:0xffd45b}),0,1.77,0);
+ missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
  const models=[],sphere=new T.SphereGeometry(R,56,36);
  function ball(n){
   const finish=mat(0xffffff,{map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),specular:0x45454c,shininess:100});
@@ -186,26 +188,36 @@ export function build(canvas,carom){
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
  let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null,focusY=0;
+ let eyeMode=false,eyeMix=0,eyeTarget=0,eyeBall={x:0,z:27},eyeAim=0;
+ const look=new V();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const orient=()=>landscape?Math.PI/2:0;
  function position(){
-  const p=framing(yaw,tilt,camera.aspect,fw,fh,camera.fov);
-  camera.position.set(p.x,p.y,p.z);camera.lookAt(0,0,0);camera.updateMatrixWorld();
-  middle=p.mid+offset;
+  const p=framing(yaw,tilt,camera.aspect,fw,fh,32),e=cueEye(eyeBall,eyeAim);
+  const mix=eyeMix;
+  const description=mix>.5?'큐 뒤 샷 시점':'3D 당구대';
+  if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
+  camera.fov=32+(landscape?55-32:58-32)*mix;
+  camera.position.set(p.x+(e.x-p.x)*mix,p.y+(e.y-p.y)*mix,p.z+(e.z-p.z)*mix);
+  look.set(e.tx*mix,e.ty*mix,e.tz*mix);
+  camera.lookAt(look);camera.updateMatrixWorld();
+  middle=p.mid*(1-mix)+offset;
   city.offset.set(baseX+(yaw-orient())/tau,baseY);
   project()
  }
  function preset(mode,a,cue){
   zoomTween=null;
   const behind=mode==='cue';
+  eyeMode=behind;eyeTarget=behind?1:0;
+  if(behind){eyeBall={x:cue.x,z:cue.z};eyeAim=a}
   custom=mode!=='home';
-  heading=nearest(yaw,behind?behindCue(a,cue,.39,camera.aspect,fw,fh):mode==='over'?yaw:orient());
-  goal=behind?.39:mode==='over'?elevation(2):.998;
+  heading=nearest(yaw,behind?behindCue(a,cue,.91,camera.aspect,fw,fh):mode==='over'?yaw:orient());
+  goal=behind?.91:mode==='over'?elevation(2):.998;
   zoom=1;panX=panY=0;project()
  }
  function orbit(dx,dy){
   zoomTween=null;
-  custom=true;
+  eyeMode=false;eyeTarget=0;custom=true;
   heading=yaw-dx*Math.PI*2/Math.max(280,innerWidth);
   goal=elevation(tilt+dy*2.05/Math.min(innerWidth,innerHeight));
   yaw=heading;tilt=goal;position()
@@ -268,6 +280,7 @@ export function build(canvas,carom){
  fit();addEventListener('resize',fit);
  return {
   orbit,preset,
+  eye:()=>eyeMode,
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){
@@ -295,7 +308,7 @@ export function build(canvas,carom){
   },
   home(){animateZoom(1,0,0)},
 
-  draw(s,a,p,guide,changed,stroke=null,contact=[0,0]){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false){
    const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
    if(zoomTween){
     const tween=zoomTween,f=Math.min(1,(t-tween.start)/160),smooth=1-(1-f)**3;
@@ -303,10 +316,18 @@ export function build(canvas,carom){
     if(f===1)zoomTween=null;
     project()
    }
-   if(goal!==tilt||heading!==yaw){
-    const k=reduced.matches?1:1-Math.exp(-dt/72);
-    const step=(a,b)=>Math.abs(b-a)<.001||k===1?b:a+(b-a)*k;
-    yaw=step(yaw,heading);tilt=step(tilt,goal);position()
+   let eyeChanged=false;
+   if(eyeMode){
+    eyeTarget=eyeActive?1:0;
+    const c=s.balls[s.cue||0];
+    if(eyeActive&&!freezeEye&&c&&!c.out&&(Math.abs(c.x-eyeBall.x)+Math.abs(c.z-eyeBall.z)>.0001||Math.abs(a-eyeAim)>.00001)){
+     eyeBall={x:c.x,z:c.z};eyeAim=a;heading=nearest(yaw,behindCue(a,c,.91,camera.aspect,fw,fh));eyeChanged=true
+    }
+   }
+   const k=reduced.matches?1:1-Math.exp(-dt/95);
+   const step=(a,b)=>Math.abs(b-a)<.001||k===1?b:a+(b-a)*k;
+   if(goal!==tilt||heading!==yaw||eyeMix!==eyeTarget||eyeChanged){
+    yaw=step(yaw,heading);tilt=step(tilt,goal);eyeMix=step(eyeMix,eyeTarget);position()
    }
    if(!changed&&!dirty)return;dirty=false;
    s.balls.forEach(({x,z,out,n,drop=0},i)=>{
@@ -324,6 +345,8 @@ export function build(canvas,carom){
     m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.17,.03,z+.16)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
+   missionMarker.visible=!!s.missionPocket&&s.winner===null;
+   if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],1.77,s.missionPocket[1]);
    stick.visible=guide||stroke!==null;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){

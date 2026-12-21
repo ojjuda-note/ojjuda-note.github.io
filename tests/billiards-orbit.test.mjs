@@ -65,3 +65,28 @@ test('03 eye follows cue even at the ends and long rails',()=>{
   }
  }
 });
+
+import {cueEye} from '../games/billiards/orbit.mjs';
+test('shot camera is close to the cue, aligned for all directions',()=>{
+ for(const ball of [{x:-23,z:-48},{x:0,z:27},{x:23,z:48}])for(let i=0;i<360;i+=5){
+  const a=i*Math.PI/180,p=cueEye(ball,a);
+  assert(Math.abs(Math.hypot(p.x-ball.x,p.z-ball.z)-14.8)<1e-9);
+  assert(Math.abs((p.x-ball.x)*Math.cos(a)+(p.z-ball.z)*Math.sin(a))<1e-9);
+  const tilt=Math.atan2(p.y-p.ty,Math.hypot(p.x-p.tx,p.z-p.tz))*180/Math.PI;
+  assert(tilt>3&&tilt<8)
+ }
+});
+
+import {missionRack,missionCleared,missionStages} from '../games/billiards/mission.mjs';
+test('five one-shot missions are physically achievable, including a bank',()=>{
+ const solutions=[[Math.PI/2,.25],[.341566808,.25],[.8221411513490535,.3],[.138234466,.25],[-2.13981956,.35]];
+ assert.equal(missionStages.length,solutions.length);
+ for(const [i,[a,p]] of solutions.entries()){
+  const s=missionRack(i),shot=shoot(s,a,p);
+  assert(missionCleared(shot,i),missionStages[i].title);
+  assert(!missionCleared(shoot(s,a+Math.PI,p),i));
+  assert(!missionCleared({...shot,events:[...shot.events,{type:'pot',n:0}]},i));
+  assert(!missionCleared({...shot,next:{...shot.next,balls:shot.next.balls.map(b=>b.n?{...b,x:-25.6,z:0}:b)}},i));
+  if(i===4)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
+ }
+});
