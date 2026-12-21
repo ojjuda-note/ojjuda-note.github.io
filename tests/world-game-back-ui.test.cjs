@@ -112,18 +112,18 @@ window.childReady=true;
         else await page.goBack();
       };
       const main = async () => {
-        await page.waitForFunction(() => history.state?.ojjudaWorld === 'main' && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],#gov.bl-ov iframe'));
+        await page.waitForFunction(() => history.state?.ojjudaWorld === 'main' && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]'));
         assert.equal(new URL(page.url()).pathname, '/world.html', 'closing a game stays inside World');
         assert.equal(await page.locator('#agit-hub-view').isVisible(), true, 'the Hub main screen returns');
         assert.equal(await page.evaluate(() => backFixture.exits), 0, 'game Back never exits the native app');
       };
       const arcade = async (scenario='Arcade return') => {
         try {
-          await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === false && history.state.ojjudaWorldHistory.route.tab === 'arcade' && !!document.querySelector('.arcade-home') && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],#gov.bl-ov iframe'),undefined,{timeout:30000});
+          await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === false && history.state.ojjudaWorldHistory.route.tab === 'arcade' && !!document.querySelector('.arcade-home') && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]'),undefined,{timeout:30000});
         } catch (error) {
           const state=await page.evaluate(()=>({url:location.href,tab:backFixture.state.tab,place:backFixture.state.place?.id,
             history:history.state,navigation:window.worldNavigationProbe?.(),gaming:document.body.classList.contains('gaming'),arcade:!!document.querySelector('.arcade-home'),
-            overlays:[...document.querySelectorAll('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],#gov.bl-ov iframe')]
+            overlays:[...document.querySelectorAll('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]')]
               .map(node=>({tag:node.tagName,id:node.id,classes:node.className,label:node.getAttribute('aria-label')}))})).catch(()=>null);
           console.error('Arcade Back failure:',JSON.stringify({native,scenario,state}));
           throw error;
@@ -149,6 +149,10 @@ window.childReady=true;
           else if (['janggi','chess','carom4','carom3','pool8'].includes(game)) await backFixture.link(game);
           else backFixture.open(game);
         }, game);
+        if(game==='bang'){
+          assert.equal(await page.locator(selector).count(),0,'retired Bang must not mount a game');
+          continue;
+        }
         await page.locator(selector).first().waitFor();
         await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === true);
         for (const frame of page.frames().slice(1)) await frame.waitForFunction(() => window.childReady);
