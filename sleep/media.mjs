@@ -1,6 +1,6 @@
 import {canProbe,playable} from './core.mjs?v=11'
 
-const cacheName = 'sleep-recordings-9'
+const cacheName = 'sleep-recordings-10'
 async function cache() {
   try { return await window.caches?.open(cacheName) } catch { return null }
 }
