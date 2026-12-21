@@ -1,6 +1,6 @@
-import {build} from './scene.mjs?v=3d7';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d7';
-import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d7';
+import {build} from './scene.mjs?v=3d8';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d8';
+import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d8';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const mission=!host&&new URLSearchParams(location.search).has('mission');
 let missionIndex=0,cleared=0,missionWon=false;

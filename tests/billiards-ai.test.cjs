@@ -71,3 +71,15 @@ const factory = html.slice(html.indexOf('function tp('), html.indexOf('var go=()
 const newGame = Function('D','g','newPracticeStreakRound','nn', factory+';return tp;')({online:false}, {}, ()=>null, e.init);
 assert.equal(newGame('carom4','ai').aiRun, 0, 'new games reset the AI run');
 console.log('PASS: billiards AI errors, difficulty, consecutive scoring, placement and turn reset');
+
+{
+  const {init,simulate}=engine(101),st=init('pool8');
+  st.balls=st.balls.slice(0,2);
+  Object.assign(st.balls[0],{x:250,y:600});
+  Object.assign(st.balls[1],{x:400,y:200});
+  const shot={dx:0,dy:-1,v:180,top:0,side:0},newRoll=simulate(st,shot,true),legacy=simulate(st,shot,true,true);
+  assert(newRoll.frames.length>legacy.frames.length*1.5,'local low-speed roll lasts longer');
+  assert(newRoll.frames.at(-1)[1]<legacy.frames.at(-1)[1],'local cue ball travels farther');
+  assert(legacy.balls[0].vx===0&&legacy.balls[0].vy===0);
+  console.log('local cloth resistance and legacy online replay OK');
+}

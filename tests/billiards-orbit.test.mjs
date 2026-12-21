@@ -90,3 +90,21 @@ test('five one-shot missions are physically achievable, including a bank',()=>{
   if(i===4)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
  }
 });
+
+import {clothDeceleration,shotSpeed} from '../games/billiards/physics.mjs';
+test('slow rolling uses constant realistic resistance and weak shots are controllable',()=>{
+ assert.equal(clothDeceleration(2),4.6);
+ assert.equal(clothDeceleration(12),4.6);
+ assert(Math.abs(clothDeceleration(40)-40.6)<.01);
+ assert(shotSpeed(.05)<20&&Math.abs(shotSpeed(.2)-77.6)<1e-9&&shotSpeed(1)===284);
+ const s={rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,balls:[{n:0,x:0,z:10},{n:1,x:20,z:-40}]};
+ const gentle=shoot(s,0,.05).frames;
+ const vs=gentle.slice(1).map((b,i)=>(gentle[i][1]-b[1])*60);
+ assert(vs.length>90&&vs.length<230,'weak shot slows progressively');
+ assert(vs.every((v,i)=>v>=-1e-6&&(!i||v<=vs[i-1]+1e-6)));
+ assert(vs.at(-1)<.2);
+ assert(gentle[0][1]-gentle.at(-1)[1]<25);
+ const full=shoot(rack(9),0,1);
+ assert(full.frames.length<24*60+3);
+ assert(full.frames.slice(-2).every((frame,i,a)=>!i||frame.every((x,j)=>Math.abs(x-a[0][j])<.02)));
+});

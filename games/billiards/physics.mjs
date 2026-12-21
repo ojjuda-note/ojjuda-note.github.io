@@ -1,6 +1,17 @@
 // Coordinates in tenths of the original 500 x 1000 playfield. Positive z faces the break end.
 export const R=1.12, D=R*2, holes=[[-25,-50],[25,-50],[-25,50],[25,50],[-25.6,0],[25.6,0]];
 const len=Math.hypot, group=n=>n<8?1:2;
+// Approximately 2.55 cm per table unit. Slow rolling resistance is ~0.012 g.
+// Smoothly blend into the original faster-shot losses; this is an approximation
+// of cloth and skid resistance rather than a full angular-velocity solver.
+export function clothDeceleration(v){
+  const blend=Math.min(1,Math.max(0,(v-12)/28)),mix=blend*blend*(3-2*blend);
+  return 4.6+(12+Math.min(v,36)*.65+v*.13-4.6)*mix;
+}
+export function shotSpeed(power){
+  const p=Math.min(1,Math.max(0,power));
+  return p<.2?5+(77.6-5)*Math.pow(p/.2,1.7):26+258*p;
+}
 export function rack(rule=8) {
   const order=rule===9?[1,4,2,7,9,5,6,3,8]:[1,10,3,12,8,6,4,15,2,13,9,5,11,14,7];
   const balls=[{n:0,x:0,z:27}];
@@ -55,20 +66,20 @@ export function resolve(s,balls,events){
 // Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
 export function shoot(s,angle,power,side=0,top=0){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
-  const speed=26+Math.min(1,Math.max(0,power))*258;
+  const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
   const record=()=>frames.push(balls.flatMap(b=>[b.x,b.z,b.out?1:0]));
   const dt=1/360;
   record();
   let touched=false;
-  for(let step=1;step<=360*14;step++){
+  for(let step=1;step<=360*24;step++){
     let moving=false;
     const t=step*dt;
     for(const b of balls){
       if(b.out)continue;
       const v=len(b.vx,b.vz);
       if(!v)continue;
-      const k=Math.max(0,1-(12+Math.min(v,36)*.65+v*.13)*dt/v);
+      const k=Math.max(0,1-clothDeceleration(v)*dt/v);
       b.vx*=k;b.vz*=k;b.x+=b.vx*dt;b.z+=b.vz*dt;
       moving=true;
       if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
