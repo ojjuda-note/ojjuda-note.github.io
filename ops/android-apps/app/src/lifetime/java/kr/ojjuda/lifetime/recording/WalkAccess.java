@@ -20,7 +20,25 @@ public final class WalkAccess {
             && Recording.alertsEnabled(c);
     }
     static boolean canResume(Context c){return allowed(c)&&!prefs(c).getBoolean("paused",false);}
+    private static final String ROUTE="autoRoute";
+    public static boolean routeAsked(Context c){return prefs(c).contains(ROUTE);}
+    public static boolean routeEnabled(Context c){return prefs(c).getBoolean(ROUTE,false);}
+    public static void route(Context c,boolean yes){
+        prefs(c).edit().putBoolean(ROUTE,yes).apply();
+        if(!yes)c.stopService(new android.content.Intent(c,PathService.class));
+    }
+    static boolean routeAllowed(Context c){
+        return routeEnabled(c)&&Recording.alertsEnabled(c)
+            && c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+    }
+    public static void ensureRoute(android.app.Activity c){
+        if(PathService.active||!routeAllowed(c))return;
+        try{Recording.begin(c,PathService.class);}
+        catch(RuntimeException e){Recording.issue="위치 설정을 확인하고 앱을 다시 열어 주세요.";}
+    }
     public static void ensure(Context c,boolean reopen){
+        // Never start a location service from a boot receiver.
+        if(c instanceof android.app.Activity)ensureRoute((android.app.Activity)c);
         if(!allowed(c))return;
         if(reopen)prefs(c).edit().putBoolean("paused",false).apply();
         if(!canResume(c)||WalkService.active)return;

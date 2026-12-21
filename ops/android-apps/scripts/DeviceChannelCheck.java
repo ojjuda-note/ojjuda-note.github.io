@@ -92,7 +92,15 @@ final class DeviceChannelCheck implements DeviceChannel.Transport {
         c.navigationStarted();
         check(!c.ready()&&c.generation()>old,"navigation invalidates old reads");
         int requests=t.requests;stale.run();check(t.requests==requests,"cancelled retry cannot run");
-        c.connected();c.navigationFinished();c.acknowledge();check(c.ready(),"reload reconnect");
+        check(t.delay<=1500,"missing FINISHED has a short fallback");
+        c.navigationFinished();
+        check(t.requests==requests+1,"request a port for the new document");
+        c.connected();c.acknowledge();check(c.ready(),"reload reconnect");
+        c.navigationStarted();t.tick();c.connected();
+        check(t.delay<2500,"unanswered hello retries before the web timeout");
+        c.navigationFinished();
+        check(t.delay<=500,"early port must not strand the loaded document");
+        t.tick();c.connected();check(c.acknowledge(),"fresh port after lost early hello");
         c.navigationFinished();check(!c.ready(),"FINISHED without STARTED invalidates connected page");
         c.connected();c.acknowledge();
         old=c.generation();t.tick();

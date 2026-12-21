@@ -28,7 +28,7 @@ test('Android launcher pins Chrome, uses task-scoped sessions, and resets verifi
  assert.doesNotMatch(source,/protected Uri getLaunchingUrl\(\)/,'standard fallback must not add a native ticket');
  assert.match(source,/channel\.stop\(\);\s*session=null;browser=null;/);
  const gradle=fs.readFileSync(path.join(root,'app/build.gradle.kts'),'utf8');
- assert.match(gradle,/if \(app == "lifetime"\) "15" else "4"/);
- assert.match(gradle,/if \(app == "lifetime"\) "2\.0\.6" else "1\.0\.2"/);
+ assert.match(gradle,/if \(app == "lifetime"\) "16" else "5"/);
+ assert.match(gradle,/if \(app == "lifetime"\) "2\.0\.7" else "1\.0\.3"/);
  assert.match(gradle,/isMinifyEnabled = false/);
 });

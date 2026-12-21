@@ -25,7 +25,7 @@ public final class WalkService extends Recording implements SensorEventListener 
     }
     static void refreshNotice(){
         WalkService self=instance;
-        if(self!=null&&active)self.updateNotice(stepSummaryTitle(self),"실시간 걸음 측정 중 · 탭하면 기록을 볼 수 있어요.");
+        if(self!=null&&active)refreshShared();
     }
     private final StrideDetector fallback=new StrideDetector();
     static volatile boolean estimating;
