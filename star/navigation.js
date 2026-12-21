@@ -1,4 +1,4 @@
-import {leaveFilm,setSleepMode} from './guitar-music.js?v=20261222-sleep3';
+import {leaveFilm,setSleepMode} from './guitar-music.js?v=20261221-evening2';
 
 const base=new URL('./',import.meta.url);
 const screens=new Map();
@@ -89,7 +89,7 @@ async function display(url,initial=false){
       }finally{clearTimeout(timeout);}
     }else if(name==='sleep'){
       document.title='수면제 · 오쭈다 별보기';
-      const {mountSleep}=await import('../sleep/app.mjs?v=14');
+      const {mountSleep}=await import('../sleep/app.mjs?v=20261221-evening2');
       if(signal.aborted)return;
       sleepUI ??= mountSleep(screen,{beforePlay:()=>setSleepMode(true)});
       sleepUI.resume();

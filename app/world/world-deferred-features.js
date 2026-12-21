@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const features = {
-    support: {global: 'OjjudaNoteSupport', script: '/note/support.js?v=20261208-hangeul-zu1'},
+    support: {global: 'OjjudaNoteSupport', script: '/note/support.js?v=20261221-evening2'},
     photo: {global: 'OjjudaProfilePhoto', script: '/features/profile/world-profile-photo.js?v=20261106-source-folders1'},
     deletion: {global: 'OjjudaAccountDeletion', script: '/features/account/account-deletion.js?v=7e6e765d7d77'}
   };

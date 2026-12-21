@@ -87,3 +87,7 @@
 .assessment-role-score .assessment-score-guide p strong{display:block;margin-bottom:3px;color:var(--pj-ink,#352b35);font-size:12px;font-weight:650}
 @media(max-width:540px){.assessment-role-scores{grid-template-columns:minmax(0,1fr);gap:9px}.assessment-role-score{padding:13px 15px}.assessment-role-score .assessment-score-heading{grid-template-columns:minmax(0,1fr) auto;gap:12px}.assessment-role-score .assessment-score-heading h4{font-size:13px}.assessment-role-score .assessment-score-heading strong{font-size:19px}.assessment-role-score .assessment-score-guide{margin-top:0}}
 @media(forced-colors:active){.assessment-evidence,.assessment-role-score{border-color:CanvasText}.assessment-role-score .assessment-score-guide summary:focus-visible{outline-color:Highlight}}
+
+/* Bottom navigation must never cover the final answer or save action. */
+.assessment-questionnaire,.assessment-result { scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+.assessment-questionnaire .assessment-run-actions,.assessment-result-actions { scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }

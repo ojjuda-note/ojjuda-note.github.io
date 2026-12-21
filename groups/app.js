@@ -449,9 +449,9 @@ async function refresh({quiet=false}={}){
  const holder={run,mutation,promise:request};refreshRequest=holder;try{await request;}finally{if(refreshRequest===holder)refreshRequest=null;}
 }
 function directoryCards(rows){return rows.map(r=>`<article class="post group-card" data-group="${r.id}" ${GroupAppearance.attributes(r)}>
- <div class="group-card-cover">${GroupAppearance.artwork(r)}<div class="group-card-heading"><span class="tag group-status">${r.deleting?'삭제 중':r.is_member?'내 그룹':r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 가능'}</span><h3>${r.password_required?lockIcon:''}${esc(r.name)}</h3></div></div>
+ <div class="group-card-cover">${GroupAppearance.artwork(r)}<div class="group-card-heading"><span class="tag group-status">${r.deleting?'삭제 중':r.is_member?'내 그룹':r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 가능'}</span><h3><button type="button" class="group-preview-title" data-preview-group="${r.id}">${r.password_required?lockIcon:''}${esc(r.name)}</button></h3></div></div>
  <div class="group-card-body">${Age.badge(r)}${Age.note(r)}${r.description?`<p class="muted group-description">${esc(r.description)}</p>`:''}
- <div class="group-card-footer"><span class="metadata">${r.owner_name?esc(r.owner_name)+" · ":""}${r.member_count}명</span><div class="actions">${r.is_member?`<button data-room="${r.id}" class="primary">들어가기 <span aria-hidden="true">↗</span></button>`:!r.auto_join&&r.requested?`<span class="muted">가입 승인 대기 중</span><button data-cancel-request="${r.id}">신청 취소</button>`:`<button data-request="${r.id}" class="primary" ${r.age_eligible===false?'disabled':''}>${r.age_eligible===false?'연령 조건 확인':r.auto_join?'바로 가입':'가입 신청'} <span aria-hidden="true">↗</span></button>`}</div></div></div></article>`).join('');}
+ <div class="group-card-footer"><span class="metadata">${r.owner_name?esc(r.owner_name)+" · ":""}${r.member_count}명</span><div class="actions">${r.is_member?`<button data-room="${r.id}" class="primary">들어가기 <span aria-hidden="true">↗</span></button>`:!r.auto_join&&r.requested?`<span class="muted">가입 승인 대기 중</span><button data-cancel-request="${r.id}">신청 취소</button>`:`<button data-request="${r.id}" class="primary" ${r.age_eligible===false?'disabled':''}>${r.age_eligible===false?'연령 조건 확인':r.password_required?'비밀번호 입력하고 가입':r.auto_join?'바로 가입':'가입 신청'} <span aria-hidden="true">↗</span></button>`}</div></div></div></article>`).join('');}
 function drawDirectory(){
  const box=$('#directory');if(!box)return;
  const search=directoryQuery.trim().toLowerCase();
@@ -459,7 +459,7 @@ function drawDirectory(){
  const rows=[...deleting,...directory];
  const signature=JSON.stringify([onlyMine,directoryQuery,directorySort,...rows,...rows.map(r=>roomCover(r))]);
  if(signatures.get(box)!==signature){
-  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine&&search?'<button type="button" data-action="search-all">전체 그룹에서 다시 찾기</button>':''}</div>`;
+  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine?'<div class="actions"><button type="button" data-action="search-all">'+(search?'전체 그룹에서 다시 찾기':'추천 그룹 보기')+'</button><button type="button" class="primary" data-action="create">그룹 만들기</button></div>':''}</div>`;
   signatures.set(box,signature);
  }
  $('#directory-more').hidden=!directoryHasMore;
@@ -731,6 +731,11 @@ if(b.dataset.acceptInvite||b.dataset.declineInvite){
  };
  if(accepted&&b.hasAttribute('data-needs-password'))joinWithPassword('그룹 초대 수락',respond);
  else try{await respond();}catch(error){if(accepted&&error.reason==='password_required')joinWithPassword('그룹 초대 수락',respond);else throw error;}
+ return;
+}
+if(b.dataset.previewGroup){
+ const r=directory.find(item=>item.id===b.dataset.previewGroup)||rooms.find(item=>item.id===b.dataset.previewGroup);
+ if(r)dialog('그룹 미리보기',`<div class="group-preview"><h3>${esc(r.name)}</h3><p>${esc(r.description||'아직 소개가 없어요.')}</p><p>${r.owner_name?'방장 '+esc(r.owner_name)+' · ':''}멤버 ${Number(r.member_count)||0}명</p><p>${r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 승인 필요'}</p></div>`);
  return;
 }
 if(b.dataset.action==='search-all'){root.querySelector('.mine-toggle')?.click();return;}

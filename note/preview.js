@@ -1401,6 +1401,10 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     }
   }
   item.append(meta);
+  if (!compact && !expanded && card.kind === 'comment' && card.is_mine && validCardId(card.parent_id)) {
+    const original = node('button', 'button park-original-card', '원본 카드 보기');
+    original.type = 'button'; original.dataset.open = card.parent_id; item.append(original);
+  }
 
   if (hiddenEvent) return item;
 
@@ -1841,6 +1845,7 @@ function clearCardDistances() {
   document.querySelectorAll('[data-park-distance]').forEach(label => label.remove());
 }
 function updateParkDistanceStatus() {
+  document.dispatchEvent(new Event('ojjuda:park-location-status'));
   let status = $('#park-distance-status');
   if (!status) {
     status = node('div', 'park-distance-status'); status.id = 'park-distance-status';
@@ -1851,9 +1856,9 @@ function updateParkDistanceStatus() {
   }
   const anchor = detail.hidden ? list : slot;
   if (status.nextElementSibling !== anchor) anchor.before(status);
-  status.hidden = !parkMember() || (detail.hidden && feedMode === 'events');
+  const position = locationIsEnabled() && (!distancePermission || distancePermission.state === 'granted') && positionIsRecent(nearbyPosition) ? nearbyPosition : null;
+  status.hidden = !parkMember() || (detail.hidden && feedMode === 'events') || Boolean(position);
   if (status.hidden) { removeParkDistanceGrant(); return; }
-  const position = locationIsEnabled() && positionIsRecent(nearbyPosition) ? nearbyPosition : null;
   if (!position) clearCardDistances();
   const busy = Boolean(distanceRefreshController);
   status.firstElementChild.textContent = busy ? '현재 위치 확인 중…' : distanceStatusError
@@ -2130,6 +2135,31 @@ function showFeed(updateUrl = true, returnPoint = null) {
   opener?.focus({ preventScroll: true });
   window.scrollTo({ top: opener ? returnPoint.top : 0, behavior: 'auto' });
 }
+function syncReplyPages() {
+  let nav = $('#reply-pages');
+  if (!nav) {
+    nav = node('div','reply-pages'); nav.id='reply-pages'; nav.hidden=true;
+    const prev=node('button','button','이전');prev.type='button';prev.setAttribute('aria-label','이전 답글');
+    const count=node('span');count.setAttribute('aria-live','polite');
+    const next=node('button','button','다음');next.type='button';next.setAttribute('aria-label','다음 답글');
+    function move(direction) {
+      const cards=[...replies.querySelectorAll('.reply-card')];
+      const at=Number(nav.dataset.page||0),target=cards[at+direction];
+      if(target)replies.scrollTo({left:target.offsetLeft-cards[0].offsetLeft,behavior:'smooth'});
+    }
+    prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+    nav.append(prev,count,next);replies.after(nav);
+    replies.addEventListener('scroll',syncReplyPages,{passive:true});
+  }
+  const cards=[...replies.querySelectorAll('.reply-card')];
+  nav.hidden=cards.length<2||replies.scrollWidth<=replies.clientWidth+1;
+  if(nav.hidden)return;
+  const end=replies.scrollLeft>=replies.scrollWidth-replies.clientWidth-2;
+  const page=end?cards.length-1:cards.reduce((best,card,index)=>
+    Math.abs(card.offsetLeft-cards[0].offsetLeft-replies.scrollLeft)<Math.abs(cards[best].offsetLeft-cards[0].offsetLeft-replies.scrollLeft)?index:best,0);
+  nav.dataset.page=String(page);nav.children[0].disabled=page===0;nav.children[1].textContent=(page+1)+' / '+cards.length;
+  nav.children[2].disabled=end;
+}
 async function loadReplies(id, version, more = false) {
   if (more && replyLoading) return;
   replyLoading = true;
@@ -2138,7 +2168,7 @@ async function loadReplies(id, version, more = false) {
   if (!more) {
     replyCursor = null;
     state(replies, '답글을 불러오는 중이에요.');
-    replies.scrollLeft = 0;
+    replies.scrollLeft = 0;syncReplyPages();
   }
   let data, error;
   try {
@@ -2173,6 +2203,7 @@ async function loadReplies(id, version, more = false) {
     const next = node('button', 'button', '답글 더 보기');
     next.type = 'button'; next.dataset.moreReplies = ''; replies.append(next);
   }
+  syncReplyPages();
 }
 // A shared link can open before the feed has a position. Recent memo distances
 // use the same batch path as collections; automatic GPS refresh never prompts.
@@ -2194,6 +2225,7 @@ async function fillDetailDistance(id, version) {
       if (!positionIsFresh(nearbyPosition) && positionIsFresh(fix)) nearbyPosition = fix;
     }
     const fix = nearbyPosition;
+    updateParkDistanceStatus();
     if (!positionIsFresh(fix)) return;
     await fillVisibleCardDistances([cache.get(id)], fix, current);
   } catch { /* The public card remains readable without GPS. */ }

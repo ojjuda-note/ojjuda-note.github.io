@@ -73,7 +73,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     line('category',item.category)
     line('title',item.title)
     if (item.mood) line('mood',item.mood)
-    if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
+    if (ready && item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
     if (ready) row.onclick = () => play(item)
     return row
   }
@@ -84,10 +84,19 @@ export function mountSleep(root, {beforePlay} = {}) {
     visible.clear()
     const picks = tonight(items.filter(item => verified.has(item)))
     const all = category === '전체'
-    const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
-      : items.filter(item=>item.category === category)
+    const ready = items.filter(item=>verified.has(item));
+    const pending = items.filter(item=>!verified.has(item));
+    const rows = all ? [...picks,...ready.filter(item=>!picks.includes(item)),...pending]
+      : [...ready,...pending].filter(item=>item.category === category)
     $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
-    for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
+    for (const tab of $('nav').children) {
+      tab.setAttribute('aria-pressed',tab.dataset.name === category)
+      const count=tab.querySelector('small')
+      if(count) {
+        const available=ready.filter(item=>item.category===tab.dataset.name).length
+        count.textContent=available ? available+'개 재생 가능' : '준비 중'
+      }
+    }
     $('#list').replaceChildren(...rows.map(card))
     if (!rows.length) $('#list').textContent = '준비 중'
   }

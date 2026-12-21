@@ -91,6 +91,13 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
         </a>
       </div>
     </div>}
+    <section className="ojjuda-settings-group"><h2 className="ojjuda-settings-heading">다른 앱 열기</h2>
+      <div className="ojjuda-settings-list">{[
+        ["아지트","/world.html?tab=hub"],["공원","/park/"],["별보기","/star/"],["수명시계","/lifetime/"],
+        ["포커스(Android · 테스터 전용)","https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko"],
+        ["포커스 테스터 신청","/tester/?from=focus"]
+      ].map(([label,href])=><a key={href} className="ojjuda-settings-row" href={href} target="_top"><span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span></a>)}</div>
+    </section>
     {createElement("ojjuda-service-banners", {current:"pajang"})}
   </section>;
 }

@@ -121,7 +121,7 @@ function ListPerson({p,type,station,busy,onProfile,onAction,onCancel,loadedMessa
         </button>
       </div>
     </div>;
-    return <div className="listperson"><button type="button" className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{sig?.note||(v.match?"서로의 신호가 닿았어요.":"상대의 신호를 기다리고 있어요.")}</p><button type="button" className="secondary small" data-kind="sent" disabled={busy} onClick={onAction}>{v.match?"대화 열기":"상태 보기"}<I n="right" s={15}/></button>{!v.match&&sig&&onCancel&&<button type="button" className="secondary small" disabled={busy} onClick={onCancel}>신호 취소</button>}</div>;
+    return <div className="listperson"><button type="button" className="person" onClick={onProfile}><CharacterPortrait id={p.avatarId} gender={p.gender}/><span><strong>{p.name}</strong><small>{introDetails(p)}</small></span></button><p>{sig?.note||(v.match?"서로의 신호가 닿았어요.":"상대의 신호를 기다리고 있어요.")}</p>{sig&&<small className="muted">{Number.isFinite(sig.at)&&sig.at>0?new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(sig.at)):sig.day} 보냄 · {v.match?"대화 연결됨":"응답 대기 중 · 취소 가능"}</small>}<button type="button" className="secondary small" data-kind="sent" disabled={busy} onClick={onAction}>{v.match?"대화 열기":"상태 보기"}<I n="right" s={15}/></button>{!v.match&&sig&&onCancel&&<button type="button" className="secondary small" disabled={busy} onClick={onCancel}>신호 취소</button>}</div>;
   }
 
 export default function StationApp({initialStation}:{initialStation:Station}){

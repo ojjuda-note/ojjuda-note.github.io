@@ -1,7 +1,7 @@
 import {shortDate,shift,dayLabel,numbers,avg,items,tracked} from './data.mjs?v=20261216-active1';
 import {timeInKorea} from './route.mjs';
 import {alarmCalendar,medDays,medDue,stockNotes} from './journal.mjs?v=20261216-active1';
-import {start} from './dashboard-ui.mjs?v=20261220-evening1';
+import {start} from './dashboard-ui.mjs?v=20261221-evening2';
 
 // This entry point belongs to /lifetime-journal/ only. It is outside the
 // Android app links and does not import the native channel bootstrap.

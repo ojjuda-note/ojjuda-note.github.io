@@ -754,3 +754,21 @@ test('keeping a Park retention card opens the keep callback while its scoped rec
     assert.equal(f.broadcasts.at(-1).app,'park');assert.equal(f.broadcasts.at(-1).shared,false);
   }finally{f.close();}
 });
+
+test('Agit taps on navigable notification rows mark read and open only verified targets',async()=>{
+  const time='2026-12-21T00:00:00Z',targets=[];
+  const item={id:'world:friends:'+uuid(41),source:'world',target_type:'friends',target_id:uuid(41),kind:'world_friend_request',created_at:time};
+  const f=fixture({options:{app:'agit',canOpenWorldTarget:type=>type==='friends',onOpenWorld:(type,id)=>targets.push([type,id])},handle:name=>{
+    if(name==='list_app_notifications')return {data:{items:[item],unread_count:1,as_of:time,has_more:false}};
+    if(name==='app_notification_summary')return {data:{notifications:1,retention:0}};
+    if(name==='mark_app_notifications_read_state')return {data:1};
+    return {data:0};
+  }});
+  try{
+    await f.boot();f.api.open();await settle();
+    const row=f.w.document.querySelector('.nn-navigable');
+    assert.ok(row);row.querySelector('.nn-meta').click();await settle();
+    assert.deepEqual(targets,[['friends',uuid(41)]]);
+    assert.ok(f.calls.some(c=>c.name==='mark_app_notifications_read_state'&&c.args.p_ids[0]===item.id));
+  }finally{f.close();}
+});
