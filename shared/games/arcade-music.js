@@ -7,7 +7,7 @@
   // Each game is a stop on the single-device night walk. Visits never award rank.
   const scenes={
    runner:'해마가 강바닥에서 옥상 열쇠를 찾았다',breakout:'벽돌 사이로 첫 별빛이 새어 나온다',stacker:'조각난 계단이 옥상까지 이어진다',
-   mole:'두더지 우체부가 마지막 초대장을 꺼냈다',archery:'화살 끝에 매단 불씨가 강을 건넌다',
+   mole:'두더지 우체부가 마지막 초대장을 꺼냈다',ant:'개미들이 끊어진 전선을 이어 붙인다',archery:'화살 끝에 매단 불씨가 강을 건넌다',
    saetbyeol:'길 잃은 별들이 아지트 위로 모인다',chacha_rush:'막차가 끊겼다. 새벽을 싣고 달려!',tank:'전차가 멈춘 시계탑 앞길을 연다',
    ttang:'닫힌 골목에 새 지도가 그려진다',photo_ttang:'조각난 우리 사진에 불빛이 번진다',screw:'시계탑에서 녹슨 나사가 풀렸다',
    mines:'광장 지하의 안전한 길이 드러난다',solitaire:'흩어진 초대장이 순서를 되찾는다',spot:'두 풍경 사이에 사라진 시간이 있다',
@@ -84,7 +84,7 @@
    sceneTimer=setTimeout(()=>box.remove(),3200);
   }
 
-  games.delete('bang');games.add('archery');
+  games.delete('bang');games.add('ant');games.add('archery');
   let enabled=true;
   const read = () => {try {return localStorage.getItem(preference) !== 'off';} catch {return enabled;}};
   enabled=read();
@@ -104,7 +104,7 @@
     button.textContent=button.hasAttribute('data-compact')?(enabled?'♫':'♫ 끔'):label;
   }
   function refresh() { document.querySelectorAll(controls).forEach(paint); }
-  const audible = () => activated && game && (enabled || game === 'runner' || game === 'archery') && playing && pageVisible && !document.hidden;
+  const audible = () => activated && game && (enabled || game === 'runner' || game === 'ant' || game === 'archery') && playing && pageVisible && !document.hidden;
   function sync() {
     if (!audible()) {
       if (context && context.state!=='closed') context.suspend().catch(()=>{});
