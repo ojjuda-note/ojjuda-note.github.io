@@ -125,7 +125,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await page.locator('#power').isVisible(),true);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'nine.jpg'});
   await page.locator('#cam').click();await page.locator('#cueView').click();await page.locator('#doneView').click();
-  await page.getByText('좌우로 끌어 조준').waitFor({timeout:2000});
+  await page.getByText('좌우로 끌어 조준',{exact:true}).waitFor({timeout:2000});
   await page.setViewportSize({width:360,height:636});await page.waitForTimeout(220);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'eye26portrait.jpg'});
   // Aim by dragging; no unintended charge or shot.
