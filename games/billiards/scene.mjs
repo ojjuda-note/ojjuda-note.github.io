@@ -1,6 +1,6 @@
-import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d5';
+import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d6';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d5';
+import {R,holes,ray} from './physics.mjs?v=3d6';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -185,7 +185,7 @@ export function build(canvas,carom){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
- let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null;
+ let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null,focusY=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const orient=()=>landscape?Math.PI/2:0;
  function position(){
@@ -234,6 +234,12 @@ export function build(canvas,carom){
  }
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
+  let anchor=null;
+  if(zoom>1.01&&landscape!==undefined){
+   cast.setFromCamera({x:0,y:focusY},camera);
+   anchor=cast.ray.intersectPlane(plane,new V())
+  }
+  zoomTween=null;
   const previous=landscape;landscape=w>h;camera.zoom=1;
   if(previous!==landscape&&!custom)yaw=heading=orient();
   // A single panorama per orientation. Never repeat the skyline in one view.
@@ -252,7 +258,12 @@ export function build(canvas,carom){
   const bottomEdge=document.querySelector('footer').getBoundingClientRect().top-10;
   fh=side?.94:Math.max(.22,(bottomEdge-topEdge)/h);
   offset=side?0:(topEdge+bottomEdge-h)/h;
-  position()
+  focusY=-offset;
+  position();
+  if(anchor){
+   anchor.project(camera);
+   panX-=anchor.x;panY+=focusY-anchor.y;project()
+  }
  }
  fit();addEventListener('resize',fit);
  return {
