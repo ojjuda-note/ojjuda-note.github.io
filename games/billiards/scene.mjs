@@ -1,4 +1,4 @@
-import {framing,nearest,elevation} from './orbit.mjs?v=3d3';
+import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d3';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,ray} from './physics.mjs?v=3d3';
 const tau=Math.PI*2,V=T.Vector3;
@@ -96,6 +96,23 @@ export function build(canvas,carom){
  }),specular:0x734536}),ivory=mat(0xffefb2);
  box(0,-3.2,0,60,5.8,110,black);
  box(0,-5.92,0,59.5,.17,109.5,brass);
+ // Tapered pedestals, foot plates and a soft footprint on the roof deck.
+ for(const z of [-35,35]){
+  box(0,-13.4,z,39,15,12,black);
+  box(0,-19.8,z,40,.55,13,brass);
+  box(0,-21,z,43,1.9,15,black);
+  box(0,-9.8,z,39.3,.4,12.3,brass);
+ }
+ const deck=texture(512,512,(g,w,h)=>{
+  const glow=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);
+  glow.addColorStop(0,'#050610');glow.addColorStop(.42,'#05060c');glow.addColorStop(.56,'#16182a');
+  glow.addColorStop(.87,'#131429cc');glow.addColorStop(1,'#11132600');
+  g.fillStyle=glow;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='source-atop';
+  for(let i=0;i<512;i+=17){g.fillStyle='#02081890';g.fillRect(0,i,512,1);g.fillStyle='#f1b48f12';g.fillRect(0,i+1,512,1)}
+ });
+ const ground=mesh(new T.PlaneGeometry(195,195),new T.MeshBasicMaterial({map:deck,transparent:true,depthWrite:false}),0,-22,0);
+ ground.rotation.x=-Math.PI/2;
  for(const sign of [-1,1]){
   box(0,-4.36,sign*55.02,44,1.84,.09,wood);
   box(sign*30.02,-4.36,0,.09,1.84,94,wood);
@@ -170,10 +187,10 @@ export function build(canvas,carom){
   city.offset.set(baseX+yaw/Math.PI,baseY);
   project()
  }
- function preset(mode,a){
+ function preset(mode,a,cue){
   const behind=mode==='cue';
   custom=mode!=='home';
-  heading=nearest(yaw,behind?-a:mode==='over'?yaw:orient());
+  heading=nearest(yaw,behind?behindCue(a,cue,.39,camera.aspect,fw,fh):mode==='over'?yaw:orient());
   goal=behind?.39:mode==='over'?elevation(2):.998;
   zoom=1;panX=panY=0;project()
  }
@@ -195,7 +212,7 @@ export function build(canvas,carom){
   const previous=landscape;landscape=w>h;camera.zoom=1;
   if(previous!==landscape&&!custom)yaw=heading=orient();
   const ratio=w/h*1.75;
-  city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
+  city.repeat.set(ratio>1?Math.min(2.45,ratio):ratio,Math.min(1,2.45/ratio));
   baseX=(1-city.repeat.x)/2;baseY=1-city.repeat.y;
   renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -258,7 +275,7 @@ export function build(canvas,carom){
      const b=q.hit,nx=(b.x-q.x)/(2*R),nz=(b.z-q.z)/(2*R);
      const dx=Math.sin(a),dz=-Math.cos(a),dot=nx*dx+nz*dz;
      lines[1].visible=true;line(lines[1],b.x,b.z,b.x+nx*7,b.z+nz*7);
-     const tx=dx-dot*nx+contact[1]*dx*.42,tz=dz-dot*nz+contact[1]*dz*.42;
+     const tx=dx-dot*nx+contact[1]*dot*nx*.42,tz=dz-dot*nz+contact[1]*dot*nz*.42;
      lines[2].visible=Math.hypot(tx,tz)>.09;line(lines[2],q.x,q.z,q.x+tx*8,q.z+tz*8)
     }
    }

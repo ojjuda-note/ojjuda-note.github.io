@@ -23,3 +23,45 @@ test('02 every corner stays clear of controls through a full turn',()=>{
   }
  }
 });
+import {rack,shoot,resolve,ray,targets,legal} from '../games/billiards/physics.mjs';
+function setup(x){
+ const s=rack(9);s.balls=s.balls.slice(0,2);s.shots=1;
+ Object.assign(s.balls[1],{x,z:19});return s;
+}
+test('05 thin cuts cannot accelerate the cue ball with full follow',()=>{
+ const f=shoot(setup(2.18),0,.55,0,1).frames;
+ const peak=Math.max(...f.slice(1,9).map((a,i)=>Math.hypot(f[i][0]-a[0],f[i][1]-a[1])*60));
+ assert(peak<170,peak+' speed after grazing');
+ const follow=shoot(setup(0),0,.55,0,1).frames,draw=shoot(setup(0),0,.55,0,-1).frames;
+ assert(follow[8][1]<follow[4][1]&&draw[8][1]>draw[4][1])
+});
+test('06 first contact and rail ordering, scratches and legal re-spotting',()=>{
+ const s=rack(9);s.shots=2;
+ assert.deepEqual(targets(s),[1]);assert.equal(ray(s,0).hit.n,1);
+ const collision={type:'hit',t:.22,n:1};
+ const before=resolve(s,structuredClone(s.balls),[{type:'rail',t:.22,n:0},collision]);
+ assert(before.next.hand);
+ const after=resolve(s,structuredClone(s.balls),[collision,{type:'rail',t:.22,n:1}]);
+ assert(!after.next.hand);
+ const scratch=resolve(s,structuredClone(s.balls),[collision,{type:'pot',n:0,t:.31},{type:'pot',n:9,t:.36}]).next;
+ assert(scratch.hand&&scratch.winner===null);
+ assert(legal(scratch,scratch.balls[0].x,scratch.balls[0].z));
+ assert(!scratch.balls.find(b=>b.n===9).out);
+});
+test('07 replay retains original rack and precise shot data',()=>{
+ for(const mode of [8,9]){
+  const s=rack(mode),copy=structuredClone(s),a=shoot(s,.04,.93,.3,-.45);
+  assert.deepEqual(s,copy);assert.deepEqual(a,shoot(s,.04,.93,.3,-.45));
+  assert(a.frames.every(row=>row.every(Number.isFinite)));
+ }
+});
+import {behindCue} from '../games/billiards/orbit.mjs';
+test('03 eye follows cue even at the ends and long rails',()=>{
+ for(const ball of [{x:-22,z:45},{x:21,z:-46},{x:0,z:27}]){
+  for(const aspect of [.46,1,2.16])for(let i=0;i<36;i++){
+   const a=i*Math.PI/18,phi=behindCue(a,ball,.39,aspect,.74,.84);
+   const p=framing(phi,.39,aspect,.74,.84);
+   assert(Math.abs((p.x-ball.x)*Math.cos(a)+(p.z-ball.z)*Math.sin(a))<.01)
+  }
+ }
+});

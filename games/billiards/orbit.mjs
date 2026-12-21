@@ -22,3 +22,16 @@ export function framing(yaw,pitch,aspect,width,height,fov=32){
  }
  return {x:sy*cp*hi,y:sp*hi,z:cy*cp*hi,mid};
 }
+// At an off-centre lie, align the eye with the cue itself, not the parallel
+// line through the middle of the cloth. Distance changes as the table turns.
+export function behindCue(angle,ball,pitch,aspect,fw,fh){
+ const across=ball.x*Math.cos(angle)+ball.z*Math.sin(angle);
+ let yaw=-angle;
+ for(let i=0;i<10;i++){
+  const p=framing(yaw,pitch,aspect,fw,fh);
+  const next=-angle+Math.asin(clamp(across/Math.hypot(p.x,p.z),-.95,.95));
+  if(Math.abs(next-yaw)<1e-6)return next;
+  yaw=next;
+ }
+ return yaw
+}
