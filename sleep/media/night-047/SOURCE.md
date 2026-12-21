@@ -49,7 +49,7 @@
    - 스펙트럼(AAC 디코딩 후): 6 kHz 이상 에너지 **−8.6 dB**(6–10 kHz 5.05%, 10–16 kHz 2.81%, 16–20 kHz 1.17%, 20 kHz 이상 0.47%), 16 kHz+ 공기감 **−15.3 dB**, 99.9% 롤오프 22,477 Hz — 6 kHz 롤오프 없음(테스트 기준 −20 dB / −35 dB 통과).
    - 루프 이음새(AAC 디코딩 후): 마지막→처음 샘플 점프 0.0098(일반 샘플 점프 99백분위 0.0859 이내), 2차 차분 0.0202(99.99백분위 0.665) → 틱/팝 0.
    - 클리핑 0, DC 오프셋 ±2×10⁻⁵ 이내. 100 ms 창 최저 RMS −29.9 dBFS, 최고 −15.9 dBFS.
-8. **캐시 무효화**: 같은 `audio.m4a` 경로의 내용이 바뀌었으므로 웹 `sleep-recordings-11` → `sleep-recordings-12`(`sleep/media.mjs`, `sleep/offline.js`), Android `sleep-recordings-9:` → `sleep-recordings-10:`(`Availability.cacheKey`).
+8. **캐시 무효화**: 같은 `audio.m4a` 경로의 내용이 바뀌었으므로 웹 `sleep-recordings-13` → `sleep-recordings-14`(`sleep/media.mjs`, `sleep/offline.js`), Android `sleep-recordings-10:` → `sleep-recordings-11:`(`Availability.cacheKey`).
 9. **영상-음원 관계**: 영상(40.00초)과 음원(150.00초)은 독립적으로 반복된다.
 
 ## 확인 날짜
