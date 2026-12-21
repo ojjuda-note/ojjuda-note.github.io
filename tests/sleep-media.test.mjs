@@ -97,9 +97,11 @@ test('loop masters keep real high-frequency air, loudness headroom and a click-f
     const path = fileURLToPath(new URL('media/'+item.id+'/audio.m4a',root))
     if (!existsSync(path)) continue
     const samples = decodeStereo(path)
-    assert.equal(samples.length, 150*SR*2, item.id+' decoded sample count')
+    // FFmpeg builds differ by up to one AAC frame of trailing padding (768 samples); the loop is the first 150 s.
+    const frames = 150*SR
+    assert.ok(samples.length>=frames*2 && samples.length<=(frames+2048)*2, item.id+' decoded sample count '+samples.length/2)
     let peak = 0, energy = 0, dc0 = 0, dc1 = 0
-    for (let i=0;i<samples.length;i+=2) {
+    for (let i=0;i<frames*2;i+=2) {
       const l = samples[i], r = samples[i+1]
       const al = Math.abs(l), ar = Math.abs(r)
       if (al>peak) peak = al
@@ -107,8 +109,7 @@ test('loop masters keep real high-frequency air, loudness headroom and a click-f
       energy += l*l + r*r
       dc0 += l; dc1 += r
     }
-    const frames = samples.length/2
-    const fullRms = energy/(samples.length)
+    const fullRms = energy/(frames*2)
     assert.ok(peak < 0.999, item.id+' clips at '+peak)
     assert.ok(Math.abs(dc0/frames) < 0.001 && Math.abs(dc1/frames) < 0.001, item.id+' DC offset')
     // No 6 kHz wall: the old masters had -30 dB or less above 6 kHz and nothing above 16 kHz.
@@ -118,8 +119,8 @@ test('loop masters keep real high-frequency air, loudness headroom and a click-f
     assert.ok(hf6 > -20, item.id+' 6 kHz+ band is rolled off ('+hf6.toFixed(1)+' dB)')
     assert.ok(hf16 > -35, item.id+' 16 kHz+ air is missing ('+hf16.toFixed(1)+' dB)')
     // Loop boundary: the jump from the last sample back to the first must be no larger than an ordinary sample step.
-    let seam = Math.abs(samples[0]-samples[samples.length-2])
-    seam = Math.max(seam, Math.abs(samples[1]-samples[samples.length-1]))
+    let seam = Math.abs(samples[0]-samples[(frames-1)*2])
+    seam = Math.max(seam, Math.abs(samples[1]-samples[(frames-1)*2+1]))
     const diffs = new Float32Array(frames/8)
     for (let i=0, j=0; i<frames-1; i+=8, j++) diffs[j] = Math.abs(samples[(i+1)*2]-samples[i*2])
     diffs.sort()
