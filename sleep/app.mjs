@@ -1,5 +1,5 @@
-import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=10'
-import {verify,release,remember} from './media.mjs?v=10'
+import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=11'
+import {verify,release,remember} from './media.mjs?v=11'
 
 export function mountSleep(root, {beforePlay} = {}) {
   let suspended = false
@@ -106,6 +106,16 @@ export function mountSleep(root, {beforePlay} = {}) {
     finally { s.requesting = false }
   }
 
+  // Fullscreen playback tries a wide landscape frame first. Browsers that lack the
+  // orientation lock, or phones whose rotation is locked, reject it quietly and keep
+  // the portrait 16:9 contain + OLED edge fade layout.
+  function lockLandscape() {
+    try { screen.orientation?.lock?.('landscape')?.catch?.(()=>{}) } catch { /* Unsupported or blocked. */ }
+  }
+  function unlockOrientation() {
+    try { screen.orientation?.unlock?.() } catch { /* Browsers without orientation unlock. */ }
+  }
+
   function stop(s, reason) {
     if (!s || active !== s) return
     active = null
@@ -128,6 +138,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     warm.style.opacity = 0
     hint.hidden = reason !== 'ended'
     if (document.fullscreenElement === night) document.exitFullscreen().catch(()=>{})
+    unlockOrientation()
     if (reason === 'ended') {
       hint.textContent = '화면을 꺼 주세요'
       return
@@ -192,8 +203,9 @@ export function mountSleep(root, {beforePlay} = {}) {
       s.audio.src = pair.audio
       watch()
       const playing = Promise.all([resume,s.video.play(),s.audio.play()])
-      night.requestFullscreen?.({navigationUI:'hide'}).then(()=>{
+      Promise.resolve(night.requestFullscreen?.({navigationUI:'hide'})).then(()=>{
         if (!active && document.fullscreenElement === night) return document.exitFullscreen()
+        if (active === s && document.fullscreenElement === night) lockLandscape()
       }).catch(()=>{})
       wake(s)
       s.deadline = setTimeout(()=>tick(s),Math.ceil((s.origin+5400-clock())*1000))
@@ -233,6 +245,7 @@ export function mountSleep(root, {beforePlay} = {}) {
   function suspend() {
     suspended = true
     stop(active)
+    unlockOrientation()
     night.hidden = true
     main.hidden = false
     for (const video of root.querySelectorAll('.card video[src]')) {
@@ -253,10 +266,14 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (active) tick(active)
     if (active && !document.hidden) wake(active)
   })
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === night) { if (active) lockLandscape() }
+    else unlockOrientation()
+  })
 
   async function loadCatalog() {
     try {
-      const catalog = await fetch(new URL('./catalog.json?v=10',import.meta.url)).then(response=>response.json())
+      const catalog = await fetch(new URL('./catalog.json?v=11',import.meta.url)).then(response=>response.json())
       items = catalog.filter(item=>item.status === 'pending')
       const counts = new Map()
       for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)

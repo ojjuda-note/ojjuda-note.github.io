@@ -2,6 +2,7 @@ package kr.ojjuda.sleep;
 
 import android.app.Activity;
 import android.content.*;
+import android.content.pm.ActivityInfo;
 import android.graphics.*;
 import android.os.*;
 import android.graphics.drawable.GradientDrawable;
@@ -323,6 +324,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         hint.setVisibility(View.GONE);
         stage.addView(hint,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
         setContentView(stage);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive(true);
         dim(service.level(),service.elapsed());
@@ -397,6 +399,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
 
     void end(boolean automatic) {
         handler.removeCallbacksAndMessages(null);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (player!=null) player.setPlayer(null);
         player=null;
