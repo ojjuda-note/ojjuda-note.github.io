@@ -216,136 +216,6 @@ var Orchard = class extends Session {
     d.next = t + (d.phase ? 0.83 : 0.75 - t * 0.011) / this.n;
   }
 };
-function ground(x, z) {
-  return 0.43 * Math.sin(0.52 * x) * Math.cos(z * 0.47) + 0.16 * Math.sin(z * 1.32);
-}
-var Colony = class extends Session {
-  constructor(n) {
-    super(n);
-    this.id = 0;
-    this.next = 0;
-    this.sticks = times(n, () => [0, 0]);
-    this.d.hunters = times(n, (i) => ({ x: i * 1.8, z: 1, heart: 7, inv: 0, power: 1, ready: 0, special: 0 }));
-    this.pulse = 5;
-    this.d.spores = [];
-    this.d.herd = [];
-    this.d.traces = [];
-    this.d.bloom = [];
-    this.update();
-  }
-  play(i, code, x = 0, z = 0) {
-    let h = this.d.hunters[i], t = this.d.elapsed;
-    if (!h.heart) return;
-    if (code === 0) {
-      let a = Math.max(1, norm(x, z));
-      this.sticks[i] = [x / a, z / a];
-    }
-    if (code === 1 && t >= h.special) {
-      h.special = t + 7;
-      h.inv = t + 1.85;
-      this.d.herd.forEach((b) => {
-        if (range(b, h) < 5) {
-          b.x = limit(h.x + (b.x - h.x) * 2, -11, 11);
-          b.z = limit(h.z + (b.z - h.z) * 2, -11, 11);
-        }
-      });
-      this.emit("\uBC29\uC5B4\uB9C9 \uBC1C\uB3D9");
-    }
-  }
-  update() {
-    let d = this.d, t = d.elapsed, H = d.hunters, live = H.filter((h) => h.heart);
-    if (!live.length) {
-      d.result = "\uAD70\uB2E8\uC5D0 \uD3EC\uC704\uB410\uC5B4\uC694";
-      return;
-    }
-    if (t >= 75) {
-      d.result = "\uC0C8\uBCBD\uAE4C\uC9C0 \uC0DD\uC874!";
-      return;
-    }
-    if (t >= this.pulse) {
-      this.pulse += 6;
-      for (let h of live) d.spores.push({ x: h.x, z: h.z, hit: t + 1.65, r: 1.85 });
-      this.emit("\uBD89\uC740 \uC6D0 \uBC16\uC73C\uB85C!");
-    }
-    if (t >= this.next) {
-      let k = t > 24 ? choose([0, 1, 1, 2]) : choose([0, 0, 1]), a = Math.random() * 6.283;
-      d.herd.push({ id: ++this.id, x: 11 * Math.cos(a), z: 11 * Math.sin(a), type: k, life: [2, 1, 7][k], yaw: 0 });
-      this.next = t + Math.max(0.23, 0.84 - 8e-3 * t) / Math.sqrt(this.n);
-    }
-    d.traces = d.traces.filter((b) => b.stop > t);
-    H.forEach((h, i) => {
-      if (!h.heart) return;
-      let [x, z] = this.sticks[i];
-      h.walk = norm(x, z);
-      if (h.walk > 0.05) h.yaw = Math.atan2(x, z);
-      h.x = limit(h.x + x * 0.078, -8, 8);
-      h.z = limit(h.z + z * 0.078, -8, 8);
-      for (let p of d.spores) if (!p.spent && t >= p.hit && range(h, p) <= p.r && t >= h.inv) {
-        h.heart--;
-        h.inv = t + 1.25;
-        this.emit("\uB3C5\uD3EC\uC790 \uD53C\uACA9");
-        if (!h.heart) return;
-      }
-      for (let a of d.bloom) if (range(a, h) < 1.45 && !a.used && h.heart < 7) {
-        a.used = true;
-        h.heart = Math.min(7, h.heart + 1);
-        this.emit("\uC774\uC2AC \uD68C\uBCF5");
-      }
-      if (t < h.ready) return;
-      let target = d.herd.filter((b) => b.life && range(b, h) < 4.6 + 0.52 * h.power).sort((u, v) => range(u, h) - range(v, h));
-      for (let b of target.slice(0, h.power >= 4 ? 2 : 1)) {
-        h.ready = t + 0.42 - h.power * 0.043;
-        d.traces.push({ x: h.x, z: h.z, u: b.x, v: b.z, stop: t + 0.125 });
-        if (--b.life === 0) {
-          let score = ++d.scores[i];
-          if (score % 7 === 0 && h.power < 5) {
-            h.power++;
-            this.emit("\uBB34\uAE30 " + h.power + "\uB2E8\uACC4");
-          }
-          if (score % 5 === 0) d.bloom.push({ x: b.x, z: b.z, end: t + 8 });
-        }
-      }
-    });
-    if (this.n === 2) for (let i = 0; i < 2; i++) {
-      let h = H[i], ally = H[1 - i];
-      if (!h.heart) {
-        h.rescue = ally.heart && range(h, ally) < 1.65 ? (h.rescue || 0) + 1 : 0;
-        if (h.rescue >= 90) {
-          h.heart = 3;
-          h.rescue = 0;
-          h.inv = t + 2;
-          this.sticks[i] = [0, 0];
-          this.emit("\uB3D9\uB8CC \uAD6C\uC870!");
-        }
-      }
-    }
-    d.spores = d.spores.filter((p) => {
-      if (t >= p.hit) p.spent = true;
-      return t < p.hit + 0.38;
-    });
-    live = H.filter((h) => h.heart);
-    if (!live.length) {
-      d.result = "\uC6D0\uC815 \uC885\uB8CC";
-      return;
-    }
-    d.bloom = d.bloom.filter((a) => !a.used && a.end > t);
-    for (let b of d.herd) {
-      if (!b.life) continue;
-      let a = live.reduce((p, q) => range(p, b) < range(q, b) ? p : q);
-      b.yaw = Math.atan2(a.x - b.x, a.z - b.z) + (b.type === 1 ? 0.55 * Math.sin(t * 6) : 0);
-      let r = ([1.34, 2.42, 1.23][b.type] + t * 0.018) / 60;
-      b.x += Math.sin(b.yaw) * r;
-      b.z += Math.cos(b.yaw) * r;
-      if (range(a, b) < 0.74 && a.heart && a.inv < t) {
-        a.heart--;
-        b.life = 0;
-        a.inv = t + 1.38;
-        this.emit("\uD53C\uACA9");
-      }
-    }
-    d.herd = d.herd.filter((b) => b.life);
-  }
-};
 var islands = [];
 for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) if (Math.abs(q + r) <= 4) islands.push({ q, r, x: (q + r / 2) * 1.16, z: r * 1.005 });
 var near = islands.map((a) => islands.flatMap((b, i) => a !== b && range(a, b) < 1.19 ? [i] : []));
@@ -715,7 +585,7 @@ var Night = class extends Session {
 };
 
 // match.js
-var create = (index, count = 1) => new [Port, Orchard, Colony, Kingdom, Night][index](count);
+var create = (index, count = 1) => new [Port, Orchard, null, Kingdom, Night][index](count);
 
 // terrain.js
 var { cos, sin, abs, max, min, ceil } = Math;
@@ -895,159 +765,9 @@ function garden(a) {
     return d.scores.reduce((a2, b) => a2 + b, 0) + "\uC810\u3000" + ceil(44 - d.elapsed) + "\uCD08\u3000" + (d.stun[i] > d.elapsed ? "\uAE30\uC808" : d.phase ? "\uC655 \u2665 " + d.boss : d.combo + " \uC5F0\uC18D");
   } };
 }
-function wild(a) {
-  let park = a.group();
-  let groundMesh = a.flat(park, a.texture("moss", 1024, 1024, (c, dot) => {
-    c.fillStyle = "#617c39";
-    c.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 1600; i++) {
-      let x = a.rand() * 1024, y = a.rand() * 1024, r = 3 + a.rand() ** 4 * 58;
-      for (let u of [x, x > 512 ? x - 1024 : x + 1024]) for (let v of [y, y > 512 ? y - 1024 : y + 1024])
-        dot(u, v, r, i % 2 ? "#24421f23" : "#cee05a18", r * 0.54, i);
-    }
-    for (let i = 0; i < 3800; i++) dot(a.rand() * 1024, a.rand() * 1024, 4, i % 2 ? "#fff5a531" : "#20341e42", 1, i);
-  }), 0, 0, 0, 1, 1);
-  let points = [], tri = [], uv = [], N = 60;
-  for (let z = 0; z <= N; z++) for (let x = 0; x <= N; x++) {
-    let u = x * 0.6 - 18, v = z * 0.6 - 18;
-    points.push(u, ground(u, v), v);
-    uv.push(x / N, z / N);
-    let k = x + z * (N + 1);
-    if (z * x) tri.push(k, k - N - 1, k - 1, k - 1, k - N - 1, k - N - 2);
-  }
-  groundMesh.setVerticesData("position", points);
-  groundMesh.setVerticesData("uv", uv);
-  groundMesh.setVerticesData("normal", times(points.length, (i) => i % 3 === 1 ? 1 : 0));
-  groundMesh.setIndices(tri);
-  groundMesh.material.backFaceCulling = false;
-  groundMesh.material.emissiveTexture.uScale = 5;
-  groundMesh.material.emissiveTexture.vScale = 5;
-  groundMesh.refreshBoundingInfo();
-  for (let j = 0; j < 70; j++) {
-    let r = 12 + a.rand() * 5, x = cos(j * 2.4) * r, z = sin(j * 2.4) * r, h = 2 + 6 * a.rand();
-    a.tube(park, "3f6431", x, h / 2, z, 0.14, h);
-    for (let b of [-1, 1]) a.oval(park, "6e9f39", x + b * 0.69, h * 0.5, z, 1.2, 0.21, 0.55).rotation.z = b * 0.39;
-    petals(a, park, x, h, z, 1.67, j % 2 ? "fff5d2" : "ffbb49");
-  }
-  for (let k = 0; k < 105; k++) {
-    let x = a.rand() * 25 - 12.5, z = a.rand() * 25 - 12.5;
-    if (abs(x) < 2.5 && abs(z) < 4) continue;
-    for (let b = -1; b < 2; b++) a.oval(park, b ? "4b742b" : "7f9427", x + b * 0.15, ground(x, z) + 0.19, z, 0.053, 0.41, 0.112).rotation.z = -b * 0.54;
-  }
-  for (let j = 0; j < 145; j++) {
-    let x = a.rand() * 23 - 11, z = a.rand() * 23 - 11;
-    a.oval(park, j % 2 ? "465c35" : "869439", x, ground(x, z), z, 0.19, 0.18, 0.24);
-  }
-  for (let j = 0; j < 28; j++) {
-    let x = (9.8 + a.rand() * 1.5) * cos(j * 0.98), z = (9.8 + a.rand() * 1.5) * sin(j * 0.98), y = ground(x, z);
-    a.tube(park, "e4ca91", x, y + 0.68, z, 0.27, 1.6);
-    a.oval(park, "b8452b", x, y + 1.49, z, 0.91, 0.47, 0.91);
-    for (let k = 0; k < 6; k++) a.oval(park, "ffe7a6", x + 0.59 * cos(k * 1.047), y + 1.84, z + 0.59 * sin(k * 1.047), 0.137, 0.072, 0.137);
-  }
-  a.bake(park);
-  a.scene.fogMode = 2;
-  a.scene.fogDensity = 0.057;
-  a.scene.fogColor = C("b1cbb6");
-  function beetle(k) {
-    let legs = [], b = a.group(), shell = a.oval(b, k, 0, 0.39, -0.17, 0.37, 0.38, 0.57);
-    a.oval(b, "241926", 0, 0.33, 0.35, 0.3, 0.26, 0.3);
-    for (let side of [-1, 1]) {
-      a.oval(b, "!ffeea1", side * 0.14, 0.41, 0.595, 0.064);
-      a.tube(b, "291d25", side * 0.24, 0.67, 0.47, 0.029, 0.43).rotation.z = -side * 0.56;
-      for (let j = -1; j <= 1; j++) {
-        let leg = a.oval(b, "301e21", side * 0.37, 0.18, j * 0.31, 0.29, 0.045, 0.06);
-        leg.rotation.z = -side * 0.52;
-        legs.push(leg);
-      }
-    }
-    b.legs = legs;
-    return { b, shell };
-  }
-  let heroes = times(2, (j) => {
-    let { b } = beetle(j ? "2896ac" : "f6a423");
-    a.tube(b, "ae743a", 0, 0.78, -0.18, 0.23, 0.15);
-    for (let s of [-1, 1]) {
-      a.box(b, "475561", s * 0.32, 0.55, -0.25, 0.15, 0.26, 0.69);
-      a.oval(b, "!bafaff", s * 0.32, 0.58, -0.6, 0.064);
-      a.oval(b, "25545a", s * 0.19, 0.58, -0.36, 0.085, 0.105, 0.42).rotation.z = -s * 0.4;
-    }
-    ;
-    a.oval(b, "!fcf8ae", 0, 0.96, -0.18, 0.165);
-    return b;
-  }), pool = [], shots = [], fruit = [];
-  let shields = heroes.map(() => a.ring(null, "!74ecff", 0, 0, 0, 1.06, 0.087));
-  let down = a.group();
-  a.ring(down, "!80ffce", 0, 0, 0, 1.6, 0.076);
-  a.box(down, "!dcfff0", 0, 0.45, 0, 0.24, 0.14, 0.88);
-  a.box(down, "!dcfff0", 0, 0.45, 0, 0.88, 0.14, 0.24);
-  let warnings = heroes.map(() => {
-    let root = a.group(), rim = a.ring(root, "!ff5136", 0, 0, 0, 1, 0.074), inner = a.ring(root, "!ffad58", 0, 0, 0, 1, 0.044);
-    for (let j = 0; j < 12; j++) a.oval(root, "!fe603f", 0.93 * cos(j * pi / 6), 0.088, 0.93 * sin(j * pi / 6), 0.036, 0.09, 0.036);
-    return { root, inner };
-  });
-  return { draw(d, i, t, preview) {
-    let h = d.hunters[i], y = ground(h.x, h.z);
-    let fallen = d.hunters.find((p) => !p.heart);
-    down.setEnabled(!!fallen && d.players === 2);
-    if (fallen) down.position.set(fallen.x, ground(fallen.x, fallen.z) + 0.32, fallen.z);
-    a.eye.position.set(h.x, y + 2.6, h.z + 4.1);
-    a.eye.setTarget(new V(h.x, y + 0.1, h.z - 1.3));
-    a.eye.fov = 1.29;
-    warnings.forEach(({ root, inner }, j) => {
-      let s = d.spores[j];
-      root.setEnabled(!!s);
-      if (!s) return;
-      root.position.set(s.x, ground(s.x, s.z) + 0.38, s.z);
-      root.scaling.setAll(s.r);
-      inner.scaling.setAll(limit(1 - (s.hit - d.elapsed) / 1.65, 0.05, 1));
-      root.position.y += max(0, d.elapsed - s.hit) * 2;
-    });
-    heroes.forEach((b, j) => {
-      let p = d.hunters[j];
-      let shield = shields[j];
-      shield.setEnabled(!!p && !!p.heart && p.inv > d.elapsed);
-      b.setEnabled(!!p && p.heart > 0);
-      if (!p) return;
-      b.position.set(p.x, ground(p.x, p.z), p.z);
-      b.rotation.y = p.yaw ?? pi;
-      b.rotation.z = sin(t * 15) * 0.055;
-      shield.position.copyFrom(b.position);
-      shield.position.y += 0.42 + 0.22 * sin(t * 11);
-      b.legs.forEach((m, k) => m.rotation.y = (k % 2 ? 1 : -1) * (p.walk || 0) * 0.6 * sin(t * 27));
-      b.scaling.setAll(1 + 0.055 * (p.power - 1));
-    });
-    pool.forEach((m) => m.b.setEnabled(false));
-    let foes = preview ? times(6, (j) => ({ x: 2.5 * sin(j), z: -1 - j, type: j % 3, yaw: 0 })) : d.herd;
-    foes.forEach((p, j) => {
-      let { b, shell } = pool[j] ??= beetle("82251a");
-      b.setEnabled(true);
-      b.position.set(p.x, ground(p.x, p.z), p.z);
-      b.rotation.y = p.yaw;
-      b.rotation.z = 0.13 * cos(t * 20 + j);
-      shell.material = a.color(["9e2519", "ecd24b", "57275d"][p.type]);
-      b.scaling.setAll([0.84, 0.62, 1.27][p.type]);
-    });
-    shots.forEach((m) => m.setEnabled(false));
-    d.traces.forEach((p, j) => {
-      let m = shots[j] ??= a.box(null, "!fff2a5", 0, 0, 0, 0.05, 0.055, 1), v = new V(p.x, ground(p.x, p.z) + 0.72, p.z), u = new V(p.u, ground(p.u, p.v) + 0.44, p.v);
-      m.setEnabled(true);
-      m.position.copyFrom(V.Center(v, u));
-      m.scaling.z = V.Distance(v, u);
-      m.lookAt(u);
-    });
-    fruit.forEach((m) => m.setEnabled(false));
-    d.bloom.forEach((p, j) => {
-      let m = fruit[j] ??= a.oval(null, "!75fff6", 0, 0, 0, 0.19);
-      m.setEnabled(true);
-      m.position.set(p.x, ground(p.x, p.z) + 0.43 + 0.09 * sin(t * 5), p.z);
-    });
-    if (fallen && d.players === 2 && !d.result) return (fallen === h ? "\uAD6C\uC870 \uB300\uAE30" : "\uC2ED\uC790 \uC548\uC5D0\uC11C \uB3D9\uB8CC \uAD6C\uC870") + "\u3000" + Math.floor((fallen.rescue || 0) / 0.9) + "%";
-    return (d.spores.some((s) => !s.spent && Math.hypot(s.x - h.x, s.z - h.z) < s.r) ? "\uC704\uD5D8!\u3000" : "") + "\u2665 " + h.heart + "\u3000\uBB34\uAE30 " + h.power + "\u3000" + d.scores[i] + "\uB9C8\uB9AC\u3000" + ceil(75 - d.elapsed) + "\uCD08";
-  } };
-}
 function coast(a, photo2) {
   a.pitch = 1.015;
-  let map2 = a.texture("island", 1536, 1536, (c, dot) => {
+  let map = a.texture("island", 1536, 1536, (c, dot) => {
     if (photo2) {
       let d = min(photo2.width, photo2.height);
       c.drawImage(photo2, (photo2.width - d) / 2, (photo2.height - d) / 2, d, d, 0, 0, 1536, 1536);
@@ -1094,7 +814,7 @@ function coast(a, photo2) {
   let cells = islands.map(({ x, z }, i) => {
     let land = a.tag(a.model("hex", null, "213e54", x, -0.48, z, 0.653, 0.98), i);
     land.rotation.y = pi / 6;
-    let top = a.tag(a.model("hex", null, map2, x, 0.01, z, 0.58, 0.025), i);
+    let top = a.tag(a.model("hex", null, map, x, 0.01, z, 0.58, 0.025), i);
     top.rotation.y = pi / 6;
     top.computeWorldMatrix(true);
     let p = top.getVerticesData("position"), uv = [];
@@ -1446,10 +1166,9 @@ var name = ui("h1");
 var palm = ui("#palm");
 var modal = ui("dialog");
 var big = ui("#big");
-var map = ui("#map");
-var gameNames = ["\uD0D1 \uC313\uAE30", "\uB450\uB354\uC9C0", "\uAC1C\uBBF8 \uC0AC\uB0E5", "\uD3EC\uD1A0 \uB545", "\uB9C9\uACE0"];
-var headings = ["Sky Tower \xB7 \uBC14\uB2E4 \uC704\uC758 \uD0D1", "Mole World \xB7 \uD638\uB450 \uC815\uC6D0", "Ant Survival \xB7 \uC774\uC2AC \uC6D0\uC815\uB300", "Photo World \xB7 \uC0AC\uC9C4 \uAD70\uB3C4", "\uB9C9\uACE0 \xB7 \uD654\uD22C\uC758 \uBC24"];
-var tips = ["\uAE38\uAC8C \uB20C\uB7EC \uD06C\uB808\uC778\uC744 \uB2A6\uCD94\uACE0 \uC190\uC744 \uB5BC\uC5B4 \uB193\uC544\uC694. \uBC14\uB78C\uACFC \uBB34\uAC8C\uC911\uC2EC\uC744 \uC0B4\uD53C\uC138\uC694.", "\uAE08\uBE5B\uC740 \uC774\uB3D9\uD558\uACE0 \uD22C\uAD6C\uB294 \uB450 \uBC88 \uCCD0\uC694. \uBCF4\uB77C\uC0C9\uC744 \uD53C\uD558\uACE0 \uB450\uB354\uC9C0 \uC655\uC744 \uC7A1\uC73C\uC138\uC694.", "\uB04C\uC5B4\uC11C \uC774\uB3D9\uD558\uACE0 \uBD89\uC740 \uC6D0\uC744 \uD53C\uD558\uC138\uC694. \uC790\uB3D9 \uACF5\uACA9\uC73C\uB85C \uC801\uC744 \uC7A1\uACE0 \uD478\uB978 \uC774\uC2AC\uB85C \uD68C\uBCF5\uD574\uC694.", "\uACE0\uB9AC\uB97C \uB20C\uB7EC \uC601\uD1A0\uB97C \uB113\uD788\uC138\uC694. \uB0B4 \uB545\uC744 \uB450 \uBC88 \uB354 \uB204\uB974\uBA74 \uAD81\uC804\uC774 \uC0DD\uACA8\uC694.", "\uC544\uB798 \uD328\uB97C \uB20C\uB7EC \uD655\uC778\uD55C \uB4A4 \uD55C \uBC88 \uB354 \uB20C\uB7EC \uB0B4\uC138\uC694. \uD310\uC744 \uB04C\uC5B4 \uD68C\uC804\uD558\uACE0 \uB450 \uC190\uAC00\uB77D\uC73C\uB85C \uD655\uB300\uD574\uC694."];
+var gameNames = ["\uD0D1 \uC313\uAE30", "\uB450\uB354\uC9C0", null, "\uD3EC\uD1A0 \uB545", "\uB9C9\uACE0"];
+var headings = ["Sky Tower \xB7 \uBC14\uB2E4 \uC704\uC758 \uD0D1", "Mole World \xB7 \uD638\uB450 \uC815\uC6D0", null, "Photo World \xB7 \uC0AC\uC9C4 \uAD70\uB3C4", "\uB9C9\uACE0 \xB7 \uD654\uD22C\uC758 \uBC24"];
+var tips = ["\uAE38\uAC8C \uB20C\uB7EC \uD06C\uB808\uC778\uC744 \uB2A6\uCD94\uACE0 \uC190\uC744 \uB5BC\uC5B4 \uB193\uC544\uC694. \uBC14\uB78C\uACFC \uBB34\uAC8C\uC911\uC2EC\uC744 \uC0B4\uD53C\uC138\uC694.", "\uAE08\uBE5B\uC740 \uC774\uB3D9\uD558\uACE0 \uD22C\uAD6C\uB294 \uB450 \uBC88 \uCCD0\uC694. \uBCF4\uB77C\uC0C9\uC744 \uD53C\uD558\uACE0 \uB450\uB354\uC9C0 \uC655\uC744 \uC7A1\uC73C\uC138\uC694.", null, "\uACE0\uB9AC\uB97C \uB20C\uB7EC \uC601\uD1A0\uB97C \uB113\uD788\uC138\uC694. \uB0B4 \uB545\uC744 \uB450 \uBC88 \uB354 \uB204\uB974\uBA74 \uAD81\uC804\uC774 \uC0DD\uACA8\uC694.", "\uC544\uB798 \uD328\uB97C \uB20C\uB7EC \uD655\uC778\uD55C \uB4A4 \uD55C \uBC88 \uB354 \uB20C\uB7EC \uB0B4\uC138\uC694. \uD310\uC744 \uB04C\uC5B4 \uD68C\uC804\uD558\uACE0 \uB450 \uC190\uAC00\uB77D\uC73C\uB85C \uD655\uB300\uD574\uC694."];
 var stage;
 var renderer;
 var g = 0;
@@ -1525,10 +1244,9 @@ function prepare() {
   frames = 0;
   stage?.scene.dispose();
   stage = new Set3(["182742", "32492e", "98c8af", "183c50", "261b20"][g]);
-  renderer = g === 4 ? pavilion(stage, () => chirp(246, true)) : g === 3 ? coast(stage, photo) : [harbour, garden, wild][g](stage);
+  renderer = g === 4 ? pavilion(stage, () => chirp(246, true)) : g === 3 ? coast(stage, photo) : [harbour, garden][g](stage);
   defaults = [stage.pitch, stage.yaw];
   ui("#reset").hidden = ![0, 3, 4].includes(g);
-  map.hidden = g !== 2 || !playing;
   ui("label").hidden = g !== 3 || playing;
   menu.hidden = true;
   palm.hidden = !playing || g !== 4;
@@ -1565,7 +1283,7 @@ function choose2(i) {
   queued = false;
   modal.close();
   prepare();
-  Array.from(menu.children).forEach((e, k) => e.className = k === i ? "active" : "");
+  Array.from(menu.children).forEach((e, k) => e.className = Number(e.dataset.id) === i ? "active" : "");
   controls(i === 4 ? "\uCEF4\uD4E8\uD130\uC640 \uB300\uC804" : "\uD63C\uC790 \uC2DC\uC791", () => {
     music();
     playing = true;
@@ -1581,14 +1299,13 @@ function standard() {
     }
     if (!held) {
       pressed.clear();
-      if (g === 2) send(0, 0, 0);
       if (!g) send(0, 0);
     }
     held = !held;
     old = performance.now();
     standard();
     report(held ? "\uC77C\uC2DC\uC815\uC9C0" : "", 9e5);
-  }, g === 2 ? "\uBC29\uC5B4\uB9C9" : "", () => send(1));
+  });
 }
 function send(...args) {
   if (!playing || held || data.result) return;
@@ -1635,7 +1352,6 @@ function hand() {
 }
 var pressed = /* @__PURE__ */ new Map();
 var multi = false;
-var lastSend = 0;
 board.onpointerdown = (e) => {
   board.setPointerCapture(e.pointerId);
   let x = e.offsetX, y = e.offsetY;
@@ -1655,9 +1371,6 @@ board.onpointermove = (e) => {
     let q = Array.from(pressed.values()).find((v) => v !== p);
     if (![0, 3, 4].includes(g)) return;
     stage.zoom = limit(stage.zoom * Math.hypot(q.x - x, q.y - y) / Math.max(1, Math.hypot(q.x - p.x, q.y - p.y)), 0.75, 2.7);
-  } else if (g === 2 && performance.now() - lastSend > 24) {
-    lastSend = performance.now();
-    send(0, (x - p.x0) / 50, (y - p.y0) / 50);
   } else if ([0, 3, 4].includes(g) && Math.hypot(x - p.x0, y - p.y0) > 6) {
     p.rotated = true;
     stage.yaw -= (x - p.x) * 0.012;
@@ -1671,7 +1384,6 @@ board.onpointerup = (e) => {
   let p = pressed.get(e.pointerId);
   pressed.delete(e.pointerId);
   if (!p) return;
-  if (g === 2) send(0, 0, 0);
   if (held || !playing || data.result) return;
   if (!multi && !p.rotated) {
     if (g === 0) send(1);
@@ -1717,28 +1429,6 @@ ui("label input").onchange = async (e) => {
     report("\uC0AC\uC9C4\uC744 \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC5B4\uC694");
   }
 };
-function radar() {
-  let c = map.getContext("2d");
-  c.clearRect(0, 0, 168, 168);
-  for (let s of data.spores) {
-    c.beginPath();
-    c.arc(84 + s.x * 6.8, 84 + s.z * 6.8, 6.8 * s.r, 0, 6.284);
-    c.strokeStyle = "#ff6843";
-    c.lineWidth = 3;
-    c.stroke();
-  }
-  let dot = (p, k, r) => {
-    c.fillStyle = k;
-    c.beginPath();
-    c.arc(84 + 6.8 * p.x, 84 + p.z * 6.8, r, 0, 6.284);
-    c.fill();
-  };
-  data.herd.forEach((p) => dot(p, "#ff6745", 5));
-  data.bloom.forEach((p) => dot(p, "#68efea", 4));
-  data.hunters.forEach((p, i) => {
-    dot(p, !p.heart ? "#76ffd0" : i === seat ? "#ffe796" : "#aaccfd", 7);
-  });
-}
 function frame() {
   let ms = performance.now(), dt = limit((ms - old) * 1e-3, 0, 1);
   old = ms;
@@ -1762,11 +1452,6 @@ function frame() {
   let label = renderer.draw(data, seat, now, !playing, picked);
   if (playing) {
     if (g === 4 && !held) hand();
-    if (g === 2) {
-      radar();
-      let delay = data.hunters[seat].special - data.elapsed;
-      if (!data.result) other.textContent = delay > 0 ? "\uBC29\uC5B4\uB9C9 " + Math.ceil(delay) : "\uBC29\uC5B4\uB9C9";
-    }
     if (data.result && name.hidden) {
       let key = "dawn_island_" + g + "_" + data.players, score = g === 3 ? data.scores[seat % 2] : data.scores[seat], best = score;
       try {
@@ -1800,7 +1485,6 @@ function frame() {
 document.onvisibilitychange = () => {
   if (document.hidden && playing) {
     pressed.clear();
-    if (g === 2) send(0, 0, 0);
     if (!g) send(0, 0);
   }
   if (document.hidden && playing && !online && !held && !data.result && !data.ask) {
@@ -1813,7 +1497,9 @@ document.onvisibilitychange = () => {
 };
 await ready;
 gameNames.forEach((s, i) => {
+  if (!s) return;
   let b = document.createElement("button");
+  b.dataset.id = i;
   b.textContent = s;
   b.onclick = () => choose2(i);
   menu.append(b);

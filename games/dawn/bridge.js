@@ -1,5 +1,5 @@
 (()=>{
- const names={stacker:'탑 쌓기',mole:'두더지 잡기',ant:'개미 사냥',photo_ttang:'포토 땅따먹기',matgo:'막고'}
+ const names={stacker:'탑 쌓기',mole:'두더지 잡기',photo_ttang:'포토 땅따먹기',matgo:'막고'}
  let current=null,request=0
  const style=document.createElement('style')
  style.textContent=Object.keys(names).map(id=>'.gbtn[data-act="game-open"][data-v="'+id+'"] .arcade-cover,.gbtn[data-act="matgo-open"] .arcade-cover').join(',')+'{position:relative}'+
@@ -33,7 +33,7 @@
    current.off=access.subscribe(revoke)
    current.check=setInterval(async()=>{try{const r=await access.check();if(!r?.adultEligible||r.userId!==owner)revoke()}catch{revoke()}},45000)
   }
-  frame.src='/games/dawn/index.html?id='+id+'&v=dawn02'
+  frame.src='/games/dawn/index.html?id='+id+'&v=dawn03'
  }
  window.addEventListener('message',e=>{
   if(e.origin!==location.origin||!current||e.source!==current.frame.contentWindow)return

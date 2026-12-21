@@ -1,5 +1,5 @@
-const ids=['stacker','mole','ant','photo_ttang','matgo']
-const title=['바다 위의 탑','호두 정원','이슬 원정대','사진 군도','화투의 밤']
+const ids=['stacker','mole',false,'photo_ttang','matgo']
+const title=['바다 위의 탑','호두 정원',null,'사진 군도','화투의 밤']
 const msg=document.querySelector('#loading')
 function closeGame(mode){
  if(window===parent)location.replace('/arcade/')
@@ -30,7 +30,7 @@ async function main(){
  library('@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs','oPyJtSnZbl4qLdnQQ+3vWOQFLDFyMOcSgLr1xxtO2B2JUahMwj6wRA6I7pbueGxx',true),
  library('babylonjs@9.40.0/babylon.js','mdnVsGJ6suVHrFvTeLjfryAQIDQon85SwJnFnIYop1mb0jmeURr46W+fUfFtBg41',false)])
  if(!parent.OjjudaDawn.active(window,id))return
- await import('./play.js?v=dawn02')
+ await import('./play.js?v=dawn03')
  }finally{clearTimeout(timer)}
 }
 main().catch(err=>{console.error(err);msg.textContent='3D를 열지 못했어요. 기존 게임을 이용해 주세요.'})
