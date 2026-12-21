@@ -124,6 +124,14 @@ const screen = async (browser,guest=false,params='')=>{
     const page=await open(t);
     await page.evaluate(()=>inspectParty.tab('arcade'));
     const input=page.locator('.space-tools input');
+    await input.fill('ㅌ ㅆㄱ');
+    assert.equal(await page.locator('.space-arcade .gbtn:visible').count(),1);
+    assert.match(await page.locator('.space-arcade .gbtn:visible').innerText(),/탑 쌓기/);
+    assert.equal(await page.locator('.as-recent:visible,.game-section-heading:visible').count(),0);
+    await input.fill('1명');
+    assert.equal(await page.locator('.space-arcade .gbtn:visible').count(),0);
+    await input.press('Escape');
+    assert.equal(await input.inputValue(),'');
     await input.fill('탑쌓기');
     const games=page.locator('.space-arcade .gbtn:visible');
     assert.equal(await games.count(),1);
@@ -149,6 +157,12 @@ const screen = async (browser,guest=false,params='')=>{
     const field=page.locator('.space-account .space-search');
     const profile=page.locator('.my-profile-account');
     assert.equal(await profile.isVisible(),false);
+    const account=page.locator('.ojjuda-settings-heading button').filter({hasText:'내 계정'});
+    await field.fill('ㄴㄴㅇ');
+    assert.equal(await profile.isVisible(),true);
+    assert.equal(await account.getAttribute('aria-expanded'),'true');
+    await field.press('Escape');
+    assert.equal(await account.getAttribute('aria-expanded'),'false');
     await field.fill('닉네임');
     assert.equal(await profile.isVisible(),true);
     await field.fill('해당없음');
