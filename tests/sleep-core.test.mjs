@@ -160,19 +160,19 @@ test('natural color for 30 minutes, gentle warm grade over the next 30, then the
 test('bumped cache versions clear older shell and recording caches',()=>{
   for(const name of ['index.html','standalone.mjs','app.mjs','media.mjs','manifest.webmanifest']){
     const versions=readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8').match(/\?v=\d+/g)
-    assert.deepEqual([...new Set(versions)],['?v=14'])
+    assert.deepEqual([...new Set(versions)],['?v=15'])
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
-  assert.match(offline,/sleep-shell-14/)
+  assert.match(offline,/sleep-shell-15/)
   assert.match(offline,/sleep-recordings-15/)
   assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-15/)
   // The shared star shell must ask for the same sleep files.
   for(const file of ['sleep.html','index.html']){
     const page=readFileSync(new URL('../star/'+file,import.meta.url),'utf8')
-    assert.match(page,/sleep\.css\?v=14/)
+    assert.match(page,/sleep\.css\?v=15/)
     assert.doesNotMatch(page,/sleep\.css\?v=13/)
   }
-  assert.match(readFileSync(new URL('../star/navigation.js',import.meta.url),'utf8'),/sleep\/app\.mjs\?v=14/)
+  assert.match(readFileSync(new URL('../star/navigation.js',import.meta.url),'utf8'),/sleep\/app\.mjs\?v=15/)
 })
 test('playback fills the screen without the Fullscreen API and releases orientation on exit',()=>{
   const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
