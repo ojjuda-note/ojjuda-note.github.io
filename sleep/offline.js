@@ -10,7 +10,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys
     .filter(key=>(key.startsWith('sleep-shell-') && key!==version) ||
-      (key.startsWith('sleep-recordings-') && key!=='sleep-recordings-7'))
+      (key.startsWith('sleep-recordings-') && key!=='sleep-recordings-8'))
     .map(key=>caches.delete(key)))).then(()=>self.clients.claim()))
 })
 self.addEventListener('fetch',event=>{

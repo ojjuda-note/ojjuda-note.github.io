@@ -17,7 +17,7 @@ final class Availability {
     // use versioned keys to discard the older 1080p videos held by the SimpleCache. The
     // catalogue's ?v=4k video query also changes the key of every earlier cached copy.
     static String cacheKey(String url) {
-        return url.endsWith(".m4a") ? "sleep-recordings-5:"+url : "sleep-video-4k:"+url;
+        return url.endsWith(".m4a") ? "sleep-recordings-6:"+url : "sleep-video-4k:"+url;
     }
 
     static boolean check(SimpleCache cache, Theme item) {
