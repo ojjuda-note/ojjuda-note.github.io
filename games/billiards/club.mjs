@@ -118,7 +118,7 @@ function tick(time){
      missionWon=missionCleared(clip,missionIndex);s=clip.next;
      s.turn=0;s.hand=false;s.winner=missionWon?0:1;
      if(missionWon)cleared++;
-     toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':'한 번 더 도전하세요');
+     toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
      openMenu()
     }else{
      s=clip.next;toast(clip.note);aiAt=time+1100;
@@ -181,7 +181,7 @@ function move(e){
  if(eyeDrag&&eyeDrag.id===e.pointerId){
   const dx=e.x-eyeDrag.x,dy=e.y-eyeDrag.y;
   if(eyeDrag.dragged||Math.hypot(dx,dy)>5){
-   eyeDrag.dragged=true;lastTap=0;angle=eyeDrag.angle+dx*.95/innerWidth;dirty=true
+   eyeDrag.dragged=true;lastTap=0;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
   }
   return
  }
@@ -280,9 +280,10 @@ function openMenu(){
  if(mission){
   const all=missionWon&&missionIndex===missionStages.length-1;
   $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
-  $('guide').textContent=all?'5개 미션을 모두 성공했어요.':missionStages[missionIndex].hint+' 흰 공을 빠뜨리지 않고 한 샷으로 성공하세요.'+(s.winner!==null&&!missionWon&&now()<until?' '+note:'');
+  $('guide').textContent=all?'5개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
   $('resume').textContent=s.winner===null?'계속하기':'당구대 보기';
+  $('new').classList.toggle('gold',s.winner!==null);$('resume').classList.toggle('gold',s.winner===null);
  }else{
  $('title').textContent=!host&&s.winner!==null?players()[s.winner]+' 승리':label()+' · 경기 메뉴';
  $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점 → 샷 시점에서 큐 뒤 눈높이로 조준할 수 있어요. 좌우로 끌어 조준하고 공을 친 뒤에는 전체 화면으로 돌아갑니다.';

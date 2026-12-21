@@ -195,6 +195,8 @@ export function build(canvas,carom){
  function position(){
   const p=framing(yaw,tilt,camera.aspect,fw,fh,32),e=cueEye(eyeBall,eyeAim);
   const mix=eyeMix;
+  const description=mix>.5?'큐 뒤 샷 시점':'3D 당구대';
+  if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
   camera.fov=32+(landscape?55-32:58-32)*mix;
   camera.position.set(p.x+(e.x-p.x)*mix,p.y+(e.y-p.y)*mix,p.z+(e.z-p.z)*mix);
   look.set(e.tx*mix,e.ty*mix,e.tz*mix);

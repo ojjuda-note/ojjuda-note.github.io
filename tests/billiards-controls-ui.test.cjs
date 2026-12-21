@@ -126,6 +126,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'nine.jpg'});
   await page.locator('#cam').click();await page.locator('#cueView').click();await page.locator('#doneView').click();
   await page.getByText('좌우로 끌어 조준',{exact:true}).waitFor({timeout:2000});
+  await page.waitForFunction(()=>document.querySelector('#view').getAttribute('aria-label')==='큐 뒤 샷 시점');
   await page.setViewportSize({width:360,height:636});await page.waitForTimeout(220);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'eye26portrait.jpg'});
   // Aim by dragging; no unintended charge or shot.
@@ -134,6 +135,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.setViewportSize({width:844,height:390});await page.waitForTimeout(200);
   const r=await page.locator('#power').boundingBox();
   await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();
+  await page.waitForFunction(()=>document.querySelector('#view').getAttribute('aria-label')==='3D 당구대');
   console.log(await page.locator('#msg').textContent(),errors);await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
   await page.locator('#menu').click();await page.locator('#replay').click();
   await page.getByText('슬로 모션').waitFor({timeout:3000});await page.locator('#cam').click();
@@ -151,6 +153,8 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:7500});
   await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('성공 1'));
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'mission26.jpg'});
+  assert(await page.locator('#new').evaluate(b=>b.classList.contains('gold')));
+  await page.locator('#replay').click();await page.getByText('슬로 모션',{exact:true}).waitFor({timeout:2000});await page.locator('#menu').click();await page.locator('#replay').click();await page.locator('#menu').click();
   await page.locator('#new').click();await page.waitForFunction(()=>document.querySelector('#left').textContent.includes('2/5'));
   assert.deepEqual(errors,[]);console.log('one-shot mission success and next challenge OK');
  }finally{await browser.close()}
