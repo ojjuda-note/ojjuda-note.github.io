@@ -135,7 +135,7 @@ export function build(canvas,carom){
    `);
   };
   const m=mesh(sphere,finish);
-  m.rotation.x=-.94;
+  m.quaternion.copy(camera.quaternion);
   const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
@@ -206,6 +206,9 @@ export function build(canvas,carom){
     if(out)return;
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
     if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(new V(dz,0,-dx).normalize(),d/R);
+    if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
+     m.quaternion.slerp(camera.quaternion,.18);dirty=true
+    }
     m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.17,.03,z+.16)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});

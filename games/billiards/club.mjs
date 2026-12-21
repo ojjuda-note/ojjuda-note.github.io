@@ -118,8 +118,10 @@ function tick(time){
    }
   }
   dirty=true
- }else if(!host&&s.turn&&level>=0&&s.winner===null&&!panel.open&&time>aiAt){
-  const move=plan(s,level);angle=move.angle;hit(move.power);
+ }else if(!host&&s.turn&&level>=0&&s.winner===null&&!panel.open){
+  const move=s.intent??=plan(s,level);
+  angle=move.angle;a=angle;p=move.power*Math.min(1,Math.max(0,1+(time-aiAt)/640));show=true;dirty=true;
+  if(time>aiAt){delete s.intent;hit(move.power);show=false}
  }
  const key=[s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
@@ -127,7 +129,7 @@ function tick(time){
 }
 requestAnimationFrame(tick);
 const points=new Map();
-let placing=false,pinch=0,drag,center,beforePinch,lastTap=0;
+let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 function move(e){
  if(!points.has(e.pointerId))return;
@@ -139,7 +141,7 @@ function move(e){
    if(s===beforePinch.state&&ready())Object.assign(cue(),beforePinch.position);
    dirty=true
   }
-  if(pinch&&d)table.zoom(d/pinch,center.x,center.y,x-center.x,y-center.y);
+  if(pinch>0&&d)table.zoom(d/pinch,center.x,center.y,x-center.x,y-center.y);
   center={x,y};pinch=d;return
  }
  if(!ready()||pinch||drag)return;
@@ -153,8 +155,11 @@ canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  if(points.size===1){
   beforePinch={angle,state:s,position:{x:cue().x,z:cue().z}};
-  if(now()-lastTap<285&&lastTap){table.home();lastTap=0}
-  else lastTap=now()
+  if(now()-lastTap<285&&lastTap&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
+   table.home();lastTap=0;
+   if(lastPoint.state===s&&ready()){angle=lastPoint.angle;Object.assign(cue(),lastPoint.position)}
+   pinch=-1;dirty=true;return
+  }else {lastTap=now();lastPoint={...beforePinch,x:e.x,y:e.y}}
  }else lastTap=0;
  const q=table.point(e.clientX,e.clientY);
  placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);move(e)
