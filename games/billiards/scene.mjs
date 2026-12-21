@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d1';
+import {R,holes,ray} from './physics.mjs?v=3d2';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -40,6 +40,13 @@ function felt(g,w,h,carom){
  const a=g.getImageData(0,0,w,h);
  for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*19;for(let j=0;j<3;j++)a.data[i+j]+=n}
  g.putImageData(a,0,0);
+ // Cushion contact and a warm pool of light over the playing surface.
+ for(let i=0;i<4;i++){
+  g.save();g.translate(w/2,h/2);g.rotate(i*Math.PI/2);
+  const [a,b]=i%2?[h,w]:[w,h],edge=g.createLinearGradient(0,-b/2+30,0,-b/2+98);
+  edge.addColorStop(0,'#00121ee0');edge.addColorStop(.25,'#00121e60');edge.addColorStop(1,'#00121e00');
+  g.fillStyle=edge;g.fillRect(-a/2,-b/2,a,100);g.restore();
+ }
  g.fillStyle='#ffffff4a';if(!carom)g.fillRect(0,h*.75,w,1);
  g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
  g.font='14px Georgia';g.fillText('S E O U L    •    N I G H T',w/2,h*.6);
@@ -62,6 +69,18 @@ export function build(canvas,carom){
  function mesh(geo,m,x=0,y=0,z=0,parent=scene){
   const item=new T.Mesh(geo,m);item.position.set(x,y,z);parent.add(item);return item;
  }
+ // Long rails have a rolled edge that reflects the overhead strips.
+ function rail(x,z,length,angle){
+  const section=new T.Shape();
+  section.moveTo(-1.75,-.73);section.lineTo(1.75,-.73);section.lineTo(1.75,1.19);
+  section.quadraticCurveTo(1.75,1.65,1.28,1.65);section.lineTo(-1.34,1.65);
+  section.quadraticCurveTo(-1.75,1.65,-1.75,1.24);section.closePath();
+  const geo=new T.ExtrudeGeometry(section,{depth:length,bevelEnabled:false,curveSegments:5});
+  geo.translate(0,0,-length/2);
+  const uv=geo.getAttribute('uv'),v=geo.getAttribute('position');
+  for(let i=0;i<v.count;i++)uv.setXY(i,(v.getX(i)+1.75)/3.5,v.getZ(i)/length+.5);
+  mesh(geo,wood,x,0,z).rotation.y=angle;
+ }
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
  const city=texture(1024,1792,night);scene.background=city;
@@ -77,7 +96,8 @@ export function build(canvas,carom){
  box(0,-3.2,0,60,5.8,110,black);box(0,-2.6,0,60.15,.22,110.15,brass);
  box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(768,1536,(...a)=>felt(...a,carom)),specular:0x020306}));
  for(const s of [-1,1]){
-  box(s*28.3,.45,0,3.5,2.36,110,wood);box(0,.45,s*53.3,53.2,2.36,3.5,wood);
+  rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
+  box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
   box(s*29.82,1.64,0,.14,.05,109,brass);box(0,1.64,s*54.82,59,.05,.14,brass);
   box(0,.72,s*50.8,carom?50:44.6,1.48,1.65,rubber);
   for(const t of [-1,1]){
@@ -90,15 +110,32 @@ export function build(canvas,carom){
   for(let j=-1;j<=1;j++)cylinder(j*12.5,1.66,s*53.25,.27,.08,ivory)
  }
  if(!carom)for(const [x,z] of holes){
-  cylinder(x,.09,z,2.86,.18,brass);cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
+  const lip=mesh(new T.TorusGeometry(2.63,.24,10,48),black,x,.55,z);
+  lip.rotation.x=Math.PI/2;
+  cylinder(x,.09,z,2.94,.18,brass);cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
  }
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(64,64,g=>{
   const f=g.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,'#000818df');f.addColorStop(.48,'#00081780');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,64,64)
  })});
  const models=[],sphere=new T.SphereGeometry(R,36,24);
  function ball(n){
-  const m=mesh(sphere,mat(0xffffff,{map:texture(512,256,g=>enamel(g,n,carom)),specular:0xeeeeff,shininess:68}));
-  m.rotation.x=-.94;
+  const finish=mat(0xffffff,{map:texture(512,256,g=>enamel(g,n,carom)),specular:0x777780,shininess:85});
+  finish.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 eye=normalize(vViewPosition);
+    vec3 reflected=reflect(-eye,normal);
+    float rim=pow(1.0-max(0.,dot(eye,normal)),3.);
+    float railLight=1.-smoothstep(.05,.16,abs(reflected.y-.54));
+    float panels=1.-smoothstep(.36,.54,abs(reflected.x+.16));
+    float sky=smoothstep(.04,.48,reflected.y);
+    outgoingLight*=.72+.29*sky;
+    outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
+    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z);
+    #include <opaque_fragment>
+   `);
+  };
+  const m=mesh(sphere,finish);
+  m.quaternion.copy(camera.quaternion);
   const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
@@ -107,21 +144,31 @@ export function build(canvas,carom){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
- const lines=[0xffffff,0xffdc6a].map(c=>mesh(new T.CylinderGeometry(.055,.055,1,8),new T.MeshBasicMaterial({color:c})));
+ const lines=[0xffffff,0xffdc6a,0x94eaff].map(c=>mesh(new T.CylinderGeometry(.055,.055,1,8),new T.MeshBasicMaterial({color:c})));
  const up=new V(0,1,0);
  function line(m,x,z,X,Z){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
  }
- let landscape,zoom=1,view=0,tilt=0,goal=0,dirty=true;
+ let landscape,zoom=1,view=0,tilt=0,goal=0,dirty=true,panX=0,panY=0,middle=0;
+ function project(){
+  const limit=zoom-1;
+  panX=T.MathUtils.clamp(panX,-limit,limit);panY=T.MathUtils.clamp(panY,-limit,limit);
+  camera.zoom=zoom;camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8]=-panX;camera.projectionMatrix.elements[9]=middle*zoom-panY;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();dirty=true
+ }
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
-  landscape=w>h;
+  landscape=w>h;camera.zoom=1;
   const ratio=w/h*1.75;
   city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
   city.offset.set((1-city.repeat.x)/2,1-city.repeat.y);
   renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
-  const side=h<=540&&w>h,fw=side?(w-208)/w:.96,fh=side?.94:(h-190)/h;
+  const side=h<=540&&w>h,fw=side?Math.max(.35,(w-208)/w):.96;
+  const topEdge=document.querySelector('header').getBoundingClientRect().bottom+10;
+  const bottomEdge=document.querySelector('footer').getBoundingClientRect().top-10;
+  const fh=side?.94:Math.max(.32,(bottomEdge-topEdge)/h);
   const a=tilt||goal,dir=new V(landscape?Math.cos(a):0,Math.sin(a),landscape?0:Math.cos(a));
   function set(d){camera.position.copy(dir).multiplyScalar(d);camera.lookAt(0,0,0);camera.updateMatrixWorld()}
   let lo=45,hi=600,mid=0;
@@ -133,18 +180,24 @@ export function build(canvas,carom){
    mid=(top+bot)/2;
    if(max>fw||(top-bot)/2>fh)lo=d;else hi=d
   }
-  set(hi/zoom);camera.projectionMatrix.elements[9]=mid+(side?0:28/h);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();dirty=true
+  set(hi);middle=mid+(side?0:(topEdge+bottomEdge-h)/h);project()
  }
  function reset(){goal=[.998,1.56,.58][view];zoom=1;fit()}
  reset();tilt=goal;addEventListener('resize',fit);
  return {
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
-  zoom(f){zoom=Math.max(1,Math.min(2.2,zoom*f));fit()},
+  zoom(f,x,y,dx,dy){
+   const next=T.MathUtils.clamp(zoom*f,1,3),factor=next/zoom;
+   panX=panX*factor+(x*2/innerWidth-1)*(1-factor)+2*dx/innerWidth;
+   panY=panY*factor+(1-y*2/innerHeight)*(1-factor)-2*dy/innerHeight;
+   zoom=next;project();return zoom
+  },
+  home(){zoom=1;project()},
   switch(){view=(view+1)%3;reset();return ['기본','위에서','낮게'][view]},
-  draw(s,a,p,guide,changed){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0]){
    if(Math.abs(goal-tilt)>.001){tilt+=(goal-tilt)*.18;fit()}
    if(!changed&&!dirty)return;dirty=false;
-   s.balls.forEach(({x,z,out,n},i)=>{
+   s.balls.forEach(({x,z,out,n,drop=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
     }
@@ -153,15 +206,31 @@ export function build(canvas,carom){
     if(out)return;
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
     if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(new V(dz,0,-dx).normalize(),d/R);
-    m.position.set(x,R,z);sh.position.set(x+.17,.03,z+.16)
+    if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
+     m.quaternion.slerp(camera.quaternion,.18);dirty=true
+    }
+    m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.17,.03,z+.16)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
-   stick.visible=ring.visible=lines[0].visible=guide;lines[1].visible=false;
+   stick.visible=guide||stroke!==null;
+   ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
+   if(stick.visible){
+    const c=s.balls[s.cue||0],d=new V(-Math.sin(a),.079,Math.cos(a)).normalize();
+    const [english,follow]=contact;
+    stick.position.set(c.x+Math.cos(a)*english*.7,R+follow*.7,c.z+Math.sin(a)*english*.7)
+      .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
+   }
    if(guide){
-    const c=s.balls[s.cue||0],q=ray(s,a),d=new V(-Math.sin(a),.079,Math.cos(a)).normalize();
-    stick.position.set(c.x,R,c.z).addScaledVector(d,1.53+p*9);stick.quaternion.setFromUnitVectors(up,d);
+    const c=s.balls[s.cue||0],q=ray(s,a);
+    
     ring.position.set(q.x,R,q.z);line(lines[0],c.x,c.z,q.x,q.z);
-    if(q.hit){const b=q.hit;lines[1].visible=true;line(lines[1],b.x,b.z,b.x+(b.x-q.x)*3,b.z+(b.z-q.z)*3)}
+    if(q.hit){
+     const b=q.hit,nx=(b.x-q.x)/(2*R),nz=(b.z-q.z)/(2*R);
+     const dx=Math.sin(a),dz=-Math.cos(a),dot=nx*dx+nz*dz;
+     lines[1].visible=true;line(lines[1],b.x,b.z,b.x+nx*7,b.z+nz*7);
+     const tx=dx-dot*nx+contact[1]*dx*.42,tz=dz-dot*nz+contact[1]*dz*.42;
+     lines[2].visible=Math.hypot(tx,tz)>.09;line(lines[2],q.x,q.z,q.x+tx*8,q.z+tz*8)
+    }
    }
    renderer.render(scene,camera)
   }

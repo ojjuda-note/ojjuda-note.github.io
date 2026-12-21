@@ -11,12 +11,12 @@ button,select{color:inherit;background:#131c30ed;border:1px solid #ffffff29;bord
 button:active{background:#38435b}button:disabled{opacity:.45}
 #score{flex:1;text-align:center;display:flex;align-items:center;min-width:0;justify-content:space-evenly;background:#080f20e8;border-radius:16px;height:52px}
 #score span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;color:#c6d2e5}
-#score .on,b{color:#ffd561}.on:before{content:"● ";font-size:10px}
+#score .on,b{color:#ffd561}#score .on{border-bottom:2px solid #ffd561;padding:4px 0}.on:before{content:"● ";font-size:10px}
 small{display:block;font-size:11px;letter-spacing:.04em;margin-top:2px}
 #rule{font-size:13px;padding:0 6px}
 footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
-#controls{width:100%}#msg{font-size:13px;background:#070e1dda;padding:7px 14px;border-radius:18px;line-height:1.4;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#power{flex:1;position:relative;overflow:hidden;background:#ffcf47;color:#1c1520;border:0;height:54px;font-size:16px}
+#controls{width:100%}#msg{font-size:13px;background:#070e1df8;padding:7px 14px;border-radius:18px;line-height:1.4;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#power{white-space:nowrap;padding:0 5px;flex:1;position:relative;overflow:hidden;background:#ffcf47;color:#1c1520;border:0;height:54px;font-size:16px}
 #power i{position:absolute;inset:0;background:#ff913f;transform-origin:left;transform:scaleX(0)}
 #power span{position:relative}#spot{border-radius:50%;display:block;width:26px;height:26px;background:ivory;position:relative;margin:auto}
 #spot:after,#disc i{position:absolute;content:"";background:#dd3f34;left:var(--x,50%);top:var(--y,50%);width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%)}
@@ -25,6 +25,7 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 dialog{border:1px solid #38425c;border-radius:24px;padding:22px;background:#0e1729;color:white;width:min(92%,360px);touch-action:pan-y;max-height:94dvh}
 dialog::backdrop{background:#030815aa}dialog *{touch-action:pan-y}#disc,#disc *{touch-action:none}
 h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog button,select{margin:4px 0;flex:1}select{width:100%}.gold{background:#ffd153;color:#141921} [hidden]{display:none!important}
+@media(max-width:370px){#controls{gap:4px}#power{font-size:14px}#controls button{min-width:43px;padding:0 7px}}
 @media(max-height:540px) and (orientation:landscape){header{left:8px;top:6px;transform:none;flex-direction:column;width:94px;padding:0}#score{flex-direction:column;width:100%;padding:10px 0;gap:8px}#score span{max-width:100%}footer{right:8px;left:auto;width:92px;transform:none;padding:0}#controls{flex-wrap:wrap;gap:4px}#controls button{min-width:42px;padding:0 6px}#power{flex-basis:100%;font-size:13px;height:72px}#msg{white-space:normal;font-size:12px;text-align:center;padding:6px}}
 </style>
 <canvas id="view" aria-label="3D 당구대"></canvas>
@@ -32,7 +33,7 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <footer><div id="msg" role="status">당구대를 준비하고 있어요</div><div id="controls">
 <button id="cam">시점</button><button id="spin" aria-label="당점"><i id="spot"></i></button>
 <button id="power" disabled><i></i><span>당겨서 샷</span></button><button id="minus" aria-label="왼쪽 미세 조준">−</button><button id="plus" aria-label="오른쪽 미세 조준">＋</button></div></footer>
-<dialog id="panel"><b>SEOUL　/　NIGHT CLUB</b><h2 id="title">3D 당구</h2><p id="guide"></p>
+<dialog id="panel"><b>OJJUDA　/　SEOUL</b><h2 id="title">3D 당구</h2><p id="guide"></p>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
 <section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
@@ -40,5 +41,5 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
-import('./club.mjs?v=3d1').catch(e=>{console.error(e);failed()})
+import('./club.mjs?v=3d2').catch(e=>{console.error(e);failed()})
 </script></html>
