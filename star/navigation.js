@@ -1,4 +1,4 @@
-import {leaveFilm,setSleepMode} from './guitar-music.js?v=20261222-sleep1';
+import {leaveFilm,setSleepMode} from './guitar-music.js?v=20261222-sleep2';
 
 const base=new URL('./',import.meta.url);
 const screens=new Map();
@@ -20,7 +20,7 @@ async function mountScreen(name){
   if(mounted)return mounted;
   if(!screens.has(name)){
     const pending=(async()=>{
-      const response=await fetch(new URL((name==='map'?'./':name+'.html')+'?v=20261222-sleep1',base),{cache:'no-cache'});
+      const response=await fetch(new URL((name==='map'?'./':name+'.html')+'?v=20261222-sleep2',base),{cache:'no-cache'});
       if(!response.ok)throw Error('Screen unavailable');
       const html=new DOMParser().parseFromString(await response.text(),'text/html');
       const element=html.getElementById(id);
@@ -73,7 +73,7 @@ async function display(url,initial=false){
         }
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261222-sleep1'),import('./share.js?v=20261222-sleep1')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261222-sleep2'),import('./share.js?v=20261222-sleep2')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
           if(!signal.aborted)status.hidden=true;
@@ -89,7 +89,7 @@ async function display(url,initial=false){
       }finally{clearTimeout(timeout);}
     }else if(name==='sleep'){
       document.title='수면제 · 오쭈다 별보기';
-      const {mountSleep}=await import('../sleep/app.mjs?v=9');
+      const {mountSleep}=await import('../sleep/app.mjs?v=10');
       if(signal.aborted)return;
       sleepUI ??= mountSleep(screen,{beforePlay:()=>setSleepMode(true)});
       sleepUI.resume();
