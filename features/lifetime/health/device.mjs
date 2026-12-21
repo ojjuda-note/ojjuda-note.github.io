@@ -22,7 +22,7 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
    calendarAsked=Date.now();
    try{bridge.calendar(124,shift(today(),-31));return}catch{}
   }
-  bridge.read(requested,offset,revision);
+  try{bridge.read(requested,offset,revision)}catch{offset=0;revision=-1}
  }
  state.refresh=refresh;
  state.refreshCalendar=()=>{calendarAsked=0;refresh()};
@@ -45,7 +45,10 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   state.calendar={...state.calendar,granted:data.granted,events,at:Date.now()};
   change();
  }
- bridge.onReady(refresh,raw=>{
+ bridge.onReady(()=>{
+  // A replacement port may belong to a new process with the same path revision.
+  offset=0;revision=-1;stamp='';refresh();
+ },raw=>{
   let data;
   try{data=JSON.parse(raw)}catch{return}
   if(data?.kind==='lifetime.calendar.1'){acceptCalendar(data);return}
@@ -62,12 +65,13 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   if(data.offset===0){state.points=[];offset=0}
   state.points.push(...points);
   offset+=points.length;revision=rev;
-  state.sleep=sleepDays(data.sleep);
+  state.strideCm=Number.isInteger(data.strideCm)&&data.strideCm>=40&&data.strideCm<=105?data.strideCm:70;
+  state.sleep=combinedSleep(data.sleep,data.sharedSleep);
   state.sleepState=['on','pending','permission','error','off'].includes(data.sleepState)?data.sleepState:'';
   lastReceived=Date.now();
   Object.assign(state,{connected:true,unavailable:false,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
     status:typeof data.status==='string'?data.status.slice(0,70):'',linked:data.linked===true});
-  const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received,state.sleepState,state.sleep]);
+  const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received,state.strideCm,state.sleepState,state.sleep]);
   if(stamp!==updated){stamp=updated;change()}
   if(data.more===true&&points.length===240&&offset<86400)setTimeout(refresh,10);
  });
@@ -108,11 +112,22 @@ export function sleepDays(raw,now=Date.now()){
   if(item.tm||awake)delete item.bed;
   item.tm=clock(b);
   if(item.bed)item.wake=item.tm;else delete item.wake;
+  if(!item.mainMinutes||minutes>item.mainMinutes){
+   item.mainMinutes=minutes;item.mainBed=clock(a);item.mainWake=clock(b);
+  }
   item.v+=minutes;
+  const hour=Number(clock(a).slice(0,2));
+  if(hour>=10&&hour<18&&minutes<=120)item.nap=(item.nap||0)+minutes;
+  item.sessions=(item.sessions||0)+1;
   item.awake=(item.awake||0)+awake;
   groups.set(d,item);
  }
  return [...groups.values()].filter(i=>i.v>0&&i.v<1440);
+}
+export function combinedSleep(local,shared,now=Date.now()){
+ const source=new Map(sleepDays(local,now).map(i=>[i.d,i]));
+ for(const i of sleepDays(shared,now))source.set(i.d,{...i,shared:true});
+ return [...source.values()];
 }
 export function withSleep(entries,estimates,hidden=[]){
  const manual=entries.filter(i=>!i.estimate);

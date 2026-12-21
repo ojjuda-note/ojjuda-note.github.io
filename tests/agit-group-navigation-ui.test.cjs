@@ -87,7 +87,7 @@ for (const store of [false,true]) test('group switches in the same document by s
     }
     const hero = await page.locator('.agit-hero, .agit-guest-hero, .agit-checkin').first().boundingBox();
     await swipe(touch,285,Math.max(80,hero.y+25),-155);
-    await page.waitForURL('**tab=group*');
+    await page.waitForURL(url=>url.pathname==='/world.html'&&url.searchParams.get('tab')==='group');
     const card = groups.locator('.group-card').first();
     await card.waitFor();
     assert.deepEqual(await chrome(),hubChrome);

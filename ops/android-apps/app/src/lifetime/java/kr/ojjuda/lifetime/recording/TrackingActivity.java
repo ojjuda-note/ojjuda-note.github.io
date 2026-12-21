@@ -19,7 +19,8 @@ import org.json.JSONObject;
 
 /** This screen can be opened via an intent, but an intent can never grant or start anything. */
 public final class TrackingActivity extends Activity {
-    private Button sleepBtn;
+    private Button sleepBtn,watch;
+    private TextView watchStatus;
     private TextView sleepInfo;
     static final int SLEEP=4, WALK=1, GPS=2, CONNECT=3;
     static final int DARK=0xff182137,GOLD=0xffffce2c,BG=0xfff5f6f8,WHITE=0xffffffff,INK=0xff182137,MUTED=0xff536075;
@@ -80,6 +81,16 @@ public final class TrackingActivity extends Activity {
         label(sleep,"수면 시간",18,INK,true,0);
         sleepInfo=label(sleep,"",14,MUTED,false,5);
         sleepBtn=button(sleep,"자동 측정 켜기",GOLD,this::toggleSleep);
+        if(Build.VERSION.SDK_INT>=34){
+            watchStatus=label(sleep,"",14,MUTED,false,5);
+            watch=button(sleep,"워치 수면 연결",BG,()->{
+                if(SharedSleep.linked(this)){SharedSleep.link(this,false);update();return;}
+                confirm("헬스 커넥트 수면 연결","삼성 헬스 등에서 공유한 최근 14일의 수면 시간과 깨어 있던 구간을 읽어요. 직접 입력한 기록이 우선이며, 휴대폰 추정과 합산하지 않아요. 연결을 끄면 가져온 기록은 화면에서 사라져요.","연결",()->{
+                    if(SharedSleep.allowed(this))SharedSleep.link(this,true);
+                    else requestPermissions(new String[]{SharedSleep.READ},205);
+                });
+            });
+        }
         LinearLayout loc=card(WHITE);
         label(loc,"하루 이동 경로",18,INK,true,0);
         pathInfo=label(loc,"",14,MUTED,false,5);
@@ -149,6 +160,10 @@ public final class TrackingActivity extends Activity {
         pathBtn.setText((gps||WalkAccess.routeEnabled(this))?"경로 자동 기록 끄기":"경로 자동 기록 켜기");
         stepBtn.setText(walk?"자동 측정 중":"만보기 권한 확인");
         stepBtn.setEnabled(!walk);
+        if(watch!=null){
+            watch.setText(SharedSleep.linked(this)?"워치 수면 연결 해제":"워치 수면 연결");
+            watchStatus.setText(SharedSleep.linked(this)?SharedSleep.status:"삼성 헬스 등에서 공유한 수면을 불러올 수 있어요.");
+        }
         sleepBtn.setText(SleepReceiver.enabled(this)?"자동 측정 끄기":"자동 측정 켜기");
         switch(SleepReceiver.state(this)){
             case "on":sleepInfo.setText(walk?"자동 측정 중 · 반복 잠금 해제와 걸음으로 보정해요.":"자동 측정 중 · 만보기를 켜면 반복 잠금 해제와 걸음도 반영해요.");break;
@@ -184,6 +199,7 @@ public final class TrackingActivity extends Activity {
     }
     void clear(){
         confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 자동 수면 기록, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
+            SharedSleep.link(this,false);
             SleepReceiver.enable(this,false);
             WalkAccess.pause(this);
             Recording.generation++;
@@ -241,6 +257,7 @@ public final class TrackingActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] result){
         super.onRequestPermissionsResult(code,permissions,result);
+        if(code==205){if(SharedSleep.allowed(this))SharedSleep.link(this,true);else toast("수면 읽기 권한이 필요해요.");update();return;}
         if(code==SLEEP){
             if(SleepReceiver.allowed(this))SleepReceiver.enable(this,true);
             else toast("신체 활동 권한이 없어 자동 수면 측정을 켜지 않았어요.");
@@ -256,7 +273,7 @@ public final class TrackingActivity extends Activity {
         if(resumed)prepare(what);else pending=what;
     }
     @Override protected void onResume(){
-        super.onResume();resumed=true;SleepReceiver.ensure(this);
+        super.onResume();resumed=true;SleepReceiver.ensure(this);SharedSleep.refresh(this);
         if(pending!=0){int n=pending;pending=0;prepare(n);}
         else {WalkAccess.ensure(this,false);Steps.refresh(this);}
         h.post(tick);

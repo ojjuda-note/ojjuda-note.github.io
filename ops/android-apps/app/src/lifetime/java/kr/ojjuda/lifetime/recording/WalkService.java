@@ -6,6 +6,7 @@ import org.json.JSONObject;
 
 public final class WalkService extends Recording implements SensorEventListener {
     static volatile boolean active;
+    static long sensorSteps;
     private static WalkService instance;
     private final SleepActivityMonitor sleepMonitor=new SleepActivityMonitor();
     private final android.os.Handler clock=new android.os.Handler(android.os.Looper.getMainLooper());
@@ -96,6 +97,7 @@ public final class WalkService extends Recording implements SensorEventListener 
                 if(started!=generation)return;
                 Steps.credit(this,day,diff);
             }
+            if(!estimating)sensorSteps+=diff;
             SleepActivityMonitor.steps(this,time,diff);
             refreshNotice();
         }catch(Exception e){finish("저장할 수 없어 걸음 측정을 멈췄어요.");}

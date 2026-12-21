@@ -18,6 +18,9 @@ final class ClockMath {
         return (int) Math.min(200000, count - before);
     }
 
+    static boolean plausible(double meters,long elapsedMs){
+        return Double.isFinite(meters)&&meters>=0&&elapsedMs>0&&meters<=80+elapsedMs*.075;
+    }
     static boolean accept(double accuracy, long time, long now, long prev, double meters) {
         if (!Double.isFinite(accuracy) || accuracy < 0 || accuracy > 65 || time < now - 60000 ||
             time > now + 3000 || time <= prev) return false;

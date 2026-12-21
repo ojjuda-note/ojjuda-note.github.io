@@ -353,6 +353,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         if(!isFinishing()){
             if(!launched&&!setupPending)WalkAccess.ensure(this,true);
             Steps.refresh(this);
+            kr.ojjuda.lifetime.recording.SharedSleep.refresh(this);
             if(launched){
                 if(session!=null)channel.shown();
                 else if(connection==null&&rebindTimer==null&&stableSession)bindBrowser();

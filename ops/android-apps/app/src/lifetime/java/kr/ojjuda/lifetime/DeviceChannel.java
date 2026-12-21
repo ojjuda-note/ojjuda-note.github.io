@@ -18,7 +18,7 @@ final class DeviceChannel {
         long now();
     }
 
-    private static final int MAX_RETRY_MS=30000, HELLO_WAIT_MS=1800, IDLE_MS=25000;
+    private static final int MAX_RETRY_MS=30000, HELLO_WAIT_MS=1800, IDLE_MS=4500;
     private final Transport transport;
     private boolean active,visible,verified,accepted,readySeen,helloSent,acknowledged,navigating;
     private int validationAttempts,channelAttempts,generation;
