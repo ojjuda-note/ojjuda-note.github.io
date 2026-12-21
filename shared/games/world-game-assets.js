@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261221-pool3d4'
+ const revision='20261221-pool3d5'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -48,7 +48,7 @@
   screw:'2.32.0',
   janggi:'1.25.0',
   chess:'1.13.0',
-  billiards:'2.2.1',
+  billiards:'2.3.0',
   matgo:'1.16.0'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';

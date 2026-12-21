@@ -1,10 +1,10 @@
-import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d3';
+import {framing,nearest,elevation,behindCue} from './orbit.mjs?v=3d5';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d3';
+import {R,holes,ray} from './physics.mjs?v=3d5';
 const tau=Math.PI*2,V=T.Vector3;
-function texture(w,h,paint){
+function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
- const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;return m;
+ const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=anisotropy;return m;
 }
 let seed=27;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -39,8 +39,13 @@ function felt(g,w,h,carom){
  f.addColorStop(0,carom?'#378ad3':'#11a395');f.addColorStop(1,carom?'#104575':'#004442');
  g.fillStyle=f;g.fillRect(0,0,w,h);
  const a=g.getImageData(0,0,w,h);
- for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*19;for(let j=0;j<3;j++)a.data[i+j]+=n}
+ for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*9;for(let j=0;j<3;j++)a.data[i+j]+=n}
  g.putImageData(a,0,0);
+ // Fine woven threads with modest contrast, including on a close-up.
+ for(let y=0;y<h;y+=3){
+  g.fillStyle=y%6?'#00121904':'#e5ffff04';g.fillRect(0,y,w,1)
+ }
+ for(let x=0;x<w;x+=3){g.fillStyle='#001f2604';g.fillRect(x,0,1,h)}
  // Cushion contact and a warm pool of light over the playing surface.
  for(let i=0;i<4;i++){
   g.save();g.translate(w/2,h/2);g.rotate(i*Math.PI/2);
@@ -54,17 +59,19 @@ function felt(g,w,h,carom){
 }
 const colors=['#fffff6','#ffba05','#1555db','#df1820','#7431ab','#ff6c09','#00955c','#a30c30','#10101b'];
 function enamel(g,n,carom){
+ g.scale(2,2);
  g.fillStyle=carom?['ivory','#ffbc00','#da1521','#da1521'][n]:(n>8?'#fffbeb':colors[n]);g.fillRect(0,0,512,256);
  if(carom||!n)return;
  if(n>8){g.fillStyle=colors[n-8];g.fillRect(0,72,512,112)}
  for(const x of [128,384]){
-  g.fillStyle='#ffffed';g.beginPath();g.arc(x,128,39,0,tau);g.fill();
-  g.fillStyle='#10101a';g.textAlign='center';g.font='900 53px Arial';g.fillText(n,x,146,63);
-  if(n===6||n===9)g.fillRect(x-13,150,26,4)
+  g.fillStyle='#ffffed';g.beginPath();g.arc(x,128,45,0,tau);g.fill();
+  g.fillStyle='#10101a';g.textAlign='center';g.font='bold 61px Arial';g.fillText(n,x,149,72);
+  if(n===6||n===9)g.fillRect(x-14,157,28,4)
  }
 }
 export function build(canvas,carom){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
+ const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const cast=new T.Raycaster(),plane=new T.Plane(new V(0,1,0),-R);
  const mat=(color,opt={})=>new T.MeshPhongMaterial({color,...opt});
  function mesh(geo,m,x=0,y=0,z=0,parent=scene){
@@ -90,10 +97,11 @@ export function build(canvas,carom){
   const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
  }
  const brass=mat(0xdba967,{specular:0xf5d7a0,shininess:42}),black=mat(0x131421),rubber=mat(carom?0x155c97:0x00625f),
- wood=mat(0xffffff,{map:texture(256,512,g=>{
+ wood=mat(0xffffff,{map:texture(512,1024,g=>{
+  g.scale(2,2);
   g.fillStyle='#512b24';g.fillRect(0,0,256,512);
   for(let i=0;i<340;i++){g.strokeStyle=rnd()>.5?'#fcc27e26':'#10030c40';g.beginPath();g.moveTo(i,0);g.bezierCurveTo(i-23,160,i+18,294,i,512);g.stroke()}
- }),specular:0x734536}),ivory=mat(0xffefb2);
+ },anisotropy),specular:0x734536}),ivory=mat(0xffefb2);
  box(0,-3.2,0,60,5.8,110,black);
  box(0,-5.92,0,59.5,.17,109.5,brass);
  // Tapered pedestals, foot plates and a soft footprint on the roof deck.
@@ -121,7 +129,7 @@ export function build(canvas,carom){
    box(i*18,-4.36,sign*55.12,.86,.86,.12,brass).rotation.z=Math.PI/4
   }
  }box(0,-2.6,0,60.15,.22,110.15,brass);
- box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(768,1536,(...a)=>felt(...a,carom)),specular:0x020306}));
+ box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306}));
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
   box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
@@ -144,20 +152,20 @@ export function build(canvas,carom){
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(64,64,g=>{
   const f=g.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,'#000818df');f.addColorStop(.48,'#00081780');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,64,64)
  })});
- const models=[],sphere=new T.SphereGeometry(R,36,24);
+ const models=[],sphere=new T.SphereGeometry(R,56,36);
  function ball(n){
-  const finish=mat(0xffffff,{map:texture(512,256,g=>enamel(g,n,carom)),specular:0x777780,shininess:85});
+  const finish=mat(0xffffff,{map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),specular:0x45454c,shininess:100});
   finish.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
     vec3 reflected=reflect(-eye,normal);
     float rim=pow(1.0-max(0.,dot(eye,normal)),3.);
-    float railLight=1.-smoothstep(.05,.16,abs(reflected.y-.54));
+    float railLight=1.-smoothstep(.035,.12,abs(reflected.y-.54));
     float panels=1.-smoothstep(.36,.54,abs(reflected.x+.16));
     float sky=smoothstep(.04,.48,reflected.y);
     outgoingLight*=.72+.29*sky;
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
-    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z);
+    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z)*.18;
     #include <opaque_fragment>
    `);
   };
@@ -177,7 +185,7 @@ export function build(canvas,carom){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
- let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0;
+ let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const orient=()=>landscape?Math.PI/2:0;
  function position(){
@@ -188,6 +196,7 @@ export function build(canvas,carom){
   project()
  }
  function preset(mode,a,cue){
+  zoomTween=null;
   const behind=mode==='cue';
   custom=mode!=='home';
   heading=nearest(yaw,behind?behindCue(a,cue,.39,camera.aspect,fw,fh):mode==='over'?yaw:orient());
@@ -195,17 +204,33 @@ export function build(canvas,carom){
   zoom=1;panX=panY=0;project()
  }
  function orbit(dx,dy){
+  zoomTween=null;
   custom=true;
   heading=yaw-dx*Math.PI*2/Math.max(280,innerWidth);
   goal=elevation(tilt+dy*2.05/Math.min(innerWidth,innerHeight));
   yaw=heading;tilt=goal;position()
  }
- function project(){
-  const limit=zoom-1;
+ function animateZoom(next,x,y){
+  if(reduced.matches){zoom=next;panX=x;panY=y;zoomTween=null;project();return}
+  zoomTween={start:performance.now(),from:[zoom,panX,panY],to:[next,x,y]};
+  dirty=true
+ }
+ function project(updateResolution=true){
+  const limit=1.15*(zoom-1);
   panX=T.MathUtils.clamp(panX,-limit,limit);panY=T.MathUtils.clamp(panY,-limit,limit);
   camera.zoom=zoom;camera.updateProjectionMatrix();
   camera.projectionMatrix.elements[8]=-panX;camera.projectionMatrix.elements[9]=middle*zoom-panY;
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();dirty=true
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  const ratio=Math.min(devicePixelRatio,zoom>1.35?3:2,Math.sqrt((zoom>1.35?3450000:2450000)/(innerWidth*innerHeight)));
+  if(updateResolution&&Math.abs(renderer.getPixelRatio()-ratio)>.015)resolution(innerWidth,innerHeight);
+  dirty=true
+ }
+ function resolution(w,h){
+  const budget=zoom>1.35?3450000:2450000;
+  const maxDpr=zoom>1.35?3:2;
+  const ratio=Math.min(devicePixelRatio,maxDpr,Math.sqrt(budget/(w*h)));
+  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setPixelRatio(ratio);
+  renderer.setSize(w,h,false)
  }
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
@@ -220,7 +245,7 @@ export function build(canvas,carom){
   const ratio=w/h*city.image.height/city.image.width;
   city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
   baseX=(1-city.repeat.x)/2;baseY=1-city.repeat.y;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
+  resolution(w,h);
   camera.aspect=w/h;camera.updateProjectionMatrix();
   const side=h<=540&&w>h;fw=side?Math.max(.35,(w-208)/w):.96;
   const topEdge=document.querySelector('header').getBoundingClientRect().bottom+10;
@@ -235,15 +260,38 @@ export function build(canvas,carom){
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){
-   const next=T.MathUtils.clamp(zoom*f,1,3),factor=next/zoom;
+   zoomTween=null;
+   const next=T.MathUtils.clamp(zoom*f,1,6),factor=next/zoom;
    panX=panX*factor+(x*2/innerWidth-1)*(1-factor)+2*dx/innerWidth;
    panY=panY*factor+(1-y*2/innerHeight)*(1-factor)-2*dy/innerHeight;
    zoom=next;project();return zoom
   },
-  home(){zoom=1;project()},
+  zoomLevel:()=>zoomTween?.to[0]??zoom,
+  focus(next,x,z){
+   const previous=[zoom,panX,panY];
+   zoom=T.MathUtils.clamp(next,1,6);panX=panY=0;project(false);
+   if(zoom>1){
+    const p=new V(x,R,z).project(camera);
+    panX=-p.x;
+    const top=document.querySelector('header').getBoundingClientRect().bottom;
+    const bottom=document.querySelector('footer').getBoundingClientRect().top;
+    const aimY=innerWidth>innerHeight&&innerHeight<=540?0:1-(top+bottom)/innerHeight;
+    panY=aimY-p.y;project(false)
+   }
+   const destination=[zoom,panX,panY];
+   [zoom,panX,panY]=previous;project(false);
+   animateZoom(...destination)
+  },
+  home(){animateZoom(1,0,0)},
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0]){
    const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
+   if(zoomTween){
+    const tween=zoomTween,f=Math.min(1,(t-tween.start)/160),smooth=1-(1-f)**3;
+    [zoom,panX,panY]=tween.from.map((v,i)=>v+(tween.to[i]-v)*smooth);
+    if(f===1)zoomTween=null;
+    project()
+   }
    if(goal!==tilt||heading!==yaw){
     const k=reduced.matches?1:1-Math.exp(-dt/72);
     const step=(a,b)=>Math.abs(b-a)<.001||k===1?b:a+(b-a)*k;
@@ -289,3 +337,4 @@ export function build(canvas,carom){
   }
  }
 }
+

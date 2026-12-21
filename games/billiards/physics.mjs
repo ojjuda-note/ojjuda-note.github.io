@@ -148,3 +148,4 @@ export function plan(s,level){
   best.angle+=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
   return best;
 }
+
