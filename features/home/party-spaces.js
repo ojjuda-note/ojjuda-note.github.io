@@ -94,7 +94,8 @@
       box.classList.toggle('space-filtering',!!word||pinned);
       let found=false;
       for(const card of grid.querySelectorAll('.gbtn')){
-        const name=card.querySelector('.game-name')?.firstChild?.textContent||card.textContent;
+        const label=card.querySelector('.game-name, :scope > span:not(.ge)');
+        const name=label?.firstChild?.textContent||'';
         const show=(!pinned||card.classList.contains('arcade-pinned'))&&matches(name);
         card.classList.toggle('space-omit',!show);
         if(show&&!card.hidden)found=true;

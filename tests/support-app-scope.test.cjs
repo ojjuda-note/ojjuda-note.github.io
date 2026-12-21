@@ -110,6 +110,13 @@ test('inquiry and feedback keep separate drafts and a close can be cancelled',as
   assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
 });
 
+test('feedback names the current app team',async t=>{
+  for(const [app,label] of [['agit','아지트'],['park','공원'],['pajang','파장']]){
+    const f=fixture(t,{app});f.w.OjjudaNoteSupport.openFeedback();await settle();
+    assert.match(f.text(),new RegExp(label+' 운영팀'));
+  }
+});
+
 test('read real policies while retaining private drafts, including with popups blocked', async t=>{
   const f=fixture(t,{app:'agit'});await f.open();
   assert.equal(f.doc.querySelector('a[href="/park/glasses.html"]'),null);
