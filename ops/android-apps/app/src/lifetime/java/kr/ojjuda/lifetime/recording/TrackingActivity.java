@@ -19,7 +19,9 @@ import org.json.JSONObject;
 
 /** This screen can be opened via an intent, but an intent can never grant or start anything. */
 public final class TrackingActivity extends Activity {
-    static final int WALK=1, GPS=2, CONNECT=3;
+    private Button sleepBtn;
+    private TextView sleepInfo;
+    static final int SLEEP=4, WALK=1, GPS=2, CONNECT=3;
     static final int DARK=0xff182137,GOLD=0xffffce2c,BG=0xfff5f6f8,WHITE=0xffffffff,INK=0xff182137,MUTED=0xff536075;
     private final Handler h=new Handler(Looper.getMainLooper());
     private LinearLayout page;
@@ -74,6 +76,10 @@ public final class TrackingActivity extends Activity {
         button(dark,"날짜 선택",WHITE,this::pick);
         reason=label(page,"",14,0xffa52625,true,6);
         reason.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout sleep=card(WHITE);
+        label(sleep,"수면 시간",18,INK,true,0);
+        sleepInfo=label(sleep,"",14,MUTED,false,5);
+        sleepBtn=button(sleep,"자동 측정 켜기",GOLD,this::toggleSleep);
         LinearLayout loc=card(WHITE);
         label(loc,"하루 이동 경로",18,INK,true,0);
         pathInfo=label(loc,"",14,MUTED,false,5);
@@ -103,7 +109,8 @@ public final class TrackingActivity extends Activity {
         String act=data!=null?data.getQueryParameter("do"):null;
         if(act==null)return;
         quickAction=true;
-        if("walk".equals(act)){
+        if("sleep".equals(act)){quickAction=false;if(!SleepReceiver.enabled(this))toggleSleep();}
+        else if("walk".equals(act)){
             if(WalkService.active)finish();
             else if(WalkAccess.allowed(this)){WalkAccess.ensure(this,true);finish();}
             else toggle(WALK);
@@ -128,12 +135,28 @@ public final class TrackingActivity extends Activity {
             selected.getYear(),selected.getMonthValue()-1,selected.getDayOfMonth());
         picker.getDatePicker().setMaxDate(System.currentTimeMillis());picker.show();
     }
+    void toggleSleep(){
+        if(SleepReceiver.enabled(this)){SleepReceiver.enable(this,false);update();return;}
+        confirm("수면 시간을 자동으로 측정할까요?","Google Play 서비스가 휴대폰의 움직임과 주변 밝기로 취침과 기상 시각을 추정해요. 신체 활동 권한이 필요해요. 기상 후 추정한 기록은 이 휴대폰에 암호화해 최대 90일 동안 표시해요. 언제든 끌 수 있어요.","켜기",()->{
+            if(!SleepReceiver.allowed(this)){
+                requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},SLEEP);
+            }else{SleepReceiver.enable(this,true);update();}
+        });
+    }
     void update(){
         if(total==null)return;
         boolean walk=WalkService.active,gps=PathService.active;
         pathBtn.setText((gps||WalkAccess.routeEnabled(this))?"경로 자동 기록 끄기":"경로 자동 기록 켜기");
         stepBtn.setText(walk?"자동 측정 중":"만보기 권한 확인");
         stepBtn.setEnabled(!walk);
+        sleepBtn.setText(SleepReceiver.enabled(this)?"자동 측정 끄기":"자동 측정 켜기");
+        switch(SleepReceiver.state(this)){
+            case "on":sleepInfo.setText("자동 측정 중 · 기상 후 수면 화면에서 추정 시간을 확인하세요.");break;
+            case "pending":sleepInfo.setText("자동 측정을 준비하고 있어요.");break;
+            case "permission":sleepInfo.setText("앱 설정에서 신체 활동 권한을 허용해 주세요.");break;
+            case "error":sleepInfo.setText("Google Play 서비스를 확인하고 다시 켜 주세요.");break;
+            default:sleepInfo.setText("휴대폰 움직임과 주변 밝기로 수면 시간을 추정해요.");
+        }
         boolean connected=Steps.linked(this)&&Steps.permission(this);
         health.setVisibility(Build.VERSION.SDK_INT>=34?View.VISIBLE:View.GONE);
         health.setText(connected?"저장된 걸음 새로고침":"저장된 걸음 불러오기");
@@ -160,7 +183,8 @@ public final class TrackingActivity extends Activity {
         reason.setText(error);reason.setVisibility(error.isEmpty()?View.GONE:View.VISIBLE);
     }
     void clear(){
-        confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
+        confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 자동 수면 기록, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
+            SleepReceiver.enable(this,false);
             WalkAccess.pause(this);
             Recording.generation++;
             WalkAccess.route(this,false);stopService(new Intent(this,WalkService.class));
@@ -217,6 +241,11 @@ public final class TrackingActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] result){
         super.onRequestPermissionsResult(code,permissions,result);
+        if(code==SLEEP){
+            if(SleepReceiver.allowed(this))SleepReceiver.enable(this,true);
+            else toast("신체 활동 권한이 없어 자동 수면 측정을 켜지 않았어요.");
+            update();return;
+        }
         int what=code%10;
         boolean ok=code>=10?has(Manifest.permission.POST_NOTIFICATIONS):
             what==CONNECT?Steps.permission(this):what==GPS?has(Manifest.permission.ACCESS_FINE_LOCATION):has(Manifest.permission.ACTIVITY_RECOGNITION);
@@ -227,7 +256,7 @@ public final class TrackingActivity extends Activity {
         if(resumed)prepare(what);else pending=what;
     }
     @Override protected void onResume(){
-        super.onResume();resumed=true;
+        super.onResume();resumed=true;SleepReceiver.ensure(this);
         if(pending!=0){int n=pending;pending=0;prepare(n);}
         else {WalkAccess.ensure(this,false);Steps.refresh(this);}
         h.post(tick);

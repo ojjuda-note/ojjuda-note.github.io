@@ -117,6 +117,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         }
         setupPending=false;
         WalkAccess.ensure(this,true);
+        kr.ojjuda.lifetime.recording.SleepReceiver.ensure(this);
         launchWeb();
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] result){

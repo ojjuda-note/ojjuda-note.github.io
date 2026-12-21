@@ -4,7 +4,7 @@ import {dateInKorea,valid} from './route.mjs';
 // Data from the private Android store is held in memory, never in the web journal.
 // The phone calendar is read only when the person turns it on, and it is never stored.
 export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
- const state={enabled:!!bridge,connected:false,unavailable:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
+ const state={sleep:[],sleepState:'',enabled:!!bridge,connected:false,unavailable:false,gps:false,walking:false,linked:false,steps:{},date:'',points:[],status:'',
   calendar:{supported:!!(bridge&&typeof bridge.calendar==='function'),granted:false,events:[],at:0}};
  if(!bridge)return state;
  let offset=0,revision=-1,stamp='',requested='',calendarAsked=0,lastReceived=Date.now();
@@ -62,10 +62,12 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   if(data.offset===0){state.points=[];offset=0}
   state.points.push(...points);
   offset+=points.length;revision=rev;
+  state.sleep=sleepDays(data.sleep);
+  state.sleepState=['on','pending','permission','error','off'].includes(data.sleepState)?data.sleepState:'';
   lastReceived=Date.now();
   Object.assign(state,{connected:true,unavailable:false,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
     status:typeof data.status==='string'?data.status.slice(0,70):'',linked:data.linked===true});
-  const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received]);
+  const updated=JSON.stringify([d,offset,rev,state.gps,state.walking,state.linked,state.status,received,state.sleepState,state.sleep]);
   if(stamp!==updated){stamp=updated;change()}
   if(data.more===true&&points.length===240&&offset<86400)setTimeout(refresh,10);
  });
@@ -74,4 +76,40 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
  window.addEventListener('focus',refresh);
  setInterval(refresh,1000);
  return state;
+}
+
+// Keep phone estimates in memory. A manual total always wins for its wake date.
+export function sleepDays(raw,now=Date.now()){
+ if(!Array.isArray(raw)||raw.length>270)return [];
+ const spans=[];
+ for(const pair of raw){
+  if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isSafeInteger))continue;
+  const [a,b]=pair;
+  if(b>now||b<=now-90*86400000||b-a<60000||b-a>86400000)continue;
+  spans.push([a,b]);
+ }
+ spans.sort((a,b)=>a[0]-b[0]);
+ const merged=[];
+ for(const [a,b] of spans){
+  const prev=merged.at(-1);
+  if(prev&&a<=prev[1])prev[1]=Math.max(prev[1],b);
+  else merged.push([a,b]);
+ }
+ const groups=new Map();
+ const clock=t=>new Date(t+32400000).toISOString().slice(11,16);
+ for(const [a,b] of merged){
+  const d=dateInKorea(b);
+  const item=groups.get(d)||{id:'estimate-'+d,k:'sleep',d,v:0,note:'',estimate:true,bed:clock(a)};
+  if(item.tm)delete item.bed;
+  item.tm=clock(b);
+  if(item.bed)item.wake=item.tm;else delete item.wake;
+  item.v+=Math.round((b-a)/60000);
+  groups.set(d,item);
+ }
+ return [...groups.values()].filter(i=>i.v>0&&i.v<1440);
+}
+export function withSleep(entries,estimates,hidden=[]){
+ const manual=entries.filter(i=>!i.estimate);
+ const saved=new Set(manual.filter(i=>i.k==='sleep').map(i=>i.d));
+ return manual.concat(estimates.filter(i=>!saved.has(i.d)&&!hidden.includes(i.d)));
 }

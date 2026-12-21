@@ -75,6 +75,7 @@ AGIT_LOCATION_COMPONENTS = '''
 
 LIFETIME_PERMISSIONS = '''
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+  <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" android:maxSdkVersion="28" />
   <uses-permission android:name="android.permission.health.READ_STEPS" />
   <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -117,6 +118,7 @@ LIFETIME_COMPONENTS = '''
         <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
       </intent-filter>
     </activity>
+    <receiver android:name="kr.ojjuda.lifetime.recording.SleepReceiver" android:exported="false" />
     <receiver android:name="kr.ojjuda.lifetime.recording.WalkBootReceiver" android:exported="false">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
     </receiver>

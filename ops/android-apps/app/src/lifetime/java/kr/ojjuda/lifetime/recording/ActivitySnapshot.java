@@ -22,6 +22,8 @@ public final class ActivitySnapshot {
             Vault db=Vault.open(c);
             synchronized(db){
                 if(revision!=Integer.parseInt(fields[2]))offset=0;
+                out.put("sleepState",SleepReceiver.state(c));
+                try{out.put("sleep",SleepReceiver.records(db,System.currentTimeMillis()));}catch(Exception ignored){}
                 JSONObject totals=Steps.summary(c);
                 JSONObject values=totals.getJSONObject("values"),steps=new JSONObject();
                 JSONObject sensor=totals.getJSONObject("sensor");
