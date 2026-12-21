@@ -3,53 +3,54 @@
 ## 결과 파일
 | 파일 | 규격 | 길이 | 용량 |
 |---|---|---|---|
-| `video.mp4` | MP4 · H.264 High@L5.1 · yuv420p(bt709/tv) · **3840×2160** · 25 fps · 무음 1트랙 · faststart | 36.000초 (900프레임, 450프레임 1주기×2) | 56,394,513 B (53.8 MiB) · **12.53 Mbps** |
-| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 320 kbps급(실측 355.6 kbps) · faststart | 150.000초 | 6,697,918 B (6.39 MiB) |
+| `video.mp4` | MP4 · H.264 High@L5.1 · yuv420p(bt709/tv) · **3840×2160** · 30 fps · 무음 1트랙 · faststart | 40.000초 (1200프레임, 400프레임 1주기×3) | 61,999,760 B (59.1 MiB) · **12.40 Mbps** |
+| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 320 kbps급(실측 332.2 kbps) · faststart | 150.000초 | 6,259,026 B (5.97 MiB) |
 
-> 서빙: 4K Pages 직접 서빙 규격(`3840×2160`, High@L5.1, 12~15 Mbps, 30~45초 루프, 64 MiB 이하)으로 같은 `https://ojjuda.kr/sleep/media/night-047/video.mp4`·`audio.m4a` 경로에서 배포한다(GitHub Releases 에셋은 302 리다이렉트·`application/octet-stream`·CORS 부재로 채택하지 않음, 2026-12-21 확인).
+> 서빙: 4K Pages 직접 서빙 규격(`3840×2160`, High@L5.1, 12~15 Mbps, 30~45초 루프, 64 MiB 이하)으로 같은 `https://ojjuda.kr/sleep/media/night-047/video.mp4`·`audio.m4a` 경로에서 배포한다(GitHub Releases 에셋은 302 리다이렉트·`application/octet-stream`·CORS 부재로 채택하지 않음, 2026-12-21 확인). 이번 교체로 카탈로그의 영상 URL에 `?v=4k2` 쿼리를 붙여 이전 4K 영상 사본을 버린다.
 
 ## 원본 영상 (실사 고정 컷 · 진짜 4K)
-- 제목: **Fire Burning in a Fireplace** — "A cozy fireplace with flames and burning logs providing warmth and heat."
-- 작성자: **MART PRODUCTION** (Pexels)
-- 페이지: https://www.pexels.com/video/fire-burning-in-a-fireplace-7330824/
-- 내려받은 원본: https://videos.pexels.com/video-files/7330824/7330824-uhd_3840_2160_25fps.mp4
-  (3840×2160 · 25 fps · 643프레임 · 25.720초)
-- 라이선스: **Pexels License** — 무료 상업·비상업 이용 가능, 출처 표기 의무 없음, 개작 허용(수정 가능). 금지: 원본 그대로 재판매, 다른 스톡·배경지 플랫폼 재배포, 제품 보증 암시, 상표 사용. (https://www.pexels.com/license/, 2026-12-21 확인)
-- 내용: **카메라 고정(근접)** — 25.72초 구간 ECC 이동량: 스케일 0.987, 이동 (−16.5, −14.9) px. 장작 불꽃의 실제 움직임으로 프레임 차이 평균 9.3~13.0/255.
-- Pexels 4K 필터 검색 후보 중 #40576579(밝은 실내 우드스토브로 벽·타일이 드러남), #17158112(평균 휘도 9/255로 너무 어둠), #14158004(카메라 무브)는 제외했다.
+- 제목: **Cozy Fireplace with Glowing Embers** — "Warm and cozy fireplace with burning embers and logs."
+- 작성자: **Vladimir Srajber** (Pexels)
+- 페이지: https://www.pexels.com/video/cozy-fireplace-with-glowing-embers-41803714/
+- 내려받은 원본: https://videos.pexels.com/video-files/41803714/17913221_3840_2160_30fps.mp4
+  (3840×2160 · 30 fps · 465프레임 · 15.500초 · H.264 High@L5.1 · yuv420p(bt709/tv) · 31.26 Mbps · 60,573,124 B)
+- 라이선스: **Pexels License** — 무료 상업·비상업 이용 가능, 출처 표기 의무 없음, 개작 허용(수정 가능). 금지: 원본 그대로 재판매, 다른 스톡·배경지 플랫폼 재배포, 제품 보증 암시, 상표 사용. (https://www.pexels.com/license/, 2026-12-21 확인; 게시일 2026-12-20)
+- 내용: 검은 벽돌로 된 **실내 벽난로 아궁이 안** — 숯처럼 검게 탄 통나무와 그 아래·옆에서 붉게 달아오른 불씨, 자잘하고 낮은 주황 불꽃. 화면 안에 사람·물건·워터마크 없음. 고정 카메라(팬·줌·리프레임 없음) — 벽돌 배경 템플릿 매칭으로 4K 기준 24 px 이내 미세 이동(불빛에 따른 밝기 변화 포함). 이전 원본(#7330824, 활활 타는 불꽃 클로즈업)과 달리 실내 벽돌 아궁이 맥락이 화면에 드러나고 불씨가 잔잔하다.
+- 후보 비교에서 제외한 4K 원본들(2026-12-21, Pexels): #40576579(밝은 낮 실내 백색 벽·타일의 열린 난로 — 아늑한 밤 분위기와 거리), #29648828(어두운 방의 검은 난로 전경 — 화면 대부분이 어둡고 불이 작음), #34371295(장작 클로즈업 — 불꽃 움직임이 크고 실내 맥락 없음), #13270910(벽돌 벽 앞 활활 타는 큰 불꽃 — 모닥불과 유사), #37608981(이끼 낀 숯·장작 클로즈업 — 거칠고 어두움), #6984899(밝은 거실의 현대식 화로 — 낮 배경), #17158112(평균 휘도 9/255로 너무 어두움), #34146772(야외 모닥불 성격·10초로 짧음), #39197830(철망 너머 불꽃 — 화면이 철망 격자로 덮임), #19227031(불꽃이 화면을 가득 채움 — 과격).
 
 ## 원본 음원 (실녹음 · 손실 없는 CC0 원본 · 2겹 구성)
 
-2026-12-21 2겹 리마스터에서는 주인공인 **벽난로 안에서 타오르는 굵은 장작 불꽃·탁탁 소리**와 보조인 **벽난로 내부의 묵직한 온기 공명** 두 겹으로 정돈했다.
+2026-12-21 실내 벽난로 분리 리마스터에서는 `campfire`(#0989·#0988·#0031·#2856)와 이전 `night-047`(#2857·#1714)에 쓰인 원본을 하나도 쓰지 않고, **실내 벽난로의 잔잔한 불씨 타닥거림**과 **벽난로 안쪽의 따뜻하고 묵직한 저역 온기** 두 겹으로 새로 구성했다.
 
-모든 레이어는 기존 마스터와 같은 **BigSoundBank**(작성자 Joseph SARDIN, https://bigsoundbank.com)의 손실 없는 원본 파일을 그대로 재사용했다. 각 음원 페이지의 라이선스 표기는 `CC0 (public domain): Free and royalty-free`이며, 라이선스 안내 페이지(https://bigsoundbank.com/licenses.html)에서 **Creative Commons CC0 1.0 Universal (Public Domain Dedication)** — 상업 이용·개작·재배포 자유, 출처 표기 비의무(권장 문구: `Additional sounds: Joseph SARDIN - BigSoundBank.com`)를 2026-12-21 확인했다. 유상 스톡·유료 API·계정 로그인은 사용하지 않았다.
+모든 레이어는 **BigSoundBank**(작성자 Joseph SARDIN, https://bigsoundbank.com)의 손실 없는 CC0 원본이다. 각 음원 페이지의 라이선스 표기는 `CC0 (public domain): Free and royalty-free`이며, 라이선스 안내 페이지(https://bigsoundbank.com/licenses.html)에서 **Creative Commons CC0 1.0 Universal (Public Domain Dedication)** — 상업 이용·개작·재배포 자유, 출처 표기 비의무(권장 문구: `Additional sounds: Joseph SARDIN - BigSoundBank.com`)를 2026-12-21 확인했다. 유상 스톡·유료 API·계정 로그인은 사용하지 않았다.
 
 | 레이어 | 원본 (BigSoundBank ID · 형식) | 사용 구간 | 역할 |
 |---|---|---|---|
-| 벽난로 안에서 타오르는 굵은 장작 불꽃·탁탁 소리 (주인공) | #2857 [Fireplace #5](https://bigsoundbank.com/fireplace-5-s2857.html) — 48 kHz·24-bit·스테레오 FLAC, 45.3초 / #0031 [Fireplace #2](https://bigsoundbank.com/fireplace-2-s0031.html) — 44.1 kHz·16-bit·스테레오 AIFF, 60.0초(48 kHz 변환) / #0989 [Big branching fire #3](https://bigsoundbank.com/big-branching-fire-3-s0989.html) — 48 kHz·16-bit·모노 AIFF, 128.0초 / #0988 [Big branching fire #2](https://bigsoundbank.com/big-branching-fire-2-s0988.html) — 48 kHz·16-bit·모노 AIFF, 76.1초 | 전체(서로 다른 주기로 루프) | 벽난로 안에서 타오르는 불꽃의 공기감과 굵은 장작이 탁탁 튀는 소리 |
-| 벽난로 내부의 묵직한 온기 공명 (보조) | #2856 [Fireplace #4](https://bigsoundbank.com/fireplace-4-s2856.html) — 48 kHz·24-bit·스테레오 FLAC, 79.1초 / #1714 [Wind from inside #1](https://bigsoundbank.com/wind-from-inside-1-s1714.html) — 48 kHz·24-bit·스테레오 FLAC, 112.7초 | 전체(각각 150초 루프) | 벽난로 안의 낮게 울리는 불길 몸체와, 창밖 먼 밤바람을 450 Hz 이하로 눌러 담은 실내 공기 |
+| 잔잔하게 타닥거리는 실내 벽난로 불씨 (주인공) | #2855 [Fireplace #3](https://bigsoundbank.com/fireplace-3-s2855.html) — 48 kHz·24-bit·스테레오 FLAC, 181.6초, Indoor, Neumann KM184 + MixPre-3 | 25.0–178.2초(연속 153.2초 → 3초 크로스페이드 150초 루프) | 실내 벽난로의 잔잔한 불씨·작은 장작 타닥거림 |
+| 벽난로 안쪽의 따뜻하고 묵직한 저역 온기 (보조) | #0030 [Fireplace #1](https://bigsoundbank.com/fireplace-1-s0030.html) — 44.1 kHz·16-bit·스테레오 AIFF, 62.0초, "Fireplace, hearth closed"(닫힌 아궁이) / #1127 [Log wood boiler #2](https://bigsoundbank.com/log-wood-boiler-2-s1127.html) — 48 kHz·16-bit·스테레오 FLAC, 109.5초, Indoor, Tascam DR-40 | 전체(각각 150초 루프) | 닫힌 아궁이 안에서 웅웅거리는 머플된 온기 + 깊고 묵직한 저역 불길 |
 
 ## 가공 내역
 
-### 영상
-1. **원본 픽셀 그대로(업스케일 없음)**: 원본 25.72초(643프레임)에서 2.0초(50프레임) 크로스페이드 루프 1주기 450프레임(18.000초)을 만들고 2회 반복해 900프레임(36.000초)으로 맞췄다.
-2. **색감**: 색보정 필터 없음(검은 배경의 원본 불빛 색감 그대로).
-3. **심리스 크로스페이드 루프**: 루프 1주기 P=450프레임, 겹침 D=50프레임(2.00초)을 `xfade=transition=fade`로 겹쳐 만들고, 같은 주기를 `-c copy`로 2회 이어 붙여 900프레임(36.000초)으로 맞췄다.
-4. **인코딩**: libx264 2-pass, preset medium(threads 3, `rc-lookahead=10:sync-lookahead=0:bframes=3:ref=2`), **High@L5.1**, yuv420p(bt709/tv), **12.5 Mbps**(실측 12.53 Mbps, 상한 19 Mbps, 버퍼 25 Mb), GOP 50, `-an`(무음 1트랙), `-movflags +faststart`.
-5. **검수**: 4K 1:1 크롭(장작·불꽃)에서 블록 노이즈 없이 불꽃 경계가 매끄러움을 눈으로 확인했다. 압축 후 루프 이음새(450프레임) 인접 프레임 차이(160×90) 3.37/255로 연속 구간 평균 3.40 안이다. 1%·50%·99% 위치 프레임과 포스터(10.0초 프레임, 1280×720 WebP)·미리보기(5초 루프, 640×360)를 새 4K 영상에 맞춰 제작했다. `node --test tests/sleep-media.test.mjs` 통과.
+### 영상 (2026-12-21 교체)
+1. **원본 픽셀 그대로(업스케일·크롭·색보정 없음)**: 3840×2160 원본 465프레임(15.500초)에서 1주기 400프레임(13.333초)을 만들고 3회 반복해 1200프레임(40.000초)으로 맞췄다. 원본의 따뜻한 벽돌·불씨 색감을 그대로 살렸다.
+2. **심리스 크로스페이드 루프**: 겹침 D=65프레임(2.167초). 원본 400–464프레임(끝 꼬리)을 0–64프레임(처음 머리) 위에 알파 페이드로 선형 크로스페이드해 1주기 앞머리를 만들고, 이어서 65–399프레임을 그대로 붙여 400프레임 1주기를 완성했다. 이 1주기를 3회 반복한다. 이음새: 1주기 안 블렌드 끝(프레임 64)→65는 원본 연속 구간이고, 주기 경계(프레임 399→0)는 원본 399→400프레임으로 이어진다.
+3. **인코딩**: libx264 2-pass, preset medium(threads 3, `rc-lookahead=10:sync-lookahead=0:bframes=3:ref=2:keyint=60:min-keyint=60:scenecut=0`), **High@L5.1**, yuv420p(bt709/tv), **12.3 Mbps 목표**(실측 12.40 Mbps, maxrate 19 Mbps, bufsize 25 Mb), GOP 60, `-an`(무음 1트랙), `-movflags +faststart`. 프로세스당 CPU 300초 한도 때문에 600프레임씩 두 반쪽(20.000초)을 2-pass로 각각 인코딩한 뒤 `-c copy`로 이어 붙였다(avcC 동일).
+4. **검수**: 4K 1:1 크롭(불씨·숯·장작)에서 블록 노이즈 없이 불씨 결이 매끄러움을 눈으로 확인했다. 압축 후 인접 프레임 차이(320×180) 평균 1.58·중앙값 1.52·99백분위 3.03/255. 반쪽 연결(599→600) 2.13, 최종 주기 경계(1199→0) 1.46으로 연속 구간 변동 안이다. 1%·50%·99% 위치 프레임과 포스터(5.0초 프레임, 1280×720 WebP, 165,850 B)·미리보기(5초 심리스 루프, 640×360 H.264 Main 30 fps 150프레임, 724,089 B)를 새 영상에 맞춰 교체했다. `node --test tests/sleep-media.test.mjs` 통과.
+5. **캐시 무효화**: 영상 URL에 `?v=4k2`를 붙여(`sleep/catalog.json` night-047) 이전 4K 영상 사본을 버린다(웹·Android 캐시 키 모두 URL 기준). Android `Availability.cacheKey`의 영상 키 `sleep-video-4k:<url>`도 URL이 바뀌어 자동으로 새 키가 된다.
 
-### 음원 (2026-12-21 2겹 위주 리마스터)
-1. **레이어별 다듬기(6 kHz 저역통과 없음)**: #2857·#0031·#0989·#0988 `highpass=f=35:poles=2`. #2856 `highpass=f=30:poles=2,equalizer=f=800:t=q:w=3:g=-2.0`(794 Hz 공진 −2 dB). #1714 `highpass=f=30:poles=2,lowpass=f=450:poles=2`, M/S 측 1.3배. 크래클 순간 피크는 레이어별 원형 리미터(attack 2~3 ms, release 50~80 ms)로만 정리했다.
-2. **2겹 믹스**: 주인공 굵은 장작 불꽃·탁탁 소리 −26.0 dBFS RMS(#2857 −29.0, #0031 −31.0, #0989 −33.5, #0988 −35.0), 보조 묵직한 온기 공명 −27.8 dBFS RMS(#2856 −28.0, #1714 −35.0). 보조 레이어에 `lowshelf=f=180:g=2.5:t=q:w=0.7`로 저역 온기 +2.5 dB, 마지막 믹스에 `highshelf=f=11000:g=1.0`. 기존 3겹(장작 불길 −27.5, 크래클 −30.5, 밤 공기 −39.5)에서 밤 공기 층을 보조 공명 안에 녹이고, 탁탁 소리·불꽃을 주인공으로 앞세웠다.
-3. **스테레오 공간감**: 최종 좌우 상관도 0.45(M/S −4.2 dB).
-4. **심리스 루프**: 각 레이어를 3.0초 등파워(cos/sin) 크로스페이드로 150.000초 루프로 만든 뒤 합쳤다. #2857(45초)·#0031(60초)·#0989(128초)·#0988(76초)·#2856(79초)·#1714(113초)은 각자 3초 크로스페이드 루프 후 150초로 이어 붙여 반복 주기가 서로 어긋난다. 리미터 지연 콜드 스타트를 막기 위해 확장 버퍼에서 마스터한 뒤 정렬해 잘랐다.
-5. **마스터링**: 통합 라우드니스 **−22.2 LUFS**, LRA 1.5 LU, True Peak **−2.4 dBFS**, RMS −26.9 dBFS. 클리핑 샘플 0개.
-6. **인코딩**: AAC-LC, 48 kHz 스테레오, `-b:a 320k`(실측 평균 355.6 kbps), `-movflags +faststart`, 150.000초·6,697,918 B(6.39 MiB).
+### 음원 (2026-12-21 실내 벽난로 분리 리마스터)
+1. **레이어별 다듬기(6 kHz 저역통과 없음)**: #2855 `highpass=f=65:poles=2`. #0030 `highpass=f=45:poles=2,lowpass=f=700:poles=2`(닫힌 아궁이 머플 사운드만). #1127 `highpass=f=28:poles=2,lowpass=f=180:poles=2`(깊은 저역만), M/S 측 1.25배.
+2. **2겹 믹스**: 주인공 잔잔한 불씨 타닥거림 −27.0 dBFS RMS(#2855, 순간 피크는 원형 리미터 ceiling −6 dB·attack 2 ms·release 60 ms를 3회로 정리해 "작게 타닥거리는" 수준으로 눌렀다), 보조 따뜻하고 묵직한 저역 온기 −29.0 dBFS RMS(#0030 −31.5, #1127 −35.0 + `lowshelf=f=130:g=2.0:t=q:w=0.7`). 최종 믹스에 `highshelf=f=5000:g=-2.0:t=q:w=0.7`로 날카로운 고역만 살짝 눌렀다. 기존 night-047(굵은 장작 불꽃 −26.0, 묵직한 온기 공명 −27.8)과 달리 주인공을 잔잔한 불씨로 두고, 야외 대형 장작(#0989·#0988)과 열린 난로(#0031·#2856·#2857)를 쓰지 않았다.
+3. **스테레오 공간감**: 최종 좌우 상관도 0.61(M/S −6.3 dB).
+4. **심리스 루프**: #2855는 25.0–178.2초 연속 153.2초를 3.0초 등파워(cos/sin) 크로스페이드로 150.000초 루프로 만들고, #0030·#1127은 각자 3초 등파워 크로스페이드 루프를 150초로 이어 붙였다(반복 주기가 서로 어긋남). 리미터 지연 콜드 스타트를 막기 위해 확장 버퍼에서 마스터한 뒤 정렬해 잘랐다.
+5. **마스터링**: 통합 라우드니스 **−22.3 LUFS**, LRA 3.2 LU, True Peak **−3.7 dBFS**, RMS −25.6 dBFS. 클리핑 샘플 0개.
+6. **인코딩**: AAC-LC, 48 kHz 스테레오, `-b:a 320k`(실측 평균 332.2 kbps), `-movflags +faststart`, 150.000초·6,259,026 B(5.97 MiB).
 7. **검증**:
-   - 스펙트럼(AAC 디코딩 후): 6 kHz 이상 에너지 **−4.7 dB**(6–10 kHz 16.22%, 10–16 kHz 13.88%, 16–20 kHz 3.75%, 20 kHz 이상 1.08%), 16 kHz+ 공기감 **−12.0 dB**, 99.9% 롤오프 22,948 Hz — 6 kHz 롤오프 없음(테스트 기준 −20 dB / −35 dB 통과).
-   - 루프 이음새(AAC 디코딩 후): 마지막→처음 샘플 점프 0.0327(일반 샘플 점프 99백분위 0.1352 이내), 2차 차분 0.0385(99.99백분위 0.943) → 틱/팝 0.
-   - 클리핑 0, DC 오프셋 +1×10⁻⁵ 이내. 100 ms 창 최저 RMS −30.4 dBFS, 최고 −21.1 dBFS.
-8. **영상-음원 관계**: 영상(36.00초)과 음원(150.00초)은 독립적으로 반복된다.
+   - 스펙트럼(AAC 디코딩 후): 6 kHz 이상 에너지 **−8.6 dB**(6–10 kHz 5.05%, 10–16 kHz 2.81%, 16–20 kHz 1.17%, 20 kHz 이상 0.47%), 16 kHz+ 공기감 **−15.3 dB**, 99.9% 롤오프 22,477 Hz — 6 kHz 롤오프 없음(테스트 기준 −20 dB / −35 dB 통과).
+   - 루프 이음새(AAC 디코딩 후): 마지막→처음 샘플 점프 0.0098(일반 샘플 점프 99백분위 0.0859 이내), 2차 차분 0.0202(99.99백분위 0.665) → 틱/팝 0.
+   - 클리핑 0, DC 오프셋 ±2×10⁻⁵ 이내. 100 ms 창 최저 RMS −29.9 dBFS, 최고 −15.9 dBFS.
+8. **캐시 무효화**: 같은 `audio.m4a` 경로의 내용이 바뀌었으므로 웹 `sleep-recordings-11` → `sleep-recordings-12`(`sleep/media.mjs`, `sleep/offline.js`), Android `sleep-recordings-9:` → `sleep-recordings-10:`(`Availability.cacheKey`).
+9. **영상-음원 관계**: 영상(40.00초)과 음원(150.00초)은 독립적으로 반복된다.
 
 ## 확인 날짜
-원본 페이지·라이선스 확인 및 가공·검수: 2026-12-21 (Asia/Seoul). 2겹 위주 음원 리마스터·검수: 2026-12-21 (Asia/Seoul).
+원본 페이지·라이선스 확인 및 가공·검수: 2026-12-21 (Asia/Seoul). 실내 벽난로 분리 음원·영상 리마스터·검수: 2026-12-21 (Asia/Seoul).

@@ -35,9 +35,9 @@ public final class Theme {
 
     public boolean canProbe() {
         String base = "https://ojjuda.kr/sleep/media/" + id + "/";
-        // 4K masters keep the same path and retire earlier 1080p copies with ?v=4k.
-        return pending && (video.equals(base+"video.mp4") || video.equals(base+"video.mp4?v=4k"))
-                && audio.equals(base+"audio.m4a");
+        // 4K masters keep the same path and retire earlier copies with ?v=4k or ?v=4k2.
+        return pending && (video.equals(base+"video.mp4") || video.equals(base+"video.mp4?v=4k")
+                || video.equals(base+"video.mp4?v=4k2")) && audio.equals(base+"audio.m4a");
     }
 
     public boolean playable(boolean videoAvailable, boolean audioAvailable) {

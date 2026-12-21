@@ -53,8 +53,9 @@ test('no buttons until both hosted files have passed verification',()=>{
   for(const media of [null,{}, {video:item.media.video},{audio:item.media.audio}])
     assert.equal(playable({...item,media},true,true),false)
 })
-test('published 4K entries retire older copies with ?v=4k only where the 4K master replaced a served copy',()=>{
+test('published 4K entries retire older copies with ?v=4k or ?v=4k2 only where the master replaced a served copy',()=>{
   const retired=['window-rain','moonlit-sea','campfire','night-048','night-002','night-017','night-034']
+  const replaced=['night-047']
   const pending=items.filter(i=>i.status==='pending')
   for(const id of retired){
     const item=pending.find(i=>i.id===id)
@@ -62,7 +63,13 @@ test('published 4K entries retire older copies with ?v=4k only where the 4K mast
     assert.equal(item.media.video,'https://ojjuda.kr/sleep/media/'+id+'/video.mp4?v=4k')
     assert.equal(item.media.audio,'https://ojjuda.kr/sleep/media/'+id+'/audio.m4a')
   }
-  for(const item of pending.filter(i=>!retired.includes(i.id))){
+  for(const id of replaced){
+    const item=pending.find(i=>i.id===id)
+    assert.ok(item,id)
+    assert.equal(item.media.video,'https://ojjuda.kr/sleep/media/'+id+'/video.mp4?v=4k2')
+    assert.equal(item.media.audio,'https://ojjuda.kr/sleep/media/'+id+'/audio.m4a')
+  }
+  for(const item of pending.filter(i=>!retired.includes(i.id) && !replaced.includes(i.id))){
     assert.equal(item.media.video,'https://ojjuda.kr/sleep/media/'+item.id+'/video.mp4')
     assert.equal(item.media.audio,'https://ojjuda.kr/sleep/media/'+item.id+'/audio.m4a')
   }
@@ -157,8 +164,8 @@ test('bumped cache versions clear older shell and recording caches',()=>{
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
   assert.match(offline,/sleep-shell-13/)
-  assert.match(offline,/sleep-recordings-13/)
-  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-13/)
+  assert.match(offline,/sleep-recordings-14/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-14/)
   // The shared star shell must ask for the same sleep files.
   for(const file of ['sleep.html','index.html']){
     const page=readFileSync(new URL('../star/'+file,import.meta.url),'utf8')
