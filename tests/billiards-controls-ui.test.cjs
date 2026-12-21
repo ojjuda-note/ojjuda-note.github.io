@@ -13,7 +13,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
-  const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))console.log(m.text().slice(0,150))});page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.billiardTest);
 
   for(const kind of ['pool8','carom4','carom3']){
@@ -21,6 +21,10 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    const f=page.frameLocator('#gov iframe'),btn=f.locator('#power');
    await btn.waitFor({timeout:7000});await f.locator('#power:enabled').waitFor({timeout:7000});
    if(process.env.CLUB_SCREEN)await page.screenshot({path:kind+'.jpg'});
+   const layout=await f.locator('body').evaluate(el=>{
+    const d=el.ownerDocument,canvas=d.querySelector('canvas');
+    return [!!(canvas.getContext('webgl2')||canvas.getContext('webgl')),d.querySelector('footer').getBoundingClientRect().top>d.querySelector('header').getBoundingClientRect().bottom];
+   });assert.deepEqual(layout,[true,true]);
    await f.locator('#spin').click();await f.locator('#ok').click();
    await f.locator('#plus').click();
    const r=await btn.boundingBox();assert.ok(r.width>40);
@@ -32,8 +36,12 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
   await page.locator('#menu').click();await page.selectOption('#level','-1');await page.locator('#new').click();
+  await page.setViewportSize({width:360,height:636});
+  await page.waitForTimeout(360);
+  if(process.env.CLUB_SCREEN)await page.screenshot({path:'short.jpg'});
   await page.setViewportSize({width:844,height:390});
   await page.locator('#cam').click();
+  await page.waitForTimeout(580);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'nine.jpg'});
   const r=await page.locator('#power').boundingBox();
   await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();

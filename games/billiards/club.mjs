@@ -1,11 +1,12 @@
-import {build} from './scene.mjs?v=3d1';
-import {rack,targets,plan,shoot,legal} from './physics.mjs?v=3d1';
+import {build} from './scene.mjs?v=3d2';
+import {rack,targets,plan,shoot,legal,holes} from './physics.mjs?v=3d2';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const table=build(canvas,host?.kind.startsWith('carom'));
+let hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
-function toast(msg){note=msg;until=now()+2300;dirty=true}
+function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 function unlock(){if(!host&&enabled&&window.AudioContext){audio??=new AudioContext();audio.resume()}}
 addEventListener('pointerdown',unlock);
 function sound(type,v){
@@ -19,6 +20,7 @@ function sound(type,v){
  }
 }
 function spin(x=0,y=0){
+ dirty=true;
  const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;
  for(const el of [$('spot'),$('disc')]){el.style.setProperty('--x',50+side*39+'%');el.style.setProperty('--y',50-top*39+'%')}
 }
@@ -39,6 +41,7 @@ function sync(){
  if(s.winner===null)aim();dirty=true
 }
 function start(){
+ hudKey="";
  if(host){sync();return}
  level=+$('level').value;s=rack(+$('kind').value);clip=last=null;aiAt=0;note='';aim();
 }
@@ -55,17 +58,17 @@ function hud(){
   el.append(sub)
  });
  $('rule').textContent=label();
- const status=clip?.replay?'슬로 모션':clip||host?.anim()?'공이 움직이고 있어요':s.winner!==null?'경기 종료':host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?'흰 공을 끌어 위치를 정하세요':!s.shots?'테이블을 눌러 조준 · 노란 버튼을 당겨 샷':s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'테이블을 눌러 조준');
+ const status=clip?.replay?'슬로 모션':clip||host?.anim()?'공이 움직이고 있어요':s.winner!==null?'경기 종료':host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?'흰 공을 끌어 위치를 정하세요':!s.shots?'방향을 짚고 노란 버튼을 위로 당기세요':s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'테이블을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=!last||!ready();$('new').disabled=!!host&&!ready();
 }
 function hit(p){
- const a=angle;
+ const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')}
  else {
-  const shot=shoot(s,a,p,side,top);sound('cue',p*155);
-  last={...shot,base:s};clip={...last,start:now(),event:0};
+  const shot=shoot(s,a,p,side,top);
+  last={...shot,base:s};clip={...last,start:now()+140,event:0};
  }
  spin();dirty=true
 }
@@ -73,20 +76,35 @@ function frame(base,frames,t,world){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
  return {...base,balls:base.balls.map((ball,j)=>{
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
-  return {...ball,x:world?v(idx)/10-25:v(idx),z:world?v(idx+1)/10-50:v(idx+1),out:world?!a[idx+2]:!!a[idx+2]}
+  const out=world?!a[idx+2]:!!a[idx+2];
+  let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
+  if(out&&!base.carom&&!ball.out){
+   let k=i;
+   while(k>0&&k>i-11&&(world?!frames[k][idx+2]:!!frames[k][idx+2]))k--;
+   if(k<i&&k>i-11){
+    const drop=Math.min(1,(t-k)/11);
+    const pocket=holes.find(([u,w])=>Math.hypot(x-u,z-w)<5);
+    if(pocket)return {...ball,x:x+(pocket[0]-x)*drop,z:z+(pocket[1]-z)*drop,out:false,drop}
+   }
+  }
+  return {...ball,x,z,out}
  })}
 }
-let hudKey='',priorAnim;
+let priorAnim;
 function tick(time){
  if(host)sync();
  const anim=host?.anim(),ai=host?.ai();
- let draw=s,show=ready(),a=angle,p=force;
+ let draw=s,show=ready(),a=angle,p=force,stroke=null;
+ const cueTravel=progress=>1.06+(.47+lastStriker*9)*(1-progress*progress);
  if(anim){
   if(priorAnim!==anim){last={frames:anim.frames,base:s,world:true};priorAnim=anim;clip=null}
-  draw=frame(s,anim.frames,anim.i,true);dirty=true;show=false;
+  draw=frame(s,anim.frames,anim.position??anim.i,true);dirty=true;show=false;
+  if(anim.strike!=null){stroke=cueTravel(1-anim.strike/60);a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
   const t=Math.max(0,time-clip.start)*(clip.replay?.03:.06);
+  if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155)}
   if(t>=clip.frames.length){
    if(!clip.replay){
     s=clip.next;toast(clip.note);aiAt=time+1100;
@@ -104,17 +122,26 @@ function tick(time){
   const move=plan(s,level);angle=move.angle;hit(move.power);
  }
  const key=[s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
- if(key!==hudKey||dirty&&!clip&&!anim){hudKey=key;hud();dirty=true}
- table.draw(draw,a,p,show,dirty);dirty=false;requestAnimationFrame(tick)
+ if(key!==hudKey){hudKey=key;hud();dirty=true}
+ table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact);dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
 const points=new Map();
-let placing=false,pinch=0,drag;
+let placing=false,pinch=0,drag,center,beforePinch,lastTap=0;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 function move(e){
  if(!points.has(e.pointerId))return;
  points.set(e.pointerId,e);
- if(points.size===2){const d=distance();if(pinch&&d)table.zoom(d/pinch);pinch=d;return}
+ if(points.size===2){
+  const d=distance(),[a,b]=[...points.values()],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+  if(!pinch&&beforePinch){
+   angle=beforePinch.angle;
+   if(s===beforePinch.state&&ready())Object.assign(cue(),beforePinch.position);
+   dirty=true
+  }
+  if(pinch&&d)table.zoom(d/pinch,center.x,center.y,x-center.x,y-center.y);
+  center={x,y};pinch=d;return
+ }
  if(!ready()||pinch||drag)return;
  const q=table.point(e.clientX,e.clientY);if(!q)return;
  const c=cue();
@@ -124,6 +151,11 @@ function move(e){
 }
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
+ if(points.size===1){
+  beforePinch={angle,state:s,position:{x:cue().x,z:cue().z}};
+  if(now()-lastTap<285&&lastTap){table.home();lastTap=0}
+  else lastTap=now()
+ }else lastTap=0;
  const q=table.point(e.clientX,e.clientY);
  placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);move(e)
 };
@@ -132,13 +164,14 @@ canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(!points.size)pinch
 function charge(p){
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';power.querySelector('span').textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';dirty=true
 }
-power.onpointerdown=e=>{if(!ready()||drag)return;power.setPointerCapture(e.pointerId);drag=e};
+power.onpointerdown=e=>{if(!ready()||drag||points.size)return;power.setPointerCapture(e.pointerId);drag=e};
 power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId)charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)))};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
  const p=force;drag=null;charge(0);
  if(ready()&&p>.045)hit(p);else toast('노란 버튼을 위로 당겼다가 놓으세요')
 };
+addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0});
 power.onlostpointercapture=()=>{drag=null;charge(0)};
 for(const sign of [-1,1]){
  const el=$(sign===1?'plus':'minus');let timer;
@@ -153,7 +186,7 @@ $('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingCl
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
 function openMenu(){
  $('title').textContent=!host&&s.winner!==null?players()[s.winner]+' 승리':label()+' · 경기 메뉴';
- $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 화면을 눌러 조준하고 노란 버튼을 길게 끌수록 세게 나가요.';
+ $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 두 손가락으로 확대·이동하고 두 번 눌러 원래 크기로 돌아와요.';
  $('setup').hidden=!!host;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
  if(!panel.open)panel.showModal()
 }
