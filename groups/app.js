@@ -370,17 +370,24 @@ if(unlockForm)bindPasswordForm(unlockForm,async password=>{
 });
 for (const form of $('#app').querySelectorAll('[data-group-search]')) {
  const input=form.querySelector('input[type="search"]'),directorySearch=form.dataset.groupSearch==='directory';
- input.addEventListener('input',()=>{if(directorySearch)directoryDraft=input.value;else queryDraft=input.value;});
+ input.addEventListener('input',event=>{
+  if(directorySearch)directoryDraft=input.value;else queryDraft=input.value;
+  // The native clear control does not submit the search form.
+  if(!event.isComposing&&!input.value&&(directorySearch?directoryQuery:query))applySearch();
+ });
  form.addEventListener('submit',event=>{
   event.preventDefault();
+  applySearch();
+  input.blur();
+ });
+ function applySearch(){
   if(directorySearch){
    directoryDraft=input.value;directoryQuery=directoryDraft.trim();epoch++;directoryLoading=false;
    void loadHome();
   }else{
    queryDraft=input.value;query=queryDraft.trim();epoch++;loading=false;void loadFeed();
   }
-  input.blur();
- });
+ }
 }
 $('#load-more')?.addEventListener('click',()=>loadFeed(true));$('#directory-more')?.addEventListener('click',()=>loadDirectory(true));
 if(!r)void loadHome({party});}

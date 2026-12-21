@@ -250,7 +250,8 @@ test('Back, close and Escape preserve a group draft until discard is confirmed',
     d.querySelector(`[data-room="${room}"]`).click();await tick();
     d.querySelector('[data-action=compose]').click();const form=d.querySelector('#composer'),editor=form.closest('dialog');
     form.elements.title.value='입력 보존 점검';form.elements.body.value='뒤로 가도 사라지면 안 되는 내용';
-    f.w.history.back();await tick();await tick();
+    f.w.history.back();
+    for(let i=0;i<60&&!d.querySelector('dialog[open] [data-no]');i++)await tick();
     assert.equal(f.w.location.hash,'#room='+room);assert.equal(d.querySelector('#composer'),form);
     assert.match(d.querySelector('dialog:last-of-type').textContent,/작성 중인 내용을 지울까요/);
     d.querySelector('[data-no]').click();await f.settleDialogs();assert.equal(form.elements.body.value,'뒤로 가도 사라지면 안 되는 내용');
@@ -831,6 +832,8 @@ test('failed directory and post searches keep the requested query and offer an i
    box.querySelector('[data-action=refresh]').click();await tick();
    assert.equal(attempts,2);assert.equal(input.value,'찾는이름');assert.equal(box.hasAttribute('aria-busy'),false);
    assert.match(box.textContent,inRoom?/검색한 글이나 일정이 없어요/:/검색한 그룹이 없어요/);
+   input.focus();input.value='';input.dispatchEvent(new f.w.Event('input'));await tick();
+   assert.ok(box.querySelector(row));assert.equal(d.activeElement,input);
   }finally{f.dom.window.close();}
  }
 });
@@ -940,7 +943,7 @@ test('the room toolbar keeps the view switch, search and compose on one line abo
   assert.ok(toolbar.querySelector('#search'));
   assert.match(toolbar.querySelector('[data-action=compose]').textContent,/올리기/);
   const filters=d.querySelector('.filter-row');
-  assert.deepEqual([...filters.querySelectorAll('[data-filter]')].map(button=>button.textContent),['전체','글·사진·동영상','계획']);
+  assert.deepEqual([...filters.querySelectorAll('[data-filter]')].map(button=>button.textContent),['전체','글·사진·동영상','약속']);
   assert.equal(filters.querySelector('#result-caption').textContent,'최근 올린 순서');
   assert.equal(d.querySelector('.result-heading'),null,'the sort caption shares the filter line');
   filters.querySelector('[data-filter=event]').click();await tick();

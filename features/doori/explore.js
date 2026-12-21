@@ -277,7 +277,24 @@
     rows=discovery.search(catalog.index,{kind,region:$('region').value,q:$('q').value,date:$('when').value,point:me,bounds});
     limit=pageSize;active=null;recentMarker=null;$('cards').replaceChildren();pins?.clearLayers();
     page(0);updateRecent();
-    if(!rows.length)$('cards').append(el('p',catalog.index.length?'조건에 맞는 곳이 없어요. 날짜나 지역을 바꿔 보세요.':'장소를 불러오지 못했어요. 새로고침을 눌러 주세요.','empty'));
+    if(!rows.length){
+      const hasQuery=!!$('q').value.trim();
+      const message=!catalog.index.length?'장소를 불러오지 못했어요. 새로고침을 눌러 주세요.':
+        hasQuery?'검색 결과가 없어요.':'조건에 맞는 곳이 없어요. 날짜나 지역을 바꿔 보세요.';
+      const empty=el('div',message,'empty');
+      if(catalog.index.length&&hasQuery){
+        const clear=el('button','검색어 지우기','clear-query');
+        clear.type='button';
+        clear.onclick=()=>{
+          $('q').value='';
+          clearTimeout(searchTimer);
+          render();
+          $('q').focus({preventScroll:true});
+        };
+        empty.append(clear);
+      }
+      $('cards').append(empty);
+    }
     if(map&&!bounds){
       const points=rows.slice(0,me?6:limit).filter(({p})=>model.hasCoordinates(p)).map(({p})=>[p.lat,p.lng]);
       if(me)points.unshift([me.lat,me.lng]);
@@ -374,6 +391,14 @@
   }
   $('locate').onclick=locate;
   geo?.subscribe(()=>{if(me){clearLocation();render();}});
+  $('q').addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.isComposing||event.keyCode===229)return;
+    event.preventDefault();
+    filters();
+    $('q').blur();
+    document.querySelector('.space-map button:last-child[aria-pressed="false"]')?.click();
+    document.querySelector('.results')?.scrollIntoView?.({block:'nearest'});
+  });
   $('q').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(filters,180);};
   $('region').onchange=$('when').onchange=filters;
   $('when').oninput=syncDate;
