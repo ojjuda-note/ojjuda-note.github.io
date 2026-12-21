@@ -1,3 +1,9 @@
+export const FADE_IN = 1.8
+
+export function fadeIn(t) {
+  return Math.min(1, Math.max(0, t / FADE_IN));
+}
+
 // Peak video brightness during the constant first hour.
 // These values and the timeline functions are also exported to :core by sync_sleep.py.
 export const START_BRIGHTNESS = 0.95

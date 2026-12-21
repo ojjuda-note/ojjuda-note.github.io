@@ -1,17 +1,17 @@
 // Scope is /sleep/ only. Large CDN responses use a separate on-demand cache.
-const version='sleep-shell-6'
+const version='sleep-shell-7'
 const shell=['./','index.html',...[
   'app.mjs','media.mjs','probe.js','core.mjs','sleep.css','catalog.json',
   'manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'
-].map(path=>path+'?v=6')]
+].map(path=>path+'?v=7')]
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(version).then(cache=>cache.addAll(shell)))
+  event.waitUntil(caches.open(version).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys
     .filter(key=>(key.startsWith('sleep-shell-') && key!==version) ||
-      (key.startsWith('sleep-recordings-') && key!=='sleep-recordings-4'))
-    .map(key=>caches.delete(key)))))
+      (key.startsWith('sleep-recordings-') && key!=='sleep-recordings-5'))
+    .map(key=>caches.delete(key)))).then(()=>self.clients.claim()))
 })
 self.addEventListener('fetch',event=>{
   const request=event.request

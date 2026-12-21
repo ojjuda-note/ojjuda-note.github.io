@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {fade,warmth,Session,tonight,canProbe,playable,START_BRIGHTNESS,MAX_WARM_ALPHA} from '../sleep/core.mjs'
+import {FADE_IN,fadeIn,fade,warmth,Session,tonight,canProbe,playable,START_BRIGHTNESS,MAX_WARM_ALPHA} from '../sleep/core.mjs'
 const data=readFileSync(new URL('../sleep/catalog.json',import.meta.url),'utf8')
 const items=JSON.parse(data)
 
@@ -80,7 +80,19 @@ test('local calendar day selects a stable trio',()=>{
 
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-test('starts clearly visible and shares the start brightness with Android',()=>{
+test('entrance is linear, bounded and independent of the session deadline',()=>{
+  assert.equal(FADE_IN,1.8)
+  for (const [time,level] of [[-1,0],[0,0],[.9,.5],[1.8,1],[3600,1]]) {
+    assert.equal(fadeIn(time),level)
+  }
+  const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
+  assert.match(web,/linearRampToValueAtTime\(\.18,now\+FADE_IN\)/)
+  assert.match(web,/s\.level\*fadeIn\(now - s\.intro\)/)
+  const service=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/SleepService.java',import.meta.url),'utf8')
+  assert.match(service,/Fade\.fadeIn/)
+  assert.match(service,/setVolume\(GAIN\*level\*intro\)/)
+})
+test('reaches full video brightness and shares the start brightness with Android',()=>{
   assert.ok(START_BRIGHTNESS>=0.92 && START_BRIGHTNESS<=1)
   const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
   assert.match(web,/s\.video\.style\.opacity\s*=\s*START_BRIGHTNESS\s*\*\s*s\.level/)
@@ -109,12 +121,13 @@ test('natural color for 30 minutes, gentle warm grade over the next 30, then the
 })
 test('bumped cache versions clear older shell and recording caches',()=>{
   for(const name of ['index.html','app.mjs','media.mjs','manifest.webmanifest']){
-    assert.doesNotMatch(readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8'),/\?v=5/)
+    const versions=readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8').match(/\?v=\d+/g)
+    assert.deepEqual([...new Set(versions)],['?v=7'])
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
-  assert.match(offline,/sleep-shell-6/)
-  assert.match(offline,/sleep-recordings-4/)
-  assert.doesNotMatch(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-3/)
+  assert.match(offline,/sleep-shell-7/)
+  assert.match(offline,/sleep-recordings-5/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-5/)
 })
 test('Android sparse build contains current contract and catalogue',()=>{
   execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])

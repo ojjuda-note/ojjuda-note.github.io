@@ -8,6 +8,8 @@ web = project.parents[1] / 'sleep'
 source = (web / 'core.mjs').read_text()
 body = re.search(r'export function fade\(t\) (\{.*?\n\})', source, re.S)[1]
 warmth = re.search(r'export function warmth\(t\) (\{.*?\n\})', source, re.S)[1]
+fade_in = re.search(r'export const FADE_IN = ([0-9.]+)', source)[1]
+intro = re.search(r'export function fadeIn\(t\) (\{.*?\n\})', source, re.S)[1]
 brightness = re.search(r'export const START_BRIGHTNESS = ([0-9.]+)', source)[1]
 warm_alpha = re.search(r'export const MAX_WARM_ALPHA = ([0-9.]+)', source)[1]
 generated = """// Generated from sleep/core.mjs by scripts/sync_sleep.py
@@ -15,6 +17,8 @@ package kr.ojjuda.sleep;
 
 public final class Fade {
     private Fade() {}
+    public static final float FADE_IN = """ + fade_in + """f;
+    public static double fadeIn(double t) """ + intro.replace('\n', '\n    ') + """
     public static final float START_BRIGHTNESS = """ + brightness + """f;
     public static final float MAX_WARM_ALPHA = """ + warm_alpha + """f;
     public static double fade(double t) """ + body.replace('\n', '\n    ') + """

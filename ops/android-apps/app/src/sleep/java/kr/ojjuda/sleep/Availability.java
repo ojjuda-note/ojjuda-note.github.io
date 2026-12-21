@@ -13,13 +13,18 @@ import java.util.Locale;
 final class Availability {
     private Availability() {}
 
+    // Remastered audio shares its URL with the previous release.
+    static String cacheKey(String url) {
+        return url.endsWith(".m4a") ? "sleep-recordings-5:"+url : url;
+    }
+
     static boolean check(SimpleCache cache, Theme item) {
         return item.canProbe() && item.playable(file(cache,item.video,true),file(cache,item.audio,false));
     }
 
     private static boolean file(SimpleCache cache, String url, boolean video) {
-        long length = ContentMetadata.getContentLength(cache.getContentMetadata(url));
-        if (length > 0 && cache.isCached(url,0,length)) return true;
+        long length = ContentMetadata.getContentLength(cache.getContentMetadata(cacheKey(url)));
+        if (length > 0 && cache.isCached(cacheKey(url),0,length)) return true;
         HttpURLConnection request = null;
         try {
             request = (HttpURLConnection)new URL(url).openConnection();

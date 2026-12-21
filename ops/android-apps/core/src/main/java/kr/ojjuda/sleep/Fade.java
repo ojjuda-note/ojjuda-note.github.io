@@ -3,6 +3,10 @@ package kr.ojjuda.sleep;
 
 public final class Fade {
     private Fade() {}
+    public static final float FADE_IN = 1.8f;
+    public static double fadeIn(double t) {
+      return Math.min(1, Math.max(0, t / FADE_IN));
+    }
     public static final float START_BRIGHTNESS = 0.95f;
     public static final float MAX_WARM_ALPHA = 0.16f;
     public static double fade(double t) {

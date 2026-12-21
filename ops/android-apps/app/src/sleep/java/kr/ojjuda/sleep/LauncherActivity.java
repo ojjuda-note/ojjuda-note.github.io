@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
+import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import androidx.media3.ui.*;
@@ -21,7 +22,9 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
     private View shade;
     private TextView hint;
     private PlayerView player;
-    private LinearLayout picks, tabs, list;
+    private LinearLayout tabs, list;
+    private final Map<String,Integer> counts=new LinkedHashMap<>();
+    private final Posters posters=new Posters();
     private TextView heading;
     private String category;
     private boolean failed;
@@ -40,7 +43,10 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             String line;
             while ((line=reader.readLine())!=null) json.append(line);
             items = new ArrayList<>();
-            for (Theme item:Theme.parse(json.toString())) if (item.pending) items.add(item);
+            for (Theme item:Theme.parse(json.toString())) {
+                counts.merge(item.category,1,Integer::sum);
+                if (item.pending) items.add(item);
+            }
         } catch (Exception error) {
             throw new IllegalStateException("Sleep catalogue",error);
         }
@@ -64,6 +70,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         handler.removeCallbacksAndMessages(null);
         if (player!=null) player.setPlayer(null);
         if (service!=null && service.screen==this) service.screen=null;
+        posters.close();
         unbindService(this);
         super.onDestroy();
     }
@@ -79,16 +86,60 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         return view;
     }
 
-    private void card(LinearLayout parent, Theme item) {
+    private GradientDrawable pill(int color) {
+        GradientDrawable shape=new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(20));
+        return shape;
+    }
+
+    private TextView text(String value,int size,int color) {
+        TextView view=label(value,size);
+        view.setPadding(0,0,0,0);
+        view.setTextColor(color);
+        return view;
+    }
+
+    private void card(Theme item) {
         boolean ready=service.available.contains(item.id);
-        LinearLayout row=new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundColor(ready ? 0xff1c0f07 : 0xff0e0804);
-        TextView title=label(item.title,17);
-        row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        TextView detail=label(ready ? item.category : "준비 중",13);
-        detail.setTextColor(0xffb68763);
-        row.addView(detail);
+        FrameLayout row=new FrameLayout(this);
+        row.setBackground(pill(0xff191611));
+        row.setClipToOutline(true);
+        row.setMinimumHeight(dp(286));
+        ImageView image=new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        row.addView(image,new FrameLayout.LayoutParams(-1,-1));
+        posters.show(item,image);
+        View scrim=new View(this);
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x00000000,0x87080604,0xfc050403}));
+        row.addView(scrim);
+        TextView badge=text(ready?"90분":"준비 중",12,0xffffedcf);
+        badge.setBackground(pill(0x99000000));
+        badge.setPadding(dp(12),dp(5),dp(12),dp(5));
+        FrameLayout.LayoutParams corner=new FrameLayout.LayoutParams(-2,-2,Gravity.END|Gravity.TOP);
+        corner.setMargins(dp(16),dp(16),dp(16),0);
+        row.addView(badge,corner);
+        LinearLayout copy=new LinearLayout(this);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setPadding(dp(20),dp(96),dp(20),dp(20));
+        copy.addView(text(item.category,13,0xffedbf88));
+        TextView title=text(item.title,26,0xfffff4df);
+        title.setTypeface(Typeface.SERIF);
+        copy.addView(title);
+        TextView mood=text(item.mood.split("[.] ",2)[0],14,0xffede2d2);
+        mood.setSingleLine();
+        mood.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mood.setPadding(0,dp(4),0,dp(14));
+        copy.addView(mood);
+        if (!item.layers.isEmpty()) {
+            TextView layers=text(item.layers.size()+"겹 사운드 · "+
+                    android.text.TextUtils.join(" · ",item.layers),12,0xffe8c89e);
+            layers.setBackground(pill(0x88000000));
+            layers.setPadding(dp(10),dp(5),dp(10),dp(5));
+            copy.addView(layers,-2,-2);
+        }
+        row.addView(copy,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         if (ready) {
             row.setFocusable(true);
             row.setOnClickListener(v -> {
@@ -100,33 +151,71 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             });
         } else row.setEnabled(false);
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
-        params.bottomMargin=dp(8);
-        parent.addView(row,params);
+        params.bottomMargin=dp(16);
+        list.addView(row,params);
     }
 
     void refresh() {
         if (stage!=null || service==null) return;
         List<Theme> ready=new ArrayList<>();
         for (Theme item:items) if (service.available.contains(item.id)) ready.add(item);
-        picks.removeAllViews();
-        heading.setVisibility(ready.isEmpty()?View.GONE:View.VISIBLE);
-        for (int i=0;i<Math.min(3,ready.size());i++) {
-            int index=(int)((LocalDate.now().toEpochDay()+i)%ready.size());
-            card(picks,ready.get(index));
-        }
         list.removeAllViews();
-        for (Theme item:items) if (category==null || item.category.equals(category)) card(list,item);
+        heading.setText(category!=null ? category : ready.isEmpty()?"수면 테마":"오늘 밤 추천");
+        Set<Theme> shown=new LinkedHashSet<>();
+        if (category==null) {
+            for (int i=0;i<Math.min(3,ready.size());i++) {
+                int index=(int)((LocalDate.now().toEpochDay()+i)%ready.size());
+                shown.add(ready.get(index));
+            }
+        }
+        for (Theme item:items) if (category==null || item.category.equals(category)) shown.add(item);
+        for (Theme item:shown) card(item);
+        if (shown.isEmpty()) list.addView(label("준비 중",14));
         for (int i=0;i<tabs.getChildCount();i++) {
             TextView tab=(TextView)tabs.getChildAt(i);
-            tab.setTextColor(Objects.equals(category,tab.getTag())?0xffffbc77:0xffb58360);
+            boolean selected=Objects.equals(category,tab.getTag());
+            tab.setSelected(selected);
+            tab.setTextColor(selected?0xff231708:0xffe8dac5);
+            tab.setBackground(pill(selected?0xffefd2a9:0xff191611));
         }
     }
 
     private void tab(String name) {
-        TextView view=label(name==null?"전체":name,15);
+        boolean pending=false;
+        for (Theme item:items) if (item.category.equals(name)) pending=true;
+        TextView view=label(name==null?"전체":name+"  "+counts.get(name)+(pending?"":" · 준비 중"),14);
+        view.setPadding(dp(16),dp(11),dp(16),dp(11));
         view.setTag(name);
         view.setOnClickListener(v->{category=name; refresh();});
-        tabs.addView(view);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-2,-2);
+        params.setMarginEnd(dp(8));
+        tabs.addView(view,params);
+    }
+
+    private void course(LinearLayout column) {
+        TextView title=text("오쭈다 수면제",30,0xfffff4df);
+        title.setTypeface(Typeface.SERIF);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0,dp(30),0,dp(6));
+        column.addView(title);
+        TextView subtitle=text("하루를 내려놓는 고요한 밤",14,0xffc5b59e);
+        subtitle.setGravity(Gravity.CENTER);
+        column.addView(subtitle);
+        TextView duration=text("90분 수면 코스  ·  자동 종료",15,0xffefd2a9);
+        duration.setPadding(0,dp(28),0,dp(12));
+        column.addView(duration);
+        View line=new View(this);
+        line.setBackgroundColor(0xff594633);
+        column.addView(line,-1,dp(1));
+        LinearLayout phases=new LinearLayout(this);
+        String[] steps={"0~30분\n자연 색감","30~60분\n따뜻한 온기","60~90분\n서서히 소등"};
+        for (int i=0;i<steps.length;i++) {
+            TextView step=text(steps[i],14,0xffe8dac5);
+            step.setGravity(i==0?Gravity.START:i==1?Gravity.CENTER:Gravity.END);
+            step.setPadding(0,dp(10),0,dp(24));
+            phases.addView(step,new LinearLayout.LayoutParams(0,-2,1));
+        }
+        column.addView(phases);
     }
 
     private void menu() {
@@ -140,23 +229,21 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(column);
-        column.addView(label("오쭈다 수면제   ·   90분",19));
+        course(column);
         if (failed) column.addView(label("미디어를 재생할 수 없어요.",14));
-        heading=label("오늘 밤 추천",15);
-        column.addView(heading);
-        picks=new LinearLayout(this);
-        picks.setOrientation(LinearLayout.VERTICAL);
-        column.addView(picks);
         HorizontalScrollView categories=new HorizontalScrollView(this);
         tabs=new LinearLayout(this);
         categories.addView(tabs);
         column.addView(categories);
+        heading=label("",18);
+        heading.setTextColor(0xfff8eddb);
+        heading.setPadding(0,dp(22),0,dp(14));
+        column.addView(heading);
         list=new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         column.addView(list);
         tab(null);
-        Set<String> seen=new LinkedHashSet<>();
-        for (Theme item:items) if (seen.add(item.category)) tab(item.category);
+        for (String name:counts.keySet()) tab(name);
         refresh();
         setContentView(scroll);
     }
@@ -248,7 +335,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             getWindow().setAttributes(params);
         }
         if (warm!=null) warm.setAlpha((float)(Fade.MAX_WARM_ALPHA*Fade.warmth(seconds)*level));
-        shade.setAlpha(1-level);
+        shade.setAlpha(1-level*service.intro());
     }
 
     void end(boolean automatic) {
