@@ -48,8 +48,13 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         // screen must not dispose the session that Chrome is still using.
         if(resumed&&returning&&launched&&hasWindowFocus()&&!isInMultiWindowMode())finish();
     };
-    private static final int WALK_PERMISSION=417, WALK_NOTICE=418;
-    private boolean setupPending;
+    private static final int WALK_PERMISSION=417, WALK_NOTICE=418, ROUTE_PERMISSION=419;
+    private boolean setupPending,routeDialog;
+    private void finishRoute(boolean enabled){
+        WalkAccess.route(this,enabled);
+        routeDialog=false;
+        finishWalkSetup();
+    }
 
     private boolean home(Uri u){
         return u!=null && "https".equals(u.getScheme()) && "ojjuda.kr".equals(u.getAuthority())
@@ -84,8 +89,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
                 .setOnCancelListener(d->{WalkAccess.answer(this,false);finishWalkSetup();}).show();
             return;
         }
-        WalkAccess.ensure(this,true);
-        launchWeb();
+        finishWalkSetup();
     }
     private void requestWalkPermissions(){
         if(Build.VERSION.SDK_INT>=29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION)!=PackageManager.PERMISSION_GRANTED){
@@ -97,12 +101,27 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
         finishWalkSetup();
     }
     private void finishWalkSetup(){
+        if(home(super.getLaunchingUrl()) && WalkAccess.allowed(this) && !WalkAccess.routeAsked(this)){
+            if(setupPending && routeDialog)return;
+            setupPending=true;
+            routeDialog=true;
+            new AlertDialog.Builder(this).setTitle("하루 이동 경로도 자동으로 기록할까요?")
+                .setMessage("수명시계를 열면 정확한 위치와 시각을 이 휴대폰에 저장해요. 화면을 꺼도 다른 앱을 써도 계속 기록해요. 알림에서 경로를 중지하면 자동 기록도 꺼져요. 배터리 사용량이 늘 수 있어요.")
+                .setNegativeButton("나중에",(d,w)->finishRoute(false))
+                .setOnCancelListener(d->finishRoute(false))
+                .setPositiveButton("자동 기록 켜기",(d,w)->{
+                    if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)finishRoute(true);
+                    else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},ROUTE_PERMISSION);
+                }).show();
+            return;
+        }
         setupPending=false;
         WalkAccess.ensure(this,true);
         launchWeb();
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] result){
         super.onRequestPermissionsResult(request,permissions,result);
+        if(request==ROUTE_PERMISSION){finishRoute(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED);return;}
         if(request==WALK_PERMISSION && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)requestWalkPermissions();
         else if(request==WALK_PERMISSION||request==WALK_NOTICE)finishWalkSetup();
     }

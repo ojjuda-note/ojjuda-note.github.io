@@ -90,7 +90,7 @@ public final class TrackingActivity extends Activity {
             try{Steps.setLinked(this,false);update();}catch(Exception e){toast("기록을 지우지 못했어요.");}
         }));
         stepBtn=button(steps,"만보기 권한 확인",BG,()->toggle(WALK));
-        label(page,"만보기는 권한 허용 후 자동 기록해요. 이동 경로는 별도로 시작하고 중지할 수 있어요.",13,MUTED,false,13);
+        label(page,"만보기는 권한 허용 후 자동 기록해요. 경로 자동 기록을 켜면 앱을 열 때마다 시작해요.",13,MUTED,false,13);
         button(page,"기록과 개인정보",WHITE,()->startActivity(new Intent(this,PrivacyActivity.class)));
         button(page,"앱 권한 설정",WHITE,this::settings);
         button(page,"휴대폰 활동 기록 지우기",WHITE,this::clear);
@@ -108,8 +108,7 @@ public final class TrackingActivity extends Activity {
             else if(WalkAccess.allowed(this)){WalkAccess.ensure(this,true);finish();}
             else toggle(WALK);
         }else if("gps".equals(act)){
-            if(PathService.active){stopService(new Intent(this,PathService.class));finish();}
-            else prepare(GPS);
+            toggle(GPS);
         }else if("connect".equals(act)){
             quickAction=false;connect();
         }else if("clear".equals(act)){
@@ -132,7 +131,7 @@ public final class TrackingActivity extends Activity {
     void update(){
         if(total==null)return;
         boolean walk=WalkService.active,gps=PathService.active;
-        pathBtn.setText(gps?"경로 기록 중지":"경로 기록 시작");
+        pathBtn.setText((gps||WalkAccess.routeEnabled(this))?"경로 자동 기록 끄기":"경로 자동 기록 켜기");
         stepBtn.setText(walk?"자동 측정 중":"만보기 권한 확인");
         stepBtn.setEnabled(!walk);
         boolean connected=Steps.linked(this)&&Steps.permission(this);
@@ -164,7 +163,7 @@ public final class TrackingActivity extends Activity {
         confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
             WalkAccess.pause(this);
             Recording.generation++;
-            stopService(new Intent(this,WalkService.class));stopService(new Intent(this,PathService.class));
+            WalkAccess.route(this,false);stopService(new Intent(this,WalkService.class));
             try{Steps.setLinked(this,false);Vault.open(this).clearAll();DayMap.clear(this);Recording.issue="";update();toast("활동 기록을 삭제했어요.");}
             catch(Exception e){toast("일부 기록을 지우지 못했어요.");}
         });
@@ -177,11 +176,11 @@ public final class TrackingActivity extends Activity {
     void toggle(int what){
         boolean gps=what==GPS;
         if(!gps&&WalkService.active)return;
-        if(gps&&PathService.active){
-            stopService(new Intent(this,PathService.class));return;
+        if(gps&&(PathService.active||WalkAccess.routeEnabled(this))){
+            WalkAccess.route(this,false);if(quickAction)finish();return;
         }
-        confirm(gps?"경로 기록 시작":"걸음 측정 시작",gps?
-            "수명시계가 이동 경로를 지도에 표시하기 위해 정확한 위치와 시각을 사용해요. 화면을 꺼도, 다른 앱을 사용해도 중지할 때까지 기록해요. 이 휴대폰에만 저장하며 알림에서 중지할 수 있어요. GPS를 켜면 배터리를 더 사용해요.":
+        confirm(gps?"경로 자동 기록 켜기":"걸음 측정 시작",gps?
+            "앱을 열 때마다 경로 기록을 시작하고 지도에 표시하기 위해 정확한 위치와 시각을 사용해요. 화면을 꺼도, 다른 앱을 사용해도 중지할 때까지 기록해요. 이 휴대폰에만 저장하며 알림에서 중지할 수 있어요. GPS를 켜면 배터리를 더 사용해요.":
             "신체 활동 권한을 허용하면 화면을 꺼도 걸음을 기록하고 재부팅 후 자동으로 다시 시작해요. 이 휴대폰에만 저장하며 알림이나 휴대폰 설정에서 중지할 수 있어요.",
             "시작",()->{if(what==WALK)WalkAccess.answer(this,true);prepare(what);});
     }
@@ -211,7 +210,7 @@ public final class TrackingActivity extends Activity {
         try{
             manuallySelected=false;selected=LocalDate.now(ClockMath.KOREA);
             if(what==WALK){WalkAccess.answer(this,true);WalkAccess.ensure(this,true);}
-            else Recording.begin(this,PathService.class);
+            else {WalkAccess.route(this,true);WalkAccess.ensureRoute(this);}
             if(quickAction){quickAction=false;finish();return;}
             h.postDelayed(this::update,250);
         }catch(RuntimeException e){quickAction=false;toast("앱을 화면에 열고 권한을 확인한 뒤 다시 시도해 주세요.");}

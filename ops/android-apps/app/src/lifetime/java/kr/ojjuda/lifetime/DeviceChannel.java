@@ -18,7 +18,7 @@ final class DeviceChannel {
         long now();
     }
 
-    private static final int MAX_RETRY_MS=30000, HELLO_WAIT_MS=10000, IDLE_MS=25000;
+    private static final int MAX_RETRY_MS=30000, HELLO_WAIT_MS=1800, IDLE_MS=25000;
     private final Transport transport;
     private boolean active,visible,verified,accepted,readySeen,helloSent,acknowledged,navigating;
     private int validationAttempts,channelAttempts,generation;
@@ -68,13 +68,18 @@ final class DeviceChannel {
         if(!active)return;
         resetPage();
         navigating=true;
-        kick();
+        // Chrome may still deliver a port to the departing page at STARTED.
+        // FINISHED normally opens the new port; keep a fallback for lost events.
+        if(verified)schedule(1200);else kick();
     }
     void navigationFinished(){
         if(!active)return;
         if(!navigating && acknowledged)resetPage();
         navigating=false;
-        if(!acknowledged){if(helloSent)schedule(HELLO_WAIT_MS);else kick();}
+        if(!acknowledged){
+            if(helloSent)schedule(450);
+            else kick();
+        }
     }
     void navigationFailed(){
         if(!active)return;
@@ -149,7 +154,7 @@ final class DeviceChannel {
         helloSent=transport.hello();
         // Re-request the port after an unsuccessful send or missing ticket reply.
         if(!helloSent){generation++;accepted=readySeen=false;}
-        schedule(helloSent?HELLO_WAIT_MS:delay(Math.max(1,channelAttempts)));
+        schedule(helloSent?(channelAttempts<=2?HELLO_WAIT_MS:Math.min(10000,delay(channelAttempts))):delay(Math.max(1,channelAttempts)));
     }
     private void kick(){
         cancel();

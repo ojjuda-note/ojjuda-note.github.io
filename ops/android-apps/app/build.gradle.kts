@@ -49,11 +49,11 @@ android {
                     }
                 } else if (app in newerApps) {
                     // Keep the existing -PnewAppVersion* release interface.
-                    // Lifetime 2.0.5 was code 14; its next candidate is 15.
+                    // Lifetime 2.0.6 was code 15; its next candidate is 16.
                     versionCode = providers.gradleProperty("newAppVersionCode")
-                        .orElse(if (app == "lifetime") "15" else "5").get().toInt()
+                        .orElse(if (app == "lifetime") "16" else "5").get().toInt()
                     versionName = providers.gradleProperty("newAppVersionName")
-                        .orElse(if (app == "lifetime") "2.0.6" else "1.0.3").get()
+                        .orElse(if (app == "lifetime") "2.0.7" else "1.0.3").get()
                 }
             }
         }

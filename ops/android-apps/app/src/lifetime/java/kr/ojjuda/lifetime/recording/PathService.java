@@ -29,11 +29,12 @@ public final class PathService extends Recording implements LocationListener {
         return true;
     }
     @Override void setActive(boolean on){active=on;}
-    @Override void stopReading(){if(locations!=null)locations.removeUpdates(this);}
+    @Override void stopReading(){status="";if(locations!=null)locations.removeUpdates(this);}
     @Override public void onProviderEnabled(String s) {}
     @Override public void onProviderDisabled(String s) {if(s.equals(provider))finish("휴대폰 위치가 꺼져 기록을 멈췄어요.");}
     @Override public void onStatusChanged(String s,int i,Bundle b){}
     @Override public void onLocationChanged(Location l) {
+        if(!WalkAccess.routeAllowed(this)){finish("");return;}
         if(!running || started!=generation || !l.hasAccuracy() || !Double.isFinite(l.getLatitude()) || !Double.isFinite(l.getLongitude()))return;
         if(l.getAccuracy()>65) {status="정확한 위치를 기다리고 있어요.";return;}
         long now=System.currentTimeMillis(), t=l.getTime(), last=prev==null?0:prev.getTime();
@@ -52,7 +53,7 @@ public final class PathService extends Recording implements LocationListener {
             }
             prev=new Location(l);
             status="위치 기록 중 · "+java.time.Instant.ofEpochMilli(t).atZone(ClockMath.KOREA).toLocalTime().toString().substring(0,5);
-            updateNotice("이동 경로 기록 중",status);
+            refreshShared();
         } catch(Exception e){finish("경로를 저장하지 못해 기록을 멈췄어요.");}
     }
 }
