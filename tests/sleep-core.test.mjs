@@ -43,7 +43,7 @@ test('nine categories, unique theme IDs and canonical media pairs',()=>{
     assert.ok(!('sound' in i || 'visual' in i))
     assert.equal(canProbe(i),i.status==='pending')
   }
-  assert.deepEqual(items.filter(canProbe).map(i=>i.id),['window-rain','moonlit-sea','campfire'])
+  assert.deepEqual(items.filter(canProbe).map(i=>i.id),['window-rain','night-006','moonlit-sea','night-019','night-031','night-039','campfire','night-047','night-059','night-073'])
 })
 test('no buttons until both hosted files have passed verification',()=>{
   const item=items[0]

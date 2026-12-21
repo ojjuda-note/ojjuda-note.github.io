@@ -115,7 +115,7 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
     await page.click('#map-screen a[href="./sleep.html"]');
     assert.equal(await page.evaluate(()=>window.sameDocument),true);
   }
-  await page.waitForFunction(()=>document.querySelectorAll('.sleep-ui button.card').length===3);
+  await page.waitForFunction(()=>document.querySelectorAll('.sleep-ui button.card').length===10);
   if (star) {
     await checkSilence(page);
     assert.equal(await page.textContent('#sleep-screen [aria-current]'),'수면제');
