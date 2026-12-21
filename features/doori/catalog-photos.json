@@ -1,5 +1,5 @@
 {
-  "sourceCheckedAt": "2026-12-20",
+  "sourceCheckedAt": "2026-12-21",
   "restaurants": {
     "local-jeju-c2s57-aewol-sunset": {"name":"애월더선셋","location":"제주특별자치도 제주시 애월읍 일주서로 6111","album":"2862045"},
     "local-jeju-c2s57-mamarron": {"name":"마마롱","location":"제주특별자치도 제주시 애월읍 평화로 2783","album":"2860662"},
@@ -778,7 +778,9 @@
     "yangcheon-light-festival-2026": {"name":"양천 비체나라 페스티벌","location":"해누리분수광장·오목공원·가로공원","album":"2611735","venueOnly":true},
     "yangpyeong-ice-smelt-trout-festival-202627": {"name":"2026~2027 양평빙송어축제","location":"수미마을 봉상2리 일원","album":"1762432","archive":true},
     "yeosu-park-donghwa-dosungyeongga-2026": {"name":"지역작가 초대전 박동화 〈도성영가〉","location":"GS칼텍스 예울마루 7층 전시실","album":"2650054","venueOnly":true},
-    "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true}
+    "yuseong-hot-spring-light-street-202627": {"name":"2026 유성온천 빛의 거리","location":"대학로 및 유성온천공원 일원","album":"2915307","archive":true},
+    "seoul-hangang-light-canvas-winter-stage-2026": {"name":"빛의 캔버스·윈터 스테이지(뚝섬)","location":"뚝섬한강공원 청담대교 하부","album":"1030763","venueOnly":true},
+    "jecheon-red-fishcake-festival-3-202627": {"name":"제3회 제천빨간오뎅축제","location":"제천예술의전당 부설주차장","album":"3543603","venueOnly":true}
   },
   "albums": {
     "125994": [{"file":"23/3486423_image2_1.jpg","title":"엑스포과학공원 물빛광장 분수 (장소 참고 사진)","type":3,"preview":true},{"file":"24/3486424_image2_1.jpg","title":"엑스포과학공원 한빛탑과 분수 야경 (장소 참고 사진)","type":3,"preview":true}],
