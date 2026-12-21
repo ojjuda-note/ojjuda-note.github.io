@@ -10,7 +10,7 @@ export function clothDeceleration(v){
 }
 export function shotSpeed(power){
   const p=Math.min(1,Math.max(0,power));
-  return p<.2?5+(77.6-5)*Math.pow(p/.2,1.7):26+258*p;
+  return 4+80*p+140*p*p;
 }
 export function rack(rule=8) {
   const order=rule===9?[1,4,2,7,9,5,6,3,8]:[1,10,3,12,8,6,4,15,2,13,9,5,11,14,7];

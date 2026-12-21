@@ -79,7 +79,7 @@ test('shot camera is close to the cue, aligned for all directions',()=>{
 
 import {missionRack,missionCleared,missionStages} from '../games/billiards/mission.mjs';
 test('five one-shot missions are physically achievable, including a bank',()=>{
- const solutions=[[Math.PI/2,.25],[.341566808,.25],[.8221411513490535,.3],[.138234466,.25],[-2.13981956,.35]];
+ const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13981956,.65]];
  assert.equal(missionStages.length,solutions.length);
  for(const [i,[a,p]] of solutions.entries()){
   const s=missionRack(i),shot=shoot(s,a,p);
@@ -96,7 +96,7 @@ test('slow rolling uses constant realistic resistance and weak shots are control
  assert.equal(clothDeceleration(2),4.6);
  assert.equal(clothDeceleration(12),4.6);
  assert(Math.abs(clothDeceleration(40)-40.6)<.01);
- assert(shotSpeed(.05)<20&&Math.abs(shotSpeed(.2)-77.6)<1e-9&&shotSpeed(1)===284);
+ assert(shotSpeed(.05)<10&&shotSpeed(1)===224);
  const s={rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,balls:[{n:0,x:0,z:10},{n:1,x:20,z:-40}]};
  const gentle=shoot(s,0,.05).frames;
  const vs=gentle.slice(1).map((b,i)=>(gentle[i][1]-b[1])*60);
@@ -107,4 +107,14 @@ test('slow rolling uses constant realistic resistance and weak shots are control
  const full=shoot(rack(9),0,1);
  assert(full.frames.length<24*60+3);
  assert(full.frames.slice(-2).every((frame,i,a)=>!i||frame.every((x,j)=>Math.abs(x-a[0][j])<.02)));
+});
+
+test('local shots: short touch, half-table, one length and full break',()=>{
+ const s={...rack(9),shots:1,balls:[{n:0,x:0,z:30},{n:1,x:20,z:-40}]};
+ for(const [power,min,max] of [[.05,5,10],[.1,15,23],[.2,42,52],[.5,100,115],[1,310,345]]){
+  const {frames}=shoot(s,0,power);
+  const distance=frames.slice(1).reduce((d,f,i)=>d+Math.abs(f[1]-frames[i][1]),0);
+  assert(distance>min&&distance<max,power+' travelled '+distance);
+ }
+ for(const rule of [8,9])assert(shoot(rack(rule),0,1).events.some(e=>e.type==='hit'));
 });

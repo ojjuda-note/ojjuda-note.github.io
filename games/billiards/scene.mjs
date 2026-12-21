@@ -1,6 +1,6 @@
-import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d8';
+import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d9';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d8';
+import {R,holes,ray} from './physics.mjs?v=3d9';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);

@@ -8,7 +8,7 @@ function engine(seed = 101, clock = Date) {
   const math = Object.create(Math);
   math.random = () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return seed / 4294967296; };
   return Function('Math', 'Date', html.slice(start, end) + `;return {
-    init:nn, shot:Ys, plan:blPlanAiShot, simulate:ta, judge:ea, canPlace:Qa,
+    speed:blLocalSpeed, init:nn, shot:Ys, plan:blPlanAiShot, simulate:ta, judge:ea, canPlace:Qa,
     track:blUpdateAiRun, setPlanner:fn=>{blPlanAiShot=fn}
   };`)(math, clock);
 }
@@ -82,4 +82,18 @@ console.log('PASS: billiards AI errors, difficulty, consecutive scoring, placeme
   assert(newRoll.frames.at(-1)[1]<legacy.frames.at(-1)[1],'local cue ball travels farther');
   assert(legacy.balls[0].vx===0&&legacy.balls[0].vy===0);
   console.log('local cloth resistance and legacy online replay OK');
+}
+
+{
+ const {speed,simulate,init}=engine();
+ const s=init('pool8');s.balls=s.balls.slice(0,2);
+ Object.assign(s.balls[0],{x:250,y:800});Object.assign(s.balls[1],{x:450,y:150});
+ for(const p of [.05,.1,.2,.5,1]){
+  const speedInClub=require('../games/billiards/physics.mjs').shotSpeed(p);
+  assert(Math.abs(speed(p)-10*speedInClub)<1e-6);
+  const {frames}=simulate(s,{dx:0,dy:-1,v:Math.round(speed(p)),top:0,side:0},true);
+  const d=frames.slice(1).reduce((sum,f,i)=>sum+Math.abs(f[1]-frames[i][1]),0);
+  console.log('pool8',p,d/1000);
+  if(p===.2)assert(d>350&&d<600);
+ }
 }
