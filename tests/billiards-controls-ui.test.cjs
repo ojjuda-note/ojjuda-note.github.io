@@ -13,7 +13,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
-  const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))});page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))console.log(m.text().slice(0,150))});page.on('pageerror',e=>errors.push(e.message));
   await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.billiardTest);
 
   for(const kind of ['pool8','carom4','carom3']){
@@ -35,8 +35,9 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.setViewportSize({width:844,height:390});
   await page.locator('#cam').click();
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'nine.jpg'});
-  await page.keyboard.press('Tab');await page.locator('#cam').evaluate(el=>el.blur());
-  await page.keyboard.press('Space');await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
+  const r=await page.locator('#power').boundingBox();
+  await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();
+  console.log(await page.locator('#msg').textContent(),errors);await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
   await page.locator('#menu').click();await page.locator('#replay').click();
   await page.getByText('슬로 모션').waitFor({timeout:3000});assert.deepEqual(errors,[]);console.log('9-ball OK');
  }finally{await browser.close()}

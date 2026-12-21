@@ -14,11 +14,11 @@ function night(g,w,h){
  for(let i=0;i<210;i++){g.fillStyle='rgba(246,232,205,'+rnd()+')';g.fillRect(rnd()*w,rnd()*h*.12,1.7,1.7)}
  const y=h*.174,x=w*.205;
  g.fillStyle='#fff5ce';g.shadowColor='#ffd89c';g.shadowBlur=24;g.beginPath();g.arc(w*.8,h*.096,14,0,tau);g.fill();g.shadowBlur=0;
- g.fillStyle='#151831';g.beginPath();g.moveTo(0,y);for(let i=0;i<=w;i+=8)g.lineTo(i,y-22-55*Math.exp(-(((x-i)/92)**2))-rnd()*7);g.lineTo(w,y);g.fill();
- g.fillRect(x-3,y-107,6,50);g.fillRect(x-10,y-113,20,14);g.fillRect(x-1,y-152,2,45);
- g.fillStyle='#ffd177';g.fillRect(x-10,y-110,20,4);g.fillStyle='#ff554e';g.fillRect(x-2,y-153,4,5);
+ g.fillStyle='#151831';g.beginPath();g.moveTo(0,y);for(let i=0;i<=w;i+=8)g.lineTo(i,y-29-62*Math.exp(-(((x-i)/92)**2))-rnd()*7);g.lineTo(w,y);g.fill();
+ g.fillRect(x-3,y-134,6,60);g.fillRect(x-10,y-141,20,14);g.fillRect(x-1,y-171,2,45);
+ g.fillStyle='#ffd177';g.fillRect(x-10,y-138,20,4);g.fillStyle='#ff554e';g.fillRect(x-2,y-172,4,5);
  for(let j=0;j<2;j++)for(let i=0;i<w;){
-  const bw=10+rnd()*28,bh=9+rnd()*h*(j?.035:.058);
+  const bw=10+rnd()*28,bh=9+rnd()*h*(Math.abs(x-i)<62?.024:j?.035:.058);
   g.fillStyle=j?'#0b1024':'#242645';g.fillRect(i,y-bh,bw,bh+1);
   for(let a=i+3;a<i+bw-3;a+=5)for(let b=y-bh+4;b<y;b+=6)if(rnd()>.58){
    g.fillStyle=rnd()>.4?'#ffc37a':'#8aa6dc';g.fillRect(a,b,2.5,2);
@@ -64,7 +64,7 @@ export function build(canvas,carom){
  }
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
- scene.background=texture(1024,1792,night);
+ const city=texture(1024,1792,night);scene.background=city;
  scene.add(new T.HemisphereLight(0xfffaff,0x7c7788,1.54));
  for(const [x,y,z,c,p] of [[-36,89,36,0xfff2d9,1.7],[56,47,-65,0xaacfff,1.1]]){
   const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
@@ -83,6 +83,8 @@ export function build(canvas,carom){
   for(const t of [-1,1]){
    box(s*25.8,.72,t*25,1.65,1.48,carom?50:44.8,rubber);
    box(s*28.3,1.66,t*53.25,3.6,.18,3.6,brass);
+   cylinder(s*28.3,1.77,t*53.25,.41,.05,black);
+   cylinder(s*28.3,1.82,t*53.25,.27,.06,brass);
   }
   for(let j=-3;j<=3;j++)if(j||carom)cylinder(s*28.15,1.66,j*12.5,.27,.08,ivory);
   for(let j=-1;j<=1;j++)cylinder(j*12.5,1.66,s*53.25,.27,.08,ivory)
@@ -98,7 +100,7 @@ export function build(canvas,carom){
   const m=mesh(sphere,mat(0xffffff,{map:texture(512,256,g=>enamel(g,n,carom)),specular:0xeeeeff,shininess:68}));
   m.rotation.x=-.94;
   const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
-  return {m,sh}
+  return {m,sh,n}
  }
  const stick=new T.Group();scene.add(stick);
  for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,mat(0xeaba77)],[29,30,.5,.52,brass],[30,55,.52,.64,black]]){
@@ -113,9 +115,13 @@ export function build(canvas,carom){
  let landscape,zoom=1,view=0,tilt=0,goal=0,dirty=true;
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
-  landscape=w>h;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
+  landscape=w>h;
+  const ratio=w/h*1.75;
+  city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
+  city.offset.set((1-city.repeat.x)/2,1-city.repeat.y);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
-  const side=h<=540,fw=side?(w-208)/w:.96,fh=side?.94:(h-190)/h;
+  const side=h<=540&&w>h,fw=side?(w-208)/w:.96,fh=side?.94:(h-190)/h;
   const a=tilt||goal,dir=new V(landscape?Math.cos(a):0,Math.sin(a),landscape?0:Math.cos(a));
   function set(d){camera.position.copy(dir).multiplyScalar(d);camera.lookAt(0,0,0);camera.updateMatrixWorld()}
   let lo=45,hi=600,mid=0;
@@ -139,6 +145,9 @@ export function build(canvas,carom){
    if(Math.abs(goal-tilt)>.001){tilt+=(goal-tilt)*.18;fit()}
    if(!changed&&!dirty)return;dirty=false;
    s.balls.forEach(({x,z,out,n},i)=>{
+    if(models[i]&&models[i].n!==n){
+     const {m,sh}=models[i];scene.remove(m,sh);m.material.map.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
+    }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;
     if(out)return;

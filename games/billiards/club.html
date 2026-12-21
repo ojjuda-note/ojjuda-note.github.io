@@ -25,7 +25,7 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 dialog{border:1px solid #38425c;border-radius:24px;padding:22px;background:#0e1729;color:white;width:min(92%,360px);touch-action:pan-y;max-height:94dvh}
 dialog::backdrop{background:#030815aa}dialog *{touch-action:pan-y}#disc,#disc *{touch-action:none}
 h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog button,select{margin:4px 0;flex:1}select{width:100%}.gold{background:#ffd153;color:#141921} [hidden]{display:none!important}
-@media(max-height:540px){header{left:8px;top:6px;transform:none;flex-direction:column;width:94px;padding:0}#score{flex-direction:column;width:100%;padding:10px 0;gap:8px}#score span{max-width:100%}footer{right:8px;left:auto;width:92px;transform:none;padding:0}#controls{flex-wrap:wrap;gap:4px}#controls button{min-width:42px;padding:0 6px}#power{flex-basis:100%;font-size:13px;height:72px}#msg{white-space:normal;font-size:12px;text-align:center;padding:6px}}
+@media(max-height:540px) and (orientation:landscape){header{left:8px;top:6px;transform:none;flex-direction:column;width:94px;padding:0}#score{flex-direction:column;width:100%;padding:10px 0;gap:8px}#score span{max-width:100%}footer{right:8px;left:auto;width:92px;transform:none;padding:0}#controls{flex-wrap:wrap;gap:4px}#controls button{min-width:42px;padding:0 6px}#power{flex-basis:100%;font-size:13px;height:72px}#msg{white-space:normal;font-size:12px;text-align:center;padding:6px}}
 </style>
 <canvas id="view" aria-label="3D 당구대"></canvas>
 <header><button id="leave" aria-label="나가기" style="font-size:23px">‹</button><div id="score"><span id="left"></span><b id="rule">서울</b><span id="right"></span></div><button id="menu" aria-label="경기 메뉴">•••</button></header>
@@ -39,6 +39,6 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <dialog id="english"><b>당점</b><p>위로 밀기 · 아래로 끌기 · 좌우 회전</p><div id="disc"><i></i></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
-document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/agit/')
+document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
 import('./club.mjs?v=3d1').catch(e=>{console.error(e);failed()})
 </script></html>
