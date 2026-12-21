@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261221-pool3d8'
+ const revision='20261221-dawn02'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -38,18 +38,18 @@
   yut:'1.28.0',
   tour:'1.12.0',
   ttang:'1.14.0',
-  photo_ttang:'1.15.0',
-  mole:'1.19.0',
-  ant:'1.6.0',
+  photo_ttang:'2.0.0',
+  mole:'2.0.0',
+  ant:'2.0.0',
   runner:'3.13.0',
-  stacker:'2.3.0',
+  stacker:'3.0.0',
   breakout:'1.16.0',
   spot:'1.21.0',
   screw:'2.32.0',
   janggi:'1.25.0',
   chess:'1.13.0',
   billiards:'2.4.1',
-  matgo:'1.16.0'
+  matgo:'2.0.0'
  });
  const moleRanking='/games/mole/ranking.js?v=20261117-arcade-score-repair1';
  const controls=['/shared/games/game-controls.css?v=20261109-unified-multiplayer-ui2','/shared/games/game-controls.js?v=20261106-source-folders1'];
