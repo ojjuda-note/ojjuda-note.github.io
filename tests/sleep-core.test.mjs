@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {fade,Session,tonight,canProbe,playable} from '../sleep/core.mjs'
+import {fade,Session,tonight,canProbe,playable,START_BRIGHTNESS} from '../sleep/core.mjs'
 const data=readFileSync(new URL('../sleep/catalog.json',import.meta.url),'utf8')
 const items=JSON.parse(data)
 
@@ -80,6 +80,13 @@ test('local calendar day selects a stable trio',()=>{
 
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+test('starts clearly visible and shares the start brightness with Android',()=>{
+  assert.ok(START_BRIGHTNESS>=0.85 && START_BRIGHTNESS<=1)
+  const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
+  assert.match(web,/s\.video\.style\.opacity\s*=\s*START_BRIGHTNESS\s*\*\s*s\.level/)
+  const android=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/LauncherActivity.java',import.meta.url),'utf8')
+  assert.match(android,/float brightness=Fade\.START_BRIGHTNESS\*level;/)
+})
 test('Android sparse build contains current contract and catalogue',()=>{
   execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])
 })

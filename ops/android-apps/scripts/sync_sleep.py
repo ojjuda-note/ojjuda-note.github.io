@@ -7,11 +7,13 @@ project = Path(__file__).resolve().parents[1]
 web = project.parents[1] / 'sleep'
 source = (web / 'core.mjs').read_text()
 body = re.search(r'export function fade\(t\) (\{.*?\n\})', source, re.S)[1]
+brightness = re.search(r'export const START_BRIGHTNESS = ([0-9.]+)', source)[1]
 generated = """// Generated from sleep/core.mjs by scripts/sync_sleep.py
 package kr.ojjuda.sleep;
 
 public final class Fade {
     private Fade() {}
+    public static final float START_BRIGHTNESS = """ + brightness + """f;
     public static double fade(double t) """ + body.replace('\n', '\n    ') + '\n}\n'
 for name, content in {
     'core/src/main/java/kr/ojjuda/sleep/Fade.java': generated,

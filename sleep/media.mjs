@@ -1,4 +1,4 @@
-import {canProbe,playable} from './core.mjs?v=4'
+import {canProbe,playable} from './core.mjs?v=5'
 
 const cacheName = 'sleep-recordings-3'
 async function cache() {
@@ -12,7 +12,7 @@ async function resolve(url) {
 
 function hasFiles(pair) {
   return new Promise(resolve => {
-    const worker = new Worker('./probe.js?v=4')
+    const worker = new Worker('./probe.js?v=5')
     const timeout = setTimeout(()=>finish(false),9000)
     function finish(ok) {
       clearTimeout(timeout)

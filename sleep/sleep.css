@@ -13,7 +13,7 @@ button:focus-visible { outline:2px solid #df9b58; outline-offset:-2px }
 nav { gap:24px; overflow:auto; margin:24px 0 12px; scrollbar-width:thin; scrollbar-color:#63381b black }
 nav button { white-space:nowrap; color:#b38563; padding:12px 0; font-size:15px }
 nav button[aria-pressed=true] { color:#ffbc77; box-shadow:inset 0 -1px #db873f }
-#picks button,#list>* { width:100%; text-align:left; padding:24px 4px; border-bottom:1px solid #26160d; word-break:keep-all }
+#picks button,#list>* { width:100%; text-align:left; padding:24px 4px; border-bottom:1px solid #5c351c; word-break:keep-all }
 #picks button { background:#180d06; padding:24px 18px; margin-bottom:8px; font-size:18px }
 #list article { color:#bc9677 }
 #list button:hover,#picks button:hover { background:#27160c }

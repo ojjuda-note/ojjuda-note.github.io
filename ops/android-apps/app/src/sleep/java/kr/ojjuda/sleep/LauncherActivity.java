@@ -235,7 +235,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
     void dim(float level) {
         if (stage==null) return;
         WindowManager.LayoutParams params=getWindow().getAttributes();
-        float brightness=.16f*level;
+        float brightness=Fade.START_BRIGHTNESS*level;
         if (brightness!=params.screenBrightness) {
             params.screenBrightness=brightness;
             getWindow().setAttributes(params);

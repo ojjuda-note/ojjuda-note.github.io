@@ -1,4 +1,7 @@
-// This numeric function is also exported to :core by sync_sleep.py.
+// Peak video brightness during the constant first hour.
+// This value and fade() are also exported to :core by sync_sleep.py.
+export const START_BRIGHTNESS = 0.85
+
 export function fade(t) {
   if (t <= 3600) return 1.0;
   if (t >= 5400) return 0.0;
