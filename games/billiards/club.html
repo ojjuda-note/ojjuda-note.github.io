@@ -47,7 +47,7 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <footer><div id="statusRow"><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
 <button id="power" disabled><i></i><span>당겨서 샷</span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
-<button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">큐 뒤</button><button id="doneView" class="gold">완료</button>
+<button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
 </div></footer>
 <dialog id="panel"><b>OJJUDA　/　SEOUL</b><h2 id="title">3D 당구</h2><p id="guide"></p>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
@@ -57,6 +57,6 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
-import('./club.mjs?v=3d6').catch(e=>{console.error(e);failed()})
+import('./club.mjs?v=3d7').catch(e=>{console.error(e);failed()})
 </script></html>
 

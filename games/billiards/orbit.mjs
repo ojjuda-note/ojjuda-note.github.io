@@ -35,3 +35,12 @@ export function behindCue(angle,ball,pitch,aspect,fw,fh){
  }
  return yaw
 }
+
+
+// Eye position is about 13 cm above the cloth and 38 cm behind the cue ball
+// at the scale of a 57 mm pool ball. Look down the shaft, not at the table centre.
+export function cueEye(ball,a){
+ const dx=Math.sin(a),dz=-Math.cos(a);
+ return {x:ball.x-dx*14.8,y:5.15,z:ball.z-dz*14.8,
+         tx:ball.x+dx*32,ty:1.12,tz:ball.z+dz*32};
+}
