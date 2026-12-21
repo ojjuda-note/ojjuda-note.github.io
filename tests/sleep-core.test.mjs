@@ -53,6 +53,37 @@ test('no buttons until both hosted files have passed verification',()=>{
   for(const media of [null,{}, {video:item.media.video},{audio:item.media.audio}])
     assert.equal(playable({...item,media},true,true),false)
 })
+test('published 4K entries retire older 1080p copies with ?v=4k only',()=>{
+  const original=['window-rain','moonlit-sea','campfire']
+  const pending=items.filter(i=>i.status==='pending')
+  for(const id of original){
+    const item=pending.find(i=>i.id===id)
+    assert.ok(item,id)
+    assert.equal(item.media.video,'https://ojjuda.kr/sleep/media/'+id+'/video.mp4?v=4k')
+    assert.equal(item.media.audio,'https://ojjuda.kr/sleep/media/'+id+'/audio.m4a')
+  }
+  for(const item of pending.filter(i=>!original.includes(i.id))){
+    assert.equal(item.media.video,'https://ojjuda.kr/sleep/media/'+item.id+'/video.mp4')
+    assert.equal(item.media.audio,'https://ojjuda.kr/sleep/media/'+item.id+'/audio.m4a')
+  }
+  for(const item of items.filter(i=>i.status!=='pending')) assert.ok(!item.media.video.includes('?'))
+})
+test('portrait screens keep the whole sharp 16:9 frame with OLED edge fades',()=>{
+  const css=readFileSync(new URL('../sleep/sleep.css',import.meta.url),'utf8')
+  assert.match(css,/\.sleep-ui #night video \{[^}]*object-fit:cover/)
+  const at=css.indexOf('@media (max-aspect-ratio:4/5)')
+  assert.ok(at>0)
+  const portrait=css.slice(at,css.indexOf('\n}',at))
+  assert.match(portrait,/object-fit:contain/)
+  assert.doesNotMatch(portrait,/object-fit:cover/)
+  assert.match(portrait,/aspect-ratio:16\/9/)
+  assert.match(portrait,/mask-image:linear-gradient\(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%\)/)
+  assert.match(portrait,/-webkit-mask-image:linear-gradient/)
+  const android=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/LauncherActivity.java',import.meta.url),'utf8')
+  assert.match(android,/stage\.getWidth\(\)\*5<=stage\.getHeight\(\)\*4/)
+  assert.match(android,/AspectRatioFrameLayout\.RESIZE_MODE_FIT/)
+  assert.match(android,/GradientDrawable\.Orientation\.TOP_BOTTOM/)
+})
 test('only exact HTTPS media paths are eligible',()=>{
   const item=items[0]
   for (const field of ['video','audio']){
@@ -122,12 +153,19 @@ test('natural color for 30 minutes, gentle warm grade over the next 30, then the
 test('bumped cache versions clear older shell and recording caches',()=>{
   for(const name of ['index.html','standalone.mjs','app.mjs','media.mjs','manifest.webmanifest']){
     const versions=readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8').match(/\?v=\d+/g)
-    assert.deepEqual([...new Set(versions)],['?v=9'])
+    assert.deepEqual([...new Set(versions)],['?v=10'])
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
-  assert.match(offline,/sleep-shell-9/)
-  assert.match(offline,/sleep-recordings-6/)
-  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-6/)
+  assert.match(offline,/sleep-shell-10/)
+  assert.match(offline,/sleep-recordings-7/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-7/)
+  // The shared star shell must ask for the same sleep files.
+  for(const file of ['sleep.html','index.html']){
+    const page=readFileSync(new URL('../star/'+file,import.meta.url),'utf8')
+    assert.match(page,/sleep\.css\?v=10/)
+    assert.doesNotMatch(page,/sleep\.css\?v=9/)
+  }
+  assert.match(readFileSync(new URL('../star/navigation.js',import.meta.url),'utf8'),/sleep\/app\.mjs\?v=10/)
 })
 test('Android sparse build contains current contract and catalogue',()=>{
   execFileSync('python3',[fileURLToPath(new URL('../ops/android-apps/scripts/sync_sleep.py',import.meta.url)),'--check'])

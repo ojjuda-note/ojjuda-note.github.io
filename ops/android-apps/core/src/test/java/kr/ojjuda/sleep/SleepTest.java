@@ -72,6 +72,11 @@ public class SleepTest {
             media.put("video",url);
             assertFalse(Theme.parse("["+item+"]").get(0).playable(true,true));
         }
+        media.put("video",base+"video.mp4?v=4k");
+        Theme fourK=Theme.parse("["+item+"]").get(0);
+        assertTrue(fourK.playable(true,true));
+        media.put("video",base+"video.mp4?v=2k");
+        assertFalse(Theme.parse("["+item+"]").get(0).playable(true,true));
         media.put("video",base+"video.mp4");
         item.put("status","planned");
         assertFalse(Theme.parse("["+item+"]").get(0).canProbe());

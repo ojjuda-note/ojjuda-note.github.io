@@ -7,6 +7,8 @@ import android.os.*;
 import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
+import androidx.media3.common.Player;
+import androidx.media3.common.VideoSize;
 import androidx.media3.ui.*;
 import java.io.*;
 import java.time.LocalDate;
@@ -28,6 +30,9 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
     private TextView heading;
     private String category;
     private boolean failed;
+    private int videoWidth=3840, videoHeight=2160;
+    private View fadeTop, fadeBottom;
+    private boolean portraitFit;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable unlock = () -> {
         hint.setVisibility(View.VISIBLE);
@@ -279,7 +284,31 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
             player.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
             player.setPlayer(service.video);
             stage.addView(player);
+            service.video.addListener(new Player.Listener() {
+                @Override public void onVideoSizeChanged(VideoSize size) {
+                    if (size.width>0 && size.height>0) {
+                        videoWidth=size.width;
+                        videoHeight=size.height;
+                        layoutPortrait();
+                    }
+                }
+            });
         }
+        // Portrait screens show the whole 16:9 frame instead of a ~3.5x zoom crop; these
+        // two gradients melt the picture's top and bottom edges into the black stage.
+        fadeTop=new View(this);
+        fadeTop.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xff000000,0x00000000}));
+        fadeTop.setClickable(false);
+        fadeTop.setFocusable(false);
+        stage.addView(fadeTop,new FrameLayout.LayoutParams(-1,0,Gravity.TOP));
+        fadeBottom=new View(this);
+        fadeBottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x00000000,0xff000000}));
+        fadeBottom.setClickable(false);
+        fadeBottom.setFocusable(false);
+        stage.addView(fadeBottom,new FrameLayout.LayoutParams(-1,0,Gravity.TOP));
+        stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->layoutPortrait());
         warm=new View(this);
         warm.setBackgroundColor(0xffffaa5f);
         warm.setAlpha(0f);
@@ -297,6 +326,34 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive(true);
         dim(service.level(),service.elapsed());
+    }
+
+    void layoutPortrait() {
+        if (stage==null) return;
+        boolean portrait=stage.getHeight()>0 && stage.getWidth()*5<=stage.getHeight()*4;
+        if (player!=null && portrait!=portraitFit) {
+            portraitFit=portrait;
+            player.setResizeMode(portrait ? AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    : AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+        }
+        if (fadeTop==null || fadeBottom==null) return;
+        if (!portrait) {
+            fadeTop.setVisibility(View.GONE);
+            fadeBottom.setVisibility(View.GONE);
+            return;
+        }
+        float aspect=videoHeight>0 ? (float)videoWidth/videoHeight : 16f/9f;
+        int band=Math.round(stage.getWidth()/aspect);
+        int top=Math.max(0,(stage.getHeight()-band)/2);
+        int fade=Math.round(band*.2f);
+        FrameLayout.LayoutParams upper=(FrameLayout.LayoutParams)fadeTop.getLayoutParams();
+        upper.height=fade;
+        upper.topMargin=top;
+        FrameLayout.LayoutParams lower=(FrameLayout.LayoutParams)fadeBottom.getLayoutParams();
+        lower.height=fade;
+        lower.topMargin=top+band-fade;
+        fadeTop.setVisibility(View.VISIBLE);
+        fadeBottom.setVisibility(View.VISIBLE);
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
@@ -343,6 +400,8 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (player!=null) player.setPlayer(null);
         player=null;
+        fadeTop=fadeBottom=null;
+        portraitFit=false;
         stage=null;
         if (automatic) { finishAndRemoveTask(); return; }
         WindowManager.LayoutParams params=getWindow().getAttributes();
