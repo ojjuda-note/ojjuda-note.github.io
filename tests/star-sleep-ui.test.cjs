@@ -78,6 +78,12 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
     sessionStorage.setItem('ojjuda:tester-popup:session-closed','1');
     localStorage.setItem('ojjuda.sky.show-satellites','false');
     window.guitarStarts = 0;
+    window.fullscreenTargets = [];
+    const requestFullscreen = Element.prototype.requestFullscreen;
+    Element.prototype.requestFullscreen = function() {
+      window.fullscreenTargets.push(this.id || this.tagName);
+      return requestFullscreen.apply(this,arguments);
+    };
     const ramp = AudioParam.prototype.linearRampToValueAtTime;
     const set = AudioParam.prototype.setValueAtTime;
     AudioParam.prototype.setValueAtTime = function(value,time) {
@@ -128,7 +134,23 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
   if (star) await checkSilence(page);
   await page.waitForFunction(()=>Number(document.querySelector('#night video').style.opacity)===.95);
   assert.ok(Math.abs(await page.evaluate(()=>window.fadeDuration)-1.8)<.001);
-  assert.equal(await page.evaluate(()=>document.fullscreenElement?.id),'night');
+  // Playback fills the screen with the fixed #night overlay and never asks for browser
+  // fullscreen, which makes Android Chrome and the TWA show the system exit toast.
+  assert.equal(await page.evaluate(()=>document.fullscreenElement),null);
+  assert.equal(await page.evaluate(()=>window.fullscreenTargets.includes('night')),false);
+  const stage = await page.evaluate(()=>{
+    const night=document.querySelector('#night');
+    const r=night.getBoundingClientRect();
+    const v=night.querySelector('video').getBoundingClientRect();
+    return {position:getComputedStyle(night).position,x:r.x,y:r.y,width:r.width,height:r.height,
+      viewportWidth:innerWidth,viewportHeight:innerHeight,videoWidth:v.width,videoHeight:v.height};
+  });
+  assert.equal(stage.position,'fixed');
+  assert.equal(stage.x,0);
+  assert.equal(stage.y,0);
+  assert.equal(stage.width,stage.viewportWidth);
+  assert.equal(stage.height,stage.viewportHeight);
+  assert.ok(stage.videoWidth>0 && stage.videoHeight>0);
   await page.mouse.move(100,200);
   const held = Date.now();
   await page.mouse.down();
@@ -146,14 +168,11 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
       await page.goBack();
     } else await page.click('#sleep-screen a[href="./"]');
     await guitar.waitFor();
-    // A fullscreen request still settling from the second play() can resolve after the
-    // route cleanup and exit a moment later, so wait for the settled state.
     await page.waitForFunction(()=>recording.paused && !recording.hasAttribute('src') &&
-      !document.querySelector('#sleep-screen video[src]') && !document.fullscreenElement);
-    await page.waitForTimeout(300);
-    await page.waitForFunction(()=>!document.fullscreenElement);
+      !document.querySelector('#sleep-screen video[src]'));
     assert.equal(await page.evaluate(()=>recording.paused && !recording.hasAttribute('src') &&
-      !document.querySelector('#sleep-screen video[src]') && !document.fullscreenElement),true);
+      !document.querySelector('#sleep-screen video[src]') && !document.querySelector('#night video')),true);
+    assert.equal(await page.evaluate(()=>window.fullscreenTargets.includes('night')),false);
     await guitar.click();
     await page.waitForFunction(()=>!document.querySelector('body > audio').paused);
     assert.equal(await page.evaluate(()=>document.querySelector('body > audio').muted),false);
@@ -176,5 +195,6 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
     await page.getByText('화면을 꺼 주세요').waitFor();
     assert.equal(await page.evaluate(()=>recording.paused && !document.querySelector('#night video')),true);
   }
+  assert.equal(await page.evaluate(()=>window.fullscreenTargets.includes('night')),false);
   assert.deepEqual(errors,[]);
 });

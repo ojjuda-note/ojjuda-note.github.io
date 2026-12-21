@@ -153,30 +153,33 @@ test('natural color for 30 minutes, gentle warm grade over the next 30, then the
 test('bumped cache versions clear older shell and recording caches',()=>{
   for(const name of ['index.html','standalone.mjs','app.mjs','media.mjs','manifest.webmanifest']){
     const versions=readFileSync(new URL('../sleep/'+name,import.meta.url),'utf8').match(/\?v=\d+/g)
-    assert.deepEqual([...new Set(versions)],['?v=11'])
+    assert.deepEqual([...new Set(versions)],['?v=12'])
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
-  assert.match(offline,/sleep-shell-11/)
-  assert.match(offline,/sleep-recordings-11/)
-  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-11/)
+  assert.match(offline,/sleep-shell-12/)
+  assert.match(offline,/sleep-recordings-12/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-12/)
   // The shared star shell must ask for the same sleep files.
   for(const file of ['sleep.html','index.html']){
     const page=readFileSync(new URL('../star/'+file,import.meta.url),'utf8')
-    assert.match(page,/sleep\.css\?v=11/)
-    assert.doesNotMatch(page,/sleep\.css\?v=10/)
+    assert.match(page,/sleep\.css\?v=12/)
+    assert.doesNotMatch(page,/sleep\.css\?v=11/)
   }
-  assert.match(readFileSync(new URL('../star/navigation.js',import.meta.url),'utf8'),/sleep\/app\.mjs\?v=11/)
+  assert.match(readFileSync(new URL('../star/navigation.js',import.meta.url),'utf8'),/sleep\/app\.mjs\?v=12/)
 })
-test('playback tries landscape in fullscreen and releases the orientation on exit',()=>{
+test('playback fills the screen without the Fullscreen API and releases orientation on exit',()=>{
   const web=readFileSync(new URL('../sleep/app.mjs',import.meta.url),'utf8')
-  assert.match(web,/screen\.orientation\?\.lock\?\.\('landscape'\)/)
+  // Android Chrome and the TWA raise the immersive confirmation toast on requestFullscreen,
+  // so the fixed #night overlay alone must cover the viewport.
+  assert.doesNotMatch(web,/requestFullscreen|exitFullscreen|fullscreenElement|fullscreenchange/)
+  const css=readFileSync(new URL('../sleep/sleep.css',import.meta.url),'utf8')
+  assert.match(css,/\.sleep-ui #night \{[^}]*position:fixed; inset:0/)
+  assert.match(web,/screen\.orientation\?\.lock\?\.\('landscape'\)\?\.catch\?\.\(\(\)=>\{\}\)/)
   assert.match(web,/screen\.orientation\?\.unlock\?\.\(\)/)
   const play=web.slice(web.indexOf('async function play(item)'),web.indexOf('night.oncontextmenu'))
-  assert.match(play,/requestFullscreen\?\.\(\{navigationUI:'hide'\}\)/)
   assert.match(play,/lockLandscape\(\)/)
   const stop=web.slice(web.indexOf('function stop(s, reason)'),web.indexOf('function tick(s)'))
   assert.match(stop,/unlockOrientation\(\)/)
-  assert.match(web,/addEventListener\('fullscreenchange'/)
   const android=readFileSync(new URL('../ops/android-apps/app/src/sleep/java/kr/ojjuda/sleep/LauncherActivity.java',import.meta.url),'utf8')
   assert.match(android,/import android\.content\.pm\.ActivityInfo;/)
   const showStage=android.slice(android.indexOf('private void showStage()'),android.indexOf('void layoutPortrait()'))
