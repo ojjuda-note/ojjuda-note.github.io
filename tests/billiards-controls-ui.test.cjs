@@ -50,7 +50,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await page.locator('#zoom').click();
    await page.waitForFunction(f=>document.querySelector('#zoom').textContent==='확대 '+f+'×',factor);
    const closeup=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}));
-   assert(closeup.width>original.width&&closeup.height>original.height);
+   assert(closeup.width===1080&&closeup.height===1908,JSON.stringify(closeup));assert(closeup.width>original.width&&closeup.height>original.height);
    assert(closeup.width*closeup.height<=3500000);
    if(process.env.CLUB_SCREEN)await page.screenshot({path:'zoom24-after-'+factor+'.png'});
   }

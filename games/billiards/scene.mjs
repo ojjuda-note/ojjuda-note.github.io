@@ -43,9 +43,9 @@ function felt(g,w,h,carom){
  g.putImageData(a,0,0);
  // Fine woven threads with modest contrast, including on a close-up.
  for(let y=0;y<h;y+=3){
-  g.fillStyle=y%6?'#00121908':'#e5ffff08';g.fillRect(0,y,w,1)
+  g.fillStyle=y%6?'#00121904':'#e5ffff04';g.fillRect(0,y,w,1)
  }
- for(let x=0;x<w;x+=3){g.fillStyle='#001f2609';g.fillRect(x,0,1,h)}
+ for(let x=0;x<w;x+=3){g.fillStyle='#001f2604';g.fillRect(x,0,1,h)}
  // Cushion contact and a warm pool of light over the playing surface.
  for(let i=0;i<4;i++){
   g.save();g.translate(w/2,h/2);g.rotate(i*Math.PI/2);
@@ -154,18 +154,18 @@ export function build(canvas,carom){
  })});
  const models=[],sphere=new T.SphereGeometry(R,56,36);
  function ball(n){
-  const finish=mat(0xffffff,{map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),specular:0x777780,shininess:85});
+  const finish=mat(0xffffff,{map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),specular:0x45454c,shininess:100});
   finish.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
     vec3 reflected=reflect(-eye,normal);
     float rim=pow(1.0-max(0.,dot(eye,normal)),3.);
-    float railLight=1.-smoothstep(.05,.16,abs(reflected.y-.54));
+    float railLight=1.-smoothstep(.035,.12,abs(reflected.y-.54));
     float panels=1.-smoothstep(.36,.54,abs(reflected.x+.16));
     float sky=smoothstep(.04,.48,reflected.y);
     outgoingLight*=.72+.29*sky;
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
-    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z);
+    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z)*.18;
     #include <opaque_fragment>
    `);
   };
@@ -185,7 +185,7 @@ export function build(canvas,carom){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
- let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0;
+ let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const orient=()=>landscape?Math.PI/2:0;
  function position(){
@@ -196,6 +196,7 @@ export function build(canvas,carom){
   project()
  }
  function preset(mode,a,cue){
+  zoomTween=null;
   const behind=mode==='cue';
   custom=mode!=='home';
   heading=nearest(yaw,behind?behindCue(a,cue,.39,camera.aspect,fw,fh):mode==='over'?yaw:orient());
@@ -203,19 +204,25 @@ export function build(canvas,carom){
   zoom=1;panX=panY=0;project()
  }
  function orbit(dx,dy){
+  zoomTween=null;
   custom=true;
   heading=yaw-dx*Math.PI*2/Math.max(280,innerWidth);
   goal=elevation(tilt+dy*2.05/Math.min(innerWidth,innerHeight));
   yaw=heading;tilt=goal;position()
  }
- function project(){
+ function animateZoom(next,x,y){
+  if(reduced.matches){zoom=next;panX=x;panY=y;zoomTween=null;project();return}
+  zoomTween={start:performance.now(),from:[zoom,panX,panY],to:[next,x,y]};
+  dirty=true
+ }
+ function project(updateResolution=true){
   const limit=1.15*(zoom-1);
   panX=T.MathUtils.clamp(panX,-limit,limit);panY=T.MathUtils.clamp(panY,-limit,limit);
   camera.zoom=zoom;camera.updateProjectionMatrix();
   camera.projectionMatrix.elements[8]=-panX;camera.projectionMatrix.elements[9]=middle*zoom-panY;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   const ratio=Math.min(devicePixelRatio,zoom>1.35?3:2,Math.sqrt((zoom>1.35?3450000:2450000)/(innerWidth*innerHeight)));
-  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)resolution(innerWidth,innerHeight);
+  if(updateResolution&&Math.abs(renderer.getPixelRatio()-ratio)>.015)resolution(innerWidth,innerHeight);
   dirty=true
  }
  function resolution(w,h){
@@ -253,27 +260,38 @@ export function build(canvas,carom){
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){
+   zoomTween=null;
    const next=T.MathUtils.clamp(zoom*f,1,6),factor=next/zoom;
    panX=panX*factor+(x*2/innerWidth-1)*(1-factor)+2*dx/innerWidth;
    panY=panY*factor+(1-y*2/innerHeight)*(1-factor)-2*dy/innerHeight;
    zoom=next;project();return zoom
   },
-  zoomLevel:()=>zoom,
+  zoomLevel:()=>zoomTween?.to[0]??zoom,
   focus(next,x,z){
-   zoom=T.MathUtils.clamp(next,1,6);panX=panY=0;project();
+   const previous=[zoom,panX,panY];
+   zoom=T.MathUtils.clamp(next,1,6);panX=panY=0;project(false);
    if(zoom>1){
     const p=new V(x,R,z).project(camera);
     panX=-p.x;
     const top=document.querySelector('header').getBoundingClientRect().bottom;
     const bottom=document.querySelector('footer').getBoundingClientRect().top;
     const aimY=innerWidth>innerHeight&&innerHeight<=540?0:1-(top+bottom)/innerHeight;
-    panY=aimY-p.y;project()
+    panY=aimY-p.y;project(false)
    }
+   const destination=[zoom,panX,panY];
+   [zoom,panX,panY]=previous;project(false);
+   animateZoom(...destination)
   },
-  home(){zoom=1;panX=panY=0;project()},
+  home(){animateZoom(1,0,0)},
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0]){
    const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
+   if(zoomTween){
+    const tween=zoomTween,f=Math.min(1,(t-tween.start)/160),smooth=1-(1-f)**3;
+    [zoom,panX,panY]=tween.from.map((v,i)=>v+(tween.to[i]-v)*smooth);
+    if(f===1)zoomTween=null;
+    project()
+   }
    if(goal!==tilt||heading!==yaw){
     const k=reduced.matches?1:1-Math.exp(-dt/72);
     const step=(a,b)=>Math.abs(b-a)<.001||k===1?b:a+(b-a)*k;
