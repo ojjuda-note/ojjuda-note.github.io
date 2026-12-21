@@ -70,7 +70,7 @@ function card(item) {
   line('badge',ready ? '90분' : '준비 중')
   line('category',item.category)
   line('title',item.title)
-  if (item.mood) line('mood',item.mood.split('. ')[0])
+  if (item.mood) line('mood',item.mood)
   if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
   if (ready) row.onclick = () => play(item)
   return row
