@@ -22,3 +22,8 @@ test('one recording notification, independent controls and survivor refresh',()=
  assert.match(recording,/remaining\?STOP_FOREGROUND_DETACH:STOP_FOREGROUND_REMOVE/);
  assert.match(recording,/if\(remaining\)refreshShared/);
 });
+test('compact notice shows steps and kilometres without a second line',()=>{
+ assert.match(recording,/setContentTitle\(stepSummaryTitle\(this\)\)/);
+ assert.doesNotMatch(recording,/setContentText|탭하면|측정 중/);
+ assert.ok(recording.includes('"%,d걸음 · %.2f km",n,n*0.70/1000.0'));
+});

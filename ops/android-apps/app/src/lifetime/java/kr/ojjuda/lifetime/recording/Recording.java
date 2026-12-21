@@ -72,12 +72,9 @@ abstract class Recording extends Service {
     private Notification buildNotice(boolean walk,boolean gps){
         PendingIntent ui=PendingIntent.getActivity(this,NOTICE,new Intent(this,TrackingActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        String title=walk?stepSummaryTitle(this):"하루 이동 경로";
-        String text=gps?(walk?"걸음 측정 중 · ":"")+"경로 기록 중":"걸음 측정 중";
-        if(gps&&!PathService.status.isEmpty())text+=" · "+PathService.status;
         Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
         b.setSmallIcon(kr.ojjuda.shell.R.drawable.ic_ojjuda_notify)
-         .setContentTitle(title).setContentText(text)
+         .setContentTitle(stepSummaryTitle(this)).setShowWhen(false)
          .setContentIntent(ui).setOngoing(true).setOnlyAlertOnce(true)
          .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_SERVICE);
         if(walk)b.addAction(stopAction(true));
@@ -105,11 +102,7 @@ abstract class Recording extends Service {
     }
     static String stepSummaryTitle(Context c) {
         int n=Math.max(0,todaySteps(c));
-        int meters=(int)Math.round(n*0.70);
-        String dist=meters>=1000
-            ?String.format(java.util.Locale.KOREA,"%.2f km",meters/1000.0)
-            :String.format(java.util.Locale.KOREA,"%,d m",meters);
-        return String.format(java.util.Locale.KOREA,"%,d 걸음 · 예상 %s",n,dist);
+        return String.format(java.util.Locale.KOREA,"%,d걸음 · %.2f km",n,n*0.70/1000.0);
     }
     void finish(String reason) {
         if(!reason.isEmpty())issue=reason;
