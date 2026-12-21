@@ -1,0 +1,169 @@
+import * as T from './three.module.min.js?v=160';
+import {R,holes,ray} from './physics.mjs?v=3d1';
+const tau=Math.PI*2,V=T.Vector3;
+function texture(w,h,paint){
+ const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
+ const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;return m;
+}
+let seed=27;
+const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+function night(g,w,h){
+ const sky=g.createLinearGradient(0,0,0,h);
+ for(const [p,c] of [[0,'#070e26'],[.085,'#383568'],[.16,'#f89971'],[.17,'#222955'],[.29,'#0c1329'],[1,'#040812']])sky.addColorStop(p,c);
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ for(let i=0;i<210;i++){g.fillStyle='rgba(246,232,205,'+rnd()+')';g.fillRect(rnd()*w,rnd()*h*.12,1.7,1.7)}
+ const y=h*.174,x=w*.205;
+ g.fillStyle='#fff5ce';g.shadowColor='#ffd89c';g.shadowBlur=24;g.beginPath();g.arc(w*.8,h*.096,14,0,tau);g.fill();g.shadowBlur=0;
+ g.fillStyle='#151831';g.beginPath();g.moveTo(0,y);for(let i=0;i<=w;i+=8)g.lineTo(i,y-29-62*Math.exp(-(((x-i)/92)**2))-rnd()*7);g.lineTo(w,y);g.fill();
+ g.fillRect(x-3,y-134,6,60);g.fillRect(x-10,y-141,20,14);g.fillRect(x-1,y-171,2,45);
+ g.fillStyle='#ffd177';g.fillRect(x-10,y-138,20,4);g.fillStyle='#ff554e';g.fillRect(x-2,y-172,4,5);
+ for(let j=0;j<2;j++)for(let i=0;i<w;){
+  const bw=10+rnd()*28,bh=9+rnd()*h*(Math.abs(x-i)<62?.024:j?.035:.058);
+  g.fillStyle=j?'#0b1024':'#242645';g.fillRect(i,y-bh,bw,bh+1);
+  for(let a=i+3;a<i+bw-3;a+=5)for(let b=y-bh+4;b<y;b+=6)if(rnd()>.58){
+   g.fillStyle=rnd()>.4?'#ffc37a':'#8aa6dc';g.fillRect(a,b,2.5,2);
+   g.globalAlpha=.15;g.fillRect(a+rnd()*6,y+rnd()*h*.093,2+rnd()*9,1.5);g.globalAlpha=1;
+  }
+  i+=bw+1;
+ }
+ g.strokeStyle='#ffb661';g.lineWidth=2;
+ for(let i=0;i<w;i+=94){g.beginPath();g.moveTo(i,y+24);g.quadraticCurveTo(i+47,y-12,i+94,y+24);g.stroke();g.fillStyle='#131931';g.fillRect(i,y+24,7,19)}
+ g.fillStyle='#ffe5af';g.fillRect(0,y+24,w,2);
+ for(let i=0;i<w;i+=w/9){g.fillStyle='#040a16';g.fillRect(i,h*.25,6,h*.1)}
+ g.fillRect(0,h*.25,w,7);g.fillStyle='#725447';g.fillRect(0,h*.25,w,2);
+ for(let i=.34*h;i<h;i+=12+(i/h)**2*34){g.fillStyle='#121727';g.fillRect(0,i,w,2)}
+}
+function felt(g,w,h,carom){
+ const f=g.createRadialGradient(w*.47,h*.45,30,w*.5,h*.5,h*.6);
+ f.addColorStop(0,carom?'#378ad3':'#11a395');f.addColorStop(1,carom?'#104575':'#004442');
+ g.fillStyle=f;g.fillRect(0,0,w,h);
+ const a=g.getImageData(0,0,w,h);
+ for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*19;for(let j=0;j<3;j++)a.data[i+j]+=n}
+ g.putImageData(a,0,0);
+ g.fillStyle='#ffffff4a';if(!carom)g.fillRect(0,h*.75,w,1);
+ g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
+ g.font='14px Georgia';g.fillText('S E O U L    •    N I G H T',w/2,h*.6);
+}
+const colors=['#fffff6','#ffba05','#1555db','#df1820','#7431ab','#ff6c09','#00955c','#a30c30','#10101b'];
+function enamel(g,n,carom){
+ g.fillStyle=carom?['ivory','#ffbc00','#da1521','#da1521'][n]:(n>8?'#fffbeb':colors[n]);g.fillRect(0,0,512,256);
+ if(carom||!n)return;
+ if(n>8){g.fillStyle=colors[n-8];g.fillRect(0,72,512,112)}
+ for(const x of [128,384]){
+  g.fillStyle='#ffffed';g.beginPath();g.arc(x,128,39,0,tau);g.fill();
+  g.fillStyle='#10101a';g.textAlign='center';g.font='900 53px Arial';g.fillText(n,x,146,63);
+  if(n===6||n===9)g.fillRect(x-13,150,26,4)
+ }
+}
+export function build(canvas,carom){
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
+ const cast=new T.Raycaster(),plane=new T.Plane(new V(0,1,0),-R);
+ const mat=(color,opt={})=>new T.MeshPhongMaterial({color,...opt});
+ function mesh(geo,m,x=0,y=0,z=0,parent=scene){
+  const item=new T.Mesh(geo,m);item.position.set(x,y,z);parent.add(item);return item;
+ }
+ const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
+ const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
+ const city=texture(1024,1792,night);scene.background=city;
+ scene.add(new T.HemisphereLight(0xfffaff,0x7c7788,1.54));
+ for(const [x,y,z,c,p] of [[-36,89,36,0xfff2d9,1.7],[56,47,-65,0xaacfff,1.1]]){
+  const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
+ }
+ const brass=mat(0xdba967,{specular:0xf5d7a0,shininess:42}),black=mat(0x131421),rubber=mat(carom?0x155c97:0x00625f),
+ wood=mat(0xffffff,{map:texture(256,512,g=>{
+  g.fillStyle='#512b24';g.fillRect(0,0,256,512);
+  for(let i=0;i<340;i++){g.strokeStyle=rnd()>.5?'#fcc27e26':'#10030c40';g.beginPath();g.moveTo(i,0);g.bezierCurveTo(i-23,160,i+18,294,i,512);g.stroke()}
+ }),specular:0x734536}),ivory=mat(0xffefb2);
+ box(0,-3.2,0,60,5.8,110,black);box(0,-2.6,0,60.15,.22,110.15,brass);
+ box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(768,1536,(...a)=>felt(...a,carom)),specular:0x020306}));
+ for(const s of [-1,1]){
+  box(s*28.3,.45,0,3.5,2.36,110,wood);box(0,.45,s*53.3,53.2,2.36,3.5,wood);
+  box(s*29.82,1.64,0,.14,.05,109,brass);box(0,1.64,s*54.82,59,.05,.14,brass);
+  box(0,.72,s*50.8,carom?50:44.6,1.48,1.65,rubber);
+  for(const t of [-1,1]){
+   box(s*25.8,.72,t*25,1.65,1.48,carom?50:44.8,rubber);
+   box(s*28.3,1.66,t*53.25,3.6,.18,3.6,brass);
+   cylinder(s*28.3,1.77,t*53.25,.41,.05,black);
+   cylinder(s*28.3,1.82,t*53.25,.27,.06,brass);
+  }
+  for(let j=-3;j<=3;j++)if(j||carom)cylinder(s*28.15,1.66,j*12.5,.27,.08,ivory);
+  for(let j=-1;j<=1;j++)cylinder(j*12.5,1.66,s*53.25,.27,.08,ivory)
+ }
+ if(!carom)for(const [x,z] of holes){
+  cylinder(x,.09,z,2.86,.18,brass);cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
+ }
+ const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(64,64,g=>{
+  const f=g.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,'#000818df');f.addColorStop(.48,'#00081780');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,64,64)
+ })});
+ const models=[],sphere=new T.SphereGeometry(R,36,24);
+ function ball(n){
+  const m=mesh(sphere,mat(0xffffff,{map:texture(512,256,g=>enamel(g,n,carom)),specular:0xeeeeff,shininess:68}));
+  m.rotation.x=-.94;
+  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
+  return {m,sh,n}
+ }
+ const stick=new T.Group();scene.add(stick);
+ for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,mat(0xeaba77)],[29,30,.5,.52,brass],[30,55,.52,.64,black]]){
+  mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
+ }
+ const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
+ const lines=[0xffffff,0xffdc6a].map(c=>mesh(new T.CylinderGeometry(.055,.055,1,8),new T.MeshBasicMaterial({color:c})));
+ const up=new V(0,1,0);
+ function line(m,x,z,X,Z){
+  const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
+ }
+ let landscape,zoom=1,view=0,tilt=0,goal=0,dirty=true;
+ function fit(){
+  const w=innerWidth,h=innerHeight;if(!w||!h)return;
+  landscape=w>h;
+  const ratio=w/h*1.75;
+  city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
+  city.offset.set((1-city.repeat.x)/2,1-city.repeat.y);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+  const side=h<=540&&w>h,fw=side?(w-208)/w:.96,fh=side?.94:(h-190)/h;
+  const a=tilt||goal,dir=new V(landscape?Math.cos(a):0,Math.sin(a),landscape?0:Math.cos(a));
+  function set(d){camera.position.copy(dir).multiplyScalar(d);camera.lookAt(0,0,0);camera.updateMatrixWorld()}
+  let lo=45,hi=600,mid=0;
+  for(let i=0;i<14;i++){
+   const d=(lo+hi)/2;set(d);let max=0,top=-10,bot=10;
+   for(const x of [-30.3,30.3])for(const y of [-6.25,1.8])for(const z of [-55.3,55.3]){
+    const p=new V(x,y,z).project(camera);max=Math.max(max,Math.abs(p.x));top=Math.max(top,p.y);bot=Math.min(bot,p.y)
+   }
+   mid=(top+bot)/2;
+   if(max>fw||(top-bot)/2>fh)lo=d;else hi=d
+  }
+  set(hi/zoom);camera.projectionMatrix.elements[9]=mid+(side?0:28/h);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();dirty=true
+ }
+ function reset(){goal=[.998,1.56,.58][view];zoom=1;fit()}
+ reset();tilt=goal;addEventListener('resize',fit);
+ return {
+  point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
+  zoom(f){zoom=Math.max(1,Math.min(2.2,zoom*f));fit()},
+  switch(){view=(view+1)%3;reset();return ['기본','위에서','낮게'][view]},
+  draw(s,a,p,guide,changed){
+   if(Math.abs(goal-tilt)>.001){tilt+=(goal-tilt)*.18;fit()}
+   if(!changed&&!dirty)return;dirty=false;
+   s.balls.forEach(({x,z,out,n},i)=>{
+    if(models[i]&&models[i].n!==n){
+     const {m,sh}=models[i];scene.remove(m,sh);m.material.map.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
+    }
+    const {m,sh}=models[i]??=ball(n);
+    m.visible=sh.visible=!out;
+    if(out)return;
+    const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
+    if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(new V(dz,0,-dx).normalize(),d/R);
+    m.position.set(x,R,z);sh.position.set(x+.17,.03,z+.16)
+   });
+   models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
+   stick.visible=ring.visible=lines[0].visible=guide;lines[1].visible=false;
+   if(guide){
+    const c=s.balls[s.cue||0],q=ray(s,a),d=new V(-Math.sin(a),.079,Math.cos(a)).normalize();
+    stick.position.set(c.x,R,c.z).addScaledVector(d,1.53+p*9);stick.quaternion.setFromUnitVectors(up,d);
+    ring.position.set(q.x,R,q.z);line(lines[0],c.x,c.z,q.x,q.z);
+    if(q.hit){const b=q.hit;lines[1].visible=true;line(lines[1],b.x,b.z,b.x+(b.x-q.x)*3,b.z+(b.z-q.z)*3)}
+   }
+   renderer.render(scene,camera)
+  }
+ }
+}
