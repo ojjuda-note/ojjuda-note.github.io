@@ -40,20 +40,51 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.waitForTimeout(360);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'short.jpg'});
   const cdp=await context.newCDPSession(page);
+  for(const v of [{width:320,height:568},{width:568,height:320},{width:768,height:1024},{width:360,height:636}]){
+   await page.setViewportSize(v);await page.locator('#cam').click();
+   for(const name of ['homeView','cueView','doneView']){
+    const button=await page.locator('#'+name).boundingBox();
+    assert(button.width>=40&&button.height>=40&&button.x>=0&&button.x+button.width<=v.width&&button.y>=0&&button.y+button.height<=v.height,JSON.stringify({v,button}));
+   }
+   await page.locator('#doneView').click()
+  }
   const pinch=touchPoints=>cdp.send('Input.dispatchTouchEvent',{type:touchPoints.length===0?'touchEnd':touchPoints.length===1?'touchStart':'touchMove',touchPoints});
   await pinch([{x:124,y:280,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:124,y:280,id:1},{x:220,y:280,id:2}]});
   await pinch([{x:80,y:250,id:1},{x:280,y:250,id:2}]);
   await pinch([]);
   await page.touchscreen.tap(180,240);await page.touchscreen.tap(180,240);
+  await page.locator('#cam').click();
+  await pinch([{x:120,y:245,id:1}]);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:170,id:1}]});
+  await pinch([]);await page.waitForTimeout(220);
+  assert.match(await page.locator('#msg').textContent(),/높이 33°/);
+  await page.locator('#homeView').click();await page.locator('#doneView').click();
   await page.setViewportSize({width:844,height:390});
   await page.locator('#cam').click();
+  await page.locator('#cueView').click();
   await page.waitForTimeout(580);
+  assert.match(await page.locator('#msg').textContent(),/높이 22°/);
+  if(process.env.CLUB_SCREEN)await page.screenshot({path:'cue22.jpg'});
+  await page.mouse.move(320,220);await page.mouse.down();await page.mouse.move(458,294,{steps:7});await page.mouse.up();
+  await page.waitForTimeout(350);
+  assert.match(await page.locator('#msg').textContent(),/높이 45°/);
+  const size=await page.locator('#doneView').boundingBox();assert(size.height>=40);
+  if(process.env.CLUB_SCREEN)await page.screenshot({path:'orbit22.jpg'});
+  await page.locator('#overView').click();await page.waitForTimeout(340);
+  assert.match(await page.locator('#msg').textContent(),/높이 90°/);
+  await page.locator('#homeView').click();await page.locator('#doneView').click();await page.waitForTimeout(340);
+  assert.equal(await page.locator('#power').isVisible(),true);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'nine.jpg'});
   const r=await page.locator('#power').boundingBox();
   await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();
   console.log(await page.locator('#msg').textContent(),errors);await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
   await page.locator('#menu').click();await page.locator('#replay').click();
-  await page.getByText('슬로 모션').waitFor({timeout:3000});assert.deepEqual(errors,[]);console.log('9-ball OK');
+  await page.getByText('슬로 모션').waitFor({timeout:3000});await page.locator('#cam').click();
+  await page.locator('#cueView').click();await page.waitForTimeout(420);
+  await page.locator('#doneView').click();await page.getByText('슬로 모션').waitFor({timeout:2000});
+  await page.locator('#menu').click();await page.locator('#replay').click();
+  await page.locator('#power:enabled').waitFor({timeout:2000});
+  assert.deepEqual(errors,[]);console.log('9-ball OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

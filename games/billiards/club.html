@@ -27,12 +27,27 @@ dialog::backdrop{background:#030815aa}dialog *{touch-action:pan-y}#disc,#disc *{
 h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog button,select{margin:4px 0;flex:1}select{width:100%}.gold{background:#ffd153;color:#141921} [hidden]{display:none!important}
 @media(max-width:370px){#controls{gap:4px}#power{font-size:14px}#controls button{min-width:43px;padding:0 7px}}
 @media(max-height:540px) and (orientation:landscape){header{left:8px;top:6px;transform:none;flex-direction:column;width:94px;padding:0}#score{flex-direction:column;width:100%;padding:10px 0;gap:8px}#score span{max-width:100%}footer{right:8px;left:auto;width:92px;transform:none;padding:0}#controls{flex-wrap:wrap;gap:4px}#controls button{min-width:42px;padding:0 6px}#power{flex-basis:100%;font-size:13px;height:72px}#msg{white-space:normal;font-size:12px;text-align:center;padding:6px}}
+#views{display:flex;gap:6px;width:100%;align-items:center;justify-content:center}
+#views button{flex:1;white-space:nowrap;padding:0 6px}
+#views .gold{flex:1.2}
+#view.moving{cursor:grab}#view.moving:active{cursor:grabbing}
+#msg.camera{color:#ffde85;font-variant-numeric:tabular-nums}
+@media(max-height:540px) and (orientation:landscape){
+ #views{flex-direction:column}#views button,#views .gold{flex:none;width:100%;height:44px}
+ #msg.camera{padding:5px 2px;white-space:pre-line;word-break:keep-all}
+}
+@media(max-height:320px) and (orientation:landscape){
+ #views{gap:3px}#views button,#views .gold{height:40px}
+ #msg{max-height:59px}
+}
 </style>
 <canvas id="view" aria-label="3D 당구대"></canvas>
 <header><button id="leave" aria-label="나가기" style="font-size:23px">‹</button><div id="score"><span id="left"></span><b id="rule">서울</b><span id="right"></span></div><button id="menu" aria-label="경기 메뉴">•••</button></header>
 <footer><div id="msg" role="status">당구대를 준비하고 있어요</div><div id="controls">
-<button id="cam">시점</button><button id="spin" aria-label="당점"><i id="spot"></i></button>
-<button id="power" disabled><i></i><span>당겨서 샷</span></button><button id="minus" aria-label="왼쪽 미세 조준">−</button><button id="plus" aria-label="오른쪽 미세 조준">＋</button></div></footer>
+<button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button id="spin" aria-label="당점"><i id="spot"></i></button>
+<button id="power" disabled><i></i><span>당겨서 샷</span></button><button id="minus" aria-label="왼쪽 미세 조준">−</button><button id="plus" aria-label="오른쪽 미세 조준">＋</button></div><div id="views" hidden>
+<button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">큐 뒤</button><button id="doneView" class="gold">완료</button>
+</div></footer>
 <dialog id="panel"><b>OJJUDA　/　SEOUL</b><h2 id="title">3D 당구</h2><p id="guide"></p>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
 <section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section>
@@ -41,5 +56,5 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
-import('./club.mjs?v=3d2').catch(e=>{console.error(e);failed()})
+import('./club.mjs?v=3d3').catch(e=>{console.error(e);failed()})
 </script></html>

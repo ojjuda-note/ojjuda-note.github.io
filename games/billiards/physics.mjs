@@ -30,8 +30,8 @@ function spot(s,n){
 export function resolve(s,balls,events){
   const next={...s,balls,team:[...s.team],shots:s.shots+1,hand:false};
   const p=s.turn,first=events.find(e=>e.type==='hit'),sunk=events.filter(e=>e.type==='pot').map(e=>e.n);
-  const badFirst=!first||!targets(s).includes(first.n);
-  const foul=sunk.includes(0)||badFirst||!events.some(e=>e.t>=first.t&&['rail','pot'].includes(e.type));
+  const contact=events.indexOf(first),badFirst=!first||!targets(s).includes(first.n);
+  const foul=sunk.includes(0)||badFirst||!events.some((e,i)=>i>contact&&['rail','pot'].includes(e.type));
   let note=sunk.includes(0)?'흰 공이 빠졌어요':!first?'공을 맞히지 못했어요':badFirst?'먼저 맞힐 공이 달라요':foul?'쿠션에 닿지 않았어요':'';
   if(s.rule===9&&sunk.includes(9)){
     if(foul)spot(next,9);else next.winner=p;
@@ -97,7 +97,9 @@ export function shoot(s,angle,power,side=0,top=0){
         const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
-        const tx=a.vx*spin,tz=a.vz*spin;
+        // Only the lost normal component can be recovered by follow/draw.
+        // Reapplying the tangential velocity made thin cuts faster than the shot.
+        const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0)touched=true;
         events.push({type:'hit',n:b.n,t,v});
