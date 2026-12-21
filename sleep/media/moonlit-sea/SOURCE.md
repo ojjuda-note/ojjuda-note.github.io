@@ -4,7 +4,7 @@
 | 파일 | 규격 | 길이 | 용량 |
 |---|---|---|---|
 | `video.mp4` | MP4 · H.264 High@L4.1 · yuv420p(bt709/tv) · 1920×1080 · 25 fps · 무음 1트랙 · faststart | 124.320초 (3108프레임) | 61,524,075 B (58.7 MiB) · 3.96 Mbps |
-| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 256 kbps · faststart | 157.000초 | 5,058,880 B (4.82 MiB) |
+| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 320 kbps급(실측 320.9 kbps) · faststart | 150.000초 | 6,046,948 B (5.77 MiB) |
 
 ## 원본 영상 (실사 고정 컷)
 - 제목: **Serene Moonlit Ocean Waves at Night** — "Relaxing moon reflections on ocean waves, calming nighttime scene."
@@ -16,13 +16,15 @@
 - 내용: 밤 바다 수면에 달빛이 반짝이는 띠를 이루며 파도결이 계속 흐르는 장면. **카메라 고정** — 10.5초 동안 수면 밝은 띠의 위치·기하가 그대로(그리드 대조, 배경 이동·확대 없음). 원본 자체에 물결·반짝임의 실제 움직임이 강하게 있음(프레임 차이 평균 12/255).
 - 후보 비교에서 제외한 원본들: Pexels 12178173(달은 있으나 파도 움직임 미미), 39104549(거의 검정으로 너무 어두움), 9342081(수면 대비 낮아 파도 안 보임), 29125229·9342283(황혼의 밝은 하늘), 12310913(사람 등장), 4940651(모래사장·차량 자국, 줌 있음), 32864351(수면 근접 추상 컷으로 달빛 띠가 없음).
 
-## 원본 음원 (실녹음)
-- 제목: **Wave on the beach in Thailand, at 20 meters form the water, during the night** (Sound Ref: TH-181019T03, Klong Muang Beach)
-- 작성자: **felix.blume** (Freesound #510236)
-- 페이지: https://freesound.org/people/felix.blume/sounds/510236/
-- 라이선스: **CC0 1.0 Universal (Public Domain Dedication)** — https://creativecommons.org/publicdomain/zero/1.0/ — 출처 표기 없이 상업·비상업 자유 이용·개작 가능 (2026-12-21 확인)
-- 내려받은 파일: Freesound 공개 HQ 미리보기 `https://cdn.freesound.org/previews/510/510236_1661766-hq.mp3` (48 kHz 스테레오 · 약 184 kbps · 180.22초). 원본은 ORTF 슈어(Schoeps CCM4x2) + Sound Devices 633, 96 kHz 24비트 무손실이며 Freesound 로그인 후 내려받는 파일임을 기록.
-- 내용: 밤 해변, 물가에서 20 m 떨어진 곳에서 녹음한 실제 파도 소리. 약 6–8초 주기로 밀려왔다 빠지는 너울의 파형이 뚜렷하고(레벨 −21 ~ −38 dBFS), 좌우 상관도 0.23의 넓은 스테레오, 120 Hz–2 kHz 중심의 부드러운 파도 소리.
+## 원본 음원 (실녹음 · 손실 없는 CC0 원본)
+
+모든 레이어는 **BigSoundBank**(작성자 Joseph SARDIN, https://bigsoundbank.com)의 손실 없는 원본 파일을 내려받았다. 각 음원 페이지의 라이선스 표기는 `CC0 (public domain): Free and royalty-free`이며, 라이선스 안내 페이지(https://bigsoundbank.com/licenses.html)에서 **Creative Commons CC0 1.0 Universal (Public Domain Dedication)** — 상업 이용·개작·재배포 자유, 출처 표기 비의무(권장 문구: `Additional sounds: Joseph SARDIN - BigSoundBank.com`)를 2026-12-21 확인했다. 유상 스톡·유료 API·계정 로그인은 사용하지 않았다.
+
+| 레이어 | 원본 (BigSoundBank ID · 형식) | 사용 구간 | 역할 |
+|---|---|---|---|
+| 밀려오는 잔물결 | #1046 [Small Waves Facing the Ocean](https://bigsoundbank.com/small-waves-facing-the-ocean-s1046.html) — 48 kHz·16-bit·스테레오, 137.58초 | 전체(138초 루프) | 근경의 잔물결 |
+| 사라지는 포말 | #1447 [Small Waves, Froth and Beach](https://bigsoundbank.com/small-waves-froth-and-beach-s1447.html) — 48 kHz·24-bit·스테레오, 97.6초 | 전체(98초 루프) | 물가 10 cm에서 잡은 포말·거품의 질감 |
+| 먼 바다의 너울 | #2565 [Sea of the Beach of Dellec #2](https://bigsoundbank.com/sea-of-the-beach-of-dellec-2-s2565.html) — 48 kHz·24-bit·스테레오, 285.46초 | 0.0–153.0초 | 멀리 퍼지는 바다의 너울과 해안 공기 |
 
 ## 가공 내역
 ### 영상
@@ -34,11 +36,17 @@
 5. **검수**: 1%, 50%, 99% 위치와 루프(222프레임)·연결(1554프레임) 이음새 전후 프레임을 추출해 눈으로 확인했다. 자연스러운 은빛 달빛 반짝임과 물결 움직임이 유지되고 블록 노이즈가 없다. 압축 후 인접 프레임 차이 평균(160×90)은 이음새 8.11/255·연결 9.47/255로 연속 구간(7.9–9.2)과 같은 수준이다. `node --test tests/sleep-media.test.mjs` 통과.
 
 ### 음원
-1. 원본에서 0.0초–160.0초(160.0초) 구간 사용. 서브소닉 제거용 `highpass=f=30:poles=2`만 적용.
-2. **라우드니스 맞춤**: 구간 통합 라우드니스 −22.7 LUFS, 피크 −3.3 dBFS → +0.7 dB 선형 게인 → −22.0 LUFS, 피크 −2.6 dBFS.
-3. **3.0초 등파워 크로스페이드 루프**: 마지막 3초(테일)를 페이드아웃(cos)하면서 처음 3초(헤드)를 페이드인(sin)해 겹치고 본체(3초–157초)를 이어 157.0초 완성. 이음새 샘플 점프 0.0118(일반 샘플 점프 99백분위 0.041)로 클릭·팝 없음. AAC 디코딩 후 이음새 점프 0.062는 파도 소리의 일반 샘플 점프 분포(99.99백분위 0.053, 최대 0.111) 안쪽이며 파형이 부드럽게 이어짐(이음매 앞뒤 20 ms RMS −32.3 / −32.5 dB).
-4. **6 kHz 위 부드러운 고주파 롤오프**: `lowpass=f=6000:poles=2,highshelf=f=5000:g=-6:t=q:w=0.7`. 최종 스펙트럼에서 6 kHz 이상 에너지 약 0.1%.
-5. **인코딩**: AAC-LC, 48 kHz 스테레오, 256 kbps, `-movflags +faststart`. 최종 실측 −22.3 LUFS, 피크 −2.9 dBFS.
+1. **레이어별 다듬기(공진 피크만 부분 보정, 6 kHz 저역통과 없음)**: 전 레이어 `highpass=f=28:poles=2`. #1447의 5.04 kHz 공진은 `equalizer=f=5040:t=q:w=3:g=-2.5`로 −2.5 dB만 눌러 포말의 날카로움을 줄였고, #1046·#2565는 공진 피크가 없어 추가 EQ 없이 그대로 살렸다.
+2. **다층 믹스**: 잔물결 −25.5 dBFS RMS, 포말 −29.5 dBFS RMS, 먼 바다 −28.5 dBFS RMS로 겹치고, 마지막에 `highshelf=f=11000:g=2.5:t=q:w=0.7`로 10 kHz 이상 공기감만 +2.5 dB 살렸다.
+3. **스테레오 공간감**: 24비트 스테레오 원본(#1447 상관도 0.02, #2565 −0.02)과 #1046(0.63)을 섞어 최종 좌우 상관도 **0.33**(M/S −3.0 dB)의 넓은 밤바다 공간감을 얻었다.
+4. **심리스 루프**: 각 레이어를 3.0초 등파워 크로스페이드로 150.000초 루프로 만든 뒤 합쳤다. #1046·#1447은 각자 3초 크로스페이드 루프 후 150초로 이어 붙였고, #2565는 0–153초 구간을 그대로 150초 루프로 만들었다.
+5. **마스터링**: 통합 라우드니스 **−22.2 LUFS**, LRA 3.4 LU, True Peak **−5.6 dBFS**, 샘플 피크 −5.58 dBFS, RMS −26.68 dBFS. 클리핑 샘플 0개.
+6. **인코딩**: AAC-LC, 48 kHz 스테레오, `-b:a 320k`(실측 평균 320.9 kbps), `-movflags +faststart`, 150.000초·5.77 MiB.
+7. **검증**:
+   - 스펙트럼: 6 kHz 이상 에너지 **9.17%**(6–10 kHz 5.92%, 10–16 kHz 2.89%, **16–20 kHz 0.30%**, 20 kHz 이상 0.06%), 99.9% 롤오프 18,861 Hz. 기존 6 kHz 롤오프 마스터(6 kHz 이상 0.12%, 16 kHz 이상 0%)와 대비된다.
+   - 루프 이음새(AAC 디코딩 후): 샘플 점프 0.0169(일반 99백분위 0.0563), 2차 차분 0.0304(99.99백분위 0.2080) → 틱/팝 0. 이음새 직후의 파도 상승은 #1447 포말이 원래 밀려오는 구간의 자연스러운 파형 변화다(기존 마스터의 0.062 점프·99백분위 0.027 초과 문제 해소).
+   - 클리핑 0, DC 오프셋 L +0.000004 / R −0.000005. 100 ms 창 최저 RMS −34.3 dBFS, 최고 −19.7 dBFS.
+8. **영상-음원 관계**: 영상(124.32초)과 음원(150.00초)은 독립적으로 반복된다.
 
 ## 확인 날짜
 원본 페이지·라이선스 확인 및 가공·검수: 2026-12-21 (Asia/Seoul)
