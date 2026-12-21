@@ -177,12 +177,25 @@ function tasks(dt,home=true){
  return `<section class="panel tasks"><div class="panelTitle"><h2>${home&&dt===current?'오늘 할 일':dayLabel(dt)+' 일정'} ${list.length?`<small class="count num">${n}/${list.length}</small>`:''}</h2>${ib('eventadd','plus','일정 추가','circleBtn')}</div>
  <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${ext.map(e=>externalRow(e,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length&&!ext.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${care?.medicationLink()||''}</section>`;
 }
+function waterProgress(values,goal){
+ let days=0,run=0,longest=0;
+ for(const {v} of values){
+  if(v==null||v<goal){run=0;continue}
+  days++;
+  longest=Math.max(longest,++run);
+ }
+ return `<div class="waterProgress"><span>현재 목표 ${val('water',goal)}</span>
+ <b>${values.length}일 중 ${days}일 달성${longest>1?' · 최장 '+longest+'일 연속':''}</b></div>`;
+}
 function barGraph(k,len=7,home=false){
  const values=numbers(x,k,day,len),mean=avg(values),prev=avg(numbers(x,k,shift(day,-len),len)),goal=x.goals[k],max=Math.max(...values.map(i=>i.v||0),goal,1);
- const desc=mean==null?'':prev==null||values.some(i=>i.v==null)||numbers(x,k,shift(day,-len),len).some(i=>i.v==null)?'기록한 날의 평균':prev===mean?'이전 '+len+'일과 같아요':`이전 ${len}일보다 ${val(k,Math.abs(mean-prev))} ${prev>mean?'적어요':'많아요'}`;
+ const water=k==='water'&&mean!==null;
+ const basis=water?values.filter(i=>i.v!=null).length+'일 기록 기준':'기록한 날의 평균';
+ const desc=mean==null?'':prev==null||values.some(i=>i.v==null)||numbers(x,k,shift(day,-len),len).some(i=>i.v==null)?basis:prev===mean?'이전 '+len+'일과 같아요':`이전 ${len}일보다 ${val(k,Math.abs(mean-prev))} ${prev>mean?'적어요':'많아요'}`;
  return `<section class="panel bars" style="--color:${M[k].color}"><div class="panelTitle"><h2>${home?'최근 7일 걸음 수':M[k].name+' 변화'}</h2>${home?action('stats:steps','자세히','textbtn'):`<div class="switch">${[7,30].map(n=>action('range:'+n,n+'일',range===n?'chosen':'')).join('')}</div>`}</div>
  <div class="barInfo"><span class="num">${mean==null?'—':val(k,mean,true)} <small>평균</small></span><span>${desc}</span></div>
- ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,''))+'"')).join('')}</div>`}
+ ${water?waterProgress(values,goal):''}
+ ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" ${water?`style="--water-level:${goal/max}"`:''} aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,'')+(water&&v.v>=goal?' 목표 달성':''))+'"')).join('')}</div>`}
  ${home?action('week',ic('doc',18)+'일주일 건강 요약','reportLink'):''}</section>`;
 }
 function tipCard(i){const t=tips[i];return action('article:'+i,`<span class="eyebrow">${ic('book',18)} 오늘의 건강 정보</span><b>${t[2]}</b><span class="source">${t[4]}</span><span class="tipIcon">${ic(t[0],65)}</span>`,'panel tipCard','style="--color:'+t[6]+'"')}
@@ -416,7 +429,8 @@ function home(){
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
 function summary(k){
- const p=amount(x,k,day),goal=x.goals[k],pct=Math.round(100*(p??0)/goal);
+ const p=amount(x,k,day),goal=x.goals[k],rounded=Math.round(100*(p??0)/goal);
+ const pct=k==='water'&&p<goal?Math.min(99,rounded):rounded;
  return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
