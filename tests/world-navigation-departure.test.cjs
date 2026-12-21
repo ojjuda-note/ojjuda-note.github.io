@@ -28,7 +28,7 @@ async function fixture({tab='hub',referrer,gameUrl,initialState,initialEntries,p
     w.OjjudaNoteSupport.install({app:'agit',client,getUserId:()=>null,source:'world'});
     w.worldNotifications=w.OjjudaNotifications.install({app:'agit',client,getUserId:()=>null});
     const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
-    hasOverlay=w.eval('('+world.match(/  hasOverlay:(.*),\n  playingGame/)[1]+')');
+    hasOverlay=w.eval('('+world.match(/  hasOverlay:(.*),\r?\n  playingGame/)[1]+')');
   }
   w.eval(source);
   const navigation=w.OjjudaWorldNavigation.install({
