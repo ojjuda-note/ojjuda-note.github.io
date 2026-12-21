@@ -75,6 +75,9 @@ public class SleepTest {
         media.put("video",base+"video.mp4?v=4k");
         Theme fourK=Theme.parse("["+item+"]").get(0);
         assertTrue(fourK.playable(true,true));
+        media.put("video",base+"video.mp4?v=4k2");
+        Theme fourK2=Theme.parse("["+item+"]").get(0);
+        assertTrue(fourK2.playable(true,true));
         media.put("video",base+"video.mp4?v=2k");
         assertFalse(Theme.parse("["+item+"]").get(0).playable(true,true));
         media.put("video",base+"video.mp4");

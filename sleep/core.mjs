@@ -43,11 +43,11 @@ export function canProbe(item) {
   if (item?.status !== 'pending' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.id)) return false
   if (!item.title?.trim() || !item.category?.trim() || !['loop','narration'].includes(item.kind)) return false
   const base = 'https://ojjuda.kr/sleep/media/' + item.id + '/'
-  // 4K masters keep the same path, so the published catalogue appends ?v=4k to retire
-  // browser and service-worker copies of the earlier 1080p files.
+  // 4K masters keep the same path, so the published catalogue appends ?v=4k (or ?v=4k2
+  // for a replaced 4K master) to retire browser and service-worker copies of older files.
   const video = item.media?.video
-  return (video === base + 'video.mp4' || video === base + 'video.mp4?v=4k') &&
-    item.media?.audio === base + 'audio.m4a'
+  return (video === base + 'video.mp4' || video === base + 'video.mp4?v=4k' ||
+    video === base + 'video.mp4?v=4k2') && item.media?.audio === base + 'audio.m4a'
 }
 
 export function playable(item, videoAvailable, audioAvailable) {
