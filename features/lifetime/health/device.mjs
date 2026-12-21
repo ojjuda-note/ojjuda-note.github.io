@@ -83,27 +83,33 @@ export function sleepDays(raw,now=Date.now()){
  if(!Array.isArray(raw)||raw.length>270)return [];
  const spans=[];
  for(const pair of raw){
-  if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isSafeInteger))continue;
-  const [a,b]=pair;
+  if(!Array.isArray(pair)||![2,3].includes(pair.length)||!pair.every(Number.isSafeInteger))continue;
+  const [a,b,awake=0]=pair;
+  if(awake<0||awake>Math.round((b-a)/60000))continue;
   if(b>now||b<=now-90*86400000||b-a<60000||b-a>86400000)continue;
-  spans.push([a,b]);
+  spans.push([a,b,awake]);
  }
  spans.sort((a,b)=>a[0]-b[0]);
  const merged=[];
- for(const [a,b] of spans){
+ for(const [a,b,awake] of spans){
   const prev=merged.at(-1);
-  if(prev&&a<=prev[1])prev[1]=Math.max(prev[1],b);
-  else merged.push([a,b]);
+  if(prev&&a<prev[1]){
+   // Overlapping estimates can carry the same awake minutes; never deduct twice.
+   prev[1]=Math.max(prev[1],b);prev[2]=Math.max(prev[2],awake);
+  }else merged.push([a,b,awake]);
  }
  const groups=new Map();
  const clock=t=>new Date(t+32400000).toISOString().slice(11,16);
- for(const [a,b] of merged){
+ for(const [a,b,awake] of merged){
+  const minutes=Math.round((b-a)/60000)-awake;
+  if(minutes<=0)continue;
   const d=dateInKorea(b);
   const item=groups.get(d)||{id:'estimate-'+d,k:'sleep',d,v:0,note:'',estimate:true,bed:clock(a)};
-  if(item.tm)delete item.bed;
+  if(item.tm||awake)delete item.bed;
   item.tm=clock(b);
   if(item.bed)item.wake=item.tm;else delete item.wake;
-  item.v+=Math.round((b-a)/60000);
+  item.v+=minutes;
+  item.awake=(item.awake||0)+awake;
   groups.set(d,item);
  }
  return [...groups.values()].filter(i=>i.v>0&&i.v<1440);

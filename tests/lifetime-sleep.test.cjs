@@ -27,3 +27,42 @@ test('manual entries and hidden dates take precedence, updates are idempotent',a
  assert.deepEqual(withSleep(a,[]),[]);
  assert.deepEqual(withSleep(a,a,[m.d]),[]);
 });
+test('awake minutes are removed once and a corrected total stays editable',async()=>{
+ const {sleepDays}=await load();
+ const a=[...night,15];
+ const [item]=sleepDays([a,a],now);
+ assert.equal(item.v,435);assert.equal(item.awake,15);
+ assert.equal(item.bed,undefined);
+ assert.deepEqual(sleepDays([[...night,450],[...night,-5],[...night,451]],now),[]);
+ assert.equal(sleepDays([night],now)[0].v,450);
+});
+test('Android awake evidence ignores passive video, media unlocks and duplicate walking',t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sleep-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const src=fs.readFileSync('ops/android-apps/app/src/lifetime/java/kr/ojjuda/lifetime/recording/AwakeMinutes.java','utf8');
+ const file=path.join(dir,'Check.java');
+ fs.writeFileSync(file,'import java.util.TreeSet;\n'+`class Check {
+  static void check(boolean value){if(!value)throw new AssertionError();}
+  public static void main(String[] args){
+   AwakeMinutes a=new AwakeMinutes();long m=60000L,t=10000*m;
+   check(!a.unlock(t,false));
+   check(a.overlap(t,t+90*m)==0);
+   check(!a.unlock(t+1000,false));
+   check(!a.unlock(t+m,true)&&!a.unlock(t+2*m,true));
+   check(!a.unlock(t+3*m,false));
+   check(a.overlap(t,t+90*m)==0);
+   a.reset();
+   check(!a.steps(t,4)&&a.steps(t+2000,1));
+   check(!a.unlock(t,false)&&!a.unlock(t+30000,false));
+   check(a.unlock(t+m,false)&&a.overlap(t,t+4*m)==2);
+   check(a.overlap(t+3*m,t+4*m)==0);
+   check(!a.unlock(t+65*m,false)&&a.overlap(t,t+65*m)==2);
+   AwakeMinutes b=new AwakeMinutes();b.restore(a.encode(t+70*m),t+70*m);
+   check(b.overlap(t,t+70*m)==2);
+   check(b.encode(t+3000*m).isEmpty());
+   b.steps(t+3000*m,5);b.reset();check(b.overlap(t,t+3010*m)==0);
+  }
+ }\n`+src.slice(src.indexOf('final class AwakeMinutes')));
+ require('node:child_process').execFileSync('java',[file]);
+});

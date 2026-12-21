@@ -137,7 +137,7 @@ public final class TrackingActivity extends Activity {
     }
     void toggleSleep(){
         if(SleepReceiver.enabled(this)){SleepReceiver.enable(this,false);update();return;}
-        confirm("수면 시간을 자동으로 측정할까요?","Google Play 서비스가 휴대폰의 움직임과 주변 밝기로 취침과 기상 시각을 추정해요. 신체 활동 권한이 필요해요. 기상 후 추정한 기록은 이 휴대폰에 암호화해 최대 90일 동안 표시해요. 언제든 끌 수 있어요.","켜기",()->{
+        confirm("수면 시간을 자동으로 측정할까요?","Google Play 서비스가 휴대폰의 움직임과 주변 밝기로 취침과 기상 시각을 추정해요. 만보기가 켜져 있으면 반복된 잠금 해제와 걸음을 반영해요. 화면이 켜진 시간과 미디어 재생 중 감지한 잠금 해제는 제외해요. 보정용 분 단위 기록은 이 기기에서 최근 48시간만 사용해요. 신체 활동 권한이 필요해요. 기상 후 추정한 기록은 이 휴대폰에 암호화해 최대 90일 동안 표시해요. 언제든 끌 수 있어요.","켜기",()->{
             if(!SleepReceiver.allowed(this)){
                 requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},SLEEP);
             }else{SleepReceiver.enable(this,true);update();}
@@ -151,7 +151,7 @@ public final class TrackingActivity extends Activity {
         stepBtn.setEnabled(!walk);
         sleepBtn.setText(SleepReceiver.enabled(this)?"자동 측정 끄기":"자동 측정 켜기");
         switch(SleepReceiver.state(this)){
-            case "on":sleepInfo.setText("자동 측정 중 · 기상 후 수면 화면에서 추정 시간을 확인하세요.");break;
+            case "on":sleepInfo.setText(walk?"자동 측정 중 · 반복 잠금 해제와 걸음으로 보정해요.":"자동 측정 중 · 만보기를 켜면 반복 잠금 해제와 걸음도 반영해요.");break;
             case "pending":sleepInfo.setText("자동 측정을 준비하고 있어요.");break;
             case "permission":sleepInfo.setText("앱 설정에서 신체 활동 권한을 허용해 주세요.");break;
             case "error":sleepInfo.setText("Google Play 서비스를 확인하고 다시 켜 주세요.");break;

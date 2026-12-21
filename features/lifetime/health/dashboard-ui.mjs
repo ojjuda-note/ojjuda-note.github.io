@@ -1,5 +1,5 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot,withSleep} from './device.mjs?v=20261221-sleep1';
+import {deviceSnapshot,withSleep} from './device.mjs?v=20261221-sleep2';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
@@ -425,7 +425,7 @@ function summary(k){
  const p=amount(x,k,day),goal=x.goals[k],pct=Math.round(100*(p??0)/goal);
  return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
- ${k==='sleep'&&rows(x,k,day)[0]?.estimate?'<p class="note">휴대폰이 추정한 수면 시간이에요.</p>':''}
+ ${k==='sleep'&&rows(x,k,day)[0]?.estimate?'<p class="note">휴대폰이 추정한 수면 시간이에요.'+(rows(x,k,day)[0].awake?' 활동이 감지된 '+rows(x,k,day)[0].awake+'분은 제외했어요.':'')+'</p>':''}
  ${k==='sleep'?sleepLink():''}
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }

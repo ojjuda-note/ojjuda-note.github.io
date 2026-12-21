@@ -32,6 +32,7 @@ public final class SleepReceiver extends BroadcastReceiver {
     }
     static void enable(Context c,boolean on){
         generation++;
+        SleepActivityMonitor.clear(c);
         prefs(c).edit().putBoolean("enabled",on).putLong("since",System.currentTimeMillis()).apply();
         registered=pending=failed=false;
         if(on)ensure(c);
@@ -76,7 +77,10 @@ public final class SleepReceiver extends BroadcastReceiver {
                         JSONArray p=a.getJSONArray(i);
                         if(p.getLong(0)==start&&p.getLong(1)==end){duplicate=true;break;}
                     }
-                    if(!duplicate)a.put(new JSONArray().put(start).put(end));
+                    if(!duplicate){
+                        int awake=SleepActivityMonitor.overlap(c,start,end);
+                        a.put(new JSONArray().put(start).put(end).put(awake));
+                    }
                 }
                 while(a.length()>270)a.remove(0);
                 db.write(KEY,a.toString());
