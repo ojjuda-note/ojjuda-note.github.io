@@ -40,6 +40,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.waitForTimeout(360);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'short.jpg'});
   const cdp=await context.newCDPSession(page);
+  for(const v of [{width:320,height:568},{width:568,height:320},{width:768,height:1024},{width:360,height:636}]){
+   await page.setViewportSize(v);await page.locator('#cam').click();
+   for(const name of ['homeView','cueView','doneView']){
+    const button=await page.locator('#'+name).boundingBox();
+    assert(button.width>=40&&button.height>=40&&button.x>=0&&button.x+button.width<=v.width&&button.y>=0&&button.y+button.height<=v.height,JSON.stringify({v,button}));
+   }
+   await page.locator('#doneView').click()
+  }
   const pinch=touchPoints=>cdp.send('Input.dispatchTouchEvent',{type:touchPoints.length===0?'touchEnd':touchPoints.length===1?'touchStart':'touchMove',touchPoints});
   await pinch([{x:124,y:280,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:124,y:280,id:1},{x:220,y:280,id:2}]});

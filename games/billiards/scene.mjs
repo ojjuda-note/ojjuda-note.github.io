@@ -13,8 +13,8 @@ function night(g,w,h){
  for(const [p,c] of [[0,'#070e26'],[.085,'#383568'],[.16,'#f89971'],[.17,'#222955'],[.29,'#0c1329'],[1,'#040812']])sky.addColorStop(p,c);
  g.fillStyle=sky;g.fillRect(0,0,w,h);
  for(let i=0;i<210;i++){g.fillStyle='rgba(246,232,205,'+rnd()+')';g.fillRect(rnd()*w,rnd()*h*.12,1.7,1.7)}
- const y=h*.174,x=w*.205;
- g.fillStyle='#fff5ce';g.shadowColor='#ffd89c';g.shadowBlur=24;g.beginPath();g.arc(w*.8,h*.096,14,0,tau);g.fill();g.shadowBlur=0;
+ const wide=w>h,y=h*(wide?.215:.174),x=w*(wide?.162:.205);
+ g.fillStyle='#fff5ce';g.shadowColor='#ffd89c';g.shadowBlur=24;g.beginPath();g.arc(w*(wide?.84:.8),h*.096,14,0,tau);g.fill();g.shadowBlur=0;
  g.fillStyle='#151831';g.beginPath();g.moveTo(0,y);for(let i=0;i<=w;i+=8)g.lineTo(i,y-29-62*Math.exp(-(((x-i)/92)**2))-rnd()*7);g.lineTo(w,y);g.fill();
  g.fillRect(x-3,y-134,6,60);g.fillRect(x-10,y-141,20,14);g.fillRect(x-1,y-171,2,45);
  g.fillStyle='#ffd177';g.fillRect(x-10,y-138,20,4);g.fillStyle='#ff554e';g.fillRect(x-2,y-172,4,5);
@@ -30,8 +30,8 @@ function night(g,w,h){
  g.strokeStyle='#ffb661';g.lineWidth=2;
  for(let i=0;i<w;i+=94){g.beginPath();g.moveTo(i,y+24);g.quadraticCurveTo(i+47,y-12,i+94,y+24);g.stroke();g.fillStyle='#131931';g.fillRect(i,y+24,7,19)}
  g.fillStyle='#ffe5af';g.fillRect(0,y+24,w,2);
- for(let i=0;i<w;i+=w/9){g.fillStyle='#040a16';g.fillRect(i,h*.25,6,h*.1)}
- g.fillRect(0,h*.25,w,7);g.fillStyle='#725447';g.fillRect(0,h*.25,w,2);
+ for(let i=0;i<w;i+=w/9){g.fillStyle='#040a16';g.fillRect(i,h*(wide?.31:.25),6,h*.1)}
+ g.fillRect(0,h*(wide?.31:.25),w,7);g.fillStyle='#725447';g.fillRect(0,h*(wide?.31:.25),w,2);
  for(let i=.34*h;i<h;i+=12+(i/h)**2*34){g.fillStyle='#121727';g.fillRect(0,i,w,2)}
 }
 function felt(g,w,h,carom){
@@ -84,7 +84,7 @@ export function build(canvas,carom){
  }
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
- const city=texture(1024,1792,night);city.wrapS=T.MirroredRepeatWrapping;scene.background=city;
+ let city;
  scene.add(new T.HemisphereLight(0xfffaff,0x7c7788,1.54));
  for(const [x,y,z,c,p] of [[-36,89,36,0xfff2d9,1.7],[56,47,-65,0xaacfff,1.1]]){
   const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
@@ -184,7 +184,7 @@ export function build(canvas,carom){
   const p=framing(yaw,tilt,camera.aspect,fw,fh,camera.fov);
   camera.position.set(p.x,p.y,p.z);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   middle=p.mid+offset;
-  city.offset.set(baseX+yaw/Math.PI,baseY);
+  city.offset.set(baseX+(yaw-orient())/tau,baseY);
   project()
  }
  function preset(mode,a,cue){
@@ -211,8 +211,14 @@ export function build(canvas,carom){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
   const previous=landscape;landscape=w>h;camera.zoom=1;
   if(previous!==landscape&&!custom)yaw=heading=orient();
-  const ratio=w/h*1.75;
-  city.repeat.set(ratio>1?Math.min(2.45,ratio):ratio,Math.min(1,2.45/ratio));
+  // A single panorama per orientation. Never repeat the skyline in one view.
+  if(!city||previous!==landscape){
+   city?.dispose();seed=27;
+   city=landscape?texture(2432,1080,night):texture(1024,1792,night);
+   city.wrapS=T.RepeatWrapping;scene.background=city
+  }
+  const ratio=w/h*city.image.height/city.image.width;
+  city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
   baseX=(1-city.repeat.x)/2;baseY=1-city.repeat.y;
   renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2450000/(w*h))));renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
