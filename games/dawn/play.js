@@ -35,18 +35,19 @@ var Lift = class {
     this.world.numSolverIterations = 12;
     this.list = [];
     this.place([0, -0.35, 0], true);
-    this.state = { floor: 0, broken: false, clamp: false, drop: false, arm: [0, 3, 0], wind: 0, shapes: [], center: [0, 0], energy: 1, stable: 0, exhausted: false, forecast: [0, 0], chain: 0, exact: false };
+    this.state = { floor: 0, broken: false, clamp: false, drop: false, arm: [0, 3, 0], wind: 0, shapes: [], center: [0, 0], energy: 1, stable: 0, exhausted: false, forecast: [0, 0], chain: 0, exact: false, heavy: false, budget: 0, left: 0, gust: 0, impact: -10, auto: false };
     this.phase = -1.4;
     this.clock = 0;
   }
   place([x, y, z], fixed = false) {
     let body = this.world.createRigidBody((fixed ? R.RigidBodyDesc.fixed() : R.RigidBodyDesc.dynamic()).setTranslation(x, y, z));
-    this.world.createCollider(R.ColliderDesc.cuboid(1.35, 0.35, 1.35).setDensity(2).setFriction(0.76).setRestitution(0.035), body);
+    this.world.createCollider(R.ColliderDesc.cuboid(1.35, 0.35, 1.35).setDensity(!fixed && this.state?.heavy ? 3.3 : 2).setFriction(0.76).setRestitution(0.035), body);
     this.list.push(body);
     return body;
   }
-  control(code, value) {
+  control(code, value, floor) {
     let a = this.state;
+    if (code === 1 && floor != null && floor !== a.floor) return;
     if (a.drop || a.broken) return;
     if (code === 0) {
       if (!value) a.exhausted = false;
@@ -63,30 +64,51 @@ var Lift = class {
     }
   }
   wind(t) {
-    return (0.36 + Math.min(1.7, this.state.floor * 0.135)) * Math.cos(0.93 * t);
+    let f = this.state.floor, base = (0.36 + Math.min(1.7, f * 0.135)) * Math.cos(0.93 * t);
+    if (f < 2) return base;
+    let tide = Math.sin(2.6 * t + 0.8 * f);
+    return base + this.burst * Math.pow(Math.max(0, tide), 3) * Math.sin(5.2 * t + f);
+  }
+  next() {
+    const a = this.state, f = a.floor;
+    a.heavy = (f + 1) % 5 === 0;
+    a.budget = f < 2 ? 0 : Math.max(3.2, 6.4 - (f - 2) * 0.32) + (a.heavy ? 0.4 : 0);
+    a.left = a.budget;
+    a.auto = false;
+    this.burst = Math.min(1.75, 0.52 + f * 0.11);
+    this.phase = f < 2 ? -1.4 : -1.45 + 0.37 * Math.sin(f * 4.2);
+    this.direction = f >= 2 && f % 3 === 0 ? -1 : 1;
   }
   positionArm(p, t) {
-    let a = this.state, dx = 2.38 * Math.sin(this.phase), angle = a.floor % 4 * Math.PI / 4;
+    let a = this.state, dx = (this.direction || 1) * 2.38 * Math.sin(this.phase), angle = a.floor % 4 * Math.PI / 4;
     a.arm = [p.x + dx * Math.cos(angle), p.y + 3.14, p.z + dx * Math.sin(angle)];
-    const duration = Math.sqrt(2 * (3.14 - 0.7) / 9.81), mass = 2 * 2.7 * 2.7 * 0.7;
+    const duration = Math.sqrt(2 * (3.14 - 0.7) / 9.81), mass = (a.heavy ? 3.3 : 2) * 2.7 * 2.7 * 0.7;
     let push = 0;
     for (let k = 1; k <= duration * 60; k++) push += this.wind(t + k / 60) * (duration - (k - 0.5) / 60) / (60 * mass);
     a.forecast = [a.arm[0] + duration * 0.29 * a.wind + 5 * push, a.arm[2] + duration * 0.1 * a.wind + 1.8 * push];
   }
-  run(t) {
+  run(t, expired = false) {
     let a = this.state;
     if (a.broken) return;
     let b = this.list.at(-1);
     a.wind = this.wind(t);
     if (!a.drop) {
       let slow = a.clamp && a.energy > 0;
-      a.energy = limit(a.energy + (slow ? -0.012 : a.exhausted ? 0 : 2e-3), 0, 1);
+      a.gust = a.floor < 2 ? 0 : Math.max(0, Math.sin(2.6 * t + 0.8 * a.floor));
+      if (a.budget) a.left = Math.max(0, a.left - 1 / 60);
+      a.energy = limit(a.energy + (slow ? -(a.heavy ? 0.021 : 0.012 + Math.min(5e-3, a.floor * 6e-4)) : a.exhausted ? 0 : 2e-3), 0, 1);
       if (slow && a.energy === 0) {
         a.exhausted = true;
         a.clamp = false;
       }
-      this.phase += (slow ? 0.24 : 1) * (1.12 + Math.min(1.2, a.floor * 0.06)) / 60;
+      let speed = a.floor < 2 ? 1.12 + a.floor * 0.06 : 1.46 + Math.min(1.1, a.floor * 0.09) + 0.38 * Math.sin(t * 3.5 + a.floor);
+      this.phase += (slow ? 0.24 : 1) * speed / 60;
       this.positionArm(b.translation(), t);
+      if (!expired && a.budget && a.left <= 1e-7) {
+        a.auto = true;
+        this.control(1);
+        b = this.list.at(-1);
+      }
     } else {
       this.clock++;
       b.addForce({ x: a.wind * 5, y: 0, z: a.wind * 1.8 }, true);
@@ -110,6 +132,10 @@ var Lift = class {
       this.world.contactPair(b.collider(0), base.collider(0), (m) => {
         if (m.numSolverContacts() > 0) touching = true;
       });
+      if (touching && a.impact < t - 1.5) {
+        a.impact = t;
+        a.impulse = a.heavy ? 1 : 0.45;
+      }
       let calm = touching && norm(v.x, v.y, v.z) < 0.09 && norm(w.x, w.y, w.z) < 0.075 && Math.abs(p.y - q.y - 0.7) < 0.08;
       a.stable = calm ? a.stable + 1 : 0;
       if (a.stable >= 20) {
@@ -117,8 +143,8 @@ var Lift = class {
         a.chain = a.exact ? a.chain + 1 : 0;
         a.floor++;
         a.drop = false;
-        this.phase = -1.4;
-        a.energy = Math.min(1, a.energy + (a.exact ? 0.48 : 0.26));
+        this.next();
+        a.energy = Math.min(1, a.energy + (a.exact ? 0.55 : 0.17));
         a.wind = this.wind(t);
         this.positionArm(p, t);
       }
@@ -140,7 +166,7 @@ var Port = class extends Session {
     let d = this.d;
     if (this.n === 2 && d.elapsed >= 100 - 1e-8) d.outOfTime = true;
     this.L.forEach((l, i) => {
-      l.run(d.elapsed);
+      l.run(d.elapsed, d.outOfTime);
       if (d.scores[i] !== l.state.floor) {
         d.scores[i] = l.state.floor;
         this.emit((this.n === 2 ? i + 1 + "P \xB7 " : "") + (l.state.exact ? "\uC815\uC911\uC559 \xD7 " + l.state.chain : l.state.floor + "\uCE35 \uC548\uCC29"));
@@ -642,6 +668,13 @@ function harbour(a) {
   a.oval(truss, "!ff6354", -4.58, 7.82, 0, 0.117);
   a.bake(truss);
   let gantry = truss.getChildMeshes();
+  let shock = a.ring(null, "!fff4bc", 0, 0, 0, 1, 0.055);
+  let strips = times(7, (k) => a.box(null, "!c4e7fa", 0, 0, 0, 0.56 + 0.14 * k, 0.025, 0.025));
+  let load = a.group(0, 0, 0, crane);
+  for (let side of [-1, 1]) {
+    a.box(load, "!ff693d", side * 0.91, 0.04, 0, 0.16, 0.86, 2.79);
+    a.box(load, "!ffad3a", 0, 0.04, side * 0.94, 2.78, 0.86, 0.12);
+  }
   let bob = a.oval(null, "!ff8165", 0, 0, 0, 0.094);
   let guide = a.group(), lines = [];
   for (let side of [-1, 1]) for (let edge of [-1, 1]) {
@@ -661,6 +694,17 @@ function harbour(a) {
       m.position.set(...v.slice(0, 3));
       m.rotationQuaternion = new Q(...v.slice(3));
     });
+    load.setEnabled(r.heavy);
+    let age = d.elapsed - r.impact;
+    shock.setEnabled(age >= 0 && age < 0.33);
+    if (age >= 0 && age < 0.33) {
+      shock.position.set(b[0], y + 0.45, b[2]);
+      shock.scaling.setAll(1 + age * 6);
+    }
+    strips.forEach((m, j) => {
+      m.setEnabled(!preview && r.floor >= 2 && r.gust > 0.32);
+      m.position.set(b[0] + ((t * 6 + j * 3.17) % 10 - 5) * (r.wind < 0 ? -1 : 1), y + 0.9 + 0.54 * j, b[2] - 1.7);
+    });
     crane.setEnabled(!r.drop && !r.broken);
     crane.position.set(...r.arm);
     if (preview) crane.position.x = 1.85 * sin(t);
@@ -671,7 +715,8 @@ function harbour(a) {
     guide.position.set(px, y + 0.41, pz);
     let err = max(abs(px - b[0]), abs(pz - b[2]));
     for (let m of lines) m.material = a.color(err > 1.2 ? "!ff573b" : err < 0.14 ? "!63ffce" : "!ffd75b");
-    a.aim(b[0], y + 1.85, b[2], 5.32);
+    let kick = age >= 0 && age < 0.22 && r.impulse && !matchMedia("(prefers-reduced-motion: reduce)").matches ? r.impulse * 0.13 * sin(age * 59) * (1 - age / 0.22) : 0;
+    a.aim(b[0], y + 1.85 + kick, b[2], 5.32);
     return r.floor + "\uCE35\u3000" + (r.wind < 0 ? "\u2190 " : "\u2192 ") + abs(r.wind).toFixed(1) + "\u3000\uC81C\uB3D9 " + Math.round(100 * r.energy) + "%" + (d.players === 2 ? "\u3000\uC0C1\uB300 " + d.scores[1 - i] + " \xB7 " + max(0, ceil(100 - d.elapsed)) + "\uCD08" : "");
   } };
 }
@@ -1169,6 +1214,9 @@ var big = ui("#big");
 var gameNames = ["\uD0D1 \uC313\uAE30", "\uB450\uB354\uC9C0", null, "\uD3EC\uD1A0 \uB545", "\uB9C9\uACE0"];
 var headings = ["Sky Tower \xB7 \uBC14\uB2E4 \uC704\uC758 \uD0D1", "Mole World \xB7 \uD638\uB450 \uC815\uC6D0", null, "Photo World \xB7 \uC0AC\uC9C4 \uAD70\uB3C4", "\uB9C9\uACE0 \xB7 \uD654\uD22C\uC758 \uBC24"];
 var tips = ["\uAE38\uAC8C \uB20C\uB7EC \uD06C\uB808\uC778\uC744 \uB2A6\uCD94\uACE0 \uC190\uC744 \uB5BC\uC5B4 \uB193\uC544\uC694. \uBC14\uB78C\uACFC \uBB34\uAC8C\uC911\uC2EC\uC744 \uC0B4\uD53C\uC138\uC694.", "\uAE08\uBE5B\uC740 \uC774\uB3D9\uD558\uACE0 \uD22C\uAD6C\uB294 \uB450 \uBC88 \uCCD0\uC694. \uBCF4\uB77C\uC0C9\uC744 \uD53C\uD558\uACE0 \uB450\uB354\uC9C0 \uC655\uC744 \uC7A1\uC73C\uC138\uC694.", null, "\uACE0\uB9AC\uB97C \uB20C\uB7EC \uC601\uD1A0\uB97C \uB113\uD788\uC138\uC694. \uB0B4 \uB545\uC744 \uB450 \uBC88 \uB354 \uB204\uB974\uBA74 \uAD81\uC804\uC774 \uC0DD\uACA8\uC694.", "\uC544\uB798 \uD328\uB97C \uB20C\uB7EC \uD655\uC778\uD55C \uB4A4 \uD55C \uBC88 \uB354 \uB20C\uB7EC \uB0B4\uC138\uC694. \uD310\uC744 \uB04C\uC5B4 \uD68C\uC804\uD558\uACE0 \uB450 \uC190\uAC00\uB77D\uC73C\uB85C \uD655\uB300\uD574\uC694."];
+var gauge = ui("#pressure");
+var warned = "";
+var impactTime = -10;
 var stage;
 var renderer;
 var g = 0;
@@ -1240,6 +1288,9 @@ function reset() {
   stage.zoom = 1;
 }
 function prepare() {
+  gauge.hidden = true;
+  warned = "";
+  impactTime = -10;
   fp = 0;
   frames = 0;
   stage?.scene.dispose();
@@ -1254,7 +1305,7 @@ function prepare() {
   name.hidden = playing;
   document.body.classList.toggle("match", playing);
   document.body.dataset.game = g;
-  prompt.textContent = playing && g === 0 ? "\uB204\uB974\uBA74 \uAC10\uC18D\uD558\uACE0 \uB5BC\uBA74 \uB193\uC544\uC694. \uACE0\uB9AC\uB294 \uCC29\uC9C0 \uC608\uC0C1\uC810, \uBE68\uAC04 \uC810\uC740 \uBB34\uAC8C\uC911\uC2EC\uC774\uC5D0\uC694." : tips[g];
+  prompt.textContent = playing && g === 0 ? "\uAFB9 \uB20C\uB7EC \uAC10\uC18D\uD558\uACE0 \uB5BC\uBA74 \uB099\uD558\uD574\uC694. 3\uCE35\uBD80\uD130 \uC2DC\uAC04\uC774 \uB05D\uB098\uBA74 \uC790\uB3D9\uC73C\uB85C \uB5A8\uC5B4\uC838\uC694." : tips[g];
   screen.textContent = "";
   picked = null;
   handKey = "";
@@ -1355,7 +1406,7 @@ var multi = false;
 board.onpointerdown = (e) => {
   board.setPointerCapture(e.pointerId);
   let x = e.offsetX, y = e.offsetY;
-  pressed.set(e.pointerId, { x, y, x0: x, y0: y });
+  pressed.set(e.pointerId, { x, y, x0: x, y0: y, floor: data.sites?.[seat]?.floor });
   multi = pressed.size > 1;
   if (g === 0 && playing) send(0, multi ? 0 : 1);
   if (g === 1 && playing) {
@@ -1386,7 +1437,7 @@ board.onpointerup = (e) => {
   if (!p) return;
   if (held || !playing || data.result) return;
   if (!multi && !p.rotated) {
-    if (g === 0) send(1);
+    if (g === 0) send(1, 0, p.floor);
     if (g >= 3) {
       let id = stage.pick(e.offsetX, e.offsetY);
       if (id == null) return;
@@ -1451,6 +1502,25 @@ function frame() {
   }
   let label = renderer.draw(data, seat, now, !playing, picked);
   if (playing) {
+    if (!g) {
+      const r = data.sites[seat];
+      gauge.hidden = !r.budget || !!data.result || r.broken;
+      if (r.impact > impactTime) {
+        impactTime = r.impact;
+        chirp(r.impulse === 1 ? 84 : 140, true);
+      }
+      if (!gauge.hidden) {
+        const tick = Math.ceil(r.left), urgent = r.left <= 1.5 && !r.drop;
+        gauge.classList.toggle("urgent", urgent);
+        gauge.firstChild.textContent = r.drop ? r.auto ? "\uC2DC\uAC04 \uC885\uB8CC \xB7 \uC790\uB3D9 \uB099\uD558" : "\uCC29\uC9C0 \uC911" : (r.heavy ? "\uC911\uB7C9 \uBE14\uB85D \xB7 " : r.gust > 0.55 ? "\uB3CC\uD48D \xB7 " : "") + (r.floor + 1) + "\uCE35 \uB3C4\uC804\u3000" + r.left.toFixed(1) + "\uCD08";
+        gauge.lastChild.style.transform = "scaleX(" + (r.drop ? 0 : r.left / r.budget) + ")";
+        if (!r.drop && tick <= 3 && warned !== r.floor + "-" + tick) {
+          warned = r.floor + "-" + tick;
+          chirp(1060 - tick * 145);
+        }
+        prompt.textContent = r.heavy ? "\uC8FC\uD669 \uB760\uB294 \uBB34\uAC70\uC6B4 \uBE14\uB85D\uC774\uC5D0\uC694. \uC81C\uB3D9\uB825\uC774 \uBE68\uB9AC \uC904\uC5B4\uC694." : "\uB3CC\uD48D\uC5D0 \uC6C0\uC9C1\uC774\uB294 \uACE0\uB9AC\uB97C \uC625\uC0C1 \uC911\uC559\uC5D0 \uB9DE\uCD94\uC138\uC694. \uC815\uC911\uC559\uC740 \uC81C\uB3D9\uB825 +55%";
+      }
+    }
     if (g === 4 && !held) hand();
     if (data.result && name.hidden) {
       let key = "dawn_island_" + g + "_" + data.players, score = g === 3 ? data.scores[seat % 2] : data.scores[seat], best = score;

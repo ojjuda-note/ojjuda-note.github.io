@@ -41,7 +41,7 @@
   photo_ttang:'2.0.0',
   mole:'2.0.0',
   runner:'3.13.0',
-  stacker:'3.0.0',
+  stacker:'3.1.0',
   breakout:'1.16.0',
   spot:'1.21.0',
   screw:'2.32.0',
