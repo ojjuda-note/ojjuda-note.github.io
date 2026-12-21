@@ -199,3 +199,8 @@ html.agit-map-panel .map-heading .space-map button {padding-inline:19px}
 :host(#world-group-tab) #app .room-body:has(#calendar:not([hidden])) .room-sort {display:none}
 :host(#world-group-tab) #app .filter-row [data-action=clear-date]:not([hidden]) {padding-inline:6px;font-size:12px}
 :host(#world-group-tab) #app .room-body:has(#calendar:not([hidden])) .group-room-hero:not([data-cover]) {min-height:64px}
+
+body.world-redesign .main .space-arcade .space-filtering :is(.arcade-promotions,.as-recent,.game-section-heading),
+body.world-redesign .main .space-account .ojjuda-settings-heading button:disabled::after {display:none!important}
+body.world-redesign .main .space-account .ojjuda-settings-heading button:disabled {opacity:1;cursor:default}
+body.world-redesign .main .space-search:focus {outline:2px solid var(--accent);outline-offset:-2px}

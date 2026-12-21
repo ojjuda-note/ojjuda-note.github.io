@@ -21,10 +21,33 @@
     const field=document.createElement('input');
     field.className='space-search'; field.type='search'; field.placeholder=label;
     field.setAttribute('aria-label',label);
+    field.enterKeyHint='search';
+    field.addEventListener('keydown',event=>{
+      if(event.isComposing)return;
+      if(event.key==='Enter'){
+        event.preventDefault();
+        field.blur();
+      }else if(event.key==='Escape'&&field.value){
+        event.preventDefault();
+        event.stopPropagation();
+        field.value='';
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
     field.addEventListener('input',()=>run(field.value));
     return field;
   }
   const norm=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase();
+  const initials='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function matcher(value){
+    const word=norm(value);
+    const byInitial=word && [...word].every(c=>initials.includes(c));
+    return text=>{
+      const label=norm(text);
+      return label.includes(word)||!!byInitial&&label.replace(/[가-힣]/g,c=>
+        initials[Math.floor((c.charCodeAt(0)-0xac00)/588)]).includes(word);
+    };
+  }
   function empty(text) {
     const msg=document.createElement('p');
     msg.className='space-empty';msg.setAttribute('role','status');msg.hidden=true;
@@ -67,9 +90,12 @@
     function filter() {
       const word=norm(field.value);
       const pinned=star.getAttribute('aria-pressed')==='true';
+      const matches=matcher(word);
+      box.classList.toggle('space-filtering',!!word||pinned);
       let found=false;
       for(const card of grid.querySelectorAll('.gbtn')){
-        const show=(!pinned||card.classList.contains('arcade-pinned'))&&norm(card.textContent).includes(word);
+        const name=card.querySelector('.game-name')?.firstChild?.textContent||card.textContent;
+        const show=(!pinned||card.classList.contains('arcade-pinned'))&&matches(name);
         card.classList.toggle('space-omit',!show);
         if(show&&!card.hidden)found=true;
       }
@@ -105,32 +131,35 @@
       const list=group.querySelector('.ojjuda-settings-list');
       if(!heading||!list)return null;
       const title=heading.textContent.trim();
-      const toggle=button(title,()=>set(toggle.getAttribute('aria-expanded')!=='true'));
+      let expanded;
+      const toggle=button(title,()=>set(!expanded));
       function set(open){
-        toggle.setAttribute('aria-expanded',String(open));
-        list.classList.toggle('space-omit',!open);
+        expanded=open;
+        toggle.setAttribute('aria-expanded',String(open||toggle.disabled));
+        list.classList.toggle('space-omit',!open&&!toggle.disabled);
       }
       heading.replaceChildren(toggle);
       set(title==='이용 설정'||!!list.querySelector('details[open]'));
       list.addEventListener('toggle',e=>{if(e.target.open)set(true);},true);
       group.classList.toggle('space-usage',title==='이용 설정');
-      return {group,title,toggle,list};
+      return {group,title,toggle,list,refresh:()=>set(expanded)};
     }).filter(Boolean);
     const field=search('설정 검색',value=>{
       let count=0;
       const word=norm(value);
-      for(const {group,title,toggle,list} of rows){
+      const matches=matcher(word);
+      for(const {group,title,toggle,list,refresh} of rows){
         let match=false;
         for(const child of list.children){
           const label=child.querySelector('.ojjuda-settings-label')?.textContent||child.textContent;
-          const ok=norm(title+label).includes(word);
+          const ok=matches(title+label);
           child.classList.toggle('space-omit',!ok);
           if(ok)match=true;
         }
         if(match)count++;
         group.classList.toggle('space-omit',!match);
-        list.classList.toggle('space-omit',!word&&toggle.getAttribute('aria-expanded')!=='true');
         toggle.disabled=!!word;
+        refresh();
       }
       msg.hidden=!!count;
     });
