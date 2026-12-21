@@ -157,8 +157,8 @@ test('bumped cache versions clear older shell and recording caches',()=>{
   }
   const offline=readFileSync(new URL('../sleep/offline.js',import.meta.url),'utf8')
   assert.match(offline,/sleep-shell-11/)
-  assert.match(offline,/sleep-recordings-8/)
-  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-8/)
+  assert.match(offline,/sleep-recordings-9/)
+  assert.match(readFileSync(new URL('../sleep/media.mjs',import.meta.url),'utf8'),/sleep-recordings-9/)
   // The shared star shell must ask for the same sleep files.
   for(const file of ['sleep.html','index.html']){
     const page=readFileSync(new URL('../star/'+file,import.meta.url),'utf8')

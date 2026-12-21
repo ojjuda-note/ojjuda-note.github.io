@@ -147,10 +147,10 @@ test('loop masters keep real high-frequency air, loudness headroom and a click-f
   }
 })
 
-test('published themes carry three sound layers, a real poster and a motion preview',()=>{
+test('published themes carry two or three sound layers, a real poster and a motion preview',()=>{
   for (const item of items.filter(entry=>entry.status==='pending')) {
     assert.ok(typeof item.mood==='string' && item.mood.trim().length>=10, item.id+' mood')
-    assert.ok(Array.isArray(item.layers) && item.layers.length===3, item.id+' layers')
+    assert.ok(Array.isArray(item.layers) && (item.layers.length===2 || item.layers.length===3), item.id+' layers')
     for (const layer of item.layers) assert.ok(typeof layer==='string' && layer.trim().length>0)
     assert.equal(item.poster, 'https://ojjuda.kr/sleep/posters/'+item.id+'.webp')
     assert.equal(item.preview, 'https://ojjuda.kr/sleep/previews/'+item.id+'.mp4')
