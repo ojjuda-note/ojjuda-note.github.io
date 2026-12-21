@@ -4,7 +4,7 @@
 | 파일 | 규격 | 길이 | 용량 |
 |---|---|---|---|
 | `video.mp4` | MP4 · H.264 High@L4.1 · yuv420p(bt709/tv) · 1920×1080 · 23.976 fps · 무음 1트랙 · faststart | 127.6275초 (3060프레임) | 62,452,425 B (59.6 MiB) · 3.91 Mbps |
-| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 256 kbps · faststart | 130.000초 | 4,193,969 B (4.00 MiB) |
+| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 320 kbps급(실측 336.6 kbps) · faststart | 150.000초 | 6,341,298 B (6.05 MiB) |
 
 ## 원본 영상 (실사 고정 컷)
 - 제목: **Raindrops Flowing on Glass** — "Raindrops on a window at night with blurred city lights in the background."
@@ -16,13 +16,17 @@
 - 내용: 밤 창문 유리에 맺힌 빗방울과 위에서 아래로 흐르는 빗줄기, 뒤편 도시 불빛(보케). **카메라 고정** — 원본 0.3초–15.5초 구간 사이 배경 이동·확대 없음(특징점 템플릿 매칭·ECC 이동량: 스케일 0.9998, 이동 0.7 px). 원본 자체에 빗방울 흐름의 실제 움직임이 계속 있음(프레임 차이 평균 7~9/255).
 - 후보 비교에서 제외한 원본들: Pexels 28911881·31042229·4458918(패닝·줌 있음), 9945249(낮·청색), 6237715(움직임 미미, 끝이 검게 페이드), Mixkit 28085 외 다수(720p 이하만 제공).
 
-## 원본 음원 (실녹음)
-- 제목: **RAIN on glass window.wav** — "Light rain on a glass window indoor"
-- 작성자: **nicoproson** (Freesound #648529)
-- 페이지: https://freesound.org/people/nicoproson/sounds/648529/
-- 라이선스: **CC0 1.0 Universal (Public Domain Dedication)** — https://creativecommons.org/publicdomain/zero/1.0/ — 출처 표기 없이 상업·비상업 자유 이용·개작 가능 (2026-12-21 확인)
-- 내려받은 파일: Freesound 공개 HQ 미리보기 `https://cdn.freesound.org/previews/648/648529_457982-hq.mp3` (48 kHz 스테레오 · 약 184 kbps · 173.93초). 원본은 96 kHz 무손실이며 Freesound 로그인 후 내려받는 파일임을 기록.
-- 내용: 실내에서 유리창에 내리는 가벼운 빗소리. 스테레오 상관도 0.34로 좌우 폭이 넓고, 저역 럼블 없이 120 Hz–2 kHz 중심의 부드러운 빗소리. 3초~125초 구간 레벨 일정(약 −46±2 dBFS), 125초 이후 완만히 작아지고 160초 이후 페이드아웃.
+## 원본 음원 (실녹음 · 손실 없는 CC0 원본)
+
+모든 레이어는 **BigSoundBank**(작성자 Joseph SARDIN, https://bigsoundbank.com)의 손실 없는 원본 파일을 내려받았다. 각 음원 페이지의 라이선스 표기는 `CC0 (public domain): Free and royalty-free`이며, 라이선스 안내 페이지(https://bigsoundbank.com/licenses.html)에서 **Creative Commons CC0 1.0 Universal (Public Domain Dedication)** — 상업 이용·개작·재배포 자유, 출처 표기 비의무(권장 문구: `Additional sounds: Joseph SARDIN - BigSoundBank.com`)를 2026-12-21 확인했다. 유상 스톡·유료 API·계정 로그인은 사용하지 않았다.
+
+| 레이어 | 원본 (BigSoundBank ID · 형식) | 사용 구간 | 역할 |
+|---|---|---|---|
+| 유리창에 맺히는 빗방울 | #1297 [Rain on car windshield #2](https://bigsoundbank.com/rain-on-car-windshield-2-s1297.html) — 48 kHz·24-bit·모노, 84.95초 | 전체(85초 루프) | 유리에 직접 닿는 굵은 빗방울의 근경 |
+| 유리창에 맺히는 빗방울 | #1290 [Rain on Puddle](https://bigsoundbank.com/rain-on-puddle-s1290.html) — 48 kHz·24-bit·모노, 77.96초 | 전체(78초 루프) | 처마 빗방울의 또렷한 고주파 디테일 |
+| 창밖을 채우는 빗줄기 | #1019 [Summer Rain on Terrace](https://bigsoundbank.com/summer-rain-on-terrace-s1019.html) — 48 kHz·16-bit·스테레오, 156.72초 | 0.0–153.0초 | 창밖을 채우는 넓은 원경 빗소리 |
+| 먼 천둥과 밤바람 | #1714 [Wind from inside #1](https://bigsoundbank.com/wind-from-inside-1-s1714.html) — 48 kHz·24-bit·스테레오, 112.67초 | 전체(113초 루프) | 창문 너머로 들리는 낮은 밤바람 |
+| 먼 천둥과 밤바람 | #3184 [Thunder #11](https://bigsoundbank.com/thunder-11-s3184.html) — 48 kHz·24-bit·모노, 35.2초 / #3181 [Thunder #8](https://bigsoundbank.com/thunder-8-s3181.html) — 48 kHz·24-bit·모노, 41.6초 | 각 첫 구간을 22초·97초 지점에 배치 | 천천히 번지는 먼 천둥 (130 Hz 이하로 다듬어 멀리서 들리는 느낌) |
 
 ## 가공 내역
 ### 영상
@@ -33,11 +37,17 @@
 5. **검수**: 1%, 50%, 99% 위치와 루프(340·680프레임)·연결(1020프레임) 이음새 전후 프레임을 추출해 눈으로 확인했다. 자연스러운 푸른 밤 색감과 또렷한 빗줄기·보케가 유지되고 블록 노이즈가 없다. 압축 후 인접 프레임 차이 평균(160×90)은 이음새 0.99/255·연결 1.49/255로 연속 구간(0.81–1.53)과 같은 수준이다. `node --test tests/sleep-media.test.mjs` 통과.
 
 ### 음원
-1. 원본에서 4.0초–137.0초(133.0초) 구간 사용. 서브소닉 제거용 `highpass=f=30:poles=2`만 적용.
-2. **라우드니스 맞춤**: 구간 통합 라우드니스 −38.6 LUFS → +16.6 dB 선형 게인 → −22.0 LUFS, 최대 피크 −2.4 dBFS(리미터 불필요).
-3. **3.0초 등파워 크로스페이드 루프**: 마지막 3초(테일)를 페이드아웃(cos)하면서 처음 3초(헤드)를 페이드인(sin)해 겹치고, 그 뒤 본체(3초–130초)를 이어 130.0초 완성. 이음새 샘플 점프 0.0066(일반 샘플 점프 99백분위 0.039)로 클릭·팝 없음. AAC 디코딩 후에도 이음새 점프 0.0011(99.9백분위 0.054).
-4. **6 kHz 위 부드러운 고주파 롤오프**: `lowpass=f=6000:poles=2,highshelf=f=5000:g=-6:t=q:w=0.7`. 최종 스펙트럼에서 6 kHz 이상 에너지 약 0.1%(6–8 kHz 0.07%, 8 kHz 이상 0.01%).
-5. **인코딩**: AAC-LC, 48 kHz 스테레오, 256 kbps, `-movflags +faststart`. 최종 실측 −22.5 LUFS, 피크 −4.3 dBFS.
+1. **레이어별 다듬기(공진 피크만 부분 보정, 6 kHz 저역통과 없음)**: 전 레이어에 초저역 정리용 `highpass=f=28~70:poles=2`만 적용했다. #1297·#1019·#1714는 공진 피크가 없어 추가 EQ를 하지 않았다. 천둥(#3184·#3181)만 멀리서 들리도록 `lowpass=f=130`·`lowpass=f=95`로 저역만 남겼다.
+2. **스테레오 공간감**: 모노 원본(#1297·#1290·천둥)은 중앙에 두고, 스테레오 원본(#1019·#1714)은 미드/사이드 비를 키워(사이드 ×1.6 / ×1.7) 폭을 넓혔다. 최종 좌우 상관도 0.59(M/S −5.8 dB)으로 넓고 안정적인 공간감을 확인했다.
+3. **레벨 설계**: 유리창 근경 −26.3 dBFS, 창밖 빗줄기 −24.8 dBFS, 밤바람 −37.5 dBFS, 천둥 RMS −44/−47 dBFS로 잡아 근경→원경→공기 순으로 자연스럽게 겹쳤다. #1019의 완만한 레벨 변화는 12초 이동평균(±5 dB 한도)으로 평탄화했다.
+4. **심리스 루프**: 각 레이어를 3.0초 등파워(cos/sin) 크로스페이드로 150.000초 루프로 만든 뒤 합쳤다. 천둥은 루프 안(22초·97초)에 페이드 인/아웃으로 배치해 경계에 닿지 않는다.
+5. **마스터링**: 통합 라우드니스 **−22.1 LUFS**, LRA 4.4 LU, True Peak **−2.8 dBFS**, 샘플 피크 −3.15 dBFS, RMS −26.28 dBFS. 클리핑 샘플 0개. 필요 시에만 미세한 리미터(`alimiter`)로 순간 피크를 잡았다.
+6. **인코딩**: AAC-LC, 48 kHz 스테레오, `-b:a 320k`(실측 평균 336.6 kbps), `-movflags +faststart`, 150.000초·6.05 MiB.
+7. **검증**:
+   - 스펙트럼(Welch 16384): 6 kHz 이상 에너지 **12.69%**(6–10 kHz 7.83%, 10–16 kHz 3.93%, **16–20 kHz 0.56%**, 20 kHz 이상 0.36%), 99.9% 롤오프 22,863 Hz. 기존 6 kHz 롤오프 마스터(6 kHz 이상 0.11%, 16 kHz 이상 0%)와 대비된다.
+   - 루프 이음새(AAC 디코딩 후): 마지막→처음 샘플 점프 0.0186(일반 샘플 점프 99백분위 0.0712), 2차 차분 0.0161(99.99백분위 0.4187) → 틱/팝 0. 이음새 앞뒤 100 ms RMS도 −29.7/−30.4 dBFS로 끊김 없음.
+   - 클리핑 0, DC 오프셋 L −0.000001 / R +0.000002. 100 ms 창 최저 RMS −31.2 dBFS, 최고 −22.3 dBFS로 정적 구간 없이 연속된다.
+8. **영상-음원 관계**: 영상(127.63초)과 음원(150.00초)은 독립적으로 반복된다.
 
 ## 확인 날짜
 원본 페이지·라이선스 확인 및 가공·검수: 2026-12-21 (Asia/Seoul)

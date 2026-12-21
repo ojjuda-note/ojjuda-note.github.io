@@ -4,7 +4,7 @@
 | 파일 | 규격 | 길이 | 용량 |
 |---|---|---|---|
 | `video.mp4` | MP4 · H.264 High@L4.1 · yuv420p(bt709/tv) · 1920×1080 · 25 fps · 무음 1트랙 · faststart | 124.000초 (3100프레임) | 61,270,018 B (58.4 MiB) · 3.95 Mbps |
-| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 256 kbps · faststart | 147.000초 | 4,686,818 B (4.47 MiB) |
+| `audio.m4a` | M4A · AAC-LC · 48 kHz 스테레오 · 320 kbps급(실측 356.1 kbps) · faststart | 150.000초 | 6,707,208 B (6.40 MiB) |
 
 ## 원본 영상 (실사 고정 컷)
 - 제목: **Close Up of Burning Wood** — "Captivating close-up of fire flames dancing against darkness."
@@ -16,13 +16,15 @@
 - 내용: 장작이 탄 자리에서 활활 타오르는 불꽃·불티·붉은 숯과 연기(검은 배경). **카메라 고정** — 76초 전체에서 배경의 통나무·숯 구조가 같은 위치(정적 패치 템플릿 매칭 이동 0~2 px, 팬·줌 없음). 원본 자체에 불꽃·불티의 실제 움직임이 계속 있음(프레임 차이 평균 5/255).
 - 후보 비교에서 제외한 원본들: Pexels 14970881(천천히 패닝), 29379633(카메라 이동·자색 색조), 36425432(원경에서 불이 작아지고 청회색 하늘), 33667473(화로 불꽃이 작고 어두움).
 
-## 원본 음원 (실녹음)
-- 제목: **campfire.wav**
-- 작성자: **Spandau** (Freesound #40699)
-- 페이지: https://freesound.org/people/Spandau/sounds/40699/
-- 라이선스: **CC0 1.0 Universal (Public Domain Dedication)** — https://creativecommons.org/publicdomain/zero/1.0/ — 출처 표기 없이 상업·비상업 자유 이용·개작 가능 (2026-12-21 확인)
-- 내려받은 파일: Freesound 공개 HQ 미리보기 `https://cdn.freesound.org/previews/40/40699_25133-hq.mp3` (48 kHz 스테레오 · 약 192 kbps · 236.20초). 원저자 설명: "A campfire recorded with two stereo omni's spaced a foot apart in beautiful Vermont. … uncompressed 24bit, 48khz". 원본은 24비트 48 kHz 무손실이며 Freesound 로그인 후 내려받는 파일임을 기록.
-- 내용: 실제 캠프파이어 장작 타는 소리. 70%가 20–120 Hz의 낮은 타는 소리(불의 포효)이고, 2–6 kHz 구간에 장작이 툭툭 튀는 크래클이 간헐적으로 섞임. 전체 구간 레벨 −32±2 dBFS로 일정.
+## 원본 음원 (실녹음 · 손실 없는 CC0 원본)
+
+모든 레이어는 **BigSoundBank**(작성자 Joseph SARDIN, https://bigsoundbank.com)의 손실 없는 원본 파일을 내려받았다. 각 음원 페이지의 라이선스 표기는 `CC0 (public domain): Free and royalty-free`이며, 라이선스 안내 페이지(https://bigsoundbank.com/licenses.html)에서 **Creative Commons CC0 1.0 Universal (Public Domain Dedication)** — 상업 이용·개작·재배포 자유, 출처 표기 비의무(권장 문구: `Additional sounds: Joseph SARDIN - BigSoundBank.com`)를 2026-12-21 확인했다. 유상 스톡·유료 API·계정 로그인은 사용하지 않았다.
+
+| 레이어 | 원본 (BigSoundBank ID · 형식) | 사용 구간 | 역할 |
+|---|---|---|---|
+| 포근하게 번지는 불길 | #2856 [Fireplace #4](https://bigsoundbank.com/fireplace-4-s2856.html) — 48 kHz·24-bit·스테레오, 79.14초 / #0031 [Fireplace #2](https://bigsoundbank.com/fireplace-2-s0031.html) — 44.1 kHz·16-bit·스테레오, 60.0초(48 kHz 변환) | 전체(각각 79초·60초 루프) | 따뜻한 불길과 16–20 kHz 공기감의 몸체 |
+| 타닥거리는 장작 소리 | #0989 [Big branching fire #3](https://bigsoundbank.com/big-branching-fire-3-s0989.html) — 48 kHz·16-bit·모노, 128.02초 / #0988 [Big branching fire #2](https://bigsoundbank.com/big-branching-fire-2-s0988.html) — 48 kHz·16-bit·모노, 76.07초 | 전체(서로 다른 주기로 루프) | 장작이 튀는 크래클 (두 원본의 루프 주기를 다르게 해 반복이 겹치지 않음) |
+| 밤 숲의 바람과 풀벌레 | #0904 [Wind in the Trees](https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html) — 48 kHz·16-bit·스테레오, 218.44초 / #1880 [Campaign at Night #4](https://bigsoundbank.com/campaign-at-night-4-s1880.html) — 48 kHz·24-bit·스테레오, 299.1초 | 0–153초 | 밤 숲의 나뭇잎 바람과 먼 풀벌레·개구리 |
 
 ## 가공 내역
 ### 영상
@@ -33,11 +35,17 @@
 5. **검수**: 1%, 50%, 99% 위치와 루프 이음새(1550프레임) 전후 프레임을 추출해 눈으로 확인했다. 검은 배경과 또렷한 불꽃·붉은 숯, 화면 가운데 불꽃이 유지되고 블록 노이즈가 없다. 압축 후 인접 프레임 차이 평균(160×90)은 이음새 4.39/255로 연속 구간(4.0–7.4)과 같거나 더 매끄럽다. `node --test tests/sleep-media.test.mjs` 통과.
 
 ### 음원
-1. 원본에서 0.0초–150.0초(150.0초) 구간 사용. 서브소닉 제거용 `highpass=f=30:poles=2`만 적용.
-2. **라우드니스 맞춤**: 구간 통합 라우드니스 −33.5 LUFS, 순간 피크 −0.2 dBFS → +11.5 dB 게인 후 크래클의 순간 피크를 부드럽게 누르는 리미터(`alimiter limit=0.85 attack=4ms release=60ms`, 4회 반복 보정)를 거쳐 −22.1 LUFS, 피크 −0.7 dBFS로 맞춤 → 최종 −22.2 LUFS, 피크 −2.1 dBFS. (원본 크래클 다이내믹이 커서 리미터가 필요했으며, 리미터는 피크 순간에만 동작.)
-3. **3.0초 등파워 크로스페이드 루프**: 마지막 3초(테일)를 페이드아웃(cos)하면서 처음 3초(헤드)를 페이드인(sin)해 겹치고 본체(3초–147초)를 이어 147.0초 완성. 이음새 샘플 점프 0.0037(일반 샘플 점프 99백분위 0.016)로 클릭·팝 없음. AAC 디코딩 후 이음새 점프 0.072는 크래클 소리의 일반 샘플 점프 분포(99.99백분위 0.083, 최대 0.268) 안쪽.
-4. **6 kHz 위 부드러운 고주파 롤오프**: `lowpass=f=6000:poles=2,highshelf=f=5000:g=-6:t=q:w=0.7`. 최종 스펙트럼에서 6 kHz 이상 에너지 약 0.01%.
-5. **인코딩**: AAC-LC, 48 kHz 스테레오, 256 kbps, `-movflags +faststart`.
+1. **레이어별 다듬기(공진 피크만 부분 보정, 6 kHz 저역통과 없음)**: 전 레이어 `highpass=f=28~80:poles=2`. #2856의 794 Hz 공진은 `equalizer=f=800:t=q:w=3:g=-2.0`으로 −2 dB만 부드럽게 눌렀고, #0904의 5.04 kHz는 `q=3:g=-1.5`, #1880의 풀벌레 피크(4·5·8 kHz)는 `q=2~3:g=-3~-4`로 좁게 다듬어 날카로움만 줄였다. 6 kHz 이상 급격한 롤오프나 하이셸프 감쇠는 적용하지 않았다.
+2. **다층 믹스**: 따뜻한 불길(2856+0031)을 −28.5 dBFS RMS, 장작 크래클(0989+0988)을 −35.5 dBFS RMS, 밤 숲 공기(0904+1880)를 −39.5 dBFS RMS로 잡아 균형을 맞췄다. #2856·#0031·#0989·#0988은 크래클 순간 피크가 커서 레이어별로 `alimiter`(attack 3~4 ms, release 70~100 ms)로 순간 피크만 정리한 뒤 RMS를 맞췄다.
+3. **스테레오 공간감**: 24비트 스테레오 원본(#2856·#1880)과 넓은 상관도의 #0031(상관도 0.0)을 섞어 최종 좌우 상관도 0.60(M/S −6.1 dB)을 얻었다.
+4. **심리스 루프**: 각 레이어를 3.0초 등파워 크로스페이드로 150.000초 루프로 만든 뒤 합쳤다. #0989(128초)·#0988(76초)은 각자 3초 크로스페이드 루프 후 150초로 이어 붙여 반복 주기가 서로 어긋난다.
+5. **마스터링**: 통합 라우드니스 **−22.1 LUFS**, LRA 1.6 LU, True Peak **−1.7 dBFS**, 샘플 피크 −4.11 dBFS, RMS −26.46 dBFS. 클리핑 샘플 0개.
+6. **인코딩**: AAC-LC, 48 kHz 스테레오, `-b:a 320k`(실측 평균 356.1 kbps), `-movflags +faststart`, 150.000초·6.40 MiB.
+7. **검증**:
+   - 스펙트럼: 6 kHz 이상 에너지 **26.88%**(6–10 kHz 12.53%, 10–16 kHz 10.53%, **16–20 kHz 2.87%**, 20 kHz 이상 0.94%), 99.9% 롤오프 23,004 Hz. 기존 6 kHz 롤오프 마스터(6 kHz 이상 0.02%, 16 kHz 이상 0%)와 대비된다.
+   - 루프 이음새(AAC 디코딩 후): 샘플 점프 0.0441(일반 99백분위 0.1256), 2차 차분 0.1096(99.99백분위 0.9438) → 틱/팝 0. 이음새 앞뒤 100 ms RMS −27.9 dBFS 내외로 자연스럽게 이어진다(기존 마스터의 0.072 점프·99백분위 0.008 초과 문제 해소).
+   - 클리핑 0, DC 오프셋 L +0.000005 / R +0.000006. 100 ms 창 최저 RMS −32.0 dBFS, 최고 −21.6 dBFS.
+8. **영상-음원 관계**: 영상(124.0초)과 음원(150.0초)은 독립적으로 반복된다.
 
 ## 확인 날짜
 원본 페이지·라이선스 확인 및 가공·검수: 2026-12-21 (Asia/Seoul)
