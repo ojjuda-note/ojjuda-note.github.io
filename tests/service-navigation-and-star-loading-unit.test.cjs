@@ -37,9 +37,9 @@ test('every service settings page shows one tester recruitment banner',()=>{
 function routeFixture(fail,skip=false){
  const els=new Map();
  const make=id=>{const el=new Tag(id);el.hidden=id==='skyLoadRetry';el.media='';el.remove=()=>els.delete(id);el.focus=()=>{};els.set(id,el);return el;};
- for(const id of ['map-screen','stories-screen','skyLoad','skyLoadRetry','skyLoadMessage','meta','map','stories','depth','chart'])make(id);
+ for(const id of ['map-screen','stories-screen','skyLoad','skyLoadRetry','skyLoadMessage','meta','map','stories','sleep','depth','chart'])make(id);
  const doc={getElementById:id=>els.get(id),querySelector:s=>s.includes('theme-color')?els.get('meta'):els.get(s.match(/"([^"]+)"/)[1]),querySelectorAll:()=>[],addEventListener(){},body:new Tag('body')};
- const context={document:doc,location:{href:'https://fixture.test/star/',reload(){}},window:{scrollTo(){},addEventListener(){}},history:{state:{},replaceState(){}},URL,AbortController,console:{error(){}},leaveFilm(){},updateMusicButtons(){},setTimeout,clearTimeout};
+ const context={document:doc,location:{href:'https://fixture.test/star/',reload(){}},window:{scrollTo(){},addEventListener(){}},history:{state:{},replaceState(){}},URL,AbortController,console:{error(){}},leaveFilm(){},setSleepMode(){},updateMusicButtons(){},setTimeout,clearTimeout};
  let resolve,reject;const app=new Promise((r,j)=>{resolve=r;reject=j;});
  context.loadModule=name=>name.includes('app.js')?app:Promise.resolve({});
  // Exercise the original navigation flow with only its module import boundary stubbed.

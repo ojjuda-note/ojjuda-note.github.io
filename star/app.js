@@ -34,11 +34,11 @@ let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer
 const visitDeep=deepSky(drawSoon,()=>toast('희미한 별 자료를 다시 불러오는 중이에요.'));
 let pointers=new Map(),gesture=null,lastPinch=0,cardMap=new Map(),shownObject=null,userMoved=false;
 let groundCeiling=-1;
-const markTarget=targetGuide($('targetGuide'),$('view'),$('object'),document.querySelector('.explore-nav'),drawSoon);
+const markTarget=targetGuide($('targetGuide'),$('view'),$('object'),document.querySelector('#map-screen .mode-switch'),drawSoon);
 const showers=meteorLayer($('meteors'),()=>({w,h,cam,scale,aboveTerrain}),toast);
 const positionBanners=groundBanners($('view'),$('groundBanners'),[
  document.querySelector('.az-widget'),document.querySelector('.mapbar'),document.querySelector('.zoom'),
- document.querySelector('.sky-head'),document.querySelector('.explore-nav')
+ document.querySelector('.sky-head'),document.querySelector('.explore-nav'),document.querySelector('#map-screen .mode-switch')
 ],()=>{if(initialized)drawSoon();});
 const image=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src;});
 const read=async (name,signal)=>{const r=await fetch('./assets/'+name,{signal});if(!r.ok)throw Error(name);return r.json();};

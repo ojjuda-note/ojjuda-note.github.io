@@ -15,6 +15,15 @@ try { position = Number(sessionStorage.getItem(bookmark)) || 0; } catch {}
 
 let leaving = false;
 let pending = false;
+let sleepMode = Boolean(document.getElementById('sleep-screen'));
+
+export function setSleepMode(active) {
+  sleepMode = active;
+  leaving = false;
+  track.muted = active;
+  if (active) suspend();
+  updateMusicButtons();
+}
 
 export function updateMusicButtons() {
   const playing = !track.paused && !track.ended;
@@ -24,8 +33,8 @@ export function updateMusicButtons() {
   }
 }
 function canPlay() {
-  const film = document.querySelector('video');
-  return enabled && !leaving && !document.hidden && (!film || film.paused || film.ended);
+  const film = document.querySelector('#film');
+  return !sleepMode && enabled && !leaving && !document.hidden && (!film || film.paused || film.ended);
 }
 async function start() {
   if (!track.paused || pending || !canPlay()) return;
@@ -49,6 +58,8 @@ function suspend() {
   savePosition();
   track.pause();
 }
+// Native media controls can issue play without calling start().
+track.addEventListener('play', () => { if (sleepMode) suspend(); });
 track.addEventListener('loadedmetadata', () => {
   if (position > 0 && Number.isFinite(track.duration)) {
     track.currentTime = position % track.duration;
@@ -58,7 +69,7 @@ track.addEventListener('loadedmetadata', () => {
 for (const event of ['playing','pause','error']) track.addEventListener(event, updateMusicButtons);
 
 document.addEventListener('click', event => {
-  if (!event.target.closest?.('.music-toggle')) return;
+  if (sleepMode || !event.target.closest?.('.music-toggle')) return;
   enabled = track.paused && !pending;
   try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
   if (enabled) {
@@ -71,23 +82,25 @@ function firstInteraction(event) {
   if (event.target.closest?.('.music-toggle, video, #flight, a[href]') || track.error) return;
   start();
 }
-document.addEventListener('click', event => {
+// Wait for the document router to prevent same-document links.
+window.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
   if (!link) return;
   const href = link.getAttribute('href') || '';
   if (!href || href.startsWith('#')) return;
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || link.target === '_blank') return;
   leaving = true;
   suspend();
-}, true);
+});
 document.addEventListener('click', firstInteraction);
 document.addEventListener('pointerup', firstInteraction);
 document.addEventListener('keydown', firstInteraction);
 document.addEventListener('play', event => {
-  if (event.target.tagName !== 'VIDEO') return;
+  if (event.target.id !== 'film') return;
   suspend();
 }, true);
 function resumeAfterFilm(event) {
-  if (event.target.tagName !== 'VIDEO') return;
+  if (event.target.id !== 'film') return;
   start();
 }
 document.addEventListener('pause', resumeAfterFilm, true);
@@ -110,7 +123,7 @@ window.addEventListener('pageshow', event => {
   start();
 });
 export function leaveFilm() {
-  const film = document.querySelector('video');
+  const film = document.querySelector('#film');
   if (film && !film.paused) {
     film.pause();
     start();
