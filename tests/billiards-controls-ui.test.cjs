@@ -54,6 +54,29 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    assert(closeup.width*closeup.height<=3500000);
    if(process.env.CLUB_SCREEN)await page.screenshot({path:'zoom24-after-'+factor+'.png'});
   }
+  async function checkAimedBall(){
+   const r=await page.evaluate(()=>{
+    const side=innerWidth>innerHeight&&innerHeight<=540;
+    const y=side?innerHeight/2:(document.querySelector('header').getBoundingClientRect().bottom+document.querySelector('footer').getBoundingClientRect().top)/2;
+    return {x:innerWidth/2-24,y:y-24,width:48,height:48}
+   });
+   const shot=await page.screenshot({clip:r});
+   const yellow=await page.evaluate(async encoded=>{
+    const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const g=c.getContext('2d');g.drawImage(img,0,0);
+    const a=g.getImageData(0,0,c.width,c.height).data;let hits=0;
+    for(let i=0;i<a.length;i+=4)if(a[i]>140&&a[i+1]>65&&a[i+2]<105&&a[i]>a[i+1]*1.1)hits++;
+    return hits/(a.length/4)
+   },shot.toString('base64'));
+   assert(yellow>.045,'zoomed aim ball lost on rotation: '+yellow);
+  }
+  await checkAimedBall();
+  await page.setViewportSize({width:636,height:360});await page.waitForTimeout(180);
+  await checkAimedBall();
+  if(process.env.CLUB_SCREEN)await page.screenshot({path:'zoom24-rotated-fixed.png'});
+  await page.setViewportSize({width:360,height:636});await page.waitForTimeout(180);
+  await checkAimedBall();
   await page.locator('#cam').click();
   assert.equal(await page.locator('#viewMode').isVisible(),true);
   assert.equal(await page.locator('#viewMode').textContent(),'이동');

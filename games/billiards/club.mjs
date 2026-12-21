@@ -1,5 +1,5 @@
-import {build} from './scene.mjs?v=3d5';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d5';
+import {build} from './scene.mjs?v=3d6';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d6';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const table=build(canvas,host?.kind.startsWith('carom'));
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
@@ -58,7 +58,8 @@ function hud(){
   el.append(sub)
  });
  $('rule').textContent=label();
- const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?'공이 움직이고 있어요':s.winner!==null?'경기 종료':host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?'흰 공을 끌어 위치를 정하세요':!s.shots?'공을 겨냥하고 노란 버튼을 당기세요':s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const compact=innerHeight<=540&&innerWidth>innerHeight;
+ const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?'경기 종료':host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 노란 버튼을 당기세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=!last||(!ready()&&!clip?.replay);
@@ -136,7 +137,7 @@ function tick(time){
   $('zoom').textContent=zoomLabel;
   $('zoom').setAttribute('aria-label',zoom>=5.95?'당구대 원래 크기':'당구대 확대 '+Math.round(zoom*100)+'%')
  }
- const key=[moving,readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
+ const key=[innerWidth,innerHeight,moving,readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
  table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact);dirty=false;requestAnimationFrame(tick)
 }
