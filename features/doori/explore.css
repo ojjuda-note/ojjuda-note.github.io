@@ -125,3 +125,6 @@ html.agit-map-panel main>header.ojjuda-service-header{display:none!important}
 .agit-map-panel main{padding-top:0;padding-bottom:12px}
 
 #outing-load:not([hidden]){margin:9px 3px 0;font-size:14px;font-weight:650;color:var(--accent-ink)}
+
+#cards .empty:has(.clear-query){display:grid;justify-items:center;gap:10px;text-align:center}
+#cards .clear-query{background:var(--surface);color:var(--accent-ink);border:1px solid var(--line);border-radius:12px;min-height:44px}

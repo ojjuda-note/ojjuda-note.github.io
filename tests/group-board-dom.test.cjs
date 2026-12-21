@@ -831,6 +831,8 @@ test('failed directory and post searches keep the requested query and offer an i
    box.querySelector('[data-action=refresh]').click();await tick();
    assert.equal(attempts,2);assert.equal(input.value,'찾는이름');assert.equal(box.hasAttribute('aria-busy'),false);
    assert.match(box.textContent,inRoom?/검색한 글이나 일정이 없어요/:/검색한 그룹이 없어요/);
+   input.focus();input.value='';input.dispatchEvent(new f.w.Event('input'));await tick();
+   assert.ok(box.querySelector(row));assert.equal(d.activeElement,input);
   }finally{f.dom.window.close();}
  }
 });

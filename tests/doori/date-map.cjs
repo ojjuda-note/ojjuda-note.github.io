@@ -40,6 +40,16 @@ test('Agit map uses the shared shell, handles stale links and shows only individ
     assert.equal(button.getAttribute('aria-pressed'),'true');
     assert.equal(w.document.querySelectorAll('summary').length,['event','date'].includes(kind)?0:25);
   }
+  $('[data-kind=food]').click();
+  $('#q').value='없는이름';
+  $('#q').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',isComposing:true}));
+  assert.equal($('.clear-query'),null);
+  $('#q').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'}));
+  $('.clear-query').click();
+  assert.equal($('#q').value,'');
+  assert.equal($('[data-kind=food]').getAttribute('aria-pressed'),'true');
+  assert.equal(w.document.activeElement,$('#q'));
+  $('[data-kind=all]').click();
   $('#more').click();assert.equal(w.document.querySelectorAll('summary').length,27);
   $('#locate').click();await tick();
   assert.equal(reads,1);
