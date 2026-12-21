@@ -89,7 +89,7 @@ async function display(url,initial=false){
       }finally{clearTimeout(timeout);}
     }else if(name==='sleep'){
       document.title='수면제 · 오쭈다 별보기';
-      const {mountSleep}=await import('../sleep/app.mjs?v=10');
+      const {mountSleep}=await import('../sleep/app.mjs?v=11');
       if(signal.aborted)return;
       sleepUI ??= mountSleep(screen,{beforePlay:()=>setSleepMode(true)});
       sleepUI.resume();
