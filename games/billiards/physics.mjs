@@ -1,0 +1,148 @@
+// Coordinates in tenths of the original 500 x 1000 playfield. Positive z faces the break end.
+export const R=1.12, D=R*2, holes=[[-25,-50],[25,-50],[-25,50],[25,50],[-25.6,0],[25.6,0]];
+const len=Math.hypot, group=n=>n<8?1:2;
+export function rack(rule=8) {
+  const order=rule===9?[1,4,2,7,9,5,6,3,8]:[1,10,3,12,8,6,4,15,2,13,9,5,11,14,7];
+  const balls=[{n:0,x:0,z:27}];
+  for(const [i,count] of (rule===9?[1,2,3,2,1]:[1,2,3,4,5]).entries())
+    for(let j=0;j<count;j++)balls.push({n:order.shift(),x:(j-(count-1)/2)*(D+.005),z:-25-i*(D+.005)*Math.sqrt(.75)});
+  return {balls,rule,turn:0,team:[0,0],shots:0,hand:true,winner:null};
+}
+export function targets(s){
+  const live=s.balls.filter(b=>b.n&&!b.out);
+  if(s.rule===9)return [Math.min(...live.map(b=>b.n))];
+  const g=s.team[s.turn],own=live.filter(b=>b.n!==8&&(!g||group(b.n)===g));
+  return own.length?own.map(b=>b.n):[8];
+}
+export function legal(s,x,z,ignore=0){
+  return Math.abs(x)<=25-R&&Math.abs(z)<=50-R&&(s.shots||z>=25)&&
+    holes.every(([a,b])=>len(a-x,b-z)>3)&&s.balls.every(b=>b.out||b.n===ignore||len(b.x-x,b.z-z)>D+.01);
+}
+function spot(s,n){
+  const ball=s.balls.find(b=>b.n===n);
+  ball.out=true;
+  for(const x of [0,4,-4,8,-8,12,-12,16,-16,20,-20])
+    for(let i=0;i<94;i++){
+      const z=((i+(n?22:74))%94)-47;
+      if(legal(s,x,z,n)){Object.assign(ball,{x,z,out:false});return;}
+    }
+}
+export function resolve(s,balls,events){
+  const next={...s,balls,team:[...s.team],shots:s.shots+1,hand:false};
+  const p=s.turn,first=events.find(e=>e.type==='hit'),sunk=events.filter(e=>e.type==='pot').map(e=>e.n);
+  const badFirst=!first||!targets(s).includes(first.n);
+  const foul=sunk.includes(0)||badFirst||!events.some(e=>e.t>=first.t&&['rail','pot'].includes(e.type));
+  let note=sunk.includes(0)?'흰 공이 빠졌어요':!first?'공을 맞히지 못했어요':badFirst?'먼저 맞힐 공이 달라요':foul?'쿠션에 닿지 않았어요':'';
+  if(s.rule===9&&sunk.includes(9)){
+    if(foul)spot(next,9);else next.winner=p;
+  }
+  if(s.rule===8&&sunk.includes(8)){
+    if(!s.shots)spot(next,8);
+    else next.winner=!foul&&targets(s)[0]===8?p:1-p;
+  }
+  if(next.winner!==null)return {next,note:next.winner===p?s.rule+'번 공 성공':'8번 공 파울'};
+  if(foul){next.hand=true;next.turn=1-p;spot(next,0);note+=' · 자유 배치';}
+  else{
+    if(s.rule===8&&s.shots&&!s.team[p]&&sunk.length){
+      next.team[p]=group(sunk[0]);next.team[1-p]=3-next.team[p];
+    }
+    const keep=sunk.some(n=>s.rule===9||!next.team[p]||group(n)===next.team[p]);
+    if(!keep)next.turn=1-p;
+    note=keep?'성공 · 한 번 더':'차례 교대';
+  }
+  return {next,note};
+}
+// Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
+export function shoot(s,angle,power,side=0,top=0){
+  const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
+  const speed=26+Math.min(1,Math.max(0,power))*258;
+  cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
+  const record=()=>frames.push(balls.flatMap(b=>[b.x,b.z,b.out?1:0]));
+  const dt=1/360;
+  record();
+  let touched=false;
+  for(let step=1;step<=360*14;step++){
+    let moving=false;
+    const t=step*dt;
+    for(const b of balls){
+      if(b.out)continue;
+      const v=len(b.vx,b.vz);
+      if(!v)continue;
+      const k=Math.max(0,1-(12+Math.min(v,36)*.65+v*.13)*dt/v);
+      b.vx*=k;b.vz*=k;b.x+=b.vx*dt;b.z+=b.vz*dt;
+      moving=true;
+      if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
+        b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
+      }
+      for(const [axis,limit,u,w] of [['x',25,'vx','vz'],['z',50,'vz','vx']]){
+        const sign=Math.sign(b[axis]);
+        if(Math.abs(b[axis])<=limit-R)continue;
+        if(axis==='x'?Math.abs(b.z)>47.2||Math.abs(b.z)<2.36:Math.abs(b.x)>22.2)continue;
+        b[axis]=sign*(limit-R);
+        if(sign*b[u]<=0)continue;
+        const impact=Math.abs(b[u]);
+        b[u]*=-.82;b[w]*=.977;
+        if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
+        events.push({type:'rail',n:b.n,t,v:impact});
+      }
+    }
+    for(let i=0;i<balls.length;i++){
+      const a=balls[i];if(a.out)continue;
+      for(let j=i+1;j<balls.length;j++){
+        const b=balls[j];if(b.out)continue;
+        const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
+        if(l2>=D*D)continue;
+        const l=Math.sqrt(l2)||.0001,nx=x/l,nz=z/l,fix=(D-l+.0001)*.5;
+        a.x-=nx*fix;a.z-=nz*fix;b.x+=nx*fix;b.z+=nz*fix;
+        const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+        if(v<=0)continue;
+        const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
+        const tx=a.vx*spin,tz=a.vz*spin;
+        a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
+        if(i===0)touched=true;
+        events.push({type:'hit',n:b.n,t,v});
+      }
+    }
+    side*=.999;top*=.9978;
+    if(!(step%6))record();
+    if(!moving)break;
+  }
+  record();
+  return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
+}
+export function ray(s,a){
+  const c=s.balls[s.cue||0],dx=Math.sin(a),dz=-Math.cos(a);
+  let d=Math.min((Math.sign(dx||1)*(25-R)-c.x)/(dx||1e-10),(Math.sign(dz||1)*(50-R)-c.z)/(dz||1e-10)),hit;
+  for(const b of s.balls){
+    if(b.out||b===c)continue;
+    const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=D*D-(x*dz-z*dx)**2;
+    if(u<=0||h<0)continue;
+    const k=Math.max(0,u-Math.sqrt(h));
+    if(k<d){d=k;hit=b;}
+  }
+  return {x:c.x+dx*d,z:c.z+dz*d,hit};
+}
+export function plan(s,level){
+  const c=s.balls[0],valid=targets(s),options=[];
+  if(!s.shots)return {angle:0,power:.97};
+  for(const b of s.balls){
+    if(b.out||!valid.includes(b.n))continue;
+    const direct=Math.atan2(b.x-c.x,c.z-b.z);
+    options.push({angle:direct,power:.36,score:ray(s,direct).hit===b?0:-5});
+    for(const [x,z] of holes){
+      const travel=len(x-b.x,z-b.z),dx=(x-b.x)/travel,dz=(z-b.z)/travel;
+      const gx=b.x-D*dx,gz=b.z-D*dz,run=len(gx-c.x,gz-c.z);
+      const dot=((gx-c.x)*dx+(gz-c.z)*dz)/run,angle=Math.atan2(gx-c.x,c.z-gz);
+      if(dot<.25||ray(s,angle).hit!==b)continue;
+      const blocked=s.balls.some(o=>{
+        if(o.out||!o.n||o===b)return false;
+        const along=(o.x-b.x)*dx+(o.z-b.z)*dz;
+        return along>0&&along<travel&&Math.abs((o.x-b.x)*dz-(o.z-b.z)*dx)<D;
+      });
+      if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260),score:4+dot-(travel+run)*.011});
+    }
+  }
+  const best=options.sort((a,b)=>b.score-a.score)[0];
+  best.angle+=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
+  return best;
+}
