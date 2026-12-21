@@ -1,0 +1,33 @@
+name: Recover verified date data
+on:
+  push:
+    branches: ['date/recovery-backlog-20261221']
+    paths: ['.github/workflows/recover-date-backlog-20261221.yml']
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+      - name: Reproduce catalog files on recovery branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/date/recovery-backlog-20261221"
+          node ops/recovery-date-20261221.mjs ops/recovery-date-20261220.json ops/recovery-date-20261221.json
+          test "$(git hash-object date/index.html)" = "426ca30dbe3219052b3cc5545fdb5550c01130f7"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "be8333c6fba04202740256dc33141db7566c99e9"
+          test "$(git hash-object features/date-guide/places.json)" = "877a6a05e424dcbe2ab62bcbe9726a06231e15cb"
+          test "$(git hash-object features/date-guide/registrations.js)" = "2a8b8ee80b9f6c678f27fe4054cb5526a8127ae7"
+          test "$(git hash-object features/doori/walks.json)" = "b91a0f0256b92cfeb5b16fd4247b4b579ae5d862"
+          test "$(git hash-object ops/date-guide-audit.json)" = "eee69404ebbbef2859e27a0baf589c277a8d7329"
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js features/doori/walks.json ops/date-guide-audit.json
+          git commit -m "Recover verified December 20 and 21 date catalog blobs"
+          git push origin HEAD:refs/heads/date/recovery-backlog-20261221
