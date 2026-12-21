@@ -94,7 +94,7 @@ test('local media are either absent or a complete release pair',()=>{
     assert.ok(spoken ? track.seconds>=3599.9 && track.seconds<=5400.1 :
       track.seconds>=119.9 && track.seconds<=180.1)
     if (!spoken) {
-      // AAA sleep masters: 320 kbps-class AAC-LC, 150 s three-layer ambient loops.
+      // Sleep masters: 320 kbps-class AAC-LC, 150 s ambient loops (two layers, or three only when a theme needs it).
       assert.equal(track.profile,'LC')
       assert.ok(Number(track.bit_rate)>=300000 && Number(track.bit_rate)<=420000, item.id+' bitrate '+track.bit_rate)
       assert.ok(Math.abs(track.seconds-150)<0.05, item.id+' master length '+track.seconds)
