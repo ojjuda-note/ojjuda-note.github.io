@@ -35,7 +35,7 @@ const rankingConditions={
  screw_flat:'평면형에서 해당 월에 기록한 가장 높은 점수로 정해요.',
  spot:'해당 월에 완료한 서로 다른 그림의 장수로 정해요. 같은 그림은 한 번만 세요.',
  ttang:streakCondition,mole:'구멍 수가 많은 6×6 → 5×5 → 4×4 → 3×3 순으로 우선하고, 같은 크기는 해당 월 최고 점수순으로 정해요.',runner:scoreCondition,
- chacha_rush:scoreCondition,
+ ant:'한 판에서 얻은 최고 포인트를 비교해요.',chacha_rush:scoreCondition,
  stacker:'해당 월에 가장 높이 쌓은 층수로 정해요.',breakout:scoreCondition,
  matgo:'해당 월 한 판에서 실제로 늘어난 골드의 최댓값으로 정해요.',
  photo_ttang:'해당 월에 완료한 서로 다른 사진의 장수로 정해요. 같은 사진은 한 번만 세요.'
