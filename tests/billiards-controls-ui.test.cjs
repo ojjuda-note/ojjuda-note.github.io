@@ -5,8 +5,9 @@ const root=path.join(__dirname,'..');
 let world=fs.readFileSync(path.join(root,'world.html'),'utf8')
  .replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,'')
  .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
+world=world.replace('<script type="module">',()=>'<script>'+fs.readFileSync(path.join(root,'app/world/world-navigation.js'),'utf8')+'</script><script type="module">');
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
-world=world.slice(0,boot)+`window.billiardTest={open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='home';H();`+world.slice(world.indexOf('</script>',boot));
+world=world.slice(0,boot)+`window.billiardTest={open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='arcade';gm(()=>sr.tab({tab:'hub'}));H();`+world.slice(world.indexOf('</script>',boot));
 const distance=(a,b)=>((b-a+540)%360)-180;
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -25,12 +26,16 @@ const distance=(a,b)=>((b-a+540)%360)-180;
     const d=el.ownerDocument,canvas=d.querySelector('canvas');
     return [!!(canvas.getContext('webgl2')||canvas.getContext('webgl')),d.querySelector('footer').getBoundingClientRect().top>d.querySelector('header').getBoundingClientRect().bottom];
    });assert.deepEqual(layout,[true,true]);
+   await f.locator('#leave').click();
+   await page.locator('[data-exit-stay]').click({timeout:3500});
+   await f.locator('#power:enabled').waitFor({timeout:3000});
    await f.locator('#spin').click();await f.locator('#ok').click();
    await f.locator('#plus').click();
    const r=await btn.boundingBox();assert.ok(r.width>40);
    await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-90,{steps:3});await page.mouse.up();
    await page.waitForFunction(()=>window.billiardTest.state().st.shots>0,null,{timeout:12000});
-   await page.evaluate(()=>window.billiardTest.close());console.log(kind,'OK');
+   await f.locator('#leave').click();await page.locator('[data-exit-leave]').click({timeout:3000});
+   await page.locator('#gov').waitFor({state:'detached',timeout:3000});console.log(kind,'OK');
   }
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
