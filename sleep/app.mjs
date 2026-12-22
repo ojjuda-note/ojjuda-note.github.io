@@ -39,6 +39,13 @@ export function mountSleep(root, {beforePlay} = {}) {
   motion.addEventListener?.('change',updatePreviews)
   navigator.connection?.addEventListener('change',updatePreviews)
 
+  const posters = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting || !target.isConnected) continue
+      target.src = target.dataset.poster
+      posters.unobserve(target)
+    }
+  }, {rootMargin:'240px 0px'})
   function card(item) {
     const ready = verified.has(item)
     const row = document.createElement(ready ? 'button' : 'article')
@@ -49,14 +56,17 @@ export function mountSleep(root, {beforePlay} = {}) {
     poster.decoding = 'async'
     poster.onerror = () => poster.remove()
     if (item.poster) {
-      poster.src = item.poster
+      if (posters) {
+        poster.dataset.poster = item.poster
+        posters.observe(poster)
+      } else poster.src = item.poster
       row.append(poster)
     }
     if (ready && item.preview && observer) {
       const clip = document.createElement('video')
       clip.defaultMuted = clip.muted = clip.loop = clip.playsInline = true
       clip.preload = 'none'
-      clip.poster = item.poster
+      // The lazy image below the transparent clip already provides the poster.
       clip.dataset.src = item.preview
       clip.onplaying = () => clip.classList.add('playing')
       clip.onpause = clip.onerror = clip.onwaiting = () => clip.classList.remove('playing')
@@ -78,7 +88,11 @@ export function mountSleep(root, {beforePlay} = {}) {
     return row
   }
 
+  let refresh = 0
   function render() {
+    cancelAnimationFrame(refresh)
+    refresh = 0
+    if (posters) posters.disconnect()
     if (observer) observer.disconnect()
     for (const video of visible) video.pause()
     visible.clear()
@@ -287,7 +301,7 @@ export function mountSleep(root, {beforePlay} = {}) {
       for (const item of items) verify(item).then(pair=>{
         if (!pair) return
         verified.set(item,pair)
-        render()
+        if (!refresh) refresh = requestAnimationFrame(render)
       })
     } catch { message('목록을 불러올 수 없어요.') }
   }

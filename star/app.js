@@ -106,7 +106,15 @@ function updateSky(reset=false){
  $('milkyWayPicker').disabled=false;
  refreshCards();
 }
+// Use the small sky texture for the first frame. Zoom and Milky Way
+// selection bypass the delay, even if the initial map is still loading.
+let skyDetailRequested=false;
+function requestSkyDetail(){
+ skyDetailRequested=true;
+ loadSkyDetail();
+}
 function loadSkyDetail(){
+ if(!skyDetailRequested||document.hidden)return;
  if(!mapActive||mapScreen.hidden||!backdrop?.setDetail||detailLoaded||detailPending||navigator.connection?.saveData)return;
  detailPending=true;
  image(backdrop.detailSrc).then(im=>{
@@ -284,6 +292,7 @@ function choosePlanet(p,center){
 $('planetPicker').onclick=()=>{planetList();$('planetFinder').showModal();};
 $('closePlanets').onclick=()=>$('planetFinder').close();
 function showMilkyWay(center){
+ requestSkyDetail();
  const band=milkyWayAt(basis);
  if(center){
   const {az,alt}=angles(band.local);
@@ -554,6 +563,7 @@ for(const key of ['lines','grid'])$(key).onclick=()=>{ui[key]=!ui[key];$(key).cl
 function zoom(factor,anchor=null){
  const before=view.zoom;view.zoom=clamp(before*factor,.78,MAX_ZOOM);
  if(before===view.zoom)return;
+ if(view.zoom>1)requestSkyDetail();
  if(anchor&&sensor!=='on'&&cam){
   lockedTarget=null;
   const oldScale=baseScale()*before,newScale=baseScale()*view.zoom;
@@ -692,7 +702,7 @@ function syncMapActivity(){
  }
  // Resume an already authorized listener only. Never prompt on a route change.
  if(resumeSensor){resumeSensor=false;listenForMotion(true);}
- tick();satellites.resume();drawSoon();
+ tick();satellites.resume();loadSkyDetail();drawSoon();
  tickTimer=setInterval(tick,10000);
 }
 document.addEventListener('visibilitychange',syncMapActivity);
@@ -716,6 +726,7 @@ try{
   if(!images)return;
   const next=makeBackdrop(space,...images);
   backdrop=next;
+  if(!skyDetailRequested)setTimeout(requestSkyDetail,8000);
   if(!mapActive||mapScreen.hidden){next.suspend();return;}
   loadSkyDetail();drawSoon();
  }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
