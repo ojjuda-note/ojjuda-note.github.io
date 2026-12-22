@@ -181,7 +181,7 @@ const screen = async (browser,guest=false,params='')=>{
   test('Guest quick play, no visit write, no stale private actions, membership only on demand',async t=>{
     const page=await open(t,true,'&play_store=1');
     const roof=page.locator('[data-party-roof]');
-    assert.equal(await roof.getAttribute('href'),'/agit2/');
+    assert.equal(await roof.getAttribute('href'),'https://agit.test/agit2/?play_store=1');
     await roof.evaluate(el=>{window.__agitMobile19=true;el.addEventListener('click',e=>e.preventDefault(),{once:true});});
     await roof.tap();
     assert.equal(await roof.getAttribute('href'),'ojjuda://agit-roof/open');
