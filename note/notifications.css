@@ -62,3 +62,5 @@
 
 .nn-group-password {display:grid;gap:4px;max-width:24rem;margin-top:8px;color:var(--ink);font-size:14px}
 .nn-group-password input {min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px}
+
+.nn-item.nn-navigable { cursor: pointer; }

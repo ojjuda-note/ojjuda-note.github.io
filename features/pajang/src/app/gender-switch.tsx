@@ -47,7 +47,7 @@ export default function GenderSwitch({value,onChange}:{value:Gender;onChange:(ne
     onClickCapture={e=>{if(e.detail && suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}}>
     {genderOptions.map(option=><label key={option.value} className={"answer-gender "+option.value} data-lit={lit===option.value}>
       <input type="radio" name={groupName} value={option.value} aria-label={option.label}
-        checked={value===option.value} onChange={()=>onChange(option.value)}/><span aria-hidden="true"/>
+        checked={value===option.value} onChange={()=>onChange(option.value)}/><span aria-hidden="true"/><small className="answer-gender-label">{option.value==="male"?"남성":option.value==="female"?"여성":"전체"}</small>
     </label>)}
   </div>;
 }

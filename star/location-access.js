@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261220-ux2';
+import {bindSkyLocation} from './sky-location.js?v=20261222-evening3';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){
@@ -22,7 +22,7 @@ function setGpsEnabled(on){
  try{if(on)localStorage.removeItem(GPS_PREF_KEY);else localStorage.setItem(GPS_PREF_KEY,'off');}catch{}
 }
 
-export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}}){
+export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{},settled=()=>{}}){
  let panel,enabled=isGpsEnabled();
  if(input)input.checked=false;
  function close(){
@@ -40,7 +40,7 @@ export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{}
   dialog.addEventListener('close',()=>{if(panel===dialog)close();},{once:true});
   document.body.append(dialog);dialog.showModal();
  }
- const request=bindSkyLocation({signal,enabled:()=>enabled,
+ const request=bindSkyLocation({signal,enabled:()=>enabled,settled,
   status:next=>{if(next==='granted')close();},
   busy:value=>{if(input)input.disabled=value;busy(value);},
   change:(site,manual)=>{if(input)input.checked=!!site.live;if(site.live)close();change(site,manual);},

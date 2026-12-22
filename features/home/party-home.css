@@ -247,3 +247,12 @@ body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab][aria
   .party-home .party-game .party-cover {max-height:11svh}
   .party-home .party-tools {padding:2px 0}
 }
+
+/* The native top-layer sheet must not inherit a transparent theme surface. */
+body.world-redesign .party-home dialog.party-sheet[open],
+body:has([data-party-home]) .party-home dialog.party-sheet[open] {
+  background: #171d30; color: #f8f9ff; opacity: 1;
+}
+body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
+  background: rgba(2,5,16,.86);
+}

@@ -3,7 +3,7 @@
   'use strict';
   const styles = [
     '/shared/viewport/mobile-viewport.css?v=20261106-source-folders1',
-    '/groups/style.css?v=20261208-groupcover2',
+    '/groups/style.css?v=20261222-evening3',
     '/groups/composer.css?v=20261129-group-photos1',
     '/features/groups/appearance.css?v=20261208-groupcover2',
     '/shared/share/page-share.css?v=20261123-park-share1',
@@ -45,7 +45,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261221-clear1')
+        import('/groups/app.js?v=20261222-evening3')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},

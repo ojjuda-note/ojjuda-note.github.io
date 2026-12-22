@@ -431,3 +431,7 @@
 .pajang-entry-member-menu>span{color:var(--pj-sub);font-weight:700}
 .pajang-entry-member-menu>a,.pajang-entry-settings-link{color:var(--pj-ink);text-decoration:underline;text-underline-offset:3px;min-height:34px;display:inline-flex;align-items:center}
 .pajang-entry-settings-link{font-size:12px}
+
+#answers .answer-gender { height:52px; min-width:44px; align-content:center; gap:4px }
+#answers .answer-gender:first-child span,#answers .answer-gender:last-child span { transform:none }
+#answers .answer-gender-label { color:var(--ink,#34363b); font-size:10px; line-height:1.3; white-space:nowrap }
