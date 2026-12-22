@@ -95,7 +95,7 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   const more=page.locator('#mapTools .map-service-links');
   await more.waitFor({state:'visible'});
   assert.deepEqual(await more.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
-    ['agit','park','pajang','lifetime','focus'].map(id=>destinations[id]));
+    [destinations.agit,destinations.park,destinations.pajang,destinations.lifetime,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',destinations.focus]);
   await more.getByRole('link',{name:'공원',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/park/');
   await page.goto('https://fixture.test/lifetime/');
@@ -116,3 +116,4 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   await page.getByRole('link',{name:'수명시계 열기',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/lifetime/');
 });
+

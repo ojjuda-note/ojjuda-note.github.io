@@ -133,6 +133,7 @@ html[data-oj=admin] .topbar .brand-icon {border-radius:10px}
 }
 html[data-oj=outing] .tools .search label{border-radius:var(--oj-control);min-height:var(--oj-tap)}
 html[data-oj=park] #park-entry-browse.park-entry-browse{background:var(--oj-tint);color:var(--oj-key);border:1px solid #a9d8c7}
-@media(max-width:380px){
- html[data-oj=park] .park-entry-actions .park-entry-browse {padding-inline:8px;gap:4px;font-size:15px}
+@media(max-width:460px){
+ html[data-oj=park] .park-entry-footer > .park-entry-browse {padding-inline:8px;gap:4px;font-size:15px}
 }
+html[data-oj=park] .park-entry-footer > .park-entry-browse {align-self:stretch;min-width:0;word-break:keep-all;overflow-wrap:anywhere}

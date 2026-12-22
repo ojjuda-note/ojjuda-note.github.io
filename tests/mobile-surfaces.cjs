@@ -31,6 +31,7 @@ const {chromium}=require('playwright');
   assert.ok(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--oj-key')),path);
   for(const width of [320,360,390,430,768]){
     await page.setViewportSize({width,height:760});
+    if(path==='park/index.html'){const buttons=await page.locator('.park-entry-footer > button').evaluateAll(items=>items.map(i=>[i.offsetTop,i.offsetHeight,i.scrollWidth-i.clientWidth]));assert.equal(buttons.length,2);assert.equal(buttons[0][0],buttons[1][0]);assert.ok(buttons.every(b=>b[2]<=1),JSON.stringify(buttons))}
     const r=await page.locator(selector).first().evaluate(e=>{const a=e.getBoundingClientRect();return [a.left,a.right,a.height,getComputedStyle(e).borderRadius]});
     assert.ok(r[0]>=-1&&r[1]<=width+1&&r[2]>0,path+' '+width+' '+r);assert.match(r[3],/^(14|18)px$/,path+' '+r);
   }
