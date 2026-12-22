@@ -280,6 +280,7 @@
       '<strong class="card-title outing-card-name">' + escape(place.name) + '</strong><span class="card-summary outing-card-info">' + escape(place.summary) + '</span></button></div>' +
       (place.photos.length ? cardMedia(place) : '') + '<button type="button" class="save-button outing-card-save" data-save="' + escape(place.id) + '" aria-pressed="' + isSaved + '" aria-label="' + escape(place.name + (isSaved ? ' 저장 해제' : ' 저장')) + '">' + icon('bookmark') + '</button></article>';
   }
+  let lastCards = null;
   function renderPage() {
     const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
     state.page = Math.min(Math.max(1,state.page),pages);
@@ -290,7 +291,12 @@
     $('page-status').textContent = state.page + ' / ' + pages;
     $('page-prev').disabled = state.page <= 1;
     $('page-next').disabled = state.page >= pages;
-    $('results').innerHTML = pagePlaces.map(card).join('');
+    const markup = pagePlaces.map(card).join('');
+    // Keep decoded photos and focused buttons if the visible cards did not change.
+    if (markup !== lastCards || $('results').children.length !== pagePlaces.length) {
+      $('results').innerHTML = markup;
+      lastCards = markup;
+    }
     $('results').setAttribute('aria-busy','false');
   }
   function render(syncUrl = true) {
@@ -608,7 +614,7 @@
   $('search-form').addEventListener('submit',event => { event.preventDefault(); clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
   $('query').addEventListener('input',event => {
     if ($('query').value.trim() !== state.query) cancelResultNavigation();
-    if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { selectResults({query:$('query').value.trim()}); },180);
+    if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { selectResults({query:$('query').value.trim()}); },100);
   });
   $('query').addEventListener('compositionend',() => { clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
   for (const key of ['region','environment']) $(key).addEventListener('change',() => { selectResults({[key]:$(key).value}); });
