@@ -38,11 +38,11 @@ const screen = async (browser,guest=false,params='')=>{
         D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
         if(D.user)X1(D.user.id,$);
         window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab,party:true})};
-        gm();sr.tab({tab:'hub',party:true});
+        gm();sr.tab({tab:new URL(location.href).searchParams.get('tab')==='group'?'group':'hub',party:true});
       `+html.slice(html.indexOf('</script>',boot));
       return route.fulfill({contentType:'text/html',body:html});
     }
-    const file=path.join(root,url.pathname);
+    const file=path.join(root,url.pathname==='/agit2/'?'/agit2/index.html':url.pathname);
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
     return route.fulfill({path:file});
   });
@@ -245,7 +245,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await profile.isVisible(),true);
   });
 
-test('Member home opens the directory with a live weather clock and can return to party rooms',async t=>{
+test('Member home opens the directory with a live weather clock and opens the rooftop directly',async t=>{
  const page=await open(t);
  await page.evaluate(()=>{
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
@@ -262,8 +262,17 @@ test('Member home opens the directory with a live weather clock and can return t
  assert.equal(await sky.locator('small').innerText(),'비');
  for(const width of [320,390,750]){
    await page.setViewportSize({width,height:800});
-   assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<s.shadowRoot.querySelector('button').getBoundingClientRect().left));
+   assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<s.shadowRoot.querySelector('a').getBoundingClientRect().left));
  }
- await sky.locator('button').click();
- await page.locator('.party-start').waitFor();
+ const link=sky.locator('a');
+ assert.equal(await link.getAttribute('href'),'/agit2/');
+ await link.evaluate(el=>{window.__agitMobile19=true;el.addEventListener('click',e=>e.preventDefault(),{once:true});});
+ await link.tap();
+ assert.equal(await link.getAttribute('href'),'ojjuda://agit-roof/open');
+ await page.evaluate(()=>{delete window.__agitMobile19;});
+ await link.tap();
+ await page.waitForURL('https://agit.test/agit2/');
+ await page.locator('.terrace').waitFor();
+ await page.goBack();
+ await page.locator('#world-group-tab agit-sky').waitFor();
 });
