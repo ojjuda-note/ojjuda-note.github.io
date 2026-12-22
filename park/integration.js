@@ -188,6 +188,11 @@
     link(apps, 'app-pajang', '파장', '/pajang/');
     link(apps, 'app-star', '별보기', '/star/');
     link(apps, 'app-lifetime', '수명시계', '/lifetime/');
+    const directory = document.createElement('ojjuda-directory');
+    directory.setAttribute('current', 'park');
+    directory.addEventListener('click', leaveForApp);
+    apps.parentNode.classList.add('od-fallback');
+    settings.insertBefore(directory, apps.parentNode);
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {
@@ -617,7 +622,7 @@
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return;
     if (link.matches('.brand')) { event.preventDefault(); navigate('feed'); return; }
-    if (event.defaultPrevented || link.closest('ojjuda-service-banners') || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (event.defaultPrevented || link.closest('ojjuda-service-banners,ojjuda-directory') || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (url.pathname === '/' || url.pathname === '/guide.html') {
       event.preventDefault();
       if (canLeave()) (hosted ? parent : window).location.assign(url.pathname + url.search + url.hash);
