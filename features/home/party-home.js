@@ -64,7 +64,7 @@
     const available = id => document.documentElement?.dataset?.playStoreAgit !== 'true' ||
       window.OjjudaPlayScope?.allowsFeature(id) === true;
     const picks = [...new Set([last,...defaults,'mole','archery','runner'])]
-      .filter(id => id && playable(id,games) && available(id)).slice(0,6);
+      .filter(id => id && playable(id,games) && available(id)).slice(0,4);
     const make = `${icon('plus')}방 만들기`;
     const create = guest
       ? `<a class="party-primary" data-party-login="create" aria-label="로그인하고 방 만들기" href="${login}">${make}</a>`
