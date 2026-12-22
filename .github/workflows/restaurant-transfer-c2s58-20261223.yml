@@ -1,0 +1,25 @@
+name: One-off verified restaurant transfer 20261223
+on:
+  push:
+    branches: [restaurant-transfer-c2s58-20261223]
+    paths: ['.github/workflows/restaurant-transfer-c2s58-20261223.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/restaurant-transfer-c2s58-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 3
+      - name: Reproduce only six preverified blobs
+        run: node ops/restaurant-transfer-c2s58-20261223.cjs
+      - name: Store verified files on helper branch only
+        run: |
+          test "$GITHUB_REF" = refs/heads/restaurant-transfer-c2s58-20261223
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Store six verified restaurant transfer blobs"
+          git push origin HEAD:refs/heads/restaurant-transfer-c2s58-20261223
