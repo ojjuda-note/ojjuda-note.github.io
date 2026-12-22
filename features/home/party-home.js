@@ -209,7 +209,7 @@
     const root=this.attachShadow({mode:'open'});
     root.innerHTML=`<style>
     :host{display:block;width:100%;box-sizing:border-box;max-width:920px;margin:0 auto 14px}
-    :host([directory]){padding:0 16px 0;margin-bottom:16px}
+    :host([directory]){padding:0 clamp(12px,4vw,20px);margin-bottom:16px}
     section{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;background:#1d3452;color:white;
       padding:18px 20px;box-sizing:border-box;min-height:146px;display:flex;flex-direction:column;justify-content:center;
       font-family:inherit;text-shadow:0 1px 5px #08142688}
