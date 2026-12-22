@@ -87,7 +87,14 @@ body:has(.party-sheet[open]) {overflow:hidden}
   position:absolute;top:8px;left:8px;border-radius:6px;font-size:12px;line-height:1;
   background:#0c1124;color:#fff;padding:6px 8px;
 }
-.party-tools {display:grid;grid-template-columns:repeat(3,1fr);background:#1b2236;padding:9px 0;border-radius:18px}
+.party-tools {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.85fr);background:#1b2236;padding:9px 0;border-radius:18px}
+body.world-redesign:not(:has([data-park-action])) .bottomnav:has(.agit-together-link) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.party-community > * {min-width:0}
+.party-community svg {flex-shrink:0}
+.party-group-label {display:flex;flex-direction:column;min-width:0;max-width:100%;line-height:1.25;text-align:left}
+.party-group-label small {display:block;font-size:11px;color:var(--dim);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party-group-label small[hidden] {display:none}
+.agit-entry-account .agit-entry-group {min-height:44px;min-width:44px;color:inherit;background:none;border:0;font:inherit;font-size:14px;font-weight:650;text-decoration:underline;padding:0;cursor:pointer}
 .party-home .party-tools :is(a,button) {
   position:relative;font-size:16px;gap:9px;line-height:1.4;min-height:46px;
 }
@@ -169,7 +176,7 @@ body:has([data-party-home]) #modal-root :is(.inp,.btn:not(.pri)) {background:var
   .party-game .party-cover {border-radius:12px}
   .party-game small {top:4px;left:4px;padding:4px;font-size:10px}
   .party-tools {padding:5px 0;border-radius:15px}
-  .party-home .party-tools :is(a,button) {gap:6px;font-size:14px;min-height:46px}
+  .party-home .party-tools :is(a,button) {gap:5px;font-size:13px;min-height:46px}
   .party-tools svg {width:19px;height:19px}
   .party-sheet {padding:14px 16px 22px}
 }
