@@ -51,8 +51,8 @@
   }
   function gameTile(id,games,recent) {
     const name = escape(titles[id] || games[id].name);
-    const pic = defaults.includes(id) ? `<span class="party-cover" data-cover="${id}"></span>` :
-      `<img class="party-cover" width="480" height="320" src="/assets/design/games/${id}.webp" alt="">`;
+    const pic =
+      `<img class="party-cover" width="480" height="320" decoding="async" src="${id==='yut'?'/games/yut/cover.webp':'/assets/design/games/'+id+'.webp'}" alt="">`;
     const label = `${pic}<span class="party-game-name">${name}</span>${recent?'<small>최근</small>':''}`;
     const target = id==='yut' ? '/games/yut/?v=20261216-yut-ai1' : id==='onecard' ? '/games/onecard/?v=20261204-onecard-account1' : '';
     const attrs = `class="party-game" data-v="${id}" aria-label="${name}${recent?' 다시 한 판':''}"`;
@@ -61,7 +61,10 @@
   function markup({options,games,actions,done,total}) {
     const {guest,owner,challenge,weekly,greeting} = options;
     const last = lastGame(guest ? null : owner,games);
-    const picks = last ? [last,...defaults.filter(id=>id!==last)].slice(0,4) : defaults;
+    const available = id => document.documentElement?.dataset?.playStoreAgit !== 'true' ||
+      window.OjjudaPlayScope?.allowsFeature(id) === true;
+    const picks = [...new Set([last,...defaults,'mole','archery','runner'])]
+      .filter(id => id && playable(id,games) && available(id)).slice(0,6);
     const make = `${icon('plus')}방 만들기`;
     const create = guest
       ? `<a class="party-primary" data-party-login="create" aria-label="로그인하고 방 만들기" href="${login}">${make}</a>`

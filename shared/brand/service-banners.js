@@ -17,6 +17,13 @@
     render() {
       const current = this.getAttribute('current');
       if (!services.includes(current)) { this.replaceChildren(); return; }
+      // Both the public entry and the protected member view create this element.
+      if (current === 'pajang' && this.closest?.('.account-settings, .ojjuda-settings, #station') &&
+          this.previousElementSibling?.localName !== 'ojjuda-directory') {
+        const directory = document.createElement('ojjuda-directory');
+        directory.setAttribute('current', current);
+        this.before(directory);
+      }
       const nav = document.createElement('nav');
       nav.className = 'ojjuda-service-banners';
       nav.setAttribute('aria-label', '앱 테스터 모집');

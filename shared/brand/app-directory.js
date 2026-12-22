@@ -1,0 +1,107 @@
+// Settings only. Keep ordinary links so native Back and iframe navigation still work.
+(() => {
+  'use strict';
+  if (customElements.get('ojjuda-directory')) return;
+  const apps = [
+    ['agit','아지트','/world.html?tab=hub','start'],
+    ['park','공원','/park/','park'],
+    ['pajang','파장','/pajang/','pajang'],
+    ['star','별보기','/star/','star'],
+    ['lifetime','수명시계','/lifetime/','lifetime'],
+    ['focus','포커스','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
+  ];
+  const icons = () => import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
+  class Directory extends HTMLElement {
+    connectedCallback() {
+      const current = this.getAttribute('current');
+      const app = apps.find(([id]) => id === current);
+      if (!app) return;
+      const grid = document.createElement('div');
+      grid.className = 'od-grid';
+      grid.setAttribute('role','navigation');
+      grid.setAttribute('aria-label','오쭈다 앱 바로가기');
+      for (const [id,name,url] of apps) {
+        const item = document.createElement(id === current ? 'span' : 'a');
+        if (id === current) item.setAttribute('aria-current','page');
+        else { item.href = url; item.target = '_top'; }
+        const img = document.createElement('img');
+        img.alt = '';
+        img.width = img.height = 44;
+        img.dataset.monthlyAppIcon = id;
+        img.decoding = 'async';
+        img.addEventListener('error', () => img.remove(), {once:true});
+        item.append(img, document.createTextNode(name));
+        if (id === 'focus') {
+          const note = document.createElement('small');
+          note.textContent = '테스터 설치';
+          item.append(note);
+        }
+        grid.append(item);
+      }
+      const info = document.createElement('div');
+      info.className = 'od-info';
+      for (const [name,path] of [['포커스 테스터 신청','/tester/?from=focus'],['오쭈다 소개','/guide.html#main'],['앱별 사용법','/guide.html#'+app[3]],['공식 웹사이트','/']]) {
+        const a = document.createElement('a');
+        a.href = path;
+        a.target = '_top';
+        a.textContent = name;
+        info.append(a);
+      }
+      const heading = label => {
+        const title = document.createElement('h3');
+        title.textContent = label;
+        return title;
+      };
+      this.replaceChildren(heading('오쭈다 앱 바로가기'),grid,heading('오쭈다 안내'),info);
+      this.dataset.ready = '';
+      icons().then(module => {
+        if (this.isConnected && grid.parentNode === this) this.stop = module.mountMonthlyIcons(this);
+      }).catch(() => grid.querySelectorAll('img').forEach(img => img.remove()));
+    }
+    disconnectedCallback() { this.stop?.(); this.stop = null; }
+  }
+  customElements.define('ojjuda-directory',Directory);
+
+  // Lifetime replaces the contents of this one sheet whenever its view changes.
+  const sheet = document.querySelector('#healthDashboard #sheet');
+  if (sheet) {
+    const mount = () => {
+      const old = sheet.querySelector('.settingsAppLinks');
+      if (!old || sheet.querySelector('ojjuda-directory')) return;
+      const menu = document.createElement('ojjuda-directory');
+      menu.setAttribute('current','lifetime');
+      old.before(menu);
+    };
+    new MutationObserver(mount).observe(sheet,{childList:true});
+    mount();
+  }
+})();
+
+// Swap only the artwork after it loads. Preserve native buttons, text and hit areas.
+(() => {
+  const root = document.documentElement;
+  const path = location.pathname;
+  const id = path.includes('/pajang/') ? 'pajang' : path.startsWith('/park/') ? 'park' :
+    path.startsWith('/star/') ? 'star' : path.startsWith('/lifetime/') ? 'lifetime' : 'agit';
+  const start = async () => {
+    const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
+    const marks = document.createElement('span');
+    marks.hidden = true;
+    for (const key of id === 'agit' ? ['agit','park'] : [id]) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.dataset.monthlyAppIcon = key;
+      img.onload = () => {
+        root.style.setProperty('--od-'+key,'url("'+img.src+'")');
+        root.classList.add('od-has-'+key);
+      };
+      img.onerror = () => root.classList.remove('od-has-'+key);
+      marks.append(img);
+    }
+    document.body.append(marks);
+    mountMonthlyIcons(marks);
+  };
+  const load = () => start().catch(()=>{});
+  if (document.readyState === 'complete') load();
+  else window.addEventListener('load',load,{once:true});
+})();

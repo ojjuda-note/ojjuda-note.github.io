@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-oj="star">
 <head>
 <meta charset="utf-8">
 <link rel="modulepreload" href="./app.js?v=20261222-evening3">
@@ -29,6 +29,9 @@
 <link rel="stylesheet" data-skin="sleep" media="not all" href="../sleep/sleep.css?v=18">
 <link rel="stylesheet" href="./modes.css?v=20261222-sleep3">
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261222-suite1">
+<script defer src="/shared/brand/app-directory.js?v=20261222-suite1"></script>
+<link rel="stylesheet" href="/shared/brand/mobile.css?v=20261222-suite1">
 </head>
 <body>
 <div id="map-screen">
@@ -101,8 +104,8 @@
 <button type="button" id="photoButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-photo"/></svg>실제 사진</button>
 <button type="button" id="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg>사용법과 자료 출처</button>
 </div>
-<h3>다른 오쭈다 서비스</h3><nav class="map-service-links" aria-label="다른 오쭈다 서비스">
-<a href="/world.html?tab=hub" target="_top">아지트</a><a href="/park/" target="_top">공원</a><a href="/pajang/" target="_top">파장</a><a href="/lifetime/" target="_top">수명시계</a><a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko" target="_top">포커스(Android · 테스터 전용)</a><a href="/tester/?from=focus" target="_top">포커스 테스터 신청</a><a href="/tester/?from=focus" target="_top">포커스 · 테스터 신청</a>
+<ojjuda-directory current="star"></ojjuda-directory><h3 class="od-fallback">다른 오쭈다 서비스</h3><nav class="map-service-links" aria-label="다른 오쭈다 서비스">
+<a href="/world.html?tab=hub" target="_top">아지트</a><a href="/park/" target="_top">공원</a><a href="/pajang/" target="_top">파장</a><a href="/lifetime/" target="_top">수명시계</a><a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko" target="_top">포커스(Android · 테스터 전용)</a><a href="/tester/?from=focus" target="_top">포커스 테스터 신청</a>
 </nav></dialog>
 <dialog id="shareLink" aria-labelledby="shareTitle">
   <form method="dialog"><div class="dialog-head"><h2 id="shareTitle">별보기 링크</h2><button type="submit" aria-label="닫기"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>

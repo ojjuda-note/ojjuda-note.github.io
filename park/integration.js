@@ -190,6 +190,11 @@
     link(apps, 'app-lifetime', '수명시계', '/lifetime/');
     link(apps, 'app-focus', '포커스(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
     link(apps, 'app-focus-tester', '포커스 테스터 신청', '/tester/?from=focus');
+    const directory = document.createElement('ojjuda-directory');
+    directory.setAttribute('current', 'park');
+    directory.addEventListener('click', leaveForApp);
+    apps.parentNode.classList.add('od-park-fallback');
+    settings.insertBefore(directory, preferences.parentNode);
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {
@@ -621,7 +626,7 @@
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return;
     if (link.matches('.brand')) { event.preventDefault(); navigate('feed'); return; }
-    if (event.defaultPrevented || link.closest('ojjuda-service-banners') || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (event.defaultPrevented || link.closest('ojjuda-service-banners,ojjuda-directory') || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (url.pathname === '/' || url.pathname === '/guide.html') {
       event.preventDefault();
       if (canLeave()) (hosted ? parent : window).location.assign(url.pathname + url.search + url.hash);
@@ -674,4 +679,3 @@
   reportState();
   send({ type: 'ojjuda:park-ready' });
 })();
-

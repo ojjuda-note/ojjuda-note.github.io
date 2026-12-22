@@ -52,7 +52,7 @@ public final class FocusGalleryActivity extends Activity {
         canvas.addView(cover,new FrameLayout.LayoutParams(-1,-1));
         View shade=new View(this);
         shade.setBackground(new android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x24080b08,0x51080b08,0xf4151914}));
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x24080b08,0x51080b08,0xf416141e}));
         canvas.addView(shade,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);
         copy.setPadding(dp(20),dp(12),dp(20),dp(20));
@@ -154,7 +154,7 @@ public final class FocusGalleryActivity extends Activity {
                     if(found==null)thumbnail(item.uri,key,photo);
                 }
                 boolean active=selected.contains(key);boolean starred=favorite(item);check.setVisibility(selecting||starred?View.VISIBLE:View.GONE);
-                check.setBackground(Skin.box(FocusGalleryActivity.this,active?Skin.STUDIO_ACCENT:0xc0202720,selecting&&!active?Skin.LIGHT:0,14));
+                check.setBackground(Skin.box(FocusGalleryActivity.this,active?Skin.STUDIO_ACCENT:0xc0242031,selecting&&!active?Skin.LIGHT:0,14));
                 check.setTextColor(active?Skin.STUDIO_ON_ACCENT:Skin.LIGHT);
                 check.setText(active?String.valueOf(new ArrayList<>(selected).indexOf(key)+1):!selecting&&starred?"★":"");
                 check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -174,7 +174,7 @@ public final class FocusGalleryActivity extends Activity {
             selecting=true;toggleSelection(visible().get(position));return true;
         });
         bottom=row();bottom.setPadding(dp(12),dp(6),dp(12),dp(6));page.addView(bottom,-1,-2);
-        bottom.setBackgroundColor(0xff171a17);
+        bottom.setBackgroundColor(Skin.DARK);
         edit=action("추천 편집",this::openEditor);primary(edit);
         bottom.addView(edit,new LinearLayout.LayoutParams(0,-2,1));
         quickAction=action("자동 지우기",()->{

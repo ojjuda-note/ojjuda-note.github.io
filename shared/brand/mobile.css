@@ -1,0 +1,139 @@
+/* Loaded last, scoped to the service shell. Game canvases and photo content keep their own rendering. */
+html[data-oj],:host(#world-group-tab) {
+  --oj-font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --oj-radius:18px;--oj-control:14px;--oj-gap:12px;--oj-tap:48px;
+  --oj-shadow:0 2px 8px #10162809,0 9px 22px #10162804;
+  --oj-key:#d91c3b;--oj-highlight:#ff8391;--oj-tint:#38222e;
+}
+html[data-oj] :is(.ojjuda-service-header,.ojjuda-settings,ojjuda-directory,.bottomnav,.sky-head,.topwrap,.topbar,.pagetitle,.dialog-head,.sheetTop,.adm-navigation) {
+  font-family:var(--oj-font);letter-spacing:-.025em;
+}
+html[data-oj] :is(.ojjuda-service-name,.sky-brand,.topwrap .brand,.topbar .brand) {
+  font-weight:800;letter-spacing:-.045em;
+}
+html[data-oj] :is(.ojjuda-settings-group,.ojjuda-settings-body,.ojjuda-settings-list,.od-info,.od-grid){border-radius:var(--oj-radius)}
+html[data-oj] :is(.ojjuda-settings-row,.setting.switchRow){min-height:52px;line-height:1.45}
+html[data-oj] :is(.ojjuda-settings-label,.od-info a,.panelTitle h2,.dialog-head h2,.sheetTop h2,.adm-menu-link){
+  overflow-wrap:anywhere;word-break:keep-all;letter-spacing:-.035em;
+}
+html[data-oj] :is(.bottomnav,#nav,.od-grid,.od-info,.ojjuda-settings,.adm-navigation,.explore-nav) :is(a,button):focus-visible {
+  outline:2px solid currentColor;outline-offset:-3px;
+}
+html[data-oj] :is(.bottomnav,#nav) > :is(button,a) {min-width:0;min-height:44px;border-radius:var(--oj-control);font-weight:600}
+html[data-oj] .od-grid > [aria-current] {background:color-mix(in srgb,var(--oj-key) 10%,transparent);border-radius:14px}
+html[data-oj] .od-grid [aria-current] img {outline-color:var(--oj-key)}
+html[data-oj] .od-grid > a:active,html[data-oj] .od-info > a:active{background:color-mix(in srgb,currentColor 7%,transparent)}
+/* Agit rooms, library and account */
+html[data-oj=agit] body.world-redesign:not(:has([data-park-action])) :is(.sidenav,.bottomnav)>[aria-current=page] {
+  color:var(--oj-highlight);background:var(--oj-tint);font-weight:800;
+}
+html[data-oj=agit] .main :is(.space-account,.space-arcade) {
+  --bg:#101117;--surface:#1c1e28;--surface-2:#282b38;--line:#363947;
+  --accent:#ff8391;--on-accent:#241119;--accent-ink:#ff98a4;--accent-soft:#38222e;
+  font-family:var(--oj-font);
+}
+html[data-oj=agit] .main :is(.space-arcade,.space-account) :is(.panel,.ojjuda-settings-group,.arcade-shortcuts,.ge),
+html[data-oj=agit] dialog:is(.party-sheet,.arcade-organize) {border-radius:var(--oj-radius);border-color:#373947}
+html[data-oj=agit] .space-arcade :is(.space-search,.gbtn,.space-switch button){border-radius:var(--oj-control)}
+:host(#world-group-tab) :is(.group-directory-hero,.dialog,.poll-ballot,.room-context){border-radius:var(--oj-radius);font-family:var(--oj-font)}
+:host(#world-group-tab) :is(.toolbar,.group-search-form,.dialog-head) :is(input,button){border-radius:var(--oj-control);font-family:var(--oj-font)}
+html[data-oj=outing] :is(.search,.date-filter,.results,.details,.tools){font-family:var(--oj-font)}
+html[data-oj=outing] :is(.results,.canvas,.details,.outing-gallery){border-radius:var(--oj-radius)}
+html[data-oj=outing] :is(.search,.tools,.date-filter) :is(input,button,select){border-radius:var(--oj-control)}
+html[data-oj=outing] .tools button[aria-pressed=true]{background:var(--oj-tint);color:var(--oj-highlight);border-color:currentColor}
+/* Park: keep the artwork and the note author's chosen typeface. */
+html[data-oj=park] {--oj-key:#137153;--oj-tint:#def5eb;--oj-highlight:#8be0bb}
+html[data-oj=park] :is(.park-entry-main,.composer,.detail-screen .reply-card,.park-photo-cards .photo-card,#park-topic) {
+  border-radius:var(--oj-radius);box-shadow:var(--oj-shadow);
+}
+html[data-oj=park] #park-topic {
+  padding:10px 16px 14px;margin-bottom:var(--oj-gap);background:color-mix(in srgb,#5ebb87 14%,var(--surface));
+  border:1px solid color-mix(in srgb,#5ebb87 30%,var(--surface));font-family:var(--oj-font);
+}
+html[data-oj=park] :is(.park-entry-browse,.write-fab,.composer-footer .button.primary) {
+  background:var(--oj-key);color:white;border-color:var(--oj-key);min-height:var(--oj-tap);font:700 16px/1.4 var(--oj-font);border-radius:var(--oj-control);
+}
+html[data-oj=park] :is(.feed-sort-tabs,.note-collection-tabs,.bottomnav,.side-nav)>:is(.on,[aria-pressed=true],[aria-current=page]){
+  background:var(--oj-tint);color:var(--oj-key);border-radius:var(--oj-control);font-weight:750;
+}
+html[data-oj=park] :is(.composer-head,.card-meta,.card-actions,.reply-heading){font-family:var(--oj-font)}
+html[data-oj=park] .composer-head {border-bottom:1px solid var(--line)}
+/* Pajang: the same answer state for guest samples and signed-in cards. */
+html[data-oj=pajang] {--oj-key:#235f9e;--oj-tint:#e6f2ff;--oj-highlight:#a5d2ff}
+html[data-oj=pajang] body.pj3 {
+  --pj-accent:var(--oj-key);--pj-accent-strong:#1e568d;--pj-accent-ink:#184e86;
+  --pj-paper:#f4f7fb;--pj-tint:var(--oj-tint);--pj-line:#dfe7ef;--pj-line2:#cedbea;--sans:var(--oj-font);
+}
+html[data-oj=pajang][data-theme=dark] body.pj3 {
+  --pj-paper:#101722;--pj-accent:#91c6ff;--pj-accent-strong:#286297;--pj-accent-ink:#acdaff;
+  --pj-tint:#203853;--pj-line:#30445b;--pj-line2:#47617d;
+}
+html[data-oj=pajang] #gate :is(.pajang-entry-start,.pajang-entry-cta) {
+  min-height:50px;border-radius:var(--oj-control);background:var(--oj-key);border-color:var(--oj-key);color:white;
+  font:700 16px/1.45 var(--oj-font);box-shadow:none;
+}
+html[data-oj=pajang] #gate :is(.pajang-entry-preview-card,.pajang-entry-hero),
+html[data-oj=pajang] .pj3 #station .pj-visual-today.pj-today-editorial .pajang-question-card,
+html[data-oj=pajang] .pj3 #matches .pj-visual-person {
+  border-radius:var(--oj-radius);box-shadow:var(--oj-shadow);
+}
+html[data-oj=pajang] #station .pj-visual-today :is(.pj-visual-choice,.pj-visual-option),
+html[data-oj=pajang] #gate .pajang-entry-taste-choices button {
+  min-height:52px;border-radius:var(--oj-control);font-family:var(--oj-font);text-align:start;overflow-wrap:anywhere;
+}
+html[data-oj=pajang] #station .pj-visual-today :is(.pj-visual-choice[aria-pressed=true],.pj-visual-option:has(input:checked)),
+html[data-oj=pajang] #gate .pajang-entry-taste-choices button[aria-pressed=true] {
+  color:var(--pj-accent-ink,#164e86);background:var(--pj-tint,var(--oj-tint));box-shadow:inset 0 0 0 2px var(--pj-accent,var(--oj-key));
+}
+/* Star: leave the map viewport, compass and gesture layer untouched. */
+html[data-oj=star] {
+  --oj-key:#99afff;--mint:#b6c6ff;--glass:#12192df2;--edge:#8499da55;--muted:#bac5df;
+}
+html[data-oj=star] :is(.mapbar,.zoom,.mode-switch,.planet-card,.night-overview,.journal-item,dialog) {
+  border-radius:var(--oj-radius);border-color:var(--edge);font-family:var(--oj-font);
+}
+html[data-oj=star] :is(.explore-nav a,.explore-nav button,.map-button,.dialog-head button) {
+  border-radius:var(--oj-control);background:var(--glass);color:#eef2ff;
+}
+html[data-oj=star] :is(.mode-switch,.mapbar) button:is([aria-pressed=true],[aria-selected=true]) {
+  background:#283865;color:#dce4ff;box-shadow:inset 0 0 0 1px #95aaf6;border-radius:12px;
+}
+html[data-oj=star] :is(#mapTools,#planetFinder,#finder,#photo,#dialog) {background:#141c2e;color:#f4f6ff;border:1px solid #34415d}
+html[data-oj=star] .dialog-head h2 {font-size:1.25rem;font-weight:750}
+html[data-oj=star] dialog::backdrop {background:#030610b8}
+/* Lifetime retains semantic chart colours and the clock typeface. */
+html[data-oj=lifetime] #healthDashboard {
+  --oj-key:#835a08;--radius:var(--oj-radius);--yellow:#ffcf4e;
+  --panel-border:var(--line);font-family:var(--oj-font);
+}
+html[data-oj=lifetime] #healthDashboard #nav button.on {color:var(--oj-key)}
+html[data-oj=lifetime][data-theme=dark] #healthDashboard {--oj-key:#ffda7b}
+html[data-oj=lifetime] #healthDashboard :is(.panel,.mini,.tipCard,#sheet) {border-radius:var(--oj-radius);box-shadow:var(--oj-shadow)}
+html[data-oj=lifetime] #healthDashboard :is(.pagetitle h1,.panelTitle h2,.sheetTop h2){letter-spacing:-.04em;font-weight:750}
+html[data-oj=lifetime] #healthDashboard :is(.pagetitle,.formBtns,.inlineActions) :is(.accent,.solid,.soft):not(.tiny){
+  min-height:var(--oj-tap);border-radius:var(--oj-control);font-weight:700;
+}
+html[data-oj=lifetime] #healthDashboard :is(.entry,.setting){min-height:52px;line-height:1.45}
+html[data-oj=lifetime] #healthDashboard .sheetTop {border-bottom:1px solid var(--line)}
+/* Admin uses the same surfaces without adding any public navigation. */
+html.admin-entry[data-oj=admin] {
+  --font-b:var(--oj-font);--font-d:var(--oj-font);--bg:#f8f6f3;--surface:#fff;--surface-2:#fcf2e8;
+  --line:#e6dfd7;--ink:#2c2724;--ink-2:#6a5c51;--accent:#90471f;--accent-ink:#803f1e;--accent-soft:#fceada;--on-accent:#fff;
+}
+@media(prefers-color-scheme:dark){
+  html.admin-entry[data-oj=admin] {--bg:#161514;--surface:#22201f;--surface-2:#302b28;--ink:#fff9f4;--ink-2:#d6c7ba;--line:#463e37;--accent:#ffc299;--accent-ink:#ffccac;--accent-soft:#493328;--on-accent:#281710}
+}
+html[data-oj=admin] :is(.box,.adm-navigation,.adm-workspace,.adm-stat,#member-dialog) {border-radius:var(--oj-radius);box-shadow:var(--oj-shadow)}
+html[data-oj=admin] :is(.adm-menu-link,.adm-folder-tab,.adm-menu-search,.action,.word-filters input,.word-filters select) {
+  border-radius:var(--oj-control);min-height:var(--oj-tap);
+}
+html[data-oj=admin] .topbar .brand-icon {border-radius:10px}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-oj] :is(.od-grid,.od-info,.bottomnav,#nav,.adm-navigation) > :is(button,a) {transition:background-color .14s ease,color .14s ease}
+}
+html[data-oj=outing] .tools .search label{border-radius:var(--oj-control);min-height:var(--oj-tap)}
+html[data-oj=park] #park-entry-browse.park-entry-browse{background:var(--oj-tint);color:var(--oj-key);border:1px solid #a9d8c7}
+@media(max-width:460px){
+ html[data-oj=park] .park-entry-footer > .park-entry-browse {padding-inline:8px;gap:4px;font-size:15px}
+}
+html[data-oj=park] .park-entry-footer > .park-entry-browse {align-self:stretch;min-width:0;word-break:keep-all;overflow-wrap:anywhere}

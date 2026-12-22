@@ -8,7 +8,8 @@
     '/features/groups/appearance.css?v=20261208-groupcover2',
     '/shared/share/page-share.css?v=20261123-park-share1',
     '/groups/navigation.css?v=20261208-groupcover2',
-    '/features/home/party-spaces.css?v=20261221-search1'
+    '/features/home/party-spaces.css?v=20261221-search1',
+    '/shared/brand/mobile.css?v=20261222-suite1'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;
