@@ -191,8 +191,8 @@
     const directory = document.createElement('ojjuda-directory');
     directory.setAttribute('current', 'park');
     directory.addEventListener('click', leaveForApp);
-    apps.parentNode.classList.add('od-fallback');
-    settings.insertBefore(directory, apps.parentNode);
+    apps.parentNode.classList.add('od-park-fallback');
+    settings.insertBefore(directory, preferences.parentNode);
     settings.append(serviceBanners);
     managementBody.append(settings);
     if (owner && client) {
