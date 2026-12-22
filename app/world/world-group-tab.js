@@ -46,7 +46,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261223-community1')
+        import('/groups/app.js?v=20261223-sky1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -75,6 +75,21 @@
       host.dataset.worldSwipeSurface = '';
       const root = host.attachShadow({mode:'open'});
       root.innerHTML = styles.map(href=>'<link rel="stylesheet" href="'+href+'">').join('') +
+        `<style>
+          :host([data-group-room]) agit-sky{display:none}
+          :host(#world-group-tab) #app #directory>.group-card:only-child{grid-column:1/-1}
+          :host(#world-group-tab) #app .group-directory-hero button.primary,
+          :host(#world-group-tab) #app #directory .group-card{--accent:#be294a;--on-accent:#fff}
+          :host(#world-group-tab) #app .directory-sort button[aria-pressed=true],
+          :host(#world-group-tab) #app .mine-toggle[aria-pressed=true]{--accent:#482738;--on-accent:#ffbeca}
+          :host(#world-group-tab) #app .directory-sort{background:transparent;border:none}
+          :host(#world-group-tab) #app .directory-sort button:not([aria-pressed=true]){background:transparent;border-color:transparent}
+          :host(#world-group-tab) #app .group-directory-hero button.page-share{background:none;border:none}
+          @media(min-width:660px){
+            :host(#world-group-tab) #app #directory>.group-card:only-child .group-card-cover{min-height:142px}
+            :host(#world-group-tab) #app #directory>.group-card:only-child .group-artwork{object-position:center 46%}
+          }
+        </style><agit-sky directory></agit-sky>` +
         '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
       document.getElementById('app').after(host);
       loading = load(host, account);
