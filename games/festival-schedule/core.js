@@ -102,8 +102,16 @@ export function periodRange(period, today = todayKST(), from = '', to = '') {
   }
 }
 
+// Each event's public date occurs in several filters and calendar cells.
+const verifiedDates = new Set();
 function validDate(iso) {
-  try { parseDate(iso); return true; } catch { return false; }
+  if (verifiedDates.has(iso)) return true;
+  try { parseDate(iso); } catch { return false; }
+  if (typeof iso === 'string') {
+    if (verifiedDates.size >= 2048) verifiedDates.clear();
+    verifiedDates.add(iso);
+  }
+  return true;
 }
 
 /** Only explicitly verified plans may be shown without exact dates. */

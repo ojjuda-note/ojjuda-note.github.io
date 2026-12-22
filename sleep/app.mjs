@@ -22,7 +22,7 @@ export function mountSleep(root, {beforePlay} = {}) {
         video.pause()
       } else {
         if (!video.hasAttribute('src')) video.src = video.dataset.src
-        video.play().catch(() => video.classList.remove('playing'))
+        if (video.paused) video.play().catch(() => { if (video.paused) video.classList.remove('playing') })
       }
     }
   }
@@ -200,8 +200,12 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (s !== active) return
     const now = clock()
     if (s.tick(now)) return stop(s,'ended')
-    s.video.style.opacity = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
-    warm.style.opacity = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
+    // Keep the session clock and sound running with the screen off.
+    if (document.hidden) return
+    const brightness = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
+    const warmthLevel = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
+    if (s.brightness !== brightness) s.video.style.opacity = s.brightness = brightness
+    if (s.warmthLevel !== warmthLevel) warm.style.opacity = s.warmthLevel = warmthLevel
   }
 
   async function play(item) {

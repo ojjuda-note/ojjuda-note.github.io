@@ -30,6 +30,7 @@ final class ZoomBar extends FrameLayout {
     private final DecimalFormat multiplier = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
     private ZoomRange range = ZoomRange.FIXED;
     private float ratio = 1;
+    private float shownAperture = Float.NaN;
     private String label;
 
     ZoomBar(Context context, OnZoom change, Runnable reset, String resetLabel) {
@@ -105,6 +106,8 @@ final class ZoomBar extends FrameLayout {
         boolean moved = next != ratio;
         range = bounds;
         ratio = next;
+        if (!boundsChanged && !moved && label != null && Float.compare(shownAperture, aperture) == 0) return;
+        shownAperture = aperture;
         toggle.setEnabled(range.max > range.min);
         if (boundsChanged) {
             panel.cancelGesture();
@@ -112,11 +115,12 @@ final class ZoomBar extends FrameLayout {
             if (!toggle.isEnabled()) setExpanded(false);
         }
         if (boundsChanged || moved) panel.updateSelection();
-        String text = "줌 " + multiplier.format(ratio) + "×";
+        String magnification = multiplier.format(ratio) + "×";
+        String text = "줌 " + magnification;
         if (aperture > 0) text += String.format(Locale.US, "\nƒ/%.1f", aperture);
         if (!text.equals(label)) {
             label = text;
-            toggle.setText(multiplier.format(ratio) + "×");
+            toggle.setText(magnification);
             toggle.setTooltipText(text.replace('\n', ' '));
         }
         describeToggle();
