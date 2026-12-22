@@ -79,7 +79,11 @@ test('device route reads are scoped to the selected day and recover from page su
  Object.defineProperty(w.document,'hidden',{value:true});
  w.document.dispatchEvent(new w.Event('visibilitychange'));assert.equal(reads.length,1);
  Object.defineProperty(w.document,'hidden',{value:false});
- w.document.dispatchEvent(new w.Event('visibilitychange'));assert.deepEqual(reads.at(-1),[d,1,0]);
+ w.document.dispatchEvent(new w.Event('visibilitychange'));
+ w.dispatchEvent(new w.Event('pageshow'));
+ w.dispatchEvent(new w.Event('focus'));
+ await new Promise(resolve=>setTimeout(resolve,0));
+ assert.deepEqual(reads,[[d,0,-1],[d,1,0]]);
  send({offset:1,points:[{...p,t:p.t+6100}]});assert.equal(state.points.length,2);
  send({offset:1,points:[{...p,t:p.t+6100}]});assert.equal(state.points.length,2);
  send({rev:1,gps:false,points:[],steps:{}});assert.equal(state.gps,false);assert.equal(state.points.length,0);
