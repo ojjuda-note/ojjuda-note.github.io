@@ -124,6 +124,10 @@ public final class FocusGalleryActivity extends Activity {
         emptyStage=emptyGallery();FrameLayout.LayoutParams inset=new FrameLayout.LayoutParams(-1,-1);
         inset.setMargins(dp(12),dp(4),dp(12),dp(10));photos.addView(emptyStage,inset);
         adapter=new BaseAdapter(){
+            @Override public void notifyDataSetChanged(){
+                filteredItems=null;
+                super.notifyDataSetChanged();
+            }
             @Override public int getCount(){return visible().size();}
             @Override public Object getItem(int position){return visible().get(position);}
             @Override public long getItemId(int position){return position;}
@@ -230,8 +234,12 @@ public final class FocusGalleryActivity extends Activity {
     @Override protected void onResume(){super.onResume();resumed=true;refresh();}
     @Override protected void onPause(){resumed=false;indexGeneration++;super.onPause();}
 
+    // GridView asks for counts and individual rows repeatedly during a fling.
+    // Keep one filtered snapshot on the UI thread until its inputs change.
+    private java.util.List<Item> filteredItems;
     private java.util.List<Item> visible(){
         if(group.equals("all")&&category.isEmpty())return items;
+        if(filteredItems!=null)return filteredItems;
         List<Item> out=new ArrayList<>();for(Item item:items){
             if(group.equals("works")&&!edited(item.label)||group.equals("original")&&edited(item.label)||group.equals("favorites")&&!favorite(item))continue;
             if(!category.isEmpty()){
@@ -240,7 +248,9 @@ public final class FocusGalleryActivity extends Activity {
                 else if(!meta.optBoolean(category))continue;
             }
             out.add(item);
-        }return out;
+        }
+        filteredItems=out;
+        return out;
     }
     private void chooseFilter(){
         String[] labels={"전체","원본","편집본","즐겨찾기","날짜","인물 사진","장소","셀피","야경"};
@@ -254,7 +264,9 @@ public final class FocusGalleryActivity extends Activity {
                     if(Thread.currentThread().isInterrupted()||token!=classifyTask)return;
                     result.put(item.uri.toString(),GalleryTags.get(getApplicationContext(),item.uri,item.date));
                 }
-                main.post(()->{if(closed||token!=classifyTask)return;classifying=false;tags.putAll(result);updateActions();
+                main.post(()->{if(closed||token!=classifyTask)return;classifying=false;tags.putAll(result);
+                    if(!category.isEmpty())adapter.notifyDataSetChanged();
+                    updateActions();
                     if(key.equals("date")||key.equals("place")){
                         TreeSet<String> values=new TreeSet<>(Collections.reverseOrder());
                         for(JSONObject j:result.values())if(j.has(key))values.add(j.optString(key));

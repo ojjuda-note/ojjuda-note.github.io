@@ -98,6 +98,8 @@
 <style>
 /* The square photo keeps its measured width and aspect ratio while offscreen. */
 #feed-list .photo-open > .photo { content-visibility:auto; }
+/* Match the existing deferred background loader. Restore the selected face as the card approaches. */
+#feed-list .photo[data-pending-background] .card-quote { font-family:system-ui,sans-serif !important; }
 </style>
 </head>
 <body>
