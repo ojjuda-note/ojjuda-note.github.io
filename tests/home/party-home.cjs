@@ -38,11 +38,11 @@ const screen = async (browser,guest=false,params='')=>{
         D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
         if(D.user)X1(D.user.id,$);
         window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab,party:true})};
-        gm();sr.tab({tab:'hub',party:true});
+        gm();sr.tab({tab:new URL(location.href).searchParams.get('tab')==='group'?'group':'hub',party:true});
       `+html.slice(html.indexOf('</script>',boot));
       return route.fulfill({contentType:'text/html',body:html});
     }
-    const file=path.join(root,url.pathname);
+    const file=path.join(root,url.pathname==='/agit2/'?'/agit2/index.html':url.pathname);
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
     return route.fulfill({path:file});
   });
@@ -274,5 +274,5 @@ test('Member home opens the directory with a live weather clock and opens the ro
  await page.waitForURL('https://agit.test/agit2/');
  await page.locator('.terrace').waitFor();
  await page.goBack();
- await page.locator('#world-group-tab #directory-query').waitFor();
+ await page.locator('#world-group-tab agit-sky').waitFor();
 });
