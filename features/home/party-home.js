@@ -49,22 +49,9 @@
     if (!id) id = window.OjjudaAgitHub.recentGames(owner)[0];
     return playable(id,games) ? id : '';
   }
-  function gameTile(id,games,recent) {
-    const name = escape(titles[id] || games[id].name);
-    const pic =
-      `<img class="party-cover" width="480" height="320" decoding="async" src="${id==='yut'?'/games/yut/cover.webp':'/assets/design/games/'+id+'.webp'}" alt="">`;
-    const label = `${pic}<span class="party-game-name">${name}</span>${recent?'<small>최근</small>':''}`;
-    const target = id==='yut' ? '/games/yut/?v=20261216-yut-ai1' : id==='onecard' ? '/games/onecard/?v=20261204-onecard-account1' : '';
-    const attrs = `class="party-game" data-v="${id}" aria-label="${name}${recent?' 다시 한 판':''}"`;
-    return target ? `<a ${attrs} href="${target}">${label}</a>` : button(`${attrs} data-act="party-game"`,label);
-  }
   function markup({options,games,actions,done,total}) {
     const {guest,owner,challenge,weekly,greeting} = options;
     const last = lastGame(guest ? null : owner,games);
-    const available = id => document.documentElement?.dataset?.playStoreAgit !== 'true' ||
-      window.OjjudaPlayScope?.allowsFeature(id) === true;
-    const picks = [...new Set([last,...defaults,'mole','archery','runner'])]
-      .filter(id => id && playable(id,games) && available(id)).slice(0,4);
     const make = `${icon('plus')}방 만들기`;
     const create = guest
       ? `<a class="party-primary" data-party-login="create" aria-label="로그인하고 방 만들기" href="${login}">${make}</a>`
@@ -81,10 +68,9 @@
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </header>
       <nav class="party-tools party-community" aria-label="그룹 및 더보기">${quick}${button(panel('party-more'),icon('more')+'더보기')}</nav>
-      <section aria-labelledby="party-games-heading">
-        <div class="party-bar"><h2 id="party-games-heading">${icon('play')}바로 한 판</h2>
-          ${button('data-act="tab" data-tab="arcade" aria-label="오락실 전체 게임 보기"','전체 게임'+icon('next'))}</div>
-        <div class="party-games">${picks.map(id=>gameTile(id,games,id===last)).join('')}</div>
+      <section aria-labelledby="party-meetings-heading">
+        <div class="party-bar"><h2 id="party-meetings-heading">${icon('users')}모임</h2></div>
+        <div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
       </section>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
       ${guest?'':dialog('party-today','오늘의 활동',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
@@ -111,26 +97,78 @@
   function paintGroupPreview(home,room) {
     const button=home?.querySelector('[data-party-group-preview]');
     const subtitle=button?.querySelector('small');
-    if (!button || !subtitle || !room) return;
-    button.dataset.v=room.id;
-    subtitle.textContent=room.name;
-    subtitle.hidden=false;
-    button.setAttribute('aria-label','내 그룹: '+room.name);
+    if (!button || !subtitle) return;
+    if (room) {
+      button.dataset.v=room.id;
+      subtitle.textContent=room.name;
+      subtitle.hidden=false;
+      button.setAttribute('aria-label','내 그룹: '+room.name);
+    } else {
+      delete button.dataset.v;
+      subtitle.hidden=true;
+      subtitle.textContent='';
+      button.removeAttribute('aria-label');
+    }
+  }
+  const groupId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const eligible = r => r && groupId.test(r.id) && typeof r.name==='string' && r.name.trim() && !r.deleting && r.age_eligible!==false;
+  function meetingRows(data,owner) {
+    const joined=(Array.isArray(data?.rooms)?data.rooms:[]).filter(r=>eligible(r)&&r.is_member===true);
+    let last;
+    try {last=localStorage.getItem('ojjuda:agit:last-group:'+owner);} catch {}
+    const recent=joined.find(r=>r.id===last)||joined[0];
+    const directory=(Array.isArray(data?.directory)?data.directory:[]).filter(r=>eligible(r)&&r.is_member===false);
+    const seen=new Set();
+    const rows=[recent,...joined,...directory].filter(r=>{
+      if(!r||seen.has(r.id))return false;
+      seen.add(r.id);return true;
+    }).slice(0,4).map(r=>({
+      id:r.id,name:r.name,member:r.is_member,
+      label:r.is_member?'내 그룹':r.requested?'가입 신청 중':r.password_required?'비밀번호 가입':'가입 가능',
+      count:Number.isInteger(r.member_count)&&r.member_count>=0?r.member_count:null
+    }));
+    return {rows,recent};
+  }
+  function paintMeetings(home,state,rows=[],recent) {
+    if (!home) return;
+    paintGroupPreview(home,recent);
+    const box=home.querySelector('[data-party-meetings]');
+    if (!box) return;
+    const signature=JSON.stringify([state,rows]);
+    if(box.dataset.signature===signature)return;
+    box.dataset.signature=signature;
+    if(state==='loading')box.setAttribute('aria-busy','true');else box.removeAttribute('aria-busy');
+    if(rows.length) {
+      box.innerHTML=rows.map(r=>button(
+        `class="party-meeting" data-act="${r.member?'party-group':'party-group-find'}" data-v="${escape(r.member?r.id:r.name)}"`,
+        `<span class="party-meeting-copy"><strong>${escape(r.name)}</strong><small>${escape(r.label)}${r.count===null?'':' · '+r.count+'명'}</small></span>${icon('next')}`
+      )).join('');
+      return;
+    }
+    const message={guest:'로그인하면 모임을 찾고 참여할 수 있어요.',loading:'모임을 불러오는 중…',error:'모임을 불러오지 못했어요. 그룹 찾기에서 다시 확인해 주세요.',ready:'아직 표시할 모임이 없어요.'}[state];
+    box.innerHTML=`<p class="party-meeting-state" role="status">${message}</p>`;
   }
   function syncGroupPreview(home,owner,loadGroups) {
-    if (!home || !owner || typeof loadGroups!=='function') {groupPreview=null;return;}
-    if (groupPreview?.owner===owner && groupPreview.until>Date.now()) {
-      paintGroupPreview(home,groupPreview.room);return;
+    if (!owner || home?.hasAttribute('data-guest-entrance')) {
+      groupPreview=null;paintMeetings(home,'guest');return;
     }
-    const request=groupPreview={owner,until:Date.now()+60000};
+    if (!home || typeof loadGroups!=='function') return;
+    if (groupPreview?.owner===owner && (groupPreview.state==='loading'||groupPreview.until>Date.now())) {
+      paintMeetings(home,groupPreview.state,groupPreview.rows,groupPreview.recent);return;
+    }
+    const request=groupPreview={owner,state:'loading',rows:[]};
+    paintMeetings(home,'loading');
+    const current=()=>groupPreview===request&&member===owner;
     Promise.resolve().then(loadGroups).then(({data,error})=>{
-      if(error||groupPreview!==request||member!==owner)return;
-      const rooms=Array.isArray(data?.rooms)?data.rooms.filter(r=>r.is_member===true&&typeof r.id==='string'&&typeof r.name==='string'):[];
-      let last;
-      try {last=localStorage.getItem('ojjuda:agit:last-group:'+owner);} catch {}
-      request.room=rooms.find(r=>r.id===last)||rooms[0];
-      paintGroupPreview(document.querySelector('[data-party-home]'),request.room);
-    }).catch(()=>{});
+      if(error)throw error;
+      if(!current())return;
+      Object.assign(request,meetingRows(data,owner),{state:'ready',until:Date.now()+60000});
+      paintMeetings(document.querySelector('[data-party-home]:not([data-guest-entrance])'),request.state,request.rows,request.recent);
+    }).catch(()=>{
+      if(!current())return;
+      Object.assign(request,{state:'error',until:Date.now()+15000});
+      paintMeetings(document.querySelector('[data-party-home]:not([data-guest-entrance])'),request.state);
+    });
   }
   function sync(owner,loadGroups) {
     member = owner;
@@ -156,7 +194,7 @@
   document.addEventListener('click', event=>{
     const node = event.target.closest('a,button,dialog');
     if (!node) return;
-    if (node.matches('a[data-v="yut"],a[data-v="onecard"]') && node.closest('.party-games,.arcade-home'))
+    if (node.matches('a[data-v="yut"],a[data-v="onecard"]') && node.closest('.arcade-home'))
       remember(member,node.dataset.v);
     if (!node.closest('[data-party-home]')) return;
     if (node.matches('[data-party-login],.party-room-login') && !event.ctrlKey && !event.metaKey) {
