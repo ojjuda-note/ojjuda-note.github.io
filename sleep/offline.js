@@ -1,7 +1,7 @@
 // Scope is /sleep/ only. Large CDN responses use a separate on-demand cache.
-const version='sleep-shell-14'
-const shell=['./','index.html',...[
-  'standalone.mjs','app.mjs','media.mjs','probe.js','core.mjs','sleep.css','catalog.json',
+const version='sleep-shell-15'
+const shell=['./','index.html','standalone.mjs?v=15','app.mjs?v=15',...[
+  'media.mjs','probe.js','core.mjs','sleep.css','catalog.json',
   'manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'
 ].map(path=>path+'?v=14')]
 self.addEventListener('install',event=>{
