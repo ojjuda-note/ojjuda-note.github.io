@@ -75,7 +75,7 @@
       host.dataset.worldSwipeSurface = '';
       const root = host.attachShadow({mode:'open'});
       root.innerHTML = styles.map(href=>'<link rel="stylesheet" href="'+href+'">').join('') +
-        '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
+        '<style>:host([data-group-room]) agit-sky{display:none}</style><agit-sky directory></agit-sky><main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
       document.getElementById('app').after(host);
       loading = load(host, account);
     }

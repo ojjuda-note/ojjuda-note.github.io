@@ -37,8 +37,8 @@ const screen = async (browser,guest=false,params='')=>{
         $.coins=127;
         D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
         if(D.user)X1(D.user.id,$);
-        window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab})};
-        gm();sr.tab({tab:'hub'});
+        window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab,party:true})};
+        gm();sr.tab({tab:'hub',party:true});
       `+html.slice(html.indexOf('</script>',boot));
       return route.fulfill({contentType:'text/html',body:html});
     }
@@ -98,14 +98,14 @@ const screen = async (browser,guest=false,params='')=>{
     await meetings.first().click();
     assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.locator('.bottomnav [data-tab=hub][aria-current]').count(),1);
-    await page.locator('.bottomnav [data-tab=hub]').click();
+    await page.evaluate(()=>inspectParty.tab('hub'));
     await page.locator('.party-meeting').first().waitFor();
     await meetings.nth(1).click();
     assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000002');
-    await page.locator('.bottomnav [data-tab=hub]').click();
+    await page.evaluate(()=>inspectParty.tab('hub'));
     await meetings.nth(2).click();
     assert.equal(await page.evaluate(()=>window.openedDirectory),'공개 모임');
-    await page.locator('.bottomnav [data-tab=hub]').click();
+    await page.evaluate(()=>inspectParty.tab('hub'));
     await page.locator('[data-act=party-group-create]').click();
     assert.equal(await page.evaluate(()=>window.openedCreate),true);
   });
@@ -244,3 +244,26 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('.ojjuda-settings-heading button').filter({hasText:'내 계정'}).click();
     assert.equal(await profile.isVisible(),true);
   });
+
+test('Member home opens the directory with a live weather clock and can return to party rooms',async t=>{
+ const page=await open(t);
+ await page.evaluate(()=>{
+   window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
+   window.OjjudaGetClient=async()=>({auth:{getUser:async()=>({data:{user:{id:'party-test'}}}),getSession:async()=>({data:{session:{user:{id:'party-test'}}}}),onAuthStateChange(){}},
+    rpc:async name=>({data:name==='group_home_sorted'?{rooms:[],directory:[],invitations:[]}:[]})});
+ });
+ await page.locator('.bottomnav [data-tab=hub]').click();
+ const sky=page.locator('#world-group-tab agit-sky');
+ await sky.locator('time').waitFor();
+ await page.locator('#world-group-tab #directory-query').waitFor();
+ assert.match(await sky.locator('time').innerText(),/^\d\d:\d\d$/);
+ assert.equal(await sky.locator('small').innerText(),'눈');
+ await page.evaluate(()=>{window.OjjudaWeather.getState=()=>({kind:'rain',expiresAt:Date.now()+60000});dispatchEvent(new Event('ojjuda:weatherchange'));});
+ assert.equal(await sky.locator('small').innerText(),'비');
+ for(const width of [320,390,750]){
+   await page.setViewportSize({width,height:800});
+   assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<s.shadowRoot.querySelector('button').getBoundingClientRect().left));
+ }
+ await sky.locator('button').click();
+ await page.locator('.party-start').waitFor();
+});
