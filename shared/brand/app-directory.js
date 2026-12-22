@@ -76,3 +76,32 @@
     mount();
   }
 })();
+
+// Swap only the artwork after it loads. Preserve native buttons, text and hit areas.
+(() => {
+  const root = document.documentElement;
+  const path = location.pathname;
+  const id = path.includes('/pajang/') ? 'pajang' : path.startsWith('/park/') ? 'park' :
+    path.startsWith('/star/') ? 'star' : path.startsWith('/lifetime/') ? 'lifetime' : 'agit';
+  const start = async () => {
+    const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
+    const marks = document.createElement('span');
+    marks.hidden = true;
+    for (const key of id === 'agit' ? ['agit','park'] : [id]) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.dataset.monthlyAppIcon = key;
+      img.onload = () => {
+        root.style.setProperty('--od-'+key,'url("'+img.src+'")');
+        root.classList.add('od-has-'+key);
+      };
+      img.onerror = () => root.classList.remove('od-has-'+key);
+      marks.append(img);
+    }
+    document.body.append(marks);
+    mountMonthlyIcons(marks);
+  };
+  const load = () => start().catch(()=>{});
+  if (document.readyState === 'complete') load();
+  else window.addEventListener('load',load,{once:true});
+})();
