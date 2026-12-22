@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-23",
+  "cycle": 2,
+  "slot": 58,
+  "region": "서울·인천 (서울 중구 부분 반영)",
+  "status": "source_verified_pending_ci_deployment_and_ui",
+  "mainReviewed": "3c3dcb600ebde32f2a7c5ce66d7f6ffb2bc8b074",
+  "prior": {
+    "auditPr": 2109,
+    "auditMerge": "3c3dcb600ebde32f2a7c5ce66d7f6ffb2bc8b074",
+    "priorCandidatePr": 2222,
+    "priorCandidatePages": 51051009629,
+    "priorCandidateNew": 17,
+    "priorCandidatePending": 86,
+    "slot57UiVerificationPending": true
+  },
+  "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+  "sourceFile": "games/certified-restaurants/official-seoul-junggu-slot58.json",
+  "changes": {
+    "newRestaurants": 16,
+    "correctedRestaurants": 0,
+    "coordinateCorrections": 0,
+    "photoPlaces": 0,
+    "photos": 0,
+    "duplicatesSkipped": 0
+  },
+  "skipped": [],
+  "coverage": {
+    "uniqueRestaurants": 3937,
+    "coordinatesAvailable": 1240,
+    "coordinatesMissing": 2697
+  },
+  "verification": {
+    "directoryCount": 3937,
+    "plannerCount": 3937,
+    "newIds": [
+      "local-seoul-junggu-c2s58-arirang-garden",
+      "local-seoul-junggu-c2s58-baejae-banjeom",
+      "local-seoul-junggu-c2s58-bonga-wonjo-dakhanmari",
+      "local-seoul-junggu-c2s58-daebok",
+      "local-seoul-junggu-c2s58-dongbang-myeongju",
+      "local-seoul-junggu-c2s58-eunseong",
+      "local-seoul-junggu-c2s58-hoseong",
+      "local-seoul-junggu-c2s58-jeju-bonga",
+      "local-seoul-junggu-c2s58-jungang-hoegwan",
+      "local-seoul-junggu-c2s58-manboklim-huam",
+      "local-seoul-junggu-c2s58-midori-hoejip",
+      "local-seoul-junggu-c2s58-mijeong-galbi",
+      "local-seoul-junggu-c2s58-okdoljeong",
+      "local-seoul-junggu-c2s58-seorabeol",
+      "local-seoul-junggu-c2s58-seoul-samgyetang",
+      "local-seoul-junggu-c2s58-serim"
+    ],
+    "allNewIdsInBoth": true,
+    "sourceDesignationHistorical": true,
+    "registrationIndex": "기존 ID와 시각 유지, Windows Python 실행 파일 부재로 동일 형식의 Node 처리 사용",
+    "currentOperatingStatusUnverified": true,
+    "photosUnverified": true
+  },
+  "remaining": {
+    "incheon": "공식 서구/서해구 주소 명칭 및 동일 업소 대조 추가 필요",
+    "daejeonAndDaegu": "태화장 및 대덕식당 공식 주소 확인, 공식 수치 좌표 및 사진 이용허락 미확인으로 미반영",
+    "priorCandidatePending": 86,
+    "slot57Ui": "운영 화면 재검증 미완료"
+  },
+  "next": "서울 중구 잔여 및 인천 공식 목록 검증, 대전·대구 좌표 및 관광공사 사진 확인. Pages 배포 및 단독·임베드·나들이 화면 검증 전 완료 처리하지 않음."
+}

@@ -1,0 +1,444 @@
+{
+  "updatedAt": "2026-12-23",
+  "cycle": 2,
+  "slot": 58,
+  "region": "서울 중구",
+  "sourceName": "서울특별시 중구 문화관광 모범음식점 목록",
+  "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+  "completeRegionalCollection": false,
+  "selectionScope": "공식 목록 지정 이력 중 중복 없는 업소. 현재 영업 및 지정 유지, 가격, 지도, 사진 미확인.",
+  "restaurants": [
+    {
+      "id": "local-seoul-junggu-c2s58-mijeong-galbi",
+      "name": "미정갈비",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 삼일대로12길 23 (수표동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2001-08-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-baejae-banjeom",
+      "name": "배재반점",
+      "category": "중식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 서소문로 103 (서소문동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2009-12-16. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-hoseong",
+      "name": "호성",
+      "category": "일식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 을지로14길 21 (을지로3가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2001-08-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-jungang-hoegwan",
+      "name": "중앙회관",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 명동8나길 19 (충무로1가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2012-12-21. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-daebok",
+      "name": "대복",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 세종대로14길 22 (북창동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2006-12-22. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-serim",
+      "name": "세림",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 을지로1길 32-3 (다동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2003-10-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-manboklim-huam",
+      "name": "만복림",
+      "category": "중식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 후암로 98 (남대문로5가, STX 남산타워 지하1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2001-08-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-dongbang-myeongju",
+      "name": "동방명주",
+      "category": "중식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 퇴계로 186 (필동1가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2018-12-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-seoul-samgyetang",
+      "name": "서울 삼계탕",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 남대문로1길 55 (태평로2가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2004-08-07. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-seorabeol",
+      "name": "서라벌",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 을지로43길 9 (을지로6가, 75호)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2013-07-15. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-arirang-garden",
+      "name": "아리랑가든",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 퇴계로36길 11, 1층 (필동2가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2005-09-07. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-eunseong",
+      "name": "은성",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 충무로5길 2 (을지로3가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2012-05-29. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-jeju-bonga",
+      "name": "제주본가",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 을지로1길 8 (을지로1가, 1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2012-12-21. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-bonga-wonjo-dakhanmari",
+      "name": "본가원조닭한마리",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 마른내로2길 19 (초동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2012-05-29. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-midori-hoejip",
+      "name": "미도리회집",
+      "category": "일식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 퇴계로22길 7 (남산동3가)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2001-08-13. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-seoul-junggu-c2s58-okdoljeong",
+      "name": "옥돌정",
+      "category": "한식",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 퇴계로48길 12 (묵정동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "서울 중구 모범음식점 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+          "sourceName": "서울특별시 중구 문화관광",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 목록 지정일 2002-04-17. 목록 수록 이력이며 현재 영업 및 지정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    }
+  ]
+}
