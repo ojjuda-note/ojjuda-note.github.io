@@ -56,22 +56,23 @@
     const create = guest
       ? `<a class="party-primary" data-party-login="create" aria-label="로그인하고 방 만들기" href="${login}">${make}</a>`
       : button(`class="party-primary" data-arcade-action="create" data-kind="${online.has(last)?last:'yut'}" aria-haspopup="dialog"`,make);
-    const quick = guest
-      ? button('data-act="party-group-find"',icon('users')+'그룹 둘러보기') + `<a id="agit-entry-login" href="${login}">${icon('door')}로그인</a>`
-      : button('data-act="party-group" data-party-group-preview',icon('users')+'<span class="party-group-label">내 그룹<small hidden></small></span>')+
-        button('data-act="party-group-find"',icon('plus')+'그룹 찾기');
-    return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
-      <header class="party-hero">
-        <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async" fetchpriority="high">
-        <h1>우리들의<strong>파티룸<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M16 0C17 12 20 15 32 16 20 17 17 20 16 32 15 20 12 17 0 16 12 15 15 12 16 0ZM32 24Q32 32 40 32 32 32 32 40 32 32 24 32 32 32 32 24Z"/></svg></strong></h1>
-        <div class="party-cta" data-party-return hidden></div>
-        <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
-      </header>
-      <nav class="party-tools party-community" aria-label="그룹 및 더보기">${quick}${button(panel('party-more'),icon('more')+'더보기')}</nav>
-      <section aria-labelledby="party-meetings-heading">
-        <div class="party-bar"><h2 id="party-meetings-heading">${icon('users')}모임</h2></div>
+    const find=button('class="party-find" data-act="party-group-find"','모임 찾기'+icon('next'));
+    const makeGroup=guest
+      ? `<a id="agit-entry-login" class="party-make-group" href="${login}">로그인</a>`
+      : button('class="party-make-group" data-act="party-group-create"',icon('plus')+'모임 만들기');
+    return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home data-home-layout="community"${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
+      <section class="party-group-section" aria-labelledby="party-meetings-heading">
+        <div class="party-bar"><h1 id="party-meetings-heading">모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
         <div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
       </section>
+      <section class="party-hero" aria-labelledby="party-room-heading">
+        <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async">
+        <h2 id="party-room-heading">파티룸</h2>
+        <div class="party-cta" data-party-return hidden></div>
+        <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
+      </section>
+      ${button('class="party-outing" data-act="tab" data-tab="together" aria-label="나들이: 맛집, 축제, 데이트"',`<span class="party-outing-copy"><strong>나들이</strong><small>맛집 · 축제 · 데이트</small></span><img src="/assets/cozy-scenes/063-coastal-railway-v1.webp" width="640" height="640" decoding="async" loading="lazy" alt="">${icon('next')}`)}
+      <div class="party-footer">${button(panel('party-more'),icon('more')+'더보기'+icon('next'))}</div>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
       ${guest?'':dialog('party-today','오늘의 활동',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
       ${dialog('party-more','더보기',`<div class="party-links">
@@ -94,22 +95,6 @@
     if (!sheet.open) sheet.showModal();
     if (fold==='#agit-competition') sheet.querySelector(fold)?.scrollIntoView({block:'nearest'});
   }
-  function paintGroupPreview(home,room) {
-    const button=home?.querySelector('[data-party-group-preview]');
-    const subtitle=button?.querySelector('small');
-    if (!button || !subtitle) return;
-    if (room) {
-      button.dataset.v=room.id;
-      subtitle.textContent=room.name;
-      subtitle.hidden=false;
-      button.setAttribute('aria-label','내 그룹: '+room.name);
-    } else {
-      delete button.dataset.v;
-      subtitle.hidden=true;
-      subtitle.textContent='';
-      button.removeAttribute('aria-label');
-    }
-  }
   const groupId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const eligible = r => r && groupId.test(r.id) && typeof r.name==='string' && r.name.trim() && !r.deleting && r.age_eligible!==false;
   function meetingRows(data,owner) {
@@ -124,6 +109,8 @@
       seen.add(r.id);return true;
     }).slice(0,4).map(r=>({
       id:r.id,name:r.name,member:r.is_member,
+      description:typeof r.description==='string'?r.description.trim().replace(/\s+/g,' ').slice(0,160):'',
+      artwork:window.OjjudaCozyArt?.forGroup(r)?.src||'',
       label:r.is_member?'내 그룹':r.requested?'가입 신청 중':r.password_required?'비밀번호 가입':'가입 가능',
       count:Number.isInteger(r.member_count)&&r.member_count>=0?r.member_count:null
     }));
@@ -131,7 +118,6 @@
   }
   function paintMeetings(home,state,rows=[],recent) {
     if (!home) return;
-    paintGroupPreview(home,recent);
     const box=home.querySelector('[data-party-meetings]');
     if (!box) return;
     const signature=JSON.stringify([state,rows]);
@@ -141,11 +127,11 @@
     if(rows.length) {
       box.innerHTML=rows.map(r=>button(
         `class="party-meeting" data-act="${r.member?'party-group':'party-group-find'}" data-v="${escape(r.member?r.id:r.name)}"`,
-        `<span class="party-meeting-copy"><strong>${escape(r.name)}</strong><small>${escape(r.label)}${r.count===null?'':' · '+r.count+'명'}</small></span>${icon('next')}`
+        `<span class="party-meeting-art">${r.artwork?`<img src="${escape(r.artwork)}" width="640" height="640" decoding="async" loading="lazy" alt="">`:icon('users')}</span><span class="party-meeting-copy"><small class="party-meeting-status">${escape(r.label)}${r.count===null?'':' · '+r.count+'명'}</small><strong>${escape(r.name)}</strong>${r.description?`<span class="party-meeting-description">${escape(r.description)}</span>`:''}</span>${icon('next')}`
       )).join('');
       return;
     }
-    const message={guest:'로그인하면 모임을 찾고 참여할 수 있어요.',loading:'모임을 불러오는 중…',error:'모임을 불러오지 못했어요. 그룹 찾기에서 다시 확인해 주세요.',ready:'아직 표시할 모임이 없어요.'}[state];
+    const message={guest:'로그인하면 모임을 찾고 참여할 수 있어요.',loading:'모임을 불러오는 중…',error:'모임을 불러오지 못했어요. 그룹 찾기에서 다시 확인해 주세요.',ready:'아직 모임이 없어요. 첫 모임을 만들어 보세요.'}[state];
     box.innerHTML=`<p class="party-meeting-state" role="status">${message}</p>`;
   }
   function syncGroupPreview(home,owner,loadGroups) {
