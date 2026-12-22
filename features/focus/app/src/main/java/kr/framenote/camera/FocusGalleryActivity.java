@@ -124,6 +124,10 @@ public final class FocusGalleryActivity extends Activity {
         emptyStage=emptyGallery();FrameLayout.LayoutParams inset=new FrameLayout.LayoutParams(-1,-1);
         inset.setMargins(dp(12),dp(4),dp(12),dp(10));photos.addView(emptyStage,inset);
         adapter=new BaseAdapter(){
+            @Override public void notifyDataSetChanged(){
+                filteredItems=null;
+                super.notifyDataSetChanged();
+            }
             @Override public int getCount(){return visible().size();}
             @Override public Object getItem(int position){return visible().get(position);}
             @Override public long getItemId(int position){return position;}
@@ -137,12 +141,18 @@ public final class FocusGalleryActivity extends Activity {
                     FrameLayout.LayoutParams cb=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.TOP|Gravity.END);cb.setMargins(0,dp(5),dp(5),0);frame.addView(check,cb);
                 }
                 int tile=grid.getColumnWidth()>0?grid.getColumnWidth():dp(110);
-                frame.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,tile));
+                if(frame.getLayoutParams()==null || frame.getLayoutParams().height!=tile)
+                    frame.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,tile));
                 String key=item.uri.toString();Bitmap found=cache.get(key);
-                if(photo.getTag() instanceof android.os.CancellationSignal)
-                    ((android.os.CancellationSignal)photo.getTag()).cancel();
-                photo.setTag(null);
-                photo.setImageBitmap(found);if(found==null)thumbnail(item.uri,key,photo);
+                // A selection badge refresh can rebind a tile before decoding finishes.
+                android.os.CancellationSignal pending=(android.os.CancellationSignal)photo.getTag();
+                if(found!=null || pending==null || pending.isCanceled() || !key.equals(frame.getTag())){
+                    if(pending!=null)pending.cancel();
+                    frame.setTag(key);
+                    photo.setTag(null);
+                    photo.setImageBitmap(found);
+                    if(found==null)thumbnail(item.uri,key,photo);
+                }
                 boolean active=selected.contains(key);boolean starred=favorite(item);check.setVisibility(selecting||starred?View.VISIBLE:View.GONE);
                 check.setBackground(Skin.box(FocusGalleryActivity.this,active?Skin.STUDIO_ACCENT:0xc0202720,selecting&&!active?Skin.LIGHT:0,14));
                 check.setTextColor(active?Skin.STUDIO_ON_ACCENT:Skin.LIGHT);
@@ -230,8 +240,12 @@ public final class FocusGalleryActivity extends Activity {
     @Override protected void onResume(){super.onResume();resumed=true;refresh();}
     @Override protected void onPause(){resumed=false;indexGeneration++;super.onPause();}
 
+    // GridView asks for counts and individual rows repeatedly during a fling.
+    // Keep one filtered snapshot on the UI thread until its inputs change.
+    private java.util.List<Item> filteredItems;
     private java.util.List<Item> visible(){
         if(group.equals("all")&&category.isEmpty())return items;
+        if(filteredItems!=null)return filteredItems;
         List<Item> out=new ArrayList<>();for(Item item:items){
             if(group.equals("works")&&!edited(item.label)||group.equals("original")&&edited(item.label)||group.equals("favorites")&&!favorite(item))continue;
             if(!category.isEmpty()){
@@ -240,7 +254,9 @@ public final class FocusGalleryActivity extends Activity {
                 else if(!meta.optBoolean(category))continue;
             }
             out.add(item);
-        }return out;
+        }
+        filteredItems=out;
+        return out;
     }
     private void chooseFilter(){
         String[] labels={"전체","원본","편집본","즐겨찾기","날짜","인물 사진","장소","셀피","야경"};
@@ -254,7 +270,9 @@ public final class FocusGalleryActivity extends Activity {
                     if(Thread.currentThread().isInterrupted()||token!=classifyTask)return;
                     result.put(item.uri.toString(),GalleryTags.get(getApplicationContext(),item.uri,item.date));
                 }
-                main.post(()->{if(closed||token!=classifyTask)return;classifying=false;tags.putAll(result);updateActions();
+                main.post(()->{if(closed||token!=classifyTask)return;classifying=false;tags.putAll(result);
+                    if(!category.isEmpty())adapter.notifyDataSetChanged();
+                    updateActions();
                     if(key.equals("date")||key.equals("place")){
                         TreeSet<String> values=new TreeSet<>(Collections.reverseOrder());
                         for(JSONObject j:result.values())if(j.has(key))values.add(j.optString(key));
@@ -435,7 +453,10 @@ public final class FocusGalleryActivity extends Activity {
                     result=AiPhotoFiles.decode(getApplicationContext(),uri,edge);
                 }
             }catch(java.io.IOException|RuntimeException|OutOfMemoryError ignored){/* This photo is unavailable. */}
-            if(result==null)return;
+            if(result==null){
+                main.post(()->{if(view.getTag()==request)view.setTag(null);});
+                return;
+            }
             Bitmap preview=result;
             main.post(()->{
                 if(closed||request.isCanceled()){preview.recycle();return;}

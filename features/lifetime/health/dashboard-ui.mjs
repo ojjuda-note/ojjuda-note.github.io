@@ -1,5 +1,5 @@
-import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot} from './device.mjs?v=20261218-origin1';
+import {healthTools} from './tools.mjs?v=20261222-evening3';
+import {deviceSnapshot} from './device.mjs?v=20261222-speed2';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
@@ -38,8 +38,9 @@ if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new E
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
 let skyState={day:true,weather:'clear',label:'날씨 확인 중'};
+const skyHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false});
 function updateSkyByClock(){
- const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date())%24;
+ const h=+skyHour.format(new Date())%24;
  skyState.day=h>=6&&h<18;
 }
 updateSkyByClock();
@@ -59,9 +60,10 @@ updateSkyByClock();
   navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
  }else apply(36.3504,127.3845,'대전 기준');
 })();
+const koreaClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function realClockInfo(){
  const now=new Date();
- const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
+ const p=koreaClock.formatToParts(now);
  const g=t=>+p.find(i=>i.type===t).value;
  const h24=g('hour')%24,m=g('minute'),s=g('second');
  const h12=h24%12||12;
@@ -86,8 +88,9 @@ function updateLifeCard(info=instrument?.card){
  updateSkyByClock();
  const real=realClockInfo();
  const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
- card.dataset.sky=skyState.day?'day':'night';
- card.dataset.weather=skyState.weather;
+ const sky=skyState.day?'day':'night';
+ if(card.dataset.sky!==sky)card.dataset.sky=sky;
+ if(card.dataset.weather!==skyState.weather)card.dataset.weather=skyState.weather;
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
  if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
  set('realPhase',real.meridiem+' '+real.daypart+' · '+weatherIcon+' '+skyState.label);
@@ -99,7 +102,7 @@ function updateLifeCard(info=instrument?.card){
   dial.style.setProperty('--s',((real.sec*6)%360).toFixed(4)+'deg');
  }
  if(!info||info.state!=='ready')return;
- card.dataset.phase=info.phase||'';
+ if(card.dataset.phase!==(info.phase||''))card.dataset.phase=info.phase||'';
  set('lifeSub',info.meridiem+' '+info.daypart+' '+info.time);
  set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
 }
@@ -137,9 +140,21 @@ function val(k,v,s=false){
  return `${k==='bp'?safe(v):fmt(v)}<small>${M[k].unit}</small>`;
 }
 function top(){
- document.documentElement.dataset.theme=dark?'dark':'light';
- header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
- <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ const theme=dark?'dark':'light';
+ if(document.documentElement.dataset.theme!==theme)document.documentElement.dataset.theme=theme;
+ const due=items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length>0;
+ if(!header.firstElementChild)header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
+ <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',due?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ else header.querySelector('[data-do="agenda"]')?.classList.toggle('has',due);
+ if(nav.children.length===tabs.length){
+  for(let i=0;i<tabs.length;i++){
+   const button=nav.children[i];
+   if(button.classList.contains('on')===(i===active))continue;
+   button.classList.toggle('on',i===active);
+   if(i===active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
+  return;
+ }
  nav.innerHTML=tabs.map(([k,t],i)=>action('nav'+i,ic(k,22)+`<span>${t}</span>`,(i===active?'on':''),i===active?'aria-current="page"':'')).join('');
 }
 const atDay=()=>action('pickday',`<b>${day.slice(0,4)!==current.slice(0,4)?day.slice(0,4)+'년 ':''}${dayLabel(day)}</b> <span>${weekday(day)}요일</span>${ic('calendar',20)}`,'pickday'+(day.slice(0,4)!==current.slice(0,4)?' long':''));
@@ -177,12 +192,25 @@ function tasks(dt,home=true){
  return `<section class="panel tasks"><div class="panelTitle"><h2>${home&&dt===current?'오늘 할 일':dayLabel(dt)+' 일정'} ${list.length?`<small class="count num">${n}/${list.length}</small>`:''}</h2>${ib('eventadd','plus','일정 추가','circleBtn')}</div>
  <div class="events">${list.map(i=>eventRow(i,dt)).join('')}${ext.map(e=>externalRow(e,dt)).join('')}${period?'<p class="note">생리 예상일 · '+tools.cycleBasis()+'</p>':''}${!list.length&&!ext.length?blank('등록한 일정이 없어요.','eventadd','일정 추가'):''}</div>${care?.medicationLink()||''}</section>`;
 }
+function waterProgress(values,goal){
+ let days=0,run=0,longest=0;
+ for(const {v} of values){
+  if(v==null||v<goal){run=0;continue}
+  days++;
+  longest=Math.max(longest,++run);
+ }
+ return `<div class="waterProgress"><span>현재 목표 ${val('water',goal)}</span>
+ <b>${values.length}일 중 ${days}일 달성${longest>1?' · 최장 '+longest+'일 연속':''}</b></div>`;
+}
 function barGraph(k,len=7,home=false){
  const values=numbers(x,k,day,len),mean=avg(values),prev=avg(numbers(x,k,shift(day,-len),len)),goal=x.goals[k],max=Math.max(...values.map(i=>i.v||0),goal,1);
- const desc=mean==null?'':prev==null||values.some(i=>i.v==null)||numbers(x,k,shift(day,-len),len).some(i=>i.v==null)?'기록한 날의 평균':prev===mean?'이전 '+len+'일과 같아요':`이전 ${len}일보다 ${val(k,Math.abs(mean-prev))} ${prev>mean?'적어요':'많아요'}`;
+ const water=k==='water'&&mean!==null;
+ const basis=water?values.filter(i=>i.v!=null).length+'일 기록 기준':'기록한 날의 평균';
+ const desc=mean==null?'':prev==null||values.some(i=>i.v==null)||numbers(x,k,shift(day,-len),len).some(i=>i.v==null)?basis:prev===mean?'이전 '+len+'일과 같아요':`이전 ${len}일보다 ${val(k,Math.abs(mean-prev))} ${prev>mean?'적어요':'많아요'}`;
  return `<section class="panel bars" style="--color:${M[k].color}"><div class="panelTitle"><h2>${home?'최근 7일 걸음 수':M[k].name+' 변화'}</h2>${home?action('stats:steps','자세히','textbtn'):`<div class="switch">${[7,30].map(n=>action('range:'+n,n+'일',range===n?'chosen':'')).join('')}</div>`}</div>
  <div class="barInfo"><span class="num">${mean==null?'—':val(k,mean,true)} <small>평균</small></span><span>${desc}</span></div>
- ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,''))+'"')).join('')}</div>`}
+ ${water?waterProgress(values,goal):''}
+ ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" ${water?`style="--water-level:${goal/max}"`:''} aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,'')+(water&&v.v>=goal?' 목표 달성':''))+'"')).join('')}</div>`}
  ${home?action('week',ic('doc',18)+'일주일 건강 요약','reportLink'):''}</section>`;
 }
 function tipCard(i){const t=tips[i];return action('article:'+i,`<span class="eyebrow">${ic('book',18)} 오늘의 건강 정보</span><b>${t[2]}</b><span class="source">${t[4]}</span><span class="tipIcon">${ic(t[0],65)}</span>`,'panel tipCard','style="--color:'+t[6]+'"')}
@@ -332,7 +360,7 @@ async function loadRoute(pts){
   roadLayer=false;routeView(routeDate,'도로 지도를 불러오지 못했어요. 저장된 경로를 표시합니다.');
  };
  try{
-  const {createMap}=await import('./map.mjs');
+  const {createMap}=await import('./map.mjs?v=20261222-speed2');
   if(!el.isConnected||serial!==mapSerial)return;
   mapObject=createMap(el,pts,{demo:example,roads:roadLayer,fail});
  }catch{
@@ -416,7 +444,8 @@ function home(){
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
 function summary(k){
- const p=amount(x,k,day),goal=x.goals[k],pct=Math.round(100*(p??0)/goal);
+ const p=amount(x,k,day),goal=x.goals[k],rounded=Math.round(100*(p??0)/goal);
+ const pct=k==='water'&&p<goal?Math.min(99,rounded):rounded;
  return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
@@ -498,9 +527,14 @@ function calendar(){
  const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
  const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
  const externalDays=daysWithExternal(calendars,start,shift(start,count-1),phoneEvents());
+ const recorded=new Set(),symptoms=new Set();
+ for(const log of x.entries){
+  recorded.add(log.d);
+  if(log.k==='cycle'&&log.symptoms?.length)symptoms.add(log.d);
+ }
  const grid=Array.from({length:count},(_,i)=>{
-  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
-  const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
+  const d=shift(start,i),hasRecords=recorded.has(d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
+  const symptom=symptoms.has(d);
   return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${external?'<em class="ext"></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(external?' 연동 일정 있음':'')+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
  }).join('');
  return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>
@@ -569,7 +603,7 @@ function editEvent(i){
  const type=i?.k??journal?.defaultEvent??'walk',repeat=!!i?.repeat;
  const body=choose('k',Object.keys(E).map(k=>[k,E[k].name]),type)+
  field('일정 이름',`<input type="text" required name="title" maxlength="48" placeholder="${journal?.exampleTitle||'예) 저녁 산책'}" value="${safe(i?.title)}">`)+
- `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||'09:00')}</div>
+ `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||nowTime())}</div>
  <label class="checkrow"><input name="repeat" type="checkbox" ${repeat?'checked':''}>매일 반복</label>
  <div id="repeatUntil" ${repeat?'':'hidden'}>${field('종료일 (선택)',`<input type="date" name="until" max="2200-12-31" value="${i?.until||''}">`)}</div>
  ${care?.stockField(i,type)||''}
@@ -895,12 +929,12 @@ function refreshDay(){
  if(current!==d){if(day===current&&!modal.querySelector('form[data-form=entry]'))day=d;current=d;render();refreshStepSheet()}
  care?.refreshBanner();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar();if(active===0)updateLifeCard(instrument?.card)}});
 setInterval(autoCalendar,60000);
 setInterval(refreshDay,30000);
 if(!instrument)throw new Error('Clock unavailable');
-instrument.onCard?.(updateLifeCard);
-setInterval(()=>{if(active===0)updateLifeCard(instrument?.card)},1000);
+instrument.onCard?.(info=>{if(!document.hidden&&active===0)updateLifeCard(info)});
+setInterval(()=>{if(!document.hidden&&active===0)updateLifeCard(instrument?.card)},1000);
 mount(instrument,render).then(()=>{
  appReady=true;if(phone.connected)render();
  if(!phone.enabled&&read('motionAllowed',false))motion.start(false).then(()=>render());

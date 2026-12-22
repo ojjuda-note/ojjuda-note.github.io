@@ -129,8 +129,15 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
   await layout(page);
   const card = page.locator('.sleep-ui button.card').first();
   await card.click();
+  await page.getByRole('button',{name:'수면제 재생 닫기'}).click();
+  await card.waitFor();
+  await card.click();
+  await page.keyboard.press('Escape');
+  await card.waitFor();
+  await card.click();
   await page.waitForFunction(()=>window.recording && !recording.paused && Number(document.querySelector('#night video')?.style.opacity)>0);
-  assert.equal(await page.locator('button:visible,.mode-switch:visible').count(),0);
+  assert.equal(await page.locator('button:visible,.mode-switch:visible').count(),1);
+  assert.equal(await page.getByRole('button',{name:'수면제 재생 닫기'}).isVisible(),true);
   if (star) await checkSilence(page);
   await page.waitForFunction(()=>Number(document.querySelector('#night video').style.opacity)===.95);
   assert.ok(Math.abs(await page.evaluate(()=>window.fadeDuration)-1.8)<.001);

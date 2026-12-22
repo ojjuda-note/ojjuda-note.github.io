@@ -207,7 +207,7 @@ if (entry) {
 } else {
   enhanceGuestGate();
   // 비로그인 첫 화면: 지금 올라온 질문과 맛보기만 보여 준다. 회원 경로는 이 모듈을 받지 않는다.
-  import('./public-landing.mjs?v=20261213-seven1')
+  import('./public-landing.mjs?v=20261222-speed2')
     .then(({startPublicLanding}) => startPublicLanding())
     .catch(() => {
       const start = document.querySelector('#gate > .pajang-invitation:not([data-pajang-notice]) [data-pajang-taste="now"]');

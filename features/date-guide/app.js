@@ -280,6 +280,7 @@
       '<strong class="card-title outing-card-name">' + escape(place.name) + '</strong><span class="card-summary outing-card-info">' + escape(place.summary) + '</span></button></div>' +
       (place.photos.length ? cardMedia(place) : '') + '<button type="button" class="save-button outing-card-save" data-save="' + escape(place.id) + '" aria-pressed="' + isSaved + '" aria-label="' + escape(place.name + (isSaved ? ' 저장 해제' : ' 저장')) + '">' + icon('bookmark') + '</button></article>';
   }
+  let lastCards = null;
   function renderPage() {
     const pages = Math.max(1,Math.ceil(state.visible.length / PAGE_SIZE));
     state.page = Math.min(Math.max(1,state.page),pages);
@@ -290,7 +291,12 @@
     $('page-status').textContent = state.page + ' / ' + pages;
     $('page-prev').disabled = state.page <= 1;
     $('page-next').disabled = state.page >= pages;
-    $('results').innerHTML = pagePlaces.map(card).join('');
+    const markup = pagePlaces.map(card).join('');
+    // Keep decoded photos and focused buttons if the visible cards did not change.
+    if (markup !== lastCards || $('results').children.length !== pagePlaces.length) {
+      $('results').innerHTML = markup;
+      lastCards = markup;
+    }
     $('results').setAttribute('aria-busy','false');
   }
   function render(syncUrl = true) {
@@ -301,9 +307,10 @@
     if (!state.loaded) return;
     const focusedCategory = document.activeElement && document.activeElement.dataset.category;
     const catalog = state.nearbyOnly ? state.places.filter(mapPoint) : state.places;
-    const pool = M.filterPlaces(catalog,{...state,category:'all',photosOnly:false},saved);
+    const counts = Object.create(null);
+    state.visible = M.filterPlaces(catalog,state,saved,counts);
     $('categories').innerHTML = [['all','전체'],...Object.entries(M.CATEGORIES)].map(([id,label]) => {
-      const count = id === 'all' ? pool.length : pool.filter(place => place.category === id).length;
+      const count = counts[id];
       return '<button type="button" class="category-button" data-category="' + id + '" aria-pressed="' + (state.category === id) + '">' + icon(id) + label + '<span class="category-count">' + count + '</span></button>';
     }).join('');
     if (focusedCategory) document.querySelector('[data-category="' + focusedCategory + '"]')?.focus({preventScroll:true});
@@ -313,7 +320,6 @@
     $('saved-filter').setAttribute('aria-pressed',String(state.savedOnly));
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
-    state.visible = M.filterPlaces(catalog,state,saved);
     if (state.sort === 'registered' && window.OjjudaRegistrations) state.visible.sort(window.OjjudaRegistrations.newest);
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.nearbyOnly,state.sort,state.sort === 'distance' && state.position ? [state.position.lat,state.position.lng] : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
@@ -323,7 +329,7 @@
     const first = state.visible[0];
     const km = first && state.position ? M.distanceKm(first,state.position) : Infinity;
     window.OjjudaOutingPosition?.nearest?.(state.nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? (first.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(km) : '',state.position?.accuracy);
-    const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
+    const withoutPhotoFilter = counts[state.category] || 0;
     $('photo-notice').hidden = !state.photosOnly;
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
     $('list-label').textContent = state.sort === 'distance' && !Geo?.isRecent(state.position) ?
@@ -608,7 +614,7 @@
   $('search-form').addEventListener('submit',event => { event.preventDefault(); clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
   $('query').addEventListener('input',event => {
     if ($('query').value.trim() !== state.query) cancelResultNavigation();
-    if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { selectResults({query:$('query').value.trim()}); },180);
+    if (event.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => { selectResults({query:$('query').value.trim()}); },100);
   });
   $('query').addEventListener('compositionend',() => { clearTimeout(searchTimer); selectResults({query:$('query').value.trim()}); });
   for (const key of ['region','environment']) $(key).addEventListener('change',() => { selectResults({[key]:$(key).value}); });

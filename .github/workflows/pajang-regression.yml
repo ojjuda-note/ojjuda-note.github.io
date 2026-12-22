@@ -86,7 +86,7 @@ jobs:
           npm --prefix tests ci --ignore-scripts --no-audit --no-fund
           npm --prefix features/pajang ci --ignore-scripts --no-audit --no-fund
       - name: Check web UX follow-up and Star location contracts
-        run: node --test tests/web-ux-followup.test.cjs tests/star-gps.test.mjs tests/star/map.test.mjs tests/lifetime-clock-calculations.test.cjs
+        run: node --test tests/web-ux-followup.test.cjs tests/star-gps.test.mjs tests/star/map.test.mjs tests/lifetime-clock-calculations.test.cjs tests/evening-20261221.test.cjs tests/evening-20261222.test.cjs tests/sleep-core.test.mjs
       - name: Check question retirement and published history
         run: |
           node scripts/build-pajang-question-retirements.mjs --check

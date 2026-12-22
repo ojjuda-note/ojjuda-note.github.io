@@ -28,10 +28,16 @@ function assessmentCategory(test:AssessmentDefinition):Exclude<AssessmentCategor
   return "personality";
 }
 
+const testArtwork:Record<string,string>={
+  ipip_big_five_50:"personality",ipip_type_40:"art",ipip_love:"together",ipip_forgiveness:"coffee",
+  ipip_positive_expressivity:"music",ipip_emotion_awareness:"book",ipip_emotion_decisions:"travel",
+  ipip_neo_trust_10:"walk",ipip_neo_self_efficacy_10:"sport",self_compassion_26:"home",
+  phq9:"calm",gad7:"emotion",kessler_k10:"night-call",smcl_48:"intimacy",pajang_sm_roles_42:"camera"
+};
 function AssessmentArtwork({test}:{test:AssessmentDefinition}){
   const kind=test.typeProfile?"types":test.adult?"adult":test.clinical?"care":test.id==="ipip_big_five_50"?"five":test.id==="ipip_love"||test.id==="ipip_forgiveness"?"connection":"emotion";
   return <div className={"assessment-art pj-assessment-art assessment-art-"+kind} aria-hidden="true">
-    <img src={visualMedia(assessmentImages[assessmentCategory(test)])} alt="" loading="lazy" decoding="async"/>
+    <img src={visualMedia(testArtwork[test.id]??assessmentImages[assessmentCategory(test)])} alt="" loading="lazy" decoding="async"/>
   </div>;
 }
 

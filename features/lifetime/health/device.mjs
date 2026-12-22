@@ -44,6 +44,8 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   }
   state.calendar={...state.calendar,granted:data.granted,events,at:Date.now()};
   change();
+  // Continue the activity read as soon as the shared channel releases the calendar.
+  setTimeout(refresh,0);
  }
  bridge.onReady(refresh,raw=>{
   let data;
@@ -69,9 +71,14 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   if(stamp!==updated){stamp=updated;change()}
   if(data.more===true&&points.length===240&&offset<86400)setTimeout(refresh,10);
  });
- document.addEventListener('visibilitychange',refresh);
- window.addEventListener('pageshow',refresh);
- window.addEventListener('focus',refresh);
+ let resumeTimer;
+ function resume(){
+  clearTimeout(resumeTimer);
+  if(!document.hidden)resumeTimer=setTimeout(refresh,0);
+ }
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
+ window.addEventListener('focus',resume);
  setInterval(refresh,1000);
  return state;
 }

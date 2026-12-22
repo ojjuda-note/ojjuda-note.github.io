@@ -32,7 +32,12 @@ export function createMap(el,points,{demo=false,roads=false,fail=()=>{}}={}){
  function dot(p,color,radius){
   return L.circleMarker(pos(p),{radius,stroke:true,color:'white',weight:3,fillColor:color,fillOpacity:1,interactive:false}).addTo(lines);
  }
+ let painted=null,paintedCount=-1;
  function update(next){
+  // Step and calendar messages can arrive with the very same GPS track.
+  // The bridge appends to its array, or replaces it on a revision reset.
+  if(next===painted&&next.length===paintedCount)return;
+  painted=next;paintedCount=next.length;
   points=next;lines.clearLayers();
   if(!points.length)return;
   const {sections,first,last}=summarize(points);

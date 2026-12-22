@@ -407,3 +407,9 @@ dialog input[type=file]{display:none}
 .settingsAdvanced summary{font-weight:650;cursor:pointer;padding:10px 0}
 .settingsAdvanced[open] summary{margin-bottom:10px}
 .settingsAdvanced .note a{white-space:nowrap}
+
+.waterProgress{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:.875rem;line-height:1.5;margin:0 0 16px;word-break:keep-all}
+.waterProgress span{color:var(--gray)}
+.waterProgress span:before{content:"";display:inline-block;width:16px;margin-right:6px;border-top:2px dashed currentColor;vertical-align:middle}
+.waterProgress+.graph:before{display:none}
+.waterProgress+.graph:after{top:auto;bottom:calc(29px + (100% - 29px)*var(--water-level));border-top:2px dashed var(--gray);pointer-events:none;z-index:1}

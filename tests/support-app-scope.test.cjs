@@ -110,6 +110,25 @@ test('inquiry and feedback keep separate drafts and a close can be cancelled',as
   assert.equal(f.doc.querySelector('#support-feedback-body').value,'');
 });
 
+test('feedback names the current team before and after submission',async t=>{
+  for(const [app,team] of Object.entries({pajang:'파장',park:'공원',agit:'아지트'})){
+    const f=fixture(t,{app});
+    let submissions=0;
+    f.client.from=table=>{
+      assert.equal(table,'feedback');
+      return {insert:async()=>{submissions++;return {error:null}}};
+    };
+    f.w.OjjudaNoteSupport.openFeedback();
+    const field=f.doc.querySelector('#support-feedback-body');
+    assert.ok(f.text().includes(team+' 운영팀이 확인해요.'));
+    field.value='테스트 의견입니다.';
+    field.form.requestSubmit();
+    await settle();
+    assert.equal(submissions,1);
+    assert.ok(f.doc.body.textContent.includes(team+' 운영팀이 의견을 확인합니다.'));
+  }
+});
+
 test('read real policies while retaining private drafts, including with popups blocked', async t=>{
   const f=fixture(t,{app:'agit'});await f.open();
   assert.equal(f.doc.querySelector('a[href="/park/glasses.html"]'),null);

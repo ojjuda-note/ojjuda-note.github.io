@@ -1,13 +1,13 @@
-import {bindLocationSwitch} from './location-access.js?v=20261220-ux2';
+import {bindLocationSwitch} from './location-access.js?v=20261222-evening3';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261220-ux2';
-import {observerPlace,positionOf} from './sky-location.js?v=20261220-ux2';
-import {readStar,starLink} from './star-entry.js?v=20261220-ux2';
+import {photoViewer} from './photos.js?v=20261222-evening3';
+import {observerPlace,positionOf} from './sky-location.js?v=20261222-evening3';
+import {readStar,starLink} from './star-entry.js?v=20261222-evening3';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -29,6 +29,7 @@ const colors=['#b3a5ed','#8bc6c5','#b8a8d3','#b6c4e2','#cbbb96'];
 const emphasis='#b4dcf6';
 const favorites='Ori Cyg Sco UMa Cas Leo Tau Sgr Aql Gem And Peg Lyr Aur Boo CMa Per CrB Vir Cru Cen Car Psc'.split(' ');
 let planets=[],lockedTarget=null,upcomingRise=null,lunarRise=null;
+const terrainStars=[];
 let lastInitial=false,photoReady,photoIndex={},catalog,figures=[],stars=[],visible=[],basis,backdrop,terrain,w=0,h=0,scale=1,cam,selected,hit=[];
 let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer,noticeTimer;
 const visitDeep=deepSky(drawSoon,()=>toast('희미한 별 자료를 다시 불러오는 중이에요.'));
@@ -77,7 +78,12 @@ function updateSky(reset=false){
  $('dayPreview').hidden=!(light.sun.local[2]>0);
  loadSkyDetail();
  showers.setSky(now,basis,light.sun.local);
- for(const s of stars)s.local=transform(basis,s.vec);
+ // Camera movement changes projection, not the observer's horizon.
+ terrainStars.length=0;
+ for(const s of stars){
+  s.local=transform(basis,s.vec);
+  if(aboveTerrain(s.local))terrainStars.push(s);
+ }
  for(const f of figures){
   f.local=transform(basis,f.vec);Object.assign(f,angles(f.local));
   f.localPaths=f.paths.map(path=>path.map(p=>transform(basis,p)));
@@ -106,7 +112,15 @@ function updateSky(reset=false){
  $('milkyWayPicker').disabled=false;
  refreshCards();
 }
+// Use the small sky texture for the first frame. Zoom and Milky Way
+// selection bypass the delay, even if the initial map is still loading.
+let skyDetailRequested=false;
+function requestSkyDetail(){
+ skyDetailRequested=true;
+ loadSkyDetail();
+}
 function loadSkyDetail(){
+ if(!skyDetailRequested||document.hidden)return;
  if(!mapActive||mapScreen.hidden||!backdrop?.setDetail||detailLoaded||detailPending||navigator.connection?.saveData)return;
  detailPending=true;
  image(backdrop.detailSrc).then(im=>{
@@ -139,7 +153,10 @@ function resize(){
  const box=$('view').getBoundingClientRect();if(!box.width||!box.height)return;
  w=box.width;h=box.height;
  const dpr=Math.min(window.devicePixelRatio||1,2);
- chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const width=Math.round(w*dpr),height=Math.round(h*dpr);
+ if(chart.width!==width)chart.width=width;
+ if(chart.height!==height)chart.height=height;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
  if(!userMoved&&!stablePose)view.alt=defaultAlt();
  drawSoon();
 }
@@ -284,6 +301,7 @@ function choosePlanet(p,center){
 $('planetPicker').onclick=()=>{planetList();$('planetFinder').showModal();};
 $('closePlanets').onclick=()=>$('planetFinder').close();
 function showMilkyWay(center){
+ requestSkyDetail();
  const band=milkyWayAt(basis);
  if(center){
   const {az,alt}=angles(band.local);
@@ -343,8 +361,8 @@ function drawStars(){
   if(paintStar(ctx,p[0],p[1],effective,color,zoomFactor,visibility))
    hit.push({p,obj:{vec,local,hip:id,mag,ly,deep:true},score:2});
  });
- for(let index=stars.length-1;index>=0;index--){
-  const s=stars[index],v=s.local;if(!aboveTerrain(v))continue;
+ for(let index=terrainStars.length-1;index>=0;index--){
+  const s=terrainStars[index],v=s.local;
   const p=screen(v);if(!onScreen(p,10))continue;
   const effective=s.mag-gain,visibility=pointVisibility(light,effective,v[2]);
   if(paintStar(ctx,p[0],p[1],effective,s.color,zoomFactor,visibility))
@@ -352,8 +370,11 @@ function drawStars(){
  }
  ctx.globalAlpha=1;
 }
+let lastAzimuth,lastRulerWidth,lastRatio;
 function ruler(){
  const el=$('ruler'),rw=el.clientWidth,rh=28,dpr=Math.min(devicePixelRatio||1,2);
+ if(rw===lastRulerWidth&&lastRatio===dpr&&lastAzimuth===view.az)return;
+ lastRulerWidth=rw;lastRatio=dpr;lastAzimuth=view.az;
  if(el.width!==Math.round(rw*dpr)||el.height!==Math.round(rh*dpr)){el.width=Math.round(rw*dpr);el.height=Math.round(rh*dpr);}
  const g=el.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,rw,rh);g.font='11px ui-monospace,monospace';g.textAlign='center';
  const px=rw/100;
@@ -361,7 +382,9 @@ function ruler(){
   g.globalAlpha=clamp((rw/2-Math.abs(x-rw/2))/30,0,1);g.fillStyle=major?'#dce5eb':'#8e99a8';g.fillRect(x,2,1,major?8:4);
   if(major)g.fillText(dirs[wrap(n)/45],x,23);}
  g.globalAlpha=1;g.fillStyle=emphasis;g.beginPath();g.moveTo(rw/2-3,0);g.lineTo(rw/2+3,0);g.lineTo(rw/2,5);g.fill();
- $('angle').textContent=Math.round(wrap(view.az))%360+'°';$('bearingLabel').textContent=dir(view.az)+'쪽 하늘';
+ const angle=Math.round(wrap(view.az))%360+'°',label=dir(view.az)+'쪽 하늘';
+ if($('angle').textContent!==angle)$('angle').textContent=angle;
+ if($('bearingLabel').textContent!==label)$('bearingLabel').textContent=label;
 }
 function draw(){
  if(!w||!h)return;
@@ -377,7 +400,11 @@ function draw(){
  markTarget(shownObject,shownObject?.name||(shownObject?.hip?starId(shownObject.hip):selected?.name),cam,w,h,scale,ctx,shownObject?.id==='Moon'&&moonDisc?moonDisc.r:0);
  if(shownObject&&!shownObject.planet&&!shownObject.satellite)objectFields();
  positionBanners(w,h,scale,cam,groundCeiling,!shownObject);
- ruler();$('zoomLevel').textContent=Number(view.zoom.toFixed(1))+'×';$('zoomIn').disabled=view.zoom>=MAX_ZOOM;$('zoomOut').disabled=view.zoom<=.78;
+ ruler();
+ const zoomText=Number(view.zoom.toFixed(1))+'×';
+ if($('zoomLevel').textContent!==zoomText)$('zoomLevel').textContent=zoomText;
+ if($('zoomIn').disabled!==(view.zoom>=MAX_ZOOM))$('zoomIn').disabled=view.zoom>=MAX_ZOOM;
+ if($('zoomOut').disabled!==(view.zoom<=.78))$('zoomOut').disabled=view.zoom<=.78;
 }
 function drawLunarMap(){
  // Enlarge the chart symbol at wide fields of view so the lunar phase stays legible.
@@ -554,6 +581,7 @@ for(const key of ['lines','grid'])$(key).onclick=()=>{ui[key]=!ui[key];$(key).cl
 function zoom(factor,anchor=null){
  const before=view.zoom;view.zoom=clamp(before*factor,.78,MAX_ZOOM);
  if(before===view.zoom)return;
+ if(view.zoom>1)requestSkyDetail();
  if(anchor&&sensor!=='on'&&cam){
   lockedTarget=null;
   const oldScale=baseScale()*before,newScale=baseScale()*view.zoom;
@@ -692,7 +720,7 @@ function syncMapActivity(){
  }
  // Resume an already authorized listener only. Never prompt on a route change.
  if(resumeSensor){resumeSensor=false;listenForMotion(true);}
- tick();satellites.resume();drawSoon();
+ tick();satellites.resume();loadSkyDetail();drawSoon();
  tickTimer=setInterval(tick,10000);
 }
 document.addEventListener('visibilitychange',syncMapActivity);
@@ -716,6 +744,7 @@ try{
   if(!images)return;
   const next=makeBackdrop(space,...images);
   backdrop=next;
+  if(!skyDetailRequested)setTimeout(requestSkyDetail,8000);
   if(!mapActive||mapScreen.hidden){next.suspend();return;}
   loadSkyDetail();drawSoon();
  }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
@@ -765,7 +794,13 @@ export async function showMap(params,signal){
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }
+ if(!loc.live&&!loc.approx){
+  $('place').textContent='위치 확인 중 · 임시 서울 기준';
+  $('gpsSource').textContent='위치를 확인하고 있어요. 확인 전에는 서울 기준이에요.';
+ }
  bindLocationSwitch({signal,input:$('gpsSwitch'),change:applyPlace,
+  settled:()=>{if(!loc.live&&!loc.approx){$('place').textContent='서울 기준';$('gpsSource').textContent='위치를 확인하지 못해 서울 기준으로 보여드려요.';}},
+  busy:value=>{if(value){$('place').textContent='위치 확인 중';$('gpsSource').textContent='현재 위치 확인 중 · 확인 전에는 기존 기준이에요.';}else if(loc.live||loc.approx){$('place').textContent=loc.live?'내 위치':'주변 지역';$('gpsSource').textContent='사용 위치: '+$('place').textContent;}},
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();

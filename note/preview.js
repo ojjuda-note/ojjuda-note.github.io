@@ -318,6 +318,7 @@ function revealFeedBackground(photo) {
   backgroundObserver(photo)?.unobserve(photo);
   if (key) {
     delete photo.dataset.pendingBackground;
+    requestTagFit(photo);
     setPhotoBackground(photo, key);
   }
   if (ink) drawInkCard(photo);
@@ -1145,11 +1146,18 @@ function fitTagRow(row) {
   frame?.style.setProperty('--card-tags-height', `${row.childElementCount ? row.offsetHeight : 0}px`);
 }
 let tagFitFrame = null;
-function requestTagFit() {
+let fitAll = false;
+const revealedPhotos = new Set();
+function requestTagFit(photo) {
+  if (photo) revealedPhotos.add(photo);
+  else fitAll = true;
   if (tagFitFrame !== null) return;
   tagFitFrame = requestAnimationFrame(() => {
     tagFitFrame = null;
-    refreshExpandedBodies();
+    const targets = fitAll ? null : new Set(revealedPhotos);
+    fitAll = false;
+    revealedPhotos.clear();
+    refreshExpandedBodies(targets);
   });
 }
 const expandedBodyEntries = new Set(), quoteFitEntries = new Set();
@@ -1259,20 +1267,23 @@ function fitPhotoQuote(photo, quote, tagRow) {
     photo.style.height = `${Math.ceil(Math.max(minimumHeight, quote.scrollHeight + (tagRow.childElementCount ? tagRow.offsetHeight * 2 + 80 : 70)))}px`;
   }
 }
-function refreshExpandedBodies() {
+function refreshExpandedBodies(targets = null) {
+  const partial = targets instanceof Set;
   for (const entry of quoteFitEntries) {
     if (!entry.photo.isConnected) {
       if (entry.photo.dataset.pendingBackground || inkCards.has(entry.photo)) backgroundObserver(entry.photo)?.unobserve(entry.photo);
       quoteFitEntries.delete(entry);
       continue;
     }
-    fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
+    if (partial && !targets.has(entry.photo)) continue;
+    if (!entry.photo.dataset.pendingBackground) fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
   }
   // Each card's tags were fitted with its quote. Only the composer is separate.
   fitTagRow($('#compose-tag-display'));
   for (const entry of expandedBodyEntries) {
     if (!entry.item.isConnected) { expandedBodyEntries.delete(entry); continue; }
-    if (entry.photo.getBoundingClientRect().width <= 0) continue;
+    if (partial && !targets.has(entry.photo)) continue;
+    if (entry.photo.dataset.pendingBackground || entry.photo.getBoundingClientRect().width <= 0) continue;
     entry.full.hidden = !photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
   }
 }
@@ -1857,9 +1868,10 @@ function updateParkDistanceStatus() {
   const anchor = detail.hidden ? list : slot;
   if (status.nextElementSibling !== anchor) anchor.before(status);
   const position = locationIsEnabled() && (!distancePermission || distancePermission.state === 'granted') && positionIsRecent(nearbyPosition) ? nearbyPosition : null;
-  status.hidden = !parkMember() || (detail.hidden && feedMode === 'events') || Boolean(position);
-  if (status.hidden) { removeParkDistanceGrant(); return; }
+  const needsLocation = detail.hidden && !feed.hidden && feedMode === 'all' && feedSort === 'nearby' && !feedTerm && document.getElementById('note-tag-panel')?.hidden !== false;
   if (!position) clearCardDistances();
+  status.hidden = !parkMember() || !needsLocation || Boolean(position);
+  if (status.hidden) { removeParkDistanceGrant(); return; }
   const busy = Boolean(distanceRefreshController);
   status.firstElementChild.textContent = busy ? '현재 위치 확인 중…' : distanceStatusError
     || (position ? `${positionIsFresh(position) ? '현재' : '최근'} 위치 기준`
@@ -2393,8 +2405,9 @@ async function loadNoteState() {
   }
   updateComposer(); updateReactionButtons();
 }
-function updateReactionButtons() {
+function updateReactionButtons(targetId) {
   document.querySelectorAll('[data-reaction]').forEach(button => {
+    if (typeof targetId === 'string' && button.dataset.cardId !== targetId) return;
     const card = cache.get(button.dataset.cardId);
     const selected = !!card?.[button.dataset.reaction === 'like' ? 'is_liked' : 'is_bookmarked'];
     button.disabled = reactionPending.has(`${button.dataset.reaction}:${button.dataset.cardId}`) || !canReact(selected);
@@ -2424,7 +2437,13 @@ async function toggleReaction(cardId, reaction) {
   if (!parkMember()) { openParkLogin(cardId); return; }
   const field = reaction === 'like' ? 'is_liked' : 'is_bookmarked', wasSelected = !!card[field];
   if (!canReact(wasSelected)) { message(writingMessage()); return; }
-  reactionPending.add(key); updateReactionButtons(); message('');
+  reactionPending.add(key); updateReactionButtons(cardId); message('');
+  if (reaction === 'bookmark') for (const button of document.querySelectorAll('[data-reaction="bookmark"]')) {
+    if (button.dataset.cardId !== cardId) continue;
+    button.setAttribute('aria-pressed', String(!wasSelected));
+    button.setAttribute('aria-label', wasSelected ? '메모함에 담기' : '메모함에서 빼기');
+    button.setAttribute('aria-busy', 'true');
+  }
   // Paint a provisional count immediately; the authoritative card read below
   // replaces it. Do not mutate the cache or persist an unconfirmed reaction.
   if (reaction === 'like') for (const button of document.querySelectorAll('[data-reaction="like"]')) {
@@ -2459,10 +2478,10 @@ async function toggleReaction(cardId, reaction) {
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
     console.warn('Note reaction:', error);
     // Restore the last confirmed state if the write or its verification fails.
-    if (reaction === 'like' && cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
+    if (cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
     message('반영 여부를 확인하지 못했어요. 카드를 새로고침한 뒤 다시 확인해 주세요.');
   } finally {
-    if (session?.user?.id === userId && identityEpoch === epoch) { reactionPending.delete(key); updateReactionButtons(); }
+    if (session?.user?.id === userId && identityEpoch === epoch) { reactionPending.delete(key); updateReactionButtons(cardId); }
   }
 }
 function shareCard(cardId) {
@@ -2823,7 +2842,7 @@ function installFeatures() {
       if (!tagPanel.hidden && !feed.hidden && feedMode === 'all') void loadPopularTags();
     }, 0);
   };
-  const openTagTab = () => { renderPins(); tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); void loadPopularTags(); };
+  const openTagTab = () => { renderPins(); tagTabOn = true; tagPanel.hidden = false; syncSortButtons(); updateParkDistanceStatus(); void loadPopularTags(); };
   const closeTagTab = () => { tagTabOn = false; tagPanel.hidden = true; tagInput.value = ''; };
   const searchTag = tag => {
     if (!parkMember()) { openParkLogin(); return; }

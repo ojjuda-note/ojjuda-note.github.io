@@ -188,7 +188,7 @@ export function healthTools({
   function meals() {
     const { x, day } = state(),
       s = mealSummary(x, day);
-    if (!s.count) return '';
+    if (!s.count) return `<section class="panel lifePanel mealPanel"><div class="panelTitle"><h2>${ic('fork', 20)} 식사 기록</h2>${action('log:meal','식사 기록하기','soft tiny')}</div><p class="note">아직 기록한 식사가 없어요.</p></section>`;
     const info = M.meal.items.filter((t) => s.byMeal[t] != null);
     return `<section class="panel lifePanel mealPanel"><div class="panelTitle"><h2>${ic('fork', 20)} 식사</h2>${action('log:meal', '음식 추가', 'soft tiny')}</div>
    <strong class="mealTotal num">${s.kcal == null ? '열량 미입력' : fmt(s.kcal) + ' kcal'}</strong>
