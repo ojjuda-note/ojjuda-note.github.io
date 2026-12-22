@@ -1,0 +1,1839 @@
+name: Apply reviewed December 22 festival data
+on:
+  push:
+    branches: [codex/festival-20261222-transfer]
+    paths: [.github/workflows/festival-dec22-transfer.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate only reviewed data and verify exact output hashes
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/apply-dec22.mjs" <<'OJ_DEC22_SCRIPT_END'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {pathToFileURL} from 'node:url';
+          
+          const [rootArg,deltaArg,expectedArg] = process.argv.slice(2);
+          assert(rootArg && deltaArg, 'Usage: apply_dec22_update.mjs ROOT DELTA [EXPECTED_RECEIPT]');
+          const root = path.resolve(rootArg);
+          const delta = JSON.parse(fs.readFileSync(deltaArg,'utf8'));
+          const hash = (bytes,algorithm='sha256') => createHash(algorithm).update(bytes).digest('hex');
+          const blob = bytes => hash(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`),bytes]),'sha1');
+          const read = p => fs.readFileSync(path.join(root,p));
+          const write = (p,text) => {const dest=path.join(root,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);};
+          for (const input of delta.inputFiles) assert.equal(blob(read(input.path)),input.sha,`Input changed: ${input.path}`);
+          
+          const eventPath='games/festival-schedule/events.json';
+          const original=JSON.parse(read(eventPath));
+          const events=structuredClone(original);
+          const existing=new Map(events.events.map(e=>[e.id,e]));
+          assert.equal(existing.size,events.events.length,'Existing ID collision');
+          for (const change of delta.updates) {
+            assert.deepEqual(existing.get(change.id),change.before,`Stale record: ${change.id}`);
+            assert.equal(change.after.id,change.id,'ID must be preserved');
+            assert.equal(change.after.sourceCheckedAt,delta.checkedAt);
+            const index=events.events.findIndex(e=>e.id===change.id);
+            events.events[index]=change.after;
+          }
+          for (const event of delta.newEvents) {
+            assert(!existing.has(event.id),`Duplicate new ID: ${event.id}`);
+            assert.equal(event.sourceCheckedAt,delta.checkedAt);
+            existing.set(event.id,event);
+            events.events.push(event);
+          }
+          events.updatedAt=delta.checkedAt;
+          write(eventPath,JSON.stringify(events,null,2)+'\n');
+          const changed=[eventPath];
+          
+          if (delta.newEvents.length) {
+            const regPath='games/festival-schedule/registrations.js';
+            const oldReg=read(regPath).toString('utf8');
+            const match=oldReg.match(/\/\* registrations \*\/([\s\S]*?)\/\* registrations \*\//);
+            assert(match,'Registration markers');
+            const oldGroups=JSON.parse(match[1]);
+            const oldIds=new Set(Object.values(oldGroups).flat());
+            const newIds=delta.newEvents.map(e=>e.id).sort();
+            for(const id of newIds) assert(!oldIds.has(id),`Registration already exists: ${id}`);
+            const stamp=String(delta.registrationTimestamp);
+            assert(!Object.hasOwn(oldGroups,stamp),'Registration timestamp collision');
+            assert.equal(new Date((Number(stamp)+9*3600)*1000).toISOString().slice(0,10),delta.checkedAt,'Registration Seoul date');
+            assert(match[1].endsWith('}'),'Registration group format');
+            const newText=match[1].slice(0,-1)+',\n'+JSON.stringify(stamp)+':'+JSON.stringify(newIds)+'}';
+            const newGroups=JSON.parse(newText);
+            for(const [key,value] of Object.entries(oldGroups)) assert.deepEqual(newGroups[key],value,'Existing registrations preserved');
+            const newReg=oldReg.replace(match[0],'/* registrations */'+newText+'/* registrations */');
+            write(regPath,newReg);changed.push(regPath);
+            const indexPath='games/festival-schedule/index.html';
+            const index=read(indexPath).toString('utf8');
+            const tag='/games/festival-schedule/registrations.js?v=';
+            assert.equal(index.split(tag).length,2,'One registration script');
+            const updated=index.replace(/(\/games\/festival-schedule\/registrations\.js\?v=)[a-zA-Z0-9_-]+/,'$1'+hash(Buffer.from(newReg)).slice(0,12));
+            assert.notEqual(updated,index);
+            write(indexPath,updated);changed.push(indexPath);
+          }
+          
+          if(Object.keys(delta.photoEntries || {}).length) {
+            const photoPath='features/doori/catalog-photos.json';
+            const source=read(photoPath).toString('utf8');
+            const photos=JSON.parse(source);
+            const allEvents=new Map(events.events.map(e=>[e.id,e]));
+            for(const [id,entry] of Object.entries(delta.photoEntries)) {
+              const event=allEvents.get(id);assert(event,`Photo event ${id}`);
+              assert.equal(entry.name,event.title);assert.equal(entry.location,event.venue);
+              assert(photos.albums[entry.album]?.length,`Existing photo album: ${entry.album}`);
+              photos.events[id]=entry;
+            }
+            const begin=source.indexOf('  "events": {\n');
+            const end=source.indexOf('\n  },\n  "albums": {',begin);
+            assert(begin>=0&&end>begin,'Photo section format');
+            const section='  "events": {\n'+Object.entries(photos.events).map(([id,value])=>'    '+JSON.stringify(id)+': '+JSON.stringify(value)).join(',\n');
+            let updated=source.slice(0,begin)+section+source.slice(end);
+            updated=updated.replace(/("sourceCheckedAt": ")\d{4}-\d{2}-\d{2}("\s*,)/,'$1'+delta.checkedAt+'$2');
+            const parsed=JSON.parse(updated);
+            assert.deepEqual(parsed.restaurants,JSON.parse(source).restaurants);
+            assert.deepEqual(parsed.albums,JSON.parse(source).albums);
+            write(photoPath,updated);changed.push(photoPath);
+          }
+          
+          // Required publication-manifest generation; no test suite or manual CI run.
+          const {validateRepository}=await import(pathToFileURL(path.join(root,'features/date-guide/validate.mjs')));
+          const generated=validateRepository({rootDir:root,writeExclusions:true,checkedAt:delta.checkedAt});
+          assert(generated.ok&&generated.wroteExclusions,JSON.stringify(generated));
+          changed.push('features/date-guide/exclusions.json');
+          const audit={...delta.audit,result:{...delta.audit.result,totalAfter:events.events.length,manifestGeneration:generated}};
+          const auditPath='ops/festival-candidate-audit-20261222.json';
+          write(auditPath,JSON.stringify(audit,null,2)+'\n');changed.push(auditPath);
+          
+          const receipt={checkedAt:delta.checkedAt,totalBefore:original.events.length,totalAfter:events.events.length,newCount:delta.newEvents.length,updatedCount:delta.updates.length,files:changed.map(p=>{const bytes=read(p);return {path:p,bytes:bytes.length,sha:blob(bytes),sha256:hash(bytes)};})};
+          if(expectedArg) assert.deepEqual(receipt,JSON.parse(fs.readFileSync(expectedArg,'utf8')),'Reviewed output hashes');
+          console.log(JSON.stringify(receipt,null,2));
+          OJ_DEC22_SCRIPT_END
+          cat > "$RUNNER_TEMP/dec22-delta.json" <<'OJ_DEC22_DELTA_END'
+          {
+            "checkedAt": "2026-12-22",
+            "registrationTimestamp": 1797940382,
+            "inputFiles": [
+              {
+                "path": "AGENTS.md",
+                "sha": "d30158164f0de373c9fb3e20e37e2f63e2cdf69b",
+                "size": 23045
+              },
+              {
+                "path": "games/festival-schedule/MAINTENANCE.md",
+                "sha": "bcac02d49971bacfd9ae961bd812100856737dc4",
+                "size": 13499
+              },
+              {
+                "path": "games/festival-schedule/events.json",
+                "sha": "b21aabcda0dd20d372a13dfdfd7b014e9375891c",
+                "size": 1422381
+              },
+              {
+                "path": "games/festival-schedule/registrations.js",
+                "sha": "8443ae891492b2028cce86c1c103cc35357aeea2",
+                "size": 41567
+              },
+              {
+                "path": "games/festival-schedule/index.html",
+                "sha": "b62317048081761c7c38174c06bf221e7cbf1649",
+                "size": 14806
+              },
+              {
+                "path": "games/festival-schedule/validate.mjs",
+                "sha": "49b8f20bbc9120e1dce5d64af3d0b8cc917c9154",
+                "size": 5096
+              },
+              {
+                "path": "features/doori/catalog-photos.json",
+                "sha": "e58f4864632a0a40a2f0978f1c9536f8a4811efc",
+                "size": 467005
+              },
+              {
+                "path": "features/date-guide/exclusions.json",
+                "sha": "9f0935aea1069d4a2c0a368132a2ea4e297b5592",
+                "size": 5621
+              },
+              {
+                "path": "features/date-guide/validate.mjs",
+                "sha": "c02732577a6f45a6e5dff1273aefc7de79423d58",
+                "size": 18556
+              },
+              {
+                "path": "features/date-guide/model.js",
+                "sha": "3a8197bad84d794263a889768e95f43d569ced01",
+                "size": 14111
+              },
+              {
+                "path": "features/doori/date-model.js",
+                "sha": "8494ed26d9ca44477569078c613cebffda8e72ad",
+                "size": 19002
+              },
+              {
+                "path": "features/date-guide/places.json",
+                "sha": "877a6a05e424dcbe2ab62bcbe9726a06231e15cb",
+                "size": 3294632
+              },
+              {
+                "path": "features/date-guide/drives.json",
+                "sha": "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb",
+                "size": 153265
+              },
+              {
+                "path": "features/doori/walks.json",
+                "sha": "b91a0f0256b92cfeb5b16fd4247b4b579ae5d862",
+                "size": 1097842
+              },
+              {
+                "path": "games/certified-restaurants/restaurants.json",
+                "sha": "c170ade43696ff74c5f2f1e17885a0a99232fcb0",
+                "size": 3121762
+              },
+              {
+                "path": "features/doori/discovery.js",
+                "sha": "31c082f4756942f7f5e6414c4b5cc3ff2d0114a3",
+                "size": 5097
+              },
+              {
+                "path": "ops/festival-candidate-audit-20261221.json",
+                "sha": "bcc35942ecadafeed6af5884a9d863fe31b66474",
+                "size": 42303
+              },
+              {
+                "path": ".github/workflows/guide-publication.yml",
+                "sha": "c0dda04a9d88dd6f86b052444699a18bb7fcc3b6",
+                "size": 2881
+              },
+              {
+                "path": ".github/workflows/pages-publish.yml",
+                "sha": "94cd965b67f4eacbc5f87b513f4d0e1aa8225629",
+                "size": 14469
+              }
+            ],
+            "newEvents": [
+              {
+                "id": "seoul-sculpture-festival-winter-extension-202627",
+                "title": "2026 서울조각페스티벌 겨울 연장 전시",
+                "category": "expo",
+                "section": "performance",
+                "start": "2026-12-01",
+                "end": "2027-01-25",
+                "region": "서울",
+                "city": "종로구",
+                "venue": "열린송현녹지광장",
+                "address": "서울 종로구 송현동 48-9",
+                "lat": 37.5766,
+                "lng": 126.9814,
+                "geoApprox": true,
+                "summary": "열린송현녹지광장에서 이어지는 서울조각페스티벌의 겨울 연장 전시입니다. 야외 조각 작품과 현장 온기소를 둘러볼 수 있습니다.",
+                "scheduleNote": "겨울 연장 전시 2026.12.1~2027.1.25. 전시 관람 시간은 공식 안내 확인. 현장 온기소는 매일 11:00~21:00.",
+                "priceNote": "관람료 공식 안내 확인",
+                "accessNote": "온기소 안에서는 음식물과 음료를 섭취할 수 없습니다. 지도는 광장 대표 위치입니다.",
+                "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+                "sourceName": "서울특별시 문화본부·내 손안에 서울",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://news.seoul.go.kr/culture/archives/535603",
+                  "https://mediahub.seoul.go.kr/archives/2020339",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da2ff13d-57e8-4693-92b3-70c667b8053d"
+                ],
+                "tags": [
+                  "조각",
+                  "야외전시",
+                  "서울윈터페스티벌",
+                  "겨울"
+                ]
+              },
+              {
+                "id": "seoul-citizen-traditional-play-health-challenge-2027",
+                "title": "전통놀이와 함께하는 시민 건강 챌린지",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-02",
+                "end": "2027-01-10",
+                "region": "서울",
+                "city": "종로구",
+                "venue": "광화문광장 잔디마당",
+                "address": "서울 종로구 세종대로 172 광화문광장",
+                "lat": 37.5716228232824,
+                "lng": 126.976787992565,
+                "geoApprox": true,
+                "summary": "제기차기와 줄넘기 등 전통놀이를 함께 즐기는 서울윈터페스티벌 신년 참여 프로그램입니다.",
+                "scheduleNote": "2027.1.2~1.10. 월~금 14:30~16:00, 토~일 10:30~12:00.",
+                "priceNote": "참가비·관람료 공식 안내 확인",
+                "accessNote": "사전 신청 프로그램입니다. 신청 기간 2026.12.17~2027.1.9이며 잔여 인원과 참여 조건은 공식 신청 안내를 확인하세요.",
+                "sourceUrl": "https://www.winterfestival.co.kr/program-special",
+                "sourceName": "서울윈터페스티벌 공식 특별프로그램",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.winterfestival.co.kr/program-special",
+                  "https://news.seoul.go.kr/culture/archives/535603",
+                  "https://www.winterfestival.co.kr/join-guide"
+                ],
+                "tags": [
+                  "전통놀이",
+                  "체험",
+                  "신년",
+                  "서울윈터페스티벌"
+                ]
+              },
+              {
+                "id": "seoul-new-year-bok-play-2027",
+                "title": "서울윈터페스티벌 새해 복(福)놀이",
+                "category": "local",
+                "section": "performance",
+                "start": "2027-01-02",
+                "end": "2027-01-02",
+                "region": "서울",
+                "city": "종로구",
+                "venue": "광화문광장 잔디마당",
+                "address": "서울 종로구 세종대로 172 광화문광장",
+                "lat": 37.5716228232824,
+                "lng": 126.976787992565,
+                "geoApprox": true,
+                "summary": "판굿과 단심줄놀이 등 한국 전통문화로 새해를 맞는 공연입니다.",
+                "scheduleNote": "2027.1.2 14:00 시작. 종료 시각은 공식 안내 확인.",
+                "priceNote": "관람료 공식 안내 확인",
+                "accessNote": "현장 관람 동선과 운영 변경은 공식 행사 안내를 확인하세요.",
+                "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+                "sourceName": "서울특별시 문화본부",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://news.seoul.go.kr/culture/archives/535603",
+                  "https://www.winterfestival.co.kr/program-special"
+                ],
+                "tags": [
+                  "전통공연",
+                  "신년",
+                  "판굿",
+                  "서울윈터페스티벌"
+                ]
+              },
+              {
+                "id": "seoul-hanbok-runway-2027",
+                "title": "서울윈터페스티벌 한복 Runway",
+                "category": "local",
+                "section": "performance",
+                "start": "2027-01-03",
+                "end": "2027-01-03",
+                "region": "서울",
+                "city": "종로구",
+                "venue": "광화문광장 잔디마당",
+                "address": "서울 종로구 세종대로 172 광화문광장",
+                "lat": 37.5716228232824,
+                "lng": 126.976787992565,
+                "geoApprox": true,
+                "summary": "시민과 관광객이 직접 한복을 입고 무대에 서는 체험형 패션쇼입니다.",
+                "scheduleNote": "2027.1.3 14:00 시작. 종료 시각은 공식 안내 확인.",
+                "priceNote": "참가비·관람료 공식 안내 확인",
+                "accessNote": "참가 신청 2026.12.17~12.27 12:00. 참가 의상과 소품은 개별 준비하며 선정·참여 조건은 공식 신청 안내를 확인하세요.",
+                "sourceUrl": "https://news.seoul.go.kr/culture/archives/535603",
+                "sourceName": "서울특별시 문화본부",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://news.seoul.go.kr/culture/archives/535603",
+                  "https://www.winterfestival.co.kr/program-special",
+                  "https://www.winterfestival.co.kr/join-guide",
+                  "https://www.seoul.go.kr/news/news_report.do?nttNo=472283&srchCtgry=466"
+                ],
+                "tags": [
+                  "한복",
+                  "패션쇼",
+                  "신년",
+                  "서울윈터페스티벌"
+                ]
+              },
+              {
+                "id": "seoul-jung-holiday-charity-market-2026",
+                "title": "JUNG HOLIDAY CHARITY MARKET 2026",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-23",
+                "end": "2026-12-23",
+                "region": "서울",
+                "city": "강남구",
+                "venue": "융코리아 쇼룸 1층·지하1층",
+                "address": "서울 강남구 논현로 731 키드코빌딩",
+                "lat": 37.5172371,
+                "lng": 127.0289305,
+                "geoApprox": true,
+                "summary": "융코리아와 참여 작가·브랜드가 가구, 리빙, 공예 등 디자인 상품을 선보이는 연말 자선 마켓입니다. 판매 수익 일부를 기부하며 색동 전시의 마무리 행사도 함께 엽니다.",
+                "scheduleNote": "2026.12.23 12:00~19:00.",
+                "priceNote": "무료 입장 / 상품 구매 별도",
+                "accessNote": "사전 예약을 권장하며 당일 현장 접수도 가능합니다. 쇼룸 내 주차는 불가하므로 대중교통이나 인근 주차장을 이용하세요.",
+                "sourceUrl": "https://kr.linkedin.com/company/jung-korea-electric",
+                "sourceName": "융코리아일렉트릭 공식 LinkedIn",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://kr.linkedin.com/company/jung-korea-electric",
+                  "https://www.jung-korea.com/board/urgency/urgency.html",
+                  "https://litt.ly/jungkorea"
+                ],
+                "tags": [
+                  "자선마켓",
+                  "크리스마스",
+                  "디자인",
+                  "공예"
+                ]
+              },
+              {
+                "id": "seoul-hikr-gift-from-korea-2026",
+                "title": "한국을 담아, 선물하다 (GIFT FROM KOREA)",
+                "category": "expo",
+                "section": "performance",
+                "start": "2026-11-27",
+                "end": "2026-12-26",
+                "region": "서울",
+                "city": "중구",
+                "venue": "하이커 그라운드 5층",
+                "address": "서울 중구 청계천로 40 한국관광공사 서울센터",
+                "lat": 37.5685272931638,
+                "lng": 126.981626639485,
+                "geoApprox": true,
+                "summary": "한국관광명품점과 한국관광공사가 관광공모전 수상작 등 한국의 문화가 담긴 기념품을 소개하고 판매하는 팝업입니다.",
+                "scheduleNote": "2026.11.27~12.26. 전시·판매 운영시간은 공식 행사 안내 확인.",
+                "priceNote": "상품 구매 별도 / 입장료 공식 안내 확인",
+                "accessNote": "행사는 하이커 그라운드 5층에서 진행됩니다. 시설과 팝업의 세부 운영시간은 방문 전 확인하세요.",
+                "sourceUrl": "https://ekta.kr/?act=board&bbs_code=sub4_1&bbs_mode=view&bbs_seq=1811",
+                "sourceName": "한국관광협회중앙회 공식 보도자료",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://ekta.kr/?act=board&bbs_code=sub4_1&bbs_mode=view&bbs_seq=1811",
+                  "https://ekta.kr/data/file/TpaCNZKt6UWEiaKucrkaP9Xd.jpg",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=13118897-962b-4fe3-b8fb-7550f1ae182d"
+                ],
+                "tags": [
+                  "기념품",
+                  "팝업",
+                  "전시",
+                  "한국관광명품점"
+                ]
+              },
+              {
+                "id": "seoul-starfield-library-read-the-library-202627",
+                "title": "별마당도서관 READ THE LIBRARY · 도깨비 산타와 크리스마스",
+                "category": "expo",
+                "section": "performance",
+                "start": "2026-11-13",
+                "end": "2027-01-31",
+                "region": "서울",
+                "city": "강남구",
+                "venue": "스타필드 코엑스몰 별마당도서관",
+                "address": "서울 강남구 영동대로 513 스타필드 코엑스몰",
+                "lat": 37.51159,
+                "lng": 127.059489,
+                "geoApprox": true,
+                "summary": "한국 전통미와 도깨비 산타 이야기를 담은 크리스마스 전시입니다. 일월오봉도에서 영감을 얻은 트리와 조형물, 현장 전자책 독서 경험을 선보입니다.",
+                "scheduleNote": "2026.11.13~2027.1.31. 별마당도서관 운영시간 10:30~22:00.",
+                "priceNote": "도서관 이용 무료 / 별도 공예 체험·기념품 구매 유료",
+                "accessNote": "공예 체험은 11.18~12.30 중 수요일에 별도로 운영하며 예약·요금 확인이 필요합니다. 전체 전시기간과 체험·기념품 판매기간은 다릅니다. 지도는 코엑스몰 대표 위치입니다.",
+                "sourceUrl": "https://www.starfield.co.kr/coexmall/eventBenefit/events/EV202610291805383126",
+                "sourceName": "스타필드 코엑스몰 공식 행사 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.starfield.co.kr/coexmall/eventBenefit/events/EV202610291805383126",
+                  "https://www.starfield.co.kr/coexmall/starfieldLibrary/library.do",
+                  "https://www.shinsegaegroupnewsroom.com/starfield-library-brings-k-christmas-to-the-world/",
+                  "https://starfield.co.kr/coexmall/eventBenefit/events/EV202611110951193234",
+                  "https://www.starfield.co.kr/coexmall/about/directions.do"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "별마당도서관",
+                  "전시",
+                  "독서"
+                ]
+              },
+              {
+                "id": "goyang-sbs-gayo-daejeon-30th-2026",
+                "title": "2026 SBS 가요대전 30th",
+                "category": "local",
+                "section": "performance",
+                "dateStatus": "confirmed",
+                "start": "2026-12-24",
+                "end": "2026-12-25",
+                "region": "경기",
+                "city": "고양시",
+                "venue": "킨텍스 제1전시장",
+                "address": "경기도 고양시 일산서구 킨텍스로 217-60",
+                "lat": 37.6689,
+                "lng": 126.7458,
+                "geoApprox": true,
+                "summary": "SBS 가요대전 30주년을 맞아 이틀간 열리는 연말 K팝 음악 행사입니다.",
+                "scheduleNote": "12월 24일 16:30 시작, 12월 25일 17:30 시작. 입장·본인확인 시간은 배정된 방청권 안내 확인.",
+                "priceNote": "공식 방청권 안내 확인(공식 팬클럽석은 무료 방청권).",
+                "accessNote": "사전 선정된 방청권 소지자 대상. SBS play 일반 방청 신청은 12월 2일 마감. 만 15세 이상 입장, 본인 실물 신분증 지참 및 대리 수령 불가. 팬클럽별 별도 참여 조건 확인.",
+                "sourceUrl": "https://w3.sbs.co.kr/event/sbsGayoPlayPassEventPage.do",
+                "sourceName": "SBS 공식 방청 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://ent.sbs.co.kr/amp/article.do?article_id=E10010326109",
+                  "https://weverse.io/riize/notice/41826"
+                ],
+                "tags": [
+                  "K팝",
+                  "연말공연",
+                  "방청권",
+                  "크리스마스"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "anseong-christmas-gift-factory-2026",
+                "title": "안성맞춤 선물공장",
+                "category": "expo",
+                "section": "performance",
+                "dateStatus": "confirmed",
+                "start": "2026-12-02",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "안성시",
+                "venue": "안성문화로74번길",
+                "address": "경기도 안성시 장기로74번길 36",
+                "lat": 37.0026000218777,
+                "lng": 127.270554126655,
+                "geoApprox": true,
+                "summary": "크리스마스 카드·종이 트리 만들기와 예약형 공예 체험을 함께 즐기는 연말 기획전시입니다.",
+                "scheduleNote": "10:00~19:00, 매주 월요일 휴관. 특별체험은 지정일 13:00~14:00·14:30~15:30·16:00~17:00.",
+                "closedDates": [
+                  "2026-12-07",
+                  "2026-12-14",
+                  "2026-12-21"
+                ],
+                "priceNote": "전시 관람과 체험 무료.",
+                "accessNote": "상설체험은 현장 자유 참여, 특별체험은 사전 예약 필수이며 선착순 마감. 특별체험은 만 5세 이상 2인 1팀, 만 10세 미만은 성인 보호자 동반. 1인 1개 프로그램, 네이버 아이디당 티켓 1매로 2명 참여. 5분 이상 지각 시 대기자에게 기회가 넘어갈 수 있음.",
+                "sourceUrl": "https://www.anseong.go.kr/ccas/bbs/view.do?bIdx=203101&mId=0501000000&ptIdx=1363",
+                "sourceName": "문화도시 안성 공식 기획전시 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://www.anseong.go.kr/portal/bbs/view.do?bIdx=203041&mId=0501010000&ptIdx=16",
+                  "https://www.anseong.go.kr/ccas/contents.do?mId=0604000000",
+                  "https://www.gg.go.kr/bbs/boardView.do?bIdx=280421724&bcIdx=0&bsIdx=838&menuId=1534",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=897b555b-604f-4d95-83e7-5f8fcd8b5d45"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "공예",
+                  "무료체험",
+                  "예약"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "goyang-starfield-starlight-wish-forest-2026",
+                "title": "스타필드 고양 별빛 소원숲",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-11-13",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "고양시",
+                "venue": "스타필드 고양 1층 센트럴 아트리움",
+                "address": "경기도 고양시 덕양구 고양대로 1955",
+                "lat": 37.64700780714769,
+                "lng": 126.89473870252122,
+                "geoApprox": true,
+                "summary": "대형 소원 트리와 트리 숲에서 소원을 적고, 크리스마스 마켓과 만들기 체험을 즐기는 행사입니다.",
+                "scheduleNote": "점포 운영 10:00~22:00. 12월 25일 캐럴 공연은 13:00·15:00, 체험별 마감시간은 현장 안내 확인.",
+                "priceNote": "전시·체험별 비용 공식 안내 확인, 상품 구매 별도.",
+                "accessNote": "체험·증정품은 일별 수량 제한이 있으며 조기 소진 가능. 리허설·공연 시간에는 트리 관람 일부 제한. 별빛 소원숲 공간에는 반려견 입장이 제한됨.",
+                "sourceUrl": "https://www.starfield.co.kr/goyang/eventBenefit/events/EV202610220936013038",
+                "sourceName": "스타필드 고양 공식 이벤트 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                  "https://www.starfield.co.kr/goyang/about/directions.do"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "트리",
+                  "마켓",
+                  "체험"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "hanam-starfield-lego-christmas-factory-202627",
+                "title": "스타필드 하남 레고 크리스마스 팩토리",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-11-19",
+                "end": "2027-01-17",
+                "region": "경기",
+                "city": "하남시",
+                "venue": "스타필드 하남 1층 사우스 아트리움",
+                "address": "경기도 하남시 미사대로 750",
+                "lat": 37.54531418355396,
+                "lng": 127.22395092568544,
+                "geoApprox": true,
+                "summary": "레고로 꾸민 크리스마스 공장과 트리를 둘러보고 브릭 체험·스탬프 미션에 참여하는 행사입니다.",
+                "scheduleNote": "점포 운영 10:00~22:00. 체험별 운영·마감시간은 현장 안내 확인.",
+                "priceNote": "전시·체험별 비용 공식 안내 확인, 상품 구매 별도.",
+                "accessNote": "스탬프 미션 및 경품 응모는 각 이벤트 조건 확인. 판매 상품 구매와 전시·체험을 구분해 이용.",
+                "sourceUrl": "https://www.starfield.co.kr/hanam/eventBenefit/events/EV202610220934343036",
+                "sourceName": "스타필드 하남 공식 이벤트 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                  "https://gnews.gg.go.kr/news/news_detail.do?number=202612101331095237C049&s_code=C049",
+                  "https://www.starfield.co.kr/hanam/about/directions.do"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "레고",
+                  "트리",
+                  "체험"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "anseong-starfield-lego-christmas-factory-202627",
+                "title": "스타필드 안성 레고 크리스마스 팩토리",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-11-14",
+                "end": "2027-01-06",
+                "region": "경기",
+                "city": "안성시",
+                "venue": "스타필드 안성 1층 센트럴 아트리움",
+                "address": "경기도 안성시 공도읍 서동대로 3930-39",
+                "lat": 36.99452062155487,
+                "lng": 127.147228508546,
+                "geoApprox": true,
+                "summary": "레고 크리스마스 공장을 배경으로 트리 만들기와 포토존 미션을 즐기는 겨울 행사입니다.",
+                "scheduleNote": "점포 운영 10:00~22:00. 체험별 운영·마감시간은 현장 안내 확인.",
+                "priceNote": "전시·체험별 비용 공식 안내 확인, 상품 구매 별도.",
+                "accessNote": "스탬프 미션 및 경품 응모는 각 이벤트 조건 확인. 같은 이름의 하남 행사와 종료일이 다름.",
+                "sourceUrl": "https://www.starfield.co.kr/anseong/eventBenefit/events/EV202610220936533039",
+                "sourceName": "스타필드 안성 공식 이벤트 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                  "https://gnews.gg.go.kr/news/news_detail.do?number=202612101331095237C049&s_code=C049",
+                  "https://www.starfield.co.kr/anseong/about/directions.do"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "레고",
+                  "트리",
+                  "체험"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "suwon-starfield-golden-christmas-202627",
+                "title": "스타필드 수원 골든 크리스마스",
+                "category": "expo",
+                "section": "performance",
+                "dateStatus": "confirmed",
+                "start": "2026-11-13",
+                "end": "2027-01-31",
+                "region": "경기",
+                "city": "수원시",
+                "venue": "스타필드 수원 별마당도서관",
+                "address": "경기도 수원시 장안구 수성로 175 스타필드 수원 4층",
+                "lat": 37.28743012071515,
+                "lng": 126.99154442061335,
+                "geoApprox": true,
+                "summary": "황금빛 조명으로 꾸민 별마당도서관과 크리스마스 팝업북 전시를 만나는 겨울 공간 행사입니다.",
+                "scheduleNote": "점포 운영 10:00~22:00. 별마당도서관 포토존·팝업북 전시는 2027년 1월 31일까지.",
+                "priceNote": "도서관 이용 무료. 개별 체험·상품 비용은 공식 안내 확인.",
+                "accessNote": "1층 그랜드 아트리움 골드 트리 포토존은 2026년 12월 31일까지만 운영하며, 1월에는 도서관 행사만 해당. 별도 공연은 개별 일정 확인.",
+                "sourceUrl": "https://www.starfield.co.kr/suwon/eventBenefit/events/EV202610220937313040",
+                "sourceName": "스타필드 수원 공식 이벤트 안내",
+                "sourceCheckedAt": "2026-12-22",
+                "verificationSources": [
+                  "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                  "https://www.starfield.co.kr/suwon/starfieldLibrary/library.do",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0b02669f-d1ce-4f43-881c-c1a8d881381a"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "도서관",
+                  "조명",
+                  "전시"
+                ],
+                "status": "scheduled"
+              },
+              {
+                "id": "icheon-simmons-terrace-illumination-2026",
+                "title": "시몬스 테라스 크리스마스 트리 및 일루미네이션",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-10-30",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "이천시",
+                "venue": "시몬스 테라스",
+                "address": "경기 이천시 모가면 사실로 988",
+                "lat": 37.19824170448699,
+                "lng": 127.44642927713905,
+                "geoApprox": true,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "크리스마스트리와 별빛 조명으로 꾸민 테라스에서 겨울 풍경을 감상하는 행사입니다. 음악에 맞춘 트윙클 타임을 운영합니다.",
+                "scheduleNote": "매일 11:00~20:00. 트윙클 타임은 17:30·18:00·18:30·19:00·19:30에 회당 3분.",
+                "priceNote": "관람료는 공식 안내 확인. 일루미네이션 운영 기간 주차 무료.",
+                "accessNote": "현장 사정에 따라 운영 내용이 변경될 수 있습니다. 일루미네이션 콘서트는 12월 19일 종료됐으며, 현재 전시 일정과 구분합니다.",
+                "sourceUrl": "https://www.instagram.com/reel/DfrNfTLy71R/",
+                "sourceName": "시몬스 그로서리 스토어 공식 인스타그램",
+                "verificationSources": [
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03226c27-8605-475b-b7fe-025ad73f5369"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "빛축제",
+                  "트리",
+                  "일루미네이션"
+                ]
+              },
+              {
+                "id": "gimpo-aegibong-christmas-village-2026",
+                "title": "애기봉 크리스마스 빌리지",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-18",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "김포시",
+                "venue": "애기봉평화생태공원 전망대 오픈갤러리",
+                "address": "경기 김포시 월곶면 평화공원로 289",
+                "lat": 37.75289144623623,
+                "lng": 126.59459815181042,
+                "geoApprox": true,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "전망대 오픈갤러리에 크리스마스 장식과 포토존을 마련한 겨울 행사입니다. 트리·리스·스노볼 만들기 등 체험을 소개합니다.",
+                "scheduleNote": "공원 관람시간 09:30~17:30. 체험별 운영시간은 공식 안내 확인.",
+                "priceNote": "공원 개인 입장료 어른 3,000원·청소년 및 군경 2,000원·어린이 1,000원. 감면·면제 대상은 공식 안내 확인.",
+                "accessNote": "공원 입장 예약과 신분증 지참이 필요합니다. 온라인 예약의 취소·노쇼 잔여분에 한해 현장 발권할 수 있습니다. 요금은 카드 결제만 가능합니다. 12월 19일 점등식·재즈공연·산타 미션은 종료됐으며 기간 내 매일 진행되는 프로그램이 아닙니다.",
+                "sourceUrl": "https://m.gimpo.go.kr/news/selectBbsNttView.do?bbsNo=466&key=9377&nttNo=1040975",
+                "sourceName": "김포시·애기봉평화생태공원",
+                "verificationSources": [
+                  "https://www.gimpo.go.kr/news/selectBbsNttView.do?bbsNo=466&key=9377&nttNo=1040446",
+                  "https://aegibong.or.kr/Home/H30000/H30400/html",
+                  "https://aegibong.or.kr/Home/H30000/H30100/html",
+                  "https://aegibong.or.kr/Home/realtime/R10300/html",
+                  "https://korean.visitkorea.or.kr/detail/fes_detail.do?cotid=bfc48cec-4164-478b-8542-df42b2ece689"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "포토존",
+                  "만들기체험",
+                  "예약"
+                ]
+              },
+              {
+                "id": "uijeongbu-winter-moyeorak-fusionmc-20261226",
+                "title": "의정부로 겨울에 모여락 · 퓨전엠씨 공연",
+                "category": "local",
+                "section": "performance",
+                "start": "2026-12-26",
+                "end": "2026-12-26",
+                "region": "경기",
+                "city": "의정부시",
+                "venue": "의정부 행복로 광장",
+                "address": "경기 의정부시 행복로 광장 일원",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "의정부시 대표 비보이단 퓨전엠씨가 선보이는 크리스마스 거리 공연입니다.",
+                "scheduleNote": "12월 26일 14:00~14:30.",
+                "priceNote": "무료 관람.",
+                "accessNote": "공연은 12월 26일 하루 진행됩니다. 행사장 지도 위치는 확인 중입니다.",
+                "sourceUrl": "https://www.instagram.com/reel/DhNDqgFhq8Z/",
+                "sourceName": "의정부시 공식 인스타그램",
+                "locationStatus": "unmapped",
+                "verificationSources": [
+                  "https://www.ui4u.go.kr/portal/bbs/view.do?bIdx=371777&mId=0301020000&ptIdx=1709"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "거리공연",
+                  "비보잉",
+                  "퓨전엠씨"
+                ]
+              },
+              {
+                "id": "uijeongbu-haengbokro-christmas-tree-2026",
+                "title": "의정부 크리스마스 트리 포토존 · 행복로",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-05",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "의정부시",
+                "venue": "행복로 동부치안센터 앞 광장",
+                "address": "경기 의정부시 행복로 동부치안센터 앞 광장",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "행복로 광장에 마련한 대형 크리스마스트리와 함께 연말 분위기를 즐기는 포토존입니다.",
+                "scheduleNote": "12월 5일~27일, 매일 일몰 후~22:00.",
+                "priceNote": "공식 안내 확인.",
+                "accessNote": "12월 5일 플리마켓은 종료됐으며, 트리 전시 기간 전체에 장터가 열리지는 않습니다. 행사장 지도 위치는 확인 중입니다.",
+                "sourceUrl": "https://www.instagram.com/reel/DhNDqgFhq8Z/",
+                "sourceName": "의정부시 공식 인스타그램",
+                "locationStatus": "unmapped",
+                "verificationSources": [
+                  "https://www.ui4u.go.kr/portal/bbs/view.do?bIdx=371777&mId=0301020000&ptIdx=1709"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "트리",
+                  "포토존",
+                  "야간전시"
+                ]
+              },
+              {
+                "id": "uijeongbu-minrak-christmas-tree-2026",
+                "title": "의정부 크리스마스 트리 포토존 · 민락2지구",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-01",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "의정부시",
+                "venue": "민락2지구 로데오거리 광장",
+                "address": "경기 의정부시 민락2지구 로데오거리 광장",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "민락2지구 로데오거리 광장에 대형 크리스마스트리 포토존을 마련하고 캐럴을 들려주는 연말 전시입니다.",
+                "scheduleNote": "12월 1일~27일. 점등 시간은 공식 안내 확인.",
+                "priceNote": "공식 안내 확인.",
+                "accessNote": "12월 5일 플리마켓은 종료됐으며, 트리 전시 기간 전체에 장터가 열리지는 않습니다. 민락2지구의 점등 시간은 별도 확인이 필요합니다. 행사장 지도 위치는 확인 중입니다.",
+                "sourceUrl": "https://www.ui4u.go.kr/portal/bbs/view.do?bIdx=371777&mId=0301020000&ptIdx=1709",
+                "sourceName": "의정부시 소상공인과·문화예술과",
+                "locationStatus": "unmapped",
+                "verificationSources": [
+                  "https://www.ui4u.go.kr/portal/bbs/view.do?bIdx=371722&mId=0301020000&ptIdx=1709"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "트리",
+                  "포토존"
+                ]
+              },
+              {
+                "id": "goyang-cactus-garden-christmas-zone-2026",
+                "title": "고양 선인장식물원 크리스마스존",
+                "category": "expo",
+                "section": "performance",
+                "start": "2026-12-01",
+                "end": "2026-12-27",
+                "region": "경기",
+                "city": "고양시",
+                "venue": "일산호수공원 선인장식물원",
+                "address": "경기 고양시 일산동구 호수로 731",
+                "lat": 37.66446482550975,
+                "lng": 126.76044958144303,
+                "geoApprox": true,
+                "sourceCheckedAt": "2026-12-22",
+                "status": "scheduled",
+                "summary": "따뜻한 온실의 선인장과 다육식물 사이에 크리스마스트리와 장식을 꾸민 겨울 전시입니다.",
+                "scheduleNote": "09:00~18:00, 매주 월요일 휴관. 12월 24일~27일은 20:00까지 야간 개장하며 입장은 19:30 마감.",
+                "priceNote": "입장료 1,000원. 고양시민·36개월 미만 유아·만 65세 이상 등 감면 대상은 공식 안내 확인.",
+                "accessNote": "무료·감면 대상자는 신분증 등 증빙을 지참하세요. 크리스마스 야간 개장 기간에는 입장 마감시간을 확인하세요.",
+                "sourceUrl": "https://www.instagram.com/p/Dgb5nlSvNt6/",
+                "sourceName": "고양특례시 공식 인스타그램·경기도청",
+                "verificationSources": [
+                  "https://www.gg.go.kr/bbs/boardView.do?bIdx=280421724&bcIdx=0&bsIdx=838&menuId=1534",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=586299f5-a5ac-47e7-961c-640372664d83",
+                  "https://www.goyang.go.kr/park/park02/park02_3.jsp"
+                ],
+                "closedDates": [
+                  "2026-12-07",
+                  "2026-12-14",
+                  "2026-12-21"
+                ],
+                "tags": [
+                  "크리스마스",
+                  "식물원",
+                  "실내전시",
+                  "야간개장"
+                ]
+              }
+            ],
+            "updates": [
+              {
+                "id": "seoul-ongi-market-202627",
+                "before": {
+                  "id": "seoul-ongi-market-202627",
+                  "title": "서로잇다 온기마켓",
+                  "category": "local",
+                  "section": "festival",
+                  "start": "2026-12-11",
+                  "end": "2027-01-10",
+                  "region": "서울",
+                  "city": "종로구",
+                  "venue": "의정부지",
+                  "address": "서울 종로구 세종로 76-14번지 일원",
+                  "lat": 37.5748036513699,
+                  "lng": 126.977967142855,
+                  "geoApprox": true,
+                  "summary": "지역 겨울 과일 등을 만나는 농산물 직거래 장터.",
+                  "scheduleNote": "기간 중 금·토·일에만 16:00~21:00 운영. 평일(월~목) 미운영.",
+                  "priceNote": "상품 구매 별도. 입장 조건은 공식 안내 확인.",
+                  "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=998",
+                  "sourceName": "서울특별시 공식 축제 안내",
+                  "sourceCheckedAt": "2026-12-14",
+                  "status": "scheduled",
+                  "tags": [
+                    "겨울",
+                    "마켓",
+                    "직거래"
+                  ]
+                },
+                "after": {
+                  "id": "seoul-ongi-market-202627",
+                  "title": "서로잇다 온기마켓",
+                  "category": "local",
+                  "section": "festival",
+                  "start": "2026-12-11",
+                  "end": "2027-01-10",
+                  "region": "서울",
+                  "city": "종로구",
+                  "venue": "의정부지",
+                  "address": "서울 종로구 세종로 76-14번지 일원",
+                  "lat": 37.5748036513699,
+                  "lng": 126.977967142855,
+                  "geoApprox": true,
+                  "summary": "지역 겨울 과일 등을 만나는 농산물 직거래 장터.",
+                  "scheduleNote": "기간 중 금·토·일에만 16:00~21:00 운영. 평일(월~목) 미운영.",
+                  "priceNote": "상품 구매 별도. 입장 조건은 공식 안내 확인.",
+                  "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=998",
+                  "sourceName": "서울특별시 공식 축제 안내",
+                  "sourceCheckedAt": "2026-12-22",
+                  "status": "scheduled",
+                  "tags": [
+                    "겨울",
+                    "마켓",
+                    "직거래"
+                  ],
+                  "closedDates": [
+                    "2026-12-14",
+                    "2026-12-15",
+                    "2026-12-16",
+                    "2026-12-17",
+                    "2026-12-21",
+                    "2026-12-22",
+                    "2026-12-23",
+                    "2026-12-24",
+                    "2026-12-28",
+                    "2026-12-29",
+                    "2026-12-30",
+                    "2026-12-31",
+                    "2027-01-04",
+                    "2027-01-05",
+                    "2027-01-06",
+                    "2027-01-07"
+                  ]
+                }
+              },
+              {
+                "id": "busan-millak-luce-festa-202627",
+                "before": {
+                  "id": "busan-millak-luce-festa-202627",
+                  "title": "제3회 밀락 루체 페스타 동백 개화전",
+                  "category": "local",
+                  "section": "festival",
+                  "start": "2026-11-14",
+                  "end": "2027-01-10",
+                  "region": "부산",
+                  "city": "수영구",
+                  "venue": "민락수변공원",
+                  "address": "부산 수영구 민락동 110-19",
+                  "lat": 35.15548692,
+                  "lng": 129.1344204,
+                  "geoApprox": true,
+                  "sourceCheckedAt": "2026-12-01",
+                  "status": "scheduled",
+                  "summary": "수영구가 주최하는 야간 빛 축제로 조명 작품과 미디어아트, 체험 행사, 겨울 마켓이 마련됩니다.",
+                  "scheduleNote": "2026년 11월 14일~2027년 1월 10일, 18:00~23:30.",
+                  "priceNote": "공식 안내 확인",
+                  "accessNote": "개별 체험 및 마켓 운영 조건은 공식 안내 확인.",
+                  "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6508&menuCd=DOM_000000204012000000",
+                  "sourceName": "비짓부산·부산 수영구",
+                  "tags": [
+                    "빛축제",
+                    "겨울축제",
+                    "미디어아트"
+                  ],
+                  "verificationSources": [
+                    "https://www.data.go.kr/data/15129434/standard.do?recommendDataYn=Y"
+                  ]
+                },
+                "after": {
+                  "id": "busan-millak-luce-festa-202627",
+                  "title": "제3회 밀락 루체 페스타 동백 개화전",
+                  "category": "local",
+                  "section": "festival",
+                  "start": "2026-11-14",
+                  "end": "2027-01-10",
+                  "region": "부산",
+                  "city": "수영구",
+                  "venue": "민락수변공원",
+                  "address": "부산 수영구 민락동 110-19",
+                  "lat": 35.15548692,
+                  "lng": 129.1344204,
+                  "geoApprox": true,
+                  "sourceCheckedAt": "2026-12-22",
+                  "status": "scheduled",
+                  "summary": "수영구가 주최하는 동백꽃 주제의 겨울 빛 축제입니다. 민락수변공원에 빛 조형물과 미디어아트, 체험 프로그램, 밀락 윈터 마켓을 마련합니다.",
+                  "scheduleNote": "2026년 11월 14일~2027년 1월 10일, 매일 점등하며 23:30 종료. 점등 시작은 수영구 문화도시 안내 17:00, 부산시 영문·비짓부산 안내 18:00로 서로 달라 방문 전 주최 측에 확인하세요.",
+                  "priceNote": "빛 축제 무료 관람. 상품 구매 및 개별 체험 조건은 별도 확인.",
+                  "accessNote": "밀락 윈터 마켓과 개별 체험의 운영일·시간은 주최 측 공식 안내를 확인하세요. 공식 안내의 점등 시작시간이 일치하지 않아 하나의 확정 시각으로 표시하지 않습니다.",
+                  "sourceUrl": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6508&menuCd=DOM_000000204012000000",
+                  "sourceName": "비짓부산·부산 수영구",
+                  "tags": [
+                    "빛축제",
+                    "겨울축제",
+                    "미디어아트"
+                  ],
+                  "verificationSources": [
+                    "https://www.data.go.kr/data/15129434/standard.do?recommendDataYn=Y",
+                    "https://suyeongcc.imweb.me/29/?bmode=view&idx=175402935",
+                    "https://www.busan.go.kr/eng/bsevents/1762643"
+                  ]
+                }
+              }
+            ],
+            "photoEntries": {
+              "goyang-sbs-gayo-daejeon-30th-2026": {
+                "name": "2026 SBS 가요대전 30th",
+                "location": "킨텍스 제1전시장",
+                "album": "250465",
+                "venueOnly": true
+              }
+            },
+            "audit": {
+              "checkedAt": "2026-12-22",
+              "baseCommit": "a80dcd7dd40f84c1fe32bcb3f0bc705e0f4473ec",
+              "sourceFile": "ojjuda-festival-list(10).md",
+              "sourceAttachmentSha256": "3d1182723c384e1115405ed5803f2012d7c751421eb9eb7b832e29eb696bdd1e",
+              "sourceSection": "2026-12-22 추가 업데이트",
+              "scope": "첨부 마지막 2026-12-22 추가 업데이트 후보 18개만 공식 원문과 운영 1100건을 대조. 이전 날짜의 후보 재수집·반영은 포함하지 않음. 전국 전체 행사 전수조사 결과가 아님.",
+              "department": {
+                "id": "D10",
+                "agentId": "OJ-AI-D10",
+                "teamId": "T042",
+                "execution": "user-requested inline run; scheduled automation not invoked",
+                "researchAgents": [
+                  "/root/dec22_seoul",
+                  "/root/dec22_gyeonggi_retail",
+                  "/root/dec22_regional"
+                ]
+              },
+              "counts": {
+                "inputCandidates": 18,
+                "newCandidates": 16,
+                "existingCandidates": 2,
+                "updatedCandidates": 2,
+                "unchangedDuplicates": 0,
+                "held": 0,
+                "newRecords": 19,
+                "newConfirmedDateRecords": 19,
+                "newUndecidedDateRecords": 0,
+                "newMappedRecords": 16,
+                "updatedRecords": 2,
+                "baselineRecords": 1100,
+                "totalRecords": 1119,
+                "initiallyUnverifiedCandidates": 10,
+                "officialHoldingConfirmedCandidates": 18,
+                "newPhotoMappings": 1,
+                "reusedVenuePhotos": 17,
+                "newPhotoAlbums": 0
+              },
+              "candidates": [
+                {
+                  "index": 1,
+                  "inputTitle": "서로잇다 온기마켓",
+                  "decision": "update",
+                  "existingId": "seoul-ongi-market-202627",
+                  "publishedIds": [],
+                  "reason": "이미 등록된 같은 행사이므로 신규 ID는 만들지 않음. 금·토·일 개최를 날짜 필터에도 적용하도록 월~목 미운영 16일을 closedDates에 보강. 기존 본문만으로는 모델이 미운영 요일을 해석하지 못함.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=998",
+                      "sourceName": "서울특별시 펀서울",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "2026-12-11~2027-01-10",
+                        "매주 금·토·일 16:00~21:00",
+                        "의정부지, 종로구 세종로76-14"
+                      ]
+                    }
+                  ],
+                  "limitations": [
+                    "공식 이미지 요일 오기는 날짜와 본문 금·토·일 안내로 대조."
+                  ]
+                },
+                {
+                  "index": 2,
+                  "inputTitle": "서울조각페스티벌 전시",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-sculpture-festival-winter-extension-202627"
+                  ],
+                  "reason": "동일 전시 레코드 없음. 첨부의 12월1일은 원 축제 시작일이 아니라 겨울 연장 전시 구간으로 명확히 표시.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://news.seoul.go.kr/culture/archives/535603",
+                      "sourceName": "서울특별시 문화본부",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "겨울 연장 조각 전시 2026-12-01~2027-01-25"
+                      ]
+                    },
+                    {
+                      "url": "https://mediahub.seoul.go.kr/archives/2020339",
+                      "sourceName": "서울시 내 손안에 서울",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "열린송현녹지광장 기존 전시를 2027-01-25까지 연장",
+                        "온기소 11:00~21:00·음식물 및 음료 섭취 불가"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=da2ff13d-57e8-4693-92b3-70c667b8053d",
+                    "method": "official-map-public-response",
+                    "endpoint": "https://korean.visitkorea.or.kr/call",
+                    "cmd": "TOUR_CONTENT_BODY_DETAIL",
+                    "cotId": "da2ff13d-57e8-4693-92b3-70c667b8053d",
+                    "fields": {
+                      "body.detail.title": "열린송현 녹지광장",
+                      "body.detail.mapY": 37.5766,
+                      "body.detail.mapX": 126.9814,
+                      "body.detail.addr1": "서울 종로구 송현동 48-9",
+                      "body.detail.contentStatus": 2
+                    }
+                  },
+                  "limitations": [
+                    "온기소 운영시간을 전시 전체의 개방시간으로 대신하지 않음."
+                  ]
+                },
+                {
+                  "index": 3,
+                  "inputTitle": "전통놀이와 함께하는 시민 건강 챌린지·새해 복(福)놀이",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-citizen-traditional-play-health-challenge-2027",
+                    "seoul-new-year-bok-play-2027"
+                  ],
+                  "reason": "건강 챌린지는 1월2~10일, 복놀이는 1월2일 하루로 공식 일정이 달라 2개 레코드로 분리. 복놀이가 1월10일까지 매일 열리는 오표시 방지.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://www.winterfestival.co.kr/program-special",
+                      "sourceName": "서울윈터페스티벌 공식",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "건강 챌린지 1월2~10일; 평일14:30~16:00·주말10:30~12:00",
+                        "복놀이 1월2일14:00",
+                        "두 행사 광화문광장 잔디마당"
+                      ]
+                    },
+                    {
+                      "url": "https://news.seoul.go.kr/culture/archives/535603",
+                      "sourceName": "서울특별시 문화본부",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "건강 챌린지 신청12월17일~1월9일",
+                        "복놀이 판굿·단심줄놀이"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "existing-verified-same-venue",
+                    "existingId": "seoul-winter-festival-202627",
+                    "url": "https://news.seoul.go.kr/culture/archives/535603",
+                    "lat": 37.5716228232824,
+                    "lng": 126.976787992565,
+                    "note": "기존 운영 자료의 광화문광장 대표 좌표를 재사용. 잔디마당 입구의 정확한 위치라는 의미가 아니므로 geoApprox=true."
+                  },
+                  "limitations": [
+                    "공식 요금 확인 전 무료로 단정하지 않음."
+                  ]
+                },
+                {
+                  "index": 4,
+                  "inputTitle": "한복 런웨이",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-hanbok-runway-2027"
+                  ],
+                  "reason": "첨부의 공식 원문 미확인을 서울시 공식 일정·참가 모집 보도로 해소.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://news.seoul.go.kr/culture/archives/535603",
+                      "sourceName": "서울특별시 문화본부",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "2027-01-03 14:00 광화문광장 잔디마당",
+                        "참가 신청2026-12-17~12-27낮12시",
+                        "참가 의상·소품 개별 준비"
+                      ]
+                    },
+                    {
+                      "url": "https://www.seoul.go.kr/news/news_report.do?nttNo=472283&srchCtgry=466",
+                      "sourceName": "서울시 문화정책과 2026-12-16 보도자료",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "시민·관광객 참가자 모집 확인"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "existing-verified-same-venue",
+                    "existingId": "seoul-winter-festival-202627",
+                    "url": "https://news.seoul.go.kr/culture/archives/535603",
+                    "lat": 37.5716228232824,
+                    "lng": 126.976787992565,
+                    "note": "기존 운영 자료의 광화문광장 대표 좌표를 재사용. 잔디마당 입구의 정확한 위치라는 의미가 아니므로 geoApprox=true."
+                  },
+                  "limitations": [
+                    "공식 특별프로그램 페이지의 12월 중 접수 예정 문구는 모집 공고와 최신 문화본부 날짜로 보강."
+                  ]
+                },
+                {
+                  "index": 5,
+                  "inputTitle": "JUNG HOLIDAY CHARITY MARKET 2026",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-jung-holiday-charity-market-2026"
+                  ],
+                  "reason": "주최사 공식 회사 LinkedIn 게시문과 공식 쇼룸 안내로 날짜·시간·장소·입장 조건 확인.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://kr.linkedin.com/company/jung-korea-electric",
+                      "sourceName": "융코리아 공식 LinkedIn",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "2026-12-23 12:00~19:00",
+                        "논현로731 쇼룸1층·지하1층",
+                        "무료; 사전예약권장·현장접수가능; 주차불가"
+                      ]
+                    },
+                    {
+                      "url": "https://www.jung-korea.com/board/urgency/urgency.html",
+                      "sourceName": "융코리아 공식 쇼룸 안내",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "쇼룸주소·층 확인",
+                        "공식 페이지에 Google 지도 임베드 포함"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "url": "https://www.jung-korea.com/board/urgency/urgency.html",
+                    "method": "official-embedded-public-map",
+                    "embedPlaceId": "0x357ca3f8b0923563:0x9ee06134775297e6",
+                    "lat": 37.5172371,
+                    "lng": 127.0289305,
+                    "locationLabel": "JUNG 융 브랜드 쇼룸",
+                    "note": "공식 홈페이지 쇼룸 영역에 게시된 Google 지도에서 동일 명칭·주소·좌표 확인."
+                  },
+                  "limitations": []
+                },
+                {
+                  "index": 6,
+                  "inputTitle": "GIFT FROM KOREA 기념품 팝업",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-hikr-gift-from-korea-2026"
+                  ],
+                  "reason": "한국관광협회중앙회 2026-11-30 공식 보도자료 본문 이미지와 첨부 홍보 배너를 직접 열어 날짜·층수 확인.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://ekta.kr/?act=board&bbs_code=sub4_1&bbs_mode=view&bbs_seq=1811",
+                      "sourceName": "한국관광협회중앙회",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "2026-11-27~12-26 30일간",
+                        "하이커그라운드5층 전시·판매",
+                        "운영 한국관광명품점; 협력 한국관광공사"
+                      ]
+                    },
+                    {
+                      "url": "https://ekta.kr/data/file/TpaCNZKt6UWEiaKucrkaP9Xd.jpg",
+                      "sourceName": "한국관광협회중앙회 보도자료 본문 이미지",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "본문 이미지 직접 육안확인 완료; 날짜·개최장소·운영주체 일치"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=13118897-962b-4fe3-b8fb-7550f1ae182d",
+                    "method": "official-map-public-response",
+                    "endpoint": "https://korean.visitkorea.or.kr/call",
+                    "cmd": "TOUR_CONTENT_BODY_DETAIL",
+                    "cotId": "13118897-962b-4fe3-b8fb-7550f1ae182d",
+                    "fields": {
+                      "body.detail.title": "하이커 그라운드",
+                      "body.detail.mapY": 37.5685272931638,
+                      "body.detail.mapX": 126.981626639485,
+                      "body.detail.addr1": "서울특별시 중구 청계천로 40 한국관광공사 서울센터",
+                      "body.detail.contentStatus": 2
+                    }
+                  },
+                  "limitations": [
+                    "팝업 자체 시간·요금은 공식 보도자료와 포스터에 없어서 미확인으로 유지. 하이커1~4층 월요일 휴관을5층팝업에 임의 적용하지 않음."
+                  ]
+                },
+                {
+                  "index": 7,
+                  "inputTitle": "READ THE LIBRARY",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "seoul-starfield-library-read-the-library-202627"
+                  ],
+                  "reason": "시작일11월13일을확정하고 종료일은첨부1월13일에서 현재시설전용공식행사페이지의1월31일로정정.",
+                  "officialEvidence": [
+                    {
+                      "url": "https://www.starfield.co.kr/coexmall/eventBenefit/events/EV202610291805383126",
+                      "sourceName": "스타필드 코엑스몰 현재 공식 행사 페이지",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "2026-11-13~2027-01-31; 한글본문·영문본문·포스터 일치",
+                        "행사포스터 READ THE LIBRARY 연결"
+                      ]
+                    },
+                    {
+                      "url": "https://www.shinsegaegroupnewsroom.com/starfield-library-brings-k-christmas-to-the-world/",
+                      "sourceName": "신세계프라퍼티 2026-11-16 전용 보도자료",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "READ THE LIBRARY11/13~27/1/31; 도깨비산타 전자책·조형물"
+                      ]
+                    },
+                    {
+                      "url": "https://www.starfield.co.kr/coexmall/starfieldLibrary/library.do",
+                      "sourceName": "별마당도서관 공식 이용안내",
+                      "checkedAt": "2026-12-22",
+                      "verifiedFacts": [
+                        "누구나 무료 이용",
+                        "10:30~22:00"
+                      ]
+                    }
+                  ],
+                  "conflictingSource": {
+                    "url": "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                    "publishedAt": "2026-11-18",
+                    "value": "11/13~27/1/13",
+                    "resolution": "현재 시설전용 행사 페이지와 메인 배너 모두1월31일. 시설전용 현재 공지를 우선하며 통합 보도자료의1월13일은 채택하지 않음."
+                  },
+                  "coordinateEvidence": {
+                    "url": "https://www.starfield.co.kr/coexmall/about/directions.do",
+                    "method": "official-page-GeoCoordinates",
+                    "lat": 37.51159,
+                    "lng": 127.059489,
+                    "existingId": "date-arcade-funcity-coexmall",
+                    "note": "공식 오시는 길 JSON-LD GeoCoordinates를 직접 재확인. 건물 대표 위치로 geoApprox=true."
+                  },
+                  "limitations": [
+                    "공예 체험과 굿즈 판매일은 전체 전시기간으로 확장하지 않음."
+                  ]
+                },
+                {
+                  "index": 8,
+                  "inputTitle": "2026 SBS 가요대전 30th",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "goyang-sbs-gayo-daejeon-30th-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://w3.sbs.co.kr/event/sbsGayoPlayPassEventPage.do",
+                      "finding": "2026 edition. Dec24 16:30 and Dec25 17:30 at KINTEX; SBS play application Nov19-Dec2, winners announced Dec8; 15+ and physical ID; no proxy collection."
+                    },
+                    {
+                      "url": "https://weverse.io/riize/notice/41826",
+                      "finding": "Official RIIZE Dec24 participation notice identifies KINTEX Exhibition1,217-60 Kintekseu-ro. Fanclub ticket free; no unscheduled onsite fanclub entry."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "reuse-verified-same-venue",
+                    "baselineId": "expo-megazoo-2026",
+                    "sourceUrl": "https://k-pet.co.kr/26pet_megazoo2/",
+                    "note": "KINTEX Exhibition1 representative building coordinate, not individual entrance."
+                  },
+                  "limitations": [
+                    "제1전시장 세부 홀은 전체 양일 공통 근거가 없어 단정하지 않음.",
+                    "공식 팬클럽석 무료 조건을 일반 현장 자유입장으로 확대하지 않음."
+                  ]
+                },
+                {
+                  "index": 9,
+                  "inputTitle": "안성맞춤 선물공장",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "anseong-christmas-gift-factory-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.anseong.go.kr/ccas/bbs/view.do?bIdx=203101&mId=0501000000&ptIdx=1363",
+                      "method": "direct official HTML, public GET",
+                      "finding": "Nov29 latest official notice says Dec2-Dec27,10-19,Monday closed; all experiences free; special programs prebooking from Dec1 noon,5+,2-person teams,under10 withadult. Supersedes earlier reservation date Nov26 inNov27 generalcitynotice."
+                    },
+                    {
+                      "url": "https://www.anseong.go.kr/portal/bbs/view.do?bIdx=203041&mId=0501010000&ptIdx=16",
+                      "finding": "Specialprogram sessions13-14,14:30-15:30,16-17. Programdates Dec5/6/26/27 baking,12/13candles,19/20minitree,24/25cake."
+                    },
+                    {
+                      "url": "https://www.anseong.go.kr/ccas/contents.do?mId=0604000000",
+                      "finding": "Venue address Janggi-ro74beon-gil36; Tue-Sun10-19."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "official-page-public-map-response",
+                    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=897b555b-604f-4d95-83e7-5f8fcd8b5d45",
+                    "endpoint": "https://korean.visitkorea.or.kr/call",
+                    "request": {
+                      "cmd": "TOUR_CONTENT_BODY_DETAIL",
+                      "cotId": "897b555b-604f-4d95-83e7-5f8fcd8b5d45",
+                      "locationx": 0,
+                      "locationy": 0,
+                      "stampId": ""
+                    },
+                    "responseFields": {
+                      "title": "안성문화로74번길",
+                      "addr1": "경기도 안성시 장기로74번길 36 (신흥동)",
+                      "mapY": "37.0026000218777",
+                      "mapX": "127.270554126655",
+                      "contentStatus": 2
+                    }
+                  },
+                  "limitations": [
+                    "특별체험은 매일 운영되는 것으로 표시하지 않음.",
+                    "공식 홍보물 이미지 공공누리4유형이므로 본 조사에서 복사·재게시하지 않음."
+                  ]
+                },
+                {
+                  "index": 10,
+                  "inputTitle": "스타필드 고양 별빛 소원숲",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "goyang-starfield-starlight-wish-forest-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.starfield.co.kr/goyang/eventBenefit/events/EV202610220936013038",
+                      "finding": "Current official event body/poster Nov13-Dec27,1F CentralAtrium. Dec25 13/15carol performances,partialviewlimitduringrehearsal/performance,petbaninforest. Pageheader Dec22storehours10-22."
+                    },
+                    {
+                      "url": "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                      "finding": "Nov18,2026 organizerrelease confirms currentyear datesNov13-Dec27."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "reuse-verified-same-venue",
+                    "baselineId": "date-arcade-funcity-goyang",
+                    "baselineFile": "features/date-guide/places.json",
+                    "sourceUrl": "https://www.starfield.co.kr/goyang/about/directions.do",
+                    "note": "Official map representative building pin, event1F."
+                  },
+                  "limitations": [
+                    "전시·체험 무료 여부는 공식 본문에서 명시 확인되지 않아 단정하지 않음."
+                  ]
+                },
+                {
+                  "index": 11,
+                  "inputTitle": "스타필드 하남 레고 크리스마스 팩토리",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "hanam-starfield-lego-christmas-factory-202627"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.starfield.co.kr/hanam/eventBenefit/events/EV202610220934343036",
+                      "finding": "2026Nov19-2027Jan17 ineventheading/poster;SouthAtrium;storeheader10-22;officialfooter750Misadaero."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "official-map-marker",
+                    "sourceUrl": "https://www.starfield.co.kr/hanam/about/directions.do",
+                    "observedMarker": "position: new naver.maps.LatLng(37.54531418355396, 127.22395092568544)",
+                    "note": "Representative building point; not exact evententrance."
+                  },
+                  "limitations": [
+                    "무료 여부 명시 근거 없어 확인 문구 사용."
+                  ]
+                },
+                {
+                  "index": 12,
+                  "inputTitle": "스타필드 안성 레고 크리스마스 팩토리",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "anseong-starfield-lego-christmas-factory-202627"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.starfield.co.kr/anseong/eventBenefit/events/EV202610220936533039",
+                      "finding": "2026Nov14-2027Jan6 eventheading;CentralAtrium;pageheader10-22;officialfooter3930-39Seodongdaero."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "official-map-marker",
+                    "sourceUrl": "https://www.starfield.co.kr/anseong/about/directions.do",
+                    "observedMarker": "position: new naver.maps.LatLng(36.99452062155487, 127.147228508546)",
+                    "note": "Representative building point; not exact evententrance."
+                  },
+                  "limitations": [
+                    "무료 여부 명시 근거 없어 확인 문구 사용."
+                  ]
+                },
+                {
+                  "index": 13,
+                  "inputTitle": "스타필드 수원 골든 크리스마스",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "suwon-starfield-golden-christmas-202627"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.starfield.co.kr/suwon/eventBenefit/events/EV202610220937313040",
+                      "finding": "OfficialheadingNov13-Jan31;posterdefineslibrary4FandpopupbooksNov13-Jan31,grandatrium1FNov13-Dec31. PageheaderDec22hours10-22."
+                    },
+                    {
+                      "url": "https://www.shinsegaegroupnewsroom.com/starfield-presents-wish-christmas-where-wishes-and-imagination-shine/",
+                      "finding": "Nov18 currenteditionrelease confirms differing enddates."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "method": "reuse-verified-same-venue",
+                    "baselineId": "date-starfield-library-suwon",
+                    "baselineFile": "features/date-guide/places.json",
+                    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0b02669f-d1ce-4f43-881c-c1a8d881381a",
+                    "note": "Officialfacilityrepresentativecoordinate;approxtrueforeventspace."
+                  },
+                  "limitations": [
+                    "그랜드 아트리움을 전체기간 대표장소로 쓰지 않아 1월에도 트리가 있다고 오해하지 않도록 함."
+                  ]
+                },
+                {
+                  "index": 14,
+                  "inputTitle": "시몬스 테라스 크리스마스 트리 및 일루미네이션",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "icheon-simmons-terrace-illumination-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.instagram.com/reel/DfrNfTLy71R/",
+                      "source": "시몬스 그로서리 스토어 공식 계정",
+                      "publishedAt": "2026-11-13",
+                      "method": "public HTTP HTML meta description contained complete post caption",
+                      "summary": "현 운영 회차 2026-10-30~12-27, 평일·주말 모두 11~20시, 다섯 번의 트윙클 타임 및 기간 중 무료 주차 확인. 콘서트는 12월 19일 종료."
+                    },
+                    {
+                      "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=03226c27-8605-475b-b7fe-025ad73f5369",
+                      "method": "KTO public TOUR_CONTENT_BODY_DETAIL",
+                      "summary": "같은 시몬스 테라스점의 주소와 대표 좌표 확인."
+                    }
+                  ],
+                  "limitations": [
+                    "별도 입장료 무료라는 명시는 확인한 공식 게시물에 없으므로 무료 주차와 혼동하지 않고 관람료 공식 안내 확인으로 표기.",
+                    "KTO 대표 시설 좌표로 입구 위치를 보장하지 않아 geoApprox true."
+                  ]
+                },
+                {
+                  "index": 15,
+                  "inputTitle": "애기봉 크리스마스 빌리지",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "gimpo-aegibong-christmas-village-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.gimpo.go.kr/news/selectBbsNttView.do?bbsNo=466&key=9377&nttNo=1040446",
+                      "publishedAt": "2026-12-11",
+                      "method": "official page body via web open",
+                      "summary": "오픈갤러리 빌리지는 12월 18일부터 27일까지. 19일 본행사·점등식·미션이 별도 일정이라는 점 확인."
+                    },
+                    {
+                      "url": "https://m.gimpo.go.kr/news/selectBbsNttView.do?bbsNo=466&key=9377&nttNo=1040975",
+                      "method": "official page body via web open",
+                      "summary": "19일 행사 개최 후 후속 보도에서 빌리지 27일까지 지속과 신분증 필수 확인."
+                    },
+                    {
+                      "url": "https://aegibong.or.kr/Home/H30000/H30400/html",
+                      "summary": "공원 09:30~17:30 및 취소·노쇼 잔여분 현장 발권 확인."
+                    },
+                    {
+                      "url": "https://aegibong.or.kr/Home/H30000/H30100/html",
+                      "summary": "개인 입장료 3000/2000/1000원과 카드 결제, 감면 대상 안내 확인."
+                    },
+                    {
+                      "url": "https://korean.visitkorea.or.kr/detail/fes_detail.do?cotid=bfc48cec-4164-478b-8542-df42b2ece689",
+                      "method": "KTO public TOUR_CONTENT_BODY_DETAIL",
+                      "summary": "공식 주소 및 대표 좌표 확인."
+                    }
+                  ],
+                  "limitations": [
+                    "공원 대표 좌표이며 전망대 내부 오픈갤러리의 정확한 입구 좌표는 아님.",
+                    "체험 종류는 확인했으나 각 체험이 전 기간 매일 열리는지 확인하지 못해 세부 운영시간 문의로 표기."
+                  ]
+                },
+                {
+                  "index": 16,
+                  "inputTitle": "의정부로 겨울에 모여락·크리스마스마켓 트리 포토존",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "uijeongbu-winter-moyeorak-fusionmc-20261226",
+                    "uijeongbu-haengbokro-christmas-tree-2026",
+                    "uijeongbu-minrak-christmas-tree-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.instagram.com/reel/DhNDqgFhq8Z/",
+                      "publishedAt": "2026-12-21",
+                      "method": "public HTTP HTML meta description contained complete post caption",
+                      "summary": "12월 26일 14~14시30분 행복로 퓨전엠씨 무료 공연. 행복로 트리는 12월 5~27일 매일 일몰~22시."
+                    },
+                    {
+                      "url": "https://www.ui4u.go.kr/portal/bbs/view.do?bIdx=371777&mId=0301020000&ptIdx=1709",
+                      "publishedAt": "2026-12-03",
+                      "method": "web search returned complete official article body; direct requests returned HTTP 503",
+                      "summary": "행복로 동부치안센터 앞 및 민락2지구 로데오거리 광장 두 곳의 트리 포토존은 12월 1~27일로 공지. 마켓은 12월 5일 하루. 과거 공연 12·19일과 향후 26일 구분."
+                    }
+                  ],
+                  "recordSplitReason": "첨부 후보 하나에 12/26 단일 공연 및 서로 다른 두 장소의 전시가 함께 있어 3개 기록으로 분리. 이전 12/12·19 공연이나 12/5 마켓을 새 기록으로 확장하지 않음.",
+                  "corrections": [
+                    "행복로 트리 시작일은 오래된 12월 3일 보도(12/1)보다 최신 12월 21일 시청 안내(12/5)를 적용. 민락 장소에 행복로의 기간·점등시각을 임의 확장하지 않음."
+                  ],
+                  "limitations": [
+                    "행복로·민락2지구의 공식 대표 좌표를 확인하지 못하여 세 기록 모두 null/unmapped. 동부치안센터 일반주소 검색과 민락 전년도 안내 좌표는 공식 검증이 부족해 채택하지 않음."
+                  ]
+                },
+                {
+                  "index": 17,
+                  "inputTitle": "고양 선인장식물원 크리스마스존",
+                  "decision": "add",
+                  "existingId": null,
+                  "publishedIds": [
+                    "goyang-cactus-garden-christmas-zone-2026"
+                  ],
+                  "evidence": [
+                    {
+                      "url": "https://www.gg.go.kr/bbs/boardView.do?bIdx=280421724&bcIdx=0&bsIdx=838&menuId=1534",
+                      "publishedAt": "2026-12-08",
+                      "method": "public HTTP HTML body",
+                      "summary": "경기도가 각 시군에서 취합한 2026년 겨울행사 안내. 12월 1~27일, 호수로731, 유료 전시이며 고양시 공식 IG 게시물로 연결."
+                    },
+                    {
+                      "url": "https://www.instagram.com/p/Dgb5nlSvNt6/",
+                      "publishedAt": "2026-12-01",
+                      "method": "public HTTP HTML meta description contained complete post caption",
+                      "summary": "12/1~27, 09~18시, 월요일 휴관. 12/24~27은20시까지·19시30분입장마감. 입장료1000원 및 감면안내."
+                    },
+                    {
+                      "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=586299f5-a5ac-47e7-961c-640372664d83",
+                      "method": "KTO public TOUR_CONTENT_BODY_DETAIL",
+                      "summary": "고양 선인장전시관의 주소와 대표 좌표 확인."
+                    }
+                  ],
+                  "corrections": [
+                    "상시 시설 안내 09:30~17:30보다 해당 2026 행사 공식 공지 09~18시를 적용. 월요일 휴관 12/7·14·21은 closedDates로 제외."
+                  ],
+                  "limitations": [
+                    "KTO 대표 시설 좌표로 geoApprox true."
+                  ]
+                },
+                {
+                  "index": 18,
+                  "inputTitle": "제3회 밀락 루체 페스타",
+                  "decision": "update",
+                  "existingId": "busan-millak-luce-festa-202627",
+                  "publishedIds": [],
+                  "evidence": [
+                    {
+                      "url": "https://www.visitbusan.net/schedule/view.do?boardId=BBS_0000009&dataSid=6508&menuCd=DOM_000000204012000000",
+                      "method": "official page body via web open",
+                      "summary": "이미 등록된 동일 회차·기간·장소. 비짓부산 점등 18~23시30분 확인."
+                    },
+                    {
+                      "url": "https://suyeongcc.imweb.me/29/?bmode=view&idx=175402935",
+                      "publishedAt": "2026-11-03",
+                      "method": "official page body via web open",
+                      "summary": "수영구 문화도시 회차 공지 11/14~1/10 및 점등17~23시30분 확인. 시·관광포털18시와 충돌."
+                    },
+                    {
+                      "url": "https://www.busan.go.kr/eng/bsevents/1762643",
+                      "method": "web search returned complete official event body; direct/open fetch unavailable",
+                      "summary": "부산시 영문 공식 안내에서 동일 기간 및 매일18~23시30분, 무료 입장 확인."
+                    }
+                  ],
+                  "limitations": [
+                    "마켓 금~일·17~22시 안내는 이번에 직접 확인한 주최 원문에 없어 확정 필드에 넣지 않음. 기존 마켓 운영 조건 확인 문구를 유지.",
+                    "이미 연결된 민락수변공원 장소 사진 앨범126799(9장)을 유지."
+                  ],
+                  "dedupReason": "baseline과 연도·회차·제목·장소·기간이 일치하므로 신규 추가하지 않고 기존ID를 유지하여 검증된 요금과 충돌 안내만 보강."
+                }
+              ],
+              "existingChanges": [
+                {
+                  "id": "seoul-ongi-market-202627",
+                  "changedFields": [
+                    "sourceCheckedAt",
+                    "closedDates"
+                  ],
+                  "firstRegistrationPreserved": true
+                },
+                {
+                  "id": "busan-millak-luce-festa-202627",
+                  "changedFields": [
+                    "sourceCheckedAt",
+                    "summary",
+                    "scheduleNote",
+                    "priceNote",
+                    "accessNote",
+                    "verificationSources"
+                  ],
+                  "firstRegistrationPreserved": true
+                }
+              ],
+              "newIds": [
+                "seoul-sculpture-festival-winter-extension-202627",
+                "seoul-citizen-traditional-play-health-challenge-2027",
+                "seoul-new-year-bok-play-2027",
+                "seoul-hanbok-runway-2027",
+                "seoul-jung-holiday-charity-market-2026",
+                "seoul-hikr-gift-from-korea-2026",
+                "seoul-starfield-library-read-the-library-202627",
+                "goyang-sbs-gayo-daejeon-30th-2026",
+                "anseong-christmas-gift-factory-2026",
+                "goyang-starfield-starlight-wish-forest-2026",
+                "hanam-starfield-lego-christmas-factory-202627",
+                "anseong-starfield-lego-christmas-factory-202627",
+                "suwon-starfield-golden-christmas-202627",
+                "icheon-simmons-terrace-illumination-2026",
+                "gimpo-aegibong-christmas-village-2026",
+                "uijeongbu-winter-moyeorak-fusionmc-20261226",
+                "uijeongbu-haengbokro-christmas-tree-2026",
+                "uijeongbu-minrak-christmas-tree-2026",
+                "goyang-cactus-garden-christmas-zone-2026"
+              ],
+              "photos": {
+                "policy": "기존 한국관광공사 앨범250465의 킨텍스 행사장 사진17장을 연결. 2026 SBS 공연 현장사진으로 표시하지 않음.",
+                "entries": {
+                  "goyang-sbs-gayo-daejeon-30th-2026": {
+                    "name": "2026 SBS 가요대전 30th",
+                    "location": "킨텍스 제1전시장",
+                    "album": "250465",
+                    "venueOnly": true
+                  }
+                },
+                "newImageBytes": 0
+              },
+              "verification": {
+                "manualTestSuitesRun": false,
+                "manualWorkflowDispatchUsed": false,
+                "requiredExclusionsManifestGeneration": true,
+                "publicationGate": "PR 자동 필수 검사 성공 후 병합·Pages 배포·공개 데이터 확인",
+                "notes": "게시 결과는 PR 본문에 실제 실행 링크와 최종 상태로 기록."
+              },
+              "result": {
+                "status": "reviewed-data-prepared",
+                "firstRegistrationPreserved": true
+              }
+            }
+          }
+          OJ_DEC22_DELTA_END
+          cat > "$RUNNER_TEMP/dec22-expected.json" <<'OJ_DEC22_EXPECTED_END'
+          {
+            "checkedAt": "2026-12-22",
+            "totalBefore": 1100,
+            "totalAfter": 1119,
+            "newCount": 19,
+            "updatedCount": 2,
+            "files": [
+              {
+                "path": "games/festival-schedule/events.json",
+                "bytes": 1454851,
+                "sha": "c2a95888c19d39008c48d912614d8ff62420b5aa",
+                "sha256": "bce15cb82270606233087703a59c5fec9d1252b2b0751273e181fad36d23f373"
+              },
+              {
+                "path": "games/festival-schedule/registrations.js",
+                "bytes": 42386,
+                "sha": "a89ef9f3842dd455b9b00e3f964a6d38120101e3",
+                "sha256": "93043d9836d7d6b2309baf2b271a8d514f2766769b1dae7726ffec411d1c4b3d"
+              },
+              {
+                "path": "games/festival-schedule/index.html",
+                "bytes": 14806,
+                "sha": "f5a1e367793ea9321f76910bab820bae01ea9e77",
+                "sha256": "a8c76db1777551d6750a2cbb8b4e6755abdf4b78775e3a6e6e7b320e683cf14c"
+              },
+              {
+                "path": "features/doori/catalog-photos.json",
+                "bytes": 467156,
+                "sha": "0c5d52b7997dc8042b2128b009cd022f8fa72dbd",
+                "sha256": "c83fe7c615a6b9eb694ed9bcf27647752609b0d1ac02f3eea4dd84098fac1509"
+              },
+              {
+                "path": "features/date-guide/exclusions.json",
+                "bytes": 5621,
+                "sha": "77858104730225a47faca674d4f7fb197de63682",
+                "sha256": "76dc17a5164fbfd49ef426dce2e82b8514af78a1d7a5ae0939b87f3ad4643fe5"
+              },
+              {
+                "path": "ops/festival-candidate-audit-20261222.json",
+                "bytes": 32809,
+                "sha": "d422663bcf5d21449d63c5b1ae195d57601a0008",
+                "sha256": "69b11e688d704927be2aeb4ab92daee19c8f297bb549f6fc43a207eb4e7462e2"
+              }
+            ]
+          }
+          OJ_DEC22_EXPECTED_END
+          node "$RUNNER_TEMP/apply-dec22.mjs" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/dec22-delta.json" "$RUNNER_TEMP/dec22-expected.json"
+          git add -- 'games/festival-schedule/events.json' 'games/festival-schedule/registrations.js' 'games/festival-schedule/index.html' 'features/doori/catalog-photos.json' 'features/date-guide/exclusions.json' 'ops/festival-candidate-audit-20261222.json'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: apply verified December 22 festival candidates"
+          git push origin HEAD:codex/festival-20261222-transfer
