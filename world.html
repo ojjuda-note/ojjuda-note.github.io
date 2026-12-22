@@ -135,11 +135,6 @@
   art.fetchPriority = 'high';
   art.href = '/features/home/party-night.webp?v=1';
   document.head.append(art);
-  // The four visible game covers share a single sprite.
-  const covers = art.cloneNode();
-  covers.fetchPriority = 'low';
-  covers.href = '/features/home/party-games.webp?v=1';
-  document.head.append(covers);
 })();
 </script>
 <script src="/shared/diagnostics/diagnostics.js?v=20261201-park-cleanup1" defer></script>
@@ -537,7 +532,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/app/world/world-green.css?v=20261119-auto-theme1">
 <link rel="stylesheet" href="/features/account/settings-list.css?v=20261210-park-location-menu2">
 <link rel="stylesheet" href="/shared/brand/service-banners.css?v=20261218-tester-banner2">
-<script src="/shared/brand/service-banners.js?v=20261218-tester-banner2" defer></script>
+<script src="/shared/brand/service-banners.js?v=20261222-directory1" defer></script>
 <link rel="stylesheet" href="/shared/brand/service-notice.css?v=20261126-group-menu1">
 <script src="/shared/brand/service-notice.js?v=20261126-group-menu1" defer></script>
 <script src="/shared/location/location.js?v=20261214-reconnect1" defer></script>
@@ -580,11 +575,11 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
-<link rel="stylesheet" href="/features/home/party-home.css?v=20261220-party1">
+<link rel="stylesheet" href="/features/home/party-home.css?v=20261222-directory1">
 <script src="/features/home/party-rooms.js?v=20261220-party1" defer></script>
 <link rel="stylesheet" href="/features/home/party-spaces.css?v=20261221-search1">
 <script src="/features/home/party-spaces.js?v=20261222-interact1" defer></script>
-<script src="/features/home/party-home.js?v=20261220-table11" defer></script>
+<script src="/features/home/party-home.js?v=20261222-directory1" defer></script>
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
@@ -605,6 +600,8 @@ body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #oj
 </style>
 <style>#bd-root .bd-svg{touch-action:none!important}#bd-root [data-act="bd-sq"]{touch-action:none;stroke-width:3px}</style>
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261222-directory1">
+<script defer src="/shared/brand/app-directory.js?v=20261222-directory1"></script>
 </head>
 <body class="world-redesign">
 <div id="app"><main class="world-boot-screen" role="status" aria-live="polite" aria-busy="true"><div class="world-boot-card"><span class="world-boot-mark" aria-hidden="true">✦</span><strong>오쭈다 아지트</strong><p>잠시만요, 아지트를 준비하고 있어요.</p><span class="world-boot-spinner" aria-hidden="true"></span><a class="world-boot-retry" href="">오래 걸리면 다시 불러오기</a></div></main></div>
@@ -802,11 +799,11 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
 var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length);
 var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 아지트의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜 주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.83.6-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.83.7-beta";
 const sectionReleases={
   hub:{name:'아지트',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.15.3',manifest:'/features/arcade/version.json'},
-  park:{name:'공원',version:'1.21.14',manifest:'/park/version.json'}
+  park:{name:'공원',version:'1.21.15',manifest:'/park/version.json'}
 };
 function releaseSection(){
  const tab=worldMainTab();
@@ -3078,7 +3075,7 @@ function Yg(){
    :!D.online&&!D.parkGuest?group('기기 기록',detail('local','기기 기록 관리','<div class="set"><p class="note">체험 기록은 이 기기에 저장돼요.</p><button type="button" class="btn danger" data-act="reset">처음 상태로 되돌리기</button></div>')):'';
  const download=member && worldAdminDownload?.user === D.user && worldAdminDownload.allowed
    ? `<div class="ojjuda-settings-group"><div class="ojjuda-settings-list">${link('오쭈다 관리자 앱 다운로드','/admin/app/')}</div></div>` : '';
- return `<section class="my-hub world-menu-grid world-settings-page" aria-label="설정"><header class="world-settings-header"><h2 class="h2">아지트 설정</h2><button type="button" class="world-settings-close" data-act="navigation-back" aria-label="설정 닫기"><span aria-hidden="true">×</span></button></header><div class="ojjuda-settings">${group('내 계정',account)}${group('이용 설정',gps+detail('notifications','알림',notifications)+row('ZU 충전','',' data-ju-charge-open aria-haspopup="dialog" aria-controls="ju-charge-dialog"'))}${group('이용 안내',row('문의·의견','support-open')+link('이용약관','terms.html?from=my')+link('개인정보처리방침','privacy.html?from=my')+detail('help','도움말 · 버전 정보',help))}${access}${download}<ojjuda-service-banners current="agit"></ojjuda-service-banners></div></section>`;
+ return `<section class="my-hub world-menu-grid world-settings-page" aria-label="설정"><header class="world-settings-header"><h2 class="h2">아지트 설정</h2><button type="button" class="world-settings-close" data-act="navigation-back" aria-label="설정 닫기"><span aria-hidden="true">×</span></button></header><div class="ojjuda-settings">${group('내 계정',account)}<ojjuda-directory current="agit"></ojjuda-directory>${group('이용 설정',gps+detail('notifications','알림',notifications)+row('ZU 충전','',' data-ju-charge-open aria-haspopup="dialog" aria-controls="ju-charge-dialog"'))}${group('이용 안내',row('문의·의견','support-open')+link('이용약관','terms.html?from=my')+link('개인정보처리방침','privacy.html?from=my')+detail('help','도움말 · 버전 정보',help))}${access}${download}<ojjuda-service-banners current="agit"></ojjuda-service-banners></div></section>`;
 }var Hf='<span class="nl-logo" aria-hidden="true"><svg class="ojjuda-theme-logo" viewBox="-16 -16 544 544" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg></span>';function Wf(t){return `<a class="note-link${t==="my"?" my":""}" href="/park/" aria-label="공원 열기">${Hf}<span>공원</span><span class="nl-arrow" aria-hidden="true">→</span></a>`}function worldNoticeMarkup(){
  return !D.online?"":window.OjjudaServiceNotice?.markup(wt.notice)||"";
 }
