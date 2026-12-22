@@ -218,12 +218,16 @@
     time{align-self:flex-start;font-size:clamp(38px,10vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1.22;font-variant-numeric:tabular-nums}
     span{font-size:14px;font-weight:600;line-height:1.6}
     small{font-size:13px;line-height:1.6}
-    button{position:absolute;bottom:12px;right:12px;border:1px solid #ffffff55;border-radius:22px;
+    a{display:flex;align-items:center;text-decoration:none;position:absolute;bottom:12px;right:12px;border:1px solid #ffffff55;border-radius:22px;
       padding:0 15px;min-height:44px;background:#09182dbd;color:white;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-    :host(:not([directory])) button{display:none}
-    @media(max-width:360px){section{padding:15px}button{padding:0 11px}}
-    </style><section aria-label="시계와 날씨"><canvas aria-hidden="true"></canvas><span></span><time></time><small></small><button type="button">파티룸 ›</button></section>`;
-    root.querySelector('button').onclick=()=>window.dispatchEvent(new Event('agit:party-lobby'));
+    :host(:not([directory])) a{display:none}
+    @media(max-width:360px){section{padding:15px}a{padding:0 11px}}
+    </style><section aria-label="시계와 날씨"><canvas aria-hidden="true"></canvas><span></span><time></time><small></small><a href="/agit2/" aria-label="파티룸 · 옥상 입장">파티룸 ›</a></section>`;
+    // Android installs its roof handler after page load. Resolve on the actual tap.
+    const roof=root.querySelector('a');
+    const destination=()=>window.__agitMobile19===true?'ojjuda://agit-roof/open':'/agit2/';
+    roof.href=destination();
+    roof.addEventListener('click',()=>{roof.href=destination();});
    }
    this.tick=()=>{
     clearTimeout(this.timer);
