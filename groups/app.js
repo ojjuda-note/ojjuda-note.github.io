@@ -1497,7 +1497,13 @@ return {
   if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
   onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
  },
- async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
+ async openDirectory(){
+   await ready;
+   if(!user||!visible()||lifetime.signal.aborted)return;
+   if(!roomId&&!onlyMine&&!directoryQuery&&!directoryDraft)return;
+   onlyMine=false;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route(null,true);
+  },
+  async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
  invite(){
   const room=currentRoom();
   if(!room||!user||room.deleting||room.age_eligible===false||room.password_confirmation_required)return false;

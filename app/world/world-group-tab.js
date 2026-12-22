@@ -46,7 +46,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261222-evening3')
+        import('/groups/app.js?v=20261222-hubgroup1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -117,6 +117,11 @@
       const element=host;
       await loading;
       if(element===host&&active()&&owner===actor)await board?.draftInvite(actor,number,valid,preferred,outing);
+    },
+    async openDirectory() {
+      const element=host;
+      await loading;
+      if(element===host&&active())await board?.openDirectory?.();
     },
     async openRoom(id) {
       const element = host;

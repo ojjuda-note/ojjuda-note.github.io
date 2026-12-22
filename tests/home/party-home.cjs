@@ -21,9 +21,10 @@ const screen = async (browser,guest=false,params='')=>{
         window.calls=[];window.saves=0;window.matchRooms=[{kind:'yut',title:'같이 한 판',host_name:'테스트',room_no:3210,players:1,capacity:4,native:true,status:'waiting'}];
         S={rpc:async(name,args)=>{
           calls.push([name,args?.p_action]);
+          if(name==='group_home_sorted')return {data:{rooms:[{id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true},{id:'private',name:'다른 그룹',is_member:false}]}};
           if(name==='agit_stack_week')return {data:{week:'2026-12-14',players:2,best:4,top:9,place:2}};
           return {data:{ok:true,rooms:name==='arcade_room_service'?matchRooms:[]}};
-        },from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),update:()=>({eq:async()=>{saves++;return {error:null}}})})};
+        },from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),update:()=>({eq:async()=>{saves++;return {error:null}}}),insert:async()=>({error:null})})};
         $.coins=127;
         D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
         if(D.user)X1(D.user.id,$);
@@ -50,7 +51,7 @@ const screen = async (browser,guest=false,params='')=>{
     t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
     return page;
   }
-  test('Main actions fit above navigation and retain 5 destinations',async t=>{
+  test('Main actions fit above navigation and retain 4 destinations',async t=>{
     const page=await open(t);
     for(const [width,height] of [[320,568],[360,740],[375,700],[390,844],[412,815],[430,932],[520,740],[768,1024],[900,740],[1280,720],[1280,800],[1440,900]]) {
       await page.setViewportSize({width,height});
@@ -60,13 +61,29 @@ const screen = async (browser,guest=false,params='')=>{
         const rect=el=>el.getBoundingClientRect();
         return {
           scroll:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight,
-          bottom:rect(document.querySelector('.party-tools')).bottom,
+          bottom:rect(document.querySelector('.party-games')).bottom,
           limit:innerWidth<900?rect(nav).top:innerHeight, count:nav.querySelectorAll('[data-tab]').length,
           controls:[...document.querySelectorAll('.party-start button,.party-game,.party-tools>*')].every(el=>rect(el).height>=44&&el.scrollWidth<=el.clientWidth+1)
         };
       });
-      assert.ok(layout.controls && layout.count===5 && layout.scroll===width && layout.bottom<=layout.limit && layout.height<=height+1,`${width} x ${height} ${JSON.stringify(layout)}`);
+      assert.ok(layout.controls && layout.count===4 && layout.scroll===width && layout.bottom<=layout.limit && layout.height<=height+1,`${width} x ${height} ${JSON.stringify(layout)}`);
     }
+  });
+  test('Merged home shows only a verified joined group and the shortcut opens that group',async t=>{
+    const page=await open(t);
+    const group=page.locator('[data-party-group-preview]');
+    await group.getByText('우리 그룹').waitFor();
+    assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
+    assert.equal(await page.locator('.party-community').getByText('다른 그룹').count(),0);
+    await page.evaluate(()=>{inspectParty.draw();inspectParty.hub();});
+    assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
+    assert.equal(await page.evaluate(()=>calls.filter(([name])=>name==='group_home_sorted').length),1);
+    await page.evaluate(()=>{window.OjjudaGroupTab={sync(){},roomHash(){return '';},openRoom(id){window.openedGroup=id;}};});
+    await group.click();
+    assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000001');
+    assert.equal(await page.locator('.bottomnav [data-tab=hub][aria-current]').count(),1);
+    await page.locator('.bottomnav [data-tab=hub]').click();
+    await page.locator('[data-act=party-group-find]').waitFor();
   });
   test('Member is stamped once, recent selections prefill the game and never auto-submit',async t=>{
     const page=await open(t);
@@ -87,6 +104,7 @@ const screen = async (browser,guest=false,params='')=>{
   });
   test('Opening and closing auxiliary panels returns to the lobby, including browser Back',async t=>{
     const page=await open(t);
+    await page.locator('[data-party-panel=party-more]').click();
     await page.locator('[data-party-panel=party-today]').click();
     await page.locator('#agit-missions[open]').waitFor();
     assert.equal(await page.locator('#agit-missions .agit-quest-card').count(),5);
@@ -113,6 +131,8 @@ const screen = async (browser,guest=false,params='')=>{
     const page=await open(t,true,'&play_store=1');
     assert.equal(await page.locator('.party-game').count(),4);
     assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
+    assert.equal(await page.locator('[data-act=party-group-find]').count(),1);
+    assert.equal(await page.evaluate(()=>calls.some(([name])=>name==='group_home_sorted')),false);
     assert.match(await page.locator('.party-primary').getAttribute('href'),/auth=login/);
     await page.locator('[data-party-browse]').click();
     await page.locator('.party-room-login').waitFor();

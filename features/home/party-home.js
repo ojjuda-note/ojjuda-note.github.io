@@ -32,7 +32,7 @@
     `<a href="${href}">${icon(glyph)}${label}${fee?`<small>${fee}</small>`:''}${icon('next')}</a>`).join('');
   const ranking = '/features/arcade/monthly-ranking.html?v=20261220-table11';
   const artwork = new Set([...defaults,'archery','breakout','mines','mole','sacheonseong','saetbyeol','solitaire','screw','spot','runner','tour','ttang']);
-  let member, challengeOpened = false;
+  let member, groupPreview, challengeOpened = false;
   function remember(owner,id) {
     if (owner && artwork.has(id)) {
       try { localStorage.setItem(lastKey(owner),id); } catch {}
@@ -69,9 +69,10 @@
     const create = guest
       ? `<a class="party-primary" data-party-login="create" aria-label="로그인하고 방 만들기" href="${login}">${make}</a>`
       : button(`class="party-primary" data-arcade-action="create" data-kind="${online.has(last)?last:'yut'}" aria-haspopup="dialog"`,make);
-    const quick = guest ? `<a href="${ranking}">${icon('cup')}게임 순위</a><a id="agit-entry-login" href="${login}">${icon('door')}로그인</a>` :
-      button('data-act="party-group"',icon('users')+'내 그룹')+
-      button(panel('party-today'),`${icon('tasks')}미션 <b>${done}/${total}</b>`);
+    const quick = guest
+      ? button('data-act="party-group-find"',icon('users')+'그룹 둘러보기') + `<a id="agit-entry-login" href="${login}">${icon('door')}로그인</a>`
+      : button('data-act="party-group" data-party-group-preview',icon('users')+'<span class="party-group-label">내 그룹<small hidden></small></span>')+
+        button('data-act="party-group-find"',icon('plus')+'그룹 찾기');
     return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
       <header class="party-hero">
         <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async" fetchpriority="high">
@@ -79,19 +80,20 @@
         <div class="party-cta" data-party-return hidden></div>
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </header>
+      <nav class="party-tools party-community" aria-label="그룹 및 더보기">${quick}${button(panel('party-more'),icon('more')+'더보기')}</nav>
       <section aria-labelledby="party-games-heading">
         <div class="party-bar"><h2 id="party-games-heading">${icon('play')}바로 한 판</h2>
           ${button('data-act="tab" data-tab="arcade" aria-label="오락실 전체 게임 보기"','전체 게임'+icon('next'))}</div>
         <div class="party-games">${picks.map(id=>gameTile(id,games,id===last)).join('')}</div>
       </section>
-      <nav class="party-tools" aria-label="바로가기">${quick}${button(panel('party-more'),icon('more')+'더보기')}</nav>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
       ${guest?'':dialog('party-today','오늘의 활동',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
       ${dialog('party-more','더보기',`<div class="party-links">
         ${guest?`<a id="agit-entry-signup" href="/?auth=signup&amp;next=world&amp;from=agit">${icon('users')}회원가입${icon('next')}</a>`:
-        links([['cup','게임 순위',ranking]])}
+        button(panel('party-today'),`${icon('tasks')}오늘의 미션 <small>${done}/${total}</small>${icon('next')}`)}
+        ${links([['cup','게임 순위',ranking]])}
         ${weekly?button('data-party-week',icon('play')+'주간 대회 · 탑 쌓기'+icon('next')):''}
-        ${links([['pin','나들이','/doori/'],['moon','별보기','/star/'],['pulse','바이오리듬','/features/biorhythm/','5 ZU · 24시간'],['star','오늘의 운세','/features/fortune/','10 ZU · 24시간'],['chat','공원','/park/'],['users','파장','/pajang/'],['pulse','수명시계','/lifetime/'],['star','포커스(Android)','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','테스터 전용'],['users','포커스 테스터 신청','/tester/?from=focus']])}
+        ${links([['moon','별보기','/star/'],['pulse','바이오리듬','/features/biorhythm/','5 ZU · 24시간'],['star','오늘의 운세','/features/fortune/','10 ZU · 24시간'],['chat','공원','/park/'],['users','파장','/pajang/'],['pulse','수명시계','/lifetime/'],['star','포커스(Android)','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','테스터 전용'],['users','포커스 테스터 신청','/tester/?from=focus']])}
         ${button('data-act="feedback-open"',icon('chat')+'의견 보내기'+icon('next'))}</div>`)}
     </div>`;
   }
@@ -106,9 +108,34 @@
     if (!sheet.open) sheet.showModal();
     if (fold==='#agit-competition') sheet.querySelector(fold)?.scrollIntoView({block:'nearest'});
   }
-  function sync(owner) {
+  function paintGroupPreview(home,room) {
+    const button=home?.querySelector('[data-party-group-preview]');
+    const subtitle=button?.querySelector('small');
+    if (!button || !subtitle || !room) return;
+    button.dataset.v=room.id;
+    subtitle.textContent=room.name;
+    subtitle.hidden=false;
+    button.setAttribute('aria-label','내 그룹: '+room.name);
+  }
+  function syncGroupPreview(home,owner,loadGroups) {
+    if (!home || !owner || typeof loadGroups!=='function') {groupPreview=null;return;}
+    if (groupPreview?.owner===owner && groupPreview.until>Date.now()) {
+      paintGroupPreview(home,groupPreview.room);return;
+    }
+    const request=groupPreview={owner,until:Date.now()+60000};
+    Promise.resolve().then(loadGroups).then(({data,error})=>{
+      if(error||groupPreview!==request||member!==owner)return;
+      const rooms=Array.isArray(data?.rooms)?data.rooms.filter(r=>r.is_member===true&&typeof r.id==='string'&&typeof r.name==='string'):[];
+      let last;
+      try {last=localStorage.getItem('ojjuda:agit:last-group:'+owner);} catch {}
+      request.room=rooms.find(r=>r.id===last)||rooms[0];
+      paintGroupPreview(document.querySelector('[data-party-home]'),request.room);
+    }).catch(()=>{});
+  }
+  function sync(owner,loadGroups) {
     member = owner;
     const home = document.querySelector('[data-party-home]');
+    syncGroupPreview(home,owner,loadGroups);
     if (!home || !owner || document.querySelector('#modal-root .modal')) return;
     if (home.querySelector('dialog[open]')) {
       try { sessionStorage.removeItem(requestKey); } catch {}
@@ -142,7 +169,7 @@
       if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) node.close();
     }
     if (node.matches('[data-party-close], [data-party-week], [data-act]:not([data-act="agit-stamp"]), a[href]')) sheet?.close();
-    if (node.dataset.partyPanel) show(node.dataset.partyPanel,'#agit-missions');
+    if (node.dataset.partyPanel) {sheet?.close();show(node.dataset.partyPanel,'#agit-missions');}
     if (node.hasAttribute('data-party-week')) show('party-today','#agit-competition');
   }, true);
   window.OjjudaPartyHome = {markup, sync, remember, playable};
