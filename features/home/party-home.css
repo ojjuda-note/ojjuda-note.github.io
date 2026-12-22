@@ -74,7 +74,7 @@ body:has(.party-sheet[open]) {overflow:hidden}
 .party-bar h2 svg {width:28px;height:28px;color:var(--sun)}
 .party-home .party-bar button {gap:4px;font-size:15px;color:var(--dim)}
 .party-bar button svg,.party-links svg:last-child {width:17px;height:17px}
-.party-games {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.55vw,20px)}
+.party-games {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.55vw,20px)}
 .party-home .party-games .party-game {
   position:relative;flex-direction:column;gap:10px;justify-content:flex-start;
   font-size:18px;font-weight:760;border-radius:16px;
@@ -174,9 +174,19 @@ body:has([data-party-home]) #modal-root :is(.inp,.btn:not(.pri)) {background:var
   .party-sheet {padding:14px 16px 22px}
 }
 @media(max-width:520px) and (min-height:700px) and (max-aspect-ratio:11/20) {
-  .party-games {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+  .party-games {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
   .party-home .party-games .party-game {font-size:15px;gap:6px}
   .party-game .party-cover {max-height:12.2svh}
+}
+@media(max-width:520px) and (max-height:699px) {
+  body:has([data-party-home]) .shell .main {padding-block:8px calc(var(--app-nav-height,76px) + 4px)}
+  .party-home {gap:8px}
+  .party-home .party-cta {padding:8px}
+  .party-bar {margin-bottom:0}
+  .party-games {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .party-home .party-games .party-game {font-size:12px;gap:3px}
+  .party-home .party-game .party-cover {max-height:12svh;border-radius:10px}
+  .party-home .party-tools {padding:0}
 }
 @media(max-width:370px) {
   .party-home .party-tools :is(button,a) {font-size:13px;gap:4px}
@@ -231,7 +241,7 @@ body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab][aria
 }
 @media(max-width:520px) and (min-height:700px) and (max-height:808px) {
   body:has([data-party-home]) .shell .main {padding-block:10px calc(var(--app-nav-height,76px) + 5px)}
-  .party-home {gap:12px}
+  .party-home {gap:8px}
   .party-games {row-gap:8px}
   .party-home .party-cta {padding:9px}
   .party-bar {margin-bottom:0}

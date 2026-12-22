@@ -37,7 +37,7 @@ const read = path => fs.readFileSync(path, 'utf8');
     });
     await page.waitForSelector('ojjuda-directory img[src]');
     assert.equal(await page.locator('ojjuda-directory').count(),5);
-    assert.equal(await page.locator('.party-games .party-game').count(),6);
+    assert.equal(await page.locator('.party-games .party-game').count(),4);
     assert.equal(await page.locator('.settingsAppLinks').isVisible(),false);
     for(const width of [320,360,390,430,768]){
       await page.setViewportSize({width,height:820});
@@ -52,6 +52,6 @@ const read = path => fs.readFileSync(path, 'utf8');
       assert.ok(await page.locator('.party-games').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     }
     assert.deepEqual(errors,[]);
-    console.log('Five web settings, six game slots, store filter and five widths passed.');
+    console.log('Five web settings, four quick-game slots, store filter and five widths passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
