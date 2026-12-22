@@ -748,16 +748,25 @@
       "ok": true,
       "errors": [],
       "counts": {
-        "places": 1038,
+        "places": 1073,
         "drives": 35,
-        "walks": 374,
+        "walks": 379,
         "restaurants": 3119,
         "events": 1119
       },
       "excludedCount": 14,
-      "visibleCount": 1432,
+      "visibleCount": 1472,
       "routeReadyCount": 34,
       "wroteExclusions": true
     }
+  },
+  "integration": {
+    "baseCommit": "20c02cd98626eb72874c136b264fde8503a7de09",
+    "reason": "동시에 병합된 데이트 자료를 보존하고 최신 전체 입력으로 필수 교차 목록 제외 명세를 다시 생성.",
+    "changedInputs": [
+      "features/date-guide/exclusions.json",
+      "features/date-guide/places.json",
+      "features/doori/walks.json"
+    ]
   }
 }
