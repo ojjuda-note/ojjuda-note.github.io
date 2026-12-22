@@ -1497,11 +1497,12 @@ return {
   if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
   onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
  },
- async openDirectory(){
+ async openDirectory(query=''){
    await ready;
    if(!user||!visible()||lifetime.signal.aborted)return;
-   if(!roomId&&!onlyMine&&!directoryQuery&&!directoryDraft)return;
-   onlyMine=false;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route(null,true);
+   query=String(query??'').trim().slice(0,120);
+   if(!roomId&&!onlyMine&&directoryQuery===query&&directoryDraft===query)return;
+   onlyMine=false;directoryQuery=directoryDraft=query;directory=[];directoryHasMore=false;route(null,true);
   },
   async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
  invite(){

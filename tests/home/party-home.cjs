@@ -21,7 +21,16 @@ const screen = async (browser,guest=false,params='')=>{
         window.calls=[];window.saves=0;window.matchRooms=[{kind:'yut',title:'같이 한 판',host_name:'테스트',room_no:3210,players:1,capacity:4,native:true,status:'waiting'}];
         S={rpc:async(name,args)=>{
           calls.push([name,args?.p_action]);
-          if(name==='group_home_sorted')return {data:{rooms:[{id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true},{id:'private',name:'다른 그룹',is_member:false}]}};
+          if(name==='group_home_sorted')return {data:{rooms:[
+            {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true,member_count:5},
+            {id:'10000000-0000-4000-8000-000000000002',name:'산책 모임',is_member:true},
+            {id:'10000000-0000-4000-8000-000000000003',name:'비공개 그룹',is_member:false}],
+            directory:[
+            {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true},
+            {id:'10000000-0000-4000-8000-000000000004',name:'공개 모임',is_member:false,member_count:8},
+            {id:'10000000-0000-4000-8000-000000000005',name:'연령 제한',is_member:false,age_eligible:false},
+            {id:'10000000-0000-4000-8000-000000000006',name:'삭제 중',is_member:false,deleting:true},
+            {id:'10000000-0000-4000-8000-000000000007',name:'긴 모임 이름도 화면을 벗어나지 않아요',is_member:false,password_required:true}]}};
           if(name==='agit_stack_week')return {data:{week:'2026-12-14',players:2,best:4,top:9,place:2}};
           return {data:{ok:true,rooms:name==='arcade_room_service'?matchRooms:[]}};
         },from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),update:()=>({eq:async()=>{saves++;return {error:null}}}),insert:async()=>({error:null})})};
@@ -61,9 +70,9 @@ const screen = async (browser,guest=false,params='')=>{
         const rect=el=>el.getBoundingClientRect();
         return {
           scroll:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight,
-          bottom:rect(document.querySelector('.party-games')).bottom,
+          bottom:rect(document.querySelector('.party-meetings')).bottom,
           limit:innerWidth<900?rect(nav).top:innerHeight, count:nav.querySelectorAll('[data-tab]').length,
-          controls:[...document.querySelectorAll('.party-start button,.party-game,.party-tools>*')].every(el=>rect(el).height>=44&&el.scrollWidth<=el.clientWidth+1)
+          controls:[...document.querySelectorAll('.party-start button,.party-meeting,.party-tools>*')].every(el=>rect(el).height>=44&&el.scrollWidth<=el.clientWidth+1)
         };
       });
       assert.ok(layout.controls && layout.count===4 && layout.scroll===width && layout.bottom<=layout.limit && layout.height<=height+1,`${width} x ${height} ${JSON.stringify(layout)}`);
@@ -72,30 +81,59 @@ const screen = async (browser,guest=false,params='')=>{
   test('Merged home shows only a verified joined group and the shortcut opens that group',async t=>{
     const page=await open(t);
     const group=page.locator('[data-party-group-preview]');
+    const meetings=page.locator('.party-meeting');
+    await meetings.first().waitFor();
+    assert.equal(await meetings.count(),4);
+    assert.deepEqual(await meetings.locator('strong').allTextContents(),['우리 그룹','산책 모임','공개 모임','긴 모임 이름도 화면을 벗어나지 않아요']);
+    assert.equal(await page.locator('.party-games,.party-game').count(),0);
+    assert.match(await meetings.nth(2).innerText(),/가입 가능 · 8명/);
+    assert.equal(await page.getByText('비공개 그룹').count(),0);
+    assert.equal(await page.getByText('연령 제한').count(),0);
     await group.getByText('우리 그룹').waitFor();
     assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.locator('.party-community').getByText('다른 그룹').count(),0);
     await page.evaluate(()=>{inspectParty.draw();inspectParty.hub();});
     assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.evaluate(()=>calls.filter(([name])=>name==='group_home_sorted').length),1);
-    await page.evaluate(()=>{window.OjjudaGroupTab={sync(){},roomHash(){return '';},openRoom(id){window.openedGroup=id;}};});
+    await page.evaluate(()=>{window.OjjudaGroupTab={sync(){},roomHash(){return '';},openRoom(id){window.openedGroup=id;},openDirectory(query){window.openedDirectory=query;}};});
     await group.click();
     assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.locator('.bottomnav [data-tab=hub][aria-current]').count(),1);
     await page.locator('.bottomnav [data-tab=hub]').click();
-    await page.locator('[data-act=party-group-find]').waitFor();
+    await page.locator('.party-meeting').first().waitFor();
+    await meetings.nth(1).click();
+    assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000002');
+    await page.locator('.bottomnav [data-tab=hub]').click();
+    await meetings.nth(2).click();
+    assert.equal(await page.evaluate(()=>window.openedDirectory),'공개 모임');
+  });
+  test('Account changes discard old meeting names and ignore delayed responses',async t=>{
+    const page=await open(t);
+    await page.locator('.party-meeting').first().waitFor();
+    await page.evaluate(()=>{
+      OjjudaPartyHome.sync('another-account',()=>new Promise(resolve=>{window.releaseGroups=resolve;}));
+    });
+    assert.equal(await page.locator('.party-meeting').count(),0);
+    assert.equal(await page.locator('[data-party-group-preview]').getAttribute('data-v'),null);
+    await page.evaluate(()=>{
+      OjjudaPartyHome.sync(null);
+      releaseGroups({data:{rooms:[{id:'10000000-0000-4000-8000-000000000009',name:' 늦은 결과',is_member:true}],directory:[]}});
+    });
+    assert.equal(await page.locator('.party-meeting').count(),0);
+    assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
   });
   test('Member is stamped once, recent selections prefill the game and never auto-submit',async t=>{
     const page=await open(t);
     await page.evaluate(()=>{
       inspectParty.draw();inspectParty.hub();
       window.OjjudaTankGame={open:()=>window.openedTank=true};
-      document.querySelector('.party-games [data-v=tank]').click();
+      inspectParty.tab('arcade');
+      document.querySelector('.space-arcade [data-v=tank]').click();
       if(!window.openedTank) throw Error('Tank did not start');
-      inspectParty.hub();
+      inspectParty.tab('hub');inspectParty.hub();
     });
     assert.deepEqual(await page.evaluate(()=>[inspectParty.today().length,saves]),[1,1]);
-    assert.equal(await page.locator('.party-game').first().getAttribute('data-v'),'tank');
+    assert.equal(await page.locator('.party-game').count(),0);
     await page.locator('.party-primary').click();
     assert.equal(await page.locator('#arcade-room-form select[name=kind]').inputValue(),'tank');
     assert.equal(await page.locator('#arcade-room-form select[name=kind]').evaluate(el=>el===document.activeElement),true);
@@ -129,9 +167,10 @@ const screen = async (browser,guest=false,params='')=>{
   });
   test('Guest quick play, no visit write, no stale private actions, membership only on demand',async t=>{
     const page=await open(t,true,'&play_store=1');
-    assert.equal(await page.locator('.party-game').count(),4);
+    assert.equal(await page.locator('.party-game,.party-meeting').count(),0);
+    assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
     assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
-    assert.equal(await page.locator('[data-act=party-group-find]').count(),1);
+    assert.equal(await page.locator('.party-community [data-act=party-group-find]').count(),1);
     assert.equal(await page.evaluate(()=>calls.some(([name])=>name==='group_home_sorted')),false);
     assert.match(await page.locator('.party-primary').getAttribute('href'),/auth=login/);
     await page.locator('[data-party-browse]').click();
