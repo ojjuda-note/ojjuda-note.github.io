@@ -1,6 +1,6 @@
 // Scope is /sleep/ only. Large CDN responses use a separate on-demand cache.
-const version='sleep-shell-15'
-const shell=['./','index.html','standalone.mjs?v=15','app.mjs?v=15',...[
+const version='sleep-shell-16'
+const shell=['./','index.html','standalone.mjs?v=16','app.mjs?v=16',...[
   'media.mjs','probe.js','core.mjs','sleep.css','catalog.json',
   'manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'
 ].map(path=>path+'?v=14')]

@@ -150,17 +150,36 @@
     });
     return interleave(categories);
   }
-  function filterPlaces(places, filters = {}, saved = new Set()) {
+  const searchIndex = new WeakMap();
+  function matches(place,terms) {
+    if (!terms.length) return true;
+    const raw = [place.name,CATEGORIES[place.category],place.region,place.city,place.address,place.summary,...place.tags].join(' ');
+    let entry = searchIndex.get(place);
+    if (entry?.raw !== raw) {
+      entry = {raw, normalized:key(raw)};
+      searchIndex.set(place,entry);
+    }
+    return terms.every(term => entry.normalized.includes(term));
+  }
+  function filterPlaces(places, filters = {}, saved = new Set(), counts = null) {
     const terms = text(filters.query,200).split(/\s+/).map(key).filter(Boolean);
     let result = places.filter(place =>
-      (!filters.category || filters.category === 'all' || filters.category === place.category) &&
       (!filters.region || filters.region === 'all' || filters.region === place.region) &&
       (filters.environment !== 'indoor' || place.indoor === true) &&
       (filters.environment !== 'outdoor' || place.indoor === false) &&
       (!filters.savedOnly || saved.has(place.id)) &&
-      (!filters.photosOnly || place.photos?.length > 0) &&
-      terms.every(term => key([place.name,CATEGORIES[place.category],place.region,place.city,place.address,place.summary,...place.tags].join(' ')).includes(term))
+      matches(place,terms)
     );
+    if (counts) {
+      counts.all = result.length;
+      for (const id of Object.keys(CATEGORIES)) counts[id] = 0;
+      for (const place of result) counts[place.category]++;
+    }
+    if ((filters.category && filters.category !== 'all') || filters.photosOnly) {
+      result = result.filter(place =>
+        (!filters.category || filters.category === 'all' || filters.category === place.category) &&
+        (!filters.photosOnly || place.photos?.length > 0));
+    }
     if (filters.sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name,'ko'));
     else if (filters.sort === 'recent') result.sort((a,b) => b.sourceCheckedAt.localeCompare(a.sourceCheckedAt) || a.name.localeCompare(b.name,'ko'));
     else if (filters.sort === 'distance' && positionPoint(filters.position)) {

@@ -310,6 +310,7 @@
   function link(label, href, className = '') {
     const node = el('a', className, label); node.href = safeHttps(href); node.target = '_blank'; node.rel = 'noopener noreferrer'; return node;
   }
+  const compareNames = new Intl.Collator('ko').compare;
   function filteredRestaurants() {
     const words = searchKey(state.query).trim().split(/\s+/).filter(Boolean);
     const items = state.restaurants.filter(item => {
@@ -317,10 +318,9 @@
       if (state.category && item.category !== state.category) return false;
       if (state.region && item.region !== state.region) return false;
       if (state.savedOnly && !state.saved.has(item.id)) return false;
-      const providers = new Set(item.guides.map(g => g.provider));
       if (state.guide === 'recommended' && !item.recommendationId) return false;
       if (state.guide === 'broadcast' && !item.broadcasts.length) return false;
-      if (state.guide && !['recommended', 'broadcast'].includes(state.guide) && !providers.has(state.guide)) return false;
+      if (state.guide && !['recommended', 'broadcast'].includes(state.guide) && !item.guides.some(g => g.provider === state.guide)) return false;
       return words.every(word => item.searchText.includes(word));
     });
     const popularityReady = state.sort === 'popular' && memberRatings && items.every(item => ratingCache.has(item.id));
@@ -334,7 +334,7 @@
         if (average) return average;
         if (left.count !== right.count) return right.count - left.count;
       }
-      return a.name.localeCompare(b.name, 'ko') || a.id.localeCompare(b.id);
+      return compareNames(a.name,b.name) || a.id.localeCompare(b.id);
     });
   }
   function syncSortControls() {

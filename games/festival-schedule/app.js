@@ -236,8 +236,8 @@ function distanceKm(event, position = state.position) {
   return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(arc)));
 }
 function formatDistance(km) { return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km).toLocaleString('ko-KR')}km`; }
-function getVisibleEvents() {
-  let result = filterEvents(events, { ...state, saved }, today);
+function getVisibleEvents(calendarBase) {
+  let result = calendarBase && !state.selectedDate ? calendarBase.slice() : filterEvents(events, { ...state, saved }, today);
   if (nearbyListOnly) result = result.filter(window.OjjudaOutingPins.hasPoint);
   if (state.view === 'calendar') {
     const month = monthRange(state.month);
@@ -263,7 +263,8 @@ function render() {
     return;
   }
   today = todayKST();
-  filteredEvents = getVisibleEvents();
+  const calendarBase = state.view === 'calendar' ? getBaseEvents() : null;
+  filteredEvents = getVisibleEvents(calendarBase);
   const first = filteredEvents[0];
   const km = first ? distanceKm(first) : Infinity;
   window.OjjudaOutingPosition?.nearest?.(nearbyListOnly && !!state.position,first?.title,Number.isFinite(km) ? '약 ' + formatDistance(km) : '',state.position?.accuracy);
@@ -285,7 +286,7 @@ function render() {
   $('data-status').hidden = !dataLoadError;
   $('data-status').textContent = dataLoadError ? '최신 자료 연결 실패 · 이전에 불러온 자료를 표시 중' : '';
   renderList();
-  if (state.view === 'calendar') renderCalendar();
+  if (state.view === 'calendar') renderCalendar(calendarBase);
   if (state.view === 'map') renderMapMarkers();
 }
 function renderLocationNote() {
@@ -376,22 +377,31 @@ function renderList() {
   const description = state.scale !== 'all' ? '해당 규모의 공식 방문객 자료가 아직 없어요. 규모 미확인 또는 다른 구간도 확인해 보세요.' : reversed ? '종료일이 시작일보다 앞서 있어요.' : state.savedOnly ? '행사의 책갈피를 눌러 저장하거나, 선택한 검색 조건을 바꿔보세요.' : state.period === 'undecided' ? '이 조건에서 공식 개최 예고가 확인된 일정 미정 행사는 아직 없어요.' : archive ? '대학축제는 주로 학기 중에 열려요. 확인된 지난 축제도 볼 수 있어요.' : '지역·날짜·종류를 바꾸면 다른 즐거움을 찾을 수 있어요.';
   $('event-list').innerHTML = `<div class="empty-state"><span class="empty-symbol">${icon('calendar')}</span><h3>${title}</h3><p>${description}</p><button data-action="${archive ? 'campus-archive' : 'reset-filters'}">${archive ? '지난 대학축제 보기' : '전체 행사 다시 보기'}</button></div>`;
 }
-function renderCalendar() {
+function renderCalendar(calendarBase) {
   const range = monthRange(state.month);
   const first = parseDate(range.start);
   const firstCell = addDays(range.start, -first.getUTCDay());
   const numDays = parseDate(range.end).getUTCDate();
   const rows = Math.ceil((first.getUTCDay() + numDays) / 7);
   const total = rows * 7;
-  const base = getBaseEvents().filter(event => hasEventDates(event));
+  // Only visit the displayed portion of each event. Keep the source ordering.
+  const cells = Array.from({length:total}, (_,i) => addDays(firstCell,i));
+  const indices = new Map(cells.map((date,i) => [date,i]));
+  const buckets = cells.map(() => []);
+  for (const event of calendarBase) {
+    if (!hasEventDates(event) || event.end < firstCell || event.start > cells[total-1]) continue;
+    const start = event.start < firstCell ? 0 : indices.get(event.start);
+    const end = event.end > cells[total-1] ? total-1 : indices.get(event.end);
+    for (let i = start; i <= end; i++) buckets[i].push(event);
+  }
   const period = periodRange(state.period, today, state.from, state.to);
   $('calendar-month').textContent = `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월`;
   $('calendar-grid').style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
   const days = [];
   for (let offset = 0; offset < total; offset++) {
-    const date = addDays(firstCell, offset);
+    const date = cells[offset];
     const insidePeriod = !period || (date >= period.start && date <= period.end);
-    const dayEvents = insidePeriod ? base.filter(event => event.start <= date && event.end >= date) : [];
+    const dayEvents = insidePeriod ? buckets[offset] : [];
     const classes = ['calendar-day', date.slice(0, 7) !== state.month ? 'outside' : '', date === today ? 'today' : '', date === state.selectedDate ? 'selected' : ''].filter(Boolean).join(' ');
     const previews = dayEvents.slice(0, 2).map(event => {
       const cat = CATEGORIES[event.category];

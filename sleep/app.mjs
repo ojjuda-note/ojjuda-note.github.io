@@ -46,8 +46,11 @@ export function mountSleep(root, {beforePlay} = {}) {
       posters.unobserve(target)
     }
   }, {rootMargin:'240px 0px'})
+  const cards = new WeakMap()
   function card(item) {
     const ready = verified.has(item)
+    const cached = cards.get(item)
+    if (cached && cached.ready === ready) return cached.row
     const row = document.createElement(ready ? 'button' : 'article')
     row.className = 'card'
     const poster = new Image()
@@ -58,7 +61,6 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (item.poster) {
       if (posters) {
         poster.dataset.poster = item.poster
-        posters.observe(poster)
       } else poster.src = item.poster
       row.append(poster)
     }
@@ -71,7 +73,6 @@ export function mountSleep(root, {beforePlay} = {}) {
       clip.onplaying = () => clip.classList.add('playing')
       clip.onpause = clip.onerror = clip.onwaiting = () => clip.classList.remove('playing')
       row.append(clip)
-      observer.observe(clip)
     }
     function line(name,text) {
       const el = document.createElement('span')
@@ -85,6 +86,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (item.mood) line('mood',item.mood)
     if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
     if (ready) row.onclick = () => play(item)
+    cards.set(item,{ready,row})
     return row
   }
 
@@ -92,18 +94,42 @@ export function mountSleep(root, {beforePlay} = {}) {
   function render() {
     cancelAnimationFrame(refresh)
     refresh = 0
-    if (posters) posters.disconnect()
-    if (observer) observer.disconnect()
-    for (const video of visible) video.pause()
-    visible.clear()
     const picks = tonight(items.filter(item => verified.has(item)))
     const all = category === '전체'
     const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
       : items.filter(item=>item.category === category)
     $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
     for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
-    $('#list').replaceChildren(...rows.map(card))
-    if (!rows.length) $('#list').textContent = '준비 중'
+    // Keep unchanged playing previews mounted when another recording verifies.
+    const list = $('#list')
+    const next = rows.map(card)
+    const keep = new Set(next)
+    for (const old of [...list.children]) {
+      if (keep.has(old)) continue
+      const img = old.querySelector('img')
+      if (img && posters) posters.unobserve(img)
+      const video = old.querySelector('video')
+      if (video) {
+        observer.unobserve(video)
+        visible.delete(video)
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+      old.remove()
+    }
+    if (!next.length) { list.textContent = '준비 중'; return }
+    if (!list.firstElementChild) list.textContent = ''
+    next.forEach((row,index)=>{
+      if (list.children[index] === row) return
+      const fresh = row.parentNode !== list
+      list.insertBefore(row,list.children[index] || null)
+      if (!fresh) return
+      const img = row.querySelector('img[data-poster]:not([src])')
+      if (img && posters) posters.observe(img)
+      const video = row.querySelector('video')
+      if (video) observer.observe(video)
+    })
   }
 
   async function wake(s) {
