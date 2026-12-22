@@ -1,0 +1,676 @@
+diff --git a/date/index.html b/date/index.html
+index 028555f567..e71ec389c7 100644
+--- a/date/index.html
++++ b/date/index.html
+@@ -14,7 +14,7 @@
+   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+   <script src="/shared/brand/outing-map-pins.js?v=20261222-speed2" defer></script>
+   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+-  <script src="/features/date-guide/registrations.js?v=8f07aafb05a6" defer></script>
++  <script src="/features/date-guide/registrations.js?v=1060cce9b884" defer></script>
+   <script src="/shared/location/location.js?v=20261214-reconnect1" defer></script>
+   <script src="/shared/location/outing-position.js?v=20261214-agit-device1" defer></script>
+   <script src="/shared/brand/outing-data-sources.js?v=20261204-catalog1" defer></script>
+diff --git a/features/date-guide/exclusions.json b/features/date-guide/exclusions.json
+index 35280af70b..6772837640 100644
+--- a/features/date-guide/exclusions.json
++++ b/features/date-guide/exclusions.json
+@@ -1,6 +1,6 @@
+ {
+   "version": 1,
+-  "checkedAt": "2026-12-22",
++  "checkedAt": "2026-12-23",
+   "checkType": "data-shape-and-cross-catalog-deduplication",
+   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
+   "algorithm": {
+@@ -10,33 +10,33 @@
+   "files": [
+     {
+       "path": "features/date-guide/places.json",
+-      "sha256": "d2ceb72babc9b2c22f20691d1e338321d1e7052751881fccfe03ee9d55f2cbd6",
+-      "count": 1073,
+-      "checkedAt": "2026-12-22"
++      "sha256": "e88a91719a96a8a09dfcd829df8d29792b7806d20ec62ba636c0c03ef5d18595",
++      "count": 1076,
++      "checkedAt": "2026-12-23"
+     },
+     {
+       "path": "features/date-guide/drives.json",
+       "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
+       "count": 35,
+-      "checkedAt": "2026-12-22"
++      "checkedAt": "2026-12-23"
+     },
+     {
+       "path": "features/doori/walks.json",
+-      "sha256": "73a5595f29394ec56720462ce33890daa7ae559e82574ef7a7367fc4ed5762ef",
+-      "count": 379,
+-      "checkedAt": "2026-12-22"
++      "sha256": "1da6c876d6e5564ecc3e128ed796d13a62fe8fad2b715586f7d206ce56bb01f7",
++      "count": 381,
++      "checkedAt": "2026-12-23"
+     },
+     {
+       "path": "games/certified-restaurants/restaurants.json",
+       "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+       "count": 3119,
+-      "checkedAt": "2026-12-22"
++      "checkedAt": "2026-12-23"
+     },
+     {
+       "path": "games/festival-schedule/events.json",
+       "sha256": "bce15cb82270606233087703a59c5fec9d1252b2b0751273e181fad36d23f373",
+       "count": 1119,
+-      "checkedAt": "2026-12-22"
++      "checkedAt": "2026-12-23"
+     }
+   ],
+   "exclusions": [
+diff --git a/features/date-guide/places.json b/features/date-guide/places.json
+index 439c8b3943..d8431c5c1d 100644
+--- a/features/date-guide/places.json
++++ b/features/date-guide/places.json
+@@ -1,6 +1,6 @@
+ {
+   "version": 1,
+-  "updatedAt": "2026-12-22",
++  "updatedAt": "2026-12-23",
+   "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1072곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+   "places": [
+     {
+@@ -61133,8 +61133,8 @@
+       "region": "세종",
+       "city": "세종시",
+       "address": "세종특별자치시 수목원로 94",
+-      "lat": null,
+-      "lng": null,
++      "lat": 36.50012467342898,
++      "lng": 127.28165309172137,
+       "summary": "일반 이용객도 자유 스케이팅을 즐길 수 있는 실내 빙상장이에요.",
+       "category": "unique",
+       "status": "active",
+@@ -61152,7 +61152,8 @@
+       "verificationSources": [
+         "https://www2.sejong.go.kr/sports/bandabi/center",
+         "https://www2.sejong.go.kr/sports/bandabi/freeskatinginfo",
+-        "https://www2.sejong.go.kr/sports/bandabi/map"
++        "https://www2.sejong.go.kr/sports/bandabi/map",
++        "https://t1.kakaocdn.net/roughmap/2myz746t9p4.json"
+       ],
+       "suggestedStayMinutes": 60,
+       "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간과 다를 수 있어요.",
+@@ -61162,7 +61163,14 @@
+         "실내체험"
+       ],
+       "parkingSourceUrl": "https://www2.sejong.go.kr/sports/bandabi/map",
+-      "parkingSourceCheckedAt": "2026-12-21"
++      "parkingSourceCheckedAt": "2026-12-21",
++      "coordinateSource": {
++        "url": "https://www2.sejong.go.kr/sports/bandabi/map",
++        "method": "official-embedded-kakao-roughmap-marker-coordinate-transformed",
++        "checkedAt": "2026-12-23",
++        "endpoint": "https://t1.kakaocdn.net/roughmap/2myz746t9p4.json",
++        "note": "공식 시 지도에 삽입된 카카오 약도 이름·전화번호 확인. placeX=563084, placeY=833943 (WCONGNAMUL), 2.5로 나눈 EPSG:5181 좌표를 WGS84로 변환한 대표 마커. 입구와 다를 수 있음."
++      }
+     },
+     {
+       "id": "date-sejong-choi-drive-in",
+@@ -64100,6 +64108,110 @@
+         "체험·문화",
+         "광주"
+       ]
++    },
++    {
++      "region": "세종",
++      "city": "세종시",
++      "status": "active",
++      "lat": null,
++      "lng": null,
++      "indoor": true,
++      "reservation": "unknown",
++      "bookingNote": "예약 필요 여부는 방문 전 확인해 주세요.",
++      "priceNote": "요금 및 메뉴 가격은 방문 전 확인해 주세요.",
++      "accessNote": "",
++      "parkingStatus": "unknown",
++      "parkingNote": "",
++      "scheduleNote": "공식 여행기사에 운영시간 안내가 있으나 다른 공개 안내와 달라 방문 전 매장에 확인해 주세요.",
++      "sourceCheckedAt": "2026-12-23",
++      "suggestedStayMinutes": 45,
++      "durationNote": "코스 편성용 계획값이며 실제 이용시간이 아니에요.",
++      "id": "date-sejong-second-second",
++      "name": "세컨드세컨드",
++      "category": "cafe",
++      "address": "세종특별자치시 전동면 깊은내길 82 1동",
++      "summary": "레트로풍 간판과 실내 인테리어, 야외 잔디 공간이 있는 베이커리 카페예요.",
++      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
++      "sourceName": "한국관광공사 대한민국 구석구석",
++      "tags": [
++        "베이커리카페",
++        "레트로",
++        "야외좌석"
++      ],
++      "verificationSources": [
++        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
++        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=03884473-2392-421a-a59e-6dc08257e0ad"
++      ]
++    },
++    {
++      "region": "세종",
++      "city": "세종시",
++      "status": "active",
++      "lat": null,
++      "lng": null,
++      "indoor": true,
++      "reservation": "unknown",
++      "bookingNote": "예약 필요 여부는 방문 전 확인해 주세요.",
++      "priceNote": "요금 및 메뉴 가격은 방문 전 확인해 주세요.",
++      "accessNote": "",
++      "parkingStatus": "available",
++      "parkingNote": "운영자 채널에 주차 안내가 있어요. 현재 무료 조건은 확인해 주세요.",
++      "scheduleNote": "공식 채널의 현재 영업 안내와 과거 소식이 달라 운영시간·휴무는 방문 전 매장에 확인해 주세요.",
++      "sourceCheckedAt": "2026-12-23",
++      "suggestedStayMinutes": 45,
++      "durationNote": "코스 편성용 계획값이며 실제 이용시간이 아니에요.",
++      "id": "date-sejong-bakeology",
++      "name": "베이콜로지 빵학개론 세종점",
++      "category": "cafe",
++      "address": "세종특별자치시 국세청로 32 마크원애비뉴 1층 C111호",
++      "summary": "여행을 테마로 소개하는 베이커리 카페로 빵과 커피를 함께 즐길 수 있어요.",
++      "sourceUrl": "https://pf.kakao.com/_jxnFxnxj",
++      "sourceName": "베이콜로지 세종점 공식 카카오톡 채널",
++      "tags": [
++        "베이커리카페",
++        "커피"
++      ],
++      "parkingSourceUrl": "https://pf.kakao.com/_jxnFxnxj",
++      "parkingSourceCheckedAt": "2026-12-23",
++      "verificationSources": [
++        "https://pf.kakao.com/_jxnFxnxj"
++      ]
++    },
++    {
++      "region": "세종",
++      "city": "세종시",
++      "status": "active",
++      "lat": null,
++      "lng": null,
++      "indoor": true,
++      "reservation": "unknown",
++      "bookingNote": "예약 필요 여부는 방문 전 확인해 주세요.",
++      "priceNote": "요금 및 메뉴 가격은 방문 전 확인해 주세요.",
++      "accessNote": "",
++      "parkingStatus": "available",
++      "parkingNote": "사업자 운영 안내에 주차 가능으로 표시돼요.",
++      "scheduleNote": "사업자 안내상 월요일 휴무(공휴일에는 영업). 영업시간과 체험 조건은 방문 전 확인해 주세요.",
++      "sourceCheckedAt": "2026-12-23",
++      "suggestedStayMinutes": 45,
++      "durationNote": "코스 편성용 계획값이며 실제 이용시간이 아니에요.",
++      "id": "date-sejong-botanik-aqua",
++      "name": "보타닉아쿠아카페",
++      "category": "cafe",
++      "address": "세종특별자치시 시청대로 127 (보람동)",
++      "summary": "수초 어항을 감상하며 커피를 즐기는 수족관 카페예요.",
++      "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B3%B4%ED%83%80%EB%8B%89%EC%95%84%EC%BF%A0%EC%95%84%EC%B9%B4%ED%8E%98-qj4pwt7f4z3y/",
++      "sourceName": "보타닉아쿠아카페 사업자 운영 당근 업체 소개",
++      "website": "https://www.instagram.com/botanik_aqua",
++      "tags": [
++        "수족관카페",
++        "금강전망",
++        "이색카페"
++      ],
++      "parkingSourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B3%B4%ED%83%80%EB%8B%89%EC%95%84%EC%BF%A0%EC%95%84%EC%B9%B4%ED%8E%98-qj4pwt7f4z3y/",
++      "parkingSourceCheckedAt": "2026-12-23",
++      "verificationSources": [
++        "https://www.daangn.com/kr/local-profile/%EB%B3%B4%ED%83%80%EB%8B%89%EC%95%84%EC%BF%A0%EC%95%84%EC%B9%B4%ED%8E%98-qj4pwt7f4z3y/"
++      ]
+     }
+   ]
+ }
+diff --git a/features/date-guide/registrations.js b/features/date-guide/registrations.js
+index 0e95289557..39d678788e 100644
+--- a/features/date-guide/registrations.js
++++ b/features/date-guide/registrations.js
+@@ -35,7 +35,8 @@
+ "1797742625":["date-user-20261218-001","date-user-20261218-003","date-user-20261218-004","date-user-20261218-005","date-user-20261218-011","date-user-20261218-016","date-user-20261218-018","date-user-20261218-022","date-user-20261218-023","date-user-20261218-032","date-user-20261218-033","date-user-20261218-034","date-user-20261218-036","date-user-20261218-041","date-user-20261218-044","date-user-20261218-045","date-user-20261218-053","date-user-20261218-056","date-user-20261218-057","date-user-20261218-059","date-user-20261218-060","date-user-20261218-062","date-user-20261218-066","date-user-20261219-003","date-user-20261219-016","date-user-20261219-022","date-user-20261219-024","date-user-20261219-026","date-user-20261219-027","date-user-20261219-028","date-user-20261219-030","date-user-20261219-033","date-user-20261219-034","date-user-20261219-040","date-user-20261219-041","date-user-20261219-044","date-user-20261219-045","date-user-20261219-052","date-user-20261219-054","date-user-20261219-060","date-user-20261219-072","date-user-20261219-076","date-user-20261219-077","date-user-20261219-079","date-user-20261219-082","date-user-20261219-084","date-user-20261219-085","date-user-20261219-089","date-user-20261219-097","date-user-20261219-098","date-user-20261219-099","date-user-20261219-105","date-user-20261219-111","date-user-20261219-112","date-user-20261219-121","date-user-20261219-122","date-user-20261219-129"],
+ "1797805426":["date-sejong-bandabi-ice-rink","date-sejong-choi-drive-in","date-sejong-yeongi-folk-museum","date-sejong-zoorarium"],
+ "1797853545":["date-user-20261220-001","date-user-20261220-002","date-user-20261220-005","date-user-20261220-009","date-user-20261220-018","date-user-20261220-049","date-user-20261220-057","date-user-20261220-077","date-user-20261220-081","date-user-20261220-087","date-user-20261220-089","date-user-20261220-100","date-user-20261220-105","date-user-20261220-107","date-user-20261220-108","date-user-20261220-109","date-user-20261220-111","date-user-20261220-115","date-user-20261220-116","date-user-20261220-119","date-user-20261221-003","date-user-20261221-007","date-user-20261221-009","date-user-20261221-014","date-user-20261221-016","date-user-20261221-020","date-user-20261221-022","date-user-20261221-028","date-user-20261221-038","date-user-20261221-044","date-user-20261221-048","date-user-20261221-049","date-user-20261221-058","date-user-20261221-076","date-user-20261221-079","date-user-20261221-081","date-user-20261221-082","date-user-20261221-086","date-user-20261221-132","date-user-20261221-133","date-user-20261221-172","date-user-20261221-185","date-user-20261221-193","date-user-20261221-200","date-user-20261221-207","date-user-20261221-208","date-user-20261221-215","date-user-20261221-216","date-user-20261221-218","date-user-20261221-224","date-user-20261221-226","date-user-20261221-227","date-user-20261221-228","date-user-20261221-230","date-user-20261221-241"],
+-"1797940530":["date-user-20261222-021","date-user-20261222-030","date-user-20261222-034","date-user-20261222-037","date-user-20261222-047","date-user-20261222-051","date-user-20261222-052","date-user-20261222-053","date-user-20261222-054","date-user-20261222-055","date-user-20261222-058","date-user-20261222-062","date-user-20261222-074","date-user-20261222-096","date-user-20261222-097","date-user-20261222-101","date-user-20261222-115","date-user-20261222-116","date-user-20261222-124","date-user-20261222-126","date-user-20261222-127","date-user-20261222-136","date-user-20261222-140","date-user-20261222-141","date-user-20261222-143","date-user-20261222-145","date-user-20261222-148","date-user-20261222-152","date-user-20261222-156","date-user-20261222-160","date-user-20261222-173","date-user-20261222-185","date-user-20261222-194","date-user-20261222-203","date-user-20261222-212","date-user-20261222-217","date-user-20261222-218","date-user-20261222-219","date-user-20261222-235","date-user-20261222-236"]}/* registrations */;
++"1797940530":["date-user-20261222-021","date-user-20261222-030","date-user-20261222-034","date-user-20261222-037","date-user-20261222-047","date-user-20261222-051","date-user-20261222-052","date-user-20261222-053","date-user-20261222-054","date-user-20261222-055","date-user-20261222-058","date-user-20261222-062","date-user-20261222-074","date-user-20261222-096","date-user-20261222-097","date-user-20261222-101","date-user-20261222-115","date-user-20261222-116","date-user-20261222-124","date-user-20261222-126","date-user-20261222-127","date-user-20261222-136","date-user-20261222-140","date-user-20261222-141","date-user-20261222-143","date-user-20261222-145","date-user-20261222-148","date-user-20261222-152","date-user-20261222-156","date-user-20261222-160","date-user-20261222-173","date-user-20261222-185","date-user-20261222-194","date-user-20261222-203","date-user-20261222-212","date-user-20261222-217","date-user-20261222-218","date-user-20261222-219","date-user-20261222-235","date-user-20261222-236"],
++"1797980077":["date-sejong-bakeology","date-sejong-botanik-aqua","date-sejong-second-second","official:sejong-mugunghwa-theme-park","official:sejong-wonsusan-loop-trail"]}/* registrations */;
+   const times = new Map();
+   for (const [seconds, ids] of Object.entries(groups)) {
+     for (const id of ids) times.set(id, Number(seconds) * 1000);
+diff --git a/features/doori/walks.json b/features/doori/walks.json
+index 5a56a26041..00899e9234 100644
+--- a/features/doori/walks.json
++++ b/features/doori/walks.json
+@@ -2,7 +2,7 @@
+   "schemaVersion": 1,
+   "status": "partial",
+   "sourceCheckedAt": "2026-12-22",
+-  "updatedAt": "2026-12-22",
++  "updatedAt": "2026-12-23",
+   "coverageRegions": [
+     "서울",
+     "부산",
+@@ -21975,6 +21975,85 @@
+       ],
+       "kind": "walk",
+       "geoApprox": false
++    },
++    {
++      "region": "세종",
++      "city": "세종시",
++      "status": "active",
++      "lat": 36.5145,
++      "lng": 127.29,
++      "indoor": false,
++      "reservation": "unknown",
++      "bookingNote": "예약 필요 여부는 방문 전 확인해 주세요.",
++      "priceNote": "요금 및 메뉴 가격은 방문 전 확인해 주세요.",
++      "accessNote": "",
++      "parkingStatus": "available",
++      "parkingNote": "공식 무장애 관광 안내에 장애인 주차장이 있어요.",
++      "scheduleNote": "공식 관광 안내상 상시 개방·연중무휴. 현장 통제 안내를 확인해 주세요.",
++      "sourceCheckedAt": "2026-12-23",
++      "suggestedStayMinutes": 45,
++      "durationNote": "코스 편성용 계획값이며 실제 이용시간이 아니에요.",
++      "id": "official:sejong-mugunghwa-theme-park",
++      "name": "무궁화테마공원",
++      "kind": "walk",
++      "category": "park",
++      "address": "세종특별자치시 세종동 산36",
++      "coordinateSource": {
++        "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=7295a52b-6a92-49b5-b39d-77215d4480ef",
++        "method": "official-page-map-coordinate",
++        "checkedAt": "2026-12-23",
++        "note": "공식 무장애 관광 안내의 길안내 대표 위치. 정확한 입구 위치는 현장에서 확인."
++      },
++      "summary": "무궁화 품종원과 조형미로원, 숲속 쉼터를 거니는 테마공원이에요.",
++      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=7295a52b-6a92-49b5-b39d-77215d4480ef",
++      "sourceName": "한국관광공사 열린관광·세종시 시정소식지",
++      "parkingSourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=7295a52b-6a92-49b5-b39d-77215d4480ef",
++      "parkingSourceCheckedAt": "2026-12-23",
++      "transitAccess": [],
++      "tags": [
++        "무궁화",
++        "정원",
++        "산책"
++      ],
++      "verificationSources": [
++        "https://access.visitkorea.or.kr/ms/detail.do?cotId=7295a52b-6a92-49b5-b39d-77215d4480ef",
++        "https://news.sejong.go.kr/news/articleView.html?idxno=4810"
++      ]
++    },
++    {
++      "region": "세종",
++      "city": "세종시",
++      "status": "active",
++      "lat": null,
++      "lng": null,
++      "indoor": false,
++      "reservation": "unknown",
++      "bookingNote": "예약 필요 여부는 방문 전 확인해 주세요.",
++      "priceNote": "요금 및 메뉴 가격은 방문 전 확인해 주세요.",
++      "accessNote": "",
++      "parkingStatus": "unknown",
++      "parkingNote": "",
++      "scheduleNote": "시 공식 안내는 순환형 산책로 개방을 소개해요. 기상·현장 통제 여부는 방문 전 확인해 주세요.",
++      "sourceCheckedAt": "2026-12-23",
++      "suggestedStayMinutes": 45,
++      "durationNote": "코스 편성용 계획값이며 실제 이용시간이 아니에요.",
++      "id": "official:sejong-wonsusan-loop-trail",
++      "name": "원수산 둘레길",
++      "kind": "walk",
++      "category": "trail",
++      "address": "세종특별자치시 세종동 산388 (원수산MTB공원 출발)",
++      "summary": "원수산 자락을 따라 쉼터와 습지를 만나는 약 5.4km 순환형 데크 산책로예요.",
++      "sourceUrl": "https://news.sejong.go.kr/news/articleView.html?idxno=4810",
++      "sourceName": "세종시 시정소식지",
++      "transitAccess": [],
++      "tags": [
++        "둘레길",
++        "무장애데크",
++        "산책"
++      ],
++      "verificationSources": [
++        "https://news.sejong.go.kr/news/articleView.html?idxno=4810"
++      ]
+     }
+   ]
+ }
+diff --git a/ops/date-guide-audit.json b/ops/date-guide-audit.json
+index cfa36c0e8a..320550d2f0 100644
+--- a/ops/date-guide-audit.json
++++ b/ops/date-guide-audit.json
+@@ -2999,20 +2999,6 @@
+       "reason": "공식 주소·상시 이용 안내 또는 동일 시설 여부 추가 확인 필요. 공개 등록 보류.",
+       "candidateSourceUrl": "https://www.instagram.com/p/DE61HoRKcz-/"
+     },
+-    {
+-      "name": "보타닉아쿠아카페",
+-      "region": "세종",
+-      "candidateBatch": "user-candidates-20261222",
+-      "reason": "공식 주소·상시 이용 안내 또는 동일 시설 여부 추가 확인 필요. 공개 등록 보류.",
+-      "candidateSourceUrl": "https://www.instagram.com/p/DE61HoRKcz-/"
+-    },
+-    {
+-      "name": "베이콜로지 빵학개론",
+-      "region": "세종",
+-      "candidateBatch": "user-candidates-20261222",
+-      "reason": "공식 주소·상시 이용 안내 또는 동일 시설 여부 추가 확인 필요. 공개 등록 보류.",
+-      "candidateSourceUrl": "https://www.instagram.com/p/DWDbLWjDVUc/"
+-    },
+     {
+       "name": "키키베어",
+       "region": "세종",
+@@ -42390,6 +42376,309 @@
+           "reason": "공식 주소·상시 이용 안내 또는 동일 시설 여부 추가 확인 필요. 공개 등록 보류."
+         }
+       ]
++    },
++    {
++      "id": "date-region-sejong-20261223",
++      "date": "2026-12-23",
++      "kind": "regional-review",
++      "scope": "세종 신규 후보 및 12/22 미처리 후보 일부, 기존 위치 누락 점검",
++      "sourceCommit": "3c3dcb600ebde32f2a7c5ce66d7f6ffb2bc8b074",
++      "sourceDocument": "daejeon-date-list(10).md 12/22 배치는 #2223 감사 기록과 대조. 이번에는 기존 기록의 세종 미처리 후보 일부 우선 검토.",
++      "addedPlaceIds": [
++        "official:sejong-mugunghwa-theme-park",
++        "official:sejong-wonsusan-loop-trail",
++        "date-sejong-second-second",
++        "date-sejong-bakeology",
++        "date-sejong-botanik-aqua"
++      ],
++      "updatedPlaceIds": [
++        "date-sejong-bandabi-ice-rink"
++      ],
++      "excludedPlaceIds": [],
++      "counts": {
++        "new": 5,
++        "updated": 1,
++        "coordinateCorrected": 1,
++        "excluded": 0,
++        "photoPlaces": 0,
++        "photos": 0
++      },
++      "findings": [
++        {
++          "name": "무궁화테마공원",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "new",
++          "result": "시 공식 출발지 주소와 공공 관광 안내의 개방·대표좌표 확인. 사진 재사용권 미확인.",
++          "placeIds": [
++            "official:sejong-mugunghwa-theme-park"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=7295a52b-6a92-49b5-b39d-77215d4480ef",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4810",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "원수산 둘레길",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "new",
++          "result": "원수산습지생태원과 별개의 순환 산책로. 출발지와 개방 확인. 숫자 좌표·주차·사진 권리 보류.",
++          "placeIds": [
++            "official:sejong-wonsusan-loop-trail"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4810",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "세컨드세컨드",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "new",
++          "result": "공식 관광 상세와 여행기사에서 카페·주소 확인. 최신 영업시간 불일치로 시간 수치 미기재. 기사 사진 무단 사용 금지.",
++          "placeIds": [
++            "date-sejong-second-second"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=03884473-2392-421a-a59e-6dc08257e0ad",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "베이콜로지 빵학개론 세종점",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "new",
++          "result": "12/22 후보 39번. 공식 운영자 채널 지점·주소·업종·주차 확인. 시간과 휴무의 상충을 보존해 단정하지 않음.",
++          "placeIds": [
++            "date-sejong-bakeology"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://pf.kakao.com/_jxnFxnxj",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "보타닉아쿠아카페",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "new",
++          "result": "12/22 후보 38번. 업체 운영 소개에서 지점 주소, 상시 카페, 주차, 휴무 예외 확인. 예약 필수·체험 요금·좌표 미확인.",
++          "placeIds": [
++            "date-sejong-botanik-aqua"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://www.daangn.com/kr/local-profile/%EB%B3%B4%ED%83%80%EB%8B%89%EC%95%84%EC%BF%A0%EC%95%84%EC%B9%B4%ED%8E%98-qj4pwt7f4z3y/",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "세종시 반다비 빙상장",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "update",
++          "result": "시 공식 약도 마커에서 기존 누락 좌표 보정. 운영 시간이나 기존 출처 확인일 변경 없음.",
++          "placeIds": [
++            "date-sejong-bandabi-ice-rink"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://www2.sejong.go.kr/sports/bandabi/map",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://t1.kakaocdn.net/roughmap/2myz746t9p4.json",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "금강수목원 야외 산책로",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "existing",
++          "result": "관광공사와 시 안내의 야외 일부 임시 개방이 유지되는 것을 확인. 전체 시설 재개 근거 없음. 기존 상태와 출처일 유지.",
++          "placeIds": [
++            "official:sejong-geumgang-arboretum-outdoor"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?big_area=8&big_category=A01&cotid=e14ac5ce-de1e-45b1-be1c-87b444e4ee71&mid_category=A0101",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4956",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "국립세종수목원",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "duplicate",
++          "result": "축제 목록 sejong-egg-run-2026의 장소 국립세종수목원 축제마당과 동일 시설이므로 신규 등록하지 않음.",
++          "placeIds": [],
++          "sourceChecks": [
++            {
++              "url": "https://www.koagi.or.kr/sjna/insttIntrd/dir.jsp",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://koagi.or.kr/sjna/viewngGdnc/useGdnc.jsp",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "한글사랑 세종책문화센터",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "hold",
++          "result": "운영 안내 이용대상이 세종시민이며 일반 견학은 학교·기관·단체 대상. 일반 외지인 개별 이용 확인 전 보류.",
++          "placeIds": [],
++          "sourceChecks": [
++            {
++              "url": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4310",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4390",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "모시울",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "hold",
++          "result": "공식 관광 상세에서 떡카페 업종 확인. 현재 영업시간과 정확한 지점 주소의 직접 공식 상세 수치 재확인이 필요하여 보류.",
++          "placeIds": [],
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=ee8fe519-060b-4243-bb49-5522433846ed",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        },
++        {
++          "name": "푸른뜰근린공원",
++          "region": "세종",
++          "reviewedAt": "2026-12-23",
++          "decision": "hold",
++          "result": "공식 관광 상세에서 기존 주소와 공원 소개 확인. 공식 상세 API 응답에 좌표가 없어 제3자 수치를 채우지 않음. 기사 사진 사용 금지.",
++          "placeIds": [
++            "official:sejong-pureun-garden-park"
++          ],
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=3c7994e5-da88-42dd-ae80-f73780820f24",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=03884473-2392-421a-a59e-6dc08257e0ad",
++              "checkedAt": "2026-12-23",
++              "access": "direct-read"
++            }
++          ]
++        }
++      ],
++      "crossCheck": "최신 main의 데이트·산책·드라이브·축제와 맛집 JSON 70개에서 상호 및 주소 문자열 대조. 국립세종수목원은 축제 장소 중복으로 신규 보류.",
++      "priorityAttempted": [
++        {
++          "id": "date-unique-f5433080",
++          "result": "공식 홈페이지 접근, 실제 당일 운행 미확인. 기존 상태 유지."
++        },
++        {
++          "id": "date-unique-1474d159",
++          "result": "공식 홈페이지 접근 실패. 기존 확인일 유지."
++        },
++        {
++          "id": "date-mancheonha-observatory-danyang",
++          "result": "공식 공지 목록 접근, 특정 동절기 운행 조건 확정 못함."
++        },
++        {
++          "id": "date-kto-103c08af",
++          "result": "운영자 체험 페이지 접근, 부분 재개 미확인."
++        },
++        {
++          "id": "date-paradise-spa-dogo-asan",
++          "result": "운영자 기존 공지 접근, 인피니티풀 재개 확정 못함."
++        },
++        {
++          "id": "date-kangsane-leports-danyang",
++          "result": "공식 URL 접근 실패."
++        },
++        {
++          "id": "date-namhangang-riding-chungju",
++          "result": "공식 블로그 접근 실패."
++        },
++        {
++          "id": "date-songeun-cheongdam",
++          "result": "관광 안내 접근, 최신 달력 확정 못함."
++        }
++      ],
++      "rotation": {
++        "region": "세종",
++        "nextRegion": "세종",
++        "reason": "미처리 사용자 후보와 사진·좌표 조사 계속 필요"
++      },
++      "remaining": "새 사진 권리 확인 실패. 공식 출처의 좌표가 없는 장소는 null 보존. 드라이브 신규 공식 순서 미확인. 기존 우선 재점검 유지.",
++      "localValidation": {
++        "dataValidator": "pass",
++        "dateAndDooryTests": "109/109 pass",
++        "sourceLayout": "pass (162 moves, 17 server functions, 3514 local references)",
++        "registration": "5 new IDs",
++        "missingCoordinates": {
++          "places": 166,
++          "walks": 65,
++          "drives": 0
++        },
++        "note": "Initial sparse-checkout and missing jsdom failures resolved by full checkout and npm ci tests. Exclusion hashes use exact repository LF bytes."
++      }
+     }
+   ],
+   "priorityRechecks": [
