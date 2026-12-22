@@ -104,15 +104,24 @@ public class FocusSettingsActivity extends Activity {
         link(help,"문의하기",() -> launch(new Intent(Intent.ACTION_SENDTO,Uri.parse("mailto:mj830417@gmail.com"))));
 
         link(help,"촬영 상태",this::captureStatus);
-        link(help,"오쭈다 소개",() -> info("오쭈다 소개",
+        link(help,"포커스 정보",() -> info("포커스 정보",
                 "오쭈다포커스는 휴대폰 안에서 구도와 밝기를 분석해 사진과 동영상 촬영을 돕는 카메라예요.\n\n버전 "+BuildConfig.VERSION_NAME+" · 제작 정민준(오쭈다)"));
 
         link(help,"앱 다운로드",this::openDownloads);
 
-        section("오쭈다");
-        banner("아지트","우리 모임의 파티룸",R.drawable.service_agit,0xff24364a,"/world.html?tab=hub");
-        banner("공원","익명 카드로 나누는 일상",R.drawable.service_park,0xff244139,"/park/");
-        banner("파장","만 19세 이상 · 질문으로 만나는 소개팅",R.drawable.service_pajang,0xff40324d,"/features/pajang/");
+        section("오쭈다 앱 바로가기");
+        LinearLayout apps = card();
+        serviceRow(apps, new String[]{"아지트","공원","파장"},
+                new String[]{"/world.html?tab=hub","/park/","/pajang/"},
+                new int[]{0xffba1834,0xff22654b,0xff205c91});
+        serviceRow(apps, new String[]{"별보기","수명시계","포커스"},
+                new String[]{"/star/","/lifetime/",null},
+                new int[]{0xff414c88,0xff825b09,0xff71459a});
+        section("오쭈다 안내");
+        LinearLayout about = card();
+        link(about,"오쭈다 소개",() -> web("/guide.html#main"));
+        link(about,"앱별 사용법",() -> web("/guide.html#focus"));
+        link(about,"공식 웹사이트",() -> web("/"));
     }
 
     private LinearLayout category(LinearLayout menu,String title,String restore) {
@@ -469,23 +478,19 @@ public class FocusSettingsActivity extends Activity {
         row.addView(join,-2,-2);
         group.addView(row,-1,-2);
     }
-    private void banner(String name,String caption,int art,int background,String path) {
-        LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(18),0,0,0);
-        row.setBackground(Skin.button(this,background,Skin.LINE,16)); row.setClipToOutline(true);
-        row.setContentDescription(name+" · "+caption+" 열기"); row.setFocusable(true);
-        row.setOnClickListener(v -> web(path));
-        LinearLayout copy = column(); copy.setPadding(0,dp(12),dp(6),dp(12));
-        copy.addView(Skin.text(this,name,20,Skin.LIGHT,true));
-        copy.addView(Skin.text(this,caption,13,0xffe0e5e1,false));
-        copy.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        row.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
-        ImageView image = new ImageView(this); image.setImageResource(art);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(image,dp(92),dp(78));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1,-2);
-        params.topMargin=dp(8); content.addView(row,params);
+    private void serviceRow(LinearLayout parent,String[] names,String[] paths,int[] colors) {
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < names.length; i++) {
+            String path = paths[i];
+            TextView item = Skin.text(this,names[i],15,colors[i],true);
+            item.setGravity(Gravity.CENTER);
+            item.setMinHeight(dp(56));
+            item.setPadding(dp(2),dp(8),dp(2),dp(8));
+            if (path == null) item.setContentDescription(names[i]+" · 현재 앱");
+            else item.setOnClickListener(v -> web(path));
+            row.addView(item,new LinearLayout.LayoutParams(0,-2,1));
+        }
+        parent.addView(row,-1,-2);
     }
     @SuppressWarnings("deprecation") private void openTips() {
         Intent intent = getIntent().getParcelableExtra("tips");
