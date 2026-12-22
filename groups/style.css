@@ -394,3 +394,11 @@
 
 .group-card .group-preview-title{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 .group-card .group-preview-title:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.dialog.shared-invite{max-width:420px}
+.shared-invite .dialog-body{gap:12px;overflow-wrap:anywhere}
+.shared-invite .dialog-body>*{min-width:0}
+.shared-invite .dialog-body>p{margin:0;line-height:1.6;word-break:keep-all}
+.shared-invite .dialog-foot{flex-wrap:wrap}
+.shared-invite .dialog-foot button{min-height:44px}
+.shared-invite .dialog-foot .primary{flex:1}

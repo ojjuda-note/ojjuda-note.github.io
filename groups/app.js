@@ -1049,19 +1049,46 @@ function createRoom(){
 }
 function paintInvitations(rows){const box=$('#group-invitations');if(!box)return;const signature=JSON.stringify(rows);if(signatures.get(box)===signature)return;signatures.set(box,signature);box.hidden=onlyMine||!rows.length;box.innerHTML=rows.length?`<h3>받은 초대</h3>${rows.map(i=>`<article class="post"><h3>${esc(i.group_name)}</h3>${Age.badge(i)}${Age.note(i)}<p class="muted">${esc(i.sender_name)}님의 초대</p><div class="actions"><button class="primary" data-accept-invite="${i.id}" ${i.password_required?'data-needs-password':''} ${i.age_eligible===false?'disabled':''}>수락</button><button data-decline-invite="${i.id}">거절</button></div></article>`).join('')}`:'';}
 async function loadInvitations(){const box=$('#group-invitations');if(!box)return;const ticket=++invitationRun;try{const rows=await invitationApi('received');if(!box.isConnected||ticket!==invitationRun)return;paintInvitations(rows);}catch(e){if(box.isConnected&&ticket===invitationRun)notify(failure(e));}}
-async function showSharedInvitation(){
- const code=sharedCode();if(!code)return;
- try{
-  const data=await invitationApi('preview_link',{code});if(sharedCode()!==code)return;
+function showSharedInvitation(){
+ const code=sharedCode();if(!code||!user||!visible())return;
+ // The directory underneath the dialog must not replay an invitation on Back.
+ const list=new URL(directoryPath(),location.href);
+ list.searchParams.delete('invite');
+ replaceGroupRoute(list.pathname+list.search);
+ const actor=user.id,run=navigationRun;
+ const d=dialog('그룹 초대','');
+ d.classList.add('shared-invite');
+ const body=d.querySelector('.dialog-body');
+ const current=()=>d.open&&d.isConnected&&user?.id===actor&&navigationRun===run&&!lifetime.signal.aborted;
+ async function preview(){
+  if(!current()||body.ariaBusy==='true')return;
+  body.ariaBusy='true';
+  body.innerHTML='<p role="status">초대를 확인하고 있어요…</p>';
+  let data;
+  try{
+   data=await invitationApi('preview_link',{code});
+   if(!data?.group_name)throw Error();
+  }catch{
+   if(!current())return;
+   body.innerHTML='<p role="alert">초대를 확인하지 못했어요. 연결 상태나 초대 링크를 확인해 주세요.</p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="button" class="primary" data-retry>다시 시도</button></div>';
+   body.querySelector('[data-later]').onclick=()=>d.close();
+   body.querySelector('[data-retry]').onclick=preview;
+   return;
+  }finally{body.removeAttribute('aria-busy');}
+  if(!current())return;
   const needsPassword=data.age_eligible!==false&&data.password_required&&(!data.member||data.password_confirmation_required);
-  const d=dialog('그룹 초대',`<h3>${esc(data.group_name)}</h3>${Age.badge(data)}${Age.note(data)}<form class="group-access-form">${needsPassword?passwordField('그룹 비밀번호','current-password',true):''}<p class="error" role="alert"></p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="submit" class="primary" data-accept-link ${data.age_eligible===false?'disabled':''}>${data.member?'그룹 들어가기':'수락하고 가입'}</button></div></form>`);
-  d.querySelector('[data-later]').onclick=()=>{d.close();replaceGroupRoute(directoryPath());};
-  bindPasswordForm(d.querySelector('form'),async password=>{
+  body.innerHTML=`<h3>${esc(data.group_name)}</h3>${Age.badge(data)}${Age.note(data)}<form class="group-access-form">${needsPassword?passwordField('그룹 비밀번호','current-password',true):''}<p class="error" role="alert"></p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="submit" class="primary" data-accept-link ${data.age_eligible===false?'disabled':''}>${data.member?'그룹 들어가기':'수락하고 가입'}</button></div></form>`;
+  body.querySelector('[data-later]').onclick=()=>d.close();
+  bindPasswordForm(body.querySelector('form'),async password=>{
+   if(!current()||data.age_eligible===false)return;
    if(!data.member)await invitationApi('accept_link',{code,...(password===undefined?{}:{password})});
    else if(needsPassword)await api('unlock',{room_id:data.room_id,password});
-   await reloadRooms();d.close();route(data.room_id);
+   if(!current())return;
+   await reloadRooms();
+   if(current()){d.close();route(data.room_id);}
   });
- }catch(e){notify(failure(e));}
+ }
+ void preview();
 }
 async function inviteMembers(r){const d=dialog('회원 초대',`<form id="invite-search" class="actions"><input name="query" type="search" maxlength="60" placeholder="회원 닉네임 검색" aria-label="회원 닉네임 검색"><button class="primary">검색</button></form><p class="muted">최근 가입순</p><div id="invite-results" aria-live="polite"></div><button id="invite-more" hidden>더 보기</button><p class="error" role="alert"></p>`),form=d.querySelector('form'),box=d.querySelector('#invite-results'),more=d.querySelector('#invite-more');let searchRun=0,rows=[],query='',loading=false;
 const card=m=>`<div class="member"><span>${esc(m.nickname)}</span><button data-send-invite="${m.user_id}" ${m.invited?'disabled':''}>${m.invited?'초대 보냄':'초대'}</button></div>`;
@@ -1400,7 +1427,7 @@ async function initialize(){
   if(ticket!==authEpoch)return;
   const party=options.openParty&&!target&&canResumeParty(0)?0:null;
   if(party!==null)onlyMine=true;
-  render(!!target&&!roomId,party);if(roomId)await loadFeed();await showSharedInvitation();
+  render(!!target&&!roomId,party);if(roomId)await loadFeed();showSharedInvitation();
  }catch(e){if(!lifetime.signal.aborted)gate(failure(e));}
  finally{markReady();}
 }
