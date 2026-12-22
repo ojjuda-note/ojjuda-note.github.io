@@ -4,6 +4,7 @@
   const drinkingKinds = new Set(['drinking','croc','liar','king','minority','mission','bottle','bomb','stopwatch','truth','initial','fingers','imagevote','updown']);
   const nativeGames = new Set(['onecard','yut','tank','tour','ttang']);
   const drinkingLink = (shortcut = false) => `<a class="btn pri" data-drinking-hub${shortcut ? ' data-drinking-shortcut' : ''} href="/games/drinking/?mode=multi">파티게임 입장</a>`;
+  const roomNumberOrder = new Intl.Collator(undefined,{numeric:true}).compare;
   const ACTIVE_POLL_MS = 4000, IDLE_POLL_MS = 6000;
   const layouts = [['eheh', '상마상마'], ['hehe', '마상마상'], ['ehhe', '상마마상'], ['heeh', '마상상마']];
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -141,7 +142,8 @@
       root.querySelector('[data-room-search]').disabled = drinking;
       const warning = root.querySelector('[data-room-issue]');
       const status = offline() ? '연결이 끊겼어요. 연결되면 방 목록을 다시 확인해요.' : issue;
-      warning.hidden = !status; warning.textContent = status;
+      if (warning.hidden !== !status) warning.hidden = !status;
+      if (warning.textContent !== status) warning.textContent = status;
       const jump = document.querySelector('[data-arcade-action="available"]');
       const toggle = root.querySelector('[data-arcade-action="toggle-available"]');
       const ready = owner && !status && lastRead !== null;
@@ -161,7 +163,7 @@
       const text = query.trim().replace(/^#/, '').toLocaleLowerCase();
       const shown = rooms.filter(r => (!availableOnly || (ready && joinable(r))) && (!filter || r.kind === filter) && (!text || String(r.room_no).toLowerCase().includes(text) || r.title.toLocaleLowerCase().includes(text)));
       if (!availableOnly && !drinking && mine && !shown.some(r => r.room_no === mine.room_no)) shown.unshift(mine);
-      shown.sort((a, b) => String(a.room_no).localeCompare(String(b.room_no),undefined,{numeric:true}));
+      shown.sort((a, b) => roomNumberOrder(String(a.room_no),String(b.room_no)));
       const empty = !drinking && !shown.length ? (availableOnly && ready ? '지금 참여 가능한 방이 없어요.' : emptyRoomMessage(text, status)) : '';
       const next = JSON.stringify([shown, busy, owner, filter, empty]);
       if (signature !== next) {
@@ -424,8 +426,8 @@
     }
     function input(event) {
       if (!root?.contains(event.target)) return;
-      if (event.target.matches('[data-room-search]')) { query = event.target.value; render(); }
-      if (event.target.matches('[data-room-filter]')) { filter = event.target.value; if (filter === 'drinking') availableOnly = false; render(); }
+      if (event.target.matches('[data-room-search]') && query !== event.target.value) { query = event.target.value; render(); }
+      if (event.target.matches('[data-room-filter]') && filter !== event.target.value) { filter = event.target.value; if (filter === 'drinking') availableOnly = false; render(); }
     }
     document.addEventListener('click', click);
     document.addEventListener('input', input);

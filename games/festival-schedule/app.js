@@ -2,7 +2,7 @@ import {
   CATEGORIES, SECTIONS, sectionOf, REGIONS, todayKST, parseDate, isoDate, addDays,
   monthRange, periodRange, overlaps, eventStatus, filterEvents,
   formatRange, createICS, hasEventDates, isDateUndecided, attendanceValue, attendanceBand
-} from './core.js?v=20261202-festival-review1';
+} from './core.js?v=20261222-speed2';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'ojjuda.festival.saved.v1';

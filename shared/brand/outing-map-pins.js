@@ -101,6 +101,16 @@
   function create({map, container, describe, open}) {
     const L = root.L;
     let entries = [], groups = [], zoom = null, selection = '', markers = new Map();
+    // Back-and-forth zooming uses the same clusters until the directory changes.
+    // Only data is retained here, never map layers, popups or DOM nodes.
+    const levels = new Map();
+    function atLevel(level) {
+      const value = levels.get(level) || groupsAtZoom(entries, level);
+      levels.delete(level);
+      levels.set(level, value);
+      if (levels.size > 3) levels.delete(levels.keys().next().value);
+      return value;
+    }
     function clear() {
       for (const marker of markers.values()) map.removeLayer(marker);
       markers.clear();
@@ -151,7 +161,7 @@
     }
     function render() {
       const current = map.getZoom();
-      if (current !== zoom) { clear(); groups = groupsAtZoom(entries, current); zoom = current; }
+      if (current !== zoom) { clear(); groups = atLevel(current); zoom = current; }
       const bounds = map.getBounds().pad(0.18);
       const visible = new Set();
       for (const group of groups) {
@@ -167,12 +177,19 @@
     function update(items, selected = '') {
       const next = items.map(describe).filter(hasPoint);
       container.dataset.mappedTotal = String(next.length);
-      const changed = selected !== selection || next.length !== entries.length || next.some((entry,i) => {
+      const changed = next.length !== entries.length || next.some((entry,i) => {
         const old = entries[i];
         return entry.id !== old.id || entry.lat !== old.lat || entry.lng !== old.lng || entry.title !== old.title ||
           entry.detail !== old.detail || entry.approximate !== old.approximate;
       });
-      if (changed) { entries = next; selection = selected; zoom = null; }
+      if (changed) { entries = next; levels.clear(); zoom = null; }
+      if (selection !== selected) {
+        selection = selected;
+        for (const group of groups) {
+          const target = markers.get(group.anchor.id)?.getElement?.();
+          target?.classList?.toggle('is-selected', !!selected && group.items.some(item => item.id === selected));
+        }
+      }
       render();
     }
     map.on('zoomend moveend', render);

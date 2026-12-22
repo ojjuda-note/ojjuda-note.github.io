@@ -2372,8 +2372,9 @@ async function loadNoteState() {
   }
   updateComposer(); updateReactionButtons();
 }
-function updateReactionButtons() {
+function updateReactionButtons(targetId) {
   document.querySelectorAll('[data-reaction]').forEach(button => {
+    if (typeof targetId === 'string' && button.dataset.cardId !== targetId) return;
     const card = cache.get(button.dataset.cardId);
     const selected = !!card?.[button.dataset.reaction === 'like' ? 'is_liked' : 'is_bookmarked'];
     button.disabled = reactionPending.has(`${button.dataset.reaction}:${button.dataset.cardId}`) || !canReact(selected);
@@ -2403,7 +2404,13 @@ async function toggleReaction(cardId, reaction) {
   if (!parkMember()) { openParkLogin(cardId); return; }
   const field = reaction === 'like' ? 'is_liked' : 'is_bookmarked', wasSelected = !!card[field];
   if (!canReact(wasSelected)) { message(writingMessage()); return; }
-  reactionPending.add(key); updateReactionButtons(); message('');
+  reactionPending.add(key); updateReactionButtons(cardId); message('');
+  if (reaction === 'bookmark') for (const button of document.querySelectorAll('[data-reaction="bookmark"]')) {
+    if (button.dataset.cardId !== cardId) continue;
+    button.setAttribute('aria-pressed', String(!wasSelected));
+    button.setAttribute('aria-label', wasSelected ? '메모함에 담기' : '메모함에서 빼기');
+    button.setAttribute('aria-busy', 'true');
+  }
   // Paint a provisional count immediately; the authoritative card read below
   // replaces it. Do not mutate the cache or persist an unconfirmed reaction.
   if (reaction === 'like') for (const button of document.querySelectorAll('[data-reaction="like"]')) {
@@ -2438,10 +2445,10 @@ async function toggleReaction(cardId, reaction) {
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
     console.warn('Note reaction:', error);
     // Restore the last confirmed state if the write or its verification fails.
-    if (reaction === 'like' && cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
+    if (cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
     message('반영 여부를 확인하지 못했어요. 카드를 새로고침한 뒤 다시 확인해 주세요.');
   } finally {
-    if (session?.user?.id === userId && identityEpoch === epoch) { reactionPending.delete(key); updateReactionButtons(); }
+    if (session?.user?.id === userId && identityEpoch === epoch) { reactionPending.delete(key); updateReactionButtons(cardId); }
   }
 }
 function shareCard(cardId) {

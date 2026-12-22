@@ -1,5 +1,5 @@
 import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot} from './device.mjs?v=20261218-origin1';
+import {deviceSnapshot} from './device.mjs?v=20261222-speed2';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
@@ -38,8 +38,9 @@ if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new E
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
 let skyState={day:true,weather:'clear',label:'날씨 확인 중'};
+const skyHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false});
 function updateSkyByClock(){
- const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date())%24;
+ const h=+skyHour.format(new Date())%24;
  skyState.day=h>=6&&h<18;
 }
 updateSkyByClock();
@@ -59,9 +60,10 @@ updateSkyByClock();
   navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
  }else apply(36.3504,127.3845,'대전 기준');
 })();
+const koreaClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function realClockInfo(){
  const now=new Date();
- const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
+ const p=koreaClock.formatToParts(now);
  const g=t=>+p.find(i=>i.type===t).value;
  const h24=g('hour')%24,m=g('minute'),s=g('second');
  const h12=h24%12||12;
@@ -86,8 +88,9 @@ function updateLifeCard(info=instrument?.card){
  updateSkyByClock();
  const real=realClockInfo();
  const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
- card.dataset.sky=skyState.day?'day':'night';
- card.dataset.weather=skyState.weather;
+ const sky=skyState.day?'day':'night';
+ if(card.dataset.sky!==sky)card.dataset.sky=sky;
+ if(card.dataset.weather!==skyState.weather)card.dataset.weather=skyState.weather;
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
  if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
  set('realPhase',real.meridiem+' '+real.daypart+' · '+weatherIcon+' '+skyState.label);
@@ -99,7 +102,7 @@ function updateLifeCard(info=instrument?.card){
   dial.style.setProperty('--s',((real.sec*6)%360).toFixed(4)+'deg');
  }
  if(!info||info.state!=='ready')return;
- card.dataset.phase=info.phase||'';
+ if(card.dataset.phase!==(info.phase||''))card.dataset.phase=info.phase||'';
  set('lifeSub',info.meridiem+' '+info.daypart+' '+info.time);
  set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
 }
@@ -137,9 +140,21 @@ function val(k,v,s=false){
  return `${k==='bp'?safe(v):fmt(v)}<small>${M[k].unit}</small>`;
 }
 function top(){
- document.documentElement.dataset.theme=dark?'dark':'light';
- header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
- <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ const theme=dark?'dark':'light';
+ if(document.documentElement.dataset.theme!==theme)document.documentElement.dataset.theme=theme;
+ const due=items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length>0;
+ if(!header.firstElementChild)header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
+ <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',due?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ else header.querySelector('[data-do="agenda"]')?.classList.toggle('has',due);
+ if(nav.children.length===tabs.length){
+  for(let i=0;i<tabs.length;i++){
+   const button=nav.children[i];
+   if(button.classList.contains('on')===(i===active))continue;
+   button.classList.toggle('on',i===active);
+   if(i===active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
+  return;
+ }
  nav.innerHTML=tabs.map(([k,t],i)=>action('nav'+i,ic(k,22)+`<span>${t}</span>`,(i===active?'on':''),i===active?'aria-current="page"':'')).join('');
 }
 const atDay=()=>action('pickday',`<b>${day.slice(0,4)!==current.slice(0,4)?day.slice(0,4)+'년 ':''}${dayLabel(day)}</b> <span>${weekday(day)}요일</span>${ic('calendar',20)}`,'pickday'+(day.slice(0,4)!==current.slice(0,4)?' long':''));
@@ -345,7 +360,7 @@ async function loadRoute(pts){
   roadLayer=false;routeView(routeDate,'도로 지도를 불러오지 못했어요. 저장된 경로를 표시합니다.');
  };
  try{
-  const {createMap}=await import('./map.mjs');
+  const {createMap}=await import('./map.mjs?v=20261222-speed2');
   if(!el.isConnected||serial!==mapSerial)return;
   mapObject=createMap(el,pts,{demo:example,roads:roadLayer,fail});
  }catch{
@@ -910,12 +925,12 @@ function refreshDay(){
  if(current!==d){if(day===current&&!modal.querySelector('form[data-form=entry]'))day=d;current=d;render();refreshStepSheet()}
  care?.refreshBanner();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar();if(active===0)updateLifeCard(instrument?.card)}});
 setInterval(autoCalendar,60000);
 setInterval(refreshDay,30000);
 if(!instrument)throw new Error('Clock unavailable');
-instrument.onCard?.(updateLifeCard);
-setInterval(()=>{if(active===0)updateLifeCard(instrument?.card)},1000);
+instrument.onCard?.(info=>{if(!document.hidden&&active===0)updateLifeCard(info)});
+setInterval(()=>{if(!document.hidden&&active===0)updateLifeCard(instrument?.card)},1000);
 mount(instrument,render).then(()=>{
  appReady=true;if(phone.connected)render();
  if(!phone.enabled&&read('motionAllowed',false))motion.start(false).then(()=>render());

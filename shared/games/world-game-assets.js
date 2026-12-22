@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20261221-pool3d9'
+ const revision='20261222-speed2'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -123,6 +123,30 @@
    const timer=setTimeout(()=>reject(Error('game_asset_timeout')),15000);
    work.then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
   });
+ }
+ // Start only the selected game's static resources on press. The click
+ // handler still owns access checks, progress synchronization and execution.
+ const hints=new Set();
+ if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',event=>{
+   if(event.button!==0||event.isPrimary===false||document.hidden)return;
+   const net=window.navigator?.connection;
+   if(net?.saveData||/2g/.test(net?.effectiveType||''))return;
+   const card=event.target.closest?.('button.gbtn[data-act="game-open"]');
+   if(!card||card.disabled||card.hidden||card.hasAttribute('data-play-scope-blocked')||card.hasAttribute('data-arcade-adult'))return;
+   const id=card.dataset.v;
+   if(!Object.prototype.hasOwnProperty.call(groups,id))return;
+   for(const url of groups[id]){
+    if(hints.has(url)||requests.has(url)||resourceReady(url))continue;
+    const hint=document.createElement('link');
+    hint.rel='preload';
+    hint.as=url.split('?')[0].endsWith('.css')?'style':'script';
+    hint.href=url;
+    const remove=()=>{hint.remove();hints.delete(url);};
+    hint.onload=hint.onerror=remove;
+    hints.add(url);document.head.append(hint);
+   }
+  },{capture:true,passive:true});
  }
  window.OjjudaGameAssets={
   revision,updateRevision,

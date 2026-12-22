@@ -153,7 +153,10 @@ function resize(){
  const box=$('view').getBoundingClientRect();if(!box.width||!box.height)return;
  w=box.width;h=box.height;
  const dpr=Math.min(window.devicePixelRatio||1,2);
- chart.width=Math.round(w*dpr);chart.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const width=Math.round(w*dpr),height=Math.round(h*dpr);
+ if(chart.width!==width)chart.width=width;
+ if(chart.height!==height)chart.height=height;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
  if(!userMoved&&!stablePose)view.alt=defaultAlt();
  drawSoon();
 }
@@ -367,8 +370,11 @@ function drawStars(){
  }
  ctx.globalAlpha=1;
 }
+let lastAzimuth,lastRulerWidth,lastRatio;
 function ruler(){
  const el=$('ruler'),rw=el.clientWidth,rh=28,dpr=Math.min(devicePixelRatio||1,2);
+ if(rw===lastRulerWidth&&lastRatio===dpr&&lastAzimuth===view.az)return;
+ lastRulerWidth=rw;lastRatio=dpr;lastAzimuth=view.az;
  if(el.width!==Math.round(rw*dpr)||el.height!==Math.round(rh*dpr)){el.width=Math.round(rw*dpr);el.height=Math.round(rh*dpr);}
  const g=el.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,rw,rh);g.font='11px ui-monospace,monospace';g.textAlign='center';
  const px=rw/100;
@@ -376,7 +382,9 @@ function ruler(){
   g.globalAlpha=clamp((rw/2-Math.abs(x-rw/2))/30,0,1);g.fillStyle=major?'#dce5eb':'#8e99a8';g.fillRect(x,2,1,major?8:4);
   if(major)g.fillText(dirs[wrap(n)/45],x,23);}
  g.globalAlpha=1;g.fillStyle=emphasis;g.beginPath();g.moveTo(rw/2-3,0);g.lineTo(rw/2+3,0);g.lineTo(rw/2,5);g.fill();
- $('angle').textContent=Math.round(wrap(view.az))%360+'°';$('bearingLabel').textContent=dir(view.az)+'쪽 하늘';
+ const angle=Math.round(wrap(view.az))%360+'°',label=dir(view.az)+'쪽 하늘';
+ if($('angle').textContent!==angle)$('angle').textContent=angle;
+ if($('bearingLabel').textContent!==label)$('bearingLabel').textContent=label;
 }
 function draw(){
  if(!w||!h)return;
