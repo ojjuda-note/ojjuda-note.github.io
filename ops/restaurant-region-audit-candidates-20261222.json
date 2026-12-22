@@ -1,0 +1,1158 @@
+{
+  "schemaVersion": 1,
+  "receivedAtKST": "2026-12-22",
+  "reviewedAtKST": "2026-12-22",
+  "sourceFile": "ojjuda-restaurant-list(8).md",
+  "candidateCount": 109,
+  "comparison": {
+    "restaurantSourceRows": 3904,
+    "dateAndWalkRows": 1447,
+    "previousCandidateRows": 692,
+    "method": "상호·지역·주소·이전 후보 및 공식 기관 자료 대조. SNS 및 일반 웹 원문은 후보 자료로 보존."
+  },
+  "counts": {
+    "proposed_for_publication": 17,
+    "existing_catalog_match": 4,
+    "existing_candidate_match": 2,
+    "pending_verification": 86
+  },
+  "policy": "공개 목록에서는 확인된 공식 자료 수록 이력만 제공. 영업시간·가격·예약·좌표·사진 미확인. 후보 원장은 공개 배포 제외.",
+  "candidates": [
+    {
+      "candidateNumber": 1,
+      "name": "탄방동 부키 Buki",
+      "region": "대전",
+      "locationHint": "대전 탄방동",
+      "description": "신상 카페 모음 소개 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DFrwslCScY3/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 2,
+      "name": "카페 인터뷰 체크메이트 Cafe Interview Checkmate",
+      "region": "대전",
+      "locationHint": "대전 둔산동",
+      "description": "새벽까지 여는 베이커리 카페 소개. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DbzoJMERWCc/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 3,
+      "name": "Twelve O 트웰브오",
+      "region": "대전",
+      "locationHint": "대전 유성구",
+      "description": "브런치·와인 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgJ7M1IEphL/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 4,
+      "name": "Que De Pain Bakers House",
+      "region": "대전",
+      "locationHint": "대전 둔산동 갤러리아타임월드 인근",
+      "description": "베이커리 2호점. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DIOgb0dzHNA/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 5,
+      "name": "올랄라 베이커리 2호점",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "신상 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgW8vj1OBmM/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 6,
+      "name": "행복한부엌쟁이의작은식탁",
+      "region": "충북",
+      "locationHint": "충북 청주 탑동",
+      "description": "반려동물 동반 브런치 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DSlqKDUEj5N/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 7,
+      "name": "CAFE KOSE 카페 코세",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgzZOEeO5FO/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 8,
+      "name": "푸릇 베이커리 카페",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "정원·연못 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DXtuP0iDMS1/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 9,
+      "name": "Kolding Coffee 콜딩커피",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "리뉴얼 재오픈 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Dd8An5-ErGr/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 10,
+      "name": "DAFT HOUSE 대프트하우스",
+      "region": "충북",
+      "locationHint": "충북 청주 운천동",
+      "description": "신상 브런치 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DWQagwFEyrf/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 11,
+      "name": "파이또파이",
+      "region": "충북",
+      "locationHint": "충북 청주 성안길",
+      "description": "신상 디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DXGcJEemNdQ/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 12,
+      "name": "이상한브랜드",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "카페·브런치·구제샵. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfKYL5CBOgI/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 13,
+      "name": "큰나무제빵소",
+      "region": "충북",
+      "locationHint": "충북 청주",
+      "description": "에펠탑 모형 대형 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DebofbKB8fs/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 14,
+      "name": "예그리나 카페",
+      "region": "충북",
+      "locationHint": "충북 청주 상당산성",
+      "description": "민간정원 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DM10r--vEBI/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-yegreena",
+      "verifiedAddress": "충청북도 청주시 상당구 낭성면 산성로 668",
+      "officialSourceUrl": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00208"
+    },
+    {
+      "candidateNumber": 15,
+      "name": "거부장",
+      "region": "세종",
+      "locationHint": "세종 조치원로 58-1",
+      "description": "돼지삼겹 전문 식당. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DFFqRGIMRBj/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 16,
+      "name": "수암골쪽갈비마을",
+      "region": "세종",
+      "locationHint": "세종 조치원",
+      "description": "쪽갈비 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DWQQHiBEujG/",
+      "status": "pending_verification",
+      "reason": "공식 자료의 증평점은 후보 조치원점과 다른 지점."
+    },
+    {
+      "candidateNumber": 17,
+      "name": "인생맥주",
+      "region": "세종",
+      "locationHint": "세종 조치원",
+      "description": "신상 맥주펍. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DSmNKLID2D4/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 18,
+      "name": "소성정식",
+      "region": "세종",
+      "locationHint": "세종 조치원",
+      "description": "한식 식당 소개. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DR8MuVEE72K/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 19,
+      "name": "ORCHARD 오차드",
+      "region": "세종",
+      "locationHint": "세종",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DVaNHXiEZGT/",
+      "status": "existing_candidate_match",
+      "previousCandidate": {
+        "date": "2026-12-20",
+        "candidateNumber": 30
+      },
+      "reason": "기존 미검증 후보와 동일 상호·지역으로 중복 신규 등록 제외. 기존 후보 상태 유지."
+    },
+    {
+      "candidateNumber": 20,
+      "name": "여수밀림슈퍼",
+      "region": "전남",
+      "locationHint": "전남 여수",
+      "description": "옛 슈퍼를 살린 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DQAwdoWgbO7/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 21,
+      "name": "RAINBLUR 레인블러",
+      "region": "전남",
+      "locationHint": "전남 여수시 덕충안길 94 1층",
+      "description": "붉은벽돌 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DYdfYzejCsm/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 22,
+      "name": "Keenboy the bake 킨보이베이크",
+      "region": "전남",
+      "locationHint": "전남 순천 왕지동",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DdQBi2LTNmR/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 23,
+      "name": "Daebu Café 대부카페",
+      "region": "전남",
+      "locationHint": "전남 여수",
+      "description": "언덕 위 대형 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DTjUT8qkmBW/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 24,
+      "name": "Mofin Sky 모핀스카이",
+      "region": "전남",
+      "locationHint": "전남 여수시 돌산읍 무술목길 59",
+      "description": "오션뷰 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DMpsa1FSWDK/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-moifin-sky",
+      "verifiedAddress": "전남광주통합특별시 여수시 돌산읍 평사리 1273-25",
+      "officialSourceUrl": "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=6834&mode=view",
+      "reason": "여수시 공식 지번 확인; 첨부 도로명 59는 지번과 일치하며 기존 모이핀(무술목길 50)과 별도 지점."
+    },
+    {
+      "candidateNumber": 25,
+      "name": "카페US",
+      "region": "전남",
+      "locationHint": "전남 여수시 신월로 415",
+      "description": "바닷가 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DW0dmR2mk3s/",
+      "status": "existing_catalog_match",
+      "existingId": "date-kto-d038cced"
+    },
+    {
+      "candidateNumber": 26,
+      "name": "NCNP",
+      "region": "전남",
+      "locationHint": "전남 여수 만성리 검은모래해변 인근",
+      "description": "대형 오션뷰 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DMzJ93Sx8v0/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-ncnp",
+      "verifiedAddress": "전남광주통합특별시 여수시 망양로 201 (만흥동)",
+      "officialSourceUrl": "https://m.yeosu.go.kr/health/info/model"
+    },
+    {
+      "candidateNumber": 27,
+      "name": "주말의명화",
+      "region": "전남",
+      "locationHint": "전남 여수시 화양면 고외2길 28",
+      "description": "마운틴뷰 디저트 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DZMp59SGq_h/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 28,
+      "name": "Pine Coffee & Dessert 파인커피",
+      "region": "전남",
+      "locationHint": "전남 순천",
+      "description": "디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DVyD4wgj6B1/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 29,
+      "name": "갯벌의조개 순천점",
+      "region": "전남",
+      "locationHint": "전남 순천",
+      "description": "조개전골 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DXNiDEIEwkp/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 30,
+      "name": "안자네밥상",
+      "region": "전남",
+      "locationHint": "전남 여수",
+      "description": "밥상 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DOch5CsAXnM/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 31,
+      "name": "여수 스카이카페 Yeosu Sky Café",
+      "region": "전남",
+      "locationHint": "전남 여수",
+      "description": "오션뷰 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DUuTPCKCfEu/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 32,
+      "name": "ode 오드",
+      "region": "대구",
+      "locationHint": "대구",
+      "description": "커피·칵테일·디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DKii4smS6Oy/",
+      "status": "existing_candidate_match",
+      "previousCandidate": {
+        "date": "2026-12-18",
+        "candidateNumber": 33
+      },
+      "reason": "기존 미검증 후보와 동일 상호·지역으로 중복 신규 등록 제외. 기존 후보 상태 유지."
+    },
+    {
+      "candidateNumber": 33,
+      "name": "Desio Espresso Bar 데시오",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "3층 에스프레소바. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DY0qwH9iIJo/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 34,
+      "name": "Cafe Moodan 카페무단",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "반려동물 동반 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DaK7XpLEmJ3/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 35,
+      "name": "Nice Goose 나이스구스",
+      "region": "대구",
+      "locationHint": "대구 동성로5길 94-19",
+      "description": "2층 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DTrTYDKk6qL/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 36,
+      "name": "MAMA DINING 마마다이닝",
+      "region": "대구",
+      "locationHint": "대구",
+      "description": "카페·다이닝. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DS4swAiksTi/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-mama-dining",
+      "verifiedAddress": "대구광역시 중구 동성로2길 21-5",
+      "officialSourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2fb37813-69e6-4ffc-ae74-a67465f265d1",
+      "reason": "관광 기사 상호를 확인하고 주소는 테이블링 및 다이닝코드의 동성로2길 21-5로 교차 확인(기사 주소 표기 차이)."
+    },
+    {
+      "candidateNumber": 37,
+      "name": "Ordinary Mood 오디너리무드",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "브런치·내추럴와인 하우스. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DdwFNeLki66/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 38,
+      "name": "Tanuki Cheesecake 타누키치즈케이크",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "치즈케이크 디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DdwFNeLki66/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 39,
+      "name": "Le POULDU 르풀뒤",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "담쟁이 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DZ4jW_Mhx79/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 40,
+      "name": "픽베이크 대구동성로점",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "베이커리. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DZCwkHkGG3h/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 41,
+      "name": "빠레뜨한남 동성로점",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgPU9w0v7bf/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 42,
+      "name": "인구커피",
+      "region": "대구",
+      "locationHint": "대구 동성로",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DMW24yay7Kn/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 43,
+      "name": "모두랑분식",
+      "region": "대구",
+      "locationHint": "대구 달서구 달구벌대로329길 50",
+      "description": "분식집. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DUiHe95lV-W/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 44,
+      "name": "굴뚝배기전골",
+      "region": "대구",
+      "locationHint": "대구",
+      "description": "굴뚝배기 전문 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DQiO4g6kVuu/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 45,
+      "name": "은골카페",
+      "region": "전북",
+      "locationHint": "전북 전주",
+      "description": "산자락 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DViqs_qEgh-/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 46,
+      "name": "Buco 부코",
+      "region": "전북",
+      "locationHint": "전북 전주",
+      "description": "브렉퍼스트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DTl5Ck2k1Rm/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 47,
+      "name": "향옥찻집",
+      "region": "전북",
+      "locationHint": "전북 전주시 완산구 향교길 104",
+      "description": "1928년 한옥 찻집. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DJZTh-DyLAV/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-hyangok",
+      "verifiedAddress": "전북특별자치도 전주시 완산구 향교길 104",
+      "officialSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=15334&menuCd=DOM_000000112001000000&paging=ok&startPage=2"
+    },
+    {
+      "candidateNumber": 48,
+      "name": "ALL DAY OFF 올데이오프",
+      "region": "전북",
+      "locationHint": "전북 전주",
+      "description": "컵케이크 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfyKGihzipw/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 49,
+      "name": "풍남문씨앗호떡",
+      "region": "전북",
+      "locationHint": "전북 전주 풍남문 인근",
+      "description": "씨앗호떡 길거리 음식점. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DfELfqtn4Pb/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-pungnammun-hotteok",
+      "verifiedAddress": "전북특별자치도 전주시 완산구 풍남문2길 22",
+      "officialSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000031&dataSid=16139&menuCd=DOM_000000112009004000&paging=ok&startPage=1"
+    },
+    {
+      "candidateNumber": 50,
+      "name": "Beurre Beurre 뵈르뵈르",
+      "region": "전북",
+      "locationHint": "전북 전주 에코시티",
+      "description": "버터 아이스크림 하우스, 청주 뵈르뵈르하우스와 다른 지점. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DXjidEgkoL0/",
+      "status": "pending_verification",
+      "reason": "공식 자료의 청주·부산 지점은 후보 전주 에코시티점과 다름."
+    },
+    {
+      "candidateNumber": 51,
+      "name": "카페안낙",
+      "region": "충남",
+      "locationHint": "충남 아산 신정호",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DPQOwL2EhFl/",
+      "status": "existing_catalog_match",
+      "existingId": "date-kto-ed1ebabd"
+    },
+    {
+      "candidateNumber": 52,
+      "name": "Cafe Cymbals 카페심벌즈",
+      "region": "충남",
+      "locationHint": "충남 아산",
+      "description": "고양이 마스코트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DHIwThvh12r/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 53,
+      "name": "in a frame 이너프레임",
+      "region": "충남",
+      "locationHint": "충남 아산 신정호",
+      "description": "화이트롤·소금빵 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DdrRajghhVU/",
+      "status": "pending_verification",
+      "reason": "공식 관광 포털에 소개된 초사동점과 후보 신정호수점의 동일 지점 여부 미확인."
+    },
+    {
+      "candidateNumber": 54,
+      "name": "Black Cuba Freedom 블랙쿠바프리덤",
+      "region": "충남",
+      "locationHint": "충남 아산",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DZhk5xNEfki/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-black-cuba-freedom",
+      "verifiedAddress": "충청남도 아산시 신정로 658 (방축동)",
+      "officialSourceUrl": "https://www.asan.go.kr/main/cms/?PageNo=10&category=&m_mode=view&no=131&pds_no=2022111811145370003&tb_nm=city_news_notice"
+    },
+    {
+      "candidateNumber": 55,
+      "name": "가든블룸 garden bloom",
+      "region": "충남",
+      "locationHint": "충남 아산시 둔포면 충무로 222-10",
+      "description": "정원 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/De_Ykr_zPPF/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-garden-bloom",
+      "verifiedAddress": "충청남도 아산시 둔포면 충무로 1222-10",
+      "officialSourceUrl": "https://www.asan.go.kr/main/cms/?PageNo=1213&m_mode=list&no=389&site_menu=02",
+      "reason": "첨부 충무로 222-10 대신 아산시 가맹점 공식 등록 주소 1222-10 및 인허가 자료 교차 확인."
+    },
+    {
+      "candidateNumber": 56,
+      "name": "Vatte 바테",
+      "region": "충남",
+      "locationHint": "충남 천안",
+      "description": "화이트 건물 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DJ_4VhSSXxz/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 57,
+      "name": "BoDE 보데",
+      "region": "강원",
+      "locationHint": "강원 춘천",
+      "description": "바스크치즈케이크 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DSr-GWVEsEF/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 58,
+      "name": "ROWINGCOFFEE 로잉커피",
+      "region": "서울",
+      "locationHint": "서울 망원동",
+      "description": "신상 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DTAdt8mkWzH/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 59,
+      "name": "Thomas Bakery 토마스베이커리",
+      "region": "서울",
+      "locationHint": "서울",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DhK2b-VSxoW/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 60,
+      "name": "Koffee Sniffer Classic 커피스니퍼 클래식",
+      "region": "서울",
+      "locationHint": "서울 성수 서울숲 인근",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DHnGUAIpjA0/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 61,
+      "name": "PIKT Roastery 픽트로스터리 망원점",
+      "region": "서울",
+      "locationHint": "서울 망원동",
+      "description": "로스터리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DeIkqcumTJY/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 62,
+      "name": "Maxim PLANT 맥심플랜트",
+      "region": "서울",
+      "locationHint": "서울",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgoZ7leDIAa/",
+      "status": "existing_catalog_match",
+      "existingId": "date-kto-33b84565"
+    },
+    {
+      "candidateNumber": 63,
+      "name": "페이퍼크레인",
+      "region": "서울",
+      "locationHint": "서울 을지로",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DahM8tFPurM/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 64,
+      "name": "Crac Crack 크랙크랙",
+      "region": "서울",
+      "locationHint": "서울",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DGXDwrYpY4j/",
+      "status": "pending_verification",
+      "reason": "공식 기사에 소개된 성남점과 후보 서울 소재 불일치."
+    },
+    {
+      "candidateNumber": 65,
+      "name": "KURARIE 쿠라리에",
+      "region": "서울",
+      "locationHint": "서울",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Df3uB-hGiKQ/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-kurarie",
+      "verifiedAddress": "서울특별시 강남구 언주로 842 1층 (신사동)",
+      "officialSourceUrl": "https://data.seoul.go.kr/dataList/OA-18424/S/1/datasetView.do"
+    },
+    {
+      "candidateNumber": 66,
+      "name": "Pachamama 파차마마",
+      "region": "서울",
+      "locationHint": "서울",
+      "description": "베이커리·커피 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DTdCArPEg_w/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 67,
+      "name": "LAMORE 라모레",
+      "region": "부산",
+      "locationHint": "부산 기장 일광",
+      "description": "해안 베이커리·피자 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DUwhf0kEi4b/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 68,
+      "name": "THE VILLAGE SHOP 더빌리지샵",
+      "region": "부산",
+      "locationHint": "부산 전포동",
+      "description": "디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgPzug7keK6/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-village-shop",
+      "verifiedAddress": "부산광역시 부산진구 동성로25번길 15 2층 (전포동)",
+      "officialSourceUrl": "https://www.foodsafetykorea.go.kr/portal/petKorea.do"
+    },
+    {
+      "candidateNumber": 69,
+      "name": "Rafter Village 래프터빌리지",
+      "region": "부산",
+      "locationHint": "부산 전포동",
+      "description": "베이커리 로스터리 브런치 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DgRUKF4o1pa/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 70,
+      "name": "SHEEP COFFEE 쉽커피 전포점",
+      "region": "부산",
+      "locationHint": "부산 전포동",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DZbtB34zeeW/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 71,
+      "name": "희소",
+      "region": "부산",
+      "locationHint": "부산 전포동",
+      "description": "비건 베이커리. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DUDwZ24kr-Q/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 72,
+      "name": "이지요드누보",
+      "region": "부산",
+      "locationHint": "부산 전포동",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DIxlkppJ-fu/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 73,
+      "name": "moonbell shelter 문벨쉘터",
+      "region": "부산",
+      "locationHint": "부산",
+      "description": "바닷가 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DJ6fsj4TBCU/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 74,
+      "name": "DOUGH 도우",
+      "region": "부산",
+      "locationHint": "부산",
+      "description": "피자 식당. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DL6kkn8Ro73/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 75,
+      "name": "우정원베이커리",
+      "region": "제주",
+      "locationHint": "제주 동쪽",
+      "description": "소나무숲 베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DejInmHB0wb/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-woojeongwon",
+      "verifiedAddress": "제주특별자치도 제주시 구좌읍 송당동2길 7-39",
+      "officialSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014274"
+    },
+    {
+      "candidateNumber": 76,
+      "name": "세미양 SEMIYANG",
+      "region": "제주",
+      "locationHint": "제주",
+      "description": "파머스 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/Dg1sQ0kiiW8/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 77,
+      "name": "해일리 Haeilri",
+      "region": "제주",
+      "locationHint": "제주",
+      "description": "데일리 베이크 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DTZ5OXfE4b_/",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-haeilri",
+      "verifiedAddress": "제주특별자치도 서귀포시 성산읍 한도로 269-37",
+      "officialSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013070"
+    },
+    {
+      "candidateNumber": 78,
+      "name": "천미당",
+      "region": "제주",
+      "locationHint": "제주 표선",
+      "description": "베이커리 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DgloSGFue_x/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 79,
+      "name": "아올아올 AolAol",
+      "region": "제주",
+      "locationHint": "제주",
+      "description": "베이커리. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DdbESKQDzRM/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 80,
+      "name": "미미록 MIMIRoK",
+      "region": "제주",
+      "locationHint": "제주 애월",
+      "description": "카이막·수제디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DD_DW-nSbtt/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 81,
+      "name": "벨라 YBELLA",
+      "region": "제주",
+      "locationHint": "제주 신화월드",
+      "description": "디저트 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DhHhuHFO8qg/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 82,
+      "name": "티카 TEACA",
+      "region": "경기",
+      "locationHint": "경기 성남 판교",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/Df4XRYPS4tj/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 83,
+      "name": "김성민커피 신별관",
+      "region": "경기",
+      "locationHint": "경기 수원 신동 카페거리",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DUIgftPAdEN/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 84,
+      "name": "Apples & Pears 애플스앤페어스",
+      "region": "경기",
+      "locationHint": "경기 수원",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DfXhNg0TuEc/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 85,
+      "name": "Serengeti Coffee 세렝게티커피 성남점",
+      "region": "경기",
+      "locationHint": "경기 성남",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DSZDRU6jxGp/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 86,
+      "name": "THE LITER 24 더리터24 수원세류점",
+      "region": "경기",
+      "locationHint": "경기 수원 세류동",
+      "description": "스페셜티 커피 카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DVPcI5qk6-H/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 87,
+      "name": "베스트빈 성남시청점",
+      "region": "경기",
+      "locationHint": "경기 성남",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/p/DSbq79wEpjF/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 88,
+      "name": "STONE cafe&bar 스톤",
+      "region": "경기",
+      "locationHint": "경기 수원",
+      "description": "돌 콘셉트 카페바. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DPnCyyqAcWF/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 89,
+      "name": "Lovecoffee Brewers 러브커피브루어스",
+      "region": "경기",
+      "locationHint": "경기 수원",
+      "description": "카페. 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DKuVa76zBGA/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 90,
+      "name": "요이 yoee",
+      "region": "경기",
+      "locationHint": "경기 수원시 영통구 센트럴파크로127번길 100",
+      "description": "신상 카페. 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/reel/DLmVKBET21y/",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 91,
+      "name": "라이드 올스테이 카페 클럽",
+      "region": "광주",
+      "locationHint": "광주 동명동 218-3 1층",
+      "description": "디저트 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/explore/locations/103835561629492",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 92,
+      "name": "탄코 TANCO",
+      "region": "울산",
+      "locationHint": "울산 남구 남중로 43 1층",
+      "description": "주차장 있는 신상 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://place.hongsi.io/p/d3256150-176a-4f72-a302-e215feaa9e32",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 93,
+      "name": "더 팜 스뫌란드",
+      "region": "울산",
+      "locationHint": "울산 울주군 삼남읍 방기2길 9-6",
+      "description": "실내정원 대형 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://ominiverse.tistory.com/149",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 94,
+      "name": "오드밀 odd meal",
+      "region": "울산",
+      "locationHint": "울산 남구 왕생로128번길 30 1층",
+      "description": "치아바타 샌드위치 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://place.hongsi.io/p/01c31ef5-d1e1-4d8d-931e-6a701069fbaa",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 95,
+      "name": "원밀리스",
+      "region": "울산",
+      "locationHint": "울산 남구 돋질로239번길 36-1 1층",
+      "description": "디저트 베이커리 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://place.hongsi.io/p/bd742691-e174-4fc6-8712-029a06a7a999",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 96,
+      "name": "프랭크커핀바 울산점",
+      "region": "울산",
+      "locationHint": "울산 남구 번영로166번길 17 1층",
+      "description": "구움과자 카페, 다른 지점과 별도(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://place.hongsi.io/p/7e3c8601-4c53-4e31-96e1-e7a999745079",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 97,
+      "name": "카페 키린느 Kilinneu",
+      "region": "경남",
+      "locationHint": "경남 김해시 김해대로2272번안길 31 1층",
+      "description": "디저트 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/cafe.kirine?igsh=MWMwZWN5ZXo4cTJu",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 98,
+      "name": "카페 노드 Cafe NOD",
+      "region": "경남",
+      "locationHint": "경남 김해시 경원로55번길 2 103호",
+      "description": "브런치·파스타·와인 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/Cafe.NOD",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 99,
+      "name": "크레파스카페",
+      "region": "경남",
+      "locationHint": "경남 김해시 강동마을길 58",
+      "description": "디저트 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/crapascafe?igsh=MXF4NjQyYXpyaGF3cw%3D%3D",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 100,
+      "name": "카페일분",
+      "region": "경남",
+      "locationHint": "경남 김해시 내동 1126-2 111호",
+      "description": "카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/explore/locations/263401194330045",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 101,
+      "name": "달 201-1",
+      "region": "경남",
+      "locationHint": "경남 김해시 내동",
+      "description": "카페·샌드위치(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://www.instagram.com/explore/locations/109322094896773",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 102,
+      "name": "디저트당북",
+      "region": "경북",
+      "locationHint": "경북 안동시 당북1길 56",
+      "description": "신상 베이커리 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://place.hongsi.io/p/c8912175-3385-4e9d-9cd8-8beb20b8b1e2",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 103,
+      "name": "폴모스트",
+      "region": "경북",
+      "locationHint": "경북 안동 암산유원지 인근",
+      "description": "대형 베이커리 카페(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://in-daily.tistory.com/65",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-foremost",
+      "verifiedAddress": "경상북도 안동시 남후면 암산1길 15",
+      "officialSourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=33573"
+    },
+    {
+      "candidateNumber": 104,
+      "name": "맘모스제과",
+      "region": "경북",
+      "locationHint": "경북 안동시 문화광장길 34",
+      "description": "크림치즈빵 베이커리(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://cboard.net/q/%EA%B2%84%EA%B8%B0-%EC%95%88%EB%8F%99%EC%97%90%EC%84%9C-%EA%BC%AD-%EA%B0%80%EB%B4%90%EC%95%BC-%ED%95%A0-%EC%B9%B4%ED%8E%98-5%EA%B3%B3-%EC%B6%94%EC%B2%9C%ED%95%B4%EC%A3%BC%EC%84%B8%EC%9A%94-ODAyMDhfNDg4MjE1MTQx",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-mammoth-bakery",
+      "verifiedAddress": "경상북도 안동시 문화광장길 34 (남부동)",
+      "officialSourceUrl": "https://french.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=79607"
+    },
+    {
+      "candidateNumber": 105,
+      "name": "월영당",
+      "region": "경북",
+      "locationHint": "경북 안동 월영교 인근",
+      "description": "한옥 카페(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://cboard.net/q/%EA%B2%84%EA%B8%B0-%EC%95%88%EB%8F%99%EC%97%90%EC%84%9C-%EA%BC%AD-%EA%B0%80%EB%B4%90%EC%95%BC-%ED%95%A0-%EC%B9%B4%ED%8E%98-5%EA%B3%B3-%EC%B6%94%EC%B2%9C%ED%95%B4%EC%A3%BC%EC%84%B8%EC%9A%94-ODAyMDhfNDg4MjE1MTQx",
+      "status": "existing_catalog_match",
+      "existingId": "date-wolyeongdang-andong"
+    },
+    {
+      "candidateNumber": 106,
+      "name": "얼렌드커피",
+      "region": "경북",
+      "locationHint": "경북 안동",
+      "description": "로컬 카페(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://cboard.net/q/%EA%B2%84%EA%B8%B0-%EC%95%88%EB%8F%99%EC%97%90%EC%84%9C-%EA%BC%AD-%EA%B0%80%EB%B4%90%EC%95%BC-%ED%95%A0-%EC%B9%B4%ED%8E%98-5%EA%B3%B3-%EC%B6%94%EC%B2%9C%ED%95%B4%EC%A3%BC%EC%84%B8%EC%9A%94-ODAyMDhfNDg4MjE1MTQx",
+      "status": "pending_verification",
+      "reason": "공식 기관 자료에서 동일 상호·지점·주소의 공개 등록 기준 충족 근거 미확보."
+    },
+    {
+      "candidateNumber": 107,
+      "name": "396커피컴퍼니",
+      "region": "경북",
+      "locationHint": "경북 안동",
+      "description": "스페셜티 카페(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://cboard.net/q/%EA%B2%84%EA%B8%B0-%EC%95%88%EB%8F%99%EC%97%90%EC%84%9C-%EA%BC%AD-%EA%B0%80%EB%B4%90%EC%95%BC-%ED%95%A0-%EC%B9%B4%ED%8E%98-5%EA%B3%B3-%EC%B6%94%EC%B2%9C%ED%95%B4%EC%A3%BC%EC%84%B8%EC%9A%94-ODAyMDhfNDg4MjE1MTQx",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-396-coffee",
+      "verifiedAddress": "경상북도 안동시 옥동길 32",
+      "officialSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c8b18403-8a93-4b9e-b2f0-a8a09fc120fb",
+      "reason": "공식 관광 소개의 옥동 소재 본점이며 매장 공식 사이트에서 도로명 확인."
+    },
+    {
+      "candidateNumber": 108,
+      "name": "카페 아래헌",
+      "region": "경북",
+      "locationHint": "경북 경주시 보불로 181",
+      "description": "베이커리 카페(웹검색 보완). 영업시간·가격 미확인.",
+      "sourceUrl": "https://sun911kr.tistory.com/entry/%EA%B2%BD%EC%A3%BC-%EB%B3%B4%EB%AC%B8-%EC%8B%A0%EC%83%81-%EC%B9%B4%ED%8E%98-%EC%B9%B4%ED%8E%98-%EC%95%84%EB%9E%98%ED%97%8C",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-araeheon",
+      "verifiedAddress": "경상북도 경주시 보불로 181",
+      "officialSourceUrl": "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7287&mnu_uid=4812"
+    },
+    {
+      "candidateNumber": 109,
+      "name": "두낫디스터브 경주점",
+      "region": "경북",
+      "locationHint": "경북 경주",
+      "description": "능뷰 베이커리 카페, 다른 지점과 별도(웹검색 보완). 주소·영업시간·가격 미확인.",
+      "sourceUrl": "https://momoya53.tistory.com/category/%EC%9D%BC%EC%83%81%20%EB%A7%9B%EC%A7%91%20%EA%B3%B5%EC%9C%A0%21",
+      "status": "proposed_for_publication",
+      "publicId": "local-candidate-20261222-do-not-disturb-gyeongju",
+      "verifiedAddress": "경상북도 경주시 첨성로 71-1",
+      "officialSourceUrl": "https://gyeongju.go.kr/tour/page.do?mnu_uid=4671"
+    }
+  ]
+}
