@@ -6,6 +6,7 @@ ojjuda-directory[data-ready] {
   --od-line:var(--settings-line,var(--line,#ddd));
   --od-bg:var(--settings-surface,var(--paper,transparent));
 }
+ojjuda-directory[data-ready] ~ .od-park-fallback,
 ojjuda-directory[data-ready] + .settingsAppLinks,
 ojjuda-directory[data-ready] + .od-fallback,
 ojjuda-directory[data-ready] + .od-fallback + .map-service-links {display:none!important}
@@ -39,3 +40,17 @@ ojjuda-directory[data-ready] a:active {opacity:.72}
 .ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-heading {font-size:15px;font-weight:700;letter-spacing:-.035em}
 .ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-row {min-height:50px;font-size:15px}
 .ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-group {border-radius:18px}
+
+/* Use the installed seasonal artwork at the original responsive size. */
+.od-has-agit .ojjuda-service-home[data-act="tab"] {--od-mark:var(--od-agit)}
+.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]) {--od-mark:var(--od-park)}
+.od-has-pajang .ojjuda-service-home {--od-mark:var(--od-pajang)}
+:is(.od-has-agit .ojjuda-service-home[data-act="tab"],.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]),.od-has-pajang .ojjuda-service-home) > .ojjuda-service-logo {
+  background:var(--od-mark) center / contain no-repeat!important;
+  border-radius:32%;mask:none!important;filter:none!important;
+}
+:is(.od-has-agit .ojjuda-service-home[data-act="tab"],.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]),.od-has-pajang .ojjuda-service-home) > .ojjuda-service-logo > * {visibility:hidden}
+.od-has-pajang .ojjuda-service-home .pajang-official-logo::before,
+.od-has-pajang .ojjuda-service-home .pajang-official-logo::after {content:none!important}
+.od-has-star .sky-brand .brand-emblem img {content:var(--od-star);border-radius:32%}
+.od-has-lifetime #healthDashboard .topwrap .brand img {content:var(--od-lifetime);border-radius:32%}
