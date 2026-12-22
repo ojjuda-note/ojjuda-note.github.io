@@ -62,10 +62,10 @@ def stage(site, cache_dir=None):
     # Raw checkouts continue to use the originals until all variants are available.
     page = site / "park" / "index.html"
     html = page.read_text()
-    tag = '<html lang="ko">'
+    tag = '<html lang="ko"'
     if tag not in html:
         raise ValueError("Park document tag missing")
-    page.write_text(html.replace(tag, '<html lang="ko" data-park-webp>', 1))
+    page.write_text(html.replace(tag, '<html lang="ko" data-park-webp', 1))
 
 
 if __name__ == "__main__":
