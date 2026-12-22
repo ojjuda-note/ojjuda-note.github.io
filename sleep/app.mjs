@@ -1,5 +1,5 @@
-import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=14'
-import {verify,release,remember} from './media.mjs?v=14'
+import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=18'
+import {verify,release,remember} from './media.mjs?v=18'
 
 export function mountSleep(root, {beforePlay} = {}) {
   let suspended = false
@@ -8,6 +8,20 @@ export function mountSleep(root, {beforePlay} = {}) {
   const clock = () => performance.now()/1000
   const verified = new Map()
   let items = [], category = '전체', active, hold, hide
+  const exit = document.createElement('button')
+  exit.type = 'button'; exit.className = 'night-exit'; exit.textContent = '닫기'
+  exit.setAttribute('aria-label','수면제 재생 닫기')
+  night.append(exit)
+  function leaveNight() {
+    if (active) stop(active)
+    else { night.hidden = true; main.hidden = false; unlockOrientation(); updatePreviews() }
+  }
+  exit.addEventListener('click',leaveNight)
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!root.hidden&&!night.hidden){
+      event.preventDefault(); leaveNight()
+    }
+  })
 
   function message(text) {
     $('p').textContent = text
@@ -53,6 +67,8 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (cached && cached.ready === ready) return cached.row
     const row = document.createElement(ready ? 'button' : 'article')
     row.className = 'card'
+    if (ready) row.type = 'button'
+    else row.setAttribute('aria-disabled','true')
     const poster = new Image()
     poster.alt = ''
     poster.loading = 'lazy'
@@ -84,7 +100,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     line('category',item.category)
     line('title',item.title)
     if (item.mood) line('mood',item.mood)
-    if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
+    if (ready && item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
     if (ready) row.onclick = () => play(item)
     cards.set(item,{ready,row})
     return row
@@ -96,10 +112,19 @@ export function mountSleep(root, {beforePlay} = {}) {
     refresh = 0
     const picks = tonight(items.filter(item => verified.has(item)))
     const all = category === '전체'
-    const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
-      : items.filter(item=>item.category === category)
+    const ready = items.filter(item=>verified.has(item));
+    const pending = items.filter(item=>!verified.has(item));
+    const rows = all ? [...picks,...ready.filter(item=>!picks.includes(item)),...pending]
+      : [...ready,...pending].filter(item=>item.category === category)
     $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
-    for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
+    for (const tab of $('nav').children) {
+      tab.setAttribute('aria-pressed',tab.dataset.name === category)
+      const count=tab.querySelector('small')
+      if(count) {
+        const available=ready.filter(item=>item.category===tab.dataset.name).length
+        count.textContent=available ? available+'개 재생 가능' : '준비 중'
+      }
+    }
     // Keep unchanged playing previews mounted when another recording verifies.
     const list = $('#list')
     const next = rows.map(card)
@@ -188,7 +213,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (reason === 'error') {
       release(s.pair)
       verified.delete(s.item)
-      message('미디어를 재생할 수 없어요.')
+      message('미디어를 재생할 수 없어요. 다른 테마를 선택해 주세요.')
       render()
     }
     night.hidden = true
@@ -210,7 +235,8 @@ export function mountSleep(root, {beforePlay} = {}) {
 
   async function play(item) {
     const pair = verified.get(item)
-    if (suspended || active || !pair) return
+    if (suspended || active) return
+    if (!pair) { message('아직 준비 중인 테마예요.'); return }
     beforePlay?.()
     const s = active = Object.assign(new Session(), {
       item,pair,intro:Infinity,video:document.createElement('video'),audio:new Audio(),abort:new AbortController()
@@ -219,8 +245,10 @@ export function mountSleep(root, {beforePlay} = {}) {
     main.hidden = true
     updatePreviews()
     night.hidden = false
-    hint.hidden = true
+    hint.textContent = '재생을 준비하고 있어요…'
+    hint.hidden = false
     night.prepend(s.video)
+    exit.focus({preventScroll:true})
     s.start(clock())
     const fail = () => stop(s,'error')
     const waiting = new Set([s.video,s.audio])
@@ -255,6 +283,7 @@ export function mountSleep(root, {beforePlay} = {}) {
       s.timer = setInterval(()=>tick(s),100)
       await playing
       if (active !== s) return
+      hint.hidden = true
       // Start the entrance after buffering, keeping the original session deadline.
       s.intro = clock()
       const now = s.ctx.currentTime
@@ -275,7 +304,7 @@ export function mountSleep(root, {beforePlay} = {}) {
 
   night.oncontextmenu = event => event.preventDefault()
   night.onpointerdown = event => {
-    if (!active || !event.isPrimary || event.button !== 0) return
+    if (event.target === exit || !active || !event.isPrimary || event.button !== 0) return
     if (!hint.hidden) return stop(active)
     night.setPointerCapture(event.pointerId)
     hold = setTimeout(()=>{
@@ -311,7 +340,7 @@ export function mountSleep(root, {beforePlay} = {}) {
   })
   async function loadCatalog() {
     try {
-      const catalog = await fetch(new URL('./catalog.json?v=14',import.meta.url)).then(response=>response.json())
+      const catalog = await fetch(new URL('./catalog.json?v=18',import.meta.url)).then(response=>response.json())
       items = catalog.filter(item=>item.status === 'pending')
       const counts = new Map()
       for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)

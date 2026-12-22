@@ -8,7 +8,7 @@
     ['pajang','파장','/pajang/','pajang'],
     ['star','별보기','/star/','star'],
     ['lifetime','수명시계','/lifetime/','lifetime'],
-    ['focus','포커스','/tester/?from=focus','focus']
+    ['focus','포커스','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
   ];
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
   class Directory extends HTMLElement {
@@ -33,14 +33,14 @@
         item.append(img, document.createTextNode(name));
         if (id === 'focus') {
           const note = document.createElement('small');
-          note.textContent = '테스터 신청';
+          note.textContent = '테스터 설치';
           item.append(note);
         }
         grid.append(item);
       }
       const info = document.createElement('div');
       info.className = 'od-info';
-      for (const [name,path] of [['오쭈다 소개','/guide.html#main'],['앱별 사용법','/guide.html#'+app[3]],['공식 웹사이트','/']]) {
+      for (const [name,path] of [['포커스 테스터 신청','/tester/?from=focus'],['오쭈다 소개','/guide.html#main'],['앱별 사용법','/guide.html#'+app[3]],['공식 웹사이트','/']]) {
         const a = document.createElement('a');
         a.href = path;
         a.target = '_top';

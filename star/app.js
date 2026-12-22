@@ -1,13 +1,13 @@
-import {bindLocationSwitch} from './location-access.js?v=20261220-ux2';
+import {bindLocationSwitch} from './location-access.js?v=20261222-evening3';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261220-ux2';
-import {observerPlace,positionOf} from './sky-location.js?v=20261220-ux2';
-import {readStar,starLink} from './star-entry.js?v=20261220-ux2';
+import {photoViewer} from './photos.js?v=20261222-evening3';
+import {observerPlace,positionOf} from './sky-location.js?v=20261222-evening3';
+import {readStar,starLink} from './star-entry.js?v=20261222-evening3';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -794,7 +794,13 @@ export async function showMap(params,signal){
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }
+ if(!loc.live&&!loc.approx){
+  $('place').textContent='위치 확인 중 · 임시 서울 기준';
+  $('gpsSource').textContent='위치를 확인하고 있어요. 확인 전에는 서울 기준이에요.';
+ }
  bindLocationSwitch({signal,input:$('gpsSwitch'),change:applyPlace,
+  settled:()=>{if(!loc.live&&!loc.approx){$('place').textContent='서울 기준';$('gpsSource').textContent='위치를 확인하지 못해 서울 기준으로 보여드려요.';}},
+  busy:value=>{if(value){$('place').textContent='위치 확인 중';$('gpsSource').textContent='현재 위치 확인 중 · 확인 전에는 기존 기준이에요.';}else if(loc.live||loc.approx){$('place').textContent=loc.live?'내 위치':'주변 지역';$('gpsSource').textContent='사용 위치: '+$('place').textContent;}},
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();

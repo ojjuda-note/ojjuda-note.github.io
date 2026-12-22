@@ -97,8 +97,9 @@ final class FocusMenu extends AlertDialog.Builder {
             row.setCompoundDrawablesRelative(null,null,Skin.icon(c,R.drawable.ic_right,paper?Skin.SECONDARY:Skin.MUTED,16),null);
         }
         StateListDrawable background=new StateListDrawable();
-        background.addState(states[0],Skin.button(c,paper?0xffe4f2ea:0xff293b35,0,12));
-        background.addState(states[1],Skin.button(c,Color.TRANSPARENT,0,12));
+        background.addState(states[0],Skin.button(c,paper?0xffefe5fc:0xff3d2d52,0,14));
+        background.addState(states[1],Skin.button(c,Color.TRANSPARENT,0,14));
         row.setBackground(background);
     }
 }
+

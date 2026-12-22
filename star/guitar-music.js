@@ -8,9 +8,9 @@ document.body.append(track);
 const preference = 'ojjuda.star.guitar.enabled';
 const bookmark = 'ojjuda.star.guitar.time';
 const file = './assets/audio/starlight-guitar.mp3?v=steady-c';
-let enabled = true;
+let enabled = false;
 let position = 0;
-try { enabled = localStorage.getItem(preference) !== 'off'; } catch {}
+try { enabled = localStorage.getItem(preference) === 'on'; } catch {}
 try { position = Number(sessionStorage.getItem(bookmark)) || 0; } catch {}
 
 let leaving = false;
@@ -113,7 +113,7 @@ window.addEventListener('pagehide', () => { leaving = true; suspend(); });
 document.addEventListener('freeze', () => { leaving = true; suspend(); });
 window.addEventListener('pageshow', event => {
   leaving = false;
-  try { enabled = localStorage.getItem(preference) !== 'off'; } catch {}
+  try { enabled = localStorage.getItem(preference) === 'on'; } catch {}
   if (event.persisted) {
     try {
       const saved = Number(sessionStorage.getItem(bookmark));
@@ -131,6 +131,6 @@ export function leaveFilm() {
 }
 window.addEventListener('storage', event => {
   if (event.key !== preference) return;
-  enabled = event.newValue !== 'off';
+  enabled = event.newValue === 'on';
   if (!enabled) suspend();
 });

@@ -188,6 +188,8 @@
     link(apps, 'app-pajang', '파장', '/pajang/');
     link(apps, 'app-star', '별보기', '/star/');
     link(apps, 'app-lifetime', '수명시계', '/lifetime/');
+    link(apps, 'app-focus', '포커스(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
+    link(apps, 'app-focus-tester', '포커스 테스터 신청', '/tester/?from=focus');
     const directory = document.createElement('ojjuda-directory');
     directory.setAttribute('current', 'park');
     directory.addEventListener('click', leaveForApp);
@@ -232,7 +234,7 @@
       if (stale()) return;
       const on = locationIsEnabled();
       button.setAttribute('aria-checked', String(on));
-      state.textContent = on ? '켜짐' : '꺼짐';
+      state.textContent = !on ? '꺼짐' : distancePermission?.state === 'denied' ? '권한 필요' : (!distancePermission || distancePermission.state === 'granted') && positionIsRecent(nearbyPosition) ? '켜짐' : '위치 확인 필요';
       const message = typeof text === 'string' ? text.trim() : '';
       help.textContent = message;
       help.hidden = !message;
@@ -270,7 +272,9 @@
       if (!item.isConnected || stale()) { stop(); return; }
       if (!pending) paint();
     });
-    stopLocationRow = stop;
+    const onStatus = () => { if(item.isConnected&&!stale()&&!pending)paint(help.textContent); };
+    document.addEventListener('ojjuda:park-location-status',onStatus);
+    stopLocationRow = () => { stop(); document.removeEventListener('ojjuda:park-location-status',onStatus); };
   }
 
   function syncSettingsBack() {

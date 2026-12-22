@@ -1,4 +1,4 @@
-import {healthTools} from './tools.mjs?v=20261216-active1';
+import {healthTools} from './tools.mjs?v=20261222-evening3';
 import {deviceSnapshot} from './device.mjs?v=20261222-speed2';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
@@ -573,6 +573,10 @@ const timeinput=tm=>field('시각',`<input type="time" name="tm" value="${tm}" r
 const choose=(name,opts,v)=>`<div class="optgroup">${opts.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}" required ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 const tools=healthTools({state:()=>({x,current,day,range}),action,field,choose,numinput,safe,show,done,flash,ic,modal,routeList,nowTime,goTo:d=>{day=d}});
 const care=journal?.create({state:()=>({x,current,example}),action,show,safe,nowTime,ic,field,numinput,val,M});
+function defaultMeal(tm){
+ const hour=Number(String(tm).split(':')[0]);
+ return hour>=5&&hour<11?'아침':hour>=11&&hour<15?'점심':hour>=17&&hour<22?'저녁':'간식';
+}
 function addLog(k,item=null,dt=day){
  if(!Object.hasOwn(M,k))return;
  const o=M[k],existing=item??(o.total?rows(x,k,dt).at(-1):null),v=existing?.v??'';
@@ -580,7 +584,7 @@ function addLog(k,item=null,dt=day){
  let controls='';
  controls=care?.customField(k,v)||'';
  if(!controls&&k==='sleep')controls=`<div class="two">${numinput('수면 시간','h',v===''?'':Math.floor(v/60),0,24)}${numinput('분','min',v===''?0:v%60,0,59)}</div>`;
- else if(!controls&&o.items)controls=choose('v',o.items.map(q=>[q,q]),v||o.items[0]);
+ else if(!controls&&o.items)controls=choose('v',o.items.map(q=>[q,q]),v||(k==='meal'?defaultMeal(tm):o.items[0]));
  else if(!controls)controls=numinput((o.total?'하루 총 ':'')+o.name+' ('+o.unit+')','v',v,o.total||['alcohol','smoking','caffeine'].includes(k)?0:o.decimal?0.1:1,o.max,o.decimal);
  if(k==='water'||k==='workout')controls+=`<div class="inline increments">${(k==='water'?[100,200,500]:[10,20,30]).map(n=>action('increase:'+n,'+'+n+' '+o.unit,'soft')).join('')}</div>`;
  if(k==='meal')controls+=tools.mealFields(existing);
@@ -599,7 +603,7 @@ function editEvent(i){
  const type=i?.k??journal?.defaultEvent??'walk',repeat=!!i?.repeat;
  const body=choose('k',Object.keys(E).map(k=>[k,E[k].name]),type)+
  field('일정 이름',`<input type="text" required name="title" maxlength="48" placeholder="${journal?.exampleTitle||'예) 저녁 산책'}" value="${safe(i?.title)}">`)+
- `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||'09:00')}</div>
+ `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||nowTime())}</div>
  <label class="checkrow"><input name="repeat" type="checkbox" ${repeat?'checked':''}>매일 반복</label>
  <div id="repeatUntil" ${repeat?'':'hidden'}>${field('종료일 (선택)',`<input type="date" name="until" max="2200-12-31" value="${i?.until||''}">`)}</div>
  ${care?.stockField(i,type)||''}

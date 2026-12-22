@@ -71,7 +71,7 @@ public final class FocusAiEditorActivity extends Activity {
     private int dp(int v){return Skin.dp(this,v);}
     private TextView text(String s,int size){return Skin.text(this,s,size,Skin.LIGHT,true);}
     private TextView button(LinearLayout row,String s,Runnable click){
-        TextView v=text(s,14);v.setGravity(Gravity.CENTER);v.setBackground(Skin.button(this,Skin.PANEL,Skin.LINE,10));
+        TextView v=text(s,14);v.setGravity(Gravity.CENTER);v.setBackground(Skin.button(this,Skin.PANEL,Skin.LINE,14));
         LinearLayout.LayoutParams weight=new LinearLayout.LayoutParams(0,-1,1);weight.setMargins(dp(2),dp(2),dp(2),dp(2));
         v.setFocusable(true); row.addView(v,weight);v.setOnClickListener(k->click.run());return v;
     }
@@ -115,7 +115,7 @@ public final class FocusAiEditorActivity extends Activity {
 
         frame=new StudioCanvas(this);picture.addView(frame,new FrameLayout.LayoutParams(-1,-1));
         originalBadge=Skin.text(this,"원본",13,Skin.LIGHT,true);originalBadge.setGravity(Gravity.CENTER);
-        originalBadge.setPadding(dp(12),dp(4),dp(12),dp(4));originalBadge.setBackground(Skin.box(this,0xd91a211b,0,16));
+        originalBadge.setPadding(dp(12),dp(4),dp(12),dp(4));originalBadge.setBackground(Skin.box(this,0xd91e1928,0,16));
         originalBadge.setVisibility(View.GONE);originalBadge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams badgePosition=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);
         badgePosition.setMargins(dp(12),dp(12),dp(12),0);picture.addView(originalBadge,badgePosition);
@@ -545,3 +545,4 @@ public final class FocusAiEditorActivity extends Activity {
         b.putStringArrayList("inputs",ids);b.putBoolean("expanded",expanded);b.putString("tool",op.id);b.putString("scope",scope);b.putInt("amount",amount);b.putParcelable("reference",reference);}
     @Override protected void onDestroy(){backGuard.clear();closed=true;main.removeCallbacks(previewAfterAdjustment);worker.shutdownNow();if(photoPair!=null)photoPair.close();if(frame!=null)frame.photos(null,null);if(original!=null)original.recycle();if(result!=null)result.recycle();super.onDestroy();}
 }
+

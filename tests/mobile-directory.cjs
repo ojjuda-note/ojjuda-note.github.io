@@ -16,11 +16,12 @@ const read = path => fs.readFileSync(path, 'utf8');
       return route.fulfill({contentType:'text/html',body:'<meta charset=utf-8><div id="healthDashboard"><dialog id="sheet"></dialog></div><div id="station" class="account-settings"><ojjuda-service-banners current="pajang"></ojjuda-service-banners></div>'});
     });
     await page.goto('https://fixture.test/');
-    for(const style of ['features/account/settings-list.css','features/home/party-home.css','shared/brand/app-directory.css'])
+    for(const style of ['features/account/settings-list.css','features/home/party-home.css','shared/brand/app-directory.css','shared/brand/mobile.css'])
       await page.addStyleTag({content:read(style)});
     for(const file of ['shared/brand/app-directory.js','shared/brand/service-banners.js','features/home/party-home.js'])
       await page.addScriptTag({content:read(file)});
     await page.evaluate(()=>{
+      document.documentElement.dataset.oj='agit';
       document.body.insertAdjacentHTML('beforeend',['agit','park','star'].map(id=>'<ojjuda-directory current="'+id+'"></ojjuda-directory>').join(''));
       const sheet=document.querySelector('#sheet');
       sheet.innerHTML='<div><details class="settingsAppLinks"></details></div>';
@@ -42,8 +43,9 @@ const read = path => fs.readFileSync(path, 'utf8');
       await page.setViewportSize({width,height:820});
       for(const el of await page.locator('ojjuda-directory').all()){
         assert.equal(await el.locator('.od-grid a').count(),5);
+        assert.equal(await el.locator('a[href^="https://play.google.com/store/"]').count(),1);
         assert.equal(await el.locator('[aria-current]').count(),1);
-        assert.equal(await el.locator('.od-info a').count(),3);
+        assert.equal(await el.locator('.od-info a').count(),4);
         assert.equal(await el.locator('a[href="/tester/?from=focus"]').count(),1);
         assert.ok(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
       }
