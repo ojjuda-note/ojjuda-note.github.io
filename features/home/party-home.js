@@ -68,7 +68,7 @@
       </section>
       <section class="party-hero" aria-labelledby="party-room-heading">
         <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async">
-        <h2 id="party-room-heading">파티룸</h2>
+        <h2 id="party-room-heading"><a data-party-roof href="/agit2/" aria-label="파티룸 · 옥상 입장">파티룸 ${icon('next')}</a></h2>
         <div class="party-cta" data-party-return hidden></div>
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </section>
@@ -184,6 +184,7 @@
     if (node.matches('a[data-v="yut"],a[data-v="onecard"]') && node.closest('.arcade-home'))
       remember(member,node.dataset.v);
     if (!node.closest('[data-party-home]')) return;
+    if(node.hasAttribute('data-party-roof')&&window.__agitMobile19===true)node.href='ojjuda://agit-roof/open';
     if (node.matches('[data-party-login],.party-room-login') && !event.ctrlKey && !event.metaKey) {
       const action = node.dataset.partyLogin || 'browse';
       try { sessionStorage.setItem(requestKey,JSON.stringify({action,until:Date.now()+600000})); } catch {}
@@ -225,7 +226,7 @@
     </style><section aria-label="시계와 날씨"><canvas aria-hidden="true"></canvas><span></span><time></time><small></small><a href="/agit2/" aria-label="파티룸 · 옥상 입장">파티룸 ›</a></section>`;
     // Android installs its roof handler after page load. Resolve on the actual tap.
     const roof=root.querySelector('a');
-    const destination=()=>window.__agitMobile19===true?'ojjuda://agit-roof/open':'/agit2/';
+    const destination=()=>window.__agitMobile19===true?'ojjuda://agit-roof/open':document.documentElement.dataset.playStoreAgit==='true'?'/agit2/?play_store=1':'/agit2/';
     roof.href=destination();
     roof.addEventListener('click',()=>{roof.href=destination();});
    }
