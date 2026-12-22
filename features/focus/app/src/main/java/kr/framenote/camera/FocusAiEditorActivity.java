@@ -545,4 +545,3 @@ public final class FocusAiEditorActivity extends Activity {
         b.putStringArrayList("inputs",ids);b.putBoolean("expanded",expanded);b.putString("tool",op.id);b.putString("scope",scope);b.putInt("amount",amount);b.putParcelable("reference",reference);}
     @Override protected void onDestroy(){backGuard.clear();closed=true;main.removeCallbacks(previewAfterAdjustment);worker.shutdownNow();if(photoPair!=null)photoPair.close();if(frame!=null)frame.photos(null,null);if(original!=null)original.recycle();if(result!=null)result.recycle();super.onDestroy();}
 }
-

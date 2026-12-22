@@ -110,10 +110,9 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   assert.equal(new URL(page.url()).pathname,'/tester/');
   assert.equal(new URL(page.url()).searchParams.get('from'),'lifetime');
   await page.goto('https://fixture.test/guide.html');
-  await page.getByRole('link',{name:'별보기 열기',exact:true}).click();
+  await page.getByRole('link',{name:'별보기 열기 →',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/star/');
   await page.goto('https://fixture.test/guide.html');
-  await page.getByRole('link',{name:'수명시계 열기',exact:true}).click();
+  await page.getByRole('link',{name:'수명시계 열기 →',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/lifetime/');
 });
-

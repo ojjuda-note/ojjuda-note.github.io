@@ -128,4 +128,3 @@
     back() { return active() && board?.back() === true; }
   });
 })();
-

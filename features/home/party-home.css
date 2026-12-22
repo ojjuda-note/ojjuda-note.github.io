@@ -248,4 +248,3 @@ body:has([data-party-home]) .party-home dialog.party-sheet[open] {
 body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   background: rgba(2,5,16,.86);
 }
-

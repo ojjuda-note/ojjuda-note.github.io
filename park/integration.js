@@ -679,4 +679,3 @@
   reportState();
   send({ type: 'ojjuda:park-ready' });
 })();
-

@@ -102,4 +102,3 @@ final class FocusMenu extends AlertDialog.Builder {
         row.setBackground(background);
     }
 }
-

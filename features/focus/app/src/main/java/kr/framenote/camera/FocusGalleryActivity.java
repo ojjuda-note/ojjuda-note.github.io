@@ -512,4 +512,3 @@ public final class FocusGalleryActivity extends Activity {
     }
     @Override protected void onDestroy(){backGuard.clear();closed=true;classifyTask++;indexGeneration++;dismissTools();classifier.shutdownNow();scan.shutdownNow();thumbs.shutdownNow();cache.evictAll();super.onDestroy();}
 }
-
