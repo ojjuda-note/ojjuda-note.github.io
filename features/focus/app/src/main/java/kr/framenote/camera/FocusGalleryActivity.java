@@ -141,12 +141,18 @@ public final class FocusGalleryActivity extends Activity {
                     FrameLayout.LayoutParams cb=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.TOP|Gravity.END);cb.setMargins(0,dp(5),dp(5),0);frame.addView(check,cb);
                 }
                 int tile=grid.getColumnWidth()>0?grid.getColumnWidth():dp(110);
-                frame.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,tile));
+                if(frame.getLayoutParams()==null || frame.getLayoutParams().height!=tile)
+                    frame.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,tile));
                 String key=item.uri.toString();Bitmap found=cache.get(key);
-                if(photo.getTag() instanceof android.os.CancellationSignal)
-                    ((android.os.CancellationSignal)photo.getTag()).cancel();
-                photo.setTag(null);
-                photo.setImageBitmap(found);if(found==null)thumbnail(item.uri,key,photo);
+                // A selection badge refresh can rebind a tile before decoding finishes.
+                android.os.CancellationSignal pending=(android.os.CancellationSignal)photo.getTag();
+                if(found!=null || pending==null || pending.isCanceled() || !key.equals(frame.getTag())){
+                    if(pending!=null)pending.cancel();
+                    frame.setTag(key);
+                    photo.setTag(null);
+                    photo.setImageBitmap(found);
+                    if(found==null)thumbnail(item.uri,key,photo);
+                }
                 boolean active=selected.contains(key);boolean starred=favorite(item);check.setVisibility(selecting||starred?View.VISIBLE:View.GONE);
                 check.setBackground(Skin.box(FocusGalleryActivity.this,active?Skin.STUDIO_ACCENT:0xc0202720,selecting&&!active?Skin.LIGHT:0,14));
                 check.setTextColor(active?Skin.STUDIO_ON_ACCENT:Skin.LIGHT);
@@ -447,7 +453,10 @@ public final class FocusGalleryActivity extends Activity {
                     result=AiPhotoFiles.decode(getApplicationContext(),uri,edge);
                 }
             }catch(java.io.IOException|RuntimeException|OutOfMemoryError ignored){/* This photo is unavailable. */}
-            if(result==null)return;
+            if(result==null){
+                main.post(()->{if(view.getTag()==request)view.setTag(null);});
+                return;
+            }
             Bitmap preview=result;
             main.post(()->{
                 if(closed||request.isCanceled()){preview.recycle();return;}

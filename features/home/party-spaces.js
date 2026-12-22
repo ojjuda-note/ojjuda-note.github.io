@@ -87,16 +87,25 @@
     grid.before(tools,msg);
     const edit=box.querySelector('.as-actions button:last-child:not([data-arcade-action])');
     if(edit)edit.textContent='순서 편집';
+    // Keep the index local to this grid. A replaced label invalidates its entry.
+    const labels=new WeakMap();
     function filter() {
       const word=norm(field.value);
       const pinned=star.getAttribute('aria-pressed')==='true';
-      const matches=matcher(word);
+      const initialOnly=word&&[...word].every(c=>initials.includes(c));
       box.classList.toggle('space-filtering',!!word||pinned);
       let found=false;
       for(const card of grid.querySelectorAll('.gbtn')){
-        const label=card.querySelector('.game-name, :scope > span:not(.ge)');
-        const name=label?.firstChild?.textContent||'';
-        const show=(!pinned||card.classList.contains('arcade-pinned'))&&matches(name);
+        let entry=labels.get(card);
+        if(!entry||!card.contains(entry.label)||entry.raw!==entry.label.firstChild?.textContent){
+          const label=card.querySelector('.game-name, :scope > span:not(.ge)');
+          const raw=label?.firstChild?.textContent;
+          const name=norm(raw||'');
+          entry={label,raw,name,initial:name.replace(/[가-힣]/g,c=>initials[Math.floor((c.charCodeAt(0)-0xac00)/588)])};
+          if(label)labels.set(card,entry);
+        }
+        const show=(!pinned||card.classList.contains('arcade-pinned'))&&
+          (entry.name.includes(word)||(initialOnly&&entry.initial.includes(word)));
         card.classList.toggle('space-omit',!show);
         if(show&&!card.hidden)found=true;
       }

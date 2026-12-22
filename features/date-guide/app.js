@@ -301,9 +301,10 @@
     if (!state.loaded) return;
     const focusedCategory = document.activeElement && document.activeElement.dataset.category;
     const catalog = state.nearbyOnly ? state.places.filter(mapPoint) : state.places;
-    const pool = M.filterPlaces(catalog,{...state,category:'all',photosOnly:false},saved);
+    const counts = Object.create(null);
+    state.visible = M.filterPlaces(catalog,state,saved,counts);
     $('categories').innerHTML = [['all','전체'],...Object.entries(M.CATEGORIES)].map(([id,label]) => {
-      const count = id === 'all' ? pool.length : pool.filter(place => place.category === id).length;
+      const count = counts[id];
       return '<button type="button" class="category-button" data-category="' + id + '" aria-pressed="' + (state.category === id) + '">' + icon(id) + label + '<span class="category-count">' + count + '</span></button>';
     }).join('');
     if (focusedCategory) document.querySelector('[data-category="' + focusedCategory + '"]')?.focus({preventScroll:true});
@@ -313,7 +314,6 @@
     $('saved-filter').setAttribute('aria-pressed',String(state.savedOnly));
     $('photo-filter').setAttribute('aria-pressed',String(state.photosOnly));
     $('save-notice').hidden = !state.savedOnly;
-    state.visible = M.filterPlaces(catalog,state,saved);
     if (state.sort === 'registered' && window.OjjudaRegistrations) state.visible.sort(window.OjjudaRegistrations.newest);
     const filterKey = JSON.stringify([state.category,state.region,state.environment,state.query,state.savedOnly,state.photosOnly,state.nearbyOnly,state.sort,state.sort === 'distance' && state.position ? [state.position.lat,state.position.lng] : null]);
     if (filterKey !== lastFilterKey) { state.page = 1; lastFilterKey = filterKey; }
@@ -323,7 +323,7 @@
     const first = state.visible[0];
     const km = first && state.position ? M.distanceKm(first,state.position) : Infinity;
     window.OjjudaOutingPosition?.nearest?.(state.nearbyOnly && !!state.position,first?.name,Number.isFinite(km) ? (first.category === 'drive' ? '출발지까지 약 ' : '약 ') + M.formatDistance(km) : '',state.position?.accuracy);
-    const withoutPhotoFilter = pool.filter(place => state.category === 'all' || place.category === state.category).length;
+    const withoutPhotoFilter = counts[state.category] || 0;
     $('photo-notice').hidden = !state.photosOnly;
     $('photo-notice-text').textContent = categoryLabel + ' 전체 ' + withoutPhotoFilter + '곳 중 사진이 있는 ' + state.visible.length + '곳을 보고 있어요.';
     $('list-label').textContent = state.sort === 'distance' && !Geo?.isRecent(state.position) ?

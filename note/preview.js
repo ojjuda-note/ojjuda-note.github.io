@@ -318,6 +318,7 @@ function revealFeedBackground(photo) {
   backgroundObserver(photo)?.unobserve(photo);
   if (key) {
     delete photo.dataset.pendingBackground;
+    requestTagFit(photo);
     setPhotoBackground(photo, key);
   }
   if (ink) drawInkCard(photo);
@@ -1145,11 +1146,18 @@ function fitTagRow(row) {
   frame?.style.setProperty('--card-tags-height', `${row.childElementCount ? row.offsetHeight : 0}px`);
 }
 let tagFitFrame = null;
-function requestTagFit() {
+let fitAll = false;
+const revealedPhotos = new Set();
+function requestTagFit(photo) {
+  if (photo) revealedPhotos.add(photo);
+  else fitAll = true;
   if (tagFitFrame !== null) return;
   tagFitFrame = requestAnimationFrame(() => {
     tagFitFrame = null;
-    refreshExpandedBodies();
+    const targets = fitAll ? null : new Set(revealedPhotos);
+    fitAll = false;
+    revealedPhotos.clear();
+    refreshExpandedBodies(targets);
   });
 }
 const expandedBodyEntries = new Set(), quoteFitEntries = new Set();
@@ -1259,20 +1267,23 @@ function fitPhotoQuote(photo, quote, tagRow) {
     photo.style.height = `${Math.ceil(Math.max(minimumHeight, quote.scrollHeight + (tagRow.childElementCount ? tagRow.offsetHeight * 2 + 80 : 70)))}px`;
   }
 }
-function refreshExpandedBodies() {
+function refreshExpandedBodies(targets = null) {
+  const partial = targets instanceof Set;
   for (const entry of quoteFitEntries) {
     if (!entry.photo.isConnected) {
       if (entry.photo.dataset.pendingBackground || inkCards.has(entry.photo)) backgroundObserver(entry.photo)?.unobserve(entry.photo);
       quoteFitEntries.delete(entry);
       continue;
     }
-    fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
+    if (partial && !targets.has(entry.photo)) continue;
+    if (!entry.photo.dataset.pendingBackground) fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
   }
   // Each card's tags were fitted with its quote. Only the composer is separate.
   fitTagRow($('#compose-tag-display'));
   for (const entry of expandedBodyEntries) {
     if (!entry.item.isConnected) { expandedBodyEntries.delete(entry); continue; }
-    if (entry.photo.getBoundingClientRect().width <= 0) continue;
+    if (partial && !targets.has(entry.photo)) continue;
+    if (entry.photo.dataset.pendingBackground || entry.photo.getBoundingClientRect().width <= 0) continue;
     entry.full.hidden = !photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
   }
 }

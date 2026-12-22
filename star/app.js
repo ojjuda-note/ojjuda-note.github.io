@@ -29,6 +29,7 @@ const colors=['#b3a5ed','#8bc6c5','#b8a8d3','#b6c4e2','#cbbb96'];
 const emphasis='#b4dcf6';
 const favorites='Ori Cyg Sco UMa Cas Leo Tau Sgr Aql Gem And Peg Lyr Aur Boo CMa Per CrB Vir Cru Cen Car Psc'.split(' ');
 let planets=[],lockedTarget=null,upcomingRise=null,lunarRise=null;
+const terrainStars=[];
 let lastInitial=false,photoReady,photoIndex={},catalog,figures=[],stars=[],visible=[],basis,backdrop,terrain,w=0,h=0,scale=1,cam,selected,hit=[];
 let initialized=false,frame=0,lastSky=0,stablePose=null,sensor='off',sensorTimer,noticeTimer;
 const visitDeep=deepSky(drawSoon,()=>toast('희미한 별 자료를 다시 불러오는 중이에요.'));
@@ -77,7 +78,12 @@ function updateSky(reset=false){
  $('dayPreview').hidden=!(light.sun.local[2]>0);
  loadSkyDetail();
  showers.setSky(now,basis,light.sun.local);
- for(const s of stars)s.local=transform(basis,s.vec);
+ // Camera movement changes projection, not the observer's horizon.
+ terrainStars.length=0;
+ for(const s of stars){
+  s.local=transform(basis,s.vec);
+  if(aboveTerrain(s.local))terrainStars.push(s);
+ }
  for(const f of figures){
   f.local=transform(basis,f.vec);Object.assign(f,angles(f.local));
   f.localPaths=f.paths.map(path=>path.map(p=>transform(basis,p)));
@@ -352,8 +358,8 @@ function drawStars(){
   if(paintStar(ctx,p[0],p[1],effective,color,zoomFactor,visibility))
    hit.push({p,obj:{vec,local,hip:id,mag,ly,deep:true},score:2});
  });
- for(let index=stars.length-1;index>=0;index--){
-  const s=stars[index],v=s.local;if(!aboveTerrain(v))continue;
+ for(let index=terrainStars.length-1;index>=0;index--){
+  const s=terrainStars[index],v=s.local;
   const p=screen(v);if(!onScreen(p,10))continue;
   const effective=s.mag-gain,visibility=pointVisibility(light,effective,v[2]);
   if(paintStar(ctx,p[0],p[1],effective,s.color,zoomFactor,visibility))
@@ -386,7 +392,11 @@ function draw(){
  markTarget(shownObject,shownObject?.name||(shownObject?.hip?starId(shownObject.hip):selected?.name),cam,w,h,scale,ctx,shownObject?.id==='Moon'&&moonDisc?moonDisc.r:0);
  if(shownObject&&!shownObject.planet&&!shownObject.satellite)objectFields();
  positionBanners(w,h,scale,cam,groundCeiling,!shownObject);
- ruler();$('zoomLevel').textContent=Number(view.zoom.toFixed(1))+'×';$('zoomIn').disabled=view.zoom>=MAX_ZOOM;$('zoomOut').disabled=view.zoom<=.78;
+ ruler();
+ const zoomText=Number(view.zoom.toFixed(1))+'×';
+ if($('zoomLevel').textContent!==zoomText)$('zoomLevel').textContent=zoomText;
+ if($('zoomIn').disabled!==(view.zoom>=MAX_ZOOM))$('zoomIn').disabled=view.zoom>=MAX_ZOOM;
+ if($('zoomOut').disabled!==(view.zoom<=.78))$('zoomOut').disabled=view.zoom<=.78;
 }
 function drawLunarMap(){
  // Enlarge the chart symbol at wide fields of view so the lunar phase stays legible.

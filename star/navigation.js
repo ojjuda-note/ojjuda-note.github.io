@@ -73,7 +73,7 @@ async function display(url,initial=false){
         }
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261222-fast1'),import('./share.js?v=20261222-sleep3')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261222-interact1'),import('./share.js?v=20261222-sleep3')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
           if(!signal.aborted)status.hidden=true;
@@ -89,7 +89,7 @@ async function display(url,initial=false){
       }finally{clearTimeout(timeout);}
     }else if(name==='sleep'){
       document.title='수면제 · 오쭈다 별보기';
-      const {mountSleep}=await import('../sleep/app.mjs?v=15');
+      const {mountSleep}=await import('../sleep/app.mjs?v=16');
       if(signal.aborted)return;
       sleepUI ??= mountSleep(screen,{beforePlay:()=>setSleepMode(true)});
       sleepUI.resume();

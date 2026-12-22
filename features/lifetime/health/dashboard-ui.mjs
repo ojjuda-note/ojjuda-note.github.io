@@ -512,9 +512,14 @@ function calendar(){
  const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
  const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
  const externalDays=daysWithExternal(calendars,start,shift(start,count-1),phoneEvents());
+ const recorded=new Set(),symptoms=new Set();
+ for(const log of x.entries){
+  recorded.add(log.d);
+  if(log.k==='cycle'&&log.symptoms?.length)symptoms.add(log.d);
+ }
  const grid=Array.from({length:count},(_,i)=>{
-  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
-  const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
+  const d=shift(start,i),hasRecords=recorded.has(d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
+  const symptom=symptoms.has(d);
   return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${external?'<em class="ext"></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(external?' 연동 일정 있음':'')+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
  }).join('');
  return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>

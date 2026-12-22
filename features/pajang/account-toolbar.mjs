@@ -177,7 +177,8 @@ export function installPajangToolbar() {
         watchDialogs();
         installed=true;
       }
-      await refreshBalance();
+      // The session and dialog controls are ready. The balance has its own owner and revision checks.
+      void refreshBalance();
       return true;
     })().catch(()=>{
       if(!authKnown||userId)paint('—','보유 ZU 확인 불가');
