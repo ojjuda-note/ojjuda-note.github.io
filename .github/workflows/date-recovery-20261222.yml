@@ -1,0 +1,39 @@
+name: Recover verified date batch 20261222
+on:
+  push:
+    branches: [date/recovery-20261222-upload]
+    paths: ['.github/workflows/date-recovery-20261222.yml']
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate reviewed catalog on pinned main
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp ops/date-20261222-apply.py /tmp/date-20261222-apply.py
+          git checkout --detach b0c55542cab8b06cb4c098dc58e969bf5d30413d
+          python /tmp/date-20261222-apply.py
+          node features/date-guide/validate.mjs --write-exclusions
+          python scripts/outing-registrations.py date
+          node features/date-guide/validate.mjs
+          test "$(git hash-object features/date-guide/places.json)" = 439c8b39435b7042b4172a5a46a42ad629064276
+          test "$(git hash-object features/doori/walks.json)" = 5a56a26041fccf25fe62b6a5a2abb448bf2645af
+          test "$(git hash-object ops/date-guide-audit.json)" = cfa36c0e8a91231297f7de7c46adcff5791a8fbe
+          test "$(git hash-object features/date-guide/exclusions.json)" = a27ccbdbaa1b924df38046d063bc6cc055d4990c
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add date/index.html features/date-guide/places.json features/date-guide/exclusions.json features/date-guide/registrations.js features/doori/walks.json ops/date-guide-audit.json
+          git commit -m "데이트 12/22 후보 256곳 대조 및 공식 확인 40곳 추가"
+          git push origin HEAD:refs/heads/date/20261222-verified
+          git log -1 --oneline
