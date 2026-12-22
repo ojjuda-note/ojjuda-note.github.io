@@ -14,7 +14,7 @@ const screen = async (browser,guest=false,params='')=>{
     if(url.origin!=='https://agit.test') return route.abort();
     if(url.pathname==='/world.html') {
       let html=read('world.html').replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src)=>
-        /app\/world\/world-(?:navigation|themes|group-tab|together-tab)\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/(?:arcade-rooms|library)\.js|features\/home\/(?:agit-hub|party-rooms|party-home|party-spaces|stack-week)\.js/.test(src)?tag:'');
+        /app\/world\/world-(?:navigation|themes|group-tab|together-tab)\.js|shared\/art\/cozy-scenes\.js|shared\/viewport\/mobile-viewport\.js|shared\/pwa\/(?:app-identity|play-store-scope)\.js|features\/arcade\/(?:arcade-rooms|library)\.js|features\/home\/(?:agit-hub|party-rooms|party-home|party-spaces|stack-week)\.js/.test(src)?tag:'');
       const boot=html.indexOf('j1(()=>H());gm(');
       assert.ok(boot>0);
       html=html.slice(0,boot)+`
@@ -27,7 +27,7 @@ const screen = async (browser,guest=false,params='')=>{
             {id:'10000000-0000-4000-8000-000000000003',name:'비공개 그룹',is_member:false}],
             directory:[
             {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true},
-            {id:'10000000-0000-4000-8000-000000000004',name:'공개 모임',is_member:false,member_count:8},
+            {id:'10000000-0000-4000-8000-000000000004',name:'공개 모임',description:'함께 산책하고 이야기하는 모임',is_member:false,member_count:8},
             {id:'10000000-0000-4000-8000-000000000005',name:'연령 제한',is_member:false,age_eligible:false},
             {id:'10000000-0000-4000-8000-000000000006',name:'삭제 중',is_member:false,deleting:true},
             {id:'10000000-0000-4000-8000-000000000007',name:'긴 모임 이름도 화면을 벗어나지 않아요',is_member:false,password_required:true}]}};
@@ -70,17 +70,16 @@ const screen = async (browser,guest=false,params='')=>{
         const rect=el=>el.getBoundingClientRect();
         return {
           scroll:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight,
-          bottom:rect(document.querySelector('.party-meetings')).bottom,
+          bottom:rect(document.querySelector('.party-meeting')).bottom,
           limit:innerWidth<900?rect(nav).top:innerHeight, count:nav.querySelectorAll('[data-tab]').length,
           controls:[...document.querySelectorAll('.party-start button,.party-meeting,.party-tools>*')].every(el=>rect(el).height>=44&&el.scrollWidth<=el.clientWidth+1)
         };
       });
-      assert.ok(layout.controls && layout.count===4 && layout.scroll===width && layout.bottom<=layout.limit && layout.height<=height+1,`${width} x ${height} ${JSON.stringify(layout)}`);
+      assert.ok(layout.controls && layout.count===4 && layout.scroll===width && layout.bottom<=layout.limit,`${width} x ${height} ${JSON.stringify(layout)}`);
     }
   });
   test('Merged home shows only a verified joined group and the shortcut opens that group',async t=>{
     const page=await open(t);
-    const group=page.locator('[data-party-group-preview]');
     const meetings=page.locator('.party-meeting');
     await meetings.first().waitFor();
     assert.equal(await meetings.count(),4);
@@ -89,14 +88,14 @@ const screen = async (browser,guest=false,params='')=>{
     assert.match(await meetings.nth(2).innerText(),/가입 가능 · 8명/);
     assert.equal(await page.getByText('비공개 그룹').count(),0);
     assert.equal(await page.getByText('연령 제한').count(),0);
-    await group.getByText('우리 그룹').waitFor();
-    assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
-    assert.equal(await page.locator('.party-community').getByText('다른 그룹').count(),0);
+    assert.equal(await meetings.first().getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
+    assert.match(await meetings.nth(2).innerText(),/함께 산책하고 이야기하는 모임/);
+    assert.equal(await page.locator('.party-meeting-art img').count(),4);
     await page.evaluate(()=>{inspectParty.draw();inspectParty.hub();});
-    assert.equal(await group.getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
+    assert.equal(await meetings.first().getAttribute('data-v'),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.evaluate(()=>calls.filter(([name])=>name==='group_home_sorted').length),1);
-    await page.evaluate(()=>{window.OjjudaGroupTab={sync(){},roomHash(){return '';},openRoom(id){window.openedGroup=id;},openDirectory(query){window.openedDirectory=query;}};});
-    await group.click();
+    await page.evaluate(()=>{window.OjjudaGroupTab={sync(){},roomHash(){return '';},openRoom(id){window.openedGroup=id;},openDirectory(query){window.openedDirectory=query;},openCreate(){window.openedCreate=true;}};});
+    await meetings.first().click();
     assert.equal(await page.evaluate(()=>window.openedGroup),'10000000-0000-4000-8000-000000000001');
     assert.equal(await page.locator('.bottomnav [data-tab=hub][aria-current]').count(),1);
     await page.locator('.bottomnav [data-tab=hub]').click();
@@ -106,6 +105,9 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('.bottomnav [data-tab=hub]').click();
     await meetings.nth(2).click();
     assert.equal(await page.evaluate(()=>window.openedDirectory),'공개 모임');
+    await page.locator('.bottomnav [data-tab=hub]').click();
+    await page.locator('[data-act=party-group-create]').click();
+    assert.equal(await page.evaluate(()=>window.openedCreate),true);
   });
   test('Account changes discard old meeting names and ignore delayed responses',async t=>{
     const page=await open(t);
@@ -114,13 +116,24 @@ const screen = async (browser,guest=false,params='')=>{
       OjjudaPartyHome.sync('another-account',()=>new Promise(resolve=>{window.releaseGroups=resolve;}));
     });
     assert.equal(await page.locator('.party-meeting').count(),0);
-    assert.equal(await page.locator('[data-party-group-preview]').getAttribute('data-v'),null);
+    assert.equal(await page.locator('[data-party-group-preview]').count(),0);
     await page.evaluate(()=>{
       OjjudaPartyHome.sync(null);
       releaseGroups({data:{rooms:[{id:'10000000-0000-4000-8000-000000000009',name:' 늦은 결과',is_member:true}],directory:[]}});
     });
     assert.equal(await page.locator('.party-meeting').count(),0);
     assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
+  });
+  test('One discoverable meeting fills the available width and the party room is secondary',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>OjjudaPartyHome.sync('single-fixture',()=>Promise.resolve({data:{rooms:[],directory:[{id:'10000000-0000-4000-8000-000000000007',name:'주말 모임',description:'함께 시간을 보내요',is_member:false,member_count:1}]}})));
+    await page.locator('.party-meeting').getByText('주말 모임').waitFor();
+    const layout=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();
+      return {width:rect('.party-meeting').width,container:rect('.party-meetings').width,top:rect('.party-meetings').top,party:rect('.party-hero').top};
+    });
+    assert.equal(layout.width,layout.container);
+    assert.ok(layout.top<layout.party);
+    if(process.env.AGIT_PREVIEW_SCREENSHOT)await page.screenshot({path:process.env.AGIT_PREVIEW_SCREENSHOT,fullPage:true});
   });
   test('Member is stamped once, recent selections prefill the game and never auto-submit',async t=>{
     const page=await open(t);
@@ -170,7 +183,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await page.locator('.party-game,.party-meeting').count(),0);
     assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
     assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
-    assert.equal(await page.locator('.party-community [data-act=party-group-find]').count(),1);
+    assert.equal(await page.locator('.party-group-actions [data-act=party-group-find]').count(),1);
     assert.equal(await page.evaluate(()=>calls.some(([name])=>name==='group_home_sorted')),false);
     assert.match(await page.locator('.party-primary').getAttribute('href'),/auth=login/);
     await page.locator('[data-party-browse]').click();

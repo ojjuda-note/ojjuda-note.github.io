@@ -1497,6 +1497,11 @@ return {
   if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
   onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
  },
+ async openCreate(){
+   await ready;
+   if(!user||!visible()||lifetime.signal.aborted)return;
+   createRoom();
+ },
  async openDirectory(query=''){
    await ready;
    if(!user||!visible()||lifetime.signal.aborted)return;

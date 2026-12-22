@@ -251,3 +251,146 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   .party-home .party-meetings .party-meeting {min-height:54px;padding:6px 9px;gap:4px}
   .party-meeting-copy strong {font-size:14px}
 }
+
+/* The community is the primary destination. Keep the native roof insertion and
+   party-room actions, but visually subordinate them to actual group content. */
+.party-home[data-home-layout="community"] {
+  --sun:#ff7085;--dim:#aeb3c0;--ink:#f7f6f8;
+  gap:18px;letter-spacing:-.025em;
+}
+.party-home[data-home-layout="community"] .party-bar {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;margin:0 0 12px;
+}
+.party-home[data-home-layout="community"] .party-bar h1 {
+  font-size:26px;line-height:1.2;letter-spacing:-.05em;margin:0;color:#faf8fa;font-weight:800
+}
+.party-group-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.party-home[data-home-layout="community"] .party-bar .party-find {
+  padding:0 5px;color:#e2e0e5;font-size:13px;gap:2px
+}
+.party-home[data-home-layout="community"] .party-bar .party-make-group {
+  border:1px solid #763b48;background:#38232d;color:#ffb3c0;
+  min-height:44px;padding:0 10px;border-radius:12px;font-size:13px;gap:5px
+}
+.party-make-group svg {width:16px;height:16px}
+.party-home[data-home-layout="community"] .party-meetings {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+}
+.party-home[data-home-layout="community"] .party-meeting:only-child {grid-column:1/-1}
+.party-home[data-home-layout="community"] .party-meetings .party-meeting {
+  display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:108px;
+  overflow:hidden;padding:10px 14px 10px 10px;border-radius:18px;
+  background:#1c1d25;border:1px solid #33343f;text-align:left;
+  box-shadow:0 3px 10px #0002
+}
+.party-meeting-art {flex:0 0 86px;width:86px;height:86px;display:grid;place-items:center;
+  background:#35262f;border-radius:12px;overflow:hidden;color:#ffa9b7}
+.party-meeting-art img {display:block;width:100%;height:100%;object-fit:cover}
+.party-meeting-art svg {width:30px;height:30px}
+.party-home[data-home-layout="community"] .party-meeting-copy {flex:1;gap:5px;min-width:0}
+.party-home[data-home-layout="community"] .party-meeting-copy strong {
+  font-size:18px;line-height:1.3;color:#fff;white-space:normal;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+}
+.party-home[data-home-layout="community"] .party-meeting-status {
+  font-size:12px;font-weight:700;line-height:1.25;color:#ffadb9
+}
+.party-meeting-description {
+  font-size:13px;font-weight:400;line-height:1.35;color:#bec0ca;min-width:0;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.party-home[data-home-layout="community"] .party-meeting>svg {margin-left:auto;color:#a4a5b1}
+.party-home[data-home-layout="community"] .party-meeting-state {
+  background:#1c1d25;border:1px solid #33343f;border-radius:16px;padding:18px;color:#bcbec8
+}
+.party-home[data-home-layout="community"] .party-hero {
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  min-height:126px;aspect-ratio:auto;padding:18px;gap:12px;border:1px solid #33343f;
+  border-radius:18px;background:#14172a;isolation:isolate;overflow:hidden
+}
+.party-home[data-home-layout="community"] .party-hero .party-scene {
+  position:absolute;inset:0 0 0 auto;z-index:-1;width:62%;height:100%;max-height:none;
+  object-fit:cover;object-position:right center;opacity:.82;
+  mask-image:linear-gradient(to right,transparent,#000 48%)
+}
+.party-home[data-home-layout="community"] .party-hero h2 {
+  color:white;font-size:21px;font-weight:800;letter-spacing:-.045em;line-height:1.2;margin:0
+}
+.party-home[data-home-layout="community"] .party-cta {padding:0;gap:7px;max-width:100%;flex-wrap:wrap}
+.party-home[data-home-layout="community"] .party-cta :is(a,button) {
+  flex:0 0 auto;padding:0 12px;min-height:44px;height:auto;font-size:13px;gap:6px;border-radius:10px;
+  background:#242735;border:1px solid #4a4b59;color:#f7f6f8
+}
+.party-home[data-home-layout="community"] .party-cta :is(.party-primary,[data-party-current]) {
+  background:#c52d48;border-color:#c52d48;color:white
+}
+.party-home[data-home-layout="community"] .party-cta svg {width:17px;height:17px;flex:none}
+.party-home[data-home-layout="community"] a.roof-door {
+  background:#1c1d25;border:1px solid #33343f;border-radius:16px;min-height:58px;font-size:16px;
+}
+.party-home[data-home-layout="community"] .roof-door small {color:#ffadb9;border-color:#62414a}
+.party-footer {display:flex;justify-content:flex-end}
+.party-home[data-home-layout="community"] .party-footer button {
+  display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:#aaaebc;
+  background:transparent;border:0;font-size:13px;font-weight:650
+}
+.party-footer svg {width:16px;height:16px}
+body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav) [data-tab][aria-current] {
+  color:#ff8a9d;background:#32242b
+}
+@media(max-width:660px){
+  .party-home[data-home-layout="community"] {gap:14px}
+  .party-home[data-home-layout="community"] .party-meetings {grid-template-columns:minmax(0,1fr)}
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting {min-height:94px;padding:8px 11px 8px 8px;gap:12px}
+  .party-meeting-art {width:74px;height:74px;flex-basis:74px;border-radius:11px}
+  .party-home[data-home-layout="community"] .party-meeting-copy strong {font-size:17px}
+  .party-home[data-home-layout="community"] .party-hero {min-height:112px;padding:14px;gap:9px}
+  .party-home[data-home-layout="community"] .party-bar h1 {font-size:24px}
+}
+@media(min-width:661px) and (max-height:740px){
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting {min-height:84px}
+  .party-meeting-art {width:64px;height:64px;flex-basis:64px}
+}
+@media(max-width:370px){
+  .party-home[data-home-layout="community"] .party-bar {gap:6px}
+  .party-group-actions {gap:4px}
+  .party-home[data-home-layout="community"] .party-bar .party-make-group {padding:0 8px}
+  .party-home[data-home-layout="community"] .party-meeting-description {-webkit-line-clamp:1}
+}
+@media(hover:hover){
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting:hover {border-color:#b26776;background:#24212b}
+}
+
+/* A sparse list becomes one proper feature card, never an empty half-column. */
+.party-home[data-home-layout="community"] .party-meeting:only-child {
+  min-height:164px;padding:14px;gap:16px;position:relative;
+  background:linear-gradient(110deg,#25212a,#1d202b)
+}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy {order:0;gap:7px}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy strong {font-size:23px}
+.party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-art {
+  order:1;flex:0 0 41%;width:41%;height:134px;border-radius:13px
+}
+.party-home[data-home-layout="community"] .party-meeting:only-child >svg {order:2;flex:none;margin-left:-8px}
+.party-home[data-home-layout="community"] .party-outing {
+  display:flex;align-items:center;text-align:left;position:relative;isolation:isolate;overflow:hidden;
+  min-height:88px;padding:14px 16px;gap:10px;color:#f8f7fa;background:#1c2527;
+  border:1px solid #394447;border-radius:16px;font:inherit;letter-spacing:-.02em;cursor:pointer
+}
+.party-outing-copy {display:grid;gap:4px;min-width:0;flex:1}
+.party-outing-copy strong {font-size:19px;font-weight:800;line-height:1.25}
+.party-outing-copy small {font-size:13px;color:#c4d5cf;font-weight:500}
+.party-outing img {position:absolute;inset:0 0 0 auto;z-index:-1;width:46%;height:100%;object-fit:cover;object-position:center;mask-image:linear-gradient(to right,transparent,#000 32%);opacity:.88}
+.party-outing>svg {width:17px;height:17px;color:#fff;flex:none}
+body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav) [data-tab][aria-current="page"] {
+  color:#ff8a9d!important;background:#32242b!important
+}
+body:has([data-home-layout="community"]) .ojjuda-service-invite {
+  color:#ffb3c0!important;background:#38232d!important
+}
+@media(max-width:370px){
+  .party-home[data-home-layout="community"] .party-meeting:only-child {gap:10px;padding:10px;min-height:144px}
+  .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-art {height:120px;flex-basis:40%}
+  .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy strong {font-size:20px}
+}
