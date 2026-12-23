@@ -10,7 +10,7 @@ test('new meal entries choose a meal by Korean time, saved entries keep their ch
 });
 test('Agit modal is opaque and focus is a distinct Korean Play link, not a change to the tester banner',()=>{
   const css=read('features/home/party-home.css'),home=read('features/home/party-home.js');
-  assert.match(css,/dialog\.party-sheet\[open\][\s\S]*?background: #171d30/);
+  assert.match(css,/dialog\.party-sheet\[open\][\s\S]*?background: #fffaf2; color: #352a22; opacity: 1/);
   assert.match(home,/play\.google\.com\/store\/apps\/details\?id=kr\.framenote\.camera\.studio&amp;hl=ko/);
   assert.match(home,/포커스 테스터 신청/);
 });

@@ -366,3 +366,16 @@ test('Guest can swipe from the decorative weather card without triggering a logi
  await page.locator('.space-arcade').waitFor();
  assert.equal(new URL(page.url()).searchParams.get('tab'),'arcade');
 });
+
+test('Guest and member shells including the group shadow root use warm paper',async t=>{
+ const warm='rgb(243, 234, 220)';
+ const guest=await open(t,true);
+ assert.equal(await guest.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),warm);
+ const {page}=await openDirectory(t);
+ const host=page.locator('#world-group-tab');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#world-group-tab')).backgroundColor==='rgb(243, 234, 220)');
+ assert.equal(await host.evaluate(e=>getComputedStyle(e).color),'rgb(53, 42, 34)');
+ await page.locator('.bottomnav [data-tab=arcade]').tap();
+ await page.locator('.space-arcade').waitFor();
+ assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),warm);
+});
