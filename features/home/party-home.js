@@ -219,7 +219,7 @@
     section{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;background:#1d3452;color:white;
       padding:18px 20px;box-sizing:border-box;min-height:146px;display:flex;flex-direction:column;justify-content:center;
       font-family:inherit;text-shadow:0 1px 5px #08142688}
-    canvas,section:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+    canvas,section:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
     section:after{content:"";z-index:-1;background:linear-gradient(90deg,#08172ebf,transparent 80%)}
     time{align-self:flex-start;font-size:clamp(38px,10vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1.22;font-variant-numeric:tabular-nums}
     span{font-size:14px;font-weight:600;line-height:1.6}
