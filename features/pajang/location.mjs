@@ -1,4 +1,4 @@
-import '../../shared/location/location.js?v=20261210-app-gps1';
+import './src/vendor/location-074652d.js';
 
 export async function readLocationCell(options={}) {
   const {latitude,longitude}=await globalThis.OjjudaLocation.readPosition({...options,coarseCache:true});
