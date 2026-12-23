@@ -5,7 +5,7 @@ import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261222-evening3';
+import {photoViewer} from './photos.js?v=20261223-evening4';
 import {observerPlace,positionOf} from './sky-location.js?v=20261223-evening4';
 import {readStar,starLink} from './star-entry.js?v=20261223-evening4';
 import {makeBackdrop} from './backdrop.js';

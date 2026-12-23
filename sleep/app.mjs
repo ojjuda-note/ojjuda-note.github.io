@@ -1,5 +1,5 @@
-import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=18'
-import {verify,release,remember} from './media.mjs?v=18'
+import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=19'
+import {verify,release,remember} from './media.mjs?v=19'
 
 export function mountSleep(root, {beforePlay} = {}) {
   let suspended = false
@@ -340,7 +340,7 @@ export function mountSleep(root, {beforePlay} = {}) {
   })
   async function loadCatalog() {
     try {
-      const catalog = await fetch(new URL('./catalog.json?v=18',import.meta.url)).then(response=>response.json())
+      const catalog = await fetch(new URL('./catalog.json?v=19',import.meta.url)).then(response=>response.json())
       items = catalog.filter(item=>item.status === 'pending')
       const counts = new Map()
       for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)
