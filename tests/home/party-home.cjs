@@ -289,3 +289,15 @@ test('Member home opens the directory with a live weather clock and keeps retire
  });
  await page.locator('.space-arcade').waitFor();
 });
+
+test('Guest can swipe from the decorative weather card without triggering a login',async t=>{
+ const page=await open(t,true);
+ const clock=page.locator('agit-sky time');
+ await clock.waitFor();
+ await clock.evaluate(el=>{
+   const r=el.getBoundingClientRect(),x=r.left+100,y=r.top+15;
+   for(const [type,dx] of [['pointerdown',0],['pointermove',-90],['pointerup',-100]])el.dispatchEvent(new PointerEvent(type,{bubbles:true,composed:true,pointerType:'mouse',pointerId:1,isPrimary:true,button:0,clientX:x+dx,clientY:y}));
+ });
+ await page.locator('.space-arcade').waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('tab'),'arcade');
+});

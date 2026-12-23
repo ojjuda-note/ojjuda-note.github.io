@@ -36,7 +36,7 @@
         return null;
       };
       const panel = across('[data-world-swipe-surface]');
-      const zone = doc===document ? (panel || target.closest?.(zoneSelector)) : document.querySelector(surfaceSelector);
+      const zone = doc===document ? (panel || across(zoneSelector)) : document.querySelector(surfaceSelector);
       if (panel?.hasAttribute('data-group-room'))return null;
       if (!zone || [...new Set([document,doc,target.getRootNode?.() || doc])].flatMap(root=>[...root.querySelectorAll('#modal-root:not(:empty), dialog[open], [role="dialog"], .gaming')])
         .some(element => element.getClientRects().length)) return null;
