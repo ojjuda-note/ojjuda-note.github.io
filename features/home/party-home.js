@@ -232,7 +232,7 @@
    }
    this.tick=()=>{
     clearTimeout(this.timer);
-    if(document.hidden||!this.isConnected)return;
+    if(document.hidden||!this.isConnected||!this.getClientRects().length)return;
     const now=new Date(),hour=now.getHours(),root=this.shadowRoot;
     const weather=window.OjjudaWeather?.getState?.();
     const valid=weather?.expiresAt>now.getTime(),kind=valid?weather.kind:null;
