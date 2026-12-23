@@ -188,7 +188,7 @@ body:has([data-party-home]) #modal-root :is(.inp,.btn:not(.pri)) {background:var
   .party-meeting,.party-cta :is(a,button),.party-tools>* {transition:transform 150ms ease,color 150ms ease}
   .party-meeting:active,.party-cta :is(a,button):active,.party-tools>:active {transform:scale(.97)}
   .party-sheet[open] {animation:party-open 145ms ease-out}
-  @keyframes party-open {from {opacity:0;transform:translateY(12px)}}
+  @keyframes party-open {from {transform:translateY(12px)}}
 }
 @media(hover:hover) {
   .party-home .party-meeting:hover {border-color:var(--dim)}

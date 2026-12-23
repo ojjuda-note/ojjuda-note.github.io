@@ -272,8 +272,9 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await profile.isVisible(),true);
   });
 
-async function openDirectory(t){
+async function openDirectory(t,city=false){
  const page=await open(t);
+ if(city) await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{current:{temperature_2m:3.4,weather_code:2}}}));
  await page.evaluate(()=>{
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
    window.OjjudaGetClient=async()=>({auth:{getUser:async()=>({data:{user:{id:'party-test'}}}),getSession:async()=>({data:{session:{user:{id:'party-test'}}}}),onAuthStateChange(){}},
@@ -325,9 +326,9 @@ test('Directory weather offers only the relevant action and keeps permission ret
 test('Member home opens the directory with a live weather clock and keeps retired rooftop hidden and supports activities and swipes',async t=>{
  const {page,sky}=await openDirectory(t);
  assert.match(await sky.locator('time').innerText(),/^\d\d:\d\d$/);
- assert.equal(await sky.locator('small').innerText(),'눈');
+ assert.equal(await sky.locator('small').innerText(),'내 위치 · 눈');
  await page.evaluate(()=>{window.OjjudaWeather.getState=()=>({kind:'rain',expiresAt:Date.now()+60000});dispatchEvent(new Event('ojjuda:weatherchange'));});
- assert.equal(await sky.locator('small').innerText(),'비');
+ assert.equal(await sky.locator('small').innerText(),'내 위치 · 비');
  for(const width of [320,390,750]){
    await page.setViewportSize({width,height:800});
    assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<=s.getBoundingClientRect().right));
@@ -338,9 +339,9 @@ test('Member home opens the directory with a live weather clock and keeps retire
    window.OjjudaWeather.getState=()=>({kind:'snow',expiresAt:Date.now()+60000});
    dispatchEvent(new Event('ojjuda:weatherchange'));
  });
- assert.equal(await sky.locator('small').textContent(),'비');
+ assert.equal(await sky.locator('small').textContent(),'내 위치 · 비');
  await page.locator('.bottomnav [data-tab=hub]').tap();
- await sky.getByText('눈',{exact:true}).waitFor();
+ await sky.getByText('내 위치 · 눈',{exact:true}).waitFor();
  await page.evaluate(()=>{window.__agitMobile19=true;});
  assert.equal(await sky.locator('a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
  await page.locator('#world-group-tab .directory-activities').click();
@@ -378,4 +379,10 @@ test('Guest and member shells including the group shadow root use warm paper',as
  await page.locator('.bottomnav [data-tab=arcade]').tap();
  await page.locator('.space-arcade').waitFor();
  assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),warm);
+});
+
+test('Agit displays a clearly labelled reference-city forecast without location permission',async t=>{
+ const {page,sky}=await openDirectory(t,true);
+ await page.evaluate(()=>{window.OjjudaWeather={getState:()=>null,getStatus:()=>({reason:'위치 권한 미허용',action:'prompt'})};dispatchEvent(new Event('ojjuda:weatherchange'));});
+ await sky.getByText('대전 기준 3°C · 흐림',{exact:true}).waitFor();
 });

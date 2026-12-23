@@ -96,7 +96,7 @@
   function replayMarkup(games, date, options) {
     if (options.guest || options.communityOnly) return '';
     const picks = personalPicks(games,date,options.owner);
-    if (!picks.length) return '';
+    if (!picks.length) return '<p class="agit-replay" role="status">최근 게임을 시작하면 여기에 표시돼요.</p>';
     return '<section class="agit-replay" id="agit-recent" aria-label="최근 게임과 비슷한 게임">' + picks.map(({id,name},i) =>
       `<button type="button" data-act="agit-replay" data-v="${id}"><img src="/assets/design/games/${id}.svg" alt="" width="32" height="32"><span>${i ? '비슷한 게임' : '다시 한 판'}<strong>${escapeHtml(name)}</strong></span></button>`
     ).join('') + '</section>';
@@ -277,7 +277,7 @@
         <div class="agit-checkin" id="agit-stamp">
           <details class="agit-fold" id="agit-calendar">
             <summary class="agit-row">${lineIcon('calendar')}방문 도장</summary>
-            <div class="agit-stamp-info">${streak?streak+'일 연속 방문 중! · ':''}이번 주 ${stampedCount}/7</div>
+            <div class="agit-stamp-info">${streak?streak+'일 연속 방문 (지난주 포함) · ':''}이번 주 ${stampedCount}/7</div>
             <div class="agit-stamp-days">${weekDays.map(d => {
               const name=['일','월','화','수','목','금','토'][new Date(d+'T00:00:00Z').getUTCDay()],on=state.stamps.includes(d),upcoming=d>date;
               return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;

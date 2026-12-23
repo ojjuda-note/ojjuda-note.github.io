@@ -14,3 +14,6 @@
 .notice-tk .nb-copy,.notice-tk .nb-divider,.notice-tk .nb-season{display:none}
 .notice-tk .nb-text{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:0}
 .notice-tk::after{content:"자세히";flex:none;font-size:12px;font-weight:700}
+
+/* Never cover the next screen title when scrolling. */
+.notice-bar.notice-tk{position:relative;top:auto;z-index:auto}

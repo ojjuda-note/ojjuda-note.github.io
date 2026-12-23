@@ -533,9 +533,8 @@
         void markSeenOnNavigate(item);
         close(); action(target); return;
       }
-      saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
+      void markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
-      saving=false;
       const coupon = receivedCoupon(item);
       if (coupon) {
         updateControls();

@@ -89,7 +89,7 @@ test('real visits and all five missions persist independently of game preview',a
     const update=context.updateAgitProgress;
     context.updateAgitProgress=changed=>{const save=update(changed);if(save)pending.push(save);return save;};
     context.refreshAgitHub();
-    assert.match(host.outerHTML,/3일 연속 방문 중!/);
+    assert.match(host.outerHTML,/3일 연속 방문 \(지난주 포함\)/);
     assert.match(host.outerHTML,/이번 주 3\/7/);
     context.sr['agit-stamp']();
     assert.deepEqual([...model.settings.agitHub.stamps],[...priorDays,today],`preview=${preview}: a real visit is recorded`);

@@ -139,8 +139,10 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
  window.addEventListener('pageshow',show,{signal});
  signal.addEventListener('abort',()=>{observe(null);reset();},{once:true});
  request.reset=()=>{const wasLive=live;reset();if(!wasLive)change(observerPlace());};
- if(enabled())resume();
- else change(observerPlace());
+ if(enabled()){
+  if(approxPlace)change({...approxPlace});
+  resume();
+ }else change(observerPlace());
  return request;
 }
 export function coordinates(vec){

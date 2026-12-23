@@ -74,6 +74,8 @@ function watchLocationPreference(userId) {
 let nearbySnapshot = null;
 let publishRequestId = null, locationRun = 0;
 let replyDueChecking = false, replyDueRun = 0;
+let replyAnchor = null, replyAnchorChanged = false;
+const REPLY_CHANGED = '원본 카드 내용이 달라졌어요. 작성한 답글은 그대로 두었어요. 원본을 다시 확인해 주세요.';
 let photoRequestId = null;
 const EVENT_PHOTO_BUCKET = 'note-event-photos';
 let eventPhotoBlob = null, eventPhotoPreviewUrl = null, eventPhotoRequestId = null;
@@ -1111,18 +1113,40 @@ function replyContext() {
     ? `상위 카드가 ${dateLabel(due)}에 공개 종료될 예정이에요. 이 답글도 함께 삭제될 수 있어요.`
     : '이 카드에 답글을 이어 주세요. 상위 카드가 삭제되면 답글도 함께 삭제돼요.';
 }
+function showReplyAnchor() {
+  const quote = $('#compose-reply-quote');
+  if (!quote) return;
+  quote.hidden = !replyAnchor;
+  quote.textContent = replyAnchor ? '원글 · ' + (replyAnchor.body ?? '원글 확인 중…') : '';
+}
+function sameReplyAnchor(anchor, card) {
+  return !!anchor && !!card && card.id === anchor.id && typeof card.body === 'string'
+    && (anchor.body === null || card.body === anchor.body);
+}
+async function verifyReplyAnchor(parent, run) {
+  const anchor = replyAnchor;
+  if (!anchor || anchor.id !== parent || replyAnchorChanged) throw Object.assign(new Error(REPLY_CHANGED), {code:'REPLY_PARENT_CHANGED'});
+  const card = await noteRpc('get_card', {p_id:parent,p_lat:null,p_lon:null});
+  if (run !== composerRun || anchor !== replyAnchor || backdrop.hidden) throw new Error('reply_context_closed');
+  if (!sameReplyAnchor(anchor,card)) {
+    replyAnchorChanged = true;
+    throw Object.assign(new Error(REPLY_CHANGED), {code:'REPLY_PARENT_CHANGED'});
+  }
+  if (anchor.body === null) {replyAnchor = Object.freeze({id:parent,body:card.body});showReplyAnchor();}
+  return card;
+}
 async function refreshReplyArchiveNotice(parent, run) {
   if (!validCardId(parent) || !client) return;
   const check = ++replyDueRun;
   replyDueChecking = true; updateComposer();
   try {
-    const card = await noteRpc('get_card', { p_id: parent, p_lat: null, p_lon: null });
+    const card = editingId ? await noteRpc('get_card', { p_id: parent, p_lat: null, p_lon: null }) : await verifyReplyAnchor(parent, run);
     if (run !== composerRun || check !== replyDueRun || backdrop.hidden || kind !== 'comment' || parentId !== parent) return;
-    if (card) cache.set(parent, card);
+    if (card?.id === parent) cache.set(parent, card);
     $('#compose-context').textContent = card ? replyContext() : '상위 카드를 찾지 못했어요. 답글을 등록할 수 없을 수 있어요.';
   } catch {
     if (run === composerRun && check === replyDueRun && !backdrop.hidden && kind === 'comment')
-      $('#compose-context').textContent = '상위 카드 공개 종료일을 확인하지 못했어요. 등록 전에 다시 확인해 주세요.';
+      $('#compose-context').textContent = replyAnchorChanged ? REPLY_CHANGED : '상위 카드 공개 종료일을 확인하지 못했어요. 등록 전에 다시 확인해 주세요.';
   } finally {
     if (run === composerRun && check === replyDueRun) { replyDueChecking = false; updateComposer(); }
   }
@@ -1397,7 +1421,8 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const person = node('span');
   const who = shownName(card);
   person.append(node('strong', '', who.name));
-  person.append(node('small', '', dateLabel(card.created_at)));
+  const posted = new Date(card.created_at);
+  person.append(node('small', '', card.created_at && Number.isFinite(posted.getTime()) ? posted.toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}) : '시간 미상'));
   const avatar = node('span', 'avatar', ''); avatar.dataset.genderCard = card.id || '';
   paintGender(avatar, genderCache.get(card.id) || 'private'); wantGender(card.id);
   meta.append(avatar, person);
@@ -2283,7 +2308,7 @@ async function renderDetail(opener = document.activeElement) {
     slot.append(retry);
     return;
   }
-  if (!card) {
+  if (!card || card.id !== id) {
     cache.delete(id); $('#reply-count').textContent = '0';
     state(slot, '삭제되었거나 볼 수 없는 카드예요.'); state(replies, ''); return;
   }
@@ -2462,8 +2487,12 @@ async function toggleReaction(cardId, reaction) {
     // A second browser may have already saved the same reaction.
     if (error && error.code !== '23505') throw error;
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
-    const { data, error: readError } = await query().from('public_cards').select(columns).eq('id', cardId).maybeSingle();
+    let { data, error: readError } = await query().from('public_cards').select(columns).eq('id', cardId).maybeSingle();
+    if (!readError && data?.id === cardId && !!data[field] !== !wasSelected) {
+      ({data,error:readError} = await query().from('public_cards').select(columns).eq('id',cardId).maybeSingle());
+    }
     if (readError) throw readError;
+    if (data && (data.id !== cardId || !!data[field] !== !wasSelected)) throw new Error('reaction_not_confirmed');
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
     if (!data) { await refreshCards(stack.length > 0); message('삭제되었거나 볼 수 없는 카드예요.'); return; }
     // public_cards only refreshes reaction fields. Keep the viewer's current
@@ -3369,6 +3398,8 @@ function restoreLocalComposer() {
 }
 function restoreDraft(content) {
   if (!content || backdrop.hidden || editingId || composerUserId !== session?.user?.id) return;
+  if (content.kind !== kind || (content.parent_id || null) !== (parentId || null)) return;
+  if (replyAnchor && (content.parent_id !== replyAnchor.id || content.body === replyAnchor.body)) return;
   kind = content.kind; parentId = content.parent_id; backgroundKey = content.background_key;
   $('.composer').dataset.mode = kind === 'memo' ? 'memo-new' : kind;
   $('#note-photo-pick').hidden = kind !== 'memo';
@@ -3516,6 +3547,7 @@ function updateComposer() {
   else if (maskedTextLength(text.value) > 200) composeMessage.textContent = '글은 200자 이내로 작성해 주세요';
   else if (kind === 'event' && !validEventBody(text.value)) composeMessage.textContent = '이벤트 내용을 입력해 주세요.';
   else if (!values) composeMessage.textContent = previewTags.length > MAX_CARD_TAGS ? '태그는 최대 5개까지 달 수 있어요.' : '태그의 길이와 중복을 확인해 주세요';
+  else if (kind === 'comment' && replyAnchorChanged) composeMessage.textContent = REPLY_CHANGED;
   else if (kind === 'comment' && replyDueChecking) composeMessage.textContent = '상위 카드 공개 종료일 확인 중';
   else if (kind === 'event' && !editingId && !validEventPosition()) composeMessage.textContent = '지도에서 이벤트 중심을 정해 주세요.';
   else if (kind === 'event' && eventPhotoPreparing) composeMessage.textContent = '사진을 준비하는 중이에요.';
@@ -3525,7 +3557,7 @@ function updateComposer() {
   else composeMessage.textContent = busy ? (editingId ? '수정 중' : '등록 중')
     : kind === 'event' && !editingId ? '이벤트 범위와 금액을 확인해 주세요.'
       : '';
-  submit.disabled = busy || draftLoading || replyDueChecking || eventPhotoPreparing || cardPhotoPreparing || !!eventPhotoError || !client || !ready || !session?.user || !canWrite() || !text.value.trim()
+  submit.disabled = busy || draftLoading || replyDueChecking || replyAnchorChanged || eventPhotoPreparing || cardPhotoPreparing || !!eventPhotoError || !client || !ready || !session?.user || !canWrite() || !text.value.trim()
     || maskedTextLength(text.value) > 200 || !values
     || (kind === 'event' && (!validEventBody(text.value)
       || (!editingId && (!validEventPosition() || !validEventOptions()))));
@@ -3616,6 +3648,9 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   $('.compose-photo')?.classList.remove('has-card-photo');
   localComposerBaseline = null; localComposerDirty = false; localComposerStored = false;
   parentId = editingId ? card.parent_id : kind === 'comment' ? replyTarget : null;
+  const displayedParent = cache.get(parentId);
+  replyAnchor = !editingId && kind === 'comment' ? Object.freeze({id:parentId,body:displayedParent?.id === parentId && typeof displayedParent.body === 'string' ? displayedParent.body : null}) : null;
+  replyAnchorChanged = false; showReplyAnchor();
   const guestRequestId = validCardId(pending?.requestId) ? pending.requestId : null;
   const returningBackground = guestRequestId ? photoAssetKey(pending.backgroundKey) : null;
   if (editingId) backgroundKey = card.photo_key || card.background_key;
@@ -4066,12 +4101,16 @@ async function publishCard() {
       const { position, dropped } = await prepareWritingLocation(actionComposerRun);
       if (actionEpoch !== identityEpoch || actionUserId !== session?.user?.id || actionComposerRun !== composerRun || backdrop.hidden) return;
       locationDropped = dropped;
+      if (publishKind === 'comment' && !editId) await verifyReplyAnchor(publishParent, actionComposerRun);
+      if (actionEpoch !== identityEpoch || actionUserId !== session?.user?.id || actionComposerRun !== composerRun || backdrop.hidden) return;
       const publishArgs = { p_request_id: publishRequestId, p_body: body, p_tags: values,
         p_background_key: previewBackgroundKey,
         p_identity_mode: identityMode, p_style: currentStyle(), p_lat: position?.latitude ?? null,
         p_lon: position?.longitude ?? null, p_parent_id: publishParent,
         ...(cardPhotoUploadPath ? { p_photo_path: cardPhotoUploadPath } : {}) };
-      const publishName = cardPhotoUploadPath ? 'publish_card_with_photo' : 'publish_card';
+      const checkedReply = publishKind === 'comment' && !editId;
+      const publishName = checkedReply ? 'publish_reply_checked' : cardPhotoUploadPath ? 'publish_card_with_photo' : 'publish_card';
+      if (checkedReply) publishArgs.p_expected_parent_body = replyAnchor.body;
       try { data = await noteRpc(publishName, publishArgs); }
       catch (publishError) {
         if (actionEpoch !== identityEpoch || actionUserId !== session?.user?.id || actionComposerRun !== composerRun) return;
@@ -4083,6 +4122,7 @@ async function publishCard() {
         // separate Park switch migration is applied. Keep the card, drop the point.
         if (!writingPosition || !parkLocationGuardError(publishError)) throw publishError;
         locationDropped = true;
+        if (publishKind === 'comment' && !editId) await verifyReplyAnchor(publishParent, actionComposerRun);
         data = await noteRpc(publishName, { ...publishArgs, p_lat: null, p_lon: null });
       }
     }
@@ -4113,7 +4153,9 @@ async function publishCard() {
     busy = false; setComposerInputs();
     console.warn('Note publish:', error);
     updateComposer();
-    composeMessage.textContent = error?.code === 'guardian' || error?.message === 'park_guardian_location_required'
+    if (error?.message === 'reply_parent_changed') replyAnchorChanged = true;
+    updateComposer();
+    composeMessage.textContent = error?.code === 'REPLY_PARENT_CHANGED' || error?.message === 'reply_parent_changed' ? REPLY_CHANGED : error?.code === 'guardian' || error?.message === 'park_guardian_location_required'
       ? '보호자가 위치 이용에 동의한 뒤 다시 등록해 주세요.'
       : locationRecheckFailed ? '위치를 확인하지 못해 등록되지 않았어요. 다시 등록하거나 위치를 끄고 올려 주세요.'
       : noteSpamMessage(error) || (/Invalid event (?:input|edit)/i.test(error?.message || '')
@@ -4168,8 +4210,10 @@ async function publishCard() {
   closeComposer(false);
   if (!editId && publishKind !== 'comment') {
     await showPublishedFeed(publishKind, values, cardPhotoFailed, locationDropped);
+  } else if (!editId && publishKind === 'comment' && stack.length) {
+    await refreshVisibleCard();
   } else {
-    await refreshCards(editId || publishKind === 'comment');
+    await refreshCards(!!editId);
   }
   if (session?.user?.id !== actionUserId) return;
   if (publishKind === 'comment') void notificationController?.refresh?.();

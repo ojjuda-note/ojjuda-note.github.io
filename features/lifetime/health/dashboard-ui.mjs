@@ -32,6 +32,7 @@ function profile(){
 function read(k,alt){try{return JSON.parse(localStorage.getItem(storeKey+k))??alt}catch{return alt}}
 function write(k,v){try{localStorage.setItem(storeKey+k,JSON.stringify(v));return true}catch{return false}}
 let current=today(),day=current,active=0,range=7,measure='steps',onlySaved=false;
+let waterUndo=null;
 let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=false;
 let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=null;
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
@@ -448,7 +449,7 @@ function summary(k){
  const pct=k==='water'&&p<goal?Math.min(99,rounded):rounded;
  return `<section class="panel metricSummary" style="--color:${M[k].color}"><div class="panelTitle"><h2>${lineIcon(M[k])}${M[k].name}</h2>${action('goals','목표 수정','soft tiny')}</div>
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
- <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
+ <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft'):''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
 function stepHero(){
  const total=amount(x,'steps',day),steps=Math.max(0,total??0),goal=x.goals.steps;
@@ -847,7 +848,15 @@ function handle(a,btn){
  case 'edit':{const item=x.entries.find(i=>i.id===b);if(item)addLog(item.k,item,item.d);break}
  case 'water':{
    const prev=rows(x,'water',day).at(-1),v=(prev?.v||0)+200;if(v>M.water.max){addLog('water');break}
-   saveEntry(x,{id:prev?.id||id(),k:'water',d:day,v,tm:nowTime(),note:prev?.note||''});done('물 200 mL를 더했어요.');break}
+   const added={id:prev?.id||id(),k:'water',d:day,v,tm:nowTime(),note:prev?.note||''};
+   waterUndo={day,before:prev?{...prev}:null,after:{...added}};
+   saveEntry(x,added);done('물 200 mL를 더했어요.');break}
+ case 'undoWater':{
+   const undo=waterUndo;waterUndo=null;
+   const entry=undo&&x.entries.find(i=>i.id===undo.after.id);
+   if(!undo||undo.day!==day||!entry||['k','d','v','tm','note'].some(k=>(entry[k]||'')!==(undo.after[k]||''))){render();flash('기록이 변경되어 취소하지 못했어요.');break;}
+   if(undo.before)saveEntry(x,undo.before);else x.entries=x.entries.filter(i=>i.id!==entry.id);
+   done('직전 물 기록을 취소했어요.');break}
  case 'increase':{const input=modal.querySelector('[name=v]');input.value=Number(input.value)+Number(b);break}
  case 'eventadd':editEvent();break;
  case 'event':editEvent(x.events.find(i=>i.id===b));break;

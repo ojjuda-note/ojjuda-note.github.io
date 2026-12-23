@@ -9,6 +9,7 @@ const script = readFileSync(join(__dirname, '../features/home/tester-popup.js'),
 async function popup(t) {
   const dom = new JSDOM('<body></body>', { url: 'https://ojjuda.kr/star/', runScripts: 'outside-only' });
   const { window } = dom;
+  window.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:null},error:null})}});
   t.after(() => {
     window.document.getElementById('ojjuda-tester-popup-host')?.shadowRoot.getElementById('pop-close').click();
     window.close();
@@ -16,6 +17,7 @@ async function popup(t) {
   await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
   window.setTimeout = callback => callback();
   window.eval(script);
+  await new Promise(resolve=>setImmediate(resolve));
   const host = window.document.getElementById('ojjuda-tester-popup-host');
   return { window, host, get: id => host.shadowRoot.getElementById(id) };
 }
@@ -23,6 +25,7 @@ async function popup(t) {
 test('the tester popup yields to app dialogs, including dialogs opened after it mounts', async t => {
   const dom = new JSDOM('<body><dialog open></dialog></body>', { url: 'https://ojjuda.kr/world.html', runScripts: 'outside-only' });
   const { window } = dom;
+  window.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:null},error:null})}});
   const { document } = window;
   const dialog = document.querySelector('dialog');
   const getHost = () => document.getElementById('ojjuda-tester-popup-host');
@@ -135,6 +138,7 @@ test('unchecking before close restores the next-session prompt', async t => {
   assert.equal(window.document.getElementById(host.id), null);
   window.sessionStorage.clear();
   window.eval(script);
+  await new Promise(resolve=>setImmediate(resolve));
   assert.ok(window.document.getElementById(host.id));
 });
 
@@ -169,6 +173,7 @@ test('Agit admits only one automatic acquisition prompt per tab, independent of 
     for (const testerFirst of [false, true]) {
       const dom = new JSDOM(markup, {url:'https://ojjuda.kr'+pathname, pretendToBeVisual:true, runScripts:'outside-only'});
       const w=dom.window, d=w.document;
+      w.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:null},error:null})}});
       t.after(()=>{d.getElementById('ojjuda-tester-popup-host')?.shadowRoot.getElementById('pop-close').click();w.close();});
       await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
       w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open',''); };
@@ -176,7 +181,7 @@ test('Agit admits only one automatic acquisition prompt per tab, independent of 
       w.setTimeout = callback => callback();
       const tester=()=>w.eval(script);
       const signup=()=>{w.eval(welcome); w.OjjudaAgitWelcome.enter({member:false});};
-      if (testerFirst) { tester(); signup(); } else { signup(); tester(); }
+      if (testerFirst) { tester(); await new Promise(resolve=>setImmediate(resolve)); signup(); } else { signup(); tester(); }
       assert.equal(Boolean(d.querySelector('.agit-join-dialog[open]')), !testerFirst);
       assert.equal(Boolean(d.getElementById('ojjuda-tester-popup-host')), testerFirst);
       // Reload uses the same tab's copied storage but fresh script and DOM state.
@@ -216,4 +221,16 @@ test('Park guests can read without an automatic tester modal', async t => {
   dom.window.setTimeout = callback => callback();
   dom.window.eval(script);
   assert.equal(dom.window.document.getElementById('ojjuda-tester-popup-host'),null);
+});
+
+test('signed-in and unresolved accounts never receive a recruitment popup',async t=>{
+ for(const mode of ['member','unknown']){
+  const dom=new JSDOM('<body></body>',{url:'https://ojjuda.kr/pajang/',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  await new Promise(resolve=>dom.window.addEventListener('load',resolve,{once:true}));
+  dom.window.setTimeout=callback=>callback();
+  if(mode==='member')dom.window.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'member'}}},error:null})}});
+  dom.window.eval(script);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(dom.window.document.getElementById('ojjuda-tester-popup-host'),null);
+ }
 });

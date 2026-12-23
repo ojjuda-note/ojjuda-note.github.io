@@ -12,6 +12,10 @@ on:
       - 'shared/brand/mobile.css'
       - 'tests/agit2-terrace.test.cjs'
       - 'tests/warm-suite.test.cjs'
+      - 'tests/evening-20261223.test.cjs'
+      - 'tests/tester-popup.test.cjs'
+      - 'supabase/migrations/*_park_checked_reply.sql'
+      - 'supabase/migrations/*_zu_balance_history.sql'
       - 'tests/home/party-home.cjs'
       - 'tests/world-weather.test.cjs'
       - 'tests/ju-charge-ui.test.cjs'
@@ -47,6 +51,7 @@ jobs:
         run: |
           node --test tests/agit-week-db.test.cjs tests/agit-week.test.cjs tests/ant-hunt-ranking.test.cjs tests/monthly-game-personal-rank-dom.test.cjs
           node --test tests/inline-scripts.test.cjs tests/push-notifications.test.cjs tests/game-release-refresh.test.cjs tests/world-game-challenges.test.cjs
+          node --test tests/evening-20261223.test.cjs tests/tester-popup.test.cjs
           node --test tests/world-weather.test.cjs tests/agit-hub.test.cjs tests/agit-daily-missions.test.cjs tests/service-notice-refresh.test.cjs
           node scripts/check-source-layout.mjs
       - name: Install Chromium

@@ -232,7 +232,7 @@
     const retry=root.querySelector('button');
     retry.addEventListener('click',async()=>{
       retry.disabled=true;
-      retry.textContent='확인 중…';
+      this.cityRetry=0;this.cityWeather=null;retry.textContent='확인 중…';
       try{await window.OjjudaWeather?.retry?.();}finally{retry.disabled=false;this.tick();}
     });
    }
@@ -241,12 +241,21 @@
     if(document.hidden||!this.isConnected||!this.getClientRects().length)return;
     const now=new Date(),hour=now.getHours(),root=this.shadowRoot;
     const weather=window.OjjudaWeather?.getState?.();
-    const valid=weather?.expiresAt>now.getTime(),kind=valid?weather.kind:null;
+    if(!this.cityPending && (!this.cityWeather || this.cityWeather.expiresAt < Date.now()) && Date.now()>(this.cityRetry||0)){
+      this.cityPending=true;this.cityRetry=Date.now()+60000;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=36.3504&longitude=127.3845&current=temperature_2m,weather_code&timezone=Asia%2FSeoul',{signal:typeof AbortSignal!=='undefined'?AbortSignal.timeout?.(7000):undefined}).then(r=>{if(!r.ok)throw Error('weather');return r.json();}).then(data=>{
+        const c=data?.current;if(!Number.isFinite(c?.temperature_2m)||!Number.isFinite(c?.weather_code))throw Error('weather');
+        const code=c.weather_code,kind=(code>=71&&code<=77)||code===85||code===86?'snow':(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95?'rain':code>=2&&code<=48?'cloudy':'clear';
+        this.cityWeather={kind,temp:Math.round(c.temperature_2m),expiresAt:Date.now()+600000};
+      }).catch(()=>{}).finally(()=>{this.cityPending=false;this.tick();});
+    }
+    const valid=weather?.expiresAt>now.getTime(),city=this.cityWeather?.expiresAt>now.getTime()?this.cityWeather:null,kind=valid?weather.kind:city?.kind||null;
     const phase=hour<5||hour>=20?'night':hour<8?'dawn':hour<17?'day':'dusk';
     root.querySelector('span').textContent=now.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
     root.querySelector('time').textContent=[hour,now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
     const status=window.OjjudaWeather?.getStatus?.();
-    root.querySelector('small').textContent=valid?(kind==='snow'?'눈':kind==='rain'?'비':'강수 없음'):(status?.reason||'날씨를 확인하지 못했어요.');
+    const cityLabel=city?'대전 기준 '+city.temp+'°C · '+({snow:'눈',rain:'비',cloudy:'흐림',clear:'맑음'}[city.kind]):'';
+    root.querySelector('small').textContent=valid?('내 위치 · '+(kind==='snow'?'눈':kind==='rain'?'비':'강수 없음')+(cityLabel?' / '+cityLabel:'')):cityLabel||status?.reason||(this.cityPending?'날씨 확인 중…':'날씨를 확인하지 못했어요.');
     const actions=root.querySelector('.weather-actions'),retry=actions.querySelector('button');
     if(!retry.disabled){
       const action=status?.action;
