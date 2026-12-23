@@ -7,7 +7,9 @@
     "lifetime": "/lifetime/index.html",
     "agit2": "/agit2/index.html",
     "focus": "/focus/index.html",
-    "date": "/date/index.html"
+    "date": "/date/index.html",
+    "sleep": "/sleep/index.html",
+    "tester": "/tester/index.html"
   },
   "routes": [
     {
