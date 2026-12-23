@@ -11,12 +11,12 @@ import android.view.*;
 import android.widget.*;
 
 final class Skin {
-    static final int DARK=0xff101117, PANEL=0xff23212e, LIGHT=0xfffaf8ff, MUTED=0xffc9c5d6;
-    static final int ACCENT=0xffd5b6ff, AMBER=ACCENT, LINE=0xff4a4559;
-    static final int STUDIO_ACCENT=0xffd9c0ff, STUDIO_ON_ACCENT=0xff30164d;
-    static final int GLASS=0xe0221e30, GLASS_EDGE=0x42ffffff;
-    static final int PAPER=0xfff7f5fa, CARD=0xffffffff, BORDER=0xffe2dcec;
-    static final int BLACK=0xff241f30, SECONDARY=0xff635a70, DEEP=0xff67379c;
+    static final int DARK=0xff44382e, PANEL=0xff554639, LIGHT=0xfffff6e9, MUTED=0xffe0cdb9;
+    static final int ACCENT=0xffd4b382, AMBER=ACCENT, LINE=0xff987e65;
+    static final int STUDIO_ACCENT=0xffe0c39b, STUDIO_ON_ACCENT=0xff392a1e;
+    static final int GLASS=0xe0554639, GLASS_EDGE=0x42fffaf2;
+    static final int PAPER=0xfff3eadc, CARD=0xfffffaf2, BORDER=0xffd9c7b1;
+    static final int BLACK=0xff352a22, SECONDARY=0xff66564a, DEEP=0xff805d3a;
 
     static int dp(Context c,float n){return Math.round(c.getResources().getDisplayMetrics().density*n);}
     static GradientDrawable box(Context c,int fill,int border,float radius){
@@ -43,8 +43,8 @@ final class Skin {
         b.setContentDescription(desc);b.setTooltipText(desc);b.setBackground(button(c,Color.TRANSPARENT,0,24));return b;
     }
     static Drawable shutter(Context c){
-        GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffffffff,0xfffaf8ff,0xffe5d7fb});
-        surface.setCornerRadius(dp(c,44));surface.setStroke(dp(c,1),0xffffffff);
+        GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xfffffaf2,0xfffff6e9,0xffe5ca99});
+        surface.setCornerRadius(dp(c,44));surface.setStroke(dp(c,1),0xfffffaf2);
         return new RippleDrawable(ColorStateList.valueOf(0x663e494c),surface,null);
     }
     static Drawable recordButton(Context c,boolean filming){
@@ -54,7 +54,7 @@ final class Skin {
         int side=dp(c,filming?25:54);
         layers.setLayerSize(1,side,side);
         layers.setLayerGravity(1,Gravity.CENTER);
-        return new RippleDrawable(ColorStateList.valueOf(0x50ffffff),layers,box(c,Color.WHITE,0,40));
+        return new RippleDrawable(ColorStateList.valueOf(0x50fffaf2),layers,box(c,Color.WHITE,0,40));
     }
     static void bottomDialog(Activity activity,AlertDialog dialog){
         dialog.show();Window win=dialog.getWindow();if(win==null)return;

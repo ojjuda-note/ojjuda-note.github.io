@@ -7,6 +7,11 @@ on:
       - '.github/workflows/agit-arcade-loading.yml'
       - 'features/home/stack-week.js'
       - 'features/home/party-home.*'
+      - 'features/home/party-spaces.*'
+      - 'agit2/**'
+      - 'shared/brand/mobile.css'
+      - 'tests/agit2-terrace.test.cjs'
+      - 'tests/warm-suite.test.cjs'
       - 'tests/home/party-home.cjs'
       - 'tests/world-weather.test.cjs'
       - 'tests/ju-charge-ui.test.cjs'
@@ -52,7 +57,7 @@ jobs:
           AGIT_WEEK_PROOF_DIR: ${{ runner.temp }}/agit-week-test
         run: node --test tests/agit-arcade-loading-ui.test.cjs tests/maintenance-polish.test.cjs
       - name: Test actual home, balance and announcement interfaces
-        run: node --test --test-concurrency=1 tests/home/party-home.cjs tests/ju-charge-ui.test.cjs tests/service-notice-ui.test.cjs
+        run: node --test --test-concurrency=1 tests/home/party-home.cjs tests/ju-charge-ui.test.cjs tests/service-notice-ui.test.cjs tests/agit2-terrace.test.cjs tests/warm-suite.test.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: weekly-card-layout
