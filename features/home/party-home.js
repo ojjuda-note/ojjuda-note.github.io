@@ -233,7 +233,7 @@
     retry.addEventListener('click',async()=>{
       retry.disabled=true;
       retry.textContent='확인 중…';
-      try{await window.OjjudaWeather?.retry?.();}finally{retry.disabled=false;retry.textContent='날씨 다시 확인';this.tick();}
+      try{await window.OjjudaWeather?.retry?.();}finally{retry.disabled=false;this.tick();}
     });
    }
    this.tick=()=>{
@@ -247,7 +247,14 @@
     root.querySelector('time').textContent=[hour,now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
     const status=window.OjjudaWeather?.getStatus?.();
     root.querySelector('small').textContent=valid?(kind==='snow'?'눈':kind==='rain'?'비':'강수 없음'):(status?.reason||'날씨를 확인하지 못했어요.');
-    root.querySelector('.weather-actions').hidden=valid||!this.hasAttribute('directory');
+    const actions=root.querySelector('.weather-actions'),retry=actions.querySelector('button');
+    if(!retry.disabled){
+      const action=status?.action;
+      retry.hidden=action!=='prompt'&&action!=='retry';
+      retry.textContent=action==='prompt'?'위치 권한 허용':'날씨 다시 확인';
+      actions.querySelector('a').hidden=action!=='settings';
+      actions.hidden=valid||!this.hasAttribute('directory')||!action;
+    }
     const canvas=root.querySelector('canvas'),w=canvas.clientWidth,h=canvas.clientHeight;
     const key=[w,h,phase,kind].join('/');
     if(w&&h&&this.key!==key){this.key=key;draw(canvas,w,h,phase,kind);}
