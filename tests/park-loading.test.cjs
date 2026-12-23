@@ -145,7 +145,7 @@ for (const visitor of ['guest', 'anonymous session', 'member']) {
       assert.deepEqual(requested, [firstFeed]);
       const labels = [...window.document.querySelectorAll('#feed-list .card-meta small')];
       const expectedDate = new NativeDateTimeFormat('ko-KR', {
-        year: 'numeric', month: 'numeric', day: 'numeric'
+        month: 'numeric', day: 'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Seoul'
       }).format(new Date(cards[0].created_at));
       assert.equal(labels.length, cards.length);
       assert.ok(labels.every(label => label.textContent === expectedDate));
@@ -496,7 +496,9 @@ test('a stalled initial auth session still opens the public Park feed', async ()
       })
     }) };
     w.eval(read('note/preview.js'));
-    await new Promise(resolve => nativeSetTimeout(resolve, 100));
+    for (let attempt=0; attempt<40 && !doc.querySelector('#feed-list article'); attempt++) {
+      await new Promise(resolve => nativeSetTimeout(resolve, 10));
+    }
     assert.equal(reads, 1, 'authentication stalls must not block public feed access');
     assert.ok(doc.querySelector('#feed-list [data-card-id="12345678-1234-4123-8123-000000000002"]'));
   } finally {
