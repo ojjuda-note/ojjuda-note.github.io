@@ -100,9 +100,15 @@ abstract class Recording extends Service {
             synchronized(db){return Steps.summary(c).getJSONObject("values").optInt(day,0);}
         }catch(Exception ignored){return 0;}
     }
+    static int strideCm(Context c){
+        try{
+            int cm=Integer.parseInt(Vault.open(c).read("strideCm","70"));
+            return cm>=40&&cm<=105?cm:70;
+        }catch(Exception ignored){return 70;}
+    }
     static String stepSummaryTitle(Context c) {
         int n=Math.max(0,todaySteps(c));
-        return String.format(java.util.Locale.KOREA,"%,d걸음 · %.2f km",n,n*0.70/1000.0);
+        return String.format(java.util.Locale.KOREA,"%,d걸음 · %.2f km",n,n*strideCm(c)/100000.0);
     }
     void finish(String reason) {
         if(!reason.isEmpty())issue=reason;

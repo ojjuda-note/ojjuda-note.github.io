@@ -177,13 +177,15 @@ test('device snapshot accepts a bounded calendar window and ignores broken rows'
 
 test('Android lifetime manifest asks for calendar reading and a calendar screen',()=>{
  const script=path.resolve(__dirname,'..','ops/android-apps/scripts/prepare_resources.py');
- const out=execFileSync('python3',['-c',`
+ const out=execFileSync(process.platform==='win32'?'python':'python3',['-c',`
 import importlib.util,sys
-sys.path.insert(0,'${path.dirname(script)}')
-spec=importlib.util.spec_from_file_location('prepare_resources','${script}')
+sys.path.insert(0,r'${path.dirname(script)}')
+spec=importlib.util.spec_from_file_location('prepare_resources',r'${script}')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 assert 'android.permission.READ_CALENDAR' in module.LIFETIME_PERMISSIONS
 assert 'CalendarActivity' in module.LIFETIME_COMPONENTS
+assert 'SleepReceiver' in module.LIFETIME_COMPONENTS and 'SleepReceiver' not in module.AGIT_LOCATION_COMPONENTS
+assert 'RECORD_AUDIO' not in module.LIFETIME_PERMISSIONS
 assert 'ojjuda' in module.LIFETIME_COMPONENTS and '/calendar' in module.LIFETIME_COMPONENTS
 assert 'READ_CALENDAR' not in module.AGIT_LOCATION_PERMISSIONS
 print('ok')

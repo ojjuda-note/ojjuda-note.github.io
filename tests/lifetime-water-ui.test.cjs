@@ -33,6 +33,33 @@ async function open(t, url, records) {
   };
 }
 
+test('Morning briefing and 30 day comparison fit a 320px screen',async t=>{
+ const {page,click}=await open(t,'/lifetime/',[{id:'a',d:'2026-12-21',tm:'19:00',k:'steps',v:8400}]);
+ await page.locator('.advisor').waitFor();
+ assert.match(await page.locator('.advisor').innerText(),/아침 요약/);
+ await click('monthReport');
+ assert.match(await page.locator('#sheet').innerText(),/목표 달성 1일/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.locator('#sheet [data-do=week]').click();
+ assert.match(await page.locator('#sheet').innerText(),/일주일 건강 요약/);
+});
+
+test('A saved route plays, stops and restores the map without sending coordinates', async t=>{
+ const {page,click}=await open(t,'/lifetime/',[]);
+ const key='ojjuda:lifetime:health:v2:track/2026-12-22';
+ await page.evaluate(key=>{
+  const start=Date.parse('2026-12-22T00:00:00+09:00');
+  localStorage.setItem(key,JSON.stringify(Array.from({length:26},(_,i)=>({lat:36+i*.00012,lng:127,t:start+10000*i,cut:i===0}))));
+ },key);
+ await click('route');
+ const play=page.locator('#sheet [data-do=playRoute]');
+ await play.click();
+ await page.getByText(/· 정지$/).waitFor({timeout:3000});
+ await play.click();
+ assert.equal(await play.innerText(),'경로 재생');
+ assert.match(await page.locator('#trackReadings').innerText(),/걷기/);
+});
+
 test('Water uses unrounded daily totals, gaps break streaks and edits survive reload', async t => {
   const records = [1200,2200,2000,null,2000,2500,1999].flatMap((v,i) =>
     v == null ? [] : [{id:'w'+i,k:'water',v,d:'2026-12-'+(16+i),tm:'00:01',note:'메모'}]);

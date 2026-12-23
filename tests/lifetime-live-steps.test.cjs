@@ -87,6 +87,13 @@ test('the same live value updates home, activity, records, calendar, and assista
  port.onmessage({data:'ojjuda-lifetime-device-v1'});
  const send=n=>port.onmessage({data:JSON.stringify({kind:'lifetime.activity.1',d:requested,rev:1,offset:0,points:[],steps:{[today]:{v:n,phone:true}},walking:true,gps:false})});
  const click=a=>{const node=(q('#sheet[open]')||doc).querySelector('[data-do="'+a+'"]');assert(node,a);node.click()};
+ const wake=Date.parse(today+'T00:00:00+09:00');
+ port.onmessage({data:JSON.stringify({kind:'lifetime.activity.1',d:requested,rev:1,offset:0,points:[],steps:{},sleepState:'on',sleep:[[wake-27000000,wake]]})});
+ click('metric:sleep');
+ assert.match(q('#sheet .bigvalue').textContent,/7시간.*30분/);
+ assert.match(q('#sheet').textContent,/추정/);
+ assert.match(q('#sheet a[href*="do=sleep"]').textContent,/자동 수면 측정 중/);
+ click('close');
  send(4321);assert.match(q('.heroV').textContent,/4,321/);
  click('metric:steps');assert.match(q('#sheet .bigvalue').textContent,/4,321/);
  send(4322);assert.match(q('#sheet .bigvalue').textContent,/4,322/);

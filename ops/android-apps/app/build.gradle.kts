@@ -49,11 +49,11 @@ android {
                     }
                 } else if (app in newerApps) {
                     // Keep the existing -PnewAppVersion* release interface.
-                    // Lifetime 2.0.6 was code 15; its next candidate is 16.
+                    // Lifetime 2.0.8 was code 17; its next candidate is 18.
                     versionCode = providers.gradleProperty("newAppVersionCode")
-                        .orElse(if (app == "lifetime") "16" else "5").get().toInt()
+                        .orElse(if (app == "lifetime") "18" else "5").get().toInt()
                     versionName = providers.gradleProperty("newAppVersionName")
-                        .orElse(if (app == "lifetime") "2.0.7" else "1.0.3").get()
+                        .orElse(if (app == "lifetime") "2.0.9" else "1.0.3").get()
                 }
             }
         }
@@ -98,6 +98,7 @@ dependencies {
     add("sleepImplementation", "androidx.media3:media3-exoplayer:1.7.1")
     add("sleepImplementation", "androidx.media3:media3-ui:1.7.1")
     implementation(project(":core"))
+    add("lifetimeImplementation", "com.google.android.gms:play-services-location:21.4.0")
     add("agitImplementation", "com.google.android.gms:play-services-location:21.4.0")
     (appFlavors - "sleep").forEach { app ->
         add("${app}Implementation", "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")

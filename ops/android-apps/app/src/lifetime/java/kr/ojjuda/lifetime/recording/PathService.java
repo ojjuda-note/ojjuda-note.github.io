@@ -15,6 +15,21 @@ public final class PathService extends Recording implements LocationListener {
     LocationManager locations;
     String provider;
     Location prev;
+    private long lastSteps;
+    private final WalkingLength stride=new WalkingLength();
+    private final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean slow;
+    private final Runnable idle=()->{
+        if(!running||slow)return;
+        try{locations.requestLocationUpdates(provider,45000L,12f,this);slow=true;}
+        catch(RuntimeException ignored){}
+    };
+    private void moving(){
+        timer.removeCallbacks(idle);
+        if(slow)try{locations.requestLocationUpdates(provider,12000L,8f,this);slow=false;}
+        catch(RuntimeException ignored){}
+        timer.postDelayed(idle,180000L);
+    }
     @Override boolean startReading() {
         locations=getSystemService(LocationManager.class);
         if (Build.VERSION.SDK_INT>=31 && locations.isProviderEnabled(LocationManager.FUSED_PROVIDER))
@@ -28,7 +43,7 @@ public final class PathService extends Recording implements LocationListener {
         catch(SecurityException denied){return false;}
         return true;
     }
-    @Override void setActive(boolean on){active=on;}
+    @Override void setActive(boolean on){active=on;if(on)moving();else timer.removeCallbacks(idle);}
     @Override void stopReading(){status="";if(locations!=null)locations.removeUpdates(this);}
     @Override public void onProviderEnabled(String s) {}
     @Override public void onProviderDisabled(String s) {if(s.equals(provider))finish("휴대폰 위치가 꺼져 기록을 멈췄어요.");}
@@ -40,6 +55,8 @@ public final class PathService extends Recording implements LocationListener {
         long now=System.currentTimeMillis(), t=l.getTime(), last=prev==null?0:prev.getTime();
         if (SystemClock.elapsedRealtimeNanos()-l.getElapsedRealtimeNanos()>60000000000L) return;
         double meters=prev==null?0:l.distanceTo(prev);
+        if(prev!=null&&t-last<=300000&&!ClockMath.plausible(meters,t-last))return;
+        if(prev!=null&&t-last<180000&&meters<Math.max(10,Math.min(45,(prev.getAccuracy()+l.getAccuracy())*.65)))return;
         if(!ClockMath.accept(l.getAccuracy(),t,now,last,meters))return;
         try {
             String d=ClockMath.date(t);
@@ -51,7 +68,13 @@ public final class PathService extends Recording implements LocationListener {
                 if(started!=generation)return;
                 db.add(d,p.toString());
             }
-            prev=new Location(l);
+            long steps=WalkService.sensorSteps;
+            if(!cut&&prev!=null&&WalkService.active&&!WalkService.estimating){
+                int cm=stride.add(WalkingLength.sample(meters,t-last,steps-lastSteps,Math.max(prev.getAccuracy(),l.getAccuracy())));
+                if(cm>0)try{db.write("strideCm",Integer.toString(cm));}catch(Exception ignored){}
+            }
+            lastSteps=steps;
+            moving();prev=new Location(l);
             status="위치 기록 중 · "+java.time.Instant.ofEpochMilli(t).atZone(ClockMath.KOREA).toLocalTime().toString().substring(0,5);
             refreshShared();
         } catch(Exception e){finish("경로를 저장하지 못해 기록을 멈췄어요.");}

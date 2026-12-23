@@ -33,7 +33,7 @@ test('the Android launch path and web journal have separate entry points and dep
  function walk(name){
   if(seen.has(name))return;
   seen.add(name);
-  for(const [,dependency] of read(name).matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"?]*\.mjs)/g))walk(path.join(path.dirname(name),dependency));
+  for(const [,dependency] of read(name).matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"?]*\.mjs)/g))walk(path.posix.join(path.posix.dirname(name),dependency));
  }
  walk('features/lifetime/health/app.mjs');
  assert(seen.has('features/lifetime/health/activity-profile.mjs'));

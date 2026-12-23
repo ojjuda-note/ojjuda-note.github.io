@@ -6,7 +6,9 @@ import org.json.JSONObject;
 
 public final class WalkService extends Recording implements SensorEventListener {
     static volatile boolean active;
+    static long sensorSteps;
     private static WalkService instance;
+    private final SleepActivityMonitor sleepMonitor=new SleepActivityMonitor();
     private final android.os.Handler clock=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable permissionCheck=new Runnable(){public void run(){
         if(!running)return;
@@ -63,8 +65,8 @@ public final class WalkService extends Recording implements SensorEventListener 
     }
     @Override void setActive(boolean on){
         active=on;
-        if(on){instance=this;scheduleMidnight();clock.postDelayed(permissionCheck,30000);}
-        else{if(instance==this)instance=null;clock.removeCallbacks(midnight);clock.removeCallbacks(permissionCheck);}
+        if(on){sleepMonitor.start(this);instance=this;scheduleMidnight();clock.postDelayed(permissionCheck,30000);}
+        else{sleepMonitor.stop(this);if(instance==this)instance=null;clock.removeCallbacks(midnight);clock.removeCallbacks(permissionCheck);}
     }
     @Override void stopReading(){if(sensors!=null)sensors.unregisterListener(this);}
     @Override public void onAccuracyChanged(Sensor s,int accuracy){}
@@ -95,6 +97,8 @@ public final class WalkService extends Recording implements SensorEventListener 
                 if(started!=generation)return;
                 Steps.credit(this,day,diff);
             }
+            if(!estimating)sensorSteps+=diff;
+            SleepActivityMonitor.steps(this,time,diff);
             refreshNotice();
         }catch(Exception e){finish("저장할 수 없어 걸음 측정을 멈췄어요.");}
     }

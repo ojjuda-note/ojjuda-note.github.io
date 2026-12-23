@@ -1,3 +1,5 @@
+import {pace} from './daily-report.mjs?v=20261224-care1';
+const colors={walk:'#2365e6',run:'#008269',fast:'#ad4a00',still:'#687386'};
 import * as L from './leaflet/leaflet.mjs';
 import {bounds,summarize} from './route.mjs';
 
@@ -32,12 +34,12 @@ export function createMap(el,points,{demo=false,roads=false,fail=()=>{}}={}){
  function dot(p,color,radius){
   return L.circleMarker(pos(p),{radius,stroke:true,color:'white',weight:3,fillColor:color,fillOpacity:1,interactive:false}).addTo(lines);
  }
- let painted=null,paintedCount=-1;
- function update(next){
+ let painted=null,paintedCount=-1,wasPlaying=false;
+ function update(next,playing=false){
   // Step and calendar messages can arrive with the very same GPS track.
   // The bridge appends to its array, or replaces it on a revision reset.
-  if(next===painted&&next.length===paintedCount)return;
-  painted=next;paintedCount=next.length;
+  if(next===painted&&next.length===paintedCount&&playing===wasPlaying)return;
+  wasPlaying=playing;painted=next;paintedCount=next.length;
   points=next;lines.clearLayers();
   if(!points.length)return;
   const {sections,first,last}=summarize(points);
@@ -45,13 +47,21 @@ export function createMap(el,points,{demo=false,roads=false,fail=()=>{}}={}){
    const coords=segment.map(pos);
    if(coords.length===1){dot(segment[0],'#2365e6',5);continue}
    L.polyline(coords,{color:'#fff',opacity:.94,weight:9,interactive:false}).addTo(lines);
-   L.polyline(coords,{color:'#2365e6',opacity:1,weight:5,interactive:false}).addTo(lines);
+   let last='',run=[];
+   const draw=()=>{if(run.length>1)L.polyline(run,{color:colors[last],opacity:1,weight:5,interactive:false}).addTo(lines)};
+   for(let i=1;i<segment.length;i++){
+    const mode=pace(segment[i-1],segment[i]);
+    if(mode!==last){draw();run=[coords[i-1]];last=mode}
+    run.push(coords[i]);
+   }
+   draw();
   }
-  if(!moved)fit();
+  if(!moved&&!playing)fit();
   const label=(p,c,t,direction='top')=>dot(p,c,8).bindTooltip(t,{permanent:true,direction,offset:[0,direction==='top'?-10:10],className:'stopMarker'});
   const together=points.length===1||map.latLngToLayerPoint(pos(first)).distanceTo(map.latLngToLayerPoint(pos(last)))<40;
   if(!together)label(first,'#098661','출발');
   if(together&&points.length>1)dot(first,'#098661',11);
+  if(playing){dot(last,'#ec4b33',9);return}
   label(last,points.length>1?'#ec4b33':'#098661',points.length===1?'출발':together?'출발 · 도착':'도착');
  }
  update(points);
