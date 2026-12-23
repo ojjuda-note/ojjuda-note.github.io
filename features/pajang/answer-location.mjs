@@ -1,4 +1,4 @@
-import './src/vendor/location-074652d.js';
+import '../../shared/location/location.js?v=20261210-app-gps1';
 import {openAccount} from './src/lib/account-actions.mjs';
 
 // A submission owns its account and its fresh fix. It never updates the
