@@ -1,0 +1,35 @@
+name: Generate verified date update 20261223
+on:
+  push:
+    branches: [date/recovery-20261223-upload]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate and validate only approved data changes
+        run: |
+          set -euo pipefail
+          cp ops/apply-date-20261223.py /tmp/apply-date.py
+          git checkout --detach b12e10e2a0b0f0d39d144baa6a5dc731a890c9ab
+          python /tmp/apply-date.py
+          node features/date-guide/validate.mjs --write-exclusions
+          python scripts/outing-registrations.py date
+          node features/date-guide/validate.mjs
+          test "$(git hash-object features/date-guide/places.json)" = b3996102f7255c5f791ea9e455ac9759f4a152c0
+          test "$(git hash-object features/doori/walks.json)" = d1f48c6e7163051e8f68a7196d0b6bf8043a1c0c
+          test "$(git hash-object ops/date-guide-audit.json)" = 0d5942c271e9068371f1dac6f7625185dd80ba8f
+          test "$(git hash-object features/date-guide/exclusions.json)" = 8b44367678c1e1d6bd20660414910a5714305ac4
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add features/date-guide/places.json features/date-guide/exclusions.json features/doori/walks.json ops/date-guide-audit.json features/date-guide/registrations.js date/index.html
+          git commit -m 'Register 39 verified December 23 date locations'
+          git push origin HEAD:refs/heads/date/20261223-verified
