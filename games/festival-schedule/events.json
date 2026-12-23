@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -25047,11 +25047,11 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "summary": "성탄 조형물과 경관조명, 포토존을 운영하는 겨울 행사입니다. 성탄절에는 별도 공연·체험 행사가 열립니다.",
-      "scheduleNote": "11/28 17:30 트리 점화식(지난 일정). 조명은 1월 중순까지, 성탄 행사 12/24 17:00 축하공연·퍼레이드, 12/25 11:00 콘서트 등. 일별 조명 시간은 공식 안내 확인.",
+      "scheduleNote": "11/28 트리 점화식 이후 조명·포토존은 기존 안내상 1월 중순까지 운영. 성탄 프로그램은 12/24 17:00~20:00(이브닝 콘서트 17:00~18:00, 거리 퍼레이드·플래시몹 18:00~19:30), 12/25 11:00~19:00(케이크 꾸미기 13:00~15:00, 청소년 댄스 15:00~16:00, 콘서트 16:10~18:30). 일별 조명 시간은 공식 안내 확인.",
       "priceNote": "공식 안내 확인",
       "sourceUrl": "https://visityangnim.kr/양림역사문화마을-소개/공연-축제/크리스마스-축제/",
       "sourceName": "양림역사문화마을 공식 행사 안내",
-      "sourceCheckedAt": "2026-12-06",
+      "sourceCheckedAt": "2026-12-23",
       "status": "scheduled",
       "tags": [
         "크리스마스",
@@ -25059,7 +25059,9 @@
         "양림동"
       ],
       "verificationSources": [
-        "https://www.cct.go.kr/index.php?cate=005001&currentPage=1&num=95317&type=view"
+        "https://www.cct.go.kr/index.php?cate=005001&currentPage=1&num=95317&type=view",
+        "https://m.namgu.gwangju.kr/board.es?mid=a10604010000&bid=0001&list_no=8994&act=view",
+        "https://m.namgu.gwangju.kr/upload/board/0001/m_20261218142406.jpg"
       ]
     },
     {
@@ -34043,6 +34045,556 @@
         "식물원",
         "실내전시",
         "야간개장"
+      ]
+    },
+    {
+      "id": "jongno-inwangsan-sunrise-2027",
+      "title": "제26회 종로구 인왕산 해맞이 축제",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "종로구",
+      "venue": "인왕산 청운공원",
+      "address": "서울특별시 종로구 청운동 3-55",
+      "lat": 37.592096942441,
+      "lng": 126.96706863952,
+      "geoApprox": true,
+      "summary": "청운공원에서 풍물과 난타·성악 공연을 보고 새해 소원을 적으며 첫 일출을 맞는 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "청운공원 대표 위치입니다. 공원 안 실제 행사 동선과 출입 조건은 구청 공지를 확인하세요.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·종로구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fc91aebc-1320-4541-b7d8-956ab59a23f1"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "seongdong-eungbongsan-sunrise-2027",
+      "title": "2027 정미년 응봉산 해맞이 축제",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "성동구",
+      "venue": "응봉산 팔각정",
+      "address": "서울특별시 성동구 금호동4가 1540",
+      "lat": 37.5482,
+      "lng": 127.0298,
+      "geoApprox": true,
+      "summary": "응봉산 팔각정에서 북 타고와 공연, 소원지 작성에 참여하고 새해 일출을 함께 보는 행사입니다.",
+      "scheduleNote": "2027.1.1. 07:00 시작. 종료 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "행사장 주변 차량 진입이 금지됩니다. 인파가 몰리면 팔각정 일대 입장이 통제될 수 있어 대중교통 이용을 안내합니다.",
+      "sourceUrl": "https://www.sd.go.kr/main/selectBbsNttView.do?bbsNo=183&nttNo=364394&nttShowPd=36&pageIndex=1&pageUnit=10",
+      "sourceName": "성동구청·서울특별시",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fcf0e335-6e67-4520-83de-517f9e6b7778"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "dongdaemun-baebongsan-sunrise-2027",
+      "title": "2027 배봉산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "동대문구",
+      "venue": "배봉산 정상부 공원 및 열린광장",
+      "address": "서울특별시 동대문구 전농동 산32-20",
+      "lat": 37.5809,
+      "lng": 127.0638,
+      "geoApprox": true,
+      "summary": "배봉산에서 새해를 알리는 타징과 희망을 기원하는 공연을 즐기며 일출을 맞는 행사입니다.",
+      "scheduleNote": "2027.1.1. 07:30~08:30. 동대문구 공식 행사장 설치·운영 계획 기준이며 세부 프로그램 시간은 최신 공지를 확인하세요.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "지도는 배봉산 공원 대표 위치입니다. 정상부 공원과 열린광장의 프로그램 위치를 구청 안내에서 확인하세요.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·동대문구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=735bfed5-2e1c-4c23-aafa-1ba026292c37",
+        "https://www.ddm.go.kr/www/selectOptionalContractWebView.do?contractNo=7035&key=3242&pageIndex=1&pageUnit=10&searchBusinessName=&searchCnd=all&searchDivision=&searchOrderBgnde=&searchOrderEndde="
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "jungnang-yongmasan-sunrise-2027",
+      "title": "2027 중랑 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "중랑구",
+      "venue": "용마산 제5보루",
+      "address": "서울특별시 중랑구 면목동 산1-2",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "summary": "용마산 제5보루에서 공연과 새해 기원 행사, 양 인형탈 포토존과 전통놀이를 함께 즐기는 해맞이 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "기상에 따라 운영이 달라질 수 있으니 방문 전 구청 공지를 확인하세요. 출입·이용 조건은 공식 안내 확인.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·중랑구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "seongbuk-gaeunsan-sunrise-2027",
+      "title": "2027 정미년 성북 해맞이",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "성북구",
+      "venue": "개운산 운동장",
+      "address": "서울특별시 성북구 종암동 산2-141",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "summary": "개운산 운동장에서 길놀이와 공연, 새해맞이 퍼포먼스를 보고 따뜻한 차와 어묵을 나누는 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "기상에 따라 운영이 달라질 수 있으니 방문 전 구청 공지를 확인하세요. 출입·이용 조건은 공식 안내 확인.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·성북구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "seodaemun-ansan-sunrise-2027",
+      "title": "2027 서대문 안산 해맞이",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "서대문구",
+      "venue": "안산 봉수대 인근",
+      "address": "서울특별시 서대문구 봉원동 산1",
+      "lat": 37.5769,
+      "lng": 126.9472,
+      "geoApprox": true,
+      "summary": "안산 봉수대 주변에서 새해 덕담과 일출을 나누고 대북 체험, 윷으로 보는 신년운세를 즐기는 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "지도는 안산 봉수대 대표 위치입니다. 산행 동선과 당일 출입 안내는 구청 공지를 확인하세요.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·서대문구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7b29678a-6dca-45ff-9dd2-c9bf0d9b76e7"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "gangbuk-doseonsa-sunrise-2027",
+      "title": "2027 정미년 강북 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "강북구",
+      "venue": "북한산 도선사",
+      "address": "서울특별시 강북구 도선사길 278",
+      "lat": 37.656263666326616,
+      "lng": 126.9910940239559,
+      "geoApprox": true,
+      "summary": "북한산 도선사에서 캘리그라피 공연, 해맞이 카운트다운과 타종으로 새해 첫날을 여는 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "지도는 사찰 대표 위치입니다. 해맞이 행사 진입 동선과 당일 출입 안내를 확인하세요.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·강북구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=94cacaba-393b-4e77-9ce6-0b9fcab6cc2f"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "dobong-cheonchuksa-sunrise-2027",
+      "title": "2027 도봉산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "도봉구",
+      "venue": "도봉산 천축사",
+      "address": "서울특별시 도봉구 도봉동 549",
+      "lat": 37.69426977924324,
+      "lng": 127.02032690804857,
+      "geoApprox": true,
+      "summary": "천축사에서 사물놀이와 해맞이 카운트다운, 만세삼창을 함께하고 떡국을 나누는 새해 행사입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "지도는 사찰 대표 위치입니다. 해맞이 행사 진입 동선과 당일 출입 안내를 확인하세요.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·도봉구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fe02841f-0d4e-431f-a2c8-9259229101ed"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "gangseo-gaehwasan-sunrise-2027",
+      "title": "2027 개화산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "강서구",
+      "venue": "개화산 정상(해맞이공원)",
+      "address": "서울특별시 강서구 개화동 산91-4",
+      "lat": 37.58167980928221,
+      "lng": 126.80616236187863,
+      "geoApprox": true,
+      "summary": "개화산 정상에서 해맞이 공연과 카운트다운을 보고 윷놀이, 소망쓰기 등 새해 체험에 참여하는 행사입니다.",
+      "scheduleNote": "2027.1.1. 07:00~08:30. 공식 포스터의 일출 예상 시각은 07:47입니다.",
+      "priceNote": "무료",
+      "accessNote": "누구나 참여할 수 있습니다. 지도는 공식 행사 안내에 지정된 개화산 정상 대표 위치입니다.",
+      "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=1007",
+      "sourceName": "서울특별시 펀서울·강서구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "guro-maebongsan-sunrise-2027",
+      "title": "2027 정미년 매봉산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "구로구",
+      "venue": "매봉산 정상",
+      "address": "서울특별시 구로구 개봉동 45-2",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "summary": "매봉산 정상에서 신년 덕담과 축시, 대북 공연을 함께하며 새해 첫 일출을 맞는 행사입니다.",
+      "scheduleNote": "2027.1.1. 07:00 시작. 개봉중학교 주차장→잣절약수터 배드민턴장 식전행사→매봉산 정상 본행사 동선. 종료 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "식전행사는 잣절약수터 배드민턴장, 본행사는 매봉산 정상에서 열립니다. 행사장 이동 동선을 구청 안내에서 확인하세요.",
+      "sourceUrl": "https://www.guro.go.kr/www/selectBbsNttView.do?bbsNo=662&key=1790&nttNo=243117",
+      "sourceName": "구로구청·서울특별시",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ],
+      "locationStatus": "unmapped"
+    },
+    {
+      "id": "gangnam-samseong-sunrise-2027",
+      "title": "2027 강남구 해맞이 축제",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "강남구",
+      "venue": "삼성해맞이공원",
+      "address": "서울특별시 강남구 영동대로128길 39",
+      "lat": 37.519753,
+      "lng": 127.061997,
+      "geoApprox": true,
+      "summary": "삼성해맞이공원에서 해맞이 공연과 소원지 쓰기, 신년운세 프로그램을 즐기는 새해 축제입니다.",
+      "scheduleNote": "2027.1.1. 개최. 세부 운영 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "기상에 따라 운영이 달라질 수 있으니 방문 전 구청 공지를 확인하세요. 출입·이용 조건은 공식 안내 확인.",
+      "sourceUrl": "https://www.seoul.go.kr/news/news_report.do?nttNo=472705",
+      "sourceName": "서울특별시·강남구청",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://seoulboard.seoul.go.kr/comm/getFile?bbsNo=158&fileNo=2&fileTy=ATTACH&srvcId=BBSTY1&upperNo=472705",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=10367c7f-83e1-4f7f-9f4b-b912cd3aa316"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "dobong-youth-winter-park-202627",
+      "title": "2026~2027 도봉 아동·청소년 윈터파크",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-24",
+      "end": "2027-01-31",
+      "region": "서울",
+      "city": "도봉구",
+      "venue": "다락원체육공원 평화울림터·잔디마당",
+      "address": "서울특별시 도봉구 도봉동 1-8 인근",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "스케이트장과 눈썰매장, 눈동산 등 겨울 놀이시설을 운영하는 가족 행사입니다. 12월 25일에는 피겨 국가대표 아이스쇼가 열립니다.",
+      "scheduleNote": "10:00~17:00, 휴게 12:00~13:00. 매주 월요일 휴장. 스케이트 10:00~11:30·13:00~14:30·15:00~16:40. 아이스쇼는 12/25 17:00.",
+      "closedDates": [
+        "2026-12-28",
+        "2027-01-04",
+        "2027-01-11",
+        "2027-01-18",
+        "2027-01-25"
+      ],
+      "priceNote": "스케이트 입장: 도봉구민 무료, 타 지역 주민 5,000원(도봉사랑상품권 3,000원 환급). 스케이트 대여 2,000원 별도. 기타 시설별 요금은 공식 안내 확인.",
+      "accessNote": "스케이트는 네이버 사전예약 50%·현장접수 50%, 회차별 100명. 7세 미만은 보호자 동반 필수. 아이스쇼 예약석은 선착순 100명이며 별도 자유관람 공간은 시야가 제한될 수 있습니다. 행사장 주차 불가로 대중교통을 이용하세요.",
+      "sourceUrl": "https://m.dobong.go.kr/WDB_BBS/AppNotice.asp?bmode=D&pcode=12748627",
+      "sourceName": "도봉구청·도봉복지로",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://welfare.dobong.go.kr/dobongBokji/bbs/BMSR00002/view.do?boardId=2346&menuNo=200099"
+      ],
+      "tags": [
+        "겨울",
+        "스케이트",
+        "눈썰매",
+        "가족",
+        "크리스마스"
+      ]
+    },
+    {
+      "id": "sejong-lake-park-sunrise-2027",
+      "title": "2027 세종호수공원 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "세종",
+      "city": "세종시",
+      "venue": "세종호수공원 중앙광장",
+      "address": "세종특별자치시 다솜로 216 (세종호수공원)",
+      "lat": 36.49895345303314,
+      "lng": 127.27018405937929,
+      "geoApprox": true,
+      "summary": "세종호수공원 중앙광장에서 시민의 새해 영상편지와 식전공연, 떡국 나눔, 일출 감상으로 새해를 맞습니다.",
+      "scheduleNote": "2027년 1월 1일 06:00~08:00.",
+      "priceNote": "입장료·나눔 참여 조건은 공식 안내 확인.",
+      "accessNote": "행사장은 국립세종도서관 남측 중앙광장입니다. 지도는 세종호수공원 대표 위치이므로 정확한 행사장 진입 위치는 공식·현장 안내를 확인하세요.",
+      "sourceUrl": "https://pf.sjwf.or.kr/board.es?act=view&bid=0002&list_no=1199&mid=a11004000000",
+      "sourceName": "세종시·세종복지다옴",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.sj-equity.or.kr/policy_news/view/id/2341",
+        "https://www.sjfmc.or.kr/sjpark/sub03_06_02.do",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d25bea6d-fce9-4dea-b98c-76b70932ec01"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "asan-new-year-sunrise-2027",
+      "title": "2027 정미년 아산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "충남",
+      "city": "아산시",
+      "venue": "아산문화공원 잔디광장",
+      "address": "충청남도 아산시 시민로 500 (아산문화공원)",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "아산문화공원 잔디광장에서 공연과 새해 인사, 희망 퍼포먼스, 일출 감상과 소원트리·포토존을 함께하는 새해 행사입니다.",
+      "scheduleNote": "2027년 1월 1일 식전행사 06:40, 본행사 07:20 시작. 종료 시각은 공식 안내 확인.",
+      "priceNote": "입장료·체험비는 공식 안내 확인.",
+      "accessNote": "행사장 주차 공간이 협소하여 아산시청 주차장 이용을 권장합니다. 공식 안내도에는 문화공원 제1·2주차장과 온양민속박물관 주차장도 표시돼 있습니다.",
+      "sourceUrl": "https://www.asan.go.kr/main/cms/?no=131&m_mode=view&pds_no=2026121818210596067&tb_nm=city_news_notice",
+      "sourceName": "아산시청·온양문화원",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.asan.go.kr/main/upload_data/board/city_news_notice/4xo5evai.jpg",
+        "https://www.asan.go.kr/main/upload_data/board/city_news_notice/pc3b6uer.jpg",
+        "https://www.asan.go.kr/main/cms/?PageNo=1&category=&m_mode=view&no=131&pds_no=2026042212410400133&sltOption=all&tb_nm=city_news_notice&txtKeyword=%EA%B3%B5%EB%AA%A8%EC%A0%84&userPageNum=10"
+      ],
+      "tags": [
+        "새해",
+        "해맞이"
+      ]
+    },
+    {
+      "id": "shinan-aphae-camellia-202627",
+      "title": "신안 섬 동백꽃 축제(압해도)",
+      "category": "local",
+      "section": "festival",
+      "start": "2026-12-17",
+      "end": "2027-02-14",
+      "region": "전남",
+      "city": "신안군",
+      "venue": "압해읍 1004섬 분재정원",
+      "address": "전남 신안군 압해읍 1004섬 분재정원",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "1004섬 분재정원에서 애기동백꽃과 함께 체험 프로그램, 사운드 치유, 토요일 버스킹을 즐기는 겨울 축제입니다.",
+      "scheduleNote": "압해도 행사 12/17~2/14. 일별 입장·체험 시간은 공식 안내 확인.",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://pf.kakao.com/_GGxgxgxb/115585742",
+      "sourceName": "신안군 공식 카카오톡채널",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "tags": [
+        "동백꽃",
+        "겨울축제",
+        "정원"
+      ],
+      "verificationSources": [
+        "https://pf.kakao.com/_GGxgxgxb/115654987"
+      ]
+    },
+    {
+      "id": "tongyeong-yisunsin-sunrise-2027",
+      "title": "2027 통영 해맞이 행사(이순신과 함께하는)",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "경남",
+      "city": "통영시",
+      "venue": "이순신공원",
+      "address": "경상남도 통영시 정량동 688-1",
+      "lat": 34.8438,
+      "lng": 128.4429,
+      "geoApprox": true,
+      "summary": "이순신공원에서 새해 노래, 소원기원, 일출 타북과 함께 새해를 맞이하는 행사입니다.",
+      "scheduleNote": "본행사 06:40 시작. 소원기원지 쓰기·달기와 포토존 등 부대행사 06:00~08:20.",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://www.instagram.com/p/DhSPHTPHR6M/",
+      "sourceName": "통영시 공식 인스타그램",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "tags": [
+        "해맞이",
+        "새해",
+        "일출"
+      ],
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf5a3ae6-a555-4a38-aaac-381c594bb40a"
+      ]
+    },
+    {
+      "id": "seongju-gayasan-sunrise-2027",
+      "title": "2027 성주 가야산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "경북",
+      "city": "성주군",
+      "venue": "가야산역사신화공원 상아덤마당 및 주차장 일원",
+      "address": "경북 성주군 수륜면 가야산역사신화공원",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "가야산역사신화공원에서 새해 소망을 나누고 공연과 떡국 나눔을 함께하는 해맞이 행사입니다.",
+      "scheduleNote": "07:00 시작, 일출 예정 07:37. QR 소원 빌기, 길놀이, 일출 타고, 축하공연 등.",
+      "priceNote": "공식 안내 확인",
+      "sourceUrl": "https://www.instagram.com/p/DhNEeIRkgsb/",
+      "sourceName": "성주군 공식 인스타그램",
+      "sourceCheckedAt": "2026-12-23",
+      "status": "scheduled",
+      "tags": [
+        "해맞이",
+        "새해",
+        "가야산"
       ]
     }
   ]
