@@ -78,7 +78,8 @@
       const artwork = /^(carom|pool)/.test(room.kind) ? 'carom4' : Object.hasOwn(games, room.kind) ? room.kind : 'tank';
       const artworkUrl = room.kind === 'yut' ? '/games/yut/cover.webp?v=1' : room.kind === 'onecard' ? '/assets/design/games/onecard.webp?v=20261120-onecard7' : `/assets/design/games/${artwork}.svg`;
       const playing = room.status === 'playing';
-      let action = room.is_member ? (playing ? '새 게임' : room.native ? '대기실 열기' : '대기 중') : playing ? '대전 중' : '참여';
+      const full = room.status === 'waiting' && Number(room.players) >= Number(room.capacity);
+      let action = room.is_member ? (playing ? '새 게임' : room.native ? '대기실 열기' : '대기 중') : playing ? '대전 중' : full ? '만석' : '참여';
       if (['onecard','yut'].includes(room.kind) && room.is_member && playing) action = '게임 이어하기';
       if (openingRoom?.roomNo === room.room_no) action = '입장 중…';
       return `<article class="arcade-room-card${room.is_member ? ' mine' : ''}">
@@ -86,9 +87,9 @@
         <div class="arcade-room-copy"><span class="arcade-room-number">방 #${escape(room.room_no)}${room.is_host ? ' · 내 방' : room.is_member ? ' · 참여한 방' : ''}</span><h4>${escape(room.title)}</h4><p>${escape(room.host_name)} <span>· ${escape(room.players)}/${escape(room.capacity)}명</span></p>
           ${room.is_member && !playing && window.OjjudaPartyRooms && root?.closest('.arcade-home,[data-party-home]') ?
             `<div class="party-share"><button type="button" class="btn sm" data-party-invite="${escape(room.room_no)}">친구 초대</button><button type="button" class="btn sm" data-act="party-invite-group" data-v="${escape(room.room_no)}">그룹에 초대</button><span role="status"></span></div>` : ''}</div>
-        <div class="arcade-room-actions"><span class="arcade-room-state${playing ? ' playing' : ''}">${playing ? '대전 중' : '상대 기다리는 중'}</span>
+        <div class="arcade-room-actions"><span class="arcade-room-state${playing ? ' playing' : ''}">${playing ? '대전 중' : full ? '시작 대기' : '상대 기다리는 중'}</span>
         <div class="arcade-room-buttons">${room.is_host && !playing ? `<button class="btn sm arcade-cancel" data-arcade-action="cancel" data-room="${escape(room.room_no)}"${busy ? ' disabled' : ''}>대기 취소</button>` : ''}
-        <button class="btn sm${!playing || room.is_member ? ' pri' : ''}" data-arcade-action="join" data-room="${escape(room.room_no)}"${busy || (playing && !room.is_member) || (!playing && room.is_member && !room.native) || (!room.is_member && room.players>=room.capacity) ? ' disabled' : ''}>${action}</button></div></div></article>`;
+        <button class="btn sm${(!playing && !full) || room.is_member ? ' pri' : ''}" data-arcade-action="join" data-room="${escape(room.room_no)}"${busy || (playing && !room.is_member) || (!playing && room.is_member && !room.native) || (!room.is_member && room.players>=room.capacity) ? ' disabled' : ''}>${action}</button></div></div></article>`;
     }
     function emptyRoomMessage(search, status) {
       if (!owner) return '로그인하면 대전방을 만들고 참여할 수 있어요.';
@@ -164,7 +165,7 @@
       const shown = rooms.filter(r => (!availableOnly || (ready && joinable(r))) && (!filter || r.kind === filter) && (!text || String(r.room_no).toLowerCase().includes(text) || r.title.toLocaleLowerCase().includes(text)));
       if (!availableOnly && !drinking && mine && !shown.some(r => r.room_no === mine.room_no)) shown.unshift(mine);
       shown.sort((a, b) => roomNumberOrder(String(a.room_no),String(b.room_no)));
-      const empty = !drinking && !shown.length ? (availableOnly && ready ? '지금 참여 가능한 방이 없어요.' : emptyRoomMessage(text, status)) : '';
+      const empty = !drinking && !shown.length ? (availableOnly && ready && count === 0 ? '지금 참여 가능한 방이 없어요.' : emptyRoomMessage(text, status)) : '';
       const next = JSON.stringify([shown, busy, owner, filter, empty]);
       if (signature !== next) {
         const chat = list.closest('.plog'), atBottom = chat && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;

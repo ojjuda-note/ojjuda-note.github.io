@@ -195,6 +195,30 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await page.locator('[data-v=drinking],[data-v=matgo]').count(),0);
   });
 
+  test('Arcade distinguishes full waiting rooms from open seats and filtered results',async t=>{
+    const page=await open(t);
+    await page.setViewportSize({width:320,height:640});
+    await page.evaluate(()=>{
+      matchRooms.push({...matchRooms[0],room_no:3211,players:4,title:'정원이 찬 방'});
+      inspectParty.tab('arcade');
+    });
+    await page.locator('.space-nav button').nth(1).tap();
+    const lobby=page.locator('.space-arcade');
+    await page.evaluate(()=>dispatchEvent(new Event('ojjuda:arcade-rooms-changed')));
+    const full=lobby.locator('[data-room="3211"]');
+    await full.waitFor();
+    assert.equal(await full.isDisabled(),true);
+    assert.equal(await full.innerText(),'만석');
+    assert.equal(await lobby.locator('[data-room="3210"]').isEnabled(),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await lobby.locator('[data-arcade-action="toggle-available"]').tap();
+    assert.equal(await full.count(),0);
+    const search=lobby.locator('[data-room-search]');
+    await search.fill('3211');
+    assert.equal(await lobby.locator('.arcade-room-empty').innerText(),'조건에 맞는 방이 없어요.');
+    await search.fill('');
+    await lobby.locator('[data-room="3210"]').waitFor();
+  });
   test('Arcade search and room switching keep the original game and room actions',async t=>{
     const page=await open(t);
     await page.evaluate(()=>inspectParty.tab('arcade'));
