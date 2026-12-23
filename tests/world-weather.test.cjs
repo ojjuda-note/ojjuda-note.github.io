@@ -21,7 +21,7 @@ function fixture({saved,legacy=false,permission='granted',decision='granted',ena
     async readWeatherPosition(options){
       reads.push(options);
       if(!choice.enabled)throw Object.assign(Error('Off'),{code:'disabled'});
-      if(status.state==='prompt'&&options.allowPrompt)grant(decision);
+      if(status.state==='prompt'&&options.allowPrompt&&decision!=='dismiss')grant(decision);
       if(status.state!=='granted')throw Object.assign(Error('Not granted'),{code:'denied'});
       fixes++;
       return readCell?readCell(options,now):{...(options.cell||cell),capturedAt:now};
@@ -252,4 +252,26 @@ test('unsupported location shows the device-specific error',async()=>{
   const f=fixture({readCell(){throw Object.assign(Error(),{code:'unsupported'});}});
   await f.flush();
   assert.equal(f.parent.context.OjjudaWeather.getStatus().reason,'이 기기·브라우저에서는 위치를 사용할 수 없어요.');
+});
+
+test('dismissing the permission prompt leaves the allow button available for another attempt',async()=>{
+  const f=fixture({permission:'prompt',decision:'dismiss'});await f.flush();
+  const weather=f.parent.context.OjjudaWeather;
+  for(let attempt=1;attempt<=2;attempt++){
+    await weather.retry();await f.flush();
+    assert.equal(f.status.state,'prompt');
+    assert.equal(f.reads.length,attempt);assert.equal(f.reads.at(-1).allowPrompt,true);
+    assert.equal(f.requests.length,0);
+    assert.deepEqual({...weather.getStatus()},{
+      pending:false,blocked:'prompt',action:'prompt',reason:'날씨를 보려면 기기 위치 권한을 허용해 주세요.'
+    });
+  }
+});
+
+test('OS denial still blocks weather when site permission is granted',async()=>{
+  const f=fixture({readCell(){throw Object.assign(Error(),{code:'denied'});}});await f.flush();
+  const weather=f.parent.context.OjjudaWeather;
+  assert.equal(weather.getStatus().blocked,'denied');assert.equal(weather.getStatus().action,null);
+  assert.match(weather.getStatus().reason,/위치 권한이 차단돼/);
+  await weather.retry();assert.equal(f.reads.length,1);assert.equal(f.requests.length,0);
 });

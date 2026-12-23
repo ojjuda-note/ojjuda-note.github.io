@@ -53,6 +53,8 @@ function createCoordinator(surface){
   function blocked(){
     if(!account)return null;
     if(service?.current(account)?.enabled===false||failure==='disabled')return 'disabled';
+    // Dismissing the browser prompt can report PERMISSION_DENIED without blocking the site.
+    if(permission?.state==='prompt')return 'prompt';
     if(permission?.state==='denied'||failure==='denied')return 'denied';
     return permission?.state==='granted'?null:'prompt';
   }
