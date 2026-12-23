@@ -1,0 +1,20 @@
+/* Display alphabet for the two marks and launcher names only. */
+@font-face {
+  font-family: "Ojjuda Round";
+  src: url("/shared/brand/ojjuda_round.ttf?v=20261224-1") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root :is(.ojjuda-service-word, .ojjuda-service-name, .brand .logo-word,
+  .logo-word .logo-world, .world-village-sign > span, .world-village-sign em,
+  .world-boot-card strong, .sky-brand h1, #classicClock header h1,
+  .topwrap .brand, .topbar .brand, .admin-entry a.brand, .map-heading h1,
+  #front-title, #front-space, #account-space-name,
+  .oj-wordmark, ojjuda-directory .od-grid > a, ojjuda-directory .od-grid > span) {
+  font-family: "Ojjuda Round", var(--oj-font, system-ui), sans-serif !important;
+  font-synthesis: none;
+  letter-spacing: 0 !important;
+}
+:root .oj-wordmark { text-transform: none; }
+:root ojjuda-directory .od-grid small { font-family: var(--oj-font, system-ui), sans-serif; }
