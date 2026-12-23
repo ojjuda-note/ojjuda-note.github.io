@@ -154,6 +154,8 @@
       group.classList.toggle('space-usage',title==='이용 설정');
       return {group,title,toggle,list,refresh:()=>set(expanded)};
     }).filter(Boolean);
+    // Match static controls inside collapsed panels, never member names or field values.
+    const controlLabels='label[for="p-bio"],label[for="n-friend"],.profile-photo-entry > span:last-child,.ojjuda-guide-entry > a';
     const field=search('설정 검색',value=>{
       let count=0;
       const word=norm(value);
@@ -162,7 +164,8 @@
         let match=false;
         for(const child of list.children){
           const label=child.querySelector('.ojjuda-settings-label')?.textContent||child.textContent;
-          const ok=matches(title+label);
+          const ok=matches(title+label) || (child.matches('details') &&
+            Array.from(child.querySelectorAll(controlLabels)).some(el=>matches(el.textContent)));
           child.classList.toggle('space-omit',!ok);
           if(ok)match=true;
         }

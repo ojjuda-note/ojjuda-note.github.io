@@ -108,8 +108,8 @@ for (const store of [false,true]) test('group switches in the same document by s
         const probe=document.createElement('span');probe.style.color='var(--accent)';card.append(probe);
         const roomAccent=getComputedStyle(probe).color;probe.remove();
         return getComputedStyle(card.querySelector('.group-card-footer .primary')).backgroundColor===roomAccent &&
-          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#ffd338' && token(main,'--paper')==='#181f34' &&
-          getComputedStyle(host).backgroundColor==='rgb(14, 18, 32)';
+          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#d4b382' && token(main,'--paper')==='#fffaf2' &&
+          getComputedStyle(host).backgroundColor==='rgb(243, 234, 220)';
       },dark);
     }
     await card.waitFor();
