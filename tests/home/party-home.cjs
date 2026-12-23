@@ -250,6 +250,33 @@ const screen = async (browser,guest=false,params='')=>{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
   });
+  test('Settings search finds control labels without searching private content or opening panels',async t=>{
+    for(const guest of [false,true]){
+      const page=await open(t,guest);
+      await page.setViewportSize({width:320,height:640});
+      await page.evaluate(()=>inspectParty.tab('my'));
+      const settings=page.locator('.space-account');
+      const field=settings.locator('.space-search');
+      const opened=()=>settings.locator('details[open]').count();
+      const initial=await opened();
+      const cases=[['사용법','help'],['친구 신청','notifications']];
+      if(!guest)cases.push(['사진 변경','profile'],['ㅎㅈㅅㄱ','profile']);
+      for(const [query,key] of cases){
+        await field.fill(query);
+        assert.equal(await settings.locator('[data-my-group="'+key+'"] summary').isVisible(),true,query);
+        assert.equal(await opened(),initial);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
+      if(!guest){
+        await settings.locator('#p-bio').evaluate(el=>el.value='개인내용');
+        await field.fill('개인내용');
+        assert.equal(await settings.locator('.space-empty').isVisible(),true);
+      }
+      await field.press('Escape');
+      assert.equal(await field.inputValue(),'');
+      assert.equal(await opened(),initial);
+    }
+  });
   test('Settings search reveals nested items without changing preferences',async t=>{
     const page=await open(t);
     await page.evaluate(()=>inspectParty.tab('my'));
