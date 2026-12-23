@@ -64,6 +64,11 @@ public class FocusSettingsActivity extends Activity {
         back.setOnClickListener(v -> finish());
         header.addView(back,dp(48),dp(48));
         header.addView(Skin.text(this,"설정",26,Skin.BLACK,true));
+        TextView brand = Skin.text(this,"오쭈다 포커스",16,Skin.DEEP,true);
+        brand.setTypeface(getResources().getFont(R.font.ojjuda_round));
+        brand.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        brand.setPadding(dp(8),0,0,0);
+        header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         page.addView(header,-1,-2);
         ScrollView scroll = new ScrollView(this);
         scroll.setId(R.id.focus_settings_scroll);
@@ -483,6 +488,7 @@ public class FocusSettingsActivity extends Activity {
         for (int i = 0; i < names.length; i++) {
             String path = paths[i];
             TextView item = Skin.text(this,names[i],15,colors[i],true);
+            item.setTypeface(getResources().getFont(R.font.ojjuda_round));
             item.setGravity(Gravity.CENTER);
             item.setMinHeight(dp(56));
             item.setPadding(dp(2),dp(8),dp(2),dp(8));
