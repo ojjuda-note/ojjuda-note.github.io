@@ -339,3 +339,5 @@
 @media(max-width:620px){.letter-actions>.primary,.letter-actions>.secondary{min-height:44px;padding:9px 10px;white-space:nowrap}}
 @media(max-width:360px){.past-questions-open{padding-inline:10px}.past-questions-open svg:last-child{display:none}}
 @media(forced-colors:active){.answer-like[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
+
+@media(max-width:700px){.station-content.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}.station-content :is(button,input,textarea,select,[tabindex]){scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom))}}

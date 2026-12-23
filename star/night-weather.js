@@ -197,6 +197,7 @@ export function mountForecast(button,loc,signal){
    delete button.dataset.state;
    return;
   }
+  if(loc.pending && !loc.live && !loc.approx){button.dataset.state='loading';button.textContent='위치 확인 중 · 날씨 확인 대기';return;}
   const label=!loc.live&&!loc.approx?'서울 기준':point?point[1]+' 인근':'';
   if(!point){
    button.dataset.state='error';
@@ -251,6 +252,7 @@ export function showWeather(dialog,content,loc,followMap=false){
  let request,displayed;
  function sync(){
   if(!dialog.open)return;
+  if(loc.pending&&!manual&&!loc.live&&!loc.approx){result.replaceChildren(el('p','위치를 확인하고 있어요.'));return;}
   const near=nearest(loc),city=manual||near||cities[0];
   select.value=city[0];
   follow.hidden=!manual;

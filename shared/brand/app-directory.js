@@ -13,6 +13,7 @@
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
   class Directory extends HTMLElement {
     connectedCallback() {
+      if (this.dataset.ready !== undefined && this.firstElementChild) return;
       const current = this.getAttribute('current');
       const app = apps.find(([id]) => id === current);
       if (!app) return;
@@ -70,7 +71,7 @@
       if (!old || sheet.querySelector('ojjuda-directory')) return;
       const menu = document.createElement('ojjuda-directory');
       menu.setAttribute('current','lifetime');
-      old.before(menu);
+      old.replaceWith(menu);
     };
     new MutationObserver(mount).observe(sheet,{childList:true});
     mount();
