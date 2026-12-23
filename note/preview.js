@@ -4219,7 +4219,7 @@ function updateAuth() {
   if (juniorHelp) juniorHelp.hidden = !parkJunior();
   for (const balance of document.querySelectorAll('[data-note-balance]')) {
     balance.textContent = worldCoins === null ? '—' : worldCoins.toLocaleString('ko-KR');
-    const label = worldCoins === null ? '보유 ZU 확인, 충전 열기' : `보유 ${worldCoins.toLocaleString('ko-KR')} ZU, 충전 열기`;
+    const label = worldCoins === null ? '보유 ZU 확인, 잔액 열기' : `보유 ${worldCoins.toLocaleString('ko-KR')} ZU, 잔액 열기`;
     balance.closest('a')?.setAttribute('aria-label', label);
     balance.closest('a')?.setAttribute('title', label);
   }

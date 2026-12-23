@@ -156,7 +156,7 @@ const screen = async (browser,guest=false,params='')=>{
   test('Opening and closing auxiliary panels returns to the lobby, including browser Back',async t=>{
     const page=await open(t);
     await page.locator('[data-party-panel=party-more]').click();
-    await page.locator('[data-party-panel=party-today]').click();
+    await page.locator('#party-more [data-party-panel=party-today]').click();
     await page.locator('#agit-missions[open]').waitFor();
     assert.equal(await page.locator('#agit-missions .agit-quest-card').count(),5);
     await page.keyboard.press('Escape');
@@ -180,11 +180,9 @@ const screen = async (browser,guest=false,params='')=>{
   });
   test('Guest quick play, no visit write, no stale private actions, membership only on demand',async t=>{
     const page=await open(t,true,'&play_store=1');
-    const roof=page.locator('[data-party-roof]');
-    assert.equal(await roof.getAttribute('href'),'https://agit.test/agit2/?play_store=1');
-    await roof.evaluate(el=>{window.__agitMobile19=true;el.addEventListener('click',e=>e.preventDefault(),{once:true});});
-    await roof.tap();
-    assert.equal(await roof.getAttribute('href'),'ojjuda://agit-roof/open');
+    await page.evaluate(()=>{window.__agitMobile19=true;});
+    assert.equal(await page.locator('[data-party-roof],a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
+    assert.match(await page.locator('.party-activity').innerText(),/미션·도장/);
     assert.equal(await page.locator('.party-game,.party-meeting').count(),0);
     assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
     assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
@@ -250,7 +248,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await profile.isVisible(),true);
   });
 
-test('Member home opens the directory with a live weather clock and opens the rooftop directly',async t=>{
+test('Member home opens the directory with a live weather clock and keeps retired rooftop hidden and supports activities and swipes',async t=>{
  const page=await open(t);
  await page.evaluate(()=>{
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
@@ -267,7 +265,7 @@ test('Member home opens the directory with a live weather clock and opens the ro
  assert.equal(await sky.locator('small').innerText(),'비');
  for(const width of [320,390,750]){
    await page.setViewportSize({width,height:800});
-   assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<s.shadowRoot.querySelector('a').getBoundingClientRect().left));
+   assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<=s.getBoundingClientRect().right));
  }
  await page.locator('.bottomnav [data-tab=arcade]').tap();
  await sky.waitFor({state:'hidden'});
@@ -278,15 +276,16 @@ test('Member home opens the directory with a live weather clock and opens the ro
  assert.equal(await sky.locator('small').textContent(),'비');
  await page.locator('.bottomnav [data-tab=hub]').tap();
  await sky.getByText('눈',{exact:true}).waitFor();
- const link=sky.locator('a');
- assert.equal(await link.getAttribute('href'),'/agit2/');
- await link.evaluate(el=>{window.__agitMobile19=true;el.addEventListener('click',e=>e.preventDefault(),{once:true});});
- await link.tap();
- assert.equal(await link.getAttribute('href'),'ojjuda://agit-roof/open');
- await page.evaluate(()=>{delete window.__agitMobile19;});
- await link.tap();
- await page.waitForURL('https://agit.test/agit2/');
- await page.locator('.terrace').waitFor();
- await page.goBack();
- await page.locator('#world-group-tab agit-sky').waitFor();
+ await page.evaluate(()=>{window.__agitMobile19=true;});
+ assert.equal(await sky.locator('a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
+ await page.locator('#world-group-tab .directory-activities').click();
+ await page.locator('#agit-directory-activities #agit-calendar[open]').waitFor();
+ await page.locator('#agit-directory-activities #agit-missions[open]').waitFor();
+ await page.getByRole('dialog',{name:'미션·도장'}).getByRole('button',{name:'닫기'}).click();
+ await sky.waitFor();
+ await sky.locator('time').evaluate(el=>{
+   const r=el.getBoundingClientRect(),x=r.left+160,y=r.top+15;
+   for(const [type,dx] of [['pointerdown',0],['pointermove',-90],['pointerup',-100]])el.dispatchEvent(new PointerEvent(type,{bubbles:true,composed:true,pointerType:'mouse',pointerId:1,isPrimary:true,button:0,clientX:x+dx,clientY:y}));
+ });
+ await page.locator('.space-arcade').waitFor();
 });

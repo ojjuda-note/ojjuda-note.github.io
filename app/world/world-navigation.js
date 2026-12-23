@@ -28,6 +28,7 @@
       if(!canStart())return null;
       const panel = target.closest?.('[data-world-swipe-surface]') || target.getRootNode?.().host?.closest('[data-world-swipe-surface]');
       const zone = doc===document ? (panel || target.closest?.(zoneSelector)) : document.querySelector(surfaceSelector);
+      if (panel?.hasAttribute('data-group-room'))return null;
       if (!zone || [...new Set([document,doc,target.getRootNode?.() || doc])].flatMap(root=>[...root.querySelectorAll('#modal-root:not(:empty), dialog[open], [role="dialog"], .gaming')])
         .some(element => element.getClientRects().length)) return null;
       // These surfaces already use drag, pinch, selection or media controls.

@@ -55,13 +55,13 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
    await page.setViewportSize({width,height:850});
    await page.evaluate(()=>noticeFixture.tick());
    assert.equal(await page.locator('[data-act="notice-open"]:visible').count(),1,width+': one common notice');
-   const movement=await page.locator('.nb-flow').evaluate(n=>{const a=n.getAnimations()[0],d=Number(a.effect.getTiming().duration);a.currentTime=d*2+100;return{iterations:a.effect.getTiming().iterations,playState:a.playState,period:Math.round(d),copies:n.children.length}});
-   assert.equal(movement.iterations,Infinity,'the notice keeps moving after multiple cycles');assert.equal(movement.playState,'running');assert.equal(movement.copies,2);assert.ok(movement.period>=8000);
+   assert.equal(await page.locator('.nb-flow').evaluate(n=>getComputedStyle(n).animationName),'none');
+   assert.equal(await page.locator('.nb-copy').isVisible(),false);
+   assert.equal(await page.locator('.notice-tk').evaluate(n=>getComputedStyle(n,'::after').content),'"자세히"');
    const greeting=await page.evaluate(()=>{const themes=OjjudaThemes;const theme=themes.catalog[themes.getCurrent()];return `${theme.name} · ${theme.copy}`});
    assert.equal(await page.locator('.nb-announcement').first().textContent(),notice);
    assert.equal(await page.locator('.nb-season').first().textContent(),greeting);
    assert.equal(await page.locator('.nb-copy').textContent(),await page.locator('.nb-text').textContent());
-   await page.locator('.nb-flow').evaluate(n=>{n.getAnimations()[0].currentTime=0;});
    assert.equal(await page.locator('.game-friend-inline').evaluate(n=>n.parentElement.previousElementSibling.dataset.act),'notice-open',width+': invitation directly below the actual shared notice');
    assert.ok(await page.locator('.ge-inline-copy').evaluate(n=>n.scrollWidth<=n.clientWidth+1),width+': complete one-line invitation text');
    assert.equal(await page.locator('.game-friend-inline [data-answer=accept]').textContent(),'수락');

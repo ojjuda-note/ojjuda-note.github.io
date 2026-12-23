@@ -89,3 +89,5 @@
   .ju-charge-footer { padding: 14px 16px 18px; }
 }
 .col:has([data-house-inline][data-editor-scroll]) > .topbar { position: relative; }
+
+.ju-wallet-action{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:10px 0;padding:10px 14px;border:1px solid var(--ju-line);border-radius:14px;background:var(--ju-soft);color:var(--ju-text);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}

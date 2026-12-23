@@ -49,7 +49,7 @@
     if (!id) id = window.OjjudaAgitHub.recentGames(owner)[0];
     return playable(id,games) ? id : '';
   }
-  function markup({options,games,actions,done,total}) {
+  function markup({options,games,actions,done,total,stamped=false}) {
     const {guest,owner,challenge,weekly,greeting} = options;
     const last = lastGame(guest ? null : owner,games);
     const make = `${icon('plus')}방 만들기`;
@@ -66,9 +66,10 @@
         <div class="party-bar"><h1 id="party-meetings-heading">모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
         <div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
       </section>
+      ${guest?'<a class="party-activity" href="'+login+'">미션·도장 <small>로그인 후 이용</small></a>':button('class="party-activity" '+panel('party-today'),'<strong>미션·도장</strong><small>미션 '+done+'/'+total+' · 도장 '+(stamped?'완료':'미완료')+'</small>'+icon('next'))}
       <section class="party-hero" aria-labelledby="party-room-heading">
         <img class="party-scene" src="/features/home/party-night.webp?v=1" alt="" width="1983" height="793" decoding="async">
-        <h2 id="party-room-heading"><a data-party-roof href="/agit2/" aria-label="파티룸 · 옥상 입장">파티룸 ${icon('next')}</a></h2>
+        <h2 id="party-room-heading">함께 게임하기</h2>
         <div class="party-cta" data-party-return hidden></div>
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </section>
@@ -89,6 +90,9 @@
   function show(id,fold) {
     const sheet = document.getElementById(id);
     if (!sheet?.matches('.party-sheet')) return;
+    if (id==='party-today' && fold!=='#agit-competition') {
+      for(const details of sheet.querySelectorAll('#agit-calendar,#agit-missions')) details.open=true;
+    }
     if (fold) {
       const details = sheet.querySelector(fold);
       if (details) details.open = true;
@@ -170,6 +174,8 @@
       challengeOpened = true;
       return show('party-today','#agit-competition');
     }
+    const url=new URL(location.href);
+    if(url.searchParams.has('activities')){url.searchParams.delete('activities');history.replaceState(history.state,'',url);show('party-today');return;}
     // A login can restore the form, never a submission or a join.
     try {
       const request = JSON.parse(sessionStorage.getItem(requestKey));
@@ -184,7 +190,6 @@
     if (node.matches('a[data-v="yut"],a[data-v="onecard"]') && node.closest('.arcade-home'))
       remember(member,node.dataset.v);
     if (!node.closest('[data-party-home]')) return;
-    if(node.hasAttribute('data-party-roof')&&window.__agitMobile19===true)node.href='ojjuda://agit-roof/open';
     if (node.matches('[data-party-login],.party-room-login') && !event.ctrlKey && !event.metaKey) {
       const action = node.dataset.partyLogin || 'browse';
       try { sessionStorage.setItem(requestKey,JSON.stringify({action,until:Date.now()+600000})); } catch {}
@@ -219,16 +224,17 @@
     time{align-self:flex-start;font-size:clamp(38px,10vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1.22;font-variant-numeric:tabular-nums}
     span{font-size:14px;font-weight:600;line-height:1.6}
     small{font-size:13px;line-height:1.6}
-    a{display:flex;align-items:center;text-decoration:none;position:absolute;bottom:12px;right:12px;border:1px solid #ffffff55;border-radius:22px;
-      padding:0 15px;min-height:44px;background:#09182dbd;color:white;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-    :host(:not([directory])) a{display:none}
-    @media(max-width:360px){section{padding:15px}a{padding:0 11px}}
-    </style><section aria-label="시계와 날씨"><canvas aria-hidden="true"></canvas><span></span><time></time><small></small><a href="/agit2/" aria-label="파티룸 · 옥상 입장">파티룸 ›</a></section>`;
-    // Android installs its roof handler after page load. Resolve on the actual tap.
-    const roof=root.querySelector('a');
-    const destination=()=>window.__agitMobile19===true?'ojjuda://agit-roof/open':document.documentElement.dataset.playStoreAgit==='true'?'/agit2/?play_store=1':'/agit2/';
-    roof.href=destination();
-    roof.addEventListener('click',()=>{roof.href=destination();});
+    .weather-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    button,a{color:#fff5e5;background:#16263be6;border:1px solid #ffffff66;padding:8px 12px;min-height:40px;box-sizing:border-box;border-radius:14px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+    [hidden]{display:none!important}
+    @media(max-width:360px){section{padding:15px}}
+    </style><section aria-label="시계와 날씨"><canvas aria-hidden="true"></canvas><span></span><time></time><small role="status"></small><div class="weather-actions" hidden><button type="button">날씨 다시 확인</button><a href="/world.html?tab=my">위치 설정</a></div></section>`;
+    const retry=root.querySelector('button');
+    retry.addEventListener('click',async()=>{
+      retry.disabled=true;
+      retry.textContent='확인 중…';
+      try{await window.OjjudaWeather?.retry?.();}finally{retry.disabled=false;retry.textContent='날씨 다시 확인';this.tick();}
+    });
    }
    this.tick=()=>{
     clearTimeout(this.timer);
@@ -239,7 +245,9 @@
     const phase=hour<5||hour>=20?'night':hour<8?'dawn':hour<17?'day':'dusk';
     root.querySelector('span').textContent=now.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
     root.querySelector('time').textContent=[hour,now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
-    root.querySelector('small').textContent=valid?(kind==='snow'?'눈':kind==='rain'?'비':'강수 없음'):'날씨 정보 없음';
+    const status=window.OjjudaWeather?.getStatus?.();
+    root.querySelector('small').textContent=valid?(kind==='snow'?'눈':kind==='rain'?'비':'강수 없음'):(status?.reason||'날씨를 확인하지 못했어요.');
+    root.querySelector('.weather-actions').hidden=valid||!this.hasAttribute('directory');
     const canvas=root.querySelector('canvas'),w=canvas.clientWidth,h=canvas.clientHeight;
     const key=[w,h,phase,kind].join('/');
     if(w&&h&&this.key!==key){this.key=key;draw(canvas,w,h,phase,kind);}

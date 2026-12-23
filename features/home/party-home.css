@@ -2,28 +2,28 @@
 body.world-redesign:not(:has([data-park-action])) :is(.side,.topbar.ojjuda-service-header,.bottomnav),
 body:has([data-party-home]) :is(.party-home,#modal-root) {
   --ink:#f8f9ff;--ink-2:#bac3da;--ink-3:#aeb8cf;--line:#303951;
-  --surface:#171d30;--surface-2:#202841;--accent:#ffcf38;--accent-soft:#303448;
-  --accent-ink:#ffda57;--on-accent:#111525;--bg:#101117;--paper:#171d30;
+  --surface:#171d30;--surface-2:#202841;--accent:#d9b987;--accent-soft:#303448;
+  --accent-ink:#e5c89d;--on-accent:#111525;--bg:#181817;--paper:#171d30;
   color-scheme:dark;color:var(--ink);
 }
 body.world-redesign:not(:has([data-park-action])) :is(.side,.topbar.ojjuda-service-header,.bottomnav) {
-  background:#101117;border-color:#262d42;box-shadow:none;
+  background:#181817;border-color:#36342f;box-shadow:none;
 }
 body.world-redesign:not(:has([data-park-action])) :is(.sidenav,.bottomnav) > :is(button,a) {
   color:#b6bed3;background:none;box-shadow:none;
 }
 body.world-redesign:not(:has([data-park-action])) :is(.sidenav,.bottomnav) > [aria-current="page"] {
-  color:#ff6778;background:none;font-weight:800;
+  color:#e5c89d;background:none;font-weight:800;
 }
 body:has([data-party-home]),body:has([data-party-home]) #app,
-body:has([data-party-home]) .shell,body:has([data-party-home]) .shell>.col {background:#101117}
+body:has([data-party-home]) .shell,body:has([data-party-home]) .shell>.col {background:#181817}
 body:has([data-party-home]) .shell .main {
   width:100%;max-width:1160px;
   padding:clamp(16px,3vh,34px) 32px 24px;
 }
 body:has(.party-sheet[open]) {overflow:hidden}
 .party-home {
-  --sun:#ffd338;--dim:#c0c9dc;--base:#101117;
+  --sun:#d9b987;--dim:#c0c9dc;--base:#181817;
   display:grid;gap:clamp(14px,2.8vh,30px);grid-template-columns:minmax(0,1fr);width:100%;
   font-family:var(--font-b,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif);
   letter-spacing:-.035em;word-break:keep-all;line-height:1.45;
@@ -63,7 +63,7 @@ body:has(.party-sheet[open]) {overflow:hidden}
   min-height:54px;border-radius:16px;color:#f8faff;background:#263154;border:1px solid #465279;
 }
 .party-home .party-cta :is(.party-primary,[data-party-current]) {
-  background:#d91c3b;border-color:#d91c3b;color:#fff;
+  background:#d4b382;border-color:#d4b382;color:#292016;
 }
 .party-cta [role=status]:empty {position:absolute}
 .party-cta [role=status]:not(:empty) {flex-basis:100%;color:#fff;font-size:14px;background:#101733;padding:6px}
@@ -144,7 +144,7 @@ body.world-redesign:not(:has([data-park-action])) .bottomnav:has(.agit-together-
 #party-room-panel .arcade-room-filters {display:grid;grid-template-columns:auto minmax(0,1fr)}
 #party-room-panel .arcade-room-filters>* {min-width:0;width:100%}
 #party-room-panel [hidden] {display:none}
-body:has([data-party-home]) :is(#modal-root,.party-sheet) .btn.pri {background:#ffd338;color:#121626;border-color:#ffd338}
+body:has([data-party-home]) :is(#modal-root,.party-sheet) .btn.pri {background:#d9b987;color:#121626;border-color:#d9b987}
 body:has([data-party-home]) #modal-root :is(.modal,.arcade-room-form) {background:var(--surface);color:var(--ink)}
 body:has([data-party-home]) #modal-root :is(.inp,.btn:not(.pri)) {background:var(--surface-2);color:var(--ink);border-color:#424e6c}
 @media(max-width:899px) {
@@ -194,17 +194,17 @@ body:has([data-party-home]) #modal-root :is(.inp,.btn:not(.pri)) {background:var
   .party-home .party-meeting:hover {border-color:var(--dim)}
   .party-home :is(.party-bar,.party-tools) :is(a,button):hover {color:var(--sun)}
   .party-home .party-cta :is(button,a):hover {background:#384978}
-  .party-home .party-cta :is(.party-primary,[data-party-current]):hover {background:#bf1735}
+  .party-home .party-cta :is(.party-primary,[data-party-current]):hover {background:#e1c397}
 }
 
 body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab] svg {color:currentColor}
-body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab][aria-current] {color:#ffda57;background:#282a35}
+body.world-redesign:has(#agit-hub-view) :is(.bottomnav,.sidenav) [data-tab][aria-current] {color:#e5c89d;background:#282a35}
 :is(.sidenav,.bottomnav) [data-tab]:has(.party-update) {position:relative}
-.party-update {display:block;width:6px;height:6px;background:#ffcf38;border-radius:50%;position:absolute;top:7px;right:5px}
+.party-update {display:block;width:6px;height:6px;background:#d9b987;border-radius:50%;position:absolute;top:7px;right:5px}
 .bottomnav .party-update {right:calc(50% - 17px);top:4px}
 .party-share {margin-block:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .party-share span,.party-share input {max-width:100%;font-size:13px;overflow-wrap:anywhere}
-#party-today :is(.agit-value,.agit-row>svg,.agit-mark) {background:transparent;color:#ffda57}
+#party-today :is(.agit-value,.agit-row>svg,.agit-mark) {background:transparent;color:#e5c89d}
 #party-today .agit-row>svg {width:22px;height:22px;padding:0}
 #party-today .agit-quest-grid {padding:6px 6px 16px}
 #party-today .agit-row {border-radius:12px}
@@ -252,10 +252,9 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   .party-meeting-copy strong {font-size:14px}
 }
 
-/* The community is the primary destination. Keep the native roof insertion and
-   party-room actions, but visually subordinate them to actual group content. */
+/* The community is the primary destination. Keep current game actions below groups. */
 .party-home[data-home-layout="community"] {
-  --sun:#ff7085;--dim:#aeb3c0;--ink:#f7f6f8;
+  --sun:#d9b987;--dim:#aeb3c0;--ink:#f7f6f8;
   gap:18px;letter-spacing:-.025em;
 }
 .party-home[data-home-layout="community"] .party-bar {
@@ -270,7 +269,7 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   padding:0 5px;color:#e2e0e5;font-size:13px;gap:2px
 }
 .party-home[data-home-layout="community"] .party-bar .party-make-group {
-  border:1px solid #763b48;background:#38232d;color:#ffb3c0;
+  border:1px solid #78664e;background:#372e24;color:#ebcfa8;
   min-height:44px;padding:0 10px;border-radius:12px;font-size:13px;gap:5px
 }
 .party-make-group svg {width:16px;height:16px}
@@ -281,11 +280,11 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
 .party-home[data-home-layout="community"] .party-meetings .party-meeting {
   display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:108px;
   overflow:hidden;padding:10px 14px 10px 10px;border-radius:18px;
-  background:#1c1d25;border:1px solid #33343f;text-align:left;
+  background:#232320;border:1px solid #3d3b36;text-align:left;
   box-shadow:0 3px 10px #0002
 }
 .party-meeting-art {flex:0 0 86px;width:86px;height:86px;display:grid;place-items:center;
-  background:#35262f;border-radius:12px;overflow:hidden;color:#ffa9b7}
+  background:#352e27;border-radius:12px;overflow:hidden;color:#e2c39b}
 .party-meeting-art img {display:block;width:100%;height:100%;object-fit:cover}
 .party-meeting-art svg {width:30px;height:30px}
 .party-home[data-home-layout="community"] .party-meeting-copy {flex:1;gap:5px;min-width:0}
@@ -294,7 +293,7 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
 }
 .party-home[data-home-layout="community"] .party-meeting-status {
-  font-size:12px;font-weight:700;line-height:1.25;color:#ffadb9
+  font-size:12px;font-weight:700;line-height:1.25;color:#e2c39b
 }
 .party-meeting-description {
   font-size:13px;font-weight:400;line-height:1.35;color:#bec0ca;min-width:0;
@@ -302,11 +301,11 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
 }
 .party-home[data-home-layout="community"] .party-meeting>svg {margin-left:auto;color:#a4a5b1}
 .party-home[data-home-layout="community"] .party-meeting-state {
-  background:#1c1d25;border:1px solid #33343f;border-radius:16px;padding:18px;color:#bcbec8
+  background:#232320;border:1px solid #3d3b36;border-radius:16px;padding:18px;color:#bcbec8
 }
 .party-home[data-home-layout="community"] .party-hero {
   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-  min-height:126px;aspect-ratio:auto;padding:18px;gap:12px;border:1px solid #33343f;
+  min-height:126px;aspect-ratio:auto;padding:18px;gap:12px;border:1px solid #3d3b36;
   border-radius:18px;background:#14172a;isolation:isolate;overflow:hidden
 }
 .party-home[data-home-layout="community"] .party-hero .party-scene {
@@ -323,13 +322,13 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
   background:#242735;border:1px solid #4a4b59;color:#f7f6f8
 }
 .party-home[data-home-layout="community"] .party-cta :is(.party-primary,[data-party-current]) {
-  background:#c52d48;border-color:#c52d48;color:white
+  background:#d4b382;border-color:#d4b382;color:#292016
 }
 .party-home[data-home-layout="community"] .party-cta svg {width:17px;height:17px;flex:none}
 .party-home[data-home-layout="community"] a.roof-door {
-  background:#1c1d25;border:1px solid #33343f;border-radius:16px;min-height:58px;font-size:16px;
+  background:#232320;border:1px solid #3d3b36;border-radius:16px;min-height:58px;font-size:16px;
 }
-.party-home[data-home-layout="community"] .roof-door small {color:#ffadb9;border-color:#62414a}
+.party-home[data-home-layout="community"] .roof-door small {color:#e2c39b;border-color:#62414a}
 .party-footer {display:flex;justify-content:flex-end}
 .party-home[data-home-layout="community"] .party-footer button {
   display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:#aaaebc;
@@ -337,7 +336,7 @@ body:has([data-party-home]) .party-home dialog.party-sheet::backdrop {
 }
 .party-footer svg {width:16px;height:16px}
 body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav) [data-tab][aria-current] {
-  color:#ff8a9d;background:#32242b
+  color:#e5c89d;background:#372e24
 }
 @media(max-width:660px){
   .party-home[data-home-layout="community"] {gap:14px}
@@ -359,13 +358,13 @@ body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav)
   .party-home[data-home-layout="community"] .party-meeting-description {-webkit-line-clamp:1}
 }
 @media(hover:hover){
-  .party-home[data-home-layout="community"] .party-meetings .party-meeting:hover {border-color:#b26776;background:#24212b}
+  .party-home[data-home-layout="community"] .party-meetings .party-meeting:hover {border-color:#98815f;background:#292722}
 }
 
 /* A sparse list becomes one proper feature card, never an empty half-column. */
 .party-home[data-home-layout="community"] .party-meeting:only-child {
   min-height:164px;padding:14px;gap:16px;position:relative;
-  background:linear-gradient(110deg,#25212a,#1d202b)
+  background:linear-gradient(110deg,#292722,#1d202b)
 }
 .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy {order:0;gap:7px}
 .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy strong {font-size:23px}
@@ -384,13 +383,16 @@ body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav)
 .party-outing img {position:absolute;inset:0 0 0 auto;z-index:-1;width:46%;height:100%;object-fit:cover;object-position:center;mask-image:linear-gradient(to right,transparent,#000 32%);opacity:.88}
 .party-outing>svg {width:17px;height:17px;color:#fff;flex:none}
 body.world-redesign:has([data-home-layout="community"]) :is(.bottomnav,.sidenav) [data-tab][aria-current="page"] {
-  color:#ff8a9d!important;background:#32242b!important
+  color:#e5c89d!important;background:#372e24!important
 }
 body:has([data-home-layout="community"]) .ojjuda-service-invite {
-  color:#ffb3c0!important;background:#38232d!important
+  color:#ebcfa8!important;background:#372e24!important
 }
 @media(max-width:370px){
   .party-home[data-home-layout="community"] .party-meeting:only-child {gap:10px;padding:10px;min-height:144px}
   .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-art {height:120px;flex-basis:40%}
   .party-home[data-home-layout="community"] .party-meeting:only-child .party-meeting-copy strong {font-size:20px}
 }
+
+.party-activity{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:10px 14px;border:1px solid #78664e;border-radius:16px;background:#292722;color:#ebcfa8;font:inherit;text-decoration:none;font-weight:700}
+.party-activity small{font-size:13px;color:#d8cdbc;font-weight:500}

@@ -90,7 +90,7 @@ function createCoordinator(surface){
       const delay=retried?INTERVAL:RETRY;retried=!retried;schedule(delay);
     }finally{
       cancel(timeout);
-      if(pending?.request===request)pending=null;
+      if(pending?.request===request){pending=null;for(const listener of subscribers)listener(snapshot());}
     }
   }
   function receive(event){
@@ -171,7 +171,14 @@ function createCoordinator(surface){
   });
   if(surface.document?.readyState==='loading')surface.document.addEventListener('DOMContentLoaded',()=>void start(),{once:true});
   else void start();
-  return Object.freeze({subscribe,getState:()=>valid(state)?snapshot():{kind:null,expiresAt:0},isAccount:id=>id===account,clear});
+  async function retry(){
+    if(!started)await start();
+    if(account&&!blocked()&&!pending)await refresh();
+  }
+  function getStatus(){
+    return {pending:!!pending,reason:starting||pending?'날씨 확인 중…':!knownAuth?'날씨 연결을 확인해 주세요.':!account?'로그인 후 날씨를 확인할 수 있어요.':blocked()?'위치 사용 설정·권한을 확인해 주세요.':'날씨를 확인하지 못했어요. 다시 시도해 주세요.'};
+  }
+  return Object.freeze({subscribe,retry,getStatus,getState:()=>valid(state)?snapshot():{kind:null,expiresAt:0},isAccount:id=>id===account,clear});
 }
 // A different app in the parent frame keeps its own GPS and subscription.
 const coordinator=host.__ojjudaThemeWeather||(host.__ojjudaThemeWeather=createCoordinator(host));
@@ -180,7 +187,7 @@ function sync(value=coordinator.getState()){
   root.dispatchEvent(new root.CustomEvent('ojjuda:weatherchange',{detail:{...value}}));
 }
 const unsubscribe=coordinator.subscribe(sync);
-root.OjjudaWeather=Object.freeze({getState:coordinator.getState,clear:coordinator.clear});
+root.OjjudaWeather=Object.freeze({getState:coordinator.getState,getStatus:coordinator.getStatus,retry:coordinator.retry,clear:coordinator.clear});
 root.document.addEventListener('DOMContentLoaded',()=>sync(),{once:true});
 root.addEventListener('pageshow',()=>sync());
 root.addEventListener('pagehide',event=>{if(!event.persisted)unsubscribe();});
