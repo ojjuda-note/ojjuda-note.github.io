@@ -72,9 +72,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     }
     await checkWallet();
     await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
-    const icon = page.locator('.bottomnav [data-tab=group] use');
-    await page.waitForFunction(() => document.querySelector('.bottomnav [data-tab=group] use')?.getBBox().width > 10);
-    assert.ok(await icon.evaluate(el => el.getBBox().height > 10));
+    assert.equal(await page.locator('.bottomnav [data-tab=group]').count(),0);
+    assert.equal(await page.locator('.bottomnav [data-tab]').count(),4);
+    const findGroup=()=>page.locator('[data-act=party-group-find]').tap();
 
     async function slideWorld(from, dx) {
       const box = await page.locator('.bottomnav [data-tab='+from+']').boundingBox();
@@ -87,6 +87,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     }
     const hero = await page.locator('.agit-hero, .agit-guest-hero, .agit-checkin').first().boundingBox();
     await swipe(touch,285,Math.max(80,hero.y+25),-155);
+    await page.waitForURL(url=>url.pathname==='/world.html'&&url.searchParams.get('tab')==='arcade');
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await findGroup();
     await page.waitForURL(url=>url.pathname==='/world.html'&&url.searchParams.get('tab')==='group');
     const card = groups.locator('.group-card').first();
     await card.waitFor();
@@ -105,8 +108,8 @@ for (const store of [false,true]) test('group switches in the same document by s
         const probe=document.createElement('span');probe.style.color='var(--accent)';card.append(probe);
         const roomAccent=getComputedStyle(probe).color;probe.remove();
         return getComputedStyle(card.querySelector('.group-card-footer .primary')).backgroundColor===roomAccent &&
-          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#ffd338' && token(main,'--paper')==='#181f34' &&
-          getComputedStyle(host).backgroundColor==='rgb(14, 18, 32)';
+          (html.dataset.theme==='dark')===isDark && token(main,'--accent')==='#d4b382' && token(main,'--paper')==='#fffaf2' &&
+          getComputedStyle(host).backgroundColor==='rgb(243, 234, 220)';
       },dark);
     }
     await card.waitFor();
@@ -158,6 +161,8 @@ for (const store of [false,true]) test('group switches in the same document by s
     const adjacent=page.locator('.bottomnav [data-tab='+nextTab+']');
     const adjacentSelected=page.locator('.bottomnav [data-tab='+nextTab+'][aria-current]');
     await slideGroups(-155);
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group','group detail is no longer a primary swipe destination');
+    await adjacent.tap();
     await adjacentSelected.waitFor();
     assert.equal(await page.locator('.arcade-ranking-entry').isVisible(),true);
     assert.equal(await page.locator('[data-arcade-games=all]').count(),1);
@@ -187,10 +192,11 @@ for (const store of [false,true]) test('group switches in the same document by s
       await adjacentSelected.waitFor();
     }
     await slideWorld(nextTab,155);
+    await page.waitForURL(url=>url.searchParams.get('tab')==='hub');
+    await findGroup();
     await card.waitFor();
-    const blank=await groups.boundingBox();
-    await swipe(touch,100,blank.y+blank.height-18,155);
-    await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await page.waitForURL(url=>url.searchParams.get('tab')==='hub');
     assert.equal(await page.evaluate(()=>window.testDocument===document),true);
     assert.equal(await groupRequests(),firstLoad);
     await page.goto(origin + '/groups/');
@@ -234,11 +240,8 @@ for (const store of [false,true]) test('group switches in the same document by s
     }
     await adjacent.tap();
     assert.equal(new URL(page.url()).hash,'');
-    await page.locator('.bottomnav [data-tab=group]').tap();
-    await groups.locator('.group-room-hero').waitFor();
-    assert.equal(new URL(page.url()).hash,'#room='+group.id);
-    // The group menu is already selected: tapping it again leaves the room.
-    await page.locator('.bottomnav [data-tab=group]').tap();
+    await page.locator('.bottomnav [data-tab=hub]').tap();
+    await findGroup();
     await groups.locator('.group-directory-hero').waitFor();
     assert.equal(new URL(page.url()).hash,'');
     // A room opened from the list keeps its way back after another tab visit.
@@ -246,7 +249,9 @@ for (const store of [false,true]) test('group switches in the same document by s
     await groups.locator('.group-room-hero').waitFor();
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
     await page.locator('.bottomnav [data-tab=hub]').tap();
-    await page.locator('.bottomnav [data-tab=group]').tap();
+    await findGroup();
+    await groups.locator('.group-directory-hero').waitFor();
+    await groups.locator('[data-room]').first().tap();
     await groups.locator('.group-room-hero').waitFor();
     assert.equal(new URL(page.url()).hash,'#room='+group.id);
     await groups.getByRole('button',{name:'그룹 목록으로'}).tap();
@@ -309,7 +314,7 @@ for (const store of [false,true]) test('group switches in the same document by s
         await checkWallet();
         assert.equal(await page.locator('.topbar [data-notifications-open]').count(),1);
         assert.equal(await page.locator('.topbar .ojjuda-service-invite').count(),1);
-        assert.equal(await page.locator('.bottomnav > *').count(),5);
+        assert.equal(await page.locator('.bottomnav > *').count(),4);
         assert.ok(await page.evaluate(()=>window.testDocument===document));
         await page.goBack();await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
         assert.equal(await page.locator('#world-together-tab').count(),0);

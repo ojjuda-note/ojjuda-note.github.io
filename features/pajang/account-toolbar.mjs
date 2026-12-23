@@ -1,5 +1,5 @@
 import {client} from './member.mjs?v=20261220-signup2';
-import '../../note/notifications.js?v=20261210-agit-review1';
+import '../../note/notifications.js?v=20261222-evening3';
 import '../wallet/ju-charge.js?v=20261208-hangeul-zu1';
 
 // This public toolbar shares the same authenticated client as the member app.
@@ -177,7 +177,8 @@ export function installPajangToolbar() {
         watchDialogs();
         installed=true;
       }
-      await refreshBalance();
+      // The session and dialog controls are ready. The balance has its own owner and revision checks.
+      void refreshBalance();
       return true;
     })().catch(()=>{
       if(!authKnown||userId)paint('—','보유 ZU 확인 불가');

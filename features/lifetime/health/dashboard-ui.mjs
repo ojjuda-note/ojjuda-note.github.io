@@ -1,6 +1,6 @@
-import {healthTools} from './tools.mjs?v=20261216-active1';
-import {deviceSnapshot,withSleep} from './device.mjs?v=20261222-care1';
-import {briefing,report,travel} from './daily-report.mjs?v=20261222-care1';
+import {healthTools} from './tools.mjs?v=20261222-evening3';
+import {deviceSnapshot,withSleep} from './device.mjs?v=20261224-care1';
+import {briefing,report,travel} from './daily-report.mjs?v=20261224-care1';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
 import {mount,showExtras} from './dashboard.mjs?v=20261216-homecard1';
@@ -34,14 +34,16 @@ function profile(){
 function read(k,alt){try{return JSON.parse(localStorage.getItem(storeKey+k))??alt}catch{return alt}}
 function write(k,v){try{localStorage.setItem(storeKey+k,JSON.stringify(v));return true}catch{return false}}
 let current=today(),day=current,active=0,range=7,measure='steps',onlySaved=false;
+let waterUndo=null;
 let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=false;
 let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=null;
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
 const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
 let skyState={day:true,weather:'clear',label:'날씨 확인 중'};
+const skyHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false});
 function updateSkyByClock(){
- const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date())%24;
+ const h=+skyHour.format(new Date())%24;
  skyState.day=h>=6&&h<18;
 }
 updateSkyByClock();
@@ -61,9 +63,10 @@ updateSkyByClock();
   navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
  }else apply(36.3504,127.3845,'대전 기준');
 })();
+const koreaClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function realClockInfo(){
  const now=new Date();
- const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now);
+ const p=koreaClock.formatToParts(now);
  const g=t=>+p.find(i=>i.type===t).value;
  const h24=g('hour')%24,m=g('minute'),s=g('second');
  const h12=h24%12||12;
@@ -88,8 +91,9 @@ function updateLifeCard(info=instrument?.card){
  updateSkyByClock();
  const real=realClockInfo();
  const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
- card.dataset.sky=skyState.day?'day':'night';
- card.dataset.weather=skyState.weather;
+ const sky=skyState.day?'day':'night';
+ if(card.dataset.sky!==sky)card.dataset.sky=sky;
+ if(card.dataset.weather!==skyState.weather)card.dataset.weather=skyState.weather;
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
  if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
  set('realPhase',real.meridiem+' '+real.daypart+' · '+weatherIcon+' '+skyState.label);
@@ -101,7 +105,7 @@ function updateLifeCard(info=instrument?.card){
   dial.style.setProperty('--s',((real.sec*6)%360).toFixed(4)+'deg');
  }
  if(!info||info.state!=='ready')return;
- card.dataset.phase=info.phase||'';
+ if(card.dataset.phase!==(info.phase||''))card.dataset.phase=info.phase||'';
  set('lifeSub',info.meridiem+' '+info.daypart+' '+info.time);
  set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
 }
@@ -139,9 +143,21 @@ function val(k,v,s=false){
  return `${k==='bp'?safe(v):fmt(v)}<small>${M[k].unit}</small>`;
 }
 function top(){
- document.documentElement.dataset.theme=dark?'dark':'light';
- header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
- <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ const theme=dark?'dark':'light';
+ if(document.documentElement.dataset.theme!==theme)document.documentElement.dataset.theme=theme;
+ const due=items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length>0;
+ if(!header.firstElementChild)header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
+ <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',due?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
+ else header.querySelector('[data-do="agenda"]')?.classList.toggle('has',due);
+ if(nav.children.length===tabs.length){
+  for(let i=0;i<tabs.length;i++){
+   const button=nav.children[i];
+   if(button.classList.contains('on')===(i===active))continue;
+   button.classList.toggle('on',i===active);
+   if(i===active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
+  return;
+ }
  nav.innerHTML=tabs.map(([k,t],i)=>action('nav'+i,ic(k,22)+`<span>${t}</span>`,(i===active?'on':''),i===active?'aria-current="page"':'')).join('');
 }
 const atDay=()=>action('pickday',`<b>${day.slice(0,4)!==current.slice(0,4)?day.slice(0,4)+'년 ':''}${dayLabel(day)}</b> <span>${weekday(day)}요일</span>${ic('calendar',20)}`,'pickday'+(day.slice(0,4)!==current.slice(0,4)?' long':''));
@@ -351,7 +367,7 @@ async function loadRoute(pts){
   roadLayer=false;routeView(routeDate,'도로 지도를 불러오지 못했어요. 저장된 경로를 표시합니다.');
  };
  try{
-  const {createMap}=await import('./map.mjs?v=20261222-care1');
+  const {createMap}=await import('./map.mjs?v=20261224-care1');
   if(!el.isConnected||serial!==mapSerial)return;
   mapObject=createMap(el,pts,{demo:example,roads:roadLayer,fail});
   const play=modal.querySelector('[data-do=playRoute]');if(play)play.disabled=false;
@@ -503,7 +519,7 @@ function summary(k){
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  ${k==='sleep'?sleepDetail():''}
  ${k==='sleep'?sleepLink():''}
- <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent'):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
+ <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft'):''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
 function stepHero(){
  const total=amount(x,'steps',day),steps=Math.max(0,total??0),goal=x.goals.steps;
@@ -582,9 +598,14 @@ function calendar(){
  const first=day.slice(0,7)+'-01',start=shift(first,-dateOf(first).getUTCDay()),end=new Date(+dateOf(first));end.setUTCMonth(end.getUTCMonth()+1);
  const count=Math.ceil(dayDiff(keyOf(end),start)/7)*7,predicted=cycleDate(x);
  const externalDays=daysWithExternal(calendars,start,shift(start,count-1),phoneEvents());
+ const recorded=new Set(),symptoms=new Set();
+ for(const log of x.entries){
+  recorded.add(log.d);
+  if(log.k==='cycle'&&log.symptoms?.length)symptoms.add(log.d);
+ }
  const grid=Array.from({length:count},(_,i)=>{
-  const d=shift(start,i),hasRecords=x.entries.some(log=>log.d===d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
-  const symptom=x.entries.some(log=>log.k==='cycle'&&log.d===d&&log.symptoms?.length);
+  const d=shift(start,i),hasRecords=recorded.has(d)||!!phone.steps[d]||hasRoute(d),scheduled=items(x,d).length,external=externalDays.has(d);
+  const symptom=symptoms.has(d);
   return action('day:'+d,`<span>${+d.slice(8)}</span><i>${scheduled?'<em></em>':''}${external?'<em class="ext"></em>':''}${hasRecords?'<em class="rec"></em>' :''}${d===predicted?'<em class="period"></em>':''}${symptom?'<em class="symptomMark"></em>':''}</i>`,[d===day?'chosen':'',d===current?'now':'',d.slice(0,7)!==day.slice(0,7)?'dim':''].join(' '),'aria-label="'+dayLabel(d)+' '+weekday(d)+'요일 일정 '+scheduled+'건'+(external?' 연동 일정 있음':'')+(hasRecords?' 기록 있음':'')+(symptom?' 생리 증상 기록':'')+(d===predicted?' 생리 예상일':'')+'" aria-pressed="'+(d===day)+'"');
  }).join('');
  return title('건강 달력','eventadd','일정 추가')+`<div class="cols"><section class="panel calendar"><div class="panelTitle"><h2>${day.slice(0,4)}년 ${+day.slice(5,7)}월</h2><div class="inline">${action('month:-1','이전 달','textbtn')}${action('today','오늘','soft tiny')}${action('month:1','다음 달','textbtn')}</div></div>
@@ -624,6 +645,10 @@ const timeinput=tm=>field('시각',`<input type="time" name="tm" value="${tm}" r
 const choose=(name,opts,v)=>`<div class="optgroup">${opts.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}" required ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 const tools=healthTools({state:()=>({x,current,day,range}),action,field,choose,numinput,safe,show,done,flash,ic,modal,routeList,nowTime,goTo:d=>{day=d}});
 const care=journal?.create({state:()=>({x,current,example}),action,show,safe,nowTime,ic,field,numinput,val,M});
+function defaultMeal(tm){
+ const hour=Number(String(tm).split(':')[0]);
+ return hour>=5&&hour<11?'아침':hour>=11&&hour<15?'점심':hour>=17&&hour<22?'저녁':'간식';
+}
 function addLog(k,item=null,dt=day){
  if(!Object.hasOwn(M,k))return;
  const o=M[k],existing=item??(o.total?rows(x,k,dt).at(-1):null),v=existing?.v??'';
@@ -631,7 +656,7 @@ function addLog(k,item=null,dt=day){
  let controls='';
  controls=care?.customField(k,v)||'';
  if(!controls&&k==='sleep')controls=`<div class="two">${numinput('수면 시간','h',v===''?'':Math.floor(v/60),0,24)}${numinput('분','min',v===''?0:v%60,0,59)}</div>`;
- else if(!controls&&o.items)controls=choose('v',o.items.map(q=>[q,q]),v||o.items[0]);
+ else if(!controls&&o.items)controls=choose('v',o.items.map(q=>[q,q]),v||(k==='meal'?defaultMeal(tm):o.items[0]));
  else if(!controls)controls=numinput((o.total?'하루 총 ':'')+o.name+' ('+o.unit+')','v',v,o.total||['alcohol','smoking','caffeine'].includes(k)?0:o.decimal?0.1:1,o.max,o.decimal);
  if(k==='water'||k==='workout')controls+=`<div class="inline increments">${(k==='water'?[100,200,500]:[10,20,30]).map(n=>action('increase:'+n,'+'+n+' '+o.unit,'soft')).join('')}</div>`;
  if(k==='meal')controls+=tools.mealFields(existing);
@@ -650,7 +675,7 @@ function editEvent(i){
  const type=i?.k??journal?.defaultEvent??'walk',repeat=!!i?.repeat;
  const body=choose('k',Object.keys(E).map(k=>[k,E[k].name]),type)+
  field('일정 이름',`<input type="text" required name="title" maxlength="48" placeholder="${journal?.exampleTitle||'예) 저녁 산책'}" value="${safe(i?.title)}">`)+
- `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||'09:00')}</div>
+ `<div class="two">${dateinput('시작일','d',i?.d||day,'2200-12-31')+timeinput(i?.tm||nowTime())}</div>
  <label class="checkrow"><input name="repeat" type="checkbox" ${repeat?'checked':''}>매일 반복</label>
  <div id="repeatUntil" ${repeat?'':'hidden'}>${field('종료일 (선택)',`<input type="date" name="until" max="2200-12-31" value="${i?.until||''}">`)}</div>
  ${care?.stockField(i,type)||''}
@@ -900,7 +925,15 @@ function handle(a,btn){
  case 'edit':{const item=x.entries.find(i=>i.id===b);if(item)addLog(item.k,item,item.d);break}
  case 'water':{
    const prev=rows(x,'water',day).at(-1),v=(prev?.v||0)+200;if(v>M.water.max){addLog('water');break}
-   saveEntry(x,{id:prev?.id||id(),k:'water',d:day,v,tm:nowTime(),note:prev?.note||''});done('물 200 mL를 더했어요.');break}
+   const added={id:prev?.id||id(),k:'water',d:day,v,tm:nowTime(),note:prev?.note||''};
+   waterUndo={day,before:prev?{...prev}:null,after:{...added}};
+   saveEntry(x,added);done('물 200 mL를 더했어요.');break}
+ case 'undoWater':{
+   const undo=waterUndo;waterUndo=null;
+   const entry=undo&&x.entries.find(i=>i.id===undo.after.id);
+   if(!undo||undo.day!==day||!entry||['k','d','v','tm','note'].some(k=>(entry[k]||'')!==(undo.after[k]||''))){render();flash('기록이 변경되어 취소하지 못했어요.');break;}
+   if(undo.before)saveEntry(x,undo.before);else x.entries=x.entries.filter(i=>i.id!==entry.id);
+   done('직전 물 기록을 취소했어요.');break}
  case 'increase':{const input=modal.querySelector('[name=v]');input.value=Number(input.value)+Number(b);break}
  case 'eventadd':editEvent();break;
  case 'event':editEvent(x.events.find(i=>i.id===b));break;
@@ -983,12 +1016,12 @@ function refreshDay(){
  if(current!==d){if(day===current&&!modal.querySelector('form[data-form=entry]'))day=d;current=d;render();refreshStepSheet()}
  care?.refreshBanner();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();autoCalendar();if(active===0)updateLifeCard(instrument?.card)}});
 setInterval(autoCalendar,60000);
 setInterval(refreshDay,30000);
 if(!instrument)throw new Error('Clock unavailable');
-instrument.onCard?.(updateLifeCard);
-setInterval(()=>{if(active===0)updateLifeCard(instrument?.card)},1000);
+instrument.onCard?.(info=>{if(!document.hidden&&active===0)updateLifeCard(info)});
+setInterval(()=>{if(!document.hidden&&active===0)updateLifeCard(instrument?.card)},1000);
 mount(instrument,render).then(()=>{
  appReady=true;if(phone.connected)render();
  if(!phone.enabled&&read('motionAllowed',false))motion.start(false).then(()=>render());

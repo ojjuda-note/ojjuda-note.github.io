@@ -354,8 +354,8 @@ function toggleRoomMenu(open){
 function render(unavailable=false,party=null){epoch++;loading=false;directoryLoading=false;const r=currentRoom();renderedRoomId=r?.id||null;
  if(integrated)root.host.toggleAttribute('data-group-room',!!r);
  if(r?.password_confirmation_required||r?.age_eligible===false)discardRoomContent();else clearMedia();
-$('#app').innerHTML=`${r?`<div class="room-body" ${GroupAppearance.attributes(r)}><div class="room-head"><section class="hero group-room-hero" ${GroupAppearance.attributes(r)}>${GroupAppearance.artwork(r,true)}<div class="hero-top"><button type="button" class="room-back" data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button><h1>${esc(r.name)}</h1><button type="button" class="room-more-toggle" data-action="room-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="room-more-menu" aria-label="그룹 메뉴 더보기">···</button></div></section>${roomMenuMarkup(r)}</div>`:`<section class="hero group-directory-hero"><div class="hero-top"><h1>그룹</h1><button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="${onlyMine?'전체 그룹 보기':'내 그룹만 보기'}">${onlyMine?'전체 그룹':'내 그룹'}</button></div><div class="actions"><button class="primary" data-action="create">＋ 그룹 만들기</button><button type="button" class="page-share" data-action="share-page" aria-label="그룹 목록 공유">목록 공유</button></div></section>`}
-${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="그룹 이름 검색" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section>${unavailable?'<p class="hint" role="status">이 그룹을 열 수 없어요. 목록에서 참여 중인 그룹을 확인해 주세요.</p>':''}<section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
+$('#app').innerHTML=`${r?`<div class="room-body" ${GroupAppearance.attributes(r)}><div class="room-head"><section class="hero group-room-hero" ${GroupAppearance.attributes(r)}>${GroupAppearance.artwork(r,true)}<div class="hero-top"><button type="button" class="room-back" data-action="home" aria-label="그룹 목록으로">← <span class="room-wide-label">그룹 </span>목록</button><h1>${esc(r.name)}</h1><button type="button" class="room-more-toggle" data-action="room-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="room-more-menu" aria-label="그룹 메뉴 더보기">···</button></div></section>${roomMenuMarkup(r)}</div>`:`<section class="hero group-directory-hero"><div class="hero-top"><h1>그룹</h1><button type="button" class="mine-toggle" data-action="mine" aria-pressed="${onlyMine}" aria-label="내 그룹만 보기">내 그룹만 보기</button></div><div class="actions"><button class="primary" data-action="create">＋ 그룹 만들기</button><button type="button" class="page-share" data-action="share-page" aria-label="그룹 목록 공유">목록 공유</button></div></section>`}
+${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form" data-group-search="directory" role="search"><input type="search" id="directory-query" maxlength="100" enterkeyhint="search" value="${esc(directoryDraft)}" placeholder="${integrated?'그룹 검색':'그룹 이름 검색'}" aria-label="그룹 이름 검색"><button type="submit" class="group-search-button" aria-label="그룹 검색" title="검색">${searchIcon}</button></form><div class="directory-sort" role="group" aria-label="그룹 정렬">${[['activity','최근활동'],['members','회원수'],['created','최근생성']].map(([key,label])=>`<button type="button" data-sort="${key}" class="${directorySort===key?'active':''}" aria-pressed="${directorySort===key}">${label}</button>`).join('')}</div></section>${unavailable?'<p class="hint" role="status">이 그룹을 열 수 없어요. 목록에서 참여 중인 그룹을 확인해 주세요.</p>':''}<section id="group-invitations" class="feed" hidden></section><section id="directory" class="feed" aria-label="그룹 목록" aria-live="polite"><p class="empty">불러오는 중…</p></section><button class="more" id="directory-more" hidden>더 보기</button>`:
 `<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p></div>
 ${r.password_confirmation_required&&r.age_eligible!==false?`<form class="group-access-form" data-unlock-room>${passwordField('그룹 비밀번호','current-password',true)}<p class="error" role="alert"></p><button class="primary" type="submit">비밀번호 확인</button></form>`:r.deleting?`<div class="empty"><strong>그룹 삭제를 마무리해 주세요.</strong><button data-action="resume-delete" class="danger">삭제 계속하기</button></div>`:r.age_eligible===false?`<div class="empty">${Age.note(r)}${r.owner_id===user.id?'<p>그룹 관리에서 연령 조건을 변경하거나 그룹을 삭제할 수 있어요.</p>':'<button data-action="age-leave" class="danger">그룹 나가기</button>'}</div>`:
 `<div class="toolbar room-toolbar"><div class="view" role="group" aria-label="보기 방식"><button type="button" data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">목록</button><button type="button" data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button>${integrated&&options.play?'<button type="button" data-action="play-together">게임</button>':''}</div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button type="button" class="room-compose" data-action="compose" aria-label="새 글 올리기">＋ ${view==='calendar'||filter==='event'?'약속':'올리기'}</button></div>
@@ -449,9 +449,9 @@ async function refresh({quiet=false}={}){
  const holder={run,mutation,promise:request};refreshRequest=holder;try{await request;}finally{if(refreshRequest===holder)refreshRequest=null;}
 }
 function directoryCards(rows){return rows.map(r=>`<article class="post group-card" data-group="${r.id}" ${GroupAppearance.attributes(r)}>
- <div class="group-card-cover">${GroupAppearance.artwork(r)}<div class="group-card-heading"><span class="tag group-status">${r.deleting?'삭제 중':r.is_member?'내 그룹':r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 가능'}</span><h3>${r.password_required?lockIcon:''}${esc(r.name)}</h3></div></div>
+ <div class="group-card-cover">${GroupAppearance.artwork(r)}<div class="group-card-heading"><span class="tag group-status">${r.deleting?'삭제 중':r.is_member?'내 그룹':r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 가능'}</span><h3><button type="button" class="group-preview-title" data-preview-group="${r.id}">${r.password_required?lockIcon:''}${esc(r.name)}</button></h3></div></div>
  <div class="group-card-body">${Age.badge(r)}${Age.note(r)}${r.description?`<p class="muted group-description">${esc(r.description)}</p>`:''}
- <div class="group-card-footer"><span class="metadata">${r.owner_name?esc(r.owner_name)+" · ":""}${r.member_count}명</span><div class="actions">${r.is_member?`<button data-room="${r.id}" class="primary">들어가기 <span aria-hidden="true">↗</span></button>`:!r.auto_join&&r.requested?`<span class="muted">가입 승인 대기 중</span><button data-cancel-request="${r.id}">신청 취소</button>`:`<button data-request="${r.id}" class="primary" ${r.age_eligible===false?'disabled':''}>${r.age_eligible===false?'연령 조건 확인':r.auto_join?'바로 가입':'가입 신청'} <span aria-hidden="true">↗</span></button>`}</div></div></div></article>`).join('');}
+ <div class="group-card-footer"><span class="metadata">${r.owner_name?esc(r.owner_name)+" · ":""}${r.member_count}명</span><div class="actions">${r.is_member?`<button data-room="${r.id}" class="primary">들어가기 <span aria-hidden="true">↗</span></button>`:!r.auto_join&&r.requested?`<span class="muted">가입 승인 대기 중</span><button data-cancel-request="${r.id}">신청 취소</button>`:`<button data-request="${r.id}" class="primary" ${r.age_eligible===false?'disabled':''}>${r.age_eligible===false?'연령 조건 확인':r.password_required?'비밀번호 입력하고 가입':r.auto_join?'바로 가입':'가입 신청'} <span aria-hidden="true">↗</span></button>`}</div></div></div></article>`).join('');}
 function drawDirectory(){
  const box=$('#directory');if(!box)return;
  const search=directoryQuery.trim().toLowerCase();
@@ -459,7 +459,7 @@ function drawDirectory(){
  const rows=[...deleting,...directory];
  const signature=JSON.stringify([onlyMine,directoryQuery,directorySort,...rows,...rows.map(r=>roomCover(r))]);
  if(signatures.get(box)!==signature){
-  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine&&search?'<button type="button" data-action="search-all">전체 그룹에서 다시 찾기</button>':''}</div>`;
+  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine?'<div class="actions"><button type="button" data-action="search-all">'+(search?'전체 그룹에서 다시 찾기':'추천 그룹 보기')+'</button><button type="button" class="primary" data-action="create">그룹 만들기</button></div>':''}</div>`;
   signatures.set(box,signature);
  }
  $('#directory-more').hidden=!directoryHasMore;
@@ -733,8 +733,13 @@ if(b.dataset.acceptInvite||b.dataset.declineInvite){
  else try{await respond();}catch(error){if(accepted&&error.reason==='password_required')joinWithPassword('그룹 초대 수락',respond);else throw error;}
  return;
 }
+if(b.dataset.previewGroup){
+ const r=directory.find(item=>item.id===b.dataset.previewGroup)||rooms.find(item=>item.id===b.dataset.previewGroup);
+ if(r)dialog('그룹 미리보기',`<div class="group-preview"><h3>${esc(r.name)}</h3><p>${esc(r.description||'아직 소개가 없어요.')}</p><p>${r.owner_name?'방장 '+esc(r.owner_name)+' · ':''}멤버 ${Number(r.member_count)||0}명</p><p>${r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 승인 필요'}</p></div>`);
+ return;
+}
 if(b.dataset.action==='search-all'){root.querySelector('.mine-toggle')?.click();return;}
-if(b.dataset.action==='mine'){onlyMine=!onlyMine;epoch++;directoryLoading=false;b.textContent=onlyMine?'전체 그룹':'내 그룹';b.setAttribute('aria-pressed',String(onlyMine));b.setAttribute('aria-label',onlyMine?'전체 그룹 보기':'내 그룹만 보기');directory=[];directoryHasMore=false;const box=$('#directory');signatures.delete(box);box.innerHTML='<p class="empty">불러오는 중…</p>';await loadHome();return;}
+if(b.dataset.action==='mine'){onlyMine=!onlyMine;epoch++;directoryLoading=false;b.textContent='내 그룹만 보기';b.setAttribute('aria-pressed',String(onlyMine));b.setAttribute('aria-label','내 그룹만 보기');directory=[];directoryHasMore=false;const box=$('#directory');signatures.delete(box);box.innerHTML='<p class="empty">불러오는 중…</p>';await loadHome();return;}
  if(b.dataset.sort){
   if(!['activity','members','created'].includes(b.dataset.sort)||directorySort===b.dataset.sort)return;
   directorySort=b.dataset.sort;
@@ -1044,19 +1049,46 @@ function createRoom(){
 }
 function paintInvitations(rows){const box=$('#group-invitations');if(!box)return;const signature=JSON.stringify(rows);if(signatures.get(box)===signature)return;signatures.set(box,signature);box.hidden=onlyMine||!rows.length;box.innerHTML=rows.length?`<h3>받은 초대</h3>${rows.map(i=>`<article class="post"><h3>${esc(i.group_name)}</h3>${Age.badge(i)}${Age.note(i)}<p class="muted">${esc(i.sender_name)}님의 초대</p><div class="actions"><button class="primary" data-accept-invite="${i.id}" ${i.password_required?'data-needs-password':''} ${i.age_eligible===false?'disabled':''}>수락</button><button data-decline-invite="${i.id}">거절</button></div></article>`).join('')}`:'';}
 async function loadInvitations(){const box=$('#group-invitations');if(!box)return;const ticket=++invitationRun;try{const rows=await invitationApi('received');if(!box.isConnected||ticket!==invitationRun)return;paintInvitations(rows);}catch(e){if(box.isConnected&&ticket===invitationRun)notify(failure(e));}}
-async function showSharedInvitation(){
- const code=sharedCode();if(!code)return;
- try{
-  const data=await invitationApi('preview_link',{code});if(sharedCode()!==code)return;
+function showSharedInvitation(){
+ const code=sharedCode();if(!code||!user||!visible())return;
+ // The directory underneath the dialog must not replay an invitation on Back.
+ const list=new URL(directoryPath(),location.href);
+ list.searchParams.delete('invite');
+ replaceGroupRoute(list.pathname+list.search);
+ const actor=user.id,run=navigationRun;
+ const d=dialog('그룹 초대','');
+ d.classList.add('shared-invite');
+ const body=d.querySelector('.dialog-body');
+ const current=()=>d.open&&d.isConnected&&user?.id===actor&&navigationRun===run&&!lifetime.signal.aborted;
+ async function preview(){
+  if(!current()||body.ariaBusy==='true')return;
+  body.ariaBusy='true';
+  body.innerHTML='<p role="status">초대를 확인하고 있어요…</p>';
+  let data;
+  try{
+   data=await invitationApi('preview_link',{code});
+   if(!data?.group_name)throw Error();
+  }catch{
+   if(!current())return;
+   body.innerHTML='<p role="alert">초대를 확인하지 못했어요. 연결 상태나 초대 링크를 확인해 주세요.</p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="button" class="primary" data-retry>다시 시도</button></div>';
+   body.querySelector('[data-later]').onclick=()=>d.close();
+   body.querySelector('[data-retry]').onclick=preview;
+   return;
+  }finally{body.removeAttribute('aria-busy');}
+  if(!current())return;
   const needsPassword=data.age_eligible!==false&&data.password_required&&(!data.member||data.password_confirmation_required);
-  const d=dialog('그룹 초대',`<h3>${esc(data.group_name)}</h3>${Age.badge(data)}${Age.note(data)}<form class="group-access-form">${needsPassword?passwordField('그룹 비밀번호','current-password',true):''}<p class="error" role="alert"></p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="submit" class="primary" data-accept-link ${data.age_eligible===false?'disabled':''}>${data.member?'그룹 들어가기':'수락하고 가입'}</button></div></form>`);
-  d.querySelector('[data-later]').onclick=()=>{d.close();replaceGroupRoute(directoryPath());};
-  bindPasswordForm(d.querySelector('form'),async password=>{
+  body.innerHTML=`<h3>${esc(data.group_name)}</h3>${Age.badge(data)}${Age.note(data)}<form class="group-access-form">${needsPassword?passwordField('그룹 비밀번호','current-password',true):''}<p class="error" role="alert"></p><div class="dialog-foot"><button type="button" data-later>나중에</button><button type="submit" class="primary" data-accept-link ${data.age_eligible===false?'disabled':''}>${data.member?'그룹 들어가기':'수락하고 가입'}</button></div></form>`;
+  body.querySelector('[data-later]').onclick=()=>d.close();
+  bindPasswordForm(body.querySelector('form'),async password=>{
+   if(!current()||data.age_eligible===false)return;
    if(!data.member)await invitationApi('accept_link',{code,...(password===undefined?{}:{password})});
    else if(needsPassword)await api('unlock',{room_id:data.room_id,password});
-   await reloadRooms();d.close();route(data.room_id);
+   if(!current())return;
+   await reloadRooms();
+   if(current()){d.close();route(data.room_id);}
   });
- }catch(e){notify(failure(e));}
+ }
+ void preview();
 }
 async function inviteMembers(r){const d=dialog('회원 초대',`<form id="invite-search" class="actions"><input name="query" type="search" maxlength="60" placeholder="회원 닉네임 검색" aria-label="회원 닉네임 검색"><button class="primary">검색</button></form><p class="muted">최근 가입순</p><div id="invite-results" aria-live="polite"></div><button id="invite-more" hidden>더 보기</button><p class="error" role="alert"></p>`),form=d.querySelector('form'),box=d.querySelector('#invite-results'),more=d.querySelector('#invite-more');let searchRun=0,rows=[],query='',loading=false;
 const card=m=>`<div class="member"><span>${esc(m.nickname)}</span><button data-send-invite="${m.user_id}" ${m.invited?'disabled':''}>${m.invited?'초대 보냄':'초대'}</button></div>`;
@@ -1395,7 +1427,7 @@ async function initialize(){
   if(ticket!==authEpoch)return;
   const party=options.openParty&&!target&&canResumeParty(0)?0:null;
   if(party!==null)onlyMine=true;
-  render(!!target&&!roomId,party);if(roomId)await loadFeed();await showSharedInvitation();
+  render(!!target&&!roomId,party);if(roomId)await loadFeed();showSharedInvitation();
  }catch(e){if(!lifetime.signal.aborted)gate(failure(e));}
  finally{markReady();}
 }
@@ -1492,7 +1524,19 @@ return {
   if(!user||!visible()||lifetime.signal.aborted||onlyMine&&!roomId&&!directoryQuery&&!directoryDraft)return;
   onlyMine=true;directoryQuery=directoryDraft='';directory=[];directoryHasMore=false;route();
  },
- async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
+ async openCreate(){
+   await ready;
+   if(!user||!visible()||lifetime.signal.aborted)return;
+   createRoom();
+ },
+ async openDirectory(query=''){
+   await ready;
+   if(!user||!visible()||lifetime.signal.aborted)return;
+   query=String(query??'').trim().slice(0,120);
+   if(!roomId&&!onlyMine&&directoryQuery===query&&directoryDraft===query)return;
+   onlyMine=false;directoryQuery=directoryDraft=query;directory=[];directoryHasMore=false;route(null,true);
+  },
+  async openRoom(id){await ready;if(user&&visible()&&!lifetime.signal.aborted)await openNotificationRoom(id);},
  invite(){
   const room=currentRoom();
   if(!room||!user||room.deleting||room.age_eligible===false||room.password_confirmation_required)return false;

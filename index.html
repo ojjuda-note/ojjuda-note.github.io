@@ -8,14 +8,15 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": "https://ojjuda.kr/#website",
-  "name": "오쭈다 아지트",
+  "name": "오쭈다",
   "alternateName": [
-    "오쭈다",
+    "오쭈다 아지트",
+    "OJJUDA",
     "OJJUDA AGIT",
     "ojjuda.kr"
   ],
   "url": "https://ojjuda.kr/",
-  "description": "우리 모임의 파티룸, 오쭈다 아지트. 동아리 단체 사진에 같이 웃고, 다음 모임 장소는 투표로 정해요. 오락실에서 한 판 더 놀다 보면 처음 본 사이도 어느새 우리 편이에요.",
+  "description": "친구와 모임을 만들고 온라인 게임을 즐기며 맛집·축제·데이트 장소를 찾아보세요. 공원·파장·별보기·수명시계·포커스까지 오쭈다의 여섯 앱을 만나보세요.",
   "inLanguage": "ko-KR",
   "creator": {
     "@type": "Person",
@@ -37,7 +38,7 @@
     {
       "@type": "WebPage",
       "@id": "https://ojjuda.kr/guide.html#webpage",
-      "name": "사용법 · 오쭈다 아지트",
+      "name": "오쭈다 6개 앱 소개 및 사용법",
       "url": "https://ojjuda.kr/guide.html"
     },
     {
@@ -55,6 +56,16 @@
       "@type": "WebPage",
       "name": "오쭈다 파장",
       "url": "https://ojjuda.kr/pajang/"
+    },
+    {
+      "@type": "WebPage",
+      "name": "오쭈다 별보기",
+      "url": "https://ojjuda.kr/star/"
+    },
+    {
+      "@type": "WebPage",
+      "name": "오쭈다 수명시계",
+      "url": "https://ojjuda.kr/lifetime/"
     }
   ]
 }
@@ -72,8 +83,8 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#245a48">
-  <meta name="description" content="우리 모임의 파티룸, 오쭈다 아지트. 동아리 단체 사진에 같이 웃고, 다음 모임 장소는 투표로 정해요. 오락실에서 한 판 더 놀다 보면 처음 본 사이도 어느새 우리 편이에요.">
-  <title>오쭈다 아지트 | 우리 모임의 파티룸</title>
+  <meta name="description" content="친구와 모임을 만들고 온라인 게임을 즐기며 맛집·축제·데이트 장소를 찾아보세요. 공원·파장·별보기·수명시계·포커스까지 오쭈다의 여섯 앱을 만나보세요.">
+  <title>오쭈다 아지트 | 온라인 오락실·모임·나들이</title>
   <link rel="stylesheet" href="/shared/auth/signup-identity.css?v=20261106-source-folders1">
   <script src="/shared/auth/portal-availability.js?v=20261106-source-folders1" defer></script>
   <script src="/shared/auth/signup-identity.js?v=20261205-adult-year1" defer></script>
@@ -85,7 +96,7 @@
   <link rel="stylesheet" href="/app/portal/portal.css?v=20261218-signup-entry2">
   <link rel="stylesheet" href="/app/world/world-portal.css?v=20261106-source-folders1">
   <script src="config.js?v=20261211-member-settings1"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
+  <script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
   <script src="/shared/analytics/growth-attribution.js?v=20261214-scope1" defer></script>
   <script src="/shared/analytics/site-usage.js?v=20261210-cleanup1" defer></script>
   <link rel="stylesheet" href="/shared/auth/signup-referral.css?v=20261106-source-folders1">
@@ -108,18 +119,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오쭈다 아지트">
 <meta property="og:url" content="https://ojjuda.kr/world.html">
-<meta property="og:title" content="오쭈다 아지트 | 우리 모임의 파티룸">
-<meta property="og:description" content="우리 모임의 파티룸, 오쭈다 아지트. 동아리 단체 사진에 같이 웃고, 다음 모임 장소는 투표로 정해요. 오락실에서 한 판 더 놀다 보면 처음 본 사이도 어느새 우리 편이에요.">
+<meta property="og:title" content="오쭈다 아지트 | 온라인 오락실·모임·나들이">
+<meta property="og:description" content="친구와 모임을 만들고 온라인 게임을 즐기며 맛집·축제·데이트 장소를 찾아보세요. 공원·파장·별보기·수명시계·포커스까지 오쭈다의 여섯 앱을 만나보세요.">
 <meta property="og:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="오쭈다 로고">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="오쭈다 아지트 | 우리 모임의 파티룸">
-<meta name="twitter:description" content="우리 모임의 파티룸, 오쭈다 아지트. 동아리 단체 사진에 같이 웃고, 다음 모임 장소는 투표로 정해요. 오락실에서 한 판 더 놀다 보면 처음 본 사이도 어느새 우리 편이에요.">
+<meta name="twitter:title" content="오쭈다 아지트 | 온라인 오락실·모임·나들이">
+<meta name="twitter:description" content="친구와 모임을 만들고 온라인 게임을 즐기며 맛집·축제·데이트 장소를 찾아보세요. 공원·파장·별보기·수명시계·포커스까지 오쭈다의 여섯 앱을 만나보세요.">
 <meta name="twitter:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
 <meta name="twitter:image:alt" content="오쭈다 로고">
+<script defer src="/shared/brand/dongji.js?v=20261222"></script>
+<link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
 </head>
 <body class="world-portal">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -133,11 +146,11 @@
   </header>
   <main id="main" class="front" aria-labelledby="front-title">
     <section id="places" class="front-heading account-landing">
-      <div class="account-landing-copy"><span class="account-entry-kicker">OJJUDA</span><h1 id="front-title">오쭈다 아지트</h1><p id="front-copy">우리 모임의 파티룸. 모이면 신나고, 놀수록 가까워지는 우리.</p>
+      <div class="account-landing-copy"><span class="account-entry-kicker oj-wordmark">ojjuda</span><h1 id="front-title">오쭈다 아지트</h1><p id="front-copy">우리 모임의 파티룸. 모이면 신나고, 놀수록 가까워지는 우리.</p>
         <div class="account-landing-actions"><button class="pill-button" type="button" data-open-auth="signup">회원가입 <span aria-hidden="true">↗</span></button><button class="account-landing-login" type="button" data-open-auth="login">로그인</button></div>
         <a class="account-landing-browse" id="entry-browse" href="/world.html?tab=hub">먼저 둘러보기 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="account-landing-scene" aria-hidden="true"><span class="account-landing-paper"><span>OJJUDA</span><strong id="front-space">아지트</strong><i id="front-art-caption">오늘도 여기서 만나!</i></span></div>
+      <div class="account-landing-scene" aria-hidden="true"><span class="account-landing-paper"><span class="oj-wordmark">ojjuda</span><strong id="front-space">아지트</strong><i id="front-art-caption">오늘도 여기서 만나!</i></span></div>
     </section>
     <section class="entry-status" id="entry-status" role="status" hidden><p id="entry-message">연결을 확인하고 있어요.</p><div class="entry-recovery-actions"><button type="button" id="entry-retry">다시 시도</button><a href="/world.html?place=park&amp;guest=1">손님으로 둘러보기</a></div></section>
   </main>

@@ -8,3 +8,12 @@
 .notice-tk:focus-visible .nb-flow{animation-play-state:paused}
 @keyframes noticeFlow{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.notice-tk .nb-flow{animation:none;width:auto}.notice-tk .nb-copy{display:none}.notice-tk .nb-text{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:0}}
+
+/* Stable, readable summary; the existing notice dialog shows the full text. */
+.notice-bar.notice-tk .nb-flow{animation:none;transform:none;width:100%;min-width:0;will-change:auto}
+.notice-tk .nb-copy,.notice-tk .nb-divider,.notice-tk .nb-season{display:none}
+.notice-tk .nb-text{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:0}
+.notice-tk::after{content:"자세히";flex:none;font-size:12px;font-weight:700}
+
+/* Never cover the next screen title when scrolling. */
+.notice-bar.notice-tk{position:relative;top:auto;z-index:auto}

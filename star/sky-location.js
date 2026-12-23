@@ -37,7 +37,7 @@ function fallbackPlace(){return approxPlace?{...approxPlace}:observerPlace();}
 
 // Navigation reuses the map module. Only the visible route owns a request.
 // getCurrentPosition cannot be cancelled, so retire callbacks with their route.
-export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false,enabled=()=>true}){
+export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=()=>{},article=false,enabled=()=>true,settled=()=>{}}){
  let permission,deadline,revision=0,pending=false,live=false,away=false;
  const active=()=>!signal.aborted&&!away&&!document.hidden;
  const fallback=()=>enabled()?fallbackPlace():observerPlace();
@@ -51,7 +51,7 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
   if(article||!enabled())return;
   if(approxPlace){if(active()&&!pending&&!live&&enabled())change({...approxPlace});return;}
   lookupApprox().then(place=>{
-   if(place&&active()&&!pending&&!live&&enabled())change({...place});
+   if(active()&&!pending&&!live&&enabled()){if(place)change({...place});else settled();}
   });
  }
  function permissionChanged(){
@@ -139,8 +139,10 @@ export function bindSkyLocation({signal,change,busy=()=>{},error=()=>{},status=(
  window.addEventListener('pageshow',show,{signal});
  signal.addEventListener('abort',()=>{observe(null);reset();},{once:true});
  request.reset=()=>{const wasLive=live;reset();if(!wasLive)change(observerPlace());};
- if(enabled())resume();
- else change(observerPlace());
+ if(enabled()){
+  if(approxPlace)change({...approxPlace});
+  resume();
+ }else change(observerPlace());
  return request;
 }
 export function coordinates(vec){

@@ -5,7 +5,7 @@ const source=fs.readFileSync(path.join(__dirname,'../app/world/world-weather.js'
 const settle=()=>new Promise(setImmediate);
 const KEY='ojjuda:theme-weather:v3:agit',API_KEY='sb_publishable_test_weather_key',MINUTE=60000;
 const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,String(value)),removeItem:key=>map.delete(key)});
-function fixture({saved,legacy=false,permission='granted',enabled=true,user={id:'member'},fetcher,readCell,getSession,getClient}={}){
+function fixture({saved,legacy=false,permission='granted',decision='granted',enabled=true,user={id:'member'},fetcher,readCell,getSession,getClient}={}){
   let now=Date.parse('2026-11-19T03:15:00Z'),next=0,sessionReads=0,clientReads=0,fixes=0;
   const timers=new Map(),sessions=new Map(),local=new Map(),requests=[],reads=[],authListeners=new Set(),choiceListeners=new Map();
   if(saved)sessions.set(legacy?'ojjuda:theme-weather:v1':KEY,JSON.stringify(saved(now)));
@@ -21,6 +21,7 @@ function fixture({saved,legacy=false,permission='granted',enabled=true,user={id:
     async readWeatherPosition(options){
       reads.push(options);
       if(!choice.enabled)throw Object.assign(Error('Off'),{code:'disabled'});
+      if(status.state==='prompt'&&options.allowPrompt&&decision!=='dismiss')grant(decision);
       if(status.state!=='granted')throw Object.assign(Error('Not granted'),{code:'denied'});
       fixes++;
       return readCell?readCell(options,now):{...(options.cell||cell),capturedAt:now};
@@ -190,4 +191,87 @@ test('missing configuration and stale grid results never request weather',async(
   assert.equal(missing.fixes(),0);assert.equal(missing.requests.length,0);
   const stale=fixture({readCell:(_options,now)=>({nx:60,ny:127,capturedAt:now-120001})});await stale.flush();
   assert.equal(stale.requests.length,0);assert.equal(stale.parent.applied.at(-1),null);
+});
+
+test('manual weather retry is immediate only for a consented member',async()=>{
+ const allowed=fixture();await allowed.flush();
+ await allowed.parent.context.OjjudaWeather.retry();await allowed.flush();
+ assert.equal(allowed.requests.length,2);
+ assert.equal(allowed.parent.context.OjjudaWeather.getStatus().pending,false);
+ const denied=fixture({permission:'denied'});await denied.flush();
+ await denied.parent.context.OjjudaWeather.retry();await denied.flush();
+ assert.equal(denied.requests.length,0);
+ assert.match(denied.parent.context.OjjudaWeather.getStatus().reason,/권한/);
+ const guest=fixture({user:null});await guest.flush();
+ await guest.parent.context.OjjudaWeather.retry();await guest.flush();
+ assert.equal(guest.requests.length,0);
+ assert.match(guest.parent.context.OjjudaWeather.getStatus().reason,/로그인/);
+});
+
+test('app OFF and browser denial have distinct guidance and never read location',async()=>{
+  for(const [options,blocked,action,reason] of [
+    [{enabled:false,permission:'prompt'},'disabled','settings','아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.'],
+    [{permission:'denied'},'denied',null,'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.']
+  ]){
+    const f=fixture(options);await f.flush();
+    const weather=f.parent.context.OjjudaWeather;
+    assert.deepEqual({...weather.getStatus()},{pending:false,blocked,action,reason});
+    await weather.retry();assert.equal(f.reads.length,0);assert.equal(f.requests.length,0);
+  }
+});
+
+test('only manual retry asks for permission, then fetches once on acceptance',async()=>{
+  for(const decision of ['granted','denied']){
+    const f=fixture({permission:'prompt',decision});await f.flush();
+    const weather=f.parent.context.OjjudaWeather;
+    f.location();f.hidden(true);f.hidden(false);f.parent.context.dispatchEvent(new Event('online'));
+    await f.advance(30*MINUTE);
+    assert.deepEqual({...weather.getStatus()},{pending:false,blocked:'prompt',action:'prompt',reason:'날씨를 보려면 기기 위치 권한을 허용해 주세요.'});
+    assert.equal(f.reads.length,0);assert.equal(f.requests.length,0);
+    await weather.retry();await f.flush();
+    assert.equal(f.reads.length,1);assert.equal(f.reads[0].allowPrompt,true);
+    if(decision==='granted'){
+      assert.equal(weather.getStatus().action,'retry');assert.equal(weather.getStatus().blocked,null);
+      assert.equal(f.requests.length,1);assert.equal(weather.getState().kind,'snow');
+    }else{
+      assert.equal(f.requests.length,0);assert.equal(weather.getStatus().action,null);
+      assert.equal(weather.getStatus().reason,'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.');
+    }
+  }
+});
+
+test('missing Permissions API permits one manual result without enabling automatic reads',async()=>{
+  const f=fixture();delete f.parent.context.navigator.permissions;await f.flush();
+  const weather=f.parent.context.OjjudaWeather;
+  assert.equal(weather.getStatus().action,'prompt');assert.equal(f.reads.length,0);
+  await weather.retry();assert.equal(weather.getState().kind,'snow');
+  await f.advance(15*MINUTE);assert.equal(f.reads.length,1);
+});
+
+test('unsupported location shows the device-specific error',async()=>{
+  const f=fixture({readCell(){throw Object.assign(Error(),{code:'unsupported'});}});
+  await f.flush();
+  assert.equal(f.parent.context.OjjudaWeather.getStatus().reason,'이 기기·브라우저에서는 위치를 사용할 수 없어요.');
+});
+
+test('dismissing the permission prompt leaves the allow button available for another attempt',async()=>{
+  const f=fixture({permission:'prompt',decision:'dismiss'});await f.flush();
+  const weather=f.parent.context.OjjudaWeather;
+  for(let attempt=1;attempt<=2;attempt++){
+    await weather.retry();await f.flush();
+    assert.equal(f.status.state,'prompt');
+    assert.equal(f.reads.length,attempt);assert.equal(f.reads.at(-1).allowPrompt,true);
+    assert.equal(f.requests.length,0);
+    assert.deepEqual({...weather.getStatus()},{
+      pending:false,blocked:'prompt',action:'prompt',reason:'날씨를 보려면 기기 위치 권한을 허용해 주세요.'
+    });
+  }
+});
+
+test('OS denial still blocks weather when site permission is granted',async()=>{
+  const f=fixture({readCell(){throw Object.assign(Error(),{code:'denied'});}});await f.flush();
+  const weather=f.parent.context.OjjudaWeather;
+  assert.equal(weather.getStatus().blocked,'denied');assert.equal(weather.getStatus().action,null);
+  assert.match(weather.getStatus().reason,/위치 권한이 차단돼/);
+  await weather.retry();assert.equal(f.reads.length,1);assert.equal(f.requests.length,0);
 });

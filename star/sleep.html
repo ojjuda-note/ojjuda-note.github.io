@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="modulepreload" href="/sleep/app.mjs?v=19">
+<link rel="preload" as="fetch" crossorigin href="/sleep/catalog.json?v=19"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><title>수면제 · 오쭈다 별보기</title>
 <meta name="description" content="자연의 소리와 풍경이 함께하는 90분 수면 코스입니다.">
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
@@ -9,11 +11,14 @@
 <link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" data-skin="map" media="not all" href="./style.css?v=20261222-sleep3">
 <link rel="stylesheet" data-skin="stories" href="./reading.css" media="not all"><link rel="stylesheet" data-sky media="not all" href="./orbit.css?v=20261218-tester-banner1">
 <link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
-<link rel="stylesheet" data-sky media="not all" href="./location-access.css?v=20261220-ux2">
+<link rel="stylesheet" data-sky media="not all" href="./location-access.css?v=20261223-evening4">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 <link rel="stylesheet" data-sky media="not all" href="./night.css?v=20261221-forecast1">
-<link rel="stylesheet" data-skin="sleep" href="../sleep/sleep.css?v=14">
+<link rel="stylesheet" data-skin="sleep" href="../sleep/sleep.css?v=19">
 <link rel="stylesheet" href="./modes.css?v=20261222-sleep3">
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261222-suite1">
+<script defer src="/shared/brand/app-directory.js?v=20261223-evening4"></script>
+<script defer src="/shared/brand/dongji.js?v=20261222"></script>
 </head>
 <body>
 <div id="sleep-screen" class="sleep-ui">
@@ -37,10 +42,11 @@
 <p role="status" hidden></p>
 <nav aria-label="카테고리"></nav>
 <section id="tonight"><h2>오늘 밤 추천</h2><div id="list"></div></section>
+<ojjuda-directory current="star"></ojjuda-directory>
 </main>
 <div id="night" hidden><div id="warm"></div><span hidden></span></div>
 </div>
-<script type="module" src="./navigation.js?v=20261222-sleep3"></script>
+<script type="module" src="./navigation.js?v=20261223-evening4"></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body>
 </html>

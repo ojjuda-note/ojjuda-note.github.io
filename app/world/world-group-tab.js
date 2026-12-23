@@ -3,12 +3,13 @@
   'use strict';
   const styles = [
     '/shared/viewport/mobile-viewport.css?v=20261106-source-folders1',
-    '/groups/style.css?v=20261208-groupcover2',
+    '/groups/style.css?v=20261223-invite1',
     '/groups/composer.css?v=20261129-group-photos1',
     '/features/groups/appearance.css?v=20261208-groupcover2',
     '/shared/share/page-share.css?v=20261123-park-share1',
     '/groups/navigation.css?v=20261208-groupcover2',
-    '/features/home/party-spaces.css?v=20261221-search1'
+    '/features/home/party-spaces.css?v=20261223-warm2',
+    '/shared/brand/mobile.css?v=20261223-warm2'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;
@@ -45,7 +46,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261221-clear1')
+        import('/groups/app.js?v=20261223-invite1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -74,7 +75,24 @@
       host.dataset.worldSwipeSurface = '';
       const root = host.attachShadow({mode:'open'});
       root.innerHTML = styles.map(href=>'<link rel="stylesheet" href="'+href+'">').join('') +
+        `<style>
+          :host([data-group-room]) :is(agit-sky,.directory-activities){display:none}
+          .directory-activities{display:flex;justify-content:space-between;align-items:center;margin:0 auto 14px;width:calc(100% - 32px);max-width:880px;min-height:48px;padding:10px 16px;background:#eee1d0;color:#654625;border:1px solid #cbb69b;border-radius:16px;font:inherit;font-weight:700;cursor:pointer}
+          :host(#world-group-tab) #app #directory>.group-card:only-child{grid-column:1/-1}
+          :host(#world-group-tab) #app .group-directory-hero button.primary,
+          :host(#world-group-tab) #app #directory .group-card{--accent:#d4b382;--on-accent:#292016}
+          :host(#world-group-tab) #app .directory-sort button[aria-pressed=true],
+          :host(#world-group-tab) #app .mine-toggle[aria-pressed=true]{--accent:#ead7bd;--on-accent:#654625}
+          :host(#world-group-tab) #app .directory-sort{background:transparent;border:none}
+          :host(#world-group-tab) #app .directory-sort button:not([aria-pressed=true]){background:transparent;border-color:transparent}
+          :host(#world-group-tab) #app .group-directory-hero button.page-share{background:none;border:none}
+          @media(min-width:660px){
+            :host(#world-group-tab) #app #directory>.group-card:only-child .group-card-cover{min-height:142px}
+            :host(#world-group-tab) #app #directory>.group-card:only-child .group-artwork{object-position:center 46%}
+          }
+        </style><agit-sky directory></agit-sky>${account?'<button class="directory-activities" type="button">미션·도장 <span aria-hidden="true">›</span></button>':''}` +
         '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
+      root.querySelector('.directory-activities')?.addEventListener('click',()=>{if(active()&&owner===account)window.OjjudaAgitParty?.activities(account);});
       document.getElementById('app').after(host);
       loading = load(host, account);
     }
@@ -116,6 +134,16 @@
       const element=host;
       await loading;
       if(element===host&&active()&&owner===actor)await board?.draftInvite(actor,number,valid,preferred,outing);
+    },
+    async openCreate() {
+      const element=host;
+      await loading;
+      if(element===host&&active())await board?.openCreate?.();
+    },
+    async openDirectory(query) {
+      const element=host;
+      await loading;
+      if(element===host&&active())await board?.openDirectory?.(query);
     },
     async openRoom(id) {
       const element = host;

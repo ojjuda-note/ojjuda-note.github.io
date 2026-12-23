@@ -4,7 +4,12 @@
     "park": "/world.html?tab=park",
     "groups": "/groups/index.html",
     "star": "/star/index.html",
-    "lifetime": "/lifetime/index.html"
+    "lifetime": "/lifetime/index.html",
+    "agit2": "/agit2/index.html",
+    "focus": "/focus/index.html",
+    "date": "/date/index.html",
+    "sleep": "/sleep/index.html",
+    "tester": "/tester/index.html"
   },
   "routes": [
     {

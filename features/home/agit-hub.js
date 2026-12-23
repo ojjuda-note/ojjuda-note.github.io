@@ -96,7 +96,7 @@
   function replayMarkup(games, date, options) {
     if (options.guest || options.communityOnly) return '';
     const picks = personalPicks(games,date,options.owner);
-    if (!picks.length) return '';
+    if (!picks.length) return '<p class="agit-replay" role="status">최근 게임을 시작하면 여기에 표시돼요.</p>';
     return '<section class="agit-replay" id="agit-recent" aria-label="최근 게임과 비슷한 게임">' + picks.map(({id,name},i) =>
       `<button type="button" data-act="agit-replay" data-v="${id}"><img src="/assets/design/games/${id}.svg" alt="" width="32" height="32"><span>${i ? '비슷한 게임' : '다시 한 판'}<strong>${escapeHtml(name)}</strong></span></button>`
     ).join('') + '</section>';
@@ -259,7 +259,7 @@
       <div class="agit-entry-note"><strong>오늘의 미션</strong> · 공원 카드, 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
       <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
       <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
-      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">공원</a><a class="agit-entry-secondary" href="/pajang/">파장</a></nav><nav class="agit-entry-account" aria-label="아지트 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a></nav></div>
+      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">공원</a><a class="agit-entry-secondary" href="/pajang/">파장</a></nav><nav class="agit-entry-account" aria-label="아지트 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
       <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
   }
@@ -277,7 +277,7 @@
         <div class="agit-checkin" id="agit-stamp">
           <details class="agit-fold" id="agit-calendar">
             <summary class="agit-row">${lineIcon('calendar')}방문 도장</summary>
-            <div class="agit-stamp-info">${streak?streak+'일 연속 방문 중! · ':''}이번 주 ${stampedCount}/7</div>
+            <div class="agit-stamp-info">${streak?streak+'일 연속 방문 (지난주 포함) · ':''}이번 주 ${stampedCount}/7</div>
             <div class="agit-stamp-days">${weekDays.map(d => {
               const name=['일','월','화','수','목','금','토'][new Date(d+'T00:00:00Z').getUTCDay()],on=state.stamps.includes(d),upcoming=d>date;
               return `<div class="agit-stamp-day${on?' is-stamped':''}${d===date?' is-today':''}${upcoming?' is-upcoming':''}" aria-label="${d} ${on?'방문 완료':upcoming?'방문 예정':'미방문'}"><span>${name}</span><strong aria-hidden="true">${on?'✓':'·'}</strong><small>${Number(d.slice(-2))}</small></div>`;
@@ -306,7 +306,7 @@
       </div>`;
     if (root.OjjudaPartyHome && root.OjjudaPartyRooms && root.OjjudaArcadeRooms && !options.communityOnly) {
       const tasks = missions(date);
-      return root.OjjudaPartyHome.markup({options, games, actions, total:tasks.length,
+      return root.OjjudaPartyHome.markup({options, games, actions, stamped, total:tasks.length,
         done:tasks.filter(id => isComplete(settings,id,date)).length});
     }
     // Still usable if an optional party script could not load.
@@ -316,7 +316,7 @@
           <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일</span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
           <p${options.greeting ? '' : ' hidden'}><span class="agit-hero-highlight agit-hero-highlight--copy" data-agit-home-copy>${escapeHtml(options.greeting || theme.copy)}</span></p>
-          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups" aria-label="내 그룹 바로가기">내 그룹</button>
+          <button type="button" class="btn agit-my-groups" data-act="agit-my-groups" aria-label="내 그룹 바로가기">내 그룹</button><button type="button" class="btn" data-act="party-group-find">그룹 찾기</button>
         </div>
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}

@@ -3,6 +3,7 @@
  */
 (() => {
   'use strict';
+  if (window.OjjudaCharge) return;
   const packages = Object.freeze([
     { id: 'p1000', won: 1000, coins: 10 },
     { id: 'p3000', won: 3000, coins: 30 },
@@ -38,6 +39,54 @@
     for (const pack of dialog.querySelectorAll('[data-ju-pack]')) pack.disabled = busy;
   }
 
+  async function refreshMovements(run,userId,list) {
+    try {
+      const {data,error} = await options.client.from('zu_balance_history').select('delta,balance_after,created_at')
+        .eq('user_id',userId).order('id',{ascending:false}).limit(30);
+      if (run !== balanceRun || !dialog.open || options.getUserId?.() !== userId) return;
+      if (error || !Array.isArray(data)) throw Error('history_unavailable');
+      list.replaceChildren();
+      if (!data.length) {list.textContent='아직 기록된 잔액 변경이 없어요.';return;}
+      for (const item of data) {
+        if (!Number.isSafeInteger(item.delta)||!Number.isSafeInteger(item.balance_after)||item.delta===0) continue;
+        const row=document.createElement('li'),time=new Date(item.created_at);
+        row.textContent=(Number.isFinite(time.getTime())?time.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · ':'')
+          +(item.delta>0?'+' : '')+number(item.delta)+' ZU · 이후 잔액 '+number(item.balance_after)+' ZU';
+        list.append(row);
+      }
+    } catch {
+      if (run===balanceRun&&dialog.open&&options.getUserId?.()===userId) list.textContent='내역을 확인하지 못했어요. 새로고침해 주세요.';
+    }
+  }
+
+  async function refreshHistory(run,userId) {
+    const list = dialog.querySelector('[data-ju-history]');
+    const movements = dialog.querySelector('[data-zu-movements]');
+    movements.textContent = userId?'잔액 변경 확인 중…':'로그인 후 확인할 수 있어요.';
+    if (userId) void refreshMovements(run,userId,movements);
+    list.replaceChildren();
+    list.textContent = userId ? '충전 내역 확인 중…' : '로그인 후 확인할 수 있어요.';
+    if (!userId) return;
+    try {
+      const {data,error} = await options.client.from('coin_charges').select('coins,free,created_at')
+        .eq('user_id',userId).order('created_at',{ascending:false}).limit(30);
+      if (run !== balanceRun || !dialog.open || options.getUserId?.() !== userId) return;
+      if (error || !Array.isArray(data)) throw Error('history_unavailable');
+      list.replaceChildren();
+      if (!data.length) {list.textContent='확인된 충전 내역이 없어요.';return;}
+      for (const item of data) {
+        if (!Number.isSafeInteger(item.coins) || item.coins <= 0) continue;
+        const row = document.createElement('li');
+        const time = new Date(item.created_at);
+        row.textContent = (Number.isFinite(time.getTime()) ? time.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · ' : '')
+          + (item.free ? '무료 충전' : '충전') + ' · +' + number(item.coins)+' ZU';
+        list.append(row);
+      }
+    } catch {
+      if (run === balanceRun && dialog.open && options.getUserId?.() === userId) list.textContent='내역을 확인하지 못했어요. 아래 새로고침으로 다시 확인해 주세요.';
+    }
+  }
+
   async function refreshBalance() {
     if (!dialog?.open) return;
     const userId = options.getUserId?.();
@@ -47,6 +96,7 @@
     const login = dialog.querySelector('[data-ju-login]');
     const remaining = dialog.querySelector('[data-ju-remaining]');
     state = null;
+    void refreshHistory(run,userId);
     login.hidden = !!userId;
     const destination = ['note','pajang'].includes(options.source) ? options.source : 'world';
     const fromSettings = destination === 'world' && new URLSearchParams(location.search).get('tab') === 'my';
@@ -131,7 +181,8 @@
       <div class="ju-charge-content">
         <div class="ju-charge-wallet"><span><span class="ju-coin-icon" aria-hidden="true"></span>보유 ZU</span><strong data-ju-balance role="status">확인 중</strong></div>
         <div class="ju-charge-benefit"><strong data-ju-beta-title>베타 기간 · 하루 5회 무료</strong><span data-ju-remaining role="status">남은 횟수 확인 중</span></div>
-        <p id="ju-charge-description">원하는 충전 금액을 골라 주세요.<br>ZU는 아지트·공원·파장에서 함께 사용할 수 있어요.</p>
+        <section data-ju-wallet-summary hidden><p id="ju-wallet-description">현재 잔액과 오늘의 무료 충전 횟수를 확인할 수 있어요.</p><h3>최근 충전 내역</h3><ul data-ju-history aria-live="polite"></ul><p>최근 충전 30건</p><h3>잔액 변경 내역</h3><ul data-zu-movements aria-live="polite"></ul><p>기록 시작 이후의 실제 잔액 변동 최대 30건이에요. 이전 충전 외 내역은 복원할 수 없어요.</p><a class="ju-wallet-action" href="/world.html?tab=hub&amp;activities=1">미션·도장 보기 ›</a><button class="ju-wallet-action" type="button" data-ju-show-charge>ZU 충전 ›</button></section>
+        <section data-ju-charge-products><p id="ju-charge-description">원하는 충전 금액을 골라 주세요.<br>ZU는 아지트·공원·파장에서 함께 사용할 수 있어요.</p>
         <div class="ju-charge-grid" role="group" aria-label="충전 상품 6종">${packages.map(pack => `
           <button class="ju-charge-pack" type="button" data-ju-pack="${pack.id}" aria-pressed="${pack.id === selected.id}">
             <img class="ju-charge-art" src="/ju-coins/${pack.coins}.svg?v=20261006-zu1" alt="" width="120" height="84" aria-hidden="true" decoding="async"><strong>${number(pack.coins)}<small>ZU</small></strong>
@@ -141,14 +192,16 @@
         </div>
         <div class="ju-charge-total" aria-live="polite" aria-atomic="true"><span>선택한 상품 <b data-ju-selected>10 ZU</b></span><span class="ju-charge-receive">받을 ZU <strong data-ju-total>총 10 ZU</strong></span><span>결제 금액 <strong data-ju-price>1,000원</strong></span></div>
         <p class="ju-charge-notice" id="ju-charge-payment-status">아지트·공원·파장의 무료 횟수는 함께 계산돼요. 매일 밤 12시(한국 시간)에 다시 받을 수 있어요.</p>
-        <a class="ju-charge-login" data-ju-login href="/?auth=login&next=world" hidden>로그인하고 보유 ZU 확인하기 →</a>
+        </section><a class="ju-charge-login" data-ju-login href="/?auth=login&next=world" hidden>로그인하고 보유 ZU 확인하기 →</a>
         <p class="ju-charge-result" data-ju-result role="status" aria-live="polite"></p>
       </div>
-      <footer class="ju-charge-footer"><button class="ju-charge-checkout" type="button" disabled aria-describedby="ju-charge-payment-status">충전 정보 확인 중</button><button class="ju-charge-refresh" type="button">잔액·횟수 새로고침</button></footer>`;
+      <footer class="ju-charge-footer"><button class="ju-wallet-action" type="button" data-ju-show-wallet hidden>잔액 보기</button><button class="ju-charge-checkout" type="button" disabled aria-describedby="ju-charge-payment-status">충전 정보 확인 중</button><button class="ju-charge-refresh" type="button">잔액·횟수 새로고침</button></footer>`;
     document.body.append(dialog);
     dialog.querySelector('.ju-charge-close').addEventListener('click', close);
     dialog.querySelector('.ju-charge-checkout').addEventListener('click', charge);
-    dialog.querySelector('.ju-charge-refresh').addEventListener('click', () => { if (!busy) void refreshBalance(); });
+    dialog.querySelector('.ju-charge-refresh:not([data-ju-show-wallet])').addEventListener('click', () => { if (!busy) void refreshBalance(); });
+    dialog.querySelector('[data-ju-show-charge]').addEventListener('click',()=>view('charge'));
+    dialog.querySelector('[data-ju-show-wallet]').addEventListener('click',()=>{if(!busy)view('wallet');});
     dialog.addEventListener('click', event => {
       const button = event.target.closest('[data-ju-pack]');
       const pack = packages.find(item => item.id === button?.dataset.juPack);
@@ -161,19 +214,31 @@
     dialog.addEventListener('close', () => {
       ++balanceRun;
       dialog.querySelector('[data-ju-balance]').textContent = '확인 중';
+      dialog.querySelector('[data-ju-history]').replaceChildren();
+      dialog.querySelector('[data-zu-movements]').replaceChildren();
       document.documentElement.classList.remove('ju-charge-open');
       const target = opener?.isConnected ? opener : document.querySelector('[data-ju-charge-open]');
       target?.focus({ preventScroll: true });
     });
   }
 
-  function open() {
+  function view(mode){
+    const wallet=mode==='wallet';
+    dialog.querySelector('#ju-charge-title').lastChild.textContent=wallet?'ZU 잔액':'ZU 충전';
+    dialog.setAttribute('aria-describedby',wallet?'ju-wallet-description':'ju-charge-description');
+    dialog.querySelector('[data-ju-wallet-summary]').hidden=!wallet;
+    dialog.querySelector('[data-ju-charge-products]').hidden=wallet;
+    dialog.querySelector('.ju-charge-checkout').hidden=wallet;
+    dialog.querySelector('[data-ju-show-wallet]').hidden=wallet;
+  }
+  function open(mode='charge') {
     if (!dialog) createDialog();
     if (dialog.open) return;
     opener = document.activeElement;
     state = null;
     dialog.querySelector('[data-ju-result]').textContent = '';
     select(packages[0]);
+    view(mode);
     dialog.showModal();
     document.documentElement.classList.add('ju-charge-open');
     void refreshBalance();
@@ -201,9 +266,10 @@
   }
 
   document.addEventListener('click', event => {
-    if (!event.target.closest?.('[data-ju-charge-open]')) return;
+    const trigger=event.target.closest?.('[data-ju-charge-open]');
+    if(!trigger)return;
     event.preventDefault();
-    open();
+    open(trigger.matches('.ojjuda-service-balance,.coinpill,.note-coinpill')?'wallet':'charge');
   });
   window.OjjudaCharge = Object.freeze({ install, open, close, isOpen: () => !!dialog?.open, canLeave: () => !busy });
 })();

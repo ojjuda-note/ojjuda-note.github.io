@@ -89,12 +89,12 @@ test('real visits and all five missions persist independently of game preview',a
     const update=context.updateAgitProgress;
     context.updateAgitProgress=changed=>{const save=update(changed);if(save)pending.push(save);return save;};
     context.refreshAgitHub();
-    assert.match(host.outerHTML,/3일 연속 방문 중!/);
+    assert.match(host.outerHTML,/3일 연속 방문 \(지난주 포함\)/);
     assert.match(host.outerHTML,/이번 주 3\/7/);
     context.sr['agit-stamp']();
     assert.deepEqual([...model.settings.agitHub.stamps],[...priorDays,today],`preview=${preview}: a real visit is recorded`);
     assert.match(host.outerHTML,/2026-11-13 방문 완료/);
-    assert.match(host.outerHTML,/4일 연속 방문 중!/);
+    assert.match(host.outerHTML,/4일 연속 방문 \(지난주 포함\)/);
     assert.match(host.outerHTML,/이번 주 4\/7/);
     assert.match(host.outerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
     assert.deepEqual(JSON.parse(storage.get('ojjuda-agit-progress-v1:member-a')).stamps,[...priorDays,today]);
@@ -161,7 +161,7 @@ test('real visits and all five missions persist independently of game preview',a
     context.restoreAgitProgress('member-a');
     await Promise.all(pending);
     assert.deepEqual([...model.settings.agitHub.stamps],[...priorDays,today],'a fresh model loaded from stale cloud data recovers today from the local backup');
-    assert.match(host.outerHTML,/4일 연속 방문 중!/);
+    assert.match(host.outerHTML,/4일 연속 방문 \(지난주 포함\)/);
     assert.match(host.outerHTML,/이번 주 4\/7/);
     assert.match(host.outerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
     assert.deepEqual(JSON.parse(savedCloud).agitHub.stamps,[...priorDays,today],'recovered attendance is saved back to the cloud');

@@ -141,7 +141,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   events[0].callback({new:{app:'agit',status:'pending'}});await tick();assert.equal(refreshes,1);
   events[1].callback({new:{app:'agit',status:'accepted'}});await tick();assert.equal(refreshes,2);
   assert.equal(group().querySelector('[data-act="visit"]'),null);
-  assert.deepEqual([...doc.querySelectorAll('.bottomnav [data-tab]')].map(item=>item.textContent.trim()),['아지트','그룹','오락실','나들이','설정']);
+  assert.deepEqual([...doc.querySelectorAll('.bottomnav [data-tab]')].map(item=>item.textContent.trim()),['아지트','오락실','나들이','설정']);
 
   const search=doc.querySelector('#fr-q');search.value='새 친구';search.dispatchEvent(new w.Event('input',{bubbles:true}));
   doc.querySelector('#fr-search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));

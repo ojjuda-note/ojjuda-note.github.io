@@ -391,3 +391,14 @@
 .directory-sort button{min-height:35px;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:650;background:#fffef9;color:var(--green)}
 .directory-sort button.active{background:var(--green);border-color:var(--green);color:#fff}
 @media(max-width:600px){.directory-toolbar .directory-sort{order:3;justify-content:flex-end}.directory-sort button{padding:7px 11px;font-size:12px}}
+
+.group-card .group-preview-title{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.group-card .group-preview-title:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.dialog.shared-invite{max-width:420px}
+.shared-invite .dialog-body{gap:12px;overflow-wrap:anywhere}
+.shared-invite .dialog-body>*{min-width:0}
+.shared-invite .dialog-body>p{margin:0;line-height:1.6;word-break:keep-all}
+.shared-invite .dialog-foot{flex-wrap:wrap}
+.shared-invite .dialog-foot button{min-height:44px}
+.shared-invite .dialog-foot .primary{flex:1}

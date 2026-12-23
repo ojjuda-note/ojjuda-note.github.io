@@ -9,7 +9,7 @@ const roomId = '10000000-0000-4000-8000-000000000001';
 const inviteId = '20000000-0000-4000-8000-000000000002';
 
 async function fixture(browser,options={}) {
-  const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const page = await browser.newPage({viewport:{width:options.width||390,height:844},hasTouch:true});
   await page.route('https://group.test/**',route=>route.fulfill({contentType:'text/html',
     body:'<body class="world-redesign"><section id="board"></section></body>'}));
   await page.goto('https://group.test/world.html?tab=group'+(options.hash||''));
@@ -32,6 +32,8 @@ async function fixture(browser,options={}) {
         if(state.delay){state.delay=false;await new Promise(resolve=>state.resume=resolve);}
         return {data:room.is_member?[readRoom()]:[]};
       }
+      if(action==='preview_link'&&options.failFirst&&state.actions.filter(a=>a===action).length===1)throw new TypeError('network');
+      if(action==='preview_link'&&options.hold)await new Promise(resolve=>state.resume=resolve);
       if(action==='preview_link')return {data:{room_id:roomId,group_name:room.name,member:room.is_member,...readRoom()}};
       if(action==='create_room'){state.created.push({name:p.name,password:p.password});return {data:{id:roomId}};}
       if(action==='set_password'){
@@ -49,7 +51,7 @@ async function fixture(browser,options={}) {
     const shadow=document.querySelector('#board').attachShadow({mode:'open'});
     shadow.innerHTML='<main id="app"></main><div id="toast"></div>';
   },{roomId,inviteId,options});
-  for(const file of ['groups/style.css','groups/navigation.css']){
+  for(const file of ['groups/style.css','groups/navigation.css','features/groups/appearance.css','features/home/party-spaces.css','shared/brand/mobile.css']){
     await page.evaluate(css=>{const style=document.createElement('style');style.textContent=css;document.querySelector('#board').shadowRoot.append(style);},fs.readFileSync(path.join(files,file),'utf8'));
   }
   await page.addScriptTag({path:path.join(files,'groups/app.js')});
@@ -72,7 +74,9 @@ test('password membership in the group tab, incoming invitations and owner contr
       assert.equal(await page.locator('#feed').count(),0);
       await password.fill('처음');await password.press('Enter');
       await page.getByText('회원 전용 기록').waitFor();
-      assert.equal(await page.evaluate(()=>Object.keys(localStorage).length+Object.keys(sessionStorage).length),0);
+      assert.deepEqual(await page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}})),{
+        local:{'ojjuda:agit:last-group:30000000-0000-4000-8000-000000000003':roomId},session:{}
+      },'only the room identifier is remembered, never the password');
       assert.ok(!decodeURIComponent(page.url()).includes('처음'));
       await page.locator('[data-action=home]').click();await page.locator('[data-room]').click();
       await page.getByText('회원 전용 기록').waitFor();
@@ -109,3 +113,38 @@ test('password membership in the group tab, incoming invitations and owner contr
   } finally{await browser.close();}
 });
 
+
+test('shared invitations recover without accepting twice or replaying a dismissed link',async()=>{
+  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
+  const hash='&invite='+inviteId+'&play_store=1#invite='+inviteId;
+  try{
+    for(const width of [320,390,768,1280]){
+      const page=await fixture(browser,{width,hash,failFirst:true});
+      const dialog=page.locator('dialog[open]');
+      await dialog.getByRole('alert').waitFor();
+      assert.ok(!(await dialog.innerText()).includes(inviteId));
+      const fits=()=>dialog.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.getBoundingClientRect().right<=innerWidth);
+      assert.ok(await fits());
+      await dialog.getByRole('button',{name:'다시 시도'}).evaluate(b=>{b.click();b.click()});
+      await dialog.locator('[data-accept-link]').waitFor();
+      assert.ok(await fits());
+      await dialog.locator('[data-later]').tap();
+      await page.waitForFunction(()=>!history.state?.ojjudaGroupDialog);
+      const url=new URL(page.url());
+      assert.equal(url.hash,'');
+      assert.equal(url.searchParams.has('invite'),false);
+      assert.equal(url.searchParams.get('play_store'),'1');
+      assert.deepEqual(await page.evaluate(()=>fixture.actions.filter(a=>a?.endsWith('_link'))),['preview_link','preview_link']);
+      await page.close();
+    }
+    const page=await fixture(browser,{hash,hold:true});
+    await page.locator('dialog[open] [role=status]').waitFor();
+    await page.waitForFunction(()=>!!fixture.resume);
+    await page.goBack();
+    await page.waitForFunction(()=>!document.querySelector('#board').shadowRoot.querySelector('dialog[open]')&&!history.state?.ojjudaGroupDialog);
+    await page.evaluate(()=>fixture.resume());
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    assert.ok(!page.url().includes(inviteId));
+  }finally{await browser.close()}
+});

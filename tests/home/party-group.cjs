@@ -38,9 +38,10 @@ async function fixture(t,rooms,{hash='',last,account=user,action='openParty',del
     getUser:async()=>({data:{user:profile}}),getSession:async()=>({data:{session:invalid?null:{user:profile}}}),
     onAuthStateChange(callback){window.signOut=()=>callback('SIGNED_OUT',null);}
    },
-   async rpc(name,{p_action,p_mine,p_payload}){
+   async rpc(name,{p_action,p_mine,p_payload,p_query}){
     requests.push([p_action||name,p_mine??p_payload?.room_id??null]);
     if(name==='group_home_sorted'){
+     window.lastDirectoryQuery=p_query;
      if(delay)await pending;
      return {data:{rooms:joined,invitations:[],directory:p_mine||joined.length?joined:[{id:first,name:'새 모임',member_count:5}]}};
     }
@@ -91,6 +92,16 @@ test('no memberships leads to discovery, with no automatic joining or creation',
  assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type!=='group_covers')),[['group_home_sorted',true],['group_home_sorted',false]]);
 });
 
+test('Opening a public meeting searches its name without joining',async t=>{
+ const page=await fixture(t,[],{action:null});
+ await page.waitForSelector('[data-request]');
+ await page.evaluate(()=>OjjudaGroupTab.openDirectory('새 모임'));
+ await page.waitForFunction(()=>window.lastDirectoryQuery==='새 모임');
+ assert.equal(await page.locator('.mine-toggle').getAttribute('aria-pressed'),'false');
+ assert.equal(new URL(page.url()).hash,'');
+ assert.equal(await page.evaluate(()=>requests.some(([name])=>name==='request'||name==='join')),false);
+});
+
 test('openMine and regular entry keep the list, no history leaks across accounts',async t=>{
  for(const action of ['openMine',null,'openParty']){
   const page=await fixture(t,action==='openParty'?[room(first),room(second)]:[room(first)],{last:first,account:second,action});
@@ -106,7 +117,8 @@ test('explicit room links, invitation previews and failed verification take prio
  assert.equal(new URL(link.url()).hash,'#room='+second);
  const invite=await fixture(t,[room(first)],{hash:'#invite='+second});
  await invite.waitForSelector('dialog[open] [data-accept-link]');
- assert.equal(new URL(invite.url()).hash,'#invite='+second);
+ assert.equal(new URL(invite.url()).hash,'');
+ assert.deepEqual(await invite.evaluate(()=>requests.filter(([action])=>['preview_link','accept_link'].includes(action)).map(([action])=>action)),['preview_link']);
  const invalid=await fixture(t,[room(first)],{invalid:true});
  await invalid.waitForSelector('a.back');
  assert.deepEqual(await invalid.evaluate(()=>requests),[]);

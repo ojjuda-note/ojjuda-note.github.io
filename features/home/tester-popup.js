@@ -36,6 +36,15 @@
   const ENTRY_EMAIL = 'entry.871701563';
   const ENTRY_PATH = 'entry.713067674';
 
+  async function confirmedGuest() {
+    try {
+      const client = window.ojjudaSupabase?.auth ? window.ojjudaSupabase : await window.OjjudaGetClient?.();
+      if (!client?.auth?.getSession) return false;
+      const {data,error} = await client.auth.getSession();
+      return !error && !!data && !data.session;
+    } catch { return false; }
+  }
+
   function mountPopup(stopWatching) {
     const host = document.createElement('div');
     host.id = HOST_ID;
@@ -324,7 +333,7 @@
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">공원 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">별보기 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">수명시계 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio" target="_blank" rel="noopener">포커스 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko" target="_blank" rel="noopener">포커스 참여</a>
             <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">아지트 참여</a>
           </div>
         </div>
@@ -449,14 +458,16 @@
     // Don't interrupt a visitor who has already started filling out a form.
     if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
 
-    let popup, timer, deadline = null;
+    let popup, timer, deadline = null, stopped = false;
     const observer = new MutationObserver(check);
     function stopWatching() {
-      observer.disconnect();
+      stopped = true; observer.disconnect();
       clearTimeout(timer);
     }
 
-    function check() {
+    let authPending = false;
+    async function check() {
+      if (stopped) return;
       clearTimeout(timer);
       const blocked = Array.from(document.querySelectorAll(OTHER_MODALS)).some(modal =>
         !modal.closest('[hidden]') && modal.getClientRects().length > 0 &&
@@ -485,6 +496,13 @@
       if (!popup) {
         // Another tab may have opted out while a welcome dialog was open.
         if (suppressed()) return stopWatching();
+        if (authPending) return;
+        authPending = true;
+        const guest = await confirmedGuest();
+        authPending = false;
+        if (stopped || !guest || suppressed()) return stopWatching();
+        if (Array.from(document.querySelectorAll(OTHER_MODALS)).some(modal => !modal.closest('[hidden]') && modal.getClientRects().length > 0 && getComputedStyle(modal).visibility === 'visible')) { timer = setTimeout(check, 100); return; }
+        if (popup) return;
         popup = mountPopup(stopWatching);
         if (isAgit) {
           try { sessionStorage.setItem(ENTRY_PROMPT_KEY, '1'); } catch {}

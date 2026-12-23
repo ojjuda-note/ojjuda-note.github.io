@@ -89,3 +89,7 @@
   .ju-charge-footer { padding: 14px 16px 18px; }
 }
 .col:has([data-house-inline][data-editor-scroll]) > .topbar { position: relative; }
+
+.ju-wallet-action{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:10px 0;padding:10px 14px;border:1px solid var(--ju-line);border-radius:14px;background:var(--ju-soft);color:var(--ju-text);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+
+.ju-charge-content [data-ju-wallet-summary] h3{font-size:15px;margin:16px 0 6px}.ju-charge-content :is([data-ju-history],[data-zu-movements]){margin:0;padding:8px 12px;list-style:none;border:1px solid var(--line,#dfd5c7);border-radius:12px;display:grid;gap:7px;font-size:13px;line-height:1.5}.ju-charge-content :is([data-ju-history],[data-zu-movements]) li+li{border-top:1px solid var(--line,#dfd5c7);padding-top:7px}

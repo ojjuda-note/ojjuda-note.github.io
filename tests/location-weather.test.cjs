@@ -78,7 +78,7 @@ test('an obsolete account read cannot clear the current account weather',async()
   assert.equal(f.seen.length,0,'auth mismatch belongs to this stale read; the central auth binder owns weather clearing');
 });
 
-test('weather never prompts, invents a default location, or accepts unusable accuracy',async()=>{
+test('automatic weather never prompts, invents a default location, or accepts unusable accuracy',async()=>{
   for(const options of [{permission:'prompt'},{permission:'denied'},{enabled:false},{user:null},{user:{id:'other'}},{user:{id:'member',is_anonymous:true}}]){
     const f=fixture(options);await assert.rejects(f.weather());assert.equal(f.state.geoCalls,0,JSON.stringify(options));
   }
@@ -119,4 +119,23 @@ test('weather times out without precision retry and rechecks identity and server
   const off=fixture({mode:'hold'}),oldChoice=off.weather(),blocked=assert.rejects(oldChoice);
   await settle();off.state.choice={enabled:false,version:1};off.success();await blocked;
   assert.equal(off.storage.size,0);assert.equal(off.seen.at(-1),null,'a server-side OFF discovered after GPS clears weather');
+});
+
+test('only allowPrompt requests a fresh browser fix for undecided or unknown permission',async()=>{
+  for(const missing of [false,true]){
+    const f=fixture({permission:'prompt',mode:'hold'});
+    if(missing)delete f.context.navigator.permissions;
+    await assert.rejects(f.weather());assert.equal(f.state.geoCalls,0);
+    const cell={nx:1,ny:1,capturedAt:Date.parse('2026-11-19T03:15:00Z')};
+    const result=f.weather({allowPrompt:true,cell});await settle();
+    assert.equal(f.state.geoCalls,1);
+    if(!missing)f.grant('granted');
+    f.success();assert.equal((await result).nx,60);
+  }
+  const denied=fixture({permission:'denied'});
+  await assert.rejects(denied.weather({allowPrompt:true}),{code:'denied'});
+  assert.equal(denied.state.geoCalls,0);
+  const refusal=fixture({permission:'prompt',mode:'deny'});
+  await assert.rejects(refusal.weather({allowPrompt:true}),{code:'denied'});
+  assert.equal(refusal.state.geoCalls,1);
 });

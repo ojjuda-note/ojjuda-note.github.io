@@ -1,0 +1,56 @@
+/* Keep the host theme and the user's font scaling. */
+ojjuda-directory {display:none}
+ojjuda-directory[data-ready] {
+  display:block;min-width:0;width:100%;box-sizing:border-box;text-align:left;
+  color:var(--settings-ink,var(--ink,inherit));font-family:var(--font-b,system-ui,sans-serif);
+  --od-line:var(--settings-line,var(--line,#ddd));
+  --od-bg:var(--settings-surface,var(--paper,transparent));
+}
+ojjuda-directory[data-ready] ~ .od-park-fallback,
+ojjuda-directory[data-ready] + .settingsAppLinks,
+ojjuda-directory[data-ready] + .od-fallback,
+ojjuda-directory[data-ready] + .od-fallback + .map-service-links {display:none!important}
+#mapTools ojjuda-directory {--od-line:#414959;--od-bg:#202735;color:#f8f9ff}
+ojjuda-directory[data-ready] > h3 {
+  color:inherit;font-family:inherit;font-weight:700;font-size:15px;line-height:1.45;
+  letter-spacing:-.035em;margin:18px 2px 9px;text-align:left;
+}
+ojjuda-directory[data-ready] > h3:first-child {margin-top:4px}
+ojjuda-directory[data-ready] :is(.od-grid,.od-info) {
+  display:grid;box-sizing:border-box;background:var(--od-bg);border:1px solid var(--od-line);
+  border-radius:18px;padding:0 15px;overflow:hidden;
+}
+ojjuda-directory[data-ready] .od-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 2px;padding:14px 4px}
+ojjuda-directory[data-ready] :is(.od-grid,.od-info) > :is(a,span) {
+  display:flex;align-items:center;color:inherit;box-sizing:border-box;min-height:50px;
+  font:inherit;font-weight:600;font-size:15px;line-height:1.35;letter-spacing:-.035em;
+  text-decoration:none;background:none;border:none;margin:0;padding:0;box-shadow:none;
+}
+ojjuda-directory[data-ready] .od-grid > :is(a,span) {
+  flex-direction:column;gap:6px;text-align:center;font-size:14px;min-width:0;padding:3px 0;
+}
+ojjuda-directory[data-ready] .od-grid img {display:block;object-fit:contain;width:44px;height:44px;border-radius:33%}
+ojjuda-directory[data-ready] .od-grid small {color:inherit;font-size:11px;margin:-4px 0 0}
+ojjuda-directory[data-ready] .od-grid [aria-current] img {outline:2px solid currentColor;outline-offset:2px}
+ojjuda-directory[data-ready] .od-info > a {justify-content:space-between;border-radius:0}
+ojjuda-directory[data-ready] .od-info > a+a {border-top:1px solid var(--od-line)}
+ojjuda-directory[data-ready] .od-info a:after {content:"";width:7px;height:7px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);margin-right:5px}
+ojjuda-directory[data-ready] a:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+ojjuda-directory[data-ready] a:active {opacity:.72}
+.ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-heading {font-size:15px;font-weight:700;letter-spacing:-.035em}
+.ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-row {min-height:50px;font-size:15px}
+.ojjuda-settings:has(ojjuda-directory) .ojjuda-settings-group {border-radius:18px}
+
+/* Use the installed seasonal artwork at the original responsive size. */
+.od-has-agit .ojjuda-service-home[data-act="tab"] {--od-mark:var(--od-agit)}
+.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]) {--od-mark:var(--od-park)}
+.od-has-pajang .ojjuda-service-home {--od-mark:var(--od-pajang)}
+:is(.od-has-agit .ojjuda-service-home[data-act="tab"],.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]),.od-has-pajang .ojjuda-service-home) > .ojjuda-service-logo {
+  background:var(--od-mark) center / contain no-repeat!important;
+  border-radius:32%;mask:none!important;filter:none!important;
+}
+:is(.od-has-agit .ojjuda-service-home[data-act="tab"],.od-has-park .ojjuda-service-home:is([data-park-action],[href="/park/"]),.od-has-pajang .ojjuda-service-home) > .ojjuda-service-logo > * {visibility:hidden}
+.od-has-pajang .ojjuda-service-home .pajang-official-logo::before,
+.od-has-pajang .ojjuda-service-home .pajang-official-logo::after {content:none!important}
+.od-has-star .sky-brand .brand-emblem img {content:var(--od-star);border-radius:32%}
+.od-has-lifetime #healthDashboard .topwrap .brand img {content:var(--od-lifetime);border-radius:32%}

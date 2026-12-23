@@ -28,10 +28,16 @@ function assessmentCategory(test:AssessmentDefinition):Exclude<AssessmentCategor
   return "personality";
 }
 
+const testArtwork:Record<string,string>={
+  ipip_big_five_50:"personality",ipip_type_40:"art",ipip_love:"together",ipip_forgiveness:"coffee",
+  ipip_positive_expressivity:"music",ipip_emotion_awareness:"book",ipip_emotion_decisions:"travel",
+  ipip_neo_trust_10:"walk",ipip_neo_self_efficacy_10:"sport",self_compassion_26:"home",
+  phq9:"calm",gad7:"emotion",kessler_k10:"night-call",smcl_48:"intimacy",pajang_sm_roles_42:"camera"
+};
 function AssessmentArtwork({test}:{test:AssessmentDefinition}){
   const kind=test.typeProfile?"types":test.adult?"adult":test.clinical?"care":test.id==="ipip_big_five_50"?"five":test.id==="ipip_love"||test.id==="ipip_forgiveness"?"connection":"emotion";
   return <div className={"assessment-art pj-assessment-art assessment-art-"+kind} aria-hidden="true">
-    <img src={visualMedia(assessmentImages[assessmentCategory(test)])} alt="" loading="lazy" decoding="async"/>
+    <img src={visualMedia(testArtwork[test.id]??assessmentImages[assessmentCategory(test)])} alt="" loading="lazy" decoding="async"/>
   </div>;
 }
 
@@ -181,7 +187,7 @@ function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,on
     {test.timeframe&&<p className="assessment-timeframe">{test.timeframe}</p>}
     <h3 ref={heading} tabIndex={-1} id="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}>{reading?.text??question.text}</h3>
     {reading?.help&&<p className="assessment-question-help" id="assessment-question-help"><span>쉽게 읽으면</span>{reading.help}</p>}
-    <fieldset className="assessment-options" disabled={busy||exit} aria-labelledby="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}><legend className="pajang-screen-reader">답변 선택</legend>
+    <fieldset key={question.id} className="assessment-options" disabled={busy||exit} aria-labelledby="assessment-question-title" aria-describedby={reading?.help?"assessment-question-help":undefined}><legend className="pajang-screen-reader">답변 선택</legend>
       {labels.map((label,index)=>{const value=scale.min+index;return <label key={question.id+":"+value} className={answers[question.id]===value?"selected":""}>
         <input type="radio" name={"assessment-"+question.id} value={value} checked={answers[question.id]===value} onChange={()=>{setAnswers(previous=>({...previous,[question.id]:value}));setError("");}}/><span>{label}</span>
       </label>;})}
@@ -234,6 +240,17 @@ function Result({test,result,person,onChanged,onRetake,onTypeChange,onBack}:{tes
     <p className="assessment-result-date">{assessmentDate(result.updatedAt)} 최근 변경{result.sharedUntil&&!test.clinical&&result.shared?" · "+assessmentDate(result.sharedUntil)+"까지 공개":""}</p>
     {matchingAvailable&&<p className="assessment-result-date" role="status">{matchingActive?"궁합 반영 중"+(result.matchingUntil?" · "+assessmentDate(result.matchingUntil)+"까지":""):"궁합에 반영하지 않음"}</p>}
     <SafetyNote test={test} result={result}/><AssessmentScores test={test} result={result}/>
+    {!selfSelected&&!test.clinical&&!test.adult&&result.scores.length>0&&<section className="assessment-interpretation" aria-label="내 응답 이해하기">
+      <h4>내 성향 살펴보기</h4>
+      {result.scores.map(score=>{
+        const dimension=test.dimensions.find(item=>item.id===score.id);
+        const middle=(score.min+score.max)/2;
+        const description=score.raw>middle?dimension?.highDescription:score.raw<middle?dimension?.lowDescription:undefined;
+        return dimension&&<p key={score.id}><strong>{score.label}: </strong>{description??"이번 응답은 점수 범위의 가운데에 가까워요. 상황에 따라 다른 모습을 보일 수 있어요."}</p>;
+      })}
+      <h4>이 결과로 맞는 사람</h4>
+      <p>이 성향을 편안하게 이야기하고 서로 다른 표현 방식도 존중할 수 있는 사람과 대화를 시작해 보세요. 실제 인연 추천은 동의한 경우에만 제공되며 관계의 성공을 보장하지 않아요.</p>
+    </section>}
     {test.clinical?<p className="assessment-private-note">진단 결과가 아니에요. 증상이 계속되거나 일상생활이 힘들다면 정신건강 전문가와 상담해 주세요. 이 검사 결과는 본인만 볼 수 있어요.</p>:!selfSelected&&<p className="assessment-result-note">점수는 답변 경향을 보여줘요. 사람의 좋고 나쁨이나 관계의 성공을 뜻하지 않아요.</p>}
     {!test.clinical&&!recommendationEligible&&<p className="assessment-recommendation-note">{matchingAvailable?"공개와 별도로 궁합 반영을 선택할 수 있어요.":"공개해도 사람 추천 점수에는 사용하지 않아요."}</p>}
     <div className="assessment-result-actions">

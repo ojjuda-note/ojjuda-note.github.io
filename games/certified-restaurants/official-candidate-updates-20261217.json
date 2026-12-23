@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-23",
   "receivedAtKST": "2026-12-17",
-  "sourceName": "2026-12-17~21 추가 업데이트 · 공식 자료 대조",
+  "sourceName": "2026-12-17~23 추가 업데이트 · 공식 자료 대조",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
@@ -48,9 +48,58 @@
     "https://newscms.gwangju.go.kr/gallery.es?act=view&bid=0009&cg_code=C03&list_no=4921&mid=a40200000000",
     "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007148",
     "https://korean.visitseoul.net/restaurants/%EC%B9%B4%ED%8E%98-%ED%95%98%EC%9D%B4%EC%9B%A8%EC%8A%A4%ED%8A%B8-%EC%9D%B5%EC%84%A0%EC%A0%90/KOP038783",
-    "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=227973"
+    "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=227973",
+    "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00208",
+    "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=6834&mode=view",
+    "https://m.yeosu.go.kr/health/info/model",
+    "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2fb37813-69e6-4ffc-ae74-a67465f265d1",
+    "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=15334&menuCd=DOM_000000112001000000&paging=ok&startPage=2",
+    "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000031&dataSid=16139&menuCd=DOM_000000112009004000&paging=ok&startPage=1",
+    "https://www.asan.go.kr/main/cms/?PageNo=10&category=&m_mode=view&no=131&pds_no=2022111811145370003&tb_nm=city_news_notice",
+    "https://www.asan.go.kr/main/cms/?PageNo=1213&m_mode=list&no=389&site_menu=02",
+    "https://data.seoul.go.kr/dataList/OA-18424/S/1/datasetView.do",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014274",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013070",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=33573",
+    "https://french.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=79607",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c8b18403-8a93-4b9e-b2f0-a8a09fc120fb",
+    "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7287&mnu_uid=4812",
+    "https://gyeongju.go.kr/tour/page.do?mnu_uid=4671",
+    "https://www.tabling.co.kr/place/677cd18b66de5f06988819cd",
+    "https://www.daangn.com/kr/local-profile/%EC%B9%B4%ED%8E%98-%EB%B8%94%EB%9E%99%EC%BF%A0%EB%B0%94%ED%94%84%EB%A6%AC%EB%8D%A4-a5yrgq8khq6b/",
+    "https://m.396coffeecompany.com/shopinfo/location.html",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=93786",
+    "https://place.hongsi.io/p/524946e6-3256-45f5-8170-f393e6fa4b73",
+    "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=4065912",
+    "https://db114.kr/place/food/view/F22_4201000_4201000-101-2024-00298",
+    "https://www.ktriptips.com/kor/food/3536522",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=11edbcf3-47c4-46fa-94d1-24841156d74c",
+    "https://songdostory.com/stores/%EC%8A%A4%ED%85%8C%EC%9D%B4%EB%B8%94%EB%94%94-%EC%97%90%EC%8A%A4%ED%94%84%EB%A0%88%EC%86%8C%EB%B0%94/",
+    "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA25072215044314699",
+    "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+    "https://db114.kr/place/food/view/F23_3650000_3650000-121-2024-00011",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f5fd2b8-f9dc-4cfa-899f-cf17aab7532c",
+    "https://www.daangn.com/kr/local-profile/looop-%EB%A3%A8%ED%94%84-%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC-%EC%B9%B4%ED%8E%98-7tgcuk3u5jac/",
+    "https://medical.visitseoul.net/organization/wellness/recommendedWellnessDetail/1176",
+    "https://korean.visitseoul.net/restaurants/mils/KOPacklur",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013782",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013886",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012587",
+    "https://m.visitjeju.net/en/themtour/view?contentsid=CNTS_200000000010913",
+    "https://easyjeju.net/m/pages.php?no=1008&p=tourist",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015729",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7f334580-fbbf-45e9-a9ea-c766db396444",
+    "https://tour.gwangju.go.kr/home/tour/mytour/open.cs?act=view&courseId=230&m=300&pageIndex=35&searchCondition=&searchKeyword=",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=189699",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=812e24de-7c42-45fa-a85b-38cb0846144e",
+    "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7487&listType=list&mnu_uid=2501&pageNo=5&sortKwd=&srchKwd=",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d54d604d-935f-4825-80f6-294603ee01ae",
+    "https://search.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=24&mnu_uid=4812",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e26f92c3-f5a9-4982-a071-c40ef9a61eca",
+    "https://www.xn--vb0bjir1mc2irzbu2fp4ud1aba9205a1zc.kr/16",
+    "https://www.damyangcf.or.kr/user/sub3060"
   ],
-  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
+  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
   "completeRegionalCollection": false,
   "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
   "currentOperatingStatusVerified": false,
@@ -1387,6 +1436,1005 @@
       "addressSourceUrl": "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=227973",
       "addressSourceCheckedAt": "2026-12-21",
       "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-yegreena",
+      "name": "예그리나 카페",
+      "region": "충북",
+      "district": "청주시 상당구",
+      "address": "충청북도 청주시 상당구 낭성면 산성로 668",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 정원·카페 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00208",
+          "sourceName": "한국수목원정원관리원 정원누리",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://garden.koagi.or.kr/cpage/garden/private/Detail.do?garden_id=PVG00208",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-moifin-sky",
+      "name": "모이핀 스카이",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전남광주통합특별시 여수시 돌산읍 평사리 1273-25",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=6834&mode=view",
+          "sourceName": "여수관광문화",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeosu.go.kr/tour/travel/culture_scenic_spot?idx=6834&mode=view",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-ncnp",
+      "name": "NCNP",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전남광주통합특별시 여수시 망양로 201 (만흥동)",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 업소 현황 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://m.yeosu.go.kr/health/info/model",
+          "sourceName": "여수시 보건소 음식점 현황",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://m.yeosu.go.kr/health/info/model",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-mama-dining",
+      "name": "마마다이닝",
+      "region": "대구",
+      "district": "중구",
+      "address": "대구광역시 중구 동성로2길 21-5",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2fb37813-69e6-4ffc-ae74-a67465f265d1",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.tabling.co.kr/place/677cd18b66de5f06988819cd",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-hyangok",
+      "name": "향옥찻집",
+      "region": "전북",
+      "district": "전주시 완산구",
+      "address": "전북특별자치도 전주시 완산구 향교길 104",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=15334&menuCd=DOM_000000112001000000&paging=ok&startPage=2",
+          "sourceName": "비짓전주",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=15334&menuCd=DOM_000000112001000000&paging=ok&startPage=2",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-pungnammun-hotteok",
+      "name": "풍남문씨앗호떡",
+      "region": "전북",
+      "district": "전주시 완산구",
+      "address": "전북특별자치도 전주시 완산구 풍남문2길 22",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000031&dataSid=16139&menuCd=DOM_000000112009004000&paging=ok&startPage=1",
+          "sourceName": "비짓전주",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000031&dataSid=16139&menuCd=DOM_000000112009004000&paging=ok&startPage=1",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-black-cuba-freedom",
+      "name": "블랙쿠바프리덤",
+      "region": "충남",
+      "district": "아산시",
+      "address": "충청남도 아산시 신정로 658 (방축동)",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 행사 참여점 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.asan.go.kr/main/cms/?PageNo=10&category=&m_mode=view&no=131&pds_no=2022111811145370003&tb_nm=city_news_notice",
+          "sourceName": "아산시청 아트밸리 참여 카페 안내",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.daangn.com/kr/local-profile/%EC%B9%B4%ED%8E%98-%EB%B8%94%EB%9E%99%EC%BF%A0%EB%B0%94%ED%94%84%EB%A6%AC%EB%8D%A4-a5yrgq8khq6b/",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-garden-bloom",
+      "name": "가든블룸",
+      "region": "충남",
+      "district": "아산시",
+      "address": "충청남도 아산시 둔포면 충무로 1222-10",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 가맹점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.asan.go.kr/main/cms/?PageNo=1213&m_mode=list&no=389&site_menu=02",
+          "sourceName": "아산시청 아산페이 가맹점 조회",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.asan.go.kr/main/cms/?PageNo=1213&m_mode=list&no=389&site_menu=02",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-kurarie",
+      "name": "쿠라리에",
+      "region": "서울",
+      "district": "강남구",
+      "address": "서울특별시 강남구 언주로 842 1층 (신사동)",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 인허가 자료 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://data.seoul.go.kr/dataList/OA-18424/S/1/datasetView.do",
+          "sourceName": "서울 열린데이터광장 제과점영업 인허가 정보",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://data.seoul.go.kr/dataList/OA-18424/S/1/datasetView.do",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-village-shop",
+      "name": "더빌리지샵",
+      "region": "부산",
+      "district": "부산진구",
+      "address": "부산광역시 부산진구 동성로25번길 15 2층 (전포동)",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 업소 현황 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.foodsafetykorea.go.kr/portal/petKorea.do",
+          "sourceName": "식품안전나라",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.foodsafetykorea.go.kr/portal/petKorea.do",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-woojeongwon",
+      "name": "우정원베이커리 제주삼나무점",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 구좌읍 송당동2길 7-39",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014274",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014274",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-haeilri",
+      "name": "해일리 카페",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 성산읍 한도로 269-37",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013070",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013070",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-foremost",
+      "name": "폴모스트",
+      "region": "경북",
+      "district": "안동시",
+      "address": "경상북도 안동시 남후면 암산1길 15",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=33573",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=33573",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-mammoth-bakery",
+      "name": "맘모스제과",
+      "region": "경북",
+      "district": "안동시",
+      "address": "경상북도 안동시 문화광장길 34 (남부동)",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://french.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=79607",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://french.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=79607",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-396-coffee",
+      "name": "396커피컴퍼니",
+      "region": "경북",
+      "district": "안동시",
+      "address": "경상북도 안동시 옥동길 32",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=c8b18403-8a93-4b9e-b2f0-a8a09fc120fb",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://m.396coffeecompany.com/shopinfo/location.html",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-araeheon",
+      "name": "카페 아래헌",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 보불로 181",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7287&mnu_uid=4812",
+          "sourceName": "경주문화관광",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7287&mnu_uid=4812",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261222-do-not-disturb-gyeongju",
+      "name": "두낫디스터브 베이커스 경주",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 첨성로 71-1",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://gyeongju.go.kr/tour/page.do?mnu_uid=4671",
+          "sourceName": "경주문화관광",
+          "verifiedAt": "2026-12-22",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://gyeongju.go.kr/tour/page.do?mnu_uid=4671",
+      "addressSourceCheckedAt": "2026-12-22",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-001",
+      "name": "트래프 베이크하우스",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 강릉대로 184 1층 102호",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 행사 참여 이력",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=93786",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://place.hongsi.io/p/524946e6-3256-45f5-8170-f393e6fa4b73",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-004",
+      "name": "카페초이",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 임영로155번길 11-2",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 행사 참여 이력",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=4065912",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://db114.kr/place/food/view/F22_4201000_4201000-101-2024-00298",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-007",
+      "name": "베이커리가루 입암점",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 월대산로 64 1호",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 행사 참여 이력",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=93786",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktriptips.com/kor/food/3536522",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-034",
+      "name": "스테이블디 에스프레소바",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 송도과학로28번길 8",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=11edbcf3-47c4-46fa-94d1-24841156d74c",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://songdostory.com/stores/%EC%8A%A4%ED%85%8C%EC%9D%B4%EB%B8%94%EB%94%94-%EC%97%90%EC%8A%A4%ED%94%84%EB%A0%88%EC%86%8C%EB%B0%94/",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-038",
+      "name": "위스커스레일",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 송도과학로28번길 8 더샵 트리플타워 EAST동 2층 221호",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA25072215044314699",
+          "sourceName": "인천투어",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA25072215044314699",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-071",
+      "name": "몽심 대흥점",
+      "region": "대전",
+      "district": "중구",
+      "address": "대전광역시 중구 중교로 32 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=cd743429-78f3-4505-9f98-efb1e7ff7145",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://db114.kr/place/food/view/F23_3650000_3650000-121-2024-00011",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-073",
+      "name": "루프 LOOOP",
+      "region": "서울",
+      "district": "성동구",
+      "address": "서울특별시 성동구 연무장5길 9-13",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f5fd2b8-f9dc-4cfa-899f-cf17aab7532c",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.daangn.com/kr/local-profile/looop-%EB%A3%A8%ED%94%84-%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC-%EC%B9%B4%ED%8E%98-7tgcuk3u5jac/",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-078",
+      "name": "천상가옥",
+      "region": "서울",
+      "district": "성동구",
+      "address": "서울특별시 성동구 성수이로14길 14 3층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://medical.visitseoul.net/organization/wellness/recommendedWellnessDetail/1176",
+          "sourceName": "서울관광재단 Visit Seoul",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://medical.visitseoul.net/organization/wellness/recommendedWellnessDetail/1176",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-083",
+      "name": "밀스",
+      "region": "서울",
+      "district": "성동구",
+      "address": "서울특별시 성동구 뚝섬로4길 21",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitseoul.net/restaurants/mils/KOPacklur",
+          "sourceName": "서울관광재단 Visit Seoul",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://korean.visitseoul.net/restaurants/mils/KOPacklur",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-100",
+      "name": "웃뜨리",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 광성로 213",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013782",
+          "sourceName": "제주관광공사 비짓제주",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013782",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-101",
+      "name": "누리프렌즈카페인제주",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 유수암평화길 162",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013886",
+          "sourceName": "제주관광공사 비짓제주",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013886",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-102",
+      "name": "애월빵공장앤카페",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 금성5길 42-15",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012587",
+          "sourceName": "제주관광공사 비짓제주",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012587",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-103",
+      "name": "새빌카페",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 평화로 1529",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://m.visitjeju.net/en/themtour/view?contentsid=CNTS_200000000010913",
+          "sourceName": "제주관광공사 비짓제주",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://easyjeju.net/m/pages.php?no=1008&p=tourist",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-105",
+      "name": "애월제주빵집",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 상가목장길 84",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015729",
+          "sourceName": "제주관광공사 비짓제주",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000015729",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-109",
+      "name": "윤슬베이커리",
+      "region": "광주",
+      "district": "동구",
+      "address": "광주광역시 동구 동계천로 166 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7f334580-fbbf-45e9-a9ea-c766db396444",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.gwangju.go.kr/home/tour/mytour/open.cs?act=view&courseId=230&m=300&pageIndex=35&searchCondition=&searchKeyword=",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-119",
+      "name": "포븐",
+      "region": "경남",
+      "district": "김해시",
+      "address": "경상남도 김해시 대청계곡길 36",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=189699",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=189699",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-122",
+      "name": "황남옥수수",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 포석로 1085",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=812e24de-7c42-45fa-a85b-38cb0846144e",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7487&listType=list&mnu_uid=2501&pageNo=5&sortKwd=&srchKwd=",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-124",
+      "name": "훌림목",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 포석로 1061-9",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d54d604d-935f-4825-80f6-294603ee01ae",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://search.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=24&mnu_uid=4812",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-127",
+      "name": "베비에르 담양점",
+      "region": "전남",
+      "district": "담양군",
+      "address": "전라남도 담양군 담양읍 죽향대로 1300",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e26f92c3-f5a9-4982-a071-c40ef9a61eca",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.xn--vb0bjir1mc2irzbu2fp4ud1aba9205a1zc.kr/16",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261223-130",
+      "name": "정미다방",
+      "region": "전남",
+      "district": "담양군",
+      "address": "전라남도 담양군 담양읍 천변1길 27",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.damyangcf.or.kr/user/sub3060",
+          "sourceName": "담양군문화재단",
+          "verifiedAt": "2026-12-23",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 자료 수록 또는 행사 참여 이력만 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.damyangcf.or.kr/user/sub3060",
+      "addressSourceCheckedAt": "2026-12-23",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "receivedDatesKST": [
@@ -1394,6 +2442,8 @@
     "2026-12-18",
     "2026-12-19",
     "2026-12-20",
-    "2026-12-21"
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23"
   ]
 }

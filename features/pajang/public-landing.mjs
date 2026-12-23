@@ -9,12 +9,14 @@ const LOAD_LIMIT = 4000;
 const REFRESH_INTERVAL = 60000;
 let activeLanding;
 
+let dateFormatter;
 function seoulClock(now = new Date()) {
   try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    dateFormatter ??= new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', hourCycle: 'h23'
-    }).formatToParts(now);
+    });
+    const parts = dateFormatter.formatToParts(now);
     const part = type => parts.find(item => item.type === type)?.value ?? '';
     return {
       day: `${part('year')}-${part('month')}-${part('day')}`,
@@ -264,10 +266,11 @@ export async function startPublicLanding() {
 
   function renderPublished(published) {
     const nextFingerprint = JSON.stringify(published);
-    if (!questionRows(published).length) { showStatus('empty'); return; }
+    const nextRows = questionRows(published);
+    if (!nextRows.length) { showStatus('empty'); return; }
     if (fingerprint !== nextFingerprint) {
       resetContent();
-      rows = questionRows(published);
+      rows = nextRows;
       renderedWindow = windowKey(published); fingerprint = nextFingerprint;
       list.replaceChildren(...rows.map((row, index) => {
         const item = document.createElement('li');

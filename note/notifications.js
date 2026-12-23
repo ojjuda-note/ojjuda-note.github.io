@@ -272,7 +272,8 @@
         ? item.reason === 'parent_due' ? '상위 카드와 함께 공개 종료 예정이에요.' : '내 카드가 곧 공개 종료돼요.'
         : item.kind === 'drinking_invite' ? `${item.sender_name || '친구'}님이 ‘${item.room_title || '파티게임방'}’에 초대했어요.`
         : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind];
-      const text = update ? updateCopy(item.kind, item.summary) : (cardAction || worldAction)
+      const inquiryAction = item.kind === 'inquiry_reply' && UUID.test(item.inquiry_id || '') && typeof onOpenInquiry === 'function';
+      const text = update ? updateCopy(item.kind, item.summary) : (cardAction || worldAction || inquiryAction)
         ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', coupon ? coupon.title : message, 'nn-copy');
       const meta = el('div', undefined, 'nn-meta'), source = el('span',item.source==='updates'?'오쭈다':item.kind==='drinking_invite'?'파티게임':item.kind==='group_invite'?'그룹':item.kind==='inquiry_reply'?'문의':item.source==='world'?(item.kind==='world_message'?'쪽지':'친구'):'익명카드','nn-source'), state = el('span', item.read_at ? '읽음' : '안 읽음');
       const time = el('time'); const created = new Date(item.created_at);
@@ -313,7 +314,17 @@
       }
       if (retention && typeof onKeepCard === 'function') actions.append(button('10 ZU로 영구보관', () => void keepCard(item)));
       if (!gift && !historical && !item.read_at) { const readButton = button('읽음 표시', () => void (retention ? markRetentionRead(item) : markRead([item.id]))); readButton.dataset.notificationRead = item.id; actions.append(readButton); }
-      row.append(meta, actions); return row;
+      row.append(meta, actions);
+      // A tap anywhere on a navigable notification opens the same verified target.
+      // Invite/claim/read buttons retain their distinct actions and never auto-accept.
+      if (!update && !gift && (cardAction || worldAction || inquiryAction)) {
+        row.classList.add('nn-navigable');
+        row.addEventListener('click', event => {
+          if (event.target.closest('button,a,input,select,textarea,label')) return;
+          void openItem(item);
+        });
+      }
+      return row;
     }
     function render(retryMore = false, firstNewId = null) {
       const active = document.activeElement;
@@ -522,9 +533,8 @@
         void markSeenOnNavigate(item);
         close(); action(target); return;
       }
-      saving=true;updateControls();keepFocus();await markSeenOnNavigate(item);
+      void markSeenOnNavigate(item);
       if(!currentView(run,user,view))return;
-      saving=false;
       const coupon = receivedCoupon(item);
       if (coupon) {
         updateControls();

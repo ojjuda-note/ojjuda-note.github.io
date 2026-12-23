@@ -1,4 +1,4 @@
-import {pace} from './daily-report.mjs?v=20261222-care1';
+import {pace} from './daily-report.mjs?v=20261224-care1';
 const colors={walk:'#2365e6',run:'#008269',fast:'#ad4a00',still:'#687386'};
 import * as L from './leaflet/leaflet.mjs';
 import {bounds,summarize} from './route.mjs';
@@ -34,7 +34,12 @@ export function createMap(el,points,{demo=false,roads=false,fail=()=>{}}={}){
  function dot(p,color,radius){
   return L.circleMarker(pos(p),{radius,stroke:true,color:'white',weight:3,fillColor:color,fillOpacity:1,interactive:false}).addTo(lines);
  }
+ let painted=null,paintedCount=-1,wasPlaying=false;
  function update(next,playing=false){
+  // Step and calendar messages can arrive with the very same GPS track.
+  // The bridge appends to its array, or replaces it on a revision reset.
+  if(next===painted&&next.length===paintedCount&&playing===wasPlaying)return;
+  wasPlaying=playing;painted=next;paintedCount=next.length;
   points=next;lines.clearLayers();
   if(!points.length)return;
   const {sections,first,last}=summarize(points);

@@ -1,5 +1,5 @@
-import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=14'
-import {verify,release,remember} from './media.mjs?v=14'
+import {FADE_IN,fadeIn,Session,tonight,fade,warmth,START_BRIGHTNESS,MAX_WARM_ALPHA} from './core.mjs?v=19'
+import {verify,release,remember} from './media.mjs?v=19'
 
 export function mountSleep(root, {beforePlay} = {}) {
   let suspended = false
@@ -8,6 +8,20 @@ export function mountSleep(root, {beforePlay} = {}) {
   const clock = () => performance.now()/1000
   const verified = new Map()
   let items = [], category = '전체', active, hold, hide
+  const exit = document.createElement('button')
+  exit.type = 'button'; exit.className = 'night-exit'; exit.textContent = '닫기'
+  exit.setAttribute('aria-label','수면제 재생 닫기')
+  night.append(exit)
+  function leaveNight() {
+    if (active) stop(active)
+    else { night.hidden = true; main.hidden = false; unlockOrientation(); updatePreviews() }
+  }
+  exit.addEventListener('click',leaveNight)
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!root.hidden&&!night.hidden){
+      event.preventDefault(); leaveNight()
+    }
+  })
 
   function message(text) {
     $('p').textContent = text
@@ -22,7 +36,7 @@ export function mountSleep(root, {beforePlay} = {}) {
         video.pause()
       } else {
         if (!video.hasAttribute('src')) video.src = video.dataset.src
-        video.play().catch(() => video.classList.remove('playing'))
+        if (video.paused) video.play().catch(() => { if (video.paused) video.classList.remove('playing') })
       }
     }
   }
@@ -39,29 +53,42 @@ export function mountSleep(root, {beforePlay} = {}) {
   motion.addEventListener?.('change',updatePreviews)
   navigator.connection?.addEventListener('change',updatePreviews)
 
+  const posters = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting || !target.isConnected) continue
+      target.src = target.dataset.poster
+      posters.unobserve(target)
+    }
+  }, {rootMargin:'240px 0px'})
+  const cards = new WeakMap()
   function card(item) {
     const ready = verified.has(item)
+    const cached = cards.get(item)
+    if (cached && cached.ready === ready) return cached.row
     const row = document.createElement(ready ? 'button' : 'article')
     row.className = 'card'
+    if (ready) row.type = 'button'
+    else row.setAttribute('aria-disabled','true')
     const poster = new Image()
     poster.alt = ''
     poster.loading = 'lazy'
     poster.decoding = 'async'
     poster.onerror = () => poster.remove()
     if (item.poster) {
-      poster.src = item.poster
+      if (posters) {
+        poster.dataset.poster = item.poster
+      } else poster.src = item.poster
       row.append(poster)
     }
     if (ready && item.preview && observer) {
       const clip = document.createElement('video')
       clip.defaultMuted = clip.muted = clip.loop = clip.playsInline = true
       clip.preload = 'none'
-      clip.poster = item.poster
+      // The lazy image below the transparent clip already provides the poster.
       clip.dataset.src = item.preview
       clip.onplaying = () => clip.classList.add('playing')
       clip.onpause = clip.onerror = clip.onwaiting = () => clip.classList.remove('playing')
       row.append(clip)
-      observer.observe(clip)
     }
     function line(name,text) {
       const el = document.createElement('span')
@@ -73,23 +100,61 @@ export function mountSleep(root, {beforePlay} = {}) {
     line('category',item.category)
     line('title',item.title)
     if (item.mood) line('mood',item.mood)
-    if (item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
+    if (ready && item.layers?.length) line('layers',item.layers.length+'겹 사운드 · '+item.layers.join(' · '))
     if (ready) row.onclick = () => play(item)
+    cards.set(item,{ready,row})
     return row
   }
 
+  let refresh = 0
   function render() {
-    if (observer) observer.disconnect()
-    for (const video of visible) video.pause()
-    visible.clear()
+    cancelAnimationFrame(refresh)
+    refresh = 0
     const picks = tonight(items.filter(item => verified.has(item)))
     const all = category === '전체'
-    const rows = all ? [...picks,...items.filter(item=>!picks.includes(item))]
-      : items.filter(item=>item.category === category)
+    const ready = items.filter(item=>verified.has(item));
+    const pending = items.filter(item=>!verified.has(item));
+    const rows = all ? [...picks,...ready.filter(item=>!picks.includes(item)),...pending]
+      : [...ready,...pending].filter(item=>item.category === category)
     $('#tonight h2').textContent = all ? (picks.length ? '오늘 밤 추천' : '수면 테마') : category
-    for (const tab of $('nav').children) tab.setAttribute('aria-pressed',tab.dataset.name === category)
-    $('#list').replaceChildren(...rows.map(card))
-    if (!rows.length) $('#list').textContent = '준비 중'
+    for (const tab of $('nav').children) {
+      tab.setAttribute('aria-pressed',tab.dataset.name === category)
+      const count=tab.querySelector('small')
+      if(count) {
+        const available=ready.filter(item=>item.category===tab.dataset.name).length
+        count.textContent=available ? available+'개 재생 가능' : '준비 중'
+      }
+    }
+    // Keep unchanged playing previews mounted when another recording verifies.
+    const list = $('#list')
+    const next = rows.map(card)
+    const keep = new Set(next)
+    for (const old of [...list.children]) {
+      if (keep.has(old)) continue
+      const img = old.querySelector('img')
+      if (img && posters) posters.unobserve(img)
+      const video = old.querySelector('video')
+      if (video) {
+        observer.unobserve(video)
+        visible.delete(video)
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+      old.remove()
+    }
+    if (!next.length) { list.textContent = '준비 중'; return }
+    if (!list.firstElementChild) list.textContent = ''
+    next.forEach((row,index)=>{
+      if (list.children[index] === row) return
+      const fresh = row.parentNode !== list
+      list.insertBefore(row,list.children[index] || null)
+      if (!fresh) return
+      const img = row.querySelector('img[data-poster]:not([src])')
+      if (img && posters) posters.observe(img)
+      const video = row.querySelector('video')
+      if (video) observer.observe(video)
+    })
   }
 
   async function wake(s) {
@@ -148,7 +213,7 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (reason === 'error') {
       release(s.pair)
       verified.delete(s.item)
-      message('미디어를 재생할 수 없어요.')
+      message('미디어를 재생할 수 없어요. 다른 테마를 선택해 주세요.')
       render()
     }
     night.hidden = true
@@ -160,13 +225,18 @@ export function mountSleep(root, {beforePlay} = {}) {
     if (s !== active) return
     const now = clock()
     if (s.tick(now)) return stop(s,'ended')
-    s.video.style.opacity = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
-    warm.style.opacity = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
+    // Keep the session clock and sound running with the screen off.
+    if (document.hidden) return
+    const brightness = START_BRIGHTNESS*s.level*fadeIn(now - s.intro)
+    const warmthLevel = MAX_WARM_ALPHA*warmth(now - s.origin)*s.level
+    if (s.brightness !== brightness) s.video.style.opacity = s.brightness = brightness
+    if (s.warmthLevel !== warmthLevel) warm.style.opacity = s.warmthLevel = warmthLevel
   }
 
   async function play(item) {
     const pair = verified.get(item)
-    if (suspended || active || !pair) return
+    if (suspended || active) return
+    if (!pair) { message('아직 준비 중인 테마예요.'); return }
     beforePlay?.()
     const s = active = Object.assign(new Session(), {
       item,pair,intro:Infinity,video:document.createElement('video'),audio:new Audio(),abort:new AbortController()
@@ -175,8 +245,10 @@ export function mountSleep(root, {beforePlay} = {}) {
     main.hidden = true
     updatePreviews()
     night.hidden = false
-    hint.hidden = true
+    hint.textContent = '재생을 준비하고 있어요…'
+    hint.hidden = false
     night.prepend(s.video)
+    exit.focus({preventScroll:true})
     s.start(clock())
     const fail = () => stop(s,'error')
     const waiting = new Set([s.video,s.audio])
@@ -211,6 +283,7 @@ export function mountSleep(root, {beforePlay} = {}) {
       s.timer = setInterval(()=>tick(s),100)
       await playing
       if (active !== s) return
+      hint.hidden = true
       // Start the entrance after buffering, keeping the original session deadline.
       s.intro = clock()
       const now = s.ctx.currentTime
@@ -231,7 +304,7 @@ export function mountSleep(root, {beforePlay} = {}) {
 
   night.oncontextmenu = event => event.preventDefault()
   night.onpointerdown = event => {
-    if (!active || !event.isPrimary || event.button !== 0) return
+    if (event.target === exit || !active || !event.isPrimary || event.button !== 0) return
     if (!hint.hidden) return stop(active)
     night.setPointerCapture(event.pointerId)
     hold = setTimeout(()=>{
@@ -267,7 +340,7 @@ export function mountSleep(root, {beforePlay} = {}) {
   })
   async function loadCatalog() {
     try {
-      const catalog = await fetch(new URL('./catalog.json?v=14',import.meta.url)).then(response=>response.json())
+      const catalog = await fetch(new URL('./catalog.json?v=19',import.meta.url)).then(response=>response.json())
       items = catalog.filter(item=>item.status === 'pending')
       const counts = new Map()
       for (const {category:name} of catalog) counts.set(name,(counts.get(name)||0)+1)
@@ -287,7 +360,7 @@ export function mountSleep(root, {beforePlay} = {}) {
       for (const item of items) verify(item).then(pair=>{
         if (!pair) return
         verified.set(item,pair)
-        render()
+        if (!refresh) refresh = requestAnimationFrame(render)
       })
     } catch { message('목록을 불러올 수 없어요.') }
   }

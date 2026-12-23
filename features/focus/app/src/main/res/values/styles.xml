@@ -1,34 +1,34 @@
 <resources>
     <style name="FrameTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#A7EDCE</item>
-        <item name="android:windowBackground">#101114</item>
-        <item name="android:statusBarColor">#101114</item>
-        <item name="android:navigationBarColor">#101114</item>
-        <item name="android:textColorPrimary">#FAF9F6</item>
-        <item name="android:textColorSecondary">#C2C5CB</item>
+        <item name="android:colorAccent">#d4b382</item>
+        <item name="android:windowBackground">#44382e</item>
+        <item name="android:statusBarColor">#44382e</item>
+        <item name="android:navigationBarColor">#44382e</item>
+        <item name="android:textColorPrimary">#fff6e9</item>
+        <item name="android:textColorSecondary">#e0cdb9</item>
         <item name="android:alertDialogTheme">@style/FrameDialog</item>
     </style>
     <style name="FramePaperTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#F5F4F0</item>
-        <item name="android:statusBarColor">#F5F4F0</item>
-        <item name="android:navigationBarColor">#F5F4F0</item>
+        <item name="android:windowBackground">#f3eadc</item>
+        <item name="android:statusBarColor">#f3eadc</item>
+        <item name="android:navigationBarColor">#f3eadc</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#186448</item>
-        <item name="android:textColorPrimary">#222325</item>
-        <item name="android:textColorSecondary">#54565A</item>
+        <item name="android:colorAccent">#805d3a</item>
+        <item name="android:textColorPrimary">#352a22</item>
+        <item name="android:textColorSecondary">#66564a</item>
         <item name="android:alertDialogTheme">@style/FramePaperDialog</item>
     </style>
     <style name="FramePaperDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
-        <item name="android:colorAccent">#186448</item>
-        <item name="android:colorBackground">#FEFDFB</item>
-        <item name="android:textColorPrimary">#222325</item>
-        <item name="android:textColorSecondary">#54565A</item>
+        <item name="android:colorAccent">#805d3a</item>
+        <item name="android:colorBackground">#fffaf2</item>
+        <item name="android:textColorPrimary">#352a22</item>
+        <item name="android:textColorSecondary">#66564a</item>
     </style>
     <style name="FrameDialog" parent="android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#A7EDCE</item>
-        <item name="android:colorBackground">#222428</item>
-        <item name="android:textColorPrimary">#FAF9F6</item>
-        <item name="android:textColorSecondary">#C2C5CB</item>
+        <item name="android:colorAccent">#d4b382</item>
+        <item name="android:colorBackground">#554639</item>
+        <item name="android:textColorPrimary">#fff6e9</item>
+        <item name="android:textColorSecondary">#e0cdb9</item>
     </style>
 </resources>

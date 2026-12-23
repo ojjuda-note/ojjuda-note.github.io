@@ -50,3 +50,10 @@
 .sleep-ui #warm { position:absolute; inset:0; background:#ffaa5f; opacity:0; pointer-events:none }
 .sleep-ui #night span { position:absolute; top:68%; width:100%; text-align:center; color:#60351e; font-size:14px }
 .sleep-ui [hidden] { display:none!important }
+
+/* Directly exit while buffering or after playback ends. */
+.sleep-ui #night {z-index:1000}
+.sleep-ui #night .night-exit {position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:2;min-width:76px;min-height:48px;border:1px solid #f4dfc7;border-radius:16px;background:#f4dfc7;color:#2d211e;cursor:pointer;padding:8px 14px;font:inherit}
+.sleep-ui #night .night-exit:focus-visible {outline:2px solid #eee;outline-offset:2px}
+.sleep-ui #night span {color:#eee;pointer-events:none}
+.sleep-ui article.card[aria-disabled=true] {cursor:default}

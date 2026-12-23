@@ -197,6 +197,7 @@ test('each outing measures locally and restores only its own consent',async()=>{
     assert.equal(reads.length,4);
     assert.deepEqual([...storage.keys()].sort(),[
       'ojjuda:gps:v1:date:fix2:a',
+      'ojjuda:gps:v1:doori:fix2:a',
       'ojjuda:gps:v1:festival:fix2:a',
       'ojjuda:gps:v1:restaurants:fix2:a',
       'ojjuda:location-cell:a'
@@ -210,7 +211,7 @@ test('each outing measures locally and restores only its own consent',async()=>{
     await assert.rejects(date.read(),{code:'disabled'});assert.equal(prompts.length,0);
     await assert.rejects(date.read({interactive:true}),{code:'disabled'});
     assert.equal(reads.length,4);assert.equal(prompts.length,1);assert.equal(updates.length,0);
-    for(const i of [2,3]){
+    for(const i of [1,2,3]){
       const [app,path]=entries[i],other=page(path,0);
       try{
         const point=await other.OjjudaOutingPosition.read();

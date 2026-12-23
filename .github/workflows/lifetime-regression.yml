@@ -1,0 +1,51 @@
+name: Lifetime regression checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'features/lifetime/**'
+      - 'lifetime/**'
+      - 'lifetime-journal/**'
+      - 'ops/android-apps/app/src/lifetime/**'
+      - 'ops/android-apps/app/build.gradle.kts'
+      - 'ops/android-apps/scripts/prepare_resources.py'
+      - 'tests/lifetime-*.test.cjs'
+      - '.github/workflows/lifetime-regression.yml'
+permissions:
+  contents: read
+jobs:
+  lifetime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            features/lifetime
+            features/home
+            features/focus/app/src/main
+            features/pajang
+            lifetime
+            lifetime-journal
+            admin
+            doori
+            focus
+            park
+            star
+            ops/android-apps
+            shared/brand
+            shared/pwa
+            shared/app-icons
+            brand/app-icons/seasonal
+            tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: ./tests/node_modules/.bin/playwright install --with-deps chromium
+      - run: node --test tests/lifetime-*.test.cjs tests/ojjuda-lettering.test.cjs tests/warm-suite.test.cjs

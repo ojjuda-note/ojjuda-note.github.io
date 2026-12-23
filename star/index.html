@@ -1,19 +1,38 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-oj="star">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0e16"><title>오쭈다 별보기</title>
-<meta name="description" content="현재 위치와 휴대폰 방향을 따라 움직이는 실시간 별지도입니다.">
+<meta charset="utf-8">
+<link rel="modulepreload" href="./app.js?v=20261223-evening4">
+<link rel="modulepreload" href="./share.js?v=20261222-sleep3">
+<link rel="preload" as="fetch" crossorigin href="./assets/catalog.json">
+<link rel="preload" as="fetch" crossorigin href="./assets/horizon.json"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e16"><title>오쭈다 별보기 | 실시간 별지도·별자리·행성</title>
+<meta name="description" content="지금 내 위치의 별과 별자리, 달·행성·인공위성을 실시간 별지도로 찾아보세요. 천체 이야기와 밤하늘 수면 콘텐츠도 만나볼 수 있어요.">
+<link rel="canonical" href="https://ojjuda.kr/star/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오쭈다 별보기">
+<meta property="og:url" content="https://ojjuda.kr/star/">
+<meta property="og:title" content="오쭈다 별보기 | 실시간 별지도·별자리·행성">
+<meta property="og:description" content="지금 내 위치의 별과 별자리, 달·행성·인공위성을 실시간 별지도로 찾아보세요. 천체 이야기와 밤하늘 수면 콘텐츠도 만나볼 수 있어요.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="오쭈다 별보기 | 실시간 별지도·별자리·행성">
+<meta name="twitter:description" content="지금 내 위치의 별과 별자리, 달·행성·인공위성을 실시간 별지도로 찾아보세요. 천체 이야기와 밤하늘 수면 콘텐츠도 만나볼 수 있어요.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"오쭈다 별보기","url":"https://ojjuda.kr/star/","description":"지금 내 위치의 별과 별자리, 달·행성·인공위성을 실시간 별지도로 찾아보세요. 천체 이야기와 밤하늘 수면 콘텐츠도 만나볼 수 있어요.","inLanguage":"ko-KR","isPartOf":{"@id":"https://ojjuda.kr/#website"}}</script>
 <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" data-skin="map" href="./style.css?v=20261222-sleep3">
 <link rel="stylesheet" data-skin="stories" href="./reading.css" media="not all"><link rel="stylesheet" data-sky href="./orbit.css?v=20261218-tester-banner1">
 <link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
-<link rel="stylesheet" data-sky href="./location-access.css?v=20261220-ux2">
+<link rel="stylesheet" data-sky href="./location-access.css?v=20261223-evening4">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 <link rel="stylesheet" data-sky href="./night.css?v=20261221-forecast1">
-<link rel="stylesheet" data-skin="sleep" media="not all" href="../sleep/sleep.css?v=14">
+<link rel="stylesheet" data-skin="sleep" media="not all" href="../sleep/sleep.css?v=19">
 <link rel="stylesheet" href="./modes.css?v=20261222-sleep3">
+<script defer src="/shared/brand/dongji.js?v=20261222"></script>
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261222-suite1">
+<script defer src="/shared/brand/app-directory.js?v=20261223-evening4"></script>
+<link rel="stylesheet" href="/shared/brand/mobile.css?v=20261223-warm2">
+<link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
 </head>
 <body>
 <div id="map-screen">
@@ -46,7 +65,7 @@
 <div class="viewport" id="view"><canvas id="space" aria-hidden="true"></canvas><canvas id="chart" tabindex="0" aria-label="하늘 지도. 방향키로 이동하고 천체를 누르면 자세히 볼 수 있습니다."></canvas>
 <button type="button" id="moonOnMap" class="moon-hit" hidden aria-label="달 확대" aria-haspopup="dialog"></button>
 <canvas id="meteors" aria-hidden="true"></canvas><div id="targetGuide" aria-hidden="true" hidden><i class="target-pin"></i><span class="target-label"></span></div>
-<header class="sky-head"><div class="sky-brand"><span class="brand-emblem"><img src="./assets/mark.svg" alt=""></span><div><h1>오쭈다 별보기</h1><div class="sky-meta"><span id="place">서울 기준</span><span class="sky-sep">·</span><time id="clock">준비 중</time><span hidden id="coords">37.57° N 126.98° E</span></div><p id="dayPreview" hidden>지금은 낮이에요 · 밤하늘 미리보기</p></div></div>
+<header class="sky-head"><div class="sky-brand"><span class="brand-emblem"><img src="./assets/mark.svg" alt=""></span><div><h1>오쭈다 별보기</h1><div class="sky-meta"><span id="place" role="status">위치 확인 중 · 임시 서울 기준</span><span class="sky-sep">·</span><time id="clock">준비 중</time><span hidden id="coords">37.57° N 126.98° E</span></div><p id="dayPreview" hidden>지금은 낮이에요 · 밤하늘 미리보기</p></div></div>
 <div class="actions"><button id="track" class="accent" aria-pressed="false"><svg><use href="#i-compass"/></svg><span>방향 연동</span></button><button id="expand" class="icon-only" aria-label="전체 화면" aria-pressed="false"><svg><use href="#i-expand"/></svg></button></div></header>
 <div class="mode-switch" role="navigation" aria-label="별보기 모드">
   <a href="./" aria-current="page">밤하늘</a>
@@ -86,8 +105,8 @@
 <button type="button" id="photoButton" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-photo"/></svg>실제 사진</button>
 <button type="button" id="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg>사용법과 자료 출처</button>
 </div>
-<h3>다른 오쭈다 서비스</h3><nav class="map-service-links" aria-label="다른 오쭈다 서비스">
-<a href="/world.html?tab=hub" target="_top">아지트</a><a href="/park/" target="_top">공원</a><a href="/pajang/" target="_top">파장</a><a href="/lifetime/" target="_top">수명시계</a><a href="/tester/?from=focus" target="_top">포커스 · 테스터 신청</a>
+<ojjuda-directory current="star"></ojjuda-directory><h3 class="od-fallback">다른 오쭈다 서비스</h3><nav class="map-service-links" aria-label="다른 오쭈다 서비스">
+<a href="/world.html?tab=hub" target="_top">아지트</a><a href="/park/" target="_top">공원</a><a href="/pajang/" target="_top">파장</a><a href="/lifetime/" target="_top">수명시계</a><a href="https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko" target="_top">포커스(Android · 테스터 전용)</a><a href="/tester/?from=focus" target="_top">포커스 테스터 신청</a>
 </nav></dialog>
 <dialog id="shareLink" aria-labelledby="shareTitle">
   <form method="dialog"><div class="dialog-head"><h2 id="shareTitle">별보기 링크</h2><button type="submit" aria-label="닫기"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -117,8 +136,8 @@
 <dialog id="dialog"><div class="dialog-head"><h2>별지도 사용법</h2><button id="closeDialog" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
 <p>휴대폰을 하늘로 향하고 <b>방향 연동</b>을 켜세요. 별자리를 누르면 이야기와 관측 사진을 볼 수 있어요.</p><p>지도는 현재 위치와 시각을 기준으로 계산합니다. 넓은 지도에서는 달의 모양을 알아보기 쉽게 키워 표시해요. 사진은 과거에 촬영한 관측 자료입니다.</p><p>반짝이는 별표는 선택한 천체의 위치예요. 지평선 아래에 있는 천체도 별표로 방향을 확인할 수 있어요.</p><p>별똥별은 밤하늘에 맞춰 그린 모의 경로예요. 유성우가 시작되어 보이는 방향에서 바깥쪽으로 지나가요.</p><p>인공위성 메뉴에서 지도 표시를 켜고 끌 수 있어요. 민트색 점은 인공위성의 예상 위치예요. 대표 위성은 위성 모양으로 표시해요. 지도에 표시되어도 낮이거나 위성이 지구 그림자에 있으면 눈으로 보기 어려워요.</p><button id="meteorPreview" class="story-photo">별똥별 미리보기</button><div class="credits"><a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">은하수 사진 · ESO/S. Brunier</a> · <a href="https://www.imo.net/files/meteor-shower/cal2026.pdf" target="_blank" rel="noopener">국제유성기구 유성우 달력</a> · <a href="https://heasarc.gsfc.nasa.gov/w3browse/all/tycho2.html" target="_blank" rel="noopener">NASA HEASARC</a> · <a href="./assets/credits.txt" target="_blank" rel="noopener">자료 출처</a></div></dialog>
 </div>
-<script type="module" src="./navigation.js?v=20261222-sleep3"></script>
+<script type="module" src="./navigation.js?v=20261223-evening4"></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
-<script src="/features/home/tester-popup.js?v=20261220-evening1" defer></script>
+<script src="/features/home/tester-popup.js?v=20261223-evening4" defer></script>
 <script src="/shared/pwa/push-notifications.js?v=20261214-order4" defer></script>
 </body></html>

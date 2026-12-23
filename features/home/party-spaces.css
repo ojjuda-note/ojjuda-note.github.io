@@ -2,13 +2,13 @@
 html:is(.agit-map-panel,.space-rank),html:is(.agit-map-panel,.space-rank) body,
 body.world-redesign:has(.main :is(.space-account,.space-arcade)) :is(.main,#modal-root),
 body:has(dialog.arcade-organize) .arcade-organize,:host(#world-group-tab) {
-  --ink:#f8f9ff;--ink-2:#c2cce2;--ink-3:#afbdd7;--muted:#b9c5df;
-  --line:#323e5a;--surface:#181f34;--surface-2:#232d48;--paper:#181f34;--bg:#0e1220;
-  --accent:#ffd338;--accent-ink:#ffda57;--accent-soft:#303b59;--on-accent:#111525;
-  --green:#ffda57; color-scheme:dark;color:var(--ink);background:var(--bg);
+  --ink:#352a22;--ink-2:#66564a;--ink-3:#715e50;--muted:#66564a;
+  --line:#d9c7b1;--surface:#fffaf2;--surface-2:#eee1d0;--paper:#fffaf2;--bg:#f3eadc;
+  --accent:#d4b382;--accent-ink:#805d3a;--accent-soft:#ead7bd;--on-accent:#292016;
+  --green:#805d3a; color-scheme:light;color:var(--ink);background:var(--bg);
 }
 body:has(.main :is(.space-account,.space-arcade)) :is(#app,.shell,.shell>.col),
-body:has(.main :is(.space-account,.space-arcade)),html.world-group-open #world-group-tab,html.world-together-open {background:#0e1220!important}
+body:has(.main :is(.space-account,.space-arcade)),html.world-group-open #world-group-tab,html.world-together-open {background:#f3eadc!important}
 body.world-redesign .main .space-omit {display:none!important}
 .space-nav,.space-switch,.space-tools {display:flex;gap:8px;align-items:center}
 .space-nav {justify-content:space-between;grid-column:1/-1;margin:0 0 12px}
@@ -51,7 +51,7 @@ body.world-redesign .main .space-arcade :is(.arcade-room-card,.visit-banner,.arc
 }
 .space-arcade .arcade-rooms button.pri {background:var(--accent);color:var(--on-accent)}
 .space-arcade .arcade-rooms :is(.arcade-room-state,.arcade-room-number,.arcade-room-retry) {color:var(--accent-ink)}
-.space-arcade .arcade-rooms .arcade-room-state {background:#303b59}
+.space-arcade .arcade-rooms .arcade-room-state {background:#ead7bd}
 .space-arcade .party-share [role=status] {display:block;overflow-wrap:anywhere}
 .space-arcade .party-share input {width:100%}
 @media(max-width:600px){
@@ -94,7 +94,7 @@ html.agit-map-panel .space-map {display:none}
   html.agit-map-panel .surface:not(.space-list) .canvas {height:clamp(180px,32dvh,380px)}
 }
 html.agit-map-panel .leaflet-container {color:#172038;color-scheme:light}
-html.space-rank .intro {border:0;background:#1d2846}
+html.space-rank .intro {border:0;background:#eee1d0}
 html.space-rank .intro h1 {color:var(--accent-ink)}
 html.space-rank .board {padding-inline:12px}
 html.space-rank .rank-row {min-height:58px}
@@ -120,21 +120,21 @@ html.space-rank .first-score {font-variant-numeric:tabular-nums}
 
 /* Keep nested screens edge-to-edge within the shell. */
 html:is(.world-group-open,.world-together-open) :is(body,#app,.shell,.shell>.col,.main,#world-group-tab,#world-together-tab),
-html.agit-map-panel,html.agit-map-panel body {background:#0e1220!important}
+html.agit-map-panel,html.agit-map-panel body {background:#f3eadc!important}
 html.agit-map-panel body {min-height:100dvh}
 html.agit-map-panel .tools .search {margin-inline:var(--gutter)}
-html.agit-map-panel #outing-picks {background:#303b59;color:#ffdb64}
+html.agit-map-panel #outing-picks {background:#ead7bd;color:#654625}
 html.agit-map-panel .tools #notice,html.agit-map-panel .tools #partial {color:var(--ink-2);margin-inline:var(--gutter)}
-body.world-redesign .main .space-arcade .gbtns .gbtn {overflow:hidden!important;border:0!important;background:#181f34!important;border-radius:14px}
+body.world-redesign .main .space-arcade .gbtns .gbtn {overflow:hidden!important;border:0!important;background:#fffaf2!important;border-radius:14px}
 body.world-redesign .main .space-arcade .gbtns .gbtn .ge {border-radius:0}
 body.world-redesign .main .space-arcade .arcade-shortcuts:has(.as-recent[hidden]) {margin-bottom:9px}
-:host(#world-group-tab) #app .group-card:not([data-cover]) .group-card-cover {background:#233253}
-:host(#world-group-tab) #app .group-card-heading {color:#fff}
+:host(#world-group-tab) #app .group-card:not([data-cover]) .group-card-cover {background:#78624d}
+:host(#world-group-tab) #app .group-card-heading {color:var(--ink)}
 :host(#world-group-tab) #app :is(.group-directory-hero,.toolbar,.room-body,.filter-row,.room-head) {background:transparent}
-:host(#world-group-tab) #app input::placeholder {color:#bac6df}
+:host(#world-group-tab) #app input::placeholder {color:#715e50}
 :host(#world-group-tab) #app .group-directory-hero {padding:0;margin:0 0 8px}
 :host(#world-group-tab) #app .hero-top h1 {text-shadow:none}
-:host(#world-group-tab) #app .group-room-hero:not([data-cover]) h1 {background:#182139;padding:5px 10px;border-radius:10px}
+:host(#world-group-tab) #app .group-room-hero:not([data-cover]) h1 {background:#eee1d0;padding:5px 10px;border-radius:10px}
 :host(#world-group-tab) #app .directory-toolbar {gap:10px;margin-bottom:14px}
 :host(#world-group-tab) #app :is(.mine-toggle,.primary,.room-compose,.view button,.directory-sort button,.filter,.room-back,.room-more-toggle,.page-share) {min-height:44px}
 @media(max-width:560px){
@@ -143,17 +143,17 @@ body.world-redesign .main .space-arcade .arcade-shortcuts:has(.as-recent[hidden]
 }
 
 :host(#world-group-tab) .group-writing-dialog {
-  --paper:#181f34;--muted:#c2cce2;--line:#35415c;--green:#ffd338;color-scheme:dark;
-  background:#181f34;color:#f8f9ff
+  --paper:#fffaf2;--muted:#66564a;--line:#d9c7b1;--green:#d4b382;color-scheme:light;
+  background:#fffaf2;color:#352a22
 }
 :host(#world-group-tab) .group-writing-dialog #composer :is(.group-compose-options,.group-compose-toolbar,.group-compose-dock,.group-compose-head,.group-compose-body,input,textarea,select,.group-compose-tool,.group-compose-panel-close) {
-  background:#181f34;color:#f8f9ff;border-color:#35415c;box-shadow:none
+  background:#fffaf2;color:#352a22;border-color:#d9c7b1;box-shadow:none
 }
 :host(#world-group-tab) .group-writing-dialog #composer :is(.group-compose-context,.group-compose-tool[aria-pressed=true],.group-compose-tool[aria-expanded=true]) {
-  background:#303b59;color:#ffda57;opacity:1
+  background:#ead7bd;color:#805d3a;opacity:1
 }
-:host(#world-group-tab) #app .calendar-grid .day.selected {color:#161b31;background:#ffd338}
-:host(#world-group-tab) #app .calendar-grid .day.today {outline:1px solid #ffd338}
+:host(#world-group-tab) #app .calendar-grid .day.selected {color:#352a22;background:#d4b382}
+:host(#world-group-tab) #app .calendar-grid .day.today {outline:1px solid #d4b382}
 
 :host(#world-group-tab) #app .directory-toolbar {margin-top:0;gap:6px}
 :host(#world-group-tab) #app .group-directory-hero {gap:5px}
@@ -162,7 +162,7 @@ body.world-redesign .main .space-arcade .arcade-shortcuts:has(.as-recent[hidden]
 :host(#world-group-tab) #app .group-search-form {min-height:44px}
 :host(#world-group-tab) #app .group-card-cover {overflow:hidden}
 :host(#world-group-tab) #app .group-artwork[data-failed] {visibility:hidden}
-:host(#world-group-tab) .group-writing-dialog #composer :is(input,textarea)::placeholder {color:#b9c6df}
+:host(#world-group-tab) .group-writing-dialog #composer :is(input,textarea)::placeholder {color:#715e50}
 @media(max-width:380px){
  :host(#world-group-tab) #app .group-directory-hero button {padding-inline:4px;font-size:12px}
  :host(#world-group-tab) #app .directory-sort button {padding-inline:3px;font-size:12px}
@@ -176,7 +176,7 @@ html.agit-map-panel .map-heading .space-map button {padding-inline:19px}
 
 :host(#world-group-tab) #app .party-post-link {
   display:inline-flex;align-items:center;min-height:44px;padding:0 15px;
-  color:#111525;background:#ffd338;border-radius:12px;text-decoration:none;font-weight:750
+  color:#292016;background:#d4b382;border-radius:12px;text-decoration:none;font-weight:750
 }
 .space-arcade .party-share button,#party-room-panel .party-share button {min-height:44px}
 
@@ -187,7 +187,7 @@ html.agit-map-panel .map-heading .space-map button {padding-inline:19px}
 :host(#world-group-tab) #app .room-toolbar .view button {flex:1;padding-inline:4px;min-width:0;white-space:nowrap}
 :host(#world-group-tab) #app .room-toolbar .room-compose {padding-inline:8px}
 :host(#world-group-tab) #app .calendar-grid .day {min-height:40px;height:auto;aspect-ratio:auto;padding-inline:1px}
-.agit-map-panel .actions .outing-plan {background:#ffd338;color:#111525}
+.agit-map-panel .actions .outing-plan {background:#d4b382;color:#292016}
 .space-arcade .gbtn:is([data-v=yut],[data-v=onecard],[data-v=tank],[data-v=stacker]) .arcade-cover::after {
  content:"";position:absolute;inset:0;background-image:url('/features/home/party-games.webp?v=1');background-size:201% 203%;background-position:var(--party-position,0 0)
 }

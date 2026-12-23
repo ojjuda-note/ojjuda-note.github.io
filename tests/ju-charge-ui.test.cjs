@@ -99,6 +99,13 @@ async function fixture(context, source, rpc) {
           await page.screenshot({ path: path.join(process.env.JU_CHARGE_QA_DIR, `${source}-menu-${viewport.width}.png`), fullPage: true });
         }
         await entry.click();
+        if(source!=='world'){
+          const wallet=page.getByRole('dialog',{name:'ZU 잔액',exact:true});
+          await wallet.waitFor();
+          assert.equal(await wallet.locator('[data-ju-pack]:visible').count(),0);
+          assert.equal(await wallet.locator('.ju-charge-checkout').isVisible(),false);
+          await wallet.locator('[data-ju-show-charge]').click();
+        }
         const dialog = page.getByRole('dialog', { name: 'ZU 충전', exact: true });
         await page.waitForFunction(() => !document.querySelector('.ju-charge-checkout').disabled);
         assert.equal(await dialog.locator('[data-ju-pack]').count(), 6);
