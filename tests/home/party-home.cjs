@@ -269,6 +269,15 @@ test('Member home opens the directory with a live weather clock and opens the ro
    await page.setViewportSize({width,height:800});
    assert.ok(await sky.evaluate(s=>s.shadowRoot.querySelector('time').getBoundingClientRect().right<s.shadowRoot.querySelector('a').getBoundingClientRect().left));
  }
+ await page.locator('.bottomnav [data-tab=arcade]').tap();
+ await sky.waitFor({state:'hidden'});
+ await sky.evaluate(s=>{
+   window.OjjudaWeather.getState=()=>({kind:'snow',expiresAt:Date.now()+60000});
+   dispatchEvent(new Event('ojjuda:weatherchange'));
+ });
+ assert.equal(await sky.locator('small').textContent(),'비');
+ await page.locator('.bottomnav [data-tab=hub]').tap();
+ await sky.getByText('눈',{exact:true}).waitFor();
  const link=sky.locator('a');
  assert.equal(await link.getAttribute('href'),'/agit2/');
  await link.evaluate(el=>{window.__agitMobile19=true;el.addEventListener('click',e=>e.preventDefault(),{once:true});});

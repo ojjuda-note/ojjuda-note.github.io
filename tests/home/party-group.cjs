@@ -117,7 +117,8 @@ test('explicit room links, invitation previews and failed verification take prio
  assert.equal(new URL(link.url()).hash,'#room='+second);
  const invite=await fixture(t,[room(first)],{hash:'#invite='+second});
  await invite.waitForSelector('dialog[open] [data-accept-link]');
- assert.equal(new URL(invite.url()).hash,'#invite='+second);
+ assert.equal(new URL(invite.url()).hash,'');
+ assert.deepEqual(await invite.evaluate(()=>requests.filter(([action])=>['preview_link','accept_link'].includes(action)).map(([action])=>action)),['preview_link']);
  const invalid=await fixture(t,[room(first)],{invalid:true});
  await invalid.waitForSelector('a.back');
  assert.deepEqual(await invalid.evaluate(()=>requests),[]);
