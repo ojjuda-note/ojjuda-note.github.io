@@ -26,12 +26,22 @@
     };
     const swipeZone = (target, doc=document, canStart=()=>true) => {
       if(!canStart())return null;
-      const panel = target.closest?.('[data-world-swipe-surface]') || target.getRootNode?.().host?.closest('[data-world-swipe-surface]');
+      // The directory weather card is nested inside two shadow roots.
+      // Walk each host so gestures starting inside it still reach the home surface.
+      const across = selector => {
+        for(let node=target;node;node=node.getRootNode?.().host){
+          const match=node.closest?.(selector);
+          if(match)return match;
+        }
+        return null;
+      };
+      const panel = across('[data-world-swipe-surface]');
       const zone = doc===document ? (panel || target.closest?.(zoneSelector)) : document.querySelector(surfaceSelector);
+      if (panel?.hasAttribute('data-group-room'))return null;
       if (!zone || [...new Set([document,doc,target.getRootNode?.() || doc])].flatMap(root=>[...root.querySelectorAll('#modal-root:not(:empty), dialog[open], [role="dialog"], .gaming')])
         .some(element => element.getClientRects().length)) return null;
       // These surfaces already use drag, pinch, selection or media controls.
-      if (target.closest('.stage:not(.place-art-stage),.av-preview,canvas,video,audio,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[data-world-swipe="off"],#feed.note-feed-swipe,.note-photo-gallery')) return null;
+      if (across('.stage:not(.place-art-stage),.av-preview,canvas,video,audio,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[data-world-swipe="off"],#feed.note-feed-swipe,.note-photo-gallery')) return null;
       for (let node=target; node && node!==zone; node=node.parentElement) {
         if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return null;
       }

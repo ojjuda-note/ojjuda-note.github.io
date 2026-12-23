@@ -306,7 +306,7 @@
       </div>`;
     if (root.OjjudaPartyHome && root.OjjudaPartyRooms && root.OjjudaArcadeRooms && !options.communityOnly) {
       const tasks = missions(date);
-      return root.OjjudaPartyHome.markup({options, games, actions, total:tasks.length,
+      return root.OjjudaPartyHome.markup({options, games, actions, stamped, total:tasks.length,
         done:tasks.filter(id => isComplete(settings,id,date)).length});
     }
     // Still usable if an optional party script could not load.

@@ -191,3 +191,18 @@ test('missing configuration and stale grid results never request weather',async(
   const stale=fixture({readCell:(_options,now)=>({nx:60,ny:127,capturedAt:now-120001})});await stale.flush();
   assert.equal(stale.requests.length,0);assert.equal(stale.parent.applied.at(-1),null);
 });
+
+test('manual weather retry is immediate only for a consented member',async()=>{
+ const allowed=fixture();await allowed.flush();
+ await allowed.parent.context.OjjudaWeather.retry();await allowed.flush();
+ assert.equal(allowed.requests.length,2);
+ assert.equal(allowed.parent.context.OjjudaWeather.getStatus().pending,false);
+ const denied=fixture({permission:'denied'});await denied.flush();
+ await denied.parent.context.OjjudaWeather.retry();await denied.flush();
+ assert.equal(denied.requests.length,0);
+ assert.match(denied.parent.context.OjjudaWeather.getStatus().reason,/권한/);
+ const guest=fixture({user:null});await guest.flush();
+ await guest.parent.context.OjjudaWeather.retry();await guest.flush();
+ assert.equal(guest.requests.length,0);
+ assert.match(guest.parent.context.OjjudaWeather.getStatus().reason,/로그인/);
+});

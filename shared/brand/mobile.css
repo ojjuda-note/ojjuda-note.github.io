@@ -3,7 +3,7 @@ html[data-oj],:host(#world-group-tab) {
   --oj-font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   --oj-radius:18px;--oj-control:14px;--oj-gap:12px;--oj-tap:48px;
   --oj-shadow:0 2px 8px #10162809,0 9px 22px #10162804;
-  --oj-key:#d91c3b;--oj-highlight:#ff8391;--oj-tint:#38222e;
+  --oj-key:#87633c;--oj-highlight:#e5c89d;--oj-tint:#372e24;
 }
 html[data-oj] :is(.ojjuda-service-header,.ojjuda-settings,ojjuda-directory,.bottomnav,.sky-head,.topwrap,.topbar,.pagetitle,.dialog-head,.sheetTop,.adm-navigation) {
   font-family:var(--oj-font);letter-spacing:-.025em;
@@ -28,8 +28,8 @@ html[data-oj=agit] body.world-redesign:not(:has([data-park-action])) :is(.sidena
   color:var(--oj-highlight);background:var(--oj-tint);font-weight:800;
 }
 html[data-oj=agit] .main :is(.space-account,.space-arcade) {
-  --bg:#101117;--surface:#1c1e28;--surface-2:#282b38;--line:#363947;
-  --accent:#ff8391;--on-accent:#241119;--accent-ink:#ff98a4;--accent-soft:#38222e;
+  --bg:#181817;--surface:#232320;--surface-2:#302e29;--line:#3d3b36;
+  --accent:#d4b382;--on-accent:#292016;--accent-ink:#e5c89d;--accent-soft:#372e24;
   font-family:var(--oj-font);
 }
 html[data-oj=agit] .main :is(.space-arcade,.space-account) :is(.panel,.ojjuda-settings-group,.arcade-shortcuts,.ge),
