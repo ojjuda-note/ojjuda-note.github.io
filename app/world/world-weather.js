@@ -15,6 +15,7 @@ function createCoordinator(surface){
   let db,service,permission,account='',authRevision=0,knownAuth=false,started=false,starting=false;
   let authBound=false,permissionWatched=false,startTimer=0,startRetried=false;
   let unsubscribeChoice=()=>{},eventCell=null,lastCell='',lastFetch=0,retried=false,saved;
+  let failure=null;
   let suspended=!!surface.document?.hidden;
   function valid(value){
     return value&&(value.kind===null||value.kind==='rain'||value.kind==='snow')&&
@@ -25,11 +26,12 @@ function createCoordinator(surface){
       Number.isFinite(value.capturedAt)&&value.capturedAt<=Date.now()&&Date.now()-value.capturedAt<120000;
   }
   const snapshot=()=>({...state});
+  function notify(){for(const listener of subscribers)listener(snapshot());}
   function apply(value){
     cancel(expiryTimer);expiryTimer=0;
     state=valid(value)?{kind:value.kind,expiresAt:value.expiresAt}:{kind:null,expiresAt:0};
     try{if(state.expiresAt)surface.sessionStorage.setItem(KEY,JSON.stringify(state));else surface.sessionStorage.removeItem(KEY);}catch{}
-    for(const listener of subscribers)listener(snapshot());
+    notify();
     if(state.expiresAt&&!surface.document?.hidden)expiryTimer=later(()=>{
       apply(null);void refresh();
     },Math.max(1,state.expiresAt-Date.now()+1));
@@ -39,7 +41,7 @@ function createCoordinator(surface){
     cancel(pollTimer);cancel(expiryTimer);cancel(startTimer);pollTimer=0;expiryTimer=0;startTimer=0;
     if(clear)apply(null);
   }
-  function clear(){saved=null;retried=false;pause(true);}
+  function clear(){failure=null;saved=null;retried=false;pause(true);}
   function subscribe(listener){
     if(state.expiresAt&&state.expiresAt<=Date.now())apply(null);
     subscribers.add(listener);listener(snapshot());return()=>subscribers.delete(listener);
@@ -49,24 +51,36 @@ function createCoordinator(surface){
     if(account&&!surface.document?.hidden)pollTimer=later(()=>{pollTimer=0;void refresh();},delay);
   }
   function blocked(){
-    return service?.current(account)?.enabled===false||(permission&&permission.state!=='granted');
+    if(!account)return null;
+    if(service?.current(account)?.enabled===false||failure==='disabled')return 'disabled';
+    // Dismissing the browser prompt can report PERMISSION_DENIED without blocking the site.
+    if(permission?.state==='prompt')return 'prompt';
+    if(permission?.state==='denied'||failure==='denied')return 'denied';
+    return permission?.state==='granted'?null:'prompt';
   }
-  async function refresh(){
-    if(pending||!account||!db||!service?.readWeatherPosition||surface.document?.hidden||
-        (permission&&permission.state!=='granted'))return;
+  async function refresh({allowPrompt=false}={}){
+    if(pending||!account||!db||!service?.readWeatherPosition||surface.document?.hidden)return;
+    const block=blocked();
+    if(block&&!(allowPrompt&&block==='prompt'))return;
+    failure=null;
+    // Without Permissions API, only this explicit read can authorize a single result.
+    const invalidated=()=>{
+      const reason=blocked();
+      return reason!==null&&!(reason==='prompt'&&allowPrompt&&!permission);
+    };
     const apiKey=surface.OJJUDA_CONFIG?.supabaseKey;
     if(typeof apiKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(apiKey)||apiKey.length>256){clear();return;}
     cancel(pollTimer);pollTimer=0;
     const controller=new AbortController(),owner=account,request=++revision;
     const current=()=>request===revision&&account===owner&&!surface.document?.hidden;
-    pending={controller,request};
+    pending={controller,request};notify();
     let timeout=later(()=>controller.abort(),20000);
     try{
       const candidate=eventCell;eventCell=null;
-      const cell=await service.readWeatherPosition({db,accountId:owner,signal:controller.signal,cell:candidate});
+      const cell=await service.readWeatherPosition({db,accountId:owner,signal:controller.signal,cell:candidate,allowPrompt});
       if(!current())return;
       if(controller.signal.aborted)throw controller.signal.reason;
-      if(blocked()||!validCell(cell))throw Error('Location unavailable');
+      if(invalidated()||!validCell(cell))throw Error('Location unavailable');
       const key=cell.nx+','+cell.ny;
       if(lastCell&&lastCell!==key)apply(null);
       // Restore only after this account's permission and server preference passed.
@@ -80,17 +94,18 @@ function createCoordinator(surface){
       const data=await response.json();
       if(!current())return;
       if(controller.signal.aborted)throw controller.signal.reason;
-      if(blocked()||!valid(data))throw Error('Expired weather');
+      if(invalidated()||!valid(data))throw Error('Expired weather');
       lastCell=key;lastFetch=Date.now();retried=false;apply(data);schedule(INTERVAL);
     }catch(error){
       if(!current())return;
+      failure=error?.code;
       apply(null);saved=null;eventCell=null;
-      if(blocked()||['disabled','denied','unsupported'].includes(error?.code)){retried=false;return;}
+      if(blocked()||failure==='unsupported'){retried=false;return;}
       // One short recovery attempt, then wait for the next ordinary refresh.
       const delay=retried?INTERVAL:RETRY;retried=!retried;schedule(delay);
     }finally{
       cancel(timeout);
-      if(pending?.request===request){pending=null;for(const listener of subscribers)listener(snapshot());}
+      if(pending?.request===request){pending=null;notify();}
     }
   }
   function receive(event){
@@ -104,14 +119,18 @@ function createCoordinator(surface){
     const next=session?.user&&!session.user.is_anonymous?session.user.id:'';
     if(knownAuth&&next===account)return;
     const previous=account;knownAuth=true;unsubscribeChoice();unsubscribeChoice=()=>{};
-    pause(true);account=next;retried=false;
+    account=next;failure=null;pause(true);retried=false;
     if(previous||!account)saved=null;
     if(!account)return;
     const owner=account;
     unsubscribeChoice=service.subscribe(owner,choice=>{
       if(owner!==account)return;
       if(!choice.enabled)clear();
-      else if(!pending&&!surface.document?.hidden)schedule(0);
+      else if(!pending){
+        if(failure==='disabled')failure=null;
+        notify();
+        if(!surface.document?.hidden)schedule(0);
+      }
     });
     schedule(0);
   }
@@ -132,10 +151,13 @@ function createCoordinator(surface){
         try{
           permission=await surface.navigator.permissions?.query({name:'geolocation'});
           permission?.addEventListener?.('change',()=>{
-            if(permission.state!=='granted')clear();else schedule(0);
+            failure=null;
+            if(permission.state!=='granted')clear();
+            else if(!pending)schedule(0);
           });
-          if(permission?.state!=='granted')clear();
-        }catch{permissionWatched=false;/* The location service will refuse GPS. */}
+          if(permission?.state==='granted'){if(!pending)schedule(0);}
+          else if(!pending)clear();
+        }catch{permissionWatched=false;/* Only a manual request can proceed. */}
       })();}
       const result=await Promise.resolve(sessionRead).catch(error=>({error}));
       if(version===authRevision){
@@ -148,7 +170,7 @@ function createCoordinator(surface){
       clear();
       const delay=startRetried?INTERVAL:RETRY;startRetried=!startRetried;
       if(!surface.document?.hidden)startTimer=later(()=>void start(),delay);
-    }finally{starting=false;}
+    }finally{starting=false;notify();}
   }
   function visible(){
     if(surface.document?.hidden){suspended=true;pause();return;}
@@ -172,11 +194,21 @@ function createCoordinator(surface){
   if(surface.document?.readyState==='loading')surface.document.addEventListener('DOMContentLoaded',()=>void start(),{once:true});
   else void start();
   async function retry(){
-    if(!started)await start();
-    if(account&&!blocked()&&!pending)await refresh();
+    if(account&&!pending&&!starting)await refresh({allowPrompt:true});
   }
   function getStatus(){
-    return {pending:!!pending,reason:starting||pending?'날씨 확인 중…':!knownAuth?'날씨 연결을 확인해 주세요.':!account?'로그인 후 날씨를 확인할 수 있어요.':blocked()?'위치 사용 설정·권한을 확인해 주세요.':'날씨를 확인하지 못했어요. 다시 시도해 주세요.'};
+    const block=blocked(),busy=starting||!!pending;
+    const reason=busy?'날씨 확인 중…':
+      !knownAuth?'날씨 연결을 확인해 주세요.':
+      !account?'로그인 후 날씨를 확인할 수 있어요.':
+      block==='disabled'?'아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.':
+      block==='denied'?'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.':
+      failure==='unsupported'?'이 기기·브라우저에서는 위치를 사용할 수 없어요.':
+      block==='prompt'?'날씨를 보려면 기기 위치 권한을 허용해 주세요.':
+      '날씨를 확인하지 못했어요. 다시 시도해 주세요.';
+    const action=busy||!account||block==='denied'?null:
+      block==='disabled'?'settings':block==='prompt'?'prompt':'retry';
+    return {pending:!!pending,reason,blocked:block,action};
   }
   return Object.freeze({subscribe,retry,getStatus,getState:()=>valid(state)?snapshot():{kind:null,expiresAt:0},isAccount:id=>id===account,clear});
 }

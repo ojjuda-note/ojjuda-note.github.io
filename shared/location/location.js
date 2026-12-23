@@ -485,7 +485,7 @@ function weatherPosition(signal,existing){
     }catch(error){finish(locationError(error));}
   });
 }
-async function readWeatherPosition({db,accountId,signal,cell}={}){
+async function readWeatherPosition({db,accountId,signal,cell,allowPrompt=false}={}){
   if(!db||!accountId)throw failure('disabled');
   const controller=new AbortController(),cancel=()=>controller.abort(signal?.reason);
   let permission;
@@ -497,22 +497,27 @@ async function readWeatherPosition({db,accountId,signal,cell}={}){
     check();
     const choice=await preference(db,accountId,{refresh:true,signal:controller.signal});check();
     if(!choice.enabled)throw failure('disabled');
-    permission=await navigator.permissions?.query({name:'geolocation'});check();
-    if(permission?.state!=='granted')throw failure('denied');
-    permission.addEventListener?.('change',revoked);
-    let grid=cell&&Number.isInteger(cell.nx)&&cell.nx>=1&&cell.nx<=149&&Number.isInteger(cell.ny)&&cell.ny>=1&&cell.ny<=253&&
+    try{permission=await navigator.permissions?.query({name:'geolocation'});}catch{/* Permission cannot be queried here. */}
+    check();
+    if(permission?.state==='denied')throw failure('denied');
+    const needsPrompt=permission?.state!=='granted';
+    if(needsPrompt&&(!allowPrompt||(permission&&permission.state!=='prompt')))throw failure('prompt');
+    permission?.addEventListener?.('change',revoked);
+    // A manual permission request needs a fresh browser fix, even with a recent grid.
+    let grid=!needsPrompt&&cell&&Number.isInteger(cell.nx)&&cell.nx>=1&&cell.nx<=149&&Number.isInteger(cell.ny)&&cell.ny>=1&&cell.ny<=253&&
       Number.isFinite(cell.capturedAt)&&cell.capturedAt<=Date.now()&&Date.now()-cell.capturedAt<120000?
       {nx:cell.nx,ny:cell.ny,capturedAt:cell.capturedAt}:null;
     if(!grid){
       await authorizePosition(db,accountId,{weather:true,signal:controller.signal});check();
       const cached=memory.get(accountId);
-      const position=freshPosition(cached)?cached:await weatherPosition(controller.signal,featureReads.get(accountId));
+      const position=needsPrompt?await weatherPosition(controller.signal):
+        freshPosition(cached)?cached:await weatherPosition(controller.signal,featureReads.get(accountId));
       check();grid=weatherCell(position);
       if(!grid)throw failure('unavailable');
     }
     // A settings change while GPS was pending must invalidate its result.
     const latest=await preference(db,accountId,{refresh:true,signal:controller.signal});check();
-    if(!latest.enabled||permission.state!=='granted')throw failure(latest.enabled?'denied':'disabled');
+    if(!latest.enabled||(permission&&permission.state!=='granted'))throw failure(latest.enabled?'denied':'disabled');
     await authorizePosition(db,accountId,{weather:true,signal:controller.signal});check();
     return grid;
   }finally{

@@ -248,7 +248,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await profile.isVisible(),true);
   });
 
-test('Member home opens the directory with a live weather clock and keeps retired rooftop hidden and supports activities and swipes',async t=>{
+async function openDirectory(t){
  const page=await open(t);
  await page.evaluate(()=>{
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
@@ -259,6 +259,47 @@ test('Member home opens the directory with a live weather clock and keeps retire
  const sky=page.locator('#world-group-tab agit-sky');
  await sky.locator('time').waitFor();
  await page.locator('#world-group-tab #directory-query').waitFor();
+ return {page,sky};
+}
+
+test('Directory weather offers only the relevant action and keeps permission retry busy',async t=>{
+ const {page,sky}=await openDirectory(t);
+ const button=sky.locator('button'),link=sky.locator('a');
+ await page.evaluate(()=>{
+   window.retryCount=0;
+   window.OjjudaWeather={
+     getState:()=>({expiresAt:0}),getStatus:()=>window.weatherStatus,
+     retry:()=>new Promise(resolve=>{window.retryCount++;window.finishRetry=resolve;})
+   };
+ });
+ const show=async(action,reason)=>{
+   await page.evaluate(status=>{
+     window.weatherStatus=status;dispatchEvent(new Event('ojjuda:weatherchange'));
+   },{action,reason});
+   assert.equal(await sky.locator('small').innerText(),reason);
+ };
+ await show('settings','아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.');
+ assert.equal(await link.innerText(),'위치 설정');assert.ok(await link.isVisible());
+ assert.equal(await link.getAttribute('href'),'/world.html?tab=my');assert.ok(await button.isHidden());
+ await show('prompt','날씨를 보려면 기기 위치 권한을 허용해 주세요.');
+ assert.ok(await link.isHidden());assert.equal(await button.innerText(),'위치 권한 허용');
+ await button.click();
+ assert.equal(await page.evaluate(()=>window.retryCount),1);
+ await show(null,'날씨 확인 중…');
+ assert.ok(await button.isDisabled());assert.ok(await button.isVisible());assert.equal(await button.innerText(),'확인 중…');
+ await page.evaluate(()=>{
+   window.weatherStatus={action:'retry',reason:'날씨를 확인하지 못했어요. 다시 시도해 주세요.'};
+   window.finishRetry();
+ });
+ assert.equal(await sky.locator('small').innerText(),'날씨를 확인하지 못했어요. 다시 시도해 주세요.');
+ assert.ok(await button.isEnabled());assert.ok(await button.isVisible());
+ assert.equal(await button.innerText(),'날씨 다시 확인');assert.ok(await link.isHidden());
+ await show(null,'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.');
+ assert.ok(await button.isHidden());assert.ok(await link.isHidden());
+});
+
+test('Member home opens the directory with a live weather clock and keeps retired rooftop hidden and supports activities and swipes',async t=>{
+ const {page,sky}=await openDirectory(t);
  assert.match(await sky.locator('time').innerText(),/^\d\d:\d\d$/);
  assert.equal(await sky.locator('small').innerText(),'눈');
  await page.evaluate(()=>{window.OjjudaWeather.getState=()=>({kind:'rain',expiresAt:Date.now()+60000});dispatchEvent(new Event('ojjuda:weatherchange'));});
