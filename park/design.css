@@ -376,3 +376,15 @@ html body .shell > .col > .main { container: park-content / inline-size; }
 .reply-pages button { min-height:44px }
 .park-original-card { margin:8px 12px;min-height:44px }
 @media(max-width:620px){.detail-screen #reply-list > .reply-card{flex-basis:100%}}
+
+#main .park-photo-cards .card-actions [data-reaction="like"][aria-pressed="true"] svg {
+  color: #ffafbd;
+  filter: drop-shadow(0 1px 2px #36051b);
+}
+#main .park-photo-cards .card-actions [data-reaction="like"][aria-busy="true"] {
+  background: #15202bc9;
+  border-radius: 14px;
+  outline: 1px dashed #fff;
+  outline-offset: -2px;
+  opacity: 1;
+}

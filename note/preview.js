@@ -1086,7 +1086,15 @@ function shownName(card) {
   return card.id ? anonAlias(card.id, card.created_at) : { name: '익명', icon: 'ㅇ' };
 }
 
-let cardDateFormatter;
+let cardDateFormatter, postedTimeFormatter;
+function postedTimeLabel(value) {
+  const posted = new Date(value);
+  if (!value || !Number.isFinite(posted.getTime())) return '시간 미상';
+  postedTimeFormatter ??= new Intl.DateTimeFormat('ko-KR', {
+    month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Seoul'
+  });
+  return postedTimeFormatter.format(posted);
+}
 function dateLabel(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
@@ -1421,8 +1429,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const person = node('span');
   const who = shownName(card);
   person.append(node('strong', '', who.name));
-  const posted = new Date(card.created_at);
-  person.append(node('small', '', card.created_at && Number.isFinite(posted.getTime()) ? posted.toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}) : '시간 미상'));
+  person.append(node('small', '', postedTimeLabel(card.created_at)));
   const avatar = node('span', 'avatar', ''); avatar.dataset.genderCard = card.id || '';
   paintGender(avatar, genderCache.get(card.id) || 'private'); wantGender(card.id);
   meta.append(avatar, person);
@@ -2500,12 +2507,27 @@ async function toggleReaction(cardId, reaction) {
     const band = cache.get(cardId)?.distance_band;
     const valid = positionIsRecent(nearbyPosition);
     if (data.kind === 'memo' && band && valid && locationIsEnabled()) data.distance_band = band;
-    replaceVisibleCard(data);
-    if ((reaction === 'like' && feedSort === 'popular') || (reaction === 'bookmark' && feedMode === 'saved')) await loadFeed();
+    const previous = cache.get(cardId);
+    // A count change alone should not remount the photo or restart playback.
+    if (reaction === 'like' && previous && canDisplayTaggedCard(data)
+        && previous.distance_band === data.distance_band
+        && columns.split(',').every(name => name === 'is_liked' || name === 'like_count'
+          || JSON.stringify(previous[name]) === JSON.stringify(data[name]))) {
+      cache.set(cardId, data);
+      for (const button of document.querySelectorAll('[data-reaction="like"]')) {
+        if (button.dataset.cardId !== cardId) continue;
+        button.setAttribute('aria-pressed', String(!!data.is_liked));
+        button.setAttribute('aria-label', data.is_liked ? '공감 취소' : '공감');
+        button.removeAttribute('aria-busy');
+        button.querySelector('.action-count').textContent = String(data.like_count || 0);
+      }
+    } else replaceVisibleCard(data);
+    // Keep the reader's page, snapshot and order until the next feed refresh.
+    if (reaction === 'bookmark' && feedMode === 'saved') await loadFeed();
     message(reaction === 'bookmark' ? (data.is_bookmarked ? '메모함에 담았어요.' : '메모함에서 뺐어요.') : '');
-  } catch (error) {
+  } catch {
     if (session?.user?.id !== userId || identityEpoch !== epoch) return;
-    console.warn('Note reaction:', error);
+    if (!locationIsEnabled() || !positionIsRecent(nearbyPosition)) clearCardDistances();
     // Restore the last confirmed state if the write or its verification fails.
     if (cache.has(cardId)) replaceVisibleCard(cache.get(cardId));
     message('반영 여부를 확인하지 못했어요. 카드를 새로고침한 뒤 다시 확인해 주세요.');

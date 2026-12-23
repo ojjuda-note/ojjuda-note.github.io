@@ -57,7 +57,7 @@ async function fixture(t, {
   };
   w.OJJUDA_CONFIG = {supabaseUrl:'https://fixture.test',supabaseKey:'fixture'};
   w.supabase = {createClient:() => client};
-  w.eval(read('note/preview.js'));
+  w.eval(read('note/preview.js') + '\nwindow.hasFreshArea = () => positionIsFresh(nearbyPosition);');
   const settle = async(turns = 20) => {
     for (let i = 0; i < turns; i++) await new Promise(resolve => w.setTimeout(resolve, 0));
   };
@@ -132,7 +132,8 @@ test('a quiet re-check that stays in the same area does not reload the feed', as
   f.openNearby();await f.settle();
   assert.deepEqual(f.nearbyFeeds().map(({args}) => args.p_lat), [36.3501]);
   finish({latitude:36.352,longitude:127.434,accuracy:25,capturedAt:Date.now()});
-  assert.ok(await f.until(() => f.doc.querySelector('#park-distance-status span')?.textContent === '현재 위치 기준'));
+  assert.ok(await f.until(() => f.w.hasFreshArea()));
+  assert.equal(f.doc.querySelector('#park-distance-status').hidden,true);
   await f.settle();
   assert.ok(f.calls.position >= 1, 'the stored fix is still compared with the phone');
   assert.equal(f.nearbyFeeds().filter(({args}) => args.p_lat === 36.352).length, 0);

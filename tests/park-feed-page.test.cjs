@@ -199,3 +199,51 @@ test('member like is painted immediately, deduplicated while pending and rolled 
   assert.equal(button().disabled,false);
   assert.match(f.doc.querySelector('.note-feature-message').textContent,/확인하지 못했어요/);
 });
+
+test('Popular keeps the second page, card and snapshot through like and undo', async t => {
+  const f = fixture(t);
+  await f.load('popular');
+  await f.load('popular', true);
+  const target = id(22);
+  const button = f.doc.querySelector(`[data-reaction="like"][data-card-id="${target}"]`);
+  const pages = f.calls.length;
+  const snapshot = f.run('feedSnapshot');
+  f.run(`noteState={is_restricted:false};
+    window.confirmed={...cache.get('${target}')};window.writes=0;
+    const schema=client.schema;
+    client.schema=()=>({...schema(),from:table=>{
+      const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:{...confirmed}}),
+        insert:async()=>{writes++;confirmed.is_liked=true;confirmed.like_count+=2;return {error:null}},
+        delete:()=>{writes++;confirmed.is_liked=false;confirmed.like_count--;return q}};
+      return q;
+    }});`);
+  for (const [liked,count] of [[true,'81'],[false,'80']]) {
+    const pending = f.run(`toggleReaction('${target}','like')`);
+    assert.equal(button.getAttribute('aria-busy'),'true');
+    await f.run(`toggleReaction('${target}','like')`);
+    await pending;
+    assert.equal(f.calls.length,pages);
+    assert.equal(f.run('feedSnapshot'),snapshot);
+    assert.equal(f.doc.querySelectorAll('#feed-list article[data-card-id]').length,25);
+    assert.ok(button.isConnected);
+    assert.equal(button.hasAttribute('aria-busy'),false);
+    assert.equal(button.disabled,false);
+    assert.equal(button.getAttribute('aria-pressed'),String(liked));
+    assert.equal(button.querySelector('.action-count').textContent,count);
+  }
+  assert.equal(f.w.writes,2);
+});
+
+test('a failed reaction after location opt-out also clears cached bands',async t=>{
+  const f=fixture(t);
+  f.rows[0].distance_band='2km';
+  await f.load('nearby');
+  f.run(`noteState={is_restricted:false};client.schema=()=>({from:()=>({insert:()=>new Promise(resolve=>window.fail=resolve)})})`);
+  const pending=f.run(`toggleReaction('${id(1)}','like')`);
+  f.w.OjjudaLocation.parkChoice=()=>({enabled:false});
+  f.w.fail({error:{message:'private error detail'}});
+  await pending;
+  assert.equal(f.run(`cache.get('${id(1)}').distance_band`),undefined);
+  assert.equal(f.doc.querySelector('[data-park-distance]'),null);
+  assert.doesNotMatch(f.doc.body.textContent,/private error detail/);
+});
