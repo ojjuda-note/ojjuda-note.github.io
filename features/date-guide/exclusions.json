@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "bce15cb82270606233087703a59c5fec9d1252b2b0751273e181fad36d23f373",
-      "count": 1119,
+      "sha256": "ea895c2bbad6cef8d3d78b37d9993e04bb916371ce97e9daa360508d5780e5ca",
+      "count": 1136,
       "checkedAt": "2026-12-23"
     }
   ],
@@ -139,6 +139,13 @@
       "catalog": "festivals",
       "matchedId": "jeju-beach-christmas-hamdeok-2026",
       "matchedName": "2026 제주 비치 크리스마스 (함덕)",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "official:tongyeong-yisunsin-park",
+      "catalog": "festivals",
+      "matchedId": "tongyeong-yisunsin-sunrise-2027",
+      "matchedName": "2027 통영 해맞이 행사(이순신과 함께하는)",
       "reason": "같은 이름과 주소 또는 지도 위치"
     }
   ]
