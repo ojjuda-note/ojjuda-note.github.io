@@ -459,7 +459,11 @@ function drawDirectory(){
  const rows=[...deleting,...directory];
  const signature=JSON.stringify([onlyMine,directoryQuery,directorySort,...rows,...rows.map(r=>roomCover(r))]);
  if(signatures.get(box)!==signature){
-  box.innerHTML=directoryCards(rows)||`<div class="empty">${onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.')}${onlyMine?'<div class="actions"><button type="button" data-action="search-all">'+(search?'전체 그룹에서 다시 찾기':'추천 그룹 보기')+'</button><button type="button" class="primary" data-action="create">그룹 만들기</button></div>':''}</div>`;
+  const message=onlyMine?(search?'내 그룹에서 검색 결과가 없어요.':'아직 가입한 그룹이 없어요.'):(search?'검색한 그룹이 없어요.':'첫 그룹을 만들어 보세요.');
+  const reset=search?'<button type="button" data-action="clear-group-search">검색 지우기</button>':'';
+  const more=onlyMine?'<button type="button" data-action="search-all">'+(search?'전체 그룹에서 다시 찾기':'추천 그룹 보기')+'</button>':'';
+  const create=onlyMine&&!search?'<button type="button" class="primary" data-action="create">그룹 만들기</button>':'';
+  box.innerHTML=directoryCards(rows)||`<div class="empty">${message}${search||onlyMine?`<div class="actions">${reset}${more}${create}</div>`:''}</div>`;
   signatures.set(box,signature);
  }
  $('#directory-more').hidden=!directoryHasMore;
@@ -736,6 +740,11 @@ if(b.dataset.acceptInvite||b.dataset.declineInvite){
 if(b.dataset.previewGroup){
  const r=directory.find(item=>item.id===b.dataset.previewGroup)||rooms.find(item=>item.id===b.dataset.previewGroup);
  if(r)dialog('그룹 미리보기',`<div class="group-preview"><h3>${esc(r.name)}</h3><p>${esc(r.description||'아직 소개가 없어요.')}</p><p>${r.owner_name?'방장 '+esc(r.owner_name)+' · ':''}멤버 ${Number(r.member_count)||0}명</p><p>${r.password_required?'비밀번호 가입':r.auto_join?'자동 가입':'가입 승인 필요'}</p></div>`);
+ return;
+}
+if(b.dataset.action==='clear-group-search'){
+ const input=$('#directory-query');
+ if(input&&directoryQuery){input.value='';input.form.requestSubmit();}
  return;
 }
 if(b.dataset.action==='search-all'){root.querySelector('.mine-toggle')?.click();return;}
