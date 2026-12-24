@@ -324,6 +324,33 @@ body {
 
 .install-head b { color: var(--ink-soft); font-weight: 700; }
 
+.install-guide {
+  display: grid;
+  gap: 8px;
+}
+
+.install-guide p {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid #d9cffb;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.install-guide b { color: var(--ink); font-weight: 750; }
+
+.install-guide .install-caution {
+  border-color: #f3d7ab;
+  background: #fff8ec;
+  color: #7a5a2b;
+}
+
+.install-guide .install-caution b { color: #8f4a08; }
+
 .app-list {
   list-style: none;
   margin: 0;
