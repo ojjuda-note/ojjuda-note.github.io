@@ -49,11 +49,11 @@ android {
                     }
                 } else if (app in newerApps) {
                     // Keep the existing -PnewAppVersion* release interface.
-                    // Lifetime 2.0.8 was code 17; its next candidate is 18.
+                    // Lifetime 2.0.9 was code 18; the watch/Health Connect sleep removal is code 19.
                     versionCode = providers.gradleProperty("newAppVersionCode")
-                        .orElse(if (app == "lifetime") "18" else "5").get().toInt()
+                        .orElse(if (app == "lifetime") "19" else "5").get().toInt()
                     versionName = providers.gradleProperty("newAppVersionName")
-                        .orElse(if (app == "lifetime") "2.0.9" else "1.0.3").get()
+                        .orElse(if (app == "lifetime") "2.0.10" else "1.0.3").get()
                 }
             }
         }
