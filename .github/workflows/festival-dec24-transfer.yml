@@ -1,0 +1,2064 @@
+name: Apply reviewed December 24 festival data
+on:
+  push:
+    branches: [codex/festival-20261224-transfer]
+    paths: [.github/workflows/festival-dec24-transfer.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate only reviewed data and verify exact output hashes
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/apply-dec24.mjs" <<'OJ_DEC24_SCRIPT_END'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {pathToFileURL} from 'node:url';
+          
+          const [rootArg,deltaArg,expectedArg] = process.argv.slice(2);
+          assert(rootArg && deltaArg, 'Usage: apply_dec24_update.mjs ROOT DELTA [EXPECTED_RECEIPT]');
+          const root = path.resolve(rootArg);
+          const delta = JSON.parse(fs.readFileSync(deltaArg,'utf8'));
+          const hash = (bytes,algorithm='sha256') => createHash(algorithm).update(bytes).digest('hex');
+          const blob = bytes => hash(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`),bytes]),'sha1');
+          const read = p => fs.readFileSync(path.join(root,p));
+          const write = (p,text) => {const dest=path.join(root,p);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);};
+          for (const input of delta.inputFiles) assert.equal(blob(read(input.path)),input.sha,`Input changed: ${input.path}`);
+          
+          const eventPath='games/festival-schedule/events.json';
+          const original=JSON.parse(read(eventPath));
+          const events=structuredClone(original);
+          const existing=new Map(events.events.map(e=>[e.id,e]));
+          assert.equal(existing.size,events.events.length,'Existing ID collision');
+          for (const change of delta.updates) {
+            assert.deepEqual(existing.get(change.id),change.before,`Stale record: ${change.id}`);
+            assert.equal(change.after.id,change.id,'ID must be preserved');
+            assert.equal(change.after.sourceCheckedAt,delta.checkedAt);
+            const index=events.events.findIndex(e=>e.id===change.id);
+            events.events[index]=change.after;
+          }
+          for (const event of delta.newEvents) {
+            assert(!existing.has(event.id),`Duplicate new ID: ${event.id}`);
+            assert.equal(event.sourceCheckedAt,delta.checkedAt);
+            existing.set(event.id,event);
+            events.events.push(event);
+          }
+          events.updatedAt=delta.checkedAt;
+          write(eventPath,JSON.stringify(events,null,2)+'\n');
+          const changed=[eventPath];
+          
+          if (delta.newEvents.length) {
+            const regPath='games/festival-schedule/registrations.js';
+            const oldReg=read(regPath).toString('utf8');
+            const match=oldReg.match(/\/\* registrations \*\/([\s\S]*?)\/\* registrations \*\//);
+            assert(match,'Registration markers');
+            const oldGroups=JSON.parse(match[1]);
+            const oldIds=new Set(Object.values(oldGroups).flat());
+            const newIds=delta.newEvents.map(e=>e.id).sort();
+            for(const id of newIds) assert(!oldIds.has(id),`Registration already exists: ${id}`);
+            const stamp=String(delta.registrationTimestamp);
+            assert(!Object.hasOwn(oldGroups,stamp),'Registration timestamp collision');
+            assert.equal(new Date((Number(stamp)+9*3600)*1000).toISOString().slice(0,10),delta.checkedAt,'Registration Seoul date');
+            assert(match[1].endsWith('}'),'Registration group format');
+            const newText=match[1].slice(0,-1)+',\n'+JSON.stringify(stamp)+':'+JSON.stringify(newIds)+'}';
+            const newGroups=JSON.parse(newText);
+            for(const [key,value] of Object.entries(oldGroups)) assert.deepEqual(newGroups[key],value,'Existing registrations preserved');
+            const newReg=oldReg.replace(match[0],'/* registrations */'+newText+'/* registrations */');
+            write(regPath,newReg);changed.push(regPath);
+            const indexPath='games/festival-schedule/index.html';
+            const index=read(indexPath).toString('utf8');
+            const tag='/games/festival-schedule/registrations.js?v=';
+            assert.equal(index.split(tag).length,2,'One registration script');
+            const updated=index.replace(/(\/games\/festival-schedule\/registrations\.js\?v=)[a-zA-Z0-9_-]+/,'$1'+hash(Buffer.from(newReg)).slice(0,12));
+            assert.notEqual(updated,index);
+            write(indexPath,updated);changed.push(indexPath);
+          }
+          
+          if(Object.keys(delta.photoEntries || {}).length) {
+            const photoPath='features/doori/catalog-photos.json';
+            const source=read(photoPath).toString('utf8');
+            const photos=JSON.parse(source);
+            const allEvents=new Map(events.events.map(e=>[e.id,e]));
+            for(const [id,entry] of Object.entries(delta.photoEntries)) {
+              const event=allEvents.get(id);assert(event,`Photo event ${id}`);
+              assert.equal(entry.name,event.title);assert.equal(entry.location,event.venue);
+              assert(photos.albums[entry.album]?.length,`Existing photo album: ${entry.album}`);
+              photos.events[id]=entry;
+            }
+            const begin=source.indexOf('  "events": {\n');
+            const end=source.indexOf('\n  },\n  "albums": {',begin);
+            assert(begin>=0&&end>begin,'Photo section format');
+            const section='  "events": {\n'+Object.entries(photos.events).map(([id,value])=>'    '+JSON.stringify(id)+': '+JSON.stringify(value)).join(',\n');
+            let updated=source.slice(0,begin)+section+source.slice(end);
+            updated=updated.replace(/("sourceCheckedAt": ")\d{4}-\d{2}-\d{2}("\s*,)/,'$1'+delta.checkedAt+'$2');
+            const parsed=JSON.parse(updated);
+            assert.deepEqual(parsed.restaurants,JSON.parse(source).restaurants);
+            assert.deepEqual(parsed.albums,JSON.parse(source).albums);
+            write(photoPath,updated);changed.push(photoPath);
+          }
+          
+          // Required publication-manifest generation; no test suite or manual CI run.
+          const {validateRepository}=await import(pathToFileURL(path.join(root,'features/date-guide/validate.mjs')));
+          const generated=validateRepository({rootDir:root,writeExclusions:true,checkedAt:delta.checkedAt});
+          assert(generated.ok&&generated.wroteExclusions,JSON.stringify(generated));
+          changed.push('features/date-guide/exclusions.json');
+          const audit={...delta.audit,result:{...delta.audit.result,totalAfter:events.events.length,manifestGeneration:generated}};
+          const auditPath='ops/festival-candidate-audit-20261224.json';
+          write(auditPath,JSON.stringify(audit,null,2)+'\n');changed.push(auditPath);
+          
+          const receipt={checkedAt:delta.checkedAt,totalBefore:original.events.length,totalAfter:events.events.length,newCount:delta.newEvents.length,updatedCount:delta.updates.length,files:changed.map(p=>{const bytes=read(p);return {path:p,bytes:bytes.length,sha:blob(bytes),sha256:hash(bytes)};})};
+          if(expectedArg) assert.deepEqual(receipt,JSON.parse(fs.readFileSync(expectedArg,'utf8')),'Reviewed output hashes');
+          console.log(JSON.stringify(receipt,null,2));
+          OJ_DEC24_SCRIPT_END
+          cat > "$RUNNER_TEMP/dec24-delta.json" <<'OJ_DEC24_DELTA_END'
+          {
+            "checkedAt": "2026-12-24",
+            "inputFiles": [
+              {
+                "path": "AGENTS.md",
+                "sha": "d30158164f0de373c9fb3e20e37e2f63e2cdf69b",
+                "size": 23045
+              },
+              {
+                "path": "games/festival-schedule/MAINTENANCE.md",
+                "sha": "bcac02d49971bacfd9ae961bd812100856737dc4",
+                "size": 13499
+              },
+              {
+                "path": "games/festival-schedule/events.json",
+                "sha": "c394e7a2ddb10d7563418e4d304ace5779612b46",
+                "size": 1480579
+              },
+              {
+                "path": "games/festival-schedule/registrations.js",
+                "sha": "f19a5f6e6417a8ef96542275d9fac773f5b5bc11",
+                "size": 42959
+              },
+              {
+                "path": "games/festival-schedule/index.html",
+                "sha": "9c8af8a5436c84c1da5fa24245189d202cad3665",
+                "size": 14804
+              },
+              {
+                "path": "games/festival-schedule/validate.mjs",
+                "sha": "49b8f20bbc9120e1dce5d64af3d0b8cc917c9154",
+                "size": 5096
+              },
+              {
+                "path": "games/festival-schedule/core.js",
+                "sha": "c516cf5eb545a1a1ff73dbcd2e6743ea2519702a",
+                "size": 14628
+              },
+              {
+                "path": "features/date-guide/MAINTENANCE.md",
+                "sha": "76b485cf549363487a6b379220f6cd0c06832101",
+                "size": 15331
+              },
+              {
+                "path": "features/date-guide/model.js",
+                "sha": "3a8197bad84d794263a889768e95f43d569ced01",
+                "size": 14111
+              },
+              {
+                "path": "features/date-guide/validate.mjs",
+                "sha": "c02732577a6f45a6e5dff1273aefc7de79423d58",
+                "size": 18556
+              },
+              {
+                "path": "features/date-guide/places.json",
+                "sha": "376f2344f0b294d576576b96fe90dcdc8c8d20c0",
+                "size": 3422669
+              },
+              {
+                "path": "features/date-guide/drives.json",
+                "sha": "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb",
+                "size": 153265
+              },
+              {
+                "path": "features/date-guide/exclusions.json",
+                "sha": "782c20b0c17aa83c998f0736fbf4c6ec9a859d3e",
+                "size": 5909
+              },
+              {
+                "path": "features/doori/walks.json",
+                "sha": "e203f39b733d4a49b63d6e7df38ca488f01e58ca",
+                "size": 1134883
+              },
+              {
+                "path": "features/doori/date-model.js",
+                "sha": "8494ed26d9ca44477569078c613cebffda8e72ad",
+                "size": 19002
+              },
+              {
+                "path": "features/doori/discovery.js",
+                "sha": "31c082f4756942f7f5e6414c4b5cc3ff2d0114a3",
+                "size": 5097
+              },
+              {
+                "path": "features/doori/catalog-photos.json",
+                "sha": "0c5d52b7997dc8042b2128b009cd022f8fa72dbd",
+                "size": 467156
+              },
+              {
+                "path": "games/certified-restaurants/restaurants.json",
+                "sha": "c170ade43696ff74c5f2f1e17885a0a99232fcb0",
+                "size": 3121762
+              },
+              {
+                "path": "ops/festival-candidate-audit-20261223.json",
+                "sha": "f8fc1ad9c52dc9854834bb290d576a70a453ca5f",
+                "size": 69751
+              },
+              {
+                "path": ".github/workflows/pages-publish.yml",
+                "sha": "94cd965b67f4eacbc5f87b513f4d0e1aa8225629",
+                "size": 14469
+              }
+            ],
+            "registrationTimestamp": 1798112805,
+            "newEvents": [
+              {
+                "id": "samcheok-beach-countdown-2027",
+                "title": "2027 삼척해변 카운트다운",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "강원",
+                "city": "삼척시",
+                "venue": "삼척해변 특설무대·백사장 일원",
+                "address": "강원특별자치도 삼척시 갈천동 14-11 일대",
+                "lat": 37.468333,
+                "lng": 129.169169,
+                "geoApprox": true,
+                "summary": "삼척해변에서 공연과 카운트다운, 드론 라이트쇼·멀티미디어 불꽃쇼, 소망로드·아트월로 새해를 맞는 행사입니다.",
+                "scheduleNote": "12/31 20:30~1/1 00:30. 에일리·코요태 공연, 카운트다운·불꽃쇼·드론쇼와 부대행사 운영.",
+                "priceNote": "요금은 공식 안내 확인.",
+                "accessNote": "지도는 삼척해변 대표 위치입니다. 특설무대·출입 동선과 참여 조건은 공식·현장 안내 확인.",
+                "sourceName": "삼척시·삼척관광문화재단",
+                "sourceUrl": "https://www.stcf.or.kr/01299/01433/01331.web?amode=view&gcode=1009&groupText=%EC%82%BC%EC%B2%99%EC%8B%9C&idx=1146",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                  "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=162915ee-1787-4d10-be93-3c5263b39ed2"
+                ]
+              },
+              {
+                "id": "samcheok-new-year-sunrise-2027",
+                "title": "2027 삼척 새해 해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "강원",
+                "city": "삼척시",
+                "venue": "삼척해수욕장·건의령·임원항·월천해수욕장·덕산해변·댓재공원 정상·개산리 울릉도 전망대·한치재·이사부광장",
+                "address": "",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "summary": "삼척시 관내 9곳에서 새해 첫 일출을 맞고 지역별 행사와 떡국 나눔을 진행합니다.",
+                "scheduleNote": "1/1 05:00부터 장소별 진행. 삼척해수욕장, 도계읍 건의령, 원덕읍 임원항·월천해수욕장, 근덕면 덕산해변, 하장면 댓재공원 정상, 노곡면 개산리 울릉도 전망대, 남양동 한치재, 정라동 이사부광장. 정라동 이사부광장은 06:00 시작. 다른 장소별 상세 시작·종료 시각은 공식 안내 확인.",
+                "priceNote": "요금은 공식 안내 확인.",
+                "accessNote": "9개 장소를 함께 안내하는 통합 항목입니다. 방문할 행사장별 참여 조건·진입 동선을 확인해 주세요.",
+                "sourceName": "삼척시 보도자료",
+                "sourceUrl": "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                  "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145268&amode=view",
+                  "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9424%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp"
+                ],
+                "locationStatus": "unmapped"
+              },
+              {
+                "id": "yangyang-naksan-countdown-2027",
+                "title": "2027 양양 새해맞이 카운트다운 불꽃쇼",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "강원",
+                "city": "양양군",
+                "venue": "낙산해변 세인트더스위트양양 앞 해변",
+                "address": "강원특별자치도 양양군 강현면 낙산해변 일원",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "summary": "낙산해변에서 지역 음악인·초대가수 공연과 카운트다운, 새해 불꽃쇼를 여는 행사입니다.",
+                "scheduleNote": "12/31 20:30~1/1 00:30. 23:55 카운트다운, 1/1 00:00~00:10 불꽃쇼. 연계 양양비치마켓은 12/31 16:00~1/1 01:00 및 1/1 07:00~16:00 별도 운영.",
+                "priceNote": "요금은 공식 안내 확인.",
+                "accessNote": "공식 안내의 행사장은 세인트더스위트양양 앞 해변입니다. 호텔 건물의 위치와 구별하고 현장 주 무대·진입 동선을 확인해 주세요. 참여·예약 조건은 공식 안내 확인.",
+                "sourceName": "양양군 공식 블로그",
+                "sourceUrl": "https://blog.naver.com/likeyyang/224507429082",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.yangyang.go.kr/covid/intro.html"
+                ],
+                "locationStatus": "unmapped"
+              },
+              {
+                "id": "sokcho-new-year-countdown-2027",
+                "title": "2027 속초시민 새해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "강원",
+                "city": "속초시",
+                "venue": "엑스포 잔디광장 일원",
+                "address": "강원특별자치도 속초시 조양동 1546-1",
+                "lat": 38.190662,
+                "lng": 128.5844785,
+                "geoApprox": true,
+                "summary": "소원 쓰기 등 체험 프로그램과 공연, 신년 인사, 카운트다운·불꽃놀이로 새해를 맞는 행사입니다.",
+                "scheduleNote": "12/31 19:00~1/1 00:10. 체험 19:00~24:00, 공연 21:00~23:50, 신년 인사 23:50~23:59, 카운트다운·불꽃놀이 23:59~00:10.",
+                "priceNote": "요금은 공식 안내 확인.",
+                "accessNote": "지도는 엑스포 잔디광장 대표 위치입니다. 세부 무대·출입 동선과 참여 조건은 공식·현장 안내 확인. 1/1 새벽 해맞이 공연은 속초해수욕장 정문 야외무대에서 별도로 열립니다.",
+                "sourceName": "속초시 공식 블로그",
+                "sourceUrl": "https://blog.naver.com/sokcho_n1/224519185338",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.sokcho.go.kr/sc/channel/news",
+                  "https://postfiles.pstatic.net/MjAyNjEyMThfMjA2/MDAxNzk3NTc2NjQ5Nzk3.ssnUJ0wjSd-esGSEY7CH4wtwz3X7PKNuzOEQTR5ocigg.Ldj9slraD1X_WcVXzGuyOoTf0Ut39wTYYDWaKNJKKtIg.JPEG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_02.jpg?type=w966",
+                  "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=00be8cff-e7f7-42cc-83a7-41ba10d321b8"
+                ]
+              },
+              {
+                "id": "sokcho-beach-sunrise-2027",
+                "title": "2027 속초 해맞이 공연",
+                "category": "local",
+                "section": "festival",
+                "dateStatus": "confirmed",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "강원",
+                "city": "속초시",
+                "venue": "속초해수욕장 정문 야외무대",
+                "address": "강원특별자치도 속초시 해오름로 186",
+                "lat": 38.19054873466671,
+                "lng": 128.60193333073718,
+                "geoApprox": true,
+                "summary": "새해 첫 일출을 앞두고 속초해수욕장 정문 야외무대에서 대북 공연과 VR 퍼포먼스를 진행합니다.",
+                "scheduleNote": "1/1 06:50~07:30. 대북 공연 06:50~07:15, VR 퍼포먼스 07:15~07:25.",
+                "priceNote": "요금은 공식 안내 확인.",
+                "accessNote": "지도는 속초해수욕장 대표 위치입니다. 정문 야외무대와 진입 동선은 현장 안내를 확인해 주세요. 전날 엑스포 잔디광장 카운트다운 행사와 장소가 다릅니다. 참여 조건은 공식 안내 확인.",
+                "sourceName": "속초시 공식 블로그",
+                "sourceUrl": "https://blog.naver.com/sokcho_n1/224519185338",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "verificationSources": [
+                  "https://www.sokcho.go.kr/sc/channel/news",
+                  "https://postfiles.pstatic.net/MjAyNjEyMThfMTM5/MDAxNzk3NTc2NjQ5NzA2.kl9AkvMAvZCFT0ACiOZY2i18az4sU2CdUrecxAw29x4g.UFwPMwnjp1bmmtOhvItqwdWqNbhSyMCnCKhHvPXh3HMg.PNG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_06.png?type=w966",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12e3b8dc-81ad-44e7-87af-ffd9adb412d6"
+                ]
+              },
+              {
+                "id": "daejeon-donggu-myeongsang-garden-sunrise-2027",
+                "title": "2027 희망의 물결 명상정원 해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "대전",
+                "city": "동구",
+                "venue": "명상정원",
+                "address": "대전광역시 동구 추동 680",
+                "lat": 36.3795,
+                "lng": 127.486,
+                "geoApprox": true,
+                "summary": "명상정원에서 대고·민요·팝페라 공연, 일출 감상과 붓글씨 퍼포먼스를 함께하며 새해 소원을 나누는 행사입니다.",
+                "scheduleNote": "2027년 1월 1일 07:00 시작. 새해 소원 달기와 포토 부스 운영. 종료 시각 공식 안내 확인.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "지도는 명상정원 대표 위치입니다. 정확한 행사 구역은 현장 안내를 확인해 주세요.",
+                "sourceUrl": "https://www.donggu.go.kr/dg/kor/article/noticeDataDept3/144349?pageIndex=1&searchCondition=&searchKeyword=",
+                "sourceName": "대전 동구청 행정지원과",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "해맞이",
+                  "새해",
+                  "대청호"
+                ],
+                "verificationSources": [
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8790d4b8-3041-405c-8bd0-da4b9ee9d764"
+                ]
+              },
+              {
+                "id": "daejeon-daedeok-daecheongho-sunrise-2027",
+                "title": "2027 정미년 대청호 해맞이",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "대전",
+                "city": "대덕구",
+                "venue": "대청댐 물문화관 앞 광장",
+                "address": "대전광역시 대덕구 대청로 618-136",
+                "lat": 36.4743271666372,
+                "lng": 127.481492372912,
+                "geoApprox": true,
+                "summary": "대청댐 물문화관 앞 광장에서 축하공연과 대북공연, 일출 감상, 새해 소망 쓰기를 함께하는 해맞이 행사입니다.",
+                "scheduleNote": "07:00 시작(구청 최신 보도자료·공식 포스터 기준). 공식 블로그 본문은 07:15~09:00로 표기해 시간 차이가 있으니 방문 전 확인해 주세요. 일출 예정 07:54.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "지역에 관계없이 누구나 참여할 수 있습니다. 야외 광장 행사이며 물문화관 실내는 리모델링으로 2027년 3월까지 휴관 중입니다. 지도는 물문화관 대표 위치입니다.",
+                "sourceUrl": "https://www.daedeok.go.kr/dpt/dpt04/DPT040301_cmmBoardView.do?boardId=DPT_000001&ntatcSeq=1110325004&pageIndex=1",
+                "sourceName": "대전 대덕구청",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "해맞이",
+                  "새해",
+                  "대청호"
+                ],
+                "verificationSources": [
+                  "https://blog.naver.com/daedeokgu/224517573399",
+                  "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion19Page.do?s_mid=1072",
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=79f194df-837a-451a-ae49-8ae12bb0c358"
+                ]
+              },
+              {
+                "id": "hadong-geumosan-sunrise-2027",
+                "title": "2027년 금오산 해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "경남",
+                "city": "하동군",
+                "venue": "하동케이블카 하부탑승장·금오산 정상",
+                "address": "경남 하동군 금남면 경충로 461-7 (하동케이블카 하부탑승장)",
+                "lat": 34.98089,
+                "lng": 127.8953106,
+                "geoApprox": true,
+                "summary": "하동케이블카를 타고 금오산 정상에서 새해 첫 일출을 맞이하는 행사입니다.",
+                "scheduleNote": "1/1 05:30부터 케이블카 선착순 조기탑승. 해맞이 행사 종료 시각은 공식 안내 확인.",
+                "priceNote": "케이블카 일반 왕복 대인 20,000원·소인 15,000원, 크리스탈 대인 27,000원·소인 20,000원. 행사일 할인·세부 요금은 운영사 안내 확인.",
+                "accessNote": "지도는 하부탑승장 위치이며 정상 해맞이 장소와 다릅니다. 단체는 사전 문의 필수(055-883-2000). 05:30부터 선착순 탑승합니다.",
+                "sourceUrl": "https://www.hadongcablecar.com/pg/notice_detail.php?no=86",
+                "sourceName": "하동케이블카 공식 공지",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "새해",
+                  "해맞이"
+                ],
+                "verificationSources": [
+                  "https://www.hadongcablecar.com/pg/fee.php",
+                  "https://www.hadongcablecar.com/pg/location.php"
+                ]
+              },
+              {
+                "id": "yangsan-cheonseongsan-sunrise-2027",
+                "title": "2027년 정미년 해맞이 행사(천성산)",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "경남",
+                "city": "양산시",
+                "venue": "천성산 천성대",
+                "address": "경남 양산시 천성산 천성대",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "locationStatus": "unmapped",
+                "summary": "천성대에서 공연과 새해 소원 쓰기, 먹거리 나눔을 함께하는 새해 해맞이 행사입니다.",
+                "scheduleNote": "06:40 식전공연 시작. 공식 안내 일출 예상 07:26. 셔틀버스는 1/1 05:00~10:00 운행. 종료 시각은 공식 안내 확인.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "12/31 16:00~1/1 12:00 신대석마을 앞~원효암 주차장 차량 통제. 원효암 주차장에서 행사장까지 1.2km 도보 이동(공식 안내 약20분). 예약·셔틀 요금은 공식 안내 확인.",
+                "sourceUrl": "https://www.yangsan.go.kr/portal/news/view.do?mid=0106010100&newsGubun=N&newsId=28088",
+                "sourceName": "양산시 공식 시보",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "새해",
+                  "해맞이"
+                ]
+              },
+              {
+                "id": "changwon-jinhae-camp-newyear-202627",
+                "title": "진해청소년야영장 해넘이·해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "경남",
+                "city": "창원시",
+                "venue": "진해청소년야영장",
+                "address": "경남 창원시 진해구 천자로 484",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "locationStatus": "unmapped",
+                "summary": "진해청소년야영장에서 해넘이·해맞이 관람과 어묵·음료 나눔을 운영하며 생활관 숙박도 대관할 수 있습니다.",
+                "scheduleNote": "12/31~1/1 운영. 관람·나눔행사 세부 시간은 공식 안내 확인.",
+                "priceNote": "생활관 1실 1박 50,000원. 생활관 9개실 대관 안내. 관람 참가비는 공식 안내 확인.",
+                "accessNote": "숙박 대관 및 비숙박자의 관람 참여 조건은 야영장에 확인해 주세요(055-712-0554).",
+                "sourceUrl": "https://www.cwsisul.or.kr/bbs/board.php?bo_table=sub06_04_01&wr_id=7193",
+                "sourceName": "창원시설공단 진해청소년야영장 공식 공지",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "해넘이",
+                  "해맞이",
+                  "숙박"
+                ],
+                "verificationSources": [
+                  "https://www.cwsisul.or.kr/data/editor/2612/6673a06e9ee378b0c908a0c04c10abcb_1797832018_8351.png",
+                  "https://www.cwsisul.or.kr/_jhycamp/_sub04/sub04_01.html"
+                ]
+              },
+              {
+                "id": "iksan-baekje-palace-sunrise-2027",
+                "title": "2027 백제왕궁 새해 해맞이 행사",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "전북",
+                "city": "익산시",
+                "venue": "백제왕궁 왕궁리 오층석탑 앞",
+                "address": "전북특별자치도 익산시 왕궁면 궁성로 666 왕궁리유적",
+                "lat": 35.9715854939962,
+                "lng": 127.055721709541,
+                "geoApprox": true,
+                "summary": "왕궁리 오층석탑 앞에서 해맞이 요가와 익산시립합창단 공연, 소원 카드 쓰기와 새해 덕담을 함께하는 해맞이 행사입니다.",
+                "scheduleNote": "2027년 1월 1일 07:00~08:30. 일출 예정 07:43. 따뜻한 차와 손난로 나눔을 진행합니다.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "시민·관광객이 참여하는 행사입니다. 지도는 왕궁리유적 대표 위치이며, 행사장인 오층석탑 앞으로 이동해야 합니다.",
+                "sourceUrl": "https://www.iksan.go.kr/board/post/view.do?boardUid=ff80808199dd1d7d0199e1532f0c0a24&codeUids=&menuUid=&postUid=4028a611a27f09a801a29bae84e64316",
+                "sourceName": "익산시청",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "해맞이",
+                  "새해",
+                  "백제왕궁"
+                ],
+                "verificationSources": [
+                  "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9f189a7-01e0-4539-af2d-8aa64c6cce6a"
+                ]
+              },
+              {
+                "id": "buan-seorim-haetteulmaru-newyear-2027",
+                "title": "제20회 부안서림신문 새해맞이 축제",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "전북",
+                "city": "부안군",
+                "venue": "해뜰마루 자연마당",
+                "address": "전북특별자치도 부안군 부안읍 별천지로 3 해뜰마루 정원",
+                "lat": 35.7263105,
+                "lng": 126.7455386,
+                "geoApprox": true,
+                "summary": "부안서림신문이 해뜰마루 자연마당에서 여는 새해맞이 행사입니다.",
+                "scheduleNote": "2027년 1월 1일 07:00 시작. 종료 시각과 세부 프로그램은 공식 안내 확인.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "지도는 해뜰마루 정원 대표 위치입니다. 행사장인 자연마당으로 이동해 주세요.",
+                "sourceUrl": "https://www.youtube.com/watch?v=oWKw8KtmFqc",
+                "sourceName": "부안방송·서림신문 공식 채널",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "해맞이",
+                  "새해",
+                  "해뜰마루"
+                ],
+                "verificationSources": [
+                  "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000295&dataSid=372895&menuCd=DOM_000000210001005000",
+                  "https://www.buan.go.kr/upload_data/board_data/BBS_0000295/179679644686713.png",
+                  "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&menuCd=DOM_000000208011000000&paging=ok&startPage=1&dataSid=314031&cpath=/tour"
+                ]
+              },
+              {
+                "id": "mokpo-newyear-bell-202627",
+                "title": "2027 정미년 새해맞이 타종식",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "전남",
+                "city": "목포시",
+                "venue": "유달산 노적봉 앞 공연장·시민종각",
+                "address": "전남 목포시 유달산 노적봉 앞 및 시민종각 일원",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "locationStatus": "unmapped",
+                "summary": "시민대표의 새해 타종과 축하공연, 불꽃놀이, 떡국 나눔으로 새해를 맞이하는 행사입니다.",
+                "scheduleNote": "12/31 23:00~1/1 00:45. 새해 카운트다운과 33번 타종, 축하공연·불꽃놀이·떡국 나눔.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "공연은 노적봉 앞에서 진행하며 시민종각 타종 장면은 주무대 화면으로 중계합니다. 직접 타종하는 인원은 사전 선정된13명이며 시민대표 공개모집은12/14 종료됐습니다. 일반관람 조건은 공식 안내 확인.",
+                "sourceUrl": "https://www.mokpo.go.kr/www/mokpo_news/press_release/report_material?idx=550781&mode=view",
+                "sourceName": "목포시 공식 보도자료",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "새해",
+                  "타종식",
+                  "공연"
+                ],
+                "verificationSources": [
+                  "https://health.mokpo.go.kr/mayor/communication/news?idx=550781&mode=view&page=2"
+                ]
+              },
+              {
+                "id": "hwasun-manyeonsan-sunrise-2027",
+                "title": "2027 신년 해맞이 행사(만연산)",
+                "category": "local",
+                "section": "festival",
+                "start": "2027-01-01",
+                "end": "2027-01-01",
+                "region": "전남",
+                "city": "화순군",
+                "venue": "만연산 큰재 주차장",
+                "address": "전남 화순군 화순읍 수만리 산 183-12",
+                "lat": 35.0819106,
+                "lng": 127.002631,
+                "geoApprox": true,
+                "summary": "만연산 큰재에서 새해 첫 일출을 보고 차·떡국·복조리를 나누는 행사입니다.",
+                "scheduleNote": "07:00~08:55. 차 나눔07:00~07:25, 새해 인사07:25~07:37, 일출 감상07:37~07:45, 떡케이크 자르기07:45~07:55, 떡국·복조리 나눔07:55~08:55. 현장 상황에 따라 변경될 수 있습니다.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "행사 준비로 큰재 주차장은12/28~1/1 주차 통제. 대체 주차와 접근 경로, 별도 신청 조건은 주최 안내 확인.",
+                "sourceUrl": "https://blog.naver.com/cleanhwasun/224526572369",
+                "sourceName": "화순군 공식 블로그",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "새해",
+                  "해맞이"
+                ],
+                "verificationSources": [
+                  "https://www.hwasun.go.kr/index.do?S=S01"
+                ]
+              },
+              {
+                "id": "incheon-royalparkcity-happy-newyear-fireworks-2027",
+                "title": "2027 로열파크씨티 해피뉴이어 불꽃축제",
+                "category": "local",
+                "section": "festival",
+                "start": "2026-12-31",
+                "end": "2027-01-01",
+                "region": "인천",
+                "city": "검단구",
+                "venue": "신검단 로열파크씨티Ⅱ 플라워가든 일대·미래주택전시관 앞",
+                "address": "인천광역시 검단구 검단로 380",
+                "lat": null,
+                "lng": null,
+                "geoApprox": false,
+                "locationStatus": "unmapped",
+                "summary": "새해 소망 퍼포먼스와 카운트다운, 레이저쇼·불꽃쇼로 새해를 맞이하는 행사입니다. 현장에는 윈터 라운지도 운영됩니다.",
+                "scheduleNote": "2026년 12월 31일 23:30 시작. 자정 새해맞이 카운트다운과 불꽃쇼가 이어집니다. 종료 시각 공식 안내 확인.",
+                "priceNote": "공식 안내 확인",
+                "accessNote": "로열파크씨티 입주민과 지역 시민이 함께하는 행사로 안내됐습니다. 별도 예약·입장 조건은 공식 안내를 확인해 주세요.",
+                "sourceUrl": "https://royalparkcity-season2-1st.co.kr/final/main/main.asp",
+                "sourceName": "신검단 로열파크씨티Ⅱ 공식 사이트·OBS",
+                "sourceCheckedAt": "2026-12-24",
+                "status": "scheduled",
+                "tags": [
+                  "새해",
+                  "카운트다운",
+                  "불꽃축제"
+                ],
+                "verificationSources": [
+                  "https://royalparkcity-season2-1st.co.kr/final/assets/images/main/popup_261224.jpg?v=20261224b",
+                  "https://www.obsnews.co.kr/news/articleView.html?idxno=1548276"
+                ]
+              }
+            ],
+            "updates": [],
+            "photoEntries": {},
+            "audit": {
+              "checkedAt": "2026-12-24",
+              "baseCommit": "ebaab5c753a61118a9f30f5907a5c3288065be40",
+              "sourceFile": "ojjuda-festival-list(20261224-113635).md",
+              "sourceAttachmentSha256": "6bfaa976524bf7a9ddc7b9c996038948a925cd00b9a18d9f750afcf61f73c400",
+              "sourceSection": "2026-12-24 추가 업데이트",
+              "scope": "첨부의 2026-12-24 추가분 19개를 최신 운영 1,136건과 대조하고 현재 회차의 공식 원문을 확인한 항목만 등록한다.",
+              "department": {
+                "version": 13,
+                "departmentId": "D10",
+                "agentId": "OJ-AI-D10",
+                "teamId": "T042",
+                "ledgerLibraryFileId": "libfile_fde3_f-c1249d4c302081919234a2662353800e_753439e8eee88191b2a419a98f8ed2f8",
+                "departmentAutomationId": "6ae97720d7e08191bcb660dbd4813fab",
+                "coordinator": "OJ-AI-HQ",
+                "auditor": "OJ-AI-AUDIT",
+                "execution": "user-requested inline run; no scheduled automation invoked",
+                "source": "libfile_fde3_f-bf7785161e7881918259510ceac4858b_753439e8eee88191b2a419a98f8ed2f8"
+              },
+              "counts": {
+                "new": 15,
+                "update": 0,
+                "duplicate": 1,
+                "hold": 3,
+                "inputCandidates": 19,
+                "existingCandidates": 1,
+                "newRecords": 15,
+                "updatedRecords": 0,
+                "baselineRecords": 1136,
+                "totalRecords": 1151,
+                "initiallyUnverifiedCandidates": 18,
+                "newMappedRecords": 9,
+                "newPhotoMappings": 0,
+                "officialConfirmationResolved": 14,
+                "officialConfirmationHeld": 3,
+                "initiallyUnverifiedDuplicatePreserved": 1
+              },
+              "candidates": [
+                {
+                  "index": 1,
+                  "inputTitle": "2027 삼척해변 카운트다운",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1136건을 행사명·지역·장소·일정으로 대조한 결과 같은 회차가 없고, 2026년 말~2027년 초 공식 개최 안내를 확인했습니다.",
+                  "record": {
+                    "id": "samcheok-beach-countdown-2027",
+                    "title": "2027 삼척해변 카운트다운",
+                    "category": "local",
+                    "section": "festival",
+                    "dateStatus": "confirmed",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "강원",
+                    "city": "삼척시",
+                    "venue": "삼척해변 특설무대·백사장 일원",
+                    "address": "강원특별자치도 삼척시 갈천동 14-11 일대",
+                    "lat": 37.468333,
+                    "lng": 129.169169,
+                    "geoApprox": true,
+                    "summary": "삼척해변에서 공연과 카운트다운, 드론 라이트쇼·멀티미디어 불꽃쇼, 소망로드·아트월로 새해를 맞는 행사입니다.",
+                    "scheduleNote": "12/31 20:30~1/1 00:30. 에일리·코요태 공연, 카운트다운·불꽃쇼·드론쇼와 부대행사 운영.",
+                    "priceNote": "요금은 공식 안내 확인.",
+                    "accessNote": "지도는 삼척해변 대표 위치입니다. 특설무대·출입 동선과 참여 조건은 공식·현장 안내 확인.",
+                    "sourceName": "삼척시·삼척관광문화재단",
+                    "sourceUrl": "https://www.stcf.or.kr/01299/01433/01331.web?amode=view&gcode=1009&groupText=%EC%82%BC%EC%B2%99%EC%8B%9C&idx=1146",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "verificationSources": [
+                      "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                      "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=162915ee-1787-4d10-be93-3c5263b39ed2"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.stcf.or.kr/01299/01433/01331.web?amode=view&gcode=1009&groupText=%EC%82%BC%EC%B2%99%EC%8B%9C&idx=1146",
+                    "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                    "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=162915ee-1787-4d10-be93-3c5263b39ed2"
+                  ],
+                  "evidenceSummary": [
+                    {
+                      "url": "https://www.stcf.or.kr/01299/01433/01331.web?amode=view&gcode=1009&groupText=%EC%82%BC%EC%B2%99%EC%8B%9C&idx=1146",
+                      "publishedAt": "2026-12-08",
+                      "summary": "삼척관광문화재단 현 회차 공지에서 2026-12-31 20:30~2027-01-01 00:30, 삼척해변 갈천동 14-11 일대와 공연·카운트다운·드론·불꽃쇼를 확인.",
+                      "localFiles": [
+                        "samcheok-foundation.html"
+                      ],
+                      "webRefs": [
+                        "turn515555511view0",
+                        "turn983079570search0"
+                      ]
+                    },
+                    {
+                      "url": "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                      "attachmentUrl": "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                      "publishedAt": "2026-12-15",
+                      "summary": "삼척시 보도자료 원문 HWP(실제 ZIP/HWPX)를 내려받아 Contents/section0.xml을 확인. 에일리·코요태, 특설무대·백사장, 소망로드·아트월을 교차확인.",
+                      "localFiles": [
+                        "samcheok-press-dec15.html",
+                        "samcheok-dec15.hwp",
+                        "samcheok-dec15.txt"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "approximate-same-venue",
+                    "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=162915ee-1787-4d10-be93-3c5263b39ed2",
+                    "lat": 37.468333,
+                    "lng": 129.169169,
+                    "sourceFields": "한국관광공사 공개 TOUR_CONTENT_BODY_DETAIL 응답 body.detail.mapY/mapX",
+                    "summary": "공식 관광정보의 삼척해변 대표 좌표. 현재 행사 공지가 지목한 동일 해변이며 특설무대 정확한 핀으로 표현하지 않음.",
+                    "localFiles": [
+                      "samcheok-beach-kto.json"
+                    ],
+                    "webRefs": [
+                      "turn828938719search3"
+                    ]
+                  },
+                  "remainingUnknowns": [
+                    "공식 원문에 관람료·참여 예약 조건 명시 없음.",
+                    "특설무대·백사장 내 세부 진입 지점. 대표 해변 좌표로 표시."
+                  ]
+                },
+                {
+                  "index": 2,
+                  "inputTitle": "2027 삼척 새해 해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1136건을 행사명·지역·장소·일정으로 대조한 결과 같은 회차가 없고, 2026년 말~2027년 초 공식 개최 안내를 확인했습니다.",
+                  "record": {
+                    "id": "samcheok-new-year-sunrise-2027",
+                    "title": "2027 삼척 새해 해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "dateStatus": "confirmed",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "강원",
+                    "city": "삼척시",
+                    "venue": "삼척해수욕장·건의령·임원항·월천해수욕장·덕산해변·댓재공원 정상·개산리 울릉도 전망대·한치재·이사부광장",
+                    "address": "",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "summary": "삼척시 관내 9곳에서 새해 첫 일출을 맞고 지역별 행사와 떡국 나눔을 진행합니다.",
+                    "scheduleNote": "1/1 05:00부터 장소별 진행. 삼척해수욕장, 도계읍 건의령, 원덕읍 임원항·월천해수욕장, 근덕면 덕산해변, 하장면 댓재공원 정상, 노곡면 개산리 울릉도 전망대, 남양동 한치재, 정라동 이사부광장. 정라동 이사부광장은 06:00 시작. 다른 장소별 상세 시작·종료 시각은 공식 안내 확인.",
+                    "priceNote": "요금은 공식 안내 확인.",
+                    "accessNote": "9개 장소를 함께 안내하는 통합 항목입니다. 방문할 행사장별 참여 조건·진입 동선을 확인해 주세요.",
+                    "sourceName": "삼척시 보도자료",
+                    "sourceUrl": "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "verificationSources": [
+                      "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                      "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145268&amode=view",
+                      "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9424%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp"
+                    ],
+                    "locationStatus": "unmapped"
+                  },
+                  "evidenceURLs": [
+                    "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                    "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                    "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145268&amode=view",
+                    "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9424%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp"
+                  ],
+                  "evidenceSummary": [
+                    {
+                      "url": "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145091&amode=view",
+                      "attachmentUrl": "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9415%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                      "publishedAt": "2026-12-15",
+                      "summary": "보도자료 원문에 2027-01-01 05:00부터 관내 9곳의 해맞이·떡국 나눔. 9곳의 이름과 읍면동 범위를 확인. 각 장소가 모두 05:00 동시 시작이라고 해석하지 않음.",
+                      "localFiles": [
+                        "samcheok-press-dec15.html",
+                        "samcheok-dec15.hwp",
+                        "samcheok-dec15.txt"
+                      ]
+                    },
+                    {
+                      "url": "https://www.samcheok.go.kr/media/00084/00094.web?gcode=1006&idx=145268&amode=view",
+                      "attachmentUrl": "https://www.samcheok.go.kr/board/download.do?gcode=1006&name=12%EC%9B%9424%EC%9D%BC%EB%B3%B4%EB%8F%84%EC%9E%90%EB%A3%8C%28%EA%B2%8C%EC%8B%9C%EC%9A%A9%297.hwp",
+                      "publishedAt": "2026-12-24",
+                      "summary": "후속 보도자료에서 정라동 새마을단체가 이사부광장에 마련하는 해맞이는 2027-01-01 06:00부터임을 확인. 통합 항목 안에 장소별 예외 시각으로 반영.",
+                      "localFiles": [
+                        "samcheok-press-dec24.html",
+                        "samcheok-dec24.hwp",
+                        "samcheok-dec24.txt"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped-multi-venue",
+                    "summary": "삼척시 전역 9개 행사장을 하나의 통합 행사로 등록하므로 대표 핀을 만들지 않음. lat/lng null, locationStatus unmapped. 삼척해변 또는 시청 좌표로 나머지 8곳을 대표하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "공식 원문에 관람료·참여 예약 조건 명시 없음.",
+                    "이사부광장 외 장소별 상세 시작 시각 및 종료 시각. 통합 일정의 05:00부터를 모든 행사장에 적용하지 않음."
+                  ]
+                },
+                {
+                  "index": 3,
+                  "inputTitle": "2027 양양 새해맞이 카운트다운 불꽃쇼",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1136건을 행사명·지역·장소·일정으로 대조한 결과 같은 회차가 없고, 2026년 말~2027년 초 공식 개최 안내를 확인했습니다. 기존 낙산 크리스마스 행사(12/24~26)와는 일정·프로그램이 다른 새해 카운트다운입니다.",
+                  "record": {
+                    "id": "yangyang-naksan-countdown-2027",
+                    "title": "2027 양양 새해맞이 카운트다운 불꽃쇼",
+                    "category": "local",
+                    "section": "festival",
+                    "dateStatus": "confirmed",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "강원",
+                    "city": "양양군",
+                    "venue": "낙산해변 세인트더스위트양양 앞 해변",
+                    "address": "강원특별자치도 양양군 강현면 낙산해변 일원",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "summary": "낙산해변에서 지역 음악인·초대가수 공연과 카운트다운, 새해 불꽃쇼를 여는 행사입니다.",
+                    "scheduleNote": "12/31 20:30~1/1 00:30. 23:55 카운트다운, 1/1 00:00~00:10 불꽃쇼. 연계 양양비치마켓은 12/31 16:00~1/1 01:00 및 1/1 07:00~16:00 별도 운영.",
+                    "priceNote": "요금은 공식 안내 확인.",
+                    "accessNote": "공식 안내의 행사장은 세인트더스위트양양 앞 해변입니다. 호텔 건물의 위치와 구별하고 현장 주 무대·진입 동선을 확인해 주세요. 참여·예약 조건은 공식 안내 확인.",
+                    "sourceName": "양양군 공식 블로그",
+                    "sourceUrl": "https://blog.naver.com/likeyyang/224507429082",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "verificationSources": [
+                      "https://www.yangyang.go.kr/covid/intro.html"
+                    ],
+                    "locationStatus": "unmapped"
+                  },
+                  "evidenceURLs": [
+                    "https://blog.naver.com/likeyyang/224507429082",
+                    "https://www.yangyang.go.kr/covid/intro.html"
+                  ],
+                  "evidenceSummary": [
+                    {
+                      "url": "https://blog.naver.com/likeyyang/224507429082",
+                      "summary": "공식 블로그 PostView 원문에서 2026-12-31 20:30~2027-01-01 00:30, 낙산해변 세인트더스위트양양 앞, 23:55 카운트다운 및 자정 10분 불꽃쇼를 확인. 연계 비치마켓 시간은 본행사와 구분.",
+                      "localFiles": [
+                        "yangyang-blog.html",
+                        "yangyang-post.html",
+                        "yangyang-post.txt"
+                      ]
+                    },
+                    {
+                      "url": "https://www.yangyang.go.kr/covid/intro.html",
+                      "summary": "양양군 홈페이지가 likeyyang 블로그를 공식 채널로 직접 연결함.",
+                      "localFiles": [
+                        "yangyang-intro.html"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped-source-inconsistency",
+                    "url": "https://tour.yangyang.go.kr/pub/vs_naksan.do",
+                    "summary": "양양관광 공식 페이지 B지구 map_naksan2 좌표 38.022951481217866,128.7250667569372가 같은 페이지 하조대 map2와 동일하여 낙산 실제 행사장 좌표로 신뢰할 수 없음. 일반 낙산해변·호텔 건물 좌표로 대체하지 않고 null 유지. 공식 블로그의 실제 장소 표현만 사용.",
+                    "localFiles": [
+                      "yangyang-naksan-official-map.html"
+                    ],
+                    "webRefs": [
+                      "turn461820959search0"
+                    ]
+                  },
+                  "remainingUnknowns": [
+                    "공식 원문에 관람료·참여 예약 조건 명시 없음.",
+                    "주 무대의 검증된 좌표. 공식 관광 페이지 지도 불일치로 무좌표 처리."
+                  ],
+                  "relatedExistingIds": [
+                    "yangyang-naksan-everyone-christmas-2026"
+                  ]
+                },
+                {
+                  "index": 4,
+                  "inputTitle": "2027 속초시민 새해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1136건을 행사명·지역·장소·일정으로 대조한 결과 같은 회차가 없고, 2026년 말~2027년 초 공식 개최 안내를 확인했습니다. 입력의 21:00는 공연 시작이며 공식 원문 및 공식 카드뉴스가 확인하는 전체 행사 시작 19:00로 정정합니다.",
+                  "record": {
+                    "id": "sokcho-new-year-countdown-2027",
+                    "title": "2027 속초시민 새해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "dateStatus": "confirmed",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "강원",
+                    "city": "속초시",
+                    "venue": "엑스포 잔디광장 일원",
+                    "address": "강원특별자치도 속초시 조양동 1546-1",
+                    "lat": 38.190662,
+                    "lng": 128.5844785,
+                    "geoApprox": true,
+                    "summary": "소원 쓰기 등 체험 프로그램과 공연, 신년 인사, 카운트다운·불꽃놀이로 새해를 맞는 행사입니다.",
+                    "scheduleNote": "12/31 19:00~1/1 00:10. 체험 19:00~24:00, 공연 21:00~23:50, 신년 인사 23:50~23:59, 카운트다운·불꽃놀이 23:59~00:10.",
+                    "priceNote": "요금은 공식 안내 확인.",
+                    "accessNote": "지도는 엑스포 잔디광장 대표 위치입니다. 세부 무대·출입 동선과 참여 조건은 공식·현장 안내 확인. 1/1 새벽 해맞이 공연은 속초해수욕장 정문 야외무대에서 별도로 열립니다.",
+                    "sourceName": "속초시 공식 블로그",
+                    "sourceUrl": "https://blog.naver.com/sokcho_n1/224519185338",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "verificationSources": [
+                      "https://www.sokcho.go.kr/sc/channel/news",
+                      "https://postfiles.pstatic.net/MjAyNjEyMThfMjA2/MDAxNzk3NTc2NjQ5Nzk3.ssnUJ0wjSd-esGSEY7CH4wtwz3X7PKNuzOEQTR5ocigg.Ldj9slraD1X_WcVXzGuyOoTf0Ut39wTYYDWaKNJKKtIg.JPEG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_02.jpg?type=w966",
+                      "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=00be8cff-e7f7-42cc-83a7-41ba10d321b8"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://blog.naver.com/sokcho_n1/224519185338",
+                    "https://www.sokcho.go.kr/sc/channel/news",
+                    "https://postfiles.pstatic.net/MjAyNjEyMThfMjA2/MDAxNzk3NTc2NjQ5Nzk3.ssnUJ0wjSd-esGSEY7CH4wtwz3X7PKNuzOEQTR5ocigg.Ldj9slraD1X_WcVXzGuyOoTf0Ut39wTYYDWaKNJKKtIg.JPEG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_02.jpg?type=w966",
+                    "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=00be8cff-e7f7-42cc-83a7-41ba10d321b8"
+                  ],
+                  "evidenceSummary": [
+                    {
+                      "url": "https://blog.naver.com/sokcho_n1/224519185338",
+                      "publishedAt": "2026-12-16",
+                      "summary": "현재 공식 블로그 원문은 2026-12-31 19:00~2027-01-01 00:10, 엑스포 잔디광장으로 안내. 체험 19:00, 공연 21:00 시작.",
+                      "localFiles": [
+                        "sokcho-blog.html",
+                        "sokcho-post.html",
+                        "sokcho-post.txt"
+                      ]
+                    },
+                    {
+                      "url": "https://postfiles.pstatic.net/MjAyNjEyMThfMjA2/MDAxNzk3NTc2NjQ5Nzk3.ssnUJ0wjSd-esGSEY7CH4wtwz3X7PKNuzOEQTR5ocigg.Ldj9slraD1X_WcVXzGuyOoTf0Ut39wTYYDWaKNJKKtIg.JPEG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_02.jpg?type=w966",
+                      "summary": "공식 카드뉴스 2장을 직접 시각 확인. 체험 19:00~24:00, 공연 21:00~23:50, 신년인사 23:50~23:59, 카운트다운·불꽃 23:59~00:10으로 본문과 일치.",
+                      "localFiles": [
+                        "sokcho-card-2.jpg",
+                        "sokcho-card-sources.json"
+                      ]
+                    },
+                    {
+                      "url": "https://www.sokcho.go.kr/sc/channel/news",
+                      "summary": "속초시 공식 소식 목록에도 동일 2027 새해맞이·해맞이 공지를 확인. 검색 결과 확인 뒤 직접 페이지 GET은 503. 행사 핵심 사실은 원문 블로그와 카드뉴스에서 확인.",
+                      "webRefs": [
+                        "turn806035753search3",
+                        "turn297290693search0"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "approximate-same-venue",
+                    "url": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=00be8cff-e7f7-42cc-83a7-41ba10d321b8",
+                    "lat": 38.190662,
+                    "lng": 128.5844785,
+                    "summary": "한국관광공사 실향민문화축제 페이지에 명시된 동일 장소 속초 엑스포 잔디광장(조양동 1546-1)의 지도값. 기존 축제의 날짜·행사 내용은 사용하지 않고 같은 장소 좌표만 재사용.",
+                    "sourceFields": "공식 HTML var lat / var lang 및 KakaoNavi 좌표",
+                    "localFiles": [
+                      "sokcho-expo-kfes.html"
+                    ],
+                    "webRefs": [
+                      "turn828938719search8"
+                    ]
+                  },
+                  "remainingUnknowns": [
+                    "공식 원문에 관람료·참여 예약 조건 명시 없음.",
+                    "잔디광장 안 세부 부스·무대·출입 위치. 대표 행사장 좌표로 표시."
+                  ]
+                },
+                {
+                  "index": 5,
+                  "inputTitle": "2027 속초 해맞이 공연",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1136건을 행사명·지역·장소·일정으로 대조한 결과 같은 회차가 없고, 2026년 말~2027년 초 공식 개최 안내를 확인했습니다.",
+                  "record": {
+                    "id": "sokcho-beach-sunrise-2027",
+                    "title": "2027 속초 해맞이 공연",
+                    "category": "local",
+                    "section": "festival",
+                    "dateStatus": "confirmed",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "강원",
+                    "city": "속초시",
+                    "venue": "속초해수욕장 정문 야외무대",
+                    "address": "강원특별자치도 속초시 해오름로 186",
+                    "lat": 38.19054873466671,
+                    "lng": 128.60193333073718,
+                    "geoApprox": true,
+                    "summary": "새해 첫 일출을 앞두고 속초해수욕장 정문 야외무대에서 대북 공연과 VR 퍼포먼스를 진행합니다.",
+                    "scheduleNote": "1/1 06:50~07:30. 대북 공연 06:50~07:15, VR 퍼포먼스 07:15~07:25.",
+                    "priceNote": "요금은 공식 안내 확인.",
+                    "accessNote": "지도는 속초해수욕장 대표 위치입니다. 정문 야외무대와 진입 동선은 현장 안내를 확인해 주세요. 전날 엑스포 잔디광장 카운트다운 행사와 장소가 다릅니다. 참여 조건은 공식 안내 확인.",
+                    "sourceName": "속초시 공식 블로그",
+                    "sourceUrl": "https://blog.naver.com/sokcho_n1/224519185338",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "verificationSources": [
+                      "https://www.sokcho.go.kr/sc/channel/news",
+                      "https://postfiles.pstatic.net/MjAyNjEyMThfMTM5/MDAxNzk3NTc2NjQ5NzA2.kl9AkvMAvZCFT0ACiOZY2i18az4sU2CdUrecxAw29x4g.UFwPMwnjp1bmmtOhvItqwdWqNbhSyMCnCKhHvPXh3HMg.PNG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_06.png?type=w966",
+                      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12e3b8dc-81ad-44e7-87af-ffd9adb412d6"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://blog.naver.com/sokcho_n1/224519185338",
+                    "https://www.sokcho.go.kr/sc/channel/news",
+                    "https://postfiles.pstatic.net/MjAyNjEyMThfMTM5/MDAxNzk3NTc2NjQ5NzA2.kl9AkvMAvZCFT0ACiOZY2i18az4sU2CdUrecxAw29x4g.UFwPMwnjp1bmmtOhvItqwdWqNbhSyMCnCKhHvPXh3HMg.PNG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_06.png?type=w966",
+                    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12e3b8dc-81ad-44e7-87af-ffd9adb412d6"
+                  ],
+                  "evidenceSummary": [
+                    {
+                      "url": "https://blog.naver.com/sokcho_n1/224519185338",
+                      "summary": "속초 공식 블로그 본문에서 2027-01-01 06:50~07:30 속초해수욕장 정문 야외무대 개최 확인. 전야 카운트다운과 장소·시간이 달라 독립 항목으로 등록.",
+                      "localFiles": [
+                        "sokcho-post.html",
+                        "sokcho-post.txt"
+                      ]
+                    },
+                    {
+                      "url": "https://postfiles.pstatic.net/MjAyNjEyMThfMTM5/MDAxNzk3NTc2NjQ5NzA2.kl9AkvMAvZCFT0ACiOZY2i18az4sU2CdUrecxAw29x4g.UFwPMwnjp1bmmtOhvItqwdWqNbhSyMCnCKhHvPXh3HMg.PNG/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4(%EC%86%8D%EC%B4%88%EC%8B%9C%EB%AF%BC_%EC%83%88%ED%95%B4%EB%A7%9E%EC%9D%B4_%EB%B0%8F_%ED%95%B4%EB%A7%9E%EC%9D%B4_%EA%B3%B5%EC%97%B0)_06.png?type=w966",
+                      "summary": "공식 카드뉴스 6장을 직접 시각 확인. 대북 06:50~07:15, VR 퍼포먼스 07:15~07:25. 원문 전체 행사 종료는 07:30이나 마지막 5분 상세 프로그램은 추가하지 않음.",
+                      "localFiles": [
+                        "sokcho-card-6.png",
+                        "sokcho-card-sources.json"
+                      ]
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "approximate-same-venue",
+                    "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=12e3b8dc-81ad-44e7-87af-ffd9adb412d6",
+                    "lat": 38.19054873466671,
+                    "lng": 128.60193333073718,
+                    "summary": "한국관광공사 속초해수욕장 공식 관광정보 대표 좌표와 해오름로 186 주소를 사용. 정문 야외무대의 정확한 설치점이라고 주장하지 않음.",
+                    "sourceFields": "한국관광공사 공개 TOUR_CONTENT_BODY_DETAIL 응답 body.detail.mapY/mapX",
+                    "localFiles": [
+                      "sokcho-beach-kto.json"
+                    ],
+                    "webRefs": [
+                      "turn828938719search0"
+                    ]
+                  },
+                  "remainingUnknowns": [
+                    "공식 원문에 관람료·참여 예약 조건 명시 없음.",
+                    "정문 야외무대의 세부 설치 위치. 입력의 일출 예상 07:42는 원문 확인 범위에 없어 기록하지 않음."
+                  ]
+                },
+                {
+                  "index": 6,
+                  "inputTitle": "2027년 정미년 희망의 물결 명상정원 해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 1,136건에 같은 행사·장소의 해당 회차가 없다. 동구 행정지원과의 2026-12-14 공지에서 2027-01-01 개최, 07:00, 명상정원(추동 680)을 확인했다.",
+                  "currentOfficialResolved": true,
+                  "record": {
+                    "id": "daejeon-donggu-myeongsang-garden-sunrise-2027",
+                    "title": "2027 희망의 물결 명상정원 해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "대전",
+                    "city": "동구",
+                    "venue": "명상정원",
+                    "address": "대전광역시 동구 추동 680",
+                    "lat": 36.3795,
+                    "lng": 127.486,
+                    "geoApprox": true,
+                    "summary": "명상정원에서 대고·민요·팝페라 공연, 일출 감상과 붓글씨 퍼포먼스를 함께하며 새해 소원을 나누는 행사입니다.",
+                    "scheduleNote": "2027년 1월 1일 07:00 시작. 새해 소원 달기와 포토 부스 운영. 종료 시각 공식 안내 확인.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "지도는 명상정원 대표 위치입니다. 정확한 행사 구역은 현장 안내를 확인해 주세요.",
+                    "sourceUrl": "https://www.donggu.go.kr/dg/kor/article/noticeDataDept3/144349?pageIndex=1&searchCondition=&searchKeyword=",
+                    "sourceName": "대전 동구청 행정지원과",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "해맞이",
+                      "새해",
+                      "대청호"
+                    ],
+                    "verificationSources": [
+                      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8790d4b8-3041-405c-8bd0-da4b9ee9d764"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.donggu.go.kr/dg/kor/article/noticeDataDept3/144349?pageIndex=1&searchCondition=&searchKeyword=",
+                    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8790d4b8-3041-405c-8bd0-da4b9ee9d764"
+                  ],
+                  "evidenceSummary": "동구청 공지의 행사일시가 2027.1.1.(금) 07:00, 장소가 명상정원(추동680)이다. 공식 프로그램은 대고·민요·팝페라, 일출 감상·붓글씨, 새해 소원 달기·포토 부스이다. 문의 042-251-4134. 요금과 종료 시각은 공지에 없다.",
+                  "webRefs": [
+                    "turn755931247search0",
+                    "turn526081612view0"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/donggu.html",
+                    "dec24-central-evidence/donggu.txt"
+                  ],
+                  "coordinateEvidence": {
+                    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8790d4b8-3041-405c-8bd0-da4b9ee9d764",
+                    "method": "한국관광공사 공개 상세 응답 TOUR_CONTENT_BODY_DETAIL의 body.detail.mapY/mapX",
+                    "rawFile": "dec24-root-evidence/coordinates.json",
+                    "place": "명상정원",
+                    "lat": 36.3795,
+                    "lng": 127.486,
+                    "scope": "정원 대표 위치. 행사 무대나 입구의 정확한 핀이라고 표시하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "종료 시각",
+                    "요금 및 별도 예약 조건 미기재"
+                  ]
+                },
+                {
+                  "index": 7,
+                  "inputTitle": "정미년 대청호 해맞이",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영에 같은 회차가 없다. 대덕구 12/21 보도자료, 공식 블로그 본문·포스터로 2027-01-01 대청댐 물문화관 앞 광장 개최를 확인했다. 최신 보도자료와 포스터의 07:00 시작을 기준으로 하고 블로그 본문의 07:15~09:00 표기 차이를 보존한다.",
+                  "currentOfficialResolved": true,
+                  "record": {
+                    "id": "daejeon-daedeok-daecheongho-sunrise-2027",
+                    "title": "2027 정미년 대청호 해맞이",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "대전",
+                    "city": "대덕구",
+                    "venue": "대청댐 물문화관 앞 광장",
+                    "address": "대전광역시 대덕구 대청로 618-136",
+                    "lat": 36.4743271666372,
+                    "lng": 127.481492372912,
+                    "geoApprox": true,
+                    "summary": "대청댐 물문화관 앞 광장에서 축하공연과 대북공연, 일출 감상, 새해 소망 쓰기를 함께하는 해맞이 행사입니다.",
+                    "scheduleNote": "07:00 시작(구청 최신 보도자료·공식 포스터 기준). 공식 블로그 본문은 07:15~09:00로 표기해 시간 차이가 있으니 방문 전 확인해 주세요. 일출 예정 07:54.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "지역에 관계없이 누구나 참여할 수 있습니다. 야외 광장 행사이며 물문화관 실내는 리모델링으로 2027년 3월까지 휴관 중입니다. 지도는 물문화관 대표 위치입니다.",
+                    "sourceUrl": "https://www.daedeok.go.kr/dpt/dpt04/DPT040301_cmmBoardView.do?boardId=DPT_000001&ntatcSeq=1110325004&pageIndex=1",
+                    "sourceName": "대전 대덕구청",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "해맞이",
+                      "새해",
+                      "대청호"
+                    ],
+                    "verificationSources": [
+                      "https://blog.naver.com/daedeokgu/224517573399",
+                      "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion19Page.do?s_mid=1072",
+                      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=79f194df-837a-451a-ae49-8ae12bb0c358"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.daedeok.go.kr/dpt/dpt04/DPT040301_cmmBoardView.do?boardId=DPT_000001&ntatcSeq=1110325004&pageIndex=1",
+                    "https://blog.naver.com/daedeokgu/224517573399",
+                    "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion19Page.do?s_mid=1072",
+                    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=79f194df-837a-451a-ae49-8ae12bb0c358"
+                  ],
+                  "evidenceSummary": "12/21 대덕구 보도자료는 2027-01-01 오전7시부터 대청댐물문화관에서 개최, 지역에 관계없이 자유롭게 참여한다고 안내한다. 12/15 공식 블로그의 표지 포스터는 2027.1.1.07:00이며 본문은 07:15~09:00, 장소 대청댐물문화관 앞 광장(대청로618-136), 일출예정07:54이다. 시간 차이를 임의의 식전/본행사 구분으로 해석하지 않았다. K-water 현재 안내는 2025-06-10~2027-03 실내 그린리모델링 임시휴관으로 야외행사 취소와는 다르다.",
+                  "webRefs": [
+                    "turn755931247search2",
+                    "turn526081612view1",
+                    "turn445409643search1"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/daedeok.html",
+                    "dec24-central-evidence/daedeok.txt",
+                    "dec24-central-evidence/daedeok-blog.html",
+                    "dec24-central-evidence/daedeok-poster.jpg",
+                    "dec24-central-evidence/kwater-closure.html"
+                  ],
+                  "coordinateEvidence": {
+                    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=79f194df-837a-451a-ae49-8ae12bb0c358",
+                    "method": "한국관광공사 공개 상세 응답 TOUR_CONTENT_BODY_DETAIL의 body.detail.mapY/mapX",
+                    "rawFile": "dec24-root-evidence/daecheong-water-museum.json",
+                    "place": "대청댐 물문화관",
+                    "lat": 36.4743271666372,
+                    "lng": 127.481492372912,
+                    "scope": "물문화관 대표 위치. 실제 행사는 앞 야외 광장."
+                  },
+                  "remainingUnknowns": [
+                    "공식 본문과 포스터의 07:15/07:00 표기 차이",
+                    "요금은 별도 표기 없음"
+                  ]
+                },
+                {
+                  "index": 8,
+                  "inputTitle": "2027년 금오산 해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "현재 운영1136건에 같은 행사 없음. 기존 구미 금오산 행사는 경북의 다른 장소임. 하동케이블카 운영사가2027/1/1 조기탑승·금오산 첫 일출을 공식 안내하여 해당 회차 확인. 첨부의08:00 종료·1/2~3 특별운행은 확보한 공식 공지로 확인되지 않아 미기재.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": {
+                    "id": "hadong-geumosan-sunrise-2027",
+                    "title": "2027년 금오산 해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "경남",
+                    "city": "하동군",
+                    "venue": "하동케이블카 하부탑승장·금오산 정상",
+                    "address": "경남 하동군 금남면 경충로 461-7 (하동케이블카 하부탑승장)",
+                    "lat": 34.98089,
+                    "lng": 127.8953106,
+                    "geoApprox": true,
+                    "summary": "하동케이블카를 타고 금오산 정상에서 새해 첫 일출을 맞이하는 행사입니다.",
+                    "scheduleNote": "1/1 05:30부터 케이블카 선착순 조기탑승. 해맞이 행사 종료 시각은 공식 안내 확인.",
+                    "priceNote": "케이블카 일반 왕복 대인 20,000원·소인 15,000원, 크리스탈 대인 27,000원·소인 20,000원. 행사일 할인·세부 요금은 운영사 안내 확인.",
+                    "accessNote": "지도는 하부탑승장 위치이며 정상 해맞이 장소와 다릅니다. 단체는 사전 문의 필수(055-883-2000). 05:30부터 선착순 탑승합니다.",
+                    "sourceUrl": "https://www.hadongcablecar.com/pg/notice_detail.php?no=86",
+                    "sourceName": "하동케이블카 공식 공지",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "새해",
+                      "해맞이"
+                    ],
+                    "verificationSources": [
+                      "https://www.hadongcablecar.com/pg/fee.php",
+                      "https://www.hadongcablecar.com/pg/location.php"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.hadongcablecar.com/pg/notice_detail.php?no=86",
+                    "https://www.hadongcablecar.com/pg/fee.php",
+                    "https://www.hadongcablecar.com/pg/location.php"
+                  ],
+                  "evidenceSummary": "운영사11/27 공지:2026/12/31 해넘이17~18:30,2027/1/1 해맞이05:30부터 선착순 탑승. 단체 사전문의 필수. 이번 후보는1/1 해맞이로 한정. 운영사 공식 요금표에서 일반·크리스탈 왕복 정상요금 확인. 당일 특별할인까지 확인한 것은 아님. 공식 오시는길 주소와 지도 마커 좌표 확인. 하부 승강장 좌표를 정상 위치와 명확히 구분.",
+                  "evidence": [
+                    {
+                      "url": "https://www.hadongcablecar.com/pg/notice_detail.php?no=86",
+                      "summary": "운영사11/27 공지:2026/12/31 해넘이17~18:30,2027/1/1 해맞이05:30부터 선착순 탑승. 단체 사전문의 필수. 이번 후보는1/1 해맞이로 한정."
+                    },
+                    {
+                      "url": "https://www.hadongcablecar.com/pg/fee.php",
+                      "summary": "운영사 공식 요금표에서 일반·크리스탈 왕복 정상요금 확인. 당일 특별할인까지 확인한 것은 아님."
+                    },
+                    {
+                      "url": "https://www.hadongcablecar.com/pg/location.php",
+                      "summary": "공식 오시는길 주소와 지도 마커 좌표 확인. 하부 승강장 좌표를 정상 위치와 명확히 구분."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "verified_official_venue_entry",
+                    "url": "https://www.hadongcablecar.com/pg/location.php",
+                    "method": "official-page-map-marker",
+                    "lat": 34.98089,
+                    "lng": 127.8953106,
+                    "geoApprox": true,
+                    "field": "markerPosition = new kakao.maps.LatLng(34.98089,127.8953106)",
+                    "note": "하부 탑승장 대표 위치다. 정상 해맞이 장소와 다르며 accessNote에 이를 명시. 원하면 정상까지의 다중 장소 핀을 생략하고 unmapped로 등록해도 됨."
+                  },
+                  "remainingUnknowns": [
+                    "공식 행사 종료 시각",
+                    "행사 당일 할인 적용",
+                    "정상 행사장의 별도 좌표"
+                  ]
+                },
+                {
+                  "index": 9,
+                  "inputTitle": "2027년 정미년 해맞이 행사(천성산)",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 양산시12/16 공식 시보가2027/1/1 천성대 개최와06:40 시작을 명시.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": {
+                    "id": "yangsan-cheonseongsan-sunrise-2027",
+                    "title": "2027년 정미년 해맞이 행사(천성산)",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "경남",
+                    "city": "양산시",
+                    "venue": "천성산 천성대",
+                    "address": "경남 양산시 천성산 천성대",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "locationStatus": "unmapped",
+                    "summary": "천성대에서 공연과 새해 소원 쓰기, 먹거리 나눔을 함께하는 새해 해맞이 행사입니다.",
+                    "scheduleNote": "06:40 식전공연 시작. 공식 안내 일출 예상 07:26. 셔틀버스는 1/1 05:00~10:00 운행. 종료 시각은 공식 안내 확인.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "12/31 16:00~1/1 12:00 신대석마을 앞~원효암 주차장 차량 통제. 원효암 주차장에서 행사장까지 1.2km 도보 이동(공식 안내 약20분). 예약·셔틀 요금은 공식 안내 확인.",
+                    "sourceUrl": "https://www.yangsan.go.kr/portal/news/view.do?mid=0106010100&newsGubun=N&newsId=28088",
+                    "sourceName": "양산시 공식 시보",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "새해",
+                      "해맞이"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.yangsan.go.kr/portal/news/view.do?mid=0106010100&newsGubun=N&newsId=28088"
+                  ],
+                  "evidenceSummary": "양산청년회의소 주최·주관.06:40 식전공연, 일출07:26예상,먹거리·핫팩·소원지·포토존.12/31 16시~1/1 정오 차량통제,셔틀05~10시,원효암 주차장부터1.2km도보. 양산대종 제야의 종은 개최하지 않는다고 별도 명시.",
+                  "evidence": [
+                    {
+                      "url": "https://www.yangsan.go.kr/portal/news/view.do?mid=0106010100&newsGubun=N&newsId=28088",
+                      "summary": "양산청년회의소 주최·주관.06:40 식전공연, 일출07:26예상,먹거리·핫팩·소원지·포토존.12/31 16시~1/1 정오 차량통제,셔틀05~10시,원효암 주차장부터1.2km도보. 양산대종 제야의 종은 개최하지 않는다고 별도 명시."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped",
+                    "reason": "천성대 행사장의 공식 수치 좌표를 확보하지 못함. 원효암 주차장이나 산 전체 대표위치로 대체하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "천성대 행사장 좌표",
+                    "요금·신청 조건",
+                    "공식 종료 시각"
+                  ]
+                },
+                {
+                  "index": 10,
+                  "inputTitle": "진해 해넘이 해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 창원시설공단12/21 공지의 포스터를 직접 판독하여2026/12/31~2027/1/1 행사 확인.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": {
+                    "id": "changwon-jinhae-camp-newyear-202627",
+                    "title": "진해청소년야영장 해넘이·해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "경남",
+                    "city": "창원시",
+                    "venue": "진해청소년야영장",
+                    "address": "경남 창원시 진해구 천자로 484",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "locationStatus": "unmapped",
+                    "summary": "진해청소년야영장에서 해넘이·해맞이 관람과 어묵·음료 나눔을 운영하며 생활관 숙박도 대관할 수 있습니다.",
+                    "scheduleNote": "12/31~1/1 운영. 관람·나눔행사 세부 시간은 공식 안내 확인.",
+                    "priceNote": "생활관 1실 1박 50,000원. 생활관 9개실 대관 안내. 관람 참가비는 공식 안내 확인.",
+                    "accessNote": "숙박 대관 및 비숙박자의 관람 참여 조건은 야영장에 확인해 주세요(055-712-0554).",
+                    "sourceUrl": "https://www.cwsisul.or.kr/bbs/board.php?bo_table=sub06_04_01&wr_id=7193",
+                    "sourceName": "창원시설공단 진해청소년야영장 공식 공지",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "해넘이",
+                      "해맞이",
+                      "숙박"
+                    ],
+                    "verificationSources": [
+                      "https://www.cwsisul.or.kr/data/editor/2612/6673a06e9ee378b0c908a0c04c10abcb_1797832018_8351.png",
+                      "https://www.cwsisul.or.kr/_jhycamp/_sub04/sub04_01.html"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.cwsisul.or.kr/bbs/board.php?bo_table=sub06_04_01&wr_id=7193",
+                    "https://www.cwsisul.or.kr/data/editor/2612/6673a06e9ee378b0c908a0c04c10abcb_1797832018_8351.png",
+                    "https://www.cwsisul.or.kr/_jhycamp/_sub04/sub04_01.html"
+                  ],
+                  "evidenceSummary": "공식 게시 제목은2026년 해넘이 해맞이 행사 안내이며 첨부 포스터가2027/1/1까지 운영을 명시. 포스터 직접 판독:진해청소년야영장 천자로484,해넘이·해맞이관람,어묵·음료나눔,생활관9실,1실1박50,000원,문의055-712-0554. 공식 찾아오시는길이 천자로484를 재확인. Daum roughmap key2f3n2·timestamp1686287537232를 사용하지만 수치좌표는 아직 확보하지 못함.",
+                  "evidence": [
+                    {
+                      "url": "https://www.cwsisul.or.kr/bbs/board.php?bo_table=sub06_04_01&wr_id=7193",
+                      "summary": "공식 게시 제목은2026년 해넘이 해맞이 행사 안내이며 첨부 포스터가2027/1/1까지 운영을 명시."
+                    },
+                    {
+                      "url": "https://www.cwsisul.or.kr/data/editor/2612/6673a06e9ee378b0c908a0c04c10abcb_1797832018_8351.png",
+                      "summary": "포스터 직접 판독:진해청소년야영장 천자로484,해넘이·해맞이관람,어묵·음료나눔,생활관9실,1실1박50,000원,문의055-712-0554."
+                    },
+                    {
+                      "url": "https://www.cwsisul.or.kr/_jhycamp/_sub04/sub04_01.html",
+                      "summary": "공식 찾아오시는길이 천자로484를 재확인. Daum roughmap key2f3n2·timestamp1686287537232를 사용하지만 수치좌표는 아직 확보하지 못함."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped",
+                    "officialMapUrl": "https://www.cwsisul.or.kr/_jhycamp/_sub04/sub04_01.html",
+                    "roughMapKey": "2f3n2",
+                    "roughMapTimestamp": "1686287537232",
+                    "reason": "공식 행사장 주소는 확인했으나 수치좌표 미확보."
+                  },
+                  "remainingUnknowns": [
+                    "수치 좌표",
+                    "관람·나눔 시각",
+                    "숙박 잔여객실·예약 방법",
+                    "비숙박자 참여 가능 여부·참가비"
+                  ]
+                },
+                {
+                  "index": 11,
+                  "inputTitle": "진해루 새해 시민소망 기원제",
+                  "decision": "hold",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 창원시 공식 검색에서06:30~08:30·3,000명으로 확인되는 자료는2026회차다.2026년12월 업무계획에는 진해루 해맞이 안전심의가 있으나2027회차의 날짜·시간을 확정할 공식 개최 공지는 확보하지 못함. 과거회차와 같은 시간·규모이므로 연도 재사용 가능성을 배제할 수 없어 보류.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": null,
+                  "evidenceURLs": [
+                    "http://www.breaknews.com/1263461",
+                    "https://www.changwon.go.kr/cwsearch/front/Search.jsp?qt=%EC%8B%9C%EB%AF%BC%EC%86%8C%EB%A7%9D%20%EA%B8%B0%EC%9B%90%EC%A0%9C",
+                    "https://www.changwon.go.kr/cwportal/12399.web?amode=view&idx=870495&gcode=1417",
+                    "https://www.changwon.go.kr/cwportal/10455.web?amode=view&idx=888327&gcode=1018"
+                  ],
+                  "evidenceSummary": "첨부 언론 링크. 웹 도구 접근 실패·직접 요청403으로 본문 검증 불가. 시 공식 통합검색 결과가2026/1/1 개최 기사와2025/12 공지,이전회차를 반환.2027 공식 개최 문서 미확보. 공식 검색이2025/12/29 공지의2026회차06:30~08:30·3,000명 내용을 보여줌.2027의 근거로 사용하지 않음. 2026년12월 주요업무계획 검색요약에 진해루 등 해맞이 안전심의가 있지만2027회차 실제 일정은 미확보.",
+                  "evidence": [
+                    {
+                      "url": "http://www.breaknews.com/1263461",
+                      "summary": "첨부 언론 링크. 웹 도구 접근 실패·직접 요청403으로 본문 검증 불가.",
+                      "official": false
+                    },
+                    {
+                      "url": "https://www.changwon.go.kr/cwsearch/front/Search.jsp?qt=%EC%8B%9C%EB%AF%BC%EC%86%8C%EB%A7%9D%20%EA%B8%B0%EC%9B%90%EC%A0%9C",
+                      "summary": "시 공식 통합검색 결과가2026/1/1 개최 기사와2025/12 공지,이전회차를 반환.2027 공식 개최 문서 미확보."
+                    },
+                    {
+                      "url": "https://www.changwon.go.kr/cwportal/12399.web?amode=view&idx=870495&gcode=1417",
+                      "summary": "공식 검색이2025/12/29 공지의2026회차06:30~08:30·3,000명 내용을 보여줌.2027의 근거로 사용하지 않음."
+                    },
+                    {
+                      "url": "https://www.changwon.go.kr/cwportal/10455.web?amode=view&idx=888327&gcode=1018",
+                      "summary": "2026년12월 주요업무계획 검색요약에 진해루 등 해맞이 안전심의가 있지만2027회차 실제 일정은 미확보."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "not_applied",
+                    "reason": "현재 회차 개최 확정 미확인으로 등록하지 않음. root가 장소 좌표만 별도 조사 중."
+                  },
+                  "remainingUnknowns": [
+                    "2027회차 공식 개최 공지",
+                    "확정 날짜·시간·프로그램·참가조건"
+                  ]
+                },
+                {
+                  "index": 12,
+                  "inputTitle": "2027 백제왕궁 새해 해맞이 행사",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 익산 행사와 대조해 같은 회차가 없다. 익산시 12/22 보도자료에서 해당 회차의 일시·오층석탑 앞 장소·프로그램을 확인했다.",
+                  "currentOfficialResolved": true,
+                  "record": {
+                    "id": "iksan-baekje-palace-sunrise-2027",
+                    "title": "2027 백제왕궁 새해 해맞이 행사",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "전북",
+                    "city": "익산시",
+                    "venue": "백제왕궁 왕궁리 오층석탑 앞",
+                    "address": "전북특별자치도 익산시 왕궁면 궁성로 666 왕궁리유적",
+                    "lat": 35.9715854939962,
+                    "lng": 127.055721709541,
+                    "geoApprox": true,
+                    "summary": "왕궁리 오층석탑 앞에서 해맞이 요가와 익산시립합창단 공연, 소원 카드 쓰기와 새해 덕담을 함께하는 해맞이 행사입니다.",
+                    "scheduleNote": "2027년 1월 1일 07:00~08:30. 일출 예정 07:43. 따뜻한 차와 손난로 나눔을 진행합니다.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "시민·관광객이 참여하는 행사입니다. 지도는 왕궁리유적 대표 위치이며, 행사장인 오층석탑 앞으로 이동해야 합니다.",
+                    "sourceUrl": "https://www.iksan.go.kr/board/post/view.do?boardUid=ff80808199dd1d7d0199e1532f0c0a24&codeUids=&menuUid=&postUid=4028a611a27f09a801a29bae84e64316",
+                    "sourceName": "익산시청",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "해맞이",
+                      "새해",
+                      "백제왕궁"
+                    ],
+                    "verificationSources": [
+                      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9f189a7-01e0-4539-af2d-8aa64c6cce6a"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.iksan.go.kr/board/post/view.do?boardUid=ff80808199dd1d7d0199e1532f0c0a24&codeUids=&menuUid=&postUid=4028a611a27f09a801a29bae84e64316",
+                    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9f189a7-01e0-4539-af2d-8aa64c6cce6a"
+                  ],
+                  "evidenceSummary": "익산시 2026-12-22 공식 보도자료: 2027-01-01 07:00~08:30 세계유산 백제왕궁(왕궁리유적), 오층석탑 앞. 시민과 관광객 대상. 소원 카드, 차·손난로 나눔, 해맞이 요가, 시립합창단, 해맞이·소원·덕담. 예상 일출07:43. 별도 요금·사전예약 언급 없음.",
+                  "webRefs": [
+                    "turn755931247search4",
+                    "turn526081612view2"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/iksan.html",
+                    "dec24-central-evidence/iksan.txt"
+                  ],
+                  "coordinateEvidence": {
+                    "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e9f189a7-01e0-4539-af2d-8aa64c6cce6a",
+                    "method": "한국관광공사 왕궁리유적 공개 상세 응답 TOUR_CONTENT_BODY_DETAIL의 body.detail.mapY/mapX",
+                    "rawFile": "dec24-root-evidence/wanggung-ri.json",
+                    "place": "익산 왕궁리유적",
+                    "lat": 35.9715854939962,
+                    "lng": 127.055721709541,
+                    "scope": "유적 대표 위치이며 오층석탑 앞 정확한 핀이 아님. 별도 박물관 레코드의 좌표를 가져온 것이 아니고, 지도·현장 이동 안내를 명시함."
+                  },
+                  "remainingUnknowns": [
+                    "요금 및 별도 예약 조건 미기재",
+                    "오층석탑 앞 정확한 무대 핀"
+                  ]
+                },
+                {
+                  "index": 13,
+                  "inputTitle": "제20회 부안서림신문 새해맞이 축제",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 변산해넘이축제는 12/31 변산해수욕장으로 별개다. 부안군 공식 해넘이 포스터 하단의 2027-01-01 해맞이 목록과 주최 서림신문 공식 영상 썸네일에서 1/1 07:00 해뜰마루 자연마당 개최·제20회를 확인했다.",
+                  "currentOfficialResolved": true,
+                  "record": {
+                    "id": "buan-seorim-haetteulmaru-newyear-2027",
+                    "title": "제20회 부안서림신문 새해맞이 축제",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "전북",
+                    "city": "부안군",
+                    "venue": "해뜰마루 자연마당",
+                    "address": "전북특별자치도 부안군 부안읍 별천지로 3 해뜰마루 정원",
+                    "lat": 35.7263105,
+                    "lng": 126.7455386,
+                    "geoApprox": true,
+                    "summary": "부안서림신문이 해뜰마루 자연마당에서 여는 새해맞이 행사입니다.",
+                    "scheduleNote": "2027년 1월 1일 07:00 시작. 종료 시각과 세부 프로그램은 공식 안내 확인.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "지도는 해뜰마루 정원 대표 위치입니다. 행사장인 자연마당으로 이동해 주세요.",
+                    "sourceUrl": "https://www.youtube.com/watch?v=oWKw8KtmFqc",
+                    "sourceName": "부안방송·서림신문 공식 채널",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "해맞이",
+                      "새해",
+                      "해뜰마루"
+                    ],
+                    "verificationSources": [
+                      "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000295&dataSid=372895&menuCd=DOM_000000210001005000",
+                      "https://www.buan.go.kr/upload_data/board_data/BBS_0000295/179679644686713.png",
+                      "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&menuCd=DOM_000000208011000000&paging=ok&startPage=1&dataSid=314031&cpath=/tour"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://www.youtube.com/watch?v=oWKw8KtmFqc",
+                    "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000295&dataSid=372895&menuCd=DOM_000000210001005000",
+                    "https://www.buan.go.kr/upload_data/board_data/BBS_0000295/179679644686713.png",
+                    "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&menuCd=DOM_000000208011000000&paging=ok&startPage=1&dataSid=314031&cpath=/tour"
+                  ],
+                  "evidenceSummary": "군청 12/9 공지의 원본 포스터 하단에 2027.01.01 해맞이 행사 목록이 있으며 부안서림신문 행사는07:00·부안읍해뜰마루이다. 유튜브 oEmbed의 저자는 부안방송·서림신문이고 제목은 제20회 초대 영상이다. 영상의 공개 썸네일을 직접 보고 2027년1월1일 아침7시 해뜰마루 자연마당과 제20회 문구를 확인했다. 음원·영상은 재생하거나 내려받지 않았다. 첨부의 떡국·소원띄우기 등은 확인된 공개 원문에 없어 게시 요약에서 제외했다.",
+                  "webRefs": [
+                    "turn582914505view1",
+                    "turn218117867view1",
+                    "turn218117867view2"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/buan-official.html",
+                    "dec24-central-evidence/buan-poster.png",
+                    "dec24-central-evidence/buan-video.json",
+                    "dec24-central-evidence/buan-video-thumb.jpg",
+                    "dec24-central-evidence/buan-venue.html"
+                  ],
+                  "coordinateEvidence": {
+                    "sourceUrl": "https://www.buan.go.kr/tour/board/view.buan?boardId=BBS_0000241&menuCd=DOM_000000208011000000&paging=ok&startPage=1&dataSid=314031&cpath=/tour",
+                    "method": "부안군 공식 해뜰마루 관광 페이지의 지도 자바스크립트 var lat=35.7263105, var lng=126.7455386 및 본문 주소 별천지로3",
+                    "rawFile": "dec24-central-evidence/buan-venue.html",
+                    "place": "해뜰마루 정원",
+                    "lat": 35.7263105,
+                    "lng": 126.7455386,
+                    "scope": "정원 대표 위치. 자연마당의 정확한 무대 핀으로 표시하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "종료 시각",
+                    "공식 공개 자료에서 세부 프로그램·요금·예약 조건 미기재"
+                  ]
+                },
+                {
+                  "index": 14,
+                  "inputTitle": "2027 정미년 새해맞이 타종식",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 첨부 공식 목포시 원문을 직접 확보했고2026/12/31 23:00~2027/1/1 00:45를 확인. 하나의 연속 타종행사지만 공연장과 타종 위치가 다르므로 단일 임의 핀을 생성하지 않음.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": {
+                    "id": "mokpo-newyear-bell-202627",
+                    "title": "2027 정미년 새해맞이 타종식",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "전남",
+                    "city": "목포시",
+                    "venue": "유달산 노적봉 앞 공연장·시민종각",
+                    "address": "전남 목포시 유달산 노적봉 앞 및 시민종각 일원",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "locationStatus": "unmapped",
+                    "summary": "시민대표의 새해 타종과 축하공연, 불꽃놀이, 떡국 나눔으로 새해를 맞이하는 행사입니다.",
+                    "scheduleNote": "12/31 23:00~1/1 00:45. 새해 카운트다운과 33번 타종, 축하공연·불꽃놀이·떡국 나눔.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "공연은 노적봉 앞에서 진행하며 시민종각 타종 장면은 주무대 화면으로 중계합니다. 직접 타종하는 인원은 사전 선정된13명이며 시민대표 공개모집은12/14 종료됐습니다. 일반관람 조건은 공식 안내 확인.",
+                    "sourceUrl": "https://www.mokpo.go.kr/www/mokpo_news/press_release/report_material?idx=550781&mode=view",
+                    "sourceName": "목포시 공식 보도자료",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "새해",
+                      "타종식",
+                      "공연"
+                    ],
+                    "verificationSources": [
+                      "https://health.mokpo.go.kr/mayor/communication/news?idx=550781&mode=view&page=2"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://health.mokpo.go.kr/mayor/communication/news?idx=550781&mode=view&page=2",
+                    "https://www.mokpo.go.kr/www/mokpo_news/press_release/report_material?idx=550781&mode=view"
+                  ],
+                  "evidenceSummary": "목포시 공식 보도자료 본문 직접 확보:유달산 시민종각·노적봉,12/31 23시~1/1 00:45,33타·공연·불꽃·떡국. 공연을 노적봉 앞으로 옮기고 시민종각 타종은 화면중계. 타종13명 중 시민대표4명 모집12/2~14. 동일 게시번호의 목포시 대표 도메인 정규 경로 검색 확인.",
+                  "evidence": [
+                    {
+                      "url": "https://health.mokpo.go.kr/mayor/communication/news?idx=550781&mode=view&page=2",
+                      "summary": "목포시 공식 보도자료 본문 직접 확보:유달산 시민종각·노적봉,12/31 23시~1/1 00:45,33타·공연·불꽃·떡국. 공연을 노적봉 앞으로 옮기고 시민종각 타종은 화면중계. 타종13명 중 시민대표4명 모집12/2~14."
+                    },
+                    {
+                      "url": "https://www.mokpo.go.kr/www/mokpo_news/press_release/report_material?idx=550781&mode=view",
+                      "summary": "동일 게시번호의 목포시 대표 도메인 정규 경로 검색 확인."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped",
+                    "reason": "유달산 전체 대표좌표를 시민종각·노적봉 실제 행사장으로 대체하지 않음. 두 지점의 수치좌표 미확인."
+                  },
+                  "remainingUnknowns": [
+                    "공연장·시민종각 각각의 지도 좌표",
+                    "일반관람 요금·입장 조건",
+                    "행사 당일 교통통제"
+                  ]
+                },
+                {
+                  "index": 15,
+                  "inputTitle": "2027 신년 해맞이 행사(만연산)",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 화순군 홈페이지가 직접 연결한 공식 블로그의2027 개최 본문과 장소 지도까지 확인.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": {
+                    "id": "hwasun-manyeonsan-sunrise-2027",
+                    "title": "2027 신년 해맞이 행사(만연산)",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2027-01-01",
+                    "end": "2027-01-01",
+                    "region": "전남",
+                    "city": "화순군",
+                    "venue": "만연산 큰재 주차장",
+                    "address": "전남 화순군 화순읍 수만리 산 183-12",
+                    "lat": 35.0819106,
+                    "lng": 127.002631,
+                    "geoApprox": true,
+                    "summary": "만연산 큰재에서 새해 첫 일출을 보고 차·떡국·복조리를 나누는 행사입니다.",
+                    "scheduleNote": "07:00~08:55. 차 나눔07:00~07:25, 새해 인사07:25~07:37, 일출 감상07:37~07:45, 떡케이크 자르기07:45~07:55, 떡국·복조리 나눔07:55~08:55. 현장 상황에 따라 변경될 수 있습니다.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "행사 준비로 큰재 주차장은12/28~1/1 주차 통제. 대체 주차와 접근 경로, 별도 신청 조건은 주최 안내 확인.",
+                    "sourceUrl": "https://blog.naver.com/cleanhwasun/224526572369",
+                    "sourceName": "화순군 공식 블로그",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "새해",
+                      "해맞이"
+                    ],
+                    "verificationSources": [
+                      "https://www.hwasun.go.kr/index.do?S=S01"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://blog.naver.com/cleanhwasun/224526572369",
+                    "https://www.hwasun.go.kr/index.do?S=S01"
+                  ],
+                  "evidenceSummary": "군 공식 블로그12/22 글:2027/1/1 07:00~08:55,만연산 큰재 주차장 수만리산183-12,일출07:37,차·떡국·복조리나눔. 주차장은12/28~1/1 통제. 모바일 원문 직접 확보. 군청 첫화면에서 cleanhwasun 공식 블로그와 해당 게시물224526572369를 직접 연결하고 있음을 확인.",
+                  "evidence": [
+                    {
+                      "url": "https://blog.naver.com/cleanhwasun/224526572369",
+                      "summary": "군 공식 블로그12/22 글:2027/1/1 07:00~08:55,만연산 큰재 주차장 수만리산183-12,일출07:37,차·떡국·복조리나눔. 주차장은12/28~1/1 통제. 모바일 원문 직접 확보."
+                    },
+                    {
+                      "url": "https://www.hwasun.go.kr/index.do?S=S01",
+                      "summary": "군청 첫화면에서 cleanhwasun 공식 블로그와 해당 게시물224526572369를 직접 연결하고 있음을 확인."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "verified_official_event_map",
+                    "url": "https://blog.naver.com/cleanhwasun/224526572369",
+                    "method": "official-blog-embedded-place-map",
+                    "lat": 35.0819106,
+                    "lng": 127.002631,
+                    "geoApprox": true,
+                    "name": "만연산 큰재 주차장",
+                    "address": "화순군 화순읍 수만리 산183-12",
+                    "field": "se-module-map-text data-linkdata.latitude/longitude",
+                    "note": "행사 공식 글에 삽입된 해당 주차장 지도 좌표. 주차 통제가 있으므로 주차 가능으로 표시하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "일반 참여 요금·신청 조건",
+                    "통제 기간 대체주차·접근 동선"
+                  ]
+                },
+                {
+                  "index": 16,
+                  "inputTitle": "명량해상케이블카 해맞이 특별운행",
+                  "decision": "hold",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 동일 행사 없음. 2027/1/1 06:30 운행과12/31 이용객 무료 재탑승은 여러 언론에 나오지만 현재 회차 운영사·지자체 공식 원문을 확보하지 못함. 운영사 홈페이지가503을 반환하고 진도군 내부 검색도 이전 회차까지이며, root의 해남·진도 공식 도메인 추가 확인에서도 현재 회차 원문을 확보하지 못하여 이번 등록은 보류 확정.",
+                  "sourceCheckedAt": "2026-12-24",
+                  "record": null,
+                  "evidenceURLs": [
+                    "https://www.thetimesjindo.com/news/articleView.html?idxno=1503",
+                    "https://www.mrcablecar.com/",
+                    "https://www.jindo.go.kr/mayor/board/B0016.cs?m=11&searchCondition=subject&searchKeyword=%ED%95%B4%EB%A7%9E%EC%9D%B4",
+                    "https://www.jindo.go.kr/mayor/board/B0016.cs?m=11&searchCondition=subject&searchKeyword=%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4",
+                    "https://access.visitkorea.or.kr/ms/detail.do?cotId=3454993c-d24b-42be-bc94-3d95c2cd2fd8"
+                  ],
+                  "evidenceSummary": "첨부 언론 근거로 공식 원문은 미확인. 운영사 공식 홈페이지는https·http·www없는경로 모두503. 운영사SNS계정도 확보하지 못함. 진도군 공식 게시판 내부검색. 최신 행사 개최 글은2025/12/26 안내의2026회차.2027 특별운행 공지 미확보. 제목 케이블카 검색의 관련 최신 글은2024/8 업무협약. 현재회차 공지 없음. 관광공사 공식 정보에서 운영사 홈페이지·대표전화061-535-9900·해남쪽스테이션 주소는 확인되나2027 특별운행 내용은 없음.",
+                  "evidence": [
+                    {
+                      "url": "https://www.thetimesjindo.com/news/articleView.html?idxno=1503",
+                      "summary": "첨부 언론 근거로 공식 원문은 미확인.",
+                      "official": false
+                    },
+                    {
+                      "url": "https://www.mrcablecar.com/",
+                      "summary": "운영사 공식 홈페이지는https·http·www없는경로 모두503. 운영사SNS계정도 확보하지 못함.",
+                      "official": true
+                    },
+                    {
+                      "url": "https://www.jindo.go.kr/mayor/board/B0016.cs?m=11&searchCondition=subject&searchKeyword=%ED%95%B4%EB%A7%9E%EC%9D%B4",
+                      "summary": "진도군 공식 게시판 내부검색. 최신 행사 개최 글은2025/12/26 안내의2026회차.2027 특별운행 공지 미확보."
+                    },
+                    {
+                      "url": "https://www.jindo.go.kr/mayor/board/B0016.cs?m=11&searchCondition=subject&searchKeyword=%EC%BC%80%EC%9D%B4%EB%B8%94%EC%B9%B4",
+                      "summary": "제목 케이블카 검색의 관련 최신 글은2024/8 업무협약. 현재회차 공지 없음."
+                    },
+                    {
+                      "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=3454993c-d24b-42be-bc94-3d95c2cd2fd8",
+                      "summary": "관광공사 공식 정보에서 운영사 홈페이지·대표전화061-535-9900·해남쪽스테이션 주소는 확인되나2027 특별운행 내용은 없음."
+                    }
+                  ],
+                  "coordinateEvidence": {
+                    "status": "not_applied",
+                    "reason": "해남쪽 승강장·진도쪽 승강장·진도타워 행사 위치를 하나의 불명확한 핀으로 합치지 않음. 개최근거 확보 전 등록하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "2027 조기운행 공식 원문",
+                    "무료 재탑승 적용 시간·증빙·왕복/편도 등 정확한 조건",
+                    "진도타워 광장 별도행사의 주최·일정·요금"
+                  ]
+                },
+                {
+                  "index": 17,
+                  "inputTitle": "2027 로열파크씨티 해피뉴이어 불꽃축제",
+                  "decision": "new",
+                  "matchedIds": [],
+                  "reason": "운영 자료에 같은 행사가 없다. DK아시아 공식 신검단 로열파크씨티Ⅱ 사이트의 12/24 신년 팝업 포스터를 직접 확인했다. OBS W가 주최·주관이며 OBS의 현재 행사 기사로 시민 대상 및 프로그램을 보강했다.",
+                  "currentOfficialResolved": true,
+                  "record": {
+                    "id": "incheon-royalparkcity-happy-newyear-fireworks-2027",
+                    "title": "2027 로열파크씨티 해피뉴이어 불꽃축제",
+                    "category": "local",
+                    "section": "festival",
+                    "start": "2026-12-31",
+                    "end": "2027-01-01",
+                    "region": "인천",
+                    "city": "검단구",
+                    "venue": "신검단 로열파크씨티Ⅱ 플라워가든 일대·미래주택전시관 앞",
+                    "address": "인천광역시 검단구 검단로 380",
+                    "lat": null,
+                    "lng": null,
+                    "geoApprox": false,
+                    "locationStatus": "unmapped",
+                    "summary": "새해 소망 퍼포먼스와 카운트다운, 레이저쇼·불꽃쇼로 새해를 맞이하는 행사입니다. 현장에는 윈터 라운지도 운영됩니다.",
+                    "scheduleNote": "2026년 12월 31일 23:30 시작. 자정 새해맞이 카운트다운과 불꽃쇼가 이어집니다. 종료 시각 공식 안내 확인.",
+                    "priceNote": "공식 안내 확인",
+                    "accessNote": "로열파크씨티 입주민과 지역 시민이 함께하는 행사로 안내됐습니다. 별도 예약·입장 조건은 공식 안내를 확인해 주세요.",
+                    "sourceUrl": "https://royalparkcity-season2-1st.co.kr/final/main/main.asp",
+                    "sourceName": "신검단 로열파크씨티Ⅱ 공식 사이트·OBS",
+                    "sourceCheckedAt": "2026-12-24",
+                    "status": "scheduled",
+                    "tags": [
+                      "새해",
+                      "카운트다운",
+                      "불꽃축제"
+                    ],
+                    "verificationSources": [
+                      "https://royalparkcity-season2-1st.co.kr/final/assets/images/main/popup_261224.jpg?v=20261224b",
+                      "https://www.obsnews.co.kr/news/articleView.html?idxno=1548276"
+                    ]
+                  },
+                  "evidenceURLs": [
+                    "https://royalparkcity-season2-1st.co.kr/final/main/main.asp",
+                    "https://royalparkcity-season2-1st.co.kr/final/assets/images/main/popup_261224.jpg?v=20261224b",
+                    "https://www.obsnews.co.kr/news/articleView.html?idxno=1548276",
+                    "https://pf.kakao.com/_asXhs"
+                  ],
+                  "evidenceSummary": "DK아시아 인증 카카오 채널의 공식 사이트 링크를 따라 공식 홈페이지를 확인했다. 12/24 팝업 이미지에는 2027 HAPPY NEW YEAR 로열파크씨티 불꽃축제, 2026.12.31(목)23:30, 검단로380 미래주택전시관앞(신검단Ⅱ플라워가든일대), 주최·주관OBS W·후원DK아시아, 소망퍼포먼스·카운트다운·레이저쇼·불꽃쇼가 명시된다. OBS 12/24 현재 기사 본문은 입주민과 검단구 시민 대상, 윈터 라운지와 따뜻한 음료 제공을 안내한다. 무료 입장이나 누구나 무예약으로 입장 가능하다고 추정하지 않았다.",
+                  "webRefs": [
+                    "turn582914505view0",
+                    "turn995187880search1",
+                    "turn990518517view2"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/royal-kakao-home.json",
+                    "dec24-central-evidence/royal-brand-main.html",
+                    "dec24-central-evidence/royal-newyear-poster.jpg",
+                    "dec24-central-evidence/royal-obs.html",
+                    "dec24-central-evidence/royal-obs.txt"
+                  ],
+                  "coordinateEvidence": {
+                    "status": "unmapped",
+                    "reason": "포스터의 실제 행사 주소는 확인했지만 플라워가든·전시관 앞 지도 좌표 근거를 확보하지 못했다. 아파트 중심이나 임의 주소 좌표로 대체하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "행사장 좌표",
+                    "종료 시각",
+                    "요금·예약·입장 조건 세부 안내"
+                  ]
+                },
+                {
+                  "index": 18,
+                  "inputTitle": "보령 해넘이·해맞이 행사",
+                  "decision": "hold",
+                  "matchedIds": [],
+                  "reason": "운영에 같은 연말·신년 행사는 없다. 12/22 현재 언론 보도는 있으나 12/24 확인 시 보령시 공식 보도자료의 해넘이·해맞이 검색 결과는 2025-12-31/2026-01-01 자료가 최신이었다. 문화원 공식 안내도 연간 행사 개요만 있고 2027 해당 회차 공지는 확인되지 않았다. 현재 공식 회차 확인 전 게시를 보류한다.",
+                  "currentOfficialResolved": false,
+                  "record": null,
+                  "evidenceURLs": [
+                    "https://www.yna.co.kr/view/AKR20261222112800063",
+                    "https://www.brcn.go.kr/prog/eminwon/kor/AA/sub04_02/list.do?searchCondition=subject&searchKeyword=%ED%95%B4%EB%84%98%EC%9D%B4",
+                    "https://www.brcn.go.kr/prog/eminwon/kor/AA/sub04_02/list.do?searchCondition=subject&searchKeyword=%ED%95%B4%EB%A7%9E%EC%9D%B4",
+                    "https://www.cnkccf.or.kr/brm/kor/main.do",
+                    "https://www.cnkccf.or.kr/brm/kor/M899814243/contents.do",
+                    "https://blog.naver.com/boryeongsi"
+                  ],
+                  "evidenceSummary": "현재 언론은 2026-12-31 16:00 대천해수욕장 분수광장 해넘이와 2027-01-01 06:50 성주산 일출전망대 해맞이를 각각 보도했다. 공식 시청 검색에서 2026-01-01 결과 사진(mgtno15607)과 2025-12-26 발표(mgtno15593) 등만 확인됐다. 문화원 최신 공지 노출은2026-11-16이며 연간사업의 해맞이는 연도 특정이 없다. 예전 17:05 해넘이, 06:50~08:05 해맞이·떡국 장소·교통통제를 올해로 복사하지 않았다. 해당 회차 공식 확인 시 날짜와 장소가 다르므로 해넘이·해맞이 두 레코드로 분리해야 한다. 운영 대천겨울바다사랑축제(12/24~27,머드테마파크)는 별개다.",
+                  "webRefs": [
+                    "turn440716900search3",
+                    "turn440716900search7",
+                    "turn990518517view1",
+                    "turn367289921view0"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/boryeong-search.html",
+                    "dec24-central-evidence/boryeong-sunrise-search.html",
+                    "dec24-central-evidence/boryeong-culture-main.html",
+                    "dec24-central-evidence/boryeong-culture-annual.html",
+                    "dec24-central-evidence/boryeong-blog.html"
+                  ],
+                  "coordinateEvidence": {
+                    "status": "not-published",
+                    "sunsetVenueSource": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7f3a9ec9-18b1-48a8-80c6-f231eedbf6d2",
+                    "sunsetRawFile": "dec24-root-evidence/daecheon-fountain-square.json",
+                    "sunsetLat": 36.319739732495,
+                    "sunsetLng": 126.507620652654,
+                    "sunriseStatus": "성주산 일출전망대 정확한 위치 근거 미확인. 성주산 정상이나 휴양림 대표좌표로 대체하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "2026-12-31/2027-01-01 해당 회차 지자체·주최 공식 원문",
+                    "올해 시간·교통통제·떡국 장소·입장 조건",
+                    "성주산 일출전망대 좌표"
+                  ]
+                },
+                {
+                  "index": 19,
+                  "inputTitle": "천을산 해맞이",
+                  "decision": "duplicate",
+                  "matchedIds": [
+                    "daegu-cheoneulsan-sunrise-2027"
+                  ],
+                  "reason": "운영에 동일 행사·2027-01-01·천을산 정상 레코드가 이미 있다. 이번 첨부는 모음집 링크이며 수성구 공식 관광 개요는 매년1/1 안내만 있어 해당 회차의 새로운 변경 근거가 아니다. 기존 모든 필드와 sourceCheckedAt을 유지한다.",
+                  "currentOfficialResolved": false,
+                  "record": null,
+                  "evidenceURLs": [
+                    "https://www.suseong.kr/tour/index.do?menu_id=00001098",
+                    "https://www.data.go.kr/data/15013104/standard.do",
+                    "https://weekendsmap.com/f/%EC%B2%9C%EC%9D%84%EC%82%B0-%ED%95%B4%EB%A7%9E%EC%9D%B4-%EB%8C%80%EA%B5%AC-%EC%88%98%EC%84%B1%EA%B5%AC-2027"
+                  ],
+                  "evidenceSummary": "baseline의 daegu-cheoneulsan-sunrise-2027는 2027-01-01 천을산 정상, 가천동산11-3, lat35.851692/lng128.695018,sourceCheckedAt2026-12-02로 이미 등록돼 있다. 수성구 관광 페이지는2025-07-03 수정된 연간 행사 개요로 매년1/1·대고·문화공연·새해메시지·해오름 등을 설명하지만 2027의 구체적 시작 시간·드론은 확인되지 않는다. 공식 개요의 시지동산11번지와 기존주소의 차이만으로 위치를 바꾸지 않는다. 새로운2027회차 공식 원문 확인 완료라고 집계하지 않음.",
+                  "webRefs": [
+                    "turn371412565search0"
+                  ],
+                  "evidenceFiles": [
+                    "dec24-central-evidence/cheoneulsan-official.html"
+                  ],
+                  "coordinateEvidence": {
+                    "status": "preserve-existing",
+                    "baselineId": "daegu-cheoneulsan-sunrise-2027",
+                    "lat": 35.851692,
+                    "lng": 128.695018,
+                    "note": "이번 작업에서 좌표를 새로 확인하거나 변경하지 않음."
+                  },
+                  "remainingUnknowns": [
+                    "2027 해당 회차 세부 시간·주최 공식 공지",
+                    "첨부의 드론 프로그램은 확인 불가여서 추가하지 않음"
+                  ]
+                }
+              ],
+              "existingChanges": [],
+              "newIds": [
+                "samcheok-beach-countdown-2027",
+                "samcheok-new-year-sunrise-2027",
+                "yangyang-naksan-countdown-2027",
+                "sokcho-new-year-countdown-2027",
+                "sokcho-beach-sunrise-2027",
+                "daejeon-donggu-myeongsang-garden-sunrise-2027",
+                "daejeon-daedeok-daecheongho-sunrise-2027",
+                "hadong-geumosan-sunrise-2027",
+                "yangsan-cheonseongsan-sunrise-2027",
+                "changwon-jinhae-camp-newyear-202627",
+                "iksan-baekje-palace-sunrise-2027",
+                "buan-seorim-haetteulmaru-newyear-2027",
+                "mokpo-newyear-bell-202627",
+                "hwasun-manyeonsan-sunrise-2027",
+                "incheon-royalparkcity-happy-newyear-fireworks-2027"
+              ],
+              "verification": {
+                "manualTestSuitesRun": false,
+                "manualWorkflowDispatchUsed": false,
+                "requiredExclusionsManifestGeneration": true,
+                "publicationGate": "최신 운영 재대조 → PR 자동 검사 → 병합 → Pages 성공 → 공개 자료 및 화면 확인",
+                "notes": "실제 게시 결과와 실행 링크는 PR 본문에 완료 후 기록한다."
+              },
+              "result": {
+                "status": "reviewed-data-prepared",
+                "firstRegistrationPreserved": true
+              }
+            }
+          }
+          OJ_DEC24_DELTA_END
+          cat > "$RUNNER_TEMP/dec24-expected.json" <<'OJ_DEC24_EXPECTED_END'
+          {
+            "checkedAt": "2026-12-24",
+            "totalBefore": 1136,
+            "totalAfter": 1151,
+            "newCount": 15,
+            "updatedCount": 0,
+            "files": [
+              {
+                "path": "games/festival-schedule/events.json",
+                "bytes": 1505032,
+                "sha": "f7fae8a3b0e6ea8f4ea3ac2cf2a52636fea5b444",
+                "sha256": "13c02a657f13f4c31723c924702a8076871e0aafea3198fb7b79b94a6475f0d3"
+              },
+              {
+                "path": "games/festival-schedule/registrations.js",
+                "bytes": 43520,
+                "sha": "7437af8bb7aa435d274aa6417a13ad5a5908a129",
+                "sha256": "864d39fbeff82b5f385c177345abd4749c40f9c2fb1e95331d8d04065d1728e3"
+              },
+              {
+                "path": "games/festival-schedule/index.html",
+                "bytes": 14804,
+                "sha": "d6c6193ee8af3cf544a00b05b72045e7e392356c",
+                "sha256": "658e4f14eadabd675121f0e73bc36db1e66d0f56b79169cb111856e424e0c6a9"
+              },
+              {
+                "path": "features/date-guide/exclusions.json",
+                "bytes": 5909,
+                "sha": "7a086bea9045c861324799d40d5a983f7ea9ad12",
+                "sha256": "65f05417d132a695ec880c6376d7e87ef66a3f52546a8d0250ec2f6b7a233bc9"
+              },
+              {
+                "path": "ops/festival-candidate-audit-20261224.json",
+                "bytes": 77872,
+                "sha": "50a6a2ae41f2e5e82388ce2deeb437aa294ef4ca",
+                "sha256": "d752527468f9c5ba97b8f144f36ec414d0cce545e677497fbb7ae75e9d62da33"
+              }
+            ]
+          }
+          OJ_DEC24_EXPECTED_END
+          node "$RUNNER_TEMP/apply-dec24.mjs" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/dec24-delta.json" "$RUNNER_TEMP/dec24-expected.json"
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/date-guide/exclusions.json ops/festival-candidate-audit-20261224.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: apply verified December 24 festival candidates"
+          git push origin HEAD:codex/festival-20261224-transfer
