@@ -46,7 +46,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261223-invite1')
+        import('/groups/app.js?v=20261224-clear1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -79,6 +79,8 @@
           :host([data-group-room]) :is(agit-sky,.directory-activities){display:none}
           .directory-activities{display:flex;justify-content:space-between;align-items:center;margin:0 auto 14px;width:calc(100% - 32px);max-width:880px;min-height:48px;padding:10px 16px;background:#eee1d0;color:#654625;border:1px solid #cbb69b;border-radius:16px;font:inherit;font-weight:700;cursor:pointer}
           :host(#world-group-tab) #app #directory>.group-card:only-child{grid-column:1/-1}
+          #directory>.empty .actions{justify-content:center;margin-top:12px}
+          #directory>.empty .actions button{min-height:44px}
           :host(#world-group-tab) #app .group-directory-hero button.primary,
           :host(#world-group-tab) #app #directory .group-card{--accent:#d4b382;--on-accent:#292016}
           :host(#world-group-tab) #app .directory-sort button[aria-pressed=true],

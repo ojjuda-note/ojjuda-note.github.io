@@ -299,20 +299,45 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await profile.isVisible(),true);
   });
 
-async function openDirectory(t,city=false){
+async function openDirectory(t,city=false,withGroup=false){
  const page=await open(t);
  if(city) await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{current:{temperature_2m:3.4,weather_code:2}}}));
- await page.evaluate(()=>{
+ await page.evaluate(withGroup=>{
+   const group={id:'10000000-0000-4000-8000-000000000001',name:'우리 모임',is_member:true,member_count:2};
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
    window.OjjudaGetClient=async()=>({auth:{getUser:async()=>({data:{user:{id:'party-test'}}}),getSession:async()=>({data:{session:{user:{id:'party-test'}}}}),onAuthStateChange(){}},
-    rpc:async name=>({data:name==='group_home_sorted'?{rooms:[],directory:[],invitations:[]}:[]})});
- });
+    rpc:async (name,args)=>({data:name==='group_home_sorted'?{rooms:withGroup?[group]:[],directory:withGroup&&!args.p_query?[group]:[],invitations:[]}:[]})});
+ },withGroup);
  await page.locator('.bottomnav [data-tab=hub]').click();
  const sky=page.locator('#world-group-tab agit-sky');
  await sky.locator('time').waitFor();
  await page.locator('#world-group-tab #directory-query').waitFor();
  return {page,sky};
 }
+
+test('An empty group search can be cleared in one tap without losing the scope or sort',async t=>{
+ const {page}=await openDirectory(t,false,true);
+ await page.setViewportSize({width:320,height:640});
+ const groups=page.locator('#world-group-tab');
+ const input=groups.locator('#directory-query');
+ const clear=groups.getByRole('button',{name:'검색 지우기',exact:true});
+ await groups.locator('[data-sort=members]').tap();
+ for(const mine of [false,true]){
+   if(mine)await groups.locator('.mine-toggle').tap();
+   await input.fill('없는 모임');
+   await input.press('Enter');
+   await groups.locator('#directory .empty').filter({hasText:/검색.*없어요/}).waitFor();
+   assert.equal(await clear.isVisible(),true);
+   assert.ok((await clear.boundingBox()).height>=44);
+   assert.ok(await groups.evaluate(el=>el.scrollWidth<=el.clientWidth));
+   await clear.tap();
+   assert.equal(await input.inputValue(),'');
+   await groups.locator('#directory .group-card').filter({hasText:'우리 모임'}).waitFor();
+   assert.equal(await clear.count(),0);
+   assert.equal(await groups.locator('.mine-toggle').getAttribute('aria-pressed'),String(mine));
+   assert.equal(await groups.locator('[data-sort=members]').getAttribute('aria-pressed'),'true');
+ }
+});
 
 test('Directory weather offers only the relevant action and keeps permission retry busy',async t=>{
  const {page,sky}=await openDirectory(t);
