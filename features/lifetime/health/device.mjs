@@ -68,7 +68,7 @@ export function deviceSnapshot(bridge,change,focused,wantCalendar=()=>false){
   state.points.push(...points);
   offset+=points.length;revision=rev;
   state.strideCm=Number.isInteger(data.strideCm)&&data.strideCm>=40&&data.strideCm<=105?data.strideCm:70;
-  state.sleep=combinedSleep(data.sleep,data.sharedSleep);
+  state.sleep=sleepDays(data.sleep);
   state.sleepState=['on','pending','permission','error','off'].includes(data.sleepState)?data.sleepState:'';
   lastReceived=Date.now();
   Object.assign(state,{connected:true,unavailable:false,date:d,steps:received,walking:data.walking===true,gps:data.gps===true,
@@ -130,11 +130,6 @@ export function sleepDays(raw,now=Date.now()){
   groups.set(d,item);
  }
  return [...groups.values()].filter(i=>i.v>0&&i.v<1440);
-}
-export function combinedSleep(local,shared,now=Date.now()){
- const source=new Map(sleepDays(local,now).map(i=>[i.d,i]));
- for(const i of sleepDays(shared,now))source.set(i.d,{...i,shared:true});
- return [...source.values()];
 }
 export function withSleep(entries,estimates,hidden=[]){
  const manual=entries.filter(i=>!i.estimate);

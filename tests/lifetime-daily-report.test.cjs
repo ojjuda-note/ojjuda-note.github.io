@@ -1,11 +1,11 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const load=()=>import('../features/lifetime/health/daily-report.mjs');
-test('manual sleep wins over watch, overlapping phone records are not added', async()=>{
- const {combinedSleep,withSleep}=await import('../features/lifetime/health/device.mjs');
+test('manual sleep wins over phone estimates, overlapping phone records are not added', async()=>{
+ const {sleepDays,withSleep}=await import('../features/lifetime/health/device.mjs');
  const end=Date.parse('2026-12-22T08:00:00+09:00');
- const rows=combinedSleep([[end-28800000,end,0]],[[end-27000000,end,10]],end);
- assert.equal(rows.length,1);assert.equal(rows[0].v,440);assert.equal(rows[0].shared,true);
+ const rows=sleepDays([[end-27000000,end,10],[end-27000000,end,10]],end);
+ assert.equal(rows.length,1);assert.equal(rows[0].v,440);assert.equal(rows[0].shared,undefined);
  assert.equal(withSleep([{d:rows[0].d,k:'sleep',v:423}],rows)[0].v,423);
 });
 test('briefing uses previous steps in morning and next appointment, ignores missing days',async()=>{

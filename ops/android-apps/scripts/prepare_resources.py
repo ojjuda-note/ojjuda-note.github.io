@@ -77,7 +77,6 @@ LIFETIME_PERMISSIONS = '''
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" android:maxSdkVersion="28" />
   <uses-permission android:name="android.permission.health.READ_STEPS" />
-  <uses-permission android:name="android.permission.health.READ_SLEEP" />
   <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
