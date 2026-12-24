@@ -1,5 +1,5 @@
 import {healthTools} from './tools.mjs?v=20261222-evening3';
-import {deviceSnapshot,withSleep} from './device.mjs?v=20261224-care1';
+import {deviceSnapshot,withSleep} from './device.mjs?v=20261225-nowatch1';
 import {briefing,report,travel} from './daily-report.mjs?v=20261224-care1';
 import {loadState,saveState,addCalendar,removeCalendar,eventsOn,daysWithExternal,stateSummary,decodeCalendar,parseIcs,timeLabel} from './external.mjs?v=20261217-cal1';
 import {configured as googleReady,connected as googleConnected,accessToken as googleToken,fetchEvents as googleEvents,disconnect as googleDisconnect,errorMessage as googleError} from './google-calendar.mjs?v=20261217-cal1';
@@ -177,7 +177,7 @@ function mini(k){
  let path=points.map((p,i)=>{if(!p)return '';const b=points[i-1];return b?'C'+(p[0]-5)+' '+b[1]+' '+(p[0]-5)+' '+p[1]+' '+p.join(' '):'M'+p.join(' ')}).join('');
  chart=`<svg class="spark" aria-hidden="true" viewBox="-3 0 136 37" preserveAspectRatio="none">${series.every(z=>z.v!=null)?`<path d="${path}L130 37H0Z" fill="currentColor" opacity=".10"/>`:''}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${points.filter(Boolean).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="currentColor"/>`).join('')}</svg>`;
  }
- return action('metric:'+k,`<span class="metricLabel">${ic(o.icon,20)}${o.name}${k==="sleep"&&rows(x,k,day)[0]?.estimate?(rows(x,k,day)[0].shared?" · 연동":" · 추정"):""}</span><strong class="num${(k==='sleep'&&v>=600||k==='water'&&v>=1000&&v%100)?' little':''}">${v==null?'기록하기':val(k,v,true)}</strong>${v==null?'<div class="emptyline"></div>':chart}`,'panel mini'+(v==null?' vacant':''),'style="--color:'+o.color+'"');
+ return action('metric:'+k,`<span class="metricLabel">${ic(o.icon,20)}${o.name}${k==="sleep"&&rows(x,k,day)[0]?.estimate?" · 추정":""}</span><strong class="num${(k==='sleep'&&v>=600||k==='water'&&v>=1000&&v%100)?' little':''}">${v==null?'기록하기':val(k,v,true)}</strong>${v==null?'<div class="emptyline"></div>':chart}`,'panel mini'+(v==null?' vacant':''),'style="--color:'+o.color+'"');
 }
 function dailyMetrics(){
  const v=amount(x,'steps',day),g=x.goals.steps,pct=v==null?0:Math.round(100*v/g);
@@ -433,11 +433,11 @@ modal.addEventListener('change',e=>{
 function sleepDetail(){
  const i=rows(x,'sleep',day)[0];
  if(!i?.estimate)return '';
- const parts=[i.shared?'헬스 커넥트 수면':'휴대폰 추정'];
+ const parts=['휴대폰 추정'];
  if(i.mainBed&&i.mainWake)parts.push((i.sessions>1?'주 수면 ':'')+i.mainBed+' ~ '+i.mainWake);
  if(i.sessions>1)parts.push('수면 '+i.sessions+'구간');
  if(i.nap)parts.push('낮잠 추정 '+i.nap+'분 포함');
- if(i.awake)parts.push((i.shared?'깨어 있던 ':'활동이 감지된 ')+i.awake+'분 제외');
+ if(i.awake)parts.push('활동이 감지된 '+i.awake+'분 제외');
  const diff=x.goals.sleep-i.v;
  if(diff>0)parts.push('목표보다 '+diff+'분 짧아요');
  return '<p class="note">'+parts.join(' · ')+'</p>';
@@ -587,7 +587,7 @@ function history(k){
  const list=[...x.entries.filter(i=>(k?i.k===k&&i.d<=day:i.d===day)&&!(i.k==='steps'&&nativeDays[i.d])),...automatic]
   .sort((a,b)=>(b.d+b.tm).localeCompare(a.d+a.tm)).slice(0,k?range:50);
  return `<section class="panel history"><div class="panelTitle"><h2>${k?'최근 기록':dayLabel(day)+' 기록'}</h2>${!k&&care?care.link():''}</div>
- ${list.length?list.map(i=>i.automatic?`<div class="entry">${lineIcon(M.steps)}<span class="rowInfo"><b>걸음 수</b><small>${k?shortDate(i.d)+' · ':''}자동 기록</small></span><strong class="num">${val('steps',i.v)}</strong></div>`:action('edit:'+i.id,`${lineIcon(M[i.k])}<span class="rowInfo"><b>${M[i.k].name}${i.shared?" · 연동":i.estimate?" · 추정":""}</b><small>${k?shortDate(i.d)+' · ':''}${i.tm}${i.note?' · '+safe(i.note):''}</small>${tools.historyDetail(i)}</span><strong class="num">${val(i.k,i.v)}</strong>${ic('pencil',16)}`,'entry')).join(''):blank('기록을 추가하면 여기에 모여요.',k?'log:'+k:'add','첫 기록 남기기')}</section>`;
+ ${list.length?list.map(i=>i.automatic?`<div class="entry">${lineIcon(M.steps)}<span class="rowInfo"><b>걸음 수</b><small>${k?shortDate(i.d)+' · ':''}자동 기록</small></span><strong class="num">${val('steps',i.v)}</strong></div>`:action('edit:'+i.id,`${lineIcon(M[i.k])}<span class="rowInfo"><b>${M[i.k].name}${i.estimate?" · 추정":""}</b><small>${k?shortDate(i.d)+' · ':''}${i.tm}${i.note?' · '+safe(i.note):''}</small>${tools.historyDetail(i)}</span><strong class="num">${val(i.k,i.v)}</strong>${ic('pencil',16)}`,'entry')).join(''):blank('기록을 추가하면 여기에 모여요.',k?'log:'+k:'add','첫 기록 남기기')}</section>`;
 }
 function records(){return title('건강 기록','add')+dateRow()+`<div class="cols recordCols"><section class="panel"><h2>무엇을 기록할까요?</h2>${categoryGrid()}</section><div>${tools.meals()}${history()}${cycleDate(x)?cycleLine():''}</div></div>`}
 function cycleLine(){
