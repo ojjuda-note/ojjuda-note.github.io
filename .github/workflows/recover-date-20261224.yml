@@ -1,0 +1,49 @@
+name: Generate verified date update 20261224
+on:
+  push:
+    branches: [date/recovery-20261224-upload]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          filter: blob:none
+          sparse-checkout: |
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+            games/festival-schedule
+            ops
+            scripts
+            date
+            .github
+            shared/brand
+            shared/location
+            shared/ui
+            shared/travel
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate and verify data changes
+        run: |
+          set -euo pipefail
+          cp ops/apply-date-20261224.py /tmp/apply-date.py
+          git checkout --detach b1124799e9462462f1c387cb97581e85799cccb2
+          python /tmp/apply-date.py
+          node features/date-guide/validate.mjs --write-exclusions
+          python scripts/outing-registrations.py date
+          node features/date-guide/validate.mjs
+          test "$(git hash-object features/date-guide/places.json)" = 376f2344f0b294d576576b96fe90dcdc8c8d20c0
+          test "$(git hash-object features/doori/walks.json)" = e203f39b733d4a49b63d6e7df38ca488f01e58ca
+          test "$(git hash-object ops/date-guide-audit.json)" = 6e8b8bfd519204f76f40eb59a6db1a57ca969581
+          test "$(git hash-object features/date-guide/exclusions.json)" = 782c20b0c17aa83c998f0736fbf4c6ec9a859d3e
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add features/date-guide/places.json features/doori/walks.json ops/date-guide-audit.json features/date-guide/exclusions.json features/date-guide/registrations.js date/index.html
+          git commit -m 'Register 40 verified December 24 date locations'
+          git push origin HEAD:refs/heads/date/20261224-verified
