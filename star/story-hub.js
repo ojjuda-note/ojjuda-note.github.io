@@ -24,10 +24,10 @@ export async function showStories(url,signal){
       const {renderJournal}=await import('./journal.js?v=20261216-night2');
       if(!signal.aborted)renderJournal(page,signal);
     }else if(section==='gallery'){
-      const {renderGallery}=await import('./gallery-page.js?v=20261223-evening4');
+      const {renderGallery}=await import('./gallery-page.js?v=20261226-ux1');
       if(!signal.aborted)await renderGallery(page,params,signal);
     }else{
-      const {renderStories}=await import('./stories-page.js?v=20261223-evening4');
+      const {renderStories}=await import('./stories-page.js?v=20261226-ux1');
       if(!signal.aborted)await renderStories(page,params,signal);
     }
   }

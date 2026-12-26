@@ -114,10 +114,11 @@ test('a past question shows its own tally and answers without a second swipe tra
   const day=board(f);
   await wait(()=>day.querySelectorAll('.answercard').length===1);
   // A past question is drawn with the same pieces as today: the pastel question
-  // card, its tag, and the choice rows with their percentages.
+  // card, its tag, and choice rows with their honest small-sample counts.
   assert.match(day.querySelector('.feed-question-meta').textContent,/2026\.11\.29/);
   assert.match(day.querySelector('.feed-question-tag').textContent,/오전 질문|오후 질문/);
-  assert.match(day.querySelector('.deck-results').textContent,/67%/,'the day keeps its own percentages');
+  assert.match(day.querySelector('.deck-results').textContent,/B.*2명/,'the day keeps its own participant counts');
+  assert.doesNotMatch(day.querySelector('.deck-results').textContent,/%/,'small samples do not show percentages');
   const card=day.querySelector('.answercard');
   assert.match(card.querySelector('.person strong').textContent,/은하/);
   assert.match(card.querySelector('.choice-badge').textContent,/^B/);
@@ -176,11 +177,12 @@ test('the picker reaches older days on request without reading them in advance',
 
 // A list window's count excludes me (and blocked members), while the anonymous
 // tally includes every vote. The participation label must use the denominator
-// of the percentages being displayed, even when the detailed feed has one row.
+// of the results being displayed, even when the detailed feed has one row.
 for(const scenario of [
-  {name:'my only vote',choice:1,counts:[0,1,0],participants:1,percentages:['0%','100%','0%']},
-  {name:'my only vote at choice zero',choice:0,counts:[1,0,0],participants:1,percentages:['100%','0%','0%']},
-  {name:'a newer tally including a blocked vote',choice:0,counts:[1,1,0],participants:2,percentages:['50%','50%','0%']},
+  {name:'my only vote',choice:1,counts:[0,1,0],participants:1,display:['0명','1명','0명']},
+  {name:'my only vote at choice zero',choice:0,counts:[1,0,0],participants:1,display:['1명','0명','0명']},
+  {name:'a newer tally including a blocked vote',choice:0,counts:[1,1,0],participants:2,display:['1명','1명','0명']},
+  {name:'five votes keep percentages',choice:0,counts:[3,2,0],participants:5,display:['60%','40%','0%']},
 ])test('past balance participation matches its displayed tally: '+scenario.name,async t=>{
   const day='2026-12-01';
   const tally=counts=>counts.map((count,index)=>({index,count}));
@@ -216,7 +218,7 @@ for(const scenario of [
   assert.equal(cards[0].querySelector('.feed-question-meta').textContent,
     '2026.12.01 · '+scenario.participants+'명 참여');
   assert.deepEqual([...cards[0].querySelectorAll('.balance-label > b')].map(node=>node.textContent),
-    scenario.percentages,'the participant count and percentages describe the same tally');
+    scenario.display,'the participant count and displayed values describe the same tally');
   const rows=[...cards[0].querySelectorAll('.balance-row')];
   assert.ok(rows[scenario.choice].classList.contains('mine'),'choice zero is still a real selected answer');
   assert.equal(cards[0].querySelectorAll('.balance-mine').length,1);
@@ -262,3 +264,4 @@ for(const scenario of [
   assert.equal(slide.querySelector('.feed-question-meta').textContent,
     day.replaceAll('-','.')+' · '+items.length+'명 참여');
 });
+

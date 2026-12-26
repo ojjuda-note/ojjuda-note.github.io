@@ -160,6 +160,9 @@ test('a balance window keeps a 200 character heart with line breaks',async t=>{
   if(!hero.querySelector('.balance-reason textarea')) throw Error('HERO '+hero.innerHTML.slice(0,900));
   const heart=hero.querySelector('.balance-reason textarea');
   assert.ok(answerCard.contains(hero.querySelector('.balance-results')),'the tally stays on the answer card after voting');
+  assert.equal(hero.querySelector('.balance-label > b').textContent,'1명');
+  assert.equal(hero.querySelector('.balance-results .balance-bar'),null);
+  assert.match(hero.querySelector('.balance-small-sample').textContent,/1명 참여/);
   assert.ok(answerCard.contains(heart));
   assert.equal(hero.querySelector('.pajang-question-card'),questionCard,'voting leaves the heading card mounted');
   assert.equal(heart.hasAttribute('maxlength'),false,'the 200-character limit counts masks and Unicode rather than UTF-16 units');

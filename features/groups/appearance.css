@@ -156,3 +156,16 @@
 .directory-toolbar .directory-sort {order:1; flex-wrap:nowrap; gap:3px}
 .directory-sort button {min-height:36px; padding:5px 7px; font-size:12px; white-space:nowrap}
 
+
+/* Text remains legible against both member cover photos and illustrations. */
+.hero.group-room-hero h1,.hero.group-room-hero[data-cover] h1{
+  padding:8px 10px;background:#30241cce;color:#fffaf1;border-radius:10px;
+  white-space:normal;overflow-wrap:anywhere;text-shadow:none;font-size:clamp(16px,4.4vw,22px)
+}
+.group-card[data-cover] .group-card-heading h3{background:#30241cce;border-radius:9px;padding:3px 8px;color:#fffaf1;max-width:100%}
+.toolbar.room-toolbar{flex-wrap:wrap;gap:8px}
+.room-toolbar .view{gap:6px;padding:0;background:transparent}
+.room-toolbar .view button{min-height:44px;padding:5px 9px;border:1px solid var(--room-border);background:var(--room-paper);border-radius:10px;color:var(--room-accent)}
+.room-toolbar .view button.active{background:#ead7bd;color:#513b2a;border-color:#bb9d79}
+@media(max-width:440px){.room-toolbar .view{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}.room-toolbar .group-search-form{flex:1 1 55%}}
+@media(forced-colors:active){.hero.group-room-hero h1,.group-card[data-cover] .group-card-heading h3{background:Canvas;color:CanvasText;border:1px solid CanvasText}}

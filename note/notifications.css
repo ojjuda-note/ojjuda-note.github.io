@@ -64,3 +64,11 @@
 .nn-group-password input {min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px}
 
 .nn-item.nn-navigable { cursor: pointer; }
+
+.nn-detail-dialog{box-sizing:border-box;width:min(440px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:18px;border:1px solid #d7c0a6;border-radius:22px;background:#fff9ef;color:#49372b;box-shadow:0 14px 50px #34261d44}
+.nn-detail-dialog::backdrop{background:#34261d75}
+.nn-detail-dialog .nn-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:0 0 14px}
+.nn-detail-dialog h2{font-size:19px;margin:0}
+.nn-detail-dialog .nn-detail-amount{font-size:30px;font-weight:750;margin:16px 0 6px}
+.nn-detail-dialog > .button{display:block;width:100%;min-height:44px;margin-top:12px;background:#ebd8bf;color:#4c3625;border:1px solid #d0b694;border-radius:12px;font:inherit;font-weight:700}
+.nn-detail-dialog .nn-update-copy{display:grid;gap:10px}

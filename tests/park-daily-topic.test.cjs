@@ -210,3 +210,12 @@ test('deleting paused text is explicit and leaving the page clears it',async t=>
   w.dispatchEvent(new w.Event('pagehide'));
   assert.equal(get('park-topic-paused').hidden,true);
 });
+
+test('KST evening changes an obsolete lunch question, and Christmas keeps its annually recurring context',async t=>{
+  const lunch={...article,question:'오늘 점심, 어떤 메뉴를 골랐나요?'};
+  const {w,question,source}=await setup(t,lunch);
+  w.Date.now=()=>Date.parse('2026-12-16T20:30:00+09:00');w.dispatchEvent(new w.Event('pageshow'));await tick();
+  assert.doesNotMatch(question.textContent,/점심/);assert.equal(source.hidden,true);
+  w.Date.now=()=>Date.parse('2027-12-25T20:30:00+09:00');w.dispatchEvent(new w.Event('pageshow'));await tick();
+  assert.match(question.textContent,/크리스마스/);
+});

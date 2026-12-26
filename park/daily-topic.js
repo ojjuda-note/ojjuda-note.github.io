@@ -26,7 +26,10 @@
   const dayMs = 86400000;
   const koreanTime = () => Date.now() + 9 * 3600000;
   const dateKey = () => new Date(koreanTime()).toISOString().slice(0, 10);
-  let shownDate = '', nextCheck = 0, timer;
+  let shownDate = '', shownPeriod = '', nextCheck = 0, timer;
+  const periodAt = () => { const h=new Date(koreanTime()).getUTCHours(); return h<11?'morning':h<16?'day':'evening'; };
+  const context = date => ({'12-24':'크리스마스 이브, 오늘 어떤 순간을 기억하고 싶나요?','12-25':'크리스마스, 오늘 누구에게 안부를 전하고 싶나요?','12-31':'올해 가장 기억에 남는 일은 무엇인가요?','01-01':'새해에 가장 먼저 하고 싶은 일은 무엇인가요?'})[date.slice(5)];
+  const fallback=(date,today,period)=>context(date)||(period==='morning'?['오늘 하루를 어떻게 시작하고 싶나요?','아침에 가장 기분 좋은 순간은 언제인가요?','오늘 기대되는 일은 무엇인가요?'][today%3]:period==='evening'?['오늘 하루 중 가장 기억에 남는 순간은 무엇인가요?','지금 가장 듣고 싶은 말은 무엇인가요?','오늘 저녁에는 어떻게 쉬고 싶나요?'][today%3]:questions[today%questions.length]);
   const validText = (s, max) => typeof s === 'string' && s.trim() && s.length <= max && !/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(s);
 
   // Only the reviewed, same-day record may replace the offline question.
@@ -46,11 +49,11 @@
     clearTimeout(timer);
     if (document.hidden || (typeof parkViewVisible === 'function' && !parkViewVisible())) return;
     const date = dateKey();
-    const today = Math.floor(koreanTime() / dayMs);
-    if (date !== shownDate) {
-      shownDate = date;
+    const today = Math.floor(koreanTime() / dayMs), period=periodAt();
+    if (date !== shownDate || period !== shownPeriod) {
+      shownDate = date; shownPeriod=period;
       nextCheck = 0;
-      question.textContent = questions[today % questions.length];
+      question.textContent = fallback(date,today,period);
       source.hidden = true;
       source.removeAttribute('href');
       source.removeAttribute('aria-label');
@@ -59,9 +62,12 @@
       root.hidden = false;
     }
     const midnight = dayMs - koreanTime() % dayMs;
-    const due = Date.now() >= nextCheck && source.hidden;
+    const hour=new Date(koreanTime()).getUTCHours();
+    const nextPeriod=period==='morning'?11:period==='day'?16:24;
+    const periodDue=(nextPeriod-hour)*3600000-(koreanTime()%3600000);
+    const due = !context(date) && Date.now() >= nextCheck && source.hidden;
     if (due) nextCheck = Date.now() + 3600000;
-    timer = setTimeout(refresh, Math.min(midnight, source.hidden ? nextCheck - Date.now() : midnight) + 100);
+    timer = setTimeout(refresh, Math.min(midnight,periodDue, due ? nextCheck-Date.now() : source.hidden&&!context(date)?Math.max(1000,nextCheck-Date.now()):midnight) + 100);
     if (!due) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
@@ -72,7 +78,9 @@
       if (!response.ok) return;
       const item = await response.json();
       const href = newsLink(item, date);
-      if (!href || date !== dateKey() || date !== shownDate) return;
+      if (!href || date !== dateKey() || date !== shownDate || period!==periodAt() || period!==shownPeriod) return;
+      // A news topic should not ask about a meal in the past (keep its reviewed source otherwise).
+      if(period==='evening' && /점심|아침|오전/.test(item.question))return;
       question.textContent = item.question;
       const [, month, day] = date.split('-');
       source.href = href;

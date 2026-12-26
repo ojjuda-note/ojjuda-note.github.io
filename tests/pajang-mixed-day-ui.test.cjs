@@ -64,7 +64,8 @@ test('a day whose balance and open questions share a window keeps both kinds',as
     ['오전 선택 질문','오전 질문'],'the same window is told apart by its kind');
   assert.match(questions[0].querySelector('.deck-question').textContent,/마음에 드는 사람/);
   assert.match(questions[1].querySelector('.deck-question').textContent,/중요한 발표를 앞두고/);
-  assert.match(slide.querySelector('.deck-results').textContent,/B.*100%/,'the choice tally stays on the day');
+  assert.match(slide.querySelector('.deck-results').textContent,/B.*1명/,'the choice tally stays on the day');
+  assert.doesNotMatch(slide.querySelector('.deck-results').textContent,/%/,'one vote does not display a percentage');
 
   const cards=[...slide.querySelectorAll('.answercard')];
   assert.equal(cards.filter(card=>card.classList.contains('textcard')).length,1);
@@ -96,3 +97,4 @@ test('the afternoon of the same day is its own question and answer list',async t
   assert.match(questions[0].querySelector('.deck-question').textContent,/썸 타는 사람/);
   assert.match(slide.querySelector('.answercard .quote').textContent,/아직 사귀는 사이도 아니라서/);
 });
+

@@ -54,3 +54,17 @@ ojjuda-directory[data-ready] a:active {opacity:.72}
 .od-has-pajang .ojjuda-service-home .pajang-official-logo::after {content:none!important}
 .od-has-star .sky-brand .brand-emblem img {content:var(--od-star);border-radius:32%}
 .od-has-lifetime #healthDashboard .topwrap .brand img {content:var(--od-lifetime);border-radius:32%}
+
+/* A mounted directory is the single source of links; legacy groups stay as a no-script fallback. */
+[data-od-replaced]{display:none!important}
+ojjuda-directory[data-ready] .od-grid [aria-current]{background:#e9dccb55;border-radius:12px}
+
+ojjuda-directory[data-ready] + .od-agit-fallback{display:none!important}
+.party-links > ojjuda-directory{display:block;grid-column:1/-1}
+.party-links > ojjuda-directory:not([data-ready]){display:none}
+
+.party-home .party-links ojjuda-directory .od-grid > a{flex-direction:column;min-height:50px;justify-content:center;padding:3px 0;border:0;background:none;box-shadow:none}
+.party-home .party-links ojjuda-directory .od-info > a{padding:0;background:none;box-shadow:none}
+.party-home .party-links ojjuda-directory small{margin-left:0;color:inherit}
+
+ojjuda-directory[data-ready] + .od-pajang-fallback{display:none!important}

@@ -31,8 +31,8 @@ body #gate:has(>.flight-scene),body.pj3 #gate:has(>.flight-scene) {
   border:0;
   border-radius:0;
   overflow:hidden;
-  background:#080d18;
-  color:#fff;
+  background:#f3eadf;
+  color:#513b4d;
   text-align:center;
   isolation:isolate;
 }
@@ -62,7 +62,7 @@ body #gate>.flight-scene,body.pj3 #gate>.flight-scene {
 .flight-video {opacity:0;transition:opacity .35s ease}
 .flight-scene:is([data-film-state="playing"],[data-film-state="complete"]) .flight-video {opacity:1}
 .flight-shade {
-  background:linear-gradient(180deg,#02061024,transparent 32%,#03081712 65%,#02051042),radial-gradient(ellipse at center,transparent 42%,#02061135 100%);
+  background:linear-gradient(160deg,#f6eadddf,#e1d5e8b5 55%,#f5e8d9d9);
 }
 .flight-wordmark {
   display:flex;
@@ -70,8 +70,8 @@ body #gate>.flight-scene,body.pj3 #gate>.flight-scene {
   align-items:center;
   justify-content:center;
   gap:12px;
-  color:#fff7ef;
-  text-shadow:0 2px 28px #02061155;
+  color:#59445c;
+  text-shadow:0 1px 12px #fff8edaa;
 }
 .flight-wordmark svg {width:36px;height:32px;opacity:.84}
 .flight-title {

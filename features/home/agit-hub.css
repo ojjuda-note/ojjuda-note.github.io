@@ -531,3 +531,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
     background:#ffe7e8;color:var(--tab-tone);
   }
 }
+
+.agit-quest-grid > a.agit-quest-card{text-decoration:none;color:var(--agit-ink)}
+
+.agit-day-context{padding:8px 10px;margin:6px 0 8px;background:#e9dccb;color:#4b382c;border-radius:10px;font-size:13px;line-height:1.45}

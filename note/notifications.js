@@ -224,6 +224,7 @@
     }
     function changeIdentity(next) {
       if (next === identity) return false;
+      document.querySelector('dialog.nn-detail-dialog[open]')?.close();
       identityRun++; countRun++; readRefreshPending = false; countRequest = null; lastRefresh = 0; close(); identity = next; setUnread(0, 0); syncPolling();
       return true;
     }
@@ -273,6 +274,7 @@
         : item.kind === 'drinking_invite' ? `${item.sender_name || '친구'}님이 ‘${item.room_title || '파티게임방'}’에 초대했어요.`
         : item.kind === 'group_invite' && item.group_name ? `${item.sender_name || '방장'}님이 ‘${item.group_name}’ 그룹에 초대했어요.` : COPY[item.kind];
       const inquiryAction = item.kind === 'inquiry_reply' && UUID.test(item.inquiry_id || '') && typeof onOpenInquiry === 'function';
+      const detailAction = update || gift;
       const text = update ? updateCopy(item.kind, item.summary) : (cardAction || worldAction || inquiryAction)
         ? button(message, () => void openItem(item), 'nn-copy nn-card-link') : el('p', coupon ? coupon.title : message, 'nn-copy');
       const meta = el('div', undefined, 'nn-meta'), source = el('span',item.source==='updates'?'오쭈다':item.kind==='drinking_invite'?'파티게임':item.kind==='group_invite'?'그룹':item.kind==='inquiry_reply'?'문의':item.source==='world'?(item.kind==='world_message'?'쪽지':'친구'):'익명카드','nn-source'), state = el('span', item.read_at ? '읽음' : '안 읽음');
@@ -298,7 +300,8 @@
         row.append(text, el('p', '사용기한 ' + coupon.expires_on, 'nn-summary'));
       } else row.append(text);
       const actions = el('div', undefined, 'nn-actions');
-      if (gift && !item.claimed) actions.append(button('확인', () => void claimGift(item)));
+      if (detailAction) { const control=button(gift?'선물 보기':'소식 자세히 보기',()=>void openItem(item));control.dataset.notificationOpen=item.id;actions.append(control); }
+      if (gift && !item.claimed) actions.append(button('선물 받기', () => void claimGift(item)));
       if (['group_invite','drinking_invite'].includes(item.kind) && UUID.test(item.target_id || '')) {
         for (const [action, label] of [['accept','수락'],['decline','거절']]) {
           const control = button(label, () => void respondInvite(item, action));
@@ -317,7 +320,7 @@
       row.append(meta, actions);
       // A tap anywhere on a navigable notification opens the same verified target.
       // Invite/claim/read buttons retain their distinct actions and never auto-accept.
-      if (!update && !gift && (cardAction || worldAction || inquiryAction)) {
+      if (detailAction || cardAction || worldAction || inquiryAction) {
         row.classList.add('nn-navigable');
         row.addEventListener('click', event => {
           if (event.target.closest('button,a,input,select,textarea,label')) return;
@@ -522,9 +525,56 @@
         }
       } catch { /* The destination still checks access; an unsuccessful read stays unread. */ }
     }
+    function openDetail(item) {
+      const owner=identity,run=identityRun;
+      const gift=item.kind==='visit_gift';
+      const dialog=el('dialog',undefined,'nn-detail-dialog');
+      const title=el('h2',gift?'오쭈다 선물':'오쭈다 새 소식');title.id='nn-detail-title';
+      dialog.setAttribute('aria-labelledby',title.id);
+      const header=el('header',undefined,'nn-heading');
+      header.append(title,button('닫기',()=>dialog.close()));
+      dialog.append(header);
+      if(gift){
+        const total=(Number(item.first_visit_ju)||0)+(Number(item.launch_ju)||0);
+        dialog.append(el('p',total.toLocaleString('ko-KR')+' ZU','nn-detail-amount'),el('p',item.claimed?'지급 완료 · 잔액과 내역에서 확인할 수 있어요.':'받기 전 · 아래에서 직접 선물을 받을 수 있어요.'));
+        if(item.claimed){
+          dialog.append(button('ZU 잔액·내역 보기',()=>{dialog.close();if(owner===userNow())window.OjjudaCharge?.open?.();}));
+        }else{
+          const receive=button('선물 받기',async()=>{
+            if(!current(run,owner)||receive.disabled)return;
+            receive.disabled=true;
+            const status=el('p','선물 지급을 확인하고 있어요.');status.setAttribute('role','status');dialog.append(status);
+            try{
+              const {data,error}=await client.rpc('claim_visit_gift',{p_member:owner});
+              if(error||!Number.isSafeInteger(data?.amount)||data.amount<=0)throw error||Error('invalid_receipt');
+              if(!current(run,owner))return;
+              announceRead(run,owner,data.replayed!==true);onGiftClaimed?.(owner);
+              if(!dialog.open)return;
+              void refresh({force:true});
+              status.textContent=data.replayed?'이미 받은 선물이에요.':data.amount.toLocaleString('ko-KR')+' ZU를 받았어요.';
+              receive.replaceWith(button('ZU 잔액·내역 보기',()=>{dialog.close();if(owner===userNow())window.OjjudaCharge?.open?.();}));
+            }catch{if(dialog.open){status.textContent='지급 여부를 확인하지 못했어요. 다시 시도해 주세요.';receive.disabled=false;}}
+          });
+          dialog.append(receive);
+        }
+      }else{
+        dialog.append(updateCopy(item.kind,item.summary));
+        const when=el('p',new Date(item.created_at).toLocaleString('ko-KR'),'nn-summary');
+        dialog.append(when);
+      }
+      dialog.append(button('알림 목록으로',()=>{dialog.close();if(owner===userNow())open();}));
+      document.body.append(dialog);
+      dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+      dialog.showModal();
+    }
     async function openItem(item) {
       if (saving || loading || !noticeItems().some(value => value.id === item.id && value.kind === item.kind)) return;
       const run=identityRun,user=identity,view=viewRun,world=item.source==='world';
+      if(!currentView(run,user,view))return;
+      if(item.kind==='visit_gift'||(['daily_update','broadcast_update'].includes(item.kind)&&typeof item.summary==='string'&&item.summary.length<=200)){
+        if(item.kind!=='visit_gift'||item.claimed)void markSeenOnNavigate(item);
+        close();openDetail(item);return;
+      }
       const target=world?item.target_id:item.kind==='inquiry_reply'?item.inquiry_id:item.card_id;
       const action=world?onOpenWorld:item.kind==='inquiry_reply'?onOpenInquiry:onOpenCard;
       if(typeof action!=='function'||!(world?validNoticeId(target)&&['guestbook','friends','media','message'].includes(item.target_type)&&canOpenWorldTarget(item.target_type):UUID.test(target||'')))return;

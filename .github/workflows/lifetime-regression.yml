@@ -35,6 +35,7 @@ jobs:
             star
             ops/android-apps
             shared/brand
+            shared/location
             shared/pwa
             shared/app-icons
             brand/app-icons/seasonal

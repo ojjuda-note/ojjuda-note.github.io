@@ -1,4 +1,4 @@
-import {start} from './dashboard-ui.mjs?v=20261225-nowatch1';
+import {start} from './dashboard-ui.mjs?v=20261226-ux1';
 
 // Same fitness app for every visitor, including Android, desktop and PWA.
 start();

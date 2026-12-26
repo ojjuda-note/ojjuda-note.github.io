@@ -157,6 +157,18 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
   const name=characterName(selected)+(fullBodyPreview?" 대두형 전신":" 대두형 상반신");
   const label=visibleGender?name+" · "+visibleGender.name:name;
   const width=sprite.columns*312,height=sprite.rows*492;
+  const high=fullBodyPreview||large||highDensityScreen();
+  const atlas=assetRoot+(high?"hd/":"")+sprite.file+"?v=20261129-sharp1";
+  const [readyAtlas,setReadyAtlas]=useState("");
+  useEffect(()=>{
+    if(fullBodyPreview)return;
+    let alive=true;
+    const image=new Image();
+    image.onload=()=>{if(alive)setReadyAtlas(atlas);};
+    image.onerror=()=>{if(alive)setReadyAtlas("");};
+    image.src=atlas;
+    return ()=>{alive=false;};
+  },[atlas,fullBodyPreview]);
   if(fullBodyPreview&&characterPhoto(selected)){
     return <ZoomableFigure id={selected} form="full" label={characterName(selected)+" AI 사진"} className="pj-portrait-open pj-portrait-photo-open">
       <span className="pj-character-photo-preview" role="img" aria-label={characterName(selected)+" AI 사진"} data-gender-tone={visibleGender?.tone}>
@@ -182,8 +194,8 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
   const x=sprite.column*312+(312-size)/2;
   const y=sprite.row*492+top-9;
   return <span className={"avatar pj-character-portrait"+(large?" large":"")} role="img" data-gender-tone={visibleGender?.tone}
-    aria-label={label} style={{
-      backgroundImage:atlasImage(sprite.file,fullBodyPreview||large||highDensityScreen()),backgroundSize:(width/size*100)+"% "+(height/size*100)+"%",
+    aria-label={label} data-atlas-ready={readyAtlas===atlas} style={{
+      backgroundImage:readyAtlas===atlas?atlasImage(sprite.file,high):"none",backgroundSize:(width/size*100)+"% "+(height/size*100)+"%",
       backgroundPosition:(x/(width-size)*100)+"% "+(y/(height-size)*100)+"%"
     }}/>;
 }

@@ -28,7 +28,7 @@ function drawLifeDial(seconds,text) {
     clockPanel.dataset.phase=phase.id;
     paintClockScenery(skyWindow,phase.id);
   }
-  put("meridiem",phase.meridiem);put("daypart",phase.name);
+  put("meridiem","");put("daypart",phase.name);
   put("life-time",text);
   const angles=[seconds/120,seconds/10,seconds*6];
   clockHands.forEach((hand,i)=>{hand.style.transform="rotate("+(angles[i]%360).toFixed(5)+"deg)";});
@@ -71,6 +71,6 @@ function drawFlipBoard(left,model,now) {
 function clearClockDisplay() {
   lastBoardClock=null;clockPanel.dataset.phase="unknown";
   paintClockScenery(skyWindow,"night");
-  put("meridiem","—");put("daypart","—");put("life-time","--:--:--");
+  put("meridiem","");put("daypart","—");put("life-time","--:--:--");
   panels.forEach(tile=>setPanel(tile,"--",false));
 }

@@ -12,12 +12,12 @@ ojjuda-service-banners {
   min-width: 0;
 }
 .ojjuda-service-banners .ojjuda-service-banner {
-  --service-ink: #1f3a63;
-  --service-muted: #4e668c;
-  --service-accent: #3d67a8;
-  --service-start: #eef4ff;
-  --service-end: #cddcf5;
-  --service-line: #bccfe9;
+  --service-ink: #513b2a;
+  --service-muted: #79614b;
+  --service-accent: #98714d;
+  --service-start: #fff8ed;
+  --service-end: #ecd9bf;
+  --service-line: #d9c4a8;
   box-sizing: border-box;
   position: relative;
   display: grid;
@@ -100,12 +100,12 @@ ojjuda-service-banners {
   }
 }
 :root[data-theme="dark"] .ojjuda-service-banners .ojjuda-service-banner {
-  --service-ink: #e8f1ff;
-  --service-muted: #c2d4ec;
-  --service-accent: #add4eb;
-  --service-start: #1d2b42;
-  --service-end: #2e4567;
-  --service-line: #4f6b96;
+  --service-ink: #fff2e5;
+  --service-muted: #e0cbb4;
+  --service-accent: #d7b38d;
+  --service-start: #46382e;
+  --service-end: #5c4738;
+  --service-line: #80664e;
   background: radial-gradient(ellipse at 75% 5%, #ffffff12, transparent 65%), linear-gradient(120deg, var(--service-start), var(--service-end));
   box-shadow: 0 3px 0 color-mix(in srgb, var(--service-line) 50%, transparent), inset 0 1px 0 #ffffff16;
 }

@@ -147,9 +147,11 @@ function PhotoLibrary({peer}:{peer?:string}) {
     const pull=async()=>{
       const request=++sequence;
       try {
-        const db=await window.OjjudaGetClient();
-        const list=await photos<Photo[]>(db,"list",peer);
-        if(alive && request===sequence){setItems(Array.isArray(list)?list:[]);setError("");}
+        let deadline: ReturnType<typeof setTimeout>|undefined;
+        try {
+          const list=await Promise.race([window.OjjudaGetClient().then(db=>photos<Photo[]>(db,"list",peer)),new Promise<never>((_,reject)=>{deadline=setTimeout(()=>reject(new Error("photo_list_timeout")),8000);})]);
+          if(alive && request===sequence){setItems(Array.isArray(list)?list:[]);setError("");}
+        } finally {if(deadline!==undefined)clearTimeout(deadline);}
       } catch {
         if(alive && request===sequence){setItems([]);setError(peer?"사진 교환 상태를 확인해 주세요.":"사진 목록을 불러오지 못했어요.");}
       } finally {if(alive && request===sequence)setLoading(false);}

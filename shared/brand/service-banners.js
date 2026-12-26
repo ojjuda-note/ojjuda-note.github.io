@@ -13,24 +13,35 @@
   class ServiceBanners extends HTMLElement {
     static get observedAttributes() { return ['current']; }
     connectedCallback() { this.render(); }
+    disconnectedCallback() { this.directoryObserver?.disconnect(); this.directoryObserver=null; }
     attributeChangedCallback() { if (this.isConnected) this.render(); }
     render() {
       const current = this.getAttribute('current');
       if (!services.includes(current)) { this.replaceChildren(); return; }
-      // Both the public entry and the protected member view create this element.
-      if (current === 'pajang' && this.closest?.('.account-settings, .ojjuda-settings, #station') &&
-          !this.closest('.account-settings, .ojjuda-settings, #station')?.querySelector('ojjuda-directory')) {
-        const directory = document.createElement('ojjuda-directory');
-        directory.setAttribute('current', current);
-        this.before(directory);
-      }
       if (current === 'pajang') {
-        const scope=this.closest?.('.account-settings, .ojjuda-settings, #station');
-        const directory=scope?.querySelector('ojjuda-directory[data-ready]');
-        // Only hide the old app-only group after the replacement is available.
-        if(directory) for(const group of scope.querySelectorAll('.ojjuda-settings-group')){
-          if(group.querySelector(':scope > .ojjuda-settings-heading')?.textContent.trim()==='다른 앱 열기' &&
-            group.querySelector('a[href="/park/"]') && group.querySelector('a[href="/star/"]')) group.style.display='none';
+        const scope=this.closest?.('.account-settings, .ojjuda-settings, #station, #gate');
+        if(scope){
+          const sync=()=>{
+            if(!this.isConnected)return;
+            let directory=scope.querySelector('ojjuda-directory');
+            if(!directory){
+              directory=document.createElement('ojjuda-directory');
+              directory.setAttribute('current',current);
+              this.before(directory);
+            }
+            if(directory.hasAttribute('data-ready')){
+              for(const group of scope.querySelectorAll('.ojjuda-settings-group, .account-settings-group')){
+                if(group.contains(directory))continue;
+                const title=group.querySelector('.ojjuda-settings-heading,h2,h3,summary')?.textContent.trim();
+                if(title && /^(다른 앱|다른 오쭈다 서비스)( 열기| 바로가기)?$/.test(title)) group.setAttribute('data-od-replaced','');
+              }
+            }
+          };
+          sync();
+          if(!this.directoryObserver){
+            this.directoryObserver=new MutationObserver(sync);
+            this.directoryObserver.observe(scope,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ready']});
+          }
         }
       }
       const nav = document.createElement('nav');

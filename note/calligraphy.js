@@ -864,7 +864,7 @@
               tilt: -.053 + .019 * Math.sin(wi * 1.7) + .050 * arch - (firstInTag ? .023 : 0),
               seed: (li + 1)*30181 + (wi + 1)*9767 + j*179 + (glyph.brushCode ?? ch.codePointAt(0))};
             const prev = letters.at(-1);
-            if (prev) p.x = prev.x + separation(prev, p) + (p.newWord ? 11 : 0);
+            if (prev) p.x = prev.x + separation(prev, p) + (p.newWord ? 24 : 0);
             letters.push(p);
           }
         }

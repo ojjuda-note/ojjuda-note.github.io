@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261223-evening4';
+import {bindSkyLocation} from './sky-location.js?v=20261226-ux1';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){
@@ -78,7 +78,7 @@ export function bindLocationButton({signal,button,change,busy,error}){
   if(signal.aborted||panel)return;
   const dialog=document.createElement('dialog');panel=dialog;
   dialog.className='sky-access';dialog.setAttribute('aria-labelledby','sky-access-title');
-  dialog.innerHTML='<h2 id="sky-access-title">기기에서 위치가 차단됐어요</h2><p></p><button type="button">서울 기준으로 보기</button>';
+  dialog.innerHTML='<h2 id="sky-access-title">기기에서 위치가 차단됐어요</h2><p></p><button type="button">대전 기준으로 보기</button>';
   dialog.querySelector('p').textContent=guidance()+' 돌아오면 자동으로 적용돼요.';
   dialog.querySelector('button').onclick=close;
   dialog.addEventListener('close',()=>{if(panel===dialog)close();},{once:true});

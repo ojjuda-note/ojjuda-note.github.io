@@ -1,3 +1,4 @@
+import {currentWeather,defaultCity,nearest} from '../../../shared/location/regional-weather.mjs?v=20261224-evening1';
 import {healthTools} from './tools.mjs?v=20261222-evening3';
 import {deviceSnapshot,withSleep} from './device.mjs?v=20261225-nowatch1';
 import {briefing,report,travel} from './daily-report.mjs?v=20261224-care1';
@@ -48,20 +49,13 @@ function updateSkyByClock(){
 }
 updateSkyByClock();
 (function loadSkyWeather(){
- const apply=(lat,lon,source)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day&timezone=Asia%2FSeoul`)
-  .then(r=>r.ok?r.json():null).then(d=>{
-   const c=d?.current;if(!c||!Number.isFinite(c.weather_code))throw Error('weather unavailable');
-   const code=c.weather_code;
-   let weather='clear',label='맑음';
-   if((code>=71&&code<=77)||code===85||code===86){weather='snow';label='눈';}
-   else if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95){weather='rain';label='비';}
-   else if(code>=2&&code<=48){weather='cloudy';label='흐림';}
-   skyState={day:c.is_day===1,weather,label:label+' · '+source};
+ const apply=city=>currentWeather(city).then(c=>{
+   skyState={day:c.day,weather:c.kind==='fog'?'cloudy':c.kind,label:city[1]+' 기준 '+c.temp+'°C · '+c.label};
    if(active===0)updateLifeCard(instrument?.card);
-  }).catch(()=>{skyState={...skyState,label:'날씨 확인 불가'};if(active===0)updateLifeCard(instrument?.card);});
+ }).catch(()=>{skyState={...skyState,label:'날씨 확인 불가'};if(active===0)updateLifeCard(instrument?.card);});
  if(navigator.geolocation){
-  navigator.geolocation.getCurrentPosition(p=>apply(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4),'내 위치'),()=>apply(36.3504,127.3845,'대전 기준'),{timeout:3500,maximumAge:600000});
- }else apply(36.3504,127.3845,'대전 기준');
+  navigator.geolocation.getCurrentPosition(p=>apply(nearest({lat:p.coords.latitude,lon:p.coords.longitude,live:true})||defaultCity),()=>apply(defaultCity),{timeout:3500,maximumAge:600000});
+ }else apply(defaultCity);
 })();
 const koreaClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function realClockInfo(){
@@ -80,10 +74,10 @@ function lifeCard(info=instrument?.card){
  const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
  const skyAttr=`data-sky="${skyState.day?'day':'night'}" data-weather="${skyState.weather}"`;
  if(!info||info.state!=='ready'){
-  const off=info?.state==='unavailable';
-  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${off?'unavailable':'empty'}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
+  const off=info?.state==='unavailable',checking=info?.state==='checking';
+  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${checking?'checking':off?'unavailable':'empty'}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${checking?'계정 생일 확인 중…':off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${checking?'생일을 확인한 뒤 표시할게요.':off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
  }
- return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.meridiem} ${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.meridiem)} ${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
+ return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
 }
 function updateLifeCard(info=instrument?.card){
  const card=$('#app .lifeCard');
@@ -96,7 +90,7 @@ function updateLifeCard(info=instrument?.card){
  if(card.dataset.weather!==skyState.weather)card.dataset.weather=skyState.weather;
  const set=(key,value)=>{const el=card.querySelector('[data-life="'+key+'"]');if(el&&el.textContent!==value)el.textContent=value};
  if(info&&card.dataset.state!==info.state){card.outerHTML=lifeCard(info);updateLifeCard(info);return}
- set('realPhase',real.meridiem+' '+real.daypart+' · '+weatherIcon+' '+skyState.label);
+ set('realPhase',real.daypart+' · '+weatherIcon+' '+skyState.label);
  set('realTime',real.time);
  const dial=card.querySelector('.lifeDial');
  if(dial){
@@ -106,7 +100,7 @@ function updateLifeCard(info=instrument?.card){
  }
  if(!info||info.state!=='ready')return;
  if(card.dataset.phase!==(info.phase||''))card.dataset.phase=info.phase||'';
- set('lifeSub',info.meridiem+' '+info.daypart+' '+info.time);
+ set('lifeSub',info.daypart+' '+info.time);
  set('label',info.label);set('date',info.remainingDays);set('clock',info.remainingClock);
 }
 const motion=motionSession((count,d)=>{
@@ -503,7 +497,7 @@ function coach(q=''){
 function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
  const tip=(offset+tips.length)%tips.length;
- return lifeCard()+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+ return lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
@@ -519,7 +513,7 @@ function summary(k){
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  ${k==='sleep'?sleepDetail():''}
  ${k==='sleep'?sleepLink():''}
- <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft'):''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
+ <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft')+'<a class="soft tiny" href="/world.html?tab=hub" target="_top">아지트 오늘의 미션 보기</a>':''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
 function stepHero(){
  const total=amount(x,'steps',day),steps=Math.max(0,total??0),goal=x.goals.steps;
@@ -716,8 +710,8 @@ function settings(){
   opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+gpsRow+
   opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
-  '<details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
-  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'</nav></details>'+
+  '<ojjuda-directory current="lifetime"></ojjuda-directory><details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
+  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','포커스']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>수명시계 · 현재 앱</span></nav></details>'+
   `<details class="settingsAdvanced"><summary>연동 및 데이터 관리</summary>${phone.enabled?deviceButton(phone.linked?'헬스 커넥트 연동 관리':'헬스 커넥트 연결','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):''}
   <p class="note">한국 시간 기준 · 건강 기록은 이 기기에 저장해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}</details>`);
  modal.dataset.liveView='settings';

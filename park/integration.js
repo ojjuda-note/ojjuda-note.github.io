@@ -185,11 +185,11 @@
     const apps = group('다른 앱 열기');
     apps.addEventListener('click', leaveForApp);
     link(apps, 'app-agit', '아지트', '/world.html?tab=hub');
+    apps.append(node('p', '', '공원 · 현재 앱'));
     link(apps, 'app-pajang', '파장', '/pajang/');
     link(apps, 'app-star', '별보기', '/star/');
     link(apps, 'app-lifetime', '수명시계', '/lifetime/');
     link(apps, 'app-focus', '포커스(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
-    link(apps, 'app-focus-tester', '포커스 테스터 신청', '/tester/?from=focus');
     const directory = document.createElement('ojjuda-directory');
     directory.setAttribute('current', 'park');
     directory.addEventListener('click', leaveForApp);
