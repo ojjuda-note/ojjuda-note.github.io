@@ -250,6 +250,35 @@ const screen = async (browser,guest=false,params='')=>{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
   });
+  test('Settings search filters Agit app shortcuts and guide links for members and guests',async t=>{
+    for(const guest of [false,true]){
+      const page=await open(t,guest);
+      await page.addScriptTag({url:'/shared/brand/app-directory.js'});
+      await page.setViewportSize({width:320,height:568});
+      await page.evaluate(()=>inspectParty.tab('my'));
+      const root=page.locator('.space-account');
+      const field=root.locator('.space-search');
+      const directory=root.locator('ojjuda-directory');
+      const items=directory.locator('.od-grid > :visible');
+      for(const query of ['공원','ㄱㅇ']){
+        await field.fill(query);
+        assert.equal(await root.locator('.space-empty').isVisible(),false,query);
+        assert.equal(await items.count(),1);
+        assert.equal(await items.first().getAttribute('href'),'/park/');
+        assert.equal(await directory.locator('.od-info').isVisible(),false);
+      }
+      await field.fill('앱별 사용법');
+      assert.equal(await directory.locator('.od-info a:visible').count(),1);
+      assert.equal(await directory.locator('.od-grid').isVisible(),false);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await field.fill('없는검색어');
+      assert.equal(await directory.isVisible(),false);
+      assert.equal(await root.locator('.space-empty').isVisible(),true);
+      await field.press('Escape');
+      assert.equal(await items.count(),6);
+      assert.equal(await directory.locator('.od-info a:visible').count(),3);
+    }
+  });
   test('Settings search finds control labels without searching private content or opening panels',async t=>{
     for(const guest of [false,true]){
       const page=await open(t,guest);
