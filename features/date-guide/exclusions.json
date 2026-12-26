@@ -99,6 +99,13 @@
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
+      "id": "date-user-20261218-041",
+      "catalog": "festivals",
+      "matchedId": "paju-firstgarden-christmas-2026",
+      "matchedName": "2026 퍼스트가든 크리스마스 시즌",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
       "id": "drive-taean-anmyeon-coast",
       "catalog": "festivals",
       "matchedId": "taean-kkotji-sunset-festival-2026",
