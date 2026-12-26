@@ -1,4 +1,4 @@
-import {bindSkyLocation} from './sky-location.js?v=20261226-ux1';
+import {bindSkyLocation} from './sky-location.js?v=20261226-evening3';
 
 // Only show guidance if the device itself rejects a direct request.
 function guidance(){
@@ -24,6 +24,8 @@ function setGpsEnabled(on){
 
 export function bindLocationSwitch({signal,input,change,busy=()=>{},error=()=>{},settled=()=>{}}){
  let panel,enabled=isGpsEnabled();
+ // The GPS switch is the sole permission entry; discard any legacy inline grant.
+ document.querySelectorAll("geolocation.sky-location-grant").forEach(node=>node.remove());
  if(input)input.checked=false;
  function close(){
   if(!panel)return;

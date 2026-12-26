@@ -37,3 +37,6 @@ html.world-park-active.world-park-composing .main>.notice-bar{display:none!impor
 @media(max-width:600px){.park-load-cover{padding:20px 18px}}
 @media(max-width:380px){.park-compose-fab{right:14px;bottom:14px;padding:10px 15px}}
 @media(prefers-reduced-motion:reduce){.park-skeleton-quote,.park-skeleton-meta span{animation:none}}
+
+.park-app{flex-direction:column}
+.park-app .park-compose-fab:not([hidden]){position:static;order:-1;align-self:flex-end;flex:none;margin:5px 14px 6px;min-height:44px;box-shadow:none}

@@ -40,7 +40,7 @@ let personal=profile(),example=false,x=personal,dark=read('dark',false),failed=f
 let calendars=loadState(),phoneCal=read('calendarPhone',true),pendingCalendars=null;
 if(!x||!Array.isArray(x.entries)||!Array.isArray(x.events)||!x.goals)throw new Error('Invalid lifetime profile');
 const instrument=window.lifetimePanel;
-const lifeCardDial=`<span class="lifeDial" data-life="dial" aria-hidden="true"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
+const lifeCardDial=(sec=0)=>`<span class="lifeDial" data-life="dial" aria-hidden="true" style="--h:${(sec/120)%360}deg;--m:${(sec/10)%360}deg;--s:${(sec*6)%360}deg"><i class="lifeHand lifeHour"></i><i class="lifeHand lifeMinute"></i><i class="lifeHand lifeSecond"></i><i class="lifePin"></i></span>`;
 let skyState={day:true,weather:'clear',label:'날씨 확인 중'};
 const skyHour=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false});
 function updateSkyByClock(){
@@ -50,7 +50,8 @@ function updateSkyByClock(){
 updateSkyByClock();
 (function loadSkyWeather(){
  const apply=city=>currentWeather(city).then(c=>{
-   skyState={day:c.day,weather:c.kind==='fog'?'cloudy':c.kind,label:city[1]+' 기준 '+c.temp+'°C · '+c.label};
+   skyState={day:skyState.day,weather:c.kind==='fog'?'cloudy':c.kind,label:city[1]+' 기준 '+c.temp+'°C · '+c.label};
+   updateSkyByClock();
    if(active===0)updateLifeCard(instrument?.card);
  }).catch(()=>{skyState={...skyState,label:'날씨 확인 불가'};if(active===0)updateLifeCard(instrument?.card);});
  if(navigator.geolocation){
@@ -64,20 +65,20 @@ function realClockInfo(){
  const g=t=>+p.find(i=>i.type===t).value;
  const h24=g('hour')%24,m=g('minute'),s=g('second');
  const h12=h24%12||12;
- const meridiem=h24<12?'AM':'PM';
+ const meridiem=h24<12?'오전':'오후';
  const daypart=h24<6?'새벽':h24<12?'오전':h24<14?'점심':h24<18?'오후':h24<21?'저녁':'밤';
  const pad2=n=>String(n).padStart(2,'0');
- return {meridiem,daypart,time:`${pad2(h12)}:${pad2(m)}:${pad2(s)}`,sec:(h24%12)*3600+m*60+s+now.getMilliseconds()/1000};
+ return {meridiem,daypart,time:`${meridiem} ${pad2(h12)}:${pad2(m)}:${pad2(s)}`,sec:(h24%12)*3600+m*60+s+now.getMilliseconds()/1000};
 }
 function lifeCard(info=instrument?.card){
  const real=realClockInfo();
  const weatherIcon=skyState.weather==='snow'?'❄️':skyState.weather==='rain'?'🌧️':skyState.weather==='cloudy'?'☁️':skyState.day?'☀️':'🌙';
  const skyAttr=`data-sky="${skyState.day?'day':'night'}" data-weather="${skyState.weather}"`;
  if(!info||info.state!=='ready'){
-  const off=info?.state==='unavailable',checking=info?.state==='checking';
-  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${checking?'checking':off?'unavailable':'empty'}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${checking?'계정 생일 확인 중…':off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${checking?'생일을 확인한 뒤 표시할게요.':off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial}</button>`;
+  const off=info?.state==='unavailable',checking=!info||info.state==='checking';
+  return `<button type="button" class="night lifeCard" data-do="clock" data-state="${checking?'checking':off?'unavailable':'empty'}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span>${checking?'계정 생일 확인 중…':off?'수명시계를 확인해 보세요':'생일 입력하고 내 수명시계 보기'}</span><span>${checking?'생일을 확인한 뒤 표시할게요.':off?'생일과 생활 정보를 다시 확인해 주세요':'탭하면 수명시계 설정으로 이동해요'}</span></span></span>${lifeCardDial(real.sec)}</button>`;
  }
- return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial}</button>`;
+ return `<button type="button" class="night lifeCard" data-do="clock" data-state="ready" data-phase="${safe(info.phase)}" ${skyAttr}><span class="lifeHorizon" aria-hidden="true"></span><span class="lifeCopy"><span class="eyebrow">현재 시각<span class="lifePhase" data-life="realPhase">${real.daypart} · ${weatherIcon} ${skyState.label}</span></span><strong class="lifevalue num" data-life="realTime">${real.time}</strong><span class="lifehint"><span class="lifeLabel">내 생의 24시간 · <b class="num" data-life="lifeSub">${safe(info.daypart)} ${safe(info.time)}</b></span><span class="lifeRemain"><span data-life="label">${safe(info.label)}</span> · <b class="num" data-life="date">${safe(info.remainingDays)}</b> <time class="num" data-life="clock">${safe(info.remainingClock)}</time></span></span></span>${lifeCardDial(real.sec)}</button>`;
 }
 function updateLifeCard(info=instrument?.card){
  const card=$('#app .lifeCard');
@@ -497,7 +498,7 @@ function coach(q=''){
 function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
  const tip=(offset+tips.length)%tips.length;
- return lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
+ return '<div class="od-health-quick"><ojjuda-app-switcher current="lifetime"></ojjuda-app-switcher></div>'+lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}

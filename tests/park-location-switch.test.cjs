@@ -191,10 +191,15 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'true', 'an unapproved permission is not a switch-off');
     assert.equal(parkStored().enabled, true);
     assert.equal(status().hidden, false);
-    assert.equal(status().textContent, '위치를 한 번 누르면 현재 위치를 확인해요.');
+    assert.match(status().textContent, /다시 확인하거나 스위치를 꺼/);
+    assert.equal(document.getElementById('card-location-retry').hidden,false);
     geo.permission = 'granted';
     await click();
-    assert.equal(geo.calls, callsBeforePrompt + 1, 'tapping the on switch asks the phone instead of turning it off');
+    assert.equal(switchState(),'false','the enabled switch can be switched off even before permission');
+    assert.equal(parkStored().enabled,false);
+    assert.equal(geo.calls,callsBeforePrompt);
+    await click();
+    assert.equal(geo.calls, callsBeforePrompt + 1, 'turning back on asks for a fresh fix');
     assert.equal(switchState(), 'true');
     assert.equal(run('writingPosition.latitude'), 36.3501);
     assert.equal(parkStored().enabled, true);

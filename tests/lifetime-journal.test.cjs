@@ -51,7 +51,7 @@ test('independent web journal keeps the original settings, full editor and saved
  assert.equal(homeCard.dataset.state,'ready');
  assert.deepEqual(weather,['https://api.open-meteo.com']);
  assert.match(homeCard.querySelector('[data-life="realPhase"]').textContent,/날씨 확인 불가/);
- assert.match(homeCard.querySelector('[data-life="realTime"]').textContent,/^\d\d:\d\d:\d\d$/);
+ assert.match(homeCard.querySelector('[data-life="realTime"]').textContent,/^(오전|오후) \d\d:\d\d:\d\d$/);
  assert.equal(homeCard.querySelector('[data-life="lifeSub"]').textContent.trim().split(/\s+/).at(-1),get('life-time').textContent);
  assert.match(homeCard.querySelector('[data-life="clock"]').textContent,/^\d\d:\d\d:\d\d$/);
  homeCard.click();

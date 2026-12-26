@@ -932,14 +932,14 @@ test('the room header keeps ← 목록, the name and one ··· menu for the oth
  }finally{f.dom.window.close();}
 });
 
-test('the room toolbar keeps the view switch, search and compose on one line above thin filter chips',async()=>{
+test('the room toolbar keeps the distinctly named view switch, search and compose above the filter chips',async()=>{
  const f=fixture({hash:'#room='+room});
  try{
   await tick();const d=f.w.document,toolbar=d.querySelector('.room-toolbar');
   assert.ok(toolbar,'the room toolbar exists');
   assert.deepEqual([...toolbar.children].map(el=>el.className.split(' ').at(-1)),['view','group-search-form','room-compose']);
   assert.equal(toolbar.querySelector('[data-action=refresh]'),null,'refresh moved into the ··· menu');
-  assert.deepEqual([...toolbar.querySelectorAll('[data-view]')].map(button=>button.textContent),['목록','캘린더']);
+  assert.deepEqual([...toolbar.querySelectorAll('[data-view]')].map(button=>button.textContent),['게시글','캘린더']);
   assert.ok(toolbar.querySelector('#search'));
   assert.match(toolbar.querySelector('[data-action=compose]').textContent,/올리기/);
   const filters=d.querySelector('.filter-row');

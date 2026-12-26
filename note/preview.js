@@ -2754,6 +2754,8 @@ function setCardLocationSwitch(on, status, pending = false, failed = false) {
   statusElement.hidden = !(failed || pending);
   button.title = status;
   button.setAttribute('aria-busy', String(pending));
+  const retry = $('#card-location-retry');
+  if (retry) retry.hidden = !(on && failed && !pending);
 }
 function installFeatures() {
   const nickname = $('input[name="identity"][value="nickname"]');
@@ -2957,6 +2959,9 @@ function installFeatures() {
     if (center) selectEventPosition(center);
     else $('#event-location-status').textContent = '지도를 불러오지 못했어요. 다시 열어 주세요.';
   });
+  $('#card-location-retry')?.addEventListener('click', () => {
+    if (!busy && !draftLoading && !backdrop.hidden && locationIsEnabled() && composerUserId === session?.user?.id) void loadWritingLocation(composerRun, true);
+  });
   $('#card-location-button').addEventListener('click', async () => {
     if (busy || draftLoading || backdrop.hidden || editingId || kind === 'event' || composerUserId !== session?.user?.id) return;
     const userId=session.user.id, service=window.OjjudaLocation;
@@ -2968,7 +2973,7 @@ function installFeatures() {
     try {
       const choice=service.parkChoice(userId);
       if (composerUserId!==userId || session?.user?.id!==userId || backdrop.hidden) return;
-      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true' && !cardLocationNeedsTap) {
+      if (choice.enabled && $('#card-location-button').getAttribute('aria-checked') === 'true' ) {
         $('#card-location-button').disabled=true;
         service.setParkChoice(userId,false,{parkCard:true});
         syncParkLocation(userId, false);
@@ -3817,8 +3822,8 @@ async function measureWritingLocation(run, enable) {
       // permission is not a switch-off, so the switch waits for one tap instead.
       const on=locationIsEnabled();
       cardLocationNeedsTap=error?.code==='prompt'&&on;
-      if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 한 번 누르면 현재 위치를 확인해요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
-      else {cardLocationNeedsTap=on;setCardLocationSwitch(on,on?'현재 위치 미확인 · 다시 누르면 확인하고, 그대로 등록하면 위치 없이 공개해요.':locationErrorText(error),false,true);}
+      if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 저장하지 못했어요. 다시 확인하거나 스위치를 꺼 주세요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
+      else {cardLocationNeedsTap=on;setCardLocationSwitch(on,on?'현재 위치 미확인 · 다시 확인하거나 스위치를 꺼 주세요. 그대로 등록하면 위치 없이 공개해요.':locationErrorText(error),false,true);}
     }
   }finally{if(request===locationRun&&run===composerRun){writingLocationController=null;updateComposer();}}
 }
@@ -5080,7 +5085,7 @@ installComposerSheet();
 async function loadComposerSheet(run) {
   try {
     await Promise.all([parkToolStyle('park-composer-tools-style'),
-      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261213-caret')]);
+      window.OjjudaComposerTools || parkToolAsset('/note/composer-tools.js?v=20261226-evening2')]);
     // The basic form is usable while loading. Leave an open panel or focused
     // setting in place if the user has already started interacting with it.
     if (run !== composerRun || backdrop.hidden || composerTools || $('#compose-more').open) return;

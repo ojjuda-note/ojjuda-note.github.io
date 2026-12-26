@@ -396,3 +396,17 @@ body:has([data-home-layout="community"]) .ojjuda-service-invite {
 
 .party-activity{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:10px 14px;border:1px solid #cbb69b;border-radius:16px;background:#eee1d0;color:#654625;font:inherit;text-decoration:none;font-weight:700}
 .party-activity small{font-size:13px;color:#66564a;font-weight:500}
+
+#party-today > header{min-height:52px;gap:12px;align-items:center}
+#party-today > header h2{line-height:1.5;min-width:0}
+#party-today .agit-actions .agit-row{min-height:56px;gap:10px;line-height:1.5;padding:8px 6px;align-items:center}
+#party-today .agit-row > svg{width:24px;height:24px;flex:0 0 24px}
+#party-today .agit-row .agit-value{flex:none;white-space:nowrap}
+#party-today .agit-checkin{display:block}
+#party-today .agit-checkin > *{grid-area:auto}
+#party-today .agit-checkin .agit-row{width:100%;max-width:none}
+#party-today .agit-checkin .agit-stamp-button{display:flex;margin:0 0 12px auto;max-width:none;min-height:44px}
+@media(max-width:360px){.party-bar{flex-wrap:wrap}.party-group-actions{margin-left:auto}}
+
+
+.party-app-switch{display:flex;justify-content:flex-end;margin:4px 0 8px}

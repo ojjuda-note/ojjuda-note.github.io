@@ -56,6 +56,14 @@ for(const error of ['member_identity_locked','network unavailable'])test('accoun
   assert.match(s.id('birth-account-status').textContent,/이 기기에만 저장/);
   assert.equal(s.id('birth-account-save').checked,false);
 });
+test('account birthday remains checking until the member read completes',async t=>{
+  let release;const hold=new Promise(resolve=>release=resolve);
+  const s=await setup(t,{date:remote,hold});
+  assert.equal(s.w.lifetimePanel.card.state,'checking');
+  release();await s.settle();
+  assert.equal(s.w.lifetimePanel.card.state,'ready');
+  assert.equal(s.id('birth').value,remote);
+});
 test('signed-out or stale account result cannot set a birthday',async t=>{
   let release;const hold=new Promise(resolve=>release=resolve);
   const s=await setup(t,{date:remote,hold});

@@ -63,7 +63,7 @@ test('Lifetime updates an open settings sheet after a denied GPS watch and rotat
   assert.match(await sheet.locator('[data-gps-state]').textContent(), /직접 시작/);
   assert.equal(await sheet.locator('.settingsAdvanced').getAttribute('open'), '');
   assert.equal(await page.evaluate(() => window.clearedWatch), 47);
-  assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'), '/lifetime/icon-192.png');
+  assert.equal((await page.locator('link[rel="icon"]').getAttribute('href')).split('?')[0], '/lifetime/icon-192.png');
   const adminIcon = /<link rel="icon" href="([^"]+)"/.exec(read('admin/launch-board/index.html'))[1];
   assert.equal(adminIcon.split('?')[0], '/admin/app/icon-192.png');
 });

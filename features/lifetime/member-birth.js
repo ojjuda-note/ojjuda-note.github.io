@@ -25,16 +25,18 @@
     try{
       const session=await current(ticket,id);
       if(!session)return;
-      const result=await call("get_my_member_identity",{},session);
+      let timer;
+      const expired=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("identity timeout")),12000);});
+      const result=await Promise.race([call("get_my_member_identity",{},session),expired]).finally(()=>clearTimeout(timer));
       if(!await current(ticket,id))return;
       if(result.error)throw result.error;
       const date=result.data?.birth_date;
       if(date){
         panel.setAccountBirth(date,id);
         notice("계정에 저장된 생일이에요.");
-      }else offer(true);
+      }else {panel.setAccountBirth(null);offer(true);}
     }catch{
-      if(ticket===revision)notice("계정 생일을 확인하지 못했어요. 이 기기에서만 이용해요.");
+      if(ticket===revision){panel.setAccountBirth(null);notice("계정 생일을 확인하지 못했어요. 이 기기에서만 이용해요.");}
     }
   }
   function changed(session){
@@ -42,8 +44,8 @@
     if(id===owner)return;
     const ticket=++revision;
     owner=id;saving=false;offer(false);notice("");
-    panel.setMemberContext?.(id);
-    panel.setAccountBirth(null);
+    panel.setMemberContext?.(id,!!id);
+    if(!id)panel.setAccountBirth(null);
     if(id)setTimeout(()=>{if(ticket===revision)void read(ticket,id);},0);
   }
   window.addEventListener("lifetime:birth-saved",async event=>{

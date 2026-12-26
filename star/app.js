@@ -1,14 +1,14 @@
 import {locationLabel} from "../shared/location/regional-weather.mjs?v=20261224-evening1";
-import {bindLocationSwitch} from './location-access.js?v=20261226-ux1';
+import {bindLocationSwitch} from './location-access.js?v=20261226-evening3';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261226-ux1';
-import {observerPlace,positionOf} from './sky-location.js?v=20261226-ux1';
-import {readStar,starLink} from './star-entry.js?v=20261226-ux1';
+import {photoViewer} from './photos.js?v=20261226-evening3';
+import {observerPlace,positionOf} from './sky-location.js?v=20261226-evening3';
+import {readStar,starLink} from './star-entry.js?v=20261226-evening3';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -769,7 +769,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261226-ux1');
+ const weatherModule=()=>import('./night-weather.js?v=20261226-evening3');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});

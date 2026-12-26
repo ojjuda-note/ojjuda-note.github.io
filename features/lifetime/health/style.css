@@ -413,3 +413,8 @@ dialog input[type=file]{display:none}
 .waterProgress span:before{content:"";display:inline-block;width:16px;margin-right:6px;border-top:2px dashed currentColor;vertical-align:middle}
 .waterProgress+.graph:before{display:none}
 .waterProgress+.graph:after{top:auto;bottom:calc(29px + (100% - 29px)*var(--water-level));border-top:2px dashed var(--gray);pointer-events:none;z-index:1}
+
+/* The current-time card never depicts a sun at night. */
+.lifeCard[data-sky="night"] .lifeHorizon{background-image:none;opacity:0}
+.lifeCard[data-sky="day"][data-weather="clear"] .lifeHorizon{opacity:1;filter:none;background-image:radial-gradient(circle at 68% 28%,#ffe5a1 0 8%,transparent 8.5%);background-size:100% 100%}
+.lifeCard .lifevalue{font-size:clamp(1.35rem,4.4vw,2.65rem);white-space:nowrap}

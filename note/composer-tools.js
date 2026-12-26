@@ -127,7 +127,9 @@
     selectionButton.setAttribute('aria-controls', panels.settings.id);
     selectionButton.setAttribute('aria-expanded', 'false');
     selection.append(selectionButton);
-    find('.compose-status')?.after(selection);
+    const composerHead = find('.composer-head');
+    if (composerHead) composerHead.after(selection);
+    else find('.compose-status')?.after(selection);
 
     const head = find('.composer-head'), publish = find('#publish-card');
     head?.querySelector(':scope > span')?.remove();
