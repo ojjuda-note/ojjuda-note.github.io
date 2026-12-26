@@ -2,6 +2,7 @@
   "name": "ojjuda-member-identity-tests",
   "private": true,
   "scripts": {
+    "test:star-observation": "node --test --test-concurrency=1 star/*.test.mjs star-gps.test.mjs star-map-lifecycle-ui.test.cjs star-night-ui.test.cjs service-navigation-and-star-loading-unit.test.cjs service-navigation-and-star-loading.test.cjs",
     "test:themes": "node --test world-themes.test.cjs theme-preview-smoke.test.cjs world-weather.test.cjs location-weather.test.cjs theme-weather-proxy.test.cjs",
     "test:park-admin-media:unit": "node --test note-admin-media-ui.test.cjs && node park-admin-media-db.test.cjs",
     "test:park-composer:unit": "node note-composer-settings.test.cjs && node note-preview-photo.test.cjs && npm run test:park-video:unit && npm run test:park-admin-media:unit && node park-loading.test.cjs && node --test park-nearby-login.test.cjs && node park-frame-cache.test.cjs && node --test park-settings-navigation.test.cjs park-friends.test.cjs && node park-context-auto-tags.test.cjs && node --test service-navigation-and-star-loading-unit.test.cjs",
