@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const flush=()=>new Promise(setImmediate);
-const fallback={lat:37.5665,lon:126.978,live:false};
+const fallback={lat:36.3504,lon:127.3845,live:false};
 const fix={coords:{latitude:35.11,longitude:129.05}};
 let n=0;
 async function fixture(t,initial='granted'){

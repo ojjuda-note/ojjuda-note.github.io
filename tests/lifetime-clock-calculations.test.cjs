@@ -132,7 +132,7 @@ test('the same dial rate continues past midnight and the bonus counts up every s
   }
   w.Date.now = () => born + day;
   api.tick();
-  assert.equal(id('meridiem').textContent, 'PM');
+  assert.equal(id('meridiem').textContent, '');
   assert.equal(id('daypart').textContent, '점심');
 });
 

@@ -1,13 +1,14 @@
-import {bindLocationSwitch} from './location-access.js?v=20261223-evening4';
+import {locationLabel} from "../shared/location/regional-weather.mjs?v=20261224-evening1";
+import {bindLocationSwitch} from './location-access.js?v=20261226-ux1';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
 import {positions,nextRise} from './planets.js';
 import {milkyWayAt} from './milky-way.js';
 import {stories} from './stories.js';
-import {photoViewer} from './photos.js?v=20261223-evening4';
-import {observerPlace,positionOf} from './sky-location.js?v=20261223-evening4';
-import {readStar,starLink} from './star-entry.js?v=20261223-evening4';
+import {photoViewer} from './photos.js?v=20261226-ux1';
+import {observerPlace,positionOf} from './sky-location.js?v=20261226-ux1';
+import {readStar,starLink} from './star-entry.js?v=20261226-ux1';
 import {makeBackdrop} from './backdrop.js';
 import {nightLighting,pointVisibility} from './sky-light.js';
 import {moonInView,lunarRenderer} from './moon.js';
@@ -673,7 +674,7 @@ function applyPlace(site,manual){
  Object.assign(loc,{height:0,live:false,approx:false,pending:false},site);
  refreshForecast?.();
  if(weather?.open)weather.dispatchEvent(new Event('skyplacechange'));
- $('place').textContent=loc.live?'내 위치':loc.approx?'주변 지역':'서울 기준';
+ $('place').textContent=locationLabel(loc);
  $('gpsSource').textContent='사용 위치: '+$('place').textContent;
  $('coords').textContent=Math.abs(loc.lat).toFixed(2)+'° '+(loc.lat<0?'S':'N')+'  '+Math.abs(loc.lon).toFixed(2)+'° '+(loc.lon<0?'W':'E');
  lunarRise=null;
@@ -768,7 +769,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261223-evening4');
+ const weatherModule=()=>import('./night-weather.js?v=20261226-ux1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
@@ -796,12 +797,12 @@ export async function showMap(params,signal){
  }
  if(!loc.live&&!loc.approx){
   loc.pending=true;
-  $('place').textContent='위치 확인 중 · 임시 서울 기준';
-  $('gpsSource').textContent='위치를 확인하고 있어요. 확인 전에는 서울 기준이에요.';
+  $('place').textContent='위치 확인 중';
+  $('gpsSource').textContent='위치를 확인하고 있어요. 확인 전에는 대전 기준이에요.';
  }
  bindLocationSwitch({signal,input:$('gpsSwitch'),change:applyPlace,
-  settled:()=>{loc.pending=false;refreshForecast?.();if($('nightWeather')?.open)$('nightWeather').dispatchEvent(new Event('skyplacechange'));if(!loc.live&&!loc.approx){$('place').textContent='서울 기준';$('gpsSource').textContent='위치를 확인하지 못해 서울 기준으로 보여드려요.';}},
-  busy:value=>{if(value){if(!loc.live&&!loc.approx){loc.pending=true;refreshForecast?.();}$('place').textContent='위치 확인 중';$('gpsSource').textContent='현재 위치 확인 중 · 확인 전에는 기존 기준이에요.';}else if(loc.live||loc.approx){$('place').textContent=loc.live?'내 위치':'주변 지역';$('gpsSource').textContent='사용 위치: '+$('place').textContent;}},
+  settled:()=>{loc.pending=false;refreshForecast?.();if($('nightWeather')?.open)$('nightWeather').dispatchEvent(new Event('skyplacechange'));if(!loc.live&&!loc.approx){$('place').textContent=locationLabel(loc);$('gpsSource').textContent='사용 위치: '+locationLabel(loc);}},
+  busy:value=>{if(value){if(!loc.live&&!loc.approx){loc.pending=true;refreshForecast?.();}$('place').textContent='위치 확인 중';$('gpsSource').textContent='현재 위치 확인 중 · 확인 전에는 기존 기준이에요.';}else if(loc.live||loc.approx){$('place').textContent=locationLabel(loc);$('gpsSource').textContent='사용 위치: '+$('place').textContent;}},
   error:()=>toast('위치 신호를 받지 못했어요. 휴대폰의 위치 기능을 확인해 주세요.')});
  if(!params.size&&lastMapSearch)hideObject();
  lastMapSearch=params.toString();

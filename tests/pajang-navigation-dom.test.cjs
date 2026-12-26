@@ -27,11 +27,21 @@ for(const pathname of supportPaths)assert.ok(fs.statSync(path.join(root,pathname
 
 // Exercise the built React member program with real DOM/history events. The
 // network boundary is an in-memory member fixture, never a live user account.
-function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin=false,radar=false,hidden=false,outfits=null,threadMessages=null}={}){
+function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin=false,radar=false,hidden=false,outfits=null,threadMessages=null,atlasLoad="ready"}={}){
   const errors=[];
   const console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error.message));
   const dom=new JSDOM('<!doctype html><div id="station"></div>',{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console});
   const w=dom.window;
+  // jsdom does not fetch image resources. Model the image-load boundary explicitly
+  // so the portrait checks still verify the reviewed sprite after it loads.
+  const pendingAtlases=[];
+  w.Image=class {
+    set src(value){
+      this.url=value;
+      if(atlasLoad==="delayed")pendingAtlases.push(this);
+      else this.onload?.();
+    }
+  };
   const now=Date.parse('2026-11-19T01:00:00Z');
   w.Date.now=()=>now;
   t.after(()=>dom.window.close());
@@ -106,9 +116,10 @@ function fixture(t,url='https://ojjuda.test/features/pajang/station.html',{admin
     for(let i=0;i<100;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,10));}
     assert.fail('DOM condition not reached: '+check.toString()+'\n'+w.document.body.textContent);
   }
+  async function readyPortrait(element){await until(()=>element?.dataset.atlasReady==="true");}
   async function click(selector,text){const element=byText(selector,text);assert.ok(element,'control '+text);element.click();await new Promise(resolve=>setTimeout(resolve,10));}
   function signOut(){session=null;for(const listener of authListeners)listener('SIGNED_OUT',null);}
-  return {w,errors,calls,authListeners,signOut,messages:state.messages,finishInquiry:()=>finishInquiry(),byText,until,click,menu:label=>click('nav a',label),modal:()=>w.document.querySelector('dialog[open]')};
+  return {w,errors,calls,authListeners,signOut,readyPortrait,pendingAtlasCount:()=>pendingAtlases.length,finishAtlases(success){for(const image of pendingAtlases.splice(0))success?image.onload?.():image.onerror?.();},messages:state.messages,finishInquiry:()=>finishInquiry(),byText,until,click,menu:label=>click('nav a',label),modal:()=>w.document.querySelector('dialog[open]')};
 }
 
 // 대화 목록은 받은 신호와 함께 바로 보인다.
@@ -188,17 +199,39 @@ test('the React app closes its popup first and restores real tabs, including but
   assert.deepEqual(f.errors,[]);
 });
 
+test('character portraits keep the neutral fallback until the atlas loads',async t=>{
+  const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers',{atlasLoad:"delayed"}),{w}=f;
+  const portrait=()=>w.document.querySelector('#answers .person .pj-character-portrait');
+  await f.until(()=>portrait()?.dataset.atlasReady==="false"&&f.pendingAtlasCount()>0);
+  assert.equal(portrait().style.backgroundImage,'none');
+  await f.until(()=>{f.finishAtlases(true);return portrait()?.dataset.atlasReady==="true";});
+  assert.match(portrait().style.backgroundImage,/avatars-20261125-03\.webp/);
+});
+
+test('a failed character atlas keeps the fallback instead of a broken portrait',async t=>{
+  const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers',{atlasLoad:"delayed"}),{w}=f;
+  const portrait=()=>w.document.querySelector('#answers .person .pj-character-portrait');
+  await f.until(()=>portrait()?.dataset.atlasReady==="false"&&f.pendingAtlasCount()>0);
+  f.finishAtlases(false);
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(portrait().dataset.atlasReady,'false');
+  assert.equal(portrait().style.backgroundImage,'none');
+});
+
 test('opening a chat from a feed profile returns to that feed instead of a fixed list or closed popup',async t=>{
   const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers'),{w}=f;
   await f.until(()=>f.byText('#answers .person strong','라온'));
+  await f.readyPortrait(w.document.querySelector('#answers .person .pj-character-portrait'));
   assert.match(w.document.querySelector('#answers .person .pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('#answers .person strong','라온');await f.until(()=>f.modal());
   const expanded=f.modal().querySelector('.pj-character-photo-preview');
   assert.match(expanded.getAttribute('aria-label'),/AI 사진/);
   expectCharacterPhoto(expanded.querySelector('.pj-character-figure'),9);
+  await f.readyPortrait(expanded.querySelector('.pj-character-portrait'));
   assert.match(expanded.querySelector('.pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('dialog button','대화 열기');
   await f.until(()=>w.document.querySelector('.composer'));
+  await f.readyPortrait(w.document.querySelector('.chatheader .pj-character-portrait'));
   assert.match(w.document.querySelector('.chatheader .pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   assert.equal(new URL(w.location.href).searchParams.get('chat'),'peer');
   w.document.querySelector('.chatheader [aria-label="뒤로가기"]').click();
@@ -215,9 +248,11 @@ test('own portrait and matched chat keep the selected photos through refresh and
   await f.menu('내 정보');
   const portrait=doc.querySelector('.account-heading [role="img"]');
   assert.equal(portrait.dataset.genderTone,'male');
+  await f.readyPortrait(portrait);
   assert.match(portrait.style.backgroundImage,/avatars-male-20261126-26\.webp/);
 
   await f.menu('대화');await chatList(f);
+  await f.readyPortrait(doc.querySelector('.listperson .pj-character-portrait'));
   assert.match(doc.querySelector('.listperson .pj-character-portrait').style.backgroundImage,/avatars-20261126-26\.webp/);
   doc.querySelector('[data-kind="chat"]').click();
   const scenery=()=>doc.querySelector('.pj-chat-scenery');
@@ -271,8 +306,10 @@ for(const [name,outfits,sheet] of [
     await f.until(()=>f.byText('nav a','내 정보'));
     await f.menu('내 정보');
     const own=doc.querySelector('.account-heading [role="img"]');
+    await f.readyPortrait(own);
     await f.menu('대화');await chatList(f);
     const peer=doc.querySelector('.listperson .pj-character-portrait');
+    await f.readyPortrait(peer);
     doc.querySelector('[data-kind="chat"]').click();
     await f.until(()=>doc.querySelector('.pj-chat-scenery'));
     const scene=doc.querySelector('.pj-chat-scenery');
@@ -297,9 +334,11 @@ test('outgoing signal and its result show the same member portrait',async t=>{
   await f.menu('대화');await f.click('button','보낸 신호 1');
   await f.until(()=>f.byText('button','상태 보기'));
   const listPortrait=w.document.querySelector('.listperson .pj-character-portrait');
+  await f.readyPortrait(listPortrait);
   assert.match(listPortrait.style.backgroundImage,/avatars-20261125-03\.webp/);
   await f.click('button','상태 보기');await f.until(()=>f.modal());
   const result=f.modal().querySelector('.resultart .pj-character-portrait');
+  await f.readyPortrait(result);
   assert.match(result.style.backgroundImage,/\/hd\/avatars-20261125-03\.webp/);
   assert.equal(result.style.backgroundPosition,listPortrait.style.backgroundPosition);
   assert.equal(result.getAttribute('aria-label'),listPortrait.getAttribute('aria-label'));
@@ -308,15 +347,16 @@ test('outgoing signal and its result show the same member portrait',async t=>{
 
 test('members who hide gender wear the neutral tree on every public surface',async t=>{
   const f=fixture(t,'https://ojjuda.test/features/pajang/station.html#answers',{radar:true,hidden:true}),doc=f.w.document;
-  function treePortrait(scope){
+  async function treePortrait(scope){
     const portrait=doc.querySelector(scope+' .pj-character-portrait');
     assert.ok(portrait,scope+' has a portrait');
     assert.match(portrait.getAttribute('aria-label'),/나무/);
     assert.equal(portrait.getAttribute('data-gender-tone'),null);
+    await f.readyPortrait(portrait);
     assert.match(portrait.style.backgroundImage,/tree/i);
   }
   await f.until(()=>f.byText('#answers .person strong','라온'));
-  treePortrait('#answers .person');
+  await treePortrait('#answers .person');
   await f.click('#answers .person strong','라온');await f.until(()=>f.modal());
   const expanded=f.modal().querySelector('.pj-character-preview');
   assert.match(expanded.getAttribute('aria-label'),/나무/);
@@ -324,21 +364,21 @@ test('members who hide gender wear the neutral tree on every public surface',asy
   assert.match(expanded.querySelector('.pj-character-preview-art').style.backgroundImage,/avatar-tree-20261125\.webp/);
   await f.click('dialog button','대화 열기');
   await f.until(()=>doc.querySelector('.composer'));
-  treePortrait('.chatheader');
+  await treePortrait('.chatheader');
   for(const side of ['peer','self']){
     const full=doc.querySelector('.pj-chat-'+side+' .pj-character-figure.full');
     assert.ok(full,'the neutral full-height costume is rendered on the '+side+' side');
     assert.match(full.style.backgroundImage,/tree/i);
   }
-  await f.menu('대화');await chatList(f);treePortrait('.listperson');
-  await f.menu('내 정보');treePortrait('.account-heading');
+  await f.menu('대화');await chatList(f);await treePortrait('.listperson');
+  await f.menu('내 정보');await treePortrait('.account-heading');
   await f.menu('오늘');await f.click('button','내 주변');
   await f.until(()=>doc.querySelector('.scope-person'));
-  treePortrait('.scope-self');
+  await treePortrait('.scope-self');
   const marker=doc.querySelector('.scope-person[aria-label^="라온"]');
   assert.equal(marker.getAttribute('data-gender-tone'),null);
   marker.click();await f.until(()=>f.byText('.radar-identity h2','라온'));
-  treePortrait('.radar-identity');
+  await treePortrait('.radar-identity');
 });
 
 test('a directly opened chat replaces itself with its list and legal pages stay in the same tab',async t=>{
@@ -417,8 +457,10 @@ test('individual radar markers preserve person selection through popup Back and 
   const markers=()=>[...w.document.querySelectorAll('.scope-person')];
   const select=async name=>{markers().find(node=>node.getAttribute('aria-label').startsWith(name+',')).click();await f.until(()=>f.byText('.radar-identity h2',name));};
   await f.until(()=>markers().length===3);
+  await f.readyPortrait(w.document.querySelector('.scope-self .pj-character-portrait'));
   assert.match(w.document.querySelector('.scope-self .pj-character-portrait').style.backgroundImage,/avatars-male-20261125-25\.webp/);
   const separate=markers().find(node=>node.getAttribute('aria-label').startsWith('라온,'));
+  await f.readyPortrait(separate.querySelector('.pj-character-portrait'));
   assert.match(separate.querySelector('.pj-character-portrait').style.backgroundImage,/avatars-20261125-03\.webp/);
   assert.deepEqual(markers().map(node=>node.querySelector('.scope-person-name').textContent).sort(),['도','라','소']);
   assert.equal(w.document.querySelectorAll('.scope-person.scope-same-cell').length,2);
@@ -426,6 +468,7 @@ test('individual radar markers preserve person selection through popup Back and 
   assert.ok(markers().filter(node=>node.classList.contains('scope-same-cell')).every(node=>node.querySelector('.scope-person-name').hidden),'crowded same-cell dots retain their full accessible names while hiding initials');
   assert.equal(w.document.querySelectorAll('.radar-links line').length,1,'same-cell markers never receive an invented bearing');
   await select('소담');
+  await f.readyPortrait(w.document.querySelector('.radar-identity .pj-character-portrait'));
   assert.match(w.document.querySelector('.radar-identity .pj-character-portrait').style.backgroundImage,/avatars-20261125-01\.webp/,'older member data uses the white-shirt portrait');
   const positions=markers().map(node=>[node.style.left,node.style.top]);
   await f.click('button','공개 정보 보기');await f.until(()=>f.modal());

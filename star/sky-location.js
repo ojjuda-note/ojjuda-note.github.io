@@ -3,8 +3,8 @@ import {constellationOf} from './deep-sky.js';
 
 // Never restore coordinates from the old ten-minute session cache.
 try{sessionStorage.removeItem('sky-place');}catch{}
-const SEOUL={lat:37.5665,lon:126.978,live:false};
-export function observerPlace(){return {...SEOUL};}
+const DEFAULT={lat:36.3504,lon:127.3845,live:false};
+export function observerPlace(){return {...DEFAULT};}
 let usedHere=false,approxPlace=null,approxPending=null,approxAt=0,autoTried=false;
 
 // When the device cannot give a fix, use the network's approximate Korean
@@ -155,7 +155,7 @@ export function positionOf(target,site,catalog,date=new Date()){
  const {az,alt}=horizontal;
  const id=constellationOf(vec,catalog.bounds);
  const con=catalog.figures.find(f=>f[0]===id)?.[1]||'';
- return {ra,dec,az,alt,con,site:site.live?'현재 위치':site.approx?'대략 위치':'서울 기준',
+ return {ra,dec,az,alt,con,site:site.live?'현재 위치':site.approx?'대략 위치':'대전 기준',
   bearing:bearing(az)+' · 고도 '+alt.toFixed(1)+'°',
   state:alt<0?'지평선 아래':'지평선 위'};
 }

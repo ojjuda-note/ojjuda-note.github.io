@@ -58,3 +58,13 @@ svg:not(.icons){width:20px;height:20px;fill:none;stroke:currentColor;stroke-line
 
 /* Pale text boxes keep the photograph visible while text remains legible. */
 .photo .card-quote,.compose-photo textarea{text-shadow:0 1px 3px var(--note-outline,#101020),0 0 6px var(--note-outline,#101020)}
+
+.composer #compose-text::placeholder{color:#776454!important;opacity:1} .composer #compose-context{color:#5c4d42} [data-theme="dark"] .composer #compose-context{color:#e2d4c3}
+
+/* Keep scope and location status in their own row, never over the close affordance. */
+#composer-backdrop .composer-body > .compose-publish-settings{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;margin-bottom:8px;padding:0 0 8px}
+#composer-backdrop .compose-publish-settings #card-location-status:not([hidden]){display:block;flex:1 0 100%;white-space:normal;overflow-wrap:anywhere}
+#composer-backdrop .composer-head{position:relative;flex-shrink:0;z-index:2}
+.card-quote{word-spacing:.1em}
+
+.note-mission-return{display:inline-block;padding:6px 8px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}

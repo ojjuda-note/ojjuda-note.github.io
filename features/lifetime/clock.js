@@ -72,7 +72,8 @@ const birthInput=byId("birth"),birthTimeInput=byId("birth-time");
 const dialog=byId("condition-dialog");
 const form=byId("condition-form");
 const originalClockKey="life-clock-settings-v3";
-const storageKey=activityClock?"life-clock-activity-v1":originalClockKey;
+const deviceStorageKey=activityClock?"life-clock-activity-v1":originalClockKey;
+let storageKey=deviceStorageKey,memberClockOwner=null,accountCheckPending=false;
 let timer,clock=null;
 function put(id,value) {
   const el=byId(id);
@@ -136,6 +137,7 @@ const bonusLines=[
 const cardListeners=new Set();
 let lastCardKey="";
 function cardInfo(now=Date.now()) {
+  if(accountCheckPending)return {state:"checking"};
   if(!clock) return {state:applied.birth?"unavailable":"empty"};
   now=Math.floor(now/1000)*1000;
   const elapsed=Math.max(0,(now-clock.born)/1000);
@@ -329,13 +331,14 @@ function startup() {
   try {
     const saved=localStorage.getItem(storageKey);
     if(activityClock && saved==="null")return blank;
-    const current=JSON.parse((saved??(activityClock?localStorage.getItem(originalClockKey):null))||"null");
+    const current=JSON.parse((saved??(!memberClockOwner&&activityClock?localStorage.getItem(originalClockKey):null))||"null");
     if(current && (current.birth==="" || birthParts(current.birth,now))){
       const day=birthParts(current.referenceDay,now) && current.referenceDay>=current.birth?current.referenceDay:today;
       const fields=cleanConditions(current.fields),size=current.measurements;
       if(size?.height || size?.weight) fields.bmi=measuredBmiBand(Number(size.height),Number(size.weight));
       return {birth:current.birth,birthTime:birthMoment(current.birth,current.birthTime,now)?current.birthTime||"":"",referenceDay:day,fields,draft:current.draft?cleanConditions(current.draft):undefined,play:knownStories(current.play),measurements:size};
     }
+    if(memberClockOwner)return blank;
     const old=JSON.parse(localStorage.getItem("life-clock-settings-v2")||localStorage.getItem("life-clock-settings-v1")||"null");
     if(old && birthParts(old.birth,now)){
       const day=birthParts(old.referenceDay,now) && old.referenceDay>=old.birth?old.referenceDay:today;
@@ -351,6 +354,17 @@ function withAccountBirth(settings){
   if(!accountBirth)return settings;
   savedLocalBirth=birthFields(settings);
   return {...settings,birth:accountBirth.date,birthTime:accountBirth.time,referenceDay:accountBirth.referenceDay};
+}
+function setMemberContext(owner){
+  if(memberClockOwner===owner && !accountCheckPending)return;
+  memberClockOwner=owner||null;
+  storageKey=memberClockOwner?deviceStorageKey+":member:"+memberClockOwner:deviceStorageKey;
+  accountCheckPending=false;accountBirth=null;savedLocalBirth=null;localChanges=false;
+  if(dialog.open)dialog.close();
+  applied=startup();showBirthSettings();calculate();
+}
+function beginAccountCheck(){
+  accountCheckPending=true;clock=null;clearClockDisplay();lastCardKey="";publishCard(cardInfo());
 }
 function setAccountBirth(date,owner){
   if(accountBirth){
@@ -492,7 +506,7 @@ function applyEditor(event) {
 function calculate() {
   clearTimeout(timer);
   const now=Date.now(), birth=birthMoment(applied.birth,applied.birthTime,now);
-  if(!birth){
+  if(accountCheckPending||!birth){
     clock=null;
     clearClockDisplay();
     put("encouragement","생일을 입력하면 시계가 시작돼요.");
@@ -551,7 +565,7 @@ calculate();
 function resetClock(remove=true){
   if(remove){
     try{
-      if(activityClock)localStorage.setItem(storageKey,"null");
+      if(memberClockOwner||activityClock)localStorage.setItem(storageKey,"null");
       else for(const key of [storageKey,"life-clock-settings-v2","life-clock-settings-v1"])localStorage.removeItem(key);
     }
     catch{return false}
@@ -581,7 +595,7 @@ window.lifetimePanel={
     Object.values(applied.fields).some(Boolean)},
   get hasBirth(){return !!applied.birth},
   sync:tick,
-  setAccountBirth,
+  setAccountBirth,setMemberContext,beginAccountCheck,
   reset:()=>resetClock(true),
   openBirth(){
     const section=byId("birth-settings");

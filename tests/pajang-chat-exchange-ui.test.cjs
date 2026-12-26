@@ -41,6 +41,8 @@ async function fixture(t,options={}){
     runScripts:"outside-only",pretendToBeVisual:true,
   });
   const w=dom.window;
+  // Image requests are not loaded by jsdom; emulate a successfully loaded atlas.
+  w.Image=class {set src(value){this.url=value;this.onload?.();}};
   const state={myCount:options.myCount??0,peerCount:options.peerCount??0,
     eligible:options.eligible??false,profile:options.profile??"none",
     photos:options.photos??"none",peerProfile:options.peerProfile??null};
@@ -172,6 +174,7 @@ test("accepted profile opens public and exchange-only details in one view, never
   assert.match(combined.textContent,/상대/);
   assert.match(combined.textContent,/서울특별시/);
   await waitFor(()=>combined.textContent.includes("친구"),"public preferences are included");
+  await waitFor(()=>combined.querySelector(".pj-character-portrait")?.dataset.atlasReady==="true","avatar atlas loaded");
   assert.match(combined.querySelector(".pj-character-portrait").style.backgroundImage,/avatars-male-20261125-25\.webp/);
   assert.match(combined.textContent,/서점 직원/);
   assert.match(combined.textContent,/상대가 승인한 정보/);
@@ -181,3 +184,4 @@ test("accepted profile opens public and exchange-only details in one view, never
   await waitFor(()=>f.state.profile==="none","share revoked");
   await waitFor(()=>f.w.document.querySelector(".unified-peer-profile")===null,"private view is hidden after revocation");
 });
+

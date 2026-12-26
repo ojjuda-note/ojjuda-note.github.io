@@ -236,10 +236,9 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
                 return <div key={choice} className={"balance-row pj-visual-result"+(mine===index?" mine":"")}>
                   <div className="balance-label">
                     <span><em>{letter(index)}</em><ChoiceCopy text={choice}/>{mine===index&&<b className="balance-mine">내 선택</b>}</span>
-                    <b>{value}%</b>
+                    <b>{total<5?(counts.get(index)??0)+"명":value+"%"}</b>
                   </div>
-                  <div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div>
-                  <small>{counts.get(index)??0}명</small>
+                  {total>=5&&<><div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div><small>{counts.get(index)??0}명</small></>}
                 </div>;
               })}
             </div>
@@ -264,6 +263,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               </button>
               <span className="balance-total" role="status">{total}명 참여</span>
             </div>
+            {voted&&total<5?<p className="balance-small-sample" role="status">아직 {total}명 참여했어요. 인원수가 늘면 비율도 보여 드려요.</p>:null}
+            {voted&&/별\s*(?:보기|보러|을\s*보)|밤하늘|별자리/.test(choices[mine]??"")?<a className="secondary wide" href="/star/" target="_top">별보기에서 오늘 하늘 보기 <I n="right" s={16}/></a>:null}
             {voted?<div className="balance-sides">
               <button type="button" onClick={()=>onShowSide("same")}>같은 선택 <b>{data?.same.count??0}</b>명<I n="right" s={13}/></button>
               <button type="button" onClick={()=>onShowSide("other")}>다른 선택 <b>{data?.other.count??0}명</b><I n="right" s={13}/></button>

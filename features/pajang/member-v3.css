@@ -2162,3 +2162,14 @@
 }
 .pj3 .profile-inline-photos .exchange-photos > p[role=status]:empty {display:none}
 .pj3 .profile-inline-editor .profileform {gap:16px}
+
+/* A missing profile photo has a deliberate neutral fallback, not a blank circle. */
+.pj3 .pj-character-portrait[data-atlas-ready="false"]{
+ display:grid;place-items:center;background:#eee1d6;color:#765e4d
+}
+.pj3 .pj-character-portrait[data-atlas-ready="false"]::before{
+ content:"";width:58%;height:58%;border-radius:50%;background:radial-gradient(circle at 50% 29%,currentColor 0 18%,transparent 20%),radial-gradient(ellipse at 50% 90%,currentColor 0 42%,transparent 44%)
+}
+
+.pj3 .balance-small-sample{font-size:13px;color:var(--pj-ink);line-height:1.45;margin:8px 0}
+.pj3 #station .station-layout > .station-content.wrap{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}

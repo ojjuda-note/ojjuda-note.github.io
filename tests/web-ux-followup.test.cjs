@@ -30,7 +30,7 @@ async function setup(t,{date=null,owner='alice',writeError=null,hold=null}={}){
   return {w,id,calls,settle,change(id){current=session(id);onAuth('SIGNED_IN',current);},save(date,check=false){
     id('birth').value=date;id('birth-account-save').checked=check;
     id('birth-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
-  },local:()=>JSON.parse(w.localStorage.getItem(key)).birth};
+  },memberLocal:()=>JSON.parse(w.localStorage.getItem(key+':member:alice')||'null')?.birth,local:()=>JSON.parse(w.localStorage.getItem(key)).birth};
 }
 test('account birthday locks, survives edits, and never replaces guest local birthday',async t=>{
   const s=await setup(t,{date:remote});
@@ -42,17 +42,17 @@ test('account birthday locks, survives edits, and never replaces guest local bir
 });
 test('local save is default; only explicit consent sends a birth-only authenticated RPC',async t=>{
   const s=await setup(t);
-  assert.equal(s.id('birth-account-consent').hidden,false);assert.equal(s.id('birth-account-save').checked,false);
-  s.save('1995-04-20');await s.settle();assert.equal(s.calls.length,1);assert.equal(s.local(),'1995-04-20');
+  assert.equal(s.id('birth').value,'');assert.equal(s.w.lifetimePanel.hasBirth,false);assert.equal(s.id('birth-account-consent').hidden,false);assert.equal(s.id('birth-account-save').checked,false);
+  s.save('1995-04-20');await s.settle();assert.equal(s.calls.length,1);assert.equal(s.memberLocal(),'1995-04-20');assert.equal(s.local(),local);
   s.save('1995-04-21',true);await s.settle();
   assert.equal(s.calls.length,2);
   assert.deepEqual(JSON.parse(JSON.stringify(s.calls[1])),{name:'complete_my_member_identity',args:{p_birth_six:'1995-04-21',p_gender_code:null,p_phone:null,p_consent:true},header:'Authorization',value:'Bearer token-alice'});
-  assert.equal(s.id('birth').readOnly,true);assert.equal(s.local(),'1995-04-21');
+  assert.equal(s.id('birth').readOnly,true);assert.equal(s.memberLocal(),'1995-04-21');assert.equal(s.local(),local);
 });
 for(const error of ['member_identity_locked','network unavailable'])test('account save failure keeps local birth: '+error,async t=>{
   const s=await setup(t,{writeError:error});
   s.save('1993-07-17',true);await s.settle();
-  assert.equal(s.local(),'1993-07-17');assert.equal(s.id('birth').readOnly,false);
+  assert.equal(s.memberLocal(),'1993-07-17');assert.equal(s.local(),local);assert.equal(s.id('birth').readOnly,false);
   assert.match(s.id('birth-account-status').textContent,/이 기기에만 저장/);
   assert.equal(s.id('birth-account-save').checked,false);
 });

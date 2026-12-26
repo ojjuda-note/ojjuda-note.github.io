@@ -2748,10 +2748,10 @@ function selectCollection(mode, preserveMessage = false) {
 function setCardLocationSwitch(on, status, pending = false, failed = false) {
   const button = $('#card-location-button');
   button.setAttribute('aria-checked', String(on));
-  button.querySelector('.note-switch-state').textContent = pending ? '확인 중' : on ? '켜짐' : '꺼짐';
+  button.querySelector('.note-switch-state').textContent = pending ? '확인 중' : on && failed ? '확인 필요' : on ? '켜짐' : '꺼짐';
   const statusElement = $('#card-location-status');
   statusElement.textContent = status;
-  statusElement.hidden = !failed;
+  statusElement.hidden = !(failed || pending);
   button.title = status;
   button.setAttribute('aria-busy', String(pending));
 }
@@ -3801,14 +3801,15 @@ async function measureWritingLocation(run, enable) {
   if(!button||run!==composerRun||backdrop.hidden||$('#card-location-consent').hidden||!userId||composerUserId!==userId)return;
   const request=++locationRun;writingLocationController?.abort();
   const controller=new AbortController();writingLocationController=controller;
-  writingPosition=null;setCardLocationSwitch(enable||locationIsEnabled(),'위치를 확인하고 있어요.',true);updateComposer();
+  writingPosition=null;setCardLocationSwitch(enable||locationIsEnabled(),'위치를 확인하고 있어요. 확인되지 않으면 위치 없이 등록할 수 있어요.',true);updateComposer();
   try {
     // A direct tap after a permission prompt asks for a new fix.
-    const position=await currentPosition(enable,enable,controller.signal,!enable);
+    const cached=!enable && locationIsEnabled() && positionIsFresh(nearbyPosition)?nearbyPosition:null;
+    const position=cached || await currentPosition(enable,enable,controller.signal,!enable,enable?8000:3500);
     if(request!==locationRun||run!==composerRun||backdrop.hidden||userId!==session?.user?.id||!locationIsEnabled())return;
     writingPosition=position;nearbyPosition=position;cardLocationNeedsTap=false;
     if(enable)rememberComposerSetting('locationEnabled',true);
-    setCardLocationSwitch(true,'공원에서 위치를 사용해요.');
+    setCardLocationSwitch(true,'이 카드에 확인된 위치를 함께 저장해요.');
   }catch(error){
     if(request===locationRun&&run===composerRun&&!backdrop.hidden){
       writingPosition=null;
@@ -3817,7 +3818,7 @@ async function measureWritingLocation(run, enable) {
       const on=locationIsEnabled();
       cardLocationNeedsTap=error?.code==='prompt'&&on;
       if(error?.code==='prompt')setCardLocationSwitch(on,on?'위치를 한 번 누르면 현재 위치를 확인해요.':'위치를 켜면 현재 위치를 확인해요.',false,on);
-      else setCardLocationSwitch(on,locationErrorText(error),false,true);
+      else {cardLocationNeedsTap=on;setCardLocationSwitch(on,on?'현재 위치 미확인 · 다시 누르면 확인하고, 그대로 등록하면 위치 없이 공개해요.':locationErrorText(error),false,true);}
     }
   }finally{if(request===locationRun&&run===composerRun){writingLocationController=null;updateComposer();}}
 }
@@ -3918,6 +3919,11 @@ async function showPublishedFeed(publishKind, values, cardPhotoFailed = false, l
     if (!refreshed) warnings.push('목록을 불러오지 못했어요. 새로고침해 주세요.');
     if (warnings.length) message([success, ...warnings].join(' '));
     else flashMessage(success, 3500);
+    if(session?.user?.id && featureMessage){
+      const link=node('a','note-mission-return','아지트 미션·도장 확인');
+      link.href='/world.html?tab=hub';link.target='_top';
+      featureMessage.append(document.createTextNode(' '),link);featureMessage.hidden=false;
+    }
   }
 }
 
@@ -3946,7 +3952,7 @@ async function prepareWritingLocation(run) {
   if (run !== composerRun || backdrop.hidden || !locationIsEnabled()) return { position: null, dropped: false };
   // Join the current card's fix. If it expired, allow only a silent refresh;
   // a slow or unavailable GPS must never prevent writing without a location.
-  if (parkViewVisible() && !positionIsFresh(writingPosition) && !writingLocationPending)
+  if (parkViewVisible() && !cardLocationNeedsTap && !positionIsFresh(writingPosition) && !writingLocationPending)
     void loadWritingLocation(run);
   const pending = writingLocationPending;
   if (pending) {
@@ -3957,7 +3963,7 @@ async function prepareWritingLocation(run) {
     } finally { clearTimeout(timer); }
     if (run === composerRun && writingLocationPending === pending) {
       cancelWritingLocation();
-      if (locationIsEnabled()) setCardLocationSwitch(true, '위치를 확인하지 못했어요.', false, true);
+      if (locationIsEnabled()) { cardLocationNeedsTap=true;setCardLocationSwitch(true, '현재 위치를 확인하지 못했어요. 위치 없이 등록해요.', false, true); }
     }
   }
   const enabled = run === composerRun && locationIsEnabled();
@@ -4222,7 +4228,7 @@ async function publishCard() {
     void loadWorldBalance(actionUserId);
   }
   if (publishKind === 'event' && editId) message('이벤트를 수정했어요.');
-  if (locationDropped) message('카드는 등록했어요. 위치는 함께 저장하지 못했어요.');
+  if (locationDropped) message(publishKind==='comment'?'답글은 등록했어요. 위치는 확인되지 않아 저장하지 않았어요.':'카드는 등록했어요. 위치는 확인되지 않아 저장하지 않았어요.');
   if (publishKind === 'comment' && archiveDueThisMonth(data?.effective_archive_due_at))
     message(`답글이 등록됐어요. 상위 카드와 함께 ${dateLabel(data.effective_archive_due_at)}에 공개 종료될 수 있어요. 알림을 확인해 주세요.`
       + (locationDropped ? ' 위치는 함께 저장하지 못했어요.' : ''));

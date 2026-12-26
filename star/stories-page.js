@@ -1,8 +1,8 @@
 import {asset,el,fail,link,sourceLink} from './reading-ui.js';
-import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261223-evening4';
-import {readStar,starLink} from './star-entry.js?v=20261223-evening4';
+import {equatorialText,observerPlace,positionOf,bindSkyLocation} from './sky-location.js?v=20261226-ux1';
+import {readStar,starLink} from './star-entry.js?v=20261226-ux1';
 import {starId} from './deep-sky.js';
-import {surveyUrls} from './photos.js?v=20261223-evening4';
+import {surveyUrls} from './photos.js?v=20261226-ux1';
 import {stories} from './stories.js';
 
 const conLink=id=>'./stories.html?con='+encodeURIComponent(id);
@@ -19,6 +19,23 @@ function readFigures(figures){
   const ids=JSON.parse(localStorage.getItem(readKey));
   return new Set(Array.isArray(ids)?ids.filter(id=>figures.has(id)):[]);
  }catch{return new Set();}
+}
+function constellationThumb(row){
+ const canvas=document.createElement('canvas');canvas.width=320;canvas.height=150;canvas.className='constellation-thumb';canvas.setAttribute('aria-hidden','true');
+ const ctx=canvas.getContext('2d');if(!ctx)return canvas;
+ const lines=(row.lines||[]).filter(line=>Array.isArray(line)&&line.length>1);
+ const rad=Math.PI/180,scale=Math.max(.10,Math.cos(row.dec*rad));
+ const pos=([ra,dec])=>[(((ra-row.ra+540)%360)-180)*scale,dec-row.dec];
+ const points=lines.flat().map(pos);
+ ctx.fillStyle='#1a2637';ctx.fillRect(0,0,320,150);
+ if(!points.length)return canvas;
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const k=Math.min(272/Math.max(1,maxX-minX),114/Math.max(1,maxY-minY)),centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
+ const pixel=p=>[160+(p[0]-centerX)*k,75-(p[1]-centerY)*k];
+ ctx.strokeStyle='#a6b8d2';ctx.lineWidth=1.4;ctx.lineJoin='round';
+ for(const line of lines){ctx.beginPath();line.map(pos).map(pixel).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
+ ctx.fillStyle='#f9e9c7';for(const p of points){const [x,y]=pixel(p);ctx.beginPath();ctx.arc(x,y,2.8,0,2*Math.PI);ctx.fill();}
+ return canvas;
 }
 function index(root,params,figures,catalog,photos,extras){
  const starMode=params.get('type')==='stars',all=Array.from(figures.values());
@@ -51,7 +68,7 @@ function index(root,params,figures,catalog,photos,extras){
   const start=grid.children.length;
   for(const row of matches.slice(start,limit)){
    const a=link('',starMode?starLink(row,'./stories.html'):conLink(row.id),'tile'+(starMode?' star-tile':''));
-   if(!starMode&&photos[row.id]?.file){const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=photos[row.id].file;a.append(im);}
+   if(!starMode)a.append(constellationThumb(row));
    const copy=el('div',undefined,'copy');
    copy.append(el('small',starMode?(figures.get(row.con)?.name||starId(row.hip)):row.latin),el('strong',row.name));
    if(!starMode&&read.has(row.id))copy.append(el('small','✓ 읽음'));
@@ -137,7 +154,7 @@ export async function renderStories(root,params,signal){
   const [catalog,photos,stellar]=await Promise.all([asset('catalog.json'),asset('photos/index.json'),asset('star-extra.json')]);
   if(signal.aborted)return;
   const figures=new Map();
-  for(const [id,name,latin,ra,dec] of catalog.figures)if(!figures.has(id))figures.set(id,{id,name,latin,ra,dec});
+  for(const [id,name,latin,ra,dec,lines] of catalog.figures)if(!figures.has(id))figures.set(id,{id,name,latin,ra,dec,lines});
   if(params.has('con')){
    const f=figures.get(params.get('con')),extra=await asset('constellation-extra.json');
    if(signal.aborted)return;

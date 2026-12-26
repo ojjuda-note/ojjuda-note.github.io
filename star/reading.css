@@ -5,3 +5,5 @@
 @media(max-width:780px){.article-grid{grid-template-columns:1fr}.nasa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.article-grid>.panel{max-width:none}.page{padding-top:28px}}
 @media(max-width:540px){.bar>div,.page{width:calc(100% - 26px)}.bar>div{gap:4px;min-height:54px}.brand{font-size:17px;gap:3px}.brand img{width:25px}.bar nav{gap:0}.bar nav a{font-size:13px;padding:8px 7px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile strong{font-size:16px}.tile .copy{padding:10px}.filters{gap:6px;margin:15px 0}.filters button,.filters a{padding:7px 11px}.search{display:block;width:100%;margin:6px 0 0}.search input{width:100%}.panel{padding:14px}.picture .on-image{font-size:13px}.nav-images{margin-top:19px}}
 .on-image strong,.on-image span{display:block}.on-image strong{font-weight:600;line-height:1.5}.on-image span{font-size:13px;color:var(--mint)}
+
+.tile .constellation-thumb{display:block;width:100%;height:auto;aspect-ratio:32/15;object-fit:contain;background:#1a2637;border-radius:12px 12px 0 0}

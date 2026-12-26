@@ -81,9 +81,9 @@ function Tally({tally,choices,mine}:{tally:{index:number;count:number}[];choices
         <div className="balance-label">
           <span><em>{letter(index)}</em>{choices?.[index]??`선택 ${letter(index)}`}
             {mine===index?<b className="balance-mine">내 선택</b>:null}</span>
-          <b>{value}%</b>
+          <b>{total<5?count+"명":value+"%"}</b>
         </div>
-        <div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div>
+        {total>=5&&<div className="balance-bar" aria-hidden="true"><i style={{width:value+"%"}}/></div>}
       </div>;
     })}
   </div>;

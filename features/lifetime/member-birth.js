@@ -7,7 +7,7 @@
   const status=document.getElementById("birth-account-status");
   if(!panel||!consent||!checkbox||!status)return;
   const member=session=>session?.user?.id&&!session.user.is_anonymous&&session.access_token?session.user.id:null;
-  let db,owner=null,revision=0,available=false,saving=false;
+  let db,owner=undefined,revision=0,available=false,saving=false;
   const notice=text=>{status.textContent=text;};
   function offer(on){
     available=on;
@@ -42,6 +42,7 @@
     if(id===owner)return;
     const ticket=++revision;
     owner=id;saving=false;offer(false);notice("");
+    panel.setMemberContext?.(id);
     panel.setAccountBirth(null);
     if(id)setTimeout(()=>{if(ticket===revision)void read(ticket,id);},0);
   }
@@ -68,7 +69,7 @@
   async function init(){
     try{
       db=await window.OjjudaGetClient?.();
-      if(!db)return;
+      if(!db){changed(null);return;}
       // Auth callbacks must not await another Supabase auth operation.
       db.auth.onAuthStateChange((_event,session)=>{
         const id=member(session);
@@ -78,8 +79,9 @@
       });
       const ticket=revision;
       const {data,error}=await db.auth.getSession();
-      if(!error&&ticket===revision)changed(data?.session);
-    }catch{/* Local clock remains available if account access fails. */}
+      if(ticket===revision)changed(error?null:data?.session);
+    }catch{if(owner===undefined)changed(null);/* Local clock remains available if account access fails. */}
   }
+  panel.beginAccountCheck?.();
   void init();
 })();

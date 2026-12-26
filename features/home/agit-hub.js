@@ -239,17 +239,20 @@
     const done = today.filter(id => isComplete(settings, id, date)).length;
     return `<details class="agit-fold" id="agit-missions">
       <summary class="agit-row">${lineIcon('tasks')}오늘의 미션${!done && /^\d{4}-\d{2}-\d{2}$/.test(date) ? badge('missions',date,'TODAY') : ''}<span class="agit-value" role="progressbar" aria-label="미션 완료" aria-valuemin="0" aria-valuemax="${today.length}" aria-valuenow="${done}" aria-valuetext="${today.length}개 중 ${done}개 완료">${done} / ${today.length}</span></summary>
-      <div class="agit-quest-grid">${today.map((id,i) => {
+      <p class="agit-day-context" data-ojjuda-day-context ${root.OjjudaDayContext?.copy()?'':'hidden'}>${escapeHtml(root.OjjudaDayContext?.copy()||'')}</p><div class="agit-quest-grid">${today.map((id,i) => {
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
         const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
         const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
         const finished=isComplete(settings,id,date);
-        return `<button type="button" class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" data-act="agit-task" data-v="${id}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
+        const direct=id==='park'&&!finished;
+        const tag=direct?'a':'button';
+        const action=direct?'href="/park/?compose=memo&amp;from=agit" target="_top"':'type="button" data-act="agit-task" data-v="'+id+'"';
+        return `<${tag} ${action} class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
           <span class="agit-quest-orb" aria-hidden="true"><img class="agit-quest-icon" src="/features/home/mission-icons/${id}.svg?v=20261121-mission-capsules1" width="32" height="32" alt="" decoding="async">${finished?'<span class="agit-quest-check">✓</span>':''}</span>
           <span class="agit-quest-name">${displayLabel}</span>
-        </button>`;
+        </${tag}>`;
       }).join('')}</div></details>`;
   }
   function guestEntrance(theme) {

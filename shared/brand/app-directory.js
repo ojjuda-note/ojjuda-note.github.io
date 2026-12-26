@@ -23,7 +23,7 @@
       grid.setAttribute('aria-label','오쭈다 앱 바로가기');
       for (const [id,name,url] of apps) {
         const item = document.createElement(id === current ? 'span' : 'a');
-        if (id === current) item.setAttribute('aria-current','page');
+        if (id === current) { item.setAttribute('aria-current','page'); item.setAttribute('aria-label',name+' 현재 앱'); }
         else { item.href = url; item.target = '_top'; }
         const img = document.createElement('img');
         img.alt = '';
@@ -34,14 +34,15 @@
         item.append(img, document.createTextNode(name));
         if (id === 'focus') {
           const note = document.createElement('small');
-          note.textContent = '테스터 설치';
+          note.textContent = 'Play 설치';
           item.append(note);
         }
+        if (id === current) { const note = document.createElement('small'); note.textContent='현재 앱'; item.append(note); }
         grid.append(item);
       }
       const info = document.createElement('div');
       info.className = 'od-info';
-      for (const [name,path] of [['포커스 테스터 신청','/tester/?from=focus'],['오쭈다 소개','/guide.html#main'],['앱별 사용법','/guide.html#'+app[3]],['공식 웹사이트','/']]) {
+      for (const [name,path] of [['오쭈다 소개','/guide.html#main'],['앱별 사용법','/guide.html#'+app[3]],['공식 웹사이트','/']]) {
         const a = document.createElement('a');
         a.href = path;
         a.target = '_top';
@@ -83,7 +84,7 @@
   const root = document.documentElement;
   const path = location.pathname;
   const id = path.includes('/pajang/') ? 'pajang' : path.startsWith('/park/') ? 'park' :
-    path.startsWith('/star/') ? 'star' : path.startsWith('/lifetime/') ? 'lifetime' : 'agit';
+    path.startsWith('/star/') ? 'star' : (path.startsWith('/lifetime/')||path.startsWith('/lifetime-journal/')) ? 'lifetime' : 'agit';
   const start = async () => {
     const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
     const marks = document.createElement('span');
