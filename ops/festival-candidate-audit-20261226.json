@@ -1,13 +1,13 @@
 {
   "checkedAt": "2026-12-26",
-  "baseCommit": "304fa6599db006346a56d85b94e409ad7fd28a85",
-  "scope": "12/24 미전송 커밋 82e410d6과 병합 PR #2256 대조 후 미반영 9건 복구 및 신규 공식 일정 6건, 일정 2건·위치 1건 보정. 전국 전수 조사 및 사진 권리 확인 미완료. 진해루·명량·보령 해넘이 공식 2027 자료 미확인.",
+  "baseCommit": "3f27235d6e7e24157a51f768cd18e139967bd3d5",
+  "scope": "12/24 미전송 커밋 82e410d6과 병합 PR #2256 대조 후 미반영 9건 복구 및 신규 공식 일정 6건, 일정 2건·위치 1건 보정. 전국 전수 조사 및 사진 권리 확인 미완료. 진해루·명량·보령 해넘이 공식 2027 자료 미확인. Concurrent #2263: distinct 11 records retained; first-registration metadata backfilled from verified main merge timestamp. No change to older registrations.",
   "counts": {
     "new": 15,
     "updated": 3,
     "locationUpdated": 1,
-    "baseline": 1151,
-    "total": 1166,
+    "baseline": 1162,
+    "total": 1177,
     "remainingUnmapped": 129,
     "photoCount": 0
   },
@@ -138,5 +138,23 @@
       "sourceUrl": "https://yanggu.go.kr/user_sub?bcd=yanggu_news&bk=YVKKH261218174504973&bt=rd&gfnc=www&mu_idx=225",
       "verificationSources": []
     }
-  ]
+  ],
+  "concurrent": {
+    "pullRequest": 2263,
+    "mergeCommit": "3f27235d6e7e24157a51f768cd18e139967bd3d5",
+    "mergedAt": "2026-12-26T00:07:07Z",
+    "preservedIds": [
+      "busan-blueline-sunrise-2027",
+      "busan-songdo-cablecar-sunrise-2027",
+      "gimcheon-citizen-bell-2027",
+      "gyeongju-silla-bell-countdown-202627",
+      "icheon-seolbong-sunrise-2027",
+      "jeju-hallasan-sunrise-night-hike-2027",
+      "sejong-arboretum-winter-heart-202627",
+      "seogwipo-penguin-swim-2027",
+      "seoul-lotte-adventure-countdown-202627",
+      "uiwang-wangsong-sunrise-2027",
+      "ulsan-bell-countdown-202627"
+    ]
+  }
 }
