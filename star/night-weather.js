@@ -93,7 +93,8 @@ function draw(root,city,{issued,hours},liveWeather){
  top.append(weatherArt(current.sky),el('small',city[1]+' · 현재 날씨'),
    el('strong',liveWeather?liveWeather.temp+'°C':'—'),
    el('b',liveWeather?.label||'확인 불가'),
-   el('span','구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%'),
+   el('span','시간대 예보 · 구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%'),
+   el('span',current.cloud<=30?'구름이 적어 별 보기 좋은 편이에요. (밤 기준)':'구름이 있어 별 관측이 제한될 수 있어요.'),
    el('span','바람 '+current.wind+' m/s · 강수량 '+current.rain+' mm'));
  const summary=el('p',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start)
    +' 무렵, 구름 '+Math.round(best.cloud)+'%':'앞으로 하루 동안 맑은 밤 예보가 없어요.','night-hint');

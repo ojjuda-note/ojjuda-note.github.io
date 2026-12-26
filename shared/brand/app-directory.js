@@ -1,4 +1,4 @@
-// Settings only. Keep ordinary links so native Back and iframe navigation still work.
+// Settings and first-screen app switcher use the same actual destination links.
 (() => {
   'use strict';
   if (customElements.get('ojjuda-directory')) return;
@@ -63,6 +63,32 @@
     disconnectedCallback() { this.stop?.(); this.stop = null; }
   }
   customElements.define('ojjuda-directory',Directory);
+  // Lazy mount keeps the same destinations in one open menu, with no extra
+  // visible Play installation link or tester flow on the home screen.
+  class AppSwitcher extends HTMLElement {
+    connectedCallback(){
+      if(this.firstElementChild)return;
+      const button=document.createElement('button');
+      button.type='button';button.className='od-launch-button';
+      button.textContent='다른 앱';button.setAttribute('aria-haspopup','dialog');
+      button.addEventListener('click',()=>{
+        if(document.querySelector('dialog.od-quick-menu[open]'))return;
+        const dialog=document.createElement('dialog');
+        dialog.className='od-quick-menu';dialog.setAttribute('aria-label','오쭈다 앱 바로가기');
+        const close=document.createElement('button');
+        close.type='button';close.className='od-close';close.textContent='닫기';
+        const grid=document.createElement('ojjuda-directory');
+        grid.setAttribute('current',this.getAttribute('current'));
+        dialog.append(close,grid);document.body.append(dialog);
+        close.onclick=()=>dialog.close();
+        dialog.addEventListener('close',()=>{dialog.remove();button.focus({preventScroll:true});},{once:true});
+        dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+        dialog.showModal();
+      });
+      this.append(button);
+    }
+  }
+  customElements.define('ojjuda-app-switcher',AppSwitcher);
 
   // Lifetime replaces the contents of this one sheet whenever its view changes.
   const sheet = document.querySelector('#healthDashboard #sheet');

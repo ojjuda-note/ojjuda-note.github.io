@@ -197,7 +197,7 @@ export function CharacterPortrait({id,gender,large=false,fullBodyPreview=false}:
     aria-label={label} data-atlas-ready={readyAtlas===atlas} style={{
       backgroundImage:readyAtlas===atlas?atlasImage(sprite.file,high):"none",backgroundSize:(width/size*100)+"% "+(height/size*100)+"%",
       backgroundPosition:(x/(width-size)*100)+"% "+(y/(height-size)*100)+"%"
-    }}/>;
+    }}>{readyAtlas!==atlas?<span className="pj-portrait-loading" aria-hidden="true">👤</span>:null}</span>;
 }
 
 export function ChatScenery({self,peer}:{self?:number;peer?:number}){

@@ -388,3 +388,19 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   outline-offset: -2px;
   opacity: 1;
 }
+
+/* Keep writing out of the cards' action hit areas. */
+.park-compose-entry{display:flex;justify-content:flex-end;margin:0 auto 10px;max-width:920px}
+.shell .park-compose-entry .write-fab{position:static;display:inline-flex;min-height:44px;box-shadow:none;padding:8px 14px;border-radius:14px}
+.shell .park-compose-entry .write-fab span{display:inline}
+body.park-entry-in-view .park-compose-entry{display:none}
+#card-location-retry:not([hidden]){min-height:36px;padding:4px 8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--accent-ink)}
+#composer-backdrop .compose-selection-summary{flex:none;margin:0;padding:0 12px;border-bottom:1px solid var(--line)}
+
+
+body.park-entry-in-view .park-compose-entry{display:flex}
+body.park-entry-in-view .park-compose-entry .write-fab{display:none}
+#main .park-photo-cards .photo-open:not(:focus-visible){outline:none;border-color:transparent;box-shadow:none}
+#main .park-photo-cards .photo-open:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+
+#main .park-photo-cards .photo-card:focus-visible{outline:2px solid #755c41;outline-offset:2px}

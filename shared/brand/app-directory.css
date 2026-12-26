@@ -68,3 +68,27 @@ ojjuda-directory[data-ready] + .od-agit-fallback{display:none!important}
 .party-home .party-links ojjuda-directory small{margin-left:0;color:inherit}
 
 ojjuda-directory[data-ready] + .od-pajang-fallback{display:none!important}
+
+ojjuda-app-switcher{display:inline-flex;flex:none;align-items:center;min-width:0}
+ojjuda-app-switcher .od-launch-button{
+ display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:62px;
+ padding:5px 10px;border:1px solid #cbb69b;border-radius:12px;
+ background:#fffaf2;color:#513b2a;font:600 13px/1.4 system-ui,sans-serif;white-space:nowrap;cursor:pointer
+}
+dialog.od-quick-menu{
+ box-sizing:border-box;width:min(92vw,440px);max-height:86dvh;overflow:auto;padding:16px;
+ background:#fffaf2;color:#352a22;border:1px solid #cbb69b;border-radius:20px;margin:auto;
+ --ink:#352a22;--line:#d9c7b1;--paper:#fffaf2;--settings-ink:#352a22;--settings-surface:#fffaf2
+}
+dialog.od-quick-menu::backdrop{background:#30271d88}
+dialog.od-quick-menu .od-close{display:block;margin:0 0 8px auto;min-height:44px;padding:6px 16px;border:1px solid #d9c7b1;border-radius:10px;background:#eee1d0;color:#513b2a}
+.party-home .party-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.party-home .party-footer ojjuda-app-switcher{margin-right:auto}
+.park-compose-entry{gap:8px;justify-content:space-between}
+.pajang-mast>.od-pajang-quick{display:flex;justify-content:flex-end;padding:2px 12px}
+#healthDashboard .od-health-quick{display:flex;justify-content:flex-end;margin:0 0 8px}
+.sky-app .mode-switch ojjuda-app-switcher{justify-content:center}
+.sky-app .mode-switch .od-launch-button{min-height:36px}
+
+
+#map-screen .mode-switch:has(ojjuda-app-switcher){grid-template-columns:repeat(2,86px) auto;gap:3px;align-items:center}

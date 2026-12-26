@@ -2173,3 +2173,11 @@
 
 .pj3 .balance-small-sample{font-size:13px;color:var(--pj-ink);line-height:1.45;margin:8px 0}
 .pj3 #station .station-layout > .station-content.wrap{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
+
+/* Keep each gender label and its radio within an independent target. */
+.pj3 :is(#intros,#matches,.pick-day) .answer-genders{display:inline-flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.pj3 :is(#intros,#matches,.pick-day) .answer-gender{display:flex;flex-direction:column;justify-content:center;align-items:center;width:48px;min-width:48px;height:auto;min-height:52px;gap:6px;padding:6px 2px;box-sizing:border-box}
+.pj3 :is(#intros,#matches,.pick-day) .answer-gender span{transform:none;flex:none}
+.pj3 :is(#intros,#matches,.pick-day) .answer-gender-label{display:block;font-size:11px;line-height:1.4;white-space:nowrap;color:var(--pj-ink)}
+.pj3 .pj-character-portrait[data-atlas-ready="false"]::before{content:none}
+.pj3 .pj-character-portrait .pj-portrait-loading{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(18px,4vw,40px);color:#765e4d}

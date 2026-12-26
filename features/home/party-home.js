@@ -63,8 +63,8 @@
     return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home data-home-layout="community"${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
       ${guest?'<agit-sky></agit-sky>':''}
       <section class="party-group-section" aria-labelledby="party-meetings-heading">
-        <div class="party-bar"><h1 id="party-meetings-heading">모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
-        <div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
+        <div class="party-bar"><h1 id="party-meetings-heading">라운지 · 모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
+        <div class="party-app-switch"><ojjuda-app-switcher current="agit"></ojjuda-app-switcher></div><div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
       </section>
       ${guest?'<a class="party-activity" href="'+login+'">미션·도장 <small>로그인 후 이용</small></a>':button('class="party-activity" '+panel('party-today'),'<strong>미션·도장</strong><small>미션 '+done+'/'+total+' · 도장 '+(stamped?'완료':'미완료')+'</small>'+icon('next'))}
       <section class="party-hero" aria-labelledby="party-room-heading">
@@ -76,7 +76,7 @@
       ${button('class="party-outing" data-act="tab" data-tab="together" aria-label="나들이: 맛집, 축제, 데이트"',`<span class="party-outing-copy"><strong>나들이</strong><small>맛집 · 축제 · 데이트</small></span><img src="/assets/cozy-scenes/063-coastal-railway-v1.webp" width="640" height="640" decoding="async" loading="lazy" alt="">${icon('next')}`)}
       <div class="party-footer">${button(panel('party-more'),icon('more')+'더보기'+icon('next'))}</div>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
-      ${guest?'':dialog('party-today','오늘의 활동',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
+      ${guest?'':dialog('party-today','미션·도장',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
       ${dialog('party-more','더보기',`<div class="party-links">
         ${guest?`<a id="agit-entry-signup" href="/?auth=signup&amp;next=world&amp;from=agit">${icon('users')}회원가입${icon('next')}</a>`:
         button(panel('party-today'),`${icon('tasks')}오늘의 미션 <small>${done}/${total}</small>${icon('next')}`)}

@@ -263,7 +263,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               </button>
               <span className="balance-total" role="status">{total}명 참여</span>
             </div>
-            {voted&&total<5?<p className="balance-small-sample" role="status">아직 {total}명 참여했어요. 인원수가 늘면 비율도 보여 드려요.</p>:null}
+            {voted&&total<5?<p className="balance-small-sample" role="status">{`아직 ${total}명만 참여했어요. 인원수가 늘면 비율도 보여 드려요.`}</p>:null}
             {voted&&/별\s*(?:보기|보러|을\s*보)|밤하늘|별자리/.test(choices[mine]??"")?<a className="secondary wide" href="/star/" target="_top">오쭈다 별밤에서 오늘 하늘 보기 <I n="right" s={16}/></a>:null}
             {voted?<div className="balance-sides">
               <button type="button" onClick={()=>onShowSide("same")}>같은 선택 <b>{data?.same.count??0}</b>명<I n="right" s={13}/></button>

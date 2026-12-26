@@ -1,5 +1,5 @@
 import {locationLabel} from "../shared/location/regional-weather.mjs?v=20261224-evening1";
-import {bindLocationSwitch} from './location-access.js?v=20261226-ux1';
+import {bindLocationSwitch} from './location-access.js?v=20261226-evening2';
 import {rad,clamp,wrap,bearing,eq,altaz,angles,observer,transform,camera,project,devicePose} from './astro.js';
 import {MAX_ZOOM,faintLimit,starId,deepSky,transposeVector,unproject,constellationOf} from './deep-sky.js';
 import {satelliteLayer} from './satellites.js?v=20261214-switch1';
@@ -769,7 +769,7 @@ export async function showMap(params,signal){
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261226-ux1');
+ const weatherModule=()=>import('./night-weather.js?v=20261226-evening2');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});

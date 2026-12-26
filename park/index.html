@@ -65,7 +65,7 @@
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/features/wallet/paid-ui.css?v=20261106-source-folders1">
 <link rel="stylesheet" href="/app/world/world-design.css?v=20261204-header-access">
-<link rel="stylesheet" href="/park/design.css?v=20261224-reaction1">
+<link rel="stylesheet" href="/park/design.css?v=20261226-evening2">
 <meta id="park-composer-tools-style" data-stylesheet="/note/composer-tools.css?v=20261120-video1">
 <link rel="stylesheet" href="/park/card-grid.css?v=20261124-park-450">
 <link rel="stylesheet" href="/app/world/world-themes.css?v=20261119-auto-theme1">
@@ -92,7 +92,7 @@
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261123-park-share1" media="print" onload="this.media='all'">
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script src="/features/home/app-visit.js?v=20261204-app-visits1" defer></script>
-  <meta name="ojjuda-app-version" content="1.21.22">
+  <meta name="ojjuda-app-version" content="1.21.23">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
 <style>
@@ -101,8 +101,8 @@
 /* Match the existing deferred background loader. Restore the selected face as the card approaches. */
 #feed-list .photo[data-pending-background] .card-quote { font-family:system-ui,sans-serif !important; }
 </style>
-<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261226-ux1">
-<script defer src="/shared/brand/app-directory.js?v=20261226-ux1"></script>
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261226-evening2">
+<script defer src="/shared/brand/app-directory.js?v=20261226-evening2"></script>
 <link rel="stylesheet" href="/shared/brand/mobile.css?v=20261223-warm2">
 <link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
 </head>
@@ -148,7 +148,7 @@
         <div class="preview-banner" id="connection-status" role="status" aria-live="polite"><span class="preview-dot"></span><span id="connection-message">카드를 불러오는 중</span></div>
 
         <section id="feed" class="screen park-feed" aria-labelledby="feed-title">
-          <h1 id="feed-title" class="park-feed-title">오쭈다 마음 카드</h1>
+          <h1 id="feed-title" class="park-feed-title">오쭈다 마음 카드</h1><div class="park-compose-entry"><ojjuda-app-switcher current="park"></ojjuda-app-switcher><button class="write-fab" type="button" data-compose="new" aria-label="새 카드 쓰기"><svg><use href="#plus"/></svg><span>카드 쓰기</span></button></div>
           <section id="park-topic" aria-label="오늘의 주제" hidden>
             <div class="topic-head">
               <span>오늘의 주제</span>
@@ -207,7 +207,7 @@
         </section>
       </main>
 
-      <button class="write-fab" type="button" data-compose="new" aria-label="새 카드 쓰기"><svg><use href="#plus"/></svg><span>카드 쓰기</span></button>
+
       <nav class="bottomnav" aria-label="모바일 메뉴"><button type="button" class="on" data-show="feed"><svg><use href="#cards"/></svg>카드</button><button type="button" disabled><svg><use href="#bookmark"/></svg>메모함</button><button type="button" id="note-my-toggle" data-note-my data-settings-label="설정" aria-controls="management-backdrop"><svg><use href="#user"/></svg>설정<span class="note-my-badge" data-note-my-badge data-notification-badge hidden aria-hidden="true"></span></button></nav>
     </div>
   </div>
@@ -220,7 +220,7 @@
           <p id="park-topic-prompt" hidden></p>
           <button type="button" id="park-topic-pause" hidden>본문만 접기</button>
         </div>
-        <div class="compose-publish-settings" aria-label="공개 및 표시 설정"><span class="compose-public-scope">전체 공개</span><section class="note-location-consent" id="card-location-consent"><span class="note-location-name" id="card-location-label">위치</span><button class="note-location-switch" id="card-location-button" type="button" role="switch" aria-labelledby="card-location-label" aria-describedby="card-location-status" aria-checked="false"><span class="note-switch-track" aria-hidden="true"></span><span class="note-switch-state">꺼짐</span></button><span id="card-location-status" role="status" aria-live="polite" hidden>위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.</span></section><div class="compose-quick"><label class="quick-choice"><span class="quick-label">성별</span><select id="quick-gender" aria-label="성별 표시"><option value="private">비공개</option></select></label></div></div>
+        <div class="compose-publish-settings" aria-label="공개 및 표시 설정"><span class="compose-public-scope">전체 공개</span><section class="note-location-consent" id="card-location-consent"><span class="note-location-name" id="card-location-label">위치</span><button class="note-location-switch" id="card-location-button" type="button" role="switch" aria-labelledby="card-location-label" aria-describedby="card-location-status" aria-checked="false"><span class="note-switch-track" aria-hidden="true"></span><span class="note-switch-state">꺼짐</span></button><button type="button" id="card-location-retry" hidden>위치 다시 확인</button><span id="card-location-status" role="status" aria-live="polite" hidden>위치를 켜면 주변 거리가 표시돼요. 정확한 좌표는 비공개로 저장돼요.</span></section><div class="compose-quick"><label class="quick-choice"><span class="quick-label">성별</span><select id="quick-gender" aria-label="성별 표시"><option value="private">비공개</option></select></label></div></div>
         <p class="compose-context" id="park-junior-writing-help" hidden>공개 카드에는 학교·주소·전화번호를 쓰지 마세요. <a href="/park/guardian/" target="_blank" rel="noopener">보호자 위치 동의 안내</a></p>
         <blockquote id="compose-reply-quote" hidden style="margin:0 0 8px;padding:10px 12px;border-inline-start:3px solid currentColor;background:var(--surface-2,#f5efe7);white-space:pre-wrap;overflow-wrap:anywhere"></blockquote>
         <p class="compose-context" id="compose-context" hidden>마음을 카드에 적어 주세요. 태그는 글에서 자동으로 골라 드려요.</p>
@@ -289,7 +289,7 @@
   <script src="/note/feed-swipe.js?v=20261201-park-cleanup1" defer></script>
   <script src="/features/account/account-deletion.js?v=7e6e765d7d77" defer></script>
   <script src="/note/share-kakao.js?v=20261031-kakao-card-share1" defer></script>
-  <script src="/note/preview.js?v=20261226-ux1" defer></script>
+  <script src="/note/preview.js?v=20261226-evening2" defer></script>
   <script src="/note/pull-refresh.js?v=20261004-refresh1" defer></script>
   <script src="/note/navigation.js?v=20261226-ux1" defer></script>
   <script src="/features/profile/world-profile-photo.js?v=20261125-local-settings1" defer></script>

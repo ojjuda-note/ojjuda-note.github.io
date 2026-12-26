@@ -355,11 +355,11 @@ function withAccountBirth(settings){
   savedLocalBirth=birthFields(settings);
   return {...settings,birth:accountBirth.date,birthTime:accountBirth.time,referenceDay:accountBirth.referenceDay};
 }
-function setMemberContext(owner){
+function setMemberContext(owner,pending=false){
   if(memberClockOwner===owner && !accountCheckPending)return;
   memberClockOwner=owner||null;
   storageKey=memberClockOwner?deviceStorageKey+":member:"+memberClockOwner:deviceStorageKey;
-  accountCheckPending=false;accountBirth=null;savedLocalBirth=null;localChanges=false;
+  accountCheckPending=pending;accountBirth=null;savedLocalBirth=null;localChanges=false;
   if(dialog.open)dialog.close();
   applied=startup();showBirthSettings();calculate();
 }
@@ -367,6 +367,7 @@ function beginAccountCheck(){
   accountCheckPending=true;clock=null;clearClockDisplay();lastCardKey="";publishCard(cardInfo());
 }
 function setAccountBirth(date,owner){
+  accountCheckPending=false;
   if(accountBirth){
     applied={...applied,...savedLocalBirth};
     accountBirth=null;savedLocalBirth=null;
@@ -509,7 +510,7 @@ function calculate() {
   if(accountCheckPending||!birth){
     clock=null;
     clearClockDisplay();
-    put("encouragement","생일을 입력하면 시계가 시작돼요.");
+    put("encouragement",accountCheckPending?"계정 생일을 확인하고 있어요.":"생일을 입력하면 시계가 시작돼요.");
     lastCardKey="";publishCard(cardInfo(now));
     return;
   }
