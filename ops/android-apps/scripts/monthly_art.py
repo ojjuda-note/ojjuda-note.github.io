@@ -6,12 +6,12 @@ from xml.sax.saxutils import quoteattr
 
 # Stable app identity. Light source, lower edge, and shadow.
 BRANDS = {
-    'agit': ('아지트', '#FF4655', '#D20A30', '#790321'),
-    'pajang': ('파장', '#329FFF', '#1261E6', '#0A338C'),
-    'park': ('공원', '#20C985', '#008257', '#024833'),
-    'focus': ('포커스', '#A25BFF', '#6B2CCB', '#3B146D'),
-    'star': ('별보기', '#4158A8', '#1D2C70', '#101737'),
-    'lifetime': ('수명시계', '#FFDD50', '#F0B817', '#8C5915'),
+    'agit': ('라운지', '#FF4655', '#D20A30', '#790321'),
+    'pajang': ('소개팅', '#329FFF', '#1261E6', '#0A338C'),
+    'park': ('마음', '#20C985', '#008257', '#024833'),
+    'focus': ('카메라', '#A25BFF', '#6B2CCB', '#3B146D'),
+    'star': ('별밤', '#4158A8', '#1D2C70', '#101737'),
+    'lifetime': ('건강노트', '#FFDD50', '#F0B817', '#8C5915'),
     'admin': ('관리자', '#FFAE52', '#EF751F', '#8F390F'),
 }
 PASTELS = {
@@ -40,9 +40,22 @@ HIGHLIGHTS = {
     'newyear': ('pajang', 'star'),
     'seollal': ('agit', 'focus'),
     'chuseok': ('lifetime', 'admin'),
+    'm12': ('pajang', 'star'),
+    'samil': ('agit', 'pajang'), 'children': ('park', 'lifetime'),
+    'buddha': ('focus', 'agit'), 'memorial': ('star',),
+    'liberation': ('agit', 'pajang'), 'foundation': ('pajang',),
+    'hangeul': ('park',), 'dongji': ('agit', 'star'),
 }
-MONTHS = tuple('m%02d' % i for i in range(1, 12)) + ('christmas',)
-THEMES = MONTHS + ('newyear', 'seollal', 'chuseok')
+MONTHS = tuple('m%02d' % i for i in range(1, 13))
+EVENTS = ('newyear', 'seollal', 'samil', 'children', 'buddha', 'memorial',
+          'liberation', 'chuseok', 'foundation', 'hangeul', 'dongji', 'christmas')
+THEMES = MONTHS + EVENTS
+ACCENTS = dict(zip(THEMES, (
+    '#FF6300', '#F00060', '#00AB42', '#F52387', '#ED203F', '#FF9200',
+    '#0081FF', '#FF4200', '#F29500', '#EA2E00', '#FFAE00', '#007AFF',
+    '#006BFF', '#F21850', '#E60029', '#009B38', '#E00091', '#203EBA',
+    '#0058DE', '#FF9600', '#0079E9', '#007F5C', '#C30035', '#EB002A',
+)))
 WHITE, GOLD = '#FFF9E9', '#FFD768'
 
 
@@ -52,23 +65,22 @@ def oval(x, y, a, b):
 
 # Original round-ended Hangul strokes, optically spaced on one baseline.
 LETTERS = {
-    '아': (19, oval(30,58,20,38)+'M78 12V106M79 55H94'),
+    '라': (16, 'M9 19H51V51H10V91H53M76 11V105M77 55H95'),
+    '운': (14, oval(50,24,29,16)+'M8 56H92M51 56V76M20 75V105H85'),
+    '마': (17, 'M9 21H49V91H9ZM76 11V105M77 54H95'),
+    '음': (14, oval(50,23,29,15)+'M8 54H92M20 72H80V105H20Z'),
+    '소': (17, 'M50 14Q45 46 13 60M50 14Q55 46 87 60M50 65V100M9 101H91'),
+    '개': (14, 'M6 20H33Q33 68 7 93M57 15V101M58 54H85M88 10V105'),
+    '팅': (14, 'M54 10H10V54H56M11 32H50M84 8V57'+oval(51,88,31,17)),
+    '건': (15, 'M8 17H44Q44 53 10 66M59 39H83M84 9V76M21 78V105H87'),
+    '강': (15, 'M8 14H48Q48 46 11 58M76 8V57M77 31H95'+oval(50,88,31,17)),
+    '노': (18, 'M19 13V60H83M50 61V99M9 101H91'),
+    '밤': (14, 'M8 9V53H45V9M9 31H44M75 8V56M76 31H94M20 72H80V105H20Z'),
+    '카': (16, 'M9 20H46Q46 70 11 95M10 53H41M76 11V105M77 53H95'),
+    '메': (14, 'M6 22H36V89H6ZM53 55H65M66 14V101M91 9V106'),
     '지': (19, 'M11 23H55M33 25C33 63 25 78 9 92M33 58Q39 79 57 91M86 12V106'),
     '트': (19, 'M84 18H17V72H86M18 45H80M10 101H92'),
-    '파': (18, 'M8 24H54M8 91H54M19 27V89M43 27V89M77 12V106M78 53H94'),
-    '장': (16, 'M9 15H53M31 17Q31 45 8 55M31 34Q38 48 55 53M77 10V57M78 32H94'+oval(48,88,31,17)),
-    '공': (16, 'M15 14H82V39M45 37V55M8 56H92'+oval(50,89,33,16)),
-    '원': (15, oval(32,26,20,15)+'M8 57H57M34 58V75M64 73H82M84 10V83M19 83V105H87'),
-    '포': (18, 'M15 18H85M28 21V63M72 21V63M15 65H85M50 67V98M9 101H91'),
-    '커': (19, 'M10 20H44Q45 68 12 95M10 54H39M65 53H87M87 12V106'),
-    '스': (20, 'M50 20Q45 54 14 69M50 20Q56 54 86 69M9 101H91'),
     '별': (14, 'M8 9V51H43V9M9 30H42M64 17H86M64 43H86M88 9V53M19 69H83V87H20V105H88'),
-    '보': (18, 'M18 15V65H82V15M21 40H79M50 67V97M9 101H91'),
-    '기': (20, 'M11 23H53C53 57 46 77 13 94M86 12V106'),
-    '수': (18, 'M50 13Q45 37 14 49M50 13Q55 37 86 49M9 75H91M50 76V105'),
-    '명': (15, 'M8 14H42V55H8ZM64 20H86M64 46H86M88 9V57'+oval(51,89,31,16)),
-    '시': (19, 'M34 23Q34 67 10 92M34 32Q35 68 58 91M87 12V106'),
-    '계': (15, 'M6 22H29Q30 69 6 94M49 41H63M47 72H63M64 13V102M91 10V106'),
     '관': (15, 'M10 15H54V41M26 33V54M5 55H59M77 10V75M79 37H94M19 78V105H88'),
     '리': (17, 'M9 20H56V50H11V89H61M86 12V106'),
     '자': (17, 'M8 23H57M33 27Q32 67 9 91M33 53Q40 78 58 91M77 12V106M79 54H94'),
@@ -145,7 +157,7 @@ def lettering(p, title, shade, ink=None):
     top = int(y-height/2)
     layers = [(15,3,shade,.22),(10,1,shade,.38),(6,0,'#F2CAA4',1),
               (0,0,'#FFF0D1',1),(-2,-1,'#FFF9EB',1),(-4,-4,'#FFFEF7',1)]
-    if title == '수명시계':
+    if title == '건강노트':
         layers = [(12,3,shade,.15),(8,1,'#BC851B',.3),(5,0,'#AA7828',1),
                   (0,0,'#68441C',1),(-2,-1,'#4A3118',1),(-4,-4,'#594025',1)]
     if ink:
@@ -163,9 +175,9 @@ def lettering(p, title, shade, ink=None):
 
 def snow(p, title, top, bottom, pitch):
     # Small drifts rest directly on the upper bars of the wordmark.
-    caps = {'아':(30,18,46), '지':(33,14,53), '공':(44,6,65), '파':(32,15,55),
-            '포':(47,10,68), '커':(32,10,51), '별':(25,6,41), '보':(18,10,30),
-            '수':(50,6,36), '명':(30,6,45), '시':(34,16,28), '관':(32,8,46), '리':(33,13,48)}
+    caps = {'라':(30,10,44), '운':(50,3,42), '마':(29,12,43), '소':(50,7,35),
+            '개':(19,13,33), '건':(27,10,38), '강':(30,8,40), '노':(20,8,27),
+            '카':(28,12,40), '메':(20,14,33), '별':(25,6,41), '관':(32,8,46), '리':(33,13,48)}
     for i,c in enumerate(title[:-1]):
         x,y,w = caps[c]
         p.group(round(400-pitch*len(title)/2+pitch*i+(x+4.5)*pitch/109,1),
@@ -189,9 +201,53 @@ def snow(p, title, top, bottom, pitch):
     p.end()
 
 
-def event(p, theme, top, bottom):
-    accent = GOLD
-    p.group(553,top-64,.94)
+def badge(p, theme, accent):
+    if theme == 'm12':
+        for a in range(0, 360, 60):
+            p.group(0, 0, 1, angle=a)
+            p.path('M0 0V-76M-20 -57L0 -39L20 -57', accent, 10)
+            p.end()
+    elif theme in ('samil', 'liberation'):
+        p.circle(0, 0, 60, '#0052C9')
+        p.path('M-60 0A60 60 0 0 1 60 0A30 30 0 0 0 0 0A30 30 0 0 1 -60 0Z', '#EF003A')
+        if theme == 'liberation':
+            for a in range(0, 360, 45):
+                p.group(0, 0, 1, angle=a)
+                p.path('M0 -74V-86', accent, 8)
+                p.end()
+    elif theme == 'children':
+        p.path('M-22 10Q-32 40 0 70L28 7', '#307563', 7)
+        p.path(oval(-29, -20, 36, 48), '#FF4C33')
+        p.path(oval(29, -28, 38, 51), accent)
+        p.path('M13 -40Q15 -54 27 -56', WHITE, 9)
+    elif theme == 'buddha':
+        for a in (-65, 65, -35, 35, 0):
+            p.group(0, 36, 1, angle=a)
+            p.path('M0 0Q-54 -55 0 -113Q54 -55 0 0Z', accent if a % 65 == 0 else '#FF99D3')
+            p.end()
+        p.path('M-59 47H59', '#008443', 12)
+    elif theme == 'memorial':
+        p.path('M-50 63L21 -39Q35 -70 0 -70Q-35 -70 -21 -39L50 63', accent, 23)
+    elif theme == 'foundation':
+        p.circle(0, -12, 52, '#FF7724')
+        p.path('M-99 48L-38 -18L-7 18L29 -34L97 48Z', accent)
+        p.path('M-79 63H78', '#85CBFC', 8)
+    elif theme == 'hangeul':
+        p.path('M-68 -48H5V30M45 -60V61M45 -4H77', accent, 21)
+    elif theme == 'dongji':
+        p.path('M-78 -9Q-66 70 0 70Q66 70 78 -9Z', '#95C3EC')
+        p.path(oval(0, -9, 78, 29), accent)
+        for x, y in ((-33, -9), (0, -24), (32, -5)):
+            p.circle(x, y, 14)
+    elif theme == 'christmas':
+        p.path('M-72 23Q-48 -83 34 -66L77 -24Q37 -41 56 23Z', accent)
+        p.path('M-76 29H59', WHITE, 24)
+        p.circle(78, -23, 19)
+    else:
+        classic_badge(p, theme)
+
+
+def classic_badge(p, theme):
     if theme in ('newyear','m01'):
         if theme == 'newyear':
             for a in range(0,360,30):
@@ -268,6 +324,11 @@ def event(p, theme, top, bottom):
         p.path('M0 -22Q-58 -21 -31 5Q-12 10 0 -22Q56 -21 31 5Q9 10 0 -22ZM0 -15V28',WHITE,8)
     else:
         raise ValueError(theme)
+
+def event(p, theme, top, bottom):
+    accent = ACCENTS[theme]
+    p.group(553, top-79, .86)
+    badge(p, theme, accent)
     p.end()
     p.group(400,bottom+43)
     if theme in ('m06','m07','m08'):
@@ -285,11 +346,22 @@ def artwork(app, theme):
         p.circle(387,422,236,'#DC863E')
         p.circle(476,334,206,'#000000')
         p.path('M515 225L527 269L566 282L527 294L515 338L502 294L462 282L502 269Z','#DC863E')
+        if theme in ACCENTS:
+            p.group(515, 282, .58)
+            p.circle(0, 0, 100, '#FFE7CC')
+            badge(p, theme, ACCENTS[theme])
+            p.end()
         return p
     name,light,base,shade = BRANDS[app]
     vivid = app in HIGHLIGHTS.get(theme, BRANDS)
     ink = None
-    if not vivid:
+    if app != 'admin' and theme in ACCENTS:
+        # Highlight the event and underline. Keep the name dark even on a vivid month.
+        light,base,ink = PASTELS[app]
+        if vivid:
+            base = mix(base, ACCENTS[theme], .12)
+        shade = ink
+    elif not vivid:
         light,base,ink = PASTELS[app]
         shade = ink
     p = Painting()
@@ -305,6 +377,12 @@ def artwork(app, theme):
                            '#E3FFAE':'#6FAD4B', '#BFF579':'#8BCB62', '#81E46D':'#61AF4D',
                            '#FFCEE0':'#F29BC0', '#FFF2A7':'#FFF2C5'})
         p.edges.update({GOLD:('#BA862B',4), '#FFE59A':('#BA862B',4)})
+    if app != 'admin':
+        p.wave_ink = p.accent_ink = ACCENTS[theme]
+        p.swatches.update({GOLD: ACCENTS[theme], '#FFCEE0': ACCENTS[theme],
+                           '#FFE59A': ACCENTS[theme], '#BFF579': ACCENTS[theme],
+                           '#FF7688': ACCENTS[theme], '#FFE285': ACCENTS[theme]})
+        p.edges.clear()
     x = 233 if len(name)==2 else 210
     sparkle(p,x,top-54,.86)
     p.circle(x+65,top-45,10)
@@ -315,10 +393,7 @@ def artwork(app, theme):
             p.edges['#FFFFFF'] = ('#AAC0D0',2.5)
         snow(p,name,top,bottom,pitch)
     else:
-        if app == 'lifetime':
-            p.swatches.update({GOLD:'#E8A324', '#FFE59A':'#F5C250', '#FFD36E':'#BA7B1B'})
-            p.edges.update({GOLD:('#AA6B18',5), '#FFE59A':('#AA6B18',5)})
-        elif app == 'agit' and vivid:
+        if app == 'agit' and vivid:
             p.edges.update({'#FF4755':('#FFDABF',6), '#E33732':('#FFDA83',7), '#FF6245':('#FFE8D0',5)})
         event(p,theme,top,bottom)
     return p

@@ -10,7 +10,7 @@
     ['lifetime','오쭈다 건강노트','/lifetime/','lifetime'],
     ['focus','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
   ];
-  const icons = () => import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
+  const icons = () => import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
   class Directory extends HTMLElement {
     connectedCallback() {
       if (this.dataset.ready !== undefined && this.firstElementChild) return;
@@ -86,7 +86,7 @@
   const id = path.includes('/pajang/') ? 'pajang' : path.startsWith('/park/') ? 'park' :
     path.startsWith('/star/') ? 'star' : (path.startsWith('/lifetime/')||path.startsWith('/lifetime-journal/')) ? 'lifetime' : 'agit';
   const start = async () => {
-    const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
+    const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
     const marks = document.createElement('span');
     marks.hidden = true;
     for (const key of id === 'agit' ? ['agit','park'] : [id]) {

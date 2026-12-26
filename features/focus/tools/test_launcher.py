@@ -15,10 +15,10 @@ A = '{http://schemas.android.com/apk/res/android}'
 
 class TestFocusLauncher(unittest.TestCase):
     def test_every_month_and_holiday_has_one_enabled_launcher(self):
-        dates = [(f'2036-{m:02d}-12', key) for m, key in enumerate(launcher.LAUNCHER_ART, 1) if m <= 11]
-        dates += [('2026-12-01', 'christmas'), ('2026-12-25', 'christmas'),
+        dates = [(f'2036-{m:02d}-17', key) for m, key in enumerate(launcher.LAUNCHER_ART, 1) if m <= 12]
+        dates += [('2026-12-01', 'm12'), ('2026-12-25', 'christmas'),
                   ('2026-12-26', 'newyear'), ('2027-01-01', 'newyear'),
-                  ('2027-01-02', 'winter')]
+                  ('2027-01-02', 'm01')]
         # Select the maintained lunar event dates rather than guessing them.
         import json
         calendar = launcher.ROOT / 'shared/app-icons/calendar.json'
@@ -33,7 +33,7 @@ class TestFocusLauncher(unittest.TestCase):
                     self.assertEqual(enabled, ['launcher_'+expected])
                     self.assertEqual(xml.find('string').text, expected)
                     self.assertEqual(xml.find('item').text, '@mipmap/icon_'+launcher.LAUNCHER_ART[expected])
-            self.assertEqual(len(list((out / 'mipmap-anydpi-v26').glob('*.xml'))), 15)
+            self.assertEqual(len(list((out / 'mipmap-anydpi-v26').glob('*.xml'))), 24)
             self.assertEqual((out / 'raw/seasonal_icon_calendar.json').read_bytes(), calendar.read_bytes())
 
     def test_all_legacy_entrypoints_remain(self):
@@ -44,8 +44,8 @@ class TestFocusLauncher(unittest.TestCase):
         self.assertEqual(main.get(A+'exported'), 'true')
         self.assertIsNotNone(root.find('.//data[@'+A+'scheme="ojjudafocus"]'))
         aliases = [a for a in root.findall('application/activity-alias') if a.get(A+'targetActivity') == '.MainActivity']
-        self.assertEqual(len(aliases), 15)
-        self.assertEqual(len(set(a.get(A+'name') for a in aliases)), 15)
+        self.assertEqual(len(aliases), 28)
+        self.assertEqual(len(set(a.get(A+'name') for a in aliases)), 28)
 
 
 if __name__ == '__main__':

@@ -1,178 +1,1287 @@
 {
-  "revision": "20261120-korean-wordmarks-1",
+  "revision": "20261226-monthly2",
   "names": {
-    "agit": "아지트",
-    "park": "공원",
-    "pajang": "파장"
+    "agit": "라운지",
+    "park": "마음",
+    "pajang": "소개팅",
+    "lifetime": "건강노트",
+    "star": "별밤",
+    "focus": "카메라"
   },
   "masters": [
     {
       "app": "agit",
-      "theme": "spring",
-      "path": "brand/app-icons/seasonal/agit/spring.png",
-      "sha256": "2b238f3fe72a201c707d935059b4ffd73cb9266776fc6d789efc6ec8850cc39c",
-      "bytes": 61989
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/agit/m01.png",
+      "sha256": "d3bec6ebc388b52f78563228b0f459c8445e19f737da6527bc94587eba045064",
+      "bytes": 42600
     },
     {
       "app": "agit",
-      "theme": "summer",
-      "path": "brand/app-icons/seasonal/agit/summer.png",
-      "sha256": "53b5aad71f3dec57f34ef695f1845bed44f6bad61b468d109d0d090bfc39425b",
-      "bytes": 61980
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/agit/m02.png",
+      "sha256": "dc848a9ec9a50123380b237ad77879e44316616506c2c2eeb01cbc92a2cbeb8c",
+      "bytes": 44123
     },
     {
       "app": "agit",
-      "theme": "autumn",
-      "path": "brand/app-icons/seasonal/agit/autumn.png",
-      "sha256": "35f076d8cb9f843fd8a019969960cfb7bb11d7c8b3048b40410e803545bd3e06",
-      "bytes": 61889
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/agit/m03.png",
+      "sha256": "fcaef6be85d5d463b08aa2e0239815ceca6436ac0f5c1241bc0177892fe9d3ab",
+      "bytes": 43489
     },
     {
       "app": "agit",
-      "theme": "winter",
-      "path": "brand/app-icons/seasonal/agit/winter.png",
-      "sha256": "3db34b9793e11ec00003c9f839073324415d1403fbe61d1a44e01359bae09cdd",
-      "bytes": 62919
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/agit/m04.png",
+      "sha256": "788f8a9d4d969150ad0a7dfa19646ce0d8398f61fd1081ba10aa58b118cf62be",
+      "bytes": 41855
+    },
+    {
+      "app": "agit",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/agit/m05.png",
+      "sha256": "4bdbdfb9e3d7ace3b889ba35872631f405f6d644a4f39b837bbd0c281bdda804",
+      "bytes": 44008
+    },
+    {
+      "app": "agit",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/agit/m06.png",
+      "sha256": "1c3085cffd86cc7efc32fbb895faf69340946e18bc568efb0a4af93ddc897507",
+      "bytes": 43420
+    },
+    {
+      "app": "agit",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/agit/m07.png",
+      "sha256": "63bdb153507c0026013402e43060078f89ee9db9e64e3306014be3eb2a4a1075",
+      "bytes": 46249
+    },
+    {
+      "app": "agit",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/agit/m08.png",
+      "sha256": "4a89175d976ade11e8bb6d183bbae513507ba163e0b7408e52bc3957beea8534",
+      "bytes": 43731
+    },
+    {
+      "app": "agit",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/agit/m09.png",
+      "sha256": "633c675aea171879cb033e114f13af136223e14cd38dc218e2d4777c1e84b292",
+      "bytes": 47927
+    },
+    {
+      "app": "agit",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/agit/m10.png",
+      "sha256": "dc8bfa2882b664a438428a6e526e3fcddd4fa33c9d86b4c53d49765daf9d40ab",
+      "bytes": 43731
+    },
+    {
+      "app": "agit",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/agit/m11.png",
+      "sha256": "a743be9d85dcbcb7008b663c059be9a49a55900684480f53d93b99610c56d928",
+      "bytes": 45304
+    },
+    {
+      "app": "agit",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/agit/m12.png",
+      "sha256": "0aea050a2afcfc4fba9c4d21d332335bfd0a55b53ee88ac951871e7aff3fd631",
+      "bytes": 47625
     },
     {
       "app": "agit",
       "theme": "newyear",
       "path": "brand/app-icons/seasonal/agit/newyear.png",
-      "sha256": "329b6f3101bbe201fede208bd76d02af252e3b16cfbc8beea8fc0c610d5b258f",
-      "bytes": 61409
+      "sha256": "39763ab43bcdf72a481eaa55fd6b398689fc7980f62f24c6f6c560533237d4dd",
+      "bytes": 50197
     },
     {
       "app": "agit",
       "theme": "seollal",
       "path": "brand/app-icons/seasonal/agit/seollal.png",
-      "sha256": "a9960361750a6e9895013b626f4ff2a90e10fd8e2f79f10df0e174c60af39808",
-      "bytes": 62777
+      "sha256": "6876aef7e31f77d9cacb4bf6bd4f9808ec98b42fc68ec277c959c306fa086a89",
+      "bytes": 43697
+    },
+    {
+      "app": "agit",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/agit/samil.png",
+      "sha256": "82616e6496f3012a8b79fa52b533162e27c01276d711daabc44f6d7d8914829c",
+      "bytes": 41182
+    },
+    {
+      "app": "agit",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/agit/children.png",
+      "sha256": "33416827c7a3c0605f80fb2920e948369b8a2483f04ba462013aa89b34cc7c10",
+      "bytes": 44864
+    },
+    {
+      "app": "agit",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/agit/buddha.png",
+      "sha256": "0e07ba83d05e47c6a98fe8fa197bc762d9e5d51cda751fed74c6d82d60f07b5c",
+      "bytes": 44317
+    },
+    {
+      "app": "agit",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/agit/memorial.png",
+      "sha256": "305ae04768dc0460c5715ec3a4dd361e4cb18d50c1d175097bc70cb42bd8d554",
+      "bytes": 44296
+    },
+    {
+      "app": "agit",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/agit/liberation.png",
+      "sha256": "f3cc9e697b550f00a163bbd41e6cfd0e764ac0017c4eedd2a29fcc7c58eb6e68",
+      "bytes": 44701
     },
     {
       "app": "agit",
       "theme": "chuseok",
       "path": "brand/app-icons/seasonal/agit/chuseok.png",
-      "sha256": "e251a2ee4e60f329048d161eb8dcfb3845bb60a665a36c589d705999123f907f",
-      "bytes": 59293
+      "sha256": "da2b88e0fa3ce3b97a2d6ab876cbf036dd0042a96e413b506b2c9bc43cb2607f",
+      "bytes": 42267
+    },
+    {
+      "app": "agit",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/agit/foundation.png",
+      "sha256": "2dd514732bdbb8d3d8cb06c0b7deddd35f1dfbc3ee17109fa1b6f5b48f0ee611",
+      "bytes": 42902
+    },
+    {
+      "app": "agit",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/agit/hangeul.png",
+      "sha256": "9004869b3219150d386573a41e03ab1ec7407513aa236a60a1d2cb53308c005c",
+      "bytes": 40837
+    },
+    {
+      "app": "agit",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/agit/dongji.png",
+      "sha256": "e590ba71ad4da6ba12d4e374bcfc0b605a4533fcb9aa16bbd29ba7789afb134c",
+      "bytes": 42378
     },
     {
       "app": "agit",
       "theme": "christmas",
       "path": "brand/app-icons/seasonal/agit/christmas.png",
-      "sha256": "352e0794515c431bc4b3b84d581cafb296effc1625b3f74718baa9fa23123c9c",
-      "bytes": 63774
+      "sha256": "ff771221127b39557bcb4a2968a0dec8937f6bd2943438bea0bbb9ef56bb1ca3",
+      "bytes": 40263
     },
     {
-      "app": "park",
+      "app": "agit",
       "theme": "spring",
-      "path": "brand/app-icons/seasonal/park/spring.png",
-      "sha256": "2f02a1754a43590970feb863d4c0ee2b396b43a086115d785c4b077b14453b81",
-      "bytes": 61347
+      "path": "brand/app-icons/seasonal/agit/spring.png",
+      "sha256": "c922134028c82b27840be6cc8063795ef3cc9b658b2f576dd17374fea1cb139a",
+      "bytes": 81388
     },
     {
-      "app": "park",
+      "app": "agit",
       "theme": "summer",
-      "path": "brand/app-icons/seasonal/park/summer.png",
-      "sha256": "37ac68e896d1e20d4f5d66b49fbe9e2c8e2ba1a341caed355f335427a7a98bc2",
-      "bytes": 62278
+      "path": "brand/app-icons/seasonal/agit/summer.png",
+      "sha256": "06a1e3456dcabc15381ec38dadb75e14d95ea19076de0ea641c0a1f9f9c847d4",
+      "bytes": 81748
     },
     {
-      "app": "park",
+      "app": "agit",
       "theme": "autumn",
-      "path": "brand/app-icons/seasonal/park/autumn.png",
-      "sha256": "b4893dc4edc8a6bad6d7c3bf00728be8f5ed9fecdc274b4d9b6f272af1f383fa",
-      "bytes": 60982
+      "path": "brand/app-icons/seasonal/agit/autumn.png",
+      "sha256": "db8ef497053c76d7f1150bf34e1f04465bd911b7ef3c09e3809f1824fc36de5e",
+      "bytes": 81193
+    },
+    {
+      "app": "agit",
+      "theme": "winter",
+      "path": "brand/app-icons/seasonal/agit/winter.png",
+      "sha256": "98115b8781ff86b7c5f92ae0638ace866effeece65dedc9509cfb9c8c4877eb9",
+      "bytes": 82371
     },
     {
       "app": "park",
-      "theme": "winter",
-      "path": "brand/app-icons/seasonal/park/winter.png",
-      "sha256": "d6b73709a48a6608756394c785edc171b3373030fbe21d64f4da04be420ca598",
-      "bytes": 62483
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/park/m01.png",
+      "sha256": "06b948c6bd40904443d63cdc6a59d6d1c6c1ec4be26c69132275e0c3626dc262",
+      "bytes": 40906
+    },
+    {
+      "app": "park",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/park/m02.png",
+      "sha256": "dc9c2835421dc4ba5c13c8f5c5ade0a2baa9c960d58429a7fe070c677eb1efcd",
+      "bytes": 43918
+    },
+    {
+      "app": "park",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/park/m03.png",
+      "sha256": "4098f5300df29d9017307122dbca668a1a130e633f1fdc3569de36fd9b62f848",
+      "bytes": 40128
+    },
+    {
+      "app": "park",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/park/m04.png",
+      "sha256": "ab4937ea6576bd94e115e46bb7d09baf4ae4d482dcf9c48c9c1298b8bbcfccbf",
+      "bytes": 41225
+    },
+    {
+      "app": "park",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/park/m05.png",
+      "sha256": "dea99d2e7ef3d52f82f60abf9c0309519a235ba7352f9ae4531b95744f7aeb45",
+      "bytes": 42037
+    },
+    {
+      "app": "park",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/park/m06.png",
+      "sha256": "424505619da2e6d0c179d4f66a7ee6412d0dfa8b56b132d4b036b752b3a03211",
+      "bytes": 41066
+    },
+    {
+      "app": "park",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/park/m07.png",
+      "sha256": "d0a2dfe4854b2dfea72f93e67eb428d1259bcbd7ae8a7b3b2297e4bdc4693f34",
+      "bytes": 44314
+    },
+    {
+      "app": "park",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/park/m08.png",
+      "sha256": "2c8f07ee46440bb90a8ef0ecf6d15af06d8d3a7046828001acfd1afd82c41f3f",
+      "bytes": 42077
+    },
+    {
+      "app": "park",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/park/m09.png",
+      "sha256": "3d78b51dfcb2312a86764885710072b6593b59644a144fb6abbc256ba4bc6678",
+      "bytes": 46437
+    },
+    {
+      "app": "park",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/park/m10.png",
+      "sha256": "2ef0807007963a41830b2e1bd29551b4e7ea3f32382e2d2d2e34655249d535c2",
+      "bytes": 42750
+    },
+    {
+      "app": "park",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/park/m11.png",
+      "sha256": "3040ffef0d4f597aa3c44faaff7adb733d9077e7cfe43fcd9aabb0643fa723f0",
+      "bytes": 43810
+    },
+    {
+      "app": "park",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/park/m12.png",
+      "sha256": "d965359b6829aacb69c18a572c4a00a329e959ab0200c628a4a00eea8d0ed506",
+      "bytes": 45882
     },
     {
       "app": "park",
       "theme": "newyear",
       "path": "brand/app-icons/seasonal/park/newyear.png",
-      "sha256": "90badfb4bfde7c2c89f1a611fbd377e453762b9d44ae8479deb9863be7d80bd4",
-      "bytes": 60620
+      "sha256": "815c863409d81c2c083cc061169f8d1780d9e7e3ef1cece242828b49a7a5fa2f",
+      "bytes": 48513
     },
     {
       "app": "park",
       "theme": "seollal",
       "path": "brand/app-icons/seasonal/park/seollal.png",
-      "sha256": "cf1d0fd403ba19d41e4ce9b4cf680d7520f4a484e291e8aa7b7036e071fb2798",
-      "bytes": 62279
+      "sha256": "4bc3e3bf7112196a5118456b6d0bbc206ec946cc1343acf7d0da29fab83ab106",
+      "bytes": 43328
+    },
+    {
+      "app": "park",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/park/samil.png",
+      "sha256": "5661b9d9f4f12b80707db4c7e5367b663525be787f562f842d748c893926dd2c",
+      "bytes": 41145
+    },
+    {
+      "app": "park",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/park/children.png",
+      "sha256": "d078b11597d7923740641add0ccdc12eaf75b74c325b262c2d5b9549f8d791ab",
+      "bytes": 41518
+    },
+    {
+      "app": "park",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/park/buddha.png",
+      "sha256": "ede57990c399a71dc2b77b1c041eda4b5a019a3e52d19fbf94225fc8a826bbd6",
+      "bytes": 43219
+    },
+    {
+      "app": "park",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/park/memorial.png",
+      "sha256": "29066dd468bdffbf37838d65a1512a5fd7630df05821e00124f1c4733264b31b",
+      "bytes": 42304
+    },
+    {
+      "app": "park",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/park/liberation.png",
+      "sha256": "eb91296b66dd686542e96a48916c12d3d147993fd954416b1610a661be9d056d",
+      "bytes": 42717
     },
     {
       "app": "park",
       "theme": "chuseok",
       "path": "brand/app-icons/seasonal/park/chuseok.png",
-      "sha256": "5e4411364fb694b37ed030441da34c1a7263665c0331ee07a3d50237e9c0e118",
-      "bytes": 60054
+      "sha256": "089d29a0c8cdf5c1d5f4509fbf181c3ecf7ae5ba5edf518a07b426e9603e6aea",
+      "bytes": 40556
+    },
+    {
+      "app": "park",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/park/foundation.png",
+      "sha256": "83568ad38b366dae41fcd24c4d8487c6a68f43d2806729c631f27e95dc095641",
+      "bytes": 41039
+    },
+    {
+      "app": "park",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/park/hangeul.png",
+      "sha256": "8e9aa20254387c9f30a675f2b5c3d1f8cf36cd55f06a4e5a8d7436172d7dd788",
+      "bytes": 37771
+    },
+    {
+      "app": "park",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/park/dongji.png",
+      "sha256": "6a42ef4b61c905b815f1bbf5e56d49c22b78ab4fbb56c8fdff3a3bc66318942c",
+      "bytes": 42678
     },
     {
       "app": "park",
       "theme": "christmas",
       "path": "brand/app-icons/seasonal/park/christmas.png",
-      "sha256": "fa6b5a35ffa28ec22ab65c6c02d6d6b89957ea6b22dfca4fd3619aafc53bb208",
-      "bytes": 63433
+      "sha256": "b2a48cc68b7fc959610c50f1e7d3ac62ed398081394eabe2813feac8578c43d5",
+      "bytes": 40199
     },
     {
-      "app": "pajang",
+      "app": "park",
       "theme": "spring",
-      "path": "brand/app-icons/seasonal/pajang/spring.png",
-      "sha256": "560898083c41fdc17ac030791428b20d877d2f6f05d2de2f55e85ae9257f38d8",
-      "bytes": 61908
+      "path": "brand/app-icons/seasonal/park/spring.png",
+      "sha256": "8d35a247e30ef5b3530e68bd98897071308ae056495b16a87e52bb667a31acb5",
+      "bytes": 82429
     },
     {
-      "app": "pajang",
+      "app": "park",
       "theme": "summer",
-      "path": "brand/app-icons/seasonal/pajang/summer.png",
-      "sha256": "7c59960c8bc4df6360cd2308f8548a86ceb500f56853d31539fc2b1a52a1c916",
-      "bytes": 61666
+      "path": "brand/app-icons/seasonal/park/summer.png",
+      "sha256": "2ebf55b484b9a38a0f2e7544eb6f75134eedf88beeea98641a5947f8eb2259ac",
+      "bytes": 83319
     },
     {
-      "app": "pajang",
+      "app": "park",
       "theme": "autumn",
-      "path": "brand/app-icons/seasonal/pajang/autumn.png",
-      "sha256": "05df0b884b489eecff458033309969c8d27335c629df486b6af9e8d5482b06c8",
-      "bytes": 63294
+      "path": "brand/app-icons/seasonal/park/autumn.png",
+      "sha256": "0e0938c92dca788143af56460c4d2a6121b9fb67eceb6a5e8fbd76543057c5c6",
+      "bytes": 82062
+    },
+    {
+      "app": "park",
+      "theme": "winter",
+      "path": "brand/app-icons/seasonal/park/winter.png",
+      "sha256": "8cb6d03409b39975d16ea241385ba706ce26e856446e1efe14af87ea35e8c1c8",
+      "bytes": 83876
     },
     {
       "app": "pajang",
-      "theme": "winter",
-      "path": "brand/app-icons/seasonal/pajang/winter.png",
-      "sha256": "ebb9be2f852dfbee0ce7a427c5390a2c4b1f6bb084cb877cf7d3cc5d06255784",
-      "bytes": 62220
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/pajang/m01.png",
+      "sha256": "79be7e64c24724a62070a0856f3452edc056584100f9426d485d2731eddcd6ae",
+      "bytes": 43614
+    },
+    {
+      "app": "pajang",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/pajang/m02.png",
+      "sha256": "abbcee1365fa3654ac2c31185f456453eaabafdbaf435acbc18ba9e20b51fbf2",
+      "bytes": 46343
+    },
+    {
+      "app": "pajang",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/pajang/m03.png",
+      "sha256": "b9aa39bd316508fc5af78e4f92f20c85b1fe77a8f7af0b3bba2e1c038cde606f",
+      "bytes": 43897
+    },
+    {
+      "app": "pajang",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/pajang/m04.png",
+      "sha256": "2ad54e2fdb595901d5c56a9fccfd09ba8fce09b5503d817f72b5970e60440d0b",
+      "bytes": 43580
+    },
+    {
+      "app": "pajang",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/pajang/m05.png",
+      "sha256": "6e0024f4d535850d8a77704bded4f81c7c0893faaf2d2469f419bb84ead8f40a",
+      "bytes": 44624
+    },
+    {
+      "app": "pajang",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/pajang/m06.png",
+      "sha256": "5c8f98b87c447968757083948ab6eaebec9fdbae557da7b84e83f3a40367d8c3",
+      "bytes": 44650
+    },
+    {
+      "app": "pajang",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/pajang/m07.png",
+      "sha256": "b7932cde92fe07ac2da895f5d1b188e63f4a60b5c7220bab8e60fe8f8a5e346d",
+      "bytes": 45275
+    },
+    {
+      "app": "pajang",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/pajang/m08.png",
+      "sha256": "08c9d0c8384fa6d1b578299413ee48a170ee66550295b57c64c5172c2543cdd1",
+      "bytes": 44521
+    },
+    {
+      "app": "pajang",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/pajang/m09.png",
+      "sha256": "e4ecca070d42cfafbbcd495d7619a231d2d4edbca6078ea4ae4063c6e3587707",
+      "bytes": 48886
+    },
+    {
+      "app": "pajang",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/pajang/m10.png",
+      "sha256": "3e5d664b966b93d2eabfbbe2b3b2db6b3932dfcf5e0f6a6cad8ab0791955d28a",
+      "bytes": 45117
+    },
+    {
+      "app": "pajang",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/pajang/m11.png",
+      "sha256": "f6021c6f2819314ec467e9143c140f1473027c33bdf012ec0c2d2eaf14785443",
+      "bytes": 46107
+    },
+    {
+      "app": "pajang",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/pajang/m12.png",
+      "sha256": "b2ef927e4e0dfe9944be9fce86f31480bf4af3afd999b6f9cddc7b3a83674c6c",
+      "bytes": 46294
     },
     {
       "app": "pajang",
       "theme": "newyear",
       "path": "brand/app-icons/seasonal/pajang/newyear.png",
-      "sha256": "8a27510ac1e99ea4b860a361e9a264e7fe0b9e98105373f326ef8efb9dc19c4b",
-      "bytes": 62282
+      "sha256": "5e9d98264a7f98146a1988466867febaa79cc61c8afe487ea56b8e3ff2074590",
+      "bytes": 49195
     },
     {
       "app": "pajang",
       "theme": "seollal",
       "path": "brand/app-icons/seasonal/pajang/seollal.png",
-      "sha256": "e30a19a1847e4e8fa5b3ab29d959e20843fdab35ac37ac7f203e9eabc2025414",
-      "bytes": 61853
+      "sha256": "18a71915da363a677948e841444711176057a16050c0efbaf3297691bc7f6b20",
+      "bytes": 45697
+    },
+    {
+      "app": "pajang",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/pajang/samil.png",
+      "sha256": "176b9d72eb26b07b0d0d33cd0faadd74f98584e039a4a7c1325c874511e49b75",
+      "bytes": 43693
+    },
+    {
+      "app": "pajang",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/pajang/children.png",
+      "sha256": "3f852880f91e2457ac91783c3d1d967d64c35ce238c9cf6b69c14dc1c1b20643",
+      "bytes": 45347
+    },
+    {
+      "app": "pajang",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/pajang/buddha.png",
+      "sha256": "2ff88d301ba0a2492ca529d1314f7c7b0326a1c9346b5d6800aa864fe95c4558",
+      "bytes": 45621
+    },
+    {
+      "app": "pajang",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/pajang/memorial.png",
+      "sha256": "13978742bd7b923f3ae8f2f54603680560c7dea6c7a60fc980066a4805b59574",
+      "bytes": 44725
+    },
+    {
+      "app": "pajang",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/pajang/liberation.png",
+      "sha256": "3db07ce34506e03bc1e762cb37a891e007696303c879fb728443a72e344e6fc7",
+      "bytes": 43722
     },
     {
       "app": "pajang",
       "theme": "chuseok",
       "path": "brand/app-icons/seasonal/pajang/chuseok.png",
-      "sha256": "88760dc3b9bcfdd61c9deb9100c7bb0c0b717e4fbf4e0e286cc67f2090ba9470",
-      "bytes": 59904
+      "sha256": "5dca426041075c7d58f704657348190b1c7b6903b9151d75f9d35412fb32c065",
+      "bytes": 43016
+    },
+    {
+      "app": "pajang",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/pajang/foundation.png",
+      "sha256": "5d9b590e20dd0ed32c32f764dace87d309b218899e2eede391c2bf2e73c31e74",
+      "bytes": 42285
+    },
+    {
+      "app": "pajang",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/pajang/hangeul.png",
+      "sha256": "17d5617ac9c4686f51cd7807a1914c20fef21ae9c76da55b0ebd668478e549ed",
+      "bytes": 41309
+    },
+    {
+      "app": "pajang",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/pajang/dongji.png",
+      "sha256": "ef2ae8e42c93d4391ffa315b3487eb8dafa8c48e0ff020741e7091f7ac8d2c14",
+      "bytes": 45024
     },
     {
       "app": "pajang",
       "theme": "christmas",
       "path": "brand/app-icons/seasonal/pajang/christmas.png",
-      "sha256": "0f9cce569cda7b24c4af00e83dc265fe9117c282251a3808beccbaeea1d6f551",
-      "bytes": 65460
+      "sha256": "f4b5e1c28008a3846408361f9eb5228d3cd5168f0a62f4a67ed0d08aa86a826a",
+      "bytes": 42636
+    },
+    {
+      "app": "pajang",
+      "theme": "spring",
+      "path": "brand/app-icons/seasonal/pajang/spring.png",
+      "sha256": "85a6cfe82e87c1d7c3b4dc58b433ef6122f4b34e65771051cedbb8882179eff0",
+      "bytes": 79560
+    },
+    {
+      "app": "pajang",
+      "theme": "summer",
+      "path": "brand/app-icons/seasonal/pajang/summer.png",
+      "sha256": "c8f7321911c7eb4d569fd7fd296193aa8b54f6d96f106a80e008df0f45e02d63",
+      "bytes": 79463
+    },
+    {
+      "app": "pajang",
+      "theme": "autumn",
+      "path": "brand/app-icons/seasonal/pajang/autumn.png",
+      "sha256": "11b005cc17e0e3b3819576d246de64e3eba7492175f5509b7b23fde15735261c",
+      "bytes": 80978
+    },
+    {
+      "app": "pajang",
+      "theme": "winter",
+      "path": "brand/app-icons/seasonal/pajang/winter.png",
+      "sha256": "371f512492524feaf8137e8e44262144ff8c1dc0de7ba88e0d534b987ccfd3e1",
+      "bytes": 79686
+    },
+    {
+      "app": "lifetime",
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/lifetime/m01.png",
+      "sha256": "b7c7bce27838ab732c9652c2ffdae359b01276faf008e31b3c89ef49e15087f4",
+      "bytes": 40306
+    },
+    {
+      "app": "lifetime",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/lifetime/m02.png",
+      "sha256": "ee5ea292faaf5661d7463812fd926eba509369aee42c525e894cbed7b3cd6645",
+      "bytes": 42534
+    },
+    {
+      "app": "lifetime",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/lifetime/m03.png",
+      "sha256": "4ef926314b7070b298ef260fe48f8a23462ad0afe75a5aec11b22545bddf9cd5",
+      "bytes": 40617
+    },
+    {
+      "app": "lifetime",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/lifetime/m04.png",
+      "sha256": "a1f800ba52a0ce4f0971244637b0ecdd572bf636166825b7394cdd7875f72406",
+      "bytes": 40552
+    },
+    {
+      "app": "lifetime",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/lifetime/m05.png",
+      "sha256": "75bb682a5f43d43dc711c23bc4e3af59f88559ae140f6a63d2f5d56e0113060c",
+      "bytes": 41205
+    },
+    {
+      "app": "lifetime",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/lifetime/m06.png",
+      "sha256": "0fdf8d18b4767693d541d07265496efd46719542b012b7556eadb1f68c726a7d",
+      "bytes": 41076
+    },
+    {
+      "app": "lifetime",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/lifetime/m07.png",
+      "sha256": "5d8ddeda6c0ab5d1de4c2c45842145e15b38e6c78e99fa50087601e07ef74379",
+      "bytes": 43472
+    },
+    {
+      "app": "lifetime",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/lifetime/m08.png",
+      "sha256": "bababf5441e362935c76096fbdc80f5c2a4c4897440b190e196f26cef9850643",
+      "bytes": 40923
+    },
+    {
+      "app": "lifetime",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/lifetime/m09.png",
+      "sha256": "e1c6829d9c721591987485ba6c2c55c0ba7d0ba8ffdf4728b295f54b57ca007a",
+      "bytes": 44583
+    },
+    {
+      "app": "lifetime",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/lifetime/m10.png",
+      "sha256": "579b89adcb72a1589a0b593680064df5b8007917108b49db21a53537ed43c1e1",
+      "bytes": 41777
+    },
+    {
+      "app": "lifetime",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/lifetime/m11.png",
+      "sha256": "26ab68d57e0375c3e16e48f6761c9ab3f65ba31816af8a49f15eb60b85849aff",
+      "bytes": 42244
+    },
+    {
+      "app": "lifetime",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/lifetime/m12.png",
+      "sha256": "e0280b4fba6354ab2bccff2c64caea309aad4b865a08c00d9359882d0f390d93",
+      "bytes": 44448
+    },
+    {
+      "app": "lifetime",
+      "theme": "newyear",
+      "path": "brand/app-icons/seasonal/lifetime/newyear.png",
+      "sha256": "62c3176ec8700c77e43776f565a71dc4435ed395da86253aa87af3078623dd43",
+      "bytes": 46645
+    },
+    {
+      "app": "lifetime",
+      "theme": "seollal",
+      "path": "brand/app-icons/seasonal/lifetime/seollal.png",
+      "sha256": "34b4bed2da5a9aea3cc926fabb88418c80c6e3b2ad3d76340f426f393b9279da",
+      "bytes": 42033
+    },
+    {
+      "app": "lifetime",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/lifetime/samil.png",
+      "sha256": "44be67a14e1a616919d05ba6808f5830708fd348a1118a906d32ccc9c188688e",
+      "bytes": 40491
+    },
+    {
+      "app": "lifetime",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/lifetime/children.png",
+      "sha256": "4babc9ff131a0a3ad7458e93ae16707e91cba5645de22695810945a19f86682b",
+      "bytes": 41494
+    },
+    {
+      "app": "lifetime",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/lifetime/buddha.png",
+      "sha256": "889b4cee34e745a8df9efdbe7eaaeba523e5e13043d5b765c95754e1227922d7",
+      "bytes": 42372
+    },
+    {
+      "app": "lifetime",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/lifetime/memorial.png",
+      "sha256": "b22ec849fc338409e3e6de31318de660faef71e989714ee32254bc91a8f1e2c7",
+      "bytes": 41117
+    },
+    {
+      "app": "lifetime",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/lifetime/liberation.png",
+      "sha256": "6c65fc89b37299fe726c23d132dcbad4c41805166a7dad296e738ae388f483b9",
+      "bytes": 42000
+    },
+    {
+      "app": "lifetime",
+      "theme": "chuseok",
+      "path": "brand/app-icons/seasonal/lifetime/chuseok.png",
+      "sha256": "673544cf67175bfa8e5f4b4637904098d2b0b685f7c75953e7ea4e37e49d6b68",
+      "bytes": 39915
+    },
+    {
+      "app": "lifetime",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/lifetime/foundation.png",
+      "sha256": "436fb2661cf84fb11a2a1dc2ded55d60199a684a58e361d47435fc7ff860180e",
+      "bytes": 40386
+    },
+    {
+      "app": "lifetime",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/lifetime/hangeul.png",
+      "sha256": "706d840aa31ef94c5e4669d7a31edf09adb3a024abc8513ff974edcb288be80d",
+      "bytes": 38644
+    },
+    {
+      "app": "lifetime",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/lifetime/dongji.png",
+      "sha256": "7245eb31e371b6343c29287fd0ac748e75f5c1a2be89cc9576be617989062dbd",
+      "bytes": 41845
+    },
+    {
+      "app": "lifetime",
+      "theme": "christmas",
+      "path": "brand/app-icons/seasonal/lifetime/christmas.png",
+      "sha256": "7597e7994356f242945483810f6e5677cf2e1f210c827d81afc6717493a499b2",
+      "bytes": 39669
+    },
+    {
+      "app": "lifetime",
+      "theme": "default",
+      "path": "brand/app-icons/seasonal/lifetime/default.png",
+      "sha256": "3acf5d215ac19e4c86762ba9b7e6c928b277711640df433bd91cc68300b18fc6",
+      "bytes": 23914
+    },
+    {
+      "app": "star",
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/star/m01.png",
+      "sha256": "fdb1aebabb5d1726b2563d522255f16ca2e78f7e0fde3229574fb491fbe69bce",
+      "bytes": 29693
+    },
+    {
+      "app": "star",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/star/m02.png",
+      "sha256": "efe0b127385e11fef36dfe3a99311de693487e2fc13b7301b2e64fcd675855a1",
+      "bytes": 32089
+    },
+    {
+      "app": "star",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/star/m03.png",
+      "sha256": "b25f47e8560458d562557918e615f9a80f85c84ae1b2efdfaf95b280718d84ec",
+      "bytes": 30249
+    },
+    {
+      "app": "star",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/star/m04.png",
+      "sha256": "d1c1a05d28fe9bdfd00b3d446acf7bf2f288990cd8d8b675f24e628e4d26fdae",
+      "bytes": 30175
+    },
+    {
+      "app": "star",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/star/m05.png",
+      "sha256": "d7cf4fe17c6a26c5523ae8cec6e5509e980ca7a17523992f8556c008837cd0e3",
+      "bytes": 30922
+    },
+    {
+      "app": "star",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/star/m06.png",
+      "sha256": "e372cc290e43395e7ceab1845014133a1df3391eb12bcb650e425f152933cc65",
+      "bytes": 30648
+    },
+    {
+      "app": "star",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/star/m07.png",
+      "sha256": "31b597637db4815e14a2147d2b49f831698e2b77736ffc9aae6f1b6047973f5f",
+      "bytes": 32499
+    },
+    {
+      "app": "star",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/star/m08.png",
+      "sha256": "33ada9b3898adcc73c9d9120045e6ff29ca16e07d070ab3be9915541e2163fc0",
+      "bytes": 30902
+    },
+    {
+      "app": "star",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/star/m09.png",
+      "sha256": "dce1d42f81578685cc4e64eb8407e827b98bb9d326e8fb3a1cab6d84eaa8b05d",
+      "bytes": 34145
+    },
+    {
+      "app": "star",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/star/m10.png",
+      "sha256": "15d876f66a52d5faa1a79177faf73fc328d2ae335a6c38d725c70c893d287850",
+      "bytes": 31283
+    },
+    {
+      "app": "star",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/star/m11.png",
+      "sha256": "b444a39b207e2ac664771dd349efd42da742b41166d916b88998e177dc08a102",
+      "bytes": 31902
+    },
+    {
+      "app": "star",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/star/m12.png",
+      "sha256": "c3a812feead65148ca0b73b3ac5d8405a4207319ef0be5c0ea27813fcc6c835b",
+      "bytes": 33475
+    },
+    {
+      "app": "star",
+      "theme": "newyear",
+      "path": "brand/app-icons/seasonal/star/newyear.png",
+      "sha256": "c17c07d9c1fcd10d857f405617688867425ce5c15aa4f14ea9fd6854752ce092",
+      "bytes": 35683
+    },
+    {
+      "app": "star",
+      "theme": "seollal",
+      "path": "brand/app-icons/seasonal/star/seollal.png",
+      "sha256": "ef71912a8fd2b8cfcaca53ff97bb42e3816a51835be37a9523b268cb41ee04d5",
+      "bytes": 31586
+    },
+    {
+      "app": "star",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/star/samil.png",
+      "sha256": "3f528ac983c7a2c1c277847c8466ea73e421885158090746ac4c274920ef324b",
+      "bytes": 30055
+    },
+    {
+      "app": "star",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/star/children.png",
+      "sha256": "6c35e8ad376b9bb033757fef46db8ae3e61c4065bc4af7b0c6fb64b07c053142",
+      "bytes": 31218
+    },
+    {
+      "app": "star",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/star/buddha.png",
+      "sha256": "3b294d4c638294b456b5bb1995652ef065748c3f4652b7a06a540ba020c6911c",
+      "bytes": 31733
+    },
+    {
+      "app": "star",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/star/memorial.png",
+      "sha256": "49a5485dbba94e14078759d6cec80094e6f28dc320eb608816d1fc51f68d2f8f",
+      "bytes": 30539
+    },
+    {
+      "app": "star",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/star/liberation.png",
+      "sha256": "b59705bdd68e97f28f8cbe86a95c4e0cb28dd7906e138b46f3fcdebc4e1a12e2",
+      "bytes": 31562
+    },
+    {
+      "app": "star",
+      "theme": "chuseok",
+      "path": "brand/app-icons/seasonal/star/chuseok.png",
+      "sha256": "3255b3aed330a848433bf2266b0930d86979dcd00f9f9d50f2dc67197ab7ca19",
+      "bytes": 29681
+    },
+    {
+      "app": "star",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/star/foundation.png",
+      "sha256": "1312a3ee7bb9e355f46db6a1b0c9ede63606db84b21f9d2793c3cf8f063e35c9",
+      "bytes": 30015
+    },
+    {
+      "app": "star",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/star/hangeul.png",
+      "sha256": "d00f5fbc30e355c9c2afd1b2ca6dbdca683725bfe64246c2779310438e4c1a57",
+      "bytes": 28151
+    },
+    {
+      "app": "star",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/star/dongji.png",
+      "sha256": "1d897965d6df9e430bcd1babeccc18642f6f78b024e5b607bc2d21d63029af59",
+      "bytes": 31025
+    },
+    {
+      "app": "star",
+      "theme": "christmas",
+      "path": "brand/app-icons/seasonal/star/christmas.png",
+      "sha256": "0761338a30a5db0d60b4c3be87d61f1cd05ccbca83a1472711b45ddd6ce899e8",
+      "bytes": 29349
+    },
+    {
+      "app": "star",
+      "theme": "default",
+      "path": "brand/app-icons/seasonal/star/default.png",
+      "sha256": "e2787a68f3d557c4168ea439fd482265d7ce3e48e79d5049da9482cf9365469c",
+      "bytes": 19917
+    },
+    {
+      "app": "focus",
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/focus/m01.png",
+      "sha256": "2e86435b2288fb7db0756f2c74bfb932bed82133c819dc7811cf61c5adafea27",
+      "bytes": 42410
+    },
+    {
+      "app": "focus",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/focus/m02.png",
+      "sha256": "51548135021b22c09e496ea9987c5ff92a402c8b7a9bd69e50a8e9fa1a2f10ab",
+      "bytes": 44231
+    },
+    {
+      "app": "focus",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/focus/m03.png",
+      "sha256": "16baeed4f9cbc6a1ca056043ee4dfd6990fd5033e09a33aab1f8c04951cbb58c",
+      "bytes": 42514
+    },
+    {
+      "app": "focus",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/focus/m04.png",
+      "sha256": "bcd01414996bfd7dd2462434f8fb60e895ba62e100ae61441fad7c7a0b41f62b",
+      "bytes": 42185
+    },
+    {
+      "app": "focus",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/focus/m05.png",
+      "sha256": "cd6c3147da0aa34468828137bc75d54a85f64fa058d56d17fb10f92840e25d6f",
+      "bytes": 43268
+    },
+    {
+      "app": "focus",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/focus/m06.png",
+      "sha256": "8f43a9c09894ed7f992e3637165992a73f61465793b4a0ba5db1c1962b119ec5",
+      "bytes": 43092
+    },
+    {
+      "app": "focus",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/focus/m07.png",
+      "sha256": "7177fff1d31a5bfcf56fa946a572f7b14a637db7f7f258c740ae0311b36b0763",
+      "bytes": 45139
+    },
+    {
+      "app": "focus",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/focus/m08.png",
+      "sha256": "7c60edc375551a7ebc8ac294244e7f3ebaa593a578d07c3927f44b3307a1240b",
+      "bytes": 43270
+    },
+    {
+      "app": "focus",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/focus/m09.png",
+      "sha256": "472f25b97dd0fabb4b5c1b1b8f7fc0bd07112867f0a1d11e94a485daab0bf979",
+      "bytes": 46377
+    },
+    {
+      "app": "focus",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/focus/m10.png",
+      "sha256": "1ac6a0fd96a431b058c5b21a806e13bbfb058d7c3aac5aae41a1ebb3a91be104",
+      "bytes": 43737
+    },
+    {
+      "app": "focus",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/focus/m11.png",
+      "sha256": "5356307cb167d8c7b95da9abbf3588313a3c5786c3fc4506b096a17da4e079ed",
+      "bytes": 44402
+    },
+    {
+      "app": "focus",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/focus/m12.png",
+      "sha256": "7b657cdfb67238ec85c4a1a55fcd3ff9906751adcd3b61b141dadfea4de4fcc1",
+      "bytes": 45782
+    },
+    {
+      "app": "focus",
+      "theme": "newyear",
+      "path": "brand/app-icons/seasonal/focus/newyear.png",
+      "sha256": "3779497d2039b83e5216d0b8f905834aa7599e745d05e5e5898c27deb9eb7c46",
+      "bytes": 48155
+    },
+    {
+      "app": "focus",
+      "theme": "seollal",
+      "path": "brand/app-icons/seasonal/focus/seollal.png",
+      "sha256": "1f9894ac405e30829439ded4a5a67ac29fbcbc9fa35eacd7c564e4e8df615680",
+      "bytes": 43704
+    },
+    {
+      "app": "focus",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/focus/samil.png",
+      "sha256": "3c7f77bb43819cb4af3f1d2f0c2726c1c175c5bb5a35adb9576899b171fcc01d",
+      "bytes": 42575
+    },
+    {
+      "app": "focus",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/focus/children.png",
+      "sha256": "49af6a8456f6d4e82ee549b06c70962688a33dca7e975848177e2f79619507a2",
+      "bytes": 43760
+    },
+    {
+      "app": "focus",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/focus/buddha.png",
+      "sha256": "2e492366aca0b3e9607ff8fcfd66cc1d4b7303fbb35d64735003c8fe81db90f1",
+      "bytes": 43726
+    },
+    {
+      "app": "focus",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/focus/memorial.png",
+      "sha256": "7d275055ef9f215f955f148e2c06e589791f12e3ca3a6cc6c3fe74dd01e23613",
+      "bytes": 43453
+    },
+    {
+      "app": "focus",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/focus/liberation.png",
+      "sha256": "a852237a139aed74d6a2e1215d53857d93dd6cc4fd1247c84247b87c0f13e170",
+      "bytes": 44085
+    },
+    {
+      "app": "focus",
+      "theme": "chuseok",
+      "path": "brand/app-icons/seasonal/focus/chuseok.png",
+      "sha256": "719dc8920cd45388c1803f1ecdc3e39f916f48b936c7f417ad2527b086c09ae1",
+      "bytes": 42216
+    },
+    {
+      "app": "focus",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/focus/foundation.png",
+      "sha256": "23899a085d7bf061cff84252a17ac0f86f829ea63084872568227cd7b5160de6",
+      "bytes": 42457
+    },
+    {
+      "app": "focus",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/focus/hangeul.png",
+      "sha256": "27219e9e3aa508285f0aea48ef0d96c068af2496a17a152b7525e1a52d941fd1",
+      "bytes": 40496
+    },
+    {
+      "app": "focus",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/focus/dongji.png",
+      "sha256": "e020cc75b562db1dff3106d9ecf8195de4080e438b8a66e3709c70a04c745f05",
+      "bytes": 43881
+    },
+    {
+      "app": "focus",
+      "theme": "christmas",
+      "path": "brand/app-icons/seasonal/focus/christmas.png",
+      "sha256": "9abc0793a51294b7d5997c72ac51748c8e812c2550c32c12a25a756949b0a7d7",
+      "bytes": 41512
+    },
+    {
+      "app": "sleep",
+      "theme": "m01",
+      "path": "brand/app-icons/seasonal/sleep/m01.png",
+      "sha256": "99cdf498d6c0438a12580e0d8cec5ac34b5b84da70c8acfc1a3786c372659499",
+      "bytes": 20629
+    },
+    {
+      "app": "sleep",
+      "theme": "m02",
+      "path": "brand/app-icons/seasonal/sleep/m02.png",
+      "sha256": "17356118e21374dcacd830fca43821f0cfb606a0a9405a5b8fb33f76b2e177e1",
+      "bytes": 23727
+    },
+    {
+      "app": "sleep",
+      "theme": "m03",
+      "path": "brand/app-icons/seasonal/sleep/m03.png",
+      "sha256": "261f6271f24ee365477bbf8097e772d8bf749da335aabc3182ec2caa895706d6",
+      "bytes": 20775
+    },
+    {
+      "app": "sleep",
+      "theme": "m04",
+      "path": "brand/app-icons/seasonal/sleep/m04.png",
+      "sha256": "cc484da2c9c7814ecd350efa2773f9df75d5d27e958323301a7760b03ef2ebb3",
+      "bytes": 20638
+    },
+    {
+      "app": "sleep",
+      "theme": "m05",
+      "path": "brand/app-icons/seasonal/sleep/m05.png",
+      "sha256": "2597a063403a062d4754994aa7d2352988a8bba99cbf2d0ab70b28df44dc817d",
+      "bytes": 21514
+    },
+    {
+      "app": "sleep",
+      "theme": "m06",
+      "path": "brand/app-icons/seasonal/sleep/m06.png",
+      "sha256": "1929b6e2494e8f213593374080c752a9a6d0e55d13869cac63b62841dd5c1593",
+      "bytes": 21033
+    },
+    {
+      "app": "sleep",
+      "theme": "m07",
+      "path": "brand/app-icons/seasonal/sleep/m07.png",
+      "sha256": "342b36135261eabbf839621a6b92f74f2203f20cb01f47d108450e665be31820",
+      "bytes": 24304
+    },
+    {
+      "app": "sleep",
+      "theme": "m08",
+      "path": "brand/app-icons/seasonal/sleep/m08.png",
+      "sha256": "9cb7d1aa75ddb45abe293ccf8c0d7b4e714124dfd02f7793695a02db4bd162df",
+      "bytes": 21869
+    },
+    {
+      "app": "sleep",
+      "theme": "m09",
+      "path": "brand/app-icons/seasonal/sleep/m09.png",
+      "sha256": "953b73f00674a6e0c54827398880a8270346a59fe32396d0d5163b68b92f2aac",
+      "bytes": 25330
+    },
+    {
+      "app": "sleep",
+      "theme": "m10",
+      "path": "brand/app-icons/seasonal/sleep/m10.png",
+      "sha256": "2b232874e2616fa5fc7302fdc66aa2337486cdb01feee159db082e79ec4643fb",
+      "bytes": 21804
+    },
+    {
+      "app": "sleep",
+      "theme": "m11",
+      "path": "brand/app-icons/seasonal/sleep/m11.png",
+      "sha256": "c67ada61b0eea64953d626c4d31e39b9c22e6e94cefff3e22c44eccf8cdd205c",
+      "bytes": 22686
+    },
+    {
+      "app": "sleep",
+      "theme": "m12",
+      "path": "brand/app-icons/seasonal/sleep/m12.png",
+      "sha256": "86e8d1a782f502cdcf04aead08c4780965a50d7ea5d179e93dde6fd9f9a2a87c",
+      "bytes": 24108
+    },
+    {
+      "app": "sleep",
+      "theme": "newyear",
+      "path": "brand/app-icons/seasonal/sleep/newyear.png",
+      "sha256": "84abb96951e0ffb7d7a8e62271f88d0d025db1446bc6c83a6d4d98a306010090",
+      "bytes": 27727
+    },
+    {
+      "app": "sleep",
+      "theme": "seollal",
+      "path": "brand/app-icons/seasonal/sleep/seollal.png",
+      "sha256": "d537d2135433ee7651d0b7ff568f4dd01bb3093f4a8c60a137a232acbc715ba5",
+      "bytes": 22544
+    },
+    {
+      "app": "sleep",
+      "theme": "samil",
+      "path": "brand/app-icons/seasonal/sleep/samil.png",
+      "sha256": "926935a33094c36477b25163387340b2e3623547c0db570ac34c65e004eac8e4",
+      "bytes": 20575
+    },
+    {
+      "app": "sleep",
+      "theme": "children",
+      "path": "brand/app-icons/seasonal/sleep/children.png",
+      "sha256": "73bfc554233f32dabe2808e5091961d4dffb41db855831eeac88bba2ad39e9b5",
+      "bytes": 21645
+    },
+    {
+      "app": "sleep",
+      "theme": "buddha",
+      "path": "brand/app-icons/seasonal/sleep/buddha.png",
+      "sha256": "bb79c7488deea2f258f2a9738c9a4c61b2e1f01bffa0d613004f378cc1b37af3",
+      "bytes": 22716
+    },
+    {
+      "app": "sleep",
+      "theme": "memorial",
+      "path": "brand/app-icons/seasonal/sleep/memorial.png",
+      "sha256": "d29b3d6bd7edea7146651761c508be72a005046b0db536142666bcfb7efe96be",
+      "bytes": 21208
+    },
+    {
+      "app": "sleep",
+      "theme": "liberation",
+      "path": "brand/app-icons/seasonal/sleep/liberation.png",
+      "sha256": "85ce4bfe293c3300c915ad834f130b9ed603799d186edb6f201d9e1cc7d60544",
+      "bytes": 22148
+    },
+    {
+      "app": "sleep",
+      "theme": "chuseok",
+      "path": "brand/app-icons/seasonal/sleep/chuseok.png",
+      "sha256": "a4808cadd8fa46b4d1e5e843793fa5cec916dd5642dc4bbe0817bb43cfc80e14",
+      "bytes": 20033
+    },
+    {
+      "app": "sleep",
+      "theme": "foundation",
+      "path": "brand/app-icons/seasonal/sleep/foundation.png",
+      "sha256": "4b76a6716b45a0f9ed0560712eca4998492a1538d895c7dc22799d03b985ef1d",
+      "bytes": 20296
+    },
+    {
+      "app": "sleep",
+      "theme": "hangeul",
+      "path": "brand/app-icons/seasonal/sleep/hangeul.png",
+      "sha256": "52e6af3f2c3cf0f24f210616f0bb26e445a986e0373090b26d1f2d99e9f5a0d4",
+      "bytes": 18071
+    },
+    {
+      "app": "sleep",
+      "theme": "dongji",
+      "path": "brand/app-icons/seasonal/sleep/dongji.png",
+      "sha256": "15d9f36b2e9a7d636de894c566484ff1b9ac61504b6804d4eefe0af7427c3566",
+      "bytes": 22399
+    },
+    {
+      "app": "sleep",
+      "theme": "christmas",
+      "path": "brand/app-icons/seasonal/sleep/christmas.png",
+      "sha256": "3388bb4788b16a30dc5aae5ade21011a3dc16535e03ec53c556ea9970bf02ebd",
+      "bytes": 19708
     }
   ]
 }

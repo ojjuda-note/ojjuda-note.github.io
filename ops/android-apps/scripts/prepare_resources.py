@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from monthly_art import THEMES as CALENDAR_THEMES
 from launch_routes import LAUNCH_ROUTES, NEW_APPS, direct_entry
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -18,15 +19,9 @@ OUTPUT = PROJECT / 'app/build/generated/seasonal'
 APPS = tuple(LAUNCH_ROUTES)
 BASELINE_APPS = ('agit', 'park', 'pajang')
 LEGACY_DEFAULT_ALIASES = ('lifetime', 'star')
-CALENDAR_THEMES = ('spring', 'summer', 'autumn', 'winter', 'newyear', 'seollal', 'chuseok', 'christmas')
-# Retain the older alias component IDs when adding the extra monthly designs.
-# The first twelve keys, in order, are the ordinary months of the year.
-LAUNCHER_ART = {
-    'winter': 'm01', 'm02': 'm02', 'spring': 'm03', 'm04': 'm04',
-    'm05': 'm05', 'summer': 'm06', 'm07': 'm07', 'm08': 'm08',
-    'autumn': 'm09', 'm10': 'm10', 'm11': 'm11', 'christmas': 'christmas',
-    'newyear': 'newyear', 'seollal': 'seollal', 'chuseok': 'chuseok',
-}
+
+LAUNCHER_ART = {key: key for key in CALENDAR_THEMES}
+LAUNCHER_ART.update(winter='m01', spring='m03', summer='m06', autumn='m09')
 THEMES = tuple(LAUNCHER_ART)
 CALENDAR_PATH = REPO / 'shared/app-icons/calendar.json'
 
@@ -36,15 +31,19 @@ def initial_theme(today=None):
     if today is None:
         override = os.environ.get('OJJUDA_ICON_DATE')
         today = date.fromisoformat(override) if override else datetime.now(timezone(timedelta(hours=9))).date()
-    if today.month == 12:
-        return 'christmas' if today.day <= 25 else 'newyear'
-    if today.month == 1 and today.day == 1:
-        return 'newyear'
     calendar = json.loads(CALENDAR_PATH.read_text(encoding='utf-8'))
-    for event in calendar['datedEvents']:
-        if event['theme'] in ('seollal', 'chuseok') and event['start'] <= today.isoformat() <= event['end']:
-            return event['theme']
-    return THEMES[today.month - 1]
+    matches = []
+    for event in calendar['annualEvents'] + calendar['datedEvents']:
+        value = event['eventDate']
+        if len(value) == 5:
+            year = today.year + int(value == '01-01' and today.month == 12)
+            day = date.fromisoformat(f'{year:04}-{value}')
+        else:
+            day = date.fromisoformat(value)
+        delta = (day - today).days
+        if -event['endOffsetDays'] <= delta <= event['leadDays']:
+            matches.append((delta != 0, -event['priority'], abs(delta), event['id'], event['theme']))
+    return min(matches)[-1] if matches else f'm{today.month:02}'
 
 
 # Foreground map location belongs only to Agit; the other reconstructed apps keep their permissions.
@@ -200,6 +199,17 @@ def main_manifest():
 '''
 
 
+ICON_COMPONENTS = '''    <service android:name="kr.ojjuda.shell.SeasonalIconJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+    <receiver android:name="kr.ojjuda.shell.SeasonalIconReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>'''
+
+
 def flavor_manifest(app, initial=None):
     initial = initial or initial_theme()
     if initial not in LAUNCHER_ART:
@@ -242,7 +252,7 @@ def flavor_manifest(app, initial=None):
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-  <application android:allowBackup="false" android:label="@string/appName"
+  <application android:name="kr.ojjuda.shell.SeasonalApplication" android:allowBackup="false" android:label="@string/appName"
       android:icon="@mipmap/icon_{initial}" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name="${{applicationId}}.LauncherActivity" android:exported="true"
         android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize">
@@ -251,6 +261,7 @@ def flavor_manifest(app, initial=None):
 {icons}
     <service android:name="${{applicationId}}.SleepService" android:exported="false"
         android:stopWithTask="true" android:foregroundServiceType="mediaPlayback" />
+{ICON_COMPONENTS}
   </application>
 </manifest>
 '''
@@ -291,15 +302,7 @@ def flavor_manifest(app, initial=None):
     <service android:name="${applicationId}.DelegationService" android:enabled="@bool/enableNotification" android:exported="@bool/enableNotification">
       <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
     </service>
-    <service android:name="kr.ojjuda.shell.SeasonalIconJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
-    <receiver android:name="kr.ojjuda.shell.SeasonalIconReceiver" android:exported="false">
-      <intent-filter>
-        <action android:name="android.intent.action.BOOT_COMPLETED" />
-        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-        <action android:name="android.intent.action.TIME_SET" />
-        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-      </intent-filter>
-    </receiver>
+''' + ICON_COMPONENTS + '''
 ''' + (AGIT_LOCATION_COMPONENTS if app == 'agit' else LIFETIME_COMPONENTS if app == 'lifetime' else '') + '''  </application>
 </manifest>
 '''

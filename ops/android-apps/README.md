@@ -59,68 +59,27 @@ python3 scripts/prepare_resources.py
 
 - Gradle 8.11.1, Android Gradle Plugin 8.9.1, Android Browser Helper 2.7.4를 고정했습니다.
 - minSdk 24, target/compileSdk 36, build-tools 36.0.0입니다. 원본과 같은 AGP를 사용하며 SDK 36 호환 경고 억제 설정도 명시했습니다.
-- 원래 `Application`, `LauncherActivity`, `DelegationService` 컴포넌트 이름을 보존합니다. 실제 LauncherActivity는 항상 활성 상태이고, 홈/앱 목록 아이콘용 alias 15개 중 하나만 켭니다.
+- 원래 `Application`, `LauncherActivity`, `DelegationService` 컴포넌트 이름을 보존합니다. 실제 LauncherActivity는 항상 활성 상태이고, 홈/앱 목록 아이콘용 alias 28개 중 하나만 켭니다.
 - 공통 기능은 `INTERNET`(공개 달력 확인)과 `RECEIVE_BOOT_COMPLETED`(재부팅 후 아이콘 예약 복구)를 사용합니다. 아지트는 지도에서 현재 위치를 요청할 때만 전경 위치 권한을 사용합니다. 공원·파장의 권한은 바꾸지 않습니다. 정확한 알람·상시 위치·배터리 최적화 예외 권한은 요청하지 않습니다.
 - 원본의 `https://https://ojjuda.kr` trusted origin과 scheme이 포함된 host는 정규 형태로 바로잡았습니다. 새 후보의 기본 호스트는 `ojjuda.kr`이며 이전 `ojjuda.com`은 호환용 허용 출처로만 남깁니다. `assetStatements`도 하나의 올바른 JSON 배열로 구성합니다. 웹 Digital Asset Links의 실제 Play 앱 서명 인증서 연결은 별도 배포 검증 대상입니다.
 
-## 여섯 앱의 디자인 기준
+## 여섯 앱의 디자인과 날짜
 
-한글 이름이 가운데에 크게 남도록 직접 그린 획을 사용합니다. 외부 글꼴 다운로드 없이 같은 두께와 둥근 끝 모양을 유지합니다. 2026-12-10 승인된 72개 시안에 맞춰 앱별 기본색을 고정하고, 그달 대표색과 가까운 1~2개 앱은 선명하게 표시합니다. 나머지 앱은 같은 색 계열의 파스텔 배경과 진한 한글을 사용합니다. 노랑은 강조 달에도 진한 글씨를 유지합니다.
+라운지·마음·소개팅·건강노트·별밤·카메라의 이름은 `scripts/monthly_art.py`에서 둥근 획으로 그린다. 파스텔 배경과 진한 글자에 `ACCENTS`의 월별·행사별 강조색을 사용한다. 웹 카드도 같은 벡터를 사용한다.
 
-| 앱 | 기본색 |
-|---|---|
-| 아지트 | 빨강 |
-| 파장 | 파랑 |
-| 공원 | 초록 |
-| 포커스 | 보라 |
-| 별보기 | 남색 |
-| 수명시계 | 노랑 |
+[달력](../../docs/app-icon-calendar.md)은 한국 시각으로 12개월과 행사 12종을 선택한다. `Theme.ALL`은 24종과 기존 계절 별칭 4개를 보존한다. 4개는 업데이트에서 이전 바로가기를 전환하는 데 사용한다. 기존 별밤·건강노트의 `.icon.default` 진입점은 앱 목록에 나타나지 않는다.
 
-| 월·행사 | 대표색 | 선명하게 표시하는 앱 | 장식 |
-|---|---|---|---|
-| 1월 | 얼음 하늘 | 파장·별보기 | 일출 |
-| 2월 | 로즈 핑크 | 아지트·포커스 | 하트 |
-| 3월 | 새싹 연두 | 공원 | 새싹 |
-| 4월 | 벚꽃 분홍 | 아지트·포커스 | 벚꽃 |
-| 5월 | 신록 초록 | 공원 | 카네이션 |
-| 6월 | 민트 청록 | 파장·공원 | 햇살과 물결 |
-| 7월 | 바다 파랑 | 파장·별보기 | 수박 |
-| 8월 | 햇살 노랑 | 수명시계 | 파라솔 |
-| 9월 | 수확 금빛 | 수명시계 | 황금 들판 |
-| 10월 | 단풍 주황 | 아지트·수명시계 | 단풍 |
-| 11월 | 밤 갈색 | 수명시계 | 은행잎 |
-| 12월 1~25일 | 크리스마스 빨강 | 아지트 | 산타 모자와 쌓인 눈 |
-| 12월 26일~1월 1일 | 새해 파랑·남색 | 파장·별보기 | 불꽃 |
-| 설날 전후 | 로즈 핑크 | 아지트·포커스 | 복주머니 |
-| 추석 전후 | 수확 금빛 | 수명시계 | 보름달 |
-
-선명한 색·파스텔·글씨색은 `scripts/monthly_art.py`의 `BRANDS`·`PASTELS`에, 달별 강조 앱은 `HIGHLIGHTS`에 정의합니다. `/tester/`의 설치 카드와 공용 테스터 팝업도 같은 원본을 `ops/build-monthly-web-icons.py`로 변환한 SVG를 사용합니다. Pages의 기존 아이콘 빌드 단계에서 6앱 × 15테마를 생성하며, PWA 매니페스트 아이콘과 시작 화면은 별도 리소스로 유지합니다.
-
-포커스도 같은 그림 생성기와 달력·예약 코드를 사용합니다. 포커스용 `CalendarStore`는 앱에 든 달력만 읽으며 새 네트워크 연결을 추가하지 않습니다. 포커스는 재부팅 후 아이콘 예약을 복구하기 위한 `RECEIVE_BOOT_COMPLETED`만 추가합니다. 기존 카메라·공유·갤러리 진입점과 위치 권한은 바꾸지 않습니다.
-
-포커스 빌드는 저장소의 `features/focus`, `ops/android-apps`, `shared/app-icons/calendar.json`을 함께 사용합니다. 루트에서 다음 명령으로 90개 디자인과 포커스 진입점을 검사할 수 있습니다.
+카메라는 내장 달력만 사용한다. 별밤의 독립 수면 경로는 기존 권한을 유지하고 재부팅 후 앱을 열 때 예약을 복원한다. 빌드 시 `OJJUDA_ICON_DATE`가 없으면 한국 날짜를 사용한다.
 
 ```sh
-python3 ops/android-apps/scripts/test_monthly_art.py
+python3 ops/android-apps/scripts/prepare_resources.py
+python3 -m unittest discover -s ops/android-apps/scripts
 python3 features/focus/tools/test_launcher.py
 ```
 
-## 날짜와 행사 규칙
+서버에서 `https://ojjuda.kr/shared/app-icons/calendar.json`을 주기적으로 확인합니다. 리다이렉트는 따르지 않습니다. TLS 검증을 끄지 않으며, 256 KiB·512개 행사 제한과 schema/timezone/24개 theme ID/실제 날짜/priority/id 검증을 적용합니다. URL·스크립트·새 이미지·임의 Android 컴포넌트는 원격 JSON으로 실행하거나 내려받지 않습니다. 잘못된 행사 항목은 무시하고, 구조가 잘못된 업데이트는 마지막 정상 캐시 또는 앱에 든 달력으로 대체합니다.
 
-공통 파일 `shared/app-icons/calendar.json`을 APK에 함께 넣습니다. 기본 시간대는 휴대폰 설정과 관계없이 **한국 시간 `Asia/Seoul`**입니다.
-
-| 종류 | 적용 기간 |
-|---|---|
-| 월별 기본 아이콘 | 1월부터 11월까지 매월 1일 변경 |
-| 크리스마스 | 12월 1일~25일 |
-| 새해 | 12월 26일~다음 해 1월 1일 |
-| 설·추석 | 본날 7일 전~다음 날 |
-
-시작일과 종료일을 모두 포함합니다. Android 전용 `CalendarConfig.selectLauncher`가 월별 그림과 연말연시 기간을 정합니다. 설과 추석은 공통 달력에 명시된 2026~2035년 자료를 사용합니다. 자료가 없는 연도는 해당 월 기본 그림을 유지합니다. 웹 설치 카드·테스터 팝업의 `shared/app-icons/monthly.mjs`도 한국 날짜와 같은 공통 달력으로 이 기간을 적용합니다. 페이지를 계속 열어 두거나 다시 보일 때도 갱신하며, PWA 매니페스트용 기존 8개 테마와 선택 규칙은 유지합니다.
-
-서버에서 `https://ojjuda.kr/shared/app-icons/calendar.json`을 주기적으로 확인합니다. 리다이렉트는 따르지 않습니다. TLS 검증을 끄지 않으며, 256 KiB·512개 행사 제한과 schema/timezone/8개 theme ID/실제 날짜/priority/id 검증을 적용합니다. URL·스크립트·새 이미지·임의 Android 컴포넌트는 원격 JSON으로 실행하거나 내려받지 않습니다. 잘못된 행사 항목은 무시하고, 구조가 잘못된 업데이트는 마지막 정상 캐시 또는 앱에 든 달력으로 대체합니다.
-
-설·추석 일정은 공통 달력의 `datedEvents`에서 갱신합니다. **그림 자체를 바꾸려면 앱 업데이트가 필요합니다.**
+설·추석·부처님오신날·동지 일정은 공통 달력의 `datedEvents`에서 갱신합니다. **그림 자체를 바꾸려면 앱 업데이트가 필요합니다.**
 
 ## 기기에서 바뀌는 시점
 

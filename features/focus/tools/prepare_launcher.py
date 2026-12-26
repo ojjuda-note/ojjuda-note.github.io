@@ -25,7 +25,7 @@ def prepare(res):
     if found != expected or initial not in found:
         raise ValueError('Focus launcher aliases do not match the calendar')
 
-    for art in LAUNCHER_ART.values():
+    for art in dict.fromkeys(LAUNCHER_ART.values()):
         write_icon(res, 'focus', art, art)
     (res / 'raw').mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / 'shared/app-icons/calendar.json', res / 'raw/seasonal_icon_calendar.json')

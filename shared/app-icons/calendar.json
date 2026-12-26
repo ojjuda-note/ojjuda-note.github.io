@@ -1,48 +1,104 @@
 {
   "schemaVersion": 1,
-  "revision": "20261119-seasonal-icons-1",
+  "revision": "20261226-monthly-2",
   "timezone": "Asia/Seoul",
   "themes": [
-    "spring",
-    "summer",
-    "autumn",
-    "winter",
+    "m01",
+    "m02",
+    "m03",
+    "m04",
+    "m05",
+    "m06",
+    "m07",
+    "m08",
+    "m09",
+    "m10",
+    "m11",
+    "m12",
     "newyear",
     "seollal",
+    "samil",
+    "children",
+    "buddha",
+    "memorial",
+    "liberation",
     "chuseok",
+    "foundation",
+    "hangeul",
+    "dongji",
     "christmas"
   ],
   "seasons": [
     {
-      "theme": "spring",
+      "theme": "m01",
       "months": [
-        3,
-        4,
+        1
+      ]
+    },
+    {
+      "theme": "m02",
+      "months": [
+        2
+      ]
+    },
+    {
+      "theme": "m03",
+      "months": [
+        3
+      ]
+    },
+    {
+      "theme": "m04",
+      "months": [
+        4
+      ]
+    },
+    {
+      "theme": "m05",
+      "months": [
         5
       ]
     },
     {
-      "theme": "summer",
+      "theme": "m06",
       "months": [
-        6,
-        7,
+        6
+      ]
+    },
+    {
+      "theme": "m07",
+      "months": [
+        7
+      ]
+    },
+    {
+      "theme": "m08",
+      "months": [
         8
       ]
     },
     {
-      "theme": "autumn",
+      "theme": "m09",
       "months": [
-        9,
-        10,
+        9
+      ]
+    },
+    {
+      "theme": "m10",
+      "months": [
+        10
+      ]
+    },
+    {
+      "theme": "m11",
+      "months": [
         11
       ]
     },
     {
-      "theme": "winter",
+      "theme": "m12",
       "months": [
-        12,
-        1,
-        2
+        12
       ]
     }
   ],
@@ -63,6 +119,66 @@
       "start": "12-18",
       "end": "12-25",
       "eventDate": "12-25",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "samil",
+      "theme": "samil",
+      "start": "02-22",
+      "end": "03-01",
+      "eventDate": "03-01",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "children",
+      "theme": "children",
+      "start": "04-28",
+      "end": "05-05",
+      "eventDate": "05-05",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "memorial",
+      "theme": "memorial",
+      "start": "05-30",
+      "end": "06-06",
+      "eventDate": "06-06",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "liberation",
+      "theme": "liberation",
+      "start": "08-08",
+      "end": "08-15",
+      "eventDate": "08-15",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "foundation",
+      "theme": "foundation",
+      "start": "09-26",
+      "end": "10-03",
+      "eventDate": "10-03",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100
+    },
+    {
+      "id": "hangeul",
+      "theme": "hangeul",
+      "start": "10-02",
+      "end": "10-09",
+      "eventDate": "10-09",
       "leadDays": 7,
       "endOffsetDays": 0,
       "priority": 100
@@ -368,6 +484,266 @@
       "sourceId": "kasi-lunar",
       "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2035&mm=08&dd=15",
       "sourceResponseSha256": "db943765510bd87f3d1ab420aa7f60f472c106e788e933ae8f61cb515d113d9e"
+    },
+    {
+      "id": "buddha-2026",
+      "theme": "buddha",
+      "start": "2026-05-17",
+      "end": "2026-05-24",
+      "eventDate": "2026-05-24",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2026-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2026&mm=04&dd=08",
+      "sourceResponseSha256": "8a9980d18bcf09b94bfc6195be601020d76c4cacc25a7db242d702c7b5725aca"
+    },
+    {
+      "id": "dongji-2026",
+      "theme": "dongji",
+      "start": "2026-12-15",
+      "end": "2026-12-22",
+      "eventDate": "2026-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2027",
+      "theme": "buddha",
+      "start": "2027-05-06",
+      "end": "2027-05-13",
+      "eventDate": "2027-05-13",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2027-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2027&mm=04&dd=08",
+      "sourceResponseSha256": "687580613956669990dd4e79974473a70860878dd03594f2b68b812d4bca881c"
+    },
+    {
+      "id": "dongji-2027",
+      "theme": "dongji",
+      "start": "2027-12-15",
+      "end": "2027-12-22",
+      "eventDate": "2027-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2028",
+      "theme": "buddha",
+      "start": "2028-04-25",
+      "end": "2028-05-02",
+      "eventDate": "2028-05-02",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2028-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2028&mm=04&dd=08",
+      "sourceResponseSha256": "20630d6f744fd33c262709d4ba6bd075eefa1ac340a80292c44d3a9ef6cb860b"
+    },
+    {
+      "id": "dongji-2028",
+      "theme": "dongji",
+      "start": "2028-12-14",
+      "end": "2028-12-21",
+      "eventDate": "2028-12-21",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2029",
+      "theme": "buddha",
+      "start": "2029-05-13",
+      "end": "2029-05-20",
+      "eventDate": "2029-05-20",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2029-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2029&mm=04&dd=08",
+      "sourceResponseSha256": "e50a2c55c6139993ba0b1d93d18b8b524ddac9ba78fac05c98a972eee5dde7f2"
+    },
+    {
+      "id": "dongji-2029",
+      "theme": "dongji",
+      "start": "2029-12-14",
+      "end": "2029-12-21",
+      "eventDate": "2029-12-21",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2030",
+      "theme": "buddha",
+      "start": "2030-05-02",
+      "end": "2030-05-09",
+      "eventDate": "2030-05-09",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2030-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2030&mm=04&dd=08",
+      "sourceResponseSha256": "8014d920ddee4f207ad7fe92f414d40bbcd8e4068d029e48444fbf0db70de9fc"
+    },
+    {
+      "id": "dongji-2030",
+      "theme": "dongji",
+      "start": "2030-12-15",
+      "end": "2030-12-22",
+      "eventDate": "2030-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2031",
+      "theme": "buddha",
+      "start": "2031-05-21",
+      "end": "2031-05-28",
+      "eventDate": "2031-05-28",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2031-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2031&mm=04&dd=08",
+      "sourceResponseSha256": "3e51e92e88f2911320cd4d9a0a263c742b92b98950de3ab247069aee292fbe99"
+    },
+    {
+      "id": "dongji-2031",
+      "theme": "dongji",
+      "start": "2031-12-15",
+      "end": "2031-12-22",
+      "eventDate": "2031-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2032",
+      "theme": "buddha",
+      "start": "2032-05-09",
+      "end": "2032-05-16",
+      "eventDate": "2032-05-16",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2032-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2032&mm=04&dd=08",
+      "sourceResponseSha256": "be1bccd0794c34910290b1b267e399d50386d56e98dd0e61ab50cb90a0d2da27"
+    },
+    {
+      "id": "dongji-2032",
+      "theme": "dongji",
+      "start": "2032-12-14",
+      "end": "2032-12-21",
+      "eventDate": "2032-12-21",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2033",
+      "theme": "buddha",
+      "start": "2033-04-29",
+      "end": "2033-05-06",
+      "eventDate": "2033-05-06",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2033-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2033&mm=04&dd=08",
+      "sourceResponseSha256": "5b8bd0115f1685b6c84273c2723e180019ac5b6b4ec86db251599d664fb744e7"
+    },
+    {
+      "id": "dongji-2033",
+      "theme": "dongji",
+      "start": "2033-12-14",
+      "end": "2033-12-21",
+      "eventDate": "2033-12-21",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2034",
+      "theme": "buddha",
+      "start": "2034-05-18",
+      "end": "2034-05-25",
+      "eventDate": "2034-05-25",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2034-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2034&mm=04&dd=08",
+      "sourceResponseSha256": "ec7cc450ded2d64398c8edc117ef4df2246e3e9b6155e7c8cfd516c2284d5e89"
+    },
+    {
+      "id": "dongji-2034",
+      "theme": "dongji",
+      "start": "2034-12-15",
+      "end": "2034-12-22",
+      "eventDate": "2034-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
+    },
+    {
+      "id": "buddha-2035",
+      "theme": "buddha",
+      "start": "2035-05-08",
+      "end": "2035-05-15",
+      "eventDate": "2035-05-15",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 100,
+      "lunarDate": "2035-04-08",
+      "isLeapMonth": false,
+      "sourceId": "kasi-lunar",
+      "sourceUrl": "https://astro.kasi.re.kr/life/lunc?yyyy=2035&mm=04&dd=08",
+      "sourceResponseSha256": "e1fb59f07ee93f4e3782b75fb15a309583311b917d331bbdaf8538d66d8cad7a"
+    },
+    {
+      "id": "dongji-2035",
+      "theme": "dongji",
+      "start": "2035-12-15",
+      "end": "2035-12-22",
+      "eventDate": "2035-12-22",
+      "leadDays": 7,
+      "endOffsetDays": 0,
+      "priority": 90,
+      "sourceId": "seoul-solstice"
     }
   ],
   "lunarCoverage": {
@@ -381,7 +757,7 @@
       "url": "https://astro.kasi.re.kr/life/pageView/8",
       "endpoint": "https://astro.kasi.re.kr/life/lunc",
       "verifiedOn": "2026-11-19",
-      "method": "Lunar normal-month 01-01 and 08-15; all 20 dates verified using SOLC_YYYY/SOLC_MM/SOLC_DD from the public converter response."
+      "method": "Lunar normal-month 01-01 and 08-15; all 20 dates verified using SOLC_YYYY/SOLC_MM/SOLC_DD from the public converter response. Normal-month 04-08 checked for 2026–2035 on 2026-12-26."
     },
     {
       "id": "korean-lunar-calendar",
@@ -390,6 +766,12 @@
       "version": "0.4.0",
       "packageUrl": "https://pypi.org/project/korean-lunar-calendar/0.4.0/",
       "method": "Independent calculation with setLunarDate(year, month, day, False), matched all 20 KASI results."
+    },
+    {
+      "id": "seoul-solstice",
+      "name": "December solstice in Seoul, KST",
+      "url": "https://www.timeanddate.com/calendar/seasons.html?n=235",
+      "verifiedOn": "2026-12-26"
     }
   ]
 }

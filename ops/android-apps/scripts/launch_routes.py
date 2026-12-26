@@ -8,6 +8,7 @@ strings and web manifest are defined here instead of being read from a
 baseline.
 """
 from copy import deepcopy
+from monthly_art import BRANDS
 from urllib.parse import urlparse
 
 WEB_ORIGIN = "https://ojjuda.kr"
@@ -138,6 +139,8 @@ def native_strings(app):
             or start.fragment or not start.path.startswith(route["scope"])):
         raise ValueError("Untrusted start route for " + app)
     if app in NEW_APPS:
+        if app != 'admin' and NEW_APPS[app]['short_name'] != '오쭈다 ' + BRANDS['star' if app == 'sleep' else app][0]:
+            raise ValueError('Launcher lettering does not match ' + app)
         spec = NEW_APPS[app]
         strings = {
             "appName": spec["name"],
@@ -192,7 +195,7 @@ def direct_entry(app, original):
     if original.get("package") != "kr.ojjuda." + app:
         raise ValueError("Verified application ID does not match " + app)
     route = LAUNCH_ROUTES[app]
-    display_name = {"agit": "오쭈다 라운지", "park": "오쭈다 마음", "pajang": "오쭈다 소개팅"}[app]
+    display_name = '오쭈다 ' + BRANDS[app][0]
     strings = dict(original["strings"])
     strings.update({
         "appName": display_name, "launcherName": display_name,

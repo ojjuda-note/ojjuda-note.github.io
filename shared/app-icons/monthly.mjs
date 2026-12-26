@@ -1,28 +1,28 @@
-import {selectTheme, toKstDate} from './selector.mjs?v=20261210-monthly1';
+import {selectTheme, toKstDate} from './selector.mjs?v=20261226-monthly2';
 
-const APPS = new Set(['agit', 'pajang', 'park', 'focus', 'star', 'lifetime', 'admin']);
-const REVISION = '20261210-monthly1';
+const APPS = new Set(['agit', 'pajang', 'park', 'focus', 'star', 'lifetime', 'sleep', 'admin']);
+const REVISION = '20261226-monthly2';
 const ADMIN_REVISION = '20261211-admin-icons1';
 const DAY = 86400000;
 const KST_OFFSET = 9 * 3600000;
 
-// Match Android CalendarConfig.selectLauncher while keeping the existing
-// eight-theme PWA selector unchanged. Unknown lunar years use the monthly art.
 export function selectMonthlyTheme(input = new Date(), calendar) {
+  return selectTheme(input, calendar);
+}
+
+// Administrator assets retain their independently approved schedule.
+export function adminTheme(input, calendar) {
   const date = toKstDate(input);
-  const month = Number(date.slice(5, 7));
-  const day = Number(date.slice(8, 10));
-  if (month === 12) return day <= 25 ? 'christmas' : 'newyear';
-  if (month === 1 && day === 1) return 'newyear';
-  const event = selectTheme(date, calendar);
-  if (event === 'seollal' || event === 'chuseok') return event;
-  return 'm' + String(month).padStart(2, '0');
+  if (date.slice(5, 7) === '12') return date.slice(8) <= '25' ? 'christmas' : 'newyear';
+  const theme = selectTheme(date, calendar);
+  return ['seollal', 'chuseok', 'newyear'].includes(theme) ? theme : 'm' + date.slice(5, 7);
 }
 
 export function monthlyIconURL(app, input = new Date(), calendar) {
   if (!APPS.has(app)) throw new TypeError('Unknown monthly icon app: ' + app);
   const revision = app === 'admin' ? ADMIN_REVISION : REVISION;
-  return `/shared/app-icons/monthly/${app}/${selectMonthlyTheme(input, calendar)}.svg?v=${revision}`;
+  const theme = app === 'admin' ? adminTheme(input, calendar) : selectMonthlyTheme(input, calendar);
+  return `/shared/app-icons/monthly/${app}/${theme}.svg?v=${revision}`;
 }
 
 export function updateMonthlyIcons(root, input = new Date(), calendar) {
@@ -32,7 +32,7 @@ export function updateMonthlyIcons(root, input = new Date(), calendar) {
     if (!APPS.has(app)) continue;
     const src = monthlyIconURL(app, input, calendar);
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-    img.dataset.iconTheme = theme;
+    img.dataset.iconTheme = app === 'admin' ? adminTheme(input, calendar) : theme;
   }
 }
 

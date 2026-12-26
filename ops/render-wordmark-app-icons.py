@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Render Ojjuda's exact Korean wordmarks and their eight seasonal treatments.
+"""Render Ojjuda's exact Korean wordmarks and their monthly and special treatments.
 
-The checked-in font is a renamed seven-Hangul-glyph OFL subset. SVG outputs
+The checked-in font is a renamed OFL subset. SVG outputs
 contain outlines, so public icons and Android do not download or load a font.
 Requires Python 3, Pillow, fontTools and Inkscape; see the artwork README.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import runpy
+import sys
+from xml.etree import ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from functools import lru_cache
 import json
 from pathlib import Path
 import shutil
@@ -18,13 +23,22 @@ import subprocess
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'brand/app-icons'
 WORDMARK = ART / 'wordmark'
 FONT = WORDMARK / 'font/OjjudaIconLettering-Regular.ttf'
-APPS = {'agit': '아지트', 'park': '공원', 'pajang': '파장'}
+sys.dont_write_bytecode = True
+svg_document = runpy.run_path(str(ROOT / 'ops/build-monthly-web-icons.py'))['svg_document']
+from monthly_art import (BRANDS, PASTELS, MONTHS, EVENTS, ACCENTS, HIGHLIGHTS,
+                         Painting, badge, mix, GOLD, THEMES as ACTIVE)
+
+APPS = {app: BRANDS[app][0] for app in ('agit', 'park', 'pajang', 'lifetime', 'star', 'focus')}
+NAMES = {**APPS, 'sleep': APPS['star']}
+WORDS = ('agit', 'park', 'pajang')
+LABELS = dict(zip(ACTIVE, [f'{i}월' for i in range(1, 13)] +
+                  '신정 설날 삼일절 어린이날 부처님오신날 현충일 광복절 추석 개천절 한글날 동지 크리스마스'.split()))
 THEMES = {
     'spring': ('봄', ('#155D56', '#3D6D43', '#825176'), '#F5B6CE'),
     'summer': ('여름', ('#086578', '#33703E', '#7152A0'), '#89E3D0'),
@@ -106,7 +120,7 @@ def decorations(theme, top, bottom, accent):
     raise ValueError(theme)
 
 
-def wordmark(font, word, width):
+def wordmark(font, word, width, center=513, angle=-3):
     glyphs = font.getGlyphSet()
     cmap = font.getBestCmap()
     paths, all_bounds = [], []
@@ -128,15 +142,15 @@ def wordmark(font, word, width):
     scale = width / (x1-x0)
     height = (y1-y0)*scale
     tx = 512-width/2-x0*scale
-    ty = 513+height/2+y0*scale
-    body = f'<g transform="rotate(-3 512 513)"><g transform="translate({tx:.6f} {ty:.6f}) scale({scale:.8f} {-scale:.8f})">' + ''.join(paths) + '</g></g>'
-    return body, 513-height/2, 513+height/2
+    ty = center+height/2+y0*scale
+    body = f'<g transform="rotate({angle} 512 {center})"><g transform="translate({tx:.6f} {ty:.6f}) scale({scale:.8f} {-scale:.8f})">' + ''.join(paths) + '</g></g>'
+    return body, center-height/2, center+height/2
 
 
-def svg_source(app, theme, font):
+def original_wordmark(app, theme, font):
     title, backgrounds, accent = THEMES[theme]
     bg = backgrounds[list(APPS).index(app)]
-    word, top, bottom = wordmark(font, APPS[app], 722 if app == 'agit' else 698)
+    word, top, bottom = wordmark(font, APPS[app], 722 if len(APPS[app]) == 3 else 698)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="{APPS[app]} {title} 앱 아이콘">
   <title>{APPS[app]} · {title}</title>
   <desc>큰 한글 이름과 계절 장식. Bagel Fat One 기반 OFL 서브셋을 윤곽선으로 렌더링했습니다.</desc>
@@ -155,6 +169,95 @@ def svg_source(app, theme, font):
 '''
 
 
+@lru_cache(maxsize=None)
+def symbol(app, themed):
+    if app == 'focus':
+        # Original 64-unit brand_mark.xml aperture blades and brackets.
+        ns = '{http://schemas.android.com/apk/res/android}'
+        root = ET.parse(ROOT / 'features/focus/app/src/main/res/drawable/brand_mark.xml')
+        blades = ''.join(f'<path transform="rotate({g.get(ns+"rotation")} 32 32)" '
+                         f'd="{g.find("path").get(ns+"pathData")}" fill="{color}"/>'
+                         for g, color in zip(root.findall('group'),
+                         ('#533085', '#8057AD', '#5B3887', '#9C78CC', '#664590', '#765CA8')))
+        return (f'<g transform="translate(256 138) scale(8)"><path d="{root.find("path").get(ns+"pathData")}" '
+                f'fill="none" stroke="#553773" stroke-width="3.4" stroke-linecap="round"/>{blades}</g>')
+    # Extracted once from the original masters above the label. No old text.
+    data = (WORDMARK / f'{app}-symbol.png').read_bytes()
+    if themed:
+        colors = {'lifetime': ['#1B1533', '#3C345C', '#F0E8D4', '#182A4A'],
+                  'star': ['#0A0E16', '#E2EDFF', '#A5BDE1']}[app]
+        args = ['-transparent', colors[0]]
+        for before, after in zip(colors[1:], ['#FFDB7F', '#755120', '#3D2640']
+                                 if app == 'lifetime' else ['#374479', '#7E84BA']):
+            args.extend(['-fill', after, '-opaque', before])
+        data = subprocess.check_output(['convert', 'png:-', *args, '-strip', 'png:-'], input=data)
+    uri = 'data:image/png;base64,' + base64.b64encode(data).decode()
+    position = 'x="116" y="77" width="792" height="594"' if themed else 'width="1024" height="768"'
+    return f'<image {position} xlink:href="{uri}"/>'
+
+
+def ornament(theme, x, y, scale):
+    drawing = Painting()
+    accent = ACCENTS[theme]
+    drawing.swatches = {key: accent for key in
+                        (GOLD, '#FFCEE0', '#FFE59A', '#BFF579', '#FF7688', '#FFE285')}
+    drawing.group(x, y, scale)
+    badge(drawing, theme, accent)
+    drawing.end()
+    svg = svg_document(ET.fromstring(drawing.xml(800, 48)))
+    return '<g fill="none">' + svg[svg.index('<g '):svg.index('</svg>')] + '</g>'
+
+
+def svg_source(app, theme, font):
+    if app in WORDS and theme not in ACTIVE:
+        return original_wordmark(app, theme, font)
+    if theme == 'default':
+        bg, ink = {'star': ('#0A0E16', '#E2EDFF'), 'lifetime': ('#1B1533', '#F0E8D4')}[app]
+        word, _, _ = wordmark(font, APPS[app], 616 if app == 'lifetime' else 470, 874, 0)
+        content = symbol(app, False) + f'<g fill="{ink}">{word}</g>'
+    else:
+        light, base, ink = PASTELS['star' if app == 'sleep' else app]
+        accent = ACCENTS[theme]
+        bg = mix(light, base, .35)
+        if app in HIGHLIGHTS[theme]:
+            bg = mix(bg, accent, .08)
+        if app in WORDS:
+            word, top, bottom = wordmark(font, NAMES[app], 698 if app == 'park' else 722)
+            content = (f'<g transform="translate(0 10)" fill="{base}">{word}</g>'
+                       f'<g fill="{ink}">{word}</g>' + ornament(theme, 699, round(top-97), 1.05))
+            y = round(bottom + 61)
+            line = (f'M310 {y}q40 -28 80 0t80 0t80 0t80 0t80 0' if theme in MONTHS[5:8]
+                    else f'M340 {y}q170 31 344 -4')
+            content += f'<path d="{line}" fill="none" stroke="{accent}" stroke-width="15" stroke-linecap="round"/>'
+        elif app == 'sleep':
+            # The standalone moon keeps its original silhouette and four-point star.
+            bg = '#000000'
+            content = ('<g transform="translate(112 112)" fill="#DC863E"><circle cx="387" cy="422" r="236"/>'
+                       '<circle cx="476" cy="334" r="206" fill="black"/>'
+                       '<path d="M515 225L527 269L566 282L527 294L515 338L502 294L462 282L502 269Z"/></g>'
+                       + ornament(theme, 478, 490, .92))
+        else:
+            word, _, _ = wordmark(font, NAMES[app], {'lifetime': 653, 'star': 411, 'focus': 535}[app], 685 if app == 'lifetime' else 737, 0)
+            content = (symbol(app, True) + f'<g fill="{ink}">{word}</g>'
+                       + ornament(theme, 776, 295, .79))
+    title = NAMES[app] + ' · ' + LABELS.get(theme, '기본')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="{title}">'
+            f'<title>{title}</title><rect width="1024" height="1024" fill="{bg}"/>{content}</svg>\n')
+
+
+def verify_lettering(image, app):
+    # Isolate the solid ink, excluding the offset shadow and antialias fringe.
+    ink = PASTELS[app][2]
+    channels = ImageChops.difference(image, Image.new('RGB', image.size, ink)).split()
+    delta = ImageChops.lighter(ImageChops.lighter(*channels[:2]), channels[2])
+    letters = delta.point([255] + [0] * 255)
+    outside = Image.new('L', image.size, 255)
+    ImageDraw.Draw(outside).ellipse((103, 103, 921, 921), fill=0)
+    if not letters.getbbox() or ImageChops.multiply(letters, outside).getbbox():
+        raise ValueError(f'Missing or clipped lettering in {app}')
+
+
 def render(item):
     app, theme, source = item
     svg = WORDMARK / 'sources' / app / f'{theme}.svg'
@@ -171,7 +274,10 @@ def render(item):
     with Image.open(png) as image:
         if image.size != (1024, 1024) or image.convert('RGBA').getextrema()[3] != (255, 255):
             raise ValueError(f'Not an opaque 1024px icon: {png}')
-        image.convert('RGB').save(png, optimize=True)
+        rgb = image.convert('RGB')
+        if theme in ACTIVE and app in APPS:
+            verify_lettering(rgb, app)
+        rgb.save(png, optimize=True)
     return {'app': app, 'theme': theme, 'path': str(png.relative_to(ROOT)), 'sha256': sha256(png.read_bytes()).hexdigest(), 'bytes': png.stat().st_size}
 
 
@@ -185,16 +291,46 @@ def rounded_icon(path, size):
 
 
 def previews():
-    # Proof sheets show the actual regular crop, not a larger artwork mock-up.
+    # Show the exact regular crop, in calendar order. The small sheet is 1:1.
+    label = ImageFont.truetype('NotoSansCJK-Bold.ttc', 22)
+    title = ImageFont.truetype('NotoSansCJK-Bold.ttc', 34)
+    def sheet(sets, size, filename):
+        dx, dy = size + 22, size + 24
+        section = 107 + 6 * dy
+        image = Image.new('RGB', (183 + 12 * dx, 22 + section * len(sets)), '#F9F7F3')
+        draw = ImageDraw.Draw(image)
+        for panel, themes in enumerate(sets):
+            y = panel * section
+            heading = '월별 아이콘' if themes == MONTHS else '명절과 기념일'
+            draw.text((28, y + 16), f'{heading}    {size}px', font=title, fill='#272844')
+            for col, theme in enumerate(themes):
+                x = 164 + col * dx
+                name = LABELS[theme]
+                small = ImageFont.truetype('NotoSansCJK-Bold.ttc',
+                                           min(22, int(dx / len(name))))
+                draw.text((x + size/2, y + 78), name, anchor='mm', font=small, fill='#545470')
+                for row, app in enumerate(APPS):
+                    top = y + 107 + row * dy
+                    if not col:
+                        draw.text((27, top + size/2), APPS[app], font=label, anchor='lm', fill='#323349')
+                    icon = rounded_icon(ART / 'seasonal' / app / f'{theme}.png', size)
+                    image.paste(icon, (x, top), icon)
+        image.save(WORDMARK / filename, optimize=True)
+    sheet([MONTHS], 192, 'monthly-preview.png')
+    sheet([EVENTS], 192, 'events-preview.png')
+    sheet([MONTHS, EVENTS], 48, 'readability-48.png')
+
+
+    # Keep previously published proof-sheet URLs valid with the new names.
     typeface = ImageFont.truetype(str(FONT), 38)
     all_seasons = Image.new('RGB', (1664, 768), '#F4F2ED')
-    for row, app in enumerate(APPS):
+    for row, app in enumerate(WORDS):
         for col, theme in enumerate(THEMES):
             icon = rounded_icon(ART / 'seasonal' / app / f'{theme}.png', 176)
             all_seasons.paste(icon, (col*208+16, row*256+48), icon)
     all_seasons.save(WORDMARK / 'seasonal-preview.png', optimize=True)
     hero = Image.new('RGB', (1500, 560), '#F4F2ED')
-    for col, app in enumerate(APPS):
+    for col, app in enumerate(WORDS):
         icon = rounded_icon(ART / 'seasonal' / app / 'autumn.png', 384)
         hero.paste(icon, (col*500+58, 70), icon)
         draw = ImageDraw.Draw(hero)
@@ -203,7 +339,7 @@ def previews():
     small = Image.new('RGB', (800, 330), '#F4F2ED')
     draw = ImageDraw.Draw(small)
     label = ImageFont.truetype(str(FONT), 28)
-    for col, app in enumerate(APPS):
+    for col, app in enumerate(WORDS):
         x = col*260+32
         draw.text((x, 15), APPS[app], fill='#3A4540', font=label)
         for row, theme in enumerate(('autumn', 'christmas')):
@@ -223,17 +359,21 @@ def main():
     if not shutil.which('inkscape'):
         raise SystemExit('Inkscape is required to render the outlined SVG artwork.')
     font = TTFont(FONT)
-    work = [(app, theme, svg_source(app, theme, font)) for app in APPS for theme in THEMES]
+    work = []
+    for app in NAMES:
+        extra = list(THEMES)[:4] if app in WORDS else ['default'] if app in ('star', 'lifetime') else []
+        for theme in [*ACTIVE, *extra]:
+            work.append((app, theme, svg_source(app, theme, font)))
     with ThreadPoolExecutor(max_workers=4) as pool:
         records = list(pool.map(render, work))
     # The six top-level assets are the current default wordmark, not stale art.
-    for app in APPS:
+    for app in WORDS:
         image = Image.open(ART / 'seasonal' / app / 'summer.png')
         image.save(ART / f'{app}-maskable-1024.png', optimize=True)
         image.crop((112, 112, 912, 912)).resize((1024, 1024), Image.Resampling.LANCZOS).save(ART / f'{app}-1024.png', optimize=True)
-    (WORDMARK / 'inventory.json').write_text(json.dumps({'revision': '20261120-korean-wordmarks-1', 'names': APPS, 'masters': records}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    (WORDMARK / 'inventory.json').write_text(json.dumps({'revision': '20261226-monthly2', 'names': APPS, 'masters': records}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     previews()
-    print(json.dumps({'masters': len(records), 'totalBytes': sum(r['bytes'] for r in records), 'preview': str((WORDMARK / 'preview.png').relative_to(ROOT))}, ensure_ascii=False))
+    print(json.dumps({'masters': len(records), 'totalBytes': sum(r['bytes'] for r in records), 'preview': str((WORDMARK / 'monthly-preview.png').relative_to(ROOT))}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
