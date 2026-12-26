@@ -52,7 +52,7 @@ async function settingsListLayout(page, name) {
     };
   });
   assert.ok(layout.page.width <= 751, `${name} stays within the 750px settings width`);
-  assert.ok(layout.groups.length >= 5, `${name} retains all settings sections`);
+  assert.ok(layout.groups.length === 4, `${name} retains all settings sections`);
   for (const [index, group] of layout.groups.entries()) {
     assert.ok(Math.abs(group.x - layout.groups[0].x) <= 1 && Math.abs(group.width - layout.groups[0].width) <= 1,
       `${name} aligns its sections in one column`);
@@ -148,7 +148,7 @@ async function worldFixture(context, mobile, errors) {
   await page.addScriptTag({ content: sectionRuntime + friendRenderer + renderer + noteLinkRenderer });
   await page.addScriptTag({ content: doorAction });
   await page.evaluate(() => renderMy());
-  assert.equal(await page.locator('[data-my-group="admin"]').count(), 0, 'member menu omits the administrator entry');
+  assert.equal(await page.locator('a[href="/admin/app/"]').count(), 0, 'member menu omits the administrator entry');
   assert.equal(await page.locator('[data-notifications-slot]').count(), 0,
     'World menu omits the oversized notification shortcut');
   assert.deepEqual(await page.locator('.world-settings-page .ojjuda-settings-heading').allTextContents(),
@@ -217,11 +217,16 @@ async function worldFixture(context, mobile, errors) {
   await fitsViewport(page, 'dark World settings');
   await settingsListLayout(page, 'dark World settings');
   assert.equal(await page.locator('[data-act="theme"],[data-act="accent"]').count(), 0, 'saved legacy choices do not restore manual appearance controls');
-  await page.evaluate(() => { D.isAdmin = true; renderMy(); });
-  await page.locator('[data-my-group="admin"] > summary').click();
-  assert.equal(await page.locator('[data-act="tab"][data-tab="admin"]').isVisible(), true);
+  await page.evaluate(() => {
+    g.tab='my';
+    D.user={...D.user,id:'admin-fixture'};
+    window.S={rpc:async name=>({data:name==='is_admin'})};
+    renderMy();
+  });
+  await page.getByRole('link',{name:'오쭈다 관리자 앱 다운로드'}).waitFor();
+  assert.equal(await page.locator('a[href="/admin/app/"]').count(),1);
   await page.evaluate(() => { D.online = false; D.user = null; renderMy(); });
-  assert.equal(await page.locator('[data-my-group="admin"]').count(), 0, 'offline mode cannot retain an administrator entry');
+  assert.equal(await page.locator('a[href="/admin/app/"]').count(), 0, 'offline mode cannot retain an administrator entry');
   assert.equal(await page.locator('[data-act="member-info-open"], [data-act="logout"], [data-act="pw-open"], [data-act="account-delete-open"], [data-act="unblock"], [data-act="door-toggle"]').count(), 0,
     'guest menus never reveal signed-in account actions');
   const guestAccount = page.locator('.ojjuda-settings-group[aria-label="내 계정"] [data-guest-account="agit"]');
@@ -337,7 +342,7 @@ async function noteFixture(context, mobile, errors) {
   await page.waitForFunction(() => session?.user?.id === 'fixture-member' && ready);
   await openSettings();
   assert.deepEqual(await settings.locator('.ojjuda-settings-heading').allTextContents(),
-    ['내 정보','이용 설정','활동·도움']);
+    ['내 정보','이용 설정','활동·도움','다른 앱 열기']);
   assert.equal(await settings.locator('[data-park-settings="admin"]').count(),0,'ordinary members have no administrator action');
   assert.equal(await settings.locator('details[open]').count(),0,'Park settings start closed');
   const account = settings.locator('details').filter({has:page.locator('[data-park-settings="nickname"]')});

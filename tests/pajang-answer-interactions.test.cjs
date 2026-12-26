@@ -23,7 +23,7 @@ function bundle(){return bundled??=build({stdin:{resolveDir:feature,loader:'tsx'
   }
   function History(){const likes=useAnswerLikes();
     if(!likes.observed){likes.observed=true;const hydrate=likes.hydrate;likes.hydrate=(rows,version)=>{window.observeHydration(rows);hydrate(rows,version);};}
-    return <MyAnswers owner={window.member} answered={window.answered} revision={window.revision} onWrite={window.writeAnswer} onEdit={window.choose}/>;
+    return <MyAnswers owner={window.member} answered={window.answered} revision={window.revision} onWrite={window.writeAnswer} onEdit={window.choose} onDelete={window.removeAnswer}/>;
   }
   window.renderFixture=()=>root.render(window.mode==='likes'
     ?<AnswerLikesProvider key={window.member+window.generation} owner={window.member}><Copies/></AnswerLikesProvider>
@@ -39,13 +39,13 @@ async function fixture(t,{mode='likes',rpc,question={},shortTimeout=false}={}){
   const dom=new JSDOM('<!doctype html><div id="root"></div>',{
     url:'https://pajang.test/features/pajang/station.html',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,listeners=new Set();
-  const state={calls:[],chosen:[],busy:[],dirty:[],saved:0,existing:[],myAnswers:0,writes:0,hydrated:[],
+  const state={calls:[],chosen:[],deleted:[],busy:[],dirty:[],saved:0,existing:[],myAnswers:0,writes:0,hydrated:[],
     liked:false,likeCount:2,session:{access_token:'owner-token',user:{id:'auth-owner',is_anonymous:false}}};
   w.mode=mode;w.member='person-owner';w.generation=0;w.revision=0;
   w.answered=false;w.writeAnswer=()=>state.writes++;w.observeHydration=rows=>state.hydrated.push(clone(rows));
   w.answer={peer:'person-peer',day:'2026-11-18',slot:'am',question:'좋아하는 휴식은?',liked:false,likeCount:2};
   w.question={day:'2026-11-17',slot:'pm',question:'약속이 갑자기 취소되면 보통 무엇을 하나요?',answered:false,...question};
-  w.choose=value=>state.chosen.push(clone(value));w.busy=value=>state.busy.push(value);w.dirty=value=>state.dirty.push(value);
+  w.removeAnswer=value=>state.deleted.push(clone(value));w.choose=value=>state.chosen.push(clone(value));w.busy=value=>state.busy.push(value);w.dirty=value=>state.dirty.push(value);
   w.saved=()=>{state.saved++;return true;};w.existing=value=>state.existing.push(clone(value));w.myAnswers=()=>state.myAnswers++;
   state.changeUser=(id,notify=true)=>{
     state.session=id?{access_token:id+'-token',user:{id,is_anonymous:false}}:null;
@@ -216,13 +216,15 @@ test('a replaced answer stays readable only in My Answers without edit, like, or
   assert.equal(card.querySelector('h3').textContent,archived.question);
   assert.ok(card.textContent.includes(archived.body));
   assert.match(card.textContent,/교체된 질문.*나에게만 보여요/);
-  assert.equal(card.querySelectorAll('button').length,0);
+  assert.deepEqual([...card.querySelectorAll('button')].map(b=>b.textContent),['답변 삭제']);
+  card.querySelector('button').click();
+  assert.deepEqual(f.state.deleted,[archived]);
   assert.deepEqual(f.state.hydrated,[[]]);
   [...f.w.document.querySelectorAll('.own-history button')].find(button=>button.textContent==='내 답변 쓰기').click();
   assert.equal(f.state.writes,1,'the preserved answer does not block writing the new question');
 });
 
-test('new and replaced answers in the same round retain separate cards and only the current row has actions',async t=>{
+test('new and replaced answers in the same round retain separate cards and only the current row allows edits and likes',async t=>{
   const active={day:'2026-11-17',slot:'pm',question:'새로 나온 질문',body:'새 질문의 답변',samples:['새 보기'],likeCount:3,liked:false};
   const archived={...active,question:'교체 전의 질문',body:'기존 질문의 답변',samples:['기존 보기'],
     superseded:true,replacementId:'replacement-one',likeCount:19,liked:true};
@@ -237,7 +239,10 @@ test('new and replaced answers in the same round retain separate cards and only 
   items=[archived,{...active,body:'수정한 새 질문의 답변'}];f.w.revision++;f.w.renderFixture();
   await wait(()=>f.w.document.querySelector('.own-history article h3')?.textContent===archived.question);
   const cards=[...f.w.document.querySelectorAll('.own-history article')];
-  assert.equal(cards[0].querySelectorAll('button').length,0);
+  assert.deepEqual([...cards[0].querySelectorAll('button')].map(b=>b.textContent),['답변 삭제']);
+  cards[0].querySelector('button').click();
+  assert.deepEqual(f.state.deleted,[archived]);
+  assert.equal(cards[1].querySelectorAll('.own-answer-actions button').length,2);
   assert.ok(cards[0].textContent.includes(archived.body));
   assert.ok(cards[1].textContent.includes('수정한 새 질문의 답변'));
 });

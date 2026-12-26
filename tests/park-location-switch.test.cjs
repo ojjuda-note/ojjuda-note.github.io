@@ -125,7 +125,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'true', 'a member opens the writer with location on by default');
     assert.equal(run('writingPosition.latitude'), 36.3501);
     assert.equal(geo.calls, 1);
-    assert.equal(status().textContent, '오쭈다 마음에서 위치를 사용해요.');
+    assert.equal(status().textContent, '이 카드에 확인된 위치를 함께 저장해요.');
 
     // 직접 끈 경우: 공원 설정으로 저장되고, 다시 열어도 꺼진 상태이며 GPS를 부르지 않는다.
     await click();
@@ -163,13 +163,18 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'true', 'the saved on choice survives closing the writer mid-fix');
     assert.equal(run('writingPosition.latitude'), 36.3501);
 
-    // 휴대폰 위치 확인이 실패해도 스위치는 켜짐을 지키고 이유를 보여 준다.
-    run('window.OjjudaLocation.forget(session.user.id)');   // 최근에 받은 위치를 버리고 휴대폰에 다시 묻는다
+    // A fresh fix is reused. Clear both caches before exercising GPS failure and permission prompts.
+    const cachedCalls=geo.calls;
+    close(); await open();
+    assert.equal(geo.calls,cachedCalls);
+    assert.equal(run('writingPosition.latitude'),36.3501);
+    // 휴대폰 위치 확인이 실패해도 스위치는 켜짐을 지키고 위치 없이 공개됨을 알린다.
+    run('nearbyPosition=null;window.OjjudaLocation.forget(session.user.id)');   // 최근에 받은 위치를 버리고 휴대폰에 다시 묻는다
     geo.mode = 'fail'; geo.failCode = 1;
     close(); await open();
     assert.equal(switchState(), 'true', 'a failed fix leaves the switch on');
     assert.equal(status().hidden, false);
-    assert.match(status().textContent, /권한이 막혀/);
+    assert.match(status().textContent, /현재 위치 미확인.*위치 없이 공개/);
     assert.equal(run('writingPosition'), null, 'a failed fix saves no location with the card');
     assert.equal(parkStored().enabled, true);
     geo.mode = 'ok';
@@ -178,6 +183,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(run('writingPosition.latitude'), 36.3501);
 
     // 브라우저 위치 권한이 아직 허용 전이어도 설정은 켜짐이고, 한 번 누르면 확인한다.
+    run('nearbyPosition=null;window.OjjudaLocation.forget(session.user.id)');
     geo.permission = 'prompt';
     const callsBeforePrompt = geo.calls;
     close(); await open();
