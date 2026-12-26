@@ -217,7 +217,7 @@
     seven: [['일주일을 함께했어요! 🎉', '오쭈다에 따뜻한 발자국을 남겨 주셨네요. 앞으로도 반갑게 맞이할게요.']],
     thirty: [['한 달 동안 함께했네요! 🎊', '오쭈다에 쌓인 하루하루가 소중해요. 늘 편하게 들러 주세요.']],
     month: [['우리 벌써 한 달째 만나요! 🌼', '자주 오든 가끔 오든, 오쭈다는 언제나 반갑게 맞이할게요.']],
-    week: [['오쭈다와 일주일째예요! 💕', '아지트에 들른 지도 벌써 일주일. 오늘도 반가운 얼굴을 만나 봐요.']],
+    week: [['오쭈다와 일주일째예요! 💕', '오쭈다 라운지에 들른 지도 벌써 일주일. 오늘도 반가운 얼굴을 만나 봐요.']],
     away: [
       ['오랜만이에요! 잘 지내셨어요? 🌿', '오지 못했던 날은 신경 쓰지 마세요. 오늘 다시 만난 것만으로도 기뻐요.'],
       ['다시 만나니 더 반가워요 💛', '바쁜 날들 잘 보내셨나요? 잠시 쉬어 갈 자리는 늘 여기 있어요.']
@@ -244,7 +244,7 @@
     ],
     evening: [
       ['오늘 하루도 수고 많으셨어요 🌆', '잘한 일도, 아쉬운 일도 잠시 내려놓고 편안히 놀다 가세요.'],
-      ['저녁 인사하러 왔어요 🌙', '오늘 하루는 어땠나요? 이야기하고 싶다면 공원에 한마디 남겨 보세요.']
+      ['저녁 인사하러 왔어요 🌙', '오늘 하루는 어땠나요? 이야기하고 싶다면 오쭈다 마음에 한마디 남겨 보세요.']
     ],
     dawn: [
       ['아직 안 주무셨군요 🌙', '마음이 복잡한 밤이라면 잠깐 쉬어 가세요. 휴식도 꼭 챙기시고요.'],
@@ -315,7 +315,7 @@
     }
     rows.unshift({ id: 'join-benefits', type: 'join', name: '비회원 가입 혜택',
       condition: '비회원이 새로 접속할 때마다', group: '가입', title: '우리 모임의 파티룸에 어서 와요!',
-      body: '공원 카드 꾸미기와 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
+      body: '오쭈다 마음 카드 꾸미기와 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
     return rows;
   }
   function greetingFor(type, context) {
@@ -415,7 +415,7 @@
     dialog.querySelector('#agit-welcome-copy').textContent = greeting.body;
     const next = dialog.querySelector('.agit-welcome-next');
     const destination = greeting.type === 'rank_overtaken' || greeting.type === 'new_record' ? 'arcade' : 'park';
-    next.textContent = previewOnly ? '미리보기 닫기' : destination === 'arcade' ? '오락실 가기 ↗' : '공원 산책하기 ↗';
+    next.textContent = previewOnly ? '미리보기 닫기' : destination === 'arcade' ? '오락실 가기 ↗' : '오쭈다 마음 산책하기 ↗';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', close);
     next.addEventListener('click', () => {
@@ -445,7 +445,7 @@
       '<h2 id="agit-welcome-title">우리 모임의 파티룸에 어서 와요!</h2>' +
       '<p id="agit-welcome-copy">“이번에 새로 왔어요!” 그룹에서 인사하고, 친구들과 모임 사진을 나눠요.</p>' +
       '<details class="agit-join-more"><summary>회원 혜택 보기 <span aria-hidden="true">＋</span></summary><ul class="agit-join-benefits">' +
-      '<li><span>공원 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
+      '<li><span>오쭈다 마음 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
       '<li><span>매일 방문 도장 찍기</span></li>' +
       '</ul></details><div class="agit-welcome-actions">' +
       '<button type="button" class="agit-welcome-okay">무료로 가입하기</button>' +

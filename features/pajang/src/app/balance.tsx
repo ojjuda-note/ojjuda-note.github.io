@@ -208,8 +208,8 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
       </div>
       <div className="pajang-answer-card">
       {!station.me?<div className="balance-join">
-        <p>오늘의 {topicWord(label)} 파장에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
-        <button type="button" className="primary wide" onClick={onSetup}>파장에 참여하기<I n="arrow" s={17}/></button>
+        <p>오늘의 {topicWord(label)} 오쭈다 소개팅에 참여하면 바로 열려요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열리고, 같은 선택을 한 사람과 신호를 나눠 보세요.</p>
+        <button type="button" className="primary wide" onClick={onSetup}>오쭈다 소개팅에 참여하기<I n="arrow" s={17}/></button>
       </div>:!currentQuestion?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>:!isBalance?<QuestionBody key={answerDeletionRevision} station={station} onAnswer={onAnswer} onDeleteAnswer={onDeleteAnswer} busy={pending}
         onShowSide={()=>onShowSide("all")}/>:error&&!data?<p className="notice" role="alert">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>다시 시도</button></p>:
         !question?(data?<p className="notice" role="status">새 질문을 준비하고 있어요.</p>
@@ -264,7 +264,7 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               <span className="balance-total" role="status">{total}명 참여</span>
             </div>
             {voted&&total<5?<p className="balance-small-sample" role="status">아직 {total}명 참여했어요. 인원수가 늘면 비율도 보여 드려요.</p>:null}
-            {voted&&/별\s*(?:보기|보러|을\s*보)|밤하늘|별자리/.test(choices[mine]??"")?<a className="secondary wide" href="/star/" target="_top">별보기에서 오늘 하늘 보기 <I n="right" s={16}/></a>:null}
+            {voted&&/별\s*(?:보기|보러|을\s*보)|밤하늘|별자리/.test(choices[mine]??"")?<a className="secondary wide" href="/star/" target="_top">오쭈다 별밤에서 오늘 하늘 보기 <I n="right" s={16}/></a>:null}
             {voted?<div className="balance-sides">
               <button type="button" onClick={()=>onShowSide("same")}>같은 선택 <b>{data?.same.count??0}</b>명<I n="right" s={13}/></button>
               <button type="button" onClick={()=>onShowSide("other")}>다른 선택 <b>{data?.other.count??0}명</b><I n="right" s={13}/></button>
@@ -574,6 +574,6 @@ export function BalanceFeed({station,active,revision,side,onSide,onToast,onPeopl
     {meta?.next!=null&&<button className="secondary history-more" disabled={pending}
       onClick={()=>more.current(meta.next??0)}>
       더 보기<I n="chevron" s={16}/></button>}
-    <p className="balance-foot">파장 회원만 볼 수 있어요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열려요.</p>
+    <p className="balance-foot">오쭈다 소개팅 회원만 볼 수 있어요. 하루에 두 번, 가치관·심리 질문과 이야기 질문이 하나씩 열려요.</p>
   </section>;
 }

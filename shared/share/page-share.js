@@ -5,15 +5,15 @@
   if (document[installed]) return;
   document[installed] = true;
   const pages = {
-    lifetime: { title: '오쭈다 수명시계', text: '내 인생을 하루로 보면 지금은 몇 시일까요?', path: 'https://ojjuda.kr/lifetime/' },
+    lifetime: { title: '오쭈다 건강노트', text: '내 인생을 하루로 보면 지금은 몇 시일까요?', path: 'https://ojjuda.kr/lifetime/' },
     'lifetime-journal': { title: '오쭈다 웹 건강 일지', text: '나의 생활과 일정을 기기에서 기록해요.', path: 'https://ojjuda.kr/lifetime-journal/' },
     festival: { title: '축제일정 · 오쭈다', text: '전국 축제와 행사 일정을 지도와 캘린더에서 확인해 보세요.', path: '/world.html?game=festival' },
     restaurants: { title: '인증맛집 · 오쭈다', text: '지역과 음식 종류별로 인증맛집을 찾아보세요.', path: '/world.html?game=restaurants' },
-    agit: { title: '우리 모임의 파티룸, 오쭈다 아지트', text: '우리 아지트로 놀러 와! 모임 사진도 보고, 다음에 뭐 할지 같이 정하자.', path: '/world.html?tab=hub', invite: true },
-    groups: { title: '그룹 · 오쭈다 아지트', text: '우리 모임, 아지트에서 어때요? 그룹에서 만나 사진도 나누고 다음 약속도 정해요.', path: '/groups/', invite: true },
+    agit: { title: '우리 모임의 파티룸, 오쭈다 라운지', text: '우리 오쭈다 라운지로 놀러 와! 모임 사진도 보고, 다음에 뭐 할지 같이 정하자.', path: '/world.html?tab=hub', invite: true },
+    groups: { title: '그룹 · 오쭈다 라운지', text: '우리 모임, 오쭈다 라운지에서 어때요? 그룹에서 만나 사진도 나누고 다음 약속도 정해요.', path: '/groups/', invite: true },
     arcade: { title: '오락실 · 오쭈다', text: '한 판 할 사람? 오쭈다 오락실에서 만나요!', path: '/world.html?tab=arcade', invite: true },
-    park: { title: '공원 · 오쭈다', text: '오쭈다 공원으로 초대해요.', path: '/park/', invite: true },
-    pajang: { title: '파장 · 오쭈다', text: '오쭈다 파장으로 초대해요.', path: '/features/pajang/', invite: true }
+    park: { title: '오쭈다 마음', text: '오쭈다 마음으로 초대해요.', path: '/park/', invite: true },
+    pajang: { title: '오쭈다 소개팅', text: '오쭈다 소개팅으로 초대해요.', path: '/features/pajang/', invite: true }
   };
   let active = null, notice, noticeTimer;
   function announce(message) {

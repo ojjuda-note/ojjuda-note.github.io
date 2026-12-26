@@ -83,7 +83,7 @@
         ${links([['cup','게임 순위',ranking]])}
         ${weekly?button('data-party-week',icon('play')+'주간 대회 · 탑 쌓기'+icon('next')):''}
         ${links([['pulse','바이오리듬','/features/biorhythm/','5 ZU · 24시간'],['star','오늘의 운세','/features/fortune/','10 ZU · 24시간']])}
-        <ojjuda-directory current="agit"></ojjuda-directory><div class="od-agit-fallback"><span>아지트 · 현재 앱</span>${links([['chat','공원','/park/'],['users','파장','/pajang/'],['moon','별보기','/star/'],['pulse','수명시계','/lifetime/'],['star','포커스','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko']])}</div>
+        <ojjuda-directory current="agit"></ojjuda-directory><div class="od-agit-fallback"><span>오쭈다 라운지 · 현재 앱</span>${links([['chat','오쭈다 마음','/park/'],['users','오쭈다 소개팅','/pajang/'],['moon','오쭈다 별밤','/star/'],['pulse','오쭈다 건강노트','/lifetime/'],['star','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko']])}</div>
         ${button('data-act="feedback-open"',icon('chat')+'의견 보내기'+icon('next'))}</div>`)}
     </div>`;
   }

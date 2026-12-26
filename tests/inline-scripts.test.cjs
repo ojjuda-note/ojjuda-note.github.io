@@ -6,7 +6,7 @@ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ojjuda-syntax-'));
 try{
  const readHtml=file=>new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(path.join(__dirname,'..',file)));
  const world=readHtml('world.html');
- if(!/<title>오쭈다 아지트/.test(world))throw new Error('World title must retain its original Korean text');
+ if(!/<title>오쭈다 라운지/.test(world))throw new Error('World title must retain its original Korean text');
  const current=world.match(/\bGo="([^"]+)"/)?.[1],published=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8')).version;
  if(!current||current!==published)throw new Error(`World version ${current} must match version.json ${published}; otherwise the update notice repeats after reloading`);
  let count=0;

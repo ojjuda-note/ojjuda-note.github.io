@@ -114,7 +114,7 @@ test('publishing changed cleanup rules refreshes the deferred loader and its she
   t.after(()=>fs.rmSync(site,{recursive:true,force:true}));
   const write=(file,content)=>{const target=path.join(site,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);};
   for(const file of ['version.json','features/arcade/version.json','park/version.json'])write(file,'{"version":"1.0.0"}');
-  write('world.html',`var Go="0.0.0"; const releases={arcade:{name:'오락실',version:'0.0.0'},park:{name:'공원',version:'0.0.0'}}; <script src="/app/world/world-deferred-features.js?v=old"></script>`);
+  write('world.html',`var Go="0.0.0"; const releases={arcade:{name:'오락실',version:'0.0.0'},park:{name:'오쭈다 마음',version:'0.0.0'}}; <script src="/app/world/world-deferred-features.js?v=old"></script>`);
   write('park/index.html','<script src="/features/account/account-deletion.js?v=old"></script>');
   write('app/world/world-deferred-features.js',`const asset='/features/account/account-deletion.js?v=old'; const following='preserved';`);
   const stamp=()=>execFileSync(process.execPath,[path.join(__dirname,'../scripts/sync-section-versions.mjs'),site]);

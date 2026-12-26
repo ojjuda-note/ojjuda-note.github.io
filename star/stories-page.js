@@ -88,7 +88,7 @@ function index(root,params,figures,catalog,photos,extras){
  input.oninput=apply;more.onclick=()=>{limit+=24;appendPage();};apply();
 }
 function articleLayout(root,name,subtitle,back,label){
- document.title=name+' · 별 이야기 · 오쭈다 별보기';
+ document.title=name+' · 별 이야기 · 오쭈다 별밤';
  root.replaceChildren(link(label,back,'back'),el('h1',name),el('p',subtitle,'meta'));
  const layout=el('div',undefined,'article-grid'),body=el('article',undefined,'reading'),aside=el('aside',undefined,'panel');
  layout.append(body,aside);root.append(layout);return {body,aside};

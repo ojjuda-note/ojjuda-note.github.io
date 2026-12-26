@@ -78,7 +78,7 @@ async function documentFixture(name) {
           overflow:document.documentElement.scrollWidth>innerWidth,
           text:element.querySelector('.flight-wordmark').textContent.trim()};
       });
-      assert.deepEqual(metrics,{x:0,y:0,width:viewport.width,height:viewport.height,fit:'cover',overflow:false,text:'파장'});
+      assert.deepEqual(metrics,{x:0,y:0,width:viewport.width,height:viewport.height,fit:'cover',overflow:false,text:'오쭈다 소개팅'});
       const opacity=()=>page.locator('.flight-wordmark').evaluate(node=>Number(getComputedStyle(node).opacity));
       const before=await opacity();
       await page.locator('video').evaluate(video=>{video.currentTime=4;video.dispatchEvent(new Event('timeupdate'));});

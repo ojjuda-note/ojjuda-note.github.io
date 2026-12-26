@@ -153,7 +153,7 @@ async function worldFixture(context, mobile, errors) {
     'World menu omits the oversized notification shortcut');
   assert.deepEqual(await page.locator('.world-settings-page .ojjuda-settings-heading').allTextContents(),
     ['내 계정', '이용 설정', '이용 안내', '계정 관리'], 'settings retain the Park-style section order');
-  assert.equal(await page.locator('.world-settings-header h2').textContent(), '아지트 설정');
+  assert.equal(await page.locator('.world-settings-header h2').textContent(), '오쭈다 라운지 설정');
   assert.equal(await page.getByRole('button', { name: '설정 닫기', exact: true }).getAttribute('data-act'), 'navigation-back',
     'closing settings returns to the actual previous screen');
   assert.equal(await page.locator('details[open]').count(), 0, 'settings start closed to reduce clutter');
@@ -353,11 +353,11 @@ async function noteFixture(context, mobile, errors) {
   await settings.locator('[data-park-settings="nickname"]').click();
   await page.locator('#note-new-nickname').waitFor({state:'visible'});
   assert.equal(await page.locator('#note-new-nickname').inputValue(),'검사 회원','the canonical menu opens the real account form');
-  await page.getByRole('button',{name:'공원 설정으로 돌아가기'}).click();
+  await page.getByRole('button',{name:'오쭈다 마음 설정으로 돌아가기'}).click();
   await settings.waitFor({state:'visible'});
   await settings.locator('[data-park-settings="blocked"]').click();
-  assert.equal(await page.locator('#management-title').textContent(),'공원 차단 목록');
-  await page.getByRole('button',{name:'공원 설정으로 돌아가기'}).click();
+  assert.equal(await page.locator('#management-title').textContent(),'오쭈다 마음 차단 목록');
+  await page.getByRole('button',{name:'오쭈다 마음 설정으로 돌아가기'}).click();
   await settings.waitFor({state:'visible'});
   const help = settings.locator('details').filter({has:page.locator('[data-park-settings="guide"]')});
   await help.locator('summary').click();

@@ -3,12 +3,12 @@
   'use strict';
   if (customElements.get('ojjuda-directory')) return;
   const apps = [
-    ['agit','아지트','/world.html?tab=hub','start'],
-    ['park','공원','/park/','park'],
-    ['pajang','파장','/pajang/','pajang'],
-    ['star','별보기','/star/','star'],
-    ['lifetime','수명시계','/lifetime/','lifetime'],
-    ['focus','포커스','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
+    ['agit','오쭈다 라운지','/world.html?tab=hub','start'],
+    ['park','오쭈다 마음','/park/','park'],
+    ['pajang','오쭈다 소개팅','/pajang/','pajang'],
+    ['star','오쭈다 별밤','/star/','star'],
+    ['lifetime','오쭈다 건강노트','/lifetime/','lifetime'],
+    ['focus','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
   ];
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261210-monthly1');
   class Directory extends HTMLElement {

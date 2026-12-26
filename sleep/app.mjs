@@ -10,7 +10,7 @@ export function mountSleep(root, {beforePlay} = {}) {
   let items = [], category = '전체', active, hold, hide
   const exit = document.createElement('button')
   exit.type = 'button'; exit.className = 'night-exit'; exit.textContent = '닫기'
-  exit.setAttribute('aria-label','수면제 재생 닫기')
+  exit.setAttribute('aria-label','오쭈다 별밤 재생 닫기')
   night.append(exit)
   function leaveNight() {
     if (active) stop(active)

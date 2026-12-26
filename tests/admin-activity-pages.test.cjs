@@ -81,8 +81,8 @@ test('common history names Pajang moderation actions and preserves the card/repl
   const { document } = dom.window;
   const container = document.querySelector('main'), calls = [];
   const names = [
-    ['pajang_answer_hide', '파장 답변 숨김'], ['pajang_answer_restore', '파장 답변 복구'],
-    ['pajang_message_hide', '파장 채팅 숨김'], ['pajang_message_restore', '파장 채팅 복구']
+    ['pajang_answer_hide', '오쭈다 소개팅 답변 숨김'], ['pajang_answer_restore', '오쭈다 소개팅 답변 복구'],
+    ['pajang_message_hide', '오쭈다 소개팅 채팅 숨김'], ['pajang_message_restore', '오쭈다 소개팅 채팅 복구']
   ];
   const records = names.map(([action], index) => ({
     id: String(index + 1), action, admin_nick: '운영자', created_at: '2026-11-19T00:00:00Z',
@@ -101,7 +101,7 @@ test('common history names Pajang moderation actions and preserves the card/repl
   await settle();
   const sources = container.querySelector('[aria-label="기록 종류"]');
   assert.deepEqual([...sources.options].map(option => [option.value, option.textContent]),
-    [['world', '공통 운영·파장'], ['park', '카드·답글']]);
+    [['world', '공통 운영·오쭈다 소개팅'], ['park', '카드·답글']]);
   assert.equal(calls[0].p_source, 'world');
   assert.deepEqual([...container.querySelectorAll('.aa-card-head strong')].map(node => node.textContent), names.map(([, label]) => label));
   const actions = container.querySelector('[aria-label="작업 분류"]');
@@ -112,7 +112,7 @@ test('common history names Pajang moderation actions and preserves the card/repl
   actions.value = 'pajang_message_restore';
   actions.dispatchEvent(new dom.window.Event('change')); await settle();
   assert.equal(calls.at(-1).p_action, 'pajang_message_restore');
-  assert.deepEqual([...container.querySelectorAll('.aa-card-head strong')].map(node => node.textContent), ['파장 채팅 복구']);
+  assert.deepEqual([...container.querySelectorAll('.aa-card-head strong')].map(node => node.textContent), ['오쭈다 소개팅 채팅 복구']);
   sources.value = 'park'; sources.dispatchEvent(new dom.window.Event('change')); await settle();
   assert.equal(calls.at(-1).p_source, 'park'); assert.equal(calls.at(-1).p_action, null);
   assert.equal(container.querySelector('.aa-card-head strong').textContent, '카드 보관');

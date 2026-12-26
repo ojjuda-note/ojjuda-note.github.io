@@ -82,7 +82,7 @@ public class FocusSettingsTest {
             assertNotNull(find(root,"참고 사진 추가"));
             find(root,"참고 사진 접기").performClick();
             assertNull(find(root,"참고 사진 추가"));
-            assertNotNull(find(root,"공원 · 익명 카드로 나누는 일상 열기"));
+            assertNotNull(find(root,"오쭈다 마음 · 익명 카드로 나누는 일상 열기"));
         }
     }
 
@@ -153,9 +153,9 @@ public class FocusSettingsTest {
                 find(root,"도움말·앱 정보").performClick();
                 assertNull(find(root,"오쭈다 서비스 사용법"));
                 String[][] destinations={
-                    {"아지트 · 우리 모임의 파티룸 열기","/world.html?tab=hub"},
-                    {"공원 · 익명 카드로 나누는 일상 열기","/park/"},
-                    {"파장 · 만 19세 이상 · 질문으로 만나는 소개팅 열기","/features/pajang/"},
+                    {"오쭈다 라운지 · 우리 모임의 파티룸 열기","/world.html?tab=hub"},
+                    {"오쭈다 마음 · 익명 카드로 나누는 일상 열기","/park/"},
+                    {"오쭈다 소개팅 · 만 19세 이상 · 질문으로 만나는 소개팅 열기","/features/pajang/"},
                     {"오쭈다 서비스 이용약관","/terms.html"}
                 };
                 for(String[] item:destinations){
@@ -194,10 +194,10 @@ public class FocusSettingsTest {
             find(root,"도움말·앱 정보").performClick();
             find(root,"앱 다운로드").performClick();
             View downloads=ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
-            assertNull(find(downloads,"오쭈다 아지트 Google Play에서 보기"));
-            assertNull(find(downloads,"오쭈다 파장 Google Play에서 보기"));
-            assertNull(find(downloads,"오쭈다 공원 Google Play에서 보기"));
-            String[][] apps={{"오쭈다포커스","kr.framenote.camera.studio"}};
+            assertNull(find(downloads,"오쭈다 라운지 Google Play에서 보기"));
+            assertNull(find(downloads,"오쭈다 소개팅 Google Play에서 보기"));
+            assertNull(find(downloads,"오쭈다 마음 Google Play에서 보기"));
+            String[][] apps={{"오쭈다 카메라","kr.framenote.camera.studio"}};
             for(String[] app:apps){
                 find(downloads,app[0]+" Google Play에서 보기").performClick();
                 Intent store=Shadows.shadowOf(screen).getNextStartedActivity();

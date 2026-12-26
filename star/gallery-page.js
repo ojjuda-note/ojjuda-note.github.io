@@ -55,7 +55,7 @@ function collection(root,items){
 }
 
 function detail(root,item,items,catalog,signal){
- document.title=item.title+' · NASA 사진첩 · 오쭈다 별보기';
+ document.title=item.title+' · NASA 사진첩 · 오쭈다 별밤';
  const back=link('사진 목록',galleryUrl,'back');
  const heading=el('h1',item.title);
  root.replaceChildren(back,heading,el('p',item.instrument+' · '+item.observed,'meta'));

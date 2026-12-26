@@ -199,7 +199,7 @@ public final class LauncherActivity extends Activity implements ServiceConnectio
     }
 
     private void course(LinearLayout column) {
-        TextView title=text("오쭈다 수면제",30,0xfffff4df);
+        TextView title=text("오쭈다 별밤",30,0xfffff4df);
         title.setTypeface(Typeface.SERIF);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0,dp(30),0,dp(6));

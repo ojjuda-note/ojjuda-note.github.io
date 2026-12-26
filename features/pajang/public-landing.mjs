@@ -301,7 +301,7 @@ export async function startPublicLanding() {
     questions.hidden = false;
     if (title) title.textContent = '오늘의 질문';
     if (note) note.textContent = published[published.slot]
-      ? '파장에 올라온 질문 그대로예요'
+      ? '오쭈다 소개팅에 올라온 질문 그대로예요'
       : '지금 질문을 준비하고 있어요. 오늘 오전 질문을 먼저 볼 수 있어요.';
     startState(published[published.slot] ? '오늘의 질문 맛보기' : '오늘 오전 질문 보기');
     if (opened < 0) {

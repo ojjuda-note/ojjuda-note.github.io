@@ -267,7 +267,7 @@ for (const store of [false,true]) test('group switches in the same document by s
       await page.locator('.bottomnav [data-tab=hub]').tap();
       const invite=page.getByRole('button',{name:'친구 초대',exact:true});
       await invite.tap();
-      await page.getByRole('dialog',{name:'친구 초대'}).getByRole('button',{name:'아지트 링크 공유'}).waitFor();
+      await page.getByRole('dialog',{name:'친구 초대'}).getByRole('button',{name:'오쭈다 라운지 링크 공유'}).waitFor();
       await page.getByRole('button',{name:'닉네임으로 친구 신청'}).tap();
       assert.equal(await page.locator('[data-my-group=friends]').evaluate(el=>el.open),true);
       await page.locator('.bottomnav [data-tab=hub]').tap();

@@ -36,7 +36,7 @@
     const run = showManagement('친구 신청 알림');
     const label = node('label', 'park-alert-setting');
     const input = node('input'); input.type = 'checkbox'; input.checked = allowAlerts();
-    label.append(input, '공원에서 친구 신청·수락 알림 받기');
+    label.append(input, '오쭈다 마음에서 친구 신청·수락 알림 받기');
     managementBody.append(label);
     input.addEventListener('change', () => {
       if (memberId() !== id || managementRun !== run) return;

@@ -44,9 +44,9 @@ async function connectionNotice() {
   return new Response(
     '<!doctype html><html lang="ko"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>연결 확인 | 오쭈다 아지트</title>' +
+    '<title>연결 확인 | 오쭈다 라운지</title>' +
     '<body><main><h1>인터넷 연결을 확인해 주세요</h1>' +
-    '<p>게임과 공원을 이용하려면 인터넷 연결이 필요해요.</p>' +
+    '<p>게임과 오쭈다 마음을 이용하려면 인터넷 연결이 필요해요.</p>' +
     '<button type="button" onclick="location.reload()">다시 시도</button>' +
     '</main></body></html>',
     { headers: {

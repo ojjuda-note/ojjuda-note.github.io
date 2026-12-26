@@ -61,7 +61,7 @@
 
   function showParkSettings() {
     if (!canLeave()) return;
-    showManagement('공원 설정');
+    showManagement('오쭈다 마음 설정');
     settingsContext = true;
     const owner = session?.user?.is_anonymous ? null : session?.user?.id || null;
     const settings = node('div', 'park-settings ojjuda-settings');
@@ -74,7 +74,7 @@
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { event.stopPropagation(); return; }
       if (!canLeave()) { event.preventDefault(); event.stopPropagation(); return; }
       const paused = document.getElementById('park-topic-paused');
-      if (paused && !paused.hidden && !confirm('공원을 나가면 접어 둔 글이 사라져요. 이동할까요?')) {
+      if (paused && !paused.hidden && !confirm('오쭈다 마음을 나가면 접어 둔 글이 사라져요. 이동할까요?')) {
         event.preventDefault(); event.stopPropagation(); return;
       }
       const url = new URL(anchor.href, location.href);
@@ -170,7 +170,7 @@
     const versions = disclosure(help, '버전 정보');
     versions.parentElement.addEventListener('toggle', async () => {
       if (!versions.parentElement.open) return;
-      const releases = [['아지트', '/version.json'], ['오락실', '/features/arcade/version.json'], ['공원', '/park/version.json']];
+      const releases = [['오쭈다 라운지', '/version.json'], ['오락실', '/features/arcade/version.json'], ['오쭈다 마음', '/park/version.json']];
       const lines = await Promise.all(releases.map(async ([name, path]) => {
         try {
           const response = await fetch(path, {cache: 'no-cache'});
@@ -184,12 +184,12 @@
     });
     const apps = group('다른 앱 열기');
     apps.addEventListener('click', leaveForApp);
-    link(apps, 'app-agit', '아지트', '/world.html?tab=hub');
-    apps.append(node('p', '', '공원 · 현재 앱'));
-    link(apps, 'app-pajang', '파장', '/pajang/');
-    link(apps, 'app-star', '별보기', '/star/');
-    link(apps, 'app-lifetime', '수명시계', '/lifetime/');
-    link(apps, 'app-focus', '포커스(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
+    link(apps, 'app-agit', '오쭈다 라운지', '/world.html?tab=hub');
+    apps.append(node('p', '', '오쭈다 마음 · 현재 앱'));
+    link(apps, 'app-pajang', '오쭈다 소개팅', '/pajang/');
+    link(apps, 'app-star', '오쭈다 별밤', '/star/');
+    link(apps, 'app-lifetime', '오쭈다 건강노트', '/lifetime/');
+    link(apps, 'app-focus', '오쭈다 카메라(Android · 테스터 전용)', 'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko');
     const directory = document.createElement('ojjuda-directory');
     directory.setAttribute('current', 'park');
     directory.addEventListener('click', leaveForApp);
@@ -285,7 +285,7 @@
     const button = managementButton('', () => { if (canLeave() && !historyBack()) historyTransition(showParkSettings); });
     button.className = 'icon-button park-settings-back';
     button.setAttribute('data-park-settings-back', '');
-    button.setAttribute('aria-label', '공원 설정으로 돌아가기');
+    button.setAttribute('aria-label', '오쭈다 마음 설정으로 돌아가기');
     button.disabled = managementBusy; button.append(icon('arrow'));
     managementHeader.prepend(button);
   }
@@ -338,8 +338,8 @@
   const historyScope = pendingHistoryRestore?.scope || Math.random().toString(36).slice(2);
   const managementViews = {
     '프로필 수정':'profile', '친구 관리':'friends', '친구 신청 알림':'friend-alert',
-    '공원 설정':'settings', '내 회원정보':'member-info', '닉네임 변경':'nickname',
-    '비밀번호 변경':'password', '공원 차단 목록':'blocked', '로그아웃':'logout', '회원 탈퇴':'delete-account'
+    '오쭈다 마음 설정':'settings', '내 회원정보':'member-info', '닉네임 변경':'nickname',
+    '비밀번호 변경':'password', '오쭈다 마음 차단 목록':'blocked', '로그아웃':'logout', '회원 탈퇴':'delete-account'
   };
   let historyDepth = 0, historyRestoring = false, historyPending = false, historyReverting = false, historyAllowed = false, historyDeparting = false, historySequence = pendingHistoryRestore?.index || 0;
   let historyQueued = null;

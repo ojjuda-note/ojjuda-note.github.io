@@ -62,7 +62,7 @@ async function display(url,initial=false){
     if(name!=='sleep')setSleepMode(false);
     if(name==='map'){
       document.getElementById('page')?.replaceChildren();
-      document.title='오쭈다 별보기';
+      document.title='오쭈다 별밤';
       const status=document.getElementById('skyLoad'),message=document.getElementById('skyLoadMessage'),retry=document.getElementById('skyLoadRetry');
       retry.onclick=()=>location.reload();
       // The first module/catalog fetch can be slow; preserve a visible way out.
@@ -88,7 +88,7 @@ async function display(url,initial=false){
         return;
       }finally{clearTimeout(timeout);}
     }else if(name==='sleep'){
-      document.title='수면제 · 오쭈다 별보기';
+      document.title='오쭈다 별밤';
       const {mountSleep}=await import('../sleep/app.mjs?v=19');
       if(signal.aborted)return;
       sleepUI ??= mountSleep(screen,{beforePlay:()=>setSleepMode(true)});

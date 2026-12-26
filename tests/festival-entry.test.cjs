@@ -43,7 +43,7 @@ function bridgeFixture(){
   constructor(tag){super();this.tagName=tag;this.isConnected=false;this.open=false;this.attributes={};}
   setAttribute(name,value){this.attributes[name]=value;}
   set innerHTML(html){
-   assert.match(html,/<header[^>]*><button[^>]*aria-label="아지트로 돌아가기"/,'the return control is first in the header');
+   assert.match(html,/<header[^>]*><button[^>]*aria-label="오쭈다 라운지로 돌아가기"/,'the return control is first in the header');
    this.backButton=new Element('button');this.homeLink=new Element('a');
    this.homeLink.href=html.match(/<a class="agit-home-link" href="([^"]+)"/)[1];
    this.frame=new Element('iframe');this.frame.src=html.match(/<iframe[^>]*src="([^"]+)"/)[1];

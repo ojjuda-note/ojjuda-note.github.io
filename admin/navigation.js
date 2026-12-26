@@ -12,7 +12,7 @@
       ['payment','settings','첫 방문·무료 충전 설정'] ] },
     { id:'content', label:'콘텐츠 관리', items:[
       ['content','cards','카드'],['content','messages','쪽지 관리'],
-      ['content','pajang-answers','파장 답변 관리'],['content','pajang-catalog','질문 목록'],['content','pajang-assessments','성향검사'],['content','pajang-questions','질문 제안'],['content','pajang-chats','파장 채팅 관리'],['content','pajang-characters','캐릭터 도감'],
+      ['content','pajang-answers','오쭈다 소개팅 답변 관리'],['content','pajang-catalog','질문 목록'],['content','pajang-assessments','성향검사'],['content','pajang-questions','질문 제안'],['content','pajang-chats','오쭈다 소개팅 채팅 관리'],['content','pajang-characters','캐릭터 도감'],
       ['content','groups','그룹 관리'],['content','outing-review','나들이 추천 검토'],['content','photo-stages','포토땅따먹기'],
       ['content','drinking-prompts','파티게임 질문·단어 관리'],
       ['content','map','위치 지도'],['library','assets','자료 모아보기'] ] },
@@ -74,8 +74,8 @@
       ['출시·테스터 현황','출시·테스터 현황 현황판 launch board 운영 현황','/admin/launch-board/','status']
     ];
     if(service==='agit') pageLinks.push(
-      ['포커스 사진 검토','포커스 사진 검토 보정 참고 학습','/admin/focus-review/','content'],
-      ['포커스 학습 사진','포커스 학습 사진 갤러리 콘텐츠 관리','/admin/focus-review/#learned','content']
+      ['오쭈다 카메라 사진 검토','오쭈다 카메라 사진 검토 보정 참고 학습','/admin/focus-review/','content'],
+      ['오쭈다 카메라 학습 사진','오쭈다 카메라 학습 사진 갤러리 콘텐츠 관리','/admin/focus-review/#learned','content']
     );
     const groupsHtml=groups.map(group=>{
       const extra=group.id==='members'

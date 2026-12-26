@@ -5,7 +5,7 @@ function guidance(){
  const ua=navigator.userAgent;
  if(/Android/i.test(ua)){
   if(matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://'))
-   return '별보기 아이콘을 길게 누른 뒤 사이트 설정 → 위치 → 허용을 선택해 주세요.';
+   return '오쭈다 별밤 아이콘을 길게 누른 뒤 사이트 설정 → 위치 → 허용을 선택해 주세요.';
   if(/SamsungBrowser/i.test(ua))return '삼성 인터넷 주소창의 사이트 정보 → 권한에서 위치를 허용해 주세요.';
   return 'Chrome 주소창 왼쪽의 사이트 정보 → 권한 → 위치에서 허용해 주세요.';
  }

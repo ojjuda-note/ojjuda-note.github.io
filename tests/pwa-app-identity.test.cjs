@@ -9,9 +9,9 @@ const source = fs.readFileSync(path.join(root, 'shared/pwa/app-identity.js'), 'u
 const revision = source.match(/const iconRevision = '([^']+)'/)[1];
 const manifestRevision = '20261119-illustrated-icons-1';
 const services = {
-  agit: {name: '오쭈다 아지트', manifest: '/manifest.webmanifest', icon: '/icon-192.png', id: '/world.html', start: '/world.html'},
-  park: {name: '오쭈다 공원', manifest: '/park/manifest.webmanifest', icon: '/park/assets/icon-192.png', id: '/world.html?place=park', start: '/park/'},
-  pajang: {name: '오쭈다 파장', manifest: '/features/pajang/manifest.webmanifest', icon: '/features/pajang/assets/icon-192.png', id: '/features/pajang/', start: '/features/pajang/'}
+  agit: {name: '오쭈다 라운지', manifest: '/manifest.webmanifest', icon: '/icon-192.png', id: '/world.html', start: '/world.html'},
+  park: {name: '오쭈다 마음', manifest: '/park/manifest.webmanifest', icon: '/park/assets/icon-192.png', id: '/world.html?place=park', start: '/park/'},
+  pajang: {name: '오쭈다 소개팅', manifest: '/features/pajang/manifest.webmanifest', icon: '/features/pajang/assets/icon-192.png', id: '/features/pajang/', start: '/features/pajang/'}
 };
 
 test('entry routes select the right app without accepting arbitrary icon or install URLs', (t) => {
@@ -154,7 +154,7 @@ test('installed Agit, Park and Pajang authenticate before displaying their entra
   }
   for (const html of [pajangEntry,pajangMain]) {
     assert.match(html, /class="flight-scene"/);
-    assert.match(html, /class="flight-caption pajang-screen-reader" role="status">파장을 열고 있어요\.<\/p>/);
+    assert.match(html, /class="flight-caption pajang-screen-reader" role="status">오쭈다 소개팅을 열고 있어요\.<\/p>/);
   }
   const versionedEntryStyle = /href="(\.\/entry-design\.css\?v=\d{8}-[a-z0-9-]+)"/;
   assert.match(pajangEntry, versionedEntryStyle);

@@ -289,7 +289,7 @@ export function PastAnswerForm({question,owner,locationEnabled=false,onBusyChang
       </div>
     </div>
     {tooLong&&<p className="error" role="alert" id="past-answer-limit">답변은 220자까지 적을 수 있어요.</p>}
-    <p className="publication-note" id="past-answer-publication">질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.</p>
+    <p className="publication-note" id="past-answer-publication">질문과 답변은 질문이 올라온 날부터 최대 365일간 오쭈다 소개팅 회원에게 보여요.</p>
     {checking&&<p className="sub" role="status">질문을 확인하고 있어요.</p>}
     {error&&<p className="error" role="alert">{error}</p>}
     {conflict&&<button type="button" className="secondary wide" onClick={onMyAnswers}>내 답변 보기</button>}

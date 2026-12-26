@@ -5,10 +5,10 @@
   const returnTo = new URLSearchParams(location.search).get('from');
   const returnSections = {
     my: ['/world.html?tab=my', '설정으로'],
-    park: ['/park/', '공원으로'],
-    pajang: ['/features/pajang/station.html?tab=profile', '내 파장으로']
+    park: ['/park/', '오쭈다 마음으로'],
+    pajang: ['/features/pajang/station.html?tab=profile', '내 오쭈다 소개팅으로']
   };
-  const [returnHref, returnLabel] = returnSections[returnTo] || ['/world.html?tab=hub', '아지트로'];
+  const [returnHref, returnLabel] = returnSections[returnTo] || ['/world.html?tab=hub', '오쭈다 라운지로'];
   const returnLink = document.querySelector('.header-back');
   if (returnLink) {
     returnLink.href = returnHref;
@@ -30,7 +30,7 @@
     links.append(allGuides);
     section.append(links);
     document.querySelector('main').replaceChildren(section);
-    document.title = (returnTo === 'park' ? '공원' : '파장') + ' 사용법 | 오쭈다';
+    document.title = (returnTo === 'park' ? '오쭈다 마음' : '오쭈다 소개팅') + ' 사용법 | 오쭈다';
   }
   const cards = [...document.querySelectorAll('[data-game]')];
   const groups = [...document.querySelectorAll('[data-game-group]')];

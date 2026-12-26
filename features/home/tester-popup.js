@@ -261,7 +261,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="agit" src="/shared/app-icons/monthly/agit/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 아지트${isAgit ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 라운지${isAgit ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">나의 방 · 일기 · 추억 공간</div>
                 </div>
               </div>
@@ -271,7 +271,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="park" src="/shared/app-icons/monthly/park/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 공원${path.startsWith('/park') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 마음${path.startsWith('/park') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">익명 고민 나눔 · 동네 이야기</div>
                 </div>
               </div>
@@ -281,7 +281,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="pajang" src="/shared/app-icons/monthly/pajang/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 파장${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 소개팅${path.includes('pajang') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">질문으로 시작하는 소개팅</div>
                 </div>
               </div>
@@ -291,7 +291,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="focus" src="/shared/app-icons/monthly/focus/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 포커스${path.startsWith('/focus') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 카메라${path.startsWith('/focus') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">안드로이드 · 테스터 신청</div>
                 </div>
               </div>
@@ -301,7 +301,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="star" src="/shared/app-icons/monthly/star/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 별보기${path.startsWith('/star') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 별밤${path.startsWith('/star') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">밤하늘 별자리 · 천체 관측</div>
                 </div>
               </div>
@@ -311,7 +311,7 @@
               <div class="ab-left">
                 <img class="ab-icon" data-monthly-app-icon="lifetime" src="/shared/app-icons/monthly/lifetime/christmas.svg?v=20261210-monthly1" alt="" width="48" height="48" decoding="async">
                 <div class="ab-text">
-                  <div class="ab-name">오쭈다 수명시계${path.startsWith('/lifetime') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
+                  <div class="ab-name">오쭈다 건강노트${path.startsWith('/lifetime') ? '<span class="ab-tag">현재 앱</span>' : ''}</div>
                   <div class="ab-sub">남은 시간의 가치를 돌아보는 시계</div>
                 </div>
               </div>
@@ -329,12 +329,12 @@
           <p class="done-title">테스터 신청을 보냈어요</p>
           <p class="desc" style="margin:0;">테스터로 등록되면 신청한 Google 계정으로 아래 앱을 선택해 주세요.</p>
           <div class="links">
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">파장 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">공원 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">별보기 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">수명시계 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko" target="_blank" rel="noopener">포커스 참여</a>
-            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">아지트 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.pajang" target="_blank" rel="noopener">오쭈다 소개팅 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.park" target="_blank" rel="noopener">오쭈다 마음 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.star" target="_blank" rel="noopener">오쭈다 별밤 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.lifetime" target="_blank" rel="noopener">오쭈다 건강노트 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.framenote.camera.studio?hl=ko" target="_blank" rel="noopener">오쭈다 카메라 참여</a>
+            <a class="app-link" href="https://play.google.com/apps/testing/kr.ojjuda.agit" target="_blank" rel="noopener">오쭈다 라운지 참여</a>
           </div>
         </div>
         <div class="footer">

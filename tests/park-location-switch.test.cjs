@@ -125,7 +125,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(switchState(), 'true', 'a member opens the writer with location on by default');
     assert.equal(run('writingPosition.latitude'), 36.3501);
     assert.equal(geo.calls, 1);
-    assert.equal(status().textContent, '공원에서 위치를 사용해요.');
+    assert.equal(status().textContent, '오쭈다 마음에서 위치를 사용해요.');
 
     // 직접 끈 경우: 공원 설정으로 저장되고, 다시 열어도 꺼진 상태이며 GPS를 부르지 않는다.
     await click();
@@ -134,7 +134,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     assert.equal(stored().locationEnabled, false);
     assert.equal(calls.shared, 0, 'Park never writes the Pajang radar preference');
     assert.deepEqual(preferences.get(owner), { enabled: true, version: 0 }, 'the Pajang setting is untouched');
-    assert.equal(status().textContent, '공원 위치를 껐어요.');
+    assert.equal(status().textContent, '오쭈다 마음 위치를 껐어요.');
     const callsAfterOff = geo.calls;
     close(); await open();
     assert.equal(switchState(), 'false', 'a saved off choice still opens off');
@@ -205,7 +205,7 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
     await open();
     assert.equal(switchState(), 'false', 'a composer turn-off saved before this switch still opens off');
     assert.equal(geo.calls, 0);
-    assert.equal(status().textContent, '공원 위치가 꺼져 있어요.');
+    assert.equal(status().textContent, '오쭈다 마음 위치가 꺼져 있어요.');
 
     // Publishing waits for the existing card request, not another service's cache.
     let post=await preparePost({mode:'hold'});

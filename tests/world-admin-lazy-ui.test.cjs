@@ -36,7 +36,7 @@ test('old administrator URLs use Agit settings and load no administrator assets'
   page.on('pageerror',error=>errors.push(error.message));
   for(const [query,role]of [['tab=admin','admin'],['admin=cards&from=park&place=park','member'],['area=payment&v=users','guest']]){
     await page.goto('https://fixture.test/world.html?'+query+'&fixtureRole='+role);
-    await page.getByRole('heading',{name:'아지트 설정'}).waitFor();
+    await page.getByRole('heading',{name:'오쭈다 라운지 설정'}).waitFor();
     const url=new URL(page.url());
     assert.equal(url.searchParams.get('tab'),'my');
     assert.equal(url.searchParams.has('admin'),false);

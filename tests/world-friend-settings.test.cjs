@@ -64,10 +64,10 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   const group=()=>doc.querySelector('[data-my-group="friends"]');
   const click=selector=>{const button=doc.querySelector(selector);assert.ok(button,selector);button.click();};
   assert.equal(calls.length,0,'closed settings do not fetch friends');
-  assert.equal(doc.querySelector('.world-settings-header h2').textContent,'아지트 설정');
+  assert.equal(doc.querySelector('.world-settings-header h2').textContent,'오쭈다 라운지 설정');
   const gps=doc.querySelector('[data-agit-gps="owner"][role="switch"]');
   assert.ok(gps);
-  assert.match(gps.textContent,/아지트 위치 사용/);
+  assert.match(gps.textContent,/오쭈다 라운지 위치 사용/);
   assert.equal(gps.getAttribute('aria-checked'),'true');
   assert.deepEqual([...doc.querySelectorAll('.world-settings-page .ojjuda-settings-heading')].map(node=>node.textContent),
    ['내 계정','이용 설정','이용 안내','계정 관리'],'settings retain the Park-style section order');
@@ -141,7 +141,7 @@ async function until(condition) { for (let i=0; i<50; i++) { if(condition())retu
   events[0].callback({new:{app:'agit',status:'pending'}});await tick();assert.equal(refreshes,1);
   events[1].callback({new:{app:'agit',status:'accepted'}});await tick();assert.equal(refreshes,2);
   assert.equal(group().querySelector('[data-act="visit"]'),null);
-  assert.deepEqual([...doc.querySelectorAll('.bottomnav [data-tab]')].map(item=>item.textContent.trim()),['아지트','오락실','나들이','설정']);
+  assert.deepEqual([...doc.querySelectorAll('.bottomnav [data-tab]')].map(item=>item.textContent.trim()),['오쭈다 라운지','오락실','나들이','설정']);
 
   const search=doc.querySelector('#fr-q');search.value='새 친구';search.dispatchEvent(new w.Event('input',{bubbles:true}));
   doc.querySelector('#fr-search-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));

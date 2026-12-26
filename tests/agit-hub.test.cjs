@@ -323,7 +323,7 @@ test('Agit markup contains one five-mission panel and the daily tools',()=>{
   const games={spot:{name:'틀린그림찾기'},festival:{name:'축제일정',test:true},group:{name:'그룹',test:true,memberOnly:true},poker:{name:'세븐포커',test:true,age:19}};
   const settings={};
   const html=hub.markup(settings,games,date);
-  for(const label of ['아지트','오늘의 추천게임','방문 도장','오늘의 미션','일상','오쭈다 나들이'])assert.ok(html.includes(label),label);
+  for(const label of ['오쭈다 라운지','오늘의 추천게임','방문 도장','오늘의 미션','일상','오쭈다 나들이'])assert.ok(html.includes(label),label);
   assert.ok(!html.includes('세븐포커'),'adult games stay out of Daily');
   assert.ok(html.includes('data-act="agit-stamp"'));
   assert.ok(html.includes('data-act="agit-play"'));
@@ -364,8 +364,8 @@ test('compact mission cards keep their actions and show completion once',()=>{
   const cards=[...html.matchAll(/<button\b[^>]*data-act="agit-task"[^>]*>[\s\S]*?<\/button>/g)].map(match=>match[0]);
   assert.equal(cards.length,5);
   assert.match(cards[0],/data-v="park"/);
-  assert.match(cards[0],/title="공원에 글 남기기"/);
-  assert.match(cards[0],/aria-label="완료한 미션: 공원에 글쓰기"/);
+  assert.match(cards[0],/title="오쭈다 마음에 글 남기기"/);
+  assert.match(cards[0],/aria-label="완료한 미션: 오쭈다 마음에 글쓰기"/);
   assert.match(cards[0],/mission-icons\/park\.svg/,'completed cards keep their task icon');
   assert.equal((cards[0].match(/✓/g)||[]).length,1,'one clear completion badge');
   assert.match(cards[3],/title="추천게임 시작하기"/);
@@ -407,8 +407,8 @@ test('only members record missions and guests see a clear login action',()=>{
 test('a guest can discover the Arcade from the main Agit entrance before creating an account',()=>{
   const guest=hub.markup({}, {}, date, {guest:true});
   assert.match(guest,/<nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기<\/button>/);
-  assert.match(guest,/href="\/park\/">공원/);
-  assert.match(guest,/href="\/pajang\/">파장/);
+  assert.match(guest,/href="\/park\/">오쭈다 마음/);
+  assert.match(guest,/href="\/pajang\/">오쭈다 소개팅/);
   assert.match(guest,/href="\/\?auth=signup&next=world&from=agit">회원가입/);
   assert.match(guest,/href="\/\?auth=login&next=world&from=agit">로그인/);
   assert.doesNotMatch(hub.markup({}, {}, date),/class="agit-entry-primary"/,'keep the member entrance unchanged');

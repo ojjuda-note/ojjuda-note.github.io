@@ -3,7 +3,7 @@
   const button = document.getElementById('shareSky');
   const dialog = document.getElementById('shareLink');
   const field = dialog.querySelector('input');
-  const share = {title: '오쭈다 별보기', url: field.value};
+  const share = {title: '오쭈다 별밤', url: field.value};
   const label = button.querySelector('span');
   let busy = false;
   let labelTimer;

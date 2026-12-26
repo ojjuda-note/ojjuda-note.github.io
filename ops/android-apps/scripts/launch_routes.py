@@ -63,14 +63,14 @@ LAUNCH_ROUTES = {
 # New products: no original upload exists, so these values are the source of truth.
 NEW_APPS = {
     "sleep": {
-        "name": "오쭈다 수면제", "short_name": "수면제",
+        "name": "오쭈다 별밤", "short_name": "오쭈다 별밤",
         "description": "90분 동안 함께하는 밤의 풍경과 소리",
         "colors": {"backgroundColor": "#ff000000", "colorPrimary": "#ff000000"},
         "booleans": {}, "integers": {},
     },
     "lifetime": {
-        "name": "오쭈다 수명시계",
-        "short_name": "수명시계",
+        "name": "오쭈다 건강노트",
+        "short_name": "오쭈다 건강노트",
         "description": "내 생의 24시간과 오늘의 걸음, 수면, 생리 주기, 병원 일정, 하루 이동 경로를 한곳에서 확인하세요.",
         "colors": {
             "backgroundColor": "#fff5f6f8",
@@ -88,8 +88,8 @@ NEW_APPS = {
         "integers": {"splashScreenFadeOutDuration": 200},
     },
     "star": {
-        "name": "오쭈다 별보기",
-        "short_name": "별보기",
+        "name": "오쭈다 별밤",
+        "short_name": "오쭈다 별밤",
         "description": "현재 위치와 휴대폰 방향을 따라 움직이는 실시간 별지도와 별 이야기를 담았습니다.",
         "colors": {
             "backgroundColor": "#ff0a0e16",
@@ -192,14 +192,17 @@ def direct_entry(app, original):
     if original.get("package") != "kr.ojjuda." + app:
         raise ValueError("Verified application ID does not match " + app)
     route = LAUNCH_ROUTES[app]
+    display_name = {"agit": "오쭈다 라운지", "park": "오쭈다 마음", "pajang": "오쭈다 소개팅"}[app]
     strings = dict(original["strings"])
     strings.update({
+        "appName": display_name, "launcherName": display_name,
         "launchUrl": WEB_ORIGIN + route["start"],
         "hostName": "ojjuda.kr",
         "webManifestUrl": WEB_ORIGIN + route["manifest"],
     })
     web_manifest = deepcopy(original["webManifest"])
     web_manifest.update({
+        "name": display_name, "short_name": display_name,
         "id": route["id"],
         "start_url": route["start"],
         "scope": route["scope"],

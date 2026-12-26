@@ -1112,8 +1112,8 @@ await load();}
 
 async function sharePage(r){
  const url=location.origin+'/groups/'+(r?'#room='+encodeURIComponent(r.id):'');
- const title=r?r.name+' · 오쭈다 그룹':'그룹 · 오쭈다 아지트';
- const message=r?r.name+' 그룹에서 만나요! 게시물은 그룹원만 볼 수 있어요.':'같은 취향의 친구들이 모이는 곳! 아지트에서 우리 모임을 찾아봐요.';
+ const title=r?r.name+' · 오쭈다 그룹':'그룹 · 오쭈다 라운지';
+ const message=r?r.name+' 그룹에서 만나요! 게시물은 그룹원만 볼 수 있어요.':'같은 취향의 친구들이 모이는 곳! 오쭈다 라운지에서 우리 모임을 찾아봐요.';
  if(navigator.share){try{await navigator.share({title,text:message,url});return;}catch(e){if(e?.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(url);notify(r?'페이지 링크를 복사했어요. 그룹원만 볼 수 있어요.':'페이지 링크를 복사했어요.');}
  catch{const d=dialog('페이지 공유','<p class="muted">링크를 길게 눌러 복사해 주세요.'+(r?' 그룹원만 볼 수 있어요.':'')+'</p><input id="page-share-link" readonly aria-label="페이지 링크">');const input=d.querySelector('#page-share-link');input.value=url;input.focus();input.select();}

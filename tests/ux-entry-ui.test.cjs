@@ -51,7 +51,7 @@ world=world.slice(0,boot)+'my();window.entryFixture={tab:()=>g.tab===\'place\'?g
     for(const tab of ['arcade','my']){await page.goto(origin+'/world.html?tab='+tab);await page.waitForFunction(()=>window.entryFixture);assert.equal(await page.evaluate(()=>entryFixture.tab()),tab);}
     // Park now runs independently: the legacy World bookmark exits before the Hub loads.
     await page.goto(origin+'/world.html?tab=park');await page.waitForURL(origin+'/park/');
-    await page.locator('#feed-list').waitFor({state:'attached'});assert.match(await page.title(),/공원/);
+    await page.locator('#feed-list').waitFor({state:'attached'});assert.match(await page.title(),/오쭈다 마음/);
    }else{
     await page.locator('#entry-status').waitFor({state:'visible',timeout:12000});
     assert.equal(await page.getByRole('button',{name:'다시 시도',exact:true}).isVisible(),true);
@@ -62,7 +62,7 @@ world=world.slice(0,boot)+'my();window.entryFixture={tab:()=>g.tab===\'place\'?g
     }
     await page.getByRole('link',{name:'손님으로 둘러보기',exact:true}).click();await page.waitForURL(origin+'/park/');
     await page.locator('#feed-list').waitFor({state:'attached',timeout:12000});
-    assert.match(await page.title(),/공원/,'guest recovery reaches independently rendered public Park');
+    assert.match(await page.title(),/오쭈다 마음/,'guest recovery reaches independently rendered public Park');
    }
    assert.deepEqual(errors,[],mode+' has no unhandled runtime failure');await context.close();
   }

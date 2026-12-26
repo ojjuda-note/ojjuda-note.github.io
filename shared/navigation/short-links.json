@@ -15,7 +15,7 @@
     {
       "slug": "agit",
       "target": "/world.html?tab=hub",
-      "label": "오쭈다 아지트"
+      "label": "오쭈다 라운지"
     },
     {
       "slug": "arcade",
@@ -25,12 +25,12 @@
     {
       "slug": "pajang-story",
       "target": "/features/guide/creator.html#pajang-title",
-      "label": "파장에 담은 마음"
+      "label": "오쭈다 소개팅에 담은 마음"
     },
     {
       "slug": "pajang",
       "target": "/features/pajang/",
-      "label": "오쭈다 파장",
+      "label": "오쭈다 소개팅",
       "publishEntry": true,
       "redirectFiles": [
         "station.html",
@@ -210,7 +210,7 @@
     {
       "slug": "focus-guide",
       "target": "/guide.html#focus",
-      "label": "오쭈다포커스 촬영법"
+      "label": "오쭈다 카메라 촬영법"
     },
     {
       "slug": "creator",
@@ -405,7 +405,7 @@
     {
       "slug": "park-story",
       "target": "/features/guide/park.html",
-      "label": "오쭈다 공원 소개"
+      "label": "오쭈다 마음 소개"
     }
   ]
 }

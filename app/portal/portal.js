@@ -122,13 +122,13 @@
     if ($('agit-enrollment-notice')) {
       $('agit-enrollment-notice').hidden = service !== 'agit';
       $('agit-enrollment-message').textContent = enrollmentOpen(service)
-        ? '아지트는 만 12세부터 가입할 수 있어요. 만 12~13세는 법정대리인의 동의가 필요해요.'
-        : '만 12~13세 아지트 가입은 2027년 1월 5일 0시(한국 시간)부터 보호자 동의 후 시작할 예정이에요. 접수 전에는 보호자 정보를 보내지 마세요.';
+        ? '오쭈다 라운지는 만 12세부터 가입할 수 있어요. 만 12~13세는 법정대리인의 동의가 필요해요.'
+        : '만 12~13세 오쭈다 라운지 가입은 2027년 1월 5일 0시(한국 시간)부터 보호자 동의 후 시작할 예정이에요. 접수 전에는 보호자 정보를 보내지 마세요.';
     }
     if ($('guardian-safety-hint')) {
       $('guardian-safety-hint').textContent = service === 'park'
         ? '공개 카드와 답글은 누구나 볼 수 있어요. 집 주소, 학교, 전화번호는 올리지 마세요.'
-        : '보호자와 함께 가입하면 아지트에서 전체 연령 모임의 소개를 읽을 수 있어요.';
+        : '보호자와 함께 가입하면 오쭈다 라운지에서 전체 연령 모임의 소개를 읽을 수 있어요.';
       $('guardian-notice-link').href = '/' + service + '/guardian/';
     }
     const junior = birth && birth.age < 14;
@@ -414,9 +414,9 @@
   // Identity only: authentication and the validated return destination stay shared.
   function syncEntryIdentity(destination) {
     const spaces = {
-      note: {key:'park', name:'공원', copy:'마음이 쉬어가는 공원.', line:'이름 없이 나누는\n오늘의 이야기.'},
-      pajang: {key:'pajang', name:'파장', copy:'마음이 닿는 오늘의 한마디.', line:'답변으로 시작하는\n새로운 인연.'},
-      world: {key:'agit', name:'아지트', copy:'우리 모임의 파티룸. 모이면 신나고, 놀수록 가까워지는 우리.', line:'모이면 신나고,\n놀수록 가까워져요.'}
+      note: {key:'park', name:'오쭈다 마음', copy:'마음이 쉬어가는 오쭈다 마음.', line:'이름 없이 나누는\n오늘의 이야기.'},
+      pajang: {key:'pajang', name:'오쭈다 소개팅', copy:'마음이 닿는 오늘의 한마디.', line:'답변으로 시작하는\n새로운 인연.'},
+      world: {key:'agit', name:'오쭈다 라운지', copy:'우리 모임의 파티룸. 모이면 신나고, 놀수록 가까워지는 우리.', line:'모이면 신나고,\n놀수록 가까워져요.'}
     };
     setPolicyLinks(destination);
     const space = spaces[destination] || spaces.world;
@@ -425,7 +425,7 @@
     text('account-space-name', space.name);
     text('account-space-line', space.line);
     text('auth-space-copy', space.copy);
-    text('front-title', '오쭈다 ' + space.name);
+    text('front-title', space.name);
     text('front-copy', space.copy);
     text('front-space', space.name);
     text('front-art-caption', space.key === 'agit' ? '오늘도 여기서 만나!' : '나를 위한 작은 쉼표.');
@@ -453,7 +453,7 @@
     $('guest-browse').textContent = '둘러보기';
     const guestDestination = pendingDestination || entryDestination || returnQueryDestination || 'world';
     const ageStatement = '만 14세 이상입니다.';
-    const pajangAgeNotice = '파장은 한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
+    const pajangAgeNotice = '오쭈다 소개팅은 한국 시간으로 만 19세가 되는 해의 1월 1일부터 이용할 수 있어요.';
     let ageText = $('age-check-text');
     if (!ageText) {
       // An older cached entrance has plain label text. Keep its native input.
@@ -507,13 +507,13 @@
     $('password-label').textContent = isReset ? '새 비밀번호' : '비밀번호';
     $('password-confirm-label').textContent = isReset ? '새 비밀번호 확인' : '비밀번호 확인';
     password.autocomplete = isSignup || isReset ? 'new-password' : 'current-password';
-    $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : '오쭈다 ' + entrySpace.name;
+    $('auth-title').textContent = isForgot ? '비밀번호 찾기' : isReset ? '새 비밀번호 설정' : isNickname ? '닉네임 정하기' : entrySpace.name;
     $('auth-intro').textContent = isSignup ? (guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정 하나로 함께해요.')
       : isForgot ? '이메일로 비밀번호 재설정 링크를 보내 드려요.'
         : isReset ? '새 비밀번호를 입력하고, 확인 칸에 한 번 더 입력해 주세요.'
-          : isNickname ? '공원에서 사용할 닉네임을 정해 주세요.'
+          : isNickname ? '오쭈다 마음에서 사용할 닉네임을 정해 주세요.'
           : guestDestination === 'pajang' ? pajangAgeNotice : '오쭈다 계정으로 함께해요.';
-    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '재설정 메일 보내기 ' : isReset ? '확인 ' : isNickname ? '공원 시작하기 ' : '로그인 ';
+    submit.firstChild.textContent = isSignup ? '회원가입 ' : isForgot ? '재설정 메일 보내기 ' : isReset ? '확인 ' : isNickname ? '오쭈다 마음 시작하기 ' : '로그인 ';
     feedback.textContent = notice;
     if ((isSignup || isForgot) && !window.OjjudaIdentity?.fields) feedback.textContent = '회원정보 입력 화면을 불러오지 못했어요. 다시 시도해 주세요.';
     submit.disabled = busy || !client || ((isSignup || isForgot) && !window.OjjudaIdentity);
@@ -731,7 +731,7 @@
         if (overrideNickname !== undefined) {
           feedback.textContent = notice;
         } else {
-          showState('공원 연결을 다시 확인해 주세요', notice, '다시 시도');
+          showState('오쭈다 마음 연결을 다시 확인해 주세요', notice, '다시 시도');
           authMode = 'note-retry';
           $('guest-browse').hidden = true;
           $('back-to-login').focus();
@@ -758,11 +758,11 @@
       if (error) {
         showNicknameSetup(candidate, nicknameIssue(error)
           ? '사용할 수 없는 닉네임이에요. 다른 이름을 입력해 주세요.'
-          : '공원 연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          : '오쭈다 마음 연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
         return;
       }
       if (data !== true) {
-        showNicknameSetup(candidate, '공원 연결을 확인하지 못했어요. 다시 시도해 주세요.');
+        showNicknameSetup(candidate, '오쭈다 마음 연결을 확인하지 못했어요. 다시 시도해 주세요.');
         return;
       }
       const { data: profile, error: profileError } = await client.from('profiles')
@@ -783,7 +783,7 @@
       console.warn('노트 회원 준비 실패:', error);
       if (accountChanged()) return;
       showNicknameSetup(overrideNickname || String(session.user.user_metadata?.nickname || ''),
-        '공원 연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
+        '오쭈다 마음 연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
     } finally {
       release();
     }

@@ -132,7 +132,7 @@ test('evicted offline content still produces a readable recovery page', async ()
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const text = await response.text();
-  assert.match(text, /오쭈다 아지트/);
+  assert.match(text, /오쭈다 라운지/);
   assert.match(text, /다시 시도/);
   assert.equal(w.calls.added.length, 0);
 });

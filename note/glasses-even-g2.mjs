@@ -58,7 +58,7 @@ function simplePage(view) {
     [clock, ...view.cards.map((card,i) => [(i === 0 ? '▶ ' : '') + card.oneLine,card.distance].filter(Boolean).join('  ')),
       [fit(place.city,20), fit(place.district)].filter(Boolean).join(' '), fit(place.weather), (view.speed ?? '—') + ' km/h'];
   const content = view.paused ? ' ' : lines.filter(Boolean).join('\n').slice(0,750);
-  return {containerTotalNum:1,textObject:[box(1,'park',8,8,560,272,content || '오쭈다 공원',1)]};
+  return {containerTotalNum:1,textObject:[box(1,'park',8,8,560,272,content || '오쭈다 마음',1)]};
 }
 
 const attemptedStartup = new WeakSet();

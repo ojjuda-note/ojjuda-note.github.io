@@ -93,7 +93,7 @@ public final class LauncherActivity extends Activity {
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (!request.isForMainFrame() || !own(request.getUrl()) || isFinishing() || isDestroyed()) return;
-                new AlertDialog.Builder(LauncherActivity.this).setMessage("아지트를 불러오지 못했어요. 연결을 확인해 주세요.")
+                new AlertDialog.Builder(LauncherActivity.this).setMessage("오쭈다 라운지를 불러오지 못했어요. 연결을 확인해 주세요.")
                         .setPositiveButton("다시 시도", (dialog, which) -> view.loadUrl(request.getUrl().toString()))
                         .setNegativeButton("닫기", (dialog, which) -> finish()).show();
             }

@@ -75,7 +75,7 @@ world=world.slice(0,boot)+`
   }
   if(width<900){
    const buttons=await page.locator('.bottomnav>button,.bottomnav>.agit-together-link').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab||n.getAttribute('href'),label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
-   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'아지트'},{id:'arcade',label:'오락실'},{id:'together',label:'나들이'},{id:'my',label:'설정'}],'the main menu has four current destinations');
+   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'오쭈다 라운지'},{id:'arcade',label:'오락실'},{id:'together',label:'나들이'},{id:'my',label:'설정'}],'the main menu has four current destinations');
    assert.ok(buttons.every(b=>b.width>=44&&b.height>=44),'every mobile menu has a reachable touch area');
    assert.ok(Math.max(...buttons.map(b=>b.width))-Math.min(...buttons.map(b=>b.width))<1,'mobile menus have equal widths');
    assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all four mobile menus span the bottom bar without overflow');
@@ -148,7 +148,7 @@ world=world.slice(0,boot)+`
  await page.locator('.bottomnav [data-tab=my]').click();assert.equal(await page.locator('[data-ju-shop-open]').count(),0);
  await page.locator('.my-hub').waitFor();
  assert.equal(await page.evaluate(()=>designFixture.state.tab),'my');
- assert.equal(await page.locator('.world-settings-header h2').innerText(),'아지트 설정');
+ assert.equal(await page.locator('.world-settings-header h2').innerText(),'오쭈다 라운지 설정');
  assert.equal(await page.getByRole('button',{name:'설정 닫기',exact:true}).getAttribute('data-act'),'navigation-back','closing settings uses the actual previous visit');
  assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'my','the Settings click opens and selects Settings');
  assert.equal(await page.locator('[data-guest-account="agit"]').count(),1,'guest settings expose the signup and login entry');

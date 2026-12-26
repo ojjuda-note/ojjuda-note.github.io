@@ -56,8 +56,8 @@ function Source({test}:{test:AssessmentDefinition}){
     {test.evidence?.note&&<p className="assessment-evidence-note">{test.evidence.note}</p>}
     <p><a href={test.source.url} target="_blank" rel="noopener noreferrer">{test.source.name}</a></p>
     <p>{test.source.translationNote}</p><p>{matchingCopy(test,test.interpretation?.note)}</p>
-    {test.compatibility?.available&&<p>검사의 원래 채점과 별도로 파장의 궁합 계산 기준을 적용해요. 궁합 점수는 진단이나 관계의 성공 확률이 아니에요.</p>}
-    {test.id==="ipip_type_40"&&test.version===1&&<p>16유형 궁합은 파장이 제공하는 참고 점수예요. 관계의 성공을 예측하는 점수는 아니에요.</p>}
+    {test.compatibility?.available&&<p>검사의 원래 채점과 별도로 오쭈다 소개팅의 궁합 계산 기준을 적용해요. 궁합 점수는 진단이나 관계의 성공 확률이 아니에요.</p>}
+    {test.id==="ipip_type_40"&&test.version===1&&<p>16유형 궁합은 오쭈다 소개팅이 제공하는 참고 점수예요. 관계의 성공을 예측하는 점수는 아니에요.</p>}
     {hasReadingCopy(test)&&<p>질문과 선택지의 뜻은 유지하면서 한국어 표현을 쉽게 다듬었어요.{test.clinical?" 마음 건강 문항은 원문을 그대로 보여주고, 필요한 곳에 쉬운 풀이를 붙였어요.":""}</p>}
     <p><a href={test.source.licenseUrl} target="_blank" rel="noopener noreferrer">{test.source.license}</a></p>
     {test.interpretation?.sourceUrl&&test.interpretation.sourceUrl!==test.source.url&&<a href={test.interpretation.sourceUrl} target="_blank" rel="noopener noreferrer">원래 채점·해석 기준</a>}
@@ -171,7 +171,7 @@ function Questionnaire({test,person,previous,startWithQuestions=false,onSaved,on
     {test.clinical&&<p className="assessment-private-note">지금의 마음 상태를 살펴보는 검사예요. 전문가의 진단을 대신하지 않아요. {separateCompatibility(test)?"답변과 세부 결과는 본인만 볼 수 있어요. 저장 후 별도로 동의하면 궁합 계산에 반영할 수 있어요.":"답변과 결과는 본인만 볼 수 있고, 사람을 추천할 때도 사용하지 않아요."}</p>}
     {test.adult&&<p className="assessment-private-note">서로 동의한 성인 사이의 관계 취향을 살펴보는 검사예요. 구체적인 성인 취향 문항이 포함돼요. 결과는 행동에 대한 동의나 권유를 뜻하지 않아요.</p>}
     {!test.clinical&&test.recommendationEligible===false&&<p className="assessment-recommendation-note">{separateCompatibility(test)?"공개와 별도로 궁합 반영을 선택할 수 있어요.":"공개해도 사람 추천 점수에는 사용하지 않아요."}</p>}
-    {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 파장 기능을 이용할 수 있어요.</span></label>}
+    {requiresConsent&&<label className="checkrow assessment-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>선택한 검사 답변과 결과{test.clinical?"(건강정보)":test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 내 결과 확인을 위해 저장하는 데 동의해요. 삭제하거나 회원탈퇴할 때 지워지며, 동의하지 않아도 다른 오쭈다 소개팅 기능을 이용할 수 있어요.</span></label>}
     <button type="button" className="primary" disabled={busy||test.enabled===false||requiresConsent&&!consent} onClick={()=>{setError("");setStep(0);}}>검사 시작</button>
     {canSelectType&&<div className="assessment-type-select">
       <div className="assessment-type-select-row"><select aria-label="내 MBTI 선택" value={selectedType} disabled={busy||test.enabled===false} onChange={event=>{setSelectedType(event.target.value);setError("");setSelectionConflict(false);}}><option value="">내 MBTI 선택</option>{assessmentTypeCodes.map(code=><option key={code} value={code}>{code}</option>)}</select><button type="button" className="secondary" disabled={busy||test.enabled===false||!assessmentTypeCodes.some(code=>code===selectedType)} onClick={()=>void selectType()}>{busy?"저장 중…":"확인"}</button></div>
@@ -259,15 +259,15 @@ function Result({test,result,person,onChanged,onRetake,onTypeChange,onBack}:{tes
       {selfSelected&&<button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onTypeChange}>유형 변경</button>}
       <button type="button" className="secondary" disabled={busy||test.enabled===false} onClick={onRetake}>{selfSelected?"질문으로 검사":"다시 검사"}</button><button type="button" className="textbtn" disabled={busy} onClick={()=>setAction("delete")}>결과 삭제</button>
     </div>
-    {action==="share"&&<div className="assessment-confirm" role="group" aria-label={selfSelected?"MBTI 유형 공개 동의":"검사 결과 공개 동의"}><p>{selfSelected?"직접 선택한 MBTI 유형을 365일 동안 파장 성인 회원에게 공개하고 성향 추천에 사용할까요?":<>선택한 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 365일 동안 파장 성인 회원에게 {recommendationEligible?"공개하고 성향 추천에 사용할까요?":"공개할까요?"} 문항별 답변은 공개하지 않아요.</>}</p>
+    {action==="share"&&<div className="assessment-confirm" role="group" aria-label={selfSelected?"MBTI 유형 공개 동의":"검사 결과 공개 동의"}><p>{selfSelected?"직접 선택한 MBTI 유형을 365일 동안 오쭈다 소개팅 성인 회원에게 공개하고 성향 추천에 사용할까요?":<>선택한 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 365일 동안 오쭈다 소개팅 성인 회원에게 {recommendationEligible?"공개하고 성향 추천에 사용할까요?":"공개할까요?"} 문항별 답변은 공개하지 않아요.</>}</p>
       {!recommendationEligible&&<p>{matchingAvailable?"공개와 궁합 반영은 따로 선택해요. 이 공개 동의만으로 궁합에 반영되지는 않아요.":"공개해도 사람 추천 점수에는 사용하지 않아요."}</p>}
       {recommendationEligible&&test.adult&&<p>궁합은 참고 점수예요. 관계의 성공이나 개별 행동의 동의를 판단하는 점수는 아니에요.</p>}
       <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>{selfSelected?"이 MBTI 유형의 공개와 추천 이용에 동의해요.":<>{test.sensitiveLabel?test.sensitiveLabel+"를 포함한 ":""}이 검사 결과의 {recommendationEligible?"공개와 추천 이용":"공개"}에 동의해요.</>}</span></label>
       <button type="button" className="primary" disabled={!consent||busy} onClick={()=>void mutate("share",true)}>공개하기</button><button className="textbtn" type="button" disabled={busy} onClick={()=>{setAction(null);setConsent(false);}}>취소</button>
     </div>}
     {action==="matching"&&<div className="assessment-confirm" role="group" aria-label="궁합 반영 동의">
-      <p>{test.clinical?<>이 마음건강 결과를 최근 검사일부터 {test.compatibility!.validDays}일 동안 파장 성인 회원과의 궁합 계산에 사용할까요? 답변과 세부 결과는 상대에게 공개하지 않지만, 궁합 점수에서 마음 상태가 추정될 수 있어요.</>:<>이 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 동의한 날부터 {test.compatibility!.validDays}일 동안 파장 성인 회원과의 궁합 계산에 사용할까요? 결과의 공개 설정은 바뀌지 않지만, 궁합 점수에서 성향이 추정될 수 있어요.</>}</p>
-      <p>내 입장과 상대 입장의 점수를 따로 계산해요. 파장의 계산 기준에 따른 참고 점수이며, 진단이나 관계의 성공 확률이 아니에요. 동의하지 않았다는 이유로 감점하지 않아요.</p>
+      <p>{test.clinical?<>이 마음건강 결과를 최근 검사일부터 {test.compatibility!.validDays}일 동안 오쭈다 소개팅 성인 회원과의 궁합 계산에 사용할까요? 답변과 세부 결과는 상대에게 공개하지 않지만, 궁합 점수에서 마음 상태가 추정될 수 있어요.</>:<>이 검사 결과{test.sensitiveLabel?"("+test.sensitiveLabel+")":""}를 동의한 날부터 {test.compatibility!.validDays}일 동안 오쭈다 소개팅 성인 회원과의 궁합 계산에 사용할까요? 결과의 공개 설정은 바뀌지 않지만, 궁합 점수에서 성향이 추정될 수 있어요.</>}</p>
+      <p>내 입장과 상대 입장의 점수를 따로 계산해요. 오쭈다 소개팅의 계산 기준에 따른 참고 점수이며, 진단이나 관계의 성공 확률이 아니에요. 동의하지 않았다는 이유로 감점하지 않아요.</p>
       <p>언제든 궁합 반영을 끌 수 있어요. 다시 검사하거나 공개 설정을 바꾸면 다시 동의해 주세요. 결과를 삭제하면 궁합 반영도 해제돼요.</p>
       <label className="checkrow"><input type="checkbox" checked={consent} disabled={busy} onChange={event=>setConsent(event.target.checked)}/><span>{test.clinical?"건강정보를 포함한 이 결과를 궁합 계산에 사용하는 데 동의해요.":(test.sensitiveLabel?test.sensitiveLabel+"를 포함한 ":"")+"이 결과를 궁합 계산에 사용하는 데 동의해요."}</span></label>
       <button type="button" className="primary" disabled={!consent||busy} onClick={()=>void matching(true)}>동의하고 반영하기</button><button type="button" className="textbtn" disabled={busy} onClick={()=>{setAction(null);setConsent(false);}}>취소</button>
@@ -297,7 +297,7 @@ function ShortIntro({mine,person,onSaved,onToast}:{person:string;mine:Assessment
     }
     catch(cause){if(alive.current)setError(assessmentError(cause));}finally{lock.current=false;if(alive.current)setBusy(false);}
   }
-  return <details className="assessment-intro"><summary>짧은 소개 {mine?"수정":"남기기"}</summary><p>내가 직접 남기는 소개예요. 저장하면 파장 회원에게 보여요.</p>
+  return <details className="assessment-intro"><summary>짧은 소개 {mine?"수정":"남기기"}</summary><p>내가 직접 남기는 소개예요. 저장하면 오쭈다 소개팅 회원에게 보여요.</p>
     <form onSubmit={event=>{event.preventDefault();void save();}}><label htmlFor="assessment-intro-body">짧은 소개</label><textarea id="assessment-intro-body" value={draft} rows={3} disabled={busy} maxLength={textInputMaxLength(draft,300)} onChange={event=>{const draft=event.target.value;setEditor(previous=>({...previous,draft}));}}/><span className="counter">{maskedTextLength(draft)} / 300</span>
     <button type="submit" className="secondary" disabled={busy||!draft.trim()||maskedTextLength(draft)>300||draft===editor.saved}>소개 저장</button>{mine&&<button type="button" className="textbtn" disabled={busy} onClick={()=>setConfirm(true)}>삭제</button>}</form>
     {confirm&&<div className="assessment-confirm"><p>소개글을 삭제할까요?</p><button className="secondary" disabled={busy} onClick={()=>void save(true)}>삭제하기</button><button className="textbtn" disabled={busy} onClick={()=>setConfirm(false)}>취소</button></div>}

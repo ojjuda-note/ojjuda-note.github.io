@@ -152,16 +152,16 @@ async function assertFits(page,dialog,width) {
     const reset=async(query='')=>{
       if(page.url().startsWith(origin))await page.evaluate(()=>history.replaceState(null,'',location.href));
       await page.goto(address+query);
-      await page.getByRole('navigation',{name:'파장 메뉴'}).waitFor();
+      await page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'}).waitFor();
       if(!query.includes('fixture=join')){
-        await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
+        await page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
         await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
         await page.locator('#answers .answercard').nth(1).waitFor();
       }
     };
     const editDialog=()=>page.getByRole('dialog',{name:'답변 수정',exact:true});
     const listDialog=()=>page.getByRole('dialog',{name:'내가 남긴 답변',exact:true});
-    const currentNavigation=()=>page.getByRole('navigation',{name:'파장 메뉴'});
+    const currentNavigation=()=>page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
     const openList=async()=>{
       await currentNavigation().getByRole('link',{name:'내 정보',exact:true}).click();
       await page.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();

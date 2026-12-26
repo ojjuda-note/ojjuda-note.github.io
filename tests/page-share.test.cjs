@@ -8,11 +8,11 @@ const script = fs.readFileSync(path.join(root, 'shared/share/page-share.js'), 'u
 const inviteScript = fs.readFileSync(path.join(root, 'shared/auth/invite-referral.js'), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const services = {
-  agit: { label: '아지트', path: '/world.html?tab=hub' },
+  agit: { label: '오쭈다 라운지', path: '/world.html?tab=hub' },
   groups: { label: '그룹', path: '/groups/' },
   arcade: { label: '오락실', path: '/world.html?tab=arcade' },
-  park: { label: '공원', path: '/park/' },
-  pajang: { label: '파장', path: '/features/pajang/' }
+  park: { label: '오쭈다 마음', path: '/park/' },
+  pajang: { label: '오쭈다 소개팅', path: '/features/pajang/' }
 };
 
 async function fixture(t, page, options = {}) {

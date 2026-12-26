@@ -10,11 +10,11 @@
     {id:'group', name:'그룹'}
   ];
   const missionLabels = {
-    park: ['공원에 글 남기기', '🌷'],
+    park: ['오쭈다 마음에 글 남기기', '🌷'],
     baseball: ['숫자야구', '⚾'],
     quiz: ['오늘의 퀴즈', '🧩'],
     recommend: ['추천게임 시작하기', '🎮'],
-    visit: ['아지트 페이지 들어가기', '🚪']
+    visit: ['오쭈다 라운지 페이지 들어가기', '🚪']
   };
   const triviaQuestions = [
     ['대한민국의 수도는?', ['부산', '서울', '대전', '인천'], 1],
@@ -243,8 +243,8 @@
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
-        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'공원에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
-        const displayLabel=target?target.name:id==='park'?'공원 글쓰기':compactLabel;
+        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'오쭈다 마음에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
+        const displayLabel=target?target.name:id==='park'?'오쭈다 마음 글쓰기':compactLabel;
         const finished=isComplete(settings,id,date);
         const direct=id==='park'&&!finished;
         const tag=direct?'a':'button';
@@ -256,13 +256,13 @@
       }).join('')}</div></details>`;
   }
   function guestEntrance(theme) {
-    return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="아지트 시작하기">
-      <div class="agit-entry-top">${escapeHtml(theme.name)}의 아지트</div>
+    return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="오쭈다 라운지 시작하기">
+      <div class="agit-entry-top">${escapeHtml(theme.name)}의 오쭈다 라운지</div>
       <div class="agit-entry-story"><h1>우리 모임의<br><em>파티룸</em></h1></div>
-      <div class="agit-entry-note"><strong>오늘의 미션</strong> · 공원 카드, 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
+      <div class="agit-entry-note"><strong>오늘의 미션</strong> · 오쭈다 마음 카드, 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
       <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
       <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
-      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">공원</a><a class="agit-entry-secondary" href="/pajang/">파장</a></nav><nav class="agit-entry-account" aria-label="아지트 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
+      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">오쭈다 마음</a><a class="agit-entry-secondary" href="/pajang/">오쭈다 소개팅</a></nav><nav class="agit-entry-account" aria-label="오쭈다 라운지 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
       <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
   }
@@ -314,7 +314,7 @@
     }
     // Still usable if an optional party script could not load.
     return `<div class="agit-hub" id="agit-hub-view" data-agit-hub data-agit-season="${theme.season}" data-agit-theme="${theme.key}">
-      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 아지트 · 우리 모임의 파티룸">
+      ${options.guest ? guestEntrance(theme) : `      <header class="agit-hero" aria-label="오쭈다 라운지 · 우리 모임의 파티룸">
         <div class="agit-hero-story">
           <span class="agit-hero-eyebrow">${Number(month)}월 ${Number(day)}일 ${weekday}요일</span>
           <h1><span class="agit-hero-highlight">${escapeHtml(theme.headline[0])} <em>${escapeHtml(theme.headline[1])}</em></span></h1>
@@ -324,7 +324,7 @@
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
       ${actions}
-      <a class="agit-row" href="/star/" aria-label="오늘 밤 하늘 별보기">오늘 밤 하늘<span class="agit-value">별보기 →</span></a>
+      <a class="agit-row" href="/star/" aria-label="오늘 밤 하늘 오쭈다 별밤">오늘 밤 하늘<span class="agit-value">오쭈다 별밤 →</span></a>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 나들이">

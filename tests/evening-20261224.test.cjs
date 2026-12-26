@@ -16,7 +16,7 @@ test('the identical six app directory renders once with one current app and one 
   assert.equal(directory.querySelectorAll('.od-grid a').length,5);
   assert.equal(directory.querySelectorAll('.od-grid > *').length,6);
   assert.equal(directory.querySelectorAll('.od-info a[href*="tester"]').length,0);
-  assert.equal([...directory.querySelectorAll('.od-grid > *')].filter(e=>e.textContent.startsWith('포커스')).length,1);
+  assert.equal([...directory.querySelectorAll('.od-grid > *')].filter(e=>e.textContent.startsWith('오쭈다 카메라')).length,1);
   assert.ok(!directory.querySelector('[href*="agit2"]'));
   directory.remove();
  }

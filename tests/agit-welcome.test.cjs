@@ -149,7 +149,7 @@ for (const type of ['new_record', 'rank_overtaken']) {
     f.enter(true, { client: { async rpc(name) { calls.push(name); return { data: null, error: null }; } } });
     await f.advance(2000);
     assert.equal(f.shown.length, 1, 'the normal community greeting still opens');
-    assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+    assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '오쭈다 마음 산책하기 ↗');
     assert.doesNotMatch(f.shown[0].querySelector('#agit-welcome-title').textContent, /순위|기록/);
     assert.deepEqual(calls, ['get_my_member_identity']);
     assert.equal(f.settings.agitWelcome.pending[0].id, event.id, 'Play does not discard ordinary web game history');
@@ -195,7 +195,7 @@ test('a welcome ranking response received after entering Play preserves existing
   await f.advance(2000);
   assert.equal(f.settings.agitWelcome.champions.matgo.score, 100);
   assert.equal(f.settings.agitWelcome.pending.length, 0);
-  assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '공원 산책하기 ↗');
+  assert.equal(f.shown[0].querySelector('.agit-welcome-next').textContent, '오쭈다 마음 산책하기 ↗');
 });
 
 test('game-record responses received after entering Play cannot add or consume game history', async t => {

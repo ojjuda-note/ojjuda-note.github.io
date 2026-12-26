@@ -124,12 +124,12 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
   await page.waitForFunction(()=>document.querySelectorAll('.sleep-ui button.card').length===15);
   if (star) {
     await checkSilence(page);
-    assert.equal(await page.textContent('#sleep-screen [aria-current]'),'수면제');
+    assert.equal(await page.textContent('#sleep-screen [aria-current]'),'오쭈다 별밤');
   }
   await layout(page);
   const card = page.locator('.sleep-ui button.card').first();
   await card.click();
-  await page.getByRole('button',{name:'수면제 재생 닫기'}).click();
+  await page.getByRole('button',{name:'오쭈다 별밤 재생 닫기'}).click();
   await card.waitFor();
   await card.click();
   await page.keyboard.press('Escape');
@@ -137,7 +137,7 @@ for (const entry of ['/star/','/star/sleep.html','/sleep/']) test('Sleep playbac
   await card.click();
   await page.waitForFunction(()=>window.recording && !recording.paused && Number(document.querySelector('#night video')?.style.opacity)>0);
   assert.equal(await page.locator('button:visible,.mode-switch:visible').count(),1);
-  assert.equal(await page.getByRole('button',{name:'수면제 재생 닫기'}).isVisible(),true);
+  assert.equal(await page.getByRole('button',{name:'오쭈다 별밤 재생 닫기'}).isVisible(),true);
   if (star) await checkSilence(page);
   await page.waitForFunction(()=>Number(document.querySelector('#night video').style.opacity)===.95);
   assert.ok(Math.abs(await page.evaluate(()=>window.fadeDuration)-1.8)<.001);

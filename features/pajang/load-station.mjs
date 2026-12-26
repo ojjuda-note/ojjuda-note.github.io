@@ -110,7 +110,7 @@ export async function mountStation(beforeMount,savedStation,prepared){
 
   }catch{
     closed=true;dispose();
-    showGate('파장 메인을 불러오지 못했어요. 저장한 답변은 그대로예요.',false,{retry:true});
+    showGate('오쭈다 소개팅 메인을 불러오지 못했어요. 저장한 답변은 그대로예요.',false,{retry:true});
     const retry=document.createElement('button');retry.textContent='다시 열기';retry.onclick=()=>location.reload();
     document.getElementById('gate').append(' ',retry);
   }

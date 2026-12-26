@@ -136,7 +136,7 @@ function adminHtml() {
     await page.goto(origin + '/admin/visitor-smoke.html', { waitUntil: 'networkidle' });
     const row = page.locator('[data-chart="features"] [data-feature="pajang"]');
     await row.waitFor();
-    assert.equal(await row.locator('.visitor-rank-top span').textContent(), '파장');
+    assert.equal(await row.locator('.visitor-rank-top span').textContent(), '오쭈다 소개팅');
     assert.equal(await row.locator('strong').textContent(), '1회');
     assert.equal(await page.locator('[data-chart="features"] .visitor-rank-row').count(), 13);
     assert.equal(await row.locator('.visitor-rank-fill').evaluate(node => node.style.width), '1%');

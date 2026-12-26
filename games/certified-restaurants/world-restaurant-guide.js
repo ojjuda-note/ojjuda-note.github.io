@@ -25,7 +25,7 @@
    const dialog=document.createElement('dialog');
    dialog.className='restaurant-guide-dialog';
    dialog.setAttribute('aria-label','인증맛집 · 일상');
-   dialog.innerHTML='<header class="restaurant-guide-header"><button type="button" aria-label="아지트로 돌아가기">← 아지트</button><span>인증맛집 <small>일상</small></span><a class="agit-home-link" href="/world.html" aria-label="오쭈다 아지트 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>아지트</strong></span></a></header><p class="restaurant-guide-message" role="status" hidden></p><iframe title="인증맛집 · 가이드 선정과 방송 출연 지도" allow="geolocation; clipboard-write; web-share"></iframe>';
+   dialog.innerHTML='<header class="restaurant-guide-header"><button type="button" aria-label="오쭈다 라운지로 돌아가기">← 오쭈다 라운지</button><span>인증맛집 <small>일상</small></span><a class="agit-home-link" href="/world.html" aria-label="오쭈다 라운지 홈으로 이동"><img src="/favicon.svg?v=20261022-agit-logo2" alt="" width="24" height="24"><span>오쭈다 <strong>라운지</strong></span></a></header><p class="restaurant-guide-message" role="status" hidden></p><iframe title="인증맛집 · 가이드 선정과 방송 출연 지도" allow="geolocation; clipboard-write; web-share"></iframe>';
    const returnButton=dialog.querySelector('header button');
    if(fromTogether){
     returnButton.textContent='← 나들이';

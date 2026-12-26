@@ -55,7 +55,7 @@ async function checkServiceHeader(page,width) {
   });
   assert.equal(result.flex,'flex','the shared header stylesheet is active at '+width+'px');
   assert.ok(result.visible,'brand, invitation, notification and balance controls are visible at '+width+'px');
-  assert.equal(result.inviteLabel,'파장 초대 링크 공유','the icon button retains its accessible invitation name at '+width+'px');
+  assert.equal(result.inviteLabel,'오쭈다 소개팅 초대 링크 공유','the icon button retains its accessible invitation name at '+width+'px');
   assert.equal(result.inviteText,result.member?'':'초대','the member header uses the compact invitation icon at '+width+'px');
   assert.ok(result.scrollWidth<=width+1,'the page has no horizontal overflow at '+width+'px');
   assert.ok(result.brand.right<=result.actions.left+1,'brand and account controls do not overlap at '+width+'px: '+JSON.stringify(result));
@@ -102,10 +102,10 @@ async function checkHomeControls(page,width) {
 }
 
 async function checkSignalPurchaseLayout(page,dir) {
-  const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+  const menu=page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
   await page.evaluate(()=>window.setSignalQuota(3));
   await menu.getByRole('link',{name:'내 정보',exact:true}).click();
-  await page.getByRole('region',{name:'파장 설정',exact:true}).getByRole('button',{name:'신호 구매',exact:true}).click();
+  await page.getByRole('region',{name:'오쭈다 소개팅 설정',exact:true}).getByRole('button',{name:'신호 구매',exact:true}).click();
   const prepaid=page.getByRole('dialog',{name:'추가 신호 구매',exact:true});
   await prepaid.locator('.signal-offers label').nth(5).waitFor();
   assert.match(await prepaid.locator('.signal-wallet-note').textContent(),/오늘 무료 3개/);
@@ -594,23 +594,23 @@ function clientFixture(hash) {
 }
 
 async function checkNavigation(page){
-  const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+  const menu=page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
   const choose=label=>menu.getByRole('link',{name:label,exact:true}).click();
   const heading=label=>page.getByRole('heading',{name:label,exact:true});
   await page.goto(origin+project+'station.html');
   await menu.waitFor();
   await choose('대화');await heading('대화').waitFor();
   await choose('내 정보');await heading('내 정보').waitFor();
-  const settings=page.getByRole('region',{name:'파장 설정',exact:true});
+  const settings=page.getByRole('region',{name:'오쭈다 소개팅 설정',exact:true});
   assert.equal(await settings.locator('[data-store-app]').count(),0,'app download links are gone from Pajang settings');
-  assert.equal(await settings.getByText('포커스 참여',{exact:true}).count(),0,'app participation links are gone from Pajang settings');
+  assert.equal(await settings.getByText('오쭈다 카메라 참여',{exact:true}).count(),0,'app participation links are gone from Pajang settings');
   const helpMenu=settings.locator('details').filter({has:page.locator('summary').filter({hasText:'도움말'})});
   assert.equal(await helpMenu.evaluate(el=>el.open),false,'a fresh settings page starts with Help collapsed');
   await helpMenu.locator('summary').click();
   assert.equal(await helpMenu.getAttribute('open'),'','Help expands before its child actions are used');
   assert.equal(await settings.getByRole('link',{name:'조직도',exact:true}).count(),0);
   await helpMenu.getByRole('button',{name:'사용법',exact:true}).click();
-  const help=page.getByRole('dialog',{name:'파장 이용 안내'});
+  const help=page.getByRole('dialog',{name:'오쭈다 소개팅 이용 안내'});
   await help.waitFor();
   const profileUrl=page.url();
   await page.goBack();await help.waitFor({state:'detached'});
@@ -690,11 +690,11 @@ async function checkNavigation(page){
       if(pathname==='/admin/app/')return route.fulfill({contentType:'text/html',body:await fs.readFile(path.join(feature,'../../admin/app/index.html'))});
       if(pathname==='/world.html')return route.fulfill({contentType:'text/html',body:`<!doctype html>
         <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="/features/home/agit-hub.css"><link rel="stylesheet" href="/features/account/settings-list.css"><link rel="stylesheet" href="/shared/brand/service-banners.css"><title>아지트</title>
+        <link rel="stylesheet" href="/features/home/agit-hub.css"><link rel="stylesheet" href="/features/account/settings-list.css"><link rel="stylesheet" href="/shared/brand/service-banners.css"><title>오쭈다 라운지</title>
         <script src="/config.js"></script><script src="/features/home/agit-hub.js"></script><script src="/shared/brand/service-banners.js"></script><script type="module" src="/features/home/location-warmup.mjs"></script>
         <button type="button" id="open-settings">설정</button><main style="box-sizing:border-box;max-width:750px;margin:auto;padding:14px"></main><script>
           const main=document.querySelector('main');
-          const showSettings=()=>{main.innerHTML='<section class="ojjuda-settings" aria-label="아지트 설정"><ojjuda-service-banners current="agit"></ojjuda-service-banners></section>';};
+          const showSettings=()=>{main.innerHTML='<section class="ojjuda-settings" aria-label="오쭈다 라운지 설정"><ojjuda-service-banners current="agit"></ojjuda-service-banners></section>';};
           main.innerHTML=OjjudaAgitHub.markup({},{});
           document.getElementById('open-settings').onclick=showSettings;
           if(new URL(location.href).searchParams.get('tab')==='my')showSettings();
@@ -815,7 +815,7 @@ async function checkNavigation(page){
       assert.equal(geometry.x,0);assert.equal(geometry.y,0);
       assert.equal(geometry.width,geometry.screenWidth);assert.equal(geometry.height,geometry.screenHeight);
       assert.equal(geometry.fit,'cover');assert.equal(geometry.muted,true);assert.equal(geometry.inline,true);
-      assert.equal(geometry.title,'파장');
+      assert.equal(geometry.title,'오쭈다 소개팅');
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.waitForFunction(()=>!document.querySelector('.flight-video')?.hasAttribute('src'));
       assert.equal(await scene.locator('.flight-wordmark').evaluate(el=>getComputedStyle(el).opacity),'1');
@@ -903,7 +903,7 @@ async function checkNavigation(page){
     await page.goto(origin+project+'station.html');
     const mast=page.locator('.pajang-mast .agit-return');
     const accountHome=page.locator('ojjuda-service-banners a[data-service="agit"]');
-    const nav=page.getByRole('navigation',{name:'파장 메뉴'});
+    const nav=page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
     const selectMenu=label=>nav.getByRole('link',{name:label,exact:true}).click();
     const expectHeaderClean=async()=>assert.equal(await mast.count(),0,'the global masthead has no Agit button');
     const goHome=async()=>{await selectMenu('내 정보');await accountHome.click();await page.waitForURL('**/world.html?tab=hub');};
@@ -1205,10 +1205,10 @@ async function checkNavigation(page){
       return box.width>0&&Math.abs(box.width-box.height)<2&&parseFloat(style.borderRadius)>0;
     }),'the selected upper-body portrait remains circular');
     await expectHeaderClean();
-    assert.equal(await page.getByRole('link',{name:'아지트 가기',exact:true}).count(),0);
+    assert.equal(await page.getByRole('link',{name:'오쭈다 라운지 가기',exact:true}).count(),0);
     assert.equal(await accountHome.getAttribute('href'),'/world.html?tab=hub');
     assert.equal(await accountHome.getAttribute('target'),'_top');
-    const settings=page.getByRole('region',{name:'파장 설정',exact:true});
+    const settings=page.getByRole('region',{name:'오쭈다 소개팅 설정',exact:true});
     assert.deepEqual(await settings.getByRole('heading',{level:2}).allTextContents(),['내 활동','이용 안내','계정 관리']);
     assert.equal(await settings.getByRole('link',{name:'오쭈다 관리자 앱 다운로드',exact:true}).count(),0);
     await settings.getByRole('button',{name:'내가 남긴 답변',exact:true}).click();
@@ -1216,8 +1216,8 @@ async function checkNavigation(page){
     await ownAnswers.getByText('내 책방 답변').waitFor();
     await ownAnswers.getByRole('button',{name:'닫기',exact:true}).click();
     assert.equal(await settings.getByRole('switch',{name:'성별 숨기기'}).count(),0);
-    await settings.getByRole('button',{name:'파장 기록 삭제',exact:true}).click();
-    const deletion=page.getByRole('dialog',{name:'파장 기록 삭제',exact:true});
+    await settings.getByRole('button',{name:'오쭈다 소개팅 기록 삭제',exact:true}).click();
+    const deletion=page.getByRole('dialog',{name:'오쭈다 소개팅 기록 삭제',exact:true});
     await deletion.getByRole('button',{name:'취소',exact:true}).click();
     assert.equal(await page.evaluate(()=>window.memberCalls.includes('delete')),false,'opening and cancelling the record settings does not delete data');
     assert.equal(await settings.getByRole('link',{name:'이용약관',exact:true}).getAttribute('href'),'/terms.html?from=pajang');
@@ -1270,7 +1270,7 @@ async function checkNavigation(page){
     await settings.getByRole('button',{name:'로그아웃',exact:true}).click();
     const logout=page.getByRole('dialog',{name:'로그아웃',exact:true});
     await logout.locator('button[type="submit"]:enabled').waitFor();
-    assert.match(await logout.textContent(),/아지트·공원·파장이 함께 로그아웃/);
+    assert.match(await logout.textContent(),/오쭈다 라운지·오쭈다 마음·오쭈다 소개팅이 함께 로그아웃/);
     await logout.getByRole('button',{name:'취소',exact:true}).click();
     assert.deepEqual(await page.evaluate(()=>window.accountWrites),[],'cancelling logout does not change the account');
     assert.equal(await settings.getByRole('button',{name:'회원 탈퇴',exact:true}).count(),0,'withdrawal is not a direct settings action');
@@ -1324,7 +1324,7 @@ async function checkNavigation(page){
     console.log('PASS profile-only Agit button, integrated account menus, nickname/consent confirmation, safe cancellation and local logout');
     const dialog=accountPage.locator('.profile-inline-editor');
     await dialog.locator('.unified-profile-editor').waitFor();await capture('profile-editor');
-    assert.equal(await dialog.getByRole('link',{name:'아지트로',exact:true}).count(),0);
+    assert.equal(await dialog.getByRole('link',{name:'오쭈다 라운지로',exact:true}).count(),0);
     await page.evaluate(()=>{sessionStorage.fixtureMode='admin';});
     await page.goto(origin+project+'station.html?tab=profile');
     const adminEntry=settings.getByRole('link',{name:'오쭈다 관리자 앱 다운로드',exact:true});
@@ -1378,7 +1378,7 @@ async function checkNavigation(page){
     await page.goto(origin+'/world.html?tab=my');
     const beforeEntry=entryDocuments.length;
     await banner.click();
-    await page.getByRole('heading',{name:'내 파장 프로필 만들기'}).waitFor();
+    await page.getByRole('heading',{name:'내 오쭈다 소개팅 프로필 만들기'}).waitFor();
     await page.evaluate(()=>{window.entryMarker=document.querySelector('.pajang-mast');});
     assert.equal(await page.locator('iframe,dialog.agit-pajang-dialog').count(),0);
     for(const width of [390,320,750]){
@@ -1390,7 +1390,7 @@ async function checkNavigation(page){
     assert.equal(await page.locator('.sample-radar, #welcome textarea').count(),0);
     assert.equal(await page.locator('#participation-form').isVisible(),true,'first participants open the consent form directly');
     await page.locator('[name=consent]').check();
-    await page.locator('#participation-form').getByRole('button',{name:'동의하고 파장 시작하기',exact:true}).click();await nav.waitFor();
+    await page.locator('#participation-form').getByRole('button',{name:'동의하고 오쭈다 소개팅 시작하기',exact:true}).click();await nav.waitFor();
     const participation=await page.evaluate(()=>window.answerWrites.find(w=>w.action==='participate'));
     assert.equal(participation.consent,true);
     assert.equal(participation.body,undefined);
@@ -1415,9 +1415,9 @@ async function checkNavigation(page){
     await page.evaluate(()=>{sessionStorage.fixtureMode='new';sessionStorage.removeItem('pajang:answered-round');});
     await page.evaluate(()=>{sessionStorage.fixtureMode='new';});
     await page.goto(origin+project+'station.html?tab=profile');
-    await page.getByText('파장 첫 참여',{exact:true}).waitFor();
+    await page.getByText('오쭈다 소개팅 첫 참여',{exact:true}).waitFor();
     await page.evaluate(()=>window.beforeJoin=document.querySelector('.pajang-mast'));
-    await page.locator('[name=consent]').check();await page.getByRole('button',{name:'참여하고 내 파장 보기'}).click();
+    await page.locator('[name=consent]').check();await page.getByRole('button',{name:'참여하고 내 오쭈다 소개팅 보기'}).click();
     await page.getByRole('heading',{name:'내 정보'}).waitFor();
     assert.equal(await page.evaluate(()=>window.beforeJoin===document.querySelector('.pajang-mast')),true,'member entry preserves the document');
     assert.equal(await page.locator('#answer-fields').isVisible(),false,'participate-only never shows the answer disclosure');
@@ -1458,7 +1458,7 @@ async function checkNavigation(page){
     await newAnswerDialog.waitFor();
     assert.equal(await newAnswerDialog.getByRole('combobox').count(),0,'member composer offers no date selector');
     assert.equal(await newAnswerDialog.getByRole('checkbox').count(),0,'member composer offers no publication opt-in');
-    assert.match(await newAnswerDialog.textContent(),/질문이 올라온 날부터 최대 365일간 파장 회원에게/);
+    assert.match(await newAnswerDialog.textContent(),/질문이 올라온 날부터 최대 365일간 오쭈다 소개팅 회원에게/);
     await newAnswerDialog.getByLabel('내 이야기').fill('새로 작성한 답변');
     await newAnswerDialog.getByRole('button',{name:'답변하기',exact:true}).click();
     await newAnswerDialog.waitFor({state:'detached'});
@@ -1473,7 +1473,7 @@ async function checkNavigation(page){
       assert.equal(await page.locator('.flight-scene').count(),0);
       await expectHeaderClean();
       if(mode==='guest')assert.equal(await page.getByRole('link',{name:'로그인',exact:true}).getAttribute('href'),'/?auth=login&next=pajang');
-      else {await page.getByRole('link',{name:'파장 처음으로'}).click();await page.waitForURL('**/features/pajang/');}
+      else {await page.getByRole('link',{name:'오쭈다 소개팅 처음으로'}).click();await page.waitForURL('**/features/pajang/');}
     }
     console.log('PASS three primary destinations, direct acceptance, banner-only Agit exit, modal cancellation, direct legacy routes, thread reload/back, single-document Agit entry and join, and guest/denied returns');
     console.log('PASS single remote identity check, two requested illustrations out of six, zero rereads after join, delayed-send draft, retry identity, concurrent reads and late signal acceptance');

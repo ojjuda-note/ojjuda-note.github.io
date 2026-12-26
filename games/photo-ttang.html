@@ -7,20 +7,20 @@
 <link rel="icon" href="/favicon.svg?v=20261022-agit-logo2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261022-agit-logo2">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오쭈다 아지트">
+<meta property="og:site_name" content="오쭈다 라운지">
 <meta property="og:url" content="https://ojjuda.kr/photo-ttang.html">
 <meta property="og:title" content="오쭈다 포토땅따먹기">
-<meta property="og:description" content="가볍게 한 판, 함께하면 더 즐거운 시간. 오쭈다 아지트 오락실에서 만나요.">
+<meta property="og:description" content="가볍게 한 판, 함께하면 더 즐거운 시간. 오쭈다 라운지 오락실에서 만나요.">
 <meta property="og:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta property="og:image:alt" content="오쭈다 라운지 · 웃는 노트 로고">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오쭈다 포토땅따먹기">
-<meta name="twitter:description" content="가볍게 한 판, 함께하면 더 즐거운 시간. 오쭈다 아지트 오락실에서 만나요.">
+<meta name="twitter:description" content="가볍게 한 판, 함께하면 더 즐거운 시간. 오쭈다 라운지 오락실에서 만나요.">
 <meta name="twitter:image" content="https://ojjuda.kr/brand/og-agit-20261022.png">
-<meta name="twitter:image:alt" content="오쭈다 아지트 · 웃는 노트 로고">
+<meta name="twitter:image:alt" content="오쭈다 라운지 · 웃는 노트 로고">
 <script>if(window.parent===window&&location.pathname==='/games/photo-ttang.html')location.replace('/photo-ttang.html');</script>
 <script src="/games/matgo/matgo-access.js?v=20261220-signup2"></script>
 <script src="/games/photo-ttang/photo-ttang-access.js?v=20261213-arcade-all1"></script>
@@ -696,7 +696,7 @@ async function renderGrid(){ if(!photoAllowed())return lockPhotoGame(); const re
     g.innerHTML=LIST.map((P,i)=>{ const done=prog[P.key]&&prog[P.key].done, lock=i>opened; return `<button class="cell${done?' done':''}${lock?' lock':''}" data-i="${i}" ${lock?'disabled':''}>${done?`<img src="${P.full||P.img}" alt="" loading="lazy" decoding="async">`:`<span class="sil" style="--r:.75"></span>`}<b>${i+1}</b><em>${'★'.repeat(diff(P.level??i).stars)}</em>${lock?'<i>🔒</i>':''}</button>`; }).join('');
     $('cleared').textContent=`${LIST.filter(P=>prog[P.key]?.done).length} / ${LIST.length} 공개`; }
   else { g.innerHTML='<div class="msg">불러오는 중…</div>'; const ok=await Comm.ready(); if(revision!==gridEpoch)return;
-    if(!ok){ g.innerHTML='<div class="msg">사진 판은 오쭈다 아지트 안에서 열 수 있어요.<br><small>(지금은 테스트 화면이라 서버에 연결되지 않아요)</small></div>'; return; }
+    if(!ok){ g.innerHTML='<div class="msg">사진 판은 오쭈다 라운지 안에서 열 수 있어요.<br><small>(지금은 테스트 화면이라 서버에 연결되지 않아요)</small></div>'; return; }
     let rows=[],next=[]; try{ rows=await Comm.listAll();
       next=await Promise.all(rows.map(async r=>({mine:r.owner===Comm.uid,vis:r.visibility||'public',id:r.id,key:'c'+r.id,img:await Comm.url(r.image_path),full:r.full_path?await Comm.url(r.full_path):null,crop:r.crop_box?r.crop_box.split(',').map(Number):null,sil:r.mask_rle,w:600,h:800,UW:30,UH:40,level:r.level,nick:r.nick,status:r.status,plays:r.plays,clears:r.clears})));
     }catch(e){ if(revision===gridEpoch)g.innerHTML=`<div class="msg">불러오지 못했어요<br><small>${esc(e.message)}</small></div>`; return; }
@@ -894,7 +894,7 @@ function stepPreview(box,src,o){ const {st,url}=previewImage(src); const ok=st.p
   box.querySelector('#try').onclick=()=>{ if(!photoAllowed())return lockPhotoGame();uploadTrial=o;o.remove();++gridEpoch; LIST=[{key:'try'+Date.now(),img:st.canvas.toDataURL('image/jpeg',.88),full:st.full.toDataURL('image/jpeg',.85),crop:st.cropN,sil:st.rle,w:600,h:800,UW:30,UH:40,level:pickLv,trial:true}]; lives=LIVES; startStage(0); };
   const send=box.querySelector('#send'); box.querySelector('#ag').onchange=e=>{ send.disabled=!(e.target.checked&&ok); };
   const vh=()=>{ box.querySelector('#vhint').textContent=VISHINT[pickVis]; }; vh(); box.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{ pickVis=b.dataset.v; box.querySelectorAll('.vb').forEach(x=>x.classList.toggle('on',x===b)); vh(); });
-  send.onclick=async()=>{ send.disabled=true; send.textContent='올리는 중…'; try{ const ready=await Comm.ready(); if(!ready) throw new Error('등록은 오쭈다 아지트 안에서만 돼요 (먼저 해보기는 여기서도 돼요)');
+  send.onclick=async()=>{ send.disabled=true; send.textContent='올리는 중…'; try{ const ready=await Comm.ready(); if(!ready) throw new Error('등록은 오쭈다 라운지 안에서만 돼요 (먼저 해보기는 여기서도 돼요)');
       const blob=await new Promise(r=>st.canvas.toBlob(r,'image/jpeg',.86)), fullBlob=await new Promise(r=>st.full.toBlob(r,'image/jpeg',.85)); let nick=''; try{ nick=window.parent.OjjudaPhotoTtangBridge?.nick||window.parent.ojjudaNick||''; }catch{}
       await Comm.upload(blob,st.rle,pickLv,nick,+st.pct.toFixed(1),fullBlob,st.cropN,pickVis); o.remove(); const msg=pickVis==='public'?'관리자가 확인하면 모두에게 보여요. 그 전에는 나만 볼 수 있어요.':pickVis==='friends'?'이제 친구들이 할 수 있어요.':'사진 판에서 언제든 할 수 있어요.'; panel(`<h2>등록했어요!</h2><p>${msg}</p><button class="big a" id="ok">확인</button>`,{ok:()=>{ tab='all'; renderGrid(); }}); }
     catch(err){ send.disabled=false; send.textContent='등록하기'; toast(err.message||'올리지 못했어요','#E53935'); } }; }

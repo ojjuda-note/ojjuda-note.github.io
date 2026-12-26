@@ -660,7 +660,7 @@ test('peer details show both overall directions and never render clinical raw da
   f.render('peer',{person:'member-b',viewer:'member-a'});await f.until(()=>f.w.document.querySelector('[aria-label="양쪽 입장의 궁합"]'));
   const directions=f.w.document.querySelector('[aria-label="양쪽 입장의 궁합"]');
   assert.match(directions.textContent,/내 입장 85점 · 상대 입장 55점/);
-  assert.match(directions.textContent,/파장의 계산 기준.*성공 확률을 뜻하지 않아요/);
+  assert.match(directions.textContent,/오쭈다 소개팅의 계산 기준.*성공 확률을 뜻하지 않아요/);
   assert.match(f.w.document.querySelector('[aria-label="인연점수"]').textContent,/65점/);
   assert.doesNotMatch(f.w.document.body.textContent,/SECRET_/);
   assert.doesNotMatch(f.w.document.body.textContent,/나의 돌보는 역할 9 \/ 상대의 돌봄받는 역할 9점/,'reciprocal policy details stay hidden');

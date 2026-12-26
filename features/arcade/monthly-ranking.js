@@ -382,7 +382,7 @@
    if(game==='all')for(const entry of gameIds)paintOverview(entry,null,accessIssue(error,entry));
    const issue=accessIssue(error,game);
    status.textContent=issue==='member'?'회원 로그인 상태를 확인해 주세요.'
-    :issue==='adult'?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.'
+    :issue==='adult'?'회원 로그인 또는 성인 인증이 필요한 게임이에요. 오쭈다 라운지에서 확인해 주세요.'
     :'순위를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
   }finally{if(id===request)refresh.disabled=false;}
  }

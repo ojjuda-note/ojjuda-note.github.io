@@ -142,7 +142,7 @@ test('legal policy Back links keep their originating settings section', () => {
   assert.deepEqual(settings.replacements,['/world.html?tab=my']);
   const pajang=fixture({section:'hub',from:'pajang',returnLink:true});
   assert.equal(pajang.anchor.href,'/features/pajang/station.html?tab=profile');
-  assert.equal(pajang.label.textContent,'내 파장으로 돌아가기');
+  assert.equal(pajang.label.textContent,'내 오쭈다 소개팅으로 돌아가기');
   pajang.back();
   assert.deepEqual(pajang.replacements,['/features/pajang/station.html?tab=profile']);
   const general=fixture({section:'hub',returnLink:true});

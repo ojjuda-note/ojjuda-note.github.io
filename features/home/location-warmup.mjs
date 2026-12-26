@@ -36,7 +36,7 @@ export function bindAgitLocationChoice(db,{surface=window,service=globalThis.Ojj
       const updated=choice.enabled===next?choice:await service.setPreference(db,owner,next,choice.version);
       if(owner===account)paintChoice(updated);
     }catch{
-      if(owner===account)surface.alert?.('아지트 위치 설정을 저장하지 못했어요. 다시 시도해 주세요.');
+      if(owner===account)surface.alert?.('오쭈다 라운지 위치 설정을 저장하지 못했어요. 다시 시도해 주세요.');
     }finally{button.disabled=false;saving=false;}
   }
   surface.document.addEventListener('click',toggle);

@@ -76,7 +76,7 @@ test('late checks stay with their section, preserve drafts and do not change ins
   enter('arcade');assert.match(document.querySelector('[data-section-update]').textContent,/오락실 8\.0\.0/);
   assert.notEqual(c.installedSectionVersion(),'8.0.0');
   assert.equal(document.querySelector('textarea'),text);assert.equal(text.value,'작성 중');
-  enter('my');assert.match(document.querySelector('[data-section-update]').textContent,/아지트 9\.0\.0-beta/);
+  enter('my');assert.match(document.querySelector('[data-section-update]').textContent,/오쭈다 라운지 9\.0\.0-beta/);
   assert.equal(requests.length,3);
   enter('park');assert.equal(document.querySelector('[data-section-update]'),null);
 });
@@ -278,6 +278,6 @@ test('publishing a Park-only bump stamps just the Park version into the shell',t
  const stamp=()=>execFileSync(process.execPath,[path.join(root,'scripts/sync-section-versions.mjs'),temp]);
  stamp();assert.equal(fs.readFileSync(path.join(temp,'world.html'),'utf8'),html);
  fs.writeFileSync(path.join(temp,'park/version.json'),'{"version":"25.1.8"}');stamp();
- assert.equal(fs.readFileSync(path.join(temp,'world.html'),'utf8'),html.replace(/(park:\{name:'공원',version:')[^']+/,(_,prefix)=>prefix+'25.1.8'));
+ assert.equal(fs.readFileSync(path.join(temp,'world.html'),'utf8'),html.replace(/(park:\{name:'오쭈다 마음',version:')[^']+/,(_,prefix)=>prefix+'25.1.8'));
  assert.equal(new JSDOM(fs.readFileSync(path.join(temp,'park/index.html'),'utf8')).window.document.querySelector('meta[name="ojjuda-app-version"]').content,'25.1.8');
 });

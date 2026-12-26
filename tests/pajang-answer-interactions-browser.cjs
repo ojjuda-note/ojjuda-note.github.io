@@ -111,7 +111,7 @@ async function fits(page,dialog,width){
     let discard=false,confirmations=0;
     page.on('dialog',async dialog=>{confirmations++;await (discard?dialog.accept():dialog.dismiss());});
     await page.goto(address+'#answers');await page.locator('#answers .answercard').nth(1).waitFor();
-    const navigation=()=>page.getByRole('navigation',{name:'파장 메뉴'});
+    const navigation=()=>page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
     const pastList=()=>page.getByRole('dialog',{name:'지난 질문',exact:true});
     const pastForm=()=>page.getByRole('dialog',{name:'지난 질문에 답변하기',exact:true});
     const editForm=()=>page.getByRole('dialog',{name:'답변 수정',exact:true});
@@ -148,7 +148,7 @@ async function fits(page,dialog,width){
     const editor=pastForm().getByLabel('내 이야기',{exact:true});await editor.waitFor();
     await page.waitForFunction(()=>document.activeElement?.id==='past-answer-body');
     assert.equal(await pastForm().locator('.questionbox').textContent(),emptyQuestion);
-    assert.equal(await pastForm().locator('#past-answer-publication').textContent(),'질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.');
+    assert.equal(await pastForm().locator('#past-answer-publication').textContent(),'질문과 답변은 질문이 올라온 날부터 최대 365일간 오쭈다 소개팅 회원에게 보여요.');
     for(const width of [320,390,750]){
       await page.setViewportSize({width,height:width===750?750:844});await fits(page,pastForm(),width);
       await page.screenshot({path:path.join(artifacts,`past-answer-${width}.png`),animations:'disabled'});

@@ -350,12 +350,12 @@
   surface.addEventListener('pageshow',()=>{away=false;});
   function message(error){
     const code=error?.code;
-    if(code==='connection')return '아지트에 연결하지 못했어요. 앱을 다시 열어 주세요.';
+    if(code==='connection')return '오쭈다 라운지에 연결하지 못했어요. 앱을 다시 열어 주세요.';
     if(code==='denied'||code===1){
-      if(androidVersion()===1)return '현재 아지트에서 위치 요청을 완료하지 못했어요. 앱을 업데이트해 주세요.';
-      if(androidVersion()>=2)return '아지트의 위치 권한을 확인해 주세요.';
+      if(androidVersion()===1)return '현재 오쭈다 라운지에서 위치 요청을 완료하지 못했어요. 앱을 업데이트해 주세요.';
+      if(androidVersion()>=2)return '오쭈다 라운지의 위치 권한을 확인해 주세요.';
     }
-    return code==='account'?'로그인 확인에 실패했어요. 아지트에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
+    return code==='account'?'로그인 확인에 실패했어요. 오쭈다 라운지에서 로그인 상태를 확인한 뒤 다시 눌러 주세요.':code==='denied'||code===1?'위치 권한이 꺼져 있어요.':code==='disabled'||code==='guardian'?'이 앱의 위치 사용이 꺼져 있어요.':
       code==='prompt'?'내 주변을 눌러 위치를 허용해 주세요.':code==='timeout'||code===3?'위치 확인 시간이 초과됐어요. 다시 시도해 주세요.':
       code==='inaccurate'?'위치 오차가 커요. 휴대폰에서 정확한 위치를 허용한 뒤 다시 시도해 주세요.':
       code==='unavailable'||code===2?'위치 신호를 받지 못했어요. 휴대폰 위치 기능을 켜고 다시 시도해 주세요.':
@@ -411,7 +411,7 @@
     if(!version||(denied?version<2:!['timeout','unavailable',2,3].includes(error?.code)))return;
     const link=surface.document.createElement('a');
     link.dataset.phoneLocation='1';
-    link.textContent=version>=2?'아지트 위치 설정':'휴대폰 위치 켜기';
+    link.textContent=version>=2?'오쭈다 라운지 위치 설정':'휴대폰 위치 켜기';
     link.href='intent://agit-location/enable#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
     link.addEventListener('click',()=>{
       let left=false;

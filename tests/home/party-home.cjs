@@ -260,7 +260,7 @@ const screen = async (browser,guest=false,params='')=>{
       const field=root.locator('.space-search');
       const directory=root.locator('ojjuda-directory');
       const items=directory.locator('.od-grid > :visible');
-      for(const query of ['공원','ㄱㅇ']){
+      for(const query of ['마음','ㅁㅇ']){
         await field.fill(query);
         assert.equal(await root.locator('.space-empty').isVisible(),false,query);
         assert.equal(await items.count(),1);
@@ -384,7 +384,7 @@ test('Directory weather offers only the relevant action and keeps permission ret
    },{action,reason});
    assert.equal(await sky.locator('small').innerText(),reason);
  };
- await show('settings','아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.');
+ await show('settings','오쭈다 라운지 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.');
  assert.equal(await link.innerText(),'위치 설정');assert.ok(await link.isVisible());
  assert.equal(await link.getAttribute('href'),'/world.html?tab=my');assert.ok(await button.isHidden());
  await show('prompt','날씨를 보려면 기기 위치 권한을 허용해 주세요.');

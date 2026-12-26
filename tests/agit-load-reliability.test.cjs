@@ -9,7 +9,7 @@ test('Agit always paints an accessible loading screen before its main module sta
   const world = read('world.html');
   const firstModule = world.slice(0, world.indexOf('<script type="module">'));
   assert.match(firstModule, /id="app"><main class="world-boot-screen" role="status" aria-live="polite" aria-busy="true"/);
-  assert.match(firstModule, /오쭈다 아지트/);
+  assert.match(firstModule, /오쭈다 라운지/);
   assert.match(firstModule, /class="world-boot-spinner"/);
   assert.match(firstModule, /class="world-boot-retry" href=""/);
   assert.match(firstModule, /prefers-reduced-motion:reduce/);

@@ -210,7 +210,7 @@ test('manual weather retry is immediate only for a consented member',async()=>{
 
 test('app OFF and browser denial have distinct guidance and never read location',async()=>{
   for(const [options,blocked,action,reason] of [
-    [{enabled:false,permission:'prompt'},'disabled','settings','아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.'],
+    [{enabled:false,permission:'prompt'},'disabled','settings','오쭈다 라운지 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.'],
     [{permission:'denied'},'denied',null,'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.']
   ]){
     const f=fixture(options);await f.flush();

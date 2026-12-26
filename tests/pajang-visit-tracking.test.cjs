@@ -152,7 +152,7 @@ test('Pajang is shown beside all twelve popular features with the same graph sca
   const chart = host.querySelector('[data-chart="features"]');
   assert.equal(chart.querySelectorAll('.visitor-rank-row').length, 13);
   const row = chart.querySelector('[data-feature="pajang"]');
-  assert.equal(row.querySelector('span').textContent, '파장');
+  assert.equal(row.querySelector('span').textContent, '오쭈다 소개팅');
   assert.equal(row.querySelector('strong').textContent, '1회');
   assert.equal(row.querySelector('.visitor-rank-fill').style.width, '1%');
   assert.equal(host.querySelectorAll('.visitor-chart-col').length, 61, 'existing time graphs remain available');

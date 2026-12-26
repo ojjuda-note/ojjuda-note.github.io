@@ -221,7 +221,7 @@ function showLobby(){
   }
   $('#invite-friend').onclick=()=>{
     let invites;try{invites=parent!==window?parent.OjjudaFriendInvites:null;}catch{}
-    if(!invites?.available()){toast('친구 초대는 로그인한 오쭈다 아지트에서 이용해 주세요.');return;}
+    if(!invites?.available()){toast('친구 초대는 로그인한 오쭈다 라운지에서 이용해 주세요.');return;}
     invites.pick({kind:'matgo',prepare:async()=>{if(busy||closed||retiringRoom)throw Error('room_unavailable');busy=true;try{await wallet.prepareStake();const result=await rpc({action:'online_create'});await accept(result.room);return {code:result.room.code,cancel:()=>leave(false)};}finally{busy=false;}},onSent:id=>{friendInviteId=id;}});
   };
   $('#quick').onclick=()=>enter('quick');createPublicRoom();

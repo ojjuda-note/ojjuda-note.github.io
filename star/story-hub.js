@@ -5,7 +5,7 @@ export async function showStories(url,signal){
   const section=params.has('photo') || params.get('section')==='gallery' ? 'gallery'
     : params.get('section')==='depth' ? 'depth' : params.get('section')==='journal' ? 'journal' : 'stories';
   const titles={stories:'별·별자리',gallery:'NASA 사진',depth:'먼 우주',journal:'우주 소식'};
-  document.title=(section==='stories'?'':titles[section]+' · ')+'별 이야기 · 오쭈다 별보기';
+  document.title=(section==='stories'?'':titles[section]+' · ')+'별 이야기 · 오쭈다 별밤';
   for(const tab of document.querySelectorAll('.story-sections a')){
     if(tab.dataset.section===section)tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');

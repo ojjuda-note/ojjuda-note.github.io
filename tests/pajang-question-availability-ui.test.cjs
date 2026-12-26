@@ -88,7 +88,7 @@ test('missing, exhausted, blank or unidentified current questions never expose d
     assert.equal(mutations(f).length,0);
   }
   const joining=await fixture(t,{state:{me:null}});
-  assert.match(joining.w.document.querySelector('.balance-join').textContent,/파장에 참여하기/);
+  assert.match(joining.w.document.querySelector('.balance-join').textContent,/오쭈다 소개팅에 참여하기/);
   assert.equal(joining.w.document.querySelector('#today-answer-body,.balance-choice'),null);
 });
 
