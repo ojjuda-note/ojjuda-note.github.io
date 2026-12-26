@@ -985,8 +985,8 @@ final class PairPortrait {
 
     // Recovery retains this torso and the first available elbow. Their
     // protected interval can only shrink on confirmation or pairing.
-    private static boolean hasRecoveryRoom(Guide.Pose p,RectF face,int elbow){
-        float bottom=Math.min(hipLine(p),p.p[elbow][0]-.15f*face.height());
+    private static boolean hasRecoveryRoom(Guide.Pose p,RectF face,int joint){
+        float bottom=Math.min(hipLine(p),p.p[joint][0]-.15f*face.height());
         return bottom-shoulders(p,face)>=MIN_TORSO_HEIGHT;
     }
 
@@ -1036,6 +1036,9 @@ final class PairPortrait {
         }
         if(knownWrist){
             float[] hand=p.p[wrist];
+            // A hanging elbow must be higher than the retained wrist. Even this
+            // optimistic bound must leave enough torso for a safe edit.
+            if(!knownElbow&&!hasRecoveryRoom(p,box,wrist))return null;
             if(hand[0]<=p.p[outer][0]||(p.mean(1,5,6)-hand[1])*direction<=0
                     ||distance(p.p[outer],hand,aspect)>2*ARM_LIMIT*span
                     ||!onForeground(hand,hand))return null;
@@ -1066,7 +1069,7 @@ final class PairPortrait {
                         ||!armWithin(p,outer,aspect,ARM_LIMIT*span)
                         ||!visibleArms(p,outer==5,outer==6))return null;
                 first=check;
-            }else if(knownWrist||knownElbow){
+            }else{
                 // Two forearms may each agree with the retained endpoint
                 // while pointing away from each other on opposite sides of it.
                 if(distance(first.p[elbow],check.p[elbow],aspect)>.25f*span

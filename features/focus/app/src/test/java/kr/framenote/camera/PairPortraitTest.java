@@ -4319,6 +4319,7 @@ public class PairPortraitTest {
                     if(error==5)p[12][2]=.38f;
                     if(error==10)p[wrist][0]=.68f;
                     if(error==11)p[wrist][0]=.44f;
+                    if(error==13)p[wrist][0]=.40f;
                 }
                 return p;
             }
@@ -4401,6 +4402,13 @@ public class PairPortraitTest {
         for(boolean left:new boolean[]{true,false})for(int mode=1;mode<=8;mode++){
             assertNull("mode "+mode,isolatedElbow(left,mode));
             assertEquals("mode "+mode,mode<=5?0:mode==6?1:2,turnRetries);
+        }
+    }
+
+    @Test public void highWristCannotFitAHangingElbowAboveTheProtectedTorso()throws Exception{
+        for(boolean left:new boolean[]{true,false}){
+            assertNull(isolatedElbow(left,13));
+            assertEquals("no room between shoulder and wrist",0,turnRetries);
         }
     }
 
