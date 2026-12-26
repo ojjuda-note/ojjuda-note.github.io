@@ -266,16 +266,17 @@ final class Photo {
                     reference.kind==ReferenceLook.PORTRAIT||reference.kind==ReferenceLook.FULL||selfieFace
                             ||fills!=null&&fills.length>0||id>=0&&id<=GroupSelfie.MODE);
         }
-        NaturalFaceFinish.Plan facePlan=null;
+        NaturalFaceFinish.Plan detected=null;
         boolean naturalFace=capture.recipe!=null?capture.recipe.naturalFace:CommunityLearning.preferences(context).getBoolean("naturalFace",true);
         if(chosen!=CameraFilter.ORIGINAL&&naturalFace){
             try{
                 int finishStyle=capture.recipe!=null?capture.recipe.faceStyle:CommunityLearning.preferences(context).getInt("faceFinishStyle",NaturalFaceFinish.AUTO);
                 boolean portraitExpected=selfieFace||fills!=null&&fills.length>0||id>=0&&id<=GroupSelfie.MODE;
-                NaturalFaceFinish.Plan found=NaturalFaceFinish.detect(original,finishStyle,portraitExpected,previewPeople);
-                if(found.hasFaces())facePlan=found;
+                detected=NaturalFaceFinish.detect(original,finishStyle,portraitExpected,previewPeople);
             }catch(RuntimeException|OutOfMemoryError unavailable){android.util.Log.w("OjjudaFocus","Still face analysis unavailable",unavailable);}
         }
+        // Keep count evidence even if no face is large enough for local retouching.
+        NaturalFaceFinish.Plan facePlan=detected!=null&&detected.hasFaces()?detected:null;
         // The stock camera can return a JPEG without a metered preview.
         if(style==0 && reference==null && sceneFilter==null && light==null && facePlan!=null
                 && id!=14 && id!=Holiday.MODE && !Food.mode(id))
@@ -293,7 +294,7 @@ final class Photo {
         if(!tone){filter=null;curve=null;}
         boolean keepFraming=chosen==CameraFilter.ORIGINAL || framingLight!=null&&framingLight.keepReferenceHorizon(reference);
         SubjectStyle.Frame geometry=keepFraming?null:composition(original,framingLight);
-        CaptureSubjects subjects=captureSubjects(Selfie.groupPose(id),previewPeople,facePlan,fills);
+        CaptureSubjects subjects=captureSubjects(Selfie.groupPose(id),previewPeople,detected,fills);
         boolean rotated=deg==90||deg==270;
         geometry=safeFraming(geometry,facePlan,subjects,rotated?height:width,rotated?width:height);
         if(style==0&&id!=14&&naturalFace)
@@ -607,7 +608,7 @@ final class Photo {
     // DetailedRetouch has a single target. A missed face on a later pass must not
     // promote the first face of a group to that target, even if no warp was applied.
     static CaptureSubjects captureSubjects(boolean groupMode,int previewPeople,NaturalFaceFinish.Plan plan,Portrait[] fills){
-        CaptureSubjects subjects=new CaptureSubjects(groupMode,plan==null?0:plan.faces.size(),fills==null?0:fills.length);
+        CaptureSubjects subjects=new CaptureSubjects(groupMode,plan==null?0:plan.people(),fills==null?0:fills.length);
         subjects.observe(previewPeople);
         return subjects;
     }
@@ -772,7 +773,7 @@ final class Photo {
                         :facePlan.applyTo(out,0,false);
                 localChange|=faceChange;
             }
-            if(facePlan!=null)subjects.observe(facePlan.faces.size());
+            if(facePlan!=null)subjects.observe(facePlan.people());
             if(learned!=null&&!subjects.multiple()){
                 try {
                     // Cropping or a previous warp changes which coordinates correspond to this person.

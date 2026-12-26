@@ -54,9 +54,12 @@ public class PersonalRetouchTest {
 
     @org.robolectric.annotation.Implements(value=NaturalFaceFinish.class,isInAndroidSdk=false)
     public static class FixedLandmarks {
+        static int observedPeople;
         @org.robolectric.annotation.Implementation
         protected static NaturalFaceFinish.Plan detect(Bitmap image,int style,boolean expected,int previewPeople){
-            return facePlan();
+            NaturalFaceFinish.Plan plan=facePlan();
+            plan.observeScan(observedPeople);
+            return plan;
         }
     }
 
@@ -90,7 +93,17 @@ public class PersonalRetouchTest {
         Photo.Saved pair=Photo.finishCapture(app,new Photo.CameraJpeg(jpeg,0,false),0,null,-1,null,false,false,
                 null,null,null,null,null,shutter,2);
         assertEquals(defaultPhoto.review.getPixel(x,y),pair.review.getPixel(x,y));
-        pair.review.recycle();
+        // Stock camera JPEG: no metered preview, two detections, one usable face.
+        FixedLandmarks.observedPeople=2;
+        try{
+            Photo.Saved stock=Photo.finishCapture(app,new Photo.CameraJpeg(jpeg,0,false),0,null,-1,null,false,false,
+                    null,null,null,null,null,shutter,0);
+            assertTrue(pair.review.sameAs(stock.review));
+            stock.review.recycle();
+        }finally{
+            FixedLandmarks.observedPeople=0;
+            pair.review.recycle();
+        }
     }
 
     @Test public void savedStrengthChangesOnlyMeasuredPixelsOfTheNextAutomaticPortrait(){

@@ -301,6 +301,29 @@ public class PortraitCoordinatesTest {
         }finally{b.recycle();}
     }
 
+    @Test public void captureKeepsUneditableFacesAsEvidenceWithoutAddingTargets(){
+        java.util.List<NaturalFaceFinish.Features> accepted=new java.util.ArrayList<>();
+        NaturalFaceFinish.Plan plan=new NaturalFaceFinish.Plan(320,400,accepted);
+        plan.observeScan(2);
+        assertFalse(plan.hasFaces());
+        assertTrue(Photo.captureSubjects(false,0,plan,null).multiple());
+        accepted.add(cheekPair(new RectF(20,20,120,180),true));
+        plan.observeScan(1);
+        plan.observeScan(2);
+        Photo.CaptureSubjects pair=Photo.captureSubjects(false,0,plan,null);
+        assertTrue(pair.multiple());
+        assertFalse(pair.crowded());
+        assertEquals(1,plan.faces.size());
+        accepted.add(cheekPair(new RectF(200,20,300,180),true));
+        plan.observeScan(3);
+        plan.observeScan(2);
+        Photo.CaptureSubjects crowd=Photo.captureSubjects(false,2,plan,null);
+        assertTrue(crowd.crowded());
+        assertEquals(0,Photo.captureFills(plan,null,null,crowd).length);
+        assertNull(Photo.nativePairSource(plan,crowd,ColorSpace.get(ColorSpace.Named.SRGB),false,320*400,100,Long.MAX_VALUE));
+        assertEquals(2,plan.faces.size());
+    }
+
     @Test public void groupCountsSurviveWithoutAMatchingPresetOrFill(){
         Portrait[] oneLight={new Portrait(.3f,.5f,.18f,.8f,true)};
         NaturalFaceFinish.Plan pair=new NaturalFaceFinish.Plan(320,400,Arrays.asList(

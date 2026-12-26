@@ -122,6 +122,11 @@ final class NaturalFaceFinish {
         final List<Features> faces;
         final int style;
         PairReplay pairReplay;
+        // Small, duplicate or unconfirmed detections cannot authorize edits.
+        // Retain the largest single scan as a veto, never sum overlapping crops.
+        private int observed;
+        void observeScan(int count){observed=Math.max(observed,count);}
+        int people(){return Math.max(observed,faces.size());}
         Plan(int w,int h,List<Features> faces){this(w,h,faces,AUTO);}
         Plan(int w,int h,List<Features> faces,int style){width=w;height=h;this.faces=faces;this.style=style;}
         boolean hasFaces(){return !faces.isEmpty();}
@@ -400,17 +405,20 @@ final class NaturalFaceFinish {
     static Plan detect(Bitmap image,int style,boolean portraitExpected,int previewPeople){
         int w=image.getWidth(),h=image.getHeight();
         List<Features> faces=new ArrayList<>();
-        if(Math.min(w,h)<32||Looper.myLooper()==Looper.getMainLooper())return new Plan(w,h,faces,style);
+        Plan plan=new Plan(w,h,faces,style);
+        if(Math.min(w,h)<32||Looper.myLooper()==Looper.getMainLooper())return plan;
         float scale=Math.min(1,1280f/Math.max(w,h));
         Bitmap small=scale==1?image:Bitmap.createScaledBitmap(image,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);
         try(FaceDetector search=FaceDetection.getClient(GROUP)){
             List<Face> found=Tasks.await(search.process(InputImage.fromBitmap(small,0)));
             Matrix restore=new Matrix();restore.setScale(w/(float)small.getWidth(),h/(float)small.getHeight());
+            plan.observeScan(found.size());
             addFaces(faces,found,restore);
             if(found.isEmpty()||(previewPeople==2&&found.size()==1&&faces.size()==1)){
                 retryDim(small,faces,previewPeople,lifted->{
                     List<Features> result=new ArrayList<>();
                     List<Face> retry=Tasks.await(search.process(InputImage.fromBitmap(lifted,0)));
+                    plan.observeScan(retry.size());
                     if(faces.isEmpty()||retry.size()==2)addFaces(result,retry,restore);
                     return result;
                 });
@@ -424,7 +432,9 @@ final class NaturalFaceFinish {
                     Bitmap crop=Bitmap.createBitmap(small,x,y,cropW,cropH);
                     try{
                         Matrix back=new Matrix();back.setTranslate(x,y);back.postConcat(restore);
-                        addFaces(faces,Tasks.await(search.process(InputImage.fromBitmap(crop,0))),back);
+                        List<Face> window=Tasks.await(search.process(InputImage.fromBitmap(crop,0)));
+                        plan.observeScan(window.size());
+                        addFaces(faces,window,back);
                     }finally{crop.recycle();}
                 }
             }
@@ -432,7 +442,7 @@ final class NaturalFaceFinish {
         }catch(InterruptedException e){Thread.currentThread().interrupt();}
         catch(Exception|LinkageError unavailable){/* The original remains usable without the local detector. */}
         finally{if(small!=image)small.recycle();}
-        return new Plan(w,h,faces,style);
+        return plan;
     }
     private static void addFaces(List<Features> faces,List<Face> found,Matrix restore){
         for(Face f:found){
