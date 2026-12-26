@@ -1,0 +1,41 @@
+name: Festival concurrent merge data transfer 20261226
+on:
+  push:
+    branches: ['transfer/festival-merge-20261226']
+    paths: ['.github/workflows/transfer-festival-merge-20261226.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reproduce exact reviewed concurrent merge blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/transfer/festival-merge-20261226
+          prior=6a78f54a4eb80a0e0c86eaec46f89b7320dfe0da
+          test "$(git rev-parse "$prior:games/festival-schedule/events.json")" = fa6d86de505676b3c8462f9819b4153b6837af08
+          test "$(git rev-parse "$prior:games/festival-schedule/registrations.js")" = 377fd151d9edbb86a747c59bdb1a7d92c470f7af
+          test "$(git rev-parse "$prior:ops/festival-candidate-audit-20261226.json")" = 0261fe204a01d91fd5c7520a96d376b1b622ccde
+          test "$(git hash-object games/festival-schedule/events.json)" = 127036384de65bcdd34bcb153c1b59445fc58d7a
+          test "$(git hash-object games/festival-schedule/registrations.js)" = 7437af8bb7aa435d274aa6417a13ad5a5908a129
+          test "$(git hash-object games/festival-schedule/index.html)" = d6c6193ee8af3cf544a00b05b72045e7e392356c
+          test "$(git hash-object features/date-guide/exclusions.json)" = 68fdde1291653aac3ac0953923a2dee0a1aaf1e1
+          node transfer/festival-merge-20261226.cjs
+          git apply --index transfer/festival-merge-exclusions-20261226.patch
+          test "$(git hash-object features/date-guide/exclusions.json)" = 113159665addfd0fc62fbe020a53fbb828e94bd4
+          test "$(git hash-object games/festival-schedule/events.json)" = e22596e8dec03139dc5e14a0bac9db21d1560a66
+          test "$(git hash-object games/festival-schedule/index.html)" = 2ab130adff6b6c269c650c8092faabbdcb6dac35
+          test "$(git hash-object games/festival-schedule/registrations.js)" = 012b568e33b25f0350d738e58da337ca88aa47e2
+          test "$(git hash-object ops/festival-candidate-audit-20261226.json)" = 0a7d8e13b77679d984cc4bab4eccf0cfe690b902
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html ops/festival-candidate-audit-20261226.json
+          test "$(git diff --cached --name-only | wc -l)" = 5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Transfer exact concurrent festival merge data blobs"
+          git push origin HEAD:refs/heads/transfer/festival-merge-20261226
