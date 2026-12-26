@@ -828,6 +828,10 @@ final class Proportions {
         DetailMeshSampler.limitCameraMesh(vertices,cols,rows,area.width(),area.height());
         // Keep the full-mesh visibility threshold. A protected sleeve can pin
         // one torso completely, but a smaller partner may still move <0.4px.
+        // A subpixel step may round back to the input colour on one
+        // jacket. Record vertex ownership for a read-only pixel check at
+        // actual output resolution. Reduced replays use the saved mesh.
+        byte[] owners=partner!=null&&!preview?new byte[vertices.length/2]:null;
         float maximum=0;
         boolean primaryMoves=partner==null,partnerMoves=partner==null;
         at=0;
@@ -838,10 +842,12 @@ final class Proportions {
             maximum=Math.max(maximum,movement);
             // Each torso needs at least one step of the 256-phase sampler
             // after strength scaling. Never increase a weak edit to match.
-            if((!primaryMoves||!partnerMoves)&&movement*strength>=1f/256){
+            if((owners!=null||!primaryMoves||!partnerMoves)&&movement*strength>=1f/256){
                 // Same ownership rule as displacement(), including saved pairs.
-                if(partner==null||weight((area.left+x)/width,(area.top+y)/height)>0)primaryMoves=true;
+                boolean primary=partner==null||weight((area.left+x)/width,(area.top+y)/height)>0;
+                if(primary)primaryMoves=true;
                 else partnerMoves=true;
+                if(owners!=null)owners[at/2]=(byte)(primary?1:2);
             }
             vertices[at++]=(partner==null?area.left:0)+x+dx*strength;
             vertices[at++]=(partner==null?area.top:0)+y+dy*strength;
@@ -880,8 +886,7 @@ final class Proportions {
                     at+=2;
                 }
             }
-            DetailMeshSampler.drawPair(out,cols,rows,vertices,area);
-            return true;
+            return DetailMeshSampler.drawPair(out,cols,rows,vertices,area,owners);
         }
         Bitmap patch = Bitmap.createBitmap(out,area.left,area.top,area.width(),area.height());
         if (patch == out) patch = out.copy(Bitmap.Config.ARGB_8888,false);

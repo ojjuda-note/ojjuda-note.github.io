@@ -183,14 +183,22 @@ final class DetailMeshSampler {
     }
 
     static void drawPair(Bitmap out,int columns,int rows,float[] vertices,Rect area){
+        drawPair(out,columns,rows,vertices,area,null);
+    }
+
+    static boolean drawPair(Bitmap out,int columns,int rows,float[] vertices,Rect area,byte[] owners){
         Rect local=new Rect(0,0,area.width(),area.height());
         Rect src=activeSource(local.width(),local.height(),columns,rows,vertices);
-        if(src.isEmpty())return;
+        if(src.isEmpty())return false;
         Bitmap patch=Bitmap.createBitmap(out,area.left+src.left,area.top+src.top,src.width(),src.height());
         if(patch==out)patch=out.copy(Bitmap.Config.ARGB_8888,false);
         try{
             // Keep the full mesh coordinates, including fractional cell steps.
-            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null);
+            // Probe only until a changed pixel is found for each owner.
+            // Never write one person's edit while the other is uncertain.
+            if(owners!=null&&!drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,owners))
+                return false;
+            return drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,null);
         }finally{patch.recycle();}
     }
 
@@ -286,7 +294,7 @@ final class DetailMeshSampler {
                 taps.right++;
                 taps.offset(-area.left,-area.top);
                 drawPatch(input,tile,cols,rows,vertices,new Rect(0,0,area.width(),area.height()),
-                        area.left-crop.left,area.top-crop.top,src,taps);
+                        area.left-crop.left,area.top-crop.top,src,taps,null);
             }finally{input.recycle();}
         }
     }
@@ -295,12 +303,13 @@ final class DetailMeshSampler {
     // reads and writes so pinned cells never pass through a texture filter.
     static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
                           int offsetX,int offsetY){
-        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null,null);
+        drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null,null,null);
     }
 
-    private static void drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
-                                  int offsetX,int offsetY,Rect source,Rect band){
-        if(clip.isEmpty())return;
+    private static boolean drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+                                  int offsetX,int offsetY,Rect source,Rect band,byte[] owners){
+        if(clip.isEmpty())return false;
+        int seen=0;
         int w=source==null?src.getWidth():clip.width();
         int h=source==null?src.getHeight():clip.height();
         int stride=2*(columns+1);
@@ -322,12 +331,26 @@ final class DetailMeshSampler {
                 // Skip whole cells only. Clipping a triangle would change the
                 // starting point of its incremental floating-point sampler.
                 if(band!=null&&(right<=band.left||left>=band.right))continue;
+                int owner=0;
+                if(owners!=null){
+                    int a=i/2,b=k/2;
+                    owner=owners[a]|owners[a+1]|owners[b]|owners[b+1];
+                    // A shared cell cannot prove two separate changes.
+                    if(owner==0||owner==3||(seen&owner)!=0)continue;
+                }
                 patch.load(src,dst,sx,sy,ex,ey,left,top,right,bottom,offsetX,offsetY);
-                patch.triangle(x0,y0,x1,y1,x2,y2,sx,sy,ex,sy,ex,ey);
-                patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey);
+                boolean probe=owners!=null;
+                boolean changed=patch.triangle(x0,y0,x1,y1,x2,y2,sx,sy,ex,sy,ex,ey,probe)
+                        ||patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey,probe);
+                if(probe){
+                    if(changed)seen|=owner;
+                    if(seen==3)return true;
+                    continue;
+                }
                 dst.setPixels(patch.output,0,patch.dw,left+offsetX,top+offsetY,patch.dw,patch.dh);
             }
         }
+        return owners==null;
     }
 
     private static final class Patch {
@@ -353,11 +376,11 @@ final class DetailMeshSampler {
             dst.getPixels(output,0,dw,dl+offsetX,dt+offsetY,dw,dh);
         }
 
-        void triangle(float x0,float y0,float x1,float y1,float x2,float y2,
-                      float s0,float t0,float s1,float t1,float s2,float t2){
+        boolean triangle(float x0,float y0,float x1,float y1,float x2,float y2,
+                      float s0,float t0,float s1,float t1,float s2,float t2,boolean probe){
             float x10=x1-x0,y10=y1-y0,x20=x2-x0,y20=y2-y0;
             float determinant=x10*y20-x20*y10;
-            if(Math.abs(determinant)<.00001f)return;
+            if(Math.abs(determinant)<.00001f)return false;
             float bx=y20/determinant,by=-x20/determinant,cx=-y10/determinant,cy=x10/determinant;
             float s10=s1-s0,s20=s2-s0,t10=t1-t0,t20=t2-t0;
             for(int y=0;y<dh;y++){
@@ -367,9 +390,12 @@ final class DetailMeshSampler {
                     if(b<-.000001f||c<-.000001f||b+c>1.000001f)continue;
                     float sourceX=s0+b*s10+c*s20-.5f;
                     float sourceY=t0+b*t10+c*t20-.5f;
-                    output[y*dw+x]=sample(sourceX-sl,sourceY-st);
+                    int rgb=sample(sourceX-sl,sourceY-st);
+                    if(!probe)output[y*dw+x]=rgb;
+                    else if(rgb!=output[y*dw+x])return true;
                 }
             }
+            return false;
         }
 
         private int sample(float x,float y){

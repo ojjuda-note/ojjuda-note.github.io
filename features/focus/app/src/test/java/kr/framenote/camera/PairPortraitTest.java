@@ -5318,6 +5318,11 @@ public class PairPortraitTest {
         assertNotNull(pair);
         Bitmap out=Bitmap.createBitmap(1024,1024,Bitmap.Config.ARGB_8888);
         try{
+            // A blank image cannot demonstrate a visible half-strength edit.
+            assertFalse(pair.apply(out,.5f));
+            int[] row=new int[1024];
+            for(int x=0;x<row.length;x++)row[x]=(x/4)%2==0?0xff222222:0xffdddddd;
+            for(int y=0;y<1024;y++)out.setPixels(row,0,1024,0,y,1024,1);
             assertFalse(pair.apply(out,.0001f));
             assertTrue(pair.apply(out,.5f));
         }finally{out.recycle();}
@@ -5779,5 +5784,33 @@ public class PairPortraitTest {
 
     @Test public void tallWindowRejectsWrongFaceCrossingArmDriftAndWeakClasp()throws Exception{
         for(String fault:new String[]{"nose","cross","drift","wrist"})assertNull(fault,tallPair(fault));
+    }
+
+    @Test public void opaquePairRejectsOneSidedRoundingBeforeFirstWrite()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        int size=1024;
+        int[] pixels=new int[size*size];
+        for(int textured=0;textured<=3;textured++){
+            for(int i=0;i<pixels.length;i++){
+                int side=i%size<size/2?1:2;
+                pixels[i]=(side&textured)==0?Color.GRAY:(i/4)%2==0?0xff222222:0xffdddddd;
+            }
+            Bitmap out=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+            try{
+                out.setPixels(pixels,0,size,0,0,size,size);
+                int version=out.getGenerationId();
+                assertEquals("texture mask "+textured,textured==3,pair.apply(out,.5f));
+                if(textured!=3)assertEquals(version,out.getGenerationId());
+                int[] row=new int[size];
+                int changes=0;
+                for(int y=0;y<size;y++){
+                    out.getPixels(row,0,size,0,y,size,1);
+                    for(int x=0;x<size;x++)if(row[x]!=pixels[y*size+x])changes|=x<size/2?1:2;
+                }
+                assertEquals(textured==3?3:0,changes);
+            }finally{out.recycle();}
+        }
     }
 }
