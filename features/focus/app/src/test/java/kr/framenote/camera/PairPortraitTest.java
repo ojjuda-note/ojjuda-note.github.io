@@ -3670,8 +3670,8 @@ public class PairPortraitTest {
                     int elbow=left?7:8;
                     p[elbow][0]=.41f; // protected bottom .392, required .398
                     if(!retry){
-                        p[elbow+2][2]=.1f;
-                        if(missing)p[elbow][2]=.1f;
+                        // Test each missing endpoint with the other still measured.
+                        p[missing?elbow:elbow+2][2]=.1f;
                     }else{
                         turnRetries++;
                         for(float[] q:p)q[0]*=256f/crop.getHeight();
@@ -4153,7 +4153,7 @@ public class PairPortraitTest {
                 int step=++calls;
                 assertEquals(new int[]{212,191,173,212}[step-1],crop.getHeight());
                 float[][] p=paddedPose(crop,step!=4,44);
-                if(step==1)p[7][2]=p[9][2]=.1f;
+                if(step==1)p[7][2]=.1f; // The original wrist anchors both retries.
                 if(step==2||step==3){
                     assertEquals(Color.GRAY,crop.getPixel(144,24));
                     assertEquals(Color.BLACK,crop.getPixel(144,60));
@@ -4202,8 +4202,8 @@ public class PairPortraitTest {
         }
     }
 
-    // Simulate low resolution hiding a whole outside arm. Both cropped
-    // detections must see that arm, with the partner's torso masked out.
+    // Retain the original wrist. Without it the first reading must veto
+    // recovery before the two masked crops can be tested.
     private Proportions recoverArm(boolean left,int error)throws Exception{
         calls=turnRetries=0;
         clasp();
@@ -4212,7 +4212,7 @@ public class PairPortraitTest {
             if(crop.getHeight()==256){
                 float[][] p=raised(crop);
                 if(calls==(left?1:2)){
-                    p[elbow][2]=p[wrist][2]=.1f;
+                    p[elbow][2]=.1f;
                     if(error>=13){
                         float[] clipped=p[error<16?elbow:wrist];
                         clipped[2]=.9f;
