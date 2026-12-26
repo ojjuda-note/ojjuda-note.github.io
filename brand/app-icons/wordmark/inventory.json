@@ -601,169 +601,169 @@
       "app": "lifetime",
       "theme": "m01",
       "path": "brand/app-icons/seasonal/lifetime/m01.png",
-      "sha256": "f74eedca1bee1245da055c667e975d4b14f109dd77a0ad956c37e2a76690f370",
-      "bytes": 40407
+      "sha256": "b7c7bce27838ab732c9652c2ffdae359b01276faf008e31b3c89ef49e15087f4",
+      "bytes": 40306
     },
     {
       "app": "lifetime",
       "theme": "m02",
       "path": "brand/app-icons/seasonal/lifetime/m02.png",
-      "sha256": "4e1b643ca3b7a91d84ac2b022d2289bb522610f5d756a4e942178bca3f749a00",
-      "bytes": 42663
+      "sha256": "ee5ea292faaf5661d7463812fd926eba509369aee42c525e894cbed7b3cd6645",
+      "bytes": 42534
     },
     {
       "app": "lifetime",
       "theme": "m03",
       "path": "brand/app-icons/seasonal/lifetime/m03.png",
-      "sha256": "b35694ecc64b634ef412822a2e284af830968fa189f3c4d3b727c11b2efeb76a",
-      "bytes": 40719
+      "sha256": "4ef926314b7070b298ef260fe48f8a23462ad0afe75a5aec11b22545bddf9cd5",
+      "bytes": 40617
     },
     {
       "app": "lifetime",
       "theme": "m04",
       "path": "brand/app-icons/seasonal/lifetime/m04.png",
-      "sha256": "16992b918277ec93c6eca6303551a1b8f9de1a93d156676de92cb71a32608064",
-      "bytes": 40649
+      "sha256": "a1f800ba52a0ce4f0971244637b0ecdd572bf636166825b7394cdd7875f72406",
+      "bytes": 40552
     },
     {
       "app": "lifetime",
       "theme": "m05",
       "path": "brand/app-icons/seasonal/lifetime/m05.png",
-      "sha256": "aa77cf53497dc59a49c0e105bf63dfe634d66fac6bd84fb7b64979449821817a",
-      "bytes": 41334
+      "sha256": "75bb682a5f43d43dc711c23bc4e3af59f88559ae140f6a63d2f5d56e0113060c",
+      "bytes": 41205
     },
     {
       "app": "lifetime",
       "theme": "m06",
       "path": "brand/app-icons/seasonal/lifetime/m06.png",
-      "sha256": "4df41c1497aed464caa0c456465cf0318c4c84d49843b93d8bd7d0c4e2dd532e",
-      "bytes": 41188
+      "sha256": "0fdf8d18b4767693d541d07265496efd46719542b012b7556eadb1f68c726a7d",
+      "bytes": 41076
     },
     {
       "app": "lifetime",
       "theme": "m07",
       "path": "brand/app-icons/seasonal/lifetime/m07.png",
-      "sha256": "1fa1eeb5f82fef95ad37a29db07393f8602ad83a96c46cbdadaf230c9013a655",
-      "bytes": 43582
+      "sha256": "5d8ddeda6c0ab5d1de4c2c45842145e15b38e6c78e99fa50087601e07ef74379",
+      "bytes": 43472
     },
     {
       "app": "lifetime",
       "theme": "m08",
       "path": "brand/app-icons/seasonal/lifetime/m08.png",
-      "sha256": "ea5155e4c4d721e05ef75a305c6eb7aa072e7d2df73ccbb6189e32558fe9b9b1",
-      "bytes": 41032
+      "sha256": "bababf5441e362935c76096fbdc80f5c2a4c4897440b190e196f26cef9850643",
+      "bytes": 40923
     },
     {
       "app": "lifetime",
       "theme": "m09",
       "path": "brand/app-icons/seasonal/lifetime/m09.png",
-      "sha256": "262507ecaa8af33b8f27d921b07ba1429aa514f3119c32effedfc632b34ec7e4",
-      "bytes": 44694
+      "sha256": "e1c6829d9c721591987485ba6c2c55c0ba7d0ba8ffdf4728b295f54b57ca007a",
+      "bytes": 44583
     },
     {
       "app": "lifetime",
       "theme": "m10",
       "path": "brand/app-icons/seasonal/lifetime/m10.png",
-      "sha256": "f94870e9fa1c685405f208c295340ea243fe5a0ca0fc41dc43c9fad1051a7ea4",
-      "bytes": 41914
+      "sha256": "579b89adcb72a1589a0b593680064df5b8007917108b49db21a53537ed43c1e1",
+      "bytes": 41777
     },
     {
       "app": "lifetime",
       "theme": "m11",
       "path": "brand/app-icons/seasonal/lifetime/m11.png",
-      "sha256": "54178c83ff11cccd0bc9fd89282f42fc7b862b1bb6c7a838fee671a4a3ca4017",
-      "bytes": 42367
+      "sha256": "26ab68d57e0375c3e16e48f6761c9ab3f65ba31816af8a49f15eb60b85849aff",
+      "bytes": 42244
     },
     {
       "app": "lifetime",
       "theme": "m12",
       "path": "brand/app-icons/seasonal/lifetime/m12.png",
-      "sha256": "0e5fe4c4357946ffd82efe2aabeebf134b965f83986ae9fd5928753321ec3741",
-      "bytes": 44560
+      "sha256": "e0280b4fba6354ab2bccff2c64caea309aad4b865a08c00d9359882d0f390d93",
+      "bytes": 44448
     },
     {
       "app": "lifetime",
       "theme": "newyear",
       "path": "brand/app-icons/seasonal/lifetime/newyear.png",
-      "sha256": "d4197fd257458fb799a95c8d1b44aa3db4bbb27f21f17daa133b3147850b07ce",
-      "bytes": 46683
+      "sha256": "62c3176ec8700c77e43776f565a71dc4435ed395da86253aa87af3078623dd43",
+      "bytes": 46645
     },
     {
       "app": "lifetime",
       "theme": "seollal",
       "path": "brand/app-icons/seasonal/lifetime/seollal.png",
-      "sha256": "06c7769771a7b67c96c55ed3bbf7998e14cdd1a08bfb5a525952b59ce253ddbf",
-      "bytes": 42165
+      "sha256": "34b4bed2da5a9aea3cc926fabb88418c80c6e3b2ad3d76340f426f393b9279da",
+      "bytes": 42033
     },
     {
       "app": "lifetime",
       "theme": "samil",
       "path": "brand/app-icons/seasonal/lifetime/samil.png",
-      "sha256": "fd92ca9b2605cb62560386daa67e044d3050c0488ecc54646fdda8a6ae77f002",
-      "bytes": 40589
+      "sha256": "44be67a14e1a616919d05ba6808f5830708fd348a1118a906d32ccc9c188688e",
+      "bytes": 40491
     },
     {
       "app": "lifetime",
       "theme": "children",
       "path": "brand/app-icons/seasonal/lifetime/children.png",
-      "sha256": "3ce574af8d9429d0fc4df3d625895d50bfbb34c37323fb5acc2d9125b3a872b4",
-      "bytes": 41627
+      "sha256": "4babc9ff131a0a3ad7458e93ae16707e91cba5645de22695810945a19f86682b",
+      "bytes": 41494
     },
     {
       "app": "lifetime",
       "theme": "buddha",
       "path": "brand/app-icons/seasonal/lifetime/buddha.png",
-      "sha256": "352ba9d5e024b33e5518fb6a58379766e315703a9f959404d807e941dea30b9a",
-      "bytes": 42498
+      "sha256": "889b4cee34e745a8df9efdbe7eaaeba523e5e13043d5b765c95754e1227922d7",
+      "bytes": 42372
     },
     {
       "app": "lifetime",
       "theme": "memorial",
       "path": "brand/app-icons/seasonal/lifetime/memorial.png",
-      "sha256": "f06142ea6d00f1449e62a52244e34b19c28d29b14198929f32351ecfa7c43fbc",
-      "bytes": 41225
+      "sha256": "b22ec849fc338409e3e6de31318de660faef71e989714ee32254bc91a8f1e2c7",
+      "bytes": 41117
     },
     {
       "app": "lifetime",
       "theme": "liberation",
       "path": "brand/app-icons/seasonal/lifetime/liberation.png",
-      "sha256": "d1a2c0ea0a5ed101265d44bea1c8a1b38e1749b5d62adb1c6c9ffb0399feef5b",
-      "bytes": 42135
+      "sha256": "6c65fc89b37299fe726c23d132dcbad4c41805166a7dad296e738ae388f483b9",
+      "bytes": 42000
     },
     {
       "app": "lifetime",
       "theme": "chuseok",
       "path": "brand/app-icons/seasonal/lifetime/chuseok.png",
-      "sha256": "30bba3fc4c816c153c696a502516d02840058c2747e11ebef9516f20dbd029e7",
-      "bytes": 40021
+      "sha256": "673544cf67175bfa8e5f4b4637904098d2b0b685f7c75953e7ea4e37e49d6b68",
+      "bytes": 39915
     },
     {
       "app": "lifetime",
       "theme": "foundation",
       "path": "brand/app-icons/seasonal/lifetime/foundation.png",
-      "sha256": "ed7c97e37124e4403faf0b64ddea9f778d44da6a140b3ec059bcd890f75fc759",
-      "bytes": 40483
+      "sha256": "436fb2661cf84fb11a2a1dc2ded55d60199a684a58e361d47435fc7ff860180e",
+      "bytes": 40386
     },
     {
       "app": "lifetime",
       "theme": "hangeul",
       "path": "brand/app-icons/seasonal/lifetime/hangeul.png",
-      "sha256": "99938f65d82603f26885dc251aac7baad735fafdf139161706647ddb87f746e2",
-      "bytes": 38800
+      "sha256": "706d840aa31ef94c5e4669d7a31edf09adb3a024abc8513ff974edcb288be80d",
+      "bytes": 38644
     },
     {
       "app": "lifetime",
       "theme": "dongji",
       "path": "brand/app-icons/seasonal/lifetime/dongji.png",
-      "sha256": "39490e34f2cee7f5ac08d3b4f163fae6163a8fb535b202c7470c8632b199dc12",
-      "bytes": 41977
+      "sha256": "7245eb31e371b6343c29287fd0ac748e75f5c1a2be89cc9576be617989062dbd",
+      "bytes": 41845
     },
     {
       "app": "lifetime",
       "theme": "christmas",
       "path": "brand/app-icons/seasonal/lifetime/christmas.png",
-      "sha256": "9fda157712212590bee843b9ebac2062d332d79913cbfec9023c4e7be8f10df2",
-      "bytes": 39792
+      "sha256": "7597e7994356f242945483810f6e5677cf2e1f210c827d81afc6717493a499b2",
+      "bytes": 39669
     },
     {
       "app": "lifetime",

@@ -14,6 +14,7 @@ import sys
 from xml.etree import ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from functools import lru_cache
 import json
 from pathlib import Path
 import shutil
@@ -22,7 +23,7 @@ import subprocess
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'brand/app-icons'
@@ -168,6 +169,7 @@ def original_wordmark(app, theme, font):
 '''
 
 
+@lru_cache(maxsize=None)
 def symbol(app, themed):
     if app == 'focus':
         # Original 64-unit brand_mark.xml aperture blades and brackets.
@@ -235,13 +237,25 @@ def svg_source(app, theme, font):
                        '<path d="M515 225L527 269L566 282L527 294L515 338L502 294L462 282L502 269Z"/></g>'
                        + ornament(theme, 478, 490, .92))
         else:
-            word, _, _ = wordmark(font, NAMES[app], {'lifetime': 653, 'star': 411, 'focus': 535}[app], 737, 0)
+            word, _, _ = wordmark(font, NAMES[app], {'lifetime': 653, 'star': 411, 'focus': 535}[app], 685 if app == 'lifetime' else 737, 0)
             content = (symbol(app, True) + f'<g fill="{ink}">{word}</g>'
                        + ornament(theme, 776, 295, .79))
     title = NAMES[app] + ' · ' + LABELS.get(theme, '기본')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
             f'width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="{title}">'
             f'<title>{title}</title><rect width="1024" height="1024" fill="{bg}"/>{content}</svg>\n')
+
+
+def verify_lettering(image, app):
+    # Isolate the solid ink, excluding the offset shadow and antialias fringe.
+    ink = PASTELS[app][2]
+    channels = ImageChops.difference(image, Image.new('RGB', image.size, ink)).split()
+    delta = ImageChops.lighter(ImageChops.lighter(*channels[:2]), channels[2])
+    letters = delta.point([255] + [0] * 255)
+    outside = Image.new('L', image.size, 255)
+    ImageDraw.Draw(outside).ellipse((103, 103, 921, 921), fill=0)
+    if not letters.getbbox() or ImageChops.multiply(letters, outside).getbbox():
+        raise ValueError(f'Missing or clipped lettering in {app}')
 
 
 def render(item):
@@ -260,7 +274,10 @@ def render(item):
     with Image.open(png) as image:
         if image.size != (1024, 1024) or image.convert('RGBA').getextrema()[3] != (255, 255):
             raise ValueError(f'Not an opaque 1024px icon: {png}')
-        image.convert('RGB').save(png, optimize=True)
+        rgb = image.convert('RGB')
+        if theme in ACTIVE and app in APPS:
+            verify_lettering(rgb, app)
+        rgb.save(png, optimize=True)
     return {'app': app, 'theme': theme, 'path': str(png.relative_to(ROOT)), 'sha256': sha256(png.read_bytes()).hexdigest(), 'bytes': png.stat().st_size}
 
 
@@ -302,6 +319,34 @@ def previews():
     sheet([MONTHS], 192, 'monthly-preview.png')
     sheet([EVENTS], 192, 'events-preview.png')
     sheet([MONTHS, EVENTS], 48, 'readability-48.png')
+
+
+    # Keep previously published proof-sheet URLs valid with the new names.
+    typeface = ImageFont.truetype(str(FONT), 38)
+    all_seasons = Image.new('RGB', (1664, 768), '#F4F2ED')
+    for row, app in enumerate(WORDS):
+        for col, theme in enumerate(THEMES):
+            icon = rounded_icon(ART / 'seasonal' / app / f'{theme}.png', 176)
+            all_seasons.paste(icon, (col*208+16, row*256+48), icon)
+    all_seasons.save(WORDMARK / 'seasonal-preview.png', optimize=True)
+    hero = Image.new('RGB', (1500, 560), '#F4F2ED')
+    for col, app in enumerate(WORDS):
+        icon = rounded_icon(ART / 'seasonal' / app / 'autumn.png', 384)
+        hero.paste(icon, (col*500+58, 70), icon)
+        draw = ImageDraw.Draw(hero)
+        draw.text((col*500+250, 492), APPS[app], font=typeface, fill='#3A4540', anchor='mm')
+    hero.save(WORDMARK / 'preview.png', optimize=True)
+    small = Image.new('RGB', (800, 330), '#F4F2ED')
+    draw = ImageDraw.Draw(small)
+    label = ImageFont.truetype(str(FONT), 28)
+    for col, app in enumerate(WORDS):
+        x = col*260+32
+        draw.text((x, 15), APPS[app], fill='#3A4540', font=label)
+        for row, theme in enumerate(('autumn', 'christmas')):
+            for offset, size in ((0, 48), (74, 96)):
+                icon = rounded_icon(ART / 'seasonal' / app / f'{theme}.png', size)
+                small.paste(icon, (x+offset, 65+row*130), icon)
+    small.save(WORDMARK / 'readability-48-96.png', optimize=True)
 
 
 def main():

@@ -76,7 +76,10 @@ test('packaging selects the KST artwork, creates usable PNGs, and preserves ever
     assert.deepEqual(afterIdentity, beforeIdentity, key + ' must retain the same install target');
     for (let i = 0; i < beforeIcons.length; i++) {
       assert.equal(afterIcons[i].src.split('?')[0], beforeIcons[i].src.split('?')[0]);
-      assert.equal(new URL(afterIcons[i].src, 'https://ojjuda.kr/').searchParams.get('v'), state.revision);
+      const url = new URL(afterIcons[i].src, 'https://ojjuda.kr/');
+      assert.equal(url.searchParams.get(key === 'sleep' ? 'icon' : 'v'), state.revision);
+      if (key === 'sleep') assert.equal(url.searchParams.get('v'), '19');
+      if (url.pathname.endsWith('/icon-192.png')) assert.equal(url.pathname + url.search, state.apps[key].icon);
     }
     for (const [file, size] of [['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180], ['icon-maskable-512.png', 512]]) {
       const destination = join(options.outputRoot, config.directory, file);

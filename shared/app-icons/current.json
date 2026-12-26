@@ -5,8 +5,8 @@
   "date": "2026-12-26",
   "reason": "event",
   "eventId": "newyear",
-  "revision": "seasonal-v1-newyear-28be0e00e512",
-  "scriptRevision": "app-icons-b31e7060849a",
+  "revision": "seasonal-v1-newyear-d80fa1ff55ec",
+  "scriptRevision": "app-icons-f2979f9100d7",
   "geometry": {
     "source": "1024x1024",
     "regular": "center 800x800",
@@ -16,37 +16,37 @@
     "agit": {
       "source": "brand/app-icons/seasonal/agit/newyear.png",
       "sha256": "39763ab43bcdf72a481eaa55fd6b398689fc7980f62f24c6f6c560533237d4dd",
-      "icon": "/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "park": {
       "source": "brand/app-icons/seasonal/park/newyear.png",
       "sha256": "815c863409d81c2c083cc061169f8d1780d9e7e3ef1cece242828b49a7a5fa2f",
-      "icon": "/park/assets/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/park/assets/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "pajang": {
       "source": "brand/app-icons/seasonal/pajang/newyear.png",
       "sha256": "5e9d98264a7f98146a1988466867febaa79cc61c8afe487ea56b8e3ff2074590",
-      "icon": "/features/pajang/assets/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/features/pajang/assets/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "lifetime": {
       "source": "brand/app-icons/seasonal/lifetime/newyear.png",
-      "sha256": "d4197fd257458fb799a95c8d1b44aa3db4bbb27f21f17daa133b3147850b07ce",
-      "icon": "/lifetime/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "sha256": "62c3176ec8700c77e43776f565a71dc4435ed395da86253aa87af3078623dd43",
+      "icon": "/lifetime/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "star": {
       "source": "brand/app-icons/seasonal/star/newyear.png",
       "sha256": "c17c07d9c1fcd10d857f405617688867425ce5c15aa4f14ea9fd6854752ce092",
-      "icon": "/star/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/star/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "sleep": {
       "source": "brand/app-icons/seasonal/sleep/newyear.png",
       "sha256": "84abb96951e0ffb7d7a8e62271f88d0d025db1446bc6c83a6d4d98a306010090",
-      "icon": "/sleep/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/sleep/icon-192.png?v=19&icon=seasonal-v1-newyear-d80fa1ff55ec"
     },
     "focus": {
       "source": "brand/app-icons/seasonal/focus/newyear.png",
       "sha256": "3779497d2039b83e5216d0b8f905834aa7599e745d05e5e5898c27deb9eb7c46",
-      "icon": "/focus/icon-192.png?v=seasonal-v1-newyear-28be0e00e512"
+      "icon": "/focus/icon-192.png?v=seasonal-v1-newyear-d80fa1ff55ec"
     }
   }
 }

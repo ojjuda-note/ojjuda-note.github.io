@@ -4,7 +4,7 @@
   if (window.OjjudaAppIdentity) return;
 
   // Pages replaces only iconRevision. The installed manifest URL stays stable.
-  const iconRevision = 'seasonal-v1-newyear-28be0e00e512';
+  const iconRevision = 'seasonal-v1-newyear-d80fa1ff55ec';
   const manifestRevision = '20261119-illustrated-icons-1';
   const apps = {
     agit: {

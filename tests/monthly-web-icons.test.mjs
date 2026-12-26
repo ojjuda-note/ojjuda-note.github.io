@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {THEME_IDS} from '../shared/app-icons/selector.mjs';
 import {selectMonthlyTheme, monthlyIconURL, updateMonthlyIcons, mountMonthlyIcons} from '../shared/app-icons/monthly.mjs';
 
 const calendar = JSON.parse(readFileSync(new URL('../shared/app-icons/calendar.json', import.meta.url), 'utf8'));
@@ -104,4 +106,25 @@ test('an open page refreshes at Korean midnight and on return; cleanup stops the
   assert.equal(next, undefined);
   assert.equal(windowEvents.size, 0);
   assert.equal(documentEvents.size, 0);
+});
+
+
+test('web, Android, and Focus ship the calendar IDs together', () => {
+  const root = new URL('../', import.meta.url);
+  assert.deepEqual(calendar.themes, THEME_IDS);
+  const native = JSON.parse(execFileSync('python3', ['-B', '-c', [
+    'import json,sys',
+    "sys.path.insert(0, 'ops/android-apps/scripts')",
+    'from prepare_resources import LAUNCHER_ART',
+    'from monthly_art import THEMES, HIGHLIGHTS, ACCENTS',
+    'assert set(THEMES) == set(HIGHLIGHTS) == set(ACCENTS)',
+    'print(json.dumps([THEMES, list(LAUNCHER_ART)]))'
+  ].join('\n')], {cwd: root, encoding: 'utf8'}));
+  assert.deepEqual(native[0], THEME_IDS);
+  const manifest = readFileSync(new URL('features/focus/app/src/main/AndroidManifest.xml', root), 'utf8');
+  const aliases = Array.from(manifest.matchAll(/android:name="\$\{applicationId\}\.icon\.(\w+)"/g), m => m[1]);
+  assert.deepEqual(aliases.sort(), [...native[1]].sort());
+  const java = readFileSync(new URL('ops/android-apps/core/src/main/java/kr/ojjuda/icons/Theme.java', root), 'utf8');
+  const all = java.split('String[] ALL = {')[1].split('};')[0];
+  assert.deepEqual(Array.from(all.matchAll(/"(\w+)"/g), m => m[1]), native[1]);
 });
