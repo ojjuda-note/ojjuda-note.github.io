@@ -1,0 +1,26 @@
+name: Festival exact exclusion transfer 20261226
+on:
+  push:
+    branches: ['transfer/festival-exact-exclusions-20261226']
+    paths: ['.github/workflows/transfer-festival-exact-exclusions-20261226.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce exclusion blob generated from exact Git bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/transfer/festival-exact-exclusions-20261226
+          test "$(git hash-object features/date-guide/exclusions.json)" = 68fdde1291653aac3ac0953923a2dee0a1aaf1e1
+          git apply --index transfer/festival-exact-exclusions-20261226.patch
+          test "$(git hash-object features/date-guide/exclusions.json)" = 890c05665eae0873670a2159979e4a24a5c2ddf7
+          test "$(git diff --cached --name-only)" = features/date-guide/exclusions.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Transfer exact Git-byte exclusion blob only"
+          git push origin HEAD:refs/heads/transfer/festival-exact-exclusions-20261226
