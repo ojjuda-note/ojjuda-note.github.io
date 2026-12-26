@@ -40,14 +40,16 @@ import {attachStationSwipe} from "../lib/station-swipe.mjs";
 type BalanceContext={choice:number;reason:string;day?:string;slot?:"am"|"pm";question?:string;body?:string;at?:number;signalable?:boolean};
 type Modal = {kind:"deleteAnswer"|"cancelSignal"|"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"cardBackground"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;cardOwner?:string;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget&{replacementId?:string};signalAt?:number;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
-function cancellationState(state:Station,dialog:Modal|null){
+function cancellationState(state:Station,dialog:Modal|null,recommendations:MatchPerson[]){
   if(dialog?.kind!=="cancelSignal"||!dialog.peer||!state.authenticated||!dialog.pastOwner||dialog.pastOwner!==state.me?.id)return null;
   const person=state.people.find(p=>p.id===dialog.peer);
-  if(!person)return null;
-  const relation=signalsWith(state,person.id);
-  if(relation.match)return {person,matched:true};
+  const relation=signalsWith(state,dialog.peer);
+  if(relation.match)return person?{person,matched:true}:null;
   if(!relation.outgoing||relation.outgoing.at!==dialog.signalAt)return null;
-  return {person,matched:false};
+  // A freshly sent signal can precede its inbox row. Only use the active
+  // recommendation for a pending signal, never to grant chat access.
+  const recipient=person??recommendations.find(p=>p.id===dialog.peer);
+  return recipient?{person:recipient,matched:false}:null;
 }
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
@@ -262,7 +264,8 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     (pendingModal?.pastOwner&&pendingModal.pastOwner!==me?.id) ||
     (pendingModal?.cardOwner&&pendingModal.cardOwner!==me?.id) ||
     (pendingModal?.editTarget&&pendingModal.editTarget.owner!==me?.id) ? null : pendingModal;
-  const cancellation=cancellationState(s,modal);
+  const recommendations=tab==="harmony"&&harmonyView==="people"?matchPeople:[];
+  const cancellation=cancellationState(s,modal,recommendations);
   const editingAnswer=modal?.kind==="answer" && modal.originalBody!==undefined;
   const answerTitle=slotName+(editingAnswer?" 답변 수정":" 답변");
   const row=modal?.answer;
@@ -565,7 +568,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         if(e instanceof Error && "code" in e && (e.code==="PT409"||e.code==="42501")){
           await refresh();
           if(origin!==navigationId.current)return null;
-          const current=cancellationState(liveRef.current,modal);
+          const current=cancellationState(liveRef.current,modal,recommendations);
           // Invalidate the confirmation even if the read failed or returned stale data.
           if(e.code==="42501"||!current?.matched)setModal({kind:"cancelSignal",pastOwner:b.expectedPerson});
         }else setError("취소 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -1165,11 +1168,11 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       </div>
       {cancellation&&(cancellation.matched
         ?<button key="chat" className="primary wide" disabled={busy} onClick={()=>{
-          const current=cancellationState(liveRef.current,modal);
+          const current=cancellationState(liveRef.current,modal,recommendations);
           if(current?.matched)startChat(current.person.id);
         }}>대화 시작하기<I n="arrow" s={17}/></button>
         :<button key="cancel" className="primary wide" disabled={busy} onClick={async()=>{
-          const current=cancellationState(liveRef.current,modal);
+          const current=cancellationState(liveRef.current,modal,recommendations);
           if(!current||current.matched||lock.current)return;
           const origin=navigationId.current;
           const next=await act("cancel-signal",{expectedPerson:modal.pastOwner,peer:modal.peer,at:modal.signalAt});
