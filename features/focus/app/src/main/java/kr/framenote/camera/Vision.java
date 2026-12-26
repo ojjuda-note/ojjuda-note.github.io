@@ -385,6 +385,11 @@ final class Vision implements AutoCloseable {
         float referenceInverseLength;
         RectF target;
         Food.Frame food;GroupSelfie.Frame group;Guide.Pose p;Guide.Light light;Guide.Advice advice;float motion,frameZoom;long frameTime,subjectAt,sceneEvidenceAt;int period;int subject=-1;boolean sceneMatches;
+        // Rear-camera composition may see a group even when the pose detector returns one body.
+        // Keep this frame's actual count, not the reference selector's two-person cap.
+        int capturePeople(int visible){
+            return measuredFaces==null?visible:Math.max(visible,measuredFaces.size());
+        }
         boolean preserveDarkExposure(){
             return advice.id==14 || light.holiday && light.peaks>.015f
                     || (p.person||tracking||group!=null) && light.face>.22f;

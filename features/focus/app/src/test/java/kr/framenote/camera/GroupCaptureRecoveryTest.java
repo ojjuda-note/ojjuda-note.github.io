@@ -11,6 +11,22 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30)
 public class GroupCaptureRecoveryTest {
+    @Test public void compositionCountOverridesASoloPoseWithoutCappingCrowds(){
+        Vision.Result frame=new Vision.Result();
+        assertEquals(1,frame.capturePeople(1));
+        GroupSelfie.Face face=new GroupSelfie.Face(new android.graphics.RectF(.2f,.2f,.3f,.3f),.98f);
+        for(int count:new int[]{2,3}){
+            frame.measuredFaces=java.util.Collections.nCopies(count,face);
+            frame.referencePeople=2;
+            Photo.CaptureSubjects subjects=Photo.captureSubjects(false,frame.capturePeople(1),null,null);
+            assertTrue(subjects.multiple());
+            assertEquals(count==3,subjects.crowded());
+        }
+        frame.measuredFaces=java.util.Collections.singletonList(face);
+        assertEquals(3,frame.capturePeople(3));
+        assertEquals(1,new Vision.Result().capturePeople(1));
+    }
+
     @Test public void countSurvivesEvenWhenOnlyOnePersonNeedsLight()throws Exception{
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         File file=File.createTempFile("group",".tmp",context.getCacheDir());

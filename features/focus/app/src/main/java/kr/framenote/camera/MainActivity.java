@@ -1714,13 +1714,17 @@ if(flipKey!=null){
         int people=fresh?(frame.group!=null?frame.group.faces.size():frame.target!=null||frame.p.person?1:0):0;
         // The scene label can change with holiday lighting. Use fresh face evidence for retouching,
         // but keep the visible count for camera timing and burst grouping.
-        Photo.PreviewGroup preview=new Photo.PreviewGroup(people,fresh&&frame.group!=null&&frame.group.stable,
+        int detected=fresh?frame.capturePeople(people):0;
+        Photo.PreviewGroup preview=new Photo.PreviewGroup(detected,fresh&&frame.group!=null&&people==2&&frame.group.stable,
                 fresh?frame.recentPeople:0,fresh?now-frame.recentPeopleAt:0);
         s.previewPeople=preview.people;
         boolean singleCandidate=!Selfie.groupPose(locked)
                 &&(frame==null||frame.group==null&&(frame.p.person||frame.referencePeople==1||frame.portraitMode>=0
                         ||!frame.scenic&&frame.target==null&&frame.food==null));
-        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&(preview.stablePair||singleCandidate&&preview.people<2);
+        // A directly observed pair still needs independent confirmation on the saved image.
+        boolean measuredPair=fresh&&frame.group==null&&detected==2&&preview.people==2;
+        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)
+                &&(preview.stablePair||measuredPair||singleCandidate&&preview.people<2);
         boolean treePortrait=s.id==Holiday.MODE&&frame!=null&&frame.p.person&&!frame.p.full
                 &&frame.group==null&&now-frame.frameTime<900;
         boolean busyPortrait=frame!=null&&frame.p.person&&frame.light.busyBackdrop
