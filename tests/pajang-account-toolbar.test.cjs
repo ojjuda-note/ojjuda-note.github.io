@@ -71,13 +71,13 @@ test('both public Pajang entries share the brand and the real wallet/notificatio
     const document=dom.window.document;
     const home = filename === 'index.html' ? '/pajang/' : './';
     assert.equal(document.querySelector('.ojjuda-service-home').getAttribute('href'),home);
-    assert.equal(document.querySelector('.ojjuda-service-word').textContent.trim(),'파장 오쭈다');
+    assert.equal(document.querySelector('.ojjuda-service-word').textContent.trim(),'오쭈다 소개팅');
     assert.ok(document.querySelector('.ojjuda-service-logo.pajang-official-logo'));
     assert.equal(document.querySelectorAll('.pajang-mast [data-notifications-open]').length,1);
     assert.equal(document.querySelectorAll('.pajang-mast [data-ju-charge-open]').length,1);
     const invitations=document.querySelectorAll('.pajang-mast [data-share-page="pajang"]');
     assert.equal(invitations.length,1);assert.equal(invitations[0].textContent.trim(),'초대');
-    assert.equal(invitations[0].getAttribute('aria-label'),'파장 초대 링크 공유');
+    assert.equal(invitations[0].getAttribute('aria-label'),'오쭈다 소개팅 초대 링크 공유');
     assert.ok(document.querySelector('script[src^="/shared/share/page-share.js?v="]'));
     assert.ok(document.querySelector('link[href^="/shared/share/page-share.css?v="]'));
     assert.equal(document.querySelector('[data-pajang-balance]').textContent,'…');

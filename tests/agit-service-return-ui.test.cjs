@@ -25,7 +25,7 @@ test('daily service headers return to Agit and date map controls stay usable on 
       for (const url of ['/date/', '/features/biorhythm/']) {
         await page.goto(origin + url, { waitUntil: 'domcontentloaded' });
         const header = page.getByRole('banner');
-        const back = header.getByRole('link', { name: '아지트로 돌아가기', exact: true });
+        const back = header.getByRole('link', { name: '오쭈다 라운지로 돌아가기', exact: true });
         const rect = await back.boundingBox();
         assert.ok(rect && rect.width >= 44 && rect.height >= 44, url + ' return target');
         const links = header.getByRole('link');

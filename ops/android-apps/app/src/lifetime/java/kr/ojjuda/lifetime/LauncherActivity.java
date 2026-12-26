@@ -106,7 +106,7 @@ public final class LauncherActivity extends kr.ojjuda.shell.SeasonalLauncherActi
             setupPending=true;
             routeDialog=true;
             new AlertDialog.Builder(this).setTitle("하루 이동 경로도 자동으로 기록할까요?")
-                .setMessage("수명시계를 열면 정확한 위치와 시각을 이 휴대폰에 저장해요. 화면을 꺼도 다른 앱을 써도 계속 기록해요. 알림에서 경로를 중지하면 자동 기록도 꺼져요. 배터리 사용량이 늘 수 있어요.")
+                .setMessage("오쭈다 건강노트를 열면 정확한 위치와 시각을 이 휴대폰에 저장해요. 화면을 꺼도 다른 앱을 써도 계속 기록해요. 알림에서 경로를 중지하면 자동 기록도 꺼져요. 배터리 사용량이 늘 수 있어요.")
                 .setNegativeButton("나중에",(d,w)->finishRoute(false))
                 .setOnCancelListener(d->finishRoute(false))
                 .setPositiveButton("자동 기록 켜기",(d,w)->{

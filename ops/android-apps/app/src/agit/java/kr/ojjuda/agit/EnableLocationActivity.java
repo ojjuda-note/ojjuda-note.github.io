@@ -65,11 +65,11 @@ public final class EnableLocationActivity extends Activity {
         }
         showing = true;
         new AlertDialog.Builder(this)
-                .setTitle("아지트 위치 권한이 꺼져 있어요")
+                .setTitle("오쭈다 라운지 위치 권한이 꺼져 있어요")
                 .setMessage("앱 설정에서 권한 → 위치를 선택해 주세요.")
                 .setNegativeButton("취소", (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish())
-                .setPositiveButton("아지트 설정", (dialog, which) -> {
+                .setPositiveButton("오쭈다 라운지 설정", (dialog, which) -> {
                     showing = false;
                     waiting = true;
                     try {

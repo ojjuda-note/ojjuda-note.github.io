@@ -108,12 +108,12 @@
     section.append(heading, intro);
     if (!withdrawn && !referrals && !suspended) {
       if (!service || service === 'agit') {
-        const agitConsent = el('a', '아지트 보호자 동의 관리');
+        const agitConsent = el('a', '오쭈다 라운지 보호자 동의 관리');
         agitConsent.href = '/admin/agit-guardian/';
         section.append(agitConsent);
       }
       if (service !== 'pajang') {
-        const consentLink = el('a', '공원 보호자 동의 관리');
+        const consentLink = el('a', '오쭈다 마음 보호자 동의 관리');
         consentLink.href = '/admin/park-guardian/';
         section.append(consentLink);
       }

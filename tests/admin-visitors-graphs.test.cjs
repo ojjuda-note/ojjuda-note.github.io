@@ -51,7 +51,7 @@ test('retired fanpages and agit_fanpages remain visible without breaking any cha
   data.guest_boards.push({feature:'fanpages',uses:1});data.agit_details.push({detail:'agit_fanpages',uses:5});
   const {root}=await setup(t,data);
   assert.equal(root.querySelectorAll('.visitor-chart-card').length,9);assert.equal(root.querySelectorAll('.visitor-chart-error').length,0);
-  const boards=findChart(root,'비회원 인기 게시판'),details=findChart(root,'아지트 · 세부 항목');
+  const boards=findChart(root,'비회원 인기 게시판'),details=findChart(root,'오쭈다 라운지 · 세부 항목');
   assert.match(boards.textContent,/팬페이지.*이전 서비스/);assert.match(boards.textContent,/1회/);
   assert.match(details.textContent,/팬페이지.*이전 서비스/);assert.match(details.textContent,/5회/);
 });

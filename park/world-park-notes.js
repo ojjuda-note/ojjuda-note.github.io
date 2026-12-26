@@ -5,7 +5,7 @@
   const navigationActions = new Set(['feed','mine','saved','settings']);
   const loadingCards=Array.from({length:3},()=>'<div class="park-skeleton-card"><div class="park-skeleton-photo"><span class="park-skeleton-quote"></span><span class="park-skeleton-quote short"></span></div><div class="park-skeleton-meta"><span></span><span></span></div></div>').join('');
   function menuMarkup() {
-    return `<details class="my-menu-group" data-my-group="park"><summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true">▤</span><span class="my-menu-copy"><span class="my-menu-title">공원 활동</span></span></summary><div class="my-menu-body park-menu-actions">${[['feed','공원 카드'],['saved','메모함'],['mine','내 카드'],['events','내 이벤트'],['event-new','이벤트 만들기'],['settings','회원정보'],['blocked','공원 차단 목록'],['glasses','스마트 글래스 미리보기']].map(([action,label])=>`<button type="button" class="btn" data-park-action="${action}">${label}</button>`).join('')}</div></details>`;
+    return `<details class="my-menu-group" data-my-group="park"><summary class="my-menu-summary"><span class="my-menu-icon" aria-hidden="true">▤</span><span class="my-menu-copy"><span class="my-menu-title">오쭈다 마음 활동</span></span></summary><div class="my-menu-body park-menu-actions">${[['feed','오쭈다 마음 카드'],['saved','메모함'],['mine','내 카드'],['events','내 이벤트'],['event-new','이벤트 만들기'],['settings','회원정보'],['blocked','오쭈다 마음 차단 목록'],['glasses','스마트 글래스 미리보기']].map(([action,label])=>`<button type="button" class="btn" data-park-action="${action}">${label}</button>`).join('')}</div></details>`;
   }
   window.OjjudaParkNotes = {menuMarkup,install(app) {
     const frameVersion = '20261211-member-settings1' + (app.version ? '-' + app.version : '');
@@ -31,7 +31,7 @@
       }
     }
     function markup() {
-      return `<section class="park-app" data-park-app aria-label="공원 카드"><div class="park-app-slot" data-park-app-slot></div><div class="park-load-cover" data-park-loading role="status"><p>🌷 쭈가 오늘의 카드를 모으는 중…</p><div class="park-skeleton-grid" aria-hidden="true">${loadingCards}</div></div><button type="button" class="park-compose-fab" data-park-action="compose" aria-label="새 카드 쓰기"><span aria-hidden="true">＋</span> 카드 쓰기</button></section>`;
+      return `<section class="park-app" data-park-app aria-label="오쭈다 마음 카드"><div class="park-app-slot" data-park-app-slot></div><div class="park-load-cover" data-park-loading role="status"><p>🌷 쭈가 오늘의 카드를 모으는 중…</p><div class="park-skeleton-grid" aria-hidden="true">${loadingCards}</div></div><button type="button" class="park-compose-fab" data-park-action="compose" aria-label="새 카드 쓰기"><span aria-hidden="true">＋</span> 카드 쓰기</button></section>`;
     }
     function route(){if(requested&&!routed){routed=true;app.enter();}}
     function syncComposerMode(){
@@ -118,7 +118,7 @@
         if(entryUrl.searchParams.get('view')==='settings')pending='settings';
         initial=false;
       }
-      frame=document.createElement('iframe');frame.title='공원 카드';frame.allow='geolocation; clipboard-write; web-share';frame.dataset.view=view;frame.src=url.pathname+url.search;
+      frame=document.createElement('iframe');frame.title='오쭈다 마음 카드';frame.allow='geolocation; clipboard-write; web-share';frame.dataset.view=view;frame.src=url.pathname+url.search;
       frameVisible=true;
       panel.querySelector('[data-park-app-slot]').replaceChildren(frame);loading(true);
       const currentFrame=frame;

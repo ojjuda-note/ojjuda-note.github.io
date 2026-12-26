@@ -605,7 +605,7 @@
     });
     else {
       commentsSection.append(el('h3', 'detail-section-label', '댓글 · 사진'));
-      const open = el('button', 'orc-login', '오쭈다 아지트에서 이야기 보기');
+      const open = el('button', 'orc-login', '오쭈다 라운지에서 이야기 보기');
       open.type = 'button'; open.addEventListener('click', () => window.top.location.assign(memberUrl(item.id)));
       commentsSection.append(open);
     }
@@ -1130,8 +1130,8 @@
     const bridge=window.OjjudaOutingPosition;
     const androidApp=bridge?.androidVersion?.();
     message.textContent=androidApp===1
-      ? '아지트를 업데이트한 뒤 다시 눌러 주세요.'
-      : androidApp>=2 ? '아지트의 위치 권한과 휴대폰 위치 설정을 확인해 주세요.'
+      ? '오쭈다 라운지를 업데이트한 뒤 다시 눌러 주세요.'
+      : androidApp>=2 ? '오쭈다 라운지의 위치 권한과 휴대폰 위치 설정을 확인해 주세요.'
       : '위치 권한을 확인한 뒤 다시 시도해 주세요.';
     if(androidApp>=2)bridge.settingsLink(dialog,{code:'denied'},resume);
     const retry=el('button','','다시 시도');

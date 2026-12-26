@@ -153,7 +153,7 @@
   pause.addEventListener('click', () => {
     syncPause();
     if (pause.hidden || pause.disabled || dialog.hidden || activeRun !== composerRun || busy || draftLoading) return;
-    if (!confirm('본문만 잠시 접어 둘까요? 사진과 꾸미기 설정은 유지되지 않아요. 새로고침하거나 공원을 나가면 글이 사라져요.')) return;
+    if (!confirm('본문만 잠시 접어 둘까요? 사진과 꾸미기 설정은 유지되지 않아요. 새로고침하거나 오쭈다 마음을 나가면 글이 사라져요.')) return;
     const saved = { owner: epoch(), question: prompt.textContent, body: input.value,
       start: input.selectionStart, end: input.selectionEnd };
     closeComposer();

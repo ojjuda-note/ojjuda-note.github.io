@@ -96,7 +96,7 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   await more.waitFor({state:'visible'});
   assert.deepEqual(await more.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
     [destinations.agit,destinations.park,destinations.pajang,destinations.lifetime,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',destinations.focus]);
-  await more.getByRole('link',{name:'공원',exact:true}).click();
+  await more.getByRole('link',{name:'오쭈다 마음',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/park/');
   await page.goto('https://fixture.test/lifetime/');
   await page.locator('#healthDashboard').waitFor({state:'visible'});
@@ -110,9 +110,9 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   assert.equal(new URL(page.url()).pathname,'/tester/');
   assert.equal(new URL(page.url()).searchParams.get('from'),'lifetime');
   await page.goto('https://fixture.test/guide.html');
-  await page.getByRole('link',{name:'별보기 열기 →',exact:true}).click();
+  await page.getByRole('link',{name:'오쭈다 별밤 열기 →',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/star/');
   await page.goto('https://fixture.test/guide.html');
-  await page.getByRole('link',{name:'수명시계 열기 →',exact:true}).click();
+  await page.getByRole('link',{name:'오쭈다 건강노트 열기 →',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/lifetime/');
 });

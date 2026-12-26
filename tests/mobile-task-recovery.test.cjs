@@ -230,7 +230,7 @@ test('Tester links lead with the requested app on first visit and after registra
   await page.click('.done-jump');
   assert.match(request.postData(),/\/tester\/\?from=agit/);
   assert.equal(request.headers().referer,undefined);
-  const link=first.getByRole('link',{name:'아지트 테스트 참여'});
+  const link=first.getByRole('link',{name:'오쭈다 라운지 테스트 참여'});
   await page.waitForURL(/#install$/);
   const rect=await link.boundingBox();
   assert.ok(rect.y>=0 && rect.y+rect.height<=568);

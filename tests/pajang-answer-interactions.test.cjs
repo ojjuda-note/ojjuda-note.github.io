@@ -193,7 +193,7 @@ test('past answer submits the original question once, with member identity and 2
     finish=()=>resolve({data:{day:args.p_day,slot:args.p_slot,saved:true,alreadyAnswered:false}});
   }):undefined});
   assert.equal(f.submitButton().disabled,true);
-  assert.equal(f.form().querySelector('#past-answer-publication').textContent,'질문과 답변은 질문이 올라온 날부터 최대 365일간 파장 회원에게 보여요.');
+  assert.equal(f.form().querySelector('#past-answer-publication').textContent,'질문과 답변은 질문이 올라온 날부터 최대 365일간 오쭈다 소개팅 회원에게 보여요.');
   await f.input('가'.repeat(221));assert.equal(f.submitButton().disabled,true);f.submit();await turn();assert.equal(f.state.calls.length,0);
   await f.input('  혼자 쉬거나 미뤄 둔 일을 해요.  ');f.submit();f.submit();await wait(()=>f.state.calls.length===1);
   assert.equal(f.textarea().disabled,true);assert.equal(f.submitButton().disabled,true);

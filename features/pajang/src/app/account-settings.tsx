@@ -45,7 +45,7 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     className={"ojjuda-settings-row"+(danger?" ojjuda-settings-danger":"")} onClick={()=>onOpen(action)}>
     <span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span>
   </button>;
-  return <section className="ojjuda-settings account-settings" aria-label="파장 설정">
+  return <section className="ojjuda-settings account-settings" aria-label="오쭈다 소개팅 설정">
     <section className="ojjuda-settings-group" aria-labelledby="account-activity-title">
       <h2 className="ojjuda-settings-heading" id="account-activity-title">내 활동</h2>
       <div className="ojjuda-settings-list">
@@ -81,7 +81,7 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
       <h2 className="ojjuda-settings-heading" id="account-access-title">계정 관리</h2>
       <div className="ojjuda-settings-list">
         {row("logout","로그아웃")}
-        {row("delete","파장 기록 삭제")}
+        {row("delete","오쭈다 소개팅 기록 삭제")}
       </div>
     </section>
     {admin.owner===profileId&&admin.allowed&&<div className="ojjuda-settings-group">
@@ -94,8 +94,8 @@ export function AccountSettings({profileId,onOpen}:{profileId:string;onOpen:(act
     {createElement("ojjuda-directory",{current:"pajang"})}
     <section className="ojjuda-settings-group od-pajang-fallback"><h2 className="ojjuda-settings-heading">다른 앱 열기</h2>
       <div className="ojjuda-settings-list">{[
-        ["아지트","/world.html?tab=hub"],["공원","/park/"],["파장 · 현재 앱",""],["별보기","/star/"],["수명시계","/lifetime/"],
-        ["포커스(Android · 테스터 전용)","https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko"],
+        ["오쭈다 라운지","/world.html?tab=hub"],["오쭈다 마음","/park/"],["오쭈다 소개팅 · 현재 앱",""],["오쭈다 별밤","/star/"],["오쭈다 건강노트","/lifetime/"],
+        ["오쭈다 카메라(Android · 테스터 전용)","https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko"],
       ].map(([label,href])=>!href?<span key={label} aria-current="page" className="ojjuda-settings-row">{label}</span>:<a key={href} className="ojjuda-settings-row" href={href} target="_top"><span className="ojjuda-settings-label">{label}</span><span className="ojjuda-settings-arrow" aria-hidden="true">›</span></a>)}</div>
     </section>
     {createElement("ojjuda-service-banners", {current:"pajang"})}
@@ -135,9 +135,9 @@ export function AccountActionForm({action,close,onBusyChange}:{action:AccountAct
     <span className="modalicon"><I n={withdraw?"user-minus":"logout"}/></span>
     <h2>{withdraw?"오쭈다 회원탈퇴":"로그아웃할까요?"}</h2>
     {withdraw?<>
-      <p className="sub account-warning">오쭈다 통합 계정을 탈퇴해요. 아지트·공원·파장 기록과 사진, 보유 ZU가 삭제되며 되돌릴 수 없어요.</p>
+      <p className="sub account-warning">오쭈다 통합 계정을 탈퇴해요. 오쭈다 라운지·오쭈다 마음·오쭈다 소개팅 기록과 사진, 보유 ZU가 삭제되며 되돌릴 수 없어요.</p>
       <p className="account-retention">계정 정보는 1개월 동안 비공개로 보관한 뒤 삭제해요. 3일(72시간) 동안 같은 이메일·전화번호로 재가입할 수 없으며, 다른 사람의 방명록·댓글에는 ‘탈퇴한 사용자’로 남아요.</p>
-    </>:<p className="sub">이 기기에서 아지트·공원·파장이 함께 로그아웃돼요.</p>}
+    </>:<p className="sub">이 기기에서 오쭈다 라운지·오쭈다 마음·오쭈다 소개팅이 함께 로그아웃돼요.</p>}
     {!account&&!error&&<p className="sub" role="status">계정을 확인하고 있어요.</p>}
     {withdraw&&account&&<>
       <label className="formlabel" htmlFor="withdraw-nickname">확인을 위해 닉네임 ‘{account.nickname}’을 입력해 주세요.</label>

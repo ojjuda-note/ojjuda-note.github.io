@@ -111,7 +111,7 @@ test('inquiry and feedback keep separate drafts and a close can be cancelled',as
 });
 
 test('feedback names the current team before and after submission',async t=>{
-  for(const [app,team] of Object.entries({pajang:'파장',park:'공원',agit:'아지트'})){
+  for(const [app,team] of Object.entries({pajang:'오쭈다 소개팅',park:'오쭈다 마음',agit:'오쭈다 라운지'})){
     const f=fixture(t,{app});
     let submissions=0;
     f.client.from=table=>{

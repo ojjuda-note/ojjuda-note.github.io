@@ -22,7 +22,7 @@ await build({stdin:{contents:localJs,resolveDir:resolve('note'),sourcefile:'glas
   outfile:join(output,'glasses.js'),bundle:true,format:'iife',platform:'browser',target:'es2020'});
 await writeFile(join(output,'index.html'),`<!doctype html>
 <html lang="ko" data-even-app="1"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>오쭈다 공원</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>오쭈다 마음</title>
 <link rel="stylesheet" href="./glasses.css"></head><body>
 ${main}
 <script src="./even-g2.js"></script><script src="./location.js"></script><script src="./supabase.js"></script><script src="./boot.js"></script><script src="./glasses.js"></script>

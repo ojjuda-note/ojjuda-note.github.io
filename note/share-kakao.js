@@ -87,7 +87,7 @@
       URL.revokeObjectURL(url); canvas.width = 0; canvas.height = 0;
     }
   }
-  async function prepare(file, { cardUrl, title = '오쭈다 공원의 카드', isCurrent = () => true } = {}) {
+  async function prepare(file, { cardUrl, title = '오쭈다 마음의 카드', isCurrent = () => true } = {}) {
     const key = configuredKey();
     if (!key) throw error('kakao_not_configured'); // No SDK request or upload without a real key format.
     try {
@@ -130,8 +130,8 @@
       check();
       const link = { mobileWebUrl: cardUrl, webUrl: cardUrl };
       const content = {
-        title: String(title || '오쭈다 공원의 카드'),
-        description: '오쭈다 아지트 · ojjuda.com', imageUrl: uploadedUrl, link
+        title: String(title || '오쭈다 마음의 카드'),
+        description: '오쭈다 라운지 · ojjuda.com', imageUrl: uploadedUrl, link
       };
       if (Number.isFinite(image.width) && image.width > 0) content.imageWidth = image.width;
       if (Number.isFinite(image.height) && image.height > 0) content.imageHeight = image.height;

@@ -1,8 +1,8 @@
 {
   "id": "/world.html?place=park",
-  "name": "오쭈다 공원",
-  "short_name": "오쭈다 공원",
-  "description": "이름 없이 나누는 오늘의 이야기. 마음이 쉬어가는 오쭈다 공원.",
+  "name": "오쭈다 마음",
+  "short_name": "오쭈다 마음",
+  "description": "이름 없이 나누는 오늘의 이야기. 마음이 쉬어가는 오쭈다 마음.",
   "lang": "ko",
   "start_url": "/park/",
   "scope": "/park/",

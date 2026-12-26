@@ -10,7 +10,7 @@ async function harness(signedIn = true, sharedClient = false, options = {}) {
   const events = [], listeners = {};
   const location = new URL('https://ojjuda.kr' + (options.path || '/world.html?tab=arcade'));
   const document = {
-    readyState: 'complete', title: '오쭈다 아지트 | 오늘 하루 어땠나요',
+    readyState: 'complete', title: '오쭈다 라운지 | 오늘 하루 어땠나요',
     addEventListener(name, fn) { listeners[name] = fn; },
     head: { append() { throw Error('Supabase is already loaded'); } }
   };
@@ -93,7 +93,7 @@ test('standalone member tracking waits for the shared lazy authentication client
 test('Pajang entry, station and legacy feed routes share one member-history entry without private details', async () => {
   const paths = ['/features/pajang', '/features/pajang/', '/features/pajang/index.html',
     '/features/pajang/station.html', '/features/pajang/feed.html'];
-  const expected = {p_kind:'page', p_key:'feature:pajang', p_title:'파장'};
+  const expected = {p_kind:'page', p_key:'feature:pajang', p_title:'오쭈다 소개팅'};
   const hub = await harness(true, true);
   for (const entry of paths) {
     const url = entry + '?tab=profile&member=PRIVATE-MEMBER&answer=PRIVATE-ANSWER#PRIVATE-CHAT';
@@ -118,7 +118,7 @@ test('Pajang guest visits are excluded from member history and sign-in records t
   assert.equal(guest.events.length, 0);
   const session = {user:{id:'pajang-member'}, access_token:'pajang-signed-in-token'};
   await guest.changeAuth(session);
-  assert.deepEqual(guest.events.map(event => event.payload), [{p_kind:'page', p_key:'feature:pajang', p_title:'파장'}]);
+  assert.deepEqual(guest.events.map(event => event.payload), [{p_kind:'page', p_key:'feature:pajang', p_title:'오쭈다 소개팅'}]);
   await guest.changeAuth(session);
   click(guest.listeners, null, 'https://ojjuda.kr/features/pajang/');
   assert.equal(guest.events.length, 1, 'auth refresh and an immediate route alias do not duplicate the entry');

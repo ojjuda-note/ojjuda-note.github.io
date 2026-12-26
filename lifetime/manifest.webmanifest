@@ -1,7 +1,7 @@
 {
   "id": "/lifetime/",
-  "name": "오쭈다 수명시계",
-  "short_name": "수명시계",
+  "name": "오쭈다 건강노트",
+  "short_name": "오쭈다 건강노트",
   "lang": "ko",
   "description": "내 생의 24시간과 오늘의 걸음, 수면, 운동, 식사, 생리 주기, 하루 이동 경로를 한곳에서 확인하세요.",
   "start_url": "/lifetime/",

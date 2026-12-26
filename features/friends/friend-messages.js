@@ -33,7 +33,7 @@
    input.disabled=legacy||!allowed||saving;send.disabled=legacy||!allowed||saving||loading||overLimit||!input.value.trim();send.textContent=saving?'보내는 중…':'보내기';
    input.setCustomValidity(overLimit?LENGTH_NOTICE:'');input.setAttribute('aria-invalid',String(overLimit));
    more.disabled=recent.disabled=archive.disabled=loading||saving;more.hidden=!cursor;archive.hidden=!legacy&&!hasLegacy;
-   archive.textContent=legacy?(app==='park'?'공원':'아지트')+' 쪽지로 돌아가기':'이전 공통 쪽지';
+   archive.textContent=legacy?(app==='park'?'오쭈다 마음':'오쭈다 라운지')+' 쪽지로 돌아가기':'이전 공통 쪽지';
    counter.textContent=length.toLocaleString('ko-KR')+' / 1,000';
    if(!legacy&&allowed&&overLimit)status.textContent=LENGTH_NOTICE;
    else if(status.textContent===LENGTH_NOTICE)status.textContent='';

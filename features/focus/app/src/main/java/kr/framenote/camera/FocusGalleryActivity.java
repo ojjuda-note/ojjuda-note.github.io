@@ -369,7 +369,7 @@ public final class FocusGalleryActivity extends Activity {
         emptyStage.setVisibility(empty?View.VISIBLE:View.GONE);
         boolean emptyWork=group.equals("works")&&category.isEmpty();
         emptyTitle.setText(emptyWork?"저장된 편집본이 없어요":items.isEmpty()?"편집할 사진을 열어 주세요":"이 분류에 사진이 없어요");
-        emptyHint.setText(emptyWork?"원본에서 만든 편집 사본이 여기에 모여요.":items.isEmpty()?"포커스에서 찍은 사진도 여기에 모여요.":"다른 분류에서 사진을 볼 수 있어요.");
+        emptyHint.setText(emptyWork?"원본에서 만든 편집 사본이 여기에 모여요.":items.isEmpty()?"오쭈다 카메라에서 찍은 사진도 여기에 모여요.":"다른 분류에서 사진을 볼 수 있어요.");
         emptyAction.setText(items.isEmpty()?"사진 열기":"전체 사진 보기");
         importButton.setVisibility(empty&&items.isEmpty()?View.GONE:View.VISIBLE);
         String groupLabel=group.equals("favorites")?"즐겨찾기":group.equals("works")?"편집본":group.equals("original")?"원본":"전체";

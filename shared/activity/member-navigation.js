@@ -20,9 +20,9 @@
     restaurants: '맛집 지도', recommendations: '추천 맛집'
   });
   const tabs = Object.freeze({
-    hub: '아지트 홈', arcade: '오락실', park: '공원', my: '내 정보',
+    hub: '오쭈다 라운지 홈', arcade: '오락실', park: '오쭈다 마음', my: '내 정보',
     home: '우리집', friends: '동네 친구', shop: '상점',
-    agit: '아지트 홈', settings: '내 정보', library: '도서관'
+    agit: '오쭈다 라운지 홈', settings: '내 정보', library: '도서관'
   });
   const pages = Object.freeze({
     '/': '오쭈다 대문', '/index.html': '오쭈다 대문',
@@ -32,7 +32,7 @@
     '/features/biorhythm/': '바이오리듬',
     '/features/biorhythm/index.html': '바이오리듬',
     '/groups/': '그룹', '/groups/index.html': '그룹',
-    '/park/': '공원', '/park/index.html': '공원',
+    '/park/': '오쭈다 마음', '/park/index.html': '오쭈다 마음',
     '/sitemap.html': '사이트맵',
     '/features/guide/creator.html': '오쭈다 소개',
     '/photo-ttang.html': '포토땅따먹기'
@@ -51,7 +51,7 @@
     if (url.origin !== location.origin) return null;
     const pathname = url.pathname.replace(/\/{2,}/g, '/');
     if (/^\/features\/biorhythm(?:\/|\/index\.html)?$/.test(pathname)) return page('feature:biorhythm', '바이오리듬');
-    if (/^\/features\/pajang(?:\/(?:index\.html|station\.html|feed\.html)?)?$/.test(pathname)) return page('feature:pajang', '파장');
+    if (/^\/features\/pajang(?:\/(?:index\.html|station\.html|feed\.html)?)?$/.test(pathname)) return page('feature:pajang', '오쭈다 소개팅');
     const standalone = pathname.match(/^\/games\/([^/]+)\//);
     if (standalone) {
       const directory = standalone[1];

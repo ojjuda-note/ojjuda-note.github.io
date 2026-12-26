@@ -13,7 +13,7 @@
     el('state').textContent = '2027년 1월 5일 접수를 시작합니다. 그 전에는 보호자나 자녀 정보를 받지 마세요.';
     return;
   }
-  el('state').textContent = '만 12~13세 아지트 회원 가입 접수 중';
+  el('state').textContent = '만 12~13세 오쭈다 라운지 회원 가입 접수 중';
   el('panel').hidden = false;
   el('mail').onsubmit = async event => {
     event.preventDefault();
@@ -22,7 +22,7 @@
       const response = await fetch('/agit/guardian/notice-v1.txt', { cache: 'no-store' });
       if (!response.ok) throw Error();
       const query = new URLSearchParams({
-        subject: '오쭈다 아지트 법정대리인 동의 안내', body: await response.text()
+        subject: '오쭈다 라운지 법정대리인 동의 안내', body: await response.text()
       });
       location.href = 'mailto:' + encodeURIComponent(recipient) + '?' + query.toString().replaceAll('+', '%20');
     } catch {

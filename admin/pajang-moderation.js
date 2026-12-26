@@ -53,7 +53,7 @@
     let thread = view === 'chats' && id(saved?.thread?.first_person) && id(saved?.thread?.second_person)
       && saved.thread.first_person !== saved.thread.second_person
       ? {first_person:saved.thread.first_person, second_person:saved.thread.second_person} : null;
-    const title = view === 'answers' ? '파장 답변 관리' : '파장 채팅 관리';
+    const title = view === 'answers' ? '오쭈다 소개팅 답변 관리' : '오쭈다 소개팅 채팅 관리';
     const panel = el('section','apm-panel'); panel.setAttribute('aria-label',title);
     const active = () => !destroyed && !!owner && getAdminId?.() === owner && isCurrent() && panel.parentNode === container;
     const valid = version => active() && version === generation;
@@ -135,7 +135,7 @@
       trigger.dataset.moderate = action; trigger.setAttribute('aria-expanded','false'); article.append(trigger);
     }
     function renderAnswers(items) {
-      list.setAttribute('aria-label','파장 답변');
+      list.setAttribute('aria-label','오쭈다 소개팅 답변');
       for (const row of items) {
         const kind = balance(row) ? 'balance' : 'answer';
         const article = el('li','apm-card'); article.dataset.kind = kind;
@@ -149,7 +149,7 @@
       }
     }
     function renderRooms(items) {
-      list.setAttribute('aria-label','파장 대화 목록');
+      list.setAttribute('aria-label','오쭈다 소개팅 대화 목록');
       for (const row of items) {
         const article = el('li','apm-card'); article.dataset.kind = 'chat';
         const header = el('div','apm-card-header'); header.append(el('strong','',displayName(row.first_name) + ' · ' + displayName(row.second_name)),time(row.last_at));
@@ -162,7 +162,7 @@
       }
     }
     function renderMessages(data) {
-      list.setAttribute('aria-label','파장 대화 메시지');
+      list.setAttribute('aria-label','오쭈다 소개팅 대화 메시지');
       threadHeading.textContent = displayName(data.first_name) + ' · ' + displayName(data.second_name);
       for (const row of data.items) {
         const article = el('li','apm-card'); article.dataset.kind = 'message';

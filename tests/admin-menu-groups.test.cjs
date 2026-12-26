@@ -44,8 +44,8 @@ assert.equal(counts['operations:errors'],'1');
 assert.match(host.textContent,/상품권 등록/);
 assert.doesNotMatch(host.textContent,/원고실/,'the retired manuscript-room link stays out of the menu');
 assert.equal(host.querySelector('.adm-menu-external'),null);
-assert.match(host.textContent,/포커스 사진 검토/);
-assert.match(host.querySelector('a[href="/admin/focus-review/"]').textContent,/포커스/,'the review page stays reachable from the service menu');
+assert.match(host.textContent,/오쭈다 카메라 사진 검토/);
+assert.match(host.querySelector('a[href="/admin/focus-review/"]').textContent,/오쭈다 카메라/,'the review page stays reachable from the service menu');
 
 assert.equal(host.querySelectorAll('[data-admin-folder]').length,6,'all five folders and the full index stay visible');
 assert.deepEqual([...host.querySelectorAll('.adm-menu-group:not([hidden])')].map(e=>e.dataset.group),['status']);
@@ -93,7 +93,7 @@ for(const service of ['agit','park','pajang']){
   for(const item of items)assert.equal(scope.allows(service,item.dataset.v),true,`${service} never renders ${item.dataset.v}`);
   assert.deepEqual(items.filter(item=>scope.common.includes(item.dataset.v)).map(item=>`${item.dataset.area}:${item.dataset.v}`).sort(),commonKeys,'shared entries retain identical registry destinations in every service');
   assert.equal(host.querySelectorAll('.adm-menu-favorites [data-v="visitors"]').length,2,'a common favorite remains available');
-  for(const [owner,tab,label] of [['agit','messages','쪽지 관리'],['park','cards','카드'],['pajang','pajang-answers','파장 답변 관리'],['pajang','pajang-characters','캐릭터 도감']]){
+  for(const [owner,tab,label] of [['agit','messages','쪽지 관리'],['park','cards','카드'],['pajang','pajang-answers','오쭈다 소개팅 답변 관리'],['pajang','pajang-characters','캐릭터 도감']]){
     const links=host.querySelectorAll(`.adm-menu-favorites .adm-menu-link[data-v="${tab}"]`);
     assert.equal(links.length,owner===service?1:0,'foreign service favorites stay absent');
     const input=host.querySelector('[data-admin-search]');input.value=label;nav.filter(input);

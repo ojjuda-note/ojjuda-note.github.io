@@ -14,7 +14,7 @@ const feed = new URL('/features/pajang/station.html#answers', location.origin);
 const params = new URL(location.href).searchParams;
 const view = params.get('view');
 const next = params.get('next');
-const destinations = {radar:'레이더',inbox:'마음함',chat:'마음함',profile:'내 파장'};
+const destinations = {radar:'레이더',inbox:'마음함',chat:'마음함',profile:'내 오쭈다 소개팅'};
 if (Object.hasOwn(destinations,next)) {
   feed.hash='';
   feed.searchParams.set('tab',next);
@@ -126,7 +126,7 @@ async function start(firstEntry) {
   const gender=['male','female'].includes(firstEntry.accountGender)?firstEntry.accountGender:'';
   fields.dataset.genderTone=gender;
   $('entry-profile-legend').setAttribute('aria-label',gender
-    ? '파장 첫 참여, 가입 성별 '+(gender==='male'?'남성':'여성') : '파장 첫 참여');
+    ? '오쭈다 소개팅 첫 참여, 가입 성별 '+(gender==='male'?'남성':'여성') : '오쭈다 소개팅 첫 참여');
   form.elements.consent.onchange=update;
   form.hidden=false;
   $('gate').hidden=true;

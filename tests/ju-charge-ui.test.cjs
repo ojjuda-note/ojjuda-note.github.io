@@ -109,7 +109,7 @@ async function fixture(context, source, rpc) {
         const dialog = page.getByRole('dialog', { name: 'ZU 충전', exact: true });
         await page.waitForFunction(() => !document.querySelector('.ju-charge-checkout').disabled);
         assert.equal(await dialog.locator('[data-ju-pack]').count(), 6);
-        assert.match(await dialog.locator('#ju-charge-description').innerText(), /ZU는 아지트·공원·파장에서 함께 사용할 수 있어요/);
+        assert.match(await dialog.locator('#ju-charge-description').innerText(), /ZU는 오쭈다 라운지·오쭈다 마음·오쭈다 소개팅에서 함께 사용할 수 있어요/);
         assert.equal(await dialog.locator('[data-ju-balance]').innerText(), coins.toLocaleString('ko-KR') + ' ZU');
         const readsBefore=balanceReads;
         await dialog.locator('.ju-charge-refresh').evaluate(button=>{button.click();button.click();});

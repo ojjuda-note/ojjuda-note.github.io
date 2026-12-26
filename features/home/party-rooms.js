@@ -46,7 +46,7 @@
     status.replaceChildren();
     if (navigator.share) {
       try {
-        await navigator.share({title:'오쭈다 아지트', text:`방 #${room}에서 같이 한 판 해요!`, url:url.href});
+        await navigator.share({title:'오쭈다 라운지', text:`방 #${room}에서 같이 한 판 해요!`, url:url.href});
         return;
       } catch (error) { if (error.name === 'AbortError') return; }
     }

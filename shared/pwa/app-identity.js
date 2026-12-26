@@ -8,17 +8,17 @@
   const manifestRevision = '20261119-illustrated-icons-1';
   const apps = {
     agit: {
-      key: 'agit', name: '오쭈다 아지트', path: '/world.html',
+      key: 'agit', name: '오쭈다 라운지', path: '/world.html',
       icons: '/', manifest: '/manifest.webmanifest',
-      note: '아지트 기능을 이용하려면 인터넷 연결이 필요해요.'
+      note: '오쭈다 라운지 기능을 이용하려면 인터넷 연결이 필요해요.'
     },
     park: {
-      key: 'park', name: '오쭈다 공원', path: '/park/',
+      key: 'park', name: '오쭈다 마음', path: '/park/',
       icons: '/park/assets/', manifest: '/park/manifest.webmanifest',
-      note: '공원 카드를 이용하려면 인터넷 연결이 필요해요.'
+      note: '오쭈다 마음 카드를 이용하려면 인터넷 연결이 필요해요.'
     },
     pajang: {
-      key: 'pajang', name: '오쭈다 파장', path: '/features/pajang/',
+      key: 'pajang', name: '오쭈다 소개팅', path: '/features/pajang/',
       icons: '/features/pajang/assets/', manifest: '/features/pajang/manifest.webmanifest',
       note: '질문과 대화를 이용하려면 인터넷 연결이 필요해요.'
     }

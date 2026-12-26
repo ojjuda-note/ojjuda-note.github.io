@@ -70,7 +70,7 @@ public final class SleepService extends Service {
             notice = new Notification.Builder(this,channel);
         } else notice = new Notification.Builder(this);
         Intent open = new Intent(this,LauncherActivity.class);
-        startForeground(1,notice.setContentTitle("오쭈다 수면제").setContentText(theme.title)
+        startForeground(1,notice.setContentTitle("오쭈다 별밤").setContentText(theme.title)
                 .setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE)).build());
         wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"ojjuda:sleep");

@@ -12,7 +12,7 @@ let html=source;
 for(const [path,field] of [
   ['version.json',/(var Go=")[^"]+(")/],
   ['features/arcade/version.json',/(arcade:\{name:'오락실',version:')[^']+(')/],
-  ['park/version.json',/(park:\{name:'공원',version:')[^']+(')/]
+  ['park/version.json',/(park:\{name:'오쭈다 마음',version:')[^']+(')/]
 ]){
   const {version}=JSON.parse(readFileSync(resolve(root,path),'utf8'));
   if(typeof version!=='string'||!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[\da-z-]+(?:\.[\da-z-]+)*)?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/i.test(version))throw Error('Invalid release version in '+path);

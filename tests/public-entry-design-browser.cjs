@@ -126,7 +126,7 @@ function installAccountFixture() {
 const spaces = [
   { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '파티룸', next: 'world',
     login: '.agit-entry-account a[href*="auth=login"]', signup: '.agit-entry-account a[href*="auth=signup"]' },
-  { id: 'park', url: '/park/', selector: '#park-guest-entry', title: '공원', next: 'note',
+  { id: 'park', url: '/park/', selector: '#park-guest-entry', title: '오쭈다 마음', next: 'note',
     login: '#park-guest-entry a[href*="auth=login"]', signup: '#park-guest-entry a[href*="auth=signup"]' },
   { id: 'pajang', url: '/features/pajang/', selector: '#gate > .pajang-invitation', title: '오늘의 한마디.', next: 'pajang',
     login: '.pajang-invitation a[href*="auth=login"]', signup: '.pajang-invitation a[href*="auth=signup"]' }
@@ -157,7 +157,7 @@ async function doubleText(page, rootSelector) {
 }
 
 async function mainInvitation(page, service, label, share = true) {
-  const names = { agit: '아지트', arcade: '오락실', park: '공원', pajang: '파장' };
+  const names = { agit: '오쭈다 라운지', arcade: '오락실', park: '오쭈다 마음', pajang: '오쭈다 소개팅' };
   const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
   const memberOptions = service === 'agit' && await page.evaluate(() => !!entryFixture.session);
   const button = page.locator('.ojjuda-service-actions .ojjuda-service-invite:visible');
@@ -204,7 +204,7 @@ async function mainInvitation(page, service, label, share = true) {
     if (memberOptions) {
       const options = page.getByRole('dialog', { name: '친구 초대' });
       await options.getByRole('button', { name: '닉네임으로 친구 신청' }).waitFor();
-      await options.getByRole('button', { name: '아지트 링크 공유' }).click();
+      await options.getByRole('button', { name: '오쭈다 라운지 링크 공유' }).click();
       if (await options.isVisible()) await options.getByRole('button', { name: '닫기' }).click();
     }
     await page.waitForFunction(count => entryFixture.shares.length === count + 1, before);
@@ -279,8 +279,8 @@ async function openSpace(page, space) {
         if (space.id === 'agit') {
           const choices = gate.locator('.agit-entry-services');
           assert.equal(await choices.getByRole('button', { name: '오락실 둘러보기' }).getAttribute('data-tab'), 'arcade');
-          assert.equal(await choices.getByRole('link', { name: '공원' }).getAttribute('href'), '/park/');
-          assert.equal(await choices.getByRole('link', { name: '파장' }).getAttribute('href'), '/pajang/');
+          assert.equal(await choices.getByRole('link', { name: '오쭈다 마음' }).getAttribute('href'), '/park/');
+          assert.equal(await choices.getByRole('link', { name: '오쭈다 소개팅' }).getAttribute('href'), '/pajang/');
         }
         if (space.id === 'park') await surface.locator('#feed-list article').first().waitFor();
         if (space.id === 'pajang') assert.equal(await page.locator('#welcome').isVisible(), false);
@@ -431,7 +431,7 @@ async function openSpace(page, space) {
     assert.equal(await page.locator('#gate').isVisible(), false, 'verified members skip the public entrance');
     assert.equal(await page.locator('#participation-form').isVisible(), true, 'first participants see the profile and consent form');
     assert.equal(await page.locator('#welcome textarea, #write, #browse').count(), 0, 'answers are written only inside the station');
-    assert.equal(await page.locator('#participation-form button[type="submit"]').innerText(), '동의하고 파장 시작하기');
+    assert.equal(await page.locator('#participation-form button[type="submit"]').innerText(), '동의하고 오쭈다 소개팅 시작하기');
     assert.equal(await page.locator('#join-fields').isVisible(), true, 'new members still confirm participation');
     assert.deepEqual(await page.evaluate(() => entryFixture.downloads), [], 'participation consent comes before the protected member program');
     await page.goto(origin + '/features/pajang/station.html');
@@ -462,7 +462,7 @@ async function openSpace(page, space) {
         await surface.locator(space[mode]).click();
         await page.locator(`#auth-dialog[open][data-entry-space="${space.id}"]`).waitFor();
         assert.equal(new URL(page.url()).searchParams.get('next'), space.next);
-        assert.equal(await page.locator('#auth-title').innerText(), `오쭈다 ${space.id === 'agit' ? '아지트' : space.id === 'park' ? '공원' : '파장'}`);
+        assert.equal(await page.locator('#auth-title').innerText(), `${space.id === 'agit' ? '오쭈다 라운지' : space.id === 'park' ? '오쭈다 마음' : '오쭈다 소개팅'}`);
         assert.equal(await page.locator(`#${mode}-tab`).getAttribute('aria-selected'), 'true');
         await page.locator(mode === 'login' ? '#signup-tab' : '#login-tab').click();
         assert.equal(await page.locator('#auth-dialog').getAttribute('data-entry-space'), space.id, 'switching auth mode retains the originating space');

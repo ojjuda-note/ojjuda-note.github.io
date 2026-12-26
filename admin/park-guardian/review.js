@@ -18,7 +18,7 @@
     if (!response.ok) { byId('state').textContent='동의 안내문을 불러오지 못했어요.'; return; }
     const body = await response.text();
     location.href = 'mailto:' + encodeURIComponent(recipient.value.trim()) + '?' +
-      new URLSearchParams({subject:'오쭈다 공원 법정대리인 동의 안내', body}).toString().replaceAll('+','%20');
+      new URLSearchParams({subject:'오쭈다 마음 법정대리인 동의 안내', body}).toString().replaceAll('+','%20');
   };
   const clear = () => { byId('result').textContent = ''; byId('code').textContent = ''; };
   const form = byId('decision');

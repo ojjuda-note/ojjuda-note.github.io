@@ -3,7 +3,7 @@
   const el = (tag, text, cls) => { const x=document.createElement(tag); if(text!==undefined)x.textContent=text; if(cls)x.className=cls; return x; };
   const button = (text, action) => { const b=el('button',text,'btn button');b.type='button';b.addEventListener('click',action);return b; };
   const date = value => new Date(value).toLocaleString('ko-KR');
-  const appNames={agit:'아지트',park:'공원',pajang:'파장'};
+  const appNames={agit:'오쭈다 라운지',park:'오쭈다 마음',pajang:'오쭈다 소개팅'};
   let client, app, inquiryScope, getUserId=()=>null, panel, layer, content, message, focus, run=0, busy=false;
   let inertState=[],previousOverflow='',targetInquiry=null,source='note',getScreen=()=>source,getAppVersion=()=>'',tabs,title,view='inquiries';
   let onWithdrawal=null,withdrawalFooter,withdrawalDetails,withdrawalSummary,withdrawalButton,withdrawalOwner=null;

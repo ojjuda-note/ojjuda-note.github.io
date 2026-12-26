@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">오쭈다 아지트</title>
-  <desc id="description">오늘 하루 어땠나요? 괜찮았나요. 오락실과 공원에서 만나요.</desc>
+  <title id="title">오쭈다 라운지</title>
+  <desc id="description">오늘 하루 어땠나요? 괜찮았나요. 오락실과 오쭈다 마음에서 만나요.</desc>
   <rect width="1200" height="630" fill="#f7f8f4"/>
   <circle cx="1130" cy="125" r="290" fill="#e5eddf"/>
   <circle cx="1190" cy="625" r="275" fill="#eee5d4"/>
@@ -10,9 +10,9 @@
 <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/>
 </g>
   <g font-family="Noto Sans CJK KR, sans-serif">
-    <text x="86" y="328" font-size="78" font-weight="700" fill="#244b3a">오쭈다 아지트</text>
+    <text x="86" y="328" font-size="78" font-weight="700" fill="#244b3a">오쭈다 라운지</text>
     <text x="90" y="403" font-size="32" fill="#617464">오늘 하루 어땠나요? 괜찮았나요</text>
-    <text x="92" y="536" font-size="24" fill="#7a846f">오락실 · 공원</text>
+    <text x="92" y="536" font-size="24" fill="#7a846f">오락실 · 오쭈다 마음</text>
     <text x="1096" y="536" text-anchor="end" font-size="24" fill="#617464">ojjuda.kr</text>
   </g>
 </svg>

@@ -207,10 +207,10 @@ function setup(query, { user = null, confirmed = false, sessionError = false, se
     await app.submit();
   };
   const entryIdentity = (app, destination) => {
-    const [key, name] = { world: ['agit', '아지트'], note: ['park', '공원'], pajang: ['pajang', '파장'] }[destination];
+    const [key, name] = { world: ['agit', '오쭈다 라운지'], note: ['park', '오쭈다 마음'], pajang: ['pajang', '오쭈다 소개팅'] }[destination];
     assert.equal(app.element('auth-dialog').attributes['data-entry-space'], key);
-    assert.equal(app.element('auth-title').textContent, `오쭈다 ${name}`);
-    assert.equal(app.element('front-title').textContent, `오쭈다 ${name}`);
+    assert.equal(app.element('auth-title').textContent, name);
+    assert.equal(app.element('front-title').textContent, name);
   };
   const closeDialog = async app => {
     app.element('[data-close-dialog]').listeners.click();

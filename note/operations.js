@@ -154,12 +154,12 @@
     const filters = el('div', undefined, 'ops-controls'), warnings = el('div'), summary = el('p', '', 'ops-summary');
     const list = el('div', undefined, 'ops-list'), message = el('p', '', 'ops-message');
     message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
-    container.replaceChildren(heading, el('p', '계정 신고는 상태별 최근 100건, 공원 카드는 처리 중인 신고와 숨긴 카드를 함께 확인해요.', 'ops-help'), filters, warnings, summary, list, message);
+    container.replaceChildren(heading, el('p', '계정 신고는 상태별 최근 100건, 오쭈다 마음 카드는 처리 중인 신고와 숨긴 카드를 함께 확인해요.', 'ops-help'), filters, warnings, summary, list, message);
 
     function render() {
       if (!scope.current()) return;
       filters.replaceChildren();
-      choices(filters, [['all', '전체 서비스'], ['world', '계정'], ['note', '공원 카드']], source, value => { source = value; render(); }, '신고 서비스');
+      choices(filters, [['all', '전체 서비스'], ['world', '계정'], ['note', '오쭈다 마음 카드']], source, value => { source = value; render(); }, '신고 서비스');
       choices(filters, REPORT_STATES, status, value => { status = value; render(); }, '신고 처리 상태');
       warnings.replaceChildren(); warning(warnings, failures, () => void load());
       const visible = rows.filter(row => (source === 'all' || source === row.source) && (status === 'all' || status === row.state));
@@ -173,7 +173,7 @@
     function reportRow(row) {
       const item = el('article', undefined, 'adm-card ops-card'); item.dataset.operationId = row.key;
       const value = row.value, meta = el('div', undefined, 'ops-meta');
-      meta.append(badge(row.source === 'world' ? '계정' : '공원 카드', row.source), badge(row.source === 'world' ? WORLD_KINDS[value.kind] || value.kind || '콘텐츠' : '카드·답글'), badge(STATUS_LABELS[row.state] || row.state), el('time', date(row.created_at)));
+      meta.append(badge(row.source === 'world' ? '계정' : '오쭈다 마음 카드', row.source), badge(row.source === 'world' ? WORLD_KINDS[value.kind] || value.kind || '콘텐츠' : '카드·답글'), badge(STATUS_LABELS[row.state] || row.state), el('time', date(row.created_at)));
       if (row.source === 'note') meta.append(badge(value.hidden ? '개별 숨김' : '개별 숨김 없음'));
       item.append(meta);
       if (row.source === 'world') {
@@ -226,7 +226,7 @@
         ['계정 접수 신고', 'world', 'open', () => rpc(client, 'public', 'admin_reports', { st: 'open' })],
         ['계정 확인한 신고', 'world', 'reviewed', () => rpc(client, 'public', 'admin_reports', { st: 'reviewed' })],
         ['계정 조치한 신고', 'world', 'actioned', () => rpc(client, 'public', 'admin_reports', { st: 'actioned' })],
-        ['공원 카드 신고', 'note', null, () => rpc(client, 'ojjuda_note', 'moderation_queue')]
+        ['오쭈다 마음 카드 신고', 'note', null, () => rpc(client, 'ojjuda_note', 'moderation_queue')]
       ];
       const results = await Promise.allSettled(requests.map(request => request[3]()));
       if (!scope.current() || epoch !== run) return;
@@ -350,11 +350,11 @@
     const { client, container } = options;
     if (!container || !client?.schema || !client?.auth) return;
     const scope = await scopeFor(options); if (!scope) return;
-    const prefix = '[파장 · 오늘의 질문 제안]\n', pageSize = 30;
+    const prefix = '[오쭈다 소개팅 · 오늘의 질문 제안]\n', pageSize = 30;
     let run = 0, loading = false, status = 'all', offset = 0, rows = [], failure = '';
     const view = el('section', undefined, 'ops-section'); view.dataset.pajangQuestionSuggestions = '';
     const heading = el('div', undefined, 'ops-heading');
-    heading.append(el('h3', '파장 질문 제안'), button('새로고침', () => void load()));
+    heading.append(el('h3', '오쭈다 소개팅 질문 제안'), button('새로고침', () => void load()));
     const filters = el('div', undefined, 'ops-controls'), summary = el('p', '', 'ops-summary');
     const message = el('p', '', 'ops-message'), list = el('div', undefined, 'ops-list');
     const pagination = el('div', undefined, 'ops-actions');

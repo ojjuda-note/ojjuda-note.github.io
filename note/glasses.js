@@ -104,7 +104,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
     byId('glass-selected').hidden = !view.cards.length || view.expanded || view.paused;
     buttons.forEach((button,n) => {
       const slot = n ? 'second' : 'first', card = view.cards[n];
-      byId('glass-'+slot+'-body').textContent = card?.oneLine ?? (n ? '—' : '공원 카드');
+      byId('glass-'+slot+'-body').textContent = card?.oneLine ?? (n ? '—' : '오쭈다 마음 카드');
       byId('glass-'+slot+'-distance').textContent = card?.distance ?? '';
       button.disabled = !card;
     });
@@ -554,7 +554,7 @@ import {createSpeedMeter} from './rokid-agent/lib/speed.js?v=20261208-speed-hold
           if (!sample && !tracking) void loadCards(null,tracking);
         }, 0);
       }).data.subscription;
-    } catch { status.textContent = '공원에 연결하지 못했어요.'; }
+    } catch { status.textContent = '오쭈다 마음에 연결하지 못했어요.'; }
   }
   let connecting = false;
   async function connectG2() {

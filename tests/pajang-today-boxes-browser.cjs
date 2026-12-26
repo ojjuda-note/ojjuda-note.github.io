@@ -117,7 +117,7 @@ const readBoxes = () => {
 };
 
 async function readPageBoxes(page){
-  const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+  const menu=page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
   await menu.getByRole('link',{name:'오늘',exact:true}).click();
   await page.locator('.today-page:not([hidden]) .balance-hero h1').waitFor();
   const today=await page.evaluate(readBoxes);
@@ -192,7 +192,7 @@ async function run(){
 
     await page.locator('.balance-choice').first().click();
     await page.locator('.balance-results').waitFor();
-    await page.getByRole('navigation',{name:'파장 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
+    await page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'}).getByRole('link',{name:'사람',exact:true}).click();
     await page.getByRole('tab',{name:'질문 답변',exact:true}).click();
     await page.locator('.harmony-page #answers .cardgrid').waitFor();
     assert.equal(await page.locator('.harmony-page .answer-board').count(),1,'질문 답변 holds one board');

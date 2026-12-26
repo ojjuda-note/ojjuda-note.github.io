@@ -64,7 +64,7 @@ public class FocusSettingsActivity extends Activity {
         back.setOnClickListener(v -> finish());
         header.addView(back,dp(48),dp(48));
         header.addView(Skin.text(this,"설정",26,Skin.BLACK,true));
-        TextView brand = Skin.text(this,"오쭈다 포커스",16,Skin.DEEP,true);
+        TextView brand = Skin.text(this,"오쭈다 카메라",16,Skin.DEEP,true);
         brand.setTypeface(getResources().getFont(R.font.ojjuda_round));
         brand.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         brand.setPadding(dp(8),0,0,0);
@@ -86,7 +86,7 @@ public class FocusSettingsActivity extends Activity {
             Skin.bottomDialog(this, picker.create());
         });
         options.addView(framing,-1,-2);
-        link(options,"포커스 갤러리",() -> FocusGalleryActivity.open(this));
+        link(options,"오쭈다 카메라 갤러리",() -> FocusGalleryActivity.open(this));
         link(options,"갤러리 사진 상세보정",() -> DetailEditActivity.open(this,null));
         link(options,"화면·인물 보정",this::pictureOptions);
         link(options,"셔터·촬영 안내",this::assistOptions);
@@ -99,27 +99,27 @@ public class FocusSettingsActivity extends Activity {
 
         LinearLayout help = category(menu,"도움말·앱 정보",restore);
         link(help,"촬영·저장 사용법",() -> info("촬영·저장 사용법",
-                "포커스로 찍으면 원본을 보관하고, 촬영이 끝나면 밝기와 색감을 자동으로 맞춰 갤러리에 저장해요. 최근 사진에는 보정한 결과가 먼저 보여요. 구도 점수가 90% 이상이고 초점·밝기·흔들림이 안정되면 첫 장을 바로 찍어요. 이후에는 최소 0.5초 간격으로 찍어요. 셔터 버튼을 누르면 직접 찍을 수 있어요.\n\n왼쪽 위 색감 버튼을 누르면 필터 목록이 열리고, 하나를 고르면 다시 접혀요.\n\n오른쪽 아래 줌 버튼을 누르면 막대가 위로 열려요. 배수를 누르거나 막대를 위아래로 밀어 조절하세요. 자동 줌을 누르면 카메라가 다시 배율을 정해요. 셔터 옆 ‘동영상’을 누르고 빨간 버튼을 누르면 녹화해요. 자동 색보정을 지원하는 카메라에서는 조명이 바뀔 때 밝기와 색감이 서서히 조절돼요. 사진 셔터를 길게 누르면 바로 동영상 녹화를 시작해요. 손을 떼도 계속 녹화되고, 빨간 정지 버튼을 누르면 저장돼요.\n\n여러 사람 중 주인공을 고르려면 미리보기의 얼굴이나 상반신을 터치하세요. 설정의 ‘촬영·저장’에서 사진 저장 방식을 ‘보정본 저장 후 보기 · 추가 편집’로 바꾸면 보정본이 먼저 열려요. ‘추가 편집 보기’를 눌러 추천 사진을 옆으로 넘겨 보고, 저장할 사진은 오른쪽 위의 원을 눌러 체크하세요. 크게 보기에서 원본과 비교할 수 있어요. 선택한 사진은 갤러리의 오쭈다포커스 앨범에 저장돼요. 촬영 화면의 최근 사진을 길게 누르면 보관 중인 촬영본을 다시 열거나 삭제할 수 있어요."));
+                "오쭈다 카메라로 찍으면 원본을 보관하고, 촬영이 끝나면 밝기와 색감을 자동으로 맞춰 갤러리에 저장해요. 최근 사진에는 보정한 결과가 먼저 보여요. 구도 점수가 90% 이상이고 초점·밝기·흔들림이 안정되면 첫 장을 바로 찍어요. 이후에는 최소 0.5초 간격으로 찍어요. 셔터 버튼을 누르면 직접 찍을 수 있어요.\n\n왼쪽 위 색감 버튼을 누르면 필터 목록이 열리고, 하나를 고르면 다시 접혀요.\n\n오른쪽 아래 줌 버튼을 누르면 막대가 위로 열려요. 배수를 누르거나 막대를 위아래로 밀어 조절하세요. 자동 줌을 누르면 카메라가 다시 배율을 정해요. 셔터 옆 ‘동영상’을 누르고 빨간 버튼을 누르면 녹화해요. 자동 색보정을 지원하는 카메라에서는 조명이 바뀔 때 밝기와 색감이 서서히 조절돼요. 사진 셔터를 길게 누르면 바로 동영상 녹화를 시작해요. 손을 떼도 계속 녹화되고, 빨간 정지 버튼을 누르면 저장돼요.\n\n여러 사람 중 주인공을 고르려면 미리보기의 얼굴이나 상반신을 터치하세요. 설정의 ‘촬영·저장’에서 사진 저장 방식을 ‘보정본 저장 후 보기 · 추가 편집’로 바꾸면 보정본이 먼저 열려요. ‘추가 편집 보기’를 눌러 추천 사진을 옆으로 넘겨 보고, 저장할 사진은 오른쪽 위의 원을 눌러 체크하세요. 크게 보기에서 원본과 비교할 수 있어요. 선택한 사진은 갤러리의 오쭈다포커스 앨범에 저장돼요. 촬영 화면의 최근 사진을 길게 누르면 보관 중인 촬영본을 다시 열거나 삭제할 수 있어요."));
         link(help,"상황별 촬영 팁",this::openTips);
         link(help,"자동 보정은 어떻게 하나요?",() -> info("자동 보정",
-                "휴대폰에서 장면과 자세를 알아보고 밝기와 색을 측정해요. 자동 색감에서는 풍경·음식·전신 착장·카페 실내·숙소 객실·별장형 외관에 맞는 범위에서 조절하고, 이미 자연스러우면 그대로 둬요. 의류 모델컷과 비슷한 장면에서는 옷 색과 질감을 살린 사진도 추천해요. 서 있는 전신이 잘 보이면 머리와 신발 여백을 함께 맞춰요. 단풍길·트리·착장·2인 사진은 인물 배치와 배경의 명암·색감을 참고 사진과 비교해 추천해요.\n\n배율과 저장할 구도는 포커스가 조절해요. 휴대폰을 움직여야 할 때는 화면에 방향을 알려드려요.",
+                "휴대폰에서 장면과 자세를 알아보고 밝기와 색을 측정해요. 자동 색감에서는 풍경·음식·전신 착장·카페 실내·숙소 객실·별장형 외관에 맞는 범위에서 조절하고, 이미 자연스러우면 그대로 둬요. 의류 모델컷과 비슷한 장면에서는 옷 색과 질감을 살린 사진도 추천해요. 서 있는 전신이 잘 보이면 머리와 신발 여백을 함께 맞춰요. 단풍길·트리·착장·2인 사진은 인물 배치와 배경의 명암·색감을 참고 사진과 비교해 추천해요.\n\n배율과 저장할 구도는 오쭈다 카메라가 조절해요. 휴대폰을 움직여야 할 때는 화면에 방향을 알려드려요.",
                 "참고 작품 보기",this::showStudyCredits));
         link(help,"개인정보 보호",this::privacy);
         link(help,"오쭈다 서비스 이용약관",() -> web("/terms.html"));
         link(help,"문의하기",() -> launch(new Intent(Intent.ACTION_SENDTO,Uri.parse("mailto:mj830417@gmail.com"))));
 
         link(help,"촬영 상태",this::captureStatus);
-        link(help,"포커스 정보",() -> info("포커스 정보",
-                "오쭈다포커스는 휴대폰 안에서 구도와 밝기를 분석해 사진과 동영상 촬영을 돕는 카메라예요.\n\n버전 "+BuildConfig.VERSION_NAME+" · 제작 정민준(오쭈다)"));
+        link(help,"오쭈다 카메라 정보",() -> info("오쭈다 카메라 정보",
+                "오쭈다 카메라는 휴대폰 안에서 구도와 밝기를 분석해 사진과 동영상 촬영을 돕는 카메라예요.\n\n버전 "+BuildConfig.VERSION_NAME+" · 제작 정민준(오쭈다)"));
 
         link(help,"앱 다운로드",this::openDownloads);
 
         section("오쭈다 앱 바로가기");
         LinearLayout apps = card();
-        serviceRow(apps, new String[]{"아지트","공원","파장"},
+        serviceRow(apps, new String[]{"오쭈다 라운지","오쭈다 마음","오쭈다 소개팅"},
                 new String[]{"/world.html?tab=hub","/park/","/pajang/"},
                 new int[]{0xffba1834,0xff22654b,0xff205c91});
-        serviceRow(apps, new String[]{"별보기","수명시계","포커스"},
+        serviceRow(apps, new String[]{"오쭈다 별밤","오쭈다 건강노트","오쭈다 카메라"},
                 new String[]{"/star/","/lifetime/",null},
                 new int[]{0xff414c88,0xff825b09,0xff71459a});
         section("오쭈다 안내");
@@ -260,7 +260,7 @@ public class FocusSettingsActivity extends Activity {
         TextView firstInstall = Skin.text(this,"처음 설치할 때는 등록된 Google 계정으로 먼저 ‘참여’를 눌러 주세요.",13,Skin.SECONDARY,false);
         firstInstall.setPadding(dp(16),dp(14),dp(16),dp(6));
         downloads.addView(firstInstall,-1,-2);
-        downloadRow(downloads,"오쭈다포커스","kr.framenote.camera.studio");
+        downloadRow(downloads,"오쭈다 카메라","kr.framenote.camera.studio");
         showOptions("앱 다운로드",downloads);
     }
 
@@ -506,7 +506,7 @@ public class FocusSettingsActivity extends Activity {
     private void privacy() {
         AlertDialog.Builder b = new FocusMenu(this,"개인정보 보호")
                 .setMessage("카메라 화면과 얼굴·자세 분석은 휴대폰 안에서 처리해요. 촬영한 원본은 갤러리에 먼저 저장하고 자동 보정한 결과를 보여줘요. 추가 편집을 켜면 편집용 촬영본은 앱 안에 보관하고, 고른 편집본을 갤러리에 따로 저장해요. 촬영 목록에서 보관한 촬영본을 삭제할 수 있어요. 동영상은 갤러리에 저장해요. 동영상 소리를 녹음할 때만 마이크를 사용하며, 오쭈다 서버로 자동 전송하지 않아요.\n\n선택한 참고 사진의 축소본과 장면·색감·구도 정보는 휴대폰의 앱 전용 공간에 저장해요. 원본의 위치 정보는 복사하지 않아요. 설정에서 저장한 사진을 삭제하면 축소본과 분석 정보가 함께 지워져요.\n\n‘참고 사진 → 사진 AI 학습’에서 ‘관리자에게 보내기’를 선택하면 새로 등록하는 참고 사진과 수동 보정해 저장한 전후 사진의 축소본을 관리자에게 보내요. 촬영 위치는 지우고 참고 사진의 구도·색감 또는 직접 바꾼 조절값을 함께 보내요. 관리자가 고른 예시만 공동 구도·색감 또는 자동보정 수치에 반영해요. "
-                        + PhotoLearning.RETENTION + " 선택을 바꾸기 전에는 기존에 고른 범위를 그대로 사용해요. ‘내 기기에만 저장’으로 바꾸면 기기에 남은 접수 기록으로 철회를 요청해요. 공동 추천 사용은 ‘구도·색감 자동 적용’에서 바꿀 수 있어요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다포커스의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
+                        + PhotoLearning.RETENTION + " 선택을 바꾸기 전에는 기존에 고른 범위를 그대로 사용해요. ‘내 기기에만 저장’으로 바꾸면 기기에 남은 접수 기록으로 철회를 요청해요. 공동 추천 사용은 ‘구도·색감 자동 적용’에서 바꿀 수 있어요.\n\n보정 전후 비교를 위해 최근 보정 사진의 촬영 원본과 보정값을 앱 전용 캐시에 보관해요. 최대 24장·96MiB까지 보관하며, 저장 공간이 부족하면 더 일찍 정리될 수 있어요. 휴대폰 설정에서 오쭈다 카메라의 저장공간 → 캐시 삭제를 누르면 지울 수 있어요.\n\n최근 사진 정보와 촬영 설정은 앱 안에 저장해요. 사진과 동영상은 갤러리에서 삭제하고, 카메라와 마이크 권한은 휴대폰 설정에서 관리할 수 있어요.\n\n외부 브라우저로 방문한 웹사이트에는 해당 사이트의 개인정보처리방침이 적용돼요.")
                 .setNeutralButton("촬영 권한",(dialog,which) -> launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",getPackageName(),null))))
                 .setNegativeButton("방침 전문",(dialog,which) -> web("/features/focus/privacy.html")).setPositiveButton("닫기",null);
         Skin.bottomDialog(this,b.create());

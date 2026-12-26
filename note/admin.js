@@ -768,9 +768,9 @@
   }
   function restrictUser(user) {
     const restrict = !user.is_restricted;
-    actionScreen(restrict ? '공원 이용 제한' : '공원 이용 제한 해제', `${shortUser(user.user_id)} · 오쭈다 계정과 ZU는 그대로 유지됩니다.`, (form, actions) => {
+    actionScreen(restrict ? '오쭈다 마음 이용 제한' : '오쭈다 마음 이용 제한 해제', `${shortUser(user.user_id)} · 오쭈다 계정과 ZU는 그대로 유지됩니다.`, (form, actions) => {
       form.append(el('p', 'na-id', user.user_id));
-      if (restrict) form.append(el('p', 'na-warning', '공원의 글 작성·수정과 공감·메모함 추가를 제한합니다. 신고와 문의, 본인 글 삭제는 계속 가능합니다. 기존 글의 공개 여부는 카드·답글 메뉴에서 따로 관리하세요.'));
+      if (restrict) form.append(el('p', 'na-warning', '오쭈다 마음의 글 작성·수정과 공감·메모함 추가를 제한합니다. 신고와 문의, 본인 글 삭제는 계속 가능합니다. 기존 글의 공개 여부는 카드·답글 메뉴에서 따로 관리하세요.'));
       else if (user.restriction_reason) form.append(el('p', 'na-warning', `현재 제한 사유: ${user.restriction_reason}`));
       const until = field('제한 종료 시각', 'datetime-local', '', '비워 두면 직접 해제할 때까지 유지됩니다. 현재 기기의 시간 기준입니다.');
       if (restrict) form.append(until.wrap);
@@ -785,7 +785,7 @@
           if (!until.input.reportValidity()) return;
           deadline = date.toISOString();
         }
-        perform('admin_restrict_user', { p_user_id: user.user_id, p_restricted: restrict, p_reason: reason.input.value.trim(), p_until: deadline }, restrict ? '공원 이용 제한을 적용했어요.' : '공원 이용 제한을 해제했어요.', 'users');
+        perform('admin_restrict_user', { p_user_id: user.user_id, p_restricted: restrict, p_reason: reason.input.value.trim(), p_until: deadline }, restrict ? '오쭈다 마음 이용 제한을 적용했어요.' : '오쭈다 마음 이용 제한을 해제했어요.', 'users');
       });
       until.input.addEventListener('input', () => until.input.setCustomValidity(''));
     });
@@ -1125,10 +1125,10 @@
   }
   async function renderUsers(run) {
     const filter = filters.users;
-    main.append(searchForm(filter.query, '이용자 번호 전체 또는 일부', query => { filters.users = { query, offset: 0 }; load('users'); }, null, '공원에 참여한 이용자와 관리자를 찾습니다. 카드의 작성자 관리 버튼으로도 이동할 수 있어요.'));
+    main.append(searchForm(filter.query, '이용자 번호 전체 또는 일부', query => { filters.users = { query, offset: 0 }; load('users'); }, null, '오쭈다 마음에 참여한 이용자와 관리자를 찾습니다. 카드의 작성자 관리 버튼으로도 이동할 수 있어요.'));
     const rows = await rpc('admin_users', { p_query: filter.query, p_limit: PAGE_SIZE, p_offset: filter.offset });
     if (!validRun(run)) return;
-    if (!rows?.length) { empty(main, '조건에 맞는 공원 이용자가 없어요.'); if (filter.offset) main.append(button('첫 페이지로', () => { filters.users.offset = 0; load('users'); })); return; }
+    if (!rows?.length) { empty(main, '조건에 맞는 오쭈다 마음 이용자가 없어요.'); if (filter.offset) main.append(button('첫 페이지로', () => { filters.users.offset = 0; load('users'); })); return; }
     const total = rows[0].total_count; main.append(el('p', 'na-count', `총 ${number(total)}명`)); const list = el('div', 'na-list');
     for (const user of rows) {
       const item = el('article', 'adm-card na-item'); const header = el('div', 'na-item-header'); const meta = el('p', 'na-meta');

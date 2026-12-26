@@ -85,7 +85,7 @@ export function ProfileForm({person,isNew,onSave,busy}:{person:Person|null;isNew
     <ReadStatus read={read}/>
     {choicesReady&&<fieldset className="profile-intent-field" disabled={busy}>
       <legend>원하는 인연</legend>
-      <p className="preference-help">여러 개 골라도 괜찮아요. 선택한 내용은 파장 회원에게 보여요.</p>
+      <p className="preference-help">여러 개 골라도 괜찮아요. 선택한 내용은 오쭈다 소개팅 회원에게 보여요.</p>
       <div className="preference-chips intent-choices">{relationshipIntents.map(intent=><button key={intent.key} type="button"
         aria-label={intent.label} aria-pressed={preferences.relationship_intents.includes(intent.key)} title={intent.description}
         onClick={()=>setPreferences({...preferences,relationship_intents:preferences.relationship_intents.includes(intent.key)?preferences.relationship_intents.filter(key=>key!==intent.key):[...preferences.relationship_intents,intent.key]})}>
@@ -93,7 +93,7 @@ export function ProfileForm({person,isNew,onSave,busy}:{person:Person|null;isNew
     </fieldset>}
     {isNew&&<>
       <a href="/terms.html#adult-year" target="_blank" rel="noopener">만 19세가 되는 해의 1월 1일부터 이용할 수 있어요 (한국 시간)</a>
-      <label className="checkrow"><input type="checkbox" required disabled={busy} checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>파장 이용 연령을 충족하고, 닉네임·가입 성별과 제가 고른 정보를 파장 회원에게 공개하는 데 동의해요.</span></label>
+      <label className="checkrow"><input type="checkbox" required disabled={busy} checked={consent} onChange={event=>setConsent(event.target.checked)}/><span>오쭈다 소개팅 이용 연령을 충족하고, 닉네임·가입 성별과 제가 고른 정보를 오쭈다 소개팅 회원에게 공개하는 데 동의해요.</span></label>
     </>}
     <button className="primary wide" disabled={disabled||(isNew&&!consent)}>{isNew?"회원 채널 시작하기":"프로필 저장"}<I n="arrow" s={16}/></button>
   </form>;

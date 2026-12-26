@@ -100,7 +100,7 @@ test('legacy messages are explicit read-only history and never merge with an app
   assert.deepEqual(f.bodies(),['legacy 안에서 보낸 쪽지']);
   assert.equal(f.doc.querySelector('.fm-form').hidden,true);
   assert.equal(f.input().disabled,true);
-  assert.equal(f.doc.querySelector('.fm-archive').textContent,'공원 쪽지로 돌아가기');
+  assert.equal(f.doc.querySelector('.fm-archive').textContent,'오쭈다 마음 쪽지로 돌아가기');
   assert.match(f.doc.querySelector('.fm-status').textContent,/읽기만/);
   await f.submit('전송되면 안 됨');
   assert.equal(f.calls.filter(call => call.name === 'send_friend_message').length,0);

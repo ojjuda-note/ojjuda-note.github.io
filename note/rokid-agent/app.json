@@ -1,7 +1,7 @@
 {
-  "agentName": "오쭈다 공원",
+  "agentName": "오쭈다 마음",
   "pages": ["pages/park/index"],
   "engine": ">=0.18.0",
   "permissions": ["INTERNET", "GEOLOCATION"],
-  "window": {"navigationBarTitleText": "오쭈다 공원", "navigationStyle": "custom"}
+  "window": {"navigationBarTitleText": "오쭈다 마음", "navigationStyle": "custom"}
 }

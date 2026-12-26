@@ -50,7 +50,7 @@ export function StationNavigation({tab,onGo,pending}:{tab:Tab;onGo:(tab:Tab)=>vo
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();onGo(next);
   }
-  return <nav className="station-nav" aria-label="파장 메뉴">
+  return <nav className="station-nav" aria-label="오쭈다 소개팅 메뉴">
     {destinations.map(item=><a key={item.id} href={routeHref(item.id)} onClick={e=>follow(e,item.id)}
       aria-label={item.label} aria-description={item.id==="inbox"&&pending>0?"받은 신호 "+pending+"개":undefined}
       aria-current={current===item.id?"page":undefined}><span className="station-nav-icon"><I n={item.icon} s={21}/>

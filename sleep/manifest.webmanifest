@@ -1,5 +1,5 @@
 {
-  "id": "/sleep/", "name": "오쭈다 수면제", "short_name": "수면제", "lang": "ko",
+  "id": "/sleep/", "name": "오쭈다 별밤", "short_name": "오쭈다 별밤", "lang": "ko",
   "description": "90분 동안 함께하는 밤의 풍경과 소리",
   "start_url": "/sleep/", "scope": "/sleep/", "display": "standalone", "orientation": "any",
   "background_color": "#000000", "theme_color": "#000000",

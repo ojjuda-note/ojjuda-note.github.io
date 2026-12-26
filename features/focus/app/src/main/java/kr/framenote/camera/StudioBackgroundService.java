@@ -37,8 +37,8 @@ public final class StudioBackgroundService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager manager = getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "포커스 편집", NotificationManager.IMPORTANCE_LOW));
-        Notification progress = notification("포커스 편집 중", "완료하면 알려드려요").setOngoing(true).build();
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "오쭈다 카메라 편집", NotificationManager.IMPORTANCE_LOW));
+        Notification progress = notification("오쭈다 카메라 편집 중", "완료하면 알려드려요").setOngoing(true).build();
         int type = Build.VERSION.SDK_INT >= 35 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
                 : ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
         startForeground(PROGRESS, progress, type);
@@ -53,7 +53,7 @@ public final class StudioBackgroundService extends Service {
             try {
                 String result = edit.run(getApplicationContext());
                 if (!Thread.currentThread().isInterrupted()) {
-                    manager.notify(id, 4201, notification("포커스 편집 결과", result).setAutoCancel(true).build());
+                    manager.notify(id, 4201, notification("오쭈다 카메라 편집 결과", result).setAutoCancel(true).build());
                 }
             } finally {
                 stopSelf(startId);

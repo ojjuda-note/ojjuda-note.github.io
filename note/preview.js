@@ -58,7 +58,7 @@ function watchLocationPreference(userId) {
       cancelWritingLocation();
       nearbyPosition = null; writingPosition = null;
       clearCardDistances(); updateParkDistanceStatus();
-      setCardLocationSwitch(false, '공원 위치를 껐어요.');
+      setCardLocationSwitch(false, '오쭈다 마음 위치를 껐어요.');
       updateComposer();
       if (ready) { if(!detail.hidden)void renderDetail();else void loadFeed(false,true); }
     } else if (wasEnabled === false) {
@@ -138,7 +138,7 @@ function parkToolAsset(url, styleSlot = null) {
     element.onerror = () => {
       parkToolAssets.delete(url);
       element.remove();
-      reject(new Error('공원 도구를 불러오지 못했어요.'));
+      reject(new Error('오쭈다 마음 도구를 불러오지 못했어요.'));
     };
   });
   parkToolAssets.set(url, ready);
@@ -1693,7 +1693,7 @@ async function loadFeed(more = false, quiet = false) {
     console.warn('Note feed:', error);
     if (!more) state(list, feedSort === 'nearby' && error?.name === 'GeolocationPositionError'
       ? '근처 카드를 보려면 위치 사용을 허용해 주세요.' : '카드를 불러오지 못했어요.');
-    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '공원 연결을 확인해 주세요');
+    banner(feedSort === 'nearby' && error?.name === 'GeolocationPositionError' ? '위치 권한을 확인해 주세요' : '오쭈다 마음 연결을 확인해 주세요');
     const retry = node('button', 'button', '다시 시도');
     retry.type = 'button'; retry.dataset.retryFeed = more ? 'more' : 'first'; list.append(retry);
     // Retry one transient failure in place; never loop, overlap a newer load, or retry hidden screens.
@@ -1907,7 +1907,7 @@ function updateParkDistanceStatus() {
   const busy = Boolean(distanceRefreshController);
   status.firstElementChild.textContent = busy ? '현재 위치 확인 중…' : distanceStatusError
     || (position ? `${positionIsFresh(position) ? '현재' : '최근'} 위치 기준`
-      : locationIsEnabled() ? '위치 확인이 필요해요.' : '공원 위치가 꺼져 있어요.');
+      : locationIsEnabled() ? '위치 확인이 필요해요.' : '오쭈다 마음 위치가 꺼져 있어요.');
   const refresh = $('#park-distance-refresh');
   refresh.disabled = busy;
   refresh.textContent = busy ? '확인 중…' : position ? '내 위치 새로고침'
@@ -2407,8 +2407,8 @@ function canReact(alreadySelected = false) {
   return !parkMember() ? authKnown : alreadySelected || (!!noteState && !noteState.is_restricted);
 }
 function writingMessage() {
-  if (!noteState) return '공원 운영 상태를 확인하는 중이에요';
-  if (noteState.is_restricted) return `공원 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
+  if (!noteState) return '오쭈다 마음 운영 상태를 확인하는 중이에요';
+  if (noteState.is_restricted) return `오쭈다 마음 이용이 제한되어 있어요${noteState.restriction_reason ? `: ${noteState.restriction_reason}` : ''}`;
   return '';
 }
 async function loadNoteState() {
@@ -2565,7 +2565,7 @@ function shareCard(cardId) {
       const share = managementButton('다른 앱으로 공유', async () => {
         if (!current() || sharing) return;
         sharing = true; share.disabled = true; ++feedbackRun;
-        try { await navigator.share({ title: '오쭈다 공원', text: shareText, url: url.href }); }
+        try { await navigator.share({ title: '오쭈다 마음', text: shareText, url: url.href }); }
         catch (error) { if (current() && error.name !== 'AbortError') managementMessage.textContent = '링크 복사를 이용해 주세요.'; }
         finally { if (current()) { sharing = false; share.disabled = false; } }
       }, true);
@@ -2603,7 +2603,7 @@ function shareCard(cardId) {
       const active = () => current() && preparing === kakaoRun;
       sharing = true; kakao.disabled = true; kakao.textContent = '카카오톡 준비 중…';
       managementMessage.textContent = '보낼 카드를 준비하고 있어요.';
-      const title = Array.from(String(cache.get(cardId)?.body || '').replace(/\s+/g, ' ').trim()).slice(0, 80).join('') || '공원 카드';
+      const title = Array.from(String(cache.get(cardId)?.body || '').replace(/\s+/g, ' ').trim()).slice(0, 80).join('') || '오쭈다 마음 카드';
       window.OjjudaKakaoShare.prepare(file, { cardUrl: url.href, title, isCurrent: active }).then(prepared => {
         if (!active()) { prepared.dispose(); return; }
         preparedKakao = prepared; kakao.textContent = '카카오톡으로 보내기';
@@ -2623,7 +2623,7 @@ function shareCard(cardId) {
     const link = managementButton('링크만 공유', async () => {
       if (!current() || sharing) return;
       sharing = true; link.disabled = true; ++feedbackRun; managementMessage.textContent = '';
-      try { await navigator.share({ title: '오쭈다 공원', text: shareText, url: url.href }); }
+      try { await navigator.share({ title: '오쭈다 마음', text: shareText, url: url.href }); }
       catch (error) { if (current() && error.name !== 'AbortError') managementMessage.textContent = '링크 복사를 이용해 주세요.'; }
       finally { if (current()) { sharing = false; link.disabled = false; } }
     });
@@ -2631,7 +2631,7 @@ function shareCard(cardId) {
   }
   const fileShareData = value => {
     if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;
-    const title = Array.from(String(cache.get(cardId)?.body || '').replace(/\s+/g, ' ').trim()).slice(0, 80).join('') || '공원 카드';
+    const title = Array.from(String(cache.get(cardId)?.body || '').replace(/\s+/g, ' ').trim()).slice(0, 80).join('') || '오쭈다 마음 카드';
     // Put the card link in the caption itself: some file-sharing apps drop the
     // separate URL field. Do not send it twice in both text and url.
     const combined = { files: [value], title, text: `${url.href}\n${shareText}` };
@@ -2724,7 +2724,7 @@ function selectCollection(mode, preserveMessage = false) {
     tagTabReset?.();
   }
   feedMode = mode; if (!preserveMessage) message(''); showFeed();
-  $('#feed-title').textContent = mode === 'all' ? '공원 카드' : mode === 'events' ? '내 이벤트' : mode === 'mine' ? '내 카드' : '보관함';
+  $('#feed-title').textContent = mode === 'all' ? '오쭈다 마음 카드' : mode === 'events' ? '내 이벤트' : mode === 'mine' ? '내 카드' : '보관함';
   $('#note-collection-tabs').hidden = mode === 'all' || mode === 'events';
   $('.feed-sort-tabs').hidden = mode !== 'all';
   document.querySelectorAll('[data-collection]').forEach(button => {
@@ -2762,7 +2762,7 @@ function installFeatures() {
   featureMessage = node('p', 'note-feature-message'); featureMessage.hidden = true;
   featureMessage.setAttribute('role', 'status'); featureMessage.setAttribute('aria-live', 'polite');
   noticeElement = node('aside', 'note-notice'); noticeElement.hidden = true;
-  noticeElement.setAttribute('aria-label', '공원 운영 안내');
+  noticeElement.setAttribute('aria-label', '오쭈다 마음 운영 안내');
   $('#connection-status').after(noticeElement, featureMessage);
   for (const nav of document.querySelectorAll('.side-nav, .bottomnav')) {
     const saved = nav.querySelector('button:nth-child(2)');
@@ -2962,7 +2962,7 @@ function installFeatures() {
     const userId=session.user.id, service=window.OjjudaLocation;
     if(writingLocationController&&!locationIsEnabled()){
       locationRun++;writingLocationController.abort();writingLocationController=null;writingPosition=null;
-      setCardLocationSwitch(false,'위치 확인을 취소했어요. 공원 위치는 꺼진 상태예요.');updateComposer();return;
+      setCardLocationSwitch(false,'위치 확인을 취소했어요. 오쭈다 마음 위치는 꺼진 상태예요.');updateComposer();return;
     }
     if (!service?.parkChoice) { setCardLocationSwitch(false,'위치 기능을 불러오지 못했어요. 새로고침해 주세요.',false,true); return; }
     try {
@@ -2975,7 +2975,7 @@ function installFeatures() {
         rememberComposerSetting('locationEnabled',false);
         cancelWritingLocation();writingPosition=null;nearbyPosition=null;
         cardLocationNeedsTap=false;
-        setCardLocationSwitch(false,'공원 위치를 껐어요.');updateComposer();
+        setCardLocationSwitch(false,'오쭈다 마음 위치를 껐어요.');updateComposer();
       } else await loadWritingLocation(composerRun,true);
     } catch(error) {
       if(session?.user?.id===userId&&!backdrop.hidden)setCardLocationSwitch(locationIsEnabled(),locationErrorText(error),false,true);
@@ -3553,12 +3553,12 @@ function updateComposer() {
   warning.hidden = !overflows;
   if (isGuestComposer()) {
     submit.disabled = busy || !client || !ready || replyDueChecking || !validEventBody(text.value);
-    composeMessage.textContent = busy ? '등록 중' : !client || !ready ? '공원 연결 확인 중'
+    composeMessage.textContent = busy ? '등록 중' : !client || !ready ? '오쭈다 마음 연결 확인 중'
       : hasParkMemberHashtag(text.value) ? '성인 태그를 사용하려면 로그인해 주세요.'
         : backgroundKey === null ? '배경은 등록할 때 자동으로 정해져요.' : '기본 글꼴로 익명 등록돼요.';
     return;
   }
-  if (!client || !ready) composeMessage.textContent = '공원 연결 확인 후 등록 가능';
+  if (!client || !ready) composeMessage.textContent = '오쭈다 마음 연결 확인 후 등록 가능';
   else if (!authKnown) composeMessage.textContent = '로그인 확인 중';
   else if (!session?.user) {
     const link = node(localStage ? 'button' : 'a', '', localStage ? '테스트 로그인' : '대문에서 로그인');
@@ -3623,7 +3623,7 @@ async function openComposer(mode, card = null, replyTo = null, pending = null) {
   composeInkComposing = false;
   if (!authKnown && client) { message('계정을 확인하고 있어요. 잠시 후 다시 눌러 주세요.'); return; }
   if (parkJunior() && (mode === 'event' || card?.kind === 'event')) {
-    message('공원 청소년 계정은 일반 카드와 답글을 쓸 수 있어요.');
+    message('오쭈다 마음 청소년 계정은 일반 카드와 답글을 쓸 수 있어요.');
     return;
   }
   fontBeforeConversion = 'default';
@@ -3829,7 +3829,7 @@ async function autoWritingLocation(run) {
     $('#card-location-button').disabled=true;
     const choice=window.OjjudaLocation.parkChoice(userId);
     if(run!==composerRun||backdrop.hidden||userId!==session?.user?.id)return;
-    if(!choice.enabled){cardLocationNeedsTap=false;setCardLocationSwitch(false,'공원 위치가 꺼져 있어요.');return;}
+    if(!choice.enabled){cardLocationNeedsTap=false;setCardLocationSwitch(false,'오쭈다 마음 위치가 꺼져 있어요.');return;}
     if(writingPosition)return;
     $('#card-location-button').disabled=busy||draftLoading;
     await loadWritingLocation(run);
@@ -3920,7 +3920,7 @@ async function showPublishedFeed(publishKind, values, cardPhotoFailed = false, l
     if (warnings.length) message([success, ...warnings].join(' '));
     else flashMessage(success, 3500);
     if(session?.user?.id && featureMessage){
-      const link=node('a','note-mission-return','아지트 미션·도장 확인');
+      const link=node('a','note-mission-return','오쭈다 라운지 미션·도장 확인');
       link.href='/world.html?tab=hub';link.target='_top';
       featureMessage.append(document.createTextNode(' '),link);featureMessage.hidden=false;
     }
@@ -4482,7 +4482,7 @@ async function showAccountDeletion() {
     if (run !== managementRun || session?.user?.id !== userId) return;
     const form = node('form', 'note-account-form'); form.noValidate = true;
     managementBody.replaceChildren(
-      node('p', 'management-help note-account-warning', '탈퇴하면 오쭈다 계정이 삭제돼요. 방·다이어리·사진·영상·친구·ZU와 공원의 카드·답글·이벤트가 삭제되며 되돌릴 수 없어요.'),
+      node('p', 'management-help note-account-warning', '탈퇴하면 오쭈다 계정이 삭제돼요. 방·다이어리·사진·영상·친구·ZU와 오쭈다 마음의 카드·답글·이벤트가 삭제되며 되돌릴 수 없어요.'),
       node('p', 'management-help', '계정정보는 1개월간 비공개 보관 후 삭제해요. 같은 이메일이나 전화번호로 3일(72시간) 동안 재가입할 수 없어요. 다른 사람의 방명록·댓글은 ‘탈퇴한 사용자’로 남아요.'), form);
     const input = accountField(form, 'note-delete-nickname', `확인을 위해 닉네임 ‘${nickname}’을 입력해 주세요`);
     const consentLabel = node('label', 'note-account-consent'), consent = node('input'); consent.type = 'checkbox';
@@ -4629,7 +4629,7 @@ async function managementAction(action, after) {
     const reason = error?.message || '';
     managementMessage.textContent = /parent_not_permanent/i.test(reason)
       ? '상위 카드가 모두 영구보관된 후에 답글을 영구보관할 수 있어요.'
-      : reason === 'coins' ? 'ZU 잔액이 부족해요. 공원 상단에서 잔액을 확인해 주세요.'
+      : reason === 'coins' ? 'ZU 잔액이 부족해요. 오쭈다 마음 상단에서 잔액을 확인해 주세요.'
         : reason === 'card_unavailable' ? '이 카드는 삭제되었거나 현재 영구보관할 수 없어요.'
           : '처리하지 못했어요. 로그인과 권한을 확인한 뒤 다시 시도해 주세요.';
   } finally {
@@ -4685,7 +4685,7 @@ function manageCard(id) {
   const card = cache.get(id);
   if (!card || !session?.user) return;
   showManagement(card.is_mine ? '내 카드 관리' : '카드 관리');
-  managementBody.append(node('p', 'management-help', '공원의 글과 차단 설정을 관리합니다.'));
+  managementBody.append(node('p', 'management-help', '오쭈다 마음의 글과 차단 설정을 관리합니다.'));
   if (card.is_mine) {
     const eventEnded = card.kind === 'event' && Date.parse(card.event_ends_at) <= Date.now();
     if (eventEnded) managementBody.append(node('p', 'management-help', '종료된 이벤트는 수정할 수 없지만 삭제할 수 있어요.'));
@@ -4797,16 +4797,16 @@ function reportEvent(card) {
 }
 function confirmBlock(card) {
   showManagement('작성자를 차단할까요?');
-  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 공원 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 아지트의 차단 설정에는 적용되지 않습니다.'));
+  managementBody.append(node('p', 'management-help', '이 작성자의 카드와 이어진 답글이 내 오쭈다 마음 화면에서 숨겨집니다. 차단 목록에서 해제할 수 있어요. 오쭈다 라운지의 차단 설정에는 적용되지 않습니다.'));
   cancelManagement();
-  managementFooter.append(managementButton('공원에서 차단', () => managementAction(
+  managementFooter.append(managementButton('오쭈다 마음에서 차단', () => managementAction(
     () => noteRpc('block_card_author', { p_card_id: card.id }),
     async () => { closeManagement(); await refreshCards(false); }
   ), true));
 }
 async function showBlocks() {
   if (!session?.user) return;
-  const run = showManagement('공원 차단 목록');
+  const run = showManagement('오쭈다 마음 차단 목록');
   state(managementBody, '차단 목록을 불러오는 중이에요.');
   try {
     const data = await noteRpc('list_blocks');
@@ -5182,7 +5182,7 @@ if (client) {
   const reconnect = node('button', 'button', '다시 시도');
   reconnect.type = 'button';
   reconnect.onclick = () => location.reload();
-  noticeElement.replaceChildren(node('p', '', '공원을 열지 못했어요. 인터넷 연결을 확인해 주세요.'), reconnect);
+  noticeElement.replaceChildren(node('p', '', '오쭈다 마음을 열지 못했어요. 인터넷 연결을 확인해 주세요.'), reconnect);
   noticeElement.hidden = false;
   updateAuth();
 }

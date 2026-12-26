@@ -37,7 +37,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   };
   assert.equal(active(),'hub','the initial page opens Hub');
   for(const selector of ['.bottomnav','.sidenav']){
-   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['아지트','그룹','오락실','나들이','설정']);
+   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['오쭈다 라운지','그룹','오락실','나들이','설정']);
    assert.equal(w.document.querySelector(selector+' [aria-current=page]').dataset.tab,'hub');
    for(const button of w.document.querySelectorAll(selector+' [data-tab]')){
     if(button.dataset.tab==='together'){assert.ok(button.querySelector('svg path'));continue;}
@@ -154,16 +154,16 @@ function fixture(url='https://ojjuda.kr/world.html'){
   t.actions.tab({tab:'park'});assert.equal(active(),'park');assert.ok(w.document.querySelector('[data-park-app]'));
   for(const selector of ['.bottomnav','.sidenav']){
    const menu=w.document.querySelector(selector);
-   assert.equal(menu.getAttribute('aria-label'),'공원 메뉴');
+   assert.equal(menu.getAttribute('aria-label'),'오쭈다 마음 메뉴');
    assert.deepEqual([...menu.querySelectorAll('[data-park-action]')].map(b=>[b.dataset.parkAction,b.textContent.trim()]),
-    [['feed','공원'],['mine','내 카드'],['saved','보관함'],['settings','설정']]);
+    [['feed','오쭈다 마음'],['mine','내 카드'],['saved','보관함'],['settings','설정']]);
    assert.equal(menu.querySelector('[data-tab]'),null,'Park does not display global navigation');
    assert.equal(menu.querySelector('[aria-current=page]').dataset.parkAction,'feed');
   }
-  t.actions.tab({tab:'my'});assert.equal(active(),'my');assert.equal(w.document.querySelector('.world-settings-header h2').textContent,'아지트 설정');
+  t.actions.tab({tab:'my'});assert.equal(active(),'my');assert.equal(w.document.querySelector('.world-settings-header h2').textContent,'오쭈다 라운지 설정');
   assert.equal(w.document.querySelector('.bottomnav [data-park-action]'),null,'leaving Park restores the main menu');
   assert.deepEqual([...w.document.querySelectorAll('[data-my-group="help"] [data-section-versions] .line-row')].map(row=>[...row.children].map(el=>el.textContent)),
-   [['아지트','version.json'],['오락실','features/arcade/version.json'],['공원','park/version.json']].map(([label,file])=>[label,JSON.parse(fs.readFileSync(path.join(root,file),'utf8')).version]));
+   [['오쭈다 라운지','version.json'],['오락실','features/arcade/version.json'],['오쭈다 마음','park/version.json']].map(([label,file])=>[label,JSON.parse(fs.readFileSync(path.join(root,file),'utf8')).version]));
 
   assert.equal(w.document.querySelector('[data-act="door-toggle"]'),null);
   for(const tab of ['friends','board','home','deco','life','shop']){

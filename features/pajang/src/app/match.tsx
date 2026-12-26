@@ -41,7 +41,7 @@ export function MatchSummary({value,detailed=false}:{value:MatchScore;detailed?:
       :<div className="match-score-unknown"><I n="wave" s={24}/><span>알아가는 중</span></div>}
   </div>{hasDirections&&<div className="assessment-peer-comparison" aria-label="양쪽 입장의 궁합">
     <div><p><strong>내 입장</strong> {Math.round(direction.mine!)}점 · <strong>상대 입장</strong> {Math.round(direction.peer!)}점</p>
-    <small>파장의 계산 기준으로 살펴본 참고 점수예요. 실제 감정이나 관계의 성공 확률을 뜻하지 않아요.</small></div>
+    <small>오쭈다 소개팅의 계산 기준으로 살펴본 참고 점수예요. 실제 감정이나 관계의 성공 확률을 뜻하지 않아요.</small></div>
   </div>}</>;
 }
 

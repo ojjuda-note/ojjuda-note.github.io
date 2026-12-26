@@ -1,4 +1,4 @@
-const ageNotice='한국 시간 기준으로 만 19세가 되는 해의 1월 1일부터 파장을 이용할 수 있어요.';
+const ageNotice='한국 시간 기준으로 만 19세가 되는 해의 1월 1일부터 오쭈다 소개팅을 이용할 수 있어요.';
 let verifiedUser;
 export async function sameMember(db) {
   const expected=verifiedUser;
@@ -44,7 +44,7 @@ export function showGate(message,login = false,{retry=false} = {}) {
   for(const id of ['welcome','station']){const area=document.getElementById(id);if(area)area.hidden=true;}
   gate.hidden=false;
   const title=document.createElement('strong'),line=document.createElement('p');
-  title.textContent='파장 · 회원 전용 소개팅';
+  title.textContent='오쭈다 소개팅 · 회원 전용 소개팅';
   line.textContent=message;
   gate.replaceChildren(title,line);
   if(login){
@@ -67,7 +67,7 @@ export function showGate(message,login = false,{retry=false} = {}) {
     gate.append(button);
   }else{
     const link=document.createElement('a');
-    link.href='/features/pajang/';link.target='_top';link.textContent='파장 처음으로';
+    link.href='/features/pajang/';link.target='_top';link.textContent='오쭈다 소개팅 처음으로';
     gate.append(link);
   }
 }
@@ -132,7 +132,7 @@ function correctMissingNickname(candidate,error,save,signal) {
 // Only an account with missing private registration fields gets this form.
 // No program is warmed before a fresh server authorization after the save.
 function showIdentityCompletion(db, expected, identity, signal) {
-  showGate('파장 이용에 필요한 생년월일과 성별을 확인해 주세요.');
+  showGate('오쭈다 소개팅 이용에 필요한 생년월일과 성별을 확인해 주세요.');
   const gate=document.getElementById('gate'), form=document.createElement('form');
   form.className='pajang-nickname-recovery'; form.dataset.pajangIdentityCompletion='';
   const addField=(labelText,control)=>{const label=document.createElement('label');label.textContent=labelText;label.append(control);form.append(label);return control;};

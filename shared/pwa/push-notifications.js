@@ -20,11 +20,11 @@
   const SUB_APP_KEY = 'ojjuda_push_enabled_v2:' + APP;
   const HAS_INAPP_INBOX = APP === 'agit' || APP === 'park' || APP === 'pajang';
   const APP_LABELS = {
-    agit: '오쭈다 아지트',
-    park: '오쭈다 공원',
-    pajang: '오쭈다 파장',
-    lifetime: '오쭈다 수명시계',
-    star: '오쭈다 별보기',
+    agit: '오쭈다 라운지',
+    park: '오쭈다 마음',
+    pajang: '오쭈다 소개팅',
+    lifetime: '오쭈다 건강노트',
+    star: '오쭈다 별밤',
   };
 
   function getDeviceToken(forRemoval = false) {

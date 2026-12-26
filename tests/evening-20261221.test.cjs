@@ -12,7 +12,7 @@ test('Agit modal is opaque and focus is a distinct Korean Play link, not a chang
   const css=read('features/home/party-home.css'),home=read('features/home/party-home.js');
   assert.match(css,/dialog\.party-sheet\[open\][\s\S]*?background: #fffaf2; color: #352a22; opacity: 1/);
   assert.match(home,/play\.google\.com\/store\/apps\/details\?id=kr\.framenote\.camera\.studio&amp;hl=ko/);
-  assert.match(home,/<ojjuda-directory current="agit"/);assert.doesNotMatch(home,/포커스 테스터 신청/);
+  assert.match(home,/<ojjuda-directory current="agit"/);assert.doesNotMatch(home,/오쭈다 카메라 테스터 신청/);
 });
 test('Sleep prioritizes verified media and never displays a planned sound duration for pending items',()=>{
   const sleep=read('sleep/app.mjs');

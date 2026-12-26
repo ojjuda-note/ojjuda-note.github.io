@@ -201,7 +201,7 @@ function createCoordinator(surface){
     const reason=busy?'날씨 확인 중…':
       !knownAuth?'날씨 연결을 확인해 주세요.':
       !account?'로그인 후 날씨를 확인할 수 있어요.':
-      block==='disabled'?'아지트 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.':
+      block==='disabled'?'오쭈다 라운지 위치 사용이 꺼져 있어요. 위치 설정에서 켜 주세요.':
       block==='denied'?'기기·브라우저 위치 권한이 차단돼 있어요. 휴대폰 설정에서 오쭈다 위치 권한을 허용해 주세요.':
       failure==='unsupported'?'이 기기·브라우저에서는 위치를 사용할 수 없어요.':
       block==='prompt'?'날씨를 보려면 기기 위치 권한을 허용해 주세요.':

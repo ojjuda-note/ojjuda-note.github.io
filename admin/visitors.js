@@ -24,7 +24,7 @@
   const sourceLabels = Object.freeze({ direct:'직접 방문',naver:'네이버 검색',google:'구글 검색',
     search:'기타 검색',social:'SNS·메신저',external:'외부 사이트',internal:'사이트 내부',campaign:'캠페인' });
   const featureLabels = Object.freeze({
-    agit:'아지트',arcade:'오락실',park:'공원',pajang:'파장',settings:'설정',portal:'첫 화면',
+    agit:'오쭈다 라운지',arcade:'오락실',park:'오쭈다 마음',pajang:'오쭈다 소개팅',settings:'설정',portal:'첫 화면',
     group:'그룹',restaurants:'인증맛집',festival:'축제일정',biorhythm:'바이오리듬',fortune:'오늘의 운세',
     fanpages:'팬페이지 · 이전 서비스',tarot:'타로 · 이전 서비스',saju:'사주 · 이전 서비스',game_ant:'개미 게임',
     game_chacha_rush:'차차 러시',game_solitaire:'솔리테어',game_archery:'바람의 궁수',
@@ -36,7 +36,7 @@
     game_billiards:'당구',game_matgo:'막고',game_poker:'포커',
     game_roulette:'룰렛',game_photo_ttang:'포토땅따먹기',game_other:'기타 게임'
   });
-  const guestBoardLabels = Object.freeze({park:'공원 카드',group:'그룹',restaurants:'인증맛집',fanpages:'팬페이지 · 이전 서비스'});
+  const guestBoardLabels = Object.freeze({park:'오쭈다 마음 카드',group:'그룹',restaurants:'인증맛집',fanpages:'팬페이지 · 이전 서비스'});
   const agitDetailLabels = Object.freeze({
     agit_stamp:'방문 도장',agit_mission:'오늘의 미션',agit_recommended_game:'오늘의 추천게임',
     agit_group:'그룹',agit_festival:'축제 일정',agit_restaurants:'인증맛집',agit_fanpages:'팬페이지 · 이전 서비스'
@@ -198,7 +198,7 @@
     add('유입 경로','sources',() => {assertValid(validRows(data.sources,'source','visits'));return horizontalChart('유입 경로','최근 30일 · 방문 시 분류된 경로',data.sources,'visits',sourceLabels);});
     add('비회원 인기 게임','guest-games',() => {assertValid(validRows(data.guest_games,'feature','uses',/^game_[a-z0-9_]{1,58}$/));return horizontalChart('비회원 인기 게임','최근 30일 · 로그인하지 않은 브라우저당 하루 1회',data.guest_games,'uses',featureLabels);});
     add('비회원 인기 게시판','guest-boards',() => {assertValid(validRows(data.guest_boards,'feature','uses'));return horizontalChart('비회원 인기 게시판','최근 30일 · 게시판 진입 선택 기준',data.guest_boards,'uses',guestBoardLabels);});
-    add('아지트 · 세부 항목','agit-details',() => {assertValid(validRows(data.agit_details,'detail','uses',/^agit_[a-z0-9_]{1,58}$/));return horizontalChart('아지트 · 세부 항목','방문 도장, 미션, 추천게임, 생활 메뉴 · 최근 30일',data.agit_details,'uses',agitDetailLabels);});
+    add('오쭈다 라운지 · 세부 항목','agit-details',() => {assertValid(validRows(data.agit_details,'detail','uses',/^agit_[a-z0-9_]{1,58}$/));return horizontalChart('오쭈다 라운지 · 세부 항목','방문 도장, 미션, 추천게임, 생활 메뉴 · 최근 30일',data.agit_details,'uses',agitDetailLabels);});
     add('오락실 · 게임별','arcade-details',() => {assertValid(validRows(data.arcade_details,'detail','uses',/^arcade_game_[a-z0-9_]{1,51}$/));return horizontalChart('오락실 · 게임별','각 게임 선택 횟수 · 최근 30일 · 브라우저당 하루 1회',data.arcade_details,'uses',arcadeDetailLabels);});
     host.append(grid);
   }

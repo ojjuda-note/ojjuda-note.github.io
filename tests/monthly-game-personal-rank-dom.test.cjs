@@ -799,7 +799,7 @@ test('explicit membership and adult access refusals retain their account guidanc
  const overview=await rankingFailureFixture(t,{game:'photo_ttang',error,batch:false});
  assert.equal(overview.querySelector('[data-game="photo_ttang"] .first-name').textContent,'성인 인증 후 확인');
  const detail=await rankingFailureFixture(t,{game:'photo_ttang',query:'?game=photo_ttang',error});
- assert.equal(detail.querySelector('#ranking-status').textContent,'회원 로그인 또는 성인 인증이 필요한 게임이에요. 아지트에서 확인해 주세요.');
+ assert.equal(detail.querySelector('#ranking-status').textContent,'회원 로그인 또는 성인 인증이 필요한 게임이에요. 오쭈다 라운지에서 확인해 주세요.');
 });
 
 test('a failed ranking read replaces the loading period and can be retried', async t => {

@@ -99,7 +99,7 @@ public final class CalendarActivity extends Activity {
         detail = label(dark, "", 13, 0xffe1e6f5, false, 4);
         LinearLayout body = card(WHITE);
         label(body, "무엇을 읽나요", 17, INK, true, 0);
-        label(body, "휴대폰에 동기화된 삼성 캘린더·구글 캘린더·기기 달력의 일정 제목과 날짜·시간만 읽어 수명시계 달력에 함께 표시해요.", 14, MUTED, false, 5);
+        label(body, "휴대폰에 동기화된 삼성 캘린더·구글 캘린더·기기 달력의 일정 제목과 날짜·시간만 읽어 오쭈다 건강노트 달력에 함께 표시해요.", 14, MUTED, false, 5);
         label(body, "읽은 일정은 앱에 저장하지 않아요. 설명·장소·참석자는 읽지 않고, 일정을 만들거나 바꾸지 않아요. 권한을 거부해도 걸음·경로·건강 기록 기능은 그대로 쓸 수 있어요.", 14, MUTED, false, 7);
         list = label(body, "", 14, INK, false, 10);
         LinearLayout actions = card(WHITE);
@@ -128,7 +128,7 @@ public final class CalendarActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, result);
         if (!granted()) {
             new android.app.AlertDialog.Builder(this).setTitle("권한을 확인해 주세요")
-                    .setMessage("휴대폰 달력을 함께 보려면 ‘일정 및 알림’ 접근을 허용해 주세요. 허용하지 않아도 수명시계의 다른 기능은 그대로 쓸 수 있어요.")
+                    .setMessage("휴대폰 달력을 함께 보려면 ‘일정 및 알림’ 접근을 허용해 주세요. 허용하지 않아도 오쭈다 건강노트의 다른 기능은 그대로 쓸 수 있어요.")
                     .setNegativeButton("나중에", null)
                     .setPositiveButton("설정 열기", (d, i) -> settings()).show();
             update();
@@ -146,7 +146,7 @@ public final class CalendarActivity extends Activity {
         if (status == null) return;
         if (!granted()) {
             status.setText("달력 읽기가 꺼져 있어요");
-            detail.setText("허용하면 휴대폰 달력 일정을 수명시계 달력에 함께 보여 드려요.");
+            detail.setText("허용하면 휴대폰 달력 일정을 오쭈다 건강노트 달력에 함께 보여 드려요.");
             allow.setText("달력 읽기 허용");
             settings.setVisibility(View.GONE);
             list.setText("");
@@ -164,7 +164,7 @@ public final class CalendarActivity extends Activity {
             upcoming = read.optJSONArray("events") == null ? 0 : read.optJSONArray("events").length();
         } catch (Exception ignored) {}
         status.setText("달력 읽기가 켜져 있어요");
-        detail.setText("수명시계 달력에 함께 표시하고 있어요.");
+        detail.setText("오쭈다 건강노트 달력에 함께 표시하고 있어요.");
         allow.setText("다시 확인");
         settings.setVisibility(View.VISIBLE);
         list.setText("휴대폰 달력 " + calendars + "개 · 앞으로 31일 일정 " + upcoming + "개");

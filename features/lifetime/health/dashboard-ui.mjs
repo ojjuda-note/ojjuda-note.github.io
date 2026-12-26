@@ -140,7 +140,7 @@ function top(){
  const theme=dark?'dark':'light';
  if(document.documentElement.dataset.theme!==theme)document.documentElement.dataset.theme=theme;
  const due=items(x,current).some(i=>!i.done.includes(current))||externalAt(current).length>0;
- if(!header.firstElementChild)header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'수명시계'),'brand')}
+ if(!header.firstElementChild)header.innerHTML=`<div class="topwrap">${action('nav0','<img src="/features/lifetime/health/mark.svg" alt="" width="34" height="34">'+(journal?'웹 건강 일지':'오쭈다 건강노트'),'brand')}
  <div class="controls">${ib('coach','smile','건강비서')}${ib('agenda','bell','다가오는 일정',due?'has':'')}${ib('settings','sliders','설정')}</div></div>`;
  else header.querySelector('[data-do="agenda"]')?.classList.toggle('has',due);
  if(nav.children.length===tabs.length){
@@ -513,7 +513,7 @@ function summary(k){
  <div class="bigvalue num">${val(k,p)}</div><div class="goal"><span>목표 ${val(k,goal)}</span><b>${k==='steps'&&p==null&&phone.enabled&&day===current?(phone.unavailable?'연결 지연':'확인 중'):pct+'%'}</b></div><span class="track"><i style="width:${Math.min(100,pct)}%"></i></span>
  ${k==='sleep'?sleepDetail():''}
  ${k==='sleep'?sleepLink():''}
- <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft')+'<a class="soft tiny" href="/world.html?tab=hub" target="_top">아지트 오늘의 미션 보기</a>':''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
+ <div class="inlineActions">${k==='water'?action('water',ic('plus',19)+'200 mL','accent')+(waterUndo?.day===day?action('undoWater','직전 +200 mL 취소','soft')+'<a class="soft tiny" href="/world.html?tab=hub" target="_top">오쭈다 라운지 오늘의 미션 보기</a>':''):''}${k==='steps'&&phone.steps[day]?'<span>자동 기록</span>':action('log:'+k,p==null?'기록하기':'기록 수정',k==='water'?'soft':'accent')}</div></section>`;
 }
 function stepHero(){
  const total=amount(x,'steps',day),steps=Math.max(0,total??0),goal=x.goals.steps;
@@ -626,7 +626,7 @@ function render(){
  main.innerHTML=tools.watch()+(care?'<div id="medNow" role="status">'+care.banner()+'</div>':'')+routeStatus()+(motion.active && !(active===1 && measure==="steps" && day===current)?stepControl():"")+(failed?'<p class="warn">저장 공간이 부족하거나 차단되어 지금 이 탭에서만 기록을 볼 수 있어요.</p>':'')+[home,activity,records,calendar,library,clockPage][active]();
  tools.drawRest();
  updateLifeCard(instrument.card);
- document.title=(active===5?'수명시계':tabs[active][1])+' · 오쭈다 수명시계';
+ document.title=(active===5?'수명시계':tabs[active][1])+' · 오쭈다 건강노트';
 }
 
 function form(type,inner,submit='저장',extra='',attrs=''){
@@ -711,7 +711,7 @@ function settings(){
   opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
   '<ojjuda-directory current="lifetime"></ojjuda-directory><details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
-  [['/world.html?tab=hub','아지트'],['/park/','공원'],['/pajang/','파장'],['/star/','별보기'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','포커스']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>수명시계 · 현재 앱</span></nav></details>'+
+  [['/world.html?tab=hub','오쭈다 라운지'],['/park/','오쭈다 마음'],['/pajang/','오쭈다 소개팅'],['/star/','오쭈다 별밤'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','오쭈다 카메라']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>오쭈다 건강노트 · 현재 앱</span></nav></details>'+
   `<details class="settingsAdvanced"><summary>연동 및 데이터 관리</summary>${phone.enabled?deviceButton(phone.linked?'헬스 커넥트 연동 관리':'헬스 커넥트 연결','soft wide','connect')+deviceButton('휴대폰 활동 기록 삭제','soft wide','clear'):''}
   <p class="note">한국 시간 기준 · 건강 기록은 이 기기에 저장해요. <a href="${journal?'/lifetime-journal/privacy.html':'/lifetime/privacy.html'}">개인정보 안내</a> · <a href="/features/lifetime/health/vendor/NOTICES.txt" target="_blank" rel="noopener">공개 소스</a></p>${action('wipe',example?'예시 기록 초기화':'이 브라우저의 내 기록 삭제','danger wide')}</details>`);
  modal.dataset.liveView='settings';
@@ -744,7 +744,7 @@ function calendarSources(){
  const row=c=>`<div class="calRow"><span><b>${safe(c.name)}</b><small>${c.events.length}개 일정</small></span>${action('calRemove:'+c.id,'지우기','soft tiny')}</div>`;
  const phoneBox=supported
   ? `<p class="note">${granted?'휴대폰에 동기화된 삼성·구글 달력 일정을 이 화면에서 읽어요.':'달력 읽기 권한을 허용하면 휴대폰 달력 일정을 함께 보여 드려요.'}</p>${granted?action('calPhone',phoneCal?'휴대폰 달력 끄기':'휴대폰 달력 켜기',phoneCal?'soft wide':'accent wide'):deviceButton('휴대폰 달력 권한 허용','accent wide')}`
-  : `<p class="note">안드로이드 수명시계 앱에서 휴대폰 달력을 불러올 수 있어요. 웹에서는 아래 파일 가져오기를 이용해 주세요.</p>${deviceButton('휴대폰에서 달력 연결','soft wide')}`;
+  : `<p class="note">안드로이드 오쭈다 건강노트 앱에서 휴대폰 달력을 불러올 수 있어요. 웹에서는 아래 파일 가져오기를 이용해 주세요.</p>${deviceButton('휴대폰에서 달력 연결','soft wide')}`;
  const googleBox=googleReady()
   ? `${googleCals.length?googleCals.map(row).join(''):'<p class="note">연결한 구글 캘린더가 없어요.</p>'}
     <div class="inlineActions">${action('calGoogle',googleCals.length?'다른 구글 계정으로 연결':'구글 캘린더 연결','accent')}${googleCals.length?action('calGoogleSync','새로고침','soft'):''}</div>

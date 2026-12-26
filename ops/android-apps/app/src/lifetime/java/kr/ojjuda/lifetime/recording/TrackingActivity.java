@@ -65,7 +65,7 @@ public final class TrackingActivity extends Activity {
         page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(16),dp(8),dp(16),dp(20));
         scroll.addView(page);
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);page.addView(header,box(0));
-        TextView title=label(header,"수명시계  ·  활동 기록",19,INK,true,0);
+        TextView title=label(header,"오쭈다 건강노트  ·  활동 기록",19,INK,true,0);
         title.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         Button back=button(header,"닫기",WHITE,this::finish);
         back.setLayoutParams(new LinearLayout.LayoutParams(dp(68),dp(46)));
@@ -183,7 +183,7 @@ public final class TrackingActivity extends Activity {
         reason.setText(error);reason.setVisibility(error.isEmpty()?View.GONE:View.VISIBLE);
     }
     void clear(){
-        confirm("활동 기록을 지울까요?","측정을 모두 멈추고 수명시계 앱에서 직접 측정한 걸음과 이동 경로, 자동 수면 기록, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
+        confirm("활동 기록을 지울까요?","측정을 모두 멈추고 오쭈다 건강노트 앱에서 직접 측정한 걸음과 이동 경로, 자동 수면 기록, 불러온 걸음을 삭제해요. 헬스 커넥트 원본과 브라우저의 기록은 남아요.","기록 삭제",()->{
             SleepReceiver.enable(this,false);
             WalkAccess.pause(this);
             Recording.generation++;
@@ -195,7 +195,7 @@ public final class TrackingActivity extends Activity {
     void connect(){
         if(Build.VERSION.SDK_INT<34)return;
         if(Steps.linked(this)&&Steps.permission(this)){Steps.refresh(this);update();return;}
-        confirm("저장된 걸음을 불러올까요?","최근 14일 동안 헬스 커넥트에 저장된 걸음 수만 읽어요. 삼성 헬스에서 공유한 걸음도 포함돼요. 이 휴대폰의 수명시계에만 표시하며, 연결 해제로 불러온 기록을 지울 수 있어요.","걸음 연결",()->prepare(CONNECT));
+        confirm("저장된 걸음을 불러올까요?","최근 14일 동안 헬스 커넥트에 저장된 걸음 수만 읽어요. 삼성 헬스에서 공유한 걸음도 포함돼요. 이 휴대폰의 오쭈다 건강노트에만 표시하며, 연결 해제로 불러온 기록을 지울 수 있어요.","걸음 연결",()->prepare(CONNECT));
     }
     void toggle(int what){
         boolean gps=what==GPS;
@@ -251,7 +251,7 @@ public final class TrackingActivity extends Activity {
             what==CONNECT?Steps.permission(this):what==GPS?has(Manifest.permission.ACCESS_FINE_LOCATION):has(Manifest.permission.ACTIVITY_RECOGNITION);
         if(!ok){confirm("권한을 확인해 주세요",code>=10?"중지 알림을 표시하려면 알림 권한이 필요해요.":
             what==GPS?"지도에는 ‘정확한 위치’가 필요해요. 앱 사용 중에만 허용해 주세요.":
-            what==WALK?"직접 걸음을 세려면 신체 활동 권한이 필요해요.":"헬스 커넥트에서 수명시계에 걸음 읽기를 허용해 주세요.",
+            what==WALK?"직접 걸음을 세려면 신체 활동 권한이 필요해요.":"헬스 커넥트에서 오쭈다 건강노트에 걸음 읽기를 허용해 주세요.",
             "설정 열기",()->{if(what==CONNECT&&code<10) open(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"));else settings();});return;}
         if(resumed)prepare(what);else pending=what;
     }

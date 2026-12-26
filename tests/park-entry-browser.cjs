@@ -54,7 +54,7 @@ if(parent!==window){
           const url=new URL(route.request().url()),file=url.pathname.slice(1);
           if(url.hostname==='cdn.jsdelivr.net'||url.pathname==='/shared/vendor/supabase-js/2.117.2/supabase.js')return route.fulfill({contentType:'text/javascript',body:sdk});
           if(url.origin!==origin)return route.abort();
-          if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script><script>const hostClient=supabase.createClient();window.OjjudaGetClient=async()=>hostClient;</script><button id="open">공원</button><script>document.getElementById('open').onclick=()=>{window.started=performance.now();const frame=document.createElement('iframe');frame.style='width:100%;height:800px;border:0';frame.src='/park/?embedded=1';document.body.append(frame);};</script>`});
+          if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script><script>const hostClient=supabase.createClient();window.OjjudaGetClient=async()=>hostClient;</script><button id="open">오쭈다 마음</button><script>document.getElementById('open').onclick=()=>{window.started=performance.now();const frame=document.createElement('iframe');frame.style='width:100%;height:800px;border:0';frame.src='/park/?embedded=1';document.body.append(frame);};</script>`});
           if(url.pathname==='/config.js')return route.fulfill({contentType:'text/javascript',body:`window.OJJUDA_CONFIG={supabaseUrl:'${origin}',supabaseKey:'fixture'};`});
           const name=url.pathname==='/park/'?'park/index.html':file;
           try{
@@ -121,7 +121,7 @@ if(parent!==window){
         await canonicalSettings.locator('[data-park-settings="'+item+'"]').click();
         await page.locator('#management-backdrop').locator(control).waitFor({state:'visible'});
         assert.equal(new URL(page.url()).pathname,'/park/');
-        await page.getByRole('button',{name:'공원 설정으로 돌아가기'}).click();
+        await page.getByRole('button',{name:'오쭈다 마음 설정으로 돌아가기'}).click();
         await canonicalSettings.waitFor({state:'visible'});
       }
       await page.getByRole('button',{name:'관리창 닫기'}).click();

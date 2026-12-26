@@ -181,7 +181,7 @@ window.childReady=true;
       for(const game of ['festival','restaurants']){
         await page.evaluate(()=>backFixture.actions.tab({tab:'hub'}));
         await page.evaluate(game=>backFixture.open(game),game);
-        await page.getByRole('button',{name:'아지트로 돌아가기',exact:true}).click();
+        await page.getByRole('button',{name:'오쭈다 라운지로 돌아가기',exact:true}).click();
         await main();
         await page.evaluate(game=>backFixture.open(game),game);
         await page.locator('.agit-home-link').click();

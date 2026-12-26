@@ -108,7 +108,7 @@ async function run(){
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(address);
     const hero=page.locator('.balance-hero');
-    const menu=page.getByRole('navigation',{name:'파장 메뉴'});
+    const menu=page.getByRole('navigation',{name:'오쭈다 소개팅 메뉴'});
     const showToday=async()=>{
       await menu.getByRole('link',{name:'오늘',exact:true}).click();
       await hero.waitFor({state:'visible'});

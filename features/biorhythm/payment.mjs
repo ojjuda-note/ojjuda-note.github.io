@@ -6,13 +6,13 @@ const ACCESS_MS = 24 * 60 * 60 * 1000;
 const HASH = /^[0-9a-f]{64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const messages = {
-  not_signed_in: '아지트에 로그인한 뒤 내 리듬을 펼쳐 주세요.',
+  not_signed_in: '오쭈다 라운지에 로그인한 뒤 내 리듬을 펼쳐 주세요.',
   member_required: '회원으로 로그인하면 내 리듬을 볼 수 있어요.',
   account_changed: '로그인한 계정이 바뀌었어요. 생일을 다시 입력해 주세요.',
   input_changed: '입력 정보가 바뀌었어요. 표시된 이용료를 확인하고 다시 눌러 주세요.',
-  coins: 'ZU가 부족해요. 아지트에서 보유한 ZU를 확인해 주세요.',
+  coins: 'ZU가 부족해요. 오쭈다 라운지에서 보유한 ZU를 확인해 주세요.',
   banned: '현재 계정으로는 리듬을 펼칠 수 없어요.',
-  profile_unavailable: '회원 정보를 확인하지 못했어요. 아지트에서 다시 로그인해 주세요.',
+  profile_unavailable: '회원 정보를 확인하지 못했어요. 오쭈다 라운지에서 다시 로그인해 주세요.',
   wallet_unavailable: '보유한 ZU를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
   access_expired: '24시간 이용이 끝났어요. 다시 펼치기를 눌러야 새로 5 ZU를 사용해요.',
   price_changed: '이용 내역이 바뀌었어요. 표시된 이용료를 확인하고 다시 눌러 주세요.',

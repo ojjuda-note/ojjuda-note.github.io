@@ -16,7 +16,7 @@ export function alarmCalendar(event, now = new Date()) {
   const until = event.until ? new Date(event.until + 'T' + event.tm + ':00+09:00') : undefined;
   return buildIcsCalendar(
     {
-      calendarName: '수명시계',
+      calendarName: '오쭈다 건강노트',
       prodId: '-//Ojjuda//Lifetime//KO',
       events: [
         {

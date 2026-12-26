@@ -19,11 +19,11 @@
     ? '/admin/' + (['park', 'pajang'].includes(from) ? '?from=' + from : '')
     : destinations[section] || destinations.hub;
   const destination = window.OjjudaPlayScope?.urlFor(rawDestination) || rawDestination;
-  const labels = { hub: '아지트로', arcade: '오락실로', park: '공원으로', my: '설정으로', pajang: '내 파장으로' };
+  const labels = { hub: '오쭈다 라운지로', arcade: '오락실로', park: '오쭈다 마음으로', my: '설정으로', pajang: '내 오쭈다 소개팅으로' };
   const serviceDocument = from === 'park' || from === 'pajang';
   const sharedPage = /^\/(?:terms\.html|privacy\.html|delete-account\.html|child-safety\.html|guide\.html|features\/guide\/creator\.html|policies\/(?:pajang-revision|2026-09-29\/(?:terms|privacy))\.html)$/;
   if (serviceDocument) {
-    const serviceName = from === 'park' ? '공원' : '파장';
+    const serviceName = from === 'park' ? '마음' : '소개팅';
     for (const link of document.querySelectorAll('a[href]')) {
       if (link.getAttribute('href').startsWith('#')) continue;
       const target = new URL(link.href, location.href);
