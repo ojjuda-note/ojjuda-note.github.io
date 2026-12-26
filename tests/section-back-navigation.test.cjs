@@ -320,7 +320,7 @@ test('every standalone return link points to its intended section', () => {
   const starEntry=read('star/index.html');
   const starPage=new JSDOM(starEntry).window.document;
   assert.ok(starPage.querySelector('a[href="./stories.html"]'));
-  assert.ok(starPage.querySelector('a[href="/tester/?from=agit"]'));
+  assert.ok(starPage.querySelector('a[href="/tester/?from=star"]'));
   const ranking=new JSDOM(read('features/arcade/monthly-ranking.html')).window.document;
   assert.equal(ranking.querySelector('[data-section-return]').getAttribute('href'),'/world.html?tab=arcade');
   assert.ok(ranking.querySelector('script[data-return-to="arcade"]'));

@@ -83,7 +83,9 @@ test('both public Pajang entries share the brand and the real wallet/notificatio
     assert.equal(document.querySelector('[data-pajang-balance]').textContent,'…');
     const styles=[...document.querySelectorAll('link[rel="stylesheet"]')].map(link=>link.href.split('?')[0]);
     assert.ok(styles.includes('/shared/brand/service-header.css'));
-    assert.equal(styles.at(-1),'./visual.css');
+    assert.ok(styles.indexOf('./visual.css') > styles.indexOf('/shared/brand/service-header.css'));
+    assert.equal(styles.filter(href=>href.startsWith('./')).at(-1),'./visual.css','last Pajang-specific stylesheet');
+    assert.ok(styles.indexOf('/shared/brand/lettering.css') > styles.indexOf('./visual.css'));
     if(filename==='index.html')assert.equal(document.querySelector('input[name="consent"]').required,true);
     dom.window.close();
   }

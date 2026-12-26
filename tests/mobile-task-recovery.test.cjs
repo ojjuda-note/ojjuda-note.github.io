@@ -33,9 +33,11 @@ async function screen(t, route, {popup=false, offlineSDK=false, setup, width=320
 }
 
 test('Agit Android tester card keeps dismissal and registration reachable and returns keyboard focus',async t=>{
-  const page = await screen(t,'/agit/app.html',{popup:true});
+  const page = await screen(t,'/agit/app.html',{popup:true,setup:page=>page.addInitScript(()=>{
+    window.OjjudaGetClient=async()=>({auth:{getSession:async()=>({data:{session:null},error:null})}});
+  })});
   await page.locator('#pop-x').waitFor();
-  assert.equal(await page.locator('.is-current').getAttribute('href'),'/tester/?from=agit');
+  assert.equal(await page.locator('.is-current').getAttribute('href'),'/world.html?tab=hub');
   for (const selector of ['#pop-email','#pop-submit','#pop-close','#pop-hide-day']) {
     await page.locator(selector).click({trial:true});
     const r = await page.locator(selector).boundingBox();
@@ -73,9 +75,20 @@ for (const [app,route,selector] of [['Park','/park/','.note-notice button'],['Pa
 }
 
 test('Satellite retry, explanation and search do not overlap, including in landscape',async t=>{
-  const page = await screen(t,'/star/');
+  // Keep the real worker and orbit validation, using the bundled TLE epoch.
+  const page = await screen(t,'/star/',{setup:page=>page.route('**/star/satellite-worker.js*',route=>{
+    const worker=fs.readFileSync(path.join(__dirname,'../star/satellite-worker.js'),'utf8');
+    const clock=`const RealDate=Date;
+      globalThis.Date=class extends RealDate {
+        static now(){return RealDate.parse('2026-12-13T17:30:00Z')}
+        constructor(...args){super(...(args.length?args:[Date.now()]))}
+      };
+`;
+    return route.fulfill({contentType:'text/javascript',body:clock+worker});
+  })});
   await page.click('#satellitePicker');
   await page.locator('#retrySatellites').waitFor();
+  await page.locator('#satelliteExtra').waitFor();
   for(const [width,height] of [[320,568],[640,320],[1024,768]]){
     await page.setViewportSize({width,height});
     const [retry,notice,search]=await Promise.all(['#retrySatellites','#satelliteExtra','#satelliteSearch'].map(id=>page.locator(id).boundingBox()));
@@ -184,13 +197,19 @@ test('Pajang guest can recover when the question preview module was unavailable'
 
 test('Star map recovery loads the module after a transient download failure',async t=>{
   const page=await screen(t,'/star/',{
-    setup:page=>page.route('**/star/app.js*',r=>r.abort(),{times:1})
+    setup:async page=>{
+      // Block both the preload and import until the user explicitly retries.
+      await page.route('**/star/app.js*',r=>r.abort());
+    }
   });
-  await Promise.all([page.waitForEvent('load'),page.click('#navigation-error')]);
+  await page.locator('#skyLoadRetry').waitFor();
+  assert.match(await page.locator('#skyLoadMessage').innerText(),/불러오지 못했어요/);
+  await page.unroute('**/star/app.js*');
+  await Promise.all([page.waitForEvent('load'),page.click('#skyLoadRetry')]);
   await page.waitForFunction(()=>typeof document.querySelector('#openMapTools').onclick==='function');
   await page.click('#openMapTools',{timeout:2500});
   await page.locator('#mapTools[open]').waitFor({timeout:2500});
-  assert.equal(await page.locator('#navigation-error').count(),0);
+  assert.equal(await page.locator('#skyLoad').isVisible(),false);
 });
 
 test('Lifetime reopens the latest saved conditions without erasing a birthday draft', async t=>{
@@ -243,7 +262,9 @@ test('Tester links lead with the requested app on first visit and after registra
     assert.equal(await page.locator('.is-from').count(),1);
     assert.ok(await page.locator('#done').isVisible());
     const pkg=app==='focus'?'kr.framenote.camera.studio':'kr.ojjuda.'+app;
-    assert.equal(await first.locator('a').getAttribute('href'),'https://play.google.com/apps/testing/'+pkg);
+    const target=new URL('https://play.google.com/apps/testing/'+pkg);
+    if(app==='focus') target.searchParams.set('hl','ko');
+    assert.equal(await first.locator('a').getAttribute('href'),target.href);
     const box=await first.boundingBox();
     assert.ok(box.y>=0 && box.y+box.height<=740 && box.x>=0 && box.x+box.width<=width,app);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

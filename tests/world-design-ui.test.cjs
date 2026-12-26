@@ -134,7 +134,8 @@ world=world.slice(0,boot)+`
   for(const [theme,date] of calendarCases){
    await selectCalendarDate(page,date);
    const colors=await palette(page,{tester:'.ojjuda-service-banner[data-service="tester"]'});
-   assert.equal(colors.theme,theme);assert.equal(colors.body,colors.bg,'Agit background follows '+theme);
+   assert.equal(colors.theme,theme);// The settings panel uses the fixed party-space paper palette over the seasonal root.
+   assert.equal(colors.body,'rgb(243, 234, 220)','settings paper background for '+theme);
    assert.notEqual(colors.nodes.tester.image,'none','the tester banner has its own visible background');
    if(samples.length)assert.deepEqual(colors.nodes.tester,samples[0].nodes.tester,'the tester banner keeps its identity across calendar themes in '+appearance);
    samples.push(colors);
@@ -212,12 +213,12 @@ world=world.slice(0,boot)+`
    await selectCalendarDate(page,date);
    const inside=await palette(page,{primary:'#publish-card',reply:'.reply-heading [data-compose=reply]'});
    assert.equal(inside.theme,theme);
-   assert.equal(inside.body,inside.bg,'Park background follows '+theme);
-   assert.equal(inside.nodes.primary.background,inside.accent,'Park primary follows '+theme);
-   assert.equal(inside.nodes.reply.color,inside.accentInk,'Park reply follows '+theme);
+   assert.equal(inside.body,appearance==='light'?'rgb(243, 234, 220)':'rgb(68, 56, 46)','Park paper background for '+theme);
+   assert.equal(inside.nodes.primary.background,'rgb(69, 97, 60)','Park primary stays green in '+theme);
+   assert.equal(inside.nodes.reply.color,appearance==='light'?'rgb(54, 85, 54)':'rgb(228, 234, 214)','Park reply follows system appearance in '+theme);
    samples.push(inside);
   }
-  distinctPalettes(samples,'Independent Park '+appearance,['bg','accent','nodes.primary.background','nodes.reply.color']);
+  distinctPalettes(samples,'Independent Park '+appearance,['bg','accent']);
   const weather=[];
   for(const kind of [null,'rain','snow']){
    await selectCalendarDate(page,'2026-10-15',kind);

@@ -37,7 +37,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   };
   assert.equal(active(),'hub','the initial page opens Hub');
   for(const selector of ['.bottomnav','.sidenav']){
-   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['오쭈다 라운지','그룹','오락실','나들이','설정']);
+   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['오쭈다 라운지','오락실','나들이','설정']);
    assert.equal(w.document.querySelector(selector+' [aria-current=page]').dataset.tab,'hub');
    for(const button of w.document.querySelectorAll(selector+' [data-tab]')){
     if(button.dataset.tab==='together'){assert.ok(button.querySelector('svg path'));continue;}
@@ -46,7 +46,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
     assert.ok(sprite.getElementById(asset.hash.slice(1))?.querySelector('path,circle,rect'),button.textContent+' has a drawable navigation icon');
    }
   }
-  // The main menu replaces the duplicate group tile.
+  // Groups are opened from the hub, outside the primary navigation.
   assert.deepEqual([...w.document.querySelectorAll('#agit-daily .agit-life-grid > a')].map(el => el.getAttribute('href')),
     ['/doori/']);
   assert.equal(w.document.querySelector('#agit-daily [data-act=agit-daily]'),null);
@@ -105,7 +105,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   for(const id of ['poker','roulette'])assert.equal(w.document.querySelector('[data-arcade-games=all] [data-v='+id+']'),null,'retired games have no menu entry');
   const gameId=button=>button.dataset.act==='matgo-open'?'matgo':button.dataset.act==='bl-open'?'billiards':button.dataset.v;
   const categories={
-   all:['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','ant','mole','runner','stacker','breakout','spot','screw','onecard','bang','tank','yut','tour','ttang','janggi','chess','billiards','matgo','photo_ttang','drinking']
+   all:['chacha_rush','solitaire','archery','sacheonseong','mines','saetbyeol','ant','mole','runner','stacker','breakout','spot','screw','onecard','tank','yut','tour','ttang','janggi','chess','billiards','matgo','photo_ttang','drinking']
   };
   assert.deepEqual([...w.document.querySelectorAll('[data-arcade-games]')].map(grid=>grid.dataset.arcadeGames),Object.keys(categories),'Arcade has solo, multiplayer and adult games');
   assertArcadeCategories();
@@ -115,8 +115,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   }
   const gameButtons=[...w.document.querySelectorAll('[data-arcade-games] .gbtn')];
   assert.equal(new Set(gameButtons.map(gameId)).size,gameButtons.length,'every game appears in exactly one arcade category');
-  assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=bang]').length,1,'BANG has a single arcade entry');
-  assert.match(w.document.querySelector('[data-arcade-games=all] [data-v=bang]').textContent,/4~7명/,'BANG is available for up to seven members');
+  assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=bang]').length,0,'retired BANG is absent from every category');
   assert.ok(w.document.querySelector('[data-arcade-games=all] [data-v=sacheonseong]'),'Sacheonseong is available in solo games');
   for(const button of gameButtons){
    const id=gameId(button);
@@ -215,5 +214,5 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.ok(host.querySelector('a[href="/?auth=login&next=world"]'));
   w.OjjudaGameRankings.mount(null);
  }finally{dom.window.close();}
- console.log('PASS: five main menus, dedicated Park menus, legacy redirects, initial links, settings, presence, rankings-only requests, game launch, score refresh and access isolation');
+ console.log('PASS: four main menus, dedicated Park menus, legacy redirects, initial links, settings, presence, rankings-only requests, game launch, score refresh and access isolation');
 })().catch(error=>{console.error(error);process.exitCode=1});

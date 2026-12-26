@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'/tester/?from=focus',star:'/star/',lifetime:'/lifetime/'};
+const destinations={agit:'/world.html?tab=hub',park:'/park/',pajang:'/pajang/',focus:'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',star:'/star/',lifetime:'/lifetime/'};
 
 async function newPage(t){
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
@@ -81,7 +81,7 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
     if(url.pathname==='/star/style.css')return route.fulfill({contentType:'text/css',body:read('star/style.css')});
     // Lifetime moves the original cards out of the inert legacy screen once
     // the real health dashboard is mounted. Serve its actual local modules.
-    if(url.pathname.startsWith('/features/lifetime/')){
+    if(url.pathname.startsWith('/features/lifetime/') || url.pathname==='/shared/location/regional-weather.mjs'){
       const file=path.join(__dirname,'..',url.pathname);
       const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.webp':'image/webp'}[path.extname(file)];
       if(mime&&fs.existsSync(file))return route.fulfill({contentType:mime,path:file});
@@ -95,7 +95,7 @@ test('Star More, Lifetime and the guide expose direct navigation in the real bro
   const more=page.locator('#mapTools .map-service-links');
   await more.waitFor({state:'visible'});
   assert.deepEqual(await more.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
-    [destinations.agit,destinations.park,destinations.pajang,destinations.lifetime,'https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko',destinations.focus]);
+    [destinations.agit,destinations.park,destinations.pajang,destinations.lifetime,destinations.focus]);
   await more.getByRole('link',{name:'오쭈다 마음',exact:true}).click();
   assert.equal(new URL(page.url()).pathname,'/park/');
   await page.goto('https://fixture.test/lifetime/');

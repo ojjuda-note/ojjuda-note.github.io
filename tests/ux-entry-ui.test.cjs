@@ -13,6 +13,7 @@ world=world.slice(0,boot)+'my();window.entryFixture={tab:()=>g.tab===\'place\'?g
    await context.route('**/*',route=>{
     const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();
     if((mode==='identity-missing'&&url.pathname==='/shared/auth/signup-identity.js')||(mode==='portal-missing'&&url.pathname==='/app/portal/portal.js'))return route.abort();
+    if(url.pathname.endsWith('/supabase.js'))return route.fulfill({contentType:'text/javascript',body:'/* use the synthetic client */'});
     if(url.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});
     if(url.pathname==='/park/')return route.fulfill({contentType:'text/html',body:park});
     const file=path.join(root,url.pathname==='/'?'index.html':url.pathname);
@@ -43,7 +44,8 @@ world=world.slice(0,boot)+'my();window.entryFixture={tab:()=>g.tab===\'place\'?g
     assert.ok(placement.browse>=placement.login,'browse is below the login button');
     await page.locator('#signup-tab').click();assert.equal(await page.locator('#guest-browse').isVisible(),false);
     await page.locator('#auth-submit').click();
-    assert.equal(await page.locator('#auth-feedback').innerText(),'이메일을 입력해 주세요.');
+    assert.equal(await page.locator('#email-error').isVisible(),true);
+    assert.equal(await page.locator('#email-error').innerText(),'이메일을 입력해 주세요.');
     assert.equal(await page.getByRole('textbox',{name:'이메일'}).evaluate(input=>input===document.activeElement),true);
     await page.locator('#login-tab').click();
     await page.locator('#email').fill('fixture@example.invalid');await page.locator('#password').fill('fixture-password');await page.locator('#auth-submit').click();
