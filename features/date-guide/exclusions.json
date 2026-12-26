@@ -34,8 +34,8 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "729670cdfb1045c251effdc81b961f520e5cb5268b5aed315db8c61642faf99e",
-      "count": 1177,
+      "sha256": "e7332bba0cd2036415c0940baae76b2253503ccfec0b4d6944d59828143e6e21",
+      "count": 1185,
       "checkedAt": "2026-12-26"
     }
   ],
@@ -96,6 +96,13 @@
       "catalog": "festivals",
       "matchedId": "jeju-vicheollin-winter-butterfly-flowers-2026",
       "matchedName": "비체올린 겨울꽃&나비꽃축제",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "date-user-20261218-041",
+      "catalog": "festivals",
+      "matchedId": "paju-firstgarden-christmas-2026",
+      "matchedName": "2026 퍼스트가든 크리스마스 시즌",
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
