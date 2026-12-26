@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-26",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1153곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1180곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -66723,6 +66723,843 @@
       "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
       "verificationSources": [
         "https://jumpingbattle.com/reservation"
+      ]
+    },
+    {
+      "id": "date-user-20261226-014",
+      "name": "스터닝스튜디오",
+      "category": "unique",
+      "region": "부산",
+      "city": "남구",
+      "address": "부산 남구 용소로14번길 15 6층 601호",
+      "summary": "가죽공예 작품을 만드는 공방이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://studio-stunning.com/",
+      "sourceName": "스튜디오스터닝 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://studio-stunning.com/"
+      ]
+    },
+    {
+      "id": "date-user-20261226-017",
+      "name": "씬오브제주",
+      "category": "unique",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주 제주시 애월읍 금성하안길 2",
+      "summary": "제주 풍경과 자연을 소재로 한 체험 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013338&menuId=DOM_200000000010680",
+      "sourceName": "비짓제주",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000013338&menuId=DOM_200000000010680"
+      ]
+    },
+    {
+      "id": "date-user-20261226-019",
+      "name": "성실그림공방",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 청명남로4번길 20",
+      "summary": "그림을 직접 그리는 공방이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.swcf.or.kr/swdb/?p=8_view&page=1&reqIdx=202601160102336647",
+      "sourceName": "수원문화재단",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.swcf.or.kr/swdb/?p=8_view&page=1&reqIdx=202601160102336647"
+      ]
+    },
+    {
+      "id": "date-user-20261226-022",
+      "name": "리브레노트",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 광교호수공원로 277",
+      "summary": "향을 만들고 체험하는 공방이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.swcf.or.kr/swdb/?p=8_view&page=1&reqIdx=202509081614411765&schCate1=F&schCate2=22",
+      "sourceName": "수원문화재단",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.swcf.or.kr/swdb/?p=8_view&page=1&reqIdx=202509081614411765&schCate1=F&schCate2=22"
+      ]
+    },
+    {
+      "id": "date-user-20261226-023",
+      "name": "프시트",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 매탄로37번길 20",
+      "summary": "향수 만들기 체험을 소개하는 공방이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://swcf.or.kr/swdb/?p=39_view&page=1&reqIdx=202510151749014545",
+      "sourceName": "수원문화재단",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://swcf.or.kr/swdb/?p=39_view&page=1&reqIdx=202510151749014545"
+      ]
+    },
+    {
+      "id": "date-user-20261226-050",
+      "name": "바늘이야기 연희점",
+      "category": "unique",
+      "region": "서울",
+      "city": "서대문구",
+      "address": "서울 서대문구 연희로11가길 15",
+      "summary": "뜨개 재료를 구경하고 손뜨개 문화를 체험하는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://art.karts.ac.kr/magazine/59/artopia.html",
+      "sourceName": "한국예술종합학교",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://art.karts.ac.kr/magazine/59/artopia.html"
+      ]
+    },
+    {
+      "id": "date-user-20261226-053",
+      "name": "도자기카페 줄",
+      "category": "unique",
+      "region": "서울",
+      "city": "마포구",
+      "address": "서울 마포구 동교동 179-38 세광빌딩 3층",
+      "summary": "도자기 만들기 체험과 커피를 즐기는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=215142",
+      "sourceName": "한국관광공사",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=215142"
+      ]
+    },
+    {
+      "id": "date-user-20261226-056",
+      "name": "강동숲속도서관",
+      "category": "unique",
+      "region": "서울",
+      "city": "강동구",
+      "address": "서울 강동구 구천면로 587",
+      "summary": "숲 가까운 도서관에서 책을 읽으며 쉬어 갈 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.gdlibrary.or.kr/ss/menu/588/content",
+      "sourceName": "강동구립도서관",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.gdlibrary.or.kr/ss/menu/588/content"
+      ]
+    },
+    {
+      "id": "date-user-20261226-057",
+      "name": "도시농가코페도코",
+      "category": "cafe",
+      "region": "부산",
+      "city": "부산진구",
+      "address": "부산 부산진구 부전동 226-9",
+      "summary": "도심에서 식물과 함께 휴식하는 카페예요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=187050",
+      "sourceName": "한국관광공사",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "카페"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=187050"
+      ]
+    },
+    {
+      "id": "date-user-20261226-064",
+      "name": "산방산탄산온천",
+      "category": "unique",
+      "region": "제주",
+      "city": "서귀포시",
+      "address": "제주 서귀포시 안덕면 사계북로41번길 192",
+      "summary": "탄산온천에서 휴식을 즐기는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500288&menuId=DOM_000001718004000000",
+      "sourceName": "비짓제주",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500288&menuId=DOM_000001718004000000"
+      ]
+    },
+    {
+      "id": "date-user-20261226-070",
+      "name": "제주별빛누리공원",
+      "category": "unique",
+      "region": "제주",
+      "city": "제주시",
+      "address": "제주 제주시 선돌목동길 60",
+      "summary": "천문 전시와 관측 체험을 즐기는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=e0b40f97-bf6e-48de-b9ca-b02a1a7dd269",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=e0b40f97-bf6e-48de-b9ca-b02a1a7dd269"
+      ]
+    },
+    {
+      "id": "date-user-20261226-074",
+      "name": "수원화성 국궁체험장",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 팔달구 창룡대로103번길 8",
+      "summary": "연무대에서 전통 활쏘기를 체험하는 곳이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.visitsuwon.or.kr/base/board/read?boardManagementNo=9&boardNo=112&menuLevel=2&menuNo=60&searchWord=2026",
+      "sourceName": "수원화성관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.visitsuwon.or.kr/base/board/read?boardManagementNo=9&boardNo=112&menuLevel=2&menuNo=60&searchWord=2026"
+      ]
+    },
+    {
+      "id": "date-user-20261226-086",
+      "name": "한희원미술관",
+      "category": "unique",
+      "region": "광주",
+      "city": "남구",
+      "address": "광주 남구 양촌길 27-6",
+      "summary": "한옥 미술관에서 회화 작품을 감상하는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.hanheewon.com/",
+      "sourceName": "한희원미술관 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.hanheewon.com/"
+      ]
+    },
+    {
+      "id": "date-user-20261226-120",
+      "name": "스톤크릭",
+      "category": "cafe",
+      "region": "강원",
+      "city": "원주시",
+      "address": "강원 원주시 지정로 1101",
+      "summary": "계절마다 달라지는 바위와 물가 풍경을 즐기는 카페예요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=30042",
+      "sourceName": "한국관광공사",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "카페"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=30042"
+      ]
+    },
+    {
+      "id": "date-user-20261226-124",
+      "name": "박인환문학관",
+      "category": "unique",
+      "region": "강원",
+      "city": "인제군",
+      "address": "강원 인제군 인제읍 인제로156번길 50",
+      "summary": "시인 박인환의 문학과 생애를 살펴보는 전시 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=99a08574-8dde-4554-9e56-c75103dd20ae",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=99a08574-8dde-4554-9e56-c75103dd20ae"
+      ]
+    },
+    {
+      "id": "date-user-20261226-125",
+      "name": "인제기적의도서관",
+      "category": "unique",
+      "region": "강원",
+      "city": "인제군",
+      "address": "강원 인제군 인제읍 인제로140번길 52-7",
+      "summary": "책을 읽고 문화 공간을 둘러보는 도서관이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://townbook-inje.gwe.go.kr/Home/H40000/H40500/html",
+      "sourceName": "강원특별자치도 교육기관",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://townbook-inje.gwe.go.kr/Home/H40000/H40500/html"
+      ]
+    },
+    {
+      "id": "date-user-20261226-127",
+      "name": "정강원",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원 평창군 용평면 금당계곡로 2010-13",
+      "summary": "한옥과 전통 음식문화를 경험하는 체험 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=251",
+      "sourceName": "평창문화관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=251"
+      ]
+    },
+    {
+      "id": "date-user-20261226-129",
+      "name": "실버벨교회",
+      "category": "unique",
+      "region": "강원",
+      "city": "평창군",
+      "address": "강원 평창군 대관령면 경강로 5107",
+      "summary": "언덕 위 교회와 주변 풍경을 감상하는 곳이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=991",
+      "sourceName": "평창문화관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=991"
+      ]
+    },
+    {
+      "id": "date-user-20261226-150",
+      "name": "구름숲아토리",
+      "category": "unique",
+      "region": "전남",
+      "city": "진도군",
+      "address": "전남 진도군 의신면 의신사천길 26",
+      "summary": "자연과 예술을 소재로 한 체험 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://jindo.go.kr/tour/tour/info/experience.cs?act=view&infoId=88&m=25",
+      "sourceName": "진도군 관광문화",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://jindo.go.kr/tour/tour/info/experience.cs?act=view&infoId=88&m=25"
+      ]
+    },
+    {
+      "id": "date-user-20261226-152",
+      "name": "완도해양치유센터",
+      "category": "unique",
+      "region": "전남",
+      "city": "완도군",
+      "address": "전남 완도군 신지면 해양치유길 100",
+      "summary": "해양 자원을 활용한 휴식 프로그램을 체험하는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf519984-0327-4131-95b2-81606348a452",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=bf519984-0327-4131-95b2-81606348a452"
+      ]
+    },
+    {
+      "id": "date-user-20261226-157",
+      "name": "전남도립미술관",
+      "category": "unique",
+      "region": "전남",
+      "city": "광양시",
+      "address": "전남 광양시 광양읍 순광로 660",
+      "summary": "현대미술 전시를 감상하는 공공 미술관이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://jma.jeonnam-gwangju.go.kr/www/32",
+      "sourceName": "전남미술관 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://jma.jeonnam-gwangju.go.kr/www/32"
+      ]
+    },
+    {
+      "id": "date-user-20261226-171",
+      "name": "지구별방탈출 대구점",
+      "category": "unique",
+      "region": "대구",
+      "city": "중구",
+      "address": "대구 중구 동성로 15-1 3~5층",
+      "summary": "함께 문제를 풀어 방탈출을 체험할 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.xn--2e0b040a4xj.com/map",
+      "sourceName": "지구별방탈출 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.xn--2e0b040a4xj.com/map"
+      ]
+    },
+    {
+      "id": "date-user-20261226-182",
+      "name": "사월책문화센터도서관",
+      "category": "unique",
+      "region": "대구",
+      "city": "수성구",
+      "address": "대구 수성구 성동로 70 2층",
+      "summary": "책과 문화 활동을 즐기는 공공 도서관이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://library.daegu.go.kr/gosan/html.do?menu_idx=156",
+      "sourceName": "수성구립도서관",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://library.daegu.go.kr/gosan/html.do?menu_idx=156"
+      ]
+    },
+    {
+      "id": "date-user-20261226-183",
+      "name": "치명자산성지 평화의전당",
+      "category": "unique",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북 전주시 완산구 바람쐬는길 120",
+      "summary": "성지의 문화 공간과 건축을 둘러보는 장소예요.",
+      "lat": null,
+      "lng": null,
+      "indoor": null,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.jcatholic.or.kr/theme/main/pages/terrasanta01.php",
+      "sourceName": "천주교 전주교구",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.jcatholic.or.kr/theme/main/pages/terrasanta01.php"
+      ]
+    },
+    {
+      "id": "date-user-20261226-189",
+      "name": "팔복예술공장",
+      "category": "unique",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북 전주시 덕진구 구렛들1길 46",
+      "summary": "옛 산업 시설을 활용한 문화예술 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://palbokart.kr/main/inner.php?sMenu=A2200",
+      "sourceName": "팔복예술공장",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://palbokart.kr/main/inner.php?sMenu=A2200"
+      ]
+    },
+    {
+      "id": "date-user-20261226-205",
+      "name": "서점 카프카",
+      "category": "unique",
+      "region": "전북",
+      "city": "전주시",
+      "address": "전북 전주시 완산구 풍남문4길 32 2층",
+      "summary": "책을 고르고 읽는 독립서점이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=17346&menuCd=DOM_000000112001000000&paging=ok&startPage=1",
+      "sourceName": "비짓전주",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000023&dataSid=17346&menuCd=DOM_000000112001000000&paging=ok&startPage=1"
+      ]
+    },
+    {
+      "id": "date-user-20261226-232",
+      "name": "쿵스게임랜드 청주점",
+      "category": "unique",
+      "region": "충북",
+      "city": "청주시",
+      "address": "충북 청주시 상당구 성안로 19-2",
+      "summary": "다트와 실내 게임을 즐기는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.phoenixdarts.com/kr/shop/shopDetail?s_seq=97349",
+      "sourceName": "피닉스다트 매장 안내",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.phoenixdarts.com/kr/shop/shopDetail?s_seq=97349"
       ]
     }
   ]
