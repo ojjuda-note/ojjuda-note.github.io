@@ -1,0 +1,142 @@
+{
+  "checkedAt": "2026-12-26",
+  "baseCommit": "304fa6599db006346a56d85b94e409ad7fd28a85",
+  "scope": "12/24 미전송 커밋 82e410d6과 병합 PR #2256 대조 후 미반영 9건 복구 및 신규 공식 일정 6건, 일정 2건·위치 1건 보정. 전국 전수 조사 및 사진 권리 확인 미완료. 진해루·명량·보령 해넘이 공식 2027 자료 미확인.",
+  "counts": {
+    "new": 15,
+    "updated": 3,
+    "locationUpdated": 1,
+    "baseline": 1151,
+    "total": 1166,
+    "remainingUnmapped": 129,
+    "photoCount": 0
+  },
+  "findings": [
+    {
+      "id": "jindo-sebang-sunset-2026",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": []
+    },
+    {
+      "id": "jindo-cheolmasan-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": []
+    },
+    {
+      "id": "jindo-tower-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=220478"
+      ]
+    },
+    {
+      "id": "jindo-gagye-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": []
+    },
+    {
+      "id": "jindo-cheomchalsan-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": []
+    },
+    {
+      "id": "jindo-hajodo-lighthouse-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.jindo.go.kr/home/board/B0052.cs?act=read&articleId=200541",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=80818"
+      ]
+    },
+    {
+      "id": "yangcheon-jiyangsan-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://youth.seoul.go.kr/infoData/sprtInfo/view.do?key=2309130006&sprtInfoId=76527",
+      "verificationSources": []
+    },
+    {
+      "id": "yangcheon-galsan-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://youth.seoul.go.kr/infoData/sprtInfo/view.do?key=2309130006&sprtInfoId=76527",
+      "verificationSources": []
+    },
+    {
+      "id": "yangcheon-neungolsan-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://youth.seoul.go.kr/infoData/sprtInfo/view.do?key=2309130006&sprtInfoId=76527",
+      "verificationSources": []
+    },
+    {
+      "id": "pyeongchang-trout-2027",
+      "decision": "update",
+      "reason": "주최자 최신 일정",
+      "sourceUrl": "https://festival700.or.kr/",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=22&pSeq=12062",
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=386053"
+      ]
+    },
+    {
+      "id": "sac-spain-art-500years-2026",
+      "decision": "update",
+      "reason": "예술의전당 공식 종료일 정정",
+      "sourceUrl": "https://www.sac.or.kr/site/main/show/show_view?SN=77679",
+      "verificationSources": []
+    },
+    {
+      "id": "goyang-spanish-masters-exhibition-2026",
+      "decision": "update",
+      "reason": "12/24 공식 관광지도에서 확인한 시설 대표 위치 복구, 전시 원문 재확인",
+      "sourceUrl": "https://www.artgy.or.kr/EH/EH0201V.aspx?showid=0000008497",
+      "verificationSources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=88080"
+      ]
+    },
+    {
+      "id": "wando-smile-sunrise-2027",
+      "decision": "new",
+      "sourceUrl": "https://www.mcst.go.kr/site/s_culture/festival/festivalView.jsp?pRo=10&pSeq=13581",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=3444186"
+      ]
+    },
+    {
+      "id": "geoje-life-pork-road-dec-2026",
+      "decision": "new",
+      "sourceUrl": "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cntntsNm=%EA%B1%B0%EC%A0%9CK%ED%91%B8%EB%93%9C%EB%A1%9C%EB%93%9C92%EB%8D%B0%EC%9D%B4&fstvlCntntsId=f271b3e1-e5bf-4d6a-a3dc-c4c9bcef3b07",
+      "verificationSources": []
+    },
+    {
+      "id": "sejong-i-musici-newyear-20270110",
+      "decision": "new",
+      "sourceUrl": "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=&menuNo=&performanceNo=752",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=79796"
+      ]
+    },
+    {
+      "id": "sejong-national-symphony-newyear-20270122",
+      "decision": "new",
+      "sourceUrl": "https://www.sjac.or.kr/base/nrr/performance/read?menuLevel=2&menuNo=78&performanceNo=754",
+      "verificationSources": [
+        "https://www.culture.go.kr/portal/cltInfo/oneCltInfo/oneCltInfoView.do?menuNo=200010&pblprfrSn=413409"
+      ]
+    },
+    {
+      "id": "daejeon-mbc-new-year-gala-20270115",
+      "decision": "new",
+      "sourceUrl": "https://www.djmbcart.co.kr/%EA%B3%B5%EC%97%B0%EC%86%8C%EC%8B%9D/?mod=document&pageid=1&uid=54",
+      "verificationSources": []
+    },
+    {
+      "id": "yanggu-open-fencing-20270105",
+      "decision": "new",
+      "sourceUrl": "https://yanggu.go.kr/user_sub?bcd=yanggu_news&bk=YVKKH261218174504973&bt=rd&gfnc=www&mu_idx=225",
+      "verificationSources": []
+    }
+  ]
+}

@@ -5,37 +5,37 @@
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
     "path": "features/date-guide/model.js",
-    "sha256": "1235fef3d274ef897f71157ea1ebc9f2ac3ca069f623ef9f9ba67e2bc1541999"
+    "sha256": "2c0b9bb3619753337b6fed22cbfa07a4e67761c04ad3004817a335897c486b4d"
   },
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "d722834a7aea3099ca41a65d55b5fb2daaa3d1330d82816ba5b563006b36a011",
+      "sha256": "4ab4e45ab202136133517dc4914f77c2be948546bb315d320568ad00f92037be",
       "count": 1157,
       "checkedAt": "2026-12-26"
     },
     {
       "path": "features/date-guide/drives.json",
-      "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
+      "sha256": "1e4a67067b021a9b19700f1d2740118410c1e7732f594d92fba9738281c0335f",
       "count": 35,
       "checkedAt": "2026-12-26"
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "aaf0a7bd24d47a7b1ff1d099eeca5c9ec2fd105ba36981ad45db9d3b7d7ce00b",
+      "sha256": "0cf9442a1a7bc0854acad31173d5afef95330870292969d3a018abbf37d832d3",
       "count": 406,
       "checkedAt": "2026-12-26"
     },
     {
       "path": "games/certified-restaurants/restaurants.json",
-      "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+      "sha256": "dc073bbf1764ea7fd9ddf0e2f87aa6c2f74ba5297a245bff092b3838a3084737",
       "count": 3119,
       "checkedAt": "2026-12-26"
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "13c02a657f13f4c31723c924702a8076871e0aafea3198fb7b79b94a6475f0d3",
-      "count": 1151,
+      "sha256": "1a24ddce630a07446a61ccd741a8bd10b436c43e4d8ea054a55255500595c9a0",
+      "count": 1166,
       "checkedAt": "2026-12-26"
     }
   ],
