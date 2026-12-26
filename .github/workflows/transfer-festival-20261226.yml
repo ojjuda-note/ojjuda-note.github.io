@@ -1,0 +1,38 @@
+name: Festival data transfer 20261226
+on:
+  push:
+    branches: ['transfer/festival-20261226-official']
+    paths: ['.github/workflows/transfer-festival-20261226.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reproduce reviewed data blobs on transfer branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/transfer/festival-20261226-official"
+          base=304fa6599db006346a56d85b94e409ad7fd28a85
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git hash-object features/date-guide/exclusions.json)" = 7a086bea9045c861324799d40d5a983f7ea9ad12
+          test "$(git hash-object games/festival-schedule/events.json)" = f7fae8a3b0e6ea8f4ea3ac2cf2a52636fea5b444
+          test "$(git hash-object games/festival-schedule/index.html)" = d6c6193ee8af3cf544a00b05b72045e7e392356c
+          test "$(git hash-object games/festival-schedule/registrations.js)" = 7437af8bb7aa435d274aa6417a13ad5a5908a129
+          test ! -e ops/festival-candidate-audit-20261226.json
+          git apply --index transfer/festival-20261226.patch
+          test "$(git hash-object features/date-guide/exclusions.json)" = 02bf624df6f708d6118d2c0fbdcd9922594d6ac9
+          test "$(git hash-object games/festival-schedule/events.json)" = fa6d86de505676b3c8462f9819b4153b6837af08
+          test "$(git hash-object games/festival-schedule/index.html)" = 6c949e04e1b82e5c206b9422e4bb7249edd9d8d3
+          test "$(git hash-object games/festival-schedule/registrations.js)" = 377fd151d9edbb86a747c59bdb1a7d92c470f7af
+          test "$(git hash-object ops/festival-candidate-audit-20261226.json)" = 0261fe204a01d91fd5c7520a96d376b1b622ccde
+          test "$(git diff --cached --name-only | wc -l)" = 5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Transfer exact reviewed festival data blobs only"
+          git push origin HEAD:refs/heads/transfer/festival-20261226-official
