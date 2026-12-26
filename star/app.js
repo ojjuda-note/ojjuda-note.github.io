@@ -97,10 +97,14 @@ function updateSky(reset=false){
  }
  planets=positions(now,loc.lat,loc.lon);
  if(shownObject?.skyPhoto||shownObject?.deep)shownObject.local=transform(basis,shownObject.vec);
+ // Keep the same target identity when the highest point of the band moves.
+ if(shownObject?.milkyWay){
+  Object.assign(shownObject,milkyWayAt(basis));
+  describeBand(shownObject);
+ }
  if(shownObject&&lockedTarget===shownObject){
   const {az,alt}=angles(shownObject.local);view.az=az;view.alt=Math.max(0,alt);
  }
- if(shownObject?.milkyWay)showMilkyWay(reset&&sensor==='off');
  if(shownObject?.planet){
   shownObject=shownObject.id==='Moon'?moonTarget():planets.find(p=>p.id===shownObject.id);
   if(lockedTarget===shownObject.id){view.az=shownObject.az;view.alt=Math.max(0,shownObject.alt);}
@@ -164,7 +168,7 @@ function resize(){
 function baseScale(){return Math.max(w*.43,Math.min(h*1.22,w*1.15));}
 function defaultAlt(){return clamp(2*Math.atan(h/(2*baseScale()))/rad*.64,15,h>w?19:34);}
 function pick(f){
- lockedTarget=null;
+ lockedTarget=f;
  if($('finder').open)$('finder').close();stopSensor();userMoved=true;selected=f;view.az=f.az;view.alt=f.alt;view.roll=0;
  showObject(f);syncSelection();drawSoon();
 }
@@ -301,19 +305,18 @@ function choosePlanet(p,center){
 }
 $('planetPicker').onclick=()=>{planetList();$('planetFinder').showModal();};
 $('closePlanets').onclick=()=>$('planetFinder').close();
-function showMilkyWay(center){
- requestSkyDetail();
- const band=milkyWayAt(basis);
- if(center){
-  const {az,alt}=angles(band.local);
-  stopSensor();userMoved=true;view.az=az;view.alt=alt;view.zoom=Math.min(1,view.zoom);
- }
- lockedTarget=null;selected=null;showObject(band);
+function describeBand(band){
  const region=figureAt(band.vec);
  $('objectStory').textContent=region?region.name+' 부근':'';
- syncSelection();drawSoon();
 }
-$('milkyWayPicker').onclick=()=>shownObject?.milkyWay?hideObject():showMilkyWay(true);
+$('milkyWayPicker').onclick=()=>{
+ if(shownObject?.milkyWay){hideObject();return;}
+ requestSkyDetail();
+ const band=milkyWayAt(basis),{az,alt}=angles(band.local);
+ stopSensor();userMoved=true;view.az=az;view.alt=alt;view.zoom=Math.min(1,view.zoom);
+ lockedTarget=band;selected=null;showObject(band);describeBand(band);
+ syncSelection();drawSoon();
+};
 function drawPlanets(){
  for(const p of planets){
   if(!aboveTerrain(p.local))continue;
@@ -707,7 +710,7 @@ chart.addEventListener('keydown',e=>{
 });
 const formatTime=new Intl.DateTimeFormat('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function tick(){if(!mapActive||document.hidden||mapScreen.hidden)return;const now=new Date();$('clock').textContent=formatTime.format(now);$('clock').dateTime=now.toISOString();
- if(initialized&&now-lastSky>=20000){updateSky();drawSoon();}
+ if(initialized&&(now<lastSky||now-lastSky>=20000)){updateSky(now<lastSky);drawSoon();}
 }
 let tickTimer;
 function syncMapActivity(){

@@ -73,7 +73,7 @@ async function display(url,initial=false){
         }
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261226-evening3'),import('./share.js?v=20261222-sleep3')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261227-track1'),import('./share.js?v=20261222-sleep3')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
           if(!signal.aborted)status.hidden=true;

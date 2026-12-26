@@ -192,7 +192,18 @@ body:has(.page) {background:radial-gradient(ellipse at 80% -180px,#2b2d4c 0,tran
 #targetGuide[data-kind=horizon] .target-pin::before {left:-7px;top:-2px;width:14px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%);animation:none}
 #targetGuide:not([data-kind=target]) .target-pin::after {display:none}
 .target-label {position:absolute;transform:translateX(-50%);max-width:calc(100% - 16px);padding:3px 8px;background:#101725e8;color:var(--pin);border:1px solid color-mix(in srgb,var(--pin) 40%,transparent);border-radius:7px;font:600 12px/1.3 system-ui;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.story-head #centerObject {margin-left:auto;margin-right:5px}
+/* Leave the centre reticle clear above a scrollable card. */
+#object {max-height:max(96px,calc(50% - 86px - env(safe-area-inset-bottom)))}
+@media (max-height:620px) {
+  #object {padding:7px 10px}
+  #objectStory {margin:3px 0;line-height:1.45;text-wrap:pretty}
+  #object .story-photo {margin-top:3px}
+}
+.story-head {gap:6px;margin:-6px -6px 0 0}
+.story-head b {min-width:0;overflow-wrap:anywhere}
+.story-head button {width:44px;height:44px}
+.story-head svg {width:18px;height:18px}
+.story-head #centerObject {margin-left:auto}
 #meteorPreview {margin:0 0 9px;min-height:34px;padding:5px 12px}
 @media(prefers-reduced-motion:reduce){.target-pin::before {animation:none;opacity:.7}}
 

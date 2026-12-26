@@ -14,6 +14,7 @@ async function mapPage(t) {
     const url = new URL(route.request().url());
     const file = path.join(root, url.pathname.endsWith('/') ? url.pathname+'index.html' : url.pathname);
     const allowed = file.startsWith(path.join(root,'star')+path.sep)
+      || file === path.join(root,'shared/location/regional-weather.mjs')
       || file === path.join(root,'shared/pwa/push-notifications.js');
     if (url.hostname !== 'fixture.test' || !allowed || !fs.existsSync(file)) return route.abort();
     return route.fulfill({path:file});
@@ -89,5 +90,58 @@ test('Star shows why a planet is out of view without covering the altitude marke
     assert.match(await page.locator('#objectDetails').innerText(), /지평선 위/);
     assert.ok(await sign.isHidden());
     await page.locator('#closeObject').click();
+  }
+});
+
+test('Selected constellation and Milky Way follow the sky on resume, until manual movement', async t => {
+  const page = await mapPage(t);
+  await page.setViewportSize({width:320,height:568});
+  const time = hour => page.clock.setFixedTime(new Date(Date.UTC(2026,11,26,hour)));
+  const heading = () => page.locator('#angle').textContent();
+  const resume = async hour => {
+    await time(hour);
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    });
+  };
+  const centered = async () => {
+    await page.waitForFunction(() => document.querySelector('#objectDetails').textContent
+      .split(' · ')[0].endsWith(' '+document.querySelector('#angle').textContent));
+    return heading();
+  };
+  await time(12);
+  await page.goto('https://fixture.test/star/');
+  await page.locator('#picker').click();
+  await page.locator('#cards button').filter({hasText:'오리온'}).first().click();
+  const start = await centered();
+  await page.locator('#targetGuide[data-kind="target"]').waitFor({state:'visible'});
+  await resume(14);
+  assert.notEqual(await centered(),start);
+  await resume(12);
+  assert.equal(await centered(),start);
+  for (const name of ['오리온','은하수']) {
+    if (name==='은하수') await page.locator('#milkyWayPicker').click();
+    assert.match(await page.locator('#objectName').innerText(),new RegExp(name));
+    const before = await centered();
+    await resume(14);
+    assert.notEqual(await centered(),before);
+    await page.locator('#chart').press('ArrowRight');
+    await page.waitForFunction(() => !document.querySelector('#objectDetails').textContent
+      .split(' · ')[0].endsWith(' '+document.querySelector('#angle').textContent));
+    const manual = await heading();
+    await resume(15);
+    assert.equal(await heading(),manual);
+    for (const id of ['centerObject','closeObject']) {
+      const box = await page.locator('#'+id).boundingBox();
+      assert.ok(box.width>=44 && box.height>=44 && box.x+box.width<=320);
+    }
+    await page.locator('#centerObject').click();
+    assert.notEqual(await centered(),manual);
+    await page.locator('#closeObject').click();
+    const released = await heading();
+    await resume(12);
+    assert.equal(await heading(),released);
+    assert.ok(await page.locator('#object').isHidden());
   }
 });
