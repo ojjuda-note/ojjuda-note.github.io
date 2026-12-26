@@ -219,12 +219,13 @@ for (const store of [false,true]) test('group switches in the same document by s
       const layout=await groups.locator('.group-room-hero').evaluate(hero=>{
         const r=hero.getBoundingClientRect();
         const nodes=[hero.querySelector('h1'),hero.querySelector('.room-back'),hero.querySelector('.room-more-toggle')];
-        return {hero:r.toJSON(),visible:nodes.map(n=>{
+        return {hero:r.toJSON(),fullWidth:hero.querySelector('.hero-top').getBoundingClientRect().width>=r.width-2,visible:nodes.map(n=>{
           const b=n.getBoundingClientRect(),hit=n.getRootNode().elementFromPoint(b.x+b.width/2,b.y+b.height/2);
           return b.height>=20&&b.width>0&&b.top>=r.top&&b.bottom<=r.bottom+1&&b.left>=r.left&&b.right<=r.right+1&&(hit===n||n.contains(hit));
         })};
       });
       assert.deepEqual(layout.visible,[true,true,true],JSON.stringify(layout));
+      assert.ok(layout.fullWidth,'the header spans the group card even if its cover fails');
       const controls=await groups.locator('.room-toolbar .view button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
       assert.ok(controls.every((r,i)=>r.height>=44&&(!i||r.left>=controls[i-1].right+4)),'view controls have distinct touch targets');
     }

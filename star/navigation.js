@@ -73,7 +73,7 @@ async function display(url,initial=false){
         }
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261226-evening2'),import('./share.js?v=20261222-sleep3')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261226-evening3'),import('./share.js?v=20261222-sleep3')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
           if(!signal.aborted)status.hidden=true;
@@ -95,7 +95,7 @@ async function display(url,initial=false){
       sleepUI.resume();
       signal.addEventListener('abort',()=>sleepUI.suspend(),{once:true});
     }else{
-      const {showStories}=await import('./story-hub.js?v=20261226-ux1');
+      const {showStories}=await import('./story-hub.js?v=20261226-evening3');
       if(!signal.aborted)await showStories(url,signal);
     }
     if(signal.aborted)return;

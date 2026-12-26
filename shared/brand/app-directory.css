@@ -91,4 +91,4 @@ dialog.od-quick-menu .od-close{display:block;margin:0 0 8px auto;min-height:44px
 .sky-app .mode-switch .od-launch-button{min-height:36px}
 
 
-#map-screen .mode-switch:has(ojjuda-app-switcher){grid-template-columns:repeat(2,86px) auto;gap:3px;align-items:center}
+:is(#map-screen,#sleep-screen) .mode-switch:has(ojjuda-app-switcher){grid-template-columns:repeat(2,86px) auto;gap:3px;align-items:center}

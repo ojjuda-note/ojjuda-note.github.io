@@ -221,3 +221,8 @@ body.world-redesign .main .space-search:focus {outline:2px solid var(--accent);o
  :host(#world-group-tab) #app .room-toolbar .group-search-form{grid-column:1;grid-row:2}
  :host(#world-group-tab) #app .room-toolbar .room-compose{grid-column:2;grid-row:2}
 }
+:host(#world-group-tab) #app .hero.group-room-hero,
+:host(#world-group-tab) #app .room-body:has(#calendar:not([hidden])) .group-room-hero:not([data-cover]){
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;align-items:stretch
+}
+:host(#world-group-tab) #app .hero.group-room-hero .room-more-toggle{min-width:44px;width:44px}

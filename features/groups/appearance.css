@@ -192,3 +192,8 @@
 .hero.group-room-hero .room-back{padding:4px 8px}
 .room-toolbar .view{display:flex;gap:8px;min-width:0}
 .room-toolbar .view button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 7px;white-space:nowrap;border-radius:10px}
+/* A failed/absent cover cannot reserve a blank row, and the header spans the full card. */
+.hero.group-room-hero,.hero.group-room-hero[data-cover]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;align-items:stretch}
+.hero.group-room-hero .group-artwork[data-failed]{display:none}
+.hero.group-room-hero .hero-top{justify-self:stretch;grid-template-columns:auto minmax(0,1fr) auto;box-sizing:border-box}
+.hero.group-room-hero .room-more-toggle{min-width:44px;width:44px}

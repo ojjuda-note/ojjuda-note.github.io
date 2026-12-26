@@ -5,10 +5,10 @@
     '/shared/viewport/mobile-viewport.css?v=20261106-source-folders1',
     '/groups/style.css?v=20261223-invite1',
     '/groups/composer.css?v=20261129-group-photos1',
-    '/features/groups/appearance.css?v=20261226-evening2',
+    '/features/groups/appearance.css?v=20261226-evening3',
     '/shared/share/page-share.css?v=20261123-park-share1',
     '/groups/navigation.css?v=20261208-groupcover2',
-    '/features/home/party-spaces.css?v=20261226-evening2',
+    '/features/home/party-spaces.css?v=20261226-evening3',
     '/shared/brand/mobile.css?v=20261223-warm2'
   ];
   let host, owner, board, loading;
