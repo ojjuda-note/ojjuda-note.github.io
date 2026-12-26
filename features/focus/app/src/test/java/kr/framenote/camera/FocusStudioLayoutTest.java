@@ -22,7 +22,17 @@ public class FocusStudioLayoutTest {
         try (ActivityController<FocusGalleryActivity> host = Robolectric.buildActivity(FocusGalleryActivity.class).setup()) {
             FocusGalleryActivity gallery=host.get();
             View bottom=ReflectionHelpers.getField(gallery,"bottom");
-            assertEquals(View.GONE,bottom.getVisibility());
+            // An empty library may offer a two-photo picker immediately.
+            // Selection-only actions must remain hidden in either state.
+            if(bottom.getVisibility()==View.VISIBLE){
+                assertTrue((boolean)ReflectionHelpers.getField(gallery,"loaded"));
+                assertTrue(((java.util.List<?>)ReflectionHelpers.getField(gallery,"items")).isEmpty());
+                assertEquals(View.GONE,((View)ReflectionHelpers.getField(gallery,"edit")).getVisibility());
+                assertEquals(View.GONE,((View)ReflectionHelpers.getField(gallery,"more")).getVisibility());
+                TextView picker=ReflectionHelpers.getField(gallery,"quickAction");
+                assertEquals(View.VISIBLE,picker.getVisibility());
+                assertEquals("색감·조명 복사",picker.getText().toString());
+            }else assertEquals(View.GONE,bottom.getVisibility());
             gallery.onNewIntent(new Intent().putExtra("section","내작업"));
             TextView title=ReflectionHelpers.getField(gallery,"title");
             assertEquals("갤러리",title.getText().toString());
