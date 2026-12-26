@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {selectMonthlyTheme} from '../shared/app-icons/monthly.mjs';
+import {adminTheme} from '../shared/app-icons/monthly.mjs';
 import {toKstDate} from '../shared/app-icons/selector.mjs';
 
 const REPO = fileURLToPath(new URL('../', import.meta.url));
@@ -40,7 +40,7 @@ export function buildAdminMonthlyIcon({outputRoot, sourceRoot = REPO, date = new
   // Small preview/test stages may omit the administrator app entirely.
   if (!existsSync(manifestFile)) return null;
   const calendar = JSON.parse(readFileSync(join(sourceRoot, 'shared/app-icons/calendar.json'), 'utf8'));
-  const theme = selectMonthlyTheme(date, calendar);
+  const theme = adminTheme(date, calendar);
   const command = imageMagick();
   let selected;
   for (const name of THEMES) {

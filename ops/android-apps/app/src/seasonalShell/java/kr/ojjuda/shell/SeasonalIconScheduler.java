@@ -27,10 +27,13 @@ public final class SeasonalIconScheduler {
     private static void scheduleSafely(Context context, boolean clockWasSet) {
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);
         if (scheduler == null) return;
+        // Sleep has no boot permission. It can still schedule within the current boot.
+        boolean persisted = context.checkSelfPermission(android.Manifest.permission.RECEIVE_BOOT_COMPLETED)
+            == android.content.pm.PackageManager.PERMISSION_GRANTED;
         ComponentName service = new ComponentName(context, SeasonalIconJobService.class);
         if (scheduler.getPendingJob(PERIODIC) == null) {
             scheduler.schedule(new JobInfo.Builder(PERIODIC, service)
-                .setPeriodic(6 * 60 * 60 * 1000L, 60 * 60 * 1000L).setPersisted(true).build());
+                .setPeriodic(6 * 60 * 60 * 1000L, 60 * 60 * 1000L).setPersisted(persisted).build());
         }
         long now = System.currentTimeMillis();
         long elapsed = SystemClock.elapsedRealtime();
@@ -52,6 +55,6 @@ public final class SeasonalIconScheduler {
         long delay = Math.max(1000, boundary - now);
         scheduler.schedule(new JobInfo.Builder(id, service).setExtras(extras)
             .setMinimumLatency(delay).setOverrideDeadline(delay + 2 * 60 * 60 * 1000L)
-            .setPersisted(true).build());
+            .setPersisted(persisted).build());
     }
 }

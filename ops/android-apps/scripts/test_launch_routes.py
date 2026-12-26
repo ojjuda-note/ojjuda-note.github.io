@@ -155,7 +155,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                     launchers = [a for a in all_aliases if a.find(
                         "intent-filter/category[@" + ANDROID + "name='android.intent.category.LAUNCHER']") is not None]
                     enabled = [a for a in launchers if a.get(ANDROID + "enabled") == "true"]
-                    self.assertEqual(len(launchers), 15)
+                    self.assertEqual(len(launchers), 28)
                     self.assertEqual([a.get(ANDROID + "name") for a in enabled],
                                      ["${applicationId}.icon." + initial])
                     self.assertEqual([a.get(ANDROID + "name") for a in launchers],
@@ -167,6 +167,7 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                                      ["${applicationId}.icon.default"] if app in ("lifetime", "star") else [])
                     for a in bridge:
                         self.assertIsNone(a.find("intent-filter"))
+                    self.assertIsNotNone(xml.find(".//service[@" + ANDROID + "name='kr.ojjuda.shell.SeasonalIconJobService']"))
                     if app == "sleep":
                         self.assertNotIn("trusted", flavor_manifest(app, initial))
                         self.assertEqual(xml.find(".//service").get(ANDROID + "foregroundServiceType"), "mediaPlayback")
@@ -176,17 +177,20 @@ class TestNativeLaunchRoutes(unittest.TestCase):
                     self.assertIsNotNone(xml.find(".//activity[@" + ANDROID + "name='${applicationId}.LauncherActivity']"))
 
     def test_initial_theme_matches_the_korean_calendar(self):
-        self.assertEqual(len(set(LAUNCHER_ART.values())), 15)
-        for month in range(1, 12):
-            self.assertEqual(LAUNCHER_ART[initial_theme(date(2036, month, 12))], f"m{month:02}")
+        self.assertEqual(len(set(LAUNCHER_ART.values())), 24)
+        for month in range(1, 13):
+            self.assertEqual(LAUNCHER_ART[initial_theme(date(2036, month, 17))], f"m{month:02}")
         for day, expected in [
-            ("2026-11-30", "m11"), ("2026-12-01", "christmas"), ("2026-12-25", "christmas"),
-            ("2026-12-26", "newyear"), ("2027-01-01", "newyear"), ("2027-01-02", "winter"),
+            ("2026-11-30", "m11"), ("2026-12-01", "m12"), ("2026-12-18", "christmas"), ("2026-12-25", "christmas"),
+            ("2026-12-26", "newyear"), ("2027-01-01", "newyear"), ("2027-01-02", "m01"), ("2028-02-22", "m02"), ("2028-02-23", "samil"),
         ]:
             self.assertEqual(initial_theme(date.fromisoformat(day)), expected)
         for event in json.loads(CALENDAR_PATH.read_text())["datedEvents"]:
             for name in ("start", "eventDate", "end"):
-                self.assertEqual(initial_theme(date.fromisoformat(event[name])), event["theme"])
+                expected = event['theme']
+                if event[name] in ('2030-05-02', '2033-04-29'):
+                    expected = 'children'
+                self.assertEqual(initial_theme(date.fromisoformat(event[name])), expected, event[name])
 
     def test_generated_native_resources_use_approved_start(self):
         # Android CI runs this test immediately after prepare_resources.py.

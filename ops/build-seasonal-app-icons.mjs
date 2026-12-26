@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {getThemeSelection} from '../shared/app-icons/selector.mjs';
+import {getThemeSelection, THEME_IDS as THEMES} from '../shared/app-icons/selector.mjs';
 import {buildAdminMonthlyIcon} from './build-admin-monthly-icon.mjs';
 
 const REPO = fileURLToPath(new URL('../', import.meta.url));
@@ -14,11 +14,15 @@ const RENDERER = 'seasonal-v1';
 const APPS = {
   agit: {directory: '', manifest: 'manifest.webmanifest'},
   park: {directory: 'park/assets', manifest: 'park/manifest.webmanifest'},
-  pajang: {directory: 'features/pajang/assets', manifest: 'features/pajang/manifest.webmanifest'}
+  pajang: {directory: 'features/pajang/assets', manifest: 'features/pajang/manifest.webmanifest'},
+  lifetime: {directory: 'lifetime', manifest: 'lifetime/manifest.webmanifest'},
+  star: {directory: 'star', manifest: 'star/manifest.webmanifest'},
+  sleep: {directory: 'sleep', manifest: 'sleep/manifest.webmanifest'},
+  focus: {directory: 'focus', manifest: 'focus/manifest.webmanifest'}
 };
 const SIZES = {'icon-192.png': 192, 'icon-512.png': 512, 'apple-touch-icon.png': 180, 'icon-maskable-512.png': 512};
-const THEMES = ['spring', 'summer', 'autumn', 'winter', 'newyear', 'seollal', 'chuseok', 'christmas'];
-const ENTRIES = ['index.html', 'world.html', 'park/index.html', 'features/pajang/index.html', 'features/pajang/station.html'];
+const ENTRIES = ['index.html', 'world.html', 'park/index.html', 'features/pajang/index.html', 'features/pajang/station.html',
+  'lifetime/index.html', 'star/index.html', 'sleep/index.html', 'focus/index.html'];
 const RUNTIMES = ['shared/pwa/app-identity.js', 'shared/pwa/pwa-install.js'];
 
 function imageMagick() {
@@ -67,9 +71,10 @@ export function buildSeasonalIcons({outputRoot, sourceRoot = REPO, date = new Da
   sourceRoot = resolve(sourceRoot);
   const calendar = JSON.parse(readFileSync(join(sourceRoot, 'shared/app-icons/calendar.json'), 'utf8'));
   const selection = getThemeSelection(date, calendar);
-  if (!THEMES.includes(selection.theme)) throw new Error('Unknown selected icon theme.');
+  if (selection.reason === 'fallback' || !THEMES.includes(selection.theme)) throw new Error('Unknown selected icon theme.');
   const command = imageMagick();
   const artwork = {};
+  const checked = new Set();
 
   // Missing future artwork must fail now, before an unattended event-day build.
   // All generated sources are square, opaque, and composed for the maskable safe circle.
@@ -81,9 +86,13 @@ export function buildSeasonalIcons({outputRoot, sourceRoot = REPO, date = new Da
       if (!bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
         throw new Error(`Seasonal icon must be PNG: ${app}/${theme}.png`);
       }
-      const dimensions = run(command, [file, '-format', '%w %h %[opaque]', 'info:']).toLowerCase();
-      if (dimensions !== '1024 1024 true') throw new Error(`Seasonal icon must be opaque 1024×1024: ${app}/${theme}.png`);
-      if (theme === selection.theme) artwork[app] = {file, hash: createHash('sha256').update(bytes).digest('hex')};
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      if (!checked.has(hash)) {
+        const dimensions = run(command, [file, '-format', '%w %h %[opaque]', 'info:']).toLowerCase();
+        if (dimensions !== '1024 1024 true') throw new Error(`Seasonal icon must be opaque 1024×1024: ${app}/${theme}.png`);
+        checked.add(hash);
+      }
+      if (theme === selection.theme) artwork[app] = {file, hash};
     }
   }
 
@@ -127,7 +136,9 @@ export function buildSeasonalIcons({outputRoot, sourceRoot = REPO, date = new Da
   if (existsSync(join(outputRoot, 'pajang/index.html'))) entries.push('pajang/index.html');
   for (const relative of entries) {
     const file = join(outputRoot, relative);
-    let html = reviseAssetURLs(readFileSync(file, 'utf8'), iconPaths, revision);
+    const local = Object.values(APPS).some(config => relative === config.directory + '/index.html')
+      ? Object.keys(SIZES).flatMap(name => [name, './' + name]) : [];
+    let html = reviseAssetURLs(readFileSync(file, 'utf8'), [...iconPaths, ...local], revision);
     html = reviseAssetURLs(html, RUNTIMES.map((path) => '/' + path), scriptRevision);
     textOutputs.set(file, html);
   }
@@ -173,8 +184,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       options[flag === '--date' ? 'date' : 'sourceRoot'] = args.shift();
     }
     const result = buildSeasonalIcons(options);
-    // The tester cards use the approved monthly vectors, independently
-    // of the existing three-app PWA manifests and eight-theme PNG packaging.
+    // Cards and public PNGs use the same calendar IDs.
     run('python3', [join(REPO, 'ops/build-monthly-web-icons.py'), resolve(outputRoot)]);
     const admin = buildAdminMonthlyIcon(options);
     process.stdout.write(JSON.stringify({date: result.date, theme: result.theme, revision: result.revision, admin}) + '\n');

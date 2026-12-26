@@ -40,25 +40,16 @@ public final class CalendarConfig {
             throw new JSONException("Unexpected theme IDs");
         String[] months = new String[13];
         JSONArray seasons = root.getJSONArray("seasons");
-        if (seasons.length() != 4) throw new JSONException("Four seasons required");
-        Set<String> seen = new HashSet<>();
-        for (int i = 0; i < seasons.length(); i++) {
-            JSONObject season = seasons.getJSONObject(i);
-            String theme = season.getString("theme");
-            if (!(theme.equals("spring") || theme.equals("summer") || theme.equals("autumn") || theme.equals("winter")) || !seen.add(theme))
-                throw new JSONException("Invalid season");
-            JSONArray list = season.getJSONArray("months");
-            if (list.length() == 0) throw new JSONException("Empty season");
-            for (int j = 0; j < list.length(); j++) {
-                Object value = list.get(j);
-                if (!(value instanceof Number) || ((Number) value).doubleValue() != ((Number) value).intValue())
-                    throw new JSONException("Invalid month");
-                int month = ((Number) value).intValue();
-                if (month < 1 || month > 12 || months[month] != null) throw new JSONException("Duplicate month");
-                months[month] = theme;
-            }
+        if (seasons.length() != 12) throw new JSONException("Twelve months required");
+        for (int month = 1; month <= 12; month++) {
+            JSONObject item = seasons.getJSONObject(month - 1);
+            JSONArray list = item.getJSONArray("months");
+            String id = Theme.ALL[month - 1];
+            if (!id.equals(item.getString("theme")) || list.length() != 1 ||
+                !(list.get(0) instanceof Number) || ((Number) list.get(0)).doubleValue() != month)
+                throw new JSONException("Invalid month");
+            months[month] = id;
         }
-        for (int month = 1; month <= 12; month++) if (months[month] == null) throw new JSONException("Missing month");
         JSONArray annual = root.getJSONArray("annualEvents");
         JSONArray dated = root.getJSONArray("datedEvents");
         if (annual.length() + dated.length() > MAX_EVENTS) throw new JSONException("Too many events");
@@ -78,7 +69,7 @@ public final class CalendarConfig {
                 int priority = integer(item, "priority", -1);
                 if (!id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}") || !Theme.CALENDAR.contains(theme) || priority < 0 || priority > 1000) continue;
                 String start = item.getString("start"), end = item.getString("end"), eventDate = item.getString("eventDate");
-                Event event = new Event(id, theme, priority, annual, start, end, eventDate);
+                Event event = new Event(id, theme, priority, annual, start, end, eventDate, integer(item, "leadDays", -1));
                 event.validate();
                 if (!ids.add(id)) continue;
                 result.add(event);
@@ -108,19 +99,8 @@ public final class CalendarConfig {
         return winner == null ? months[today.getMonthValue()] : winner.event.theme;
     }
 
-    /** Keep the shared v1 web calendar intact. Android adds monthly artwork locally. */
-    public String selectLauncher(long epochMillis) {
-        return selectLauncher(Instant.ofEpochMilli(epochMillis).atZone(SEOUL).toLocalDate());
-    }
-
-    public String selectLauncher(LocalDate today) {
-        String event = select(today);
-        int month = today.getMonthValue(), day = today.getDayOfMonth();
-        if (month == 12) return day <= 25 ? "christmas" : "newyear";
-        if (month == 1 && day == 1) return "newyear";
-        if ("seollal".equals(event) || "chuseok".equals(event)) return event;
-        return Theme.ALL[month - 1];
-    }
+    public String selectLauncher(long epochMillis) { return select(epochMillis); }
+    public String selectLauncher(LocalDate today) { return select(today); }
 
     private static LocalDate date(String s) {
         if (!s.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new IllegalArgumentException("Invalid date format");
@@ -138,9 +118,10 @@ public final class CalendarConfig {
 
     private static final class Event {
         final String id, theme, start, end, eventDate;
-        final int priority;
+        final int priority, leadDays;
         final boolean annual;
-        Event(String id, String theme, int priority, boolean annual, String start, String end, String eventDate) {
+        Event(String id, String theme, int priority, boolean annual, String start, String end, String eventDate, int leadDays) {
+            this.leadDays = leadDays;
             this.id = id; this.theme = theme; this.priority = priority; this.annual = annual;
             this.start = start; this.end = end; this.eventDate = eventDate;
         }
@@ -169,7 +150,11 @@ public final class CalendarConfig {
                 year = firstYear + (c.compareTo(a) < 0 ? 1 : 0);
             }
             if (year < 1 || year > 9999) return null;
-            try { return new Occurrence(this, atYear(c, year)); }
+            try {
+                LocalDate day = atYear(c, year);
+                if (leadDays == 7 && ChronoUnit.DAYS.between(today, day) > 7) return null;
+                return new Occurrence(this, day);
+            }
             catch (DateTimeException ignored) { return null; }
         }
         static boolean within(MonthDay value, MonthDay start, MonthDay end) {

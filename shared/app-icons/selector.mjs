@@ -1,12 +1,9 @@
 /** Pure, shared calendar rules. No clock, network, filesystem, or DOM access. */
-export const THEME_IDS = Object.freeze([
-  'spring', 'summer', 'autumn', 'winter',
-  'newyear', 'seollal', 'chuseok', 'christmas',
+const MONTHS = Array.from({length: 12}, (_, i) => 'm' + String(i + 1).padStart(2, '0'));
+export const THEME_IDS = Object.freeze([...MONTHS,
+  'newyear', 'seollal', 'samil', 'children', 'buddha', 'memorial',
+  'liberation', 'chuseok', 'foundation', 'hangeul', 'dongji', 'christmas',
 ]);
-
-const SEASONS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer',
-  'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
-const SEASON_IDS = new Set(['spring', 'summer', 'autumn', 'winter']);
 const THEMES = new Set(THEME_IDS);
 const DAY_MS = 86_400_000;
 const KST_OFFSET_MS = 9 * 3_600_000;
@@ -58,21 +55,15 @@ function validConfig(calendar) {
       calendar.schemaVersion !== 1 || calendar.timezone !== 'Asia/Seoul' ||
       !Array.isArray(calendar.themes) || calendar.themes.length !== THEME_IDS.length ||
       new Set(calendar.themes).size !== THEME_IDS.length || !calendar.themes.every(theme => THEMES.has(theme)) ||
-      !Array.isArray(calendar.seasons) || calendar.seasons.length !== 4 ||
+      !Array.isArray(calendar.seasons) || calendar.seasons.length !== 12 ||
       !Array.isArray(calendar.annualEvents) || !Array.isArray(calendar.datedEvents) ||
       calendar.annualEvents.length + calendar.datedEvents.length > 512) return false;
 
-  const months = new Set();
-  const seasons = new Set();
-  for (const season of calendar.seasons) {
-    if (!season || !SEASON_IDS.has(season.theme) || seasons.has(season.theme) || !Array.isArray(season.months) || !season.months.length) return false;
-    seasons.add(season.theme);
-    for (const month of season.months) {
-      if (!Number.isInteger(month) || month < 1 || month > 12 || months.has(month)) return false;
-      months.add(month);
-    }
-  }
-  return months.size === 12;
+  return MONTHS.every((theme, i) => {
+    const entry = calendar.seasons[i];
+    return entry?.theme === theme && Array.isArray(entry.months) &&
+      entry.months.length === 1 && entry.months[0] === i + 1;
+  });
 }
 
 function withinAnnualRange(value, start, end) {
@@ -104,18 +95,21 @@ function activeEvent(event, date, annual) {
   const eventDate = `${String(eventYear).padStart(4, '0')}-${event.eventDate}`;
   // Annual February 29 events have no observance in a common year.
   if (!isDate(eventDate)) return null;
+  // The annual range starts in a common year. March 1 moves one day
+  // farther away from Feb 22 in leap years. Count actual calendar days.
+  if (event.leadDays === 7 && epochDay(eventDate) - epochDay(date) > 7) return null;
   return { event, distance: Math.abs(epochDay(eventDate) - epochDay(date)) };
 }
 
 /**
  * Inclusive ranges; the event occurring today wins, then priority, then proximity,
- * then ASCII event id. Bad event entries are ignored; bad calendars use seasons.
+ * then ASCII event id. Bad event entries are ignored; bad calendars use the local month.
  */
 export function getThemeSelection(input, calendar) {
   const date = toKstDate(input);
   const month = Number(date.slice(5, 7));
   if (!validConfig(calendar)) {
-    return { theme: SEASONS[month - 1], date, reason: 'fallback', eventId: null };
+    return { theme: MONTHS[month - 1], date, reason: 'fallback', eventId: null };
   }
   const candidates = [];
   const ids = new Set();
@@ -135,7 +129,7 @@ export function getThemeSelection(input, calendar) {
     return { theme: event.theme, date, reason: 'event', eventId: event.id };
   }
   const theme = calendar.seasons.find(season => season.months.includes(month)).theme;
-  return { theme, date, reason: 'season', eventId: null };
+  return { theme, date, reason: 'month', eventId: null };
 }
 
 export function selectTheme(input, calendar) {

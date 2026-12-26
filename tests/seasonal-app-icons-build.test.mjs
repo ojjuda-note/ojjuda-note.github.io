@@ -10,11 +10,14 @@ import {buildAdminMonthlyIcon} from '../ops/build-admin-monthly-icon.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const apps = {
+  ...Object.fromEntries(['lifetime', 'star', 'sleep', 'focus'].map(app =>
+    [app, {directory: app, manifest: app + '/manifest.webmanifest'}])),
   agit: {directory: '', manifest: 'manifest.webmanifest'},
   park: {directory: 'park/assets', manifest: 'park/manifest.webmanifest'},
   pajang: {directory: 'features/pajang/assets', manifest: 'features/pajang/manifest.webmanifest'}
 };
-const colors = {spring: '#ee9999', summer: '#22aa66', autumn: '#bb6611', winter: '#66aadd', newyear: '#ddbb66', seollal: '#ee88aa', chuseok: '#aa7733', christmas: '#aa3322'};
+const themes = JSON.parse(readFileSync(join(repo, 'shared/app-icons/calendar.json'))).themes;
+const colors = Object.fromEntries(themes.map(id => [id, id === 'm07' ? '#22aa66' : '#bb6611']));
 const command = ['magick', 'convert'].find((name) => {
   const result = spawnSync(name, ['-version'], {encoding: 'utf8'});
   return result.status === 0 && result.stdout.includes('ImageMagick');
@@ -37,7 +40,8 @@ function fixture(t) {
     copyFileSync(join(repo, path), join(source, path));
   }
   for (const path of [
-    'manifest.webmanifest', 'park/manifest.webmanifest', 'features/pajang/manifest.webmanifest',
+    ...Object.values(apps).map(app => app.manifest),
+    'star/index.html', 'lifetime/index.html', 'sleep/index.html', 'focus/index.html',
     'shared/pwa/app-identity.js', 'shared/pwa/pwa-install.js',
     'index.html', 'world.html', 'park/index.html', 'features/pajang/index.html', 'features/pajang/station.html'
   ]) {
@@ -63,8 +67,8 @@ test('packaging selects the KST artwork, creates usable PNGs, and preserves ever
   const original = Object.fromEntries(Object.entries(apps).map(([key, config]) => [key, JSON.parse(readFileSync(join(options.outputRoot, config.manifest), 'utf8'))]));
   const state = buildSeasonalIcons({...options, date: '2026-07-14T15:00:00Z'});
   assert.equal(state.date, '2026-07-15');
-  assert.equal(state.theme, 'summer');
-  assert.match(state.revision, /^seasonal-v1-summer-[a-f0-9]{12}$/);
+  assert.equal(state.theme, 'm07');
+  assert.match(state.revision, /^seasonal-v1-m07-[a-f0-9]{12}$/);
   for (const [key, config] of Object.entries(apps)) {
     const current = JSON.parse(readFileSync(join(options.outputRoot, config.manifest), 'utf8'));
     const {icons: beforeIcons, ...beforeIdentity} = original[key];
@@ -103,7 +107,7 @@ test('ordinary dates do not churn icon URLs, but a seasonal change updates artwo
   assert.equal(nextDay.scriptRevision, summer.scriptRevision);
   assert.deepEqual(readFileSync(join(options.outputRoot, 'icon-512.png')), original);
   const autumn = buildSeasonalIcons({...options, date: '2026-10-15'});
-  assert.equal(autumn.theme, 'autumn');
+  assert.equal(autumn.theme, 'm10');
   assert.notEqual(autumn.revision, summer.revision);
   assert.notDeepEqual(readFileSync(join(options.outputRoot, 'icon-512.png')), original);
   assert.equal(JSON.parse(readFileSync(join(options.outputRoot, 'shared/app-icons/current.json'), 'utf8')).revision, autumn.revision);
@@ -152,4 +156,14 @@ test('administrator packaging follows Korean midnight, preserves identity, and v
     assert.ok(readFileSync(join(outputRoot, entry), 'utf8').includes('/admin/app/icon-192.png?v=' + newyear.revision));
   }
   assert.equal(buildAdminMonthlyIcon({outputRoot, date: '2026-12-27'}).revision, newyear.revision);
+});
+
+test('the event-day build follows Korean priority and selects all seven public paths', t => {
+  const options = fixture(t);
+  const state = buildSeasonalIcons({...options, date: '2026-12-22'});
+  assert.equal(state.theme, 'dongji');
+  assert.deepEqual(Object.keys(state.apps).sort(), Object.keys(apps).sort());
+  for (const [id, item] of Object.entries(state.apps)) {
+    assert.equal(item.source, 'brand/app-icons/seasonal/' + id + '/dongji.png');
+  }
 });

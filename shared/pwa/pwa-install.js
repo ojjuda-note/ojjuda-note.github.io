@@ -6,7 +6,7 @@
   const root = document.documentElement;
   const app = window.OjjudaAppIdentity || Object.freeze({
     key: 'agit', name: '오쭈다 라운지', path: '/world.html',
-    icon: '/icon-192.png?v=seasonal-v1-autumn-d0c431c01ed9',
+    icon: '/icon-192.png?v=seasonal-v1-newyear-28be0e00e512',
     note: '게임과 오쭈다 마음을 이용하려면 인터넷 연결이 필요해요.'
   });
   const displayMode = window.matchMedia('(display-mode: standalone)');

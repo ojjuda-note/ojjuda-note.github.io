@@ -18,7 +18,15 @@ val prepareSeasonalResources by tasks.registering(Exec::class) {
     outputs.dir(layout.buildDirectory.dir("generated/seasonal"))
 }
 
-// Sleep uses a standalone native launcher. Keep the seasonal shell in the existing variants.
+// Sleep uses a standalone player. Only bring in the common icon lifecycle.
+val sleepIcons by tasks.registering(Sync::class) {
+    from("src/seasonalShell/java") {
+        include("kr/ojjuda/shell/SeasonalIcon*.java", "kr/ojjuda/shell/CalendarStore.java",
+                "kr/ojjuda/shell/SeasonalApplication.java")
+    }
+    into(layout.buildDirectory.dir("generated/sleepIcons/java"))
+}
+
 val originalApps = listOf("agit", "park", "pajang")
 val newerApps = listOf("lifetime", "star")
 val appFlavors = originalApps + newerApps + "admin" + "sleep"
@@ -59,6 +67,7 @@ android {
         }
     }
     sourceSets {
+        getByName("sleep").java.srcDir(sleepIcons)
         getByName("main").manifest.srcFile(layout.buildDirectory.file("generated/seasonal/main/AndroidManifest.xml"))
         appFlavors.forEach { app ->
             getByName(app).manifest.srcFile(layout.buildDirectory.file("generated/seasonal/$app/AndroidManifest.xml"))

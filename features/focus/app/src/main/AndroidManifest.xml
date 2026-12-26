@@ -52,6 +52,58 @@
         <activity android:name=".VideoActivity" android:exported="false" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" android:screenOrientation="fullUser"/>
         <activity android:name=".MainActivity" android:enableOnBackInvokedCallback="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" android:label="${launcherLabel}" android:exported="true" android:screenOrientation="fullUser"/>
         <!-- Keep .MainActivity available to explicit intents. Switch only its launcher aliases. -->
+        <activity-alias android:name="${applicationId}.icon.m01" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_m01" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m01">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.m03" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_m03" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m03">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.m06" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_m06" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m06">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.m09" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_m09" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m09">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.m12" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_m12" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m12">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.samil" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_samil" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_samil">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.children" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_children" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_children">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.buddha" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_buddha" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_buddha">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.memorial" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_memorial" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_memorial">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.liberation" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_liberation" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_liberation">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.foundation" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_foundation" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_foundation">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.hangeul" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_hangeul" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_hangeul">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.icon.dongji" android:targetActivity=".MainActivity"
+            android:enabled="@bool/launcher_dongji" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_dongji">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
         <activity-alias android:name="${applicationId}.icon.winter" android:targetActivity=".MainActivity"
             android:enabled="@bool/launcher_winter" android:exported="true" android:label="${launcherLabel}" android:icon="@mipmap/icon_m01">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

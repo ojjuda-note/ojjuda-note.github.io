@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  import('/shared/app-icons/monthly.mjs?v=20261210-monthly1')
+  import('/shared/app-icons/monthly.mjs?v=20261226-monthly2')
     .then(({mountMonthlyIcons}) => mountMonthlyIcons(document))
     .catch(() => {});
 
