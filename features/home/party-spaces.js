@@ -174,6 +174,25 @@
         toggle.disabled=!!word;
         refresh();
       }
+      const directory=root.querySelector('ojjuda-directory[current="agit"][data-ready]');
+      if(directory){
+        let found=false;
+        for(const section of directory.querySelectorAll('.od-grid,.od-info')){
+          const heading=section.previousElementSibling;
+          const all=matches(heading?.textContent||'');
+          let visible=false;
+          for(const item of section.children){
+            const show=all||matches(item.textContent);
+            item.classList.toggle('space-omit',!show);
+            if(show)visible=true;
+          }
+          heading?.classList.toggle('space-omit',!visible);
+          section.classList.toggle('space-omit',!visible);
+          if(visible)found=true;
+        }
+        directory.classList.toggle('space-omit',!found);
+        if(found)count++;
+      }
       msg.hidden=!!count;
     });
     groups[0].parentElement.before(field,msg);
