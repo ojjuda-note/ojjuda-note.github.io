@@ -566,7 +566,12 @@ final class Proportions {
         private final int[] rgb;
         private final byte[] allowed=new byte[GRID*GRID];
 
-        PairTexture(Bitmap sample){
+        private final boolean confirmedWindow;
+
+        PairTexture(Bitmap sample){this(sample,false);}
+
+        PairTexture(Bitmap sample,boolean confirmedWindow){
+            this.confirmedWindow=confirmedWindow;
             rgb=grid(sample);
             java.util.Arrays.fill(allowed,(byte)255);
             protectPairEdges(rgb,allowed);
@@ -643,6 +648,11 @@ final class Proportions {
         // A turn shortens the projected shoulder span without shrinking
         // the hand. Keep the usual arm and wrist radii for a frontal pair
         // when the measured shoulders are narrower than 1.5 face heights.
+        // A short, twice measured crop has less space between fixed rows.
+        // Keep the three-cell guard intact at both ends, then taper over
+        // a quarter of the free band, never less than 1.5 mesh cells.
+        boolean confirmed=pair&&texture.confirmedWindow;
+        float fade=confirmed?Math.max(1.5f/GRID,Math.min(.025f,(bottom-top-6f/GRID)*.25f)):.025f;
         float guardSpan=pair?Math.max(span,1.5f*b.height()):span;
         for(int i=0;i<alpha.length;i++){
             float x=i%GRID/(float)(GRID-1),y=i/GRID/(float)(GRID-1);
@@ -653,8 +663,8 @@ final class Proportions {
             // Leave room for both matte interpolation and the final mesh cell below the chin.
             if(pair){
                 keep*=(texture.allowed[i]&255)/255f;
-                keep*=smooth((y-Math.max(b.bottom,top)-3f/GRID)/.025f);
-                if(bottom<1)keep*=smooth((bottom-y-3f/GRID)/.025f);
+                keep*=smooth((y-Math.max(b.bottom,top)-3f/GRID)/fade);
+                if(bottom<1)keep*=smooth((bottom-y-3f/GRID)/fade);
             }
             else if(b.contains(x,y))keep=0;
             for(int arm=0;arm<2&&keep>0;arm++){
@@ -681,7 +691,10 @@ final class Proportions {
         Proportions result=new Proportions(pose,new RectF(b),alpha,aspect,true,true);
         result.partial=true;result.shouldersOnly=!hips;
         float certainty=Math.min(pts[5][2],pts[6][2]);
-        result.style(profile,.35f+.4f*smooth((certainty-.3f)/.48f));
+        // Only the double read can reach the normal profile strength.
+        // Both shoulder scores include the weaker confirmation.
+        float quality=smooth((certainty-.3f)/.48f);
+        result.style(profile,confirmed?.55f+.45f*quality:.35f+.4f*quality);
         return result;
     }
 

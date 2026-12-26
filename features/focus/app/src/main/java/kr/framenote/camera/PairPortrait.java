@@ -94,23 +94,31 @@ final class PairPortrait {
     static Proportions plan(Bitmap image,Bitmap mask,List<GroupSelfie.Face> faces,RectF[] source,
                             List<GroupSelfie.Face> full,int profile,Joints joints)throws Exception{
         if(mask==null)return null;
-        return measurePair(image,faces,source,full==null?null:()->full,profile,joints,()->mask,false);
+        return measurePair(image,faces,source,full==null?null:()->full,profile,joints,()->mask,false,null);
     }
 
     interface FullFaces { List<GroupSelfie.Face> read() throws Exception; }
     interface Matte { Bitmap read() throws Exception; }
+    interface Window { Bitmap read(Bitmap crop) throws Exception; }
+    private Window window;
+
 
     // The detector returns a fresh owned bitmap. A supplied test or replay
     // mask belongs to the caller. Both paths use exactly the same face gates.
     static Proportions detect(Bitmap image,List<GroupSelfie.Face> faces,RectF[] source,FullFaces full,
                               int profile,Joints joints,Matte matte)throws Exception{
+        return detect(image,faces,source,full,profile,joints,matte,null);
+    }
+
+    static Proportions detect(Bitmap image,List<GroupSelfie.Face> faces,RectF[] source,FullFaces full,
+                              int profile,Joints joints,Matte matte,Window window)throws Exception{
         if(source==null&&full==null)return null;
-        return measurePair(image,faces,source,full,profile,joints,matte,true);
+        return measurePair(image,faces,source,full,profile,joints,matte,true,window);
     }
 
     private static Proportions measurePair(Bitmap image,List<GroupSelfie.Face> faces,RectF[] source,
                                            FullFaces recheck,int profile,Joints joints,
-                                           Matte matte,boolean ownsMask)throws Exception{
+                                           Matte matte,boolean ownsMask,Window window)throws Exception{
         if(faces==null||faces.size()!=2)return null;
         GroupSelfie.Face a=faces.get(0),b=faces.get(1);
         if(a.bounds.centerX()>b.bounds.centerX()){GroupSelfie.Face swap=a;a=b;b=swap;}
@@ -144,6 +152,7 @@ final class PairPortrait {
             // Only the copied alpha pixels are needed during pose inference.
             if(ownsMask&&mask!=image)mask.recycle();
         }
+        pair.window=window;
         return pair.splitPair(a.bounds,b.bounds);
     }
 
@@ -520,6 +529,136 @@ final class PairPortrait {
         }
     }
 
+    // A tall frame compressed to the square segmentation input can fill in
+    // an open background between two raised sleeves. Only reconsider that
+    // failure, never a rejected pose. All coordinates remain in the still.
+    private Proportions upperWindow(RectF a,RectF b,float center,float margin,int split,int pad)throws Exception{
+        int width=image.getWidth(),height=image.getHeight();
+        if(window==null||width<128||height<2*width||w<128||h<128)return null;
+        int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
+        int y0=Math.max(0,(int)((a.centerY()+b.centerY())*.5f*height-width*.30f));
+        int large=width+width/8;
+        if(y0+large>height||Math.min(a.top,b.top)*height<=y0||start<16||width-end<16)return null;
+        Bitmap crop=Bitmap.createBitmap(image,0,y0,width,width);
+        Bitmap local=null;
+        try{
+            local=window.read(crop);
+            if(local==null||local.getWidth()!=w||local.getHeight()!=h)return null;
+            int[] line=new int[w],support=new int[w];
+            // Keep every source row of a narrow bridge in the gap. Elsewhere
+            // require continuous support before allowing a torso pixel.
+            for(int y=(int)(Math.max(a.bottom,b.bottom)*h);y<h;y++){
+                int first=(int)Math.floor(((double)y*height/h-y0)*h/width);
+                int stop=(int)Math.ceil(((double)(y+1)*height/h-y0)*h/width);
+                if(first<0||stop>h)continue;
+                local.getPixels(support,0,w,0,first,w,1);
+                for(int row=first+1;row<stop;row++){
+                    local.getPixels(line,0,w,0,row,w,1);
+                    for(int x=0;x<w;x++){
+                        boolean gap=x>=split-pad&&x<split+pad;
+                        if(gap?(line[x]>>>24)>(support[x]>>>24):(line[x]>>>24)<(support[x]>>>24))
+                            support[x]=line[x];
+                    }
+                }
+                for(int x=0;x<w;x++)if((support[x]>>>24)<(pixels[y*w+x]>>>24))pixels[y*w+x]=support[x];
+            }
+        }finally{
+            if(local!=null&&local!=crop&&local!=image)local.recycle();
+            crop.recycle();
+        }
+        int first=(int)(Math.max(a.bottom,b.bottom)*h),last=(y0+width)*h/height;
+        int run=0,needed=(int)Math.ceil(MIN_TORSO_HEIGHT*h);
+        for(int y=first;y<last&&run<needed;y++)run=separatedRow(y,split,pad)?run+1:0;
+        if(run<needed)return null;
+
+        Guide.Pose[] poses=new Guide.Pose[2];
+        float[] tops=new float[2],bottoms={(y0+width)/(float)height,(y0+width)/(float)height};
+        float aspect=width/(float)height;
+        for(int i=0;i<2;i++){
+            RectF box=i==0?a:b;
+            int x0=i==0?0:start,x1=i==0?end:width;
+            float[] drift=i==0?leftDrift:rightDrift;
+            for(int size:new int[]{width,large}){
+                Guide.Pose p=windowPose(box,i==0?leftSource:rightSource,x0,x1,y0,size,center,margin);
+                if(p==null)return null;
+                tops[i]=Math.max(tops[i],shoulders(p,box));
+                bottoms[i]=Math.min(bottoms[i],hipLine(p));
+                if(poses[i]==null){poses[i]=p;continue;}
+                float[][] prior=poses[i].p;
+                if((p.p[5][1]-p.p[6][1])*(prior[5][1]-prior[6][1])<=0)return null;
+                for(int k=0;k<=12;k++){
+                    if(k>0&&k<5)continue;
+                    float d=distance(p.p[k],poses[i].p[k],aspect);
+                    if(d>.35f*box.height())return null;
+                    prior[k][2]=Math.min(prior[k][2],p.p[k][2]);
+                    if(k>=5&&k<=10)drift[(k-5)%2]=Math.max(drift[(k-5)%2],d);
+                }
+            }
+        }
+        float top=Math.min(tops[0],tops[1]),bottom=Math.max(bottoms[0],bottoms[1]);
+        for(int i=0;i<2;i++)if(bottoms[i]-tops[i]<MIN_TORSO_HEIGHT)return null;
+        for(int y=(int)(top*h);y<Math.ceil(bottom*h);y++)if(!separatedRow(y,split,pad))return null;
+        if(!plainGap(top,bottom,split,pad,poses))return null;
+        // Neither crop owns the clasp, including when two wrists coincide.
+        // Pin the entire shared strip and everything above both shoulders.
+        int pin=(int)Math.ceil(margin*w);
+        return combine(a,b,poses[0],poses[1],split,tops[0],bottoms[0],pin,pin,0,
+                tops[1],bottoms[1],true);
+    }
+
+    private Guide.Pose windowPose(RectF face,RectF source,int start,int end,int top,int height,
+                                   float center,float margin)throws Exception{
+        Bitmap crop=Bitmap.createBitmap(image,start,top,end-start,height);
+        Guide.Pose local;
+        try{local=new Guide.Pose(joints.read(crop));}finally{crop.recycle();}
+        float[][] q=new float[17][3];
+        for(int i=0;i<=12;i++){
+            if(i>0&&i<5)continue;
+            if(!local.has(i)||local.p[i][2]<MIN_SCORE||local.p[i][2]>1)return null;
+            q[i][0]=(top+local.p[i][0]*height)/image.getHeight();
+            q[i][1]=(start+local.p[i][1]*(end-start))/image.getWidth();
+            q[i][2]=local.p[i][2];
+        }
+        Guide.Pose p=new Guide.Pose(q);
+        float aspect=image.getWidth()/(float)image.getHeight(),span=distance(q[5],q[6],aspect);
+        if(!face.contains(q[0][1],q[0][0])||!source.contains(q[0][1],q[0][0])
+                ||!distinctArms(p)||!alignedTorso(p,face,aspect,span))return null;
+        int dir=start==0?1:-1;
+        for(int k:new int[]{5,6,11,12})if((center-q[k][1])*dir<=margin)return null;
+        int inner=(q[5][1]-q[6][1])*dir>0?5:6,outer=11-inner;
+        // Ignore the ownership of touching hands only inside the pinned area.
+        // The outside arm must descend independently on connected foreground.
+        if(q[inner+4][0]>=face.centerY()||q[inner+2][0]>=q[outer][0]
+                ||q[inner+4][0]>=q[inner+2][0]||Math.abs(q[inner+4][1]-center)>margin
+                ||Math.abs(q[inner+2][1]-center)>margin
+                ||q[outer+2][0]<=q[outer][0]||q[outer+4][0]<=q[outer+2][0]
+                ||(center-q[outer+2][1])*dir<=margin||(center-q[outer+4][1])*dir<=margin
+                ||!armWithin(p,outer,aspect,Math.max(ARM_LIMIT*span,RETRY_ARM_LIMIT*torsoLength(p,aspect)))
+                ||!visibleArms(p,outer==5,outer==6))return null;
+        return p;
+    }
+
+    // Independent image evidence: a clear matte alone could miss a thin
+    // finger, veil or a bar crossing the two torsos.
+    private boolean plainGap(float top,float bottom,int split,int pad,Guide.Pose[] poses){
+        int width=image.getWidth(),height=image.getHeight();
+        int left=(split-pad)*width/w,right=(int)Math.ceil((split+pad)*(double)width/w);
+        int first=(int)(top*height),end=(int)Math.ceil(bottom*height);
+        int ref=image.getPixel((left+right)/2,first);
+        for(int y=first;y<end;y++){
+            for(int x=left;x<right;x++){
+                int c=image.getPixel(x,y);
+                if(Math.abs(Color.red(c)-Color.red(ref))>18||Math.abs(Color.green(c)-Color.green(ref))>18
+                        ||Math.abs(Color.blue(c)-Color.blue(ref))>18)return false;
+            }
+            for(Guide.Pose p:poses){
+                float axis=(p.mean(1,5,6)+p.mean(1,11,12))*.5f;
+                if(Math.abs(Portrait.luminance(image.getPixel((int)(axis*width),y))-Portrait.luminance(ref))<36)return false;
+            }
+        }
+        return true;
+    }
+
     private Proportions joinedPair(RectF a,RectF b,int required)throws Exception{
         float center=(a.right+b.left)*.5f, margin=(b.left-a.right)*.25f;
         int split=Math.round(center*w),pad=(required+1)/2;
@@ -531,7 +670,8 @@ final class PairPortrait {
         if(!overhead)return lowPair(a,b,center,margin,split,pad);
         int offset=Math.min(3*pad,(int)(margin*w)-pad);
         if(divider((int)(Math.max(a.bottom,b.bottom)*h),h,
-                (int)Math.ceil(MIN_TORSO_HEIGHT*h),split,pad,offset)<0)return null;
+                (int)Math.ceil(MIN_TORSO_HEIGHT*h),split,pad,offset)<0)
+            return upperWindow(a,b,center,margin,split,pad);
         int width=image.getWidth();
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         if(start<16||width-end<16)return null;
@@ -1278,7 +1418,13 @@ final class PairPortrait {
 
     private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
                                 int split,float top,float bottom,int overlap,int pin,int below){
-        Proportions.PairTexture texture=new Proportions.PairTexture(image);
+        return combine(a,b,left,right,split,top,bottom,overlap,pin,below,top,bottom,false);
+    }
+
+    private Proportions combine(RectF a,RectF b,Guide.Pose left,Guide.Pose right,
+                                int split,float top,float bottom,int overlap,int pin,int below,
+                                float secondTop,float secondBottom,boolean confirmedWindow){
+        Proportions.PairTexture texture=new Proportions.PairTexture(image,confirmedWindow);
         // pairTorso consumes the mask synchronously and only retains its
         // own downsampled weights. Never carry the first silhouette across.
         Bitmap isolated=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
@@ -1286,7 +1432,7 @@ final class PairPortrait {
             Proportions first=one(a,left,0,split-pin,top,bottom,overlap+pin,below,texture,isolated);
             if(first==null)return null;
             isolated.eraseColor(Color.TRANSPARENT);
-            Proportions second=one(b,right,split+pin,w,top,bottom,overlap+pin,below,texture,isolated);
+            Proportions second=one(b,right,split+pin,w,secondTop,secondBottom,overlap+pin,below,texture,isolated);
             return second==null?null:first.withPartner(second);
         }finally{isolated.recycle();}
     }

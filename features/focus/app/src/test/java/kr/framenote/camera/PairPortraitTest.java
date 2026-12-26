@@ -5706,4 +5706,78 @@ public class PairPortraitTest {
             checkProtectedPixels(before,out,top,bottom);
         }finally{before.recycle();out.recycle();}
     }
+
+    // Synthetic tall preview. The full matte has no gap. Only the square
+    // recheck resolves the background below two joined raised sleeves.
+    private Proportions tallPair(String fault)throws Exception{
+        Bitmap image=Bitmap.createBitmap(192,480,Bitmap.Config.ARGB_8888);
+        Bitmap full=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
+        Bitmap local=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
+        try{
+            image.eraseColor(Color.DKGRAY);
+            Paint paint=new Paint();
+            paint.setColor(Color.WHITE);
+            new Canvas(image).drawRect(78,140,114,235,paint);
+            if(fault.equals("line"))image.setPixel(96,174,Color.BLACK);
+            full.eraseColor(Color.WHITE);
+            local.eraseColor(Color.WHITE);
+            for(int y=127;y<256;y++)for(int x=102;x<154;x++)
+                if(!fault.equals("bridge")||y!=170)local.setPixel(x,y,Color.TRANSPARENT);
+            RectF[] boxes={new RectF(.20f,.18f,.32f,.25f),new RectF(.68f,.18f,.80f,.25f)};
+            List<GroupSelfie.Face> faces=Arrays.asList(new GroupSelfie.Face(boxes[0],.98f),
+                    new GroupSelfie.Face(boxes[1],.98f));
+            int[] calls={0};
+            PairPortrait.Joints measure=crop->{
+                int n=calls[0]++;
+                boolean left=n<2;
+                float[][] points=new float[17][3];
+                float[][] xy={{.26f,.215f},{},{},{},{},{.13f,.30f},{.36f,.29f},
+                        {.13f,.375f},{.46f,.245f},{.17f,.458f},{.49f,.19f},{.18f,.45f},{.32f,.45f}};
+                if(fault.equals("nose"))xy[0][0]=.38f;
+                if(fault.equals("cross"))xy[9][0]=.52f;
+                if(fault.equals("drift")&&n==3)xy[7][0]=.23f;
+                for(int k=0;k<xy.length;k++){
+                    if(xy[k].length==0)continue;
+                    float x=left?xy[k][0]:1-xy[k][0];
+                    points[k]=new float[]{(xy[k][1]*480-45)/crop.getHeight(),
+                            (x*192-(left?0:79))/crop.getWidth(),.90f};
+                }
+                if(fault.equals("wrist")&&n==1)points[10][2]=.42f;
+                return points;
+            };
+            Proportions plan=PairPortrait.detect(image,faces,boxes,null,Proportions.BALANCED,measure,
+                    ()->full.copy(Bitmap.Config.ARGB_8888,true),fault.equals("off")?null:
+                    crop->local.copy(Bitmap.Config.ARGB_8888,true));
+            if(fault.isEmpty())assertEquals(4,calls[0]);
+            return plan;
+        }finally{image.recycle();full.recycle();local.recycle();}
+    }
+
+    @Test public void tallWindowMovesBothInteriorsButPinsClaspArmsAndBackground()throws Exception{
+        assertNull(tallPair("off"));
+        Proportions plan=tallPair("");
+        assertNotNull(plan);
+        boolean left=false,right=false;
+        float[] d=new float[2];
+        for(int y=0;y<480;y++)for(int x=0;x<192;x++){
+            plan.displacement(x/192f,y/480f,d);
+            if(d[0]==0&&d[1]==0)continue;
+            assertTrue(y>149&&y<216);
+            assertTrue(x<78||x>114);
+            float arm=192*(.13f+.04f*Math.max(0,(y/480f-.375f)/.083f));
+            assertTrue(x+","+y,Math.abs(Math.min(x,192-x)-arm)>4);
+            left|=x<78;
+            right|=x>114;
+        }
+        assertTrue(left&&right);
+    }
+
+    @Test public void tallWindowRejectsMatteBridgeAndVisibleLine()throws Exception{
+        assertNull(tallPair("bridge"));
+        assertNull(tallPair("line"));
+    }
+
+    @Test public void tallWindowRejectsWrongFaceCrossingArmDriftAndWeakClasp()throws Exception{
+        for(String fault:new String[]{"nose","cross","drift","wrist"})assertNull(fault,tallPair(fault));
+    }
 }

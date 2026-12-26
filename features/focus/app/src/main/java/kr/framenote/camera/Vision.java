@@ -1094,7 +1094,7 @@ final class Vision implements AutoCloseable {
                 // full render. Segment only after all required faces agree.
                 PairPortrait.FullFaces full=source==null||recomposed?()->groupDetector.detectPhoto(image):null;
                 return PairPortrait.detect(small,subject.faces,source,full,profile,this::joints,
-                        ()->alignedMask(mask,small,subject.maskTurn));
+                        ()->alignedMask(mask,small,subject.maskTurn),subject.maskTurn==0?mask::personAlpha:null);
             }
             float aspect=small.getWidth()/(float)small.getHeight();
             List<GroupSelfie.Face> faces=subject.faces;
