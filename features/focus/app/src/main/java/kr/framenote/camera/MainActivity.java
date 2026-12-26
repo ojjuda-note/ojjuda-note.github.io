@@ -1710,22 +1710,23 @@ if(flipKey!=null){
             RectF f=frame.target;
             s.reviewFace=lens.front&&!s.mirror?new RectF(1-f.right,f.top,1-f.left,f.bottom):new RectF(f);
         }
-        boolean stablePair=frame!=null&&frame.group!=null&&frame.group.stable
-                &&frame.group.faces.size()==2&&Selfie.groupPose(s.id);
+        boolean fresh=frame!=null&&now-Math.min(frame.subjectAt,frame.frameTime)<=1500&&Math.abs(frame.frameZoom-lens.zoom)<.05f;
+        int people=fresh?(frame.group!=null?frame.group.faces.size():frame.target!=null||frame.p.person?1:0):0;
+        // The scene label can change with holiday lighting. Use fresh face evidence for retouching,
+        // but keep the visible count for camera timing and burst grouping.
+        Photo.PreviewGroup preview=new Photo.PreviewGroup(people,fresh&&frame.group!=null&&frame.group.stable,
+                fresh?frame.recentPeople:0,fresh?now-frame.recentPeopleAt:0);
+        s.previewPeople=preview.people;
         boolean singleCandidate=!Selfie.groupPose(locked)
                 &&(frame==null||frame.group==null&&(frame.p.person||frame.referencePeople==1||frame.portraitMode>=0
                         ||!frame.scenic&&frame.target==null&&frame.food==null));
-        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&(stablePair||singleCandidate);
+        s.proportions=!filterCapture()&&naturalProportions&&!targetMode&&!Food.mode(s.id)&&(preview.stablePair||singleCandidate&&preview.people<2);
         boolean treePortrait=s.id==Holiday.MODE&&frame!=null&&frame.p.person&&!frame.p.full
                 &&frame.group==null&&now-frame.frameTime<900;
         boolean busyPortrait=frame!=null&&frame.p.person&&frame.light.busyBackdrop
                 &&now-frame.frameTime<900&&Selfie.closePortrait(s.id);
         s.blur=!filterCapture()&&blur&&!Selfie.groupPose(locked)&&!lens.variable&&(busyPortrait||treePortrait);
         if(filterCapture()){s.id=-1;s.reference=null;}
-        boolean fresh=frame!=null&&now-Math.min(frame.subjectAt,frame.frameTime)<=1500&&Math.abs(frame.frameZoom-lens.zoom)<.05f;
-        int people=fresh?(frame.group!=null?frame.group.faces.size():frame.target!=null||frame.p.person?1:0):0;
-        // A bright or occluded face may have no fill. Keep the fresh group count separately.
-        s.previewPeople=people;
         float movement=fresh?subjectMovement.speed(now):0;
         boolean requireNightMerge=automatic&&frame!=null&&lens.waitingForRoomLight(frame);
         boolean submitted=automatic&&fireworks?lens.shootAutomaticFireworks(people,movement,captureShake())

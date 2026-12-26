@@ -592,6 +592,18 @@ final class Photo {
         }
     }
 
+    static final long GROUP_MEMORY_MS=2100;
+
+    static final class PreviewGroup {
+        final int people;
+        final boolean stablePair;
+
+        PreviewGroup(int visible,boolean stable,int recent,long age){
+            people=age>=0&&age<GROUP_MEMORY_MS?Math.max(visible,recent):visible;
+            stablePair=stable&&visible==2&&people==2;
+        }
+    }
+
     // DetailedRetouch has a single target. A missed face on a later pass must not
     // promote the first face of a group to that target, even if no warp was applied.
     static CaptureSubjects captureSubjects(boolean groupMode,int previewPeople,NaturalFaceFinish.Plan plan,Portrait[] fills){

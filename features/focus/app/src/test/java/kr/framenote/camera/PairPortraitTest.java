@@ -2011,6 +2011,25 @@ public class PairPortraitTest {
     }
 
 
+    @Test public void previewDropoutProtectsCrowdsAndNeverInventsAStablePair(){
+        Photo.PreviewGroup lostThird=new Photo.PreviewGroup(2,true,3,2099);
+        assertFalse(lostThird.stablePair);
+        Photo.CaptureSubjects saved=Photo.captureSubjects(false,lostThird.people,null,null);
+        assertTrue(saved.crowded());
+        assertFalse(StudioAuto.allowPair(faces,saved));
+        for(int visible=0;visible<2;visible++){
+            Photo.PreviewGroup lostPartner=new Photo.PreviewGroup(visible,true,2,1800);
+            assertFalse(lostPartner.stablePair);
+            assertTrue(Photo.captureSubjects(false,lostPartner.people,null,null).multiple());
+        }
+        assertFalse(new Photo.PreviewGroup(2,false,2,0).stablePair);
+        assertFalse(new Photo.PreviewGroup(3,true,2,0).stablePair);
+        Photo.PreviewGroup pair=new Photo.PreviewGroup(2,true,3,2100);
+        assertTrue(pair.stablePair);
+        assertTrue(StudioAuto.allowPair(faces,Photo.captureSubjects(false,pair.people,null,null)));
+        assertEquals(1,new Photo.PreviewGroup(1,false,2,2100).people);
+    }
+
     @Before public void prepare(){
         image=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888);
         image.eraseColor(Color.GRAY);

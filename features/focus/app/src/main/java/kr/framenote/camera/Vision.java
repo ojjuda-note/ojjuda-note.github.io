@@ -374,7 +374,8 @@ final class Vision implements AutoCloseable {
         boolean tracking,still,sceneCut,scenic,recognizedFood,globallySoft; ReferenceLook.Stats referenceStats;
         Guide.Advice referenceFraming;
         byte[] referenceScene;
-        int referencePeople;
+        int referencePeople,recentPeople;
+        long recentPeopleAt;
         int coupleMode=-1,portraitMode=-1,landscapeMode=-1;
         boolean landscapeFlipped,landscapeVerified,landscapeGuideOnly;
         boolean coupleAligned,coupleFlipped,portraitAligned,portraitFlipped;
@@ -450,7 +451,7 @@ final class Vision implements AutoCloseable {
                     }
                     groupFrame=new GroupSelfie.Frame(detected,prior);
                     int count=groupFrame.faces.size();
-                    if(count>=recentFaceCount||now-fullGroupAt>=2100){recentFaceCount=count;fullGroupAt=now;}
+                    if(count>=recentFaceCount||now-fullGroupAt>=Photo.GROUP_MEMORY_MS){recentFaceCount=count;fullGroupAt=now;}
                     if(groupFrame.faces.size()>=2){
                         holdGroupUntil=now+1700;
                     }
@@ -460,6 +461,9 @@ final class Vision implements AutoCloseable {
                 }
                 lastFacesAt=now;
             }
+            // Carry the evidence even when the UI has already switched back to a single pose.
+            r.recentPeople=recentFaceCount;
+            r.recentPeopleAt=fullGroupAt;
             if(Selfie.groupPose(lock)||now<holdGroupUntil){
                 if(groupFrame==null)groupFrame=new GroupSelfie.Frame(Collections.emptyList(),Collections.emptyList());
                 r.group=groupFrame;r.advice=groupFrame.advice();Selfie.groupDirection(groupFrame,lock,r.advice);r.sceneMatches=true;r.p=noPose;
