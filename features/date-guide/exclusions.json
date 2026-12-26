@@ -1,42 +1,42 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24",
+  "checkedAt": "2026-12-26",
   "checkType": "data-shape-and-cross-catalog-deduplication",
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
     "path": "features/date-guide/model.js",
-    "sha256": "1235fef3d274ef897f71157ea1ebc9f2ac3ca069f623ef9f9ba67e2bc1541999"
+    "sha256": "2c0b9bb3619753337b6fed22cbfa07a4e67761c04ad3004817a335897c486b4d"
   },
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "72427567096e9750839f73f8cc0560fd71a377604b020f111f84a7f536a4c0cf",
+      "sha256": "df71519dcc68699bac773e5d0ee98fa9f8bae2f90ef2388548b8486f11e311e8",
       "count": 1135,
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-26"
     },
     {
       "path": "features/date-guide/drives.json",
-      "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
+      "sha256": "1e4a67067b021a9b19700f1d2740118410c1e7732f594d92fba9738281c0335f",
       "count": 35,
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-26"
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "43df233179bc1e1fbc2afa9b5e57f8e83c03a35186d356a6e2207fcc62f52e3b",
+      "sha256": "a2ae787b313cda640bbc94e4005e8714978564a1ec28a83507cbca0c2d1d9a8c",
       "count": 401,
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-26"
     },
     {
       "path": "games/certified-restaurants/restaurants.json",
-      "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+      "sha256": "dc073bbf1764ea7fd9ddf0e2f87aa6c2f74ba5297a245bff092b3838a3084737",
       "count": 3119,
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-26"
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "13c02a657f13f4c31723c924702a8076871e0aafea3198fb7b79b94a6475f0d3",
-      "count": 1151,
-      "checkedAt": "2026-12-24"
+      "sha256": "1b24a7c1959406b4b8c9b45e67dbbfd7d2c49b617dd8bdaad5c2c854d757f1ca",
+      "count": 1166,
+      "checkedAt": "2026-12-26"
     }
   ],
   "exclusions": [
