@@ -55,7 +55,7 @@ public class PersonalRetouchTest {
     @org.robolectric.annotation.Implements(value=NaturalFaceFinish.class,isInAndroidSdk=false)
     public static class FixedLandmarks {
         @org.robolectric.annotation.Implementation
-        protected static NaturalFaceFinish.Plan detect(Bitmap image,int style,boolean expected){
+        protected static NaturalFaceFinish.Plan detect(Bitmap image,int style,boolean expected,int previewPeople){
             return facePlan();
         }
     }
@@ -76,7 +76,7 @@ public class PersonalRetouchTest {
         PersonalRetouch shutter=PersonalRetouch.snapshot(personal);PersonalRetouch.reset(personal);
         Photo.Saved defaultPhoto=Photo.save(app,jpeg,0,0,null,-1,null,false,false,false,null);
         Photo.Saved captured=Photo.finishCapture(app,new Photo.CameraJpeg(jpeg,0,false),0,null,-1,null,false,false,
-                null,null,null,null,null,shutter);
+                null,null,null,null,null,shutter,1);
         PointF anchor=target.anchor(TONE);
         int x=(int)(182*anchor.x),y=(int)(207*anchor.y);
         assertTrue(Color.red(captured.review.getPixel(x,y))>Color.red(defaultPhoto.review.getPixel(x,y)));
@@ -86,6 +86,11 @@ public class PersonalRetouchTest {
             assertEquals(Color.red(captured.review.getPixel(x,y)),Color.red(decoded.getPixel(x,y)),3);
             decoded.recycle();
         }
+        // If only one face survives in the saved pair, the solo preference must stay off.
+        Photo.Saved pair=Photo.finishCapture(app,new Photo.CameraJpeg(jpeg,0,false),0,null,-1,null,false,false,
+                null,null,null,null,null,shutter,2);
+        assertEquals(defaultPhoto.review.getPixel(x,y),pair.review.getPixel(x,y));
+        pair.review.recycle();
     }
 
     @Test public void savedStrengthChangesOnlyMeasuredPixelsOfTheNextAutomaticPortrait(){
