@@ -42,3 +42,90 @@ test('pending sent signal can be cancelled while matched conversations remain',a
   await wait(()=>!button(doc,'신호 취소'));
   assert.ok(doc.querySelector('[aria-label="연결 회원님과 대화 열기"]'));
 });
+
+async function openCancellation(t,cancel){
+  const f=await fixture(t,{url:'https://match.test/features/pajang/station.html?tab=inbox',rpc(name,args,state){
+    if(name==='pajang_signal_cancel')return cancel?.(state);
+  }});
+  const doc=f.w.document,refresh=()=>doc.dispatchEvent(new f.w.Event('visibilitychange'));
+  const dialog=()=>doc.querySelector('dialog');
+  const calls=()=>f.calls.filter(c=>c.name==='pajang_signal_cancel').length;
+  f.state.people.push({id:'peer',name:'은하',avatarId:9});
+  f.state.signals.push({src:'pajang-me',dst:'peer',day:f.state.day,at:111,note:''});
+  refresh();
+  const sent=()=>[...doc.querySelectorAll('button')].find(el=>el.textContent.trim().startsWith('보낸 신호 1'));
+  await wait(sent);sent().click();
+  await wait(()=>button(doc,'신호 취소'));
+  button(doc,'신호 취소').click();
+  await wait(()=>button(dialog(),'신호 취소하기'));
+  assert.match(dialog().textContent,/은하님에게 보낸 신호/);
+  return {f,doc,dialog,refresh,calls};
+}
+function connect(state){
+  state.signals.push({src:'peer',dst:'pajang-me',day:state.day,at:222,note:''});
+}
+test('a reciprocal signal replaces cancellation with an explicit chat choice',async t=>{
+  const {f,doc,dialog,refresh,calls}=await openCancellation(t);
+  connect(f.state);refresh();
+  await wait(()=>button(dialog(),'대화 시작하기'));
+  assert.ok(!button(dialog(),'신호 취소하기'));
+  assert.ok(!doc.querySelector('.chatbox'));
+  button(dialog(),'대화 시작하기').click();
+  await wait(()=>!dialog()&&doc.querySelector('.chatbox'));
+  assert.equal(calls(),0);
+});
+test('a replaced signal never reuses the old confirmation',async t=>{
+  const {f,dialog,refresh,calls}=await openCancellation(t);
+  f.state.signals[0].at=333;refresh();
+  await wait(()=>dialog()?.textContent.includes('더 이상 취소할 수 없어요'));
+  assert.ok(!button(dialog(),'신호 취소하기'));
+  assert.ok(!dialog().textContent.includes('은하'));
+  button(dialog(),'돌아가기').click();
+  await wait(()=>!dialog());
+  assert.equal(calls(),0);
+});
+test('a conflict refreshes once without retrying cancellation or showing raw errors',async t=>{
+  const {dialog,calls}=await openCancellation(t,state=>{
+    connect(state);return {error:{code:'PT409',message:'internal_detail'}};
+  });
+  button(dialog(),'신호 취소하기').click();
+  await wait(()=>button(dialog(),'대화 시작하기'));
+  assert.doesNotMatch(dialog().textContent,/internal_detail|취소하기/);
+  assert.equal(calls(),1);
+});
+test('delayed cancellation accepts one write and allows manual recovery',async t=>{
+  let resolve;
+  const {dialog,calls}=await openCancellation(t,state=>{
+    if(!resolve)return new Promise(done=>{resolve=done;});
+    state.signals=[];return {data:clone(state)};
+  });
+  const confirm=button(dialog(),'신호 취소하기');confirm.click();confirm.click();
+  await wait(()=>resolve&&confirm.disabled);
+  assert.equal(calls(),1);
+  resolve({error:{code:'network',message:'internal_detail'}});
+  await wait(()=>dialog()?.querySelector('[role=alert]'));
+  assert.match(dialog().textContent,/다시 시도/);
+  assert.doesNotMatch(dialog().textContent,/internal_detail/);
+  button(dialog(),'신호 취소하기').click();
+  await wait(()=>!dialog());
+  assert.equal(calls(),2);
+});
+test('a withdrawn profile clears the name and actions, even after a mutual signal',async t=>{
+  const {f,dialog,refresh,calls}=await openCancellation(t);
+  connect(f.state);refresh();
+  await wait(()=>button(dialog(),'대화 시작하기'));
+  f.state.people=[];refresh();
+  await wait(()=>dialog()?.textContent.includes('더 이상 취소할 수 없어요'));
+  assert.doesNotMatch(dialog().textContent,/은하|신호 취소하기|대화 시작하기/);
+  assert.equal(calls(),0);
+});
+test('a permission failure never leaves a stale retry or exposes the server message',async t=>{
+  const {doc,dialog,calls}=await openCancellation(t,()=>({error:{code:'42501',message:'internal_detail'}}));
+  button(dialog(),'신호 취소하기').click();
+  await wait(()=>dialog()?.textContent.includes('더 이상 취소할 수 없어요'));
+  assert.doesNotMatch(dialog().textContent,/은하|신호 취소하기|대화 시작하기/);
+  button(dialog(),'돌아가기').click();
+  await wait(()=>!dialog());
+  assert.doesNotMatch(doc.body.textContent,/internal_detail/);
+  assert.equal(calls(),1);
+});

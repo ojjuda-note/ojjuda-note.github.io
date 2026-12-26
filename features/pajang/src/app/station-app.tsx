@@ -40,6 +40,15 @@ import {attachStationSwipe} from "../lib/station-swipe.mjs";
 type BalanceContext={choice:number;reason:string;day?:string;slot?:"am"|"pm";question?:string;body?:string;at?:number;signalable?:boolean};
 type Modal = {kind:"deleteAnswer"|"cancelSignal"|"answer"|"historyAnswer"|"pastQuestions"|"pastAnswer"|"pastBalance"|"questionPicker"|"cardBackground"|"suggestion"|"signal"|"buySignals"|"result"|"setup"|"channels"|"help"|"block"|"delete"|"person"|"answers"|"logout"|"withdraw"|"report";reportTarget?:ReportTarget;cardOwner?:string;peer?:string;period?:string;originalBody?:string;questionId?:number;questionPrompt?:string;answer?:DiscoveryAnswer;editTarget?:AnswerEditTarget&{replacementId?:string};signalAt?:number;pastQuestion?:PastQuestion;pastOwner?:string;balanceTarget?:BalancePastTarget;balance?:BalanceContext;intro?:{body:string;at?:string};match?:{text?:string;assessment?:boolean}};
 const fmtClock=(at:number)=>new Intl.DateTimeFormat("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}).format(new Date(at));
+function cancellationState(state:Station,dialog:Modal|null){
+  if(dialog?.kind!=="cancelSignal"||!dialog.peer||!state.authenticated||!dialog.pastOwner||dialog.pastOwner!==state.me?.id)return null;
+  const person=state.people.find(p=>p.id===dialog.peer);
+  if(!person)return null;
+  const relation=signalsWith(state,person.id);
+  if(relation.match)return {person,matched:true};
+  if(!relation.outgoing||relation.outgoing.at!==dialog.signalAt)return null;
+  return {person,matched:false};
+}
 async function request<T,>(url:string,init?:RequestInit):Promise<T>{
   const params=init?.body?JSON.parse(String(init.body)):{};
   const peer=new URL(url,location.origin).searchParams.get("thread");
@@ -253,6 +262,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     (pendingModal?.pastOwner&&pendingModal.pastOwner!==me?.id) ||
     (pendingModal?.cardOwner&&pendingModal.cardOwner!==me?.id) ||
     (pendingModal?.editTarget&&pendingModal.editTarget.owner!==me?.id) ? null : pendingModal;
+  const cancellation=cancellationState(s,modal);
   const editingAnswer=modal?.kind==="answer" && modal.originalBody!==undefined;
   const answerTitle=slotName+(editingAnswer?" 답변 수정":" 답변");
   const row=modal?.answer;
@@ -551,9 +561,19 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         throw e;
       }
       if(origin!==navigationId.current)return null;
+      if(action==="cancel-signal"){
+        if(e instanceof Error && "code" in e && (e.code==="PT409"||e.code==="42501")){
+          await refresh();
+          if(origin!==navigationId.current)return null;
+          const current=cancellationState(liveRef.current,modal);
+          // Invalidate the confirmation even if the read failed or returned stale data.
+          if(e.code==="42501"||!current?.matched)setModal({kind:"cancelSignal",pastOwner:b.expectedPerson});
+        }else setError("취소 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        return null;
+      }
       if(b.answerDay && e instanceof Error && "code" in e && (e.code==="PT409"||e.code==="42501")){
         dismiss();setToast("이 답변은 더 이상 볼 수 없어요.");setHistoryRevision(n=>n+1);void refresh();
-      }else if(action!=="delete-answer"&&action!=="cancel-signal"&&e instanceof Error && "code" in e && e.code==="PT409"){
+      }else if(action!=="delete-answer"&&e instanceof Error && "code" in e && e.code==="PT409"){
         dismiss();setToast("질문 시간이 바뀌었어요. 새 질문을 확인해 주세요.");void refresh();
       }else{
         // The inline editor handles its own errors. Keep RPC messages out of unrelated dialogs.
@@ -1072,7 +1092,7 @@ export default function StationApp({initialStation}:{initialStation:Station}){
       </div>:
       <div className="ojjuda-settings"><Blank icon="user" title="파장에 참여해 주세요" body="오쭈다 회원 정보로 시작할 수 있어요." button="참여하기" onClick={()=>void enterMember()}/></div>}</section>}
     </main>{toast&&<div role="status" className="toast">{toast}</div>}
-  {modal&&<Dialog key={modal.kind} close={close} title={modalTitle} busy={busy}>
+  {modal&&<Dialog key={modal.kind} close={close} title={cancellation?.matched?"신호 연결":modalTitle} busy={busy}>
     {modal.kind==="cardBackground"&&s.authenticated&&me&&<CardBackgroundEditor key={me.id} person={me}
       onBusyChange={accountBusy} onChanged={()=>setFeedRevision(value=>value+1)}
       onSaved={()=>{
@@ -1137,11 +1157,26 @@ export default function StationApp({initialStation}:{initialStation:Station}){
         const next=await act("delete-answer",{expectedPerson:target.owner,day:target.day,slot:target.slot,question:target.question,body:target.body,replacementId:target.replacementId});
         if(next&&origin===navigationId.current){dismiss();setToast("답변을 삭제했어요.");}
       }}>답변 삭제하기</button><button className="textbtn" disabled={busy} onClick={close}>취소</button></>}
-    {modal.kind==="cancelSignal"&&modal.peer&&<><h2>보낸 신호를 취소할까요?</h2><p className="sub">사용한 신호는 반환되지 않아요.</p>
-      <button className="primary wide" disabled={busy} onClick={async()=>{const origin=navigationId.current;
-        const next=await act("cancel-signal",{expectedPerson:modal.pastOwner,peer:modal.peer,at:modal.signalAt});
-        if(next&&origin===navigationId.current){dismiss();setInbox("sent");setToast("신호를 취소했어요.");}
-      }}>신호 취소하기</button><button className="textbtn" disabled={busy} onClick={close}>돌아가기</button></>}
+    {modal.kind==="cancelSignal"&&<>
+      <div role="status" aria-atomic="true" style={{overflowWrap:"anywhere"}}>
+        {!cancellation?<h2>이 신호는 더 이상 취소할 수 없어요</h2>
+          :cancellation.matched?<><h2>{cancellation.person.name}님과 연결됐어요</h2><p className="sub">상대도 신호를 보냈어요. 이제 대화할 수 있어요.</p></>
+          :<><h2>{cancellation.person.name}님에게 보낸 신호를 취소할까요?</h2><p className="sub">사용한 신호는 반환되지 않아요.</p></>}
+      </div>
+      {cancellation&&(cancellation.matched
+        ?<button key="chat" className="primary wide" disabled={busy} onClick={()=>{
+          const current=cancellationState(liveRef.current,modal);
+          if(current?.matched)startChat(current.person.id);
+        }}>대화 시작하기<I n="arrow" s={17}/></button>
+        :<button key="cancel" className="primary wide" disabled={busy} onClick={async()=>{
+          const current=cancellationState(liveRef.current,modal);
+          if(!current||current.matched||lock.current)return;
+          const origin=navigationId.current;
+          const next=await act("cancel-signal",{expectedPerson:modal.pastOwner,peer:modal.peer,at:modal.signalAt});
+          if(next&&origin===navigationId.current){dismiss();setInbox("sent");setToast("신호를 취소했어요.");}
+        }}>{busy?"취소 중…":"신호 취소하기"}</button>)}
+      <button className="textbtn wide" style={{minHeight:44}} disabled={busy} onClick={close}>돌아가기</button>
+    </>}
     {modal.kind==="signal"&&peer&&!(available===0&&s.purchasingEnabled)&&<><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><h2>{peer.name}님{row?.received || signalsWith(s,peer.id).incoming?"의 신호 수락":"에게 신호 보내기"}</h2><p className="sub">{available?"서로 신호를 보내면 대화를 시작할 수 있어요.":"오늘의 신호를 모두 썼어요. 내일 다시 만나요."}</p><div className="questionbox">{row&&<small>{row.question}</small>}{modal.intro?<><small>{modal.intro.at?"자기소개 · "+modal.intro.at.slice(0,10).replaceAll("-","."):"자기소개"}</small>{modal.intro.body}</>:modal.balance?<><small>{(modal.balance.day??s.day).replaceAll("-",".")} {modal.balance.slot?slotLabel(modal.balance.slot):""} · {modal.balance.question??"모두의 선택"}</small>{modal.balance.body&&<b>{modal.balance.body}</b>}{modal.balance.reason?<p>{modal.balance.reason}</p>:!modal.balance.body?"한 줄 속마음은 남기지 않았어요.":null}</>:modal.match?<><small>{modal.match.assessment?"공개 성향 비교":"최근 활동"}</small>{modal.match.text||"최근에 파장에 활동을 남긴 회원이에요."}</>:peer.body||signalsWith(s,peer.id).incoming?.note}</div><Editor key={signalDraftKey(peer.id,row)} initial={signalDrafts.current.get(signalDraftKey(peer.id,row))} onDraftChange={value=>signalDrafts.current.set(signalDraftKey(peer.id,row),value)} max={120} label="함께 보낼 한마디 (선택)" hint="어떤 부분에 마음이 닿았나요?" submit={(row?.received || signalsWith(s,peer.id).incoming?"신호 수락하기":"신호 보내기")+" · 남은 "+available+"개"} busy={busy||available===0} optional onSave={note=>void deliver(peer.id,note,row,modal.balance,modal.intro,modal.match)}/></>}
     {modal.kind==="result"&&peer&&<div className="result"><span className="resultart"><CharacterPortrait id={peer.avatarId} gender={peer.gender} large/><i><I n={signalsWith(s,peer.id).match?"wave":"signal"}/></i></span><h2>{signalsWith(s,peer.id).match?"서로의 신호가 닿았어요":"신호를 보냈어요"}</h2><p className="sub">{signalsWith(s,peer.id).match?peer.name+"님도 당신에게 신호를 보냈어요. 이제 첫인사를 건네 보세요.":peer.name+"님도 신호를 보내면 대화방이 열려요."}</p><button className="primary wide" onClick={()=>signalsWith(s,peer.id).match?startChat(peer.id):(setInbox("sent"),go("inbox"))}>{signalsWith(s,peer.id).match?"대화 시작하기":"보낸 신호 보기"}<I n="arrow" s={17}/></button>{!signalsWith(s,peer.id).match&&signalsWith(s,peer.id).outgoing&&<button className="secondary wide" disabled={busy} onClick={()=>cancelOwnSignal(peer.id)}>신호 취소</button>}</div>}
     {modal.kind==="person"&&peer&&me&&<>
@@ -1185,6 +1220,6 @@ export default function StationApp({initialStation}:{initialStation:Station}){
     {modal.kind==="delete"&&<><h2>파장 기록을 삭제할까요?</h2><p className="sub">파장 프로필과 답변, 검사 응답·결과, 신호·대화·교환용 사진을 삭제해요. 삭제한 내용은 복구할 수 없으며, 오쭈다 계정은 유지돼요.</p><button className="primary wide" disabled={busy} onClick={async()=>{if(await act("delete",{})){location.replace("./");}}}>파장 기록 삭제</button><button className="textbtn" onClick={close}>취소</button></>}
     {modal.kind==="help"&&<><span className="modalicon"><I n="headphones"/></span><h2>파장 이용 안내</h2><div className="guidelist">{[["하루 두 번, 새 질문이 열려요","오전과 오후에 질문이 하나씩 열려요. 보기에서 고르거나 내 생각을 적고, 사람에서 다른 사람들의 답변을 볼 수 있어요."],["같은 선택, 다른 선택에 신호를 보내요","사람에서 카드의 선택과 한 줄 속마음을 읽고 마음이 닿으면 신호를 보내 보세요. 하루 무료 신호 3개를 함께 써요."],
       ["검사하고 어울리는 사람을 만나요","파장의 성향검사에서 나를 알아보고, 원하는 결과만 공개해 보세요. 사람에서 어울리는 사람과 오늘의 선택을 볼 수 있어요."],["마음 건강은 나만 확인해요","마음 건강 검사의 답변과 세부 결과는 본인만 볼 수 있어요. 별도로 동의하면 궁합에 반영할 수 있으며, 전문 진단을 대신하지 않아요."],["서로 닿으면 대화해요","대화에서 받은 신호를 수락하면 두 사람의 대화방이 열려요. 상대 프로필과 답변, 받은 메시지에서 신고할 수 있고, 상대 프로필에서 언제든 차단할 수 있어요."],["프로필과 사진을 교환해요","대화방에서 각자 메시지를 5개 이상 보낸 뒤 프로필이나 사진 교환을 신청할 수 있어요. 상대가 수락하면 서로 볼 수 있어요."],["지난 질문과 내 답변은 그대로 있어요","오늘 화면 위의 지난 질문 답변을 누르면 놓친 질문에 답할 수 있어요. 사람의 질문 답변에서는 날짜를 골라 다른 회원의 답변도 볼 수 있어요."]].map(([a,b],i)=><div key={a}><b>{i+1}</b><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary wide" onClick={close}>알겠어요</button></>}
-    {error&&<p role="alert" className="error">{error}</p>}
+    {error&&(modal.kind!=="cancelSignal"||(cancellation&&!cancellation.matched))&&<p role="alert" className="error">{error}</p>}
   </Dialog>}</div></AnswerLikesProvider>;
 }
