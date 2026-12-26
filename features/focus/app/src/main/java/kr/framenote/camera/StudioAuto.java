@@ -32,15 +32,16 @@ final class StudioAuto {
         int strength=Math.round(Math.max(0,Math.min(100,amount))*2.55f);
         if(strength==0)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         List<GroupSelfie.Face> faces;
+        Photo.CaptureSubjects subjects=new Photo.CaptureSubjects(false,0,0);
         try(GroupSelfie detector=new GroupSelfie(context.getAssets(),new ArrayList<>())){
-            faces=detector.detectPhoto(photo);
+            faces=detector.detectPhoto(photo,subjects);
         }catch(Exception|LinkageError unavailable){faces=Collections.emptyList();}
         PortraitTone portrait=faces.isEmpty()?null:PortraitTone.measure(samples,64,64);
         AutoToneCurve curve=new AutoToneCurve(samples,true,portrait,faces.isEmpty());
         SharedPreferences prefs=CommunityLearning.preferences(context);
         boolean retouchFaces=!faces.isEmpty()&&prefs.getBoolean("naturalFace",true);
         float skinTone=0,skinWarmth=0;
-        if(retouchFaces && faces.size()==1){
+        if(retouchFaces && faces.size()==1&&!subjects.multiple()){
             int[] approved=ApprovedDetailModel.cached(prefs,System.currentTimeMillis(),samples);
             int[] settings=PersonalRetouch.forScene(approved,PersonalRetouch.snapshot(prefs),0,-1,samples);
             if(settings!=null){
@@ -50,31 +51,83 @@ final class StudioAuto {
         }
         if(!curve.changes && portrait==null && !retouchFaces)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
-        int[] row=new int[photo.getWidth()];
-        boolean changed=false;
         try {
-            for(int y=0;(curve.changes || portrait!=null) && y<photo.getHeight();y++){
+            boolean changed=applyTone(photo,result,portrait,curve,strength);
+            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth,subjects,null);
+            if(allowPair(faces,subjects) && prefs.getBoolean("naturalProportions",true)){
                 StudioEffects.check();
-                photo.getPixels(row,0,row.length,0,y,row.length,1);
-                for(int x=0;x<row.length;x++){
-                    int original=row[x];
-                    int toned=portrait==null?curve.apply(original):Photo.tonePixel(original,portrait.matrix,curve);
-                    row[x]=StudioEffects.blend(original,toned,strength);
-                    changed|=row[x]!=original;
-                }
-                result.setPixels(row,0,row.length,0,y,row.length,1);
-            }
-            if(retouchFaces){
-                for(GroupSelfie.Face face:faces){
+                // A missed detection on the smaller preview must never trigger a single-body warp.
+                try(Vision vision=new Vision(context);Vision.Mask mask=new Vision.Mask(context)){
+                    Proportions pair=vision.portraitProportionPlan(result,mask,true,
+                            new RectF[]{faces.get(0).bounds,faces.get(1).bounds});
                     StudioEffects.check();
-                    RectF box=new RectF(face.bounds.left*result.getWidth(),face.bounds.top*result.getHeight(),
-                            face.bounds.right*result.getWidth(),face.bounds.bottom*result.getHeight());
-                    changed|=PortraitComplexion.apply(result,box,null,null,0,1,strength/255f,skinTone,skinWarmth);
+                    if(pair!=null)changed|=pair.apply(result,strength/255f);
+                }catch(java.util.concurrent.CancellationException cancelled){
+                    throw cancelled;
+                }catch(Exception|LinkageError|OutOfMemoryError unavailable){
+                    StudioEffects.check();
+                    // Preserve the completed tone and complexion passes without a geometry edit.
                 }
             }
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;
         }catch(RuntimeException|NoChange|OutOfMemoryError e){if(result!=photo)result.recycle();throw e;}
+    }
+
+    static boolean applyTone(Bitmap photo,Bitmap result,PortraitTone portrait,AutoToneCurve curve,int strength){
+        if(!curve.changes&&portrait==null)return false;
+        int w=result.getWidth(),h=result.getHeight();
+        // Bound the working buffer even on wide panoramas.
+        int rows=Math.min(h,Math.max(1,Math.min(16,65536/w)));
+        int[] strip=new int[w*rows];
+        boolean changed=false;
+        for(int y=0;y<h;y+=rows){
+            StudioEffects.check();
+            int height=Math.min(h-y,rows),count=w*height;
+            photo.getPixels(strip,0,w,0,y,w,height);
+            int diff=0;
+            for(int i=0;i<count;i++){
+                int original=strip[i];
+                int toned=portrait==null?curve.apply(original):Photo.tonePixel(original,portrait.matrix,curve);
+                strip[i]=strength==255?(original&0xff000000)|(toned&0xffffff):StudioEffects.blend(original,toned,strength);
+                diff|=strip[i]^original;
+            }
+            if(diff==0)continue;
+            result.setPixels(strip,0,w,0,y,w,height);
+            changed=true;
+        }
+        return changed;
+    }
+
+    static boolean allowPair(List<GroupSelfie.Face> faces,Photo.CaptureSubjects subjects){
+        return faces.size()==2&&!subjects.crowded();
+    }
+
+    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
+                                  float skinTone,float skinWarmth){
+        return applyFaceLight(result,faces,strength,skinTone,skinWarmth,
+                new Photo.CaptureSubjects(false,faces.size(),0),null);
+    }
+
+    static boolean applyFaceLight(Bitmap result,List<GroupSelfie.Face> faces,int strength,
+                                  float skinTone,float skinWarmth,Photo.CaptureSubjects subjects,
+                                  NaturalFaceFinish.CropScan scan){
+        boolean changed=false;
+        RectF[] boxes=new RectF[faces.size()];
+        for(int i=0;i<boxes.length;i++){
+            RectF b=faces.get(i).bounds;
+            boxes[i]=new RectF(b.left*result.getWidth(),b.top*result.getHeight(),
+                    b.right*result.getWidth(),b.bottom*result.getHeight());
+        }
+        for(int i=0;i<boxes.length;i++){
+            StudioEffects.check();
+            changed|=PortraitComplexion.apply(result,boxes[i],null,null,0,1,strength/255f,skinTone,skinWarmth,
+                    PortraitComplexion.Overlap.forJpeg(boxes,i));
+        }
+        // Light both faces first. Detail contrast must not feed back into
+        // the broad complexion guide or alter pixels far from a landmark.
+        if(allowPair(faces,subjects))changed|=NaturalFaceFinish.galleryDetails(result,boxes,strength/255f,subjects,scan);
+        return changed;
     }
 
     static Bitmap clean(Context context,Bitmap photo,int amount)throws Exception {

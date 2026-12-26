@@ -68,8 +68,7 @@ final class CaptureFinish {
         try{
             if(android.os.Build.VERSION.SDK_INT>=34&&working.hasGainmap())working.setGainmap(null);
             if(matrix!=null||curve!=null&&curve.changes)NativePhoto.applyTone(working,matrix,curve);
-            if(gains!=null)for(int i=0;i<gains.length;i++)
-                applyFace(working,area,faces[i],gains[i]);
+            applyFaces(working,area,faces,gains);
             if(body!=null)body.apply(working);
             if(whole && (!area.equals(crop)||edge>0)){
                 Bitmap cut=PhotoEdit.cropBitmap(working,crop,edge);
@@ -78,6 +77,16 @@ final class CaptureFinish {
             return working;
         }catch(RuntimeException|Error error){working.recycle();throw error;}
     }
+    static void applyFaces(Bitmap image,RectF crop,Portrait[] faces,float[] gains){
+        if(gains==null||faces==null)return;
+        // The crop changes the output aspect, not the original light ellipses.
+        // Use the taller vertical reach if a legacy record mixes aspects.
+        float aspect=0;
+        for(Portrait face:faces)aspect=Math.max(aspect,face.aspect);
+        Portrait[] fills=Portrait.separateFills(faces,aspect);
+        for(int i=0;i<gains.length;i++)applyFace(image,crop,fills[i],gains[i]);
+    }
+
     static void applyFace(Bitmap image,RectF crop,Portrait face,float gain){
         if(gain<=0)return;
         float w=image.getWidth()/crop.width(),h=image.getHeight()/crop.height();

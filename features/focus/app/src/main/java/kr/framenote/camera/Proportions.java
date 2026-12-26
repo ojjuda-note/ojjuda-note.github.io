@@ -16,6 +16,17 @@ final class Proportions {
     private int profile; // Zero preserves older saved edits exactly.
     private float confidence=1;
     private boolean partial,shouldersOnly;
+    private Proportions partner;
+    private static final int PAIR=4;
+
+    boolean isPair(){return partner!=null;}
+
+    Proportions withPartner(Proportions other){
+        if(!partial||!other.partial||partner!=null||other.partner!=null||this==other)
+            throw new IllegalArgumentException("Only two independent torso plans");
+        partner=other;
+        return this;
+    }
 
     Proportions style(int selected,float certainty){
         profile=selected>=BALANCED&&selected<=SHOULDERS?selected:BALANCED;
@@ -26,8 +37,8 @@ final class Proportions {
     Proportions protectForearms(Guide.Pose measured,float frameAspect) {
         for(int side=0;side<2;side++){
             int wrist=9+side,elbow=7+side;
-            if(!measured.has(wrist))continue;
-            float[] hand=measured.p[wrist];
+            if(!measured.has(wrist)&&!measured.has(elbow))continue;
+            float[] hand=measured.p[measured.has(wrist)?wrist:elbow];
             float[] arm=measured.has(elbow)?measured.p[elbow]:hand;
             float radius=Math.max(.015f,.32f*face.height());
             for(int i=0;i<matte.length;i++){
@@ -76,13 +87,20 @@ final class Proportions {
     }
 
     Proportions(java.io.DataInput in,boolean poseAware)throws java.io.IOException{
+        this(in,poseAware,true);
+    }
+
+    private Proportions(java.io.DataInput in,boolean poseAware,boolean allowPair)throws java.io.IOException{
+        boolean paired=false;
         face=new RectF(in.readFloat(),in.readFloat(),in.readFloat(),in.readFloat());
         shoulderY=in.readFloat();hipY=in.readFloat();ankleY=in.readFloat();
         waistX=in.readFloat();float encodedWidth=in.readFloat();
         if(encodedWidth==Float.NEGATIVE_INFINITY){
             profile=in.readUnsignedByte();confidence=in.readFloat();int flags=in.readUnsignedByte();
-            if(profile<BALANCED||profile>SHOULDERS||!Float.isFinite(confidence)||confidence<0||confidence>1||flags>3)
+            if(profile<BALANCED||profile>SHOULDERS||!Float.isFinite(confidence)||confidence<0||confidence>1||
+                    (flags>3 && !(allowPair && poseAware && flags==(PAIR|1))))
                 throw new java.io.IOException("Unsupported portrait geometry");
+            paired=(flags&PAIR)!=0;
             partial=(flags&1)!=0;shouldersOnly=(flags&2)!=0;encodedWidth=in.readFloat();
         }
         torsoInterior=encodedWidth<0;shoulderWidth=Math.abs(encodedWidth);
@@ -92,6 +110,12 @@ final class Proportions {
         matte=new int[GRID*GRID];
         byte[] data=new byte[matte.length];in.readFully(data);
         for(int i=0;i<matte.length;i++)matte[i]=data[i]&255;
+        if(paired){
+            partner=new Proportions(in,true,false);
+            if(!upperOnly||!torsoInterior||!partner.partial||!partner.upperOnly||!partner.torsoInterior
+                    ||partner.shouldersOnly||face.right>=partner.face.left)
+                throw new java.io.IOException("Invalid portrait pair");
+        }
     }
     void write(java.io.DataOutput out)throws java.io.IOException{
         out.writeFloat(face.left);out.writeFloat(face.top);out.writeFloat(face.right);out.writeFloat(face.bottom);
@@ -99,7 +123,7 @@ final class Proportions {
         out.writeFloat(waistX);
         if(profile!=0){
             out.writeFloat(Float.NEGATIVE_INFINITY);out.writeByte(profile);out.writeFloat(confidence);
-            out.writeByte((partial?1:0)|(shouldersOnly?2:0));
+            out.writeByte((partial?1:0)|(shouldersOnly?2:0)|(partner!=null?PAIR:0));
         }
         out.writeFloat(torsoInterior?-shoulderWidth:shoulderWidth);
         out.writeBoolean(upperOnly);
@@ -107,6 +131,7 @@ final class Proportions {
         byte[] data=new byte[matte.length];
         for(int i=0;i<data.length;i++)data[i]=(byte)matte[i];
         out.write(data);
+        if(partner!=null)partner.write(out);
     }
 
     static boolean standing(Guide.Pose p) {
@@ -477,8 +502,115 @@ final class Proportions {
     /** Upper-body photos can support shoulders and chest even when the legs or waist are outside the frame. */
     static Proportions partialTorsoPlan(Bitmap sample,Guide.Pose original,List<GroupSelfie.Face> faces,Bitmap mask,int profile){
         if(original==null||mask==null||faces==null||faces.size()!=1)return null;
+        return torso(sample,original,faces.get(0).bounds,mask,profile,null,0,1,null);
+    }
+
+    // Brightness alone misses contrasting fabrics of similar luminance.
+    private static byte fabricEdge(int a,int b){
+        int delta=Portrait.luminance(a)-Portrait.luminance(b);
+        if(Math.abs(delta)>=36)return (byte)Integer.signum(delta);
+        int r=((a>>16)&255)-((b>>16)&255);
+        int g=((a>>8)&255)-((b>>8)&255);
+        int blue=(a&255)-(b&255);
+        int strongest=Math.abs(r)>=Math.abs(g)?r:g;
+        if(Math.abs(blue)>Math.abs(strongest))strongest=blue;
+        return (byte)(Math.abs(strongest)>=72?Integer.signum(strongest):0);
+    }
+
+    // Follow both polarities of a lapel or sleeve. Transpose for shallow lines.
+    // Work on the shared 128-cell grid, never on full-resolution output pixels.
+    private static void protectPairEdges(int[] rgb,byte[] allowed){
+        final int minimum=12;
+        byte[] signs=new byte[GRID*GRID];
+        for(int direction=0;direction<2;direction++){
+            int major=direction==0?GRID:1,minor=direction==0?1:GRID;
+            for(int y=0;y<GRID;y++)for(int x=1;x<GRID-1;x++){
+                int at=y*major+x*minor;
+                signs[y*GRID+x]=fabricEdge(rgb[at+minor],rgb[at-minor]);
+            }
+            // Every qualifying run crosses at least one anchor. Walk back only to
+            // the preceding anchor so that each long line is processed once.
+            for(int y=minimum-1;y<GRID;y+=minimum)for(int x=1;x<GRID-1;x++){
+                byte sign=signs[y*GRID+x];
+                if(sign==0)continue;
+                for(int slope=-4;slope<=4;slope++){
+                    int offset=x-((slope*y+2)>>2);
+                    int start=y;
+                    while(start>0&&start>y-minimum&&lineSign(signs,start-1,offset,slope)==sign)start--;
+                    if(start==y-minimum)continue;
+                    int end=y+1;
+                    while(end<GRID&&lineSign(signs,end,offset,slope)==sign)end++;
+                    if(end-start<minimum)continue;
+                    int pad=slope==0?2:1;
+                    for(int j=Math.max(0,start-pad);j<Math.min(GRID,end+pad);j++){
+                        int center=offset+((slope*j+2)>>2);
+                        for(int n=Math.max(0,center-4);n<=Math.min(GRID-1,center+4);n++){
+                            int at=j*major+n*minor;
+                            int keep=Math.max(0,Math.abs(n-center)-2)*100;
+                            allowed[at]=(byte)Math.min(allowed[at]&255,keep);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static byte lineSign(byte[] signs,int y,int offset,int slope){
+        int x=offset+((slope*y+2)>>2);
+        return x<1||x>=GRID-1?0:signs[y*GRID+x];
+    }
+
+    // A seam or stripe wholly inside the clothing never crosses the matte.
+    // Scan once per pair. Only the resulting weights go into the saved plans.
+    static final class PairTexture {
+        private final int[] rgb;
+        private final byte[] allowed=new byte[GRID*GRID];
+
+        private final boolean confirmedWindow;
+
+        PairTexture(Bitmap sample){this(sample,false);}
+
+        PairTexture(Bitmap sample,boolean confirmedWindow){
+            this.confirmedWindow=confirmedWindow;
+            rgb=grid(sample);
+            java.util.Arrays.fill(allowed,(byte)255);
+            protectPairEdges(rgb,allowed);
+        }
+    }
+
+    // The rounded mesh sample can straddle the edge of a finger gap
+    // even though the measured wrist is fully inside the clasp. Keep the
+    // face-connected mesh requirement and verify the original neighborhood
+    // only for an overhead wrist, never for joints in the editable band.
+    private static boolean supportedRaisedWrist(int[] alpha,Bitmap mask,float x,float y){
+        int cell=index(x,y);
+        if(alpha[cell]<105||mask.getWidth()!=2*GRID||mask.getHeight()!=2*GRID)return false;
+        int col=(int)(x*mask.getWidth()),row=(int)(y*mask.getHeight());
+        if(col<1||col+1>=mask.getWidth()||row<1||row+1>=mask.getHeight())return false;
+        // The 2x2 downsample can reach outside the native 3x3 on the
+        // bottom or either side. Require a solid cell towards the wrist
+        // on the same axis as the rounding error.
+        int gx=cell%GRID,gy=cell/GRID;
+        boolean supported=row+1==2*gy&&gy>0&&alpha[cell-GRID]>=185;
+        if(col+1==2*gx&&gx>0)supported|=alpha[cell-1]>=185;
+        if(col==2*gx+2&&gx+1<GRID)supported|=alpha[cell+1]>=185;
+        if(!supported)return false;
+        for(int j=row-1;j<=row+1;j++)for(int i=col-1;i<=col+1;i++)
+            if((mask.getPixel(i,j)>>>24)<185)return false;
+        return true;
+    }
+
+    static Proportions pairTorso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,
+                                  float top,float bottom,float[] armDrift,PairTexture texture){
+        return torso(sample,original,b,mask,profile,armDrift,top,bottom,texture);
+    }
+
+    private static Proportions torso(Bitmap sample,Guide.Pose original,RectF b,Bitmap mask,int profile,float[] armDrift,
+                                     float top,float bottom,PairTexture texture){
+        boolean pair=armDrift!=null;
         if(!original.has(5)||!original.has(6))return null;
-        RectF b=faces.get(0).bounds;
+        // A partial torso can lack a nose landmark, but a measured nose must agree with the face.
+        if(original.has(0)&&!b.contains(original.p[0][1],original.p[0][0]))return null;
         float aspect=sample.getWidth()/(float)sample.getHeight();
         float span=length(original,5,6,aspect);
         float sx=original.mean(1,5,6),sy=original.mean(0,5,6);
@@ -488,6 +620,17 @@ final class Proportions {
         if(!isolate(alpha,index(b.centerX(),b.centerY()))
                 ||!jointOnPerson(alpha,original.p[5][1],original.p[5][0])
                 ||!jointOnPerson(alpha,original.p[6][1],original.p[6][0]))return null;
+        if(pair){
+            // Every arm and hip must be in the same connected component as this face.
+            for(int j=7;j<=12;j++){
+                if(!original.has(j))return null;
+                float x=original.p[j][1],y=original.p[j][0];
+                if(jointOnPerson(alpha,x,y))continue;
+                if((j!=9&&j!=10)||y>=b.centerY()||y>=original.p[j-2][0]
+                        ||!supportedRaisedWrist(alpha,mask,x,y))return null;
+            }
+            if(!jointOnPerson(alpha,original.p[0][1],original.p[0][0]))return null;
+        }
         boolean hips=original.has(11)&&original.has(12);
         float[][] pts=new float[17][3];for(int i=0;i<pts.length;i++)pts[i]=original.p[i].clone();
         if(!hips){
@@ -499,24 +642,48 @@ final class Proportions {
         Guide.Pose pose=new Guide.Pose(pts);
         float hy=pose.mean(0,11,12),hx=pose.mean(1,11,12);
         if(hy-sy<.06f||Math.abs((hx-sx)*aspect)>1.15f*(hy-sy))return null;
-        protectCrossingLines(grid(sample),alpha,new RectF(Math.min(sx,hx)-span/aspect,Math.min(sy,hy)-.03f,
+        protectCrossingLines(pair?texture.rgb:grid(sample),alpha,new RectF(Math.min(sx,hx)-span/aspect,Math.min(sy,hy)-.03f,
                 Math.max(sx,hx)+span/aspect,Math.max(sy,hy)+.04f),original,aspect);
         featherOutline(alpha,5);
+        // A turn shortens the projected shoulder span without shrinking
+        // the hand. Keep the usual arm and wrist radii for a frontal pair
+        // when the measured shoulders are narrower than 1.5 face heights.
+        // A short, twice measured crop has less space between fixed rows.
+        // Keep the three-cell guard intact at both ends, then taper over
+        // a quarter of the free band, never less than 1.5 mesh cells.
+        boolean confirmed=pair&&texture.confirmedWindow;
+        float fade=confirmed?Math.max(1.5f/GRID,Math.min(.025f,(bottom-top-6f/GRID)*.25f)):.025f;
+        float guardSpan=pair?Math.max(span,1.5f*b.height()):span;
         for(int i=0;i<alpha.length;i++){
             float x=i%GRID/(float)(GRID-1),y=i/GRID/(float)(GRID-1);
             float along=(y-sy)/(hy-sy);
             float center=sx+(hx-sx)*Guide.clamp(along,0,1);
             float keep=smooth((along+.19f)/.18f)*smooth(((hips?1.02f:.59f)-along)/.18f);
             keep*=smooth((.77f-Math.abs((x-center)*aspect)/span)/.25f);
-            if(b.contains(x,y))keep=0;
+            // Leave room for both matte interpolation and the final mesh cell below the chin.
+            if(pair){
+                keep*=(texture.allowed[i]&255)/255f;
+                keep*=smooth((y-Math.max(b.bottom,top)-3f/GRID)/fade);
+                if(bottom<1)keep*=smooth((bottom-y-3f/GRID)/fade);
+            }
+            else if(b.contains(x,y))keep=0;
             for(int arm=0;arm<2&&keep>0;arm++){
-                if(original.has(9+arm)){
-                    float[] wrist=pts[9+arm];float dist=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
+                if(original.has(9+arm)||original.has(7+arm)){
+                    float[] wrist=pts[original.has(9+arm)?9+arm:7+arm];
+                    float dist=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
                     if(original.has(7+arm)){
                         float[] elbow=pts[7+arm];
                         dist=Math.min(dist,segmentDistance(x*aspect,y,elbow[1]*aspect,elbow[0],wrist[1]*aspect,wrist[0]));
                     }
-                    keep*=smooth((dist-span*.15f)/Math.max(.012f,span*.12f));
+                    if(pair){
+                        float[] shoulder=pts[5+arm],elbow=pts[7+arm];
+                        dist=Math.min(dist,segmentDistance(x*aspect,y,shoulder[1]*aspect,shoulder[0],elbow[1]*aspect,elbow[0]));
+                        float hand=(float)Math.hypot((x-wrist[1])*aspect,y-wrist[0]);
+                        // Cover both measured paths and the space between them in the saved matte.
+                        dist-=armDrift[arm];
+                        keep*=smooth((hand-armDrift[arm]-guardSpan*.30f)/Math.max(.015f,guardSpan*.12f));
+                    }
+                    keep*=smooth((dist-guardSpan*.15f)/Math.max(.012f,guardSpan*.12f));
                 }
             }
             alpha[i]=Math.round(alpha[i]*keep);
@@ -524,7 +691,10 @@ final class Proportions {
         Proportions result=new Proportions(pose,new RectF(b),alpha,aspect,true,true);
         result.partial=true;result.shouldersOnly=!hips;
         float certainty=Math.min(pts[5][2],pts[6][2]);
-        result.style(profile,.35f+.4f*smooth((certainty-.3f)/.48f));
+        // Only the double read can reach the normal profile strength.
+        // Both shoulder scores include the weaker confirmation.
+        float quality=smooth((certainty-.3f)/.48f);
+        result.style(profile,confirmed?.55f+.45f*quality:.35f+.4f*quality);
         return result;
     }
 
@@ -572,6 +742,10 @@ final class Proportions {
 
     void displacement(float x, float y, float[] delta) {
         float w = weight(x, y);
+        if(partner!=null && w==0){
+            partner.displacement(x,y,delta);
+            return;
+        }
         float cx = face.centerX(), cy = face.centerY();
         float hx = (x-cx) / (face.width() * .61f), hy = (y-cy) / (face.height() * .68f);
         float head = 1 - smooth(((float)Math.sqrt(hx*hx + hy*hy) - .93f) / .55f);
@@ -610,11 +784,29 @@ final class Proportions {
 
     boolean apply(Bitmap out) {return apply(out,1f);}
     boolean apply(Bitmap out,float strength) {
+        return applyReview(out,strength,0,0);
+    }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height){
+        return applyReview(out,strength,width,height,null);
+    }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height,Rect[] protectedRegions){
+        return applyReview(out,strength,width,height,protectedRegions,null);
+    }
+
+    interface NativeReview { boolean draw(DetailMeshSampler.PairBands bands); }
+
+    boolean applyReview(Bitmap out,float strength,int width,int height,Rect[] protectedRegions,NativeReview nativeReview){
         if (!(strength>0)) return false;
         strength=Math.min(1,strength);
-        int width = out.getWidth(), height = out.getHeight();
+        boolean preview=partner!=null&&width>=out.getWidth()&&height>=out.getHeight()
+                &&(width>out.getWidth()||height>out.getHeight())
+                &&Math.abs((double)width*out.getHeight()-(double)height*out.getWidth())<=Math.max(width,height);
+        if(protectedRegions!=null&&!preview)return false;
+        if(!preview){width=out.getWidth();height=out.getHeight();}
         int left = GRID, right = 0, top = GRID, bottom = 0;
-        for (int i = 0; i < matte.length; i++) if (matte[i] > 0) {
+        for (int i = 0; i < matte.length; i++) if (matte[i] > 0 || partner!=null && partner.matte[i]>0) {
             int x = i % GRID, y = i / GRID;
             left = Math.min(left,x); right = Math.max(right,x);
             top = Math.min(top,y); bottom = Math.max(bottom,y);
@@ -634,16 +826,68 @@ final class Proportions {
             vertices[at++]=y+delta[1]*height;
         }
         DetailMeshSampler.limitCameraMesh(vertices,cols,rows,area.width(),area.height());
+        // Keep the full-mesh visibility threshold. A protected sleeve can pin
+        // one torso completely, but a smaller partner may still move <0.4px.
+        // A subpixel step may round back to the input colour on one
+        // jacket. Record vertex ownership for a read-only pixel check at
+        // actual output resolution. Reduced replays use the saved mesh.
+        byte[] owners=partner!=null&&!preview?new byte[vertices.length/2]:null;
         float maximum=0;
+        boolean primaryMoves=partner==null,partnerMoves=partner==null;
         at=0;
         for (int j=0; j<=rows; j++) for (int i=0; i<=cols; i++) {
             float x=i*stepX, y=j*stepY;
             float dx=vertices[at]-x, dy=vertices[at+1]-y;
-            maximum=Math.max(maximum,Math.max(Math.abs(dx),Math.abs(dy)));
-            vertices[at++]=area.left+x+dx*strength;
-            vertices[at++]=area.top+y+dy*strength;
+            float movement=Math.max(Math.abs(dx),Math.abs(dy));
+            maximum=Math.max(maximum,movement);
+            // Each torso needs at least one step of the 256-phase sampler
+            // after strength scaling. Never increase a weak edit to match.
+            if((owners!=null||!primaryMoves||!partnerMoves)&&movement*strength>=1f/256){
+                // Same ownership rule as displacement(), including saved pairs.
+                boolean primary=partner==null||weight((area.left+x)/width,(area.top+y)/height)>0;
+                if(primary)primaryMoves=true;
+                else partnerMoves=true;
+                if(owners!=null)owners[at/2]=(byte)(primary?1:2);
+            }
+            vertices[at++]=(partner==null?area.left:0)+x+dx*strength;
+            vertices[at++]=(partner==null?area.top:0)+y+dy*strength;
         }
-        if (maximum<.4f) return false;
+        if(maximum<.4f||!primaryMoves||!partnerMoves)return false;
+        if(partner!=null){
+            if(preview){
+                // A local face replay skips the warp. Only allow this if the
+                // complete source and destination footprint stays clear of
+                // both patches, including rounding on the projected grid.
+                if(protectedRegions!=null){
+                    Rect active=DetailMeshSampler.activeSource(area.width(),area.height(),cols,rows,vertices);
+                    active.offset(area.left,area.top);
+                    int pad=(int)Math.ceil(maximum*strength+4*Math.max(width/(float)out.getWidth(),height/(float)out.getHeight()));
+                    active.inset(-pad,-pad);
+                    for(Rect region:protectedRegions)if(!region.isEmpty()&&Rect.intersects(active,region))return false;
+                    if(nativeReview!=null&&active.intersect(0,0,width,height)){
+                        DetailMeshSampler.PairBands bands=new DetailMeshSampler.PairBands(area,cols,rows,vertices,active,
+                                (int)Math.ceil(maximum*strength)+4);
+                        // Oversized meshes still use the existing projected fallback.
+                        // A failed decode must discard the entire partial result.
+                        if(bands.fits())return nativeReview.draw(bands);
+                    }
+                }
+                // Test visibility and both owners at save resolution. Project only
+                // displacement so that pinned vertices remain exactly on the grid.
+                float scaleX=out.getWidth()/(float)width,scaleY=out.getHeight()/(float)height;
+                area.set(Math.round(area.left*scaleX),Math.round(area.top*scaleY),
+                        Math.round(area.right*scaleX),Math.round(area.bottom*scaleY));
+                if(area.isEmpty())return false;
+                float sx=area.width()/(float)cols,sy=area.height()/(float)rows;
+                at=0;
+                for(int j=0;j<=rows;j++)for(int i=0;i<=cols;i++){
+                    vertices[at]=i*sx+(vertices[at]-i*stepX)*scaleX;
+                    vertices[at+1]=j*sy+(vertices[at+1]-j*stepY)*scaleY;
+                    at+=2;
+                }
+            }
+            return DetailMeshSampler.drawPair(out,cols,rows,vertices,area,owners);
+        }
         Bitmap patch = Bitmap.createBitmap(out,area.left,area.top,area.width(),area.height());
         if (patch == out) patch = out.copy(Bitmap.Config.ARGB_8888,false);
         try {

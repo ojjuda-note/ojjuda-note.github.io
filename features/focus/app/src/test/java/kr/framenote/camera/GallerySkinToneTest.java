@@ -29,7 +29,10 @@ public class GallerySkinToneTest {
     public static class Faces {
         static List<GroupSelfie.Face> measured;
         @Implementation protected void __constructor__(AssetManager assets,List<?> retained){}
-        @Implementation protected List<GroupSelfie.Face> detectPhoto(Bitmap frame){return measured;}
+        // Keep production face counting and subject gating in the test path.
+        @Implementation protected List<GroupSelfie.Face> detectRegion(Bitmap frame,android.graphics.Rect region,float minScore){
+            return measured;
+        }
         @Implementation protected void close(){}
     }
 

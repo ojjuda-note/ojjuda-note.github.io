@@ -32,7 +32,11 @@ final class Portrait {
     }
 
     static int luminance(int rgb) {
-        return (54*Color.red(rgb)+183*Color.green(rgb)+19*Color.blue(rgb))>>8;
+        return luminance(Color.red(rgb),Color.green(rgb),Color.blue(rgb));
+    }
+
+    private static int luminance(int r,int g,int b) {
+        return (54*r+183*g+19*b)>>8;
     }
 
     // Sample cheeks inside the eye landmarks, then the background beside each temple.
@@ -136,16 +140,48 @@ final class Portrait {
         List<GroupSelfie.Face> faces=new ArrayList<>();
         int w=review.getWidth(),h=review.getHeight();
         for(NaturalFaceFinish.Features f:plan.faces){
-            boolean eyesAndNose=f.leftEye.length>0&&f.rightEye.length>0&&f.nose.length>0
-                    &&pairedMarks(f.bounds,f.leftEye[0],f.rightEye[0])&&f.bounds.contains(f.nose[0].x,f.nose[0].y);
-            if(!eyesAndNose&&!pairedMarks(f.bounds,f.leftCheek,f.rightCheek))continue;
+            // An obscured face is still a boundary for its neighbor's fill.
+            boolean measured=hasFillMarks(f);
             RectF b=new RectF(f.bounds.left/w,f.bounds.top/h,f.bounds.right/w,f.bounds.bottom/h);
             if(!b.intersect(0,0,1,1)||b.width()*w<20||b.height()*h<24)continue;
             GroupSelfie.Face face=new GroupSelfie.Face(b,1f);
-            face.light=sample(review,b.centerX(),b.centerY())/255f;
+            face.light=measured?sample(review,b.centerX(),b.centerY())/255f:0;
             faces.add(face);
         }
         return regions(faces,false,w/(float)h,false);
+    }
+
+    // Cache records retain centers and radii, but not the detected rectangles.
+    // Bound each pair by their original radius ratio in upright coordinates.
+    // Never shrink in place: a new preview size or iteration order must not
+    // affect a later export from the same record.
+    static Portrait[] separateFills(Portrait[] faces,float aspect){
+        if(faces==null||faces.length<2)return faces;
+        Portrait[] result=faces;
+        for(int i=0;i<faces.length;i++){
+            Portrait f=faces[i];
+            float radius=f.radius;
+            for(int j=0;j<faces.length;j++){
+                if(i==j)continue;
+                Portrait other=faces[j];
+                float sum=f.radius+other.radius;
+                float dx=f.x-other.x,dy=(f.y-other.y)/(1.25f*aspect);
+                if(Math.abs(dx)>=sum||Math.abs(dy)>=sum)continue;
+                float distance=(float)Math.hypot(dx,dy);
+                if(distance<sum)radius=Math.min(radius,f.radius*(distance/sum));
+            }
+            if(radius<f.radius){
+                if(result==faces)result=faces.clone();
+                result[i]=new Portrait(f.x,f.y,radius,f.aspect,f.nightLights);
+            }
+        }
+        return result;
+    }
+
+    static boolean hasFillMarks(NaturalFaceFinish.Features f){
+        boolean eyesAndNose=f.leftEye.length>0&&f.rightEye.length>0&&f.nose.length>0
+                &&pairedMarks(f.bounds,f.leftEye[0],f.rightEye[0])&&f.bounds.contains(f.nose[0].x,f.nose[0].y);
+        return eyesAndNose||pairedMarks(f.bounds,f.leftCheek,f.rightCheek);
     }
 
     private static boolean pairedMarks(RectF bounds,PointF a,PointF b){
@@ -166,6 +202,12 @@ final class Portrait {
                 RectF next=other.bounds;
                 float spacing=(float)Math.hypot(b.centerX()-next.centerX(),(b.centerY()-next.centerY())/(1.25f*aspect));
                 radius=Math.min(radius,spacing*b.width()/(b.width()+next.width()));
+                // Center spacing separates the ellipses, but either can still
+                // brighten the other person's face. Stop at the nearest point
+                // of the other box in the same elliptical distance units.
+                float dx=Math.max(0,Math.max(next.left-b.centerX(),b.centerX()-next.right));
+                float dy=Math.max(0,Math.max(next.top-b.centerY(),b.centerY()-next.bottom));
+                radius=Math.min(radius,(float)Math.hypot(dx,dy/(1.25f*aspect)));
             }
             if(radius>=.012f)fills.add(new Portrait(reverse?1-b.centerX():b.centerX(),b.centerY(),radius,aspect,nightLights));
         }
@@ -267,27 +309,41 @@ final class Portrait {
         int top=Math.max(0,(int)Math.floor(cy-extentY)),bottom=Math.min(h,(int)Math.ceil(cy+extentY));
         if(left>=right||top>=bottom)return false;
         float[] perLuma=gainByLuma(gain);
-        int[] row=new int[right-left];
+        int width=right-left;
+        // Bound the temporary buffer on wide photos. An unchanged strip
+        // needs no write back, including the clipped edges of the ellipse.
+        int rows=Math.min(bottom-top,Math.min(16,Math.max(1,16384/width)));
+        int[] strip=new int[width*rows];
         boolean changed=false;
-        for(int py=top;py<bottom;py++){
-            image.getPixels(row,0,row.length,left,py,row.length,1);
-            float dy=py+.5f-cy;
-            for(int i=0;i<row.length;i++){
-                float dx=left+i+.5f-cx;
-                float along=(cos*dx+sin*dy)/rx,across=(cos*dy-sin*dx)/ry;
-                float distance=along*along+across*across;
-                if(distance>=1)continue;
-                int c=row[i];
-                float local=perLuma[luminance(c)]*feather(distance);
-                if(local==0)continue;
-                int r=Color.red(c),g=Color.green(c),b=Color.blue(c);
-                // Apply the same gain to every channel. Do not brighten clipped colours.
-                float allowed=255f/Math.max(1,Math.max(r,Math.max(g,b)))-1;
-                float factor=1+Math.min(local,allowed);
-                row[i]=Color.rgb(Math.round(r*factor),Math.round(g*factor),Math.round(b*factor));
-                changed|=c!=row[i];
+        for(int start=top;start<bottom;start+=rows){
+            int end=Math.min(bottom,start+rows);
+            image.getPixels(strip,0,width,left,start,width,end-start);
+            boolean dirty=false;
+            for(int py=start;py<end;py++){
+                float dy=py+.5f-cy;
+                int offset=(py-start)*width;
+                for(int i=0;i<width;i++){
+                    float dx=left+i+.5f-cx;
+                    float along=(cos*dx+sin*dy)/rx,across=(cos*dy-sin*dx)/ry;
+                    float distance=along*along+across*across;
+                    if(distance>=1)continue;
+                    int c=strip[offset+i];
+                    int r=Color.red(c),g=Color.green(c),b=Color.blue(c);
+                    float gainAtPixel=perLuma[luminance(r,g,b)];
+                    if(gainAtPixel==0)continue;
+                    float local=gainAtPixel*feather(distance);
+                    if(local==0)continue;
+                    // Apply the same gain to every channel. Do not brighten clipped colours.
+                    float allowed=255f/Math.max(1,Math.max(r,Math.max(g,b)))-1;
+                    float factor=1+Math.min(local,allowed);
+                    strip[offset+i]=Color.rgb(Math.round(r*factor),Math.round(g*factor),Math.round(b*factor));
+                    dirty|=c!=strip[offset+i];
+                }
             }
-            image.setPixels(row,0,row.length,left,py,row.length,1);
+            if(dirty){
+                image.setPixels(strip,0,width,left,start,width,end-start);
+                changed=true;
+            }
         }
         return changed;
     }

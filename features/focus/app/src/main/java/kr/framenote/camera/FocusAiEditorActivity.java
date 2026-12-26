@@ -308,7 +308,12 @@ public final class FocusAiEditorActivity extends Activity {
         int token=++revision;Uri uri=destination();frame.clear();brushChanged=false;invalidateResult();frame.photos(null,null);
         if(original!=null)original.recycle();original=null;loading=uri!=null;refresh();if(uri==null)return;
         worker.execute(()->{
-            Bitmap img=null;try{img=AiPhotoFiles.decode(getApplicationContext(),uri,1280);}catch(Exception|OutOfMemoryError ignored){}
+            Bitmap img=null;
+            try{
+                Runtime runtime=Runtime.getRuntime();
+                long available=runtime.maxMemory()-runtime.totalMemory()+runtime.freeMemory();
+                img=StudioEffects.originalPreview(available,edge->AiPhotoFiles.decode(getApplicationContext(),uri,edge));
+            }catch(Exception|OutOfMemoryError ignored){}
             Bitmap loaded=img;main.post(()->{
                 if(closed||token!=revision){if(loaded!=null)loaded.recycle();return;}
                 loading=false;original=loaded;frame.photos(original,null);
@@ -407,6 +412,7 @@ public final class FocusAiEditorActivity extends Activity {
         if(paintMode()&&mask==null&&!op.id.equals("people")){toast("사진 위에 영역을 칠해 주세요");return;}
         busy=true;refresh();AiEditOperation tool=op;Uri first=inputs.get(0),second=reference;int power=amount;String region=scope;Bitmap referenceMask=op.id.equals("people")?frame.mask(true):null;
         Context app=getApplicationContext();
+        int beforeW=original.getWidth(),beforeH=original.getHeight();
         worker.execute(()->{
             String job=StudioWork.start(app,tool.label,first);
             byte[] bytes=null;Bitmap image=null;String issue=null;boolean unchanged=false;
@@ -416,7 +422,7 @@ public final class FocusAiEditorActivity extends Activity {
                     StudioEffects.Suggestion proposal=StudioEffects.suggest(app,first,power);
                     bytes=proposal.bytes;tone=proposal.tone;cleanup=proposal.clean;
                 }else bytes=StudioEffects.render(app,tool,first,second,power,region,mask,referenceMask,StudioEffects.OUTPUT_EDGE);
-                image=AiPhotoFiles.preview(bytes);
+                image=AiPhotoFiles.preview(bytes,beforeW,beforeH);
             }
             catch(StudioAuto.NoChange e){unchanged=true;issue=e.getMessage();}
             catch(Exception|LinkageError|OutOfMemoryError e){issue=error(e);}
