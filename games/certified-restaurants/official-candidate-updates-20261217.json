@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-26",
   "receivedAtKST": "2026-12-17",
-  "sourceName": "2026-12-17~24 추가 업데이트 · 공식 자료 대조",
+  "sourceName": "2026-12-17~25 추가 업데이트 · 공식 자료 대조",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
@@ -108,9 +108,20 @@
     "https://media.chungbuknadri.net/www/selectTourCntnts.do?key=77&searchMainSe=FOOD&tourNo=3167",
     "https://www.ktriptips.com/kor/food/2741105",
     "https://skweb.cjsmarttour.kr/home/sub.do?menukey=6003&mode=viewApi&no=1012&page=18",
-    "https://access.visitkorea.or.kr/food/detail.do?cotId=95b472c4-d94f-4294-b06f-9afc3bb12c16"
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=95b472c4-d94f-4294-b06f-9afc3bb12c16",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb4b1a8d-c6bc-4964-bd19-09b40eae533b",
+    "https://www.ktourmap.com/spotDetails.jsp?contentId=2916259",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014670",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014704",
+    "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6902&listType=list&mnu_uid=2501&pageNo=15",
+    "https://www.gyeongju.go.kr/hwangridan/article/view.nm?article_id=691&bbsId=6&menutitle=%EC%9B%94%EA%B0%84%ED%99%A9%EB%A6%AC%EB%8B%A8",
+    "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=35&mnu_uid=4812",
+    "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000038&dataSid=15535&menuCd=DOM_000000104003007000&paging=ok&startPage=1",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=eb88aaa0-afe2-45e2-aad6-343585e7fe2c",
+    "https://www.wonju.go.kr/www/selectResrceListPA.do?cpn=16&key=3906&sc1=10&sc3=sillim",
+    "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21121017521488898"
   ],
-  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
+  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳), 12-25(112곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
   "completeRegionalCollection": false,
   "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
   "currentOperatingStatusVerified": false,
@@ -2689,6 +2700,276 @@
       "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=95b472c4-d94f-4294-b06f-9afc3bb12c16",
       "addressSourceCheckedAt": "2026-12-24",
       "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-016",
+      "name": "어라운드 무슈",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전남광주통합특별시 여수시 소라면 관기길 350",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=fb4b1a8d-c6bc-4964-bd19-09b40eae533b",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktourmap.com/spotDetails.jsp?contentId=2916259",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-018",
+      "name": "테라도스",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 애상로 207-2",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014670",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014670",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-020",
+      "name": "새물",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 애월읍 애월해안로 620",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014704",
+          "sourceName": "비짓제주",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014704",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-041",
+      "name": "설월",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 첨성로81번길 22-13",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6902&listType=list&mnu_uid=2501&pageNo=15",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=6902&listType=list&mnu_uid=2501&pageNo=15",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-044",
+      "name": "신라당",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 사정로57번길 15",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/hwangridan/article/view.nm?article_id=691&bbsId=6&menutitle=%EC%9B%94%EA%B0%84%ED%99%A9%EB%A6%AC%EB%8B%A8",
+          "sourceName": "경주시 상상 황리단길",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/hwangridan/article/view.nm?article_id=691&bbsId=6&menutitle=%EC%9B%94%EA%B0%84%ED%99%A9%EB%A6%AC%EB%8B%A8",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-045",
+      "name": "플로리안",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 포석로1068번길 6",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=35&mnu_uid=4812",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=35&mnu_uid=4812",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-050",
+      "name": "이르리",
+      "region": "전북",
+      "district": "전주시 완산구",
+      "address": "전북특별자치도 전주시 완산구 은행로 69",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000038&dataSid=15535&menuCd=DOM_000000104003007000&paging=ok&startPage=1",
+          "sourceName": "비짓전주",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.jeonju.go.kr/board/view.jeonju?boardId=BBS_0000038&dataSid=15535&menuCd=DOM_000000104003007000&paging=ok&startPage=1",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-071",
+      "name": "엔드투앤드",
+      "region": "강원",
+      "district": "강릉시",
+      "address": "강원특별자치도 강릉시 창해로 245",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=eb88aaa0-afe2-45e2-aad6-343585e7fe2c",
+          "sourceName": "한국관광공사 열린관광",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=eb88aaa0-afe2-45e2-aad6-343585e7fe2c",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-075",
+      "name": "카페안나",
+      "region": "강원",
+      "district": "원주시",
+      "address": "강원특별자치도 원주시 신림면 구학산로 1874",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 관내 업소 목록 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.wonju.go.kr/www/selectResrceListPA.do?cpn=16&key=3906&sc1=10&sc3=sillim",
+          "sourceName": "원주시청 관내현황",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.wonju.go.kr/www/selectResrceListPA.do?cpn=16&key=3906&sc1=10&sc3=sillim",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261225-103",
+      "name": "차담정",
+      "region": "인천",
+      "district": "남동구",
+      "address": "인천광역시 남동구 성말로32번길 11-16",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21121017521488898",
+          "sourceName": "인천투어",
+          "verifiedAt": "2026-12-26",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관 소개 또는 공개 목록의 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://itour.incheon.go.kr/thmtour/rcmdtour/detail.do?cotId=ITA21121017521488898",
+      "addressSourceCheckedAt": "2026-12-26",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "receivedDatesKST": [
@@ -2699,6 +2980,7 @@
     "2026-12-21",
     "2026-12-22",
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-25"
   ]
 }
