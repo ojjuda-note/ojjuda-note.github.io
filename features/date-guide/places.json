@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24",
-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1131곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+  "updatedAt": "2026-12-26",
+  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1153곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
   "places": [
     {
       "id": "date-inwangsan-choso-books",
@@ -66041,6 +66041,688 @@
       "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
       "verificationSources": [
         "https://access.visitkorea.or.kr/ms/detail.do?cotId=18967b07-991d-4160-85b6-2da14562dc60"
+      ]
+    },
+    {
+      "id": "date-user-20261225-022",
+      "name": "하우스 노웨어 서울",
+      "category": "unique",
+      "region": "서울",
+      "city": "성동구",
+      "address": "서울 성동구 뚝섬로 433",
+      "summary": "공간 연출과 디자인 오브제를 둘러보는 문화형 쇼핑 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitseoul.net/etc-area/HAUSNOWHERESEOUL/KOP3o3i2c",
+      "sourceName": "Visit Seoul",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitseoul.net/etc-area/HAUSNOWHERESEOUL/KOP3o3i2c"
+      ]
+    },
+    {
+      "id": "date-user-20261225-030",
+      "name": "쉼라운지 강남역점",
+      "category": "unique",
+      "region": "서울",
+      "city": "강남구",
+      "address": "서울 강남구 테헤란로 101 이즈타워 지하1층",
+      "summary": "휴식을 위한 실내 라운지예요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://sheem.me/help/gangnam",
+      "sourceName": "쉼라운지 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://sheem.me/help/gangnam"
+      ]
+    },
+    {
+      "id": "date-user-20261225-044",
+      "name": "오동숲속도서관",
+      "category": "unique",
+      "region": "서울",
+      "city": "성북구",
+      "address": "서울 성북구 화랑로13가길 110-10",
+      "summary": "숲과 어우러진 도서관에서 책을 읽으며 쉴 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=172646e9-64ae-4a93-8aa3-69a1b517158a",
+      "sourceName": "한국관광공사 열린관광",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=172646e9-64ae-4a93-8aa3-69a1b517158a"
+      ]
+    },
+    {
+      "id": "date-user-20261225-056",
+      "name": "책보냥",
+      "category": "unique",
+      "region": "서울",
+      "city": "성북구",
+      "address": "서울 성북구 성북로10가길 21",
+      "summary": "한옥에서 고양이 관련 책과 소품을 만나는 서점이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitseoul.net/shopping/2024-chaekbonyang/KOPuw4dco",
+      "sourceName": "Visit Seoul",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitseoul.net/shopping/2024-chaekbonyang/KOPuw4dco"
+      ]
+    },
+    {
+      "id": "date-user-20261225-059",
+      "name": "블루도어북스",
+      "category": "unique",
+      "region": "서울",
+      "city": "용산구",
+      "address": "서울 용산구 이태원로 239",
+      "summary": "예약하여 책을 읽고 조용히 쉬는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://bluedoorbooks.co.kr/75",
+      "sourceName": "블루도어북스 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://bluedoorbooks.co.kr/75"
+      ]
+    },
+    {
+      "id": "date-user-20261225-061",
+      "name": "포셋 연희점",
+      "category": "unique",
+      "region": "서울",
+      "city": "서대문구",
+      "address": "서울 서대문구 증가로 18 연희빌딩 3층 305호",
+      "summary": "엽서를 고르고 편지를 써 볼 수 있는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://poset.co.kr/index.html",
+      "sourceName": "포셋 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://poset.co.kr/index.html"
+      ]
+    },
+    {
+      "id": "date-user-20261225-070",
+      "name": "파크하비오 워터킹덤",
+      "category": "unique",
+      "region": "서울",
+      "city": "송파구",
+      "address": "서울 송파구 송파대로 111 202동 지하1층",
+      "summary": "실내 물놀이와 찜질스파를 즐기는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitseoul.net/entertainment/ParkHabio-WaterKingdom/KOP0jakmu",
+      "sourceName": "Visit Seoul",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitseoul.net/entertainment/ParkHabio-WaterKingdom/KOP0jakmu"
+      ]
+    },
+    {
+      "id": "date-user-20261225-071",
+      "name": "오란다 볼링파크",
+      "category": "unique",
+      "region": "서울",
+      "city": "서초구",
+      "address": "서울 서초구 방배로33길 29 방배한신트리플 B1",
+      "summary": "실내 볼링을 즐기는 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://sanopha.wixsite.com/oranda/blank",
+      "sourceName": "오란다 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://sanopha.wixsite.com/oranda/blank"
+      ]
+    },
+    {
+      "id": "date-user-20261225-076",
+      "name": "페인트래빗 성수점",
+      "category": "unique",
+      "region": "서울",
+      "city": "성동구",
+      "address": "서울 성동구 성수이로 39 2층",
+      "summary": "그림을 직접 그려 보는 체험 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://paintrabbit.imweb.me/Book",
+      "sourceName": "페인트래빗 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://paintrabbit.imweb.me/Book"
+      ]
+    },
+    {
+      "id": "date-user-20261225-080",
+      "name": "스페이스K 서울",
+      "category": "unique",
+      "region": "서울",
+      "city": "강서구",
+      "address": "서울 강서구 마곡중앙8로 32",
+      "summary": "현대미술 전시를 감상하는 문화공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitseoul.net/restaurants/K/KOP4khc7y",
+      "sourceName": "Visit Seoul",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitseoul.net/restaurants/K/KOP4khc7y"
+      ]
+    },
+    {
+      "id": "date-user-20261225-087",
+      "name": "경기도서관",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 도청로 40",
+      "summary": "책과 문화 공간을 둘러보는 도서관이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.library.kr/ggl/gg-directions",
+      "sourceName": "경기도서관 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.library.kr/ggl/gg-directions"
+      ]
+    },
+    {
+      "id": "date-user-20261225-091",
+      "name": "북수원온천",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 장안구 서부로 2139 SK허브블루 8~9층",
+      "summary": "온천과 찜질을 즐기는 실내 휴식 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://pf.kakao.com/_PaVzK",
+      "sourceName": "북수원온천 공식 채널",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://pf.kakao.com/_PaVzK"
+      ]
+    },
+    {
+      "id": "date-user-20261225-095",
+      "name": "로라비트 수원",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 덕영대로 1566 1층",
+      "summary": "실내 롤러스케이트를 즐길 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.fantaseum.kr/sub/floor_infor_view.php?k_id=18",
+      "sourceName": "판타지움 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.fantaseum.kr/sub/floor_infor_view.php?k_id=18"
+      ]
+    },
+    {
+      "id": "date-user-20261225-096",
+      "name": "슈퍼비 클라이밍",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 청명남로 40 3층",
+      "summary": "실내 클라이밍을 체험하는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://pf.kakao.com/_xoPxaln",
+      "sourceName": "슈퍼비 클라이밍 공식 채널",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://pf.kakao.com/_xoPxaln"
+      ]
+    },
+    {
+      "id": "date-user-20261225-100",
+      "name": "광교복합체육센터",
+      "category": "unique",
+      "region": "경기",
+      "city": "수원시",
+      "address": "경기 수원시 영통구 광교호수로 151",
+      "summary": "빙상과 체육시설의 일반 이용 일정을 확인하고 방문하는 곳이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.sgsc.co.kr/fmcs/6",
+      "sourceName": "수원시체육회",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.sgsc.co.kr/fmcs/6"
+      ]
+    },
+    {
+      "id": "date-user-20261225-108",
+      "name": "안성팜랜드",
+      "category": "unique",
+      "region": "경기",
+      "city": "안성시",
+      "address": "경기 안성시 공도읍 대신두길 28",
+      "summary": "목장 풍경과 동물 관련 체험을 즐기는 관광시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.anseong.go.kr/tour/themeTourist/view.do?idx=151&mId=0104000000",
+      "sourceName": "안성시",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.anseong.go.kr/tour/themeTourist/view.do?idx=151&mId=0104000000"
+      ]
+    },
+    {
+      "id": "date-user-20261225-112",
+      "name": "포레스트아웃팅스 송도점",
+      "category": "cafe",
+      "region": "인천",
+      "city": "연수구",
+      "address": "인천 연수구 청량로 145",
+      "summary": "식물을 배치한 넓은 실내 카페에서 쉬어 가기 좋아요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6661e8a7-e117-4493-a3bb-0fd61f16a969",
+      "sourceName": "한국관광공사",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "카페"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6661e8a7-e117-4493-a3bb-0fd61f16a969"
+      ]
+    },
+    {
+      "id": "date-user-20261225-119",
+      "name": "송도 코마린 웨스트보트하우스",
+      "category": "unique",
+      "region": "인천",
+      "city": "연수구",
+      "address": "인천 연수구 인천타워대로 253-34",
+      "summary": "송도 센트럴파크에서 수상 체험을 즐기는 시설이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": false,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://www.komarine.kr/35",
+      "sourceName": "코마린 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://www.komarine.kr/35"
+      ]
+    },
+    {
+      "id": "date-user-20261225-137",
+      "name": "인천아트플랫폼",
+      "category": "unique",
+      "region": "인천",
+      "city": "중구",
+      "address": "인천 제물포구 제물량로218번길 3",
+      "summary": "개항장 일대 예술 전시와 문화공간을 둘러볼 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://inartplatform.kr/intro/location",
+      "sourceName": "인천아트플랫폼",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://inartplatform.kr/intro/location"
+      ]
+    },
+    {
+      "id": "date-user-20261225-148",
+      "name": "키위스파랜드",
+      "category": "unique",
+      "region": "인천",
+      "city": "계양구",
+      "address": "인천 계양구 아나지로 306",
+      "summary": "찜질과 휴식을 즐기는 실내 공간이에요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD26031211265544381",
+      "sourceName": "인천투어",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD26031211265544381"
+      ]
+    },
+    {
+      "id": "date-user-20261225-180",
+      "name": "만촌인라인롤러스케이트장",
+      "category": "unique",
+      "region": "대구",
+      "city": "수성구",
+      "address": "대구 수성구 팔현길 241",
+      "summary": "일반 이용 시간에 인라인과 롤러스케이트를 즐길 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=133e12d1-50b5-4e38-b88b-61e21e7df1aa",
+      "sourceName": "한국관광공사",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=133e12d1-50b5-4e38-b88b-61e21e7df1aa"
+      ]
+    },
+    {
+      "id": "date-user-20261225-189",
+      "name": "점핑배틀 대구수목원점",
+      "category": "unique",
+      "region": "대구",
+      "city": "달서구",
+      "address": "대구 달서구 갈밭남로 39 3층 302호, 303호",
+      "summary": "실내 활동형 게임을 체험할 수 있어요.",
+      "lat": null,
+      "lng": null,
+      "indoor": true,
+      "reservation": "unknown",
+      "bookingNote": "예약 필요 여부는 공식 안내에서 확인해 주세요.",
+      "priceNote": "요금은 방문 전 공식 안내에서 확인해 주세요.",
+      "accessNote": "",
+      "parkingStatus": "unknown",
+      "parkingNote": "",
+      "scheduleNote": "운영시간·휴무·현장 이용 조건은 방문 전에 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://jumpingbattle.com/reservation",
+      "sourceName": "점핑배틀 공식",
+      "sourceCheckedAt": "2026-12-26",
+      "status": "active",
+      "tags": [
+        "문화체험"
+      ],
+      "suggestedStayMinutes": 60,
+      "durationNote": "코스 편성을 위한 계획값이며 실제 이용시간이 아니에요.",
+      "verificationSources": [
+        "https://jumpingbattle.com/reservation"
       ]
     }
   ]
