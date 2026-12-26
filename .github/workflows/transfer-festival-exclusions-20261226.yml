@@ -1,0 +1,26 @@
+name: Festival exclusion data transfer 20261226
+on:
+  push:
+    branches: ['transfer/festival-exclusions-20261226']
+    paths: ['.github/workflows/transfer-festival-exclusions-20261226.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce verified regenerated exclusion blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/transfer/festival-exclusions-20261226
+          test "$(git hash-object features/date-guide/exclusions.json)" = e9ca9c53b5572f11de652e97c027e44d4a14ccd1
+          git apply --index transfer/festival-exclusions-20261226.patch
+          test "$(git hash-object features/date-guide/exclusions.json)" = 51f8e960f1e7ccca24820195b55805f313e9c0fc
+          test "$(git diff --cached --name-only)" = features/date-guide/exclusions.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Transfer regenerated exclusion blob only"
+          git push origin HEAD:refs/heads/transfer/festival-exclusions-20261226
