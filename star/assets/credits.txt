@@ -1,4 +1,4 @@
-오쭈다 별보기 · 천체 자료
+오쭈다 별밤 · 천체 자료
 별의 J2000 좌표와 등급: XHIP, Anderson & Francis (2012), VizieR V/137D.
 별자리 도형과 다국어 이름: D3-Celestial, Olaf Frohn 및 기여자.
 https://github.com/ofrohn/d3-celestial

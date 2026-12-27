@@ -73,6 +73,7 @@
   }
 
   function render(state) {
+    const {label, copy} = window.OjjudaServiceDisplay;
     const apps = Array.isArray(state.apps) ? state.apps : [];
     const metrics = Array.isArray(state.metrics) ? state.metrics : [];
     const checks = Array.isArray(state.checks) ? state.checks : [];
@@ -89,8 +90,8 @@
     dl.setAttribute('aria-label', '출시 요약');
     for (const metric of metrics) {
       const card = node('div', null, 'card');
-      card.append(node('dt', metric.label), node('dd', metric.value, 'metric-value'),
-        node('dd', metric.note, 'muted'));
+      card.append(node('dt', copy(metric.label)), node('dd', copy(metric.value), 'metric-value'),
+        node('dd', copy(metric.note), 'muted'));
       dl.append(card);
     }
     board.append(dl);
@@ -129,18 +130,18 @@
       const card = node('article', null, 'card app');
       if (app.blocked) card.dataset.blocked = '1';
       const head = node('header');
-      head.append(node('h3', app.name), node('span', app.badge, 'badge ' + (app.kind || '')));
+      head.append(node('h3', label(app.name)), node('span', app.badge, 'badge ' + (app.kind || '')));
       card.append(head);
       if (app.package) card.append(node('p', app.package, 'package'));
       const chips = node('ul', null, 'chips');
       chips.setAttribute('aria-label', '버전 및 주요 정보');
       (app.chips || []).forEach((text, index) => {
-        const chip = node('li', text);
+        const chip = node('li', copy(text));
         if ((app.warn || []).includes(index)) chip.className = 'warning';
         chips.append(chip);
       });
       card.append(chips);
-      if (app.desc) card.append(node('p', app.desc));
+      if (app.desc) card.append(node('p', copy(app.desc)));
       if ((app.tasks || []).length) {
         card.append(node('h4', '지금 할 일'));
         const list = node('ul', null, 'tasks');
@@ -148,8 +149,8 @@
           const item = node('li');
           if (task.action) {
             item.dataset.action = '1';
-            item.append(node('strong', '조치', 'action-label'), document.createTextNode(' ' + task.text));
-          } else item.textContent = task.text;
+            item.append(node('strong', '조치', 'action-label'), document.createTextNode(' ' + copy(task.text)));
+          } else item.textContent = copy(task.text);
           list.append(item);
         }
         card.append(list);
@@ -167,7 +168,7 @@
     progressLabel.setAttribute('role', 'status');
     checkHead.append(checkTitle, progressLabel);
     const list = node('ul');
-    for (const check of checks) list.append(checkbox(check.name, check.title, check.detail));
+    for (const check of checks) list.append(checkbox(check.name, copy(check.title), copy(check.detail)));
     checkSection.append(checkHead, list);
     board.append(checkSection);
 

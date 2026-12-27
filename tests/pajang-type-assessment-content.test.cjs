@@ -114,9 +114,9 @@ test('source and translation scope preserve public-domain rights and an explicit
   assert.equal(definition.source.licenseUrl,'https://ipip.ori.org/newPermission.htm');
   assert.match(definition.source.license,/Public domain/);
   assert.match(definition.source.translationNote,/8문항.*In-Sue Oh/);
-  assert.match(definition.source.translationNote,/32문항.*파장 번역/);
+  assert.match(definition.source.translationNote,/32문항.*오쭈다 소개팅 번역/);
   assert.match(definition.source.translationNote,/별도 타당화 검증은 하지 않았/);
-  assert.match(definition.interpretation.note,/X로 표시하는 파장의 표시 규칙/);
+  assert.match(definition.interpretation.note,/X로 표시하는 오쭈다 소개팅의 표시 규칙/);
   assert.match(definition.interpretation.note,/정식 MBTI나 검증된 MBTI 변환 검사가 아니/);
   assert.deepEqual(definition.interpretation.bands,[],'type display must not introduce clinical severity bands');
   const published=read('features/pajang/assessments/catalog-personality.json').find(item=>item.id==='ipip_big_five_50');

@@ -19,7 +19,7 @@
     if(['food','event','date'].includes(category))shell.searchParams.set('kind',category);
     const host=document.createElement('iframe');
     host.id='agit-android-shell';
-    host.title='오쭈다 아지트';
+    host.title='오쭈다 라운지';
     host.setAttribute('allow',"geolocation 'self'");
     host.style.cssText='display:block;border:none;width:100%;height:100%;position:fixed;inset:0;background:white;';
     host.src=shell.pathname+shell.search;

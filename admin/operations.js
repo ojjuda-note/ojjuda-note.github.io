@@ -1,5 +1,16 @@
 (() => {
   'use strict';
+  // Use the same display names for chart nodes and their matching team records.
+  function displayRecord(record) {
+    const {copy} = window.OjjudaServiceDisplay;
+    const result = {...record};
+    for (const key of ['name', 'team', 'mission', 'detail', 'checks', 'company_goal_contribution']) {
+      if (Array.isArray(record[key])) result[key] = record[key].map(copy);
+      else if (typeof record[key] === 'string') result[key] = copy(record[key]);
+    }
+    if (Array.isArray(record.children)) result.children = record.children.map(displayRecord);
+    return result;
+  }
   const $ = id => document.getElementById(id);
   const host = $('organization'), state = $('load-state'), retry = $('retry'), login = $('login-link');
   const from = new URLSearchParams(location.search).get('from');
@@ -45,7 +56,17 @@
         show(denied ? 'forbidden' : result.error.code === 'P0002' ? 'empty' : 'error'); return;
       }
       if (!result.data?.organization?.headquarters?.length) { show('empty'); return; }
-      chart = window.OjjudaOrganizationChart.mount(host, result.data);
+      const {organization, teams} = result.data;
+      chart = window.OjjudaOrganizationChart.mount(host, {
+        ...result.data,
+        organization: {
+          ...organization,
+          headquarters: organization.headquarters.map(displayRecord),
+          representative: organization.representative.map(displayRecord),
+          project_tf: organization.project_tf && displayRecord(organization.project_tf)
+        },
+        teams: Array.isArray(teams) ? teams.map(displayRecord) : []
+      });
       activeOwner = owner; host.hidden = false; state.hidden = true;
     } catch {
       if (ticket === run) { clear(); show('error'); }

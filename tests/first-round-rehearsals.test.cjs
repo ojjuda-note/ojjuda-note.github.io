@@ -41,8 +41,12 @@ test('all opening rounds finish with their actual controls and leave game state 
   const browser=await chromium.launch({headless:true,...(process.env.OJJUDA_CHROMIUM_PATH?{executablePath:process.env.OJJUDA_CHROMIUM_PATH}:{})});t.after(()=>browser.close());
   const errors=[];
   const f=await browserSession(browser,{actor:'practice-member',rpc:()=>({}),errors,viewport:{width:390,height:844}});
-  const p=f.page;p.setDefaultTimeout(4500);
-  await p.goto(origin+'/games/sacheonseong/');await p.locator('#options-open').click();await p.locator('#practice').click();
+  f.page.setDefaultTimeout(4500);
+  // Standalone game URLs redirect to the lounge. Load the tutorial in the arcade frame.
+  await f.page.route(origin+'/arcade-fixture',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0"><iframe name="game" style="width:100%;height:100%;border:0" src="/games/sacheonseong/"></iframe></body>'}));
+  await f.page.goto(origin+'/arcade-fixture');
+  const p=f.page.frame({name:'game'});
+  await p.locator('#options-open').click();await p.locator('#practice').click();
   const panel=p.locator('.round-pane:visible');
   await panel.waitFor();
   const music=fs.readFileSync(path.join(root,'shared/games/arcade-music.js'),'utf8').match(/const games = new Set\('([^']+)'/)[1].split(' ');

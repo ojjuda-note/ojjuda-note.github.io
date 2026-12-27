@@ -107,6 +107,6 @@ test('all IPIP sources preserve commercial permission, raw-score explanations an
     assert.match(t.source.license,/Public domain/);
     assert.equal(t.interpretation.sourceUrl,'https://ipip.ori.org/newScoringInstructions.htm');
     assert.match(t.interpretation.note,/원점수/);
-    assert.match(t.source.translationNote,t.id==='ipip_big_five_50'?/In-Sue Oh/:/파장 번역/);
+    assert.match(t.source.translationNote,t.id==='ipip_big_five_50'?/In-Sue Oh/:/오쭈다 소개팅 번역/);
   }
 });

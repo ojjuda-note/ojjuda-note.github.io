@@ -13,10 +13,10 @@
     "evidence": {
       "kind": "exploration",
       "label": "역할·취향 탐색",
-      "note": "파장 자체 설문이며, 표준화·타당도가 검증된 전문 심리척도나 임상 진단 도구가 아니에요. 이번 응답에서 드러난 역할 취향만 살펴봐요."
+      "note": "오쭈다 소개팅 자체 설문이며, 표준화·타당도가 검증된 전문 심리척도나 임상 진단 도구가 아니에요. 이번 응답에서 드러난 역할 취향만 살펴봐요."
     },
     "source": {
-      "name": "파장 SM 역할·취향 탐색 · 자체 작성 설문",
+      "name": "오쭈다 소개팅 SM 역할·취향 탐색 · 자체 작성 설문",
       "url": "https://github.com/ojjuda-note/ojjuda-note.github.io/blob/main/features/pajang/assessments/SM_ROLE_EXPLORATION.md",
       "license": "오쭈다 서비스용 자체 작성 문항 · 외부 질문은행 복제 없음",
       "licenseUrl": "https://github.com/ojjuda-note/ojjuda-note.github.io/blob/main/features/pajang/assessments/SM_ROLE_EXPLORATION.md",

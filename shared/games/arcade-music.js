@@ -8,12 +8,12 @@
   const scenes={
    runner:'해마가 강바닥에서 옥상 열쇠를 찾았다',breakout:'벽돌 사이로 첫 별빛이 새어 나온다',stacker:'조각난 계단이 옥상까지 이어진다',
    mole:'두더지 우체부가 마지막 초대장을 꺼냈다',ant:'개미들이 끊어진 전선을 이어 붙인다',archery:'화살 끝에 매단 불씨가 강을 건넌다',
-   saetbyeol:'길 잃은 별들이 아지트 위로 모인다',chacha_rush:'막차가 끊겼다. 새벽을 싣고 달려!',tank:'전차가 멈춘 시계탑 앞길을 연다',
+   saetbyeol:'길 잃은 별들이 라운지 위로 모인다',chacha_rush:'막차가 끊겼다. 새벽을 싣고 달려!',tank:'전차가 멈춘 시계탑 앞길을 연다',
    ttang:'닫힌 골목에 새 지도가 그려진다',photo_ttang:'조각난 우리 사진에 불빛이 번진다',screw:'시계탑에서 녹슨 나사가 풀렸다',
    mines:'광장 지하의 안전한 길이 드러난다',solitaire:'흩어진 초대장이 순서를 되찾는다',spot:'두 풍경 사이에 사라진 시간이 있다',
    sacheonseong:'쌍등이 켜지자 다리가 나타났다',janggi:'장기판을 건너던 파수꾼이 길을 내준다',chess:'검은 왕이 지키던 종탑 문이 열린다',
    billiards:'쿠션에 부딪힌 빛이 종을 울린다',onecard:'마지막 카드 뒷면에 암호가 있다',yut:'윷가락이 가리킨 곳은 달빛 지름길',
-   tour:'한 바퀴 돌고 보니 출발점이 아지트였다',matgo:'열두 달의 꽃이 한밤에 피어난다',
+   tour:'한 바퀴 돌고 보니 출발점이 라운지였다',matgo:'열두 달의 꽃이 한밤에 피어난다',
    croc:'악어가 삼킨 현관 열쇠가 반짝인다',bottle:'병 끝이 옥상의 첫 손님을 가리킨다',bomb:'꺼지기 전에 불씨를 옆자리로!',
    stopwatch:'멎은 시계가 우리 박자에 맞춰 뛴다',liar:'한 명은 어젯밤의 비밀을 알고 있다',king:'오늘의 왕이 옥상 파티를 선언한다',
    truth:'솔직한 한마디에 등불이 깨어난다',initial:'낡은 간판에 초성만 남았다',minority:'작은 목소리가 숨은 문을 열었다',
@@ -74,7 +74,7 @@
     const y=30+((i*7+n)%13);
     return '<path fill="#294367" d="M'+(i*9)+' '+y+'h8v34h-8Z"/>'+Array.from({length:4},(_,j)=>'<rect x="'+(i*9+2)+'" y="'+(y+3+j*5)+'" width="3" height="2" fill="'+(j*9+i<n?hue:'#142747')+'"/>').join('');
    }).join('');
-   box.innerHTML='<svg style="width:80px;flex:none" viewBox="0 0 80 62" aria-hidden="true"><rect width="80" height="62" fill="'+(final?'#d76753':'#142747')+'"/><circle cx="52" cy="'+(final?24:15)+'" r="'+(final?19:10)+'" fill="'+hue+'"/><path d="M4 6h2m19 13h3m-12 5h2m53 -16h2M32 5h2" stroke="white"/>'+art+'<path fill="#09182c" d="M0 54h21v-8h7v-6H18l19-11 20 11H46v6h11v8h23v8H0Z"/><path fill="'+hue+'" d="M33 41h8v7h-8Z"/></svg><div><small style="display:block;color:'+hue+';font-size:11px">아지트 · '+(final?'옥상에 해가 떴다':n===1?'자정에 멈춘 마을':'사라진 새벽')+'　'+n+' / '+total+'</small>'+(final?'불빛이 모두 돌아왔다. 우리, 옥상에서 만나!':scenes[id])+'</div>';
+   box.innerHTML='<svg style="width:80px;flex:none" viewBox="0 0 80 62" aria-hidden="true"><rect width="80" height="62" fill="'+(final?'#d76753':'#142747')+'"/><circle cx="52" cy="'+(final?24:15)+'" r="'+(final?19:10)+'" fill="'+hue+'"/><path d="M4 6h2m19 13h3m-12 5h2m53 -16h2M32 5h2" stroke="white"/>'+art+'<path fill="#09182c" d="M0 54h21v-8h7v-6H18l19-11 20 11H46v6h11v8h23v8H0Z"/><path fill="'+hue+'" d="M33 41h8v7h-8Z"/></svg><div><small style="display:block;color:'+hue+';font-size:11px">라운지 · '+(final?'옥상에 해가 떴다':n===1?'자정에 멈춘 마을':'사라진 새벽')+'　'+n+' / '+total+'</small>'+(final?'불빛이 모두 돌아왔다. 우리, 옥상에서 만나!':scenes[id])+'</div>';
    const host=document.querySelector('dialog[open]:last-of-type')||document.body;
    host.append(box);banner=box;
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
