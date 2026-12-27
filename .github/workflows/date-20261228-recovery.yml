@@ -29,3 +29,5 @@ jobs:
           git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js ops/date-guide-audit.json
           git commit -m 'Recovery: upload independently verified date guide blobs'
           git push origin HEAD:refs/heads/recovery/date-20261228-blob
+
+# Recovery attempt 2: expected exclusion hash independently verified using LF repository bytes.
