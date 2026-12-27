@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 8
       - name: Reconstruct fixed data and verify independent input and output hashes
         run: node ops/date-20261228-recovery.cjs
       - name: Validate reconstructed data
