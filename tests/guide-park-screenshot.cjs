@@ -20,7 +20,7 @@ const guide = fs.readFileSync(path.join(root,'guide.html'),'utf8');
 assert.doesNotMatch(guide,/10 · PAJANG|14 · FOCUS|수명시계 카드|park-cards-20261118\.jpg/);
 assert.match(guide,/이전에 저장한 사진은 .*‘오쭈다포커스’ 앨범/);
 assert.match(guide,/0\.16\.59 버전에서 새로 찍은 사진은 ‘오쭈다 카메라’ 앨범/);
-assert.match(guide,/수명시계는 통계에 따른 참고값/);
+assert.match(guide,/오쭈다 건강노트의 ‘남은 추정 수명’은 통계에 따른 참고값/);
 assert.match(guide,/‘현재 시각’ 카드/);
 assert.match(guide,/park-cards-current\.jpg/);
 const cards = [
