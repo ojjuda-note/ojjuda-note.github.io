@@ -404,3 +404,11 @@ body.park-entry-in-view .park-compose-entry .write-fab{display:none}
 #main .park-photo-cards .photo-open:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 
 #main .park-photo-cards .photo-card:focus-visible{outline:2px solid #755c41;outline-offset:2px}
+
+/* Both the reaction glyph and its confirmed/pending number remain readable. */
+#main .park-photo-cards .card-actions [data-reaction="like"] .action-count {
+  display:inline-block!important; flex:0 0 auto; min-width:1ch; font-size:12px;
+  line-height:1.2; font-weight:700; color:#fff; background:#16212cbb;
+  padding:2px 4px; border-radius:6px; font-variant-numeric:tabular-nums;
+}
+#main .park-photo-cards .card-actions [data-reaction="like"] { flex-shrink:0; }

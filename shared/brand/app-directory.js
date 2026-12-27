@@ -10,6 +10,7 @@
     ['lifetime','오쭈다 건강노트','/lifetime/','lifetime'],
     ['focus','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
   ];
+  const fallbackIcons = {agit:'/icon-192.png',park:'/park/assets/icon-192.png',pajang:'/features/pajang/assets/icon-192.png',star:'/star/assets/icon-192.png',lifetime:'/lifetime/icon-192.png',focus:'/focus/icon-192.png'};
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
   class Directory extends HTMLElement {
     connectedCallback() {
@@ -30,7 +31,8 @@
         img.width = img.height = 44;
         img.dataset.monthlyAppIcon = id;
         img.decoding = 'async';
-        img.addEventListener('error', () => img.remove(), {once:true});
+        img.src = fallbackIcons[id];
+        img.addEventListener('error', () => { if (img.getAttribute('src')!==fallbackIcons[id]) img.src=fallbackIcons[id]; });
         item.append(img, document.createTextNode(name));
         if (id === 'focus') {
           const note = document.createElement('small');
@@ -58,7 +60,7 @@
       this.dataset.ready = '';
       icons().then(module => {
         if (this.isConnected && grid.parentNode === this) this.stop = module.mountMonthlyIcons(this);
-      }).catch(() => grid.querySelectorAll('img').forEach(img => img.remove()));
+      }).catch(() => {});
     }
     disconnectedCallback() { this.stop?.(); this.stop = null; }
   }

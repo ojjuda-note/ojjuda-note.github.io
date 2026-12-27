@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const root = path.resolve(__dirname,'../..');
+const root = process.env.GUIDE_RENDER_ROOT || path.resolve(__dirname,'../..');
 const read = file=>fs.readFileSync(path.join(root,file),'utf8');
 const screen = async (browser,guest=false,params='')=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -21,6 +21,7 @@ const screen = async (browser,guest=false,params='')=>{
         window.calls=[];window.saves=0;window.matchRooms=[{kind:'yut',title:'같이 한 판',host_name:'테스트',room_no:3210,players:1,capacity:4,native:true,status:'waiting'}];
         S={rpc:async(name,args)=>{
           calls.push([name,args?.p_action]);
+          if(name==='group_home_sorted'&&new URL(location.href).searchParams.has('guideCapture')){const room={id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true,member_count:5};return {data:{rooms:[room],directory:[room]}};}
           if(name==='group_home_sorted')return {data:{rooms:[
             {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true,member_count:5},
             {id:'10000000-0000-4000-8000-000000000002',name:'산책 모임',is_member:true},
@@ -338,6 +339,7 @@ async function openDirectory(t,city=false,withGroup=false){
     rpc:async (name,args)=>({data:name==='group_home_sorted'?{rooms:withGroup?[group]:[],directory:withGroup&&!args.p_query?[group]:[],invitations:[]}:[]})});
  },withGroup);
  await page.locator('.bottomnav [data-tab=hub]').click();
+ await page.locator('[data-act=party-group-find]').click();
  const sky=page.locator('#world-group-tab agit-sky');
  await sky.locator('time').waitFor();
  await page.locator('#world-group-tab #directory-query').waitFor();
@@ -422,6 +424,7 @@ test('Member home opens the directory with a live weather clock and keeps retire
  });
  assert.equal(await sky.locator('small').textContent(),'내 위치 · 비');
  await page.locator('.bottomnav [data-tab=hub]').tap();
+ await page.locator('[data-act=party-group-find]').tap();
  await sky.getByText('내 위치 · 눈',{exact:true}).waitFor();
  await page.evaluate(()=>{window.__agitMobile19=true;});
  assert.equal(await sky.locator('a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
@@ -466,4 +469,23 @@ test('Agit displays a clearly labelled reference-city forecast without location 
  const {page,sky}=await openDirectory(t,true);
  await page.evaluate(()=>{window.OjjudaWeather={getState:()=>null,getStatus:()=>({reason:'위치 권한 미허용',action:'prompt'})};dispatchEvent(new Event('ojjuda:weatherchange'));});
  await sky.getByText('대전 기준 3°C · 흐림',{exact:true}).waitFor();
+});
+
+test('Render current Lounge guide screenshot',async t=>{
+ const page=await open(t,false,'&guideCapture=1');
+ await page.locator('[data-party-meetings] .party-meeting').first().waitFor();
+ assert.ok(await page.getByRole('button',{name:'오쭈다 라운지로 가기'}).isVisible());
+ assert.ok(await page.getByText('함께 게임하기',{exact:true}).isVisible());
+ await page.evaluate(()=>document.fonts.ready);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ if(process.env.GUIDE_RENDER_ROOT) {
+   const output=path.join(root,'assets/guide/lounge-together-current.jpg');
+   await page.screenshot({path:output,type:'jpeg',quality:88,animations:'disabled'});
+   assert.ok(fs.statSync(output).size>10000);
+ }
+ // The actual logo / hub control lands on the home, not group directory.
+ await page.locator('.bottomnav [data-tab=arcade]').click();
+ await page.locator('.topbar .brand-home').click();
+ await page.locator('[data-party-home]').waitFor();
+ assert.equal(await page.locator('#world-group-tab:not([hidden])').count(),0);
 });

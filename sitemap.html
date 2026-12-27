@@ -40,7 +40,9 @@
 }
 </script>
 <script src="/shared/navigation/section-back.js?v=20261211-member-settings1" data-return-to="hub" defer></script>
-</head>
+<script src="/config.js?v=20261113-biorhythm-paid1" defer></script>
+<script src="/shared/vendor/supabase-js/2.117.2/supabase.js" defer></script>
+<script src="/features/guide/account-links.js?v=20261227-evening1" defer></script></head>
 <body>
 <a class="skip-link" href="#main">본문으로 바로 가기</a>
 <header class="site-header">
@@ -57,7 +59,6 @@
     <div class="section-heading"><div><p class="eyebrow">01 · 편하게 머물러요</p><h2 id="spaces">오늘은 어디로 갈까요?</h2></div></div>
     <div class="space-grid">
       <a class="space-card sage" href="/agit/"><span class="space-top"><span class="space-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/design/interface.svg#home"/></svg></span><span class="link-arrow" aria-hidden="true">↗</span></span><strong>오쭈다 라운지</strong><span class="space-tagline">우리 모임의 파티룸</span><small>게임 · 그룹 · 나들이</small></a>
-      <a class="space-card" href="/agit2/"><strong>오쭈다 라운지 2.0 우리 옥상</strong><small>움직이는 옥상 · 모임 · 약속 · 별도 체험판</small></a>
       <a class="space-card" href="/groups/"><span class="space-top"><span class="space-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/design/interface.svg#group"/></svg></span><span class="link-arrow" aria-hidden="true">↗</span></span><strong>그룹</strong><span class="space-tagline">단체 사진도 다음 약속도 여기서</span><small>글 · 사진 · 일정 · 투표</small></a>
       <a class="space-card lavender" href="/arcade/"><span class="space-top"><span class="space-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/design/interface.svg#arcade"/></svg></span><span class="link-arrow" aria-hidden="true">↗</span></span><strong>오락실</strong><span class="space-tagline">누가 이길까? 같이 한 판!</span><small>혼자도, 함께도 즐겁게</small></a>
       <a class="space-card" href="/settings/"><span class="space-top"><span class="space-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/design/interface.svg#gear"/></svg></span><span class="link-arrow" aria-hidden="true">↗</span></span><strong>설정</strong><span class="space-tagline">내 계정을 관리해요</span><small>프로필 · 알림 · ZU · 도움말</small></a>
@@ -152,7 +153,7 @@
     <section class="help-panel" aria-labelledby="settings-title">
       <p class="eyebrow">05 · 나의 오쭈다</p><h2 id="settings-title">설정</h2><p class="panel-note">계정과 알림, 친구와 ZU를 관리해요.</p>
       <a class="help-row" href="/settings/">내 설정 열기 <span aria-hidden="true">↗</span></a>
-      <div class="account-links"><a href="/signup/">회원가입</a><a href="/login/">로그인</a><a href="/delete-account/">탈퇴 안내</a></div>
+      <div class="account-links"><a data-guide-account="primary" href="/signup/">회원가입</a><a data-guide-account="secondary" href="/login/">로그인</a><a href="/delete-account/">탈퇴 안내</a></div>
     </section>
     <section class="help-panel" aria-labelledby="guide-links-title">
       <p class="eyebrow">06 · 조금 더 알고 싶다면</p><h2 id="guide-links-title">이용 안내</h2><p class="panel-note">처음 오셨나요? 여기서 시작해 보세요.</p>

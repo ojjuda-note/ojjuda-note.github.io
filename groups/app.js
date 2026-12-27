@@ -320,7 +320,8 @@ function returnToDirectory(){
  route(null,true);
 }
 function route(id=null,replace=false){
- uncoverRoom();navigationRun++;if(id!==roomId){query='';queryDraft='';filter='all';}roomId=id;date='';posts=[];
+ const changed=id!==roomId;
+ uncoverRoom();navigationRun++;if(changed){query='';queryDraft='';filter='all';}roomId=id;date='';posts=[];
  const href=id?'#room='+id:directoryPath(),entry=history.state?.ojjudaGroupDialog;
  // Completing a dialog replaces that transient screen, without adding a dead Back step.
  if(replace || entry&&!groupDialogs.get(entry)?.open)replaceGroupRoute(href);
@@ -330,7 +331,11 @@ function route(id=null,replace=false){
   if(id && !location.hash)state.ojjudaGroupDirectory={room:id,index:groupHistoryIndex,key:window.navigation?.currentEntry?.key,worldIndex:state.ojjudaWorldHistory?.index??null};
   pushGroupState(state,href);
  }
- render();void loadFeed();
+ render();if(changed)resetRoomScroll();void loadFeed();
+}
+function resetRoomScroll(){
+ const scroller=integrated?root.host:document.scrollingElement;
+ if(scroller)scroller.scrollTop=0;
 }
 // The room keeps one row of controls: back, name and a ··· menu that holds the
 // secondary actions (links, management, refresh).
@@ -1468,7 +1473,7 @@ listen(window,'popstate',event=>{
  // Dismissing a dialog returns to the existing room and its focused opener.
  // Rebuilding that same feed would discard the live DOM and reading position.
  if(nextRoom===roomId&&(!target||nextRoom))return;
- navigationRun++;roomId=nextRoom;date='';render(!!target&&!nextRoom);void loadFeed();void showSharedInvitation();
+ navigationRun++;roomId=nextRoom;date='';render(!!target&&!nextRoom);resetRoomScroll();void loadFeed();void showSharedInvitation();
 });
 // A tap anywhere else, or Escape, folds the room menu away again.
 listen(document,'click',event=>{

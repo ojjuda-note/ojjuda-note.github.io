@@ -15,6 +15,13 @@ async function read(query) {
   return data;
 }
 
+export function combinedReportCount(common, park) {
+  const valid=value=>value!==null&&value!==undefined&&value!==''&&Number.isSafeInteger(Number(value))&&Number(value)>=0;
+  if(!valid(common)||!valid(park))return null;
+  const total=Number(common)+Number(park);
+  return Number.isSafeInteger(total)?total:null;
+}
+
 export function memberActions(ctx, record) {
   const {client, rpc, mutate, renderModal, getAdminId, refresh, owner, area} = ctx;
   const controls = element('div', null, 'admin-controls'), name = record.nickname || '회원';
@@ -35,13 +42,13 @@ export function memberActions(ctx, record) {
   if (area !== 'payment') {
     controls.append(button('닉네임 변경', () => {
       const nick = window.prompt('새 닉네임을 입력하세요.', name)?.trim();
-      if (nick && nick !== name && [...nick].length <= 12) void mutate(() => rpc('admin_rename_user', {p_user:record.id, p_nick:nick}));
+      if (nick && nick !== name && [...nick].length <= 12 && window.confirm(name + '님의 닉네임을 ' + nick + '(으)로 변경할까요?')) void mutate(() => rpc('admin_rename_user', {p_user:record.id, p_nick:nick}));
     }), button('회원정보 수정', () => window.OjjudaAdminIdentity.open(identity)),
     button('긴급 연락처', () => window.OjjudaAdminIdentity.emergency(identity)));
     if (record.id !== owner) {
       const label = record.is_admin ? '관리자 권한 해제' : '관리자 권한 부여';
       controls.append(button(label, () => {
-        if (window.confirm(name + '님에게 ' + label + '를 적용할까요?')) void mutate(() => rpc('admin_set_admin', {p_user:record.id, p_on:!record.is_admin}));
+        if (window.confirm(name + '님에게 ' + label + '를 적용할까요? 변경 후 다른 관리자가 다시 변경할 수 있어요.')) void mutate(() => rpc('admin_set_admin', {p_user:record.id, p_on:!record.is_admin}));
       }));
     }
   }
@@ -65,8 +72,12 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
     parent.append(form);
   }
   async function overview(panel) {
-    const [account, notes, logs] = await Promise.all([rpc('admin_overview'), read(client.schema('ojjuda_note').rpc('admin_overview')), rpc('admin_log_list', {p_limit:20})]);
-    const counts = {...account, reports_open:Number(account.reports_open || 0) + Number(notes?.open_reports || 0)};
+    const [accountResult, notesResult, logsResult] = await Promise.allSettled([rpc('admin_overview'), read(client.schema('ojjuda_note').rpc('admin_overview')), rpc('admin_log_list', {p_limit:20})]);
+    const account=accountResult.status==='fulfilled'?accountResult.value:null;
+    const notes=notesResult.status==='fulfilled'?notesResult.value:null;
+    const logs=logsResult.status==='fulfilled'?logsResult.value:null;
+    const counts = {...account, reports_open: combinedReportCount(account?.reports_open, notes?.open_reports)};
+    if (accountResult.status==='rejected'||notesResult.status==='rejected'||logsResult.status==='rejected'||counts.reports_open===null) panel.append(element('p','일부 통계를 확인하지 못했어요. — 는 미확인 값이에요. 다시 불러와 주세요.'));
     const dashboard = element('div');
     dashboard.innerHTML = window.OjjudaAdminNavigation.renderOverview(counts);
     panel.append(dashboard);
@@ -85,6 +96,8 @@ export function renderCommon({client, container, rpc, mutate, isCurrent, service
       }
     }
     panel.append(element('h3','최근 관리자 기록'));
+    if(logsResult.status==='rejected') panel.append(element('p','작업 기록을 불러오지 못했어요.'));
+    else if(!logs?.length) panel.append(element('p','최근 작업 기록이 없어요.'));
     for (const log of logs || []) panel.append(element('p', [log.created_at, log.admin_nick, log.action, log.target_nick, log.reason].filter(Boolean).join(' · ')));
     panel.append(button('전체 기록', () => choose('activity')));
   }

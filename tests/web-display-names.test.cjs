@@ -36,5 +36,6 @@ test('outings and games name the lounge while places and feature names stay lite
   assert.match(read('park/guardian/notice-v1.txt'), /오쭈다 마음 법정대리인/);
   assert.match(read('star/assets/credits.txt'), /오쭈다 별밤/);
   assert.match(read('features/lifetime/health/dashboard-ui.mjs'), /수명시계 보기/);
-  assert.match(read('guide.html'), /‘오쭈다포커스’ 앨범/);
+  assert.doesNotMatch(read('guide.html'), /오쭈다포커스/);
+  assert.match(read('guide.html'), /‘오쭈다 카메라’ 앨범/);
 });

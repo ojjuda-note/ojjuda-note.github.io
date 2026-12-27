@@ -148,3 +148,5 @@
 @media(min-width:600px){#weatherOpen[data-brief]::after{content:attr(data-brief);font-size:12px;margin-left:6px}}
 /* The two rows must follow the horizon together during a resize or tilt. */
 #skyForecast:not([hidden]) + .ground-links{transition:none}
+
+#cloudPreview:not([hidden]){font-size:11px;line-height:1.4;color:#f4e7c2;background:#101a30df;border-radius:8px;padding:4px 7px;margin:4px 0 0;max-width:230px}

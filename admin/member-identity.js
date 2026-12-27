@@ -68,6 +68,7 @@
         let nextPhone = null;
         try { if (phone.value.trim()) nextPhone = root.OjjudaIdentity.normalizePhone(phone.value); }
         catch (error) { message.textContent = error.message; return; }
+        if (!window.confirm((options.nickname || '회원') + '님의 생년월일·성별·전화번호 정보를 저장할까요?')) return;
         busy = true; save.disabled = true; message.textContent = '';
         const values = { p_user: options.userId, p_birth_date: birth.value, p_gender: gender.value, p_phone: nextPhone };
         birth.disabled = gender.disabled = phone.disabled = true;

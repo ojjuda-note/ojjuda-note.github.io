@@ -147,12 +147,15 @@ async function forecast(point){
 export function mountForecast(button,loc,signal){
  let run=0,timer;
  const top=document.getElementById('weatherOpen');
+ const cloudNotice=document.getElementById('cloudPreview');
+ const displayCloud=value=>{if(!cloudNotice)return;const cloudy=Number.isFinite(value)&&value>=70;cloudNotice.hidden=!cloudy;cloudNotice.textContent=cloudy?'구름 '+Math.round(value)+'% · 실제 관측 어려움 · 별지도는 미리보기':'';};
  const wide=matchMedia('(min-width:600px)');
  async function refresh(){
   const id=++run;
   clearTimeout(timer);
   const point=nearest(loc);
   top.removeAttribute('data-brief');
+  displayCloud(null);
   if(signal.aborted||document.hidden||(button.hidden&&!wide.matches)){
    button.replaceChildren();
    delete button.dataset.state;
@@ -177,6 +180,7 @@ export function mountForecast(button,loc,signal){
    if(!current){cache.delete(point[0]);throw Error('stale')}
    const observer=new Observer(point[2],point[3],0);
    const stateNow=conditions(current,observer);
+   displayCloud(current.cloud);
    const shown={...current,start:Date.parse(current.time)};
    const best=bestTime(hours,observer,now);
    if(button.hidden)top.dataset.brief=weather?point[1]+' '+weather.temp+'°C '+weather.label:point[1]+' · 현재 날씨 확인 불가';
@@ -193,7 +197,7 @@ export function mountForecast(button,loc,signal){
  observer.observe(button,{attributes:true,attributeFilter:['hidden']});
  wide.addEventListener('change',refresh,{signal});
  document.addEventListener('visibilitychange',refresh,{signal});
- signal.addEventListener('abort',()=>{++run;clearTimeout(timer);observer.disconnect();top.removeAttribute('data-brief');button.replaceChildren()},{once:true});
+ signal.addEventListener('abort',()=>{++run;clearTimeout(timer);observer.disconnect();top.removeAttribute('data-brief');displayCloud(null);button.replaceChildren()},{once:true});
  refresh();
  return refresh;
 }
