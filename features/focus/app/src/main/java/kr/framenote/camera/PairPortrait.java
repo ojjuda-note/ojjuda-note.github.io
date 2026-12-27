@@ -537,7 +537,9 @@ final class PairPortrait {
         if(window==null||width<128||height<2*width||w<128||h<128)return null;
         int start=Math.round((center-margin)*width),end=Math.round((center+margin)*width);
         int y0=Math.max(0,(int)((a.centerY()+b.centerY())*.5f*height-width*.30f));
-        int large=width+width/8;
+        // Keep the second measurement close enough to retain the outside elbow
+        // in a tall frame. Still require two independent, aligned pose reads.
+        int large=width+width/16;
         if(y0+large>height||Math.min(a.top,b.top)*height<=y0||start<16||width-end<16)return null;
         Bitmap crop=Bitmap.createBitmap(image,0,y0,width,width);
         Bitmap local=null;

@@ -196,9 +196,10 @@ final class DetailMeshSampler {
             // Keep the full mesh coordinates, including fractional cell steps.
             // Probe only until a changed pixel is found for each owner.
             // Never write one person's edit while the other is uncertain.
-            if(owners!=null&&!drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,owners))
+            if(owners!=null&&drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,owners)!=3)
                 return false;
-            return drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,null);
+            drawPatch(patch,out,columns,rows,vertices,local,area.left,area.top,src,null,null);
+            return true;
         }finally{patch.recycle();}
     }
 
@@ -213,7 +214,15 @@ final class DetailMeshSampler {
         private final boolean complete;
         private final float[] vertices;
 
+        private final byte[] owners;
+        private int changedOwners;
+
         PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int margin){
+            this(area,cols,rows,vertices,active,margin,null);
+        }
+
+        PairBands(Rect area,int cols,int rows,float[] vertices,Rect active,int margin,byte[] owners){
+            this.owners=owners;
             this.area=area;this.cols=cols;this.rows=rows;this.vertices=vertices;
             complete=plan(active,margin);
         }
@@ -280,6 +289,7 @@ final class DetailMeshSampler {
         }
 
         boolean fits(){return complete;}
+        boolean bothChanged(){return owners==null||changedOwners==3;}
         Rect band(int index){return index<bands.length?bands[index]:null;}
         Rect crop(int index){return crops[index];}
 
@@ -293,7 +303,12 @@ final class DetailMeshSampler {
                 Rect taps=new Rect(band);
                 taps.right++;
                 taps.offset(-area.left,-area.top);
-                drawPatch(input,tile,cols,rows,vertices,new Rect(0,0,area.width(),area.height()),
+                Rect clip=new Rect(0,0,area.width(),area.height());
+                // Evidence can be in different tiles. Probe the same cells as
+                // the native save before editing this disposable tile.
+                if(!bothChanged())changedOwners|=drawPatch(input,tile,cols,rows,vertices,clip,
+                        area.left-crop.left,area.top-crop.top,src,taps,owners);
+                drawPatch(input,tile,cols,rows,vertices,clip,
                         area.left-crop.left,area.top-crop.top,src,taps,null);
             }finally{input.recycle();}
         }
@@ -306,9 +321,9 @@ final class DetailMeshSampler {
         drawPatch(src,dst,columns,rows,vertices,clip,offsetX,offsetY,null,null,null);
     }
 
-    private static boolean drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
+    private static int drawPatch(Bitmap src,Bitmap dst,int columns,int rows,float[] vertices,Rect clip,
                                   int offsetX,int offsetY,Rect source,Rect band,byte[] owners){
-        if(clip.isEmpty())return false;
+        if(clip.isEmpty())return 0;
         int seen=0;
         int w=source==null?src.getWidth():clip.width();
         int h=source==null?src.getHeight():clip.height();
@@ -344,13 +359,13 @@ final class DetailMeshSampler {
                         ||patch.triangle(x0,y0,x2,y2,x3,y3,sx,sy,ex,ey,sx,ey,probe);
                 if(probe){
                     if(changed)seen|=owner;
-                    if(seen==3)return true;
+                    if(seen==3)return seen;
                     continue;
                 }
                 dst.setPixels(patch.output,0,patch.dw,left+offsetX,top+offsetY,patch.dw,patch.dh);
             }
         }
-        return owners==null;
+        return seen;
     }
 
     private static final class Patch {

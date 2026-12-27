@@ -686,6 +686,11 @@ final class Proportions {
                     keep*=smooth((dist-guardSpan*.15f)/Math.max(.012f,guardSpan*.12f));
                 }
             }
+            // A confirmed narrow band has several overlapping smooth fades.
+            // weight() applies smoothstep again after interpolation, squaring
+            // small weights. Compensate only within the twice-verified window.
+            // Hard pins stay at zero and the silhouette remains an upper bound.
+            if(confirmed)keep=(float)Math.sqrt(keep);
             alpha[i]=Math.round(alpha[i]*keep);
         }
         Proportions result=new Proportions(pose,new RectF(b),alpha,aspect,true,true);
@@ -830,8 +835,8 @@ final class Proportions {
         // one torso completely, but a smaller partner may still move <0.4px.
         // A subpixel step may round back to the input colour on one
         // jacket. Record vertex ownership for a read-only pixel check at
-        // actual output resolution. Reduced replays use the saved mesh.
-        byte[] owners=partner!=null&&!preview?new byte[vertices.length/2]:null;
+        // actual output resolution, including the projected fallback.
+        byte[] owners=partner!=null?new byte[vertices.length/2]:null;
         float maximum=0;
         boolean primaryMoves=partner==null,partnerMoves=partner==null;
         at=0;
@@ -866,7 +871,7 @@ final class Proportions {
                     for(Rect region:protectedRegions)if(!region.isEmpty()&&Rect.intersects(active,region))return false;
                     if(nativeReview!=null&&active.intersect(0,0,width,height)){
                         DetailMeshSampler.PairBands bands=new DetailMeshSampler.PairBands(area,cols,rows,vertices,active,
-                                (int)Math.ceil(maximum*strength)+4);
+                                (int)Math.ceil(maximum*strength)+4,owners);
                         // Oversized meshes still use the existing projected fallback.
                         // A failed decode must discard the entire partial result.
                         if(bands.fits())return nativeReview.draw(bands);

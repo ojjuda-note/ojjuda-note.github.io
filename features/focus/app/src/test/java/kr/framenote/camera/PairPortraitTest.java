@@ -5813,4 +5813,66 @@ public class PairPortraitTest {
             }finally{out.recycle();}
         }
     }
+
+    @Test public void projectedPairAlsoRequiresTwoActualChanges()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        for(int mask=0;mask<4;mask++){
+            int side=640;
+            Bitmap review=Bitmap.createBitmap(side,side,Bitmap.Config.ARGB_8888);
+            try{
+                int[] row=new int[side];
+                for(int x=0;x<side;x++)row[x]=(mask&(x<side/2?1:2))==0?Color.GRAY:
+                        (x/3)%2==0?0xff202020:0xffdfdfdf;
+                for(int y=0;y<side;y++)review.setPixels(row,0,side,0,y,side,1);
+                int generation=review.getGenerationId();
+                assertEquals(mask==3,pair.applyReview(review,.5f,1800,1800));
+                if(mask!=3)assertEquals(generation,review.getGenerationId());
+            }finally{review.recycle();}
+        }
+    }
+
+    @Test public void nativePairReviewBeforeJpegSubsamplingMatchesHalfCopy()throws Exception{
+        clasp();
+        Proportions pair=plan(this::raised);
+        assertNotNull(pair);
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        android.net.Uri uri=android.net.Uri.parse("content://focus/intermediate-pair");
+        int side=1600;
+        Bitmap raw=Bitmap.createBitmap(side,side,Bitmap.Config.ARGB_8888);
+        int[] row=new int[side];
+        for(int x=0;x<side;x++)row[x]=(x/5)%2==0?0xff343434:0xffdedede;
+        for(int y=0;y<side;y++)raw.setPixels(row,0,side,0,y,side,1);
+        byte[] jpeg=encode(raw);
+        raw.recycle();
+        ReviewEdits.remember(context,uri,jpeg,1,true,null,null,null,null,new ReviewGeometry(null,pair,null));
+        ReviewEdits edit=ReviewEdits.find(context,uri);
+        assertTrue(edit.needsNativePreview(1280,1280,Long.MAX_VALUE));
+        assertFalse(edit.needsNativePreview(1279,1280,Long.MAX_VALUE));
+        assertFalse(edit.needsNativePreview(1280,1280,8L<<20));
+        Bitmap before=edit.preview();
+        Bitmap after=edit.previewHalf(before);
+        NativePhoto.Edited copy=edit.halfCopy(jpeg,new JpegSource(jpeg));
+        try{
+            assertFalse(before.sameAs(after));
+            assertTrue(after.sameAs(copy.review));
+            // The reduced base has stripes on both sides. A native crop with
+            // one flat jacket must veto the edit without retrying that base.
+            Bitmap decoded=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length);
+            try{
+                Bitmap partial=edit.regionPreview(before,r->{
+                    Bitmap tile=Bitmap.createBitmap(r.width(),r.height(),Bitmap.Config.ARGB_8888);
+                    tile.eraseColor(Color.GRAY);
+                    Canvas canvas=new Canvas(tile);
+                    canvas.clipRect(0,0,Math.max(0,side/2-r.left),r.height());
+                    canvas.drawBitmap(decoded,-r.left,-r.top,null);
+                    tile.setHasAlpha(false);
+                    return tile;
+                });
+                assertNotNull(partial);
+                try{assertTrue(before.sameAs(partial));}finally{partial.recycle();}
+            }finally{decoded.recycle();}
+        }finally{copy.review.recycle();after.recycle();before.recycle();}
+    }
 }

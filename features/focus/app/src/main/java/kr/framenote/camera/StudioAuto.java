@@ -52,22 +52,28 @@ final class StudioAuto {
         if(!curve.changes && portrait==null && !retouchFaces)throw new NoChange("지금 밝기와 색감이 자연스러워요. 원본을 유지했어요");
         Bitmap result=inPlace?photo:photo.copy(Bitmap.Config.ARGB_8888,true);
         try {
-            boolean changed=applyTone(photo,result,portrait,curve,strength);
-            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth,subjects,null);
-            if(allowPair(faces,subjects) && prefs.getBoolean("naturalProportions",true)){
+            // Measure on the unedited pixels, including in-place cleanup.
+            // Otherwise changing tone or face strength changes pose confidence.
+            Proportions pair=null;
+            if(allowPair(faces,subjects)&&prefs.getBoolean("naturalProportions",true)){
                 StudioEffects.check();
-                // A missed detection on the smaller preview must never trigger a single-body warp.
                 try(Vision vision=new Vision(context);Vision.Mask mask=new Vision.Mask(context)){
-                    Proportions pair=vision.portraitProportionPlan(result,mask,true,
-                            new RectF[]{faces.get(0).bounds,faces.get(1).bounds});
-                    StudioEffects.check();
-                    if(pair!=null)changed|=pair.apply(result,strength/255f);
+                    pair=vision.portraitProportionPlan(photo,mask,true,
+                            new RectF[]{faces.get(0).bounds,faces.get(1).bounds},false,subjects);
                 }catch(java.util.concurrent.CancellationException cancelled){
                     throw cancelled;
                 }catch(Exception|LinkageError|OutOfMemoryError unavailable){
-                    StudioEffects.check();
-                    // Preserve the completed tone and complexion passes without a geometry edit.
+                    pair=null;
                 }
+                StudioEffects.check();
+            }
+            boolean changed=applyTone(photo,result,portrait,curve,strength);
+            if(retouchFaces)changed|=applyFaceLight(result,faces,strength,skinTone,skinWarmth,subjects,null);
+            // Detail scanning can discover a third face. Its veto still wins.
+            if(pair!=null&&pair.isPair()&&allowPair(faces,subjects)){
+                StudioEffects.check();
+                try{changed|=pair.apply(result,strength/255f);}
+                catch(OutOfMemoryError unavailable){/* Preserve finished tone and complexion. */}
             }
             if(!changed)throw new NoChange("현재 강도에서 밝기와 색감이 그대로예요");
             return result;

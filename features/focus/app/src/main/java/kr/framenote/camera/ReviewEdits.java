@@ -194,7 +194,9 @@ final class ReviewEdits {
     private boolean needsSaveGrid(int w,int h){
         if(pairId==null||pairWidth<=w||pairHeight<=h)return false;
         boolean subsampled=Math.max(pairWidth,pairHeight)>=2*Photo.REVIEW_EDGE;
-        if(!(subsampled&&geometry.body!=null)
+        // Scaling alone can erase a subpixel shift in a dark jacket. Test both
+        // torsos at save resolution even when JPEG decoding used sample size 1.
+        if(geometry.body==null
                 &&(geometry.finishPair==null||!geometry.finishPair.losesDetailAt(w,h,subsampled)))return false;
         // Do not transfer edits to a cropped or differently sized preview.
         float ratio=Photo.REVIEW_EDGE/(float)Math.max(pairWidth,pairHeight);
@@ -653,7 +655,7 @@ final class ReviewEdits {
             Photo.ReviewAxis x=new Photo.ReviewAxis(pairWidth,out.getWidth(),false);
             Photo.ReviewAxis y=new Photo.ReviewAxis(pairHeight,out.getHeight(),false);
             if(geometry.body!=null&&!geometry.body.applyReview(out,.5f,pairWidth,pairHeight,plan.protectedRegions,
-                    bands->paintBody(out,source,x,y,bands)))return null;
+                    bands->paintBody(upright,out,source,x,y,bands)))return null;
             for(FaceTile tile:plan.tiles){
                 RegionSamples samples=new RegionSamples(tile.crop,x,y,tile.crop.left,tile.crop.right,tile.from,tile.to);
                 samples.replace=plan.bands;
@@ -665,11 +667,25 @@ final class ReviewEdits {
         }finally{if(!complete)out.recycle();}
     }
 
-    private boolean paintBody(Bitmap out,RegionSource source,Photo.ReviewAxis x,Photo.ReviewAxis y,
+    private boolean paintBody(Bitmap upright,Bitmap out,RegionSource source,Photo.ReviewAxis x,Photo.ReviewAxis y,
                               DetailMeshSampler.PairBands bands){
         for(int i=0;;i++){
             Rect band=bands.band(i);
-            if(band==null)return true;
+            if(band==null){
+                if(!bands.bothChanged()){
+                    // A native veto is final. Rebuild the toned base before face
+                    // passes, without retrying a projected warp on different pixels.
+                    int width=out.getWidth();
+                    int[] row=new int[width];
+                    for(int j=0;j<out.getHeight();j++){
+                        upright.getPixels(row,0,width,0,j,width,1);
+                        out.setPixels(row,0,width,0,j,width,1);
+                    }
+                    reduceNoise(out);
+                    NativePhoto.applyTone(out,halfMatrix,halfCurve);
+                }
+                return true;
+            }
             Rect crop=bands.crop(i);
             RegionSamples samples=new RegionSamples(crop,x,y,band.left,band.right);
             if(!paintTile(out,source,samples,tile->bands.draw(tile,crop,band)))return false;
