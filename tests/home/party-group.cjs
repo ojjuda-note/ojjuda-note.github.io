@@ -7,7 +7,7 @@ const site=path.resolve(__dirname,'../..');
 const user='10000000-0000-4000-8000-000000000001';
 const first='20000000-0000-4000-8000-000000000001';
 const second='20000000-0000-4000-8000-000000000002';
-const room=id=>({id,name:id===first?'일요일':'화요일',member_count:3,is_member:true});
+const room=id=>({id,name:id===first?'일요일':'화요일',member_count:3});
 let browser;
 before(async()=>{browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});});
 after(async()=>{await browser?.close();});
@@ -43,7 +43,7 @@ async function fixture(t,rooms,{hash='',last,account=user,action='openParty',del
     if(name==='group_home_sorted'){
      window.lastDirectoryQuery=p_query;
      if(delay)await pending;
-     return {data:{rooms:joined,invitations:[],directory:p_mine||joined.length?joined:[{id:first,name:'새 모임',member_count:5}]}};
+     return {data:{rooms:joined,invitations:[],directory:p_mine||joined.length?joined.map(r=>({...r,is_member:true})):[{id:first,name:'새 모임',member_count:5,is_member:false}]}};
     }
     if(name==='group_covers')return {data:{}};
     if(p_action==='rooms')return {data:joined};

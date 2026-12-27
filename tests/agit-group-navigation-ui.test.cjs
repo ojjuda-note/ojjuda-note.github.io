@@ -26,6 +26,7 @@ for (const store of [false,true]) test('group switches in the same document by s
     page.on('pageerror', error => errors.push(error.message));
     const touch = await page.context().newCDPSession(page);
     await page.addInitScript(room => {
+      const {is_member,...joined}=room;
       const user = {id:'10000000-0000-4000-8000-000000000002'};
       window.groupCalls = {users:0, homes:[]};
       window.groupSession = {user};
@@ -35,7 +36,7 @@ for (const store of [false,true]) test('group switches in the same document by s
         schema:()=>({rpc:async()=>({data:[]})}),
         rpc:async(name,args) => {
           if(name==='group_home_sorted')window.groupCalls.homes.push(args.p_mine);
-          return {data:name==='group_home_sorted' ? {rooms:[room],directory:[room],invitations:[]} :
+          return {data:name==='group_home_sorted' ? {rooms:[joined],directory:[room],invitations:[]} :
             args?.p_action==='rooms'?[room]:args?.p_action==='preview_link'?{group_name:room.name}:[]};
         }
       })};
@@ -99,6 +100,7 @@ for (const store of [false,true]) test('group switches in the same document by s
     assert.equal(await groups.evaluate(el=>el.ownerDocument===window.testDocument),true);
     const groupRequests=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.startsWith('/groups/')).length);
     const firstLoad=await groupRequests();
+    assert.equal(await groups.locator('.directory-lobby').count(),0,'guest directory keeps guest navigation');
     for(const dark of [true,false]){
       await page.emulateMedia({colorScheme:dark?'dark':'light'});
       // Embedded groups use the party palette in both OS modes.
@@ -312,6 +314,8 @@ for (const store of [false,true]) test('group switches in the same document by s
         await page.unroute('**/groups/app.js*',waitForAssets);
       };
       await openColdMine(false);
+      await groups.getByRole('button',{name:'함께 게임하기'}).tap();
+      await page.waitForURL(url=>url.searchParams.get('tab')==='hub');
       await page.evaluate(()=>{window.testDocument=document;});
       await page.locator('.bottomnav [data-tab=hub]').tap();
       for(const input of ['tap','keyboard']){
