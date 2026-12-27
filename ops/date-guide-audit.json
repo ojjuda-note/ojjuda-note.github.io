@@ -56018,6 +56018,217 @@
           "reason": "공식 시설 또는 관광 안내에서 주소와 장소 확인. 좌표·사진·세부 이용 조건은 추정하지 않음."
         }
       ]
+    },
+    {
+      "id": "sejong-regional-20261228",
+      "date": "2026-12-28",
+      "kind": "regional-review",
+      "region": "세종",
+      "scope": "세종 신규 후보 및 대전 인계 교통, 세종 위치 미확인 2건 및 일부 우선 재점검. 지역 전체 순환 미완료; 다음 인덱스 유지.",
+      "sourceCommit": "89450cd6eb45640e505bf942ade360d16865e9c3",
+      "addedPlaceIds": [
+        "date-sejong-open-storage"
+      ],
+      "updatedPlaceIds": [
+        "date-daejeon-museum-art"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "국립박물관단지 개방형수장고",
+          "decision": "new",
+          "placeIds": [
+            "date-sejong-open-storage"
+          ],
+          "reviewedAt": "2026-12-28",
+          "result": "공식 일반관람/위치/교통 확인, 별도 체험과 구분. 원본 데이트/산책/드라이브/맛집/축제 및 맛집 JSON 자료 이름·주소 대조.",
+          "sourceChecks": [
+            {
+              "url": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/guide/center/CenterUI",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/guide/storage/info/StorageInfoUI?lang=ko",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "공식 개별 수치 좌표 및 사진별 재이용 권리 미확인"
+          ]
+        },
+        {
+          "name": "대전시립미술관",
+          "decision": "update",
+          "placeIds": [
+            "date-daejeon-museum-art"
+          ],
+          "reviewedAt": "2026-12-28",
+          "result": "시립미술관 정류장 버스 606·618·911 및 정부청사역 3번 출구 도보 약 20분 확인. 기존 좌표·휴관·최초등록일 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "카페45(메타45카페)",
+          "placeIds": [
+            "date-user-20261222-037"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "공식 상세 접근했으나 지도 응답은 HTTP 500 또는 빈 body. 좌표 추정 금지; 기존값 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세컨드세컨드",
+          "placeIds": [
+            "date-sejong-second-second"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "공식 상세 접근했으나 지도 응답은 HTTP 500 또는 빈 body. 기존값 및 운영시간 보류 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "정읍사 달빛 사랑숲",
+          "placeIds": [
+            "official:jeongeup-dalbit-love-forest"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "1월 별도 휴무 공지 확인되지 않음. 기존 기록 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000604005000000",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "부안청림천문대",
+          "placeIds": [
+            "date-buan-cheongrim-observatory"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "동절기 주간·야간 프로그램과 단체 예약 안내 확인. 1월 특별 운영 달력 미확인.",
+          "sourceChecks": [
+            {
+              "url": "https://www.buan.go.kr/star/index.buan?menuCd=DOM_000001405002000000",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "포항 스페이스워크",
+          "placeIds": [
+            "date-pohang-space-walk"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "공식 운영 안내 접근, 1월 예외 일정 미확인.",
+          "sourceChecks": [
+            {
+              "url": "https://www1.pohang.go.kr/dept/contents.do?mid=0603050000",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "대전근현대사전시관",
+          "placeIds": [
+            "date-daejeon-modern-history-hall"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "상설전 확인, 1월 예외 운영 미확인.",
+          "sourceChecks": [
+            {
+              "url": "https://www.daejeon.go.kr/his/HisContentsHtmlView.do?menuSeq=5804",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "동백포레스트",
+          "decision": "hold",
+          "placeIds": [
+            "kto:walk-10301f56-cc9d-4d90-88a4-5e9fbae4942d"
+          ],
+          "reviewedAt": "2026-12-28",
+          "result": "운영자 페이지 접근 실패, 기존 상태 및 확인일 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://cameliaforest.com/",
+              "access": "unavailable",
+              "attemptedAt": "2026-12-28"
+            }
+          ]
+        },
+        {
+          "name": "제주동백수목원",
+          "placeIds": [
+            "kto:walk-f1f6a489-bd74-42a8-be35-afd75748aa00"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-28",
+          "result": "2026-11-20 겨울 개장 공지 재확인, 시즌 종료일 및 1월 별도 공지는 미확인; 기존 상태 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://jejucamellia.co.kr/information/?bmode=view&idx=176125342",
+              "checkedAt": "2026-12-28",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "photoReview": {
+        "added": 0,
+        "result": "신규 시설 사진은 공식 페이지에서 확인했으나 파일별 재이용 허용 근거 미확인; 기존 무사진 목록 확인, 사진 권리 조사 미완료."
+      },
+      "priorityRecheckResults": [],
+      "limitations": [
+        "나머지 우선 재점검 및 세종 신규 발굴·사진 확인 미완료; nextRegionIndex 유지",
+        "기존 위치 보정 0건; 공식 좌표 미확인 유지"
+      ],
+      "registrationRepair": {
+        "count": 27,
+        "priorPR": 2283,
+        "firstRegisteredAt": "2026-12-27T11:51:52Z",
+        "mergeCommit": "ed5ef2372f2d4001304bf0333b594b2ad66ea734",
+        "reason": "Prior merged IDs were missing from registration index; restore actual main merge time rather than assign current date."
+      }
     }
   ],
   "priorityRechecks": [
