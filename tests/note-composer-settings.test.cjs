@@ -291,8 +291,19 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.equal(parkPreference('account-a').enabled, true, 'the on choice is saved even when the fix fails');
     assert.equal(choices().location, true, 'a failed fix leaves the switch on');
     assert.equal(document.getElementById('card-location-status').hidden, false);
-    assert.equal(document.getElementById('card-location-status').textContent, '위치 확인 시간이 지났어요. 다시 시도해 주세요.');
+    assert.equal(document.getElementById('card-location-status').textContent,
+      '현재 위치 미확인 · 다시 확인하거나 스위치를 꺼 주세요. 그대로 등록하면 위치 없이 공개해요.');
     assert.equal(run('writingPosition'), null, 'a failed fix leaves no location for the card');
+    const failedFix = await run('prepareWritingLocation(composerRun)');
+    assert.equal(failedFix.position, null, 'the publish path must not disclose stale coordinates');
+    assert.equal(failedFix.dropped, true, 'the publish path reports a missing opted-in location');
+    const verifyCalls = window.geoCalls;
+    await locationClick();
+    const switchedOff = await run('prepareWritingLocation(composerRun)');
+    assert.equal(switchedOff.position, null, 'switching off also publishes without coordinates');
+    assert.equal(switchedOff.dropped, false, 'intentional opt-out is not a location failure');
+    assert.equal(window.geoCalls, verifyCalls, 'publishing with location off does not request GPS');
+    await locationClick();
     window.geoFailure = null;
     close(); await open();
     assert.equal(choices().location, true, 'the saved on choice survives reopening the writer');
@@ -359,6 +370,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.equal(document.getElementById('note-event-fields').hidden, false);
     assert.equal(document.getElementById('card-location-consent').hidden, true,
       'event location uses its map instead of the ordinary-card GPS consent');
+    assert.equal(run('validEventPosition()'), false, 'a new event still requires its own map location');
     assert.equal(choices().identity, 'nickname', 'old event drafts cannot overwrite the latest choice');
     assert.equal(document.getElementById('compose-text').value, '', 'old event text is not restored');
     assert.deepEqual(styleChoices(), { font: 'round', size: 'normal', boxTransparency: 100 });
@@ -564,23 +576,29 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     assert.match(preview(), /\/226\.jpg/);
     close();boot('shared-member','female');await open();
     run('watchLocationPreference(session.user.id)');await settle();
-    // 파장 레이더 설정은 공원 스위치를 더 이상 움직이지 않는다.
-    await run(`(async()=>{
-      const service=window.OjjudaLocation,id=session.user.id,p=await service.preference(client,id);
-      await service.setPreference(client,id,false,p.version);
-    })()`);await settle();
-    assert.equal(choices().location,true,'a Pajang turn-off leaves the Park switch on');
-    assert.notEqual(run('writingPosition'),null,'the Park publishing location stays');
-    await run(`(async()=>{
-      const service=window.OjjudaLocation,id=session.user.id,p=await service.preference(client,id);
-      await service.setPreference(client,id,true,p.version);
-    })()`);await settle();
-    assert.equal(choices().location,true,'a Pajang turn-on does not decide the Park switch either');
-    // 공원에서 끄면 파장 설정은 그대로 남는다.
-    await locationClick();
-    assert.equal(choices().location,false,'a Park tap turns the Park switch off');
-    assert.equal((await run('window.OjjudaLocation.preference(client,session.user.id)')).enabled,true,
-      'the Park turn-off leaves the Pajang setting alone');
+    // The generic location API is scoped by the page URL. Use a real Pajang
+    // context, not the Park instance (whose generic preference is now Park's).
+    const pajangDom = new JSDOM('', {url:'https://note.test/pajang/',runScripts:'outside-only'});
+    try {
+      new vm.Script(sharedLocationSource).runInContext(pajangDom.getInternalVMContext());
+      const radar = pajangDom.window.OjjudaLocation, db = run('client'), owner = 'shared-member';
+      assert.equal(radar.app, 'pajang');
+      assert.equal(window.OjjudaLocation.app, 'park');
+      let pref = await radar.preference(db,owner);
+      await radar.setPreference(db,owner,false,pref.version);
+      await settle();
+      assert.equal((await radar.preference(db,owner)).enabled,false);
+      assert.equal(choices().location,true,'a Pajang turn-off leaves the Park switch on');
+      assert.notEqual(run('writingPosition'),null,'the Park publishing location stays');
+      pref = await radar.preference(db,owner);
+      await radar.setPreference(db,owner,true,pref.version);
+      await settle();
+      assert.equal(choices().location,true,'a Pajang turn-on does not decide the Park switch either');
+      await locationClick();
+      assert.equal(choices().location,false,'a Park tap turns the Park switch off');
+      assert.equal((await radar.preference(db,owner,{refresh:true})).enabled,true,
+        'the Park turn-off leaves the Pajang setting alone');
+    } finally { pajangDom.window.close(); }
     window.deferGeo=true;
     await locationClick();   // 공원 다시 켜기: 휴대폰 응답을 기다린다
     assert.equal(document.getElementById('card-location-button').disabled,false,'Park can turn off while an automatic fix is pending');
