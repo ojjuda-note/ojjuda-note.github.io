@@ -21,6 +21,7 @@ on:
       - 'tests/ju-charge-ui.test.cjs'
       - 'tests/service-notice-ui.test.cjs'
       - 'tests/guide-park-screenshot.cjs'
+      - 'tests/evening-20261227.test.cjs'
       - 'download.html'
       - 'guide.html'
       - 'features/arcade/monthly-ranking.*'
@@ -54,7 +55,7 @@ jobs:
         run: |
           node --test tests/agit-week-db.test.cjs tests/agit-week.test.cjs tests/ant-hunt-ranking.test.cjs tests/monthly-game-personal-rank-dom.test.cjs
           node --test tests/inline-scripts.test.cjs tests/push-notifications.test.cjs tests/game-release-refresh.test.cjs tests/world-game-challenges.test.cjs
-          node --test tests/evening-20261223.test.cjs tests/tester-popup.test.cjs
+          node --test tests/evening-20261223.test.cjs tests/evening-20261227.test.cjs tests/tester-popup.test.cjs
           node --test tests/world-weather.test.cjs tests/agit-hub.test.cjs tests/agit-daily-missions.test.cjs tests/service-notice-refresh.test.cjs
           node scripts/check-source-layout.mjs
       - name: Install Chromium

@@ -32,3 +32,13 @@ test('missing support data stays unknown while a successful zero remains zero', 
   host.innerHTML=nav.renderOverview({support_open:0,feedback_open:7});
   assert.equal(host.querySelector('.adm-queue-row[data-v="feedback"] strong').textContent,'0');
 });
+
+test('combined report counts preserve a verified zero and do not fabricate partial counts',async()=>{
+ const {combinedReportCount}=await import('../admin/service-workspace-common.mjs');
+ assert.equal(combinedReportCount(0,0),0);
+ assert.equal(combinedReportCount('2',3),5);
+ for(const bad of [null,undefined,'',-1,'invalid',1.5]) {
+   assert.equal(combinedReportCount(bad,2),null);
+   assert.equal(combinedReportCount(2,bad),null);
+ }
+});

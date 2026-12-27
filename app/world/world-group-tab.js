@@ -46,7 +46,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261226-evening2')
+        import('/groups/app.js?v=20261227-evening1')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -104,7 +104,7 @@
     }
     if (host) host.hidden = tab !== 'group';
     document.documentElement.classList.toggle('world-group-open', active());
-    if (entering) { board?.resume(); window.scrollTo(0,0); }
+    if (entering) { board?.resume(); host.scrollTop=0; window.scrollTo(0,0); }
   }
   document.addEventListener('click', event => {
     if (active() && event.target.closest?.('.topbar [data-share-page="groups"]') && board?.invite()) {

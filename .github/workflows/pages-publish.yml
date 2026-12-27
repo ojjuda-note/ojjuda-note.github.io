@@ -259,6 +259,7 @@ jobs:
             (cd tests && npx playwright install --with-deps chromium)
           fi
           node tests/guide-park-screenshot.cjs "$RUNNER_TEMP/ojjuda-public"
+          GUIDE_RENDER_ROOT="$RUNNER_TEMP/ojjuda-public" node --test --test-name-pattern="Render current Lounge guide screenshot" tests/home/party-home.cjs
       - name: Preserve the Play community scope in every public HTML entry
         run: node scripts/stage-play-store-scope.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Package Pages with Android domain association

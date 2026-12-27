@@ -709,7 +709,7 @@ function settings(){
   walkRow+'<div data-sleep-state="'+phone.sleepState+'">'+sleepLink()+'</div>'+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+
   opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+
   opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+gpsRow+
-  opt('clocksetup','clock','수명시계',instrument.hasBirth?'생일 변경':'생일 입력')+
+  opt('clocksetup','clock','생일·수명 추정',instrument.hasBirth?'생일 변경':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
   '<ojjuda-directory current="lifetime"></ojjuda-directory><details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
   [['/world.html?tab=hub','오쭈다 라운지'],['/park/','오쭈다 마음'],['/pajang/','오쭈다 소개팅'],['/star/','오쭈다 별밤'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','오쭈다 카메라']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>오쭈다 건강노트 · 현재 앱</span></nav></details>'+

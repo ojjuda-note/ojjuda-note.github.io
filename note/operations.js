@@ -152,9 +152,11 @@
     const heading = el('div', undefined, 'ops-heading');
     heading.append(el('h3', '신고'), button('새로고침', () => void load()));
     const filters = el('div', undefined, 'ops-controls'), warnings = el('div'), summary = el('p', '', 'ops-summary');
+    const search=el('input');search.type='search';search.maxLength=100;search.placeholder='불러온 신고 검색';search.setAttribute('aria-label','불러온 신고 검색');
+    search.addEventListener('input',()=>render());
     const list = el('div', undefined, 'ops-list'), message = el('p', '', 'ops-message');
     message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
-    container.replaceChildren(heading, el('p', '계정 신고는 상태별 최근 100건, 오쭈다 마음 카드는 처리 중인 신고와 숨긴 카드를 함께 확인해요.', 'ops-help'), filters, warnings, summary, list, message);
+    container.replaceChildren(heading, el('p', '계정 신고는 상태별 최근 100건, 오쭈다 마음 카드는 처리 중인 신고와 숨긴 카드를 함께 확인해요.', 'ops-help'), filters, search, warnings, summary, list, message);
 
     function render() {
       if (!scope.current()) return;
@@ -162,7 +164,8 @@
       choices(filters, [['all', '전체 서비스'], ['world', '계정'], ['note', '오쭈다 마음 카드']], source, value => { source = value; render(); }, '신고 서비스');
       choices(filters, REPORT_STATES, status, value => { status = value; render(); }, '신고 처리 상태');
       warnings.replaceChildren(); warning(warnings, failures, () => void load());
-      const visible = rows.filter(row => (source === 'all' || source === row.source) && (status === 'all' || status === row.state));
+      const needle=search.value.trim().toLocaleLowerCase('ko-KR');
+      const visible = rows.filter(row => (source === 'all' || source === row.source) && (status === 'all' || status === row.state) && (!needle || [row.value.reporter_nick,row.value.target_nick,row.value.content,row.value.body,row.value.reason,row.value.detail].some(value=>String(value??'').toLocaleLowerCase('ko-KR').includes(needle))));
       summary.textContent = loading ? '신고를 불러오는 중이에요.' : `불러온 신고 ${rows.length.toLocaleString()}건 · 현재 ${visible.length.toLocaleString()}건${failures.length ? ' · 일부 목록 확인 필요' : ''}`;
       list.replaceChildren();
       if (!loading && !visible.length) empty(list, failures.length ? '불러온 목록에는 해당 신고가 없어요. 위의 조회 오류도 확인해 주세요.' : '해당하는 신고가 없어요.');
@@ -187,6 +190,7 @@
       const actions = el('div', undefined, 'ops-actions');
       if (row.source === 'world') {
         if (typeof worldActions.setReport === 'function') {
+          if (row.state !== 'open') actions.append(button('다시 미처리', () => void mutate('이 신고의 상태만 미처리로 되돌릴까요? 계정 정지나 콘텐츠 조치는 별도로 유지돼요.', () => worldActions.setReport(value.id, 'open'), '신고를 다시 열었어요.')));
           if (row.state !== 'reviewed') actions.append(button('확인함', () => void mutate('이 신고를 확인함으로 표시할까요?', () => worldActions.setReport(value.id, 'reviewed'), '확인함으로 표시했어요.')));
           if (row.state !== 'actioned') actions.append(button('조치함', () => void mutate('이 신고를 조치함으로 표시할까요?', () => worldActions.setReport(value.id, 'actioned'), '조치함으로 표시했어요.')));
         }

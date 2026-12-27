@@ -3,14 +3,14 @@
  'use strict';
  const scripts=[
  "/admin/visitors.js?v=20261211-visitor-graphs1","/admin/trash.js?v=20261021-trash1",
-  "/admin/friend-messages.js?v=20261116-message-page1","/admin/member-identity.js?v=20261220-signup2",
+  "/admin/friend-messages.js?v=20261116-message-page1","/admin/member-identity.js?v=20261227-evening1",
   "/admin/pajang-moderation.js?v=20261201-admin-integration1",
   "/admin/connections.js?v=20261022-entry1","/admin/accounts.js?v=20261205-agit-guardian1",
   "/admin/activity.js?v=20261201-question-delete1","/admin/photo-stages.js?v=20261006-photo1",
   "/admin/drinking-prompts.js?v=20261213-party1",
   "/admin/fortune-purchases.js?v=20261113-biorhythm-paid1",
   "/admin/groups.js?v=20261211-admin-reliability1","/admin/asset-library.js?v=20261211-admin-reliability1",
-  "/note/operations.js?v=20261119-question-admin1",
+  "/note/operations.js?v=20261227-evening1",
   "/note/admin.js?v=20261214-park-authors1"
  ],styles=[
   "/admin/visitors.css?v=20261121-campaign1",
@@ -54,7 +54,7 @@
   return missing.length?Promise.all(missing.map(url=>resource(url,false))):null;
  }
  window.OjjudaAdminAssets={ready:false,loadTab,async loadWorkspace(tab){
-  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261216-review1'),loadTab(tab)]);
+  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261227-evening1'),loadTab(tab)]);
   return workspace;
  },async mountAssessments(options){
   const [{mountAssessments}]=await Promise.all([
