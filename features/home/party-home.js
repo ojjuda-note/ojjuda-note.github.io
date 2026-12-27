@@ -104,7 +104,7 @@
   const groupId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const eligible = r => r && groupId.test(r.id) && typeof r.name==='string' && r.name.trim() && !r.deleting && r.age_eligible!==false;
   function meetingRows(data,owner) {
-    const joined=(Array.isArray(data?.rooms)?data.rooms:[]).filter(r=>eligible(r)&&r.is_member===true);
+    const joined=(Array.isArray(data?.rooms)?data.rooms:[]).filter(eligible).map(r=>({...r,is_member:true}));
     let last;
     try {last=localStorage.getItem('ojjuda:agit:last-group:'+owner);} catch {}
     const recent=joined.find(r=>r.id===last)||joined[0];

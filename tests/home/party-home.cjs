@@ -22,11 +22,11 @@ const screen = async (browser,guest=false,params='')=>{
         window.calls=[];window.saves=0;window.matchRooms=[{kind:'yut',title:'같이 한 판',host_name:'테스트',room_no:3210,players:1,capacity:4,native:true,status:'waiting'}];
         S={rpc:async(name,args)=>{
           calls.push([name,args?.p_action]);
-          if(name==='group_home_sorted'&&new URL(location.href).searchParams.has('guideCapture')){const room={id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true,member_count:5};return {data:{rooms:[room],directory:[room]}};}
+          if(name==='group_home_sorted'&&new URL(location.href).searchParams.has('guideCapture')){const room={id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',member_count:5};return {data:{rooms:[room],directory:[{...room,is_member:true}]}};}
           if(name==='group_home_sorted')return {data:{rooms:[
-            {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true,member_count:5},
-            {id:'10000000-0000-4000-8000-000000000002',name:'산책 모임',is_member:true},
-            {id:'10000000-0000-4000-8000-000000000003',name:'비공개 그룹',is_member:false}],
+            {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',member_count:5},
+            {id:'10000000-0000-4000-8000-000000000002',name:'산책 모임'},
+            {id:'10000000-0000-4000-8000-000000000003',name:'비공개 그룹',age_eligible:false}],
             directory:[
             {id:'10000000-0000-4000-8000-000000000001',name:'우리 그룹',is_member:true},
             {id:'10000000-0000-4000-8000-000000000004',name:'공개 모임',description:'함께 산책하고 이야기하는 모임',is_member:false,member_count:8},
@@ -40,7 +40,7 @@ const screen = async (browser,guest=false,params='')=>{
         D.parkGuest=${guest};D.online=!D.parkGuest; D.user=D.online?{id:'party-test'}:null;
         if(D.user)X1(D.user.id,$);
         window.inspectParty={draw:H,hub:refreshAgitHub,today:()=>$.settings.agitHub?.stamps,tab:tab=>sr.tab({tab,party:true})};
-        gm();sr.tab({tab:new URL(location.href).searchParams.get('tab')==='group'?'group':'hub',party:true});
+        gm();bm=true;my();
       `+html.slice(html.indexOf('</script>',boot));
       return route.fulfill({contentType:'text/html',body:html});
     }
@@ -48,7 +48,8 @@ const screen = async (browser,guest=false,params='')=>{
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
     return route.fulfill({path:file});
   });
-  await page.goto('https://agit.test/world.html?tab=hub'+params);
+  await page.goto('https://agit.test/world.html'+(params===null?'':'?tab=hub'+params));
+  if(params===null)return {page,errors};
   await page.locator('[data-party-home]').waitFor();
   await page.locator('.party-scene').evaluate(img=>img.decode());
   return {page,errors};
@@ -62,6 +63,15 @@ const screen = async (browser,guest=false,params='')=>{
     t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
     return page;
   }
+  test('Member entry without a tab opens the group directory',async t=>{
+    const page=await open(t,false,null);
+    await page.locator('#world-group-tab agit-sky[directory] time').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
+    assert.ok(await page.getByRole('button',{name:'미션·도장'}).isVisible());
+    await page.getByRole('button',{name:'함께 게임하기'}).click();
+    await page.locator('[data-party-home]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('tab'),'hub');
+  });
   test('Main actions fit above navigation and retain 4 destinations',async t=>{
     const page=await open(t);
     for(const [width,height] of [[320,568],[360,740],[375,700],[390,844],[412,815],[430,932],[520,740],[768,1024],[900,740],[1280,720],[1280,800],[1440,900]]) {
@@ -111,6 +121,21 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('[data-act=party-group-create]').click();
     assert.equal(await page.evaluate(()=>window.openedCreate),true);
   });
+  test('Four joined rooms without membership flags take priority over the directory',async t=>{
+    const page=await open(t);
+    await page.evaluate(()=>{
+      const rooms=[1,2,3,4].map(n=>({id:'10000000-0000-4000-8000-00000000000'+n,name:'그룹 '+n}));
+      localStorage.setItem('ojjuda:agit:last-group:four',rooms[2].id);
+      OjjudaPartyHome.sync('four',async()=>({data:{rooms,directory:[
+        {...rooms[0],is_member:false},{id:'10000000-0000-4000-8000-000000000005',name:'공개 모임',is_member:false}
+      ]}}));
+    });
+    const cards=page.locator('.party-meeting');
+    await cards.first().getByText('그룹 3',{exact:true}).waitFor();
+    assert.equal(await cards.count(),4);
+    assert.deepEqual(await cards.locator('strong').allTextContents(),['그룹 3','그룹 1','그룹 2','그룹 4']);
+    assert.equal(await cards.filter({hasText:'내 그룹'}).count(),4);
+  });
   test('Account changes discard old meeting names and ignore delayed responses',async t=>{
     const page=await open(t);
     await page.locator('.party-meeting').first().waitFor();
@@ -121,7 +146,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await page.locator('[data-party-group-preview]').count(),0);
     await page.evaluate(()=>{
       OjjudaPartyHome.sync(null);
-      releaseGroups({data:{rooms:[{id:'10000000-0000-4000-8000-000000000009',name:' 늦은 결과',is_member:true}],directory:[]}});
+      releaseGroups({data:{rooms:[{id:'10000000-0000-4000-8000-000000000009',name:' 늦은 결과'}],directory:[]}});
     });
     assert.equal(await page.locator('.party-meeting').count(),0);
     assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
@@ -334,13 +359,12 @@ async function openDirectory(t,city=false,withGroup=false){
  const page=await open(t);
  if(city) await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{current:{temperature_2m:3.4,weather_code:2}}}));
  await page.evaluate(withGroup=>{
-   const group={id:'10000000-0000-4000-8000-000000000001',name:'우리 모임',is_member:true,member_count:2};
+   const group={id:'10000000-0000-4000-8000-000000000001',name:'우리 모임',member_count:2};
    window.OjjudaWeather={getState:()=>({kind:'snow',expiresAt:Date.now()+60000})};
    window.OjjudaGetClient=async()=>({auth:{getUser:async()=>({data:{user:{id:'party-test'}}}),getSession:async()=>({data:{session:{user:{id:'party-test'}}}}),onAuthStateChange(){}},
-    rpc:async (name,args)=>({data:name==='group_home_sorted'?{rooms:withGroup?[group]:[],directory:withGroup&&!args.p_query?[group]:[],invitations:[]}:[]})});
+    rpc:async (name,args)=>({data:name==='group_home_sorted'?{rooms:withGroup?[group]:[],directory:withGroup&&!args.p_query?[{...group,is_member:true}]:[],invitations:[]}:[]})});
  },withGroup);
  await page.locator('.bottomnav [data-tab=hub]').click();
- await page.locator('.party-find[data-act=party-group-find]').click();
  const sky=page.locator('#world-group-tab agit-sky');
  await sky.locator('time').waitFor();
  await page.locator('#world-group-tab #directory-query').waitFor();
@@ -425,7 +449,6 @@ test('Member home opens the directory with a live weather clock and keeps retire
  });
  assert.equal(await sky.locator('small').textContent(),'내 위치 · 비');
  await page.locator('.bottomnav [data-tab=hub]').tap();
- await page.locator('.party-find[data-act=party-group-find]').tap();
  await sky.getByText('내 위치 · 눈',{exact:true}).waitFor();
  await page.evaluate(()=>{window.__agitMobile19=true;});
  assert.equal(await sky.locator('a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
@@ -485,9 +508,15 @@ test('Render current Lounge guide screenshot',async t=>{
    await page.screenshot({path:output,type:'jpeg',quality:88,animations:'disabled'});
    assert.ok(fs.statSync(output).size>10000);
  }
- // The actual logo / hub control lands on the home, not group directory.
+ // The logo opens the member directory. The game shortcut returns to the hub.
  await page.locator('.bottomnav [data-tab=arcade]').click();
  await page.locator('.topbar .brand-home').click();
+ const groups=page.locator('#world-group-tab');
+ await groups.locator('agit-sky[directory]').waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('tab'),'group');
+ await groups.getByRole('button',{name:'함께 게임하기'}).click();
  await page.locator('[data-party-home]').waitFor();
- assert.equal(await page.locator('#world-group-tab:not([hidden])').count(),0);
+ assert.equal(new URL(page.url()).searchParams.get('tab'),'hub');
+ assert.ok(await page.getByRole('button',{name:'방 만들기'}).isVisible());
+ assert.ok(await page.getByRole('button',{name:'방 찾기'}).isVisible());
 });
