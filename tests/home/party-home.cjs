@@ -187,7 +187,7 @@ const screen = async (browser,guest=false,params='')=>{
     assert.equal(await page.locator('.party-game,.party-meeting').count(),0);
     assert.match(await page.locator('[data-party-meetings]').innerText(),/로그인하면 모임/);
     assert.equal(await page.locator('[data-act=party-group],.party-sheet[open],#arcade-room-form').count(),0);
-    assert.equal(await page.locator('.party-group-actions [data-act=party-group-find]').count(),1);
+    assert.equal(await page.locator('.party-group-actions .party-find[data-act=party-group-find]').count(),1);
     assert.equal(await page.evaluate(()=>calls.some(([name])=>name==='group_home_sorted')),false);
     assert.match(await page.locator('.party-primary').getAttribute('href'),/auth=login/);
     await page.locator('[data-party-browse]').click();
@@ -339,7 +339,7 @@ async function openDirectory(t,city=false,withGroup=false){
     rpc:async (name,args)=>({data:name==='group_home_sorted'?{rooms:withGroup?[group]:[],directory:withGroup&&!args.p_query?[group]:[],invitations:[]}:[]})});
  },withGroup);
  await page.locator('.bottomnav [data-tab=hub]').click();
- await page.locator('[data-act=party-group-find]').click();
+ await page.locator('.party-find[data-act=party-group-find]').click();
  const sky=page.locator('#world-group-tab agit-sky');
  await sky.locator('time').waitFor();
  await page.locator('#world-group-tab #directory-query').waitFor();
@@ -424,7 +424,7 @@ test('Member home opens the directory with a live weather clock and keeps retire
  });
  assert.equal(await sky.locator('small').textContent(),'내 위치 · 비');
  await page.locator('.bottomnav [data-tab=hub]').tap();
- await page.locator('[data-act=party-group-find]').tap();
+ await page.locator('.party-find[data-act=party-group-find]').tap();
  await sky.getByText('내 위치 · 눈',{exact:true}).waitFor();
  await page.evaluate(()=>{window.__agitMobile19=true;});
  assert.equal(await sky.locator('a[href*="/agit2/"],a[href^="ojjuda://agit-roof"]').count(),0);
