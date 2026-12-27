@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-26",
+  "checkedAt": "2026-12-27",
   "checkType": "data-shape-and-cross-catalog-deduplication",
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
@@ -34,9 +34,9 @@
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "e7332bba0cd2036415c0940baae76b2253503ccfec0b4d6944d59828143e6e21",
-      "count": 1185,
-      "checkedAt": "2026-12-26"
+      "sha256": "60d8eb4bef62c5760fb365ca2a53101d3772aba16c87212ccd2253d1ef7f0a71",
+      "count": 1190,
+      "checkedAt": "2026-12-27"
     }
   ],
   "exclusions": [
