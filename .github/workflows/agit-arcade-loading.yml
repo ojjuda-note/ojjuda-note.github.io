@@ -66,6 +66,8 @@ jobs:
           AGIT_WEEK_PROOF_DIR: ${{ runner.temp }}/agit-week-test
         run: node --test tests/agit-arcade-loading-ui.test.cjs tests/maintenance-polish.test.cjs
       - name: Test actual home, balance and announcement interfaces
+        env:
+          GUIDE_RENDER_ROOT: ${{ runner.temp }}/guide-capture
         run: node --test --test-concurrency=1 tests/home/party-home.cjs tests/ju-charge-ui.test.cjs tests/service-notice-ui.test.cjs tests/agit2-terrace.test.cjs tests/warm-suite.test.cjs
       - name: Check renewed Park guide and saved camera link
         run: node tests/guide-park-screenshot.cjs
