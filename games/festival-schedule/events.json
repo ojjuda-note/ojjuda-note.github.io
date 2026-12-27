@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -8888,11 +8888,10 @@
       "region": "제주",
       "city": "제주시",
       "venue": "제주도립김창열미술관 1·2·3전시실",
-      "address": "",
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 제주시 한경면 용금로 883-5",
+      "lat": 33.3389037,
+      "lng": 126.2682351,
       "geoApprox": false,
-      "locationStatus": "unmapped",
       "summary": "제주도립김창열미술관의 2026년 11월 6일 공식 개막 공지에 게시된 두 미술관 공동기획전.",
       "scheduleNote": "2026년 11월 10일~2027년 3월 1일. 개관시간·휴관일은 미술관 공식 관람안내 확인.",
       "priceNote": "관람료는 공식 안내 확인",
@@ -8905,7 +8904,17 @@
         "제주",
         "전시",
         "미술"
-      ]
+      ],
+      "verificationSources": [
+        "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020631&menuId=DOM_000001718003000000",
+        "https://kimtschang-yeul.jeju.go.kr/cnt/cntManagerView.do?idx=38&menuNum=7600"
+      ],
+      "coordinateSource": {
+        "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020631&menuId=DOM_000001718003000000",
+        "method": "official-map",
+        "checkedAt": "2026-12-27",
+        "note": "제주관광공사 시설 대표 좌표. 전시실 입구 좌표는 아님."
+      }
     },
     {
       "id": "gyeongju-peace-ondam-2026",
@@ -20616,24 +20625,28 @@
       "geoApprox": false,
       "locationStatus": "unmapped",
       "priceNote": "음식·상품 구매비용은 현장 안내 확인 / 입장료는 공식 안내 확인",
-      "sourceCheckedAt": "2026-11-11",
+      "sourceCheckedAt": "2026-12-27",
       "status": "scheduled",
       "id": "daejeon-totojoy-food-night-market-2026",
       "title": "토토즐 푸드페스타 야시장",
       "start": "2026-11-06",
-      "end": "2026-12-31",
+      "end": "2026-12-26",
       "region": "대전",
       "city": "동구",
       "venue": "중앙시장 화월통 일원",
       "summary": "중앙시장 일대 먹거리 부스, 플리마켓, 토요일 청년 버스킹 등이 열리는 야시장형 축제입니다.",
-      "scheduleNote": "11월 6일~12월 31일 기간 중 매주 금·토요일 18:00~22:00에만 운영. 토요일 문화공연 19:00~21:00, 나머지 요일에는 행사 운영 없음.",
-      "sourceName": "대전광역시 대전관광",
-      "sourceUrl": "https://daejeontour.co.kr/festival_djt/71",
+      "scheduleNote": "기존 금·토 운영, 18:00~22:00. 12월 24~26일 특별 운영 후 12월 26일 폐막(폐막식 18:00).",
+      "sourceName": "대전문화재단·대전 동구",
+      "sourceUrl": "https://dcaf.or.kr/web/board.do?bbsIdx=19214&menuIdx=374",
       "tags": [
         "먹거리",
         "야시장",
         "전통시장",
         "버스킹"
+      ],
+      "verificationSources": [
+        "https://daejeontour.co.kr/festival_djt/71",
+        "https://www.welfarehello.com/community/hometownNews/2026%EB%85%84-%EB%B0%B1%EB%85%84%EC%8B%9C%EC%9E%A5-%EC%97%B0%EA%B3%84-%ED%86%A0%ED%86%A0%EC%A6%90-%ED%91%B8%EB%93%9C%ED%8E%98%EC%8A%A4%ED%83%80-%ED%8F%90%EB%A7%89%EC%8B%9D-%EA%B0%9C%EC%B5%9C-%EB%8C%80%EC%A0%84-%EB%8F%99%EA%B5%AC--514b54c3-d0b2-476d-a06e-d04000e3ec5e"
       ]
     },
     {
@@ -31328,7 +31341,7 @@
       "region": "서울",
       "city": "광진구",
       "venue": "아차산 어울림광장",
-      "address": "",
+      "address": "서울특별시 광진구 워커힐로 127 (광장동)",
       "lat": null,
       "lng": null,
       "geoApprox": false,
@@ -31338,9 +31351,12 @@
       "priceNote": "무료",
       "sourceName": "서울시 펀서울 축제 안내",
       "sourceUrl": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=524",
-      "sourceCheckedAt": "2026-12-20",
+      "sourceCheckedAt": "2026-12-27",
       "status": "scheduled",
-      "id": "seoul-achasan-sunrise-2027"
+      "id": "seoul-achasan-sunrise-2027",
+      "verificationSources": [
+        "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=8a2de891-7ad4-422e-8c65-aca20a328f6b"
+      ]
     },
     {
       "title": "제34회 태백산 눈축제",
@@ -36104,6 +36120,121 @@
       "verificationSources": [
         "https://tour.geoje.go.kr",
         "https://www.suto.co.kr/festival/795?fst=upcoming&sst=w.wr_save_desc"
+      ]
+    },
+    {
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "sourceCheckedAt": "2026-12-27",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "id": "daejeon-yetteo-newyear-fireworks-2027",
+      "title": "옛터 신년 불꽃 축제",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "region": "대전",
+      "city": "동구",
+      "venue": "옛터민속박물관",
+      "address": "대전광역시 동구 산내로 321-37",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "옛터민속박물관에서 음악과 불꽃으로 새해를 맞이하는 행사.",
+      "scheduleNote": "12월 31일~1월 1일. 세부 운영시간은 공식 안내 확인.",
+      "sourceName": "대전관광·옛터민속박물관",
+      "sourceUrl": "https://daejeontour.co.kr/festival_djt/72",
+      "verificationSources": [
+        "https://www.yetermuseum.com/bbs/board.php?bo_table=yp_map01&wr_id=1"
+      ]
+    },
+    {
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "sourceCheckedAt": "2026-12-27",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "명동 일대 특별 안전관리와 통행 안내를 확인해 주세요.",
+      "id": "seoul-myeongdong-square-countdown-2027",
+      "title": "2027 카운트다운 명동스퀘어 페스티벌",
+      "start": "2026-12-31",
+      "end": "2027-01-01",
+      "region": "서울",
+      "city": "중구",
+      "venue": "눈스퀘어 앞 야외무대(Y광장)",
+      "address": "서울특별시 중구 명동길 14",
+      "lat": 37.5634116488196,
+      "lng": 126.98288772495,
+      "geoApprox": true,
+      "summary": "명동길 퍼레이드, 시민 참여 공연, 대형 전광판 카운트다운으로 새해를 맞이하는 축제.",
+      "scheduleNote": "12월 31일 21:30~1월 1일 00:20. KBS1 생방송 23:00부터. 12월 26~31일 카운트다운 위크 별도 운영.",
+      "sourceName": "서울 중구청",
+      "sourceUrl": "https://www.junggu.seoul.kr/content.do?cid=1499113516&cmsid=14390&mode=view",
+      "verificationSources": [
+        "https://noonsquare.com/",
+        "https://korean.visitkorea.or.kr/detail/fes_detail.do?cotid=45db7483-a28b-47a5-98c0-38ac5415ad1a",
+        "https://junggu.seoul.kr/content.do?cid=1497788789&cmsid=14390&mode=view"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/fes_detail.do?cotid=45db7483-a28b-47a5-98c0-38ac5415ad1a",
+        "method": "existing-verified-venue",
+        "checkedAt": "2026-12-20",
+        "note": "기존 눈스퀘어 건물 대표 좌표. 야외무대 정확한 위치는 아님."
+      }
+    },
+    {
+      "id": "daejeon-dma-line-color-regional-memory-202627",
+      "title": "지역미술조명사업III 《선과 색, 지역의 기억》",
+      "category": "expo",
+      "section": "performance",
+      "dateStatus": "confirmed",
+      "start": "2026-10-21",
+      "end": "2027-01-31",
+      "region": "대전",
+      "city": "서구",
+      "venue": "대전시립미술관 본관 1~4전시실",
+      "address": "대전광역시 서구 둔산대로 155",
+      "lat": 36.366988348016,
+      "lng": 127.385704504338,
+      "geoApprox": false,
+      "summary": "대전고 미술부에서 출발한 이종상·유희영·이철주·하동철 네 작가의 회화와 한국화 등 100점 전시.",
+      "scheduleNote": "11~2월 10:00~18:00. 매주 월요일 및 1월 1일 휴관. 도슨트 10:30·14:00. 특별 운영 및 입장 마감은 공식 안내 확인.",
+      "priceNote": "성인 500원, 어린이·청소년·군인·대학생·예술인 300원(감면 조건 공식 안내 확인).",
+      "accessNote": "개인 도슨트 예약 불필요. 20명 이상 단체 도슨트 전화 사전예약. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.",
+      "sourceUrl": "https://daejeon.go.kr/dma/DmaExhibView.do?exSeq=106392&exType=01&menuSeq=6080&pageIndex=1",
+      "sourceName": "대전시립미술관",
+      "sourceCheckedAt": "2026-12-28",
+      "verificationSources": [
+        "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pRo=788&pSeq=76878",
+        "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6080",
+        "https://daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
+        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e9a066c-e236-4b40-91d7-291804562fe8"
+      ],
+      "coordinateSource": {
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e9a066c-e236-4b40-91d7-291804562fe8",
+        "method": "official-map",
+        "checkedAt": "2026-12-16",
+        "evidenceFields": [
+          "body.detail.mapY",
+          "body.detail.mapX",
+          "body.detail.contentStatus"
+        ],
+        "note": "공식 안내에 표시된 시설 대표 위치예요. 실제 입구는 현장 안내를 따라 주세요.",
+        "request": {
+          "url": "https://korean.visitkorea.or.kr/call",
+          "method": "POST",
+          "cmd": "TOUR_CONTENT_BODY_DETAIL",
+          "cotId": "5e9a066c-e236-4b40-91d7-291804562fe8"
+        }
+      },
+      "status": "scheduled",
+      "tags": [
+        "미술",
+        "회화",
+        "전시"
       ]
     }
   ]
