@@ -82,6 +82,6 @@ test('there are no invented type cutoffs and reciprocal matching leaves original
     {mine:'dominance',peer:'submission'},{mine:'submission',peer:'dominance'}
   ]});
   assert.match(instrument.interpretation.note,/경험 점수나 세부 영역 점수는 계산하지 않아요/);
-  assert.match(instrument.interpretation.note,/교차 역할 비교는 파장이 따로 계산한 참고 값/);
+  assert.match(instrument.interpretation.note,/교차 역할 비교는 오쭈다 소개팅이 따로 계산한 참고 값/);
   assert.match(instrument.interpretation.note,/원척도에서 검증된 궁합은 아니에요/);
 });

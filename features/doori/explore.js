@@ -349,7 +349,7 @@
         native.href='intent://agit-location/map'+category+'#Intent;scheme=ojjuda;package=kr.ojjuda.agit;end';
         native.target='_top';notice.append(native);
       }else if(/; wv\)/.test(navigator.userAgent)&&(query.get('agit_embedded')==='1'||document.documentElement.classList.contains('agit-map-panel'))&&['denied','unavailable','timeout',1,2,3].includes(error.code)){
-        const settings=el('a','아지트 위치 설정');
+        const settings=el('a','라운지 위치 설정');
         settings.href='ojjuda://agit-location/enable';settings.target='_top';notice.append(settings);
       }else geo?.settingsLink(notice,error,locate);
     }finally{
