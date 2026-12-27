@@ -334,6 +334,22 @@ for (const store of [false,true]) test('group switches in the same document by s
         assert.equal(await page.locator('.topbar .ojjuda-service-invite').count(),1);
         assert.equal(await page.locator('.bottomnav > *').count(),4);
         assert.ok(await page.evaluate(()=>window.testDocument===document));
+        await map.locator('#outing-picks').click();
+        const sheet=map.locator('dialog.op-sheet[open]');
+        await sheet.waitFor();
+        await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===true);
+        if(input==='tap'){
+          // A pending save or rejected discard must keep the sheet open.
+          await sheet.evaluate(d=>d.addEventListener('cancel',e=>e.preventDefault(),{once:true}));
+          await page.goBack();
+          await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===true);
+          assert.ok(await sheet.isVisible());
+          await page.goBack();
+        }else await sheet.locator('.op-header button').click();
+        await sheet.waitFor({state:'detached'});
+        await page.waitForFunction(()=>history.state?.ojjudaWorldHistory?.overlay===false);
+        assert.equal(await map.locator('#q').inputValue(),'서울');
+        assert.equal(await map.locator('#kinds [aria-pressed=true]').textContent(),'데이트');
         await page.goBack();await page.locator('.bottomnav [data-tab=hub][aria-current]').waitFor();
         assert.equal(await page.locator('#world-together-tab').count(),0);
       }
