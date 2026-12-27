@@ -247,6 +247,18 @@ jobs:
         run: |
           python -m pip install --quiet --disable-pip-version-check 'Pillow==11.3.0'
           python scripts/build-park-backgrounds.py "$RUNNER_TEMP/ojjuda-public" --cache-dir "$RUNNER_TEMP/ojjuda-park-backgrounds"
+      - name: Render the current Park guide screenshot
+        run: |
+          npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+          if ! fc-list :lang=ko | grep -q .; then
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+          if command -v google-chrome >/dev/null; then
+            export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          else
+            (cd tests && npx playwright install --with-deps chromium)
+          fi
+          node tests/guide-park-screenshot.cjs "$RUNNER_TEMP/ojjuda-public"
       - name: Preserve the Play community scope in every public HTML entry
         run: node scripts/stage-play-store-scope.mjs "$RUNNER_TEMP/ojjuda-public"
       - name: Package Pages with Android domain association
