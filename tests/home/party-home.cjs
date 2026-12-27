@@ -2,7 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const root = process.env.GUIDE_RENDER_ROOT || path.resolve(__dirname,'../..');
+// Pages may extract inline runtime scripts from world.html; use the source for the browser fixture.
+const root = path.resolve(__dirname,'../..');
 const read = file=>fs.readFileSync(path.join(root,file),'utf8');
 const screen = async (browser,guest=false,params='')=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -479,7 +480,8 @@ test('Render current Lounge guide screenshot',async t=>{
  await page.evaluate(()=>document.fonts.ready);
  await page.evaluate(()=>window.scrollTo(0,0));
  if(process.env.GUIDE_RENDER_ROOT) {
-   const output=path.join(root,'assets/guide/lounge-together-current.jpg');
+   const output=path.join(process.env.GUIDE_RENDER_ROOT,'assets/guide/lounge-together-current.jpg');
+   fs.mkdirSync(path.dirname(output),{recursive:true});
    await page.screenshot({path:output,type:'jpeg',quality:88,animations:'disabled'});
    assert.ok(fs.statSync(output).size>10000);
  }
