@@ -168,10 +168,12 @@ const cardId='00000000-0000-4000-8000-000000000001';
   await page.locator('[data-park-action=compose]').click();
   await frame.locator('#compose-text').fill('붓글씨로 이어 쓰기');
   await frame.waitForFunction(()=>document.querySelector('.compose-photo').style.backgroundImage.includes('/37.jpg'));
-  await frame.locator('#convert-calligraphy').click();await login('note');
+  assert.equal(await frame.locator('#convert-calligraphy').isVisible(),false,'paid font actions are hidden from guests');
+  await frame.locator('#guest-compose-login').click();await login('note');
+  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('ojjuda.park.compose-login.v1')).convert),false,'login alone does not select a paid font');
   assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('ojjuda.park.compose-login.v1')).body),'붓글씨로 이어 쓰기');
   if(process.env.GUEST_PROOF_DIR){fs.mkdirSync(process.env.GUEST_PROOF_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.GUEST_PROOF_DIR,'guest-login.png')});}
-  // The return from login recovers exactly what the guest typed and applies the requested conversion.
+  // Login returns the untouched draft; the member chooses the font explicitly.
   await page.goto(origin+'/park/');await preparePark(page);
   await page.evaluate(()=>{
     session={user:{id:'member'}};
@@ -179,8 +181,16 @@ const cardId='00000000-0000-4000-8000-000000000001';
     autoWritingLocation=()=>{};
     resumeGuestWriting(null);
   });
-  await page.waitForFunction(()=>document.querySelector('#convert-calligraphy').getAttribute('aria-pressed')==='true');
+  await page.locator('#composer-backdrop').waitFor({state:'visible'});
   assert.equal(await page.locator('#compose-text').inputValue(),'붓글씨로 이어 쓰기');
+  assert.equal(await page.locator('#convert-calligraphy').getAttribute('aria-pressed'),'false');
+  const returnFontTool=page.locator('[data-compose-tool="font"]');
+  await returnFontTool.waitFor({state:'visible'});
+  if(await returnFontTool.getAttribute('aria-expanded')!=='true') await returnFontTool.click();
+  await page.locator('#convert-calligraphy').click();
+  if(await returnFontTool.getAttribute('aria-expanded')==='true') await returnFontTool.click();
+  await page.locator('#compose-text').focus();
+  await page.waitForFunction(()=>document.querySelector('#convert-calligraphy').getAttribute('aria-pressed')==='true');
   const composeInput=page.locator('#compose-text'), originalInput=await composeInput.elementHandle();
   const tagInput=page.locator('#compose-tags');
   const checkInlineInput=async mode=>{

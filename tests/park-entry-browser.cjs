@@ -31,7 +31,7 @@ const sdk=`window.supabase={createClient:()=>{
         then:(resolve,reject)=>result({data:[]}).then(resolve,reject)};
       return q;
     },
-    schema:()=>({rpc(name){if(name==='list_cards'){window.top.feedReads++;window.top.feedReadAt=performance.timeOrigin+performance.now();const p=new Promise(resolve=>setTimeout(()=>resolve({data:${JSON.stringify(cards)}}),180));p.abortSignal=()=>p;return p;}
+    schema:()=>({rpc(name){if(name==='list_cards_page'){window.top.feedReads++;window.top.feedRpc=name;window.top.feedReadAt=performance.timeOrigin+performance.now();const p=new Promise(resolve=>setTimeout(()=>resolve({data:${JSON.stringify(cards.map(card=>({...card,feed_snapshot:"2026-12-28T00:00:00Z"})))}}),180));p.abortSignal=()=>p;return p;}
       return result({data:name==='get_note_state'?{}:[]});}})};return db;}};
 if(parent!==window){
   function firstPaint(){
@@ -73,6 +73,7 @@ if(parent!==window){
         const elapsed=await page.evaluate(()=>window.firstCardsAt-performance.timeOrigin-window.started);
         const inner=page.frames().find(frame=>frame.url().includes('/park/'));
         assert.equal(await page.evaluate(()=>window.feedReads),1,'one initial card request');
+        assert.equal(await page.evaluate(()=>window.feedRpc),'list_cards_page','current page RPC used');
         assert.equal(await frame.locator('#feed-list article').count(),20);
         assert.deepEqual(errors,[]);
         samples.push(Math.round(elapsed));readStarts.push(Math.round(await page.evaluate(()=>window.feedReadAt-performance.timeOrigin-window.started)));await context.close();
@@ -110,12 +111,13 @@ if(parent!==window){
       await canonicalSettings.waitFor({state:'visible'});
       assert.equal(new URL(page.url()).search,'','the settings button opens the canonical dialog in place');
       assert.deepEqual(await canonicalSettings.locator('.ojjuda-settings-heading').allTextContents(),
-        ['내 정보','이용 설정','활동·도움']);
+        ['내 정보','이용 설정','활동·도움','다른 앱 열기']);
       assert.equal(await canonicalSettings.getByText(/^(내 이벤트|이벤트 만들기|알림)$/).count(),0);
       assert.equal(await page.locator('#note-sidebar-menu-slot #event-start').count(),0);
-      const agitLinks=canonicalSettings.locator('a[href*="world.html"]');
-      assert.equal(await agitLinks.count(),1);
-      assert.equal(await agitLinks.first().getAttribute('data-service'),'agit');
+      const agitLink=canonicalSettings.locator('ojjuda-directory a[href="/world.html?tab=hub"]');
+      assert.equal(await agitLink.count(),1,'the directory offers one direct Lounge link');
+      assert.equal(await agitLink.isVisible(),true);
+      assert.equal(await canonicalSettings.locator('.od-park-fallback a[href="/world.html?tab=hub"]').isVisible(),false,'the legacy fallback is not a second visible choice');
       for (const [item,control] of [['profile','#park-profile-name'],['friends','#park-friend-search'],['friend-alert','input[type="checkbox"]']]) {
         if(item==='profile') await canonicalSettings.getByText('프로필·계정정보',{exact:true}).click();
         await canonicalSettings.locator('[data-park-settings="'+item+'"]').click();

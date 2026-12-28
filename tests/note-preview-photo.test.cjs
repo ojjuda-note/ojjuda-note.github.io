@@ -59,6 +59,10 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   await db.exec(read('supabase/migrations/20260928133000_note_card_photo_duplicate_refund.sql').split('DO $refund$')[0]);
   const migration = fs.readdirSync(path.join(root,'supabase/migrations')).find(n=>n.endsWith('_note_preview_background.sql'));
   await db.exec(read('supabase/migrations/'+migration));
+  // This fixture models the same public-card read boundary used by the checked-reply transaction.
+  await db.exec(`create function ojjuda_note.get_card(p_id uuid,p_lat double precision,p_lon double precision) returns jsonb
+    language sql stable as $$select to_jsonb(c) from ojjuda_note.public_cards c where c.id=p_id$$`);
+  await db.exec(read('supabase/migrations/20261223201000_park_checked_reply.sql'));
   const value = async (sql,args=[]) => (await db.query(sql,args)).rows[0]?.value;
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[member]);
   const rpc = (name,args) => value(`select ojjuda_note.${name}(${Object.keys(args).map((k,i)=>`${k} => $${i+1}`).join(',')}) as value`,Object.values(args));
@@ -70,6 +74,8 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   const maskedTextLengthSource = source.match(/^const maskedTextLength = .*;$/m)[0];
   const parkMemberSource = source.slice(source.indexOf('function parkMember()'),source.indexOf('function openParkLogin('));
   const guestComposerSource = source.slice(source.indexOf('function isGuestComposer()'),source.indexOf('\nfunction updateComposer()'));
+  const replyAnchorSource = source.slice(source.indexOf('function showReplyAnchor()'),source.indexOf('async function refreshReplyArchiveNotice('));
+  const replyChangedSource = source.match(/^const REPLY_CHANGED = .*;$/m)[0];
   const publishSource = source.slice(source.indexOf('async function publishCard()'),source.indexOf('\nfunction updateAuth()'));
   const autoTagSource = source.slice(source.indexOf('const MAX_CARD_TAGS'),source.indexOf('// 일반 카드의 첨부 사진'));
   const refreshSource = source.slice(source.indexOf('function setAutoTags('),source.indexOf('function shownName('));
@@ -78,12 +84,14 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   const { Garu } = await import('../note/vendor/node_modules/garu-ko/dist/node.js');
   const { parkWordTags } = await import('../note/park-word-tags.mjs');
   const analyzer = await Garu.load();
-  const publishFromPreview = async ({body='미리보기 사진 유지',background='42',kind='memo',parent=null,attachment=false,draftBackground=background,withDraft=true}={}) => {
+  const publishFromPreview = async ({body='미리보기 사진 유지',background='42',kind='memo',parent=null,attachment=false,draftBackground=background,withDraft=true,parentBody}={}) => {
     const requestId=randomUUID(), photoId=randomUUID(), attachmentPath=`${member}/${photoId}.jpg`;
     if(attachment) await db.query('insert into storage.objects(bucket_id,name,owner_id) values($1,$2,$3)',[kind==='event'?'note-event-photos':'note-card-photos',attachmentPath,member]);
+    const visibleParent=parent ? await rpc('get_card',{p_id:parent,p_lat:null,p_lon:null}) : null;
     const calls=[];
     const c={ extractWords: value => parkWordTags(value, analyzer), console:{warn(){}},busy:false,ready:true,authKnown:true,submit:{disabled:false},text:{value:body},tags:{value:''},composeMessage:{textContent:''},
-      cardPhotoPreparing:false,editingId:null,composerUserId:member,identityEpoch:1,composerRun:1,backgroundKey:background,
+      cardPhotoPreparing:false,editingId:null,replyAnchor:parent?{id:parent,body:parentBody??visibleParent?.body??null}:null,
+      replyAnchorChanged:false,locationRecheckFailed:false,composerUserId:member,identityEpoch:1,composerRun:1,backgroundKey:background,
       cardPhotoEditPath:null,kind,parentId:parent,cardPhotoBlob:attachment&&kind!=='event'?{}:null,cardVideoPrepared:null,cardPhotoRequestId:photoId,
       photoFromWorld:{card:true,event:true},eventPhotoBlob:attachment&&kind==='event'?{}:null,eventPhotoRequestId:photoId,
       eventPhotoRemove:false,eventPhotoPreparing:false,eventPhotoError:'',photoRequestId:randomUUID(),publishRequestId:requestId,EVENT_PHOTO_BUCKET:'note-event-photos',
@@ -99,13 +107,14 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
     };
     c.noteRpc=async(name,args)=>{
       if(name==='set_my_gender')return;
+      if(name==='get_card')return rpc(name,args); // Read does not end the active composer.
       calls.push({name,args});
       const result=await rpc(name,args);
       c.identityEpoch++; // Stop after the real publication succeeds, before unrelated feed rendering.
       return result;
     };
-    vm.createContext(c);vm.runInContext([validCardIdSource,maskedTextLengthSource,parkMemberSource,autoTagSource,refreshSource,tagListSource,parsedTagsSource,guestComposerSource,publishSource].join('\n'),c);await vm.runInContext('wordTagger = extractWords; publishCard()',c);
-    return {calls,message:c.composeMessage.textContent,result:await value('select result as value from ojjuda_note_internal.spend_requests where request_id=$1',[requestId])};
+    vm.createContext(c);vm.runInContext([validCardIdSource,maskedTextLengthSource,parkMemberSource,autoTagSource,refreshSource,tagListSource,parsedTagsSource,replyChangedSource,replyAnchorSource,guestComposerSource,publishSource].join('\n'),c);await vm.runInContext('wordTagger = extractWords; publishCard()',c);
+    return {calls,message:c.composeMessage.textContent,body:c.text.value,result:await value('select result as value from ojjuda_note_internal.spend_requests where request_id=$1',[requestId])};
   };
   const overlength=await publishFromPreview({body:'가'.repeat(201)});assert.equal(overlength.calls.length,0);assert.equal(overlength.result,undefined,'overlength photo card is not published');
   const tagged=await publishFromPreview({body:'완벽은 없다',withDraft:false});
@@ -119,7 +128,17 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   }
   const parent=(await publishFromPreview()).result.card_id;
   const reply=await publishFromPreview({background:'91',kind:'comment',parent});
+  assert.ok(reply.result,reply.message);
   assert.equal(reply.result.background_key,'91');
+  assert.equal(reply.calls[0].name,'publish_reply_checked');
+  assert.equal(reply.calls[0].args.p_expected_parent_body,'미리보기 사진 유지');
+  const staleReply=await publishFromPreview({background:'91',kind:'comment',parent,parentBody:'이전 원글'});
+  assert.equal(staleReply.calls.length,0,'a stale visible parent must not reach a write RPC');
+  assert.equal(staleReply.result,undefined);assert.match(staleReply.message,/원본 카드 내용이 달라졌어요/);
+  assert.equal(staleReply.body,'미리보기 사진 유지','a rejected reply keeps the typed text');
+  await assert.rejects(()=>rpc('publish_reply_checked',{...reply.calls[0].args,p_request_id:randomUUID(),p_expected_parent_body:'이전 원글'}),/reply_parent_changed/);
+  const photoReply=await publishFromPreview({background:'92',kind:'comment',parent,attachment:true});
+  assert.ok(photoReply.result,photoReply.message);assert.equal(photoReply.result.background_key,'92');assert.ok(photoReply.result.photo_path);
   const attached=await publishFromPreview({background:'142',attachment:true});
   assert.equal(attached.result.background_key,'142');assert.ok(attached.result.photo_path);
   const noDraft=await publishFromPreview({background:'61',withDraft:false});assert.equal(noDraft.result.background_key,'61');
@@ -149,6 +168,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
   await db.exec("select set_config('test.banned','false',false)");
   assert.equal(await value("select has_function_privilege('anon','ojjuda_note.publish_card(uuid,text,text,text[],text,jsonb,double precision,double precision,uuid)','execute') as value"),false);
   assert.equal(await value("select has_function_privilege('authenticated','ojjuda_note_internal.publish_card_core(uuid,text,text,text[],text,jsonb,double precision,double precision,uuid,text)','execute') as value"),false);
+  assert.equal(await value("select has_function_privilege('anon','ojjuda_note.publish_reply_checked(uuid,text,text[],text,text,jsonb,double precision,double precision,uuid,text,text)','execute') as value"),false);
   await db.query("select set_config('request.jwt.claim.sub','',false)");
   await assert.rejects(()=>rpc('publish_card',basic('42')),e=>e.code==='42501');
 
