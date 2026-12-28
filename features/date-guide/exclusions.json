@@ -113,6 +113,13 @@
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {
+      "id": "date-user-20261219-026",
+      "catalog": "festivals",
+      "matchedId": "daejeon-observatory-sunrise-2027",
+      "matchedName": "2027년 대전시민천문대 새해 맞이 일출관측행사",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
       "id": "drive-taean-anmyeon-coast",
       "catalog": "festivals",
       "matchedId": "taean-kkotji-sunset-festival-2026",
