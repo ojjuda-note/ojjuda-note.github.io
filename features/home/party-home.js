@@ -264,10 +264,10 @@
     const actions=root.querySelector('.weather-actions'),retry=actions.querySelector('button');
     if(!retry.disabled){
       const action=status?.action;
-      retry.hidden=action!=='prompt'&&action!=='retry';
-      retry.textContent=action==='prompt'?'위치 권한 허용':'날씨 다시 확인';
+      retry.hidden=action!=='retry';
+      retry.textContent='날씨 다시 확인';
       actions.querySelector('a').hidden=action!=='settings';
-      actions.hidden=valid||!this.hasAttribute('directory')||!action;
+      actions.hidden=valid||!this.hasAttribute('directory')||(action!=='settings'&&action!=='retry');
     }
     const canvas=root.querySelector('canvas'),w=canvas.clientWidth,h=canvas.clientHeight;
     const key=[w,h,phase,kind].join('/');
