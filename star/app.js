@@ -730,13 +730,25 @@ function syncMapActivity(){
 document.addEventListener('visibilitychange',syncMapActivity);
 
 tick();
-const catalogController=new AbortController();
-const catalogTimeout=setTimeout(()=>catalogController.abort(),15000);
-try{
+async function readMapCatalog(){
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try{return await Promise.all([read('catalog.json',controller.signal),read('horizon.json',controller.signal)]);}
+  catch(error){lastError=error;controller.abort();}
+  finally{clearTimeout(timeout);}
+  if(attempt<2){const message=$('skyLoadMessage');if(message)message.textContent='하늘 지도를 다시 불러오는 중이에요…';await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)));}
+ }
+ throw lastError;
+}
+let mapInitialization;
+function initializeMap(){
+ return mapInitialization??=(async()=>{
  // The star catalog and terrain drive the map. Optional artwork must not block navigation.
  const artwork=Promise.all([image('./assets/milkyway.webp'),image('./assets/horizon.webp')]).catch(()=>null);
  const photos=read('photos/index.json').catch(()=>({}));
- const [data,ridge]=await Promise.all([read('catalog.json',catalogController.signal),read('horizon.json',catalogController.signal)]);
+ const [data,ridge]=await readMapCatalog();
  photoReady=photos.then(index=>{photoIndex=index||{};});
  catalog=data;terrain=ridge.map(alt=>alt/1.7-8.7);groundCeiling=Math.sin((Math.min(...terrain)-.55)*rad);stars=catalog.stars.map(([ra,dec,mag,bv,hip,name,con,ly])=>({vec:eq(ra,dec),mag,hip,name,con,ly,color:colorIndex(bv===''?.4:Number(bv))}));
  figures=catalog.figures.map(([id,name,latin,ra,dec,raw],i)=>({id,key:id+i,name,latin,ra,dec,vec:eq(ra,dec),raw,paths:raw.map(l=>l.map(p=>eq(...p))),color:colors[i%colors.length]}));
@@ -754,7 +766,8 @@ try{
  }).catch(error=>console.warn('별지도 배경을 생략합니다.',error));
  new ResizeObserver(resize).observe($('view'));
  if(mapScreen.hidden)suspendMap();
-}finally{clearTimeout(catalogTimeout);}
+ })();
+}
 
 function suspendMap(){
  mapActive=false;syncMapActivity();
@@ -766,13 +779,12 @@ function suspendMap(){
 
 let firstMapVisit=true,lastMapSearch='',refreshForecast;
 export async function showMap(params,signal){
- if(!initialized||signal.aborted)return;
+ if(signal.aborted)return;
  mapActive=true;
- resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  signal.addEventListener('abort',suspendMap,{once:true});
  const weatherButton=$('weatherOpen');
  const preview=$('skyForecast');
- const weatherModule=()=>import('./night-weather.js?v=20261227-evening1');
+ const weatherModule=()=>import('./night-weather.js?v=20261228-evening1');
  if(preview){
   refreshForecast=null;
   $('nightWeather').addEventListener('close',()=>{if(!preview.querySelector('strong'))refreshForecast?.()},{signal});
@@ -798,6 +810,10 @@ export async function showMap(params,signal){
   weatherButton.removeAttribute('aria-busy');
   weatherButton.disabled=false;
  }
+ await initializeMap();
+ if(signal.aborted)return;
+ mapActive=true;
+ resize();syncMapActivity();loadSkyDetail();showers.setActive(true);
  if(!loc.live&&!loc.approx){
   loc.pending=true;
   $('place').textContent='위치 확인 중';

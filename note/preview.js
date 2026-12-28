@@ -1283,9 +1283,10 @@ function fitPhotoQuote(photo, quote, tagRow) {
   // Measure at the authored CSS size first so a short wide line is not penalized by its character count.
   quote.style.fontSize = '';
   if (inkCards.get(photo)?.canvas.dataset.inkReady === 'true') return;
+  if (photo.closest('#feed-list') && parseFloat(getComputedStyle(quote).fontSize) > 24) quote.style.fontSize = '24px';
   if (!photoQuoteClipped(photo, quote, tagRow)) return;
   const authored = parseFloat(getComputedStyle(quote).fontSize);
-  let best = Math.min(12, authored);
+  let best = Math.min(photo.closest('#feed-list') ? 15 : 12, authored);
   let low = Math.floor(best) + 1, high = Math.ceil(authored) - 1;
   while (low <= high) {
     const size = Math.floor((low + high) / 2);
@@ -1308,14 +1309,14 @@ function refreshExpandedBodies(targets = null) {
       continue;
     }
     if (partial && !targets.has(entry.photo)) continue;
-    if (!entry.photo.dataset.pendingBackground) fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
+    if (!entry.photo.dataset.pendingBackground || entry.photo.closest('#feed-list')) fitPhotoQuote(entry.photo, entry.quote, entry.tagRow);
   }
   // Each card's tags were fitted with its quote. Only the composer is separate.
   fitTagRow($('#compose-tag-display'));
   for (const entry of expandedBodyEntries) {
     if (!entry.item.isConnected) { expandedBodyEntries.delete(entry); continue; }
     if (partial && !targets.has(entry.photo)) continue;
-    if (entry.photo.dataset.pendingBackground || entry.photo.getBoundingClientRect().width <= 0) continue;
+    if (entry.photo.getBoundingClientRect().width <= 0) continue;
     entry.full.hidden = !photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
   }
 }
@@ -1390,6 +1391,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     photo.classList.add('park-ink-overlay');
     if (!expanded) open.setAttribute('aria-label', body + ', 카드 크게 보기');
     const options = inkOptions(style, expanded ? 1080 : compact ? 480 : 720, cardTags, photo);
+    if (!compact && !expanded) options.zoom = Math.min(options.zoom, .85);
     const canvas = node('canvas', 'park-ink-art');
     canvas.setAttribute('aria-hidden', 'true');
     photo.append(canvas);
@@ -1417,7 +1419,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   }
   item.append(frame);
   requestTagFit();
-  if (expanded && !hiddenEvent) {
+  if (!compact && !hiddenEvent) {
     const full = node('details', 'note-full-body');
     full.hidden = true;
     full.append(node('summary', '', '전체 글 보기'), node('p', '', body));

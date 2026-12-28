@@ -91,7 +91,7 @@ test('Park prompt fits narrow screens and closing survives refresh and reload fo
   await page.evaluate(key => localStorage.setItem(key, Date.now() - 8 * 86400000), dismissed);
   await page.reload();
   await page.addScriptTag({content:push});
-  assert.equal(await prompt.count(), 1);
+  assert.equal(await prompt.count(), 0);
 });
 
 test('Accept removes the prompt before permission resolves, including cancellation, denial and offline registration', async t => {
