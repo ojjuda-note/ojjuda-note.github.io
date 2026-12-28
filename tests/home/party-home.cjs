@@ -395,7 +395,7 @@ test('An empty group search can be cleared in one tap without losing the scope o
  }
 });
 
-test('Directory weather offers only the relevant action and keeps permission retry busy',async t=>{
+test('Directory weather hides permission prompts and keeps manual weather retry functional',async t=>{
  const {page,sky}=await openDirectory(t);
  const button=sky.locator('button'),link=sky.locator('a');
  await page.evaluate(()=>{
@@ -415,7 +415,10 @@ test('Directory weather offers only the relevant action and keeps permission ret
  assert.equal(await link.innerText(),'위치 설정');assert.ok(await link.isVisible());
  assert.equal(await link.getAttribute('href'),'/world.html?tab=my');assert.ok(await button.isHidden());
  await show('prompt','날씨를 보려면 기기 위치 권한을 허용해 주세요.');
- assert.ok(await link.isHidden());assert.equal(await button.innerText(),'위치 권한 허용');
+ assert.ok(await link.isHidden());assert.ok(await button.isHidden());
+ assert.equal(await page.evaluate(()=>window.retryCount),0);
+ await show('retry','날씨를 확인하지 못했어요. 다시 시도해 주세요.');
+ assert.equal(await button.innerText(),'날씨 다시 확인');
  await button.click();
  assert.equal(await page.evaluate(()=>window.retryCount),1);
  await show(null,'날씨 확인 중…');
@@ -493,6 +496,8 @@ test('Agit displays a clearly labelled reference-city forecast without location 
  const {page,sky}=await openDirectory(t,true);
  await page.evaluate(()=>{window.OjjudaWeather={getState:()=>null,getStatus:()=>({reason:'위치 권한 미허용',action:'prompt'})};dispatchEvent(new Event('ojjuda:weatherchange'));});
  await sky.getByText('대전 기준 3°C · 흐림',{exact:true}).waitFor();
+ assert.ok(await sky.locator('.weather-actions').isHidden());
+ assert.ok(await sky.locator('time').isVisible());
 });
 
 test('Render current Lounge guide screenshot',async t=>{
