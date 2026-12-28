@@ -10,7 +10,7 @@
     ['lifetime','오쭈다 건강노트','/lifetime/','lifetime'],
     ['focus','오쭈다 카메라','https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&hl=ko','focus']
   ];
-  const fallbackIcons = {agit:'/icon-192.png',park:'/park/assets/icon-192.png',pajang:'/features/pajang/assets/icon-192.png',star:'/star/assets/icon-192.png',lifetime:'/lifetime/icon-192.png',focus:'/focus/icon-192.png'};
+  const fallbackIcons = {agit:'/icon-192.png',park:'/park/assets/icon-192.png',pajang:'/features/pajang/assets/icon-192.png',star:'/star/icon-192.png',lifetime:'/lifetime/icon-192.png',focus:'/focus/icon-192.png'};
   const icons = () => import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
   class Directory extends HTMLElement {
     connectedCallback() {
