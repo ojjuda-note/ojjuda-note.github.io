@@ -1,0 +1,98 @@
+name: Transfer festival data (one-time)
+on:
+  push:
+    branches: ["transfer/festival-20261229-9956b92"]
+    paths: [".github/workflows/festival-transfer-20261229.yml"]
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - name: Reproduce pinned data blobs, verify, and push only to transfer branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/transfer/festival-20261229-9956b92"
+          test "$(git rev-parse HEAD^ 2>/dev/null || true)" = "c50add7713b24d45ad4ce9a6d4089ef8a9ea04e2" || true
+          git fetch --no-tags --depth=2 origin c50add7713b24d45ad4ce9a6d4089ef8a9ea04e2 96a0f418fa15f32056d88185588a43eb1882bc69 b2c50ba10356d4ea4c571a51a798dd80d0260ce7 db63d59dd8fcaa38628f8bb06958560bfe719765
+          git update-ref refs/remotes/origin/main c50add7713b24d45ad4ce9a6d4089ef8a9ea04e2
+          test "$(git rev-parse origin/main:games/festival-schedule/events.json)" = "6323ebf216edf782fdf2c15234018af979516bab"
+          test "$(git rev-parse origin/main:features/date-guide/exclusions.json)" = "21eef7af0bbe84b6d2d156db73d057391a2e3f8a"
+          test "$(git rev-parse origin/main:games/festival-schedule/registrations.js)" = "012b568e33b25f0350d738e58da337ca88aa47e2"
+          test "$(git rev-parse origin/main:games/festival-schedule/index.html)" = "9f9ccb92465d0f3a8199d541d66719c73b8d6922"
+          test "$(git hash-object games/festival-schedule/events.json)" = "6323ebf216edf782fdf2c15234018af979516bab"
+          cat > /tmp/festival-transfer-20261229.cjs <<'FIXED_SCRIPT'
+          const fs=require('fs'), cp=require('child_process'), crypto=require('crypto');
+          const path='games/festival-schedule/events.json', reg='games/festival-schedule/registrations.js', html='games/festival-schedule/index.html';
+          const git=(...a)=>cp.execFileSync('git',a,{encoding:'utf8',maxBuffer:20*1024*1024});
+          const read=(ref,p=path)=>JSON.parse(git('show',ref+':'+p));
+          const main=read('origin/main'), previous=read('96a0f418'), base=read('b2c50ba');
+          const by=new Map(main.events.map(x=>[x.id,x])), old=new Map(base.events.map(x=>[x.id,x]));
+          const changed=[], added=[];
+          for(const row of previous.events){
+           const before=old.get(row.id), current=by.get(row.id);
+           if(before && JSON.stringify(before)!==JSON.stringify(row)){
+             if(!current) throw Error('missing '+row.id);
+             for(const k of new Set([...Object.keys(before),...Object.keys(row)])){
+               if(JSON.stringify(before[k])===JSON.stringify(row[k]))continue;
+               if(JSON.stringify(current[k])!==JSON.stringify(before[k])&&JSON.stringify(current[k])!==JSON.stringify(row[k]))throw Error('overlap '+row.id+' '+k);
+               if(Object.hasOwn(row,k))current[k]=row[k];else delete current[k];
+             } changed.push(row.id);
+           } else if(!before&&!current){
+             if(row.id==='daejeon-yetteo-newyear-fireworks-2027'){
+               const v=by.get('daejeon-yeter-newyear-fireworks-202627');if(!v)throw Error('alias missing');
+               v.address=row.address; v.summary=row.summary; v.scheduleNote='12월 31일~1월 1일. 세부 운영시간은 공식 안내 확인.'; v.priceNote='공식 안내 확인';
+               v.sourceName=row.sourceName;v.verificationSources=[...new Set([...(row.verificationSources||[]),...(v.verificationSources||[])])];
+               v.accessNote='관광 안내와 시설 주소 표기가 다릅니다. 시설 공식 주소를 표기하며 정확한 지도 좌표는 확인 전까지 제공하지 않아요.';
+               changed.push(v.id);continue;
+             }
+             if(main.events.some(x=>x.region===row.region&&x.start===row.start&&x.title===row.title))throw Error('duplicate title '+row.id);
+             main.events.push(row);by.set(row.id,row);added.push(row.id);
+           }
+          }
+          const hom=by.get('pohang-homigot-sunrise-29-2027');
+          if(!hom)throw Error('missing homigot');
+          const official='https://www.pohang.go.kr/portal/board/post/view.do?bcIdx=100&idx=1022827&mid=0201010000';
+          hom.status='cancelled';hom.summary='2026년 12월 28일 포항시가 기상 악화와 안전 우려로 공식 행사를 전면 취소했습니다.';
+          hom.scheduleNote='12월 31일~1월 1일 공식 행사는 모두 취소. 방문객 안전을 위해 교통통제는 12월 31일 14:00~1월 1일 10:00(상황 종료 시) 유지.';
+          hom.accessNote='행사 및 셔틀버스 운영 취소. 현장 위험구역 통제와 최신 포항시 안내를 확인하세요.';
+          hom.priceNote='공식 행사 취소';hom.verificationSources=[...new Set([hom.sourceUrl,...(hom.verificationSources||[]),'https://search.pohang.go.kr/RSA/front_new/Search.jsp?qt=2026','https://www.kmib.co.kr/article/20261228501402'])];
+          hom.sourceUrl=official;hom.sourceName='포항시';hom.sourceCheckedAt='2026-12-29';changed.push(hom.id);
+          const newRows=[
+          {id:'sac-newyear-concert-20270106',title:'2027 신년음악회',category:'local',section:'performance',dateStatus:'confirmed',start:'2027-01-06',end:'2027-01-06',status:'scheduled',region:'서울',city:'서초구',venue:'예술의전당 콘서트홀',address:'서울특별시 서초구 남부순환로 2406',lat:37.47942,lng:127.01318,geoApprox:true,summary:'문화체육관광부 주최, 예술의전당·KBS 주관 신년음악회. KBS교향악단 연주.',scheduleNote:'1월 6일 19:00. 지연 입장 제한 가능.',priceNote:'일반석 10,000원',accessNote:'초등학생 이상, 1인 2매까지 구매. 일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.',sourceName:'예술의전당',sourceUrl:'https://www.sac.or.kr/site/main/show/show_view?SN=79145',sourceCheckedAt:'2026-12-29',tags:['신년음악회','클래식']},
+          {id:'yeongcheon-memorial-sunrise-2027',title:'2027 정미년 영천 해맞이 행사',category:'local',section:'festival',dateStatus:'confirmed',start:'2027-01-01',end:'2027-01-01',status:'scheduled',region:'경북',city:'영천시',venue:'영천전투메모리얼 전망타워 일원',address:'경북 영천시 영천전투메모리얼 전망타워 일원',lat:null,lng:null,geoApprox:false,locationStatus:'unmapped',summary:'영천청년상우협의회 주최 해맞이 행사로 풍물놀이와 기원제, 새해 소망 체험 등을 진행합니다.',scheduleNote:'1월 1일 06:00부터. 종료 시각은 공식 안내 확인.',priceNote:'공식 안내 확인',accessNote:'일정과 운영시간은 변경될 수 있으니 방문 전 공식 안내를 확인해 주세요.',sourceName:'영천시 뉴스포털',sourceUrl:'https://www.yc.go.kr/news/contents.do?mId=0200000000',sourceCheckedAt:'2026-12-29',tags:['해맞이']}
+          ];
+          for(const row of newRows){if(by.has(row.id)||main.events.some(x=>x.region===row.region&&x.start===row.start&&(x.title===row.title||x.sourceUrl===row.sourceUrl||x.venue===row.venue&&x.title.includes(row.title)))){console.log('skip duplicate',row.id);continue;} main.events.push(row);by.set(row.id,row);added.push(row.id);}
+          main.updatedAt='2026-12-29';
+          const oldText=git('show','origin/main:'+reg), prText=git('show','96a0f418:'+reg), groups=JSON.parse(oldText.split('/* registrations */')[1]), pg=JSON.parse(prText.split('/* registrations */')[1]);
+          const known=new Set(Object.values(groups).flat());
+          let restored=0;
+          for(const [ts,ids] of Object.entries(pg))for(const id of ids){if(id==='daejeon-yetteo-newyear-fireworks-2027'||known.has(id))continue;if(by.has(id)){(groups[ts]??=[]).push(id);known.add(id);restored++;}}
+          const prior=read('db63d59'), pre=read('db63d59^');const preids=new Set(pre.events.map(x=>x.id));let backfilled=0;
+          for(const x of prior.events){if(!preids.has(x.id)&&!known.has(x.id)&&by.has(x.id)){(groups['1798458413']??=[]).push(x.id);known.add(x.id);backfilled++;}}
+          const missing=main.events.filter(x=>!known.has(x.id)).map(x=>x.id);
+          const todayNew=missing.filter(id=>added.includes(id));const unexplained=missing.filter(id=>!added.includes(id));if(unexplained.length)throw Error('unexplained registrations '+unexplained.join(','));
+          if(todayNew.length){const ts='1798488262';(groups[ts]??=[]).push(...todayNew.sort());}
+          const code=oldText.split('/* registrations */')[0]+'/* registrations */'+JSON.stringify(groups).replace(/\],/g,'],\n')+'/* registrations */'+oldText.split('/* registrations */')[2];
+          const hash=crypto.createHash('sha256').update(code).digest('hex').slice(0,12);
+          const h=git('show','origin/main:'+html);if((h.match(/registrations\.js\?v=[\w-]+/g)||[]).length!==1)throw Error('registration tag');
+          fs.writeFileSync(path,JSON.stringify(main,null,2)+'\n');fs.writeFileSync(reg,code);fs.writeFileSync(html,h.replace(/registrations\.js\?v=[\w-]+/,'registrations.js?v='+hash));
+          console.log(JSON.stringify({added,changed,restored,backfilled,todayNew,count:main.events.length,unmapped:main.events.filter(x=>x.status==='scheduled'&&x.end>='2026-12-29'&&x.lat===null).length,hash}));
+          FIXED_SCRIPT
+          node /tmp/festival-transfer-20261229.cjs
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object games/festival-schedule/events.json)" = "4acc0743e6346ed93ea1890c069cc84da870c45a"
+          test "$(git hash-object games/festival-schedule/registrations.js)" = "b236c90cc50493f2828201e3bbe873e1d5025384"
+          test "$(git hash-object games/festival-schedule/index.html)" = "b8075e2b6854515814abc45ec5f0e632f62822ef"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "7f82180ec789ee3ee00560ee8aebe418af292088"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/date-guide/exclusions.json
+          git commit -m "Transfer verified festival data blobs"
+          git push origin HEAD:refs/heads/transfer/festival-20261229-9956b92
