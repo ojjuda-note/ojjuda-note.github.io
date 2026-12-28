@@ -27,7 +27,7 @@ function heroContent({label,current,stateNow,best,now,weather}){
  const conditions=el('span',undefined,'sky-conditions');
  conditions.append(el('span','관측 예보 · 구름 '+Math.round(current.cloud)+'% · 습도 '+Math.round(current.humidity)+'%','sky-cond'),
   el('span','바람 '+current.wind+' m/s · 강수 '+current.rain+' mm','sky-cond'));
- if(current.cloud>30||current.rain>0) conditions.append(el('span','별지도는 시뮬레이션 · 실제 관측이 어려울 수 있어요.','sky-cond'));
+ if(current.cloud<70&&(current.cloud>30||current.rain>0)) conditions.append(el('span','별지도는 시뮬레이션 · 실제 관측이 어려울 수 있어요.','sky-cond'));
  const metric=el('span',current.rain>0?'강수 '+current.rain+' mm':'구름 '+Math.round(current.cloud)+'%','sky-metric');
  const body=el('span',undefined,'sky-body');body.append(head,main,conditions,metric);
  const hint=el('span',best?'별 보기 좋은 시간대 · '+(date(now)===date(best.start)?'오늘 ':'내일 ')+clock(best.start).slice(0,2)+'시 · 구름 '+Math.round(best.cloud)+'%, 어두운 밤·비 없음'
@@ -156,7 +156,7 @@ export function mountForecast(button,loc,signal){
   const point=nearest(loc);
   top.removeAttribute('data-brief');
   displayCloud(null);
-  if(signal.aborted||document.hidden||(button.hidden&&!wide.matches)){
+  if(signal.aborted||document.hidden){
    button.replaceChildren();
    delete button.dataset.state;
    return;

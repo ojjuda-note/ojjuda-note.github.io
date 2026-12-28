@@ -6,12 +6,13 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname,'../..');
 const read = file=>fs.readFileSync(path.join(root,file),'utf8');
 const screen = async (browser,guest=false,params='')=>{
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:params?.includes('guideCapture')?2:1});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message,e.stack?.split('\n')[1])});
   page.setDefaultTimeout(5000);
   await page.route('**/*',route=>{
     const url = new URL(route.request().url());
+    if(params?.includes('guideCapture')&&url.hostname==='api.open-meteo.com') return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{current:{temperature_2m:3,weather_code:2}}});
     if(url.origin!=='https://agit.test') return route.abort();
     if(url.pathname==='/world.html') {
       let html=read('world.html').replace(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/g,(tag,src)=>
@@ -437,6 +438,7 @@ test('Directory weather hides permission prompts and keeps manual weather retry 
 test('Member home opens the directory with a live weather clock and keeps retired rooftop hidden and supports activities and swipes',async t=>{
  const {page,sky}=await openDirectory(t);
  assert.match(await sky.locator('time').innerText(),/^\d\d:\d\d$/);
+ assert.ok(await page.locator('#world-group-tab .directory-swipe-tip').isVisible());
  assert.equal(await sky.locator('small').innerText(),'내 위치 · 눈');
  await page.evaluate(()=>{window.OjjudaWeather.getState=()=>({kind:'rain',expiresAt:Date.now()+60000});dispatchEvent(new Event('ojjuda:weatherchange'));});
  assert.equal(await sky.locator('small').innerText(),'내 위치 · 비');
@@ -503,8 +505,10 @@ test('Agit displays a clearly labelled reference-city forecast without location 
 test('Render current Lounge guide screenshot',async t=>{
  const page=await open(t,false,'&guideCapture=1');
  await page.locator('[data-party-meetings] .party-meeting').first().waitFor();
+ assert.ok(await page.locator('[data-party-home] .party-swipe-tip').isVisible());
  assert.ok(await page.getByRole('button',{name:'오쭈다 라운지로 가기'}).isVisible());
  assert.ok(await page.getByText('함께 게임하기',{exact:true}).isVisible());
+ await page.locator('[data-party-home] agit-sky').getByText(/대전 기준 3°C/).waitFor();
  await page.evaluate(()=>document.fonts.ready);
  await page.evaluate(()=>window.scrollTo(0,0));
  if(process.env.GUIDE_RENDER_ROOT) {

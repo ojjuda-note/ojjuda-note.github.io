@@ -349,7 +349,7 @@
         Notification.permission === 'denied') return removePrompt();
     try {
       const dismissedAt = Number(localStorage.getItem(PROMPT_DISMISS_KEY) || '0');
-      if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return removePrompt();
+      if (dismissedAt && (APP === 'park' || Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000)) return removePrompt();
     } catch { /* ignore */ }
     if (promptBanner) return;
 
@@ -358,7 +358,7 @@
     promptBanner.id = 'ojjuda-push-banner';
     Object.assign(promptBanner.style, parkSort ? {
       width: '100%',
-      margin: '0 auto 12px',
+      margin: '0 auto 6px',
     } : {
       position: 'fixed',
       left: '50%',
@@ -371,8 +371,8 @@
       display: 'grid',
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
       boxSizing: 'border-box',
-      gap: '10px',
-      padding: '12px',
+      gap: parkSort ? '2px 8px' : '10px',
+      padding: parkSort ? '4px 8px' : '12px',
       borderRadius: '14px',
       background: '#fff',
       color: '#222',
@@ -380,7 +380,7 @@
       fontSize: '14px',
     });
     const text = document.createElement('span');
-    text.textContent = '답글·쪽지를 휴대폰 알림으로 받을까요?';
+    text.textContent = '답글·쪽지 알림을 받을까요?';
     Object.assign(text.style, {
       gridColumn: '1 / -1',
       textAlign: 'center',

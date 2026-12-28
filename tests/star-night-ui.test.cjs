@@ -44,13 +44,15 @@ test('별보기 날씨는 지역만 조회하고 우주 소식이 끊겨도 이�
   });
   let resume;
   const gate=new Promise(resolve=>{resume=resolve});
-  await page.route('**/star/assets/catalog.json',async route=>{await gate;await route.fallback()});
+  let catalogAttempts=0;
+  await page.route('**/star/assets/catalog.json',async route=>{await gate;if(++catalogAttempts===1)return route.fulfill({status:503});await route.fallback()});
   await page.goto('https://fixture.test/star/',{waitUntil:'commit'});
   const weather=page.locator('#weatherOpen');
   await weather.waitFor();
-  assert.equal(await weather.isDisabled(),true);
-  resume();
   await page.waitForFunction(()=>!document.getElementById('weatherOpen')?.disabled);
+  resume();
+  await page.locator('#skyLoad').waitFor({state:'hidden'});
+  assert.equal(catalogAttempts,2);
   assert.equal(await weather.getAttribute('aria-busy'),null);
   // The compact weather card on the map asks first; its retry text stays on the map.
   await page.waitForFunction(()=>document.querySelector('#skyForecast')?.dataset.state==='error');

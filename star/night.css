@@ -149,4 +149,7 @@
 /* The two rows must follow the horizon together during a resize or tilt. */
 #skyForecast:not([hidden]) + .ground-links{transition:none}
 
-#cloudPreview:not([hidden]){font-size:11px;line-height:1.4;color:#f4e7c2;background:#101a30df;border-radius:8px;padding:4px 7px;margin:4px 0 0;max-width:230px}
+#cloudPreview:not([hidden]){position:absolute;z-index:8;top:calc(145px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;font-size:13px;line-height:1.4;color:#f4e7c2;background:#101a30f5;border:1px solid #c3ab7890;border-radius:8px;padding:6px 10px;margin:0;text-align:center;white-space:normal;pointer-events:none}
+@media(max-height:490px){#cloudPreview:not([hidden]){top:calc(110px + env(safe-area-inset-top));font-size:12px}}
+.sky-app.quiet #cloudPreview{display:none}
+#view:has(#cloudPreview:not([hidden])) :is(#space,#chart){filter:brightness(.72)}

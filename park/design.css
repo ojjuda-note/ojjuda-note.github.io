@@ -144,6 +144,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   line-height: 1.28;
   overflow: hidden;
 }
+#main #feed-list .card-quote {font-size:clamp(17px,4.5vw,24px)}
 #main .park-photo-cards :is(.note-font-handwriting, .ju-font-letter) .card-quote {
   line-height: 1.08;
 }

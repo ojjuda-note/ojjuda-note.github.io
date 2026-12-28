@@ -4,6 +4,7 @@ const base=new URL('./',import.meta.url);
 const screens=new Map();
 let activeRoute;
 let lastScreen, sleepUI;
+const mapRetryKey='ojjuda.star.auto-retry.20261228';
 
 function routeFor(url){
   if(url.origin!==base.origin || !url.pathname.startsWith(base.pathname))return null;
@@ -65,6 +66,7 @@ async function display(url,initial=false){
       document.title='오쭈다 별밤';
       const status=document.getElementById('skyLoad'),message=document.getElementById('skyLoadMessage'),retry=document.getElementById('skyLoadRetry');
       retry.onclick=()=>location.reload();
+      status.hidden=false;retry.hidden=true;message.textContent='하늘 지도를 불러오고 있어요.';
       // The first module/catalog fetch can be slow; preserve a visible way out.
       const timeout=setTimeout(()=>{
         if(!signal.aborted&&!status.hidden){
@@ -73,16 +75,23 @@ async function display(url,initial=false){
         }
       },15000);
       try{
-        const [{showMap}]=await Promise.all([import('./app.js?v=20261227-evening1'),import('./share.js?v=20261222-sleep3')]);
+        const [{showMap}]=await Promise.all([import('./app.js?v=20261228-evening1'),import('./share.js?v=20261222-sleep3')]);
         if(!signal.aborted){
           await showMap(url.searchParams,signal);
-          if(!signal.aborted)status.hidden=true;
+          if(!signal.aborted){status.hidden=true;try{sessionStorage.removeItem(mapRetryKey)}catch{}}
         }
       }catch(error){
         if(!signal.aborted){
           status.hidden=false;
           message.textContent='하늘 지도를 불러오지 못했어요.';
           retry.hidden=false;
+          try{
+            if(!sessionStorage.getItem(mapRetryKey)){
+              sessionStorage.setItem(mapRetryKey,'1');
+              message.textContent='연결을 다시 시도하고 있어요…';
+              setTimeout(()=>{if(!signal.aborted)location.reload();},1200);
+            }
+          }catch{}
         }
         console.error(error);
         return;
