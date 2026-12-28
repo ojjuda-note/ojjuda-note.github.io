@@ -11,11 +11,11 @@ import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,route
 import {setDeviceDays,insights,M as activities,E as plans,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-active1';
 import {ic} from './icon.mjs';
 import {activityProfile} from './activity-profile.mjs?v=20261217-walk1';
+import {dailyTipIndex} from './time-tip.mjs?v=20261228-evening1';
 export function start(journal=null){
 const M={...activities,...journal?.records},E={...plans,...journal?.events};
 const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {dailyTipIndex} from './time-tip.mjs?v=20261228-evening1';
 const nowTime=()=>new Date(Date.now()+32400000).toISOString().slice(11,16);
 const tabs=[['home','오늘'],['activity','활동'],['record','기록'],['calendar','달력'],['book','건강정보']];
 const legacyKey='ojjuda:lifetime:health:v2:';
