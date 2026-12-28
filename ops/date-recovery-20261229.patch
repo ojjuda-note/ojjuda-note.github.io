@@ -1,0 +1,404 @@
+diff --git a/date/index.html b/date/index.html
+index a162c2c9d5aef2f6580a50cb076a1a77df9913e3..5b474773b37125799fc0c279101453b0a26fa692 100644
+--- a/date/index.html
++++ b/date/index.html
+@@ -16,3 +16,3 @@
+   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+-  <script src="/features/date-guide/registrations.js?v=5255f0f5e404" defer></script>
++  <script src="/features/date-guide/registrations.js?v=8c4fd00a0c08" defer></script>
+   <script src="/shared/location/location.js?v=20261223-weather1" defer></script>
+diff --git a/features/date-guide/exclusions.json b/features/date-guide/exclusions.json
+index 4aa2322694bace2e356578b7a500b57b0848d7c1..04ba861b267490bca91b685f85e97bd74136c278 100644
+--- a/features/date-guide/exclusions.json
++++ b/features/date-guide/exclusions.json
+@@ -12,4 +12,4 @@
+       "path": "features/date-guide/places.json",
+-      "sha256": "87a1c939a9531bab10ac0bad8aaf324b9c431cfdbec9903dc06a7b6385fd6cca",
+-      "count": 1251,
++      "sha256": "b9af7c9bf33ceb92fade6270a24d8f23a6274f37e79e259ba4ba75e1671a9842",
++      "count": 1252,
+       "checkedAt": "2026-12-29"
+diff --git a/features/date-guide/places.json b/features/date-guide/places.json
+index 047d452a947d4c71c6939529c2382c8ee758f9ca..e4760fc88d15322abbe87e56194130adda08156c 100644
+--- a/features/date-guide/places.json
++++ b/features/date-guide/places.json
+@@ -2,4 +2,4 @@
+   "version": 1,
+-  "updatedAt": "2026-12-28",
+-  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1251곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
++  "updatedAt": "2026-12-29",
++  "coverageNote": "전국 17개 시도의 카페·문화공간·공방·실내 스포츠·계절 체험 등 1252곳을 담았어요. 맛집·축제와 같은 장소는 목록에서 제외해요. 운영시간·요금·예약은 각 장소의 공식 안내에서 확인할 수 있어요.",
+   "places": [
+@@ -59028,3 +59028,3 @@
+       "scheduleNote": "3~10월 10:00~19:00, 11~2월 10:00~18:00예요. 마지막 수요일은 각각21:00·20:00까지 운영해요. 월요일·1월1일·설과 추석 당일 휴관이며 공휴일인 월요일에는 운영 후 다음날 쉬어요.",
+-      "accessNote": "",
++      "accessNote": "시립미술관 정류장 606·618·911번 버스 또는 정부청사역 3번 출구에서 도보 약 20분(공식 국문 안내 기준)이에요.",
+       "parkingStatus": "available",
+@@ -59037,5 +59037,30 @@
+       "verificationSources": [
+-        "https://daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079"
++        "https://daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
++        "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079"
++      ],
++      "transitAccess": [
++        {
++          "type": "bus",
++          "name": "시립미술관 정류장",
++          "lines": [
++            "606",
++            "618",
++            "911"
++          ],
++          "sourceUrl": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
++          "sourceCheckedAt": "2026-12-29"
++        },
++        {
++          "type": "subway",
++          "name": "정부청사역",
++          "station": "정부청사",
++          "lines": [
++            "대전1호선"
++          ],
++          "walkMinutes": 20,
++          "note": "3번 출구 기준 공식 국문 안내의 예상 도보 시간이에요.",
++          "sourceUrl": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
++          "sourceCheckedAt": "2026-12-29"
++        }
+       ],
+-      "transitAccess": [],
+       "parkingSourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5e9a066c-e236-4b40-91d7-291804562fe8",
+@@ -63064,3 +63089,3 @@
+       "priceNote": "",
+-      "accessNote": "공식 좌표 미확인으로 지도에는 표시하지 않아요.",
++      "accessNote": "한국관광공사 안내 기준, 도보는 정문 옆 맘스라운지 입구를 지나 스카이라운지 전용 승강기를 이용해요. 차량은 나릿재마을 6단지 상가 주차장과 601동 전용 승강기를 이용해요. 공식 수치 좌표는 미확인 상태예요.",
+       "parkingStatus": "unknown",
+@@ -63072,3 +63097,4 @@
+       "verificationSources": [
+-        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929"
++        "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929",
++        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4eb5cf5d-997d-417b-9e24-ff50aa0d7219"
+       ],
+@@ -69646,2 +69672,86 @@
+       ]
++    },
++    {
++      "id": "date-sejong-open-storage",
++      "name": "국립박물관단지 개방형수장고",
++      "category": "unique",
++      "region": "세종",
++      "city": "세종시",
++      "address": "세종특별자치시 어울누리로 130",
++      "lat": null,
++      "lng": null,
++      "summary": "박물관 소장품을 보관하는 공간을 직접 둘러보고 자료 관리와 보존 업무를 살펴볼 수 있어요.",
++      "tags": [
++        "박물관",
++        "수장고",
++        "실내"
++      ],
++      "indoor": true,
++      "reservation": "walk-in",
++      "bookingNote": "일반 관람은 예약 없이 개방시간에 입장할 수 있어요. 별도 체험은 해당 프로그램 안내를 확인하세요.",
++      "priceNote": "일반 관람 무료.",
++      "scheduleNote": "공휴일과 대체공휴일을 제외한 화~금요일 10:00~11:30, 14:00~16:00. 입장이 지연될 수 있어요.",
++      "closedWeekdays": [
++        {
++          "day": 0,
++          "weeks": [
++            1,
++            2,
++            3,
++            4,
++            5
++          ]
++        },
++        {
++          "day": 1,
++          "weeks": [
++            1,
++            2,
++            3,
++            4,
++            5
++          ]
++        },
++        {
++          "day": 6,
++          "weeks": [
++            1,
++            2,
++            3,
++            4,
++            5
++          ]
++        }
++      ],
++      "closedDates": [
++        "2027-01-01"
++      ],
++      "accessNote": "세종고속시외버스터미널에서 203·205번 버스를 이용해 세종예술고등학교 정류장에 내려요. 시설별 수치 좌표는 확인되지 않았어요.",
++      "transitAccess": [
++        {
++          "type": "bus",
++          "name": "세종예술고등학교 정류장",
++          "lines": [
++            "203",
++            "205"
++          ],
++          "sourceUrl": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
++          "sourceCheckedAt": "2026-12-29"
++        }
++      ],
++      "parkingStatus": "available",
++      "parkingNote": "국립박물관단지 공용 야외·지하 주차장 안내가 있어요. 주차요금과 이용 조건은 공식 안내를 확인하세요.",
++      "parkingSourceUrl": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
++      "parkingSourceCheckedAt": "2026-12-29",
++      "website": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
++      "sourceUrl": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
++      "sourceName": "국립박물관단지 통합운영지원센터",
++      "sourceCheckedAt": "2026-12-29",
++      "verificationSources": [
++        "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
++        "https://www.nmcik.or.kr/intro/location/DirectionsUI",
++        "https://www.nmcik.or.kr/guide/center/CenterUI",
++        "https://www.nmcik.or.kr/guide/storage/info/StorageInfoUI?lang=ko"
++      ],
++      "status": "active"
+     }
+diff --git a/features/date-guide/registrations.js b/features/date-guide/registrations.js
+index d039604bbef4ab9fe6f57d2a1d3162a3bb721131..beabc1c45044fdd61c7f547395cae52a86dede84 100644
+--- a/features/date-guide/registrations.js
++++ b/features/date-guide/registrations.js
+@@ -42,3 +42,6 @@
+ "1798243240":["date-user-20261225-022","date-user-20261225-030","date-user-20261225-044","date-user-20261225-056","date-user-20261225-059","date-user-20261225-061","date-user-20261225-070","date-user-20261225-071","date-user-20261225-076","date-user-20261225-080","date-user-20261225-087","date-user-20261225-091","date-user-20261225-095","date-user-20261225-096","date-user-20261225-100","date-user-20261225-105","date-user-20261225-107","date-user-20261225-108","date-user-20261225-112","date-user-20261225-119","date-user-20261225-137","date-user-20261225-148","date-user-20261225-154","date-user-20261225-160","date-user-20261225-180","date-user-20261225-189","date-user-20261225-202"],
+-"1798285908":["date-user-20261226-014","date-user-20261226-017","date-user-20261226-019","date-user-20261226-022","date-user-20261226-023","date-user-20261226-050","date-user-20261226-053","date-user-20261226-056","date-user-20261226-057","date-user-20261226-063","date-user-20261226-064","date-user-20261226-066","date-user-20261226-067","date-user-20261226-069","date-user-20261226-070","date-user-20261226-073","date-user-20261226-074","date-user-20261226-086","date-user-20261226-094","date-user-20261226-117","date-user-20261226-120","date-user-20261226-122","date-user-20261226-124","date-user-20261226-125","date-user-20261226-127","date-user-20261226-129","date-user-20261226-131","date-user-20261226-133","date-user-20261226-141","date-user-20261226-142","date-user-20261226-144","date-user-20261226-145","date-user-20261226-148","date-user-20261226-149","date-user-20261226-150","date-user-20261226-152","date-user-20261226-155","date-user-20261226-157","date-user-20261226-158","date-user-20261226-159","date-user-20261226-161","date-user-20261226-162","date-user-20261226-171","date-user-20261226-182","date-user-20261226-183","date-user-20261226-189","date-user-20261226-190","date-user-20261226-192","date-user-20261226-205","date-user-20261226-232"]}/* registrations */;
++"1798285908":["date-user-20261226-014","date-user-20261226-017","date-user-20261226-019","date-user-20261226-022","date-user-20261226-023","date-user-20261226-050","date-user-20261226-053","date-user-20261226-056","date-user-20261226-057","date-user-20261226-063","date-user-20261226-064","date-user-20261226-066","date-user-20261226-067","date-user-20261226-069","date-user-20261226-070","date-user-20261226-073","date-user-20261226-074","date-user-20261226-086","date-user-20261226-094","date-user-20261226-117","date-user-20261226-120","date-user-20261226-122","date-user-20261226-124","date-user-20261226-125","date-user-20261226-127","date-user-20261226-129","date-user-20261226-131","date-user-20261226-133","date-user-20261226-141","date-user-20261226-142","date-user-20261226-144","date-user-20261226-145","date-user-20261226-148","date-user-20261226-149","date-user-20261226-150","date-user-20261226-152","date-user-20261226-155","date-user-20261226-157","date-user-20261226-158","date-user-20261226-159","date-user-20261226-161","date-user-20261226-162","date-user-20261226-171","date-user-20261226-182","date-user-20261226-183","date-user-20261226-189","date-user-20261226-190","date-user-20261226-192","date-user-20261226-205","date-user-20261226-232"],
++"1798372311":["date-user-20261227-007","date-user-20261227-014","date-user-20261227-015","date-user-20261227-016","date-user-20261227-018","date-user-20261227-022","date-user-20261227-024","date-user-20261227-027","date-user-20261227-030","date-user-20261227-035","date-user-20261227-037","date-user-20261227-038","date-user-20261227-043","date-user-20261227-044","date-user-20261227-046","date-user-20261227-047","date-user-20261227-058","date-user-20261227-059","date-user-20261227-061","date-user-20261227-062","date-user-20261227-063","date-user-20261227-064","date-user-20261227-065","date-user-20261227-066","date-user-20261227-067","date-user-20261227-069","date-user-20261227-070"],
++"1798458762":["date-user-20261228-002","date-user-20261228-004","date-user-20261228-005","date-user-20261228-008","date-user-20261228-009","date-user-20261228-019","date-user-20261228-023","date-user-20261228-024","date-user-20261228-026","date-user-20261228-027","date-user-20261228-028","date-user-20261228-029","date-user-20261228-030","date-user-20261228-031","date-user-20261228-033","date-user-20261228-034","date-user-20261228-036","date-user-20261228-037","date-user-20261228-041","date-user-20261228-043","date-user-20261228-045","date-user-20261228-047","date-user-20261228-048","date-user-20261228-062","date-user-20261228-063","date-user-20261228-067","date-user-20261228-073","date-user-20261228-076","date-user-20261228-077","date-user-20261228-081","date-user-20261228-084","date-user-20261228-100","date-user-20261228-102","date-user-20261228-113","date-user-20261228-119","date-user-20261228-120","date-user-20261228-121","date-user-20261228-124","date-user-20261228-125","date-user-20261228-128","date-user-20261228-131","date-user-20261228-132","date-user-20261228-133","date-user-20261228-134","date-user-20261228-135","date-user-20261228-138","date-user-20261228-140","date-user-20261228-141","date-user-20261228-142","date-user-20261228-143","date-user-20261228-146","date-user-20261228-149","date-user-20261228-151","date-user-20261228-153","date-user-20261228-154","date-user-20261228-157","date-user-20261228-159","date-user-20261228-160","date-user-20261228-161","date-user-20261228-162","date-user-20261228-167","date-user-20261228-168","date-user-20261228-170","date-user-20261228-171","date-user-20261228-172","date-user-20261228-183","date-user-20261228-186","date-user-20261228-187","date-user-20261228-191","date-user-20261228-192"],
++"1798496455":["date-sejong-open-storage"]}/* registrations */;
+   const times = new Map();
+diff --git a/ops/date-guide-audit.json b/ops/date-guide-audit.json
+index bc984106a7fb64ecb2d4010d6aa89257088cb4ff..95b92153f9eb149e30024675e2b43b8577160844 100644
+--- a/ops/date-guide-audit.json
++++ b/ops/date-guide-audit.json
+@@ -25,3 +25,3 @@
+   "nextRegionIndex": 7,
+-  "lastReviewDate": "2026-12-28",
++  "lastReviewDate": "2026-12-29",
+   "schedule": {
+@@ -58982,2 +58982,215 @@
+       ]
++    },
++    {
++      "id": "sejong-regional-20261229",
++      "date": "2026-12-29",
++      "kind": "regional-review",
++      "region": "세종",
++      "scope": "12/28 미병합 로컬 인계 복구, 세종 신규·기존 위치/운영 재확인. 우선 재점검 및 지역 후보 조사 미완료로 nextRegionIndex=7 유지.",
++      "sourceCommit": "75ccf5de4e21d3149f4b0e8fb1c4315c88e23d5e",
++      "addedPlaceIds": [
++        "date-sejong-open-storage"
++      ],
++      "updatedPlaceIds": [
++        "date-daejeon-museum-art",
++        "date-user-20261222-037"
++      ],
++      "excludedPlaceIds": [],
++      "findings": [
++        {
++          "name": "국립박물관단지 개방형수장고",
++          "placeIds": [
++            "date-sejong-open-storage"
++          ],
++          "decision": "new",
++          "reviewedAt": "2026-12-29",
++          "result": "12/28 미병합 로컬 작업의 기존 ID를 재사용. 현재 main 전체 원본 및 맛집 개별 JSON 대조 결과 중복 없음. 일반 관람 화~금 무료, 예약 없이 10:00~11:30 및 14:00~16:00. 별도 프로그램 예약과 구별.",
++          "sourceChecks": [
++            {
++              "url": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://www.nmcik.or.kr/guide/center/CenterUI",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://www.nmcik.or.kr/guide/storage/info/StorageInfoUI?lang=ko",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": [
++            "개별 공식 수치 좌표 및 파일별 사진 재사용권 미확인"
++          ]
++        },
++        {
++          "name": "대전시립미술관",
++          "placeIds": [
++            "date-daejeon-museum-art"
++          ],
++          "decision": "update",
++          "reviewedAt": "2026-12-29",
++          "result": "공식 버스 606·618·911 및 정부청사역 3번 출구 도보 20분. 기존 휴관·위치·등록일 유지.",
++          "sourceChecks": [
++            {
++              "url": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": []
++        },
++        {
++          "name": "카페45(메타45카페)",
++          "placeIds": [
++            "date-user-20261222-037"
++          ],
++          "decision": "update",
++          "reviewedAt": "2026-12-29",
++          "result": "관광공사 안내의 전용 승강기·출입 동선만 보완. 상세 지도 POST HTTP 500 및 HTML 내 수치 좌표 없음. 좌표 null 유지.",
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4eb5cf5d-997d-417b-9e24-ff50aa0d7219",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": []
++        },
++        {
++          "name": "세컨드세컨드",
++          "placeIds": [
++            "date-sejong-second-second"
++          ],
++          "decision": "hold",
++          "reviewedAt": "2026-12-29",
++          "result": "관광공사 설명 확인. 지도 POST HTTP 500 및 HTML 내 수치 좌표 없음. 기존 좌표·운영시간 및 확인일 보존.",
++          "sourceChecks": [
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": []
++        },
++        {
++          "name": "금강수목원 야외 산책로",
++          "placeIds": [
++            "official:sejong-geumgang-arboretum-outdoor"
++          ],
++          "decision": "hold",
++          "reviewedAt": "2026-12-29",
++          "result": "지자체 임시 야외 개방 안내 및 관광공사 안내 확인. 산림박물관·휴양림 재개 및 2027년 요금 근거 없음. 기존 노출 범위 유지.",
++          "sourceChecks": [
++            {
++              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e14ac5ce-de1e-45b1-be1c-87b444e4ee71",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": []
++        },
++        {
++          "name": "초이자동차극장",
++          "placeIds": [
++            "date-sejong-choi-drive-in"
++          ],
++          "decision": "hold",
++          "reviewedAt": "2026-12-29",
++          "result": "운영자 검색 결과에 주소·상영 안내가 있으나 공식 지도 도메인 DNS 실패. 수치 좌표 미확인. 기존값 유지.",
++          "sourceChecks": [],
++          "limitations": [
++            "https://choicinema.co.kr/shopinfo/map.html DNS 실패"
++          ]
++        },
++        {
++          "name": "쥬라리움 세종점",
++          "placeIds": [
++            "date-sejong-zoorarium"
++          ],
++          "decision": "hold",
++          "reviewedAt": "2026-12-29",
++          "result": "기존 운영자 웹사이트 호스팅 만료, 새 사이트는 PG 심사용이며 주소 검색 지도 링크만 제공. 폐업 근거 아님. 좌표·기존 상태·확인일 유지.",
++          "sourceChecks": [
++            {
++              "url": "https://zoorarium.mega-mkt.com/sejong",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            },
++            {
++              "url": "https://zoorarium.com/branches/sejong",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ],
++          "limitations": []
++        }
++      ],
++      "priorityRecheckResults": [
++        {
++          "id": "official:sejong-geumgang-arboretum-outdoor",
++          "result": "야외 일부 임시개방 유지. 2027년 재개·요금 미확인; 우선 재점검 유지.",
++          "sourceChecks": [
++            {
++              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
++              "checkedAt": "2026-12-29",
++              "access": "direct-read"
++            }
++          ]
++        }
++      ],
++      "photoReview": {
++        "added": 0,
++        "result": "개방형수장고·카페45·세컨드세컨드 공식 자료 및 세종관광아카이브 검색에서 해당 파일별 사용권 검증 불가. 기존 사진 보존."
++      },
++      "coordinateReview": {
++        "corrected": 0,
++        "remainingNull": 342,
++        "scope": "places.json",
++        "result": "공식 수치 좌표 확인 실패; 위치값 추정하지 않음.",
++        "remainingNullByCatalog": {
++          "places": 342,
++          "walks": 143,
++          "drives": 0
++        }
++      },
++      "limitations": [
++        "나머지 기한 도래 우선 재점검·지역 조사 미완료; 다음 지역 이동하지 않음",
++        "신규 사진 0장",
++        "12/28 후보 192개는 기존 #2296 병합 기록 사용"
++      ],
++      "registrationRepair": {
++        "count": 97,
++        "firstParentMergeCommits": {
++          "ed5ef2372f2d4001304bf0333b594b2ad66ea734": 27,
++          "869cf92ab9bcd8c3b16a21aab8e1ccf0ca6bffa4": 70
++        },
++        "reason": "12/27 및 12/28 병합 자료의 최초 등록 인덱스 누락. 각 병합과 직전 부모의 원본 ID 차집합 및 커밋 시간으로 복구. 기존 기록 시간은 불변."
++      },
++      "localValidation": {
++        "data": "passed",
++        "dateAndDooriTests": "109/109 passed",
++        "sourceLayout": "passed: 162 moves, 17 functions, 3588 references (source sparse checkout)",
++        "diffCheck": "passed",
++        "registrations": "97 previous missing IDs restored at verified original merge timestamps; 1 new ID generated with canonical script"
++      }
+     }
