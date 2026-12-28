@@ -32,3 +32,15 @@ test('group scroll is reset on room entry, member home redirects to groups, heal
  assert.match(read('park/design.css'),/\[data-reaction="like"\] .action-count/);
  assert.match(read('star/night-weather.js'),/실제 관측 어려움/);
 });
+test('all six directory icons point to local files before monthly icons load',t=>{
+ const {window:w}=new JSDOM('<ojjuda-directory current="star"></ojjuda-directory>',{url:'https://ojjuda.test/star/',runScripts:'outside-only'});
+ t.after(()=>w.close());
+ w.eval(read('shared/brand/app-directory.js'));
+ const icons=w.document.querySelectorAll('ojjuda-directory img[data-monthly-app-icon]');
+ assert.equal(icons.length,6);
+ for(const img of icons){
+  const src=img.getAttribute('src');
+  assert.match(src,/^\/[^/]/);
+  assert.ok(fs.statSync('.'+new URL(img.src).pathname,{throwIfNoEntry:false})?.isFile(),`${img.dataset.monthlyAppIcon} ${src}`);
+ }
+});
