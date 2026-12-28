@@ -1,0 +1,46 @@
+name: One-time date file transfer 20261229
+on:
+  push:
+    branches: ['date/recovery-20261229']
+    paths: ['.github/workflows/date-recovery-20261229.yml']
+permissions:
+  contents: write
+jobs:
+  verify-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+      - name: Apply independently verified patch to helper branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/date/recovery-20261229
+          base=75ccf5de4e21d3149f4b0e8fb1c4315c88e23d5e
+          git merge-base --is-ancestor "$base" HEAD
+          cat > /tmp/date-transfer-checks <<'EOF'
+          a162c2c9d5aef2f6580a50cb076a1a77df9913e3 5b474773b37125799fc0c279101453b0a26fa692 date/index.html
+          4aa2322694bace2e356578b7a500b57b0848d7c1 04ba861b267490bca91b685f85e97bd74136c278 features/date-guide/exclusions.json
+          047d452a947d4c71c6939529c2382c8ee758f9ca e4760fc88d15322abbe87e56194130adda08156c features/date-guide/places.json
+          d039604bbef4ab9fe6f57d2a1d3162a3bb721131 beabc1c45044fdd61c7f547395cae52a86dede84 features/date-guide/registrations.js
+          bc984106a7fb64ecb2d4010d6aa89257088cb4ff 95b92153f9eb149e30024675e2b43b8577160844 ops/date-guide-audit.json
+          EOF
+          while read -r input output file; do
+            test "$(git rev-parse "$base:$file")" = "$input"
+            test "$(git hash-object "$file")" = "$input"
+          done < /tmp/date-transfer-checks
+          git apply --check ops/date-recovery-20261229.patch
+          git apply ops/date-recovery-20261229.patch
+          while read -r input output file; do
+            test "$(git hash-object "$file")" = "$output"
+            git add -- "$file"
+            echo "$file $output verified"
+          done < /tmp/date-transfer-checks
+          test "$(git diff --cached --name-only | wc -l)" = 5
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer verified date data blobs on helper branch'
+          git push origin HEAD:refs/heads/date/recovery-20261229
