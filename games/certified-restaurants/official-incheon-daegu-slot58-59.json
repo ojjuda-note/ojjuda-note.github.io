@@ -1,0 +1,466 @@
+{
+  "updatedAt": "2026-12-29",
+  "cycle": 2,
+  "slot": 58,
+  "additionalSlot": 59,
+  "sourceName": "연수구 및 대구광역시 공식 공개 목록",
+  "sourceUrls": [
+    "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp",
+    "https://www.data.go.kr/data/15055933/fileData.do",
+    "https://www.data.go.kr/data/15175084/fileData.do"
+  ],
+  "completeRegionalCollection": false,
+  "restaurants": [
+    {
+      "id": "local-incheon-yeonsu-c2s58-ihak",
+      "name": "(주)이학",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 먼우금로 208, 지상2층 (연수동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "갈비냉면"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 현황",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-gunbong",
+      "name": "군봉",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 비류대로150번길 13, 지상1층 및 지하1층 (옥련동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "묵은지김치찜"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 현황",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-gulse",
+      "name": "굴세상",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 앵고개로254번길 19-3 (동춘동, 지상2층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "굴국밥",
+        "굴무침"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 현황",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-geumgang",
+      "name": "금강메기매운탕",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청량로79번길 35 (동춘동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "메기매운탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 현황",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-bukhangang",
+      "name": "북한강 쭈꾸미",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 독배로 16 (옥련동, 지상1,2층)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=263&page=v",
+          "sourceName": "인천 연수구청 문화관광 모범음식점",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2023-02-27",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=263&page=v",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-hwangchil",
+      "name": "정윤기 황칠낙지",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 앵고개로87번길 33 (동춘동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "연포탕",
+        "낙지볶음"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=244&page=v",
+          "sourceName": "인천 연수구청 문화관광 모범음식점",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2020-02-06",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=244&page=v",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-dongchun",
+      "name": "동춘사골순대국",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 동곡재로49번길 8 (동춘동, 지상2층)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=240&page=v",
+          "sourceName": "인천 연수구청 문화관광 모범음식점",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2020-02-06",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=240&page=v",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-mapo",
+      "name": "마포 소금구이",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 샘말로44번길 6 지상1층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "갈매기살"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=234&page=v",
+          "sourceName": "인천 연수구청 문화관광 모범음식점",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2017-10-12",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=234&page=v",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-yeonsu-c2s58-urine",
+      "name": "우리네코다리",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 하모니로36번길 17 은하프라자 201호,202호",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "코다리 정식"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "연수구 모범음식점 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=233&page=v",
+          "sourceName": "인천 연수구청 문화관광 모범음식점",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2017-10-12",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp?gotopage=1&keyfield=&keyword=&organ_idx=233&page=v",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-daegu-c2s59-nagyeong",
+      "name": "낙영찜갈비 본점",
+      "category": "한식",
+      "region": "대구",
+      "district": "중구",
+      "address": "대구광역시 중구 동덕로36길 9-17",
+      "lat": 35.87124546,
+      "lng": 128.6048829,
+      "menu": [
+        "찜갈비",
+        "쇠고기찌개"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "대구여행상점 공식 인증 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+          "sourceName": "대구광역시 · 대구문화예술진흥원 여행상점 안내",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-10-21",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "대구광역시 여행상점 공개 좌표",
+        "url": "https://www.data.go.kr/data/15175084/fileData.do",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-29"
+      }
+    },
+    {
+      "id": "local-daegu-c2s59-nontable",
+      "name": "넌테이블 시청점",
+      "category": "디저트",
+      "region": "대구",
+      "district": "중구",
+      "address": "대구광역시 중구 동덕로 181",
+      "lat": 35.87114447,
+      "lng": 128.6029987,
+      "menu": [
+        "커피",
+        "쿠키"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "대구여행상점 공식 인증 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+          "sourceName": "대구광역시 · 대구문화예술진흥원 여행상점 안내",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-10-21",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "대구광역시 여행상점 공개 좌표",
+        "url": "https://www.data.go.kr/data/15175084/fileData.do",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-29"
+      }
+    },
+    {
+      "id": "local-daegu-c2s59-neju",
+      "name": "네쥬",
+      "category": "디저트",
+      "region": "대구",
+      "district": "중구",
+      "address": "대구광역시 중구 남성로 55",
+      "lat": 35.86721496,
+      "lng": 128.5928781,
+      "menu": [
+        "에그타르트"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "대구여행상점 공식 인증 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+          "sourceName": "대구광역시 · 대구문화예술진흥원 여행상점 안내",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-10-21",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "대구광역시 여행상점 공개 좌표",
+        "url": "https://www.data.go.kr/data/15175084/fileData.do",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-29"
+      }
+    },
+    {
+      "id": "local-daegu-c2s59-ttonton",
+      "name": "똔똔이곱창막창",
+      "category": "한식",
+      "region": "대구",
+      "district": "남구",
+      "address": "대구광역시 남구 대명로36길 71-2",
+      "lat": 35.8362882,
+      "lng": 128.5743756,
+      "menu": [
+        "막창",
+        "야채곱창볶음"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "대구여행상점 공식 인증 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+          "sourceName": "대구광역시 · 대구문화예술진흥원 여행상점 안내",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-10-21",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "대구광역시 여행상점 공개 좌표",
+        "url": "https://www.data.go.kr/data/15175084/fileData.do",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-29"
+      }
+    },
+    {
+      "id": "local-daegu-c2s59-bangogae",
+      "name": "반고개 의성무침회",
+      "category": "한식",
+      "region": "대구",
+      "district": "서구",
+      "address": "대구광역시 서구 달구벌대로375길 17",
+      "lat": 35.86256713,
+      "lng": 128.570135,
+      "menu": [
+        "무침회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "대구여행상점 공식 인증 명단",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+          "sourceName": "대구광역시 · 대구문화예술진흥원 여행상점 안내",
+          "verifiedAt": "2026-12-29",
+          "sourceAsOf": "2026-10-21",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단에 수록된 이력. 현재 영업·선정 유지 여부는 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15175084/fileData.do",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified",
+      "coordinateSource": {
+        "name": "대구광역시 여행상점 공개 좌표",
+        "url": "https://www.data.go.kr/data/15175084/fileData.do",
+        "method": "published-map-coordinate",
+        "checkedAt": "2026-12-29"
+      }
+    }
+  ]
+}
