@@ -37,8 +37,8 @@
   width:100%; min-height:44px; padding:0 0 4px; border:0; background:none;
   text-align:left; color:var(--ink); font:inherit; cursor:pointer;
 }
-#park-topic-question {font-size:16px; letter-spacing:-.025em; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
-#park-topic-write svg {color:var(--accent-ink); flex:none}
+#park-topic-question {flex:1;min-width:0;font-size:16px; letter-spacing:-.025em; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
+#park-topic-write svg {color:var(--accent-ink); flex:0 0 19px;width:19px;margin-inline-start:6px}
 #park-topic-write .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #park-topic :focus-visible {outline:2px solid var(--accent-ink); outline-offset:2px}
 #park-topic-source:hover {text-decoration:underline}

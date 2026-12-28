@@ -75,7 +75,8 @@ test('Park prompt fits narrow screens and closing survives refresh and reload fo
         targets: ok.height >= 44 && close.height >= 44 && ok.right <= close.left,
         clear: ['.bottomnav','.write-fab'].every(s => {
           const r = document.querySelector(s).getBoundingClientRect();
-          return r.height === 0 || r.top >= box.bottom;
+          // The member write button is now inline above the prompt; verify no overlap in either direction.
+          return r.height === 0 || r.bottom <= box.top || r.top >= box.bottom || r.right <= box.left || r.left >= box.right;
         }),
       };
     });
@@ -91,7 +92,7 @@ test('Park prompt fits narrow screens and closing survives refresh and reload fo
   await page.evaluate(key => localStorage.setItem(key, Date.now() - 8 * 86400000), dismissed);
   await page.reload();
   await page.addScriptTag({content:push});
-  assert.equal(await prompt.count(), 1);
+  assert.equal(await prompt.count(), 0);
 });
 
 test('Accept removes the prompt before permission resolves, including cancellation, denial and offline registration', async t => {

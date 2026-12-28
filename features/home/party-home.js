@@ -62,8 +62,9 @@
       : button('class="party-make-group" data-act="party-group-create"',icon('plus')+'모임 만들기');
     return `<div id="agit-hub-view" class="party-home" data-agit-hub data-party-home data-home-layout="community"${guest?' data-guest-entrance':''}${challenge?' data-week-challenge':''}>
       ${guest?'<agit-sky></agit-sky>':'<agit-sky compact></agit-sky>'}
+      <p class="party-swipe-tip">모임·게임 · 왼쪽으로 밀면 오락실</p>
       <section class="party-group-section" aria-labelledby="party-meetings-heading">
-        <div class="party-bar"><h1 id="party-meetings-heading">라운지 · 모임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
+        <div class="party-bar"><h1 id="party-meetings-heading">모임·게임</h1><div class="party-group-actions">${find}${makeGroup}</div></div>
         <div class="party-app-switch"><ojjuda-app-switcher current="agit"></ojjuda-app-switcher></div><div class="party-meetings" data-party-meetings${guest?'':' aria-busy="true"'}><p class="party-meeting-state" role="status">${guest?'로그인하면 모임을 찾고 참여할 수 있어요.':'모임을 불러오는 중…'}</p></div>
       </section>
       ${guest?'<a class="party-activity" href="'+login+'">미션·도장 <small>로그인 후 이용</small></a>':button('class="party-activity" '+panel('party-today'),'<strong>미션·도장</strong><small>미션 '+done+'/'+total+' · 도장 '+(stamped?'완료':'미완료')+'</small>'+icon('next'))}
@@ -74,7 +75,7 @@
         <div class="party-cta party-start">${create}${button('data-party-browse aria-controls="party-room-panel" aria-haspopup="dialog"',icon('door')+'방 찾기')}</div>
       </section>
       ${button('class="party-outing" data-act="tab" data-tab="together" aria-label="나들이: 맛집, 축제, 데이트"',`<span class="party-outing-copy"><strong>나들이</strong><small>맛집 · 축제 · 데이트</small></span><img src="/assets/cozy-scenes/063-coastal-railway-v1.webp" width="640" height="640" decoding="async" loading="lazy" alt="">${icon('next')}`)}
-      <div class="party-footer">${button(panel('party-more'),icon('more')+'더보기'+icon('next'))}<small class="party-swipe-tip">옆으로 밀어 오락실로</small></div>
+      <div class="party-footer">${button(panel('party-more'),icon('more')+'더보기'+icon('next'))}</div>
       ${dialog('party-room-panel','방 찾기',window.OjjudaPartyRooms.markup({guest}))}
       ${guest?'':dialog('party-today','미션·도장',`<p class="party-greeting"${greeting?'':' hidden'}><span data-agit-home-copy>${escape(greeting)}</span></p><div class="agit-hub">${actions}</div>`)}
       ${dialog('party-more','더보기',`<div class="party-links">
@@ -104,7 +105,7 @@
   const groupId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const eligible = r => r && groupId.test(r.id) && typeof r.name==='string' && r.name.trim() && !r.deleting && r.age_eligible!==false;
   function meetingRows(data,owner) {
-    const joined=(Array.isArray(data?.rooms)?data.rooms:[]).filter(r=>eligible(r)&&r.is_member===true);
+    const joined=(Array.isArray(data?.rooms)?data.rooms:[]).filter(eligible).map(r=>({...r,is_member:true}));
     let last;
     try {last=localStorage.getItem('ojjuda:agit:last-group:'+owner);} catch {}
     const recent=joined.find(r=>r.id===last)||joined[0];
@@ -264,10 +265,10 @@
     const actions=root.querySelector('.weather-actions'),retry=actions.querySelector('button');
     if(!retry.disabled){
       const action=status?.action;
-      retry.hidden=action!=='prompt'&&action!=='retry';
-      retry.textContent=action==='prompt'?'위치 권한 허용':'날씨 다시 확인';
+      retry.hidden=action!=='retry';
+      retry.textContent='날씨 다시 확인';
       actions.querySelector('a').hidden=action!=='settings';
-      actions.hidden=valid||!this.hasAttribute('directory')||!action;
+      actions.hidden=valid||!this.hasAttribute('directory')||(action!=='settings'&&action!=='retry');
     }
     const canvas=root.querySelector('canvas'),w=canvas.clientWidth,h=canvas.clientHeight;
     const key=[w,h,phase,kind].join('/');

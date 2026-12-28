@@ -412,5 +412,4 @@ body:has([data-home-layout="community"]) .ojjuda-service-invite {
 .party-app-switch{display:flex;justify-content:flex-end;margin:4px 0 8px}
 
 .party-footer {align-items:center;gap:8px;justify-content:space-between}
-.party-swipe-tip {font-size:11px;color:#66564a;line-height:1.4}
-@media(min-width:900px){.party-swipe-tip{display:none}}
+.party-swipe-tip {font-size:12px;color:#66564a;line-height:1.4;margin:0 0 4px;padding:2px 12px}

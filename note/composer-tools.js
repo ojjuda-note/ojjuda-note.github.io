@@ -127,9 +127,9 @@
     selectionButton.setAttribute('aria-controls', panels.settings.id);
     selectionButton.setAttribute('aria-expanded', 'false');
     selection.append(selectionButton);
-    const composerHead = find('.composer-head');
-    if (composerHead) composerHead.after(selection);
-    else find('.compose-status')?.after(selection);
+    // The status stays at the start of the scrollable writing body, not in
+    // a second fixed row that consumes the entire landscape keyboard area.
+    body.prepend(selection);
 
     const head = find('.composer-head'), publish = find('#publish-card');
     head?.querySelector(':scope > span')?.remove();

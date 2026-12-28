@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27",
+  "checkedAt": "2026-12-28",
   "checkType": "data-shape-and-cross-catalog-deduplication",
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
@@ -10,33 +10,33 @@
   "files": [
     {
       "path": "features/date-guide/places.json",
-      "sha256": "5a02d664e9cfc6f34051bed2f856ecd8f0d69203d30b9b21850c12f26e6c8b74",
-      "count": 1201,
-      "checkedAt": "2026-12-27"
+      "sha256": "87a1c939a9531bab10ac0bad8aaf324b9c431cfdbec9903dc06a7b6385fd6cca",
+      "count": 1251,
+      "checkedAt": "2026-12-28"
     },
     {
       "path": "features/date-guide/drives.json",
       "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
       "count": 35,
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "path": "features/doori/walks.json",
-      "sha256": "1184ac7ad70bf6f66f719c3207a742eb2dd39bb59295964d278e8016c49bae0e",
-      "count": 439,
-      "checkedAt": "2026-12-27"
+      "sha256": "6a85dba645f2edb53c9ed29196c5d917d586e60d616dd01c1654bc831fa28c7a",
+      "count": 459,
+      "checkedAt": "2026-12-28"
     },
     {
       "path": "games/certified-restaurants/restaurants.json",
-      "sha256": "440e6b9e79f721b40544563da42b80ef24fc84f5cad8d13a20063f40c396f122",
+      "sha256": "2a45526656fb986410257ad55786b3391b288db49a31efe7ef50e70a49b61af0",
       "count": 3119,
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "60d8eb4bef62c5760fb365ca2a53101d3772aba16c87212ccd2253d1ef7f0a71",
-      "count": 1190,
-      "checkedAt": "2026-12-27"
+      "sha256": "9d1a326451800035dc6f2d65bafb8cf0495451c520d8ae41dd454351703021a9",
+      "count": 1203,
+      "checkedAt": "2026-12-28"
     }
   ],
   "exclusions": [
@@ -110,6 +110,13 @@
       "catalog": "festivals",
       "matchedId": "paju-firstgarden-christmas-2026",
       "matchedName": "2026 퍼스트가든 크리스마스 시즌",
+      "reason": "같은 이름과 주소 또는 지도 위치"
+    },
+    {
+      "id": "date-user-20261219-026",
+      "catalog": "festivals",
+      "matchedId": "daejeon-observatory-sunrise-2027",
+      "matchedName": "2027년 대전시민천문대 새해 맞이 일출관측행사",
       "reason": "같은 이름과 주소 또는 지도 위치"
     },
     {

@@ -11,6 +11,7 @@ import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,route
 import {setDeviceDays,insights,M as activities,E as plans,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-active1';
 import {ic} from './icon.mjs';
 import {activityProfile} from './activity-profile.mjs?v=20261217-walk1';
+import {dailyTipIndex} from './time-tip.mjs?v=20261228-evening1';
 export function start(journal=null){
 const M={...activities,...journal?.records},E={...plans,...journal?.events};
 const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
@@ -497,7 +498,7 @@ function coach(q=''){
 }
 function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
- const tip=(offset+tips.length)%tips.length;
+ const tip=dailyTipIndex(offset,Number(nowTime().slice(0,2)));
  return '<div class="od-health-quick"><ojjuda-app-switcher current="lifetime"></ojjuda-app-switcher></div>'+lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
   `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
 }
@@ -709,7 +710,7 @@ function settings(){
   walkRow+'<div data-sleep-state="'+phone.sleepState+'">'+sleepLink()+'</div>'+opt('goals','steps','하루 목표',fmt(x.goals.steps)+'걸음')+
   opt('calendars','calendar','일정 연동',stateSummary(calendars,phoneCal&&phone.calendar?.granted))+
   opt('theme',dark?'sun':'moon','다크 모드',dark?'켜짐':'꺼짐')+gpsRow+
-  opt('clocksetup','clock','생일·수명 추정',instrument.hasBirth?'생일 변경':'생일 입력')+
+  opt('clocksetup','clock','생일·수명 추정',instrument.hasBirth?'생일 설정':'생일 입력')+
   opt('cycleSettings','flower','생리 주기',tools.cycleBasis())+(care?.settings(opt)||'')+
   '<ojjuda-directory current="lifetime"></ojjuda-directory><details class="settingsAppLinks"><summary>다른 앱 열기</summary><nav aria-label="다른 앱 열기">'+
   [['/world.html?tab=hub','오쭈다 라운지'],['/park/','오쭈다 마음'],['/pajang/','오쭈다 소개팅'],['/star/','오쭈다 별밤'],['https://play.google.com/store/apps/details?id=kr.framenote.camera.studio&amp;hl=ko','오쭈다 카메라']].map(([href,label])=>`<a href="${href}" class="setting"><b>${label}</b><span>열기 ›</span></a>`).join('')+'<span>오쭈다 건강노트 · 현재 앱</span></nav></details>'+
