@@ -1,0 +1,25 @@
+name: Restaurant data transfer recovery 20261229
+on:
+  push:
+    branches:
+      - recovery/restaurant-c2s58-20261229
+    paths:
+      - '.github/workflows/restaurant-recovery-20261229.yml'
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Reproduce only approved data file changes
+        run: python3 .github/restaurant-recovery-20261229.py
+      - name: Push checked files to auxiliary branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Recover verified restaurant data blobs'
+          git push origin HEAD:refs/heads/recovery/restaurant-c2s58-20261229
