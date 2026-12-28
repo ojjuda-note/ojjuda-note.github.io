@@ -75,7 +75,8 @@ test('Park prompt fits narrow screens and closing survives refresh and reload fo
         targets: ok.height >= 44 && close.height >= 44 && ok.right <= close.left,
         clear: ['.bottomnav','.write-fab'].every(s => {
           const r = document.querySelector(s).getBoundingClientRect();
-          return r.height === 0 || r.top >= box.bottom;
+          // The member write button is now inline above the prompt; verify no overlap in either direction.
+          return r.height === 0 || r.bottom <= box.top || r.top >= box.bottom || r.right <= box.left || r.left >= box.right;
         }),
       };
     });
