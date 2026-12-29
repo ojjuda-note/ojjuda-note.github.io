@@ -48,14 +48,14 @@
 }
 .park-feed #park-feed-sort.tabs button {
   min-width:44px; min-height:44px; padding:6px 10px; border:0;
-  border-radius:0; background:none; font-size:14px; color:var(--ink-2);
+  border-radius:0; background:none; font-size:16px; color:var(--ink-2);
 }
 .park-feed #park-feed-sort.tabs button:is(.selected,[aria-pressed="true"]) {
   color:var(--accent-ink); font-weight:750; border-bottom:2px solid currentColor;
 }
 .park-feed #park-distance-status {margin:0 0 6px;font-size:12px}
 .park-feed #park-distance-status .button {
-  padding:4px; min-height:44px; background:none; border:0; font-size:13px;
+  padding:4px; min-height:44px; background:none; border:0; font-size:16px;
 }
 #park-topic-prompt {
   color: var(--accent-ink);
@@ -76,7 +76,7 @@
 #park-topic-paused[hidden], #park-topic-pause[hidden] {display:none !important}
 #park-topic-paused {border-top:1px solid var(--line); padding-top:5px}
 #park-topic-pause, #park-topic-paused button {
-  font:inherit; font-size:14px; font-weight:700; color:var(--ink);
+  font:inherit; font-size:16px; font-weight:700; color:var(--ink);
   border:0; background:transparent; padding:6px 10px; border-radius:12px;
   min-height:44px; cursor:pointer; word-break:keep-all; overflow-wrap:anywhere;
 }
