@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "receivedAtKST": "2026-12-17",
-  "sourceName": "2026-12-17~28 추가 업데이트 · 공식 자료 대조",
+  "sourceName": "2026-12-17~29 추가 업데이트 · 공식 자료 대조",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
@@ -157,9 +157,17 @@
     "https://gyeongju.go.kr/tour/page.do?cmd=2&con_uid=7450&mnu_uid=4833",
     "https://access.visitkorea.or.kr/food/detail.do?cotId=6ac187d2-4019-43a2-a926-91827db7bc16",
     "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=352&vcontsId=33128",
-    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=23b60885-649f-4d87-8b8f-65feccdf74f7"
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=23b60885-649f-4d87-8b8f-65feccdf74f7",
+    "https://korean.visitseoul.net/artsinseoul/Deoksugung-gil/KONyid3kc",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a000c05-aab9-4055-b7aa-cf34e27e6caf",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=d66a78d1-f634-49f6-ab88-93ffa9c61751",
+    "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD25020711021165361",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=31ef53f0-4492-4439-9eba-d62bc4555d47",
+    "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4896",
+    "https://access.visitkorea.or.kr/food/detail.do?cotId=4d95a659-ebec-4645-9c43-718ab3c52848",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83190e6e-b177-4847-9968-a2bbd82187f7"
   ],
-  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳), 12-25(112곳), 12-26(101곳), 12-27(91곳), 12-28(85곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
+  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳), 12-25(112곳), 12-26(101곳), 12-27(91곳), 12-28(85곳), 12-29(77곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
   "completeRegionalCollection": false,
   "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
   "currentOperatingStatusVerified": false,
@@ -3926,6 +3934,222 @@
       "addressSourceUrl": "https://www.cafeloveblanc.com/LOCATION",
       "addressSourceCheckedAt": "2026-12-28",
       "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-002",
+      "name": "리에제와플 더뷰",
+      "region": "서울",
+      "district": "중구",
+      "address": "서울특별시 중구 덕수궁길 7, 5층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitseoul.net/artsinseoul/Deoksugung-gil/KONyid3kc",
+          "sourceName": "서울관광재단 Visit Seoul",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.tabling.co.kr/place/677cd12c66de5f0698876e5a",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-021",
+      "name": "베카신 (Bécassine)",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 조천읍 우진오름길 144, 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a000c05-aab9-4055-b7aa-cf34e27e6caf",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.tabling.co.kr/place/677cd0a966de5f0698867b92",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-036",
+      "name": "분아뜰리에 (BOON ATELIER)",
+      "region": "인천",
+      "district": "남동구",
+      "address": "인천광역시 남동구 만의골로195번길 66, 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=d66a78d1-f634-49f6-ab88-93ffa9c61751",
+          "sourceName": "한국관광공사 열린관광",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=d66a78d1-f634-49f6-ab88-93ffa9c61751",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-037",
+      "name": "토모루 논현점",
+      "region": "인천",
+      "district": "남동구",
+      "address": "인천광역시 남동구 논고개로 87, 112호",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD25020711021165361",
+          "sourceName": "인천투어",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=ITD25020711021165361",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-052",
+      "name": "리퍼블릭",
+      "region": "강원",
+      "district": "춘천시",
+      "address": "강원특별자치도 춘천시 동면 춘천순환로 330",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=31ef53f0-4492-4439-9eba-d62bc4555d47",
+          "sourceName": "한국관광공사 열린관광",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=31ef53f0-4492-4439-9eba-d62bc4555d47",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-058",
+      "name": "바실라",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 하동못안길 88",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4896",
+          "sourceName": "경주시 경주문화관광",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4896",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-059",
+      "name": "카페 플라비우스",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 보문로 132-16",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=4d95a659-ebec-4645-9c43-718ab3c52848",
+          "sourceName": "한국관광공사 열린관광",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://access.visitkorea.or.kr/food/detail.do?cotId=4d95a659-ebec-4645-9c43-718ab3c52848",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261229-060",
+      "name": "구릉",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 북군3길 12-8",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83190e6e-b177-4847-9968-a2bbd82187f7",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-29",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktourmap.com/spotDetails.jsp?contentId=2838895",
+      "addressSourceCheckedAt": "2026-12-29",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "receivedDatesKST": [
@@ -3940,6 +4164,7 @@
     "2026-12-25",
     "2026-12-26",
     "2026-12-27",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-29"
   ]
 }
