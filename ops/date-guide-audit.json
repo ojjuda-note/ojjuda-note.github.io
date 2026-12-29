@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2026-12-28",
+  "lastReviewDate": "2026-12-29",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -8598,6 +8598,363 @@
       "candidateBatch": "user-candidates-20261228",
       "reason": "공식 최신 지점 목록과 사업자 정보 불일치, 현재 운영 확인 필요.",
       "candidateSourceUrl": "https://www.wassupkorea.com/Travel/indoor-date-ideas-in-jinju-gyeongnam/"
+    },
+    {
+      "name": "디아카이브카페 은평",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "상호와 지점 공식 안내 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DfbrAihPnA4/"
+    },
+    {
+      "name": "오즈서울 연남(OSE Seoul)",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "상호 표기 및 운영자 직접 자료 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/Df-IkaJzHmi/"
+    },
+    {
+      "name": "B1캐빈 서울",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "해당 시설의 정확한 상호·주소 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DgmwnW3TlHq/"
+    },
+    {
+      "name": "뽀프스튜디오 잠실",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "운영자 클래스 안내는 확인되나 정확한 주소 미확인.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DMH01baxt_o/"
+    },
+    {
+      "name": "스페이스이수",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "운영자의 최신 전시·관람 일정 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DGO1iLTPdlN/"
+    },
+    {
+      "name": "카페 마가렛 서울",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "동명 업소가 있어 정확한 지점 및 공식 자료 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DfW6xojq2DA/"
+    },
+    {
+      "name": "디큐브시티 서울",
+      "region": "서울",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "복합시설 내 방문 대상과 현재 운영 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DLPpD-WzQHk/"
+    },
+    {
+      "name": "시카고롤러클럽 여주",
+      "region": "경기",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "여주 지점은 공식 확인되지 않으며 인천 동일 상호와 혼재.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DTXpYjTklxS/"
+    },
+    {
+      "name": "율목지 숲가마 화성",
+      "region": "경기",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "율목지 명칭과 시설 실재 여부 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DfK6YDvtWkV/"
+    },
+    {
+      "name": "부앙카심레이싱 청라점",
+      "region": "인천",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "사업자 등록만 확인되어 실제 체험 운영 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DhNUvlyoGGn/"
+    },
+    {
+      "name": "서지별담 강릉",
+      "region": "강원",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "숙박 전용 외 공개 데이트 체험 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DSbd8NBEozl/"
+    },
+    {
+      "name": "유메모리 강릉",
+      "region": "강원",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "숙박 전용 외 공개 데이트 체험 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DSpEVh6DzR8/"
+    },
+    {
+      "name": "대전 실내바다낚시터",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "주소는 확인되나 현재 영업·체험 안내 부족.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DTHdJ7oEQJA/"
+    },
+    {
+      "name": "별둔 몽유도원 대전은행점",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "정확한 상호는 벌툰이나 현재 영업 안내 부족.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/"
+    },
+    {
+      "name": "러브낚시카페 대전점",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "주소·상호는 확인되나 현재 영업 및 체험 안내 부족.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/"
+    },
+    {
+      "name": "파충류카페 노루벌매점 대전",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "운영자 소개는 확인되나 정확한 주소를 공식 자료에서 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/"
+    },
+    {
+      "name": "탭그라운드 대전",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "과거 지자체 홍보는 확인되나 현재 영업 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/"
+    },
+    {
+      "name": "라디니떼 대전",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DKJxNqGzNgq/"
+    },
+    {
+      "name": "레트로2010 둔산점 대전",
+      "region": "대전",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DJghrXqvr0i/"
+    },
+    {
+      "name": "달뜸카페 세종",
+      "region": "세종",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DTRthZXCZ4T/"
+    },
+    {
+      "name": "디앨리스 세종",
+      "region": "세종",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DJlKLbjSQ_l/"
+    },
+    {
+      "name": "놀뛰날 세종",
+      "region": "세종",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DXB9m6REZMp/"
+    },
+    {
+      "name": "파티제이테라스 세종",
+      "region": "세종",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 공개 자료에서 음식 판매 외 요청한 체험 운영 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DTZqOtSk5bK/"
+    },
+    {
+      "name": "데이지온더힐 충주",
+      "region": "충북",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DEV7xbBzhvt/"
+    },
+    {
+      "name": "예산 온천리조트",
+      "region": "충남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "예산 소재 복수 온천 시설 중 대상 특정 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DgiIntAqhNm/"
+    },
+    {
+      "name": "도고연담 아산",
+      "region": "충남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "숙박 전용 외 공개 데이트 체험 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DEMuJlDhN_b/"
+    },
+    {
+      "name": "도고저수지 아산",
+      "region": "충남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 탐방 가능 구간과 시작 지점 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DEMuJlDhN_b/"
+    },
+    {
+      "name": "베르겐에스프레소바 대구",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DerTyjmEpWJ/"
+    },
+    {
+      "name": "오늘우리 셀프사진관 대구",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DXGrkXtiUUb/"
+    },
+    {
+      "name": "오르간바 대구",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DSl91vwiRMx/"
+    },
+    {
+      "name": "로컬창업타운 대구",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "창업 공간이며 일반 방문·체험 개방 여부 미확인.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DgJxEaiEsKA/"
+    },
+    {
+      "name": "향품달공방 대구",
+      "region": "대구",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DMjTffzBl8F/"
+    },
+    {
+      "name": "히트건 포항",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "정확한 운영자 및 방문 체험 정책 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DVIfqPzAOK2/"
+    },
+    {
+      "name": "고령 대가야수목원 빛의숲",
+      "region": "경북",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "빛의 숲 최신 공식 개장 공지 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DR3uOXSk2rf/"
+    },
+    {
+      "name": "멜팅포인트 전포점 부산",
+      "region": "부산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "전포 지점의 공식 주소·예약 운영 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DFxAqiKiiWz/"
+    },
+    {
+      "name": "멜팅포인트 해운대점 부산",
+      "region": "부산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "해운대 지점의 현재 운영자 예약 자료 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DFxAqiKiiWz/"
+    },
+    {
+      "name": "유리풀 스테인드글라스 부산",
+      "region": "부산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공방 운영자 직접 자료 및 최신 이용 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DSUZh4SCTPr/"
+    },
+    {
+      "name": "꿈담공방 부산",
+      "region": "부산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DLElqHcM85v/"
+    },
+    {
+      "name": "헬로주 애니멀파크 울산",
+      "region": "울산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "유사 명칭 애니언파크와 혼재되어 대상 시설 특정 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/"
+    },
+    {
+      "name": "놀숲 울산",
+      "region": "울산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "울산 지점 미특정.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/"
+    },
+    {
+      "name": "소소록도예 울산",
+      "region": "울산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함.",
+      "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/"
+    },
+    {
+      "name": "울산 삼산 디자인거리",
+      "region": "울산",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "거리의 구체적 산책 동선 및 공식 방문 지점 확인 필요.",
+      "candidateSourceUrl": "https://www.instagram.com/reel/DSuYIXRgWAU/"
+    },
+    {
+      "name": "함양 남덕유산",
+      "region": "경남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "등산로의 구체적인 시작점·겨울 탐방 통제 확인 필요.",
+      "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910"
+    },
+    {
+      "name": "합천 오도산",
+      "region": "경남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "오도산의 구체적 시작점과 겨울 탐방 통제 확인 필요.",
+      "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910"
+    },
+    {
+      "name": "블루힐즈도자기학원 광주",
+      "region": "광주",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "성인 단독 체험 수업 여부 확인 필요.",
+      "candidateSourceUrl": "https://gwangjuzine.com/6205"
+    },
+    {
+      "name": "오일하우스 광주",
+      "region": "광주",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "동명 시설 및 공식 상호 확인 필요.",
+      "candidateSourceUrl": "https://gwangjuzine.com/6205"
+    },
+    {
+      "name": "어스윤 광주",
+      "region": "광주",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "운영자와 최근 체험단 주소 불일치.",
+      "candidateSourceUrl": "https://money.2days.kr/%ea%b4%91%ec%a3%bc%eb%86%80%ea%b1%b0%eb%a6%ac-%ec%b6%94%ec%b2%9c-%ea%b2%a8%ec%9a%b8-%ec%8b%a4%eb%82%b4-%eb%8d%b0%ec%9d%b8%ed%8a%b8-%ec%bd%94%ec%8a%a4-5%ea%b3%b3/"
+    },
+    {
+      "name": "낭도 여수",
+      "region": "전남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "드라이브 코스의 공식 경유지 및 안전한 동선 확인 필요.",
+      "candidateSourceUrl": "https://livingpolicylab.com/yeosu-date-course/"
+    },
+    {
+      "name": "남산공원 여수",
+      "region": "전남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "공원 방문자 주소 및 공개 이용 조건 확인 필요.",
+      "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007"
+    },
+    {
+      "name": "이순신광장 낭만포차 여수",
+      "region": "전남",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "이순신광장과 낭만포차 거리의 위치가 달라 구체적 대상 확인 필요.",
+      "candidateSourceUrl": "https://wellpickednight.com/yeosu-todo-20261202/"
+    },
+    {
+      "name": "이중섭미술관 제주",
+      "region": "제주",
+      "candidateBatch": "user-candidates-20261229",
+      "reason": "미술관 공사·임시 전시관 등 실제 관람 장소 확정 필요.",
+      "candidateSourceUrl": "https://trip.pinda.kr/posts/jeju-indoor-rainy-day"
     }
   ],
   "history": [
@@ -58978,6 +59335,1527 @@
           "placeId": "date-user-20261228-192",
           "sourceUrl": "https://yeosu.go.kr/tour/travel/info_each_area?idx=4326&mode=view",
           "reason": "공식 관광 안내 또는 운영자 공개 자료에서 장소·주소·이용 근거 확인."
+        }
+      ]
+    },
+    {
+      "id": "user-candidates-20261229",
+      "date": "2026-12-29",
+      "kind": "user-candidates",
+      "scope": "12/29 첨부 119개 전국 후보를 운영 데이트·산책·드라이브·맛집·축제와 재대조.",
+      "sourceDocument": "daejeon-date-list(20261229-113745).md – 2026-12-29 추가 업데이트",
+      "sourceCommit": "38b08f7c3ae768bcedcceef039b34e341546eb04",
+      "counts": {
+        "new": 41,
+        "hold": 51,
+        "existing": 22,
+        "excluded": 5
+      },
+      "countsByRegion": {
+        "서울": {
+          "hold": 7,
+          "new": 2
+        },
+        "경기": {
+          "hold": 2,
+          "existing": 1,
+          "new": 1
+        },
+        "인천": {
+          "new": 2,
+          "hold": 1
+        },
+        "강원": {
+          "excluded": 1,
+          "hold": 2
+        },
+        "대전": {
+          "existing": 3,
+          "new": 3,
+          "hold": 7
+        },
+        "세종": {
+          "excluded": 2,
+          "hold": 4
+        },
+        "충북": {
+          "hold": 1
+        },
+        "충남": {
+          "excluded": 1,
+          "hold": 3,
+          "existing": 1
+        },
+        "대구": {
+          "hold": 5
+        },
+        "경북": {
+          "hold": 2,
+          "new": 4,
+          "existing": 1
+        },
+        "부산": {
+          "hold": 4,
+          "new": 2,
+          "existing": 1
+        },
+        "울산": {
+          "hold": 4,
+          "new": 1
+        },
+        "경남": {
+          "new": 4,
+          "hold": 2,
+          "existing": 1
+        },
+        "광주": {
+          "existing": 2,
+          "new": 7,
+          "hold": 3
+        },
+        "전남": {
+          "existing": 6,
+          "new": 4,
+          "hold": 3,
+          "excluded": 1
+        },
+        "전북": {
+          "new": 9,
+          "existing": 3
+        },
+        "제주": {
+          "new": 2,
+          "existing": 3,
+          "hold": 1
+        }
+      },
+      "addedPlaceIds": [
+        "date-user-20261229-004",
+        "date-user-20261229-006",
+        "date-user-20261229-012",
+        "date-user-20261229-014",
+        "date-user-20261229-021",
+        "date-user-20261229-030",
+        "date-user-20261229-031",
+        "date-user-20261229-051",
+        "date-user-20261229-052",
+        "date-user-20261229-053",
+        "date-user-20261229-054",
+        "date-user-20261229-060",
+        "date-user-20261229-068",
+        "date-user-20261229-075",
+        "date-user-20261229-080",
+        "date-user-20261229-081",
+        "date-user-20261229-084",
+        "date-user-20261229-085",
+        "date-user-20261229-087",
+        "date-user-20261229-102",
+        "date-user-20261229-103",
+        "date-user-20261229-104",
+        "date-user-20261229-105",
+        "date-user-20261229-110",
+        "date-user-20261229-114",
+        "date-user-20261229-118",
+        "date-user-20261229-016",
+        "date-user-20261229-063",
+        "date-user-20261229-069",
+        "date-user-20261229-070",
+        "date-user-20261229-072",
+        "date-user-20261229-077",
+        "date-user-20261229-079",
+        "date-user-20261229-089",
+        "date-user-20261229-097",
+        "date-user-20261229-098",
+        "date-user-20261229-099",
+        "date-user-20261229-106",
+        "date-user-20261229-107",
+        "date-user-20261229-111",
+        "date-user-20261229-113"
+      ],
+      "existingPlaceIds": [
+        "date-user-20261218-041",
+        "date-namsun-ice-rink",
+        "kto:walk-13941295-50d3-4e80-ae10-31a1975c307e",
+        "kto:walk-5694f598-d73f-4adc-817e-adfabdcabf83",
+        "date-paradise-spa-dogo-asan",
+        "date-kto-243b1bed",
+        "date-user-20261220-116",
+        "date-user-20261219-105",
+        "date-unique-c3b16ed0",
+        "date-user-20261228-153",
+        "date-user-20261217-077",
+        "date-user-20261222-047",
+        "date-user-20261226-161",
+        "official:suncheon-nagan-fortress",
+        "date-kto-cid-2605786",
+        "date-unique-8c5eaf5f",
+        "kto:walk-1a3dfa97-421e-4b7b-a429-015c4076615c",
+        "official:gunsan-eunpa-lake-park",
+        "official:jeonbuk-wolmyeong-park",
+        "official:jeju-hyeopjae",
+        "kto:hike-572973",
+        "official:jeju-handam"
+      ],
+      "duplicateCatalogIds": [
+        "high1-new-year-countdown-sunrise-202627",
+        "gongju-gunbam-2027",
+        "sejong-arboretum-winter-heart-202627",
+        "cheongyang-chilgapsan-ice-fountain-19-2027",
+        "yeosu-hyangiram-sunrise-festival-202627"
+      ],
+      "findings": [
+        {
+          "name": "디아카이브카페 은평",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DfbrAihPnA4/",
+          "candidateIndex": 1,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "상호와 지점 공식 안내 확인 필요."
+        },
+        {
+          "name": "오즈서울 연남(OSE Seoul)",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/Df-IkaJzHmi/",
+          "candidateIndex": 2,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "상호 표기 및 운영자 직접 자료 확인 필요."
+        },
+        {
+          "name": "B1캐빈 서울",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgmwnW3TlHq/",
+          "candidateIndex": 3,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "해당 시설의 정확한 상호·주소 확인 필요."
+        },
+        {
+          "name": "원그로브 마이아트뮤지엄",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DZww-O7T6QJ/",
+          "candidateIndex": 4,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-004",
+          "sourceUrl": "https://www.mamuone.com/about",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "뽀프스튜디오 잠실",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DMH01baxt_o/",
+          "candidateIndex": 5,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "운영자 클래스 안내는 확인되나 정확한 주소 미확인."
+        },
+        {
+          "name": "화이트큐브 서울",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DGO1iLTPdlN/",
+          "candidateIndex": 6,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-006",
+          "sourceUrl": "https://www.whitecube.com/ko/locations/white-cube-seoul",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "스페이스이수",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DGO1iLTPdlN/",
+          "candidateIndex": 7,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "운영자의 최신 전시·관람 일정 확인 필요."
+        },
+        {
+          "name": "카페 마가렛 서울",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DfW6xojq2DA/",
+          "candidateIndex": 8,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "동명 업소가 있어 정확한 지점 및 공식 자료 확인 필요."
+        },
+        {
+          "name": "디큐브시티 서울",
+          "region": "서울",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DLPpD-WzQHk/",
+          "candidateIndex": 9,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "복합시설 내 방문 대상과 현재 운영 확인 필요."
+        },
+        {
+          "name": "시카고롤러클럽 여주",
+          "region": "경기",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DTXpYjTklxS/",
+          "candidateIndex": 10,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "여주 지점은 공식 확인되지 않으며 인천 동일 상호와 혼재."
+        },
+        {
+          "name": "퍼스트가든 파주",
+          "region": "경기",
+          "locationHint": "경기 파주시 탑삭골길 260",
+          "candidateSourceUrl": "https://www.instagram.com/p/DSga0trEgr1/",
+          "candidateIndex": 11,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261218-041"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 퍼스트가든"
+        },
+        {
+          "name": "콩치노콩크리트 파주",
+          "region": "경기",
+          "locationHint": "경기 파주시 새오리로161번길 17",
+          "candidateSourceUrl": "https://www.instagram.com/p/DSga0trEgr1/",
+          "candidateIndex": 12,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-012",
+          "sourceUrl": "https://ggtour.or.kr/travel-info/tourism-info/81022e36-6db2-4ba0-b82a-804b4f30d64d",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "율목지 숲가마 화성",
+          "region": "경기",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DfK6YDvtWkV/",
+          "candidateIndex": 13,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "율목지 명칭과 시설 실재 여부 확인 필요."
+        },
+        {
+          "name": "벌툰 인하대역점",
+          "region": "인천",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DhULLwAtblm/",
+          "candidateIndex": 14,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-014",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B2%8C%ED%88%B0-%EC%95%84%EB%9D%BC%EB%B9%84%EC%95%84-%EC%9D%B8%ED%95%98%EB%8C%80%EC%97%AD%EC%A0%90-osuezfmisczr/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "부앙카심레이싱 청라점",
+          "region": "인천",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DhNUvlyoGGn/",
+          "candidateIndex": 15,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "사업자 등록만 확인되어 실제 체험 운영 확인 필요."
+        },
+        {
+          "name": "마니산 강화",
+          "region": "인천",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DhSJhF_GX8O/",
+          "candidateIndex": 16,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-016",
+          "sourceUrl": "https://www.ganghwa.go.kr/manisan/tour/location.jsp",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "하이원리조트 정선",
+          "region": "강원",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSthxztko1Y/",
+          "candidateIndex": 17,
+          "collectionBatch": 1,
+          "result": "excluded",
+          "matchedIds": [
+            "high1-new-year-countdown-sunrise-202627"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 하이원리조트 2027 새해맞이 카운트다운·해맞이"
+        },
+        {
+          "name": "서지별담 강릉",
+          "region": "강원",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSbd8NBEozl/",
+          "candidateIndex": 18,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "숙박 전용 외 공개 데이트 체험 확인 필요."
+        },
+        {
+          "name": "유메모리 강릉",
+          "region": "강원",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSpEVh6DzR8/",
+          "candidateIndex": 19,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "숙박 전용 외 공개 데이트 체험 확인 필요."
+        },
+        {
+          "name": "남선공원 실내체육관 빙상장",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DL9HqM5sVhx/",
+          "candidateIndex": 20,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-namsun-ice-rink"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 남선공원종합체육관 빙상장"
+        },
+        {
+          "name": "세이요 도예공방 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DTHdJ7oEQJA/",
+          "candidateIndex": 21,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-021",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%EC%84%B8%EC%9A%94%EB%8F%84%EC%9E%90%EA%B8%B0%EA%B3%B5%EB%B0%A9-dgouxb7behsh/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "대전 실내바다낚시터",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DTHdJ7oEQJA/",
+          "candidateIndex": 22,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "주소는 확인되나 현재 영업·체험 안내 부족."
+        },
+        {
+          "name": "별둔 몽유도원 대전은행점",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/",
+          "candidateIndex": 23,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "정확한 상호는 벌툰이나 현재 영업 안내 부족."
+        },
+        {
+          "name": "러브낚시카페 대전점",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/",
+          "candidateIndex": 24,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "주소·상호는 확인되나 현재 영업 및 체험 안내 부족."
+        },
+        {
+          "name": "파충류카페 노루벌매점 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/",
+          "candidateIndex": 25,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "운영자 소개는 확인되나 정확한 주소를 공식 자료에서 확인 필요."
+        },
+        {
+          "name": "탭그라운드 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DU7OA3riB88/",
+          "candidateIndex": 26,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "과거 지자체 홍보는 확인되나 현재 영업 확인 필요."
+        },
+        {
+          "name": "계족산 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DhfZfKQy0fH/",
+          "candidateIndex": 27,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "kto:walk-13941295-50d3-4e80-ae10-31a1975c307e"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 계족산 황톳길"
+        },
+        {
+          "name": "대청호 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DhfZfKQy0fH/",
+          "candidateIndex": 28,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "kto:walk-5694f598-d73f-4adc-817e-adfabdcabf83"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 대청호자연수변공원"
+        },
+        {
+          "name": "라디니떼 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DKJxNqGzNgq/",
+          "candidateIndex": 29,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "기요미요 도자기공장 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DKJxNqGzNgq/",
+          "candidateIndex": 30,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-030",
+          "sourceUrl": "https://giyomiyodojagigongbang.bizw.kr/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "사진관 온김에 궁동점 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DRorPwjj3IP/",
+          "candidateIndex": 31,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-031",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%EC%82%AC%EC%A7%84%EA%B4%80%EC%98%A8%EA%B9%80%EC%97%90-7mch26ekjtby/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "레트로2010 둔산점 대전",
+          "region": "대전",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DJghrXqvr0i/",
+          "candidateIndex": 32,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "금강신관공원 세종",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DEo9H9XS5OF/",
+          "candidateIndex": 33,
+          "collectionBatch": 1,
+          "result": "excluded",
+          "matchedIds": [
+            "gongju-gunbam-2027"
+          ],
+          "reason": "세종이 아닌 충남 공주 소재 금강신관공원으로 축제 운영 목록에 동일 장소 확인."
+        },
+        {
+          "name": "세종수목원 특별전시온실",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DEo9H9XS5OF/",
+          "candidateIndex": 34,
+          "collectionBatch": 1,
+          "result": "excluded",
+          "matchedIds": [
+            "sejong-arboretum-winter-heart-202627"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 국립세종수목원 겨울 전시 〈겨울, 마음 조각집〉"
+        },
+        {
+          "name": "달뜸카페 세종",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DTRthZXCZ4T/",
+          "candidateIndex": 35,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "디앨리스 세종",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DJlKLbjSQ_l/",
+          "candidateIndex": 36,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "놀뛰날 세종",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DXB9m6REZMp/",
+          "candidateIndex": 37,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "파티제이테라스 세종",
+          "region": "세종",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DTZqOtSk5bK/",
+          "candidateIndex": 38,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 공개 자료에서 음식 판매 외 요청한 체험 운영 확인 필요."
+        },
+        {
+          "name": "데이지온더힐 충주",
+          "region": "충북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DEV7xbBzhvt/",
+          "candidateIndex": 39,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "청양 알프스마을",
+          "region": "충남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DfK6YDvtWkV/",
+          "candidateIndex": 40,
+          "collectionBatch": 1,
+          "result": "excluded",
+          "matchedIds": [
+            "cheongyang-chilgapsan-ice-fountain-19-2027"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 제19회 칠갑산 얼음분수축제"
+        },
+        {
+          "name": "예산 온천리조트",
+          "region": "충남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DgiIntAqhNm/",
+          "candidateIndex": 41,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "예산 소재 복수 온천 시설 중 대상 특정 필요."
+        },
+        {
+          "name": "파라다이스 스파 도고 아산",
+          "region": "충남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DGDbRPoymT8/",
+          "candidateIndex": 42,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-paradise-spa-dogo-asan"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 파라다이스 스파 도고"
+        },
+        {
+          "name": "도고연담 아산",
+          "region": "충남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DEMuJlDhN_b/",
+          "candidateIndex": 43,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "숙박 전용 외 공개 데이트 체험 확인 필요."
+        },
+        {
+          "name": "도고저수지 아산",
+          "region": "충남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DEMuJlDhN_b/",
+          "candidateIndex": 44,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 탐방 가능 구간과 시작 지점 확인 필요."
+        },
+        {
+          "name": "베르겐에스프레소바 대구",
+          "region": "대구",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DerTyjmEpWJ/",
+          "candidateIndex": 45,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "오늘우리 셀프사진관 대구",
+          "region": "대구",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DXGrkXtiUUb/",
+          "candidateIndex": 46,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "오르간바 대구",
+          "region": "대구",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DSl91vwiRMx/",
+          "candidateIndex": 47,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "로컬창업타운 대구",
+          "region": "대구",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgJxEaiEsKA/",
+          "candidateIndex": 48,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "창업 공간이며 일반 방문·체험 개방 여부 미확인."
+        },
+        {
+          "name": "향품달공방 대구",
+          "region": "대구",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DMjTffzBl8F/",
+          "candidateIndex": 49,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "히트건 포항",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DVIfqPzAOK2/",
+          "candidateIndex": 50,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "정확한 운영자 및 방문 체험 정책 확인 필요."
+        },
+        {
+          "name": "정글미디어파크 경주",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSrJwjfCVUW/",
+          "candidateIndex": 51,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-051",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=116c5ebb-d4a7-49e3-960a-bc50563e3f5b",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "향로운 경주",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DYml4VchlQY/",
+          "candidateIndex": 52,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-052",
+          "sourceUrl": "https://godo1539.com/corporation/corpDe.do?seq=55",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "포항 요트투어 칠성항",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DH4r6mBzE9y/",
+          "candidateIndex": 53,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-053",
+          "sourceUrl": "https://www.badaon.or.kr/seantour_map/travel/destination/detail.do?destId=DEST023529",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "강동워터파크 경주",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSnEkefjxb5/",
+          "candidateIndex": 54,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-054",
+          "sourceUrl": "https://wp.kangdongcnl.com/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "마고포레스트 경산",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DTXsEoFkjc5/",
+          "candidateIndex": 55,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-kto-243b1bed"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 카페 마고포레스트"
+        },
+        {
+          "name": "고령 대가야수목원 빛의숲",
+          "region": "경북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DR3uOXSk2rf/",
+          "candidateIndex": 56,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "빛의 숲 최신 공식 개장 공지 확인 필요."
+        },
+        {
+          "name": "멜팅포인트 전포점 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DFxAqiKiiWz/",
+          "candidateIndex": 57,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "전포 지점의 공식 주소·예약 운영 확인 필요."
+        },
+        {
+          "name": "멜팅포인트 해운대점 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DFxAqiKiiWz/",
+          "candidateIndex": 58,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "해운대 지점의 현재 운영자 예약 자료 확인 필요."
+        },
+        {
+          "name": "유리풀 스테인드글라스 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DSUZh4SCTPr/",
+          "candidateIndex": 59,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공방 운영자 직접 자료 및 최신 이용 확인 필요."
+        },
+        {
+          "name": "비우드 목공방 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DSUZh4SCTPr/",
+          "candidateIndex": 60,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-060",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%EB%B9%84%EC%9A%B0%EB%93%9C-%EB%AA%A9%EA%B3%B5%EB%B0%A9-ntjxcdcbm36j/?q=%EC%84%9C%EB%A9%B4+%EB%AA%A9%EA%B3%B5",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "꿈담공방 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DLElqHcM85v/",
+          "candidateIndex": 61,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "이스케이프탑 서면점 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DTucS-HkWmS/",
+          "candidateIndex": 62,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261220-116"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 이스케이프탑 부산점"
+        },
+        {
+          "name": "168계단 부산",
+          "region": "부산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DKRkf6axIpz/",
+          "candidateIndex": 63,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-063",
+          "sourceUrl": "https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004070",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "헬로주 애니멀파크 울산",
+          "region": "울산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/",
+          "candidateIndex": 64,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "유사 명칭 애니언파크와 혼재되어 대상 시설 특정 필요."
+        },
+        {
+          "name": "놀숲 울산",
+          "region": "울산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/",
+          "candidateIndex": 65,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "울산 지점 미특정."
+        },
+        {
+          "name": "소소록도예 울산",
+          "region": "울산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DfB9BYZAfsC/",
+          "candidateIndex": 66,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공식 사업자·관광 안내에서 정확한 주소와 현재 체험·영업 여부를 동시에 확정하지 못함."
+        },
+        {
+          "name": "울산 삼산 디자인거리",
+          "region": "울산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSuYIXRgWAU/",
+          "candidateIndex": 67,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "거리의 구체적 산책 동선 및 공식 방문 지점 확인 필요."
+        },
+        {
+          "name": "핀스튜디오 울산",
+          "region": "울산",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DgMlbZRkxQd/",
+          "candidateIndex": 68,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-068",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%ED%95%80%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4-upyoa1kockeg/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "산청 정취암",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910",
+          "candidateIndex": 69,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-069",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=aea25b9c-63bd-4e04-a282-132c696f45bc",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "남해 금산 보리암",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910",
+          "candidateIndex": 70,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-070",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=76009",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "함양 남덕유산",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910",
+          "candidateIndex": 71,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "등산로의 구체적인 시작점·겨울 탐방 통제 확인 필요."
+        },
+        {
+          "name": "지리산 조망공원 함양",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://m.go.seoul.co.kr/news/publicnews/local_govern/2026/12/03/20261203500138",
+          "candidateIndex": 72,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-072",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=189211",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "합천 오도산",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://kin.kr/m/page/view.php?no=33910",
+          "candidateIndex": 73,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "오도산의 구체적 시작점과 겨울 탐방 통제 확인 필요."
+        },
+        {
+          "name": "스파더스페이스 창원",
+          "region": "경남",
+          "locationHint": "경남 창원시 마산합포구 구산면 유산리 246-2",
+          "candidateSourceUrl": "https://www.instagram.com/reel/DSmvDMCgXH4/",
+          "candidateIndex": 74,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261219-105"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 스파더스페이스"
+        },
+        {
+          "name": "더카트인통영",
+          "region": "경남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.instagram.com/p/DR1OsjUkaAd/",
+          "candidateIndex": 75,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-075",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=83a8852b-65c2-46d6-bb68-20b54e67e275",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "펭귄마을 공예거리 광주",
+          "region": "광주",
+          "locationHint": "광주 남구 백서로 92-8",
+          "candidateSourceUrl": "https://oneul.date/blog/gwangju-yangnim-christmas/",
+          "candidateIndex": 76,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-unique-c3b16ed0"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 양림동 펭귄마을공예거리"
+        },
+        {
+          "name": "이장우가옥 광주",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://oneul.date/blog/gwangju-yangnim-christmas/",
+          "candidateIndex": 77,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-077",
+          "sourceUrl": "https://tour.gwangju.go.kr/home/tour/info/history.cs?act=view&infoId=155",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "우일선 선교사 사택 광주",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://oneul.date/blog/gwangju-yangnim-christmas/",
+          "candidateIndex": 78,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261228-153"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 양림동 역사문화마을"
+        },
+        {
+          "name": "사직공원 전망타워 광주",
+          "region": "광주",
+          "locationHint": "광주 남구 사직길 49-1",
+          "candidateSourceUrl": "https://oneul.date/blog/gwangju-yangnim-christmas/",
+          "candidateIndex": 79,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-079",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=f96cf720-bc4a-4df2-b938-301f85c66e93",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "커스텀모드스튜디오 광주",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://newscms.gwangju.go.kr/gallery.es?mid=a40200000000&bid=0009&cg_code=C03&act=view&list_no=4985",
+          "candidateIndex": 80,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-080",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%EC%BB%A4%EC%8A%A4%ED%85%80%EB%AA%A8%EB%93%9C%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4-37n4gfpwkvk9/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "셀프사진관 오디티모드 광주동명점",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://newscms.gwangju.go.kr/gallery.es?mid=a40200000000&bid=0009&cg_code=C03&act=view&list_no=4985",
+          "candidateIndex": 81,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-081",
+          "sourceUrl": "https://odtmode.com/reservation",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "블루힐즈도자기학원 광주",
+          "region": "광주",
+          "locationHint": "광주 서구 화정로180번길 10 2층",
+          "candidateSourceUrl": "https://gwangjuzine.com/6205",
+          "candidateIndex": 82,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "성인 단독 체험 수업 여부 확인 필요."
+        },
+        {
+          "name": "오일하우스 광주",
+          "region": "광주",
+          "locationHint": "광주 서구 상무대로 1171 2층",
+          "candidateSourceUrl": "https://gwangjuzine.com/6205",
+          "candidateIndex": 83,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "동명 시설 및 공식 상호 확인 필요."
+        },
+        {
+          "name": "티투티 베이킹스튜디오 광주",
+          "region": "광주",
+          "locationHint": "광주 서구 쌍촌로65번길 45 1층 102호",
+          "candidateSourceUrl": "https://gwangjuzine.com/6205",
+          "candidateIndex": 84,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-084",
+          "sourceUrl": "https://www.daangn.com/kr/local-profile/%ED%8B%B0%ED%88%AC%ED%8B%B0-%EB%B2%A0%EC%9D%B4%ED%82%B9-%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4-m98zn7xp8i1o/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "더반짝 유리공방 광주",
+          "region": "광주",
+          "locationHint": "광주 서구 내방로440번길 19",
+          "candidateSourceUrl": "https://gwangjuzine.com/6205",
+          "candidateIndex": 85,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-085",
+          "sourceUrl": "https://linktr.ee/shinedrop",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "어스윤 광주",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://money.2days.kr/%ea%b4%91%ec%a3%bc%eb%86%80%ea%b1%b0%eb%a6%ac-%ec%b6%94%ec%b2%9c-%ea%b2%a8%ec%9a%b8-%ec%8b%a4%eb%82%b4-%eb%8d%b0%ec%9d%b8%ed%8a%b8-%ec%bd%94%ec%8a%a4-5%ea%b3%b3/",
+          "candidateIndex": 86,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "운영자와 최근 체험단 주소 불일치."
+        },
+        {
+          "name": "벅스랜드 광주",
+          "region": "광주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://money.2days.kr/%ea%b4%91%ec%a3%bc%eb%86%80%ea%b1%b0%eb%a6%ac-%ec%b6%94%ec%b2%9c-%ea%b2%a8%ec%9a%b8-%ec%8b%a4%eb%82%b4-%eb%8d%b0%ec%9d%b8%ed%8a%b8-%ec%bd%94%ec%8a%a4-5%ea%b3%b3/",
+          "candidateIndex": 87,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-087",
+          "sourceUrl": "https://bugsland.co.kr/",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "하멜등대 여수",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://livingpolicylab.com/yeosu-date-course/",
+          "candidateIndex": 88,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261217-077"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 하멜등대"
+        },
+        {
+          "name": "여수 이순신공원",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://livingpolicylab.com/yeosu-date-course/",
+          "candidateIndex": 89,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-089",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=62c90f40-638c-4100-9fac-d8b95bca4295",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "낭도 여수",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://livingpolicylab.com/yeosu-date-course/",
+          "candidateIndex": 90,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "드라이브 코스의 공식 경유지 및 안전한 동선 확인 필요."
+        },
+        {
+          "name": "향일암 여수",
+          "region": "전남",
+          "locationHint": "전남 여수시 돌산읍 향일암로 60",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 91,
+          "collectionBatch": 1,
+          "result": "excluded",
+          "matchedIds": [
+            "yeosu-hyangiram-sunrise-festival-202627"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 제31회 여수향일암일출제"
+        },
+        {
+          "name": "남산공원 여수",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 92,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "공원 방문자 주소 및 공개 이용 조건 확인 필요."
+        },
+        {
+          "name": "오동도 여수",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://wellpickednight.com/yeosu-todo-20261202/",
+          "candidateIndex": 93,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261222-047"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 오동도"
+        },
+        {
+          "name": "이순신광장 낭만포차 여수",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://wellpickednight.com/yeosu-todo-20261202/",
+          "candidateIndex": 94,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "이순신광장과 낭만포차 거리의 위치가 달라 구체적 대상 확인 필요."
+        },
+        {
+          "name": "남열해돋이해수욕장 고흥",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 95,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-user-20261226-161"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 남열해돋이해수욕장"
+        },
+        {
+          "name": "낙안읍성 순천",
+          "region": "전남",
+          "locationHint": "전남 순천시 낙안면 충민길 30",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 96,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "official:suncheon-nagan-fortress"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 낙안읍성"
+        },
+        {
+          "name": "송광사 순천",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 97,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-097",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=110711",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "배알도 섬정원 광양",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 98,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-098",
+          "sourceUrl": "https://gwangyang.go.kr/gallery.es?act=view&bid=0008&list_no=11126&mid=a31101010000",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "팔영산 편백치유의숲 고흥",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 99,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-099",
+          "sourceUrl": "https://tour.goheung.go.kr/front/M0000072/region/view.do?tourId=TO000125",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "고흥분청문화박물관",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 100,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-kto-cid-2605786"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 고흥분청문화박물관"
+        },
+        {
+          "name": "나로우주센터 고흥",
+          "region": "전남",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://namdokorea.com/tour/guidebook/guidebookIndex.do?menuCd=T004007",
+          "candidateIndex": 101,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "date-unique-8c5eaf5f"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 나로우주센터 우주과학관"
+        },
+        {
+          "name": "군산근대역사박물관",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 102,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-102",
+          "sourceUrl": "https://museum.gunsan.go.kr/new/contents/userInfo401.jsp",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "군산근대미술관",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 103,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-103",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=73bdc3c9-6920-446f-a4ac-e69f02038ad2",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "군산근대건축관",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 104,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-104",
+          "sourceUrl": "https://museum.gunsan.go.kr/new/contents/exhibition101.jsp",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "초원사진관 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 105,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-105",
+          "sourceUrl": "https://access.visitkorea.or.kr/ms/detail.do?cotId=373482b9-dd89-40ad-b3c2-9bb254602a8c",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "신흥동 일본식가옥 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://stay.bread-news.com/gunsan-winter-best10/",
+          "candidateIndex": 106,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-106",
+          "sourceUrl": "https://arts.gunsan.go.kr/tour/m2231",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "동국사 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://stay.bread-news.com/gunsan-winter-best10/",
+          "candidateIndex": 107,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-107",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=83805",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "경암동 철길마을 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 108,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "kto:walk-1a3dfa97-421e-4b7b-a429-015c4076615c"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 경암동 철길마을"
+        },
+        {
+          "name": "은파호수공원 물빛다리 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 109,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "official:gunsan-eunpa-lake-park"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 은파호수공원"
+        },
+        {
+          "name": "금강미래체험관 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://stay.bread-news.com/gunsan-winter-best10/",
+          "candidateIndex": 110,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-110",
+          "sourceUrl": "https://museum.gunsan.go.kr/new/contents/exhibition501.jsp",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "진포해양테마공원 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 111,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-111",
+          "sourceUrl": "https://www.gunsan.go.kr/tour/m2227",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "월명공원 수시탑 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 112,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "official:jeonbuk-wolmyeong-park"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 월명공원"
+        },
+        {
+          "name": "해망굴 군산",
+          "region": "전북",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://test.nitrogear1.com/2026/12/gunsan-winter-day-trip-parking.html",
+          "candidateIndex": 113,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-113",
+          "sourceUrl": "https://www.gunsan.go.kr/tour/m2229",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "만장굴 제주",
+          "region": "제주",
+          "locationHint": "제주 제주시 구좌읍 만장굴길 182",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/jeju-winter-route",
+          "candidateIndex": 114,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-114",
+          "sourceUrl": "https://m.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500182&menuId=DOM_000001718002000000",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "협재해변 제주",
+          "region": "제주",
+          "locationHint": "제주 제주시 한림읍 협재길 24",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/jeju-winter-route",
+          "candidateIndex": 115,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "official:jeju-hyeopjae"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 협재해수욕장 해변 산책"
+        },
+        {
+          "name": "새별오름 제주",
+          "region": "제주",
+          "locationHint": "제주 제주시 애월읍 봉성리 산59-8",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/jeju-date-winter",
+          "candidateIndex": 116,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "kto:hike-572973"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 새별오름 능선 등산로"
+        },
+        {
+          "name": "애월 한담해안산책로 제주",
+          "region": "제주",
+          "locationHint": "제주 제주시 애월읍 곽지리 1359 인근",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/jeju-date-winter",
+          "candidateIndex": 117,
+          "collectionBatch": 1,
+          "result": "existing",
+          "matchedIds": [
+            "official:jeju-handam"
+          ],
+          "reason": "운영 목록에서 동일 장소·행사 확인: 한담해안산책로"
+        },
+        {
+          "name": "서귀포 매일올레시장",
+          "region": "제주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://www.mytravelnotes.co.kr/jeju-date-winter",
+          "candidateIndex": 118,
+          "collectionBatch": 1,
+          "result": "new",
+          "placeId": "date-user-20261229-118",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500731&menuId=DOM_000001720000000000",
+          "reason": "공식 기관·운영자 안내로 장소·주소·방문 근거 확인."
+        },
+        {
+          "name": "이중섭미술관 제주",
+          "region": "제주",
+          "locationHint": "주소 미확인",
+          "candidateSourceUrl": "https://trip.pinda.kr/posts/jeju-indoor-rainy-day",
+          "candidateIndex": 119,
+          "collectionBatch": 1,
+          "result": "hold",
+          "reason": "미술관 공사·임시 전시관 등 실제 관람 장소 확정 필요."
         }
       ]
     }
