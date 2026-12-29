@@ -178,10 +178,24 @@ export async function startPublicLanding() {
     } catch { /* Browsing still works when a webview disallows history state. */ }
   }
 
+  function focusTaste() {
+    const answer = choices.querySelector('[aria-pressed="true"]') || choices.querySelector('[data-pajang-answer]');
+    const target = answer || panel.querySelector('[data-pajang-taste-close]');
+    target?.focus({ preventScroll: true });
+    // Keep the prompt and choices together. On a short screen prioritise the focused control.
+    const bounds = panel.getBoundingClientRect();
+    if (bounds.height > window.innerHeight) target?.scrollIntoView({ ...scrollOptions(), block: 'center' });
+    else if (bounds.top < 0 || bounds.bottom > window.innerHeight) panel.scrollIntoView(scrollOptions());
+  }
+
   function openTaste(index, focus = true) {
     if (!currentWindow()) return false;
     const row = rows[index];
     if (!row) return false;
+    if (opened === index) {
+      if (focus) focusTaste();
+      return true;
+    }
     opened = index;
     seen.add(index);
     nextQuestion.hidden = seen.size >= rows.length;
@@ -210,10 +224,7 @@ export async function startPublicLanding() {
     for (const button of list.querySelectorAll('[data-pajang-question]')) {
       button.toggleAttribute('data-open', button.dataset.pajangQuestion === String(index));
     }
-    if (focus) {
-      if (panel.getBoundingClientRect().top > window.innerHeight) panel.scrollIntoView(scrollOptions());
-      choices.querySelector('[data-pajang-answer]')?.focus({ preventScroll: true });
-    }
+    if (focus) focusTaste();
     rememberTaste();
     return true;
   }
@@ -256,6 +267,7 @@ export async function startPublicLanding() {
         other.setAttribute('aria-pressed', String(other === target));
       }
       showPreview(target.dataset.pajangAnswer);
+      if (preview && !preview.hidden) preview.scrollIntoView(scrollOptions());
       return;
     }
     if (target.hasAttribute('data-pajang-signup')) {

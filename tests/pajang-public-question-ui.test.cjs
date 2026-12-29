@@ -297,3 +297,29 @@ test('returning from signup remembers seen questions for the current release onl
   assert.equal(next(second).hidden,true);
   assert.equal(second.doc.querySelector('[data-pajang-taste-question]').textContent,'아침 질문');
 });
+
+test('reopening the same public taste keeps the selected answer until explicit close',async t=>{
+  const f=fixture(t);
+  await f.start();
+  const panel=f.doc.querySelector('[data-pajang-taste-panel]');
+  const preview=f.doc.querySelector('[data-pajang-preview]');
+  const scrolled=[];
+  panel.getBoundingClientRect=()=>({top:500,bottom:900,height:400});
+  panel.scrollIntoView=()=>scrolled.push('panel');
+  preview.scrollIntoView=()=>scrolled.push('preview');
+  f.button().click();
+  const answer=panel.querySelectorAll('[data-pajang-answer]')[1];
+  answer.click();
+  assert.deepEqual(scrolled,['panel','preview']);
+  f.button().click();
+  assert.equal(f.doc.activeElement,answer);
+  assert.equal(answer.getAttribute('aria-pressed'),'true');
+  assert.equal(preview.hidden,false);
+  assert.equal(f.w.history.state.pajangPublicTaste.answer,'다른 생각');
+  assert.equal(f.calls.length,1);
+  panel.querySelector('[data-pajang-taste-close]').click();
+  assert.equal(f.w.history.state.pajangPublicTaste,undefined);
+  f.button().click();
+  assert.equal(preview.hidden,true);
+  assert.equal(panel.querySelector('[aria-pressed="true"]'),null);
+});
