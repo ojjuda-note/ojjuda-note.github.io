@@ -1283,10 +1283,14 @@ function fitPhotoQuote(photo, quote, tagRow) {
   // Measure at the authored CSS size first so a short wide line is not penalized by its character count.
   quote.style.fontSize = '';
   if (inkCards.get(photo)?.canvas.dataset.inkReady === 'true') return;
-  if (photo.closest('#feed-list') && parseFloat(getComputedStyle(quote).fontSize) > 20) quote.style.fontSize = '20px';
+  // Standard feed and reply text stays readable regardless of message length.
+  // Let the full-text disclosure handle overflow rather than shrinking it.
+  if (photo.closest('#feed-list, #reply-list, .park-fit-probe') || !photo.matches('.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small')) return;
   if (!photoQuoteClipped(photo, quote, tagRow)) return;
   const authored = parseFloat(getComputedStyle(quote).fontSize);
-  let best = Math.min(photo.closest('#feed-list') ? 15 : 12, authored);
+  // Preserve the author's optional larger lettering on detail cards where possible,
+  // but never fit it below the standard card reading size.
+  let best = Math.min(17, authored);
   let low = Math.floor(best) + 1, high = Math.ceil(authored) - 1;
   while (low <= high) {
     const size = Math.floor((low + high) / 2);
@@ -1343,6 +1347,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const item = node('article', compact ? 'reply-card' : 'photo-card');
   if (card.kind === 'event') item.classList.add('note-event-card');
   item.dataset.cardId = card.id;
+  item.dataset.cardKind = card.kind;
   const frame = node('div', 'card-photo-frame');
   const open = node(expanded ? 'div' : 'button', 'photo-open');
   if (expanded) open.style.cursor = 'default';
@@ -1419,7 +1424,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   }
   item.append(frame);
   requestTagFit();
-  if (!compact && !hiddenEvent) {
+  if (!hiddenEvent) {
     const full = node('details', 'note-full-body');
     full.hidden = true;
     full.append(node('summary', '', '전체 글 보기'), node('p', '', body));
@@ -1513,7 +1518,7 @@ function cardPhotoOverflows(body, values = []) {
   if (style.font === 'calligraphy' && window.ParkCalligraphy) return false;
   const probe = node('article', compact ? 'reply-card' : kind === 'event' ? 'photo-card note-event-card' : 'photo-card');
   probe.style.maxWidth = 'none';
-  const host = node('div', 'park-photo-cards');
+  const host = node('div', 'park-photo-cards park-fit-probe');
   host.setAttribute('aria-hidden', 'true');
   host.style.cssText = `position:fixed;left:-10000px;top:0;width:${previewCardWidth(compact)}px;visibility:hidden;pointer-events:none`;
   const photo = node('span', 'photo'), quote = node('span', 'card-quote'), tagRow = node('span', 'card-tags');
@@ -3609,10 +3614,8 @@ function resizeComposerText() {
   const minimum = 88;
   const maximum = Math.max(minimum, photo.clientHeight - 70);
   text.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(text).fontSize);
-  while (text.scrollHeight > maximum && size > 12) {
-    size -= 1; text.style.fontSize = `${size}px`;
-  }
+  const size = parseFloat(getComputedStyle(text).fontSize);
+  if (size < 17) text.style.fontSize = '17px';
   text.style.height = `${Math.min(maximum, Math.max(minimum, text.scrollHeight))}px`;
 }
 function composerPhotoOverflows() {
