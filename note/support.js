@@ -338,7 +338,7 @@
     let identity=getUserId();client.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.id||null;if(next!==identity){identity=next;if(!layer.hidden)close(true);}});
   }
   async function renderAdmin({client:adminClient,container,onChanged=()=>{},isCurrent=()=>true}) {
-    let epoch=0,offset=0,filter='open',pending=false,loading=false,alive=true;
+    let epoch=0,offset=0,filter='open',pending=false,loading=false,alive=true,query='';
     let disabledState=[];
     const replyFields=new Map();
     const adminRpc=async(name,args={})=>{const {data,error}=await adminClient.schema('ojjuda_note').rpc(name,args);if(error)throw error;return data;};
@@ -362,7 +362,24 @@
       const previousEpoch=epoch,n=++epoch;if(keepCurrent)lock(true);else container.replaceChildren();
       const filters=el('div',undefined,'support-filter');
       for(const [value,label]of[['open','답변 대기'],['resolved','답변 완료'],['all','전체']]){const b=button(label,()=>void navigate(()=>{filter=value;offset=0;}));b.setAttribute('aria-pressed',String(filter===value));filters.append(b);}
+      const search=el('input');search.type='search';search.maxLength=100;search.value=query;
+      search.placeholder='이 페이지 문의·답변 검색';search.setAttribute('aria-label','이 페이지 문의·답변 검색');
+      search.disabled=true;filters.append(search);
       const rows=el('div'),status=el('p','불러오는 중이에요.');status.setAttribute('role','status');if(!keepCurrent)container.append(filters,status,rows);
+      const filterRows=[];
+      function applySearch(){
+        const needle=search.value.normalize('NFKC').trim().toLocaleLowerCase('ko-KR');
+        let count=0;
+        for(const {row,item} of filterRows){
+          // Keep an unsaved reply visible regardless of filtering.
+          const draft=replyFields.get(item.id)?.field;
+          const editing=draft&&draft.value!==draft.defaultValue;
+          row.hidden=!(editing||!needle||[item.body,item.reply,item.created_at].some(value=>String(value??'').normalize('NFKC').toLocaleLowerCase('ko-KR').includes(needle)));
+          if(!row.hidden)count++;
+        }
+        status.textContent=filterRows.length?`${Math.floor(offset/30)+1}쪽 · 이 페이지 ${filterRows.length}건 · 표시 ${count}건`:'문의가 없어요.';
+      }
+      search.addEventListener('input',()=>{query=search.value;applySearch();});
       try {
         const data=await adminRpc('admin_inquiries',{p_status:filter,p_limit:30,p_offset:offset});if(!current(n))return;
         replyFields.clear();
@@ -374,7 +391,7 @@
           field.id=`reply-${item.id}`;label.htmlFor=field.id;field.defaultValue=item.reply||'';field.value=draft?draft.value:field.defaultValue;field.rows=4;limitText(field,2000);field.required=true;
           replyFields.set(item.id,{field,expectedUpdatedAt});
           const send=el('button',item.reply?'답변 수정':'답변 등록','button primary');send.type='submit';const feedback=el('p','');feedback.setAttribute('role','status');
-          form.append(label,field,send,feedback);row.append(form);rows.append(row);
+          form.append(label,field,send,feedback);row.append(form);rows.append(row);filterRows.push({row,item});
           form.addEventListener('submit',async event=>{
             event.preventDefault();if(pending||!field.value.trim()||!current(n))return;
             const reply=field.value.trim();
@@ -399,6 +416,7 @@
         if(offset)pagination.append(button('이전',()=>void navigate(()=>{offset=Math.max(0,offset-30);})));
         if(data?.length===30)pagination.append(button('다음',()=>void navigate(()=>{offset+=30;})));
         rows.append(pagination);
+        search.disabled=false;applySearch();
         return true;
       }catch{if(current(n)){
         status.textContent=keepCurrent?'답변은 저장됐지만 목록을 다시 불러오지 못했어요. 다른 작성 내용은 유지됩니다.':'문의를 불러오지 못했어요. 관리자 권한을 확인해 주세요.';

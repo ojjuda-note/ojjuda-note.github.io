@@ -5,7 +5,7 @@ test('guide and sitemap do not link retired rooftop; both image links and curren
  const sitemap=new JSDOM(read('sitemap.html')).window.document;
  for(const doc of [guide,sitemap])assert.equal(doc.querySelectorAll('[href*="/agit2"]').length,0);
  const img=guide.querySelector('#together img');
- assert.ok(img.src.endsWith('/lounge-together-current.jpg') || img.getAttribute('src').endsWith('/lounge-together-current.jpg'));
+ assert.ok(img.src.endsWith('/lounge-together-current.png') || img.getAttribute('src').endsWith('/lounge-together-current.png'));
  assert.equal(img.getAttribute('src'),img.closest('a').getAttribute('href'));
  assert.doesNotMatch(guide.body.textContent,/오쭈다포커스/);
  assert.match(guide.body.textContent,/오쭈다 카메라’ 앨범/);

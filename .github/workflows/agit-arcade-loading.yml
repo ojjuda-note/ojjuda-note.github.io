@@ -73,6 +73,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/home/party-home.cjs tests/ju-charge-ui.test.cjs tests/service-notice-ui.test.cjs tests/agit2-terrace.test.cjs tests/warm-suite.test.cjs
       - name: Verify automatic Star retry and compact notification prompt
         run: node --test tests/evening-20261228-browser.test.cjs tests/push-prompt-ui.test.cjs
+      - name: Verify administrator search and unsaved reply handling
+        run: node tests/note-admin-workflow-ui.test.cjs
       - name: Check renewed Park guide and saved camera link
         run: node tests/guide-park-screenshot.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

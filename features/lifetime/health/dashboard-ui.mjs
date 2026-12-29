@@ -11,7 +11,7 @@ import {routeKey,acceptPosition,readRoute,putRoute,eraseRoutes,sampleRoute,route
 import {setDeviceDays,insights,M as activities,E as plans,tracked,pad,dayname,weekday,shift,today,keyOf,dayLabel,shortDate,dateOf,dayDiff,fmt,id,initial,demo,rows,amount,numbers,avg,items,saveEntry,mark,cycleDate,tips} from './data.mjs?v=20261216-active1';
 import {ic} from './icon.mjs';
 import {activityProfile} from './activity-profile.mjs?v=20261217-walk1';
-import {dailyTipIndex} from './time-tip.mjs?v=20261228-evening1';
+import {dailyTipIndex,dailyTipHeadline} from './time-tip.mjs?v=20261229-evening1';
 export function start(journal=null){
 const M={...activities,...journal?.records},E={...plans,...journal?.events};
 const $=s=>document.querySelector(s), main=$('#app'), header=$('#header'), nav=$('#nav'), modal=$('#sheet'), toast=$('#toast');
@@ -212,7 +212,7 @@ function barGraph(k,len=7,home=false){
  ${mean===null?blank('이 기간에 입력한 기록이 없어요.','log:'+k,'기록하기'):`<div class="graph ${len>7?'monthbars':''}" ${water?`style="--water-level:${goal/max}"`:''} aria-label="날짜별 기록">${values.map((v,i)=>action('bar:'+k+':'+v.d,`<span><i style="height:${v.v?Math.max(3,100*v.v/max):1}%"></i></span><small>${len===7?(v.d===current?'오늘':weekday(v.d)):(i==0||i%7==0)? +v.d.slice(-2):''}</small>`,(v.d===day?'selected':'')+(v.v==null?' missing':''),'aria-label="'+dayLabel(v.d)+' '+(v.v==null?'기록 없음':val(k,v.v).replaceAll(/<[^>]+>/g,'')+(water&&v.v>=goal?' 목표 달성':''))+'"')).join('')}</div>`}
  ${home?action('week',ic('doc',18)+'일주일 건강 요약','reportLink'):''}</section>`;
 }
-function tipCard(i){const t=tips[i];return action('article:'+i,`<span class="eyebrow">${ic('book',18)} 오늘의 건강 정보</span><b>${t[2]}</b><span class="source">${t[4]}</span><span class="tipIcon">${ic(t[0],65)}</span>`,'panel tipCard','style="--color:'+t[6]+'"')}
+function tipCard(i,hour){const t=tips[i];return action('article:'+i,`<span class="eyebrow">${ic('book',18)} 오늘의 건강 정보</span><b>${dailyTipHeadline(i,hour,t[2])}</b><span class="source">${t[4]}</span><span class="tipIcon">${ic(t[0],65)}</span>`,'panel tipCard','style="--color:'+t[6]+'"')}
 
 let watch=null,session=0,splitRoute=true,gpsText='',mapObject=null,mapSerial=0,roadLayer=false,routeDate='',pendingTracks=null;
 let appReady=false;
@@ -498,9 +498,10 @@ function coach(q=''){
 }
 function home(){
  const offset=dayDiff(current,'2026-12-16')%tips.length;
- const tip=dailyTipIndex(offset,Number(nowTime().slice(0,2)));
+ const hour=Number(nowTime().slice(0,2));
+ const tip=dailyTipIndex(offset,hour);
  return '<div class="od-health-quick"><ojjuda-app-switcher current="lifetime"></ojjuda-app-switcher></div>'+lifeCard()+(window.OjjudaDayContext?.copy()?'<p class="note">'+safe(window.OjjudaDayContext.copy())+'</p>':'')+title(`${atDay()}${backNow()}`)+dailyMetrics()+(day===current?coachBar():'')+
-  `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip)}</div>`;
+  `<div class="homegrid">${trackCard()}${tasks(day)}${barGraph('steps',7,true)}${tipCard(tip,hour)}</div>`;
 }
 function metricSwitch(){return `<div class="measure">${tracked.map(k=>action('measure:'+k,ic(M[k].icon,20)+M[k].name,k===measure?'chosen':'')).join('')}</div>`}
 function sleepLink(){

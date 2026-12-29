@@ -19,7 +19,7 @@ assert.ok(legacy.includes(play.replace('&','&amp;')),'visible no-script installa
 const guide = fs.readFileSync(path.join(root,'guide.html'),'utf8');
 assert.doesNotMatch(guide,/10 · PAJANG|14 · FOCUS|수명시계 카드|park-cards-20261118\.jpg/);
 assert.doesNotMatch(guide,/오쭈다포커스|arcade-together-20261118|href="\/agit2\//);
-assert.match(guide,/lounge-together-current\.jpg/);
+assert.match(guide,/lounge-together-current\.png/);
 assert.match(guide,/새로 찍은 사진은 ‘오쭈다 카메라’ 앨범/);
 assert.match(guide,/오쭈다 건강노트의 ‘남은 추정 수명’은 통계에 따른 참고값/);
 assert.match(guide,/‘현재 시각’ 카드/);
@@ -38,7 +38,7 @@ const sdk = `window.supabase={createClient:()=>{
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try {
-   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'ko-KR',serviceWorkers:'block',timezoneId:'Asia/Seoul'});
+   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,locale:'ko-KR',serviceWorkers:'block',timezoneId:'Asia/Seoul'});
    await context.route('**/*',route=>{
      const url=new URL(route.request().url());
      // All member information and all API responses are synthetic; no real account or network data.
@@ -54,6 +54,8 @@ const sdk = `window.supabase={createClient:()=>{
    const card=page.locator('#feed-list article.photo-card').first();
    await card.waitFor({state:'visible',timeout:15000});
    assert.equal(await page.locator('iframe').count(),0);
+   const font=await card.locator('.card-quote').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+   assert.ok(font<=20, 'feed font cap: '+font);
    assert.match(await page.title(),/오쭈다 마음/);
    assert.match(await card.innerText(),/오늘은 잠깐 걸으면서/);
    await page.evaluate(()=>document.fonts.ready);
@@ -67,7 +69,21 @@ const sdk = `window.supabase={createClient:()=>{
    assert.ok(reactions&&reactions.y>=0&&reactions.y+reactions.height<844,'reaction row stays visible');
    await page.screenshot({path:output,type:'jpeg',quality:88,animations:'disabled'});
    assert.ok(fs.statSync(output).size>10000);
-   console.log('Generated current Park guide screenshot (780x1688, synthetic card data):',path.basename(output),fs.statSync(output).size,'bytes');
+   console.log('Generated current Park guide screenshot (1170x2532, synthetic card data):',path.basename(output),fs.statSync(output).size,'bytes');
+   // The same guide layout serves six apps. Names must stay on a single line at narrow and wide widths.
+   await page.goto(origin+'/guide.html');
+   for(const width of [320,344,390,673,768,1024]){
+     await page.setViewportSize({width,height:844});
+     const sizes=await page.locator('.feature-list dt a').evaluateAll(links=>links.map(link=>({name:link.textContent,rects:link.getClientRects().length,wrap:getComputedStyle(link).whiteSpace,right:link.getBoundingClientRect().right})));
+     assert.equal(sizes.length,6);
+     assert.ok(sizes.every(s=>s.rects===1&&s.wrap==='nowrap'&&s.right<=width+1),JSON.stringify(sizes));
+   }
+   await page.locator('[data-zoom][href*="park-cards-current.jpg"]').click();
+   await page.waitForFunction(()=>document.getElementById('viewer-image').naturalWidth>0);
+   const dimensions=await page.locator('#viewer-image').evaluate(img=>({ratio:img.naturalWidth/img.naturalHeight,display:img.getBoundingClientRect().width/img.getBoundingClientRect().height,width:img.getBoundingClientRect().width}));
+   assert.ok(Math.abs(dimensions.ratio-dimensions.display)<.01&&dimensions.width<=560,JSON.stringify(dimensions));
+   assert.match(await page.locator('#viewer-original').getAttribute('href'),/park-cards-current.jpg/);
+   await page.getByRole('button',{name:'확대 사진 닫기'}).click();
    // Check the real legacy navigation while blocking any external request.
    await context.route(play,route=>route.fulfill({contentType:'text/html',body:'<title>Play destination fixture</title>'}));
    await page.goto(origin+'/download.html?app=focus&from=world');
