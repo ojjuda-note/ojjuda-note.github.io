@@ -32,7 +32,7 @@ abstract class Recording extends Service {
 
     // Android does not let apps change showBadge on an already registered channel.
     // Keep the old channel for its existing settings and create the badge-free channel once.
-    @android.annotation.TargetApi(26)
+    @androidx.annotation.RequiresApi(26)
     private static void ensureRecordingChannel(NotificationManager m) {
         if(m.getNotificationChannel(CHANNEL)!=null)return;
         NotificationChannel legacy=m.getNotificationChannel(LEGACY_CHANNEL);

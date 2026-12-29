@@ -48,7 +48,8 @@ public final class SleepReceiver extends BroadcastReceiver {
                     if(token!=generation)return;
                     pending=false;registered=task.isSuccessful();failed=!registered;
                 });
-        }catch(RuntimeException e){pending=false;failed=true;}
+        }catch(SecurityException denied){pending=false;registered=false;failed=true;}
+        catch(RuntimeException e){pending=false;failed=true;}
     }
     static JSONArray records(Vault db,long now) throws Exception{
         JSONArray a=new JSONArray(db.read(KEY,"[]")),keep=new JSONArray();
