@@ -18,3 +18,12 @@
 
 .hero-figure>a{max-height:460px;overflow:hidden}.hero-figure img{object-fit:cover;object-position:top}.contents nav{max-height:calc(100dvh - 170px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:850px){.contents nav{max-height:none;overflow-y:visible}}
+/* Keep the complete app name together. Stack the description on narrow screens. */
+.feature-list>div{grid-template-columns:minmax(9.5em,max-content) minmax(0,1fr)}
+.feature-list dt a{white-space:nowrap}
+@media(max-width:560px){.feature-list>div{grid-template-columns:minmax(0,1fr);gap:3px}}
+/* Preserve each screenshot's original aspect ratio and avoid upsizing a phone image to a desktop-sized canvas. */
+.viewer-image img{display:block;margin-inline:auto;width:auto;max-width:100%;height:auto;object-fit:contain}
+.viewer-image[data-portrait] img{max-width:min(100%,560px)}
+.viewer-original{font-size:12px;white-space:nowrap;color:var(--green);text-decoration:underline}
+.viewer-toolbar{flex-wrap:wrap}

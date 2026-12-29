@@ -259,12 +259,39 @@
     let inquiryController = null;
     const inquiries = el('section', undefined, 'ops-section');
     inquiries.append(el('h3', '문의·답변'), el('p', '오쭈다에서 접수한 문의에 답변해요.', 'ops-help'));
-    const inquiryBody = el('div', undefined, 'ops-inquiries'); inquiries.append(inquiryBody);
+    const inquirySearch=el('input'), inquirySummary=el('p','','ops-summary');
+    inquirySearch.type='search';inquirySearch.maxLength=100;
+    inquirySearch.placeholder='이 페이지 문의·답변 검색';inquirySearch.setAttribute('aria-label','이 페이지 문의·답변 검색');
+    inquirySummary.setAttribute('role','status');
+    const inquiryBody = el('div', undefined, 'ops-inquiries'); inquiries.append(inquirySearch,inquirySummary,inquiryBody);
+    // Keep administrator-only filtering outside the protected member support bundle.
+    function filterInquiries() {
+      if(!scope.current())return;
+      inquirySearch.disabled=inquiryBody.getAttribute('aria-busy')==='true';
+      const needle=inquirySearch.value.normalize('NFKC').trim().toLocaleLowerCase('ko-KR');
+      const cards=[...inquiryBody.querySelectorAll('.note-inquiry')];
+      let shown=0;
+      for(const card of cards){
+        const draft=card.querySelector('textarea');
+        const editing=draft&&draft.value!==draft.defaultValue;
+        const matches=[...card.querySelectorAll('p,small')].some(el=>el.textContent.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(needle));
+        card.hidden=!(editing||!needle||matches);
+        if(!card.hidden)shown++;
+      }
+      inquirySummary.textContent=cards.length?`이 페이지 ${cards.length}건 · 표시 ${shown}건`:'';
+    }
+    inquirySearch.addEventListener('input',filterInquiries);
+    const inquiryObserver=new MutationObserver(filterInquiries);
+    inquiryObserver.observe(inquiryBody,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']});
+
     const feedback = el('section', undefined, 'ops-section'), heading = el('div', undefined, 'ops-heading');
     heading.append(el('h3', '의견'), button('새로고침', () => void load()));
     const filters = el('div'), warnings = el('div'), summary = el('p', '', 'ops-summary'), list = el('div', undefined, 'ops-list'), message = el('p', '', 'ops-message');
+    const search=el('input');search.type='search';search.maxLength=100;
+    search.placeholder='불러온 의견 검색';search.setAttribute('aria-label','불러온 의견 검색');
+    search.addEventListener('input',render);
     message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
-    feedback.append(heading, el('p', '고장 제보와 제안을 상태별 최근 100건씩 확인해요. 확인함은 읽음 표시이며, 수정 여부는 Codex 처리 내역에서 확인해요.', 'ops-help'), filters, warnings, summary, list, message);
+    feedback.append(heading, el('p', '고장 제보와 제안을 상태별 최근 100건씩 확인해요. 확인함은 읽음 표시이며, 수정 여부는 Codex 처리 내역에서 확인해요.', 'ops-help'), filters, search, warnings, summary, list, message);
     container.replaceChildren(inquiries, feedback);
 
     async function loadInquiries() {
@@ -286,8 +313,10 @@
       if (!scope.current()) return;
       filters.replaceChildren(); choices(filters, [['open', '새 의견'], ['done', '확인함'], ['all', '전체']], status, value => { status = value; render(); }, '의견 처리 상태');
       warnings.replaceChildren(); warning(warnings, failures, () => void load());
-      const visible = rows.filter(item => status === 'all' || item.status === status);
-      summary.textContent = loading ? '의견을 불러오는 중이에요.' : `현재 ${visible.length.toLocaleString()}건${failures.length ? ' · 일부 목록 확인 필요' : ''}`;
+      const needle=search.value.normalize('NFKC').trim().toLocaleLowerCase('ko-KR');
+      const visible = rows.filter(item => (status === 'all' || item.status === status) &&
+        (!needle || [item.nickname,item.body,item.screen,item.app_version,FEEDBACK_KINDS[item.kind]].some(value=>String(value??'').normalize('NFKC').toLocaleLowerCase('ko-KR').includes(needle))));
+      summary.textContent = loading ? '의견을 불러오는 중이에요.' : `불러온 의견 ${rows.length.toLocaleString()}건 · 현재 ${visible.length.toLocaleString()}건${failures.length ? ' · 일부 목록 확인 필요' : ''}`;
       list.replaceChildren();
       if (!loading && !visible.length) empty(list, failures.length ? '불러온 목록에는 해당 의견이 없어요. 위의 조회 오류도 확인해 주세요.' : '해당하는 의견이 없어요.');
       for (const value of visible) {
@@ -346,7 +375,7 @@
         if (refreshed === false || !scope.current()) return false;
         await load(); return true;
       },
-      destroy() { inquiryController?.destroy?.(); inquiryController = null; scope.destroy(); }
+      destroy() { inquiryObserver.disconnect(); inquiryController?.destroy?.(); inquiryController = null; scope.destroy(); }
     };
   }
 

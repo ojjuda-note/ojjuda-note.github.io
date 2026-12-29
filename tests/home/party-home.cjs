@@ -6,7 +6,7 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname,'../..');
 const read = file=>fs.readFileSync(path.join(root,file),'utf8');
 const screen = async (browser,guest=false,params='')=>{
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:params?.includes('guideCapture')?2:1});
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:params?.includes('guideCapture')?3:1});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message,e.stack?.split('\n')[1])});
   page.setDefaultTimeout(5000);
@@ -512,14 +512,20 @@ test('Render current Lounge guide screenshot',async t=>{
  await page.evaluate(()=>document.fonts.ready);
  await page.evaluate(()=>window.scrollTo(0,0));
  if(process.env.GUIDE_RENDER_ROOT) {
-   const output=path.join(process.env.GUIDE_RENDER_ROOT,'assets/guide/lounge-together-current.jpg');
+   const output=path.join(process.env.GUIDE_RENDER_ROOT,'assets/guide/lounge-together-current.png');
    fs.mkdirSync(path.dirname(output),{recursive:true});
-   await page.screenshot({path:output,type:'jpeg',quality:88,animations:'disabled'});
-   assert.ok(fs.statSync(output).size>10000);
+   await page.screenshot({path:output,type:'png',animations:'disabled'});
+   const png=fs.readFileSync(output);
+   assert.ok(png.length>10000);
+   assert.equal(png.readUInt32BE(16),1170);
+   assert.equal(png.readUInt32BE(20),2532);
  }
- // The logo opens the member directory. The game shortcut returns to the hub.
+ // The logo always opens the actual hub. The separately named member tab opens the directory.
  await page.locator('.bottomnav [data-tab=arcade]').click();
  await page.locator('.topbar .brand-home').click();
+ await page.locator('[data-party-home]').waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('tab'),'hub');
+ await page.locator('.bottomnav [data-tab=hub]').click();
  const groups=page.locator('#world-group-tab');
  await groups.locator('agit-sky[directory]').waitFor();
  assert.equal(new URL(page.url()).searchParams.get('tab'),'group');

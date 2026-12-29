@@ -636,7 +636,7 @@ let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
 function analyzeTagBody(body) {
   if (tagAnalysis?.body === body) return tagAnalysis.result;
   if (!body.trim()) return Promise.resolve([]);
-  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=3')
+  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=4')
     .then(module => module.loadTagger()).then(ready => wordTagger = ready)
     .catch(error => { wordTaggerLoading = null; throw error; });
   const result = wordTaggerLoading.then(analyze => analyze(body))
@@ -1283,7 +1283,7 @@ function fitPhotoQuote(photo, quote, tagRow) {
   // Measure at the authored CSS size first so a short wide line is not penalized by its character count.
   quote.style.fontSize = '';
   if (inkCards.get(photo)?.canvas.dataset.inkReady === 'true') return;
-  if (photo.closest('#feed-list') && parseFloat(getComputedStyle(quote).fontSize) > 24) quote.style.fontSize = '24px';
+  if (photo.closest('#feed-list') && parseFloat(getComputedStyle(quote).fontSize) > 20) quote.style.fontSize = '20px';
   if (!photoQuoteClipped(photo, quote, tagRow)) return;
   const authored = parseFloat(getComputedStyle(quote).fontSize);
   let best = Math.min(photo.closest('#feed-list') ? 15 : 12, authored);

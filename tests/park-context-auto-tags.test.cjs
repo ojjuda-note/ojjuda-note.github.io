@@ -20,6 +20,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
   assert.deepEqual(extract('할 수 있다. 그 거 뭐야. 이 것은 뭐야.'), [], '의존명사와 보조용언은 태그가 되지 않는다');
   assert.deepEqual(extract('화가 났다. 짜증이 났다.'), ['짜증'], '한 글자 명사와 가벼운 동사는 자동 태그가 되지 않는다');
   assert.deepEqual(extract('#밥 #하다 그냥 했다.'), ['밥','하다'], '직접 쓴 태그는 그대로 남는다');
+  assert.deepEqual(extract('오다 가다 틀리다 묻다 팔다 널다 #오다'), ['오다']);
   assert.deepEqual(extract(''), []);
 
   const source = read('note/preview.js');

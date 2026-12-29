@@ -1,6 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 test('health tips are appropriate for Korean time and remain valid across dates',async()=>{
- const {dailyTipIndex}=await import('../features/lifetime/health/time-tip.mjs');
+ const {dailyTipIndex,dailyTipHeadline}=await import('../features/lifetime/health/time-tip.mjs');
+ assert.equal(dailyTipHeadline(4,20,'오후 커피 한 잔 바꿔 보기'),'잠들기 전에는 카페인 없는 음료로');
+ assert.equal(dailyTipHeadline(4,15,'오후 커피 한 잔 바꿔 보기'),'오후 커피 한 잔 바꿔 보기');
  for(let d=-10;d<=30;d++){
   for(const hour of [0,2,20,23])assert.ok([0,4].includes(dailyTipIndex(d,hour)));
   for(const hour of [6,10,12])assert.ok([1,2,3,5].includes(dailyTipIndex(d,hour)));
