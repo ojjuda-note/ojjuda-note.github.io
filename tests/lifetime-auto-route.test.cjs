@@ -27,3 +27,18 @@ test('compact notice shows steps and kilometres without a second line',()=>{
  assert.doesNotMatch(recording,/setContentText|탭하면|측정 중/);
  assert.ok(recording.includes('"%,d걸음 · %.2f km",n,n*strideCm(c)/100000.0'));
 });
+
+test('ongoing recording uses a new badge-free channel without overriding a blocked legacy channel',()=>{
+ assert.match(recording,/LEGACY_CHANNEL="lifetime_recordings_v1"/);
+ assert.match(recording,/CHANNEL="lifetime_recordings_v2"/);
+ assert.match(recording,/if\(ch==null\)ch=m\.getNotificationChannel\(LEGACY_CHANNEL\);[\s\S]*?IMPORTANCE_NONE\)return false/);
+ assert.match(recording,/if\(m\.getNotificationChannel\(CHANNEL\)!=null\)return;/);
+ assert.match(recording,/if\(legacy!=null && legacy\.getImportance\(\)==NotificationManager\.IMPORTANCE_NONE\)return;/);
+ assert.match(recording,/new NotificationChannel\(CHANNEL,[\s\S]*?legacy\.getImportance\(\)\);[\s\S]*?ch\.setShowBadge\(false\);[\s\S]*?m\.createNotificationChannel\(ch\);/);
+ assert.match(recording,/ch\.setSound\(legacy\.getSound\(\),legacy\.getAudioAttributes\(\)\)/);
+ assert.match(recording,/ch\.enableVibration\(legacy\.shouldVibrate\(\)\)/);
+ assert.doesNotMatch(recording,/deleteNotificationChannel\(/);
+ assert.match(recording,/ensureRecordingChannel\(m\);[\s\S]*?if\(!alertsEnabled\(this\)\)/);
+ assert.match(recording,/new Notification\.Builder\(this,CHANNEL\)/);
+ assert.match(recording,/\.setOngoing\(true\)\.setOnlyAlertOnce\(true\)/);
+});

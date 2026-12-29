@@ -9,7 +9,8 @@ import android.os.IBinder;
 /** Both services share one ongoing notification and retain independent stop actions. */
 abstract class Recording extends Service {
     static final String STOP="kr.ojjuda.lifetime.STOP";
-    static final String CHANNEL="lifetime_recordings_v1";
+    private static final String LEGACY_CHANNEL="lifetime_recordings_v1";
+    static final String CHANNEL="lifetime_recordings_v2";
     static volatile int generation;
     static volatile String issue="";
     private static final int NOTICE=120;
@@ -22,9 +23,38 @@ abstract class Recording extends Service {
         if(!m.areNotificationsEnabled())return false;
         if(Build.VERSION.SDK_INT>=26){
             NotificationChannel ch=m.getNotificationChannel(CHANNEL);
+            // Until migration completes, respect the previously installed channel's opt-out.
+            if(ch==null)ch=m.getNotificationChannel(LEGACY_CHANNEL);
             if(ch!=null && ch.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
         }
         return true;
+    }
+
+    // Android does not let apps change showBadge on an already registered channel.
+    // Keep the old channel for its existing settings and create the badge-free channel once.
+    @android.annotation.TargetApi(26)
+    private static void ensureRecordingChannel(NotificationManager m) {
+        if(m.getNotificationChannel(CHANNEL)!=null)return;
+        NotificationChannel legacy=m.getNotificationChannel(LEGACY_CHANNEL);
+        if(legacy!=null && legacy.getImportance()==NotificationManager.IMPORTANCE_NONE)return;
+        NotificationChannel ch=new NotificationChannel(CHANNEL,"걸음과 경로 기록",
+            legacy==null?NotificationManager.IMPORTANCE_LOW:legacy.getImportance());
+        ch.setShowBadge(false);
+        if(legacy!=null){
+            ch.setSound(legacy.getSound(),legacy.getAudioAttributes());
+            ch.setVibrationPattern(legacy.getVibrationPattern());
+            ch.enableVibration(legacy.shouldVibrate());
+            ch.enableLights(legacy.shouldShowLights());
+            ch.setLightColor(legacy.getLightColor());
+            ch.setLockscreenVisibility(legacy.getLockscreenVisibility());
+            ch.setGroup(legacy.getGroup());
+        }
+        m.createNotificationChannel(ch);
+        if(legacy!=null && m.getNotificationChannel(CHANNEL)!=null){
+            // Retain the old channel for rollback; do not delete its user settings.
+            legacy.setName("걸음과 경로 기록 (이전)");
+            m.createNotificationChannel(legacy);
+        }
     }
 
     static void begin(Context c,Class<? extends Recording> type) {
@@ -48,7 +78,7 @@ abstract class Recording extends Service {
         try{
             if(Build.VERSION.SDK_INT>=26){
                 NotificationManager m=getSystemService(NotificationManager.class);
-                m.createNotificationChannel(new NotificationChannel(CHANNEL,"걸음과 경로 기록",NotificationManager.IMPORTANCE_LOW));
+                ensureRecordingChannel(m);
             }
             if(!alertsEnabled(this)){finish("알림을 켜고 다시 시작해 주세요.");return START_NOT_STICKY;}
             Notification note=buildNotice(walk||WalkService.active,!walk||PathService.active);
