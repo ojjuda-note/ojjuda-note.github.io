@@ -86,8 +86,12 @@ const sdk = `window.supabase={createClient:()=>{
    await page.getByRole('button',{name:'확대 사진 닫기'}).click();
    // Check the real legacy navigation while blocking any external request.
    await context.route(play,route=>route.fulfill({contentType:'text/html',body:'<title>Play destination fixture</title>'}));
-   await page.goto(origin+'/download.html?app=focus&from=world');
-   await page.waitForURL(play);
+   // location.replace() can abort the intermediate document before its load event.
+   // The final Play URL, not the transient page, is the required navigation result.
+   await Promise.all([
+     page.waitForURL(play),
+     page.goto(origin+'/download.html?app=focus&from=world',{waitUntil:'commit'}).catch(error=>{if(!String(error).includes('net::ERR_ABORTED'))throw error;})
+   ]);
    assert.equal(page.url(),play);
    console.log('Guide names and legacy camera installation route verified.');
 
