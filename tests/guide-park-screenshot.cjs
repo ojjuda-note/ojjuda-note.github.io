@@ -74,7 +74,7 @@ const sdk = `window.supabase={createClient:()=>{
    await page.goto(origin+'/guide.html');
    for(const width of [320,344,390,673,768,1024]){
      await page.setViewportSize({width,height:844});
-     const sizes=await page.locator('.feature-list dt a').evaluateAll(links=>links.map(link=>({name:link.textContent,rects:link.getClientRects().length,wrap:getComputedStyle(link).whiteSpace,right:link.getBoundingClientRect().right})));
+     const sizes=await page.locator('.feature-list[aria-label="오쭈다 6개 앱"] dt a').evaluateAll(links=>links.map(link=>({name:link.textContent,rects:link.getClientRects().length,wrap:getComputedStyle(link).whiteSpace,right:link.getBoundingClientRect().right})));
      assert.equal(sizes.length,6);
      assert.ok(sizes.every(s=>s.rects===1&&s.wrap==='nowrap'&&s.right<=width+1),JSON.stringify(sizes));
    }

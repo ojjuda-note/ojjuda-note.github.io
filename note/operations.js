@@ -259,7 +259,31 @@
     let inquiryController = null;
     const inquiries = el('section', undefined, 'ops-section');
     inquiries.append(el('h3', '문의·답변'), el('p', '오쭈다에서 접수한 문의에 답변해요.', 'ops-help'));
-    const inquiryBody = el('div', undefined, 'ops-inquiries'); inquiries.append(inquiryBody);
+    const inquirySearch=el('input'), inquirySummary=el('p','','ops-summary');
+    inquirySearch.type='search';inquirySearch.maxLength=100;
+    inquirySearch.placeholder='이 페이지 문의·답변 검색';inquirySearch.setAttribute('aria-label','이 페이지 문의·답변 검색');
+    inquirySummary.setAttribute('role','status');
+    const inquiryBody = el('div', undefined, 'ops-inquiries'); inquiries.append(inquirySearch,inquirySummary,inquiryBody);
+    // Keep administrator-only filtering outside the protected member support bundle.
+    function filterInquiries() {
+      if(!scope.current())return;
+      inquirySearch.disabled=inquiryBody.getAttribute('aria-busy')==='true';
+      const needle=inquirySearch.value.normalize('NFKC').trim().toLocaleLowerCase('ko-KR');
+      const cards=[...inquiryBody.querySelectorAll('.note-inquiry')];
+      let shown=0;
+      for(const card of cards){
+        const draft=card.querySelector('textarea');
+        const editing=draft&&draft.value!==draft.defaultValue;
+        const matches=[...card.querySelectorAll('p,small')].some(el=>el.textContent.normalize('NFKC').toLocaleLowerCase('ko-KR').includes(needle));
+        card.hidden=!(editing||!needle||matches);
+        if(!card.hidden)shown++;
+      }
+      inquirySummary.textContent=cards.length?`이 페이지 ${cards.length}건 · 표시 ${shown}건`:'';
+    }
+    inquirySearch.addEventListener('input',filterInquiries);
+    const inquiryObserver=new MutationObserver(filterInquiries);
+    inquiryObserver.observe(inquiryBody,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']});
+
     const feedback = el('section', undefined, 'ops-section'), heading = el('div', undefined, 'ops-heading');
     heading.append(el('h3', '의견'), button('새로고침', () => void load()));
     const filters = el('div'), warnings = el('div'), summary = el('p', '', 'ops-summary'), list = el('div', undefined, 'ops-list'), message = el('p', '', 'ops-message');
@@ -351,7 +375,7 @@
         if (refreshed === false || !scope.current()) return false;
         await load(); return true;
       },
-      destroy() { inquiryController?.destroy?.(); inquiryController = null; scope.destroy(); }
+      destroy() { inquiryObserver.disconnect(); inquiryController?.destroy?.(); inquiryController = null; scope.destroy(); }
     };
   }
 

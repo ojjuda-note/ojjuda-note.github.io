@@ -73,7 +73,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
     await feedbackSearch.fill('저녁 화면');
     assert.equal(await support.locator('[data-operation-id="feedback:feedback-1"]').count(),1);
     const inquiryArea = support.locator('.ops-inquiries');
-    const inquirySearch=inquiryArea.getByRole('searchbox',{name:'이 페이지 문의·답변 검색'});
+    const inquirySearch=support.getByRole('searchbox',{name:'이 페이지 문의·답변 검색'});
     await inquirySearch.fill('검증용 문의 30');
     assert.equal(await inquiryArea.locator('.note-inquiry:visible').count(),1);
     await inquirySearch.fill('없는 검색어');
