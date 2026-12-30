@@ -252,7 +252,7 @@
       } else applyStaticChecks();
       if (data?.state) updateProgress();
     } catch {
-      if (version === checkVersion) status.textContent = '서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.';
+      if (version === checkVersion) showBoardStatus('서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.');
     }
   }
 
