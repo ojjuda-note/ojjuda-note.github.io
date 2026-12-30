@@ -51,6 +51,15 @@ h4 { font-size: .9rem; }
 .top-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .muted, .snapshot, .package, .checklist small { color: var(--muted); font-size: .875rem; }
 .snapshot { margin-top: .4rem; }
+.board-status {
+  margin: 1rem 0;
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: #fff8e8;
+  color: #754000;
+  font-size: .925rem;
+}
 .card {
   min-width: 0;
   padding: clamp(.875rem, 2vw, 1.25rem);
