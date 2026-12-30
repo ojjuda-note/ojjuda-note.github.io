@@ -233,10 +233,10 @@ function storedParkChoice(accountId){
   return null;
 }
 function parkChoice(accountId){
-  if(!accountId)return {enabled:true,version:0};
+  if(!accountId)return {enabled:false,version:0};
   const cached=parkChoices.get(accountId);
   if(cached)return cached;
-  const choice=storedParkChoice(accountId)||{enabled:true,version:0};
+  const choice=storedParkChoice(accountId)||{enabled:false,version:0};
   parkChoices.set(accountId,choice);
   return choice;
 }

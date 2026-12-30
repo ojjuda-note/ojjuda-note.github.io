@@ -8,7 +8,7 @@ const storage=map=>({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String
 const settle=()=>new Promise(setImmediate);
 
 function fixture(){
-  const local=new Map(),peers=new Set();
+  const local=new Map([['ojjuda-note-composer-settings-v1:member',JSON.stringify({locationEnabled:true})]]),peers=new Set();
   let now=Date.parse('2026-12-10T00:00:00Z');
   class Channel {
     constructor(){peers.add(this);}

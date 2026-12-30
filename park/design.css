@@ -437,3 +437,21 @@ html[data-oj=park] .note-collection-tabs button {white-space:normal}
 #main .park-photo-cards .card-actions .action-count,
 #main .park-photo-cards .card-actions [data-reaction="like"] .action-count {font-size:18px}
 #composer-backdrop .compose-photo #compose-text {overflow-y:auto;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+
+/* Feed/reply text remains readable even when the original uses delicate ink art.
+   A separate native reading line accompanies the original calligraphy. */
+#main :is(#feed-list,#reply-list) .photo:is(.note-font-handwriting,.ju-font-letter) .card-quote {
+  font-family:var(--font-d,system-ui,sans-serif);
+  font-size:clamp(20px,5.65vw,22px);
+  font-weight:550;
+  line-height:1.55;
+  color:#29231e;
+  background:#fff9ef;
+  text-shadow:none;
+}
+
+#main .park-reading-copy {
+  margin:0 0 8px;padding:12px 14px;border-radius:12px;
+  background:#fff9ef;color:#29231e;font:550 clamp(20px,5.65vw,22px)/1.55 system-ui,sans-serif;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+}

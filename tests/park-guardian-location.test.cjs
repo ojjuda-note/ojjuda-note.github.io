@@ -33,6 +33,7 @@ function fixture() {
     }
   });
   vm.runInContext(source, sandbox);
+  sandbox.OjjudaLocation.setParkChoice('youth',true);
   return { state, api: sandbox.OjjudaLocation, db,
     read: opts => sandbox.OjjudaLocation.readPosition({ db, accountId: 'youth', ...opts }) };
 }

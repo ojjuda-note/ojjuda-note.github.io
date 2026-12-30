@@ -48,12 +48,15 @@ function runtime(){
 test('a Park read and switch never ask or change the Pajang preference',async()=>{
   const {store,page}=runtime();
   const p=page({enabled:false});            // 파장 레이더는 꺼져 있는 계정
+  assert.equal(p.api.parkChoice('member').enabled,false,'new Park choices are off');
+  await assert.rejects(p.read(),{code:'disabled'});
+  p.api.setParkChoice('member',true);
   const position=await p.read();
   assert.equal(position.latitude,37.5665,'Park still gets its fix');
   assert.equal(p.state.prefReads,0,'a Park read never asks the Pajang preference');
-  assert.equal(p.api.parkChoice('member').enabled,true,'Park opens on by default');
-  assert.deepEqual({...p.api.setParkChoice('member',false)},{enabled:false,version:1});
-  assert.equal(store.get('ojjuda.park.location-enabled:member'),'{"enabled":false,"version":1}');
+  assert.equal(p.api.parkChoice('member').enabled,true,'Park retains explicit opt-in');
+  assert.deepEqual({...p.api.setParkChoice('member',false)},{enabled:false,version:2});
+  assert.equal(store.get('ojjuda.park.location-enabled:member'),'{"enabled":false,"version":2}');
   assert.equal(p.state.prefReads,0,'the Park switch never writes the Pajang preference');
   await assert.rejects(p.read(),{code:'disabled'});
 });
@@ -61,6 +64,7 @@ test('a Park read and switch never ask or change the Pajang preference',async()=
 test('a Pajang turn-off neither turns Park off nor cancels a Park fix',async()=>{
   const {page}=runtime();
   const p=page({enabled:true,hold:true});
+  p.api.setParkChoice('member',true);
   const pending=p.read({fresh:true});
   await settle();
   assert.equal(p.state.calls,1);
@@ -75,6 +79,7 @@ test('a Pajang turn-off neither turns Park off nor cancels a Park fix',async()=>
 test('another Park tab turning location off reaches this page',async()=>{
   const {page}=runtime();
   const first=page(),second=page();
+  first.api.setParkChoice('member',true);await settle();
   const seen=[];
   second.api.observePark('member',choice=>seen.push(choice.enabled));
   first.api.setParkChoice('member',false);
@@ -87,6 +92,7 @@ test('another Park tab turning location off reaches this page',async()=>{
 test('Park still needs the guardian decision before a fix',async()=>{
   const {page}=runtime();
   const p=page({guardian:false});
+  p.api.setParkChoice('member',true);
   await assert.rejects(p.read(),{code:'guardian'});
   assert.equal(p.state.calls,0);
 });
@@ -107,5 +113,5 @@ test('forget keeps the saved Park choice and never lends it to another account',
   assert.equal(p.api.parkChoice('member').enabled,false);
   p.api.forget('member');
   assert.equal(p.api.parkChoice('member').enabled,false,'a saved off choice survives a reload');
-  assert.equal(p.api.parkChoice('other-account').enabled,true,'another account starts on');
+  assert.equal(p.api.parkChoice('other-account').enabled,false,'another account starts off');
 });

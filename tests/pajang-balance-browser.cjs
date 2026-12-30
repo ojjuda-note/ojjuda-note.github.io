@@ -149,6 +149,10 @@ async function run(){
         'the budget rides the date line above the question at '+width+'px');
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.waitForTimeout(60);
+      if(width<=430){
+        const lastChoice=await page.locator('.balance-choice').last().boundingBox(), nav=await menu.boundingBox();
+        assert.ok(lastChoice.y+lastChoice.height<=nav.y+1,'last choice is above bottom menu at '+width+'px: '+JSON.stringify({lastChoice,nav}));
+      }
       await page.screenshot({path:path.join(artifacts,'hero-'+width+'.png'),animations:'disabled',fullPage:false});
       await showAnswers();
       await noOverflow(page,'feed at '+width+'px');
@@ -169,7 +173,11 @@ async function run(){
     await page.locator('.balance-results').waitFor();
     assert.equal(await page.locator('.balance-read').count(),1,'a psychological game explains the chosen side');
     assert.ok((await page.locator('.balance-read').textContent()).includes(question.notes[0]));
-    await page.locator('.balance-reason textarea').fill('이쪽이 더 솔직해서');
+    const reason=page.locator('.balance-reason textarea');
+    await reason.evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+    const reasonRect=await reason.boundingBox(),navRect=await menu.boundingBox();
+    assert.ok(reasonRect.y+reasonRect.height<=navRect.y+1,'heart input not covered by navigation');
+    await reason.fill('이쪽이 더 솔직해서');
     await page.locator('.balance-reason button').click();
     await page.waitForFunction(()=>window.balanceFixture.tally.reason==='이쪽이 더 솔직해서');
     assert.match(await page.locator('.balance-reason textarea').inputValue(),/이쪽이 더 솔직해서/,'the saved heart stays in the box');
