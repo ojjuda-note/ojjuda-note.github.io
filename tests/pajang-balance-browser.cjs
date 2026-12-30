@@ -82,6 +82,7 @@ async function run(){
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
     .replace('<main id="gate"','<main hidden id="gate"')
     .replace('id="station" hidden','id="station"')
+    .replace('<ojjuda-app-switcher current="pajang"></ojjuda-app-switcher>','<ojjuda-app-switcher current="pajang"><button class="od-launch-button">다른 앱</button></ojjuda-app-switcher>')
     .replace('</body>','<script src="/fixture.js"></script><script src="/program.js"></script></body>');
   const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
     ?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{});
@@ -167,6 +168,19 @@ async function run(){
       await page.screenshot({path:path.join(artifacts,'feed-'+width+'.png'),animations:'disabled'});
     }
 
+    // On a short landscape or desktop window the masthead switcher and
+    // all three choices must fit without the dock masking a touch target.
+    await page.setViewportSize({width:681,height:468});
+    await showToday();
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.waitForTimeout(120);
+    const shortNav=await menu.boundingBox();
+    for(const choice of await page.locator('.balance-choice').all()){
+      const rect=await choice.boundingBox();
+      assert.ok(rect.height>=52&&rect.y+rect.height<=shortNav.y+1,'short viewport choice remains above dock: '+JSON.stringify({rect,shortNav}));
+    }
+    await noOverflow(page,'short viewport');
+    await page.screenshot({path:path.join(artifacts,'hero-681x468.png'),animations:'disabled'});
     await page.setViewportSize({width:390,height:844});
     await showToday();
     await page.locator('.balance-choice').first().click();

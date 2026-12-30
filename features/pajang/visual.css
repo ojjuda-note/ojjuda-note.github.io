@@ -527,3 +527,25 @@ html:has(body.pj3 #station:not([hidden])){scroll-padding-bottom:calc(100px + env
   .pj3 #station .pj-visual-today.pj-today-editorial .pajang-question-card{padding-block:9px}
   .pj3 #station .pj-visual-today.pj-today-editorial .letter-copy{gap:6px}
 }
+
+/* A short, wide viewport has room across the screen, not below it.
+   Keep the same destinations and touch targets; place the app switcher on
+   the masthead row and the choices side by side instead of under the dock. */
+@media (min-width:520px) and (max-height:650px){
+  body.pj3>.pajang-mast{display:flex;align-items:center;justify-content:center}
+  body.pj3>.pajang-mast>.pajang-mast-inner{flex:1;min-width:0;width:auto;margin:0;padding-inline:12px;min-height:54px;height:54px}
+  body.pj3>.pajang-mast>.od-pajang-quick{flex:none;padding:0 12px 0 0}
+  .pj3 #station .station-layout>.station-content.wrap:has(.today-page:not([hidden]) .pj-today-editorial){padding-top:4px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .today-actions.is-top{margin-bottom:2px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pajang-question-card{padding:8px 14px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .letter-copy{gap:5px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .letter-date{margin-bottom:3px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pajang-question-card h1{font-size:22px;line-height:1.4}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-question-context{margin-bottom:3px;line-height:1.45}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-question-scene{display:none}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-answer-heading{margin-bottom:3px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choice-help{margin:0 3px 4px}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choices{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choices>.pj-visual-choice{min-height:52px;padding:8px 10px;gap:6px;align-items:center}
+  .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choices>.pj-visual-choice:not(:first-child)::before{left:0;right:auto;top:8px;bottom:8px;width:1px;height:auto}
+}
