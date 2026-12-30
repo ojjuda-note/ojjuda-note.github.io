@@ -1,0 +1,34 @@
+name: Transfer date data (one-time)
+on:
+  push:
+    branches: [transfer/date-20261231-2298]
+    paths: ['.github/workflows/transfer-date-20261231.yml']
+permissions:
+  contents: write
+jobs:
+  verify-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            .github
+            date
+            features/date-guide
+            features/doori
+            games/certified-restaurants
+            games/festival-schedule
+            ops
+      - name: Reproduce and verify pinned data
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^ 2>/dev/null || true)" != "ce6c161289ec3330200aff575e91ced06847333a"
+          git fetch --no-tags --depth=1 origin 007263df48ec28b94845f14271b57dd829bb54b0 ce6c161289ec3330200aff575e91ced06847333a
+          node .github/transfer-date-20261231.mjs
+          git diff --check
+          git add -- date/index.html features/date-guide/places.json features/date-guide/exclusions.json features/date-guide/registrations.js ops/date-guide-audit.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Transfer verified date data blobs'
+          test "${GITHUB_REF}" = "refs/heads/transfer/date-20261231-2298"
+          git push origin HEAD:refs/heads/transfer/date-20261231-2298
