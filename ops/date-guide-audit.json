@@ -23,7 +23,7 @@
     "제주"
   ],
   "nextRegionIndex": 7,
-  "lastReviewDate": "2026-12-30",
+  "lastReviewDate": "2026-12-31",
   "schedule": {
     "title": "오쭈다 데이트 갱신",
     "timezone": "Asia/Seoul",
@@ -62469,6 +62469,467 @@
             "https://981park.com/PARK"
           ]
         }
+      ]
+    },
+    {
+      "id": "sejong-regional-20261229",
+      "date": "2026-12-29",
+      "kind": "regional-review",
+      "region": "세종",
+      "scope": "12/28 미병합 로컬 인계 복구, 세종 신규·기존 위치/운영 재확인. 우선 재점검 및 지역 후보 조사 미완료로 nextRegionIndex=7 유지.",
+      "sourceCommit": "75ccf5de4e21d3149f4b0e8fb1c4315c88e23d5e",
+      "addedPlaceIds": [
+        "date-sejong-open-storage"
+      ],
+      "updatedPlaceIds": [
+        "date-daejeon-museum-art",
+        "date-user-20261222-037"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "국립박물관단지 개방형수장고",
+          "placeIds": [
+            "date-sejong-open-storage"
+          ],
+          "decision": "new",
+          "reviewedAt": "2026-12-29",
+          "result": "12/28 미병합 로컬 작업의 기존 ID를 재사용. 현재 main 전체 원본 및 맛집 개별 JSON 대조 결과 중복 없음. 일반 관람 화~금 무료, 예약 없이 10:00~11:30 및 14:00~16:00. 별도 프로그램 예약과 구별.",
+          "sourceChecks": [
+            {
+              "url": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/guide/center/CenterUI",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/guide/storage/info/StorageInfoUI?lang=ko",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": [
+            "개별 공식 수치 좌표 및 파일별 사진 재사용권 미확인"
+          ]
+        },
+        {
+          "name": "대전시립미술관",
+          "placeIds": [
+            "date-daejeon-museum-art"
+          ],
+          "decision": "update",
+          "reviewedAt": "2026-12-29",
+          "result": "공식 버스 606·618·911 및 정부청사역 3번 출구 도보 20분. 기존 휴관·위치·등록일 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "name": "카페45(메타45카페)",
+          "placeIds": [
+            "date-user-20261222-037"
+          ],
+          "decision": "update",
+          "reviewedAt": "2026-12-29",
+          "result": "관광공사 안내의 전용 승강기·출입 동선만 보완. 상세 지도 POST HTTP 500 및 HTML 내 수치 좌표 없음. 좌표 null 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4eb5cf5d-997d-417b-9e24-ff50aa0d7219",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "name": "세컨드세컨드",
+          "placeIds": [
+            "date-sejong-second-second"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-29",
+          "result": "관광공사 설명 확인. 지도 POST HTTP 500 및 HTML 내 수치 좌표 없음. 기존 좌표·운영시간 및 확인일 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "name": "금강수목원 야외 산책로",
+          "placeIds": [
+            "official:sejong-geumgang-arboretum-outdoor"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-29",
+          "result": "지자체 임시 야외 개방 안내 및 관광공사 안내 확인. 산림박물관·휴양림 재개 및 2027년 요금 근거 없음. 기존 노출 범위 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e14ac5ce-de1e-45b1-be1c-87b444e4ee71",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "name": "초이자동차극장",
+          "placeIds": [
+            "date-sejong-choi-drive-in"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-29",
+          "result": "운영자 검색 결과에 주소·상영 안내가 있으나 공식 지도 도메인 DNS 실패. 수치 좌표 미확인. 기존값 유지.",
+          "sourceChecks": [],
+          "limitations": [
+            "https://choicinema.co.kr/shopinfo/map.html DNS 실패"
+          ]
+        },
+        {
+          "name": "쥬라리움 세종점",
+          "placeIds": [
+            "date-sejong-zoorarium"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-29",
+          "result": "기존 운영자 웹사이트 호스팅 만료, 새 사이트는 PG 심사용이며 주소 검색 지도 링크만 제공. 폐업 근거 아님. 좌표·기존 상태·확인일 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://zoorarium.mega-mkt.com/sejong",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://zoorarium.com/branches/sejong",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "priorityRecheckResults": [
+        {
+          "id": "official:sejong-geumgang-arboretum-outdoor",
+          "result": "야외 일부 임시개방 유지. 2027년 재개·요금 미확인; 우선 재점검 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://sejong.childcare.go.kr/ccef/areaevent/AreaEventSl.jsp?AREAEVENTSEQ=11439&flag=Sl",
+              "checkedAt": "2026-12-29",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "photoReview": {
+        "added": 0,
+        "result": "개방형수장고·카페45·세컨드세컨드 공식 자료 및 세종관광아카이브 검색에서 해당 파일별 사용권 검증 불가. 기존 사진 보존."
+      },
+      "coordinateReview": {
+        "corrected": 0,
+        "remainingNull": 342,
+        "scope": "places.json",
+        "result": "공식 수치 좌표 확인 실패; 위치값 추정하지 않음.",
+        "remainingNullByCatalog": {
+          "places": 342,
+          "walks": 143,
+          "drives": 0
+        }
+      },
+      "limitations": [
+        "나머지 기한 도래 우선 재점검·지역 조사 미완료; 다음 지역 이동하지 않음",
+        "신규 사진 0장",
+        "12/28 후보 192개는 기존 #2296 병합 기록 사용"
+      ],
+      "registrationRepair": {
+        "count": 97,
+        "firstParentMergeCommits": {
+          "ed5ef2372f2d4001304bf0333b594b2ad66ea734": 27,
+          "869cf92ab9bcd8c3b16a21aab8e1ccf0ca6bffa4": 70
+        },
+        "reason": "12/27 및 12/28 병합 자료의 최초 등록 인덱스 누락. 각 병합과 직전 부모의 원본 ID 차집합 및 커밋 시간으로 복구. 기존 기록 시간은 불변."
+      },
+      "localValidation": {
+        "data": "passed",
+        "dateAndDooriTests": "109/109 passed",
+        "sourceLayout": "passed: 162 moves, 17 functions, 3588 references (source sparse checkout)",
+        "diffCheck": "passed",
+        "registrations": "97 previous missing IDs restored at verified original merge timestamps; 1 new ID generated with canonical script"
+      }
+    },
+    {
+      "id": "sejong-regional-20261230",
+      "date": "2026-12-30",
+      "kind": "regional-review",
+      "region": "세종",
+      "sourceCommit": "93c1d9b32844656b5bdc09a84a36f5fc3eef9f7a",
+      "scope": "PR 2298 재개: 최신 main과 충돌 해결, 신규 후보 및 좌표 확인 시도. 지역 조사·기한 도래 우선 점검 미완료로 순환 유지.",
+      "addedPlaceIds": [
+        "date-sejong-seedling-platform"
+      ],
+      "updatedPlaceIds": [
+        "date-sejong-open-storage"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "국립박물관단지 개방형수장고",
+          "placeIds": [
+            "date-sejong-open-storage"
+          ],
+          "decision": "update",
+          "result": "공식 예약 및 시설 안내 재확인: 공휴일 제외 화~금 무료 예약 없는 일반 관람. 12/29 미병합 신규 ID 보존.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/guide/storage/info/StorageInfoUI?lang=ko",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세종묘목플랫폼",
+          "placeIds": [
+            "date-sejong-seedling-platform"
+          ],
+          "decision": "new",
+          "result": "세종시 공식 8월 소개의 전시판매장·온실·체험 및 주소와 11/27 시의회 조합 운영 답변 확인. 운영시간·휴무·좌표·프로그램별 예약·요금은 미확인.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4917",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://council.sejong.go.kr/cms/mntsMmbrSimpleViewer.do?mntsId=6923&var08=MBR000091",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세종전통문화체험관",
+          "placeIds": [],
+          "decision": "hold",
+          "result": "한국관광공사 국문 안내 연중무휴와 영문 안내 월요일 휴무가 서로 다르고 운영자 페이지 접근 실패. 공식 운영 확인 전 보류.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://access.visitkorea.or.kr/ms/detail.do?cotId=ef1865f9-65e4-421c-a152-f1dedf9e7c17",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=219493",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "목인동 생태체험교육농장",
+          "placeIds": [],
+          "decision": "hold",
+          "result": "시정소식지 체험 최소 8인 사전 협의. 2인 방문 가능 근거 미확인.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4857",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "카페45(메타45카페)",
+          "placeIds": [
+            "date-user-20261222-037"
+          ],
+          "decision": "hold",
+          "result": "관광공사 주소·출입 동선 확인, 검색에 나타난 제3자 수치 좌표가 상이하고 공식 직접 좌표 미확인. null 보존.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4eb5cf5d-997d-417b-9e24-ff50aa0d7219",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "전의농촌체험휴양마을",
+          "placeIds": [],
+          "decision": "hold",
+          "result": "시정소식지 체험 최소 15인 사전예약 조건으로 2인 체험 불확실.",
+          "reviewedAt": "2026-12-30",
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4857",
+              "checkedAt": "2026-12-30",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "photoReview": {
+        "added": 0,
+        "result": "새 후보의 공식 소개 사진 재사용 권리 개별 확인 불가; 기존 사진 유지."
+      },
+      "coordinateReview": {
+        "corrected": 0,
+        "remainingNull": 369,
+        "scope": "places.json",
+        "result": "공식 직접 수치 근거 미확인, 임의 좌표 미등록."
+      },
+      "limitations": [
+        "우선 재점검 및 나머지 지역 후보 조사 미완료",
+        "최신 12/29 전국 첨부의 기존 main user-candidates-20261229 기록 보존"
+      ],
+      "registrationRepair": {
+        "count": 41,
+        "firstParentMergeCommit": "8ba6c0f3cd697d83750b4ae6434d327ed869606f",
+        "reason": "12/29 전국 배치의 최초 병합 기준으로 누락 등록시각 복구"
+      }
+    },
+    {
+      "id": "sejong-recovery-20261231",
+      "date": "2026-12-31",
+      "kind": "recovery",
+      "region": "세종",
+      "scope": "PR #2298 기존 미병합 회차만 최신 main과 통합. 12/30 전국 배치 보존.",
+      "sourceCommit": "007263df48ec28b94845f14271b57dd829bb54b0",
+      "addedPlaceIds": [],
+      "updatedPlaceIds": [
+        "date-sejong-seedling-platform",
+        "date-sejong-open-storage"
+      ],
+      "excludedPlaceIds": [],
+      "findings": [
+        {
+          "name": "국립박물관단지 개방형수장고",
+          "placeIds": [
+            "date-sejong-open-storage"
+          ],
+          "decision": "update",
+          "reviewedAt": "2026-12-31",
+          "result": "일반 관람 화~금, 공휴일 제외, 무료·예약 불필요. 1월 1일과 주말 휴관. 이전 미병합 ID 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://reserve.nmcik.or.kr/reservation/storage/OpenstorageInfo",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://www.nmcik.or.kr/intro/location/DirectionsUI",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "세종묘목플랫폼",
+          "placeIds": [
+            "date-sejong-seedling-platform"
+          ],
+          "decision": "update",
+          "reviewedAt": "2026-12-31",
+          "result": "시정소식지 전의역 도보 약 5분 및 주소 확인. 겨울 운영시간·휴무·예약 미확인.",
+          "sourceChecks": [
+            {
+              "url": "https://news.sejong.go.kr/news/articleView.html?idxno=4917",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "대전시립미술관",
+          "placeIds": [
+            "date-daejeon-museum-art"
+          ],
+          "decision": "existing",
+          "reviewedAt": "2026-12-31",
+          "result": "공식 교통 안내 및 1월 1일 휴관 재확인. 이전 미병합 보완 유지.",
+          "sourceChecks": [
+            {
+              "url": "https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6079",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            }
+          ]
+        },
+        {
+          "name": "카페45 및 세컨드세컨드",
+          "placeIds": [
+            "date-user-20261222-037",
+            "date-sejong-second-second"
+          ],
+          "decision": "hold",
+          "reviewedAt": "2026-12-31",
+          "result": "관광공사 상세 지도 요청은 HTTP 200이나 body가 비어 수치 좌표 미확인. null 보존.",
+          "sourceChecks": [
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2f1921ad-1ddc-455e-9630-f2d562264929",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            },
+            {
+              "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=dade1f88-9955-441c-a537-ebde00152ca8",
+              "checkedAt": "2026-12-31",
+              "access": "direct-read"
+            }
+          ]
+        }
+      ],
+      "registrationRepair": {
+        "count": 44,
+        "sourceCommit": "8ddf14b0",
+        "method": "최초 main 병합 시각 복구. 기존 ID 최초 시각 보존."
+      },
+      "photoReview": {
+        "added": 0,
+        "reason": "파일별 이용조건을 확인하지 못해 기존 사진 보존."
+      },
+      "coordinateReview": {
+        "corrected": 0,
+        "reason": "공식 수치 미확인"
+      },
+      "limitations": [
+        "Python 실행 파일 부재로 등록일 복구는 동일 포맷·해시를 Node로 재현. 별도 지역 순환 시작하지 않음."
       ]
     }
   ],
