@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -30663,17 +30663,20 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "summary": "문무대왕릉 일원에서 전야제와 새해 해맞이, 떡국 나눔을 진행하는 행사입니다.",
-      "scheduleNote": "12/31 전야제 22:00~24:00, 1/1 해맞이 06:00~일출 직후. 떡국나눔 1/1 06:30~소진 시.",
-      "priceNote": "입장료·체험비는 공식 안내 확인.",
-      "sourceName": "경주시 공식 인스타그램",
-      "sourceUrl": "https://www.instagram.com/p/DhCdmuUvSKR/",
-      "sourceCheckedAt": "2026-12-18",
-      "status": "scheduled",
+      "summary": "강풍·폭설 예보에 따른 안전사고 우려로 신년 해룡축제 전면 취소.",
+      "scheduleNote": "2026년 12월 30일 확인: 강풍·폭설 예보에 따른 안전사고 우려로 신년 해룡축제 전면 취소. 기존 예정 일정에는 행사가 열리지 않습니다.",
+      "priceNote": "행사 취소",
+      "sourceName": "뉴스1(경주시 취소 발표 보도)",
+      "sourceUrl": "https://www.news1.kr/local/daegu-gyeongbuk/6402229",
+      "sourceCheckedAt": "2026-12-30",
+      "status": "cancelled",
       "verificationSources": [
         "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6092adec-92b2-4eb1-a875-fb5513d9a305",
-        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4620d6b3-62ab-4d98-8f37-4b1df44b2081"
-      ]
+        "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=4620d6b3-62ab-4d98-8f37-4b1df44b2081",
+        "https://www.instagram.com/p/DhCdmuUvSKR/",
+        "https://www.news1.kr/local/daegu-gyeongbuk/6402529"
+      ],
+      "accessNote": "행사 취소. 방문 전 지자체 안전·교통 안내 확인."
     },
     {
       "id": "gunwi-boknanum-sunrise-2027",
@@ -30767,16 +30770,18 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "summary": "울산 경상좌도병영성에서 새해 첫 일출을 맞는 해맞이 행사입니다.",
-      "scheduleNote": "06:30 시작, 기념식07:10. 종료 시각 미공개.",
-      "priceNote": "입장료는 공식 안내 확인.",
-      "sourceName": "울산중구문화원 공식 안내",
-      "sourceUrl": "https://www.instagram.com/p/DhCsWWNjs5T/",
-      "sourceCheckedAt": "2026-12-18",
-      "status": "scheduled",
-      "accessNote": "예약 등 참여 조건은 주최 측 공식 안내 확인.",
+      "summary": "강풍·한파 예보에 따른 안전사고 우려로 병영성 해맞이 행사 전면 취소.",
+      "scheduleNote": "2026년 12월 30일 확인: 강풍·한파 예보에 따른 안전사고 우려로 병영성 해맞이 행사 전면 취소. 기존 예정 일정에는 행사가 열리지 않습니다.",
+      "priceNote": "행사 취소",
+      "sourceName": "연합뉴스(울산 중구 취소 발표 보도)",
+      "sourceUrl": "https://www.yna.co.kr/view/AKR20261229113851057?section=culture%2Ftravel-leisure",
+      "sourceCheckedAt": "2026-12-30",
+      "status": "cancelled",
+      "accessNote": "행사 취소. 방문 전 지자체 안전·교통 안내 확인.",
       "verificationSources": [
-        "https://www.instagram.com/snow_ulsan/"
+        "https://www.instagram.com/snow_ulsan/",
+        "https://www.instagram.com/p/DhCsWWNjs5T/",
+        "https://www.ytn.co.kr/_ln/0115_202612291545065851"
       ]
     },
     {
