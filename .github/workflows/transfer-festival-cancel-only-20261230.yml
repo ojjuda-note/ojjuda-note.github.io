@@ -1,0 +1,79 @@
+name: Transfer verified cancellation-only data
+on:
+  push:
+    branches: [transfer/festival-cancel-only-20261230]
+    paths: [.github/workflows/transfer-festival-cancel-only-20261230.yml]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            features/date-guide
+            features/doori/walks.json
+            games/certified-restaurants/restaurants.json
+            games/festival-schedule
+          sparse-checkout-cone-mode: false
+      - name: Reproduce pinned data only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/transfer/festival-cancel-only-20261230
+          git fetch --depth=1 origin main:refs/remotes/origin/main
+          test "$(git rev-parse HEAD:games/festival-schedule/events.json)" = "bfc76c1685317407dcb48ee5fb5ad0a221dcb50b"
+          test "$(git rev-parse origin/main:games/festival-schedule/events.json)" = "bfc76c1685317407dcb48ee5fb5ad0a221dcb50b"
+          test "$(git rev-parse HEAD:features/date-guide/exclusions.json)" = "5e20231c75699a1b662647fe588c09ab614b8b92"
+          test "$(git rev-parse origin/main:features/date-guide/exclusions.json)" = "5e20231c75699a1b662647fe588c09ab614b8b92"
+          test "$(git rev-parse HEAD:features/date-guide/places.json)" = "d70ce41538471c313618ab8036f40cd94bfa8672"
+          test "$(git rev-parse origin/main:features/date-guide/places.json)" = "d70ce41538471c313618ab8036f40cd94bfa8672"
+          test "$(git rev-parse HEAD:features/date-guide/drives.json)" = "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb"
+          test "$(git rev-parse origin/main:features/date-guide/drives.json)" = "a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb"
+          test "$(git rev-parse HEAD:features/doori/walks.json)" = "cbbb91fc6f8fb606e4339f6676b4d2d89814c9e9"
+          test "$(git rev-parse origin/main:features/doori/walks.json)" = "cbbb91fc6f8fb606e4339f6676b4d2d89814c9e9"
+          test "$(git rev-parse HEAD:games/certified-restaurants/restaurants.json)" = "378872e26ae499a66771aa80600b03a100f94380"
+          test "$(git rev-parse origin/main:games/certified-restaurants/restaurants.json)" = "378872e26ae499a66771aa80600b03a100f94380"
+          test "$(git rev-parse HEAD:features/date-guide/validate.mjs)" = "c02732577a6f45a6e5dff1273aefc7de79423d58"
+          test "$(git rev-parse origin/main:features/date-guide/validate.mjs)" = "c02732577a6f45a6e5dff1273aefc7de79423d58"
+          test "$(git rev-parse HEAD:features/date-guide/model.js)" = "3a8197bad84d794263a889768e95f43d569ced01"
+          test "$(git rev-parse origin/main:features/date-guide/model.js)" = "3a8197bad84d794263a889768e95f43d569ced01"
+          cat > /tmp/festival-cancel-only.cjs <<'FIXED_SCRIPT'
+          const fs=require('fs');
+          const path='games/festival-schedule/events.json';
+          const old=fs.readFileSync(path,'utf8');
+          const data=JSON.parse(old);
+          if(JSON.stringify(data,null,2)+'\n'!==old)throw Error('unexpected formatting');
+          const updates={
+          'gyeongju-haeryong-sunrise-2027':{summary:'강풍·폭설 예보에 따른 안전사고 우려로 신년 해룡축제 전면 취소.',sourceName:'뉴스1(경주시 취소 발표 보도)',sourceUrl:'https://www.news1.kr/local/daegu-gyeongbuk/6402229',extra:'https://www.news1.kr/local/daegu-gyeongbuk/6402529'},
+          'ulsan-byeongyeongseong-sunrise-2027':{summary:'강풍·한파 예보에 따른 안전사고 우려로 병영성 해맞이 행사 전면 취소.',sourceName:'연합뉴스(울산 중구 취소 발표 보도)',sourceUrl:'https://www.yna.co.kr/view/AKR20261229113851057?section=culture%2Ftravel-leisure',extra:'https://www.ytn.co.kr/_ln/0115_202612291545065851'}};
+          for(const[id,u]of Object.entries(updates)){
+          const rows=data.events.filter(x=>x.id===id);
+          if(rows.length!==1||rows[0].status!=='scheduled')throw Error('unexpected row '+id);
+          const e=rows[0];
+          e.verificationSources=[...new Set([...(e.verificationSources||[]),e.sourceUrl,u.extra])];
+          e.summary=u.summary;
+          e.scheduleNote='2026년 12월 30일 확인: '+u.summary+' 기존 예정 일정에는 행사가 열리지 않습니다.';
+          e.priceNote='행사 취소';
+          e.sourceName=u.sourceName;
+          e.sourceUrl=u.sourceUrl;
+          e.sourceCheckedAt='2026-12-30';
+          e.status='cancelled';
+          e.accessNote='행사 취소. 방문 전 지자체 안전·교통 안내 확인.';
+          }
+          data.updatedAt='2026-12-30';
+          fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+          FIXED_SCRIPT
+          node /tmp/festival-cancel-only.cjs
+          node features/date-guide/validate.mjs --write-exclusions
+          test "$(git hash-object games/festival-schedule/events.json)" = "e3ddfb5801dd349c92a57c1bbd9b6c1a9753e577"
+          test "$(git hash-object features/date-guide/exclusions.json)" = "d33328a738d9604f857a10d42fa7f69cf64098b2"
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' features/date-guide/exclusions.json games/festival-schedule/events.json)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/festival-schedule/events.json features/date-guide/exclusions.json
+          git commit -m "Transfer two verified festival cancellations"
+          git push origin HEAD:refs/heads/transfer/festival-cancel-only-20261230
