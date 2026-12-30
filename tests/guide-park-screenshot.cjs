@@ -55,7 +55,7 @@ const sdk = `window.supabase={createClient:()=>{
    await card.waitFor({state:'visible',timeout:15000});
    assert.equal(await page.locator('iframe').count(),0);
    const font=await card.locator('.card-quote').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
-   assert.ok(font<=20, 'feed font cap: '+font);
+   assert.ok(font>=20&&font<=22, 'readable feed font: '+font);
    assert.match(await page.title(),/오쭈다 마음/);
    assert.match(await card.innerText(),/오늘은 잠깐 걸으면서/);
    await page.evaluate(()=>document.fonts.ready);
