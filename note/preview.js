@@ -1283,25 +1283,15 @@ function fitPhotoQuote(photo, quote, tagRow) {
   // Measure at the authored CSS size first so a short wide line is not penalized by its character count.
   quote.style.fontSize = '';
   if (inkCards.get(photo)?.canvas.dataset.inkReady === 'true') return;
-  // Standard feed and reply text stays readable regardless of message length.
-  // Let the full-text disclosure handle overflow rather than shrinking it.
-  if (photo.closest('#feed-list, #reply-list, .park-fit-probe') || !photo.matches('.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small')) return;
+  // Preserve the reading size; grow the face instead of shrinking its lettering.
   if (!photoQuoteClipped(photo, quote, tagRow)) return;
-  const authored = parseFloat(getComputedStyle(quote).fontSize);
-  // Preserve the author's optional larger lettering on detail cards where possible,
-  // but never fit it below the standard card reading size.
-  let best = Math.min(17, authored);
-  let low = Math.floor(best) + 1, high = Math.ceil(authored) - 1;
-  while (low <= high) {
-    const size = Math.floor((low + high) / 2);
-    quote.style.fontSize = `${size}px`;
-    if (photoQuoteClipped(photo, quote, tagRow)) high = size - 1;
-    else { best = size; low = size + 1; }
-  }
-  quote.style.fontSize = `${best}px`;
-  // Fixed-ratio faces use the full-text disclosure for overflow.
-  if (getComputedStyle(photo).aspectRatio === 'auto' && photoQuoteClipped(photo, quote, tagRow)) {
-    photo.style.height = `${Math.ceil(Math.max(minimumHeight, quote.scrollHeight + (tagRow.childElementCount ? tagRow.offsetHeight * 2 + 80 : 70)))}px`;
+  const metrics = getComputedStyle(photo);
+  const px = value => parseFloat(value) || 0;
+  const padding = px(metrics.paddingTop) + px(metrics.paddingBottom);
+  const tagsHeight = tagRow.childElementCount ? tagRow.scrollHeight + px(metrics.rowGap) + 12 : 0;
+  const required = Math.ceil(quote.scrollHeight + padding + tagsHeight + 12);
+  if (Number.isFinite(required) && required > minimumHeight) {
+    photo.style.height = Math.max(minimumHeight, Math.min(1200, required)) + 'px';
   }
 }
 function refreshExpandedBodies(targets = null) {
@@ -3615,7 +3605,7 @@ function resizeComposerText() {
   const maximum = Math.max(minimum, photo.clientHeight - 70);
   text.style.fontSize = '';
   const size = parseFloat(getComputedStyle(text).fontSize);
-  if (size < 17) text.style.fontSize = '17px';
+  if (size < 20) text.style.fontSize = '20px';
   text.style.height = `${Math.min(maximum, Math.max(minimum, text.scrollHeight))}px`;
 }
 function composerPhotoOverflows() {
