@@ -1,4 +1,4 @@
-import {amount,shift,items} from './data.mjs?v=20261216-active1';
+import {amount,shift,items,rows} from './data.mjs?v=20261216-active1';
 import {meters,gap} from './route.mjs';
 
 export function report(x,day,len=30){
@@ -20,7 +20,7 @@ export function briefing(x,day,tm,external=[]){
  if(sleep!=null&&!late){
   const avg=report(x,shift(day,-1),7)[0];
   const delta=sleep-avg.mean;
-  parts.push('수면 '+mins(sleep)+(avg.count>=3&&delta?' · 지난 7일 평균보다 '+Math.abs(delta)+'분 '+(delta>0?'더':'덜')+' 잤어요':''));
+  parts.push((rows(x,'sleep',day).at(-1)?.estimate?'수면 추정 ':'수면 ')+mins(sleep)+(avg.count>=3&&delta?' · 지난 7일 평균보다 '+Math.abs(delta)+'분 '+(delta>0?'더':'덜')+' 잤어요':''));
  }
  if(steps!=null)parts.push((morning?'어제 ':'오늘 ')+steps.toLocaleString('ko-KR')+'걸음');
  if(!morning&&water!=null)parts.push('물 '+water.toLocaleString('ko-KR')+' mL');

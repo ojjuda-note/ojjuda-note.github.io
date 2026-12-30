@@ -41,3 +41,17 @@ test('stride learns consistent walking and rejects poor accuracy, vehicles and t
 }\n`+src.slice(src.indexOf('final class WalkingLength')));
  require('node:child_process').execFileSync('java',[file]);
 });
+
+test('Bedtime trends use the main session only, without counting nap-only days or changing daily totals',async()=>{
+ const {sleepPattern}=await import('../features/lifetime/health/fitness-stats.mjs');
+ const entries=[
+  {k:'sleep',d:'2026-12-30',estimate:true,v:40,nap:40,mainBed:'13:00',mainWake:'13:40',mainMinutes:40},
+  {k:'sleep',d:'2026-12-31',estimate:true,v:485,nap:35,mainBed:'23:00',mainWake:'07:00',mainMinutes:450}
+ ];
+ const p=sleepPattern({entries},'2026-12-31',7);
+ assert.equal(p.nights.length,1);
+ assert.equal(p.typical,'23:00');
+ assert.equal(p.nights[0].v,450);
+ assert.equal(entries[1].v,485);
+ assert.equal(entries[1].bed,undefined);
+});

@@ -11,7 +11,12 @@ export const sleepLength = (bed, wake) => (minutes(wake) - minutes(bed) + 1440) 
 export function sleepPattern(x, day, len) {
   const from = shift(day, 1 - len);
   const nights = x.entries
-    .filter((i) => i.k === 'sleep' && i.bed && i.wake && i.d >= from && i.d <= day)
+    .filter((i) => i.k === 'sleep' && i.d >= from && i.d <= day)
+    .map((i) => i.estimate && i.mainBed && i.mainWake
+      ? { ...i, bed: i.mainBed, wake: i.mainWake, v: i.mainMinutes }
+      : i)
+    .filter((i) => i.bed && i.wake && !(i.estimate && i.nap && i.v <= 120 &&
+      Number(i.bed.slice(0, 2)) >= 10 && Number(i.bed.slice(0, 2)) < 18))
     .sort((a, b) => b.d.localeCompare(a.d));
   const times = nights.map((i) => minutesSinceDayBoundary(minutes(i.bed)));
   const center = median(times);
