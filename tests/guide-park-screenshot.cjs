@@ -88,11 +88,15 @@ const sdk = `window.supabase={createClient:()=>{
    await context.route(play,route=>route.fulfill({contentType:'text/html',body:'<title>Play destination fixture</title>'}));
    // location.replace() can abort the intermediate document before its load event.
    // The final Play URL, not the transient page, is the required navigation result.
+   // The guide image viewer closes via history.back(); its pending popstate
+   // must not race the independent installation-page check.
+   const installPage=await context.newPage();
    await Promise.all([
-     page.waitForURL(play),
-     page.goto(origin+'/download.html?app=focus&from=world',{waitUntil:'commit'}).catch(error=>{if(!String(error).includes('net::ERR_ABORTED'))throw error;})
+     installPage.waitForURL(play,{waitUntil:'commit'}),
+     installPage.goto(origin+'/download.html?app=focus&from=world',{waitUntil:'commit'}).catch(error=>{if(!String(error).includes('net::ERR_ABORTED'))throw error;})
    ]);
-   assert.equal(page.url(),play);
+   await installPage.waitForFunction(()=>document.title==='Play destination fixture');
+   assert.equal(installPage.url(),play);
    console.log('Guide names and legacy camera installation route verified.');
 
  }finally{await browser.close();}

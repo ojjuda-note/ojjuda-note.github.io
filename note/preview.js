@@ -38,7 +38,7 @@ function parkJunior() {
 }
 // Park's switch is Park's alone; the Pajang radar setting no longer answers here.
 function parkLocationChoice(userId = session?.user?.id) {
-  return window.OjjudaLocation?.parkChoice?.(userId) || { enabled: true, version: 0 };
+  return window.OjjudaLocation?.parkChoice?.(userId) || { enabled: false, version: 0 };
 }
 function locationIsEnabled() {
   return Boolean(authKnown && session?.user?.id && !session.user.is_anonymous
@@ -481,7 +481,7 @@ function readComposerSettings(userId = session?.user?.id) {
   return {
     identity: saved?.identity === 'nickname' ? 'nickname' : 'anonymous',
     gender: saved?.gender === 'private' ? 'private' : 'profile',
-    locationEnabled: typeof saved?.locationEnabled === 'boolean' ? saved.locationEnabled : true,
+    locationEnabled: typeof saved?.locationEnabled === 'boolean' ? saved.locationEnabled : false,
     font: FONT_CODES.includes(saved?.font) ? saved.font : 'default',
     size: ['normal', 'large', 'small'].includes(saved?.size) ? saved.size : 'normal',
     boxTransparency: Number.isInteger(saved?.boxTransparency) && saved.boxTransparency >= 0 && saved.boxTransparency <= 100
@@ -636,7 +636,7 @@ let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
 function analyzeTagBody(body) {
   if (tagAnalysis?.body === body) return tagAnalysis.result;
   if (!body.trim()) return Promise.resolve([]);
-  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=4')
+  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=20261230-evening1')
     .then(module => module.loadTagger()).then(ready => wordTagger = ready)
     .catch(error => { wordTaggerLoading = null; throw error; });
   const result = wordTaggerLoading.then(analyze => analyze(body))
@@ -1008,10 +1008,15 @@ function setAutoTags(words) {
   if (candidates.includes('19금') && !seen.has('19금') && !rejectedTags.has('19금')) {
     autoTagsNow.push('19금'); seen.add('19금');
   }
+  const explicitKeys = new Set(explicit.map(word => word.toLowerCase()));
+  let inferred = 0;
   for (const word of candidates) {
     if (manualTags.length + autoTagsNow.length >= MAX_CARD_TAGS) break;
     if (!word || seen.has(word.toLowerCase()) || rejectedTags.has(word.toLowerCase())) continue;
+    const isExplicit = explicitKeys.has(word.toLowerCase());
+    if (!isExplicit && inferred >= 3) continue;
     autoTagsNow.push(word); seen.add(word.toLowerCase());
+    if (!isExplicit) inferred++;
   }
   const reserved = autoTagsNow.includes('19금') && manualTags.length === MAX_CARD_TAGS;
   const chosen = reserved ? manualTags.slice(0, MAX_CARD_TAGS - 1) : manualTags;
@@ -1411,6 +1416,10 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     const known = cardPhotoCache.get(card.id);
     if (known) applyCardPhoto(thumb, known.url, !!known.failed, known);
     wantCardPhoto(card.id);
+  }
+  if (useInk && !expanded) {
+    const readable = node('p', 'park-reading-copy', body);
+    item.append(readable);
   }
   item.append(frame);
   requestTagFit();

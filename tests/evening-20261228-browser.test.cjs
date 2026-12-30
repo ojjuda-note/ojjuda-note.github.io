@@ -28,7 +28,7 @@ test('Star recovers a failed first catalogue request without reload and shows th
  await page.locator('#skyLoad').waitFor({state:'hidden',timeout:20000});
  assert.equal(attempts,2);
  await page.locator('#cloudPreview').waitFor({state:'visible'});
- const layout=await page.locator('#cloudPreview').evaluate(el=>{const r=el.getBoundingClientRect(),bottom=document.querySelector('.mapbar').getBoundingClientRect();return {text:el.textContent,within:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<bottom.top};});
+ const layout=await page.locator('#cloudPreview').evaluate(el=>{const r=el.getBoundingClientRect(),bottom=document.querySelector('.mapbar').getBoundingClientRect(),mode=document.querySelector('#map-screen .mode-switch').getBoundingClientRect(),explore=document.querySelector('.explore-nav').getBoundingClientRect();return {text:el.textContent,within:r.left>=0&&r.right<=innerWidth&&r.top>=Math.max(mode.bottom,explore.bottom)&&r.bottom<bottom.top};});
  assert.match(layout.text,/구름 85%.*별지도는 미리보기/);
  assert.ok(layout.within,JSON.stringify(layout));
 });

@@ -31,5 +31,10 @@ test('Park menus use 18px and app release is synchronized',()=>{
  const {version}=JSON.parse(read('park/version.json'));
  assert.ok(read('park/index.html').includes('name="ojjuda-app-version" content="'+version+'"'));
  assert.ok(read('world.html').includes("park:{name:'오쭈다 마음',version:'"+version+"'"));
- assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20261230-readable3/);
+ assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20261230-evening1/);
+});
+
+test('decorative ink gets a native reading copy; delicate fonts have a contrast floor',()=>{
+ assert.match(source,/if \(useInk && !expanded\) \{[\s\S]*?park-reading-copy/);
+ assert.match(css,/\.park-reading-copy[\s\S]*?background:#fff9ef;color:#29231e;font:550 clamp\(20px/);
 });
