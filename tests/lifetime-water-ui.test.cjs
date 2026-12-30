@@ -11,10 +11,11 @@ const journal = 'ojjuda:lifetime:health:v2:my';
 async function open(t, url, records) {
   const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   t.after(() => browser.close());
-  const page = await browser.newPage({viewport:{width:320,height:710}, timezoneId:'Asia/Seoul', serviceWorkers:'block'});
+  const context = await browser.newContext({viewport:{width:320,height:710}, timezoneId:'Asia/Seoul', serviceWorkers:'block'});
+  const page = await context.newPage();
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-22T00:05:00+09:00'));
-  await page.route('**/*', route => {
+  await page.context().route('**/*', route => {
     const {origin,pathname} = new URL(route.request().url());
     if (origin !== 'https://fixture.test') return route.abort();
     const file = path.join(root, pathname.endsWith('/') ? pathname+'index.html' : pathname);
@@ -135,4 +136,84 @@ test('Empty web journal offers entry without counting fitness data', async t => 
   assert.match(await page.locator('.waterProgress span').innerText(),/현재 목표 200mL/);
   assert.deepEqual(await saved(fitness),records);
   assert.equal((await saved(journal))[0].v,200);
+});
+
+test('Phone totals, waking date and GPS stay consistent across reading and navigation',async t=>{
+ const manual=[{d:'2026-12-22',id:'s',k:'steps',v:33,tm:'00:01'}];
+ const {page,click,saved}=await open(t,'/lifetime/',manual);
+ await page.addInitScript(()=>{
+  const stamp=Date.parse('2026-12-22T00:00:00+09:00');
+  window.lifetimeDevice={
+   onReady(ready,receive){this.receive=receive;setTimeout(ready,0)},
+   read(d){
+    this.receive(JSON.stringify({
+     kind:'lifetime.activity.1',d,offset:0,rev:1,walking:true,gps:true,sleepState:'on',
+     steps:{'2026-12-20':{v:3600},'2026-12-21':{v:3600},'2026-12-22':{v:7999}},
+     points:d==='2026-12-22'?[{lat:36,lng:127,t:stamp},{lat:36.0003,lng:127,t:stamp+20000}]:[],
+     sleep:[[stamp-465*60000,stamp,15]]
+    }));
+   }
+  };
+ });
+ await page.reload();
+ await page.locator('.stepHint').waitFor();
+ assert.match(await page.locator('.hero').innerText(),/99%[\s\S]*1걸음 남음/);
+ await click('metric:sleep');
+ assert.match(await page.locator('#sheet .nightRow').innerText(),/16:15.*00:00[\s\S]*7시간 30분/s);
+ await page.keyboard.press('Escape');
+ for(const tab of ['nav2','nav3']){
+  await click(tab);
+  const summary=page.locator('.dayReview');
+  assert.match(await summary.innerText(),/7,999[\s\S]*추정[\s\S]*휴대폰 GPS[\s\S]*33 m/);
+  for(const width of [320,360,390,1280]){
+   await page.setViewportSize({width,height:740});
+   assert.ok(await summary.evaluate(n=>document.documentElement.scrollWidth<=innerWidth&&
+    [...n.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
+  }
+ }
+ await click('day:2026-12-21');
+ await click('stats:steps');
+ assert.match(await page.locator('.compareCard').innerText(),/전날과 같아요/);
+ await click('coach');
+ await click('ask:몇 걸음 걸었어?');
+ assert.match(await page.locator('.reply p').innerText(),/7,999/);
+ await page.locator('.reply button').click();
+ assert.match(await page.locator('.stepStat').innerText(),/7,999/);
+ await click('nav2');
+ await click('week');
+ await page.locator('#sheet [data-do="trend:sleep:7"]').click();
+ assert.equal(await page.locator('.switch .chosen').first().innerText(),'7일');
+ await click('nav0');
+ await click('monthReport');
+ await page.locator('#sheet [data-do="trend:steps:30"]').click();
+ assert.equal(await page.locator('.switch .chosen').first().innerText(),'30일');
+ await click('nav4');
+ await click('article:0');
+ await page.locator('#sheet [data-do="stats:sleep"]').click();
+ assert.match(await page.locator('.metricSummary').innerText(),/휴대폰 추정/);
+ assert.deepEqual(await saved(fitness),manual);
+ assert.equal(await saved(journal),undefined);
+});
+
+test('A stale water edit preserves the newer total and the draft until explicit review',async t=>{
+ const {page,click,saved}=await open(t,'/lifetime/',[
+  {d:'2026-12-22',id:'water',k:'water',v:720,tm:'00:01',note:'메모'}
+ ]);
+ const b=await page.context().newPage();
+ await b.clock.setFixedTime(new Date('2026-12-22T00:05:00+09:00'));
+ await b.goto('https://fixture.test/lifetime/');
+ await click('metric:water');await click('log:water');
+ const input=page.locator('#sheet [name=v]');
+ await input.fill('800');
+ await b.locator('[data-do="metric:water"]').click();
+ await b.locator('[data-do="water"]').click();
+ const submit=page.locator('form[data-form=entry] button[type=submit]');
+ await submit.click();
+ assert.match(await page.locator('.waterConflict').innerText(),/920 mL/);
+ assert.equal((await saved(fitness))[0].v,920);
+ assert.equal(await input.inputValue(),'800');
+ await page.locator('.waterConflict button').click();
+ await submit.click();
+ assert.equal((await saved(fitness))[0].v,800);
+ assert.equal((await saved(fitness))[0].note,'메모');
 });

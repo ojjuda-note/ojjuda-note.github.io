@@ -19,7 +19,7 @@ import {
   previousWorkout,
   volume,
   validSet,
-} from './fitness-stats.mjs?v=20261216-active1';
+} from './fitness-stats.mjs?v=20261231-day1';
 import { Timer } from './vendor/easytimer.mjs?v=1';
 
 const symptoms = ['아랫배 통증', '허리 통증', '두통', '피로', '붓기', '기분 변화', '여드름'];
@@ -114,11 +114,12 @@ export function healthTools({
   function sleepPanel() {
     const { day, x, range } = state(),
       p = sleepPattern(x, day, range);
-    return `<section class="panel lifePanel"><div class="panelTitle"><h2>취침 패턴</h2><small>최근 ${range}일</small></div>
+    return `<section class="panel lifePanel sleepPattern"><div class="panelTitle"><h2>취침 패턴</h2><small>최근 ${range}일</small></div>
    ${
      p.nights.length
        ? `<div class="lifeMeters">${meter('취침 중앙값', p.typical)}${meter('규칙성', p.regularity === null ? '—' : p.regularity + '%')}${meter('기록한 날', p.nights.length + '일')}</div>
     <p class="note">${p.regularity === null ? '3일 이상 취침과 기상을 남기면 규칙성을 보여드려요.' : '취침 시각이 평소보다 30분 이내로 차이 난 날의 비율이에요.'}</p>
+    ${p.nights.some(n=>n.estimate)?'<p class="note">휴대폰 추정은 가장 긴 수면 구간을 기준으로 해요. 낮잠을 포함한 총시간은 하루 기록에서 확인하세요.</p>':''}
     ${p.nights
       .slice(0, 7)
       .map(

@@ -1,4 +1,4 @@
-import {mealSummary} from './fitness-stats.mjs?v=20261216-active1';
+import {mealSummary} from './fitness-stats.mjs?v=20261231-day1';
 import {fmt,amount,items,dayLabel,cycleDate,shift,numbers,avg} from './data.mjs?v=20261216-active1';
 const sleepText=v=>(Math.floor(v/60)?Math.floor(v/60)+'시간 ':'')+((v%60||!v)?v%60+'분':'');
 export function advice(x,d,tm,q=''){
