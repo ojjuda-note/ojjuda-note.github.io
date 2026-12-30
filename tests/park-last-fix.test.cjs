@@ -11,7 +11,6 @@ const storage=map=>({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String
 const fixKey=owner=>`ojjuda.park.last-fix-v2:${owner}`;
 
 function page(local,{owner='member',pathname='/park/'}={}){
-  if(pathname==='/park/' && !local.has('ojjuda.park.location-enabled:'+owner)) local.set('ojjuda.park.location-enabled:'+owner,'true');
   const state={calls:0,lat:36.3501,lon:127.4311};
   const document=new EventTarget();document.hidden=false;
   const db={auth:{getSession:async()=>({data:{session:{user:{id:owner}}}})},rpc:async(name,args)=>{
