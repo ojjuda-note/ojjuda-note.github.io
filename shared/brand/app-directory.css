@@ -92,3 +92,9 @@ dialog.od-quick-menu .od-close{display:block;margin:0 0 8px auto;min-height:44px
 
 
 :is(#map-screen,#sleep-screen) .mode-switch:has(ojjuda-app-switcher){grid-template-columns:repeat(2,86px) auto;gap:3px;align-items:center}
+
+/* Also cover old fallback markup while deferred scripts load. */
+.od-installed :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.party-app-switch,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.party-app-switch,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
+}

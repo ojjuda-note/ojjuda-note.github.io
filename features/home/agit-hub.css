@@ -57,7 +57,7 @@ body:has(.agit-hub) .bottomnav button.on{color:var(--accent-ink,#245a48)}
 .agit-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 3px 16px}
 .agit-section-kicker{display:block;margin-bottom:3px;color:var(--accent-ink,#245a48);font-size:12px;font-weight:650}
 .agit-section-head h2{margin:0;color:var(--agit-ink);font-size:25px;font-weight:700;letter-spacing:-.045em;line-height:1.28}
-.agit-quest-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0}
+.agit-quest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
 .agit-quest-card{--quest-tone:#3e866b;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:62px;padding:3px 1px 2px;border:0;border-radius:13px;background:transparent;color:var(--agit-ink);text-align:center;cursor:pointer;transition:background .18s}
 .agit-quest-card--2{--quest-tone:#4e7fa8}
 .agit-quest-card--3{--quest-tone:#a8762b}

@@ -186,7 +186,8 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('[data-party-panel=party-more]').click();
     await page.locator('#party-more [data-party-panel=party-today]').click();
     await page.locator('#agit-missions[open]').waitFor();
-    assert.equal(await page.locator('#agit-missions .agit-quest-card').count(),5);
+    assert.equal(await page.locator('#agit-missions .agit-quest-card').count(),4);
+    assert.equal(await page.locator('#agit-missions a[href^="/park/"]').count(),0);
     await page.keyboard.press('Escape');
     await page.locator('[data-party-panel=party-more]').click();
     await page.locator('[data-party-week]').click();

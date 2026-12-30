@@ -170,7 +170,7 @@
     const versions = disclosure(help, '버전 정보');
     versions.parentElement.addEventListener('toggle', async () => {
       if (!versions.parentElement.open) return;
-      const releases = [['오쭈다 라운지', '/version.json'], ['오락실', '/features/arcade/version.json'], ['오쭈다 마음', '/park/version.json']];
+      const releases = window.OjjudaInstalledApp ? [['오쭈다 마음', '/park/version.json']] : [['오쭈다 라운지', '/version.json'], ['오락실', '/features/arcade/version.json'], ['오쭈다 마음', '/park/version.json']];
       const lines = await Promise.all(releases.map(async ([name, path]) => {
         try {
           const response = await fetch(path, {cache: 'no-cache'});
@@ -652,23 +652,6 @@
     previousOverlay = previousComposer = previousDetail = previousNavigation = null;
   });
   addEventListener('pageshow', scheduleReport);
-
-  // The parent Hub counts a mission only after the card RPC has succeeded.
-  document.addEventListener('ojjuda:card-published', event => {
-    const detail = event.detail;
-    if (!detail || detail.userId !== session?.user?.id || typeof detail.cardId !== 'string') return;
-    if (!hosted) {
-      // The standalone Park returns this one successful publication receipt to
-      // the member's Agit mission on the next visit, without another feed read.
-      try {
-        const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-        sessionStorage.setItem('ojjuda:agit-park-card:' + detail.userId,
-          JSON.stringify({cardId: detail.cardId, date}));
-      } catch {}
-      return;
-    }
-    send({ type: 'ojjuda:park-card-published', userId: detail.userId, cardId: detail.cardId });
-  });
 
   window.OjjudaParkFull = Object.freeze({ embedded: hosted, navigate, navigationAction, returnHome, compose: () => navigate('compose'), back, canLeave, overlayOpen, composerOpen, cardOpen:()=>!detail.hidden,
     refresh, navigationSnapshot:historyRoute, restoreNavigation,

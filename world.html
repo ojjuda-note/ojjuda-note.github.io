@@ -382,14 +382,14 @@ window.OjjudaMoleRound ??= (() => {
 <script src="/app/world/world-navigation.js?v=20261223-livefix3" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261226-ux1">
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261230-independent1">
 <script defer src="/shared/brand/day-context.js?v=20261226-ux1"></script>
-<script src="/features/home/agit-hub.js?v=20261226-ux1" defer></script>
+<script src="/features/home/agit-hub.js?v=20261230-independent1" defer></script>
 <script src="/features/home/stack-week.js?v=20261216-fresh1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261214-agit-device1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
 <link rel="stylesheet" href="/features/home/entry-design.css?v=20261204-agit-design1">
-<script src="/features/home/agit-welcome.js?v=20261220-evening1" defer></script>
+<script src="/features/home/agit-welcome.js?v=20261230-independent1" defer></script>
 
 <link rel="stylesheet" data-world-feature="photo" data-href="/features/profile/world-profile-photo.css?v=20261125-local-settings1">
 <script src="/app/world/world-deferred-features.js?v=20261229-evening1" defer></script>
@@ -602,8 +602,8 @@ body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #oj
 </style>
 <style>#bd-root .bd-svg{touch-action:none!important}#bd-root [data-act="bd-sq"]{touch-action:none;stroke-width:3px}</style>
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
-<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261227-evening1">
-<script defer src="/shared/brand/app-directory.js?v=20261228-star-icon1"></script>
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261230-independent1">
+<script defer src="/shared/brand/app-directory.js?v=20261230-independent1"></script>
 <link rel="stylesheet" href="/shared/brand/mobile.css?v=20261223-warm2">
 <link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
 </head>
@@ -803,11 +803,11 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
 var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length);
 var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 라운지의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜 주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.85.23-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.85.24-beta";
 const sectionReleases={
   hub:{name:'오쭈다 라운지',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.15.5',manifest:'/features/arcade/version.json'},
-  park:{name:'오쭈다 마음',version:'1.21.30',manifest:'/park/version.json'}
+  park:{name:'오쭈다 마음',version:'1.21.31',manifest:'/park/version.json'}
 };
 function releaseSection(){
  const tab=worldMainTab();
@@ -3991,7 +3991,6 @@ var worldParkNotes=window.OjjudaParkNotes?.install({
   onFrameReady:frame=>attachWorldGestures(frame,()=>g.tab==="place"&&g.place?.id==="park"&&!frame.contentDocument?.querySelector('.dialog-backdrop:not([hidden]),.nn-backdrop:not([hidden])')),
   restoringHistory:()=>worldNavigation?.isRestoring?.()===true,
   place:()=>g.tab==="place"?g.place:null,userId:()=>D.user?.id||null,enter:()=>sr.tab({tab:"park"}),toWorld:()=>sr.tab({tab:"hub"}),toMenu:()=>worldParkNotes?.open("settings"),toBoard:()=>sr.tab({tab:"arcade"}),onBalance:(coins,userId)=>{if(D.user?.id!==userId)return;$.coins=coins;I();qf()},
-  onCardPublished:()=>{if(!D.online||!D.user?.id)return;const changed=window.OjjudaAgitHub?.complete($.settings,'park');updateAgitProgress(changed);if(changed)M('오쭈다 마음에 글 남기기 미션 완료! 🌷');}
 });
 
 var worldPlaceArt=null;
@@ -4228,7 +4227,7 @@ sr.tab=function(action){
   let resume=false;
   try{resume=JSON.parse(sessionStorage.getItem('ojjuda:party:after-login'))?.until>Date.now();}catch{}
   if(!resume&&!params.has('partyRoom')&&!params.has('stackWeek')&&!params.has('activities')){
-   stampPartyVisit(true);void syncAgitParkMission();
+   stampPartyVisit(true);
    return sr.tab({tab:'group'});
   }
  }
@@ -4247,7 +4246,7 @@ sr.tab=function(action){
  if(action?.tab!=='hub')return navigateWorldTabOriginal.call(this,action);
  worldVisitRequest++;
  g.tab='hub';g.visiting=null;g.visitData=null;g.sel=null;
- H();window.scrollTo(0,0);void syncAgitParkMission();
+ H();window.scrollTo(0,0);
 };
 function isAgitMember(){return !!(D.online&&D.user?.id&&!D.parkGuest&&!D.user.is_anonymous);}
 function agitProgressKey(owner){return 'ojjuda-agit-progress-v1:'+owner;}
@@ -4262,37 +4261,9 @@ function backUpAgitProgress(){
   localStorage.setItem(agitProgressKey(owner),JSON.stringify(merged));
  }catch{}
 }
-function collectAgitAppVisits(owner){
- const hub=window.OjjudaAgitHub;
- if(!hub||!$.settings||!isAgitMember()||D.user.id!==owner)return;
- const prefix='ojjuda:agit-app-visit:'+owner+':',today=hub.kstDate(),receipts=[];
- try{
-  const completed={};
-  for(let i=0;i<localStorage.length;i++){
-   const key=localStorage.key(i);
-   if(!key?.startsWith(prefix))continue;
-   const day=key.slice(prefix.length);
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today)continue;
-   receipts.push(key);
-   if(day>='2026-12-04')completed[day]=['visit'];
-  }
-  if(!receipts.length)return;
-  const merged=hub.mergeProgress($.settings.agitHub,{completed},today);
-  if(JSON.stringify(hub.safeState($.settings))!==JSON.stringify(merged)){
-   $.settings.agitHub=merged;
-   updateAgitProgress(true);
-  }
-  const backup=readAgitProgress(owner);
-  for(const key of receipts){
-   const day=key.slice(prefix.length);
-   if(!merged.completed[day]?.includes('visit')||backup?.completed?.[day]?.includes('visit'))localStorage.removeItem(key);
-  }
- }catch{}
-}
 function restoreAgitProgress(owner){
  const hub=window.OjjudaAgitHub,backup=readAgitProgress(owner);
  if(!hub||!$.settings)return;
- collectAgitAppVisits(owner);
  if(backup){
   const merged=hub.mergeProgress($.settings.agitHub,backup);
   if(JSON.stringify(hub.safeState($.settings))!==JSON.stringify(merged)){
@@ -4300,50 +4271,7 @@ function restoreAgitProgress(owner){
    updateAgitProgress(true);
   }
  }
- // A direct Park visit writes this receipt only after an actual successful card
- // publication. Reconcile it when the same member next opens Agit.
- try{
-  const key='ojjuda:agit-park-card:'+owner;
-  const raw=sessionStorage.getItem(key);
-  if(raw){
-   const receipt=JSON.parse(raw);
-   sessionStorage.removeItem(key);
-   if(receipt?.date===hub.kstDate()&&/^[0-9a-f-]{36}$/i.test(receipt.cardId)){
-    updateAgitProgress(hub.complete($.settings,'park'));
-   }
-  }
- }catch{}
 }
-// Standalone Park commits the mission on the server. Merge it when returning
-// from another page or app, including an Agit restored from the back/forward cache.
-var agitParkSyncRequest=null;
-async function syncAgitParkMission(){
- const owner=D.online&&!D.parkGuest&&!D.user?.is_anonymous?D.user?.id:null;
- const hub=window.OjjudaAgitHub,epoch=worldAuthEpoch,date=hub?.kstDate();
- if(!owner||ua!==owner||!hub||g.tab!=='hub'||document.hidden||hub.isComplete($.settings,'park',date))return;
- if(agitParkSyncRequest?.owner===owner&&agitParkSyncRequest.epoch===epoch&&agitParkSyncRequest.date===date)return;
- const request={owner,epoch,date};
- agitParkSyncRequest=request;
- try{
-  const {data,error}=await S.from('user_private').select('data').eq('user_id',owner).maybeSingle();
-  if(error||!worldAuthCurrent(owner,epoch)||ua!==owner||hub.kstDate()!==date)return;
-  if(hub.isComplete(data?.data?.settings,'park',date)&&hub.complete($.settings,'park',date)){
-   backUpAgitProgress();refreshAgitHub();
-  }
- }catch(error){console.warn('오쭈다 마음 미션 동기화 실패',error);}
- finally{if(agitParkSyncRequest===request)agitParkSyncRequest=null;}
-}
-function collectCurrentAgitVisits(){
- if(isAgitMember()&&ua===D.user.id)collectAgitAppVisits(ua);
-}
-window.addEventListener('storage',event=>{
- if(event.newValue==='1'&&event.key?.startsWith('ojjuda:agit-app-visit:'))collectCurrentAgitVisits();
-});
-window.addEventListener('pageshow',collectCurrentAgitVisits);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)collectCurrentAgitVisits();});
-window.addEventListener('pageshow',event=>{if(event.persisted)void syncAgitParkMission();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncAgitParkMission();});
-window.addEventListener('online',()=>void syncAgitParkMission());
 async function flushAgitProgress(){
  if(!ua||!de)return true;
  const deadline=Date.now()+4000;
@@ -4538,7 +4466,6 @@ sr['agit-task']=function(action){
  if(!agitMissionStillCurrent(id))return;
  if(hub.isComplete($.settings,id)){M('이미 완료한 미션이에요.');return;}
  if(z('#agit-directory-activities'))dt();
- if(id==='park')return location.assign('/park/?compose=memo&from=agit');
  if(id==='baseball')return openAgitPuzzle('baseball');
  if(id==='quiz')return openAgitPuzzle(hub.quizMode());
  if(id==='recommend')return sr['agit-play']({v:hub.recommended(_r)?.id});

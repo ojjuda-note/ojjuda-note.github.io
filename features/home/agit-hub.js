@@ -1,4 +1,4 @@
-/* Ojjuda Agit: daily visits, five missions, and mini-puzzles. */
+/* Ojjuda Agit: daily visits, local missions, and mini-puzzles. */
 (function (root) {
   'use strict';
 
@@ -10,7 +10,6 @@
     {id:'group', name:'그룹'}
   ];
   const missionLabels = {
-    park: ['오쭈다 마음에 글 남기기', '🌷'],
     baseball: ['숫자야구', '⚾'],
     quiz: ['오늘의 퀴즈', '🧩'],
     recommend: ['추천게임 시작하기', '🎮'],
@@ -52,7 +51,7 @@
     return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   }
   function missions(date = kstDate()) {
-    return ['park', 'baseball', 'quiz', 'recommend', 'visit'];
+    return ['baseball', 'quiz', 'recommend', 'visit'];
   }
   function visitTarget(date = kstDate()) {
     if (date >= '2026-12-04') return {id:'apps', name:'나들이'};
@@ -126,7 +125,8 @@
       if (day < addDays(date, -35) || day > date || !/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
       const ids = [...(Array.isArray(first.completed[day]) ? first.completed[day] : []),
         ...(Array.isArray(second.completed[day]) ? second.completed[day] : [])];
-      const valid = [...new Set(ids.filter(id => missions(day).includes(id)))];
+      // Retain prior awards without offering or accepting new cross-app tasks.
+      const valid = [...new Set(ids.filter(id => id === 'park' || missions(day).includes(id)))];
       if (valid.length) completed[day] = valid;
     }
     for (const day of new Set([...Object.keys(first.guesses), ...Object.keys(second.guesses)])) {
@@ -243,26 +243,23 @@
         const target=id==='visit'?visitTarget(date):null;
         const [label]=target?.id==='apps'?['오쭈다 나들이 방문']:target?[`${target.name} 페이지 들어가기`,'🚪']:
           id==='quiz'?(quizMode(date)==='chosung'?['초성 퀴즈','🔤']:['상식 퀴즈','💡']):missionLabels[id];
-        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='park'?'오쭈다 마음에 글쓰기':id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
-        const displayLabel=target?target.name:id==='park'?'오쭈다 마음 글쓰기':compactLabel;
+        const compactLabel=target?.id==='apps'?label:target?`${target.name}방문`:id==='recommend'?'추천게임':id==='quiz'?label.replace(' ',''):label;
+        const displayLabel=target?target.name:compactLabel;
         const finished=isComplete(settings,id,date);
-        const direct=id==='park'&&!finished;
-        const tag=direct?'a':'button';
-        const action=direct?'href="/park/?compose=memo&amp;from=agit" target="_top"':'type="button" data-act="agit-task" data-v="'+id+'"';
-        return `<${tag} ${action} class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
+        return `<button type="button" data-act="agit-task" data-v="${id}" class="agit-quest-card agit-quest-card--${i+1}${finished?' is-done':''}" title="${label}" aria-label="${finished?'완료한 미션':'오늘의 미션'}: ${compactLabel}">
           <span class="agit-quest-orb" aria-hidden="true"><img class="agit-quest-icon" src="/features/home/mission-icons/${id}.svg?v=20261121-mission-capsules1" width="32" height="32" alt="" decoding="async">${finished?'<span class="agit-quest-check">✓</span>':''}</span>
           <span class="agit-quest-name">${displayLabel}</span>
-        </${tag}>`;
+        </button>`;
       }).join('')}</div></details>`;
   }
   function guestEntrance(theme) {
     return `<header class="agit-hero agit-guest-hero" data-guest-entrance aria-label="오쭈다 라운지 시작하기">
       <div class="agit-entry-top">${escapeHtml(theme.name)}의 오쭈다 라운지</div>
       <div class="agit-entry-story"><h1>우리 모임의<br><em>파티룸</em></h1></div>
-      <div class="agit-entry-note"><strong>오늘의 미션</strong> · 오쭈다 마음 카드, 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
+      <div class="agit-entry-note"><strong>오늘의 미션</strong> · 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
       <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
       <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
-      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button><a class="agit-entry-secondary" href="/park/">오쭈다 마음</a><a class="agit-entry-secondary" href="/pajang/">오쭈다 소개팅</a></nav><nav class="agit-entry-account" aria-label="오쭈다 라운지 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
+      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button>${root.OjjudaInstalledApp?'':'<a class="agit-entry-secondary" href="/park/">오쭈다 마음</a><a class="agit-entry-secondary" href="/pajang/">오쭈다 소개팅</a>'}</nav><nav class="agit-entry-account" aria-label="오쭈다 라운지 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
       <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
   }
