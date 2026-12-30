@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "receivedAtKST": "2026-12-17",
-  "sourceName": "2026-12-17~29 추가 업데이트 · 공식 자료 대조",
+  "sourceName": "2026-12-17~30 추가 업데이트 · 공식 자료 대조",
   "sourceUrls": [
     "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=459f0916-4f80-4eac-a450-4db89d39792d",
     "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=1892",
@@ -165,9 +165,23 @@
     "https://access.visitkorea.or.kr/food/detail.do?cotId=31ef53f0-4492-4439-9eba-d62bc4555d47",
     "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4896",
     "https://access.visitkorea.or.kr/food/detail.do?cotId=4d95a659-ebec-4645-9c43-718ab3c52848",
-    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83190e6e-b177-4847-9968-a2bbd82187f7"
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=83190e6e-b177-4847-9968-a2bbd82187f7",
+    "https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=1589222",
+    "https://english.visitseoul.net/area/anotherside/ENP6j3tuj",
+    "https://www.visitbusan.net/index.do%3Bjsessionid%3D5532D1990457E6D28CD5405842931342?lang_cd=ko&menuCd=DOM_000000202012001000&uc_seq=2190",
+    "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000011073&menuId=DOM_000001719000000000",
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=53270",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=29fc6a55-f9d4-4dfa-9662-791fe328f230",
+    "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609143204490",
+    "https://www.daegufood.go.kr/kor/food/food_10mi.asp?idx=1771",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ccb4414-b591-4c67-afc7-ce516f86ab07",
+    "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0cc9f014-3b65-41b5-9440-da56466358cd",
+    "https://www.yeosu.go.kr/tour/lodge_food/food/group_food/food_all?idx=5638&mode=view",
+    "https://yeosu.go.kr/tour/leisure/experience/special_experience?idx=5277&mode=view",
+    "https://tour.jeonju.go.kr/index.jeonju?menuCd=DOM_000000112001001000",
+    "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=77&searchMainSe=FOOD&tourNo=3020"
   ],
-  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳), 12-25(112곳), 12-26(101곳), 12-27(91곳), 12-28(85곳), 12-29(77곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
+  "sourceScope": "2026-12-17(103곳), 12-18(149곳), 12-19(63곳), 12-20(85곳), 12-21(133곳), 12-22(109곳), 12-23(131곳), 12-24(112곳), 12-25(112곳), 12-26(101곳), 12-27(91곳), 12-28(85곳), 12-29(77곳), 12-30(113곳) 첨부 후보 중 공식 기관 자료와 동일 업소/주소가 확인되고 기존 맛집·데이트 게시 자료와 중복되지 않는 곳만 수록",
   "completeRegionalCollection": false,
   "coordinatePolicy": "공식 숫자 좌표 없음: null. 영업·가격·예약·시즌 장식과 저작권 미확인 사진은 미등록.",
   "currentOperatingStatusVerified": false,
@@ -4150,6 +4164,384 @@
       "addressSourceUrl": "https://www.ktourmap.com/spotDetails.jsp?contentId=2838895",
       "addressSourceCheckedAt": "2026-12-29",
       "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-001",
+      "name": "카페 데이지크 (Café dasique)",
+      "region": "서울",
+      "district": "성동구",
+      "address": "서울특별시 성동구 연무장5길 6, 2층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=1589222",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=1589222",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-003",
+      "name": "어나더사이드",
+      "region": "서울",
+      "district": "강서구",
+      "address": "서울특별시 강서구 강서로 318, 1층",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitseoul.net/area/anotherside/ENP6j3tuj",
+          "sourceName": "서울관광재단 Visit Seoul",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://english.visitseoul.net/area/anotherside/ENP6j3tuj",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-009",
+      "name": "오르디 (ORRD)",
+      "region": "부산",
+      "district": "사상구",
+      "address": "부산광역시 사상구 대동로107번길 17",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitbusan.net/index.do%3Bjsessionid%3D5532D1990457E6D28CD5405842931342?lang_cd=ko&menuCd=DOM_000000202012001000&uc_seq=2190",
+          "sourceName": "부산관광공사 Visit Busan",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.visitbusan.net/index.do%3Bjsessionid%3D5532D1990457E6D28CD5405842931342?lang_cd=ko&menuCd=DOM_000000202012001000&uc_seq=2190",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-015",
+      "name": "제주돌창고 1972",
+      "region": "제주",
+      "district": "제주시",
+      "address": "제주특별자치도 제주시 한경면 조수7길 8",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000011073&menuId=DOM_000001719000000000",
+          "sourceName": "제주관광공사 Visit Jeju",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.jejustoneshed.cloud/",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-017",
+      "name": "만선식당",
+      "region": "제주",
+      "district": "서귀포시",
+      "address": "제주특별자치도 서귀포시 대정읍 하모항구로 44",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=53270",
+          "sourceName": "한국관광공사 VISITKOREA",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=53270",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-020",
+      "name": "진수사",
+      "region": "경기",
+      "district": "성남시 분당구",
+      "address": "경기도 성남시 분당구 매화로37번길 7-10",
+      "category": "일식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=29fc6a55-f9d4-4dfa-9662-791fe328f230",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktriptips.com/kor/food/2860491",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-029",
+      "name": "진복호 신관",
+      "region": "인천",
+      "district": "강화군",
+      "address": "인천광역시 강화군 길상면 해안남로 488",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=APD21112609143204490",
+          "sourceName": "인천투어",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://polle.com/place/527FfD/%EC%A7%84%EB%B3%B5%ED%98%B8",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-038",
+      "name": "유가제빵소",
+      "region": "대구",
+      "district": "달성군",
+      "address": "대구광역시 달성군 유가읍 테크노중앙대로1길 35",
+      "category": "디저트",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.daegufood.go.kr/kor/food/food_10mi.asp?idx=1771",
+          "sourceName": "대구푸드",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.daegufood.go.kr/kor/food/food.asp?snm=9&sw=%23%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-079",
+      "name": "동굴집",
+      "region": "경남",
+      "district": "창원시 마산합포구",
+      "address": "경상남도 창원시 마산합포구 가포해안길 35",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5ccb4414-b591-4c67-afc7-ce516f86ab07",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://pf.kakao.com/_Xgclb",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-085",
+      "name": "해솔방",
+      "region": "경북",
+      "district": "경주시",
+      "address": "경상북도 경주시 보불로 66-10",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0cc9f014-3b65-41b5-9440-da56466358cd",
+          "sourceName": "한국관광공사 대한민국 구석구석",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.ktriptips.com/kor/food/2555977",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-089",
+      "name": "나래밥상",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전라남도 여수시 돌산읍 돌산로 2940",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.yeosu.go.kr/tour/lodge_food/food/group_food/food_all?idx=5638&mode=view",
+          "sourceName": "여수시 여수관광문화",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.yeosu.go.kr/tour/lodge_food/food/group_food/food_all?idx=5638&mode=view",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-091",
+      "name": "낭낭오리집",
+      "region": "전남",
+      "district": "여수시",
+      "address": "전라남도 여수시 선소로 113-1 (학동)",
+      "category": "한식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://yeosu.go.kr/tour/leisure/experience/special_experience?idx=5277&mode=view",
+          "sourceName": "여수시 여수관광문화",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://yeosu.go.kr/tour/leisure/experience/special_experience?idx=5277&mode=view",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-099",
+      "name": "백수의 찬",
+      "region": "전북",
+      "district": "전주시 완산구",
+      "address": "전북특별자치도 전주시 완산구 풍남문2길 53, 남부시장 2층 청년몰",
+      "category": "일식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.jeonju.go.kr/index.jeonju?menuCd=DOM_000000112001001000",
+          "sourceName": "전주시 비짓전주",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.diningcode.com/profile.php?rid=244EdGXHE8Av",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-candidate-20261230-100",
+      "name": "마가레뜨",
+      "region": "충북",
+      "district": "청주시 상당구",
+      "address": "충청북도 청주시 상당구 사직대로361번길 41-4",
+      "category": "양식",
+      "menu": [],
+      "lat": null,
+      "lng": null,
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "공식 관광 소개",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=77&searchMainSe=FOOD&tourNo=3020",
+          "sourceName": "충청북도 충북나드리",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 기관·단체의 소개 또는 공개 목록 수록 이력 확인. 정규 인증·수상 및 현재 영업·가격·예약은 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=77&searchMainSe=FOOD&tourNo=3020",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ],
   "receivedDatesKST": [
@@ -4165,6 +4557,7 @@
     "2026-12-26",
     "2026-12-27",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
   ]
 }
