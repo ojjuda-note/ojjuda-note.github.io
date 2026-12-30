@@ -2,6 +2,14 @@
 (() => {
   'use strict';
   if (customElements.get('ojjuda-directory')) return;
+  // Presentation only. Never use these signals for authentication or access control.
+  const installed = !!(window.OjjudaPlayScope?.active || window.lifetimeDevice ||
+    navigator.standalone || window.matchMedia?.('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen)')?.matches ||
+    /^android-app:\/\/(?:ojjuda\.kr\/)?kr\.ojjuda\.(?:agit|park|pajang|star|lifetime)\/?$/.test(document.referrer));
+  if (installed) {
+    window.OjjudaInstalledApp = true;
+    document.documentElement.classList.add('od-installed');
+  }
   const apps = [
     ['agit','오쭈다 라운지','/world.html?tab=hub','start'],
     ['park','오쭈다 마음','/park/','park'],
@@ -18,6 +26,11 @@
       const current = this.getAttribute('current');
       const app = apps.find(([id]) => id === current);
       if (!app) return;
+      if (installed) {
+        this.replaceChildren();
+        this.dataset.ready = '';
+        return;
+      }
       const grid = document.createElement('div');
       grid.className = 'od-grid';
       grid.setAttribute('role','navigation');
@@ -69,7 +82,7 @@
   // visible Play installation link or tester flow on the home screen.
   class AppSwitcher extends HTMLElement {
     connectedCallback(){
-      if(this.firstElementChild)return;
+      if(installed || this.firstElementChild)return;
       const button=document.createElement('button');
       button.type='button';button.className='od-launch-button';
       button.textContent='다른 앱';button.setAttribute('aria-haspopup','dialog');
@@ -117,7 +130,7 @@
     const {mountMonthlyIcons} = await import('/shared/app-icons/monthly.mjs?v=20261226-monthly2');
     const marks = document.createElement('span');
     marks.hidden = true;
-    for (const key of id === 'agit' ? ['agit','park'] : [id]) {
+    for (const key of id === 'agit' && !window.OjjudaInstalledApp ? ['agit','park'] : [id]) {
       const img = document.createElement('img');
       img.alt = '';
       img.dataset.monthlyAppIcon = key;

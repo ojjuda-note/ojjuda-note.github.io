@@ -244,7 +244,7 @@
     ],
     evening: [
       ['오늘 하루도 수고 많으셨어요 🌆', '잘한 일도, 아쉬운 일도 잠시 내려놓고 편안히 놀다 가세요.'],
-      ['저녁 인사하러 왔어요 🌙', '오늘 하루는 어땠나요? 이야기하고 싶다면 오쭈다 마음에 한마디 남겨 보세요.']
+      ['저녁 인사하러 왔어요 🌙', '오늘 하루는 어땠나요? 이야기하고 싶다면 그룹에서 한마디 나눠 보세요.']
     ],
     dawn: [
       ['아직 안 주무셨군요 🌙', '마음이 복잡한 밤이라면 잠깐 쉬어 가세요. 휴식도 꼭 챙기시고요.'],
@@ -315,7 +315,7 @@
     }
     rows.unshift({ id: 'join-benefits', type: 'join', name: '비회원 가입 혜택',
       condition: '비회원이 새로 접속할 때마다', group: '가입', title: '우리 모임의 파티룸에 어서 와요!',
-      body: '오쭈다 마음 카드 꾸미기와 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
+      body: '그룹 활동과 방문 도장 등 회원 혜택을 소개해요.', variant: 1 });
     return rows;
   }
   function greetingFor(type, context) {
@@ -415,6 +415,7 @@
     dialog.querySelector('#agit-welcome-copy').textContent = greeting.body;
     const next = dialog.querySelector('.agit-welcome-next');
     const destination = greeting.type === 'rank_overtaken' || greeting.type === 'new_record' ? 'arcade' : 'park';
+    if (!previewOnly && window.OjjudaInstalledApp && destination === 'park') next.remove();
     next.textContent = previewOnly ? '미리보기 닫기' : destination === 'arcade' ? '오락실 가기 ↗' : '오쭈다 마음 산책하기 ↗';
     dialog.querySelector('.agit-welcome-close').addEventListener('click', close);
     dialog.querySelector('.agit-welcome-okay').addEventListener('click', close);
@@ -445,7 +446,7 @@
       '<h2 id="agit-welcome-title">우리 모임의 파티룸에 어서 와요!</h2>' +
       '<p id="agit-welcome-copy">“이번에 새로 왔어요!” 그룹에서 인사하고, 친구들과 모임 사진을 나눠요.</p>' +
       '<details class="agit-join-more"><summary>회원 혜택 보기 <span aria-hidden="true">＋</span></summary><ul class="agit-join-benefits">' +
-      '<li><span>오쭈다 마음 글을 <b>캘리그라피</b>로 꾸미기</span></li>' +
+      '<li><span><b>그룹</b>에서 모임 사진 나누기</span></li>' +
       '<li><span>매일 방문 도장 찍기</span></li>' +
       '</ul></details><div class="agit-welcome-actions">' +
       '<button type="button" class="agit-welcome-okay">무료로 가입하기</button>' +
