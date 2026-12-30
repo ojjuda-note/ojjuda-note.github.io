@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-31",
   "cycle": 2,
   "slot": 58,
   "additionalSlot": 59,
@@ -7,7 +7,8 @@
   "sourceUrls": [
     "https://www.yeonsu.go.kr/tour/life/restaurant/best_restaurants.asp",
     "https://www.data.go.kr/data/15055933/fileData.do",
-    "https://www.data.go.kr/data/15175084/fileData.do"
+    "https://www.data.go.kr/data/15175084/fileData.do",
+    "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y"
   ],
   "completeRegionalCollection": false,
   "restaurants": [
@@ -461,6 +462,580 @@
         "method": "published-map-coordinate",
         "checkedAt": "2026-12-29"
       }
+    },
+    {
+      "id": "local-incheon-c2s58-lavista",
+      "name": "라비스타(La Vista)",
+      "category": "양식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청량로70번길 40-12, 2층 (동춘동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "스테이크"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-barbecue",
+      "name": "바베큐광장",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청량로 55 (동춘동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "돼지갈비"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-bangil",
+      "name": "방일해장국",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청능대로55번길 12 (청학동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "해장국"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-baengnyeong",
+      "name": "백령옥",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 솔밭로 15, 지상1층 (동춘동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "메밀칼국수",
+        "메밀수육"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-baegam",
+      "name": "백암왕순대",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 용담로 48 (청학동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "순대국밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-shangchai",
+      "name": "샹차이(인천대점)",
+      "category": "중식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 아카데미로 119 (송도동, 교수회관 3층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "짜장면",
+        "짬뽕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-seongjin",
+      "name": "성진아구",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청량로109번길 71 (옥련동, 지상1,2층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "아구찜"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-jumak",
+      "name": "송도 주막",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청량로79번길 36 (동춘동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "보리밥",
+        "코다리찜"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-gukje",
+      "name": "송도국제경양식",
+      "category": "양식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 센트럴로 194, C동 2층 223,224,225호 (송도동, 더샵센트럴파크2)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "안심스테이크",
+        "돈가스"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-songdotgol",
+      "name": "송돗골",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 앵고개로103번길 15 (동춘동, 지상1,2층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "오리백숙"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-abai",
+      "name": "아바이왕순대",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 청명로3번길 11 (청학동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "순대"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-auraji",
+      "name": "아우라지 메기 매운탕 연수점",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 능허대로267번길 29, 주3동 지하1층 (동춘동, 라미드송도호텔 104,105호)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "메기매운탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-yeoldubaguni",
+      "name": "열두바구니",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 신송로125번길 7 (송도동, 이리옴프라자 201-1호)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "청국장",
+        "간장게장"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-yetnal",
+      "name": "옛날그집",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 앵고개로87번길 44-3 (동춘동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "추어탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-samhap",
+      "name": "전라도 삼합",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 대암로 46 (옥련동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "삼합",
+        "홍어탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-chuncheon",
+      "name": "춘천토박이집",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 앵고개로264번길 10-3 (동춘동, 동서빌딩 101,102호)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-seosan",
+      "name": "충남서산꽃게집",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 대암로 15 (옥련동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "꽃게탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-pungnyeon",
+      "name": "풍년꽃게",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 인권로 8 (옥련동, 지상1층)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "꽃게탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-incheon-c2s58-haerang",
+      "name": "해랑",
+      "category": "한식",
+      "region": "인천",
+      "district": "연수구",
+      "address": "인천광역시 연수구 컨벤시아대로 80 (송도동, 401동 127호)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선구이"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+          "sourceName": "인천광역시 연수구 모범음식점 현황",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-03-17",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15055933/fileData.do?recommendDataYn=Y",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ]
 }

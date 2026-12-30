@@ -629,7 +629,7 @@
   }
   async function loadPublicCatalog(fetch, requestOptions = {}, selectRow = (_source, normalized) => normalized) {
     const [response, supplementResponse, seoulResponse, northeastResponse, southwestResponse, southeastResponse, incheonResponse, incheonBResponse, gyeonggiResponse, seongnamResponse, goyangPajuResponse, bucheonGimpoResponse, gyeonggiSlot12Response, gyeonggiSlot13Response, guriSlot15Response, slot17Response, slot18Response, slot19Response, slot20Response, slot21Response, slot23Response, slot25Response, slot26Response, slot27Response, slot28Response, slot30Response, slot32Response, slot33Response, slot34Response, slot36Response, slot37Response, slot38Response, slot39Response, slot41MapResponse, slot44Response, slot45LocationResponse, slot47JejuResponse, slot48SeogwipoResponse, slot49GyeonggiResponse, slot50GangwonResponse, slot51ChungbukResponse, slot52ChungnamResponse, slot53JeonbukResponse, slot55GyeongbukResponse, slot56GyeongnamResponse, slot57JejuResponse, slot59Response, slot61Response, slot62Response, slot63Response, slot64Response, slot65Response, slot66Response, slot68Response, slot69Response, slot70Response, slot71Response, slot74Response, slot75Response, slot77Response, slot80Response, slot81Response, slot83Response, candidateUpdateResponse, slot58JungguResponse, slot58YeonsuResponse] = await Promise.all([
-      fetch('./restaurants.json?v=20261229-c2s58', requestOptions),
+      fetch('./restaurants.json?v=20261231-c2s59', requestOptions),
       fetch('./official-ulsan-tourism.json?v=20261105-restaurants-seoul1', requestOptions),
       fetch('./official-seoul-blue-ribbon.json?v=20261108-restaurants-slot58-seoulblue-2', requestOptions),
       fetch('./official-seoul-visitseoul-northeast.json?v=20261109-restaurants-c2s02-seoulblue1-loc4', requestOptions),
@@ -675,7 +675,7 @@
       fetch('./official-gyeongbuk-slot55.json?v=20261214-restaurants-c2s55-gumi-yeongju', requestOptions),
       fetch('./official-gyeongnam-slot56.json?v=20261216-c2s56', requestOptions),
       fetch('./official-jeju-slot57.json?v=20261217-restaurants-c2s57', requestOptions),
-      fetch('./official-busan-daegu-ulsan-slot59.json?v=20261108-restaurants-slot59-bdu6', requestOptions),
+      fetch('./official-busan-daegu-ulsan-slot59.json?v=20261231-c2s59', requestOptions),
        fetch('./official-incheon-islands-slot61.json?v=20261108-restaurants-slot61-islands4', requestOptions),
       fetch('./official-daegu-slot62.json?v=20261108-restaurants-slot62-dalseong5', requestOptions),
       fetch('./official-busan-ulsan-slot63.json?v=20261108-restaurants-slot63-gijang-ulju3', requestOptions),
@@ -694,7 +694,7 @@
       fetch('./official-gyeongnam-slot83.json?v=20261109-restaurants-c1s83-gyeongnam17', requestOptions),
       fetch('./official-candidate-updates-20261217.json?v=20261230-candidates113', requestOptions),
       fetch('./official-seoul-junggu-slot58.json?v=20261228-c2s58-junggu16', requestOptions),
-      fetch('./official-incheon-daegu-slot58-59.json?v=20261229-c2s58', requestOptions)
+      fetch('./official-incheon-daegu-slot58-59.json?v=20261231-c2s59', requestOptions)
     ]);
     if (!response.ok || !supplementResponse.ok || !seoulResponse.ok || !northeastResponse.ok || !southwestResponse.ok || !southeastResponse.ok || !incheonResponse.ok || !incheonBResponse.ok || !gyeonggiResponse.ok || !seongnamResponse.ok || !goyangPajuResponse.ok || !bucheonGimpoResponse.ok || !gyeonggiSlot12Response.ok || !gyeonggiSlot13Response.ok || !guriSlot15Response.ok || !slot17Response.ok || !slot18Response.ok || !slot19Response.ok || !slot20Response.ok || !slot21Response.ok || !slot23Response.ok || !slot25Response.ok || !slot26Response.ok || !slot27Response.ok || !slot28Response.ok || !slot30Response.ok || !slot32Response.ok || !slot33Response.ok || !slot34Response.ok || !slot36Response.ok || !slot37Response.ok || !slot38Response.ok || !slot39Response.ok) throw new Error('Catalog HTTP ' + response.status + '/' + supplementResponse.status + '/' + seoulResponse.status + '/' + northeastResponse.status + '/' + southwestResponse.status + '/' + southeastResponse.status + '/' + incheonResponse.status + '/' + incheonBResponse.status + '/' + gyeonggiResponse.status + '/' + seongnamResponse.status + '/' + goyangPajuResponse.status + '/' + bucheonGimpoResponse.status + '/' + gyeonggiSlot12Response.status + '/' + gyeonggiSlot13Response.status + '/' + guriSlot15Response.status + '/' + slot17Response.status + '/' + slot18Response.status + '/' + slot19Response.status + '/' + slot20Response.status + '/' + slot21Response.status + '/' + slot23Response.status + '/' + slot25Response.status + '/' + slot26Response.status + '/' + slot27Response.status + '/' + slot28Response.status + '/' + slot30Response.status + '/' + slot32Response.status + '/' + slot36Response.status + '/' + slot37Response.status + '/' + slot38Response.status + '/' + slot39Response.status);
     if (!slot41MapResponse.ok) throw new Error('Official Michelin map enrichment HTTP ' + slot41MapResponse.status);
@@ -781,7 +781,7 @@
      if (!slot55Gyeongbuk || !Array.isArray(slot55Gyeongbuk.restaurants) || slot55Gyeongbuk.restaurants.length > 20) throw new Error('Invalid official Gyeongbuk data');
     if (!slot56Gyeongnam || !Array.isArray(slot56Gyeongnam.restaurants) || slot56Gyeongnam.restaurants.length > 20) throw new Error('Invalid official Gyeongnam slot56 data');
     if (!slot57Jeju || !Array.isArray(slot57Jeju.restaurants) || slot57Jeju.restaurants.length > 20 || !Array.isArray(slot57Jeju.locationEnrichments) || slot57Jeju.locationEnrichments.length > 10) throw new Error('Invalid official Jeju slot57 data');
-     if (!slot59 || !Array.isArray(slot59.restaurants) || slot59.restaurants.length > 20) throw new Error('Invalid official slot59 data');
+     if (!slot59 || !Array.isArray(slot59.restaurants) || slot59.restaurants.length > 40) throw new Error('Invalid official slot59 data');
      if (!slot61 || !Array.isArray(slot61.restaurants) || slot61.restaurants.length > 20 || (slot61.addressEnrichments !== undefined && !Array.isArray(slot61.addressEnrichments)) || (Array.isArray(slot61.addressEnrichments) && slot61.addressEnrichments.length > 5)) throw new Error('Invalid Incheon islands slot61 data');
     if (!slot62 || !Array.isArray(slot62.restaurants) || slot62.restaurants.length > 15) throw new Error('Invalid Daegu slot62 data');
     if (!slot63 || !Array.isArray(slot63.restaurants) || slot63.restaurants.length > 15 || !Array.isArray(slot63.addressEnrichments) || slot63.addressEnrichments.length > 5) throw new Error('Invalid official Busan Ulsan slot63 data');
