@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-08",
+  "updatedAt": "2026-12-31",
   "cycle": 1,
   "slot": 59,
   "sourceName": "부산관광공사 VisitBusan·대구광역시 대구푸드·울산광역시 울산관광",
@@ -9,7 +9,10 @@
     "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/list.ulsan?mId=001001000000000000&searchGubun=food",
     "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201002001000&uc_seq=2367",
     "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000201002001000&uc_seq=2384",
-    "https://www.daegufood.go.kr/kor/food/food.asp?idx=1688&snm=9"
+    "https://www.daegufood.go.kr/kor/food/food.asp?idx=1688&snm=9",
+    "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+    "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+    "https://www.data.go.kr/data/15026432/fileData.do"
   ],
   "sourceScope": "부산·대구·울산 공식 개별 자료 6곳 확인 (전수 아님); 부산 2곳 및 대구 1곳 같은 회차 이어하기",
   "completeRegionalCollection": false,
@@ -178,6 +181,663 @@
         }
       ],
       "addressSourceUrl": "https://www.daegufood.go.kr/kor/food/food.asp?idx=1688&snm=9"
+    },
+    {
+      "id": "local-ulsan-c2s59-gungjung",
+      "name": "궁중삼계탕",
+      "category": "한식",
+      "region": "울산",
+      "district": "중구",
+      "address": "울산광역시 중구 먹자거리 6 (성남동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+          "sourceName": "울산 중구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-daeeo",
+      "name": "대어",
+      "category": "한식",
+      "region": "울산",
+      "district": "중구",
+      "address": "울산광역시 중구 함월17길 28 (성안동) 1층",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "물회",
+        "활어회",
+        "회덮밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+          "sourceName": "울산 중구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-mokto",
+      "name": "목토숯불갈비",
+      "category": "한식",
+      "region": "울산",
+      "district": "중구",
+      "address": "울산광역시 중구 해오름8길 65 (남외동)",
+      "lat": null,
+      "lng": null,
+      "menu": [],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+          "sourceName": "울산 중구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-mulcham",
+      "name": "물참면옥",
+      "category": "한식",
+      "region": "울산",
+      "district": "중구",
+      "address": "울산광역시 중구 함월17길 26 (성안동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "물참면",
+        "물냉면",
+        "회비빔냉면"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+          "sourceName": "울산 중구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.junggu.ulsan.kr/tour/index.ulsan?menuCd=DOM_000002205001007000",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-obok",
+      "name": "오복미역 울산일산점",
+      "category": "한식",
+      "region": "울산",
+      "district": "동구",
+      "address": "울산광역시 동구 보성길 25, 1층 (일산동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "미역국"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+          "sourceName": "울산 동구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-11-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-dodam",
+      "name": "도담소반",
+      "category": "한식",
+      "region": "울산",
+      "district": "동구",
+      "address": "울산광역시 동구 일산진4길 19, 3층 (일산동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "정식"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+          "sourceName": "울산 동구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-11-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-ori",
+      "name": "오리궁뎅이",
+      "category": "한식",
+      "region": "울산",
+      "district": "동구",
+      "address": "울산광역시 동구 동해안로 600, 2층 (주전동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "오리구이"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+          "sourceName": "울산 동구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-11-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-haesong",
+      "name": "해송초밥",
+      "category": "일식",
+      "region": "울산",
+      "district": "동구",
+      "address": "울산광역시 동구 해수욕장1길 4 (화정동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "초밥"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+          "sourceName": "울산 동구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-11-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-ulsan-c2s59-kkot",
+      "name": "꽃돼지",
+      "category": "한식",
+      "region": "울산",
+      "district": "동구",
+      "address": "울산광역시 동구 월봉7길 32 (화정동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "정식"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+          "sourceName": "울산 동구청 모범음식점 명단",
+          "verifiedAt": "2026-12-30",
+          "sourceAsOf": "2026-11-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7060104",
+      "addressSourceCheckedAt": "2026-12-30",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-gaemijip",
+      "name": "개미집",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 광남로130번길 9, 1층 (광안동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "낙지볶음"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-busanhoejip",
+      "name": "광안리 부산횟집",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 민락수변로 29, 4층 (민락동, 바다마루)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-milmyeon",
+      "name": "광안밀면",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 수영로 587, 1층 (광안동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "밀면"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-kkachi",
+      "name": "까치횟집",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 광안해변로344번길 17-20, 5층 5호 (민락동, 풍경타워)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-samgyetang",
+      "name": "남천삼계탕",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 남천동로108번길 14, 1층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "삼계탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-newbusan",
+      "name": "뉴부산횟집",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 광안해변로 31-5, 1~3층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-donghwa",
+      "name": "동화대반점",
+      "category": "중식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 수영로427번길 11, 1~2층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "탕수육"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-kkakdugi",
+      "name": "서울깍두기",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 남천동로9번길 61, 1층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "설렁탕"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-budae",
+      "name": "서울부대찌게",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 남천동로9번길 66, 1층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "부대찌개",
+        "전골"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-sujeong",
+      "name": "수정궁",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 민락수변로 25, 1~5층 (민락동, 수정궁빌딩)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-silla",
+      "name": "광안리 신라횟집",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 민락수변로7번길 16, 비치프라자 2~4층 (민락동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "생선회"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-cheongsong",
+      "name": "청송양곱창",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 남천동로108번길 8, 1~2층 (남천동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "양곱창"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
+    },
+    {
+      "id": "local-busan-c2s59-suyeong-jaecheop",
+      "name": "할매재첩국",
+      "category": "한식",
+      "region": "부산",
+      "district": "수영구",
+      "address": "부산광역시 수영구 광남로120번길 8, 1층 (광안동)",
+      "lat": null,
+      "lng": null,
+      "menu": [
+        "재첩국"
+      ],
+      "guides": [
+        {
+          "provider": "local-guide",
+          "label": "지자체 모범음식점 공식 명단 수록",
+          "year": null,
+          "yearType": "listing",
+          "sourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+          "sourceName": "부산광역시 수영구 모범음식점 현황",
+          "verifiedAt": "2026-12-31",
+          "sourceAsOf": "2026-12-10",
+          "status": "official_publication_listing",
+          "selectionCriteria": "공식 공개 명단 수록 이력. 현재 영업·지정 유지 여부 별도 확인 필요."
+        }
+      ],
+      "addressSourceUrl": "https://www.data.go.kr/data/15026432/fileData.do",
+      "addressSourceCheckedAt": "2026-12-31",
+      "addressCurrentOperatingStatus": "unverified"
     }
   ]
 }

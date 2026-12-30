@@ -51,7 +51,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
             if (deferInquiryRead) return new Promise(resolve => { inquiryResponse = resolve; });
             return { data: inquiries.map(row => ({ ...row })), error: null };
           }
-          if (name === 'admin_feedback') return { data: [], error: null };
+          if (name === 'admin_feedback') return { data: args.st==='open'?[{id:'feedback-1',kind:'suggestion',body:'저녁 화면 문의',nickname:'예시',status:'open',created_at:'2026-10-04T00:00:00Z'}]:[], error:null };
           if (name === 'admin_reply_inquiry') {
             const result = await new Promise(resolve => { replyResponse = resolve; });
             if (!result.error) Object.assign(inquiries.find(row => row.id === args.p_id), {
@@ -67,7 +67,19 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
         onChanged() { hostChanges++; throw new Error('Synthetic host refresh failure'); }
       });
     });
+    const feedbackSearch=support.getByRole('searchbox',{name:'불러온 의견 검색'});
+    await feedbackSearch.fill('없는 검색어');
+    assert.equal(await support.locator('[data-operation-id="feedback:feedback-1"]').count(),0);
+    await feedbackSearch.fill('저녁 화면');
+    assert.equal(await support.locator('[data-operation-id="feedback:feedback-1"]').count(),1);
     const inquiryArea = support.locator('.ops-inquiries');
+    const inquirySearch=support.getByRole('searchbox',{name:'이 페이지 문의·답변 검색'});
+    await inquirySearch.fill('검증용 문의 30');
+    assert.equal(await inquiryArea.locator('.note-inquiry:visible').count(),1);
+    await inquirySearch.fill('없는 검색어');
+    assert.equal(await inquiryArea.locator('.note-inquiry:visible').count(),0);
+    await inquirySearch.fill('');
+    assert.equal(await inquiryArea.locator('.note-inquiry:visible').count(),30);
     const reply = inquiryArea.locator('textarea').first();
     const replyCard = inquiryArea.locator('.note-inquiry').first();
     assert.equal(await support.evaluate(() => typeof controller.canLeave), 'function', 'operations exposes inquiry navigation guard');

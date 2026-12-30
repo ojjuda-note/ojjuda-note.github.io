@@ -77,6 +77,7 @@ function fixture({broadcast=true,storageEvents=true}={}){
       set:enabled=>park?api.setParkChoice(id,enabled,{parkCard:true}):api.setPreference(db,id,enabled,radar.version),
       finish:()=>state.pending.shift()()};
   }
+  local.set(`ojjuda-note-composer-settings-v1:${id}`,JSON.stringify({locationEnabled:true}));
   const park=page(true),pajang=page(false);
   return {page,park,pajang,local,session,weather,now};
 }

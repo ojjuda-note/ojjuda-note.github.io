@@ -100,6 +100,11 @@
   const viewer = document.getElementById('image-viewer');
   const viewerImage = document.getElementById('viewer-image');
   const caption = document.getElementById('viewer-caption');
+  const original = document.getElementById('viewer-original');
+  const frame = viewerImage.parentElement;
+  viewerImage.addEventListener('load', () => {
+    frame.toggleAttribute('data-portrait', viewerImage.naturalHeight > viewerImage.naturalWidth);
+  });
   let previousFocus = null;
   if (typeof viewer.showModal === 'function') {
     document.querySelectorAll('[data-zoom]').forEach(link => {
@@ -107,6 +112,8 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
         previousFocus = link;
+        frame.removeAttribute('data-portrait');
+        if (original) original.href = link.href;
         viewerImage.src = link.href;
         viewerImage.alt = link.querySelector('img').alt;
         caption.textContent = link.dataset.caption;

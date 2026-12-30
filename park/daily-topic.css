@@ -24,7 +24,7 @@
 }
 #park-topic .topic-head {
   display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px;
-  color:var(--accent-ink); font-size:13px; font-weight:750;
+  color:var(--accent-ink); font-size:16px; font-weight:750;
 }
 #park-topic .topic-head span { flex:none; }
 #park-topic-source {
@@ -37,7 +37,7 @@
   width:100%; min-height:44px; padding:0 0 4px; border:0; background:none;
   text-align:left; color:var(--ink); font:inherit; cursor:pointer;
 }
-#park-topic-question {flex:1;min-width:0;font-size:16px; letter-spacing:-.025em; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
+#park-topic-question {flex:1;min-width:0;font-size:18px; letter-spacing:-.025em; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
 #park-topic-write svg {color:var(--accent-ink); flex:0 0 19px;width:19px;margin-inline-start:6px}
 #park-topic-write .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #park-topic :focus-visible {outline:2px solid var(--accent-ink); outline-offset:2px}
@@ -48,19 +48,19 @@
 }
 .park-feed #park-feed-sort.tabs button {
   min-width:44px; min-height:44px; padding:6px 10px; border:0;
-  border-radius:0; background:none; font-size:14px; color:var(--ink-2);
+  border-radius:0; background:none; font-size:18px; color:var(--ink-2);
 }
 .park-feed #park-feed-sort.tabs button:is(.selected,[aria-pressed="true"]) {
   color:var(--accent-ink); font-weight:750; border-bottom:2px solid currentColor;
 }
 .park-feed #park-distance-status {margin:0 0 6px;font-size:12px}
 .park-feed #park-distance-status .button {
-  padding:4px; min-height:44px; background:none; border:0; font-size:13px;
+  padding:4px; min-height:44px; background:none; border:0; font-size:18px;
 }
 #park-topic-prompt {
   color: var(--accent-ink);
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.45;
   word-break: keep-all;
@@ -76,7 +76,7 @@
 #park-topic-paused[hidden], #park-topic-pause[hidden] {display:none !important}
 #park-topic-paused {border-top:1px solid var(--line); padding-top:5px}
 #park-topic-pause, #park-topic-paused button {
-  font:inherit; font-size:14px; font-weight:700; color:var(--ink);
+  font:inherit; font-size:18px; font-weight:700; color:var(--ink);
   border:0; background:transparent; padding:6px 10px; border-radius:12px;
   min-height:44px; cursor:pointer; word-break:keep-all; overflow-wrap:anywhere;
 }

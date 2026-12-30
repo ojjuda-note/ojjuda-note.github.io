@@ -5,8 +5,8 @@ const {JSDOM} = require('jsdom');
 const hub = require('../features/home/agit-hub.js');
 
 const day = '2026-11-10';
-const expected = ['park', 'baseball', 'quiz', 'recommend', 'visit'];
-assert.deepEqual(hub.missions(day), expected, 'five daily tasks remain visible together');
+const expected = ['baseball', 'quiz', 'recommend', 'visit'];
+assert.deepEqual(hub.missions(day), expected, 'four daily tasks remain visible together');
 assert.deepEqual(
   Array.from({length: 8}, (_, offset) => {
     const date = new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
@@ -20,7 +20,7 @@ const settings = {};
 const games = {spot: {name:'틀린그림찾기', age:0}};
 let html = hub.markup(settings, games, day);
 assert.match(html, /오늘의 미션/);
-assert.match(html, /aria-valuemax="5" aria-valuenow="0"/);
+assert.match(html, /aria-valuemax="4" aria-valuenow="0"/);
 assert.equal((html.match(/data-act="agit-task"/g) || []).length, 4);
 assert.match(html, /축제 페이지 들어가기/);
 assert.match(html, hub.quizMode(day)==='chosung'?/초성 퀴즈/:/상식 퀴즈/);
@@ -28,22 +28,22 @@ assert.doesNotMatch(html, hub.quizMode(day)==='chosung'?/상식 퀴즈/:/초성 
 const missionView = new JSDOM(html).window.document;
 assert.equal(missionView.querySelectorAll('.agit-quest-grid').length, 1, 'all missions share one box');
 assert.equal(missionView.querySelectorAll('.agit-quest-grid > button').length, 4);
-assert.equal(missionView.querySelector('.agit-quest-grid > a').getAttribute('href'),'/park/?compose=memo&from=agit');
+assert.equal(missionView.querySelector('.agit-quest-grid > a'), null);
 assert.equal(missionView.querySelectorAll('.agit-quest-next').length, 0, 'no extra explanatory paragraph');
 assert.equal(hub.complete(settings, 'trivia', day), false, 'the two quiz formats share one mission');
 assert.equal(hub.complete(settings, 'chosung', day), false);
 assert.equal(hub.stamp(settings, day), true, 'visits still use a separate stamp');
 assert.equal(hub.isComplete(settings, 'park', day), false, 'stamps never replace park posts');
 assert.equal(hub.complete(settings, 'quiz', day), true);
-assert.equal(hub.complete(settings, 'park', day), true);
+assert.equal(hub.complete(settings, 'park', day), false);
 assert.equal(hub.complete(settings, 'visit', day), true);
 assert.equal(hub.complete(settings, 'recommend', day), true);
 const result = hub.guessBaseball(settings, hub.baseballAnswer(day), day);
 assert.equal(result.won, true);
 assert.equal(hub.isComplete(settings, 'baseball', day), true);
 html = hub.markup(settings, games, day);
-assert.match(html, /aria-valuemax="5" aria-valuenow="5"/);
-assert.equal((html.match(/data-act="agit-task"/g) || []).length, 5);
+assert.match(html, /aria-valuemax="4" aria-valuenow="4"/);
+assert.equal((html.match(/data-act="agit-task"/g) || []).length, 4);
 assert.equal(hub.isComplete(settings, 'park', '2026-11-11'), false, 'completion resets next day');
 
 const root = path.resolve(__dirname, '..');
@@ -75,4 +75,4 @@ assert.match(writer, /if \(!editId && publishKind === 'memo'\)\s*\{\s*document\.
 const world = fs.readFileSync(path.join(root, 'world.html'), 'utf8');
 assert.match(world,/if\(id==='quiz'\)return openAgitPuzzle\(hub\.quizMode\(\)\)/);
 assert.doesNotMatch(world,/openAgitQuizPicker|agit-quiz-mode/,'quiz opens one question without a mode picker');
-console.log('PASS: five missions, KST rotation, daily reset, and authenticated Park-post bridge');
+console.log('PASS: four Lounge missions, KST reset and legacy message validation');

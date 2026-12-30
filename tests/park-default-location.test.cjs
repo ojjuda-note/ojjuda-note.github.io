@@ -23,7 +23,7 @@ const buttonByText = (doc, text) => [...doc.querySelectorAll('#feed-list button'
   .find(button => button.textContent === text);
 
 async function fixture(t, {linkedCard=null,earlyPageShow=false,permission='prompt', geo='ok', session:startSession=member,
-  scripts=['note/preview.js','park/integration.js'], storage={}, cards=[],
+  scripts=['note/preview.js','park/integration.js'], storage={}, optedIn=true, cards=[],
   distanceBand=()=>'3km', holdDistances=false, paginateCards=false} = {}) {
   const dom = new JSDOM(read('park/index.html'), {
     url:'https://fixture.test/park/' + (linkedCard ? '?card='+linkedCard : ''), runScripts:'outside-only', pretendToBeVisual:true
@@ -37,6 +37,7 @@ async function fixture(t, {linkedCard=null,earlyPageShow=false,permission='promp
     disconnect() { observers.delete(this); super.disconnect(); }
   };
   t.after(() => { for (const observer of observers) observer.disconnect(); dom.window.close(); });
+  if (optedIn) w.localStorage.setItem(`ojjuda-note-composer-settings-v1:${member.user.id}`, JSON.stringify({locationEnabled:true}));
   for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollTo = () => {};
@@ -135,7 +136,17 @@ async function fixture(t, {linkedCard=null,earlyPageShow=false,permission='promp
     async changeUser(next) {session = next;authChanged(next ? 'SIGNED_IN' : 'SIGNED_OUT', next);await settle();}};
 }
 
-test('공원에 들어오면 위치를 끄지 않은 회원은 prompt 답에도 GPS를 한 번 잡는다', async t => {
+test('새 회원은 기본 꺼짐이며 위치 권한을 미리 허용해도 GPS를 호출하지 않는다', async t => {
+  const f = await fixture(t, {optedIn:false, permission:'granted'});
+  assert.equal(f.calls.position, 0);
+  assert.equal(f.positionedFeeds().length, 0);
+  assert.equal(f.w.OjjudaLocation.parkChoice(member.user.id).enabled, false);
+  assert.equal(parkStored(f.w, member.user.id), null);
+  f.w.OjjudaParkFull.navigate('settings');
+  await f.settle();
+  assert.equal(f.doc.querySelector('[data-park-settings="location"]').getAttribute('aria-checked'), 'false');
+});
+test('공원에 들어오면 위치를 직접 켠 회원은 prompt 답에도 GPS를 한 번 잡는다', async t => {
   const f = await fixture(t);
   assert.equal(f.calls.position, 1, 'the park asks for a fix without a tap');
   assert.ok(await f.until(() => f.positionedFeeds().length > 0), 'the feed is reloaded with the fix');
@@ -160,7 +171,7 @@ test('공원 설정의 내 위치에서 위치를 끄고 켤 수 있다', async 
   const row = f.doc.querySelector('[data-park-settings="location"]');
   assert.ok(row, '공원 설정 has 내 위치');
   assert.equal(row.getAttribute('role'), 'switch');
-  assert.equal(row.getAttribute('aria-checked'), 'true', 'location is on by default');
+  assert.equal(row.getAttribute('aria-checked'), 'true', 'saved opt-in is on');
   const help = f.doc.getElementById('park-settings-location-help');
   assert.equal(help.hidden, true, 'the row stays one line without a description');
   assert.equal(help.textContent, '', 'no description text is written under the switch');

@@ -5,7 +5,7 @@ test('guide and sitemap do not link retired rooftop; both image links and curren
  const sitemap=new JSDOM(read('sitemap.html')).window.document;
  for(const doc of [guide,sitemap])assert.equal(doc.querySelectorAll('[href*="/agit2"]').length,0);
  const img=guide.querySelector('#together img');
- assert.ok(img.src.endsWith('/lounge-together-current.jpg') || img.getAttribute('src').endsWith('/lounge-together-current.jpg'));
+ assert.ok(img.src.endsWith('/lounge-together-current.png') || img.getAttribute('src').endsWith('/lounge-together-current.png'));
  assert.equal(img.getAttribute('src'),img.closest('a').getAttribute('href'));
  assert.doesNotMatch(guide.body.textContent,/오쭈다포커스/);
  assert.match(guide.body.textContent,/오쭈다 카메라’ 앨범/);
@@ -27,7 +27,7 @@ test('group scroll is reset on room entry, member home redirects to groups, heal
  assert.match(group,/if\(changed\)resetRoomScroll\(\)/);
  assert.match(group,/integrated\?root\.host:document\.scrollingElement/);
  assert.match(world,/if\(action\?\.tab==='hub'&&!action\.party&&!worldRouteRestoring&&isAgitMember\(\)/);
- assert.match(world,/stampPartyVisit\(true\);void syncAgitParkMission\(\);\s+return sr\.tab\(\{tab:'group'\}\)/);
+ assert.match(world,/stampPartyVisit\(true\);\s+return sr\.tab\(\{tab:'group'\}\)/);
  assert.match(read('features/lifetime/health/dashboard-ui.mjs'),/opt\('clocksetup','clock','생일·수명 추정'/);
  assert.match(read('park/design.css'),/\[data-reaction="like"\] .action-count/);
  assert.match(read('star/night-weather.js'),/실제 관측 어려움/);

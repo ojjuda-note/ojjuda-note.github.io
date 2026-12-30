@@ -4,3 +4,7 @@ export function dailyTipIndex(offset,hour){
  const n=Math.trunc(Number(offset)||0);
  return available[((n%available.length)+available.length)%available.length];
 }
+
+export function dailyTipHeadline(index,hour,headline) {
+ return index===4 && (hour>=18||hour<6) ? '잠들기 전에는 카페인 없는 음료로' : headline;
+}

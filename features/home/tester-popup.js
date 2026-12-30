@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.top !== window.self) return;
+  if (window.top !== window.self || window.OjjudaInstalledApp) return;
 
   const path = location.pathname || '/';
   if (path === '/park' || path.startsWith('/park/') || path === '/note' || path.startsWith('/note/')) return;

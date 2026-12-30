@@ -119,10 +119,14 @@ const flush = async (turns = 6) => { for (let i = 0; i < turns; i++) await settl
   };
 
   try {
-    // 기본 켜짐: 저장된 설정이 없어도 켜진 상태로 열리고 현재 위치를 확인한다.
+    // 저장값 없는 회원은 기본 꺼짐이고 권한이 있어도 측위하지 않는다.
     boot();
     await open();
-    assert.equal(switchState(), 'true', 'a member opens the writer with location on by default');
+    assert.equal(switchState(), 'false');
+    assert.equal(geo.calls, 0);
+    boot({settingsSaved:{locationEnabled:true}});
+    await open();
+    assert.equal(switchState(), 'true', 'a member with a saved opt-in opens the writer with location on');
     assert.equal(run('writingPosition.latitude'), 36.3501);
     assert.equal(geo.calls, 1);
     assert.equal(status().textContent, '이 카드에 확인된 위치를 함께 저장해요.');

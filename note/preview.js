@@ -38,7 +38,7 @@ function parkJunior() {
 }
 // Park's switch is Park's alone; the Pajang radar setting no longer answers here.
 function parkLocationChoice(userId = session?.user?.id) {
-  return window.OjjudaLocation?.parkChoice?.(userId) || { enabled: true, version: 0 };
+  return window.OjjudaLocation?.parkChoice?.(userId) || { enabled: false, version: 0 };
 }
 function locationIsEnabled() {
   return Boolean(authKnown && session?.user?.id && !session.user.is_anonymous
@@ -481,7 +481,7 @@ function readComposerSettings(userId = session?.user?.id) {
   return {
     identity: saved?.identity === 'nickname' ? 'nickname' : 'anonymous',
     gender: saved?.gender === 'private' ? 'private' : 'profile',
-    locationEnabled: typeof saved?.locationEnabled === 'boolean' ? saved.locationEnabled : true,
+    locationEnabled: typeof saved?.locationEnabled === 'boolean' ? saved.locationEnabled : false,
     font: FONT_CODES.includes(saved?.font) ? saved.font : 'default',
     size: ['normal', 'large', 'small'].includes(saved?.size) ? saved.size : 'normal',
     boxTransparency: Number.isInteger(saved?.boxTransparency) && saved.boxTransparency >= 0 && saved.boxTransparency <= 100
@@ -636,7 +636,7 @@ let wordTagger, wordTaggerLoading, tagAnalysis, pendingTagSubmit = null;
 function analyzeTagBody(body) {
   if (tagAnalysis?.body === body) return tagAnalysis.result;
   if (!body.trim()) return Promise.resolve([]);
-  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=3')
+  wordTaggerLoading ??= import('/note/park-word-engine.mjs?v=20261230-evening1')
     .then(module => module.loadTagger()).then(ready => wordTagger = ready)
     .catch(error => { wordTaggerLoading = null; throw error; });
   const result = wordTaggerLoading.then(analyze => analyze(body))
@@ -1008,10 +1008,15 @@ function setAutoTags(words) {
   if (candidates.includes('19금') && !seen.has('19금') && !rejectedTags.has('19금')) {
     autoTagsNow.push('19금'); seen.add('19금');
   }
+  const explicitKeys = new Set(explicit.map(word => word.toLowerCase()));
+  let inferred = 0;
   for (const word of candidates) {
     if (manualTags.length + autoTagsNow.length >= MAX_CARD_TAGS) break;
     if (!word || seen.has(word.toLowerCase()) || rejectedTags.has(word.toLowerCase())) continue;
+    const isExplicit = explicitKeys.has(word.toLowerCase());
+    if (!isExplicit && inferred >= 3) continue;
     autoTagsNow.push(word); seen.add(word.toLowerCase());
+    if (!isExplicit) inferred++;
   }
   const reserved = autoTagsNow.includes('19금') && manualTags.length === MAX_CARD_TAGS;
   const chosen = reserved ? manualTags.slice(0, MAX_CARD_TAGS - 1) : manualTags;
@@ -1283,21 +1288,15 @@ function fitPhotoQuote(photo, quote, tagRow) {
   // Measure at the authored CSS size first so a short wide line is not penalized by its character count.
   quote.style.fontSize = '';
   if (inkCards.get(photo)?.canvas.dataset.inkReady === 'true') return;
-  if (photo.closest('#feed-list') && parseFloat(getComputedStyle(quote).fontSize) > 24) quote.style.fontSize = '24px';
+  // Preserve the reading size; grow the face instead of shrinking its lettering.
   if (!photoQuoteClipped(photo, quote, tagRow)) return;
-  const authored = parseFloat(getComputedStyle(quote).fontSize);
-  let best = Math.min(photo.closest('#feed-list') ? 15 : 12, authored);
-  let low = Math.floor(best) + 1, high = Math.ceil(authored) - 1;
-  while (low <= high) {
-    const size = Math.floor((low + high) / 2);
-    quote.style.fontSize = `${size}px`;
-    if (photoQuoteClipped(photo, quote, tagRow)) high = size - 1;
-    else { best = size; low = size + 1; }
-  }
-  quote.style.fontSize = `${best}px`;
-  // Fixed-ratio faces use the full-text disclosure for overflow.
-  if (getComputedStyle(photo).aspectRatio === 'auto' && photoQuoteClipped(photo, quote, tagRow)) {
-    photo.style.height = `${Math.ceil(Math.max(minimumHeight, quote.scrollHeight + (tagRow.childElementCount ? tagRow.offsetHeight * 2 + 80 : 70)))}px`;
+  const metrics = getComputedStyle(photo);
+  const px = value => parseFloat(value) || 0;
+  const padding = px(metrics.paddingTop) + px(metrics.paddingBottom);
+  const tagsHeight = tagRow.childElementCount ? tagRow.scrollHeight + px(metrics.rowGap) + 12 : 0;
+  const required = Math.ceil(quote.scrollHeight + padding + tagsHeight + 12);
+  if (Number.isFinite(required) && required > minimumHeight) {
+    photo.style.height = Math.max(minimumHeight, Math.min(1200, required)) + 'px';
   }
 }
 function refreshExpandedBodies(targets = null) {
@@ -1343,6 +1342,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const item = node('article', compact ? 'reply-card' : 'photo-card');
   if (card.kind === 'event') item.classList.add('note-event-card');
   item.dataset.cardId = card.id;
+  item.dataset.cardKind = card.kind;
   const frame = node('div', 'card-photo-frame');
   const open = node(expanded ? 'div' : 'button', 'photo-open');
   if (expanded) open.style.cursor = 'default';
@@ -1417,9 +1417,13 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     if (known) applyCardPhoto(thumb, known.url, !!known.failed, known);
     wantCardPhoto(card.id);
   }
+  if (useInk && !expanded) {
+    const readable = node('p', 'park-reading-copy', body);
+    item.append(readable);
+  }
   item.append(frame);
   requestTagFit();
-  if (!compact && !hiddenEvent) {
+  if (!hiddenEvent) {
     const full = node('details', 'note-full-body');
     full.hidden = true;
     full.append(node('summary', '', '전체 글 보기'), node('p', '', body));
@@ -1513,7 +1517,7 @@ function cardPhotoOverflows(body, values = []) {
   if (style.font === 'calligraphy' && window.ParkCalligraphy) return false;
   const probe = node('article', compact ? 'reply-card' : kind === 'event' ? 'photo-card note-event-card' : 'photo-card');
   probe.style.maxWidth = 'none';
-  const host = node('div', 'park-photo-cards');
+  const host = node('div', 'park-photo-cards park-fit-probe');
   host.setAttribute('aria-hidden', 'true');
   host.style.cssText = `position:fixed;left:-10000px;top:0;width:${previewCardWidth(compact)}px;visibility:hidden;pointer-events:none`;
   const photo = node('span', 'photo'), quote = node('span', 'card-quote'), tagRow = node('span', 'card-tags');
@@ -3609,10 +3613,8 @@ function resizeComposerText() {
   const minimum = 88;
   const maximum = Math.max(minimum, photo.clientHeight - 70);
   text.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(text).fontSize);
-  while (text.scrollHeight > maximum && size > 12) {
-    size -= 1; text.style.fontSize = `${size}px`;
-  }
+  const size = parseFloat(getComputedStyle(text).fontSize);
+  if (size < 20) text.style.fontSize = '20px';
   text.style.height = `${Math.min(maximum, Math.max(minimum, text.scrollHeight))}px`;
 }
 function composerPhotoOverflows() {

@@ -3,10 +3,10 @@
 html,body{background:var(--bg);color:var(--ink);font-family:var(--font-b)}
 html body .shell > .col > .main { width: min(100%, calc(2 * var(--park-card-max-width) + var(--park-grid-gap) + 64px)); }
 
-.note-collection-tabs{gap:8px!important;margin:0 0 18px!important;padding:0 0 14px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important;border-radius:0!important}.note-collection-tabs button{border:0!important;border-radius:9px!important;font:500 13px var(--font-b)!important;min-height:40px!important;padding:9px 16px!important;background:transparent!important;color:var(--ink-2)!important}.note-collection-tabs button.selected{background:var(--accent-soft)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-weight:700!important}
-.feed-sort-tabs.tabs{display:flex;justify-content:flex-end;gap:6px;margin:0 0 20px;width:auto;padding:0;border:0;background:none}.feed-sort-tabs.tabs button{flex:0 1 auto;border:1px solid transparent;border-radius:7px;background:none;color:var(--ink-2);padding:7px 14px;font-size:11px;box-shadow:none}.feed-sort-tabs.tabs button.selected{border-color:var(--line);background:var(--surface);color:var(--accent-ink)}
+.note-collection-tabs{gap:8px!important;margin:0 0 18px!important;padding:0 0 14px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important;border-radius:0!important}.note-collection-tabs button{border:0!important;border-radius:9px!important;font:500 18px var(--font-b)!important;min-height:40px!important;padding:9px 16px!important;background:transparent!important;color:var(--ink-2)!important}.note-collection-tabs button.selected{background:var(--accent-soft)!important;color:var(--accent-ink)!important;box-shadow:none!important;font-weight:700!important}
+.feed-sort-tabs.tabs{display:flex;justify-content:flex-end;gap:6px;margin:0 0 20px;width:auto;padding:0;border:0;background:none}.feed-sort-tabs.tabs button{flex:0 1 auto;border:1px solid transparent;border-radius:7px;background:none;color:var(--ink-2);padding:7px 14px;font-size:18px;box-shadow:none}.feed-sort-tabs.tabs button.selected{border-color:var(--line);background:var(--surface);color:var(--accent-ink)}
 .photo-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 4px 20px #2b463006}.card-meta{padding:14px 16px!important}.card-actions{border-top:1px solid var(--line);padding:10px 14px!important;background:var(--surface)}.photo-open:hover .photo{filter:none}.card-quote{letter-spacing:-.03em}.note-full-body{padding:15px 16px!important;color:var(--ink)!important}.detail{max-width:760px;margin:auto}.button,.icon-button,.composer button{font-family:var(--font-b);border-radius:9px}.button.primary,.composer .button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}.composer,.support-dialog,.nn-dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 24px 80px #182a2333}.composer-head{padding:14px 18px}.composer-head h2{font:600 18px var(--font-b)}.dialog-backdrop{background:#182a2359;backdrop-filter:blur(4px)}.composer-footer{background:var(--surface-2)}.photo-picker button{border-radius:8px}.screen-header h1,.page-heading h1{font-family:var(--font-b)}
-@media(max-width:600px){html.park-embedded .main{padding:20px 18px 90px}.feed-sort-tabs.tabs{justify-content:flex-start;gap:3px;flex-wrap:wrap}.feed-sort-tabs.tabs button{padding:7px 10px}.note-collection-tabs{gap:4px!important}.note-collection-tabs button{font-size:12px!important;padding:8px 12px!important}.photo-card{border-radius:15px}}
+@media(max-width:600px){html.park-embedded .main{padding:20px 18px 90px}.feed-sort-tabs.tabs{justify-content:flex-start;gap:3px;flex-wrap:wrap}.feed-sort-tabs.tabs button{padding:7px 10px}.note-collection-tabs{gap:4px!important} .note-collection-tabs button{font-size:18px!important;padding:8px 10px!important}.photo-card{border-radius:15px}}
 
 .park-feed-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .park-distance-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;color:var(--ink-2);font-size:13px;line-height:1.5}
@@ -48,7 +48,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
 }
 .detail-screen .reply-heading h2 {
   margin: 0;
-  font: 700 16px/1.4 var(--font-b);
+  font: 700 18px/1.4 var(--font-b);
 }
 .detail-screen .reply-heading .button {
   min-height: 40px;
@@ -141,10 +141,18 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   min-height: 0;
   max-width: 100%;
   max-height: 100%;
-  line-height: 1.28;
+  margin-inline: 4%;
+  min-width: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   overflow: hidden;
 }
-#main #feed-list .card-quote {font-size:clamp(17px,4.5vw,24px)}
+#main #feed-list .card-quote, #main .park-fit-probe .photo-card .card-quote {font-size:clamp(20px,5.65vw,22px);font-weight:400}
+#main #detail-card-slot .photo:not(.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small) .card-quote {font-size:22px}
+#main #detail-card-slot article[data-card-kind=comment] .photo:not(.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small) .card-quote {font-size:18px}
+#main #reply-list .card-quote, #main .park-fit-probe .reply-card .card-quote {font-size:18px}
 #main .park-photo-cards :is(.note-font-handwriting, .ju-font-letter) .card-quote {
   line-height: 1.08;
 }
@@ -197,7 +205,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
 }
 #main .park-photo-cards .card-meta small, #main .park-photo-cards .meta-tail {
   color: inherit;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
 }
 #main .park-photo-cards .card-meta small { grid-area: 2 / 2; }
@@ -354,7 +362,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   background: var(--surface-2);
   color: var(--ink);
   caret-color: auto;
-  font: 400 16px/1.4 var(--font-b, sans-serif);
+  font: 400 18px/1.4 var(--font-b, sans-serif);
 }
 #composer-backdrop .compose-photo #compose-tag-display:not(:empty) {
   visibility: visible;
@@ -413,3 +421,37 @@ body.park-entry-in-view .park-compose-entry .write-fab{display:none}
   padding:2px 4px; border-radius:6px; font-variant-numeric:tabular-nums;
 }
 #main .park-photo-cards .card-actions [data-reaction="like"] { flex-shrink:0; }
+
+/* Readable controls and full-body disclosures in standalone web and Android TWA. */
+html[data-oj=park] body :is(.side .nav-button,.side .world-link,.bottomnav > button,.bottomnav > a,
+  .park-settings .park-settings-row,.ojjuda-settings .ojjuda-settings-row,.back-button,
+  .reply-heading .button,.park-compose-entry .write-fab,.nn-dialog .button,
+  .park-entry-footer > .park-entry-browse,.park-entry-actions > a) {
+  font-size:18px; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;
+}
+html[data-oj=park] :is(.feed-sort-tabs,.note-collection-tabs) {flex-wrap:wrap}
+html[data-oj=park] .note-collection-tabs button {white-space:normal}
+#main .park-photo-cards .note-full-body {font-size:22px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#main .park-photo-cards .reply-card .note-full-body {font-size:18px}
+#main .park-photo-cards .note-full-body summary {font-size:18px;min-height:44px;align-content:center}
+#main .park-photo-cards .card-actions .action-count,
+#main .park-photo-cards .card-actions [data-reaction="like"] .action-count {font-size:18px}
+#composer-backdrop .compose-photo #compose-text {overflow-y:auto;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+
+/* Feed/reply text remains readable even when the original uses delicate ink art.
+   A separate native reading line accompanies the original calligraphy. */
+#main :is(#feed-list,#reply-list) .photo:is(.note-font-handwriting,.ju-font-letter) .card-quote {
+  font-family:var(--font-d,system-ui,sans-serif);
+  font-size:clamp(20px,5.65vw,22px);
+  font-weight:550;
+  line-height:1.55;
+  color:#29231e;
+  background:#fff9ef;
+  text-shadow:none;
+}
+
+#main .park-reading-copy {
+  margin:0 0 8px;padding:12px 14px;border-radius:12px;
+  background:#fff9ef;color:#29231e;font:550 clamp(20px,5.65vw,22px)/1.55 system-ui,sans-serif;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+}

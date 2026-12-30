@@ -17,7 +17,26 @@ const parkChoices=new Map(),parkListeners=new Map();
 const channelName='ojjuda:park-card-choice';
 let channel;
 try{channel=new BroadcastChannel(channelName);channel.unref?.();}catch{}
-function parkChoice(id){return parkChoices.get(id)||base.parkChoice(id);}
+// A missing choice is not permission. Only Park's saved choice or a
+// legacy composer choice can opt the member in; the shared driver and
+// introduction/radar defaults remain independent.
+function parkChoice(id){
+  if(!id)return {enabled:false,version:0};
+  if(parkChoices.has(id))return parkChoices.get(id);
+  try{
+    const raw=localStorage.getItem(parkPrefix+id);
+    if(raw!==null){
+      const value=JSON.parse(raw);
+      if(typeof value==='boolean')return {enabled:value,version:1};
+      if(typeof value?.enabled==='boolean')return {enabled:value.enabled,version:Number.isSafeInteger(value.version)&&value.version>0?value.version:1};
+    }
+  }catch{}
+  try{
+    const saved=JSON.parse(localStorage.getItem('ojjuda-note-composer-settings-v1:'+id)||'null');
+    if(typeof saved?.locationEnabled==='boolean')return {enabled:saved.locationEnabled,version:0};
+  }catch{}
+  return {enabled:false,version:0};
+}
 function receive(value){
   const {id,enabled,version}=value||{};
   if(!id||typeof enabled!=='boolean'||!Number.isSafeInteger(version))return;

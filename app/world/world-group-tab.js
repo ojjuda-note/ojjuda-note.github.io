@@ -94,7 +94,7 @@
             :host(#world-group-tab) #app #directory>.group-card:only-child .group-card-cover{min-height:142px}
             :host(#world-group-tab) #app #directory>.group-card:only-child .group-artwork{object-position:center 46%}
           }
-        </style><agit-sky directory></agit-sky><p class="directory-swipe-tip">라운지 홈 · 모임 목록 · 왼쪽으로 밀면 오락실</p>${account?'<div class="directory-actions"><button class="directory-activities" type="button">미션·도장 <span aria-hidden="true">›</span></button><button class="directory-lobby" type="button">함께 게임하기</button></div>':''}` +
+        </style><agit-sky directory></agit-sky><p class="directory-swipe-tip">그룹 목록 · 왼쪽으로 밀면 오락실</p>${account?'<div class="directory-actions"><button class="directory-activities" type="button">미션·도장 <span aria-hidden="true">›</span></button><button class="directory-lobby" type="button">함께 게임하기</button></div>':''}` +
         '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
       root.querySelector('.directory-lobby')?.addEventListener('click',()=>{if(active()&&owner===account)window.dispatchEvent(new Event('agit:party-lobby'));});
       root.querySelector('.directory-activities')?.addEventListener('click',()=>{if(active()&&owner===account)window.OjjudaAgitParty?.activities(account);});

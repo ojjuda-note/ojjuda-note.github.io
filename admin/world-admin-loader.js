@@ -10,7 +10,7 @@
   "/admin/drinking-prompts.js?v=20261213-party1",
   "/admin/fortune-purchases.js?v=20261113-biorhythm-paid1",
   "/admin/groups.js?v=20261211-admin-reliability1","/admin/asset-library.js?v=20261211-admin-reliability1",
-  "/note/operations.js?v=20261227-evening1",
+  "/note/operations.js?v=20261229-evening1",
   "/note/admin.js?v=20261214-park-authors1"
  ],styles=[
   "/admin/visitors.css?v=20261121-campaign1",

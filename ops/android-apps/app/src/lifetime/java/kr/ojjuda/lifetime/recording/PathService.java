@@ -22,11 +22,13 @@ public final class PathService extends Recording implements LocationListener {
     private final Runnable idle=()->{
         if(!running||slow)return;
         try{locations.requestLocationUpdates(provider,45000L,12f,this);slow=true;}
+        catch(SecurityException denied){finish("위치 권한이 없어 경로 기록을 멈췄어요.");return;}
         catch(RuntimeException ignored){}
     };
     private void moving(){
         timer.removeCallbacks(idle);
         if(slow)try{locations.requestLocationUpdates(provider,12000L,8f,this);slow=false;}
+        catch(SecurityException denied){finish("위치 권한이 없어 경로 기록을 멈췄어요.");return;}
         catch(RuntimeException ignored){}
         timer.postDelayed(idle,180000L);
     }
