@@ -327,10 +327,11 @@ function portrait(parent,ending=false){
   }
   const u=Math.max(0,(time-start)/duration);
   if(u>=1)return finish();
-  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-  const progress=ending?1:Math.min(1,u/.39);
-  const pose=ending?(u<.52?6:7):[0,1,2,3,0,1,2,3,4,5,6,7][Math.min(11,Math.floor(u*20))];
-  const travel=ending?ease(u/.5):1-ease((u-.52)/.48);
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(10+x*(6*x-15))};
+  const walk=Math.min(1,u/.42);
+  const progress=ending?1:walk*(1.5-.5*walk*walk);
+  const pose=ending?(u<.77?6:7):u<.42?Math.min(5,Math.floor(progress*6)):u<.49?6:7;
+  const travel=ending?ease(u/.68):1-ease((u-.40)/.60);
   entrance={art,pose,progress,travel};dirty=true;
   raf=requestAnimationFrame(step)
  };

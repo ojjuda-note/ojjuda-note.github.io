@@ -187,10 +187,26 @@ export function cinema(state,shot,t,cut,fire){
  const r=timeline(shot).reel;
  const ball=state.balls.find(b=>b.n===r.n);
  if(!ball)return;
- const follow=cut!==1;
- state.shotView={x:follow?ball.x:r.x,z:follow?ball.z:r.z,bearing:r.bearing,cut};
- if(!fire||cut!==0||ball.out||ball.drop||timeline(shot).accent||shot.base.carom&&!shot.scored)return;
+ const phase=clamp((t-r.begin)/Math.max(1,r.finish-r.begin));
+ const ease=phase*phase*(3-2*phase);
  const j=shot.base.balls.findIndex(b=>b.n===r.n)*3;
+ // Symmetric tracking samples make scrubbing and rewinding deterministic.
+ let x=0,z=0,total=0;
+ for(let k=-5;k<=6;k++){
+  const frame=shot.frames[Math.min(shot.frames.length-1,Math.max(0,Math.floor(t)+k))];
+  if(!frame||(shot.world?!frame[j+2]:frame[j+2])||!Number.isFinite(frame[j]+frame[j+1]))continue;
+  const weight=6-Math.abs(k-(t-Math.floor(t)));
+  x+=weight*(shot.world?frame[j]/10-25:frame[j]);
+  z+=weight*(shot.world?frame[j+1]/10-50:frame[j+1]);total+=weight
+ }
+ x=total?x/total:ball.x;z=total?z/total:ball.z;
+ const lock=clamp((t-r.t+9)/9);
+ if(timeline(shot).pots.some(p=>p.n===r.n)){
+  x+=(r.x-x)*lock;z+=(r.z-z)*lock
+ }
+ const follow=cut===1?.55*(1-lock):1;
+ state.shotView={x:r.x+(x-r.x)*follow,z:r.z+(z-r.z)*follow,bearing:r.bearing+(ease-.5)*(cut===1?-.48:cut===2?.64:.25),cut,phase:ease};
+ if(!fire||cut!==0||ball.out||ball.drop||timeline(shot).accent||shot.base.carom&&!shot.scored)return;
  trail(state,shot,t,ball,j/3,false,1)
 }
 function trail(state,shot,t,ball,index,bolt,scale){

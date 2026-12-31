@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {timeline,decorate} from '../games/billiards/flair.mjs';
+import {timeline,decorate,cinema} from '../games/billiards/flair.mjs';
 import {shoot} from '../games/billiards/physics.mjs';
 import {missionRack,missionCleared,examples} from '../games/billiards/mission.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -94,4 +94,32 @@ for(const kind of ['carom3','carom4'])test(kind+' legal score gates all four var
   }
  }
  assert.deepEqual(judge(st,r),verdict)
+});
+test('camera follows the same path after seeking, in either frame encoding',()=>{
+ for(let i=0;i<10;i++){
+  const shot=shotAt(i),data=timeline(shot),r=data.reel;
+  assert(r);
+  const other={...shot,world:true,frames:shot.frames.map(f=>Array.from(f,(v,j)=>j%3===2?+!v:(v+(j%3?50:25))*10))};
+  Object.assign(timeline(other),{reel:r,pots:data.pots});
+  for(let cut=0;cut<3;cut++){
+   let prev;
+   for(let t=r.begin;t<r.finish;t+=.5){
+    const view=source=>{
+     const state=structuredClone(shot.base);
+     cinema(state,source,t,cut,false);
+     return state.shotView
+    };
+    const a=view(shot),b=view(other);
+    assert(Number.isFinite(a.x+a.z+a.bearing));
+    assert(Math.hypot(a.x-b.x,a.z-b.z)<1e-5);
+    assert.deepEqual(view(shot),a);
+    if(prev){
+     assert(a.phase>=prev.phase);
+     assert(Math.abs(a.bearing-prev.bearing)<.1);
+     assert(Math.hypot(a.x-prev.x,a.z-prev.z)<4)
+    }
+    prev=a
+   }
+  }
+ }
 });
