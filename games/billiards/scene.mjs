@@ -35,6 +35,32 @@ function night(g,w,h){
  g.fillRect(0,h*(wide?.31:.25),w,7);g.fillStyle='#725447';g.fillRect(0,h*(wide?.31:.25),w,2);
  for(let i=.34*h;i<h;i+=12+(i/h)**2*34){g.fillStyle='#121727';g.fillRect(0,i,w,2)}
 }
+function lake(g,w,h){
+ const y=Math.floor(h*(w>h?.27:.21)),sun=w*.68,sky=g.createLinearGradient(0,0,0,y);
+ sky.addColorStop(0,'#263c60');sky.addColorStop(.64,'#d7a58e');sky.addColorStop(1,'#ffdc96');
+ g.fillStyle=sky;g.fillRect(0,0,w,y);
+ const glow=g.createRadialGradient(sun,y*.56,0,sun,y*.56,y*.54);
+ glow.addColorStop(0,'#ffedc3');glow.addColorStop(1,'#ffae5900');
+ g.fillStyle=glow;g.fillRect(0,0,w,y);
+ g.fillStyle='#fff8d6';g.beginPath();g.arc(sun,y*.56,y*.082,0,tau);g.fill();
+ for(let i=0;i<4;i++){
+  g.fillStyle=['#aa8584','#786879','#43556a','#193949'][i];
+  g.beginPath();g.moveTo(0,y);
+  for(let x=0;x<=w;x+=2){
+   const a=tau*x/w,crest=.52+.24*Math.cos(a*3+i)+.11*Math.sin(a*7-i)+.07*Math.sin(a*16+i);
+   g.lineTo(x,y*(1-(.64-i*.14)*crest)-rnd()*(i+1));
+  }
+  g.lineTo(w,y);g.fill()
+ }
+ const water=g.createLinearGradient(0,y,0,h);
+ water.addColorStop(0,'#9e9094');water.addColorStop(.12,'#285163');water.addColorStop(.45,'#102839');water.addColorStop(1,'#081522');
+ g.fillStyle=water;g.fillRect(0,y,w,h-y);
+ for(let i=0;i<2800;i++){
+  const depth=rnd()**2,x=rnd()*w,shine=Math.abs(x-sun)<(depth+.14)*w*.16*rnd();
+  g.fillStyle=shine?'#ffe9ab99':i%2?'#06162722':'#eedbc51a';
+  g.fillRect(x,y+depth*h*.36,3+depth*32*rnd(),.8+depth*2);
+ }
+}
 function felt(g,w,h,carom){
  const f=g.createRadialGradient(w*.47,h*.45,30,w*.5,h*.5,h*.6);
  f.addColorStop(0,carom?'#418bc7':'#148b72');f.addColorStop(1,carom?'#19436a':'#07523e');
@@ -56,7 +82,7 @@ function felt(g,w,h,carom){
  }
  g.fillStyle='#ffffff4a';if(!carom)g.fillRect(0,h*.75,w,1);
  g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
- g.font='14px Georgia';g.fillText('S E O U L    •    N I G H T',w/2,h*.6);
+ g.font='14px Georgia';g.fillText('B I L L I A R D S    C L U B',w/2,h*.6);
 }
 const colors=['#fffff6','#ffba05','#1555db','#df1820','#7431ab','#ff6c09','#00955c','#a30c30','#10101b'];
 function enamel(g,n,carom){
@@ -72,6 +98,12 @@ function enamel(g,n,carom){
 }
 export function build(canvas,carom){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
+ // Keep the inexpensive contact texture on every GPU. Use a second,
+ // light-space pass for the moving cue and balls where memory permits.
+ const castShadows=renderer.capabilities.isWebGL2&&renderer.capabilities.maxTextureSize>=4096&&
+   (navigator.deviceMemory??4)>=4&&(navigator.hardwareConcurrency??4)>=4;
+ renderer.shadowMap.enabled=castShadows;
+ renderer.shadowMap.type=T.PCFSoftShadowMap;
  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const cast=new T.Raycaster(),plane=new T.Plane(new V(0,1,0),-R);
  const mat=(color,opt={})=>new T.MeshPhongMaterial({color,...opt});
@@ -92,11 +124,19 @@ export function build(canvas,carom){
  }
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
- let city;
+ let city,day=false,keyLight;
  scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
  // Broad warm key and cool fill, preserving the ball colors under white light.
  for(const [x,y,z,c,p] of [[-30,95,30,0xfff2d9,2.05],[56,47,-65,0xc8e1ff,.92],[0,65,-20,0xfff7e8,.38]]){
-  const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
+  const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light);
+  if(x===-30)keyLight=light;
+  if(castShadows&&x===-30){
+   light.castShadow=true;
+   light.shadow.mapSize.set(1024,1024);
+   Object.assign(light.shadow.camera,{left:-59,right:59,top:59,bottom:-59,near:55,far:160});
+   light.shadow.camera.updateProjectionMatrix();
+   light.shadow.normalBias=.035;light.shadow.bias=-.00025;
+  }
  }
  const brass=mat(0xdba967,{specular:0xf5d7a0,shininess:42}),black=mat(0x131421),rubber=mat(carom?0x155c97:0x00625f),
  wood=mat(0xffffff,{map:texture(512,1024,g=>{
@@ -131,7 +171,7 @@ export function build(canvas,carom){
    box(i*18,-4.36,sign*55.12,.86,.86,.12,brass).rotation.z=Math.PI/4
   }
  }box(0,-2.6,0,60.15,.22,110.15,brass);
- box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306}));
+ box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306})).receiveShadow=castShadows;
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
   box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
@@ -180,6 +220,7 @@ export function build(canvas,carom){
    `);
   };
   const m=mesh(sphere,finish);
+  m.castShadow=castShadows;
   m.quaternion.copy(camera.quaternion);
   const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
@@ -210,6 +251,7 @@ export function build(canvas,carom){
  for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,mat(0xeaba77)],[29,30,.5,.52,brass],[30,55,.52,.64,black]]){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
+ for(const part of stick.children)part.castShadow=castShadows;
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
  const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
  const up=new V(0,1,0);
@@ -289,7 +331,8 @@ export function build(canvas,carom){
   // A single panorama per orientation. Never repeat the skyline in one view.
   if(!city||previous!==landscape){
    city?.dispose();seed=27;
-   city=landscape?texture(2432,1080,night):texture(1024,1792,night);
+   const paint=day?lake:night;
+   city=landscape?texture(2432,1080,paint):texture(1024,1792,paint);
    city.wrapS=T.RepeatWrapping;scene.background=city
   }
   const ratio=w/h*city.image.height/city.image.width;
@@ -312,6 +355,13 @@ export function build(canvas,carom){
  fit();addEventListener('resize',fit);
  return {
   orbit,preset,
+  venue(next){
+   if(day===next)return;
+   day=next;city.dispose();city=null;
+   keyLight.color.setHex(day?0xffdeb4:0xfff2d9);
+   keyLight.position.x=day?30:-30;
+   fit();dirty=true
+  },
   eye:()=>eyeMode,
   audioPan(x,z){
    const p=new V(x,R,z).project(camera);
@@ -348,6 +398,8 @@ export function build(canvas,carom){
    const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
    const scale=budgetForFrame(t,playing&&!document.hidden);
    if(scale!==motionScale&&innerWidth&&innerHeight){
+    // On slow devices skip the shadow pass while moving. Restore when aiming.
+    renderer.shadowMap.enabled=castShadows&&scale>.85;
     motionScale=scale;resolution(innerWidth,innerHeight);dirty=true
    }
    if(zoomTween){

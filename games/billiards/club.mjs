@@ -45,6 +45,16 @@ function saveStage(index){
  try{localStorage.setItem(progressKey,String(index))}catch{}
 }
 const table=build(canvas,host?.kind.startsWith('carom'));
+const venue=$('venue');
+function setVenue(){
+ table.venue(venue.value==='lake');
+ document.title=venue.selectedOptions[0].textContent+' · 오쭈다 3D 당구';
+}
+venue.onchange=()=>{
+ setVenue();
+ try{localStorage.setItem('ojjuda.billiards.venue',venue.value)}catch{}
+};
+try{if(localStorage.getItem('ojjuda.billiards.venue')==='lake'){venue.value='lake';setVenue()}}catch{}
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
@@ -52,21 +62,34 @@ const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Embedded matches retain their host audio. Standalone pool and missions
 // use position-aware, impact-specific envelopes with a mono fallback.
+let output,voices=0;
 function unlock(){
  if(host||!enabled)return;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
- try{audio??=new C();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+ try{
+  audio??=new C();
+  if(!output){
+   output=audio.createDynamicsCompressor();
+   output.threshold.value=-12;output.knee.value=7;output.ratio.value=6;
+   output.attack.value=.002;output.release.value=.09;
+   output.connect(audio.destination);
+  }
+  if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
 addEventListener('pointerdown',unlock);
 addEventListener('keydown',unlock);
 function sound(type,v,ball){
+ // Bound simultaneous impacts during a break, reserving voices for pockets.
+ if(!output||voices>=(type==='pot'?12:8))return;
  if(host||!audio||!enabled||audio.state!=='running'||!Number.isFinite(v)||v<=0)return;
  const profile={pot:[145,.145,.65],hit:[1450,.038,.83],rail:[235,.07,.54],cue:[780,.032,.74]}[type];
  if(!profile)return;
- const [f,duration,decay]=profile,t=audio.currentTime;
+ const [pitch,length,decay]=profile,t=audio.currentTime;
+ const energy=Math.min(1,v/155),f=pitch*(.92+.16*energy),duration=length*(.85+.25*energy);
+ voices++;
  const master=audio.createGain(),pan=typeof audio.createStereoPanner==='function'?audio.createStereoPanner():null;
  const x=ball?table.audioPan(ball.x,ball.z):0;
- if(pan){pan.pan.setValueAtTime(x,t);master.connect(pan).connect(audio.destination)}else master.connect(audio.destination);
+ if(pan){pan.pan.setValueAtTime(x,t);master.connect(pan).connect(output)}else master.connect(output);
  master.gain.setValueAtTime(Math.min(.17,.13*Math.sqrt(v/155)),t);
  let remaining=3;
  for(const [harmonic,weight] of [[1,.62],[1.83,.26],[3.24,.12]]){
@@ -75,7 +98,7 @@ function sound(type,v,ball){
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(weight,t+.0015);
   g.gain.exponentialRampToValueAtTime(.0001,stop);
   o.connect(g).connect(master);o.start(t);o.stop(stop);
-  o.onended=()=>{o.disconnect();g.disconnect();if(--remaining===0){master.disconnect();pan?.disconnect()}}
+  o.onended=()=>{o.disconnect();g.disconnect();if(--remaining===0){voices--;master.disconnect();pan?.disconnect()}}
  }
 }
 function spin(x=0,y=0){
@@ -129,9 +152,9 @@ function hud(){
 }
 function hit(p){
  const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
- if(host||!s.turn||level<0)feedback(p);
+ if(!host&&(!s.turn||level<0))feedback(p);
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
-  else if(table.zoomLevel()>1.01)table.home()}
+  else {feedback(p);if(table.zoomLevel()>1.01)table.home()}}
  else {
   const shot=shoot(s,a,p,side,top);
   if(table.zoomLevel()>1.01&&!moving)table.home()
@@ -179,6 +202,9 @@ function measureShot(time,active){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){lastFrame=null;intervals=[]}});
 function tick(time){
  if(host)sync();
+ if(drag&&(dragState!==s||!ready()||moving||panel.open||precision.open)){
+  drag=null;dragState=null;charge(0)
+ }
  const anim=host?.anim(),ai=host?.ai();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=force,stroke=null;
@@ -277,7 +303,7 @@ $('seek').oninput=e=>{
  dirty=true
 };
 const points=new Map();
-let pulled=false;
+let pulled=false,dragState=null;
 let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 function move(e){
@@ -366,11 +392,13 @@ $('precisionShoot').onclick=()=>{
 precision.addEventListener('close',()=>{if(!precision.open)precisionState=null;dirty=true});
 power.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)openPrecision()}});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
-power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;drag=e};
+power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;dragState=s;drag=e};
 power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)));if(force>.045)pulled=true}};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
+ if(host)sync();
  const p=force;drag=null;charge(0);
+ if(dragState!==s||moving||panel.open||precision.open)return;
  if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision()
  else if(ready())toast('샷을 취소했어요')
 };
