@@ -81,3 +81,23 @@ test('a weak shot stops on the marked point before the first collision',()=>{
  const full=guideSegments(s,0,[0,0],.8);
  assert.equal(full.q.hit.n,1);assert.equal(full.stop,undefined)
 });
+
+test('embedded short-shot markers use the speed rounded by the arcade bridge',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const host=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta,Ke,blLocalSpeed}')();
+ for(const kind of ['pool8','carom4','carom3']){
+  const state=host.nn(kind),s={embedded:true,carom:kind!=='pool8',
+   balls:state.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on}))};
+  let count=0;
+  for(let i=0;i<28;i++)for(const p of [.05,.07,.09,.11,.13,.15,.175,.20]){
+   const a=i*Math.PI/14,g=guideSegments(s,a,[0,0],p);
+   if(!g.short)continue;
+   const shot=host.Ke(Math.sin(a),-Math.cos(a),host.blLocalSpeed(p),0,0,{},40);
+   const b=host.ta(state,shot,false).balls[0];
+   assert(Math.hypot(g.stop.x-b.x/10+25,g.stop.z-b.y/10+50)<.001);
+   count++
+  }
+  assert(count>=120)
+ }
+});

@@ -314,6 +314,8 @@ export function guideSegments(s,a,[english,follow]=[0,0],power=0){
  // strength and integrate only the straight approach to the first contact.
  const strength=power||.65;
  let speed=online?(120+2980*strength)/10:shotSpeed(strength);
+ // The embedded table sends integer speed in tenths of a table unit.
+ if(host&&!online)speed=Math.round(40+800*strength+1400*strength*strength)/10;
  const distance=len(q.x-origin.x,q.z-origin.z),hz=host?600:360;
  if(english||follow||power){
   let travel=0,steps=0;
