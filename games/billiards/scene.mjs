@@ -1,3 +1,4 @@
+import {motionBudget} from './render-budget.mjs?v=1';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,ray} from './physics.mjs?v=3d10';
@@ -230,20 +231,22 @@ export function build(canvas,carom){
   zoomTween={start:performance.now(),from:[zoom,panX,panY],to:[next,x,y]};
   dirty=true
  }
+ const budgetForFrame=motionBudget();
+ let motionScale=1;
  function project(updateResolution=true){
   const limit=1.15*(zoom-1);
   panX=T.MathUtils.clamp(panX,-limit,limit);panY=T.MathUtils.clamp(panY,-limit,limit);
   camera.zoom=zoom;camera.updateProjectionMatrix();
   camera.projectionMatrix.elements[8]=-panX;camera.projectionMatrix.elements[9]=middle*zoom-panY;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  const ratio=Math.min(devicePixelRatio,zoom>1.35?3:2,Math.sqrt((zoom>1.35?3450000:2450000)/(innerWidth*innerHeight)));
+  const ratio=motionScale*Math.min(devicePixelRatio,zoom>1.35?3:2,Math.sqrt((zoom>1.35?3450000:2450000)/(innerWidth*innerHeight)));
   if(updateResolution&&Math.abs(renderer.getPixelRatio()-ratio)>.015)resolution(innerWidth,innerHeight);
   dirty=true
  }
  function resolution(w,h){
   const budget=zoom>1.35?3450000:2450000;
   const maxDpr=zoom>1.35?3:2;
-  const ratio=Math.min(devicePixelRatio,maxDpr,Math.sqrt(budget/(w*h)));
+  const ratio=motionScale*Math.min(devicePixelRatio,maxDpr,Math.sqrt(budget/(w*h)));
   if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setPixelRatio(ratio);
   renderer.setSize(w,h,false)
  }
@@ -315,8 +318,12 @@ export function build(canvas,carom){
   },
   home(){animateZoom(1,0,0)},
 
-  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false){
    const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
+   const scale=budgetForFrame(t,playing&&!document.hidden);
+   if(scale!==motionScale&&innerWidth&&innerHeight){
+    motionScale=scale;resolution(innerWidth,innerHeight);dirty=true
+   }
    if(zoomTween){
     const tween=zoomTween,f=Math.min(1,(t-tween.start)/160),smooth=1-(1-f)**3;
     [zoom,panX,panY]=tween.from.map((v,i)=>v+(tween.to[i]-v)*smooth);
@@ -378,4 +385,3 @@ export function build(canvas,carom){
   }
  }
 }
-

@@ -173,7 +173,7 @@ function tick(time){
  const seek=$('seek');
  if(seek.hidden===!!clip?.replay)seek.hidden=!clip?.replay;
  if(clip?.replay)seek.value=String(Math.min(1000,Math.round(1000*Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,clip.frames.length-1))));
- table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving);dirty=false;requestAnimationFrame(tick)
+ table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
 $('seek').oninput=e=>{
