@@ -20,7 +20,9 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert(!el('precision').open&&!power.disabled);
  power.onpointerdown(event(90));power.onpointerup(event(90));assert(el('precision').open);
  el('precisionCancel').click();assert(!el('precision').open);
- power.click();el('strength').value='25';el('strength').oninput();
+ power.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ el('precision').dispatchEvent(new w.Event('close'));step(3);assert(el('precision').open);
+ el('strength').value='25';el('strength').oninput();
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);
  for(let i=0;i<20;i++)step(200+i*16);

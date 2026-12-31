@@ -320,7 +320,8 @@ $('precisionShoot').onclick=()=>{
  precision.close();
  if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
 };
-precision.addEventListener('close',()=>{precisionState=null;dirty=true});
+precision.addEventListener('close',()=>{if(!precision.open)precisionState=null;dirty=true});
+power.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)openPrecision()}});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
 power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;drag=e};
 power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)));if(force>.045)pulled=true}};
