@@ -170,10 +170,20 @@ function tick(time){
  if(precision.open&&(!ready()||precisionState!==s))precision.close();
  const eyeActive=ready()||stroke!==null&&(host||!s.turn||level<0)||!!clip?.replay&&moving;
  if(clip?.replay&&moving&&table.eye())a=clip.direction;
+ const seek=$('seek');
+ if(seek.hidden===!!clip?.replay)seek.hidden=!clip?.replay;
+ if(clip?.replay)seek.value=String(Math.min(1000,Math.round(1000*Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,clip.frames.length-1))));
  table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving);dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
+$('seek').oninput=e=>{
+ if(!clip?.replay)return;
+ const index=Number(e.target.value)/1000*(clip.frames.length-1);
+ clip.start=(clip.paused??now())-index/.03;
+ dirty=true
+};
 const points=new Map();
+let pulled=false;
 let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 function move(e){
@@ -253,19 +263,21 @@ function openPrecision(){
 $('strength').oninput=()=>{$('strengthValue').textContent=$('strength').value+'%'}
 $('precisionCancel').onclick=()=>precision.close();
 $('precisionShoot').onclick=()=>{
- const valid=ready()&&precisionState===s&&!moving;
+ if(host)sync();
+ const valid=precision.open&&ready()&&precisionState===s&&!moving;
  const p=Number($('strength').value)/100;
  precision.close();
  if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
 };
 precision.addEventListener('close',()=>{precisionState=null;dirty=true});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
-power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);drag=e};
-power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId)charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)))};
+power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;drag=e};
+power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)));if(force>.045)pulled=true}};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
  const p=force;drag=null;charge(0);
- if(ready()&&p>.045)hit(p);else if(ready()&&p<=.045)openPrecision()
+ if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision()
+ else if(ready())toast('샷을 취소했어요')
 };
 addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0;eyeDrag=null});
 power.onpointercancel=power.onlostpointercapture=()=>{drag=null;charge(0)};
@@ -339,7 +351,7 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
 $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;openMenu()};
 $('replay').onclick=()=>{if(clip?.replay){clip=null;panel.close();hudKey='';dirty=true;return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
- if(panel.open||$('english').open||precision.open)return;
+ if(panel.open||$('english').open||precision.open||e.target===$('seek'))return;
  if(moving){
   if(e.key==='Escape')cameraMode(false);
   if(e.key.startsWith('Arrow')){
@@ -351,4 +363,3 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){angle+=(e.key==='ArrowLeft'?-1:1)*.003;dirty=true;e.preventDefault()}
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)hit(.65)}
 });
-

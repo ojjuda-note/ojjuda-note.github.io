@@ -49,10 +49,12 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 #precision .scale{display:flex;justify-content:space-between;color:#c3d0cc;font-size:12px}
 #precision button:focus-visible,button:focus-visible{outline:2px solid #ffe1a2;outline-offset:2px}
 @media(max-height:340px){#precision{padding:12px}#precision h2,#precision p{margin:4px 0}#strength{margin:2px 0}}
+#seek{width:100%;margin:0;height:44px;accent-color:#f5d293;touch-action:none}
+@media(orientation:landscape) and (max-height:540px){#seek{position:fixed;bottom:0;right:106px;width:calc(100vw - 212px)}}
 </style>
 <canvas id="view" aria-label="3D 당구대"></canvas>
 <header><button id="leave" aria-label="나가기" style="font-size:23px">‹</button><div id="score"><span id="left"></span><b id="rule">서울</b><span id="right"></span></div><button id="menu" aria-label="경기 메뉴">•••</button></header>
-<footer><div id="statusRow"><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
+<footer><input hidden type="range" min="0" max="1000" value="0" id="seek" aria-label="다시 보기 위치"><div id="statusRow"><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
 <button id="power" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
 <button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
