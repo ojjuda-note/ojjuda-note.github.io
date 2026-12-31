@@ -68,15 +68,25 @@ export function shoot(s,angle,power,side=0,top=0){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
-  const record=()=>frames.push(balls.flatMap(b=>[b.x,b.z,b.out?1:0]));
+  const record=()=>{
+    const frame=new Array(balls.length*3);
+    let index=0;
+    for(const b of balls){frame[index++]=b.x;frame[index++]=b.z;frame[index++]=b.out?1:0}
+    frames.push(frame);
+  };
+  const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
   const dt=1/360;
+  const changed=new Uint8Array(balls.length);
   record();
   let touched=false;
   for(let step=1;step<=360*24;step++){
+    changed.fill(0);
     let moving=false;
     const t=step*dt;
-    for(const b of balls){
+    for(let index=0;index<balls.length;index++){
+      const b=balls[index];
       if(b.out)continue;
+      if(!b.vx&&!b.vz)continue;
       const v=len(b.vx,b.vz);
       if(!v)continue;
       const k=Math.max(0,1-clothDeceleration(v)*dt/v);
@@ -85,7 +95,7 @@ export function shoot(s,angle,power,side=0,top=0){
       if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
         b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
       }
-      for(const [axis,limit,u,w] of [['x',25,'vx','vz'],['z',50,'vz','vx']]){
+      for(const [axis,limit,u,w] of rails){
         const sign=Math.sign(b[axis]);
         if(Math.abs(b[axis])<=limit-R)continue;
         // Round the contact normal around each exposed cushion end.
@@ -101,7 +111,7 @@ export function shoot(s,angle,power,side=0,top=0){
           const impact=-(nx*b[u]+ny*b[w]);
           if(impact>0){
             b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
-            events.push({type:'rail',n:b.n,t,v:impact});
+            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact});
           }
           continue;
         }
@@ -110,7 +120,7 @@ export function shoot(s,angle,power,side=0,top=0){
         const impact=Math.abs(b[u]);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        events.push({type:'rail',n:b.n,t,v:impact});
+        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact});
       }
     }
     for(let i=0;i<balls.length;i++){
@@ -118,10 +128,31 @@ export function shoot(s,angle,power,side=0,top=0){
       for(let j=i+1;j<balls.length;j++){
         const b=balls[j];if(b.out)continue;
         const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
-        if(l2>=D*D)continue;
-        const l=Math.sqrt(l2)||.0001,nx=x/l,nz=z/l,fix=(D-l+.0001)*.5;
-        a.x-=nx*fix;a.z-=nz*fix;b.x+=nx*fix;b.z+=nz*fix;
-        const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+        if(l2>=D*D&&!a.vx&&!a.vz&&!b.vx&&!b.vz)continue;
+        // Rewind free travel to the first contact within this step. A fast
+        // glancing hit can enter and leave the contact circle between samples.
+        const ux=a.vx-b.vx,uz=a.vz-b.vz;
+        let back=0,nx,nz;
+        if(l2>=D*D&&(Math.abs(x)>D+Math.abs(ux)*dt||Math.abs(z)>D+Math.abs(uz)*dt))continue;
+        if(!changed[i]&&!changed[j]){
+          const speed2=ux*ux+uz*uz,along=x*ux+z*uz;
+          if(l2>=D*D&&(along>=0||l2+2*along*dt>=D*D))continue;
+          const disc=speed2*D*D-(x*uz-z*ux)**2;
+          if(speed2>0&&disc>0){
+            const root=(Math.sqrt(disc)-along)/speed2;
+            if(root>0&&root<=dt+1e-10)back=root;
+          }
+        }
+        if(back){
+          nx=(x+ux*back)/D;nz=(z+uz*back)/D;
+        }else{
+          if(l2>=D*D)continue;
+          const l=Math.sqrt(l2)||.0001,fix=(D-l+.0001)*.5;
+          nx=x/l;nz=z/l;
+          a.x-=nx*fix;a.z-=nz*fix;b.x+=nx*fix;b.z+=nz*fix;
+        }
+        changed[i]=changed[j]=1;
+        const v=ux*nx+uz*nz;
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
         // Only the lost normal component can be recovered by follow/draw.
@@ -129,7 +160,10 @@ export function shoot(s,angle,power,side=0,top=0){
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0)touched=true;
-        events.push({type:'hit',n:b.n,t,v});
+        // Apply the change in velocity only over the post-impact interval.
+        a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
+        b.x+=impulse*nx*back;b.z+=impulse*nz*back;
+        events.push({type:'hit',n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
       }
     }
     side*=.999;top*=.9978;

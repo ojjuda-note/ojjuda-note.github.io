@@ -11,7 +11,8 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
  const power=el('power');power.setPointerCapture=()=>{};
  Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'));
- w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+ let shown,vibes=[];w.navigator.vibrate=n=>vibes.push(n);
+ w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.impacts=[];
  w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
@@ -49,5 +50,14 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('menu').click();el('restartCourse').click();step(28800);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'0');
  assert.match(el('left').textContent,/1\/5/);
+ el('menu').click();el('rumble').click();el('resume').click();
+ power.click();el('strength').value='5';el('precisionShoot').click();
+ step(28990);step(38000);
+ assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
+ assert.deepEqual(vibes,[9]);
+ el('new').click();step(38100);assert(shown.trace.length>10);
+ el('menu').click();el('trail').click();el('resume').click();step(38200);
+ assert(!shown.trace);
+ power.click();assert.equal(el('strength').value,'5');el('precisionCancel').click();
  w.close();
 });

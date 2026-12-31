@@ -1,7 +1,7 @@
 import {motionBudget} from './render-budget.mjs?v=1';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d10';
+import {R,holes,ray} from './physics.mjs?v=3d11';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -184,6 +184,28 @@ export function build(canvas,carom){
   const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
+ // Rebuild the two practice paths once per failed attempt, never per frame.
+ let traceSource=null;
+ const paths=[0xf8f5e8,0xffcb55].map(color=>{
+  const path=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({color,dashSize:.75,gapSize:.6,transparent:true,opacity:.65,depthWrite:false}));
+  path.visible=false;scene.add(path);return path;
+ });
+ function practicePaths(frames){
+  paths.forEach((path,i)=>{
+   path.visible=!!frames;
+   if(!frames||frames===traceSource)return;
+   const points=[],k=i*3;
+   for(const f of frames){
+    if(f[k+2])break;
+    const prev=points.at(-1);
+    if(!prev||Math.hypot(f[k]-prev.x,f[k+1]-prev.z)>.12)points.push(new V(f[k],.055,f[k+1]));
+   }
+   path.geometry.dispose();
+   path.geometry=new T.BufferGeometry().setFromPoints(points);
+   path.computeLineDistances();
+  });
+  traceSource=frames;
+ }
  const stick=new T.Group();scene.add(stick);
  for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,mat(0xeaba77)],[29,30,.5,.52,brass],[30,55,.52,.64,black]]){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
@@ -348,6 +370,7 @@ export function build(canvas,carom){
     yaw=step(yaw,heading);tilt=step(tilt,goal);eyeMix=step(eyeMix,eyeTarget);position()
    }
    if(!changed&&!dirty)return;dirty=false;
+   if(traceSource!==s.trace)practicePaths(s.trace);
    s.balls.forEach(({x,z,out,n,drop=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;

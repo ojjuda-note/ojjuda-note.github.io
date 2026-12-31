@@ -1,10 +1,37 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d10';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d10';
+import {build} from './scene.mjs?v=3d11';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d11';
 import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d10';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
+let attempt=0,previous=null,showTrail=false,haptics=false;
+const rumble=$('rumble'),trail=$('trail');
+rumble.hidden=typeof navigator.vibrate!=='function';
+rumble.onclick=()=>{
+ haptics=!haptics;
+ rumble.setAttribute('aria-pressed',String(haptics));
+ rumble.textContent=haptics?'진동 끄기':'진동 켜기';
+};
+function feedback(power){
+ if(haptics&&!document.hidden)try{navigator.vibrate(Math.round(8+18*power))}catch{}
+}
+function updateTrail(){
+ trail.hidden=!mission||!previous||!!clip?.replay||missionWon;
+ trail.setAttribute('aria-pressed',String(showTrail));
+ trail.textContent=showTrail?'경로 숨기기':'지난 경로 보기';
+}
+trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
+function lesson(shot){
+ const events=shot.events;
+ if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
+ if(!events.some(e=>e.type==='hit'))return '1번 공에 닿지 않았어요. 흰 원을 1번 공 가장자리에 붙여 보세요.';
+ if(missionStages[missionIndex].bank&&!events.some(e=>e.type==='rail'&&e.n===1))return '1번 공이 먼저 쿠션을 거쳐야 해요.';
+ if(events.some(e=>e.type==='pot'&&e.n===1))return '다른 포켓에 들어갔어요. 금색 고리를 노려 보세요.';
+ const [x,z]=missionStages[missionIndex].pocket;
+ const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[3]-x,f[4]-z)),Infinity);
+ return '1번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
+}
 let missionIndex=0,cleared=0,missionWon=false;
 // Keep only local challenge progress. Never write match results or rankings.
 const progressKey='ojjuda.billiards.mission.v1';
@@ -74,7 +101,8 @@ function sync(){
  }
  if(s.winner===null)aim();dirty=true
 }
-function start(){
+function start(retry=false){
+ if(!retry){attempt=0;previous=null;showTrail=false}
  hudKey="";summary="";lastFrame=null;intervals=[];
  if(host){sync();return}
  level=mission?-1:+$('level').value;s=mission?missionRack(missionIndex):rack(+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();
@@ -101,6 +129,7 @@ function hud(){
 }
 function hit(p){
  const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
+ if(host||!s.turn||level<0)feedback(p);
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
   else if(table.zoomLevel()>1.01)table.home()}
  else {
@@ -177,7 +206,10 @@ function tick(time){
    if(!clip.replay)measureShot(time,false);
    if(!clip.replay){
     if(mission){
-     missionWon=missionCleared(clip,missionIndex);s=clip.next;
+     attempt++;
+     missionWon=missionCleared(clip,missionIndex);
+     previous=missionWon?null:clip;
+     if(!missionWon)showTrail=true;s=clip.next;
      s.turn=0;s.hand=false;s.winner=missionWon?0:1;
      if(missionWon){cleared++;saveStage(Math.min(missionIndex+1,missionStages.length-1))}
      toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
@@ -221,6 +253,7 @@ function tick(time){
   $('pauseReplay').textContent=clip?.held?'재생':'정지'
  }
  if(clip?.replay)seek.value=String(Math.min(1000,Math.round(1000*Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,clip.frames.length-1))));
+ if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
  table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
@@ -389,11 +422,14 @@ $('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').o
 $('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
 function openMenu(){
+ updateTrail();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
   const all=missionWon&&missionIndex===missionStages.length-1;
   $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
   $('guide').textContent=all?'5개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
+  if(previous)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous);
+  if(missionWon)$('guide').textContent+=' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
   $('resume').textContent=s.winner===null?'계속하기':'당구대 보기';
   $('new').classList.toggle('gold',s.winner!==null);$('resume').classList.toggle('gold',s.winner===null);
@@ -414,7 +450,13 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
   if(missionIndex+1<missionStages.length)missionIndex++;
   else {missionIndex=0;cleared=0;saveStage(0)}
  }
- start()
+ const retry=mission&&!missionWon&&!!previous;
+ start(retry);
+ if(retry){
+  angle=previous.direction;spin(...contact);
+  $('strength').value=String(Math.max(5,Math.round(lastStriker*100)));
+  if(showTrail)toast('지난 경로 · 흰 공과 1번 공');
+ }
  }};
 $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;openMenu()};
 $('replay').onclick=()=>{if(clip?.replay){clip=null;panel.close();hudKey='';dirty=true;return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
