@@ -208,7 +208,13 @@ function trail(state,shot,t,ball,index,bolt,scale){
     state.particles.push({x:x+(a-x)*q+swirl*Math.sin(angle),z:z+(b-z)*q-swirl*Math.cos(angle),
      y:1.1+(1-size)*1.45+swirl,angle,size:size*1.38,n:0,light:bolt?3+k%2:i<3?k%2:2})
    }
-   if(i===2&&!bolt)state.flares.push({x:a,z:b,q:.32})
+   if(i%2===0&&size>.01)state.flares.push({x:a,z:b,q:1-size,ember:size,cold:bolt});
+   if(!bolt&&state.particles.length<79){
+    const wind=Math.sin(i*4+t*.67),rise=.42+.34*Math.sin(i*3-t*.5);
+    state.particles.push({x:a+wind*.18,z:b-wind*.16,y:1.16+rise,angle:angle+wind*.33,
+     size:size*(1.2+rise),flame:true,n:0,light:i%3},
+     {x:a+wind,z:b+rise,y:1.45+rise*2.7,angle:angle+wind,size:.33*size,n:0,light:1})
+   }
   }
   x=a;z=b
  }

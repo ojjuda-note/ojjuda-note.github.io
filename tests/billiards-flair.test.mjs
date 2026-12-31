@@ -86,6 +86,8 @@ for(const kind of ['carom3','carom4'])test(kind+' legal score gates all four var
    const f=r.frames[Math.floor(t)];
    const s={balls:base.balls.map(({n},j)=>({n,x:f[j*3]/10-25,z:f[j*3+1]/10-50}))};
    const v=decorate(s,d,t,true,false);
+   assert.equal(v.particles.some(p=>p.flame),scored&&name==="fire");
+   assert.equal(v.flares.some(p=>p.ember),scored&&["fire","lightning"].includes(name));
    assert(v.particles.every(p=>Number.isFinite(p.x+p.y+p.z+p.angle+p.size)));
    assert.equal(v.particles.length>0,scored&&!!name&&name!=='crowd');
    assert(v.particles.length<=80)
