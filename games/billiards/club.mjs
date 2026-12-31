@@ -161,6 +161,16 @@ function tick(time){
   const t=Math.max(0,(clip.paused??time)-clip.start)*(clip.replay?.03:.06);
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue())}
+  // A slow frame can cross both the pocket event and the end of the shot.
+  // Sample at contact time so the sound stays at the impact, even on a skip.
+  while(!clip.replay&&clip.event<clip.events.length&&
+    (t>=clip.frames.length||clip.events[clip.event].t<=t/60)){
+   const e=clip.events[clip.event++];
+   if(e.v>7||e.type==='pot'){
+    const impact=frame(clip.base,clip.frames,e.t*60,clip.world);
+    sound(e.type,e.v,impact.balls.find(b=>b.n===e.n));
+   }
+  }
   if(t>=clip.frames.length){
    if(!clip.replay)measureShot(time,false);
    if(!clip.replay){
@@ -178,9 +188,7 @@ function tick(time){
    clip=null;draw=s;show=ready()
   }else{
    draw=frame(clip.base,clip.frames,t,clip.world);
-   while(!clip.replay&&clip.event<clip.events.length&&clip.events[clip.event].t<=t/60){
-    const e=clip.events[clip.event++];if(e.v>7||e.type==='pot')sound(e.type,e.v,draw.balls.find(b=>b.n===e.n))
-   }
+
   }
   if(!clip?.paused)dirty=true
  }else if(!host&&s.turn&&level>=0&&s.winner===null&&!panel.open&&!moving){

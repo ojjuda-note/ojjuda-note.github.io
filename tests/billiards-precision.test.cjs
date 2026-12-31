@@ -12,7 +12,8 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  const power=el('power');power.setPointerCapture=()=>{};
  Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'));
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
- w.eval(read('club.mjs').replace(/^import .*$/gm,''));
+ w.impacts=[];
+ w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
  const event=y=>({pointerId:1,x:50,y});
@@ -26,7 +27,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);
  for(let i=0;i<20;i++)step(200+i*16);
- step(25000);assert.equal(el('title').textContent,'미션 성공!');
+ step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
  el('replay').click();step(25001);assert(!el('seek').hidden);
  el('seek').value='420';el('seek').dispatchEvent(new w.Event('input'));step(25001);
  assert.equal(el('seek').value,'420');
