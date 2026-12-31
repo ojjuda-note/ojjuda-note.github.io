@@ -686,6 +686,10 @@ export function build(canvas,carom){
    fit();dirty=true
   },
   eye:()=>eyeMode,
+  cueOffset(ball){
+   const p=projected.set(ball.x,R,ball.z).project(camera);
+   return [p.x*50,-p.y*50]
+  },
   audioPan(x,z){
    const p=new V(x,R,z).project(camera);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
@@ -719,7 +723,7 @@ export function build(canvas,carom){
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
-   const scale=movingScale(t,(playing||!!s.opening)&&!document.hidden);lastTime=t;
+   const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
     // On slow devices skip the shadow pass while moving. Restore when aiming.
     renderer.shadowMap.enabled=castShadows&&scale>.85;
