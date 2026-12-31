@@ -215,6 +215,8 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   });
   await page.goto('https://fixture.test/games/billiards/club.html?mission=1');
   await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.getByRole('button',{name:'연출 건너뛰기'}).waitFor({state:'hidden',timeout:5000});
+  assert(await page.locator('#heroArt').evaluate(img=>img.naturalWidth>800));
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
   assert.match(await page.locator('#left').textContent(),/1\/10/);
   const m=await page.locator('#power').boundingBox();

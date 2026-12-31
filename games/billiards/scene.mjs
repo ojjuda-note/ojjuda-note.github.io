@@ -596,7 +596,17 @@ export function build(canvas,carom){
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
-   if(s.shotView){
+   if(s.opening){
+    const {x,z,u}=s.opening;
+    broadcast.copy(camera,false);
+    broadcast.position.lerp(new V(x,5.6,z+23.5),u);
+    broadcast.lookAt(x*u,R*u,z*u);
+    broadcast.fov=32;broadcast.zoom=1;broadcast.updateProjectionMatrix();
+    broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*(1-u)+.71*u;
+    // Match the portrait ball centre, then pull back into the selected view.
+    if(u<.35)broadcast.quaternion.slerp(camera.quaternion,1-u/.35);
+    renderer.render(scene,broadcast)
+   }else if(s.shotView){
     const {x,z,bearing,cut}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
     const scale=Math.max(1,.62/camera.aspect),reach=[23,32,6][cut]*scale;
@@ -667,7 +677,12 @@ function overhead(canvas,carom){
    g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
    const view=s.shotView;
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
-   if(view){
+   if(s.opening){
+    const {x,z:cz,u}=s.opening;
+    const ratio=base*(1-u)+h*.072*u;
+    g.translate(ox+(w/2-ox)*u,oy+(.855*h-oy)*u);
+    g.scale(ratio,ratio);g.rotate(rot);g.translate(-x*u,-cz*u)
+   }else if(view){
     const ratio=Math.min(w,h)/[20,37,51][view.cut];
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
    }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
