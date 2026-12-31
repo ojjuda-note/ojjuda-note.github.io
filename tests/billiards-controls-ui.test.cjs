@@ -15,6 +15,16 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   if(window===window.top)return;
+   window.contactPans=[];
+   const create=AudioContext.prototype.createStereoPanner;
+   AudioContext.prototype.createStereoPanner=function(){
+    const p=create.call(this),set=p.pan.setValueAtTime.bind(p.pan);
+    p.pan.setValueAtTime=(v,t)=>{window.contactPans.push(v);return set(v,t)};
+    return p
+   }
+  });
   await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.billiardTest);
 
   for(const kind of ['pool8','carom4','carom3']){
@@ -34,6 +44,9 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    const r=await btn.boundingBox();assert.ok(r.width>40);
    await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-90,{steps:3});await page.mouse.up();
    await page.waitForFunction(()=>window.billiardTest.state().st.shots>0,null,{timeout:12000});
+   const values=await f.locator('body').evaluate(el=>el.ownerDocument.defaultView.contactPans);
+   assert(values.length>0&&values.every(x=>Number.isFinite(x)&&Math.abs(x)<=.9),kind+' impact pans '+JSON.stringify(values));
+   console.log(kind,'spatial sounds',values.length);
    await f.locator('#leave').click();await page.locator('[data-exit-leave]').click({timeout:3000});
    await page.locator('#gov').waitFor({state:'detached',timeout:3000});console.log(kind,'OK');
   }
@@ -212,6 +225,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.selectOption('#moment',{index:1});
   await page.locator('#pauseReplay').filter({hasText:'재생'}).waitFor({timeout:3000});
   await page.waitForFunction(()=>Number(document.querySelector('#seek').value)>0);
+  assert.match(await page.locator('#msg').textContent(),/흰 공 → 1번 공/);
   const stopped=await page.locator('#seek').inputValue();
   await page.waitForTimeout(350);
   assert.equal(await page.locator('#seek').inputValue(),stopped);
