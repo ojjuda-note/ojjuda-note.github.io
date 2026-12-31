@@ -163,7 +163,7 @@ export function shoot(s,angle,power,side=0,top=0){
         // Apply the change in velocity only over the post-impact interval.
         a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
         b.x+=impulse*nx*back;b.z+=impulse*nz*back;
-        events.push({type:'hit',n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
+        events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
       }
     }
     side*=.999;top*=.9978;
@@ -237,6 +237,28 @@ export function plan(s,level){
         return along>0&&along<travel&&Math.abs((o.x-b.x)*dz-(o.z-b.z)*dx)<D;
       });
       if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260+Math.max(0,run+travel-75)*.0017),score:4+dot-(travel+run)*.011});
+    }
+  }
+  // When snookered, account for the different normal and tangent losses
+  // at a cushion. Reject pocket mouths and obstructions on either leg.
+  if(level>=2&&options.every(o=>o.score<0)){
+    for(const b of s.balls){
+      if(b.out||!valid.includes(b.n))continue;
+      for(const [axis,other,edge] of [['x','z',25-R],['z','x',50-R]]){
+        for(const wall of [-edge,edge]){
+          const before=Math.abs(wall-c[axis]),after=Math.abs(wall-b[axis]);
+          if(before<R||after<R)continue;
+          const tangent=c[other]+(b[other]-c[other])*before/(before+after*.977/.82);
+          if(axis==='x'?Math.abs(tangent)<4||Math.abs(tangent)>46:Math.abs(tangent)>21)continue;
+          const q={[axis]:wall,[other]:tangent};
+          const angle=Math.atan2(q.x-c.x,c.z-q.z);
+          if(ray(s,angle).hit)continue;
+          const back=ray({...s,balls:[q,...s.balls.slice(1)]},Math.atan2(b.x-q.x,q.z-b.z));
+          if(back.hit!==b)continue;
+          const travel=len(q.x-c.x,q.z-c.z)+len(q.x-b.x,q.z-b.z);
+          options.push({angle,power:Math.min(.94,.39+.003*travel),score:-1-travel*.01,kick:true});
+        }
+      }
     }
   }
   const best=options.sort((a,b)=>b.score-a.score)[0];

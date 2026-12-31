@@ -1,7 +1,7 @@
 import {motionBudget} from './render-budget.mjs?v=1';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d11';
+import {R,holes,ray} from './physics.mjs?v=3d12';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -200,6 +200,8 @@ export function build(canvas,carom){
  })});
  const missionMarker=mesh(new T.TorusGeometry(2.9,.115,10,48),new T.MeshBasicMaterial({color:0xffd45b}),0,1.77,0);
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
+ const zone=mesh(new T.RingGeometry(.91,1,64),new T.MeshBasicMaterial({color:0x72ecff,side:T.DoubleSide}));
+ zone.rotation.x=-Math.PI/2;zone.visible=false;
  const models=[],sphere=new T.SphereGeometry(R,56,36);
  function ball(n){
   const finish=new T.MeshStandardMaterial({
@@ -229,14 +231,14 @@ export function build(canvas,carom){
  }
  // Rebuild the two practice paths once per failed attempt, never per frame.
  let traceSource=null;
- const paths=[0xf8f5e8,0xffcb55].map(color=>{
+ const paths=[0xf8f5e8,0xffcb55,0x8ac0ff].map(color=>{
   const path=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({color,dashSize:.75,gapSize:.6,transparent:true,opacity:.65,depthWrite:false}));
   path.visible=false;scene.add(path);return path;
  });
  function practicePaths(frames){
   paths.forEach((path,i)=>{
-   path.visible=!!frames;
-   if(!frames||frames===traceSource)return;
+   path.visible=!!frames&&frames[0].length>i*3;
+   if(!path.visible||frames===traceSource)return;
    const points=[],k=i*3;
    for(const f of frames){
     if(f[k+2])break;
@@ -443,6 +445,8 @@ export function build(canvas,carom){
     m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
+   zone.visible=!!s.missionZone;
+   if(zone.visible){const [x,z,r]=s.missionZone;zone.position.set(x,.065,z);zone.scale.setScalar(r)}
    missionMarker.visible=!!s.missionPocket&&s.winner===null;
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],1.77,s.missionPocket[1]);
    stick.visible=guide||stroke!==null;
@@ -535,8 +539,12 @@ function overhead(canvas,carom){
     const goal=s.missionPocket?.[0]===x&&s.missionPocket[1]===y;
     circle(x,y,2.96,goal?'#ffdc53':'#ad8752');circle(x,y,goal?2.34:2.7,'#080e12')
    }
-   if(s.trace)for(const k of [0,3]){
-    g.beginPath();g.setLineDash([.8,.55]);g.strokeStyle=k?'#ffde86':'#ffffffa0';g.lineWidth=.12;
+   if(s.missionZone){
+    const [x,y,r]=s.missionZone;
+    g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
+   }
+   if(s.trace)for(let k=0;k<s.trace[0].length;k+=3){
+    g.beginPath();g.setLineDash([.8,.55]);g.strokeStyle=k===6?'#8ac0ff':k?'#ffde86':'#ffffffa0';g.lineWidth=.12;
     for(const f of s.trace){if(f[k+2])break;g.lineTo(f[k],f[k+1])}
     g.stroke();g.setLineDash([])
    }

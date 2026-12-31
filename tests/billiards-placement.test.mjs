@@ -19,3 +19,11 @@ test('AI can reach a distant target with both direct pocket lanes blocked',()=>{
  const move=plan(s,4);
  assert.equal(shoot(s,move.angle,move.power).events[0].n,1);
 });
+for(const x of [-11,0,11])test('blocked legal target is reached via a cushion at x='+x,()=>{
+ const s={...rack(9),shots:2,hand:false,balls:[{n:0,x,z:30},{n:1,x,z:-12},{n:2,x,z:9}]};
+ const direct=plan(s,0);assert.equal(ray(s,direct.angle).hit.n,2);
+ const move=plan(s,4);assert(move.kick);
+ const q=shoot(s,move.angle,move.power);
+ assert.equal(q.events[0].type,'rail');
+ assert.equal(q.events.find(e=>e.type==='hit')?.n,1);
+});

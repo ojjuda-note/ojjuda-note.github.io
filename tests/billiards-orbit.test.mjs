@@ -78,16 +78,18 @@ test('shot camera is close to the cue, aligned for all directions',()=>{
 });
 
 import {missionRack,missionCleared,missionStages} from '../games/billiards/mission.mjs';
-test('five one-shot missions are physically achievable, including a bank',()=>{
- const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13621956,.65]];
+test('ten one-shot missions are physically achievable, including a bank',()=>{
+ const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13621956,.65],[Math.PI/2,.25,-1],[Math.PI/2,.25,1],[Math.PI/2,.42],[2.99464696,.75],[.95957,.5]];
  assert.equal(missionStages.length,solutions.length);
- for(const [i,[a,p]] of solutions.entries()){
-  const s=missionRack(i),shot=shoot(s,a,p);
+ for(const [i,[a,p,top=0]] of solutions.entries()){
+  const s=missionRack(i),shot=shoot(s,a,p,0,top);
   assert(missionCleared(shot,i),missionStages[i].title);
   assert(!missionCleared(shoot(s,a+Math.PI,p),i));
   assert(!missionCleared({...shot,events:[...shot.events,{type:'pot',n:0}]},i));
   assert(!missionCleared({...shot,next:{...shot.next,balls:shot.next.balls.map(b=>b.n?{...b,x:-25.6,z:0}:b)}},i));
-  if(i===4)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
+  if(i===5||i===6)assert(!missionCleared(shoot(s,a,p),i));
+  if(i===7||i===9)assert(!missionCleared({...shot,events:shot.events.map(e=>({...e,from:0}))},i));
+  if(i===4||i===8)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
  }
 });
 

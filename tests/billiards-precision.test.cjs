@@ -45,18 +45,27 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('stopReplay').click();step(28601);
  el('menu').click();assert.match(el('metrics').textContent,/FPS/);assert(el('seek').hidden);
  assert.equal(el('right').textContent,'성공 1');
+ assert.equal(el("practice").options.length,10);assert(!el("practice").options[1].disabled);assert(el("practice").options[2].disabled);
+ assert.match(el("practice").options[0].textContent,/최고 1회/);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'1');
- el('new').click();step(28700);assert.match(el('left').textContent,/2\/5/);
+ el('new').click();step(28700);assert.match(el('left').textContent,/2\/10/);
  el('menu').click();el('restartCourse').click();step(28800);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'0');
- assert.match(el('left').textContent,/1\/5/);
+ assert.match(el('left').textContent,/1\/10/);
  el('menu').click();el('rumble').click();el('resume').click();
  power.click();el('strength').value='5';el('precisionShoot').click();
- step(28990);step(38000);
+ step(28990);
+ const visibility=hidden=>{
+  Object.defineProperty(w.document,'hidden',{value:hidden,configurable:true});
+  w.document.dispatchEvent(new w.Event('visibilitychange'))
+ };
+ visibility(true);step(50000);visibility(false);step(50020);
+ assert(power.disabled&&!el('panel').open,'local shot must not finish in background');
+ step(58000);
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
- el('new').click();step(38100);assert(shown.trace.length>10);
- el('menu').click();el('trail').click();el('resume').click();step(38200);
+ el('new').click();step(58100);assert(shown.trace.length>10);
+ el('menu').click();el('trail').click();el('resume').click();step(58200);
  assert(!shown.trace);
  power.click();assert.equal(el('strength').value,'5');el('precisionCancel').click();
  w.close();
