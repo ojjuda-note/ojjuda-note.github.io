@@ -503,10 +503,11 @@ function adviceNow(q){
 }
 function coachBar(){
  const todayHasRecord=tracked.some(k=>amount(x,k,current)!=null);
- if(!todayHasRecord&&!example)return '<div class="advisor">'+action('add',ic('heart',19)+'<span><b>오늘 한 가지만 기록해 볼까요?</b><span>물 한 잔이나 가벼운 활동부터 시작해요.</span></span>','talk')+action('add','기록하기','soft tiny')+'</div>';
+
  const digest=briefing(x,current,nowTime(),externalAt(current));
  digest.parts=digest.parts.filter(part=>!/^오늘 [\d,]+걸음$/.test(part));
  if(digest.parts.length&&!example)return '<div class="advisor">'+action('coach',ic('heart',19)+'<span><b>'+digest.title+'</b><span>'+safe(digest.parts[0])+'</span></span>','talk')+action('monthReport','30일 요약','soft tiny')+'</div>';
+ if(!todayHasRecord&&!example)return '<div class="advisor">'+action('add',ic('heart',19)+'<span><b>오늘 한 가지만 기록해 볼까요?</b><span>물 한 잔이나 가벼운 활동부터 시작해요.</span></span>','talk')+action('add','기록하기','soft tiny')+'</div>';
  const next=care?.answer(x,current,nowTime())||advice(x,current,nowTime());
  if(next.action==='stats:steps'||next.action==='log:steps')return '<div class="advisor">'+action('coach',ic('heart',19)+'<span><b>건강비서</b><span>오늘 다른 건강 기록도 함께 살펴보세요.</span></span>','talk')+action('week','주간 요약','soft tiny')+'</div>';
  return `<div class="advisor">${action('coach',ic('heart',19)+'<span><b>건강비서</b><span>'+safe(next.line)+'</span></span>','talk')}${action(next.action,next.button,'soft tiny')}</div>`;

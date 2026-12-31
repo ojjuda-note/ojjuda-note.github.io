@@ -126,6 +126,6 @@ for(const entry of ['station.html','index.html']){
     assert.equal(nav('padding-left'),'8px');
     assert.equal(nav('padding-right'),'8px');
     assert.equal(link('min-height'),'54px');assert.equal(link('font-size'),'11px');assert.equal(link('gap'),'3px');
-    assert.equal(content('padding-bottom'),'calc(112px + env(safe-area-inset-bottom))','content must clear the floating bottom bar and safe area');
+    assert.equal(content('padding-bottom'),width<=700?'calc(124px + env(safe-area-inset-bottom,0px))':'calc(112px + env(safe-area-inset-bottom))','content must clear the floating bottom bar and safe area');
   });
 }
