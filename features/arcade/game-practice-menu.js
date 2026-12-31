@@ -49,6 +49,7 @@
     const card=event.target.closest?.(cardSelector);
     if (!card || card.disabled || !practice.supports(gameId(card))) return;
     const root=card.closest('.arcade-card'), id=gameId(card);
+    if (['billiards','carom4','carom3','pool8','pool9'].includes(id)) return;
     const shown=practice.show(id,{onContinue:()=>{
       if (card.isConnected) {card.click();return;}
       // Presence updates can redraw the lobby while the lesson is open.

@@ -115,6 +115,13 @@ body.cinematic #msg{color:#ffda96}
 @media(max-height:540px) and (orientation:landscape){#crowd{top:6px}}
 body.arrival header,body.arrival footer,body.arrival #crowd,dialog.player-finale>:not([aria-label="연출 건너뛰기"]){visibility:hidden}
 dialog.player-finale,dialog.player-finale::backdrop{background:transparent;border-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ body.arrival header,body.arrival footer{opacity:0;transition:none}
+ header,footer{transition:opacity .38s ease-out}
+}
+#leave.pick{font-size:14px!important;white-space:nowrap;padding:0 8px;min-width:76px;color:#ffe5a7}
+#selectGame:not([hidden]){width:100%;margin:4px 0;color:#ffe5a7;border-color:#dbbc77}
+@media(max-width:380px){header:has(.pick){padding-inline:5px;gap:4px}header:has(.pick) #score span{font-size:11px}header:has(.pick) #rule{font-size:12px}}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -140,7 +147,7 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <dialog id="advice" aria-labelledby="palTitle"><b>옆자리 쫑이</b><h2 id="palTitle">내가 각 좀 보는데!</h2>
 <div id="pitch"><span></span></div><p>쫑이의 적중 확률은 반반이에요. 그대로 치면 이번 시도에 반영돼요.</p>
 <div class="row"><button id="ignore">직접 칠게</button><button id="follow" class="gold">그대로 치기</button></div></dialog>
-<dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p>
+<dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
@@ -152,7 +159,17 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <dialog id="precision" aria-labelledby="precisionTitle"><h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p><label for="strength">샷의 힘 <output id="strengthValue" for="strength">30%</output></label><input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30"><div class="scale"><span>섬세하게</span><span>강하게</span></div><div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
-document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
-import('./club.mjs?v=3d23').catch(e=>{console.error(e);failed()})
+const hostClub=window.frameElement?.club;
+const leaveClub=document.getElementById('leave'),selectGame=document.getElementById('selectGame');
+const chooseGame=()=>location.replace('/world.html?game=billiards');
+const query=new URLSearchParams(location.search);
+if(!hostClub){
+ leaveClub.textContent='‹ 종목 선택';leaveClub.classList.add('pick');leaveClub.setAttribute('aria-label','종목 선택');
+ selectGame.hidden=false;selectGame.onclick=chooseGame;
+}else{leaveClub.textContent='나가기';leaveClub.classList.add('pick')}
+leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
+// The old preview link went directly into training.
+if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
+else import('./club.mjs?v=3d27').catch(e=>{console.error(e);failed()})
 </script></html>
 

@@ -6,6 +6,7 @@
   const login = document.getElementById('login');
   const retry = document.getElementById('retry');
   const board = document.getElementById('launch-board');
+  const boardStatus = document.getElementById('board-status');
   const dates = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short'
   });
@@ -14,6 +15,12 @@
   let checkVersion = 0;
   let boardVersion = 0;
   let checkState = {};
+
+  function showBoardStatus(message) {
+    if (!boardStatus) return;
+    boardStatus.textContent = message;
+    boardStatus.hidden = !message;
+  }
 
   const node = (tag, text, className) => {
     const element = document.createElement(tag);
@@ -50,7 +57,7 @@
       } catch {}
       if (!client) return;
       client.rpc('launch_board_check_set', {p_name: name, p_done: next}).then(({error}) => {
-        if (error) status.textContent = '체크 상태를 서버에 저장하지 못했어요. 이 화면에만 임시로 표시됩니다.';
+        if (error) showBoardStatus('체크 상태를 서버에 저장하지 못했어요. 이 화면에만 임시로 표시됩니다.');
       });
     });
     const item = node('li');
@@ -207,7 +214,7 @@
 
   // DB에 저장된 현황이 없을 때는 HTML 스냅샷의 체크박스에 서버 상태를 입힌다.
   function applyStaticChecks() {
-    status.textContent = '서버에 저장된 현황이 없어 내장 스냅샷을 보여 줄게요.';
+    showBoardStatus('서버에 저장된 현황이 없어 내장 스냅샷을 보여 줄게요.');
     for (const check of board.querySelectorAll('[role="checkbox"]')) {
       const name = check.dataset.check;
       if (!name) continue;
@@ -235,15 +242,17 @@
       const {data, error} = await client.rpc('launch_board_read');
       if (version !== checkVersion || ticket !== boardVersion) return;
       if (error) {
-        status.textContent = '서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.';
+        showBoardStatus('서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.');
         return;
       }
       checkState = data?.checks && typeof data.checks === 'object' ? data.checks : {};
-      if (data?.state) render(data.state);
-      else applyStaticChecks();
+      if (data?.state) {
+        showBoardStatus('');
+        render(data.state);
+      } else applyStaticChecks();
       if (data?.state) updateProgress();
     } catch {
-      if (version === checkVersion) status.textContent = '서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.';
+      if (version === checkVersion) showBoardStatus('서버 현황을 불러오지 못해 내장 스냅샷을 보여 줄게요.');
     }
   }
 
@@ -291,6 +300,7 @@
       access.hidden = true;
       retry.hidden = true;
       board.hidden = false;
+      showBoardStatus('');
       await loadBoard(version);
     } catch {
       if (version !== checkVersion) return;

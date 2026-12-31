@@ -18,7 +18,7 @@
     card.classList.add('mp-entry');
     const kicker = card.querySelector('.ge-kicker'); if (kicker) kicker.textContent = '오쭈다 오락실 · 멀티게임';
     card.querySelectorAll('[data-entry-mode="computer"],#soloMode,[data-tour-mode="computer"]').forEach(b => b.textContent = '컴퓨터 대전');
-    card.querySelectorAll('[data-entry-mode="opponent"],#onlineMode,[data-tour-mode="online"]').forEach(b => b.textContent = '온라인 대전');
+    card.querySelectorAll('[data-entry-mode="opponent"],#onlineMode,[data-tour-mode="online"]').forEach(b => b.textContent = b.dataset.localOnly === 'true' ? '같은 기기' : '온라인 대전');
     card.querySelectorAll('#localMode,[data-tour-mode="together"]').forEach(b => b.textContent = '같은 기기');
   }
   function setView(host, active) {
