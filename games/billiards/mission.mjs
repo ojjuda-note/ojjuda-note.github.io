@@ -29,3 +29,10 @@ export function missionCleared(shot,i){
  const ball=shot.next.balls.find(b=>b.n===target),[x,z]=stage.pocket;
  return !!ball?.out&&Math.hypot(ball.x-x,ball.z-z)<3.4;
 }
+
+// Each demonstration goes through the same solver as the player's shot.
+export const examples=[
+ [Math.PI/2,25],[.341566808,35],[.8221411513490535,45],[.138234466,55],
+ [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
+ [2.99464696,75],[.95957,50]
+];

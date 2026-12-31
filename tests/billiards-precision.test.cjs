@@ -43,7 +43,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(el('seek').value,'420');
  el('pauseReplay').click();step(28600);assert(+el('seek').value>420);
  el('stopReplay').click();step(28601);
- el('menu').click();assert.match(el('metrics').textContent,/FPS/);assert(el('seek').hidden);
+ el('menu').click();assert.match(el('metrics').textContent,/FPS/);assert.match(el('perfText').textContent,/최근 1샷/);assert(el('seek').hidden);
  assert.equal(el('right').textContent,'성공 1');
  assert.equal(el("practice").options.length,10);assert(!el("practice").options[1].disabled);assert(el("practice").options[2].disabled);
  assert.match(el("practice").options[0].textContent,/최고 1회/);
@@ -64,8 +64,14 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  step(58000);
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
- el('new').click();step(58100);assert(shown.trace.length>10);
- el('menu').click();el('trail').click();el('resume').click();step(58200);
+ const prior=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
+ el('demo').click();step(58020);assert.match(el('msg').textContent,/시범/);
+ el('stopReplay').click();step(58040);assert(el('panel').open);
+ assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1.best'),prior);
+ el('demo').click();step(58050);step(90000);assert(el('panel').open);
+ assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1.best'),prior);
+ el('new').click();step(90100);assert(shown.trace.length>10);
+ el('menu').click();el('trail').click();el('resume').click();step(90200);
  assert(!shown.trace);
  power.click();assert.equal(el('strength').value,'5');el('precisionCancel').click();
  w.close();
