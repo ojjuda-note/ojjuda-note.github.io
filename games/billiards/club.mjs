@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {timeline,decorate,cinema} from './flair.mjs?v=1';
 import {impactBank} from './impact.mjs?v=1';
-import {build} from './scene.mjs?v=3d21';
+import {build,overhead} from './scene.mjs?v=3d21';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -75,7 +75,34 @@ function choosePractice(index){
  if(!mission||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
  missionIndex=index;saveStage(index);panel.close();start()
 };
-const table=build(canvas,host?.kind.startsWith('carom'));
+const caromTable=host?.kind.startsWith('carom');
+const mainTable=build(canvas,caromTable);
+let table=mainTable,lightCanvas,lightTable;
+const lightView=$('lightView');
+if(lightView&&!mainTable.flat){
+ const caption=$('cueView').textContent,brand=panel.querySelector('b').textContent;
+ lightView.hidden=false;
+ lightView.onclick=()=>{
+  if(!lightCanvas){
+   lightCanvas=document.createElement('canvas');
+   lightCanvas.style.pointerEvents='none';
+   lightCanvas.setAttribute('aria-hidden','true');
+   canvas.after(lightCanvas);
+   lightTable=overhead(lightCanvas,caromTable)
+  }
+  table.clearEffect();
+  const low=table===mainTable;
+  table=low?lightTable:mainTable;
+  table.venue(venue.value==='lake');
+  lightCanvas.hidden=!low;
+  canvas.style.opacity=low?'0':'1';
+  canvas.setAttribute('aria-label',low?'2D 당구대':table.eye()?'큐 뒤 샷 시점':'3D 당구대');
+  $('cueView').textContent=low?'샷 방향':caption;
+  panel.querySelector('b').textContent=low?'OJJUDA　/　2D':brand;
+  lightView.textContent=low?'3D 화면으로 돌아가기':'가벼운 2D 화면으로 전환';
+  dirty=true;panMode=false;hudKey='';openMenu()
+ }
+}
 const venue=$('venue');
 function setVenue(){
  table.venue(venue.value==='lake');

@@ -209,7 +209,7 @@ function pocketArt(canvas){
    ['#483b87','#e7f9ff','#929cce','#473985','#c1bafa'].forEach((c,i)=>hull.addColorStop(i/4,c));
    circle(0,4,26,8,'#202042');circle(0,1,26,7,hull);circle(0,4,23,4,'#343064');
    circle(0,10,11,1.5,'#abffff');aura(0,10,19,'#5ffaffab',.46);
-   g.shadowColor='#5fefff';g.shadowBlur=6;
+   aura(0,3,23,'#8eeaff45',.32);
    for(let i=-2;i<3;i++)circle(8*i,5-i*i*.5,2,1.7,Math.sin(q*33+i)>0?'#fff38a':'#59faff')
   }else if(q>=.17){
    const run=clamp((q-.34)/.66)**1.28,step=Math.sin(run*34);
@@ -233,9 +233,10 @@ function pocketArt(canvas){
 }
 
 export function build(canvas,carom){
- const gl=canvas.getContext("webgl2",{antialias:true,alpha:false})||canvas.getContext("webgl",{antialias:true,alpha:false});
+ const antialias=(globalThis.navigator?.deviceMemory??4)>=4&&(globalThis.navigator?.hardwareConcurrency??4)>=4;
+ const gl=canvas.getContext("webgl2",{antialias,alpha:false})||canvas.getContext("webgl",{antialias,alpha:false});
  if(!gl)return overhead(canvas,carom);
- const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
  // Keep the inexpensive contact texture on every GPU. Use a second,
  // light-space pass for the moving cue and balls where memory permits.
  const castShadows=renderer.capabilities.isWebGL2&&renderer.capabilities.maxTextureSize>=4096&&
@@ -568,7 +569,18 @@ export function build(canvas,carom){
   dirty=true
  }
  const budgetForFrame=motionBudget();
- let motionScale=1;
+ let motionScale=1,stalls=0,recovery=0,constrained=false;
+ // On persistent GPU stalls, reduce only moving frames. Aiming stays sharp.
+ function movingScale(time,active){
+  const normal=budgetForFrame(time,active);
+  if(!active){stalls=recovery=0;return 1}
+  const elapsed=time-lastTime;
+  stalls=elapsed>54&&elapsed<700?stalls+1:0;
+  recovery=elapsed>0&&elapsed<21?recovery+1:0;
+  if(stalls>=5)constrained=true;
+  if(recovery>=90)constrained=false;
+  return constrained?Math.min(.58,normal):normal
+ }
  function project(updateResolution=true){
   const limit=1.15*(zoom-1);
   panX=T.MathUtils.clamp(panX,-limit,limit);panY=T.MathUtils.clamp(panY,-limit,limit);
@@ -629,7 +641,7 @@ export function build(canvas,carom){
  // Three.js restores its buffers; force an idle table to be redrawn too.
  canvas.addEventListener('webglcontextrestored',()=>{fit();dirty=true});
  return {
-  orbit,preset,
+  clearEffect:()=>art(null),orbit,preset,
   venue(next){
    if(day===next)return;
    day=next;city.dispose();city=null;
@@ -670,8 +682,8 @@ export function build(canvas,carom){
   home(){animateZoom(1,0,0)},
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false){
-   const t=performance.now(),dt=Math.min(40,t-lastTime);lastTime=t;
-   const scale=budgetForFrame(t,(playing||!!s.opening)&&!document.hidden);
+   const t=performance.now(),dt=Math.min(40,t-lastTime);
+   const scale=movingScale(t,(playing||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
     // On slow devices skip the shadow pass while moving. Restore when aiming.
     renderer.shadowMap.enabled=castShadows&&scale>.85;
@@ -760,7 +772,7 @@ export function build(canvas,carom){
 }
 
 // The same game controller drives canvas on devices without a WebGL context.
-function overhead(canvas,carom){
+export function overhead(canvas,carom){
  const art=pocketArt(canvas);
  const g=canvas.getContext('2d'),bg=document.createElement('canvas');
  const el=id=>document.getElementById(id);
@@ -800,7 +812,7 @@ function overhead(canvas,carom){
   g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
  }
  return {
-  flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
+  clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
   audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
   venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
   preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
