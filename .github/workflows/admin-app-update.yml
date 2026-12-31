@@ -53,9 +53,9 @@ jobs:
           import assert from 'node:assert/strict';
           const release = JSON.parse(readFileSync('admin/app/release.json','utf8'));
           const certs = readFileSync('/tmp/admin-apk-certs.txt','utf8').split(/\r?\n/).map(line => line.trim())
-            .filter(line => /^Signer #\d+ certificate SHA-256 digest\s*:/i.test(line))
+            .filter(line => /^(?:Signer #\d+|V\d+(?:\.\d+)* Signer(?: #\d+)?:)\s+certificate SHA-256 digest\s*:/i.test(line))
             .map(line => line.split(/digest\s*:/i)[1].replace(/[:\s]/g,'').toLowerCase());
-          assert.deepEqual(certs, [release.signerSha256]);
+          assert.deepEqual([...new Set(certs)], [release.signerSha256]);
           const badging = readFileSync('/tmp/admin-apk-package.txt','utf8');
           assert.equal(badging.match(/name='([^']+)'/)?.[1], release.packageName);
           assert.equal(badging.match(/versionCode='([^']+)'/)?.[1], String(release.versionCode));
