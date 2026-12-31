@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=4';
 import {impactBank,contactMix} from './impact.mjs?v=3';
-import {crowdVoice} from './crowd.mjs?v=1';
+import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d28';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
@@ -189,8 +189,12 @@ function syncVolume(){
  volume.gain.cancelScheduledValues(t);
  volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
 }
-const spectators={};
-let loadingCrowd=false,crowdSound=false;
+const spectators=crowdBuffers(async name=>{
+ const response=await fetch('./'+name+'.mp3');
+ if(!response.ok)throw Error('Crowd audio unavailable');
+ return audio.decodeAudioData(await response.arrayBuffer())
+});
+let crowdSound=false;
 const crowdPlayer=crowdVoice();
 const crowdToggle=$('crowdSound');
 try{crowdSound=localStorage.getItem('ojjuda.billiards.cheers')==='1'}catch{}
@@ -206,17 +210,14 @@ crowdToggle.onclick=()=>{
  else crowdPlayer.stop()
 };
 function loadCrowd(){
- if(!crowdSound||loadingCrowd||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
- loadingCrowd=true;
- for(const name of ['applause','surprise']){
-  fetch('./'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&audio.decodeAudioData(b)).then(b=>{spectators[name]=b}).catch(()=>{})
- }
+ if(!crowdSound||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
+ for(const name of ['applause','surprise'])spectators.request(name)
 }
 function cheer(name){
- if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!spectators[name])return;
+ if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!spectators.get(name))return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
-  voice.buffer=spectators[name];gain.gain.value=.13;
+  voice.buffer=spectators.get(name);gain.gain.value=.13;
   crowdPlayer.play(voice,gain,output)
  }catch{}
 }
