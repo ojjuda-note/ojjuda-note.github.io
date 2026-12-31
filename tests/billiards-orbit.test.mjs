@@ -118,3 +118,16 @@ test('local shots: short touch, half-table, one length and full break',()=>{
  }
  for(const rule of [8,9])assert(shoot(rack(rule),0,1).events.some(e=>e.type==='hit'));
 });
+
+test('aim guide remains finite and follows the correct cushion for parallel and inward shots',()=>{
+ const s=rack(9);s.balls=[{n:0,x:25-1.12,z:0}];
+ for(const a of [0,Math.PI,Math.PI*2,-Math.PI/2]){
+  const q=ray(s,a);
+  assert(Number.isFinite(q.x)&&Number.isFinite(q.z));
+  assert(Math.hypot(q.x-s.balls[0].x,q.z-s.balls[0].z)>45);
+ }
+ const q=ray(s,Math.PI/2);
+ assert(Math.abs(q.x-s.balls[0].x)<1e-7);
+ const adjacent={...s,balls:[s.balls[0],{n:1,x:s.balls[0].x,z:-20}]};
+ assert.equal(ray(adjacent,0).hit.n,1)
+});

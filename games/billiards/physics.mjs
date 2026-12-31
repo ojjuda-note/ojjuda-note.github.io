@@ -125,7 +125,10 @@ export function shoot(s,angle,power,side=0,top=0){
 }
 export function ray(s,a){
   const c=s.balls[s.cue||0],dx=Math.sin(a),dz=-Math.cos(a);
-  let d=Math.min((Math.sign(dx||1)*(25-R)-c.x)/(dx||1e-10),(Math.sign(dz||1)*(50-R)-c.z)/(dz||1e-10)),hit;
+  // A ball may be on a cushion, including during a near-parallel shot.
+  // Divide only along a real direction; an inward shot must use the far rail.
+  const wall=(pos,dir,limit)=>Math.abs(dir)<1e-9?Infinity:Math.max(0,((dir>0?limit:-limit)-pos)/dir);
+  let d=Math.min(wall(c.x,dx,25-R),wall(c.z,dz,50-R)),hit;
   for(const b of s.balls){
     if(b.out||b===c)continue;
     const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=D*D-(x*dz-z*dx)**2;

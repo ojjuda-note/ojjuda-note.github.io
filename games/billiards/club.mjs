@@ -1,7 +1,8 @@
-import {build} from './scene.mjs?v=3d9';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d9';
-import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d9';
+import {build} from './scene.mjs?v=3d10';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d10';
+import {missionRack,missionStages,missionCleared} from './mission.mjs?v=3d10';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
+const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
 let missionIndex=0,cleared=0,missionWon=false;
 const table=build(canvas,host?.kind.startsWith('carom'));
@@ -62,7 +63,7 @@ function hud(){
  });
  $('rule').textContent=label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
- const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 노란 버튼을 당기세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=!last||(!ready()&&!clip?.replay&&s.winner===null);
@@ -150,6 +151,7 @@ function tick(time){
  }
  const key=[innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
+ if(precision.open&&(!ready()||precisionState!==s))precision.close();
  const eyeActive=ready()||stroke!==null&&(host||!s.turn||level<0)||!!clip?.replay&&moving;
  if(clip?.replay&&moving&&table.eye())a=clip.direction;
  table.draw(draw,a,p,show,dirty,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving);dirty=false;requestAnimationFrame(tick)
@@ -221,17 +223,36 @@ canvas.onpointerup=e=>{
 };
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 function charge(p){
- force=p;power.querySelector('i').style.transform='scaleX('+p+')';power.querySelector('span').textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';dirty=true
+ force=p;power.querySelector('i').style.transform='scaleX('+p+')';
+ const label=power.querySelector('span');label.textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
+ if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
+ dirty=true
 }
+function openPrecision(){
+ if(!ready()||moving||precision.open)return;
+ precisionState=s;
+ $('strengthValue').textContent=$('strength').value+'%';
+ precision.showModal();
+}
+$('strength').oninput=()=>{$('strengthValue').textContent=$('strength').value+'%'}
+$('precisionCancel').onclick=()=>precision.close();
+$('precisionShoot').onclick=()=>{
+ const valid=ready()&&precisionState===s&&!moving;
+ const p=Number($('strength').value)/100;
+ precision.close();
+ if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
+};
+precision.addEventListener('close',()=>{precisionState=null;dirty=true});
+power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
 power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);drag=e};
 power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId)charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)))};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
  const p=force;drag=null;charge(0);
- if(ready()&&p>.045)hit(p);else toast('노란 버튼을 위로 당겼다가 놓으세요')
+ if(ready()&&p>.045)hit(p);else if(ready()&&p<=.045)openPrecision()
 };
 addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0;eyeDrag=null});
-power.onlostpointercapture=()=>{drag=null;charge(0)};
+power.onpointercancel=power.onlostpointercapture=()=>{drag=null;charge(0)};
 for(const sign of [-1,1]){
  const el=$(sign===1?'plus':'minus');let timer;
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);clearInterval(timer);timer=setInterval(()=>{if(ready()){angle+=sign*.002;dirty=true}},45)};
@@ -274,7 +295,7 @@ canvas.addEventListener('wheel',e=>{
 },{passive:false});
 $('spin').onclick=()=>$('english').showModal();
 $('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
-$('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-78)/61,(78-e.y+r.y)/61)};
+$('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
 function openMenu(){
  if(mission){
@@ -302,7 +323,7 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
 $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;openMenu()};
 $('replay').onclick=()=>{if(clip?.replay){clip=null;panel.close();hudKey='';dirty=true;return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
- if(panel.open||$('english').open)return;
+ if(panel.open||$('english').open||precision.open)return;
  if(moving){
   if(e.key==='Escape')cameraMode(false);
   if(e.key.startsWith('Arrow')){

@@ -1,6 +1,6 @@
-import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d9';
+import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d9';
+import {R,holes,ray} from './physics.mjs?v=3d10';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -36,7 +36,7 @@ function night(g,w,h){
 }
 function felt(g,w,h,carom){
  const f=g.createRadialGradient(w*.47,h*.45,30,w*.5,h*.5,h*.6);
- f.addColorStop(0,carom?'#378ad3':'#11a395');f.addColorStop(1,carom?'#104575':'#004442');
+ f.addColorStop(0,carom?'#418bc7':'#148b72');f.addColorStop(1,carom?'#19436a':'#07523e');
  g.fillStyle=f;g.fillRect(0,0,w,h);
  const a=g.getImageData(0,0,w,h);
  for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*9;for(let j=0;j<3;j++)a.data[i+j]+=n}
@@ -92,8 +92,9 @@ export function build(canvas,carom){
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
  let city;
- scene.add(new T.HemisphereLight(0xfffaff,0x7c7788,1.54));
- for(const [x,y,z,c,p] of [[-36,89,36,0xfff2d9,1.7],[56,47,-65,0xaacfff,1.1]]){
+ scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
+ // Broad warm key and cool fill, preserving the ball colors under white light.
+ for(const [x,y,z,c,p] of [[-30,95,30,0xfff2d9,2.05],[56,47,-65,0xc8e1ff,.92],[0,65,-20,0xfff7e8,.38]]){
   const light=new T.DirectionalLight(c,p);light.position.set(x,y,z);scene.add(light)
  }
  const brass=mat(0xdba967,{specular:0xf5d7a0,shininess:42}),black=mat(0x131421),rubber=mat(carom?0x155c97:0x00625f),
@@ -147,10 +148,12 @@ export function build(canvas,carom){
  if(!carom)for(const [x,z] of holes){
   const lip=mesh(new T.TorusGeometry(2.63,.24,10,48),black,x,.55,z);
   lip.rotation.x=Math.PI/2;
-  cylinder(x,.09,z,2.94,.18,brass);cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
+  cylinder(x,.08,z,2.94,.17,brass);
+  const rim=mesh(new T.TorusGeometry(2.82,.12,8,48),brass,x,.38,z);rim.rotation.x=Math.PI/2;
+  cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
  }
- const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(64,64,g=>{
-  const f=g.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,'#000818df');f.addColorStop(.48,'#00081780');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,64,64)
+ const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(128,128,(g,w,h)=>{
+  const f=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,w,h)
  })});
  const missionMarker=mesh(new T.TorusGeometry(2.9,.115,10,48),new T.MeshBasicMaterial({color:0xffd45b}),0,1.77,0);
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
@@ -181,7 +184,7 @@ export function build(canvas,carom){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
- const lines=[0xffffff,0xffdc6a,0x94eaff].map(c=>mesh(new T.CylinderGeometry(.055,.055,1,8),new T.MeshBasicMaterial({color:c})));
+ const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
  const up=new V(0,1,0);
  function line(m,x,z,X,Z){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
@@ -342,7 +345,7 @@ export function build(canvas,carom){
     if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,.18);dirty=true
     }
-    m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.17,.03,z+.16)
+    m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    missionMarker.visible=!!s.missionPocket&&s.winner===null;

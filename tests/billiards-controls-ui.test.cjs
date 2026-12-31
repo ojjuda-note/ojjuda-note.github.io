@@ -40,6 +40,22 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
+  // Tap opens an explicit accessible power selector, cancel never shoots,
+  // while the original pull-and-release controls are exercised below.
+  await page.locator('#power').click();
+  await page.locator('#precision[open]').waitFor();
+  await page.locator('#strength').fill('17');
+  assert.equal(await page.locator('#strengthValue').textContent(),'17%');
+  await page.locator('#precisionCancel').click();
+  await page.locator('#precision').waitFor({state:'hidden'});
+  assert(await page.locator('#power').isEnabled());
+  await page.locator('#power').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#precision[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#precision').waitFor({state:'hidden'});
+  assert(await page.locator('#power').isEnabled());
+
   await page.locator('#menu').click();await page.selectOption('#level','-1');await page.locator('#new').click();
   await page.setViewportSize({width:360,height:636});
   await page.waitForTimeout(360);
@@ -157,5 +173,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#replay').click();await page.getByText('슬로 모션',{exact:true}).waitFor({timeout:2000});await page.locator('#menu').click();await page.locator('#replay').click();await page.locator('#menu').click();
   await page.locator('#new').click();await page.waitForFunction(()=>document.querySelector('#left').textContent.includes('2/5'));
   assert.deepEqual(errors,[]);console.log('one-shot mission success and next challenge OK');
+  await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
+  await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.locator('#power').click();
+  await page.locator('#strength').fill('5');
+  await page.locator('#precisionShoot').click();
+  await page.locator('#precision').waitFor({state:'hidden'});
+  await page.locator('#power:disabled').waitFor({timeout:2000});
+  assert.deepEqual(errors,[]);console.log('precision shot confirmed OK');
+
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
