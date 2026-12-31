@@ -1,0 +1,43 @@
+name: Transfer Jan 1 urgent cancellation data (one-time)
+on:
+  push:
+    branches:
+      - transfer/festival-20270101-cancellations
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - name: Reproduce two official cancellation updates and pin outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=9586e82d91ce1ca78ee2cddff38f826613d456b7
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git checkout --detach "$BASE"
+          check() { test "$(git hash-object "$1")" = "$2" || { echo "Blob mismatch: $1"; exit 1; }; }
+          check games/festival-schedule/events.json 7fccfe47a7963d3a470440340387d70b4026bfd9
+          check features/date-guide/exclusions.json c1806b46283221e5bd421666a303e5ee20eaea85
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path='games/festival-schedule/events.json',d=JSON.parse(fs.readFileSync(path,'utf8'));
+          const changes={"seosan-buchunsan-sunrise-2027":{"status":"cancelled","summary":"2027년 1월 1일 예정이었던 서산 부춘산 전망대 해맞이 행사는 한파로 인한 안전사고 예방을 위해 전면 취소되었습니다.","scheduleNote":"1월 1일 07:00 예정 행사 취소. 서산시 공식 취소 안내 확인.","sourceName":"서산시청 공식 취소 안내","sourceUrl":"https://www.seosan.go.kr/www/index.do?policy=WLF00005756","sourceCheckedAt":"2027-01-01","verificationSources":["https://www.yna.co.kr/amp/view/AKR20261231076800063"],"accessNote":"공식 행사는 열리지 않습니다. 개별 방문 시 한파·결빙 안전수칙을 준수하세요."},"andong-adco-sunrise-2027":{"status":"cancelled","summary":"안동국제컨벤션센터 옥상정원에서 예정되었던 새해 해맞이 행사는 강추위와 결빙 우려로 취소되었습니다.","scheduleNote":"2027년 1월 1일 07:00~09:00 예정 행사 전면 취소.","sourceName":"한국정신문화재단 공식 12월 31일 취소 안내","sourceUrl":"https://www.kfce.or.kr/","sourceCheckedAt":"2027-01-01","verificationSources":["https://news.tf.co.kr/read/national/2407522.htm","https://www.andonginews.com/news/articleView.html?idxno=30089"],"accessNote":"기존 사전신청 여부와 관계없이 행사는 열리지 않습니다."}};
+          const fmt=o=>JSON.stringify(o,null,2).split('\n').map(l=>'    '+l).join('\n');
+          let source=fs.readFileSync(path,'utf8');
+          for(const [id,patch] of Object.entries(changes)){const old=d.events.find(e=>e.id===id);if(!old||old.status!=='scheduled'||!source.includes(fmt(old)))throw Error('unexpected record '+id);source=source.replace(fmt(old),fmt({...old,...patch}));}
+          fs.writeFileSync(path,source);
+          NODE
+          node features/date-guide/validate.mjs --write-exclusions
+          check games/festival-schedule/events.json 4a419bf45425d9f329da17cc187e441303b3db56
+          check features/date-guide/exclusions.json 90fb787e8e9dab9803e5da5d8ead00f0541e9f07
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add games/festival-schedule/events.json features/date-guide/exclusions.json
+          git commit -m 'Festival: mark Seosan and Andong New Year sunrise events cancelled'
+          git push origin HEAD:refs/heads/transfer/festival-20270101-final
+          git log -1 --format=%H
