@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
-import {timeline,decorate,cinema} from './flair.mjs?v=1';
+import {timeline,decorate,cinema} from './flair.mjs?v=2';
 import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d21';
+import {build,overhead} from './scene.mjs?v=3d22';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -317,52 +317,55 @@ fx.onclick=()=>{
  try{localStorage.setItem('ojjuda.billiards.arcade',arcade?'1':'0')}catch{}
 };
 reducedFX?.addEventListener?.('change',showFx);showFx();
-// Eight drawn poses in world space. The game camera travels to its own saved
-// position, so no change to aim, zoom, ownership or the first shot is needed.
-let entrance=null,curtain=null;
+let curtain=null;
 function portrait(parent,ending=false){
- const art=$('heroArt');
- if(!art||!window.matchMedia||reducedFX?.matches||!arcade||art.complete&&!art.naturalWidth)return;
+ if(!window.matchMedia||reducedFX?.matches||!arcade)return;
+ const doc=parent.ownerDocument,film=doc.createElement('video');
+ if(!film.canPlayType?.('video/mp4'))return;
  curtain?.();
- const doc=parent.ownerDocument,layer=doc.createElement('button');
+ const layer=doc.createElement('button');
  layer.type='button';layer.setAttribute('aria-label','연출 건너뛰기');
- layer.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:block;border:none;margin:0;padding:0;background:transparent;overflow:hidden;border-radius:0;touch-action:manipulation';
+ layer.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:block;border:none;margin:0;padding:0;background:linear-gradient(#061621ab,#031418cf),url(/games/billiards/seoul-night.webp) center/cover #061621;overflow:hidden;border-radius:0;touch-action:manipulation';
+ film.id='introFilm';film.muted=true;film.playsInline=true;
+ film.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
  const skip=doc.createElement('span');skip.textContent='건너뛰기  ›';
  skip.style.cssText='position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));color:#fff;font:600 13px system-ui;border:1px solid #fff5;border-radius:30px;padding:9px 14px;background:#06161cb0';
- layer.append(skip);parent.append(layer);
- const duration=ending?1850:2950;
- let raf,start=null;
+ layer.append(film,skip);parent.append(layer);
+ let raf,timeout;
  const finish=()=>{
   if(curtain!==finish)return;
-  layer.remove();cancelAnimationFrame(raf);clearTimeout(timer);
-  curtain=null;entrance=null;dirty=true;
+  curtain=null;dirty=true;
+  layer.remove();cancelAnimationFrame(raf);clearTimeout(timeout);
+  film.onended=film.onerror=film.onplaying=null;
+  film.pause();film.removeAttribute('src');film.load();
   document.body.classList.remove('arrival');
   if(ending)parent.classList.remove('player-finale');
-  document.removeEventListener('keydown',key,true)
+  doc.removeEventListener('keydown',key,true)
  };
  const key=e=>{e.preventDefault();e.stopImmediatePropagation();finish()};
- const timer=setTimeout(finish,duration+1700);
  curtain=finish;layer.onclick=finish;
- document.addEventListener('keydown',key,true);
- const step=time=>{
+ doc.addEventListener('keydown',key,true);
+ film.onended=film.onerror=finish;
+ timeout=setTimeout(finish,2200);
+ film.onplaying=()=>{
+  clearTimeout(timeout);timeout=setTimeout(finish,ending?3500:10000);
+  if(ending)parent.classList.add('player-finale')
+ };
+ const step=()=>{
   if(document.hidden||reducedFX?.matches||!layer.isConnected||(!ending&&(clip||host?.anim()||panel.open)))return finish();
-  if(!art.complete){raf=requestAnimationFrame(step);return}
-  if(!art.naturalWidth)return finish();
-  if(start===null){
-   start=time;document.body.classList.add('arrival');
-   if(ending)parent.classList.add('player-finale')
+  const left=(ending?5.05:8)-film.currentTime;
+  if(left<=0)return finish();
+  if(left<.65){
+   document.body.classList.remove('arrival');
+   if(ending)parent.classList.remove('player-finale');
+   const u=left/.65;layer.style.opacity=String(u*u*(3-2*u))
   }
-  const u=Math.max(0,(time-start)/duration);
-  if(u>=1)return finish();
-  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(10+x*(6*x-15))};
-  const walk=Math.min(1,u/.42);
-  const progress=ending?1:walk*(1.5-.5*walk*walk);
-  const pose=ending?(u<.77?6:7):u<.42?Math.min(5,Math.floor(progress*6)):u<.49?6:7;
-  const travel=ending?ease(u/.68):1-ease((u-.40)/.60);
-  entrance={art,pose,progress,travel};dirty=true;
   raf=requestAnimationFrame(step)
  };
- raf=requestAnimationFrame(step)
+ document.body.classList.add('arrival');
+ film.src='/games/billiards/entrance.mp4?v=1'+(ending?'#t=3.03':'');
+ raf=requestAnimationFrame(step);
+ film.play().catch(finish)
 }
 host?.registerFinal?.(root=>portrait(root,true));
 portrait(document.body);
@@ -550,10 +553,6 @@ function tick(time){
   if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
- if(entrance!==null){
-  draw={...draw,opening:entrance}
-  show=false
- }
  table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
