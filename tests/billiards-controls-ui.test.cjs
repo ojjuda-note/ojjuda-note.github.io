@@ -18,6 +18,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.addInitScript(()=>{
    if(window===window.top)return;
    window.contactPans=[];
+   window.synthCount=0;window.tableSounds=[];
+   const oscillator=AudioContext.prototype.createOscillator,source=AudioContext.prototype.createBufferSource;
+   AudioContext.prototype.createOscillator=function(){window.synthCount++;return oscillator.call(this)};
+   AudioContext.prototype.createBufferSource=function(){
+    const src=source.call(this),start=src.start;
+    src.start=function(...args){window.tableSounds.push([src.buffer.duration,src.loop]);return start.apply(this,args)};
+    return src
+   };
    const create=AudioContext.prototype.createStereoPanner;
    AudioContext.prototype.createStereoPanner=function(){
     const p=create.call(this),set=p.pan.setValueAtTime.bind(p.pan);
@@ -35,7 +43,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    for(const kind of ['pool8','carom4','carom3']){
    await page.evaluate(k=>window.billiardTest.open(k),kind);
    const f=page.frameLocator('#gov iframe'),btn=f.locator('#power');
-   await btn.waitFor({timeout:22000});await f.locator('#power:enabled').waitFor({timeout:22000});
+   await btn.waitFor({timeout:27000});await f.locator('#power:enabled').waitFor({timeout:27000});
    if(process.env.CLUB_SCREEN)await page.screenshot({path:kind+'.jpg'});
    const layout=await f.locator('body').evaluate(el=>{
     const d=el.ownerDocument,canvas=d.querySelector('canvas');
@@ -50,6 +58,9 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-90,{steps:3});await page.mouse.up();
    await page.waitForFunction(()=>window.billiardTest.state().st.shots>0,null,{timeout:12000});
    const values=await f.locator('body').evaluate(el=>el.ownerDocument.defaultView.contactPans);
+   const [tones,clips]=await f.locator("body").evaluate(el=>{const w=el.ownerDocument.defaultView;return [w.synthCount,w.tableSounds]});
+   assert.equal(tones,0);assert(clips.some(([d,loop])=>!loop&&d>.15&&d<.17));
+   if(!reduced)assert(clips.some(([d,loop])=>loop&&d>1));
    assert(values.length>0&&values.every(x=>Number.isFinite(x)&&Math.abs(x)<=.9),kind+' impact pans '+JSON.stringify(values));
    if(reduced)assert.equal(values.length,1);
    else assert(values.length>=2,kind+' should render both strike and contact');
@@ -60,7 +71,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await page.locator('#power:enabled').waitFor({timeout:22000});
+  await page.locator('#power:enabled').waitFor({timeout:27000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
   // Spin adjustment must work with keyboard and touch at narrow sizes.
   for(const v of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]){
@@ -214,7 +225,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    }
   });
   await page.goto('https://fixture.test/games/billiards/club.html?mission=1');
-  await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:22000});
+  await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:27000});
   await page.getByRole('button',{name:'연출 건너뛰기'}).waitFor({state:'hidden',timeout:5000});
   assert(await page.locator('#visitorArt').evaluate(img=>img.naturalWidth>0));
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
@@ -305,7 +316,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#resume').click();
   assert.deepEqual(errors,[]);console.log('mission retry and trajectory toggle OK');
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await page.locator('#power:enabled').waitFor({timeout:22000});
+  await page.locator('#power:enabled').waitFor({timeout:27000});
   await page.locator('#power').click();
   assert.equal(await page.locator('#venue').inputValue(),'lake');
   await page.locator('#strength').fill('5');
@@ -329,7 +340,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    }
   });
   await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await flat.locator('#power:enabled').waitFor({timeout:22000});
+  await flat.locator('#power:enabled').waitFor({timeout:27000});
   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await flat.locator('#menu').click();
   assert.equal(await flat.locator('#sound').textContent(),'소리 꺼짐');

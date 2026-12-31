@@ -25,3 +25,15 @@ test('cache one mono sample per material per audio context',()=>{
  for(let i=0;i<1000;i++)for(const type of ['cue','hit','rail','pot'])assert.equal(bank(type),bank(type));
  assert.equal(count,4)
 });
+
+test('both samples for each surface are distinct and the rolling loop is bounded',()=>{
+ for(const kind of ['cue','hit','rail','pot']){
+  const a=impactPCM(kind,32000),b=impactPCM(kind+'2',32000);
+  assert(b.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+  assert(!a.slice(0,512).every((v,i)=>v===b[i]));
+  assert.equal(b.at(-1),0)
+ }
+ const roll=impactPCM('roll',48000);
+ assert(roll.length>32000);assert.equal(roll[0],0);assert.equal(roll.at(-1),0);
+ assert(roll.every(v=>Number.isFinite(v)&&Math.abs(v)<1))
+});

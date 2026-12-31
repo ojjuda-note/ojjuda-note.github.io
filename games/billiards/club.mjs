@@ -1,8 +1,8 @@
 let lastFrame=null,intervals=[],summary="";
-import {timeline,decorate,cinema} from './flair.mjs?v=2';
-import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d26';
-import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
+import {timeline,decorate,cinema} from './flair.mjs?v=3';
+import {impactBank} from './impact.mjs?v=2';
+import {build,overhead} from './scene.mjs?v=3d27';
+import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
@@ -79,7 +79,7 @@ const caromTable=host?.kind.startsWith('carom');
 const reducedFX=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 let arcade=true;
 try{arcade=localStorage.getItem('ojjuda.billiards.arcade')!=='0'}catch{}
-const movieURL='/games/billiards/entrance.mp4?v=4';
+const movieURL='/games/billiards/entrance.mp4?v=5';
 let openingEnabled=true;
 try{openingEnabled=localStorage.getItem('ojjuda.billiards.opening')!=='0'}catch{}
 let preload=null;
@@ -129,11 +129,45 @@ let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,no
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
-// The host retains rolling ambience and its fallback on browsers without Web Audio.
+// Both game hosts use the same sampled table sounds. No result jingles.
+let rolling=null,lastRoll=0,burstAt=-1,burst=0;
+const hits={cue:0,hit:0,rail:0,pot:0};
+function endRoll(){
+ if(!rolling)return;
+ const {src,gain}=rolling,t=audio.currentTime;
+ gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);
+ src.stop(t+.09);rolling=null
+}
+function roll(shot,at){
+ if(!output||audio.state!=='running'||!enabled||document.hidden||!shot||!Number.isFinite(at)||at<0)return endRoll();
+ const t=audio.currentTime;
+ if(rolling&&t-lastRoll<.04)return;
+ lastRoll=t;
+ const world=shot!==clip||shot.world;
+ const i=Math.floor(at),a=shot.frames[i],b=shot.frames[i+1];
+ if(!a||!b)return endRoll();
+ let total=0,peak=0;
+ for(let j=0;j<a.length;j+=3){
+  if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
+  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
+  total+=v;peak=Math.max(peak,v)
+ }
+ if(peak<1.2)return endRoll();
+ if(!rolling){
+  const src=audio.createBufferSource(),gain=audio.createGain();
+  src.buffer=bufferFor('roll');src.loop=true;gain.gain.value=0;
+  src.connect(gain).connect(output);
+  src.onended=()=>{src.disconnect();gain.disconnect()};
+  src.start(t);rolling={src,gain}
+ }
+ rolling.src.playbackRate.setTargetAtTime(.62+.62*Math.min(1,peak/134),t,.06);
+ rolling.gain.gain.setTargetAtTime(.018*Math.min(1,Math.sqrt(total/220)),t,.048)
+}
 let output,volume,bufferFor,voices=0;
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
+ if(!enabled||document.hidden)endRoll();
  if(!volume)return;
  const t=audio.currentTime;
  volume.gain.cancelScheduledValues(t);
@@ -162,16 +196,23 @@ function sound(type,v,ball){
  try{
   const t=audio.currentTime,energy=Math.min(1,v/155);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
-  src.buffer=bufferFor(type);
-  src.playbackRate.value=.91+.18*energy;
-  gain.gain.value=(type==='pot' ? .39 : .32)*Math.sqrt(energy);
-  src.connect(gain);
+  const sequence=hits[type]++;
+  src.buffer=bufferFor(type+(sequence%2?'2':''));
+  const filter=audio.createBiquadFilter();
+  filter.type='lowpass';filter.Q.value=-1;
+  filter.frequency.value=Math.min(audio.sampleRate*.46,3800+11400*Math.sqrt(energy));
+  src.playbackRate.value=(type==='hit'?1.07:.966)+.063*energy+[0,.012,-.009,-.004][sequence%4];
+  gain.gain.value=({hit:.54,cue:.57,rail:.22,pot:.31})[type]*Math.sqrt(energy);
+  src.connect(filter).connect(gain);
   if(pan){
    pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
    gain.connect(pan).connect(output)
   }else gain.connect(output);
-  src.onended=()=>{voices--;src.disconnect();gain.disconnect();pan?.disconnect()};
-  src.start(t);voices++;return true
+  src.onended=()=>{voices--;src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()};
+  // Separate simultaneous rack contacts slightly on slower displays.
+  if(type==='cue'||t-burstAt>.026){burstAt=t;burst=0}
+  const delay=type==='hit'?Math.min(burst++,6)*.0036:0;
+  src.start(t+delay);voices++;return true
  }catch{return false}
 }
 // Use the impact frame, not the ball position at the next screen refresh.
@@ -280,7 +321,7 @@ function hud(){
  });
  $('rule').textContent=label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
- const status=moving?readout:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
@@ -293,6 +334,7 @@ function arrange(shot){
  return shot
 }
 function hit(p){
+ if(note.includes('두께')||note==='쿠션 방향')until=0;
  const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
  if(!host&&(!s.turn||level<0))feedback(p);
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
@@ -369,7 +411,7 @@ function portrait(parent,ending=false){
  film.onplaying=()=>{
   waitingForMovie=false;dirty=true;
   paintsLeft=0;
-  clearTimeout(timeout);timeout=setTimeout(finish,ending?5000:20000);
+  clearTimeout(timeout);timeout=setTimeout(finish,ending?6800:26000);
   if(ending)parent.classList.add('player-finale')
  };
  const step=stamp=>{
@@ -411,7 +453,7 @@ function portrait(parent,ending=false){
   raf=requestAnimationFrame(step)
  };
  document.body.classList.add('arrival');
- if(ending||!film.src)film.src=movieURL+(ending?'#t=8.25':'');
+ if(ending||!film.src)film.src=movieURL+(ending?'#t=9.24':'');
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
@@ -505,6 +547,9 @@ function tick(time){
   drag=null;dragState=null;charge(0)
  }
  const anim=host?.anim(),ai=host?.ai();
+ if(anim&&anim.strike==null)roll(anim,anim.position??anim.i);
+ else if(clip&&!clip.replay&&time>=clip.start)roll(clip,(time-clip.start)*.06);
+ else endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  const cueTravel=progress=>1.06+(.47+lastStriker*9)*(1-progress*progress);
@@ -701,11 +746,26 @@ canvas.onpointerup=e=>{
  }
 };
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
+let pullHint='';
 function charge(p){
+ const path=p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top],p):null;
+ pullHint=path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
+ hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
  const label=power.querySelector('span');label.textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
  if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
  dirty=true
+}
+function contactReadout(q){
+ if(!q.hit)return '쿠션 방향';
+ const c=cue(),x=q.hit.x-c.x,z=q.hit.z-c.z;
+ const overlap=Math.max(0,1-Math.abs(x*Math.cos(angle)+z*Math.sin(angle))/(s.embedded?2.2:2.24));
+ const target=s.carom?(q.hit.n>=2?'빨간 공':'상대 공'):q.hit.n+'번 공';
+ return target+' · 두께 '+Math.round(100*overlap)+'%'
+}
+function fineAim(delta){
+ angle+=delta;dirty=true;
+ if(!s.online)toast(contactReadout(ray(s,angle,s.embedded?1.1:undefined)))
 }
 function openPrecision(){
  if(!canAdjust())return;
@@ -719,7 +779,7 @@ function refreshStrength(){
  $('strengthValue').textContent=strength+'%';
  $('strength').setAttribute('aria-valuetext',strength+'%');
  const guide=guideSegments(s,angle,[side,top],Number(strength)/100);
- $('strengthHint').textContent=guide.short&&guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'원하는 힘을 정한 후 샷을 누르세요.'
+ $('strengthHint').textContent=guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
 $('strength').oninput=refreshStrength;
 $('precisionCancel').onclick=()=>precision.close();
@@ -757,7 +817,7 @@ for(const sign of [-1,1]){
   el.setPointerCapture(e.pointerId);
   timer=setInterval(()=>{
    if(owner!==s||!canAdjust()){stop();return}
-   repeated=true;angle+=sign*.002;dirty=true
+   repeated=true;fineAim(sign*.002)
   },45)
  };
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=stop;
@@ -765,7 +825,7 @@ for(const sign of [-1,1]){
  document.addEventListener('visibilitychange',stop);
  el.onclick=e=>{
   if(!canAdjust()||e.detail&&(owner!==s||repeated))return;
-  angle+=sign*.0018;dirty=true
+  fineAim(sign*.0018)
  }
 }
 function cameraMode(on){

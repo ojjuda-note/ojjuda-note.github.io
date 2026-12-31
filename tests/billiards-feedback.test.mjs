@@ -66,3 +66,18 @@ test('practice report counts completed groups without inventing legacy records',
  best[4]=1;assert.equal(practiceReport(best).review,1);
  assert.equal(practiceReport(Array(10).fill(null)).review,-1);
 });
+
+test('a weak shot stops on the marked point before the first collision',()=>{
+ const s={...missionRack(0),balls:[{n:0,x:0,z:0},{n:1,x:0,z:-36}]};
+ let count=0;
+ for(let i=0;i<24;i++)for(const p of [.05,.07,.09,.11,.13,.15]){
+  const angle=i*Math.PI/12,guide=guideSegments(s,angle,[0,0],p);
+  if(!guide.short)continue;
+  const shot=shoot(s,angle,p),[x,z]=shot.frames.at(-1);
+  assert.equal(shot.events.length,0);
+  assert(Math.hypot(x-guide.stop.x,z-guide.stop.z)<.005);count++
+ }
+ assert(count>=100);
+ const full=guideSegments(s,0,[0,0],.8);
+ assert.equal(full.q.hit.n,1);assert.equal(full.stop,undefined)
+});

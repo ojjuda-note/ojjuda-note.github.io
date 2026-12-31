@@ -323,9 +323,9 @@ export function guideSegments(s,a,[english,follow]=[0,0],power=0){
     const k=Math.min(1,Math.max(0,(speed-12)/28)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
     drag=online?loss:4.6+(loss-4.6)*k*k*(3-2*k)
    }else drag=clothDeceleration(speed);
-   speed-=drag/hz;travel+=speed/hz;steps++
+   speed-=drag/hz;travel+=Math.max(0,speed)/hz;steps++
   }
-  if(power&&travel<distance)return {q,short:true};
+  if(power&&travel<distance)return {q,short:true,stop:{x:origin.x+dx*travel,z:origin.z+dz*travel}};
   const elapsed=Math.max(0,steps-1);
   english*=Math.pow(host?1-.25/hz:.999,elapsed);
   follow*=Math.pow(host?1-.9/hz:.9978,elapsed)
