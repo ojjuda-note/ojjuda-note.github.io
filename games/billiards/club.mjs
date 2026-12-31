@@ -381,11 +381,11 @@ function portrait(parent,ending=false){
  layer.type='button';layer.setAttribute('aria-label','연출 건너뛰기');
  layer.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:block;border:none;margin:0;padding:0;background:linear-gradient(#061621ab,#031418cf),url(/games/billiards/seoul-night.webp) center/cover #061621;overflow:hidden;border-radius:0;touch-action:manipulation';
  film.id='introFilm';film.muted=true;film.playsInline=true;
- film.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+ film.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translateZ(0);pointer-events:none';
  const skip=doc.createElement('span');skip.textContent='건너뛰기  ›';
  skip.style.cssText='position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));color:#fff;font:600 13px system-ui;border:1px solid #fff5;border-radius:30px;padding:9px 14px;background:#06161cb0';
  const matte=doc.createElement('span');
- matte.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';
+ matte.style.cssText='will-change:opacity;position:absolute;inset:0;overflow:hidden;pointer-events:none';
  matte.style.background=layer.style.background;layer.style.background='transparent';
  matte.append(film);layer.append(matte,skip);parent.append(layer);
  let raf,timeout,flightStart=null,previousStamp=null,slow=false,pullback=null;
@@ -541,7 +541,7 @@ document.addEventListener('visibilitychange',()=>{
  backgroundAt=null;dirty=true;hudKey='';
 });
 function tick(time){
- if(document.hidden){requestAnimationFrame(tick);return}
+ if(document.hidden||(curtain&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
  if(host)sync();
  if(drag&&(dragState!==s||!ready()||moving||panel.open||precision.open)){
   drag=null;dragState=null;charge(0)
