@@ -27,7 +27,12 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   });
   await page.goto('https://fixture.test/world.html');await page.waitForFunction(()=>window.billiardTest);
 
-  for(const kind of ['pool8','carom4','carom3']){
+  for(const reduced of [true,false]){
+   if(!reduced){
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.reload();await page.waitForFunction(()=>window.billiardTest)
+   }
+   for(const kind of ['pool8','carom4','carom3']){
    await page.evaluate(k=>window.billiardTest.open(k),kind);
    const f=page.frameLocator('#gov iframe'),btn=f.locator('#power');
    await btn.waitFor({timeout:7000});await f.locator('#power:enabled').waitFor({timeout:7000});
@@ -46,10 +51,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await page.waitForFunction(()=>window.billiardTest.state().st.shots>0,null,{timeout:12000});
    const values=await f.locator('body').evaluate(el=>el.ownerDocument.defaultView.contactPans);
    assert(values.length>0&&values.every(x=>Number.isFinite(x)&&Math.abs(x)<=.9),kind+' impact pans '+JSON.stringify(values));
-   console.log(kind,'spatial sounds',values.length);
+   if(reduced)assert.equal(values.length,1);
+   else assert(values.length>=2,kind+' should render both strike and contact');
+   console.log(kind,reduced?'reduced':'full','spatial sounds',values.length);
    await f.locator('#leave').click();await page.locator('[data-exit-leave]').click({timeout:3000});
    await page.locator('#gov').waitFor({state:'detached',timeout:3000});console.log(kind,'OK');
+   }
   }
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
