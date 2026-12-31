@@ -30575,13 +30575,17 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "summary": "서산 부춘산 전망대 일원에서 새해 첫 일출을 맞는 행사입니다.",
-      "scheduleNote": "07:00 시작, 일출 예정07:47(종료시간 미공개)",
+      "summary": "2027년 1월 1일 예정이었던 서산 부춘산 전망대 해맞이 행사는 한파로 인한 안전사고 예방을 위해 전면 취소되었습니다.",
+      "scheduleNote": "1월 1일 07:00 예정 행사 취소. 서산시 공식 취소 안내 확인.",
       "priceNote": "입장료·체험비는 공식 안내 확인.",
-      "sourceName": "충남 서산시 공식 안내",
-      "sourceUrl": "https://www.instagram.com/seosancity/p/DgwkTq-GXJ7/",
-      "sourceCheckedAt": "2026-12-18",
-      "status": "scheduled"
+      "sourceName": "서산시청 공식 취소 안내",
+      "sourceUrl": "https://www.seosan.go.kr/www/index.do?policy=WLF00005756",
+      "sourceCheckedAt": "2027-01-01",
+      "status": "cancelled",
+      "verificationSources": [
+        "https://www.yna.co.kr/amp/view/AKR20261231076800063"
+      ],
+      "accessNote": "공식 행사는 열리지 않습니다. 개별 방문 시 한파·결빙 안전수칙을 준수하세요."
     },
     {
       "id": "gangneung-christmas-winter-festival-2026",
@@ -31863,17 +31867,17 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "summary": "문화공연과 새해 덕담, 소원지 쓰기로 첫 일출을 맞는 안동의 해맞이 행사입니다.",
-      "scheduleNote": "1/1 07:00~09:00.",
+      "summary": "안동국제컨벤션센터 옥상정원에서 예정되었던 새해 해맞이 행사는 강추위와 결빙 우려로 취소되었습니다.",
+      "scheduleNote": "2027년 1월 1일 07:00~09:00 예정 행사 전면 취소.",
       "priceNote": "참가비는 주최 측 공식 안내 확인.",
-      "sourceName": "한국정신문화재단·안동국제컨벤션센터",
-      "sourceUrl": "https://www.kfce.or.kr/home/sub1/sub3_2.asp",
-      "sourceCheckedAt": "2026-12-20",
-      "status": "scheduled",
-      "accessNote": "사전신청 행사입니다. 공식 행사 신청폼과 한국정신문화재단에 접수 가능 여부를 확인해 주세요.",
+      "sourceName": "한국정신문화재단 공식 12월 31일 취소 안내",
+      "sourceUrl": "https://www.kfce.or.kr/",
+      "sourceCheckedAt": "2027-01-01",
+      "status": "cancelled",
+      "accessNote": "기존 사전신청 여부와 관계없이 행사는 열리지 않습니다.",
       "verificationSources": [
-        "https://www.adco.or.kr/bbs/board.php?bo_table=eventschedule&wr_id=228",
-        "https://form.naver.com/response/C7IImIfgpI4"
+        "https://news.tf.co.kr/read/national/2407522.htm",
+        "https://www.andonginews.com/news/articleView.html?idxno=30089"
       ],
       "id": "andong-adco-sunrise-2027"
     },
