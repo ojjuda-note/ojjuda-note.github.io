@@ -186,3 +186,37 @@ test('a rejected dismissed billiards load does not reopen the entrance', async (
     assert.equal(f.menu(), null);
   } finally {f.close();}
 });
+
+
+test('the billiards picker puts four rules before opt-in practice and remembers the film setting', async () => {
+  const f = fixture();
+  try {
+    const opened = f.win.xn('pool8');
+    f.finish(0, 'loaded'); await opened;
+    const picker = f.menu();
+    assert.deepEqual(Array.from(picker.querySelectorAll('.bl-pick button'), item=>item.textContent), ['4구','3쿠션','8볼','9볼']);
+    assert.equal(picker.querySelector('a[href*="mission="]').closest('details').open, false);
+    picker.querySelector('[data-bl-opening]').click();
+    f.win.g.blKind='pool9';f.win.g.blLevel='hard';
+    await f.win.fn();
+    assert.equal(picker.querySelector('[data-bl-opening]').checked, false);
+    const links = Array.from(picker.querySelectorAll('a[href*="rule=9"]'), item=>new URL(item.href).searchParams.get('level'));
+    assert.deepEqual(links,['3','-1']);
+  } finally { f.close(); }
+});
+
+test('first-time billiards clicks reach game selection without launching the shared tutorial', () => {
+  const f=fixture();
+  try {
+    const {win}=f;
+    const shown=[];
+    win.OjjudaArcadePractice={supports:()=>true,show:id=>{shown.push(id);return true;}};
+    win.eval(fs.readFileSync(path.join(__dirname,'..','features/arcade/game-practice-menu.js'),'utf8'));
+    win.document.body.innerHTML='<div data-arcade-games><button class="gbtn">Play</button></div>';
+    const card=win.document.querySelector('.gbtn');
+    for(const id of ['billiards','pool8','carom3','carom4','pool9','tank']){
+      card.dataset.v=id;card.click();
+    }
+    assert.deepEqual(shown,['tank']);
+  } finally { f.close(); }
+});

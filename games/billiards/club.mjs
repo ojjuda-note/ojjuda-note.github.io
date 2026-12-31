@@ -79,9 +79,11 @@ const caromTable=host?.kind.startsWith('carom');
 const reducedFX=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 let arcade=true;
 try{arcade=localStorage.getItem('ojjuda.billiards.arcade')!=='0'}catch{}
-const movieURL='/games/billiards/entrance.mp4?v=2';
+const movieURL='/games/billiards/entrance.mp4?v=3';
+let openingEnabled=true;
+try{openingEnabled=localStorage.getItem('ojjuda.billiards.opening')!=='0'}catch{}
 let preload=null;
-if(window.matchMedia&&arcade&&!reducedFX?.matches){
+if(!mission&&openingEnabled&&window.matchMedia&&arcade&&!reducedFX?.matches){
  preload=document.createElement('video');
  preload.muted=true;preload.playsInline=true;preload.preload='auto';preload.src=movieURL
 }
@@ -263,6 +265,8 @@ function start(retry=false){
  level=mission?-1:+$('level').value;s=mission?missionRack(missionIndex):rack(+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
 }
 $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
+const selectedLevel=new URLSearchParams(location.search).get('level');
+if(!host&&!mission&&['-1','0','1','2','3','4'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
 function players(){return mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
 function label(){return mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
@@ -326,7 +330,7 @@ fx.onclick=()=>{
 reducedFX?.addEventListener?.('change',showFx);showFx();
 let curtain=null,arrivalProgress=null,waitingForMovie=false;
 function portrait(parent,ending=false){
- if(!window.matchMedia||reducedFX?.matches||!arcade)return;
+ if(!window.matchMedia||reducedFX?.matches||!arcade||(!ending&&(!openingEnabled||mission)))return;
  const doc=parent.ownerDocument,film=preload||doc.createElement('video');
  preload=null;
  if(!film.canPlayType?.('video/mp4'))return;
@@ -407,7 +411,7 @@ function portrait(parent,ending=false){
   raf=requestAnimationFrame(step)
  };
  document.body.classList.add('arrival');
- if(ending||!film.src)film.src=movieURL+(ending?'#t=3.30':'');
+ if(ending||!film.src)film.src=movieURL+(ending?'#t=1.25':'');
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
