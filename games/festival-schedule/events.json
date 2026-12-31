@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -9811,11 +9811,10 @@
       "category": "expo",
       "section": "performance",
       "address": "인천 부평구 굴포로 151",
-      "lat": null,
-      "lng": null,
-      "geoApprox": false,
-      "locationStatus": "unmapped",
-      "sourceCheckedAt": "2026-11-07",
+      "lat": 37.5121421637402,
+      "lng": 126.737908105854,
+      "geoApprox": true,
+      "sourceCheckedAt": "2027-01-01",
       "status": "scheduled",
       "id": "incheon-bupyeong-heritage-exhibition-2026",
       "title": "부평역사박물관 특별기획전 〈알고 보니 문화유산?!〉",
@@ -9825,7 +9824,7 @@
       "city": "부평구",
       "venue": "부평역사박물관",
       "summary": "부평 지역 역사·문화유산을 어린이 눈높이에서 체험형 콘텐츠로 소개하는 특별기획전입니다.",
-      "scheduleNote": "2026/9/15~2027/8/22 / 운영시간·휴관일은 박물관 공식 안내 확인",
+      "scheduleNote": "2026/9/15~2027/8/22. 박물관 09:00~18:00(17:00 입장 마감), 1월 1일 휴관, 월요일(공휴일이면 다음 날)·설·추석 당일 휴관.",
       "priceNote": "관람료 공식 안내 확인",
       "accessNote": "박물관 운영·체험 조건은 032-515-6471로 확인.",
       "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=FAC26102102300502554",
@@ -9834,7 +9833,12 @@
         "박물관",
         "전시",
         "문화유산"
-      ]
+      ],
+      "verificationSources": [
+        "https://www.icbp.go.kr/tour/culture/museum.jsp",
+        "https://www.much.go.kr/cooperation/net/bphm.do"
+      ],
+      "coordinateSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=FAC26102102300502554"
     },
     {
       "category": "expo",
@@ -37197,6 +37201,104 @@
         "벚꽃",
         "봄축제",
         "군항제"
+      ]
+    },
+    {
+      "id": "wanju-dried-persimmon-festival-12-2027",
+      "title": "제12회 완주 곶감축제",
+      "category": "local",
+      "section": "festival",
+      "start": "2027-01-15",
+      "end": "2027-01-17",
+      "region": "전북",
+      "city": "완주군",
+      "venue": "완주군청 주차장 및 어울림광장 일원",
+      "address": "전북특별자치도 완주군 용진읍 지암로 61",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "완주 곶감 판매와 지역 먹거리·공예품 등을 만나는 겨울 축제입니다.",
+      "scheduleNote": "1월 15일~17일. 관람객 운영시간은 공식 안내 확인.",
+      "priceNote": "관람료와 체험 요금 공식 안내 확인",
+      "sourceUrl": "https://wfac.or.kr/main/?menu=59&mode=view&no=1520",
+      "sourceName": "완주문화관광재단",
+      "sourceCheckedAt": "2027-01-01",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.wanju.go.kr/planweb/board/view.9is?boardUid=ff8080818a49961a018ab011af3543bc&contentUid=ff8080818b024d8e018b274f40682ae8&dataUid=4028a602a1770b0f01a27329a5824a8d&page=1&tmpField14=",
+        "https://council.wanju.go.kr/wjassem/contents/location"
+      ],
+      "tags": [
+        "곶감",
+        "겨울축제"
+      ]
+    },
+    {
+      "id": "goyang-comicworld-341-2027",
+      "title": "코믹월드 341 일산",
+      "category": "expo",
+      "section": "performance",
+      "start": "2027-01-09",
+      "end": "2027-01-10",
+      "region": "경기",
+      "city": "고양시",
+      "venue": "킨텍스 제1전시장",
+      "address": "경기 고양시 일산서구 킨텍스로 217-60",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "아마추어 만화 창작품을 전시·판매하는 동인 행사입니다. 문구전 mini 공동 개최가 안내되었습니다.",
+      "scheduleNote": "1월 9일~10일, 동아리 전시교류전 11:00~17:30(현장 상황에 따라 조정).",
+      "priceNote": "입장권 사전예매 안내. 가격은 공식 예매처 확인.",
+      "accessNote": "관람권·발권 및 입장 조건은 관람안내 확인.",
+      "sourceUrl": "https://comicw.net/e/341/8",
+      "sourceName": "코믹월드 공식 관람안내",
+      "sourceCheckedAt": "2027-01-01",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://comicw.net/e/341",
+        "https://comicw.net/notice_mg/72?sca=%EA%B3%B5%EC%A7%80",
+        "https://megazoo.co.kr/venue/"
+      ],
+      "tags": [
+        "만화",
+        "동인",
+        "전시"
+      ]
+    },
+    {
+      "id": "wrestling-hampyeong-national-selection-2027",
+      "title": "제5회 기업은행배 미래국가대표선수 선발대회 겸 2027년 국가대표 2차 선발대회",
+      "category": "sport",
+      "section": "sports",
+      "sportType": "레슬링",
+      "start": "2027-01-08",
+      "end": "2027-01-12",
+      "region": "전남",
+      "city": "함평군",
+      "venue": "함평문화체육센터",
+      "address": "전남 함평군 대동면 함장로 1377",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "summary": "U17·U20·U23 미래국가대표와 국가대표 2차 선발을 위한 레슬링 대회입니다.",
+      "scheduleNote": "1월 8일~12일, 경기별 시작 시각은 협회 안내 확인.",
+      "priceNote": "일반 관람료와 선수 참가비는 협회 안내 확인",
+      "accessNote": "선수 접수와 일반 관람은 별개입니다. 관람 가능 여부·입장 조건 미확인.",
+      "sourceUrl": "https://www.kor-wrestling.or.kr/competition/local/index.php",
+      "sourceName": "대한레슬링협회 국내대회",
+      "sourceCheckedAt": "2027-01-01",
+      "status": "scheduled",
+      "verificationSources": [
+        "https://www.kor-wrestling.or.kr/community/notice/contest/view.php?seq=1590",
+        "https://www.jnsports.or.kr/cityFacility.es?nPage=15"
+      ],
+      "tags": [
+        "레슬링",
+        "선발대회"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-31",
+  "checkedAt": "2027-01-01",
   "checkType": "data-shape-and-cross-catalog-deduplication",
   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
   "algorithm": {
@@ -12,31 +12,31 @@
       "path": "features/date-guide/places.json",
       "sha256": "901523f17dd874c39759179417b6fe4e2eeb7b8dacf1c3df1d826bb84154bfd6",
       "count": 1357,
-      "checkedAt": "2026-12-31"
+      "checkedAt": "2027-01-01"
     },
     {
       "path": "features/date-guide/drives.json",
       "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
       "count": 35,
-      "checkedAt": "2026-12-31"
+      "checkedAt": "2027-01-01"
     },
     {
       "path": "features/doori/walks.json",
       "sha256": "eb008ec775ee42e9709b61295ff01f3f458d8b6a885041ebd6cc06511f15c0c7",
       "count": 528,
-      "checkedAt": "2026-12-31"
+      "checkedAt": "2027-01-01"
     },
     {
       "path": "games/certified-restaurants/restaurants.json",
       "sha256": "8977756985d529bfd397011183004ebde4fad2b887c7b9429d2c82452fa64d12",
       "count": 3119,
-      "checkedAt": "2026-12-31"
+      "checkedAt": "2027-01-01"
     },
     {
       "path": "games/festival-schedule/events.json",
-      "sha256": "f379d64e7742cb9dfbf3290ab089b881a10195c8fc265fa07712aab445f12226",
-      "count": 1225,
-      "checkedAt": "2026-12-31"
+      "sha256": "2ec2489549ab1f11872985dad5a4f0bc4d4a9c429e7a64562ae37ef4cde637aa",
+      "count": 1228,
+      "checkedAt": "2027-01-01"
     }
   ],
   "exclusions": [
