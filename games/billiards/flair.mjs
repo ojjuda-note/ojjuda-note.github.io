@@ -36,7 +36,8 @@ export function timeline(shot){
   const len=Math.hypot(x-u,z-w),speed=clamp((world?len*40:e.v)/130);
   const tangent=(dx*(z-w)-dz*(x-u))/Math.max(.0001,r*len);
   const bend=Math.abs(tangent)*(1-.45*speed);
-  const duration=15+13*bend-5*speed;
+  // Shallow grazing entries linger at the lip before falling inward.
+  const duration=15+13*bend+8*bend*bend-5*speed;
   const direct=struck.has(n)&&!rails.has(n);
   const clean=direct&&contacts.length===1;
   pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:rails.has(n),turn:Math.sign(tangent)*bend*4.6,duration});
@@ -103,7 +104,8 @@ export function decorate(state,data,t,arcade,reduced){
   const b=state.balls.find(b=>b.n===p.n);
   if(!b)continue;
   const u=clamp(age/(reduced?8:p.duration));
-  const r=p.r*(1-u)*(1-.48*u),angle=p.angle+(reduced?0:p.turn*u*(1.6-.6*u));
+  const rim=reduced?0:Math.min(1,Math.abs(p.turn)/4.6);
+  const r=p.r*(1-u)*(1-.48*u+rim*u*(1.25+.2*Math.sin(2*Math.PI*u))),angle=p.angle+(reduced?0:p.turn*u*(1.6-.6*u));
   b.x=p.cx+r*Math.cos(angle);b.z=p.cz+r*Math.sin(angle);
   b.drop=u*u;b.out=u>=1;b.roll=angle-p.angle;
   if(arcade&&!reduced&&p.trick){
