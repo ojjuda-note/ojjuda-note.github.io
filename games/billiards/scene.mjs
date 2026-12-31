@@ -686,6 +686,10 @@ export function build(canvas,carom){
    fit();dirty=true
   },
   eye:()=>eyeMode,
+  cueOffset(ball){
+   const p=projected.set(ball.x,R,ball.z).project(camera);
+   return [p.x*50,-p.y*50]
+  },
   audioPan(x,z){
    const p=new V(x,R,z).project(camera);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
@@ -719,7 +723,7 @@ export function build(canvas,carom){
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
-   const scale=movingScale(t,(playing||!!s.opening)&&!document.hidden);lastTime=t;
+   const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
     // On slow devices skip the shadow pass while moving. Restore when aiming.
     renderer.shadowMap.enabled=castShadows&&scale>.85;
@@ -786,7 +790,20 @@ export function build(canvas,carom){
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
    if(actor)actor.visible=footprint.visible=false;
-   if(s.opening){
+   if(s.arrivalProgress!=null&&s.arrivalProgress<1){
+    // Pull back from the actual cue ball to the user's own camera and framing.
+    const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
+    const yawEnd=Math.atan2(camera.position.x-look.x,camera.position.z-look.z);
+    const angle=yawEnd-.81*v;
+    const radius=12*Math.pow(Math.hypot(camera.position.x-look.x,camera.position.z-look.z)/12,u);
+    const x=c.x*v+look.x*u,z=c.z*v+look.z*u;
+    broadcast.aspect=camera.aspect;broadcast.zoom=camera.zoom**u;
+    broadcast.fov=32*v+camera.fov*u;broadcast.updateProjectionMatrix();
+    broadcast.projectionMatrix.elements[8]=camera.projectionMatrix.elements[8]*u;
+    broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*u;
+    broadcast.position.set(x+Math.sin(angle)*radius,5*Math.pow(camera.position.y/5,u),z+Math.cos(angle)*radius);
+    broadcast.lookAt(x,R*v+look.y*u,z);renderer.render(scene,broadcast)
+   }else if(s.opening){
     walkOn(s.opening)
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
@@ -863,7 +880,12 @@ export function overhead(canvas,carom){
    g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
    const view=s.shotView;
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
-   if(s.opening){
+   if(s.arrivalProgress!=null&&s.arrivalProgress<1){
+    const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
+    const ratio=(base*z)**u*(Math.min(w,h)/7)**v;
+    g.translate((ox+px)*u+w*.5*v,(oy+py)*u+h*.5*v);
+    g.scale(ratio,ratio);g.rotate(rot-.46*v);g.translate(-c.x*v,-c.z*v)
+   }else if(s.opening){
     const {art,pose,progress,travel:u}=s.opening;
     const height=Math.min(h*.87,w*1.32)*(.90+.10*progress),width=height*.75;
     g.save();g.globalAlpha=T.MathUtils.smoothstep(u,.38,.88);

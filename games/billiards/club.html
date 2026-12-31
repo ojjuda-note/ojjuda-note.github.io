@@ -115,6 +115,10 @@ body.cinematic #msg{color:#ffda96}
 @media(max-height:540px) and (orientation:landscape){#crowd{top:6px}}
 body.arrival header,body.arrival footer,body.arrival #crowd,dialog.player-finale>:not([aria-label="연출 건너뛰기"]){visibility:hidden}
 dialog.player-finale,dialog.player-finale::backdrop{background:transparent;border-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ body.arrival header,body.arrival footer{opacity:0;transition:none}
+ header,footer{transition:opacity .38s ease-out}
+}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -153,6 +157,6 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 document.getElementById('leave').onclick=()=>window.frameElement?.club?frameElement.club.exit():location.assign('/world.html?game=billiards')
-import('./club.mjs?v=3d22').catch(e=>{console.error(e);failed()})
+import('./club.mjs?v=3d23').catch(e=>{console.error(e);failed()})
 </script></html>
 
