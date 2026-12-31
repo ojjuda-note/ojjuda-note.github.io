@@ -1,0 +1,57 @@
+name: Verify administrator app update channel
+on:
+  pull_request:
+    paths:
+      - 'admin/app/**'
+      - 'tests/admin-app-update.test.mjs'
+      - 'tests/admin-app-update-browser.cjs'
+      - '.github/workflows/admin-app-update.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --test tests/admin-app-update.test.mjs
+      - name: Verify monotonic release version
+        shell: bash
+        run: |
+          if git show HEAD^1:admin/app/release.json > /tmp/admin-previous-release.json 2>/dev/null; then
+            node --input-type=module <<'JS'
+            import { readFileSync } from 'node:fs';
+            import assert from 'node:assert/strict';
+            const old = JSON.parse(readFileSync('/tmp/admin-previous-release.json','utf8'));
+            const next = JSON.parse(readFileSync('admin/app/release.json','utf8'));
+            if (old.sha256 !== next.sha256) assert.ok(next.versionCode > old.versionCode);
+            JS
+          fi
+      - name: Verify mobile release screen
+        run: |
+          npm --prefix tests ci --ignore-scripts --no-audit --no-fund
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)" node tests/admin-app-update-browser.cjs
+      - name: Verify APK package version and signer
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_tools="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -n 1 | xargs dirname)"
+          apk=admin/app/ojjuda-admin.apk
+          "$build_tools/apksigner" verify --print-certs "$apk" > /tmp/admin-apk-certs.txt
+          "$build_tools/aapt" dump badging "$apk" > /tmp/admin-apk-package.txt
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const release = JSON.parse(readFileSync('admin/app/release.json','utf8'));
+          const cert = readFileSync('/tmp/admin-apk-certs.txt','utf8').match(/^Signer #1 certificate SHA-256 digest: ([a-f0-9]+)$/mi);
+          assert.equal(cert?.[1].toLowerCase(), release.signerSha256);
+          const badging = readFileSync('/tmp/admin-apk-package.txt','utf8');
+          assert.equal(badging.match(/name='([^']+)'/)?.[1], release.packageName);
+          assert.equal(badging.match(/versionCode='([^']+)'/)?.[1], String(release.versionCode));
+          assert.equal(badging.match(/versionName='([^']+)'/)?.[1], release.versionName);
+          JS
