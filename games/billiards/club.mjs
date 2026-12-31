@@ -2,6 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=4';
 import {impactBank,contactMix} from './impact.mjs?v=3';
+import {crowdVoice} from './crowd.mjs?v=1';
 import {build,overhead} from './scene.mjs?v=3d28';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
@@ -182,14 +183,15 @@ let output,volume,bufferFor,voices=0;
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
- if(!enabled||document.hidden)endRoll();
+ if(!enabled||document.hidden){endRoll();crowdPlayer.stop()}
  if(!volume)return;
  const t=audio.currentTime;
  volume.gain.cancelScheduledValues(t);
  volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
 }
 const spectators={};
-let loadingCrowd=false,crowdSound=false,cheering=null;
+let loadingCrowd=false,crowdSound=false;
+const crowdPlayer=crowdVoice();
 const crowdToggle=$('crowdSound');
 try{crowdSound=localStorage.getItem('ojjuda.billiards.cheers')==='1'}catch{}
 function showCrowdSound(){
@@ -201,7 +203,7 @@ crowdToggle.onclick=()=>{
  crowdSound=!crowdSound;showCrowdSound();
  try{localStorage.setItem('ojjuda.billiards.cheers',crowdSound?'1':'0')}catch{}
  if(crowdSound&&enabled)unlock();
- else cheering?.stop()
+ else crowdPlayer.stop()
 };
 function loadCrowd(){
  if(!crowdSound||loadingCrowd||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
@@ -211,12 +213,11 @@ function loadCrowd(){
  }
 }
 function cheer(name){
- if(!crowdSound||!enabled||document.hidden||audio?.state!=='running'||!spectators[name])return;
+ if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!spectators[name])return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=spectators[name];gain.gain.value=.13;
-  cheering=voice;voice.onended=()=>{if(cheering===voice)cheering=null;voice.disconnect();gain.disconnect()};
-  voice.connect(gain).connect(output);voice.start()
+  crowdPlayer.play(voice,gain,output)
  }catch{}
 }
 function unlock(){
@@ -414,6 +415,7 @@ function duration(shot){
 const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
+ if(!arcade||fx.disabled)crowdPlayer.stop();
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
  fx.setAttribute('aria-pressed',String(arcade&&!fx.disabled));dirty=true;if(panel.open)highlights()
 }
