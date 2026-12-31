@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {timeline,decorate,cinema} from './flair.mjs?v=2';
 import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d25';
+import {build,overhead} from './scene.mjs?v=3d26';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -79,7 +79,7 @@ const caromTable=host?.kind.startsWith('carom');
 const reducedFX=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 let arcade=true;
 try{arcade=localStorage.getItem('ojjuda.billiards.arcade')!=='0'}catch{}
-const movieURL='/games/billiards/entrance.mp4?v=3';
+const movieURL='/games/billiards/entrance.mp4?v=4';
 let openingEnabled=true;
 try{openingEnabled=localStorage.getItem('ojjuda.billiards.opening')!=='0'}catch{}
 let preload=null;
@@ -369,7 +369,7 @@ function portrait(parent,ending=false){
  film.onplaying=()=>{
   waitingForMovie=false;dirty=true;
   paintsLeft=0;
-  clearTimeout(timeout);timeout=setTimeout(finish,ending?4000:12000);
+  clearTimeout(timeout);timeout=setTimeout(finish,ending?5000:20000);
   if(ending)parent.classList.add('player-finale')
  };
  const step=stamp=>{
@@ -395,13 +395,13 @@ function portrait(parent,ending=false){
      pullback=canvas.animate([
       {transform:'scale(2.4) translate('+(-x)+'%,'+(-y)+'%)'},
       {transform:'scale(1) translate(0%,0%)'}
-     ],{duration:3550,easing:'cubic-bezier(.36,0,.22,1)',fill:'both'});
+     ],{duration:5000,easing:'cubic-bezier(.36,0,.22,1)',fill:'both'});
      pullback.currentTime=stamp-flightStart
     }
    }
   }
   if(flightStart!==null){
-   const u=Math.min(1,(stamp-flightStart)/3550);
+   const u=Math.min(1,(stamp-flightStart)/5000);
    if(!pullback){
     arrivalProgress=u*u*u*(10+u*(6*u-15));
     dirty=true
@@ -411,7 +411,7 @@ function portrait(parent,ending=false){
   raf=requestAnimationFrame(step)
  };
  document.body.classList.add('arrival');
- if(ending||!film.src)film.src=movieURL+(ending?'#t=1.25':'');
+ if(ending||!film.src)film.src=movieURL+(ending?'#t=8.25':'');
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
