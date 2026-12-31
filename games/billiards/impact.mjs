@@ -1,4 +1,4 @@
-import {clips} from './foley.mjs?v=1';
+import {clips} from './foley.mjs?v=2';
 
 // A short cue, cloth or leather transient must be ready on the first tap,
 // even in an iframe where decodeAudioData may only run after user activation.
@@ -23,5 +23,20 @@ export function impactBank(ctx){
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
   return buffers.get(kind)
+ }
+}
+
+// Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
+export function contactMix(type,speed,index,cluster=0){
+ const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
+ const hit=type==='hit',rail=type==='rail',pot=type==='pot';
+ const choice=hit?(energy<.23?['hit4','hit']:['hit2','hit3']):[type,type+'2'];
+ const gain=pot?.24+.13*strength:(rail?.102:hit?.57:.62)*energy**(rail?.64:.48);
+ return {
+  key:choice[index%2],
+  cutoff:rail?1050+1400*strength:pot?5200+3200*strength:4400+10200*strength,
+  rate:(hit?1.015:rail?1.24:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
+  level:gain/Math.sqrt(1+.72*cluster),
+  delay:hit?[0,.003,.008,.014,.018,.026,.031,.039][Math.min(cluster,7)]:0
  }
 }

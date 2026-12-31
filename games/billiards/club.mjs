@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=4';
-import {impactBank} from './impact.mjs?v=2';
+import {impactBank,contactMix} from './impact.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d28';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
@@ -175,8 +175,8 @@ function roll(shot,at){
   src.onended=()=>{src.disconnect();gain.disconnect()};
   src.start(t);rolling={src,gain}
  }
- rolling.src.playbackRate.setTargetAtTime(.62+.62*Math.min(1,peak/134),t,.06);
- rolling.gain.gain.setTargetAtTime(.018*Math.min(1,Math.sqrt(total/220)),t,.048)
+ rolling.src.playbackRate.setTargetAtTime(.82+.26*Math.min(1,peak/134),t,.06);
+ rolling.gain.gain.setTargetAtTime(.005*Math.min(1,total/190),t,.048)
 }
 let output,volume,bufferFor,voices=0;
 const muteKey='ojjuda.billiards.muted';
@@ -189,19 +189,33 @@ function syncVolume(){
  volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
 }
 const spectators={};
-let loadingCrowd=false;
+let loadingCrowd=false,crowdSound=false,cheering=null;
+const crowdToggle=$('crowdSound');
+try{crowdSound=localStorage.getItem('ojjuda.billiards.cheers')==='1'}catch{}
+function showCrowdSound(){
+ crowdToggle.setAttribute('aria-pressed',String(crowdSound));
+ crowdToggle.textContent=crowdSound?'관중 소리 켜짐':'관중 소리 꺼짐'
+}
+showCrowdSound();
+crowdToggle.onclick=()=>{
+ crowdSound=!crowdSound;showCrowdSound();
+ try{localStorage.setItem('ojjuda.billiards.cheers',crowdSound?'1':'0')}catch{}
+ if(crowdSound&&enabled)unlock();
+ else cheering?.stop()
+};
 function loadCrowd(){
- if(loadingCrowd||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
+ if(!crowdSound||loadingCrowd||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
  loadingCrowd=true;
  for(const name of ['applause','surprise']){
   fetch('./'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&audio.decodeAudioData(b)).then(b=>{spectators[name]=b}).catch(()=>{})
  }
 }
 function cheer(name){
- if(!enabled||document.hidden||audio?.state!=='running'||!spectators[name])return;
+ if(!crowdSound||!enabled||document.hidden||audio?.state!=='running'||!spectators[name])return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
-  voice.buffer=spectators[name];gain.gain.value=.25;
+  voice.buffer=spectators[name];gain.gain.value=.13;
+  cheering=voice;voice.onended=()=>{if(cheering===voice)cheering=null;voice.disconnect();gain.disconnect()};
   voice.connect(gain).connect(output);voice.start()
  }catch{}
 }
@@ -227,25 +241,23 @@ function sound(type,v,ball){
  if(!output||audio?.state!=='running')return false;
  if(voices>=(type==='pot'?12:8))return true;
  try{
-  const t=audio.currentTime,energy=Math.min(1,v/155);
+  const t=audio.currentTime;
+  if(type==='cue'||t-burstAt>.042){burstAt=t;burst=0}
+  const mix=contactMix(type,v,hits[type]++,type==='hit'?burst++:0);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
-  const sequence=hits[type]++;
-  src.buffer=bufferFor(type+(sequence%2?'2':''));
+  src.buffer=bufferFor(mix.key);
   const filter=audio.createBiquadFilter();
-  filter.type='lowpass';filter.Q.value=-1;
-  filter.frequency.value=Math.min(audio.sampleRate*.46,3800+11400*Math.sqrt(energy));
-  src.playbackRate.value=(type==='hit'?1.07:.966)+.063*energy+[0,.012,-.009,-.004][sequence%4];
-  gain.gain.value=({hit:.54,cue:.57,rail:.22,pot:.31})[type]*Math.sqrt(energy);
+  filter.type='lowpass';filter.Q.value=-2;
+  filter.frequency.value=Math.min(audio.sampleRate*.46,mix.cutoff);
+  src.playbackRate.value=mix.rate;
+  gain.gain.value=mix.level;
   src.connect(filter).connect(gain);
   if(pan){
    pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   src.onended=()=>{voices--;src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()};
-  // Separate simultaneous rack contacts slightly on slower displays.
-  if(type==='cue'||t-burstAt>.026){burstAt=t;burst=0}
-  const delay=type==='hit'?Math.min(burst++,6)*.0036:0;
-  src.start(t+delay);voices++;return true
+  src.start(t+mix.delay);voices++;return true
  }catch{return false}
 }
 // Use the impact frame, not the ball position at the next screen refresh.

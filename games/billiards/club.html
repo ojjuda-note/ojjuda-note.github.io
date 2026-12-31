@@ -160,6 +160,7 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <div class="row"><button id="ignore">직접 칠게</button><button id="follow" class="gold">그대로 치기</button></div></dialog>
 <dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
+<button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
 <div class="row"><button id="trail" hidden aria-pressed="false">지난 경로 보기</button><button id="rumble" hidden aria-pressed="false">진동 켜기</button></div>
@@ -181,6 +182,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d28').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d29').catch(e=>{console.error(e);failed()})
 </script></html>
 
