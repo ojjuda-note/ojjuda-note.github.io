@@ -149,14 +149,25 @@
 /* The two rows must follow the horizon together during a resize or tilt. */
 #skyForecast:not([hidden]) + .ground-links{transition:none}
 
-#cloudPreview:not([hidden]){position:static;width:max-content;max-width:100%;box-sizing:border-box;font-size:13px;line-height:1.4;color:#f4e7c2;background:#101a30f5;border:1px solid #c3ab7890;border-radius:8px;padding:6px 10px;margin:0;text-align:center;white-space:normal;pointer-events:none}
+/* Reserve intrinsic layout rows for the warning and toolbar. The wrapping
+   warning, responsive toolbar and safe area must never consume map labels. */
+.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;row-gap:5px;
+ box-sizing:border-box;padding-bottom:calc(5px + env(safe-area-inset-bottom));
+}
+.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > #view{
+ position:relative;inset:auto;min-height:0;width:100%;height:100%;
+}
+#cloudPreview:not([hidden]){
+ position:static;justify-self:center;width:max-content;max-width:calc(100% - 18px);box-sizing:border-box;
+ font-size:13px;line-height:1.4;color:#fff3d5;background:#142238;border:1px solid #e1c997a0;
+ border-radius:8px;padding:6px 10px;margin:0;text-align:center;white-space:normal;pointer-events:none;
+}
+.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > .mapbar{
+ position:relative;inset:auto;transform:none;justify-self:center;
+}
 @media(max-height:490px){#cloudPreview:not([hidden]){font-size:12px}}
 .sky-app.quiet #cloudPreview{display:none}
-#view:has(#cloudPreview:not([hidden])) :is(#space,#chart){filter:brightness(.72)}
-
-/* Place cloud status in the forecast area rather than on the map labels. */
-.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > #view{height:calc(100% - 104px - env(safe-area-inset-bottom));bottom:auto}
-#cloudPreview:not([hidden]){position:absolute;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 18px);margin:0;background:#142238;color:#fff3d5;border-color:#e1c997a0;pointer-events:none}
-@media(max-height:490px){.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > #view{height:calc(100% - 82px - env(safe-area-inset-bottom))}#cloudPreview:not([hidden]){bottom:calc(45px + env(safe-area-inset-bottom))}}
+.chart:has(> #cloudPreview:not([hidden])) #view :is(#space,#chart){filter:brightness(.72)}
 #view .az-num{color:#e0fffa;background:#101a2cef;font-weight:700}
 #view .sky-day-context,#view #skyForecast .sky-foot,#view #skyForecast .sky-time{color:#e3eef9}
