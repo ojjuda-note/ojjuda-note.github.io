@@ -1,7 +1,7 @@
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d17';
+import {R,holes,guideSegments} from './physics.mjs?v=3d18';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -85,8 +85,8 @@ function felt(g,w,h,carom){
  g.font='14px Georgia';g.fillText('B I L L I A R D S    C L U B',w/2,h*.6);
 }
 const colors=['#fffff6','#ffba05','#1555db','#df1820','#7431ab','#ff6c09','#00955c','#a30c30','#10101b'];
-function enamel(g,n,carom){
- g.scale(2,2);
+function enamel(g,n,carom,size){
+ g.scale(size/512,size/512);
  g.fillStyle=carom?['ivory','#ffbc00','#da1521','#da1521'][n]:(n>8?'#fffbeb':colors[n]);g.fillRect(0,0,512,256);
  if(carom||!n)return;
  if(n>8){g.fillStyle=colors[n-8];g.fillRect(0,72,512,112)}
@@ -202,10 +202,14 @@ export function build(canvas,carom){
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
  const zone=mesh(new T.RingGeometry(.91,1,64),new T.MeshBasicMaterial({color:0x72ecff,side:T.DoubleSide}));
  zone.rotation.x=-Math.PI/2;zone.visible=false;
- const models=[],sphere=new T.SphereGeometry(R,56,36);
+ // On small GPUs use half-size labels. Plain carom balls have no label.
+ const compact=(navigator.deviceMemory??4)<4||renderer.capabilities.maxTextureSize<4096;
+ const labelSize=compact?512:1024;
+ const models=[],sphere=new T.SphereGeometry(R,compact?36:56,compact?24:36);
  function ball(n){
   const finish=new T.MeshStandardMaterial({
-   map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),
+   map:carom||!n?null:texture(labelSize,labelSize/2,g=>enamel(g,n,carom,labelSize),anisotropy),
+   color:carom?[0xfffff0,0xffbc00,0xda1521,0xda1521][n]:n?0xffffff:0xfffff0,
    roughness:.27,metalness:0
   });
   finish.onBeforeCompile=shader=>{
@@ -434,7 +438,7 @@ export function build(canvas,carom){
    if(traceSource!==s.trace)practicePaths(s.trace);
    s.balls.forEach(({x,z,out,n,drop=0},i)=>{
     if(models[i]&&models[i].n!==n){
-     const {m,sh}=models[i];scene.remove(m,sh);m.material.map.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
+     const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;

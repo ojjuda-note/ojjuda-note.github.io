@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d17';
-import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d17';
-import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d17';
+import {build} from './scene.mjs?v=3d18';
+import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
+import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d18';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -295,7 +295,7 @@ function tick(time){
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  const cueTravel=progress=>1.06+(.47+lastStriker*9)*(1-progress*progress);
  if(anim){
-  if(priorAnim!==anim){last={frames:anim.frames,base:s,world:true,direction:anim.angle??angle};priorAnim=anim;clip=null}
+  if(priorAnim!==anim){last={frames:anim.frames,events:anim.events,base:s,world:true,direction:anim.angle??angle};priorAnim=anim;clip=null}
   draw=frame(s,anim.frames,anim.position??anim.i,true);dirty=true;show=false;
   if(anim.strike!=null){stroke=cueTravel(1-anim.strike/60);a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
@@ -365,7 +365,12 @@ function tick(time){
   $('controls').classList.toggle('replaying',!!clip?.replay);
   $('pauseReplay').textContent=clip?.held?'재생':'정지'
  }
- if(clip?.replay)seek.value=String(Math.min(1000,Math.round(1000*Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,clip.frames.length-1))));
+ if(clip?.replay){
+  const progress=Math.min(1,Math.max(0,(clip.paused??time)-clip.start)*.03/Math.max(1,clip.frames.length-1));
+  seek.value=String(Math.round(1000*progress));
+  const percent=Math.round(100*progress)+'%';
+  if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
+ }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
  table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  if(inputAt!==null){
@@ -566,8 +571,34 @@ for(const [id,x,y] of [['spinLeft',-.1,0],['spinRight',.1,0],['spinUp',0,.1],['s
 $('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
 $('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
+// World events use 600 Hz ticks, standalone events use seconds.
+const moment=$('moment');
+function listMoments(){
+ moment.hidden=true;
+ moment.replaceChildren();
+ if(!last?.events?.length||clip?.replay||(!ready()&&s.winner===null))return;
+ const name=n=>last.base.carom?['흰 공','노란 공','빨간 공 1','빨간 공 2'][n]:n?n+'번 공':'흰 공';
+ moment.add(new Option('지난 샷 · 장면 선택',''));
+ for(const e of last.events){
+  const t=last.world?e.s/600:e.t;
+  if(!Number.isFinite(t)||t<0)continue;
+  const type=last.world?e.t:e.type,b=last.world?e.b:e.n;
+  const label=type==='hit'?name(last.world?e.a:e.from)+' → '+name(b):
+   type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':'';
+  if(label)moment.add(new Option(t.toFixed(2)+'초 · '+label,String(t)))
+ }
+ moment.hidden=moment.options.length<2;
+ const source=last;
+ moment.onchange=()=>{
+  if(!moment.value||last!==source||clip||(!ready()&&s.winner===null))return;
+  const index=Math.min(last.frames.length-1,+moment.value*60);
+  const t=now();
+  clip={...last,replay:true,held:true,paused:t,start:t-index/.03};
+  panel.close();dirty=true;hudKey=''
+ }
+}
 function openMenu(){
- updateTrail();displayStats();
+ updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
   $('demo').hidden=!previous||!!clip?.replay||missionWon;

@@ -58,6 +58,15 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(el("practice").options.length,10);assert(!el("practice").options[1].disabled);assert(el("practice").options[2].disabled);
  assert.match(el("practice").options[0].textContent,/최고 1회/);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'1');
+ const moment=el('moment');
+ assert(!moment.hidden);assert.match(moment.options[1].text,/흰 공 → 1번 공/);
+ assert.match(moment.options[2].text,/포켓/);
+ moment.selectedIndex=1;moment.onchange();step(28620);
+ assert.equal(el('pauseReplay').textContent,'재생');
+ const at=el('seek').value;assert(+at>0);
+ step(28680);assert.equal(el('seek').value,at);
+ el('stopReplay').click();step(28681);el('menu').click();
+ assert.equal(el('right').textContent,'성공 1');
  el('new').click();step(28700);assert.match(el('left').textContent,/2\/10/);
  el('menu').click();el('restartCourse').click();step(28800);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'0');
