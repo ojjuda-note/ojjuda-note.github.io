@@ -1,4 +1,4 @@
-import {motionBudget} from './render-budget.mjs?v=1';
+import {motionBudget} from './render-budget.mjs?v=2';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,ray} from './physics.mjs?v=3d14';

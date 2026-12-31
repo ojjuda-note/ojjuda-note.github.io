@@ -15,3 +15,22 @@ test('motion budget backs off on persistent stalls and restores detail for aim',
  assert.equal(frames(11,30),1);
  assert.equal(frames(1,17),1);
 });
+test('alternating 16/33ms frames reduce resolution; stable recovery restores it',()=>{
+ const update=motionBudget();let t=0,s=update(t,true);
+ for(let i=0;i<24;i++)s=update(t+=i%2?33:16,true);
+ assert.equal(s,.85);
+ for(let i=0;i<24;i++)s=update(t+=i%2?33:16,true);
+ assert.equal(s,.7);
+ for(let i=0;i<180;i++)s=update(t+=16,true);
+ assert.equal(s,1);
+});
+test('isolated dropped frames and background gaps do not reduce resolution',()=>{
+ const update=motionBudget();let t=0,s=update(t,true);
+ for(let i=0;i<240;i++)s=update(t+=i%5?16:33,true);
+ assert.equal(s,1);
+ update(t+=1000,true);
+ for(let i=0;i<11;i++)s=update(t+=33,true);
+ assert.equal(update(t+=1000,true),1);
+ assert.equal(update(t+=33,true),1);
+ assert.equal(update(t,false),1);
+});
