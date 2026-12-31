@@ -16,6 +16,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /admin/app/
+            /admin/style.css
+            /tests/admin-app-update.test.mjs
+            /tests/admin-app-update-browser.cjs
+            /tests/package.json
+            /tests/package-lock.json
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -24,13 +32,7 @@ jobs:
         shell: bash
         run: |
           if git show HEAD^1:admin/app/release.json > /tmp/admin-previous-release.json 2>/dev/null; then
-            node --input-type=module <<'JS'
-            import { readFileSync } from 'node:fs';
-            import assert from 'node:assert/strict';
-            const old = JSON.parse(readFileSync('/tmp/admin-previous-release.json','utf8'));
-            const next = JSON.parse(readFileSync('admin/app/release.json','utf8'));
-            if (old.sha256 !== next.sha256) assert.ok(next.versionCode > old.versionCode);
-            JS
+            node -e 'const fs = require("node:fs"); const assert = require("node:assert/strict"); const old = JSON.parse(fs.readFileSync("/tmp/admin-previous-release.json", "utf8")); const next = JSON.parse(fs.readFileSync("admin/app/release.json", "utf8")); if (old.sha256 !== next.sha256) assert.ok(next.versionCode > old.versionCode);'
           fi
       - name: Verify mobile release screen
         run: |
