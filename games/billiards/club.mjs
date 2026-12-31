@@ -1,5 +1,6 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d18';
+import {impactBank} from './impact.mjs?v=1';
+import {build} from './scene.mjs?v=3d20';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -89,9 +90,8 @@ let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,no
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
-// Embedded matches retain their host audio. Standalone pool and missions
-// use position-aware, impact-specific envelopes with a mono fallback.
-let output,volume,voices=0;
+// The host retains rolling ambience and its fallback on browsers without Web Audio.
+let output,volume,bufferFor,voices=0;
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
@@ -101,10 +101,11 @@ function syncVolume(){
  volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
 }
 function unlock(){
- if(host||!enabled)return;
+ if(!enabled)return;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
   audio??=new C();
+  bufferFor??=impactBank(audio);
   if(!output){
    output=audio.createDynamicsCompressor();
    output.threshold.value=-12;output.knee.value=7;output.ratio.value=6;
@@ -116,28 +117,30 @@ function unlock(){
 addEventListener('pointerdown',unlock);
 addEventListener('keydown',unlock);
 function sound(type,v,ball){
- // Bound simultaneous impacts during a break, reserving voices for pockets.
- if(!output||voices>=(type==='pot'?12:8))return;
- if(host||!audio||!enabled||audio.state!=='running'||!Number.isFinite(v)||v<=0)return;
- const profile={pot:[145,.145,.65],hit:[1450,.038,.83],rail:[235,.07,.54],cue:[780,.032,.74]}[type];
- if(!profile)return;
- const [pitch,length,decay]=profile,t=audio.currentTime;
- const energy=Math.min(1,v/155),f=pitch*(.92+.16*energy),duration=length*(.85+.25*energy);
- voices++;
- const master=audio.createGain(),pan=typeof audio.createStereoPanner==='function'?audio.createStereoPanner():null;
- const x=ball?table.audioPan(ball.x,ball.z):0;
- if(pan){pan.pan.setValueAtTime(x,t);master.connect(pan).connect(output)}else master.connect(output);
- master.gain.setValueAtTime(Math.min(.17,.13*Math.sqrt(v/155)),t);
- let remaining=3;
- for(const [harmonic,weight] of [[1,.62],[1.83,.26],[3.24,.12]]){
-  const o=audio.createOscillator(),g=audio.createGain(),stop=t+duration;
-  o.frequency.setValueAtTime(f*harmonic,t);o.frequency.exponentialRampToValueAtTime(f*harmonic*decay,stop);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(weight,t+.0015);
-  g.gain.exponentialRampToValueAtTime(.0001,stop);
-  o.connect(g).connect(master);o.start(t);o.stop(stop);
-  o.onended=()=>{o.disconnect();g.disconnect();if(--remaining===0){voices--;master.disconnect();pan?.disconnect()}}
- }
+ if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
+ if(!output||audio?.state!=='running')return false;
+ if(voices>=(type==='pot'?12:8))return true;
+ try{
+  const t=audio.currentTime,energy=Math.min(1,v/155);
+  const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
+  src.buffer=bufferFor(type);
+  src.playbackRate.value=.91+.18*energy;
+  gain.gain.value=(type==='pot' ? .39 : .32)*Math.sqrt(energy);
+  src.connect(gain);
+  if(pan){
+   pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
+   gain.connect(pan).connect(output)
+  }else gain.connect(output);
+  src.onended=()=>{voices--;src.disconnect();gain.disconnect();pan?.disconnect()};
+  src.start(t);voices++;return true
+ }catch{return false}
 }
+// Use the impact frame, not the ball position at the next screen refresh.
+host?.registerImpact?.((kind,speed,positions,id)=>{
+ if(!host.sound()||document.hidden)return true;
+ if(!positions||!Number.isFinite(positions[id*3]))return false;
+ return sound(kind,speed/10,{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
+});
 function spin(x=0,y=0){
  dirty=true;
  const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;
@@ -181,7 +184,7 @@ function hud(){
  });
  $('rule').textContent=label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
- const status=moving?readout:clip?.demo?clip.demo:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
@@ -337,6 +340,7 @@ function tick(time){
    if(demo)openMenu()
   }else{
    draw=frame(clip.base,clip.frames,t,clip.world);
+   if(clip.focus&&clip.held)draw.focus=clip.focus;
 
   }
   if(!clip?.paused)dirty=true
@@ -391,12 +395,15 @@ function pauseReplay(hold){
 $('pauseReplay').onclick=()=>{
  if(!clip?.replay)return;
  clip.held=!clip.held;
+ if(!clip.held)clip.focus=null;
+ hudKey='';
  pauseReplay(clip.held||moving);
  $('pauseReplay').textContent=clip.held?'재생':'정지'
 };
 $('stopReplay').onclick=()=>{if(clip?.replay)$('replay').click()};
 $('seek').oninput=e=>{
  if(!clip?.replay)return;
+ clip.focus=null;hudKey='';
  const index=Number(e.target.value)/1000*(clip.frames.length-1);
  clip.start=(clip.paused??now())-index/.03;
  dirty=true
@@ -581,13 +588,19 @@ function listMoments(){
  if(!last?.events?.length||clip?.replay||(!ready()&&s.winner===null))return;
  const name=n=>last.base.carom?['흰 공','노란 공','빨간 공 1','빨간 공 2'][n]:n?n+'번 공':'흰 공';
  moment.add(new Option('지난 샷 · 장면 선택',''));
+ const contactList=[];
  for(const e of last.events){
   const t=last.world?e.s/600:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?e.b:e.n;
   const label=type==='hit'?name(last.world?e.a:e.from)+' → '+name(b):
    type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':'';
-  if(label)moment.add(new Option(t.toFixed(2)+'초 · '+label,String(t)))
+  if(label){
+   const text=t.toFixed(2)+'초 · '+label;
+   moment.add(new Option(text,String(t)));
+   // A break can have multiple contacts in the very same physics step.
+   contactList.push({label:text,ids:type==='hit'?[last.world?e.a:e.from,b]:[b]})
+  }
  }
  moment.hidden=moment.options.length<2;
  const source=last;
@@ -595,7 +608,11 @@ function listMoments(){
   if(!moment.value||last!==source||clip||(!ready()&&s.winner===null))return;
   const index=Math.min(last.frames.length-1,+moment.value*60);
   const t=now();
-  clip={...last,replay:true,held:true,paused:t,start:t-index/.03};
+  const record=contactList[moment.selectedIndex-1];
+  if(!record)return;
+  const at=frame(last.base,last.frames,index,last.world);
+  const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
+  clip={...last,replay:true,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
   panel.close();dirty=true;hudKey=''
  }
 }
@@ -673,9 +690,9 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
 $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
  if(!host){
   try{localStorage.setItem(muteKey,enabled?'0':'1')}catch{}
-  if(enabled)unlock();
-  syncVolume()
  }
+ if(enabled)unlock();
+ syncVolume();
  openMenu()};
 $('demo').onclick=()=>{
  if(!mission||!previous||clip||missionWon)return;

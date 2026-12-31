@@ -63,8 +63,12 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.match(moment.options[2].text,/포켓/);
  moment.selectedIndex=1;moment.onchange();step(28620);
  assert.equal(el('pauseReplay').textContent,'재생');
+ assert.match(el('msg').textContent,/흰 공 → 1번 공/);
+ assert.deepEqual(Array.from(shown.focus.markers,b=>b.n),[0,1]);
  const at=el('seek').value;assert(+at>0);
  step(28680);assert.equal(el('seek').value,at);
+ el('seek').value='510';el('seek').oninput({target:el('seek')});step(28680);
+ assert(!shown.focus);assert.equal(el('msg').textContent,'슬로 모션');
  el('stopReplay').click();step(28681);el('menu').click();
  assert.equal(el('right').textContent,'성공 1');
  el('new').click();step(28700);assert.match(el('left').textContent,/2\/10/);

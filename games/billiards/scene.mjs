@@ -262,6 +262,11 @@ export function build(canvas,carom){
  for(const part of stick.children)part.castShadow=castShadows;
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
  const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
+ // Gold identifies the incoming ball, cyan the contacted ball.
+ const highlights=[0xffcd63,0x7cefff].map(color=>{
+  const m=mesh(new T.RingGeometry(1.38,1.61,56),new T.MeshBasicMaterial({color,side:T.DoubleSide,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.visible=false;return m
+ });
  const up=new V(0,1,0);
  function line(m,x,z,X,Z){
   const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
@@ -451,6 +456,11 @@ export function build(canvas,carom){
     m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
+   for(let i=0;i<highlights.length;i++){
+    const b=s.focus?.markers[i],m=highlights[i];
+    m.visible=!!b;
+    if(b)m.position.set(b.x,.13,b.z)
+   }
    zone.visible=!!s.missionZone;
    if(zone.visible){const [x,z,r]=s.missionZone;zone.position.set(x,.065,z);zone.scale.setScalar(r)}
    missionMarker.visible=!!s.missionPocket&&s.winner===null;
@@ -543,6 +553,10 @@ function overhead(canvas,carom){
     const [x,y,r]=s.missionZone;
     g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
    }
+   if(s.focus)s.focus.markers.forEach((b,i)=>{
+    g.beginPath();g.arc(b.x,b.z,1.5,0,tau);g.lineWidth=.25;
+    g.strokeStyle=i?'#7cefff':'#ffcd63';g.stroke()
+   });
    if(s.trace)for(let k=0;k<s.trace[0].length;k+=3){
     g.beginPath();g.setLineDash([.8,.55]);g.strokeStyle=k===6?'#8ac0ff':k?'#ffde86':'#ffffffa0';g.lineWidth=.12;
     for(const f of s.trace){if(f[k+2])break;g.lineTo(f[k],f[k+1])}
