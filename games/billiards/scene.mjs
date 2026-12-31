@@ -284,6 +284,10 @@ export function build(canvas,carom){
  return {
   orbit,preset,
   eye:()=>eyeMode,
+  audioPan(x,z){
+   const p=new V(x,R,z).project(camera);
+   return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
+  },
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){

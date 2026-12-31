@@ -11,16 +11,32 @@ let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,no
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
-function unlock(){if(!host&&enabled&&window.AudioContext){audio??=new AudioContext();audio.resume()}}
+// Embedded matches retain their host audio. Standalone pool and missions
+// use position-aware, impact-specific envelopes with a mono fallback.
+function unlock(){
+ if(host||!enabled)return;
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{audio??=new C();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+}
 addEventListener('pointerdown',unlock);
-function sound(type,v){
- if(!audio||!enabled)return;
- const t=audio.currentTime,f={pot:145,hit:1280,rail:290,cue:630}[type],duration=type==='pot'?.18:.047;
- for(const harmonic of [1,1.83,3.24]){
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.frequency.setValueAtTime(f*harmonic,t);o.frequency.exponentialRampToValueAtTime(f*harmonic*.62,t+duration);
-  g.gain.setValueAtTime(Math.min(.083,v*.0008)/harmonic,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  o.connect(g).connect(audio.destination);o.start();o.stop(t+duration)
+addEventListener('keydown',unlock);
+function sound(type,v,ball){
+ if(host||!audio||!enabled||audio.state!=='running'||!Number.isFinite(v)||v<=0)return;
+ const profile={pot:[145,.145,.65],hit:[1450,.038,.83],rail:[235,.07,.54],cue:[780,.032,.74]}[type];
+ if(!profile)return;
+ const [f,duration,decay]=profile,t=audio.currentTime;
+ const master=audio.createGain(),pan=typeof audio.createStereoPanner==='function'?audio.createStereoPanner():null;
+ const x=ball?table.audioPan(ball.x,ball.z):0;
+ if(pan){pan.pan.setValueAtTime(x,t);master.connect(pan).connect(audio.destination)}else master.connect(audio.destination);
+ master.gain.setValueAtTime(Math.min(.17,.13*Math.sqrt(v/155)),t);
+ let remaining=3;
+ for(const [harmonic,weight] of [[1,.62],[1.83,.26],[3.24,.12]]){
+  const o=audio.createOscillator(),g=audio.createGain(),stop=t+duration;
+  o.frequency.setValueAtTime(f*harmonic,t);o.frequency.exponentialRampToValueAtTime(f*harmonic*decay,stop);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(weight,t+.0015);
+  g.gain.exponentialRampToValueAtTime(.0001,stop);
+  o.connect(g).connect(master);o.start(t);o.stop(stop);
+  o.onended=()=>{o.disconnect();g.disconnect();if(--remaining===0){master.disconnect();pan?.disconnect()}}
  }
 }
 function spin(x=0,y=0){
@@ -112,7 +128,7 @@ function tick(time){
  else if(clip){
   const t=Math.max(0,(clip.paused??time)-clip.start)*(clip.replay?.03:.06);
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
-  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155)}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue())}
   if(t>=clip.frames.length){
    if(!clip.replay){
     if(mission){
@@ -130,7 +146,7 @@ function tick(time){
   }else{
    draw=frame(clip.base,clip.frames,t,clip.world);
    while(!clip.replay&&clip.event<clip.events.length&&clip.events[clip.event].t<=t/60){
-    const e=clip.events[clip.event++];if(e.v>7||e.type==='pot')sound(e.type,e.v)
+    const e=clip.events[clip.event++];if(e.v>7||e.type==='pot')sound(e.type,e.v,draw.balls.find(b=>b.n===e.n))
    }
   }
   if(!clip?.paused)dirty=true
