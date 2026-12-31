@@ -55,6 +55,8 @@ function spin(x=0,y=0){
  dirty=true;
  const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;
  for(const el of [$('spot'),$('disc')]){el.style.setProperty('--x',50+side*39+'%');el.style.setProperty('--y',50-top*39+'%')}
+ const xPct=Math.round(side*100),yPct=Math.round(top*100);
+ $('spinValue').textContent=(xPct===0?'좌우 중앙':(xPct<0?'왼쪽 ':'오른쪽 ')+Math.abs(xPct)+'%')+' · '+(yPct===0?'상하 중앙':(yPct<0?'아래 ':'위 ')+Math.abs(yPct)+'%');
 }
 function aim(){
  const c=cue(),valid=s.carom?[]:targets(s);
@@ -379,6 +381,10 @@ canvas.addEventListener('wheel',e=>{
  table.zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY,0,0)
 },{passive:false});
 $('spin').onclick=()=>$('english').showModal();
+// Native buttons offer precise spin control without a pointer or drag gesture.
+for(const [id,x,y] of [['spinLeft',-.1,0],['spinRight',.1,0],['spinUp',0,.1],['spinDown',0,-.1]]){
+ $(id).onclick=()=>spin(side+x,top+y)
+}
 $('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
 $('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();

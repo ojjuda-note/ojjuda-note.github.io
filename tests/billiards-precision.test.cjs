@@ -16,6 +16,12 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
+ el('spin').click();assert(el('english').open);
+ el('spinLeft').click();el('spinUp').click();assert.equal(el('spinValue').textContent,'왼쪽 10% · 위 10%');
+ for(let i=0;i<20;i++)el('spinRight').click();
+ assert.match(el('spinValue').textContent,/오른쪽 100%/);
+ el('reset').click();assert.equal(el('spinValue').textContent,'좌우 중앙 · 상하 중앙');
+ el('ok').click();assert(!el('english').open);
  const event=y=>({pointerId:1,x:50,y});
  power.onpointerdown(event(90));power.onpointermove(event(12));power.onpointermove(event(90));power.onpointerup(event(90));
  assert(!el('precision').open&&!power.disabled);
