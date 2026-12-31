@@ -8,8 +8,9 @@
   <link rel="icon" href="/admin/app/icon-192.png?v=20261211-admin-icons1" type="image/png">
   <link rel="apple-touch-icon" href="/admin/app/icon-512.png?v=20261211-admin-icons1">
   <link rel="stylesheet" href="/admin/style.css?v=20261004-home2">
-  <link rel="stylesheet" href="/admin/app/download.css?v=20261211-admin-icons1">
+  <link rel="stylesheet" href="/admin/app/download.css?v=20261231-update1">
   <script type="module" src="/admin/app/icon-preview.mjs?v=20261211-admin-icons1"></script>
+  <script type="module" src="/admin/app/updates.mjs?v=20261231-update1"></script>
 </head>
 <body>
   <main class="shell main">
@@ -17,15 +18,33 @@
       <img class="admin-app-icon" data-monthly-app-icon="admin" src="/admin/app/icon-192.png?v=20261211-admin-icons1" alt="관리자 앱 아이콘" width="96" height="96">
       <div><h1>오쭈다 관리자 앱 다운로드</h1><p>이번 달 관리자 아이콘</p></div>
     </header>
-    <section class="box" aria-label="Android 설치">
-      <p>오쭈다 운영 계정으로 사용하는 Android 앱입니다. 현재 버전 <strong>0.9.6</strong> (2026-12-14).</p>
-      <p><a class="action" href="/admin/app/ojjuda-admin.apk?v=0.9.6" download>Android APK 다운로드</a></p>
-      <p>홈 화면 아이콘은 날짜에 맞춰 자동으로 바뀝니다 — 월별 아이콘과 크리스마스·새해·설날·추석.</p>
+    <section class="box admin-release" aria-label="관리자 앱 버전 및 다운로드">
+      <h2>최신 배포 버전 확인</h2>
+      <p>이 페이지를 열면 제공 버전을 자동으로 확인해요. 브라우저에서는 설치된 앱의 버전을 직접 읽을 수 없어요.</p>
+      <form id="installed-form" class="installed-form">
+        <label for="installed-version">내 관리자 앱에 표시된 버전</label>
+        <div class="installed-controls">
+          <input id="installed-version" name="version" placeholder="예: 0.9.6" maxlength="20" autocomplete="off" spellcheck="false" required>
+          <button class="action" type="submit">비교하기</button>
+        </div>
+        <button id="installed-forget" type="button" class="text-button" hidden>입력한 버전 지우기</button>
+      </form>
+      <p id="release-status" role="status" aria-live="polite">최신 버전을 확인하고 있어요.</p>
+      <div id="release-details" hidden>
+        <p class="release-version" id="release-version"></p>
+        <a class="action release-download" id="release-download" download="ojjuda-admin.apk">Android APK 다운로드</a>
+      </div>
+      <button type="button" id="release-retry" class="text-button">최신 버전 다시 확인</button>
+      <noscript><p>자동 확인 기능을 이용하려면 JavaScript를 허용해 주세요.</p></noscript>
+    </section>
+    <section class="box install-help" aria-label="설치 및 업데이트 방법">
+      <h2>설치 방법</h2>
       <ol>
-        <li>다운로드한 <code>ojjuda-admin.apk</code>를 여세요.</li>
-        <li>설치가 차단되면 설정에서 파일을 연 앱의 <strong>알 수 없는 앱 설치</strong> 또는 <strong>이 출처 허용</strong>을 켜세요.</li>
-        <li>APK로 돌아와 설치한 뒤 오쭈다 관리자 앱을 열고 운영 계정으로 로그인하세요.</li>
+        <li>위에서 APK를 받은 뒤 파일을 여세요.</li>
+        <li>Android에서 업데이트를 확인하면 설치를 선택하세요. 기존 앱을 삭제하지 마세요.</li>
+        <li>이 출처의 설치 권한이 필요하면 공식 오쭈다 파일을 확인한 뒤 허용하고, 설치 후 다시 끄세요.</li>
       </ol>
+      <p>설치가 거부되면 이전 앱을 삭제하지 말고 앱 이름과 버전, 설치 오류를 확인해 주세요. 기존 앱에는 자동 설치 기능이 없으며 설치는 직접 확인해야 해요.</p>
     </section>
   </main>
 </body>

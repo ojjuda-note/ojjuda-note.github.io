@@ -3,3 +3,19 @@
 .admin-app-heading h1{margin:0;font-size:clamp(23px,5vw,32px);word-break:keep-all}
 .admin-app-heading p{margin:8px 0 0;color:#63676e;word-break:keep-all}
 @media(max-width:420px){.admin-app-heading{align-items:flex-start;gap:16px}.admin-app-icon{width:72px;height:72px;border-radius:18px}}
+.admin-release h2,.install-help h2{font-weight:700;font-size:21px;margin-bottom:12px}
+.admin-release p,.install-help p,.install-help li{font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.installed-form{display:grid;gap:8px;margin:20px 0 16px}
+.installed-form label{font-weight:700;font-size:16px}
+.installed-controls{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.installed-controls input{min-width:0;flex:1 1 110px;width:100%;min-height:44px;border:1px solid #b6b4bd;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:9px 12px}
+.admin-release .action{min-height:44px;background:#a34c13;color:#fff;font-size:16px}
+.admin-release [hidden]{display:none!important}
+.release-download{width:100%;margin-bottom:8px}
+.release-version{font-weight:700;color:var(--ink)!important}
+.text-button{align-self:start;min-height:44px;padding:8px 0;display:inline-block;text-decoration:underline;border:0;background:transparent;color:#73360e;font-size:15px;font-weight:600;text-align:left}
+.text-button:disabled{opacity:.5;cursor:wait}
+.install-help{margin-top:16px}
+.install-help ol{margin:0 0 16px;padding-left:23px}
+.install-help li+li{margin-top:10px}
+.install-help p:last-child{margin:0}

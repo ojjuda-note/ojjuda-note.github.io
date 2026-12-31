@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "packageName": "kr.ojjuda.admin.preview",
+  "versionName": "0.9.6",
+  "versionCode": 15,
+  "releasedOn": "2026-12-14",
+  "bytes": 8809950,
+  "sha256": "0d245b569aa2859664841a00608b5293dc5e281b3f74068d73c7625e5e0df638",
+  "signerSha256": "deb6d417624980aa9bbbb074a7da880fd54a3f5abb7bc13c1766763a67e3209b"
+}
