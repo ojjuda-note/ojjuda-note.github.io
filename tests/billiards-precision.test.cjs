@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {JSDOM}=require('jsdom');
 const read=file=>fs.readFileSync(__dirname+'/../games/billiards/'+file,'utf8');
 test('precision controls, drag cancellation, mission and replay seek without WebGL',async()=>{
- const {window:w}=new JSDOM(read('club.html'),{runScripts:'outside-only',url:'https://fixture.test/?mission=1'});
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/?mission=1'});
  const el=id=>w.document.getElementById(id);
  let tick,time=0;
  w.requestAnimationFrame=f=>tick=f;
@@ -11,7 +11,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
  const power=el('power');power.setPointerCapture=()=>{};
  Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'));
- w.build=()=>({eye:()=>false,zoomLevel:()=>1,draw(){}});
+ w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -23,11 +23,22 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  power.click();el('strength').value='25';el('strength').oninput();
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);
+ for(let i=0;i<20;i++)step(200+i*16);
  step(25000);assert.equal(el('title').textContent,'미션 성공!');
  el('replay').click();step(25001);assert(!el('seek').hidden);
  el('seek').value='420';el('seek').dispatchEvent(new w.Event('input'));step(25001);
  assert.equal(el('seek').value,'420');
- el('menu').click();el('replay').click();step(25002);assert(el('seek').hidden);
+ el('pauseReplay').click();step(27500);assert.equal(el('seek').value,'420');
+ el('cam').click();step(28000);el('doneView').click();step(28500);
+ assert.equal(el('seek').value,'420');
+ el('pauseReplay').click();step(28600);assert(+el('seek').value>420);
+ el('stopReplay').click();step(28601);
+ el('menu').click();assert.match(el('metrics').textContent,/FPS/);assert(el('seek').hidden);
  assert.equal(el('right').textContent,'성공 1');
+ assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'1');
+ el('new').click();step(28700);assert.match(el('left').textContent,/2\/5/);
+ el('menu').click();el('restartCourse').click();step(28800);
+ assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1'),'0');
+ assert.match(el('left').textContent,/1\/5/);
  w.close();
 });

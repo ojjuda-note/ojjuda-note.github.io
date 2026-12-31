@@ -160,18 +160,22 @@ export function build(canvas,carom){
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
  const models=[],sphere=new T.SphereGeometry(R,56,36);
  function ball(n){
-  const finish=mat(0xffffff,{map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),specular:0x45454c,shininess:100});
+  const finish=new T.MeshStandardMaterial({
+   map:texture(1024,512,g=>enamel(g,n,carom),anisotropy),
+   roughness:.27,metalness:0
+  });
   finish.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
-    vec3 reflected=reflect(-eye,normal);
+    // Overhead fixtures stay over the table as the camera orbits.
+    vec3 reflected=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
     float rim=pow(1.0-max(0.,dot(eye,normal)),3.);
-    float railLight=1.-smoothstep(.035,.12,abs(reflected.y-.54));
-    float panels=1.-smoothstep(.36,.54,abs(reflected.x+.16));
+    float railLight=1.-smoothstep(.025,.065,abs(abs(reflected.x)-.28));
+    float panels=smoothstep(.62,.82,reflected.y);
     float sky=smoothstep(.04,.48,reflected.y);
     outgoingLight*=.72+.29*sky;
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
-    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*smoothstep(.01,.45,reflected.z)*.18;
+    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*.36;
     #include <opaque_fragment>
    `);
   };
@@ -354,7 +358,7 @@ export function build(canvas,carom){
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
     if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(new V(dz,0,-dx).normalize(),d/R);
     if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
-     m.quaternion.slerp(camera.quaternion,.18);dirty=true
+     m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
     m.scale.setScalar(1-drop*.8);m.position.set(x,R-drop*.62,z);sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
    });
