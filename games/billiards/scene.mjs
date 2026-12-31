@@ -796,13 +796,22 @@ export function build(canvas,carom){
     const yawEnd=Math.atan2(camera.position.x-look.x,camera.position.z-look.z);
     const angle=yawEnd-.81*v;
     const radius=12*Math.pow(Math.hypot(camera.position.x-look.x,camera.position.z-look.z)/12,u);
-    const x=c.x*v+look.x*u,z=c.z*v+look.z*u;
+    const pan=u*u*u;
+    const x=c.x+(look.x-c.x)*pan,z=c.z+(look.z-c.z)*pan;
     broadcast.aspect=camera.aspect;broadcast.zoom=camera.zoom**u;
     broadcast.fov=32*v+camera.fov*u;broadcast.updateProjectionMatrix();
     broadcast.projectionMatrix.elements[8]=camera.projectionMatrix.elements[8]*u;
     broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*u;
     broadcast.position.set(x+Math.sin(angle)*radius,5*Math.pow(camera.position.y/5,u),z+Math.cos(angle)*radius);
-    broadcast.lookAt(x,R*v+look.y*u,z);renderer.render(scene,broadcast)
+    broadcast.lookAt(x,R*v+look.y*u,z);broadcast.updateMatrixWorld();
+    // Follow the cue in screen space while changing depth and bearing.
+    projected.set(c.x,R,c.z).project(camera);
+    const destX=projected.x*u,destY=projected.y*u;
+    projected.set(c.x,R,c.z).project(broadcast);
+    broadcast.projectionMatrix.elements[8]+=projected.x-destX;
+    broadcast.projectionMatrix.elements[9]+=projected.y-destY;
+    broadcast.projectionMatrixInverse.copy(broadcast.projectionMatrix).invert();
+    renderer.render(scene,broadcast)
    }else if(s.opening){
     walkOn(s.opening)
    }else if(s.shotView){
@@ -883,8 +892,10 @@ export function overhead(canvas,carom){
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
     const ratio=(base*z)**u*(Math.min(w,h)/7)**v;
-    g.translate((ox+px)*u+w*.5*v,(oy+py)*u+h*.5*v);
-    g.scale(ratio,ratio);g.rotate(rot-.46*v);g.translate(-c.x*v,-c.z*v)
+    const sx=ox+px+base*z*(c.x*Math.cos(rot)-c.z*Math.sin(rot));
+    const sy=oy+py+base*z*(c.x*Math.sin(rot)+c.z*Math.cos(rot));
+    g.translate(sx*u+w*.5*v,sy*u+h*.5*v);
+    g.scale(ratio,ratio);g.rotate(rot-.46*v);g.translate(-c.x,-c.z)
    }else if(s.opening){
     const {art,pose,progress,travel:u}=s.opening;
     const height=Math.min(h*.87,w*1.32)*(.90+.10*progress),width=height*.75;
