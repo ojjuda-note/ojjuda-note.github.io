@@ -31,7 +31,7 @@
   document.title = serviceName + ' 관리자모드 | 오쭈다';
   document.querySelector('main h1').textContent = serviceName + ' 관리자모드';
   const brand = document.querySelector('.brand');
-  brand.href = returnPath; brand.lastChild.textContent = '오쭈다 ' + serviceName;
+  brand.href = returnPath; brand.lastChild.textContent = serviceName;
   brand.setAttribute('aria-label', serviceName + ' 설정으로 돌아가기');
   const serviceLinks = document.getElementById('service-links');
   serviceLinks.replaceChildren();

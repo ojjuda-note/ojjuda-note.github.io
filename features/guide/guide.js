@@ -102,9 +102,15 @@
   const caption = document.getElementById('viewer-caption');
   const original = document.getElementById('viewer-original');
   const frame = viewerImage.parentElement;
-  viewerImage.addEventListener('load', () => {
-    frame.toggleAttribute('data-portrait', viewerImage.naturalHeight > viewerImage.naturalWidth);
-  });
+  const loadStatus = document.getElementById('viewer-load');
+  function finishImage(ok) {
+    viewerImage.hidden = !ok;
+    loadStatus.hidden = ok;
+    if (!ok) loadStatus.textContent = '이미지를 불러오지 못했어요. 원본 이미지를 다시 열어 주세요.';
+    if (ok) frame.toggleAttribute('data-portrait', viewerImage.naturalHeight > viewerImage.naturalWidth);
+  }
+  viewerImage.addEventListener('load', () => finishImage(true));
+  viewerImage.addEventListener('error', () => finishImage(false));
   let previousFocus = null;
   if (typeof viewer.showModal === 'function') {
     document.querySelectorAll('[data-zoom]').forEach(link => {
@@ -114,7 +120,11 @@
         previousFocus = link;
         frame.removeAttribute('data-portrait');
         if (original) original.href = link.href;
+        viewerImage.hidden = true;
+        loadStatus.hidden = false;
+        loadStatus.textContent = '큰 이미지를 불러오는 중이에요.';
         viewerImage.src = link.href;
+        if (viewerImage.complete && viewerImage.naturalWidth) finishImage(true);
         viewerImage.alt = link.querySelector('img').alt;
         caption.textContent = link.dataset.caption;
         viewer.showModal();

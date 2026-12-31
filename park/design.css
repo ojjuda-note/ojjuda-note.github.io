@@ -149,7 +149,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   overflow-wrap: anywhere;
   overflow: hidden;
 }
-#main #feed-list .card-quote, #main .park-fit-probe .photo-card .card-quote {font-size:clamp(20px,5.65vw,22px);font-weight:400}
+#main #feed-list .card-quote, #main .park-fit-probe .photo-card .card-quote {font-size:clamp(20px,5.65vw,22px);font-weight:600}
 #main #detail-card-slot .photo:not(.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small) .card-quote {font-size:22px}
 #main #detail-card-slot article[data-card-kind=comment] .photo:not(.note-font-handwriting,.ju-font-letter,.note-size-large,.note-size-small) .card-quote {font-size:18px}
 #main #reply-list .card-quote, #main .park-fit-probe .reply-card .card-quote {font-size:18px}
@@ -452,6 +452,13 @@ html[data-oj=park] .note-collection-tabs button {white-space:normal}
 
 #main .park-reading-copy {
   margin:0 0 8px;padding:12px 14px;border-radius:12px;
-  background:#fff9ef;color:#29231e;font:550 clamp(20px,5.65vw,22px)/1.55 system-ui,sans-serif;
+  background:#fff9ef;color:#211c17;font:700 clamp(20px,5.65vw,22px)/1.65 system-ui,sans-serif;
   white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+}
+
+/* Read the real words without deciphering the decorative strokes. */
+#main .park-reading-copy {border:1px solid #d7c9b8;letter-spacing:0}
+#main :is(#feed-list,#reply-list) .photo:is(.note-font-handwriting,.ju-font-letter) .card-quote {
+  font-family:system-ui,'Noto Sans KR',sans-serif;font-weight:700;color:#211c17;
+  background:#fff9ef;letter-spacing:0;text-shadow:none;line-height:1.6;
 }

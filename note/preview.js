@@ -1375,7 +1375,7 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
   const body = hiddenEvent ? '범위 안에서만 보이는 이벤트' : typeof card.body === 'string' ? card.body : '';
   fillCardQuote(quote, body);
   const tagRow = node('span', 'card-tags');
-  const cardTags = Array.isArray(card.tags) ? card.tags : [];
+  const cardTags = Array.isArray(card.tags) ? [...new Set(card.tags)].slice(0, 3) : [];
   for (const tag of cardTags) {
     const chip = node('span', '', `#${tag}`); chip.dataset.tag = tag; chip.setAttribute('role', 'button'); chip.title = `#${tag} 태그로 찾기`;
     chip.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); searchTagFn?.(tag); });
