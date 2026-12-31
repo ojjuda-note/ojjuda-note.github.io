@@ -188,6 +188,34 @@ export function ray(s,a){
   }
   return {x:c.x+dx*d,z:c.z+dz*d,hit};
 }
+// Unfold the rails in reverse order. Scale distance beyond each cushion
+// by the ratio between tangent and normal restitution.
+const banks=[['x',25-R],['x',R-25],['z',50-R],['z',R-50]];
+function kickRoute(s,ball,rails){
+  const c=s.balls[0],target={x:ball.x,z:ball.z},ratio=.977/.82;
+  for(let i=rails.length-1;i>=0;i--){
+    const [axis,wall]=rails[i];
+    target[axis]=wall+(wall-target[axis])*ratio;
+  }
+  const angle=Math.atan2(target.x-c.x,c.z-target.z);
+  let current=c,travel=0;
+  const trial={...s,balls:[c,...s.balls.slice(1)]};
+  for(const [axis,wall] of rails){
+    const q=ray(trial,Math.atan2(target.x-current.x,current.z-target.z));
+    if(q.hit||Math.abs(q[axis]-wall)>.001)return;
+    const across=Math.abs(axis==='x'?q.z:q.x);
+    if(axis==='x'?across<3.6||across>46:across>21)return;
+    const leg=len(q.x-current.x,q.z-current.z);
+    if(leg<R)return;
+    travel+=leg;
+    trial.balls[0]=current=q;
+    target[axis]=wall+(wall-target[axis])/ratio;
+  }
+  if(ray(trial,Math.atan2(ball.x-current.x,current.z-ball.z)).hit!==ball)return;
+  travel+=len(current.x-ball.x,current.z-ball.z);
+  if(travel>195)return;
+  return {angle,power:Math.min(.98,.39+.003*travel+(rails.length-1)*.09),score:-rails.length-travel*.01,kick:true,rails:rails.length};
+}
 export function plan(s,level){
   // Search a short clear approach after a foul, never move the break ball.
   if(s.hand&&s.shots){
@@ -242,27 +270,33 @@ export function plan(s,level){
   // When snookered, account for the different normal and tangent losses
   // at a cushion. Reject pocket mouths and obstructions on either leg.
   if(level>=2&&options.every(o=>o.score<0)){
-    for(const b of s.balls){
-      if(b.out||!valid.includes(b.n))continue;
-      for(const [axis,other,edge] of [['x','z',25-R],['z','x',50-R]]){
-        for(const wall of [-edge,edge]){
-          const before=Math.abs(wall-c[axis]),after=Math.abs(wall-b[axis]);
-          if(before<R||after<R)continue;
-          const tangent=c[other]+(b[other]-c[other])*before/(before+after*.977/.82);
-          if(axis==='x'?Math.abs(tangent)<4||Math.abs(tangent)>46:Math.abs(tangent)>21)continue;
-          const q={[axis]:wall,[other]:tangent};
-          const angle=Math.atan2(q.x-c.x,c.z-q.z);
-          if(ray(s,angle).hit)continue;
-          const back=ray({...s,balls:[q,...s.balls.slice(1)]},Math.atan2(b.x-q.x,q.z-b.z));
-          if(back.hit!==b)continue;
-          const travel=len(q.x-c.x,q.z-c.z)+len(q.x-b.x,q.z-b.z);
-          options.push({angle,power:Math.min(.94,.39+.003*travel),score:-1-travel*.01,kick:true});
-        }
+    const objects=s.balls.filter(b=>!b.out&&valid.includes(b.n));
+    for(const b of objects)for(const rail of banks){
+      const route=kickRoute(s,b,[rail]);
+      if(route)options.push(route);
+    }
+    if(level>=3&&!options.some(o=>o.kick)){
+      for(const b of objects)for(const first of banks)for(const second of banks){
+        if(first===second)continue;
+        const route=kickRoute(s,b,[first,second]);
+        if(route)options.push(route);
       }
     }
   }
   const best=options.sort((a,b)=>b.score-a.score)[0];
-  best.angle+=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
+  const offset=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
+  // Merely reaching the target can still foul if no ball gets to a rail
+  // after impact. Spend at most three simulations on a blocked pro shot.
+  if(level===4&&best.kick){
+    const alternate=options.find(o=>o.kick&&o!==best);
+    for(const choice of [best,{...best,power:Math.min(1,best.power+.16)},alternate]){
+      if(!choice)continue;
+      const angle=choice.angle+offset;
+      const {next}=shoot(s,angle,choice.power);
+      if(!next.hand&&next.winner!==1-s.turn)return {...choice,angle};
+    }
+  }
+  best.angle+=offset;
   return best;
 }
 

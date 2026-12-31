@@ -27,3 +27,16 @@ for(const x of [-11,0,11])test('blocked legal target is reached via a cushion at
  assert.equal(q.events[0].type,'rail');
  assert.equal(q.events.find(e=>e.type==='hit')?.n,1);
 });
+for(const sign of [-1,1])test('pro finds a two-cushion escape near a side pocket '+sign,()=>{
+ const s={...rack(9),shots:2,hand:false,balls:[{n:0,x:19*sign,z:12},{n:1,x:20*sign,z:-10},{n:2,x:19.5*sign,z:1}]};
+ const move=plan(s,4),result=shoot(s,move.angle,move.power);
+ assert.equal(move.rails,2);
+ assert.deepEqual(result.events.slice(0,3).map(e=>e.type),['rail','rail','hit']);
+ assert.equal(result.events[2].n,1);
+ assert(!result.next.hand);
+});
+test('pro avoids the correct-first-hit but no subsequent rail foul',()=>{
+ const s={...rack(9),shots:2,hand:false,balls:[{n:0,x:15,z:13},{n:1,x:-2,z:-39},{n:2,x:6.5,z:-13}]};
+ const move=plan(s,4);
+ assert(!shoot(s,move.angle,move.power).next.hand)
+});

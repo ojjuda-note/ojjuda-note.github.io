@@ -1,6 +1,6 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d12';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d12';
+import {build} from './scene.mjs?v=3d14';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d14';
 import {missionRack,missionStages,missionCleared,examples} from './mission.mjs?v=3d13';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
