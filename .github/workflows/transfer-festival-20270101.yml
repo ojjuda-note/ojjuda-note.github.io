@@ -1,0 +1,70 @@
+name: Transfer verified Jan 1 festival data (one-time)
+on:
+  push:
+    branches:
+      - transfer/festival-20270101-a
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - name: Reproduce pinned data only and verify all output blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=66ff79a6698dcc14568809786bccfa0402a73c31
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git checkout --detach "$BASE"
+          check() { test "$(git hash-object "$1")" = "$2" || { echo "Blob mismatch: $1"; exit 1; }; }
+          check games/festival-schedule/events.json 42d06128a0250d571ca8050d755a4a76f526984f
+          check features/date-guide/exclusions.json 62f793a283341122211e4e3678814200f3d26c82
+          check games/festival-schedule/registrations.js b2ca77a927618e1d0fe9cad8a11c5b842dfe7ec2
+          check games/festival-schedule/index.html 3055ef653214e65ea5c445e43376b52f06ee1790
+          check features/date-guide/places.json c37b2e7d79c2fdf1ba4a714748c7a73d8d9e8b70
+          check features/date-guide/drives.json a76aa3ceab429f36b2e6416f22c7d8e4a17a6dcb
+          check features/doori/walks.json 399932427f11b1fe4586d8e6c06236a043a3c236
+          check games/certified-restaurants/restaurants.json cfe153920d3794e2b2406403155057fd67960717
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const ep='games/festival-schedule/events.json', rp='games/festival-schedule/registrations.js';
+          const day='2027-01-01';
+          const source=fs.readFileSync(ep,'utf8'), d=JSON.parse(source);
+          const additions=[
+            {"id":"wanju-dried-persimmon-festival-12-2027","title":"제12회 완주 곶감축제","category":"local","section":"festival","start":"2027-01-15","end":"2027-01-17","region":"전북","city":"완주군","venue":"완주군청 주차장 및 어울림광장 일원","address":"전북특별자치도 완주군 용진읍 지암로 61","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"완주 곶감 판매와 지역 먹거리·공예품 등을 만나는 겨울 축제입니다.","scheduleNote":"1월 15일~17일. 관람객 운영시간은 공식 안내 확인.","priceNote":"관람료와 체험 요금 공식 안내 확인","sourceUrl":"https://wfac.or.kr/main/?menu=59&mode=view&no=1520","sourceName":"완주문화관광재단","sourceCheckedAt":"2027-01-01","status":"scheduled","verificationSources":["https://www.wanju.go.kr/planweb/board/view.9is?boardUid=ff8080818a49961a018ab011af3543bc&contentUid=ff8080818b024d8e018b274f40682ae8&dataUid=4028a602a1770b0f01a27329a5824a8d&page=1&tmpField14=","https://council.wanju.go.kr/wjassem/contents/location"],"tags":["곶감","겨울축제"]},
+            {"id":"goyang-comicworld-341-2027","title":"코믹월드 341 일산","category":"expo","section":"performance","start":"2027-01-09","end":"2027-01-10","region":"경기","city":"고양시","venue":"킨텍스 제1전시장","address":"경기 고양시 일산서구 킨텍스로 217-60","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"아마추어 만화 창작품을 전시·판매하는 동인 행사입니다. 문구전 mini 공동 개최가 안내되었습니다.","scheduleNote":"1월 9일~10일, 동아리 전시교류전 11:00~17:30(현장 상황에 따라 조정).","priceNote":"입장권 사전예매 안내. 가격은 공식 예매처 확인.","accessNote":"관람권·발권 및 입장 조건은 관람안내 확인.","sourceUrl":"https://comicw.net/e/341/8","sourceName":"코믹월드 공식 관람안내","sourceCheckedAt":"2027-01-01","status":"scheduled","verificationSources":["https://comicw.net/e/341","https://comicw.net/notice_mg/72?sca=%EA%B3%B5%EC%A7%80","https://megazoo.co.kr/venue/"],"tags":["만화","동인","전시"]},
+            {"id":"wrestling-hampyeong-national-selection-2027","title":"제5회 기업은행배 미래국가대표선수 선발대회 겸 2027년 국가대표 2차 선발대회","category":"sport","section":"sports","sportType":"레슬링","start":"2027-01-08","end":"2027-01-12","region":"전남","city":"함평군","venue":"함평문화체육센터","address":"전남 함평군 대동면 함장로 1377","lat":null,"lng":null,"geoApprox":false,"locationStatus":"unmapped","summary":"U17·U20·U23 미래국가대표와 국가대표 2차 선발을 위한 레슬링 대회입니다.","scheduleNote":"1월 8일~12일, 경기별 시작 시각은 협회 안내 확인.","priceNote":"일반 관람료와 선수 참가비는 협회 안내 확인","accessNote":"선수 접수와 일반 관람은 별개입니다. 관람 가능 여부·입장 조건 미확인.","sourceUrl":"https://www.kor-wrestling.or.kr/competition/local/index.php","sourceName":"대한레슬링협회 국내대회","sourceCheckedAt":"2027-01-01","status":"scheduled","verificationSources":["https://www.kor-wrestling.or.kr/community/notice/contest/view.php?seq=1590","https://www.jnsports.or.kr/cityFacility.es?nPage=15"],"tags":["레슬링","선발대회"]}
+          ];
+          const old=d.events.find(e=>e.id==='incheon-bupyeong-heritage-exhibition-2026');
+          if(d.events.length!==1225||!old||old.lat!==null||additions.some(a=>d.events.some(e=>e.id===a.id||e.title===a.title)))throw Error('unexpected inputs');
+          const fix={...old,lat:37.5121421637402,lng:126.737908105854,geoApprox:true,sourceCheckedAt:day,scheduleNote:"2026/9/15~2027/8/22. 박물관 09:00~18:00(17:00 입장 마감), 1월 1일 휴관, 월요일(공휴일이면 다음 날)·설·추석 당일 휴관.",verificationSources:["https://www.icbp.go.kr/tour/culture/museum.jsp","https://www.much.go.kr/cooperation/net/bphm.do"],coordinateSourceUrl:old.sourceUrl};
+          delete fix.locationStatus;
+          const fmt=o=>JSON.stringify(o,null,2).split('\n').map(l=>'    '+l).join('\n');
+          if(!source.includes(fmt(old))||!source.endsWith('\n  ]\n}\n'))throw Error('format mismatch');
+          const result=source.replace('"updatedAt": "2026-12-31"','"updatedAt": "2027-01-01"').replace(fmt(old),fmt(fix)).replace(/\n  \]\n\}\n$/,',\n'+additions.map(fmt).join(',\n')+'\n  ]\n}\n');
+          fs.writeFileSync(ep,result);
+          const r=fs.readFileSync(rp,'utf8').split('/* registrations */'),g=JSON.parse(r[1]);
+          const groups=[
+            ["2026-12-30T11:45:02Z",["daejeon-junggu-ppuri-park-sunrise-2027","danyang-taehwasan-geumsusan-sunrise-2027","yecheon-county-sunrise-2027","yeongdong-yongdu-park-sunrise-2027","yeongju-ddukkebawi-sunrise-2027"]],
+            ["2026-12-31T04:37:50Z",["daejeon-seogu-gubongsan-sunrise-2027","daejeon-yuseong-bodeokbong-sunrise-2027"]],
+            ["2026-12-31T11:42:40Z",["andong-amsan-ice-festival-2027","changwon-jinhae-gunhangje-65-2027","gangjin-celadon-festival-55-2027"]],
+            ["2027-01-01T04:59:31+09:00",additions.map(a=>a.id)]];
+          for(const [dt,ids] of groups){const k=String(Math.floor(Date.parse(dt)/1000));g[k]=[...(g[k]||[]),...ids.sort()];}
+          fs.writeFileSync(rp,r[0]+'/* registrations */'+JSON.stringify(g).replace(/\],/g,'],\n')+'/* registrations */'+r[2]);
+          NODE
+          python3 scripts/outing-registrations.py festival
+          node features/date-guide/validate.mjs --write-exclusions
+          check games/festival-schedule/events.json 7fccfe47a7963d3a470440340387d70b4026bfd9
+          check features/date-guide/exclusions.json c1806b46283221e5bd421666a303e5ee20eaea85
+          check games/festival-schedule/registrations.js 94225d81a64ff2758e6b46b2b1842231c3c3e45e
+          check games/festival-schedule/index.html 429aed07ca2de5ddab2220097eae58d2f5b7073f
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add games/festival-schedule/events.json games/festival-schedule/registrations.js games/festival-schedule/index.html features/date-guide/exclusions.json
+          git commit -m 'Festival: Jan 1 official additions, venue correction and registration dates'
+          git push origin HEAD:refs/heads/transfer/festival-20270101-output
+          git log -1 --format=%H
