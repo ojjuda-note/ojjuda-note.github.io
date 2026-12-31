@@ -290,7 +290,8 @@ fx.onclick=()=>{
  try{localStorage.setItem('ojjuda.billiards.arcade',arcade?'1':'0')}catch{}
 };
 reducedFX?.addEventListener?.('change',showFx);showFx();
-// A static player portrait dissolves into the real table camera at the cue ball.
+// Eight drawn poses in world space. The game camera travels to its own saved
+// position, so no change to aim, zoom, ownership or the first shot is needed.
 let entrance=null,curtain=null;
 function portrait(parent,ending=false){
  const art=$('heroArt');
@@ -298,40 +299,45 @@ function portrait(parent,ending=false){
  curtain?.();
  const doc=parent.ownerDocument,layer=doc.createElement('button');
  layer.type='button';layer.setAttribute('aria-label','연출 건너뛰기');
- layer.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:block;border:none;margin:0;padding:0;background:#07151c;overflow:hidden;border-radius:0;touch-action:manipulation';
- const pic=art.cloneNode();pic.removeAttribute('id');pic.hidden=false;pic.alt='';
- pic.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto;max-width:none;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)';
- const backdrop=pic.cloneNode();backdrop.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.42)';
+ layer.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:block;border:none;margin:0;padding:0;background:transparent;overflow:hidden;border-radius:0;touch-action:manipulation';
  const skip=doc.createElement('span');skip.textContent='건너뛰기  ›';
  skip.style.cssText='position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));color:#fff;font:600 13px system-ui;border:1px solid #fff5;border-radius:30px;padding:9px 14px;background:#06161cb0';
- layer.append(backdrop,pic,skip);parent.append(layer);
- const start=performance.now(),duration=ending?1550:1800;
- let raf;
+ layer.append(skip);parent.append(layer);
+ const duration=ending?1850:2950;
+ let raf,start=null;
  const finish=()=>{
-  if(!layer.isConnected&&curtain!==finish)return;
+  if(curtain!==finish)return;
   layer.remove();cancelAnimationFrame(raf);clearTimeout(timer);
-  if(curtain===finish){curtain=null;entrance=null;dirty=true}
+  curtain=null;entrance=null;dirty=true;
+  document.body.classList.remove('arrival');
+  if(ending)parent.classList.remove('player-finale');
   document.removeEventListener('keydown',key,true)
  };
  const key=e=>{e.preventDefault();e.stopImmediatePropagation();finish()};
- const timer=setTimeout(finish,duration+350);
- curtain=finish;layer.onclick=finish;pic.onerror=finish;
+ const timer=setTimeout(finish,duration+1700);
+ curtain=finish;layer.onclick=finish;
  document.addEventListener('keydown',key,true);
  const step=time=>{
-  const u=Math.max(0,(time-start)/duration);
-  if(u>=1||document.hidden||reducedFX?.matches||!layer.isConnected||(!ending&&(clip||host?.anim()||panel.open)))return finish();
-  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-  layer.style.opacity=String(ending?ease(u/.22)*(1-ease((u-.69)/.31)):1-ease((u-.3)/.35));
-  if(!ending){
-   entrance=1-ease((u-.38)/.62);dirty=true
+  if(document.hidden||reducedFX?.matches||!layer.isConnected||(!ending&&(clip||host?.anim()||panel.open)))return finish();
+  if(!art.complete){raf=requestAnimationFrame(step);return}
+  if(!art.naturalWidth)return finish();
+  if(start===null){
+   start=time;document.body.classList.add('arrival');
+   if(ending)parent.classList.add('player-finale')
   }
+  const u=Math.max(0,(time-start)/duration);
+  if(u>=1)return finish();
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  const progress=ending?1:Math.min(1,u/.39);
+  const pose=ending?(u<.52?6:7):[0,1,2,3,0,1,2,3,4,5,6,7][Math.min(11,Math.floor(u*20))];
+  const travel=ending?ease(u/.5):1-ease((u-.52)/.48);
+  entrance={art,pose,progress,travel};dirty=true;
   raf=requestAnimationFrame(step)
  };
- step(start)
+ raf=requestAnimationFrame(step)
 }
 host?.registerFinal?.(root=>portrait(root,true));
 portrait(document.body);
-
 function playback(shot,t){
  return decorate(frame(shot.base,shot.frames,t,shot.world),timeline(shot),t,arcade,reducedFX?.matches)
 }
@@ -517,8 +523,7 @@ function tick(time){
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
  if(entrance!==null){
-  const ball=s.balls[s.cue||0];
-  if(ball&&!ball.out)draw={...draw,opening:{x:ball.x,z:ball.z,u:entrance}}
+  draw={...draw,opening:entrance}
   show=false
  }
  table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);

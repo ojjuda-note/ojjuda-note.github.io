@@ -287,6 +287,27 @@ export function build(canvas,carom){
  let debris;
  const pose=new T.Object3D(),tone=new T.Color();
  const art=pocketArt(canvas);
+ let actor;
+ function walkOn({art,pose,progress,travel}){
+  if(!actor){
+   const sheet=new T.Texture(art);
+   sheet.colorSpace=T.SRGBColorSpace;sheet.needsUpdate=true;sheet.repeat.set(.249,.497);
+   actor=new T.Sprite(new T.SpriteMaterial({map:sheet,transparent:true,depthWrite:false,alphaTest:.012}));
+   actor.renderOrder=2;actor.scale.set(44,59,1);actor.center.set(.5,.038);scene.add(actor)
+  }
+  actor.visible=true;actor.material.opacity=Math.min(1,travel*3);
+  actor.material.map.offset.set(.0005+pose%4*.25,pose<4?.5015:.0015);
+  actor.position.set(-48+10*progress,-21.7,-46+28*progress);
+  const u=travel,z=actor.position.z;
+  const theta=-.51*u+(1-u)*orient(),dist=Math.hypot(camera.position.x,camera.position.z);
+  const radius=dist*(1-u)+118*u;
+  broadcast.aspect=camera.aspect;broadcast.fov=32;broadcast.zoom=1;broadcast.updateProjectionMatrix();
+  broadcast.position.set(-38*u+radius*Math.sin(theta),camera.position.y*(1-u)+11*u,
+     z*u+radius*Math.cos(theta));
+  broadcast.lookAt(-38*u,7*u,z*u);
+  broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*(1-u);
+  renderer.render(scene,broadcast)
+ }
  const broadcast=new T.PerspectiveCamera(39,1,.15,800);
  const flashes=[];
  let halo;
@@ -596,16 +617,9 @@ export function build(canvas,carom){
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
+   if(actor)actor.visible=false;
    if(s.opening){
-    const {x,z,u}=s.opening;
-    broadcast.copy(camera,false);
-    broadcast.position.lerp(new V(x,5.6,z+23.5),u);
-    broadcast.lookAt(x*u,R*u,z*u);
-    broadcast.fov=32;broadcast.zoom=1;broadcast.updateProjectionMatrix();
-    broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*(1-u)+.71*u;
-    // Match the portrait ball centre, then pull back into the selected view.
-    if(u<.35)broadcast.quaternion.slerp(camera.quaternion,1-u/.35);
-    renderer.render(scene,broadcast)
+    walkOn(s.opening)
    }else if(s.shotView){
     const {x,z,bearing,cut}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
@@ -678,10 +692,13 @@ function overhead(canvas,carom){
    const view=s.shotView;
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
    if(s.opening){
-    const {x,z:cz,u}=s.opening;
-    const ratio=base*(1-u)+h*.072*u;
-    g.translate(ox+(w/2-ox)*u,oy+(.855*h-oy)*u);
-    g.scale(ratio,ratio);g.rotate(rot);g.translate(-x*u,-cz*u)
+    const {art,pose,progress,travel:u}=s.opening;
+    const height=Math.min(h*.87,w*1.2),width=height*.75;
+    g.save();g.globalAlpha=Math.min(1,3*u);
+    g.drawImage(art,pose%4*384,pose<4?0:512,384,512,w*(.5-(1-progress)*.18)-width/2,(h-height)*.44,width,height);g.restore();
+    const ratio=base*(1-u)+w*.022*u;
+    g.translate(ox,oy*(1-u)+h*.57*u+ratio*50*.21*u);
+    g.scale(ratio,ratio*(1-.79*u));g.rotate(rot*(1-u))
    }else if(view){
     const ratio=Math.min(w,h)/[20,37,51][view.cut];
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
@@ -730,7 +747,9 @@ function overhead(canvas,carom){
    }
    for(const b of s.balls){
     if(b.out)continue;
-    g.save();g.translate(b.x,b.z);g.rotate(-rotation+(b.roll||0));const size=1-(b.drop||0)*.94;g.scale(size,size);
+    g.save();g.translate(b.x,b.z);
+    if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u));g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
+    g.rotate(-rotation+(b.roll||0));const size=1-(b.drop||0)*.94;g.scale(size,size);
     circle(.18,.26,1.23,'#0005');
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
