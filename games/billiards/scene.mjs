@@ -1,7 +1,7 @@
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d18';
+import {R,holes,guideSegments} from './physics.mjs?v=3d27';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -82,6 +82,10 @@ function felt(g,w,h,carom){
  f.addColorStop(0,carom?'#4792c8':'#229274');
  f.addColorStop(.54,carom?'#25649a':'#0b725d');f.addColorStop(1,carom?'#133b65':'#043735');
  g.fillStyle=f;g.fillRect(0,0,w,h);
+ for(const at of [.25,.75]){
+  const pool=g.createRadialGradient(.5*w,at*h,12,.5*w,at*h,.49*w);
+  pool.addColorStop(0,'#d8ffe91c');pool.addColorStop(1,'#b5e6ff00');g.fillStyle=pool;g.fillRect(0,0,w,h)
+ }
  const a=g.getImageData(0,0,w,h);
  for(let i=0;i<a.data.length;i+=4){const n=(rnd()-.5)*9;for(let j=0;j<3;j++)a.data[i+j]+=n}
  g.putImageData(a,0,0);
@@ -97,7 +101,7 @@ function felt(g,w,h,carom){
   edge.addColorStop(0,'#00121ee0');edge.addColorStop(.25,'#00121e60');edge.addColorStop(1,'#00121e00');
   g.fillStyle=edge;g.fillRect(-a/2,-b/2,a,100);g.restore();
  }
- g.fillStyle='#ffffff4a';if(!carom)g.fillRect(0,h*.75,w,1);
+ g.fillStyle='#ffffff29';if(!carom)g.fillRect(0,h*.75,w,1);
  g.textAlign='center';g.font='bold 28px Georgia';g.fillStyle='#00142a44';g.fillText('O J J U D A',w/2,h*.58);
  g.font='14px Georgia';g.fillText('B I L L I A R D S    C L U B',w/2,h*.6);
 }
@@ -316,7 +320,7 @@ export function build(canvas,carom){
  const brass=mat(0xdba967,{specular:0xffe2ba,shininess:63}),black=mat(0x131421),rubber=mat(carom?0x155c97:0x00625f),
  wood=mat(0xffffff,{map:texture(512,1024,g=>{
   g.scale(2,2);
-  g.fillStyle='#512b24';g.fillRect(0,0,256,512);
+  g.fillStyle='#381f20';g.fillRect(0,0,256,512);
   for(let i=0;i<340;i++){g.strokeStyle=rnd()>.5?'#fcc27e26':'#10030c40';g.beginPath();g.moveTo(i,0);g.bezierCurveTo(i-23,160,i+18,294,i,512);g.stroke()}
   const strip=g.createLinearGradient(0,0,256,0);
   for(const [p,c] of [[0,'#1f0c10aa'],[.09,'#f5b57951'],[.17,'#f4ac6700'],[.84,'#250a1255'],[1,'#ffc27442']])strip.addColorStop(p,c);
@@ -499,20 +503,29 @@ export function build(canvas,carom){
   const finish=new T.MeshStandardMaterial({
    map:carom||!n?null:texture(labelSize,labelSize/2,g=>enamel(g,n,carom,labelSize),anisotropy),
    color:carom?[0xfffff0,0xffbc00,0xda1521,0xda1521][n]:n?0xffffff:0xfffff0,
-   roughness:.27,metalness:0
+   roughness:.225,metalness:0
   });
   finish.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
     // Overhead fixtures stay over the table as the camera orbits.
     vec3 reflected=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
-    float rim=pow(1.0-max(0.,dot(eye,normal)),3.);
+    float rim=pow(1.0-clamp(dot(eye,normal),0.,1.),3.);
     float railLight=1.-smoothstep(.025,.065,abs(abs(reflected.x)-.28));
     float panels=smoothstep(.62,.82,reflected.y);
     float sky=smoothstep(.04,.48,reflected.y);
-    outgoingLight*=.72+.29*sky;
+    vec3 worldNormal=inverseTransformDirection(normal,viewMatrix);
+    float floorLight=smoothstep(.04,.92,-worldNormal.y);
+    float contact=1.-.58*smoothstep(.69,1.,-worldNormal.y);
+    float strip=(1.-smoothstep(.012,.048,abs(reflected.y-.43)))
+                *(1.-smoothstep(.38,.53,abs(reflected.x)))*max(0.,reflected.z);
+    float sideWindow=pow(max(0.,dot(reflected,normalize(vec3(-.9,.27,-.45)))),38.);
+    outgoingLight*=(.71+.29*sky)*contact;
+    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact;
+    outgoingLight+=vec3(.82,.91,1.)*(strip*.27+sideWindow*.35);
+    outgoingLight+=vec3(.97,.57,.21)*rim*.23*smoothstep(.14,.7,reflected.x);
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
-    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*.36;
+    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*.43;
     #include <opaque_fragment>
    `);
   };
@@ -544,8 +557,26 @@ export function build(canvas,carom){
   });
   traceSource=frames;
  }
+ const maple=mat(0xffffff,{map:texture(128,512,(g,w,h)=>{
+  const finish=g.createLinearGradient(0,0,0,h);
+  for(const [p,c] of [[0,'#683825'],[.2,'#cc8a51'],[.55,'#ebbe84'],[1,'#fff1bd']])finish.addColorStop(p,c);
+  g.fillStyle=finish;g.fillRect(0,0,w,h);
+  for(let i=0;i<30;i++){
+   g.strokeStyle=i%2?'#5a2e182c':'#ffead730';g.beginPath();g.moveTo(i*4,0);
+   g.quadraticCurveTo(i*4+9,270,i*4,512);g.stroke()
+  }
+  for(let i=0;i<4;i++){
+   g.fillStyle='#112631';g.strokeStyle='#d49b45';g.lineWidth=2;
+   g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+16,148);g.lineTo(i*32+32,0);g.fill();g.stroke()
+  }
+ },anisotropy),shininess:62});
+ const grip=mat(0xffffff,{map:texture(128,512,(g,w,h)=>{
+  g.fillStyle='#202531';g.fillRect(0,0,w,h);
+  g.strokeStyle='#b0c3c539';for(let i=0;i<512;i+=4){g.beginPath();g.moveTo(0,i);g.lineTo(w,i+4);g.stroke()}
+  for(const y of [16,27,477,488]){g.fillStyle='#e4b770';g.fillRect(0,y,w,5)}
+ },anisotropy)});
  const stick=new T.Group();scene.add(stick);
- for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,mat(0xeaba77)],[29,30,.5,.52,brass],[30,55,.52,.64,black]]){
+ for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,maple],[29,30,.5,.52,brass],[30,55,.52,.64,grip]]){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
@@ -763,7 +794,8 @@ export function build(canvas,carom){
     if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
-    m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
+    m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;
+    sh.position.set(x+.09,.03,z+.07);sh.scale.setScalar(1-drop*.72)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
@@ -784,8 +816,11 @@ export function build(canvas,carom){
       .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue}=guideSegments(s,a,contact,p);
-    ring.position.set(q.x,R,q.z);line(lines[0],c.x,c.z,q.x,q.z);
+    const c=s.balls[s.cue||0],{q,object,cue,stop}=guideSegments(s,a,contact,p);
+    const end=!s.online&&stop||q;
+    ring.material.color.set(end===q?0xfffdf0:0xffb34a);
+    lines[0].material.color.set(end===q?0xfff5df:0xffbf6a);
+    ring.position.set(end.x,R,end.z);line(lines[0],c.x,c.z,end.x,end.z);
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
@@ -799,7 +834,9 @@ export function build(canvas,carom){
     const pan=u*u*u;
     const x=c.x+(look.x-c.x)*pan,z=c.z+(look.z-c.z)*pan;
     broadcast.aspect=camera.aspect;broadcast.zoom=camera.zoom**u;
-    broadcast.fov=32*v+camera.fov*u;broadcast.updateProjectionMatrix();
+    // Match the cue diameter of the portrait film, including on short, wide screens.
+    const openingFov=2*Math.atan(Math.tan(16*Math.PI/180)/Math.min(1,camera.aspect*16/9))*180/Math.PI;
+    broadcast.fov=openingFov*v+camera.fov*u;broadcast.updateProjectionMatrix();
     broadcast.projectionMatrix.elements[8]=camera.projectionMatrix.elements[8]*u;
     broadcast.projectionMatrix.elements[9]=camera.projectionMatrix.elements[9]*u;
     broadcast.position.set(x+Math.sin(angle)*radius,5*Math.pow(camera.position.y/5,u),z+Math.cos(angle)*radius);
@@ -942,8 +979,9 @@ export function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const {q,object,cue}=guideSegments(s,a,contact,p);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
-    g.beginPath();g.arc(q.x,q.z,R,0,tau);g.stroke();
+    const {q,object,cue,stop}=guideSegments(s,a,contact,p),end=!s.online&&stop||q;
+    line(c.x,c.z,end.x,end.z,.12,end===q?'#ffffeb':'#ffbf6a');
+    g.beginPath();g.arc(end.x,end.z,R,0,tau);g.stroke();
     if(object)line(...object,.14,'#ffdc66');
     if(cue)line(...cue,.14,'#a4f5fc')
    }

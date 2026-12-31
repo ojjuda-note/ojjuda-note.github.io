@@ -66,3 +66,38 @@ test('practice report counts completed groups without inventing legacy records',
  best[4]=1;assert.equal(practiceReport(best).review,1);
  assert.equal(practiceReport(Array(10).fill(null)).review,-1);
 });
+
+test('a weak shot stops on the marked point before the first collision',()=>{
+ const s={...missionRack(0),balls:[{n:0,x:0,z:0},{n:1,x:0,z:-36}]};
+ let count=0;
+ for(let i=0;i<24;i++)for(const p of [.05,.07,.09,.11,.13,.15]){
+  const angle=i*Math.PI/12,guide=guideSegments(s,angle,[0,0],p);
+  if(!guide.short)continue;
+  const shot=shoot(s,angle,p),[x,z]=shot.frames.at(-1);
+  assert.equal(shot.events.length,0);
+  assert(Math.hypot(x-guide.stop.x,z-guide.stop.z)<.005);count++
+ }
+ assert(count>=100);
+ const full=guideSegments(s,0,[0,0],.8);
+ assert.equal(full.q.hit.n,1);assert.equal(full.stop,undefined)
+});
+
+test('embedded short-shot markers use the speed rounded by the arcade bridge',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const host=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {nn,ta,Ke,blLocalSpeed}')();
+ for(const kind of ['pool8','carom4','carom3']){
+  const state=host.nn(kind),s={embedded:true,carom:kind!=='pool8',
+   balls:state.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on}))};
+  let count=0;
+  for(let i=0;i<28;i++)for(const p of [.05,.07,.09,.11,.13,.15,.175,.20]){
+   const a=i*Math.PI/14,g=guideSegments(s,a,[0,0],p);
+   if(!g.short)continue;
+   const shot=host.Ke(Math.sin(a),-Math.cos(a),host.blLocalSpeed(p),0,0,{},40);
+   const b=host.ta(state,shot,false).balls[0];
+   assert(Math.hypot(g.stop.x-b.x/10+25,g.stop.z-b.y/10+50)<.001);
+   count++
+  }
+  assert(count>=120)
+ }
+});

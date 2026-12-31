@@ -314,6 +314,8 @@ export function guideSegments(s,a,[english,follow]=[0,0],power=0){
  // strength and integrate only the straight approach to the first contact.
  const strength=power||.65;
  let speed=online?(120+2980*strength)/10:shotSpeed(strength);
+ // The embedded table sends integer speed in tenths of a table unit.
+ if(host&&!online)speed=Math.round(40+800*strength+1400*strength*strength)/10;
  const distance=len(q.x-origin.x,q.z-origin.z),hz=host?600:360;
  if(english||follow||power){
   let travel=0,steps=0;
@@ -323,9 +325,9 @@ export function guideSegments(s,a,[english,follow]=[0,0],power=0){
     const k=Math.min(1,Math.max(0,(speed-12)/28)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
     drag=online?loss:4.6+(loss-4.6)*k*k*(3-2*k)
    }else drag=clothDeceleration(speed);
-   speed-=drag/hz;travel+=speed/hz;steps++
+   speed-=drag/hz;travel+=Math.max(0,speed)/hz;steps++
   }
-  if(power&&travel<distance)return {q,short:true};
+  if(power&&travel<distance)return {q,short:true,stop:{x:origin.x+dx*travel,z:origin.z+dz*travel}};
   const elapsed=Math.max(0,steps-1);
   english*=Math.pow(host?1-.25/hz:.999,elapsed);
   follow*=Math.pow(host?1-.9/hz:.9978,elapsed)

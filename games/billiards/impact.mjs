@@ -1,28 +1,16 @@
-// Short, non-musical contact impulses. Each body has independent resonances,
-// a broadband attack and its own decay. Build once, then vary speed per hit.
-const profiles={
- cue:[.084,685,1750,.018,.32,.009],
- hit:[.055,1540,3490,.009,.57,.0038],
- rail:[.132,206,465,.025,.21,.016],
- pot:[.254,132,320,.034,.41,.023]
-};
+import {clips} from './foley.mjs?v=1';
+
+// A short cue, cloth or leather transient must be ready on the first tap,
+// even in an iframe where decodeAudioData may only run after user activation.
+const decode=Float32Array.from({length:256},(_,i)=>
+ Math.sign(i-128)*(256**(Math.abs(i-128)/127)-1)/255);
 export function impactPCM(kind,rate){
- const [duration,low,high,decay,noise,tail]=profiles[kind];
- const data=new Float32Array(Math.ceil(rate*duration));
- let seed=low,filtered=0;
- for(let i=1;i<data.length-1;i++){
-  const t=i/rate;
-  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
-  const white=seed/2147483648-1;
-  filtered+=(white-filtered)*(kind==='hit' ? .82 : kind==='cue' ? .54 : .19);
-  const body=(u,f)=>Math.sin(Math.PI*2*f*u);
-  let value=.63*body(t,low)*Math.exp(-t/decay)+.29*body(t,high)*Math.exp(-2*t/decay)
-    +noise*filtered*Math.exp(-t/tail);
-  if(kind==='pot'&&t>.062){
-   const u=t-.062;
-   value+=.46*(body(u,94)+.6*filtered)*Math.exp(-u/.037)*Math.min(1,u*1400)
-  }
-  data[i]=Math.tanh(value)*Math.min(1,t*5000,(duration-t)*180)
+ const src=atob(clips[kind]),step=32000/rate;
+ const data=new Float32Array(Math.ceil(src.length/step));
+ for(let i=0;i<data.length;i++){
+  const p=i*step,k=Math.floor(p),f=p-k;
+  const a=decode[src.charCodeAt(k)],b=decode[src.charCodeAt(Math.min(src.length-1,k+1))];
+  data[i]=a+(b-a)*f
  }
  return data
 }
