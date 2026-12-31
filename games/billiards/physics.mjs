@@ -88,7 +88,23 @@ export function shoot(s,angle,power,side=0,top=0){
       for(const [axis,limit,u,w] of [['x',25,'vx','vz'],['z',50,'vz','vx']]){
         const sign=Math.sign(b[axis]);
         if(Math.abs(b[axis])<=limit-R)continue;
-        if(axis==='x'?Math.abs(b.z)>47.2||Math.abs(b.z)<2.36:Math.abs(b.x)>22.2)continue;
+        // Round the contact normal around each exposed cushion end.
+        // Match the visible 44.8 and 44.6 unit rail segments.
+        const other=axis==='x'?'z':'x',along=Math.abs(b[other]);
+        const end=axis==='x'?(along<2.6?2.6:along>47.4?47.4:null):along>22.3?22.3:null;
+        if(end!==null){
+          const dx=b[axis]-sign*limit,dy=b[other]-Math.sign(b[other]||1)*end;
+          const distance=len(dx,dy);
+          if(distance>=R||!distance)continue;
+          const nx=dx/distance,ny=dy/distance;
+          b[axis]+=nx*(R-distance);b[other]+=ny*(R-distance);
+          const impact=-(nx*b[u]+ny*b[w]);
+          if(impact>0){
+            b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
+            events.push({type:'rail',n:b.n,t,v:impact});
+          }
+          continue;
+        }
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);

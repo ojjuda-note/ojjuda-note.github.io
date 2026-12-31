@@ -79,7 +79,7 @@ test('shot camera is close to the cue, aligned for all directions',()=>{
 
 import {missionRack,missionCleared,missionStages} from '../games/billiards/mission.mjs';
 test('five one-shot missions are physically achievable, including a bank',()=>{
- const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13981956,.65]];
+ const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13621956,.65]];
  assert.equal(missionStages.length,solutions.length);
  for(const [i,[a,p]] of solutions.entries()){
   const s=missionRack(i),shot=shoot(s,a,p);
