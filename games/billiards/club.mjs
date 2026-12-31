@@ -879,6 +879,15 @@ function highlights(){
  if(!gallery.hidden)gallery.querySelector('span').textContent=r.title
 }
 function openMenu(){
+ // Keep the exit action stable even when a short replay is about to end.
+ if(!panel.open&&clip?.replay&&clip.paused==null){
+  const viewing=clip;
+  pauseReplay(true);
+  panel.onclose=()=>{
+   panel.onclose=null;
+   if(clip===viewing&&!viewing.held&&!moving)pauseReplay(false)
+  }
+ }
  highlights();
  updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
@@ -945,7 +954,7 @@ $('demo').onclick=()=>{
  clip={base,frames,events,direction,demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
-$('replay').onclick=()=>{if(clip?.replay){const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
  if(advice.open)return;
  if(panel.open||$('english').open||precision.open||e.target===$('seek'))return;
