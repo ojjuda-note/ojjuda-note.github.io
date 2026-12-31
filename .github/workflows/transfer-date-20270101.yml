@@ -11,12 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Verify pinned base and regenerate only data
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD~2)" = "0364e4378424fa1e91e123a42afbb2629da34239"
+          test "$(git rev-parse HEAD~3)" = "0364e4378424fa1e91e123a42afbb2629da34239"
           node <<'NODE'
           const fs=require('node:fs'),cp=require('node:child_process');
           const paths=["features/date-guide/places.json","ops/date-guide-audit.json","features/date-guide/exclusions.json"],input=["c37b2e7d79c2fdf1ba4a714748c7a73d8d9e8b70","8946cff24974b2b77fb8b6bc502e1b0a637050a3","62f793a283341122211e4e3678814200f3d26c82"],output=["2abaf079b19373e096590bc0d63d03fe5b5e08d7","0bf4b567b1f7d46e6068cce0f54010930ee18e50","3bf7dca7ed14f38ba5457cd46378aa6959990a94"],day="2027-01-01";
@@ -35,7 +35,9 @@ jobs:
           check(output);
           NODE
           node features/date-guide/validate.mjs
-          node --test tests/date-guide/*.cjs tests/doori/date-planner.cjs
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm_config_fetch_retries=3 npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+          export DOORI_TEST_NODE_MODULES="$PWD/tests/node_modules"
+          node --test tests/date-guide/*.cjs tests/doori/date-model.cjs tests/doori/date-planner.cjs tests/doori/date-storage.cjs tests/doori/date-transport.cjs tests/doori/date-map.cjs
           node scripts/check-source-layout.mjs
           git diff --check
           git add features/date-guide/places.json ops/date-guide-audit.json features/date-guide/exclusions.json
