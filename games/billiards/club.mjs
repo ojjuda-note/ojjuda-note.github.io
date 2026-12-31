@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {timeline,decorate,cinema} from './flair.mjs?v=2';
 import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d22';
+import {build,overhead} from './scene.mjs?v=3d23';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -374,7 +374,7 @@ function playback(shot,t){
 }
 function frame(base,frames,t,world){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
- return {...base,balls:base.balls.map((ball,j)=>{
+ return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>{
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);

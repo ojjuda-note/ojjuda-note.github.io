@@ -1,3 +1,4 @@
+import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
@@ -495,6 +496,7 @@ export function build(canvas,carom){
   });
   debris.instanceMatrix.needsUpdate=debris.instanceColor.needsUpdate=true
  }
+ const rollOrigins=new WeakMap(),rollDelta=new T.Quaternion();
  function ball(n){
   const finish=new T.MeshStandardMaterial({
    map:carom||!n?null:texture(labelSize,labelSize/2,g=>enamel(g,n,carom,labelSize),anisotropy),
@@ -631,8 +633,9 @@ export function build(canvas,carom){
   const budget=zoom>1.35?3450000:2450000;
   const maxDpr=zoom>1.35?3:2;
   const ratio=motionScale*Math.min(devicePixelRatio,maxDpr,Math.sqrt(budget/(w*h)));
-  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setPixelRatio(ratio);
-  renderer.setSize(w,h,false)
+  // setPixelRatio also resizes; submit a single buffer resize instead.
+  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setDrawingBufferSize(w,h,ratio);
+  else renderer.setSize(w,h,false)
  }
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
@@ -747,16 +750,25 @@ export function build(canvas,carom){
    if(!changed&&!dirty)return;dirty=false;
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);
+   let origins;
+   if(s.rollFrames){
+    origins=rollOrigins.get(s.rollFrames);
+    if(!origins){origins=[];rollOrigins.set(s.rollFrames,origins)}
+   }
    s.balls.forEach(({x,z,out,n,drop=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;
+    if(origins&&(!origins[i]||origins[i].n!==n))origins[i]={n,q:m.quaternion.clone()};
     if(out)return;
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
-    if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/R);
-    if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
+    if(origins){
+     rollDelta.fromArray(tapeRoll(s.rollFrames,i,s.rollTime,s.rollWorld,R)).normalize();
+     m.quaternion.copy(origins[i].q).premultiply(rollDelta)
+    }else if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/R);
+    if(!origins&&guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
     m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;sh.position.set(x+.23,.03,z+.18);sh.scale.setScalar(1-drop*.72)
