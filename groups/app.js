@@ -162,10 +162,18 @@ function cacheMedia(path,blob){
  mediaCache.set(path,{url,bytes});mediaBytes+=bytes;trimMediaCache(path);
  return url;
 }
+function mediaDeadline(work, ms=12000, abort){
+ let timer;
+ return Promise.race([Promise.resolve(work),new Promise((_,reject)=>{timer=setTimeout(()=>{abort?.();reject(Error('사진을 불러오는 시간이 길어졌어요.'));},ms);})]).finally(()=>clearTimeout(timer));
+}
 function pumpMedia(){
  while(mediaActive<MEDIA_PARALLEL&&mediaQueue.length){
   const job=mediaQueue.shift();mediaActive++;
-  Promise.resolve().then(()=>client.storage.from(bucket).download(job.path)).then(({data,error})=>{
+  Promise.resolve().then(()=>{
+   const controller=new AbortController();
+   const download=client.storage.from(bucket).download(job.path,{}, {signal:controller.signal});
+   return mediaDeadline(download,12000,()=>controller.abort());
+  }).then(({data,error})=>{
    if(error)throw error;
    if(job.generation!==mediaGeneration||job.owner!==user?.id)throw Error('사진 요청이 만료됐어요.');
    job.resolve(cacheMedia(job.path,data));
@@ -364,7 +372,7 @@ ${!r?`<section class="toolbar directory-toolbar"><form class="group-search-form"
 `<div class="room-context"><p class="muted">${r.description?'<span class="room-desc" title="'+esc(r.description)+'">'+esc(r.description)+'</span>':''}<span class="room-count">${r.member_count}명</span> ${Age.badge(r)}</p></div>
 ${r.password_confirmation_required&&r.age_eligible!==false?`<form class="group-access-form" data-unlock-room>${passwordField('그룹 비밀번호','current-password',true)}<p class="error" role="alert"></p><button class="primary" type="submit">비밀번호 확인</button></form>`:r.deleting?`<div class="empty"><strong>그룹 삭제를 마무리해 주세요.</strong><button data-action="resume-delete" class="danger">삭제 계속하기</button></div>`:r.age_eligible===false?`<div class="empty">${Age.note(r)}${r.owner_id===user.id?'<p>그룹 관리에서 연령 조건을 변경하거나 그룹을 삭제할 수 있어요.</p>':'<button data-action="age-leave" class="danger">그룹 나가기</button>'}</div>`:
 `<div class="toolbar room-toolbar"><div class="view" role="group" aria-label="보기 방식"><button type="button" data-view="list" class="${view==='list'?'active':''}" aria-pressed="${view==='list'}">게시글</button><button type="button" data-view="calendar" class="${view==='calendar'?'active':''}" aria-pressed="${view==='calendar'}">캘린더</button>${integrated&&options.play?'<button type="button" data-action="play-together">게임</button>':''}</div><form class="group-search-form" data-group-search="posts" role="search"><input type="search" id="search" maxlength="100" enterkeyhint="search" value="${esc(queryDraft)}" placeholder="검색" aria-label="게시글과 일정 검색"><button type="submit" class="group-search-button" aria-label="게시글과 일정 검색" title="검색">${searchIcon}</button></form><button type="button" class="room-compose" data-action="compose" aria-label="새 글 올리기">＋ ${view==='calendar'||filter==='event'?'약속':'올리기'}</button></div>
-<div class="filter-row">${[['all','전체'],['post','글·사진·동영상'],['event','약속']].map(([id,label])=>`<button type="button" class="filter ${filter===id?'active':''}" data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}<span id="result-caption" class="room-sort">최근 올린 순서</span><button type="button" class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button></div>`}`}`;
+<div class="filter-row">${[['all','전체'],['post','글·사진·동영상'],['event','약속']].map(([id,label])=>`<button type="button" class="filter ${filter===id?'active':''}" data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}<span id="result-caption" class="room-sort">최근 올린 순서</span><button type="button" class="quiet" data-action="clear-date" ${date?'':'hidden'}>날짜 선택 해제</button></div><div id="calendar" ${view==='calendar'?'':'hidden'}></div><div id="group-fresh-start" class="group-fresh-start" hidden></div><section id="feed" class="feed" aria-live="polite"></section><button id="load-more" class="more" hidden>더 보기</button></div>`}`}`;
 $('#app').onclick=handleClick;
 applyCovers($('#app'));
 const unlockForm=$('[data-unlock-room]');
@@ -522,6 +530,7 @@ async function loadFeed(append=false,{quiet=false}={}){
  if(!append&&beginResults(box,[roomId,filter,query,date,view,view==='calendar'?month:null],$('#load-more'))){
   posts=[];more=false;clearMedia();
   $('#result-caption').textContent='';
+  if($('#group-fresh-start'))$('#group-fresh-start').hidden=true;
  }
  try{
   const payload={room_id:roomId,filter,query,date,before:last?.created_at,before_id:last?.id};
@@ -534,6 +543,13 @@ async function loadFeed(append=false,{quiet=false}={}){
   more=data.length>40;const incoming=data.slice(0,40),next=append?[...new Map([...posts,...incoming].map(p=>[p.id,p])).values()]:incoming;
   if(append){const ids=new Set(posts.map(p=>p.id));box.insertAdjacentHTML('beforeend',incoming.filter(p=>!ids.has(p.id)).map(postCard).join(''));}
   else if(signatures.get(box)!==JSON.stringify(next)+(next.length?'':query?'search':date?'dated':'all')){clearMedia();box.innerHTML=next.map(postCard).join('')||`<div class="empty"><strong>${query?'검색한 글이나 일정이 없어요.':date?'이 날짜의 기록이 없어요.':'아직 올라온 기록이 없어요.'}</strong></div>`;}
+  const prompt=$('#group-fresh-start');
+  if(prompt&&!append){
+   const lastPost=Date.parse(next[0]?.created_at??'');
+   const quietRoom=!query&&!date&&filter==='all'&&view==='list'&&(!Number.isFinite(lastPost)||Date.now()-lastPost>=7*86400000);
+   prompt.hidden=!quietRoom;
+   prompt.innerHTML=quietRoom?'<span>최근 새 글이 없어요. 오늘의 이야기나 소식을 먼저 나눠 보세요.</span><button type="button" data-action="compose">새 글 쓰기</button>':'';
+  }
   posts=next;signatures.set(box,JSON.stringify(posts)+(posts.length?'':query?'search':date?'dated':'all'));if(days)renderCalendar(days);$('#load-more').hidden=!more;
   $('#result-caption').textContent=date?`${date.replaceAll('-','.')}의 기록 · 최근 올린 순서`:'최근 올린 순서';$('[data-action=clear-date]').hidden=!date;
   if(firstPage&&next[0]){
@@ -709,18 +725,34 @@ function openGallery(p,start=0){
 async function loadMedia(slot,p,f,priority=0){
  if(!slot||slot.dataset.loaded||!f)return;
  slot.dataset.loaded='loading';const owner=user?.id;
- slot.textContent='🌿 사진을 준비하고 있어요…';
+ slot.textContent=f.mime.startsWith('video/')?'동영상을 불러오는 중…':'사진을 불러오는 중…';
  try{
   let url;
-  if(f.preview_path){try{url=await requestMedia(f.preview_path,priority);}catch{url=await requestMedia(f.path,priority);}}
-  else url=await requestMedia(f.path,priority);
+  const video=f.mime.startsWith('video/');
+  async function ready(path){
+   const candidate=await mediaDeadline(requestMedia(path,priority),15000);
+   if(!video){
+    const probe=new Image();probe.src=candidate;
+    if(typeof probe.decode==='function'){
+     try{await mediaDeadline(probe.decode(),5000);}
+     catch(error){
+      const entry=mediaCache.get(path);
+      if(entry?.url===candidate){mediaCache.delete(path);mediaBytes-=entry.bytes;URL.revokeObjectURL(candidate);}
+      throw error;
+     }
+    }
+   }
+   return candidate;
+  }
+  if(f.preview_path&&!video){try{url=await ready(f.preview_path);}catch{url=await ready(f.path);}}
+  else url=await ready(f.path);
   if(!slot.isConnected||owner!==user?.id)return;
-  const video=f.mime.startsWith('video/'),el=document.createElement(video?'video':'img');
+  const el=document.createElement(video?'video':'img');
   el.src=url;
   if(video){el.controls=true;el.playsInline=true;el.preload='metadata';}
   else{el.alt=f.name||'그룹 사진';el.decoding='async';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','사진 크게 보기');const show=()=>openGallery(p,+slot.dataset.mediaIndex);el.onclick=show;el.onkeydown=e=>{if(e.key==='Enter')show();};}
   slot.replaceChildren(el);slot.dataset.loaded='yes';
- }catch(e){if(!slot.isConnected||owner!==user?.id)return;delete slot.dataset.loaded;slot.innerHTML=`<button data-load-media="${p.id}" data-index="${p.media.indexOf(f)}">첨부를 불러오지 못했어요. 다시 시도</button>`;}
+ }catch(e){if(!slot.isConnected||owner!==user?.id)return;delete slot.dataset.loaded;slot.innerHTML=`<button class="media-retry" data-load-media="${p.id}" data-index="${p.media.indexOf(f)}"><span aria-hidden="true">▧</span><strong>사진을 불러오지 못했어요.</strong><small>눌러서 다시 시도</small></button>`;}
 }
 async function handleClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;try{
 if(b.dataset.action==='room-menu'){toggleRoomMenu();return;}

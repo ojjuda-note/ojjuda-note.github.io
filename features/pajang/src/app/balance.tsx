@@ -230,6 +230,19 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
               {editing&&<button type="button" className="textbtn" disabled={pending} onClick={()=>setEditing(false)}>취소</button>}
             </div>
           </>:<>
+            {voted?<div className="balance-follow">
+              <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
+                <label className="balance-reason-label" htmlFor="balance-reason">속마음 한마디 (선택)</label>
+                <textarea id="balance-reason" rows={2} value={reason} aria-invalid={maskedTextLength(reason)>heartLimit||undefined}
+                  placeholder="선택한 이유를 적어 보세요"
+                  onChange={event=>{reasonDirty.current=event.target.value.trim()!==(data?.mine?.reason??"").trim();setReason(event.target.value);}} disabled={pending}/>
+                <div className="balance-reason-foot">
+                  <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>
+                  <button type="submit" className="textbtn"
+                    disabled={pending||maskedTextLength(reason)>heartLimit||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
+                </div>
+              </form>
+            </div>:null}
             <div className="balance-results">
               {choices.map((choice,index)=>{
                 const value=percent(index);
@@ -244,19 +257,6 @@ function BalanceHeroWindow({station,active,onToast,onBuySignals,onPastQuestions,
             </div>
             {notes&&voted&&notes[mine]?
               <p className="balance-read"><span>{letter(mine)}를 고른 사람</span>{notes[mine]}</p>:null}
-            {voted?<div className="balance-follow">
-              <form className="balance-reason" onSubmit={event=>{event.preventDefault();void record(mine,false,reason);}}>
-                <label className="pajang-screen-reader" htmlFor="balance-reason">한 줄 속마음</label>
-                <textarea id="balance-reason" rows={2} value={reason} aria-invalid={maskedTextLength(reason)>heartLimit||undefined}
-                  placeholder="속마음 적기 (선택)"
-                  onChange={event=>{reasonDirty.current=event.target.value.trim()!==(data?.mine?.reason??"").trim();setReason(event.target.value);}} disabled={pending}/>
-                <div className="balance-reason-foot">
-                  <span className="counter">{maskedTextLength(reason)} / {heartLimit}</span>
-                  <button type="submit" className="textbtn"
-                    disabled={pending||maskedTextLength(reason)>heartLimit||reason.trim()===(data?.mine?.reason??"").trim()}>남기기</button>
-                </div>
-              </form>
-            </div>:null}
             <div className="balance-actions">
               <button type="button" className="textbtn" disabled={pending} onClick={()=>setEditing(true)}>
                 {skipped?"다시 고르기":"선택 바꾸기"}

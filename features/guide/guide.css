@@ -27,3 +27,5 @@
 .viewer-image[data-portrait] img{max-width:min(100%,560px)}
 .viewer-original{font-size:12px;white-space:nowrap;color:var(--green);text-decoration:underline}
 .viewer-toolbar{flex-wrap:wrap}
+
+.viewer-image #viewer-load{min-height:110px;display:grid;place-items:center;padding:20px;text-align:center;color:var(--ink)}.viewer-image #viewer-load[hidden],.viewer-image img[hidden]{display:none}

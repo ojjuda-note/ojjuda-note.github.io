@@ -61,7 +61,11 @@ async function fixture(t,{component='day',props={},rpc=()=>({data:page(),error:n
   w.clearInterval=id=>intervals.delete(id);
   w.pajangArt={};w.component=component;
   w.props={station:clone(station),active:true,...(component==='hero'?heroActions:component==='feed'?feedActions:{day:clone(day),...dayActions}),...props};
-  w.OjjudaGetClient=async()=>({rpc:async(name,args)=>{calls.push({name,args:clone(args)});return rpc(name,args);}});
+  const db={auth:{getSession:async()=>({data:{session:{access_token:'member-token',user:{id:'account-one',is_anonymous:false}}},error:null}),
+    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    rpc(name,args){calls.push({name,args:clone(args)});const query=Promise.resolve(rpc(name,args));
+      query.setHeader=()=>query;query.abortSignal=()=>query;return query;}};
+  w.OjjudaGetClient=async()=>db;
   w.eval(await bundle());
   t.after(()=>{w.unmount();w.close();});
   await wait(()=>w.document.querySelector('#root')?.children.length);
@@ -90,7 +94,7 @@ test('a balance draft survives station refresh, polling and returning to the sam
 test('a stale poll cannot overwrite a just-saved balance reason',async t=>{
   let reads=0,finishPoll;
   const f=await fixture(t,{component:'hero',rpc:(name,args)=>{
-    if(name==='pajang_balance_vote')return {data:{...clone(balance),mine:{choice:0,reason:args.p_reason}},error:null};
+    if(name==='pajang_balance_vote_with_location')return {data:{...clone(balance),mine:{choice:0,reason:args.p_reason}},error:null};
     if(++reads===2)return new Promise(resolve=>{finishPoll=()=>resolve({data:clone(balance),error:null});});
     return {data:clone(balance),error:null};
   }});
@@ -99,11 +103,11 @@ test('a stale poll cannot overwrite a just-saved balance reason',async t=>{
   const form=f.w.document.querySelector('.balance-reason');
   form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
   form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));
-  await wait(()=>f.calls.some(call=>call.name==='pajang_balance_vote'));
+  await wait(()=>f.calls.some(call=>call.name==='pajang_balance_vote_with_location'));
   await wait(()=>!f.w.document.querySelector('#balance-reason').disabled);
   finishPoll();await turn();await turn();
   assert.equal(f.w.document.querySelector('#balance-reason').value,'새로 저장한 속마음');
-  assert.equal(f.calls.filter(call=>call.name==='pajang_balance_vote').length,1);
+  assert.equal(f.calls.filter(call=>call.name==='pajang_balance_vote_with_location').length,1);
   assert.equal(f.w.document.querySelector('.balance-reason button').disabled,true,'the saved baseline is current');
 });
 

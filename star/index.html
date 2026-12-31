@@ -25,7 +25,7 @@
 <link rel="stylesheet" data-skin="depth" href="./depth.css" media="not all">
 <link rel="stylesheet" data-sky href="./location-access.css?v=20261226-evening3">
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
-<link rel="stylesheet" data-sky href="./night.css?v=20261230-evening1">
+<link rel="stylesheet" data-sky href="./night.css?v=20261231-evening1">
 <link rel="stylesheet" data-skin="sleep" media="not all" href="../sleep/sleep.css?v=19">
 <link rel="stylesheet" href="./modes.css?v=20261230-evening1">
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
@@ -71,7 +71,7 @@
 <div class="map-mode-stack"><div class="mode-switch" role="navigation" aria-label="오쭈다 별밤 모드">
   <a href="./" aria-current="page">밤하늘</a>
   <a href="./sleep.html">숙면</a><ojjuda-app-switcher current="star"></ojjuda-app-switcher>
-</div><p id="cloudPreview" hidden role="status"></p></div>
+</div></div>
 <nav class="explore-nav" aria-label="하늘 더 보기"><a href="./stories.html"><svg aria-hidden="true"><use href="#i-book"/></svg>별 이야기</a><button type="button" id="weatherOpen" disabled aria-busy="true" aria-haspopup="dialog" aria-controls="nightWeather">날씨</button><span class="star-styles" role="radiogroup" aria-label="별 표현"><label><input type="radio" name="star-style" value="simple" autocomplete="off"><span>단순 별</span></label><label><input type="radio" name="star-style" value="realistic" autocomplete="off" checked><span><i>리얼리티 별</i><b>사실적</b></span></label></span><button type="button" id="shareSky"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8.5 10.5 7-4m-7 7 7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg><span aria-live="polite">공유하기</span></button><button type="button" class="music-toggle" id="guitarMusic" aria-label="기타 배경음악" title="기타 배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.6V6.4l11-2.5v11.3M9 9.4l11-2.5"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="15.7" rx="2.5" ry="2"/><path class="music-slash" d="m3 3 18 18"/></svg></button></nav>
 <div class="ground-mask"><p data-ojjuda-day-context class="sky-day-context" hidden></p><button type="button" id="skyForecast" aria-haspopup="dialog" aria-controls="nightWeather" hidden>날씨 확인 중…</button><nav id="groundBanners" class="ground-links" inert aria-label="앱 테스터 모집">
 <a class="service-tester" href="/tester/?from=star" target="_top" aria-label="오쭈다 앱 14일 테스터 참여 신청"><img class="service-art" src="/brand/ojjuda-logo.svg" alt="" width="48" height="48"><span class="service-copy"><strong>오쭈다 앱 14일 테스터 참여</strong><span class="service-description">6개 앱 먼저 써보기</span><span class="service-short">테스터 참여</span></span></a>
@@ -83,6 +83,7 @@
 <div id="skyLoad" class="sky-load"><p id="skyLoadMessage" role="status" aria-live="polite">하늘 지도를 불러오는 중이에요.</p><button type="button" id="skyLoadRetry" hidden>다시 불러오기</button></div>
 <div id="toast" role="status" hidden></div>
 </div>
+<p id="cloudPreview" hidden role="status"></p>
 <nav class="mapbar" aria-label="별지도 도구"><div class="layers">
 <button type="button" id="planetPicker" aria-label="달·행성 찾기" class="layer planet-tool" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#i-planet"/></svg>달·행성</button>
 <button type="button" id="satellitePicker" class="layer" aria-label="인공위성 찾기" title="인공위성 찾기" aria-haspopup="dialog" aria-controls="satelliteFinder" disabled><svg aria-hidden="true"><use href="#i-satellite"/></svg>인공위성</button>

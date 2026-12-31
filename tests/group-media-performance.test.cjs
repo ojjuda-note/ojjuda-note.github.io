@@ -302,3 +302,25 @@ test('desktop dragging pans enlarged images without leaving a dragging state beh
   modal.querySelector('[data-close]').click();assert.equal(modal.isConnected,false);
  }finally{f.dom.window.close();}
 });
+
+test('broken thumbnails fall back to originals; stale groups get an authentic writing prompt',async()=>{
+ const f=fixture({media:[{path:photo,preview_path:preview,mime:'image/jpeg',name:'사진.jpg'}]});
+ try{
+  f.w.HTMLImageElement.prototype.decode=function(){return this.src==='blob:group-1'?Promise.reject(Error('bad thumbnail')):Promise.resolve();};
+  await until(()=>f.w.document.querySelector('.media-slot')?.dataset.loaded==='yes');
+  assert.deepEqual(f.downloads,[preview,photo]);
+  assert.match(f.w.document.querySelector('#group-fresh-start').textContent,/새 글 쓰기/);
+ }finally{f.dom.window.close();}
+});
+test('a decode failure renders a retry control instead of an indefinite preparing card',async()=>{
+ const f=fixture({media:[{path:photo,mime:'image/jpeg',name:'사진.jpg'}]});
+ try{
+  f.w.HTMLImageElement.prototype.decode=()=>Promise.reject(Error('broken image'));
+  await until(()=>f.w.document.querySelector('.media-retry'));
+  assert.match(f.w.document.querySelector('.media-retry').textContent,/다시 시도/);
+  f.w.HTMLImageElement.prototype.decode=()=>Promise.resolve();
+  f.w.document.querySelector('.media-retry').click();
+  await until(()=>f.w.document.querySelector('.media-slot')?.dataset.loaded==='yes');
+  assert.deepEqual(f.downloads,[photo,photo]);
+ }finally{f.dom.window.close();}
+});

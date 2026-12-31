@@ -153,3 +153,10 @@
 @media(max-height:490px){#cloudPreview:not([hidden]){font-size:12px}}
 .sky-app.quiet #cloudPreview{display:none}
 #view:has(#cloudPreview:not([hidden])) :is(#space,#chart){filter:brightness(.72)}
+
+/* Place cloud status in the forecast area rather than on the map labels. */
+.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > #view{height:calc(100% - 104px - env(safe-area-inset-bottom));bottom:auto}
+#cloudPreview:not([hidden]){position:absolute;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 18px);margin:0;background:#142238;color:#fff3d5;border-color:#e1c997a0;pointer-events:none}
+@media(max-height:490px){.sky-app:not(.quiet) .chart:has(> #cloudPreview:not([hidden])) > #view{height:calc(100% - 82px - env(safe-area-inset-bottom))}#cloudPreview:not([hidden]){bottom:calc(45px + env(safe-area-inset-bottom))}}
+#view .az-num{color:#e0fffa;background:#101a2cef;font-weight:700}
+#view .sky-day-context,#view #skyForecast .sky-foot,#view #skyForecast .sky-time{color:#e3eef9}

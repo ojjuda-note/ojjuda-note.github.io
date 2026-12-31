@@ -549,3 +549,12 @@ html:has(body.pj3 #station:not([hidden])){scroll-padding-bottom:calc(100px + env
   .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choices>.pj-visual-choice{min-height:52px;padding:8px 10px;gap:6px;align-items:center}
   .pj3 #station .pj-visual-today.pj-today-editorial .pj-visual-choices>.pj-visual-choice:not(:first-child)::before{left:0;right:auto;top:8px;bottom:8px;width:1px;height:auto}
 }
+
+/* The dock reserves real scrolling space on every screen, including People. */
+.pj3 #station .balance-reason-label{display:block;font-size:16px;font-weight:700;color:var(--pj-ink);margin:0 0 7px}
+.pj3 #station .match-board .notice{min-height:42px;padding:12px 14px}
+@media(max-width:700px){
+ .pj3 #station .station-layout>.station-content.wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+ .pj3 #station .station-content .match-board{padding-bottom:16px}
+ .pj3 #station .station-content :is(.matchcard,.balance-reason){scroll-margin-bottom:calc(95px + env(safe-area-inset-bottom,0px))}
+}

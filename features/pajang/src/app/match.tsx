@@ -45,9 +45,10 @@ export function MatchSummary({value,detailed=false}:{value:MatchScore;detailed?:
   </div>}</>;
 }
 
-async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{
+async function rpc<T>(name:string,args:Record<string,unknown>,signal?:AbortSignal):Promise<T>{
   const db=await window.OjjudaGetClient();
-  const {data,error}=await db.rpc(name,args);
+  const query=db.rpc(name,args);
+  const {data,error}=await (signal&&typeof query.abortSignal==="function"?query.abortSignal(signal):query);
   if(error)throw Object.assign(new Error(error.message),{code:error.code});
   return data as T;
 }
@@ -85,6 +86,9 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
   const [error,setError]=useState("");
   const request=useRef(0);
   const itemsRef=useRef<MatchPerson[]>([]);
+  const dataScope=useRef("");
+  const fetchedAt=useRef(0);
+  const scope=JSON.stringify([station.authenticated?station.me?.id??"":"",station.day,gender,revision]);
   const reload=useRef<()=>void>(()=>{});
   const more=useRef<(offset:number)=>void>(()=>{});
   const [covers,setCovers]=useState<{owner:string;photos:Record<string,BackgroundPhoto>}>({owner:"",photos:{}});
@@ -125,17 +129,28 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
   useEffect(()=>{
     let closed=false;
     const current=++request.current;
-    let reading=false,expanded=false;
+    let reading=false,expanded=false,controller:AbortController|null=null;
+    if(dataScope.current!==scope||(active&&Date.now()-fetchedAt.current>60000)){
+      dataScope.current=scope;itemsRef.current=[];setItems([]);setMeta(null);onPeople([]);setError("");
+    }
+    if(!active){setPending(false);return;}
+
     function read(append:boolean,offset=0){
       if(reading)return;
       reading=true;
       setPending(true);
-      void rpc<Board>("pajang_assessment_matches",{p_gender:gender,p_offset:offset})
+      controller=new AbortController();
+      const signal=controller.signal;
+      let timer:ReturnType<typeof setTimeout>;
+      const timeout=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{
+        controller?.abort();reject(new Error("연결이 지연되고 있어요."));
+      },12000);});
+      void Promise.race([rpc<Board>("pajang_assessment_matches",{p_gender:gender,p_offset:offset},signal),timeout])
         .then(next=>{
           if(closed||current!==request.current) return;
           const rows=append?[...new Map([...itemsRef.current,...next.items].map(item=>[item.id,item])).values()]:next.items;
           expanded=append;
-          itemsRef.current=rows;
+          fetchedAt.current=Date.now();itemsRef.current=rows;
           setItems(rows);onPeople(rows);
           setMeta({total:next.total,next:next.next});setError("");
         }).catch(cause=>{
@@ -143,20 +158,21 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
           if(!append){itemsRef.current=[];setItems([]);onPeople([]);}
           setError(message(cause,"활동 회원을 불러오지 못했어요."));
         }).finally(()=>{
-          reading=false;
+          clearTimeout(timer);controller=null;reading=false;
           if(!closed&&current===request.current) setPending(false);
         });
     }
     reload.current=()=>read(false);
     more.current=offset=>read(true,offset);
-    itemsRef.current=[];setItems([]);setMeta(null);onPeople([]);
-    if(active) read(false);
+    read(false);
     // Keep the member's place while reading additional pages. A first-page
     // background refresh would otherwise discard every loaded later page.
     const stop=pollWhileVisible(()=>{if(active&&!expanded) read(false);},60000);
-    return ()=>{closed=true;stop();};
-  },[active,gender,revision,station.day,station.me?.id]);
+    return ()=>{closed=true;controller?.abort();stop();};
+  },[active,scope]);
 
+  const visibleItems=dataScope.current===scope?items:[];
+  const waiting=active&&(pending||dataScope.current!==scope);
   return <section id="matches" className="feedsection match-board" aria-label="나와 어울리는 사람">
     <div className="match-head">
       <div className="sectiontitle history-head">
@@ -167,12 +183,11 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
     <div className="pj-filter-row">
       <GenderSwitch value={gender} onChange={setGender}/>
     </div>
-    {!!items.length&&<p className="pj-signal-hint">신호를 누르면 1개를 사용해 바로 보내요.</p>}
-    {error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
-    {pending&&!items.length?<div className="cardgrid" aria-busy="true">
-      {[0,1,2].map(index=><div className="answer-skeleton" key={index} aria-hidden="true"><i/><i/><i/><i/></div>)}</div>:null}
-    {!!items.length&&<div className="cardgrid" aria-busy={pending}>
-      {items.map(item=>{
+    {!!visibleItems.length&&<p className="pj-signal-hint">신호를 누르면 1개를 사용해 바로 보내요.</p>}
+    {dataScope.current===scope&&error?<p className="notice" role="alert">{error}<button onClick={()=>reload.current()}>다시 시도</button></p>:null}
+    {waiting&&!visibleItems.length?<p className="notice" role="status">추천할 사람을 불러오는 중이에요…</p>:null}
+    {!!visibleItems.length&&<div className="cardgrid" aria-busy={waiting}>
+      {visibleItems.map(item=>{
         const matched=item.sent&&item.received;
         return <article key={item.id} className="answercard matchcard pj-visual-person" data-person={item.id}>
           <PersonCover key={coverOwner+"/"+item.id} photo={active&&covers.owner===coverOwner?covers.photos[item.id]:null} interest={item.interest}/>
@@ -195,13 +210,13 @@ export function MatchPeopleFeed({station,active,revision,onPeople,onProfile,onSi
         </article>;
       })}
     </div>}
-    {!pending&&!items.length&&!error?<div className="empty">
+    {!waiting&&!visibleItems.length&&!error?<div className="empty">
       <span className="emptyicon" aria-hidden="true"><I n="wave" s={22}/></span>
       <h3>아직 추천할 회원이 없어요</h3>
       <p>성향검사를 하면 잘 맞는 사람부터 차례로 보여 드려요.</p>
       {onAssessments&&<button type="button" className="secondary assessment-empty-start" onClick={onAssessments}>성향검사 시작하기</button>}
     </div>:null}
-    {meta?.next!=null&&<button type="button" className="secondary history-more" disabled={pending}
+    {dataScope.current===scope&&meta?.next!=null&&<button type="button" className="secondary history-more" disabled={pending}
       onClick={()=>more.current(meta.next??0)}>
       더 보기<I n="chevron" s={16}/></button>}
     {onNext&&<button type="button" className="textbtn match-next" onClick={onNext}>
