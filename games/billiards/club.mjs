@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {timeline,decorate,cinema} from './flair.mjs?v=2';
 import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d22';
+import {build,overhead} from './scene.mjs?v=3d23';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -317,7 +317,7 @@ fx.onclick=()=>{
  try{localStorage.setItem('ojjuda.billiards.arcade',arcade?'1':'0')}catch{}
 };
 reducedFX?.addEventListener?.('change',showFx);showFx();
-let curtain=null;
+let curtain=null,arrivalProgress=null;
 function portrait(parent,ending=false){
  if(!window.matchMedia||reducedFX?.matches||!arcade)return;
  const doc=parent.ownerDocument,film=doc.createElement('video');
@@ -330,11 +330,14 @@ function portrait(parent,ending=false){
  film.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
  const skip=doc.createElement('span');skip.textContent='건너뛰기  ›';
  skip.style.cssText='position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));color:#fff;font:600 13px system-ui;border:1px solid #fff5;border-radius:30px;padding:9px 14px;background:#06161cb0';
- layer.append(film,skip);parent.append(layer);
- let raf,timeout;
+ const matte=doc.createElement('span');
+ matte.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';
+ matte.style.background=layer.style.background;layer.style.background='transparent';
+ matte.append(film);layer.append(matte,skip);parent.append(layer);
+ let raf,timeout,flightStart=null;
  const finish=()=>{
   if(curtain!==finish)return;
-  curtain=null;dirty=true;
+  curtain=null;arrivalProgress=null;dirty=true;
   layer.remove();cancelAnimationFrame(raf);clearTimeout(timeout);
   film.onended=film.onerror=film.onplaying=null;
   film.pause();film.removeAttribute('src');film.load();
@@ -345,25 +348,41 @@ function portrait(parent,ending=false){
  const key=e=>{e.preventDefault();e.stopImmediatePropagation();finish()};
  curtain=finish;layer.onclick=finish;
  doc.addEventListener('keydown',key,true);
- film.onended=film.onerror=finish;
- timeout=setTimeout(finish,2200);
+ film.onerror=finish;
+ film.onended=()=>{if(ending)finish()};
+ // Start the loading deadline after the first WebGL paint, which may block the main thread.
+ let paintsLeft=2;
+ timeout=setTimeout(finish,12000);
  film.onplaying=()=>{
-  clearTimeout(timeout);timeout=setTimeout(finish,ending?3500:10000);
+  paintsLeft=0;
+  clearTimeout(timeout);timeout=setTimeout(finish,ending?4000:12000);
   if(ending)parent.classList.add('player-finale')
  };
- const step=()=>{
+ const step=stamp=>{
   if(document.hidden||reducedFX?.matches||!layer.isConnected||(!ending&&(clip||host?.anim()||panel.open)))return finish();
-  const left=(ending?5.05:8)-film.currentTime;
-  if(left<=0)return finish();
-  if(left<.65){
-   document.body.classList.remove('arrival');
-   if(ending)parent.classList.remove('player-finale');
-   const u=left/.65;layer.style.opacity=String(u*u*(3-2*u))
+  if(paintsLeft>0&&--paintsLeft===0){
+   paintsLeft=0;clearTimeout(timeout);
+   timeout=setTimeout(finish,4000)
+  }
+  const left=film.ended?0:film.duration-film.currentTime;
+  if(Number.isFinite(left)&&left<.866667){
+   const u=Math.max(0,left/.866667),alpha=u*u*(3-2*u);
+   matte.style.opacity=String(alpha);
+   if(ending){
+    parent.classList.remove('player-finale');
+    if(left<.025)return finish()
+   }else if(flightStart===null)flightStart=stamp
+  }
+  if(flightStart!==null){
+   const u=Math.min(1,(stamp-flightStart)/3550);
+   arrivalProgress=u*u*u*(10+u*(6*u-15));
+   dirty=true;
+   if(u>=1)return finish()
   }
   raf=requestAnimationFrame(step)
  };
  document.body.classList.add('arrival');
- film.src='/games/billiards/entrance.mp4?v=1'+(ending?'#t=3.03':'');
+ film.src='/games/billiards/entrance.mp4?v=2'+(ending?'#t=3.30':'');
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
@@ -553,6 +572,10 @@ function tick(time){
   if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
+ if(arrivalProgress!==null&&arrivalProgress<.99999){
+  draw={...draw,arrivalProgress};
+  show=false
+ }
  table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
