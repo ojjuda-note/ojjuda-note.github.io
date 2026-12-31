@@ -37,3 +37,28 @@ test('both samples for each surface are distinct and the rolling loop is bounded
  assert(roll.length>32000);assert.equal(roll[0],0);assert.equal(roll.at(-1),0);
  assert(roll.every(v=>Number.isFinite(v)&&Math.abs(v)<1))
 });
+
+import {contactMix} from '../games/billiards/impact.mjs';
+test('soft and hard ball impacts use separate recordings, without synthetic pitch sweeps',()=>{
+ const soft=new Set(),hard=new Set();
+ for(let i=0;i<8;i++){
+  const a=contactMix('hit',16,i),b=contactMix('hit',150,i);
+  assert(a.level<b.level&&a.cutoff<b.cutoff);
+  assert(Math.abs(a.rate-b.rate)<.05);
+  soft.add(a.key);hard.add(b.key);
+  for(const k of [a.key,b.key]){
+   const pcm=impactPCM(k,48000);
+   assert(pcm[0]===0&&pcm.at(-1)===0&&pcm.every(v=>Math.abs(v)<1))
+  }
+ }
+ assert.equal(new Set([...soft,...hard]).size,4)
+});
+test('rack hits spread out and decay, while quiet drops remain audible',()=>{
+ let delay=-1,level=1;
+ for(let i=0;i<8;i++){
+  const mix=contactMix('hit',155,i,i);
+  assert(mix.delay>delay&&mix.delay<.04&&mix.level<level);
+  delay=mix.delay;level=mix.level
+ }
+ assert(contactMix('pot',2,0).level>contactMix('rail',155,0).level)
+});
