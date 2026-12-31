@@ -1,7 +1,7 @@
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d16';
+import {R,holes,guideSegments} from './physics.mjs?v=3d17';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -360,6 +360,8 @@ export function build(canvas,carom){
   }
  }
  fit();addEventListener('resize',fit);
+ // Three.js restores its buffers; force an idle table to be redrawn too.
+ canvas.addEventListener('webglcontextrestored',()=>{fit();dirty=true});
  return {
   orbit,preset,
   venue(next){
@@ -458,7 +460,7 @@ export function build(canvas,carom){
       .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue}=guideSegments(s,a,contact);
+    const c=s.balls[s.cue||0],{q,object,cue}=guideSegments(s,a,contact,p);
     ring.position.set(q.x,R,q.z);line(lines[0],c.x,c.z,q.x,q.z);
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
@@ -544,7 +546,7 @@ function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const {q,object,cue}=guideSegments(s,a,contact);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
+    const {q,object,cue}=guideSegments(s,a,contact,p);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
     g.beginPath();g.arc(q.x,q.z,R,0,tau);g.stroke();
     if(object)line(...object,.14,'#ffdc66');
     if(cue)line(...cue,.14,'#a4f5fc')

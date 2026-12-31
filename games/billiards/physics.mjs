@@ -177,15 +177,15 @@ function simulate(s,angle,power,side,top,capture){
   record();
   return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
 }
-export function ray(s,a){
+export function ray(s,a,radius=R){
   const c=s.balls[s.cue||0],dx=Math.sin(a),dz=-Math.cos(a);
   // A ball may be on a cushion, including during a near-parallel shot.
   // Divide only along a real direction; an inward shot must use the far rail.
   const wall=(pos,dir,limit)=>Math.abs(dir)<1e-9?Infinity:Math.max(0,((dir>0?limit:-limit)-pos)/dir);
-  let d=Math.min(wall(c.x,dx,25-R),wall(c.z,dz,50-R)),hit;
+  let d=Math.min(wall(c.x,dx,25-radius),wall(c.z,dz,50-radius)),hit;
   for(const b of s.balls){
     if(b.out||b===c)continue;
-    const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=D*D-(x*dz-z*dx)**2;
+    const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=4*radius*radius-(x*dz-z*dx)**2;
     if(u<=0||h<0)continue;
     const k=Math.max(0,u-Math.sqrt(h));
     if(k<d){d=k;hit=b;}
@@ -306,32 +306,56 @@ export function plan(s,level){
 
 
 // Short direction hints only. Never extend through another ball or a rail.
-export function guideSegments(s,a,[english,follow]=[0,0]){
- const q=ray(s,a),dx=Math.sin(a),dz=-Math.cos(a);
+export function guideSegments(s,a,[english,follow]=[0,0],power=0){
+ const host=s.embedded,online=s.online,radius=host?1.1:R;
+ const origin=s.balls[s.cue||0];
+ const q=ray(s,a,radius),dx=Math.sin(a),dz=-Math.cos(a);
+ // At rest show a medium-power reference. While pulling, use the selected
+ // strength and integrate only the straight approach to the first contact.
+ const strength=power||.65;
+ let speed=online?(120+2980*strength)/10:shotSpeed(strength);
+ const distance=len(q.x-origin.x,q.z-origin.z),hz=host?600:360;
+ if(english||follow||power){
+  let travel=0,steps=0;
+  while(travel<distance&&speed>0&&steps<hz*24){
+   let drag;
+   if(host){
+    const k=Math.min(1,Math.max(0,(speed-12)/28)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
+    drag=online?loss:4.6+(loss-4.6)*k*k*(3-2*k)
+   }else drag=clothDeceleration(speed);
+   speed-=drag/hz;travel+=speed/hz;steps++
+  }
+  if(power&&travel<distance)return {q,short:true};
+  const elapsed=Math.max(0,steps-1);
+  english*=Math.pow(host?1-.25/hz:.999,elapsed);
+  follow*=Math.pow(host?1-.9/hz:.9978,elapsed)
+ }
  function segment(start,x,z,length,skip){
   const speed=len(x,z);
   if(speed<.09)return;
   x/=speed;z/=speed;
   let d=length*Math.min(1,speed);
-  if(Math.abs(x)>1e-9)d=Math.min(d,(Math.sign(x)*(25-R)-start.x)/x);
-  if(Math.abs(z)>1e-9)d=Math.min(d,(Math.sign(z)*(50-R)-start.z)/z);
+  if(Math.abs(x)>1e-9)d=Math.min(d,(Math.sign(x)*(25-radius)-start.x)/x);
+  if(Math.abs(z)>1e-9)d=Math.min(d,(Math.sign(z)*(50-radius)-start.z)/z);
   for(const b of s.balls){
    if(b.out||b===s.balls[s.cue||0]||b===skip)continue;
-   const u=b.x-start.x,v=b.z-start.z,along=x*u+z*v,h=D*D-(u*z-v*x)**2;
+   const u=b.x-start.x,v=b.z-start.z,along=x*u+z*v,h=4*radius*radius-(u*z-v*x)**2;
    if(along>0&&h>0)d=Math.min(d,along-Math.sqrt(h))
   }
   if(d>.15)return [start.x,start.z,start.x+x*d,start.z+z*d]
  }
  if(q.hit){
-  const b=q.hit,nx=(b.x-q.x)/D,nz=(b.z-q.z)/D,dot=nx*dx+nz*dz;
-  const fraction=dot*(1-follow*.42);
-  return {q,object:segment(b,nx,nz,7,b),cue:segment(q,dx-fraction*nx,dz-fraction*nz,8,b)}
+  const b=q.hit,nx=(b.x-q.x)/(2*radius),nz=(b.z-q.z)/(2*radius),dot=nx*dx+nz*dz;
+  const fraction=dot*((host ? .98 : .982)-(online?0:follow*.59));
+  const tangent=online?1+follow*.78:1;
+  return {q,object:segment(b,nx,nz,7,b),cue:segment(q,dx*tangent-fraction*nx,dz*tangent-fraction*nz,8,b)}
  }
  // Round jaws and pocket mouths do not behave like a flat cushion.
- const vertical=Math.abs(q.x)>=25-R-1e-6;
+ const vertical=Math.abs(q.x)>=25-radius-1e-6;
  const side=vertical?Math.sign(q.x):Math.sign(q.z);
  if(!s.carom&&(vertical?Math.abs(q.z)<3||Math.abs(q.z)>47:Math.abs(q.x)>22))return {q};
- const vx=vertical?-.82*dx:.977*dx+english*Math.abs(dz)*.28*side;
- const vz=vertical?.977*dz-english*Math.abs(dx)*.28*side:-.82*dz;
+ const restitution=host ? .8 : .82,tangent=host ? .97 : .977,spin=english*(host ? .32*.97 : .28)*side;
+ const vx=vertical?-restitution*dx:tangent*dx+spin*Math.abs(dz);
+ const vz=vertical?tangent*dz-spin*Math.abs(dx):-restitution*dz;
  return {q,cue:segment(q,vx,vz,9)}
 }

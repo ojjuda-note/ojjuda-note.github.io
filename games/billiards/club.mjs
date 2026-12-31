@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d16';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d16';
-import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d16';
+import {build} from './scene.mjs?v=3d17';
+import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d17';
+import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d17';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -151,7 +151,7 @@ function aim(){
 function sync(){
  const st=host.read();if(st===source)return;source=st;
  const carom=st.mode!=='pool8';
- s={rule:8,carom,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
+ s={rule:8,carom,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
   shots:st.shots,hand:st.inHand,turn:+(st.turn==='p2'),cue:+(carom&&st.turn==='p2'),
   team:['p1','p2'].map(p=>({stripe:2,solid:1}[st.groups?.[p]]||0)),winner:st.over?.winner??null};
  if(s.hand&&cue().out){
@@ -292,7 +292,7 @@ function tick(time){
  }
  const anim=host?.anim(),ai=host?.ai();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
- let draw=s,show=ready(),a=angle,p=force,stroke=null;
+ let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  const cueTravel=progress=>1.06+(.47+lastStriker*9)*(1-progress*progress);
  if(anim){
   if(priorAnim!==anim){last={frames:anim.frames,base:s,world:true,direction:anim.angle??angle};priorAnim=anim;clip=null}
@@ -469,10 +469,18 @@ function charge(p){
 function openPrecision(){
  if(!canAdjust())return;
  precisionState=s;
- $('strengthValue').textContent=$('strength').value+'%';
- precision.showModal();
+ refreshStrength();
+ precision.showModal()
 }
-$('strength').oninput=()=>{$('strengthValue').textContent=$('strength').value+'%'}
+function refreshStrength(){
+ dirty=true;
+ const strength=$('strength').value;
+ $('strengthValue').textContent=strength+'%';
+ $('strength').setAttribute('aria-valuetext',strength+'%');
+ const guide=guideSegments(s,angle,[side,top],Number(strength)/100);
+ $('strengthHint').textContent=guide.short&&guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'원하는 힘을 정한 후 샷을 누르세요.'
+}
+$('strength').oninput=refreshStrength;
 $('precisionCancel').onclick=()=>precision.close();
 $('precisionShoot').onclick=()=>{
  if(host)sync();
@@ -540,7 +548,7 @@ $('zoom').onclick=()=>{
  const z=table.zoomLevel(),next=z<1.95?2:z<3.95?4:z<5.95?6:1;
  if(next===1){table.home();panMode=false;updateViewMode();return}
  const layout=clip?.replay?clip.base:s,c=layout.balls[layout.cue||0];
- const target=ray(layout,clip?.replay?clip.direction:angle).hit??c;
+ const target=ray(layout,clip?.replay?clip.direction:angle,layout.embedded?1.1:undefined).hit??c;
  table.focus(next,target.x,target.z);if(moving){panMode=true;updateViewMode()}
 };
 $('cam').onclick=()=>cameraMode(true);

@@ -36,7 +36,11 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('precisionCancel').click();assert(!el('precision').open);
  power.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  el('precision').dispatchEvent(new w.Event('close'));step(3);assert(el('precision').open);
+ el('strength').value='5';el('strength').oninput();
+ assert.match(el('strengthHint').textContent,/닿기 어려워요/);
  el('strength').value='25';el('strength').oninput();
+ assert.doesNotMatch(el('strengthHint').textContent,/닿기 어려워요/);
+ assert.equal(el('strength').getAttribute('aria-valuetext'),'25%');
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);
  for(let i=0;i<20;i++)step(200+i*16);

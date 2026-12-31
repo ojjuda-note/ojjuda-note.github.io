@@ -44,3 +44,15 @@ test('bank guides avoid side pockets, reflect off all four cushions and show sid
  }
  assert(guideSegments(s,Math.PI/2,[1,0]).cue[3]<11)
 });
+test('side spin decays on approach to the cushion, including low-power stops',()=>{
+ const s={...missionRack(0),balls:[{n:0,x:0,z:18}]};
+ for(const a of [1.2,1.7,-1.3,-1.8])for(const power of [.45,.72,1])for(const english of [-1,1]){
+  assert(guideSegments(s,a,[english,0],.05).short);
+  const {cue:[x,z,u,v]}=guideSegments(s,a,[english,0],power);
+  const q=shoot(s,a,power,english),i=Math.ceil(q.events[0].t*60)+1;
+  assert.equal(q.events[0].type,'rail');
+  const f=q.frames[i],h=q.frames[i+1],dx=h[0]-f[0],dz=h[1]-f[1];
+  assert((u-x)*dx+(v-z)*dz>0);
+  assert(Math.abs((u-x)*dz-(v-z)*dx)<1e-7);
+ }
+});

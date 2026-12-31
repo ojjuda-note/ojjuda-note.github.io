@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const read=file=>fs.readFileSync(__dirname+'/../games/billiards/'+file,'utf8');
-for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels stale gestures and blocks spectator shots',()=>{
+for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels stale gestures and blocks spectator shots',async()=>{
  const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'});
  const el=id=>w.document.getElementById(id);
  let tick,active=true,hits=0,state={mode:kind,turn:'p1',score:{p1:0,p2:0},shots:1,
@@ -12,6 +12,7 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels 
  w.requestAnimationFrame=f=>tick=f;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+ w.guideSegments=(await import('../games/billiards/physics.mjs')).guideSegments;
  w.targets=()=>[1];w.build=()=>({eye:()=>false,angles:()=>[0,0],zoomLevel:()=>1,draw(){}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  tick(1);
