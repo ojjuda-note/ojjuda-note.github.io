@@ -160,6 +160,16 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#menu').click();await page.locator('#replay').click();
   await page.locator('#power:enabled').waitFor({timeout:2000});
   assert.deepEqual(errors,[]);console.log('9-ball shot eye and replay OK');
+  // Measure actual Web Audio panner values on standalone mission impacts.
+  await page.addInitScript(()=>{
+   window.panValues=[];
+   const original=AudioContext.prototype.createStereoPanner;
+   AudioContext.prototype.createStereoPanner=function(){
+    const node=original.call(this),set=node.pan.setValueAtTime.bind(node.pan);
+    node.pan.setValueAtTime=(v,t)=>{window.panValues.push(v);return set(v,t)};
+    return node
+   }
+  });
   await page.goto('https://fixture.test/games/billiards/club.html?mission=1');
   await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
@@ -168,11 +178,23 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});await page.mouse.up();
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:7500});
   await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('성공 1'));
+  const pans=await page.evaluate(()=>window.panValues);
+  assert(pans.length>=3,JSON.stringify(pans));
+  assert(pans.every(p=>Number.isFinite(p)&&Math.abs(p)<=.9));
+  assert(pans.some(p=>p>.2),JSON.stringify(pans));
+  console.log('standalone positional impact audio OK',pans);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'mission26.jpg'});
   assert(await page.locator('#new').evaluate(b=>b.classList.contains('gold')));
   await page.locator('#replay').click();await page.getByText('슬로 모션',{exact:true}).waitFor({timeout:2000});await page.locator('#menu').click();await page.locator('#replay').click();await page.locator('#menu').click();
   await page.locator('#new').click();await page.waitForFunction(()=>document.querySelector('#left').textContent.includes('2/5'));
   assert.deepEqual(errors,[]);console.log('one-shot mission success and next challenge OK');
+  await page.locator('#menu').click();await page.locator('#sound').click();await page.locator('#resume').click();
+  const audioCount=await page.evaluate(()=>window.panValues.length);
+  const muted=await page.locator('#power').boundingBox();
+  await page.mouse.move(muted.x+20,muted.y+20);await page.mouse.down();await page.mouse.move(muted.x+20,muted.y-30,{steps:5});await page.mouse.up();
+  await page.waitForTimeout(1800);
+  assert.equal(await page.evaluate(()=>window.panValues.length),audioCount);
+  console.log('standalone mute OK');
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
   await page.locator('#power').click();
