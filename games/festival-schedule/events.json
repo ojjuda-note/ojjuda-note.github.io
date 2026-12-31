@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -37014,6 +37014,72 @@
       "verificationSources": [
         "https://www.newsis.com/view/NISX20261229_0003927400"
       ]
+    },
+    {
+      "id": "daejeon-seogu-gubongsan-sunrise-2027",
+      "title": "2027 정미년 구봉산 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "대전",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "scheduleNote": "2027년 1월 1일 개최 예정(대전 지역 일출 예상 07:42, 행사 시작 시각·세부 일정은 공식 안내 확인).",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "구청 공식 행사 안내 미확인. 방한복과 미끄럼 방지 신발을 준비하고 등산로 결빙에 주의하며 출발 전 최신 개최 여부와 안전 안내를 확인해 주세요.",
+      "sourceName": "뉴시스(대전 자치구 취재 보도)",
+      "sourceUrl": "https://www.newsis.com/view/NISX20261229_0003927400",
+      "sourceCheckedAt": "2026-12-31",
+      "verificationSources": [
+        "https://www.daejonilbo.com/news/articleView.html?idxno=2323572"
+      ],
+      "tags": [
+        "해맞이",
+        "새해",
+        "일출"
+      ],
+      "city": "서구",
+      "venue": "구봉산 일원",
+      "address": "대전광역시 서구 구봉산 일원",
+      "summary": "대전 서구 구봉산에서 새해 첫 일출을 맞는 행사로 보도되었습니다."
+    },
+    {
+      "id": "daejeon-yuseong-bodeokbong-sunrise-2027",
+      "title": "2027 정미년 보덕봉 해맞이 행사",
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
+      "region": "대전",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "scheduleNote": "2027년 1월 1일 개최 예정(대전 지역 일출 예상 07:42, 행사 시작 시각·세부 일정은 공식 안내 확인).",
+      "priceNote": "공식 안내 확인",
+      "accessNote": "구청 공식 행사 안내 미확인. 방한복과 미끄럼 방지 신발을 준비하고 등산로 결빙에 주의하며 출발 전 최신 개최 여부와 안전 안내를 확인해 주세요.",
+      "sourceName": "뉴시스(대전 자치구 취재 보도)",
+      "sourceUrl": "https://www.newsis.com/view/NISX20261229_0003927400",
+      "sourceCheckedAt": "2026-12-31",
+      "verificationSources": [
+        "https://www.daejonilbo.com/news/articleView.html?idxno=2323572"
+      ],
+      "tags": [
+        "해맞이",
+        "새해",
+        "일출"
+      ],
+      "city": "유성구",
+      "venue": "구즉동 보덕봉 일원",
+      "address": "대전광역시 유성구 구즉동 보덕봉 일원",
+      "summary": "대전 유성구 구즉동 보덕봉에서 새해 첫 일출을 맞는 행사로 보도되었습니다."
     }
   ]
 }
