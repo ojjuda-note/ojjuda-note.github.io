@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {timeline,decorate,cinema} from './flair.mjs?v=2';
 import {impactBank} from './impact.mjs?v=1';
-import {build,overhead} from './scene.mjs?v=3d23';
+import {build,overhead} from './scene.mjs?v=3d25';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
