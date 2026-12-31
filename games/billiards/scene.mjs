@@ -1,3 +1,4 @@
+import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
@@ -9,6 +10,12 @@ function texture(w,h,paint,anisotropy=1){
 }
 let seed=27;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+function grand(g,w,h){
+ const plate=document.getElementById('arenaArt');
+ if(!plate?.naturalWidth)return night(g,w,h);
+ const k=Math.max(w/plate.naturalWidth,h/plate.naturalHeight);
+ g.drawImage(plate,(w-plate.naturalWidth*k)/2,0,plate.naturalWidth*k,plate.naturalHeight*k)
+}
 function night(g,w,h){
  const plate=document.getElementById('skyArt');
  if(plate?.naturalWidth){
@@ -499,6 +506,7 @@ export function build(canvas,carom){
   });
   debris.instanceMatrix.needsUpdate=debris.instanceColor.needsUpdate=true
  }
+ const rollOrigins=new WeakMap(),rollDelta=new T.Quaternion();
  function ball(n){
   const finish=new T.MeshStandardMaterial({
    map:carom||!n?null:texture(labelSize,labelSize/2,g=>enamel(g,n,carom,labelSize),anisotropy),
@@ -662,8 +670,9 @@ export function build(canvas,carom){
   const budget=zoom>1.35?3450000:2450000;
   const maxDpr=zoom>1.35?3:2;
   const ratio=motionScale*Math.min(devicePixelRatio,maxDpr,Math.sqrt(budget/(w*h)));
-  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setPixelRatio(ratio);
-  renderer.setSize(w,h,false)
+  // setPixelRatio also resizes; submit a single buffer resize instead.
+  if(Math.abs(renderer.getPixelRatio()-ratio)>.015)renderer.setDrawingBufferSize(w,h,ratio);
+  else renderer.setSize(w,h,false)
  }
  function fit(){
   const w=innerWidth,h=innerHeight;if(!w||!h)return;
@@ -678,7 +687,7 @@ export function build(canvas,carom){
   // A single panorama per orientation. Never repeat the skyline in one view.
   if(!city||previous!==landscape){
    city?.dispose();seed=27;
-   const paint=day?lake:night;
+   const paint=day==='grand'?grand:day?lake:night;
    city=landscape?texture(2432,1080,paint):texture(1024,1792,paint);
    city.wrapS=T.RepeatWrapping;scene.background=city
   }
@@ -700,6 +709,10 @@ export function build(canvas,carom){
   }
  }
  fit();addEventListener('resize',fit);
+ document.getElementById('arenaArt')?.addEventListener?.('load',()=>{
+  if(day!=='grand'||!city)return;
+  const c=city.image;grand(c.getContext('2d'),c.width,c.height);city.needsUpdate=true;dirty=true
+ },{once:true});
  document.getElementById('skyArt')?.addEventListener?.('load',()=>{
   if(day||!city)return;
   const c=city.image;night(c.getContext('2d'),c.width,c.height);
@@ -709,10 +722,11 @@ export function build(canvas,carom){
  canvas.addEventListener('webglcontextrestored',()=>{fit();dirty=true});
  return {
   clearEffect:()=>art(null),orbit,preset,
+  finishCue(i){maple.color.setHex([0xffffff,0x78fce6,0xe8aaff,0xffd459][i]);grip.color.setHex([0xffffff,0x6effd6,0xd792ff,0xffbd53][i]);dirty=true},
   venue(next){
    if(day===next)return;
-   day=next;city.dispose();city=null;
-   keyLight.color.setHex(day?0xffdeb4:0xfff2d9);
+   day=next;ground.visible=day!=='grand';city.dispose();city=null;
+   keyLight.color.setHex(day==='grand'?0xffcf99:day?0xffdeb4:0xfff2d9);
    keyLight.position.x=day?30:-30;
    fit();dirty=true
   },
@@ -782,16 +796,25 @@ export function build(canvas,carom){
    if(!changed&&!dirty)return;dirty=false;
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);
+   let origins;
+   if(s.rollFrames){
+    origins=rollOrigins.get(s.rollFrames);
+    if(!origins){origins=[];rollOrigins.set(s.rollFrames,origins)}
+   }
    s.balls.forEach(({x,z,out,n,drop=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;
+    if(origins&&(!origins[i]||origins[i].n!==n))origins[i]={n,q:m.quaternion.clone()};
     if(out)return;
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
-    if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/R);
-    if(guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
+    if(origins){
+     rollDelta.fromArray(tapeRoll(s.rollFrames,i,s.rollTime,s.rollWorld,R)).normalize();
+     m.quaternion.copy(origins[i].q).premultiply(rollDelta)
+    }else if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/R);
+    if(!origins&&guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
     m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;
@@ -854,9 +877,9 @@ export function build(canvas,carom){
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
-    const scale=Math.max(1,.70/camera.aspect),reach=[22+4*phase,37-6*phase,13-9*phase][cut]*scale;
+    const scale=Math.max(1,.70/camera.aspect),reach=[19+7*phase,37-6*phase,13-9*phase][cut]*scale;
     broadcast.aspect=camera.aspect;broadcast.zoom=1;broadcast.fov=39;broadcast.updateProjectionMatrix();
-    broadcast.position.set(x+Math.sin(back)*reach,[12+4*phase,25-4*phase,40+8*phase][cut]*scale,z+Math.cos(back)*reach);
+    broadcast.position.set(x+Math.sin(back)*reach,[8+8*phase,25-4*phase,40+8*phase][cut]*scale,z+Math.cos(back)*reach);
     broadcast.lookAt(x,.8,z);renderer.render(scene,broadcast)
    }else renderer.render(scene,camera)
    art(s.tricks?.[0]??s.wake,(x,z)=>{
@@ -892,9 +915,11 @@ export function overhead(canvas,carom){
   base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
   z=1;px=py=0;dirty=true;
   bg.width=1024;bg.height=w>h?560:1792;
-  (day?lake:night)(bg.getContext('2d'),bg.width,bg.height)
+  (day==='grand'?grand:day?lake:night)(bg.getContext('2d'),bg.width,bg.height)
  }
  fit();addEventListener('resize',fit);
+ let wood='#edc386';
+ el('arenaArt')?.addEventListener?.('load',()=>{if(day==='grand'){grand(bg.getContext('2d'),bg.width,bg.height);dirty=true}},{once:true});
  el('skyArt')?.addEventListener?.('load',()=>{
   if(!day){night(bg.getContext('2d'),bg.width,bg.height);dirty=true}
  },{once:true});
@@ -913,6 +938,7 @@ export function overhead(canvas,carom){
  return {
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
   audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
+  finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
   venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
   preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
   orbit(dx){const c=point(ox,oy);rot+=dx*.007;focus(z,c.x,c.z)},
@@ -987,7 +1013,7 @@ export function overhead(canvas,carom){
    }
    if(guide||stroke!=null){
     g.save();g.translate(c.x,c.z);g.rotate(a);g.translate(contact[0]*.7,0);const gap=stroke??(1.5+p*9);
-    line(0,gap,0,gap+30,.54,'#edc386');line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
+    line(0,gap,0,gap+30,.54,wood);line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
    }
    for(const b of s.balls){
     if(b.out)continue;

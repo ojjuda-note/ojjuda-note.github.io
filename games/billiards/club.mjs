@@ -1,19 +1,30 @@
 let lastFrame=null,intervals=[],summary="";
-import {timeline,decorate,cinema} from './flair.mjs?v=3';
+import {makeTour} from './tour.mjs?v=1';
+import {timeline,decorate,cinema} from './flair.mjs?v=4';
 import {impactBank} from './impact.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d27';
+import {build,overhead} from './scene.mjs?v=3d28';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
+let tour=null;
+if(!host&&!mission&&new URLSearchParams(location.search).get('tour')==='1'){
+ let storage;try{storage=localStorage}catch{}
+ tour=makeTour(storage);document.body.classList.add('touring')
+}
 let attempt=0,previous=null,showTrail=false,haptics=false;
 const rumble=$('rumble'),trail=$('trail');
 rumble.hidden=typeof navigator.vibrate!=='function';
-rumble.onclick=()=>{
- haptics=!haptics;
+function showRumble(){
  rumble.setAttribute('aria-pressed',String(haptics));
  rumble.textContent=haptics?'진동 끄기':'진동 켜기';
+}
+try{haptics=!rumble.hidden&&localStorage.getItem('ojjuda.billiards.haptics')==='1'}catch{}
+showRumble();
+rumble.onclick=()=>{
+ haptics=!haptics;showRumble();
+ try{localStorage.setItem('ojjuda.billiards.haptics',haptics?'1':'0')}catch{}
 };
 function feedback(power){
  if(haptics&&!document.hidden)try{navigator.vibrate(Math.round(8+18*power))}catch{}
@@ -104,7 +115,8 @@ if(lightView&&!mainTable.flat){
   table.clearEffect();
   const low=table===mainTable;
   table=low?lightTable:mainTable;
-  table.venue(venue.value==='lake');
+  table.venue(venue.value==='grand'?'grand':venue.value==='lake');
+ if(tour)table.finishCue?.(tour.record.cue);
   lightCanvas.hidden=!low;
   canvas.style.opacity=low?'0':'1';
   canvas.setAttribute('aria-label',low?'2D 당구대':table.eye()?'큐 뒤 샷 시점':'3D 당구대');
@@ -116,14 +128,17 @@ if(lightView&&!mainTable.flat){
 }
 const venue=$('venue');
 function setVenue(){
- table.venue(venue.value==='lake');
+ if(venue.value==='grand'&&!$('arenaArt').src)$('arenaArt').src='./grand.webp';
+ table.venue(venue.value==='grand'?'grand':venue.value==='lake');
+ if(tour)table.finishCue?.(tour.record.cue);
  document.title=venue.selectedOptions[0].textContent+' · 오쭈다 3D 당구';
 }
 venue.onchange=()=>{
  setVenue();
- try{localStorage.setItem('ojjuda.billiards.venue',venue.value)}catch{}
+ if(!tour)try{localStorage.setItem('ojjuda.billiards.venue',venue.value)}catch{}
 };
-try{if(localStorage.getItem('ojjuda.billiards.venue')==='lake'){venue.value='lake';setVenue()}}catch{}
+if(tour){venue.value='grand';setVenue()}
+else try{const saved=localStorage.getItem('ojjuda.billiards.venue');if(['lake','grand'].includes(saved)){venue.value=saved;setVenue()}}catch{}
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
@@ -173,6 +188,23 @@ function syncVolume(){
  volume.gain.cancelScheduledValues(t);
  volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
 }
+const spectators={};
+let loadingCrowd=false;
+function loadCrowd(){
+ if(loadingCrowd||!audio?.decodeAudioData||!arcade||reducedFX?.matches||typeof fetch!=='function')return;
+ loadingCrowd=true;
+ for(const name of ['applause','surprise']){
+  fetch('./'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&audio.decodeAudioData(b)).then(b=>{spectators[name]=b}).catch(()=>{})
+ }
+}
+function cheer(name){
+ if(!enabled||document.hidden||audio?.state!=='running'||!spectators[name])return;
+ try{
+  const voice=audio.createBufferSource(),gain=audio.createGain();
+  voice.buffer=spectators[name];gain.gain.value=.25;
+  voice.connect(gain).connect(output);voice.start()
+ }catch{}
+}
 function unlock(){
  if(!enabled)return;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -185,6 +217,7 @@ function unlock(){
    output.attack.value=.002;output.release.value=.09;
    volume=audio.createGain();output.connect(volume).connect(audio.destination);syncVolume();
   }
+  loadCrowd();
   if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
 addEventListener('pointerdown',unlock);
@@ -303,14 +336,16 @@ function start(retry=false){
  if(!retry){attempt=0;previous=null;showTrail=false}
  hudKey="";summary="";lastFrame=null;intervals=[];
  if(host){sync();return}
- level=mission?-1:+$('level').value;s=mission?missionRack(missionIndex):rack(+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
+ level=tour?tour.begin():mission?-1:+$('level').value;
+ if(tour)document.body.style.setProperty('--portrait',level*25+'%');
+ s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
 }
 $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
 if(!host&&!mission&&['-1','0','1','2','3','4'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
-function players(){return mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
-function label(){return mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
+function players(){return tour?['나',tour.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
+function label(){return tour?'9볼 '+(level+1)+'/5':mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
 function hud(){
  const names=players();
  names.forEach((name,i)=>{
@@ -351,6 +386,11 @@ const crowd=$('crowd'),gallery=crowd.cloneNode(true);
 gallery.id='gallery';$('guide').after(gallery);
 function audience(shot,t){
  const r=shot&&timeline(shot).reel;
+ if(r&&arcade&&!reducedFX?.matches&&!shot.cheered&&t>=r.t&&t<r.t+24){
+  shot.cheered=true;
+  const effect=timeline(shot).accent;
+  if(['crowd','fire','meteor','lightning','ufo','chick'].includes(effect))cheer(effect==='crowd'||effect==='fire'?'applause':'surprise')
+ }
  const say=arcade&&!reducedFX?.matches&&r?.title&&t>=r.t&&t<r.t+82?r.title:'';
  if(say&&crowd.querySelector('span').textContent!==say)crowd.querySelector('span').textContent=say;
  if(crowd.hidden!==!say)crowd.hidden=!say
@@ -464,7 +504,7 @@ function playback(shot,t){
 }
 function frame(base,frames,t,world){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
- return {...base,balls:base.balls.map((ball,j)=>{
+ return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>{
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
@@ -552,7 +592,12 @@ function tick(time){
  else endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
- const cueTravel=progress=>1.06+(.47+lastStriker*9)*(1-progress*progress);
+ const cueTravel=progress=>{
+  const back=.47+lastStriker*9;
+  if(reducedFX?.matches)return 1.06+back*(1-progress*progress);
+  const u=Math.max(0,(progress-.22)/.78);
+  return 1.06+back*(1-u*u)+.42*Math.sin(Math.min(1,progress/.44)*Math.PI)**2
+ };
  if(anim){
   if(priorAnim!==anim){last=arrange({scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,direction:anim.angle??angle});anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
   draw=playback(last,anim.position??anim.i);dirty=true;show=false;
@@ -585,14 +630,16 @@ function tick(time){
      toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
      openMenu()
     }else{
-     s=clip.next;toast(clip.note);aiAt=time+1100;
+     s=clip.next;
+     if(tour&&s.winner!==null)tour.finish(s.winner===0,s.shots);
+     toast(clip.note);aiAt=time+1100;
      if(s.winner===null)aim();else openMenu()
     }
    }
    const demo=clip.demo||clip.reel,replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
     highlights();
-    if(!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&missionIndex===missionStages.length-1))portrait(panel,true)
+    if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
    if(demo)openMenu()
   }else{
@@ -610,7 +657,10 @@ function tick(time){
  }else if(!host&&s.turn&&level>=0&&s.winner===null&&!panel.open&&!moving){
   const move=s.intent??=plan(s,level);
   if(move.place&&s.hand){Object.assign(s.balls[0],move.place);s.hand=false}
-  angle=move.angle;a=angle;p=move.power*Math.min(1,Math.max(0,1+(time-aiAt)/640));show=true;dirty=true;
+  angle=move.angle;a=angle;
+  const drawBack=Math.min(1,Math.max(0,1+(time-aiAt)/960));
+  const feather=reducedFX?.matches?drawBack:drawBack*drawBack*(3-2*drawBack)+.17*Math.sin(drawBack*3*Math.PI)*Math.sin(drawBack*Math.PI);
+  p=move.power*feather;show=true;dirty=true;
   if(time>aiAt){delete s.intent;hit(move.power);show=false}
  }
  if(moving){
@@ -975,7 +1025,13 @@ function openMenu(){
  }
  if(table.flat&&!mission)$('guide').textContent=$('guide').textContent.split(' 시점 →')[0]+' 2D 모드에서 화면을 눌러 조준하고 두 손가락으로 확대하세요.';
  $('new').disabled=!!clip?.demo||!!host&&!ready();
- $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;$('setup').hidden=!!host||mission;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
+ $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;$('setup').hidden=!!host||mission||!!tour;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
+ if(tour){
+  tour.show($,s.winner,table);
+  const actions=$('new').parentElement;
+  if($('tourCard').nextElementSibling!==actions)$('tourCard').after(actions);
+  if(s.winner!==null)panel.scrollTop=0
+ }
  if(!panel.open)panel.showModal()
 }
 $('restartCourse').onclick=()=>{
@@ -990,7 +1046,7 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
  }
  const retry=mission&&!missionWon&&!!previous;
  start(retry);
- if(!mission)portrait(document.body);
+ if(!mission&&!tour)portrait(document.body);
  if(retry){
   angle=previous.direction;spin(...contact);
   $('strength').value=String(Math.max(5,Math.round(lastStriker*100)));
