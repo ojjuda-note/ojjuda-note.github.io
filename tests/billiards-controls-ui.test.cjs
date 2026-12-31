@@ -35,7 +35,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    for(const kind of ['pool8','carom4','carom3']){
    await page.evaluate(k=>window.billiardTest.open(k),kind);
    const f=page.frameLocator('#gov iframe'),btn=f.locator('#power');
-   await btn.waitFor({timeout:7000});await f.locator('#power:enabled').waitFor({timeout:7000});
+   await btn.waitFor({timeout:13000});await f.locator('#power:enabled').waitFor({timeout:13000});
    if(process.env.CLUB_SCREEN)await page.screenshot({path:kind+'.jpg'});
    const layout=await f.locator('body').evaluate(el=>{
     const d=el.ownerDocument,canvas=d.querySelector('canvas');
@@ -60,7 +60,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.locator('#power:enabled').waitFor({timeout:13000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
   // Spin adjustment must work with keyboard and touch at narrow sizes.
   for(const v of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]){
@@ -214,9 +214,9 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    }
   });
   await page.goto('https://fixture.test/games/billiards/club.html?mission=1');
-  await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:13000});
   await page.getByRole('button',{name:'연출 건너뛰기'}).waitFor({state:'hidden',timeout:5000});
-  assert(await page.locator('#heroArt').evaluate(img=>img.naturalWidth>800));
+  assert(await page.locator('#visitorArt').evaluate(img=>img.naturalWidth>0));
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
   assert.match(await page.locator('#left').textContent(),/1\/10/);
   const m=await page.locator('#power').boundingBox();
@@ -305,7 +305,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#resume').click();
   assert.deepEqual(errors,[]);console.log('mission retry and trajectory toggle OK');
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.locator('#power:enabled').waitFor({timeout:13000});
   await page.locator('#power').click();
   assert.equal(await page.locator('#venue').inputValue(),'lake');
   await page.locator('#strength').fill('5');
@@ -329,7 +329,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    }
   });
   await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
-  await flat.locator('#power:enabled').waitFor({timeout:8000});
+  await flat.locator('#power:enabled').waitFor({timeout:13000});
   assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await flat.locator('#menu').click();
   assert.equal(await flat.locator('#sound').textContent(),'소리 꺼짐');

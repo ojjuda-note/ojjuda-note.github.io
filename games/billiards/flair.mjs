@@ -83,7 +83,7 @@ export function timeline(shot){
   else if(sparks.length&&roll<.25)accent='spark';
   if(pot){
    if(['void','ufo','chick'].includes(accent)){
-    pot.trick=accent;pot.length=accent==='void'?58:78
+    pot.trick=accent;pot.length=accent==='void'?114:144
    }
    if(accent==='ripple'||accent==='meteor'){pot.length=36}
    if(accent==='burst'){pot.burst=true;pot.length=pot.duration+17}
@@ -110,7 +110,7 @@ export function decorate(state,data,t,arcade,reduced){
    if(age>=p.length)continue;
    const q=age/p.length;
    if(p.trick==='void'||p.trick==='ufo'){
-    const spin=p.trick==='void'?q*10:0;
+    const spin=p.trick==='void'?q*(4+6*q):0;
     const radius=p.r*(1-clamp(q*(p.trick==='void'?1.12:3)));
     b.x=p.cx+Math.cos(p.angle+spin)*radius;b.z=p.cz+Math.sin(p.angle+spin)*radius;
     b.drop=0;b.out=true
@@ -212,6 +212,11 @@ export function cinema(state,shot,t,cut,fire){
 function trail(state,shot,t,ball,index,bolt,scale){
  const j=index*3;
  let x=ball.x,z=ball.z;
+ const recent=shot.frames[Math.max(0,Math.min(shot.frames.length-1,Math.floor(t)-4))];
+ if(recent&&scale>0){
+  const bx=shot.world?recent[j]/10-25:recent[j],bz=shot.world?recent[j+1]/10-50:recent[j+1];
+  if(Math.hypot(x-bx,z-bz)>.09)state.wake={kind:bolt?'lightning':'fire',x,z,bx,bz,q:t/60,scale}
+ }
  for(let i=0;i<11;i++){
   const f=shot.frames[Math.max(0,Math.floor(t)-i)];
   if(!f)continue;
