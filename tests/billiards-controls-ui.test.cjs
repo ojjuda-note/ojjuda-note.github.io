@@ -40,6 +40,19 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
+  // Spin adjustment must work with keyboard and touch at narrow sizes.
+  for(const v of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]){
+   await page.setViewportSize(v);await page.locator('#spin').click();
+   await page.locator('#spinLeft').focus();await page.keyboard.press('Enter');
+   await page.locator('#spinUp').tap();
+   assert.equal(await page.locator('#spinValue').textContent(),'왼쪽 10% · 위 10%');
+   for(const id of ['spinLeft','spinUp','spinDown','spinRight','reset','ok']){
+    const b=await page.locator('#'+id).boundingBox();assert(b.width>=44&&b.height>=44&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width&&b.y+b.height<=v.height,JSON.stringify({v,id,b}));
+   }
+   await page.locator('#reset').click();assert.equal(await page.locator('#spinValue').textContent(),'좌우 중앙 · 상하 중앙');
+   await page.locator('#ok').click();assert(await page.locator('#power').isEnabled());
+  }
+  console.log('spin keyboard/touch and compact dialog OK');
   // Tap opens an explicit accessible power selector, cancel never shoots,
   // while the original pull-and-release controls are exercised below.
   await page.locator('#power').click();
