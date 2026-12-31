@@ -40,6 +40,35 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
   await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'9볼');
+  // Spin adjustment must work with keyboard and touch at narrow sizes.
+  for(const v of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]){
+   await page.setViewportSize(v);await page.locator('#spin').click();
+   await page.locator('#spinLeft').focus();await page.keyboard.press('Enter');
+   await page.locator('#spinUp').tap();
+   assert.equal(await page.locator('#spinValue').textContent(),'왼쪽 10% · 위 10%');
+   for(const id of ['spinLeft','spinUp','spinDown','spinRight','reset','ok']){
+    const b=await page.locator('#'+id).boundingBox();assert(b.width>=44&&b.height>=44&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width&&b.y+b.height<=v.height,JSON.stringify({v,id,b}));
+   }
+   await page.locator('#reset').click();assert.equal(await page.locator('#spinValue').textContent(),'좌우 중앙 · 상하 중앙');
+   await page.locator('#ok').click();assert(await page.locator('#power').isEnabled());
+  }
+  console.log('spin keyboard/touch and compact dialog OK');
+  // Tap opens an explicit accessible power selector, cancel never shoots,
+  // while the original pull-and-release controls are exercised below.
+  await page.locator('#power').click();
+  await page.locator('#precision[open]').waitFor();
+  await page.locator('#strength').fill('17');
+  assert.equal(await page.locator('#strengthValue').textContent(),'17%');
+  await page.locator('#precisionCancel').click();
+  await page.locator('#precision').waitFor({state:'hidden'});
+  assert(await page.locator('#power').isEnabled());
+  await page.locator('#power').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#precision[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#precision').waitFor({state:'hidden'});
+  assert(await page.locator('#power').isEnabled());
+
   await page.locator('#menu').click();await page.selectOption('#level','-1');await page.locator('#new').click();
   await page.setViewportSize({width:360,height:636});
   await page.waitForTimeout(360);
@@ -101,7 +130,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:124,y:280,id:1},{x:220,y:280,id:2}]});
   await pinch([{x:80,y:250,id:1},{x:280,y:250,id:2}]);
   await pinch([]);
-  await page.touchscreen.tap(180,240);await page.touchscreen.tap(180,240);
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 2.1×');
+  // Keep the touch interval independent of software GPU rendering time on CI.
+  const tapTime=Date.now()/1000;
+  for(const offset of [0,.14]){
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',timestamp:tapTime+offset,touchPoints:[{x:180,y:240,id:1}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:tapTime+offset+.04,touchPoints:[]});
+  }
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
   await page.locator('#cam').click();
   await pinch([{x:120,y:245,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:170,id:1}]});
@@ -119,7 +155,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.match(await page.locator('#msg').textContent(),/높이 74°/);
   const size=await page.locator('#doneView').boundingBox();assert(size.height>=40);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'orbit22.jpg'});
-  await page.locator('#overView').click();await page.waitForTimeout(340);
+  await page.locator('#overView').click();await page.locator('#msg').filter({hasText:'높이 90°'}).waitFor({timeout:2500});
   assert.match(await page.locator('#msg').textContent(),/높이 90°/);
   await page.locator('#homeView').click();await page.locator('#doneView').click();await page.waitForTimeout(340);
   assert.equal(await page.locator('#power').isVisible(),true);
@@ -144,18 +180,129 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#menu').click();await page.locator('#replay').click();
   await page.locator('#power:enabled').waitFor({timeout:2000});
   assert.deepEqual(errors,[]);console.log('9-ball shot eye and replay OK');
+  // Measure actual Web Audio panner values on standalone mission impacts.
+  await page.addInitScript(()=>{
+   window.panValues=[];
+   const original=AudioContext.prototype.createStereoPanner;
+   AudioContext.prototype.createStereoPanner=function(){
+    const node=original.call(this),set=node.pan.setValueAtTime.bind(node.pan);
+    node.pan.setValueAtTime=(v,t)=>{window.panValues.push(v);return set(v,t)};
+    return node
+   }
+  });
   await page.goto('https://fixture.test/games/billiards/club.html?mission=1');
   await page.setViewportSize({width:390,height:844});await page.locator('#power:enabled').waitFor({timeout:7000});
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
-  assert.match(await page.locator('#left').textContent(),/1\/5/);
+  assert.match(await page.locator('#left').textContent(),/1\/10/);
   const m=await page.locator('#power').boundingBox();
   await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});await page.mouse.up();
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:7500});
   await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('성공 1'));
+  const stats=await page.locator('#perfText').textContent();
+  assert.match(stats,/입력 처리 시작/);console.log('Emulated Chromium only',stats);
+  const pans=await page.evaluate(()=>window.panValues);
+  assert(pans.length>=3,JSON.stringify(pans));
+  assert(pans.every(p=>Number.isFinite(p)&&Math.abs(p)<=.9));
+  assert(pans.some(p=>p>.2),JSON.stringify(pans));
+  console.log('standalone positional impact audio OK',pans);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'mission26.jpg'});
+  const moments=await page.locator('#moment option').allTextContents();
+  assert.match(moments[1],/흰 공 → 1번 공/);
+  assert.match(moments[2],/포켓/);
+  await page.selectOption('#moment',{index:1});
+  await page.locator('#pauseReplay').filter({hasText:'재생'}).waitFor({timeout:3000});
+  await page.waitForFunction(()=>Number(document.querySelector('#seek').value)>0);
+  const stopped=await page.locator('#seek').inputValue();
+  await page.waitForTimeout(350);
+  assert.equal(await page.locator('#seek').inputValue(),stopped);
+  await page.locator('#stopReplay').click();
+  await page.locator('#menu').click();
+  assert.match(await page.locator('#right').textContent(),/성공 1/);
+  console.log('Replay jump to impact stays paused without rescoring');
   assert(await page.locator('#new').evaluate(b=>b.classList.contains('gold')));
   await page.locator('#replay').click();await page.getByText('슬로 모션',{exact:true}).waitFor({timeout:2000});await page.locator('#menu').click();await page.locator('#replay').click();await page.locator('#menu').click();
-  await page.locator('#new').click();await page.waitForFunction(()=>document.querySelector('#left').textContent.includes('2/5'));
+  await page.locator('#new').click();await page.waitForFunction(()=>document.querySelector('#left').textContent.includes('2/10'));
   assert.deepEqual(errors,[]);console.log('one-shot mission success and next challenge OK');
+  await page.locator('#menu').click();await page.locator('#sound').click();await page.locator('#resume').click();
+  const audioCount=await page.evaluate(()=>window.panValues.length);
+  const muted=await page.locator('#power').boundingBox();
+  await page.mouse.move(muted.x+20,muted.y+20);await page.mouse.down();await page.mouse.move(muted.x+20,muted.y-30,{steps:5});await page.mouse.up();
+  await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:12000});
+  assert.equal(await page.evaluate(()=>window.panValues.length),audioCount);
+  assert.equal(await page.locator('#practice option:enabled').count(),3);
+  assert.match(await page.locator('#practice option').first().textContent(),/최고 1회/);
+  console.log('standalone mute and unlocked stages OK');
+  // Deliberately under-hit the next stage so retry coverage never depends on a missed pot.
+  await page.locator('#new').click();
+  await page.locator('#power:enabled').click();
+  await page.locator('#strength').fill('5');
+  await page.locator('#precisionShoot').click();
+  await page.locator('#trail:visible').waitFor({timeout:12000});
+  const record=await page.evaluate(()=>localStorage.getItem('ojjuda.billiards.mission.v1.best'));
+  await page.locator('#demo').click();
+  await page.locator('#msg').filter({hasText:'시범'}).waitFor({timeout:4000});
+  await page.locator('#pauseReplay').click();
+  await page.locator('#stopReplay').click();
+  await page.locator('#demo:visible').waitFor({timeout:3500});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ojjuda.billiards.mission.v1.best')),record);
+  console.log('practice demo pause and exit leave records unchanged');
+  await page.locator('#new').click();
+  await page.locator('#power:enabled').waitFor();
+  await page.locator('#menu').click();
+  assert.equal(await page.locator('#trail').getAttribute('aria-pressed'),'true');
+  await page.selectOption('#venue','lake');
+  await page.locator('#resume').click();
+  await page.locator('#power:enabled').waitFor();
+  assert.match(await page.title(),/호숫가/);
+  await page.locator('#menu').click();
+  assert.equal(await page.locator('#trail').getAttribute('aria-pressed'),'true');
+  await page.locator('#trail').click();
+  assert.equal(await page.locator('#trail').getAttribute('aria-pressed'),'false');
+  await page.locator('#resume').click();
+  assert.deepEqual(errors,[]);console.log('mission retry and trajectory toggle OK');
+  await page.goto('https://fixture.test/games/billiards/club.html?rule=9');
+  await page.locator('#power:enabled').waitFor({timeout:7000});
+  await page.locator('#power').click();
+  assert.equal(await page.locator('#venue').inputValue(),'lake');
+  await page.locator('#strength').fill('5');
+  assert.match(await page.locator('#strengthHint').textContent(),/닿기 어려워요/);
+  assert.equal(await page.locator('#strength').getAttribute('aria-valuetext'),'5%');
+  await page.locator('#strength').fill('95');
+  assert.doesNotMatch(await page.locator('#strengthHint').textContent(),/닿기 어려워요/);
+  await page.locator('#strength').fill('5');
+  await page.locator('#precisionShoot').click();
+  await page.locator('#precision').waitFor({state:'hidden'});
+  await page.locator('#power:disabled').waitFor({timeout:2000});
+  assert.deepEqual(errors,[]);console.log('precision shot confirmed OK');
+
+  // A separate page intentionally lacks WebGL. Keep the earlier WebGL assertions intact.
+  const flat=await context.newPage();
+  flat.on('pageerror',e=>errors.push(e.message));
+  await flat.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.includes('webgl')?null:original.call(this,type,...args)
+   }
+  });
+  await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
+  await flat.locator('#power:enabled').waitFor({timeout:8000});
+  assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
+  await flat.locator('#menu').click();
+  assert.equal(await flat.locator('#sound').textContent(),'소리 꺼짐');
+  await flat.selectOption('#level','-1');
+  await flat.locator('#new').click();
+  for(const v of [{width:320,height:568},{width:568,height:320}]){
+   await flat.setViewportSize(v);
+   await flat.waitForFunction(()=>document.querySelector('#zoom').textContent.includes('1×'));
+   await flat.locator('#zoom').click();
+   await flat.waitForFunction(()=>document.querySelector('#zoom').textContent.includes('2×'));
+   await flat.locator('#view').click({position:{x:v.width/2,y:v.height/2-50}});
+  }
+  await flat.locator('#power').click();
+  await flat.locator('#strength').fill('5');
+  await flat.locator('#precisionShoot').click();
+  await flat.locator('#power:disabled').waitFor({timeout:2000});
+  await flat.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:15000});
+  assert.deepEqual(errors,[]);console.log('WebGL-disabled fallback aim, zoom and shot OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

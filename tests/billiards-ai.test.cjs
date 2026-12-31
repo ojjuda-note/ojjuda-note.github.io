@@ -97,3 +97,18 @@ console.log('PASS: billiards AI errors, difficulty, consecutive scoring, placeme
   if(p===.2)assert(d>350&&d<600);
  }
 }
+
+
+// A thin cut must not add the original tangential velocity a second time.
+for(const mode of ['carom3','carom4','pool8']){
+ const {init,simulate}=engine(),s=init(mode,5);s.balls=s.balls.slice(0,2);
+ for(const top of [-1,0,1])for(let i=1;i<100;i++){
+  Object.assign(s.balls[0],{x:250,y:600});
+  Object.assign(s.balls[1],{x:250+22*i/100,y:500});
+  const {frames}=simulate(s,{dx:0,dy:-1,v:1200,top,side:0},true,false);
+  const k=frames.findIndex(f=>f[3]!==frames[0][3]||f[4]!==frames[0][4]);
+  assert(k>0&&k+1<frames.length);
+  const speed=Math.hypot(frames[k+1][0]-frames[k][0],frames[k+1][1]-frames[k][1])*60;
+  assert(speed<=1200,mode+' cut '+i+' top '+top);
+ }
+}

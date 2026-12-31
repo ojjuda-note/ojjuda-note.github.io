@@ -4,16 +4,63 @@ export const missionStages=[
  {title:'코너 샷',hint:'1번 공을 금색 코너에 넣으세요.',cue:[2,8],ball:[15,-28],pocket:[25,-50]},
  {title:'컷 샷',hint:'1번 공의 옆면을 쳐 금색 포켓으로 보내세요.',cue:[-12,3],ball:[5,-10],pocket:[25.6,0]},
  {title:'롱 샷',hint:'먼 거리에서 금색 포켓에 넣으세요.',cue:[0,43],ball:[11,-29],pocket:[25,-50]},
- {title:'뱅크 샷',hint:'1번 공을 쿠션에 맞혀 금색 포켓에 넣으세요.',cue:[2,-34],ball:[-13,-25],pocket:[25.6,0],bank:true}
+ {title:'뱅크 샷',hint:'1번 공을 쿠션에 맞혀 금색 포켓에 넣으세요.',cue:[2,-34],ball:[-13,-25],pocket:[25.6,0],bank:true},
+ {title:'끌어치기',hint:'아래 당점으로 1번을 넣고 흰 공을 푸른 원 안에 세우세요.',cue:[-4,0],ball:[14,0],pocket:[25.6,0],zone:[5.8,0,2.6]},
+ {title:'밀어치기',hint:'위 당점으로 1번을 넣고 흰 공을 푸른 원 안에 세우세요.',cue:[-4,0],ball:[14,0],pocket:[25.6,0],zone:[19,0,2.6]},
+ {title:'콤비네이션',hint:'1번 공으로 2번 공을 쳐서 금색 포켓에 넣으세요.',cue:[-17,0],ball:[-3,0],second:[14,0],pocket:[25.6,0]},
+ {title:'쿠션 먼저',hint:'흰 공을 아래쪽 짧은 쿠션에 먼저 맞혀 1번을 넣으세요.',cue:[2.4,18.88],ball:[19,-20],pocket:[25,-50],kick:true},
+ {title:'코너 콤비',hint:'1번 공으로 2번 공을 쳐서 금색 코너에 넣으세요.',cue:[-1,-11],ball:[10,-20],second:[15,-30],pocket:[25,-50]}
 ];
 export function missionRack(i){
  const stage=missionStages[i];
- return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,
-  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]}]};
+ return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,missionZone:stage.zone,
+  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
 }
 export function missionCleared(shot,i){
- const events=shot.events,first=events.find(e=>e.type==='hit'),pot=events.findIndex(e=>e.type==='pot'&&e.n===1);
- const ball=shot.next.balls.find(b=>b.n===1),[x,z]=missionStages[i].pocket;
- return ball?.out&&Math.hypot(ball.x-x,ball.z-z)<3.4&&first?.n===1&&pot>=0&&!events.some(e=>e.type==='pot'&&e.n===0)&&
-  (!missionStages[i].bank||events.slice(0,pot).some(e=>e.type==='rail'&&e.n===1));
+ const stage=missionStages[i],events=shot.events,target=stage.second?2:1;
+ const contact=events.findIndex(e=>e.type==='hit');
+ const pot=events.findIndex(e=>e.type==='pot'&&e.n===target);
+ if(contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
+ if(stage.kick&&!bottomFirst(events))return false;
+ if(stage.bank&&!events.slice(contact+1,pot).some(e=>e.type==='rail'&&e.n===1))return false;
+ if(stage.second&&!events.slice(contact+1,pot).some(e=>e.type==='hit'&&e.from===1&&e.n===2))return false;
+ const cue=shot.next.balls[0];
+ if(stage.zone&&Math.hypot(cue.x-stage.zone[0],cue.z-stage.zone[1])>stage.zone[2])return false;
+ const ball=shot.next.balls.find(b=>b.n===target),[x,z]=stage.pocket;
+ return !!ball?.out&&Math.hypot(ball.x-x,ball.z-z)<3.4;
+}
+
+// Each demonstration goes through the same solver as the player's shot.
+export const examples=[
+ [Math.PI/2,25],[.341566808,35],[.8221411513490535,45],[.138234466,55],
+ [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
+ [2.99464696,75],[.95957,50]
+];
+
+function bottomFirst(events){
+ const first=events.find(e=>e.type==='hit'||(e.type==='rail'&&e.n===0));
+ return first?.type==='rail'&&first.wall==='bottom';
+}
+export function lesson(shot,missionIndex){
+ const events=shot.events;
+ if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
+ const stage=missionStages[missionIndex],target=stage.second?2:1;
+ const first=events.findIndex(e=>e.type==='hit');
+ if(first<0)return '1번 공에 닿지 않았어요. 흰 원을 1번 공 가장자리에 붙여 보세요.';
+ if(events[first].n!==1)return '1번 공부터 맞혀 보세요.';
+ if(stage.kick&&!bottomFirst(events))return '흰 공을 아래쪽 짧은 쿠션에 먼저 맞히세요.';
+ if(stage.second&&!events.some(e=>e.type==='hit'&&e.from===1&&e.n===2))return '1번 공이 2번 공을 밀도록 조준하세요.';
+ if(stage.bank&&!events.some(e=>e.type==='rail'&&e.n===1))return '1번 공이 먼저 쿠션을 거쳐야 해요.';
+ const ball=shot.next.balls.find(b=>b.n===target);
+ const [x,z]=stage.pocket;
+ if(ball?.out&&Math.hypot(ball.x-x,ball.z-z)>=3.4)return '다른 포켓에 들어갔어요. 금색 고리를 노려 보세요.';
+ if(stage.zone&&ball?.out){
+  const cue=shot.next.balls[0],dx=cue.x-stage.zone[0],dz=cue.z-stage.zone[1];
+  const direction=[Math.abs(dz)>.1?(dz>0?'아래':'위'):'',Math.abs(dx)>.1?(dx>0?'오른쪽':'왼쪽'):''].filter(Boolean).join(' ');
+  const gap=Math.hypot(dx,dz)-stage.zone[2];
+  if(gap>0)return '흰 공이 원 밖 '+direction+'에 멈췄어요. 원까지 '+(Math.ceil(gap/2.24*10)/10)+'공 거리예요. '+stage.hint;
+ }
+ const k=target*3;
+ const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[k]-x,f[k+1]-z)),Infinity);
+ return target+'번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
 }

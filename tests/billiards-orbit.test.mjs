@@ -78,16 +78,18 @@ test('shot camera is close to the cue, aligned for all directions',()=>{
 });
 
 import {missionRack,missionCleared,missionStages} from '../games/billiards/mission.mjs';
-test('five one-shot missions are physically achievable, including a bank',()=>{
- const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13981956,.65]];
+test('ten one-shot missions are physically achievable, including a bank',()=>{
+ const solutions=[[Math.PI/2,.25],[.341566808,.35],[.8221411513490535,.45],[.138234466,.55],[-2.13621956,.65],[Math.PI/2,.25,-1],[Math.PI/2,.25,1],[Math.PI/2,.42],[2.99464696,.75],[.95957,.5]];
  assert.equal(missionStages.length,solutions.length);
- for(const [i,[a,p]] of solutions.entries()){
-  const s=missionRack(i),shot=shoot(s,a,p);
+ for(const [i,[a,p,top=0]] of solutions.entries()){
+  const s=missionRack(i),shot=shoot(s,a,p,0,top);
   assert(missionCleared(shot,i),missionStages[i].title);
   assert(!missionCleared(shoot(s,a+Math.PI,p),i));
   assert(!missionCleared({...shot,events:[...shot.events,{type:'pot',n:0}]},i));
   assert(!missionCleared({...shot,next:{...shot.next,balls:shot.next.balls.map(b=>b.n?{...b,x:-25.6,z:0}:b)}},i));
-  if(i===4)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
+  if(i===5||i===6)assert(!missionCleared(shoot(s,a,p),i));
+  if(i===7||i===9)assert(!missionCleared({...shot,events:shot.events.map(e=>({...e,from:0}))},i));
+  if(i===4||i===8)assert(!missionCleared({...shot,events:shot.events.filter(e=>e.type!=='rail')},i))
  }
 });
 
@@ -117,4 +119,17 @@ test('local shots: short touch, half-table, one length and full break',()=>{
   assert(distance>min&&distance<max,power+' travelled '+distance);
  }
  for(const rule of [8,9])assert(shoot(rack(rule),0,1).events.some(e=>e.type==='hit'));
+});
+
+test('aim guide remains finite and follows the correct cushion for parallel and inward shots',()=>{
+ const s=rack(9);s.balls=[{n:0,x:25-1.12,z:0}];
+ for(const a of [0,Math.PI,Math.PI*2,-Math.PI/2]){
+  const q=ray(s,a);
+  assert(Number.isFinite(q.x)&&Number.isFinite(q.z));
+  assert(Math.hypot(q.x-s.balls[0].x,q.z-s.balls[0].z)>45);
+ }
+ const q=ray(s,Math.PI/2);
+ assert(Math.abs(q.x-s.balls[0].x)<1e-7);
+ const adjacent={...s,balls:[s.balls[0],{n:1,x:s.balls[0].x,z:-20}]};
+ assert.equal(ray(adjacent,0).hit.n,1)
 });

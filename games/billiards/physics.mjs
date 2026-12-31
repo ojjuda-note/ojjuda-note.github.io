@@ -65,18 +65,32 @@ export function resolve(s,balls,events){
 }
 // Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
 export function shoot(s,angle,power,side=0,top=0){
+  return simulate(s,angle,power,side,top,true);
+}
+function simulate(s,angle,power,side,top,capture){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
-  const record=()=>frames.push(balls.flatMap(b=>[b.x,b.z,b.out?1:0]));
+  const record=()=>{
+    if(!capture)return;
+    const frame=new Array(balls.length*3);
+    let index=0;
+    for(const b of balls){frame[index++]=b.x;frame[index++]=b.z;frame[index++]=b.out?1:0}
+    frames.push(frame);
+  };
+  const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
   const dt=1/360;
+  const changed=new Uint8Array(balls.length);
   record();
   let touched=false;
   for(let step=1;step<=360*24;step++){
+    changed.fill(0);
     let moving=false;
     const t=step*dt;
-    for(const b of balls){
+    for(let index=0;index<balls.length;index++){
+      const b=balls[index];
       if(b.out)continue;
+      if(!b.vx&&!b.vz)continue;
       const v=len(b.vx,b.vz);
       if(!v)continue;
       const k=Math.max(0,1-clothDeceleration(v)*dt/v);
@@ -85,16 +99,32 @@ export function shoot(s,angle,power,side=0,top=0){
       if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
         b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
       }
-      for(const [axis,limit,u,w] of [['x',25,'vx','vz'],['z',50,'vz','vx']]){
+      for(const [axis,limit,u,w] of rails){
         const sign=Math.sign(b[axis]);
         if(Math.abs(b[axis])<=limit-R)continue;
-        if(axis==='x'?Math.abs(b.z)>47.2||Math.abs(b.z)<2.36:Math.abs(b.x)>22.2)continue;
+        // Round the contact normal around each exposed cushion end.
+        // Match the visible 44.8 and 44.6 unit rail segments.
+        const other=axis==='x'?'z':'x',along=Math.abs(b[other]);
+        const end=axis==='x'?(along<2.6?2.6:along>47.4?47.4:null):along>22.3?22.3:null;
+        if(end!==null){
+          const dx=b[axis]-sign*limit,dy=b[other]-Math.sign(b[other]||1)*end;
+          const distance=len(dx,dy);
+          if(distance>=R||!distance)continue;
+          const nx=dx/distance,ny=dy/distance;
+          b[axis]+=nx*(R-distance);b[other]+=ny*(R-distance);
+          const impact=-(nx*b[u]+ny*b[w]);
+          if(impact>0){
+            b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
+            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
+          }
+          continue;
+        }
         b[axis]=sign*(limit-R);
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        events.push({type:'rail',n:b.n,t,v:impact});
+        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
       }
     }
     for(let i=0;i<balls.length;i++){
@@ -102,10 +132,31 @@ export function shoot(s,angle,power,side=0,top=0){
       for(let j=i+1;j<balls.length;j++){
         const b=balls[j];if(b.out)continue;
         const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
-        if(l2>=D*D)continue;
-        const l=Math.sqrt(l2)||.0001,nx=x/l,nz=z/l,fix=(D-l+.0001)*.5;
-        a.x-=nx*fix;a.z-=nz*fix;b.x+=nx*fix;b.z+=nz*fix;
-        const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+        if(l2>=D*D&&!a.vx&&!a.vz&&!b.vx&&!b.vz)continue;
+        // Rewind free travel to the first contact within this step. A fast
+        // glancing hit can enter and leave the contact circle between samples.
+        const ux=a.vx-b.vx,uz=a.vz-b.vz;
+        let back=0,nx,nz;
+        if(l2>=D*D&&(Math.abs(x)>D+Math.abs(ux)*dt||Math.abs(z)>D+Math.abs(uz)*dt))continue;
+        if(!changed[i]&&!changed[j]){
+          const speed2=ux*ux+uz*uz,along=x*ux+z*uz;
+          if(l2>=D*D&&(along>=0||l2+2*along*dt>=D*D))continue;
+          const disc=speed2*D*D-(x*uz-z*ux)**2;
+          if(speed2>0&&disc>0){
+            const root=(Math.sqrt(disc)-along)/speed2;
+            if(root>0&&root<=dt+1e-10)back=root;
+          }
+        }
+        if(back){
+          nx=(x+ux*back)/D;nz=(z+uz*back)/D;
+        }else{
+          if(l2>=D*D)continue;
+          const l=Math.sqrt(l2)||.0001,fix=(D-l+.0001)*.5;
+          nx=x/l;nz=z/l;
+          a.x-=nx*fix;a.z-=nz*fix;b.x+=nx*fix;b.z+=nz*fix;
+        }
+        changed[i]=changed[j]=1;
+        const v=ux*nx+uz*nz;
         if(v<=0)continue;
         const impulse=v*.982,spin=i===0&&!touched?top*.59:0;
         // Only the lost normal component can be recovered by follow/draw.
@@ -113,7 +164,10 @@ export function shoot(s,angle,power,side=0,top=0){
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0)touched=true;
-        events.push({type:'hit',n:b.n,t,v});
+        // Apply the change in velocity only over the post-impact interval.
+        a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
+        b.x+=impulse*nx*back;b.z+=impulse*nz*back;
+        events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
       }
     }
     side*=.999;top*=.9978;
@@ -123,25 +177,87 @@ export function shoot(s,angle,power,side=0,top=0){
   record();
   return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
 }
-export function ray(s,a){
+export function ray(s,a,radius=R){
   const c=s.balls[s.cue||0],dx=Math.sin(a),dz=-Math.cos(a);
-  let d=Math.min((Math.sign(dx||1)*(25-R)-c.x)/(dx||1e-10),(Math.sign(dz||1)*(50-R)-c.z)/(dz||1e-10)),hit;
+  // A ball may be on a cushion, including during a near-parallel shot.
+  // Divide only along a real direction; an inward shot must use the far rail.
+  const wall=(pos,dir,limit)=>Math.abs(dir)<1e-9?Infinity:Math.max(0,((dir>0?limit:-limit)-pos)/dir);
+  let d=Math.min(wall(c.x,dx,25-radius),wall(c.z,dz,50-radius)),hit;
   for(const b of s.balls){
     if(b.out||b===c)continue;
-    const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=D*D-(x*dz-z*dx)**2;
+    const x=b.x-c.x,z=b.z-c.z,u=x*dx+z*dz,h=4*radius*radius-(x*dz-z*dx)**2;
     if(u<=0||h<0)continue;
     const k=Math.max(0,u-Math.sqrt(h));
     if(k<d){d=k;hit=b;}
   }
   return {x:c.x+dx*d,z:c.z+dz*d,hit};
 }
+// Unfold the rails in reverse order. Scale distance beyond each cushion
+// by the ratio between tangent and normal restitution.
+const banks=[['x',25-R],['x',R-25],['z',50-R],['z',R-50]];
+function kickRoute(s,ball,rails){
+  const c=s.balls[0],target={x:ball.x,z:ball.z},ratio=.977/.82;
+  for(let i=rails.length-1;i>=0;i--){
+    const [axis,wall]=rails[i];
+    target[axis]=wall+(wall-target[axis])*ratio;
+  }
+  const angle=Math.atan2(target.x-c.x,c.z-target.z);
+  let current=c,travel=0;
+  const trial={...s,balls:[c,...s.balls.slice(1)]};
+  for(const [axis,wall] of rails){
+    const q=ray(trial,Math.atan2(target.x-current.x,current.z-target.z));
+    if(q.hit||Math.abs(q[axis]-wall)>.001)return;
+    const across=Math.abs(axis==='x'?q.z:q.x);
+    if(axis==='x'?across<3.6||across>46:across>21)return;
+    const leg=len(q.x-current.x,q.z-current.z);
+    if(leg<R)return;
+    travel+=leg;
+    trial.balls[0]=current=q;
+    target[axis]=wall+(wall-target[axis])/ratio;
+  }
+  if(ray(trial,Math.atan2(ball.x-current.x,current.z-ball.z)).hit!==ball)return;
+  travel+=len(current.x-ball.x,current.z-ball.z);
+  if(travel>195)return;
+  return {angle,power:Math.min(.98,.39+.003*travel+(rails.length-1)*.09),score:-rails.length-travel*.01,kick:true,rails:rails.length};
+}
 export function plan(s,level){
+  // Search a short clear approach after a foul, never move the break ball.
+  if(s.hand&&s.shots){
+    const valid=targets(s),trial={...s,balls:[{...s.balls[0]},...s.balls.slice(1)]};
+    let place,best=-Infinity;
+    for(const b of trial.balls){
+      if(b.out||!valid.includes(b.n))continue;
+      for(const [x,z] of holes){
+        const dist=len(b.x-x,b.z-z);
+        if(!dist)continue;
+        const dx=(b.x-x)/dist,dz=(b.z-z)/dist;
+        const blocked=trial.balls.some(o=>{
+          if(o.out||!o.n||o===b)return false;
+          const along=(b.x-o.x)*dx+(b.z-o.z)*dz;
+          return along>0&&along<dist&&Math.abs((b.x-o.x)*dz-(b.z-o.z)*dx)<D;
+        });
+        for(const run of [10,6,3]){
+          const cx=b.x+dx*run,cz=b.z+dz*run;
+          if(!legal(s,cx,cz))continue;
+          Object.assign(trial.balls[0],{x:cx,z:cz});
+          if(ray(trial,Math.atan2(-dx,dz)).hit!==b)continue;
+          const score=(blocked?-150:0)-dist+run*.1;
+          if(score>best){best=score;place={x:cx,z:cz}}
+          break;
+        }
+      }
+    }
+    if(place){
+      Object.assign(trial.balls[0],place);
+      return {...plan({...trial,hand:false},level),place};
+    }
+  }
   const c=s.balls[0],valid=targets(s),options=[];
   if(!s.shots)return {angle:0,power:.97};
   for(const b of s.balls){
     if(b.out||!valid.includes(b.n))continue;
     const direct=Math.atan2(b.x-c.x,c.z-b.z);
-    options.push({angle:direct,power:.36,score:ray(s,direct).hit===b?0:-5});
+    options.push({angle:direct,power:Math.max(.36,.28+len(b.x-c.x,b.z-c.z)*.0026),score:ray(s,direct).hit===b?0:-5});
     for(const [x,z] of holes){
       const travel=len(x-b.x,z-b.z),dx=(x-b.x)/travel,dz=(z-b.z)/travel;
       const gx=b.x-D*dx,gz=b.z-D*dz,run=len(gx-c.x,gz-c.z);
@@ -152,11 +268,94 @@ export function plan(s,level){
         const along=(o.x-b.x)*dx+(o.z-b.z)*dz;
         return along>0&&along<travel&&Math.abs((o.x-b.x)*dz-(o.z-b.z)*dx)<D;
       });
-      if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260),score:4+dot-(travel+run)*.011});
+      if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260+Math.max(0,run+travel-75)*.0017),score:4+dot-(travel+run)*.011});
+    }
+  }
+  // When snookered, account for the different normal and tangent losses
+  // at a cushion. Reject pocket mouths and obstructions on either leg.
+  if(level>=2&&options.every(o=>o.score<0)){
+    const objects=s.balls.filter(b=>!b.out&&valid.includes(b.n));
+    for(const b of objects)for(const rail of banks){
+      const route=kickRoute(s,b,[rail]);
+      if(route)options.push(route);
+    }
+    if(level>=3&&!options.some(o=>o.kick)){
+      for(const b of objects)for(const first of banks)for(const second of banks){
+        if(first===second)continue;
+        const route=kickRoute(s,b,[first,second]);
+        if(route)options.push(route);
+      }
     }
   }
   const best=options.sort((a,b)=>b.score-a.score)[0];
-  best.angle+=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
+  const offset=(Math.random()-.5)*[.17,.085,.036,.014,.003][level];
+  // Merely reaching the target can still foul if no ball gets to a rail
+  // after impact. Spend at most three simulations on a blocked pro shot.
+  if(level===4&&best.kick){
+    const alternate=options.find(o=>o.kick&&o!==best);
+    for(const choice of [best,{...best,power:Math.min(1,best.power+.16)},alternate]){
+      if(!choice)continue;
+      const angle=choice.angle+offset;
+      const {next}=simulate(s,angle,choice.power,0,0,false);
+      if(!next.hand&&next.winner!==1-s.turn)return {...choice,angle};
+    }
+  }
+  best.angle+=offset;
   return best;
 }
 
+
+// Short direction hints only. Never extend through another ball or a rail.
+export function guideSegments(s,a,[english,follow]=[0,0],power=0){
+ const host=s.embedded,online=s.online,radius=host?1.1:R;
+ const origin=s.balls[s.cue||0];
+ const q=ray(s,a,radius),dx=Math.sin(a),dz=-Math.cos(a);
+ // At rest show a medium-power reference. While pulling, use the selected
+ // strength and integrate only the straight approach to the first contact.
+ const strength=power||.65;
+ let speed=online?(120+2980*strength)/10:shotSpeed(strength);
+ const distance=len(q.x-origin.x,q.z-origin.z),hz=host?600:360;
+ if(english||follow||power){
+  let travel=0,steps=0;
+  while(travel<distance&&speed>0&&steps<hz*24){
+   let drag;
+   if(host){
+    const k=Math.min(1,Math.max(0,(speed-12)/28)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
+    drag=online?loss:4.6+(loss-4.6)*k*k*(3-2*k)
+   }else drag=clothDeceleration(speed);
+   speed-=drag/hz;travel+=speed/hz;steps++
+  }
+  if(power&&travel<distance)return {q,short:true};
+  const elapsed=Math.max(0,steps-1);
+  english*=Math.pow(host?1-.25/hz:.999,elapsed);
+  follow*=Math.pow(host?1-.9/hz:.9978,elapsed)
+ }
+ function segment(start,x,z,length,skip){
+  const speed=len(x,z);
+  if(speed<.09)return;
+  x/=speed;z/=speed;
+  let d=length*Math.min(1,speed);
+  if(Math.abs(x)>1e-9)d=Math.min(d,(Math.sign(x)*(25-radius)-start.x)/x);
+  if(Math.abs(z)>1e-9)d=Math.min(d,(Math.sign(z)*(50-radius)-start.z)/z);
+  for(const b of s.balls){
+   if(b.out||b===s.balls[s.cue||0]||b===skip)continue;
+   const u=b.x-start.x,v=b.z-start.z,along=x*u+z*v,h=4*radius*radius-(u*z-v*x)**2;
+   if(along>0&&h>0)d=Math.min(d,along-Math.sqrt(h))
+  }
+  if(d>.15)return [start.x,start.z,start.x+x*d,start.z+z*d]
+ }
+ if(q.hit){
+  const b=q.hit,nx=(b.x-q.x)/(2*radius),nz=(b.z-q.z)/(2*radius),dot=nx*dx+nz*dz;
+  const fraction=dot*((host ? .98 : .982)-(online?0:follow*.59));
+  const tangent=online?1+follow*.78:1;
+  return {q,object:segment(b,nx,nz,7,b),cue:segment(q,dx*tangent-fraction*nx,dz*tangent-fraction*nz,8,b)}
+ }
+ // Round jaws and pocket mouths do not behave like a flat cushion.
+ const vertical=Math.abs(q.x)>=25-radius-1e-6;
+ const side=vertical?Math.sign(q.x):Math.sign(q.z);
+ if(!s.carom&&(vertical?Math.abs(q.z)<3||Math.abs(q.z)>47:Math.abs(q.x)>22))return {q};
+ const restitution=host ? .8 : .82,tangent=host ? .97 : .977,spin=english*(host ? .32*.97 : .28)*side;
+ const vx=vertical?-restitution*dx:tangent*dx+spin*Math.abs(dz);
+ const vz=vertical?tangent*dz-spin*Math.abs(dx):-restitution*dz;
+ return {q,cue:segment(q,vx,vz,9)}
+}
