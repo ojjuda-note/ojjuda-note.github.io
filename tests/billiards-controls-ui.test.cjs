@@ -203,6 +203,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#power:enabled').waitFor({timeout:2000});
   assert.deepEqual(errors,[]);console.log('9-ball shot eye and replay OK');
   // Measure actual Web Audio panner values on standalone mission impacts.
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.addInitScript(()=>{
    window.panValues=[];
    const original=AudioContext.prototype.createStereoPanner;
@@ -227,6 +228,9 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert(pans.every(p=>Number.isFinite(p)&&Math.abs(p)<=.9));
   assert(pans.some(p=>p>.2),JSON.stringify(pans));
   console.log('standalone positional impact audio OK',pans);
+  await page.locator('#flair').click();assert.equal(await page.locator('#flair').getAttribute('aria-pressed'),'false');
+  await page.locator('#flair').click();await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#flair:disabled').waitFor({timeout:3000});
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'mission26.jpg'});
   const moments=await page.locator('#moment option').allTextContents();
   assert.match(moments[1],/흰 공 → 1번 공/);

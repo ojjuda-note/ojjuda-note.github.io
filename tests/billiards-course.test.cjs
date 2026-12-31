@@ -14,6 +14,7 @@ test('mission course through all 10 stages',async()=>{
  let shown;
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
+ Object.assign(w,await import('../games/billiards/flair.mjs'));
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -52,5 +53,39 @@ test('mission course through all 10 stages',async()=>{
  el('menu').click();el('sound').click();assert.equal(w.localStorage.getItem('ojjuda.billiards.muted'),'1');
  el('sound').click();assert.equal(w.localStorage.getItem('ojjuda.billiards.muted'),'0');
  assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.billiards.mission.v1.best')).filter(v=>v===1).length,10);
+ w.close()
+});
+for(const roll of [.05,.38,.82])test('optional sideline advice, response and highlight controls '+roll,async()=>{
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/?mission=1'});
+ const el=id=>w.document.getElementById(id);
+ let time=0,tick,shown;
+ w.Math.random=()=>roll;w.requestAnimationFrame=f=>tick=f;
+ Object.defineProperty(w.performance,'now',{value:()=>time});
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false};
+ Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/flair.mjs'));
+ w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
+ w.eval(read('club.mjs').replace(/^import .*$/gm,''));
+ const step=n=>{time+=n;tick(time)};
+ step(1);assert(el('tip').hidden);
+ el('power').click();el('strength').value='5';el('precisionShoot').click();step(20000);
+ assert(el('reaction').hidden);el('new').click();step(1);
+ assert(!el('tip').hidden);el('tip').click();assert(el('advice').open);
+ if(roll===.38){
+  el('ignore').click();assert(el('tip').hidden);
+  el('power').click();el('strength').value='25';el('precisionShoot').click();step(20000);
+  assert(el('reaction').hidden);assert.equal(el('title').textContent,'미션 성공!');w.close();return
+ }
+ el('follow').click();step(20000);assert(!el('reaction').hidden);
+ assert.equal(el('title').textContent,roll<.5?'미션 성공!':'다시 도전');
+ const before=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
+ assert(!el('highlights').hidden);el('highlights').click();step(5);el('pauseReplay').click();
+ for(const [cut,v] of [160,520,850].entries()){
+  el('seek').value=v;el('seek').oninput({target:el('seek')});step(30);
+  assert.equal(shown.shotView.cut,cut);assert(Number.isFinite(shown.shotView.x+shown.shotView.z));
+  assert(shown.particles.length<=80)
+ }
+ el('stopReplay').click();step(30);assert(!shown.shotView);assert(el('panel').open);
+ assert.equal(before,w.localStorage.getItem('ojjuda.billiards.mission.v1.best'));
  w.close()
 });
