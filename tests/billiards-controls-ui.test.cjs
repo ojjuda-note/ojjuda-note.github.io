@@ -230,6 +230,12 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:12000});
   assert.equal(await page.evaluate(()=>window.panValues.length),audioCount);
   assert.equal(await page.locator('#practice option:enabled').count(),3);
+  assert.match(await page.locator('#badgeSummary').textContent(),/한 번에 성공 2\/10/);
+  await page.locator('#badgeSummary').click();
+  assert.equal(await page.locator('#badges span').count(),4);
+  assert.match(await page.locator('#badges span').first().textContent(),/기본기 2\/4/);
+  await page.locator('#badgeSummary').click();
+  console.log('Personal mission achievements OK');
   assert.match(await page.locator('#practice option').first().textContent(),/최고 1회/);
   console.log('standalone mute and unlocked stages OK');
   // Deliberately under-hit the next stage so retry coverage never depends on a missed pot.

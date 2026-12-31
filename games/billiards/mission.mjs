@@ -64,3 +64,21 @@ export function lesson(shot,missionIndex){
  const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[k]-x,f[k+1]-z)),Infinity);
  return target+'번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
 }
+
+// Local practice only. Zero means completed before attempts were recorded.
+export function practiceReport(best){
+ const count=missionStages.length;
+ const groups=[
+  ['기본기',[0,1,2,3]],['쿠션',[4,8]],['당점',[5,6]],['콤비',[7,9]]
+ ];
+ const badges=groups.map(([name,ids])=>({
+  name,total:ids.length,done:ids.filter(i=>best[i]!=null).length
+ }));
+ const first=best.filter(v=>v===1).length;
+ let review=-1;
+ for(let i=0;i<count;i++){
+  if(best[i]>1&&(review<0||best[i]>best[review]))review=i
+ }
+ if(review<0)review=best.indexOf(0);
+ return {badges,first,review}
+}

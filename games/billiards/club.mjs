@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {build} from './scene.mjs?v=3d18';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d18';
-import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d18';
+import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -49,6 +49,7 @@ if(mission){
  while(unlocked<best.length-1&&best[unlocked]!=null)unlocked++;
  cleared=best.filter(v=>v!=null).length;
 }
+let improvedFrom=null;
 function finishStage(){
  // A second tab may have completed a stage since this table was opened.
  try{
@@ -59,6 +60,7 @@ function finishStage(){
   }
  }catch{}
  const old=best[missionIndex];
+ improvedFrom=old>attempt?old:null;
  best[missionIndex]=old?Math.min(attempt,old):attempt;
  cleared=best.filter(v=>v!=null).length;
  unlocked=Math.max(unlocked,Math.min(missionIndex+1,best.length-1));
@@ -66,8 +68,8 @@ function finishStage(){
  try{localStorage.setItem(recordKey,JSON.stringify(best))}catch{}
  saveStage(Math.min(missionIndex+1,best.length-1))
 }
-practice.onchange=()=>{
- const index=Number(practice.value);
+practice.onchange=()=>choosePractice(Number(practice.value));
+function choosePractice(index){
  if(!mission||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
  missionIndex=index;saveStage(index);panel.close();start()
 };
@@ -597,10 +599,34 @@ function listMoments(){
   panel.close();dirty=true;hudKey=''
  }
 }
+function showAchievements(){
+ const section=$('achievements');
+ section.hidden=!!clip?.replay;
+ if(section.hidden)return;
+ const {badges,first,review}=practiceReport(best);
+ const total=badges.filter(b=>b.done===b.total).length;
+ $('badgeSummary').textContent='내 업적 '+total+'/'+badges.length+' · 한 번에 성공 '+first+'/'+best.length;
+ $('badges').replaceChildren(...badges.map(b=>{
+  const item=document.createElement('span');
+  item.textContent=b.name+' '+b.done+'/'+b.total;
+  if(b.done===b.total){item.className='complete';item.textContent+=' ✓'}
+  return item
+ }));
+ const button=$('review');
+ button.hidden=review<0;
+ $('badgeNote').textContent=first===best.length?'모든 미션에서 한 번에 성공한 기록이 있어요.':
+  review<0?'같은 종류의 미션을 모두 깨면 체크가 표시돼요.':
+  best[review]?'가장 많이 시도했던 미션의 최고 기록은 '+best[review]+'회예요.':'완료한 미션에 새 기록을 남겨 보세요.';
+ if(review>=0){
+  button.textContent=missionStages[review].title+' 다시 연습';
+  button.onclick=()=>{if(!clip&&panel.open){section.open=false;choosePractice(review)}}
+ }
+}
 function openMenu(){
  updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
+  showAchievements();
   $('demo').hidden=!previous||!!clip?.replay||missionWon;
   practice.hidden=unlocked===0||!!clip?.replay;
   practice.replaceChildren(...missionStages.map((stage,i)=>{
@@ -612,7 +638,7 @@ function openMenu(){
   $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
   $('guide').textContent=all?missionStages.length+'개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
   if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous,missionIndex);
-  if(missionWon)$('guide').textContent+=' · '+attempt+'번 만에 성공';
+  if(missionWon)$('guide').textContent+=improvedFrom?' · 최고 기록 갱신 '+improvedFrom+'회 → '+attempt+'회':' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
   if(clip?.demo){$('title').textContent='시범 샷';$('guide').textContent=clip.demo+' · 기록에는 반영되지 않아요.'}
   $('resume').textContent=s.winner===null?'계속하기':'당구대 보기';

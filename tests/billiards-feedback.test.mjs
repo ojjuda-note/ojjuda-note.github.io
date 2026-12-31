@@ -56,3 +56,13 @@ test('side spin decays on approach to the cushion, including low-power stops',()
   assert(Math.abs((u-x)*dz-(v-z)*dx)<1e-7);
  }
 });
+import {practiceReport} from '../games/billiards/mission.mjs';
+test('practice report counts completed groups without inventing legacy records',()=>{
+ const best=[1,0,1,1,3,null,null,5,1,null];
+ const r=practiceReport(best);
+ assert.deepEqual(r.badges.map(b=>b.done),[4,2,0,1]);
+ assert.equal(r.first,4);assert.equal(r.review,7);
+ best[7]=1;assert.equal(practiceReport(best).review,4);
+ best[4]=1;assert.equal(practiceReport(best).review,1);
+ assert.equal(practiceReport(Array(10).fill(null)).review,-1);
+});
