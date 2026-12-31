@@ -130,7 +130,14 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:124,y:280,id:1},{x:220,y:280,id:2}]});
   await pinch([{x:80,y:250,id:1},{x:280,y:250,id:2}]);
   await pinch([]);
-  await page.touchscreen.tap(180,240);await page.touchscreen.tap(180,240);
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 2.1×');
+  // Keep the touch interval independent of software GPU rendering time on CI.
+  const tapTime=Date.now()/1000;
+  for(const offset of [0,.14]){
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',timestamp:tapTime+offset,touchPoints:[{x:180,y:240,id:1}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:tapTime+offset+.04,touchPoints:[]});
+  }
+  await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
   await page.locator('#cam').click();
   await pinch([{x:120,y:245,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:170,id:1}]});
