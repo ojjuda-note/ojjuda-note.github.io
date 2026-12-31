@@ -185,6 +185,7 @@ function tick(time){
   if(!clip?.paused)dirty=true
  }else if(!host&&s.turn&&level>=0&&s.winner===null&&!panel.open&&!moving){
   const move=s.intent??=plan(s,level);
+  if(move.place&&s.hand){Object.assign(s.balls[0],move.place);s.hand=false}
   angle=move.angle;a=angle;p=move.power*Math.min(1,Math.max(0,1+(time-aiAt)/640));show=true;dirty=true;
   if(time>aiAt){delete s.intent;hit(move.power);show=false}
  }

@@ -155,12 +155,43 @@ export function ray(s,a){
   return {x:c.x+dx*d,z:c.z+dz*d,hit};
 }
 export function plan(s,level){
+  // Search a short clear approach after a foul, never move the break ball.
+  if(s.hand&&s.shots){
+    const valid=targets(s),trial={...s,balls:[{...s.balls[0]},...s.balls.slice(1)]};
+    let place,best=-Infinity;
+    for(const b of trial.balls){
+      if(b.out||!valid.includes(b.n))continue;
+      for(const [x,z] of holes){
+        const dist=len(b.x-x,b.z-z);
+        if(!dist)continue;
+        const dx=(b.x-x)/dist,dz=(b.z-z)/dist;
+        const blocked=trial.balls.some(o=>{
+          if(o.out||!o.n||o===b)return false;
+          const along=(b.x-o.x)*dx+(b.z-o.z)*dz;
+          return along>0&&along<dist&&Math.abs((b.x-o.x)*dz-(b.z-o.z)*dx)<D;
+        });
+        for(const run of [10,6,3]){
+          const cx=b.x+dx*run,cz=b.z+dz*run;
+          if(!legal(s,cx,cz))continue;
+          Object.assign(trial.balls[0],{x:cx,z:cz});
+          if(ray(trial,Math.atan2(-dx,dz)).hit!==b)continue;
+          const score=(blocked?-150:0)-dist+run*.1;
+          if(score>best){best=score;place={x:cx,z:cz}}
+          break;
+        }
+      }
+    }
+    if(place){
+      Object.assign(trial.balls[0],place);
+      return {...plan({...trial,hand:false},level),place};
+    }
+  }
   const c=s.balls[0],valid=targets(s),options=[];
   if(!s.shots)return {angle:0,power:.97};
   for(const b of s.balls){
     if(b.out||!valid.includes(b.n))continue;
     const direct=Math.atan2(b.x-c.x,c.z-b.z);
-    options.push({angle:direct,power:.36,score:ray(s,direct).hit===b?0:-5});
+    options.push({angle:direct,power:Math.max(.36,.28+len(b.x-c.x,b.z-c.z)*.0026),score:ray(s,direct).hit===b?0:-5});
     for(const [x,z] of holes){
       const travel=len(x-b.x,z-b.z),dx=(x-b.x)/travel,dz=(z-b.z)/travel;
       const gx=b.x-D*dx,gz=b.z-D*dz,run=len(gx-c.x,gz-c.z);
@@ -171,7 +202,7 @@ export function plan(s,level){
         const along=(o.x-b.x)*dx+(o.z-b.z)*dz;
         return along>0&&along<travel&&Math.abs((o.x-b.x)*dz-(o.z-b.z)*dx)<D;
       });
-      if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260),score:4+dot-(travel+run)*.011});
+      if(!blocked)options.push({angle,power:Math.min(.89,.13+Math.sqrt(75*(run+travel/dot**2))/260+Math.max(0,run+travel-75)*.0017),score:4+dot-(travel+run)*.011});
     }
   }
   const best=options.sort((a,b)=>b.score-a.score)[0];
