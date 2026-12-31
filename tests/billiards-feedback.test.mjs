@@ -1,0 +1,46 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {missionRack,missionCleared,lesson,examples} from '../games/billiards/mission.mjs';
+import {shoot} from '../games/billiards/physics.mjs';
+function demo(i){
+ const [a,p,y=0]=examples[i];
+ return shoot(missionRack(i),a,p/100,0,y)
+}
+test('the kick requires the bottom short rail as first contact',()=>{
+ const shot=demo(8);
+ assert(missionCleared(shot,8));
+ for(const wall of ['left','right','top']){
+  const wrong={...shot,events:[{type:'rail',wall,n:0},...shot.events]};
+  assert(!missionCleared(wrong,8));
+  assert.match(lesson(wrong,8),/아래쪽 짧은/)
+ }
+});
+test('position play reports both dimensions and prioritizes a wrong pocket',()=>{
+ const q=demo(5),[cue,b]=q.next.balls;
+ Object.assign(cue,{x:5.8,z:-4.84});
+ assert.match(lesson(q,5),/위에.*1공/);
+ Object.assign(cue,{x:10,z:3});
+ assert.match(lesson(q,5),/아래 오른쪽/);
+ b.x=-25.6;
+ assert.match(lesson(q,5),/다른 포켓/);
+});
+import {guideSegments,D,R} from '../games/billiards/physics.mjs';
+test('aim shows follow and draw, caps at an intervening ball',()=>{
+ const s=missionRack(0),a=Math.PI/2;
+ const follow=guideSegments(s,a,[0,1]),draw=guideSegments(s,a,[0,-1]);
+ assert(follow.cue[2]>follow.q.x&&draw.cue[2]<draw.q.x);
+ assert(!guideSegments(s,a).cue);
+ s.balls.push({n:2,x:18,z:0});
+ assert(Math.abs(guideSegments(s,a).object[2]-(18-D))<1e-6)
+});
+test('bank guides avoid side pockets, reflect off all four cushions and show side spin',()=>{
+ const c={n:0,x:0,z:0},s={balls:[c]};
+ assert(!guideSegments(s,Math.PI/2).cue);
+ c.z=11;
+ for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+  const {cue:[x,z,u,v]}=guideSegments(s,a);
+  assert(Math.abs(u)<=25-R&&Math.abs(v)<=50-R);
+  assert((u-x)*Math.sin(a)-(v-z)*Math.cos(a)<0)
+ }
+ assert(guideSegments(s,Math.PI/2,[1,0]).cue[3]<11)
+});

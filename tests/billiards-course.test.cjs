@@ -30,6 +30,9 @@ test('mission course through all 10 stages',async()=>{
   assert.equal(el('right').textContent,'성공 '+(i+1));
   el('new').click();step(time+10);
  }
+ assert.equal(el('right').textContent,'성공 10');
+ el('menu').click();el('sound').click();assert.equal(w.localStorage.getItem('ojjuda.billiards.muted'),'1');
+ el('sound').click();assert.equal(w.localStorage.getItem('ojjuda.billiards.muted'),'0');
  assert.equal(JSON.parse(w.localStorage.getItem('ojjuda.billiards.mission.v1.best')).filter(v=>v===1).length,10);
  w.close()
 });

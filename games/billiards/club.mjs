@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
-import {build} from './scene.mjs?v=3d15';
-import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d14';
-import {missionRack,missionStages,missionCleared,examples} from './mission.mjs?v=3d13';
+import {build} from './scene.mjs?v=3d16';
+import {rack,targets,plan,shoot,legal,holes,ray} from './physics.mjs?v=3d16';
+import {missionRack,missionStages,missionCleared,examples,lesson} from './mission.mjs?v=3d16';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -22,25 +22,6 @@ function updateTrail(){
  trail.textContent=showTrail?'경로 숨기기':'지난 경로 보기';
 }
 trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
-function lesson(shot){
- const events=shot.events;
- if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
- const stage=missionStages[missionIndex],target=stage.second?2:1;
- const first=events.findIndex(e=>e.type==='hit');
- if(first<0)return '1번 공에 닿지 않았어요. 흰 원을 1번 공 가장자리에 붙여 보세요.';
- if(events[first].n!==1)return '1번 공부터 맞혀 보세요.';
- if(stage.kick&&!events.slice(0,first).some(e=>e.type==='rail'))return '먼저 흰 공을 쿠션에 맞히세요.';
- if(stage.second&&!events.some(e=>e.type==='hit'&&e.from===1&&e.n===2))return '1번 공이 2번 공을 밀도록 조준하세요.';
- if(stage.bank&&!events.some(e=>e.type==='rail'&&e.n===1))return '1번 공이 먼저 쿠션을 거쳐야 해요.';
- if(stage.zone&&shot.next.balls[1].out){
-  const cue=shot.next.balls[0],delta=cue.x-stage.zone[0];
-  return '흰 공이 목표 중심에서 '+(Math.abs(delta)/2.24).toFixed(1)+'공만큼 '+(delta>0?'오른쪽':'왼쪽')+'에 멈췄어요. '+stage.hint;
- }
- if(events.some(e=>e.type==='pot'&&e.n===target))return '다른 포켓에 들어갔어요. 금색 고리를 노려 보세요.';
- const [x,z]=stage.pocket,k=target*3;
- const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[k]-x,f[k+1]-z)),Infinity);
- return target+'번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
-}
 let missionIndex=0,cleared=0,missionWon=false;
 // Keep only local challenge progress. Never write match results or rankings.
 const progressKey='ojjuda.billiards.mission.v1';
@@ -69,10 +50,19 @@ if(mission){
  cleared=best.filter(v=>v!=null).length;
 }
 function finishStage(){
+ // A second tab may have completed a stage since this table was opened.
+ try{
+  const latest=JSON.parse(localStorage.getItem(recordKey));
+  if(Array.isArray(latest))for(let i=0;i<best.length;i++){
+   const n=latest[i];
+   if(Number.isSafeInteger(n)&&n>=0&&(!best[i]||n&&n<best[i]))best[i]=n
+  }
+ }catch{}
  const old=best[missionIndex];
  best[missionIndex]=old?Math.min(attempt,old):attempt;
  cleared=best.filter(v=>v!=null).length;
  unlocked=Math.max(unlocked,Math.min(missionIndex+1,best.length-1));
+ while(unlocked<best.length-1&&best[unlocked]!=null)unlocked++;
  try{localStorage.setItem(recordKey,JSON.stringify(best))}catch{}
  saveStage(Math.min(missionIndex+1,best.length-1))
 }
@@ -99,7 +89,15 @@ const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Embedded matches retain their host audio. Standalone pool and missions
 // use position-aware, impact-specific envelopes with a mono fallback.
-let output,voices=0;
+let output,volume,voices=0;
+const muteKey='ojjuda.billiards.muted';
+if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
+function syncVolume(){
+ if(!volume)return;
+ const t=audio.currentTime;
+ volume.gain.cancelScheduledValues(t);
+ volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
+}
 function unlock(){
  if(host||!enabled)return;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -109,7 +107,7 @@ function unlock(){
    output=audio.createDynamicsCompressor();
    output.threshold.value=-12;output.knee.value=7;output.ratio.value=6;
    output.attack.value=.002;output.release.value=.09;
-   output.connect(audio.destination);
+   volume=audio.createGain();output.connect(volume).connect(audio.destination);syncVolume();
   }
   if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
@@ -273,6 +271,7 @@ function measureShot(time,active){
 }
 // Suspend local playback only. The host owns the online match clock.
 document.addEventListener('visibilitychange',()=>{
+ syncVolume();
  if(document.hidden){
   inputAt=null; backgroundAt??=now();
   if(lastFrame!==null){interrupted=true;summary=''}
@@ -468,7 +467,7 @@ function charge(p){
  dirty=true
 }
 function openPrecision(){
- if(!ready()||moving||precision.open)return;
+ if(!canAdjust())return;
  precisionState=s;
  $('strengthValue').textContent=$('strength').value+'%';
  precision.showModal();
@@ -497,11 +496,28 @@ power.onpointerup=e=>{
 };
 addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0;eyeDrag=null});
 power.onpointercancel=power.onlostpointercapture=()=>{drag=null;charge(0)};
+function canAdjust(){
+ return ready()&&!document.hidden&&!moving&&!drag&&!points.size&&!precision.open&&!panel.open&&!$('english').open
+}
 for(const sign of [-1,1]){
- const el=$(sign===1?'plus':'minus');let timer;
- el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);clearInterval(timer);timer=setInterval(()=>{if(ready()){angle+=sign*.002;dirty=true}},45)};
- el.onlostpointercapture=()=>clearInterval(timer);addEventListener('blur',()=>clearInterval(timer));
- el.onclick=()=>{angle+=sign*.0018;dirty=true}
+ const el=$(sign===1?'plus':'minus');let timer,owner,repeated=false;
+ const stop=()=>{clearInterval(timer);timer=null};
+ el.onpointerdown=e=>{
+  if(!canAdjust()||timer!=null)return;
+  owner=s;repeated=false;
+  el.setPointerCapture(e.pointerId);
+  timer=setInterval(()=>{
+   if(owner!==s||!canAdjust()){stop();return}
+   repeated=true;angle+=sign*.002;dirty=true
+  },45)
+ };
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=stop;
+ addEventListener('blur',stop);
+ document.addEventListener('visibilitychange',stop);
+ el.onclick=e=>{
+  if(!canAdjust()||e.detail&&(owner!==s||repeated))return;
+  angle+=sign*.0018;dirty=true
+ }
 }
 function cameraMode(on){
  if(drag||points.size)return;
@@ -556,7 +572,7 @@ function openMenu(){
   const all=missionWon&&missionIndex===missionStages.length-1;
   $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
   $('guide').textContent=all?missionStages.length+'개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
-  if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous);
+  if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous,missionIndex);
   if(missionWon)$('guide').textContent+=' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
   if(clip?.demo){$('title').textContent='시범 샷';$('guide').textContent=clip.demo+' · 기록에는 반영되지 않아요.'}
@@ -579,7 +595,7 @@ $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
 $('new').onclick=()=>{panel.close();if(host)host.again();else{
  if(mission&&missionWon){
   if(missionIndex+1<missionStages.length)missionIndex++;
-  else {missionIndex=0;cleared=0;saveStage(0)}
+  else {missionIndex=0;saveStage(0)}
  }
  const retry=mission&&!missionWon&&!!previous;
  start(retry);
@@ -589,7 +605,13 @@ $('new').onclick=()=>{panel.close();if(host)host.again();else{
   if(showTrail)toast('점선은 직전 샷의 경로예요');
  }
  }};
-$('sound').onclick=()=>{enabled=host?host.toggle():!enabled;openMenu()};
+$('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
+ if(!host){
+  try{localStorage.setItem(muteKey,enabled?'0':'1')}catch{}
+  if(enabled)unlock();
+  syncVolume()
+ }
+ openMenu()};
 $('demo').onclick=()=>{
  if(!mission||!previous||clip||missionWon)return;
  const [direction,power,spinY=0]=examples[missionIndex];
@@ -610,7 +632,8 @@ addEventListener('keydown',e=>{
   }
   return
  }
- if(!ready())return;
+ if(e.key==='Escape'&&drag){drag=null;dragState=null;charge(0);toast('샷을 취소했어요');e.preventDefault();return}
+ if(!canAdjust())return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){angle+=(e.key==='ArrowLeft'?-1:1)*.003;dirty=true;e.preventDefault()}
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)hit(.65)}
 });

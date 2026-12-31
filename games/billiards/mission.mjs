@@ -21,7 +21,7 @@ export function missionCleared(shot,i){
  const contact=events.findIndex(e=>e.type==='hit');
  const pot=events.findIndex(e=>e.type==='pot'&&e.n===target);
  if(contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
- if(stage.kick&&!events.slice(0,contact).some(e=>e.type==='rail'&&e.n===0))return false;
+ if(stage.kick&&!bottomFirst(events))return false;
  if(stage.bank&&!events.slice(contact+1,pot).some(e=>e.type==='rail'&&e.n===1))return false;
  if(stage.second&&!events.slice(contact+1,pot).some(e=>e.type==='hit'&&e.from===1&&e.n===2))return false;
  const cue=shot.next.balls[0];
@@ -36,3 +36,31 @@ export const examples=[
  [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
  [2.99464696,75],[.95957,50]
 ];
+
+function bottomFirst(events){
+ const first=events.find(e=>e.type==='hit'||(e.type==='rail'&&e.n===0));
+ return first?.type==='rail'&&first.wall==='bottom';
+}
+export function lesson(shot,missionIndex){
+ const events=shot.events;
+ if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
+ const stage=missionStages[missionIndex],target=stage.second?2:1;
+ const first=events.findIndex(e=>e.type==='hit');
+ if(first<0)return '1번 공에 닿지 않았어요. 흰 원을 1번 공 가장자리에 붙여 보세요.';
+ if(events[first].n!==1)return '1번 공부터 맞혀 보세요.';
+ if(stage.kick&&!bottomFirst(events))return '흰 공을 아래쪽 짧은 쿠션에 먼저 맞히세요.';
+ if(stage.second&&!events.some(e=>e.type==='hit'&&e.from===1&&e.n===2))return '1번 공이 2번 공을 밀도록 조준하세요.';
+ if(stage.bank&&!events.some(e=>e.type==='rail'&&e.n===1))return '1번 공이 먼저 쿠션을 거쳐야 해요.';
+ const ball=shot.next.balls.find(b=>b.n===target);
+ const [x,z]=stage.pocket;
+ if(ball?.out&&Math.hypot(ball.x-x,ball.z-z)>=3.4)return '다른 포켓에 들어갔어요. 금색 고리를 노려 보세요.';
+ if(stage.zone&&ball?.out){
+  const cue=shot.next.balls[0],dx=cue.x-stage.zone[0],dz=cue.z-stage.zone[1];
+  const direction=[Math.abs(dz)>.1?(dz>0?'아래':'위'):'',Math.abs(dx)>.1?(dx>0?'오른쪽':'왼쪽'):''].filter(Boolean).join(' ');
+  const gap=Math.hypot(dx,dz)-stage.zone[2];
+  if(gap>0)return '흰 공이 원 밖 '+direction+'에 멈췄어요. 원까지 '+(Math.ceil(gap/2.24*10)/10)+'공 거리예요. '+stage.hint;
+ }
+ const k=target*3;
+ const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[k]-x,f[k+1]-z)),Infinity);
+ return target+'번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
+}

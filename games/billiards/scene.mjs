@@ -1,7 +1,7 @@
-import {motionBudget} from './render-budget.mjs?v=2';
+import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,ray} from './physics.mjs?v=3d14';
+import {R,holes,guideSegments} from './physics.mjs?v=3d16';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -458,16 +458,10 @@ export function build(canvas,carom){
       .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],q=ray(s,a);
-    
+    const c=s.balls[s.cue||0],{q,object,cue}=guideSegments(s,a,contact);
     ring.position.set(q.x,R,q.z);line(lines[0],c.x,c.z,q.x,q.z);
-    if(q.hit){
-     const b=q.hit,nx=(b.x-q.x)/(2*R),nz=(b.z-q.z)/(2*R);
-     const dx=Math.sin(a),dz=-Math.cos(a),dot=nx*dx+nz*dz;
-     lines[1].visible=true;line(lines[1],b.x,b.z,b.x+nx*7,b.z+nz*7);
-     const tx=dx-dot*nx+contact[1]*dot*nx*.42,tz=dz-dot*nz+contact[1]*dot*nz*.42;
-     lines[2].visible=Math.hypot(tx,tz)>.09;line(lines[2],q.x,q.z,q.x+tx*8,q.z+tz*8)
-    }
+    if(object){lines[1].visible=true;line(lines[1],...object)}
+    if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
    renderer.render(scene,camera)
   }
@@ -521,7 +515,7 @@ function overhead(canvas,carom){
    px=r*px+(1-r)*(x-ox)+dx;py=r*py+(1-r)*(y-oy)+dy;z=next;
    if(z===1)px=py=0;dirty=true;return z
   },
-  draw(s,a,p,guide,changed,stroke){
+  draw(s,a,p,guide,changed,stroke,contact=[0,0]){
    if(!dirty&&!changed)return;dirty=false;
    g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
    g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot);
@@ -550,12 +544,13 @@ function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const q=ray(s,a);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
+    const {q,object,cue}=guideSegments(s,a,contact);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
     g.beginPath();g.arc(q.x,q.z,R,0,tau);g.stroke();
-    if(q.hit)line(q.hit.x,q.hit.z,q.hit.x+3*(q.hit.x-q.x),q.hit.z+3*(q.hit.z-q.z),.14,'#ffdc66')
+    if(object)line(...object,.14,'#ffdc66');
+    if(cue)line(...cue,.14,'#a4f5fc')
    }
    if(guide||stroke!=null){
-    g.save();g.translate(c.x,c.z);g.rotate(a);const gap=stroke??(1.5+p*9);
+    g.save();g.translate(c.x,c.z);g.rotate(a);g.translate(contact[0]*.7,0);const gap=stroke??(1.5+p*9);
     line(0,gap,0,gap+30,.54,'#edc386');line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
    }
    for(const b of s.balls){

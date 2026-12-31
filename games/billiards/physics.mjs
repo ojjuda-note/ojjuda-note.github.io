@@ -65,10 +65,14 @@ export function resolve(s,balls,events){
 }
 // Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
 export function shoot(s,angle,power,side=0,top=0){
+  return simulate(s,angle,power,side,top,true);
+}
+function simulate(s,angle,power,side,top,capture){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
   const record=()=>{
+    if(!capture)return;
     const frame=new Array(balls.length*3);
     let index=0;
     for(const b of balls){frame[index++]=b.x;frame[index++]=b.z;frame[index++]=b.out?1:0}
@@ -111,7 +115,7 @@ export function shoot(s,angle,power,side=0,top=0){
           const impact=-(nx*b[u]+ny*b[w]);
           if(impact>0){
             b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
-            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact});
+            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
           }
           continue;
         }
@@ -120,7 +124,7 @@ export function shoot(s,angle,power,side=0,top=0){
         const impact=Math.abs(b[u]);
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact});
+        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
       }
     }
     for(let i=0;i<balls.length;i++){
@@ -292,7 +296,7 @@ export function plan(s,level){
     for(const choice of [best,{...best,power:Math.min(1,best.power+.16)},alternate]){
       if(!choice)continue;
       const angle=choice.angle+offset;
-      const {next}=shoot(s,angle,choice.power);
+      const {next}=simulate(s,angle,choice.power,0,0,false);
       if(!next.hand&&next.winner!==1-s.turn)return {...choice,angle};
     }
   }
@@ -300,3 +304,34 @@ export function plan(s,level){
   return best;
 }
 
+
+// Short direction hints only. Never extend through another ball or a rail.
+export function guideSegments(s,a,[english,follow]=[0,0]){
+ const q=ray(s,a),dx=Math.sin(a),dz=-Math.cos(a);
+ function segment(start,x,z,length,skip){
+  const speed=len(x,z);
+  if(speed<.09)return;
+  x/=speed;z/=speed;
+  let d=length*Math.min(1,speed);
+  if(Math.abs(x)>1e-9)d=Math.min(d,(Math.sign(x)*(25-R)-start.x)/x);
+  if(Math.abs(z)>1e-9)d=Math.min(d,(Math.sign(z)*(50-R)-start.z)/z);
+  for(const b of s.balls){
+   if(b.out||b===s.balls[s.cue||0]||b===skip)continue;
+   const u=b.x-start.x,v=b.z-start.z,along=x*u+z*v,h=D*D-(u*z-v*x)**2;
+   if(along>0&&h>0)d=Math.min(d,along-Math.sqrt(h))
+  }
+  if(d>.15)return [start.x,start.z,start.x+x*d,start.z+z*d]
+ }
+ if(q.hit){
+  const b=q.hit,nx=(b.x-q.x)/D,nz=(b.z-q.z)/D,dot=nx*dx+nz*dz;
+  const fraction=dot*(1-follow*.42);
+  return {q,object:segment(b,nx,nz,7,b),cue:segment(q,dx-fraction*nx,dz-fraction*nz,8,b)}
+ }
+ // Round jaws and pocket mouths do not behave like a flat cushion.
+ const vertical=Math.abs(q.x)>=25-R-1e-6;
+ const side=vertical?Math.sign(q.x):Math.sign(q.z);
+ if(!s.carom&&(vertical?Math.abs(q.z)<3||Math.abs(q.z)>47:Math.abs(q.x)>22))return {q};
+ const vx=vertical?-.82*dx:.977*dx+english*Math.abs(dz)*.28*side;
+ const vz=vertical?.977*dz-english*Math.abs(dx)*.28*side:-.82*dz;
+ return {q,cue:segment(q,vx,vz,9)}
+}
