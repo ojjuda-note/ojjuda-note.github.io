@@ -97,7 +97,9 @@ function enamel(g,n,carom){
  }
 }
 export function build(canvas,carom){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
+ const gl=canvas.getContext("webgl2",{antialias:true,alpha:false})||canvas.getContext("webgl",{antialias:true,alpha:false});
+ if(!gl)return overhead(canvas,carom);
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
  // Keep the inexpensive contact texture on every GPU. Use a second,
  // light-space pass for the moving cue and balls where memory permits.
  const castShadows=renderer.capabilities.isWebGL2&&renderer.capabilities.maxTextureSize>=4096&&
@@ -285,7 +287,10 @@ export function build(canvas,carom){
   custom=mode!=='home';
   heading=nearest(yaw,behind?behindCue(a,cue,.91,camera.aspect,fw,fh):mode==='over'?yaw:orient());
   goal=behind?.91:mode==='over'?elevation(2):.998;
-  zoom=1;panX=panY=0;project()
+  zoom=1;panX=panY=0;
+  if(reduced.matches){
+   yaw=heading;tilt=goal;eyeMix=eyeTarget;position()
+  }else project()
  }
  function orbit(dx,dy){
   zoomTween=null;
@@ -461,6 +466,102 @@ export function build(canvas,carom){
     }
    }
    renderer.render(scene,camera)
+  }
+ }
+}
+
+// The same game controller drives canvas on devices without a WebGL context.
+function overhead(canvas,carom){
+ const g=canvas.getContext('2d'),bg=document.createElement('canvas');
+ const el=id=>document.getElementById(id);
+ canvas.setAttribute('aria-label','2D 당구대');
+ el('cueView').textContent='샷 방향';
+ el('panel').querySelector('b').textContent='OJJUDA　/　2D';
+ let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day=false,dirty=true;
+ function fit(){
+  w=innerWidth;h=innerHeight;
+  if(!w||!h)return;
+  dpr=Math.min(devicePixelRatio,2,Math.sqrt(2400000/(w*h)));
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const side=w>h&&h<=540;
+  const top=side?6:document.querySelector('header').getBoundingClientRect().bottom+6;
+  const bottom=side?h-6:document.querySelector('footer').getBoundingClientRect().top-6;
+  const width=side?w-210:w-12,height=bottom-top;
+  ox=w/2;oy=(top+bottom)/2;rot=width>height?Math.PI/2:0;
+  base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
+  z=1;px=py=0;dirty=true;
+  bg.width=1024;bg.height=w>h?560:1792;
+  (day?lake:night)(bg.getContext('2d'),bg.width,bg.height)
+ }
+ fit();addEventListener('resize',fit);
+ function point(x,y){
+  const a=(x-ox-px)/(base*z),b=(y-oy-py)/(base*z);
+  return {x:a*Math.cos(rot)+b*Math.sin(rot),z:b*Math.cos(rot)-a*Math.sin(rot)}
+ }
+ function focus(next,x,y){
+  z=next;px=-base*z*(x*Math.cos(rot)-y*Math.sin(rot));
+  py=-base*z*(x*Math.sin(rot)+y*Math.cos(rot));dirty=true
+ }
+ function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function line(x,y,u,v,width,c){
+  g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+ }
+ return {
+  flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
+  audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
+  venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
+  preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
+  orbit(dx){const c=point(ox,oy);rot+=dx*.007;focus(z,c.x,c.z)},
+  zoom(f,x,y,dx,dy){
+   const next=Math.max(1,Math.min(6,z*f)),r=next/z;
+   px=r*px+(1-r)*(x-ox)+dx;py=r*py+(1-r)*(y-oy)+dy;z=next;
+   if(z===1)px=py=0;dirty=true;return z
+  },
+  draw(s,a,p,guide,changed,stroke){
+   if(!dirty&&!changed)return;dirty=false;
+   g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
+   g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot);
+   g.fillStyle='#372420';g.beginPath();g.roundRect(-30,-55,60,110,3);g.fill();
+   g.strokeStyle='#d9ac69';g.lineWidth=.22;g.stroke();
+   g.fillStyle=carom?'#163d63':'#07433b';g.fillRect(-27,-52,54,104);
+   const cloth=g.createRadialGradient(0,-8,2,0,0,58);
+   cloth.addColorStop(0,carom?'#4396ca':'#168c73');cloth.addColorStop(1,carom?'#1a527d':'#08513e');
+   g.fillStyle=cloth;g.fillRect(-25,-50,50,100);
+   for(const sign of [-1,1]){
+    for(let k=-3;k<=3;k++)if(k||carom)circle(sign*28.4,k*12.5,.31,'ivory');
+    for(let k=-1;k<=1;k++)circle(k*12.5,sign*53.5,.31,'ivory')
+   }
+   if(!carom)for(const [x,y] of holes){
+    const goal=s.missionPocket?.[0]===x&&s.missionPocket[1]===y;
+    circle(x,y,2.96,goal?'#ffdc53':'#ad8752');circle(x,y,goal?2.34:2.7,'#080e12')
+   }
+   if(s.trace)for(const k of [0,3]){
+    g.beginPath();g.setLineDash([.8,.55]);g.strokeStyle=k?'#ffde86':'#ffffffa0';g.lineWidth=.12;
+    for(const f of s.trace){if(f[k+2])break;g.lineTo(f[k],f[k+1])}
+    g.stroke();g.setLineDash([])
+   }
+   const c=s.balls[s.cue||0];
+   if(guide){
+    const q=ray(s,a);line(c.x,c.z,q.x,q.z,.1,'#ffffeb');
+    g.beginPath();g.arc(q.x,q.z,R,0,tau);g.stroke();
+    if(q.hit)line(q.hit.x,q.hit.z,q.hit.x+3*(q.hit.x-q.x),q.hit.z+3*(q.hit.z-q.z),.14,'#ffdc66')
+   }
+   if(guide||stroke!=null){
+    g.save();g.translate(c.x,c.z);g.rotate(a);const gap=stroke??(1.5+p*9);
+    line(0,gap,0,gap+30,.54,'#edc386');line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
+   }
+   for(const b of s.balls){
+    if(b.out)continue;
+    g.save();g.translate(b.x,b.z);g.rotate(-rot);g.scale(1-(b.drop||0)*.8,1-(b.drop||0)*.8);
+    circle(.18,.26,1.23,'#0005');
+    circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
+    g.clip();
+    if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}
+    if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
+    const light=g.createRadialGradient(-.4,-.48,0,0,0,R);
+    light.addColorStop(0,'#ffffffbb');light.addColorStop(.25,'#ffffff00');light.addColorStop(.68,'#00000000');light.addColorStop(1,'#00000072');
+    circle(0,0,R,light);g.restore()
+   }
   }
  }
 }

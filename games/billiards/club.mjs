@@ -465,6 +465,7 @@ function openMenu(){
  $('title').textContent=!host&&s.winner!==null?players()[s.winner]+' 승리':label()+' · 경기 메뉴';
  $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점 → 샷 시점에서 큐 뒤 눈높이로 조준할 수 있어요. 좌우로 끌어 조준하고 공을 친 뒤에는 전체 화면으로 돌아갑니다.';
  }
+ if(table.flat&&!mission)$('guide').textContent=$('guide').textContent.split(' 시점 →')[0]+' 2D 모드에서 화면을 눌러 조준하고 두 손가락으로 확대하세요.';
  $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;$('setup').hidden=!!host||mission;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
  if(!panel.open)panel.showModal()
 }

@@ -148,7 +148,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.match(await page.locator('#msg').textContent(),/높이 74°/);
   const size=await page.locator('#doneView').boundingBox();assert(size.height>=40);
   if(process.env.CLUB_SCREEN)await page.screenshot({path:'orbit22.jpg'});
-  await page.locator('#overView').click();await page.waitForTimeout(340);
+  await page.locator('#overView').click();await page.locator('#msg').filter({hasText:'높이 90°'}).waitFor({timeout:2500});
   assert.match(await page.locator('#msg').textContent(),/높이 90°/);
   await page.locator('#homeView').click();await page.locator('#doneView').click();await page.waitForTimeout(340);
   assert.equal(await page.locator('#power').isVisible(),true);
@@ -238,5 +238,33 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.locator('#power:disabled').waitFor({timeout:2000});
   assert.deepEqual(errors,[]);console.log('precision shot confirmed OK');
 
+  // A separate page intentionally lacks WebGL. Keep the earlier WebGL assertions intact.
+  const flat=await context.newPage();
+  flat.on('pageerror',e=>errors.push(e.message));
+  await flat.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.includes('webgl')?null:original.call(this,type,...args)
+   }
+  });
+  await flat.goto('https://fixture.test/games/billiards/club.html?rule=9');
+  await flat.locator('#power:enabled').waitFor({timeout:8000});
+  assert.equal(await flat.locator('#view').getAttribute('aria-label'),'2D 당구대');
+  await flat.locator('#menu').click();
+  await flat.selectOption('#level','-1');
+  await flat.locator('#new').click();
+  for(const v of [{width:320,height:568},{width:568,height:320}]){
+   await flat.setViewportSize(v);
+   await flat.waitForFunction(()=>document.querySelector('#zoom').textContent.includes('1×'));
+   await flat.locator('#zoom').click();
+   await flat.waitForFunction(()=>document.querySelector('#zoom').textContent.includes('2×'));
+   await flat.locator('#view').click({position:{x:v.width/2,y:v.height/2-50}});
+  }
+  await flat.locator('#power').click();
+  await flat.locator('#strength').fill('5');
+  await flat.locator('#precisionShoot').click();
+  await flat.locator('#power:disabled').waitFor({timeout:2000});
+  await flat.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:15000});
+  assert.deepEqual(errors,[]);console.log('WebGL-disabled fallback aim, zoom and shot OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
