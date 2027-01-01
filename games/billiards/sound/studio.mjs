@@ -132,22 +132,25 @@ export function pocketSpeed(frames,e){
 // Replays may wrap from one camera to the next, pause, or seek. The cursor
 // belongs to this viewing only. Skipping ahead must not play past contacts.
 export function replayCursor(seek=false){
+ // The moment menu converts ticks to seconds and back to frames.
+ // Treat round-off at a boundary as the same instant, including on seek.
+ const epsilon=1e-9;
  let previous=-1,cut=-1,next=0,tape;
  return (shot,t,emit)=>{
   const {world,events,frames}=shot;
   const take=shot.cut??0;
   const start=shot.reel?.begin??0;
   const when=e=>world?e.s/10:e.t*60;
-  if(tape!==frames||cut!==take||t<previous){
+  if(tape!==frames||cut!==take||t+epsilon<previous){
    previous=seek?t:start-.001;cut=take;next=0;seek=false;tape=frames
   }
   const from=Math.max(previous,t-6);
   if(from<0&&t>=0)emit('cue',Math.max(.025,shot.power??.55)*155);
   while(next<events.length){
    const e=events[next],at=when(e);
-   if(at>t&&t<frames.length)break;
+   if(at>t+epsilon&&t<frames.length)break;
    next++;
-   if(!(at>from))continue;
+   if(!(at>from+epsilon))continue;
    const raw=world?e.t:e.type;
    const type=raw==='pocket'?'pot':raw==='cush'?'rail':raw;
    if(!['rail','pot','hit','land'].includes(type))continue;

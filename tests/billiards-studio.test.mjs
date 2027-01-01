@@ -258,3 +258,35 @@ test('a slow break replay cannot add muted cushions, landings or return channels
  blocked.clear();assert.deepEqual(play('pot',pot),['pot']);
  assert.deepEqual(play('pot',{...pot}),['pot','return'])
 });
+
+test('resuming at a world contact skips that whole tick and keeps the next contact on time',()=>{
+ const frames=Array(601);
+ for(let tick=1;tick<6000;tick++){
+  const events=[{t:'hit',s:tick,v:800},{t:'cush',s:tick,v:400},{t:'hit',s:tick+1,v:500}];
+  const shot={world:true,frames,events};
+  const after=replayCursor(true),out=[];
+  const emit=(_type,_speed,e)=>out.push(e);
+  // The moment menu stores seconds. The visual frame uses 600 Hz ticks.
+  after(shot,tick/600*60,emit);
+  after(shot,tick/10,emit);
+  assert.equal(out.length,0,'stale contact on tick '+tick);
+  after(shot,(tick+1)/10-.00001,emit);
+  assert.equal(out.length,0,'premature contact on tick '+tick);
+  after(shot,(tick+1)/600*60,emit);
+  after(shot,(tick+1)/10,emit);
+  assert.deepEqual(out,[events[2]],'missing or repeated contact on tick '+tick)
+ }
+});
+
+test('round-off after pausing does not rewind an active replay or revive muted impacts',()=>{
+ const shot={world:true,frames:Array(32),events:[{t:'hit',v:870,s:27},{t:'cush',v:490,s:28}]};
+ const run=replayCursor(),out=[];
+ const emit=kind=>out.push(kind);
+ run(shot,2.7,()=>{});
+ run(shot,27/600*60,emit);
+ run(shot,2.85,emit);
+ assert.deepEqual(out,['rail']);
+ run(shot,0,emit);
+ run(shot,2.7,emit);
+ assert.deepEqual(out,['rail','cue','hit'])
+});
