@@ -31,7 +31,10 @@ const stages=precisionMode?[
  {title:'쿠션 먼저',hint:'흰 공을 아래쪽 짧은 쿠션에 먼저 맞혀 1번을 넣으세요.',cue:[2.4,18.88],ball:[19,-20],pocket:[25,-50],kick:true},
  {title:'코너 콤비',hint:'1번 공으로 2번 공을 쳐서 금색 코너에 넣으세요.',cue:[-1,-11],ball:[10,-20],second:[15,-30],pocket:[25,-50]}
 ];
-export const missionStages=daily?[stages[daily.index]]:stages;
+// One complete round, with no checkpoint selection or individual bests.
+const roundOrder=[0,1,3,4,7];
+export const strokeMode=course==='strokes'&&query.has('mission');
+export const missionStages=strokeMode?roundOrder.map(i=>stages[i]):daily?[stages[daily.index]]:stages;
 export function missionRack(i){
  const stage=missionStages[i],gate=[];
  if(stage.gate){
@@ -101,7 +104,43 @@ const shots=precisionMode?[
  [2.99464696,75],[.95957,50]
 ];
 
-export const examples=daily?[shots[daily.index]]:shots;
+export const examples=strokeMode?roundOrder.map(i=>shots[i]):daily?[shots[daily.index]]:shots;
+
+export function strokeRound(storage,validate){
+ const key='ojjuda.billiards.strokes.v1';
+ const sum=list=>list.reduce((n,row)=>n+row[0],0);
+ function read(){
+  try{
+   const rows=JSON.parse(storage.getItem(key));
+   if(Array.isArray(rows)&&rows.length===roundOrder.length&&
+    rows.every(row=>row?.length===7&&validate(JSON.stringify(row),row[0]))&&
+    Number.isSafeInteger(sum(rows)))return rows
+  }catch{}
+  return null
+ }
+ let best=read(),rows=[],gain=null,saved=true;
+ return {
+  get best(){return best&&sum(best)},
+  get total(){return sum(rows)},
+  get gain(){return gain},
+  get saved(){return saved},
+  record(i){return best?.[i]},
+  reset(){rows=[];gain=null},
+  finish(i,count,shot){
+   if(i!==rows.length||i>=roundOrder.length||shot.replay||shot.demo)return;
+   const record=[count,shot.direction,shot.power,...shot.contact,2];
+   if(!validate(JSON.stringify(record),count))return;
+   rows.push(record);
+   if(rows.length!==roundOrder.length)return;
+   const other=read();
+   if(other&&(!best||sum(other)<=sum(best))){best=other;saved=true}
+   if(best&&sum(rows)>=sum(best))return;
+   gain=best?sum(best)-sum(rows):0;
+   best=rows;
+   try{storage.setItem(key,JSON.stringify(rows));saved=true}catch{saved=false}
+  }
+ }
+}
 function bottomFirst(events){
  const first=events.find(e=>e.type==='hit'||(e.type==='rail'&&e.n===0));
  return first?.type==='rail'&&first.wall==='bottom';

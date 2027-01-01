@@ -184,3 +184,53 @@ test('precision practice is unranked and fixed power survives stage selection an
   if(previous===undefined)delete globalThis.location;else globalThis.location=previous
  }
 });
+test('stroke challenge counts retries but ignores demos, replay, abandoned rounds and practice progress',async()=>{
+ const previous=globalThis.location,clock=Date.now;
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const search='?mission=1&course=strokes';
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'+search});
+ try{
+  const regular='ojjuda.billiards.mission.v1',key='ojjuda.billiards.strokes.v1',air='ojjuda.billiards.tricks.v1';
+  w.localStorage.setItem(regular,'7');w.localStorage.setItem(air,'1');
+  const el=id=>w.document.getElementById(id);
+  let time=0,tick;
+  w.requestAnimationFrame=f=>tick=f;
+  Object.defineProperty(w.performance,'now',{value:()=>time});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  globalThis.location={search};Date.now=()=>start;
+  Object.assign(w,await import('../games/billiards/mission.mjs?round-test'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+  const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
+  const step=ms=>tick(time+=ms),shoot=p=>{
+   el('power').click();el('strength').value=p;el('precisionShoot').click();step(180);step(24000);
+   assert(el('panel').open);assert(!el('new').disabled)
+  };
+  const next=()=>{el('new').click();step(20)};
+  init();shoot(25);next();el('menu').click();next();
+  assert.match(el('left').textContent,/1\/5/);assert.equal(el('right').textContent,'0타');
+  shoot(5);assert.equal(el('right').textContent,'1타');
+  el('demo').click();step(24000);assert(el('panel').open);
+  assert.equal(el('right').textContent,'1타');
+  next();
+  for(const [i,k] of [0,-3,-7,-14,0].entries()){
+   for(let j=0;j<-k;j++)el('minus').click();
+   shoot(w.examples[i][1]);
+   assert(el('practice').hidden&&el('heckle').hidden&&el('achievements').hidden);
+   assert.match(el('strokeSummary').textContent,new RegExp('합계 '+(i+2)+'타'));
+   if(i<4){assert.equal(w.localStorage.getItem(key),null);next()}
+  }
+  const before=w.localStorage.getItem(key);
+  assert.deepEqual(JSON.parse(before).map(v=>v[0]),[2,1,1,1,1]);
+  assert.match(el('title').textContent,/최고/);
+  el('myShot').click();step(24000);assert.equal(w.localStorage.getItem(key),before);
+  next();assert.equal(el('right').textContent,'0타최고 6타');
+  init();assert.match(el('right').textContent,/최고 6타/);
+  assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1');
+  assert.equal(w.localStorage.length,3)
+ }finally{
+  w.close();Date.now=clock;
+  if(previous===undefined)delete globalThis.location;else globalThis.location=previous
+ }
+});

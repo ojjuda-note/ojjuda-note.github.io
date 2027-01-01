@@ -14,7 +14,7 @@ import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pul
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d61';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
-import {trickCourse,precisionMode,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d23';
+import {trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d24';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -48,6 +48,15 @@ trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
 let missionIndex=0,cleared=0,missionWon=false,guided=false;
 // Keep only local challenge progress. Never write match results or rankings.
 const dailyKey='ojjuda.billiards.daily.v1';
+let round=null;
+if(mission&&strokeMode){
+ let storage;try{storage=localStorage}catch{}
+ round=strokeRound(storage,validRecord);document.body.classList.add('strokes')
+}
+$('strokeCourse').onclick=()=>{
+ if(!mission||clip||round)return;
+ const url=new URL(location.href);url.searchParams.set('course','strokes');location.replace(url.href)
+};
 const special=mission&&precisionMode;
 const training=trickCourse||special;
 const lockedPower=()=>mission?missionStages[missionIndex].fixed:undefined;
@@ -56,21 +65,21 @@ $('precisionCourse').onclick=()=>{
  const url=new URL(location.href);url.searchParams.set('course','precision');location.replace(url.href)
 };
 const progressKey=special?'ojjuda.billiards.precision.v1':trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
-$('courseSwitch').textContent=daily||training?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
+$('courseSwitch').textContent=daily||training||round?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
 $('courseSwitch').onclick=()=>{
  if(!mission||clip)return;
  const url=new URL(location.href);
- if(daily||training)url.searchParams.delete('course');else url.searchParams.set('course','air');
+ if(daily||training||round)url.searchParams.delete('course');else url.searchParams.set('course','air');
  location.replace(url.href)
 };
-if(mission&&!daily){
+if(mission&&!daily&&!round){
  try{
   const next=Number(localStorage.getItem(progressKey));
   if(Number.isInteger(next)&&next>=0&&next<missionStages.length)missionIndex=cleared=next
  }catch{}
 }
 function saveStage(index){
- if(daily)return;
+ if(daily||round)return;
  try{localStorage.setItem(progressKey,String(index))}catch{}
 }
 const practice=$('practice'),recordKey=progressKey+'.best';
@@ -86,7 +95,7 @@ function readDaily(){
 }
 if(mission&&daily){
  dailyBest=readDaily();best[0]=dailyBest?.[0]??null
-}else if(mission){
+}else if(mission&&!round){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey));
   if(Array.isArray(saved))for(let i=0;i<best.length;i++){
@@ -101,10 +110,12 @@ if(mission&&daily){
 let improvedFrom=null;
 function recordSlot(){return recordKey+'.stroke.'+missionIndex}
 function recordShot(){
+ if(round)return round.record(missionIndex);
  if(daily)return dailyBest;
  try{return validRecord(localStorage.getItem(recordSlot()),best[missionIndex])}catch{return null}
 }
 function finishStage(){
+ if(round){round.finish(missionIndex,attempt,clip);return}
  if(daily){
   const other=readDaily();
   if(other&&(!dailyBest||other[0]<dailyBest[0]))dailyBest=other;
@@ -141,7 +152,7 @@ function finishStage(){
 }
 practice.onchange=()=>choosePractice(Number(practice.value));
 function choosePractice(index){
- if(!mission||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
+ if(!mission||round||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
  missionIndex=index;saveStage(index);panel.close();start()
 };
 const caromTable=host?.kind.startsWith('carom');
@@ -621,7 +632,7 @@ const palKey='ojjuda.billiards.pal';
 try{pal=localStorage.getItem(palKey)!=='0'}catch{}
 for(const el of [reaction,$('pitch')])el.prepend(tip.querySelector('svg').cloneNode(true));
 function syncPal(){
- heckle.hidden=!mission||training;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
+ heckle.hidden=!mission||training||!!round;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
  heckle.setAttribute('aria-pressed',String(pal));
  tip.hidden=!offer||!pal||!ready()||moving||panMode||table.zoomLevel()>1.01;
  $('msg').hidden=!tip.hidden
@@ -638,7 +649,7 @@ function adviceFor(index,roll){
 }
 function invite(retry){
  reaction.hidden=true;followed=false;offer=null;
- if(mission&&!training&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
+ if(mission&&!training&&!round&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
   offer=adviceFor(missionIndex,Math.random());
   waitShots=3+Math.floor(Math.random()*3)
  }
@@ -831,16 +842,18 @@ $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
 if(!host&&!mission&&['-1','0','1','2','3','4'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
+function strokeCount(){return round.total+(missionWon?0:attempt)}
 function players(){
+ if(round)return [(missionIndex+1)+'/'+missionStages.length,strokeCount()+'타'];
  if(mission&&daily)return ['오늘의 샷',best[0]?'최고 '+best[0]+'회':'기록 없음'];
  return tour?['나',tour.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
-function label(){return tour?'9볼 '+(level+1)+'/5':mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
+function label(){return round?'최소 타수':tour?'9볼 '+(level+1)+'/5':mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
 function hud(){
  const names=players();
  names.forEach((name,i)=>{
   const el=$(i?'right':'left');el.className=i===s.turn?'on':'';
   el.textContent=name;const sub=document.createElement('small');
-  sub.textContent=mission?(i===0?missionStages[missionIndex].title:''):s.carom?source.score[i?'p2':'p1']+' / '+source.target:s.team[i]?[null,'단색','줄무늬'][s.team[i]]:i===s.turn?'차례':'';
+  sub.textContent=mission?(i===0?missionStages[missionIndex].title:round?.best?'최고 '+round.best+'타':''):s.carom?source.score[i?'p2':'p1']+' / '+source.target:s.team[i]?[null,'단색','줄무늬'][s.team[i]]:i===s.turn?'차례':'';
   el.append(sub)
  });
  $('rule').textContent=host?.watching?'관전 중':label();
@@ -851,7 +864,7 @@ function hud(){
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
- $('replay').textContent=clip?.replay?'다시 보기 종료':'다시 보기';$('new').disabled=!!clip?.demo||!!host&&!ready();
+ $('replay').textContent=clip?.replay?'다시 보기 종료':'다시 보기';$('new').disabled=!!clip?.demo||!!host&&!ready()||!!round&&!!clip;
 }
 function arrange(shot){
  $('runBadge').hidden=true;
@@ -1339,7 +1352,7 @@ function tick(time){
    reactToShot(clip);
    const demo=!restoreResult(clip)&&(clip.demo||clip.reel),replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
-    if(mission){$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
+    if(mission){if(round)$('new').disabled=false;$('strokeCourse').hidden=!!round;$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
     highlights();
     if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
@@ -1818,7 +1831,7 @@ function listMoments(){
 }
 function showAchievements(){
  const section=$('achievements');
- section.hidden=!!daily||!!clip?.replay;
+ section.hidden=!!daily||!!round||!!clip?.replay;
  if(section.hidden)return;
  const {badges,first,review}=practiceReport(best);
  const total=badges.filter(b=>b.done===b.total).length;
@@ -1899,6 +1912,31 @@ function highlights(){
  gallery.hidden=!arcade||reducedFX?.matches||!r?.title;
  if(!gallery.hidden)gallery.querySelector('span').textContent=r.title
 }
+function showRound(all){
+ const score=$('strokeSummary'),bestTotal=round.best,stage=missionStages[missionIndex];
+ score.hidden=false;
+ score.textContent='합계 '+strokeCount()+'타 · '+(bestTotal?'내 최고 '+bestTotal+'타':'최소 5타')+(round.saved?'':' · 이 창에서만 유지');
+ if(all){
+  $('title').textContent=round.gain!==null?'최고 기록 달성!':'최소 타수 도전 완료';
+  const perfect=round.total===missionStages.length;
+  let msg=perfect?'다섯 미션을 모두 한 번에 성공했어요.':'';
+  if(round.gain)msg+=' 지난 기록보다 '+round.gain+'타 줄였어요.';
+  else if(!perfect){
+   if(round.gain===0)msg='첫 완주예요. 다음엔 한 타 더 줄여 보세요.';
+   else msg=bestTotal===round.total?'최고 기록과 같아요.':'최고 기록보다 '+(round.total-bestTotal)+'타 더 쳤어요.'
+  }
+  $('guide').textContent=msg.trim()
+ }else{
+  $('title').textContent=(missionIndex+1)+'/'+missionStages.length+' · '+stage.title+(missionWon?' 성공':'');
+  if(missionWon)$('guide').textContent='이번 미션 '+attempt+'타 · 다음은 '+missionStages[missionIndex+1].title+'입니다.';
+  else if(!previous)$('guide').textContent+=' 실패도 한 타로 세며, 5개를 끝내면 기록이 남아요.'
+ }
+ $('myShot').textContent='최고 기록 때의 성공 샷 보기';
+ $('new').textContent=all?'다시 도전':missionWon?'다음 미션':previous?'다시 치기':'처음부터';
+ const actions=$('new').parentElement;
+ if(score.nextElementSibling!==actions)score.after(actions);
+ if(s.winner!==null)panel.scrollTop=0
+}
 function openMenu(){
  bell.stop();
  // Keep the exit action stable even when a short replay is about to end.
@@ -1914,6 +1952,7 @@ function openMenu(){
  updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
+  $('strokeCourse').hidden=!!round||!!clip;
   $('courseSwitch').hidden=!!clip;
   $('precisionCourse').hidden=special||!!clip;
   $('setupTrick').hidden=!training||!!clip||missionWon;
@@ -1938,6 +1977,7 @@ function openMenu(){
    $('new').textContent=dailyChoice().day!==daily.day?'새로운 오늘의 샷':'다시 도전';
    if(!missionWon&&!previous)$('guide').textContent+=' 매일 자정에 바뀌어요.'
   }
+  if(round)showRound(all);
   if(guided&&s.winner!==null){
    $('title').textContent=missionWon?'연습 성공!':'연습 샷';
    $('guide').textContent='기록에는 반영되지 않아요. 이제 직접 조준해 보세요.';
@@ -1951,8 +1991,10 @@ function openMenu(){
  $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점 → 샷 시점에서 큐 뒤 눈높이로 조준할 수 있어요. 좌우로 끌어 조준하고 공을 친 뒤에는 전체 화면으로 돌아갑니다.';
  }
  if(table.flat&&!mission)$('guide').textContent=$('guide').textContent.split(' 시점 →')[0]+' 2D 모드에서 화면을 눌러 조준하고 두 손가락으로 확대하세요.';
- $('new').disabled=!!clip?.demo||!!host&&!ready();
- $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;$('setup').hidden=!!host||mission||!!tour;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
+ $('new').disabled=!!clip?.demo||!!host&&!ready()||!!round&&!!clip;
+ $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;
+ if(round)$('restartCourse').hidden=!previous&&!missionWon||missionWon&&missionIndex===missionStages.length-1||!!clip?.replay;
+ $('setup').hidden=!!host||mission||!!tour;$('new').hidden=!!host?.online;$('sound').textContent=enabled?'소리 켜짐':'소리 꺼짐';
  if(tour){
   tour.show($,s.winner,table);
   const actions=$('new').parentElement;
@@ -1963,15 +2005,16 @@ function openMenu(){
 }
 $('restartCourse').onclick=()=>{
  if(!mission||clip)return;
- missionIndex=0;saveStage(0);panel.close();start()
+ round?.reset();missionIndex=0;saveStage(0);panel.close();start()
 };
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
-$('new').onclick=()=>{panel.close();if(host){clearReaction();resetMatchReactions();crowdPlayer.stop();host.again()}else{
+$('new').onclick=()=>{if(round&&clip)return;panel.close();if(host){clearReaction();resetMatchReactions();crowdPlayer.stop();host.again()}else{
  if(daily&&dailyChoice().day!==daily.day){location.reload();return}
  if(mission&&missionWon&&!guided&&!daily){
   if(missionIndex+1<missionStages.length)missionIndex++;
-  else {missionIndex=0;saveStage(0)}
+  else {round?.reset();missionIndex=0;saveStage(0)}
  }
+ if(round&&s.winner===null&&!previous){missionIndex=0;round.reset()}
  const retry=mission&&!missionWon&&!guided&&!!previous;
  start(retry);
  if(!mission&&!tour)portrait(document.body);
@@ -2005,7 +2048,7 @@ $('myShot').onclick=()=>{
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
  panel.close();
- clip={base,frames,events,direction,power:p,contact:[x,y,h],demo:'내 최고 기록 · '+n+'회 · 힘 '+powerPercent(p)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
+ clip={base,frames,events,direction,power:p,contact:[x,y,h],demo:(round?'최고 '+round.best+'타 · 이번 미션 '+n+'타':'내 최고 기록 · '+n+'회')+' · 힘 '+powerPercent(p)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
 $('demo').onclick=()=>{

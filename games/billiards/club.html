@@ -61,6 +61,10 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 #panel button[hidden]{display:none}
 #panel button[aria-pressed="true"]{background:#b5ecde;color:#12332b}
 #panel{overflow-y:auto}
+#strokeSummary{border-left:3px solid #ffd58b;padding:4px 10px;color:#ffe1a2;font-variant-numeric:tabular-nums;word-break:keep-all}
+#panel #strokeCourse{display:block;width:100%;background:#213d40;color:#ffe1a2}
+body.strokes #score span{font-variant-numeric:tabular-nums}
+@media(max-width:370px){body.strokes #score span{font-size:12px}body.strokes #score small{font-size:10px;letter-spacing:0}body.strokes #rule{font-size:11px;padding:0 2px}}
 #performance summary{padding:12px 0;cursor:pointer;color:#b5ecde}
 #perfText{white-space:pre-line;font-variant-numeric:tabular-nums}
 #achievements{margin:8px 0;padding:4px 12px;border-radius:16px;background:#0e2025}
@@ -295,10 +299,10 @@ body:has(#precision[open]) footer{visibility:hidden}
 <dialog id="advice" aria-labelledby="palTitle"><b>옆자리 쫑이</b><h2 id="palTitle">내가 각 좀 보는데!</h2>
 <div id="pitch"><span></span></div><p>쫑이의 적중 확률은 반반이에요. 그대로 치면 이번 시도에 반영돼요.</p>
 <div class="row"><button id="ignore">직접 칠게</button><button id="follow" class="gold">그대로 치기</button></div></dialog>
-<dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
+<dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><p id="strokeSummary" hidden></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
 <button hidden id="jumpReplay">점프 샷 · 옆에서 다시 보기</button>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
-<button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
+<button hidden id="strokeCourse">최소 타수 도전 · 미션 5개</button><button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
 <div class="row"><button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button><button id="eventPace" aria-pressed="true">연출 · 천천히</button></div>
 <button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
@@ -345,6 +349,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d118&rev=room1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d119&rev=room1').catch(e=>{console.error(e);failed()})
 </script></html>
 

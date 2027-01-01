@@ -59,3 +59,36 @@ test('precision course requires a clean gate, fixed strength and both assigned p
   assert.deepEqual(m.practiceReport([1,null,3]).badges.map(b=>b.done),[1,0,1])
  }finally{if(old===undefined)delete globalThis.location;else globalThis.location=old}
 });
+test('five-mission record uses a single finished round including misses, even across tabs',async()=>{
+ const old=globalThis.location;
+ try{
+  globalThis.location={search:'?mission=1&course=strokes'};
+  const m=await import('../games/billiards/mission.mjs?strokes');
+  const {validRecord}=await import('../games/billiards/reactions.mjs');
+  let raw='[0,0,0,0,0]',writes=0;
+  const storage={getItem:()=>raw,setItem(k,v){assert.equal(k,'ojjuda.billiards.strokes.v1');raw=v;writes++}};
+  const play=()=>m.strokeRound(storage,validRecord);
+  const round=play(),stale=play();
+  assert.equal(round.best,null);
+  const clips=m.examples.map(([direction,p],i)=>{
+   const power=p/100,shot=shoot(m.missionRack(i),direction,power);
+   assert(m.missionCleared(shot,i));
+   return {...shot,power,direction,contact:[0,0,0]}
+  });
+  assert.equal(clips.length,5);
+  round.finish(2,1,clips[2]);round.finish(0,1,{...clips[0],replay:true});
+  round.finish(0,1,{...clips[0],demo:true});assert.equal(round.total,0);
+  round.finish(0,3,clips[0]);round.finish(0,1,clips[0]);assert.equal(round.total,3);
+  round.reset();assert.equal(round.total,0);assert.equal(writes,0);
+  const finish=(r,counts)=>clips.forEach((shot,i)=>r.finish(i,counts[i],shot));
+  finish(round,[3,1,1,1,1]);assert.equal(round.best,7);assert.equal(writes,1);
+  finish(stale,[1,4,1,1,1]);assert.equal(writes,1);assert.equal(stale.best,7);
+  assert.equal(stale.record(0)[0],3);
+  round.reset();finish(round,[1,2,1,1,1]);
+  assert.equal(round.best,6);assert.equal(round.gain,1);assert.equal(writes,2);
+  assert.equal(play().record(1)[0],2);
+  round.reset();finish(round,[2,1,1,1,1]);assert.equal(writes,2);
+  const offline=m.strokeRound(null,validRecord);finish(offline,[1,1,1,1,1]);
+  assert.equal(offline.saved,false);assert.equal(offline.best,5)
+ }finally{if(old===undefined)delete globalThis.location;else globalThis.location=old}
+});
