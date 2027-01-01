@@ -556,3 +556,61 @@ test('a full simultaneous break preserves the eight offsets even as the audio cl
   voices.stop()
  }
 });
+
+test('local break lookahead holds the cue clock, leaves other ticks alone and cancels on silence',async()=>{
+ const {contactVoices}=await import('../games/billiards/impact.mjs');
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function('contacts','remember','hitOrder','audibleHit','contactMix',`
+  const calls=[],audio={state:'running',currentTime:1,sampleRate:48000,createBufferSource:node,createGain:node,createBiquadFilter:node};
+  function node(){
+   return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{},playbackRate:{},Q:{},connect:()=>node(),
+    start(t){this.row={t,stop:false};calls.push(this.row);audio.currentTime+=audio.stall||0},stop(){this.row.stop=true},disconnect(){}}
+  }
+  const document={},host={sound:()=>!host.muted,registerImpact(){}},arcade=false,table={};
+  const hits={hit:0,cue:0},library={choose:()=>1,get:()=>1},replayRate=()=>.03;
+  const pick=null,distanceMix=()=>({level:1,cutoff:1}),breakVoices=new Set();
+  const contactPoint=()=>({}),showDirector=()=>true,cameraTime=(t,scene)=>t+scene.offset;
+  const bell={stop(){}},clicker=bell,pull=bell,birdPlayer=bell,crowdPlayer=bell,endRoll=()=>{},pressure=()=>{};
+  let enabled=true,output={},volume,room,queuedRail,pendingCue,bankAttack,breakCue,burstAt,burst,maxLatched;
+  ${src.slice(src.indexOf('function silence()'),src.indexOf('function syncVolume()'))}
+  ${src.slice(src.indexOf('function sound(type,'),src.indexOf('// Use the impact frame'))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  return {calls,document,host,audio,breakVoices,prepareBreak,silence,
+   cue:shot=>sound('cue',155,null,shot.frames,shot.events),
+   deliver:shot=>{output={};for(const e of shot.events)tableContact(shot,'hit',e.v/10,e)}}
+ `);
+ for(const mode of ['live','slow','stall','mute','pause','observer','online','hidden','late','busy','carom','camera','split','seek','abort','replaced','reel','suspended']){
+  const events=Array.from({length:8},(_,i)=>Object.freeze({s:mode==='split'&&i===7?133:132,t:'hit',b:1,v:110+i}));
+  const shot={events,frames:[],world:true,base:{shots:0,carom:mode==='carom',online:mode==='online'},replay:mode==='slow'};
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix);
+  u.host.online=shot.base.online;u.host.watching=mode==='observer';
+  if(mode==='stall')u.audio.stall=.016;
+  u.cue(shot);voices.stop();u.calls.length=0;u.audio.stall=0;
+  if(mode==='busy')voices.track({stop(){}},()=>{});
+  if(mode==='pause')shot.paused=10;
+  if(mode==='camera')shot.scene={rate:.4,offset:2};
+  if(mode==='reel')shot.reel={begin:0,finish:30};
+  if(mode==='seek')u.silence();
+  if(mode==='replaced')shot.frames=[];
+  if(mode==='suspended')u.audio.state='suspended';
+  u.document.hidden=mode==='hidden';u.host.muted=mode==='mute';
+  u.prepareBreak(shot,1);
+  assert.equal(u.calls.length,0);
+  const target=shot.replay?1.44:mode==='stall'?1.236:1.22;
+  u.audio.currentTime=mode==='late'?1.219:target-.035;
+  for(const delta of [.035,.022,.017])u.prepareBreak(shot,13.2-delta*(shot.replay?30:60));
+  if(!['live','slow','stall','abort'].includes(mode)){
+   assert.equal(u.calls.length,0,mode);assert.equal(u.breakVoices.size,0);continue
+  }
+  assert.equal(u.calls.length,8);
+  assert.ok(Math.abs(u.calls[0].t-target)<1e-9);
+  assert.equal(u.breakVoices.size,8);
+  if(mode==='abort'){
+   u.silence();assert.equal(u.breakVoices.size,0);assert(u.calls.every(c=>c.stop));
+   u.calls.length=0
+  }
+  u.audio.currentTime=target+.01;u.deliver(shot);
+  assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);
+  assert(u.calls.every(c=>!c.stop));voices.stop()
+ }
+});

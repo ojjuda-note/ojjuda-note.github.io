@@ -299,6 +299,7 @@ function roll(shot,at,balls){
   rolling[slot].update(mix,t)
  })
  const active=shot===clip?clip:last;
+ if(breakCue&&active?.frames===shot.frames)prepareBreak(active,at);
  const focus=showDirector(active)?directorMix(active.scene,at):0;
  rollBus?.gain.setTargetAtTime?.(1+(active?.scene?.kind==='gap'?0:focus*.54),t,.018);
  room?.send.gain.setTargetAtTime?.(1-focus*.85,t,.026)
@@ -337,9 +338,9 @@ addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()}
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
-let pendingCue,bankAttack,queuedRail;
+let pendingCue,bankAttack,queuedRail,breakCue;
 function silence(){
- bankAttack=null;queuedRail=null;breakVoices.clear();pendingCue?.();
+ bankAttack=null;queuedRail=null;breakCue=null;breakVoices.clear();pendingCue?.();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -597,6 +598,10 @@ function sound(type,v,ball,event,events,batch){
   const start=clock=>{
    const when=event?.bankTime!=null?bankStart(event,events,clock):(clock??t);
    src.start(when+mix.delay);
+   // Audio may have advanced while building the cue's filter graph.
+   // A source requested in the past starts on the current render block.
+   if(type==='cue'&&event&&events?.[0]?.t==='hit'&&!host?.online&&!host?.watching)
+    breakCue={frames:event,at:Math.max(when+mix.delay,audio.currentTime)};
    contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
   };
   if(batch)batch.push(start);else start();
@@ -1421,7 +1426,7 @@ const breakVoices=new Set();
 // A 5 ms gap can straddle two refreshes. Schedule the paired cushion
 // on the audio clock as soon as the hit arrives. The replay cursor still
 // advances at visual time, so a seek between contacts hears the rail.
-function tableContact(shot,type,v,e){
+function tableContact(shot,type,v,e,planned){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail===e){queuedRail=null;return true}
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
@@ -1448,12 +1453,15 @@ function tableContact(shot,type,v,e){
     }
     // Reserve four render blocks for the break only when
     // multiple voices actually survived the limit.
-    const clock=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
+    const safe=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
+    const clock=Math.max(safe,planned??0);
+    if(planned!=null)breakVoices.add(e);
     for(const start of batch)try{start(clock)}catch{}
     return true
    }
   }
  }
+ if(planned!=null)return false;
  const rail=events[1];
  if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
     rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>e.bankTime)||
@@ -1477,6 +1485,31 @@ function tableContact(shot,type,v,e){
   if(batch[1]){batch[1](clock);queuedRail=rail}
  }catch{bankAttack=null}
  return true
+}
+// Only a full, simultaneous local break can be queued ahead. Use the
+// actual cue clock, not the next display refresh. The host and replay
+// cursor still deliver their visual contacts at the normal positions.
+function prepareBreak(shot,at){
+ const cue=breakCue;
+ if(!cue||cue.frames!==shot.frames)return;
+ const first=shot.events?.[0];
+ if(!shot.world||shot.base.online||shot.base.carom||shot.base.shots!==0||shot.paused!=null||
+    shot.reel||shot.demo||host?.watching||host?.online||first?.t!=='hit'||
+    first.bankTime!=null||!(first.v>0)||!(first.s/10>at)){
+  breakCue=null;return
+ }
+ const fps=shot.replay?1000*replayRate(shot):60;
+ const target=first.s/10;
+ if((target-at)/fps>.045)return;
+ // A camera transition or a delayed frame can invalidate this estimate.
+ // Use normal delivery when the two clocks disagree or any voice is busy.
+ breakCue=null;
+ if(shot.scene?.rate&&showDirector(shot)&&cameraTime(target,shot.scene,!!shot.replay,true)!==target)return;
+ const when=cue.at+target/fps,remaining=when-audio.currentTime;
+ if(remaining<.012||remaining>.055||Math.abs(remaining-(target-at)/fps)>.022||
+    !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
+    (host&&!host.sound()))return;
+ tableContact(shot,'hit',first.v/10,first,when)
 }
 function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
