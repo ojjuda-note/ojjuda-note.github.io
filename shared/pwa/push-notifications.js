@@ -345,7 +345,10 @@
   }
 
   function maybeShowPromptBanner(active) {
-    if (APP === 'pajang' || !HAS_INAPP_INBOX || !supported() || active || promptDismissed ||
+    // Lounge keeps the group directory, outing map and arcade unobstructed.
+    // Its existing inbox control is always available for a user's explicit choice.
+    // Leave Park's independent inline prompt and app-specific settings untouched.
+    if (APP === 'agit' || APP === 'pajang' || !HAS_INAPP_INBOX || !supported() || active || promptDismissed ||
         Notification.permission === 'denied') return removePrompt();
     try {
       const dismissedAt = Number(localStorage.getItem(PROMPT_DISMISS_KEY) || '0');
