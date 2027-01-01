@@ -5,7 +5,7 @@ import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} fro
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d35';
-import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d30';
 import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
@@ -514,7 +514,7 @@ function hit(p){
   else {if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
-  const shot=shoot(s,a,p,side,top,lift);
+  const shot=preparation?.shot&&preparation.owner===s&&preparation.key===preparationKey(p)?preparation.shot:shoot(s,a,p,side,top,lift);
   if(table.zoomLevel()>1.01&&!moving)table.home()
   last=arrange({...shot,base:s,byPlayer:!s.turn||level<0,direction:angle,power:p,contact});clip={...last,start:now()+140,event:0,localStroke};
  }
@@ -995,11 +995,47 @@ function fineAim(delta){
   toast(path.path?flightHint(path):contactReadout(path.q))
  }
 }
+// Prepare only after the slider settles. No UI, turn or record changes until
+// confirmation. If the computation is incomplete, use the normal live path.
+let preparation,prepareTimer;
+function cancelPreparation(){
+ clearTimeout(prepareTimer);preparation=null;host?.cancelPreparation?.()
+}
+function preparationKey(p){
+ return JSON.stringify([s.rule,s.turn,s.shots,s.hand,s.team,s.balls,angle,p,side,top,lift])
+}
+function schedulePreparation(){
+ cancelPreparation();
+ if(mission||s.online||s.carom||document.hidden||host&&!host.prepare)return;
+ const owner=s,p=Number($('strength').value)/100;
+ if(!Number.isFinite(p)||p<.05||p>1)return;
+ const entry=preparation={owner,key:preparationKey(p)};
+ const valid=()=>entry===preparation&&precision.open&&precisionState===owner&&owner===s&&ready()&&!moving&&!document.hidden;
+ prepareTimer=setTimeout(()=>{
+  if(!valid())return;
+  const iterator=host?null:prepareShot(s,angle,p,side,top,lift);
+  const advance=host?host.prepare(angle,p,side,top,cue().x,cue().z,canLift?tableStroke(p,side,top,lift):null):()=>{
+   const part=iterator.next();
+   if(part.done)entry.shot=part.value;
+   return part.done
+  };
+  if(!advance)return;
+  function slice(){
+   if(!valid())return;
+   const deadline=now()+3;
+   do{if(advance())return}while(now()<deadline);
+   prepareTimer=setTimeout(slice,0)
+  }
+  slice()
+ },110)
+}
+addEventListener('pagehide',cancelPreparation);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPreparation()});
 function openPrecision(){
  if(!canAdjust())return;
  precisionState=s;
  refreshStrength();
- precision.showModal()
+ precision.showModal();schedulePreparation()
 }
 function refreshStrength(){
  dirty=true;
@@ -1012,18 +1048,19 @@ function refreshStrength(){
 }
 $('strength').oninput=()=>{
  refreshStrength();
- if(precision.open)winding(Number($('strength').value)/100,true)
+ if(precision.open){winding(Number($('strength').value)/100,true);schedulePreparation()}
 };
-$('precisionCancel').onclick=()=>{winding(0);precision.close()};
+$('precisionCancel').onclick=()=>{cancelPreparation();winding(0);precision.close()};
 $('precisionShoot').onclick=()=>{
  if(host)sync();
  const valid=precision.open&&ready()&&precisionState===s&&!moving;
  const p=Number($('strength').value)/100;
  precision.close();
- if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
+ if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p);
+ cancelPreparation()
 };
 precision.addEventListener('close',()=>{
- if(!precision.open){precisionState=null;winding(0)}
+ if(!precision.open){cancelPreparation();precisionState=null;winding(0)}
  if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
  dirty=true
 });

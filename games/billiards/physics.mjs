@@ -68,7 +68,15 @@ export function resolve(s,balls,events){
 export function shoot(s,angle,power,side=0,top=0,lift=0){
   return simulate(s,angle,power,side,top,true,lift);
 }
-function simulate(s,angle,power,side,top,capture,lift=0,preview=false){
+function simulate(...args){
+  return trajectory(...args).next().value;
+}
+// During a stationary local precision gesture do small slices of the same
+// solver. Normal shots and previews never take the yielding branch.
+export function prepareShot(s,angle,power,side,top,lift){
+  return trajectory(s,angle,power,side,top,true,lift,false,true);
+}
+function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
@@ -89,6 +97,7 @@ function simulate(s,angle,power,side,top,capture,lift=0,preview=false){
   record();
   let touched=false;
   for(let step=1;step<=360*24;step++){
+    if(sliced&&step%96===0)yield;
     changed.fill(0);
     let moving=false;
     const t=step*dt;
