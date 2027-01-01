@@ -194,16 +194,17 @@ body:has(#precision[open]) footer{visibility:hidden}
  #precision #strengthHint{font-size:11px}
  #precision output{font-size:17px}
 }
-@media (orientation:landscape) and (max-height:580px){
+@media (orientation:landscape) and (max-height:540px){
  body:has(#precision.dockLeft[open]) header{visibility:hidden}
  #precision[open]{
-  inset:0 max(6px,env(safe-area-inset-right)) 0 auto;width:clamp(108px,19vw,152px);height:min(96dvh,440px);
+  inset:0 max(6px,env(safe-area-inset-right)) 0 auto;width:96px;height:min(96dvh,440px);
   margin:auto 0;display:flex;flex-direction:column;gap:3px;
-  padding:8px 7px;border-radius:16px
+  padding:8px 5px;border-radius:16px
  }
  #precision.dockLeft[open]{left:max(6px,env(safe-area-inset-left));right:auto}
  #precision #strengthHint{min-height:30px;display:grid;align-content:center;font-size:11px}
- #precision output{font-size:clamp(14px,2.55vw,19px)}
+ #precision output{font-size:19px}
+ #precision output[data-full]{font-size:14px}
  #precision #strength{writing-mode:vertical-lr;direction:rtl;flex:1 1 auto;height:0;min-height:54px;width:46px}
  #precision .row{width:100%;flex-direction:column-reverse;gap:4px}
  #precision .row button,#precision #precisionShoot{flex:none;width:100%;height:43px}
@@ -295,6 +296,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d87').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d88').catch(e=>{console.error(e);failed()})
 </script></html>
 

@@ -7,7 +7,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=21';
 import {crowdVoice} from './crowd.mjs?v=3';
-import {build,overhead} from './scene.mjs?v=3d45';
+import {build,overhead} from './scene.mjs?v=3d46';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -1331,6 +1331,7 @@ function openPrecision(release=false){
 function refreshStrength(){
  dirty=true;
  const strength=$('strength').value;
+ $('strengthValue').toggleAttribute('data-full',+strength===100);
  precision.style.setProperty('--charge-ink',cssTint(Number(strength)/100));
  $('strengthValue').textContent=(+strength===100?'MAX · ':'')+strength+'%';
  const blocked=bridgeAt(Number(strength)/100);

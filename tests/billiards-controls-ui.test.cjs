@@ -86,6 +86,21 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await page.locator('#ok').click();assert(await page.locator('#power').isEnabled());
   }
   console.log('spin keyboard/touch and compact dialog OK');
+  // Both sides of the default landscape view reserve 104 CSS pixels.
+  for(const v of [{width:568,height:320},{width:844,height:390},{width:1024,height:540}]){
+   await page.setViewportSize(v);
+   await page.locator('#power').click();
+   await page.locator('#strength').fill('100');
+   const r=await page.locator('#precision').evaluate(d=>{
+    const b=d.getBoundingClientRect();
+    return {edge:Math.min(b.right,innerWidth-b.left),dx:d.scrollWidth-d.clientWidth,dy:d.scrollHeight-d.clientHeight}
+   });
+   assert(r.edge<=104&&r.dx===0&&r.dy===0,JSON.stringify({v,r}));
+   await page.locator('#strength').fill('30');
+   await page.locator('#precisionCancel').click()
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log('landscape MAX stays inside the control margin OK');
   // Tap opens an explicit accessible power selector, cancel never shoots,
   // while the original pull-and-release controls are exercised below.
   // A secondary mouse button must never charge or open a shot.

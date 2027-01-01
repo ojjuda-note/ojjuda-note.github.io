@@ -19,6 +19,9 @@ function previewGuide(s,a,contact,p){
  return value
 }
 const tau=Math.PI*2,V=T.Vector3;
+// At fractional device pixel ratios innerHeight can round to 540 even
+// when the CSS viewport is just taller. Match the controls' actual layout.
+const sideControls=(w,h)=>globalThis.matchMedia?.('(orientation: landscape) and (max-height: 540px)').matches??(w>h&&h<=540);
 // Contact shadow widens and fades as a ball separates from the cloth.
 // Shared by both renderers; parameters are visual, not adjudication physics.
 export function ballShadow(height=0,drop=0){
@@ -824,7 +827,7 @@ export function build(canvas,carom){
   baseX=(1-city.repeat.x)/2;baseY=1-city.repeat.y;
   resolution(w,h);
   camera.aspect=w/h;camera.updateProjectionMatrix();
-  const side=h<=540&&w>h;fw=side?Math.max(.35,(w-208)/w):.96;
+  const side=sideControls(w,h);fw=side?Math.max(.35,(w-208)/w):.96;
   const topEdge=document.querySelector('header').getBoundingClientRect().bottom+10;
   const bottomEdge=document.querySelector('footer').getBoundingClientRect().top-10;
   fh=side?.94:Math.max(.22,(bottomEdge-topEdge)/h);
@@ -889,7 +892,7 @@ export function build(canvas,carom){
     panX=-p.x;
     const top=document.querySelector('header').getBoundingClientRect().bottom;
     const bottom=document.querySelector('footer').getBoundingClientRect().top;
-    const aimY=innerWidth>innerHeight&&innerHeight<=540?0:1-(top+bottom)/innerHeight;
+    const aimY=sideControls(innerWidth,innerHeight)?0:1-(top+bottom)/innerHeight;
     panY=aimY-p.y;project(false)
    }
    const destination=[zoom,panX,panY];
@@ -1104,7 +1107,7 @@ export function overhead(canvas,carom){
   if(!w||!h)return;
   dpr=Math.min(devicePixelRatio,2,Math.sqrt(2400000/(w*h)));
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  const side=w>h&&h<=540;
+  const side=sideControls(w,h);
   const top=side?6:document.querySelector('header').getBoundingClientRect().bottom+6;
   const bottom=side?h-6:document.querySelector('footer').getBoundingClientRect().top-6;
   const width=side?w-210:w-12,height=bottom-top;
