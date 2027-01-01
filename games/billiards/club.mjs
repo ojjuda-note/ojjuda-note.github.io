@@ -1,9 +1,9 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema} from './flair.mjs?v=5';
+import {timeline,decorate,cinema,closePass,passTime} from './flair.mjs?v=6';
 import {impactBank,contactMix,roomBus} from './impact.mjs?v=6';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d32';
+import {build,overhead} from './scene.mjs?v=3d33';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
 import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -416,6 +416,7 @@ function hud(){
 function arrange(shot){
  shot.lottery=shot.demo||quiet||followed||!arcade||reducedFX?.matches?1:Math.random();
  const choice=timeline(shot);
+ if(arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
  quiet=choice.accent||followed?4:Math.max(0,quiet-1);
  return shot
 }
@@ -429,7 +430,7 @@ function hit(p){
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
   const shot=shoot(s,a,p,side,top,lift);
   if(table.zoomLevel()>1.01&&!moving)table.home()
-  last=arrange({...shot,base:s,direction:angle});clip={...last,start:now()+140,event:0,localStroke};
+  last=arrange({...shot,base:s,direction:angle,power:p,contact});clip={...last,start:now()+140,event:0,localStroke};
  }
  spin(0,0,0);dirty=true
 }
@@ -552,7 +553,19 @@ function portrait(parent,ending=false){
 host?.registerFinal?.(root=>portrait(root,true));
 portrait(document.body);
 function playback(shot,t){
- return decorate(frame(shot.base,shot.frames,t,shot.world),timeline(shot),t,arcade,reducedFX?.matches)
+ const state=decorate(frame(shot.base,shot.frames,t,shot.world),timeline(shot),t,arcade,reducedFX?.matches);
+ if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
+  if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
+   const origin=shot.base.balls[shot.base.cue||0];
+   state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],age:t/17}
+  }
+  if(shot.pass&&(!shot.world||!host?.online||shot.replay)){
+   const {ci,other,t:at}=shot.pass,a=state.balls[ci],b=state.balls[other];
+   const q=Math.max(0,Math.min(1,(10-Math.abs(t-at))/7));
+   if(q>0&&!a.out&&!b.out)state.gapView={x:(a.x+b.x)/2,z:(a.z+b.z)/2,blend:q*q*(3-2*q),distance:Math.hypot(a.x-b.x,a.z-b.z)}
+  }
+ }
+ return state
 }
 function frame(base,frames,t,world){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
@@ -639,8 +652,9 @@ function tick(time){
   drag=null;dragState=null;charge(0)
  }
  const anim=host?.anim(),ai=host?.ai();
+ const liveFrame=clip&&!clip.replay?passTime(Math.max(0,time-clip.start)*.06,clip.pass):0;
  if(anim&&anim.strike==null)roll(anim,anim.position??anim.i);
- else if(clip&&!clip.replay&&time>=clip.start)roll(clip,(time-clip.start)*.06);
+ else if(clip&&!clip.replay&&time>=clip.start)roll(clip,liveFrame);
  else endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
@@ -651,12 +665,13 @@ function tick(time){
   return 1.06+back*(1-u*u)+.42*Math.sin(Math.min(1,progress/.44)*Math.PI)**2
  };
  if(anim){
-  if(priorAnim!==anim){last=arrange({scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,direction:anim.angle??angle});anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
+  if(priorAnim!==anim){last=arrange({scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
+   if(last.pass&&!host.online)anim.localClock=t=>passTime(t,last.pass);anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
   draw=playback(last,anim.position??anim.i);dirty=true;show=false;
   if(anim.strike!=null){stroke=cueTravel(1-anim.strike/60);a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=Math.max(0,(clip.paused??time)-clip.start)*(clip.replay?.03:.06);
+  const t=clip.replay?Math.max(0,(clip.paused??time)-clip.start)*.03:liveFrame;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue());if(clip.localStroke)feedback(lastStriker)}
   // A slow frame can cross both the pocket event and the end of the shot.
@@ -731,7 +746,7 @@ function tick(time){
   $('zoom').setAttribute('aria-label',zoom>=5.95?'당구대 원래 크기':'당구대 확대 '+Math.round(zoom*100)+'%')
  }
  if(anim)audience(last,anim.position??anim.i);
- else if(clip&&!clip.replay)audience(clip,(time-clip.start)*.06);
+ else if(clip&&!clip.replay)audience(clip,liveFrame);
  else if(!crowd.hidden)crowd.hidden=true;
  if(document.body.classList.contains('cinematic')!==!!clip?.reel)document.body.classList.toggle('cinematic',!!clip?.reel);
  const key=[clip?.cut,innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
@@ -753,6 +768,9 @@ function tick(time){
   if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
+ if(arcade&&!reducedFX?.matches&&!moving&&(show&&p>.04||stroke!==null)&&!ai&&(!s.turn||level<0||host)){
+  draw={...draw,charge:stroke!==null?lastStriker:p,pulse:time*.001};dirty=true
+ }
  if(arrivalProgress!==null&&arrivalProgress<.99999){
   draw={...draw,arrivalProgress};
   show=false
@@ -859,7 +877,8 @@ function charge(p){
  pullHint=path?.path?flightHint(path):path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
  hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
- const label=power.querySelector('span');label.textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
+ power.classList.toggle('maximum',p>=1&&arcade&&!reducedFX?.matches);
+ const label=power.querySelector('span');label.textContent=p>=1?'MAX · 100%':p?Math.min(99,Math.round(p*100))+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
  if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
  dirty=true
 }
@@ -889,7 +908,8 @@ function openPrecision(){
 function refreshStrength(){
  dirty=true;
  const strength=$('strength').value;
- $('strengthValue').textContent=strength+'%';
+ $('strengthValue').textContent=(+strength===100?'MAX · ':'')+strength+'%';
+ precision.classList.toggle('maximum',+strength===100&&arcade&&!reducedFX?.matches);
  $('strength').setAttribute('aria-valuetext',strength+'%');
  const guide=guideSegments(s,angle,[side,top,lift],Number(strength)/100);
  $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
@@ -989,11 +1009,16 @@ const moment=$('moment');
 function listMoments(){
  moment.hidden=true;
  moment.replaceChildren();
- if(!last?.events?.length||clip?.replay||(!ready()&&s.winner===null))return;
+ if(!last||(!last.events?.length&&!last.pass)||clip?.replay||(!ready()&&s.winner===null))return;
  const name=n=>last.base.carom?['흰 공','노란 공','빨간 공 1','빨간 공 2'][n]:n?n+'번 공':'흰 공';
  moment.add(new Option('지난 샷 · 장면 선택',''));
  const contactList=[];
  const number=i=>last.base.balls[i]?.n;
+ if(last.pass){
+  const {ci,other,t}=last.pass,text=t.toFixed(2)+'초 · 아슬아슬한 순간';
+  moment.add(new Option(text,String(t)));
+  contactList.push({label:text,ids:[number(ci),number(other)]})
+ }
  const peak=last.frames.reduce((index,f,i)=>(f.height||0)>(last.frames[index].height||0)?i:index,0);
  if(peak&&last.frames[peak].height>.3){
   const text=(peak/60).toFixed(2)+'초 · 점프 최고점';

@@ -36,3 +36,29 @@ test('room sends use bounded unequal delays and fall back on mono engines',()=>{
  assert.equal(signatures.size,3);
  assert.equal(nodes.length,9)
 });
+
+import {envelope} from '../games/billiards/cue-fx.mjs';
+import {closePass,passTime} from '../games/billiards/flair.mjs';
+test('cue buildup increases continuously with power and lightning needs full charge',()=>{
+ let last=envelope(0);
+ for(let i=1;i<=100;i++){
+  const next=envelope(i/100);
+  for(const k of ['count','speed','radius','glow','dust'])assert(next[k]>=last[k]);
+  assert.equal(next.max,i===100);last=next
+ }
+ assert.equal(envelope(.999).max,false)
+});
+test('close pass detects subframe clearance, ignores contacts, jumping and distant shots',()=>{
+ const base={balls:[{n:0},{n:1}]};
+ const frames=Array.from({length:24},(_,i)=>[i-9.5,2.41,0,0,0,0]);
+ const pass=closePass({base,frames});
+ assert.equal(pass.t,9.5);assert(Math.abs(pass.gap-.17)<.0001);
+ assert.equal(closePass({base,frames,events:[{type:'hit',from:0,n:1,t:9/60}]}),null);
+ assert.equal(closePass({base,frames:frames.map(f=>Object.assign([...f],{height:3}))}),null);
+ assert.equal(closePass({base,frames:frames.map(f=>[f[0],3,0,0,0,0])}),null);
+ const host=frames.map(f=>[250+f[0]*10,524,1,250,500,1]);
+ assert.equal(closePass({base,frames:host,world:true}).t,pass.t);
+ for(let i=1;i<=200;i++)assert(passTime(i,pass)>passTime(i-1,pass));
+ assert.equal(passTime(100,pass),76);
+ assert.equal(passTime(10,pass)-passTime(9,pass),.25)
+});

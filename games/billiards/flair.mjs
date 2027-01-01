@@ -242,3 +242,41 @@ function trail(state,shot,t,ball,index,bolt,scale){
   x=a;z=b
  }
 }
+
+// Search the recorded cue path, including sub-frame minima at break speed.
+// Ignore contacts, jumps over the object and balls already resting together.
+export function closePass({base,frames,events=[],world=false}){
+ const ci=base.cue||0,k=ci*3,scale=world?.1:1,D=world?2.2:2.24;
+ let best=null;
+ for(let i=1;i<frames.length;i++){
+  const a=frames[i-1],b=frames[i];
+  if(world?!b[k+2]:b[k+2])break;
+  if((a.height||0)>.12||(b.height||0)>.12)continue;
+  const vx=(b[k]-a[k])*scale,vz=(b[k+1]-a[k+1])*scale;
+  if(vx*vx+vz*vz<.01)continue;
+  for(let j=0;j<a.length;j+=3){
+   if(j===k||(world?!a[j+2]||!b[j+2]:a[j+2]||b[j+2]))continue;
+   const x=(a[k]-a[j])*scale,z=(a[k+1]-a[j+1])*scale;
+   if(Math.abs(x)>11||Math.abs(z)>11)continue;
+   const dx=vx-(b[j]-a[j])*scale,dz=vz-(b[j+1]-a[j+1])*scale;
+   const u=-(x*dx+z*dz)/(dx*dx+dz*dz);
+   if(!(u>=0&&u<1))continue;
+   const gap=Math.hypot(x+u*dx,z+u*dz)-D,t=i-1+u;
+   if(gap<.018||gap>.38||gap>=(best?.gap??Infinity)||t<4||t>frames.length-5)continue;
+   const id=world?j/3:base.balls[j/3].n,cue=world?ci:base.balls[ci].n;
+   if(events.some(e=>world?e.t==='hit'&&Math.abs(e.s/10-t)<5&&
+    ((e.a===cue&&e.b===id)||(e.a===id&&e.b===cue)):
+    e.type==='hit'&&Math.abs(e.t*60-t)<5&&
+    ((e.from===cue&&e.n===id)||(e.from===id&&e.n===cue))))continue;
+   best={t,gap,ci,other:j/3}
+  }
+ }
+ return best
+}
+// One pass per stroke, 4x slow for 8 frames. Audio, animation and the
+// event cursor all consume the same monotonic time. Never alter the tape.
+export function passTime(t,pass){
+ if(!pass)return t;
+ const begin=pass.t-4;
+ return t<=begin?t:t<begin+32?begin+(t-begin)/4:t-24
+}

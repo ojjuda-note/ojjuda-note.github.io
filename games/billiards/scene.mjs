@@ -1,3 +1,4 @@
+import {cueFX} from './cue-fx.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -599,6 +600,8 @@ export function build(canvas,carom){
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
+ const cueEffects=cueFX(T,scene,stick,texture);
+ const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
  const arcGeometry=new T.BufferGeometry();
  const arcPoints=new T.BufferAttribute(new Float32Array(3*3604),3);
@@ -872,6 +875,7 @@ export function build(canvas,carom){
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
+   cueEffects(s,camera);
    if(s.flightReplay&&!guide&&s.rollFrames){
     const j=(s.cue||0)*3,i=Math.floor(s.rollTime);
     const begin=Math.max(0,i-22),end=Math.min(s.rollFrames.length-1,i+5);
@@ -911,6 +915,19 @@ export function build(canvas,carom){
     renderer.render(scene,broadcast)
    }else if(s.opening){
     walkOn(s.opening)
+   }else if(s.gapView){
+    const {x,z,blend,distance}=s.gapView;
+    const reach=Math.max(10,distance*1.65)/Math.min(1,camera.aspect);
+    closeEye.set(x,reach+R,z+reach*.34);
+    closeLook.set(x,R,z);
+    broadcast.aspect=camera.aspect;broadcast.fov=camera.fov;
+    broadcast.zoom=camera.zoom*(1-blend)+blend;
+    broadcast.updateProjectionMatrix();
+    for(const j of [8,9])broadcast.projectionMatrix.elements[j]=camera.projectionMatrix.elements[j]*(1-blend);
+    broadcast.position.copy(closeEye);broadcast.lookAt(closeLook);closeRotation.copy(broadcast.quaternion);
+    broadcast.position.lerpVectors(camera.position,closeEye,blend);
+    broadcast.quaternion.slerpQuaternions(camera.quaternion,closeRotation,blend);
+    renderer.render(scene,broadcast)
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
@@ -920,7 +937,7 @@ export function build(canvas,carom){
     broadcast.lookAt(x,.8,z);renderer.render(scene,broadcast)
    }else renderer.render(scene,camera)
    art(s.tricks?.[0]??s.wake,(x,z)=>{
-    const lens=s.shotView?broadcast:camera;
+    const lens=s.shotView||s.gapView?broadcast:camera;
     const p=projected.set(x,R,z).project(lens);
     const sx=(1+p.x)*innerWidth/2,sy=(1-p.y)*innerHeight/2;
     const depth=-projected.set(x,R,z).applyMatrix4(lens.matrixWorldInverse).z;

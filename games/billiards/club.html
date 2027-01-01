@@ -135,6 +135,11 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 .touring #right:before{display:inline-block;width:26px;aspect-ratio:1;vertical-align:middle;border-radius:50%;margin:0 4px 0 0;box-shadow:0 0 0 1px #ffe2a2}
 .touring #guide{white-space:pre-line;word-break:keep-all}.touring #rule{font-size:13px}.touring #results{color:#ffe4a3;text-align:center;font-size:14px}
 @media(max-width:360px),(max-height:540px){.touring #right:before{width:18px}}
+#power.maximum i{background:linear-gradient(115deg,#5fafff,#b2fcff 42%,#efffff 50%,#69dafa 58%,#8599ff);background-size:180% 100%;animation:flow 1.25s linear infinite alternate}
+#power.maximum,#precision.maximum{box-shadow:0 0 15px #57cfff85,inset 0 0 0 2px #bcfaff}
+#precision.maximum #strengthValue{color:#a9f7ff}
+#precision.maximum input{accent-color:#72dffa}
+@keyframes flow{from{background-position:0 0}to{background-position:100% 0}}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -185,6 +190,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d37').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d38').catch(e=>{console.error(e);failed()})
 </script></html>
 
