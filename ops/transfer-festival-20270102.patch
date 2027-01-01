@@ -1,0 +1,480 @@
+diff --git a/features/date-guide/exclusions.json b/features/date-guide/exclusions.json
+index c698c4a0726edabde55f1bdefb70139936377701..2849265950d0c0c9df5dcba25585fe5c94d7335c 100644
+--- a/features/date-guide/exclusions.json
++++ b/features/date-guide/exclusions.json
+@@ -1,6 +1,6 @@
+ {
+   "version": 1,
+-  "checkedAt": "2027-01-01",
++  "checkedAt": "2027-01-02",
+   "checkType": "data-shape-and-cross-catalog-deduplication",
+   "note": "형식과 기존 목록의 중복을 대조한 결과예요. 확인일은 대조일이며, 출처 URL의 내용·영업 상태를 검증한 날짜가 아니에요.",
+   "algorithm": {
+@@ -12,31 +12,31 @@
+       "path": "features/date-guide/places.json",
+       "sha256": "a1051b18628f20f5f8a7fec10721b02ae97b22e2a6329a7c7b8c71447deee207",
+       "count": 1379,
+-      "checkedAt": "2027-01-01"
++      "checkedAt": "2027-01-02"
+     },
+     {
+       "path": "features/date-guide/drives.json",
+       "sha256": "019b35abe7593db8bc30db350cc3e657443461057ad76e4ccc50d59276af32be",
+       "count": 35,
+-      "checkedAt": "2027-01-01"
++      "checkedAt": "2027-01-02"
+     },
+     {
+       "path": "features/doori/walks.json",
+       "sha256": "d2800cab000933e6b5fbd9ad5d96cb687180b2aa8f15d1c559c1771eb95b54df",
+       "count": 575,
+-      "checkedAt": "2027-01-01"
++      "checkedAt": "2027-01-02"
+     },
+     {
+       "path": "games/certified-restaurants/restaurants.json",
+       "sha256": "8977756985d529bfd397011183004ebde4fad2b887c7b9429d2c82452fa64d12",
+       "count": 3119,
+-      "checkedAt": "2027-01-01"
++      "checkedAt": "2027-01-02"
+     },
+     {
+       "path": "games/festival-schedule/events.json",
+-      "sha256": "2238b4920fd03afb6664f849cd68e3a25b43d8e1a38d5b277800db47bc26b455",
+-      "count": 1228,
+-      "checkedAt": "2027-01-01"
++      "sha256": "77aa6d6d25f194f56a337567122a255440636d1c01039e024eb3d27c9a85fc45",
++      "count": 1236,
++      "checkedAt": "2027-01-02"
+     }
+   ],
+   "exclusions": [
+diff --git a/games/festival-schedule/events.json b/games/festival-schedule/events.json
+index f2a4c83db594b6145fe45a354d0aecc4abfb0cac..148b8602197c7d2523834bec46b14ff2824c561f 100644
+--- a/games/festival-schedule/events.json
++++ b/games/festival-schedule/events.json
+@@ -1,6 +1,6 @@
+ {
+   "schemaVersion": 1,
+-  "updatedAt": "2027-01-01",
++  "updatedAt": "2027-01-02",
+   "events": [
+     {
+       "id": "gongju-gunbam-2026",
+@@ -9811,11 +9811,10 @@
+       "category": "expo",
+       "section": "performance",
+       "address": "인천 부평구 굴포로 151",
+-      "lat": null,
+-      "lng": null,
+-      "geoApprox": false,
+-      "locationStatus": "unmapped",
+-      "sourceCheckedAt": "2026-11-07",
++      "lat": 37.5121421637402,
++      "lng": 126.737908105854,
++      "geoApprox": true,
++      "sourceCheckedAt": "2027-01-02",
+       "status": "scheduled",
+       "id": "incheon-bupyeong-heritage-exhibition-2026",
+       "title": "부평역사박물관 특별기획전 〈알고 보니 문화유산?!〉",
+@@ -9825,8 +9824,8 @@
+       "city": "부평구",
+       "venue": "부평역사박물관",
+       "summary": "부평 지역 역사·문화유산을 어린이 눈높이에서 체험형 콘텐츠로 소개하는 특별기획전입니다.",
+-      "scheduleNote": "2026/9/15~2027/8/22 / 운영시간·휴관일은 박물관 공식 안내 확인",
+-      "priceNote": "관람료 공식 안내 확인",
++      "scheduleNote": "2026/9/15~2027/8/22. 화~일 09:00~18:00, 17:30 입장 마감. 월요일(공휴일이면 다음 날)·1월 1일·설·추석 당일 휴관.",
++      "priceNote": "무료(박물관 공식 관람안내).",
+       "accessNote": "박물관 운영·체험 조건은 032-515-6471로 확인.",
+       "sourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=FAC26102102300502554",
+       "sourceName": "인천관광공사 인천투어·인천문화재단",
+@@ -9834,7 +9833,13 @@
+         "박물관",
+         "전시",
+         "문화유산"
+-      ]
++      ],
++      "verificationSources": [
++        "https://www.icbp.go.kr/tour/culture/museum.jsp",
++        "https://www.much.go.kr/cooperation/net/bphm.do",
++        "https://portal.icbp.go.kr/bphm/guide/info.asp"
++      ],
++      "coordinateSourceUrl": "https://itour.incheon.go.kr/ssst/ssst/detail.do?cotId=FAC26102102300502554"
+     },
+     {
+       "category": "expo",
+@@ -30571,13 +30576,17 @@
+       "lng": null,
+       "geoApprox": false,
+       "locationStatus": "unmapped",
+-      "summary": "서산 부춘산 전망대 일원에서 새해 첫 일출을 맞는 행사입니다.",
+-      "scheduleNote": "07:00 시작, 일출 예정07:47(종료시간 미공개)",
++      "summary": "2027년 1월 1일 예정이었던 서산 부춘산 전망대 해맞이 행사는 한파로 인한 안전사고 예방을 위해 전면 취소되었습니다.",
++      "scheduleNote": "1월 1일 07:00 예정 행사 취소. 서산시 공식 취소 안내 확인.",
+       "priceNote": "입장료·체험비는 공식 안내 확인.",
+-      "sourceName": "충남 서산시 공식 안내",
+-      "sourceUrl": "https://www.instagram.com/seosancity/p/DgwkTq-GXJ7/",
+-      "sourceCheckedAt": "2026-12-18",
+-      "status": "scheduled"
++      "sourceName": "서산시청 공식 취소 안내",
++      "sourceUrl": "https://www.seosan.go.kr/www/index.do?policy=WLF00005756",
++      "sourceCheckedAt": "2027-01-01",
++      "status": "cancelled",
++      "verificationSources": [
++        "https://www.yna.co.kr/amp/view/AKR20261231076800063"
++      ],
++      "accessNote": "공식 행사는 열리지 않습니다. 개별 방문 시 한파·결빙 안전수칙을 준수하세요."
+     },
+     {
+       "id": "gangneung-christmas-winter-festival-2026",
+@@ -31859,17 +31868,17 @@
+       "lng": null,
+       "geoApprox": false,
+       "locationStatus": "unmapped",
+-      "summary": "문화공연과 새해 덕담, 소원지 쓰기로 첫 일출을 맞는 안동의 해맞이 행사입니다.",
+-      "scheduleNote": "1/1 07:00~09:00.",
++      "summary": "안동국제컨벤션센터 옥상정원에서 예정되었던 새해 해맞이 행사는 강추위와 결빙 우려로 취소되었습니다.",
++      "scheduleNote": "2027년 1월 1일 07:00~09:00 예정 행사 전면 취소.",
+       "priceNote": "참가비는 주최 측 공식 안내 확인.",
+-      "sourceName": "한국정신문화재단·안동국제컨벤션센터",
+-      "sourceUrl": "https://www.kfce.or.kr/home/sub1/sub3_2.asp",
+-      "sourceCheckedAt": "2026-12-20",
+-      "status": "scheduled",
+-      "accessNote": "사전신청 행사입니다. 공식 행사 신청폼과 한국정신문화재단에 접수 가능 여부를 확인해 주세요.",
++      "sourceName": "한국정신문화재단 공식 12월 31일 취소 안내",
++      "sourceUrl": "https://www.kfce.or.kr/",
++      "sourceCheckedAt": "2027-01-01",
++      "status": "cancelled",
++      "accessNote": "기존 사전신청 여부와 관계없이 행사는 열리지 않습니다.",
+       "verificationSources": [
+-        "https://www.adco.or.kr/bbs/board.php?bo_table=eventschedule&wr_id=228",
+-        "https://form.naver.com/response/C7IImIfgpI4"
++        "https://news.tf.co.kr/read/national/2407522.htm",
++        "https://www.andonginews.com/news/articleView.html?idxno=30089"
+       ],
+       "id": "andong-adco-sunrise-2027"
+     },
+@@ -37211,7 +37220,7 @@
+       "geoApprox": false,
+       "locationStatus": "unmapped",
+       "priceNote": "공식 안내 확인",
+-      "sourceCheckedAt": "2027-01-01",
++      "sourceCheckedAt": "2027-01-02",
+       "id": "jeju-tamna-ipchungut-2027",
+       "title": "2027 탐라국입춘굿",
+       "start": "2027-02-02",
+@@ -37221,12 +37230,13 @@
+       "venue": "제주목 관아·관덕정 일원",
+       "address": "제주 제주시 관덕로 25·19 일원",
+       "summary": "입춘을 맞아 공동체의 안녕과 풍요를 기원하는 제주 전통 세시축제입니다.",
+-      "scheduleNote": "제주민예총 공식 체험·판매 부스 모집 공지 기준 2/2~2/4, 부스 11:00~16:00(현장 여건에 따라 변경 가능). 의례별 시간은 공식 안내 확인.",
++      "scheduleNote": "2/2 거리굿, 2/3 열림굿, 2/4 입춘굿. 체험·판매 부스 11:00~16:00(현장 여건에 따라 변경 가능). 입춘맞이는 별도 1/20~1/30. 의례별 시간은 공식 안내 확인.",
+       "accessNote": "세부 프로그램과 운영 변경 여부는 주최 측 최신 공지 확인.",
+       "sourceName": "제주민예총 공식 공지",
+-      "sourceUrl": "https://www.jepaf.kr/notice/?bmode=view&idx=175381293",
++      "sourceUrl": "https://www.jepaf.kr/notice/?bmode=view&idx=177047561",
+       "verificationSources": [
+-        "https://www.koreajanchi.com/2026/11/2027-2-24.html"
++        "https://www.koreajanchi.com/2026/11/2027-2-24.html",
++        "https://www.jepaf.kr/notice/?bmode=view&idx=175381293"
+       ],
+       "tags": [
+         "입춘",
+@@ -37297,6 +37307,266 @@
+         "먹거리",
+         "봄축제"
+       ]
++    },
++    {
++      "id": "wanju-dried-persimmon-festival-12-2027",
++      "title": "제12회 완주 곶감축제",
++      "category": "local",
++      "section": "festival",
++      "start": "2027-01-15",
++      "end": "2027-01-17",
++      "region": "전북",
++      "city": "완주군",
++      "venue": "완주군청 주차장 및 어울림광장 일원",
++      "address": "전북특별자치도 완주군 용진읍 지암로 61",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "summary": "완주 곶감 판매와 지역 먹거리·공예품 등을 만나는 겨울 축제입니다.",
++      "scheduleNote": "1월 15일~17일. 관람객 운영시간은 공식 안내 확인.",
++      "priceNote": "관람료와 체험 요금 공식 안내 확인",
++      "sourceUrl": "https://wfac.or.kr/main/?menu=59&mode=view&no=1520",
++      "sourceName": "완주문화관광재단",
++      "sourceCheckedAt": "2027-01-02",
++      "status": "scheduled",
++      "verificationSources": [
++        "https://www.wanju.go.kr/planweb/board/view.9is?boardUid=ff8080818a49961a018ab011af3543bc&contentUid=ff8080818b024d8e018b274f40682ae8&dataUid=4028a602a1770b0f01a27329a5824a8d&page=1&tmpField14=",
++        "https://council.wanju.go.kr/wjassem/contents/location"
++      ],
++      "tags": [
++        "곶감",
++        "겨울축제"
++      ]
++    },
++    {
++      "id": "goyang-comicworld-341-2027",
++      "title": "코믹월드 341 일산",
++      "category": "expo",
++      "section": "performance",
++      "start": "2027-01-09",
++      "end": "2027-01-10",
++      "region": "경기",
++      "city": "고양시",
++      "venue": "킨텍스 제1전시장",
++      "address": "경기 고양시 일산서구 킨텍스로 217-60",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "summary": "아마추어 만화 창작품을 전시·판매하는 동인 행사입니다. 문구전 mini 공동 개최가 안내되었습니다.",
++      "scheduleNote": "1월 9일~10일, 동아리 전시교류전 11:00~17:30(현장 상황에 따라 조정).",
++      "priceNote": "입장권 사전예매 안내. 가격은 공식 예매처 확인.",
++      "accessNote": "100% 사전예약제. 방문 전 티켓 예매 필수. 지정 휴게공간 외 취식 제한; 촬영은 주최 측 기준 준수.",
++      "sourceUrl": "https://comicw.net/e/341/8",
++      "sourceName": "코믹월드 공식 관람안내",
++      "sourceCheckedAt": "2027-01-02",
++      "status": "scheduled",
++      "verificationSources": [
++        "https://comicw.net/e/341",
++        "https://comicw.net/notice_mg/72?sca=%EA%B3%B5%EC%A7%80",
++        "https://megazoo.co.kr/venue/"
++      ],
++      "tags": [
++        "만화",
++        "동인",
++        "전시"
++      ]
++    },
++    {
++      "id": "wrestling-hampyeong-national-selection-2027",
++      "title": "제5회 기업은행배 미래국가대표선수 선발대회 겸 2027년 국가대표 2차 선발대회",
++      "category": "sport",
++      "section": "sports",
++      "sportType": "레슬링",
++      "start": "2027-01-08",
++      "end": "2027-01-12",
++      "region": "전남",
++      "city": "함평군",
++      "venue": "함평문화체육센터",
++      "address": "전남 함평군 대동면 함장로 1377",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "summary": "U17·U20·U23 미래국가대표와 국가대표 2차 선발을 위한 레슬링 대회입니다.",
++      "scheduleNote": "1월 8일~12일, 경기별 시작 시각은 협회 안내 확인.",
++      "priceNote": "일반 관람료와 선수 참가비는 협회 안내 확인",
++      "accessNote": "선수 접수와 일반 관람은 별개입니다. 관람 가능 여부·입장 조건 미확인.",
++      "sourceUrl": "https://www.kor-wrestling.or.kr/competition/local/index.php",
++      "sourceName": "대한레슬링협회 국내대회",
++      "sourceCheckedAt": "2027-01-02",
++      "status": "scheduled",
++      "verificationSources": [
++        "https://www.kor-wrestling.or.kr/community/notice/contest/view.php?seq=1590",
++        "https://www.jnsports.or.kr/cityFacility.es?nPage=15"
++      ],
++      "tags": [
++        "레슬링",
++        "선발대회"
++      ]
++    },
++    {
++      "category": "local",
++      "section": "festival",
++      "dateStatus": "confirmed",
++      "status": "scheduled",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "priceNote": "공식 안내 확인",
++      "sourceCheckedAt": "2027-01-02",
++      "id": "uiwang-wangsong-winter-festival-9-2027",
++      "title": "제9회 의왕왕송호수 겨울축제 겨울아 놀자!",
++      "start": "2027-01-07",
++      "end": "2027-02-05",
++      "region": "경기",
++      "city": "의왕시",
++      "venue": "왕송호수공원 공영주차장",
++      "address": "경기도 의왕시 왕송못동로 307",
++      "summary": "튜브 눈썰매와 유아 눈동산 등 겨울 체험 축제.",
++      "scheduleNote": "1/7~2/5. 기상 상황에 따라 변경 가능. 세부 운영시간·휴무는 의왕시 최신 안내 확인.",
++      "accessNote": "방문 주차별 네이버 예약 오픈 일정은 의왕시 공지 확인. 잔여 예약은 미확인.",
++      "sourceUrl": "https://www.uiwang.go.kr/UWKORINFO0101/7007787",
++      "sourceName": "의왕시 문화관광과",
++      "tags": [
++        "눈썰매",
++        "겨울축제"
++      ]
++    },
++    {
++      "category": "local",
++      "section": "festival",
++      "dateStatus": "confirmed",
++      "status": "scheduled",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "planned",
++      "priceNote": "공식 안내 확인",
++      "sourceCheckedAt": "2027-01-02",
++      "id": "danyang-winter-play-festival-2-2027",
++      "title": "제2회 단양군 겨울놀이 축제(예정)",
++      "start": "2027-01-22",
++      "end": "2027-01-31",
++      "region": "충북",
++      "city": "단양군",
++      "venue": "대강오토캠핑장 일원(예정)",
++      "address": "충북 단양군 대강면 사인암로 683-77",
++      "summary": "겨울 민속놀이와 얼음썰매 등을 준비하는 체험형 축제.",
++      "scheduleNote": "단양군 12/16 발표 기준 1/22~31 개최 예정. 기상에 따라 운영 변경 가능, 세부 시간 미확인.",
++      "accessNote": "최종 행사 안내 확인. 캠핑장 일반 숙박 운영과 축제 운영은 별개.",
++      "sourceUrl": "https://danyang.go.kr/dy21/984?action=read&action-value=729b7962952dac2a9f7c91394676e32a&page=1",
++      "sourceName": "단양군청",
++      "verificationSources": [
++        "https://council.danyang.go.kr/viewer/minutes.do?uid=29634",
++        "https://korean.visitkorea.or.kr/dgtourcard/biz/mbrb/mbrbPtcl.do?mbrbId=53eeeb14-ed46-11ed-8f10-0242ac130002"
++      ],
++      "tags": [
++        "겨울놀이",
++        "전통문화"
++      ]
++    },
++    {
++      "category": "expo",
++      "section": "performance",
++      "dateStatus": "confirmed",
++      "status": "scheduled",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "priceNote": "무료",
++      "sourceCheckedAt": "2027-01-02",
++      "region": "대전",
++      "city": "유성구",
++      "venue": "대전시민천문대 1층 천체투영관",
++      "address": "대전광역시 유성구 과학로 213-48",
++      "sourceName": "대전시민천문대 특별프로그램",
++      "sourceUrl": "https://djstar.kr/theme/s007/index/spe_03.php",
++      "verificationSources": [
++        "https://www.djstar.kr/",
++        "https://booking.naver.com/booking/12/bizes/505045/items/7522567"
++      ],
++      "id": "daejeon-observatory-star-concert-1536-20270102",
++      "title": "제1536회 토요 별 음악회",
++      "start": "2027-01-02",
++      "end": "2027-01-02",
++      "summary": "소리누림 앙상블 연주와 별자리 설명을 함께하는 천문대 음악회.",
++      "scheduleNote": "20:00 시작, 종료시각 미공개.",
++      "accessNote": "만 7세 이상, 모집정원 80명. 사전 예약 및 실제 잔여석은 공식 안내 확인. 천문대 공식 유튜브·페이스북 생중계 안내.",
++      "tags": [
++        "음악회",
++        "천문"
++      ]
++    },
++    {
++      "category": "expo",
++      "section": "performance",
++      "dateStatus": "confirmed",
++      "status": "scheduled",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "priceNote": "무료",
++      "sourceCheckedAt": "2027-01-02",
++      "region": "대전",
++      "city": "유성구",
++      "venue": "대전시민천문대 1층 천체투영관",
++      "address": "대전광역시 유성구 과학로 213-48",
++      "sourceName": "대전시민천문대 특별프로그램",
++      "sourceUrl": "https://djstar.kr/theme/s007/index/spe_03.php",
++      "verificationSources": [
++        "https://www.djstar.kr/"
++      ],
++      "id": "daejeon-observatory-poetry-music-442-20270105",
++      "title": "제442회 별빛 속에 시와 음악회",
++      "start": "2027-01-05",
++      "end": "2027-01-05",
++      "summary": "시 낭송과 연주, 별자리 설명 프로그램.",
++      "scheduleNote": "20:00 시작. 19:50까지 천체투영관 앞 도착 안내. 시작 후 입장 불가.",
++      "accessNote": "초등학생 이상, 모집정원 80명. 실제 예약 가능 여부 공식 안내 확인.",
++      "tags": [
++        "시낭송",
++        "음악회",
++        "천문"
++      ]
++    },
++    {
++      "category": "expo",
++      "section": "performance",
++      "dateStatus": "confirmed",
++      "status": "scheduled",
++      "lat": null,
++      "lng": null,
++      "geoApprox": false,
++      "locationStatus": "unmapped",
++      "priceNote": "무료",
++      "sourceCheckedAt": "2027-01-02",
++      "region": "대전",
++      "city": "유성구",
++      "venue": "대전시민천문대 1층 천체투영관",
++      "address": "대전광역시 유성구 과학로 213-48",
++      "sourceName": "대전시민천문대 특별프로그램",
++      "sourceUrl": "https://djstar.kr/theme/s007/index/spe_03.php",
++      "verificationSources": [
++        "https://www.djstar.kr/",
++        "https://booking.naver.com/booking/12/bizes/505045/items/6161454?tab=book"
++      ],
++      "id": "daejeon-observatory-paul-yun-lecture-20270108",
++      "title": "NASA/JPL Solar System 앰배서더 윤명현 교수 초청특강",
++      "start": "2027-01-08",
++      "end": "2027-01-08",
++      "summary": "NASA 우주탐사와 우주경제를 주제로 한 초청 강연.",
++      "scheduleNote": "19:00~20:00.",
++      "accessNote": "초등학생 이상 일반인, 모집정원 80명. 사전예약 안내, 잔여석·중계 여부 미확인.",
++      "tags": [
++        "천문",
++        "우주",
++        "특강"
++      ]
+     }
+   ]
+ }
+diff --git a/games/festival-schedule/index.html b/games/festival-schedule/index.html
+index 3055ef653214e65ea5c445e43376b52f06ee1790..d358c2617a8e220686124522c301127576fd466f 100644
+--- a/games/festival-schedule/index.html
++++ b/games/festival-schedule/index.html
+@@ -17,7 +17,7 @@
+   <link rel="stylesheet" href="/shared/brand/outing-map-pins.css?v=20261204-nearby25">
+   <script src="/shared/brand/outing-map-pins.js?v=20261222-speed2" defer></script>
+   <script src="/shared/brand/outing-map.js?v=20261204-outing-map1" defer></script>
+-  <script src="/games/festival-schedule/registrations.js?v=46d69d436fc2" defer></script>
++  <script src="/games/festival-schedule/registrations.js?v=70191dffc688" defer></script>
+   <script src="/shared/location/location.js?v=20261223-weather1" defer></script>
+   <script src="/shared/location/outing-position.js?v=20261214-agit-device1" defer></script>
+   <script src="/shared/brand/outing-data-sources.js?v=20261213-geo63" defer></script>
+diff --git a/games/festival-schedule/registrations.js b/games/festival-schedule/registrations.js
+index b2ca77a927618e1d0fe9cad8a11c5b842dfe7ec2..dcb24f9a5411f6f9c5ef339caa2f11d455f7e43f 100644
+--- a/games/festival-schedule/registrations.js
++++ b/games/festival-schedule/registrations.js
+@@ -111,7 +111,12 @@
+ "1798112805":["buan-seorim-haetteulmaru-newyear-2027","changwon-jinhae-camp-newyear-202627","daejeon-daedeok-daecheongho-sunrise-2027","daejeon-donggu-myeongsang-garden-sunrise-2027","hadong-geumosan-sunrise-2027","hwasun-manyeonsan-sunrise-2027","iksan-baekje-palace-sunrise-2027","incheon-royalparkcity-happy-newyear-fireworks-2027","mokpo-newyear-bell-202627","samcheok-beach-countdown-2027","samcheok-new-year-sunrise-2027","sokcho-beach-sunrise-2027","sokcho-new-year-countdown-2027","yangsan-cheonseongsan-sunrise-2027","yangyang-naksan-countdown-2027"],
+ "1798243199":["daejeon-mbc-new-year-gala-20270115","geoje-life-pork-road-dec-2026","jindo-cheolmasan-sunrise-2027","jindo-cheomchalsan-sunrise-2027","jindo-gagye-sunrise-2027","jindo-hajodo-lighthouse-sunrise-2027","jindo-sebang-sunset-2026","jindo-tower-sunrise-2027","sejong-i-musici-newyear-20270110","sejong-national-symphony-newyear-20270122","wando-smile-sunrise-2027","yangcheon-galsan-sunrise-2027","yangcheon-jiyangsan-sunrise-2027","yangcheon-neungolsan-sunrise-2027","yanggu-open-fencing-20270105"],
+ "1798243627":["busan-blueline-sunrise-2027","busan-songdo-cablecar-sunrise-2027","gimcheon-citizen-bell-2027","gyeongju-silla-bell-countdown-202627","icheon-seolbong-sunrise-2027","jeju-hallasan-sunrise-night-hike-2027","sejong-arboretum-winter-heart-202627","seogwipo-penguin-swim-2027","seoul-lotte-adventure-countdown-202627","uiwang-wangsong-sunrise-2027","ulsan-bell-countdown-202627"],
+-"1798605339":["ansan-millennium-bell-202627","anseong-newyear-sunset-202627","anyang-waryongsan-sunrise-2027","busan-songdo-sunrise-festival-2027","cheongju-new-year-hope-2027","daegu-apsan-sunset-2026","daegu-bukgu-hamjisan-sunrise-2027","daegu-new-year-bell-202627","daejeon-dma-line-color-regional-memory-202627","daejeon-observatory-sunrise-2027","daejeon-yeter-newyear-fireworks-202627","geochang-gamaksan-sunrise-2027","geoje-jangseungpo-new-year-sunrise-2027","gimpo-bongseongsan-sunrise-2027","goyang-haengjusanseong-sunrise-2027","goyang-korea-build-week-2027","gunsan-takryugil-sunrise-2027","gwangju-donggu-neoritjae-sunrise-2027","gwangju-hiphop-festival-2027","gwangju-seogu-geumdangsan-sunrise-2027","hwaseong-gungpyeong-sunset-2026","iksan-newyear-bell-202627","incheon-newyear-cultural-festival-202627","jeju-camelliahill-nowda-camellia-event-202627","muan-new-year-sunrise-2027","muan-winter-mullet-2027","paju-firstgarden-christmas-2026","paju-imjingak-gondola-sunrise-2027","sac-newyear-concert-20270106","seogwipo-artcity-newyear-market-2026","seoul-ddp-first-light-countdown-202627","seoul-living-design-fair-2027","seoul-myeongdong-square-countdown-2027","suncheon-yeonhyang-sunrise-2027","suwon-dongjangdae-sunrise-2027","suwon-newyear-bell-202627","uljin-crab-festival-2027","yeongcheon-memorial-sunrise-2027"]}/* registrations */;
++"1798605339":["ansan-millennium-bell-202627","anseong-newyear-sunset-202627","anyang-waryongsan-sunrise-2027","busan-songdo-sunrise-festival-2027","cheongju-new-year-hope-2027","daegu-apsan-sunset-2026","daegu-bukgu-hamjisan-sunrise-2027","daegu-new-year-bell-202627","daejeon-dma-line-color-regional-memory-202627","daejeon-observatory-sunrise-2027","daejeon-yeter-newyear-fireworks-202627","geochang-gamaksan-sunrise-2027","geoje-jangseungpo-new-year-sunrise-2027","gimpo-bongseongsan-sunrise-2027","goyang-haengjusanseong-sunrise-2027","goyang-korea-build-week-2027","gunsan-takryugil-sunrise-2027","gwangju-donggu-neoritjae-sunrise-2027","gwangju-hiphop-festival-2027","gwangju-seogu-geumdangsan-sunrise-2027","hwaseong-gungpyeong-sunset-2026","iksan-newyear-bell-202627","incheon-newyear-cultural-festival-202627","jeju-camelliahill-nowda-camellia-event-202627","muan-new-year-sunrise-2027","muan-winter-mullet-2027","paju-firstgarden-christmas-2026","paju-imjingak-gondola-sunrise-2027","sac-newyear-concert-20270106","seogwipo-artcity-newyear-market-2026","seoul-ddp-first-light-countdown-202627","seoul-living-design-fair-2027","seoul-myeongdong-square-countdown-2027","suncheon-yeonhyang-sunrise-2027","suwon-dongjangdae-sunrise-2027","suwon-newyear-bell-202627","uljin-crab-festival-2027","yeongcheon-memorial-sunrise-2027"],
++"1798631102":["daejeon-junggu-ppuri-park-sunrise-2027","danyang-taehwasan-geumsusan-sunrise-2027","yecheon-county-sunrise-2027","yeongdong-yongdu-park-sunrise-2027","yeongju-ddukkebawi-sunrise-2027"],
++"1798691870":["daejeon-seogu-gubongsan-sunrise-2027","daejeon-yuseong-bodeokbong-sunrise-2027"],
++"1798717360":["andong-amsan-ice-festival-2027","changwon-jinhae-gunhangje-65-2027","gangjin-celadon-festival-55-2027"],
++"1798803741":["jeju-tamna-ipchungut-2027","busan-oryundae-daljip-2027","yeongdeok-crab-festival-30-2027"],
++"1798833765":["daejeon-observatory-paul-yun-lecture-20270108","daejeon-observatory-poetry-music-442-20270105","daejeon-observatory-star-concert-1536-20270102","danyang-winter-play-festival-2-2027","goyang-comicworld-341-2027","uiwang-wangsong-winter-festival-9-2027","wanju-dried-persimmon-festival-12-2027","wrestling-hampyeong-national-selection-2027"]}/* registrations */;
+   const times = new Map();
+   for (const [seconds, ids] of Object.entries(groups)) {
+     for (const id of ids) times.set(id, Number(seconds) * 1000);
