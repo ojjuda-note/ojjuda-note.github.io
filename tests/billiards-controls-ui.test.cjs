@@ -72,6 +72,10 @@ const distance=(a,b)=>((b-a+540)%360)-180;
     const state=()=>page.evaluate(()=>JSON.stringify(window.billiardTest.state().st));
     const before=await state();
     await f.locator('#menu').click();
+    await f.locator('#replay:enabled').click({timeout:3500});
+    await f.locator('#stopReplay').click({timeout:3500});
+    assert.equal(await state(),before,kind+' manual replay changed the completed shot');
+    await f.locator('#menu').click();
     const checkMenu=()=>f.locator('#panel').evaluate(el=>{
      const parent=el.getBoundingClientRect();
      return ['#new','#resume','#menuClose'].every(k=>{

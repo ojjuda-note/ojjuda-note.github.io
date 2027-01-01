@@ -336,7 +336,9 @@ addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()}
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
+let pendingCue;
 function silence(){
+ pendingCue?.();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -467,6 +469,11 @@ function unlock(){
 // could otherwise turn the following click into a mute.
 function unlockOnInput(e){if(e.target!==listen)unlock()}
 addEventListener('pointerdown',unlockOnInput);
+// A first touch can create a suspended context on press. Touch activation
+// arrives on release, before the power control commits the stroke.
+addEventListener('pointerup',e=>{
+ if(e.pointerType!=='mouse'&&audio&&audio.state!=='running')unlockOnInput(e)
+},true);
 addEventListener('keydown',unlockOnInput);
 function restoreAudio(){
  host?.resumeImpacts?.();
@@ -580,7 +587,24 @@ function sound(type,v,ball,event,events){
  }catch{return false}
 }
 // Use the impact frame, not the ball position at the next screen refresh.
+function cueOnResume(play){
+ // A first touch release may unlock audio asynchronously. The instant
+ // shot has no wind-up. Never let its cue spill into a later turn.
+ const context=audio,deadline=now()+75;
+ function clear(){
+  clearTimeout(timer);context.removeEventListener('statechange',resume);
+  pendingCue=null
+ }
+ function resume(){
+  if(context.state!=='running')return;
+  clear();
+  if(now()<=deadline&&host.sound())play()
+ }
+ const timer=setTimeout(clear,75);
+ pendingCue=clear;context.addEventListener('statechange',resume)
+}
 host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
+ pendingCue?.();
  if(!host.sound()||document.hidden)return true;
  if(!positions||!Number.isFinite(positions[id*3]))return false;
  if(kind==='hit'&&!audibleHit(host.anim()?.events,event))return true;
@@ -589,8 +613,13 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // directly from its transmitted velocity in both playback paths.
  const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):
   kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
- const sourceEvent=kind==='cue'?host.anim()?.frames:event;
- return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50},sourceEvent,host.anim()?.events)
+ const sourceEvent=kind==='cue'?(frames??host.anim()?.frames):event;
+ const ball=point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50};
+ if(kind==='cue'&&frames&&!host.online&&output&&audio?.state==='suspended'){
+  cueOnResume(()=>sound(kind,v,ball,sourceEvent));
+  return true
+ }
+ return sound(kind,v,ball,sourceEvent,host.anim()?.events)
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
@@ -1539,7 +1568,7 @@ function tick(time){
  let wind=0;
  const cueTravel=progress=>{wind=progress;return strokeGap(progress,lastStriker,reducedFX?.matches)};
  if(anim){
-  if(priorAnim!==anim){clearLight();if(playerStroke||host.online)clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
+  if(priorAnim!==anim){clearLight();if(playerStroke||host.online)clearReaction();last=arrange(hostShot(anim));
    playerStroke=false;
    // The authoritative multiplayer timer always consumes the native length.
    if(!host.online){
@@ -2226,6 +2255,18 @@ function shotArchive(){
  }
  return archive
 }
+function hostShot(anim){
+ return {thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,
+  base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact}
+}
+host?.registerInstant?.(shot=>{
+ if(host.online||review)return;
+ // Capture the pre-shot layout before the host switches turns. Do not
+ // trigger automatic replays or reactions for reduced-motion players.
+ sync();
+ last=hostShot(shot);last.lottery=1;lastAward=null;
+ playerStroke=false;hudKey='';dirty=true
+});
 host?.registerLocal?.((state,scored)=>{
  const pending=pendingLocal;pendingLocal=null;
  if(pending&&pending.state===state&&!review)shotArchive()?.record(pending.row,scored)
