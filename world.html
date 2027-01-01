@@ -149,7 +149,7 @@
 <script src="config.js?v=20261211-member-settings1" defer></script>
 <link rel="stylesheet" href="/features/friends/friend-messages.css?v=20261201-message-apps1" media="print" onload="this.media='all'">
 <script src="/features/friends/friend-messages.js?v=20261205-received-coupon1" defer></script>
-<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20261129-steady-board1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/games/janggi/janggi-levels.css?v=20270102-jg27" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/games/janggi/replay.css?v=20261110-janggi-replay1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/arcade-practice.css?v=20261127-coach1">
 <script defer src="/shared/games/lesson-panel.js?v=20261129-mole-garden1"></script>
@@ -617,7 +617,7 @@ body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #oj
 // Optional game engines load when selected. A missing engine must not block World.
 let janggiProAiPromise = null;
 function ensureJanggiProAi() {
- return janggiProAiPromise ??= import('/games/janggi/pro-ai.mjs?v=20261129-pro-hint-light1').then(module => {
+ return janggiProAiPromise ??= import('/games/janggi/pro-ai.mjs?v=20270102-jg27').then(module => {
   if (typeof module.chooseJanggiProMove !== 'function') throw new Error('Janggi Pro AI export is missing');
   return module.chooseJanggiProMove;
  }).catch(error => { janggiProAiPromise = null; throw error; });
@@ -1129,7 +1129,7 @@ function Fh(){
  const state=Ze?.presenceState?.()||{},ready=Ze?.state==='joined';
  return (P.friends||[]).filter(friend=>!Le(friend.id)).map(friend=>({id:friend.id,nick:friend.nickname,online:ready?!!state[friend.id]?.length:null})).sort((a,b)=>Number(b.online===true)-Number(a.online===true)||a.nick.localeCompare(b.nick,'ko'));
 }
-async function jgOnlineReady(){return boardColumnReady("janggiLayoutReady","janggi_layout")}async function ln(t,e,o,entry={}){const owner=D.user?.id,client=S,active=()=>D.online&&D.user?.id===owner&&S===client&&(!entry.current||entry.current());if(D.online&&(!P.loaded||Date.now()-P.at>60000)){try{await ke()}catch{}}if(!D.online)return'<p class="note">회원가입하면 친구와 각자 휴대폰으로 할 수 있어요.</p>';if(!(t.some(u=>/^(carom|pool)/.test(u))?await xh():await Xs()))return`<p class="note">온라인 대국에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요</p>`;if(t.includes("janggi")&&!await jgOnlineReady())return'<p class="note">온라인 장기 배치 기능을 준비 중이에요.</p>';let a=[];try{a=await $h(t)}catch(u){console.error(u);if(entry.fresh)throw u}if(!active())return "";if(entry.fresh){for(const match of a.filter(item=>item.status==="playing")){if(!active())return "";const result=await client.rpc("game_leave",{p_id:match.id});if(result.error)throw result.error;}if(!active())return "";}let i=D.user.id,l=u=>u.p1===i?u.p2_nick:u.p1_nick,s=u=>t.length>1?` <span class="note">${ra(u.kind).name}</span>`:"",c=a.filter(u=>u.status==="invited"&&u.p2===i),d=a.filter(u=>u.status==="invited"&&u.p1===i),m=window.OjjudaArcadeRooms?.shortcut(e)||"";c.length&&(m+=`<div class="bd-list"><b>받은 신청</b>${c.map(u=>`<div class="line-row"><span>${w(l(u))}님이 한 판 하자고 해요${s(u)}</span><span class="row"><button class="btn sm ghost" data-act="on-decline" data-id="${u.id}">다음에</button><button class="btn sm pri" data-act="on-accept" data-id="${u.id}">좋아요</button></span></div>`).join("")}</div>`),d.length&&(m+=`<div class="bd-list"><b>보낸 신청</b>${d.map(u=>`<div class="line-row"><span>${w(l(u))}님의 대답을 기다려요${s(u)}</span><button class="btn sm ghost" data-act="on-cancel" data-id="${u.id}">취소</button></div>`).join("")}</div>`);const friends=Fh(),picker=`<div class="ge-friend-picker" data-entry-friends="${e}"><div class="ge-friends-heading"><strong>친구 초대</strong><span data-friend-count>${friends.filter(f=>f.online).length}명 접속 중</span></div><input type="search" class="ge-friend-search" data-friend-search placeholder="친구 이름 검색" aria-label="초대할 친구 검색"><div class="ge-friend-list" data-friend-list>${friends.map(friend=>worldGameFriendRow(friend,e)).join('')||'<p class="ge-empty">아직 등록한 친구가 없어요.</p>'}</div><p class="ge-empty" data-friend-empty hidden>찾는 친구가 없어요.</p></div>`;return picker+(m?`<details class="ge-more"><summary>대전방 · 초대 현황</summary>${m}</details>`:'')}var Ks=null,Ga=null,worldBoardWatch=0,worldBoardWake=null,worldBoardExitCleanup=null;function Uo(){worldBoardWatch++;worldBoardExitCleanup?.();worldBoardExitCleanup=null;if(worldBoardWake){document.removeEventListener('visibilitychange',worldBoardWake);worldBoardWake=null;}if(clearInterval(Ks),Ks=null,Ga){try{S.removeChannel(Ga)}catch{}Ga=null}}function bindWorldBoardPageExit(id,client,owner,session,valid){
+async function jgOnlineReady(){return boardColumnReady("janggiLayoutReady","janggi_layout")}async function ln(t,e,o,entry={}){const owner=D.user?.id,client=S,active=()=>D.online&&D.user?.id===owner&&S===client&&(!entry.current||entry.current());if(D.online&&(!P.loaded||Date.now()-P.at>60000)){try{await ke()}catch{}}if(!D.online)return'<p class="note">회원가입하면 친구와 각자 휴대폰으로 할 수 있어요.</p>';if(!(t.some(u=>/^(carom|pool)/.test(u))?await xh():await Xs()))return`<p class="note">온라인 대국에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요</p>`;if(t.includes("janggi")&&!await jgOnlineReady())return'<p class="note">온라인 장기 배치 기능을 준비 중이에요.</p>';let a=[];try{a=await $h(t)}catch(u){console.error(u);if(entry.fresh)throw u}if(!active())return "";if(entry.fresh){for(const match of a.filter(item=>item.status==="playing")){if(!active())return "";const result=await client.rpc("game_leave",{p_id:match.id});if(result.error)throw result.error;}if(!active())return "";}let i=D.user.id,l=u=>u.p1===i?u.p2_nick:u.p1_nick,s=u=>t.length>1?` <span class="note">${ra(u.kind).name}</span>`:"",c=a.filter(u=>u.status==="invited"&&u.p2===i),d=a.filter(u=>u.status==="invited"&&u.p1===i),m=window.OjjudaArcadeRooms?.shortcut(e)||"";c.length&&(m+=`<div class="bd-list"><b>받은 신청</b>${c.map(u=>`<div class="line-row"><span>${w(l(u))}님이 한 판 하자고 해요${s(u)}</span><span class="row"><button class="btn sm ghost" data-act="on-decline" data-id="${u.id}">다음에</button><button class="btn sm pri" data-act="on-accept" data-id="${u.id}">좋아요</button></span></div>`).join("")}</div>`),d.length&&(m+=`<div class="bd-list"><b>보낸 신청</b>${d.map(u=>`<div class="line-row"><span>${w(l(u))}님의 대답을 기다려요${s(u)}</span><button class="btn sm ghost" data-act="on-cancel" data-id="${u.id}">취소</button></div>`).join("")}</div>`);const friends=Fh(),picker=`<div class="ge-friend-picker" data-entry-friends="${e}"><div class="ge-friends-heading"><strong>친구 초대</strong><span data-friend-count>${friends.filter(f=>f.online).length}명 접속 중</span></div><input type="search" class="ge-friend-search" data-friend-search placeholder="친구 이름 검색" aria-label="초대할 친구 검색"><div class="ge-friend-list" data-friend-list>${friends.map(friend=>worldGameFriendRow(friend,e)).join('')||'<p class="ge-empty">아직 등록한 친구가 없어요.</p>'}</div><p class="ge-empty" data-friend-empty hidden>찾는 친구가 없어요.</p></div>`;return picker+(m?`<details class="ge-more"><summary>대전방 · 초대 현황</summary>${m}</details>`:'')}var Ks=null,Ga=null,worldBoardWatch=0,worldBoardWake=null,worldBoardExitCleanup=null;function Uo(){worldBoardWatch++;worldBoardExitCleanup?.();worldBoardExitCleanup=null;if(worldBoardWake){document.removeEventListener('visibilitychange',worldBoardWake);window.removeEventListener("online",worldBoardWake);worldBoardWake=null;}if(clearInterval(Ks),Ks=null,Ga){try{S.removeChannel(Ga)}catch{}Ga=null}}function bindWorldBoardPageExit(id,client,owner,session,valid){
  if(typeof Pc!=='string'||typeof Nc!=='string'||!Pc||!Nc||!client.auth?.getSession)return null;
  let token=null,alive=true;
  const remember=auth=>{if(alive&&valid()&&auth?.user?.id===owner)token=auth.access_token;else token=null;};
@@ -1166,6 +1166,7 @@ function cn(id,receive,visible,initial,watching=false){
  const refresh=async()=>{if(!current()){if(revision===worldBoardWatch)Uo();return;}if(document.hidden||reading||session()?.closing)return;reading=true;try{const {data,error}=await client.from('board_games').select('*').eq('id',id).maybeSingle();if(!error)apply(data);}catch{}finally{reading=false;}};
  try{Ga=client.channel('game-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_games',filter:'id=eq.'+id},event=>apply(event.new)).subscribe();}catch{Ga=null;}
  worldBoardWake=()=>{if(!document.hidden)void refresh();};document.addEventListener('visibilitychange',worldBoardWake);
+ if(initial?.kind==='janggi')window.addEventListener('online',worldBoardWake);
  if(!watching)worldBoardExitCleanup=bindWorldBoardPageExit(id,client,owner,session,()=>revision===worldBoardWatch&&D.online&&D.user?.id===owner&&S===client);
  Ks=setInterval(()=>void refresh(),4000);if(initial&&!watching)void computerTurn(initial);
 }
@@ -1894,7 +1895,7 @@ var Dp=(t,e,history=false)=>e.pass?Za(t)?{pass:1}:null:Dr(t,history).find(o=>o.f
  }
  return jgBikjangDraw(state)?0:null;
 }
-function Bp(t,e="normal",o=1500){if(jgTerminalValue(t)!==null)return null;let r=Date.now(),a=e==="easy"?1:e==="normal"?2:3,i=0,l=!1,s=()=>((++i&127)===0&&Date.now()-r>o&&(l=!0),l);function c(h,u,b,F){const terminal=jgTerminalValue(h);if(terminal!==null)return terminal;let C=pl(h);if(C>=b||(C>u&&(u=C),F<=0||s()))return C;for(let x of fl(h,Dr(h).filter(A=>A.x))){let A=-c(ca(h,x),-b,-u,F-1);if(A>=b)return A;A>u&&(u=A)}return u}function d(h,u,b,F,C){const terminal=jgTerminalValue(h);if(terminal!==null)return terminal;let x=Dr(h);if(!x.length)return hl(h)?-i2+C:pl(h)-50;if(u<=0)return e==="easy"?pl(h):c(h,b,F,e==="hard"?3:2);let A=-1/0;for(let v of fl(h,x)){let B=-d(ca(h,v),u-1,-F,-b,C+1);if(l)return A===-1/0?B:A;if(B>A&&(A=B),B>b&&(b=B),b>=F)break}return A}let p=fl(t,Dr(t));if(!p.length)return Za(t)?{pass:1}:null;let f=p[0],m=[];for(let h=1;h<=a&&!l;h++){let u=[];for(let b of p){let F=-d(ca(t,b),h-1,-1/0,1/0,1);if(l&&h>1)break;u.push([b,F])}(u.length===p.length||h===1)&&(m=u.sort((b,F)=>F[1]-b[1]),f=m[0][0])}if(e==="easy"&&m.length>1){let h=m.filter(u=>u[1]>=m[0][1]-150).slice(0,4);f=h[Math.floor(Math.random()*h.length)][0]}return f}var Xe={chess:{name:"체스",emoji:"♟️",init:yp,apply:sa,moves:Mr,status:Fp,best:wp,find:kp,first:"w",second:"b",side:{w:"백",b:"흑"},check:"체크"},janggi:{name:"장기",emoji:"🀄",init:vp,apply:ca,moves:Dr,status:Mp,best:Bp,find:Dp,first:"c",second:"h",side:{c:"초",h:"한"},check:"장군"}},Rp=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],E=null;function jp(t,e,o={}){let r=Xe[t];return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:o.hints?null:newPracticeStreakRound(e),hints:o.hints,s:r.init(o.layout||{}),layout:t==="janggi"?{c:jgLayout(o.layout?.c,"c"),h:jgLayout(o.layout?.h,"h")}:null,hist:[],moves:[],undoUsed:{[r.first]:0,[r.second]:0},undoPending:null,undoBusy:!1,sel:-1,targets:[],last:null,over:null,thinking:!1,promo:null,level:t==="janggi"&&e==="ai"&&o.hints?"pro":o.level||"normal",me:o.me||r.first,online:o.online||null}}var ze=()=>Xe[E.kind],da=t=>E.kind==="chess"?t==="w"?"b":"w":t==="c"?"h":"c",xl=()=>E.mode==="local"?ze().first:E.me,$l=()=>!E.over&&!E.thinking&&!E.closing&&(E.mode==="local"||E.s.t===E.me)&&!(E.undoPending||E.mode==="online"&&E.online?.undoRequestedBy)&&(E.mode!=="online"||E.kind!=="janggi"||E.online?.layoutReady);function pa(){let t=ze().status(E.s);return t.over&&!E.over&&(E.over=t),E.st=t,t}var s2={p:'<circle cx="22.5" cy="14" r="5.6"/><path d="M17.5 22 Q22.5 18.5 27.5 22 L29 33 Q22.5 35 16 33 Z"/><rect x="12" y="33" width="21" height="5" rx="2.5"/>',r:'<path d="M13 10 h4 v3 h3.5 v-3 h5 v3 h3.5 v-3 h4 v7 l-2.5 2.5 v12 h-15 v-12 l-2.5 -2.5 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>',n:'<path d="M14 33 Q13 24 17 19 Q15 15 17 10 L20 13 Q26 9.5 30 15 Q34 21 32 33 Z"/><path d="M17 19 Q19 22.5 24 21.5 L22.5 24.5 Q18 25 15.5 22.5 Z"/><rect x="11.5" y="33" width="22" height="5.5" rx="2.5"/>',b:'<circle cx="22.5" cy="8.6" r="2.6"/><path d="M22.5 11 Q30 16.5 28.5 24 Q27.5 28 22.5 29 Q17.5 28 16.5 24 Q15 16.5 22.5 11 Z"/><path d="M18.5 29.5 h8 l2 3.5 h-12 Z"/><rect x="11.5" y="33" width="22" height="5.5" rx="2.5"/>',q:'<circle cx="12" cy="11" r="2.3"/><circle cx="17.3" cy="8.4" r="2.3"/><circle cx="22.5" cy="7.4" r="2.3"/><circle cx="27.7" cy="8.4" r="2.3"/><circle cx="33" cy="11" r="2.3"/><path d="M12 12 L16 26 L29 26 L33 12 L27.7 21 L22.5 9.5 L17.3 21 Z"/><path d="M15.5 26 h14 l1.5 7 h-17 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>',k:'<path d="M21 4 h3 v3 h3 v3 h-3 v3.5 h-3 v-3.5 h-3 v-3 h3 Z"/><path d="M22.5 13 Q31 12 32.5 18 Q33 23 28.5 27 L16.5 27 Q12 23 12.5 18 Q14 12 22.5 13 Z"/><path d="M16 27 h13 l1.5 6 h-16 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>'};var s2h={p:'M18 12 Q19 10 21 10',r:'M16 18 V29',n:'M18 17 Q20 14 25 14',b:'M19 16 Q17 19 18 22',q:'M16 16 L18 23',k:'M16 17 Q18 15 20 15'};
+function Bp(t,e="normal",o=1500){if(jgTerminalValue(t)!==null)return null;let r=Date.now(),a=e==="easy"?1:e==="normal"?2:3,i=0,l=!1,s=()=>((++i&127)===0&&Date.now()-r>o&&(l=!0),l);function c(h,u,b,F){const terminal=jgTerminalValue(h);if(terminal!==null)return terminal;let C=pl(h);if(C>=b||(C>u&&(u=C),F<=0||s()))return C;for(let x of fl(h,Dr(h).filter(A=>A.x))){let A=-c(ca(h,x),-b,-u,F-1);if(A>=b)return A;A>u&&(u=A)}return u}function d(h,u,b,F,C){const terminal=jgTerminalValue(h);if(terminal!==null)return terminal;let x=Dr(h);if(!x.length)return hl(h)?-i2+C:pl(h)-50;if(u<=0)return e==="easy"?pl(h):c(h,b,F,e==="hard"?3:2);let A=-1/0;for(let v of fl(h,x)){let B=-d(ca(h,v),u-1,-F,-b,C+1);if(l)return A===-1/0?B:A;if(B>A&&(A=B),B>b&&(b=B),b>=F)break}return A}let p=fl(t,Dr(t));if(!p.length)return Za(t)?{pass:1}:null;let f=p[0],m=[];for(let h=1;h<=a&&!l;h++){let u=[];for(let b of p){let F=-d(ca(t,b),h-1,-1/0,1/0,1);if(l&&h>1)break;u.push([b,F])}(u.length===p.length||h===1)&&(m=u.sort((b,F)=>F[1]-b[1]),f=m[0][0])}if(e==="easy"&&m.length>1){let h=m.filter(u=>u[1]>=m[0][1]-150).slice(0,4);f=h[Math.floor(Math.random()*h.length)][0]}return f}var Xe={chess:{name:"체스",emoji:"♟️",init:yp,apply:sa,moves:Mr,status:Fp,best:wp,find:kp,first:"w",second:"b",side:{w:"백",b:"흑"},check:"체크"},janggi:{name:"장기",emoji:"🀄",init:vp,apply:ca,moves:Dr,status:Mp,best:Bp,find:Dp,first:"c",second:"h",side:{c:"초",h:"한"},check:"장군"}},Rp=[["easy","쉬움"],["normal","보통"],["hard","어려움"]],E=null;function jp(t,e,o={}){let r=Xe[t];return{kind:t,mode:e,owner:D.online?D.user?.id:null,streakRound:newPracticeStreakRound(e),s:r.init(o.layout||{}),layout:t==="janggi"?{c:jgLayout(o.layout?.c,"c"),h:jgLayout(o.layout?.h,"h")}:null,hist:[],moves:[],undoUsed:{[r.first]:0,[r.second]:0},undoPending:null,undoBusy:!1,sel:-1,targets:[],last:null,over:null,thinking:!1,promo:null,level:o.level||"normal",grade:t==="janggi"&&e==="ai"?o.grade:undefined,me:o.me||r.first,online:o.online||null}}var ze=()=>Xe[E.kind],da=t=>E.kind==="chess"?t==="w"?"b":"w":t==="c"?"h":"c",xl=()=>E.mode==="local"?ze().first:E.me,$l=()=>!E.over&&!E.watching&&!E.thinking&&!E.closing&&(E.mode==="local"||E.s.t===E.me)&&!(E.undoPending||E.mode==="online"&&E.online?.undoRequestedBy)&&(E.mode!=="online"||E.kind!=="janggi"||E.online?.layoutReady&&!E.online?.syncing&&!E.online?.moveBusy);function pa(){let t=ze().status(E.s);return t.over&&!E.over&&(E.over=t),E.st=t,t}var s2={p:'<circle cx="22.5" cy="14" r="5.6"/><path d="M17.5 22 Q22.5 18.5 27.5 22 L29 33 Q22.5 35 16 33 Z"/><rect x="12" y="33" width="21" height="5" rx="2.5"/>',r:'<path d="M13 10 h4 v3 h3.5 v-3 h5 v3 h3.5 v-3 h4 v7 l-2.5 2.5 v12 h-15 v-12 l-2.5 -2.5 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>',n:'<path d="M14 33 Q13 24 17 19 Q15 15 17 10 L20 13 Q26 9.5 30 15 Q34 21 32 33 Z"/><path d="M17 19 Q19 22.5 24 21.5 L22.5 24.5 Q18 25 15.5 22.5 Z"/><rect x="11.5" y="33" width="22" height="5.5" rx="2.5"/>',b:'<circle cx="22.5" cy="8.6" r="2.6"/><path d="M22.5 11 Q30 16.5 28.5 24 Q27.5 28 22.5 29 Q17.5 28 16.5 24 Q15 16.5 22.5 11 Z"/><path d="M18.5 29.5 h8 l2 3.5 h-12 Z"/><rect x="11.5" y="33" width="22" height="5.5" rx="2.5"/>',q:'<circle cx="12" cy="11" r="2.3"/><circle cx="17.3" cy="8.4" r="2.3"/><circle cx="22.5" cy="7.4" r="2.3"/><circle cx="27.7" cy="8.4" r="2.3"/><circle cx="33" cy="11" r="2.3"/><path d="M12 12 L16 26 L29 26 L33 12 L27.7 21 L22.5 9.5 L17.3 21 Z"/><path d="M15.5 26 h14 l1.5 7 h-17 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>',k:'<path d="M21 4 h3 v3 h3 v3 h-3 v3.5 h-3 v-3.5 h-3 v-3 h3 Z"/><path d="M22.5 13 Q31 12 32.5 18 Q33 23 28.5 27 L16.5 27 Q12 23 12.5 18 Q14 12 22.5 13 Z"/><path d="M16 27 h13 l1.5 6 h-16 Z"/><rect x="11" y="33" width="23" height="5.5" rx="2.5"/>'};var s2h={p:'M18 12 Q19 10 21 10',r:'M16 18 V29',n:'M18 17 Q20 14 25 14',b:'M19 16 Q17 19 18 22',q:'M16 16 L18 23',k:'M16 17 Q18 15 20 15'};
 // Chess keeps its original tiers; Janggi has three additional search tiers.
 const JG_EXTRA_LEVELS = [['pro', '프로'], ['master', '마스터'], ['grandmaster', '그랜드마스터']];
 let jgWorker=null,jgPending=null,jgIdleTimer;
@@ -1902,23 +1903,25 @@ function jgStopWorker(){
  clearTimeout(jgIdleTimer);jgWorker?.terminate();jgWorker=null;
  if(jgPending){const job=jgPending;jgPending=null;clearTimeout(job.timer);job.reject(new Error('장기 AI 계산이 중단됐어요'))}
 }
-function jgMasterThink(state,level,rankHints=false){
+function jgMasterThink(state,level,grade){
  if(typeof Worker!=='function')return Promise.reject(new Error('장기 AI 워커를 사용할 수 없어요'));
  if(jgPending)jgStopWorker();
  clearTimeout(jgIdleTimer);
  return new Promise((resolve,reject)=>{
   try{
-   jgWorker??=new Worker('/games/janggi/master-worker.mjs?v=20261129-grandmaster-hints1',{type:'module'});
+   jgWorker??=new Worker('/games/janggi/master-worker.mjs?v=20270102-jg27',{type:'module'});
    const id=crypto.randomUUID();
-   jgPending={id,reject,timer:setTimeout(jgStopWorker,rankHints?18000:10000)};
+   jgPending={id,reject,timer:setTimeout(jgStopWorker,grade>=20?12000:10000)};
    jgWorker.onerror=event=>{event.preventDefault();jgStopWorker()};
    jgWorker.onmessage=({data})=>{
     if(!jgPending||data?.requestId!==id)return;
     clearTimeout(jgPending.timer);jgPending=null;
     jgIdleTimer=setTimeout(jgStopWorker,90000);
-    if(data.error)reject(new Error(data.error));else resolve(rankHints?data.recommendations:data.move??null);
+    if(data.error)reject(new Error(data.error));else resolve(data.move??null);
    };
-   jgWorker.postMessage({requestId:id,state,level,rankHints});
+   const recent=E?.s===state&&E.hist?.length?
+    E.hist.slice(-24).filter(entry=>entry.s.t!==state.t).map(entry=>entry.s.b.map(p=>p||'.').join('')):[];
+   jgWorker.postMessage({requestId:id,state,level,grade,recent});
   }catch(error){jgStopWorker();reject(error)}
  });
 }
@@ -1930,9 +1933,526 @@ function l2(){return`<defs><linearGradient id="cgw" x1="0" y1="0" x2="1" y2="1">
     <linearGradient id="cboard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A36"/><stop offset="1" stop-color="#5E3A20"/></linearGradient>
     ${Object.entries(s2).map(([t,e])=>["w","b"].map(o=>`<g id="cp-${t}-${o}"><g fill="url(#cg${o})" stroke="${o==="w"?"#45455B":"#090D1D"}" stroke-width="${o==="w"?1.25:1.2}" stroke-linejoin="round">${e}</g><g fill="url(#cg${o}-shine)" stroke="none" pointer-events="none">${e}</g><path d="M14 34.7 H31" fill="none" stroke="${o==="w"?"#FFFFFF":"#A4B2D7"}" stroke-opacity="${o==="w"?.82:.52}" stroke-width=".9" stroke-linecap="round"/><path d="${s2h[t]}" fill="none" stroke="${o==="w"?"#FFFFFF":"#C5D2FA"}" stroke-opacity="${o==="w"?.69:.54}" stroke-width="1.1" stroke-linecap="round"/></g>`).join("")).join("")}</defs>`}
 var gl=(t,e)=>`<ellipse cx="0" cy="${e*.38}" rx="${e*.34}" ry="${e*.075}" fill="#110D14" opacity=".27"/><use href="#cp-${t.toLowerCase()}-${t===t.toUpperCase()?"w":"b"}" transform="translate(${-e/2} ${-e/2}) scale(${e/45})" filter="url(#c-piece-shadow)"/>`;
-function c2(){let o=xl()==="b",r=E.s.b,a=E.st||{},i=p=>{let f=p>>3,m=p&7;return o&&(f=7-f,m=7-m),[14+m*44,14+f*44]},l=a.check?r.indexOf(E.s.t==="w"?"K":"k"):-1,s=E.over&&E.over.reason==="checkmate"?r.indexOf(E.over.result==="w"?"k":"K"):-1,c=`<svg class="bd-svg" viewBox="0 0 380 380" role="img" aria-label="체스판">${l2()}<rect x="0" y="0" width="380" height="380" rx="12" fill="url(#cboard)"/><rect x="12" y="12" width="356" height="356" rx="3" fill="#3B2412" opacity=".5"/>`;for(let p=0;p<64;p++){let[f,m]=i(p),h=((p>>3)+(p&7))%2===1,u=h?"#B58E6B":"#F2E3C6";E.last&&!E.last.pass&&(E.last.f===p||E.last.t===p)&&(u=h?"#C9A24A":"#EED68A"),p===E.sel&&(u="#F7C948"),c+=`<rect x="${f}" y="${m}" width="44" height="44" fill="${u}"/>`,(p===l||p===s)&&(c+=`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.46}" fill="#F25C5C" opacity=".45"/>`)}for(let p=0;p<8;p++)c+=`<text x="${14+p*44+44/2}" y="377" text-anchor="middle" font-size="9" fill="#F2E3C6" opacity=".85">${o?"hgfedcba"[p]:"abcdefgh"[p]}</text>`;for(let p=0;p<8;p++)c+=`<text x="${14/2}" y="${14+p*44+44/2+3}" text-anchor="middle" font-size="9" fill="#F2E3C6" opacity=".85">${o?p+1:8-p}</text>`;let d=E.anim&&E.anim.cap;if(d){let[p,f]=i(d.sq);c+=`<g transform="translate(${p+44/2} ${f+44/2})"><g class="bd-ghost">${gl(d.p,44*.9)}</g></g>`}for(let p=0;p<64;p++){let f=r[p];if(!f)continue;let[m,h]=i(p);c+=`<g transform="translate(${m+44/2} ${h+44/2})"><g class="bd-pc" data-sq="${p}">${gl(f,44*.9)}</g></g>`}for(let p of E.targets){let[f,m]=i(p);c+=r[p]?`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.45}" fill="none" stroke="#F0679A" stroke-width="3.5" pointer-events="none"/>`:`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.15}" fill="#F0679A" opacity=".8" pointer-events="none"/>`}for(let p=0;p<64;p++){let[f,m]=i(p);c+=`<rect x="${f}" y="${m}" width="44" height="44" fill="transparent" data-act="bd-sq" data-i="${p}"/>`}return c+"</svg>"}var d2={c:{K:"楚",A:"士",E:"象",H:"馬",R:"車",C:"包",P:"卒"},h:{K:"漢",A:"士",E:"象",H:"馬",R:"車",C:"包",P:"兵"}},Ip={c:"#1C63C7",h:"#D22F36"},_p=(t,e)=>t==="K"?e*.49:t==="A"||t==="P"?e*.36:e*.43;function bl(t,e){let o=ue(t),r=t.toUpperCase(),a=Ip[o],i=l=>Array.from({length:8},(s,c)=>{let d=Math.PI/8+c*Math.PI/4;return`${(l*Math.cos(d)).toFixed(1)},${(l*Math.sin(d)).toFixed(1)}`}).join(" ");return`<ellipse cx="1.5" cy="${(e*.9).toFixed(1)}" rx="${(e*.95).toFixed(1)}" ry="${(e*.28).toFixed(1)}" fill="#000" opacity=".22"/><polygon points="${i(e)}" fill="url(#jgw)" stroke="${a}" stroke-width="2.2"/><polygon points="${i(e*.8)}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/><text x="0" y="${(e*.37).toFixed(1)}" text-anchor="middle" font-size="${(e*1.05).toFixed(1)}" font-weight="700" fill="${a}" class="bd-han">${d2[o][r]}</text>`}function p2(){let a=xl()==="h",i=E.s.b,l=E.st||{},s=u=>{let[b,F]=kn(u);return a&&(b=8-b,F=9-F),[26+b*38,26+F*38]},c=(u,b,F,C)=>`<line x1="${26+u*38}" y1="${26+b*38}" x2="${26+F*38}" y2="${26+C*38}"/>`,d=`<svg class="bd-svg" viewBox="0 0 356 394" role="img" aria-label="장기판"><defs><linearGradient id="jwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DDA6"/><stop offset=".55" stop-color="#EDC985"/><stop offset="1" stop-color="#E2B670"/></linearGradient><radialGradient id="jgw" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F1DDB0"/></radialGradient></defs>
-    <rect x="0" y="0" width="356" height="394" rx="14" fill="#A8703C"/><rect x="5" y="5" width="346" height="384" rx="10" fill="url(#jwood)"/>`;for(let u=0;u<7;u++)d+=`<path d="M8 ${18+u*55} q${356/2} ${u%2?10:-10} 340 0" stroke="#D9A860" stroke-width="1" fill="none" opacity=".35"/>`;d+='<g stroke="#7A5530" stroke-width="1.3">';for(let u=0;u<9;u++)d+=c(u,0,u,9);for(let u=0;u<10;u++)d+=c(0,u,8,u);for(let u of[0,7])d+=c(3,u,5,u+2)+c(5,u,3,u+2);d+="</g>";let p=[[1,2],[7,2],[1,7],[7,7],[0,3],[2,3],[4,3],[6,3],[8,3],[0,6],[2,6],[4,6],[6,6],[8,6]];for(let[u,b]of p){let F=a?9-b:b,C=a?8-u:u,x=26+C*38,A=26+F*38,v=4,B=6;for(let[j,J]of[[-1,-1],[1,-1],[-1,1],[1,1]])C===0&&j<0||C===8&&j>0||(d+=`<path d="M${x+j*v} ${A+J*(v+B)} V${A+J*v} H${x+j*(v+B)}" stroke="#7A5530" stroke-width="1.2" fill="none"/>`)}let f=l.check?i.indexOf(E.s.t==="c"?"K":"k"):-1,m=E.over&&E.over.reason==="checkmate"?i.indexOf(E.over.result==="c"?"k":"K"):-1;for(let u=0;u<90;u++){let[b,F]=s(u);E.last&&!E.last.pass&&(E.last.f===u||E.last.t===u)&&(d+=`<circle cx="${b}" cy="${F}" r="${38*.5}" fill="#FFE08A" opacity=".7"/>`),u===E.sel&&(d+=`<circle cx="${b}" cy="${F}" r="${38*.53}" fill="#F7C948" opacity=".85"/>`),(u===f||u===m)&&(d+=`<circle cx="${b}" cy="${F}" r="${38*.56}" fill="#F25C5C" opacity=".5"/>`)}let h=E.anim&&E.anim.cap;if(h){let[u,b]=s(h.sq);d+=`<g transform="translate(${u} ${b})"><g class="jg-captured" pointer-events="none">${bl(h.p,_p(h.p.toUpperCase(),38))}</g></g>`}for(let u=0;u<90;u++){let b=i[u];if(!b)continue;let[F,C]=s(u);d+=`<g transform="translate(${F} ${C})"><g class="bd-pc" data-sq="${u}">${bl(b,_p(b.toUpperCase(),38))}</g></g>`}for(let u of E.targets){let[b,F]=s(u);d+=i[u]?`<circle cx="${b}" cy="${F}" r="${38*.5}" fill="none" stroke="#F0679A" stroke-width="3.5" pointer-events="none"/>`:`<circle cx="${b}" cy="${F}" r="${38*.14}" fill="#F0679A" opacity=".85" pointer-events="none"/>`}if(E.hints&&jgHintTurn(E))d+=E.hints.hintLights(E.hints,E.s,s);for(let u=0;u<90;u++){let[b,F]=s(u);d+=`<circle cx="${b}" cy="${F}" r="${38/2}" fill="transparent" data-act="bd-sq" data-i="${u}"/>`}return d+"</svg>"}var yl={q:9,r:5,b:3,n:3,p:1,k:0},f2={R:13,C:7,H:5,E:3,A:3,P:2,K:0};function Sp(t){let e=ze(),o=e.init().b,r=E.s.b,a={},i=c=>E.kind==="chess"?c===c.toUpperCase()?"w":"b":ue(c);for(let c of o)c&&i(c)!==t&&(a[c]=(a[c]||0)+1);for(let c of r)c&&i(c)!==t&&(a[c]=(a[c]||0)-1);let l=[];for(let[c,d]of Object.entries(a))for(let p=0;p<d;p++)l.push(c);let s=c=>E.kind==="chess"?yl[c.toLowerCase()]:f2[c.toUpperCase()];return l.sort((c,d)=>s(d)-s(c))}function m2(t){let e=Sp(t);if(!e.length)return"";let o=a=>E.kind==="chess"?`<svg class="bd-capi" viewBox="-12 -12 24 24">${gl(a,22)}</svg>`:`<svg class="bd-capi" viewBox="-12 -12 24 24">${bl(a,9.5)}</svg>`,r="";if(E.kind==="chess"){let a=e.reduce((l,s)=>l+yl[s.toLowerCase()],0),i=Sp(da(t)).reduce((l,s)=>l+yl[s.toLowerCase()],0);a>i&&(r=`<b class="bd-adv">+${a-i}</b>`)}return`<span class="bd-caps">${e.map(o).join("")}${r}</span>`}function Op(){let t=ze(),e=E.online;if(E.mode==="online"){let o=e.p1n||"신청한 사람",r=e.p2n||"받은 사람";return{[t.first]:o,[t.second]:r}}return E.mode==="ai"?{[E.me]:E.hints?"나 · 그랜드마스터 추천":"나",[da(E.me)]:`컴퓨터 (${(E.kind==="janggi"?[...Rp,...JG_EXTRA_LEVELS]:Rp).find(o=>o[0]===E.level)?.[1]||"보통"})`}:{[t.first]:t.side[t.first],[t.second]:t.side[t.second]}}var Lp={checkmate:"",stalemate:"스테일메이트",fifty:"50수 동안 잡거나 폰을 움직이지 않았어요",repetition:"같은 장면이 세 번 나왔어요",bikjang:"같은 빅장 3회",material:"서로 이길 수 있는 말이 모자라요",resign:"기권",points:"점수"};function Pp(){let t=ze(),e=E.st||{},o=Op(),r=E.over;if(r){if(r.result==="draw")return`무승부예요${Lp[r.reason]?` (${Lp[r.reason]})`:""}`;let i=o[r.result]||t.side[r.result],l=E.mode!=="local"&&r.result===E.me,s=r.reason==="checkmate"?E.kind==="chess"?"체크메이트!":"외통!":r.reason==="resign"?`${o[da(r.result)]} 기권.`:r.reason==="points"&&r.points?`점수 초 ${r.points.c} : 한 ${r.points.h}.`:"";return E.mode==="local"?`${s} ${t.side[r.result]} 승리 🎉`:`${s} ${l?"이겼어요! 🎉":"졌어요"}`}return E.kind==="janggi"&&E.mode==="online"&&!E.online?.layoutReady?"양쪽 배치가 정해지길 기다리고 있어요…":E.thinking?"컴퓨터가 생각 중이에요…":`${E.mode==="local"?`${t.side[E.s.t]} 차례예요`:E.s.t===E.me?`내 차례예요 (${t.side[E.me]})`:E.mode==="online"?`${w(o[E.s.t])}님 차례예요`:"컴퓨터 차례예요"}${e.check?` · ${t.check}!`:""}${e.mustPass?" · 둘 수 있는 수가 없어서 한 수 쉬어야 해요":""}`}function bU(t){let e=ze(),o=E.mode==="online"?(t===e.first?E.online?.undoP1Count:E.online?.undoP2Count):E.undoUsed?.[t];return Math.max(0,3-(Number(o)||0))}
-function vU(){if(!E||E.over||E.thinking||E.closing||E.undoBusy||E.undoPending||E.mode==="online"&&(E.online?.undoRequestedBy||E.online?.computerSeats?.length))return!1;let t=E.mode==="local"?da(E.s.t):E.me;return bU(t)>0&&(E.mode==="online"?E.moves.length>0&&E.s.t!==E.me&&E.online?.layoutReady!==!1&&!E.online?.moveBusy:E.mode==="ai"?E.hist.length>=(E.s.t===E.me?2:1):E.hist.length>0)}
+function c2(){let o=xl()==="b",r=E.s.b,a=E.st||{},i=p=>{let f=p>>3,m=p&7;return o&&(f=7-f,m=7-m),[14+m*44,14+f*44]},l=a.check?r.indexOf(E.s.t==="w"?"K":"k"):-1,s=E.over&&E.over.reason==="checkmate"?r.indexOf(E.over.result==="w"?"k":"K"):-1,c=`<svg class="bd-svg" viewBox="0 0 380 380" role="img" aria-label="체스판">${l2()}<rect x="0" y="0" width="380" height="380" rx="12" fill="url(#cboard)"/><rect x="12" y="12" width="356" height="356" rx="3" fill="#3B2412" opacity=".5"/>`;for(let p=0;p<64;p++){let[f,m]=i(p),h=((p>>3)+(p&7))%2===1,u=h?"#B58E6B":"#F2E3C6";E.last&&!E.last.pass&&(E.last.f===p||E.last.t===p)&&(u=h?"#C9A24A":"#EED68A"),p===E.sel&&(u="#F7C948"),c+=`<rect x="${f}" y="${m}" width="44" height="44" fill="${u}"/>`,(p===l||p===s)&&(c+=`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.46}" fill="#F25C5C" opacity=".45"/>`)}for(let p=0;p<8;p++)c+=`<text x="${14+p*44+44/2}" y="377" text-anchor="middle" font-size="9" fill="#F2E3C6" opacity=".85">${o?"hgfedcba"[p]:"abcdefgh"[p]}</text>`;for(let p=0;p<8;p++)c+=`<text x="${14/2}" y="${14+p*44+44/2+3}" text-anchor="middle" font-size="9" fill="#F2E3C6" opacity=".85">${o?p+1:8-p}</text>`;let d=E.anim&&E.anim.cap;if(d){let[p,f]=i(d.sq);c+=`<g transform="translate(${p+44/2} ${f+44/2})"><g class="bd-ghost">${gl(d.p,44*.9)}</g></g>`}for(let p=0;p<64;p++){let f=r[p];if(!f)continue;let[m,h]=i(p);c+=`<g transform="translate(${m+44/2} ${h+44/2})"><g class="bd-pc" data-sq="${p}">${gl(f,44*.9)}</g></g>`}for(let p of E.targets){let[f,m]=i(p);c+=r[p]?`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.45}" fill="none" stroke="#F0679A" stroke-width="3.5" pointer-events="none"/>`:`<circle cx="${f+44/2}" cy="${m+44/2}" r="${44*.15}" fill="#F0679A" opacity=".8" pointer-events="none"/>`}for(let p=0;p<64;p++){let[f,m]=i(p);c+=`<rect x="${f}" y="${m}" width="44" height="44" fill="transparent" data-act="bd-sq" data-i="${p}"/>`}return c+"</svg>"}var d2={c:{K:"楚",A:"士",E:"象",H:"馬",R:"車",C:"包",P:"卒"},h:{K:"漢",A:"士",E:"象",H:"馬",R:"車",C:"包",P:"兵"}},Ip={c:"#1C63C7",h:"#D22F36"},_p=(t,e)=>t==="K"?e*.49:t==="A"||t==="P"?e*.36:e*.43;// The renderer is lazy. Keep the material picker and SVG fallback available
+// on low-memory devices and while WebGL is starting.
+const jgMaterials={
+ flat:['2D 기본'],oak:['원목','#fff8dc','#f0ce92','#804321','#b7753b','#e6b672'],
+ jade:['옥석','#e4fff2','#bcdccf','#486e63','#739884','#aecab2'],
+ cyber:['사이버','#183754','#08152b','#123755','#3183a0','#84edf6'],
+ classic:['고전','#fff4cb','#f8d89d','#381214','#9c472a','#eabb53'],
+ plastic:['플라스틱','#fff','#d6ebe7','#325869','#529995','#bddbd5']
+};
+function jgOptions(short=false){
+ return Object.keys(jgMaterials).map(id=>{
+  const text=id==='flat'?(short?'2D':'2D 기본'):(short?'':'3D ')+jgMaterials[id][0];
+  return '<option value="'+id+'"'+(id===jgStyle?' selected':'')+'>'+text+'</option>';
+ }).join('');
+}
+let jgStyle='flat',jgPace='normal';
+if(typeof WebGL2RenderingContext!=='undefined'&&typeof navigator!=='undefined'&&
+ (navigator.deviceMemory??4)>=4&&(navigator.hardwareConcurrency??4)>=4&&
+ !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)jgStyle='oak';
+try{
+ const saved=localStorage.getItem('jg.material'),pace=localStorage.getItem('jg.pace');
+ if(Object.hasOwn(jgMaterials,saved))jgStyle=saved;
+ if(['normal','slow','quick'].includes(pace))jgPace=pace;
+}catch{}
+function jgPaceControl(){
+ return '<select class="jg-pace" aria-label="전투 연출 속도">'+
+  [['slow','더 느리게'],['normal','영화 속도'],['quick','짧게']].map(([id,text])=>
+    '<option value="'+id+'"'+(id===jgPace?' selected':'')+'>'+text+'</option>').join('')+'</select>';
+}
+let jgRenderModule,jgCinema=true;
+try{jgCinema=localStorage.getItem('jg.cinema')!=='off'}catch{}
+function jgPrepareFilm(game){
+ const motion=game.anim;
+ if(!motion||!jgCinema||qt||!jgRenderModule||!document.querySelector('#bd-root .jg-projected'))return;
+ const film=jgRenderModule.sequence(motion,game.st,game.cuts??={},jgPace);
+ if(!film)return;
+ film.title=jgRenderModule.story(game,film);
+ motion.film=film;
+ motion.duration=film.total;
+ motion.endsAt=performance.now()+film.total;
+ const finish=()=>{
+  if(game!==E||game.closing||game.anim!==motion)return;
+  game.anim=null;
+  if(game.over){Je();jgResultSound(game)}
+ };
+ const done=setTimeout(finish,film.total+32);
+ motion.cancel=()=>clearTimeout(done);
+ motion.skip=()=>{
+  if(E!==game||game.anim!==motion)return;
+  clearTimeout(done);
+  motion.endsAt=0;
+  jgTableAudio?.stop();
+  finish();
+  if(!game.over)Je();
+  motion.releaseReply?.();
+ };
+}
+
+function jgNoProjection(svg){
+ if(!svg?.isConnected||!svg.closest('#bd-root .bd-play')||E?.kind!=='janggi')return;
+ E.noProjection=true;
+ const select=document.querySelector('#bd-root .jg-turn-view');
+ const option=select?.selectedOptions[0];
+ if(option&&option.value!=='flat'){
+  option.textContent='2D '+jgMaterials[option.value][0];
+  select.title='입체 표시를 사용할 수 없어 평면으로 표시해요. 다른 소재를 선택하면 다시 시도해요.';
+ }
+ E.anim?.skip?.();
+}
+function jgLostProjection(event){jgNoProjection(event.target)}
+function jgProjectBoard(svg,motion){
+ if(!svg||svg.dataset.surface==='flat')return;
+ if(E?.noProjection&&svg.closest('#bd-root .bd-play')){jgNoProjection(svg);return}
+ const paint=module=>{
+  if(!svg.isConnected)return;
+  svg.addEventListener('jg-projection-lost',jgLostProjection);
+  const result=module.project(svg,motion);
+  if(result!==true)Promise.resolve(result).then(ready=>{if(!ready)jgNoProjection(svg)});
+ };
+ if(jgRenderModule){paint(jgRenderModule);return}
+ import('/games/janggi/board-3d.mjs?v=20270102-fx2').then(module=>{
+  jgRenderModule=module;
+  paint(module);
+ }).catch(()=>jgNoProjection(svg));
+}
+function jgSetView(value){
+ jgStyle=Object.hasOwn(jgMaterials,value)?value:'flat';
+ try{localStorage.setItem('jg.material',jgStyle)}catch{}
+}
+document.addEventListener('change',event=>{
+ if(event.target.matches?.('.jg-pace')){
+  if(!['normal','slow','quick'].includes(event.target.value))return;
+  jgPace=event.target.value;
+  for(const item of document.querySelectorAll('.jg-pace'))item.value=jgPace;
+  try{localStorage.setItem('jg.pace',jgPace)}catch{}
+  return;
+ }
+ if(event.target.matches?.('.jg-cinema')){
+  jgCinema=event.target.checked;
+  try{localStorage.setItem('jg.cinema',jgCinema?'on':'off')}catch{}
+  return;
+ }
+ if(event.target.matches?.('.jg-turn-view')){
+  if(E?.kind!=='janggi'||E.over)return;
+  E.anim?.skip?.();
+  E.noProjection=false;
+  jgSetView(event.target.value);
+  Je();
+  return;
+ }
+ if(!event.target.matches?.('.jg-material'))return;
+ jgSetView(event.target.value);
+ const wrap=event.target.closest('.jg-look');
+ if(wrap){
+  wrap.dataset.finish=jgStyle;
+  wrap.querySelector('.jg-cinema').disabled=jgStyle==='flat';
+ }
+});
+let jgSessions,jgPendingSessions;
+function jgOwner(){return D.online&&D.user?.id||null}
+function jgLoadSessions(){
+ return jgPendingSessions??=import('/games/janggi/session.mjs?v=20270102-jg27').then(module=>jgSessions=module)
+  .catch(()=>{jgPendingSessions=null;return null});
+}
+function jgRemember(){
+ if(jgSessions)return jgSessions.save(E,jgOwner());
+ const current=E;
+ void jgLoadSessions().then(module=>{if(E===current)module?.save(E,jgOwner())});
+ return false;
+}
+// The six presets remain the stored streak categories. A finer setting
+// belongs to the last preset reached by the selected grade.
+function jgRestoreGrade(){
+ if(!jgSessions)return;
+ let stored;
+ try{stored=Number(localStorage.getItem(arcadeDifficultyKey('board:janggi')+':grade'))}catch{}
+ g.bdGrade=jgSessions.normalizeGrade(g.bdLevel,stored);
+}
+function jgSelectGrade(grade){
+ const level=jgSessions?.gradeLevel(grade);
+ if(!level||g.bdKind!=='janggi')return;
+ g.bdGrade=grade;
+ g.bdLevel=level;
+ arcadeDifficultySave('board:janggi',level,boardDifficulties('janggi'));
+ try{localStorage.setItem(arcadeDifficultyKey('board:janggi')+':grade',String(grade))}catch{}
+ Tp('janggi');
+}
+function jgGradeGroups(){
+ const tiers=[...Rp,...JG_EXTRA_LEVELS];
+ return tiers.map(([level,name],index)=>{
+  const start=jgSessions.baseGrade(level);
+  const end=index+1<tiers.length?jgSessions.baseGrade(tiers[index+1][0])-1:jgSessions.MAX_GRADE;
+  const range=jgSessions.gradeText(start).slice(0,-1)+'~'+jgSessions.gradeText(end);
+  return {level,name,start,end,range};
+ });
+}
+function jgGradeMarkup(){
+ if(!jgSessions)return '';
+ const grade=jgSessions.normalizeGrade(g.bdLevel,g.bdGrade);
+ const groups=jgGradeGroups().map(({level,name,start,end,range})=>{
+  const options=Array.from({length:end-start+1},(_,index)=>{
+   const n=start+index;
+   return '<option value="'+n+'"'+(n===grade?' selected':'')+'>'+jgSessions.gradeText(n)+' · '+name+'</option>';
+  });
+  return '<optgroup label="'+range+'" data-level="'+level+'">'+options.join('')+'</optgroup>';
+ });
+ return '<label class="ge-label" for="jg-grade">컴퓨터 난이도</label>'+
+  '<div class="jg-grade-controls" role="group" aria-label="급·단 조절">'+
+  '<button type="button" data-act="jg-grade-step" data-step="-1" aria-label="한 단계 쉽게"'+(grade===1?' disabled':'')+'>−</button>'+
+  '<select id="jg-grade" class="jg-grade" aria-describedby="jg-grade-goal jg-grade-note">'+groups.join('')+'</select>'+
+  '<button type="button" data-act="jg-grade-step" data-step="1" aria-label="한 단계 어렵게"'+(grade===jgSessions.MAX_GRADE?' disabled':'')+'>+</button></div>';
+}
+// A short practice goal for the selected grade. The six streak groups
+// stay in the adjacent note and never add a second difficulty control.
+function jgGradeGoal(grade){
+ const focus=['첫 대국','되잡기 입문','맞교환 연습','위협 살피기',
+  '응수 읽기','수비 연습','공격로 찾기','공수 전환',
+  '연속 수읽기','기물 활용','반격 대비','첫 단 도전',
+  '포진 전략','수 싸움','장군과 멍군','주도권 잡기','국면 판단','승기 굳히기',
+  '정밀 수읽기','끝내기 승부','최강 · 약 9초'];
+ return focus[grade-1]||'';
+}
+function jgGradeNote(){
+ if(!jgSessions)return '난이도별 연승';
+ const group=jgGradeGroups().find(item=>item.level===g.bdLevel);
+ return group?'연승 구간 '+group.range:'난이도별 연승';
+}
+function jgSyncGrade(menu){
+ const pick=menu.querySelector('.jg-grade');
+ if(!pick||!jgSessions)return;
+ const grade=jgSessions.normalizeGrade(g.bdLevel,g.bdGrade);
+ pick.value=grade;
+ pick.onchange=()=>jgSelectGrade(Number(pick.value));
+ pick.previousElementSibling.disabled=grade===1;
+ pick.nextElementSibling.disabled=grade===jgSessions.MAX_GRADE;
+ menu.querySelector('.jg-grade-note').textContent=jgGradeNote();
+ menu.querySelector('#jg-grade-goal').textContent=jgGradeGoal(grade);
+}
+function jgContinueButtons(){
+ const owner=jgOwner(),records=jgSessions?.list(owner)||[];
+ if(!records.length)return'';
+ const temporary=!owner?'손님 대국':'';
+ return '<div class="jg-resumes">'+records.map(({id,n,mode,level,grade})=>{
+  const label=mode==='local'?'같은 기기':jgSessions.gradeText(grade)||[...Rp,...JG_EXTRA_LEVELS].find(([key])=>key===level)?.[1];
+  return '<button type="button" class="btn sm" data-act="jg-continue" data-mode="'+mode+'" data-id="'+w(id)+'">'+w(label)+' · '+n+'수 이어하기</button>';
+ }).join('')+(temporary?'<small>'+temporary+'은 새로고침 전까지 이어갈 수 있어요.</small>':'')+'</div>';
+}
+function jgContinue(action){
+ if(!document.querySelector('#bd-menu[data-world-board="janggi"]')||window.OjjudaGuestAccess?.canPlay()===false)return;
+ const saved=jgSessions?.resume(jgOwner(),action.mode,action.id);
+ if(!saved){M('저장된 대국을 확인할 수 없어요.');return}
+ const game=jp('janggi',saved.mode,saved);
+ Object.assign(game,saved);
+ if(game.streakRound)game.streakRound.id=saved.checkpoint;
+ E=game;pa();Je();
+ if(E.mode==='ai'&&E.s.t!==E.me)Fl();
+}
+function jgObserve(){
+ if(!document.querySelector('#bd-menu[data-world-board="janggi"]')||window.OjjudaGuestAccess?.canPlay()===false)return;
+ const layout={c:jgLayout(g.bdLayoutC,'c'),h:jgLayout(g.bdLayoutH,'h')};
+ E=jp('janggi','local',{level:g.bdLevel||'normal',layout});
+ E.grade=g.bdGrade;E.watching=true;E.paused=false;E.observation=0;
+ pa();Je();jgWatchTurn(E);
+}
+// A replay or spectator can leave at any time. Never restart a worker for a
+// position that is no longer visible, or show late analysis over another ply.
+async function jgReadPosition(state,level,current,grade){
+ try{
+  const move=await jgMasterThink(state,level,grade);
+  if(!current())return;
+  const valid=move&&Dp(state,move);
+  if(valid)return valid;
+ }catch{if(!current())return}
+ const choose=await waitForJanggiProAi();
+ if(!current())return;
+ const move=await choose(state,undefined,undefined,level,current,grade);
+ if(!current())return;
+ const valid=move&&Dp(state,move);
+ if(!valid)throw Error('장기 보조 워커가 잘못된 수를 보냈어요.');
+ return valid;
+}
+async function jgWatchTurn(game,once=false){
+ if(E!==game||!game.watching||game.over||game.thinking||game.closing||game.paused&&!once)return;
+ clearTimeout(game.watchTimer);
+ const clip=game.anim;
+ if(clip?.film&&clip.endsAt>performance.now()){
+  if(once)clip.skip?.();
+  else{
+   game.watchTimer=setTimeout(()=>jgWatchTurn(game),clip.endsAt-performance.now()+350);
+   clip.releaseReply=()=>jgWatchTurn(game);
+   return;
+  }
+ }
+ const sequence=++game.observation,position=game.s;
+ const active=()=>E===game&&game.observation===sequence&&game.s===position&&!game.over&&!game.closing;
+ game.thinking=true;
+ try{
+  const verified=await jgReadPosition(position,game.level,active,game.grade);
+  if(!active())return;
+  if(!verified)throw Error('legal move unavailable');
+  game.thinking=false;
+  Ka(verified);
+  if(E===game&&!game.over&&!game.paused){
+   game.watchTimer=setTimeout(()=>jgWatchTurn(game),Math.max(960,(game.anim?.duration||0)+350));
+   if(game.anim?.film)game.anim.releaseReply=()=>jgWatchTurn(game);
+  }
+ }catch{
+  if(!active())return;
+  game.paused=true;game.thinking=false;Je();M('AI 관전을 잠시 멈췄어요. 다시 재생해 주세요.');
+ }
+}
+function jgWatchControl(action){
+ if(!E?.watching||E.over)return;
+ if(action==='step'){if(E.paused&&!E.thinking)jgWatchTurn(E,true);return}
+ E.paused=!E.paused;
+ if(E.paused){
+  E.observation++;clearTimeout(E.watchTimer);E.thinking=false;jgStopWorker();
+ }
+ Je();if(!E.paused)jgWatchTurn(E);
+}
+function jgWatchControls(){
+ return '<button class="btn" data-act="jg-watch-pause">'+(E.paused?'재생':'일시 정지')+'</button>'+
+   '<button class="btn" data-act="jg-watch-step"'+(E.paused&&!E.thinking?'':' disabled')+'>한 수 보기</button>';
+}
+function jgPlayerInfo(side){
+ const count=E.s.b.reduce((n,p)=>n+(ue(p)===side?1:0),0);
+ const taken=Sp(side).length,score=Fn(E.s.b,side),name=Xe.janggi.side[side];
+ return '<button type="button" class="jg-tally" data-act="jg-roster" data-side="'+side+'" aria-haspopup="dialog"'+
+   ' aria-label="'+name+' 남은 말 '+count+'개, 잡은 말 '+taken+'개, '+score+'점. 기물 현황 보기">'+
+   (taken?'<span class="jg-taken">잡은 말 '+taken+'</span>':'')+
+   '<span>'+count+'개 · '+score+'점</span></button>';
+}
+async function jgRoster(side){
+ const game=E,root=document.getElementById('bd-root');
+ if(game?.kind!=='janggi'||game.over||!root||!['c','h'].includes(side))return;
+ try{
+  const {roster}=await import('/games/janggi/roster.mjs?v=20270101-jg26');
+  if(E!==game||game.over||!root.isConnected||root.querySelector('.jg-roster'))return;
+  roster(root,[side,da(side)].map(id=>({
+   id,name:Xe.janggi.side[id],score:Fn(game.s.b,id),letters:d2[id],
+   remaining:game.s.b.filter(p=>p&&ue(p)===id),lost:Sp(da(id))
+  })));
+ }catch{M('기물 현황을 불러오지 못했어요. 다시 시도해 주세요.')}
+}
+function jgGuide(){
+ const saved=E.autoSaved?(!E.owner?'새로고침 전까지 저장':'자동 저장'):'';
+ const note=E.watching?'AI 대국 관전':E.online?.syncing?'연결을 확인하고 있어요':E.sel>=0?
+   (E.targets.length?'표시된 곳을 누르면 이동해요':'다른 말을 골라 주세요'):
+   E.moves.length===0?'말을 누르거나 끌어서 두세요':E.st.check?'장군을 먼저 풀어 주세요':saved;
+ return '<div class="jg-guide"><span>'+note+'</span><span>'+E.moves.length+' / 200수</span></div>';
+}
+function jgSquareName(sq,piece){
+ const text={K:'궁',A:'사',E:'상',H:'마',R:'차',C:'포',P:piece==='P'?'졸':'병'};
+ return (sq%9+1)+'열 '+(Math.floor(sq/9)+1)+'행 '+(piece?((ue(piece)==='c'?'초 ':'한 ')+text[piece.toUpperCase()]):'빈 칸');
+}
+function jgKeyboard(board){
+ if(!board)return;
+ board.addEventListener('keydown',event=>{
+  const target=event.target.closest('[data-act="bd-sq"]');
+  if(!target||E?.kind!=='janggi'||E.watching)return;
+  const i=Number(target.dataset.i),flip=xl()==='h'?-1:1;
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[event.key];
+  const enter=event.key===' '||event.key==='Enter';
+  if(!enter&&!step)return;
+  event.preventDefault();
+  const next=enter?i:i+step*flip;
+  if(next<0||next>=90||(!enter&&Math.abs(step)===1&&Math.floor(i/9)!==Math.floor(next/9)))return;
+  if(enter)g2(i);
+  const svg=document.querySelector('#bd-root .bd-play .bd-svg');
+  const tile=svg?.querySelector('[data-i="'+next+'"]');
+  if(!tile)return;
+  svg.querySelector('[tabindex="0"]')?.setAttribute('tabindex','-1');
+  tile.setAttribute('tabindex','0');tile.focus({preventScroll:true});
+ });
+}
+function jgSolid(r,ink,glyph){
+ const depth=r*.28,vertices=Array.from({length:8},(_,k)=>{
+  const a=Math.PI/8+k*Math.PI/4;
+  return [r*Math.cos(a),r*Math.sin(a)];
+ });
+ const point=([x,y],z)=>x.toFixed(2)+','+(y-z).toFixed(2);
+ const palette=jgMaterials[jgStyle];
+ if(jgStyle==='cyber')ink=ink===Ip.c?'#49edff':'#ff8589';
+ const walls=[0,1,2].map(k=>{
+  const a=vertices[k],b=vertices[k+1];
+  return '<polygon points="'+[point(a,0),point(b,0),point(b,depth),point(a,depth)].join(' ')+'" fill="'+palette[3+k]+'"/>';
+ }).join('');
+ const face=vertices.map(v=>point(v,0)).join(' ');
+ return `<g transform="translate(0 ${depth/2})">
+ <ellipse cx="1.3" cy="2" rx="${r}" ry="${r*.94}" fill="url(#jgShade)"/>
+ ${walls}<g transform="translate(0 ${-depth})">
+ <polygon points="${face}" fill="url(#jgFace)" stroke="#fff9df" stroke-width=".8"/>
+ <polygon points="${face}" transform="scale(.87)" fill="none" stroke="${ink}" stroke-width="1.25"/>
+ <polygon points="${face}" transform="scale(.97)" fill="url(#jgFinish)" opacity=".36" pointer-events="none"/>
+ <text class="bd-han" text-anchor="middle" font-size="${r*1.16}" font-weight="800" y="${r*.36}" style="text-shadow:0 .7px #fff,0 -.45px #54331566" fill="${ink}">${glyph}</text>
+ </g></g>`;
+}
+function jgWhy(s,m){
+ if(!m)return '';
+ const side=s.t,next=ca(s,m),after=Mp(next);
+ if(after.reason==='checkmate')return '상대 궁이 피하거나 막을 수 없는 외통이에요.';
+ if(after.reason==='points'){
+  const {c,h}=after.points;
+  return '후수 보정 1.5점을 포함해 초 '+c+'점, 한 '+h+'점으로 '+(c>h?'초가':'한이')+' 이겨요.';
+ }
+ if(after.reason==='bikjang')return '두 궁이 마주 보는 국면이 세 번째로 나와 무승부가 돼요.';
+ if(m.pass)return '기물을 그대로 두고 차례를 넘겨요. 상대가 먼저 움직이면 빈틈을 노릴 수 있어요.';
+ const name=p=>({K:'궁',R:'차',C:'포',H:'마',E:'상',A:'사',P:ue(p)==='c'?'졸':'병'})[Do(p)];
+ const obj=p=>name(p)+(/[KEP]/.test(Do(p))?'을':'를');
+ const victim=s.b[m.t],piece=s.b[m.f];
+ const take=victim?'상대 '+obj(victim)+' 잡아 ':'';
+ if(after.check){
+  if(hl(s))return '내 궁을 지키면서 곧바로 장군을 되걸어요.';
+  return take+'장군을 걸어요. 상대가 막거나 피할 수 있는 방법은 '+after.moves.length+'가지예요.';
+ }
+ if(hl(s))return victim?'상대 '+obj(victim)+' 잡아 장군을 풀고 내 궁을 지켜요.':
+  Do(piece)==='K'?'궁을 공격받지 않는 자리로 피해서 장군을 풀어요.':'상대의 공격 경로를 끊어 장군을 풀어요.';
+ const recapture=after.moves.some(move=>move.t===m.t);
+ if(victim){
+  const loss=a2[Do(victim)];
+  if(recapture)return '상대 '+name(victim)+' 한 개를 잡아 '+loss+'점을 줄여요. 상대가 내 '+obj(piece)+' 바로 되잡을 수 있어요.';
+  return take+'상대 점수를 '+loss+'점 줄여요. 이 자리에서 바로 되잡히지 않아요.';
+ }
+ const wasThreatened=Cp(s.b,m.f,next.t);
+ if(wasThreatened&&!recapture)return '잡힐 수 있었던 '+obj(piece)+' 안전한 자리로 옮겨요.';
+ const threats=Dr({...next,t:side}).filter(v=>v.f===m.t&&next.b[v.t]&&Do(next.b[v.t])!=='K')
+  .map(v=>next.b[v.t]).sort((a,b)=>a2[Do(b)]-a2[Do(a)]);
+ if(threats.length>1)return '상대 말 두 개를 동시에 노려요. 가장 큰 목표는 '+a2[Do(threats[0])]+'점짜리 '+name(threats[0])+'입니다.';
+ if(threats.length)return '이 배치가 유지되면 다음 수에 상대 '+obj(threats[0])+' 잡을 수 있어요.';
+ if(Do(piece)==='P'){
+  const connected=[-1,1].some(d=>Math.floor((m.t+d)/9)===Math.floor(m.t/9)&&next.b[m.t+d]===piece);
+  if(connected)return '같은 편 '+name(piece)+'끼리 나란히 서서 서로를 지켜요.';
+ }
+ const gain=Ep(next.b,m.t).length-Ep(s.b,m.f).length;
+ if(gain>0)return name(piece)+'의 이동 경로가 '+gain+'곳 더 열려요.';
+ if(Math.abs(m.t%9-4)<Math.abs(m.f%9-4))return '중앙에 가까워져 양쪽으로 전개하기 좋아요.';
+ if(Do(piece)==='A')return '궁성 안에서 사의 위치를 바꿔 수비를 정비해요.';
+ const opened=next.b.findIndex((p,i)=>p&&i!==m.t&&ue(p)===side&&
+  Ep(next.b,i).length>Ep(s.b,i).length);
+ if(opened>=0)return '뒤에 있던 '+name(next.b[opened])+'의 이동 경로를 열어요.';
+ return recapture?'위치를 바꾸는 수예요. 상대가 이 말을 잡을 수 있다는 점에 주의하세요.':'바로 잡히지 않는 자리로 '+obj(piece)+' 옮겨 다음 수를 준비해요.';
+}
+let jgTableAudio,jgAudioLoading;
+function jgLoadTableAudio(){
+ const warm=()=>{
+  if(kr()&&Y&&jgCinema&&jgStyle!=='flat'&&!qt)void jgTableAudio?.prepare(Y);
+ };
+ if(jgTableAudio){warm();return}
+ if(jgAudioLoading)return;
+ jgAudioLoading=import('/games/janggi/impacts.mjs?v=20270102-sfx3').then(module=>{
+  jgTableAudio=module.createTableSound();warm();
+ }).catch(()=>{jgAudioLoading=null});
+}
+function jgSound(event,options={}){
+ if(!kr())return true;
+ const context=Gi();
+ if(!context)return true;
+ if(!Ra.janggi)Zd(['janggi']);
+ if(jgCinema&&!qt&&(jgStyle!=='flat'||options.film))void jgTableAudio?.prepare(context);
+ return jgTableAudio?.play(context,Ye,Ra.janggi,{event,material:jgStyle,...options})||false;
+}
+function jgResultSound(session){
+ const result=session.over?.result;
+ if(!result||session.online?.watching||session.watching||session.reviewArchive||session.resultSound)return;
+ session.resultSound=true;
+ const event=result==='draw'?'draw':session.mode==='local'||result===session.me?'win':'loss';
+ if(!jgSound(event))Co('janggi',.67,0,event==='win'?1.15:event==='draw'?1:.8);
+}
+function jgImpact(piece,delay,capture,escaped){
+ if(typeof jgSound==="function"&&jgSound("place",{stone:piece,delay,capture,escaped,check:E.st?.check&&!E.over,film:E.anim?.film}))return true;
+ if(!kr()||!Gi())return;
+ const pitch=({K:.83,A:1.12,P:1.16}[piece?.toUpperCase()]||1)*(jgStyle==='jade'?1.18:1)*le(.975,1.025);
+ if(!Co('janggi',capture ? .92 : .78,delay,pitch))return false;
+ if(capture)Co('janggi',.44,delay+.046,pitch*.83);
+ if(escaped||E.st?.check)Co('janggi',.54,delay+.16,pitch*(escaped ? .86 : 1.25));
+ return true;
+}
+
+function bl(t,e){if(jgStyle!=="flat")return jgSolid(e,Ip[ue(t)],d2[ue(t)][t.toUpperCase()]);let o=ue(t),r=t.toUpperCase(),a=Ip[o],i=l=>Array.from({length:8},(s,c)=>{let d=Math.PI/8+c*Math.PI/4;return`${(l*Math.cos(d)).toFixed(1)},${(l*Math.sin(d)).toFixed(1)}`}).join(" ");return`<ellipse cx="1.5" cy="${(e*.9).toFixed(1)}" rx="${(e*.95).toFixed(1)}" ry="${(e*.28).toFixed(1)}" fill="#000" opacity=".22"/><polygon points="${i(e)}" fill="url(#jgw)" stroke="${a}" stroke-width="2.2"/><polygon points="${i(e*.8)}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/><text x="0" y="${(e*.37).toFixed(1)}" text-anchor="middle" font-size="${(e*1.05).toFixed(1)}" font-weight="700" fill="${a}" class="bd-han">${d2[o][r]}</text>`}
+// Normal moves only change one transform. Keep the hit map, drag handlers,
+// camera, focus and resize observer alive. Mode changes, captures, restores,
+// analysis, online revisions, undo and result screens still get a full render.
+function jgSnapshot(root){
+ const svg=root?.querySelector('.bd-play .bd-svg');
+ if(!svg||!['ai','local'].includes(E.mode)||E.watching||E.over||E.undoPending)return;
+ root.jgBoard={game:E,state:E.s,svg,sel:E.sel,side:xl(),tiles:svg.querySelectorAll('circle[data-i]')};
+}
+function jgPatchBoard(root){
+ const old=root?.jgBoard;
+ if(!old||old.game!==E||old.side!==xl()||E.watching||E.over||E.undoPending||E.undoBusy||
+    E.anim?.film||E.anim?.cap||!old.svg.isConnected||old.svg.dataset.surface!==jgStyle||
+    old.tiles.length!==90||root.querySelector('.bd-undo-request,.jg-filming'))return false;
+ const {svg,tiles}=old,changed=old.state!==E.s;
+ if(!changed&&old.sel===E.sel)return false;
+ const markers=svg.querySelector('.jg-markers'),targets=svg.querySelector('.jg-destinations');
+ if(!markers||!targets)return false;
+ const point=i=>[+tiles[i].getAttribute('cx'),+tiles[i].getAttribute('cy')];
+ if(changed){
+  const move=E.anim?.moves?.[0];
+  if(!move||E.hist.at(-1)?.s!==old.state||old.state.b[move.t]||E.last?.pass||
+   old.state.b[move.f]!==E.s.b[move.t])return false;
+  const element=svg.querySelector('.bd-pc[data-sq="'+move.f+'"]');
+  if(!element||element.dataset.piece!==E.s.b[move.t])return false;
+  for(const motion of svg.getAnimations?.({subtree:true})||[]){
+   if(motion.effect?.target?.classList.contains('bd-pc'))motion.cancel();
+  }
+  element.dataset.sq=move.t;
+  element.parentNode.setAttribute('transform','translate('+point(move.t).join(' ')+')');
+  for(const i of [move.f,move.t])tiles[i].setAttribute('aria-label',jgSquareName(i,E.s.b[i]));
+  const players=root.querySelectorAll('.bd-who');
+  players[0].classList.toggle('on',old.side!==E.s.t);
+  players[1].classList.toggle('on',old.side===E.s.t);
+  const status=root.querySelector('.bd-status');
+  status.classList.toggle('check',!!E.st.check);status.textContent=Pp();
+  root.querySelector('[data-act="bd-undo"]').disabled=!vU();
+  root.querySelector('[data-act="bd-pass"]').disabled=!($l()&&Za(E.s));
+  root.querySelector('[data-act="bd-resign"]').disabled=E.thinking;
+  old.state=E.s;
+ }
+ old.sel=E.sel;
+ markers.innerHTML=jgBoardMarkers(E,point);
+ targets.innerHTML=jgDestinations(E,point);
+ root.querySelector('.jg-guide').outerHTML=jgGuide();
+ if(changed){
+  u2();
+  jgProjectBoard(svg,E.anim);
+ }
+ return true;
+}
+
+function jgBoardMarkers(session,point){
+ const {s,last,over,sel,st}=session;
+ const check=st?.check?s.b.indexOf(s.t==='c'?'K':'k'):-1;
+ const mate=over?.reason==='checkmate'?s.b.indexOf(over.result==='c'?'k':'K'):-1;
+ function ring(i,kind,r,fill,opacity){
+  if(!Number.isInteger(i)||i<0||i>=90)return '';
+  const [x,y]=point(i);
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+38*r+'" class="jg-'+kind+'" fill="'+fill+'" opacity="'+opacity+'"/>';
+ }
+ const mark=i=>ring(i,'last',.5,'#FFE08A',.7);
+ return (last&&!last.pass?mark(last.f)+mark(last.t):'')+
+  ring(sel,'picked',.53,'#F7C948',.85)+ring(check>=0?check:mate,'threat',.56,'#F25C5C',.5);
+}
+function jgDestinations(session,point){
+ return session.targets.map(i=>{
+  const [x,y]=point(i);
+  const style=session.s.b[i]?'r="19" fill="none" stroke="#F0679A" stroke-width="3.5"':'r="5.32" fill="#F0679A" opacity=".85"';
+  return '<circle cx="'+x+'" cy="'+y+'" '+style+' pointer-events="none"/>';
+ }).join('');
+}
+function p2(){return jgDiagram(E,xl()==="h")}function jgDiagram(E,a){let i=E.s.b,l=E.st||{},s=u=>{let[b,F]=kn(u);return a&&(b=8-b,F=9-F),[26+b*38,26+F*38]},c=(u,b,F,C)=>`<line x1="${26+u*38}" y1="${26+b*38}" x2="${26+F*38}" y2="${26+C*38}"/>`,d=`<svg class="bd-svg" viewBox="0 0 356 394" role="group" aria-label="장기판" data-surface="${jgStyle}"><defs>
+<pattern id="jgFinish" width="34" height="19" patternUnits="userSpaceOnUse" patternTransform="rotate(${jgStyle==='jade'?-36:6})">
+<path d="M0 4 Q9 3 17 5 T34 4 M0 6 Q9 5 17 7 T34 6 M0 13 Q10 15 17 13 T34 13" fill="none" stroke="${jgStyle==='jade'?'#faffff':'#ae7636'}" stroke-width=".45" opacity=".46"/>
+<path d="M0 11 Q8 9 17 10 T34 11" fill="none" stroke="white" stroke-width="1.2" opacity=".65"/></pattern>
+<radialGradient id="jgShade"><stop offset=".65" stop-color="#291804" stop-opacity=".49"/><stop offset="1" stop-color="#291804" stop-opacity="0"/></radialGradient>
+<linearGradient id="jgFace" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="${jgMaterials[jgStyle][1]||'#fff8dc'}"/><stop offset=".84" stop-color="${jgMaterials[jgStyle][2]||'#f0ce92'}"/><stop offset="1" stop-color="#fffce6"/></linearGradient><linearGradient id="jwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DDA6"/><stop offset=".55" stop-color="#EDC985"/><stop offset="1" stop-color="#E2B670"/></linearGradient><radialGradient id="jgw" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F1DDB0"/></radialGradient></defs>
+    <g class="jg-floor"><rect x="0" y="0" width="356" height="394" rx="14" fill="#A8703C"/><rect x="5" y="5" width="346" height="384" rx="10" fill="url(#jwood)"/>`;for(let u=0;u<7;u++)d+=`<path d="M8 ${18+u*55} q${356/2} ${u%2?10:-10} 340 0" stroke="#D9A860" stroke-width="1" fill="none" opacity=".35"/>`;d+='<g stroke="#7A5530" stroke-width="1.3">';for(let u=0;u<9;u++)d+=c(u,0,u,9);for(let u=0;u<10;u++)d+=c(0,u,8,u);for(let u of[0,7])d+=c(3,u,5,u+2)+c(5,u,3,u+2);d+="</g>";let p=[[1,2],[7,2],[1,7],[7,7],[0,3],[2,3],[4,3],[6,3],[8,3],[0,6],[2,6],[4,6],[6,6],[8,6]];for(let[u,b]of p){let F=a?9-b:b,C=a?8-u:u,x=26+C*38,A=26+F*38,v=4,B=6;for(let[j,J]of[[-1,-1],[1,-1],[-1,1],[1,1]])C===0&&j<0||C===8&&j>0||(d+=`<path d="M${x+j*v} ${A+J*(v+B)} V${A+J*v} H${x+j*(v+B)}" stroke="#7A5530" stroke-width="1.2" fill="none"/>`)}d+="</g>";d+='<g class="jg-markers">'+jgBoardMarkers(E,s)+'</g>';let h=E.anim&&E.anim.cap;if(h){let[u,b]=s(h.sq);d+=`<g transform="translate(${u} ${b})"><g class="jg-captured" pointer-events="none">${bl(h.p,_p(h.p.toUpperCase(),38))}</g></g>`}for(let u=0;u<90;u++){let b=i[u];if(!b)continue;let[F,C]=s(u);d+=`<g transform="translate(${F} ${C})"><g class="bd-pc" data-sq="${u}" data-piece="${b}">${bl(b,_p(b.toUpperCase(),38))}</g></g>`}d+='<g class="jg-destinations">'+jgDestinations(E,s)+'</g>';for(let u=0;u<90;u++){let[b,F]=s(u);d+=`<circle cx="${b}" cy="${F}" r="${38/2}" fill="transparent" data-act="bd-sq" data-i="${u}" role="${E.watching||E.over?'img':'button'}" aria-label="${jgSquareName(u,i[u])}" tabindex="${!E.watching&&!E.over&&u===(a?35:54)?0:-1}"/>`}return d+"</svg>"}var yl={q:9,r:5,b:3,n:3,p:1,k:0},f2={R:13,C:7,H:5,E:3,A:3,P:2,K:0};function Sp(t){let e=ze(),o=e.init().b,r=E.s.b,a={},i=c=>E.kind==="chess"?c===c.toUpperCase()?"w":"b":ue(c);for(let c of o)c&&i(c)!==t&&(a[c]=(a[c]||0)+1);for(let c of r)c&&i(c)!==t&&(a[c]=(a[c]||0)-1);let l=[];for(let[c,d]of Object.entries(a))for(let p=0;p<d;p++)l.push(c);let s=c=>E.kind==="chess"?yl[c.toLowerCase()]:f2[c.toUpperCase()];return l.sort((c,d)=>s(d)-s(c))}function m2(t){let e=Sp(t);if(!e.length)return"";let o=a=>E.kind==="chess"?`<svg class="bd-capi" viewBox="-12 -12 24 24">${gl(a,22)}</svg>`:`<svg class="bd-capi" viewBox="-12 -12 24 24">${bl(a,9.5)}</svg>`,r="";if(E.kind==="chess"){let a=e.reduce((l,s)=>l+yl[s.toLowerCase()],0),i=Sp(da(t)).reduce((l,s)=>l+yl[s.toLowerCase()],0);a>i&&(r=`<b class="bd-adv">+${a-i}</b>`)}return`<span class="bd-caps">${e.map(o).join("")}${r}</span>`}function Op(){let t=ze(),e=E.online;
+ const grade=E.kind==="janggi"&&typeof jgSessions!=="undefined"&&jgSessions?.gradeText?.(E.grade);
+ if(E.watching){const name=grade||[...Rp,...JG_EXTRA_LEVELS].find(x=>x[0]===E.level)?.[1];return {c:"초 AI · "+name,h:"한 AI · "+name}}if(E.mode==="online"){let o=e.p1n||"신청한 사람",r=e.p2n||"받은 사람";return{[t.first]:o,[t.second]:r}}return E.mode==="ai"?{[E.me]:"나",[da(E.me)]:`컴퓨터 (${grade||(E.kind==="janggi"?[...Rp,...JG_EXTRA_LEVELS]:Rp).find(o=>o[0]===E.level)?.[1]||"보통"})`}:{[t.first]:t.side[t.first],[t.second]:t.side[t.second]}}var Lp={checkmate:"",stalemate:"스테일메이트",fifty:"50수 동안 잡거나 폰을 움직이지 않았어요",repetition:"같은 장면이 세 번 나왔어요",bikjang:"같은 빅장 3회",material:"서로 이길 수 있는 말이 모자라요",resign:"기권",points:"점수"};function Pp(){let t=ze(),e=E.st||{},o=Op(),r=E.over;if(E.kind==="janggi"&&!r&&E.online?.syncing)return "서버 대국을 불러오는 중이에요";if(E.kind==="janggi"&&!r&&E.online?.moveBusy)return E.online.resigning?"기권 결과를 확인하고 있어요…":"수를 보내고 있어요…";if(E.watching&&!r)return (E.paused?"일시 정지 · ":"")+t.side[E.s.t]+" 차례"+(e.check?" · 장군!":"");if(r){if(r.result==="draw")return`무승부예요${Lp[r.reason]?` (${Lp[r.reason]})`:""}`;let i=o[r.result]||t.side[r.result],l=E.mode!=="local"&&r.result===E.me,s=r.reason==="checkmate"?E.kind==="chess"?"체크메이트!":"외통!":r.reason==="resign"?`${o[da(r.result)]} 기권.`:r.reason==="points"&&r.points?`점수 초 ${r.points.c} : 한 ${r.points.h}.`:"";return E.mode==="local"?`${s} ${t.side[r.result]} 승리 🎉`:`${s} ${l?"이겼어요! 🎉":"졌어요"}`}return E.kind==="janggi"&&E.mode==="online"&&!E.online?.layoutReady?"양쪽 배치가 정해지길 기다리고 있어요…":E.thinking?"컴퓨터가 생각 중이에요…":`${E.mode==="local"?`${t.side[E.s.t]} 차례예요`:E.s.t===E.me?`내 차례예요 (${t.side[E.me]})`:E.mode==="online"?`${w(o[E.s.t])}님 차례예요`:"컴퓨터 차례예요"}${e.check?` · ${t.check}!`:""}${e.mustPass?" · 둘 수 있는 수가 없어서 한 수 쉬어야 해요":""}`}function bU(t){let e=ze(),o=E.mode==="online"?(t===e.first?E.online?.undoP1Count:E.online?.undoP2Count):E.undoUsed?.[t];return Math.max(0,3-(Number(o)||0))}
+function vU(){if(!E||E.watching||E.online?.syncing||E.over||E.thinking||E.closing||E.undoBusy||E.undoPending||E.mode==="online"&&(E.online?.undoRequestedBy||E.online?.computerSeats?.length))return!1;let t=E.mode==="local"?da(E.s.t):E.me;return bU(t)>0&&(E.mode==="online"?E.moves.length>0&&E.s.t!==E.me&&E.online?.layoutReady!==!1&&!E.online?.moveBusy:E.mode==="ai"?E.hist.length>=(E.s.t===E.me?2:1):E.hist.length>0)}
 // Finished Janggi games are kept on this device, under the current account.
 function jgReplayStorageKey(){return`ojjuda:janggi:replays:v1:${D?.online&&D.user?.id?D.user.id:'guest'}`}
 function jgRecentReplays(){
@@ -1943,9 +2463,21 @@ function jgRecentReplays(){
    record.layout&&record.over&&['ai','local','online'].includes(record.mode)).slice(0,10):[];
  }catch{return[]}
 }
+// Browsers remember failed module requests by URL for this document.
+// Retry a failed analysis import under a fresh URL, reuse a success.
+let jgReviewLoader,jgReviewAttempt=0;
+function jgLoadReview(){
+ if(!jgReviewLoader){
+  const suffix=jgReviewAttempt?'&retry='+jgReviewAttempt:'';
+  jgReviewLoader=import('/games/janggi/review.mjs?v=20270102-jg27'+suffix).catch(error=>{
+   jgReviewLoader=null;jgReviewAttempt++;throw error;
+  });
+ }
+ return jgReviewLoader;
+}
 function jgArchiveCurrent(){
  if(!E||E.kind!=='janggi'||!E.over||E.reviewArchive||E.replayArchived)return;
- const record={at:Date.now(),mode:E.mode,me:E.me,level:E.level,layout:E.layout,
+ const record={at:Date.now(),mode:E.mode,me:E.me,level:E.level,grade:E.grade,layout:E.layout,watching:!!E.watching,
   moves:E.moves.slice(),over:{...E.over},names:Op()};
  try{localStorage.setItem(jgReplayStorageKey(),JSON.stringify([record,...jgRecentReplays()].slice(0,10)));E.replayArchived=true}
  catch(error){console.warn('장기 기보를 이 기기에 저장하지 못했어요',error)}
@@ -1975,33 +2507,42 @@ function jgReplayMoves(){
  }).join('');
 }
 function jgReplayBoard(){
- const record=y2('janggi',E.moves.slice(0,E.reviewStep),E.layout||{});
+ const line=E.moves.slice(0,E.reviewStep);
+ const record=y2('janggi',line,E.layout||{});
  if(record.bad)return'<p class="note" role="alert">이 수순은 복기할 수 없어요.</p>';
  const saved={s:E.s,last:E.last,sel:E.sel,targets:E.targets,st:E.st,anim:E.anim,over:E.over};
  try{
   E.s=record.s;E.last=record.last;E.sel=-1;E.targets=[];E.st=Mp(record.s);E.anim=null;E.over=null;
-  return p2().replaceAll('data-act="bd-sq"','data-act="bd-review-board"');
+  return p2().replaceAll('data-act="bd-sq"','data-act="bd-review-board"')
+   .replaceAll('role="button"','role="img"').replaceAll('tabindex="0"','tabindex="-1"');
  }finally{Object.assign(E,saved)}
 }
 function jgReplayMarkup(){
  const step=E.reviewStep,total=E.moves.length,names=E.archiveNames||Op();
- const active=step?jgMoveText(y2('janggi',E.moves.slice(0,step-1),E.layout||{}).s,E.moves[step-1],step-1):'초기 배치';
+ const note=E.reviewCache?.get(step);
+ const active=step?'실전 · '+jgMoveText(y2('janggi',E.moves.slice(0,step-1),E.layout||{}).s,E.moves[step-1],step-1):'초기 배치';
+ const analysis=note?'<div class="jg-comparison jg-explained" role="status">'+
+  '<strong>'+w(note.estimate)+'</strong><p>'+w(note.why)+'</p></div>':
+  '<button class="btn sm" data-act="bd-review-ai">이 수 AI 분석</button><p class="jg-comparison" role="status"></p>';
+ const player=(key,side)=>!names[key]||names[key]===side?side:w(names[key])+' ('+side+')';
  return`<div id="bd-root" class="bd-root jg-review" data-world-board="janggi"><div class="mhead"><h3>🀄 장기 기보 · 복기</h3><button class="btn sm ghost" data-act="bd-review-back">돌아가기</button></div>
- <p class="jg-review-result" role="status">${w(jgReplayReason())}</p>
- <p class="jg-review-players">${w(names.c||'초')} (초) · ${w(names.h||'한')} (한)</p>
  <div class="jg-review-board">${jgReplayBoard()}</div>
+ <div class="jg-review-body">
+ <p class="jg-review-result" role="status">${w(jgReplayReason())}</p>
+ <p class="jg-review-players"><span>${player('c','초')}</span> · <span>${player('h','한')}</span></p>
  <p class="jg-review-current"><strong>${step} / ${total}수</strong> ${w(active)}</p>
  <div class="jg-review-controls"><button class="btn sm" data-act="bd-review-step" data-i="0"${step===0?' disabled':''}>처음</button><button class="btn sm" data-act="bd-review-step" data-i="${step-1}"${step===0?' disabled':''}>◀ 이전</button><button class="btn sm" data-act="bd-review-step" data-i="${step+1}"${step===total?' disabled':''}>다음 ▶</button><button class="btn sm" data-act="bd-review-step" data-i="${total}"${step===total?' disabled':''}>끝</button></div>
+ ${step?analysis:''}
  <div class="jg-review-moves" role="group" aria-label="장기 수순 목록"><button type="button" data-act="bd-review-step" data-i="0" aria-pressed="${step===0}" class="jg-review-move${step===0?' on':''}">0 · 처음 배치</button>${jgReplayMoves()}</div>
- <p class="note">수를 누르면 그때의 장기판으로 돌아가요. 최근 10판은 이 기기에 저장돼요.</p></div>`;
+ <p class="note">수를 누르면 그때의 장기판으로 돌아가요. 최근 10판은 이 기기에 저장돼요.</p></div></div>`;
 }
 function jgReplayMenuMarkup(){
  const records=jgRecentReplays();
  if(!records.length)return'';
  return`<section class="jg-replay-history"><h4>내 최근 기보 <small>(이 기기)</small></h4><div class="jg-replay-history-list">${records.map((record,index)=>{
   const date=new Date(record.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const outcome=record.over.result==='draw'?'무승부':record.mode==='local'?'대국 종료':record.over.result===record.me?'승리':'패배';
-  return`<button type="button" class="btn sm" data-act="bd-review-saved" data-i="${index}">${w(date)} · ${outcome} · ${record.moves.length}수 보기</button>`;
+  const outcome=record.over.result==='draw'?'무승부':record.watching?'AI 관전':record.mode==='local'?(record.over.result==='c'?'초 승리':'한 승리'):record.over.result===record.me?'승리':'패배';
+  return`<button type="button" class="btn sm" data-act="bd-review-saved" data-i="${index}">${w(date)} · ${record.grade&&jgSessions?.gradeText(record.grade)?jgSessions.gradeText(record.grade)+' · ':''}${outcome} · ${record.moves.length}수 보기</button>`;
  }).join('')}</div></section>`;
 }
 function jgOpenSavedReplay(index){
@@ -2010,63 +2551,9 @@ function jgOpenSavedReplay(index){
  if(replay.bad){M('이 기보를 읽지 못했어요');return}
  E=jp('janggi',record.mode,{level:record.level,me:record.me,layout:record.layout});
  E.s=replay.s;E.last=replay.last;E.moves=record.moves.slice();E.over=record.over;
- E.archiveNames=record.names;E.reviewArchive=true;E.reviewStep=E.moves.length;E.reviewReturn='menu';
+ E.grade=record.grade;E.archiveNames=record.names;E.reviewArchive=true;E.watching=record.watching===true;E.reviewStep=E.moves.length;E.reviewReturn='menu';
  if(record.mode==='online')E.online={p1n:record.names?.c,p2n:record.names?.h};
  Je();
-}
-function jgHintTurn(session){
- return !session.closing && !session.over && !Number.isInteger(session.reviewStep) &&
-  session.owner===D.user?.id && session.s.t===session.me;
-}
-function jgRefreshTurnHints(session){
- const hints=session.hints,position=session.s;
- if(!jgHintTurn(session)||hints.position===position)return;
- hints.position=position;hints.moves=null;hints.index=0;hints.failed=false;
- hints.readHints(position,jgMasterThink,()=>E===session&&session.s===position&&jgHintTurn(session)).then(moves=>{
-  if(hints.position!==position)return;
-  hints.moves=moves;
-  if(E===session&&session.s===position&&jgHintTurn(session))Je();
- }).catch(()=>{
-  if(hints.position!==position)return;
-  hints.failed=true;
-  if(E===session&&session.s===position&&jgHintTurn(session))Je();
- });
-}
-const jgPendingHintRounds=new Map();
-let jgHintPurchaseBusy=false;
-async function jgStartWithHints(options,button){
- const owner=D.online&&D.user?.id,menu=button?.closest('#bd-menu');
- if(!owner){M('추천수는 로그인 후 사용할 수 있어요.');return;}
- if(!menu||jgHintPurchaseBusy||window.OjjudaGuestAccess?.canPlay()===false)return;
- const key='ojjuda-janggi-hint-start:'+owner,client=S;
- let round=jgPendingHintRounds.get(owner);
- if(!round){try{round=sessionStorage.getItem(key);}catch{}}
- if(!round)round=crypto.randomUUID();
- jgPendingHintRounds.set(owner,round);try{sessionStorage.setItem(key,round);}catch{}
- const current=()=>D.online&&D.user?.id===owner&&S===client&&menu.isConnected&&
-  document.getElementById('bd-menu')===menu&&g.bdKind==='janggi'&&!menu.querySelector('[data-entry-panel="computer"]')?.hidden;
- jgHintPurchaseBusy=true;menu.dataset.hintBuying='1';
- const controls=[...menu.querySelectorAll('button:not(:disabled)')].filter(el=>el.dataset.act!=='close');
- controls.forEach(el=>{el.disabled=true;});
- try{
-  const engine=await import('/games/janggi/move-hints.mjs?v=20261129-grandmaster-hints1');
-  if(!current())return;
-  const {data,error}=await client.rpc('buy_janggi_round_hints',{p_owner:owner,p_round:round});
-  if(error)throw error;
-  if(!current())return;
-  if(!data?.ok){M(data?.reason==='coins'?'추천수에 필요한 100 ZU가 부족해요.':'결제를 확인할 수 없어요. 다시 눌러 주세요.');return;}
-  if(data.round!==round)throw Error('round_mismatch');
-  if(Number.isSafeInteger(data.coins)){$.coins=data.coins;qf();}
-  zp('janggi','ai',{...options,hints:{...engine,round}});
-  if(E?.hints?.round===round){
-   jgPendingHintRounds.delete(owner);try{sessionStorage.removeItem(key);}catch{}
-  }
- }catch{
-  if(current())M('추천수 대국을 시작하지 못했어요. 다시 누르면 같은 결제를 확인해요.');
- }finally{
-  jgHintPurchaseBusy=false;delete menu.dataset.hintBuying;
-  controls.forEach(el=>{el.disabled=false;});
- }
 }
 function jgStreakReceipt(session){
  const streak=session.streakRound?.streak;
@@ -2076,14 +2563,16 @@ function jgStreakReceipt(session){
 }
 function worldBoardResultMarkup(){
  const result=E.over,draw=result.result==='draw',won=!draw&&(E.mode==='local'||result.result===E.me),names=Op();
+ const title=E.kind!=='janggi'?undefined:draw?'무승부':result.reason==='checkmate'?'외통!':
+  E.watching||E.mode==='local'?'대국 종료':won?'승리':'패배';
  const metric=E.kind==='janggi'&&typeof jgReplayReason==='function'?jgReplayReason():draw?(result.reason==='bikjang'?'같은 빅장 3회':''):E.mode==='local'?`${names[result.result]||ze().side[result.result]} 승리`:result.reason==='checkmate'?(E.kind==='chess'?'체크메이트':'외통'):'';
- return `<div id="bd-root" class="bd-root bd-result-root" data-world-board="${E.kind}">${worldGameResultMarkup({game:E.kind,outcome:draw?'draw':won?'success':'failure',metric,key:worldGameResultKey(E,'end'),extra:E.hints?'<p class="note">추천수 대국 · 순위 제외</p>':E.kind==='janggi'&&E.streakRound&&!E.reviewArchive?`<p data-jg-streak-receipt role="status">${w(jgStreakReceipt(E))}</p>`:'',actions:`${E.kind==='janggi'?'<div><button class="btn" data-act="bd-review-open">기보 보기</button></div>':''}<div class="game-result-navigation"><button class="btn" data-act="close" data-game-result-action="exit">나가기</button><button class="btn pri" data-act="bd-again" data-game-result-action="primary" data-game-result-play>${E.mode==='online'?'목록으로':'계속하기'}</button></div>`})}</div>`;
+ return `<div id="bd-root" class="bd-root bd-result-root" data-world-board="${E.kind}"${E.kind==="janggi"&&result.reason==="checkmate"?' data-ending="checkmate"':""}>${worldGameResultMarkup({game:E.kind,title,outcome:draw?'draw':E.watching?'complete':won?'success':'failure',metric,key:worldGameResultKey(E,'end'),extra:E.kind==='janggi'&&E.streakRound&&!E.reviewArchive?`<p data-jg-streak-receipt role="status">${w(jgStreakReceipt(E))}</p>`:'',actions:`${E.kind==='janggi'?'<div><button class="btn" data-act="bd-review-open">기보 보기</button></div>':''}<div class="game-result-navigation"><button class="btn" data-act="close" data-game-result-action="exit">나가기</button><button class="btn pri" data-act="bd-again" data-game-result-action="primary" data-game-result-play>${E.mode==='online'?'목록으로':'계속하기'}</button></div>`})}</div>`;
 }
-var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{w:"♘",b:"♞"}};function qp(){if(E.over)return worldBoardResultMarkup();let t=ze(),e=Op(),o=xl(),r=da(o),a=E.st||{},i=E.mode==="ai"?"컴퓨터와":E.mode==="local"?"같은 폰에서 둘이":"온라인",l=d=>`<div class="bd-who${!E.over&&E.s.t===d?" on":""}"><span class="bd-dot" style="background:${E.kind==="chess"?d==="w"?"#FFFFFF":"#2E2E3A":Ip[d]}"></span><b>${w(e[d])}</b><span class="note">${t.side[d]}</span>${E.mode!=="ai"||d===E.me?`<span class="note">무르기 ${bU(d)}회 남음</span>`:""}${m2(d)}</div>`,s=[];E.over?s.push(`<button class="btn sm pri" data-act="bd-again">${E.mode==="online"?"목록으로":"새 판"}</button>`):(s.push(`<button class="btn sm" data-act="bd-undo"${vU()?"":" disabled"}>무르기</button>`),E.kind==="janggi"&&s.push(`<button class="btn sm" data-act="bd-pass"${$l()&&Za(E.s)?"":" disabled"}>한 수 쉬기</button>`),s.push(`<button class="btn sm ghost danger" data-act="bd-resign"${E.thinking?" disabled":""}>기권</button>`));let u=E.mode==="online"&&E.online?.undoRequestedBy?{by:E.online.undoRequestedBy===E.online.p1?t.first:t.second,mine:E.online.undoRequestedBy===D.user?.id}:E.mode==="local"?E.undoPending:null,n=u?`<div class="bd-undo-request" role="status"><span>${E.mode==="online"&&u.mine?"무르기를 요청했어요. 상대의 답을 기다려요.":`${t.side[u.by]}의 무르기 요청이에요. 상대가 결정해 주세요.`}</span>${E.mode==="online"&&u.mine?`<button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>요청 취소</button>`:`<span class="row"><button class="btn sm pri" data-act="bd-undo-answer" data-accept="1"${E.undoBusy?" disabled":""}>승인</button><button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>거부</button></span>`}</div>`:"";let c=E.promo?`<div class="bd-promo" role="dialog" aria-label="승진할 말 고르기"><p>폰이 끝까지 왔어요! 무엇으로 바꿀까요?</p><div class="row">${[["q","퀸"],["r","룩"],["b","비숍"],["n","나이트"]].map(([d,p])=>`<button class="btn" data-act="bd-promo" data-p="${d}"><span class="bd-glyph" aria-hidden="true">${cPromoGlyph[d]?.[E.s.t]||d.toUpperCase()}</span> ${p}</button>`).join("")}</div></div>`:"";return`<div id="bd-root" class="bd-root" data-world-board="${E.kind}" data-music-game="${E.kind}"><div class="mhead"><h3>${t.emoji} ${t.name} · ${i}${worldArcadeCaption(E.online?.id)}</h3><span class="bd-headbtns"><button type="button" data-arcade-music-toggle data-compact class="btn sm ghost" aria-label="배경음악 켜기·끄기">♫</button>${Wi()?`<button class="btn sm ghost" data-act="bd-sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button class="btn sm ghost" data-act="close">닫기</button></span></div>
+var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{w:"♘",b:"♞"}};function qp(){if(E.over&&!E.anim?.film)return worldBoardResultMarkup();let t=ze(),e=Op(),o=xl(),r=da(o),a=E.st||{},i=E.watching?"AI 관전":E.mode==="ai"?"컴퓨터와":E.mode==="local"?(E.kind==="janggi"?"같은 기기":"같은 폰에서 둘이"):"온라인",l=d=>`<div class="bd-who${!E.over&&E.s.t===d?" on":""}"><span class="bd-dot" style="background:${E.kind==="chess"?d==="w"?"#FFFFFF":"#2E2E3A":Ip[d]}"></span><b>${w(e[d])}</b>${E.kind==="janggi"&&(E.watching||e[d]===t.side[d])?"":`<span class="note">${t.side[d]}</span>`}${!E.watching&&(E.mode!=="ai"||d===E.me)?`<span class="note">무르기 ${bU(d)}회 남음</span>`:""}${m2(d)}${E.kind==="janggi"?jgPlayerInfo(d):""}</div>`,s=[];E.over?s.push(`<button class="btn sm pri" data-act="bd-again">${E.mode==="online"?"목록으로":"새 판"}</button>`):(s.push(`<button class="btn sm" data-act="bd-undo"${vU()?"":" disabled"}>무르기</button>`),E.kind==="janggi"&&s.push(`<button class="btn sm" data-act="bd-pass"${$l()&&Za(E.s)?"":" disabled"}>한 수 쉬기</button>`),s.push(`<button class="btn sm ghost danger" data-act="bd-resign"${E.thinking||E.kind==="janggi"&&(E.online?.moveBusy||E.online?.syncing)?" disabled":""}>기권</button>`));let u=E.mode==="online"&&E.online?.undoRequestedBy?{by:E.online.undoRequestedBy===E.online.p1?t.first:t.second,mine:E.online.undoRequestedBy===D.user?.id}:E.mode==="local"?E.undoPending:null,n=u?`<div class="bd-undo-request" role="status"><span>${E.mode==="online"&&u.mine?"무르기를 요청했어요. 상대의 답을 기다려요.":`${t.side[u.by]}의 무르기 요청이에요. 상대가 결정해 주세요.`}</span>${E.mode==="online"&&u.mine?`<button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>요청 취소</button>`:`<span class="row"><button class="btn sm pri" data-act="bd-undo-answer" data-accept="1"${E.undoBusy?" disabled":""}>승인</button><button class="btn sm ghost" data-act="bd-undo-answer" data-accept="0"${E.undoBusy?" disabled":""}>거부</button></span>`}</div>`:"";let c=E.promo?`<div class="bd-promo" role="dialog" aria-label="승진할 말 고르기"><p>폰이 끝까지 왔어요! 무엇으로 바꿀까요?</p><div class="row">${[["q","퀸"],["r","룩"],["b","비숍"],["n","나이트"]].map(([d,p])=>`<button class="btn" data-act="bd-promo" data-p="${d}"><span class="bd-glyph" aria-hidden="true">${cPromoGlyph[d]?.[E.s.t]||d.toUpperCase()}</span> ${p}</button>`).join("")}</div></div>`:"";return`<div id="bd-root" class="bd-root" data-world-board="${E.kind}" data-music-game="${E.kind}"><div class="mhead"><h3>${t.emoji} ${t.name}${E.kind==="janggi"?`<span class="jg-mode">${i}</span>`:` · ${i}`}${worldArcadeCaption(E.online?.id)}</h3><span class="bd-headbtns"><button type="button" data-arcade-music-toggle data-compact class="btn sm ghost" aria-label="배경음악 켜기·끄기">♫</button>${E.kind==="janggi"?`<select class="btn sm ghost jg-turn-view" aria-label="장기판 시점과 소재 바꾸기" ${E.over?"disabled":""}>${jgOptions(true)}</select>`:""}${Wi()?`<button class="btn sm ghost" data-act="bd-sound" aria-label="효과음 켜기·끄기">${Wr()}</button>`:""}<button class="btn sm ghost" data-act="close">닫기</button></span></div>
     <div class="bd-match"><div class="bd-table">${l(r)}<div class="bd-play"><div class="bd-wrap">${E.kind==="chess"?c2():p2()}${c}</div></div>${l(o)}</div><div class="bd-tools">
+    ${E.kind==="janggi"?jgGuide():""}
     <p class="bd-status${E.over?" over":a.check?" check":""}" aria-live="polite">${Pp()}</p>
-    ${E.hints?`<div class="jg-hint-slot">${jgHintTurn(E)?E.hints.hintPanel(E.hints,E.s):''}</div>`:''}
-    ${n}<div class="bd-acts">${s.join("")}</div></div></div></div>`}function installBoardDrag(root){
+    ${n}<div class="bd-acts">${E.watching?jgWatchControls():s.join("")}</div></div></div></div>`}function installBoardDrag(root){
  if(!root||!root.addEventListener)return;
  const selector='[data-act="bd-sq"]';
  const hit=event=>document.elementFromPoint(event.clientX,event.clientY)?.closest(selector);
@@ -2099,15 +2588,19 @@ var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{
    if(pending){clear();return}
    const tile=event.target.closest(selector);
    if(!tile||event.button!==0||!event.isPrimary||!E||E.thinking||E.over||E.promo||!$l())return;
+   if(E.kind==='janggi'&&E.anim?.film&&E.anim.endsAt>performance.now())return;
    const from=Number(tile.dataset.i);
    const legal=(E.st?.moves||ze().moves(E.s)).filter(move=>move.f===from);
-   if(!legal.length)return;
-   pending={id:event.pointerId,tile,from,legal,board:E.s,x:event.clientX,y:event.clientY};
+   // A mobile browser may omit the synthetic click on a fast tap after a drag.
+   // Remember the empty destination too. Keyboard and mouse keep their click.
+   const touch=E.kind==='janggi'&&event.pointerType==='touch';
+   if(!legal.length&&!touch)return;
+   pending={id:event.pointerId,tile,from,legal,touch,board:E.s,x:event.clientX,y:event.clientY};
  });
  root.addEventListener('pointermove',event=>{
    const p=pending;
    if(!p||event.pointerId!==p.id)return;
-   if(!p.moved&&Math.hypot(event.clientX-p.x,event.clientY-p.y)<9)return;
+   if(!p.legal.length||!p.moved&&Math.hypot(event.clientX-p.x,event.clientY-p.y)<9)return;
    if(!p.moved){
      p.moved=true;p.tile.setPointerCapture?.(p.id);p.tile.setAttribute('stroke','#1b7059');
      // Mark all legal destinations, preserving SVG coordinates and hit testing.
@@ -2130,12 +2623,26 @@ var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{
  });
  root.addEventListener('pointerup',event=>{
    const p=pending;if(!p||p.id!==event.pointerId)return;
-   const dest=p.moved?hit(event):null;
-   clear();if(!p.moved)return;
+   const dest=p.moved||p.touch?hit(event):null;
+   clear();if(!p.moved&&!p.touch)return;
    const suppress=e=>{if(e.detail&&e.target.closest(selector)){e.preventDefault();e.stopImmediatePropagation()}};
    root.addEventListener('click',suppress,true);
-   setTimeout(()=>root.removeEventListener('click',suppress,true),250);
+   if(E?.kind==='janggi'){
+     // Filter this gesture's compatibility click only. A fresh contact, including
+     // an immediate retry after an illegal drop, starts a new gesture.
+     const release=()=>{
+       clearTimeout(expiry);
+       root.removeEventListener('click',suppress,true);
+       root.removeEventListener('pointerdown',release,true);
+     };
+     const expiry=setTimeout(release,250);
+     root.addEventListener('pointerdown',release,true);
+   }else setTimeout(()=>root.removeEventListener('click',suppress,true),250);
    if(!dest||!root.contains(dest)||!E||E.s!==p.board||E.over||E.thinking||E.promo||!$l())return;
+   if(!p.moved){
+     if(dest===p.tile)g2(p.from);
+     return;
+   }
    const to=Number(dest.dataset.i);
    if(!p.legal.some(m=>m.t===to))return;
    E.sel=p.from;E.targets=p.legal.map(m=>m.t);g2(to);
@@ -2145,16 +2652,45 @@ var cPromoGlyph={q:{w:"♕",b:"♛"},r:{w:"♖",b:"♜"},b:{w:"♗",b:"♝"},n:{
 }
 function Je(){
  if(!E||E.closing)return;
- if(E.kind==='janggi' && E.anim && (qt || E.over || Number.isInteger(E.reviewStep) || E.anim.endsAt<=performance.now()))E.anim=null;
- if(E.over&&!E.reviewArchive){jgArchiveCurrent();void savePracticeStreak(E,E.over.result)}
+ if(E.kind==="janggi"){jgLoadTableAudio();E.autoSaved=jgRemember()}
+ if(E.kind==='janggi' && E.anim && (qt || E.over&&!E.anim.film || Number.isInteger(E.reviewStep) || E.anim.endsAt<=performance.now()))E.anim=null;
+ if(E.over&&!E.reviewArchive){
+  if(E.kind==='janggi'){
+   const notice=document.getElementById('toast');
+   if(notice&&/^(상대가 )?무르기를 /.test(notice.textContent))notice.classList.remove('show');
+  }
+  jgArchiveCurrent();
+  if(E.owner||!E.anim?.film){
+   if(!E.watching)void savePracticeStreak(E,E.over.result);
+   else if(!E.owner)window.OjjudaGuestAccess?.finished();
+  }
+ }
  const root=document.getElementById('bd-root'),priorList=root?.querySelector('.jg-review-moves');
+ const previousReview=priorList&&root.querySelector('.jg-review-body');
+ const reviewOffset=previousReview?[root.scrollTop,previousReview.scrollTop]:null;
+ if(E.kind==='janggi'&&typeof jgPatchBoard==='function'&&jgPatchBoard(root))return;
  const priorScroll=priorList?.scrollTop||0,markup=E.kind==='janggi'&&Number.isInteger(E.reviewStep)?jgReplayMarkup():qp();
  root?root.outerHTML=markup:ct(markup,`${ze().name} 대국`);
  installBoardDrag(document.getElementById('bd-root'));
  const list=document.querySelector('#bd-root .jg-review-moves');
- if(list)list.scrollTop=priorList?priorScroll:list.scrollHeight;
+ if(list){
+  list.scrollTop=priorList?priorScroll:list.scrollHeight;
+  const selected=list.querySelector('[aria-pressed="true"]');
+  if(selected){
+   const item=selected.getBoundingClientRect(),box=list.getBoundingClientRect();
+   if(item.top<box.top)list.scrollTop+=item.top-box.top-5;
+   if(item.bottom>box.bottom)list.scrollTop+=item.bottom-box.bottom+5;
+  }
+  const body=list.closest('.jg-review-body');
+  if(body&&reviewOffset){
+   list.closest('.jg-review').scrollTop=reviewOffset[0];
+   body.scrollTop=reviewOffset[1];
+  }
+ }
  fitWorldBoardScreen();u2();
- if(E.hints)jgRefreshTurnHints(E);
+ if(E.kind==='janggi'){jgProjectBoard(document.querySelector('#bd-root .bd-svg'),E.anim);jgKeyboard(document.querySelector('#bd-root .bd-play'));
+  if(typeof jgSnapshot==='function')jgSnapshot(document.getElementById('bd-root'));
+ }
 }
 var wn=520;
 function jgMoveDuration(move){
@@ -2175,9 +2711,12 @@ function jgAnimateMove(motion,svg){
  const dx=Number(from.getAttribute('cx'))-Number(to.getAttribute('cx'));
  const dy=Number(from.getAttribute('cy'))-Number(to.getAttribute('cy'));
  // Keep the moving stone above the other pieces, below the tap targets.
- svg.insertBefore(piece.parentNode,svg.querySelector('[data-act="bd-sq"]'));
+ const destinations=svg.getElementsByClassName?.('jg-destinations')[0];
+ svg.insertBefore(piece.parentNode,destinations||svg.querySelector('[data-act="bd-sq"]'));
  const timing={duration:motion.duration,delay:-elapsed,fill:'both'};
- piece.animate([{transform:`translate(${dx}px, ${dy}px)`},{transform:'translate(0px, 0px)'}],
+ piece.animate([{transform:`translate(${dx}px, ${dy}px)`},
+  {offset:.48,transform:`translate(${dx*.49}px, ${dy*.49-4}px) scale(1.038)`},
+  {offset:.83,transform:'translate(0px, 0px) scale(.978)'},{transform:'translate(0px, 0px)'}],
   {...timing,easing:'cubic-bezier(.35,0,.25,1)'});
  ghost?.animate([{opacity:1},{opacity:1,offset:.60},{opacity:0,offset:.89},{opacity:0}],timing);
 }
@@ -2187,13 +2726,21 @@ function u2(){let t=E&&E.anim;
   if(svg)jgAnimateMove(t,svg);
   return;
  }
-if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");if(e)for(let o of t.moves){let r=e.querySelector(`.bd-pc[data-sq="${o.t}"]`),a=e.querySelector(`[data-act="bd-sq"][data-i="${o.f}"]`),i=e.querySelector(`[data-act="bd-sq"][data-i="${o.t}"]`);if(!r||!a||!i)continue;let l=h=>h.tagName==="circle"?[+h.getAttribute("cx"),+h.getAttribute("cy")]:[+h.getAttribute("x")+ +h.getAttribute("width")/2,+h.getAttribute("y")+ +h.getAttribute("height")/2],[s,c]=l(a),[d,p]=l(i),f=s-d,m=c-p;r.animate&&r.animate([{transform:`translate(${f}px, ${m}px) scale(1)`},{transform:`translate(${f*.45}px, ${m*.45}px) scale(1.12)`,offset:.5},{transform:"translate(0px, 0px) scale(1)"}],{duration:wn,easing:"cubic-bezier(.45,.05,.3,1)"})}}function Ka(t,e){if(!e&&E.kind==="janggi"&&jgRepeats(E.s,t)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}let o=ze();E.anim=null;if(E.hist.push({s:E.s,last:E.last,moves:E.moves.slice()}),!t.pass){let r=[{f:t.f,t:t.t}];E.kind==="chess"&&t.k&&r.push({f:t.f+3,t:t.f+1}),E.kind==="chess"&&t.q&&r.push({f:t.f-4,t:t.f-1});let a=E.kind==="chess"&&t.e?t.t+(E.s.t==="w"?8:-8):t.t;E.anim={moves:r,cap:E.s.b[a]?{sq:a,p:E.s.b[a]}:null};if(E.kind==="janggi")E.anim.duration=jgMoveDuration(t)}E.s=o.apply(E.s,t),E.last=t,E.moves.push(t.pass?{pass:1}:E.kind==="chess"?{f:t.f,t:t.t,...t.p?{p:t.p}:{}}:{f:t.f,t:t.t}),E.sel=-1,E.targets=[],E.promo=null,pa();{let r=qt?0:(E.anim?.duration||wn)*.8/1e3;t.pass||(E.anim&&E.anim.cap?gt.capture(E.kind,r):gt.place(E.kind,r)),E.st&&E.st.check&&!E.over&&gt.check(r+.12),E.over&&setTimeout(()=>{let a=E&&E.over;a&&(a.result==="draw"?gt.lose():E.mode==="local"||a.result===E.me?gt.win():gt.lose())},(E.anim?.duration||wn)+100)}E.mode==="online"&&!e&&$2(E.moves[E.moves.length-1],E.moves.length-1),E.over&&E.mode==="online"&&F2(),Je(),E.mode==="ai"&&!E.over&&E.s.t!==E.me&&Fl()}function h2(){let t=document.querySelector("#bd-root .bd-status");t&&(t.textContent=Pp()),document.querySelectorAll('#bd-root [data-act="bd-undo"], #bd-root [data-act="bd-resign"], #bd-root [data-act="bd-pass"]').forEach(e=>{e.disabled=E.thinking||e.disabled})}function Fl(){
+if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");if(e)for(let o of t.moves){let r=e.querySelector(`.bd-pc[data-sq="${o.t}"]`),a=e.querySelector(`[data-act="bd-sq"][data-i="${o.f}"]`),i=e.querySelector(`[data-act="bd-sq"][data-i="${o.t}"]`);if(!r||!a||!i)continue;let l=h=>h.tagName==="circle"?[+h.getAttribute("cx"),+h.getAttribute("cy")]:[+h.getAttribute("x")+ +h.getAttribute("width")/2,+h.getAttribute("y")+ +h.getAttribute("height")/2],[s,c]=l(a),[d,p]=l(i),f=s-d,m=c-p;r.animate&&r.animate([{transform:`translate(${f}px, ${m}px) scale(1)`},{transform:`translate(${f*.45}px, ${m*.45}px) scale(1.12)`,offset:.5},{transform:"translate(0px, 0px) scale(1)"}],{duration:wn,easing:"cubic-bezier(.45,.05,.3,1)"})}}function Ka(t,e){if(!e&&E.kind==="janggi"&&jgRepeats(E.s,t)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}let o=ze();if(E.anim?.film)jgStopMotion(E);E.anim=null;if(E.hist.push({s:E.s,last:E.last,moves:E.moves.slice()}),!t.pass){let r=[{f:t.f,t:t.t}];E.kind==="chess"&&t.k&&r.push({f:t.f+3,t:t.f+1}),E.kind==="chess"&&t.q&&r.push({f:t.f-4,t:t.f-1});let a=E.kind==="chess"&&t.e?t.t+(E.s.t==="w"?8:-8):t.t;E.anim={moves:r,cap:E.s.b[a]?{sq:a,p:E.s.b[a]}:null};if(E.kind==="janggi")E.anim.duration=jgMoveDuration(t),E.anim.stone=E.s.b[t.f],E.anim.escaped=E.st?.check}E.s=o.apply(E.s,t),E.last=t,E.moves.push(t.pass?{pass:1}:E.kind==="chess"?{f:t.f,t:t.t,...t.p?{p:t.p}:{}}:{f:t.f,t:t.t}),E.sel=-1,E.targets=[],E.promo=null,pa();{
+ if(E.kind==='janggi'&&E.anim&&typeof jgPrepareFilm==='function')jgPrepareFilm(E);
+ let r=qt?0:(E.anim?.film?.contact??(E.anim?.duration||wn)*.8)/1e3;
+ if(E.kind==='janggi'&&E.anim?.cap&&!qt){
+ const current=E,land=E.anim;
+ setTimeout(()=>{if(E===current&&E.anim===land&&document.visibilityState==='visible')navigator.vibrate?.(14)},r*1000)
+}
+t.pass||(E.kind==='janggi'&&jgImpact(E.anim?.stone,r,!!E.anim?.cap,E.anim?.escaped)!==false)||(E.anim&&E.anim.cap?gt.capture(E.kind,r):gt.place(E.kind,r)),E.kind!=="janggi"&&E.st&&E.st.check&&!E.over&&gt.check(r+.12);const endingSession=E;E.over&&setTimeout(()=>{if(endingSession.kind==="janggi"&&E!==endingSession)return;let a=E&&E.over;if(a&&E.kind==='janggi'){jgResultSound(E);return}
+a&&(a.result==="draw"?gt.lose():E.mode==="local"||a.result===E.me?gt.win():gt.lose())},(E.anim?.duration||wn)+100)}E.mode==="online"&&!e&&$2(E.moves[E.moves.length-1],E.moves.length-1),E.over&&E.mode==="online"&&F2(),Je(),E.mode==="ai"&&!E.over&&E.s.t!==E.me&&Fl()}function h2(){let t=document.querySelector("#bd-root .bd-status");t&&(t.textContent=Pp()),document.querySelectorAll('#bd-root [data-act="bd-undo"], #bd-root [data-act="bd-resign"], #bd-root [data-act="bd-pass"]').forEach(e=>{e.disabled=E.thinking||e.disabled})}function Fl(){
  E.thinking = true;
  h2();
  const session = E, position = session.s;
  const current = () => E === session && session.s === position && !session.closing && !session.over;
  const timeToReply = () => !qt && session.kind==='janggi' && session.anim?.endsAt
-  ? Math.max(0,session.anim.endsAt+60-performance.now()) : 0;
+  ? Math.max(0,session.anim.endsAt+(session.anim.film?405:60)-performance.now()) : 0;
  const finish = move => {
   if (!current()) return;
   const apply = () => {
@@ -2202,10 +2749,13 @@ if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");
    move ? Ka(move) : (pa(), Je());
   };
   const delay=timeToReply();
-  if(delay)setTimeout(apply,delay);else apply();
+  if(delay){
+   const timer=setTimeout(apply,delay);
+   if(session.anim?.film)session.anim.releaseReply=()=>{clearTimeout(timer);apply()};
+  }else apply();
  };
  if (session.kind === 'janggi') {
-  jgMasterThink(session.s, session.level).then(move => {
+  jgMasterThink(session.s, session.level, session.grade).then(move => {
    if (E !== session || session.closing || session.over) return;
    const legal = Dr(session.s);
    if (!move && legal.length) throw new Error('장기 AI가 수를 고르지 못했어요');
@@ -2218,14 +2768,20 @@ if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");
    if (E !== session || session.closing || session.over) return;
    console.warn('장기 AI 워커 오류, 기기에서 수읽기를 이어갑니다', error);
    const delay=timeToReply();
-   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(delay)await new Promise(resolve=>{
+    const timer=setTimeout(resolve,delay);
+    if(session.anim?.film)session.anim.releaseReply=()=>{clearTimeout(timer);resolve()};
+   });
    if(!current())return;
    let fallback = null;
    try {
     const proMove = await waitForJanggiProAi();
     if (!current()) return;
-    fallback = proMove(position, undefined, 1200, session.level);
+    fallback = await proMove(position, undefined, 1200, session.level, current, session.grade);
+    if(!current())return;
+    if(!fallback||!Dp(position,fallback))throw Error('장기 보조 워커가 잘못된 수를 보냈어요.');
    } catch (fallbackError) {
+    if(!current())return;
     console.error(fallbackError);
     const level = JG_EXTRA_LEVELS.some(([id]) => id === session.level) ? 'hard' : session.level;
     fallback = Xe.janggi.best(position, level, 800);
@@ -2240,39 +2796,170 @@ if(!t||(E.anim=null,qt))return;let e=document.querySelector("#bd-root .bd-svg");
   finish(ze().best(session.s, session.level, budget));
  }, qt ? 80 : Math.max(wn + 120, timeToReply()));
 }
-function g2(t){if(!E||E.over||E.promo||E.thinking)return;if(!$l()){M(E.kind==="janggi"&&E.mode==="online"&&!E.online?.layoutReady?"양쪽 배치가 정해지길 기다려 주세요":E.mode==="online"?"상대가 둘 차례예요":"컴퓨터가 둘 차례예요");return}let e=ze(),o=E.s.b[t],r=o&&(E.kind==="chess"?o===o.toUpperCase()?"w":"b":ue(o))===E.s.t;if(E.kind==="janggi"&&E.sel>=0&&jgRepeats(E.s,{f:E.sel,t})&&Dp(E.s,{f:E.sel,t},true)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}if(E.sel>=0&&E.targets.includes(t)){let a=(E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(i=>i.f===E.sel&&i.t===t);if(E.kind==="chess"&&a.length>1){E.promo={f:E.sel,t},Je();return}if(a[0]){Ka(a[0]);return}}r?E.sel===t?(E.sel=-1,E.targets=[]):(gt.select(),E.sel=t,E.targets=[...new Set((E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(a=>a.f===t).map(a=>a.t))]):(E.sel=-1,E.targets=[]),Je()}function zp(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;E=jp(t,e,o),pa(),Je(),e==="ai"&&E.s.t!==E.me&&Fl()}function b2(t){let e=Xe[t.kind];return t.p1===D.user.id?e.first:e.second}function y2(t,e,l){let o=Xe[t],r=o.init(l||{}),a=null;for(let i of e){let l=o.find(r,i,true);if(!l)return{bad:!0,s:r,last:a};r=o.apply(r,l),a=l}return{s:r,last:a}}function kl(t){let l=t.kind==="janggi"?t.janggi_layout||{}:{},e=y2(t.kind,t.moves||[],l);E=jp(t.kind,"online",{me:b2(t),layout:l,online:{id:t.id,p1:t.p1,p2:t.p2,p1n:worldComputerName(t,'p1'),p2n:worldComputerName(t,'p2'),computerSeats:t.computer_seats||[],status:t.status,layoutReady:t.kind!=="janggi"||jgReady(l),undoRequestedBy:t.undo_requested_by||null,undoRequestedPly:t.undo_requested_ply??null,undoP1Count:Number(t.undo_p1_count)||0,undoP2Count:Number(t.undo_p2_count)||0,updatedAt:t.updated_at||null}}),E.s=e.s,E.last=e.last,E.moves=(t.moves||[]).slice(),pa(),t.status==="done"&&(E.over=Np(t)),e.bad&&M("상대의 수를 확인하지 못했어요. 판을 다시 불러와 주세요"),dt(),Je(),cn(t.id,x2,()=>!!document.getElementById("bd-root")&&E&&E.mode==="online"&&!E.over,t)}function Np(t){let e=Xe[t.kind];return{over:!0,result:t.result==="draw"?"draw":t.result==="p1"?e.first:e.second,reason:t.reason||""}}function aU(t){let e=String(t||"").match(/^(.+?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/);return e?Date.parse(e[1]+e[3])*1e3+Number((e[2]||"").padEnd(6,"0").slice(0,6)):Date.parse(t)*1e3}
+function g2(t){if(!E||E.watching||E.over||E.promo||E.thinking)return;
+if(E.kind==='janggi'&&E.anim?.film&&E.anim.endsAt>performance.now())return;if(!$l()){M(E.kind==="janggi"&&E.mode==="online"&&!E.online?.layoutReady?"양쪽 배치가 정해지길 기다려 주세요":E.mode==="online"?"상대가 둘 차례예요":"컴퓨터가 둘 차례예요");return}let e=ze(),o=E.s.b[t],r=o&&(E.kind==="chess"?o===o.toUpperCase()?"w":"b":ue(o))===E.s.t;if(E.kind==="janggi"&&E.sel>=0&&jgRepeats(E.s,{f:E.sel,t})&&Dp(E.s,{f:E.sel,t},true)){M("같은 말을 같은 두 칸으로 3번 반복할 수 없어요");return}if(E.sel>=0&&E.targets.includes(t)){let a=(E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(i=>i.f===E.sel&&i.t===t);if(E.kind==="chess"&&a.length>1){E.promo={f:E.sel,t},Je();return}if(a[0]){Ka(a[0]);return}}r?E.sel===t?(E.sel=-1,E.targets=[]):(E.kind==="janggi"?jgSound("select",{stone:o}):gt.select(),E.sel=t,E.targets=[...new Set((E.st&&E.st.moves?E.st.moves:e.moves(E.s)).filter(a=>a.f===t).map(a=>a.t))]):(E.sel=-1,E.targets=[]),Je()}function zp(t,e,o){if(window.OjjudaGuestAccess?.canPlay()===false)return;E=jp(t,e,o),pa(),Je(),e==="ai"&&E.s.t!==E.me&&Fl()}function b2(t){let e=Xe[t.kind];return t.p1===D.user.id?e.first:e.second}function y2(t,e,l){let o=Xe[t],r=o.init(l||{}),a=null;for(let i of e){let l=o.find(r,i,true);if(!l)return{bad:!0,s:r,last:a};r=o.apply(r,l),a=l}return{s:r,last:a}}function kl(t){let l=t.kind==="janggi"?t.janggi_layout||{}:{},e=y2(t.kind,t.moves||[],l);E=jp(t.kind,"online",{me:b2(t),layout:l,online:{id:t.id,p1:t.p1,p2:t.p2,p1n:worldComputerName(t,'p1'),p2n:worldComputerName(t,'p2'),computerSeats:t.computer_seats||[],status:t.status,layoutReady:t.kind!=="janggi"||jgReady(l),undoRequestedBy:t.undo_requested_by||null,undoRequestedPly:t.undo_requested_ply??null,undoP1Count:Number(t.undo_p1_count)||0,undoP2Count:Number(t.undo_p2_count)||0,updatedAt:t.updated_at||null}}),E.s=e.s,E.last=e.last,E.moves=(t.moves||[]).slice(),pa(),t.status==="done"&&(E.over=Np(t)),e.bad&&M("상대의 수를 확인하지 못했어요. 판을 다시 불러와 주세요"),dt(),Je(),cn(t.id,x2,()=>!!document.getElementById("bd-root")&&E&&E.mode==="online"&&!E.over,t)}function Np(t){let e=Xe[t.kind];return{over:!0,result:t.result==="draw"?"draw":t.result==="p1"?e.first:e.second,reason:t.reason||""}}function aU(t){let e=String(t||"").match(/^(.+?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/);return e?Date.parse(e[1]+e[3])*1e3+Number((e[2]||"").padEnd(6,"0").slice(0,6)):Date.parse(t)*1e3}
 function x2(t){if(!E||E.mode!=="online"||E.online.id!==t.id)return;let e=t.moves||[],o=E.online,r=Number(t.undo_p1_count)||0,a=Number(t.undo_p2_count)||0,i=(o.undoP1Count||0)+(o.undoP2Count||0),l=r+a;
 if(l<i||o.updatedAt&&t.updated_at&&aU(t.updated_at)<aU(o.updatedAt))return;
+if(E.kind==="janggi"&&o.syncing&&!o.moveBusy){jgRestoreServerGame(t);return}
 let s=o.undoRequestedBy===D.user?.id,f=o.undoRequestedBy,c=t.undo_requested_by||null,d=JSON.stringify(o.computerSeats||[])!==JSON.stringify(t.computer_seats||[]);o.computerSeats=t.computer_seats||[];o.p1n=worldComputerName(t,'p1');o.p2n=worldComputerName(t,'p2');
 if(E.kind==="janggi"){let n=t.janggi_layout||{},f={c:jgLayout(n.c,"c"),h:jgLayout(n.h,"h")},p=jgReady(n);if(!E.moves.length&&(E.layout.c!==f.c||E.layout.h!==f.h))E.layout=f,E.s=vp(f),E.sel=-1,E.targets=[],pa(),d=!0;o.layoutReady!==p&&(o.layoutReady=p,d=!0)}
-if(l>i){let n=y2(E.kind,e,E.layout||{});if(n.bad){M("무르기 뒤 판을 확인하지 못했어요. 다시 열어 주세요");return}E.s=n.s,E.last=n.last,E.moves=e.slice(),E.hist=[],E.sel=-1,E.targets=[],E.promo=null,E.anim=null,E.over=null,pa(),d=!0}
+if(l>i){let n=y2(E.kind,e,E.layout||{});if(n.bad){M("무르기 뒤 판을 확인하지 못했어요. 다시 열어 주세요");return}if(E.kind==="janggi")jgStopMotion(E);E.s=n.s,E.last=n.last,E.moves=e.slice(),E.hist=[],E.sel=-1,E.targets=[],E.promo=null,E.anim=null,E.over=null,pa(),d=!0}
 else if(e.length>E.moves.length){let n=ze();for(let f of e.slice(E.moves.length)){let p=n.find(E.s,f,true);if(!p){M("상대의 수가 규칙에 맞지 않아요");break}Ka(p,!0)}}
 o.undoP1Count=r,o.undoP2Count=a,o.undoRequestedBy=c,o.undoRequestedPly=t.undo_requested_ply??null,o.updatedAt=t.updated_at||o.updatedAt;
-if(s&&!c)M(l>i?"상대가 무르기를 승인했어요":"상대가 무르기를 거부했어요. 대국을 계속해 주세요");
-if(t.status==="done"&&!E.over)E.over=Np(t),d=!0;
+if(s&&!c&&!(E.kind==="janggi"&&t.status==="done"))M(l>i?"상대가 무르기를 승인했어요":"상대가 무르기를 거부했어요. 대국을 계속해 주세요");
+if(t.status==="done"&&!E.over){
+ E.over=Np(t);d=true;
+ if(E.kind==="janggi"&&E.over.reason==="resign"){jgStopMotion(E);jgResultSound(E)}
+}
 if(d||f!==c||c!==null||s)Je()}async function wU(t,e){let o=E;if(!o||o.mode!=="online"||o.undoBusy)return;o.undoBusy=!0,Je();try{let{error:r}=await S.rpc(t,e);if(r)throw r;let a=await Yo(o.online.id);if(E===o&&a)x2(a);if(E===o)M(t==="game_undo_request"?"상대에게 무르기를 요청했어요":e.p_accept?"무르기를 승인했어요":"요청을 취소하거나 거부했어요. 대국을 계속해 주세요")}catch(r){console.error(r),M(Wa(r));let a=await Yo(o.online.id).catch(()=>null);if(E===o&&a)x2(a)}finally{if(E===o){o.undoBusy=!1;Je()}}}
-function $2(t,e){let o=E.online.id,r=E;r.online.moveBusy=!0,r.pendingAction=verifiedGameCall("game_move",{p_id:o,p_ply:e,p_move:t}).then(({error:a})=>{if(a)M(Wa(a)),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{});else if(E===r){r.online.moveBusy=!1;if(!r.closing)Je()}}).catch(a=>{console.error(a),M("수를 보내지 못했어요"),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{})})}async function verifiedGameCall(action,args){const owner=D.user?.id;let result=await S.functions.invoke("game-action",{body:{action,...args}});if(result.error){try{let d=await result.error.context.json();result.error=new Error(d.error||"game_unavailable")}catch{}}if(!result.error&&result.data?.ok&&result.data.result)notifyStreakSaved(owner);return result}function F2(){}Va("chess",{name:"체스",emoji:"♟️",open:kl});Va("janggi",{name:"장기",emoji:"🀄",open:kl});function jgChooser(){return`<div class="bd-layout" role="group" aria-label="시작 전 상·마 배치"><div class="jg-setup-heading"><strong>상·마 배치</strong><span>각 진영에서 보는 왼쪽부터</span></div><div class="jg-layout-sides">${[["c","초 배치"],["h","한 배치"]].map(([e,o])=>`<div class="bd-layout-row" data-side="${e}"><strong>${o}</strong><div class="bd-layout-grid">${JG_LAYOUTS.map(([r,a])=>{let i=jgLayout(e==="c"?g.bdLayoutC:g.bdLayoutH,e)===r;return`<button class="${i?"on":""}" data-act="bd-layout" data-k="janggi" data-side="${e}" data-v="${r}" aria-pressed="${i}">${a}</button>`}).join("")}</div></div>`).join("")}</div></div>`}async function Hp(t,entry={}){
+// Do not archive an optimistic win until the server has accepted the move.
+// A lost acknowledgement is settled by reading the game, never by charging
+// the player a second turn or submitting the same action again.
+function jgStopMotion(game){
+ if(game.kind!=='janggi')return;
+ game.anim?.cancel?.();
+ game.anim=null;
+ jgTableAudio?.stop();
+}
+function jgAskResign(game){
+ const root=document.getElementById('bd-root');
+ if(!root||game.thinking||game.closing||game.over||game.watching||
+    game.online?.moveBusy||game.online?.syncing||root.querySelector('dialog[open]'))return;
+ const side=game.mode==='local'?game.s.t:game.me;
+ const question=document.createElement('dialog');
+ question.className='jg-lesson jg-resign';
+ question.setAttribute('aria-labelledby','jg-resign-title');
+ question.innerHTML='<h3 id="jg-resign-title">'+Xe.janggi.side[side]+' 쪽이 기권할까요?</h3>'+
+   '<p>기권하면 상대가 이기고 이 대국이 끝나요.</p>'+
+   '<div><button type="button" class="btn" autofocus>취소</button>'+
+   '<button type="button" class="btn danger" data-give-up>기권</button></div>';
+ question.onclose=()=>question.remove();
+ question.querySelector('button').onclick=()=>question.close();
+ question.querySelector('[data-give-up]').onclick=()=>{
+  if(E!==game||!question.open||game.closing||game.over||!root.isConnected)return;
+  question.close();
+  jgStopMotion(game);
+  if(game.mode==='online'){
+   game.pendingAction=jgOnlineResign(game);
+   return;
+  }
+  game.over={over:true,result:da(side),reason:'resign'};
+  jgResultSound(game);Je();
+ };
+ root.append(question);
+ question.showModal();
+}
+async function jgOnlineResign(game){
+ const client=S,owner=D.user?.id,online=game.online;
+ const current=()=>E===game&&!game.closing&&!game.over&&S===client&&D.online&&D.user?.id===owner;
+ if(!current()||online.moveBusy||online.syncing)return;
+ // The resignation RPC returns void even if the match has already ended.
+ // Only the server row can certify a win or loss.
+ online.moveBusy=online.resigning=true;Je();
+ let timer;
+ try{
+  const call=async()=>{
+   try{await client.rpc('game_resign',{p_id:online.id})}catch{ /* a reply can be lost after commit */ }
+   return current()?Yo(online.id):null;
+  };
+  const row=await Promise.race([call(),new Promise(resolve=>{timer=setTimeout(resolve,12000,null)})]);
+  if(!current())return;
+  if(!row||row.id!==online.id||row.kind!=='janggi'||![row.p1,row.p2].includes(owner))throw Error();
+  online.moveBusy=online.resigning=false;
+  x2(row);
+  if(game.over)notifyStreakSaved(owner);
+  else if(current()){Je();M('기권이 반영되지 않았어요. 대국을 계속할 수 있어요.')}
+ }catch{
+  if(!current())return;
+  online.moveBusy=online.resigning=false;online.syncing=true;Je();
+  M('기권 결과를 서버에서 다시 확인하고 있어요.');
+ }finally{clearTimeout(timer)}
+}
+function jgSubmitMove(game,move,ply){
+ const online=game.online,owner=D.user?.id,client=S;
+ const current=()=>E===game&&D.online&&D.user?.id===owner&&S===client&&!game.closing;
+ const predicted=game.over;
+ if(predicted)game.over=null;
+ online.moveBusy=true;
+ const request=verifiedGameCall('game_move',{p_id:online.id,p_ply:ply,p_move:move});
+ let timeout;
+ game.pendingAction=(async()=>{
+  try{
+   const result=await Promise.race([request,new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('janggi_move_timeout')),12000);
+   })]);
+   if(result.error)throw result.error;
+   if(!current())return;
+   online.moveBusy=false;
+   if(predicted&&!game.over)game.over=predicted;
+   if(game.over&&!game.anim?.film)jgResultSound(game);
+   Je();
+  }catch{
+   if(!current())return;
+   online.moveBusy=false;online.syncing=true;
+   jgStopMotion(game);game.sel=-1;game.targets=[];
+   Je();
+   M('서버에 기록된 수를 다시 확인할게요.');
+   try{
+    const record=await Yo(online.id);
+    if(current()&&online.syncing&&record)x2(record);
+   }catch{ /* the existing subscription and polling retry the read */ }
+  }finally{clearTimeout(timeout)}
+ })();
+}
+function jgRestoreServerGame(record){
+ if(record.kind!=='janggi'||record.p1!==D.user?.id&&record.p2!==D.user?.id)return;
+ const moves=record.moves||[];
+ const replay=y2('janggi',moves,record.janggi_layout||{});
+ if(replay.bad||moves.length>200)return;
+ const previous=E.moves.length;
+ kl(record);
+ M(moves.length<previous?'전송되지 않은 수가 있어요. 다시 두세요.':'대국을 다시 연결했어요.');
+}
+function $2(t,e){if(E.kind==="janggi")return jgSubmitMove(E,t,e);let o=E.online.id,r=E;r.online.moveBusy=!0,r.pendingAction=verifiedGameCall("game_move",{p_id:o,p_ply:e,p_move:t}).then(({error:a})=>{if(a)M(Wa(a)),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{});else if(E===r){r.online.moveBusy=!1;if(!r.closing)Je()}}).catch(a=>{console.error(a),M("수를 보내지 못했어요"),Yo(o).then(i=>{i&&E===r&&!r.closing&&kl(i)}).catch(()=>{})})}async function verifiedGameCall(action,args){const owner=D.user?.id;let result=await S.functions.invoke("game-action",{body:{action,...args}});if(result.error){try{let d=await result.error.context.json();result.error=new Error(d.error||"game_unavailable")}catch{}}if(!result.error&&result.data?.ok&&result.data.result)notifyStreakSaved(owner);return result}function F2(){}Va("chess",{name:"체스",emoji:"♟️",open:kl});Va("janggi",{name:"장기",emoji:"🀄",open:kl});function jgChooser(){return`<details class="ge-more jg-deploy"><summary>상·마 배치 변경<span class="jg-formation">${jgFormation()}</span></summary><div class="bd-layout" role="group" aria-label="시작 전 상·마 배치"><div class="jg-setup-heading"><strong>상·마 배치</strong><span>각 진영에서 보는 왼쪽부터</span></div><div class="jg-layout-sides">${[["c","초 배치"],["h","한 배치"]].map(([e,o])=>`<div class="bd-layout-row" data-side="${e}"><strong>${o}</strong><div class="bd-layout-grid">${JG_LAYOUTS.map(([r,a])=>{let i=jgLayout(e==="c"?g.bdLayoutC:g.bdLayoutH,e)===r;return`<button class="${i?"on":""}" data-act="bd-layout" data-k="janggi" data-side="${e}" data-v="${r}" aria-pressed="${i}">${a}</button>`}).join("")}</div></div>`).join("")}</div></div></details>`}
+function jgFormation(){
+ return ['c','h'].map(side=>{
+  const id=jgLayout(side==='c'?g.bdLayoutC:g.bdLayoutH,side);
+  const label=JG_LAYOUTS.find(([key])=>key===id)?.[1]||'';
+  return '<span class="jg-deploy-'+side+'">'+label+'</span>';
+ }).join('');
+}
+async function Hp(t,entry={}){
+function jgSurface(){
+ const style=typeof jgStyle==='string'?jgStyle:'flat';
+ return '<div class="jg-look" data-finish="'+style+'"><label class="jg-surface">'+
+  '<span class="jg-swatch" aria-hidden="true"><i>楚</i><i>漢</i></span>장기판과 말 <select aria-label="장기판 시점과 소재" class="jg-material">'+
+  (typeof jgOptions==='function'?jgOptions():'<option value="flat">2D 기본</option>')+'</select></label>'+
+  '<div class="jg-films"><label><input type="checkbox" class="jg-cinema"'+(typeof jgCinema==="undefined"||jgCinema?' checked':'')+(style==='flat'?' disabled':'')+'>3D 전투 연출</label>'+
+  (typeof jgPaceControl==='function'?jgPaceControl():'')+
+  '<button type="button" class="jg-preview" data-act="jg-preview">▶ 연출 보기</button></div></div>';
+}
  if(t==='chess'&&JG_EXTRA_LEVELS.some(([level])=>g.bdLevel===level))g.bdLevel='normal';
  const e=Xe[t],o=g.bdLevel||'normal',r=g.bdSide||'first';
+ // When optional modules fail, keep the original six presets usable.
+ const gradeChoice=t==='janggi'&&typeof jgGradeMarkup==='function'&&jgGradeMarkup();
  return `<div class="game-entry ge-board-entry" data-entry-key="${t}"><button class="ge-close" data-act="close" aria-label="닫기">×</button><div class="ge-icon" aria-hidden="true">${e.emoji}</div><span class="ge-kicker">오쭈다 오락실</span><h3 class="ge-title">${e.name}</h3><p class="ge-copy">한 수씩 천천히, 나만의 승부를 즐겨보세요.</p>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" aria-pressed="false">상대와 하기</button></div>
- ${t==='janggi'?'<details class="ge-more"><summary>상·마 배치 변경</summary>'+jgChooser()+'</details>':''}
- <section data-entry-panel="computer">${t==='janggi'?'<div class="jg-entry-settings"><div class="jg-entry-difficulty">':''}<span class="ge-label">난이도</span><div class="seg bd-seg${t==='janggi'?' jg-level-grid':''}">${(t==='janggi'?[...Rp,...JG_EXTRA_LEVELS]:Rp).map(([l,s])=>`<button class="${o===l?'on':''}" data-act="bd-lv" data-v="${l}" data-k="${t}" aria-pressed="${o===l}">${s}</button>`).join('')}</div>
- ${t==='janggi'?'<p class="note jg-ai-note">AI 수읽기: 프로 약 3초 · 마스터 약 5초 · 그랜드마스터 약 8초. <a href="/games/janggi/ai.html?v=20261128-janggi-levels1" target="_blank" rel="noopener">AI 정보</a></p></div>':''}
- ${t==='janggi'?`<div class="ge-janggi-colors" role="group" aria-label="내 장기 진영 색상"><span class="ge-label">내 말 색상</span><div class="seg bd-seg jg-color-choices">${[['first','파랑 · 초','blue'],['second','빨강 · 한','red']].map(([side,label,color])=>`<button type="button" class="${r===side?'on':''}" data-act="bd-side" data-v="${side}" data-k="janggi" aria-pressed="${r===side}"><span class="jg-color-dot ${color}" aria-hidden="true"></span>${label}</button>`).join('')}</div><p class="ge-color-note">파랑(초)이 먼저, 빨강(한)은 나중에 둬요.</p></div>`:''}
+ ${t==='janggi'?jgChooser()+jgSurface():''}
+ <section data-entry-panel="computer">${t==='janggi'?'<div class="jg-entry-settings"><div class="jg-entry-difficulty">':''}${gradeChoice||`<span class="ge-label">난이도</span><div class="seg bd-seg${t==='janggi'?' jg-level-grid':''}">${(t==='janggi'?[...Rp,...JG_EXTRA_LEVELS]:Rp).map(([l,s])=>`<button class="${o===l?'on':''}" data-act="bd-lv" data-v="${l}" data-k="${t}" aria-pressed="${o===l}">${s}</button>`).join('')}</div>`}
+ ${t==='janggi'?'<p class="note jg-ai-note"><span id="jg-grade-goal">'+(gradeChoice?jgGradeGoal(jgSessions.normalizeGrade(g.bdLevel,g.bdGrade)):'')+'</span> · <span class="jg-grade-note" id="jg-grade-note" aria-live="polite">'+(typeof jgGradeNote==='function'?jgGradeNote():'')+'</span> · <a href="/games/janggi/ai.html?v=20270102-jg27" target="_blank" rel="noopener">AI 정보</a></p></div>':''}
+ ${t==='janggi'?`<div class="ge-janggi-colors" role="group" aria-label="내 장기 진영 색상"><div class="jg-colour-title"><span class="ge-label">내 말 색상</span><p class="ge-color-note">파랑(초)이 먼저, 빨강(한)은 나중에 둬요.</p></div><div class="seg bd-seg jg-color-choices">${[['first','파랑 · 초','blue'],['second','빨강 · 한','red']].map(([side,label,color])=>`<button type="button" class="${r===side?'on':''}" data-act="bd-side" data-v="${side}" data-k="janggi" aria-pressed="${r===side}"><span class="jg-color-dot ${color}" aria-hidden="true"></span>${label}</button>`).join('')}</div></div>`:''}
  ${t==='janggi'?'</div>':''}
- <button class="btn pri ge-primary" data-act="bd-start" data-k="${t}" data-mode="ai">시작하기</button>
- <button class="btn ge-secondary" data-drill="${t}">${t==="janggi"?"기물 잡기":"한 수 체크메이트"}</button>
- ${t==='janggi'?'<div class="jg-hint-entry"><button type="button" class="btn" data-act="bd-start" data-k="janggi" data-mode="ai" data-hints="1">추천수로 시작 · 100 ZU</button><span class="note">상대는 프로 · 내 차례마다 그랜드마스터 추천수 최대 3개 · 순위 제외</span></div>':''}
+ ${t==='janggi'?(typeof jgContinueButtons==="function"?jgContinueButtons():""):''}<button class="btn pri ge-primary" data-act="bd-start" data-k="${t}" data-mode="ai">시작하기</button>
+ ${t==="janggi"?'<div class="jg-study">':""}<button class="btn ge-secondary" data-drill="${t}">${t==="janggi"?"기물 잡기":"한 수 체크메이트"}</button>
+ ${t==="janggi"?'<button class="btn ge-secondary" data-act="jg-lessons">묘수 풀이</button><button class="btn ge-secondary" data-act="jg-observe">AI 대국 관전</button></div>':""}
  ${t==='janggi'?'<details class="ge-more jg-streaks"><summary>난이도별 연승 기록</summary><div data-jg-streaks aria-live="polite"></div></details>':`<details class="ge-more"><summary>순서 설정</summary><div class="seg bd-seg">${[['first',`먼저 두기 (${e.side[e.first]})`],['second',`나중에 두기 (${e.side[e.second]})`]].map(([l,s])=>`<button class="${r===l?'on':''}" data-act="bd-side" data-v="${l}" data-k="${t}" aria-pressed="${r===l}">${s}</button>`).join('')}</div></details>`}</section>
- <section data-entry-panel="opponent" hidden>${await ln([t],t,e.side[e.first],entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bd-start" data-k="${t}" data-mode="local">둘이서 시작하기</button></details></section>
+ <section data-entry-panel="opponent" hidden>${entry.opponentsPending?'<div class="jg-online-data" aria-live="polite"><p class="note" role="status">온라인 상대를 불러오는 중이에요…</p></div>':await ln([t],t,e.side[e.first],entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bd-start" data-k="${t}" data-mode="local">둘이서 시작하기</button></details></section>
  ${t==='janggi'&&typeof jgReplayMenuMarkup==='function'?jgReplayMenuMarkup():''}</div>`;
 }
 async function vn(t){
  if(!worldPlayFeatureAllowed(t))return;
  if(window.OjjudaGuestAccess?.canPlay()===false)return;
- const exit=worldGameEntryGate(()=>vn(t));if(exit!==true)return exit;E=null;
- g.bdLevel=arcadeDifficultyRead('board:'+t,boardDifficulties(t));
+ const exit=worldGameEntryGate(()=>vn(t));if(exit!==true)return exit;
+ if(t==='janggi'&&typeof E!=='undefined'&&E?.kind==='janggi'){clearTimeout(E.watchTimer);jgStopMotion(E);jgStopWorker()}
+ E=null;
+ g.bdLevel=arcadeDifficultyRead('board:'+t,boardDifficulties(t),t==='janggi'?'easy':'normal');
+ if(t==="janggi"&&typeof jgLoadTableAudio==="function")jgLoadTableAudio();
  Ui(["chess","janggi","capture"]),g.bdKind=t,Uo(),dn(k2);
  ct(`<div id="bd-menu" data-fresh-entry="1" data-world-board="${t}"><div class="mhead"><h3>${Xe[t].emoji} ${Xe[t].name}</h3><button class="btn sm ghost" data-act="close" aria-label="닫기">닫기</button></div><p class="note">불러오는 중이에요…</p></div>`,Xe[t].name);
  return renderBoardMenu(document.getElementById("bd-menu"),t);
@@ -2308,26 +2995,55 @@ async function renderBoardMenu(menu,kind){
  const request=++boardMenuRequest,owner=D.user?.id,online=D.online;
  const current=()=>request===boardMenuRequest&&menu.isConnected&&document.getElementById("bd-menu")===menu&&g.bdKind===kind&&D.user?.id===owner&&D.online===online;
  try{
-  const content=await Hp(kind,{fresh:menu.dataset.freshEntry==="1",current});
-  if(current()){
-   menu.innerHTML=content;delete menu.dataset.freshEntry;
-   const panel=menu.querySelector('.jg-streaks');
-   if(panel)panel.ontoggle=()=>{if(panel.open)void loadJanggiStreaks(panel,current)};
+  const entry={fresh:menu.dataset.freshEntry==="1",current};
+  // Friend, invitation and room lookups can take seconds on mobile. Show
+  // local play immediately and never replace a menu the user is editing.
+  const opponents=kind==='janggi'?Promise.resolve(ln([kind],kind,Xe[kind].side[Xe[kind].first],entry))
+   .then(html=>({html}),error=>({error})):null;
+  const reuse=opponents&&menu.jgSeat?.owner===owner&&menu.jgSeat?.online===online&&menu.querySelector('.jg-online-data');
+  if(!reuse){
+   if(opponents&&typeof jgLoadSessions==='function'){await jgLoadSessions();if(!current())return;jgRestoreGrade()}
+   const content=await Hp(kind,{...entry,opponentsPending:!!opponents});
+   if(!current())return;
+   menu.innerHTML=content;
+   if(opponents){menu.jgSeat={owner,online};if(typeof jgSyncGrade==='function')jgSyncGrade(menu)}
   }
+  const panel=menu.querySelector('.jg-streaks');
+  if(panel){
+   panel.ontoggle=()=>{if(panel.open)void loadJanggiStreaks(panel,current)};
+   if(panel.open)void loadJanggiStreaks(panel,current);
+  }
+  if(opponents){
+   const target=menu.querySelector('.jg-online-data');
+   const result=await opponents;
+   if(!current()||!target?.isConnected)return;
+   if(result.error){
+    target.innerHTML='<p class="note" role="alert">온라인 대국을 불러오지 못했어요. 다시 시도해 주세요.</p><button type="button" class="btn" data-act="bd-open" data-v="janggi">다시 불러오기</button>';
+    return;
+   }
+   target.innerHTML=result.html;
+  }
+  delete menu.dataset.freshEntry;
  }catch(error){
   if(!current())return;
   console.error(error);
   menu.innerHTML=`<div class="mhead"><h3>${Xe[kind].emoji} ${Xe[kind].name}</h3><button class="btn sm ghost" data-act="close" aria-label="닫기">닫기</button></div><p class="note" role="alert">게임을 불러오지 못했어요. 다시 시도해 주세요.</p><div class="mfoot"><button class="btn pri" data-act="bd-open" data-v="${kind}">다시 불러오기</button></div>`;
  }
 }
-var Qp={"bd-open"(t){vn(t.v)},"bd-lv"(t){g.bdLevel=t.v,Tp(t.k)},"bd-side"(t){g.bdSide=t.v,Tp(t.k)},"bd-layout"(t){t.side==="c"?g.bdLayoutC=jgLayout(t.v,"c"):g.bdLayoutH=jgLayout(t.v,"h"),Tp(t.k)},"bd-start"(t,button){
- if(button?.closest('#bd-menu')?.dataset.hintBuying)return;
+var Qp={"bd-open"(t){vn(t.v)},"bd-lv"(t){
+ if(t.k==='janggi'&&typeof jgSessions!=='undefined'&&jgSessions)return jgSelectGrade(jgSessions.baseGrade(t.v));
+ g.bdLevel=t.v;Tp(t.k);
+},"bd-side"(t){g.bdSide=t.v,Tp(t.k)},"bd-layout"(t){t.side==="c"?g.bdLayoutC=jgLayout(t.v,"c"):g.bdLayoutH=jgLayout(t.v,"h"),Tp(t.k)},"bd-start"(t,button){
  const game=Xe[t.k],options={};
  if(t.k==='janggi')options.layout={c:jgLayout(g.bdLayoutC,'c'),h:jgLayout(g.bdLayoutH,'h')};
  if(t.mode==='ai'){options.level=g.bdLevel||'normal';options.me=(g.bdSide||'first')==='first'?game.first:game.second;}
- if(t.k==='janggi'&&t.mode==='ai'&&t.hints==='1')return jgStartWithHints(options,button);
+ if(t.k==='janggi'&&t.mode==='ai'&&typeof jgSessions!=='undefined'&&jgSessions)options.grade=jgSessions.normalizeGrade(options.level,g.bdGrade);
  zp(t.k,t.mode,options);
-},"bd-sq"(t){g2(+t.i)},"bd-sound"(t,e){Vi(),e&&(e.textContent=Wr())},"bd-promo"(t){if(!E||!E.promo)return;let e=(E.st.moves||ze().moves(E.s)).find(o=>o.f===E.promo.f&&o.t===E.promo.t&&o.p===t.p);if(!e){M("승진할 말을 다시 골라 주세요");return}E.promo=null,Ka(e)},"bd-undo"(){if(!vU())return;if(E.mode==="online"){wU("game_undo_request",{p_id:E.online.id});return}if(E.mode==="local"){E.undoPending={by:da(E.s.t),ply:E.moves.length},Je();return}let t=E.mode==="ai"&&E.s.t===E.me?2:1;t=Math.min(t,E.hist.length);let e=null;for(let o=0;o<t;o++)e=E.hist.pop();E.s=e.s,E.last=e.last,E.moves=e.moves,E.undoUsed[E.me]=(E.undoUsed[E.me]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa(),Je()},"bd-undo-answer"(t){if(!E||E.undoBusy)return;let e=t.accept==="1";if(E.mode==="online"){let o=E.online.undoRequestedBy;if(!o||e&&o===D.user?.id)return;wU("game_undo_answer",{p_id:E.online.id,p_accept:e});return}let o=E.undoPending;if(E.mode!=="local"||!o)return;if(o.ply!==E.moves.length){E.undoPending=null,Je();return}if(e){let r=E.hist.pop();if(!r){E.undoPending=null,Je();return}E.s=r.s,E.last=r.last,E.moves=r.moves,E.undoUsed[o.by]=(E.undoUsed[o.by]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa()}E.undoPending=null,Je(),M(e?"무르기를 승인했어요":"무르기를 거부했어요. 대국을 계속해 주세요")},"bd-pass"(){!E||E.kind!=="janggi"||!$l()||!Za(E.s)||Ka({pass:1})},"bd-resign"(){if(!E||E.over)return;let t=E,e=E.mode==="local"?E.s.t:E.me;Tt("정말 기권할까요?","기권",()=>{E=t,E.over={over:!0,result:da(e),reason:"resign"},E.mode==="local"||da(e)===E.me?gt.win():gt.lose(),E.mode==="online"&&S.rpc("game_resign",{p_id:E.online.id}).then(({error})=>{if(error)M('기권 결과를 저장하지 못했어요. 다시 확인해 주세요.');else notifyStreakSaved(t.owner)},()=>M('기권 결과를 저장하지 못했어요.')),Je()})},"bd-again"(){if(E){if(window.OjjudaGuestAccess?.canPlay()===false)return;if(E.mode==="online"){Uo(),vn(E.kind);return}E.kind==="janggi"?vn(E.kind):zp(E.kind,E.mode,{level:E.level,me:E.me,layout:E.layout})}}};function Tp(t){let e=document.getElementById("bd-menu");e&&(e.querySelectorAll('[data-act="bd-lv"]').forEach(o=>{let r=o.dataset.v===(g.bdLevel||"normal");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-side"]').forEach(o=>{let r=o.dataset.v===(g.bdSide||"first");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-layout"]').forEach(o=>{let r=o.dataset.v===jgLayout(o.dataset.side==="c"?g.bdLayoutC:g.bdLayoutH,o.dataset.side);o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}))}var to=[],Gp=t=>String(t||"").toLowerCase().replace(/[\s\p{P}]/gu,""),Vp=t=>String(t).replace(/(.)\1{10,}/gu,(e,o)=>o.repeat(10));function Wp(){let t=(e,o)=>{let r=Number(wt[e]);return Number.isFinite(r)&&r>0?r:o};return{l10:t("chat_limit_10s",5),l60:t("chat_limit_60s",15),dup:t("chat_dup_60s",2)}}function Up(t){let e=Date.now();for(;to.length&&e-to[0].t>6e4;)to.shift();let{l10:o,l60:r,dup:a}=Wp(),i=to[to.length-1];if(i&&e-i.t<1e3)return{ok:!1,wait:1,why:"fast"};let l=to.filter(c=>e-c.t<1e4);if(l.length>=o)return{ok:!1,wait:Math.max(1,Math.ceil((l[0].t+1e4-e)/1e3)),why:"rate"};if(to.length>=r)return{ok:!1,wait:Math.max(1,Math.ceil((to[0].t+6e4-e)/1e3)),why:"rate"};let s=Gp(t);if(s){let c=to.filter(d=>d.n===s);if(c.length>=a)return{ok:!1,wait:Math.max(1,Math.ceil((c[0].t+6e4-e)/1e3)),why:"dup"}}return{ok:!0}}var Yp=t=>{to.push({t:Date.now(),n:Gp(t)})},Zp=()=>{to.pop()};function Kp(t){let e=String(t||"").match(/(slow_down|dup_msg):(\d+)/);return e?{wait:+e[2],why:e[1]==="dup_msg"?"dup":"rate"}:/too_fast/.test(String(t||""))?{wait:1,why:"fast"}:null}var wl=t=>t.why==="dup"?`같은 말은 1분에 ${Wp().dup}번까지 보낼 수 있어요. ${t.wait}초 뒤에 다시 보내 주세요`:t.why==="fast"?"조금 천천히 보내 주세요":`잠깐만요! 너무 빨리 보내고 있어요. ${t.wait}초 뒤에 보낼 수 있어요`;var Xp=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),Cn=()=>D.online&&D.walletReady;function Mn(){let t=$.games||($.games={});return t.day!==Xp()&&(t.day=Xp(),t.got=0,t.best={}),t}async function vl(t,e,request=worldRewardRequest()){if(!request.owner||!worldRewardCurrent(request))return{ok:false,reason:"wallet_unavailable"};let{data:o,error:r}=await S.rpc(t,e);if(r)throw r;return Ia(o||{},request)}async function tf(t,e,request=worldRewardRequest()){
+},"bd-sq"(t){g2(+t.i)},"bd-sound"(t,e){if(E?.kind==="janggi"){if(Vi(true))jgSound("select");else jgTableAudio?.stop()}else Vi();if(e)e.textContent=Wr()},"bd-promo"(t){if(!E||!E.promo)return;let e=(E.st.moves||ze().moves(E.s)).find(o=>o.f===E.promo.f&&o.t===E.promo.t&&o.p===t.p);if(!e){M("승진할 말을 다시 골라 주세요");return}E.promo=null,Ka(e)},"bd-undo"(){if(!vU())return;if(E.kind==="janggi")jgStopMotion(E);if(E.mode==="online"){wU("game_undo_request",{p_id:E.online.id});return}if(E.mode==="local"){E.undoPending={by:da(E.s.t),ply:E.moves.length},Je();return}let t=E.mode==="ai"&&E.s.t===E.me?2:1;t=Math.min(t,E.hist.length);let e=null;for(let o=0;o<t;o++)e=E.hist.pop();E.s=e.s,E.last=e.last,E.moves=e.moves,E.undoUsed[E.me]=(E.undoUsed[E.me]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa(),Je()},"bd-undo-answer"(t){if(!E||E.undoBusy)return;let e=t.accept==="1";if(E.mode==="online"){let o=E.online.undoRequestedBy;if(!o||e&&o===D.user?.id)return;wU("game_undo_answer",{p_id:E.online.id,p_accept:e});return}let o=E.undoPending;if(E.mode!=="local"||!o)return;if(o.ply!==E.moves.length){E.undoPending=null,Je();return}if(e){let r=E.hist.pop();if(!r){E.undoPending=null,Je();return}E.s=r.s,E.last=r.last,E.moves=r.moves,E.undoUsed[o.by]=(E.undoUsed[o.by]||0)+1,E.sel=-1,E.targets=[],E.over=null,E.anim=null,pa()}E.undoPending=null,Je(),M(e?"무르기를 승인했어요":"무르기를 거부했어요. 대국을 계속해 주세요")},"bd-pass"(){!E||E.kind!=="janggi"||!$l()||!Za(E.s)||Ka({pass:1})},"bd-resign"(){if(!E||E.watching||E.over)return;if(E.kind==="janggi")return jgAskResign(E);let t=E,e=E.mode==="local"?E.s.t:E.me;Tt("정말 기권할까요?","기권",()=>{E=t,E.over={over:!0,result:da(e),reason:"resign"},E.mode==="local"||da(e)===E.me?gt.win():gt.lose(),E.mode==="online"&&S.rpc("game_resign",{p_id:E.online.id}).then(({error})=>{if(error)M('기권 결과를 저장하지 못했어요. 다시 확인해 주세요.');else notifyStreakSaved(t.owner)},()=>M('기권 결과를 저장하지 못했어요.')),Je()})},"bd-again"(){if(E){if(window.OjjudaGuestAccess?.canPlay()===false)return;if(E.mode==="online"){Uo(),vn(E.kind);return}E.kind==="janggi"?vn(E.kind):zp(E.kind,E.mode,{level:E.level,me:E.me,layout:E.layout})}}};function Tp(t){let e=document.getElementById("bd-menu");e&&(e.querySelectorAll('[data-act="bd-lv"]').forEach(o=>{let r=o.dataset.v===(g.bdLevel||"normal");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-side"]').forEach(o=>{let r=o.dataset.v===(g.bdSide||"first");o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}),e.querySelectorAll('[data-act="bd-layout"]').forEach(o=>{let r=o.dataset.v===jgLayout(o.dataset.side==="c"?g.bdLayoutC:g.bdLayoutH,o.dataset.side);o.classList.toggle("on",r),o.setAttribute("aria-pressed",r)}));
+ if(t==='janggi'&&e?.querySelector&&typeof jgSyncGrade==='function')jgSyncGrade(e);
+ const formation=e?.querySelector?.('.jg-formation');
+ if(formation)formation.innerHTML=jgFormation();
+}var to=[],Gp=t=>String(t||"").toLowerCase().replace(/[\s\p{P}]/gu,""),Vp=t=>String(t).replace(/(.)\1{10,}/gu,(e,o)=>o.repeat(10));function Wp(){let t=(e,o)=>{let r=Number(wt[e]);return Number.isFinite(r)&&r>0?r:o};return{l10:t("chat_limit_10s",5),l60:t("chat_limit_60s",15),dup:t("chat_dup_60s",2)}}function Up(t){let e=Date.now();for(;to.length&&e-to[0].t>6e4;)to.shift();let{l10:o,l60:r,dup:a}=Wp(),i=to[to.length-1];if(i&&e-i.t<1e3)return{ok:!1,wait:1,why:"fast"};let l=to.filter(c=>e-c.t<1e4);if(l.length>=o)return{ok:!1,wait:Math.max(1,Math.ceil((l[0].t+1e4-e)/1e3)),why:"rate"};if(to.length>=r)return{ok:!1,wait:Math.max(1,Math.ceil((to[0].t+6e4-e)/1e3)),why:"rate"};let s=Gp(t);if(s){let c=to.filter(d=>d.n===s);if(c.length>=a)return{ok:!1,wait:Math.max(1,Math.ceil((c[0].t+6e4-e)/1e3)),why:"dup"}}return{ok:!0}}var Yp=t=>{to.push({t:Date.now(),n:Gp(t)})},Zp=()=>{to.pop()};function Kp(t){let e=String(t||"").match(/(slow_down|dup_msg):(\d+)/);return e?{wait:+e[2],why:e[1]==="dup_msg"?"dup":"rate"}:/too_fast/.test(String(t||""))?{wait:1,why:"fast"}:null}var wl=t=>t.why==="dup"?`같은 말은 1분에 ${Wp().dup}번까지 보낼 수 있어요. ${t.wait}초 뒤에 다시 보내 주세요`:t.why==="fast"?"조금 천천히 보내 주세요":`잠깐만요! 너무 빨리 보내고 있어요. ${t.wait}초 뒤에 보낼 수 있어요`;var Xp=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),Cn=()=>D.online&&D.walletReady;function Mn(){let t=$.games||($.games={});return t.day!==Xp()&&(t.day=Xp(),t.got=0,t.best={}),t}async function vl(t,e,request=worldRewardRequest()){if(!request.owner||!worldRewardCurrent(request))return{ok:false,reason:"wallet_unavailable"};let{data:o,error:r}=await S.rpc(t,e);if(r)throw r;return Ia(o||{},request)}async function tf(t,e,request=worldRewardRequest()){
  e=Math.max(0,Math.round(e));
  const owner=request.owner;
  if(owner){
@@ -2338,18 +3054,55 @@ var Qp={"bd-open"(t){vn(t.v)},"bd-lv"(t){g.bdLevel=t.v,Tp(t.k)},"bd-side"(t){g.b
  if(!window.OjjudaGuestScores)return {ok:false,reason:'unavailable'};
  return window.OjjudaGuestScores.submit(t,e,request.guestId||(request.guestId=crypto.randomUUID()));
 }async function ef(t){if(D.online&&D.user){let{data:r,error:a}=await S.rpc("community_game_ranking",{p_game:t});if(a)throw a;return r||[]}return []}var _r={solitaire:{name:"솔리테어",pinInRanking:true,emoji:"♠",unit:"초",rankingBasis:"difficulty_time",bg:"#E6EDE0",how:"카드를 A부터 K까지 미션칸에 모아요. 초보 1장·보통 3장, 길게 누르면 묶음 이동."},group:{name:"그룹",emoji:"👥",unit:"",bg:"#E6EDE0",test:true,memberOnly:true,how:"그룹을 만들고 가입을 승인해요. 우리끼리 글·사진·동영상과 약속·여행계획을 나눠요."},festival:{name:"축제일정",emoji:"📅",unit:"",bg:"#E8EEDD",test:true,how:"전국 지역축제·대학축제·영화제·박람회를 지도와 캘린더로 확인해요. 지역과 날짜로 골라 보고 관심 행사를 저장해요."},restaurants:{name:"인증맛집",emoji:"🍽️",unit:"",bg:"#E6EDE7",test:true,how:"내 위치에서 가까운 미쉐린·블루리본 선정과 우체국 추천 맛집을 찾아요. 음식 종류·지역별로 고르고 지도와 출처를 확인해요."},archery:{name:"바람의 궁수",emoji:"🏹",unit:"점",rankingBasis:"stage_score",bg:"#E3ECE0",how:"누른 채 조준하고 손을 떼면 발사해요. 10초 뒤에는 자동 발사! 장비에 따라 0.5~2초간 찾아오는 조준 안정 순간을 노려 보세요."},onecard:{name:"원카드",emoji:"▦",unit:"연승",rankingBasis:"current_streak",bg:"#F4EFE6",how:"같은 색이나 숫자를 내고 손의 카드를 먼저 없애요. 항상 5명, 빈자리는 컴퓨터가 채워요. 로그인한 컴퓨터·온라인 대전을 함께 기록하고 이번 달 최고 연승으로 순위를 정해요."},sacheonseong:{name:"사천성",emoji:"🀄",unit:"초",rankingBasis:"stage_time",bg:"#E3ECE0",how:"같은 그림의 패 두 개를 가로·세로로 연결해요. 두 번까지 꺾을 수 있어요. 총 200단계, 십자·계단·고리 등 다양한 모양과 여러 층으로 진행해요. 같은 그림 2장과 4장을 섞어 배치해요. 최고 완료 단계가 우선이고, 같은 단계는 가장 짧은 시간으로 순위를 정해요."},mines:{name:"지뢰찾기",emoji:"🚩",unit:"초",rankingBasis:"difficulty_time",bg:"#EEF1FF",how:"숫자를 보고 지뢰 없는 칸을 모두 열어요. 8개 난이도와 커스텀 · 길게 눌러 깃발 · 두 손가락으로 확대"},saetbyeol:{name:"샛별키우기",emoji:"⭐",unit:"점",bg:"#F3E8FF",how:"작은 불씨를 키워 별로 진화해요. 진화·강화·기억 수집으로 성장 점수를 올려요."},ttang:{name:"월드땅따먹기",emoji:"🟣",unit:"연승",rankingBasis:"current_streak",bg:"#DDC9F5",how:"친구와 각자 폰으로 땅을 넓히며 대결해요."},photo_ttang:{name:"포토땅따먹기",age:19,emoji:"🖼️",unit:"단계",bg:"#DDC9F5",how:"혼자 땅을 넓혀 가려진 사진을 공개해요."},ant:{name:"개미 사냥",emoji:"🐜",unit:"점",bg:"#E8DCC6",how:"집 안으로 들어온 벌레와 쥐를 도구로 쫓아내요. 바늘부터 훈증기까지 21단계 도구가 있고, 화면을 누른 자리를 계속 자동으로 공격해요. 개미·바퀴벌레·지네·쥐 4개 시즌이 이어지고, 보스를 물리치면 다음 시즌이 열려요. 순위는 한 판에 얻은 포인트로 정해요(상위 시즌·보스일수록 높은 점수)."},mole:{name:"두더지 잡기",emoji:"🔨",unit:"점",rankingBasis:"mole_grid_score",bg:"#BFE8C4",how:"두더지 10종은 1~10점이에요. 처음에는 한 마리만 나오고 5초마다 최대 6개까지 늘어요. 점수가 높을수록, 시간이 지날수록 빨라져요. 함정은 누를 때마다 2점이 깎이고, 두 번째면 게임이 끝나요. 순위는 큰 판을 우선하고 같은 크기는 점수순이에요."},runner:{name:"쭈달리기",emoji:"🌊",unit:"점",bg:"#B9EAF1",how:"해마와 함께하는 16:9 바닷속 질주! JUMP로 2단 점프, SLIDE로 급강하하세요. 1300 속도에 도달하면 가운데 회오리로 빨려 들어가 새로운 심해 코스가 열려요. 2·3층 발판을 뛰어오르고 슬라이드로 아래층에 내려오며 끊긴 길과 위험한 장애물을 피하세요. 속도는 무제한! 1300씩 더 빨라질 때마다 새 막이 시작되고, 300씩 빨라질 때마다 장애물과 코스가 촘촘해져요. 빠른 상어와 1초간 시야를 가리는 오징어 먹물도 조심하세요. 진주를 연속으로 12개 모으면 피버가 시작돼요. 하트를 잃으면 콤보 보너스가 사라지고, 마지막 하트에서는 거리와 모은 진주 점수가 기록돼요."},stacker:{name:"탑 쌓기",emoji:"🏗️",unit:"층",bg:"#0b1436",how:"좌우로 움직이는 블록을 눌러서 멈춰요. 아래 블록과 겹친 만큼만 남아요. 딱 맞추면 퍼펙트!"},breakout:{name:"벽돌깨기",emoji:"🎾",unit:"점",bg:"#1F2238",how:"흰색 ?는 공 2배·10배(최대 100개) 또는 관통, 노란색 ?는 받침대 확대 또는 공 속도 −10%, 검은색 ?는 받침대 축소, 공 속도 +10%, 마지막으로 받침대에 닿은 공 하나만 남기기 중 하나예요. 내용은 먹으면 드러나요. 검은 상자는 30% 느리게 떨어져요. 관통은 판에 2번 튕기면 끝. 숫자 벽돌은 2회, ∞는 무적."},spot:{name:"틀린그림찾기",emoji:"🔎",unit:"장",rankingBasis:"picture_clears",bg:"#EEF1FF",how:"하트 3개로 1분 안에 그림마다 다른 곳 6개 또는 10개를 찾아요. 힌트와 30초 연장은 각각 1 ZU예요."},screw: { name: '나사 풀기', emoji: '🔩', unit: '점', bg: '#F6E9DD', how: '박스형은 물건을 돌려 분해하며 같은 색 나사 3개를 상자에 모아요. 평면형은 나사를 선택해 빈 구멍에 옮겨 끼워요. 조각난 철판은 남은 나사를 축으로 회전하고 서로 부딪히거나 걸려요. 나사를 모두 옮겨 아래로 떨어뜨리면 그림이 드러나요.' }},Z=360,he=540,R=null;function Ut(t,e,o,r,a,i){i=Math.min(i,r/2,a/2),t.beginPath(),t.moveTo(e+i,o),t.arcTo(e+r,o,e+r,o+a,i),t.arcTo(e+r,o+a,e,o+a,i),t.arcTo(e,o+a,e,o,i),t.arcTo(e,o,e+r,o,i),t.closePath()}function X(t,e,o,r,a){t.beginPath(),t.ellipse(e,o,r,a,0,0,Math.PI*2)}function af(t,e,o,r){t.fillStyle="#F2B84B",X(t,e,o+1.5,r,r),t.fill(),t.fillStyle="#FFD37A",X(t,e,o,r,r),t.fill(),t.fillStyle="#8C5A1E",t.font=`bold ${Math.round(r*1.1)}px sans-serif`,t.textAlign="center",t.textBaseline="middle",t.fillText("ZU",e,o+.5),t.textBaseline="alphabetic"}function Br(t,e,o,r="left",a="#2E3358"){t.fillStyle=a,t.font="bold 18px sans-serif",t.textAlign=r,t.fillText(e,o,38)}var worldGameAssetRequest=0;
-Qp['bd-hint-retry']=()=>{
- if(!E?.hints?.failed||!jgHintTurn(E))return;
- E.hints.position=null;Je();
-};
-Qp['bd-hint-pick']=action=>{
- if(!E?.hints||!jgHintTurn(E))return;
- const index=Number(action.i),hints=E.hints;
- if(hints.position===E.s && hints.moves?.[index]){hints.index=index;Je();}
-};
+Qp['jg-grade-step']=action=>jgSelectGrade(g.bdGrade+Number(action.step));
 Qp['bd-review-open']=()=>{
  if(!E||E.kind!=='janggi'||!E.over)return;
  E.reviewStep=E.moves.length;E.reviewReturn='result';Je();
+};
+Qp['jg-roster']=action=>jgRoster(action.side);
+Qp['jg-observe']=()=>jgObserve();
+Qp['jg-watch-pause']=()=>jgWatchControl('pause');
+Qp['jg-watch-step']=()=>jgWatchControl('step');
+Qp['jg-continue']=action=>jgContinue(action);
+Qp['jg-preview']=async()=>{
+ if(qt||document.querySelector('.jg-demo')||!document.querySelector('#bd-menu[data-world-board="janggi"]'))return;
+ if(kr()){Gi();Zd(['janggi']);jgLoadTableAudio()}
+ try{
+  const demo=await import('/games/janggi/capture-preview.mjs?v=20270102-fx2');
+  if(!document.querySelector('.jg-demo')&&document.querySelector('#bd-menu[data-world-board="janggi"]')){
+   if(kr()&&Y)void jgTableAudio?.prepare(Y);
+   demo.preview({diagram:jgDiagram,rules:Xe.janggi,paceControl:jgPaceControl,material:jgStyle==='flat'?'oak':jgStyle,
+    sound:jgSound,silence:()=>jgTableAudio?.stop()});
+  }
+ }catch{M('연출을 불러오지 못했어요. 다시 시도해 주세요.')}
+};
+Qp['jg-lessons']=async()=>{
+ const target=document.querySelector('#bd-menu[data-world-board="janggi"]');
+ if(!target||target.dataset.course||document.querySelector('.jg-course'))return;
+ target.dataset.course='1';
+ try{
+  const trainer=await import('/games/janggi/lessons.mjs?v=20270101-jg26');
+  if(target.isConnected&&!document.querySelector('.jg-course')){
+   trainer.lessons({rules:Xe.janggi,diagram:jgDiagram,project:jgProjectBoard,play:jgSound});
+  }
+ }catch{M('묘수 풀이를 열지 못했어요. 다시 시도해 주세요.')}
+ finally{delete target.dataset.course}
+};
+Qp['bd-review-ai']=async()=>{
+ const session=E,step=session?.reviewStep,out=document.querySelector('.jg-comparison');
+ if(session?.kind!=='janggi'||!step||!out||!session.over||out.dataset.busy||session.reviewCache?.has(step))return;
+ out.dataset.busy='1';out.textContent='실전 수 전후의 형세를 읽고 있어요…';
+ try{
+  const record=y2('janggi',session.moves.slice(0,step-1),session.layout||{});
+  if(record.bad)throw Error();
+  const current=()=>session===E&&!session.closing&&out.isConnected&&session.reviewStep===step;
+  const {describePly}=await jgLoadReview();
+  if(!current())return;
+  const actual=session.moves[step-1],estimate=describePly(record.s,actual);
+  session.reviewCache??=new Map();
+  session.reviewCache.set(step,{estimate,why:jgWhy(record.s,actual)});
+  Je();
+ }catch{out.textContent='분석을 마치지 못했어요. 다시 시도해 주세요.';delete out.dataset.busy}
 };
 Qp['bd-review-step']=action=>{
  if(!E||E.kind!=='janggi'||!Number.isInteger(E.reviewStep))return;
@@ -2609,7 +3362,11 @@ function closeWorldGameModal(){
  if(!document.getElementById('bd-root')||!E){dt();return true;}
  const previous=E,root=document.getElementById('bd-root');
  return endWorldBoardSession(previous,()=>{
-  if(E===previous){E=null;Uo();if(document.getElementById('bd-root')===root)dt();window.dispatchEvent(new Event('ojjuda:arcade-rooms-changed'));}
+  if(E===previous){if(previous.kind==="janggi"){
+   if(previous.over&&previous.anim?.film&&!previous.owner)window.OjjudaGuestAccess?.finished();
+   clearTimeout(previous.watchTimer);
+   jgStopMotion(previous);jgStopWorker()
+  }E=null;Uo();if(document.getElementById('bd-root')===root)dt();window.dispatchEvent(new Event('ojjuda:arcade-rooms-changed'));}
   return true;
  });
 }
@@ -3836,7 +4593,7 @@ var Zb=[["all","전체 공개"],["friends","친구만"],["me","나만 보기"]];
  const fallback=$.friends.filter(friend=>friend.id!==previous),choices=friends.length?friends:fallback,friend=choices[Math.floor(Math.random()*choices.length)];
  if(!friend){wave?.remove();return;}
  return await local(friend);
-},"fr-add"(){let t=z("#fr-nick"),e=t.value.trim();if(!e){M("친구 닉네임을 적어 주세요"),t.focus();return}if($.friends.some(o=>o.nick===e)){M("이미 친구예요");return}if($.sent.some(o=>o.nick===e)){M("이미 신청을 보냈어요");return}$.sent.unshift({nick:e,at:Date.now()}),I(),H(),M(e+"님에게 친구 신청을 보냈어요")},charge(){window.OjjudaCharge?.open()},checkin(t,e){if($.lastCheckin!==Xt()){if(D.walletReady){const request=worldRewardRequest();if(!request.owner)return;e.disabled=!0;l0(request).then(o=>{if(!worldRewardCurrent(request))return;$.lastCheckin=Xt(),H(),M(o.ok?`출석 체크 완료! ${o.reward} ZU를 받았어요`:"오늘은 이미 출석했어요")}).catch(o=>{if(!worldRewardCurrent(request))return;console.error(o),e.disabled=!1,M("출석 체크를 하지 못했어요. 잠시 뒤 다시 시도해 주세요")});return}$.coins+=ba.checkin,$.lastCheckin=Xt(),I(),H(),M(`출석 체크 완료! ${ba.checkin} ZU를 받았어요`)}},defvis(t){$.settings.defaultVis=t.v,I(),H()},"profile-save"(){if(!rememberWorldProfileDraft())return;let t=z("#p-nick").value.trim();if(!t){M("닉네임을 적어 주세요"),z("#p-nick").focus();return}Object.assign($.me,{nick:t,bio:z("#p-bio").value.trim()}),g.profileDraft=null,I(),H(),M("프로필을 저장했어요")},reset(){Tt("모든 기록을 지우고 처음 상태로 되돌릴까요?","되돌리기",()=>{try{localStorage.removeItem(gr)}catch{}g.saveT&&clearTimeout(g.saveT),window.removeEventListener("pagehide",Ti);try{indexedDB.deleteDatabase("ojjuda-media")}catch{}location.reload()})},"confirm-ok"(){let t=g.confirmFn;g.confirmFn=null,dt(),t&&t()},close(){closeWorldGameModal()},"bg-close"(t,e,o){o.target===e&&closeWorldGameModal()}},ey=new Set(["diary-post","gb-post","gb-reply-save","intro-save","m-comment","m-save","profile-save"]);function oy(t){for(const field of (t.closest(".compose, .modal, form, .set, .gb-reply, .box, .panel")||document).querySelectorAll("input[type=text], input:not([type]), textarea")){field.value=maskWorldText(field.value);field.dispatchEvent(new Event("input",{bubbles:true}));}return true}document.addEventListener("click",t=>{let e=t.target.closest("[data-act]");if(!e)return;let o=sr[e.dataset.act];o&&(ey.has(e.dataset.act)&&!oy(e)||o(e.dataset,e,t))});document.addEventListener("keydown",t=>{t.key==="Escape"&&z("#modal-root").innerHTML&&closeWorldGameModal(),t.key==="Enter"&&t.target&&t.target.id==="pmsg"&&!t.isComposing&&(t.preventDefault(),Ln["pl-send"]())});document.addEventListener("change",t=>{let e=t.target;if(e.id==="d-file"){g.pendingFile=e.files[0]||null;let o=z("#d-file-name");o&&(o.textContent=g.pendingFile?g.pendingFile.name:"")}if(e.id==="alb-file"){let o=[...e.files];e.value="";let r=g.albumFolder&&g.albumFolder!=="all"&&($.folders||[]).some(a=>a.id===g.albumFolder)?g.albumFolder:null;tc(o,{folder:r}).then(a=>{a.length&&(st(),M(a.length+"개를 올렸어요"))})}if(e.dataset&&e.dataset.set){let[o,r]=e.dataset.set.split(".");$.settings[o][r]=e.checked,I()}});var fm=t=>/relation|does not exist|schema cache|could not find|function/i.test(String(t&&t.message||""))?("서버 준비 중이에요. 잠시 후 다시 시도해 주세요"):null;function ry(){void openWorldSupport("openFeedback")}function iy(){ct(`<div class="mhead"><h3>비밀번호 바꾸기</h3><button class="btn sm ghost" data-act="close">닫기</button></div>
+},"fr-add"(){let t=z("#fr-nick"),e=t.value.trim();if(!e){M("친구 닉네임을 적어 주세요"),t.focus();return}if($.friends.some(o=>o.nick===e)){M("이미 친구예요");return}if($.sent.some(o=>o.nick===e)){M("이미 신청을 보냈어요");return}$.sent.unshift({nick:e,at:Date.now()}),I(),H(),M(e+"님에게 친구 신청을 보냈어요")},charge(){window.OjjudaCharge?.open()},checkin(t,e){if($.lastCheckin!==Xt()){if(D.walletReady){const request=worldRewardRequest();if(!request.owner)return;e.disabled=!0;l0(request).then(o=>{if(!worldRewardCurrent(request))return;$.lastCheckin=Xt(),H(),M(o.ok?`출석 체크 완료! ${o.reward} ZU를 받았어요`:"오늘은 이미 출석했어요")}).catch(o=>{if(!worldRewardCurrent(request))return;console.error(o),e.disabled=!1,M("출석 체크를 하지 못했어요. 잠시 뒤 다시 시도해 주세요")});return}$.coins+=ba.checkin,$.lastCheckin=Xt(),I(),H(),M(`출석 체크 완료! ${ba.checkin} ZU를 받았어요`)}},defvis(t){$.settings.defaultVis=t.v,I(),H()},"profile-save"(){if(!rememberWorldProfileDraft())return;let t=z("#p-nick").value.trim();if(!t){M("닉네임을 적어 주세요"),z("#p-nick").focus();return}Object.assign($.me,{nick:t,bio:z("#p-bio").value.trim()}),g.profileDraft=null,I(),H(),M("프로필을 저장했어요")},reset(){Tt("모든 기록을 지우고 처음 상태로 되돌릴까요?","되돌리기",()=>{try{localStorage.removeItem(gr)}catch{}g.saveT&&clearTimeout(g.saveT),window.removeEventListener("pagehide",Ti);try{indexedDB.deleteDatabase("ojjuda-media")}catch{}location.reload()})},"confirm-ok"(){let t=g.confirmFn;g.confirmFn=null,dt(),t&&t()},close(){closeWorldGameModal()},"bg-close"(t,e,o){o.target===e&&closeWorldGameModal()}},ey=new Set(["diary-post","gb-post","gb-reply-save","intro-save","m-comment","m-save","profile-save"]);function oy(t){for(const field of (t.closest(".compose, .modal, form, .set, .gb-reply, .box, .panel")||document).querySelectorAll("input[type=text], input:not([type]), textarea")){field.value=maskWorldText(field.value);field.dispatchEvent(new Event("input",{bubbles:true}));}return true}document.addEventListener("click",t=>{let e=t.target.closest("[data-act]");if(!e)return;let o=sr[e.dataset.act];o&&(ey.has(e.dataset.act)&&!oy(e)||o(e.dataset,e,t))});document.addEventListener("keydown",t=>{t.key==="Escape"&&!t.target?.closest?.("dialog.jg-lesson[open]")&&z("#modal-root").innerHTML&&closeWorldGameModal(),t.key==="Enter"&&t.target&&t.target.id==="pmsg"&&!t.isComposing&&(t.preventDefault(),Ln["pl-send"]())});document.addEventListener("change",t=>{let e=t.target;if(e.id==="d-file"){g.pendingFile=e.files[0]||null;let o=z("#d-file-name");o&&(o.textContent=g.pendingFile?g.pendingFile.name:"")}if(e.id==="alb-file"){let o=[...e.files];e.value="";let r=g.albumFolder&&g.albumFolder!=="all"&&($.folders||[]).some(a=>a.id===g.albumFolder)?g.albumFolder:null;tc(o,{folder:r}).then(a=>{a.length&&(st(),M(a.length+"개를 올렸어요"))})}if(e.dataset&&e.dataset.set){let[o,r]=e.dataset.set.split(".");$.settings[o][r]=e.checked,I()}});var fm=t=>/relation|does not exist|schema cache|could not find|function/i.test(String(t&&t.message||""))?("서버 준비 중이에요. 잠시 후 다시 시도해 주세요"):null;function ry(){void openWorldSupport("openFeedback")}function iy(){ct(`<div class="mhead"><h3>비밀번호 바꾸기</h3><button class="btn sm ghost" data-act="close">닫기</button></div>
   <div class="field"><label for="np-1">새 비밀번호</label><input class="inp" id="np-1" type="password" autocomplete="new-password" placeholder="6자 이상"></div>
   <div class="field"><label for="np-2">새 비밀번호 확인</label><input class="inp" id="np-2" type="password" autocomplete="new-password"></div>
   <div class="mfoot"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="pw-save">바꾸기</button></div>`,"비밀번호 바꾸기")}async function ny(t){let e=z("#np-1").value,o=z("#np-2").value;if(e.length<6){M("비밀번호는 6자 이상이에요");return}if(e!==o){M("두 비밀번호가 달라요. 다시 확인해 주세요");return}t.disabled=!0;let{error:r}=await S.auth.updateUser({password:e});if(r){console.error(r),t.disabled=!1,M(/same|different/i.test(r.message||"")?"지금과 다른 비밀번호를 정해 주세요":"비밀번호를 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요");return}dt(),M("비밀번호를 바꿨어요")}function sy(){ct(`<div class="mhead"><h3>회원 탈퇴</h3><button class="btn sm ghost" data-act="close">닫기</button></div>

@@ -1,0 +1,66 @@
+/* The two public Janggi help pages share the table palette. */
+:root {
+ color-scheme:light;
+ font:16px/1.65 system-ui,"Noto Sans KR",sans-serif;
+ color:#38291f;
+ background:#f7f3ea;
+}
+* {box-sizing:border-box}
+body {margin:0;word-break:keep-all;overflow-wrap:anywhere}
+nav.standalone-arcade-nav {background:#fffefb;border-bottom:1px solid #dedfd6}
+main {width:min(100% - 28px,740px);margin:clamp(15px,4vw,42px) auto 40px}
+a {text-underline-offset:4px;text-decoration-thickness:1px;color:#1e6352}
+a:hover {color:#154c86}
+a:focus-visible,summary:focus-visible {outline:3px solid #176452;outline-offset:4px}
+header {
+ display:grid;grid-template-columns:1fr clamp(108px,29%,205px);column-gap:10px;
+ align-items:center;border-top:3px double #9f763e;border-bottom:1px solid #bb9666;
+ padding:clamp(15px,3vw,28px) 0;margin-bottom:18px;
+}
+header .series {font-size:.86rem;letter-spacing:.04em;font-weight:750;color:#7c4c1e}
+h1,h2,p {margin:0}
+h1 {
+ font:850 clamp(2.05rem,5.8vw,3.5rem)/1.22 "Noto Serif KR","Batang",serif;
+ letter-spacing:-.04em;margin:3px 0 10px;
+}
+h2 {font-size:1.24rem;line-height:1.5;margin:27px 0 9px}
+header p {color:#554234}
+.lead {max-width:23em;text-wrap:pretty}
+header svg {width:100%;height:auto;align-self:center;grid-row:1/3;grid-column:2}
+.actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.button {
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:11px 23px;min-height:49px;border:1px solid #d6a747;border-radius:12px;
+ background:#ffd575;color:#382b16;text-decoration:none;font-weight:750;
+}
+.button:hover {background:#ffca55;color:#31210b}
+.secondary {background:#fffaf1;border-color:#caaf87;color:#603918}
+.secondary:hover {background:#ffecc6}
+article>p,section>p {margin:8px 0 15px}
+article strong,section strong {color:#182e43}
+.side-c {color:#14509d}
+.side-h {color:#aa2830}
+ol {padding-inline-start:1.5rem;margin:0}
+li {padding-left:.16rem;margin-bottom:8px}
+li::marker {color:#854e1e;font-weight:800}
+table {border-collapse:collapse;text-align:left;font-size:1rem;width:100%;margin:15px 0 10px}
+th,td {padding:12px 9px;border-bottom:1px solid #d6c5ac}
+thead {color:white;background:#273c52}
+tbody th {font-weight:700;white-space:nowrap;min-width:6.8em;color:#46331f}
+details {border-top:1px solid #dbcdb7}
+summary {padding:13px 3px;font-weight:720;cursor:pointer}
+details p {margin:2px 0 17px}
+.note,footer {font-size:.9rem;color:#6a5140;line-height:1.6}
+footer {border-top:1px solid #c7b296;margin-top:26px;padding:14px 0 0}
+footer a,details a {display:inline-block;min-height:36px;line-height:2.25}
+@media(max-width:570px) {
+ main {width:calc(100% - 32px)}
+ header {grid-template-columns:minmax(0,1fr) clamp(92px,29vw,127px);column-gap:5px;margin-bottom:13px}
+ header svg {grid-row:1}
+ header p {font-size:.92rem}
+ .actions {grid-column:1/-1;gap:8px;margin-top:14px}
+ .actions .button {flex:1 0 auto;padding:10px}
+ h2 {margin-top:21px}
+ th,td {font-size:.9rem;padding:9px 6px}
+ tbody th {min-width:6.5em}
+}

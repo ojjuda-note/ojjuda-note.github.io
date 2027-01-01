@@ -9,16 +9,8 @@ const VALUES = Object.freeze({ R: 1300, C: 700, H: 500, E: 300, A: 300, P: 200, 
 const MATE = 100000;
 const TIMEOUT = Symbol('janggi-master-timeout');
 
-// Node limits keep the steps comparable across devices. Wall time also caps
-// latency. A smaller score band makes each successive level more selective.
-export const JANGGI_LEVELS = Object.freeze({
- easy:        { budgetMs: 200,  nodes: 400,    maxDepth: 1,  quiescence: 1, moveMargin: 105, openingMargin: 0,  neuralChance: 0, basicThreatsOnly: true },
- normal:      { budgetMs: 450,  nodes: 1600,   maxDepth: 2,  quiescence: 1, moveMargin: 52,  openingMargin: 0,  neuralChance: 0 },
- hard:        { budgetMs: 1050, nodes: 6400,   maxDepth: 3,  quiescence: 2, moveMargin: 42,  openingMargin: 0,  neuralChance: 0 },
- pro:         { budgetMs: 2700, nodes: 25600,  maxDepth: 5,  quiescence: 3, moveMargin: 12,   openingMargin: 10, neuralChance: 1/3 },
- master:      { budgetMs: 4500, nodes: 102400, maxDepth: 7,  quiescence: 4, moveMargin: 5,   openingMargin: 7,  neuralChance: 2/3 },
- grandmaster: { budgetMs: 7500, nodes: 409600, maxDepth: 10, quiescence: 5, moveMargin: 0,   openingMargin: 5,  neuralChance: 1 }
-});
+import {JANGGI_LEVELS} from './strength.mjs?v=20270102-jg27';
+export {JANGGI_LEVELS};
 
 const sameMove = (a, b) => !!a && !!b && a.f === b.f && a.t === b.t;
 const moveId = move => move.pass ? 8100 : move.f * 90 + move.t;
@@ -35,8 +27,34 @@ function positionKey(state) {
  return `${state.t}|${state.b.map(piece => piece || '.').join('')}|${state.passes || 0}|${state.n}|${shuttleString('c')}|${shuttleString('h')}|${state.bikjangKeys ? JSON.stringify(state.bikjangKeys) : ''}`;
 }
 
+// A strategic preference at the root, never a move filter. Undo restores this
+// short, same-turn history along with the board. Only a quiet move changing
+// exactly two intersections can return the position to an earlier board.
+export function repetitionCosts(state,recent,rules){
+ const cost=new Map();
+ const last=state.shuttle?.[state.t],b=state.b;
+ if(!last||state.n>=JG_PLY_LIMIT-1||state.passes||rules.isCheck(state))return cost;
+ if(last.run>=2&&!b[last.f]&&b[last.t])cost.set(last.t*90+last.f,26);
+ if(!Array.isArray(recent))return cost;
+ for(const board of recent.slice(-12)){
+  if(typeof board!=='string'||board.length!==90)continue;
+  let f=-1,t=-1,valid=true;
+  for(let i=0;i<90;i++){
+   const a=b[i]||'.',prior=board[i];
+   if(a===prior)continue;
+   if(prior==='.'&&f<0)f=i;
+   else if(a==='.'&&t<0)t=i;
+   else{valid=false;break}
+  }
+  if(!valid||f<0||t<0||b[f]!==board[t])continue;
+  const id=f*90+t;
+  cost.set(id,Math.min(112,(cost.get(id)||0)+67));
+ }
+ return cost;
+}
+
 export function analyzeJanggiMasterMove(state, rules, options = {}) {
- const config = JANGGI_LEVELS[options.level] || JANGGI_LEVELS.master;
+ const config = options.profile || JANGGI_LEVELS[options.level] || JANGGI_LEVELS.master;
  const budgetMs = Math.max(60, Math.min(9000, Number(options.budgetMs) || config.budgetMs));
  const maxDepth = Math.max(1, Math.min(12, Number(options.maxDepth) || config.maxDepth));
  const { moves, apply, evaluate, isCheck, isDraw, status } = rules;
@@ -44,11 +62,8 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  const table = new Map(), history = new Int32Array(90 * 90 + 1);
  const killers = Array.from({ length: 24 }, () => []);
  let nodes = 0, depthReached = 0;
- const rankHints = options.rankHints === true;
- let recommendations = [];
  const report = move => ({
-  move, depth: depthReached, nodes, elapsedMs: Date.now() - started,
-  ...(rankHints ? {recommendations} : {})
+  move, depth: depthReached, nodes, elapsedMs: Date.now() - started
  });
 
  if (terminal(state,0)!==null) return report(null);
@@ -180,37 +195,31 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
   return bestScore;
  }
 
- function hintMoves(leaders) {
-  return leaders.map(({move,score})=>
-   score<=-MATE+400 || leaders[0].score-score>=VALUES.P ? {...move,hintRisk:true} : move);
- }
-
+ const avoid=options.repetitionCosts;
  const settlement=passScore(state,0);
- if(settlement>0 && !rankHints)return report({pass:1});
- const rootMoves=(rankHints?settlement!==null:settlement===0)?[...legal,{pass:1}]:legal;
+ if(settlement>0)return report({pass:1});
+ const rootMoves=settlement===0?[...legal,{pass:1}]:legal;
  let root=ordered(state,rootMoves,null,0), chosen=root[0], alternatives=[chosen];
- const counts=!rankHints && config.openingMargin ? openingCounts(state) : null;
+ const counts=config.openingMargin ? openingCounts(state) : null;
  const opening=(state.n<10||!!counts)&&!state.passes&&!isCheck(state);
  const margin=opening && config.openingMargin ? config.openingMargin : config.moveMargin;
  for (let depth=1;depth<=maxDepth;depth++) {
-  const ranked=[], leaders=[];
+  const ranked=[];
   try {
    let best=-Infinity;
    for(const move of root){
     checkTime();
     // A score inside the level’s candidate band must be exact. Fail-low
     // bounds from ordinary alpha-beta cannot be used to pick alternatives.
-    // A hint must beat the third exact score to enter the top three.
-    // A bounded score from an inferior move cannot displace a real candidate.
-    const threshold=rankHints ? (leaders.length<3 ? -Infinity : leaders[2].score) : best-margin-1;
-    const score=-search(apply(state,move),depth-1,-Infinity,-threshold,1);
+    const threshold=best-margin-1;
+    const child=apply(state,move);
+    let score=-search(child,depth-1,-Infinity,-threshold,1);
+    // Apply after the full search, so a bound can never promote a losing
+    // alternative. Preserve mate, point wins, bikjang and forced defences.
+    const penalty=avoid?.get(moveId(move));
+    if(penalty&&Math.abs(score)<MATE-400&&!isDraw(child))score-=penalty;
     const entry={move,score};
     ranked.push(entry);
-    if(rankHints && score>threshold){
-     leaders.push(entry);
-     leaders.sort((a,b)=>b.score-a.score);
-     if(leaders.length>3)leaders.pop();
-    }
     if(score>best){
      best=score;
      if(!depthReached)chosen=move;
@@ -222,19 +231,17 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
    alternatives=margin && (!config.openingMargin || depth>=2) && Math.abs(best)<MATE-400
     ? ranked.filter(entry=>entry.score>=best-margin).map(entry=>entry.move)
     : [chosen];
-   if(rankHints)recommendations=hintMoves(leaders);
    depthReached=depth;
    if(best>=MATE-20)break;
   } catch(error) {
    if(error!==TIMEOUT)throw error;
-   // Keep only fully scored candidates if the first iteration ran out of time.
-   if(rankHints && !depthReached && leaders.length===Math.min(3,root.length))recommendations=hintMoves(leaders);
    break;
   }
  }
- if(!rankHints && depthReached && alternatives.length>1){
+ if(depthReached && alternatives.length>1){
   const random=options.random??Math.random;
-  chosen=pickOpeningMove(alternatives,counts,random);
+  const fresh=avoid?.size?alternatives.filter(move=>!avoid.has(moveId(move))):alternatives;
+  chosen=pickOpeningMove(fresh.length?fresh:alternatives,counts,random);
  }
  return report(chosen);
 }

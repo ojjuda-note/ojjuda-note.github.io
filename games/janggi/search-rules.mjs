@@ -103,7 +103,13 @@ function legalMoves(state,capturesOnly=false){
 // Count cannon mobility only beyond exactly one non-cannon screen.
 function evaluate(state){
  const board=state.b,choKing=board.indexOf('K'),hanKing=board.indexOf('k');
- let score=0;
+ // Han receives 1.5 points. Prefer active horses early and connected soldiers late.
+ let score=-150;
+ let pieces=0;
+ if(state.n<150){
+  for(let i=0;i<90&&pieces<=12;i++)if(board[i])pieces++;
+ }
+ const late=state.n>=150||pieces<=12;
  for(let from=0;from<90;from++){
   const piece=board[from];if(!piece)continue;
   const friendly=cho(piece),enemyKing=friendly?hanKing:choKing;
@@ -132,6 +138,13 @@ function evaluate(state){
    }
    value+=mobility*(type==='H'?7:5)+pressure*10;
   }
+  if(type==='P' && late){
+    const step=friendly?-1:1;
+    if(file(from)>0 && board[from-1]===piece)value+=18;
+    if(rank(from)+step===rank(enemyKing)&&Math.abs(file(from)-file(enemyKing))<=1)value+=9;
+  }
+  if(state.n<18 && type==='H' && rank(from)===(friendly?9:0))value-=14;
+  if(type==='A' && Math.abs(file(from)-4)<=1 && Math.abs(rank(from)-rank(friendly?choKing:hanKing))<=1)value+=8;
   score+=friendly?value:-value;
  }
  return state.t==='c'?score:-score;
