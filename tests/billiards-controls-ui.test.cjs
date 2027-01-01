@@ -491,6 +491,41 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await rivalRecord(),priorRecord);
   assert.equal(await flat.locator('#matchup').isVisible(),true);
   console.log('saved shot retry preserves adaptive opponent and record');
+  // Compare the rolling bed with a fresh draw, without changing the live match.
+  await flat.evaluate(async()=>{
+   const {overhead}=await import('/games/billiards/scene.mjs');
+   const canvas=document.createElement('canvas'),table=overhead(canvas,false);
+   const state={balls:[{n:3,x:0,z:7}],missionPocket:[-25,-50]};
+   const ctx=canvas.getContext('2d'),rect=ctx.roundRect.bind(ctx);
+   let beds=0;
+   ctx.roundRect=(...args)=>{beds++;return rect(...args)};
+   function frame(rolling){
+    table.draw({...state,rollFrames:rolling?[]:null},0,0,false,true,null);
+    return ctx.getImageData(0,0,canvas.width,canvas.height).data
+   }
+   function compare(label){
+    const plain=frame(false),first=frame(true),count=beds;
+    // A canvas copy may round a blended 8-bit channel by one step.
+    for(const pixels of [first,frame(true)]){
+     for(let i=0;i<plain.length;i++){
+      if(Math.abs(plain[i]-pixels[i])>1)throw Error('2D bed mismatch '+label+' byte '+i+' '+plain[i]+' vs '+pixels[i])
+     }
+    }
+    if(count!==beds)throw Error('2D bed redrawn '+label)
+   }
+   compare('pocket');
+   state.balls[0].x=6;compare('moving ball');
+   state.missionPocket=[25,50];compare('new target');
+   state.missionZone=[0,0,5];compare('zone');
+   table.venue('grand');compare('venue');
+   table.zoom(1.5,160,284,0,0);compare('zoom');
+   table.orbit(32);compare('rotation');
+   state.arrivalProgress=.65;
+   const count=beds;
+   frame(true);frame(true);
+   if(beds!==count+2)throw Error('moving camera reused a fixed bed')
+  });
+  console.log('2D rolling bed matches direct pixels and follows camera and targets');
   // Test the film preference in a separate tab, including keyboard skip,
   // a repeated visit without a movie request and the existing explicit on/off values.
   const entry=await context.newPage();

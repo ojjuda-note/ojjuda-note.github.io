@@ -1227,10 +1227,11 @@ export function overhead(canvas,carom){
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
  let reel=null;
  let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day='night',dirty=true;
+ let plate=null,stamp=null;
  const source=deckArt(repaint);
  function repaint(){
   const g=bg.getContext('2d');
-  floorPlan(g,day,bg.width,source(day));dirty=true
+  floorPlan(g,day,bg.width,source(day));stamp=null;dirty=true
  }
  function fit(){
   w=innerWidth;h=innerHeight;
@@ -1260,6 +1261,46 @@ export function overhead(canvas,carom){
  function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
  function line(x,y,u,v,width,c){
   g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+ }
+ // Keep one full-resolution copy for a fixed overhead shot. Moving
+ // cameras and cushion deformations always use the original drawing.
+ function surface(s){
+  const fixed=s.rollFrames&&!s.shotView&&!s.opening&&s.arrivalProgress==null&&!s.marks?.length;
+  const key=fixed?[base,z,rot,px,py,s.missionPocket,s.secondPocket,s.missionZone].join('|'):null;
+  if(key&&key===stamp&&!plate.isContextLost?.()){
+   g.save();g.resetTransform();g.drawImage(plate.canvas,0,0);g.restore();
+   return
+  }
+  g.drawImage(bg,-150,-150,300,300);
+  g.fillStyle='#372420';g.beginPath();g.roundRect(-30,-55,60,110,3);g.fill();
+  g.strokeStyle='#d9ac69';g.lineWidth=.22;g.stroke();
+  g.fillStyle=carom?'#163d63':'#07433b';g.fillRect(-27,-52,54,104);
+  const cloth=g.createRadialGradient(0,-8,2,0,0,58);
+  cloth.addColorStop(0,carom?'#4396ca':'#168c73');cloth.addColorStop(1,carom?'#1a527d':'#08513e');
+  g.fillStyle=cloth;g.fillRect(-25,-50,50,100);flatCushion(g,s.marks,cloth);
+  for(const sign of [-1,1]){
+   for(let k=-3;k<=3;k++)if(k||carom)circle(sign*28.4,k*12.5,.31,'ivory');
+   for(let k=-1;k<=1;k++)circle(k*12.5,sign*53.5,.31,'ivory')
+  }
+  if(!carom)for(const [x,y] of holes){
+   const goal=[s.missionPocket,s.secondPocket].some(p=>p?.[0]===x&&p[1]===y);
+   circle(x,y,2.96,goal?'#ffdc53':'#ad8752');circle(x,y,goal?2.34:2.7,'#080e12')
+  }
+  if(s.missionZone){
+   const [x,y,r]=s.missionZone;
+   g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
+  }
+  if(!key||g.isContextLost?.())return;
+  if(!plate){
+   plate=document.createElement('canvas').getContext('2d');
+   if(!plate)return;
+   plate.canvas.addEventListener('contextlost',()=>{stamp=null});
+   plate.canvas.addEventListener('contextrestored',()=>{stamp=null;dirty=true})
+  }
+  if(plate.isContextLost?.())return;
+  if(plate.canvas.width!==canvas.width)plate.canvas.width=canvas.width;
+  if(plate.canvas.height!==canvas.height)plate.canvas.height=canvas.height;
+  plate.globalCompositeOperation='copy';plate.drawImage(canvas,0,0);stamp=key
  }
  return {
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
@@ -1361,29 +1402,11 @@ export function overhead(canvas,carom){
     reel={x:view.x,z:view.z,ratio,sin:Math.sin(rotation),cos:Math.cos(rotation)};
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
    }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
-   g.drawImage(bg,-150,-150,300,300);
    art(s.tricks?.[0]??s.wake,(x,z)=>{
     const m=g.getTransform();
     return [(m.a*x+m.c*z+m.e)/dpr,(m.b*x+m.d*z+m.f)/dpr,Math.hypot(m.a,m.b)*R/dpr]
    });
-   g.fillStyle='#372420';g.beginPath();g.roundRect(-30,-55,60,110,3);g.fill();
-   g.strokeStyle='#d9ac69';g.lineWidth=.22;g.stroke();
-   g.fillStyle=carom?'#163d63':'#07433b';g.fillRect(-27,-52,54,104);
-   const cloth=g.createRadialGradient(0,-8,2,0,0,58);
-   cloth.addColorStop(0,carom?'#4396ca':'#168c73');cloth.addColorStop(1,carom?'#1a527d':'#08513e');
-   g.fillStyle=cloth;g.fillRect(-25,-50,50,100);flatCushion(g,s.marks,cloth);
-   for(const sign of [-1,1]){
-    for(let k=-3;k<=3;k++)if(k||carom)circle(sign*28.4,k*12.5,.31,'ivory');
-    for(let k=-1;k<=1;k++)circle(k*12.5,sign*53.5,.31,'ivory')
-   }
-   if(!carom)for(const [x,y] of holes){
-    const goal=[s.missionPocket,s.secondPocket].some(p=>p?.[0]===x&&p[1]===y);
-    circle(x,y,2.96,goal?'#ffdc53':'#ad8752');circle(x,y,goal?2.34:2.7,'#080e12')
-   }
-   if(s.missionZone){
-    const [x,y,r]=s.missionZone;
-    g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
-   }
+   surface(s);
    if(s.focus)s.focus.markers.forEach((b,i)=>{
     g.beginPath();g.arc(b.x,b.z,1.5,0,tau);g.lineWidth=.25;
     g.strokeStyle=i?'#7cefff':'#ffcd63';g.stroke()
