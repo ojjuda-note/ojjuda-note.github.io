@@ -1,8 +1,8 @@
 let lastFrame=null,intervals=[],summary="",interrupted=false;
 import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
-import {playAward} from './ribbons.mjs?v=3';
-import {highlightReactions,pocketedWhite,playSeats,scoringCuts,runLight} from './sideline.mjs?v=6';
+import {playAward} from './ribbons.mjs?v=4';
+import {highlightReactions,pocketedWhite,playSeats,scoringCuts,runLight} from './sideline.mjs?v=7';
 import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=5';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {sightLine} from './sight.mjs?v=1';
@@ -2460,7 +2460,7 @@ function listMoments(){
   const at=frame(last.base,last.frames,index,last.world,peak?timeline(last).marks:null);
   const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
   clip={...last,replay:true,anchor:index,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
-  panel.close();dirty=true;hudKey=''
+  beginReplay();dirty=true;hudKey=''
  }
 }
 function showAchievements(){
@@ -2490,7 +2490,7 @@ $('jumpReplay').onclick=()=>{
  if(!last||clip||!arcade||reducedFX?.matches||!ready()&&s.winner===null)return;
  const jump=timeline(last).jump;if(!jump)return;
  if(moving)cameraMode(false);
- panel.close();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
+ beginReplay();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
  dirty=true;hudKey=''
 };
 function returnToResult(){
@@ -2528,10 +2528,15 @@ function deciderName(award){
  return award?.perfect?awardNames.perfect:award?.tier===10?'10연속 결정구':
   award?.skill?.kind==='jump'?'점프 샷':award?.final?'결정구':'명장면'
 }
+// Keyboard and pointer input normally retire the previous cutaway.
+// A direct button activation can arrive without either input event.
+function beginReplay(){
+ clearReaction();clearLight();panel.close()
+}
 function startReel(shot,award){
  const reel=awardReel(shot,timeline(shot).reel,award);
  if(!reel)return false;
- panel.close();clip={...shot,reel,cut:0,replay:true,start:now()};dirty=true;hudKey='';
+ beginReplay();clip={...shot,reel,cut:0,replay:true,start:now()};dirty=true;hudKey='';
  return true
 }
 $('highlights').onclick=()=>{
@@ -2892,7 +2897,7 @@ $('demo').onclick=()=>{
  clip={base,frames,events,direction,power:power/100,contact:[spinX,spinY,elevation],demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
-$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo&&!returnToResult())openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo&&!returnToResult())openMenu();return}if(!last||(!ready()&&s.winner===null))return;beginReplay();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&(clip?.series||clip?.reel?.jump||reviewingResult)&&!panel.open){e.preventDefault();$('replay').click();return}
  if(advice.open)return;

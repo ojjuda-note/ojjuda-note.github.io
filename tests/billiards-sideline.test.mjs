@@ -91,7 +91,11 @@ test('sideline stays silent when hidden or motion is reduced, and skips on the v
   playSeats({CanvasRenderingContext2D:class{},document:{hidden:true},...view},{role:'smile'})()
  }
  const listeners=new Map();
- const canvas={style:{},dataset:{},setAttribute(){},isConnected:false,getContext:()=>({scale(){}}),remove(){this.isConnected=false}};
+ const canvas={style:{},dataset:{},setAttribute(){},isConnected:false,getContext:(kind,options)=>{
+  assert.equal(kind,'2d');
+  assert.equal(options?.willReadFrequently,true);
+  return {scale(){}}
+ },remove(){this.isConnected=false}};
  const view={CanvasRenderingContext2D:class{},innerWidth:411,innerHeight:726,performance:{now:()=>0},
   document:{querySelector:()=>null,createElement:()=>canvas,body:{append(){canvas.isConnected=true}}},
   addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k),
