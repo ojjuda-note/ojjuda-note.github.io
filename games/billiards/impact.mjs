@@ -18,7 +18,7 @@ export function impactBank(ctx){
  const buffers=new Map();
  return kind=>{
   if(!buffers.has(kind)){
-   const pcm=impactPCM(kind,ctx.sampleRate);
+   const pcm=Object.hasOwn(clips,kind)?impactPCM(kind,ctx.sampleRate):frictionPCM(kind,ctx.sampleRate);
    const buffer=ctx.createBuffer(1,pcm.length,ctx.sampleRate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -105,4 +105,69 @@ export function contactVoices(){
 export function distanceMix(depth){
  const far=Number.isFinite(depth)?Math.min(1,Math.max(0,(depth+50)/100)):.5;
  return {level:1-.36*far,cutoff:1-.27*far}
+}
+
+// Small dry friction layers. Keep the original cue transient intact. These
+// are procedural effects, separate from the recorded contact samples.
+export function frictionPCM(kind,rate){
+ const [,name,variant]=/^(pull|chalk|slip)([0-4])$/.exec(kind);
+ const pull=name==='pull',slip=name==='slip';
+ const length=pull?.61:slip?.087:.037;
+ const pcm=new Float32Array(Math.ceil(rate*length));
+ let seed=9371+Number(variant)*751,low=0,mid=0;
+ const alpha=hz=>1-Math.exp(-2*Math.PI*hz/rate);
+ const a=alpha(pull?190:slip?1350:2300),b=alpha(pull?1560:slip?7800:6600);
+ for(let i=0;i<pcm.length;i++){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  const n=seed/2147483648-1,t=i/rate,u=i/(pcm.length-1);
+  low+=a*(n-low);mid+=b*(n-mid);
+  const bed=pull?.78+.14*Math.sin(12*Math.PI*u)+.08*Math.sin(32*Math.PI*u):
+   Math.exp(-4*u)*(slip?.64+.36*Math.cos(82*u+54*u*u):1);
+  const fade=Math.min(1,t*1400,(1-u)*(pull?160:12));
+  pcm[i]=(mid-low)*fade*bed*.72
+ }
+ return pcm
+}
+export function tipMix([side=0,top=0,lift=0],power,index){
+ const slip=lift>0&&lift<8&&top<-.90001;
+ const edge=Math.min(1,Math.hypot(side,top));
+ return {key:(slip?'slip':'chalk')+index%5,level:(slip?.32:.045+.095*edge)*Math.sqrt(power),
+  rate:1+.09*edge-.14*lift/75,delay:slip?.001:.009}
+}
+
+// One source per pull, with a bounded lifetime even if the pointer is lost.
+// The slider only previews sound briefly. Never sustain noise in a dialog.
+export function pullVoice(){
+ let current;
+ function stop(immediate=false){
+  if(!current)return;
+  const {ctx,gain,src}=current,t=ctx.currentTime;
+  current=null;
+  gain.gain.cancelScheduledValues(t);
+  if(immediate)gain.disconnect();else gain.gain.setTargetAtTime(0,t,.004);
+  try{src.stop(t+.025)}catch{}
+ }
+ return {stop,update(ctx,output,bank,p,brief=false){
+  if(!(p>.045)||!output||ctx?.state!=='running')return stop();
+  const t=ctx.currentTime;
+  if(!current){
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   src.buffer=bank('pull0');src.loop=true;
+   filter.type='bandpass';filter.Q.value=.75;gain.gain.value=0;
+   src.connect(filter).connect(gain).connect(output);
+   src.onended=()=>{
+    if(current?.src===src)current=null;
+    src.disconnect();filter.disconnect();gain.disconnect()
+   };
+   src.start(t);current={src,filter,gain,ctx}
+  }
+  const {src,filter,gain}=current;
+  const level=(.009+.085*p*p)*(brief?.7:1);
+  filter.frequency.setTargetAtTime(350+1800*p*p,t,.025);
+  src.playbackRate.setTargetAtTime(.75+.55*p,t,.02);
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(level,t,.015);
+  gain.gain.setTargetAtTime(0,t+(brief?.095:.45),brief?.032:.23);
+  src.stop(t+(brief?.32:2))
+ }}
 }

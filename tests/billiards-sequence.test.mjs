@@ -78,3 +78,65 @@ test('unchanged elevated preview reuses physics, movement and online invalidate'
  assert.equal(read(),2);assert.equal(read(.7),3);s.online=true;
  assert.equal(read(.7),4);assert.equal(read(.7),5)
 })
+
+import {leadChange,winningBall} from '../games/billiards/reactions.mjs';
+import {frictionPCM,pullVoice,tipMix} from '../games/billiards/impact.mjs';
+test('only a verified point after trailing triggers a comeback, on either side',()=>{
+ for(const turn of [0,1]){
+  const shot={scored:true,base:{turn,carom:true,points:turn?[2,1]:[1,2],shots:4}};
+  const tie={shots:5,points:[2,2]},ahead={shots:6,points:turn?[2,3]:[3,2]};
+  const first=leadChange(null,shot,tie);
+  assert.deepEqual(first,{leader:1-turn,comeback:false});
+  Object.assign(shot.base,tie);
+  assert(leadChange(first.leader,shot,ahead).comeback);
+  assert(!leadChange(null,shot,ahead).comeback);
+  assert(!leadChange(first.leader,{...shot,scored:false},ahead).comeback);
+  assert(!leadChange(first.leader,shot,{...ahead,shots:8}).comeback);
+  for(const flags of [{online:true},{carom:false}])
+   assert(!leadChange(first.leader,{...shot,base:{...shot.base,...flags}},ahead).comeback)
+ }
+});
+test('a legal finishing ball wins camera priority over a later incidental pot',()=>{
+ const base={turn:1,rule:9},shot={base,next:{winner:1}};
+ const p={t:15,cx:25,cz:50,duration:21,turn:0},pots=[{...p,n:9},{...p,t:38,cx:-25,n:4}];
+ assert.equal(winningBall(shot),9);
+ assert(pocketView({pots},17,winningBall(shot)).x>0);
+ assert(!pocketView({pots},39,winningBall(shot)));
+ assert(!winningBall({...shot,next:{winner:0}}));
+ base.rule=8;
+ assert.equal(winningBall({base,world:true,won:true}),8);
+ assert(!winningBall({base,world:true,won:false}));
+ assert(!winningBall({...shot,base:{...base,online:true}}))
+});
+test('five dry tip variants, separate miscue, no slip on horizontal draw',()=>{
+ assert.equal(tipMix([0,-1,0],1,0).key,'chalk0');
+ assert.equal(tipMix([0,-1,8],1,0).key,'chalk0');
+ for(const rate of [44100,48000]){
+  const keys=new Set(['pull0']);
+  for(let i=0;i<10;i++)for(const tilt of [0,1])keys.add(tipMix([0,-1,tilt],1,i).key);
+  assert.equal(keys.size,11);
+  const bodies=new Set();
+  for(const key of keys){
+   const pcm=frictionPCM(key,rate);
+   assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+   assert(pcm[0]===0&&pcm.at(-1)===0);
+   const rms=Math.sqrt(pcm.reduce((sum,x)=>sum+x*x,0)/pcm.length);
+   assert(rms>.01&&rms<.25);bodies.add(rms)
+  }
+  assert.equal(bodies.size,11)
+ }
+});
+test('pull reuses one source, silences on cancel, late cleanup ignores the next pull',()=>{
+ const starts=[],stops=[],levels=[],detached=[];
+ const param=()=>({cancelScheduledValues(){},setTargetAtTime(x){levels.push(x)}});
+ const node=()=>({frequency:param(),gain:param(),playbackRate:param(),Q:{},
+  start(){starts.push(this)},stop(t){stops.push(t)},connect(dest){return dest},disconnect(){detached.push(this)}});
+ const ctx={currentTime:1,state:'running',createBufferSource:node,createBiquadFilter:node,createGain:node};
+ const voice=pullVoice(),update=p=>voice.update(ctx,node(),()=>({}),p);
+ update(.2);const soft=levels.at(-2);update(1);assert(levels.at(-2)>soft);
+ update(.25);assert.equal(starts.length,1);
+ update(0);assert.equal(stops.at(-1),1.025);
+ update(.65);starts[0].onended();update(.85);assert.equal(starts.length,2);
+ voice.stop(true);assert.equal(detached.length,4);
+ starts[1].onended();assert.equal(stops.at(-1),1.025)
+});

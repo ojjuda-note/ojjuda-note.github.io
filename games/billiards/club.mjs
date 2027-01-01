@@ -1,8 +1,8 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,shotResult,audienceMood,scoringRun,validRecord} from './reactions.mjs?v=1';
+import {flyBy,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=2';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView} from './flair.mjs?v=7';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices} from './impact.mjs?v=9';
+import {timeline,decorate,cinema,closePass,passTime,pocketView} from './flair.mjs?v=8';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d34';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
@@ -206,13 +206,22 @@ function roll(shot,at){
  rolling.gain.gain.setTargetAtTime(.021*distance.level*Math.min(1,Math.sqrt(weight)/125),t,.048)
 }
 let output,volume,bufferFor,room;
-const contacts=contactVoices();
+const contacts=contactVoices(),pull=pullVoice();
+let maxLatched=false;
+function winding(p,brief=false){
+ if(!arcade||reducedFX?.matches||document.hidden)p=0;
+ if(p===1&&!maxLatched)feedback(0);
+ if(p<.96)maxLatched=false;
+ if(p===1)maxLatched=true;
+ try{pull.update(audio,output,bufferFor,enabled?p:0,brief)}catch{pull.stop()}
+}
+addEventListener('pagehide',()=>winding(0));
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
  const silent=!enabled||document.hidden;
  if(silent){
-  endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
+  pull.stop(true);maxLatched=false;endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
  }
  if(!volume)return;
  const t=audio.currentTime;
@@ -303,7 +312,24 @@ function sound(type,v,ball){
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
   src.start(t+mix.delay);
-  contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});return true
+  contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
+  if(type==='cue'&&arcade&&!reducedFX?.matches){
+   // Feed the same screen position and distance as the strike. Failure of
+   // this optional layer must not trigger a second host strike sound.
+   try{
+    const spin=host?host.anim()?.contact:clip?.contact;
+    const tip=tipMix(spin||[],Math.min(1,v/155),hits.cue-1);
+    const dust=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
+    dust.buffer=bufferFor(tip.key);dust.playbackRate.value=tip.rate;
+    level.gain.value=tip.level*distance.level;
+    dust.connect(level);
+    if(pos){pos.pan.value=pan.pan.value;level.connect(pos).connect(output)}
+    else level.connect(output);
+    dust.start(t+tip.delay);
+    contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()})
+   }catch{}
+  }
+  return true
  }catch{return false}
 }
 // Use the impact frame, not the ball position at the next screen refresh.
@@ -339,7 +365,7 @@ function aim(){
 function sync(){
  const st=host.read();if(st===source)return;source=st;
  const carom=st.mode!=='pool8';
- s={rule:8,carom,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
+ s={rule:8,carom,points:carom?[st.score?.p1,st.score?.p2]:null,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
   shots:st.shots,hand:st.inHand,turn:+(st.turn==='p2'),cue:+(carom&&st.turn==='p2'),
   team:['p1','p2'].map(p=>({stripe:2,solid:1}[st.groups?.[p]]||0)),winner:st.over?.winner??null};
  if(s.hand&&cue().out){
@@ -402,17 +428,25 @@ function react(won){
  reaction.querySelector('.face').setAttribute('d',won?'M20 38l4-4 4 3m9 0 4-4 4 3M28 41q5 9 10-1':'M21 34l6 3-6 2m23-6-6 3 6 2m-15 6q4-6 8-1');
  reaction.hidden=false
 }
-let cancelReaction=null,misses=0,run=null;
+let cancelReaction=null,misses=0,run=null,lastLeader=null;
 function showRun(shot){
  if(mission||shot.base.online)return;
+ const change=leadChange(lastLeader,shot,s);
+ lastLeader=change.leader;
  run=scoringRun(run,shot);
  const badge=$('runBadge');
- badge.hidden=run.count<2||!arcade||reducedFX?.matches;
+ badge.hidden=(!change.comeback&&run.count<2)||!arcade||reducedFX?.matches||document.hidden;
+ badge.toggleAttribute('data-comeback',change.comeback);
  if(badge.hidden)return;
- badge.textContent=players()[run.owner].slice(0,8)+' · '+run.count+'연속 득점';
+ const name=players()[run.owner].slice(0,8);
+ badge.textContent=change.comeback?name+' 역전 · '+s.points[run.owner]+' 대 '+s.points[1-run.owner]:name+' · '+run.count+'연속 득점';
+ if(change.comeback){
+  const score=$(run.owner?'right':'left');
+  score.animate?.([{color:'#fff',textShadow:'0 0 9px #ffd76a'},{color:'#ffe1a2',textShadow:'none'}],{duration:950})
+ }
  badge.dataset.tier=String(run.tier);
  badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:280});
- if(run.count===run.tier&&run.tier>=3&&!shot.cheered)cheer('applause')
+ if((change.comeback||run.count===run.tier&&run.tier>=3)&&!shot.cheered)cheer('applause')
 }
 function clearReaction(){cancelReaction?.();cancelReaction=null}
 function reactToShot(shot){
@@ -428,7 +462,7 @@ addEventListener('pointerdown',clearReaction,true);
 addEventListener('keydown',clearReaction,true);
 addEventListener('pagehide',clearReaction);
 function start(retry=false){
- clearReaction();if(!retry){misses=0;run=null;$('runBadge').hidden=true}
+ clearReaction();if(!retry){misses=0;run=null;lastLeader=null;$('runBadge').hidden=true}
  guided=false;
  crowdPlayer.stop();
  if(!retry){attempt=0;previous=null;showTrail=false}
@@ -461,13 +495,16 @@ function hud(){
  $('replay').textContent=clip?.replay?'다시 보기 종료':'다시 보기';$('new').disabled=!!clip?.demo||!!host&&!ready();
 }
 function arrange(shot){
+ $('runBadge').hidden=true;
  shot.lottery=shot.demo||quiet||followed||!arcade||reducedFX?.matches?1:Math.random();
+ shot.winning=mission?undefined:winningBall(shot);
  const choice=timeline(shot);
- if(arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
+ if(!shot.winning&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
  quiet=choice.accent||followed?4:Math.max(0,quiet-1);
  return shot
 }
 function hit(p){
+ winding(0);
  if(note.includes('두께')||note==='쿠션 방향')until=0;
  const a=angle;contact=[side,top,lift];lastAim=a;lastStriker=p;
  const localStroke=!host&&(!s.turn||level<0)&&haptics;
@@ -510,7 +547,7 @@ const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
- if(!arcade||fx.disabled){crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
+ if(!arcade||fx.disabled){winding(0);crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
  fx.setAttribute('aria-pressed',String(arcade&&!fx.disabled));dirty=true;if(panel.open)highlights()
 }
@@ -616,7 +653,7 @@ function playback(shot,t){
    state.chalk={origin,angle:shot.direction,power:shot.power??.55,contact:shot.contact||[0,0],age:t/17}
   }
   if(!shot.pass&&(!shot.world||!host?.online||shot.replay))
-   state.gapView=pocketView(timeline(shot),t,shot.next?.winner!=null);
+   state.gapView=pocketView(timeline(shot),t,shot.winning);
   if(shot.pass&&(!shot.world||!host?.online||shot.replay)){
    const {ci,other,t:at}=shot.pass,a=state.balls[ci],b=state.balls[other];
    const q=Math.max(0,Math.min(1,(10-Math.abs(t-at))/7));
@@ -724,7 +761,7 @@ function tick(time){
   return 1.06+back*(1-u*u)+.42*Math.sin(Math.min(1,progress/.44)*Math.PI)**2
  };
  if(anim){
-  if(priorAnim!==anim){last=arrange({scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
+  if(priorAnim!==anim){last=arrange({won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
    playerStroke=false;
    if(last.pass&&!host.online)anim.localClock=t=>passTime(t,last.pass);anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
   draw=playback(last,anim.position??anim.i);dirty=true;show=false;
@@ -935,6 +972,7 @@ canvas.onpointerup=e=>{
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
 function charge(p){
+ winding(p);
  const path=p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
  pullHint=path?.path?flightHint(path):path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
  hudKey='';
@@ -976,8 +1014,11 @@ function refreshStrength(){
  const guide=guideSegments(s,angle,[side,top,lift],Number(strength)/100);
  $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
-$('strength').oninput=refreshStrength;
-$('precisionCancel').onclick=()=>precision.close();
+$('strength').oninput=()=>{
+ refreshStrength();
+ if(precision.open)winding(Number($('strength').value)/100,true)
+};
+$('precisionCancel').onclick=()=>{winding(0);precision.close()};
 $('precisionShoot').onclick=()=>{
  if(host)sync();
  const valid=precision.open&&ready()&&precisionState===s&&!moving;
@@ -986,7 +1027,7 @@ $('precisionShoot').onclick=()=>{
  if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
 };
 precision.addEventListener('close',()=>{
- if(!precision.open)precisionState=null;
+ if(!precision.open){precisionState=null;winding(0)}
  if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
  dirty=true
 });

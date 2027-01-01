@@ -23,6 +23,25 @@ export function scoringRun(prev,shot){
  const tier=[10,7,5,3,2,1].find(n=>n<=count)||0;
  return {owner,count,tier}
 }
+// A tie preserves the last outright leader, including across a turn change.
+// Never infer a lead from the number of balls potted in pool.
+export function leadChange(lastLeader,shot,after){
+ const {base,scored}=shot,owner=base.turn,other=1-owner;
+ const before=base.points,points=after?.points;
+ const valid=a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isSafeInteger(n)&&n>=0);
+ if(!base.carom||base.online||!valid(before)||!valid(points)||after.shots!==base.shots+1)
+  return {leader:null,comeback:false};
+ const previous=before[0]===before[1]?lastLeader:Number(before[1]>before[0]);
+ const tie=points[0]===points[1];
+ const leader=tie?previous:Number(points[1]>points[0]);
+ const gained=scored&&points[owner]===before[owner]+1&&points[other]===before[other];
+ return {leader,comeback:!!gained&&!tie&&previous===other&&leader===owner}
+}
+export function winningBall(shot){
+ const {base}=shot;
+ if(base.carom||base.online||shot.demo)return;
+ if(shot.world?shot.won:shot.next?.winner===base.turn)return base.rule
+}
 export function birdCount(misses){return misses===2?2:1}
 function bird(g,x,y,t,look){
  g.save();g.translate(x,y);

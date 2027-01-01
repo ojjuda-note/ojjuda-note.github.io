@@ -152,6 +152,7 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 #runBadge{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 60px));left:50%;translate:-50% 0;padding:4px 12px;white-space:nowrap;border-radius:16px;pointer-events:none;background:#102733e8;color:#94edff;font-size:13px}
 #runBadge[data-tier="3"],#runBadge[data-tier="5"]{color:#ffda80;box-shadow:0 0 10px #ffb12a66}
 #runBadge[data-tier="7"],#runBadge[data-tier="10"]{color:#fff1bf;box-shadow:0 0 14px #f5a53dbd;border:1px solid #ffe59a}
+#runBadge[data-comeback]{color:#fff0bd;border:1px solid #efbe64;background:linear-gradient(110deg,#2c220f,#704216);box-shadow:0 3px 14px #26170850}
 body:has(#crowd:not([hidden])) #runBadge,body.cinematic #runBadge{display:none}
 @media(max-height:540px) and (orientation:landscape){#runBadge{top:5px}}
 body:has(canvas[data-billiard="miss"]) #panel>b:first-child{visibility:hidden}
@@ -213,6 +214,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d42').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d43').catch(e=>{console.error(e);failed()})
 </script></html>
 

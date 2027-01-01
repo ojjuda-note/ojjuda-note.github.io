@@ -71,6 +71,9 @@ export function timeline(shot){
      sparks.length=0;sparks.push({x:(a+c)/2,z:(b+d)/2,t,energy:1})
     }
    }
+  }else if(shot.winning){
+   // Leave the deciding ball unobstructed even if a second ball drops later.
+   accent=''
   }else if(pot&&!n){
    if(roll<.28)accent='void'
   }else if(pot){
@@ -246,7 +249,7 @@ function trail(state,shot,t,ball,index,bolt,scale){
 // Select one shallow pocket entry or the game ball. Keep the original
 // event timestamp and fade to the player's camera before control returns.
 export function pocketView(data,t,winning=false){
- const p=data.pots.at(-1);
+ const p=typeof winning==='number'?data.pots.find(p=>p.n===winning):data.pots.at(-1);
  if(!p||p.trick||(!winning&&Math.abs(p.turn)<2.25))return;
  const age=t-p.t,span=p.duration;
  const q=clamp(Math.min((age+14)/16,(span-age)/Math.max(6,span*.36)));
