@@ -216,7 +216,7 @@ test('late first local cue frames cannot consume the flight to the rack or reset
  assert.ok(from>0&&to>from);
  const step=Function('k','p','m','l','Jt','requestAnimationFrame','f',
   src.slice(from,to)+';return {start:l,position:k.anim.position}');
- for(const lag of [0,8,34,219,450,1200]){
+ for(const lag of [0,8,34,219,450,999]){
   const t=150+lag,game={mode:'local',anim:{}};
   const first=step(game,false,t,0);
   assert.equal(first.position,0);
@@ -230,6 +230,11 @@ test('late first local cue frames cannot consume the flight to the rack or reset
   const online=step({mode:'online',anim:{}},false,t,0);
   assert.equal(online.start,0);
   assert.ok(Math.abs(online.position-(t-140)*.06)<1e-8)
+ }
+ for(const t of [1150,20000]){
+  const skipped=step({mode:'local',anim:{}},false,t,0);
+  assert.equal(skipped.start,0);
+  assert.equal(contactFrame(150,t,true),150)
  }
  assert.equal(contactFrame(150,141,true),150);
  assert.equal(contactFrame(150,142,true),142);

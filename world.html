@@ -1697,7 +1697,7 @@ if(qt){
  // A local shot starts moving when its tip first lands on screen. A
  // delayed first refresh must not play the cue and rack in one callback.
  // Never rebase an online clock or a stroke already shown.
- if(k.mode!=='online'&&!p&&h>=windup-8){l=m-windup;h=windup}
+ if(k.mode!=='online'&&!p&&h>=windup-8&&h<windup+1000){l=m-windup;h=windup}
  if(h<windup){k.anim.strike=60*(1-h/windup),Jt(),k.raf=requestAnimationFrame(f);return}k.anim.strike=void 0,k.anim.position=(h-windup)/(1e3/60),k.mode!=='online'&&k.anim.localClock&&(k.anim.position=k.anim.localClock(k.anim.position)),k.anim.i=Math.floor(k.anim.position);
  // An online shot keeps advancing off screen. Skip only the sounds and
  // vibration that predate the return. A slow visible frame still plays
