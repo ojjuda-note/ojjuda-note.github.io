@@ -1019,7 +1019,7 @@ function preparationKey(p){
 }
 function schedulePreparation(){
  cancelPreparation();
- if(mission||s.online||s.carom||document.hidden||host&&!host.prepare)return;
+ if(mission||s.online||document.hidden||host&&!host.prepare)return;
  const owner=s,p=Number($('strength').value)/100;
  if(!Number.isFinite(p)||p<.05||p>1)return;
  const entry=preparation={owner,key:preparationKey(p)};

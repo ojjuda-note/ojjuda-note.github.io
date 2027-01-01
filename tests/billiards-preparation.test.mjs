@@ -36,13 +36,29 @@ test('embedded pool keeps the entire original trajectory, including online fallb
  }
 });
 
-test('prepared tape is single-use, local only and keyed to all shot inputs and ball state',()=>{
+for(const kind of ['carom4','carom3'])test(kind+' preparation preserves both shooters, cushions, elevation and scoring',()=>{
+ for(const turn of ['p1','p2'])for(const h of [0,1,35,70]){
+  const st=engine.make(kind);st.turn=turn;
+  const q={dx:.6,dy:-.8,v:1732,side:.1,top:.4};
+  const flight=()=>tableStroke(.85,.1,.4,h);
+  const before=structuredClone(st);
+  const {n,result}=run(engine.steps(st,q,true,false,flight(),false,true));
+  assert(n>1);
+  const direct=engine.full(st,q,true,false,flight());
+  assert.deepEqual(result,direct);
+  assert.deepEqual(engine.judge(st,result),engine.judge(st,direct));
+  assert.deepEqual(st,before);
+  assert.deepEqual(engine.full(st,q,true,true,flight()),engine.full(st,q,true,true))
+ }
+});
+
+for(const kind of ['pool8','carom4','carom3'])test(kind+' prepared tape is single-use, local only and keyed to all shot inputs and ball state',()=>{
  const start=world.indexOf(' let prepared=null;',world.indexOf('function tp('));
  const end=world.indexOf(" frame.src='/games/billiards/club.html",start);
  assert(start>0&&end>start);
  const wrapper=Function('game','blTrajectory','rl','kr','go','Ke','blLocalSpeed','Qa',
   'let k=game,frame={},Mo=120,Er=3100;'+world.slice(start,end)+';return frame.club');
- const game={kind:'pool8',st:engine.make('pool8'),names:{p1:'A',p2:'B'},mode:'local'};
+ const game={kind,st:engine.make(kind),names:{p1:'A',p2:'B'},mode:'local'};
  const expect=[.55,.8,0,0,0,28,null];
  let received,steps=0;
  const club=wrapper(game,function*(){steps++;yield;return 'verified'},(...args)=>received=args[4],()=>false,()=>true,()=>({}),()=>1000,()=>true);
@@ -54,6 +70,7 @@ test('prepared tape is single-use, local only and keyed to all shot inputs and b
   club.hit(...other);assert(!received)
  }
  prep();game.st.balls[2].x+=1;club.hit(...expect);assert(!received);
+ prep();game.st.turn="p2";club.hit(...expect);assert(!received);
  prep();club.cancelPreparation();club.hit(...expect);assert(!received);
  const old=club.prepare(...expect);club.cancelPreparation();assert(old());
  game.mode='online';const count=steps;
