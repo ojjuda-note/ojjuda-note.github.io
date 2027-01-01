@@ -361,12 +361,13 @@ function sound(type,v,ball){
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
   src.start(t+mix.delay);
   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
-  if(type==='pot'){
+  // Keep the last three voices available for actual drops even on a break.
+  if(type==='pot'&&contacts.admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
    // the channel without creating a second scoring or pocket event.
    try{
     const tunnel=library.get(audio,pick('return'));
-    if(tunnel&&contacts.admits('pot')){
+    if(tunnel){
      const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
      run.buffer=tunnel;level.gain.value=.089*distance.level;
      run.connect(level);

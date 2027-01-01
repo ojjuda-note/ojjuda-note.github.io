@@ -71,3 +71,21 @@ test('mute also retires charge sources in the middle of a release ramp',()=>{
  voice.stop(true);
  assert.equal(disconnects,1)
 });
+
+import {contactVoices} from '../games/billiards/impact.mjs';
+test('return chutes never consume reserved slots during a three-ball drop',()=>{
+ for(let initial=0;initial<=9;initial++){
+  const pool=contactVoices();
+  let count=0;
+  function play(type){
+   if(!pool.admits(type))return false;
+   pool.track({stop(){}},()=>count--);count++;return true
+  }
+  for(let i=0;i<initial;i++)assert(play(i===8?'cue':'hit'));
+  for(let i=0;i<3;i++){
+   assert(play('pot'));play('return')
+  }
+  assert(count<=12);
+  pool.stop();assert.equal(count,0)
+ }
+});
