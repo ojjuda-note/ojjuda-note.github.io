@@ -14,7 +14,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  let shown,vibes=[];w.navigator.vibrate=n=>vibes.push(n);
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.impacts=[];
- Object.assign(w,await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
  w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);

@@ -1,10 +1,27 @@
-import {cueFX} from './cue-fx.mjs?v=1';
+import {cueFX} from './cue-fx.mjs?v=2';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,guideSegments} from './physics.mjs?v=3d29';
+let guideCache;
+function previewGuide(s,a,contact,p){
+ if(!contact?.[2]||s.online)return guideSegments(s,a,contact,p);
+ const key=[a,p,...contact,s.cue,s.kind,s.embedded,...s.balls.flatMap(b=>[b.n,b.x,b.z,b.out,b.potted,b.dead])].join('|');
+ if(guideCache?.state===s&&guideCache.key===key&&guideCache.preview===s.preview)return guideCache.value;
+ const value=guideSegments(s,a,contact,p);
+ guideCache={state:s,key,value,preview:s.preview};
+ return value
+}
 const tau=Math.PI*2,V=T.Vector3;
+// Contact shadow widens and fades as a ball separates from the cloth.
+// Shared by both renderers; parameters are visual, not adjudication physics.
+export function ballShadow(height=0,drop=0){
+ const h=Number.isFinite(height)?Math.max(0,Math.min(8,height)):0;
+ const d=Number.isFinite(drop)?Math.max(0,Math.min(1,drop)):0;
+ return {x:.09+.14*h,z:.07+.1*h,scale:(1-.72*d)*(1+.12*h),
+  opacity:(1-.9*d)/(1+.65*h+.1*h*h),visible:d<.24};
+}
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=anisotropy;return m;
@@ -843,13 +860,14 @@ export function build(canvas,carom){
     m.scale.setScalar(1-drop*.31);m.position.set(x,R+height-drop*1.62,z);sh.visible=drop<.24;
     m.material.userData.lift.value=height;
     sh.position.set(x+.09-height*keyLight.position.x/95,.03,z+.07-height*keyLight.position.z/95);
-    sh.material.opacity=1/(1+.46*height);
-    sh.scale.setScalar((1-drop*.72)*(1+.12*height))
+    const contactShadow=ballShadow(height,drop);
+    sh.material.opacity=contactShadow.opacity;
+    sh.scale.setScalar(contactShadow.scale)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
     const b=s.focus?.markers[i],m=highlights[i];
-    m.visible=!!b;
+    m.visible=!!b&&!s.gapView;
     if(b)m.position.set(b.x,.13,b.z)
    }
    zone.visible=!!s.missionZone;
@@ -866,7 +884,7 @@ export function build(canvas,carom){
       .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=guideSegments(s,a,contact,p);
+    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
     const end=!s.online&&stop||q;
     ring.material.color.set(end===q?0xfffdf0:0xffb34a);
     lines[0].material.color.set(end===q?0xfff5df:0xffbf6a);
@@ -880,7 +898,7 @@ export function build(canvas,carom){
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
    cueEffects(s,camera);
-   if(s.flightReplay&&!guide&&s.rollFrames){
+   if(s.flightReplay&&!s.gapView&&!guide&&s.rollFrames){
     const j=(s.cue||0)*3,i=Math.floor(s.rollTime);
     const begin=Math.max(0,i-22),end=Math.min(s.rollFrames.length-1,i+5);
     let count=0;
@@ -922,7 +940,7 @@ export function build(canvas,carom){
    }else if(s.gapView){
     const {x,z,blend,distance}=s.gapView;
     const reach=Math.max(10,distance*1.65)/Math.min(1,camera.aspect);
-    closeEye.set(x,reach+R,z+reach*.34);
+    closeEye.set(x,reach+R,z+reach*(s.gapView.pocket?.48:.035));
     closeLook.set(x,R,z);
     broadcast.aspect=camera.aspect;broadcast.fov=camera.fov;
     broadcast.zoom=camera.zoom*(1-blend)+blend;
@@ -1064,7 +1082,7 @@ export function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const {q,object,cue,stop,path}=guideSegments(s,a,contact,p),end=!s.online&&stop||q;
+    const {q,object,cue,stop,path}=previewGuide(s,a,contact,p),end=!s.online&&stop||q;
     if(path){
      g.beginPath();g.moveTo(c.x,c.z);for(const point of path)g.lineTo(point.x,point.z);
      g.lineWidth=.14;g.strokeStyle='#ffdf93';g.stroke()
@@ -1077,13 +1095,28 @@ export function overhead(canvas,carom){
     g.save();g.translate(c.x,c.z);g.rotate(a);g.translate(contact[0]*.7,0);const gap=stroke??(1.5+p*9);
     line(0,gap,0,gap+30,.54,wood);line(0,gap,0,gap+.55,.52,'#638ca9');g.restore()
    }
+   const ballOrigin=b=>{
+    g.translate(b.x,b.z);
+    if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u)+.14*u*(1-u)*4);g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
+   };
+   // Draw every shadow before any ball. A shadow cannot rotate with the
+   // painted label or darken a neighboring ball that was drawn first.
    for(const b of s.balls){
     if(b.out)continue;
-    g.save();g.translate(b.x,b.z);
-    if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u)+.14*u*(1-u)*4);g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
-    g.rotate(-rotation+(b.roll||0));const size=1-(b.drop||0)*.94;g.scale(size,size);
-    if(b.height){circle(.18+b.height*.1,.26+b.height*.08,1.23/(1+b.height*.11),'#0005');g.translate(0,-b.height*.26)}
-    else circle(.18,.26,1.23,'#0005');
+    const cast=ballShadow(b.height,b.drop);
+    if(!cast.visible)continue;
+    g.save();ballOrigin(b);g.translate(cast.x,cast.z);
+    g.scale(cast.scale,cast.scale);g.globalAlpha=cast.opacity;
+    const f=g.createRadialGradient(0,0,0,0,0,2.2);
+    f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');
+    circle(0,0,2.2,f);g.restore()
+   }
+   for(const b of s.balls){
+    if(b.out)continue;
+    g.save();ballOrigin(b);
+    // Jump height is screen-up, independently of the label's roll angle.
+    g.rotate(-rotation);g.translate(0,-(b.height||0)*.26);g.rotate(b.roll||0);
+    const size=1-(b.drop||0)*.94;g.scale(size,size);
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}

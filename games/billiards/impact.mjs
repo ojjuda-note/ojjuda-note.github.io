@@ -74,6 +74,27 @@ export function roomBus(ctx,output){
  }}
 }
 
+// Keep a cue slot and three pocket slots free even at the break.
+export function contactVoices(){
+ const live=new Set();
+ return {
+  admits(type){
+   return live.size<(type==='pot'?12:type==='cue'?9:8)
+  },
+  track(src,release){
+   live.add(src);
+   src.onended=()=>{if(live.delete(src))release()}
+  },
+  stop(){
+   for(const src of [...live]){
+    const done=src.onended;
+    try{src.stop()}catch{}
+    done();
+   }
+  }
+ }
+}
+
 // Distance relative to the centre of the cloth, in table units. Preserve
 // a clear attack on small speakers and avoid boosting near-field peaks.
 export function distanceMix(depth){

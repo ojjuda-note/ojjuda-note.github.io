@@ -243,6 +243,17 @@ function trail(state,shot,t,ball,index,bolt,scale){
  }
 }
 
+// Select one shallow pocket entry or the game ball. Keep the original
+// event timestamp and fade to the player's camera before control returns.
+export function pocketView(data,t,winning=false){
+ const p=data.pots.at(-1);
+ if(!p||p.trick||(!winning&&Math.abs(p.turn)<2.25))return;
+ const age=t-p.t,span=p.duration;
+ const q=clamp(Math.min((age+14)/16,(span-age)/Math.max(6,span*.36)));
+ if(q<=0)return;
+ return {x:p.cx*.94,z:p.cz*.97,blend:q*q*(3-2*q),distance:winning?8:10,pocket:true}
+}
+
 // Search the recorded cue path, including sub-frame minima at break speed.
 // Ignore contacts, jumps over the object and balls already resting together.
 export function closePass({base,frames,events=[],world=false}){
