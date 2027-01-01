@@ -356,3 +356,20 @@ test('wind bell never stacks, drops muted tails and handles a missing stereo nod
  delete ctx.createStereoPanner;ring(1);assert.equal(sources[2].dest.dest,out);
  bell.stop();assert(nodes.every(n=>n.done))
 });
+
+test('studio cue attacks stay distinct across power bands without changing timing or fallback',()=>{
+ for(let i=0;i<15;i++){
+  let previous=0;
+  for(const p of [.025,.16,.31,.32,.48,.73,.74,.85,1]){
+   const fallback=contactMix('cue',155*p,i);
+   const studio=contactMix('cue',155*p,i,0,true);
+   assert.equal(fallback.level,.62*(155*p/155)**.5);
+   assert.deepEqual(studio,{...fallback,level:fallback.level*1.35});
+   assert(studio.level>previous&&studio.level<.84);
+   previous=studio.level
+  }
+ }
+ for(const kind of ['hit','rail','land','jump','reject']){
+  assert.deepEqual(contactMix(kind,100,0,2,true),contactMix(kind,100,0,2,false))
+ }
+});

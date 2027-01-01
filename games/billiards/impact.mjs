@@ -103,7 +103,13 @@ export function jumpStrength(frames,speed){
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0,studio=false){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
- if(type==='cue')return cueMix(energy,index);
+ if(type==='cue'){
+  const mix=cueMix(energy,index);
+  // The 15 studio strikes have quieter attacks than the fallback bank.
+  // Keep tip noise, room sends and collision levels independently scaled.
+  if(studio)mix.level*=1.35;
+  return mix
+ }
  // If the landing reel fails, the short filtered wood transient remains available.
  if(type==='land')return {
   key:index%2?'rail2':'rail',cutoff:540+1100*strength,rate:.78+.13*strength,
