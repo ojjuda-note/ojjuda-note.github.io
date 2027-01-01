@@ -112,7 +112,7 @@ html body .shell > .col > .main { container: park-content / inline-size; }
 #main .park-photo-cards article:has(.save):has(.card-manage) { --top-tools: 88px; }
 /* Expanded text can grow below the face without moving the overlaid controls. */
 #main .park-photo-cards :is(.card-photo-frame, .card-meta, .card-actions) { grid-area: face; }
-#main .park-photo-cards .note-full-body { grid-area: body; }
+#main .park-photo-cards :is(.note-full-body, .park-reading-copy) { grid-area: body; }
 #main .park-photo-cards .photo {
   display: grid;
   grid-template: minmax(0, 1fr) fit-content(45%) / minmax(0, 1fr);
@@ -139,10 +139,13 @@ html body .shell > .col > .main { container: park-content / inline-size; }
   grid-row: 1;
   top: auto;
   min-height: 0;
-  max-width: 100%;
+  max-width: 92%;
   max-height: 100%;
-  margin-inline: 4%;
+  grid-column: 1;
+  justify-self: center;
+  margin-inline: auto;
   min-width: 0;
+  text-align: center;
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: keep-all;
@@ -458,6 +461,7 @@ html[data-oj=park] .note-collection-tabs button {white-space:normal}
 
 /* Read the real words without deciphering the decorative strokes. */
 #main .park-reading-copy {border:1px solid #d7c9b8;letter-spacing:0}
+#main .park-reading-copy[hidden] {display:none!important}
 #main :is(#feed-list,#reply-list) .photo:is(.note-font-handwriting,.ju-font-letter) .card-quote {
   font-family:system-ui,'Noto Sans KR',sans-serif;font-weight:700;color:#211c17;
   background:#fff9ef;letter-spacing:0;text-shadow:none;line-height:1.6;
