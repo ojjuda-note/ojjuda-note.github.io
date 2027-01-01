@@ -4,7 +4,7 @@ const {calendarCases,selectCalendarDate,palette,distinctPalettes}=require('./the
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const proof=process.env.WORLD_DESIGN_PROOF_DIR||'/tmp/world-design-proof';fs.mkdirSync(proof,{recursive:true});
 let world=read('world.html').replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,'').replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
-world=world.replace('</head>','<script>'+read('features/home/agit-hub.js')+'\n'+read('shared/brand/service-banners.js')+'\n'+read('park/world-park-notes.js')+'\n'+read('app/world/world-themes.js')+'\n'+read('shared/games/world-game-rankings.js')+'\n'+read('shared/games/world-game-assets.js')+'\n'+read('features/arcade/arcade-rooms.js')+'\n'+read('app/world/world-navigation.js').split('/* World-only ambient audio;')[0]+'</script></head>');
+world=world.replace('</head>','<script>'+read('features/home/agit-hub.js')+'\n'+read('features/home/agit-sky.js')+'\n'+read('app/world/world-group-tab.js')+'\n'+read('shared/viewport/mobile-viewport.js')+'\n'+read('shared/brand/service-banners.js')+'\n'+read('park/world-park-notes.js')+'\n'+read('app/world/world-themes.js')+'\n'+read('shared/games/world-game-rankings.js')+'\n'+read('shared/games/world-game-assets.js')+'\n'+read('features/arcade/arcade-rooms.js')+'\n'+read('app/world/world-navigation.js').split('/* World-only ambient audio;')[0]+'</script></head>');
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
 world=world.slice(0,boot)+`
  $.me.nick='오쭈다';$.me.bio='오늘도 반가워요.';$.coins=250;D.online=false;S={rpc:async()=>({data:{ok:true,rooms:[],mine:null}})};
@@ -75,39 +75,29 @@ world=world.slice(0,boot)+`
   }
   if(width<900){
    const buttons=await page.locator('.bottomnav>button,.bottomnav>.agit-together-link').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.tab||n.getAttribute('href'),label:n.querySelector(':scope>span').textContent,x:r.x,width:r.width,height:r.height};}));
-   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'hub',label:'오쭈다 라운지'},{id:'arcade',label:'오락실'},{id:'together',label:'나들이'},{id:'my',label:'설정'}],'the main menu has four current destinations');
+   assert.deepEqual(buttons.map(({id,label})=>({id,label})),[{id:'group',label:'그룹 목록'},{id:'arcade',label:'오락실'},{id:'together',label:'나들이'},{id:'my',label:'설정'}],'the main menu has four current destinations');
    assert.ok(buttons.every(b=>b.width>=44&&b.height>=44),'every mobile menu has a reachable touch area');
    assert.ok(Math.max(...buttons.map(b=>b.width))-Math.min(...buttons.map(b=>b.width))<1,'mobile menus have equal widths');
    assert.ok(buttons[0].x<width/4&&buttons.at(-1).x>width/2&&buttons.at(-1).x+buttons.at(-1).width<=width+1,'all four mobile menus span the bottom bar without overflow');
   }
  }
  await page.setViewportSize({width:390,height:850});await page.evaluate(()=>{document.documentElement.dataset.worldTheme='autumn';designFixture.rank();});await page.screenshot({path:path.join(proof,'arcade-mobile.png'),fullPage:true});
- await page.locator('.bottomnav [data-tab=hub]').click();
- assert.equal(await page.evaluate(()=>designFixture.state.tab),'hub');
- assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'hub','the Agit click selects its own destination');
- assert.deepEqual(await page.locator('#agit-daily .agit-life-grid > a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/doori/']);
- assert.equal(await page.locator('#agit-daily h2').innerText(),'일상 둘러보기');
- assert.deepEqual(await page.locator('[data-act=agit-daily][aria-label*="회원 전용"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.v)),[],'the remaining daily tools open to guests');
- const dailyCovers=page.locator('#agit-daily img, .agit-reading-grid img');
- assert.deepEqual(await dailyCovers.evaluateAll(images=>images.map(image=>image.getAttribute('src'))),
-  ['/features/home/theme-illustrations/classic.webp','/features/home/daily-biorhythm.webp','/features/home/daily-fortune.webp']);
- const readings=page.locator('.agit-reading-grid > a');
- assert.deepEqual(await readings.locator('strong').allTextContents(),['바이오리듬','오늘의 운세'],'daily readings');
- for(const width of [320,768,390]){
-  await page.setViewportSize({width,height:850});
-  const boxes=await readings.evaluateAll(cards=>cards.map(card=>{
-   const {x,y,width}=card.getBoundingClientRect();return {x,y,width,fits:card.scrollWidth<=card.clientWidth+1};
-  }));
-  assert.ok(boxes.every(b=>b.width>=44&&b.fits),'the reading link stays readable at '+width);
-  await fits('Hub '+width);
- }
- for(const [width,height] of [[360,740],[390,844],[768,850]]){
+ await page.locator('.bottomnav [data-tab=group]').click();
+ assert.equal(await page.evaluate(()=>designFixture.state.tab),'group');
+ assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'group');
+ const directory=page.locator('#world-group-tab');
+ await directory.locator('a.back').waitFor();
+ assert.equal(await directory.locator('a.back').getAttribute('href'),'/?auth=login&next=groups');
+ assert.equal(await page.locator('ojjuda-app-switcher').count(),0);
+ for(const [width,height] of [[320,740],[360,740],[390,844],[768,850]]){
   await page.setViewportSize({width,height});
-  const nav=await page.locator('.bottomnav').boundingBox();
-  const daily=await page.locator('.agit-reading-grid').boundingBox();
-  assert.ok(daily.y+daily.height<=nav.y,'daily links clear the bottom menu at '+width);
+  await page.waitForFunction(()=>Math.abs(document.getElementById('world-group-tab').getBoundingClientRect().bottom-document.querySelector('.bottomnav').getBoundingClientRect().top)<2);
+  const nav=await page.locator('.bottomnav').boundingBox(),panel=await directory.boundingBox();
+  assert.ok(panel.y+panel.height<=nav.y+1,'the group directory clears the bottom menu at '+width);
+  assert.ok(await directory.evaluate(node=>node.scrollWidth<=node.clientWidth+1),'the group directory fits at '+width);
+  assert.ok(await directory.locator('agit-sky[directory] time').isVisible());
   assert.equal(await page.locator('.bottomnav .agit-together-link').getAttribute('href'),'/doori/');
-  assert.equal(await page.locator('.agit-life-tile--1').isVisible(),false);
+  await fits('Groups '+width);
  }
  await page.setViewportSize({width:390,height:850});
  // The compact reciprocal links live together at the end of Settings.
@@ -156,11 +146,11 @@ world=world.slice(0,boot)+`
  assert.equal(await page.locator('[data-my-group=profile]').count(),0,'guests do not receive a member profile editor');
  assert.equal(await page.locator('[data-my-group=themes],.settings-theme-section,[data-world-theme-settings],[data-act=theme],[data-act=accent]').count(),0,'all manual appearance controls are removed');await fits('mobile settings');
  await page.screenshot({path:path.join(proof,'settings-mobile.png'),fullPage:true});
- // Check Hub -> Settings -> Back before subsection visits add their own history.
+ // Check Groups -> Settings -> Back before subsection visits add their own history.
  await page.getByRole('button',{name:'설정 닫기',exact:true}).click();
- await page.locator('.agit-hub').waitFor();
- assert.equal(await page.evaluate(()=>designFixture.state.tab),'hub','the settings close button returns to the actual previous Agit visit');
- assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'hub','the restored Agit is selected');
+ await page.locator('#world-group-tab').waitFor();
+ assert.equal(await page.evaluate(()=>designFixture.state.tab),'group','the settings close button returns to the actual previous Agit visit');
+ assert.equal(await page.locator('.bottomnav [aria-current=page]').getAttribute('data-tab'),'group','the restored Agit is selected');
  assert.equal(await page.locator('.world-settings-page').count(),0,'the settings screen is closed after history traversal');
  await page.locator('.bottomnav [data-tab=my]').click();await page.locator('.my-hub').waitFor();
  await page.evaluate(()=>{
@@ -185,7 +175,7 @@ world=world.slice(0,boot)+`
  assert.ok(settingsLayout.rowHeights.every(height=>height>=44),'settings rows retain touch-friendly targets');
  await page.screenshot({path:path.join(proof,'settings-desktop.png'),fullPage:true});
  await page.evaluate(()=>Object.assign(designFixture.auth,designFixture.guestAuth));
- await page.locator('.sidenav [data-tab=hub]').click();await page.locator('.agit-hub').waitFor();
+ await page.locator('.sidenav [data-tab=group]').click();await page.locator('#world-group-tab').waitFor();
  // Inspect every theme in the real Arcade, including the dark variant.
  await page.locator('.sidenav [data-tab=arcade]').click();await page.evaluate(()=>{clearInterval(designFixture.state.placeT);designFixture.rank();});
  assert.equal(await page.evaluate(()=>designFixture.state.tab==='place'&&designFixture.state.place?.id==='arcade'),true);

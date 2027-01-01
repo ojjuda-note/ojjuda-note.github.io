@@ -13,7 +13,7 @@ const menuStart = world.indexOf('function Df(){');
 const menuEnd = world.indexOf('function eo(){', menuStart);
 assert.ok(catalogStart > 0 && catalogEnd > catalogStart && menuStart > 0 && menuEnd > menuStart);
 const hubMenuStart = world.indexOf('const renderArcadeMenuOriginal=Df;');
-const hubMenuEnd = world.indexOf('// Keep the new Agit tab', hubMenuStart);
+const hubMenuEnd = world.indexOf('const navigateWorldTabOriginal=', hubMenuStart);
 assert.ok(hubMenuStart > 0 && hubMenuEnd > hubMenuStart);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(test, message, timeout = 2600) {
@@ -58,30 +58,30 @@ async function until(test, message, timeout = 2600) {
     const adultSection = () => panel.querySelector('[data-arcade-games=all]');
     const testIds = ['group','restaurants','festival'];
     assert.deepEqual([...testIds].sort(), Object.entries(w._r).filter(([, game]) => game.test).map(([id]) => id).sort(), 'daily cards remain the complete registered set');
-    const assertDailyInHub = host => {
+    const assertDailyActions = host => {
       assert.equal(host.querySelector('[data-arcade-games=test]'), null, 'daily tools no longer appear in Arcade');
       assert.equal(host.querySelector('[data-arcade-test-heading]'), null, 'no orphan daily heading remains');
       assert.equal(host.querySelectorAll('[data-arcade-games=all] [data-v=archery]').length, 1, 'released archery belongs to solo play');
       assert.equal(host.querySelector('[data-arcade-games=all] [data-v=archery] .game-test-badge'), null);
       const hub = w.document.createElement('div');hub.innerHTML = w.OjjudaAgitHub.markup({},w._r);
-      assert.ok(hub.querySelector('a[href="/doori/"]'), 'Hub keeps the shared outing entrance across access changes');
+      assert.ok(hub.querySelector('[data-act="agit-task"][data-v="visit"]'), 'the directory keeps the outing mission across access changes');
       for (const id of testIds) {
         assert.equal(host.querySelectorAll(`[data-arcade-games] [data-v="${id}"]`).length, 0, id + ' is not duplicated in Arcade');
       }
-      assert.equal(hub.querySelectorAll('[src*=daily-fortune]').length, 1, 'Hub retains the fortune tile');
+      assert.equal(hub.querySelectorAll('a[href="/features/fortune/"]').length, 1, 'the activity panel retains the fortune link');
     };
     const noAdultMenu = (host = panel) => {
       assert.equal(host.querySelector('[data-arcade-adult]'), null, 'access loss removes the complete adult section');
       assert.deepEqual(headings(host), ['전체 게임'], 'no orphan adult heading remains');
       assert.deepEqual([...host.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['all']);
       assert.deepEqual([...host.querySelectorAll('[data-basic-game]')].map(buttonId),adultIds);
-      assertDailyInHub(host);
+      assertDailyActions(host);
     };
     const completeAdultMenu = () => {
       assert.equal(panel.querySelectorAll('[data-arcade-adult]').length, 3);
       assert.deepEqual(headings(panel), ['전체 게임']);
       assert.deepEqual([...panel.querySelectorAll('[data-arcade-games]')].map(grid => grid.dataset.arcadeGames), ['all'], 'restored adult games follow multiplayer');
-      assertDailyInHub(panel);
+      assertDailyActions(panel);
       const section = adultSection();
       assert.doesNotMatch(section.textContent,/성인|19\+/);
       assert.notEqual(w.getComputedStyle(section).display, 'none');

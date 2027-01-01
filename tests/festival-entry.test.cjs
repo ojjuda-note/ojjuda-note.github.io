@@ -21,15 +21,13 @@ vm.runInContext(section('function worldRankGames(','function openWorldBoardGame(
 assert.equal(catalog._r.festival.name,'축제일정');assert.equal(catalog._r.festival.test,true);
 const hub=require('../features/home/agit-hub.js');
 const home=hub.markup({},catalog._r,'2026-12-04');
-const daily=home.match(/<section[^>]*id="agit-daily"[^>]*>([\s\S]*?)<\/section>/)?.[1];
-assert.ok(daily,'the Agit home renders the daily directory');
-const festivalButtons=daily.match(/<button\b[^>]*data-v="festival"[^>]*>[\s\S]*?<\/button>/g)||[];
-assert.equal(festivalButtons.length,0,'the home does not duplicate the outing tools under the app entry');
-const outingEntries=daily.match(/<a\b[^>]*href="\/doori\/"[^>]*>[\s\S]*?<\/a>/g)||[];
-assert.equal(outingEntries.length,1,'the daily directory has one entry to the shared outing app');
-assert.doesNotMatch(outingEntries[0],/game-test-badge|v?\d+\.\d+\.\d+/,'the app entry has no test badge or version');
-const cover=outingEntries[0].match(/<img[^>]*src="([^"?]+)/)?.[1];
-assert.ok(cover&&fs.existsSync(path.join(root,cover)),'the outing cover is shipped with the home');
+assert.match(home,/data-v="visit"[^>]*title="오쭈다 나들이 방문"/);
+assert.doesNotMatch(home,/data-v="festival"|href="\/doori\/"/,'missions do not duplicate the outing tab');
+const menu=section('function worldNavigationMarkup(', 'let agitHomeGreeting=');
+const outingEntries=menu.match(/<a\b[^>]*href="\/doori\/"[^>]*>[\s\S]*?<\/a>/g)||[];
+assert.equal(outingEntries.length,1,'the main navigation has one outing entry');
+assert.match(outingEntries[0],/data-tab="together"/);
+assert.doesNotMatch(outingEntries[0].replace(/<svg[\s\S]*?<\/svg>/g,""),/game-test-badge|v?\d+\.\d+\.\d+/);
 const arcadeGroups=[...catalog.Df().matchAll(/data-arcade-games="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g)];
 assert.equal(arcadeGroups.at(-1)[1],'test','the arcade daily section follows the game grids');
 assert.equal((arcadeGroups.at(-1)[2].match(/data-v="festival"/g)||[]).length,1);
@@ -91,7 +89,7 @@ function routeFixture(){
  const document={documentElement:{dataset:{}},head:{append:node=>resources.push(node)},createElement:tag=>({tagName:tag,remove(){}}),getElementById:()=>null,querySelector:()=>null};
  const boot=vm.createContext({URL,Promise,console,document,setTimeout,clearTimeout,
   window:{OjjudaFestivalSchedule:{open:options=>opens.push(options),close:()=>{closed++;}}},
-  location:{href:'https://ojjuda.kr/world.html?game=festival'},D:{online:false},g:{tab:'hub',place:null},_r:catalog._r,markAgitPageVisit:id=>visits.push(id),
+  location:{href:'https://ojjuda.kr/world.html?game=festival'},D:{online:false},g:{tab:'group',place:null},_r:catalog._r,markAgitPageVisit:id=>visits.push(id),
   worldGameAssetRequest:0,worldClosingGames:null,worldRecommendedRestaurants:null,R:null,worldEntryRouted:false,worldGameEntryGate:()=>true,M:()=>{},
   py:()=>{},H:()=>{rendered++;},sr:{tab:({tab})=>{boot.g.tab='place';boot.g.place={id:tab};}},
   worldParkNotes:null,resolveWorldProfilePhoto:()=>{},m1:()=>{},x1:()=>Promise.resolve(),bm:true});
@@ -106,7 +104,7 @@ function routeFixture(){
  const homeEntry=routeFixture();
  homeEntry.boot.D.online=true;homeEntry.boot.D.user={id:'member'};
  homeEntry.boot.sr['agit-daily']({v:'festival'});
- assert.equal(homeEntry.boot.g.tab,'hub','opening a daily tile keeps the home as its return destination');
+ assert.equal(homeEntry.boot.g.tab,'group','opening a daily action preserves the group directory as its return destination');
  assert.equal(homeEntry.opens.length,0,'home entry waits for the lazy resources');
  await homeEntry.finish();
  assert.deepEqual(homeEntry.visits,['festival']);

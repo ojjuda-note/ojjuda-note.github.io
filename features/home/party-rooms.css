@@ -1,0 +1,70 @@
+/* The shared controls keep their placement on every Agit tab. */
+body.world-redesign:not(:has([data-park-action])) :is(.side,.topbar.ojjuda-service-header,.bottomnav),
+html.world-group-open #modal-root, #party-room-panel {
+  --ink:#352a22;--ink-2:#66564a;--ink-3:#715e50;--line:#d9c7b1;
+  --surface:#fffaf2;--surface-2:#eee1d0;--accent:#d9b987;--accent-soft:#ead7bd;
+  --accent-ink:#805d3a;--on-accent:#292016;--bg:#f3eadc;--paper:#fffaf2;
+  color-scheme:light;color:var(--ink);
+}
+body.world-redesign:not(:has([data-park-action])) :is(.side,.topbar.ojjuda-service-header,.bottomnav) {
+  background:#f3eadc;border-color:#d9c7b1;box-shadow:none;
+}
+body.world-redesign:not(:has([data-park-action])) :is(.sidenav,.bottomnav) > :is(button,a) {
+  color:#66564a;background:none;box-shadow:none;
+}
+body.world-redesign:not(:has([data-park-action])) :is(.sidenav,.bottomnav) > [aria-current="page"] {
+  color:#805d3a;background:none;font-weight:800;
+}
+body.world-redesign:not(:has([data-park-action])) .bottomnav:has(.agit-together-link) {grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(.sidenav,.bottomnav) [data-tab]:has(.party-update) {position:relative}
+.party-update {display:block;width:6px;height:6px;background:#d9b987;border-radius:50%;position:absolute;top:7px;right:5px}
+.bottomnav .party-update {right:calc(50% - 17px);top:4px}
+.arcade-swipe-tip {font-size:12px;color:#66564a;line-height:1.4;margin:0 0 4px;padding:2px 12px}
+.party-share {margin-block:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.party-share span,.party-share input {max-width:100%;font-size:13px;overflow-wrap:anywhere}
+body:has(.party-sheet[open]) {overflow:hidden}
+.party-sheet {
+  box-sizing:border-box;margin:auto;padding:18px 22px 24px;overflow:auto;overscroll-behavior:contain;
+  width:min(94vw,540px);max-width:100%;max-height:min(88dvh,760px);border-radius:22px;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);
+}
+.party-sheet:not([open]) {display:none}
+.party-sheet::backdrop {background:rgb(2 5 16 / .76)}
+.party-sheet>header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.party-sheet>header button {
+  display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);
+}
+
+body.world-redesign dialog.party-sheet[open] {
+  background: #fffaf2; color: #352a22; opacity: 1;
+}
+#party-room-panel h2 {margin:0;font-size:21px;line-height:1.4}
+#party-room-panel [data-party-close] {flex:none;cursor:pointer;padding:0}
+#party-room-panel [data-party-return] {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#party-room-panel [data-party-return] button {min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;font:inherit;cursor:pointer}
+#party-room-panel [data-party-return] [role=status]:not(:empty) {flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+#party-room-panel [data-party-return] input {display:block;width:100%}
+#party-room-panel .arcade-rooms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:10px;background:none;padding:0;border:none}
+#party-room-panel .arcade-rooms > :not(button) {grid-column:1/-1;min-width:0}
+#party-room-panel .arcade-rooms-head {margin:0;flex-wrap:wrap}
+#party-room-panel .arcade-rooms-head p {display:none}
+#party-room-panel .arcade-rooms > button {width:100%;min-height:44px;margin:0;padding:0 5px;font-size:14px;white-space:normal}
+#party-room-panel :is(.arcade-room-card,.arcade-room-empty,.arcade-room-filters select,.inp,.btn:not(.pri)) {
+  background:var(--surface-2);color:var(--ink);border-color:var(--line);box-shadow:none;
+}
+#party-room-panel .btn.pri {background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#party-room-panel .arcade-room-card .arcade-room-buttons:has(>:only-child) {grid-template-columns:1fr}
+#party-room-panel .party-room-login {display:flex;justify-content:center;min-height:48px;text-decoration:none}
+#party-room-panel :is(.arcade-room-retry,.arcade-room-empty,.arcade-room-state) {color:var(--ink-2)}
+#party-room-panel .party-room-notice {color:var(--accent-ink);font-weight:750}
+#party-room-panel :is(select,input) {font-size:16px;box-sizing:border-box;min-width:0}
+#party-room-panel .arcade-room-card.mine {border-color:var(--accent-ink)}
+#party-room-panel .arcade-room-filters {display:grid;grid-template-columns:minmax(0,1fr);margin:0}
+#party-room-panel .arcade-room-filters > * {min-width:0;width:100%}
+#party-room-panel [hidden] {display:none}
+@media(min-width:430px){#party-room-panel .arcade-room-filters{grid-template-columns:130px minmax(0,1fr)}}
+@media(max-width:520px){.party-sheet{padding:14px 16px 22px}}
+@media(prefers-reduced-motion:no-preference){
+  .party-sheet[open] {animation:party-open 145ms ease-out}
+  @keyframes party-open {from {transform:translateY(12px)}}
+}

@@ -24,17 +24,15 @@ test('all four daily missions stay together; the page target rotates in order',(
   }
 });
 
-test('members and guests can open Together directly, and current missions use visible destinations',()=>{
-  for(const guest of [false,true]){
-    for(let offset=0;offset<6;offset++){
-      const day=plus('2026-12-04',offset);
-      const html=hub.markup({}, {festival:{test:true},restaurants:{test:true}},day,{guest});
-      assert.match(html, /href="\/doori\/"[^>]*aria-label="오쭈다 나들이"/);
-      const caption = "<small>맛집 · 축제 · 데이트</small>";
-      assert.ok(html.includes(caption));
-      assert.doesNotMatch(html.replace(caption,""), /(?:인증맛집|데이트코스|축제|맛집|자동추천|코스 추천)|href="\/(?:date|games\/(?:certified-restaurants|festival-schedule))\//);
-      assert.equal(hub.visitTarget(day).id,'apps');
-    }
+test('the outing tab is available directly and the daily mission points to it',()=>{
+  const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
+  assert.match(world,/href="\/doori\/" data-tab="together" aria-label="오쭈다 나들이"/);
+  for(let offset=0;offset<6;offset++){
+    const day=plus('2026-12-04',offset);
+    const html=hub.markup({}, {festival:{test:true},restaurants:{test:true}},day);
+    assert.match(html,/data-v="visit"[^>]*title="오쭈다 나들이 방문"/);
+    assert.doesNotMatch(html,/href="\/(?:date|doori|games\/(?:certified-restaurants|festival-schedule))\//);
+    assert.equal(hub.visitTarget(day).id,'apps');
   }
 });
 
@@ -64,20 +62,20 @@ test('real visits and all four missions persist independently of game preview',a
   for(const preview of [true,false]){
     const storage=new Map(),session=new Map(),pending=[],notices=[],departures=[],openedGames=[],parkOpens=[];
     const model={settings:{agitHub:{stamps:[...priorDays],completed:{},guesses:{}}}};
-    const staleCloud=JSON.stringify(model.settings),host={outerHTML:''},input={value:'',focus(){}};
+    const staleCloud=JSON.stringify(model.settings),host={innerHTML:''},input={value:'',focus(){}};
     let instant='2026-11-13T03:03:00Z',localWrites=0,cloudWrites=0,savedCloud,parkOptions;
     const context={
       sectionReleases:{park:JSON.parse(fs.readFileSync(path.join(__dirname,'../park/version.json'),'utf8'))},
       Date:class extends Date{constructor(...args){super(...(args.length?args:[instant]));}},
       document:Object.assign(new EventTarget(),{documentElement:{dataset:{}}}),
       window:Object.assign(new EventTarget(),{OjjudaAdminPreview:{isEnabled:()=>preview},OjjudaParkNotes:{install(options){parkOptions=options;return{open:mode=>parkOpens.push(mode)};}}}),
-      D:{online:true,user:{id:'member-a'}},$:model,pi:model,g:{tab:'hub'},_r:{spot:{name:'틀린그림찾기'},group:{name:'그룹',test:true}},
+      D:{online:true,user:{id:'member-a'}},$:model,pi:model,g:{tab:'group'},_r:{spot:{name:'틀린그림찾기'},group:{name:'그룹',test:true}},
       sr:{tab:action=>{context.g.tab=action.tab;}},
       localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
       sessionStorage:{getItem:key=>session.get(key)||null,setItem:(key,value)=>session.set(key,value),removeItem:key=>session.delete(key)},
       ua:'member-a',de:{priv:'old-cloud'},pc:false,no:JSON.stringify,
       mi:current=>({priv:{settings:current.settings}}),
-      z:selector=>selector==='#agit-hub-view'?host:selector==='#agit-puzzle-answer'||selector.includes('data-act="agit-baseball-digit"')?input:null,
+      z:selector=>selector==='#agit-directory-activities'?host:selector==='#agit-puzzle-answer'||selector.includes('data-act="agit-baseball-digit"')?input:null,
       Ti:()=>{localWrites++;},M:message=>notices.push(message),
       I(){},ct(){},dt(){},Al:id=>openedGames.push(id),
       location:{assign:url=>departures.push(url)},
@@ -89,14 +87,14 @@ test('real visits and all four missions persist independently of game preview',a
     const update=context.updateAgitProgress;
     context.updateAgitProgress=changed=>{const save=update(changed);if(save)pending.push(save);return save;};
     context.refreshAgitHub();
-    assert.match(host.outerHTML,/3일 연속 방문 \(지난주 포함\)/);
-    assert.match(host.outerHTML,/이번 주 3\/7/);
+    assert.match(host.innerHTML,/3일 연속 방문 \(지난주 포함\)/);
+    assert.match(host.innerHTML,/이번 주 3\/7/);
     context.sr['agit-stamp']();
     assert.deepEqual([...model.settings.agitHub.stamps],[...priorDays,today],`preview=${preview}: a real visit is recorded`);
-    assert.match(host.outerHTML,/2026-11-13 방문 완료/);
-    assert.match(host.outerHTML,/4일 연속 방문 \(지난주 포함\)/);
-    assert.match(host.outerHTML,/이번 주 4\/7/);
-    assert.match(host.outerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
+    assert.match(host.innerHTML,/2026-11-13 방문 완료/);
+    assert.match(host.innerHTML,/4일 연속 방문 \(지난주 포함\)/);
+    assert.match(host.innerHTML,/이번 주 4\/7/);
+    assert.match(host.innerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
     assert.deepEqual(JSON.parse(storage.get('ojjuda-agit-progress-v1:member-a')).stamps,[...priorDays,today]);
     assert.equal(localWrites,1,'attendance is backed up before awaiting cloud storage');
     await Promise.all(pending);
@@ -139,15 +137,15 @@ test('real visits and all four missions persist independently of game preview',a
     context.sr['agit-task']({v:'recommend'});
     assert.deepEqual(openedGames,['spot']);
     await expectCompleted(['baseball','quiz','recommend']);
-    context.g.tab='hub';
+    context.g.tab='group';
     assert.equal(activeHub.visitTarget(today).id,'festival');
     const visitSave=context.markAgitPageVisit('festival');
     context.navigateAgitPage('/world.html?game=festival',visitSave);
     assert.deepEqual(departures,[],'leaving the page waits for the completed visit to save');
     await expectCompleted(missionIds);
     assert.deepEqual(departures,['/world.html?game=festival']);
-    assert.match(host.outerHTML,/aria-valuemax="4" aria-valuenow="4"/);
-    assert.equal((host.outerHTML.match(/ is-done/g)||[]).length,4);
+    assert.match(host.innerHTML,/aria-valuemax="4" aria-valuenow="4"/);
+    assert.equal((host.innerHTML.match(/ is-done/g)||[]).length,4);
     const writesBeforeRepeat=localWrites,cloudBeforeRepeat=cloudWrites;
     for(const mission of missionIds)context.sr['agit-task']({v:mission});
     assert.equal(localWrites,writesBeforeRepeat,'completed mission buttons never repeat saves');
@@ -156,26 +154,26 @@ test('real visits and all four missions persist independently of game preview',a
     assert.equal(model.settings.agitHub.completed[today].length,4);
     model.settings=JSON.parse(staleCloud);
     context.refreshAgitHub();
-    assert.match(host.outerHTML,/이번 주 3\/7/);
+    assert.match(host.innerHTML,/이번 주 3\/7/);
     context.restoreAgitProgress('member-a');
     await Promise.all(pending);
     assert.deepEqual([...model.settings.agitHub.stamps],[...priorDays,today],'a fresh model loaded from stale cloud data recovers today from the local backup');
-    assert.match(host.outerHTML,/4일 연속 방문 \(지난주 포함\)/);
-    assert.match(host.outerHTML,/이번 주 4\/7/);
-    assert.match(host.outerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
+    assert.match(host.innerHTML,/4일 연속 방문 \(지난주 포함\)/);
+    assert.match(host.innerHTML,/이번 주 4\/7/);
+    assert.match(host.innerHTML,/data-act="agit-stamp" disabled>오늘 도장 완료 ✓/);
     assert.deepEqual(JSON.parse(savedCloud).agitHub.stamps,[...priorDays,today],'recovered attendance is saved back to the cloud');
     await expectCompleted(missionIds);
     assert.equal(model.settings.agitHub.guesses[today].length,1,'recovery retains the solved baseball history');
     model.settings=JSON.parse(savedCloud);
     context.refreshAgitHub();
-    assert.match(host.outerHTML,/aria-valuemax="4" aria-valuenow="4"/,'a fresh model loaded at re-entry still shows all four completions');
-    assert.equal((host.outerHTML.match(/ is-done/g)||[]).length,4);
+    assert.match(host.innerHTML,/aria-valuemax="4" aria-valuenow="4"/,'a fresh model loaded at re-entry still shows all four completions');
+    assert.equal((host.innerHTML.match(/ is-done/g)||[]).length,4);
     assert.equal(context.readAgitProgress('member-b'),null,'the backup belongs only to the attendance owner');
     instant='2026-11-13T15:00:00Z';
     context.refreshAgitHub();
     assert.equal(activeHub.kstDate(),'2026-11-14');
-    assert.match(host.outerHTML,/aria-valuemax="4" aria-valuenow="0"/,'the four missions reset at the next Korean midnight');
-    assert.match(host.outerHTML,/data-act="agit-stamp">도장 콕 찍기<\/button>/);
+    assert.match(host.innerHTML,/aria-valuemax="4" aria-valuenow="0"/,'the four missions reset at the next Korean midnight');
+    assert.match(host.innerHTML,/data-act="agit-stamp">도장 콕 찍기<\/button>/);
     for(const mission of missionIds)assert.equal(activeHub.isComplete(model.settings,mission,'2026-11-14'),false);
     assert.deepEqual([...model.settings.agitHub.completed[today]].sort(),[...missionIds].sort(),'the new day keeps yesterday’s completed history');
   }
@@ -322,38 +320,30 @@ test('Agit markup contains one four-mission panel and the daily tools',()=>{
   const games={spot:{name:'틀린그림찾기'},festival:{name:'축제일정',test:true},group:{name:'그룹',test:true,memberOnly:true},poker:{name:'세븐포커',test:true,age:19}};
   const settings={};
   const html=hub.markup(settings,games,date);
-  for(const label of ['오쭈다 라운지','오늘의 추천게임','방문 도장','오늘의 미션','일상','오쭈다 나들이'])assert.ok(html.includes(label),label);
+  for(const label of ['오늘의 추천게임','방문 도장','오늘의 미션','바이오리듬','오늘의 운세','의견 보내기'])assert.ok(html.includes(label),label);
   assert.ok(!html.includes('세븐포커'),'adult games stay out of Daily');
   assert.ok(html.includes('data-act="agit-stamp"'));
   assert.ok(html.includes('data-act="agit-play"'));
   assert.equal((html.match(/class="agit-quest-card /g)||[]).length,4);
   assert.match(html,/축제 페이지 들어가기/);
   assert.doesNotMatch(html,/5번 페이지는|agit-quest-next|agit-quest-label-short/,'no redundant instructions below the missions');
-  for(const section of ['agit-hero','agit-checkin','agit-quest-grid','agit-life-grid','agit-footer'])assert.ok(html.includes(section),section);
-  for(const theme of ['classic','spring','summer','autumn','winter','newyear','seollal','valentine','white','children','parents','teachers','buddha','liberation','chuseok','hangeul','halloween','pepero','christmas'])assert.ok(fs.existsSync(path.join(__dirname,'../features/home/theme-illustrations',theme+'.webp')),theme+' illustrated hero exists');
-  assert.match(html,/theme-illustrations\/autumn\.webp/);
-  assert.doesNotMatch(html,/agit-hero-event-art|agit-hero-season-art|theme-scenes/,'the illustration must be one standalone theme scene');
+  for(const section of ['agit-actions','agit-checkin','agit-quest-grid','agit-reading-grid','agit-footer'])assert.ok(html.includes(section),section);
+  assert.doesNotMatch(html,/<ojjuda-directory|<ojjuda-app-switcher|<agit-sky|모임 찾기/);
   assert.ok(html.includes('data-act="feedback-open"'));
-  assert.match(fs.readFileSync(path.join(__dirname,'../world.html'),'utf8'),/\/features\/home\/agit-hub\.js\?v=[\w-]+/);
-  assert.ok(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8').includes("url.searchParams.set('tab', 'hub')"),'the main entry must open the Agit first');
+  const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
+  assert.match(world,/\/features\/home\/agit-hub\.js\?v=[\w-]+/);
+  assert.match(world,/\/app\/world\/world-group-tab\.js\?v=[\w-]+/);
 });
 
-test('occasion headline and Ojjuda copy replace the everyday greeting',()=>{
-  const previous=global.OjjudaThemes;
-  try{
-    global.OjjudaThemes={
-      seasonFor:()=> 'autumn',resolve:()=> 'pepero',
-      catalog:{pepero:{name:'빼빼로데이',headline:['달콤한','안부 하나.'],copy:'빼빼로 하나, 마음 한 조각. 오쭈다에서 나눠요.'}}
-    };
-    const html=hub.markup({}, {}, '2026-11-10');
-    assert.match(html,/<h1><span class="agit-hero-highlight">달콤한 <em>안부 하나\.<\/em><\/span><\/h1>/);
-    assert.match(html,/빼빼로 하나, 마음 한 조각\. 오쭈다에서 나눠요\./);
-    assert.match(html,/data-agit-theme="pepero"/);
-    assert.doesNotMatch(html,/오늘도 <em>잘 왔어!<\/em>/);
-  }finally{
-    if(previous)global.OjjudaThemes=previous;
-    else delete global.OjjudaThemes;
-  }
+test('the activity dialog opens both daily panels or just the requested weekly challenge',()=>{
+  const daily=hub.markup({}, {},date,{expanded:true,weekly:true,greeting:'오늘도 <반가워요>'});
+  assert.match(daily,/data-agit-home-copy>오늘도 &lt;반가워요&gt;/);
+  assert.match(daily,/id="agit-calendar" open/);
+  assert.match(daily,/id="agit-missions"[^>]* open/);
+  assert.doesNotMatch(daily,/id="agit-competition" open/);
+  const week=hub.markup({}, {},date,{expanded:true,weekly:true,challenge:true});
+  assert.match(week,/id="agit-competition" open/);
+  assert.doesNotMatch(week,/id="agit-(calendar|missions)"[^>]* open/);
 });
 
 test('compact mission cards keep their actions and show completion once',()=>{
@@ -372,15 +362,8 @@ test('compact mission cards keep their actions and show completion once',()=>{
   assert.doesNotMatch(cards.join(''),/agit-quest-number/,'decorative numbers do not consume space');
 });
 
-test('themed hero uses narrow inline white highlights without masking the artwork',()=>{
-  const css=fs.readFileSync(path.join(__dirname,'../features/home/agit-hub.css'),'utf8');
-  const js=fs.readFileSync(path.join(__dirname,'../features/home/agit-hub.js'),'utf8');
+test('the activity dialog keeps versioned resources and immediate puzzle saves',()=>{
   const world=fs.readFileSync(path.join(__dirname,'../world.html'),'utf8');
-  assert.doesNotMatch(css,/\.agit-hero-story::before\{/);
-  assert.match(css,/\.agit-hero-story \.agit-hero-highlight\{[^}]*padding:0 \.04em/);
-  assert.match(css,/box-decoration-break:clone/);
-  assert.match(js,/class="agit-hero-highlight"/);
-  assert.match(js,/class="agit-hero-highlight agit-hero-highlight--copy"/);
   assert.match(world,/agit-hub\.css\?v=[\w-]+/);
   assert.match(world,/agit-hub\.js\?v=[\w-]+/);
   assert.match(world,/updateAgitProgress\(hub\.complete\(\$\.settings,id==='baseball'\?'baseball':'quiz'\)\|\|id==='baseball'\)/,'baseball wins also trigger an immediate save');
@@ -403,14 +386,11 @@ test('only members record missions and guests see a clear login action',()=>{
  assert.doesNotMatch(page,/href="\/star\/"/);
 });
 
-test('a guest can discover the Arcade from the main Agit entrance before creating an account',()=>{
-  const guest=hub.markup({}, {}, date, {guest:true});
-  assert.match(guest,/<nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기<\/button>/);
-  assert.doesNotMatch(guest,/href="\/park\/">오쭈다 마음/);
-  assert.doesNotMatch(guest,/href="\/pajang\/">오쭈다 소개팅/);
-  assert.match(guest,/href="\/\?auth=signup&next=world&from=agit">회원가입/);
-  assert.match(guest,/href="\/\?auth=login&next=world&from=agit">로그인/);
-  assert.doesNotMatch(hub.markup({}, {}, date),/class="agit-entry-primary"/,'keep the member entrance unchanged');
+test('guest activities point to login and never expose member actions or other apps',()=>{
+  const guest=hub.markup({}, {}, date, {guest:true,weekly:true});
+  assert.match(guest,/href="\/\?auth=login&amp;next=world&amp;from=agit">로그인/);
+  assert.doesNotMatch(guest,/data-act="agit-(week|replay|play|task)"|href="\/(park|pajang)\/"/);
+  assert.doesNotMatch(hub.markup({}, {}, date),/id="agit-entry-login"/);
 });
 
 test('daily personal games stay on device, separated by account and Play scope', t=>{
