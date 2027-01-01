@@ -61,7 +61,7 @@ test('A saved route plays, stops and restores the map without sending coordinate
  assert.match(await page.locator('#trackReadings').innerText(),/걷기/);
 });
 
-for (const [width,height] of [[320,568],[390,844]]) {
+for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768]]) {
   test(`Water actions fit and respond to taps after +200 mL at ${width}x${height}`, async t => {
     const {page,click,saved} = await open(t,'/lifetime/',[],{viewport:{width,height},hasTouch:true});
     const actions = page.locator('#sheet .inlineActions');
