@@ -1020,7 +1020,7 @@ function listMoments(){
  const contactList=[];
  const number=i=>last.base.balls[i]?.n;
  if(last.pass){
-  const {ci,other,t}=last.pass,text=t.toFixed(2)+'초 · 아슬아슬한 순간';
+  const {ci,other}=last.pass,t=last.pass.t/60,text=t.toFixed(2)+'초 · 아슬아슬한 순간';
   moment.add(new Option(text,String(t)));
   contactList.push({label:text,ids:[number(ci),number(other)]})
  }

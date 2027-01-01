@@ -76,3 +76,19 @@ test('sound becomes softer and darker with distance, bounded even outside the ta
  assert.deepEqual(distanceMix(NaN),distanceMix(0));
  assert.deepEqual(distanceMix(-200),distanceMix(-50))
 });
+
+import {readFileSync} from 'node:fs';
+test('near-pass scene displays seconds and returns to its interpolated frame',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const list=src.slice(src.indexOf('function listMoments()'),src.indexOf('function showAchievements()'));
+ const base=missionRack(1),shot=shoot(base,Math.PI/2-.208,.45,.8,0,45);
+ const last={...shot,base};last.pass=closePass(last);
+ const moment={options:[],replaceChildren(){},add(option){this.options.push(option)}};
+ const show=Function('last','moment','Option','ready','frame','panel','now',`
+  let clip=null,dirty=false,hudKey='';
+  ${list}
+  listMoments();moment.selectedIndex=1;moment.value=moment.options[1].value;moment.onchange();return clip`);
+ const clip=show(last,moment,function(label,value){Object.assign(this,{label,value})},()=>true,()=>base,{close(){}},()=>10000);
+ assert(clip.focus.label.startsWith('0.30초'));
+ assert(Math.abs((clip.paused-clip.start)*.03-last.pass.t)<1e-8)
+});
