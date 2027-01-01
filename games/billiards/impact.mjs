@@ -26,9 +26,25 @@ export function impactBank(ctx){
  }
 }
 
+// Two original strikes, five variations each, continuously interpolated
+// between touch, drive and break. Keep the impact frame and vary the tail.
+const tipRates=[0,.012,-.014,.005,-.007],tipBrightness=[1,.97,1.025,.99,1.015];
+function cueMix(p,index){
+ const n=index%5,second=index%2;
+ const drive=Math.min(1,p*2),hard=Math.max(0,p*2-1);
+ return {
+  key:second?'cue2':'cue',
+  cutoff:(1850+3600*drive+5800*hard)*tipBrightness[n],
+  rate:.963+.032*drive+.041*hard+tipRates[n],
+  level:(second?.556:.62)*p**.5,
+  decay:(.050+.059*drive+.050*hard)*tipBrightness[n],
+  delay:0
+ }
+}
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
+ if(type==='cue')return cueMix(energy,index);
  // A cloth landing is a short, damped thud. Reuse the wood transient
  // with a lower band and cut its tail so successive bounces stay distinct.
  if(type==='land')return {
@@ -37,11 +53,11 @@ export function contactMix(type,speed,index,cluster=0){
  };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
  const choice=hit?(energy<.23?['hit4','hit']:['hit2','hit3']):[type,type+'2'];
- const gain=pot?.24+.13*strength:(rail?.102:hit?.57:.62)*energy**(rail?.64:.48);
+ const gain=pot?.24+.13*strength:(rail?.102:.57)*energy**(rail?.64:.48);
  return {
   key:choice[index%2],
   cutoff:rail?1250+1650*strength:pot?5200+3200*strength:
-   hit?(3400+8700*strength)/(1+.095*cluster):2700+6200*strength,
+   (3400+8700*strength)/(1+.095*cluster),
   rate:(hit?1.015:rail?1.06:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
   level:gain/Math.sqrt(1+1.15*cluster),
   delay:hit?[0,.0015,.003,.0045,.006,.008,.010,.012][Math.min(cluster,7)]:0

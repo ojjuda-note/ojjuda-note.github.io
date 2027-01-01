@@ -88,3 +88,23 @@ test('cue and target diverge in stereo with bounded energy, including the second
  assert(rollMix(a,b,false,0,table)[1]);
  b[5]=1;assert.deepEqual(rollMix(a,b,false,0,table),[null,null])
 });
+
+test('cue force shapes attack and decay without clipping or shifting onset',()=>{
+ const keys=new Set(),profiles=new Set();
+ for(let i=0;i<10;i++){
+  let last={cutoff:0,level:0,decay:0,rate:0};
+  for(let p=5;p<=100;p++){
+   const m=contactMix('cue',155*p/100,i);
+   assert.equal(m.delay,0);
+   assert(m.cutoff>last.cutoff&&m.level>last.level&&m.rate>last.rate&&m.decay>last.decay);
+   assert(m.level<=.62&&m.decay<=.165&&m.rate<1.06);
+   keys.add(m.key);
+   if([12,55,100].includes(p))profiles.add([m.cutoff,m.rate,m.decay].join('/'));
+   last=m
+  }
+  assert.deepEqual(last,contactMix('cue',310,i));
+  assert.notEqual(last.key,contactMix('cue',155,i+1).key)
+ }
+ assert.equal(keys.size,2);
+ assert.equal(profiles.size,15)
+});

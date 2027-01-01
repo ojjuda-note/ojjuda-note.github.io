@@ -77,3 +77,17 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' two players and a read
   else assert.deepEqual(p.calls,['page-exit','game_tick','game_leave'])
  }
 });
+
+test('cue sound and stroke share strength on local and network shots through MAX',()=>{
+ const {speed,power}=Function(html.slice(start,end)+';return {speed:blLocalSpeed,power:blCuePower}')();
+ for(const online of [false,true]){
+  let prev=0;
+  for(let n=5;n<=100;n++){
+   const p=n/100,q=power(Math.round(online?120+2980*p:speed(p)),online);
+   assert.ok(Math.abs(p-q)<.0006&&q>prev);
+   prev=q
+  }
+  assert.equal(prev,1);
+  assert.equal(power(3100,online),1)
+ }
+});
