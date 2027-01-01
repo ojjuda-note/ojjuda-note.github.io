@@ -14,7 +14,7 @@ test('mission course through all 10 stages',async()=>{
  let shown;
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
- Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
  const createCrowd=w.crowdVoice,voices=[];
  w.crowdVoice=()=>{const player=createCrowd();voices.push(player);return player};
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
@@ -80,7 +80,7 @@ for(const roll of [.05,.38,.82])test('optional sideline advice, response and hig
  Object.defineProperty(w.performance,'now',{value:()=>time});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
- Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=n=>{time+=n;tick(time)};
@@ -122,7 +122,7 @@ test('daily records survive reload, stay separate, and a stale tab cannot overwr
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
   globalThis.location={search};Date.now=()=>start;
   Object.assign(w,await import('../games/billiards/mission.mjs?day-test'));
-  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
   w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
   const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
   const hit=p=>{
@@ -163,7 +163,7 @@ test('precision practice is unranked and fixed power survives stage selection an
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
   globalThis.location={search};Date.now=()=>start;
   Object.assign(w,await import('../games/billiards/mission.mjs?precision-ui-test'));
-  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
   w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
   const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
   init();el('menu').click();
@@ -200,7 +200,7 @@ test('stroke challenge counts retries but ignores demos, replay, abandoned round
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
   globalThis.location={search};Date.now=()=>start;
   Object.assign(w,await import('../games/billiards/mission.mjs?round-test'));
-  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
   w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
   const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
   const step=ms=>tick(time+=ms),shoot=p=>{

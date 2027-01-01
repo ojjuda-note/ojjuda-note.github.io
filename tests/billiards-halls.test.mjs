@@ -45,7 +45,7 @@ test('a room has one physical floor and four walls at every camera elevation',()
  globalThis.document={createElement:()=>({...g.canvas,getContext:()=>g})};
  try{
   const scene=new T.Scene(),sky=skyPass(T,scene,false),map=new T.Texture({width:1664,height:1224});
-  const floor=scene.children.find(n=>n.isMesh),walls=scene.children.filter(n=>n.isGroup);
+  const floor=scene.children.find(n=>n.material?.uniforms?.finish),walls=scene.children.filter(n=>n.isGroup);
   assert.equal(floor.position.y,floorY);
   assert.equal(walls.length,4);
   const eye=new T.PerspectiveCamera(55,16/9,.12,1600),axis=new T.Vector3();

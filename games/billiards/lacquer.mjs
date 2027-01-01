@@ -1,4 +1,4 @@
-import {wallUV} from './interior.mjs?v=1';
+import {wallUV} from './interior.mjs?v=2';
 // Sample the venue already bound as the background, plus reflections of
 // the ceiling rack, the real cue and the nearest ball. One pass per ball.
 const varyings=`

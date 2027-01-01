@@ -1,5 +1,5 @@
 import {windStrike} from './panorama.mjs?v=3';
-import {halfLength,architecture,deckSurface,elevations,windowMap,wallUV} from './interior.mjs?v=1';
+import {halfLength,architecture,deckSurface,elevations,windowMap,wallUV} from './interior.mjs?v=2';
 import {halls,sceneryClock} from './halls.mjs?v=1';
 import {environment,loadPlanet} from './scenery.mjs?v=1';
 

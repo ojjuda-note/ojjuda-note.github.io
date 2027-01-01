@@ -132,10 +132,32 @@ export function architecture(T,scene,panes){
   group.add(pieces,seats);
   return {group,pieces,seats,glass,yaw,radius,distance}
  });
+ // Downward-facing ceiling. From above, the top of the room is open
+ // to the broadcast camera. A roof terrace remains open to the sky.
+ const ceiling=new T.Mesh(new T.PlaneGeometry(2*halfWidth,2*halfLength),
+  new T.MeshPhongMaterial({specular:0x15131a,shininess:12}));
+ ceiling.position.y=53;ceiling.rotation.x=Math.PI/2;scene.add(ceiling);
+ const coffer=new T.InstancedMesh(unit,metal,35);
+ coffer.frustumCulled=false;scene.add(coffer);
+ let roof=false;
  const pose=new T.Object3D(),tint=new T.Color();
  function furnish(key){
   const {wood,light,trim,metal}=finishFor(key);
   const terrace=key==='roof',tank=key==='abyss'||key==='orbit',open=key==='grand'||key==='hanok'||key==='hotel'||key==='lodge';
+  roof=terrace;
+  ceiling.material.color.setHex(trim).multiplyScalar(.37);
+  coffer.count=0;
+  for(let i=-3;i<=3;i++)for(const cross of [true,false]){
+   const n=i*(cross?32:29);
+   for(const inlay of [false,true]){
+    pose.position.set(cross?0:n,inlay?51.65:52.42,cross?n:0);
+    pose.scale.set(cross?210:inlay?.31:2.6,inlay?.18:1.36,!cross?248:inlay?.31:2.6);
+    pose.updateMatrix();
+    coffer.setMatrixAt(coffer.count,pose.matrix);
+    coffer.setColorAt(coffer.count++,tint.setHex(inlay?metal:trim).multiplyScalar(inlay?.66:.59))
+   }
+  }
+  coffer.instanceMatrix.needsUpdate=coffer.instanceColor.needsUpdate=true;
   for(const [i,{radius,pieces,seats}] of facing.entries()){
    const club=i===2||(!outside(key)&&i!==0);
    pieces.count=seats.count=0;
@@ -193,6 +215,7 @@ export function architecture(T,scene,panes){
   }
  }
  function show(camera){
+  ceiling.visible=coffer.visible=!roof&&camera.position.y<51;
   for(const {group,yaw,distance} of facing)group.visible=elevationVisible(yaw,distance,camera.position)
  }
  return {furnish,show}

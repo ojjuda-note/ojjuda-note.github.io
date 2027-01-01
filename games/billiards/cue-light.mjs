@@ -3,12 +3,12 @@
 export function lightCue(T,cloth,maple){
  const tip={value:new T.Vector4()},flux={value:new T.Vector4()},tint={value:new T.Color()};
  const shaft={value:new T.Vector4()};
- const pools={value:new T.Vector4()},exposure={value:0};
+ const pools={value:new T.Vector4()},exposure={value:0},switchOn={value:-1};
  cloth.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{tip,flux,tint,pools,exposure});
+  Object.assign(shader.uniforms,{tip,flux,tint,pools,exposure,switchOn});
   shader.vertexShader='varying vec2 clothPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nclothPoint=(modelMatrix*vec4(transformed,1.)).xz;');
-  shader.fragmentShader='varying vec2 clothPoint; uniform vec4 tip,flux,pools; uniform vec3 tint; uniform float exposure;\n'+shader.fragmentShader;
+  shader.fragmentShader='varying vec2 clothPoint; uniform vec4 tip,flux,pools; uniform vec3 tint; uniform float exposure,switchOn;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 warpUv=vMapUv;
    float bounce=0.;
@@ -37,6 +37,14 @@ export function lightCue(T,cloth,maple){
      outgoingLight*=1.+exposure*(.57*broad-.24);
      outgoingLight+=exposure*(core*.068+broad*.023)*vec3(1.,.83,.42);
     }
+    if(switchOn>=0.){
+     vec3 lit=smoothstep(vec3(.09,.31,.53),vec3(.21,.43,.65),vec3(switchOn));
+     vec3 distanceToBulb=vec3(32.,0.,-32.)+clothPoint.y;
+     vec3 lobe=exp(-distanceToBulb*distanceToBulb*.0032);
+     float edge=1.-smoothstep(9.,36.,abs(clothPoint.x));
+     outgoingLight*=.48+.52*switchOn;
+     outgoingLight+=vec3(.11,.21,.16)*edge*dot(lobe,lit)*(1.-smoothstep(.73,1.,switchOn));
+    }
     outgoingLight+=bounce*tint;
     #include <opaque_fragment>`);
  };
@@ -48,6 +56,7 @@ export function lightCue(T,cloth,maple){
    #include <opaque_fragment>`);
  };
  return (stick,d,s,pool,amount=0,motion)=>{
+  switchOn.value=s.stage?.name==='door'?s.stage.u:-1;
   exposure.value=pool?amount:0;
   if(pool)pools.value.set(...pool);
   if(!stick.visible||!s.charge){

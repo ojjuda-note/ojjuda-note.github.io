@@ -14,7 +14,7 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels 
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.guideSegments=(await import('../games/billiards/physics.mjs')).guideSegments;
  w.targets=()=>[1];w.build=()=>({eye:()=>false,angles:()=>[0,0],zoomLevel:()=>1,draw(){}});
- Object.assign(w,await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  tick(1);
  const p=el('power'),down={button:0,pointerId:3,x:22,y:90},up={...down,y:22};

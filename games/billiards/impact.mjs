@@ -57,7 +57,7 @@ export function impactBank(ctx){
    // rate conversion during playback, including fractional pitch changes.
    const bell=kind==='bell'||kind==='chime';
    const rate=bell?16000:Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
-   const pcm=bell?windBellPCM(rate,kind==='chime'):kind==='windBell'?bellPCM(rate):kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
+   const pcm=kind==='tick'?detent(rate):bell?windBellPCM(rate,kind==='chime'):kind==='windBell'?bellPCM(rate):kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
    const buffer=ctx.createBuffer(1,pcm.length,rate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -452,4 +452,44 @@ export function matchVoice(){
   gain.gain.setTargetAtTime(0,t+1.17,.043);
   src.stop(t+1.45)
  }}
+}
+
+// Contact clicks are intentionally much quieter and shorter than the
+// cue itself. Use a dry, band-limited noise burst, never a sustained tone.
+export function detent(rate){
+ const n=Math.round(rate*.026),pcm=new Float32Array(n);
+ let seed=59,low=0,band=0;
+ for(let i=0;i<n;i++){
+  const t=i/rate;
+  seed=seed*16807%2147483647;
+  low+=Math.min(1,22000/rate)*(seed/2147483647-.5-low);
+  band+=Math.min(1,2800/rate)*(low-band);
+  pcm[i]=1.5*(low-band)*Math.min(1,1000*t,400*(n-1-i)/rate)*Math.exp(-174*t)
+ }
+ return pcm
+}
+export function makeDetent(){
+ let last=-Infinity,voice;
+ function stop(){
+  if(!voice)return;
+  const {src,done}=voice;
+  done();try{src.stop()}catch{}
+ }
+ function tap(audio,output,bufferFor,time){
+  if(!output||audio?.state!=='running'||time-last<68)return;
+  stop();last=time;
+  let src,gain;
+  function done(){
+   if(voice?.src===src)voice=null;
+   if(src)src.onended=null;
+   src?.disconnect();gain?.disconnect()
+  }
+  try{
+   src=audio.createBufferSource();gain=audio.createGain();
+   src.buffer=bufferFor('tick');gain.gain.value=.085;
+   src.connect(gain);gain.connect(output);
+   voice={src,done};src.onended=done;src.start()
+  }catch{done()}
+ }
+ return {tap,stop}
 }

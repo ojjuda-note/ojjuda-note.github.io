@@ -1,15 +1,17 @@
 import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
-import {lightCue,matchPools} from './cue-light.mjs?v=5';
+import {lightCue,matchPools} from './cue-light.mjs?v=6';
+import {presentation} from './presentation.mjs?v=1';
+import {flatRack,flatCeremony} from './ceremony.mjs?v=1';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
-import {polish,flatMarkers} from './lacquer.mjs?v=4';
+import {polish,flatMarkers} from './lacquer.mjs?v=5';
 import {hallKey,halls,hallPlate} from './halls.mjs?v=1';
-import {finishFor,deckArt,floorPlan} from './interior.mjs?v=1';
+import {finishFor,deckArt,floorPlan} from './interior.mjs?v=2';
 import {panels} from './millwork.mjs?v=1';
-import {skyPass} from './room-pass.mjs?v=1';
+import {skyPass} from './room-pass.mjs?v=2';
 import {backdrop,atmosphere} from './panorama.mjs?v=3';
 import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
@@ -552,28 +554,28 @@ export function build(canvas,carom){
  let debris;
  const pose=new T.Object3D(),tone=new T.Color();
  const art=pocketArt(canvas);
- let actor,footprint;
+ let actor,footprint,props,lagBall,staging=false;
  function walkOn({art,pose,progress,travel}){
   if(!actor){
    const sheet=new T.Texture(art);
    sheet.colorSpace=T.SRGBColorSpace;sheet.generateMipmaps=false;sheet.minFilter=T.LinearFilter;
    sheet.needsUpdate=true;sheet.repeat.set(.248,.496);
    actor=new T.Sprite(new T.SpriteMaterial({map:sheet,transparent:true,depthWrite:false,alphaTest:.012}));
-   footprint=mesh(new T.PlaneGeometry(18,7),shadow.clone(),0,-21.94,0);
+   footprint=mesh(new T.PlaneGeometry(18,7),shadow.clone(),0,-27.94,0);
    footprint.rotation.x=-Math.PI/2;footprint.renderOrder=1;
-   actor.renderOrder=2;actor.scale.set(44,59,1);actor.center.set(.5,.038);scene.add(actor)
+   actor.renderOrder=2;actor.scale.set(49,65,1);actor.center.set(.5,.038);scene.add(actor)
   }
   actor.visible=true;const fade=T.MathUtils.clamp((travel-.36)/.30,0,1);
   actor.material.opacity=fade*fade*(3-2*fade);
   actor.material.map.offset.set(.001+pose%4*.25,pose<4?.502:.002);
-  actor.position.set(-48+8*progress,-21.7,-43+24*progress);
+  actor.position.set(-54+13*progress,-27.7,-42+25*progress);
   const u=travel,z=actor.position.z;
-  footprint.visible=true;footprint.position.set(actor.position.x,-21.94,z);
+  footprint.visible=true;footprint.position.set(actor.position.x,-27.94,z);
   footprint.material.opacity=actor.material.opacity*.84;
   const dx=camera.position.x-look.x,dz=camera.position.z-look.z;
   const startAngle=-.63+.12*progress;
   const theta=nearest(startAngle,Math.atan2(dx,dz))*(1-u)+startAngle*u,dist=Math.hypot(dx,dz);
-  const close=Math.max(116,49/camera.aspect)+10*(1-progress);
+  const close=Math.max(129,55/camera.aspect)+10*(1-progress);
   const lead=22*Math.sin(Math.PI*u)*Math.min(1,2*camera.aspect);
   const subjectX=actor.position.x+1.6+Math.min(3,camera.aspect*3)*(1-progress)+lead;
   const radius=dist*(1-u)+close*u+18*u*(1-u);
@@ -780,12 +782,13 @@ export function build(canvas,carom){
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
  let yaw=0,heading=0,custom=false,fw,fh,offset,lastTime=0,zoomTween=null,focusY=0;
- let eyeMode=false,eyeMix=0,eyeTarget=0,eyeBall={x:0,z:27},eyeAim=0;
+ let approachYaw=null,eyeMode=false,eyeMix=0,eyeTarget=0,eyeBall={x:0,z:27},eyeAim=0;
  const look=new V(),rollAxis=new V(),projected=new V();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const orient=()=>landscape?Math.PI/2:0;
  function position(){
-  const p=framing(yaw,tilt,camera.aspect,fw,fh,32),e=cueEye(eyeBall,eyeAim);
+  const focus=approachYaw==null?yaw:yaw+(approachYaw-yaw)*T.MathUtils.smoothstep(eyeMix,0,.75);
+  const p=framing(focus,tilt,camera.aspect,fw,fh,32),e=cueEye(eyeBall,eyeAim);
   const mix=eyeMix;
   const description=mix>.5?'큐 뒤 샷 시점':'3D 당구대';
   if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
@@ -802,7 +805,7 @@ export function build(canvas,carom){
  function preset(mode,a,cue){
   zoomTween=null;
   const behind=mode==='cue';
-  eyeMode=behind;eyeTarget=behind?1:0;
+  approachYaw=null;eyeMode=behind;eyeTarget=behind?1:0;
   if(behind){eyeBall={x:cue.x,z:cue.z};eyeAim=a}
   custom=mode!=='home';
   heading=nearest(yaw,behind?behindCue(a,cue,.91,camera.aspect,fw,fh):mode==='over'?yaw:orient());
@@ -814,7 +817,7 @@ export function build(canvas,carom){
  }
  function orbit(dx,dy){
   zoomTween=null;
-  eyeMode=false;eyeTarget=0;custom=true;
+  approachYaw=null;eyeMode=false;eyeTarget=0;custom=true;
   heading=yaw-dx*Math.PI*2/Math.max(280,innerWidth);
   goal=elevation(tilt+dy*2.05/Math.min(innerWidth,innerHeight));
   yaw=heading;tilt=goal;position()
@@ -894,7 +897,7 @@ export function build(canvas,carom){
    if(day===key)return;
    day=key;palette();repaint()
   },
-  eye:()=>eyeMode,
+  eye:()=>eyeMode||approachYaw!=null&&eyeMix>.55,
   manual:()=>custom||eyeMode||(zoomTween?.to[0]??zoom)>1.01,
   cueOffset(ball){
    const p=projected.set(ball.x,R,ball.z).project(camera);
@@ -938,7 +941,7 @@ export function build(canvas,carom){
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambience=true,onBell){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
-   const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
+   const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.stage||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
     // On slow devices skip the shadow pass while moving. Restore when aiming.
     renderer.shadowMap.enabled=castShadows&&scale>.85;
@@ -951,6 +954,16 @@ export function build(canvas,carom){
     project()
    }
    let eyeChanged=false;
+   if(!eyeMode){
+    eyeTarget=!custom&&zoom===1&&!zoomTween&&!reduced.matches?s.sight?.behind||0:0;
+    if(eyeTarget>0){
+     const c=s.balls[s.cue||0];
+     if(approachYaw==null||eyeAim!==a||c.x!==eyeBall.x||c.z!==eyeBall.z){
+      eyeBall={x:c.x,z:c.z};eyeAim=a;
+      approachYaw=nearest(yaw,behindCue(a,c,.91,camera.aspect,fw,fh));eyeChanged=true
+     }
+    }else if(eyeMix===0)approachYaw=null
+   }
    if(eyeMode){
     eyeTarget=eyeActive?1:0;
     const c=s.balls[s.cue||0];
@@ -966,17 +979,35 @@ export function build(canvas,carom){
    if(sky.step(t,ambience&&!reduced.matches&&!document.hidden&&!software&&!compact&&!constrained&&
     !playing&&!zoomTween&&!eyeChanged&&goal===tilt&&heading===yaw&&eyeMix===eyeTarget,playing,motionScale,onBell,camera))dirty=true;
    if(!changed&&!dirty)return;
+   if(s.stage)props??=presentation(T,scene,{wood,metal:brass,maple,trim:black,ivory,key:keyLight,dome,fill});
+   props?.prepare(s);
+   // Restore the same resting rotations even when the opening was skipped
+   // halfway through a lag or rolling rack.
+   if(staging&&!s.stage)for(const {m} of models){
+    if(m.userData.atRest)m.quaternion.copy(m.userData.atRest);
+    m.position.y=0
+   }
+   staging=!!s.stage;
    const aimed=guide&&!s.block?previewGuide(s,a,contact,p):null;
-   const pools=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);
-   if(pools)litPools=pools;
-   const level=reduced.matches?0:step(litAmount,pools?1:0);
+   const final=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);
+   const mark=!reduced.matches&&s.sight?.target;
+   const goalLight=final?1:mark?.46:0;
+   if(final)litPools=final;
+   else if(mark)litPools=[mark.x,mark.z,mark.x,mark.z];
+   const level=reduced.matches?0:step(litAmount,goalLight);
    litAmount=level;
    if(!level)litPools=null;
    const reflections=sky.bind(1-.34*level);
-   dirty=level!==(pools?1:0);
+   dirty=level!==goalLight;
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
    const radius=s.embedded?1.1:R;
+   const lag=s.stage?.name==='lag';
+   if(models[1]?.m.userData.matchFinish&&!lag){
+    const yellow=models[1].m;
+    yellow.material=yellow.userData.matchFinish;
+    delete yellow.userData.matchFinish
+   }
    const idling=guide&&!s.rollFrames;
    labelBlend=idling?step(labelBlend,1):s.rollFrames&&!reduced.matches?Math.max(0,1-s.rollTime/5):0;
    if(idling&&labelBlend<1)dirty=true;
@@ -999,6 +1030,15 @@ export function build(canvas,carom){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();sh.material.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
+    if(staging)m.userData.atRest??=m.quaternion.clone();
+    else if(m.userData.atRest)delete m.userData.atRest;
+    if(lag&&i===1&&!carom&&!m.userData.matchFinish){
+     if(!lagBall){
+      lagBall=new T.MeshStandardMaterial({color:0xffbc00,roughness:.278});
+      finishLight.coatBall(lagBall,0)
+     }
+     m.userData.matchFinish=m.material;m.material=lagBall
+    }
     if(software)m.geometry=scale<1?movingSphere:sphere;
     m.visible=sh.visible=!out;
     if(origins&&(!origins[i]||origins[i].n!==n))origins[i]={n,q:m.quaternion.clone()};
@@ -1109,6 +1149,9 @@ export function build(canvas,carom){
     renderer.render(scene,broadcast)
    }else if(s.opening){
     walkOn(s.opening)
+   }else if(s.stage){
+    props.shot(s,camera,broadcast);
+    renderer.render(scene,broadcast)
    }else if(s.gapView){
     trackCamera(camera,broadcast,s.gapView,s.embedded?1.1:R);
     renderer.render(scene,broadcast)
@@ -1293,10 +1336,7 @@ export function overhead(canvas,carom){
     g.translate(sx*u+w*.5*v,sy*u+h*.5*v);
     g.scale(ratio,ratio);g.rotate(rot-.46*v);g.translate(-c.x,-c.z)
    }else if(s.opening){
-    const {art,pose,progress,travel:u}=s.opening;
-    const height=Math.min(h*.87,w*1.32)*(.90+.10*progress),width=height*.75;
-    g.save();g.globalAlpha=T.MathUtils.smoothstep(u,.38,.88);
-    g.drawImage(art,pose%4*384,pose<4?0:512,384,512,w*(.5-(1-progress)*.11-.34*(1-u))-width/2,(h-height)*.44,width,height);g.restore();
+    const {travel:u}=s.opening;
     const ratio=base*z*(1-u)+w*.022*u;
     g.translate(ox+px*(1-u),(oy+py)*(1-u)+h*.57*u+ratio*50*.21*u);
     g.scale(ratio,ratio*(1-.79*u));g.rotate(rot*(1-u)-.14*u*(1-u)*4)
@@ -1405,8 +1445,8 @@ export function overhead(canvas,carom){
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}
-    if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
-    if(!b.n||carom&&b.n===1){
+    if(s.stage?.name!=='lag'&&!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
+    if(!b.n||(carom||s.stage?.name==='lag')&&b.n===1){
      const turn=s.rollFrames&&tapeRoll(s.rollFrames,j,s.rollTime,s.rollWorld,ballRadius,j===(s.cue||0)?s.rollSpin:null);
      markers(g,b.n,s.rollFrames,turn,R,rotation,s.rollPreview)
     }
@@ -1417,6 +1457,16 @@ export function overhead(canvas,carom){
     circle(0,0,R,light);
     if(b.drop)circle(0,0,R,'rgba(0,5,12,'+b.drop+')');
     g.restore()
+   }
+   if(s.stage){
+    flatRack(g,s);
+    g.save();g.setTransform(dpr,0,0,dpr,0,0);
+    if(s.opening){
+     const {art,pose,progress}=s.opening;
+     const height=Math.min(h*.79,w*1.32)*(.90+.10*progress),width=height*.75;
+     g.drawImage(art,pose%4*384,pose<4?0:512,384,512,w*(.5-(1-progress)*.11)-width/2,(h-height)*.30,width,height)
+    }
+    flatCeremony(g,s,w,h);g.restore()
    }
    if(s.chalk)flatStrike(g,s.chalk,rotation);
    if(s.marks?.length||s.streak||s.turnback){

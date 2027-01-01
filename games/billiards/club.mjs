@@ -4,15 +4,18 @@ import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
 import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=4';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
+import {sightLine} from './sight.mjs?v=1';
+import {showcase,program,welcomePlan,welcomeLayer} from './ceremony.mjs?v=1';
+import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=22';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
-import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=29';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=30';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d61';
+import {build,overhead} from './scene.mjs?v=3d62';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d24';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -166,12 +169,6 @@ const seenKey='ojjuda.billiards.introSeen',arrivalMs=1600;
 let openingMode,seenIntro=false;
 try{openingMode=localStorage.getItem('ojjuda.billiards.opening')}catch{}
 try{seenIntro=sessionStorage.getItem(seenKey)==='1'}catch{}
-const openingEnabled=openingMode==='1'||(openingMode!=='0'&&!seenIntro);
-let preload=null;
-if(!mission&&openingEnabled&&window.matchMedia&&arcade&&!reducedFX?.matches){
- preload=document.createElement('video');
- preload.muted=true;preload.playsInline=true;preload.preload='auto';preload.src=movieURL
-}
 // A saved light view must not allocate a WebGL context before the first shot.
 // Keep input on #view in both modes so pointer capture survives a switch.
 const lightView=$('lightView'),viewKey='ojjuda.billiards.light';
@@ -208,7 +205,8 @@ if(lightView)lightView.onclick=()=>{
  if(tour)table.finishCue?.(tour.record.cue);
  dirty=true;panMode=false;hudKey='';openMenu()
 };
-const venue=$('venue'),bell=windBell();
+const venue=$('venue'),bell=windBell(),clicker=makeDetent(),sight=sightLine();
+let choseView=false;
 let chime=0;
 function ringAt(x){
  if(enabled&&output&&venue.value==='hanok'&&!document.hidden&&!reducedFX?.matches&&arcade)
@@ -306,7 +304,7 @@ const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
 function silence(){
- bell.stop();
+ bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
  // Dispose the compressor's look-ahead, including a rapid off/on in
@@ -352,6 +350,7 @@ function showDirector(shot){
   !table.flat&&!moving&&!table.manual?.()&&!shot.reel&&!shot.demo&&(!shot.base.online||shot.replay)
 }
 function skipScene(){
+ if(sight.active){sight.pause();skipCamera.hidden=true;dirty=true;return}
  const shot=clip||(host?.anim()?last:null);
  if(!shot||shot.dismissed)return;
  shot.dismissed=true;skipCamera.hidden=true;dirty=true;
@@ -361,6 +360,7 @@ function skipScene(){
 skipCamera.onclick=skipScene;
 directorToggle.onclick=()=>{
  autoCamera=!autoCamera;showCameraToggle();
+ if(autoCamera)choseView=false;
  try{localStorage.setItem('ojjuda.billiards.broadcast',autoCamera?'1':'0')}catch{}
  if(!autoCamera)skipScene()
 };
@@ -1014,13 +1014,14 @@ function sceneSound(shot,t){
 const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
+ $('openingFilm').disabled=!arcade||fx.disabled||!!clip;
  if(reelButton)updateFinalReel();
  if(reviewingResult&&fx.disabled||(clip?.series||clip?.reel?.jump)&&(!arcade||fx.disabled))$('replay').click();
  const decider=finalStage?.querySelector?.('[data-decider]');
  if(decider)decider.style.display=fx.disabled?'none':'block';
  directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
- if(!arcade||fx.disabled){bell.stop();clearLight();winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
+ if(!arcade||fx.disabled){bell.stop();clicker.stop();clearLight();winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
  fx.setAttribute('aria-pressed',String(arcade&&!fx.disabled));dirty=true;if(panel.open)highlights()
 }
@@ -1031,9 +1032,8 @@ fx.onclick=()=>{
 reducedFX?.addEventListener?.('change',showFx);showFx();
 let curtain=null,arrivalProgress=null,waitingForMovie=false;
 function portrait(parent,ending=false){
- if(!window.matchMedia||reducedFX?.matches||!arcade||(!ending&&(!openingEnabled||mission)))return;
- const doc=parent.ownerDocument,film=preload||doc.createElement('video');
- preload=null;
+ if(!window.matchMedia||reducedFX?.matches||!arcade||(!ending&&mission)||host?.online||host?.watching)return;
+ const doc=parent.ownerDocument,film=doc.createElement('video');
  if(!film.canPlayType?.('video/mp4'))return;
  curtain?.();
  const layer=doc.createElement('button');
@@ -1127,7 +1127,56 @@ host?.registerFinal?.(root=>{
  finalStage=root;updateFinalReel();
  if(s?.winner!=null&&last&&last.base.shots+1===s.shots)showDecider(last,lastAward);
  portrait(root,true)});
-portrait(document.body);
+let welcome=null;
+const againKey='ojjuda.billiards.repeat';
+function beginWalk(again=false){
+ if(!window.matchMedia||mission||s.online||host?.watching||host?.online)return;
+ if(host)try{
+  const previous=JSON.parse(sessionStorage.getItem(againKey)||'null');
+  sessionStorage.removeItem(againKey);
+  if(previous?.game===host.kind&&Date.now()-previous.time<15000)again=true
+ }catch{}
+ const choice=welcomePlan({mode:openingMode,again,seen:seenIntro,hidden:document.hidden,
+  mission,watching:host?.watching,online:s.online,reduced:reducedFX?.matches,enabled:arcade});
+ if(!choice||s.shots||s.winner!=null||clip||host?.anim()||host?.ai())return;
+ curtain?.();
+ const timeline=program(choice==='short',slowEvents,!!table.flat);
+ const art=new Image();
+ art.decoding='async';art.src='./seoul-player.webp?v=1';
+ const final=tour?.index===4;
+ const info={rival:tour?.index,rule:label(),place:halls[hallKey(venue.value)].name,final,names:players(),turn:s.turn,carom:s.carom};
+ const before=s,prior=document.activeElement;
+ function finish(){
+  if(curtain!==finish)return;
+  curtain=welcome=null;
+  title.end();jingle.stop();dirty=true;hudKey='';
+  if(prior?.isConnected&&prior!==document.body&&!panel.open)prior.focus?.({preventScroll:true});
+  if(openingMode!=='1')seenIntro=true;
+  try{sessionStorage.setItem(seenKey,'1')}catch{}
+ }
+ const title=welcomeLayer(document,info,finish),jingle=windBell();
+ let stamp,sign;
+ function update(time){
+  if(s!==before||!arcade||reducedFX?.matches||document.hidden||panel.open||host?.anim()||host?.ai()||clip){finish();return}
+  stamp??=time;
+  const cut=timeline.frame(time-stamp);
+  if(!cut){finish();return}
+  title.paint(cut);
+  // Only use an already unlocked local mixer. Never resume audio on entry.
+  const cue=cut.name==='tip'&&cut.u>.22&&cut.u<.76?'chalk'+Math.floor(cut.u*5):null;
+  if(cue&&cue!==sign&&enabled&&output&&bufferFor){
+   sign=cue;jingle.ring(audio,output,bufferFor,0,cue)
+  }
+  return showcase(s,cut,art,final)
+ }
+ curtain=finish;welcome=update;dirty=true
+}
+$('openingFilm').hidden=!!(mission||host?.watching||host?.online);
+$('openingFilm').onclick=()=>{
+ if(mission||host?.online||host?.watching||clip||host?.anim()||!arcade||reducedFX?.matches)return;
+ panel.close();portrait(document.body)
+};
+beginWalk();
 function resetPlayback(){
  silence();syncVolume()
 }
@@ -1306,7 +1355,7 @@ function tick(time){
  // A media change can be observed during a pull before the change event
  // has invalidated the last drawn frame.
  if(fx.disabled!==!!reducedFX?.matches)showFx();
- if(document.hidden||(curtain&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
+ if(document.hidden||(curtain&&!welcome&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
  if(host)sync();
  if(drag&&(dragState!==s||!ready()||moving||panel.open||precision.open)){
   drag=null;dragState=null;charge(0)
@@ -1423,13 +1472,18 @@ function tick(time){
  if(precision.open&&(!ready()||precisionState!==s))precision.close();
  const eyeActive=ready()||stroke!==null&&(host||!s.turn||level<0)||!!clip?.replay&&moving;
  if(clip?.replay&&moving&&table.eye())a=clip.direction;
+ const quietAim=show&&arcade&&!s.online&&!mission&&!ai&&!clip&&!anim&&!blocked&&!moving&&!curtain&&
+  !table.flat&&!reducedFX?.matches&&!drag&&!points.size&&!placing&&!p&&!lift&&!document.hidden&&
+  !panel.open&&!advice.open&&!precision.open&&!$('english').open;
+ const framing=sight.read(s,a,time,quietAim,autoCamera&&!choseView&&!table.manual?.(),slowEvents);
+ if(framing)draw={...draw,sight:framing};
  const view=draw.gapView;
- const skipping=!!(view||draw.afterEffect);
+ const skipping=!!(view||draw.afterEffect||sight.active);
  if(skipping){
-  const label=view?sceneLabel[view.kind]:'연출';
+  const label=sight.active?'장거리 조준':view?sceneLabel[view.kind]:'연출';
   if(skipCamera.dataset.scene!==label){
    skipCamera.dataset.scene=label;
-   skipCamera.textContent=view?'시점 복귀':'건너뛰기'
+   skipCamera.textContent=view||sight.active?'시점 복귀':'건너뛰기'
   }
  }
  if(skipCamera.hidden===skipping)skipCamera.hidden=!skipping;
@@ -1456,6 +1510,10 @@ function tick(time){
   if(featherFrame!==sample){featherFrame=sample;dirty=true}
  }else if(featherFrame>=0){featherFrame=-1;dirty=true}
  if(show&&!blocked&&!moving&&arcade&&!reducedFX?.matches&&!table.flat&&deciding())draw={...draw,matchLight:true};
+ if(welcome){
+  const entrance=welcome(time);
+  if(entrance){draw=entrance;show=false;p=0;dirty=true}
+ }
  if(arrivalProgress!==null&&arrivalProgress<.99999){
   draw={...draw,arrivalProgress};
   show=false
@@ -1512,7 +1570,7 @@ function move(e){
  if(!points.has(e.pointerId))return;
  points.set(e.pointerId,e);
  if(points.size===2){
-  eyeDrag=null;
+  choseView=true;eyeDrag=null;
   const d=distance(),[a,b]=[...points.values()],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   if(!pinch&&beforePinch&&!moving&&beforePinch.state===s){
    angle=beforePinch.angle;
@@ -1542,7 +1600,10 @@ function move(e){
  }else if(Math.hypot(q.x-c.x,q.z-c.z)>1){angle=Math.atan2(q.x-c.x,c.z-q.z);dirty=true}
 }
 canvas.onpointerdown=e=>{
- if(e.button===0&&!skipCamera.hidden){skipScene();return}
+ if(e.button===0&&!skipCamera.hidden){
+  const aiming=sight.active;
+  skipScene();if(!aiming)return
+ }
  if(e.button!==0||drag||points.size>=2)return;
  canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  if(moving){orbitOrigin=null;move(e);return}
@@ -1601,8 +1662,11 @@ function contactReadout(q){
  const target=s.carom?(q.hit.n>=2?'빨간 공':'상대 공'):q.hit.n+'번 공';
  return target+' · 두께 '+Math.round(100*overlap)+'%'
 }
+function nudgeSound(){
+ if(arcade&&enabled&&!s.online&&!reducedFX?.matches&&!document.hidden)clicker.tap(audio,output,bufferFor,now())
+}
 function fineAim(delta){
- angle+=delta;dirty=true;
+ nudgeSound();angle+=delta;dirty=true;
  if(!s.online){
   const path=guideSegments(s,angle,[side,top,lift],lockedPower()?lockedPower()/100:undefined);
   toast(path.path?flightHint(path):contactReadout(path.q))
@@ -1696,6 +1760,7 @@ function refreshStrength(){
  $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?lift+'° · '+flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
 $('strength').oninput=()=>{
+ if(precision.open&&!lockedPower())nudgeSound();
  refreshStrength();
  if(precision.open){if(!$('precisionShoot').disabled)winding(Number($('strength').value)/100,true);schedulePreparation()}
 };
@@ -1712,6 +1777,7 @@ $('precisionShoot').onclick=()=>{
 };
 precision.addEventListener('close',()=>{
  if(!precision.open){
+  clicker.stop();
   const shooting=!!(clip||host?.anim());
   crowdPlayer.focus(false,shooting);
   openedOnRelease=false;cancelPreparation();precisionState=null;
@@ -1761,6 +1827,7 @@ for(const sign of [-1,1]){
 }
 function cameraMode(on){
  if(drag||points.size)return;
+ if(on){choseView=true;sight.pause()}
  if(clip?.replay)pauseReplay(on||clip.held);
  moving=on;panMode=on&&table.zoomLevel()>1.01;updateViewMode();lastTap=0;orbitOrigin=null;hudKey='';dirty=true;
  $('controls').hidden=on;$('views').hidden=!on;
@@ -1777,6 +1844,7 @@ function updateViewMode(){
 $('viewMode').onclick=()=>{panMode=!panMode;updateViewMode()};
 $('zoom').onclick=()=>{
  if(drag||points.size)return;
+ choseView=true;sight.pause();
  const z=table.zoomLevel(),next=z<1.95?2:z<3.95?4:z<5.95?6:1;
  if(next===1){table.home();panMode=false;updateViewMode();return}
  const layout=clip?.replay?clip.base:s,c=layout.balls[layout.cue||0];
@@ -1785,10 +1853,10 @@ $('zoom').onclick=()=>{
 };
 $('cam').onclick=()=>cameraMode(true);
 $('doneView').onclick=()=>cameraMode(false);
-for(const mode of ['home','over','cue'])$(mode+'View').onclick=()=>{table.preset(mode,clip?.replay?clip.direction:angle,clip?.replay?clip.base.balls[clip.base.cue||0]:cue());panMode=false;updateViewMode()};
+for(const mode of ['home','over','cue'])$(mode+'View').onclick=()=>{choseView=true;sight.pause();table.preset(mode,clip?.replay?clip.direction:angle,clip?.replay?clip.base.balls[clip.base.cue||0]:cue());panMode=false;updateViewMode()};
 canvas.addEventListener('wheel',e=>{
  if(e.ctrlKey)return;e.preventDefault();
- table.zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY,0,0)
+ choseView=true;sight.pause();table.zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY,0,0)
 },{passive:false});
 $('spin').onclick=()=>{updateLift(lift);$('english').showModal()};
 // Native buttons offer precise spin control without a pointer or drag gesture.
@@ -1956,6 +2024,7 @@ function showRound(all){
 }
 function openMenu(){
  bell.stop();updateBook();
+ $('openingFilm').disabled=!arcade||!!reducedFX?.matches||!!clip;
  // Keep the exit action stable even when a short replay is about to end.
  if(!panel.open&&clip?.replay&&clip.paused==null){
   const viewing=clip;
@@ -2025,7 +2094,9 @@ $('restartCourse').onclick=()=>{
  round?.reset();missionIndex=0;saveStage(0);panel.close();start()
 };
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
-$('new').onclick=()=>{if(round&&clip)return;panel.close();if(host){clearReaction();resetMatchReactions();crowdPlayer.stop();host.again()}else{
+$('new').onclick=()=>{if(round&&clip)return;panel.close();if(host){clearReaction();resetMatchReactions();crowdPlayer.stop();
+  if(!host.online&&!host.watching&&openingMode==='1')try{sessionStorage.setItem(againKey,JSON.stringify({time:Date.now(),game:host.kind}))}catch{}
+  host.again()}else{
  if(daily&&dailyChoice().day!==daily.day){location.reload();return}
  if(mission&&missionWon&&!guided&&!daily){
   if(missionIndex+1<missionStages.length)missionIndex++;
@@ -2034,7 +2105,7 @@ $('new').onclick=()=>{if(round&&clip)return;panel.close();if(host){clearReaction
  if(round&&s.winner===null&&!previous){missionIndex=0;round.reset()}
  const retry=mission&&!missionWon&&!guided&&!!previous;
  start(retry);
- if(!mission&&!tour)portrait(document.body);
+ if(!mission)beginWalk(true);
  if(retry){
   angle=previous.direction;spin(...contact);
   $('strength').value=String(Math.max(5,powerPercent(lastStriker)));
