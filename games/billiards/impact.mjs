@@ -78,22 +78,29 @@ const solid=['hit17','hit20','hit2','hit15','hit23','hit18','hit24','hit3','hit2
 const softRail=['rail3','rail7','rail2','rail9','rail5','rail6'];
 const firmRail=['rail11','rail4','rail8','rail','rail12','rail10'];
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
-export function contactMix(type,speed,index,cluster=0){
+export function contactMix(type,speed,index,cluster=0,studio=false){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
  if(type==='cue')return cueMix(energy,index);
- // A cloth landing is a short, damped thud. Reuse the wood transient
- // with a lower band and cut its tail so successive bounces stay distinct.
+ // If the landing reel fails, the short filtered wood transient remains available.
  if(type==='land')return {
   key:index%2?'rail2':'rail',cutoff:540+1100*strength,rate:.78+.13*strength,
   level:.23*energy**.68,delay:0,decay:.036+.022*strength
+ };
+ if(type==='jump')return {
+  key:index%2?'chalk3':'chalk0',cutoff:1700+1800*strength,rate:1,
+  level:.135*strength,delay:.004
+ };
+ if(type==='reject')return {
+  key:index%2?'rail5':'rail7',cutoff:1650+2350*strength,rate:.97+.06*strength,
+  level:.08+.16*strength,delay:0
  };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
  const choice=hit?(energy<.23?thin:solid):
   rail?(energy<.5?softRail:firmRail):[type,type+'2'];
  const key=choice[index%choice.length];
  // Match the two longer rebounds here, leaving their landing levels intact.
- const railTrim=key==='rail'?.477:key==='rail2'?.617:1;
- const gain=pot?.24+.13*strength:(rail?.17*railTrim:.57)*energy**(rail?.64:.48);
+ const railTrim=studio?1:key==='rail'?.477:key==='rail2'?.617:1;
+ const gain=pot?(studio?.19:.24)+.13*strength:(rail?.17*railTrim:.57)*energy**(rail?.64:.48);
  return {
   key,
   cutoff:rail?1250+1650*strength:pot?5200+3200*strength:
@@ -195,12 +202,14 @@ export function tipMix([side=0,top=0,lift=0],power,index){
 // The slider only previews sound briefly. Never sustain noise in a dialog.
 export function pullVoice(){
  let current;
+ const fading=new Set();
  function stop(immediate=false){
+  if(immediate){for(const tail of fading)tail.disconnect();fading.clear()}
   if(!current)return;
   const {ctx,gain,src}=current,t=ctx.currentTime;
   current=null;
   gain.gain.cancelScheduledValues(t);
-  if(immediate)gain.disconnect();else gain.gain.setTargetAtTime(0,t,.004);
+  if(immediate)gain.disconnect();else{fading.add(gain);gain.gain.setTargetAtTime(0,t,.004)}
   try{src.stop(t+.025)}catch{}
  }
  return {stop,update(ctx,output,bank,p,brief=false){
@@ -208,11 +217,11 @@ export function pullVoice(){
   const t=ctx.currentTime;
   if(!current){
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-   src.buffer=bank('pull0');src.loop=true;
+   src.buffer=bank('pull0',p);src.loop=true;
    filter.type='bandpass';filter.Q.value=.75;gain.gain.value=0;
    src.connect(filter).connect(gain).connect(output);
    src.onended=()=>{
-    if(current?.src===src)current=null;
+    fading.delete(gain);if(current?.src===src)current=null;
     src.disconnect();filter.disconnect();gain.disconnect()
    };
    src.start(t);current={src,filter,gain,ctx}
@@ -255,7 +264,7 @@ export function rollMix(a,b,world,cue,table){
   if(!g)return null;
   const x=g.x/g.w/(world?10:1)-(world?25:0),z=g.z/g.w/(world?10:1)-(world?50:0);
   const distance=distanceMix(table.audioDepth?.(x,z));
-  return {pan:table.audioPan(x,z)*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*distance.cutoff,
+  return {speed:g.peak,pan:table.audioPan(x,z)*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*distance.cutoff,
    rate:.82+.26*Math.min(1,g.peak/134),offset:index*.417,
    level:.021*distance.level*Math.sqrt(g.w)/Math.max(125,Math.sqrt(total))}
  })

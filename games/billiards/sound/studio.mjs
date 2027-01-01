@@ -1,7 +1,12 @@
 // Each slot is a separate performance, never a resampled copy of a neighbour.
 // WAV, mono PCM16LE. The guide and test use the same offsets as the player.
 export const reels={
- strike:{rate:32000,v:1,rows:[['cue',15,160],['hit',24,108]]}
+ strike:{rate:32000,v:1,rows:[['cue',15,160],['hit',24,108]]},
+ surface:{rate:24000,v:1,rows:[
+  ['rail',12,144],['pot',12,680],['reject',6,190],['jump',4,112],['land',4,112],
+  ['chalk',5,112],['slip',5,117],['return',4,540]
+ ]},
+ texture:{rate:16000,v:1,rows:[['roll',8,1280],['pull',10,760]]}
 };
 const slots=new Map(),groups=new Map();
 for(const [name,reel] of Object.entries(reels)){
@@ -29,15 +34,17 @@ export function readReel(name,bytes){
 }
 // Randomize within an intensity band. Every take plays once before refilling.
 // Independent state per band prevents a quiet contact from advancing a hard one.
+const thresholds={cue:[.32,.74],hit:[.23,.62],rail:[.5],pot:[.2,.5],reject:[.3],
+ jump:[.64],land:[.19],roll:[.40],pull:[.21,.41,.61,.81]};
 export function variations(random=Math.random){
  const bags=new Map();
  return (kind,energy=0)=>{
   const count=groups.get(kind);
   if(!count)return;
-  const bands=kind==='cue'||kind==='hit'?3:1;
-  energy+=1e-8;
-  const group=bands===1?0:energy<(kind==='cue'?.32:.23)?0:energy<(kind==='cue'?.74:.62)?1:2;
-  const key=kind+'/'+group,n=count/bands;
+  const boundaries=thresholds[kind]||[];
+  let group=0;
+  while(group<boundaries.length&&energy+1e-8>=boundaries[group])group++;
+  const key=kind+'/'+group,n=count/(1+boundaries.length);
   let bag=bags.get(key);
   if(!bag){bag={values:[],last:-1};bags.set(key,bag)}
   if(!bag.values.length){
@@ -51,6 +58,35 @@ export function variations(random=Math.random){
   }
   bag.last=bag.values.pop();
   return kind+':'+bag.last
+ }
+}
+
+// Replays may wrap from one camera to the next, pause, or seek. The cursor
+// belongs to this viewing only. Skipping ahead must not play past contacts.
+export function replayCursor(seek=false){
+ let previous=-1,cut=-1,next=0,tape;
+ return (shot,t,emit)=>{
+  const {world,events,frames}=shot;
+  const take=shot.cut??0;
+  const start=shot.reel?.begin??0;
+  const when=e=>world?e.s/10:e.t*60;
+  if(tape!==frames||cut!==take||t<previous){
+   previous=seek?t:start-.001;cut=take;next=0;seek=false;tape=frames
+  }
+  const from=Math.max(previous,t-6);
+  if(from<0&&t>=0)emit('cue',Math.max(.025,shot.power??.55)*155);
+  while(next<events.length){
+   const e=events[next],at=when(e);
+   if(at>t&&t<frames.length)break;
+   next++;
+   if(!(at>from))continue;
+   const raw=world?e.t:e.type;
+   const type=raw==='pocket'?'pot':raw==='cush'?'rail':raw;
+   if(!['rail','pot','hit','land'].includes(type))continue;
+   const v=world?e.v/10:e.v;
+   if(v>0||type==='pot')emit(type,Math.max(.01,v||0),e)
+  }
+  previous=t
  }
 }
 

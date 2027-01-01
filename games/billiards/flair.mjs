@@ -1,6 +1,22 @@
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const cache=new WeakMap();
+// Evaluate the recorded exit from the mouth. A ball that sinks, hangs or
+// passes over a pocket in the air did not rebound from the leather.
+export function jawExit(frames,idx,t,world,x,z){
+ const hole=holes.find(([a,b])=>Math.hypot(x-a,z-b)<(b?3.55:3.42));
+ if(!hole)return;
+ const [cx,cz]=hole,k=idx*3;
+ let closest=Math.hypot(x-cx,z-cz);
+ for(let i=Math.max(0,Math.floor(t));i<frames.length&&i<=t+36;i++){
+  const f=frames[i];
+  if(world?!f[k+2]:f[k+2])return;
+  const px=world?f[k]/10-25:f[k],pz=world?f[k+1]/10-50:f[k+1];
+  const d=Math.hypot(px-cx,pz-cz);
+  closest=Math.min(closest,d);
+  if(i>t&&d>=4.12&&d>closest+1.14)return {cx,cz,exit:i}
+ }
+}
 // Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
 // and 600 Hz ticks. Standalone events address painted numbers and seconds.
 export function contactPoint(base,frames,e,world=false){
@@ -15,7 +31,7 @@ export function contactPoint(base,frames,e,world=false){
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
  const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
- let angle=0,cut=0;
+ let angle=0,cut=0,reject;
  if(kind==='hit'){
   angle=Math.atan2(bz-az,bx-ax);
   // Measure approach before the bounce, never across the impact frame.
@@ -24,6 +40,7 @@ export function contactPoint(base,frames,e,world=false){
   const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
   cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
+  if(!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
   // Project onto the actual rubber, including the short jaws of pool pockets.
   const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
   if(vertical){
@@ -34,7 +51,7 @@ export function contactPoint(base,frames,e,world=false){
    if(!base.carom)x=Math.max(-22.3,Math.min(22.3,x))
   }
  }
- return {kind,t,x,z,angle,cut,energy}
+ return {kind,t,x,z,angle,cut,energy,...reject&&{reject}}
 }
 
 // Keep the newest contacts on screen without extending the shot clock.

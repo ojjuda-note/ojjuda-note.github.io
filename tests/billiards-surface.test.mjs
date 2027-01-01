@@ -1,0 +1,73 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rack,shoot} from '../games/billiards/physics.mjs';
+import {contactPoint} from '../games/billiards/flair.mjs';
+import {replayCursor,variations,slot} from '../games/billiards/sound/studio.mjs';
+import {pullVoice} from '../games/billiards/impact.mjs';
+
+test('leather rejection requires a real exit, not an approach, a pot, carom or a ball at rest',()=>{
+ for(const sx of [-1,1])for(const sz of [-1,1])
+ for(const [z,p,exits] of [[1.87,.1,false],[2.34,.05,false],[2.34,.1,true],[47.45,.1,true],[13,.1,false]]){
+  const base={...rack(9),shots:1,balls:[{n:0,x:sx*17,z:sz*z},{n:1,x:0,z:12}]};
+  const {events,frames}=shoot(base,sx*Math.PI/2,p);
+  const e=events[0];
+  assert.equal(e.type,'rail');
+  const mark=contactPoint(base,frames,e);
+  assert.equal(!!mark.reject,exits);
+  if(exits)assert(mark.reject.exit>mark.t);
+  assert.equal(contactPoint({...base,carom:true},frames,e).reject,undefined);
+  const embedded=frames.map(f=>f.map((v,i)=>i%3===2?+!v:10*(v+(i%3===0?25:50))));
+  const hosted=contactPoint(base,embedded,{t:'cush',b:0,s:e.t*600,v:e.v*10},true);
+  assert.equal(!!hosted.reject,exits);
+  for(const f of frames)f.height=1;
+  assert.equal(contactPoint(base,frames,e).reject,undefined)
+ }
+});
+
+test('bounded replay cursor does not repeat contacts on hold or catch up after a seek',()=>{
+ const shot={frames:Array(70),events:[{type:'land',t:.05,v:32},{type:'hit',t:.07,v:100},{type:'pot',t:.1,v:73}]};
+ const calls=[],record=(k,v)=>calls.push([k,v]);
+ const run=replayCursor();
+ for(const t of [0,1,2,3,3,3,4.5,5,6,6,6])run(shot,t,record);
+ assert.deepEqual(calls,[['cue',.55*155],['land',32],['hit',100],['pot',73]]);
+ calls.length=0;
+ const after=replayCursor(true);
+ after(shot,5,record);assert.equal(calls.length,0);
+ after(shot,6,record);assert.deepEqual(calls,[['pot',73]]);
+ const other={world:true,frames:Array(50),reel:{begin:30},events:[{s:120,t:'land',v:200},{s:310,t:'cush',v:230},{s:320,t:'pocket',v:300}]};
+ calls.length=0;
+ for(let cut=0;cut<3;cut++)for(const t of [30,31,32,33])run({...other,cut},t,record);
+ assert.deepEqual(calls,Array(3).fill([['rail',23],['pot',30]]).flat());
+});
+
+test('every surface take reachable, no repeated sample within each velocity band',()=>{
+ for(const [kind,n,forces] of [['pot',4,[.08,.3,.7]],['rail',6,[.1,.6]],['reject',3,[.1,.5]],
+   ['jump',2,[.3,.8]],['land',2,[.1,.3]],['slip',5,[1]],['chalk',5,[.1]],
+   ['return',4,[0]],['roll',4,[.2,.66]],['pull',2,[.1,.25,.45,.7,.95]]]){
+  const pick=variations(()=>0),all=new Set();
+  let prev;
+  for(const energy of forces)for(let lap=0;lap<8;lap++){
+   const keys=new Set();
+   for(let j=0;j<n;j++){
+    const k=pick(kind,energy);
+    assert(slot(k));assert.notEqual(k,prev);prev=k;
+    keys.add(k);all.add(k)
+   }
+   assert.equal(keys.size,n)
+  }
+  assert.equal(all.size,n*forces.length)
+ }
+});
+
+test('mute also retires charge sources in the middle of a release ramp',()=>{
+ let disconnects=0;
+ const param={setTargetAtTime(){},cancelScheduledValues(){}};
+ const node=()=>({Q:{},frequency:param,gain:param,playbackRate:param,connect:x=>x,disconnect(){disconnects++},start(){},stop(){}});
+ const ctx={state:'running',currentTime:.1,createBufferSource:node,createGain:node,createBiquadFilter:node};
+ const voice=pullVoice();
+ voice.update(ctx,node(),()=>({}),.55);
+ voice.stop();
+ assert.equal(disconnects,0);
+ voice.stop(true);
+ assert.equal(disconnects,1)
+});
