@@ -52,12 +52,13 @@ function renderCourse(board,draft,active){
 
 // Opening the editor always works on an independent copy. Leaving a board,
 // copying a challenge and loading one are three distinct user actions.
-export function maker(dialog,initial,play,notice=''){
+export function maker(dialog,initial,play,notice='',solved=false){
  if(dialog.open)return;
  let draft=copy(initial||initialLayout()),active=0,drag=null;
  const $=id=>dialog.querySelector('[data-'+id+']');
  const board=$('board'),pick=$('pick'),target=$('target'),strength=$('weight'),status=$('note');
  const code=$('code'),more=$('more'),exports=$('exports');
+ const tested=solved&&initial?writeLayout(initial):null;
  const share=typeof navigator.share==='function';
  $('send').hidden=!share;
  target.replaceChildren(...mouthNames.map((label,i)=>new Option(label,String(i))));
@@ -82,6 +83,9 @@ export function maker(dialog,initial,play,notice=''){
   $('fixed').checked=!!draft.power;strength.hidden=!draft.power;
   $('force').textContent=draft.power?draft.power+'% 고정':'힘 자유';
   if(draft.power)strength.value=String(draft.power);
+  const cleared=tested===writeLayout(draft);
+  $('tested').textContent=cleared?'✓ 이 배치로 직접 성공했어요.':'아직 성공하지 않은 배치예요. 먼저 도전해 볼 수 있어요.';
+  $('tested').toggleAttribute('data-done',cleared);
   exports.hidden=true;code.value='';
   report(message)
  }

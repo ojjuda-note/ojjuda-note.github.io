@@ -544,5 +544,63 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   }
   await guide.close();assert.deepEqual(errors,[]);
   console.log('low-density jump lesson aim line stays continuous at five angles');
+  const friendPage=await context.newPage();
+  friendPage.on('pageerror',e=>errors.push(e.message));
+  await friendPage.setViewportSize({width:320,height:568});
+  await friendPage.addInitScript(()=>{
+   window.links=[];window.copies=[];
+   Object.defineProperty(navigator,'share',{value:async data=>{
+    if(window.cancelShare)throw new DOMException('cancel','AbortError');
+    window.links.push(data.url)
+   }});
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copies.push(text)}});
+   localStorage.setItem('ojjuda.billiards.light','1')
+  });
+  const baseURL='https://fixture.test/games/billiards/club.html?mission=1';
+  await friendPage.goto(baseURL);
+  const ctl=id=>friendPage.locator('#'+id);
+  const results=()=>friendPage.evaluate(()=>Object.entries(localStorage).filter(([k])=>/mission|daily|tricks|precision|strokes/.test(k)).sort());
+  const earlier=await results();
+  await ctl('power:enabled').waitFor();
+
+  const studio=id=>friendPage.locator('#studio [data-'+id+']');
+  const more=()=>friendPage.locator('#studio summary').click();
+  await ctl('menu').click();await ctl('makeBoard').click();
+  assert(await ctl('studio').evaluate(e=>e.scrollWidth<=e.clientWidth));
+  await studio('board').press('ArrowLeft');
+  assert.match(await studio('coord').textContent(),/-5.0/);
+  const challengeURL=baseURL+'&course=layout#OJ1.5.0.-50.0.140.0.50.-50.50.50';
+  await more();assert.equal(await studio('tested').getAttribute('data-done'),null);
+  await studio('input').fill('bad');await studio('load').click();
+  assert.match(await studio('coord').textContent(),/-5.0/);
+  await studio('run').click();await friendPage.waitForURL(challengeURL);
+  await ctl('power:enabled').waitFor();
+  for(const power of [5,25]){
+   await ctl('power').click();await ctl('strength').fill(String(power));await ctl('precisionShoot').click();
+   await ctl('panel').waitFor({timeout:10000});
+   assert.equal(await ctl('demo').isVisible(),false);
+   assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[],[]]);
+   await ctl('makeBoard').click();await more();
+   assert.equal(await studio('tested').evaluate(el=>el.hasAttribute('data-done')),power===25);
+   if(power===5){await studio('back').click();await ctl('new').click()}
+  }
+  await friendPage.evaluate(()=>window.cancelShare=true);
+  await studio('send').click();
+  assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[],[]]);
+  await friendPage.evaluate(()=>window.cancelShare=false);
+  await studio('send').click();await studio('copy').click();
+  assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[challengeURL],[challengeURL]]);
+  assert.deepEqual(await results(),earlier);
+  await studio('target').selectOption('4');
+  assert.equal(await studio('tested').getAttribute('data-done'),null);
+  assert.equal(await studio('code').inputValue(),'');
+  await studio('run').click();
+  await friendPage.waitForFunction(()=>document.getElementById('msg')?.textContent.includes('왼쪽 가운데'),null,{timeout:9000});
+  await friendPage.goto(challengeURL);
+  await friendPage.waitForFunction(()=>document.getElementById('msg')?.textContent.includes('오른쪽 가운데'),null,{timeout:9000});
+  await ctl('menu').click();await ctl('courseSwitch').click();await friendPage.waitForURL(baseURL);
+  await ctl('power:enabled').waitFor();assert.deepEqual(await results(),earlier);
+  await friendPage.close();assert.deepEqual(errors,[]);
+  console.log('friend layout changes, retries and sharing preserve progress');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

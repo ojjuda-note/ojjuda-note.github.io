@@ -344,6 +344,8 @@ body:has(#precision[open]) footer{visibility:hidden}
 #studio details label{margin-top:10px}
 #studio input:is([type=text],[readonly]){background:#0c1c25;border:1px solid #5d7876;border-radius:9px;user-select:text;touch-action:auto;padding:8px 9px;height:43px;font:16px system-ui;margin:5px 0}
 #studio [data-load]{width:100%}
+#studio [data-tested]{color:#ffda95}
+#studio [data-tested][data-done]{color:#9de7d9}
 #studio [data-reply]{margin:7px 0;color:#b5eddf}#studio [data-reply][data-warning]{color:#ffb79e}
 #studio [data-reply]:empty{display:none}
 @media(max-height:610px) and (orientation:portrait){
@@ -453,6 +455,7 @@ body:has(#precision[open]) footer{visibility:hidden}
  <div class="row"><button data-clear>초기화</button><button class="gold" data-run>도전 시작</button></div>
  <details data-more>
   <summary>친구와 공유 · 코드 불러오기</summary>
+  <p data-tested role="status"></p>
   <p>공 위치와 목표 포켓, 힘만 담아요. 복사하거나 공유하려면 아래 버튼을 누르세요.</p>
   <div class="row"><button data-copy>도전 복사</button><button data-send>공유하기</button></div>
   <p data-reply aria-hidden="true"></p>
@@ -488,6 +491,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d121&rev=layout1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d122&rev=layout1').catch(e=>{console.error(e);failed()})
 </script></html>
 

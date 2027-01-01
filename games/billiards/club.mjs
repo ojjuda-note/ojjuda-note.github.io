@@ -18,12 +18,18 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d62';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
-import {maker} from './maker.mjs?v=1';
+import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
 const custom=mission&&!!layout;
+let solvedLayout=false;
+if(mission&&layoutRequested){
+ // A second link opened in this tab may differ only in its fragment.
+ const loadedHash=location.hash;
+ addEventListener('hashchange',()=>{if(location.hash!==loadedHash)location.reload()})
+}
 function editBoard(notice){
  if(!mission||clip||!panel.open)return;
  maker($('studio'),layout,code=>{
@@ -33,7 +39,7 @@ function editBoard(notice){
   // mission even if the browser would otherwise perform an in-page jump.
   if(url.search===location.search){history.replaceState(null,'',url.href);location.reload()}
   else location.replace(url.href)
- },notice)
+ },notice,solvedLayout)
 }
 $('makeBoard').onclick=()=>editBoard();
 $('makeBoard').textContent=custom?'배치 편집 · 친구와 공유':'내 배치 만들기 · 친구 도전';
@@ -136,7 +142,7 @@ function recordShot(){
  try{return validRecord(localStorage.getItem(recordSlot()),best[missionIndex])}catch{return null}
 }
 function finishStage(){
- if(custom)return;
+ if(custom){solvedLayout=true;return}
  if(round){round.finish(missionIndex,attempt,clip);return}
  if(daily){
   const other=readDaily();
