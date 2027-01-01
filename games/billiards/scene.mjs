@@ -1,4 +1,6 @@
-import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=5';
+import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=6';
+import {lightCue} from './cue-light.mjs?v=1';
+import {cssTint} from './energy.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -454,7 +456,8 @@ export function build(canvas,carom){
    box(i*18,-4.36,sign*55.12,.86,.86,.12,brass).rotation.z=Math.PI/4
   }
  }box(0,-2.6,0,60.15,.22,110.15,brass);
- box(0,-.2,0,55,.4,105,mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306})).receiveShadow=castShadows;
+ const cloth=mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306});
+ box(0,-.2,0,55,.4,105,cloth).receiveShadow=castShadows;
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
   box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
@@ -687,9 +690,12 @@ export function build(canvas,carom){
  },anisotropy)});
  const stick=new T.Group();scene.add(stick);
  for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,maple],[29,30,.5,.52,brass],[30,55,.52,.64,grip]]){
-  mesh(new T.CylinderGeometry(r2,r1,b-a,16),m,0,(a+b)/2,0,stick)
+  const finish=m===maple||m===grip?m:m.clone();
+  finish.transparent=true;
+  mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
  }
  for(const part of stick.children)part.castShadow=castShadows;
+ const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
  const cueEffects=cueFX(T,scene,stick,texture);
  const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
@@ -948,14 +954,20 @@ export function build(canvas,carom){
    missionMarker.visible=!s.shotView&&!!s.missionPocket&&s.winner===null;
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],.62,s.missionPocket[1]);
    arcLine.visible=false;
-   stick.visible=guide||stroke!==null;
+   const follow=s.follow;
+   stick.visible=guide||stroke!==null||!!follow;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const tip=tipPoint(s.balls[s.cue||0],a,contact);
-    const d=new V(tip.dx,tip.dy,tip.dz);
-    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,(stroke??(1.53+p*9))-1.06);
+    const tip=tipPoint(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact);
+    const d=shaftDir.set(tip.dx,tip.dy,tip.dz);
+    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,(follow?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     stick.quaternion.setFromUnitVectors(up,d);
+    for(const part of woodParts){
+     part.material.opacity=follow?.opacity??1;
+     part.castShadow=castShadows&&part.material.opacity>.63
+    }
    }
+   fibre(stick,shaftDir,s);
    if(guide){
     const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
     const end=!s.online&&stop||q;
@@ -1030,6 +1042,11 @@ export function build(canvas,carom){
     broadcast.aspect=camera.aspect;broadcast.zoom=1;broadcast.fov=39;broadcast.updateProjectionMatrix();
     broadcast.position.set(x+Math.sin(back)*reach,[8+8*phase,25-4*phase,40+8*phase][cut]*scale,z+Math.cos(back)*reach);
     broadcast.lookAt(x,.8,z);renderer.render(scene,broadcast)
+   }else if(s.kick&&!reduced.matches){
+    const m=camera.projectionMatrix.elements,offset=m[9];
+    // A two- to three-pixel impulse on a phone. Keep the stored view intact.
+    m[9]+=s.kick*Math.min(.013,15/innerHeight);
+    try{renderer.render(scene,camera)}finally{m[9]=offset}
    }else renderer.render(scene,camera)
    art(s.tricks?.[0]??s.wake,(x,z)=>{
     const lens=s.shotView||s.gapView?broadcast:camera;
@@ -1086,6 +1103,8 @@ export function overhead(canvas,carom){
  }
  return {
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
+  cueOffset:({x,z:y})=>[100*((ox+px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w-.5),
+    100*((oy+py+base*z*(x*Math.sin(rot)+y*Math.cos(rot)))/h-.5)],
   audioDepth:(x,y)=>-(x*Math.sin(rot)+y*Math.cos(rot)),
   audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
@@ -1164,12 +1183,25 @@ export function overhead(canvas,carom){
     if(object)line(...object,.14,'#ffdc66');
     if(cue)line(...cue,.14,'#a4f5fc')
    }
-   if(guide||stroke!=null){
+   if(guide||stroke!=null||s.follow){
     // Project the 3D tip and shaft onto the cloth, including raised cues.
-    const tip=tipPoint(c,a,contact),gap=(stroke??(1.53+p*9))-1.06;
+    const f=s.follow,tip=tipPoint(f?.origin??c,f?.angle??a,f?.contact??contact);
+    const gap=(f?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06;
     const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
     const u=x+tip.dx*30,v=y+tip.dz*30;
-    g.save();g.lineCap='round';
+    g.save();g.lineCap='round';g.globalAlpha=f?.opacity??1;
+    if(s.charge>0){
+     const ink=cssTint(s.charge);
+     circle(x,y,.29+s.charge*.68,ink+'94');
+     if(s.charge>.9){
+      const r=s.charge===1?.69:.35;
+      for(let i=0;i<14;i++){
+       const point=k=>.9*k,wiggle=k=>Math.sin(k*3.81+s.pulse*16)*r;
+       line(x+tip.dx*point(i)+tip.dz*wiggle(i),y+tip.dz*point(i)-tip.dx*wiggle(i),
+        x+tip.dx*point(i+1)+tip.dz*wiggle(i+1),y+tip.dz*point(i+1)-tip.dx*wiggle(i+1),.105,ink)
+      }
+     }
+    }
     line(x+.1,y+.12,u+.1,v+.12,.68,'#001e273f');
     line(x,y,u,v,.54,wood);
     line(x,y,x+tip.dx*.55,y+tip.dz*.55,.52,'#638ca9');g.restore()

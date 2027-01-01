@@ -149,7 +149,7 @@ import {scoringRun,audienceMood} from '../games/billiards/reactions.mjs';
 test('an early eight or wrong first ball can sink without earning the success effects',()=>{
  const arrange=Function('timeline','winningBall','missionCleared','scoringRun','mission','missionIndex',
   "const $=()=>({}),arcade=true,followed=false,reducedFX=null,table={flat:true},Math={random:()=>.01,max:globalThis.Math.max};let quiet=0;"+
-  club.slice(club.indexOf('function arrange('),club.indexOf('function hit(p)'))+';return arrange');
+  club.slice(club.indexOf('function arrange('),club.indexOf('function hit('))+';return arrange');
  for(const [rule,n,valid] of [[8,8,false],[9,9,false],[9,2,false],[8,1,true],[9,1,true]]){
   const base={...rack(rule),shots:7,hand:false,balls:[{n:0,x:-1,z:0},{n,x:5,z:0},{n:n===1?rule:1,x:0,z:37}]};
   const shot={...shoot(base,Math.PI/2,.4),base},before=structuredClone(shot.next);

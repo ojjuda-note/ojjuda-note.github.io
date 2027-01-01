@@ -191,22 +191,24 @@ export function tipMix([side=0,top=0,lift=0],power,index){
 }
 
 // One source per pull, with a bounded lifetime even if the pointer is lost.
-// The slider only previews sound briefly. Never sustain noise in a dialog.
+// A held drag and exact MAX get a short watchdog renewal from the render
+// loop. Preview other settings once. A lost pointer cannot leave an oscillator.
 export function pullVoice(){
  let current;
  const fading=new Set();
- function stop(immediate=false){
+ function stop(immediate=false,hold=0){
   if(immediate){for(const tail of fading)tail.disconnect();fading.clear()}
   if(!current)return;
   const {ctx,gain,src}=current,t=ctx.currentTime;
   current=null;
   gain.gain.cancelScheduledValues(t);
-  if(immediate)gain.disconnect();else{fading.add(gain);gain.gain.setTargetAtTime(0,t,.004)}
-  try{src.stop(t+.025)}catch{}
+  if(immediate)gain.disconnect();else{fading.add(gain);gain.gain.setTargetAtTime(0,t+hold,.004)}
+  try{src.stop(t+hold+.025)}catch{}
  }
- return {stop,update(ctx,output,bank,p,brief=false){
-  if(!(p>.045)||!output||ctx?.state!=='running')return stop();
+ return {stop,finish:()=>stop(false,.077),update(ctx,output,bank,p,brief=false,range=0){
+  if(!(p>0)||!output||ctx?.state!=='running')return stop(current?.range===7);
   const t=ctx.currentTime;
+  if(current&&range!==current.range)stop(current.range===7);
   if(!current){
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
    src.buffer=bank('pull0',p);src.loop=true;
@@ -216,15 +218,16 @@ export function pullVoice(){
     fading.delete(gain);if(current?.src===src)current=null;
     src.disconnect();filter.disconnect();gain.disconnect()
    };
-   src.start(t);current={src,filter,gain,ctx}
+   src.start(t);current={src,filter,gain,ctx,range}
   }
   const {src,filter,gain}=current;
-  const level=(.009+.085*p*p)*(brief?.7:1);
-  filter.frequency.setTargetAtTime(350+1800*p*p,t,.025);
+  brief=brief&&p<1;
+  const level=(.007+.068*p*p+(p===1?.017:0))*(brief?.7:1);
+  filter.frequency.setTargetAtTime(330+2020*p*p+(p===1?770:0),t,.025);
   src.playbackRate.setTargetAtTime(.75+.55*p,t,.02);
   gain.gain.cancelScheduledValues(t);
   gain.gain.setTargetAtTime(level,t,.015);
-  gain.gain.setTargetAtTime(0,t+(brief?.095:.45),brief?.032:.23);
+  gain.gain.setTargetAtTime(0,t+(brief?.095:.48),brief?.032:.19);
   src.stop(t+(brief?.32:2))
  }}
 }

@@ -1,20 +1,9 @@
-// The energy envelope is continuous until full charge. Bolts are reserved for MAX.
+import {potential,chargeColor} from './energy.mjs?v=1';
+export {chargeColor};
 export function envelope(force){
  const p=Math.min(1,Math.max(0,force||0));
  return {p,count:p?Math.ceil(2+34*p*p):0,speed:1.6+7.8*p,
   radius:.28+1.36*p,glow:.08+.74*p*p,dust:p?Math.ceil(5+48*p*p):0,max:p===1}
-}
-const shades=[0xfff8e6,0xffffff,0x64daff,0x348eff,0xa765ff,0xffb733,0x92ecff,0xe7ffff];
-export function chargeColor(p){
- const steps=[0,.2,.4,.6,.8,.9,.99,1];
- let i=1;while(i<7&&p>steps[i])i++;
- const t=(p-steps[i-1])/(steps[i]-steps[i-1]);
- let rgb=0;
- for(const shift of [16,8,0]){
-  const a=(shades[i-1]>>shift)&255,b=(shades[i]>>shift)&255;
-  rgb|=Math.round(a+(b-a)*t)<<shift
- }
- return rgb
 }
 // Express the offset in the plane normal to the cue, then intersect the
 // shaft axis with the sphere. The same point drives the last stroke and dust.
@@ -33,6 +22,57 @@ export function plume([side=0,top=0,lift=0],age,p){
  return {t,u,sweep:slip?(side<0?-1:1)*1.18:side*(.48+lift/65*u),
   rise:top*(.44+.89*p),width:slip?.23:1,span:(.4+3.2*p)*u}
 }
+// Local shaft coordinates. Both the reflections and the current travel from
+// the grip (+Y) to the striking end. Angles depend on time, never on the
+// number of animation frames or any random source used by the game.
+export function strands(level,time,lead,compression,emit){
+ const {phase,p,light,speed,winding,current,max,spark}=level;
+ if(!winding&&!current&&!spark)return;
+ const twopi=2*Math.PI,spin=time*speed,gate=1-.46*compression;
+ if(winding){
+  const turns=phase===4?2.65:2,arms=phase===4?2:1;
+  for(let j=0;j<arms;j++){
+   for(let i=0;i<=36;i++){
+    const u=i/36,r=(.34+(.4+p*.66)*Math.sin(u*Math.PI))*gate;
+    const a=spin+u*turns*twopi+j*Math.PI;
+    emit(i===0,Math.sin(a)*r,.24+u*(7+11*p),Math.cos(a)*r,.019+Math.sin(u*Math.PI)*.032,j?0xe1adff:light)
+   }
+  }
+ }else if(spark){
+  for(let j=0;j<14;j++){
+   const age=(j*.61803+time*(1.8+.12*(j%5)))%1,a=j*2.4+spin*.31;
+   const r=.45+age*(1.3+(j%3)*.46),y=(j*7.13)%16;
+   for(let i=0;i<2;i++)emit(i===0,Math.sin(a)*(r+i*.22),y+(age+.12*i)*4,Math.cos(a)*(r+i*.22),.05*(1.1-age),j%3?0xff9430:0xffed9c)
+  }
+ }else{
+  const clock=time*(max?1.85:1.32);
+  const front=1-clock%1,span=max?51:28;
+  for(let j=0;j<(max?3:2);j++){
+   const sweep=(front+j*.37)%1;
+   const start=!max?sweep*(span-11):j?Math.max(0,sweep*(span-10)-7):-lead;
+   const length=!max?10:!j?span+lead:Math.min(span-start,13+j*3);
+   const count=max?(j?25:52):18;
+   for(let i=0;i<=count;i++){
+    const u=i/count,y=start+u*length,a=j*2.09+y*.69+time*7+.46*Math.sin(i*431+time*29+j);
+    const pulse=Math.max(0,1-Math.abs(sweep*span-y)/10);
+    const r=(.39+.46*Math.sin(u*Math.PI)+.41*pulse+.46*Math.sin(i*63+time*35+j))*gate*Math.min(1,u*8);
+    const x=r*Math.sin(a),z=r*Math.cos(a);
+    const w=(max?.046:.032)+pulse*.044;
+    const hue=j===0?max?0xbaffff:0x9aedff:j===1?0x41cfff:0x9c8eff;
+    emit(i===0,x,y,z,w,hue);
+    if(i>0&&i<count&&i%8===3){
+     // Detach the branch then resume the old point, avoiding a long diagonal.
+     const sign=i%3===0?-1:1;
+     emit(false,x+sign*.6,y-.51,z+.5,w*.74,hue);
+     emit(false,x+sign*.36,y-.87,z+.7,w*.54,hue);
+     emit(false,x+sign*1.15,y-1.64,z+.45,w*.35,hue);
+     emit(true,x,y,z,w,hue)
+    }
+   }
+  }
+ }
+}
+
 export function cueFX(T,scene,stick,texture){
  const mist=texture(96,96,g=>{
   const f=g.createRadialGradient(48,48,0,48,48,48);
@@ -47,7 +87,7 @@ export function cueFX(T,scene,stick,texture){
  }));
  wave.rotation.x=-Math.PI/2;scene.add(wave);
  const beads=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),56);
- const arc=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,5),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),100);
+ const arc=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,5),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),152);
  const pose=new T.Object3D(),color=new T.Color(),up=new T.Vector3(0,1,0),prev=new T.Vector3(),next=new T.Vector3(),delta=new T.Vector3();
  for(const m of [beads,arc]){stick.add(m);m.frustumCulled=false}
  const dust=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:mist,transparent:true,depthWrite:false}),56);
@@ -72,40 +112,46 @@ export function cueFX(T,scene,stick,texture){
    }
   }
   if(s.charge&&stick.visible){
-   const {p,count,speed,radius,glow,max}=envelope(s.charge),t=s.pulse;
-   halo.visible=beads.visible=true;
-   const energy=chargeColor(p);
-   halo.material.color.setHex(energy);
+   const level=potential(s.charge),t=s.pulse;
+   const {p,phase,speed,light,particles,max,winding,current,spark}=level;
+   const {radius,glow}=envelope(p);
+   const tight=Math.min(1,(s.wind||0)*1.55);
+   const surge=max?Math.max(0,1-(s.fullAge??1)/.29)**2:0;
+   halo.visible=true;
+   halo.material.color.setHex(light);
    const c=s.balls[s.cue||0];
-   contactGlow.visible=true;contactGlow.position.set(c.x,1.08,c.z);
-   contactGlow.material.color.setHex(max?0x39dfff:energy);
-   contactGlow.material.opacity=glow*(max?.79:.38);
-   contactGlow.scale.setScalar(3.2+6*p);
-   halo.material.opacity=glow*(.94+.06*Math.sin(t*speed));
-   halo.scale.setScalar((1.4+5.8*p)*(max?1.43:1));
-   beads.material.opacity=.25+p*.68;
-   for(let i=0;i<count;i++){
-    const u=1-((i*.618034+t*speed*.09)%1),a=i*2.4+t*speed+u*4,r=.26+radius*u;
-    pose.position.set(Math.sin(a)*r,.15+u*(2+9*p),Math.cos(a)*r);
-    pose.rotation.set(a,0,.3*Math.sin(a));pose.scale.setScalar((.032+.08*p)*(1.25-u*.55));pose.scale.y*=1.7;
-    set(beads,i,max?(i%3?0x60dfff:0xf1ffff):(i%3?energy:0xffefec))
+   if(phase>=3){
+    contactGlow.visible=true;contactGlow.position.set(c.x,1.08,c.z);
+    contactGlow.material.color.setHex(max?0x39dfff:light);
+    contactGlow.material.opacity=glow*(max?.47+surge*.26:.24);
+    contactGlow.scale.setScalar(2.3+4.3*p+3*surge)
    }
-   finish(beads,count);
-   if(max){
-    arc.visible=true;arc.material.opacity=1;let n=0;
-    for(let j=0;j<3;j++){
-     const lead=j===0?Math.min(9.5,stick.position.distanceTo(contactGlow.position)-1.1):0;
-     prev.set(0,-lead,0);
-     for(let i=1;i<=30;i++){
-      const f=i/30,a=j*2.094+f*10+t*6+.34*Math.sin(i*39+t*19);
-      const r=.34+Math.sin(f*Math.PI)*(.88+.51*Math.sin(i*637+t*14));
-      next.set(r*Math.sin(a),f*(12+j*2+lead)-lead,r*Math.cos(a));
+   halo.material.opacity=(phase===1?.55:.37+glow*.73)*(.94+.06*Math.sin(t*speed));
+   halo.scale.setScalar((1.43+5*p)*(max?1.39+surge*.87:1)*(1-.31*tight));
+   beads.visible=particles>0;
+   beads.material.opacity=.47+p*.49;
+   for(let i=0;i<particles;i++){
+    const u=1-((i*.618034+t*speed*(max?.145:.088))%1);
+    const a=i*2.4+t*speed+u*(winding?11:4);
+    const r=(.24+radius*u*(phase===2?3.2:max?2.15:spark?1.38:1))*(1-.55*tight);
+    pose.position.set(Math.sin(a)*r,.08+u*(phase===2?3.4:level.reach)*(1-.43*tight),Math.cos(a)*r);
+    pose.rotation.set(a,0,.28*Math.sin(a));pose.scale.setScalar((.046+.067*p)*(1.26-u*.6));pose.scale.y*=max?3:spark?2.4:1.55;
+    set(beads,i,max?(i%3?0x60dfff:0xf1ffff):(i%3?light:0xffefec))
+   }
+   if(particles)finish(beads,particles);
+   if(winding||current||spark){
+    arc.visible=true;arc.material.opacity=max?1:current?.84:spark?.97:.62;
+    let n=0;
+    const lead=max?Math.max(0,Math.min(10,stick.position.distanceTo(contactGlow.position)-1.1)):0;
+    strands(level,t,lead,tight,(start,x,y,z,w,hue)=>{
+     next.set(x,y,z);
+     if(!start){
       delta.subVectors(next,prev);pose.position.lerpVectors(prev,next,.5);
-      const w=j===0?.068:.044;
-      pose.scale.set(w,delta.length()+.04,w);pose.quaternion.setFromUnitVectors(up,delta.normalize());
-      set(arc,n++,j===0?0xb7ffff:j===1?0x4ccaff:0x857aff);prev.copy(next)
+      pose.scale.set(w,delta.length()+.025,w);pose.quaternion.setFromUnitVectors(up,delta.normalize());
+      set(arc,n++,hue)
      }
-    }
+     prev.copy(next)
+    });
     finish(arc,n)
    }
   }

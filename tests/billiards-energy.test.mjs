@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
+import {strikeCloud,strands,tipPoint} from '../games/billiards/cue-fx.mjs';
+import {pullVoice} from '../games/billiards/impact.mjs';
+
+test('all 100 power settings meet their exact seven charge bands in both directions',()=>{
+ const cuts=[0,20,40,60,80,90,99,100];
+ for(let i=0;i<=100;i++){
+  const p=i/100,k=cuts.findIndex(x=>x>=i);
+  assert.equal(band(p),k);
+  const e=potential(p);
+  assert.equal(e.max,i===100);
+  assert.equal(e.particles>0,i>20);
+  assert.equal(e.current,i>=91);
+  assert.equal(e.spark,i>=81&&i<=90);
+  assert.equal(e.winding,i>=41&&i<=80);
+  assert.match(cssTint(p),/^#[a-f0-9]{6}$/);
+  if(i)assert(e.speed>potential((i-1)/100).speed)
+ }
+ assert.deepEqual([1,.99,1,.999999,0].map(x=>potential(x).max),[true,false,true,false,false])
+});
+test('arcs return to their branch, recharge from the butt and collapse at 99%',()=>{
+ for(const power of [.12,.31,.58,.7,.86,.91,1,.99,0]){
+  const run=t=>{
+   const segments=[];
+   strands(potential(power),t,9,.17,(start,...point)=>segments.push({start,point}));
+   assert(segments.filter(p=>!p.start).length<=152);
+   assert(segments.every(p=>p.point.every(Number.isFinite)));
+   return segments
+  };
+  const a=run(14.7);
+  assert.deepEqual(a,run(14.7));
+  if(power<=.4)assert.equal(a.length,0);
+  else assert.notDeepEqual(a,run(14.82));
+  if(power===1){
+   assert(a.some(p=>p.point[1]<-8));assert(a.some(p=>p.point[1]>50));
+   assert(a.filter(p=>p.start).length>10)
+  }else assert(!a.some(p=>p.point[1]>30))
+ }
+});
+test('contact samples the rack at zero and cannot delay a skipped shot',()=>{
+ assert.equal(strokeMS,150);
+ for(const hz of [30,60,90,120,144]){
+  const dt=1000/hz;
+  for(let phase=0;phase<dt;phase++){
+   const at=Math.ceil((150-8-phase)/dt)*dt+phase;
+   assert.equal(contactFrame(150,at),at)
+  }
+ }
+ assert.equal(contactFrame(150,90),150);
+ assert.equal(contactFrame(150,500),150);
+ for(const p of [.05,.37,.81,1]){
+  const pull=strokeGap(2/3,p);
+  assert(pull>strokeGap(0,p));
+  assert(strokeGap(.91,p)<pull);
+  assert(Math.abs(strokeGap(1,p)-1.06)<1e-10);
+  const origin={x:0,z:20},angle=.73,contact=[-.32,.71,37];
+  const state=ms=>({age:ms*60/17000,power:p,origin,angle,contact});
+  const position={x:12,z:7};
+  assert.equal(followThrough(state(0),position).gap,1.06);
+  assert(followThrough(state(120),position).gap<1.06);
+  assert.equal(followThrough(state(120),origin).gap,1.06);
+  assert(followThrough(state(200),position).opacity<.5);
+  assert.equal(followThrough(state(237),position),undefined);
+  assert.equal(strikeCloud(state(14)),null);
+  assert(strikeCloud(state(16)).n>0);
+  assert.equal(strikeCloud(state(29)).flash,0);
+  assert(strikeCloud(state(31)).flash>0);
+  assert.equal(strikeCloud(state(300)),null);
+  assert.equal(recoil(59,p),0);assert.equal(recoil(210,p),0);
+  if(p>.6)assert(recoil(81,p)>0);else assert.equal(recoil(81,p),0);
+  const tip=tipPoint(origin,angle,contact);
+  assert(Math.abs(Math.hypot(tip.x,tip.h-1.12,tip.z-20)-1.12)<1e-7)
+ }
+});
+test('MAX audio is sustained, retired on a step down and silent at least 48ms before contact',()=>{
+ const starts=[],gains=[];
+ const param=()=>({setTargetAtTime(){},cancelScheduledValues(){}});
+ const node=()=>({connect(x){return x},disconnect(){this.retired=true}});
+ const audio={state:'running',currentTime:0,
+  createBufferSource(){return {...node(),playbackRate:param(),start(){starts.push(this)},stop(t){this.stopAt=t}}},
+  createBiquadFilter(){return {...node(),frequency:param(),Q:{}}},
+  createGain(){const g={...node(),gain:param()};gains.push(g);return g}
+ };
+ const pull=pullVoice(),bank=()=>({duration:.76});
+ for(const t of [0,.23,.46,.69,.92]){
+  audio.currentTime=t;pull.update(audio,{},bank,1,true,7)
+ }
+ assert.equal(starts.length,1);assert(starts[0].stopAt>2.7);
+ pull.update(audio,{},bank,.99,true,6);
+ assert(gains[0].retired);assert.equal(starts.length,2);
+ pull.update(audio,{},bank,1,true,7);
+ pull.finish();
+ assert(Math.abs((starts.at(-1).stopAt-audio.currentTime)-.102)<1e-6);
+ pull.stop(true);assert(gains.every(g=>g.retired))
+});

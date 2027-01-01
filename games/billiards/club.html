@@ -164,6 +164,55 @@ body:has(canvas[data-billiard="miss"]) #panel>b:first-child{visibility:hidden}
  body[data-hall=grand] #lightBand:before{background:linear-gradient(115deg,transparent 30%,#ffd88255,transparent 67%)!important;animation-duration:6s!important}
 }
 @keyframes driftLight{from{transform:translateX(-105%)}to{transform:translateX(340%)}}
+
+/* Place fine power control in the safe area used by the toolbar. */
+body:has(#precision[open]) footer{visibility:hidden}
+#precision{
+ position:fixed; inset:auto 0 max(7px,env(safe-area-inset-bottom)); margin:0 auto;
+ width:min(calc(100% - 16px),512px);max-width:none;max-height:96dvh;
+ padding:8px 13px 10px;border:1px solid #76959666;border-radius:20px;
+ background:linear-gradient(136deg,#152d33fc,#0e1e2afc);
+ box-shadow:0 10px 28px #02080e66,inset 0 1px #ffffff0a
+}
+#precision[open]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 44px 44px;align-items:center;column-gap:10px}
+#precision::backdrop{background:linear-gradient(to top,#020b1966,transparent 25%)}
+#precision.dockTop{inset:max(8px,env(safe-area-inset-top)) 0 auto}
+#precision.dockTop::backdrop{background:linear-gradient(to bottom,#020b1966,transparent 25%)}
+#precision h2{margin:0;white-space:nowrap;font-size:15px;line-height:1.2}
+#precision #strengthHint{color:#c6d6df;font-size:12px;line-height:1.3;margin:0;word-break:keep-all;text-align:center}
+#precision output{font:750 20px/1.2 system-ui;letter-spacing:-.45px;color:var(--charge-ink,#ffdfa3);white-space:nowrap}
+#precision #strength{grid-column:1/-1;margin:0;width:100%;height:44px;cursor:pointer;accent-color:var(--charge-ink,#ffdfa3);touch-action:none}
+#precision .row{grid-column:1/-1}
+#precision .row button{height:44px;margin:0;border-radius:13px}
+#precision #precisionShoot{flex:1.6;background:linear-gradient(150deg,#ffe5b3,#e1ad5f);border-color:#f8dfaf}
+#precision.maximum #precisionShoot{background:linear-gradient(150deg,#e1ffff,#7bdefc);border-color:#ceffff}
+#precision.maximum{border-color:#8ce4f3;box-shadow:0 0 14px #4dc6f538}
+#power i{background:linear-gradient(90deg,#ffe4bc,var(--charge-ink,#ffc76b));opacity:.9}
+#power.charging{box-shadow:inset 0 -4px 0 var(--charge-ink,#ffb458)}
+@media (max-width:350px){
+ #precision[open]{column-gap:6px;padding-inline:10px}
+ #precision #strengthHint{font-size:11px}
+ #precision output{font-size:17px}
+}
+@media (orientation:landscape) and (max-height:580px){
+ body:has(#precision.dockLeft[open]) header{visibility:hidden}
+ #precision[open]{
+  inset:0 max(6px,env(safe-area-inset-right)) 0 auto;width:clamp(108px,19vw,152px);height:min(96dvh,440px);
+  margin:auto 0;display:flex;flex-direction:column;gap:3px;
+  padding:8px 7px;border-radius:16px
+ }
+ #precision.dockLeft[open]{left:max(6px,env(safe-area-inset-left));right:auto}
+ #precision #strengthHint{min-height:30px;display:grid;align-content:center;font-size:11px}
+ #precision output{font-size:clamp(14px,2.55vw,19px)}
+ #precision #strength{writing-mode:vertical-lr;direction:rtl;flex:1 1 auto;height:0;min-height:54px;width:46px}
+ #precision .row{width:100%;flex-direction:column-reverse;gap:4px}
+ #precision .row button,#precision #precisionShoot{flex:none;width:100%;height:43px}
+ #precision::backdrop,#precision.dockTop::backdrop{background:transparent}
+}
+@media(orientation:landscape) and (max-height:300px){
+ #precision h2{position:absolute;clip-path:inset(50%)}
+ #precision .row button,#precision #precisionShoot{height:37px}
+}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -200,7 +249,11 @@ body:has(canvas[data-billiard="miss"]) #panel>b:first-child{visibility:hidden}
 <button id="myShot" hidden>내 최고 기록 보기</button><button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
 <dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
-<dialog id="precision" aria-labelledby="precisionTitle"><h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p><label for="strength">샷의 힘 <output id="strengthValue" for="strength">30%</output></label><input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30"><div class="scale"><span>섬세하게</span><span>강하게</span></div><div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
+<dialog id="precision" aria-labelledby="precisionTitle">
+<h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p>
+<label for="strength"><span class="sr">샷의 힘</span><output id="strengthValue" for="strength">30%</output></label>
+<input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30">
+<div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 const hostClub=window.frameElement?.club;
@@ -214,6 +267,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d72').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d73').catch(e=>{console.error(e);failed()})
 </script></html>
 

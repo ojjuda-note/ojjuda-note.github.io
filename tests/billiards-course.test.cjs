@@ -14,7 +14,7 @@ test('mission course through all 10 stages',async()=>{
  let shown;
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
- Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/tour.mjs'));
  const createCrowd=w.crowdVoice;let crowdPlayer;w.crowdVoice=()=>crowdPlayer=createCrowd();
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
@@ -78,7 +78,7 @@ for(const roll of [.05,.38,.82])test('optional sideline advice, response and hig
  Object.defineProperty(w.performance,'now',{value:()=>time});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
- Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/tour.mjs'));
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=n=>{time+=n;tick(time)};
@@ -120,7 +120,7 @@ test('daily records survive reload, stay separate, and a stale tab cannot overwr
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
   globalThis.location={search};Date.now=()=>start;
   Object.assign(w,await import('../games/billiards/mission.mjs?day-test'));
-  for(const mod of ['physics','reactions','flair','impact','sound/studio','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  for(const mod of ['physics','reactions','flair','impact','sound/studio','energy','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
   w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
   const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
   const hit=p=>{
