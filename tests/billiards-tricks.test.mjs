@@ -111,3 +111,27 @@ test('muting retires every old reflection node before sound is restored',()=>{
  assert.equal(nodes.filter(n=>n.links.has(output)).length,2);
  assert.notEqual(fresh.send,old.send);
 });
+
+import {matchPools} from '../games/billiards/cue-light.mjs';
+import {holes,guideSegments} from '../games/billiards/physics.mjs';
+test('only a clear straight contact lights an aligned mouth, including both side pockets and all corners',()=>{
+ for(const [x,z] of holes){
+  const a=Math.atan2(x,-z),cue={n:0,x:-6*Math.sin(a),z:6*Math.cos(a)},ball={n:9,x:0,z:0};
+  const s={matchLight:true,rule:9,balls:[cue,ball]};
+  const guide=guideSegments(s,a,[0,0],.8);
+  assert.deepEqual(matchPools(s,guide,holes),[0,0,x,z]);
+  for(const patch of [{matchLight:false},{online:true},{block:{}}])assert(!matchPools({...s,...patch},guide,holes));
+  for(const g of [{...guide,short:true},{...guide,object:null},guideSegments(s,a+.13,[0,0],.8)])
+   assert.deepEqual(matchPools(s,g,holes),[0,0,0,0]);
+  s.balls.push({n:10,x:x*.7,z:z*.7});assert.deepEqual(matchPools(s,guide,holes),[0,0,0,0]);
+  s.balls.at(-1).out=true;assert.deepEqual(matchPools(s,guide,holes),[0,0,x,z])
+ }
+});
+test('four-ball isolates both reds, three-cushion excludes the current white or yellow cue',()=>{
+ const balls=[0,1,2,3].map(n=>({n,x:n,z:-n}));
+ for(const cue of [0,1]){
+  const s={cue,carom:true,matchLight:true,balls};
+  assert.deepEqual(matchPools(s,null,holes),[2,-2,3,-3]);
+  assert.deepEqual(matchPools({...s,balls:balls.slice(0,3)},null,holes),[1-cue,-(1-cue),2,-2])
+ }
+});

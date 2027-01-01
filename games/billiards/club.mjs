@@ -7,7 +7,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=21';
 import {crowdVoice} from './crowd.mjs?v=3';
-import {build,overhead} from './scene.mjs?v=3d44';
+import {build,overhead} from './scene.mjs?v=3d45';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -988,6 +988,9 @@ function liveTime(t,shot){
  return shot.finish?finishTime(t,shot.finish):passTime(t,shot.pass)
 }
 function tick(time){
+ // A media change can be observed during a pull before the change event
+ // has invalidated the last drawn frame.
+ if(fx.disabled!==!!reducedFX?.matches)showFx();
  if(document.hidden||(curtain&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
  if(host)sync();
  if(drag&&(dragState!==s||!ready()||moving||panel.open||precision.open)){
@@ -1119,7 +1122,7 @@ function tick(time){
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
  if(!blocked&&arcade&&!reducedFX?.matches&&!moving&&(show&&p>0||stroke!==null)&&!ai&&(!s.turn||level<0||host)){
-  draw={...draw,charge:stroke!==null?lastStriker:p,pulse:time*.001,wind,fullAge:fullAt===null?1:Math.max(0,(time-fullAt)/1000)};dirty=true
+  draw={...draw,matchLight:!table.flat&&deciding(),charge:stroke!==null?lastStriker:p,pulse:time*.001,wind,fullAge:fullAt===null?1:Math.max(0,(time-fullAt)/1000)};dirty=true
  }
  if(!blocked&&show&&!p&&!ai&&!moving&&!placing&&!precision.open&&!panel.open&&arcade&&!reducedFX?.matches&&time-previewAt<1900){
   // Two small practice strokes on an aim change, then go completely idle.

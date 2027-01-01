@@ -1,6 +1,6 @@
 import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=8';
 import {shaftParts} from './bridge.mjs?v=1';
-import {lightCue} from './cue-light.mjs?v=2';
+import {lightCue,matchPools} from './cue-light.mjs?v=3';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
@@ -414,6 +414,7 @@ export function build(canvas,carom){
  const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
  const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
  let city,day=false,keyLight;
+ let litPools,litAmount=0;
  scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
  // Broad warm key and cool fill, preserving the ball colors under white light.
  for(const [x,y,z,c,p] of [[-30,95,30,0xfff2d9,2.05],[56,47,-65,0xc8e1ff,.92],[0,65,-20,0xfff7e8,.38]]){
@@ -924,7 +925,15 @@ export function build(canvas,carom){
    if(goal!==tilt||heading!==yaw||eyeMix!==eyeTarget||eyeChanged){
     yaw=step(yaw,heading);tilt=step(tilt,goal);eyeMix=step(eyeMix,eyeTarget);position()
    }
-   if(!changed&&!dirty)return;dirty=false;
+   if(!changed&&!dirty)return;
+   const aimed=guide&&!s.block?previewGuide(s,a,contact,p):null;
+   const pools=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);
+   if(pools)litPools=pools;
+   const level=reduced.matches?0:step(litAmount,pools?1:0);
+   litAmount=level;
+   if(!level)litPools=null;
+   scene.backgroundIntensity=1-.34*level;
+   dirty=level!==(pools?1:0);
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
    let origins;
@@ -982,7 +991,7 @@ export function build(canvas,carom){
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
-   fibre(stick,shaftDir,s);
+   fibre(stick,shaftDir,s,litPools,litAmount);
    if(guide&&s.block){
     // Give the player an orientation cue but never draw a playable trajectory
     // or a real shaft through an object ball.
@@ -991,7 +1000,7 @@ export function build(canvas,carom){
     lines[0].material.color.setHex(0xff8166);
     line(lines[0],c.x+dx*1.24,c.z+dz*1.24,c.x+dx*4.1,c.z+dz*4.1)
    }else if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
+    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=aimed;
     const end=!s.online&&stop||q;
     ring.material.color.set(end===q?0xfffdf0:0xffb34a);
     lines[0].material.color.set(end===q?0xfff5df:0xffbf6a);
