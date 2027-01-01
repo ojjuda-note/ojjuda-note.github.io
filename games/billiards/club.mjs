@@ -13,7 +13,7 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=26';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=27';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
@@ -21,7 +21,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d67';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d34';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d35';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -1693,6 +1693,17 @@ function frame(base,frames,t,world,marks){
      z=bank.z+((world?f[idx+1]/10-50:f[idx+1])-bank.z)*weight
     }
    }
+  }
+  // Two jaws can be hit in one frame. Draw each bend in event order.
+  if(!world&&!out&&a.jaws){
+   let from=i,to=i+1,ax=a[idx],az=a[idx+1],bx=b[idx],bz=b[idx+1];
+   for(const m of a.jaws){
+    if(m.slot!==j)continue;
+    if(m.t<=t+1e-9){from=m.t;ax=m.x;az=m.z}
+    else{to=m.t;bx=m.x;bz=m.z;break}
+   }
+   const q=to>from?Math.max(0,(t-from)/(to-from)):0;
+   x=ax+(bx-ax)*q;z=az+(bz-az)*q
   }
   return {...ball,x,z,out,height:j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks)}
  })}

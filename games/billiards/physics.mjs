@@ -115,6 +115,19 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
   const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
   const dt=1/360;
   const changed=new Uint8Array(balls.length);
+  // Only the local replay needs to distinguish a rounded pocket jaw
+  // from a flat rail. Keep the wire event and the shot result unchanged.
+  function rail(index,b,t,impact,axis,sign,jaw){
+    const event={type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')};
+    changed[index]=1;events.push(event);
+    if(!capture||preview)return;
+    const centre=jaw?{x:b.x,z:b.z}:null;
+    Object.defineProperty(event,'jaw',{value:centre});
+    if(!centre)return;
+    const start=frames.at(-1);
+    if(!start.jaws)Object.defineProperty(start,'jaws',{value:[]});
+    start.jaws.push({slot:index,t:t*60,...centre})
+  }
   record();
   let touched=false;
   for(let step=1;step<=360*24;step++){
@@ -165,7 +178,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
           if(impact>0){
             if(index===sliding)sliding=-1;
             b[u]+=1.82*impact*nx;b[w]+=1.82*impact*ny;
-            changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
+            rail(index,b,t,impact,axis,sign,true);
           }
           continue;
         }
@@ -182,7 +195,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         }
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
-        changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
+        rail(index,b,t,impact,axis,sign,false);
       }
     }
     if(changed[0])free=false;

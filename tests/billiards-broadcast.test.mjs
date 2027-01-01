@@ -278,3 +278,20 @@ test('a carom rebound cannot turn a wide pass into a near miss or hide a close o
   assert(!sim(st,shot,true,false,null,true).frames.some(f=>f.railPath))
  }
 });
+test('a rounded jaw exit and an adjacent flat rail stay distinct at full and replay speed',()=>{
+ for(const [rule,x,z,a,p,jaw] of [
+  [8,9.511494258185849,-4.50939008872956,2.0271262381793784,.5746591126732529,true],
+  [9,-5.172249021707103,-1.310273177921772,-1.7765408395717617,.7026953835971653,false]
+ ]){
+  const base={...rack(rule),hand:false,shots:1,balls:[{n:0,x,z},{n:1,x:0,z:24}]};
+  const shot={...shoot(base,a,p),base,power:p},e=shot.events[0];
+  assert.equal(e.type,'rail');assert.equal(!!e.jaw,jaw);
+  assert.deepEqual(Object.keys(e),['type','n','t','v','wall']);
+  assert(!JSON.stringify(shot).includes('"jaw'));
+  for(const replay of [false,true]){
+   const state={...shot,replay},data=timeline(state);
+   assert.equal(!!contactPoint(base,shot.frames,e).reject,jaw);
+   assert.equal(chooseScene(state,data)?.kind==='reject',jaw)
+  }
+ }
+});

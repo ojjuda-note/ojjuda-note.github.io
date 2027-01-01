@@ -62,10 +62,12 @@ export function contactPoint(base,frames,e,world=false){
   cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
   const bank=frames.bank;
-  if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
+  if(!world&&e.jaw){x=e.jaw.x;z=e.jaw.z}
+  else if(bank?.slot===b&&bank.t===t&&!base.online){x=bank.x;z=bank.z}
   else if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
   const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
-  const mouth=vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
+  // Older tapes and the embedded solver have no jaw metadata.
+  const mouth=!world&&e.jaw!==undefined?!!e.jaw:vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
   if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
   // Project onto the actual rubber, including the short jaws of pool pockets.
   if(vertical){
