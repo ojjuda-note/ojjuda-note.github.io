@@ -8,7 +8,7 @@ import {sightLine} from './sight.mjs?v=1';
 import {showcase,program,welcomePlan,welcomeLayer} from './ceremony.mjs?v=1';
 import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
-import {makeTour} from './tour.mjs?v=1';
+import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=22';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
@@ -838,6 +838,29 @@ function resetMatchReactions(){
  comic=comicSequence();stands=sidelineSequence();idleReaction=observeAim();
  clearLight();cuts=[];reelButton=null;finalStage=null;run=null;lastLeader=null;$('runBadge').hidden=true
 }
+let matchup=null,ladder;
+function opponents(){
+ if(!ladder){
+  let storage;try{storage=localStorage}catch{}
+  ladder=makeMatchup(storage)
+ }
+ return ladder
+}
+function showMatchup(){
+ const card=$('matchup');
+ if(!host&&!tour&&!mission)$('new').textContent='새 경기';
+ card.hidden=!!(host||tour||mission)||$('level').value!=='adaptive';
+ if(card.hidden)return;
+ const rule=+$('kind').value,next=opponents().preview(rule);
+ if(!next){card.hidden=true;return}
+ const changed=matchup?.rule===rule&&s.winner!=null&&matchup.level!==next.level;
+ $('new').textContent=next.name+((next.name.charCodeAt(next.name.length-1)-0xac00)%28?'과':'와')+' 대결';
+ const intro=changed?(next.level>matchup.level?'단계 상승':'난이도 조정'):rule+'볼 · 다음 상대';
+ card.style.setProperty('--face',next.level*25+'%');
+ card.querySelector('strong').textContent=intro+' · '+next.name+' ('+next.rank+')';
+ card.querySelector('span').textContent=(changed?'다음 경기부터 적용돼요.':next.hint)+(next.saved?'':' 이 창에서만 유지됩니다.')
+}
+$('kind').onchange=$('level').onchange=showMatchup;
 function start(retry=false){
  if(output)resetPlayback();
  aimSince=null;clearReaction();if(!retry)resetMatchReactions();
@@ -846,8 +869,10 @@ function start(retry=false){
  if(!retry){attempt=0;previous=null;showTrail=false}
  hudKey="";summary="";lastFrame=null;intervals=[];
  if(host){sync();return}
- level=tour?tour.begin():mission?-1:+$('level').value;
- if(tour)document.body.style.setProperty('--portrait',level*25+'%');
+ matchup=!tour&&!mission&&$('level').value==='adaptive'?opponents().begin(+$('kind').value):null;
+ level=tour?tour.begin():mission?-1:matchup?.level??+$('level').value;
+ document.body.classList.toggle('touring',!!(tour||matchup));
+ if(tour||matchup)document.body.style.setProperty('--portrait',level*25+'%');
  s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
  if(special){
   $('strength').disabled=!!lockedPower();
@@ -857,13 +882,13 @@ function start(retry=false){
 }
 $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
-if(!host&&!mission&&['-1','0','1','2','3','4'].includes(selectedLevel))$('level').value=selectedLevel;
+if(!host&&!mission&&!tour&&['-1','0','1','2','3','4','adaptive'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
 function strokeCount(){return round.total+(missionWon?0:attempt)}
 function players(){
  if(round)return [(missionIndex+1)+'/'+missionStages.length,strokeCount()+'타'];
  if(mission&&daily)return ['오늘의 샷',best[0]?'최고 '+best[0]+'회':'기록 없음'];
- return tour?['나',tour.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
+ return tour||matchup?['나',tour?.name??matchup.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
 function label(){return round?'최소 타수':tour?'9볼 '+(level+1)+'/5':mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
 function hud(){
  const names=players();
@@ -1144,7 +1169,7 @@ function beginWalk(again=false){
  const art=new Image();
  art.decoding='async';art.src='./seoul-player.webp?v=1';
  const final=tour?.index===4;
- const info={rival:tour?.index,rule:label(),place:halls[hallKey(venue.value)].name,final,names:players(),turn:s.turn,carom:s.carom};
+ const info={rival:tour?.index??matchup?.level,rule:label(),place:halls[hallKey(venue.value)].name,final,names:players(),turn:s.turn,carom:s.carom};
  const before=s,prior=document.activeElement;
  function finish(){
   if(curtain!==finish)return;
@@ -1411,6 +1436,7 @@ function tick(time){
     }else{
      s=clip.next;
      if(tour&&s.winner!==null)tour.finish(s.winner===0,s.shots);
+     if(matchup&&s.winner!==null)matchup.finish(clip);
      toast(clip.note);aiAt=time+1100;
      if(s.winner===null)aim();else openMenu()
     }
@@ -1990,6 +2016,7 @@ $('highlights').onclick=()=>{
  startReel(last,lastAward)
 };
 function highlights(){
+ $('openingFilm').disabled=!arcade||!!reducedFX?.matches||!!clip;
  const r=last&&!clip&&(ready()||s.winner!==null)?timeline(last).reel:null;
  $('jumpReplay').hidden=!r||!arcade||!!reducedFX?.matches||!timeline(last).jump;
  $('highlights').hidden=!r||!!reducedFX?.matches;
@@ -2023,7 +2050,7 @@ function showRound(all){
  if(s.winner!==null)panel.scrollTop=0
 }
 function openMenu(){
- bell.stop();updateBook();
+ bell.stop();updateBook();showMatchup();
  $('openingFilm').disabled=!arcade||!!reducedFX?.matches||!!clip;
  // Keep the exit action stable even when a short replay is about to end.
  if(!panel.open&&clip?.replay&&clip.paused==null){
