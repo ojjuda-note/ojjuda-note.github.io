@@ -1436,7 +1436,11 @@ function tableContact(shot,type,v,e){
  if(!batch.length)return accepted;
  const point=contactPoint(base,frames,rail,true);
  sound('rail',Math.max(.01,rail.v/10),point,rail,events,batch);
- const clock=audio.currentTime;
+ // Reading currentTime does not guarantee the next output block is free.
+ // Reserve four 128-sample blocks at 48 kHz for the close pair only.
+ // Bound the extra time on low-rate devices and leave lone hits immediate.
+ const lead=batch.length===2?Math.min(.012,512/audio.sampleRate):0;
+ const clock=audio.currentTime+lead;
  try{
   batch[0](clock);
   if(batch[1]){batch[1](clock);queuedRail=rail}
