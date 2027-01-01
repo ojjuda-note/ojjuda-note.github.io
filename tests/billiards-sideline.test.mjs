@@ -15,7 +15,9 @@ const lost=[[0,-1,10],[1,-10,-38],[9,19,-24]];
 const nine=[[0,-8,0],[9,9,0]];
 test('an earned bank, a final object ball, and a match result select different reactions',()=>{
  const pick=sidelineSequence();
- const bank=stroke([[0,0,25],[1,2,0],[2,-21,24],[9,17,37]],0,-.009336680954429355,1);
+ const lip=stroke([[0,0,25],[1,2,0],[2,-21,24],[9,17,37]],0,-.009336680954429355,1);
+ assert(lip.scored&&!timeline(lip).pots[0].bank);
+ const bank=stroke([[0,2,-34],[1,-13,-25],[2,-21,24],[9,17,37]],0,-2.13621956,.65);
  assert(bank.scored&&timeline(bank).pots.some(p=>p.bank));
  const saved=JSON.stringify(bank);
  assert.equal(pick(bank,bank.next,{hard:true,run:3}),'nod');

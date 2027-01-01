@@ -282,3 +282,80 @@ test('embedded breaks count painted numbers and preserve the original verdict',(
  assert.equal(d.accent,'twin');assert.equal(d.reel.count,2);
  assert.deepEqual(judge(st,raw),verdict)
 });
+
+test('a long cue approach, object bank and cue-first kick trace the correct leg only after success',()=>{
+ for(const [i,kind] of [[1,null],[3,'long'],[4,'bank'],[8,'bank']]){
+  const shot={...shotAt(i),scored:true,lottery:.01};
+  assert(missionCleared(shot,i));
+  const before=JSON.stringify(shot),d=timeline(shot);
+  assert.equal(d.pots[0].bank,i===4);
+  assert.equal(d.path?.kind??null,kind);
+  if(kind){
+   const {dots,turns}=d.path,t=d.reel.t,span=Math.min(d.end-t,44);
+   assert.deepEqual([...new Set(dots.map(p=>p.n))],[0,1]);
+   assert.equal(turns.length,i===3?0:1);
+   if(i===4)assert.equal(turns[0].x,-25);
+   if(i===8)assert.equal(turns[0].z,50);
+   for(const p of dots){
+    const f=shot.frames[p.t],k=3*p.n;
+    assert.equal(p.x,f[k]);assert.equal(p.z,f[k+1])
+   }
+   const draw=(q,on=true,reduce=false)=>decorate(structuredClone(shot.base),d,t+span*q,on,reduce);
+   const sample=draw(.74);
+   assert(sample.pathLight&&sample.particles.length>4);
+   assert.deepEqual(draw(.74),sample);
+   assert.equal(draw(-.01).particles.length,0);
+   assert.equal(draw(1).particles.length,0);
+   assert.equal(draw(.74,false).particles.length,0);
+   assert.equal(draw(.74,true,true).particles.length,0);
+   assert.deepEqual(draw(.74),sample);
+   for(const patch of [{scored:false},{lost:true},{foul:true},{winning:1},{base:{...shot.base,online:true}},{demo:true}]){
+    const other=timeline({...shot,...patch,frames:shot.frames.slice()});
+    assert(!other.path)
+   }
+  }
+  assert.equal(JSON.stringify(shot),before)
+ }
+});
+
+test('a real two-rail eight-ball pot lights the painted five in order, including its soft bounce',()=>{
+ const html=read('world.html');
+ const {init,sim,judge}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {init:nn,sim:ta,judge:ea}')();
+ const st=init('pool8'),a=.0012*39;
+ const raw=sim(st,{dx:Math.sin(a),dy:-Math.cos(a),v:2600,side:0,top:0},true,false),verdict=judge(st,raw);
+ const base={rule:8,shots:0,turn:0,team:[0,0],balls:st.balls.map(b=>({n:b.id}))};
+ const d=timeline({world:true,base,...raw,scored:verdict.keep});
+ assert.equal(d.path.kind,'bank');assert.equal(d.reel.n,5);
+ const slot=st.balls.findIndex(b=>b.id===5);
+ assert.notEqual(slot,5);
+ assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.s/10));
+ assert.equal(d.path.turns.length,2);
+ assert(d.path.turns[0].distance<d.path.turns[1].distance);
+ for(const p of d.path.dots){
+  assert.equal(p.n,5);assert.equal(p.x,raw.frames[p.t][slot*3]/10-25);
+  assert.equal(p.z,raw.frames[p.t][slot*3+1]/10-50)
+ }
+ const seen=new Set();
+ for(let i=0;i<100;i++){
+  const t=d.reel.t+i*.44;
+  const state=decorate(structuredClone(base),d,t,true,false);
+  for(const flare of state.flares)seen.add(flare.z);
+  assert(state.particles.length<=64&&state.flares.length<=4)
+ }
+ assert.deepEqual([...seen],d.path.turns.map(m=>m.z));
+ assert.deepEqual(judge(st,raw),verdict)
+});
+
+test('a massé paints only the curved cue path, never a straight approach with the same spin label',()=>{
+ const base={...missionRack(0),balls:[{n:0,x:-18,z:0},{n:1,x:14,z:0},{n:4,x:-4,z:0}]};
+ const raw=shoot(base,Math.PI/2-.208,.45,.8,0,45);
+ assert(raw.events.some(e=>e.n===1&&e.type==='pot'));
+ const d=timeline({base,...raw,contact:[.8,0,45],scored:true});
+ assert.equal(d.path.kind,'curve');
+ assert(d.path.dots.every(p=>p.n===0&&p.t<=Math.ceil(d.impulse.hit)));
+ assert(d.path.dots.some(p=>p.z<-2.2));
+ const f=decorate(structuredClone(base),d,d.reel.t+16,true,false);
+ assert(f.particles.length>=12&&f.particles.every(p=>p.light===1));
+ assert(!timeline({...shotAt(0),contact:[.8,0,45],scored:true}).path);
+ assert(!timeline({...raw,base,frames:raw.frames.slice(),contact:[.8,0,45],scored:false}).path)
+});

@@ -3,7 +3,7 @@ import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './side
 import {playComic} from './cameos.mjs?v=3';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=19';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=20';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
@@ -743,7 +743,7 @@ function reactToShot(shot){
   after:mission?null:s,reject:rejected
  });
  const hard=!!(data.impulse?.curve||data.impulse?.lift&&shot.frames.some(f=>f.height>.5)||
-  data.multi||data.pots.some(p=>p.bank&&p.n===data.reel?.n)||data.targets?.length>1&&data.marks.filter(m=>m.kind==='rail').length>=3);
+  data.multi||data.path||data.pots.some(p=>p.bank&&p.n===data.reel?.n)||data.targets?.length>1&&data.marks.filter(m=>m.kind==='rail').length>=3);
  const role=mission?null:stands(shot,s,{target:source?.target,comeback:change?.comeback,run:run?.count,hard,rejected});
  if(!effect){
   if(allowed&&role){clearReaction();seatReaction(role)}
@@ -1117,7 +1117,7 @@ function playback(shot,t){
  state.rollSpin=data.impulse;
  state.rollPreview=!!shot.replay;
  if(data.accent&&arcade&&!shot.dismissed&&!shot.reel&&!shot.demo&&!reducedFX?.matches&&
-   !shot.base.online&&t>=data.reel.t&&(state.tricks?.length||t>=shot.frames.length-1))state.afterEffect=true;
+   !shot.base.online&&t>=data.reel.t&&(data.path?state.pathLight:state.tricks?.length||t>=shot.frames.length-1))state.afterEffect=true;
  if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
   if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
    const origin=shot.base.balls[shot.base.cue||0];

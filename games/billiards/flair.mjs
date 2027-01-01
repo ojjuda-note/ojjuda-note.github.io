@@ -101,13 +101,87 @@ function scoringPots(shot,pots){
  const own=base.team?.[base.turn]||(!base.shots?0:group(pots[0].n));
  return pots.filter(p=>p.n!==8&&(!own||group(p.n)===own))
 }
+// The pocket jaws generate rail events too. A bank needs a separate
+// rebound on the way to the scoring pocket, not a rattle on its lip.
+function scoringRail(m,pot){
+ return !m.reject&&Math.hypot(m.x-pot.cx,m.z-pot.cz)>4.05
+}
+// Build a sparse record of centres once, from the actual solver samples.
+// Keep the cue path only when it struck this object directly. Never connect
+// a combination with a straight line through an unrelated ball.
+function scoringPath(shot,pot,contacts,rails,at,impulse){
+ const {base,frames}=shot,ci=base.cue||0,cue=base.balls[ci].n,n=pot.n;
+ const hit=contacts.find(h=>h.t<pot.t&&(h.a===n||h.n===n));
+ if(!hit)return;
+ const direct=(hit.a===cue||hit.n===cue)&&hit===contacts[0];
+ const start=Math.floor(hit.t),end=Math.min(pot.t,frames.length-1);
+ if(start<0||end<=start)return;
+ const [x,z]=at(cue,0),[a,b]=at(cue,start);
+ const [u,v]=at(n,start),[r,s]=at(n,end);
+ const long=direct&&Math.hypot(a-x,b-z)>50||Math.hypot(r-u,s-v)>35;
+ const banks=rails.filter(m=>m.n===n&&m.t>=hit.t&&m.t<pot.t&&scoringRail(m,pot)||
+   direct&&m.n===cue&&m.t<hit.t&&!m.reject&&Math.hypot(m.x-a,m.z-b)>8);
+ // An elevated cue alone is not a massé. Require a curved approach,
+ // with no rail rebound, and a deviation of at least half a ball radius.
+ let curve=false;
+ if(direct&&impulse.curve&&!rails.some(m=>m.n===cue&&m.t<hit.t)){
+  const length=Math.hypot(a-x,b-z);
+  for(let i=1;length>1&&i<start;i++){
+   const [px,pz]=at(cue,i);
+   if(Math.abs((px-x)*(b-z)-(pz-z)*(a-x))>.56*length){curve=true;break}
+  }
+ }
+ const kind=curve?'curve':banks.length?'bank':long?'long':'';
+ if(!kind)return;
+ const dots=[],turns=[];
+ let distance=0;
+ function leg(ball,from,to){
+  let [px,pz]=at(ball,from),last=-3;
+  const impacts=curve?[]:banks.filter(m=>m.n===ball);
+  let k=0;
+  for(let i=from;i<=to;i++){
+   const [x,z]=at(ball,i);
+   const delta=Math.hypot(x-px,z-pz);
+   // Place each flash by arc length even when no star lands on the rail.
+   while(k<impacts.length&&impacts[k].t<=i){
+    const m=impacts[k++];
+    turns.push({x:m.x,z:m.z,t:m.t,distance:distance+delta*clamp(1+m.t-i)})
+   }
+   distance+=delta;px=x;pz=z;
+   if(distance-last>=2.5){
+    dots.push({x,z,t:i,distance,n:ball});last=distance
+   }
+  }
+ }
+ if(direct)leg(cue,0,Math.ceil(hit.t));
+ if(!curve)leg(n,start,end);
+ if(!Number.isFinite(distance)||distance<8||dots.length<3)return;
+ return {kind,dots,turns,distance}
+}
+function lightPath(state,path,q){
+ const {kind,dots,turns,distance}=path;
+ const head=clamp(q/.72),fade=clamp((1-q)/.28);
+ const step=Math.ceil(dots.length/32);
+ for(let i=0;i<dots.length;i+=step){
+  const d=dots[i],age=head-d.distance/distance;
+  if(age<0)break;
+  const angle=i*2.4+q*1.8;
+  const size=fade*(.54+.16*Math.cos(i*2.7-q*14)+.46*clamp(1-age*8));
+  for(let j=0;j<2;j++)state.particles.push({x:d.x,z:d.z,y:.46,
+   angle:angle+j*Math.PI/2,size:size*(j?.68:1),n:0,light:kind==='curve'?1:j?3:0})
+ }
+ for(const turn of turns){
+  const age=(q-.72*turn.distance/distance)/.27;
+  if(age>=0&&age<1&&state.flares.length<4)state.flares.push({x:turn.x,z:turn.z,q:age,energy:1})
+ }
+}
 // All time values here are 60 Hz playback frames. Never modify the solver tape.
 export function timeline(shot){
  const {frames,base,events=[],world}=shot;
  if(cache.has(frames))return cache.get(frames);
  // The embedded engine reports rack indices, not the painted ball numbers.
  const number=i=>base.balls[i]?.n;
- const contacts=[],pots=[],sparks=[],rails=new Set(),struck=new Set();
+ const contacts=[],pots=[],sparks=[],rails=new Set(),cushionsHit=[],struck=new Set();
  const at=(n,i)=>{
   const j=base.balls.findIndex(b=>b.n===n)*3;
   const f=frames[Math.max(0,Math.min(frames.length-1,i))];
@@ -128,6 +202,7 @@ export function timeline(shot){
    mark=contactPoint(base,frames,e,world);
    if(mark){
     const rail=mark.kind==='rail';
+    if(rail&&!base.carom)cushionsHit.push({...mark,n});
     const slot=world?e.b:base.balls.findIndex(ball=>ball.n===n);
     const from=kind==='hit'?(world?e.a:base.balls.findIndex(ball=>ball.n===e.from)):slot;
     // Match the judge’s event order even for a hit and rail on one tick.
@@ -162,7 +237,7 @@ export function timeline(shot){
   const duration=15+13*bend+8*bend*bend-5*speed;
   const direct=struck.has(n)&&!rails.has(n);
   const clean=direct&&contacts.length===1;
-  pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:rails.has(n),turn:Math.sign(tangent)*bend*4.6,duration});
+  pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:cushionsHit.some(m=>m.n===n&&scoringRail(m,{cx,cz})),turn:Math.sign(tangent)*bend*4.6,duration});
   end=Math.max(end,Math.ceil(i+duration))
  }
  const targets=new Set();
@@ -178,6 +253,8 @@ export function timeline(shot){
  const pot=pots.find(p=>!p.n)??pots.find(p=>p.n===shot.winning)??credited.at(-1)??pots.findLast(p=>p.n);
  const hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
  // Select at most one accent, once per live shot. Replays use this same decision.
+ const impulse=impulsePlan(shot,marks);
+ const path=count===1&&!base.online&&!shot.demo?scoringPath(shot,pot,contacts,cushionsHit,at,impulse):null;
  let reel=null,accent='';
  const roll=shot.lottery??1;
  if(hit||pot){
@@ -211,6 +288,8 @@ export function timeline(shot){
    // One celebration, once the last credited ball has reached the pocket.
    // Fit it inside the existing tape, including when the shot ends early.
    if(!base.online&&!shot.demo)accent=count===2?'twin':'salvo'
+  }else if(path){
+   accent=path.kind;
   }else if(pot){
    if((combo||lucky||long||pot.bank)&&roll<.13)accent='ufo';
    else if(pot.clean&&roll<.09)accent='chick';
@@ -243,7 +322,7 @@ export function timeline(shot){
    finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
   }
  }
- const data={finish,pace,multi,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
+ const data={finish,pace,multi,path,impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
  data.pockets=pocketOutcomes(shot,data);
  cache.set(frames,data);return data
 }
@@ -297,6 +376,13 @@ export function decorate(state,data,t,arcade,reduced){
   if((accent==='fire'||accent==='lightning')&&age>=-36&&age<8){
    const ball=state.balls[cue];
    trail(state,data,t,ball,cue,accent==='lightning',Math.min(1,(age+36)/7,(8-age)/8))
+  }
+  if(data.path&&t>=reel.t){
+   const span=Math.min(44*pace,data.end-reel.t);
+   if(t<reel.t+span){
+    lightPath(state,data.path,(t-reel.t)/span);
+    state.pathLight=true
+   }
   }
   if(accent==='twin'||accent==='salvo'){
    const span=Math.min(38*pace,data.end-reel.t),q=(t-reel.t)/span;
