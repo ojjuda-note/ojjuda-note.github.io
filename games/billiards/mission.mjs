@@ -1,7 +1,10 @@
 // Standalone one-shot challenges. No rewards or network state.
 // Optional short course. The regular ten stages keep their original indices.
+import {readLayout,layoutStage} from './layout.mjs?v=1';
 const query=new URLSearchParams(globalThis.location?.search||'');
 const course=query.get('course');
+export const layoutRequested=course==='layout'&&query.has('mission');
+export const layout=layoutRequested?readLayout(globalThis.location?.hash?.slice(1)):null;
 export function dailyChoice(at=Date.now()){
  const day=Math.floor((at+9*3600000)/86400000);
  // Rotate all twelve layouts at midnight in Korea. Never change a shot in flight.
@@ -34,7 +37,7 @@ const stages=precisionMode?[
 // One complete round, with no checkpoint selection or individual bests.
 const roundOrder=[0,1,3,4,7];
 export const strokeMode=course==='strokes'&&query.has('mission');
-export const missionStages=strokeMode?roundOrder.map(i=>stages[i]):daily?[stages[daily.index]]:stages;
+export const missionStages=layout?[layoutStage(layout)]:strokeMode?roundOrder.map(i=>stages[i]):daily?[stages[daily.index]]:stages;
 export function missionRack(i){
  const stage=missionStages[i],gate=[];
  if(stage.gate){
@@ -42,7 +45,7 @@ export function missionRack(i){
   gate.push({n:4,x,z:z-d},{n:5,x,z:z+d})
  }
  return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,secondPocket:stage.other,missionZone:stage.zone,
-  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...gate,...(stage.block?[{n:4,x:-4,z:0}]:[]),...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
+  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...gate,...(stage.obstacles||[]).map(b=>({...b})),...(stage.block?[{n:4,x:-4,z:0}]:[]),...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
 }
 // Interpolate the crossing at the blocker, independent of the replay frame rate.
 function skillPass(shot,stage){
@@ -104,7 +107,7 @@ const shots=precisionMode?[
  [2.99464696,75],[.95957,50]
 ];
 
-export const examples=strokeMode?roundOrder.map(i=>shots[i]):daily?[shots[daily.index]]:shots;
+export const examples=layout?[]:strokeMode?roundOrder.map(i=>shots[i]):daily?[shots[daily.index]]:shots;
 
 export function strokeRound(storage,validate){
  const key='ojjuda.billiards.strokes.v1';

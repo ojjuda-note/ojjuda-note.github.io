@@ -18,10 +18,25 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d62';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
-import {trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d24';
+import {maker} from './maker.mjs?v=1';
+import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
+const custom=mission&&!!layout;
+function editBoard(notice){
+ if(!mission||clip||!panel.open)return;
+ maker($('studio'),layout,code=>{
+  const url=new URL(location.href);
+  url.searchParams.set('course','layout');url.hash=code;
+  // Editing an existing layout changes only its fragment. Reinitialize the
+  // mission even if the browser would otherwise perform an in-page jump.
+  if(url.search===location.search){history.replaceState(null,'',url.href);location.reload()}
+  else location.replace(url.href)
+ },notice)
+}
+$('makeBoard').onclick=()=>editBoard();
+$('makeBoard').textContent=custom?'배치 편집 · 친구와 공유':'내 배치 만들기 · 친구 도전';
 let tour=null;
 if(!host&&!mission&&new URLSearchParams(location.search).get('tour')==='1'){
  let storage;try{storage=localStorage}catch{}
@@ -59,31 +74,32 @@ if(mission&&strokeMode){
 }
 $('strokeCourse').onclick=()=>{
  if(!mission||clip||round)return;
- const url=new URL(location.href);url.searchParams.set('course','strokes');location.replace(url.href)
+ const url=new URL(location.href);if(layoutRequested)url.hash='';url.searchParams.set('course','strokes');location.replace(url.href)
 };
 const special=mission&&precisionMode;
 const training=trickCourse||special;
 const lockedPower=()=>mission?missionStages[missionIndex].fixed:undefined;
 $('precisionCourse').onclick=()=>{
  if(!mission||clip||special)return;
- const url=new URL(location.href);url.searchParams.set('course','precision');location.replace(url.href)
+ const url=new URL(location.href);if(layoutRequested)url.hash='';url.searchParams.set('course','precision');location.replace(url.href)
 };
 const progressKey=special?'ojjuda.billiards.precision.v1':trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
-$('courseSwitch').textContent=daily||training||round?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
+$('courseSwitch').textContent=daily||training||round||layoutRequested?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
 $('courseSwitch').onclick=()=>{
  if(!mission||clip)return;
  const url=new URL(location.href);
- if(daily||training||round)url.searchParams.delete('course');else url.searchParams.set('course','air');
+ if(layoutRequested)url.hash='';
+ if(daily||training||round||layoutRequested)url.searchParams.delete('course');else url.searchParams.set('course','air');
  location.replace(url.href)
 };
-if(mission&&!daily&&!round){
+if(mission&&!daily&&!round&&!custom){
  try{
   const next=Number(localStorage.getItem(progressKey));
   if(Number.isInteger(next)&&next>=0&&next<missionStages.length)missionIndex=cleared=next
  }catch{}
 }
 function saveStage(index){
- if(daily||round)return;
+ if(daily||round||custom)return;
  try{localStorage.setItem(progressKey,String(index))}catch{}
 }
 const practice=$('practice'),recordKey=progressKey+'.best';
@@ -99,7 +115,7 @@ function readDaily(){
 }
 if(mission&&daily){
  dailyBest=readDaily();best[0]=dailyBest?.[0]??null
-}else if(mission&&!round){
+}else if(mission&&!round&&!custom){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey));
   if(Array.isArray(saved))for(let i=0;i<best.length;i++){
@@ -114,11 +130,13 @@ if(mission&&daily){
 let improvedFrom=null;
 function recordSlot(){return recordKey+'.stroke.'+missionIndex}
 function recordShot(){
+ if(custom)return null;
  if(round)return round.record(missionIndex);
  if(daily)return dailyBest;
  try{return validRecord(localStorage.getItem(recordSlot()),best[missionIndex])}catch{return null}
 }
 function finishStage(){
+ if(custom)return;
  if(round){round.finish(missionIndex,attempt,clip);return}
  if(daily){
   const other=readDaily();
@@ -156,7 +174,7 @@ function finishStage(){
 }
 practice.onchange=()=>choosePractice(Number(practice.value));
 function choosePractice(index){
- if(!mission||round||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
+ if(!mission||round||custom||clip||!Number.isInteger(index)||index<0||index>unlocked)return;
  missionIndex=index;saveStage(index);panel.close();start()
 };
 const caromTable=host?.kind.startsWith('carom');
@@ -634,7 +652,7 @@ const palKey='ojjuda.billiards.pal';
 try{pal=localStorage.getItem(palKey)!=='0'}catch{}
 for(const el of [reaction,$('pitch')])el.prepend(tip.querySelector('svg').cloneNode(true));
 function syncPal(){
- heckle.hidden=!mission||training||!!round;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
+ heckle.hidden=!mission||training||!!round||custom;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
  heckle.setAttribute('aria-pressed',String(pal));
  tip.hidden=!offer||!pal||!ready()||moving||panMode||table.zoomLevel()>1.01;
  $('msg').hidden=!tip.hidden
@@ -651,7 +669,7 @@ function adviceFor(index,roll){
 }
 function invite(retry){
  reaction.hidden=true;followed=false;offer=null;
- if(mission&&!training&&!round&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
+ if(mission&&!custom&&!training&&!round&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
   offer=adviceFor(missionIndex,Math.random());
   waitShots=3+Math.floor(Math.random()*3)
  }
@@ -777,6 +795,7 @@ function updateBook(){
 }
 book.ontoggle=()=>{if(book.open&&panel.open)updateBook()};
 function collectScene(id){
+ if(custom)return;
  if(!arcade||reducedFX?.matches||document.hidden||host?.online||host?.watching)return;
  if(!album)updateBook();
  if(album?.discover(id)&&panel.open)showAlbum(book,album,book.open)
@@ -876,7 +895,7 @@ function start(retry=false){
  document.body.classList.toggle('touring',!!(tour||matchup));
  if(tour||matchup)document.body.style.setProperty('--portrait',level*25+'%');
  s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
- if(special){
+ if(special||custom){
   $('strength').disabled=!!lockedPower();
   $('strength').value=String(lockedPower()||30);
   powerLabel()
@@ -889,6 +908,7 @@ start();
 function strokeCount(){return round.total+(missionWon?0:attempt)}
 function players(){
  if(review)return ['복기','연습'];
+ if(custom)return ['한 수',attempt?attempt+'번째':'연습'];
  if(round)return [(missionIndex+1)+'/'+missionStages.length,strokeCount()+'타'];
  if(mission&&daily)return ['오늘의 샷',best[0]?'최고 '+best[0]+'회':'기록 없음'];
  return tour||matchup?['나',tour?.name??matchup.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
@@ -1475,9 +1495,9 @@ function tick(time){
    if(review&&!replaying)openMenu();
    else if(panel.open)listShots();
    if(panel.open){
-    if(mission){if(round)$('new').disabled=false;$('strokeCourse').hidden=!!round;$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
+    if(mission){$('makeBoard').hidden=false;if(round)$('new').disabled=false;$('strokeCourse').hidden=!!round;$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
     highlights();
-    if(!review&&!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
+    if(!review&&!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&!custom&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
    if(demo&&!returnToResult())openMenu()
   }else{
@@ -1973,7 +1993,7 @@ function listMoments(){
 }
 function showAchievements(){
  const section=$('achievements');
- section.hidden=!!daily||!!round||!!clip?.replay;
+ section.hidden=!!daily||!!round||custom||!!clip?.replay;
  if(section.hidden)return;
  const {badges,first,review}=practiceReport(best);
  const total=badges.filter(b=>b.done===b.total).length;
@@ -2206,13 +2226,14 @@ function openMenu(){
  updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
+  $('makeBoard').hidden=!!clip;
   $('strokeCourse').hidden=!!round||!!clip;
   $('courseSwitch').hidden=!!clip;
   $('precisionCourse').hidden=special||!!clip;
   $('setupTrick').hidden=!training||!!clip||missionWon;
   showAchievements();
   $('myShot').hidden=!!clip?.replay||!recordShot();
-  $('demo').hidden=!training&&!previous||!!clip?.replay||missionWon;
+  $('demo').hidden=custom||!training&&!previous||!!clip?.replay||missionWon;
   practice.hidden=unlocked===0||!!clip?.replay;
   practice.replaceChildren(...missionStages.map((stage,i)=>{
    const option=new Option((i+1)+' · '+stage.title+(i>unlocked?' · 잠김':best[i]?' · 최고 '+best[i]+'회':best[i]===0?' · 완료':''),String(i));
@@ -2232,6 +2253,12 @@ function openMenu(){
    if(!missionWon&&!previous)$('guide').textContent+=' 매일 자정에 바뀌어요.'
   }
   if(round)showRound(all);
+  if(custom){
+   $('title').textContent=missionWon?'한 수 성공!':'배치 도전';
+   if(missionWon)$('guide').textContent=attempt+'번 만에 성공했어요. 같은 배치로 다시 치거나 친구에게 도전해 보세요.';
+   else if(!previous)$('guide').textContent=missionStages[0].hint+' 도전 기록은 저장하지 않아요.';
+   $('new').textContent='다시 도전'
+  }
   if(guided&&s.winner!==null){
    $('title').textContent=missionWon?'연습 성공!':'연습 샷';
    $('guide').textContent='기록에는 반영되지 않아요. 이제 직접 조준해 보세요.';
@@ -2310,7 +2337,7 @@ $('myShot').onclick=()=>{
  dirty=true;hudKey=''
 };
 $('demo').onclick=()=>{
- if(!mission||!training&&!previous||clip||missionWon)return;
+ if(!mission||custom||!training&&!previous||clip||missionWon)return;
  const [direction,power,spinY=0,spinX=0,elevation=0]=examples[missionIndex];
  const base=missionRack(missionIndex);
  const {frames,events}=shoot(base,direction,power/100,spinX,spinY,elevation);
@@ -2336,3 +2363,6 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){angle+=(e.key==='ArrowLeft'?-1:1)*.003;dirty=true;e.preventDefault()}
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)hit(.65)}
 });
+if(mission&&layoutRequested&&!custom){
+ openMenu();editBoard('유효하지 않은 코드예요. 기본 배치에서 새로 만들거나 받은 코드를 붙여 넣어 주세요.')
+}

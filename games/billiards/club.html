@@ -310,6 +310,67 @@ body:has(#precision[open]) footer{visibility:hidden}
  #hallTour [data-apply]{font-size:13px}
 }
 @media(max-width:350px){#hallTour section{padding:14px 12px}#hallTour [data-apply]{flex:1.6;font-size:13px}}
+#panel #makeBoard{display:block;width:100%;color:#ffdea1;border-color:#c5a66b9c;background:#25373a}
+#studio{width:min(94%,440px);padding:13px 16px;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(163deg,#20383e,#101f28);color:#f9f6e8}
+#studio header{position:static;flex-direction:row;width:auto;transform:none;padding:0;justify-content:space-between}
+#studio h2{font-size:20px;margin:0}
+#studio button,#studio select{height:42px;min-width:40px;border-radius:12px;padding:0 8px;margin:2px 0}
+#studio [data-back]{flex:none;font-size:23px;background:#07151c55}
+#studio p{font-size:13px;line-height:1.5;margin:4px 0 9px;word-break:keep-all}
+#studio [data-note]{min-height:3em}
+#studio [data-warning]{color:#ffb79e}
+#studio section{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(132px,1fr);align-items:center;gap:13px}
+#studio [data-board]{display:block;width:100%;touch-action:none;filter:drop-shadow(1px 7px 8px #0a131c96);cursor:crosshair;overflow:visible}
+#studio [data-board] *{pointer-events:none}
+#studio [data-board]:focus-visible{outline:2px solid #ffda91;border-radius:10px}
+#studio label{font-size:12px;font-weight:600;color:#f9ddac;display:block}
+#studio :is(select,input:not([type=checkbox])){display:block;width:100%;min-width:0;font-size:14px;color:#f3f8f9}
+#studio article{min-width:0}
+#studio select{margin:4px 0}
+#studio .row{gap:6px}
+#studio [data-coord]{display:block;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:#b3c9cf;margin:7px 0}
+#studio [data-pad]{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:8px;align-items:center}
+#studio [data-pad] button{margin:0;padding:0;height:40px;min-width:0;font-size:18px}
+#studio [data-nudge=ArrowLeft],#studio [data-nudge=ArrowRight]{grid-row:1/3;height:61px}
+#studio [data-nudge=ArrowRight]{grid-column:3}
+#studio [data-nudge=ArrowDown]{grid-column:2}
+#studio [data-check]{display:flex;align-items:center;gap:5px;min-height:40px;color:#c7e3e2;font-size:14px}
+#studio input[type=checkbox]{width:19px;height:19px;accent-color:#ffdc91}
+#studio input[type=range]{accent-color:#f3cb7b;touch-action:none;height:32px;margin:0}
+#studio>div.row{margin-top:10px}
+#studio [data-run]{flex:1.6}
+#studio details{margin-top:8px;border-top:1px solid #52696c}
+#studio summary{padding:12px 0;min-height:44px;cursor:pointer;color:#9de7d9}
+#studio details label{margin-top:10px}
+#studio input:is([type=text],[readonly]){background:#0c1c25;border:1px solid #5d7876;border-radius:9px;user-select:text;touch-action:auto;padding:8px 9px;height:43px;font:16px system-ui;margin:5px 0}
+#studio [data-load]{width:100%}
+#studio [data-reply]{margin:7px 0;color:#b5eddf}#studio [data-reply][data-warning]{color:#ffb79e}
+#studio [data-reply]:empty{display:none}
+@media(max-height:610px) and (orientation:portrait){
+ #studio [data-note]{min-height:1.6em;margin:3px 0}#studio [data-coord]{margin:4px 0}
+ #studio [data-pad]{margin-bottom:4px}#studio>div.row{margin-top:6px}#studio details{margin-top:4px}
+ #studio [data-target]{font-size:13px;padding-inline:4px}
+}
+@media(max-width:350px){#studio{padding:10px}#studio section{gap:6px;grid-template-columns:minmax(0,1fr) 121px}#studio [data-pad] button{height:38px}}
+@media(orientation:landscape) and (max-height:540px){
+ #studio[open]{display:grid;width:min(96%,715px);padding:6px 12px;grid-template-columns:clamp(118px,45dvh,215px) minmax(0,1fr);column-gap:14px;align-items:center}
+ #studio section{display:contents}
+ #studio [data-board]{grid-area:1/1/6/2;max-height:82dvh}
+ #studio header,#studio [data-note],#studio article,#studio>div.row{grid-column:2}
+ #studio h2{font-size:17px}
+ #studio [data-back]{height:34px}
+ #studio [data-note]{min-height:1.5em;font-size:12px;margin:0 0 4px}
+ #studio article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;align-items:center}
+ #studio [data-coord]{grid-column:1;margin:2px 0}
+ #studio [data-pad]{grid-column:2;grid-row:2/4;margin:0}
+ #studio [data-check]{grid-column:1;min-height:32px}
+ #studio select{margin:1px 0;height:37px}
+ #studio>div.row{margin-top:0}
+ #studio details{grid-column:2;margin-top:2px}
+ #studio summary{padding:9px 0;min-height:36px}
+ #studio:has(details[open]) [data-board]{grid-row:1/5}
+ #studio details[open]{grid-column:1/-1}
+}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -341,7 +402,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <p id="shelfHint" role="status"></p><ol id="savedShots"></ol></details>
 <button hidden id="jumpReplay">점프 샷 · 옆에서 다시 보기</button>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
-<button hidden id="strokeCourse">최소 타수 도전 · 미션 5개</button><button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
+<button hidden id="strokeCourse">최소 타수 도전 · 미션 5개</button><button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="makeBoard" aria-haspopup="dialog">내 배치 만들기 · 친구 도전</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
 <div class="row"><button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button><button id="eventPace" aria-pressed="true">연출 · 천천히</button></div>
 <button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
@@ -361,6 +422,44 @@ body:has(#precision[open]) footer{visibility:hidden}
   </div>
   <div class="row"><button type="button" data-close>닫기</button><button type="button" class="gold" data-apply></button></div>
  </section>
+</dialog>
+<dialog id="studio" aria-labelledby="studioName">
+ <header><h2 id="studioName">한 수 만들기</h2><button data-back type="button" aria-label="만들기 닫기">×</button></header>
+ <p data-note role="status"></p>
+ <section>
+  <svg data-board viewBox="-30 -55 60 110" tabindex="0" role="img" aria-label="공을 놓는 당구대">
+   <defs>
+    <radialGradient id="studioCloth" cx=".48" cy=".37" r=".73"><stop stop-color="#258675"/><stop offset="1" stop-color="#094137"/></radialGradient>
+    <linearGradient id="studioWood" x2="1" y2="1"><stop stop-color="#ad7745"/><stop offset=".33" stop-color="#4d3024"/><stop offset=".7" stop-color="#704c38"/><stop offset="1" stop-color="#322620"/></linearGradient>
+   </defs>
+   <rect x="-29" y="-54" width="58" height="108" fill="url(#studioWood)" rx="2" stroke="#cda767" stroke-width=".28"/>
+   <rect x="-26" y="-51" width="52" height="102" fill="#114438" rx="1" stroke="#d1b272" stroke-width=".22"/>
+   <rect x="-25" y="-50" width="50" height="100" fill="url(#studioCloth)" stroke="#50b19b" stroke-width=".42"/>
+   <g></g>
+  </svg>
+  <article>
+   <label>움직일 공<select data-pick></select></label>
+   <div class="row"><button data-minus aria-label="마지막 장애물 빼기">−</button><button data-plus aria-label="장애물 추가">+</button></div>
+   <span data-coord></span>
+   <div data-pad>
+    <button data-nudge="ArrowLeft" aria-label="공 왼쪽">←</button><button data-nudge="ArrowUp" aria-label="공 위쪽">↑</button>
+    <button data-nudge="ArrowRight" aria-label="공 오른쪽">→</button><button data-nudge="ArrowDown" aria-label="공 아래쪽">↓</button>
+   </div>
+   <label>목표 포켓<select data-target></select></label>
+   <label data-check><input type="checkbox" data-fixed><span data-force>힘 자유</span></label>
+   <input data-weight aria-label="도전의 힘" hidden type="range" min="5" max="100" step="1" value="35">
+  </article>
+ </section>
+ <div class="row"><button data-clear>초기화</button><button class="gold" data-run>도전 시작</button></div>
+ <details data-more>
+  <summary>친구와 공유 · 코드 불러오기</summary>
+  <p>공 위치와 목표 포켓, 힘만 담아요. 복사하거나 공유하려면 아래 버튼을 누르세요.</p>
+  <div class="row"><button data-copy>도전 복사</button><button data-send>공유하기</button></div>
+  <p data-reply aria-hidden="true"></p>
+  <div data-exports hidden><input data-code aria-label="내 도전 코드 또는 링크" readonly></div>
+  <label>받은 코드나 링크<input data-input type="text" placeholder="OJ1.…" maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+  <button data-load>배치 불러오기</button>
+ </details>
 </dialog>
 <dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label>
 <svg id="bridgeDiagram" viewBox="0 0 276 74" role="img" aria-label="옆에서 본 큐와 공. 점선은 큐를 세우면 확보되는 경로입니다.">
@@ -389,6 +488,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d121&rev=match1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d121&rev=layout1').catch(e=>{console.error(e);failed()})
 </script></html>
 
