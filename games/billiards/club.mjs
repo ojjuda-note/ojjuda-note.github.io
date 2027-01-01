@@ -784,7 +784,7 @@ function move(e){
  }else if(Math.hypot(q.x-c.x,q.z-c.z)>1){angle=Math.atan2(q.x-c.x,c.z-q.z);dirty=true}
 }
 canvas.onpointerdown=e=>{
- if(drag||points.size>=2)return;
+ if(e.button!==0||drag||points.size>=2)return;
  canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);
  if(moving){orbitOrigin=null;move(e);return}
  if(points.size===1){
@@ -859,7 +859,7 @@ $('precisionShoot').onclick=()=>{
 precision.addEventListener('close',()=>{if(!precision.open)precisionState=null;dirty=true});
 power.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)openPrecision()}});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
-power.onpointerdown=e=>{if(!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;dragState=s;drag=e};
+power.onpointerdown=e=>{if(e.button!==0||!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;dragState=s;drag=e};
 power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)));if(force>.045)pulled=true}};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
@@ -870,7 +870,7 @@ power.onpointerup=e=>{
  else if(ready())toast('샷을 취소했어요')
 };
 addEventListener('blur',()=>{drag=null;charge(0);points.clear();pinch=0;eyeDrag=null});
-power.onpointercancel=power.onlostpointercapture=()=>{drag=null;charge(0)};
+power.onpointercancel=power.onlostpointercapture=e=>{if(drag?.pointerId!==e.pointerId)return;drag=null;dragState=null;charge(0)};
 function canAdjust(){
  return !advice.open&&ready()&&!document.hidden&&!moving&&!drag&&!points.size&&!precision.open&&!panel.open&&!$('english').open
 }
@@ -878,7 +878,7 @@ for(const sign of [-1,1]){
  const el=$(sign===1?'plus':'minus');let timer,owner,repeated=false;
  const stop=()=>{clearInterval(timer);timer=null};
  el.onpointerdown=e=>{
-  if(!canAdjust()||timer!=null)return;
+  if(e.button!==0||!canAdjust()||timer!=null)return;
   owner=s;repeated=false;
   el.setPointerCapture(e.pointerId);
   timer=setInterval(()=>{
@@ -930,8 +930,8 @@ $('spin').onclick=()=>$('english').showModal();
 for(const [id,x,y] of [['spinLeft',-.1,0],['spinRight',.1,0],['spinUp',0,.1],['spinDown',0,-.1]]){
  $(id).onclick=()=>spin(side+x,top+y)
 }
-$('disc').onpointerdown=e=>{$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
-$('disc').onpointermove=e=>{if(!e.buttons)return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
+$('disc').onpointerdown=e=>{if(e.button!==0)return;$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
+$('disc').onpointermove=e=>{if(!(e.buttons&1)||!$('disc').hasPointerCapture(e.pointerId))return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
 $('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
 // World events use 600 Hz ticks, standalone events use seconds.
 const moment=$('moment');

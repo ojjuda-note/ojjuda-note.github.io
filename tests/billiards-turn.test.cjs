@@ -17,7 +17,7 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels 
  Object.assign(w,await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  tick(1);
- const p=el('power'),down={pointerId:3,x:22,y:90},up={...down,y:22};
+ const p=el('power'),down={button:0,pointerId:3,x:22,y:90},up={...down,y:22};
  p.setPointerCapture=()=>{};
  function pull(){p.onpointerdown(down);p.onpointermove(up)}
  pull();state={...state,shots:3};p.onpointerup(up);

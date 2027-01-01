@@ -24,7 +24,13 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.match(el('spinValue').textContent,/오른쪽 100%/);
  el('reset').click();assert.equal(el('spinValue').textContent,'좌우 중앙 · 상하 중앙');
  el('ok').click();assert(!el('english').open);
- const event=y=>({pointerId:1,x:50,y});
+ const event=y=>({button:0,pointerId:1,x:50,y});
+ power.onpointerdown({...event(90),button:2});power.onpointerup({...event(90),button:2});assert(!el('precision').open);
+ power.onpointerdown(event(90));power.onpointermove(event(12));
+ const charged=power.querySelector('i').style.transform;assert.notEqual(charged,'scaleX(0)');
+ power.onlostpointercapture({pointerId:9});assert.equal(power.querySelector('i').style.transform,charged);
+ power.onpointercancel({pointerId:1});assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
+ power.onpointerup(event(12));assert(!el('precision').open&&!power.disabled);
  const key=(key,code)=>w.document.body.dispatchEvent(new w.KeyboardEvent('keydown',{key,code,bubbles:true}));
  power.onpointerdown(event(90));power.onpointermove(event(12));
  key(' ','Space');power.click();assert(!el('precision').open);

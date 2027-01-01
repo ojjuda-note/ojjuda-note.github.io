@@ -33,7 +33,7 @@ test('mission course through all 10 stages',async()=>{
    el('new').click();assert.equal(stopped,1,'retry stops previous crowd sound');assert.equal(disconnected,2);step(time+10)
   }
   const c=shown.balls[0];
-  const e={pointerId:1,timeStamp:time+1000,clientX:c.x+10*Math.sin(a),clientY:c.z-10*Math.cos(a)};
+  const e={button:0,pointerId:1,timeStamp:time+1000,clientX:c.x+10*Math.sin(a),clientY:c.z-10*Math.cos(a)};
   canvas.onpointerdown(e);canvas.onpointerup(e);canvas.onlostpointercapture(e);
   if(top){el('spin').click();for(let n=0;n<10;n++)el(top===1?'spinUp':'spinDown').click();el('ok').click()}
   power.click();el('strength').value=String(Math.round(p*100));el('precisionShoot').click();

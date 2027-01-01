@@ -88,6 +88,18 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   console.log('spin keyboard/touch and compact dialog OK');
   // Tap opens an explicit accessible power selector, cancel never shoots,
   // while the original pull-and-release controls are exercised below.
+  // A secondary mouse button must never charge or open a shot.
+  const powerButton=page.locator('#power');
+  await powerButton.click({button:'right'});
+  assert.equal(await page.locator('#precision').evaluate(e=>e.open),false);
+  const powerRect=await powerButton.boundingBox(),initialCharge=await powerButton.locator('i').evaluate(e=>e.style.transform);
+  await page.mouse.move(powerRect.x+20,powerRect.y+20);await page.mouse.down({button:'right'});
+  await page.mouse.move(powerRect.x+20,powerRect.y-85,{steps:3});
+  assert.equal(await powerButton.locator('i').evaluate(e=>e.style.transform),initialCharge);
+  await page.mouse.up({button:'right'});
+  assert.equal(await page.locator('#precision').evaluate(e=>e.open),false);
+  assert(await powerButton.isEnabled());
+  console.log('secondary pointer does not charge or shoot OK');
   await page.locator('#power').click();
   await page.locator('#precision[open]').waitFor();
   await page.locator('#strength').fill('17');
