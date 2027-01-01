@@ -581,8 +581,8 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
    cue:shot=>sound('cue',155,null,shot.frames,shot.events),
    deliver:(shot,from=0,end)=>{output={};for(const e of shot.events.slice(from,end))tableContact(shot,'hit',e.v/10,e)}}
  `);
-  for(const power of [.25,.55,.85,1])for(const mode of ['live','replay','mission','later']){
-  const base=rack(9),shot={...shoot(base,0,power),base,event:0,replay:mode==='replay'};
+  for(const power of [.25,.55,.85,1])for(const mode of ['live','replay','drift','mission','later']){
+  const base=rack(9),shot={...shoot(base,0,power),base,event:0,replay:mode==='replay'||mode==='drift'};
   const {events}=shot;
   const group=events.filter(e=>e.type==='hit'&&e.t-events[0].t<=.042&&audibleHit(events,e));
   assert.equal(group.length,8);
@@ -590,7 +590,8 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,mode==='mission');
   u.cue(shot);voices.stop();u.calls.length=0;
   const scale=shot.replay?2:1,target=1+events[0].t*scale;
-  u.audio.currentTime=target-.035;
+  const drift=mode==='drift' ? .032 : 0;
+  u.audio.currentTime=target-.035-drift;
   u.prepareBreak(shot,60*(events[0].t-.035/scale));
   if(mode==='mission'||mode==='later'){
    assert.equal(u.calls.length,0);assert.equal(u.breakVoices.size,0);continue
@@ -598,7 +599,7 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   assert.equal(u.calls.length,8);
   for(const [i,hit] of group.entries()){
    const offset=[0,72,144,216,288,384,480,576][i]/48000;
-   assert.ok(Math.abs(u.calls[i].t-(1+hit.t*scale+offset))<1e-9)
+   assert.ok(Math.abs(u.calls[i].t-(1+hit.t*scale+offset-drift))<1e-9)
   }
   if(shot.replay)u.deliver(shot,0,events.indexOf(group[7])+1);
   else u.liveContacts(shot,group[7].t*60+1e-7);
@@ -648,5 +649,43 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   u.audio.currentTime=target+.01;u.deliver(shot);
   assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);
   assert(u.calls.every(c=>!c.stop));voices.stop()
+ }
+});
+test('local replay stalls preserve the cue and first contacts without changing other clocks',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const read=Function('host','breakCue',`
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  return replayTime
+ `);
+ for(const world of [false,true])for(const at of [0,1,6,10]){
+  const frames=Array(90),clock={at:2,frames};
+  const events=world?[{s:138,t:'hit',v:80}]:[{t:.23,type:'hit',v:8}];
+  const shot={base:{},start:1000,events,frames,world,replay:true};
+  const elapsed=read(null,clock),cursor=replayCursor(),calls=[];
+  for(let n=0;n<49;n++){
+   const t=elapsed(shot,1000+16*n+(n>=at?900:0));
+   cursor(shot,t,(type)=>calls.push(type));
+   if(n===at)assert.ok(t<6);
+  }
+  assert.deepEqual(calls,['cue','hit']);
+  assert.ok(Math.abs(clock.at-2-(shot.start-1000)/1000)<1e-9);
+  assert.ok(shot.lastTape>22&&shot.lastTape<24)
+ }
+ const other={at:3,frames:[]},elapsed=read(null,other);
+ const shot={base:{},start:0,frames:[]};
+ assert.equal(elapsed(shot,100),3);
+ shot.paused=150;
+ assert.equal(elapsed(shot,1200),4.5);
+ shot.start+=1050;delete shot.paused;
+ assert.equal(elapsed(shot,1250),6);
+ shot.start=200;shot.seekAt=36;
+ assert.equal(elapsed(shot,1400),36);
+ delete shot.seekAt;
+ assert.equal(elapsed(shot,2400),37);
+ assert.equal(other.at,3);
+ for(const overrides of [{base:{online:true}},{demo:true},{reel:{}},{host:{watching:true}},{host:{online:true}}]){
+  const row={start:0,...overrides};
+  assert.equal(read(row.host,null)(row,1000),30);
+  assert.equal(row.start,0)
  }
 });

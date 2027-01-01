@@ -1412,6 +1412,24 @@ function resetPlayback(){
  silence();syncVolume()
 }
 function replayRate(shot){return shot.reel?.jump ? .009 : .03}
+// A stalled display can jump past the cursor's six-frame audio window.
+// Keep a local full replay on its last visible frame through that gap.
+// Read elapsed tape time so pause and tab restoration are already excluded.
+function replayTime(shot,time){
+ const rate=replayRate(shot);
+ let raw=Math.max(shot.seekAt??0,((shot.paused??time)-shot.start)*rate);
+ if(shot.base?.online||host?.online||host?.watching||shot.reel||shot.demo)return raw;
+ const previous=shot.seekAt??shot.lastTape??0;
+ if(raw-previous>=6){
+  const next=previous+(shot.lastTape==null||shot.seekAt!=null?0:1);
+  const lost=(raw-next)/rate;
+  shot.start+=lost;
+  if(breakCue?.frames===shot.frames)breakCue.at+=lost/1000;
+  raw=next
+ }
+ shot.lastTape=raw;
+ return raw
+}
 function replayPosition(reel,index,series){
  if(series){
   const cut=series.findIndex(part=>index<part.end);
@@ -1513,12 +1531,19 @@ function prepareBreak(shot,at){
   breakCue=null;return
  }
  const fps=shot.replay?1000*replayRate(shot):60;
- if((target-at)/fps>.045)return;
- // A camera transition or a delayed frame can invalidate this estimate.
- // Use normal delivery when the two clocks disagree or any voice is busy.
+ const ahead=(target-at)/fps;
+ if(ahead>.045)return;
+ const now=audio.currentTime;
+ let when=cue.at+target/fps,remaining=when-now;
+ // The replay may start drawing before the audio graph is ready. If
+ // the cue clock has drifted, use the displayed tape's remaining time.
+ // A scene with a variable playback rate must keep its own mapping.
+ if(shot.replay&&!shot.scene?.rate&&ahead>=.012&&
+    (remaining<.012||remaining>.055||Math.abs(remaining-ahead)>.022)){
+  when=now+ahead;remaining=ahead
+ }
  breakCue=null;
- const when=cue.at+target/fps,remaining=when-audio.currentTime;
- if(remaining<.012||remaining>.055||Math.abs(remaining-(target-at)/fps)>.022||
+ if(remaining<.012||remaining>.055||Math.abs(remaining-ahead)>.022||
     !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
     (host&&!host.sound()))return;
  tableContact(shot,'hit',shot.world?first.v/10:first.v,first,when)
@@ -1774,7 +1799,7 @@ function tick(time){
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*replayRate(clip)),showDirector(clip)):liveFrame;
+  const t=clip.replay?onTape(clip,replayTime(clip,time),showDirector(clip)):liveFrame;
   clip.position=t;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames,clip.events);if(clip.localStroke)feedback(lastStriker)}
