@@ -23,8 +23,20 @@ test('no WebGL: preserve aim under zoom, pan, orbit, shot view and viewport rota
  t.zoom(1.2,195,400,21,-23);check(216,377,7,-8);
  t.preset('cue',.5,s.balls[0]);check(195,400,0,27);
  t.draw(s,0,0,true,true);t.draw(s,0,0,true,false);assert.equal(paints,1);
+ const stored=[t.audioPan(4,5),t.audioDepth(4,5)];
+ for(const [cut,rotation,width] of [[0,Math.PI,21],[1,.5,37.5],[2,-Math.PI/2,50]]){
+  t.draw({...s,shotView:{x:3,z:7,bearing:0,cut}},0,0,false,true);
+  check(195,400,0,27);
+  assert.equal(Math.abs(t.audioPan(3,7)),0);
+  assert(Math.abs(t.audioDepth(3,7))<1e-10);
+  assert(Math.abs(t.audioPan(4,5)-2*(Math.cos(rotation)+2*Math.sin(rotation))/width)<1e-10);
+  assert(Math.abs(t.audioDepth(4,5)-2*Math.cos(rotation)+Math.sin(rotation))<1e-10);
+  assert.equal(Math.abs(t.audioPan(500,500)),.9)
+ }
+ t.draw(s,0,0,true,true);
+ assert.deepEqual([t.audioPan(4,5),t.audioDepth(4,5)],stored);
  globalThis.innerWidth=568;globalThis.innerHeight=320;resize();check(284,160,0,0);
- t.venue(true);t.draw(s,.5,.8,true,false);assert.equal(paints,2);
+ t.venue(true);t.draw(s,.5,.8,true,false);assert.equal(paints,6);
 });
 test('2D lighting stays still while a stripe spins into the pocket and cue elevation shortens its projection',()=>{
  let angle=0;

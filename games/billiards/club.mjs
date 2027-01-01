@@ -7,7 +7,7 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=21';
 import {crowdVoice} from './crowd.mjs?v=3';
-import {build,overhead} from './scene.mjs?v=3d46';
+import {build,overhead} from './scene.mjs?v=3d47';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -379,8 +379,9 @@ function sound(type,v,ball,event){
    gain.gain.exponentialRampToValueAtTime(.0001,t+mix.decay)
   }
   src.connect(filter).connect(gain);
+  const position=pan&&ball?table.audioPan(ball.x,ball.z):0;
   if(pan){
-   pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
+   pan.pan.setValueAtTime(position,t);
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
@@ -396,7 +397,7 @@ function sound(type,v,ball,event){
      const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
      run.buffer=tunnel;level.gain.value=.089*distance.level;
      run.connect(level);
-     if(pos){pos.pan.value=pan.pan.value*.72;level.connect(pos).connect(output)}
+     if(pos){pos.pan.value=position*.72;level.connect(pos).connect(output)}
      else level.connect(output);
      run.start(t+.178);
      contacts.track(run,()=>{run.disconnect();level.disconnect();pos?.disconnect()})
@@ -417,7 +418,7 @@ function sound(type,v,ball,event){
     dust.playbackRate.value=tip.rate;
     level.gain.value=tip.level*distance.level;
     dust.connect(level);
-    if(pos){pos.pan.value=pan.pan.value;level.connect(pos).connect(output)}
+    if(pos){pos.pan.value=position;level.connect(pos).connect(output)}
     else level.connect(output);
     dust.start(t+tip.delay);
     contacts.track(dust,()=>{dust.disconnect();level.disconnect();pos?.disconnect()})
@@ -884,8 +885,20 @@ function replaySound(shot,t){
  });
  roll(shot,t)
 }
+function liveContacts(shot,t){
+ // A slow frame can cross both the pocket event and the end of the shot.
+ // Sample at contact time so the sound stays at the impact, even on a skip.
+ while(shot.event<shot.events.length&&
+   (t>=shot.frames.length||shot.events[shot.event].t<=t/60)){
+  const e=shot.events[shot.event++];
+  if(e.type==='hit'&&!audibleHit(shot.events,e))continue;
+  if(e.v>0||e.type==='pot'){
+   if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e);
+  }
+ }
+ if(shot.struck)roll(shot,t);
+}
 function playback(shot,t){
- if(shot.replay)replaySound(shot,t);
  const state=decorate(frame(shot.base,shot.frames,t,shot.world),timeline(shot),t,arcade,reducedFX?.matches);
  if(arcade&&!reducedFX?.matches&&!moving&&!shot.reel){
   if(t>=0&&t<17&&(!shot.world||shot.replay||host?.anim()?.strike==null)&&(shot.world||shot.replay||shot.struck)){
@@ -1025,19 +1038,8 @@ function tick(time){
   const t=clip.replay?Math.max(0,(clip.paused??time)-clip.start)*.03:liveFrame;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
-  // A slow frame can cross both the pocket event and the end of the shot.
-  // Sample at contact time so the sound stays at the impact, even on a skip.
-  while(!clip.replay&&clip.event<clip.events.length&&
-    (t>=clip.frames.length||clip.events[clip.event].t<=t/60)){
-   const e=clip.events[clip.event++];
-   if(e.type==='hit'&&!audibleHit(clip.events,e))continue;
-   if(e.v>0||e.type==='pot'){
-    if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(clip.base,clip.frames,e),e);
-   }
-  }
-  if(!clip.replay&&clip.struck)roll(clip,t);
   if(t>=duration(clip)){
-   if(!clip.replay)measureShot(time,false);else resetPlayback();
+   if(!clip.replay){liveContacts(clip,t);measureShot(time,false)}else resetPlayback();
    if(!clip.replay){
     if(mission){
      if(!guided)attempt++;
@@ -1135,6 +1137,12 @@ function tick(time){
   show=false
  }
  if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
+ // Project contacts through this frame's lens, including the first frame
+ // of each highlight cut. The live cue and haptics stay at stroke onset.
+ if(clip&&draw.rollFrames===clip.frames){
+  if(clip.replay)replaySound(clip,draw.rollTime);
+  else liveContacts(clip,draw.rollTime)
+ }
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
   if(timings.length>100)timings.shift()

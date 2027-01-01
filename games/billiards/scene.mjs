@@ -542,6 +542,7 @@ export function build(canvas,carom){
   renderer.render(scene,broadcast)
  }
  const broadcast=new T.PerspectiveCamera(39,1,.15,800);
+ let lens=camera,centerX=0,centerZ=0;
  const flashes=[],contacts=contactRenderer(scene);
  let halo,plume;
  function glow(points=[]){
@@ -867,11 +868,11 @@ export function build(canvas,carom){
    return [p.x*50,-p.y*50]
   },
   audioDepth(x,z){
-   const eye=camera.position;
-   return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x,eye.y-R,eye.z)
+   const eye=lens.position;
+   return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x-centerX,eye.y-R,eye.z-centerZ)
   },
   audioPan(x,z){
-   const p=new V(x,R,z).project(camera);
+   const p=new V(x,R,z).project(lens);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
   },
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
@@ -1082,8 +1083,12 @@ export function build(canvas,carom){
     m[9]+=s.kick*Math.min(.013,15/innerHeight);
     try{renderer.render(scene,camera)}finally{m[9]=offset}
    }else renderer.render(scene,camera)
+   // Use the displayed shot for sound and screen effects without moving the aim camera.
+   const focus=s.gapView||s.shotView;
+   lens=focus?broadcast:camera;
+   centerX=focus?focus.x*(focus.blend??1):0;
+   centerZ=focus?focus.z*(focus.blend??1):0;
    art(s.tricks?.[0]??s.wake,(x,z)=>{
-    const lens=s.shotView||s.gapView?broadcast:camera;
     const p=projected.set(x,R,z).project(lens);
     const sx=(1+p.x)*innerWidth/2,sy=(1-p.y)*innerHeight/2;
     const depth=-projected.set(x,R,z).applyMatrix4(lens.matrixWorldInverse).z;
@@ -1101,6 +1106,7 @@ export function overhead(canvas,carom){
  canvas.setAttribute('aria-label','2D 당구대');
  el('cueView').textContent='샷 방향';
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
+ let reel=null;
  let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day=false,dirty=true;
  function fit(){
   w=innerWidth;h=innerHeight;
@@ -1139,8 +1145,11 @@ export function overhead(canvas,carom){
   clearEffect:()=>art(null),flat:true,eye:()=>false,point,zoomLevel:()=>z,angles:()=>[Math.round(rot*360/tau),90],
   cueOffset:({x,z:y})=>[100*((ox+px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w-.5),
     100*((oy+py+base*z*(x*Math.sin(rot)+y*Math.cos(rot)))/h-.5)],
-  audioDepth:(x,y)=>-(x*Math.sin(rot)+y*Math.cos(rot)),
-  audioPan:(x,y)=>Math.max(-.9,Math.min(.9,2*(px+base*z*(x*Math.cos(rot)-y*Math.sin(rot)))/w)),
+  audioDepth:(x,y)=>reel?-((x-reel.x)*reel.sin+(y-reel.z)*reel.cos):-(x*Math.sin(rot)+y*Math.cos(rot)),
+  audioPan(x,y){
+   const offset=reel?reel.ratio*((x-reel.x)*reel.cos-(y-reel.z)*reel.sin):px+base*z*(x*Math.cos(rot)-y*Math.sin(rot));
+   return Math.max(-.9,Math.min(.9,2*offset/w))
+  },
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
   venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
   preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
@@ -1153,6 +1162,7 @@ export function overhead(canvas,carom){
   draw(s,a,p,guide,changed,stroke,contact=[0,0]){
    if(!dirty&&!changed)return;dirty=false;
    g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
+   reel=null;
    const view=s.shotView;
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
@@ -1173,6 +1183,7 @@ export function overhead(canvas,carom){
    }else if(view){
     const u=view.phase??.5;
     const ratio=Math.min(w,h)/[19+4*u,41-7*u,46+8*u][view.cut];
+    reel={x:view.x,z:view.z,ratio,sin:Math.sin(rotation),cos:Math.cos(rotation)};
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
    }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
    art(s.tricks?.[0]??s.wake,(x,z)=>{
