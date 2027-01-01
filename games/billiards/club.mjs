@@ -1145,7 +1145,7 @@ function hit(p,requested=now()){
   else {if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
-  const shot=preparation?.shot&&preparation.owner===s&&preparation.key===preparationKey(p)?preparation.shot:shoot(s,a,p,side,top,lift);
+  const shot=preparedShot(p)??shoot(s,a,p,side,top,lift);
   if(table.zoomLevel()>1.01&&!moving)table.home()
   clearLight();last=arrange({...shot,row,base:s,thinking,advised:followed,byPlayer:!s.turn||level<0,direction:angle,power:p,contact});clip={...last,start:requested+strokeMS,event:0,localStroke};
  }
@@ -2156,6 +2156,12 @@ function charge(p,release=false){
  if(lockedPower())p=p>.045?lockedPower()/100:0;
  const block=p>0&&ready()?bridgeAt(p):null;
  if(!release)winding(block?0:p);
+ // The solver can run while a pull is held. A release still uses the
+ // last pointer coordinates, even if the last move was coalesced.
+ if(!release){
+  if(drag&&!s.online&&!mission&&!review&&p!==force&&p>.045&&!block)schedulePreparation(p,drag);
+  else if(preparation?.gesture&&(!drag||p<=.045||block))cancelPreparation()
+ }
  power.classList.toggle('charging',p>0);
  power.style.setProperty('--charge-ink',cssTint(p));
  const path=!block&&p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
@@ -2192,18 +2198,22 @@ let preparation,prepareTimer;
 function cancelPreparation(){
  clearTimeout(prepareTimer);preparation=null;host?.cancelPreparation?.()
 }
-function preparationKey(p){
- return JSON.stringify([s.rule,s.turn,s.shots,s.hand,s.team,s.balls,angle,p,side,top,lift])
+function preparedShot(p){
+ if(preparation?.shot&&preparation.owner===s&&preparation.key===preparationKey(p))return preparation.shot
 }
-function schedulePreparation(){
+function preparationKey(p){
+ return JSON.stringify([s.rule,s.turn,s.shots,s.hand,s.team,s.balls,s.bankV,angle,p,side,top,lift])
+}
+function schedulePreparation(p=Number($('strength').value)/100,gesture=null){
  cancelPreparation();
  if(review||mission||s.online||document.hidden||host&&!host.prepare)return;
- const owner=s,p=Number($('strength').value)/100;
  if(!Number.isFinite(p)||p<.05||p>1||bridgeAt(p))return;
- const entry=preparation={owner,key:preparationKey(p)};
- const valid=()=>entry===preparation&&precision.open&&precisionState===owner&&owner===s&&ready()&&!moving&&!document.hidden;
+ const owner=s,entry=preparation={owner,gesture,key:preparationKey(p)};
+ const valid=()=>entry===preparation&&owner===s&&ready()&&!moving&&!document.hidden&&
+  (gesture?drag===gesture&&dragState===owner&&force===p&&!panel.open&&!precision.open:
+   precision.open&&precisionState===owner);
  prepareTimer=setTimeout(()=>{
-  if(!valid())return;
+  if(!valid()||entry.key!==preparationKey(p))return;
   const iterator=host?null:prepareShot(s,angle,p,side,top,lift);
   const advance=host?host.prepare(angle,p,side,top,cue().x,cue().z,canLift?tableStroke(p,side,top,lift):null):()=>{
    const part=iterator.next();
@@ -2321,7 +2331,8 @@ power.onpointerup=e=>{
  if(shooting&&!lockedPower()&&p!==force)winding(maxLatched||bridgeAt(p)?0:p);
  charge(0,shooting);
  if(!valid)return;
- if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)
+ if(shooting){hit(p);if(preparation?.gesture)cancelPreparation()}
+ else if(ready()&&!pulled)openPrecision(true)
  else if(ready())toast('샷을 취소했어요')
 };
 function cancelGesture(){
