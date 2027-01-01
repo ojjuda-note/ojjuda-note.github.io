@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sidelineSequence,observeAim,characterPose,playSeats,scoringCuts} from '../games/billiards/sideline.mjs';
+import {sidelineSequence,observeAim,characterPose,playSeats,scoringCuts,runLight} from '../games/billiards/sideline.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 import {timeline} from '../games/billiards/flair.mjs';
 import {scoringRun} from '../games/billiards/reactions.mjs';
@@ -127,5 +127,39 @@ test('only a complete local carom run can supply the ten winning cuts',()=>{
    cuts=next
   }
   assert.deepEqual(cuts.map(c=>c.frames[0]),[0,1,2,3,4,5,6,7,8,9])
+ }
+});
+
+test('streak light follows the viewed rail and score, with no input capture or leftover layer',()=>{
+ const nodes=[],listeners=new Map();
+ class Element{
+  constructor(tag){this.tag=tag;this.dataset={};this.style={};this.attrs={}}
+  setAttribute(key,value){this.attrs[key]=value}
+  append(child){nodes.push(child)}
+  animate(keys,options){return this.motion={keys,options}}
+  remove(){this.removed=true}
+ }
+ const doc={body:new Element(),createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t)};
+ const view={document:doc,innerWidth:400,innerHeight:800,Element,
+  addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};
+ const score={getBoundingClientRect:()=>({left:260,top:10,width:80,height:40})};
+ const show=(n,slow=false)=>runLight(view,n,score,({x,z})=>[x*.5,z*.5],{x:20,z:0},slow);
+ doc.hidden=true;show(2)();doc.hidden=false;
+ view.matchMedia=()=>({matches:true});show(2)();view.matchMedia=()=>({matches:false});
+ for(const n of [4,6,8,9,10])show(n)();
+ assert.equal(nodes.length,0);
+ for(const n of [1,2,3,5,7,0]){
+  const stop=show(n,true),layer=nodes.at(-1);
+  assert.equal(layer.dataset.runLight,String(n));
+  assert.match(layer.style.cssText,/pointer-events:none/);
+  assert.equal(layer.attrs['aria-hidden'],'true');
+  const paths=nodes.filter(v=>v.tag==='path');
+  if(n===1)assert.match(paths[0].attrs.d,/^M240,400 .* 300,30$/);
+  if(n===2||n===3)assert.equal(paths[0].attrs.fill,n===2?'#43bcff':'#ffae32');
+  if(n===5)assert.match(paths[0].attrs.d,/^M148,196 L252,196 L252,604 L148,604 Z$/);
+  if(n===7)assert.equal(nodes.find(v=>v.tag==='ellipse').attrs.cx,300);
+  if(n===0)assert.equal(nodes.filter(v=>v.tag==='circle').length,6);
+  if(n%2)layer.motion.onfinish();else listeners.get('resize')();
+  assert(layer.removed);stop();assert.equal(listeners.size,0);nodes.length=0
  }
 });

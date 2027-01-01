@@ -276,3 +276,74 @@ export function scoringCuts(previous,shot,after,reel){
  const end=(cuts.at(-1)?.end??0)+finish-begin;
  return [...cuts,{base,world,frames,events,power,contact,direction,scored:true,reel:{begin,finish},end}]
 }
+
+// A transparent layer follows the projected table. No frame reads or WebGL
+// redraws are needed while the player is deciding on the next shot.
+export function runLight(view,count,score,project,origin,slow){
+ const doc=view.document,w=view.innerWidth,h=view.innerHeight;
+ const stopNone=()=>{};
+ if(![0,1,2,3,5,7].includes(count)||!score||!project||!view.Element?.prototype.animate||!w||!h||doc.hidden||
+   view.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return stopNone;
+ const rect=score.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ const point=({x,z})=>{
+  const [u,v]=project({x,z});
+  return [w*(.5+u*.01),h*(.5+v*.01)]
+ };
+ const layer=doc.createElement('div'),ns='http://www.w3.org/2000/svg';
+ layer.dataset.runLight=String(count);layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none';
+ function node(tag,parent,attrs){
+  const el=doc.createElementNS(ns,tag);
+  for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+  parent.append(el);return el
+ }
+ const svg=node('svg',layer,{width:w,height:h,fill:'none'});
+ const duration=(count===1?820:count===5?1460:1200)*(slow?1.55:1);
+ const blue=count===2,color=blue?'#43bcff':'#ffae32',hot=blue?'#cdffff':'#fff7bf';
+ const track=(d,span)=>{
+  const line=node('path',svg,{d,pathLength:100,stroke:color,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':span+' 100'});
+  const core=node('path',svg,{d,pathLength:100,stroke:hot,'stroke-width':2,'stroke-linecap':'round','stroke-dasharray':span*.48+' 100'});
+  for(const part of [line,core])part.animate([{strokeDashoffset:span},{strokeDashoffset:-100}],{duration:duration*.92,easing:count===1?'ease-in-out':'linear',fill:'both'})
+ };
+ if(count===1){
+  const [x,y]=point(origin);
+  if(!Number.isFinite(x+y))return stopNone;
+  track('M'+x+','+y+' Q'+cx+','+(.64*y+.36*cy)+' '+cx+','+cy,14)
+ }else if(count===5){
+  const vertices=[[-26,-51],[26,-51],[26,51],[-26,51]].map(([x,z])=>point({x,z}));
+  if(!vertices.flat().every(Number.isFinite))return stopNone;
+  track('M'+vertices.join(' L')+' Z',24)
+ }else if(count===7){
+  const r=Math.min(110,rect.width*.9);
+  const grad=node('radialGradient',svg,{id:'runHalo'});
+  node('stop',grad,{offset:0,'stop-color':hot,'stop-opacity':.62});
+  node('stop',grad,{offset:1,'stop-color':color,'stop-opacity':0});
+  node('ellipse',svg,{cx,cy,rx:r,ry:72,fill:'url(#runHalo)'});
+  for(const side of [-1,1]){
+   const x=cx+side*r;
+   node('path',svg,{d:'M'+x+' 0 L'+(cx-r*.48)+' '+(cy+28)+' h'+r*.96+' Z',fill:hot,opacity:.13})
+  }
+ }else if(count===2||count===3){
+  const center=node('g',svg,{transform:'translate('+cx+' '+cy+')'});
+  for(const side of [-1,1]){
+   const flame=node('g',center,{transform:'translate('+side*Math.min(46,rect.width*.42)+' 12) scale('+side+' 1)'});
+   const plume=node('path',flame,{d:'M0 3C-12 0-8-9-5-16Q-5-10-1-9C4-15-4-20 4-31C3-19 13-17 7-8L11-12Q13 0 0 3',fill:color});
+   node('path',flame,{d:'M0 2Q-6-2 2-14Q3-9 5-6Q7 0 0 2',fill:hot});
+   plume.animate([{transform:'scaleY(.68) skewX(-6deg)'},{transform:'scaleY(1) skewX(4deg)'}],{duration:duration/8,direction:'alternate',iterations:8,easing:'ease-in-out'})
+  }
+ };
+ if(count!==5){
+  for(let i=0;i<6;i++){
+   const side=i%2?1:-1,x=cx+side*Math.min(rect.width*.42,24+i*3);
+   const dot=node('circle',svg,{cx:x,cy:cy+9,r:i%3+.9,fill:i%3?hot:color});
+   const rise=count===0?-13:-24-i*5;
+   dot.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0,transform:'translate('+side*(5+i)+'px,'+rise+'px)'}],
+    {duration:duration*.46,delay:duration*((count===1?.52:.04)+i*(count===1?.003:.073)),fill:'both'})
+  }
+ }
+ doc.body.append(layer);
+ const envelope=layer.animate([{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.72},{opacity:0}],{duration:count?duration:duration*.55});
+ const stop=()=>{layer.remove();view.removeEventListener('resize',stop)};
+ view.addEventListener('resize',stop);envelope.onfinish=stop;
+ return stop
+}
