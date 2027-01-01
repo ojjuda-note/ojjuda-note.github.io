@@ -8,10 +8,10 @@ const root = path.resolve(__dirname, '..');
 const fitness = 'ojjuda:lifetime:fitness:v1:my';
 const journal = 'ojjuda:lifetime:health:v2:my';
 
-async function open(t, url, records) {
+async function open(t, url, records, options = {}) {
   const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   t.after(() => browser.close());
-  const context = await browser.newContext({viewport:{width:320,height:710}, timezoneId:'Asia/Seoul', serviceWorkers:'block'});
+  const context = await browser.newContext({viewport:{width:320,height:710}, timezoneId:'Asia/Seoul', serviceWorkers:'block', ...options});
   const page = await context.newPage();
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-22T00:05:00+09:00'));
@@ -60,6 +60,41 @@ test('A saved route plays, stops and restores the map without sending coordinate
  assert.equal(await play.innerText(),'경로 재생');
  assert.match(await page.locator('#trackReadings').innerText(),/걷기/);
 });
+
+for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768]]) {
+  test(`Water actions fit and respond to taps after +200 mL at ${width}x${height}`, async t => {
+    const {page,click,saved} = await open(t,'/lifetime/',[],{viewport:{width,height},hasTouch:true});
+    const actions = page.locator('#sheet .inlineActions');
+    async function checkActions(count) {
+      await click('metric:water');
+      assert.equal(await actions.locator(':scope > *').count(),count);
+      const overflow = await actions.evaluate(row =>
+        [document.documentElement,row.closest('dialog'),row,...row.children]
+          .filter(el => el.scrollWidth > el.clientWidth)
+          .map(el => [el.id || el.dataset.do || el.tagName,el.scrollWidth,el.clientWidth]));
+      assert.deepEqual(overflow,[]);
+    }
+
+    await page.locator('.overview').waitFor();
+    assert.equal(await page.locator('.overview [data-do="metric:water"]').count(),0,'missing measurements do not fill the home with empty cards');
+    await click('add');
+    await page.locator('#sheet [data-do="metric:water"]').click();
+    await actions.locator('[data-do="water"]').tap();
+    await checkActions(4);
+    // Keep the sheet open after the mission request so the same record can be edited.
+    const hub = 'https://fixture.test/world.html?tab=hub';
+    await page.route('**/world.html*',route => route.fulfill({status:204}));
+    await Promise.all([page.waitForRequest(hub),actions.getByRole('link',{name:/오늘의 미션 보기/}).tap()]);
+    await actions.getByRole('button',{name:'기록 수정'}).tap();
+    assert.equal(await page.locator('#sheet [name=v]').inputValue(),'200');
+    await page.keyboard.press('Escape');
+
+    await page.evaluate(() => document.documentElement.classList.add('od-installed'));
+    await checkActions(3);
+    await actions.locator('[data-do="undoWater"]').tap();
+    assert.deepEqual(await saved(fitness),[]);
+  });
+}
 
 test('Water uses unrounded daily totals, gaps break streaks and edits survive reload', async t => {
   const records = [1200,2200,2000,null,2000,2500,1999].flatMap((v,i) =>
@@ -121,7 +156,10 @@ test('Water uses unrounded daily totals, gaps break streaks and edits survive re
 test('Empty web journal offers entry without counting fitness data', async t => {
   const records = [{id:'fitness',k:'water',v:2000,d:'2026-12-22',tm:'00:01',note:''}];
   const {page,click,saved} = await open(t,'/lifetime-journal/',records);
-  await click('metric:water');
+  await page.locator('.overview').waitFor();
+  assert.equal(await page.locator('.overview [data-do="metric:water"]').count(),0);
+  await click('add');
+  await page.locator('#sheet [data-do="metric:water"]').click();
   await click('stats:water');
   assert.match(await page.locator('.bars').innerText(),/입력한 기록이 없어요/);
   assert.equal(await page.locator('.waterProgress').count(),0);

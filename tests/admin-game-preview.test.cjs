@@ -63,7 +63,7 @@ test('previewing the last breakout stage cannot overwrite actual progress',()=>{
 test('the daily section leaves the arcade for the Agit tab',()=>{
   const source=read('world.html');
   const start=source.indexOf('const renderArcadeMenuOriginal=Df;');
-  const end=source.indexOf('// Keep the new Agit tab separate',start);
+  const end=source.indexOf('const navigateWorldTabOriginal=',start);
   assert.ok(start>=0&&end>start);
   const markup='<div class="arcade-card"><header class="game-section-heading"><h2>나만의 플레이</h2></header><div class="gbtns" data-arcade-games="solo"><button>혼자 게임</button></div><header class="game-section-heading" data-arcade-test-heading><div><h2>일상</h2></div></header><div class="gbtns" data-arcade-games="test"><button>일상 게임</button></div></div>';
   const context={Df:()=>markup,g:{place:{id:'arcade'}}};
@@ -72,8 +72,8 @@ test('the daily section leaves the arcade for the Agit tab',()=>{
   assert.ok(result.includes('혼자 게임'));
   assert.ok(!result.includes('일상 게임'));
   assert.ok(!result.includes('data-arcade-test-heading'));
-  assert.match(source,/data-tab="hub"/);
-  assert.match(source,/sr\.tab\(\{tab:["']hub["']\}\)/);
+  assert.match(source,/data-tab="group"/);
+  assert.match(source,/sr\.tab\(\{tab:["']group["']\}\)/);
 });
 
 test('the growing-star chapter menu keeps its normal path without an administrator override',()=>{

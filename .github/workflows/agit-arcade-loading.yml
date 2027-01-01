@@ -6,7 +6,9 @@ on:
     paths:
       - '.github/workflows/agit-arcade-loading.yml'
       - 'features/home/stack-week.js'
-      - 'features/home/party-home.*'
+      - 'features/home/agit-sky.js'
+      - 'features/home/party-rooms.*'
+      - 'app/world/world-group-tab.js'
       - 'features/home/party-spaces.*'
       - 'agit2/**'
       - 'shared/brand/mobile.css'

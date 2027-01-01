@@ -266,11 +266,11 @@ test('Play mission display keeps trivia/baseball and saved completion from ordin
   assert.equal(play.querySelector('[data-act="agit-task"][data-v="recommend"]'), null);
   assert.ok(play.querySelector('[data-act="agit-task"][data-v="baseball"]'));
   assert.ok(play.querySelector('[data-act="agit-task"][data-v="quiz"]'));
-  assert.equal(play.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '4');
+  assert.equal(play.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '3');
   assert.equal(JSON.stringify(settings), before);
   const ordinary = new JSDOM(hub.markup(settings, [], day)).window.document;
   assert.ok(ordinary.querySelector('[data-act="agit-task"][data-v="recommend"]'));
-  assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '5');
+  assert.equal(ordinary.querySelector('[role="progressbar"]').getAttribute('aria-valuemax'), '4');
 });
 
 test('Play permits gated Photo and Matgo routes while mixed restricted-game queries remain blocked',()=>{

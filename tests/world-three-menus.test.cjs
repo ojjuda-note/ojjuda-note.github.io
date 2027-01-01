@@ -35,10 +35,10 @@ function fixture(url='https://ojjuda.kr/world.html'){
    assert.equal(w.document.querySelectorAll('[data-arcade-games] [data-v=archery]').length,1,'released archery appears exactly once');
    assert.equal(w.document.querySelector('[data-arcade-games=all] [data-v=archery] .game-test-badge'),null);
   };
-  assert.equal(active(),'hub','the initial page opens Hub');
+  assert.equal(active(),'group','the initial page opens the group directory');
   for(const selector of ['.bottomnav','.sidenav']){
-   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['오쭈다 라운지','오락실','나들이','설정']);
-   assert.equal(w.document.querySelector(selector+' [aria-current=page]').dataset.tab,'hub');
+   assert.deepEqual([...w.document.querySelectorAll(selector+' [data-tab]')].map(b=>b.textContent.trim()),['그룹 목록','오락실','나들이','설정']);
+   assert.equal(w.document.querySelector(selector+' [aria-current=page]').dataset.tab,'group');
    for(const button of w.document.querySelectorAll(selector+' [data-tab]')){
     if(button.dataset.tab==='together'){assert.ok(button.querySelector('svg path'));continue;}
     const href=button.querySelector('svg use').getAttribute('href'),asset=new URL(href,w.location.href);
@@ -46,12 +46,8 @@ function fixture(url='https://ojjuda.kr/world.html'){
     assert.ok(sprite.getElementById(asset.hash.slice(1))?.querySelector('path,circle,rect'),button.textContent+' has a drawable navigation icon');
    }
   }
-  // Groups are opened from the hub, outside the primary navigation.
-  assert.deepEqual([...w.document.querySelectorAll('#agit-daily .agit-life-grid > a')].map(el => el.getAttribute('href')),
-    ['/doori/']);
-  assert.equal(w.document.querySelector('#agit-daily [data-act=agit-daily]'),null);
-  assert.equal(w.document.querySelector('#agit-daily h2').textContent,'일상 둘러보기');
-  assert.deepEqual([...w.document.querySelectorAll('[data-act=agit-daily][aria-label*="회원 전용"]')].map(b=>b.dataset.v),[]);
+  assert.equal(w.document.querySelector('.bottomnav [data-tab=together]').getAttribute('href'),'/doori/');
+  assert.ok(w.document.querySelector('[data-group-unavailable] [data-act="group-retry"]'),'a missing loader offers retry on first entry');
   assert.equal(w.document.querySelector('.agit-park-banner,.agit-pajang-banner,ojjuda-service-banners'),null,'large service banners no longer occupy the Agit home');
   t.actions.tab({tab:'my'});
   const bannerRow=w.document.querySelector('ojjuda-service-banners[current="agit"]');
@@ -166,7 +162,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
 
   assert.equal(w.document.querySelector('[data-act="door-toggle"]'),null);
   for(const tab of ['friends','board','home','deco','life','shop']){
-   t.actions.tab({tab});assert.equal(active(),'hub',tab+' old navigation redirects to hub');
+   t.actions.tab({tab});assert.equal(active(),'group',tab+' old navigation redirects to the directory');
    t.state.tab=tab;t.render();assert.equal(active(),'arcade',tab+' restored state redirects to arcade');
   }
   for(const id of ['cafe','library']){t.actions['enter-place']({id});assert.equal(active(),'arcade');}
@@ -187,7 +183,7 @@ function fixture(url='https://ojjuda.kr/world.html'){
   assert.deepEqual(removed,[channel],'entering settings removes the live presence channel exactly once');
   t.render();await tick();assert.deepEqual(removed,[channel],'rerendering settings does not repeat presence cleanup');
  }finally{dom.window.close();}
- for(const [query,expected] of [['','hub'],['?tab=hub','hub'],['?tab=arcade','arcade'],['?game=star','arcade'],['?tab=my','my'],['?tab=settings','my'],['?place=park','park'],['?tab=park','park'],['?tab=board','hub'],['?tab=home','hub']]){
+ for(const [query,expected] of [['','group'],['?tab=hub','group'],['?tab=group','group'],['?tab=arcade','arcade'],['?game=star','arcade'],['?tab=my','my'],['?tab=settings','my'],['?place=park','park'],['?tab=park','park'],['?tab=board','group'],['?tab=home','group']]){
   dom=fixture('https://ojjuda.kr/world.html'+query);
   try{const t=dom.window.worldTest;t.start();assert.equal(t.state.tab==='place'?t.state.place.id:t.state.tab,expected,'initial link '+query);}finally{dom.window.close();}
  }

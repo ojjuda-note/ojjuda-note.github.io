@@ -44,12 +44,11 @@ const returnToAgit=async(page,frame)=>{
  // The single service banner leads to tester signup. Use the embedded host's navigation action.
  assert.equal(await frame.locator('.ojjuda-service-banner[data-service="tester"]').getAttribute('href'),'/tester/?from=park');
  await frame.evaluate(()=>window.OjjudaParkFull.navigate('world'));
- await page.locator('.agit-hub').waitFor();
+ await page.locator('#world-group-tab').waitFor();
  await page.locator('[data-park-app] iframe').waitFor({state:'hidden'});
 };
 const enterParkFromAgit=async page=>{
- // The real Agit banner opens standalone Park. Enter the retained iframe
- // deliberately here to test legacy embedded Back and composer behavior.
+ // Exercise the retained iframe explicitly. The group directory has no Park shortcut.
  await page.evaluate(()=>parkFixture.enter('park'));
  const iframe=page.locator('[data-park-app] iframe');await iframe.waitFor();
  const frame=await (await iframe.elementHandle()).contentFrame();
@@ -78,7 +77,7 @@ for(const [from,to] of [
 let world=read('world.html').replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g,'').replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
  // Keep this fixture on the legacy iframe path to test compatibility separately.
  world=world.replace(/<script>\s*\/\/ Old Park URLs[\s\S]*?<\/script>/,'');
-world=world.replace('<script type="module">',`<script>${['app/world/world-themes.js','app/world/world-navigation.js','app/world/world-pull-refresh.js','shared/viewport/mobile-viewport.js','features/home/agit-hub.js','shared/brand/service-banners.js','park/world-park-notes.js'].map(read).join('\n')}</script><script type="module">`);
+world=world.replace('<script type="module">',`<script>${['app/world/world-themes.js','app/world/world-navigation.js','app/world/world-pull-refresh.js','shared/viewport/mobile-viewport.js','features/home/agit-hub.js','features/home/agit-sky.js','app/world/world-group-tab.js','shared/brand/service-banners.js','park/world-park-notes.js'].map(read).join('\n')}</script><script type="module">`);
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
 world=world.slice(0,boot)+`
  window.parkFixture={state:g,enter(id){xf(id,1);clearInterval(g.placeT);g.placeT=null;},
@@ -381,14 +380,14 @@ const park=read('park/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi
  assert.equal(await page.locator('#plog,#pmsg,[data-act="pl-send"],[data-act="pl-react"]').count(),0,'returning to Arcade does not restore public chat');
  assert.equal(await page.locator('.arcade-social').count(),1,'the room section remains available');
  // Exercise the real child -> postMessage -> parent navigation path.
- await page.locator('.bottomnav [data-tab="hub"]').click();
+ await page.locator('.bottomnav [data-tab="group"]').click();
  frame=await enterParkFromAgit(page);
  assert.equal(await frame.evaluate(()=>OjjudaParkFull.embedded),true);
  await frame.evaluate(()=>OjjudaParkFull.navigate('library'));
  await page.waitForFunction(()=>parkFixture.state.tab==='place'&&parkFixture.state.place?.id==='arcade');
  assert.equal(await iframe.isVisible(),false,'a retired Park library message returns to the arcade');
  // Park gestures stay inside the Park section, independent of the main menu.
- await page.locator('.bottomnav [data-tab="hub"]').click();
+ await page.locator('.bottomnav [data-tab="group"]').click();
  frame=await enterParkFromAgit(page);
  await frame.evaluate(()=>{populateParkFixture();window.scrollTo({top:0,behavior:'instant'});});
  const activeSort=await frame.locator('.feed-sort-tabs .selected').getAttribute('data-sort');

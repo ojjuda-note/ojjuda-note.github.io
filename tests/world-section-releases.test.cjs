@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'world.html'),'utf8');
 const slice=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
 const source=[
-  slice('function worldMainTab()', '// The Agit hub'),
+  slice('function worldMainTab()', 'ys.unshift('),
   slice('var Go="','var ce='),
   slice('function sectionUpdateMarkup()', 'function Zg()'),
   slice('const sectionChecks=', 'var O1=')
@@ -22,7 +22,7 @@ function fixture(storage=new Map(),options={}){
   const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
   const location={href,replace:url=>routes.push(new URL(url))};
   const history={state:null,replaceState(state,title,url){this.state=state;location.href=new URL(url,location.href).href;}};
-  const c=vm.createContext({URL,Date,window:dom.window,document:dom.window.document,w:String,g:{tab:'hub'},
+  const c=vm.createContext({URL,Date,window:dom.window,document:dom.window.document,w:String,g:{tab:'group'},
     localStorage,location,history,setTimeout:()=>0,setInterval:()=>0,clearTimeout(){},clearInterval(){},
     worldParkNotes:{canLeave:()=>true},
     fetch:(url,options)=>new Promise((resolve,reject)=>requests.push({url,options,reply:body=>resolve({ok:true,json:async()=>body}),fail:reject}))});
@@ -33,7 +33,7 @@ function fixture(storage=new Map(),options={}){
   }
   vm.runInContext(loadedSource,c);
   function enter(id){
-    c.g.tab=['park','arcade'].includes(id)?'place':id;
+    c.g.tab=['park','arcade'].includes(id)?'place':id==='hub'?'group':id;
     c.g.place=c.g.tab==='place'?{id}:null;
     c.enterReleaseSection();
     c.showSectionUpdate();

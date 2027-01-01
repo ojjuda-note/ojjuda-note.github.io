@@ -166,7 +166,7 @@
       const scroll = () => ({x:window.scrollX || 0,y:window.scrollY || 0});
       const hrefFor = value => options.routeUrl?.(value) || location.href;
       const state = entry => ({...(history.state || {}),
-        ojjudaWorld:entry.route.tab === 'hub' && !entry.overlay ? 'main' : 'menu', [marker]:entry});
+        ojjudaWorld:['group','hub'].includes(entry.route.tab) && !entry.overlay ? 'main' : 'menu', [marker]:entry});
       function write(entry, href, push = false) {
         try {
           history[push ? 'pushState' : 'replaceState'](state(entry), '', href);
@@ -232,7 +232,9 @@
         // An unlinked entry needs a real service home before its child view.
         // The boundary is separate from that home, so ordinary Back/Forward
         // traverses the visited screens instead of continually replacing them.
-        write({...makeEntry(home,-1),guard:true},hrefFor(home));
+        // Never replay a room or invitation when Back reaches the home boundary.
+        const boundary = home.tab === 'group' ? hrefFor(home).replace(/#(?:room|invite)=.*$/, '') : hrefFor(home);
+        write({...makeEntry(home,-1),guard:true},boundary);
         write(makeEntry(home,0),hrefFor(home),true);
         if (routeKey(home) !== routeKey(initial)) write(makeEntry(initial,1),originalHref,true);
         else write({...current,route:initial},originalHref);

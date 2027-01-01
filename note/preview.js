@@ -1316,7 +1316,12 @@ function refreshExpandedBodies(targets = null) {
     if (!entry.item.isConnected) { expandedBodyEntries.delete(entry); continue; }
     if (partial && !targets.has(entry.photo)) continue;
     if (entry.photo.getBoundingClientRect().width <= 0) continue;
-    entry.full.hidden = !photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
+    const clipped = photoQuoteClipped(entry.photo, entry.quote, entry.tagRow);
+    if (entry.readable) {
+      const inkReady = inkCards.get(entry.photo)?.canvas.dataset.inkReady === 'true';
+      // Until the ink is ready, the native text on the photo may already be readable.
+      entry.readable.hidden = !inkReady && !clipped;
+    } else entry.full.hidden = !clipped;
   }
 }
 // Optional brush engine is not on the first-feed critical path.
@@ -1417,13 +1422,15 @@ function cardElement(card, compact = false, expanded = false, deferBackground = 
     if (known) applyCardPhoto(thumb, known.url, !!known.failed, known);
     wantCardPhoto(card.id);
   }
-  if (useInk && !expanded) {
-    const readable = node('p', 'park-reading-copy', body);
-    item.append(readable);
-  }
   item.append(frame);
   requestTagFit();
-  if (!hiddenEvent) {
+  if (useInk && !expanded) {
+    // One native reading copy is enough. Do not also add a full-text disclosure.
+    const readable = node('p', 'park-reading-copy', body);
+    readable.hidden = inkCards.get(photo)?.canvas.dataset.inkReady !== 'true';
+    item.append(readable);
+    expandedBodyEntries.add({ item, photo, quote, tagRow, readable });
+  } else if (!hiddenEvent) {
     const full = node('details', 'note-full-body');
     full.hidden = true;
     full.append(node('summary', '', '전체 글 보기'), node('p', '', body));
@@ -1746,6 +1753,14 @@ async function loadFeed(more = false, quiet = false) {
       ? '아직 작성한 카드가 없어요.' : feedSort === 'popular'
         ? '최근 7일에 올라온 카드가 없어요.' : feedSort === 'nearby'
           ? '현재 위치에서 30km 안에 공개된 카드가 없어요.' : '아직 카드가 없어요. 첫 카드를 써 보세요.');
+  if (!more && !shown && !feedTerm && (feedMode === 'mine' || (feedMode === 'all' && feedSort !== 'nearby'))) {
+    const write = node('button', 'button oj-action', '카드 쓰기'); write.type = 'button';
+    write.dataset.compose = 'new';
+    const empty = node('div', 'oj-empty park-empty-action');
+    const note = list.querySelector('.reply-empty');
+    if (note) empty.append(note);
+    empty.append(write); list.append(empty);
+  }
   if (!more && !shown && feedMode === 'all' && feedSort === 'nearby') {
     const locate = node('button', 'button', '위치 다시 확인'); locate.type = 'button';
     locate.addEventListener('click', () => refreshNearbyPosition(locate, version));

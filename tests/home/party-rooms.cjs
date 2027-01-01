@@ -18,7 +18,7 @@ async function screen(t, query = '', guest = false) {
   t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
   page.setDefaultTimeout(4000);
   await page.route('**/*', route => route.fulfill({contentType:'text/html',body:'<body></body>'}));
-  await page.goto('https://fixture.test/world.html?tab=hub' + query);
+  await page.goto('https://fixture.test/world.html?tab=group' + query);
   for (const file of ['arcade/arcade-rooms.js','home/party-rooms.js']) {
     await page.addScriptTag({path:path.resolve(__dirname, '../../features', file)});
   }
@@ -40,8 +40,9 @@ async function screen(t, query = '', guest = false) {
       canOpen:() => true, notify:text => calls.push(['notify',text])
     });
     window.draw = () => {
-      document.body.innerHTML = '<button data-party-browse>방 참여하기</button><button data-arcade-action="create" data-kind="yut">방 만들기</button><div data-party-return hidden></div><dialog id="party-room-panel">' +
-        OjjudaPartyRooms.markup({guest:!user}) + '</dialog><div id="modal-root"></div>';
+      document.body.innerHTML = '<button id="lobby">함께 게임하기</button>' +
+        OjjudaPartyRooms.panelMarkup({guest:!user}) + '<div id="modal-root"></div>';
+      document.querySelector('#lobby').onclick = () => OjjudaPartyRooms.open();
       rooms.sync();
       OjjudaPartyRooms.sync(rooms);
     };
@@ -55,15 +56,17 @@ test('one directory suspends after the first read, resumes on tap, and delegates
   await page.waitForFunction(() => !document.querySelector('[data-arcade-rooms]'));
   assert.equal(await page.locator('dialog').isVisible(), false);
   assert.deepEqual(await page.evaluate(() => calls), [['arcade_room_service','list']]);
-  await page.click('[data-party-browse]');
+  await page.click('#lobby');
   assert.equal(await page.locator('.arcade-room-card:visible').count(), 2);
   assert.equal(await page.locator('.arcade-room-copy img').count(), 0);
   await page.fill('[data-room-search]', '312');
   assert.equal(await page.locator('.arcade-room-card:visible').count(), 1);
   await page.locator('[data-room-search]').blur();
   await page.keyboard.press('Escape');
-  await page.click('body > [data-arcade-action="create"]');
-  assert.equal(await page.locator('#arcade-room-form select[name="kind"]').inputValue(), 'yut');
+  await page.click('#lobby');
+  await page.click('#party-room-panel [data-arcade-action="create"]');
+  assert.equal(await page.locator('dialog').isVisible(), false);
+  await page.locator('#arcade-room-form select[name="kind"]').selectOption('yut');
   assert.equal(await page.locator('#arcade-room-form input[name="title"]').inputValue(), '윷놀이 같이 한 판 해요');
 });
 
@@ -98,13 +101,16 @@ test('guest invitation survives explicit login and rejects partial matches', asy
 
 test('a waiting member shares only the public room number; account change clears it', async t => {
   const page = await screen(t, '&ref=private&play_store=1');
-  await page.click('[data-party-browse]');
+  await page.click('#lobby');
   await page.evaluate(async () => {
     items[0].is_member = items[0].is_host = true;
     await rooms.refresh();
     document.querySelector('dialog').close();
     Object.defineProperty(navigator, 'share', {value:async data => { window.shared = data; }});
   });
+  await page.click('#lobby');
+  assert.equal(await page.locator('[data-party-invite]').count(),1,'one invitation action for the waiting member');
+  assert.equal(await page.locator('[data-act=party-invite-group]').count(),1);
   await page.click('[data-party-invite]');
   assert.equal(await page.evaluate(() => shared.url), 'https://fixture.test/world.html?tab=hub&partyRoom=12');
   await page.click('[data-party-current]');
@@ -116,7 +122,7 @@ test('a waiting member shares only the public room number; account change clears
 test('ambiguous invites are ignored and a filtered lobby cannot hide my waiting room on return', async t => {
   const page = await screen(t, '&partyRoom=12&partyRoom=312');
   assert.equal(await page.locator('dialog').isVisible(), false);
-  await page.click('[data-party-browse]');
+  await page.click('#lobby');
   await page.evaluate(async () => {
     items[0].is_member = items[0].is_host = true;
     await rooms.refresh();
@@ -124,6 +130,7 @@ test('ambiguous invites are ignored and a filtered lobby cannot hide my waiting 
   await page.click('[data-arcade-action="toggle-available"]');
   assert.equal(await page.locator('.arcade-room-card.mine').count(), 0);
   await page.keyboard.press('Escape');
+  await page.click('#lobby');
   await page.waitForSelector('[data-party-invite]');
   await page.evaluate(async () => {
     items[0].status = 'playing';
@@ -135,7 +142,7 @@ test('ambiguous invites are ignored and a filtered lobby cannot hide my waiting 
 
 test('sharing falls back to a selectable public link if the clipboard is unavailable', async t => {
   const page = await screen(t);
-  await page.click('[data-party-browse]');
+  await page.click('#lobby');
   await page.evaluate(async () => {
     items[0].is_member = items[0].is_host = true;
     await rooms.refresh();
@@ -143,6 +150,7 @@ test('sharing falls back to a selectable public link if the clipboard is unavail
     Object.defineProperty(navigator, 'share', {value:undefined});
     Object.defineProperty(navigator, 'clipboard', {value:undefined});
   });
+  await page.click('#lobby');
   await page.click('[data-party-invite]');
   const input = page.locator('[data-party-return] input');
   assert.equal(await input.inputValue(), 'https://fixture.test/world.html?tab=hub&partyRoom=12');

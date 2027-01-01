@@ -341,10 +341,10 @@ test('every standalone return link points to its intended section', () => {
   assert.match(read('admin/rewards.html'),/href="\/admin\/"/);
 });
 
-test('hub is a valid navigation tab, while direct games return to the arcade', () => {
+test('hub resolves to the group directory, while direct games return to the arcade', () => {
   const world=read('world.html');
-  assert.match(world,/\["hub","arcade","park","my"\]\.includes\(t\.tab\)/);
-  assert.match(world,/url\.searchParams\.set\('tab','hub'\)/);
+  assert.match(world,/if\(action\?\.tab==='hub'\)action=\{tab:'group'\}/);
+  assert.match(world,/url\.searchParams\.set\('tab','group'\)/);
   assert.match(world,/function worldGameCloseUrl\(\)/);
   assert.match(world,/url\.searchParams\.set\('tab','arcade'\)/);
   assert.match(world,/sr\.tab\(\{tab:'arcade'\}\);\s*Al\(game\.id\)/);

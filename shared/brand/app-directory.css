@@ -60,12 +60,7 @@ ojjuda-directory[data-ready] a:active {opacity:.72}
 ojjuda-directory[data-ready] .od-grid [aria-current]{background:#e9dccb55;border-radius:12px}
 
 ojjuda-directory[data-ready] + .od-agit-fallback{display:none!important}
-.party-links > ojjuda-directory{display:block;grid-column:1/-1}
-.party-links > ojjuda-directory:not([data-ready]){display:none}
 
-.party-home .party-links ojjuda-directory .od-grid > a{flex-direction:column;min-height:50px;justify-content:center;padding:3px 0;border:0;background:none;box-shadow:none}
-.party-home .party-links ojjuda-directory .od-info > a{padding:0;background:none;box-shadow:none}
-.party-home .party-links ojjuda-directory small{margin-left:0;color:inherit}
 
 ojjuda-directory[data-ready] + .od-pajang-fallback{display:none!important}
 
@@ -82,8 +77,6 @@ dialog.od-quick-menu{
 }
 dialog.od-quick-menu::backdrop{background:#30271d88}
 dialog.od-quick-menu .od-close{display:block;margin:0 0 8px auto;min-height:44px;padding:6px 16px;border:1px solid #d9c7b1;border-radius:10px;background:#eee1d0;color:#513b2a}
-.party-home .party-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.party-home .party-footer ojjuda-app-switcher{margin-right:auto}
 .park-compose-entry{gap:8px;justify-content:space-between}
 .pajang-mast>.od-pajang-quick{display:flex;justify-content:flex-end;padding:2px 12px}
 #healthDashboard .od-health-quick{display:flex;justify-content:flex-end;margin:0 0 8px}
@@ -94,7 +87,7 @@ dialog.od-quick-menu .od-close{display:block;margin:0 0 8px auto;min-height:44px
 :is(#map-screen,#sleep-screen) .mode-switch:has(ojjuda-app-switcher){grid-template-columns:repeat(2,86px) auto;gap:3px;align-items:center}
 
 /* Also cover old fallback markup while deferred scripts load. */
-.od-installed :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.party-app-switch,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
+.od-installed :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
 @media (display-mode: standalone), (display-mode: minimal-ui) {
-  :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.party-app-switch,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
+  :is(ojjuda-app-switcher,ojjuda-directory,.od-pajang-quick,.od-health-quick,.od-park-fallback,.od-agit-fallback,.od-pajang-fallback,.settingsAppLinks,.od-fallback,.od-fallback + .map-service-links,.wd-park,.agit-entry-secondary,a.note-link[href="/park/"]){display:none!important}
 }

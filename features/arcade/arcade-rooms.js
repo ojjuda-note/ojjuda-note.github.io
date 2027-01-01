@@ -85,8 +85,8 @@
       return `<article class="arcade-room-card${room.is_member ? ' mine' : ''}">
         <div class="arcade-room-game"><img src="${artworkUrl}" alt="" width="36" height="28"><b>${name}</b></div>
         <div class="arcade-room-copy"><span class="arcade-room-number">방 #${escape(room.room_no)}${room.is_host ? ' · 내 방' : room.is_member ? ' · 참여한 방' : ''}</span><h4>${escape(room.title)}</h4><p>${escape(room.host_name)} <span>· ${escape(room.players)}/${escape(room.capacity)}명</span></p>
-          ${room.is_member && !playing && window.OjjudaPartyRooms && root?.closest('.arcade-home,[data-party-home]') ?
-            `<div class="party-share"><button type="button" class="btn sm" data-party-invite="${escape(room.room_no)}">친구 초대</button><button type="button" class="btn sm" data-act="party-invite-group" data-v="${escape(room.room_no)}">그룹에 초대</button><span role="status"></span></div>` : ''}</div>
+          ${room.is_member && !playing && window.OjjudaPartyRooms && root?.closest('.arcade-home,#party-room-panel') ?
+            `<div class="party-share">${root.closest('#party-room-panel') ? '' : `<button type="button" class="btn sm" data-party-invite="${escape(room.room_no)}">친구 초대</button>`}<button type="button" class="btn sm" data-act="party-invite-group" data-v="${escape(room.room_no)}">그룹에 초대</button><span role="status"></span></div>` : ''}</div>
         <div class="arcade-room-actions"><span class="arcade-room-state${playing ? ' playing' : ''}">${playing ? '대전 중' : full ? '시작 대기' : '상대 기다리는 중'}</span>
         <div class="arcade-room-buttons">${room.is_host && !playing ? `<button class="btn sm arcade-cancel" data-arcade-action="cancel" data-room="${escape(room.room_no)}"${busy ? ' disabled' : ''}>대기 취소</button>` : ''}
         <button class="btn sm${(!playing && !full) || room.is_member ? ' pri' : ''}" data-arcade-action="join" data-room="${escape(room.room_no)}"${busy || (playing && !room.is_member) || (!playing && room.is_member && !room.native) || (!room.is_member && room.players>=room.capacity) ? ' disabled' : ''}>${action}</button></div></div></article>`;
@@ -119,7 +119,7 @@
       }
       if (!root?.isConnected) return;
       if (!root.querySelector('[data-room-filter]')) {
-        root.innerHTML = `<div class="arcade-rooms-head"><div><h3>대전방</h3><p>함께할 상대를 찾아보세요.</p></div><button class="btn pri" data-arcade-action="create">＋ 방 만들기</button></div>
+        root.innerHTML = `<div class="arcade-rooms-head"><div><h3>${root.closest('#party-room-panel') ? '방 찾기' : '대전방'}</h3><p>함께할 상대를 찾아보세요.</p></div><button class="btn pri" data-arcade-action="create">＋ 방 만들기</button></div>
           <div class="arcade-room-filters"><select aria-label="대전방 게임 선택" data-room-filter><option value="">모든 게임</option></select><input class="inp" type="search" data-room-search maxlength="40" placeholder="방번호 또는 제목 검색" aria-label="방번호 또는 제목 검색"></div>
           <button type="button" class="btn sm ghost" data-arcade-action="toggle-available" hidden>참여 가능만 보기</button>
           <p class="arcade-room-issue" data-room-issue role="status" hidden></p>
@@ -328,7 +328,7 @@
         finally { busy=false;controls.forEach(el => el.disabled = false);render();schedule(); }
       };
       if (kind === 'drinking') form.querySelector('[data-drinking-hub]').focus();
-      else if (document.querySelector('[data-party-home]')) {
+      else if (document.querySelector('#party-room-panel')) {
         // The default title is ready. Keep the keyboard closed until the host edits it.
         form.elements.kind.focus({preventScroll:true});
       } else { form.elements.title.focus(); form.elements.title.select(); }

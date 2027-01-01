@@ -78,9 +78,8 @@ async function fullscreen(page, selector, label) {
 }
 async function stableJanggiTurns(page) {
   const boxes=await page.evaluate(async()=>{
-    const {hintPanel,hintLights}=await import('/games/janggi/move-hints.mjs');
     const game=fullscreenFixture.boardState();
-    const saved={s:game.s,st:game.st,hints:game.hints,owner:game.owner,me:game.me};
+    const saved={s:game.s,st:game.st,grade:game.grade,owner:game.owner,me:game.me};
     async function box(){
       fullscreenFixture.redrawBoard();
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
@@ -94,15 +93,15 @@ async function stableJanggiTurns(page) {
       free.push(await box());
       game.st=saved.st;
       game.owner=undefined; // The fixture has a signed-out player.
-      game.hints={position:game.s,index:0,moves:null,hintPanel,hintLights};
-      const paid=[await box()];
-      game.hints.moves=game.st.moves.slice(0,3).map(m=>({...m,hintRisk:true}));
-      paid.push(await box());
-      if(document.querySelectorAll('#bd-root [data-act="bd-hint-pick"]').length!==3)throw Error('Expected three hints');
+      game.grade=21;
+      const turns=[await box()];
+      if(document.querySelector('#bd-root [data-act^="bd-hint"],.jg-hint-slot'))throw Error('Unexpected hint controls');
       game.s={...saved.s,t:game.me==='c'?'h':'c'};
-      paid.push(await box());
-      if(document.querySelector('#bd-root [data-act="bd-hint-pick"]'))throw Error('Opponent turn still shows hints');
-      return [free,paid];
+      turns.push(await box());
+      game.grade=1;
+      turns.push(await box());
+      if(document.querySelector('#bd-root [data-act^="bd-hint"],.jg-hint-slot'))throw Error('Unexpected opponent hints');
+      return [free,turns];
     } finally {Object.assign(game,saved);fullscreenFixture.redrawBoard();}
   });
   for(const [first,...others] of boxes)for(const next of others){

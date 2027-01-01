@@ -12,23 +12,69 @@
 <meta property="og:url" content="https://ojjuda.kr/games/janggi/index.html">
 <link rel="canonical" href="https://ojjuda.kr/games/janggi/index.html">
 <link rel="icon" href="/favicon.svg">
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#faf7ff;color:#29243b;font-family:system-ui,"Noto Sans KR",sans-serif;line-height:1.7}
-main{max-width:720px;margin:auto;padding:52px 24px}a{color:#6545a6}nav{font-size:14px}h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.04em;line-height:1.25;margin:48px 0 16px}
-p{font-size:17px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.button{display:inline-block;padding:12px 20px;border-radius:14px;background:#6545a6;color:white;text-decoration:none;font-weight:700}
-.secondary{background:white;color:#6545a6;border:1px solid #d7c7ee}.note{font-size:13px;color:#6b657c;margin-top:28px}
-</style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
+<link rel="stylesheet" href="/games/janggi/guide.css?v=20270101-jg26">
 </head>
-<body><nav class="standalone-arcade-nav"><a class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a></nav>
+<body>
+<nav class="standalone-arcade-nav"><a class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a></nav>
 <main>
-<h1>장기</h1>
-<p>두 사람이 함께 즐기는 한국 전통 장기 게임.</p>
-<h2>게임 방법</h2>
-<p>컴퓨터 대전 또는 상대와의 대결을 선택해요. 말을 누르면 이동 가능한 위치가 표시되고, 갈 곳을 눌러 한 수를 둘 수 있어요.</p>
-<p>어느 한쪽이라도 궁만 남거나 궁과 사만 남으면 즉시 점수로 승부를 정해요. 총 200수를 두어도 남은 말의 점수로 승부를 정해요. 한 번 두거나 쉬면 1수이고, 한에는 후수 보정 1.5점을 더해요.</p>
-<p>월간 순위는 회원 대결, 그랜드마스터, 마스터, 프로, 어려움, 보통, 쉬움 순으로 비교해요. 같은 난이도에서는 이번 달 최고 연승이 앞서요.</p>
-<p><a href="/guide.html">오쭈다 게임 사용 안내 보기</a></p>
-<div class="actions"><a class="button" href="/world.html?game=janggi">게임 시작하기</a><a class="button secondary" href="/world.html?tab=arcade">목록 보기</a></div>
-<p class="note">오쭈다 라운지의 공개 안내 페이지입니다. 게임 기록과 일부 기능은 로그인이 필요할 수 있어요.</p>
-</main></body></html>
+<header>
+ <div>
+  <p class="series">오쭈다 오락실</p>
+  <h1>장기</h1>
+  <p class="lead">컴퓨터에 도전하거나 친구와 한 판 두세요. 처음이라면 기물 잡기부터 시작해 보세요.</p>
+ </div>
+ <svg aria-hidden="true" viewBox="0 0 210 161" fill="none">
+ <defs>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#a76b36"/><stop offset="1" stop-color="#72431d"/></linearGradient>
+  <linearGradient id="face" x2=".4" y2="1"><stop stop-color="#fffcf0"/><stop offset=".75" stop-color="#fbe8bf"/><stop offset="1" stop-color="#eacda0"/></linearGradient>
+  <path id="stone" d="M-23-53H23L53-23V23L23 53H-23L-53 23V-23Z"/>
+  <g id="body">
+   <use href="#stone" transform="translate(2 12)" fill="#78481e" opacity=".21"/>
+   <use href="#stone" transform="translate(0 8)" fill="url(#wall)"/>
+   <use href="#stone" transform="translate(0 4)" fill="#b88046"/>
+   <use href="#stone" fill="url(#face)" stroke="#ab773c" stroke-width="1.4"/>
+   <use href="#stone" transform="scale(.92)" stroke="currentColor" stroke-width="2.5"/>
+   <use href="#stone" transform="scale(.86)" stroke="currentColor" stroke-width="1"/>
+  </g>
+ </defs>
+ <g stroke="#ab834c" stroke-width="1.2" opacity=".51">
+  <path d="M2 22H207M2 78H207M2 134H207M44 5V155M104 5V155M164 5V155M44 22L164 134M44 134L164 22"/>
+  <circle cx="104" cy="78" r="7" fill="#f7f3ea"/>
+ </g>
+ <g text-anchor="middle" font-family="'Noto Serif CJK KR',Batang,serif" font-weight="900" font-size="67">
+  <g transform="translate(140 58) rotate(9) scale(.94 .91)" color="#a82227">
+   <use href="#body"/><text y="22" fill="currentColor">漢</text>
+  </g>
+  <g transform="translate(66 93) rotate(-6) scale(1.025 .985)" color="#12447b">
+   <use href="#body"/><text y="22" fill="currentColor">楚</text>
+  </g>
+ </g>
+</svg>
+ <div class="actions">
+  <a class="button" href="/world.html?game=janggi">게임 시작하기</a>
+  <a class="button secondary" href="/world.html?tab=arcade">목록 보기</a>
+ </div>
+</header>
+<article>
+ <h2>게임 방법</h2>
+ <ol>
+  <li><strong class="side-c">파랑 초</strong>가 먼저 두고 <strong class="side-h">빨강 한</strong>이 이어서 둬요. 시작 전에 상과 마의 위치를 고를 수 있어요.</li>
+  <li>내 말을 누르면 갈 수 있는 자리가 표시돼요. 그 자리를 누르거나 말을 끌어서 놓으세요.</li>
+  <li>상대 궁을 공격하면 장군이에요. 상대가 궁을 지킬 수 없는 외통을 만들면 이겨요.</li>
+ </ol>
+ <p>작은 화면에서는 2D 기본판을, 입체감을 좋아한다면 3D 원목·옥석·사이버·고전·플라스틱을 골라 보세요. 대국 중에도 상단에서 판을 바꿀 수 있어요.</p>
+ <h2>연습과 복기</h2>
+ <p><strong>묘수 풀이</strong>에서 포의 다리, 장군 풀기, 두 번의 장군으로 외통 만들기를 익혀 보세요. 대국이 끝나면 <strong>기보 보기</strong>에서 실제로 둔 수의 의미와 전후 형세를 살펴볼 수 있어요.</p>
+ <p>컴퓨터는 12급부터 9단까지 고를 수 있어요. −와 +로 한 단계씩 바꾸거나 가운데 급·단을 눌러 바로 골라요. 연승 구간은 급·단에 따라 정해져요.</p>
+ <h2>승부와 순위</h2>
+ <p>어느 한쪽이라도 궁만 남거나 궁과 사만 남으면 즉시 점수로 승부를 정해요. 총 200수를 두어도 남은 말의 점수로 승부를 정해요. 한 번 두거나 쉬면 1수이고, 한에는 후수 보정 1.5점을 더해요.</p>
+ <p>월간 순위는 회원 대결, 그랜드마스터, 마스터, 프로, 어려움, 보통, 쉬움 순으로 비교해요. 같은 난이도에서는 이번 달 최고 연승이 앞서요.</p>
+</article>
+<footer>
+ <a href="/games/janggi/ai.html?v=20270102-jg27">장기 AI와 난이도</a> · <a href="/guide.html">오쭈다 게임 사용 안내 보기</a>
+ <p class="note">오쭈다 라운지의 공개 안내 페이지입니다. 게임 기록과 일부 기능은 로그인이 필요할 수 있어요.</p>
+</footer>
+</main>
+</body>
+</html>

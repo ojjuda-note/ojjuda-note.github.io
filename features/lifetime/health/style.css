@@ -437,6 +437,10 @@ dialog input[type=file]{display:none}
 .reviewRow span[aria-hidden],.trendLink span[aria-hidden]{font-size:1.3rem;color:var(--gray)}
 .reviewRow:focus-visible,.trendLink:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .waterConflict p{margin:0 0 10px}
+.inlineActions:has(> [data-do="undoWater"]){flex-wrap:wrap;align-items:stretch}
+.inlineActions:has(> [data-do="undoWater"])>*{
+ flex:1 1 auto;min-width:0;padding-inline:10px;white-space:normal;text-align:center;min-height:var(--oj-tap,46px)
+}
 @media(max-width:390px){
  .reviewRow,.fact.trendLink{gap:7px}
  .reviewRow strong{font-size:1rem}
@@ -450,3 +454,5 @@ dialog input[type=file]{display:none}
  .mini .metricLabel .ic{display:none}
  .stats .stepHint{max-width:132px}
 }
+
+.today-no-record{padding:12px 14px;border:1px solid var(--line,#d6ded7);border-radius:14px;line-height:1.55}

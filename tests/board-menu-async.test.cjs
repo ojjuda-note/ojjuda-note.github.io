@@ -228,3 +228,48 @@ test('janggi color choices set the actual computer-game side before starting', a
     assert.match(f.menu().textContent, /순서 설정/);
   } finally {f.close();}
 });
+
+test('Janggi local play loads before the network and survives a late invitation refresh',async()=>{
+ const f=fixture();
+ try{
+  const opening=f.win.vn('janggi');
+  await new Promise(setImmediate);
+  const control=f.menu().querySelector('.jg-material');
+  const local=f.menu().querySelector('[data-mode=local]');
+  assert.ok(local&&control);
+  local.closest('details').open=true;
+  const online=f.menu().querySelector('.jg-online-data');
+  assert.ok(online.querySelector('[role=status]'));
+  f.finish(0,'first');
+  await opening;
+  assert.equal(f.marker(),'first');
+  const old=f.win.k2(),fresh=f.win.k2();
+  f.finish(2,'latest');await fresh;
+  f.finish(1,'stale');await old;
+  assert.equal(f.marker(),'latest');
+  assert.equal(control,f.menu().querySelector('.jg-material'));
+  assert.equal(local.closest('details').open,true);
+  const failed=f.win.k2();
+  f.requests[3].reject(new Error('offline'));await failed;
+  assert.ok(online.querySelector('[role=alert]'));
+  assert.equal(local,f.menu().querySelector('[data-mode=local]'));
+ }finally{f.close()}
+});
+
+test('a Janggi room response never follows a different player or a closed board',async()=>{
+ const f=fixture();
+ try{
+  const old=f.win.vn('janggi');
+  await new Promise(setImmediate);
+  f.win.D.user={id:'member-b'};
+  const next=f.win.k2();
+  f.finish(0,'private');await old;
+  assert.equal(f.marker(),undefined);
+  f.finish(1,'new access');await next;
+  assert.equal(f.marker(),'new access');
+  const last=f.win.k2();
+  f.win.dt();
+  f.finish(2,'late');await last;
+  assert.equal(f.menu(),null);
+ }finally{f.close()}
+});

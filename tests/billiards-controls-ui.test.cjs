@@ -7,13 +7,15 @@ let world=fs.readFileSync(path.join(root,'world.html'),'utf8')
  .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
 world=world.replace('<script type="module">',()=>'<script>'+fs.readFileSync(path.join(root,'app/world/world-navigation.js'),'utf8')+'</script><script type="module">');
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
-world=world.slice(0,boot)+`window.billiardTest={open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='arcade';gm(()=>sr.tab({tab:'hub'}));H();`+world.slice(world.indexOf('</script>',boot));
+world=world.slice(0,boot)+`window.billiardTest={picker:kind=>{D.online=false;g.blKind=kind;ct('<div id="bd-menu"></div>','당구');return fn()},open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='arcade';gm(()=>sr.tab({tab:'hub'}));H();`+world.slice(world.indexOf('</script>',boot));
 const distance=(a,b)=>((b-a+540)%360)-180;
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
+  const fixtureRoute=route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});};
+  await context.route('**/*',fixtureRoute);
+  await require('./billiards-lobby-ui.cjs')(context);
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    if(window===window.top)return;
@@ -65,6 +67,41 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    if(reduced)assert.equal(values.length,1);
    else assert(values.length>=2,kind+' should render both strike and contact');
    console.log(kind,reduced?'reduced':'full','spatial sounds',values.length);
+   if(reduced){
+    const state=()=>page.evaluate(()=>JSON.stringify(window.billiardTest.state().st));
+    const before=await state();
+    await f.locator('#menu').click();
+    const checkMenu=()=>f.locator('#panel').evaluate(el=>{
+     const parent=el.getBoundingClientRect();
+     return ['#new','#resume','#menuClose'].every(k=>{
+      const r=el.querySelector(k).getBoundingClientRect();
+      return r.top>=parent.top&&r.bottom<=parent.bottom&&r.left>=parent.left&&r.right<=parent.right&&r.height>=44
+     })&&el.scrollWidth<=el.clientWidth+1
+    });
+    assert(await checkMenu(),'match controls on the first menu screen');
+    await f.locator('#menuClose').click();
+    assert.equal(await state(),before);
+    await f.locator('#menu').click();assert(await checkMenu());
+    await f.locator('#shotShelf summary').click({timeout:3500});
+    const row=f.locator('#savedShots li').first();
+    await row.locator('button').first().click({timeout:3000});
+    await f.locator('#savedGroup').selectOption('pinned');
+    await row.locator('figcaption').filter({hasText:'수구 쿠션'}).waitFor({timeout:6000});
+    assert.equal(await row.locator('canvas').evaluate(c=>c.width===540&&c.height===290),true);
+    assert.equal(await state(),before);
+    await row.getByText('재생',{exact:true}).click({timeout:3000});
+    await f.locator('#stopReplay').click({timeout:3500});
+    await row.getByText('다시 치기',{exact:true}).click({timeout:3000});
+    await btn.evaluate(el=>el.click());
+    await f.locator('#strength').fill('5');
+    await f.locator('#precisionShoot').click();
+    await f.locator('#backToMatch:enabled').click({timeout:6500});
+    assert.equal(await state(),before);
+    await f.locator('#savedGroup').selectOption('recent');
+    assert.equal(await f.locator('#savedShots li').count(),1);
+    await f.locator('#resume').click();
+    console.log(kind,'pinned replay and review preserve the entire match')
+   }
    await f.locator('#leave').click();await page.locator('[data-exit-leave]').click({timeout:3000});
    await page.locator('#gov').waitFor({state:'detached',timeout:3000});console.log(kind,'OK');
    }
@@ -86,8 +123,35 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await page.locator('#ok').click();assert(await page.locator('#power').isEnabled());
   }
   console.log('spin keyboard/touch and compact dialog OK');
+  // Both sides of the default landscape view reserve 104 CSS pixels.
+  for(const v of [{width:568,height:320},{width:844,height:390},{width:1024,height:540}]){
+   await page.setViewportSize(v);
+   await page.locator('#power').click();
+   await page.locator('#strength').fill('100');
+   const r=await page.locator('#precision').evaluate(d=>{
+    const b=d.getBoundingClientRect();
+    return {edge:Math.min(b.right,innerWidth-b.left),dx:d.scrollWidth-d.clientWidth,dy:d.scrollHeight-d.clientHeight}
+   });
+   assert(r.edge<=104&&r.dx===0&&r.dy===0,JSON.stringify({v,r}));
+   await page.locator('#strength').fill('30');
+   await page.locator('#precisionCancel').click()
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log('landscape MAX stays inside the control margin OK');
   // Tap opens an explicit accessible power selector, cancel never shoots,
   // while the original pull-and-release controls are exercised below.
+  // A secondary mouse button must never charge or open a shot.
+  const powerButton=page.locator('#power');
+  await powerButton.click({button:'right'});
+  assert.equal(await page.locator('#precision').evaluate(e=>e.open),false);
+  const powerRect=await powerButton.boundingBox(),initialCharge=await powerButton.locator('i').evaluate(e=>e.style.transform);
+  await page.mouse.move(powerRect.x+20,powerRect.y+20);await page.mouse.down({button:'right'});
+  await page.mouse.move(powerRect.x+20,powerRect.y-85,{steps:3});
+  assert.equal(await powerButton.locator('i').evaluate(e=>e.style.transform),initialCharge);
+  await page.mouse.up({button:'right'});
+  assert.equal(await page.locator('#precision').evaluate(e=>e.open),false);
+  assert(await powerButton.isEnabled());
+  console.log('secondary pointer does not charge or shoot OK');
   await page.locator('#power').click();
   await page.locator('#precision[open]').waitFor();
   await page.locator('#strength').fill('17');
@@ -301,6 +365,51 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await page.locator('#view').getAttribute('aria-label'),'2D 당구대');
   await page.locator('#resume').click();
   await page.locator('#power:enabled').waitFor();
+  // Test re-entry independently. The in-progress retry path belongs to the original tab.
+  const fresh=await context.newPage();
+  fresh.on('pageerror',e=>errors.push(e.message));
+  await fresh.addInitScript(()=>{
+   window.webglRequests=0;
+   const get=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if(type.startsWith('webgl'))window.webglRequests++;
+    return get.call(this,type,...args)
+   }
+  });
+  await fresh.goto(page.url());
+  await fresh.locator('#power:enabled').waitFor();
+  assert.equal(await fresh.locator('#view').getAttribute('aria-label'),'2D 당구대');
+  assert.equal(await fresh.evaluate(()=>window.webglRequests),0);
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.mission.v1.best')),record);
+  await fresh.locator('#menu').click();
+  const tour=fresh.locator('#hallTour');
+  await fresh.locator('#browseHalls').click();
+  await tour.locator('[data-apply]:enabled').waitFor();
+  await fresh.keyboard.press('End');
+  await tour.locator('[data-apply]:enabled').waitFor();
+  assert.equal(await tour.locator('[data-place]').textContent(),'전통 한옥');
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.venue')),'lake');
+  await fresh.keyboard.press('Escape');
+  await tour.locator('canvas').waitFor({state:'detached'});
+  assert.equal(await fresh.locator('#venue').inputValue(),'lake');
+  await fresh.locator('#browseHalls').click();
+  await tour.locator('[data-next]').click();
+  await tour.locator('[data-apply]').click();
+  await tour.locator('canvas').waitFor({state:'detached'});
+  assert.equal(await fresh.locator('#venue').inputValue(),'grand');
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.venue')),'grand');
+  assert.equal(await fresh.evaluate(()=>window.webglRequests),0);
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.mission.v1.best')),record);
+  await fresh.selectOption('#venue','lake');
+  console.log('preview is isolated until Apply and stays on the low-power path');
+  await fresh.locator('#lightView').click();
+  assert.match(await fresh.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
+  assert.equal(await fresh.locator('#venue').inputValue(),'lake');
+  assert.ok(await fresh.evaluate(()=>window.webglRequests)>0);
+  assert.equal(await fresh.evaluate(()=>localStorage.getItem('ojjuda.billiards.light')),'0');
+  console.log('light view skips WebGL on re-entry, restores 3D, venue and mission');
+  await fresh.close();
+  await page.bringToFront();
   await page.locator('#menu').click();
   await page.locator('#lightView').click();
   assert.match(await page.locator('#view').getAttribute('aria-label'),/3D 당구대|큐 뒤 샷 시점/);
@@ -359,5 +468,189 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.locator('#power:disabled').waitFor({timeout:2000});
   await flat.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:15000});
   assert.deepEqual(errors,[]);console.log('WebGL-disabled fallback aim, zoom and shot OK');
+  // Try an earlier local miss against the adaptive opponent without changing their record.
+  await flat.setViewportSize({width:320,height:568});
+  await flat.locator('#menu').click();
+  await flat.selectOption('#level','adaptive');
+  await flat.locator('#new').click();
+  await flat.locator('#power:enabled').waitFor();
+  await flat.locator('#menu').click();
+  const rival=()=>flat.locator('#new').textContent();
+  const rivalRecord=()=>flat.evaluate(()=>localStorage.getItem('ojjuda.billiards.matchup.v1.9'));
+  const opponent=await rival(),priorRecord=await rivalRecord();
+  assert.match(opponent,/대결/);
+  await flat.locator('#shotShelf summary').click();
+  await flat.selectOption('#savedGroup','recent');
+  await flat.locator('#savedShots li').first().getByText('다시 치기',{exact:true}).click({timeout:3500});
+  await flat.locator('#power').click();
+  await flat.locator('#strength').fill('5');
+  await flat.locator('#precisionShoot').click();
+  await flat.locator('#backToMatch:enabled').waitFor({timeout:6500});
+  assert.equal(await flat.locator('#matchup').isVisible(),false);
+  await flat.locator('#backToMatch').click();
+  assert.equal(await rival(),opponent);
+  assert.equal(await rivalRecord(),priorRecord);
+  assert.equal(await flat.locator('#matchup').isVisible(),true);
+  console.log('saved shot retry preserves adaptive opponent and record');
+  // Compare the rolling bed with a fresh draw, without changing the live match.
+  await flat.evaluate(async()=>{
+   const {overhead}=await import('/games/billiards/scene.mjs');
+   const canvas=document.createElement('canvas'),table=overhead(canvas,false);
+   const state={balls:[{n:3,x:0,z:7}],missionPocket:[-25,-50]};
+   const ctx=canvas.getContext('2d'),rect=ctx.roundRect.bind(ctx);
+   let beds=0;
+   ctx.roundRect=(...args)=>{beds++;return rect(...args)};
+   function frame(rolling){
+    table.draw({...state,rollFrames:rolling?[]:null},0,0,false,true,null);
+    return ctx.getImageData(0,0,canvas.width,canvas.height).data
+   }
+   function compare(label){
+    const plain=frame(false),first=frame(true),count=beds;
+    // A canvas copy may round a blended 8-bit channel by one step.
+    for(const pixels of [first,frame(true)]){
+     for(let i=0;i<plain.length;i++){
+      if(Math.abs(plain[i]-pixels[i])>1)throw Error('2D bed mismatch '+label+' byte '+i+' '+plain[i]+' vs '+pixels[i])
+     }
+    }
+    if(count!==beds)throw Error('2D bed redrawn '+label)
+   }
+   compare('pocket');
+   state.balls[0].x=6;compare('moving ball');
+   state.missionPocket=[25,50];compare('new target');
+   state.missionZone=[0,0,5];compare('zone');
+   table.venue('grand');compare('venue');
+   table.zoom(1.5,160,284,0,0);compare('zoom');
+   table.orbit(32);compare('rotation');
+   state.arrivalProgress=.65;
+   const count=beds;
+   frame(true);frame(true);
+   if(beds!==count+2)throw Error('moving camera reused a fixed bed')
+  });
+  console.log('2D rolling bed matches direct pixels and follows camera and targets');
+  // Test the film preference in a separate tab, including keyboard skip,
+  // a repeated visit without a movie request and the existing explicit on/off values.
+  const entry=await context.newPage();
+  entry.on('pageerror',e=>errors.push(e.message));
+  await entry.emulateMedia({reducedMotion:'no-preference'});
+  const entryURL='https://fixture.test/games/billiards/club.html?rule=9&level=-1';
+  const film=entry.getByRole('button',{name:'연출 건너뛰기'});
+  let downloads=0;
+  entry.on('request',req=>{if(req.url().includes('/entrance.mp4'))downloads++});
+  await entry.goto('https://fixture.test/world.html');
+  await entry.evaluate(()=>{
+   localStorage.removeItem('ojjuda.billiards.opening');
+   localStorage.setItem('ojjuda.billiards.light','1');
+   localStorage.setItem('ojjuda.billiards.arcade','1')
+  });
+  if(await entry.evaluate(()=>!!document.createElement('video').canPlayType('video/mp4'))){
+   await entry.goto(entryURL,{waitUntil:'domcontentloaded'});
+   await film.waitFor({timeout:8000});await entry.keyboard.press('Enter');
+   await entry.locator('#power:enabled').waitFor();
+   assert.equal(await entry.evaluate(()=>sessionStorage.getItem('ojjuda.billiards.introSeen')),'1');
+   const before=downloads;
+   await entry.reload();await entry.locator('#power:enabled').waitFor();
+   assert.equal(await film.count(),0);assert.equal(downloads,before);
+   await entry.evaluate(()=>localStorage.setItem('ojjuda.billiards.opening','1'));
+   await entry.reload({waitUntil:'domcontentloaded'});await film.click({timeout:8000});
+   await entry.locator('#power:enabled').waitFor();
+   await entry.evaluate(()=>localStorage.setItem('ojjuda.billiards.opening','0'));
+   await entry.reload();await entry.locator('#power:enabled').waitFor();
+   assert.equal(await film.count(),0);
+   console.log('opening once, keyboard skip, repeat, manual skip and opt-out OK')
+  }
+  await entry.close();assert.deepEqual(errors,[]);
+  // Exercise the subpixel guide on the opening layout of the jump lesson.
+  const guide=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
+  await guide.route('**/*',route=>{
+   if(new URL(route.request().url()).pathname==='/games/billiards/render-budget.mjs'){
+    const source=fs.readFileSync(path.join(root,'games/billiards/render-budget.mjs'),'utf8');
+    return route.fulfill({contentType:'application/javascript',body:source+'\nsoftwareRasterizer=()=>true;'})
+   }
+   return fixtureRoute(route)
+  });
+  guide.on('pageerror',e=>errors.push(e.message));
+  await guide.addInitScript(()=>{localStorage.setItem('ojjuda.billiards.opening','0');localStorage.setItem('ojjuda.billiards.muted','1')});
+  await guide.goto('https://fixture.test/games/billiards/club.html?mission=1&course=air');
+  await guide.locator('#power:enabled').waitFor();
+  for(const turns of [0,3,11,22,66]){
+   await guide.evaluate(async n=>{
+    for(let i=0;i<n;i++)window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+   },turns);
+   const pixels=await guide.screenshot({clip:{x:109,y:341,width:36,height:40}});
+   const columns=await guide.evaluate(async data=>{
+    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+    const c=document.createElement('canvas');c.width=image.width;c.height=image.height;
+    const g=c.getContext('2d');g.drawImage(image,0,0);
+    const a=g.getImageData(0,0,c.width,c.height).data;
+    let visible=0;
+    for(let x=0;x<c.width;x++)for(let y=0;y<c.height;y++){
+     const i=4*(x+y*c.width);
+     if(a[i]>88&&a[i+2]>120){visible++;break}
+    }
+    return visible
+   },pixels.toString('base64'));
+   assert(columns>=35,'aim guide discontinuity: '+columns+'/36 columns after '+turns+' steps')
+  }
+  await guide.close();assert.deepEqual(errors,[]);
+  console.log('low-density jump lesson aim line stays continuous at five angles');
+  const friendPage=await context.newPage();
+  friendPage.on('pageerror',e=>errors.push(e.message));
+  await friendPage.setViewportSize({width:320,height:568});
+  await friendPage.addInitScript(()=>{
+   window.links=[];window.copies=[];
+   Object.defineProperty(navigator,'share',{value:async data=>{
+    if(window.cancelShare)throw new DOMException('cancel','AbortError');
+    window.links.push(data.url)
+   }});
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copies.push(text)}});
+   localStorage.setItem('ojjuda.billiards.light','1')
+  });
+  const baseURL='https://fixture.test/games/billiards/club.html?mission=1';
+  await friendPage.goto(baseURL);
+  const ctl=id=>friendPage.locator('#'+id);
+  const results=()=>friendPage.evaluate(()=>Object.entries(localStorage).filter(([k])=>/mission|daily|tricks|precision|strokes/.test(k)).sort());
+  const earlier=await results();
+  await ctl('power:enabled').waitFor();
+
+  const studio=id=>friendPage.locator('#studio [data-'+id+']');
+  const more=()=>friendPage.locator('#studio summary').click();
+  await ctl('menu').click();await ctl('makeBoard').click();
+  assert(await ctl('studio').evaluate(e=>e.scrollWidth<=e.clientWidth));
+  await studio('board').press('ArrowLeft');
+  assert.match(await studio('coord').textContent(),/-5.0/);
+  const challengeURL=baseURL+'&course=layout#OJ1.5.0.-50.0.140.0.50.-50.50.50';
+  await more();assert.equal(await studio('tested').getAttribute('data-done'),null);
+  await studio('input').fill('bad');await studio('load').click();
+  assert.match(await studio('coord').textContent(),/-5.0/);
+  await studio('run').click();await friendPage.waitForURL(challengeURL);
+  await ctl('power:enabled').waitFor();
+  for(const power of [5,25]){
+   await ctl('power').click();await ctl('strength').fill(String(power));await ctl('precisionShoot').click();
+   await ctl('panel').waitFor({timeout:10000});
+   assert.equal(await ctl('demo').isVisible(),false);
+   assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[],[]]);
+   await ctl('makeBoard').click();await more();
+   assert.equal(await studio('tested').evaluate(el=>el.hasAttribute('data-done')),power===25);
+   if(power===5){await studio('back').click();await ctl('new').click()}
+  }
+  await friendPage.evaluate(()=>window.cancelShare=true);
+  await studio('send').click();
+  assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[],[]]);
+  await friendPage.evaluate(()=>window.cancelShare=false);
+  await studio('send').click();await studio('copy').click();
+  assert.deepEqual(await friendPage.evaluate(()=>[window.links,window.copies]),[[challengeURL],[challengeURL]]);
+  assert.deepEqual(await results(),earlier);
+  await studio('target').selectOption('4');
+  assert.equal(await studio('tested').getAttribute('data-done'),null);
+  assert.equal(await studio('code').inputValue(),'');
+  await studio('run').click();
+  await friendPage.waitForFunction(()=>document.getElementById('msg')?.textContent.includes('왼쪽 가운데'),null,{timeout:9000});
+  await friendPage.goto(challengeURL);
+  await friendPage.waitForFunction(()=>document.getElementById('msg')?.textContent.includes('오른쪽 가운데'),null,{timeout:9000});
+  await ctl('menu').click();await ctl('courseSwitch').click();await friendPage.waitForURL(baseURL);
+  await ctl('power:enabled').waitFor();assert.deepEqual(await results(),earlier);
+  await friendPage.close();assert.deepEqual(errors,[]);
+  console.log('friend layout changes, retries and sharing preserve progress');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

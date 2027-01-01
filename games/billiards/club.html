@@ -23,6 +23,8 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #disc{width:156px;height:156px;position:relative;margin:18px auto;border-radius:50%;background:ivory;outline:1px solid #9da5ae;outline-offset:-27px}
 #disc i{width:22px;height:22px}
+#liftControl:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;color:#ffdea0}#liftControl input,#liftTip{grid-column:1/-1;width:100%;margin:0}#liftControl input{touch-action:none;min-height:34px;accent-color:#e5bc70}#liftTip{font-size:14px;color:#e2eceb}#english{overflow-y:auto}#english:has(#liftControl:not([hidden]))>p:first-of-type{display:none}
+@media(max-height:440px){#english:has(#liftControl:not([hidden])) #disc{float:left;margin:8px 18px 0 4px}#liftControl:not([hidden]){display:block}#liftTip{display:none}#english .row{clear:both;margin:0}#english:has(#liftControl:not([hidden])){padding-block:3px}#english #spinValue{margin:0}#english:has(#liftControl:not([hidden])) #disc{width:66px;height:66px}}
 #english #spinValue{margin:4px 0;font-variant-numeric:tabular-nums}
 @media(max-height:540px){#english{padding:12px}#english #disc{width:112px;height:112px;margin:10px auto}#english h2,#english p{margin:4px 0}}
 @media(max-height:340px){#english{padding:8px}#english #disc{width:76px;height:76px;margin:4px auto;outline-offset:-13px}#english h2,#english p{margin:2px 0}}
@@ -59,6 +61,42 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 #panel button[hidden]{display:none}
 #panel button[aria-pressed="true"]{background:#b5ecde;color:#12332b}
 #panel{overflow-y:auto}
+#matchup{border:1px solid #8b7044;border-radius:15px;padding:10px;margin:7px 0;background:linear-gradient(120deg,#22353a,#14242e);text-align:left;word-break:keep-all}
+#matchup:not([hidden]){display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 11px;align-items:center}
+#matchup:before{content:"";grid-row:1/3;height:64px;background:url(./rivals.webp) var(--face) 24%/500% auto;border-radius:10px;box-shadow:0 0 0 1px #e7be795e}
+#matchup strong{font-size:14px;color:#ffdf9c}
+#matchup span{font-size:13px;line-height:1.55;color:#d0e8e5}
+#setup #level{flex:1.45}
+
+#strokeSummary{border-left:3px solid #ffd58b;padding:4px 10px;color:#ffe1a2;font-variant-numeric:tabular-nums;word-break:keep-all}
+#panel #strokeCourse{display:block;width:100%;background:#213d40;color:#ffe1a2}
+body.strokes #score span{font-variant-numeric:tabular-nums}
+@media(max-width:370px){body.strokes #score span{font-size:12px}body.strokes #score small{font-size:10px;letter-spacing:0}body.strokes #rule{font-size:11px;padding:0 2px}}
+#shotShelf{background:#112a30;border:1px solid #384e55;border-radius:15px;padding:0 10px;margin:8px 0}
+#shotShelf summary{min-height:46px;padding:13px 0;color:#ffe2a6;cursor:pointer}
+#shotShelf p{margin:5px 0 8px;line-height:1.45;font-size:13px;word-break:keep-all}
+#savedShots{list-style:none;padding:0;margin:0}
+#savedShots li{display:grid;grid-template-columns:46px 1fr 1.4fr;gap:5px;align-items:center;padding:9px 0;border-top:1px solid #37535c}
+#savedShots li span{grid-column:1/-1;font-size:13px;color:#eefbf9}
+#savedShots li button{margin:0;padding:0 2px;font-size:14px;white-space:nowrap}
+#savedShots li button:first-of-type{font-size:22px}
+#savedShots figure{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(90px,1fr);align-items:center;gap:10px;margin:3px 0 5px}
+#savedShots canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:54/29;border-radius:7px;box-shadow:0 3px 9px #04142080}
+#savedShots figcaption{font-size:12px;line-height:1.6;color:#bcd7d7;word-break:keep-all;white-space:pre-line;font-variant-numeric:tabular-nums}
+#savedShots figcaption strong{display:block;color:#ffda8b;font-size:13px}
+#savedShots button[data-review-cuts]{grid-column:1/-1;color:#f7d593;background:#18282e;border-color:#a8834d73}
+#savedShots button[aria-pressed=true]{color:#352917;background:#eac67e}
+@media(max-width:350px){#savedShots figure{gap:7px;grid-template-columns:1.4fr 1fr}#savedShots figcaption{font-size:11px}}
+#backToMatch{width:100%;color:#ffe1a2}
+#sceneBook{background:#10212a;border:1px solid #314451;border-radius:15px;margin:8px 0}
+#sceneBook summary{cursor:pointer;min-height:46px;padding:13px 11px;color:#ffe0a7;font-size:15px}
+#sceneBook p{font-size:13px;margin:0 12px 10px;word-break:keep-all}
+#sceneBook ol{margin:0;padding:0 8px 10px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#sceneBook li{padding:9px 6px;display:grid;align-content:center;justify-items:center;text-align:center;gap:5px;word-break:keep-all;color:#abbcca;min-height:66px;border-radius:11px;background:#182d37}
+#sceneBook li:nth-child(-n+3) strong{color:#ffdb94}
+#sceneBook li span{font-size:12px;line-height:1.5}
+#sceneBook li.found{background:#214347;color:#f2fff9}
+#sceneBook canvas{position:static;width:100%;height:auto;pointer-events:none}
 #performance summary{padding:12px 0;cursor:pointer;color:#b5ecde}
 #perfText{white-space:pre-line;font-variant-numeric:tabular-nums}
 #achievements{margin:8px 0;padding:4px 12px;border-radius:16px;background:#0e2025}
@@ -109,10 +147,21 @@ h2{margin:6px 0 12px}p{color:#c1cde0;line-height:1.65;margin:12px 0}dialog butto
 .fans i:after{width:7px;height:8px;left:8px;top:14px;box-shadow:inset 0 -3px #d75355}
 @media(prefers-reduced-motion:no-preference){.fans i{animation:cheer .48s ease 3 alternate}.fans i:nth-child(2){animation-delay:.14s}.fans i:nth-child(3){animation-delay:.22s}}
 @keyframes cheer{55%{transform:translateY(-6px) rotate(8deg)}}
-#highlights{width:100%;color:#ffe19e;border-color:#d7ae61}
+#jumpReplay,#highlights{width:100%;color:#ffe19e;border-color:#d7ae61}
 body.cinematic #zoom,body.cinematic #viewMode{display:none}
 body.cinematic #msg{color:#ffda96}
 @media(max-height:540px) and (orientation:landscape){#crowd{top:6px}}
+.procession,.procession:active{display:block;position:fixed;z-index:9999;inset:0;margin:0;padding:0;border-radius:0;width:100%;height:100dvh;border:0;background:linear-gradient(#01091133,transparent 20%,transparent 67%,#031015b5);touch-action:manipulation;overflow:hidden}
+.procession::before,.procession::after{position:absolute;content:"";inset:0;pointer-events:none}
+.procession::before{background:#060e15;opacity:var(--fade,1)}
+.procession::after{background:#f1f6ff;opacity:var(--flash,0)}
+.sceneSkip{position:absolute;right:16px;bottom:max(17px,env(safe-area-inset-bottom));font:600 13px system-ui;border:1px solid #fff5;border-radius:30px;padding:11px 15px;background:#06161cc9;color:white}
+.sceneTitle{position:absolute;bottom:max(19px,env(safe-area-inset-bottom));left:max(20px,5vw);width:min(64vw,510px);display:grid;gap:6px;text-align:left;font:700 clamp(21px,3vw,38px)/1.24 system-ui;letter-spacing:-.04em;color:#fff;text-shadow:0 2px 12px #05101a;opacity:calc(1 - var(--fade,1))}
+.sceneTitle small{color:#ffe4a7;font:680 clamp(11px,1.24vw,16px) system-ui;letter-spacing:.06em}
+.sceneTitle strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextRival{display:none}
+.procession[data-chapter=rival] .nextRival{display:block;position:absolute;width:clamp(58px,10vw,92px);aspect-ratio:4/5;right:18px;top:max(18px,env(safe-area-inset-top));background:url(./rivals.webp) 0 28% / 500% auto;border-radius:12px;box-shadow:0 3px 18px #07121c66;border:1px solid #ffe6bb9c;opacity:calc(1 - var(--fade,1))}
+.sceneTime{display:block;position:absolute;inset:auto 0 0;height:3px;background:#f2d59a;transform:scaleX(0);transform-origin:left}
 body.arrival header,body.arrival footer,body.arrival #crowd,dialog.player-finale>:not([aria-label="연출 건너뛰기"]){visibility:hidden}
 dialog.player-finale,dialog.player-finale::backdrop{background:transparent;border-color:transparent}
 @media(prefers-reduced-motion:no-preference){
@@ -126,12 +175,296 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 #power{background:linear-gradient(156deg,#fff0c3,#e5bd75 55%,#bb8b47);box-shadow:inset 0 1px 1px #fff9d8,0 3px 7px #050a156e}
 #power i{background:repeating-linear-gradient(90deg,#fff0 0 calc(10% - 1px),#7442164d calc(10% - 1px) 10%),linear-gradient(100deg,#fce2a5,#fa9941);border-right:2px solid #fffada}
 #score{box-shadow:inset 0 1px 0 #fcdda619,0 4px 12px #06111d38}
+#lineup{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;font-size:13px}
+#lineup div:before,.touring #right:before{content:"";display:block;background:url(./rivals.webp) var(--portrait) 25% / 500% auto;border-radius:9px;aspect-ratio:4/5;margin:3px auto 5px}
+#lineup .current{color:#ffe7ad}#lineup .current:before{outline:2px solid #f6ce78}
+#lineup .waiting{opacity:.54}
+.touring #right:before{display:inline-block;width:26px;aspect-ratio:1;vertical-align:middle;border-radius:50%;margin:0 4px 0 0;box-shadow:0 0 0 1px #ffe2a2}
+.touring #guide{white-space:pre-line;word-break:keep-all}.touring #rule{font-size:13px}.touring #results{color:#ffe4a3;text-align:center;font-size:14px}
+@media(max-width:360px),(max-height:540px){.touring #right:before{width:18px}}
+#power.maximum i{background:linear-gradient(115deg,#5fafff,#b2fcff 42%,#efffff 50%,#69dafa 58%,#8599ff);background-size:180% 100%;animation:flow 1.25s linear infinite alternate}
+#power.maximum,#precision.maximum{box-shadow:0 0 15px #57cfff85,inset 0 0 0 2px #bcfaff}
+#precision.maximum #strengthValue{color:#a9f7ff}
+#precision.maximum input{accent-color:#72dffa}
+@keyframes flow{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:no-preference){
+ #crowd[data-mood=sigh] i{animation:fanSigh .82s ease both}
+ #crowd[data-mood=rise] i{animation:fanRise .34s ease-in-out 4 alternate}
+ #crowd[data-mood] i:nth-child(2){animation-delay:.11s}
+ #crowd[data-mood] i:nth-child(3){animation-delay:.21s}
+ @keyframes fanSigh{to{transform:translateY(4px) rotate(-13deg)}}
+ @keyframes fanRise{to{transform:translateY(-8px) rotate(9deg)}}
+}
+#crowd[data-mood=sigh] i:after{height:3px;top:17px;background:#68382d;box-shadow:none}
+#runBadge{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 60px));left:50%;translate:-50% 0;padding:4px 12px;white-space:nowrap;border-radius:16px;pointer-events:none;background:#102733e8;color:#94edff;font-size:13px}
+#runBadge[data-tier="3"],#runBadge[data-tier="5"]{color:#ffda80;box-shadow:0 0 10px #ffb12a66}
+#runBadge[data-tier="7"],#runBadge[data-tier="10"]{color:#fff1bf;box-shadow:0 0 14px #f5a53dbd;border:1px solid #ffe59a}
+#runBadge[data-comeback]{color:#fff0bd;border:1px solid #efbe64;background:linear-gradient(110deg,#2c220f,#704216);box-shadow:0 3px 14px #26170850}
+body:has(#crowd:not([hidden])) #runBadge,body.cinematic #runBadge{display:none}
+@media(max-height:540px) and (orientation:landscape){#runBadge{top:5px}}
+
+/* Place fine power control in the safe area used by the toolbar. */
+body:has(#precision[open]) footer{visibility:hidden}
+#precision{
+ position:fixed; inset:auto 0 max(7px,env(safe-area-inset-bottom)); margin:0 auto;
+ width:min(calc(100% - 16px),512px);max-width:none;max-height:96dvh;
+ padding:8px 13px 10px;border:1px solid #76959666;border-radius:20px;
+ background:linear-gradient(136deg,#152d33fc,#0e1e2afc);
+ box-shadow:0 10px 28px #02080e66,inset 0 1px #ffffff0a
+}
+#precision[open]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 44px 44px;align-items:center;column-gap:10px}
+#precision::backdrop{background:linear-gradient(to top,#020b1966,transparent 25%)}
+#precision.dockTop{inset:max(8px,env(safe-area-inset-top)) 0 auto}
+#precision.dockTop::backdrop{background:linear-gradient(to bottom,#020b1966,transparent 25%)}
+#precision h2{margin:0;white-space:nowrap;font-size:15px;line-height:1.2}
+#precision #strengthHint{color:#c6d6df;font-size:12px;line-height:1.3;margin:0;word-break:keep-all;text-align:center}
+#precision output{font:750 20px/1.2 system-ui;letter-spacing:-.45px;color:var(--charge-ink,#ffdfa3);white-space:nowrap}
+#precision #strength{grid-column:1/-1;margin:0;width:100%;height:44px;cursor:pointer;accent-color:var(--charge-ink,#ffdfa3);touch-action:none}
+#precision .row{grid-column:1/-1}
+#precision .row button{height:44px;margin:0;border-radius:13px}
+#precision #precisionShoot{flex:1.6;background:linear-gradient(150deg,#ffe5b3,#e1ad5f);border-color:#f8dfaf}
+#precision.maximum #precisionShoot{background:linear-gradient(150deg,#e1ffff,#7bdefc);border-color:#ceffff}
+#precision.maximum{border-color:#8ce4f3;box-shadow:0 0 14px #4dc6f538}
+#power i{background:linear-gradient(90deg,#ffe4bc,var(--charge-ink,#ffc76b));opacity:.9}
+#power.charging{box-shadow:inset 0 -4px 0 var(--charge-ink,#ffb458)}
+@media (max-width:350px){
+ #precision[open]{column-gap:6px;padding-inline:10px}
+ #precision #strengthHint{font-size:11px}
+ #precision output{font-size:17px}
+}
+@media (orientation:landscape) and (max-height:540px){
+ body:has(#precision.dockLeft[open]) header{visibility:hidden}
+ #precision[open]{
+  inset:0 max(6px,env(safe-area-inset-right)) 0 auto;width:96px;height:min(96dvh,440px);
+  margin:auto 0;display:flex;flex-direction:column;gap:3px;
+  padding:8px 5px;border-radius:16px
+ }
+ #precision.dockLeft[open]{left:max(6px,env(safe-area-inset-left));right:auto}
+ #precision #strengthHint{min-height:30px;display:grid;align-content:center;font-size:11px}
+ #precision output{font-size:19px}
+ #precision output[data-full]{font-size:14px}
+ #precision #strength{writing-mode:vertical-lr;direction:rtl;flex:1 1 auto;height:0;min-height:54px;width:46px}
+ #precision .row{width:100%;flex-direction:column-reverse;gap:4px}
+ #precision .row button,#precision #precisionShoot{flex:none;width:100%;height:43px}
+ #precision::backdrop,#precision.dockTop::backdrop{background:transparent}
+}
+@media(orientation:landscape) and (max-height:300px){
+ #precision h2{position:absolute;clip-path:inset(50%)}
+ #precision .row button,#precision #precisionShoot{height:37px}
+}
+#bridgeDiagram{display:none}
+@media(min-height:660px) and (orientation:portrait){
+ #bridgeDiagram[data-active=true]{display:block;width:100%;height:74px;margin:5px 0 1px;border-radius:13px;background:#0c1f25;overflow:hidden}
+ #english:has(#bridgeDiagram[data-active=true]) #disc{width:120px;height:120px;margin:12px auto}
+}
+#msg.obstructed,#liftTip.obstructed,#strengthHint.obstructed{color:#ffb49a}
+#power.obstructed{background:linear-gradient(150deg,#512a28,#401f21);border:1px solid #ff9170;color:#ffe1d3}
+#power.obstructed i{visibility:hidden}
+#power.obstructed span{font-size:14px}
+#raiseCue,#bridgeRaise{color:#211913;border:1px solid #ffdfa5;background:linear-gradient(155deg,#ffe1ab,#e6ad62);font-weight:750}
+#raiseCue{width:100%;margin:6px auto 0;height:40px}
+#precision #bridgeRaise{flex:1.6;padding:0 3px;font-size:14px;line-height:1.12}
+#precision #bridgeRaise[hidden],#precision #precisionShoot[hidden],#raiseCue[hidden]{display:none}
+#precision:has(#bridgeRaise:not([hidden])) #strengthHint{font-size:11px;line-height:1.18}
+@media(max-height:540px) and (orientation:landscape){
+ #precision #bridgeRaise{flex:none;width:100%;height:42px;font-size:13px}
+ #english:has(#raiseCue:not([hidden])) #spinValue{margin:1px auto}
+ #raiseCue{margin:2px 0;height:34px}
+}
+@media(max-height:340px){#precision #bridgeRaise{height:37px}}
+#skipCamera{min-height:44px;flex:1;font-size:13px;line-height:1.3;border-color:#b9d5e84d;color:#e8f8ff;background:#142b3be8;padding:6px 9px}
+#skipCamera:not([hidden])+#msg{display:none}
+#skipCamera::before{content:attr(data-scene);color:#f7cd80;font-weight:700;margin-right:9px}
+@media(max-height:540px) and (orientation:landscape){#skipCamera{flex:none;width:100%;font-size:11px;padding:4px 0}#skipCamera::before{display:block;margin:0}}
+@media(prefers-reduced-motion:no-preference){
+ #crowd{pointer-events:none}
+ body:not(.sideline) #crowd .fans,#crowd:not([data-mood=rise]) .fans{display:none}
+ #tip:not([hidden]) .pal,#reaction:not([hidden]) .pal{animation-fill-mode:both}
+ body[data-pace=slow] #tip:not([hidden]) .pal{animation:palIn 1.15s ease-in-out both,peek 1.4s 1s ease-in-out 2}
+ body[data-pace=slow] #reaction:not([hidden]) .pal{animation-delay:1s}
+ body[data-pace=slow] #reaction:not([hidden]){animation:palIn 1.15s ease-in-out both}
+ @keyframes palIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+ body[data-pace=slow] #tip .pal{animation-duration:1s}
+ body[data-pace=slow] :is(.proud,.bow) .pal,body[data-pace=slow] .proud .hands{animation-duration:.94s}
+ body[data-pace=slow] .spin .pal{animation-duration:1.85s}
+ body[data-pace=slow] .run .pal,body[data-pace=slow] .hide .pal{animation-duration:3.3s}
+ body[data-pace=slow] .sweat .pal{animation-duration:.31s}
+ body[data-pace=slow] .fans i{animation-duration:.85s}
+ body[data-pace=slow] #crowd[data-mood=sigh] i{animation-duration:1.6s}
+ body[data-pace=slow] #crowd[data-mood=rise] i{animation-duration:.62s}
+}
+#autoCamera,#eventPace{font-size:13px;word-break:keep-all;padding-inline:6px}
+#selectHall{margin:5px 0 8px;padding:4px 6px;border:1px solid #d3b57152;background:#0c1b23;border-radius:16px}
+#selectHall select{font-size:13px;flex:1;min-width:0;border:0;background:#0c1b23;padding:0 5px;margin:0}
+#panel #browseHalls{flex:none;width:auto;padding:0 12px;height:44px;margin:0;font-size:13px;color:#ffda97;border-radius:12px}
+#hallTour{padding:0;border-radius:20px;background:#0e1d26;border-color:#dbb87566;width:min(94vw,760px);overflow:auto;color:#fff6e3;touch-action:pan-y}
+#hallTour::backdrop{background:#030711dc}
+#hallTour figure{position:relative;width:100%;aspect-ratio:16/9;background:#07121e;overflow:hidden;margin:0;touch-action:pan-y}
+#hallTour figure>*{pointer-events:none}
+#hallTour canvas,#hallTour img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hallTour [role=status]{position:absolute;inset:0;display:grid;place-content:center}
+#hallTour [data-position]{height:2px;background:linear-gradient(90deg,#edc986 var(--through),#31424b var(--through))}
+#hallTour section{padding:16px 18px 14px;text-align:left;display:flex;flex-direction:column;gap:15px}
+#hallTour h2{font-size:clamp(18px,4.9vw,28px);margin:4px 0;line-height:1.3}
+#hallTour [data-story]{font-size:13px;color:#cad5d7;font-weight:500}
+#hallTour [data-index]{display:block;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#efcf8e}
+#hallTour .row{justify-content:space-between;gap:8px}
+#hallTour [aria-live]{flex:1}
+#hallTour button{margin:0;border-radius:14px;min-height:46px;padding:0 8px}
+#hallTour [data-prev],#hallTour [data-next]{flex:0 0 46px;font:24px/1 system-ui;background:#1b303c}
+#hallTour [data-apply]{flex:1.8}
+@media(orientation:landscape) and (max-height:560px){
+ #hallTour[open]{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(216px,1fr);align-items:center}
+ #hallTour [data-position]{grid-area:2/1}
+ #hallTour section{box-sizing:border-box;padding:12px}
+ #hallTour section>.row:first-child{flex-wrap:wrap;justify-content:start}
+ #hallTour [aria-live]{flex-basis:100%;margin-bottom:2px}
+ #hallTour [data-apply]{font-size:13px}
+}
+@media(max-width:350px){#hallTour section{padding:14px 12px}#hallTour [data-apply]{flex:1.6;font-size:13px}}
+#panel #makeBoard{display:block;width:100%;color:#ffdea1;border-color:#c5a66b9c;background:#25373a}
+#studio{width:min(94%,440px);padding:13px 16px;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(163deg,#20383e,#101f28);color:#f9f6e8}
+#studio header{position:static;flex-direction:row;width:auto;transform:none;padding:0;justify-content:space-between}
+#studio h2{font-size:20px;margin:0}
+#studio button,#studio select{height:42px;min-width:40px;border-radius:12px;padding:0 8px;margin:2px 0}
+#studio [data-back]{flex:none;font-size:23px;background:#07151c55}
+#studio p{font-size:13px;line-height:1.5;margin:4px 0 9px;word-break:keep-all}
+#studio [data-note]{min-height:3em}
+#studio [data-warning]{color:#ffb79e}
+#studio section{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(132px,1fr);align-items:center;gap:13px}
+#studio [data-board]{display:block;width:100%;touch-action:none;filter:drop-shadow(1px 7px 8px #0a131c96);cursor:crosshair;overflow:visible}
+#studio [data-board] *{pointer-events:none}
+#studio [data-board]:focus-visible{outline:2px solid #ffda91;border-radius:10px}
+#studio label{font-size:12px;font-weight:600;color:#f9ddac;display:block}
+#studio :is(select,input:not([type=checkbox])){display:block;width:100%;min-width:0;font-size:14px;color:#f3f8f9}
+#studio article{min-width:0}
+#studio select{margin:4px 0}
+#studio .row{gap:6px}
+#studio [data-coord]{display:block;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:#b3c9cf;margin:7px 0}
+#studio [data-pad]{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:8px;align-items:center}
+#studio [data-pad] button{margin:0;padding:0;height:40px;min-width:0;font-size:18px}
+#studio [data-nudge=ArrowLeft],#studio [data-nudge=ArrowRight]{grid-row:1/3;height:61px}
+#studio [data-nudge=ArrowRight]{grid-column:3}
+#studio [data-nudge=ArrowDown]{grid-column:2}
+#studio [data-check]{display:flex;align-items:center;gap:5px;min-height:40px;color:#c7e3e2;font-size:14px}
+#studio input[type=checkbox]{width:19px;height:19px;accent-color:#ffdc91}
+#studio input[type=range]{accent-color:#f3cb7b;touch-action:none;height:32px;margin:0}
+#studio>div.row{margin-top:10px}
+#studio [data-run]{flex:1.6}
+#studio details{margin-top:8px;border-top:1px solid #52696c}
+#studio summary{padding:12px 0;min-height:44px;cursor:pointer;color:#9de7d9}
+#studio details label{margin-top:10px}
+#studio input:is([type=text],[readonly]){background:#0c1c25;border:1px solid #5d7876;border-radius:9px;user-select:text;touch-action:auto;padding:8px 9px;height:43px;font:16px system-ui;margin:5px 0}
+#studio [data-load]{width:100%}
+#studio [data-tested]{color:#ffda95}
+#studio [data-tested][data-done]{color:#9de7d9}
+#studio [data-reply]{margin:7px 0;color:#b5eddf}#studio [data-reply][data-warning]{color:#ffb79e}
+#studio [data-reply]:empty{display:none}
+@media(max-height:610px) and (orientation:portrait){
+ #studio [data-note]{min-height:1.6em;margin:3px 0}#studio [data-coord]{margin:4px 0}
+ #studio [data-pad]{margin-bottom:4px}#studio>div.row{margin-top:6px}#studio details{margin-top:4px}
+ #studio [data-target]{font-size:13px;padding-inline:4px}
+}
+@media(max-width:350px){#studio{padding:10px}#studio section{gap:6px;grid-template-columns:minmax(0,1fr) 121px}#studio [data-pad] button{height:38px}}
+@media(orientation:landscape) and (max-height:540px){
+ #studio[open]{display:grid;width:min(96%,715px);padding:6px 12px;grid-template-columns:clamp(118px,45dvh,215px) minmax(0,1fr);column-gap:14px;align-items:center}
+ #studio section{display:contents}
+ #studio [data-board]{grid-area:1/1/6/2;max-height:82dvh}
+ #studio header,#studio [data-note],#studio article,#studio>div.row{grid-column:2}
+ #studio h2{font-size:17px}
+ #studio [data-back]{height:34px}
+ #studio [data-note]{min-height:1.5em;font-size:12px;margin:0 0 4px}
+ #studio article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;align-items:center}
+ #studio [data-coord]{grid-column:1;margin:2px 0}
+ #studio [data-pad]{grid-column:2;grid-row:2/4;margin:0}
+ #studio [data-check]{grid-column:1;min-height:32px}
+ #studio select{margin:1px 0;height:37px}
+ #studio>div.row{margin-top:0}
+ #studio details{grid-column:2;margin-top:2px}
+ #studio summary{padding:9px 0;min-height:36px}
+ #studio:has(details[open]) [data-board]{grid-row:1/5}
+ #studio details[open]{grid-column:1/-1}
+}
+/* Keep the live game and its return action together, ahead of the library.
+   The browser controls scrolling and focus order, including on short phones. */
+#panel{
+ padding:0;width:min(calc(100vw - 22px),430px);max-width:none;max-height:94dvh;
+ color:#f8f4ec;border-color:#91aa9a55;background:#0e2228;overflow-x:hidden;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#758e8373 transparent;
+ box-shadow:0 18px 65px #02070a59;word-break:keep-all;line-height:1.42
+}
+#panel::backdrop{background:#020b13bd}
+#panel.player-finale,#panel.player-finale::backdrop{background:transparent;border-color:transparent;box-shadow:none}
+#panel :focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+#panel .matchColumn,#panel .tableColumn{padding:18px 19px;min-width:0}
+#panel .matchColumn{
+ background:linear-gradient(128deg,#1e4142,#132b30 79%);border-bottom:1px solid #dfc99335
+}
+#panel .matchHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#panel .matchHead b{font-size:11px;color:#ebca8c;letter-spacing:.12em}
+#panel #title{font-size:23px;font-weight:750;letter-spacing:-.04em;margin:4px 0 0;line-height:1.25}
+#panel #menuClose{display:grid;flex:none;place-items:center;width:44px;min-width:44px;height:44px;margin:0;border-radius:50%;background:#10242980;border-color:#ffeec33b;padding:0}
+#panel #guide{white-space:pre-line;margin:12px 0;color:#d2e1dc;font-size:14px;line-height:1.65}
+#panel #reaction{margin:12px 0}
+#panel :is(button,select){margin:0;height:auto;min-height:46px;padding:8px 11px;font-size:14px;line-height:1.4;border-radius:13px}
+#panel select{min-width:0;max-width:100%;text-overflow:ellipsis}
+#panel select option{background:#172e32;color:#fff6e6}
+#panel .row>*{min-width:0}
+#panel .row:not(:has(>:not([hidden]))){display:none}
+#panel .row button{padding:7px 8px}
+#panel #matchActions{margin-top:12px}
+#panel #matchActions button{font-size:15px;font-weight:750;min-height:49px}
+#panel #matchActions .gold{background:linear-gradient(115deg,#fff0c1,#dfb26a);color:#241a0b;border-color:#ffdd98}
+#panel :is(#restartCourse,#backToMatch){margin-top:6px;width:100%;color:#ffe2a5}
+#panel .menuSection{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+#panel .menuSection>h3{font-size:14px;margin:0 0 3px;color:#e9cd95;font-weight:700;display:flex;align-items:center;gap:12px}
+#panel .menuSection>h3:after{content:"";height:1px;flex:1;background:#d5dcc326}
+#panel .tableColumn{display:flex;flex-direction:column;gap:20px}
+#panel .menuSection>button{width:100%;min-width:0}
+#panel #menuChallenge:not(:has(>:is(button,select,details):not([hidden]))){display:none}
+#panel #playReview:not(:has(>button:not([hidden]):not(:disabled),>.row>button:not([hidden]):not(:disabled),>select:not([hidden]),>details:not([hidden]))){display:none}
+#panel #playReview .row:has(#replay:disabled):has(#trail[hidden]){display:none}
+#panel :is(#shotShelf,#sceneBook,#achievements,#selectHall){margin:0;min-width:0}
+#panel #savedGroup{margin:6px 0}
+#panel #savedShots button{font-size:14px;padding:5px 2px;min-width:0;min-height:46px}
+#panel #savedShots li button:first-of-type{font-size:21px}
+#panel button[aria-pressed=true]:not(.gold):not([data-pin]){background:#1a403e;color:#c0f6e7;border-color:#4d858177}
+#panel #sideline{font-size:13px;text-wrap:balance}
+#panel #metrics{margin:0;font-size:13px;font-variant-numeric:tabular-nums;color:#b6ccc8}
+#panel #sound,#panel #crowdSound,#panel #autoCamera,#panel #sideline,#panel #eventPace,#panel #flair{font-size:13px}
+#panel #venue{padding:4px 6px;font-size:14px}
+#panel #selectGame{margin:0}
+@media(max-width:365px){
+ #panel .matchColumn,#panel .tableColumn{padding:15px}
+ #panel #title{font-size:20px}
+ #panel .row{gap:6px}
+ #panel .row :is(button,select){padding:7px 5px;font-size:13px}
+ #panel #guide{font-size:13px}
+ #panel #matchActions button{font-size:14px}
+}
+@media(min-width:690px){
+ #panel[open]{display:grid;width:min(94vw,860px);grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);align-items:start;background:linear-gradient(90deg,#142f32 46.94%,#0e2228 46.95%)}
+ #panel .matchColumn{position:sticky;top:0;background:none;border-bottom:0;max-height:93dvh;overflow:auto;scrollbar-width:thin}
+ #panel .matchColumn,#panel .tableColumn{padding:clamp(17px,2.2vw,28px)}
+ #panel[open].player-finale{background:transparent}
+}
+@media(min-width:690px) and (max-height:440px){
+ #panel .matchColumn,#panel .tableColumn{padding:12px 16px}
+ #panel #title{font-size:19px}
+ #panel #guide{margin:8px 0;font-size:13px;line-height:1.48}
+ #panel #matchActions{margin-top:8px}
+ #panel #matchActions button{min-height:44px}
+ #panel #matchup{padding:5px 9px;grid-template-columns:36px minmax(0,1fr)}
+ #panel #matchup:before{height:44px}
+ #panel #matchup span{font-size:12px}
+}
+
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
 <img id="skyArt" hidden alt="" decoding="async" src="./seoul-night.webp?v=1">
 <canvas id="view" aria-label="3D 당구대"></canvas>
-<aside id="crowd" hidden role="status"><div class="fans" aria-hidden="true"><i></i><i></i><i></i></div><span></span></aside>
+<div id="runBadge" role="status" hidden></div><aside id="crowd" hidden role="status"><div class="fans" aria-hidden="true"><i></i><i></i><i></i></div><span></span></aside>
 <header><button id="leave" aria-label="나가기" style="font-size:23px">‹</button><div id="score"><span id="left"></span><b id="rule">서울</b><span id="right"></span></div><button id="menu" aria-label="경기 메뉴">•••</button></header>
 <footer><div id="statusRow"><button hidden id="tip" aria-label="쫑이 훈수 듣기"><svg class="pal" viewBox="0 0 64 64" aria-hidden="true">
 <g stroke="#172132" stroke-width="3" stroke-linejoin="round">
@@ -143,24 +476,151 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <path class="hands" fill="#fff2c7" d="M12 38C0 30 0 48 8 47q9 0 4-9m40 0c12-8 12 10 4 9q-9 0-4-9"/>
 <path class="eyes" d="M23 35v4m18-5v4m-12 3q4 5 8-1" stroke-linecap="round" fill="none"/>
 <path class="face" style="display:none" fill="none"/>
-</g></svg>훈수 듣기</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
+</g></svg>훈수 듣기</button><button id="skipCamera" hidden aria-label="중계 카메라 건너뛰고 원래 시점으로">시점 복귀</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button hidden id="pauseReplay">정지</button><input hidden type="range" min="0" max="1000" value="0" id="seek" aria-label="다시 보기 위치"><button hidden id="stopReplay">종료</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
-<button id="power" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
+<button id="power" aria-describedby="msg" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
 <button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
 </div></footer>
 <dialog id="advice" aria-labelledby="palTitle"><b>옆자리 쫑이</b><h2 id="palTitle">내가 각 좀 보는데!</h2>
 <div id="pitch"><span></span></div><p>쫑이의 적중 확률은 반반이에요. 그대로 치면 이번 시도에 반영돼요.</p>
 <div class="row"><button id="ignore">직접 칠게</button><button id="follow" class="gold">그대로 치기</button></div></dialog>
-<dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p>
-<div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
+<dialog id="panel" aria-labelledby="title" aria-describedby="guide">
+<div class="matchColumn">
+<div class="matchHead"><div><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2></div>
+<button type="button" id="menuClose" aria-label="경기 메뉴 닫기"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<div id="reaction" role="status" hidden><span></span></div>
+<p id="guide"></p>
+<button hidden id="backToMatch">원래 경기로 돌아가기</button>
+<section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="adaptive">맞춤 라이벌</option><option value="-1">한 기기 2인</option></select></div><aside id="matchup" hidden role="status" aria-atomic="true"><strong></strong><span></span></aside></section>
+<p id="strokeSummary" hidden></p>
+<section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
+<div class="row" id="matchActions">
+<button id="new">새 경기</button>
+<button class="gold" id="resume">계속하기</button>
+</div>
+<button hidden id="restartCourse">첫 미션부터 다시 시작</button>
+</div>
+<div class="tableColumn">
+<section id="playReview" class="menuSection" aria-label="샷과 복기">
+<h3>샷과 복기</h3>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
+<button hidden id="jumpReplay">점프 샷 · 옆에서 다시 보기</button>
+<div class="row">
+<button id="replay">다시 보기</button>
+<button id="trail" hidden aria-pressed="false">지난 경로 보기</button>
+</div>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
-<div class="row"><button id="trail" hidden aria-pressed="false">지난 경로 보기</button><button id="rumble" hidden aria-pressed="false">진동 켜기</button></div>
-<div class="row"><button hidden id="heckle">훈수 켜짐</button><button id="flair" aria-pressed="true">특수 효과 켜짐</button></div>
-<button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
-<div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
-<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
-<dialog id="precision" aria-labelledby="precisionTitle"><h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p><label for="strength">샷의 힘 <output id="strengthValue" for="strength">30%</output></label><input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30"><div class="scale"><span>섬세하게</span><span>강하게</span></div><div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
+<details id="shotShelf" hidden><summary>내 샷 · 복기와 명장면</summary>
+<select id="savedGroup" aria-label="내 샷 목록"><option value="recent">최근 샷</option><option value="miss">놓친 샷</option><option value="pinned">내 명장면</option></select>
+<p id="shelfHint" role="status"></p><ol id="savedShots"></ol></details>
+</section>
+<section id="menuChallenge" class="menuSection" aria-label="미션과 연습">
+<h3>미션과 연습</h3>
+<select id="practice" hidden aria-label="열린 미션과 최고 기록"></select>
+<button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
+<button id="demo" hidden>시범 샷 보기</button>
+<button id="myShot" hidden>내 최고 기록 보기</button>
+<button hidden id="makeBoard" aria-haspopup="dialog">내 배치 만들기 · 친구 도전</button>
+<button hidden id="strokeCourse">최소 타수 도전 · 미션 5개</button>
+<button hidden id="courseSwitch">점프 샷 · 마세 도전</button>
+<button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button>
+<details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details>
+</section>
+<section class="menuSection" aria-label="경기장과 화면"><h3>경기장과 화면</h3>
+<div id="selectHall" class="row"><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option><option value="roof">옥상 · 밤바람</option><option value="rain">비 오는 창가</option><option value="orbit">우주 정거장</option><option value="abyss">심해 · 푸른 수족관</option><option value="lodge">설산 별장</option><option value="hotel">고급 호텔</option><option value="hanok">한옥 · 대나무 정원</option></select><button id="browseHalls" aria-label="경기장 둘러보기" aria-haspopup="dialog">둘러보기</button></div>
+<div class="row">
+<button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button>
+<button id="eventPace" aria-pressed="true">연출 · 천천히</button>
+</div>
+<button id="lightView" hidden>가벼운 2D 화면으로 전환</button>
+<button id="openingFilm" hidden>오프닝 영상 보기</button>
+</section>
+<section class="menuSection" aria-label="소리와 연출"><h3>소리와 연출</h3>
+<div class="row">
+<button id="sound">소리 켜짐</button>
+<button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
+</div>
+<div class="row">
+<button hidden id="sideline" aria-pressed="true" aria-description="역전, 고난도 샷, 3연속 득점, 첫 매치포인트에서만 상대가 반응해요">상대 · 주요 장면</button>
+<button id="flair" aria-pressed="true">특수 효과 켜짐</button>
+</div>
+<div class="row">
+<button id="rumble" hidden aria-pressed="false">진동 켜기</button>
+<button hidden id="heckle">훈수 켜짐</button>
+</div>
+</section>
+<section class="menuSection" aria-label="기록과 설정"><h3>기록과 설정</h3>
+<details id="sceneBook" hidden><summary>장면 도감</summary><p></p><ol></ol></details>
+<p id="metrics" hidden></p>
+<details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
+<button id="selectGame" hidden>종목 선택으로 돌아가기</button>
+</section>
+</div>
+</dialog>
+<dialog id="hallTour" aria-label="경기장 둘러보기">
+ <figure><div role="status"></div></figure>
+ <div data-position></div>
+ <section>
+  <div class="row">
+   <div aria-live="polite" aria-atomic="true"><span data-index></span><h2 data-place></h2><span data-story></span></div>
+   <button type="button" data-prev aria-label="이전 경기장">‹</button><button type="button" data-next aria-label="다음 경기장">›</button>
+  </div>
+  <div class="row"><button type="button" data-close>닫기</button><button type="button" class="gold" data-apply></button></div>
+ </section>
+</dialog>
+<dialog id="studio" aria-labelledby="studioName">
+ <header><h2 id="studioName">한 수 만들기</h2><button data-back type="button" aria-label="만들기 닫기">×</button></header>
+ <p data-note role="status"></p>
+ <section>
+  <svg data-board viewBox="-30 -55 60 110" tabindex="0" role="img" aria-label="공을 놓는 당구대">
+   <defs>
+    <radialGradient id="studioCloth" cx=".48" cy=".37" r=".73"><stop stop-color="#258675"/><stop offset="1" stop-color="#094137"/></radialGradient>
+    <linearGradient id="studioWood" x2="1" y2="1"><stop stop-color="#ad7745"/><stop offset=".33" stop-color="#4d3024"/><stop offset=".7" stop-color="#704c38"/><stop offset="1" stop-color="#322620"/></linearGradient>
+   </defs>
+   <rect x="-29" y="-54" width="58" height="108" fill="url(#studioWood)" rx="2" stroke="#cda767" stroke-width=".28"/>
+   <rect x="-26" y="-51" width="52" height="102" fill="#114438" rx="1" stroke="#d1b272" stroke-width=".22"/>
+   <rect x="-25" y="-50" width="50" height="100" fill="url(#studioCloth)" stroke="#50b19b" stroke-width=".42"/>
+   <g></g>
+  </svg>
+  <article>
+   <label>움직일 공<select data-pick></select></label>
+   <div class="row"><button data-minus aria-label="마지막 장애물 빼기">−</button><button data-plus aria-label="장애물 추가">+</button></div>
+   <span data-coord></span>
+   <div data-pad>
+    <button data-nudge="ArrowLeft" aria-label="공 왼쪽">←</button><button data-nudge="ArrowUp" aria-label="공 위쪽">↑</button>
+    <button data-nudge="ArrowRight" aria-label="공 오른쪽">→</button><button data-nudge="ArrowDown" aria-label="공 아래쪽">↓</button>
+   </div>
+   <label>목표 포켓<select data-target></select></label>
+   <label data-check><input type="checkbox" data-fixed><span data-force>힘 자유</span></label>
+   <input data-weight aria-label="도전의 힘" hidden type="range" min="5" max="100" step="1" value="35">
+  </article>
+ </section>
+ <div class="row"><button data-clear>초기화</button><button class="gold" data-run>도전 시작</button></div>
+ <details data-more>
+  <summary>친구와 공유 · 코드 불러오기</summary>
+  <p data-tested role="status"></p>
+  <p>공 위치와 목표 포켓, 힘만 담아요. 복사하거나 공유하려면 아래 버튼을 누르세요.</p>
+  <div class="row"><button data-copy>도전 복사</button><button data-send>공유하기</button></div>
+  <p data-reply aria-hidden="true"></p>
+  <div data-exports hidden><input data-code aria-label="내 도전 코드 또는 링크" readonly></div>
+  <label>받은 코드나 링크<input data-input type="text" placeholder="OJ1.…" maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+  <button data-load>배치 불러오기</button>
+ </details>
+</dialog>
+<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label>
+<svg id="bridgeDiagram" viewBox="0 0 276 74" role="img" aria-label="옆에서 본 큐와 공. 점선은 큐를 세우면 확보되는 경로입니다.">
+ <rect x="0" y="65" width="276" height="9" fill="#167367"/>
+ <path d="M0 65H276" fill="none" stroke="#68c4ae"/>
+ <circle id="sideBlock" fill="#ec8265" stroke="#ffbfa2"/><circle id="sideCue" cx="226" fill="#fff6df" stroke="#f4e0af"/>
+ <path id="sideRest" fill="none" stroke="#cf9560"/>
+ <path id="sideLift" fill="none" stroke="#84efdc" stroke-dasharray="7 3"/>
+</svg>
+<button id="raiseCue" hidden type="button"></button><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
+<dialog id="precision" aria-labelledby="precisionTitle">
+<h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p>
+<label for="strength"><span class="sr">샷의 힘</span><output id="strengthValue" for="strength">30%</output></label>
+<input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30">
+<div class="row"><button id="precisionCancel">취소</button><button id="bridgeRaise" hidden type="button"></button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 const hostClub=window.frameElement?.club;
@@ -174,6 +634,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d27').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d125&rev=pocket1').catch(e=>{console.error(e);failed()})
 </script></html>
 

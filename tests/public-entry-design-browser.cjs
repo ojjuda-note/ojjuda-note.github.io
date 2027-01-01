@@ -19,7 +19,7 @@ function agitDocument() {
   const helpers = [
     'shared/auth/invite-referral.js',
     'shared/share/page-share.js',
-    'features/home/agit-hub.js', 'features/home/agit-welcome.js',
+    'features/home/agit-hub.js', 'features/home/agit-welcome.js', 'features/home/agit-sky.js', 'app/world/world-group-tab.js',
     'park/world-park-notes.js', 'app/world/world-themes.js',
     'shared/games/world-game-rankings.js', 'shared/games/world-game-assets.js',
     'features/arcade/arcade-rooms.js'
@@ -32,11 +32,11 @@ function agitDocument() {
   return html.slice(0, boot) + `
     $.me.nick='구경하는 이웃';$.me.bio='';$.coins=0;S=window.entryFixture.client;
     const entryParams=new URL(location.href).searchParams,parkEntry=entryParams.get('place')==='park';
-    g.tab=parkEntry?'place':entryParams.get('tab')==='arcade'?'arcade':'hub';g.place=parkEntry?{id:'park',ch:1,count:0,log:[]}:null;
-    D.online=false;D.parkGuest=true;D.user=null;H();gm(()=>{});
+    g.tab=parkEntry?'place':entryParams.get('tab')==='my'?'my':'group';g.place=parkEntry?{id:'park',ch:1,count:0,log:[]}:null;
+    D.online=false;D.parkGuest=true;D.user=null;gm(()=>{});if(parkEntry)H();else sr.tab({tab:entryParams.get('tab')||'group'});
     window.entryWorld={
       member(value){entryFixture.setMember(value);D.online=value;D.parkGuest=!value;D.user=entryFixture.session?.user||null;$.coins=value?129447:0;H();},
-      welcome(){OjjudaAgitWelcome.enter({member:false,owner:'entry-guest',settings:$.settings});}
+      welcome(){OjjudaAgitWelcome.preview('join-benefits');}
     };
   ` + html.slice(end);
 }
@@ -82,6 +82,7 @@ function installAccountFixture() {
     schema() { return client; },
     rpc(name, args) {
       state.calls.push({ name, args });
+      if (name === 'group_home_sorted') return result({ rooms: [], directory: [], invitations: [] });
       if (name === 'list_cards' || name === 'guest_card_feed') return result(cards);
       if (name === 'get_note_state') return result({});
       if (name === 'get_card') return result(args.p_id===reply.id ? reply : null);
@@ -124,8 +125,8 @@ function installAccountFixture() {
 }
 
 const spaces = [
-  { id: 'agit', url: '/world.html?tab=hub', selector: '.agit-guest-hero', title: '파티룸', next: 'world',
-    login: '.agit-entry-account a[href*="auth=login"]', signup: '.agit-entry-account a[href*="auth=signup"]' },
+  { id: 'agit', url: '/world.html?tab=hub', selector: '#world-group-tab .directory-swipe-tip', title: '그룹 목록', next: 'world',
+    login: '#agit-settings-login', signup: '#agit-settings-signup' },
   { id: 'park', url: '/park/', selector: '#park-guest-entry', title: '오쭈다 마음', next: 'note',
     login: '#park-guest-entry a[href*="auth=login"]', signup: '#park-guest-entry a[href*="auth=signup"]' },
   { id: 'pajang', url: '/features/pajang/', selector: '#gate > .pajang-invitation', title: '오늘의 한마디.', next: 'pajang',
@@ -157,19 +158,13 @@ async function doubleText(page, rootSelector) {
 }
 
 async function mainInvitation(page, service, label, share = true) {
-  const names = { agit: '오쭈다 라운지', arcade: '오락실', park: '오쭈다 마음', pajang: '오쭈다 소개팅' };
-  const paths = { agit: '/world.html?tab=hub', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
-  const memberOptions = service === 'agit' && await page.evaluate(() => !!entryFixture.session);
+  const names = { agit: '그룹', arcade: '오락실', park: '오쭈다 마음', pajang: '오쭈다 소개팅' };
+  const paths = { agit: '/groups/', arcade: '/world.html?tab=arcade', park: '/park/', pajang: '/features/pajang/' };
   const button = page.locator('.ojjuda-service-actions .ojjuda-service-invite:visible');
   assert.equal(await button.count(), 1, `${label}: exactly one visible main invitation`);
-  if (memberOptions) {
-    assert.equal(await button.getAttribute('aria-label'), '친구 초대');
-    assert.equal(await button.getAttribute('aria-haspopup'), 'dialog');
-  } else {
-    assert.equal(await button.getAttribute('data-share-page'), service, `${label}: invitation matches the current service`);
-    assert.equal(await button.innerText(), '초대');
-    assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
-  }
+  assert.equal(await button.getAttribute('data-share-page'), service === 'agit' ? 'groups' : service, `${label}: invitation matches the current service`);
+  assert.equal(await button.innerText(), '초대');
+  assert.equal(await button.getAttribute('aria-label'), names[service] + ' 초대 링크 공유');
   const layout = await button.evaluate(invite => {
     const rect = node => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     const visible = node => node && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
@@ -201,12 +196,6 @@ async function mainInvitation(page, service, label, share = true) {
     assert.equal(await page.evaluate(() => window.OjjudaInvite?.ready()), true, `${label}: invitation account is ready`);
     const before = await page.evaluate(() => entryFixture.shares.length);
     await button.click();
-    if (memberOptions) {
-      const options = page.getByRole('dialog', { name: '친구 초대' });
-      await options.getByRole('button', { name: '닉네임으로 친구 신청' }).waitFor();
-      await options.getByRole('button', { name: '오쭈다 라운지 링크 공유' }).click();
-      if (await options.isVisible()) await options.getByRole('button', { name: '닫기' }).click();
-    }
     await page.waitForFunction(count => entryFixture.shares.length === count + 1, before);
     const payload = await page.evaluate(() => entryFixture.shares.at(-1));
     const sender = await page.evaluate(() => entryFixture.session?.user?.id || null);
@@ -222,6 +211,11 @@ async function settled(page) {
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
+}
+
+async function openGuestSettings(page) {
+  await page.locator(':is(.bottomnav,.sidenav):visible [data-tab=my]').click();
+  await page.locator('#agit-settings-login').waitFor();
 }
 
 async function openSpace(page, space) {
@@ -268,24 +262,27 @@ async function openSpace(page, space) {
         const gate = surface.locator(space.selector);
         await gate.waitFor({ state: 'visible' });
         assert.ok((await gate.innerText()).includes(space.title), `${space.id} explains the space`);
+        if (space.id === 'agit') {
+          const directory = page.locator('#world-group-tab');
+          await directory.locator('agit-sky[directory] time').waitFor();
+          assert.equal(await directory.locator('a.back').getAttribute('href'), '/?auth=login&next=groups');
+          assert.equal(await page.locator('[data-tab=arcade]:visible').count(), 1);
+          assert.equal(await page.locator('ojjuda-app-switcher').count(), 0);
+          await openGuestSettings(page);
+        }
         for (const mode of ['login', 'signup']) {
           const link = surface.locator(space[mode]);
-          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}`, `${space.id} preserves the return destination`);
+          assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit-settings' : ''}`, `${space.id} preserves the return destination`);
           if (space.id !== 'agit') assert.equal(await link.getAttribute('target'), '_top');
-        }
-        if (space.id === 'agit') await page.waitForFunction(() => {
-          const image = document.querySelector('.agit-guest-hero img'); return image?.complete && image.naturalWidth > 0;
-        });
-        if (space.id === 'agit') {
-          const choices = gate.locator('.agit-entry-services');
-          assert.equal(await choices.getByRole('button', { name: '오락실 둘러보기' }).getAttribute('data-tab'), 'arcade');
-          assert.equal(await choices.getByRole('link', { name: '오쭈다 마음' }).getAttribute('href'), '/park/');
-          assert.equal(await choices.getByRole('link', { name: '오쭈다 소개팅' }).getAttribute('href'), '/pajang/');
         }
         if (space.id === 'park') await surface.locator('#feed-list article').first().waitFor();
         if (space.id === 'pajang') assert.equal(await page.locator('#welcome').isVisible(), false);
         await settled(surface);
         await fits(surface, checkpoint, [space.login, space.signup]);
+        if (space.id === 'agit') {
+          await page.locator(':is(.bottomnav,.sidenav):visible [data-tab=group]').click();
+          await gate.waitFor();
+        }
         if (space.id === 'park') assert.equal(page.frames().length, 1, 'no duplicate host frame');
         await mainInvitation(page, space.id, checkpoint);
         if (width === 390 || width === 750) await page.screenshot({ path: path.join(proof, checkpoint + '.png') });
@@ -294,7 +291,10 @@ async function openSpace(page, space) {
           if (space.id === 'park') await page.evaluate(() => {
             entryFixture.setMember(true); entryFixture.setMember(false); entryFixture.setMember(true);
           });
-          else await page.evaluate(() => { entryWorld.member(true); entryWorld.member(false); entryWorld.member(true); });
+          else {
+            await page.evaluate(() => { entryWorld.member(true); entryWorld.member(false); entryWorld.member(true); });
+            await page.locator('#world-group-tab .mine-toggle').waitFor();
+          }
           await settled(page);
           await mainInvitation(page, space.id, `${space.id}-member-${width}`);
         }
@@ -321,11 +321,12 @@ async function openSpace(page, space) {
       checkpoint = 'agit-large-text-' + width;
       await page.setViewportSize({width, height:740});
       await openSpace(page, spaces[0]);
-      await page.locator('#agit-entry-login').waitFor();
+      await page.locator(spaces[0].selector).waitFor();
       await settled(page);
       await doubleText(page, '.topbar.ojjuda-service-header');
       await fits(page, checkpoint, ['.topbar .ojjuda-service-balance', '.topbar .world-account']);
-      await page.locator('#agit-entry-signup').click();
+      await openGuestSettings(page);
+      await page.locator(spaces[0].signup).click();
       const dialog = page.locator('#auth-dialog[open]');
       await dialog.waitFor(); await settled(page);
       await doubleText(page, '#auth-dialog');
@@ -341,7 +342,8 @@ async function openSpace(page, space) {
     for (const mode of ['signup', 'login']) {
       checkpoint = 'agit-account-cancel-' + mode;
       await openSpace(page, spaces[0]);
-      await page.locator('#agit-entry-' + mode).click();
+      await openGuestSettings(page);
+      await page.locator(spaces[0][mode]).click();
       await page.locator('#auth-dialog[open]').waitFor();
       const initial = page.locator('#' + mode + '-tab');
       await initial.focus();
@@ -353,8 +355,8 @@ async function openSpace(page, space) {
       assert.equal(await page.evaluate(() => document.activeElement.id), 'login-tab');
       if (mode === 'signup') await page.locator('[data-close-dialog]').click();
       else await page.keyboard.press('Escape');
-      await page.waitForURL(url => url.pathname === '/world.html' && url.hash === '#agit-entry-' + mode);
-      await page.waitForFunction(mode => document.activeElement?.id === 'agit-entry-' + mode, mode);
+      await page.waitForURL(url => url.pathname === '/world.html' && url.hash === '#agit-settings-' + mode);
+      await page.waitForFunction(mode => document.activeElement?.id === 'agit-settings-' + mode, mode);
     }
     console.log('PASS Agit double-size text, keyboard account tabs and focus after cancellation');
 
@@ -366,12 +368,13 @@ async function openSpace(page, space) {
       const surface = await openSpace(page, { ...space, url: incoming.pathname + incoming.search });
       await surface.locator(space.selector).waitFor({ state: 'visible' });
       await settled(page);
+      await mainInvitation(page, space.id, checkpoint);
+      if (space.id === 'agit') await openGuestSettings(page);
       for (const mode of ['login', 'signup']) {
         const link = surface.locator(space[mode]);
         await link.waitFor({ state: 'visible' });
-        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit' : ''}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
+        assert.equal(await link.getAttribute('href'), `/?auth=${mode}&next=${space.next}${space.id === 'agit' ? '&from=agit-settings' : ''}&ref=${receivedReferral}`, `${space.id}: the incoming invitation survives its auth link`);
       }
-      await mainInvitation(page, space.id, checkpoint);
       await surface.locator(space.signup).click();
       await page.locator(`#auth-dialog[open][data-entry-space="${space.id}"]`).waitFor();
       assert.equal(new URL(page.url()).searchParams.get('ref'), receivedReferral);
@@ -387,14 +390,17 @@ async function openSpace(page, space) {
     await page.goto(origin + spaces[0].url);
     await page.waitForFunction(() => window.entryWorld);
     await page.evaluate(() => entryWorld.member(true));
-    assert.equal(await page.locator('.agit-guest-hero').count(), 0, 'members retain the ordinary Agit hero');
+    await page.locator('#world-group-tab .directory-activities').click();
     assert.equal(await page.locator('#agit-recommend').isVisible(), true);
-    await page.evaluate(() => { entryWorld.member(false); entryWorld.welcome(); });
+    await page.locator('#modal-root [data-act=close]').first().click();
+    await page.evaluate(() => entryWorld.member(false));
+    await page.locator('#world-group-tab a.back').waitFor();
+    await page.evaluate(() => entryWorld.welcome());
     await page.getByRole('button', { name: '가입 안내 닫기', exact: true }).waitFor();
     await settled(page);
     await page.screenshot({ path: path.join(proof, 'agit-guest-welcome-390.png') });
     await page.getByRole('button', { name: '가입 안내 닫기', exact: true }).click();
-    assert.equal(await page.locator('.agit-guest-hero').isVisible(), true, 'closing the signup invitation restores the guest entrance');
+    assert.equal(await page.locator('#world-group-tab a.back').isVisible(), true, 'closing the signup preview restores the guest directory');
 
     checkpoint = 'park-browse-and-membership';
     const parkFrame = await openSpace(page, spaces[1]);
@@ -459,6 +465,7 @@ async function openSpace(page, space) {
       for (const mode of ['signup', 'login']) {
         checkpoint = `${space.id}-${mode}-route`;
         const surface = await openSpace(page, space);
+        if (space.id === 'agit') await openGuestSettings(page);
         await surface.locator(space[mode]).click();
         await page.locator(`#auth-dialog[open][data-entry-space="${space.id}"]`).waitFor();
         assert.equal(new URL(page.url()).searchParams.get('next'), space.next);

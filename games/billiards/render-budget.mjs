@@ -22,3 +22,15 @@ export function motionBudget(){
   return scale
  }
 }
+
+// MSAA is fixed when the visible context is created. Probe once on a private
+// 1px surface, release it immediately and retain only the local yes/no result.
+export function softwareRasterizer(create=()=>new OffscreenCanvas(1,1)){
+ let gl;
+ try{
+  gl=create().getContext('webgl2',{antialias:false});
+  const info=gl?.getExtension('WEBGL_debug_renderer_info');
+  return !!info&&/SwiftShader|llvmpipe|softpipe|lavapipe|Software Rasterizer|Microsoft Basic Render Driver|\bWARP\b/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+ }catch{return false}
+ finally{try{gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}
+}
