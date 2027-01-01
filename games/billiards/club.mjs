@@ -878,6 +878,9 @@ function replayPosition(reel,index){
 function replaySound(shot,t,ending=false){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
+ // Only consecutive automatic highlights share the fading contact sounds.
+ // A seek, restart or new tape must still discard the previous mix.
+ const nextAngle=shot.reel&&shot.cursor&&shot.seekAt==null&&shot.cut===shot.audioCut+1;
  if(start){
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
@@ -890,8 +893,11 @@ function replaySound(shot,t,ending=false){
  // Muting advances the tape silently. A pause retires the audio nodes
  // but leaves the next contact intact, even without a pointer unlock.
  if(!enabled||!audio)return shot.cursor(shot,t,()=>{});
- if(start)resetPlayback();
- else if(!output)syncVolume();
+ if(start&&!nextAngle)resetPlayback();
+ else{
+  if(nextAngle)endRoll(true);
+  if(!output)syncVolume()
+ }
  shot.cursor(shot,t,(type,v,e)=>{
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
   sound(type,v,at,e??shot.frames)

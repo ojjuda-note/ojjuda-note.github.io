@@ -106,18 +106,18 @@ test('replays and cuts reuse the original samples without modifying a shot or ad
 });
 
 import {readFileSync} from 'node:fs';
-function replayHarness(){
+function replayHarness(trace=[]){
  const code=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- return Function('replayCursor',`
+ return Function('replayCursor','trace',`
   const document={hidden:false},audio={},log=[];
   let enabled=true,output=true;
-  function silence(){output=false}
+  function silence(){trace.push('mute');output=false}
   function syncVolume(){output=enabled}
   function sound(type){if(enabled&&output)log.push(type)}
   function contactPoint(){}
   function roll(){if(ending)throw Error('loop restarted at replay end')}
   let ending=false;
-  function endRoll(immediate){if(immediate)log.push('roll stopped')}
+  function endRoll(immediate){if(immediate){trace.push('roll');if(ending)log.push('roll stopped')}}
   function duration(shot){return shot.frames.length}
   ${code.slice(code.indexOf('function resetPlayback()'),code.indexOf('function playback('))}
   return (shot,t,on)=>{
@@ -126,7 +126,7 @@ function replayHarness(){
    if(ending){finishReplay(shot);if(on&&!output)throw Error('abrupt master mute')}
    else replaySound(shot,t);
    return log.splice(0)
-  }`)(replayCursor);
+  }`)(replayCursor,trace);
 }
 test('seeking skips past contacts but plays a crossing on the first resumed frame',()=>{
  const play=replayHarness();
@@ -179,6 +179,27 @@ test('muted frames consume contacts and rebuilding audio on resume does not rewi
   assert.deepEqual(play(b,5,false),[]);
   assert.deepEqual(play(b,6,true),[])
  }
+});
+
+test('automatic camera cuts retain contact tails while seeking and restarting reset the mix',()=>{
+ const trace=[],play=replayHarness(trace);
+ const shot={reel:{begin:0,finish:24},cut:0,base:{balls:[{}]},frames:Array(32),events:[{type:'pot',t:12/60,v:40}]};
+ for(let i=0;i<3;i++){
+  shot.cut=i;
+  assert.deepEqual(play(shot,0,true),['cue']);
+  assert.deepEqual(play(shot,12,true),['pot']);
+  assert.deepEqual(play(shot,23,true),[]);
+  assert.deepEqual(trace.splice(0),[i?'roll':'mute'])
+ }
+ shot.cut=0;
+ assert.deepEqual(play(shot,0,true),['cue']);
+ assert.deepEqual(trace.splice(0),['mute']);
+ shot.cut=1;shot.seekAt=24+11;
+ assert.deepEqual(play(shot,12,true),['pot']);
+ assert.deepEqual(trace.splice(0),['mute']);
+ shot.cursor=null;shot.cut=2;
+ assert.deepEqual(play(shot,0,true),['cue']);
+ assert.deepEqual(trace.splice(0),['mute'])
 });
 
 test('natural replay end keeps the last transient, stops rolling and respects highlight bounds',()=>{
