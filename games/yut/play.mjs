@@ -1,18 +1,18 @@
 import {roundSummary} from './results.mjs?v=20261216-yut-ai1';
-import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,move as previewMove,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20261216-yut-ai1';
-import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20261216-yut-ai1';
-import {createToss,drawRack} from './toss.mjs?v=20261216-yut-ai1';
-import {createTableSounds} from './sound.mjs?v=20261216-yut-presentation1';
+import {TEAMS,HOME,FINISH,YUT,DEFAULT_MODE,DEFAULT_PIECES,EVENT_NAMES,tileEffect,newGame,newMatch,firstSeatTiming,firstSeatRemaining,position,moves,move as previewMove,nodeName,act,computerAction,lastThrowSeed,pendingRolls,singleResult,playerCount,sideForSeat,activeSeat,isComputerTurn,animalForPawn,canNextRound,nextRound} from './rules.mjs?v=20270101-yut29';
+import {createBoard,PAWN_HOP_MS} from './board.mjs?v=20270101-yut29';
+import {createToss,drawRack} from './toss.mjs?v=20270101-yut29';
+import {createTableSounds} from './sound.mjs?v=20270101-yut29';
 import {openRoom,roomCode} from './room.mjs?v=20261220-night14';
 import {createYutLobby} from './lobby.mjs?v=20261216-yut-ai1';
 import {ANIMALS,animalFor,drawZodiac} from './zodiac.mjs?v=20261216-yut-ai1';
 import {THEMES} from './themes.mjs?v=20261216-yut-taegeuk1';
 import {preferences,rememberPreference,characterIcon,characterPicker,themePicker,choiceField} from './customize.mjs?v=20261216-yut-ai1';
 import {createJarOpening} from './opening.mjs?v=20261215-yut-quality1';
-import {createHighlightReel} from './highlights-view.mjs?v=20261216-yut-ai1';
+import {createHighlightReel} from './highlights-view.mjs?v=20270101-yut29';
 import {createActionPresentation,createVictoryPortrait} from './presentation.mjs?v=20261216-yut-ai1';
 
-import {createGameFeedback} from './feedback.mjs?v=20261215-yut-quality1';
+import {createGameFeedback} from './feedback.mjs?v=20270101-yut29';
 
 const feedback=createGameFeedback(window);
 const $=id=>document.getElementById(id), board=createBoard($('board'),chooseTile,choosePawn,dropPawn), toss=createToss($('toss-canvas'));
@@ -390,7 +390,7 @@ async function showState(s,animate=true){
     let settled=false;
     const landed=()=>{
       if(settled||motion!==token)return;
-      settled=true;$('toss-label').textContent=result(s);reveal(s);showBonus(s);feedback.pulse('land');
+      settled=true;$('toss-label').textContent=result(s);reveal(s);showBonus(s);feedback.pulse(s.steps===5?'mo':s.steps===4?'yut':'land');
     };
     await toss.play(s.sticks,lastThrowSeed(s),landed,sounds.throwSticks,launch);
     landed();
@@ -428,7 +428,7 @@ async function showState(s,animate=true){
       draw(s,i===remaining.length-1?undefined:movingAt(node));await delay(pauseAt(node,i+dropAt+1));
     }
   }else if(rolled){
-    sounds.quickThrow();showBonus(s);feedback.pulse('land');
+    sounds.quickThrow();showBonus(s);feedback.pulse(s.steps===5?'mo':s.steps===4?'yut':'land');
   }else if(moved){
     const move=s.lastMove;
     sounds.land(move.frames.at(-1)===FINISH?'finish':move.pickedUp!=null?'carry':move.event||(move.captured?'capture':null));
@@ -440,6 +440,7 @@ async function showState(s,animate=true){
     else if(move.captured)feedback.pulse('capture');
     const destination=move.frames.at(-1);
     const stack=destination!==HOME&&destination!==FINISH?s.pawns[move.team].filter(trail=>position(trail)===destination).length:0;
+    if(!move.captured&&stack>move.indices.length)feedback.pulse('carry');
     const kind=destination===FINISH?'finish':move.captured?'capture':stack>move.indices.length?'carry':null;
     if(kind)actionPresentation.show(kind,{team:TEAMS[move.team],animal:animalForPawn(s,move.team,move.indices[0]),
       count:kind==='finish'?move.finished||move.indices.length:kind==='capture'?move.captured:stack});

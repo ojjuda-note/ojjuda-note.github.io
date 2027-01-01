@@ -131,8 +131,11 @@ export function createTableSounds(){
     play('throw',0,.70,1);
     for(const rod of plan.rods){
       const impact=rod.delay+rod.flight,rate=.87+rod.index*.11;
-      play('wood',impact,.50,rate);
-      play('wood',impact+rod.bounce,.20,rate*1.08);
+      const energy=Math.min(1.12,Math.max(.78,rod.flight/1030));
+      const rebound=Math.min(.28,rod.bounce/rod.flight);
+      const pitch=rate*(rod.face?1.025:.975);
+      play('wood',impact,.48*energy,pitch);
+      play('wood',impact+rod.bounce,.84*rebound,pitch*1.08);
       if(rod.index===plan.upper)play('roll',impact+rod.bounce+9,.22,1.12,.45,.22);
     }
   }

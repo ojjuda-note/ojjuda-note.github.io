@@ -106,3 +106,15 @@ html[data-yut-motion="reduced"] #bonus-roll strong{animation:none}
 /* Keep the active folk-art interface matte; readable cues do not need glow. */
 .dialog-title h2:before{background:#a83d2b}
 #bonus-roll strong,.bonus-burst .game-result-spark{box-shadow:none}
+
+/* Keep the labels legible without reducing the playable canvas. */
+#yut-entry .settings-row label,#yut-entry .yut-choice-field legend,
+#yut-entry .picture-picker summary small,.yut-highlight p,.team-suggestion{font-size:14px;line-height:1.45}
+#yut-entry .yut-choice-row button,#yut-entry .picture-picker summary strong,
+#yut-entry select,.yut-highlight h3{font-size:16px}
+#yut-entry .picture-choice{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:430px){
+  #yut-entry .picture-picker summary{flex-wrap:wrap;gap:4px}
+  #yut-entry .picture-picker summary>span{flex:1 1 54px}
+  #yut-entry .character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

@@ -188,7 +188,7 @@ export function createThrow(faces,seed) {
     const slot=slots[i],delay=between(12,58)+i*15;
     const landing=slot.role==='base'?between(955,992):slot.role==='upper'?between(1120,1172):between(995,1120);
     const flight=landing-delay;
-    const bounce=between(174,228),slide=between(275,365);
+    const bounce=between(174,228)*Math.sqrt(flight/1020),slide=between(275,365);
     const glideTime=(bounce+slide)*between(.80,.95),groundTime=bounce+slide+80;
     const yaw=slot.yaw,roll=face?0:Math.PI;
     const across=(i-1.5)*19+between(-1.5,1.5),along=(i%2?7:-7)+between(-3,3);
@@ -304,7 +304,8 @@ function stroke(ctx,pts,color,width) {
 }
 function tint(base,normal) {
   const light=Math.max(0,-.42*normal[0]-.48*normal[1]+.77*normal[2]);
-  const k=.66+.40*light;
+  // Warm reflected light and a narrow satin highlight on curved wood.
+  const k=.62+.43*light+.095*light**12;
   return 'rgb('+base.map(v=>Math.min(255,Math.round(v*k))).join(',')+')';
 }
 
