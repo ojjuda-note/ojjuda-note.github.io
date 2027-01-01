@@ -15,6 +15,12 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.impacts=[];w.rollStarts=[];
  Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ const pulls=[],makePull=w.pullVoice;
+ w.pullVoice=()=>{
+  const voice=makePull(),update=voice.update;
+  voice.update=(...args)=>{pulls.push(args[3]);return update(...args)};
+  return voice
+ };
  w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events){','function sound(type,v,ball,event,events){window.impacts.push(type);').replace('function roll(shot,at){','function roll(shot,at){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -158,5 +164,17 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  power.onpointerdown(event(200));power.onpointermove(event(200-full));power.onpointerup(event(200-full/2));
  assert.deepEqual(vibes,[8,0]);
  step(time+150);assert.equal(shown.chalk.power,.5);
+ // Final pointer coordinates can cross several intensity bands in one
+ // refresh. The held sound and the recorded shot must agree.
+ for(const [from,to] of [[.99,.1],[.1,.99],[.1,1],[1,1]]){
+  step(time+25000);el('new').click();step(time+20);
+  pulls.length=0;vibes.length=0;
+  power.onpointerdown(event(200));
+  power.onpointermove(event(200-full*from));
+  power.onpointerup(event(200-full*to));
+  assert(Math.abs(pulls.at(-1)-to)<1e-9);
+  assert.deepEqual(vibes,to===1?[8]:[]);
+  step(time+150);assert(Math.abs(shown.chalk.power-to)<1e-9)
+ }
  w.close();
 });

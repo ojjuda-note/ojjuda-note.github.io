@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {impactBank,impactPCM} from '../games/billiards/impact.mjs';
+import {impactBank,impactPCM,pullVoice} from '../games/billiards/impact.mjs';
 
 for(const rate of [22050,44100,48000,96000])test('distinct bounded contact transients at '+rate,()=>{
  const signatures=new Set();
@@ -372,4 +372,31 @@ test('studio cue attacks stay distinct across power bands without changing timin
  for(const kind of ['hit','rail','land','jump','reject']){
   assert.deepEqual(contactMix(kind,100,0,2,true),contactMix(kind,100,0,2,false))
  }
+});
+
+test('release in the same audio quantum preserves the final pull attack until the fade',()=>{
+ const levels=[];
+ const node=()=>({connect(next){return next},disconnect(){}});
+ const param=()=>({setTargetAtTime(){},cancelScheduledValues(){}});
+ const ctx={currentTime:2,state:'running',
+  createBufferSource:()=>({...node(),playbackRate:param(),start(){},stop(){}}),
+  createBiquadFilter:()=>({...node(),frequency:param(),Q:{}}),
+  createGain(){
+   const queue=[];levels.push(queue);
+   return {...node(),gain:{
+    setTargetAtTime(v,t){queue.push([v,t])},
+    cancelScheduledValues(t){while(queue.length&&queue.at(-1)[1]>=t)queue.pop()}
+   }}
+  }
+ };
+ const voice=pullVoice();
+ voice.update(ctx,{},()=>({}),.99,false,6);
+ ctx.currentTime=2.2;
+ voice.update(ctx,{},()=>({}),.1,false,1);
+ voice.finish();
+ const [attack,fade]=levels.at(-1);
+ assert(attack[0]>0&&attack[0]<.01);
+ assert.equal(attack[1],ctx.currentTime);
+ assert.deepEqual(fade,[0,ctx.currentTime+.077]);
+ assert.equal(levels[0].at(-1)[1],ctx.currentTime)
 });

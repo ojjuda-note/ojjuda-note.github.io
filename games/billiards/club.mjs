@@ -16,7 +16,7 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=10';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=31';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=32';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d64';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -1945,9 +1945,9 @@ power.onpointerup=e=>{
  const valid=dragState===s&&!moving&&!panel.open&&!precision.open&&!document.hidden;
  drag=null;dragState=null;
  const shooting=valid&&ready()&&p>.045;
- // The last pointermove can still be at MAX. Retire that layer before
- // hit() holds the charge tail for the stroke at the released power.
- if(shooting&&maxLatched&&p<1)winding(0);
+ // A coalesced final move must not hold the previous strength for the
+ // stroke. Keep the immediate cutoff when backing out of MAX.
+ if(shooting&&!lockedPower()&&p!==force)winding(maxLatched||bridgeAt(p)?0:p);
  charge(0,shooting);
  if(!valid)return;
  if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)

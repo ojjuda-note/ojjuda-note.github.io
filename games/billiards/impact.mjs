@@ -241,7 +241,9 @@ export function pullVoice(){
   if(!current)return;
   const {ctx,gain,src}=current,t=ctx.currentTime;
   current=null;
-  gain.gain.cancelScheduledValues(t);
+  // A final pointer sample and finish can share one audio quantum.
+  // Keep its attack and level automation through the held part.
+  gain.gain.cancelScheduledValues(t+hold);
   if(immediate)gain.disconnect();else{fading.add(gain);gain.gain.setTargetAtTime(0,t+hold,.004)}
   try{src.stop(t+hold+.025)}catch{}
  }
