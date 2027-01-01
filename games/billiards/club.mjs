@@ -1,8 +1,8 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=4';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=12';
-import {soundLibrary,variations,replayCursor} from './sound/studio.mjs?v=2';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=13';
+import {soundLibrary,variations,replayCursor,pocketSpeed} from './sound/studio.mjs?v=3';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=17';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d39';
@@ -405,7 +405,8 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  const point=event&&frames&&contactPoint(s,frames,event,true);
  // A reduced-motion shot never creates an animation. Derive strength
  // directly from its transmitted velocity in both playback paths.
- const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):speed/10;
+ const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):
+  kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
  return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
 });
 let lift=0;

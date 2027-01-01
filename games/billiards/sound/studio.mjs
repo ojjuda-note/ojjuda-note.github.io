@@ -61,6 +61,17 @@ export function variations(random=Math.random){
  }
 }
 
+// Older world pocket events omit velocity. Both the live bridge and
+// replay use the last moving segment, in local table units per second.
+export function pocketSpeed(frames,e){
+ if(e?.v>0&&Number.isFinite(e.v))return e.v/10;
+ const end=Math.ceil(e?.s/10),k=e?.b*3;
+ const a=frames?.[end-1],b=frames?.[end];
+ if(!a?.[k+2]||!b?.[k+2])return 48;
+ const v=Math.hypot(b[k]-a[k],b[k+1]-a[k+1])*(end===1?60:6);
+ return Number.isFinite(v)&&v>0?v:48
+}
+
 // Replays may wrap from one camera to the next, pause, or seek. The cursor
 // belongs to this viewing only. Skipping ahead must not play past contacts.
 export function replayCursor(seek=false){
@@ -83,7 +94,7 @@ export function replayCursor(seek=false){
    const raw=world?e.t:e.type;
    const type=raw==='pocket'?'pot':raw==='cush'?'rail':raw;
    if(!['rail','pot','hit','land'].includes(type))continue;
-   const v=world?e.v/10:e.v;
+   const v=world?(type==='pot'?pocketSpeed(frames,e):e.v/10):e.v;
    if(v>0||type==='pot')emit(type,Math.max(.01,v||0),e)
   }
   previous=t

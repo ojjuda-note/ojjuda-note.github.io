@@ -17,6 +17,21 @@ export function jawExit(frames,idx,t,world,x,z){
   if(i>t&&d>=4.12&&d>closest+1.14)return {cx,cz,exit:i}
  }
 }
+// World frames contain the initial rack, then positions after ticks
+// 0, 10, 20, ... . Reconstruct the inbound centre from the last intact
+// segment. Interpolating across the turn cuts the corner on fast shots.
+function worldRail(frames,b,e,x,z){
+ const end=Math.ceil(e.s/10),f=frames[end],prev=frames[end-1],j=3*b;
+ if(!f||!prev||!f[j+2]||!prev[j+2])return [x,z];
+ const u=(e.s-(end-1)*10)/(end===1?1:10);
+ const px=(f[j]+u*(f[j]-prev[j]))/10-25;
+ const pz=(f[j+1]+u*(f[j+1]-prev[j+1]))/10-50;
+ if(!Number.isFinite(px+pz))return [x,z];
+ // Only accept a projection that reached a cushion near this event.
+ const dx=Math.abs(23.9-Math.abs(px)),dz=Math.abs(48.9-Math.abs(pz));
+ if(Math.min(dx,dz)>.65)return [x,z];
+ return dx<=dz?[Math.sign(px)*23.9,pz]:[px,Math.sign(pz)*48.9]
+}
 // Interpolate adjacent frames and use the pre-impact velocity. Embedded events address slots
 // and 600 Hz ticks. Standalone events address painted numbers and seconds.
 export function contactPoint(base,frames,e,world=false){
@@ -40,9 +55,11 @@ export function contactPoint(base,frames,e,world=false){
   const dz=last?prev[3*b+1]-prev[3*a+1]-last[3*b+1]+last[3*a+1]:0;
   cut=(dz*Math.cos(angle)-dx*Math.sin(angle))/(Math.hypot(dx,dz)||1)
  }else if(kind==='rail'){
-  if(!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
-  // Project onto the actual rubber, including the short jaws of pool pockets.
+  if(world&&!base.carom)[x,z]=worldRail(frames,b,e,x,z);
   const vertical=e.wall?e.wall==='left'||e.wall==='right':25-Math.abs(x)<=50-Math.abs(z);
+  const mouth=vertical?Math.abs(z)<2.6||Math.abs(z)>47.4:Math.abs(x)>22.3;
+  if(mouth&&!base.carom&&(b!==(base.cue||0)||!(f.height||g.height)))reject=jawExit(frames,b,t,world,x,z);
+  // Project onto the actual rubber, including the short jaws of pool pockets.
   if(vertical){
    x=Math.sign(x)*25;angle=x>0?Math.PI:0;
    if(!base.carom)z=Math.sign(z||1)*Math.max(2.6,Math.min(47.4,Math.abs(z)))
