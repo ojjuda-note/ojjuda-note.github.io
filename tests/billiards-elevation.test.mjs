@@ -81,3 +81,11 @@ test('landings use a short filtered transient with weaker subsequent bounces',()
   assert(impactPCM(m.key,48000).length>m.decay*m.rate*48000)
  }
 });
+
+test('slow glancing shot cannot settle behind the side cushion',()=>{
+ const s=init('pool8'),j=7,p=.1+.9*j/22,side=Math.sin(j*.9),top=Math.cos(j*.9);
+ const shot={dx:Math.sin(j*.174),dy:-Math.cos(j*.174),side,top,v:Math.round(40+800*p+1400*p*p)};
+ const result=sim(s,shot,true,false,tableStroke(p,side,top,8));
+ assert(result.balls.every(b=>!b.on||b.x>=0&&b.x<=500&&b.y>=0&&b.y<=1000));
+ assert.deepEqual(sim(s,shot,true,true,tableStroke(p,side,top,8)),sim(s,shot,true,true))
+});
