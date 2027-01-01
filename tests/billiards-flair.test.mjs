@@ -20,6 +20,39 @@ const shotAt=i=>{
  const [a,p,y]=examples[i],base=missionRack(i);
  return {base,lottery:.18,...shoot(base,a,p/100,0,y)}
 };
+test('pocket feedback follows the drop once without camera, replay or score side effects',()=>{
+ const host={},document={},calls=[];
+ const pulse=Function('host','document','feedback','haptics',
+  club.slice(club.indexOf('function pocketFeedback('),club.indexOf('function sceneSound('))+';return pocketFeedback');
+ const play=pulse(host,document,p=>calls.push(p),true);
+ const shot={...shotAt(0),byPlayer:true},data=timeline(shot),pot=data.pots[0];
+ const drop=pot.t+pot.duration*.68;
+ const before=JSON.stringify([shot.base,shot.events,shot.frames]);
+ play(shot,data.pots,drop-.01);assert.deepEqual(calls,[]);
+ for(const t of [drop,drop+.1,drop+3,drop+6,drop])play(shot,data.pots,t);
+ assert.deepEqual(calls,[.18]);
+ assert.equal(JSON.stringify([shot.base,shot.events,shot.frames]),before);
+ const pair=[{...pot,t:pot.t+3},{...pot,t:pot.t+15}];
+ play(shot,pair,drop+3);play(shot,pair,drop+15);assert.deepEqual(calls,[.18,.18]);
+ const fresh=()=>({base:{},byPlayer:true});
+ for(const flags of [{replay:true},{byPlayer:false},{demo:true},{practice:true},{paused:0},{dismissed:true},{base:{online:true}}]){
+  play({...fresh(),...flags},data.pots,drop)
+ }
+ for(const flag of ['online','watching']){
+  host[flag]=true;play(fresh(),data.pots,drop);host[flag]=false
+ }
+ document.hidden=true;play(fresh(),data.pots,drop);document.hidden=false;
+ pulse(host,document,p=>calls.push(p),false)(fresh(),data.pots,drop);
+ play(fresh(),data.pots,drop+6);
+ for(const trick of ['void','ufo'])play(fresh(),[{...pot,trick,length:100}],pot.t+17);
+ assert.deepEqual(calls,[.18,.18]);
+ for(const kind of ['curl','winner']){
+  const scene={...fresh(),scene:{kind}};
+  play(scene,data.pots,drop+1);play(scene,data.pots,drop+2)
+ }
+ assert.deepEqual(calls,[.18,.18,.18,.18]);
+ assert.doesNotMatch(club.slice(club.indexOf('function sceneSound('),club.indexOf("const fx=$('flair')")),/feedback\(/)
+});
 test('the last ball finishes sinking before the result and rewind reproduces debris',()=>{
  const shot=shotAt(0),data=timeline(shot),p=data.pots[0];
  assert(data.end>shot.frames.length&&p.burst&&Math.abs(p.turn)<.01);

@@ -1213,6 +1213,21 @@ function duration(shot){
  const end=timeline(shot).end;
  return showDirector(shot)?sceneEnd(end,shot.scene):end
 }
+// At the burst frame a normal ball has dropped almost half its height.
+// Use tape time even with a slow camera. Coalesce close pockets and do
+// not catch up old pulses after a tab switch or a missed animation.
+function pocketFeedback(shot,pots,t){
+ if(!haptics||!shot.byPlayer||shot.replay||shot.demo||shot.practice||shot.dismissed||
+    shot.paused!=null||shot.base.online||host?.online||host?.watching||document.hidden)return;
+ for(const p of pots){
+  if(p.trick==='void'||p.trick==='ufo')continue;
+  const drop=p.t+(p.trick?p.length*.17:p.duration*.68);
+  if(t<drop||t-drop>=5||drop<=(shot.lastPocketPulse??-Infinity)+8)continue;
+  shot.lastPocketPulse=drop;
+  feedback(.18);
+  break
+ }
+}
 function sceneSound(shot,t){
  if(shot.paused!=null||!showDirector(shot))return;
  const {kind,t:at}=shot.scene,age=t-at;
@@ -1223,8 +1238,7 @@ function sceneSound(shot,t){
  }
  if(!shot.landed&&age>=0&&age<5){
   shot.landed=true;
-  if(kind==='reject')crowdPlayer.stop();
-  if((kind==='curl'||kind==='winner')&&shot.byPlayer&&!shot.replay)feedback(.18)
+  if(kind==='reject')crowdPlayer.stop()
  }
  const delay=kind==='gap'?(shot.relaxed?4:2):kind==='hang'?(shot.relaxed?25:8):kind==='reject'?(shot.relaxed?12:5):0;
  if(delay&&!shot.gasp&&age>=delay&&age<delay+10){
@@ -1671,6 +1685,7 @@ function playback(shot,t){
    state.follow=followThrough(state.chalk,state.balls[shot.base.cue||0]);
    state.kick=recoil(impact,state.chalk.power)
   }
+  if(data.pots.length)pocketFeedback(shot,data.pots,t);
   if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
   if(showDirector(shot)){
    contactPose(shot.scene,state,shot,t);
