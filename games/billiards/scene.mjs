@@ -5,7 +5,8 @@ import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
-import {tapeRoll} from './tape-roll.mjs?v=1';
+import {polish,flatMarkers} from './lacquer.mjs?v=1';
+import {tapeRoll} from './tape-roll.mjs?v=2';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
@@ -521,7 +522,9 @@ export function build(canvas,carom){
   }
  }
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(128,128,(g,w,h)=>{
-  const f=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,w,h)
+  const f=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+  for(const [at,color] of [[0,'#00070aff'],[.19,'#000b14f6'],[.39,'#001020b3'],[.62,'#01111d42'],[1,'#00121800']])f.addColorStop(at,color);
+  g.fillStyle=f;g.fillRect(0,0,w,h)
  })});
  const missionMarker=mesh(new T.TorusGeometry(2.9,.115,10,48),new T.MeshBasicMaterial({color:0xffd45b}),0,1.77,0);
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
@@ -648,46 +651,20 @@ export function build(canvas,carom){
   });
   debris.instanceMatrix.needsUpdate=debris.instanceColor.needsUpdate=true
  }
+ const finishLight=polish(T,carom);
+ let labelBlend=1,staticCount=0;
  const rollOrigins=new WeakMap(),rollDelta=new T.Quaternion();
  function ball(n){
   const finish=new T.MeshStandardMaterial({
    map:carom||!n?null:texture(labelSize,labelSize/2,g=>enamel(g,n,carom,labelSize),anisotropy),
    color:carom?[0xfffff0,0xffbc00,0xda1521,0xda1521][n]:n?0xffffff:0xfffff0,
-   roughness:.225,metalness:0
+   roughness:.278,metalness:0
   });
-  const lift={value:0};
-  finish.userData.lift=lift;
-  finish.onBeforeCompile=shader=>{
-   shader.uniforms.ballLift=lift;
-   shader.fragmentShader='uniform float ballLift;\n'+shader.fragmentShader;
-   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-    vec3 eye=normalize(vViewPosition);
-    // Overhead fixtures stay over the table as the camera orbits.
-    vec3 reflected=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
-    float rim=pow(1.0-clamp(dot(eye,normal),0.,1.),3.);
-    float railLight=1.-smoothstep(.025,.065,abs(abs(reflected.x)-.28));
-    float panels=smoothstep(.62,.82,reflected.y);
-    float sky=smoothstep(.04,.48,reflected.y);
-    vec3 worldNormal=inverseTransformDirection(normal,viewMatrix);
-    float floorLight=smoothstep(.04,.92,-worldNormal.y);
-    float groundProximity=1./(1.+ballLift*1.8);
-    float contact=1.-.58*groundProximity*smoothstep(.69,1.,-worldNormal.y);
-    float strip=(1.-smoothstep(.012,.048,abs(reflected.y-.43)))
-                *(1.-smoothstep(.38,.53,abs(reflected.x)))*max(0.,reflected.z);
-    float sideWindow=pow(max(0.,dot(reflected,normalize(vec3(-.9,.27,-.45)))),38.);
-    outgoingLight*=(.71+.29*sky)*contact;
-    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact*(.38+.62*groundProximity);
-    outgoingLight+=vec3(.82,.91,1.)*(strip*.27+sideWindow*.35);
-    outgoingLight+=vec3(.97,.57,.21)*rim*.23*smoothstep(.14,.7,reflected.x);
-    outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
-    outgoingLight+=vec3(1.,.96,.82)*railLight*panels*.43;
-    #include <opaque_fragment>
-   `);
-  };
+  finishLight.coatBall(finish,n);
   const m=mesh(sphere,finish);
   m.castShadow=castShadows;
   m.quaternion.copy(camera.quaternion);
-  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow.clone());sh.rotation.x=-Math.PI/2;
+  const sh=mesh(new T.PlaneGeometry(4.05,4.05),shadow.clone());sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
  // Rebuild the two practice paths once per failed attempt, never per frame.
@@ -801,6 +778,9 @@ export function build(canvas,carom){
   camera.fov=32+(landscape?55-32:58-32)*mix;
   camera.position.set(p.x+(e.x-p.x)*mix,p.y+(e.y-p.y)*mix,p.z+(e.z-p.z)*mix);
   look.set(e.tx*mix,e.ty*mix,e.tz*mix);
+  // Give shallow marks and contact shadows enough depth precision on
+  // devices that allocate a 16-bit depth surface. Preserve the low eye.
+  camera.near=Math.min(6,Math.max(.12,(camera.position.y-4)*.10));
   camera.lookAt(look);camera.updateMatrixWorld();
   middle=p.mid*(1-mix)+offset;
   city.offset.set(baseX+(yaw-orient())/tau,baseY);
@@ -999,11 +979,23 @@ export function build(canvas,carom){
    dirty=level!==(pools?1:0);
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
+   const radius=s.embedded?1.1:R;
+   const idling=guide&&!s.rollFrames;
+   labelBlend=idling?step(labelBlend,1):s.rollFrames&&!reduced.matches?Math.max(0,1-s.rollTime/5):0;
+   if(idling&&labelBlend<1)dirty=true;
    let origins;
    if(s.rollFrames){
     origins=rollOrigins.get(s.rollFrames);
     if(!origins){origins=[];rollOrigins.set(s.rollFrames,origins)}
    }
+   // While charging, the shaft moves but the rack usually stays fixed.
+   // Check actual coordinates so a hand placement still updates its neighbours.
+   const relight=!idling||staticCount!==s.balls.length||s.balls.some((b,i)=>{
+    const model=models[i];
+    return !model||model.n!==b.n||model.m.visible===!!b.out||!b.out&&(
+     model.m.position.x!==b.x||model.m.position.z!==b.z||model.m.position.y!==radius||!!b.height||!!b.drop)
+   });
+   staticCount=idling?s.balls.length:0;
    s.balls.forEach(({x,z,out,n,drop=0,height=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();sh.material.dispose();models[i]=null;
@@ -1015,18 +1007,16 @@ export function build(canvas,carom){
     if(out)return;
     const dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);
     if(origins){
-     rollDelta.fromArray(tapeRoll(s.rollFrames,i,s.rollTime,s.rollWorld,R)).normalize();
+     rollDelta.fromArray(tapeRoll(s.rollFrames,i,s.rollTime,s.rollWorld,radius,i===(s.cue||0)?s.rollSpin:null)).normalize();
      m.quaternion.copy(origins[i].q).premultiply(rollDelta)
-    }else if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/R);
-    if(!origins&&guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
-     m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
-    }
-    m.scale.setScalar(1-drop*.31);m.position.set(x,R+height-drop*1.62,z);sh.visible=drop<.24;
-    m.material.userData.lift.value=height;
-    sh.position.set(x+.09-height*keyLight.position.x/95,.03,z+.07-height*keyLight.position.z/95);
+    }else if(m.position.y&&d>.0001&&d<10)m.rotateOnWorldAxis(rollAxis.set(dz,0,-dx).normalize(),d/radius);
+    m.scale.setScalar(radius/R*(1-drop*.31));m.position.set(x,radius+height-drop*1.62,z);sh.visible=drop<.24;
+    if(relight)finishLight.nearby(m.material.userData.surface,s.balls,i,radius,colors);
+    const stray=(.14*radius+height)/95;
+    sh.position.set(x-stray*keyLight.position.x,.03,z-stray*keyLight.position.z);
     const contactShadow=ballShadow(height,drop);
     sh.material.opacity=contactShadow.opacity;
-    sh.scale.setScalar(contactShadow.scale)
+    sh.scale.setScalar(contactShadow.scale*radius/R)
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
@@ -1055,6 +1045,7 @@ export function build(canvas,carom){
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
+   finishLight.sync(city,stick,shaftDir,s.block?.83:follow?.opacity??1,labelBlend,1-.33*level);
    const motion=chargeClock(s);
    fibre(stick,shaftDir,s,litPools,litAmount,motion);
    if(guide&&s.block){
@@ -1155,6 +1146,7 @@ export function build(canvas,carom){
 export function overhead(canvas,carom){
  const art=pocketArt(canvas);
  const g=canvas.getContext('2d'),bg=document.createElement('canvas');
+ const markers=flatMarkers(T);
  const el=id=>document.getElementById(id);
  canvas.setAttribute('aria-label','2D 당구대');
  el('cueView').textContent='샷 방향';
@@ -1326,16 +1318,22 @@ export function overhead(canvas,carom){
     f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');
     circle(0,0,2.2,f);g.restore()
    }
-   for(const b of s.balls){
+   const ballRadius=s.embedded?1.1:R;
+   for(let j=0;j<s.balls.length;j++){
+    const b=s.balls[j];
     if(b.out)continue;
     g.save();ballOrigin(b);
     // Jump height is screen-up, independently of the label's roll angle.
     g.rotate(-rotation);g.translate(0,-(b.height||0)*.26);g.rotate(b.roll||0);
-    const size=1-(b.drop||0)*.94;g.scale(size,size);
+    const size=ballRadius/R*(1-(b.drop||0)*.94);g.scale(size,size);
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}
     if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
+    if(!b.n||carom&&b.n===1){
+     const turn=s.rollFrames&&tapeRoll(s.rollFrames,j,s.rollTime,s.rollWorld,ballRadius,j===(s.cue||0)?s.rollSpin:null);
+     markers(g,b.n,s.rollFrames,turn,R,rotation)
+    }
     // Keep the overhead lamp stationary while the painted stripe rolls.
     if(b.roll)g.rotate(-b.roll);
     const light=g.createRadialGradient(-.4,-.48,0,0,0,R);
