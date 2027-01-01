@@ -109,7 +109,10 @@ export function timeline(shot){
   targets.add(h.a===cue?h.n:h.a);
   return targets.size===2
  });
- const pot=pots.find(p=>!p.n)??pots.findLast(p=>p.n),hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
+ // The replay, audience and live close-up must agree on the deciding pot.
+ // Keep later drops on the full tape and always give a scratch priority.
+ const pot=pots.find(p=>!p.n)??pots.find(p=>p.n===shot.winning)??pots.findLast(p=>p.n);
+ const hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
  // Select at most one accent, once per live shot. Replays use this same decision.
  let reel=null,accent='';
  const roll=shot.lottery??1;

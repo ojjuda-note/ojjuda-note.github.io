@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=3';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=9';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=10';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix} from './impact.mjs?v=10';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d36';

@@ -123,3 +123,23 @@ test('camera follows the same path after seeking, in either frame encoding',()=>
   }
  }
 });
+import {winningBall} from '../games/billiards/reactions.mjs';
+import {rack} from '../games/billiards/physics.mjs';
+test('all three highlights stay on the winning 9 when 1 drops across the table five seconds later',()=>{
+ const base={...rack(9),shots:7,hand:false,balls:[{n:0,x:-10,z:.25},{n:1,x:5,z:0},{n:9,x:21,z:-.5}]};
+ const shot={...shoot(base,Math.PI/2,.8),base,lottery:0};
+ const before=structuredClone(shot.next);
+ shot.winning=winningBall(shot);
+ assert.equal(shot.winning,9);
+ const {pots,reel,accent,end}=timeline(shot);
+ assert.deepEqual(pots.map(p=>p.n),[9,1]);
+ assert(pots[1].t-pots[0].t>300);
+ assert.equal(reel.n,9);assert.equal(reel.t,pots[0].t);
+ assert.equal(accent,'');assert(end>=pots[1].t+pots[1].duration);
+ for(let cut=0;cut<3;cut++){
+  const state=structuredClone(base);
+  cinema(state,shot,reel.t,cut,false);
+  assert.equal(state.shotView.cut,cut);assert(state.shotView.x>20)
+ }
+ assert.deepEqual(shot.next,before)
+});
