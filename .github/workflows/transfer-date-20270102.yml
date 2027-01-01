@@ -1,0 +1,47 @@
+name: Transfer date data (one-time 20270102)
+on:
+  push:
+    branches: ['transfer/date-20270102-59cd80a7']
+    paths: ['.github/workflows/transfer-date-20270102.yml']
+permissions:
+  contents: write
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/transfer/date-20270102-59cd80a7'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify pinned input and reproduce reviewed change
+        shell: bash
+        env:
+          TZ: Asia/Seoul
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 1faedee49f390397ff089dfe2a9b4e6c6d96de62
+          cp ops/transfer-date-20270102.cjs "$RUNNER_TEMP/transfer-date-20270102.cjs"
+          git checkout --detach 1faedee49f390397ff089dfe2a9b4e6c6d96de62
+          test "$(git rev-parse HEAD:date/index.html)" = 85054dfe26db9b99bafbed6a5b54d9675042a14e
+          test "$(git rev-parse HEAD:features/date-guide/exclusions.json)" = 2849265950d0c0c9df5dcba25585fe5c94d7335c
+          test "$(git rev-parse HEAD:features/date-guide/places.json)" = a615a5d24e7224c619f84087bd3c8fbcc30298
+          test "$(git rev-parse HEAD:features/date-guide/registrations.js)" = 52868689ded945ab35181925d8963914236ae922
+          test "$(git rev-parse HEAD:features/doori/walks.json)" = 7558b8fc93ae59f3052da7159258a23b3bc4a856
+          test "$(git rev-parse HEAD:ops/date-guide-audit.json)" = 501d15ec54b62c05660c6b08c284c52ca10b4944
+          node "$RUNNER_TEMP/transfer-date-20270102.cjs"
+          python3 scripts/outing-registrations.py date
+          node features/date-guide/validate.mjs --write-exclusions
+          node features/date-guide/validate.mjs
+          git diff --check
+          test "$(git hash-object date/index.html)" = 847133114d4bfa4771c0f95c62492451079453a7
+          test "$(git hash-object features/date-guide/exclusions.json)" = dcc49ecd0996bb047b970304d251d7d27ba68465
+          test "$(git hash-object features/date-guide/places.json)" = 162b00b4130e3758adcb7ace9349c01e055bd21c
+          test "$(git hash-object features/date-guide/registrations.js)" = 9ef5f7af0fb89c179a1d06f344f0db25768cd81e
+          test "$(git hash-object features/doori/walks.json)" = beaa0ad9b7bc778a744f2603c5030de28af2da86
+          test "$(git hash-object ops/date-guide-audit.json)" = be912f4a9f68b813a857e5072bf53125500dd761
+          git switch 'transfer/date-20270102-59cd80a7'
+          git add -- date/index.html features/date-guide/exclusions.json features/date-guide/places.json features/date-guide/registrations.js features/doori/walks.json ops/date-guide-audit.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Transfer verified date data blobs'
+          git push origin HEAD:refs/heads/transfer/date-20270102-59cd80a7
