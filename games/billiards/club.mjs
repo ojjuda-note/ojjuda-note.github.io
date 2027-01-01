@@ -5,7 +5,7 @@ import {timeline,decorate,cinema,closePass,passTime,finishTime,pocketView,contac
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=22';
+import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=23';
 import {crowdVoice} from './crowd.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d47';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
@@ -411,7 +411,8 @@ function sound(type,v,ball,event){
    try{
     const stroke=clip?.replay?clip:host?host.anim():clip;
     const spin=stroke?.contact;
-    if(stroke?.frames?.[1]?.height>0)sound('jump',v,ball,event);
+    const jump=jumpStrength(stroke?.frames,v);
+    if(jump>0)sound('jump',jump,ball,event);
     const tip=tipMix(spin||[],Math.min(1,v/155),index);
     const dust=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
     const tipTake=remember(event,'tip',()=>library.choose(pick,tip.key.slice(0,-1)));

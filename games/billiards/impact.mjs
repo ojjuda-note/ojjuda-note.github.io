@@ -71,6 +71,18 @@ const thin=['hit5','hit9','hit8','hit4','hit7','hit11','hit6','hit10','hit13','h
 const solid=['hit17','hit20','hit2','hit15','hit23','hit18','hit24','hit3','hit21','hit16','hit22','hit19'];
 const softRail=['rail3','rail7','rail2','rail9','rail5','rail6'];
 const firmRail=['rail11','rail4','rail8','rail','rail12','rail10'];
+// Read only the initial rise. The first World sample is much earlier than
+// the standalone one. Later bounces must not make a flat strike sound airborne.
+export function jumpStrength(frames,speed){
+ let peak=0;
+ for(let i=1;i<(frames?.length??0);i++){
+  const h=frames[i].height;
+  if(!(h>peak))break;
+  peak=h
+ }
+ // Ignore a skim at cloth level. Reach full emphasis at one ball diameter.
+ return speed*Math.max(0,Math.min(1,(peak-.12)/(2.24-.12)))
+}
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0,studio=false){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
