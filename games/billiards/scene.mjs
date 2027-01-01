@@ -1,6 +1,6 @@
 import {clarity,focusArt} from './event-fade.mjs?v=1';
 import {closingView} from './finale.mjs?v=1';
-import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=10';
+import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=11';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
 import {presentation} from './presentation.mjs?v=2';
@@ -1222,7 +1222,11 @@ export function jumpLens(lens,aspect,view,cue){
  lens.lookAt(cx,cy,cz);lens.updateMatrixWorld()
 }
 
-// The same game controller drives canvas on devices without a WebGL context.
+// Limit the impulse to two CSS pixels on the overhead table.
+function overheadKick(s,height,manual,reduced){
+ if(!s.kick||manual||reduced||s.shotView||s.opening||s.arrivalProgress!=null)return 0;
+ return Math.max(-2,Math.min(2,s.kick*Math.min(.004*height,3)))
+}
 export function overhead(canvas,carom){
  const art=pocketArt(canvas);
  const g=canvas.getContext('2d'),bg=document.createElement('canvas');
@@ -1231,7 +1235,8 @@ export function overhead(canvas,carom){
  canvas.setAttribute('aria-label','2D 당구대');
  el('cueView').textContent='샷 방향';
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
- let reel=null;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ let reel=null,restAngle=0;
  let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day='night',dirty=true;
  let plate=null,stamp=null;
  const source=deckArt(repaint);
@@ -1248,7 +1253,7 @@ export function overhead(canvas,carom){
   const top=side?6:document.querySelector('header').getBoundingClientRect().bottom+6;
   const bottom=side?h-6:document.querySelector('footer').getBoundingClientRect().top-6;
   const width=side?w-210:w-12,height=bottom-top;
-  ox=w/2;oy=(top+bottom)/2;rot=width>height?Math.PI/2:0;
+  ox=w/2;oy=(top+bottom)/2;restAngle=rot=width>height?Math.PI/2:0;
   base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
   z=1;px=py=0;dirty=true;
   bg.width=bg.height=1024;
@@ -1270,11 +1275,11 @@ export function overhead(canvas,carom){
  }
  // Keep one full-resolution copy for a fixed overhead shot. Moving
  // cameras and cushion deformations always use the original drawing.
- function surface(s){
+ function surface(s,kick){
   const fixed=s.rollFrames&&!s.shotView&&!s.opening&&s.arrivalProgress==null&&!s.marks?.length;
   const key=fixed?[base,z,rot,px,py,s.missionPocket,s.secondPocket,s.missionZone].join('|'):null;
   if(key&&key===stamp&&!plate.isContextLost?.()){
-   g.save();g.resetTransform();g.drawImage(plate.canvas,0,0);g.restore();
+   g.save();g.resetTransform();g.drawImage(plate.canvas,0,kick*dpr);g.restore();
    return
   }
   g.drawImage(bg,-150,-150,300,300);
@@ -1296,7 +1301,7 @@ export function overhead(canvas,carom){
    const [x,y,r]=s.missionZone;
    g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle='#72ecff';g.lineWidth=.22;g.stroke();
   }
-  if(!key||g.isContextLost?.())return;
+  if(kick||!key||g.isContextLost?.())return;
   if(!plate){
    plate=document.createElement('canvas').getContext('2d');
    if(!plate)return;
@@ -1389,6 +1394,9 @@ export function overhead(canvas,carom){
     }
     return
    }
+   // Translate the cloth and its balls together for this draw only.
+   // The cached surface, pointer conversion and saved aim stay at rest.
+   const kick=overheadKick(s,h,z!==1||rot!==restAngle||px!==0||py!==0,reduced?.matches);
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
@@ -1407,12 +1415,12 @@ export function overhead(canvas,carom){
     const ratio=Math.min(w,h)/[19+4*u,41-7*u,46+8*u][view.cut];
     reel={x:view.x,z:view.z,ratio,sin:Math.sin(rotation),cos:Math.cos(rotation)};
     g.translate(ox,oy);g.scale(ratio,ratio);g.rotate(rotation);g.translate(-view.x,-view.z)
-   }else{g.translate(ox+px,oy+py);g.scale(base*z,base*z);g.rotate(rot)}
+   }else{g.translate(ox+px,oy+py+kick);g.scale(base*z,base*z);g.rotate(rot)}
    art(s.tricks?.[0]??s.wake,(x,z)=>{
     const m=g.getTransform();
     return [(m.a*x+m.c*z+m.e)/dpr,(m.b*x+m.d*z+m.f)/dpr,Math.hypot(m.a,m.b)*R/dpr]
    });
-   surface(s);
+   surface(s,kick);
    if(s.focus)s.focus.markers.forEach((b,i)=>{
     g.beginPath();g.arc(b.x,b.z,1.5,0,tau);g.lineWidth=.25;
     g.strokeStyle=i?'#7cefff':'#ffcd63';g.stroke()

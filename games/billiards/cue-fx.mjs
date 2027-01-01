@@ -187,7 +187,7 @@ export function cueFX(T,scene,stick,texture){
    }
    dust.visible=true;dust.material.opacity=opacity;
    pose.quaternion.copy(camera.quaternion);
-   grains(cloud,1,(i,x,y,z,size)=>{
+   grains(cloud,n,(i,x,y,z,size)=>{
     pose.position.set(x,y,z);
     pose.scale.setScalar(size);
     set(dust,i,i%4===0?0x689cde:max?0xc6f6ff:0xb1daff)
@@ -209,9 +209,9 @@ export function strikeCloud({origin,angle,power,contact,age}){
  return {origin,angle,age,tip:tipPoint(origin,angle,contact),p,max,n,fan,flash,
   waveRadius:1.14+(max?9:6)*p*u,waveOpacity,opacity:(.34+.65*p)*(1-t)**1.45}
 }
-function grains({age,angle,tip,p,n,fan},stride,emit){
+function grains({age,angle,tip,p,fan},count,emit){
  const {x,h,z}=tip,{u,t,sweep,width,rise,span}=fan,sn=Math.sin(angle),cs=Math.cos(angle);
- for(let i=0;i<n;i+=stride){
+ for(let i=0;i<count;i++){
   const a=i*2.39996,r=span*(.25+(i*17%29)/34);
   const left=(Math.sin(a)*width+sweep)*r,back=(.25+Math.cos(a)*.68)*r;
   const height=h+u*((.4+p*2.6)*((i*37%53)/53)+rise)-t*t*1.3;
@@ -240,7 +240,9 @@ export function flatStrike(g,chalk,rotation){
  }
  g.globalAlpha=opacity;
  const sn=Math.sin(rotation),cs=Math.cos(rotation);
- grains(cloud,Math.ceil(n/14),(i,x,y,z,size)=>{
+ // Keep existing grains when the player adds power. Changing the stride
+ // at 15, 29 and 43 grains used to drop nearly half the visible cloud.
+ grains(cloud,Math.min(n,Math.ceil(4+10*p)),(i,x,y,z,size)=>{
   const height=(y-tip.h)*.26;
   g.fillStyle=i%3===0?'#88b6e9':max?'#d7ffff':'#cce4ff';
   g.beginPath();g.arc(x-sn*height,z-cs*height,.06+.09*size,0,2*Math.PI);g.fill()

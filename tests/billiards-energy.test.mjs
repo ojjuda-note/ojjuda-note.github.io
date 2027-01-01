@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dragPower,powerPercent,band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
-import {strikeCloud,strands,tipPoint} from '../games/billiards/cue-fx.mjs';
+import {strikeCloud,strands,tipPoint,flatStrike} from '../games/billiards/cue-fx.mjs';
 import {pullVoice} from '../games/billiards/impact.mjs';
 
 test('all 100 power settings meet their exact seven charge bands in both directions',()=>{
@@ -277,5 +277,41 @@ test('overhead current follows the displayed band near 90% in both directions',(
  `);
  for(const charge of [.9,.9000000000000002,.9049,.905,.91,.99,1,.99,.91,.9049,.9,0]){
   assert.equal(draw(band,cssTint,{charge,pulse:3}),powerPercent(charge)>=91?14:0)
+ }
+});
+
+test('flat chalk grows with the pull and keeps a stable subset across strength changes',()=>{
+ const count=(power,contact,rotation)=>{
+  const cloud={power,contact,age:.5,origin:{x:1,z:8},angle:-.17};
+  let n=0;
+  const g={save(){},restore(){},beginPath(){},stroke(){},fill(){n++},
+   arc(x,y,r){assert.ok(Number.isFinite(x+y+r)&&r>0)}};
+  flatStrike(g,cloud,rotation);
+  return n
+ };
+ for(const contact of [[0,0],[0,-1,1],[.7,.2,37],[-.5,-.5,60]]){
+  let last=0;
+  for(let i=0;i<=1000;i++){
+   const n=count(i/1000,contact,0);
+   assert.ok(n>=last&&n<=14);
+   assert.equal(n,count(i/1000,contact,Math.PI/2));
+   last=n
+  }
+  assert.equal(last,14)
+ }
+});
+test('overhead recoil is small, reversible and suppressed by manual views or reduced motion',()=>{
+ const src=readFileSync(new URL('../games/billiards/scene.mjs',import.meta.url),'utf8');
+ const offset=Function('return '+src.slice(src.indexOf('function overheadKick('),src.indexOf('export function overhead(')))();
+ const strong={kick:recoil(83,1)};
+ for(const height of [320,726,1024,2160]){
+  const dy=offset(strong,height,false,false);
+  assert.ok(dy>0&&dy<=2);
+  assert.equal(offset({...strong,kick:-strong.kick},height,false,false),-dy);
+  assert.equal(offset(strong,height,true,false),0);
+  assert.equal(offset(strong,height,false,true),0);
+  for(const t of [0,59,185,300])assert.equal(offset({kick:recoil(t,1)},height,false,false),0);
+  for(const state of [{},{kick:0},{...strong,shotView:{}},{...strong,opening:{}},{...strong,arrivalProgress:.5}])
+   assert.equal(offset(state,height,false,false),0)
  }
 });
