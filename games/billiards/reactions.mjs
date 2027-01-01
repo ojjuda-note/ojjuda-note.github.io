@@ -44,18 +44,91 @@ export function winningBall(shot){
  if(shot.world?shot.won:shot.next?.winner===base.turn)return base.rule
 }
 export function birdCount(misses){return misses===2?2:1}
-// No random timer: each missed turn is attributed to its shooter. Keep
-// variations separate so the same gag cannot recur within five shots.
-export function missSequence(){
- const streak=[0,0],last=new Map();
+// Match a sound to a resolved stroke. These tests never affect the ruling.
+// Coordinates in the embedded tape are ten times the standalone table units.
+function throughGap(shot,ci){
+ const {frames,world,base}=shot,k=ci*3,scale=world?.1:1;
+ const diameter=world?2.2:2.24;
+ for(let i=1;i<frames.length;i++){
+  const a=frames[i-1],b=frames[i];
+  if(a.height||b.height)continue;
+  const dx=(b[k]-a[k])*scale,dz=(b[k+1]-a[k+1])*scale;
+  const len=Math.hypot(dx,dz);
+  if(len<.01)continue;
+  let left=false,right=false;
+  for(let n=0;n<base.balls.length;n++){
+   if(n===ci||base.balls[n].out)continue;
+   const j=n*3,x=(a[j]-a[k])*scale,z=(a[j+1]-a[k+1])*scale;
+   const along=(dx*x+dz*z)/len,across=(dx*z-dz*x)/len;
+   if(along<-.35||along>len+.35||Math.abs(across)<diameter||Math.abs(across)>diameter+.65)continue;
+   if(across<0)left=true;else right=true;
+   if(left&&right)return true
+  }
+ }
+ return false
+}
+function nearFinish(base,valid){
+ if(base.carom||base.missionPocket||valid.length!==1||valid[0]!==base.rule)return false;
+ const ball=base.balls.find(b=>b.n===base.rule&&!b.out),cue=base.balls[0];
+ if(!ball)return false;
+ const x=ball.x-cue.x,z=ball.z-cue.z,d=Math.hypot(x,z);
+ if(d>14||d<2)return false;
+ return [[25,50],[-25,50],[25,-50],[-25,-50],[25.6,0],[-25.6,0]].some(([px,pz])=>{
+  const u=px-ball.x,v=pz-ball.z,r=Math.hypot(u,v);
+  return r>0&&r<10&&x*u+z*v>.95*d*r
+ })
+}
+function comicKind(shot,result,valid,repeat){
+ const {base,frames,events,world,power}=shot,ci=base.cue||0,k=ci*3;
+ const pots=events.filter(e=>world?e.t==='pocket':e.type==='pot').map(e=>world?base.balls[e.b].n:e.n);
+ if(!base.carom&&base.rule===8&&pots.includes(8)&&!valid.includes(8)&&
+   (world?shot.lost:shot.next?.winner===1-base.turn))return 'cat';
+ if(result.scratch)return pots.length===1&&pots[0]===0?'ghost':'';
+ if(repeat&&result.hit)return 'polish';
+ if(shot.thinking>=25000)return 'seat';
+ if(nearFinish(base,valid))return 'fizzle';
+ if(!result.hit){
+  const rails=events.filter(e=>world?e.t==='cush'&&e.b===ci:e.type==='rail'&&e.n===0);
+  const a=frames[0],b=frames.at(-1);
+  if(rails.length>=3&&Math.hypot(a[k]-b[k],a[k+1]-b[k+1])*(world?.1:1)<2.2){
+   // Exclude rebounds straight back and forth along one axis.
+   const scale=world?.1:1;
+   if(frames.some(f=>Math.abs(f[k]-a[k])*scale>12)&&
+      frames.some(f=>Math.abs(f[k+1]-a[k+1])*scale>22))return 'whirl'
+  }
+  if(throughGap(shot,ci))return 'net';
+  if(power<=.12&&!rails.length)return 'turtle';
+  const cue=base.balls[ci];
+  if(base.balls.some((b,i)=>i!==ci&&!b.out&&(base.carom||valid.includes(b.n))&&
+    Math.hypot(cue.x-b.x,cue.z-b.z)<5))return 'snail';
+  if(power>=.94&&rails.length>=2)return 'paper';
+  return 'crow'
+ }
+ return power>=.94&&events.filter(e=>world?e.t==='cush':e.type==='rail').length>=3?'paper':''
+}
+
+// Per-player streaks, shared scene cooldown. Count skipped shots, but don't
+// consume a scene when its probability check fails or effects are disabled.
+export function comicSequence(random=Math.random){
+ const last=new Map(),fouls=[false,false],streak=[0,0];
  let turn=0;
- return (owner,{hit,scratch})=>{
+ return (shot,valid,allowed=true)=>{
+  if(!shot?.byPlayer||shot.base.online||shot.demo||shot.replay)return;
+  const result=shotResult(shot),owner=shot.base.turn;
+  const foul=shot.world?!!shot.foul:!!shot.next?.hand;
+  const repeat=foul&&fouls[owner];
+  fouls[owner]=foul;
   turn++;
-  if(hit||scratch){streak[owner]=0;return 0}
-  const scene=Math.min(3,++streak[owner]);
-  if(turn-(last.get(scene)??-6)<=5)return 0;
-  last.set(scene,turn);
-  return scene
+  const birds=streak[owner]=result.hit||result.scratch?0:Math.min(3,streak[owner]+1);
+  if(!allowed||shot.scored||shot.winning||shot.won)return;
+  const chance=random();
+  if(chance>=.3)return;
+  const name=comicKind(shot,result,valid,repeat);
+  if(!name||((name==='net'||name==='whirl')&&chance>=.04))return;
+  const key=name==='crow'?name+birds:name;
+  if(turn-(last.get(key)??-6)<=5)return;
+  last.set(key,turn);
+  return {name,birds:name==='crow'?birds:0}
  }
 }
 export function birdMotion(misses,t,w){

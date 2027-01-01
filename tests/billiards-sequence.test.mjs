@@ -142,14 +142,69 @@ test('pull reuses one source, silences on cancel, late cleanup ignores the next 
  voice.stop(true);assert.equal(detached.length,4);
  starts[1].onended();assert.equal(stops.at(-1),1.025)
 });
-import {missSequence,birdMotion} from '../games/billiards/reactions.mjs';
-test('misses belong to the striker, suppress recent repeats and never count scratches',()=>{
- const next=missSequence(),miss={hit:false,scratch:false};
- assert.equal(next(0,miss),1);assert.equal(next(1,miss),0);
- assert.equal(next(0,miss),2);assert.equal(next(1,{...miss,scratch:true}),0);
- assert.equal(next(0,miss),3);assert.equal(next(0,miss),0);
- assert.equal(next(1,miss),1);assert.equal(next(0,{...miss,hit:true}),0);
- assert.equal(next(0,miss),0);assert.equal(next(0,miss),2);
+import {comicSequence,birdMotion} from '../games/billiards/reactions.mjs';
+import {rack,shoot,targets} from '../games/billiards/physics.mjs';
+const X=Math.PI/2;
+const cases={
+ cat:[8,[[0,-1,0],[8,5,0],[1,0,37]],X,.4],
+ ghost:[9,[[0,15,0],[1,0,37]],X,.3],
+ turtle:[9,[[0,-4,0],[1,14,0]],X,.05],
+ snail:[9,[[0,-2,15],[1,1,15]],0,.21],
+ paper:[9,[[0,-1,20],[1,-10,-38]],X,1],
+ net:[9,[[0,-6,12],[1,0,14.6],[2,0,9.4]],X,.14],
+ fizzle:[9,[[0,10,0],[9,20,0]],0,.2],
+ polish:[9,[[0,-1,0],[2,5,0],[1,0,37]],X,.4],
+ crow:[9,[[0,-1,10],[1,-10,-38]],X,.2],
+ seat:[9,[[0,1,10],[1,-10,-38]],X,.22,26000],
+ whirl:[9,[[0,0,0],[1,-22,-45]],.288,.975]
+}
+function run([rule,balls,a,power,thinking=0]){
+ const base={...rack(rule),shots:7,hand:false,balls:balls.map(([n,x,z])=>({n,x,z}))};
+ const shot={base,byPlayer:true,power,thinking,...shoot(base,a,power),lottery:1};
+ shot.scored=!!scoringRun(null,shot).count;
+ return shot
+}
+
+test('comic sounds require resolved events and match real local shots without modifying them',()=>{
+ for(const [name,row] of Object.entries(cases)){
+  const shot=run(row),valid=targets(shot.base),before=structuredClone(shot);
+  const next=comicSequence(()=>.01);
+  if(name==='polish')next(shot,valid,false);
+  assert.equal(next(shot,valid)?.name,name);
+  assert.deepEqual(shot,before);
+  for(const flag of ['demo','replay','scored','winning'])assert.equal(comicSequence(()=>0)({...shot,[flag]:true},valid),undefined);
+  assert.equal(comicSequence(()=>0)({...shot,byPlayer:false},valid),undefined);
+  assert.equal(comicSequence(()=>0)({...shot,base:{...shot.base,online:true}},valid),undefined);
+  assert.equal(comicSequence(()=>0)(shot,valid,false),undefined)
+ }
+});
+test('comic probabilities, player streaks and the previous five shots are respected',()=>{
+ const miss=run(cases.crow),scratch=run(cases.ghost);
+ const other=shot=>({...shot,base:{...shot.base,turn:1}});
+ const next=comicSequence(()=>0);
+ assert.equal(next(miss,[1]).birds,1);
+ assert.equal(next(other(miss),[1]),undefined);
+ assert.equal(next(miss,[1]).birds,2);
+ assert.equal(next(other(scratch),[1]).name,'ghost');
+ assert.equal(next(miss,[1]).birds,3);
+ assert.equal(next(miss,[1]),undefined);
+ assert.equal(next(other(miss),[1]).birds,1);
+ assert.equal(next({...miss,scored:true,events:[{type:'hit',from:0,n:1}]},[1]),undefined);
+ assert.equal(next(miss,[1]),undefined);
+ assert.equal(next(miss,[1]).birds,2);
+ for(const [name,count] of [['net',4],['whirl',4],['crow',30],['ghost',30]]){
+  const q=run(cases[name]),valid=targets(q.base);
+  assert.equal(Array.from({length:100},(_,i)=>comicSequence(()=>i/100)(q,valid)).filter(Boolean).length,count)
+ }
+});
+test('only actual consecutive fouls by the same shooter trigger polishing',()=>{
+ const foul=run(cases.polish),next=comicSequence(()=>0);
+ assert(!next(foul,[1]));
+ assert(!next({...foul,base:{...foul.base,turn:1}},[1]));
+ assert.equal(next(foul,[1]).name,'polish');
+ const standing={...foul,world:true,base:{...foul.base,carom:true,cue:1},
+  events:[{t:'hit',a:1,b:0}],foul:true},embedded=comicSequence(()=>0);
+ assert(!embedded(standing,[]));assert.equal(embedded(standing,[]).name,'polish')
 });
 test('third miss lands on the rail, turns, lifts off, and clears narrow screens',()=>{
  for(const w of [320,390,768]){
