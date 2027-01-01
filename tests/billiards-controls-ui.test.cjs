@@ -16,6 +16,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   const fixtureRoute=route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});};
   await context.route('**/*',fixtureRoute);
   await require('./billiards-lobby-ui.cjs')(context);
+  await require('./billiards-online-ui.cjs')(browser,world,fixtureRoute);
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    if(window===window.top)return;
