@@ -13,7 +13,7 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=27';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=28';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
@@ -1704,6 +1704,13 @@ function frame(base,frames,t,world,marks){
    }
    const q=to>from?Math.max(0,(t-from)/(to-from)):0;
    x=ax+(bx-ax)*q;z=az+(bz-az)*q
+  }
+  // Reach the mouth on the audio event without moving before the hit.
+  const entry=world&&!base.online&&frames.pocketEntries?.[j];
+  if(entry&&!out&&t>=entry.start){
+   const u=entry.t>entry.start?Math.min(1,(t-entry.start)/(entry.t-entry.start)):1;
+   x=(entry.ax+(entry.x-entry.ax)*u)/10-25;
+   z=(entry.az+(entry.z-entry.az)*u)/10-50
   }
   return {...ball,x,z,out,height:j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks)}
  })}

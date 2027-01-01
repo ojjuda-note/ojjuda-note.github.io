@@ -51,6 +51,8 @@ export function contactPoint(base,frames,e,world=false){
  const bx=centers?centers[2]/10:sample(3*b),bz=centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
+ const entry=kind==='pot'&&world&&!base.online&&frames.pocketEntries?.[b];
+ if(entry){x=entry.x/10-25;z=entry.z/10-50}
  const speed=e.v/(world?10:1),energy=clamp((speed||0)/160);
  let angle=0,cut=0,reject;
  if(kind==='hit'){
@@ -120,7 +122,7 @@ function scoringPath(shot,pot,contacts,rails,at,impulse){
  const hit=contacts.find(h=>h.t<pot.t&&(h.a===n||h.n===n));
  if(!hit)return;
  const direct=(hit.a===cue||hit.n===cue)&&hit===contacts[0];
- const start=Math.floor(hit.t),end=Math.min(pot.t,frames.length-1);
+ const start=Math.floor(hit.t),end=Math.min(Math.ceil(pot.t),frames.length-1);
  if(start<0||end<=start)return;
  const [x,z]=at(cue,0),[a,b]=at(cue,start);
  const [u,v]=at(n,start),[r,s]=at(n,end);
@@ -232,7 +234,9 @@ export function timeline(shot){
    }
   }
   if(kind!=='pot'&&kind!=='pocket')continue;
-  const i=Math.ceil(t),[x,z]=at(n,i),[u,w]=at(n,i-2);
+  const entry=world&&!base.online&&frames.pocketEntries?.[e.b];
+  const i=entry?t:Math.ceil(t),[u,w]=at(n,Math.ceil(t)-2);
+  const [x,z]=entry?[entry.x/10-25,entry.z/10-50]:at(n,i);
   const hole=holes.find(([a,b])=>Math.hypot(x-a,z-b)<5);
   if(!hole)continue;
   const [cx,cz]=hole,dx=x-cx,dz=z-cz,r=Math.hypot(dx,dz);
@@ -266,7 +270,9 @@ export function timeline(shot){
  if(hit||pot){
   const t=pot?.t??hit.t,n=scoreHit?cue:pot?.n??hit.n;
   const begin=Math.max(0,Math.floor(t)-62);
-  const [x,z]=at(n,Math.floor(t)),[u,w]=at(n,Math.max(0,Math.floor(t)-10));
+  const entry=pot&&world&&!base.online&&frames.pocketEntries?.[base.balls.findIndex(b=>b.n===n)];
+  const [x,z]=entry?[entry.x/10-25,entry.z/10-50]:at(n,Math.floor(t));
+  const [u,w]=at(n,Math.max(0,Math.floor(t)-10));
   const start=hit&&at(n,Math.floor(hit.t));
   const long=pot&&start&&Math.hypot(x-start[0],z-start[1])>35;
   const combo=pot&&hit&&hit.a!==0&&hit.n!==0;

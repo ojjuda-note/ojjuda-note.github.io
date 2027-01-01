@@ -295,3 +295,26 @@ test('a rounded jaw exit and an adjacent flat rail stay distinct at full and rep
   }
  }
 });
+test('the deciding eight stays visible at the pocket when the event falls on a recording tick',()=>{
+ const judge=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return ea')();
+ const st=init('pool8');st.inHand=false;st.breakShot=false;st.shots=2;
+ st.groups={p1:'solid',p2:'stripe'};
+ const x=.16770554054528475,z=-.24923895066604018,p=.9775001905392855;
+ const a=Math.atan2(25.6-x,z),round=v=>Math.round(v*1e6)/1e6;
+ st.balls=[st.balls[0],st.balls.find(b=>b.id===8)];
+ Object.assign(st.balls[0],{x:250+10*x,y:500+10*z});
+ Object.assign(st.balls[1],{x:250+10*(x+(25.6-x)*.48),y:500+10*z*.52});
+ const q={dx:round(Math.sin(a)),dy:round(-Math.cos(a)),v:Math.round(40+800*p+1400*p*p)};
+ const base={rule:8,turn:0,balls:st.balls.map(b=>({n:b.id}))};
+ const tape=sim(st,q),before=JSON.stringify(tape),won=judge(st,tape).st.over?.winner==='p1';
+ assert(won);
+ const shot={...tape,base,world:true,scored:won,won};shot.winning=winningBall(shot);
+ const e=tape.events.find(ev=>ev.t==='pocket'),data=timeline(shot),pot=data.pots[0];
+ assert.equal(e.s,60);assert.equal(pot.n,8);assert.equal(pot.t,e.s/10);
+ assert.equal(chooseScene(shot,data).kind,'winner');
+ const point=contactPoint(base,tape.frames,e,true),f=tape.frames.find(f=>!f[5]);
+ almost(point.x,f[3]/10-25,.00001);almost(point.z,f[4]/10-50,.00001);
+ almost(data.reel.x,point.x);almost(data.reel.z,point.z);
+ assert.equal(JSON.stringify(tape),before);assert(!before.includes('pocketEntries'));
+ assert.equal(sim(st,q,true,true).frames.pocketEntries,undefined)
+});
