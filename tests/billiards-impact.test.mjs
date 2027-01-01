@@ -269,3 +269,25 @@ test('pull accelerates one pulse, then releases before contact and disconnects o
  update(.2);first.onended();sources[1].onended();update(.4);assert.equal(sources.length,3);
  ctx.state='suspended';update(1);assert(sources[2].end<.43)
 });
+
+test('multiple rolling targets use audible energy after projection, zoom and rotation',()=>{
+ const a=[0,0,0,-21,0,0,9,0,0],b=[0,0,0,-22,0,0,10,0,0];
+ const world=f=>f.map((v,i)=>i%3===2?1:(v+(i%3?50:25))*10);
+ for(const zoom of [1,3,6])for(const sign of [-1,1]){
+  const table={audioPan:x=>sign*Math.max(-.9,Math.min(.9,x*zoom/25)),audioDepth:()=>0};
+  const expected=(table.audioPan(-21.5)+table.audioPan(9.5))*.39;
+  for(const embedded of [true,false]){
+   const [cue,m]=rollMix(embedded?world(a):a,embedded?world(b):b,embedded,0,table,1,.5);
+   assert.equal(cue,null);assert(Math.abs(m.pan-expected)<1e-10);
+   assert(Math.abs(m.level-.021*.82*Math.hypot(60,60)/125)<1e-10)
+  }
+ }
+ const table={audioPan:x=>Math.sign(x)*.9,audioDepth:x=>Math.sign(x)*50};
+ const near=60**2,far=(60*.64)**2;
+ const [,m]=rollMix(a,b,false,0,table,1,.5);
+ assert(Math.abs(m.pan-.78*.9*(far-near)/(near+far))<1e-10);
+ assert(Math.abs(m.level-.021*Math.sqrt(near+far)/125)<1e-10);
+ assert(Math.abs(m.cutoff-(640+3400*60/105)*(near+.73*far)/(near+far))<1e-8);
+ const [,fast]=rollMix(a,[0,0,0,-22,0,0,11,0,0],false,0,table,1,.5);
+ assert(fast.pan>0&&fast.level<=.021)
+});

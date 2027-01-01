@@ -928,7 +928,7 @@ export function build(canvas,carom){
    return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x-centerX,eye.y-R,eye.z-centerZ)
   },
   audioPan(x,z){
-   const p=new V(x,R,z).project(lens);
+   const p=projected.set(x,R,z).project(lens);
    return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
   },
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},

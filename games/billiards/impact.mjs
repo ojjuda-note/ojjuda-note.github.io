@@ -266,20 +266,26 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
   const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
   if(!Number.isFinite(v)||v<1.2)continue;
-  const w=v*v,group=groups[slot]??={x:0,z:0,w:0,peak:0};
-  // Sample the same fractional frame as the rendered balls (slow motion and replay).
-  group.x+=(a[j]+(b[j]-a[j])*phase)*w;
-  group.z+=(a[j+1]+(b[j+1]-a[j+1])*phase)*w;
-  group.w+=w;
+  // Project each ball before combining. Perspective and screen-edge
+  // clamping can place the world-space average on the wrong side.
+  let x=a[j]+(b[j]-a[j])*phase,z=a[j+1]+(b[j+1]-a[j+1])*phase;
+  if(world){x=x/10-25;z=z/10-50}
+  const distance=distanceMix(table.audioDepth?.(x,z));
+  const w=v*v,energy=w*distance.level**2;
+  const group=groups[slot]??={pan:0,cutoff:0,energy:0,peak:0};
+  // Weight stereo position and brightness by audible power. Keep
+  // pre-distance power for the shared limiter so distant balls fade.
+  group.energy+=energy;
+  const share=energy/group.energy;
+  group.pan+=(table.audioPan(x,z)-group.pan)*share;
+  group.cutoff+=(distance.cutoff-group.cutoff)*share;
   group.peak=Math.max(group.peak,v);total+=w
  }
  return groups.map((g,index)=>{
   if(!g)return null;
-  const x=g.x/g.w/(world?10:1)-(world?25:0),z=g.z/g.w/(world?10:1)-(world?50:0);
-  const distance=distanceMix(table.audioDepth?.(x,z));
-  return {speed:g.peak,pan:table.audioPan(x,z)*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*distance.cutoff,
+  return {speed:g.peak,pan:g.pan*.78,cutoff:(640+3400*Math.min(1,g.peak/105))*g.cutoff,
    rate:.82+.26*Math.min(1,g.peak/134),offset:index*.417,
-   level:.021*distance.level*Math.sqrt(g.w)/Math.max(125,Math.sqrt(total))}
+   level:.021*Math.sqrt(g.energy)/Math.max(125,Math.sqrt(total))}
  })
 }
 
