@@ -3,9 +3,9 @@
 export const strokeMS=150;
 // Quantise a presentation deadline to a nearby refresh. Never rewind a
 // skipped shot or slow an online clock to catch up a late frame.
-export function contactFrame(deadline,stamp){
+export function contactFrame(deadline,stamp,unstruck=false){
  const offset=stamp-deadline;
- return offset>=-8&&offset<34?stamp:deadline
+ return offset>=-8&&(unstruck||offset<34)?stamp:deadline
 }
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};

@@ -15,7 +15,7 @@ import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=3';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=25';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
-import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
+import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=35';
 import {crowdVoice} from './crowd.mjs?v=4';
@@ -1673,7 +1673,7 @@ function tick(time){
  else aimSince=null;
  if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
  if(anim&&clip?.replay){resetPlayback();restoreResult(clip);clip=null}
- if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
+ if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time,true);
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
  const worldRolling=anim&&anim.strike==null;
  if(!worldRolling&&(!clip||(clip.replay?clip.paused!=null:time<clip.start)))endRoll();

@@ -207,3 +207,32 @@ test('the next charge layer rises during the outgoing fade, even on a MAX step d
   }
  }
 });
+
+test('late first local cue frames cannot consume the flight to the rack or reset an online clock',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const src=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const from=src.indexOf('let h=Math.max(0,m-l);const windup=');
+ const to=src.indexOf(' // An online shot keeps advancing',from);
+ assert.ok(from>0&&to>from);
+ const step=Function('k','p','m','l','Jt','requestAnimationFrame','f',
+  src.slice(from,to)+';return {start:l,position:k.anim.position}');
+ for(const lag of [0,8,34,219,450,1200]){
+  const t=150+lag,game={mode:'local',anim:{}};
+  const first=step(game,false,t,0);
+  assert.equal(first.position,0);
+  assert.equal(first.start,lag);
+  assert.equal(contactFrame(150,t,true),t);
+  for(const dt of [16,150,220,450]){
+   const next=step(game,true,t+dt,first.start);
+   assert.ok(Math.abs(next.position-dt*.06)<1e-8);
+   assert.equal(next.start,lag)
+  }
+  const online=step({mode:'online',anim:{}},false,t,0);
+  assert.equal(online.start,0);
+  assert.ok(Math.abs(online.position-(t-140)*.06)<1e-8)
+ }
+ assert.equal(contactFrame(150,141,true),150);
+ assert.equal(contactFrame(150,142,true),142);
+ const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ assert.match(club,/!clip\.replay&&!clip\.struck\)clip\.start=contactFrame\(clip\.start,time,true\)/)
+});
