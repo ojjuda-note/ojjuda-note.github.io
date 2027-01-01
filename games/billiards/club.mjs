@@ -339,7 +339,7 @@ if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
 let pendingCue,bankAttack,queuedRail;
 function silence(){
- bankAttack=null;queuedRail=null;pendingCue?.();
+ bankAttack=null;queuedRail=null;breakVoices.clear();pendingCue?.();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -595,7 +595,7 @@ function sound(type,v,ball,event,events,batch){
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
   const start=clock=>{
-   const when=event?.bankTime!=null?bankStart(event,events,clock):t;
+   const when=event?.bankTime!=null?bankStart(event,events,clock):(clock??t);
    src.start(when+mix.delay);
    contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
   };
@@ -666,8 +666,9 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  const anim=host.anim();
  if(kind==='hit'&&!audibleHit(anim?.events,event))return true;
  // The host still delivers each physical contact on its original tick.
- // Only the local mixer can look ahead to the paired cushion.
- if(!host.online&&!host.watching&&event?.bankTime!=null&&anim?.frames===frames&&anim?.events){
+ // Group only local opening contacts and paired banks in the mixer.
+ if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
+    (event?.bankTime!=null||kind==='hit'&&event&&s.shots===0&&!s.carom&&event.s===anim.events[0]?.s)){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
  const point=event&&frames&&contactPoint(s,frames,event,true);
@@ -1416,6 +1417,7 @@ function replayPosition(reel,index,series){
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
+const breakVoices=new Set();
 // A 5 ms gap can straddle two refreshes. Schedule the paired cushion
 // on the audio clock as soon as the hit arrives. The replay cursor still
 // advances at visual time, so a seek between contacts hears the rail.
@@ -1423,6 +1425,35 @@ function tableContact(shot,type,v,e){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail===e){queuedRail=null;return true}
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
+ // A straight break can deliver all eight selected impacts on one
+ // solver tick. Keep their individual positions, levels and delays.
+ // Later ticks (including glancing breaks) must wait for their own frame.
+ if(type==='hit'&&world&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null){
+  if(breakVoices.delete(e))return true;
+  if(e===events[0]){
+   breakVoices.clear();
+   const group=[];
+   for(const hit of events){
+    if(hit.t!=='hit'||hit.s!==e.s||hit.bankTime!=null)break;
+    if(audibleHit(events,hit))group.push(hit);
+    if(group.length===8)break
+   }
+   if(group.length===8){
+    const batch=[];
+    const accepted=sound(type,v,at,e,events,batch);
+    if(!batch.length)return accepted;
+    for(const hit of group.slice(1)){
+     const point=contactPoint(base,frames,hit,true);
+     if(sound(type,hit.v/10,point,hit,events,batch))breakVoices.add(hit)
+    }
+    // Reserve four render blocks for the break only when
+    // multiple voices actually survived the limit.
+    const clock=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
+    for(const start of batch)try{start(clock)}catch{}
+    return true
+   }
+  }
+ }
  const rail=events[1];
  if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
     rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>e.bankTime)||
@@ -1454,7 +1485,7 @@ function replaySound(shot,t,ending=false,balls){
  // A seek, restart or new tape must still discard the previous mix.
  const nextAngle=shot.reel&&shot.cursor&&shot.seekAt==null&&shot.cut===shot.audioCut+1;
  if(start){
-  queuedRail=null;
+  queuedRail=null;breakVoices.clear();
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
   const seek=replayPosition(shot.reel,shot.seekAt??0,shot.series);

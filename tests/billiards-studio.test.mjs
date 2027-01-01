@@ -516,3 +516,43 @@ test('a prepared bank hit reserves the final voice before scheduling the rail',a
  voices.stop();
  assert.equal(voices.admits('rail',1),true)
 });
+
+test('a full simultaneous break preserves the eight offsets even as the audio clock advances',async()=>{
+ const {contactVoices}=await import('../games/billiards/impact.mjs');
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function('host','s','contacts','remember','hitOrder','audibleHit','contactMix',`
+  const calls=[],audio={state:'running',currentTime:2,sampleRate:48000,createBufferSource:node,createGain:node,createBiquadFilter:node};
+  function node(){
+   return {gain:{},frequency:{},playbackRate:{},Q:{},connect:()=>node(),start(t){calls.push(t);audio.currentTime+=.003},stop(){},disconnect(){}}
+  }
+  const document={},enabled=true,output={},room=null,arcade=false,table={};
+  const hits={hit:0},library={choose:()=>1,get:()=>{audio.currentTime+=.01;return 1}};
+  const pick=null,distanceMix=()=>({level:1,cutoff:1}),breakVoices=new Set();
+  const hostShot=anim=>({...anim,base:s,world:true}),contactPoint=(b,f,e)=>({x:e.b,z:0});
+  let queuedRail,pendingCue,last;
+  ${src.slice(src.indexOf('function sound(type,'),src.indexOf('let lift=0;'))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  return {calls,breakVoices,replay:e=>tableContact(hostShot(host.anim()),'hit',e.v/10,e)}
+ `);
+ for(const mode of ['local','online','observer','replay','busy','split','carom','later','mute']){
+  const events=Array.from({length:12},(_,i)=>Object.freeze({s:mode==='split'&&i>=8?133:132,t:'hit',b:1,v:100+i}));
+  const anim={events,frames:Array(200)},host={anim:()=>anim,sound:()=>mode!=='mute',
+   online:mode==='online',watching:mode==='observer',registerImpact(fn){this.play=fn}};
+  const s={online:host.online,carom:mode==='carom',shots:mode==='later'?1:0};
+  const voices=contactVoices();
+  if(mode==='busy')for(let i=0;i<3;i++)voices.track({stop(){}},()=>{});
+  const {calls,breakVoices,replay}=setup(host,s,voices,shotSounds(),hitOrder,audibleHit,contactMix);
+  const grouped=['local','replay','busy'].includes(mode);
+  const count=mode==='busy'?5:mode==='mute'?0:8;
+  for(const e of events){
+   if(mode==='replay'){if(audibleHit(events,e))replay(e)}
+   else host.play('hit',e.v,[0,0,0,1,1,0],1,e,anim.frames);
+   if(e===events[0])assert.equal(calls.length,grouped?count:Math.min(count,1),mode)
+  }
+  assert.equal(breakVoices.size,0);
+  assert.equal(calls.length,count,mode);
+  if(grouped)assert.ok(Math.abs(calls[0]-(2+count*.01+512/48000))<1e-9);
+  if(grouped)assert.deepEqual(calls.map(t=>Math.round((t-calls[0])*1e6)),[0,1500,3000,4500,6000,8000,10000,12000].slice(0,count));
+  voices.stop()
+ }
+});
