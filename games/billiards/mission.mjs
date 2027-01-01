@@ -20,7 +20,7 @@ export function missionCleared(shot,i){
  const stage=missionStages[i],events=shot.events,target=stage.second?2:1;
  const contact=events.findIndex(e=>e.type==='hit');
  const pot=events.findIndex(e=>e.type==='pot'&&e.n===target);
- if(contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
+ if(events.some(e=>e.type==='off')||contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
  if(stage.kick&&!bottomFirst(events))return false;
  if(stage.bank&&!events.slice(contact+1,pot).some(e=>e.type==='rail'&&e.n===1))return false;
  if(stage.second&&!events.slice(contact+1,pot).some(e=>e.type==='hit'&&e.from===1&&e.n===2))return false;
@@ -43,6 +43,7 @@ function bottomFirst(events){
 }
 export function lesson(shot,missionIndex){
  const events=shot.events;
+ if(events.some(e=>e.type==='off'))return '큐 각도나 힘을 줄여서 테이블 안에 착지시켜 보세요.';
  if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
  const stage=missionStages[missionIndex],target=stage.second?2:1;
  const first=events.findIndex(e=>e.type==='hit');

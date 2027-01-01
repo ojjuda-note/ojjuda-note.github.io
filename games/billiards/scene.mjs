@@ -2,7 +2,7 @@ import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d27';
+import {R,holes,guideSegments} from './physics.mjs?v=3d28';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -595,6 +595,11 @@ export function build(canvas,carom){
  }
  for(const part of stick.children)part.castShadow=castShadows;
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
+ const arcGeometry=new T.BufferGeometry();
+ const arcPoints=new T.BufferAttribute(new Float32Array(3*1444),3);
+ arcGeometry.setAttribute('position',arcPoints);
+ const arcLine=new T.Line(arcGeometry,new T.LineBasicMaterial({color:0xffdf93,transparent:true,opacity:.92}));
+ arcLine.frustumCulled=false;arcLine.visible=false;scene.add(arcLine);
  const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
  // Gold identifies the incoming ball, cyan the contacted ball.
  const highlights=[0xffcd63,0x7cefff].map(color=>{
@@ -807,7 +812,7 @@ export function build(canvas,carom){
     origins=rollOrigins.get(s.rollFrames);
     if(!origins){origins=[];rollOrigins.set(s.rollFrames,origins)}
    }
-   s.balls.forEach(({x,z,out,n,drop=0},i)=>{
+   s.balls.forEach(({x,z,out,n,drop=0,height=0},i)=>{
     if(models[i]&&models[i].n!==n){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
     }
@@ -823,8 +828,8 @@ export function build(canvas,carom){
     if(!origins&&guide&&d<.0001&&!carom&&n&&m.quaternion.angleTo(camera.quaternion)>.005){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
-    m.scale.setScalar(1-drop*.31);m.position.set(x,R-drop*1.62,z);sh.visible=drop<.24;
-    sh.position.set(x+.09,.03,z+.07);sh.scale.setScalar(1-drop*.72)
+    m.scale.setScalar(1-drop*.31);m.position.set(x,R+height-drop*1.62,z);sh.visible=drop<.24;
+    sh.position.set(x+.09+height*.1,.03,z+.07+height*.08);sh.scale.setScalar((1-drop*.72)/(1+.11*height))
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
@@ -836,20 +841,26 @@ export function build(canvas,carom){
    if(zone.visible){const [x,z,r]=s.missionZone;zone.position.set(x,.065,z);zone.scale.setScalar(r)}
    missionMarker.visible=!s.shotView&&!!s.missionPocket&&s.winner===null;
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],.62,s.missionPocket[1]);
+   arcLine.visible=false;
    stick.visible=guide||stroke!==null;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const c=s.balls[s.cue||0],d=new V(-Math.sin(a),.079,Math.cos(a)).normalize();
+    const c=s.balls[s.cue||0],d=new V(-Math.sin(a),contact[2]?Math.tan(contact[2]*Math.PI/180):.079,Math.cos(a)).normalize();
     const [english,follow]=contact;
     stick.position.set(c.x+Math.cos(a)*english*.7,R+follow*.7,c.z+Math.sin(a)*english*.7)
       .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
-    const c=s.balls[s.cue||0],{q,object,cue,stop}=guideSegments(s,a,contact,p);
+    const c=s.balls[s.cue||0],{q,object,cue,stop,path}=guideSegments(s,a,contact,p);
     const end=!s.online&&stop||q;
     ring.material.color.set(end===q?0xfffdf0:0xffb34a);
     lines[0].material.color.set(end===q?0xfff5df:0xffbf6a);
-    ring.position.set(end.x,R,end.z);line(lines[0],c.x,c.z,end.x,end.z);
+    ring.position.set(end.x,R+(end.h||0),end.z);
+    if(path){
+     lines[0].visible=false;arcLine.visible=true;
+     path.forEach(({x,h,z},i)=>arcPoints.setXYZ(i,x,R+h,z));
+     arcGeometry.setDrawRange(0,path.length);arcPoints.needsUpdate=true
+    }else line(lines[0],c.x,c.z,end.x,end.z);
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
@@ -1011,8 +1022,11 @@ export function overhead(canvas,carom){
    }
    const c=s.balls[s.cue||0];
    if(guide){
-    const {q,object,cue,stop}=guideSegments(s,a,contact,p),end=!s.online&&stop||q;
-    line(c.x,c.z,end.x,end.z,.12,end===q?'#ffffeb':'#ffbf6a');
+    const {q,object,cue,stop,path}=guideSegments(s,a,contact,p),end=!s.online&&stop||q;
+    if(path){
+     g.beginPath();g.moveTo(c.x,c.z);for(const point of path)g.lineTo(point.x,point.z);
+     g.lineWidth=.14;g.strokeStyle='#ffdf93';g.stroke()
+    }else line(c.x,c.z,end.x,end.z,.12,end===q?'#ffffeb':'#ffbf6a');
     g.beginPath();g.arc(end.x,end.z,R,0,tau);g.stroke();
     if(object)line(...object,.14,'#ffdc66');
     if(cue)line(...cue,.14,'#a4f5fc')
@@ -1026,7 +1040,8 @@ export function overhead(canvas,carom){
     g.save();g.translate(b.x,b.z);
     if(s.opening){const u=s.opening.travel;g.rotate(-rot*(1-u)+.14*u*(1-u)*4);g.scale(1,1/(1-.79*u));g.translate(0,-.78*u)}
     g.rotate(-rotation+(b.roll||0));const size=1-(b.drop||0)*.94;g.scale(size,size);
-    circle(.18,.26,1.23,'#0005');
+    if(b.height){circle(.18+b.height*.1,.26+b.height*.08,1.23/(1+b.height*.11),'#0005');g.translate(0,-b.height*.26)}
+    else circle(.18,.26,1.23,'#0005');
     circle(0,0,R,carom?['ivory','#ffc840','#db2724','#db2724'][b.n]:colors[b.n>8?b.n-8:b.n]);
     g.clip();
     if(!carom&&b.n>8){g.fillStyle='ivory';g.fillRect(-R,-R,2*R,.48);g.fillRect(-R,.64,2*R,.48)}

@@ -23,6 +23,8 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #disc{width:156px;height:156px;position:relative;margin:18px auto;border-radius:50%;background:ivory;outline:1px solid #9da5ae;outline-offset:-27px}
 #disc i{width:22px;height:22px}
+#liftControl:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;color:#ffdea0}#liftControl input,#liftTip{grid-column:1/-1;width:100%;margin:0}#liftControl input{touch-action:none;min-height:34px;accent-color:#e5bc70}#liftTip{font-size:14px;color:#e2eceb}#english{overflow-y:auto}#english:has(#liftControl:not([hidden]))>p:first-of-type{display:none}
+@media(max-height:440px){#english:has(#liftControl:not([hidden])) #disc{float:left;margin:8px 18px 0 4px}#liftControl:not([hidden]){display:block}#liftTip{display:none}#english .row{clear:both}}
 #english #spinValue{margin:4px 0;font-variant-numeric:tabular-nums}
 @media(max-height:540px){#english{padding:12px}#english #disc{width:112px;height:112px;margin:10px auto}#english h2,#english p{margin:4px 0}}
 @media(max-height:340px){#english{padding:8px}#english #disc{width:76px;height:76px;margin:4px auto;outline-offset:-13px}#english h2,#english p{margin:2px 0}}
@@ -167,7 +169,7 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 <div class="row"><button hidden id="heckle">훈수 켜짐</button><button id="flair" aria-pressed="true">특수 효과 켜짐</button></div>
 <button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
-<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
+<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
 <dialog id="precision" aria-labelledby="precisionTitle"><h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p><label for="strength">샷의 힘 <output id="strengthValue" for="strength">30%</output></label><input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30"><div class="scale"><span>섬세하게</span><span>강하게</span></div><div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
@@ -182,6 +184,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d33').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d34').catch(e=>{console.error(e);failed()})
 </script></html>
 

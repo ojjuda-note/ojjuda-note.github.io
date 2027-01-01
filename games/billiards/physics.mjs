@@ -1,3 +1,4 @@
+import {launch,advance} from './stroke.mjs?v=1';
 // Coordinates in tenths of the original 500 x 1000 playfield. Positive z faces the break end.
 export const R=1.12, D=R*2, holes=[[-25,-50],[25,-50],[-25,50],[25,50],[-25.6,0],[25.6,0]];
 const len=Math.hypot, group=n=>n<8?1:2;
@@ -42,8 +43,8 @@ export function resolve(s,balls,events){
   const next={...s,balls,team:[...s.team],shots:s.shots+1,hand:false};
   const p=s.turn,first=events.find(e=>e.type==='hit'),sunk=events.filter(e=>e.type==='pot').map(e=>e.n);
   const contact=events.indexOf(first),badFirst=!first||!targets(s).includes(first.n);
-  const foul=sunk.includes(0)||badFirst||!events.some((e,i)=>i>contact&&['rail','pot'].includes(e.type));
-  let note=sunk.includes(0)?'흰 공이 빠졌어요':!first?'공을 맞히지 못했어요':badFirst?'먼저 맞힐 공이 달라요':foul?'쿠션에 닿지 않았어요':'';
+  const off=events.some(e=>e.type==='off'),foul=off||sunk.includes(0)||badFirst||!events.some((e,i)=>i>contact&&['rail','pot'].includes(e.type));
+  let note=off?'흰 공이 테이블을 벗어났어요':sunk.includes(0)?'흰 공이 빠졌어요':!first?'공을 맞히지 못했어요':badFirst?'먼저 맞힐 공이 달라요':foul?'쿠션에 닿지 않았어요':'';
   if(s.rule===9&&sunk.includes(9)){
     if(foul)spot(next,9);else next.winner=p;
   }
@@ -64,18 +65,22 @@ export function resolve(s,balls,events){
   return {next,note};
 }
 // Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
-export function shoot(s,angle,power,side=0,top=0){
-  return simulate(s,angle,power,side,top,true);
+export function shoot(s,angle,power,side=0,top=0,lift=0){
+  return simulate(s,angle,power,side,top,true,lift);
 }
-function simulate(s,angle,power,side,top,capture){
+function simulate(s,angle,power,side,top,capture,lift=0,preview=false){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
+  const flight=lift||top<-.90001?launch(speed,Math.min(75,Math.max(0,lift)),side,top):null;
+  const sin=Math.sin(angle),cos=Math.cos(angle);
+  let free=!!flight;
   const record=()=>{
     if(!capture)return;
     const frame=new Array(balls.length*3);
     let index=0;
     for(const b of balls){frame[index++]=b.x;frame[index++]=b.z;frame[index++]=b.out?1:0}
+    if(flight)frame.height=flight.h;
     frames.push(frame);
   };
   const rails=[['x',25,'vx','vz'],['z',50,'vz','vx']];
@@ -90,12 +95,26 @@ function simulate(s,angle,power,side,top,capture){
     for(let index=0;index<balls.length;index++){
       const b=balls[index];
       if(b.out)continue;
-      if(!b.vx&&!b.vz)continue;
+      if(index===0&&flight&&(free||flight.h||flight.up)){
+        const land=advance(flight,dt,clothDeceleration);
+        if(land&&land.speed>7)events.push({type:'land',n:0,t:Math.max(events.at(-1)?.t??0,t-land.rest),v:land.speed});
+        if(free){
+          b.vx=sin*flight.forward+cos*flight.right;
+          b.vz=-cos*flight.forward+sin*flight.right;
+        }
+      }
+      const flying=index===0&&flight&&flight.h>0;
+      if(!b.vx&&!b.vz&&!flying)continue;
       const v=len(b.vx,b.vz);
-      if(!v)continue;
-      const k=Math.max(0,1-clothDeceleration(v)*dt/v);
+      const k=index===0&&(free||flying)?1:Math.max(0,1-clothDeceleration(v)*dt/v);
       b.vx*=k;b.vz*=k;b.x+=b.vx*dt;b.z+=b.vz*dt;
       moving=true;
+      if(flying&&flight.h>1.45){
+        if(Math.abs(b.x)>25||Math.abs(b.z)>50){
+          b.out=true;events.push({type:'off',n:0,t,v});
+        }
+        continue
+      }
       if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
         b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
       }
@@ -127,11 +146,29 @@ function simulate(s,angle,power,side,top,capture){
         changed[index]=1;events.push({type:'rail',n:b.n,t,v:impact,wall:axis==='x'?(sign>0?'right':'left'):(sign>0?'bottom':'top')});
       }
     }
+    if(changed[0])free=false;
     for(let i=0;i<balls.length;i++){
       const a=balls[i];if(a.out)continue;
       for(let j=i+1;j<balls.length;j++){
         const b=balls[j];if(b.out)continue;
         const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
+        if(i===0&&flight?.h>0){
+          // Use the sphere normal including height, not a flat overlap test.
+          const h=flight.h,dist=Math.sqrt(l2+h*h);
+          if(dist>=D)continue;
+          const nx=x/dist,nz=z/dist,ny=h/dist;
+          const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz-flight.up*ny;
+          const fix=(D-dist+.00001)*.5;
+          a.x-=fix*nx;a.z-=fix*nz;b.x+=fix*nx;b.z+=fix*nz;
+          flight.h+=fix*2*ny;
+          if(v<=0)continue;
+          const impulse=v*.982;
+          a.vx-=impulse*nx;a.vz-=impulse*nz;flight.up+=impulse*ny;
+          b.vx+=impulse*nx;b.vz+=impulse*nz;
+          free=false;touched=true;changed[i]=changed[j]=1;
+          events.push({type:'hit',from:0,n:b.n,t,v});
+          continue
+        }
         if(l2>=D*D&&!a.vx&&!a.vz&&!b.vx&&!b.vz)continue;
         // Rewind free travel to the first contact within this step. A fast
         // glancing hit can enter and leave the contact circle between samples.
@@ -163,18 +200,20 @@ function simulate(s,angle,power,side,top,capture){
         // Reapplying the tangential velocity made thin cuts faster than the shot.
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
-        if(i===0)touched=true;
+        if(i===0){touched=true;free=false}
         // Apply the change in velocity only over the post-impact interval.
         a.x+=(tx-impulse*nx)*back;a.z+=(tz-impulse*nz)*back;
         b.x+=impulse*nx*back;b.z+=impulse*nz*back;
         events.push({type:'hit',from:a.n,n:b.n,t:Math.max(events.at(-1)?.t??0,t-back),v});
       }
     }
+    if(preview&&(changed[0]||cue.out||!moving))break;
     side*=.999;top*=.9978;
     if(!(step%6))record();
     if(!moving)break;
   }
   record();
+  if(preview)return {frames,events};
   return {frames,events,...resolve(s,balls.map(({n,x,z,out})=>({n,x,z,out:!!out})),events)};
 }
 export function ray(s,a,radius=R){
@@ -306,7 +345,14 @@ export function plan(s,level){
 
 
 // Short direction hints only. Never extend through another ball or a rail.
-export function guideSegments(s,a,[english,follow]=[0,0],power=0){
+export function guideSegments(s,a,[english,follow,lift=0]=[0,0],power=0){
+ if(!s.embedded&&!s.online&&(lift||follow<-.90001)){
+  const {frames,events}=simulate(s,a,power||.65,english,follow,true,lift,true);
+  const path=frames.map(f=>({x:f[0],z:f[1],h:f.height||0}));
+  const q=path.at(-1),event=events.find(e=>e.type!=='land');
+  if(event?.type==='hit')q.hit=s.balls.find(b=>b.n===event.n);
+  return {path,q,short:!event,stop:event?null:q,kind:event?.type}
+ }
  const host=s.embedded,online=s.online,radius=host?1.1:R;
  const origin=s.balls[s.cue||0];
  const q=ray(s,a,radius),dx=Math.sin(a),dz=-Math.cos(a);

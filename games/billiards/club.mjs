@@ -3,9 +3,9 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=5';
 import {impactBank,contactMix} from './impact.mjs?v=4';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d29';
-import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
-import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
+import {build,overhead} from './scene.mjs?v=3d30';
+import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d28';
+import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d20';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -164,6 +164,7 @@ function roll(shot,at){
  if(!a||!b)return endRoll();
  let total=0,peak=0;
  for(let j=0;j<a.length;j+=3){
+  if(!world&&!j&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
   const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
   total+=v;peak=Math.max(peak,v)
@@ -269,9 +270,20 @@ host?.registerImpact?.((kind,speed,positions,id)=>{
  if(!positions||!Number.isFinite(positions[id*3]))return false;
  return sound(kind,speed/10,{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
 });
-function spin(x=0,y=0){
+let lift=0;
+$('liftControl').hidden=!!host;
+function updateLift(value){
+ lift=host?0:Number(value);
+ $('lift').value=String(lift);
+ $('liftValue').textContent=lift+'°';
+ $('lift').setAttribute('aria-valuetext',lift+'도');
+ $('liftTip').textContent=top<-.90001&&lift<8?'너무 낮게 치면 공이 들릴 수 있어요':lift&&Math.abs(side)>.05?'옆당점과 각도로 휘는 정도를 조절해요':lift?'강하게 치면 공이 튀어 올라요':'큐를 세우고 옆당점을 주면 공이 휘어요';
+ dirty=true
+}
+$('lift').oninput=()=>updateLift($('lift').value);
+function spin(x=0,y=0,tilt=lift){
  dirty=true;
- const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;
+ const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;updateLift(tilt);
  for(const el of [$('spot'),$('disc')]){el.style.setProperty('--x',50+side*39+'%');el.style.setProperty('--y',50-top*39+'%')}
  const xPct=Math.round(side*100),yPct=Math.round(top*100);
  $('spinValue').textContent=(xPct===0?'좌우 중앙':(xPct<0?'왼쪽 ':'오른쪽 ')+Math.abs(xPct)+'%')+' · '+(yPct===0?'상하 중앙':(yPct<0?'아래 ':'위 ')+Math.abs(yPct)+'%');
@@ -279,7 +291,7 @@ function spin(x=0,y=0){
 function aim(){
  const c=cue(),valid=s.carom?[]:targets(s);
  const b=s.balls.find(b=>!b.out&&(s.carom?b.n===2:valid.includes(b.n)));
- angle=b?Math.atan2(b.x-c.x,c.z-b.z):0;spin();dirty=true;
+ angle=b?Math.atan2(b.x-c.x,c.z-b.z):0;spin(0,0,0);dirty=true;
 }
 function sync(){
  const st=host.read();if(st===source)return;source=st;
@@ -334,7 +346,7 @@ tip.onclick=()=>{
 $('ignore').onclick=()=>{advice.close();offer=null;syncPal()};
 $('follow').onclick=()=>{
  if(!advice.open||!offer||!pal||!ready())return;
- advice.close();angle=offer.aim;spin(0,offer.top);followed=true;hit(offer.power/100)
+ advice.close();angle=offer.aim;spin(0,offer.top,0);followed=true;hit(offer.power/100)
 };
 function react(won){
  if(!followed)return;
@@ -386,17 +398,17 @@ function arrange(shot){
 }
 function hit(p){
  if(note.includes('두께')||note==='쿠션 방향')until=0;
- const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
+ const a=angle;contact=[side,top,lift];lastAim=a;lastStriker=p;
  const localStroke=!host&&(!s.turn||level<0)&&haptics;
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
   else {feedback(p);if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
-  const shot=shoot(s,a,p,side,top);
+  const shot=shoot(s,a,p,side,top,lift);
   if(table.zoomLevel()>1.01&&!moving)table.home()
   last=arrange({...shot,base:s,direction:angle});clip={...last,start:now()+140,event:0,localStroke};
  }
- spin();dirty=true
+ spin(0,0,0);dirty=true
 }
 const crowd=$('crowd'),gallery=crowd.cloneNode(true);
 gallery.id='gallery';$('guide').after(gallery);
@@ -525,7 +537,7 @@ function frame(base,frames,t,world){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
-  return {...ball,x,z,out}
+  return {...ball,x,z,out,height:j||world?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
  })}
 }
 // Frame intervals are kept on this device for the last uninterrupted shot.
@@ -633,6 +645,8 @@ function tick(time){
     const impact=frame(clip.base,clip.frames,e.t*60,clip.world);
     const target=impact.balls.find(b=>b.n===e.n);
     const sourceBall=e.type==='hit'&&impact.balls.find(b=>b.n===e.from);
+    if(e.type==='land'){sound('rail',e.v,target);continue}
+    if(e.type==='off')continue;
     sound(e.type,e.v,sourceBall&&target?{x:(target.x+sourceBall.x)/2,z:(target.z+sourceBall.z)/2}:target);
    }
   }
@@ -646,7 +660,7 @@ function tick(time){
      if(!missionWon)showTrail=true;s=clip.next;
      s.turn=0;s.hand=false;s.winner=missionWon?0:1;
      if(missionWon)finishStage()
-     toast(missionWon?'성공!':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
+     toast(missionWon?'성공!':clip.events.some(e=>e.type==='off')?'흰 공이 테이블을 벗어났어요':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
      openMenu()
     }else{
      s=clip.next;
@@ -719,7 +733,7 @@ function tick(time){
   draw={...draw,arrivalProgress};
   show=false
  }
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
+ if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top,lift]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
   if(timings.length>100)timings.shift()
@@ -817,13 +831,16 @@ canvas.onpointerup=e=>{
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
 function charge(p){
- const path=p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top],p):null;
- pullHint=path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
+ const path=p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
+ pullHint=path?.path?flightHint(path):path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
  hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
  const label=power.querySelector('span');label.textContent=p?Math.round(p*100)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
  if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
  dirty=true
+}
+function flightHint(path){
+ return path.short?'테이블 위에서 멈춰요':path.kind==='off'?'장외 주의':path.kind==='pot'?'흰 공 포켓 주의':path.q.hit?path.q.hit.n+'번 공 접촉':'쿠션 방향'
 }
 function contactReadout(q){
  if(!q.hit)return '쿠션 방향';
@@ -834,7 +851,10 @@ function contactReadout(q){
 }
 function fineAim(delta){
  angle+=delta;dirty=true;
- if(!s.online)toast(contactReadout(ray(s,angle,s.embedded?1.1:undefined)))
+ if(!s.online){
+  const path=guideSegments(s,angle,[side,top,lift]);
+  toast(path.path?flightHint(path):contactReadout(path.q))
+ }
 }
 function openPrecision(){
  if(!canAdjust())return;
@@ -847,8 +867,8 @@ function refreshStrength(){
  const strength=$('strength').value;
  $('strengthValue').textContent=strength+'%';
  $('strength').setAttribute('aria-valuetext',strength+'%');
- const guide=guideSegments(s,angle,[side,top],Number(strength)/100);
- $('strengthHint').textContent=guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
+ const guide=guideSegments(s,angle,[side,top,lift],Number(strength)/100);
+ $('strengthHint').textContent=guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
 $('strength').oninput=refreshStrength;
 $('precisionCancel').onclick=()=>precision.close();
@@ -935,7 +955,7 @@ for(const [id,x,y] of [['spinLeft',-.1,0],['spinRight',.1,0],['spinUp',0,.1],['s
 }
 $('disc').onpointerdown=e=>{if(e.button!==0)return;$('disc').setPointerCapture(e.pointerId);$('disc').onpointermove(e)};
 $('disc').onpointermove=e=>{if(!(e.buttons&1)||!$('disc').hasPointerCapture(e.pointerId))return;const r=$('disc').getBoundingClientRect();spin((e.x-r.x-r.width/2)/(r.width*.391),(r.height/2-e.y+r.y)/(r.height*.391))};
-$('reset').onclick=()=>spin();$('ok').onclick=()=>$('english').close();
+$('reset').onclick=()=>spin(0,0,0);$('ok').onclick=()=>$('english').close();
 // World events use 600 Hz ticks, standalone events use seconds.
 const moment=$('moment');
 function listMoments(){
@@ -951,7 +971,7 @@ function listMoments(){
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):
-   type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':'';
+   type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':type==='land'?'흰 공 착지':type==='off'?'장외':'';
   if(label){
    const text=t.toFixed(2)+'초 · '+label;
    moment.add(new Option(text,String(t)));

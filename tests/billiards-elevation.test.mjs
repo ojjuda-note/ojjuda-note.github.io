@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {shoot,rack,guideSegments} from '../games/billiards/physics.mjs';
+import {missionRack,missionCleared} from '../games/billiards/mission.mjs';
+const height=r=>Math.max(...r.frames.map(f=>f.height||0));
+test('flat stroke remains unchanged, low miscue lifts and settles',()=>{
+ const s=rack(9);
+ assert.deepEqual(shoot(s,0,.7,0,-.8),shoot(s,0,.7,0,-.8,0));
+ assert.equal(height(shoot(s,0,.7,0,-.8)),0);
+ const shot=shoot(s,0,.7,0,-1);
+ assert(height(shot)>0&&shot.events.some(e=>e.type==='land'));
+ assert.equal(shot.frames.at(-1).height,0)
+});
+test('jump clears a blocking ball that a level stroke hits',()=>{
+ const s=rack(9);s.balls=s.balls.slice(0,3);
+ Object.assign(s.balls[1],{x:0,z:5});Object.assign(s.balls[2],{x:0,z:-35});
+ const first=r=>r.events.find(e=>e.type==='hit')?.n;
+ assert.equal(first(shoot(s,0,1)),1);
+ const shot=shoot(s,0,1,0,0,45);
+ assert.equal(first(shot),s.balls[2].n);
+ assert.equal(guideSegments(s,0,[0,0,45],1).q.hit.n,first(shot))
+});
+test('opposite spin mirrors the airborne and curved approach in a mission',()=>{
+ const s=missionRack(0);
+ const a=shoot(s,0,.52,.8,0,55),b=shoot(s,0,.52,-.8,0,55);
+ assert(a.frames[30][0]>s.balls[0].x+.2);
+ for(let i=0;i<=30;i++){
+  assert(Math.abs(a.frames[i][0]+b.frames[i][0]-2*s.balls[0].x)<1e-6);
+  assert.equal(a.frames[i].height,b.frames[i].height)
+ }
+});
+test('flying beyond rails is a foul, never a mission clear',()=>{
+ const s=rack(9);s.balls[0].x=18;
+ const r=shoot(s,Math.PI/2,1,0,0,45);
+ assert(r.events.some(e=>e.type==='off'));assert(r.next.hand);assert(!r.next.balls[0].out);
+ assert(!missionCleared({events:[{type:'hit',n:1},{type:'pot',n:1},{type:'off'}]},0))
+});
+test('preview follows the shot until contact across power, elevation and spin',()=>{
+ const s=rack(9),snapshot=JSON.stringify(s);
+ for(const angle of [5,15,30,45,60,75])for(const p of [.05,.3,.65,.85,1])for(const side of [-1,-.5,0,.5,1]){
+  const preview=guideSegments(s,.18,[side,0,angle],p),r=shoot(s,.18,p,side,0,angle);
+  assert.equal(preview.kind,r.events.find(e=>e.type!=='land')?.type);
+  assert(r.frames.length<1442);
+  assert(r.frames.every(f=>f.every(Number.isFinite)&&Number.isFinite(f.height)&&f.height>=0));
+  for(const [i,pt] of preview.path.slice(0,-1).entries()){
+   assert.equal(pt.x,r.frames[i][0]);assert.equal(pt.z,r.frames[i][1]);assert.equal(pt.h,r.frames[i].height)
+  }
+ }
+ assert.equal(JSON.stringify(s),snapshot)
+});
