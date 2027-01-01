@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
+import {dragPower,powerPercent,band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
 import {strikeCloud,strands,tipPoint} from '../games/billiards/cue-fx.mjs';
 import {pullVoice} from '../games/billiards/impact.mjs';
 
@@ -94,4 +94,43 @@ test('MAX audio is sustained, retired on a step down and silent at least 48ms be
  pull.finish();
  assert(Math.abs((starts.at(-1).stopAt-audio.currentTime)-.102)<1e-6);
  pull.stop(true);assert(gains.every(g=>g.retired))
+});
+
+import {readFileSync} from 'node:fs';
+import {variations} from '../games/billiards/sound/studio.mjs';
+test('fractional drags switch the pull sample with the visible band and never round up to MAX',()=>{
+ const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const pick=variations(()=>.3);
+ const take=Function('pick','powerPercent',`
+  const audio={},library={get:(_,id)=>id};
+  ${club.slice(club.indexOf('const takePull='),club.indexOf('const rolling='))}
+  return takePull
+ `)(pick,powerPercent);
+ for(const direction of [1,-1]){
+  let previous=-1,sample;
+  for(let i=0;i<=10000;i++){
+   const p=(direction===1?i:10000-i)/10000;
+   const n=powerPercent(p),phase=band(p);
+   assert.equal(n,p===0?0:p===1?100:Math.min(99,Math.max(1,Math.round(p*100))));
+   assert.equal(phase,[0,20,40,60,80,90,99,100].findIndex(end=>n<=end));
+   if(phase!==previous&&n)sample=take('pull0',p);
+   if(n)assert.equal(Math.floor(+sample.split(':')[1]/2),Math.min(4,phase-1));
+   assert.equal(potential(p).p,p);previous=phase
+  }
+ }
+ assert.equal(powerPercent(.99999),99);
+ assert.equal(powerPercent(.00001),1)
+});
+
+test('fractional CSS pixel endpoints reach exact MAX but a shorter pull never latches it',()=>{
+ for(let width=280;width<=1024;width++)for(const start of [400,600,909.375]){
+  const full=Math.min(170,width*.4);
+  for(const d of [1,.999999,.995,.99,.21,.05,0]){
+   const end=start-full*d;
+   const power=dragPower(Math.hypot(0,end-start),width);
+   assert.equal(power===1,d===1);
+   assert.equal(potential(power).max,d===1);
+   assert(Math.abs(power-d)<1e-12)
+  }
+ }
 });

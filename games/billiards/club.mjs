@@ -3,11 +3,11 @@ import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,valid
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
-import {strokeMS,contactFrame,band,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=1';
+import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
 import {crowdVoice} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d43';
+import {build,overhead} from './scene.mjs?v=3d44';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -210,7 +210,7 @@ function prepareSound(){
  if(!enabled||document.hidden)return;
  for(const name of ['strike','surface','texture'])library.warm(name)
 }
-const takePull=(fallback,p)=>library.get(audio,pick('pull',p))??bufferFor(fallback);
+const takePull=(fallback,p)=>library.get(audio,pick('pull',powerPercent(p)/100))??bufferFor(fallback);
 const rolling=[null,null];
 let rollBus,lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0,reject:0,jump:0};
@@ -1207,7 +1207,7 @@ function charge(p,release=false){
  hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
  power.classList.toggle('maximum',!block&&p>=1&&arcade&&!reducedFX?.matches);
- const label=power.querySelector('span');label.textContent=p>=1?'MAX · 100%':p?Math.min(99,Math.round(p*100))+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
+ const label=power.querySelector('span');label.textContent=p>=1?'MAX · 100%':p?powerPercent(p)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
  if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
  dirty=true
 }
@@ -1333,7 +1333,7 @@ precision.addEventListener('close',()=>{
 power.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)openPrecision()}});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
 power.onpointerdown=e=>{if(e.button!==0||!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;dragState=s;drag=e};
-power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(Math.min(1,Math.hypot(e.x-drag.x,e.y-drag.y)/Math.min(170,innerWidth*.4)));if(force>.045)pulled=true}};
+power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(dragPower(Math.hypot(e.x-drag.x,e.y-drag.y),innerWidth));if(force>.045)pulled=true}};
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
  if(host)sync();
@@ -1518,7 +1518,7 @@ function openMenu(){
   const all=missionWon&&missionIndex===missionStages.length-1;
   $('title').textContent=all?'모든 미션 성공!':s.winner===null?missionStages[missionIndex].title:missionWon?'미션 성공!':'다시 도전';
   $('guide').textContent=all?missionStages.length+'개 미션을 모두 성공했어요.':missionWon?missionStages[missionIndex].title+' · '+cleared+'/'+missionStages.length+' 성공':missionStages[missionIndex].hint+' 흰 공은 빠뜨리지 마세요.';
-  if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous,missionIndex);
+  if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+powerPercent(lastStriker)+'% · '+lesson(previous,missionIndex);
   if(missionWon)$('guide').textContent+=improvedFrom?' · 최고 기록 갱신 '+improvedFrom+'회 → '+attempt+'회':' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
   if(daily){
@@ -1566,7 +1566,7 @@ $('new').onclick=()=>{panel.close();if(host){clearReaction();comic=comicSequence
  if(!mission&&!tour)portrait(document.body);
  if(retry){
   angle=previous.direction;spin(...contact);
-  $('strength').value=String(Math.max(5,Math.round(lastStriker*100)));
+  $('strength').value=String(Math.max(5,powerPercent(lastStriker)));
   if(showTrail)toast('점선은 직전 샷의 경로예요');
  }
  }};
@@ -1594,7 +1594,7 @@ $('myShot').onclick=()=>{
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
  panel.close();
- clip={base,frames,events,direction,power:p,contact:[x,y,h],demo:'내 최고 기록 · '+n+'회 · 힘 '+Math.round(p*100)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
+ clip={base,frames,events,direction,power:p,contact:[x,y,h],demo:'내 최고 기록 · '+n+'회 · 힘 '+powerPercent(p)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
 $('demo').onclick=()=>{

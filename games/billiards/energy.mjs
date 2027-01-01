@@ -10,8 +10,20 @@ export function contactFrame(deadline,stamp){
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const ink=[0xfffaff,0xffffff,0x77ddff,0x338bff,0xb77cff,0xffbd42,0x91eaff,0xf1ffff];
+// A 164.4 px pull at width 411 can measure 164.39999999999998 px
+// after subtracting pointer coordinates. Only absorb arithmetic noise.
+export function dragPower(distance,width){
+ const full=Math.min(170,width*.4);
+ return distance>=full-1e-9?1:distance/full
+}
+// Dragging yields fractions of a percent. Only quantise presentation:
+// the shot velocity, pitch and intensity still use the continuous value.
+export function powerPercent(p){
+ return !(p>0)?0:p>=1?100:Math.min(99,Math.max(1,Math.round(p*100)))
+}
 export function band(p){
- return !(p>0)?0:p<=.2?1:p<=.4?2:p<=.6?3:p<=.8?4:p<=.9?5:p<1?6:7
+ const n=powerPercent(p);
+ return !n?0:n<=20?1:n<=40?2:n<=60?3:n<=80?4:n<=90?5:n<100?6:7
 }
 export const tint=p=>ink[band(p)];
 export const cssTint=p=>'#'+tint(p).toString(16).padStart(6,'0');

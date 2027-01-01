@@ -1,4 +1,4 @@
-import {potential} from './energy.mjs?v=1';
+import {potential} from './energy.mjs?v=2';
 // All locations are world-space (table units). Limit the disturbance to felt
 // under the shaft. The view matrix, balls, collision point and guides never warp.
 export function lightCue(T,cloth,maple){

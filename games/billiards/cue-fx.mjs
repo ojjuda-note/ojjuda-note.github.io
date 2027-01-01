@@ -1,4 +1,4 @@
-import {potential,chargeColor} from './energy.mjs?v=1';
+import {potential,chargeColor} from './energy.mjs?v=2';
 export {chargeColor};
 export function envelope(force){
  const p=Math.min(1,Math.max(0,force||0));
