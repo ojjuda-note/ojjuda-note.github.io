@@ -7,7 +7,7 @@ let world=fs.readFileSync(path.join(root,'world.html'),'utf8')
  .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";','const screwGame={};');
 world=world.replace('<script type="module">',()=>'<script>'+fs.readFileSync(path.join(root,'app/world/world-navigation.js'),'utf8')+'</script><script type="module">');
 const boot=world.indexOf('j1(()=>H());gm(');assert.ok(boot>0);
-world=world.slice(0,boot)+`window.billiardTest={open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='arcade';gm(()=>sr.tab({tab:'hub'}));H();`+world.slice(world.indexOf('</script>',boot));
+world=world.slice(0,boot)+`window.billiardTest={picker:kind=>{D.online=false;g.blKind=kind;ct('<div id="bd-menu"></div>','당구');return fn()},open:(kind,mode='local',options={})=>ep(kind,mode,options),render:bo,close:mn,state:()=>k,angle:()=>Math.atan2(k.aim.dy,k.aim.dx)*180/Math.PI};D.isAdmin=false;g.tab='arcade';gm(()=>sr.tab({tab:'hub'}));H();`+world.slice(world.indexOf('</script>',boot));
 const distance=(a,b)=>((b-a+540)%360)-180;
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -15,6 +15,7 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const fixtureRoute=route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});};
   await context.route('**/*',fixtureRoute);
+  await require('./billiards-lobby-ui.cjs')(context);
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    if(window===window.top)return;

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 168 38" fill="none">
+ <defs>
+  <radialGradient id="glaze" cx=".34" cy=".25" r=".75">
+   <stop stop-color="#fff" stop-opacity=".38"/>
+   <stop offset=".36" stop-color="#fff" stop-opacity=".02"/>
+   <stop offset=".62" stop-color="#0c1821" stop-opacity=".05"/>
+   <stop offset=".91" stop-color="#091625" stop-opacity=".46"/>
+   <stop offset="1" stop-color="#588a79" stop-opacity=".36"/>
+  </radialGradient>
+  <g id="light">
+   <circle r="10" fill="url(#glaze)" stroke="#fffffa" stroke-opacity=".17" stroke-width=".6"/>
+   <path d="M-7 -4Q-5.5 -8 .7 -8L.4 -6Q-3.5 -6 -6 -3Z" fill="#fffffa" fill-opacity=".65"/>
+   <path d="M2 -7.9Q5 -7 6.7 -5.1L5.3 -4.6Q3.8 -6 1.9 -6Z" fill="#fffbe9" fill-opacity=".44"/>
+  </g>
+  <g id="ball"><circle r="10"/><use xlink:href="#light"/></g>
+ </defs>
+ <use xlink:href="#ball" fill="#fa4c3f" x="12" y="10.5"/>
+ <use xlink:href="#ball" fill="#ffbe23" x="30" y="10.5"/>
+ <use xlink:href="#ball" fill="#e93027" x="12" y="27"/>
+ <use xlink:href="#ball" fill="#fffae5" x="30" y="27"/>
+ <use xlink:href="#ball" fill="#ffbe23" x="63" y="10.5"/>
+ <use xlink:href="#ball" fill="#f04338" x="54" y="26"/>
+ <use xlink:href="#ball" fill="#ffffeb" x="72" y="26"/>
+ <g transform="translate(105 19) scale(1.77)">
+  <use xlink:href="#ball" fill="#161c22"/>
+  <circle r="5.35" fill="#fff9e8"/>
+  <g transform="rotate(-10)" stroke="#1a1b21" stroke-width="1.17">
+   <ellipse cy="-1.58" rx="1.67" ry="1.43"/><ellipse cy="1.47" rx="1.98" ry="1.65"/>
+  </g>
+ </g>
+ <g transform="translate(147 19) scale(1.77) rotate(8)">
+  <circle r="10" fill="#fff9df"/>
+  <path d="M-7.37 -6.74Q0 -5.45 7.37 -6.74A10 10 0 0 1 7.37 6.74Q0 5.45 -7.37 6.74A10 10 0 0 1 -7.37 -6.74" fill="#ffb40d"/>
+  <circle r="5.08" fill="#fff9e8"/>
+  <path d="M1.85 -.95A1.9 1.98 0 1 1 -1.95 -.95A1.9 1.98 0 1 1 1.85 -.95Q1.85 3.53 -1.5 3.1" stroke="#1a1b21" stroke-width="1.22" stroke-linecap="round"/>
+  <use xlink:href="#light"/>
+ </g>
+</svg>
