@@ -2,6 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=4';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=11';
+import {soundLibrary,variations} from './sound/studio.mjs?v=1';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,clothVoice} from './impact.mjs?v=15';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d39';
@@ -202,6 +203,8 @@ const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Both game hosts use the same sampled table sounds. No result jingles.
+const library=soundLibrary(),pick=variations();
+function prepareSound(){if(enabled&&!document.hidden)library.warm('strike')}
 const rolling=[null,null];
 let lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0};
@@ -235,6 +238,7 @@ function winding(p,brief=false){
 addEventListener('pagehide',()=>winding(0));
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
+prepareSound();
 function syncVolume(){
  const silent=!enabled||document.hidden;
  if(silent){
@@ -292,7 +296,8 @@ function cheer(name){
  }catch{}
 }
 function unlock(){
- if(!enabled)return;
+ if(!enabled||document.hidden)return;
+ prepareSound();
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
   audio??=new C({latencyHint:'interactive'});
@@ -322,7 +327,9 @@ function sound(type,v,ball){
   const distance=distanceMix(ball&&table.audioDepth?.(ball.x,ball.z));
   mix.level*=distance.level;
   mix.cutoff*=distance.cutoff;
-  src.buffer=bufferFor(mix.key);
+  const take=pick(type,Math.min(1,v/155));
+  src.buffer=library.get(audio,take)??bufferFor(mix.key);
+  if(take&&library.loaded('strike'))mix.level*=type==='cue'?.73:.57;
   const filter=audio.createBiquadFilter();
   filter.type='lowpass';filter.Q.value=-2;
   filter.frequency.value=Math.min(audio.sampleRate*.46,mix.cutoff);

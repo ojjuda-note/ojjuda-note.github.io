@@ -1,0 +1,75 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {reels,slot,variations,readReel,soundLibrary} from '../games/billiards/sound/studio.mjs';
+const dir=new URL('../games/billiards/sound/',import.meta.url);
+const credits=readFileSync(new URL('CREDITS.md',dir),'utf8');
+const bytes=name=>Uint8Array.from(readFileSync(new URL(name+'.wav',dir))).buffer;
+for(const [name,reel] of Object.entries(reels))test('distinct, bounded, documented sounds decode from '+name,()=>{
+ const raw=bytes(name),data=readReel(name,raw);
+ assert(credits.includes(createHash('sha256').update(new Uint8Array(raw)).digest('hex')));
+ const signatures=new Set();
+ let start=0;
+ for(const [kind,n,ms] of reel.rows){
+  for(let i=0;i<n;i++){
+   const s=slot(kind+':'+i);
+   assert.equal(s.start,start);
+   assert.equal(s.size,Math.round(ms*reel.rate/1000));
+   const off=44+2*s.start;
+   const pcm=Float32Array.from({length:s.size},(_,j)=>data.getInt16(off+2*j,true)/32768);
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   assert(pcm.some(v=>Math.abs(v)>.012)&&pcm.every(v=>Math.abs(v)<.988));
+   if(name==='strike'){
+    const attack=pcm.findIndex(v=>Math.abs(v)>.05);
+    assert(attack>=0&&attack<s.rate*.004,kind+i+' late '+attack)
+   }
+   const sum=Math.hypot(...pcm.subarray(0,4000));
+   const signature=createHash('sha256').update(pcm.slice(0,4000).map(v=>Math.round(v/sum*10000))).digest('hex');
+   assert(!signatures.has(signature));signatures.add(signature);
+   assert(credits.includes('|'+kind+i+'|'+start+'|'+s.size+'|'));
+   start+=s.size
+  }
+ }
+ assert.equal(raw.byteLength,44+start*2);
+ assert.throws(()=>readReel(name,raw.slice(0,-2)));
+ new DataView(raw).setUint32(24,1234,true);
+ assert.throws(()=>readReel(name,raw))
+});
+test('five cue and eight ball takes per intensity, exhaustion before reuse',()=>{
+ for(const random of [()=>0,()=>.9999,()=>.143]){
+  for(const [kind,n] of [['cue',5],['hit',8]]){
+   const take=variations(random);
+   const groups=[.12,.41,.95],keys=new Set();
+   let last;
+   for(const e of groups)for(let cycle=0;cycle<12;cycle++){
+    const group=new Set();
+    for(let i=0;i<n;i++){
+     const key=take(kind,e);assert.notEqual(key,last);last=key;
+     keys.add(key);group.add(key);assert.equal(slot(key).name,'strike')
+    }
+    assert.equal(group.size,n)
+   }
+   assert.equal(keys.size,3*n)
+  }
+ }
+});
+test('delayed, missing and malformed files never become silent cached buffers',async()=>{
+ let time=0,loads=0;
+ const lib=soundLibrary(async()=>{
+  loads++;
+  return {ok:loads!==1,arrayBuffer:async()=>loads===2?new ArrayBuffer(8):bytes('strike')}
+ },()=>time);
+ const ctx={createBuffer:(n,s,rate)=>({rate,getChannelData:()=>new Float32Array(s)})};
+ for(let i=0;i<2;i++){
+  assert.equal(lib.get(ctx,'cue:1'),undefined);
+  await Promise.all([lib.warm('strike'),lib.warm('strike')]);
+  await lib.warm('strike');
+  assert.equal(loads,i+1);assert.equal(lib.loaded('strike'),false);
+  time+=10001
+ }
+ await lib.warm('strike');
+ assert(lib.loaded('strike'));assert.equal(loads,3);
+ const first=lib.get(ctx,'cue:1');
+ assert.equal(first.rate,32000);assert.equal(first,lib.get(ctx,'cue:1'));assert.notEqual(first,lib.get(ctx,'cue:2'))
+});
