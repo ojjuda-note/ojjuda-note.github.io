@@ -1915,7 +1915,13 @@ power.onpointermove=e=>{if(drag&&drag.pointerId===e.pointerId){charge(dragPower(
 power.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return;
  if(host)sync();
- const p=force;drag=null;
+ // A release can arrive without the last move. Use its final position
+ // only for an active pull, never turn a tap or a cancelled drag into a shot.
+ let p=force;
+ if(p>.045&&Number.isFinite(e.x)&&Number.isFinite(e.y)){
+  p=dragPower(Math.hypot(e.x-drag.x,e.y-drag.y),innerWidth)
+ }
+ drag=null;
  const valid=dragState===s&&!moving&&!panel.open&&!precision.open;
  charge(0,valid&&ready()&&p>.045);
  if(!valid)return;

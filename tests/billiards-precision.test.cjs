@@ -39,6 +39,10 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
  power.onpointerdown(event(90));power.onpointermove(event(12));power.onpointermove(event(90));power.onpointerup(event(90));
  assert(!el('precision').open&&!power.disabled);
+ // The browser can coalesce the final move when a finger returns to the start.
+ power.onpointerdown(event(200));power.onpointermove(event(30));power.onpointerup(event(197));
+ step(2.5);assert(!el('precision').open&&!power.disabled);
+ assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
  power.onpointerdown(event(90));power.onpointerup(event(90));assert(el('precision').open);
  // A real Android touchEnd can target a new dialog at the release point.
  for(const button of ['precisionShoot','precisionCancel']){
@@ -132,5 +136,10 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('new').click();step(time+20);
  practiceShot(false);
  assert.match(el('perfText').textContent,/최근 2샷/);
+ // A pull at MAX released halfway uses the final power for the actual stroke.
+ el('new').click();step(time+20);
+ const full=Math.min(170,w.innerWidth*.4);
+ power.onpointerdown(event(200));power.onpointermove(event(200-full));power.onpointerup(event(200-full/2));
+ step(time+150);assert.equal(shown.chalk.power,.5);
  w.close();
 });
