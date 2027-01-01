@@ -199,10 +199,13 @@ test('the billiards picker puts four rules before opt-in practice and remembers 
     const practice=picker.querySelector('.bl-practice');
     assert.deepEqual(Array.from(practice.children,b=>b.textContent),['샷 미션','오늘의 샷','쿠션 연습']);
     assert.equal(new URL(practice.children[1].href).searchParams.get('course'),'daily');
-    picker.querySelector('[data-bl-opening]').click();
+    const opening=picker.querySelector('[data-bl-opening]');
+    assert.equal(opening.value,'once');
+    opening.value='0';
+    opening.dispatchEvent(new f.win.Event('change',{bubbles:true}));
     f.win.g.blKind='pool9';f.win.g.blLevel='hard';
     await f.win.fn();
-    assert.equal(picker.querySelector('[data-bl-opening]').checked, false);
+    assert.equal(picker.querySelector('[data-bl-opening]').value,'0');
     const links = Array.from(picker.querySelectorAll('a[href*="rule=9"]'), item=>new URL(item.href).searchParams.get('level'));
     assert.deepEqual(links,['3','-1']);
   } finally { f.close(); }
@@ -222,4 +225,22 @@ test('first-time billiards clicks reach game selection without launching the sha
     }
     assert.deepEqual(shown,['tank']);
   } finally { f.close(); }
+});
+
+test('opening preserves explicit settings and rearming once does not touch shot records',async()=>{
+ const key='ojjuda.billiards.opening',seen='ojjuda.billiards.introSeen';
+ for(const old of ['1','0']){
+  const f=fixture({[key]:old,'ojjuda.billiards.mission.v1':'4'});
+  try{
+   const {win}=f;
+   win.sessionStorage.setItem(seen,'1');
+   const pending=win.xn('pool8');f.finish(0,'loaded');await pending;
+   const select=f.menu().querySelector('[data-bl-opening]');
+   assert.equal(select.value,old);
+   select.value='once';select.dispatchEvent(new win.Event('change',{bubbles:true}));
+   assert.equal(win.sessionStorage.getItem(seen),null);
+   assert.equal(win.localStorage.getItem(key),'once');
+   assert.equal(win.localStorage.getItem('ojjuda.billiards.mission.v1'),'4')
+  }finally{f.close()}
+ }
 });

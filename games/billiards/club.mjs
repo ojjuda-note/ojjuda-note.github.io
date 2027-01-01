@@ -134,8 +134,13 @@ const reducedFX=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 let arcade=true;
 try{arcade=localStorage.getItem('ojjuda.billiards.arcade')!=='0'}catch{}
 const movieURL='/games/billiards/entrance.mp4?v=5';
-let openingEnabled=true;
-try{openingEnabled=localStorage.getItem('ojjuda.billiards.opening')!=='0'}catch{}
+// Explicit on/off choices from older releases retain their meaning. For a
+// fresh player, do not reload the movie for another game in the same tab.
+const seenKey='ojjuda.billiards.introSeen',arrivalMs=1600;
+let openingMode,seenIntro=false;
+try{openingMode=localStorage.getItem('ojjuda.billiards.opening')}catch{}
+try{seenIntro=sessionStorage.getItem(seenKey)==='1'}catch{}
+const openingEnabled=openingMode==='1'||(openingMode!=='0'&&!seenIntro);
 let preload=null;
 if(!mission&&openingEnabled&&window.matchMedia&&arcade&&!reducedFX?.matches){
  preload=document.createElement('video');
@@ -616,19 +621,25 @@ function portrait(parent,ending=false){
   if(ending)parent.classList.remove('player-finale');
   doc.removeEventListener('keydown',key,true)
  };
- const key=e=>{e.preventDefault();e.stopImmediatePropagation();finish()};
- curtain=finish;layer.onclick=finish;
+ const leaveIntro=()=>{
+  if(curtain!==finish)return;
+  if(!ending)try{sessionStorage.setItem(seenKey,'1')}catch{}
+  finish()
+ };
+ const key=e=>{e.preventDefault();e.stopImmediatePropagation();leaveIntro()};
+ curtain=finish;layer.onclick=leaveIntro;
  doc.addEventListener('keydown',key,true);
  film.onerror=finish;
  film.onended=()=>{if(ending)finish()};
  // Start the loading deadline after the first WebGL paint, which may block the main thread.
- let paintsLeft=2;
+ let paintsLeft=2,started=false;
  timeout=setTimeout(finish,12000);
  waitingForMovie=!ending;
  film.onplaying=()=>{
-  waitingForMovie=false;dirty=true;
+  if(started)return;
+  started=true;waitingForMovie=false;dirty=true;
   paintsLeft=0;
-  clearTimeout(timeout);timeout=setTimeout(finish,ending?6800:26000);
+  clearTimeout(timeout);timeout=setTimeout(finish,ending?6800:18500);
   if(ending)parent.classList.add('player-finale')
  };
  const step=stamp=>{
@@ -654,18 +665,18 @@ function portrait(parent,ending=false){
      pullback=canvas.animate([
       {transform:'scale(2.4) translate('+(-x)+'%,'+(-y)+'%)'},
       {transform:'scale(1) translate(0%,0%)'}
-     ],{duration:5000,easing:'cubic-bezier(.36,0,.22,1)',fill:'both'});
+     ],{duration:arrivalMs,easing:'cubic-bezier(.36,0,.22,1)',fill:'both'});
      pullback.currentTime=stamp-flightStart
     }
    }
   }
   if(flightStart!==null){
-   const u=Math.min(1,(stamp-flightStart)/5000);
+   const u=Math.min(1,(stamp-flightStart)/arrivalMs);
    if(!pullback){
     arrivalProgress=u*u*u*(10+u*(6*u-15));
     dirty=true
    }
-   if(u>=1)return finish()
+   if(u>=1)return leaveIntro()
   }
   raf=requestAnimationFrame(step)
  };

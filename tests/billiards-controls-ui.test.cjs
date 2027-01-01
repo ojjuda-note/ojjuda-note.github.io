@@ -396,5 +396,37 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await flat.locator('#power:disabled').waitFor({timeout:2000});
   await flat.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:15000});
   assert.deepEqual(errors,[]);console.log('WebGL-disabled fallback aim, zoom and shot OK');
+  // Test the film preference in a separate tab, including keyboard skip,
+  // a repeated visit without a movie request and the existing explicit on/off values.
+  const entry=await context.newPage();
+  entry.on('pageerror',e=>errors.push(e.message));
+  await entry.emulateMedia({reducedMotion:'no-preference'});
+  const entryURL='https://fixture.test/games/billiards/club.html?rule=9&level=-1';
+  const film=entry.getByRole('button',{name:'연출 건너뛰기'});
+  let downloads=0;
+  entry.on('request',req=>{if(req.url().includes('/entrance.mp4'))downloads++});
+  await entry.goto('https://fixture.test/world.html');
+  await entry.evaluate(()=>{
+   localStorage.removeItem('ojjuda.billiards.opening');
+   localStorage.setItem('ojjuda.billiards.light','1');
+   localStorage.setItem('ojjuda.billiards.arcade','1')
+  });
+  if(await entry.evaluate(()=>!!document.createElement('video').canPlayType('video/mp4'))){
+   await entry.goto(entryURL,{waitUntil:'domcontentloaded'});
+   await film.waitFor({timeout:8000});await entry.keyboard.press('Enter');
+   await entry.locator('#power:enabled').waitFor();
+   assert.equal(await entry.evaluate(()=>sessionStorage.getItem('ojjuda.billiards.introSeen')),'1');
+   const before=downloads;
+   await entry.reload();await entry.locator('#power:enabled').waitFor();
+   assert.equal(await film.count(),0);assert.equal(downloads,before);
+   await entry.evaluate(()=>localStorage.setItem('ojjuda.billiards.opening','1'));
+   await entry.reload({waitUntil:'domcontentloaded'});await film.click({timeout:8000});
+   await entry.locator('#power:enabled').waitFor();
+   await entry.evaluate(()=>localStorage.setItem('ojjuda.billiards.opening','0'));
+   await entry.reload();await entry.locator('#power:enabled').waitFor();
+   assert.equal(await film.count(),0);
+   console.log('opening once, keyboard skip, repeat, manual skip and opt-out OK')
+  }
+  await entry.close();assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
