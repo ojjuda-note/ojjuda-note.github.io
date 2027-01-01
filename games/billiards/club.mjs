@@ -1,5 +1,5 @@
 let lastFrame=null,intervals=[],summary="";
-import {awardSequence,awardNames,awardReel} from './awards.mjs?v=2';
+import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
 import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
 import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=4';
@@ -9,6 +9,7 @@ import {showcase,program,welcomePlan,welcomeLayer} from './ceremony.mjs?v=1';
 import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
+import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=1';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=22';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
@@ -1087,7 +1088,7 @@ function showFx(){
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
  if(!arcade||fx.disabled){bell.stop();clicker.stop();clearLight();winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
- fx.setAttribute('aria-pressed',String(arcade&&!fx.disabled));dirty=true;if(panel.open)highlights()
+ fx.setAttribute('aria-pressed',String(arcade&&!fx.disabled));dirty=true;if(panel.open){highlights();listShots()}
 }
 fx.onclick=()=>{
  arcade=!arcade;showFx();
@@ -2134,7 +2135,41 @@ function reviewTape(base,a,p,x,y,h){
 function loadPosition(row){
  return rebuild(row,archiveKind,host?.review)
 }
+// Resolve a stored shot only after opening the shelf. Space the work over
+// separate repaints and cancel when the user resumes play or changes tabs.
+let cancelCards=()=>{};
+function previewShots(cards){
+ let pending=0;
+ function render(){
+  if(!panel.open||!shelf.open||document.hidden||!cards.length||!reviewReady())return;
+  const {row,figure,canvas,detail,cut}=cards.shift();
+  if(!figure.isConnected)return;
+  const saved=storedTape(row);
+  if(saved){
+   const data=timeline(saved),chart=mapShot(saved);
+   if(chart){
+    paintStroke(canvas,saved.base,chart);
+    const tag=document.createElement('strong');
+    const skill=shotSkill(saved,data);
+    tag.textContent=awardNames[skill?.kind]||(saved.winning?'결정구':saved.scored?'득점':chart.stopped?'수구 이탈':'다시 도전');
+    detail.replaceChildren(tag,caption(saved.base,chart)+'\n'+((saved.frames.length-1)/60).toFixed(1)+'초 · 큐 '+row.contact[2]+'°');
+    if(data.reel&&arcade&&!reducedFX?.matches){
+     cut.hidden=false;
+     cut.onclick=()=>{
+      if(!reviewReady()||!arcade||reducedFX?.matches)return;
+      clearReaction();leaveCrowd();startReel(saved,{skill})
+     }
+    }
+   }
+  }else detail.textContent='현재 규칙과 달라요.';
+  if(cards.length)pending=requestAnimationFrame(render)
+ }
+ if(cards.length)pending=requestAnimationFrame(render);
+ cancelCards=()=>cancelAnimationFrame(pending)
+}
 function listShots(){
+ cancelCards();
+ const cards=[];
  const store=shotArchive();
  shelf.hidden=!store||!!review;
  if(shelf.hidden)return;
@@ -2153,6 +2188,13 @@ function listShots(){
    const btn=document.createElement('button');btn.textContent=text;btn.type='button';
    btn.onclick=action;li.append(btn);return btn
   }
+  if(shelf.open&&reviewReady()&&window.CanvasRenderingContext2D){
+   const figure=document.createElement('figure'),canvas=document.createElement('canvas'),detail=document.createElement('figcaption');
+   canvas.setAttribute('aria-hidden','true');figure.append(canvas,detail);li.append(figure);
+   const cut=document.createElement('button');
+   cut.type='button';cut.dataset.reviewCuts='';cut.textContent='세 각도로 보기';cut.hidden=true;
+   cards.push({row,figure,canvas,detail,cut});
+  }
   const active=store.pinned(row);
   const star=button(active?'★':'☆',()=>{
    if(active)store.unpin(row);
@@ -2164,19 +2206,33 @@ function listShots(){
   star.setAttribute('aria-label',title.textContent+' 명장면 '+(active?'해제':'저장'));
   button('재생',()=>watchSaved(row)).disabled=!reviewReady();
   button('다시 치기',()=>tryPosition(row)).disabled=!reviewReady();
+  const card=cards.at(-1);
+  if(card?.row===row)li.append(card.cut);
   return li
- }))
+ }));
+ previewShots(cards)
 }
 section.onchange=listShots;
-shelf.ontoggle=()=>{if(shelf.open&&panel.open)listShots()};
-function watchSaved(row){
- if(!reviewReady())return;
+shelf.ontoggle=()=>{if(shelf.open&&panel.open)listShots();else cancelCards()};
+panel.addEventListener('close',()=>{if(!panel.open)cancelCards()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)cancelCards();
+ else if(panel.open&&shelf.open)listShots()
+});
+function storedTape(row){
  const base=loadPosition(row);if(!base)return;
  const tape=reviewTape(base,row.angle,row.power,...row.contact);
- if(!tape||tape.scored!==row.scored){$('shelfHint').textContent='현재 규칙으로 결과가 달라져 재생할 수 없어요.';return}
+ if(!tape||tape.scored!==row.scored)return;
+ const shot={...tape,base,world:!!host,direction:row.angle,power:row.power,contact:row.contact,lottery:1};
+ shot.winning=winningBall(shot);
+ return shot
+}
+function watchSaved(row){
+ if(!reviewReady())return;
+ const tape=storedTape(row);
+ if(!tape){$('shelfHint').textContent='현재 규칙으로 결과가 달라져 재생할 수 없어요.';return}
  panel.close();clearReaction();
- clip={...tape,base,world:!!host,replay:true,demo:'저장한 샷 · 힘 '+powerPercent(row.power)+'%',
-  direction:row.angle,power:row.power,contact:row.contact,start:now(),lottery:1};
+ clip={...tape,replay:true,demo:'저장한 샷 · 힘 '+powerPercent(row.power)+'%',start:now()};
  dirty=true;hudKey=''
 }
 function tryPosition(row){

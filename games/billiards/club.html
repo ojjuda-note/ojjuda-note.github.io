@@ -80,6 +80,13 @@ body.strokes #score span{font-variant-numeric:tabular-nums}
 #savedShots li span{grid-column:1/-1;font-size:13px;color:#eefbf9}
 #savedShots li button{margin:0;padding:0 2px;font-size:14px;white-space:nowrap}
 #savedShots li button:first-of-type{font-size:22px}
+#savedShots figure{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(90px,1fr);align-items:center;gap:10px;margin:3px 0 5px}
+#savedShots canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:54/29;border-radius:7px;box-shadow:0 3px 9px #04142080}
+#savedShots figcaption{font-size:12px;line-height:1.6;color:#bcd7d7;word-break:keep-all;white-space:pre-line;font-variant-numeric:tabular-nums}
+#savedShots figcaption strong{display:block;color:#ffda8b;font-size:13px}
+#savedShots button[data-review-cuts]{grid-column:1/-1;color:#f7d593;background:#18282e;border-color:#a8834d73}
+#savedShots button[aria-pressed=true]{color:#352917;background:#eac67e}
+@media(max-width:350px){#savedShots figure{gap:7px;grid-template-columns:1.4fr 1fr}#savedShots figcaption{font-size:11px}}
 #backToMatch{width:100%;color:#ffe1a2}
 #sceneBook{background:#10212a;border:1px solid #314451;border-radius:15px;margin:8px 0}
 #sceneBook summary{cursor:pointer;min-height:46px;padding:13px 11px;color:#ffe0a7;font-size:15px}
@@ -491,6 +498,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d122&rev=layout1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d122&rev=folio1').catch(e=>{console.error(e);failed()})
 </script></html>
 
