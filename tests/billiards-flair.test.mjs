@@ -169,3 +169,42 @@ test('an early eight or wrong first ball can sink without earning the success ef
  assert.equal(audienceMood(data,12),'');
  data.pots.push({n:0});assert.equal(audienceMood(data,12),'sigh')
 });
+
+import {finishTime,pocketView} from '../games/billiards/flair.mjs';
+test('the winning ball gets one smooth approach after contact, never before or during wind-up',()=>{
+ for(const power of [.4,.65,1]){
+  const base={...rack(9),shots:7,hand:false,balls:[{n:0,x:-1,z:0},{n:9,x:5,z:0}]};
+  const shot={...shoot(base,Math.PI/2,power),base,scored:true,winning:9};
+  const before=JSON.stringify(shot),data=timeline(shot),{finish,pots,end}=data;
+  const first=shot.events[0].t*60;
+  assert.equal(shot.next.winner,0);assert.equal(pots[0].t,finish.at);
+  assert(finish.track>=first&&finish.start>=finish.track&&finish.span<=14);
+  assert.equal(pocketView(data,0,9,base.balls),undefined);
+  assert.equal(pocketView(data,first,9,base.balls),undefined);
+  const following=pocketView(data,finish.at-3,9,[{n:9,x:17,z:0}]);
+  assert(following.x<25.6*.94&&following.x>17&&following.blend>0);
+  assert.equal(pocketView(data,end,9,base.balls),undefined);
+  assert.equal(finishTime(first,finish),first);
+  let last=0,min=1,entries=0;
+  for(let i=1;i<=16*(end+16);i++){
+   const t=finishTime(i/16,finish),rate=(t-last)*16;
+   if(t>=finish.at&&last<finish.at)entries++;
+   assert(rate>=.2499&&rate<=1.0001);min=Math.min(min,rate);last=t
+  }
+  assert(min<.251);assert.equal(entries,1);
+  assert.equal(finishTime(end+finish.span,finish),end);
+  assert.equal(JSON.stringify(shot),before);
+  for(const patch of [{scored:false},{winning:undefined},{base:{...base,online:true}},{events:shot.events.slice(1)}]){
+   const clean=timeline({...shot,...patch,frames:shot.frames.slice()});
+   assert(!clean.finish);assert.equal(finishTime(14,clean.finish),14)
+  }
+ }
+});
+test('winning combination follows the nine before a later incidental one',()=>{
+ const base={...rack(9),shots:7,hand:false,balls:[{n:0,x:-10,z:.25},{n:1,x:5,z:0},{n:9,x:21,z:-.5}]};
+ const shot={...shoot(base,Math.PI/2,.8),base,scored:true,winning:9};
+ const {finish,pots}=timeline(shot);
+ assert.equal(finish.at,pots[0].t);
+ assert.equal(finish.track,shot.events.find(e=>e.type==='hit'&&e.n===9).t*60);
+ assert.equal(finishTime(pots[1].t+finish.span,finish),pots[1].t)
+});

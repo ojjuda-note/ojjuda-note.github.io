@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
 import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=8';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
+import {timeline,decorate,cinema,closePass,passTime,finishTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=16';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
@@ -680,7 +680,10 @@ function arrange(shot){
  if(!shot.world)shot.scored=mission?missionCleared(shot,missionIndex):scoringRun(null,shot).count>0;
  shot.winning=mission?undefined:winningBall(shot);
  const choice=timeline(shot);
- if(!shot.winning&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
+ if(arcade&&!reducedFX?.matches&&!table.flat){
+  if(shot.winning)shot.finish=choice.finish;
+  else shot.pass=closePass(shot)
+ }
  quiet=choice.accent||followed?4:Math.max(0,quiet-1);
  return shot
 }
@@ -894,7 +897,7 @@ function playback(shot,t){
   }
   if(t>0)readImpulse(state,shot,timeline(shot).impulse,t);
   if(!shot.pass&&(!shot.world||!host?.online||shot.replay))
-   state.gapView=pocketView(timeline(shot),t,shot.winning);
+   state.gapView=pocketView(timeline(shot),t,shot.winning,state.balls);
   if(shot.pass&&(!shot.world||!host?.online||shot.replay)){
    const {ci,other,t:at}=shot.pass,a=state.balls[ci],b=state.balls[other];
    const q=Math.max(0,Math.min(1,(10-Math.abs(t-at))/7));
@@ -981,6 +984,9 @@ document.addEventListener('visibilitychange',()=>{
  if(!host&&aiAt)aiAt+=elapsed;
  backgroundAt=null;dirty=true;hudKey='';
 });
+function liveTime(t,shot){
+ return shot.finish?finishTime(t,shot.finish):passTime(t,shot.pass)
+}
 function tick(time){
  if(document.hidden||(curtain&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
  if(host)sync();
@@ -993,7 +999,7 @@ function tick(time){
  if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
  if(anim&&clip?.replay){resetPlayback();clip=null}
  if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
- const liveFrame=clip&&!clip.replay?passTime(Math.max(0,time-clip.start)*.06,clip.pass):0;
+ const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
  if(anim&&anim.strike==null)roll(anim,anim.position??anim.i);
  else if(!clip||(clip.replay?clip.paused!=null:time<clip.start))endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
@@ -1004,7 +1010,11 @@ function tick(time){
  if(anim){
   if(priorAnim!==anim){clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
    playerStroke=false;
-   if(last.pass&&!host.online)anim.localClock=t=>passTime(t,last.pass);anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
+   if((last.pass||last.finish)&&!host.online){
+    const shot=last;
+    anim.localClock=t=>liveTime(t,shot)
+   }
+   anim.visualEnd=timeline(last).end;priorAnim=anim;clip=null}
   draw=playback(last,anim.position??anim.i);dirty=true;show=false;
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}

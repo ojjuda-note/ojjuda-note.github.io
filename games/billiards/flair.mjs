@@ -200,7 +200,17 @@ export function timeline(shot){
   reel={begin,finish,n,t,x,z,bearing:Math.atan2(x-u,z-w),title:accent==='crowd'?title:''}
  }
  if(accent==='spark')sparks.splice(1);else sparks.length=0;
- const data={impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
+ // The winning ball can be hit through a combination. Use its first
+ // actual impact, never the cue wind-up or an unrelated earlier pot.
+ let finish;
+ if(shot.winning&&shot.scored&&!base.online&&pot?.n===shot.winning){
+  const contact=contacts.find(h=>h.t<pot.t&&(h.a===pot.n||h.n===pot.n));
+  if(contact){
+   const start=Math.max(contact.t,pot.t-10);
+   finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
+  }
+ }
+ const data={finish,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced){
  const particles=[],flares=[];
@@ -352,13 +362,33 @@ function trail(state,shot,t,ball,index,bolt,scale){
 
 // Select one shallow pocket entry or the game ball. Keep the original
 // event timestamp and fade to the player's camera before control returns.
-export function pocketView(data,t,winning=false){
+// Ease into and out of slow motion once. The derivative stays between
+// .25 and 1. Both the picture and audio events consume the same tape time.
+export function finishTime(t,finish){
+ if(!finish||t<=finish.start)return t;
+ const u=clamp((t-finish.start)/(2*finish.span));
+ return t-finish.span*u*u*(3-2*u)
+}
+export function pocketView(data,t,winning=false,balls){
  const p=typeof winning==='number'?data.pots.find(p=>p.n===winning):data.pots.at(-1);
  if(!p||p.trick||(!winning&&Math.abs(p.turn)<2.25))return;
  const age=t-p.t,span=p.duration;
- const q=clamp(Math.min((age+14)/16,(span-age)/Math.max(6,span*.36)));
+ const track=winning&&data.finish?.n===p.n&&data.finish;
+ const rise=track?(t-track.track)/(p.t+1-track.track):(age+14)/16;
+ const q=clamp(Math.min(rise,(span-age)/Math.max(6,span*.36)));
  if(q<=0)return;
- return {x:p.cx*.94,z:p.cz*.97,blend:q*q*(3-2*q),distance:winning?8:10,pocket:true}
+ let x=p.cx*.94,z=p.cz*.97;
+ if(track&&age<0){
+  // Follow the actual object until it reaches the mouth. Do not pull
+  // the camera away from the pocket on a very fast approach.
+  const b=balls?.find(b=>b.n===p.n&&!b.out);
+  if(b){
+   const u=clamp(-age/7),d=Math.hypot(b.x-x,b.z-z);
+   const follow=u*u*(3-2*u)*Math.min(1,10/Math.max(d,.01));
+   x+=(b.x-x)*follow;z+=(b.z-z)*follow
+  }
+ }
+ return {x,z,blend:q*q*(3-2*q),distance:winning?8:10,pocket:true}
 }
 
 // Search the recorded cue path, including sub-frame minima at break speed.
