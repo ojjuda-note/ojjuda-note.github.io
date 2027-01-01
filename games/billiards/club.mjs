@@ -833,11 +833,17 @@ function resetPlayback(){
  silence();syncVolume()
 }
 function replaySound(shot,t){
- if(shot.paused!=null||!enabled||document.hidden||!audio)return;
- if(!shot.cursor||shot.audioCut!==shot.cut||!output){
-  resetPlayback();shot.cursor=replayCursor(!!shot.seekSound||!!shot.focus);
+ if(shot.paused!=null||document.hidden)return;
+ const start=!shot.cursor||shot.audioCut!==shot.cut;
+ if(start){
+  shot.cursor=replayCursor(!!shot.seekSound||!!shot.focus);
   shot.seekSound=false;shot.audioCut=shot.cut
  }
+ // Muting advances the tape silently. A pause retires the audio nodes
+ // but leaves the next contact intact, even without a pointer unlock.
+ if(!enabled||!audio)return shot.cursor(shot,t,()=>{});
+ if(start)resetPlayback();
+ else if(!output)syncVolume();
  shot.cursor(shot,t,(type,v,e)=>{
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
   sound(type,v,at,e??shot.frames)

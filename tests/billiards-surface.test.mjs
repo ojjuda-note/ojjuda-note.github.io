@@ -104,3 +104,45 @@ test('replays and cuts reuse the original samples without modifying a shot or ad
  assert.equal(calls,12);
  assert.notEqual(select(null,'cue',draw),select(null,'cue',draw))
 });
+
+import {readFileSync} from 'node:fs';
+test('muted frames consume contacts and rebuilding audio on resume does not rewind a replay',()=>{
+ const code=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const play=Function('replayCursor',`
+  const document={hidden:false},audio={},log=[];
+  let enabled=true,output=true;
+  function silence(){output=false}
+  function syncVolume(){output=enabled}
+  function sound(type){if(enabled&&output)log.push(type)}
+  function contactPoint(){}
+  function roll(){}
+  ${code.slice(code.indexOf('function resetPlayback()'),code.indexOf('function playback('))}
+  return (shot,t,on)=>{
+   enabled=on;if(!on||shot.paused!=null)silence();
+   replaySound(shot,t);
+   return log.splice(0)
+  }`)(replayCursor);
+ for(const world of [false,true]){
+  const events=world?[{s:30,t:'hit',v:200},{s:50,t:'pocket',v:70}]:
+   [{t:3/60,type:'hit',v:20},{t:5/60,type:'pot',v:7}];
+  const fresh=()=>({world,base:{balls:[{}]},frames:Array(12),events});
+  const a=fresh();
+  assert.deepEqual(play(a,0,true),['cue']);
+  assert.deepEqual(play(a,3,true),['hit']);
+  a.paused=1;assert.deepEqual(play(a,3,true),[]);
+  delete a.paused;
+  assert.deepEqual(play(a,3.1,true),[]);
+  assert.deepEqual(play(a,5,true),['pot']);
+  const b=fresh();
+  assert.deepEqual(play(b,0,false),[]);
+  assert.deepEqual(play(b,1,true),[]);
+  assert.deepEqual(play(b,3,false),[]);
+  assert.deepEqual(play(b,4,true),[]);
+  assert.deepEqual(play(b,5,true),['pot']);
+  b.cut=1;
+  assert.deepEqual(play(b,0,true),['cue']);
+  assert.deepEqual(play(b,3,true),['hit']);
+  assert.deepEqual(play(b,5,false),[]);
+  assert.deepEqual(play(b,6,true),[])
+ }
+});
