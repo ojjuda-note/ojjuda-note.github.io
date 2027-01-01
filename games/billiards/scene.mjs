@@ -1,11 +1,11 @@
 import {clarity,focusArt} from './event-fade.mjs?v=1';
 import {closingView} from './finale.mjs?v=1';
-import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
+import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=10';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
 import {presentation} from './presentation.mjs?v=2';
 import {flatRack,flatCeremony} from './ceremony.mjs?v=2';
-import {cssTint} from './energy.mjs?v=2';
+import {band,cssTint} from './energy.mjs?v=3';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
@@ -1449,7 +1449,7 @@ export function overhead(canvas,carom){
     if(s.charge>0){
      const ink=cssTint(s.charge);
      circle(x,y,.29+s.charge*.68,ink+'94');
-     if(s.charge>.9){
+     if(band(s.charge)>=6){
       const r=s.charge===1?.69:.35;
       for(let i=0;i<14;i++){
        const point=k=>.9*k,wiggle=k=>Math.sin(k*3.81+s.pulse*16)*r;

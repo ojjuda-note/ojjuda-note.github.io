@@ -241,3 +241,41 @@ test('late first local cue frames cannot consume the flight to the rack or reset
  const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
  assert.match(club,/!clip\.replay&&!clip\.struck\)clip\.start=contactFrame\(clip\.start,time,true\)/)
 });
+
+test('the second spiral grows without snapping the first on a rising or falling pull',()=>{
+ const at=p=>{
+  const points=[];
+  strands(potential(p),0,0,0,(_,x,y,z,w)=>points.push({x,y,z,w}));
+  return points
+ };
+ for(const direction of [1,-1]){
+  let last;
+  for(let i=0;i<=39;i++){
+   const n=direction>0?41+i:80-i,now=at(n/100);
+   assert.equal(now.length,n>60?74:37);
+   if(last)for(let j=0;j<37;j++){
+    const a=now[j],b=last[j];
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.16);
+    assert.ok(Math.abs(a.y-b.y)<.12)
+   }
+   last=now
+  }
+ }
+ assert.ok(at(.41)[18].w<at(.45)[18].w*.12);
+ assert.ok(at(.61)[55].w<at(.7)[55].w*.04);
+ assert.ok(at(.65)[55].w>at(.61)[55].w);
+ assert.equal(at(.7)[55].w,at(.7)[18].w);
+});
+test('overhead current follows the displayed band near 90% in both directions',()=>{
+ const src=readFileSync(new URL('../games/billiards/scene.mjs',import.meta.url),'utf8');
+ const block=src.slice(src.indexOf('if(s.charge>0){'),src.indexOf('line(x+.1,y+.12,u+.1,v+.12'));
+ const draw=Function('band','cssTint','s',`
+  const x=0,y=0,tip={dx:1,dz:0},circle=()=>{};
+  let lines=0;const line=()=>lines++;
+  ${block}
+  return lines
+ `);
+ for(const charge of [.9,.9000000000000002,.9049,.905,.91,.99,1,.99,.91,.9049,.9,0]){
+  assert.equal(draw(band,cssTint,{charge,pulse:3}),powerPercent(charge)>=91?14:0)
+ }
+});

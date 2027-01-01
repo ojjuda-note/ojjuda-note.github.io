@@ -1,4 +1,4 @@
-import {potential,chargeColor} from './energy.mjs?v=2';
+import {potential,chargeColor} from './energy.mjs?v=3';
 export {chargeColor};
 export function envelope(force){
  const p=Math.min(1,Math.max(0,force||0));
@@ -39,12 +39,16 @@ export function strands(level,time,lead,compression,emit,spin=time*level.speed){
  if(!winding&&!current&&!spark)return;
  const twopi=2*Math.PI,gate=1-.46*compression;
  if(winding){
-  const turns=phase===4?2.65:2,arms=phase===4?2:1;
+  // Keep the leading spiral attached when the second strand appears.
+  // Use the current pull directly so releasing it reverses the change.
+  const turns=2+.65*Math.max(0,Math.min(1,(p-.4)/.4)),arms=phase===4?2:1;
   for(let j=0;j<arms;j++){
+   const fade=Math.max(0,Math.min(1,j?(p-.6)/.10:(p-.4)/.05));
+   const width=fade*fade*(3-2*fade);
    for(let i=0;i<=36;i++){
     const u=i/36,r=(.34+(.4+p*.66)*Math.sin(u*Math.PI))*gate;
     const a=spin+u*turns*twopi+j*Math.PI;
-    emit(i===0,Math.sin(a)*r,.24+u*(7+11*p),Math.cos(a)*r,.019+Math.sin(u*Math.PI)*.032,j?0xe1adff:light)
+    emit(i===0,Math.sin(a)*r,.24+u*(7+11*p),Math.cos(a)*r,width*(.019+Math.sin(u*Math.PI)*.032),j?0xe1adff:light)
    }
   }
  }else if(spark){
