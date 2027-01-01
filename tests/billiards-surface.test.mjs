@@ -224,3 +224,22 @@ test('natural replay end keeps the last transient, stops rolling and respects hi
   assert.deepEqual(play(seek,null,true),['pot','roll stopped'])
  }
 });
+
+test('a seek into any scoring cut skips old contacts and plays the last cut once',()=>{
+ const play=replayHarness();
+ let end=0;
+ const series=Array.from({length:10},(_,i)=>{
+  const begin=i*3,finish=begin+i+20;
+  end+=finish-begin;
+  return {reel:{begin,finish},end,world:true,base:{balls:[{}]},frames:Array(100),
+   events:[{t:'cush',s:10*(begin+2),v:200},{t:'hit',s:10*(begin+3),v:300},{t:'cush',s:10*(finish-.1),v:250}]}
+ });
+ for(const cut of [0,9,5,2,8,1,4,3,6,7]){
+  const part=series[cut],t=part.reel.begin+3;
+  const shot={...part,cut,series,seekAt:(series[cut-1]?.end??0)+2};
+  assert.deepEqual(play(shot,t,true),['hit']);
+  assert.deepEqual(play(shot,t,true),[]);
+  assert.deepEqual(play(shot,null,true),['rail','roll stopped']);
+  assert.equal(shot.cut,9)
+ }
+});

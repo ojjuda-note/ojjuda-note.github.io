@@ -256,3 +256,23 @@ export function playSeats(view,scene,avoid=[],relaxed=true,light=false){
  raf=view.requestAnimationFrame(frame);
  return stop
 }
+
+// Keep only the active local run. The original frames stay immutable and
+// no replay state or result is written to the match or to saved games.
+export function scoringCuts(previous,shot,after,reel){
+ const {base,world,frames,events,power,contact,direction}=shot;
+ const owner=base.turn,other=1-owner;
+ if(!world||base.online||after.online||!base.carom||shot.replay||shot.demo||
+    !shot.scored||shot.foul||shot.lost||after.shots!==base.shots+1||
+    !Number.isFinite(reel?.t)||!base.points||!after.points||
+    after.points[owner]!==base.points[owner]+1||after.points[other]!==base.points[other]||
+    (after.winner==null?after.turn!==owner:!shot.won||after.winner!==(owner?'p2':'p1')))return [];
+ const prior=previous.at(-1)?.base;
+ const cuts=prior?.turn===owner&&prior.shots+1===base.shots&&
+  prior.points[owner]+1===base.points[owner]&&prior.points[other]===base.points[other]?previous:[];
+ const begin=Math.max(reel.begin,Math.floor(reel.t)-20);
+ const finish=Math.min(reel.finish,Math.ceil(reel.t)+13);
+ if(!(begin<=reel.t&&reel.t<finish)||cuts.length>=10)return [];
+ const end=(cuts.at(-1)?.end??0)+finish-begin;
+ return [...cuts,{base,world,frames,events,power,contact,direction,scored:true,reel:{begin,finish},end}]
+}

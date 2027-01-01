@@ -1,5 +1,5 @@
 let lastFrame=null,intervals=[],summary="";
-import {sidelineSequence,observeAim,playSeats} from './sideline.mjs?v=2';
+import {sidelineSequence,observeAim,playSeats,scoringCuts} from './sideline.mjs?v=3';
 import {playComic} from './cameos.mjs?v=3';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {makeTour} from './tour.mjs?v=1';
@@ -653,6 +653,34 @@ function react(won){
 }
 let aimSince=null,thinking=0,cancelReaction=null,comic=comicSequence(),run=null,lastLeader=null;
 let stands=sidelineSequence(),idleReaction=observeAim(),finalStage=null,stopSeats=null;
+let cuts=[],reelButton=null;
+function updateFinalReel(){
+ if(!finalStage?.isConnected||cuts.length!==10||!s.winner||host?.watching||host?.online)return;
+ if(reelButton){reelButton.hidden=!arcade||!!reducedFX?.matches;return}
+ const nav=finalStage.querySelector('.game-result-navigation');
+ if(!nav)return;
+ const button=reelButton=finalStage.ownerDocument.createElement('button');
+ button.type='button';button.className='btn';button.textContent='10연속 득점 다시 보기';
+ button.style.cssText='grid-column:1/-1;width:100%;min-height:44px';
+ button.hidden=!arcade||!!reducedFX?.matches;
+ button.onclick=()=>{
+  if(clip||curtain||!arcade||reducedFX?.matches||!finalStage?.isConnected||button!==reelButton)return;
+  clearReaction();leaveCrowd();panel.close();
+  const display=finalStage.style.display;
+  finalStage.style.display='none';
+  clip={...cuts[0],series:cuts,cut:0,replay:true,start:now(),returnDisplay:display};
+  dirty=true;hudKey='';
+  requestAnimationFrame(()=>{if(clip?.series)$('stopReplay').focus({preventScroll:true})})
+ };
+ nav.before(button)
+}
+function restoreResult(shot){
+ if(!shot?.series||!finalStage)return false;
+ finalStage.style.display=shot.returnDisplay;
+ const focus=reelButton?.hidden?finalStage.querySelector('[data-bl="again"]'):reelButton;
+ focus?.focus({preventScroll:true});
+ return true
+}
 function screenBalls(){
  return s.balls.flatMap((b,i)=>{
   if(b.out||!table.cueOffset)return [];
@@ -694,6 +722,10 @@ function reactToShot(shot){
   shot.cheered=true;cheer('applause',1)
  }
  const change=showRun(shot),data=timeline(shot);
+ if(!mission&&shot.base.carom&&source?.target===10){
+  cuts=scoringCuts(cuts,shot,s,data.reel);
+  if(cuts.length===10)updateFinalReel()
+ }
  const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!shot.dismissed;
  const rejected=data.pockets?.some(p=>p.kind==='reject');
  const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed&&!data.accent,{
@@ -727,7 +759,7 @@ addEventListener('pagehide',clearReaction);
 addEventListener('wheel',clearReaction,{passive:true,capture:true});
 function resetMatchReactions(){
  comic=comicSequence();stands=sidelineSequence();idleReaction=observeAim();
- finalStage=null;run=null;lastLeader=null;$('runBadge').hidden=true
+ cuts=[];reelButton=null;finalStage=null;run=null;lastLeader=null;$('runBadge').hidden=true
 }
 function start(retry=false){
  if(output)resetPlayback();
@@ -761,7 +793,7 @@ function hud(){
  const compact=innerHeight<=540&&innerWidth>innerHeight;
  const block=ready()&&!moving?bridgeAt(force||1):null;
  showObstruction(block);
- const status=moving?readout:block?obstructionText(block,compact):pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:block?obstructionText(block,compact):pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.series?(clip.cut+1)+'/10 · 연속 득점':clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
@@ -862,6 +894,7 @@ function audience(shot,t){
  crowd.querySelector('span').textContent=say;crowd.hidden=false
 }
 function duration(shot){
+ if(shot.series)return shot.series.at(-1).end;
  if(shot.reel)return 3*(shot.reel.finish-shot.reel.begin);
  if(shot.dismissed)return shot.frames.length;
  if(reducedFX?.matches||!arcade){
@@ -893,6 +926,8 @@ function sceneSound(shot,t){
 const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
+ if(reelButton)updateFinalReel();
+ if(clip?.series&&(!arcade||fx.disabled))$('replay').click();
  directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
  if(!arcade||fx.disabled){winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
@@ -998,12 +1033,17 @@ function portrait(parent,ending=false){
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
-host?.registerFinal?.(root=>{finalStage=root;portrait(root,true)});
+host?.registerFinal?.(root=>{finalStage=root;updateFinalReel();portrait(root,true)});
 portrait(document.body);
 function resetPlayback(){
  silence();syncVolume()
 }
-function replayPosition(reel,index){
+function replayPosition(reel,index,series){
+ if(series){
+  const cut=series.findIndex(part=>index<part.end);
+  if(cut<0)return {cut:series.length-1,sample:series.at(-1).reel.finish};
+  return {cut,sample:series[cut].reel.begin+index-(series[cut-1]?.end??0)}
+ }
  if(!reel)return {cut:0,sample:index};
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
@@ -1017,7 +1057,7 @@ function replaySound(shot,t,ending=false){
  if(start){
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
-  const seek=replayPosition(shot.reel,shot.seekAt??0);
+  const seek=replayPosition(shot.reel,shot.seekAt??0,shot.series);
   const resume=shot.seekAt>0&&seek.cut===(shot.cut??0);
   shot.cursor=replayCursor(resume);
   if(resume)shot.cursor(shot,seek.sample,()=>{});
@@ -1028,7 +1068,7 @@ function replaySound(shot,t,ending=false){
  if(!enabled||!audio)return shot.cursor(shot,t,()=>{});
  if(start&&!nextAngle)resetPlayback();
  else{
-  if(nextAngle)endRoll(true);
+  if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
  shot.cursor(shot,t,(type,v,e)=>{
@@ -1040,7 +1080,8 @@ function replaySound(shot,t,ending=false){
 function finishReplay(shot){
  // The final refresh can cross an impact. Flush only the current shot
  // or last highlight angle. Never start a rolling loop after the film.
- if(shot.reel)shot.cut=2;
+ if(shot.series)Object.assign(shot,shot.series.at(-1),{cut:shot.series.length-1});
+ else if(shot.reel)shot.cut=2;
  replaySound(shot,shot.reel?.finish??duration(shot),true);
  // One-shot contacts and the pocket return release themselves on ended.
  // A manual stop, mute, seek or restart still tears down the whole mix.
@@ -1180,7 +1221,7 @@ function tick(time){
   if(moment)seatReaction(moment)
  }
  if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
- if(anim&&clip?.replay){resetPlayback();clip=null}
+ if(anim&&clip?.replay){resetPlayback();restoreResult(clip);clip=null}
  if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
  const worldRolling=anim&&anim.strike==null;
@@ -1228,7 +1269,7 @@ function tick(time){
     }
    }
    reactToShot(clip);
-   const demo=clip.demo||clip.reel,replaying=clip.replay;
+   const demo=!restoreResult(clip)&&(clip.demo||clip.reel),replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
     if(mission){$('courseSwitch').hidden=false;$('setupTrick').hidden=!trickCourse||missionWon}
     highlights();
@@ -1237,10 +1278,11 @@ function tick(time){
    if(demo)openMenu()
   }else{
    if(clip.reel){
-    const {cut,sample}=replayPosition(clip.reel,t);
+    const {cut,sample}=replayPosition(clip.reel,t,clip.series);
+    if(clip.series&&cut!==clip.cut)Object.assign(clip,clip.series[cut]);
     clip.cut=cut;
     draw=playback(clip,sample);
-    if(!moving&&!reducedFX?.matches)cinema(draw,clip,sample,clip.cut,arcade)
+    if(!moving&&!reducedFX?.matches)cinema(draw,clip,sample,clip.cut%3,arcade)
    }else draw=playback(clip,t);
    if(clip.focus&&clip.held)draw.focus=clip.focus;
    if(!clip.reel&&clip.replay&&(clip.airborne??=clip.frames.some(f=>f.height>.3)))draw.flightReplay=true;
@@ -1841,8 +1883,9 @@ $('demo').onclick=()=>{
  clip={base,frames,events,direction,power:power/100,contact:[spinX,spinY,elevation],demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
-$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
+$('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&clip?.series&&!panel.open){e.preventDefault();$('replay').click();return}
  if(advice.open)return;
  if(panel.open||$('english').open||precision.open||e.target===$('seek'))return;
  if(moving){

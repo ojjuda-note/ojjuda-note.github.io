@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sidelineSequence,observeAim,characterPose,playSeats} from '../games/billiards/sideline.mjs';
+import {sidelineSequence,observeAim,characterPose,playSeats,scoringCuts} from '../games/billiards/sideline.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 import {timeline} from '../games/billiards/flair.mjs';
 import {scoringRun} from '../games/billiards/reactions.mjs';
@@ -98,5 +98,34 @@ test('sideline stays silent when hidden or motion is reduced, and skips on the v
   const stop=playSeats(view,{role:'nod'});
   assert(canvas.isConnected);assert(canvas.style.cssText.includes('pointer-events:none'));
   listeners.get(input)();stop();assert(!canvas.isConnected);assert.equal(listeners.size,0)
+ }
+});
+
+test('only a complete local carom run can supply the ten winning cuts',()=>{
+ for(const turn of [0,1]){
+  let cuts=[];
+  for(let i=0;i<10;i++){
+   const points=n=>turn?[0,n]:[n,0];
+   const base={carom:true,turn,points:points(i),shots:i+4};
+   const shot={base,world:true,scored:true,won:i===9,frames:[i],events:[]};
+   const after={turn,points:points(i+1),shots:i+5,winner:i===9?turn?'p2':'p1':null};
+   const reel={begin:0,t:8+i*2.5,finish:50};
+   const before=JSON.stringify([shot,after,reel,cuts]);
+   for(const change of [{foul:true},{lost:true},{scored:false},{replay:true},{demo:true},{base:{...base,online:true}},{base:{...base,carom:false}}])
+    assert.deepEqual(scoringCuts(cuts,{...shot,...change},after,reel),[]);
+   for(const change of [{points:points(i)},{shots:i+6},{online:true},{winner:turn?'p1':'p2'}])
+    assert.deepEqual(scoringCuts(cuts,shot,{...after,...change},reel),[]);
+   assert.deepEqual(scoringCuts(cuts,shot,after,null),[]);
+   if(i>=2)assert.equal(scoringCuts(cuts.slice(0,-1),shot,after,reel).length,1);
+   const next=scoringCuts(cuts,shot,after,reel);
+   assert.equal(JSON.stringify([shot,after,reel,cuts]),before);
+   assert.equal(next.length,i+1);
+   const part=next.at(-1);
+   assert.equal(part.frames,shot.frames);
+   assert.equal(part.end-(cuts.at(-1)?.end||0),part.reel.finish-part.reel.begin);
+   assert(part.reel.begin<=reel.t&&part.reel.finish>reel.t);
+   cuts=next
+  }
+  assert.deepEqual(cuts.map(c=>c.frames[0]),[0,1,2,3,4,5,6,7,8,9])
  }
 });
