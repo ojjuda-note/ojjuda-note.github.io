@@ -204,3 +204,27 @@ test('sub-frame 8-ball banks keep both solver contacts in live sound, seek and r
   assert.ok(play(state,true).events.every(e=>e.bankTime===undefined))
  }
 });
+
+test('local contact delivery shares fractional ticks with replay without moving online events',()=>{
+ const due=Function('o','k','an',html.slice(html.indexOf(' const due=e=>e.bankTime'),html.indexOf(' for(;d<s.length&&due('))+';return due');
+ const ready=(mode,position,e)=>due({frames:[]},{mode,anim:{position,i:Math.floor(position)}},10)(e);
+ for(const t of ['hit','cush','pocket','land'])for(let s=1;s<601;s++){
+  const e={s,t,v:320,b:1},at=s/10;
+  assert.equal(ready('local',at-1e-5,e),false);
+  assert.equal(ready('local',at/60*60,e),true);
+  assert.equal(ready('online',at,e),s%10===0);
+  assert.equal(ready('online',Math.ceil(at),e),true)
+ }
+ for(const p of [.25,.55,.85,1]){
+  const shot=sim(init('pool8'),{dx:0,dy:-1,top:0,side:0,v:Math.round(40+800*p+1400*p*p)},true,false);
+  const first=shot.events.find(e=>e.t==='hit'),time=first.s/10;
+  for(const hz of [30,60,90,120,144]){
+   const dt=60/hz;
+   for(let phase=0;phase<dt;phase+=.05){
+    const at=phase+dt*Math.ceil((time-phase)/dt-1e-10);
+    assert.equal(ready('local',at-dt,first),false);
+    assert.equal(ready('local',at,first),true)
+   }
+  }
+ }
+});
