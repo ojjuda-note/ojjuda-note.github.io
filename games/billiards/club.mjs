@@ -868,12 +868,22 @@ portrait(document.body);
 function resetPlayback(){
  silence();syncVolume()
 }
+function replayPosition(reel,index){
+ if(!reel)return {cut:0,sample:index};
+ const span=reel.finish-reel.begin;
+ return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
+}
 function replaySound(shot,t){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
  if(start){
-  shot.cursor=replayCursor(!!shot.seekSound||!!shot.focus);
-  shot.seekSound=false;shot.audioCut=shot.cut
+  // Prime at the selected instant, not at the next animation callback.
+  // A contact between those two instants still belongs to this replay.
+  const seek=replayPosition(shot.reel,shot.seekAt??0);
+  const resume=shot.seekAt>0&&seek.cut===(shot.cut??0);
+  shot.cursor=replayCursor(resume);
+  if(resume)shot.cursor(shot,seek.sample,()=>{});
+  delete shot.seekAt;shot.audioCut=shot.cut
  }
  // Muting advances the tape silently. A pause retires the audio nodes
  // but leaves the next contact intact, even without a pointer unlock.
@@ -1036,7 +1046,7 @@ function tick(time){
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=clip.replay?Math.max(0,(clip.paused??time)-clip.start)*.03:liveFrame;
+  const t=clip.replay?Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*.03):liveFrame;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
   if(t>=duration(clip)){
@@ -1068,9 +1078,8 @@ function tick(time){
    if(demo)openMenu()
   }else{
    if(clip.reel){
-    const r=clip.reel,span=r.finish-r.begin;
-    clip.cut=Math.min(2,Math.floor(t/span));
-    const sample=r.begin+t%span;
+    const {cut,sample}=replayPosition(clip.reel,t);
+    clip.cut=cut;
     draw=playback(clip,sample);
     if(!moving&&!reducedFX?.matches)cinema(draw,clip,sample,clip.cut,arcade)
    }else draw=playback(clip,t);
@@ -1172,7 +1181,7 @@ $('seek').oninput=e=>{
  clip.focus=null;hudKey='';
  const index=Number(e.target.value)/1000*(duration(clip)-1);
  clip.start=(clip.paused??now())-index/.03;
- if(output)silence();clip.cursor=null;clip.seekSound=true;
+ if(output)silence();clip.cursor=null;clip.seekAt=index;
  dirty=true
 };
 const points=new Map();
@@ -1506,7 +1515,7 @@ function listMoments(){
   if(!record)return;
   const at=frame(last.base,last.frames,index,last.world);
   const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
-  clip={...last,replay:true,seekSound:true,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
+  clip={...last,replay:true,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
   panel.close();dirty=true;hudKey=''
  }
 }

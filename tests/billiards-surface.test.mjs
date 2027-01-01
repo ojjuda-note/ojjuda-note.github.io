@@ -106,9 +106,9 @@ test('replays and cuts reuse the original samples without modifying a shot or ad
 });
 
 import {readFileSync} from 'node:fs';
-test('muted frames consume contacts and rebuilding audio on resume does not rewind a replay',()=>{
+function replayHarness(){
  const code=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- const play=Function('replayCursor',`
+ return Function('replayCursor',`
   const document={hidden:false},audio={},log=[];
   let enabled=true,output=true;
   function silence(){output=false}
@@ -122,6 +122,35 @@ test('muted frames consume contacts and rebuilding audio on resume does not rewi
    replaySound(shot,t);
    return log.splice(0)
   }`)(replayCursor);
+}
+test('seeking skips past contacts but plays a crossing on the first resumed frame',()=>{
+ const play=replayHarness();
+ for(const world of [false,true]){
+  const events=world?[{s:300,t:'land',v:40},{s:303,t:'hit',v:300},{s:309,t:'pocket',v:80}]:
+   [{t:30/60,type:'land',v:4},{t:30.3/60,type:'hit',v:30},{t:30.9/60,type:'pot',v:8}];
+  const fresh=()=>({world,base:{balls:[{}]},frames:Array(90),events});
+  for(const cut of [undefined,0,1,2]){
+   const shot={...fresh(),cut,reel:cut==null?null:{begin:20,finish:60},seekAt:cut==null?30:cut*40+10};
+   shot.paused=1;assert.deepEqual(play(shot,30,true),[]);
+   delete shot.paused;
+   assert.deepEqual(play(shot,30.5,true),['hit']);
+   assert.deepEqual(play(shot,30.5,true),[]);
+   assert.deepEqual(play(shot,31,true),['pot']);
+   assert.deepEqual(play(shot,31.5,true),[])
+  }
+  const silent={...fresh(),seekAt:30.1};
+  assert.deepEqual(play(silent,30.6,false),[]);
+  assert.deepEqual(play(silent,31,true),['pot']);
+  const restart={...fresh(),seekAt:0};
+  assert.deepEqual(play(restart,.5,true),['cue']);
+  assert.deepEqual(play(restart,1,true),[]);
+  const boundary={...fresh(),reel:{begin:0,finish:40},cut:1,seekAt:39.95};
+  assert.deepEqual(play(boundary,.2,true),['cue']);
+  assert.deepEqual(play(boundary,.3,true),[])
+ }
+});
+test('muted frames consume contacts and rebuilding audio on resume does not rewind a replay',()=>{
+ const play=replayHarness();
  for(const world of [false,true]){
   const events=world?[{s:30,t:'hit',v:200},{s:50,t:'pocket',v:70}]:
    [{t:3/60,type:'hit',v:20},{t:5/60,type:'pot',v:7}];
