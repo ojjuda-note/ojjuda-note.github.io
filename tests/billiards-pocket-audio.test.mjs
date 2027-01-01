@@ -50,3 +50,21 @@ test('pool replay retains the live pocket speed even without a recorded velocity
  assert.equal(pocketSpeed([],{v:310}),31);
  assert.equal(pocketSpeed([],{s:0,b:0}),48)
 });
+
+import {rollMix} from '../games/billiards/impact.mjs';
+test('first World cloth voice uses one simulation step, subsequent segments use ten',()=>{
+ const table={audioPan:()=>0};
+ for(const kind of ['pool8','carom3','carom4'])for(const legacy of [false,true])
+ for(const v of [120,200,480,650,760,900,1200,1550,2000,2500,3100])for(const dx of [-1,1]){
+  const base=init(kind);
+  base.balls.splice(1);
+  Object.assign(base.balls[0],{x:250,y:500});
+  const {frames}=sim(base,{dx,dy:0,v,side:0,top:0},true,legacy);
+  const speed=i=>rollMix(frames[i],frames[i+1],true,0,table,i)[0].speed;
+  const first=speed(0),next=speed(1);
+  assert(Math.abs(first-v/10)<.2);
+  assert.equal(first>=62,v>=620);
+  assert(next<=first+.003&&first-next<1);
+ }
+ assert.equal(rollMix([0,0,0],[2,0,0],false,0,table,0)[0].speed,120)
+});

@@ -238,15 +238,18 @@ export function rollKey(stroke,slot){
 
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
-export function rollMix(a,b,world,cue,table){
+export function rollMix(a,b,world,cue,table,frameIndex){
  const groups=[null,null];
  if(!a||!b)return groups;
+ // World records the starting pose, one 1/600 s step, then every ten
+ // steps. The independent table starts with a full 1/60 s interval.
+ const speedScale=world&&frameIndex!==0?6:60;
  let total=0;
  for(let j=0;j<a.length;j+=3){
   const slot=j===cue*3?0:1;
   if(!slot&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
-  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
+  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
   if(!Number.isFinite(v)||v<1.2)continue;
   const w=v*v,group=groups[slot]??={x:0,z:0,w:0,peak:0};
   group.x+=a[j]*w;group.z+=a[j+1]*w;group.w+=w;

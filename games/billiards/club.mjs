@@ -3,7 +3,7 @@ import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winning
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=13';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=5';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=18';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=19';
 import {crowdVoice} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d40';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
@@ -225,7 +225,7 @@ function roll(shot,at){
  if(t-lastRoll<.04)return;
  lastRoll=t;
  const i=Math.floor(at);
- const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
@@ -860,8 +860,7 @@ function tick(time){
  if(anim&&clip?.replay){resetPlayback();clip=null}
  const liveFrame=clip&&!clip.replay?passTime(Math.max(0,time-clip.start)*.06,clip.pass):0;
  if(anim&&anim.strike==null)roll(anim,anim.position??anim.i);
- else if(clip&&!clip.replay&&time>=clip.start)roll(clip,liveFrame);
- else if(!clip?.replay||clip.paused!=null)endRoll();
+ else if(!clip||(clip.replay?clip.paused!=null:time<clip.start))endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  const cueTravel=progress=>{
@@ -890,6 +889,7 @@ function tick(time){
     if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(clip.base,clip.frames,e),e);
    }
   }
+  if(!clip.replay&&clip.struck)roll(clip,t);
   if(t>=duration(clip)){
    if(!clip.replay)measureShot(time,false);else resetPlayback();
    if(!clip.replay){

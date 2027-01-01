@@ -13,9 +13,9 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'));
  let shown,vibes=[];w.navigator.vibrate=n=>vibes.push(n);
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
- w.impacts=[];
+ w.impacts=[];w.rollStarts=[];
  Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/tour.mjs'));
- w.eval(read('club.mjs').replace('function sound(type,v,ball,event){','function sound(type,v,ball,event){window.impacts.push(type);').replace(/^import .*$/gm,''));
+ w.eval(read('club.mjs').replace('function sound(type,v,ball,event){','function sound(type,v,ball,event){window.impacts.push(type);').replace('function roll(shot,at){','function roll(shot,at){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
  el('spin').click();assert(el('english').open);
@@ -50,7 +50,9 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(el('strength').getAttribute('aria-valuetext'),'25%');
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);assert.deepEqual(vibes,[]);
+ assert.deepEqual(w.rollStarts,[]);
  for(let i=0;i<20;i++)step(200+i*16);
+ assert.equal(w.rollStarts[0],'cue');
  step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
  el('replay').click();step(25001);assert(!el('seek').hidden);
  el('seek').value='420';el('seek').dispatchEvent(new w.Event('input'));step(25001);
