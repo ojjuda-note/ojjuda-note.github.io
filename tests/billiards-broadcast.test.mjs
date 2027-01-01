@@ -167,3 +167,44 @@ test('dolly keeps the subject framed at every point, through changes of aspect a
   }
  }
 })
+
+test('an actual carom contact during slow motion takes priority over a near miss',()=>{
+ for(const count of [3,4])for(const cue of [0,1]){
+  const shot=crossing(cue,count);
+  for(const [a,b] of [[1-cue,cue],[2,1-cue]])for(const delta of [-70,70]){
+   const events=[{t:'hit',a,b,s:422+delta}];
+   assert.equal(closePass({...shot,events}),null);
+   assert(closePass({...shot,events,relaxed:false}))
+  }
+  if(count===4)assert(closePass({...shot,events:[{t:'hit',a:1-cue,b:3,s:423}]}));
+  shot.frames[42].height=.0001;
+  assert.equal(closePass(shot),null)
+ }
+ const st=init('carom3',5),a=168*Math.PI/180;
+ const shot={world:true,relaxed:true,base:{carom:true,cue:0,balls:st.balls.map(b=>({n:b.id}))},
+  ...sim(st,{dx:Math.sin(a),dy:-Math.cos(a),v:2400,side:0,top:0},true,false)};
+ assert.equal(shot.events.filter(e=>e.t==='hit')[1].s,920);
+ const pass=closePass(shot);
+ assert(!pass||Math.abs(pass.t-92)>8)
+});
+
+test('the third cushion is highlighted only while it can count for this shot',()=>{
+ for(const cue of [0,1])for(const relaxed of [false,true]){
+  const shot=crossing(cue);
+  const rail=s=>({t:'cush',b:cue,s,v:820});
+  const first={t:'hit',a:cue,b:2,s:50,v:730};
+  const repeat={...first,s:65},last={t:'hit',a:1-cue,b:cue,s:70,v:500};
+  const check=(pair,expected)=>{
+   const events=[rail(10),rail(20),first,repeat,...pair,rail(90)];
+   const copy=JSON.stringify(events);
+   const marks=timeline({...shot,frames:shot.frames.slice(),events,relaxed}).marks;
+   const mark=marks.find(m=>m.kind==='rail'&&m.t===7);
+   assert.equal(mark.third,expected);
+   assert.equal(mark.life,expected?(relaxed?36:24):(relaxed?24:16));
+   assert.equal(marks.filter(m=>m.third).length,+expected);
+   assert.equal(JSON.stringify(events),copy)
+  };
+  check([rail(70),last],true);
+  check([last,rail(70)],false)
+ }
+});

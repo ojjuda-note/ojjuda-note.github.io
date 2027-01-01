@@ -1,6 +1,6 @@
 import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
-import {pocketOutcomes} from './broadcast.mjs?v=1';
-export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=1';
+import {pocketOutcomes} from './broadcast.mjs?v=2';
+export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=2';
 export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -103,7 +103,8 @@ export function timeline(shot){
   return world?[f[j]/10-25,f[j+1]/10-50]:[f[j],f[j+1]]
  };
  const marks=[];
- let cushions=0;
+ const cue=base.cue||0,three=base.carom&&base.balls.length===3;
+ let cushions=0,firstObject,decided=false;
  const relaxed=!!shot.relaxed;
  const pace=relaxed?1.8:1;
  let end=frames.length,previous=-10;
@@ -116,10 +117,16 @@ export function timeline(shot){
    mark=contactPoint(base,frames,e,world);
    if(mark){
     const rail=mark.kind==='rail';
-    if(rail&&base.carom&&e.b===(base.cue||0))cushions++;
-    const third=rail&&base.carom&&base.balls.length===3&&e.b===(base.cue||0)&&cushions===3;
     const slot=world?e.b:base.balls.findIndex(ball=>ball.n===n);
     const from=kind==='hit'?(world?e.a:base.balls.findIndex(ball=>ball.n===e.from)):slot;
+    // Match the judge’s event order even for a hit and rail on one tick.
+    // A repeated contact with the first object does not end the attempt.
+    if(three&&!decided&&kind==='hit'&&(slot===cue||from===cue)){
+     const object=slot===cue?from:slot;
+     if(firstObject==null)firstObject=object;
+     else if(object!==firstObject)decided=true
+    }
+    const third=!!(three&&!decided&&rail&&slot===cue&&++cushions===3);
     if(mark.energy>.04||mark.reject||kind==='hit'&&mark.energy>0||third)marks.push({...mark,slot,from,third,...e.centres&&{centres:e.centres},life:third?(relaxed?36:24):rail?(relaxed?24:16):kind==='land'?(relaxed?19:13):(relaxed?15:9)})
    }
   }
@@ -147,7 +154,7 @@ export function timeline(shot){
   pots.push({clean,length:0,n,t:i,cx,cz,r,angle:Math.atan2(dz,dx),bank:rails.has(n),turn:Math.sign(tangent)*bend*4.6,duration});
   end=Math.max(end,Math.ceil(i+duration))
  }
- const cue=base.cue||0,targets=new Set();
+ const targets=new Set();
  const scoreHit=base.carom&&shot.scored&&contacts.find(h=>{
   if(h.a!==cue&&h.n!==cue)return false;
   targets.add(h.a===cue?h.n:h.a);

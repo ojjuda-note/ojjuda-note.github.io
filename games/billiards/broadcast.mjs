@@ -23,14 +23,16 @@ export function caromCue(shot){
  return !!base?.carom&&[3,4].includes(base.balls.length)&&
   ((base.cue??0)===0||base.cue===1)
 }
-export function nearestPass({base,frames,events=[],world=false}){
+const longGap=8;
+export function nearestPass({base,frames,events=[],world=false,relaxed=false}){
+ const guard=relaxed?longGap:5;
  const cue=base.cue||0,scale=unit(world),diameter=world?2.2:2.24,k=cue*3;
  const count=base.balls.length;
  if(count<2||frames.length<10)return null;
  let best=null;
  for(let f=4;f<frames.length-4;f++){
   const a=frames[f-1],b=frames[f];
-  if(!live(a,k,world)||!live(b,k,world)||(a.height||0)>.001||(b.height||0)>.001)continue;
+  if(!live(a,k,world)||!live(b,k,world)||a.height||b.height)continue;
   const vx=(b[k]-a[k])*scale,vz=(b[k+1]-a[k+1])*scale;
   if(vx*vx+vz*vz<.01)continue;
   for(let other=0;other<count;other++){
@@ -46,11 +48,14 @@ export function nearestPass({base,frames,events=[],world=false}){
    const rx=x+u*dx,rz=z+u*dz,t=f-1+u;
    const gap=Math.hypot(rx,rz)-diameter;
    if(gap<.00001||gap>.38||gap>=(best?.gap??Infinity)||t<4||t>frames.length-5)continue;
-   if(events.some(e=>world?e.t==='hit'&&Math.abs(e.s/10-t)<5&&
-     ((e.a===cue&&e.b===other)||(e.a===other&&e.b===cue)):
-     e.type==='hit'&&Math.abs(e.t*60-t)<5&&
-     ((e.from===base.balls[cue].n&&e.n===base.balls[other].n)||
-      (e.from===base.balls[other].n&&e.n===base.balls[cue].n))))continue;
+   // During the slow section either featured ball can strike a third
+   // ball. Keep that real contact visible instead of calling it a miss.
+   const first=world?cue:base.balls[cue].n,second=world?other:base.balls[other].n;
+   if(events.some(e=>{
+    if((world?e.t:e.type)!=='hit'||Math.abs((world?e.s/10:e.t*60)-t)>guard)return false;
+    const from=world?e.a:e.from,to=world?e.b:e.n;
+    return from===first||to===first||from===second||to===second
+   }))continue;
    if(![frames[f-3],frames[f+2]].every(v=>live(v,k,world)&&live(v,l,world)&&
     Math.hypot(v[k]-v[l],v[k+1]-v[l+1])*scale>diameter+gap+.006))continue;
    best={t,gap,ci:cue,other,axis:Math.atan2(rz,rx)}
@@ -153,7 +158,7 @@ export function chooseScene(shot,data,pass){
  if(!scene||!shot.relaxed)return scene;
  const {kind,t}=scene;
  const shape={
-  gap:[8,8,.25,29,29],thin:[7,7,.27,27,27],
+  gap:[longGap,longGap,.25,29,29],thin:[7,7,.27,27,27],
   hang:[0,0,1,44,57],reject:[11,9,.39,32,38],
   curl:[8,Math.min(scene.duration||15,16),.39,32,Math.max(32,scene.duration||0)],
   winner:[13,10,.31,39,Math.max(31,scene.duration||0)],
