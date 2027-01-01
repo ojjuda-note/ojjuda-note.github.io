@@ -241,7 +241,7 @@ export function rollKey(stroke,slot){
 
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
-export function rollMix(a,b,world,cue,table,frameIndex){
+export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
  const groups=[null,null];
  if(!a||!b)return groups;
  // World records the starting pose, one 1/600 s step, then every ten
@@ -255,7 +255,10 @@ export function rollMix(a,b,world,cue,table,frameIndex){
   const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
   if(!Number.isFinite(v)||v<1.2)continue;
   const w=v*v,group=groups[slot]??={x:0,z:0,w:0,peak:0};
-  group.x+=a[j]*w;group.z+=a[j+1]*w;group.w+=w;
+  // Sample the same fractional frame as the rendered balls (slow motion and replay).
+  group.x+=(a[j]+(b[j]-a[j])*phase)*w;
+  group.z+=(a[j+1]+(b[j+1]-a[j+1])*phase)*w;
+  group.w+=w;
   group.peak=Math.max(group.peak,v);total+=w
  }
  return groups.map((g,index)=>{
@@ -281,7 +284,9 @@ export function clothVoice(audio,output,buffer,mix){
  src.start(audio.currentTime,mix.offset);
  return {
   update(m,t){
-   pan?.pan.setTargetAtTime(m.pan,t,.052);
+   // A fast bank can cross the centre in a few frames. Smooth the pan
+   // within a frame while retaining the softer pitch and gain envelopes.
+   pan?.pan.setTargetAtTime(m.pan,t,.004);
    cloth.frequency.setTargetAtTime(m.cutoff,t,.055);
    src.playbackRate.setTargetAtTime(m.rate,t,.06);
    gain.gain.setTargetAtTime(m.level,t,.048)

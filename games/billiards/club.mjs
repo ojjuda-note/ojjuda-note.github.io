@@ -5,7 +5,7 @@ import {timeline,decorate,cinema,closePass,passTime,finishTime,pocketView,contac
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=21';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=22';
 import {crowdVoice} from './crowd.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d47';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
@@ -224,10 +224,11 @@ function endRoll(immediate=false){
 function roll(shot,at){
  if(!output||audio.state!=='running'||!enabled||document.hidden||!shot||!Number.isFinite(at)||at<0)return endRoll();
  const t=audio.currentTime;
- if(t-lastRoll<.04)return;
+ // Follow every displayed position, but skip duplicate Web Audio quanta.
+ if(t===lastRoll)return;
  lastRoll=t;
  const i=Math.floor(at);
- const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
@@ -1016,8 +1017,8 @@ function tick(time){
  if(anim&&clip?.replay){resetPlayback();clip=null}
  if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
- if(anim&&anim.strike==null)roll(anim,anim.position??anim.i);
- else if(!clip||(clip.replay?clip.paused!=null:time<clip.start))endRoll();
+ const worldRolling=anim&&anim.strike==null;
+ if(!worldRolling&&(!clip||(clip.replay?clip.paused!=null:time<clip.start)))endRoll();
  measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  if(primed&&time>=holdAt&&(drag||precision.open)&&p>0&&ready()&&!panel.open)winding(p,precision.open);
@@ -1139,7 +1140,8 @@ function tick(time){
  if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
- if(clip&&draw.rollFrames===clip.frames){
+ if(worldRolling)roll(anim,draw.rollTime);
+ else if(clip&&draw.rollFrames===clip.frames){
   if(clip.replay)replaySound(clip,draw.rollTime);
   else liveContacts(clip,draw.rollTime)
  }

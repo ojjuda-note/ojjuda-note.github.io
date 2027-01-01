@@ -192,6 +192,37 @@ test('eight rolling loops rotate once per shot, with separate cue and object tra
 });
 
 import {clothVoice} from '../games/billiards/impact.mjs';
+test('slow motion and World rolling use the displayed position without changing speed',()=>{
+ const a=Object.freeze([-2,7,0,2,6,0]),b=Object.freeze([2,6,0,-2,7,0]);
+ const world=f=>f.map((v,i)=>i%3===2?1:(v+(i%3?50:25))*10);
+ const table={audioPan:x=>x/25,audioDepth:(x,z)=>z};
+ const start=rollMix(a,b,false,0,table,1);
+ for(const phase of [.25,.5,.75]){
+  const pair=rollMix(a,b,false,0,table,1,phase);
+  const embedded=rollMix(world(a),world(b),true,0,table,1,phase);
+  pair.forEach((mix,i)=>{for(const k in mix)assert(Math.abs(mix[k]-embedded[i][k])<1e-10,k)});
+  assert.equal(pair[0].speed,start[0].speed);
+  assert.equal(pair[0].pan,(-2+4*phase)/25*.78);
+  assert.equal(pair[1].pan,(2-4*phase)/25*.78);
+  assert(pair[0].level>start[0].level&&pair[1].level<start[1].level)
+ }
+});
+
+test('rolling audio crosses centre within one frame while volume fades smoothly',()=>{
+ const calls={};
+ const param=name=>({setTargetAtTime(value,time,tau){calls[name]={value,time,tau}}});
+ const node=()=>({frequency:param('cutoff'),Q:{},playbackRate:param('rate'),gain:param('level'),
+  pan:param('pan'),connect(next){return next},start(){}});
+ const ctx={currentTime:1,createBufferSource:node,createBiquadFilter:node,createGain:node,createStereoPanner:node};
+ const mix={pan:-.65,level:.015,cutoff:1300,rate:1,offset:0};
+ const voice=clothVoice(ctx,node(),{},mix);
+ voice.update({...mix,pan:.65},1.02);
+ const {value,time,tau}=calls.pan;
+ assert.equal(value,.65);assert.equal(time,1.02);
+ assert(tau>0&&value+(mix.pan-value)*Math.exp(-1/60/tau)>.6);
+ assert(calls.level.tau>tau&&calls.rate.tau>tau)
+});
+
 test('muting cuts the rolling path immediately, normal stops release gently',()=>{
  for(const immediate of [true,false]){
   const stops=[],removed=[];
