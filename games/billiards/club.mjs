@@ -16,11 +16,11 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=11';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=32';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=33';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d65';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d33';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d34';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -277,14 +277,14 @@ function endRoll(immediate=false){
  if(lastRoll>=0)restoreMix();
  lastRoll=-1
 }
-function roll(shot,at){
+function roll(shot,at,balls){
  if(!output||audio.state!=='running'||!enabled||document.hidden||!shot||!Number.isFinite(at)||at<0)return endRoll();
  const t=audio.currentTime;
  // Follow every displayed position, but skip duplicate Web Audio quanta.
  if(t===lastRoll)return;
  lastRoll=t;
  const i=Math.floor(at);
- const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i,balls,shot.frames.bank);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
@@ -1359,7 +1359,7 @@ function replayPosition(reel,index,series){
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
-function replaySound(shot,t,ending=false){
+function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
  // Only consecutive automatic highlights share the fading contact sounds.
@@ -1386,7 +1386,7 @@ function replaySound(shot,t,ending=false){
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
   sound(type,v,at,e??shot.frames,shot.events)
  });
- if(!ending)roll(shot,t)
+ if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){
  // The final refresh can cross an impact. Flush only the current shot
@@ -1398,7 +1398,7 @@ function finishReplay(shot){
  // A manual stop, mute, seek or restart still tears down the whole mix.
  endRoll(true)
 }
-function liveContacts(shot,t){
+function liveContacts(shot,t,balls){
  if(shot.world){
   if(!shot.struck)return;
   while(shot.event<shot.events.length&&(t>=shot.frames.length||shot.events[shot.event].s<=t*10)){
@@ -1408,7 +1408,7 @@ function liveContacts(shot,t){
    const v=kind==='pot'?pocketSpeed(shot.frames,e):e.v/10;
    if(v>0||kind==='pot')sound(kind,Math.max(.01,v||0),contactPoint(shot.base,shot.frames,e,true),e,shot.events)
   }
-  roll(shot,t);return
+  roll(shot,t,balls);return
  }
  // A slow frame can cross both the pocket event and the end of the shot.
  // Sample at contact time so the sound stays at the impact, even on a skip.
@@ -1421,7 +1421,7 @@ function liveContacts(shot,t){
    if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
  }
- if(shot.struck)roll(shot,t);
+ if(shot.struck)roll(shot,t,balls);
 }
 function playback(shot,t){
  const data=timeline(shot);
@@ -1734,10 +1734,10 @@ function tick(time){
  if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,ambient,breeze?ringAt:undefined);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
- if(worldRolling)roll(anim,draw.rollTime);
+ if(worldRolling)roll(anim,draw.rollTime,draw.balls);
  else if(clip&&draw.rollFrames===clip.frames){
-  if(clip.replay)replaySound(clip,draw.rollTime);
-  else liveContacts(clip,draw.rollTime)
+  if(clip.replay)replaySound(clip,draw.rollTime,false,draw.balls);
+  else liveContacts(clip,draw.rollTime,draw.balls)
  }
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;

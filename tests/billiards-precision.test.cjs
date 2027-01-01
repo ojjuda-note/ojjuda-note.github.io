@@ -21,7 +21,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
   voice.update=(...args)=>{pulls.push(args[3]);return update(...args)};
   return voice
  };
- w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events){','function sound(type,v,ball,event,events){window.impacts.push(type);').replace('function roll(shot,at){','function roll(shot,at){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
+ w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events){','function sound(type,v,ball,event,events){window.impacts.push(type);').replace('function roll(shot,at,balls){','function roll(shot,at,balls){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
  el('spin').click();assert(el('english').open);

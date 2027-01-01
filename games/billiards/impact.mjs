@@ -291,7 +291,7 @@ export function rollKey(stroke,slot){
 
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
-export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
+export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank){
  const groups=[null,null];
  if(!a||!b)return groups;
  // World records the starting pose, one 1/600 s step, then every ten
@@ -302,12 +302,23 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0){
   const slot=j===cue*3?0:1;
   if(!slot&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
-  const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  let v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  // The recorded chord can be almost stationary while a fast ball turns.
+  // Use the two solver speeds over the same span as the drawn bank.
+  if(bank?.slot===j/3){
+   const at=frameIndex+phase;
+   if(at>=Math.ceil(bank.t)-1&&at<Math.floor(bank.t)+1+(world?1:0)){
+    v=(at<bank.t?bank.incoming:bank.outgoing)??v
+   }
+  }
   if(!Number.isFinite(v)||v<1.2)continue;
   // Project each ball before combining. Perspective and screen-edge
   // clamping can place the world-space average on the wrong side.
   let x=a[j]+(b[j]-a[j])*phase,z=a[j+1]+(b[j+1]-a[j+1])*phase;
   if(world){x=x/10-25;z=z/10-50}
+  // The renderer already resolved bank centres and subframe contacts.
+  const ball=balls?.[j/3];
+  if(ball){x=ball.x;z=ball.z}
   const distance=distanceMix(table.audioDepth?.(x,z));
   const w=v*v,energy=w*distance.level**2;
   const group=groups[slot]??={pan:0,cutoff:0,energy:0,peak:0};

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {rollMix} from '../games/billiards/impact.mjs';
 import {rack,shoot,prepareShot} from '../games/billiards/physics.mjs';
 import {snapshot,rebuild,notebook} from '../games/billiards/notebook.mjs';
 
@@ -98,4 +99,31 @@ test('a paused cushion marker survives a seconds-to-frame round trip without ear
  const marks=[{t:3.7,life:16,kind:'rail'}];
  assert.equal(visible(marks,3.7/60*60)[0].q,0);
  assert.equal(visible(marks,3.7-.00001).length,0)
+});
+for(const host of [false,true])test('rolling stereo follows the visible bank and changes pitch at contact in '+(host?'8':'9')+' ball',()=>{
+ for(let i=0;i<6;i++)for(const v of [80,120,160,220]){
+  const {state,play}=setup(host,i,v),{frames}=play(state),bank=frames.bank;
+  const base=host?{balls:state.balls.map(b=>({n:b.id}))}:state;
+  assert.ok(bank.incoming>bank.outgoing&&bank.outgoing>0&&bank.incoming<v);
+  const low=Math.ceil(bank.t)-1,high=Math.floor(bank.t)+1+(host?1:0);
+  for(const at of [(low+bank.t)/2,bank.t,(bank.t+high)/2]){
+   const k=Math.floor(at),{balls}=frame(base,frames,at,host),ball=balls[bank.slot];
+   const pan=(x,z)=>Math.tanh(x-bank.x+.4);
+   let coords;
+   const table={audioPan(x,z){coords=[x,z];return pan(x,z)}};
+   const mix=rollMix(frames[k],frames[k+1],host,0,table,k,at-k,balls,bank)[1];
+   assert.deepEqual(coords,[ball.x,ball.z]);
+   assert.equal(mix.pan,pan(ball.x,ball.z)*.78);
+   assert.equal(mix.speed,at<bank.t?bank.incoming:bank.outgoing);
+   assert.ok(mix.level>0&&mix.level<=.021)
+  }
+ }
+});
+test('equal frame endpoints are silent unless the solver recorded a rebound',()=>{
+ const sample=Object.freeze([0,0,0,23,0,0]),table={audioPan:()=>0};
+ const bank={slot:1,t:.5,incoming:120,outgoing:93};
+ const mix=(time,b)=>rollMix(sample,sample,false,0,table,0,time,null,b)[1];
+ assert.equal(mix(.5),null);
+ assert.equal(mix(.4,bank).speed,120);
+ assert.equal(mix(.5,bank).speed,93)
 });

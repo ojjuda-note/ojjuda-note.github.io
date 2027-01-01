@@ -156,7 +156,7 @@
 <script defer src="/shared/games/tutorial-visits.js?v=20261127-tutorial-once1"></script>
 <script defer src="/shared/games/arcade-practice.js?v=20261204-makgo-name1"></script>
 <script defer src="/shared/games/arcade-music.js?v=20261227-webnames1"></script>
-<script defer src="/features/arcade/game-practice-menu.js?v=20270102-billiards111"></script>
+<script defer src="/features/arcade/game-practice-menu.js?v=20270102-billiards112"></script>
 <script id="mole-round-fallback">
 // Shared with the inline arcade fallback so a missing art bundle uses the same round.
 window.OjjudaMoleRound ??= (() => {
@@ -345,7 +345,7 @@ window.OjjudaMoleRound ??= (() => {
 // End shared mole round.
 </script>
 <script src="/shared/games/skill-court.js?v=20261220-night14" defer></script>
-<script src="/shared/games/world-game-assets.js?v=20270102-billiards111" defer></script>
+<script src="/shared/games/world-game-assets.js?v=20270102-billiards112" defer></script>
 <script src="/shared/games/arcade-progress-sync.js?v=20261216-cloud-progress2" defer></script>
 <script src="/shared/games/game-launch-loading.js?v=20261220-table11" defer></script>
 <link rel="stylesheet" href="/shared/games/game-challenges.css?v=20261106-source-folders1" media="print" onload="this.media='all'">
@@ -543,7 +543,7 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/multiplayer-entry.css?v=20270101-billiards98" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/games/world-game-screen.css?v=20261214-game-notice1">
 <script defer src="/shared/games/world-game-focus.js?v=20261204-arcade-focus1"></script>
-<script src="/shared/games/multiplayer-entry.js?v=20270102-billiards111" defer></script>
+<script src="/shared/games/multiplayer-entry.js?v=20270102-billiards112" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-promotions.css?v=20261204-agit-design1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/features/arcade/library.css?v=20261213-menu2">
 <script src="/features/arcade/library.js?v=20261220-night14" defer></script>
@@ -958,11 +958,12 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
     const loss=tangent?Math.min(1-.8/(1.2*.97),.32*normal/Math.abs(tangent)):0;
     return 1-loss*u*u*(3-2*u)
   }
-  // Drawing only. Keep the local bank centre on the same clock as the
+  // Drawing and audio only. Keep the bank centre on the same clock as the
   // contact event. A world frame contains the end of tick 0, 10, 20, ...
-  function bankCentre(slot,step,x,z){
+  function bankCentre(slot,step,x,z,normal,tangent,factor){
    if(o&&step>0)Object.defineProperty(m,'bank',{value:{
-    slot,t:step/10,x:x/10-25,z:z/10-50
+    slot,t:step/10,x:x/10-25,z:z/10-50,
+    incoming:Math.hypot(normal,tangent)/10,outgoing:Math.hypot(normal*.8,tangent*factor*.97)/10
    }})
   }
   // The previous render frame can predate the hit that drove this
@@ -1001,12 +1002,14 @@ function* blTrajectory(t,e,o=!0,legacy=false,stroke=null,preview=false,sliced=fa
  }
  if(ft){(x.x<-30||x.x>530||x.y<-30||x.y>1030)&&(sink(x,C,b));continue}}let Q=0;if(x.x<11?(x.x=22-x.x,Q=1):x.x>489&&(x.x=2*489-x.x,Q=2),Q){let ft=x.vx<0?-x.vx:x.vx;if(C===sliding){
    const wall=Q===1?11:489,past=Math.min(vr,Math.abs(x.x-wall)/(ft||1));
-   bankCentre(C,b,wall,x.y-x.vy*past);
-   x.vy*=bankFactor(b*vr,ft/10,x.vy/10)
+   const factor=bankFactor(b*vr,ft/10,x.vy/10);
+   bankCentre(C,b,wall,x.y-x.vy*past,ft,x.vy,factor);
+   x.vy*=factor
   }x.vx=-x.vx*.8,C===a&&s!==0&&(x.vy+=s*.32*ft*(Q===1?1:-1),s*=.55),x.vy*=.97,C===a&&(free=false),f.push({t:"cush",b:C,s:b,v:ft})}let tt=0;if(x.y<11?(x.y=22-x.y,tt=1):x.y>989&&(x.y=2*989-x.y,tt=2),tt){let ft=x.vy<0?-x.vy:x.vy;if(C===sliding){
    const wall=tt===1?11:989,past=Math.min(vr,Math.abs(x.y-wall)/(ft||1));
-   bankCentre(C,b,x.x-x.vx*past,wall);
-   x.vx*=bankFactor(b*vr,ft/10,x.vx/10)
+   const factor=bankFactor(b*vr,ft/10,x.vx/10);
+   bankCentre(C,b,x.x-x.vx*past,wall,ft,x.vx,factor);
+   x.vx*=factor
   }x.vy=-x.vy*.8,C===a&&s!==0&&(x.vx+=s*.32*ft*(tt===1?-1:1),s*=.55),x.vx*=.97,C===a&&(free=false),f.push({t:"cush",b:C,s:b,v:ft})}}for(let C=0;C<p;C++){let x=r[C];if(x.on)for(let A=C+1;A<p;A++){let v=r[A];if(!v.on)continue;let B=v.x-x.x,j=v.y-x.y,J=B*B+j*j;if(J>=u)continue;
  if(air&&air.h>0&&(C===a||A===a)){
   const obj=C===a?v:x,dx=obj.x-i.x,dy=obj.y-i.y,h=air.h*10;
@@ -1357,7 +1360,7 @@ async function j0(t,e){e&&(e.disabled=!0);if(t.k==="janggi"&&!await jgOnlineRead
    rl(Ke(k.aim.dx,k.aim.dy,speed,top,side,pos,online?Mo:40),null,online?null:stroke,feedback,tape,online?null:onLocal);return true;
   }
  };
- frame.src='/games/billiards/club.html?v=3d137';o.append(frame);k.ov=o;
+ frame.src='/games/billiards/club.html?v=3d138';o.append(frame);k.ov=o;
  o.addEventListener('click',Ph);document.body.appendChild(o);window.OjjudaGameFocus?.mount(o);document.body.classList.add('gaming');
 }
 function mn(){blCancelPinch();window.removeEventListener("blur",blCancelPinch);window.removeEventListener("resize",blCancelPinch);document.removeEventListener("visibilitychange",blCancelPinch);blStopFineAim();window.removeEventListener("blur",blStopFineAim);document.removeEventListener("visibilitychange",blStopFineAim);let t=document.getElementById("gov");t&&(gt.rollStop(),k&&(cancelAnimationFrame(k.raf),k.layoutObserver?.disconnect(),window.removeEventListener("resize",k.fit),window.removeEventListener("pointerup",ip),window.removeEventListener("pointercancel",ip),window.removeEventListener("pointermove",jh),window.removeEventListener("pointerup",Ih),window.removeEventListener("pointercancel",blCancelPower),window.removeEventListener("blur",blCancelPower),window.removeEventListener("keydown",k.keyH),k.powering=!1,k.powerPointer=null,k.power=0),t.remove(),document.body.classList.remove("gaming"),Uo())}var Ht=t=>K+t,It=t=>K+t;// Common lacquer finish and contact lighting for carom and rotating pool balls.
@@ -1739,7 +1742,7 @@ for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji
  const r=nine?{rules:'가장 낮은 번호의 공을 먼저 맞히고 9번 공을 넣으면 이겨요.'}:Zo[t];
  let opening;
  try{opening=localStorage.getItem('ojjuda.billiards.opening')}catch{}
- const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d137';
+ const nineLink=level=>'/games/billiards/club.html?rule=9&amp;level='+level+'&amp;v=3d138';
  return `<div class="game-entry ge-board-entry" data-entry-key="billiards"><button class="ge-close" data-act="close" aria-label="닫기">×</button><h3 class="ge-title">당구 종목 선택</h3>
  <div class="seg bd-seg bl-pick" role="group" aria-label="종목">${Object.entries(kinds).map(([l,name])=>`<button class="${t===l?'on':''}" data-act="bl-kind" data-v="${l}" aria-pressed="${t===l}">${name}</button>`).join('')}</div>
  <div class="seg ge-play-modes" aria-label="대결 방식"><button type="button" class="on" data-entry-mode="computer" aria-pressed="true">컴퓨터와 하기</button><button type="button" data-entry-mode="opponent" data-local-only="${nine}" aria-pressed="false">${nine?'둘이서 하기':'상대와 하기'}</button></div>
@@ -1747,8 +1750,8 @@ for(let t of Object.keys(Zo))Va(t,{name:`당구 ${Zo[t].name}`,emoji:Zo[t].emoji
  ${nine?`<a class="btn pri ge-primary" href="${nineLink({easy:1,normal:2,hard:3}[e]??2)}">9볼 시작하기</a>`:`<button class="btn pri ge-primary" data-act="bl-start" data-mode="ai">${kinds[t]} 시작하기</button>`}</section>
  <section data-entry-panel="opponent" hidden>${nine?`<a class="btn pri ge-primary" href="${nineLink(-1)}">한 기기에서 둘이 시작하기</a>`:`${await ln(Object.keys(Zo),t,t==='pool8'?'브레이크':'흰 공',entry)}<details class="ge-more"><summary>같은 기기에서 둘이 하기</summary><button class="btn ge-secondary" data-act="bl-start" data-mode="local">둘이서 시작하기</button></details>`}</section>
  <label class="bl-opening">오프닝<select data-bl-opening><option value="once">첫 경기만 보기</option><option value="1" ${opening==='1'?'selected':''}>매번 보기</option><option value="0" ${opening==='0'?'selected':''}>바로 시작</option></select></label>
- <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d137">9볼 투어 · 라이벌 5인 도전</a>
- <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d137">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d137">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
+ <a class="btn ge-secondary" href="/games/billiards/club.html?tour=1&amp;v=3d138">9볼 투어 · 라이벌 5인 도전</a>
+ <details class="ge-more"><summary>연습 모드</summary><div class="row bl-practice"><a class="btn" href="/games/billiards/club.html?mission=1&amp;v=3d138">샷 미션</a><a class="btn" href="/games/billiards/club.html?mission=1&amp;course=daily&amp;v=3d138">오늘의 샷</a>${nine?'':'<button class="btn" data-drill="bank">쿠션 연습</button>'}</div></details>
  <details class="ge-more"><summary>게임 방법${t.startsWith('carom')?' · 목표 점수':''}</summary><p>${r.rules}</p>${t.startsWith('carom')?`<div class="seg bd-seg">${[3,5,10].map(l=>`<button class="${o===l?'on':''}" data-act="bl-target" data-v="${l}" aria-pressed="${o===l}">${l}점</button>`).join('')}</div>`:''}</details></div>`;
 }
 document.addEventListener('change',event=>{

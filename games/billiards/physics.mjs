@@ -173,8 +173,12 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         if(sign*b[u]<=0)continue;
         const impact=Math.abs(b[u]);
         if(index===sliding){
-          if(capture)Object.defineProperty(frames,'bank',{value:{slot:index,t:t*60,x:b.x,z:b.z}});
-          b[w]*=bankFactor(t,impact,b[w])
+          const factor=bankFactor(t,impact,b[w]);
+          if(capture)Object.defineProperty(frames,'bank',{value:{
+            slot:index,t:t*60,x:b.x,z:b.z,
+            incoming:len(impact,b[w]),outgoing:len(impact*.82,b[w]*factor*.977)
+          }});
+          b[w]*=factor
         }
         b[u]*=-.82;b[w]*=.977;
         if(!b.n){b[w]+=side*impact*.28*sign*(axis==='x'?-1:1);side*=.54;}
