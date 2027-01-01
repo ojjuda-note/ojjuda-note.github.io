@@ -22,10 +22,11 @@ jobs:
           set -euo pipefail
           cp ops/date-transfer-20270101.json "$RUNNER_TEMP/spec.json"
           cp ops/date-transfer-20270101.mjs "$RUNNER_TEMP/transfer.mjs"
-          git checkout --detach 1aaff52af41ff67a66e231d3ec9f3e2f4fca7400
+          git checkout --detach 8dd6e52fecbd735aba2b3c0b4648dbbf1a214e3a
           node "$RUNNER_TEMP/transfer.mjs" "$RUNNER_TEMP/spec.json"
           node features/date-guide/validate.mjs
-          node --test tests/date-guide/*.cjs
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+          DOORI_TEST_NODE_MODULES="$PWD/tests/node_modules" node --test tests/date-guide/*.cjs
           node scripts/check-source-layout.mjs
           git diff --check
           git add -- features/date-guide/places.json features/doori/walks.json features/date-guide/exclusions.json ops/date-guide-audit.json
