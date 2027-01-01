@@ -70,6 +70,17 @@ const distance=(a,b)=>((b-a+540)%360)-180;
     const state=()=>page.evaluate(()=>JSON.stringify(window.billiardTest.state().st));
     const before=await state();
     await f.locator('#menu').click();
+    const checkMenu=()=>f.locator('#panel').evaluate(el=>{
+     const parent=el.getBoundingClientRect();
+     return ['#new','#resume','#menuClose'].every(k=>{
+      const r=el.querySelector(k).getBoundingClientRect();
+      return r.top>=parent.top&&r.bottom<=parent.bottom&&r.left>=parent.left&&r.right<=parent.right&&r.height>=44
+     })&&el.scrollWidth<=el.clientWidth+1
+    });
+    assert(await checkMenu(),'match controls on the first menu screen');
+    await f.locator('#menuClose').click();
+    assert.equal(await state(),before);
+    await f.locator('#menu').click();assert(await checkMenu());
     await f.locator('#shotShelf summary').click({timeout:3500});
     const row=f.locator('#savedShots li').first();
     await row.locator('button').first().click({timeout:3000});

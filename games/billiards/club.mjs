@@ -719,7 +719,7 @@ try{reactionsOn=localStorage.getItem(sidelineKey)!=='0'}catch{}
 function showSideline(){
  sideline.hidden=!!(mission||host?.online||host?.watching);
  document.body.classList.toggle('sideline',reactionsOn&&!sideline.hidden);
- sideline.textContent=reactionsOn?'상대 반응 · 주요 장면':'상대 반응 꺼짐';
+ sideline.textContent=reactionsOn?'상대 · 주요 장면':'상대 반응 꺼짐';
  sideline.setAttribute('aria-pressed',String(reactionsOn))
 }
 sideline.onclick=()=>{
@@ -2366,9 +2366,9 @@ function openMenu(){
   $('new').classList.toggle('gold',s.winner!==null);$('resume').classList.toggle('gold',s.winner===null);
  }else{
  $('title').textContent=!host&&s.winner!==null?players()[s.winner]+' 승리':label()+' · 경기 메뉴';
- $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+' 시점 → 샷 시점에서 큐 뒤 눈높이로 조준할 수 있어요. 좌우로 끌어 조준하고 공을 친 뒤에는 전체 화면으로 돌아갑니다.';
+ $('guide').textContent=(s.carom?host.kind==='carom4'?'빨간 공 두 개를 모두 맞히세요.':'두 번째 공을 맞히기 전 쿠션 세 번을 거치세요.':s.rule===9?'가장 낮은 번호부터 맞혀 9번을 넣으면 승리해요.':'내 공을 모두 넣고 마지막에 8번을 넣으세요.')+'\n시점 → 샷 시점에서 큐 뒤로 이동해요.';
  }
- if(table.flat&&!mission)$('guide').textContent=$('guide').textContent.split(' 시점 →')[0]+' 2D 모드에서 화면을 눌러 조준하고 두 손가락으로 확대하세요.';
+ if(table.flat&&!mission)$('guide').textContent=$('guide').textContent.split('\n시점 →')[0]+' 2D 모드에서 화면을 눌러 조준하고 두 손가락으로 확대하세요.';
  $('new').disabled=!!clip?.demo||!!host&&!ready()||!!round&&!!clip;
  $('restartCourse').hidden=!mission||!missionIndex||!!clip||missionWon;
  if(round)$('restartCourse').hidden=!previous&&!missionWon||missionWon&&missionIndex===missionStages.length-1||!!clip?.replay;
@@ -2381,13 +2381,18 @@ function openMenu(){
  }
  $('selectGame').hidden=!!host;
  reviewMenu();
- if(!panel.open)panel.showModal()
+ if(!tour&&!mission&&!review){
+  const ended=!host&&s.winner!==null;
+  $('new').classList.toggle('gold',ended);$('resume').classList.toggle('gold',!ended);
+  if(ended)$('resume').textContent='당구대 보기'
+ }
+ if(!panel.open){panel.scrollTop=0;panel.showModal()}
 }
 $('restartCourse').onclick=()=>{
  if(!mission||clip)return;
  round?.reset();missionIndex=0;saveStage(0);panel.close();start()
 };
-$('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
+$('menu').onclick=openMenu;$('menuClose').onclick=$('resume').onclick=()=>panel.close();
 $('new').onclick=()=>{if(review){if(!clip)resetPosition();return}if(round&&clip)return;panel.close();if(host){clearReaction();resetMatchReactions();crowdPlayer.stop();
   if(!host.online&&!host.watching&&openingMode==='1')try{sessionStorage.setItem(againKey,JSON.stringify({time:Date.now(),game:host.kind}))}catch{}
   host.again()}else{
