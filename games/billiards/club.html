@@ -154,6 +154,7 @@ dialog.player-finale,dialog.player-finale::backdrop{background:transparent;borde
 #runBadge[data-tier="7"],#runBadge[data-tier="10"]{color:#fff1bf;box-shadow:0 0 14px #f5a53dbd;border:1px solid #ffe59a}
 body:has(#crowd:not([hidden])) #runBadge,body.cinematic #runBadge{display:none}
 @media(max-height:540px) and (orientation:landscape){#runBadge{top:5px}}
+body:has(canvas[data-billiard="miss"]) #panel>b:first-child{visibility:hidden}
 #lightBand{position:fixed;inset:0 0 auto;height:min(12vh,94px);overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000,transparent)}
 @media(prefers-reduced-motion:no-preference){
  body.venueFx:not(.cinematic):not(:has(dialog[open])) #lightBand:before{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:radial-gradient(ellipse at top,#8ac9ff40,transparent 70%);animation:driftLight 16s linear infinite}
