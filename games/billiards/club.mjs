@@ -13,15 +13,15 @@ import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
 import {cameraTime} from './broadcast.mjs?v=4';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=28';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=29';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=3';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=35';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=36';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d67';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d35';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d36';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -285,7 +285,7 @@ function roll(shot,at,balls){
  if(t===lastRoll)return;
  lastRoll=t;
  const i=Math.floor(at);
- const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i,balls,shot.frames.bank);
+ const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,shot.base?.cue??s.cue??0,table,i,at-i,balls,shot.frames.bank,shot.frames.firstHit);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
@@ -1704,6 +1704,25 @@ function frame(base,frames,t,world,marks){
    }
    const q=to>from?Math.max(0,(t-from)/(to-from)):0;
    x=ax+(bx-ax)*q;z=az+(bz-az)*q
+  }
+  // A full break can strike several balls between two frames. Hold
+  // every object still until the first hit and split the cue path there.
+  const first=!world&&!base.online&&frames.firstHit;
+  if(first&&!out&&first.t>=i&&first.t<i+1){
+   const cx=j===0?first.ax:a[idx],cz=j===0?first.az:a[idx+1];
+   if(t<=first.t){
+    const u=first.t>i?(t-i)/(first.t-i):1;
+    x=a[idx]+(cx-a[idx])*u;z=a[idx+1]+(cz-a[idx+1])*u
+   }else{
+    // Preserve a bank or jaw already reached in this interval.
+    const jaw=a.jaws?.find(m=>m.slot===j);
+    const rail=bank?.slot===j&&bank.t<i+1?bank:null;
+    const edge=rail&&(!jaw||rail.t<jaw.t)?rail:jaw;
+    if(!edge||t<edge.t){
+     const u=(t-first.t)/((edge?.t??i+1)-first.t);
+     x=cx+((edge?.x??b[idx])-cx)*u;z=cz+((edge?.z??b[idx+1])-cz)*u
+    }
+   }
   }
   // Reach the mouth on the audio event without moving before the hit.
   const entry=world&&!base.online&&frames.pocketEntries?.[j];

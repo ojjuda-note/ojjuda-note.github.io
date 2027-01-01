@@ -291,18 +291,20 @@ export function rollKey(stroke,slot){
 
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
-export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank){
+export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank,firstHit){
  const groups=[null,null];
  if(!a||!b)return groups;
  // World records the starting pose, one 1/600 s step, then every ten
  // steps. The independent table starts with a full 1/60 s interval.
  const speedScale=world&&frameIndex!==0?6:60;
+ const approach=!world&&firstHit&&firstHit.t>=frameIndex&&firstHit.t<frameIndex+1&&frameIndex+phase<firstHit.t;
  let total=0;
  for(let j=0;j<a.length;j+=3){
   const slot=j===cue*3?0:1;
   if(!slot&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
-  let v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
+  if(approach&&slot)continue;
+  let v=approach?firstHit.speed:Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*speedScale;
   // The recorded chord can be almost stationary while a fast ball turns.
   // Use the two solver speeds over the same span as the drawn bank.
   if(bank?.slot===j/3){

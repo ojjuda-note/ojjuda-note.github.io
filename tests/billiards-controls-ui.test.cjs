@@ -553,16 +553,30 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    const ctx=canvas.getContext('2d'),rect=ctx.roundRect.bind(ctx);
    let beds=0;
    ctx.roundRect=(...args)=>{beds++;return rect(...args)};
+   // Compare the bare table as well as the final composite. Read both
+   // paths at the same boundary before the first ball shadow is drawn.
+   const gradient=ctx.createRadialGradient.bind(ctx);
+   const pixels=()=>ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   let surface;
+   ctx.createRadialGradient=(...args)=>{
+    if(args[5]===2.2&&!surface)surface=pixels();
+    return gradient(...args)
+   };
    function frame(rolling){
+    surface=null;
     table.draw({...state,rollFrames:rolling?[]:null},0,0,false,true,null);
-    return ctx.getImageData(0,0,canvas.width,canvas.height).data
+    if(!surface)throw Error('missing 2D table before shadow');
+    return [surface,pixels()]
    }
    function compare(label){
     const plain=frame(false),first=frame(true),count=beds;
     // A canvas copy may round a blended 8-bit channel by one step.
-    for(const pixels of [first,frame(true)]){
-     for(let i=0;i<plain.length;i++){
-      if(Math.abs(plain[i]-pixels[i])>1)throw Error('2D bed mismatch '+label+' byte '+i+' '+plain[i]+' vs '+pixels[i])
+    for(const pair of [first,frame(true)]){
+     for(const [layer,actual] of pair.entries()){
+      const expected=plain[layer];
+      for(let i=0;i<expected.length;i++){
+       if(Math.abs(expected[i]-actual[i])>1)throw Error('2D bed mismatch '+label+' layer '+layer+' byte '+i+' '+expected[i]+' vs '+actual[i])
+      }
      }
     }
     if(count!==beds)throw Error('2D bed redrawn '+label)

@@ -256,6 +256,14 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         }
         // Only the lost normal component can be recovered by follow/draw.
         // Reapplying the tangential velocity made thin cuts faster than the shot.
+        // Keep the exact first direct contact for local playback. The
+        // object has not moved yet, even on a tightly packed break.
+        if(capture&&!preview&&!s.online&&!flight&&!events.length&&!i&&back>0){
+          Object.defineProperty(frames,'firstHit',{value:{
+            t:(t-back)*60,slot:j,ax:a.x-a.vx*back,az:a.z-a.vz*back,
+            bx:b.x,bz:b.z,speed:len(a.vx,a.vz)
+          }})
+        }
         const tx=nx*v*spin,tz=nz*v*spin;
         a.vx+=tx-impulse*nx;a.vz+=tz-impulse*nz;b.vx+=impulse*nx;b.vz+=impulse*nz;
         if(i===0){touched=true;free=false}

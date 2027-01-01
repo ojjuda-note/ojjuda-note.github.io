@@ -52,6 +52,35 @@ test('pool replay retains the live pocket speed even without a recorded velocity
 });
 
 import {rollMix} from '../games/billiards/impact.mjs';
+import {shoot,rack,D,prepareShot} from '../games/billiards/physics.mjs';
+const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+const frame=Function(club.slice(club.indexOf('function frame(base'),club.indexOf('// Frame intervals'))+';return frame')();
+test('standalone breaks align cue, object, stereo impact and cloth sound before the rack moves',()=>{
+ for(const rule of [8,9])for(const p of [.57,.8,1])for(const aim of [-.02,0,.02]){
+  const base=rack(rule),shot=shoot(base,aim,p);
+  const {frames,events}=shot,hit=events[0],first=frames.firstHit;
+  assert.equal(hit.type,'hit');
+  const t=hit.t*60,i=Math.floor(t),at=frame(base,frames,t,false),[c,b]=at.balls;
+  const expected=52*Math.cos(aim)-Math.sqrt(D*D-(52*Math.sin(aim))**2);
+  assert(Math.abs(c.x-expected*Math.sin(aim))<1e-8);
+  assert(Math.abs(c.z-(27-expected*Math.cos(aim)))<1e-8);
+  assert(Math.abs(Math.hypot(c.x-b.x,c.z-b.z)-D)<1e-8);
+  for(const ball of at.balls.slice(1)){
+   const start=base.balls.find(v=>v.n===ball.n);
+   assert.deepEqual([ball.x,ball.z],[start.x,start.z])
+  }
+  const point=contactPoint(base,frames,hit);
+  assert(Math.hypot(point.x-(c.x+b.x)/2,point.z-(c.z+b.z)/2)<1e-8);
+  const mixes=rollMix(frames[i],frames[i+1],false,0,{audioPan:()=>0},i,(t-i)/2,null,null,first);
+  assert.equal(mixes[1],null);
+  assert.equal(mixes[0].speed,first.speed);
+  const job=prepareShot(base,aim,p,0,0,0);
+  let result=job.next();while(!result.done)result=job.next();
+  assert.deepEqual(result.value.frames.firstHit,first);
+  assert(!JSON.stringify(shot).includes('firstHit'));
+  assert.equal(shoot({...base,online:true},aim,p).frames.firstHit,undefined)
+ }
+});
 test('first World cloth voice uses one simulation step, subsequent segments use ten',()=>{
  const table={audioPan:()=>0};
  for(const kind of ['pool8','carom3','carom4'])for(const legacy of [false,true])

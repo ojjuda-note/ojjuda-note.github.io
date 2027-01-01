@@ -47,8 +47,10 @@ export function contactPoint(base,frames,e,world=false){
  const i=Math.min(frames.length-1,Math.floor(t)),f=frames[i],g=frames[i+1]||f;
  const sample=j=>(f[j]+(g[j]-f[j])*(t-i))*(world?.1:1);
  const centers=world&&kind==='hit'&&(e.bankCentres??e.centres);
- const ax=centers?centers[0]/10:sample(3*a),az=centers?centers[1]/10:sample(3*a+1);
- const bx=centers?centers[2]/10:sample(3*b),bz=centers?centers[3]/10:sample(3*b+1);
+ const first=!world&&!base.online&&kind==='hit'&&a===0&&frames.firstHit;
+ const direct=first&&first.slot===b&&first.t===t;
+ const ax=direct?first.ax:centers?centers[0]/10:sample(3*a),az=direct?first.az:centers?centers[1]/10:sample(3*a+1);
+ const bx=direct?first.bx:centers?centers[2]/10:sample(3*b),bz=direct?first.bz:centers?centers[3]/10:sample(3*b+1);
  if(!Number.isFinite(ax+az+bx+bz))return;
  let x=(ax+bx)*.5-(world?25:0),z=(az+bz)*.5-(world?50:0);
  const entry=kind==='pot'&&world&&!base.online&&frames.pocketEntries?.[b];
