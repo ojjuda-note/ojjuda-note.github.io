@@ -52,3 +52,27 @@ test('2D lighting stays still while a stripe spins into the pocket and cue eleva
  assert(length(tips[1])<.51*length(tips[0]));
  assert.equal(stack.length,0)
 });
+
+import {flatStrike,strikeCloud,tipPoint} from '../games/billiards/cue-fx.mjs';
+test('chalk begins after 15 ms and its glint is local to the actual tip',()=>{
+ const shot={origin:{x:3,z:1},angle:1.5,contact:[.5,-.6,45],power:1};
+ const at=ms=>strikeCloud({...shot,age:ms*.06/17});
+ assert.equal(at(14),null);assert(at(16).opacity>0);assert.equal(at(29).flash,0);
+ assert(at(62).flash>.55&&at(62).waveOpacity>0);assert.equal(at(120).flash,0);
+ assert.equal(at(284),null);assert.deepEqual(at(62).tip,tipPoint(shot.origin,shot.angle,shot.contact));
+ assert.equal(strikeCloud({...shot,age:.3,power:.3}).waveOpacity,0)
+});
+test('flat chalk uses bounded deterministic particles, cleans up and leaves the shot intact',()=>{
+ const shot={origin:{x:11,z:-18},power:1,age:.23,angle:.7,contact:[-.8,.1,35]};
+ const before=JSON.stringify(shot);
+ function render(s){
+  let balance=0;const arcs=[];
+  const g={save(){balance++},restore(){balance--},createRadialGradient:()=>({addColorStop(){}}),
+   beginPath(){},arc(x,y,r){assert(Number.isFinite(x+y+r)&&r>0);arcs.push([x,y,r])},fill(){},stroke(){}};
+  flatStrike(g,s,.6);assert.equal(balance,0);return arcs
+ }
+ const strong=render(shot),soft=render({...shot,power:.2});
+ assert(strong.length>soft.length&&strong.length<=16);
+ assert.deepEqual(render({...shot,age:1}),[]);assert.deepEqual(render(shot),strong);
+ assert.equal(JSON.stringify(shot),before)
+});

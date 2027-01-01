@@ -1,4 +1,4 @@
-import {cueFX,tipPoint} from './cue-fx.mjs?v=3';
+import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=4';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -1208,6 +1208,7 @@ export function overhead(canvas,carom){
     if(b.drop)circle(0,0,R,'rgba(0,5,12,'+b.drop+')');
     g.restore()
    }
+   if(s.chalk)flatStrike(g,s.chalk,rotation);
    if(s.marks?.length){
     g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
     paintContacts(s.marks,(x,z,y,a,len,width,color,alpha)=>{

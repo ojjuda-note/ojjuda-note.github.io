@@ -95,28 +95,81 @@ export function cueFX(T,scene,stick,texture){
    }
   }
   if(s.chalk){
-   const {origin,angle,power,contact,age}=s.chalk,{dust:n,p,max}=envelope(power);
-   const {x,h,z}=tipPoint(origin,angle,contact);
-   const {t,u,sweep,width,rise,span}=plume(contact,age,p);
-   if(!t||!n)return;
-   const sn=Math.sin(angle),cs=Math.cos(angle);
-   if(p>.38&&age*17>=1.8&&age<.72){
+   const cloud=strikeCloud(s.chalk);
+   if(!cloud)return;
+   const {origin,flash,tip,max,p,waveRadius,waveOpacity,opacity,n}=cloud;
+   if(flash>0){
+    contactGlow.visible=true;
+    contactGlow.position.set(tip.x,tip.h,tip.z);
+    contactGlow.material.color.setHex(max?0xd4ffff:0xfff3cb);
+    contactGlow.material.opacity=flash;
+    contactGlow.scale.setScalar(1.65+2.8*p)
+   }
+   if(waveOpacity){
     wave.visible=true;wave.position.set(origin.x,.065,origin.z);
     wave.material.color.setHex(max?0x71edff:chargeColor(p));
-    wave.scale.setScalar(1.14+(max?9:6)*p*u);
-    wave.material.opacity=p*p*(1-age/.72)**2
+    wave.scale.setScalar(waveRadius);
+    wave.material.opacity=waveOpacity
    }
-   dust.visible=true;dust.material.opacity=(.34+.65*p)*(1-t)**1.45;
+   dust.visible=true;dust.material.opacity=opacity;
    pose.quaternion.copy(camera.quaternion);
-   for(let i=0;i<n;i++){
-    const a=i*2.39996,r=span*(.25+(i*17%29)/34);
-    const left=(Math.sin(a)*width+sweep)*r,back=(.25+Math.cos(a)*.68)*r;
-    const height=h+u*((.4+p*2.6)*((i*37%53)/53)+rise)-t*t*1.3;
-    pose.position.set(x+cs*left-sn*back,Math.max(.1,height),z+sn*left+cs*back);
-    pose.scale.setScalar((i%4?.26:1.08)*(.55+p)*(1+age*.95));
+   grains(cloud,1,(i,x,y,z,size)=>{
+    pose.position.set(x,y,z);
+    pose.scale.setScalar(size);
     set(dust,i,i%4===0?0x689cde:max?0xc6f6ff:0xb1daff)
-   }
+   });
    finish(dust,n)
   }
  }
+}
+
+// Both views use the shot clock, including paused and scrubbed replays.
+// At 60 Hz the powder starts at 15 ms and the brief glint at 30 ms.
+export function strikeCloud({origin,angle,power,contact,age}){
+ const {dust:n,p,max}=envelope(power),fan=plume(contact,age,p);
+ const {t,u}=fan;
+ if(!n||!t||t>=1)return null;
+ const phase=(age*17-1.8)/5.1;
+ const flash=phase>0&&phase<1?(.12+.58*p)*Math.sin(Math.PI*phase)**2:0;
+ const waveOpacity=p>.38&&phase>=0&&age<.72?p*p*(1-age/.72)**2:0;
+ return {origin,angle,age,tip:tipPoint(origin,angle,contact),p,max,n,fan,flash,
+  waveRadius:1.14+(max?9:6)*p*u,waveOpacity,opacity:(.34+.65*p)*(1-t)**1.45}
+}
+function grains({age,angle,tip,p,n,fan},stride,emit){
+ const {x,h,z}=tip,{u,t,sweep,width,rise,span}=fan,sn=Math.sin(angle),cs=Math.cos(angle);
+ for(let i=0;i<n;i+=stride){
+  const a=i*2.39996,r=span*(.25+(i*17%29)/34);
+  const left=(Math.sin(a)*width+sweep)*r,back=(.25+Math.cos(a)*.68)*r;
+  const height=h+u*((.4+p*2.6)*((i*37%53)/53)+rise)-t*t*1.3;
+  const size=(i%4?.26:1.08)*(.55+p)*(1+age*.95);
+  emit(i,x+cs*left-sn*back,Math.max(.1,height),z+sn*left+cs*back,size)
+ }
+}
+
+// The flat table samples at most fourteen grains, with no extra canvas or timer.
+export function flatStrike(g,chalk,rotation){
+ const cloud=strikeCloud(chalk);
+ if(!cloud)return;
+ const {origin,tip,flash,waveOpacity,waveRadius,opacity,max,p,n}=cloud;
+ g.save();
+ if(waveOpacity){
+  g.globalAlpha=waveOpacity*.7;
+  g.lineWidth=.12;g.strokeStyle=max?'#91ecff':'#'+chargeColor(p).toString(16).padStart(6,'0');
+  g.beginPath();g.arc(origin.x,origin.z,waveRadius,0,2*Math.PI);g.stroke()
+ }
+ if(flash){
+  const r=.68+1.28*p;
+  const f=g.createRadialGradient(tip.x,tip.z,0,tip.x,tip.z,r);
+  f.addColorStop(0,max?'#e2ffff':'#fff7dd');f.addColorStop(1,'#fffbe700');
+  g.globalAlpha=flash;g.fillStyle=f;
+  g.beginPath();g.arc(tip.x,tip.z,r,0,2*Math.PI);g.fill()
+ }
+ g.globalAlpha=opacity;
+ const sn=Math.sin(rotation),cs=Math.cos(rotation);
+ grains(cloud,Math.ceil(n/14),(i,x,y,z,size)=>{
+  const height=(y-tip.h)*.26;
+  g.fillStyle=i%3===0?'#88b6e9':max?'#d7ffff':'#cce4ff';
+  g.beginPath();g.arc(x-sn*height,z-cs*height,.06+.09*size,0,2*Math.PI);g.fill()
+ });
+ g.restore()
 }
