@@ -290,3 +290,39 @@ test('round-off after pausing does not rewind an active replay or revive muted i
  run(shot,2.7,emit);
  assert.deepEqual(out,['rail','cue','hit'])
 });
+
+test('a late audio unlock can recover one local cue only before the next contact',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function('host','clip','audio',`
+  let pendingCue,t=0,timer;
+  const now=()=>t,setTimeout=fn=>timer=fn,clearTimeout=()=>timer=null;
+  const output={},enabled=true,document={hidden:false},played=[];
+  const contacts={admits:()=>true},remember=(event,key,select)=>select();
+  ${src.slice(src.indexOf('function sound(type,'),src.indexOf('  const t=audio.currentTime;',src.indexOf('function sound(type,')))}
+   played.push(event)
+  }catch(e){throw e}
+  }
+  ${src.slice(src.indexOf('function cueOnResume('),src.indexOf('host?.registerImpact?.(('))}
+  ${src.slice(src.indexOf('function liveContacts('),src.indexOf('function playback('))}
+  const roll=()=>{};
+  return {strike:e=>sound('cue',90,null,e),played,stop:()=>pendingCue?.(),
+   hit:()=>liveContacts({events:[{type:'off',t:0}],frames:[{}],event:0},0),
+   replace:()=>clip={},expire:()=>timer(),resume(ms){
+    t=ms;audio.state='running';audio.dispatchEvent(new Event('statechange'))
+   }}
+ `);
+ for(const mode of ['9-ball','mission','embedded','instant','expired','late','contact','mute','new clip','new animation','online','replay','demo']){
+  let anim=mode==='instant'?null:{};
+  const host=['instant','embedded','new animation','online'].includes(mode)?
+   {online:mode==='online',sound:()=>true,anim:()=>anim}:null;
+  const shot=setup(host,host?null:{replay:mode==='replay',demo:mode==='demo'},Object.assign(new EventTarget(),{state:'suspended'}));
+  shot.strike('first');shot.strike('latest');
+  if(mode==='contact')shot.hit();
+  if(mode==='expired')shot.expire();
+  if(mode==='mute')shot.stop();
+  if(mode==='new clip')shot.replace();
+  if(mode==='new animation')anim={};
+  shot.resume(mode==='late'?76:75);shot.resume(80);
+  assert.deepEqual(shot.played,['9-ball','mission','embedded','instant'].includes(mode)?['latest']:[],mode)
+ }
+});

@@ -494,7 +494,11 @@ if(host?.watching){
 }
 function sound(type,v,ball,event,events){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
- if(!output||audio?.state!=='running')return false;
+ if(!output||audio?.state!=='running'){
+  if(type!=='cue'||!output||audio?.state!=='suspended'||host?.online||clip?.replay||clip?.demo)return false;
+  cueOnResume(()=>sound(type,v,ball,event,events));
+  return true
+ }
  if(type==='rail'&&ball?.reject)type='reject';
  // A slower replay can free a voice earlier than the live break. Remember
  // each layer independently, but never exceed the current voice limit.
@@ -586,11 +590,11 @@ function sound(type,v,ball,event,events){
   return true
  }catch{return false}
 }
-// Use the impact frame, not the ball position at the next screen refresh.
 function cueOnResume(play){
- // A first touch release may unlock audio asynchronously. The instant
- // shot has no wind-up. Never let its cue spill into a later turn.
- const context=audio,deadline=now()+75;
+ // Audio can still be starting at contact, even after a full wind-up.
+ // Keep only the current local strike, never a queue of missed impacts.
+ pendingCue?.();
+ const context=audio,deadline=now()+75,stroke=clip,anim=host?.anim();
  function clear(){
   clearTimeout(timer);context.removeEventListener('statechange',resume);
   pendingCue=null
@@ -598,11 +602,12 @@ function cueOnResume(play){
  function resume(){
   if(context.state!=='running')return;
   clear();
-  if(now()<=deadline&&host.sound())play()
+  if(now()<=deadline&&stroke===clip&&anim===host?.anim()&&(!host||host.sound()))play()
  }
  const timer=setTimeout(clear,75);
  pendingCue=clear;context.addEventListener('statechange',resume)
 }
+// Use the impact frame, not the ball position at the next screen refresh.
 host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  pendingCue?.();
  if(!host.sound()||document.hidden)return true;
@@ -615,10 +620,6 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
   kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
  const sourceEvent=kind==='cue'?(frames??host.anim()?.frames):event;
  const ball=point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50};
- if(kind==='cue'&&frames&&!host.online&&output&&audio?.state==='suspended'){
-  cueOnResume(()=>sound(kind,v,ball,sourceEvent));
-  return true
- }
  return sound(kind,v,ball,sourceEvent,host.anim()?.events)
 });
 let lift=0;
@@ -1401,6 +1402,7 @@ function liveContacts(shot,t){
  if(shot.world){
   if(!shot.struck)return;
   while(shot.event<shot.events.length&&(t>=shot.frames.length||shot.events[shot.event].s<=t*10)){
+   pendingCue?.();
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
    const v=kind==='pot'?pocketSpeed(shot.frames,e):e.v/10;
@@ -1412,6 +1414,7 @@ function liveContacts(shot,t){
  // Sample at contact time so the sound stays at the impact, even on a skip.
  while(shot.event<shot.events.length&&
    (t>=shot.frames.length||shot.events[shot.event].t<=t/60)){
+  pendingCue?.();
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&!audibleHit(shot.events,e))continue;
   if(e.v>0||e.type==='pot'){
