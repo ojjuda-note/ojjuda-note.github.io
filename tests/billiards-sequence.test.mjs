@@ -257,3 +257,21 @@ test('last point uses only the shooter’s score or legal group, never a predict
   assert(!matchPoint({...carom,online:true},5))
  }
 });
+
+import {winningStroke,victoryApplause} from '../games/billiards/reactions.mjs';
+test('one victory reaction after the committed result, on either table or side',()=>{
+ for(const turn of [0,1])for(const world of [false,true]){
+  const shot={base:{turn,shots:6},world,scored:true,...(world?{won:true}:{next:{winner:turn}})};
+  const after={shots:7,winner:world?(turn?'p2':'p1'):turn};
+  assert(winningStroke(shot));assert(victoryApplause(shot,after));
+  for(const patch of [{shots:6},{shots:8},{winner:null},{winner:world?(turn?'p1':'p2'):1-turn}])
+   assert(!victoryApplause(shot,{...after,...patch}));
+  for(const patch of [{replay:true},{demo:true},{foul:true},{lost:true},{scored:false},
+    {base:{...shot.base,online:true}},{base:{...shot.base,missionPocket:0}},
+    world?{won:false}:{next:{winner:1-turn}}]){
+   const invalid={...shot,...patch};
+   assert(!winningStroke(invalid));assert(!victoryApplause(invalid,after))
+  }
+  shot.cheered=true;assert(!victoryApplause(shot,after))
+ }
+});

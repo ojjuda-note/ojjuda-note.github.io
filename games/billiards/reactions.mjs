@@ -237,3 +237,17 @@ export function matchPoint(s,target){
  return s.rule===8&&(group===1||group===2)&&live.some(b=>b.n===8)&&
   !live.some(b=>b.n!==8&&(b.n<8?1:2)===group)
 }
+
+// Hold the reaction until the winning stroke has finished. In the embedded
+// table the winner is a seat name, while standalone pool uses a player index.
+export function winningStroke(shot){
+ const {base}=shot;
+ if(!shot.scored||shot.foul||shot.lost||shot.replay||shot.demo||base.online||
+    base.missionPocket!=null||![0,1].includes(base.turn))return false;
+ return shot.world?shot.won===true:shot.next?.winner===base.turn
+}
+export function victoryApplause(shot,after){
+ if(!winningStroke(shot)||shot.cheered||after?.shots!==shot.base.shots+1)return false;
+ const player=shot.base.turn;
+ return after.winner===(shot.world?(player?'p2':'p1'):player)
+}

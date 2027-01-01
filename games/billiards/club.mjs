@@ -1,5 +1,5 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,validRecord} from './reactions.mjs?v=7';
+import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=8';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
@@ -614,6 +614,9 @@ function showRun(shot){
 function clearReaction(){cancelReaction?.();cancelReaction=null;birdPlayer.stop()}
 function reactToShot(shot){
  if(!shot||shot.replay||shot.demo||guided||shot.base.online)return;
+ if(!mission&&victoryApplause(shot,s)){
+  shot.cheered=true;cheer('applause',1)
+ }
  showRun(shot);if(!shot.byPlayer)return;
  const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!timeline(shot).accent;
  const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed);
@@ -715,6 +718,11 @@ function hit(p,requested=now()){
 const crowd=$('crowd'),gallery=crowd.cloneNode(true);
 gallery.id='gallery';$('guide').after(gallery);
 function audience(shot,t){
+ // A point, a long run and the final verdict can coincide. Leave room
+ // for the actual ball sounds until the host has committed the result.
+ if(shot&&!mission&&winningStroke(shot)){
+  crowd.hidden=true;return
+ }
  const r=shot&&timeline(shot).reel;
  if(shot?.pass&&!shot.gasp&&t>=shot.pass.t+2&&t<shot.pass.t+21){
   shot.gasp=true;cheer('sigh',.66)
