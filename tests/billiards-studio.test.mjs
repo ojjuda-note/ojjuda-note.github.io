@@ -566,7 +566,9 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
    return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{},playbackRate:{},Q:{},connect:()=>node(),
     start(t){this.row={t,stop:false};calls.push(this.row);audio.currentTime+=audio.stall||0},stop(){this.row.stop=true},disconnect(){}}
   }
-  const document={},host={sound:()=>!host.muted,registerImpact(){}},arcade=false,table={};
+  const document={},host={sound:()=>!host.muted,registerImpact(){}},arcade=false,table={audioPan:()=>audio.side??0};
+  audio.pans=[];
+  audio.createStereoPanner=()=>({...node(),pan:{setValueAtTime:x=>audio.pans.push(x)}});
   const hits={hit:0,cue:0},library={choose:()=>1,get:()=>1},replayRate=()=>.03;
   const pick=null,distanceMix=()=>({level:1,cutoff:1}),breakVoices=new Set();
   const contactPoint=()=>({}),showDirector=()=>true,cameraTime=(t,scene)=>t>(scene.from??0)?t+scene.offset:t;
@@ -610,6 +612,54 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
   if(shot.replay)u.deliver(shot,0,events.indexOf(group[7])+1);
   else u.liveContacts(shot,group[7].t*60+1e-7);
   assert.equal(u.calls.length,8);assert.equal(u.breakVoices.size,0);voices.stop()
+ }
+ // Use the second shot of an actual rack with a separated first hit.
+ for(const rule of [8,9])for(const mode of ['live','replay','cancel','crowded','missing','scene','practice','mission','online','busy','hidden','observer','pause']){
+  const start={...rack(rule),bankV:1},base=shoot(start,0,1).next;
+  const shot={...shoot(base,(rule===8?-3:1)*Math.PI/24,.54),base,event:0,replay:mode==='replay'};
+  const first=shot.events[0];
+  assert.equal(base.shots,1);
+  assert.equal(first.type,'hit');assert.equal(shot.frames.firstHit.t,first.t*60);
+  assert.ok(shot.events[1].t-first.t>.042);
+  if(mode==='crowded')shot.events=[first,{...first,t:first.t+.025}];
+  if(mode==='missing')shot.frames=shot.frames.slice();
+  if(mode==='scene')shot.scene={kind:'thin',rate:.4};
+  if(mode==='practice')shot.practice=true;
+  if(mode==='online')base.online=true;
+  if(mode==='pause')shot.paused=0;
+  const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,mode==='mission');
+  u.host.watching=mode==='observer';
+  u.cue(shot);u.calls.length=0;
+  u.document.hidden=mode==='hidden';
+  if(mode==='busy')for(let i=0;i<7;i++)voices.track({stop(){}},()=>{});
+  const scale=shot.replay?2:1,lead=shot.replay ? .035 : .065;
+  const target=1+first.t*scale;
+  u.audio.currentTime=target-lead;
+  u.prepareBreak(shot,60*(first.t-lead/scale));
+  if(!['live','replay','cancel'].includes(mode)){
+   assert.equal(u.calls.length,0,mode);assert.equal(u.breakVoices.size,0);voices.stop();continue
+  }
+  assert.equal(u.calls.length,1);
+  assert.ok(Math.abs(u.calls[0].t-target)<1e-9);
+  assert(u.breakVoices.has(first));
+  assert.equal(u.audio.pans.at(-1),0);
+  u.audio.currentTime=target-.01;u.audio.side=.42;
+  u.prepareBreak(shot,60*(first.t-.01/scale));
+  assert.equal(u.audio.pans.at(-1),.42);
+  if(mode==='cancel'){
+   u.silence();assert.equal(u.breakVoices.size,0);assert(u.calls[0].stop);continue
+  }
+  u.audio.currentTime=target+.02;u.audio.side=.45;
+  u.prepareBreak(shot,60*(first.t+.02/scale));
+  assert.equal(u.audio.pans.at(-1),.45);
+  u.audio.side=-.22;
+  u.prepareBreak(shot,60*(first.t+.04/scale));
+  assert.equal(u.audio.pans.at(-1),.45);
+  if(shot.replay)u.deliver(shot,0,1);
+  else u.liveContacts(shot,(first.t+.02)*60);
+  assert.equal(u.calls.length,1);
+  assert.equal(u.breakVoices.size,0);
+  voices.stop()
  }
  // A frame can jump from 65 ms before the first collision to 20 ms after it.
  for(const rule of [8,9])for(const mode of ['gap','busy','reset','drift','replay','camera']){

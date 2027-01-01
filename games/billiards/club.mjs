@@ -603,6 +603,7 @@ function sound(type,v,ball,event,events,batch){
    if(type==='cue'&&event&&(events?.[0]?.t==='hit'||events?.[0]?.type==='hit')&&!host?.online&&!host?.watching)
     breakCue={frames:event,at:Math.max(when+mix.delay,audio.currentTime)};
    contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()})
+   return pan?.pan
   };
   if(batch)batch.push(start);else start();
   // Keep the last three voices available for actual drops even on a break.
@@ -1451,6 +1452,9 @@ const breakVoices=new Set();
 function tableContact(shot,type,v,e,planned){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail===e){queuedRail=null;return true}
+ // The live path consumes its reservation in liveContacts. A replay
+ // reaches this same event through the cursor instead.
+ if(!world&&base.shots>0&&type==='hit'&&breakVoices.delete(e))return true;
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
  // A slower break spreads the selected hits over several solver ticks.
  // Keep the physical intervals in addition to the mixer's attack spacing.
@@ -1520,22 +1524,34 @@ function tableContact(shot,type,v,e,planned){
  }catch{bankAttack=null}
  return true
 }
-// Queue only a full local break within the first 42 ms of contact. Use the
-// actual cue clock, not the next display refresh. The host and replay
-// cursor still deliver their visual contacts at the normal positions.
+// Use the cue clock for a full rack or an isolated first contact.
+// The host and replay cursor still advance on the original visual tape.
 function prepareBreak(shot,at){
  const cue=breakCue;
  if(!cue||cue.frames!==shot.frames)return;
+ // The cue camera can still be easing out when the hit is scheduled.
+ // Follow its projection through contact without starting another sound.
+ if(cue.pan){
+  const now=audio.currentTime;
+  if(now<=cue.at+.025)cue.pan.setValueAtTime(table.audioPan(cue.point.x,cue.point.z),now);
+  if(now>=cue.at||at>=cue.target)breakCue=null;
+  return
+ }
  const first=shot.events?.[0];
  const target=shot.world?first?.s/10:first?.t*60;
+ // Require a measured cue-to-object impact. Leave clusters, jumps and
+ // camera changes on their normal event path.
+ const direct=!shot.world&&shot.base.shots>0&&first?.type==='hit'&&first.from===0&&
+  shot.frames.firstHit?.t===target&&!shot.scene&&!shot.practice&&
+  (!shot.events[1]||shot.events[1].t-first.t>.042);
  if((!shot.world&&(mission||shot.base.rule!==8&&shot.base.rule!==9))||shot.base.online||shot.base.carom||
-    shot.base.shots!==0||shot.paused!=null||shot.reel||shot.demo||host?.watching||host?.online||
+    (!direct&&shot.base.shots!==0)||shot.paused!=null||shot.reel||shot.demo||host?.watching||host?.online||
     (shot.world?first?.t:first?.type)!=='hit'||first.bankTime!=null||!(first.v>0)||!(target>at)){
   breakCue=null;return
  }
  const fps=shot.replay?1000*replayRate(shot):60;
  const ahead=(target-at)/fps;
- // Leave room for a missed refresh on a straight local break. Keep
+ // Leave room for a missed refresh on the local table. Keep
  // replay, embedded clocks and changing camera rates on the short window.
  const early=ahead>.045;
  if(early&&(ahead>.085||shot.world||shot.replay||shot.scene?.rate))return;
@@ -1551,11 +1567,22 @@ function prepareBreak(shot,at){
  const inSync=remaining>=.012&&remaining<=(early ? .095 : .055)&&Math.abs(remaining-ahead)<=.022;
  // The cue may still occupy a voice on the earlier frame. Let the next
  // refresh retry while the original cue clock is still valid.
- if(early&&(!inSync||!contacts.admits('hit',7)))return;
+ const ready=inSync&&contacts.admits('hit',direct?0:7);
+ if(early&&!ready)return;
  breakCue=null;
- if(!inSync||
-    !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
+ if(!ready||!enabled||document.hidden||audio.state!=='running'||!output||
     (host&&!host.sound()))return;
+ if(direct){
+  const batch=[],point=contactPoint(shot.base,shot.frames,first);
+  if(!point)return;
+  sound('hit',first.v,point,first,shot.events,batch);
+  if(batch.length)try{
+   const pan=batch[0](when);
+   if(pan)breakCue={frames:shot.frames,at:when,target,pan,point};
+   breakVoices.add(first)
+  }catch{}
+  return
+ }
  tableContact(shot,'hit',shot.world?first.v/10:first.v,first,when)
 }
 function replaySound(shot,t,ending=false,balls){
