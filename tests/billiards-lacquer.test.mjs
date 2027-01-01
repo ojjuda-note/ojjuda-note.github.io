@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../games/billiards/three.module.min.js';
-import {polish} from '../games/billiards/lacquer.mjs';
-import {tapeRoll} from '../games/billiards/tape-roll.mjs';
+import {polish,flatMarkers} from '../games/billiards/lacquer.mjs';
+import {tapeRoll,previewPaint} from '../games/billiards/tape-roll.mjs';
 const radius=1.12;
 const roll=(f,t,spin)=>tapeRoll(f,0,t,false,radius,spin);
 const almost=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<2e-6);
@@ -74,5 +74,53 @@ test('the lacquer uses a shared venue and physical shaft, with individual neighb
    l.nearby(surfaces[0],[a,{...b,...skip}],0,1.1,colors);
    assert.equal(surfaces[0].neighbour.value.w,0)
   }
+ }
+});
+test('leaving a replay restores pose before placement or the next shot, once',()=>{
+ const paint=previewPaint(),models=[0,4,9].map(n=>({n,m:new T.Object3D()}));
+ const live=models.map(({n,m})=>{
+  m.position.set(n+1,1.12,17);m.rotateX(.44+n);return m.clone()
+ });
+ for(let i=0;i<4;i++){
+  paint(models,true);
+  for(const {m} of models){m.rotateZ(.5);m.position.x+=2}
+ }
+ models[2].n=7;
+ paint(models,false);
+ for(let i=0;i<2;i++){
+  assert.ok(models[i].m.quaternion.equals(live[i].quaternion));
+  assert.ok(models[i].m.position.equals(live[i].position))
+ }
+ assert.notEqual(models[2].m.position.x,live[2].position.x);
+ models[0].m.position.x=22;paint(models,false);
+ assert.equal(models[0].m.position.x,22)
+});
+test('low-power white and yellow cue spots keep the live pose across replay and demo',()=>{
+ const markers=flatMarkers(T),frames=[[0,0,0],[2,1,0],[3,0,0]],demo=frames.slice();
+ function draw(n,f,t,preview){
+  const dots=[],g={save(){},restore(){},rotate(){},beginPath(){},ellipse(...v){dots.push(v)},fill(){}};
+  markers(g,n,f,f&&roll(f,t),radius,0,preview);
+  return dots
+ }
+ for(const n of [0,1]){
+  const live=draw(n,frames,2,false);
+  const rewind=draw(n,frames,0,true);
+  assert.notDeepEqual(rewind,live);
+  assert.deepEqual(draw(n),live);
+  draw(n,demo,1.5,true);
+  assert.deepEqual(draw(n),live);
+  assert.deepEqual(draw(n,demo.slice(),0,false),live)
+ }
+});
+test('sub-frame impact releases draw at the hit, maintaining side spin through the turn',()=>{
+ const frames=[[0,0,0],[0,-radius,0],[0,-2*radius,0]];
+ const side=.65,top=-.85,hit=.25;
+ for(const t of [.1,.25,.5,.999,1]){
+  const before=new T.Quaternion().fromArray(roll(frames,Math.min(t,hit),{side,top}));
+  const after=new T.Quaternion().fromArray(roll(frames,Math.max(0,t-hit),{side}));
+  const q=after.multiply(before).toArray();
+  assert.ok(almost(roll(frames,t,{side,top,hit}),q));
+  const world=frames.map(([x,z])=>[250+x*10,500+z*10,1]);
+  assert.ok(almost(tapeRoll(world,0,t,true,radius,{side,top,hit}),q))
  }
 });

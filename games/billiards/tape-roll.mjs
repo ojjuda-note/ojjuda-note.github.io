@@ -1,6 +1,25 @@
 // Replayable paint orientation from the immutable 60 Hz position tape.
 // Only the cue gets an angular offset from the recorded tip contact.
 const tracks=new WeakMap();
+// A replay can be interrupted by a live shot without an intervening idle draw.
+// Keep the live position as well: free placement rolls by the displacement
+// from the previous mesh position, which must never be a replay coordinate.
+export function previewPaint(){
+ let live;
+ return (models,preview)=>{
+  if(preview){
+   live??=models.map(b=>b&&({n:b.n,q:b.m.quaternion.clone(),position:b.m.position.clone()}));
+   return
+  }
+  if(!live)return;
+  live.forEach((b,i)=>{
+   if(!b||models[i]?.n!==b.n)return;
+   const {m}=models[i];
+   m.quaternion.copy(b.q);m.position.copy(b.position)
+  });
+  live=undefined
+ }
+}
 function segment(q,a,b,j,world,radius,spin,k,fraction=1){
  const active=f=>world?!!f[j+2]:!f[j+2];
  if(!a||!b||!active(a)||!active(b)||fraction<=0)return q;
@@ -8,6 +27,13 @@ function segment(q,a,b,j,world,radius,spin,k,fraction=1){
  if(!Number.isFinite(d)||d<1e-9)return q;
  // English decays with the recorded stroke. At the first object contact,
  // follow the actual motion, including a stalled or reversing draw shot.
+ // A sub-frame hit splits the turn into two rotations in temporal order.
+ // Preserve side spin across contact, changing only the follow/draw factor.
+ if(spin&&spin.top&&k<spin.hit&&spin.hit<k+fraction){
+  const before=spin.hit-k;
+  const start=segment(q,a,b,j,world,radius,spin,k,before);
+  return segment(start,a,b,j,world,radius,{...spin,top:0},k,fraction-before)
+ }
  let ax=dz,az=-dx,ay=0;
  if(spin){
   const roll=k>=spin.hit?1:1+spin.top*(spin.top<0?2.05:1.08)*Math.pow(.9978,6*k);

@@ -5,8 +5,8 @@ import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
-import {polish,flatMarkers} from './lacquer.mjs?v=1';
-import {tapeRoll} from './tape-roll.mjs?v=2';
+import {polish,flatMarkers} from './lacquer.mjs?v=2';
+import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
@@ -653,6 +653,7 @@ export function build(canvas,carom){
  }
  const finishLight=polish(T,carom);
  let labelBlend=1,staticCount=0;
+ const paint=previewPaint();
  const rollOrigins=new WeakMap(),rollDelta=new T.Quaternion();
  function ball(n){
   const finish=new T.MeshStandardMaterial({
@@ -983,6 +984,7 @@ export function build(canvas,carom){
    const idling=guide&&!s.rollFrames;
    labelBlend=idling?step(labelBlend,1):s.rollFrames&&!reduced.matches?Math.max(0,1-s.rollTime/5):0;
    if(idling&&labelBlend<1)dirty=true;
+   paint(models,s.rollPreview);
    let origins;
    if(s.rollFrames){
     origins=rollOrigins.get(s.rollFrames);
@@ -1332,7 +1334,7 @@ export function overhead(canvas,carom){
     if(!carom&&b.n){circle(0,0,.64,'ivory');g.fillStyle='#111';g.font='bold 1px Arial';g.textAlign='center';g.fillText(b.n,0,.35)}
     if(!b.n||carom&&b.n===1){
      const turn=s.rollFrames&&tapeRoll(s.rollFrames,j,s.rollTime,s.rollWorld,ballRadius,j===(s.cue||0)?s.rollSpin:null);
-     markers(g,b.n,s.rollFrames,turn,R,rotation)
+     markers(g,b.n,s.rollFrames,turn,R,rotation,s.rollPreview)
     }
     // Keep the overhead lamp stationary while the painted stripe rolls.
     if(b.roll)g.rotate(-b.roll);

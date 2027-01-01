@@ -170,14 +170,16 @@ export function flatMarkers(T){
  for(const axis of axes)axis.normalize();
  const mark=new T.Vector3(),spin=new T.Quaternion(),last=[new T.Quaternion(),new T.Quaternion()];
  const origins=new WeakMap();
- return (g,n,frames,turn,r,rotation)=>{
+ return (g,n,frames,turn,r,rotation,preview)=>{
+  let orientation=last[n];
   if(turn){
    if(!origins.has(frames))origins.set(frames,last.map(q=>q.clone()));
-   spin.fromArray(turn).normalize();last[n].multiplyQuaternions(spin,origins.get(frames)[n]);
+   orientation=spin.fromArray(turn).normalize().multiply(origins.get(frames)[n]);
+   if(!preview)last[n].copy(orientation);
   }
   g.save();g.rotate(rotation);g.fillStyle='#ad2926';
   for(const axis of axes){
-   mark.copy(axis).applyQuaternion(last[n]);
+   mark.copy(axis).applyQuaternion(orientation);
    if(mark.y<0)mark.negate();
    if(mark.y<.06)continue;
    g.beginPath();g.ellipse(mark.x*r,mark.z*r,.088*r*mark.y,.088*r,Math.atan2(mark.z,mark.x),0,2*Math.PI);g.fill()
