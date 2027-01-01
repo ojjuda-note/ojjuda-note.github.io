@@ -5,7 +5,8 @@ import {chooseScene,closePass,sceneEnd,shotView,contactPose,timeline,contactPoin
 import {cameraTime,onTape,directorMix} from '../games/billiards/broadcast.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 import {winningBall} from '../games/billiards/reactions.mjs';
-import {framing} from '../games/billiards/orbit.mjs';
+import {cameraPan,jumpLens} from '../games/billiards/scene.mjs';
+import {framing,cueEye} from '../games/billiards/orbit.mjs';
 import {trackingLens} from '../games/billiards/lens.mjs';
 import * as T from '../games/billiards/three.module.min.js';
 const almost=(a,b,eps=1e-7)=>assert(Math.abs(a-b)<eps,`${a} vs ${b}`);
@@ -206,5 +207,42 @@ test('the third cushion is highlighted only while it can count for this shot',()
   };
   check([rail(70),last],true);
   check([last,rail(70)],false)
+ }
+});
+
+
+test('stereo follows the screen in front of the lens and keeps left and right behind it',()=>{
+ const tmp=new T.Vector3(),p=new T.Vector3();
+ for(const aspect of [390/844,844/390])for(let i=0;i<8;i++){
+  const lens=new T.PerspectiveCamera(58,aspect,.12,800),a=i*Math.PI/4;
+  const eye=cueEye({x:0,z:0},a);
+  lens.position.set(eye.x,eye.y,eye.z);
+  lens.lookAt(eye.tx,eye.ty,eye.tz);lens.updateMatrixWorld();
+  for(const jump of [false,true]){
+   if(jump)jumpLens(lens,aspect,{x:0,z:0,ux:Math.sin(a),uz:-Math.cos(a),height:4},{x:0,z:0});
+   let back=0,front=0;
+   for(const x of [-20,-10,0,10,20])for(let z=-48;z<=48;z+=4){
+    const pan=cameraPan(lens,tmp,x,z);
+    assert(Number.isFinite(pan)&&Math.abs(pan)<=.9);
+    p.set(x,1.12,z).applyMatrix4(lens.matrixWorldInverse);
+    if(p.z>0&&Math.abs(p.x)>.001){back++;assert.equal(Math.sign(pan),Math.sign(p.x))}
+    if(p.z< -lens.near){
+     front++;
+     almost(pan,T.MathUtils.clamp(p.set(x,1.12,z).project(lens).x,-.9,.9))
+    }
+   }
+   assert(front);if(!jump)assert(back);
+  }
+ }
+});
+test('zoom offsets stay audible in front and distant rear sources approach the centre',()=>{
+ const lens=new T.PerspectiveCamera(58,1,.1,800),tmp=new T.Vector3();
+ lens.position.set(0,1.12,0);lens.updateMatrixWorld();
+ lens.zoom=2;lens.updateProjectionMatrix();lens.projectionMatrix.elements[8]=.4;
+ const pan=(x,z)=>cameraPan(lens,tmp,x,z);
+ almost(pan(0,-12),-.4);almost(pan(0,0),0);almost(pan(0,12),0);
+ for(const sign of [-1,1]){
+  for(const z of [-1,-.0001,0,.0001,1])almost(pan(sign*8,z),sign*.9);
+  assert(Math.abs(pan(sign*8,40))<Math.abs(pan(sign*8,10)))
  }
 });

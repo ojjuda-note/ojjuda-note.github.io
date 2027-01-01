@@ -389,6 +389,15 @@ function pocketArt(canvas){
  }
 }
 
+// Perspective division mirrors points behind the eye. Preserve the
+// visible screen position in front, and use lateral bearing in back.
+export function cameraPan(lens,scratch,x,z){
+ const p=scratch.set(x,R,z).applyMatrix4(lens.matrixWorldInverse);
+ const side=p.z<0?p.applyMatrix4(lens.projectionMatrix).x:
+  p.x/Math.max(Math.hypot(p.x,p.z),1e-6);
+ return Number.isFinite(side)?T.MathUtils.clamp(side,-.9,.9):0
+}
+
 let software;
 export function build(canvas,carom){
  software??=softwareRasterizer();
@@ -915,10 +924,7 @@ export function build(canvas,carom){
    const eye=lens.position;
    return Math.hypot(x-eye.x,R-eye.y,z-eye.z)-Math.hypot(eye.x-centerX,eye.y-R,eye.z-centerZ)
   },
-  audioPan(x,z){
-   const p=projected.set(x,R,z).project(lens);
-   return Number.isFinite(p.x)?T.MathUtils.clamp(p.x,-.9,.9):0
-  },
+  audioPan(x,z){return cameraPan(lens,projected,x,z)},
   angles(){return [Math.round((yaw*180/Math.PI%360+360)%360)%360,Math.round(tilt*180/Math.PI)]},
   point(x,y){cast.setFromCamera({x:x*2/innerWidth-1,y:1-y*2/innerHeight},camera);return cast.ray.intersectPlane(plane,new V())},
   zoom(f,x,y,dx,dy){
