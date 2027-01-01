@@ -1114,6 +1114,9 @@ export function build(canvas,carom){
    }else if(s.gapView){
     trackCamera(camera,broadcast,s.gapView,s.embedded?1.1:R);
     renderer.render(scene,broadcast)
+   }else if(s.shotView?.kind==='jump'){
+    jumpLens(broadcast,camera.aspect,s.shotView,s.balls[s.shotView.ci]);
+    renderer.render(scene,broadcast)
    }else if(s.shotView){
     const {x,z,bearing,cut,phase=.5}=s.shotView;
     const back=bearing+Math.PI+(cut===0?.34:cut===1?-1.16:1.7);
@@ -1142,6 +1145,18 @@ export function build(canvas,carom){
    })
   }
  }
+}
+
+// Travel along the flight line without touching the aim camera. A fixed
+// perpendicular bearing keeps the landing and the clearance readable.
+export function jumpLens(lens,aspect,view,cue){
+ const {x,z,ux,uz,height}=view;
+ const along=((cue.x-x)*ux+(cue.z-z)*uz)*.72;
+ const cx=x+ux*along,cz=z+uz*along,cy=1.12+height*.42;
+ const reach=Math.max(16,19/aspect,(height+3.6)*2.2);
+ lens.aspect=aspect;lens.fov=39;lens.zoom=1;lens.updateProjectionMatrix();
+ lens.position.set(cx-uz*reach,cy+reach*.135,cz+ux*reach);
+ lens.lookAt(cx,cy,cz);lens.updateMatrixWorld()
 }
 
 // The same game controller drives canvas on devices without a WebGL context.
@@ -1211,6 +1226,60 @@ export function overhead(canvas,carom){
    g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(bg,0,0,w,h);
    reel=null;
    const view=s.shotView;
+   if(view?.kind==='jump'){
+    // Project the original heights onto the vertical plane of flight.
+    const {x,z,ux,uz,ci,other,height}=view,ball=s.balls[ci],r=s.embedded?1.1:R;
+    const along=(a,b)=>(a-x)*ux+(b-z)*uz,pan=along(ball.x,ball.z)*.72;
+    const ratio=Math.min((sideControls(w,h)?w-208:w)/14,h/(height+7));
+    reel={x:x+pan*ux,z:z+pan*uz,ratio,cos:ux,sin:-uz};
+    art(null);
+    g.translate(ox-pan*ratio,oy+(height*.42+r)*ratio);g.scale(ratio,ratio);
+    const left=pan-w/ratio,width=2*w/ratio;
+    const band=(top,bottom,stops)=>{
+     const paint=g.createLinearGradient(0,top,0,bottom);
+     for(const [at,color] of stops)paint.addColorStop(at,color);
+     g.fillStyle=paint;g.fillRect(left,top,width,bottom-top)
+    };
+    band(0,h/ratio,[[0,'#1a2430'],[.36,'#101925'],[1,'#050b11']]);
+    band(0,1.16,[[0,carom?'#619eca':'#39b497'],[.12,carom?'#317bb3':'#1f896e'],[.8,carom?'#18446a':'#135447'],[1,'#081d27']]);
+    line(left,0,left+width,0,.048,'#bdede3');
+    band(1.16,3.7,[[0,'#301c16'],[.025,'#d6a66d'],[.07,'#704233'],[.32,'#452820'],[.79,'#2c1616'],[.95,'#17151a'],[1,'#070b11']]);
+    for(const z of [1.45,3.25])line(left,z,left+width,z,.03,'#ae754b');
+    for(let i=-3;i<=3;i++){
+     const dx=i*6;
+     if(Math.abs(dx-pan)>w/ratio)continue;
+     g.save();g.translate(dx,2.35);g.scale(1.55,1);g.rotate(Math.PI/4);
+     g.fillStyle='#bf925f';g.fillRect(-.16,-.16,.32,.32);
+     g.fillStyle='#43261c';g.fillRect(-.09,-.09,.18,.18);g.restore()
+    }
+    for(const j of [other,ci]){
+     const b=s.balls[j],dx=along(b.x,b.z),lift=b.height||0;
+     g.save();g.translate(dx,.035);g.scale(1+lift*.1,.14);
+     const shadow=g.createRadialGradient(0,0,0,0,0,1.5);
+     shadow.addColorStop(0,'#031916d9');shadow.addColorStop(1,'#03191600');
+     g.globalAlpha=1/(1+lift);circle(0,0,1.5,shadow);g.restore()
+    }
+    g.save();g.strokeStyle='#ffdd91b0';g.lineWidth=.05;g.setLineDash([.25,.24]);g.beginPath();
+    const k=ci*3;
+    for(let i=view.begin;i<=view.finish;i++){
+     const f=s.rollFrames[i];
+     const a=s.rollWorld?f[k]/10-25:f[k],b=s.rollWorld?f[k+1]/10-50:f[k+1];
+     g.lineTo(along(a,b),-r-(f.height||0))
+    }
+    g.stroke();g.restore();
+    for(const j of [other,ci]){
+     const b=s.balls[j],dx=along(b.x,b.z),dy=-r-(b.height||0);
+     const f=g.createRadialGradient(dx-.36,dy-.45,.07,dx,dy,r);
+     f.addColorStop(0,'#ffffff');f.addColorStop(.32,carom?(b.n===0?'ivory':b.n===1?'#ffbd27':'#cf3234'):colors[b.n>8?b.n-8:b.n]);
+     f.addColorStop(.72,b.n?'#362646':'#c2c9ba');f.addColorStop(1,'#303336');
+     circle(dx,dy,r,f);
+     if(!carom&&b.n){
+      if(b.n>8){g.save();g.clip();g.fillStyle='ivory';g.fillRect(dx-r,dy-r,r*2,.46);g.fillRect(dx-r,dy+r-.46,r*2,.46);g.restore()}
+      circle(dx,dy,.58,'ivory');g.fillStyle='#12161b';g.font='bold .8px Arial';g.textAlign='center';g.fillText(b.n,dx,dy+.27)
+     }
+    }
+    return
+   }
    const rotation=view?[Math.PI+view.bearing,view.bearing+.5,view.bearing-Math.PI/2][view.cut]:rot;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];

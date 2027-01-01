@@ -3,13 +3,13 @@ import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './side
 import {playComic} from './cameos.mjs?v=3';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=20';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=21';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=26';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d55';
+import {build,overhead} from './scene.mjs?v=3d56';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -804,7 +804,7 @@ function hud(){
  const compact=innerHeight<=540&&innerWidth>innerHeight;
  const block=ready()&&!moving?bridgeAt(force||1):null;
  showObstruction(block);
- const status=moving?readout:block?obstructionText(block,compact):pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.series?(clip.cut+1)+'/10 · 연속 득점':clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const status=moving?readout:block?obstructionText(block,compact):pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?.jump?'점프 샷 · 측면':clip?.series?(clip.cut+1)+'/10 · 연속 득점':clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
@@ -906,6 +906,7 @@ function audience(shot,t){
 }
 function duration(shot){
  if(shot.series)return shot.series.at(-1).end;
+ if(shot.reel?.jump)return shot.reel.finish-shot.reel.begin;
  if(shot.reel)return 3*(shot.reel.finish-shot.reel.begin);
  if(shot.dismissed)return shot.frames.length;
  if(reducedFX?.matches||!arcade){
@@ -938,7 +939,7 @@ const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
  if(reelButton)updateFinalReel();
- if(clip?.series&&(!arcade||fx.disabled))$('replay').click();
+ if((clip?.series||clip?.reel?.jump)&&(!arcade||fx.disabled))$('replay').click();
  directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
  if(!arcade||fx.disabled){clearLight();winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
@@ -1049,6 +1050,7 @@ portrait(document.body);
 function resetPlayback(){
  silence();syncVolume()
 }
+function replayRate(shot){return shot.reel?.jump ? .009 : .03}
 function replayPosition(reel,index,series){
  if(series){
   const cut=series.findIndex(part=>index<part.end);
@@ -1056,6 +1058,7 @@ function replayPosition(reel,index,series){
   return {cut,sample:series[cut].reel.begin+index-(series[cut-1]?.end??0)}
  }
  if(!reel)return {cut:0,sample:index};
+ if(reel.jump)return {cut:0,sample:reel.begin+index};
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
@@ -1092,7 +1095,7 @@ function finishReplay(shot){
  // The final refresh can cross an impact. Flush only the current shot
  // or last highlight angle. Never start a rolling loop after the film.
  if(shot.series)Object.assign(shot,shot.series.at(-1),{cut:shot.series.length-1});
- else if(shot.reel)shot.cut=2;
+ else if(shot.reel&&!shot.reel.jump)shot.cut=2;
  replaySound(shot,shot.reel?.finish??duration(shot),true);
  // One-shot contacts and the pocket return release themselves on ended.
  // A manual stop, mute, seek or restart still tears down the whole mix.
@@ -1256,7 +1259,7 @@ function tick(time){
   if(anim.strike!=null){a=anim.angle??lastAim;contact=anim.contact??contact;lastStriker=anim.power??lastStriker;stroke=cueTravel(1-anim.strike/60)}
  }else if(ai){a=ai.a;p=ai.p;show=true;dirty=true}
  else if(clip){
-  const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*.03),showDirector(clip)):liveFrame;
+  const t=clip.replay?onTape(clip,Math.max(clip.seekAt??0,((clip.paused??time)-clip.start)*replayRate(clip)),showDirector(clip)):liveFrame;
   clip.position=t;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/strokeMS));a=lastAim}
   else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
@@ -1293,7 +1296,11 @@ function tick(time){
     if(clip.series&&cut!==clip.cut)Object.assign(clip,clip.series[cut]);
     clip.cut=cut;
     draw=playback(clip,sample);
-    if(!moving&&!reducedFX?.matches)cinema(draw,clip,sample,clip.cut%3,arcade)
+    if(!moving&&!reducedFX?.matches){
+     if(clip.reel.jump){
+      draw.shotView=clip.reel.jump;draw.flightReplay=true
+     }else cinema(draw,clip,sample,clip.cut%3,arcade)
+    }
    }else draw=playback(clip,t);
    if(clip.focus&&clip.held)draw.focus=clip.focus;
    if(!clip.reel&&clip.replay&&(clip.airborne??=clip.frames.some(f=>f.height>.3)))draw.flightReplay=true;
@@ -1402,7 +1409,7 @@ $('seek').oninput=e=>{
  if(!clip?.replay)return;
  clip.focus=null;hudKey='';
  const index=Number(e.target.value)/1000*(duration(clip)-1);
- clip.start=(clip.paused??now())-index/.03;
+ clip.start=(clip.paused??now())-index/replayRate(clip);
  Object.assign(clip,{anchor:index,clockOff:null,clockStarted:false,gasp:false,hush:false,landed:false});
  if(output)silence();clip.cursor=null;clip.seekAt=index;
  dirty=true
@@ -1766,6 +1773,13 @@ function showAchievements(){
   button.onclick=()=>{if(!clip&&panel.open){section.open=false;choosePractice(review)}}
  }
 }
+$('jumpReplay').onclick=()=>{
+ if(!last||clip||!arcade||reducedFX?.matches||!ready()&&s.winner===null)return;
+ const jump=timeline(last).jump;if(!jump)return;
+ if(moving)cameraMode(false);
+ panel.close();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
+ dirty=true;hudKey=''
+};
 $('highlights').onclick=()=>{
  if(!last||clip||reducedFX?.matches||!ready()&&s.winner===null)return;
  const reel=timeline(last).reel;if(!reel)return;
@@ -1773,6 +1787,7 @@ $('highlights').onclick=()=>{
 };
 function highlights(){
  const r=last&&!clip&&(ready()||s.winner!==null)?timeline(last).reel:null;
+ $('jumpReplay').hidden=!r||!arcade||!!reducedFX?.matches||!timeline(last).jump;
  $('highlights').hidden=!r||!!reducedFX?.matches;
  gallery.hidden=!arcade||reducedFX?.matches||!r?.title;
  if(!gallery.hidden)gallery.querySelector('span').textContent=r.title
@@ -1896,7 +1911,7 @@ $('demo').onclick=()=>{
 };
 $('replay').onclick=()=>{if(clip?.replay){resetPlayback();const demo=!restoreResult(clip)&&(clip.demo||clip.reel);clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,start:now(),paused:moving?now():null};dirty=true};
 addEventListener('keydown',e=>{
- if(e.key==='Escape'&&clip?.series&&!panel.open){e.preventDefault();$('replay').click();return}
+ if(e.key==='Escape'&&(clip?.series||clip?.reel?.jump)&&!panel.open){e.preventDefault();$('replay').click();return}
  if(advice.open)return;
  if(panel.open||$('english').open||precision.open||e.target===$('seek'))return;
  if(moving){

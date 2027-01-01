@@ -1,6 +1,6 @@
 import {impulsePlan,readImpulse} from './impulse.mjs?v=1';
-import {pocketOutcomes} from './broadcast.mjs?v=2';
-export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=2';
+import {pocketOutcomes,jumpPass} from './broadcast.mjs?v=3';
+export {finishTime,closePass,chooseScene,sceneEnd,contactPose,shotView,onTape,directorMix} from './broadcast.mjs?v=3';
 export {readImpulse};
 import {holes} from './physics.mjs?v=3d31';
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -322,7 +322,7 @@ export function timeline(shot){
    finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
   }
  }
- const data={finish,pace,multi,path,impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
+ const data={finish,pace,multi,path,jump:jumpPass(shot),impulse,marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
  data.pockets=pocketOutcomes(shot,data);
  cache.set(frames,data);return data
 }

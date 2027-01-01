@@ -64,6 +64,52 @@ export function nearestPass({base,frames,events=[],world=false,relaxed=false}){
  return best
 }
 export function closePass(shot){return caromCue(shot)?nearestPass(shot):null}
+// A peak is not necessarily over a ball. Resolve the closest horizontal
+// approach between recorded frames, before the first collision or landing.
+export function jumpPass(shot){
+ const {base,frames,world,events=[]}=shot;
+ if(!shot.scored||base.online||shot.demo||shot.foul||shot.lost)return;
+ const ci=base.cue||0,k=3*ci,scale=unit(world),radius=world?1.1:1.12;
+ // Match the existing jump lesson's plane and threshold. A near-tangent
+ // pass accepted by the lesson must not disappear at the replay boundary.
+ const lesson=!world&&base.missionPocket&&base.balls.findIndex(b=>b.n===4&&b.x===-4&&b.z===0);
+ const first=events.find(e=>['hit','cush','rail','land','off','pocket','pot'].includes(world?e.t:e.type));
+ const stop=first?(world?first.s/10:first.t*60):frames.length-1;
+ if(!(stop>0)||!(frames[1]?.height>0))return;
+ for(let i=1;i<frames.length&&i-1<stop;i++){
+  const a=frames[i-1],b=frames[i];
+  if(!live(a,k,world)||!live(b,k,world))break;
+  if(Math.max(a.height,b.height)<=2.2)continue;
+  const dx=(b[k]-a[k])*scale,dz=(b[k+1]-a[k+1])*scale;
+  const speed=Math.hypot(dx,dz);
+  if(speed<.01)continue;
+  for(let other=0;other<base.balls.length;other++){
+   const j=3*other;
+   if(other===ci||!live(a,j,world)||!live(b,j,world))continue;
+   const x=(a[j]-a[k])*scale,z=(a[j+1]-a[k+1])*scale;
+   const u=other===lesson&&dx>0?x/dx:(x*dx+z*dz)/(speed*speed);
+   if(!(u>=0&&u<1)||Math.hypot(x-dx*u,z-dz*u)>=radius)continue;
+   const t=i-1+u,height=a.height+(b.height-a.height)*u;
+   if(t>=stop||!(height>(other===lesson?2.2:2*radius)))continue;
+   const at=sample(shot,other,t),begin=Math.max(0,Math.floor(t)-8);
+   const finish=Math.min(frames.length-1,Math.ceil(t)+9);
+   if(finish<=t)continue;
+   // Choose the less obstructed of the two perpendicular sight lines.
+   const sides=[0,0];
+   for(let n=0;n<base.balls.length;n++){
+    if(n===ci||n===other)continue;
+    const ball=sample(shot,n,t);
+    if(!ball||ball.out)continue;
+    const vx=ball.x-at.x,vz=ball.z-at.z;
+    const across=Math.abs(vx*dx+vz*dz)/speed;
+    if(across<3*radius)sides[+(vz*dx-vx*dz>0)]+=3*radius-across
+   }
+   const sign=sides[1]>sides[0]?-1:1;
+   return {kind:'jump',ci,other,t,height,begin,finish,x:at.x,z:at.z,
+    ux:sign*dx/speed,uz:sign*dz/speed}
+  }
+ }
+}
 function nearHole(point,radius){
  return holes.find(([x,z])=>Math.hypot(point.x-x,point.z-z)<radius)
 }
