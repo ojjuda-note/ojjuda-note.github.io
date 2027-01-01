@@ -437,11 +437,9 @@ dialog input[type=file]{display:none}
 .reviewRow span[aria-hidden],.trendLink span[aria-hidden]{font-size:1.3rem;color:var(--gray)}
 .reviewRow:focus-visible,.trendLink:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .waterConflict p{margin:0 0 10px}
-@media(max-width:767px){
- .inlineActions:has(> [data-do="undoWater"]){flex-wrap:wrap;align-items:stretch}
- .inlineActions:has(> [data-do="undoWater"])>*{
-  flex:1 1 auto;min-width:0;padding-inline:10px;white-space:normal;text-align:center;min-height:var(--oj-tap,46px)
- }
+.inlineActions:has(> [data-do="undoWater"]){flex-wrap:wrap;align-items:stretch}
+.inlineActions:has(> [data-do="undoWater"])>*{
+ flex:1 1 auto;min-width:0;padding-inline:10px;white-space:normal;text-align:center;min-height:var(--oj-tap,46px)
 }
 @media(max-width:390px){
  .reviewRow,.fact.trendLink{gap:7px}
