@@ -2,7 +2,9 @@ import {clips as tableClips} from './foley.mjs?v=2';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
 import {railClips} from './rail-clips.mjs?v=1';
-const clips={...tableClips,...cueClips,...ballClips,...railClips};
+import {rollClips} from './roll-clips.mjs?v=1';
+const clips={...tableClips,...cueClips,...ballClips,...railClips,...rollClips};
+const rateFor=key=>Object.hasOwn(rollClips,key)?8000:32000;
 
 // A short cue, cloth or leather transient must be ready on the first tap,
 // even in an iframe where decodeAudioData may only run after user activation.
@@ -18,7 +20,7 @@ const attackTrim={
  cue6:1.038,cue7:1.035,cue13:1.02,cue14:1.079
 };
 export function impactPCM(kind,rate){
- const src=atob(clips[kind]),step=32000/rate;
+ const src=atob(clips[kind]),step=rateFor(kind)/rate;
  const data=new Float32Array(Math.ceil(src.length/step));
  for(let i=0;i<data.length;i++){
   const p=i*step,k=Math.floor(p),f=p-k;
@@ -41,8 +43,11 @@ export function impactBank(ctx){
  const buffers=new Map();
  return kind=>{
   if(!buffers.has(kind)){
-   const pcm=Object.hasOwn(clips,kind)?impactPCM(kind,ctx.sampleRate):frictionPCM(kind,ctx.sampleRate);
-   const buffer=ctx.createBuffer(1,pcm.length,ctx.sampleRate);
+   // Keep the band-limited felt loops compact in memory. Web Audio handles
+   // rate conversion during playback, including fractional pitch changes.
+   const rate=Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
+   const pcm=Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
+   const buffer=ctx.createBuffer(1,pcm.length,rate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
   return buffers.get(kind)
@@ -223,6 +228,13 @@ export function pullVoice(){
  }}
 }
 
+// Use the shot count, never the frame number. A ball that lands again
+// during the same shot should retain its cloth sound.
+const cloth=['roll','roll2','roll6','roll4','roll7','roll3','roll5','roll8'];
+export function rollKey(stroke,slot){
+ return cloth[(stroke+3*slot)%cloth.length]
+}
+
 // Separate the cue from the object balls so they can roll away from each
 // other. Share one energy budget and use only two voices even at the break.
 export function rollMix(a,b,world,cue,table){
@@ -267,8 +279,10 @@ export function clothVoice(audio,output,buffer,mix){
    src.playbackRate.setTargetAtTime(m.rate,t,.06);
    gain.gain.setTargetAtTime(m.level,t,.048)
   },
-  stop(){
+  stop(immediate=false){
    const t=audio.currentTime;
+   // A quick unmute must not restore a previous shot's fading cloth noise.
+   if(immediate){gain.disconnect();src.stop(t);return}
    gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.012);
    src.stop(t+.09)
   }

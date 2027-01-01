@@ -3,7 +3,7 @@ import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winning
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=11';
 import {soundLibrary,variations} from './sound/studio.mjs?v=1';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,clothVoice} from './impact.mjs?v=15';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=16';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d39';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
@@ -206,10 +206,13 @@ function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 const library=soundLibrary(),pick=variations();
 function prepareSound(){if(enabled&&!document.hidden)library.warm('strike')}
 const rolling=[null,null];
-let lastRoll=-1,burstAt=-1,burst=0;
+let rollBus,lastRoll=-1,burstAt=-1,burst=0;
 const hits={cue:0,hit:0,rail:0,pot:0,land:0};
-function endRoll(){
- for(let i=0;i<2;i++){rolling[i]?.stop();rolling[i]=null}
+function endRoll(immediate=false){
+ for(let i=0;i<2;i++){rolling[i]?.stop(immediate);rolling[i]=null}
+ // A stopped ball can still be fading for 90 ms after it leaves its slot.
+ // Retire the whole path so rapid unmute cannot restore those tails.
+ if(immediate){rollBus?.disconnect();rollBus=null}
  lastRoll=-1
 }
 function roll(shot,at){
@@ -221,7 +224,8 @@ function roll(shot,at){
  const mixes=rollMix(shot.frames[i],shot.frames[i+1],shot!==clip||shot.world,s.cue||0,table);
  mixes.forEach((mix,slot)=>{
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
-  rolling[slot]??=clothVoice(audio,output,bufferFor('roll'),mix);
+  if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
+  rolling[slot]??=clothVoice(audio,rollBus,bufferFor(rollKey(hits.cue,slot)),mix);
   rolling[slot].update(mix,t)
  })
 }
@@ -242,7 +246,7 @@ prepareSound();
 function syncVolume(){
  const silent=!enabled||document.hidden;
  if(silent){
-  pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
+  pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
  }
  if(!volume)return;
  const t=audio.currentTime;

@@ -166,3 +166,42 @@ test('twelve cushion transients stay balanced without changing jump sounds',()=>
  assert.equal(contactMix('land',155,0).level,.23);
  assert.equal(contactMix('land',155,1).level,.23)
 });
+
+import {rollKey} from '../games/billiards/impact.mjs';
+test('eight rolling loops rotate once per shot, with separate cue and object tracks',()=>{
+ const keys=new Set(),heads=new Set();
+ for(let n=0;n<8;n++){
+  const key=rollKey(n,0);
+  assert.notEqual(key,rollKey(n,1));
+  for(const slot of [0,1]){
+   assert.equal(rollKey(n,slot),rollKey(n+8,slot));
+   assert.notEqual(rollKey(n,slot),rollKey(n+1,slot))
+  }
+  keys.add(key);
+  for(const hz of [8000,44100,48000]){
+   const pcm=impactPCM(key,hz);
+   assert(pcm.length>hz&&pcm.length<1.2*hz);
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   assert(pcm.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+   const rms=Math.sqrt(pcm.reduce((s,x)=>s+x*x,0)/pcm.length);
+   assert(rms>.2&&rms<.3);
+   if(hz===8000)heads.add(pcm.subarray(0,512).join(','))
+  }
+ }
+ assert.equal(keys.size,8);assert.equal(heads.size,8)
+});
+
+import {clothVoice} from '../games/billiards/impact.mjs';
+test('muting cuts the rolling path immediately, normal stops release gently',()=>{
+ for(const immediate of [true,false]){
+  const stops=[],removed=[];
+  const node=()=>({frequency:{},Q:{},playbackRate:{},gain:{cancelScheduledValues(){},setTargetAtTime(){}},
+   connect(next){return next},disconnect(){removed.push(this)},start(){},stop(t){stops.push(t)}});
+  const gain=node();
+  const ctx={currentTime:3,createBufferSource:node,createBiquadFilter:node,createGain:()=>gain};
+  const voice=clothVoice(ctx,node(),{},{cutoff:1300,rate:1,offset:0});
+  voice.stop(immediate);
+  assert.deepEqual(stops,[immediate?3:3.09]);
+  assert.equal(removed.includes(gain),immediate)
+ }
+});
