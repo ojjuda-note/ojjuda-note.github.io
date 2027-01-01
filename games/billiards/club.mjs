@@ -1,4 +1,4 @@
-let lastFrame=null,intervals=[],summary="";
+let lastFrame=null,intervals=[],summary="",interrupted=false;
 import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
 import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
@@ -895,7 +895,7 @@ function start(retry=false){
  guided=false;
  crowdPlayer.stop();
  if(!retry){attempt=0;previous=null;showTrail=false}
- hudKey="";summary="";lastFrame=null;intervals=[];
+ hudKey="";summary="";lastFrame=null;intervals=[];interrupted=false;
  if(host){sync();return}
  matchup=!tour&&!mission&&$('level').value==='adaptive'?opponents().begin(+$('kind').value):null;
  level=tour?tour.begin():mission?-1:matchup?.level??+$('level').value;
@@ -1357,7 +1357,7 @@ function frame(base,frames,t,world){
  })}
 }
 // Frame intervals are kept on this device for the last uninterrupted shot.
-let playerStroke=false,priorAnim,backgroundAt=null,interrupted=false;
+let playerStroke=false,priorAnim,backgroundAt=null;
 // In-memory diagnostics only. Measure JS dispatch through drawing submission,
 // not touch hardware or display scan-out. Keep a bounded rolling window.
 const samples=[],timings=[];
@@ -1380,7 +1380,7 @@ function displayStats(){
  if(samples.length){
   const n=samples.reduce((v,x)=>v+x.n,0),ms=samples.reduce((v,x)=>v+x.ms,0);
   const slow=samples.reduce((v,x)=>v+x.slow,0);
-  data.push('최근 '+samples.length+'샷 · '+(n*1000/ms).toFixed(1)+' FPS · 50ms 초과 '+slow+'/'+n+' 프레임')
+  data.push('최근 '+samples.length+'샷 · 큐 동작부터 평균 '+(n*1000/ms).toFixed(1)+' FPS · 50ms 초과 '+slow+'/'+n+' 프레임')
  }
  if(timings.length)data.push('입력 처리 시작부터 그리기 요청까지 · '+timings.length+'회 중 95%가 '+percentile(timings).toFixed(1)+'ms 이내');
  $('perfText').textContent=data.join('\n')
@@ -1415,7 +1415,7 @@ document.addEventListener('visibilitychange',()=>{
  syncVolume();
  if(document.hidden){
   clearLight();clearReaction();aimSince=null;inputAt=null; backgroundAt??=now();
-  if(lastFrame!==null){interrupted=true;summary=''}
+  if(lastFrame!==null||clip&&!clip.replay||host?.anim()){interrupted=true;summary=''}
   lastFrame=null;intervals=[];drag=null;charge(0);points.clear();pinch=0;eyeDrag=null;
   return
  }
@@ -1448,7 +1448,9 @@ function tick(time){
  const liveFrame=clip&&!clip.replay?liveTime(Math.max(0,time-clip.start)*.06,clip):0;
  const worldRolling=anim&&anim.strike==null;
  if(!worldRolling&&(!clip||(clip.replay?clip.paused!=null:time<clip.start)))endRoll();
- measureShot(time,!!anim||!!clip&&!clip.replay&&time>=clip.start);
+ // Count from the first cue frame, including stalls before tip contact.
+ // Replays and demonstrations have a separate clock and are never samples.
+ measureShot(time,!!anim||!!clip&&!clip.replay);
  let draw=s,show=ready(),a=angle,p=precision.open?Number($('strength').value)/100:force,stroke=null;
  if(primed&&time>=holdAt&&(drag||precision.open)&&p>0&&ready()&&!panel.open)winding(p,precision.open);
  let wind=0;

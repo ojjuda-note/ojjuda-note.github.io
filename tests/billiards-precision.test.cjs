@@ -61,6 +61,9 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  for(let i=0;i<20;i++)step(200+i*16);
  assert.equal(w.rollStarts[0],'cue');
  step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
+ // The 185 ms stall between the first cue frame and impact must be counted.
+ // The 24 s jump at the end is a second long interval, not a reason to hide the first.
+ assert.match(el('perfText').textContent,/50ms 초과 2\/21 프레임/);
  el('replay').click();step(25001);assert(!el('seek').hidden);
  el('seek').value='420';el('seek').dispatchEvent(new w.Event('input'));step(25001);
  assert.equal(el('seek').value,'420');
@@ -101,6 +104,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  visibility(true);step(50000);visibility(false);step(50020);
  assert(power.disabled&&!el('panel').open,'local shot must not finish in background');
  step(58000);
+ assert.match(el('perfText').textContent,/최근 1샷/);
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
  const prior=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
@@ -113,5 +117,20 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('menu').click();el('trail').click();el('resume').click();step(90200);
  assert(!shown.trace);
  power.click();assert.equal(el('strength').value,'5');el('precisionCancel').click();
+ // A tab switch during the cue stroke invalidates that shot. After resuming
+ // the first clean shot must enter the same rolling window exactly once.
+ function practiceShot(background){
+  const start=time;
+  power.click();el('strength').value='5';el('precisionShoot').click();
+  if(background){visibility(true);step(start+300);visibility(false)}
+  const from=time;
+  for(let i=1;i<=180&&!el('panel').open;i++)step(from+i*16);
+  assert(el('panel').open)
+ }
+ practiceShot(true);
+ assert.match(el('perfText').textContent,/최근 1샷/);
+ el('new').click();step(time+20);
+ practiceShot(false);
+ assert.match(el('perfText').textContent,/최근 2샷/);
  w.close();
 });
