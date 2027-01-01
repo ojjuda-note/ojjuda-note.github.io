@@ -380,3 +380,44 @@ test('tight bank sounds retain residual spacing across frames, replay and cancel
  assert.match(stop,/bankAttack=null/);
  assert.match(src,/src\.start\(when\+mix\.delay\)/)
 });
+
+test('desktop audio can prepare before a press without output, and first input still owns resume',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const code=src.slice(src.indexOf('let standbyAudio;'),src.indexOf('// Let the button handle'));
+ const setup=Function('host','enabled','fine','state','fail',`
+  let audio,bufferFor,clip,drag,curtain;
+  const document={hidden:false},calls=[],queue=[],handlers={};
+  const addEventListener=(name,fn)=>handlers[name]=fn,requestAnimationFrame=fn=>queue.push(fn);
+  const prepareSound=()=>{},impactBank=()=>({}),loadCrowd=()=>{},syncVolume=()=>calls.push('connect');
+  const window={matchMedia:()=>({matches:fine}),requestIdleCallback:requestAnimationFrame,
+   AudioContext:class{
+    constructor(){calls.push('create');if(fail){fail=false;throw Error('device busy')}this.state=state}
+    async suspend(){calls.push('suspend')}
+    async resume(){calls.push('resume')}
+    async close(){calls.push('close')}
+   }};
+  ${code}
+  prepareDesktopAudio();
+  return {calls,unlock,document,handlers,idle:()=>{while(queue.length)queue.shift()()},
+   mute:()=>enabled=false,block:()=>drag=true};
+ `);
+ for(const [host,enabled,fine] of [[null,false,true],[null,true,false],[{online:true},true,true],[{watching:true},true,true]]){
+  const r=setup(host,enabled,fine);r.idle();assert.deepEqual(r.calls,[])
+ }
+ for(const action of ['mute','block','hide']){
+  const r=setup(null,true,true);
+  if(action==='hide')r.document.hidden=true;else r[action]();
+  r.idle();assert.deepEqual(r.calls,[])
+ }
+ for(const state of ['running','suspended']){
+  const r=setup(null,true,true,state),warm=state==='running'?['create','suspend']:['create'];
+  r.idle();assert.deepEqual(r.calls,warm);
+  r.unlock();r.handlers.pagehide();assert.deepEqual(r.calls,[...warm,'connect','resume'])
+ }
+ const early=setup(null,true,true,'running');early.unlock();early.idle();
+ assert.deepEqual(early.calls,['create','connect']);
+ const closed=setup(null,true,true,'suspended');closed.idle();closed.handlers.pagehide();
+ assert.deepEqual(closed.calls,['create','close']);
+ const retry=setup(null,true,true,'running',true);retry.idle();retry.unlock();
+ assert.deepEqual(retry.calls,['create','create','connect'])
+});

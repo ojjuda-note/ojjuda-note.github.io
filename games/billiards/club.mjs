@@ -452,19 +452,47 @@ function showListening(){
  listen.setAttribute('aria-pressed',String(playing));
  listen.setAttribute('aria-label','관전 소리')
 }
+// Some desktop audio drivers block the first pointer event on device
+// discovery. Prepare a disconnected context after the first paint, then
+// resume and attach the mixer only from the existing gesture path.
+let standbyAudio;
+function discardStandby(){
+ const ctx=standbyAudio;standbyAudio=null;
+ try{ctx?.close().catch(()=>{})}catch{}
+}
+addEventListener('pagehide',discardStandby);
+function prepareDesktopAudio(){
+ if(!window.requestIdleCallback||!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)return;
+ const idle=()=>enabled&&!audio&&!standbyAudio&&!host?.online&&!host?.watching&&!document.hidden;
+ if(!idle())return;
+ requestAnimationFrame(()=>window.requestIdleCallback(()=>{
+  if(!idle()||curtain||clip||drag||host?.anim?.()||host?.ai?.())return;
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  try{
+   const ctx=new C({latencyHint:'interactive'});
+   standbyAudio=ctx;
+   if(ctx.state==='running')ctx.suspend().catch(()=>{})
+  }catch{}
+ }))
+}
 function unlock(){
  if(!enabled||document.hidden)return;
  prepareSound();
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
+  const prepared=standbyAudio&&standbyAudio.state!=='closed';
   if(!audio){
-   audio=new C({latencyHint:'interactive'});
+   if(prepared)audio=standbyAudio;
+   standbyAudio=null;
+   audio??=new C({latencyHint:'interactive'});
    if(host?.watching)audio.addEventListener?.('statechange',showListening)
   }
   bufferFor??=impactBank(audio);
   syncVolume();
   loadCrowd();
-  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})}catch{}
+  // A press can arrive while the idle suspend is still pending.
+  if(prepared||audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})}catch{}
 }
 // Let the button handle its own gesture. An early resume on pointerdown
 // could otherwise turn the following click into a mute.
@@ -1336,7 +1364,7 @@ function beginWalk(again=false){
  const before=s,prior=document.activeElement;
  function finish(){
   if(curtain!==finish)return;
-  curtain=welcome=null;
+  curtain=welcome=null;prepareDesktopAudio();
   title.end();jingle.stop();dirty=true;hudKey='';
   if(prior?.isConnected&&prior!==document.body&&!panel.open)prior.focus?.({preventScroll:true});
   if(openingMode!=='1')seenIntro=true;
@@ -1795,6 +1823,7 @@ function tick(time){
  dirty=false;requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick);
+prepareDesktopAudio();
 function pauseReplay(hold){
  if(!clip?.replay)return;
  if(hold){clip.paused??=now();silence()}
