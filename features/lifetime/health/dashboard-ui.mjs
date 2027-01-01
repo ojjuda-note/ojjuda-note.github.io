@@ -606,7 +606,7 @@ function stepHero(){
 }
 function activity(){return title('활동','route','이동 경로')+dateRow()+metricSwitch()+(measure==='steps'&&day===current?stepControl():'')+(measure==='steps'?stepHero():'')+`<div class="cols">${measure==='steps'?'':summary(measure)}${barGraph(measure,range)}</div>`+tools.panel(measure)+history(measure)}
 function categoryGrid(){
- return `<div class="categories">${Object.entries(M).map(([k,o])=>action(k==='steps'&&phone.steps[day]?'metric:steps':k==='sleep'&&rows(x,k,day)[0]?.estimate?'metric:sleep':'log:'+k,lineIcon(o)+o.name)).join('')}</div>`;
+ return `<div class="categories">${Object.entries(M).map(([k,o])=>action(k==='water'?'metric:water':k==='steps'&&phone.steps[day]?'metric:steps':k==='sleep'&&rows(x,k,day)[0]?.estimate?'metric:sleep':'log:'+k,lineIcon(o)+o.name)).join('')}</div>`;
 }
 function history(k){
  const nativeDays=phone.enabled?phone.steps:{};
