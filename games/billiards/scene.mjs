@@ -2,10 +2,10 @@ import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=8';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=3';
 import {cssTint} from './energy.mjs?v=2';
-import {cushionMesh,flatCushion} from './cushion.mjs?v=1';
+import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {paintImpulse} from './impulse.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
-import {motionBudget} from './render-budget.mjs?v=3';
+import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,guideSegments} from './physics.mjs?v=3d31';
@@ -385,18 +385,19 @@ function pocketArt(canvas){
  }
 }
 
+let software;
 export function build(canvas,carom){
- const antialias=(globalThis.navigator?.deviceMemory??4)>=4&&(globalThis.navigator?.hardwareConcurrency??4)>=4;
+ software??=softwareRasterizer();
+ const antialias=!software&&(globalThis.navigator?.deviceMemory??4)>=4&&(globalThis.navigator?.hardwareConcurrency??4)>=4;
  const gl=canvas.getContext("webgl2",{antialias,alpha:false})||canvas.getContext("webgl",{antialias,alpha:false});
  if(!gl)return overhead(canvas,carom);
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias,alpha:false}),scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,800);
  // Keep the inexpensive contact texture on every GPU. Use a second,
  // light-space pass for the moving cue and balls where memory permits.
- const castShadows=renderer.capabilities.isWebGL2&&renderer.capabilities.maxTextureSize>=4096&&
-   (navigator.deviceMemory??4)>=4&&(navigator.hardwareConcurrency??4)>=4;
+ const castShadows=antialias&&renderer.capabilities.isWebGL2&&renderer.capabilities.maxTextureSize>=4096;
  renderer.shadowMap.enabled=castShadows;
  renderer.shadowMap.type=T.PCFSoftShadowMap;
- const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const anisotropy=software?1:Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const cast=new T.Raycaster(),plane=new T.Plane(new V(0,1,0),-R);
  const mat=(color,opt={})=>new T.MeshPhongMaterial({color,...opt});
  function mesh(geo,m,x=0,y=0,z=0,parent=scene){
@@ -414,8 +415,12 @@ export function build(canvas,carom){
   for(let i=0;i<v.count;i++)uv.setXY(i,(v.getX(i)+1.75)/3.5,v.getZ(i)/length+.5);
   mesh(geo,wood,x,0,z).rotation.y=angle;
  }
- const box=(x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z);
- const cylinder=(x,y,z,r,h,m)=>mesh(new T.CylinderGeometry(r,r,h,48),m,x,y,z);
+ const unitBox=new T.BoxGeometry(),unitCylinder=new T.CylinderGeometry(1,1,1,software?16:48);
+ function part(geometry,x,y,z,w,h,d,m){
+  const item=mesh(geometry,m,x,y,z);item.scale.set(w,h,d);return item
+ }
+ const box=(x,y,z,w,h,d,m)=>part(unitBox,x,y,z,w,h,d,m);
+ const cylinder=(x,y,z,r,h,m)=>part(unitCylinder,x,y,z,r,h,r,m);
  let city,day=false,keyLight;
  let litPools,litAmount=0;
  scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
@@ -472,7 +477,7 @@ export function build(canvas,carom){
  }box(0,-2.6,0,60.15,.22,110.15,brass);
  const cloth=mat(0xffffff,{map:texture(1024,2048,(...a)=>felt(...a,carom),anisotropy),specular:0x020306});
  box(0,-.2,0,55,.4,105,cloth).receiveShadow=castShadows;
- const yieldRail=cushionMesh(T,scene,carom,castShadows);
+ const yieldRail=cushionMesh(T,scene,carom,castShadows,software);
  for(const s of [-1,1]){
   rail(s*28.3,0,110,0);rail(0,s*53.3,53.2,Math.PI/2);
   box(s*26.7,1.53,0,.1,.12,103,brass);box(0,1.53,s*51.7,53,.12,.1,brass);
@@ -486,12 +491,33 @@ export function build(canvas,carom){
   for(let j=-1;j<=1;j++)cylinder(j*12.5,1.66,s*53.25,.27,.08,ivory)
  }
  const leather=mat(0x241817,{shininess:18,specular:0x715243});
- if(!carom)for(const [x,z] of holes){
-  const lip=mesh(new T.TorusGeometry(2.63,.24,14,64),leather,x,.55,z);
-  lip.rotation.x=Math.PI/2;
-  cylinder(x,.08,z,2.94,.17,brass);
-  const rim=mesh(new T.TorusGeometry(2.82,.085,12,72),brass,x,.38,z);rim.rotation.x=Math.PI/2;
-  cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,new T.MeshBasicMaterial({color:0x030409}))
+ if(!carom){
+  const dark=new T.MeshBasicMaterial({color:0x030409});
+  const lipShape=new T.TorusGeometry(2.63,.24,software?8:14,software?32:64);
+  const rimShape=new T.TorusGeometry(2.82,.085,software?8:12,software?32:72);
+  for(const [x,z] of holes){
+   const lip=mesh(lipShape,leather,x,.55,z);
+   lip.rotation.x=Math.PI/2;
+   cylinder(x,.08,z,2.94,.17,brass);
+   const rim=mesh(rimShape,brass,x,.38,z);rim.rotation.x=Math.PI/2;
+   cylinder(x,.22,z,2.68,.2,black);cylinder(x,.36,z,2.38,.18,dark)
+  }
+ }
+ // Batch only fixed, opaque table trim. Keep the deforming cushions separate.
+ if(software&&renderer.capabilities.isWebGL2){
+  const groups=new Map();
+  for(const item of scene.children){
+   if(!item.isMesh||item.material.transparent||item.receiveShadow)continue;
+   const id=item.geometry.id+'-'+item.material.id;
+   if(!groups.has(id))groups.set(id,[]);
+   groups.get(id).push(item)
+  }
+  for(const items of groups.values()){
+   if(items.length<2)continue;
+   const batch=new T.InstancedMesh(items[0].geometry,items[0].material,items.length);
+   items.forEach((item,i)=>{item.updateMatrix();batch.setMatrixAt(i,item.matrix);scene.remove(item)});
+   scene.add(batch)
+  }
  }
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:texture(128,128,(g,w,h)=>{
   const f=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);f.addColorStop(0,'#000f16ef');f.addColorStop(.27,'#000f16c0');f.addColorStop(.53,'#000f1669');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,w,h)
@@ -504,6 +530,7 @@ export function build(canvas,carom){
  const compact=(navigator.deviceMemory??4)<4||renderer.capabilities.maxTextureSize<4096;
  const labelSize=compact?512:1024;
  const models=[],sphere=new T.SphereGeometry(R,compact?36:56,compact?24:36);
+ const movingSphere=software?new T.SphereGeometry(R,22,14):sphere;
  // One reusable batch for all contacts in the frame.
  let debris;
  const pose=new T.Object3D(),tone=new T.Color();
@@ -786,6 +813,7 @@ export function build(canvas,carom){
   recovery=elapsed>0&&elapsed<21?recovery+1:0;
   if(stalls>=5)constrained=true;
   if(recovery>=90)constrained=false;
+  if(software)return constrained ? .58 : .7;
   return constrained?Math.min(.58,normal):normal
  }
  function project(updateResolution=true){
@@ -950,6 +978,7 @@ export function build(canvas,carom){
      const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();sh.material.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
+    if(software)m.geometry=scale<1?movingSphere:sphere;
     m.visible=sh.visible=!out;
     if(origins&&(!origins[i]||origins[i].n!==n))origins[i]={n,q:m.quaternion.clone()};
     if(out)return;

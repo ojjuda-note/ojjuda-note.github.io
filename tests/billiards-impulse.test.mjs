@@ -63,12 +63,12 @@ test('the first hard contact can kick once, including a second-player carom tape
  }
 });
 test('rubber nose and jaws coincide with the solver, deflect by strength and return to rest on seek',()=>{
- for(const carom of [false,true]){
-  const geometry=railShape(T,carom),layout=railSegments(carom);
+ for(const carom of [false,true])for(const compact of [false,true]){
+  const geometry=railShape(T,carom,compact),layout=railSegments(carom);
   assert.equal(layout.length,carom?4:6);
   const position=geometry.getAttribute('position'),yielding=geometry.getAttribute('yieldDirection');
   assert.equal(position.count,yielding.count);
-  assert(position.count<10000);
+  assert(position.count<(compact?5000:10000));
   for(const attribute of ['position','normal','color','yieldDirection'])assert(geometry.getAttribute(attribute).array.every(Number.isFinite));
   const ends=layout.map(p=>({x:p.side?p.sign*25:p.end,z:p.side?p.end:p.sign*50}));
   for(const {x,z} of ends){

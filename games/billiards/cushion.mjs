@@ -22,11 +22,11 @@ const section=[
  [.12,1.32,1.07],[.28,1.393,.98],[.78,1.46,.93],[1.34,1.485,1],
  [1.405,1.47,.74],[1.45,1.49,1.11],[1.664,1.48,.85],[1.67,-.035,.54]
 ];
-export function railShape(T,carom){
+export function railShape(T,carom,compact=false){
  const xyz=[],weights=[],colors=[],indices=[];
  const hue=new T.Color(carom?0x166599:0x07645b);
  for(const {side,sign,start,end} of railSegments(carom)){
-  const offset=xyz.length/3,m=section.length,n=Math.ceil((end-start)*2);
+  const offset=xyz.length/3,m=section.length,n=Math.ceil((end-start)*(compact?1:2));
   const reverse=side?sign<0:sign>0;
   const triangle=(a,b,c)=>reverse?indices.push(a,c,b):indices.push(a,b,c);
   for(let i=0;i<=n;i++){
@@ -59,7 +59,7 @@ export function railShape(T,carom){
  geo.setAttribute('yieldDirection',new T.Float32BufferAttribute(weights,2));
  geo.setIndex(indices);geo.computeVertexNormals();return geo
 }
-export function cushionMesh(T,scene,carom,receiveShadow){
+export function cushionMesh(T,scene,carom,receiveShadow,compact=false){
  const dents=Array.from({length:4},()=>new T.Vector4());
  const cover=new T.MeshPhongMaterial({side:T.DoubleSide,vertexColors:true,specular:0x092120,shininess:22});
  cover.onBeforeCompile=shader=>{
@@ -79,7 +79,7 @@ export function cushionMesh(T,scene,carom,receiveShadow){
    transformed.y+=loading*.24*length(yieldDirection);
   `)
  };
- const cushion=new T.Mesh(railShape(T,carom),cover);
+ const cushion=new T.Mesh(railShape(T,carom,compact),cover);
  cushion.receiveShadow=receiveShadow;
  scene.add(cushion);
  return marks=>{
