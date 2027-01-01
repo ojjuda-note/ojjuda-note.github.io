@@ -220,7 +220,12 @@ export function pullVoice(){
  return {stop,finish:()=>stop(false,.077),update(ctx,output,bank,p,brief=false,range=0){
   if(!(p>0)||!output||ctx?.state!=='running')return stop(current?.range===7);
   const t=ctx.currentTime;
-  if(current&&range!==current.range)stop(current.range===7);
+  // A fresh pull has a soft onset. At a band change the previous
+  // sample fades with a 4 ms time constant, or cuts immediately at MAX
+  // release. Bring in its replacement before the two layers leave a gap.
+  const changing=current&&range!==current.range;
+  const fromMax=changing&&current.range===7;
+  if(changing)stop(fromMax);
   if(!current){
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
    src.buffer=bank('pull0',p);src.loop=true;
@@ -230,7 +235,8 @@ export function pullVoice(){
     fading.delete(gain);if(current?.src===src)current=null;
     src.disconnect();filter.disconnect();gain.disconnect()
    };
-   src.start(t);current={src,filter,gain,ctx,range}
+   const attack=changing?(fromMax?.001:.002):.015;
+   src.start(t);current={src,filter,gain,ctx,range,attack,start:t}
   }
   const {src,filter,gain}=current;
   brief=brief&&p<1;
@@ -238,7 +244,9 @@ export function pullVoice(){
   filter.frequency.setTargetAtTime(330+2020*p*p+(p===1?770:0),t,.025);
   src.playbackRate.setTargetAtTime(.75+.55*p,t,.02);
   gain.gain.cancelScheduledValues(t);
-  gain.gain.setTargetAtTime(level,t,.015);
+  // Fast pointer events can arrive before the new sample has faded in.
+  // Preserve the short attack across those updates, then smooth as usual.
+  gain.gain.setTargetAtTime(level,t,t-current.start<.012?current.attack:.015);
   gain.gain.setTargetAtTime(0,t+(brief?.095:.48),brief?.032:.19);
   src.stop(t+(brief?.32:2))
  }}

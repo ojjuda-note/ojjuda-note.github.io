@@ -171,3 +171,39 @@ test('charge motion integrates elapsed seconds, with no phase jump at MAX or aft
   assert.equal(clock({charge:1,pulse:42}).spin,0)
  }
 });
+
+test('the next charge layer rises during the outgoing fade, even on a MAX step down',()=>{
+ const gains=[],param=()=>({cancelScheduledValues(){},setTargetAtTime(value,t,tau){this.calls.push({value,t,tau})},calls:[]});
+ const node=()=>({connect(x){return x},disconnect(){this.detached=true}});
+ const ctx={state:'running',currentTime:0,
+  createBufferSource:()=>({...node(),playbackRate:param(),start(){},stop(){}}),
+  createBiquadFilter:()=>({...node(),frequency:param(),Q:{}}),
+  createGain(){const g={...node(),gain:param()};gains.push(g);return g}
+ };
+ const voice=pullVoice(),update=p=>voice.update(ctx,{},()=>({}),p,false,band(p));
+ for(const boundary of [.2,.4,.6,.8,.9,.99]){
+  for(const [a,b] of [[boundary,boundary+.01],[boundary+.01,boundary]]){
+   update(a);
+   const old=gains.at(-1),attack=old.gain.calls[0].tau;
+   ctx.currentTime+=.23;update(b);
+   const next=gains.at(-1),rise=next.gain.calls[0];
+   assert.notEqual(next,old);
+   assert.equal(rise.t,ctx.currentTime);
+   assert(attack>=.01&&rise.tau>0);
+   if(a===1){
+    assert(old.detached);assert(rise.tau<=.0015)
+   }else{
+    const tail=old.gain.calls.at(-1);
+    assert.equal(tail.value,0);assert.equal(tail.t,rise.t);
+    assert(rise.tau<=tail.tau*.6)
+   }
+   for(let j=0;j<2;j++){
+    ctx.currentTime+=1/240;update(b);
+    assert.equal(next.gain.calls.at(-2).tau,rise.tau)
+   }
+   ctx.currentTime+=.23;update(b);
+   assert.equal(gains.at(-1),next);assert.equal(next.gain.calls.at(-2).tau,attack);
+   voice.stop(true);ctx.currentTime+=.23
+  }
+ }
+});
