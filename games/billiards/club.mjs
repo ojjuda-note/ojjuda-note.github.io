@@ -673,7 +673,8 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // The host still delivers each physical contact on its original tick.
  // Group only local opening contacts and paired banks in the mixer.
  if(!host.online&&!host.watching&&anim?.frames===frames&&anim?.events&&
-    (event?.bankTime!=null||kind==='hit'&&event&&s.shots===0&&!s.carom&&event.s===anim.events[0]?.s)){
+    (event?.bankTime!=null||kind==='hit'&&event&&s.shots===0&&!s.carom&&
+     (event.s===anim.events[0]?.s||breakVoices.has(event)))){
   return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
  }
  const point=event&&frames&&contactPoint(s,frames,event,true);
@@ -1430,33 +1431,41 @@ function tableContact(shot,type,v,e,planned){
  const {events,frames,base,world}=shot;
  if(e&&queuedRail===e){queuedRail=null;return true}
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
- // A straight break can deliver all eight selected impacts on one
- // solver tick. Keep their individual positions, levels and delays.
- // Later ticks (including glancing breaks) must wait for their own frame.
+ // A slower break spreads the selected hits over several solver ticks.
+ // Keep the physical intervals in addition to the mixer's attack spacing.
+ // Without a cue clock, group only contacts on the current tick.
  if(type==='hit'&&world&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null){
   if(breakVoices.delete(e))return true;
   if(e===events[0]){
    breakVoices.clear();
    const group=[];
    for(const hit of events){
-    if(hit.t!=='hit'||hit.s!==e.s||hit.bankTime!=null)break;
+    if(hit.t!=='hit'||hit.bankTime!=null||!Number.isFinite(hit.s)||
+       hit.s<e.s||hit.s-e.s>(planned==null?0:25))break;
     if(audibleHit(events,hit))group.push(hit);
     if(group.length===8)break
    }
    if(group.length===8){
-    const batch=[];
+    // A camera slowdown can begin between the first and last contact.
+    const end=group[7].s/10;
+    if(planned!=null&&shot.scene?.rate&&showDirector(shot)&&
+       cameraTime(end,shot.scene,!!shot.replay,true)!==end)return false;
+    const tick=shot.replay&&planned!=null?1/(10000*replayRate(shot)):1/600;
+    const batch=[],offsets=[0];
     const accepted=sound(type,v,at,e,events,batch);
     if(!batch.length)return accepted;
     for(const hit of group.slice(1)){
      const point=contactPoint(base,frames,hit,true);
-     if(sound(type,hit.v/10,point,hit,events,batch))breakVoices.add(hit)
+     const index=batch.length;
+     if(sound(type,hit.v/10,point,hit,events,batch))breakVoices.add(hit);
+     if(batch.length>index)offsets.push((hit.s-e.s)*tick)
     }
     // Reserve four render blocks for the break only when
     // multiple voices actually survived the limit.
     const safe=audio.currentTime+(batch.length>1?Math.min(.012,512/audio.sampleRate):0);
     const clock=Math.max(safe,planned??0);
     if(planned!=null)breakVoices.add(e);
-    for(const start of batch)try{start(clock)}catch{}
+    for(let i=0;i<batch.length;i++)try{batch[i](clock+offsets[i])}catch{}
     return true
    }
   }
@@ -1486,7 +1495,7 @@ function tableContact(shot,type,v,e,planned){
  }catch{bankAttack=null}
  return true
 }
-// Only a full, simultaneous local break can be queued ahead. Use the
+// Queue only a full local break within the first 42 ms of contact. Use the
 // actual cue clock, not the next display refresh. The host and replay
 // cursor still deliver their visual contacts at the normal positions.
 function prepareBreak(shot,at){
@@ -1504,7 +1513,6 @@ function prepareBreak(shot,at){
  // A camera transition or a delayed frame can invalidate this estimate.
  // Use normal delivery when the two clocks disagree or any voice is busy.
  breakCue=null;
- if(shot.scene?.rate&&showDirector(shot)&&cameraTime(target,shot.scene,!!shot.replay,true)!==target)return;
  const when=cue.at+target/fps,remaining=when-audio.currentTime;
  if(remaining<.012||remaining>.055||Math.abs(remaining-(target-at)/fps)>.022||
     !contacts.admits('hit',7)||!enabled||document.hidden||audio.state!=='running'||!output||
