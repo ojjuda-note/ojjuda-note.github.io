@@ -104,3 +104,44 @@ for(const roll of [.05,.38,.82])test('optional sideline advice, response and hig
  assert.equal(before,w.localStorage.getItem('ojjuda.billiards.mission.v1.best'));
  w.close()
 });
+test('daily records survive reload, stay separate, and a stale tab cannot overwrite tomorrow',async()=>{
+ const previous=globalThis.location,clock=Date.now;
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const search='?mission=1&course=daily';
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'+search});
+ try{
+  const regular='ojjuda.billiards.mission.v1',day='ojjuda.billiards.daily.v1',air='ojjuda.billiards.tricks.v1';
+  w.localStorage.setItem(regular,'7');w.localStorage.setItem(air,'1');
+  const el=id=>w.document.getElementById(id);
+  let time=0,tick;
+  w.requestAnimationFrame=f=>tick=f;
+  Object.defineProperty(w.performance,'now',{value:()=>time});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+  globalThis.location={search};Date.now=()=>start;
+  Object.assign(w,await import('../games/billiards/mission.mjs?day-test'));
+  for(const mod of ['physics','reactions','flair','impact','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+  const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
+  const hit=p=>{
+   el('power').click();el('strength').value=p;el('precisionShoot').click();
+   tick(time+=180);tick(time+=24000)
+  };
+  init();hit(5);assert.equal(w.localStorage.getItem(day),null);
+  el('new').click();tick(time+=10);hit(25);
+  assert.equal(el('title').textContent,'오늘의 샷 성공!');
+  assert.equal(JSON.parse(w.localStorage.getItem(day)).shot[0],2);
+  assert(el('achievements').hidden);
+  el('new').click();tick(time+=10);init();
+  assert.equal(el('right').textContent,'최고 2회');
+  const tomorrow=JSON.stringify({day:w.daily.day+1,shot:[1,0,.8,0,0,45]});
+  w.localStorage.setItem(day,tomorrow);Date.now=()=>start+86400000;
+  hit(25);
+  assert.equal(w.localStorage.getItem(day),tomorrow);
+  assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1');
+  assert.equal(w.localStorage.length,3)
+ }finally{
+  w.close();Date.now=clock;
+  if(previous===undefined)delete globalThis.location;else globalThis.location=previous
+ }
+});

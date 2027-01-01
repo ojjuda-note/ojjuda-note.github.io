@@ -1,7 +1,17 @@
 // Standalone one-shot challenges. No rewards or network state.
 // Optional short course. The regular ten stages keep their original indices.
-export const trickCourse=new URLSearchParams(globalThis.location?.search||'').get('course')==='air';
-export const missionStages=trickCourse?[
+const query=new URLSearchParams(globalThis.location?.search||'');
+const course=query.get('course');
+export function dailyChoice(at=Date.now()){
+ const day=Math.floor((at+9*3600000)/86400000);
+ // Rotate all twelve layouts at midnight in Korea. Never change a shot in flight.
+ const slot=((day-Date.UTC(2027,0,1)/86400000)%12+12)%12;
+ const index=[0,10,2,5,4,7,1,11,6,8,3,9][slot];
+ return {day,air:index>=10,index:index%10}
+}
+export const daily=course==='daily'&&query.has('mission')?dailyChoice():null;
+export const trickCourse=daily?daily.air:course==='air';
+const stages=trickCourse?[
  {title:'점프 샷',hint:'4번을 뛰어넘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,jump:true,pocket:[25.6,0]},
  {title:'마세',hint:'4번 옆으로 휘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,pocket:[25.6,0]}
 ]:[
@@ -16,6 +26,7 @@ export const missionStages=trickCourse?[
  {title:'쿠션 먼저',hint:'흰 공을 아래쪽 짧은 쿠션에 먼저 맞혀 1번을 넣으세요.',cue:[2.4,18.88],ball:[19,-20],pocket:[25,-50],kick:true},
  {title:'코너 콤비',hint:'1번 공으로 2번 공을 쳐서 금색 코너에 넣으세요.',cue:[-1,-11],ball:[10,-20],second:[15,-30],pocket:[25,-50]}
 ];
+export const missionStages=daily?[stages[daily.index]]:stages;
 export function missionRack(i){
  const stage=missionStages[i];
  return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,missionZone:stage.zone,
@@ -53,12 +64,13 @@ export function missionCleared(shot,i){
 }
 
 // Each demonstration goes through the same solver as the player's shot.
-export const examples=trickCourse?[[Math.PI/2,80,0,0,45],[Math.PI/2-.208,45,0,.8,45]]:[
+const shots=trickCourse?[[Math.PI/2,80,0,0,45],[Math.PI/2-.208,45,0,.8,45]]:[
  [Math.PI/2,25],[.341566808,35],[.8221411513490535,45],[.138234466,55],
  [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
  [2.99464696,75],[.95957,50]
 ];
 
+export const examples=daily?[shots[daily.index]]:shots;
 function bottomFirst(events){
  const first=events.find(e=>e.type==='hit'||(e.type==='rail'&&e.n===0));
  return first?.type==='rail'&&first.wall==='bottom';

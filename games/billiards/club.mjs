@@ -6,7 +6,7 @@ import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d37';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d30';
-import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
+import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -39,27 +39,39 @@ function updateTrail(){
 trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
 let missionIndex=0,cleared=0,missionWon=false,guided=false;
 // Keep only local challenge progress. Never write match results or rankings.
+const dailyKey='ojjuda.billiards.daily.v1';
 const progressKey=trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
-$('courseSwitch').textContent=trickCourse?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
+$('courseSwitch').textContent=daily||trickCourse?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
 $('courseSwitch').onclick=()=>{
  if(!mission||clip)return;
  const url=new URL(location.href);
- if(trickCourse)url.searchParams.delete('course');else url.searchParams.set('course','air');
+ if(daily||trickCourse)url.searchParams.delete('course');else url.searchParams.set('course','air');
  location.replace(url.href)
 };
-if(mission){
+if(mission&&!daily){
  try{
   const next=Number(localStorage.getItem(progressKey));
   if(Number.isInteger(next)&&next>=0&&next<missionStages.length)missionIndex=cleared=next
  }catch{}
 }
 function saveStage(index){
+ if(daily)return;
  try{localStorage.setItem(progressKey,String(index))}catch{}
 }
 const practice=$('practice'),recordKey=progressKey+'.best';
 let unlocked=missionIndex;
 const best=Array(mission?missionStages.length:0).fill(null);
-if(mission){
+let dailyBest=null;
+function readDaily(){
+ try{
+  const data=JSON.parse(localStorage.getItem(dailyKey));
+  if(data?.day===daily.day&&Array.isArray(data.shot))return validRecord(JSON.stringify(data.shot),data.shot[0])
+ }catch{}
+ return null
+}
+if(mission&&daily){
+ dailyBest=readDaily();best[0]=dailyBest?.[0]??null
+}else if(mission){
  try{
   const saved=JSON.parse(localStorage.getItem(recordKey));
   if(Array.isArray(saved))for(let i=0;i<best.length;i++){
@@ -74,9 +86,24 @@ if(mission){
 let improvedFrom=null;
 function recordSlot(){return recordKey+'.stroke.'+missionIndex}
 function recordShot(){
+ if(daily)return dailyBest;
  try{return validRecord(localStorage.getItem(recordSlot()),best[missionIndex])}catch{return null}
 }
 function finishStage(){
+ if(daily){
+  const other=readDaily();
+  if(other&&(!dailyBest||other[0]<dailyBest[0]))dailyBest=other;
+  const old=dailyBest?.[0];
+  improvedFrom=old>attempt?old:null;
+  if(!dailyBest||attempt<old){
+   dailyBest=[attempt,clip.direction,clip.power,...clip.contact];
+   // A stale tab must never replace the next day's personal best.
+   if(dailyChoice().day===daily.day)try{
+    localStorage.setItem(dailyKey,JSON.stringify({day:daily.day,shot:dailyBest}))
+   }catch{}
+  }
+  best[0]=dailyBest[0];return
+ }
  // A second tab may have completed a stage since this table was opened.
  try{
   const latest=JSON.parse(localStorage.getItem(recordKey));
@@ -467,7 +494,9 @@ $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
 if(!host&&!mission&&['-1','0','1','2','3','4'].includes(selectedLevel))$('level').value=selectedLevel;
 start();
-function players(){return tour?['나',tour.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
+function players(){
+ if(mission&&daily)return ['오늘의 샷',best[0]?'최고 '+best[0]+'회':'기록 없음'];
+ return tour?['나',tour.name]:mission?['도전 '+(missionIndex+1)+'/'+missionStages.length,'성공 '+cleared]:host?host.names:level<0?['1P','2P']:['나','컴퓨터']}
 function label(){return tour?'9볼 '+(level+1)+'/5':mission?'샷 미션':s.carom?host.kind==='carom4'?'4구':'3쿠션':s.rule+'볼'}
 function hud(){
  const names=players();
@@ -795,7 +824,7 @@ function tick(time){
    clip=null;draw=s;show=ready();if(panel.open){
     if(mission){$('courseSwitch').hidden=false;$('setupTrick').hidden=!trickCourse||missionWon}
     highlights();
-    if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
+    if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
    if(demo)openMenu()
   }else{
@@ -1180,7 +1209,7 @@ function listMoments(){
 }
 function showAchievements(){
  const section=$('achievements');
- section.hidden=!!clip?.replay;
+ section.hidden=!!daily||!!clip?.replay;
  if(section.hidden)return;
  const {badges,first,review}=practiceReport(best);
  const total=badges.filter(b=>b.done===b.total).length;
@@ -1243,6 +1272,12 @@ function openMenu(){
   if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous,missionIndex);
   if(missionWon)$('guide').textContent+=improvedFrom?' · 최고 기록 갱신 '+improvedFrom+'회 → '+attempt+'회':' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
+  if(daily){
+   $('title').textContent=missionWon?'오늘의 샷 성공!':missionStages[0].title;
+   if(missionWon)$('guide').textContent=missionStages[0].title+' · '+attempt+'번 만에 성공'+(improvedFrom?' · 최고 기록 갱신':'');
+   $('new').textContent=dailyChoice().day!==daily.day?'새로운 오늘의 샷':'다시 도전';
+   if(!missionWon&&!previous)$('guide').textContent+=' 매일 자정에 바뀌어요.'
+  }
   if(guided&&s.winner!==null){
    $('title').textContent=missionWon?'연습 성공!':'연습 샷';
    $('guide').textContent='기록에는 반영되지 않아요. 이제 직접 조준해 보세요.';
@@ -1272,7 +1307,8 @@ $('restartCourse').onclick=()=>{
 };
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
 $('new').onclick=()=>{panel.close();if(host){crowdPlayer.stop();host.again()}else{
- if(mission&&missionWon&&!guided){
+ if(daily&&dailyChoice().day!==daily.day){location.reload();return}
+ if(mission&&missionWon&&!guided&&!daily){
   if(missionIndex+1<missionStages.length)missionIndex++;
   else {missionIndex=0;saveStage(0)}
  }
