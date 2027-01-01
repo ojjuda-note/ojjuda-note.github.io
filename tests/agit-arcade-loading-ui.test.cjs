@@ -116,7 +116,7 @@ test('Lounge keeps the home, games and outing navigation unobstructed while inbo
     };
   });
   await page.route('**/*', route => new URL(route.request().url()).pathname === '/world.html'
-    ? route.fulfill({ contentType: 'text/html', body: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body>
+    ? route.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body>
         <link rel="stylesheet" href="/shared/games/world-game-screen.css">
         <button id="core" style="position:fixed;bottom:105px;left:15%;width:70%;min-height:48px" onclick="window.coreClicks=(window.coreClicks||0)+1">미션·도장</button>
         <button id="inbox" onclick="document.querySelector('#note-notification-dialog').showModal()">알림</button>
