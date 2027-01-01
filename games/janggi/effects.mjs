@@ -113,7 +113,7 @@ export function impactDetail(scene,p,t,finish,hue,heavy){
  }
 }
 
-export {cartPose} from './cinema-time.mjs?v=20270102-sfx3';
+export {cartPose} from './cinema-time.mjs?v=20270102-jg28';
 
 // Loose material leaves each wheel at its point of contact, then drifts
 // outward. A fixed phase in travel distance prevents the trail boiling in place.

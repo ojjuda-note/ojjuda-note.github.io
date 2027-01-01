@@ -7,6 +7,55 @@ const load=async()=>({
  ...await import('../games/janggi/impacts.mjs')
 });
 
+test('both visual programs link ahead of playback, transfer ownership once and cancel cleanly',async()=>{
+ const {primeStage}=await import('../games/janggi/capture-3d.mjs');
+ function hardware({parallel=true,fail=0}={}){
+  const active=new Set(),linked=[],checks=[];
+  let complete=false,id=0,fences=0;
+  const gl={
+   LINK_STATUS:1,TIMEOUT_EXPIRED:2,
+   getExtension:()=>parallel?{COMPLETION_STATUS_KHR:9}:null,
+   createProgram(){active.add(++id);return id},
+   linkProgram(program){linked.push(program)},
+   getProgramParameter(p,key){
+    if(key===9)return complete;
+    checks.push(p);
+    return complete&&fail!==p;
+   },
+   deleteProgram(p){assert.ok(active.delete(p))},
+   createShader(){return {}},shaderSource(){},compileShader(){},attachShader(){},deleteShader(){},flush(){},
+   fenceSync(){fences++;return {}},deleteSync(){fences--},clientWaitSync(){return complete?0:2},
+   isContextLost:()=>false
+  };
+  return {gl,active,linked,checks,fences:()=>fences,release(){complete=true}};
+ }
+ for(const parallel of [true,false]){
+  const hw=hardware({parallel}),ticket=primeStage(hw.gl);
+  assert.deepEqual(hw.linked,[1,2]);
+  await new Promise(r=>setTimeout(r,45));
+  assert.deepEqual(hw.checks,[],'must not block waiting for LINK_STATUS');
+  hw.release();
+  assert.equal(await ticket.ready,true);
+  assert.deepEqual(hw.checks,[1,2]);
+  assert.equal(ticket.take('scene'),1);
+  assert.equal(ticket.take('scene'),undefined);
+  ticket.dispose();ticket.dispose();
+  assert.deepEqual([...hw.active],[1]); // The stage owns 1 and will delete it.
+  hw.gl.deleteProgram(1);
+  assert.equal(hw.fences(),0);
+  const backup=hardware({parallel}),cancelled=primeStage(backup.gl,false);
+  assert.deepEqual(backup.linked,[1],'no background army during a grade ceremony');
+  cancelled.dispose();
+  assert.equal(await cancelled.ready,false);
+  assert.equal(backup.active.size,0);
+  assert.equal(backup.fences(),0);
+ }
+ const broken=hardware({fail:2}),bad=primeStage(broken.gl);
+ broken.release();
+ assert.equal(await bad.ready,false);
+ assert.equal(broken.active.size,0);
+});
+
 test('each seat has legal capture, check, escape and checkmate miniatures',async()=>{
  const {sample,examples,janggiRules:r}=await load();
  assert.equal(examples.length,10);
@@ -55,7 +104,7 @@ test('all colour, shot and defence combinations generate finite 3D poses and bou
   puff(pos,w,h,color,alpha,style=0,angle=0){finite(...pos,w,h,color,alpha,style,angle)},
   breaks:Array.from({length:24},(_,i)=>({id:'chip'+i,x:.57*Math.sin(i),y:.72*Math.cos(i)}))
  };
- let shots=0,signals=0;
+ let shots=0,signals=0,wide=0;
  for(const side of ['c','h'])for(let i=0;i<examples.length;i++)for(let take=0;take<3;take++){
   for(let def=0;def<(i<7?4:1);def++){
    const {s,motion,move}=sample(r,side,i,take,def);
@@ -63,6 +112,10 @@ test('all colour, shot and defence combinations generate finite 3D poses and bou
     moving:bead(move.t,motion.stone),victim:motion.cap&&bead(move.t,motion.cap.p),
     from:xy(move.f),to:xy(move.t)};
    const f=motion.film;
+   if(i===8){
+    assert.ok(motion.cap&&!f.shot,'relieving capture stays at table scale');
+    wide++;
+   }
    if(f.shot){
     const before=JSON.stringify(pose);
     paints.clear();
@@ -85,7 +138,7 @@ test('all colour, shot and defence combinations generate finite 3D poses and bou
    }
   }
  }
- assert.equal(shots,174);assert.equal(signals,18);
+ assert.equal(shots,168);assert.equal(wide,6);assert.equal(shots+wide,174);assert.equal(signals,18);
 });
 
 test('story cards describe a real recapture and prioritise a check escape',async()=>{
@@ -183,4 +236,44 @@ test('capture, reaction, stagger and surrender keep time with sound and haptics 
  assert.ok(read(.775,.949)>1700);
  const cannon=shot('normal',[]);
  assert.ok(cannon.contact-cannon.launch>1540&&cannon.total-cannon.contact>=2400);
+});
+
+test('a relieving capture stays at table scale through move and parry, even before a counter-check',async()=>{
+ const {sample,janggiRules,signalFrame,sequence,orders}=await load();
+ const {cueWindow,frameAt}=await import('../games/janggi/cinema-time.mjs');
+ const {paint}=await import('../games/janggi/board-3d.mjs');
+ const base={x:178,y:197,z:0,zoom:1,pitch:17*Math.PI/180,yaw:0,depth:0,mix:0};
+ for(const side of ['c','h'])for(const pace of ['slow','normal','quick'])for(let take=0;take<3;take++){
+  const {motion,after}=sample(janggiRules,side,8,take,0,'',pace);
+  const {film}=motion;
+  assert.ok(motion.cap,'escape example captures the attacking chariot');
+  assert.equal(film.shot,false);
+  assert.equal(film.action,550);
+  assert.equal(film.span,{slow:1570,normal:1290,quick:1170}[pace]);
+  assert.ok(film.total<=2300);
+  let drawings=0;
+  const pieces=[[178,64,0,18,7],[178,330,0,18,0],[140,330,0,14,1]];
+  const pose={motion,items:pieces,moving:[178,216,0,16,side==='c'?4:11,0,1,0],
+   from:[140,216],to:[178,216],victim:[178,216,0,16,11,0,1,0]};
+  motion.endsAt=film.total;
+  paint({draw(){drawings++},battle(){assert.fail('close-up on escape')}},pose,230,()=>{});
+  assert.equal(drawings,1);
+  const scene={put(){drawings++},puff(){}};
+  for(let i=0;i<=35;i++){
+   const frame=signalFrame(scene,pose,'escape',i/35);
+   assert.deepEqual(frame.camera,base);
+   assert.deepEqual(frame.items,[...pieces,pose.moving]);
+  }
+  assert.ok(drawings>20,'shield and deflected arrows retained');
+  assert.ok(signalFrame(scene,pose,'check',.5).camera.zoom>2.5);
+  const reply=sequence({...motion,duration:550},{...after,check:true},undefined,pace);
+  assert.deepEqual(reply.cues,['escape','check']);
+  const guard=cueWindow(reply,0),counter=cueWindow(reply,1);
+  assert.equal(counter.span,Math.round(Math.max(2290,2460/reply.rate)));
+  assert.equal(counter.start,guard.start+guard.span+reply.pause);
+  assert.equal(frameAt(reply,counter.start+1).cue,'check');
+  const words=orders(reply,motion.stone);
+  assert.ok((words[0].delay+words[0].length/words[0].rate)*1000<guard.start+guard.span);
+  assert.ok(words[1].delay*1000>counter.start);
+ }
 });

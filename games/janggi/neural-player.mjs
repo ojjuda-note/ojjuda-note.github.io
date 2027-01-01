@@ -1,6 +1,8 @@
 // The external engine communicates only through UCI. Ojjuda supplies the
 // permitted root moves and handles its own bikjang, shuttle and points rules.
-import { openingCounts, pickOpeningMove } from './opening-book.mjs?v=20261115-janggi-book1';
+import {MAX_GRADE} from './strength.mjs?v=20270102-jg28';
+import {pickByGrade} from './training.mjs?v=20270102-jg28';
+import { openingCounts } from './opening-book.mjs?v=20261115-janggi-book1';
 
 import { JG_PLY_LIMIT, jgBothHaveAttackers } from './worker-rules.mjs?v=20261128-janggi-one-side1';
 
@@ -74,10 +76,11 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
        let choice=job.legal.get(best);
        if(job.opening&&first?.move===best){
         const near=[...job.lines.values()].filter(line=>line.depth===first.depth&&Math.abs(first.score-line.score)<=6&&job.legal.has(line.move));
-        if(near.length)choice=pickOpeningMove(near.map(line=>job.legal.get(line.move)),job.counts??openingCounts(job.state));
+        if(near.length)choice=pickByGrade(job.state,near.map(line=>job.legal.get(line.move)),
+         job.counts??openingCounts(job.state),job.level,job.grade);
        }
        if(choice&&job.avoid?.has(choice.f*90+choice.t)&&first?.move===best&&Math.abs(first.score)<99000){
-        const margin=Math.min(48,job.avoid.get(choice.f*90+choice.t));
+        const margin=Math.min(job.strongest?12:48,job.avoid.get(choice.f*90+choice.t));
         for(const line of [...job.lines.values()].sort((a,b)=>b.score-a.score)){
          const other=job.legal.get(line.move);
          if(!other||line.depth!==first.depth||first.score-line.score>margin||job.avoid.has(other.f*90+other.t))continue;
@@ -92,31 +95,34 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
    }catch{close()}
   });
  }
- async function choose(state,level,rules,budgetMs,avoid=null,nodeLimit=limits[level]){
+ async function choose(state,level,rules,budgetMs,avoid=null,nodeLimit=limits[level],grade,rootMoves){
   if(!nodeLimit||state.passes||state.n>=JG_PLY_LIMIT-10||facingKings(state.b)||
     Object.values(state.bikjangKeys||{}).some(count=>count>=2)||
     Object.values(state.shuttle||{}).some(last=>last?.run>=3))return null;
   // Either side can lose its last attacking piece on the next move. Let the local
   // search settle that capture under Ojjuda's point rules.
   if(!jgBothHaveAttackers(state.b,2))return null;
+  const strongest=level==='grandmaster'&&grade===MAX_GRADE;
+  const started=Date.now();
   if(!ready){
    let timer;
    try{await Promise.race([start(),new Promise(resolve=>{timer=setTimeout(resolve,350)})])}
    finally{clearTimeout(timer)}
   }
   if(!ready||pending)return null;
-  const legal=new Map(rules.moves(state).map(move=>[notation(move),move]));
+  const legal=new Map((rootMoves||rules.moves(state)).map(move=>[notation(move),move]));
   if(!legal.size||rules.isDraw(state))return null;
   // Request alternate lines only at a real risk of cycling. Keep the same
   // node and time limits. Never exchange a mate, a forced defence or a
   // clearly stronger best move for variety.
   const risk=avoid?.size&&[...legal.values()].some(m=>avoid.has(m.f*90+m.t));
-  const counts=openingCounts(state);
-  const opening=state.n<10||!!counts;
+  if(strongest)budgetMs=Math.max(60,budgetMs-(Date.now()-started));
+  const counts=strongest?null:openingCounts(state);
+  const opening=!strongest&&(state.n<10||!!counts);
   const selected=await new Promise(resolve=>{
-   pending={legal,state,counts,avoid:risk?avoid:null,lines:new Map(),opening,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
+   pending={legal,state,level,grade,counts,avoid:risk?avoid:null,lines:new Map(),opening,strongest,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
    try{
-    worker.postMessage('setoption name MultiPV value '+(opening||risk?3:1));
+    worker.postMessage('setoption name MultiPV value '+(strongest?(risk?2:1):opening||risk?3:1));
     worker.postMessage('position fen '+positionFen(state));
     worker.postMessage('go nodes '+nodeLimit+' movetime '+budgetMs+' searchmoves '+[...legal.keys()].join(' '));
    }catch{close()}

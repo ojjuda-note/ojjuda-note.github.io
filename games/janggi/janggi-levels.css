@@ -187,6 +187,12 @@ body .world-board-screen #bd-menu > .ge-board-entry[data-entry-key="janggi"] {
 .jg-lesson svg{display:block;width:100%;touch-action:manipulation}
 
 .jg-review-board,.jg-position {position:relative}
+.jg-demo .jg-position[aria-busy=true]::after {
+ content:'장면 준비 중…';position:absolute;z-index:4;left:50%;bottom:11%;
+ transform:translateX(-50%);padding:6px 14px;border-radius:18px;
+ font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;
+ color:#fff2cc;background:rgba(36,28,21,.91);
+}
 .jg-scene {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .bd-svg[data-surface].jg-projected {
  position:relative;transform:scaleY(var(--jg-projection));box-shadow:none;
@@ -316,7 +322,12 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
  outline:1px solid #6c4629;box-shadow:inset 0 0 0 3px #331a1263,0 6px 13px #160d0887;
  border-radius:9% 5% 12% 6% / 8% 11% 7% 12%;
 }
-.jg-seal[data-cue="escape"] {background:linear-gradient(132deg,#137366,#0d3e43)}
+.jg-seal[data-cue="escape"] {
+ /* Keep both palaces and the defending soldiers in view, even when flipped. */
+ left:4%;bottom:46%;transform:rotate(-2deg);
+ font-size:clamp(17px,min(5.4vw,4.6vh),27px);
+ background:linear-gradient(132deg,#137366,#0d3e43);
+}
 .jg-seal[data-cue="mate"] {background:linear-gradient(132deg,#37241d,#150c0a);color:#ffdc84}
 .jg-seal:empty {display:none}
 .jg-films {display:flex;gap:8px;align-items:center;justify-content:space-between;margin:-4px 0 8px}
@@ -555,6 +566,12 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
 .jg-lesson .jg-position {position:relative}
 .jg-demo .jg-demo-head strong {white-space:nowrap}
 .jg-demo:not([open]) {display:none}
+/* Keep the world in place behind the modal. A software compositor may
+   otherwise repaint the entire lobby on every frame of the preview. */
+@supports selector(body:has(> dialog:modal)) {
+ body:has(> dialog.jg-demo:modal) > :is(#app,#modal-root) {clip-path:inset(100%)}
+ dialog.jg-demo:modal::backdrop {background:#322117}
+}
 .jg-demo[open] {width:min(96vw,550px);max-width:96vw;max-height:97dvh;overflow:auto}
 .jg-demo .jg-demo-head {gap:5px}
 .jg-demo .jg-pace {margin:0 0 0 auto;width:auto}
@@ -643,6 +660,9 @@ body:has(#bd-root[data-world-board="janggi"]) > [data-dawn] div {white-space:now
 #bd-root[data-world-board="janggi"].jg-review {gap:5px}
 #bd-root[data-world-board="janggi"] .jg-review-current {font-size:14px;line-height:1.4}
 #bd-root[data-world-board="janggi"] .jg-review-result {background:#efe0c9;text-align:center;padding:7px 9px;overflow-wrap:anywhere}
+#bd-root[data-world-board="janggi"] :is(.jg-review-result,.game-result-metric) {
+ word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+}
 #bd-root[data-world-board="janggi"] .jg-review-players {margin:2px 0;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
 .jg-review-players span:first-child {color:#194d93}
 .jg-review-players span:last-child {color:#a1242a}
@@ -1028,4 +1048,322 @@ dialog[data-court="janggi"] button:focus-visible {outline:3px solid #0e694f;outl
 @media (forced-colors:active) {
  #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .ge-title {background:none}
  #bd-menu[data-world-board="janggi"] .jg-study .btn::before {display:none}
+}
+/* Personal progress sits beside the opponent label. Changing the opponent
+   never substitutes for the saved grade. */
+#bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-entry-settings {
+ & .jg-grade-head {
+  display:flex;gap:4px;align-items:center;justify-content:space-between;
+  margin:1px 0 4px;min-height:36px;
+ }
+ & .jg-grade-head .ge-label {margin:0;flex:0 1 auto;white-space:nowrap}
+ & .jg-grade-self {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:600;font-family:inherit;font-size:12px;line-height:1.25;
+  min-height:36px;min-width:0;background:#f0eddd;color:#3e503a;
+  box-shadow:inset 0 0 0 1px #d8d7ba;border:0;padding:4px 9px;
+  border-radius:12px;white-space:nowrap;cursor:pointer;
+ }
+ & .jg-grade-self strong {font-size:13px;font-weight:800;color:#164b41}
+ & .jg-grade-self.jg-return-grade {color:#293d64;background:#f4ecdc;box-shadow:inset 0 0 0 1px #e2c9a8}
+ & .jg-grade-self .jg-fold {font:700 14px/1 system-ui;color:#654925}
+ & .jg-grade-self[aria-expanded="true"] .jg-fold {transform:rotate(180deg)}
+ & .jg-grade-self:focus-visible {outline:2px solid #235f52;outline-offset:2px}
+ & .jg-seals {display:flex;gap:4px;padding:0 2px}
+ & .jg-seals i {
+  display:block;width:8px;height:8px;border:1px solid #83876d;background:#fff9e8;
+  box-sizing:border-box;transform:rotate(45deg);border-radius:2px;
+ }
+ & .jg-seals i.filled {
+  border-color:#8b5815;background:linear-gradient(120deg,#ffd967,#d98e14);
+  box-shadow:inset 0 0 0 1px #ffecc3;
+ }
+ & #jg-grade-help {
+  background:#fff8e7;color:#4c3620;border-radius:10px;padding:9px 12px;
+  margin:0 0 7px;border:1px solid #ead5b9;font-size:12px;line-height:1.55;word-break:keep-all;
+ }
+ & #jg-grade-help p {margin:0;font-size:inherit;line-height:inherit;color:inherit}
+ & #jg-grade-help p+p {margin-top:5px}
+ & #jg-grade-help .jg-grade-help-line {color:#15463e;font-weight:750}
+ & #jg-grade-help[hidden],& #jg-grade-help .jg-resync[hidden] {display:none!important}
+}
+#bd-root[data-world-board="janggi"] .jg-grade-receipt {
+ color:#284937;font-weight:750;font-size:14px;line-height:1.5;margin:4px auto;
+ text-wrap:balance;
+}
+#bd-root[data-world-board="janggi"] .jg-grade-receipt[data-change] {
+ background:#fff2ca;border:1px solid #deb861;color:#69400a;padding:6px 11px;border-radius:10px;
+}
+#bd-root[data-world-board="janggi"] .jg-grade-receipt[data-change="down"] {
+ background:#eaf3ec;border-color:#aac4b3;color:#205041;
+}
+@media(max-width:360px),(max-height:660px){
+ #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-entry-settings {
+  & .jg-grade-head {margin:-1px 0 2px}
+  & .jg-grade-self {gap:5px;padding:3px 7px}
+ }
+}
+@media(max-width:321px){
+ #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-entry-settings .jg-grade-self {gap:4px}
+}
+
+#bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-entry-settings {
+ & #jg-grade-help .jg-self-previews {
+  display:flex;gap:6px;align-items:center;justify-content:space-between;
+  border-top:1px solid #e4ceb2;padding-top:7px;margin-top:8px;
+  font-weight:700;color:#69471e;
+ }
+ & .jg-grade-auto {
+  display:flex;align-items:center;gap:4px;font-size:12px;min-height:36px;
+  margin-right:auto;white-space:nowrap;cursor:pointer;
+ }
+ & .jg-grade-auto input {width:17px;height:17px;accent-color:#125748;margin:0}
+ & .jg-self-previews {flex-wrap:wrap}
+ & .jg-self-previews button[data-jg-promo] {flex:1 0 auto;font-size:12px;padding:5px}
+ @media(max-width:372px){
+  & .jg-grade-auto {width:100%}
+ }
+ & #jg-grade-help button {
+  display:block;border:1px solid #e2bc8a;color:#633606;background:#fff9ef;box-shadow:none;
+  font-size:12px;font-weight:800;min-height:36px;border-radius:10px;
+  padding:5px 9px;white-space:nowrap;
+ }
+ & #jg-grade-help .jg-challenge,& #jg-grade-help .jg-resync {
+  margin:7px 0 0;width:100%;background:#ffe5a1;
+ }
+ & #jg-grade-help .jg-challenge[hidden] {display:none!important}
+ & .jg-instant {color:#86400a;font-weight:850}
+}
+dialog.jg-ceremony {
+ position:fixed;inset:0;margin:auto;overflow:hidden;
+ width:min(100vw,90vh,656px);width:min(100vw,90dvh,656px);max-width:none;max-height:none;
+ aspect-ratio:356/394;isolation:isolate;padding:0;border:0;border-radius:18px;
+ background:#171634;color:#ffe399;box-shadow:0 18px 68px #09030a91;
+}
+dialog.jg-ceremony::backdrop {background:#120e16c9}
+dialog.jg-ceremony canvas {
+ position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;
+}
+dialog.jg-ceremony canvas[hidden] {display:none}
+dialog.jg-ceremony small,dialog.jg-ceremony button {
+ position:absolute;top:7px;font:700 13px/1.25 "Noto Sans KR",system-ui,sans-serif;
+}
+dialog.jg-ceremony small {left:13px;top:17px;color:#ffebba}
+dialog.jg-ceremony button {
+ right:7px;padding:5px 11px;min-height:36px;border-radius:14px;
+ background:#211c2cb8;border:1px solid #fff2c664;color:#fff9ed;cursor:pointer;
+}
+dialog.jg-ceremony button:focus-visible {outline:2px solid #ffe09a;outline-offset:2px}
+@media(max-width:340px),(max-height:360px){
+ #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-entry-settings {
+  & .jg-self-previews span {font-size:11px}
+  & #jg-grade-help .jg-self-previews button {padding:4px 7px}
+ }
+ dialog.jg-ceremony button {padding:3px 7px;font-size:12px}
+}
+
+/* The transport is temporary and never owns square hit targets. */
+#bd-root[data-world-board="janggi"] .jg-reversing :is(.bd-pc,.jg-markers,.jg-destinations),
+#bd-root[data-world-board="janggi"] .jg-projected .jg-reverse-art {
+ visibility:hidden;
+}
+#bd-root[data-world-board="janggi"] .jg-tape {
+ position:absolute;inset:0;z-index:2;isolation:isolate;overflow:hidden;
+ border-radius:3%;pointer-events:none;opacity:var(--jg-wind,1);
+ box-shadow:inset 0 0 32px 3px #08254377;
+}
+#bd-root[data-world-board="janggi"] .jg-tape canvas {
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+#bd-root[data-world-board="janggi"] .jg-tape span {
+ position:absolute;left:5.5%;top:43%;transform:translateX(var(--jg-jitter,0px));
+ padding:4px 10px 4px 7px;border-radius:3px;
+ background:linear-gradient(90deg,#051631bc,#0718318f);
+ color:#fff;font:800 clamp(13px,min(4vw,3vh),19px)/1.35 system-ui,sans-serif;
+ letter-spacing:.033em;white-space:nowrap;
+ text-shadow:-1px 0 #20c6f4,1px 0 #f43c73,1px 2px 1px #000d;
+}
+#bd-root[data-world-board="janggi"] .jg-tape i:before,
+#bd-root[data-world-board="janggi"] .jg-tape i:after {
+ content:"";display:inline-block;width:0;height:0;
+ border-top:.38em solid transparent;border-bottom:.38em solid transparent;
+ border-right:.61em solid #edffff;
+}
+#bd-root[data-world-board="janggi"] .jg-tape b {
+ font:700 .91em/1 monospace;letter-spacing:.03em;margin-left:6px;
+}
+#bd-root[data-world-board="janggi"] .jg-tape-status {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+@media(prefers-reduced-motion:reduce){
+ #bd-root[data-world-board="janggi"] .jg-tape {display:none}
+}
+/* The gallery switch compares the very same shot, with no saved change. */
+.jg-demo .jg-demo-head select[data-era] {
+ flex:1 1 156px;min-width:0;width:auto;max-width:52%;margin:0;
+ border:1px solid #cfb18c;border-radius:10px;background:#fffaf0;color:#583616;
+ padding:5px 3px;font:700 14px/1.3 system-ui,sans-serif;min-height:37px;
+}
+.jg-demo .jg-demo-head .jg-pace {
+ flex:0 1 102px;min-width:69px;max-width:33%;margin:0 0 0 auto;min-height:37px
+}
+.jg-demo .jg-demo-head [data-close] {min-height:37px;flex:none}
+@media(max-width:370px),(max-height:460px) {
+ .jg-demo .jg-demo-head select[data-era],.jg-demo .jg-demo-head .jg-pace {font-size:12px;padding-inline:2px}
+}
+/* Ink plays over the normal board only while the optional scene is open. */
+.jg-ink-scene {
+ position:absolute;z-index:2;pointer-events:none;inset:0;
+ width:100%;height:100%;display:block;isolation:isolate;border-radius:3%;
+}
+.jg-demo[data-finish="flat"] .jg-position .bd-svg {visibility:visible}
+.bd-svg[data-surface="flat"].jg-ink-cover {opacity:0}
+@media(prefers-reduced-motion:reduce){
+ .jg-ink-scene {display:none}
+}
+
+/* In the larger replay keep the era, pace, scene and navigation on
+   screen. The full set of controls remains one action away. */
+.jg-demo[open] .jg-demo-actions {
+ display:flex;align-items:stretch;gap:6px;margin-top:8px;
+}
+.jg-demo[open] .jg-demo-actions button {
+ width:auto;flex:1;min-width:0;min-height:39px;margin:0;
+ border-radius:10px;cursor:pointer;line-height:1.25;font-weight:750;
+ padding:5px 3px;font-size:14px;
+}
+.jg-demo .jg-demo-actions button:not([data-play]) {
+ color:#503519;border:1px solid #caad83;background:#fff9ed;
+}
+.jg-demo[open] .jg-demo-actions [data-play] {
+ color:#392307;background:#ffda7b;border:1px solid #c89532;
+}
+.jg-demo[open] .jg-demo-actions [hidden] {display:none}
+.jg-demo[open]:not(.jg-enlarged) .jg-demo-actions [data-play] {flex:1.72}
+.jg-demo[open].jg-enlarged {
+ display:block;width:min(98vw,850px,calc(90dvh + 30px));
+ max-width:98vw;max-height:98dvh;padding:9px;
+}
+.jg-demo[open].jg-enlarged :is(.jg-demo-sides,.jg-demo-target,.jg-reels){display:none}
+.jg-demo[open].jg-enlarged .jg-position {
+ width:min(100%,max(142px,calc((98dvh - 189px)*.90355)));
+ max-width:none!important;margin:6px auto 0;
+}
+.jg-demo[open].jg-enlarged .jg-demo-head {margin:0}
+.jg-demo[open].jg-enlarged p[role=status] {
+ font-size:14px;line-height:1.4;text-wrap:balance;margin:5px auto;
+}
+.jg-demo[open].jg-enlarged .jg-democuts {margin:0}
+.jg-demo[open].jg-enlarged .jg-democuts select {min-height:37px}
+.jg-demo[open].jg-enlarged .jg-command {font-size:clamp(15px,4.5vw,32px)}
+@media (max-height:680px){
+ .jg-demo[open] .jg-demo-actions {margin-top:4px}
+ .jg-demo[open] .jg-demo-actions button {min-height:36px;font-size:13px}
+ .jg-demo[open].jg-enlarged {padding:6px}
+}
+@media (orientation:landscape) and (max-height:620px) and (min-width:515px){
+ .jg-demo[open] .jg-demo-actions {grid-row:6;grid-column:2;margin:0}
+ .jg-demo[open].jg-enlarged {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(228px,min(48vw,370px));
+  grid-template-rows:auto auto auto auto;gap:7px 10px;align-items:center;
+  width:min(98vw,calc(90dvh + 398px));padding:6px;
+ }
+ .jg-demo[open].jg-enlarged .jg-position {
+  grid-column:1;grid-row:1 / 5;align-self:center;justify-self:center;
+  width:min(100%,calc((98dvh - 16px)*.90355));margin:0;
+ }
+ .jg-demo[open].jg-enlarged .jg-demo-head {align-self:end}
+ .jg-demo[open].jg-enlarged p[role=status] {grid-column:2;grid-row:2;align-self:center}
+ .jg-demo[open].jg-enlarged .jg-democuts {grid-row:3}
+ .jg-demo[open].jg-enlarged .jg-demo-actions {grid-row:4;align-self:start}
+ .jg-demo[open].jg-enlarged .jg-command {font-size:clamp(13px,3.6dvh,19px)}
+}
+@media (orientation:landscape) and (min-height:621px){
+ /* A wide screen has room for both the cast and the full height stage. */
+ .jg-demo[open].jg-enlarged {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,min(40vw,394px));
+  grid-template-rows:1fr repeat(5,auto) 1fr;gap:10px 18px;align-items:center;
+  width:min(98vw,calc(88dvh + 429px),1580px);padding:12px;
+ }
+ .jg-demo[open].jg-enlarged>* {grid-column:2}
+ .jg-demo[open].jg-enlarged .jg-position {
+  grid-column:1;grid-row:1 / 8;align-self:center;justify-self:center;
+  width:min(100%,calc((98dvh - 29px)*.90355));margin:0;
+ }
+ .jg-demo[open].jg-enlarged .jg-demo-head {grid-row:1;align-self:end}
+ .jg-demo[open].jg-enlarged .jg-demo-sides {display:flex;grid-row:2}
+ .jg-demo[open].jg-enlarged p[role=status] {grid-row:3;margin:0;color:#623715;font-size:16px}
+ .jg-demo[open].jg-enlarged .jg-reels {grid-row:4;display:grid}
+ .jg-demo[open].jg-enlarged .jg-demo-target:not([hidden]) {grid-row:5;display:flex;margin:0}
+ .jg-demo[open].jg-enlarged .jg-democuts {grid-row:6}
+ .jg-demo[open].jg-enlarged .jg-demo-actions {grid-row:7;align-self:start;margin:0}
+ .jg-demo[open].jg-enlarged .jg-command {font-size:clamp(17px,3.5dvh,30px)}
+}
+
+/* The reviewing seat can restage only the actual ply, with its own side and target. */
+#bd-root[data-world-board="janggi"] .jg-review-tools {
+ display:flex;justify-content:center;gap:6px;margin:4px 0;
+}
+#bd-root[data-world-board="janggi"].jg-review .jg-review-tools .btn {
+ flex:1 1 0;min-width:0;width:auto;min-height:38px;margin:0;white-space:nowrap;
+ font-size:clamp(13px,3.6vw,15px);padding:6px;
+}
+#bd-root[data-world-board="janggi"] [data-act="jg-review-scene"] {
+ color:#124f41;background:#e8f7ed;border-color:#84ac99;font-weight:650;
+}
+#bd-root[data-world-board="janggi"] .jg-comparison:empty {display:none}
+.jg-demo[open].jg-recorded .jg-demo-actions button {flex:1}
+
+/* Keep the preview with its own switch at phone widths, including
+   short landscape screens. Wrap the campaign name before moving controls. */
+@media (max-width:420px), (orientation:landscape) and (min-width:515px) and (max-height:610px){
+ #bd-menu[data-world-board="janggi"] .ge-board-entry[data-entry-key="janggi"] .jg-look .jg-films {
+  column-gap:5px;
+  & label {flex:1 1 48px;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+  & label input {flex:0 0 18px}
+  & .jg-pace {flex:0 0 clamp(80px,11vw,96px);width:clamp(80px,11vw,96px);max-width:none}
+ }
+}
+
+/* In a one-game guest trial the result and reward share the same card.
+   The rank is readable even if sign-in starts before a frame is drawn. */
+#bd-root[data-world-board="janggi"] .jg-grade-receipt.jg-trial-award[data-change] {
+ position:relative;isolation:isolate;overflow:hidden;text-align:center;
+ margin:4px auto;min-width:0;padding:6px 30px;
+ line-height:1.36;font-size:14px;color:#633c12;
+ background:linear-gradient(105deg,#f5d485,#ffefbf 23%,#fff9dc 50%,#ffefbf 77%,#f5d485);
+ box-shadow:inset 0 0 0 2px #fff7df,inset 0 0 0 3px #c79343;
+ --jg-foil:#b77019;--jg-light:#ffe489;
+ & strong {display:block;color:#753913;font-size:16px;font-weight:850;margin-bottom:2px;text-wrap:balance}
+ &[data-change="down"] {
+  background:linear-gradient(105deg,#b6dfcb,#f3fff2 50%,#b6dfcb);color:#284e43;
+  box-shadow:inset 0 0 0 2px #efffea,inset 0 0 0 3px #73ae8c;
+  --jg-foil:#32796a;--jg-light:#beebc9;
+  & strong {color:#155949}
+ }
+ &::before,&::after {
+  content:"";pointer-events:none;position:absolute;top:50%;left:6%;width:7px;height:7px;margin:-3px;
+  background:var(--jg-foil);border-radius:2px;
+  box-shadow:8px 8px 0 -1px #fff,-7px -7px 0 -1px var(--jg-light),-5px 16px 0 -2px #fff,
+   5px -16px 0 -2px var(--jg-foil),-15px -5px 0 -2px var(--jg-foil),14px 4px 0 -2px var(--jg-foil);
+  transform:rotate(45deg);
+ }
+ &::after {left:94%}
+}
+@media (prefers-reduced-motion:no-preference){
+ #bd-root[data-world-board="janggi"] .jg-trial-award[data-change]{
+  &::before,&::after {animation:jg-trial-spark 1.1s cubic-bezier(.18,.8,.3,1) both}
+  &::after {animation-delay:80ms}
+  & strong {animation:jg-trial-seal .62s ease-out both}
+ }
+}
+@keyframes jg-trial-spark {
+ from{transform:translateY(7px) rotate(-26deg) scale(.48)}
+ 56%{transform:translateY(-2px) rotate(36deg) scale(1.28)}
+ to{transform:rotate(45deg)}
+}
+@keyframes jg-trial-seal {
+ 0%{transform:translateY(-3px) scale(1.06)}
+ 45%{transform:scale(.97)}
+ 100%{transform:none}
 }

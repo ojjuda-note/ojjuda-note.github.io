@@ -1,11 +1,13 @@
+import {trackAt} from './rewind.mjs?v=20270102-jg28';
+import {tapeFilter} from './tape-filter.mjs?v=20270102-jg28';
 import {boardMap,finishId} from './table-finishes.mjs?v=20270101-film1';
-import {frameAt} from './cinema-time.mjs?v=20270102-sfx3';
+import {frameAt} from './cinema-time.mjs?v=20270102-jg28';
 // Native WebGL 2. The SVG above the canvas remains the sole hit map and
 // accessibility tree. One board unit is one unit of its 356 × 394 viewBox.
 // The orthographic camera looks down at 17 degrees from the normal.
-import {createStage,projectionSource,lensSource,setupLens} from './capture-3d.mjs?v=20270102-fx2';
-import {captureFrame,signalFrame} from './capture-motion.mjs?v=20270102-fx2';
-export {sequence,story,variants} from './capture-motion.mjs?v=20270102-fx2';
+import {createStage,primeStage,projectionSource,lensSource,setupLens} from './capture-3d.mjs?v=20270102-jg28';
+import {captureFrame,signalFrame} from './capture-motion.mjs?v=20270102-jg28';
+export {sequence,story,variants} from './capture-motion.mjs?v=20270102-jg28';
 
 const COS = Math.cos(17 * Math.PI / 180);
 const PIECES = 'KAEHRCPkaehrcp';
@@ -397,7 +399,12 @@ function resources(gl){
   finish=style;
  }
  const lens=setupLens(gl,program);
- let stage;
+ let stage,ticket;
+ function prime(){
+  if(stage)return Promise.resolve(true);
+  ticket??=primeStage(gl);
+  return ticket.ready;
+ }
  const instance=buffer();
  gl.bindBuffer(gl.ARRAY_BUFFER,instance);
  gl.bufferData(gl.ARRAY_BUFFER,8*4*40,gl.DYNAMIC_DRAW);
@@ -458,26 +465,32 @@ function resources(gl){
  }
  function battle(pose,elapsed){
   const film=pose.motion.film;
-  stage??=createStage(gl);
+  stage??=createStage(gl,ticket);
   stage.clear();
   const frame=frameAt(film,elapsed);
   if(frame.rest){
    draw([...pose.items,pose.moving]);
    return {};
   }
-  const shot=frame.cue?signalFrame(stage,pose,frame.cue,frame.pose):
+  const shot=frame.cue?signalFrame(stage,pose,frame.cue,frame.pose,finish):
    captureFrame(stage,pose,frame.pose,finish);
   draw(shot.items,null,shot,elapsed/1000);
   return shot;
  }
+ let filter;
+ function retrace(elapsed,track){
+  filter??=tapeFilter(gl);
+  filter.draw(elapsed,track);
+ }
  function dispose(){
-  stage?.dispose();
+  filter?.dispose();
+  stage?.dispose();ticket?.dispose();
   arrays.forEach(a=>gl.deleteVertexArray(a));
   buffers.forEach(b=>gl.deleteBuffer(b));
   textures.forEach(t=>gl.deleteTexture(t));
   gl.useProgram(null);gl.deleteProgram(program);
  }
- return {draw,theme,dispose,battle};
+ return {draw,theme,dispose,battle,retrace,prime};
 }
 
 function piece(x,y,p){
@@ -497,6 +510,20 @@ function capturePose(svg,motion){
   const item=piece(...tiles.get(sq),node.dataset.piece);
   if(move?.t===sq)moving=item;
   else items.push(item);
+ }
+ if(motion?.rewind){
+  const frames=motion.rewind.map(({before,f,t,pass})=>{
+   const rest=[];
+   for(let i=0;i<before.length;i++){
+    if(before[i]&&(pass||i!==f&&i!==t))rest.push(piece(...tiles.get(i),before[i]));
+   }
+   if(pass)return {rest};
+   const from=tiles.get(f),to=tiles.get(t);
+   const active=piece(...from,before[f]);
+   const captured=before[t]?piece(...to,before[t]):null;
+   return {rest,from,to,active,captured};
+  });
+  return {items,motion,frames};
  }
  if(!moving||!tiles.has(move.f))return {items};
  const from=tiles.get(move.f),to=tiles.get(move.t);
@@ -518,6 +545,26 @@ export function sampleMotion(t){
 
 export function paint(view,pose,now,caption){
  const {items,from,to,moving,victim,motion}=pose;
+ if(motion?.rewind&&motion.endsAt>now){
+  const elapsed=Math.max(0,motion.duration+now-motion.endsAt);
+  const track=trackAt(motion.rewind,elapsed,motion.duration);
+  const {rest,from,to,active,captured}=pose.frames[track.i];
+  const live=rest.slice();
+  if(active){
+   const move=active.slice();
+   move[0]=from[0]+(to[0]-from[0])*track.travel;
+   move[1]=from[1]+(to[1]-from[1])*track.travel;
+   move[2]=13*track.height;
+   move[5]=.096*Math.sin(Math.PI*2*track.travel);
+   if(captured&&track.restore>.016){
+    const returned=captured.slice();
+    returned[3]*=track.restore;returned[5]=.13*(1-track.restore);live.push(returned);
+   }
+   live.push(move);
+  }
+  view.draw(live);view.retrace(elapsed,track);
+  return true;
+ }
  if(!moving||!Number.isFinite(motion?.endsAt)||motion.endsAt<=now){
   view.draw(moving?[...items,moving]:items);caption(null);return false;
  }
@@ -566,10 +613,10 @@ function createView(){
  canvas.setAttribute('aria-hidden','true');
  let svg,pose,frame=0,closed=false,skip,seal,story;
  let gl,renderer,worker,version=0,first=true,deadline,ready,finish;
- let width=0,height=0;
+ let width=0,height=0,prepared,confirm;
  if(!threadFailed&&canvas.transferControlToOffscreen&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
   try{
-   worker=new Worker(new URL('./render-worker.mjs?v=20270102-fx2',import.meta.url),{type:'module',name:'janggi-3d'});
+   worker=new Worker(new URL('./render-worker.mjs?v=20270102-jg28',import.meta.url),{type:'module',name:'janggi-3d'});
    const buffer=canvas.transferControlToOffscreen();
    worker.onmessage=receive;
    worker.onerror=event=>{event.preventDefault();retry()};
@@ -595,8 +642,22 @@ function createView(){
   canvas.style.visibility='visible';
   finish?.(true);finish=null;
  }
+ // A preview waits for both programs before starting the audio and action
+ // clocks. A playable board only requests the work; it never awaits it.
+ function prime(){
+  if(closed)return Promise.resolve(false);
+  if(prepared)return prepared;
+  if(!worker)return prepared=renderer.prime();
+  prepared=new Promise(resolve=>{
+   const limit=setTimeout(()=>confirm?.(false),8000);
+   confirm=ok=>{clearTimeout(limit);resolve(ok);confirm=null};
+  });
+  try{worker.postMessage({type:'prime'})}catch{confirm(false)}
+  return prepared;
+ }
  function receive({data}){
   if(closed)return;
+  if(data.type==='primed'){confirm?.(data.ok);return}
   if(data.type==='unavailable'){retry();return}
   if(data.version!==version||!svg?.isConnected)return;
   if(data.type==='ready'){
@@ -649,7 +710,7 @@ function createView(){
   if(story.classList.contains('jg-command')!==!!shot.speech)story.classList.toggle('jg-command',!!shot.speech);
   story.style.opacity=String(shot.fade||0);
   seal.style.opacity=String(shot.alpha||0);
-  seal.style.setProperty('--jg-stamp',String(1.36-(shot.alpha||0)*.36));
+  seal.style.setProperty('--jg-stamp',String(shot.label==='escape'?1:1.36-(shot.alpha||0)*.36));
  }
  const resize=new ResizeObserver(()=>{
   if(svg?.isConnected&&size())draw();
@@ -671,7 +732,7 @@ function createView(){
   if(worker){
    const m=pose.motion;
    // Do not clone game objects, callbacks, the board history or player data.
-   const motion=m&&{duration:m.duration,endsAt:m.endsAt,film:m.film,stone:m.stone,cap:m.cap};
+   const motion=m&&{duration:m.duration,endsAt:m.endsAt,film:m.film,stone:m.stone,cap:m.cap,rewind:m.rewind};
    try{
     worker.postMessage({type:'draw',version:++version,width,height,pose:{...pose,motion},
      origin:performance.timeOrigin,finish:svg.dataset.surface});
@@ -723,6 +784,7 @@ function createView(){
   closed=true;removeCut();
   clearTimeout(deadline);
   finish?.(false);finish=null;
+  confirm?.(false);
   cancelAnimationFrame(frame);
   resize.disconnect();removals.disconnect();
   svg?.classList.remove('jg-projected');
@@ -744,14 +806,18 @@ function createView(){
   if(active?.close===close)active=null;
  }
  canvas.addEventListener('webglcontextlost',lost);
- return {attach,close};
+ return {attach,close,prime};
 }
 
-export function project(svg,motion){
+export function project(svg,motion,prepare=false){
  if(!svg?.isConnected||svg.dataset.surface==='flat')return false;
  try{
   active??=createView();
-  return active.attach(svg,motion);
+  const view=active;
+  const attached=view.attach(svg,motion);
+  if(!prepare||!attached)return attached;
+  const ready=Promise.resolve(attached).then(shown=>shown&&active===view&&svg.isConnected&&view.prime());
+  return prepare==='preview'?ready:attached;
  }catch{
   active?.close();
   return false;

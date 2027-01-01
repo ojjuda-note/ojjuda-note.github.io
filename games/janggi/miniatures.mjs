@@ -1,17 +1,13 @@
 import {stride,joint} from './motion-rig.mjs?v=20270101-film1';
 // Miniatures share an oiled bronze, lacquer and silk palette. All motion
 // below uses articulated solid parts, with +X pointing along the attack.
-import {Pose} from './capture-3d.mjs?v=20270102-fx2';
+import {smooth,ramp,mix,rnd,sides} from './scene-math.mjs?v=20270102-jg28';
+import {Pose} from './capture-3d.mjs?v=20270102-jg28';
 const {PI,sin,cos,atan2,hypot,max,min}=Math,half=PI*.5;
 const brass=0xe5a34c,gold=0xffd47b,rust=0x76321e,bronze=0x755333,steel=0xa9c5c8;
 const iron=0x343843,black=0x161520,ivory=0xffedd0,oak=0xa65e32;
 // Same sRGB pigments as the board's position and player indicators.
 export const colors={c:0x1c63c7,h:0xd22f36};
-const smooth=t=>{t=min(1,max(0,t));return t*t*(3-2*t)};
-const ramp=(t,a,b)=>smooth((t-a)/(b-a));
-const mix=(a,b,t)=>a+(b-a)*t;
-const rnd=i=>{const r=sin(180.33*i+42.58)*13918.233;return r-Math.floor(r)};
-const sides=[-1,1];
 
 function rod(scene,p,a,b,r,color,metal=.12,key='shaft'){
  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d=hypot(dx,dy,dz);
@@ -338,7 +334,9 @@ function gunner(scene,p,t,team,take,near){
 function runner(scene,p,team,t,m){
  const {put}=scene;
  const {distance,gait,down=0,flight=0,push=0,bounce=0,look=0,reach=0,lead=false}=m;
- const {cover=0,crouch=0,alarm=0,shut=0}=m;
+ const {cover=0,crouch=0,alarm=0,shut=0,era='oak'}=m;
+ const fleet=era==='cyber',modern=era==='plastic',suit=fleet||modern;
+ const accent=fleet?(team===colors.c?0x63eaff:0xff9572):0xacbfc8;
  const period=13.8,cycle=distance*PI*2/period;
  const swing=sin(cycle+.7)*gait;
  const air=(1-cos(2*cycle-2.4))*.5*gait;
@@ -386,23 +384,43 @@ function runner(scene,p,team,t,m){
  put('helm',body.move(0,0,-.13).pitch(half).scale(2.04,3.82,3.24),team,.21,.27);
  for(let i=0;i<4;i++)put('axle',body.move(0,0,.73+i*1.08).pitch(half)
   .scale(.53,3.42-i*.11,2.86-i*.077),i===1?brass:team,i===1?.76:.16,.23);
- put('box',body.move(2.61,0,3.35).roll(.79).scale(.41,1.26,1.24),gold,.76);
+ if(suit){
+  put('box',body.move(1.57,0,3.88).scale(1.43,2.68,2.66),0x2b3b47,.32);
+  put('box',body.move(3.04,0,4.49).scale(.21,2.38,.63),team,.43,.51);
+  put('box',body.move(-2.72,0,3.35).scale(1.46,2.83,3.21),iron,.58);
+  for(const s of sides){
+   put('box',body.move(3.19,1.25*s,2.43).scale(.51,1.07,.72),accent,.63);
+   if(fleet){
+    put('axle',body.move(-3,2.16*s,3.52).pitch(half).scale(3.82,1.26,1.26),steel,.75);
+    scene.puff(body.at(-3,2.16*s,-1.14),2.55,4.28,accent,gait*.87);
+   }
+  }
+ }else put('box',body.move(2.61,0,3.35).roll(.79).scale(.41,1.26,1.24),gold,.76);
  const head=body.move(.38,0,9.1+.34*flight+1.15*bounce).yaw(look).pitch(.11+.16*gait+.15*down+.34*push+.25*alarm-.22*crouch);
  put('ball',head.scale(2.43,2.58,2.77),0xeab17f);
  put('helm',head.move(-.19,0,1.86).pitch(half).scale(2.41,2.94,2.91),team,.48,.23);
  put('hoop',head.move(0,0,.68).pitch(half).scale(3.02,3.17,3.17),gold,.81);
  put('box',head.move(2.44,0,-1.33).scale(.4,1.84,.77),iron,.43);
- put('ball',head.move(-.74,0,4.06).pitch(-.71+.31*flight-.17*swing).scale(2.93,.71,.91),team,.15,.47);
+ if(suit){
+  put('ball',head.move(-.93,0,-.14).scale(2.52,2.84,2.86),iron,.43);
+  put('box',head.move(2.23,0,1.07).scale(1.42,2.3,.29),team,.38,.29);
+  if(fleet)put('ball',head.move(2.47,0,.07).scale(.48,2.44,1.33),0x162634,.48,.16);
+  for(const s of sides){
+   const ear=head.move(-.17,2.81*s,.09).yaw(half);
+   put('axle',ear.scale(.51,1.33,1.31),black,.43);
+   put('axle',ear.move(s*.51).scale(.14,1.02,1.02),accent,.49,.48);
+  }
+ }else put('ball',head.move(-.74,0,4.06).pitch(-.71+.31*flight-.17*swing).scale(2.93,.71,.91),team,.15,.47);
  for(const s of sides){
   const blink=1-.9*shut,eye=(.57+.14*reach+.1*alarm)*blink;
   put('ball',head.move(2.49,s*.94,-.212).scale(.42,.59,eye),ivory,.08,.1);
   put('ball',head.move(2.82,s*.91+.13*sin(look),-.22+.12*alarm).scale(.24,.31,(.41+.11*flight-.11*alarm)*blink),black);
   put('ball',head.move(2.64,s*.99,.32+.23*alarm).roll(s*(.26-.65*alarm)).scale(.27,.69,.112),0x41251c);
   if(alarm>.15)put('ball',head.move(3.02,s*.83+.13*sin(look),-.09+.11*alarm).scale(.11),ivory,.5,.32);
-  if(lead)put('spike',head.move(-.41,2*s,3.18).yaw(.63*s).pitch(2.12).scale(2.17,.57,.82),gold,.78);
+  if(lead&&!suit)put('spike',head.move(-.41,2*s,3.18).yaw(.63*s).pitch(2.12).scale(2.17,.57,.82),gold,.78);
  }
  const cape=body.move(-2.96,0,6.37).pitch(.79-.52*gait+.81*down+.35*push+.12*swing);
- put('flag',cape.move(-3.94).scale(3.97,3.78,1.92),team,.23,.38);
+ if(!suit)put('flag',cape.move(-3.94).scale(3.97,3.78,1.92),team,.23,.38);
  return {body,palms,head};
 }
 
