@@ -114,7 +114,8 @@ for(const host of [false,true])test('rolling stereo follows the visible bank and
    const mix=rollMix(frames[k],frames[k+1],host,0,table,k,at-k,balls,bank)[1];
    assert.deepEqual(coords,[ball.x,ball.z]);
    assert.equal(mix.pan,pan(ball.x,ball.z)*.78);
-   assert.equal(mix.speed,at<bank.t?bank.incoming:bank.outgoing);
+   if(host&&at<bank.t)assert.ok(mix.speed>=bank.incoming&&mix.speed<=bank.launch.speed);
+   else assert.equal(mix.speed,at<bank.t?bank.incoming:bank.outgoing);
    assert.ok(mix.level>0&&mix.level<=.021)
   }
  }
@@ -126,4 +127,27 @@ test('equal frame endpoints are silent unless the solver recorded a rebound',()=
  assert.equal(mix(.5),null);
  assert.equal(mix(.4,bank).speed,120);
  assert.equal(mix(.5,bank).speed,93)
+});
+test('8 ball rolls continuously from the hit to the cushion on the event clock',()=>{
+ for(let i=0;i<6;i++)for(let v=80;v<=220;v+=20){
+  const {state,play}=setup(true,i,v),{events,frames}=play(state),bank=frames.bank;
+  const base={balls:state.balls.map(b=>({n:b.id}))},first=events[0].s/10;
+  const draw=t=>frame(base,frames,t,true).balls;
+  const volume=t=>{
+   const k=Math.floor(t);
+   return rollMix(frames[k],frames[k+1],true,0,{audioPan:()=>0},k,t-k,draw(t),bank)[1]
+  };
+  assert.equal(volume(first-.001),null);
+  assert.ok(Math.abs(volume(first).speed-events[0].v*.098)<1e-8);
+  const dt=(bank.t-first)/120;
+  let previous=draw(first)[1],speed=volume(first).speed;
+  for(let k=1;k<=120;k++){
+   const t=k===120?bank.t:first+dt*k,b=draw(t)[1];
+   const ratio=Math.hypot(b.x-previous.x,b.z-previous.z)*60/dt/v;
+   assert.ok(ratio>.8&&ratio<1.1);
+   const next=volume(t);
+   assert.ok(next&&next.speed<=speed&&next.speed>0);
+   previous=b;speed=next.speed
+  }
+ }
 });

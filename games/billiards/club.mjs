@@ -16,7 +16,7 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=11';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=33';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=34';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d65';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -1463,7 +1463,24 @@ function frame(base,frames,t,world){
   const bank=frames.bank;
   if(bank?.slot===j&&!out&&!base.online){
    const low=Math.ceil(bank.t)-1,high=Math.floor(bank.t)+1+(world?1:0);
-   if(t>low&&t<high){
+   if(world&&bank.launch&&t<bank.t){
+    // Frame 0 holds the rack, frame 1 holds tick 0. Read the approach
+    // on the event clock, bounded by the actual hit and cushion centres.
+    const start=bank.launch;
+    if(t<=start.t){x=start.x;z=start.z}
+    else{
+     // The collision solver rewinds both events inside their ticks.
+     // Spread those fractions across the run, not its two shortest spans.
+     const first=start.t-start.offset,last=bank.t-bank.offset;
+     const time=first+(last-first)*(t-start.t)/(bank.t-start.t);
+     const k=Math.floor(time),left=Math.max(first,k),right=Math.min(last,k+1);
+     const u=right>left?(time-left)/(right-left):0;
+     const f=frames[k+1],g=frames[k+2];
+     const px=left===first?start.x:f[idx]/10-25,pz=left===first?start.z:f[idx+1]/10-50;
+     x=px+((right===last?bank.x:g[idx]/10-25)-px)*u;
+     z=pz+((right===last?bank.z:g[idx+1]/10-50)-pz)*u
+    }
+   }else if(t>low&&t<high){
     const edge=t<bank.t?low:high,f=frames[edge];
     if(f&&(world?f[idx+2]:!f[idx+2])){
      const weight=(t-bank.t)/(edge-bank.t);

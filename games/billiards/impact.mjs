@@ -307,7 +307,13 @@ export function rollMix(a,b,world,cue,table,frameIndex,phase=0,balls,bank){
   // Use the two solver speeds over the same span as the drawn bank.
   if(bank?.slot===j/3){
    const at=frameIndex+phase;
-   if(at>=Math.ceil(bank.t)-1&&at<Math.floor(bank.t)+1+(world?1:0)){
+   if(world&&bank.launch&&at<bank.t){
+    // The first recorded frame can still show a stationary ball after
+    // the hit. Follow the two measured speeds on the event clock.
+    const start=bank.launch;
+    if(at<start.t)continue;
+    v=start.speed+(bank.incoming-start.speed)*(at-start.t)/(bank.t-start.t)
+   }else if(at>=Math.ceil(bank.t)-1&&at<Math.floor(bank.t)+1+(world?1:0)){
     v=(at<bank.t?bank.incoming:bank.outgoing)??v
    }
   }
