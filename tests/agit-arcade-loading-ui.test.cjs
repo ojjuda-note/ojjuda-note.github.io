@@ -91,6 +91,8 @@ test('Ant first entry paints the rank before slow game artwork, and retries a hu
 
 test('Lounge keeps the home, games and outing navigation unobstructed while inbox opt-in remains explicit', async t => {
   const page = await testPage(t);
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => t.diagnostic('pageerror: '+error.message));
   await page.addInitScript(() => {
     window.actions = [];
     window.PushManager = class {};
@@ -125,7 +127,10 @@ test('Lounge keeps the home, games and outing navigation unobstructed while inbo
   const prompt = page.locator('#ojjuda-push-banner');
   const control = page.locator('#ojjuda-push-modal-btn');
   await control.waitFor({state:'attached'});
-  await page.waitForFunction(() => document.querySelector('#ojjuda-push-modal-btn').textContent === '휴대폰 알림 켜기');
+  // Verify the injected control after the asynchronous subscription check.
+  await page.evaluate(() => window.OjjudaPush.isSubscribed());
+  t.diagnostic(JSON.stringify(await page.evaluate(() => ({permission:Notification.permission, label:document.querySelector('#ojjuda-push-modal-btn')?.textContent, banner:!!document.querySelector('#ojjuda-push-banner')}))));
+  assert.equal(await control.textContent(), '휴대폰 알림 켜기');
   for (const viewport of [{width:320,height:640},{width:390,height:844},{width:681,height:468},{width:1024,height:768}]) {
     await page.setViewportSize(viewport);
     assert.equal(await prompt.count(), 0);
