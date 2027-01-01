@@ -29,15 +29,24 @@ const path = require('node:path');
  const engine = await require(path.join(staged,'stockfish.js'))({
   wasmBinary:fs.readFileSync(path.join(staged,'stockfish.wasm'))
  });
+ let command='',variation='',depth=0,nodes=0;
  const bridge = {
   postMessage(msg){
-   if(typeof msg==='string')return engine.postMessage(msg);
+   if(typeof msg==='string'){
+    if(msg.startsWith('go nodes ')){command=msg;depth=nodes=0}
+    if(msg.startsWith('setoption name MultiPV '))variation=msg;
+    return engine.postMessage(msg);
+   }
    engine.FS.writeFile('/janggi.nnue',fs.readFileSync(path.join(staged,path.basename(msg.url))));
    setImmediate(()=>bridge.onmessage({data:'nnue-ready'}));
   },
   terminate(){}
  };
- engine.addMessageListener(data=>bridge.onmessage({data}));
+ engine.addMessageListener(data=>{
+  const line=/^info depth (\d+).*?\bnodes (\d+)/.exec(data);
+  if(line){depth=Number(line[1]);nodes=Number(line[2])}
+  bridge.onmessage({data});
+ });
  const player=createNeuralPlayer(()=>bridge);
  assert.equal(await player.start(),true);
  const board=Array(90).fill('');
@@ -56,6 +65,13 @@ const path = require('node:path');
  const config=searchProfile('hard',12,()=>0);
  const graded=await player.choose(start,'hard',janggiRules,config.budgetMs,null,config.neuralNodes,12);
  assert.ok(graded&&janggiRules.moves(start).some(m=>m.f===graded.f&&m.t===graded.t),'intermediate grade can invoke NNUE');
+ const top=searchProfile('grandmaster',21);
+ const strongest=await player.choose(start,'grandmaster',janggiRules,top.budgetMs,null,top.neuralNodes,21);
+ assert.ok(strongest&&janggiRules.moves(start).some(m=>m.f===strongest.f&&m.t===strongest.t),'9 dan legal NNUE opening');
+ assert.ok(command.startsWith('go nodes 1920000 movetime ')&&command.includes(' searchmoves '));
+ assert.equal(variation,'setoption name MultiPV value 1');
+ assert.ok(depth>0&&nodes>0,'the shipped engine must actually search the root');
+ console.log('9 dan NNUE opening: depth',depth,'nodes',nodes,'budget',top.budgetMs,'ms');
  const guarded=board.slice();guarded[49]='P';
  const mate=await player.choose({b:guarded,t:'c',n:24,passes:0},'grandmaster',janggiRules,1600);
  assert.deepEqual(mate,{f:0,t:5},'a guarded king also has a mating move');

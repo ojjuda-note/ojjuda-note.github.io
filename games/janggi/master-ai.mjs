@@ -1,6 +1,7 @@
 // All six levels share one search. It normally runs in a module Worker, so
 // longer searches cannot freeze the board or its close/undo controls.
-import { openingCounts, pickOpeningMove } from './opening-book.mjs?v=20261115-janggi-book1';
+import {pickByGrade} from './training.mjs?v=20270102-jg28';
+import { openingCounts } from './opening-book.mjs?v=20261115-janggi-book1';
 
 import { JG_PLY_LIMIT } from './worker-rules.mjs?v=20261128-janggi-one-side1';
 
@@ -9,7 +10,7 @@ const VALUES = Object.freeze({ R: 1300, C: 700, H: 500, E: 300, A: 300, P: 200, 
 const MATE = 100000;
 const TIMEOUT = Symbol('janggi-master-timeout');
 
-import {JANGGI_LEVELS} from './strength.mjs?v=20270102-jg27';
+import {JANGGI_LEVELS} from './strength.mjs?v=20270102-jg28';
 export {JANGGI_LEVELS};
 
 const sameMove = (a, b) => !!a && !!b && a.f === b.f && a.t === b.t;
@@ -53,6 +54,48 @@ export function repetitionCosts(state,recent,rules){
  return cost;
 }
 
+// The final grade verifies forcing replies under the local rules before
+// sending the root to the neural engine. A move is unsafe only if the
+// opponent can end the game with a win on the very next ply. A draw and a
+// forced loss are different. Never filter the sole evasion from the root.
+export function inspectTactics(state,rules){
+ let nodes=0;
+ const moves=rules.moves(state),safe=[];
+ const terminal=node=>{
+  nodes++;
+  if(rules.pointsDue(node))return rules.status(node).result;
+  if(rules.isCheck(node)&&!rules.moves(node).length)return node.t==='c'?'h':'c';
+  if(rules.isDraw(node))return 'draw';
+  return null;
+ };
+ function outcome(move){
+  const next=rules.apply(state,move);
+  const result=terminal(next);
+  if(result!==null)return result;
+  // A reply by passing can close a points game, but cannot give mate.
+  if((next.passes||next.n===JG_PLY_LIMIT-1)&&!rules.isCheck(next)){
+   if(terminal(rules.apply(next,{pass:1}))===next.t)return next.t;
+  }
+  for(const reply of rules.moves(next)){
+   if(terminal(rules.apply(next,reply))===next.t)return next.t;
+  }
+  return null;
+ }
+ for(const move of moves){
+  const result=outcome(move);
+  if(result===state.t)return {forced:move,nodes,depth:1};
+  if(result===null||result==='draw')safe.push(move);
+ }
+ const checked=rules.isCheck(state);
+ if(!checked&&(!safe.length||state.passes||state.n===JG_PLY_LIMIT-1)){
+  const pass={pass:1},result=outcome(pass);
+  if(result===state.t||(!safe.length&&(result===null||result==='draw')))
+   return {forced:pass,nodes,depth:result===state.t?1:2};
+ }
+ if(checked&&moves.length===1)return {forced:moves[0],nodes,depth:1};
+ return {legal:safe.length?safe:moves,nodes};
+}
+
 export function analyzeJanggiMasterMove(state, rules, options = {}) {
  const config = options.profile || JANGGI_LEVELS[options.level] || JANGGI_LEVELS.master;
  const budgetMs = Math.max(60, Math.min(9000, Number(options.budgetMs) || config.budgetMs));
@@ -67,7 +110,7 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  });
 
  if (terminal(state,0)!==null) return report(null);
- const legal = moves(state);
+ const legal = options.rootMoves || moves(state);
  if (!legal.length) return report(isCheck(state) ? null : { pass: 1 });
 
  function checkTime() {
@@ -118,7 +161,7 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
    if (standPat >= beta) return standPat;
    alpha = Math.max(alpha, standPat);
   }
-  if (!checked && remaining<=0) return alpha;
+  if (!checked && (remaining<=0 || config.materialFirst)) return alpha;
   // At the normal horizon still search the legal answers to a check.
   if (checked && remaining<=-2) return evaluate(node);
   let tactical = checked ? available : rules.captures ? rules.captures(node) : moves(node).filter(move => node.b[move.t]);
@@ -160,13 +203,17 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
   if(settlement!==null && (settlement>=beta || settlement>0))return settlement;
   let bestScore=settlement??-Infinity, bestMove=settlement===null?null:{pass:1};
   alpha=Math.max(alpha,bestScore);
+  // With the score deadline in sight, a quiet waiting move (including
+  // a legal pass) can win outright. Do not reduce the last few plies.
+  const finish=config.strongest&&node.n>=JG_PLY_LIMIT-5;
+  if(finish&&!checked&&settlement===null)legal.push({pass:1});
   const nextMoves = ordered(node, legal, prior?.move, ply);
   for (let index = 0; index < nextMoves.length; index++) {
    const move = nextMoves[index], capture = !!node.b[move.t];
    const child = apply(node, move);
    let score;
    // Reduce late, quiet moves, but never checking moves or check evasions.
-   const reduced = depth >= 3 && index >= 4 && !capture && !checked && !isCheck(child);
+   const reduced = !finish && depth >= 3 && index >= 4 && !capture && !checked && !isCheck(child);
    if (reduced) {
     score = -search(child, depth - 2, -alpha - 1, -alpha, ply + 1);
     if (score > alpha) score = -search(child, depth - 1, -beta, -alpha, ply + 1);
@@ -198,7 +245,8 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  const avoid=options.repetitionCosts;
  const settlement=passScore(state,0);
  if(settlement>0)return report({pass:1});
- const rootMoves=settlement===0?[...legal,{pass:1}]:legal;
+ const wait=config.strongest&&state.n>=JG_PLY_LIMIT-5&&settlement===null&&!isCheck(state);
+ const rootMoves=settlement===0||wait?[...legal,{pass:1}]:legal;
  let root=ordered(state,rootMoves,null,0), chosen=root[0], alternatives=[chosen];
  const counts=config.openingMargin ? openingCounts(state) : null;
  const opening=(state.n<10||!!counts)&&!state.passes&&!isCheck(state);
@@ -232,7 +280,7 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
     ? ranked.filter(entry=>entry.score>=best-margin).map(entry=>entry.move)
     : [chosen];
    depthReached=depth;
-   if(best>=MATE-20)break;
+   if(best>=MATE-20 || (config.strongest&&state.n+depth>=JG_PLY_LIMIT))break;
   } catch(error) {
    if(error!==TIMEOUT)throw error;
    break;
@@ -241,7 +289,7 @@ export function analyzeJanggiMasterMove(state, rules, options = {}) {
  if(depthReached && alternatives.length>1){
   const random=options.random??Math.random;
   const fresh=avoid?.size?alternatives.filter(move=>!avoid.has(moveId(move))):alternatives;
-  chosen=pickOpeningMove(fresh.length?fresh:alternatives,counts,random);
+  chosen=pickByGrade(state,fresh.length?fresh:alternatives,counts,options.level,options.grade,random);
  }
  return report(chosen);
 }

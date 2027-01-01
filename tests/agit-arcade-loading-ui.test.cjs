@@ -89,35 +89,87 @@ test('Ant first entry paints the rank before slow game artwork, and retries a hu
   unlock();
 });
 
-test('Agit push prompt resumes after the game without covering the board or dismissing permissions', async t => {
+test('Lounge keeps the home, games and outing navigation unobstructed while inbox opt-in remains explicit', async t => {
   const page = await testPage(t);
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => t.diagnostic('pageerror: '+error.message));
   await page.addInitScript(() => {
+    window.actions = [];
     window.PushManager = class {};
-    window.Notification = { permission: 'default' };
-    Object.defineProperty(navigator, 'serviceWorker', { value: {
-      register: async () => ({}), getRegistration: async () => null
-    } });
+    window.Notification = {
+      permission:'default',
+      requestPermission:async () => {
+        actions.push('ask');
+        Notification.permission = window.permissionReply || 'default';
+        return Notification.permission;
+      }
+    };
+    const sub = {endpoint:'https://example.invalid/push', toJSON:() => ({keys:{}})};
+    const reg = {pushManager:{getSubscription:async () => sub}};
+    Object.defineProperty(navigator, 'serviceWorker', {value:{
+      register:async () => reg, ready:Promise.resolve(reg), getRegistration:async () => reg
+    }});
+    window.fetch = async (_, {body}) => {
+      const {action,app} = JSON.parse(body);
+      actions.push(action + '/' + app);
+      return {ok:true, json:async () => ({})};
+    };
   });
   await page.route('**/*', route => new URL(route.request().url()).pathname === '/world.html'
-    ? route.fulfill({ contentType: 'text/html', body: `<!doctype html><body>
+    ? route.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body>
         <link rel="stylesheet" href="/shared/games/world-game-screen.css">
+        <button id="core" style="position:fixed;bottom:105px;left:15%;width:70%;min-height:48px" onclick="window.coreClicks=(window.coreClicks||0)+1">미션·도장</button>
+        <button id="inbox" onclick="document.querySelector('#note-notification-dialog').showModal()">알림</button>
+        <dialog id="note-notification-dialog"><div class="nn-toolbar-actions"></div><button onclick="this.closest('dialog').close()">닫기</button></dialog>
         <script src="/shared/pwa/push-notifications.js" defer></script>` })
     : serve(route));
   await page.goto(origin + '/world.html');
   const prompt = page.locator('#ojjuda-push-banner');
-  await prompt.waitFor();
+  const control = page.locator('#ojjuda-push-modal-btn');
+  await control.waitFor({state:'attached'});
+  // Verify the injected control after the asynchronous subscription check.
+  await page.evaluate(() => window.OjjudaPush.isSubscribed());
+  t.diagnostic(JSON.stringify(await page.evaluate(() => ({permission:Notification.permission, label:document.querySelector('#ojjuda-push-modal-btn')?.textContent, banner:!!document.querySelector('#ojjuda-push-banner')}))));
+  assert.equal(await control.textContent(), '휴대폰 알림 켜기');
+  for (const viewport of [{width:320,height:640},{width:390,height:844},{width:681,height:468},{width:1024,height:768}]) {
+    await page.setViewportSize(viewport);
+    assert.equal(await prompt.count(), 0);
+    await page.getByRole('button',{name:'미션·도장',exact:true}).click();
+  }
+  assert.equal(await page.evaluate(() => coreClicks), 4);
+  assert.deepEqual(await page.evaluate(() => actions), []);
   await page.evaluate(() => {
     document.body.classList.add('gaming');
-    document.body.insertAdjacentHTML('beforeend', '<div id="gov" class="gov world-game-screen" data-game="mole"><div class="gbox"><div class="gcan"><canvas id="gcv"></canvas></div></div></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div id="gov" class="gov world-game-screen" data-game="mole"></div>');
   });
-  await prompt.waitFor({ state: 'hidden' });
-  assert.equal(await prompt.count(), 1, 'the prompt is only paused while the board is open');
+  assert.equal(await prompt.count(), 0);
   await page.evaluate(() => {
     document.querySelector('#gov').remove();
     document.body.classList.remove('gaming');
+    document.querySelector('.nn-toolbar-actions').replaceWith(document.querySelector('.nn-toolbar-actions').cloneNode(false));
   });
-  await prompt.waitFor();
+  await control.waitFor({state:'attached'});
+  await page.getByRole('button',{name:'알림',exact:true}).click();
+  assert.equal(await control.count(), 1);
+  assert.equal(await control.textContent(), '휴대폰 알림 켜기');
+  assert.equal(await prompt.count(), 0);
+  // Declining the OS permission is recoverable using the same inbox button.
+  await control.click();
+  await page.waitForFunction(() => actions.length === 1 && !document.querySelector('#ojjuda-push-modal-btn').disabled);
+  assert.deepEqual(await page.evaluate(() => actions), ['ask']);
+  await page.evaluate(() => {window.permissionReply='granted';});
+  await control.click();
+  await page.waitForFunction(() => document.querySelector('#ojjuda-push-modal-btn').textContent === '휴대폰 알림 끄기' && !document.querySelector('#ojjuda-push-modal-btn').disabled);
+  assert.deepEqual(await page.evaluate(() => actions), ['ask','ask','subscribe/agit','test/agit']);
+  await control.click();
+  await page.waitForFunction(() => document.querySelector('#ojjuda-push-modal-btn').textContent === '휴대폰 알림 켜기' && !document.querySelector('#ojjuda-push-modal-btn').disabled);
+  assert.deepEqual(await page.evaluate(() => actions), ['ask','ask','subscribe/agit','test/agit','unsubscribe/agit']);
+  assert.equal(await page.evaluate(() => localStorage.getItem('ojjuda_push_enabled_v2:park')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('ojjuda_push_prompt_dismissed_v2:agit')), null);
+  await page.reload();
+  await control.waitFor({state:'attached'});
+  assert.equal(await prompt.count(), 0);
+  assert.deepEqual(await page.evaluate(() => actions), []);
 });
 
 test('weekly card fits the member home on mobile and desktop using the verified DB response', async t => {
@@ -196,6 +248,18 @@ test('Janggi starts in 2D without 3D downloads and stays playable while the rend
     return serve(route);
   });
   await page.goto(origin + '/world.html?game=janggi', { waitUntil: 'domcontentloaded' });
+  // A returning guest has one win at 11급. Trying a higher opponent
+  // must not overwrite that grade or fetch a renderer before play.
+  await page.evaluate(() => localStorage.setItem('ojjuda:janggi:grade:v1:guest',
+    JSON.stringify({grade:2,wins:1,losses:0,revision:4})));
+  await page.reload({ waitUntil:'domcontentloaded' });
+  const grade = page.locator('#jg-grade');
+  assert.equal(await grade.inputValue(),'2');
+  assert.equal(await page.locator('.jg-seals .filled').count(),1);
+  await grade.selectOption('5');
+  assert.equal(await page.locator('#jg-grade-goal').innerText(),'이기면 즉시 승급');
+  await page.locator('.jg-grade-self').click();
+  assert.equal(await grade.inputValue(),'2');
   await page.locator('.jg-material').selectOption('flat');
   await page.locator('[data-act="bd-start"][data-mode="ai"]:not([data-hints])').click();
   await page.locator('.bd-svg[data-surface="flat"]').waitFor();

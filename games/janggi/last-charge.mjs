@@ -1,11 +1,37 @@
 // The cornered king's last charge. The vignette never owns a game state.
 import {stride,joint,chargePath,straggler} from './motion-rig.mjs?v=20270101-film1';
-import {Pose} from './capture-3d.mjs?v=20270102-fx2';
+import {Pose} from './capture-3d.mjs?v=20270102-jg28';
+import {lightOf,enamel,glass,hull,alloy} from './expedition.mjs?v=20270102-jg28';
+import {lines,jaw} from './royal-dialogue.mjs?v=20270102-jg28';
+import {adrift,retreat,vapor,reaction,reachOut} from './royal-retreat.mjs?v=20270102-jg28';
 import {colors,half,brass,gold,bronze,iron,steel,black,ivory,sides,rod,
- runner,standard,ramp,mix,rnd} from './miniatures.mjs?v=20270102-fx2';
+ runner,standard,ramp,mix,rnd} from './miniatures.mjs?v=20270102-jg28';
 const {sin,cos,PI,max,min}=Math;
 const silk=0xfffaf2,skin=0xe8ab78,hair=0x312126;
 
+function baton({put},p,team,finish,t){
+ if(finish==='cyber'){
+  put('axle',p.scale(3.33,.78,.78),iron,.64);
+  put('axle',p.move(2.72).scale(.71,1.43,1.43),enamel,.77);
+  const beam=1-ramp(t,.64,.712),hue=lightOf(team);
+  if(beam>.02){
+   put('axle',p.move(3.51+6.43*beam).scale(6.53*beam,.76,.76),hue,.19,1.4);
+   put('axle',p.move(3.42+6.46*beam).scale(6.42*beam,1.08,1.08),hue,0,.86,.38);
+  }
+ }else if(finish==='plastic'){
+  // The commander's radio slips out of his hand when the ladder retracts.
+  put('box',p.move(.98).scale(3.02,1.02,1.46),hull,.17);
+  put('shaft',p.move(6.74,.54,-.73).scale(3.18,.26,.26),black,.14);
+  put('box',p.move(2.27,-1.02).scale(.83,.11,.831),0x8bffc2,.23,.53);
+  for(let i=0;i<4;i++)put('box',p.move(.08+.31*i,-1.07).scale(.084,.123,.87),steel,.38);
+  put('ball',p.move(4,.57,.65).scale(.42),team,.41,.24);
+ }else if(finish==='jade'){
+  put('shaft',p.scale(6.14,.49,.49),gold,.71);
+  put('hoop',p.move(7).yaw(half).scale(9,3.36,3.36),brass,.74);
+  put('ball',p.move(7).scale(2.61),0x61ecbe,.31,.19);
+  put('ball',p.move(7,-1.88,1.04).scale(1.07),ivory,.38,.41);
+ }else sword({put},p,1);
+}
 function sword({put},grip,len){
  const blade=grip.scale(len);
  put('axle',blade.scale(2.7,.5,.5),bronze,.7);
@@ -30,7 +56,7 @@ function whiteFlag({put},p,t,growth){
  }
 }
 
-function face(scene,p,t,team,variant){
+function face(scene,p,t,team,variant,finish){
  const {put}=scene;
  const surprise=ramp(t,.54,.61)*(1-ramp(t,.675,.755));
  const shy=ramp(t,.678,.781);
@@ -38,22 +64,58 @@ function face(scene,p,t,team,variant){
  const summon=ramp(t,.054,.069)*(1-ramp(t,.121,.134));
  const charge=ramp(t,.172,.186)*(1-ramp(t,.281,.296));
  const yell=summon+charge;
- const mouth=.12+surprise*.65+summon*(.84+.24*cos((t-.076)*139))+
+ const talk=jaw(finish,team===colors.c?'c':'h',variant,t);
+ const mouth=.12+surprise*.35+.92*talk+summon*(.84+.24*cos((t-.076)*139))+
   charge*(.87+.24*cos((t-.19)*152)+.31*ramp(t,.224,.257));
  // The hat has a black wing on each side and a gilt crown band.
  put('ball',p.move(-.44,0,1.5).scale(5.21,5.96,5.66),hair);
  put('ball',p.move(1.2,0,-.26).scale(4.77,5.81,5.33),skin,.075);
- put('helm',p.move(-.52,0,5.27).pitch(half).scale(3.54,6.31,5.91),black,.53);
- put('axle',p.move(0,0,3.1).pitch(half).scale(1.3,6.52,6.1),team,.31,.21);
- for(const s of sides)put('hoop',p.move(0,0,3.08+s).pitch(half).scale(3.71,6.68,6.3),gold,.88);
- put('box',p.move(6.26,0,3.35).roll(.785).scale(.51,1.25,1.25),gold,.79);
- put('ball',p.move(6.81,0,3.4).scale(.36,.59,.59),team,.24,.37);
- put('ball',p.move(-.33,0,8.69).scale(.96,.97,.74),brass,.87);
+ const fleet=finish==='cyber',modern=finish==='plastic';
+ if(fleet||modern){
+  const accent=fleet?lightOf(team):gold;
+  put('ball',p.move(-1.58,0,1.18).scale(5.91,6.42,6.46),fleet?enamel:hull,.53);
+  put('helm',p.move(-.49,0,4.32).pitch(half).scale(3.8,6.62,6.31),team,.43,.27);
+  put('axle',p.move(.01,0,3.45).pitch(half).scale(.75,6.86,6.71),fleet?glass:iron,.52);
+  if(fleet){
+   put('hoop',p.move(.28,0,3.05).pitch(half).scale(3.14,6.82,6.79),accent,.39,.88);
+   put('box',p.move(5.46,0,4.57).pitch(-.38).scale(1.92,2.41,.68),enamel,.66);
+   for(const s of sides)put('box',p.move(5.4,s*3.55,3.62).roll(.34*s).scale(.876,1.78,.48),team,.42,.39);
+  }else{
+   put('ball',p.move(5.64,0,2.89).pitch(-.16).scale(3.68,5.53,.526),black,.22);
+   rod(scene,p,[1.93,6.27,-.83],[5.52,3.97,-2.95],.28,iron);
+   put('ball',p.move(5.61,3.53,-2.91).scale(.73,1.17,.55),0x191b20,.36);
+  }
+  put('box',p.move(6.63,0,4.27).roll(.785).scale(.46,1.03,1.03),gold,.62);
+  for(const s of sides){
+   const ear=p.move(-.43,s*6.12,.35).yaw(s*half);
+   put('axle',ear.scale(1.42,2.48,2.48),hull,.53);
+   put('axle',ear.move(1.51).scale(.38,1.91,1.91),team,.36,.28);
+   put('hoop',ear.move(1.83).scale(4.12,1.75,1.75),accent,.38,.37);
+   if(fleet)put('skiff',ear.move(1.26,-1.18,3.34).pitch(half).scale(4.08,1.16,.66),enamel,.76);
+  }
+ }else{
+  put('helm',p.move(-.52,0,5.27).pitch(half).scale(3.54,6.31,5.91),black,.53);
+  put('axle',p.move(0,0,3.1).pitch(half).scale(1.3,6.52,6.1),team,.31,.21);
+  for(const s of sides)put('hoop',p.move(0,0,3.08+s).pitch(half).scale(3.71,6.68,6.3),gold,.88);
+  put('box',p.move(6.26,0,3.35).roll(.785).scale(.51,1.25,1.25),gold,.79);
+  put('ball',p.move(6.81,0,3.4).scale(.36,.59,.59),team,.24,.37);
+  put('ball',p.move(-.33,0,8.69).scale(.96,.97,.74),brass,.87);
+  if(finish==='jade')for(let j=-2;j<=2;j++){
+   const crown=p.move(.54,2.37*j,6.16).roll(-.24*j).pitch(half);
+   put('prism',crown.move(2.06).scale(3.31,1.61,.96),0x52ceaf,.53,.41);
+   put('ball',crown.move(5.29).scale(.61),gold,.78);
+  }
+  if(finish==='classic'){
+   put('helm',p.move(-.43,0,6.03).pitch(half).scale(4.47,6.48,6.23),iron,.71);
+   put('ball',p.move(-1.33,0,11.31).pitch(-.32).scale(4.81,1.46,1.23),team,.27,.39);
+   put('axle',p.move(-.41,0,9.97).pitch(half).scale(.89,1.07,1.07),gold,.74);
+  }
+ }
  const blinking=(t>.633&&t<.649)||(t>.717&&t<.745)||(t>.83&&t<.843);
  for(const s of sides){
   const wing=p.move(-1.49,s*7.86,4.4).roll(s*.44);
-  put('ball',wing.scale(.77,3.53,1.14),iron,.53);
-  put('ball',wing.move(0,s*2.92).scale(.73,.73,.78),gold,.88);
+  if(!modern&&!fleet)put('ball',wing.scale(.77,3.53,1.14),iron,.53);
+  if(!modern&&!fleet)put('ball',wing.move(0,s*2.92).scale(.73,.73,.78),gold,.88);
   put('ball',p.move(.66,s*5.38,-.62).scale(1.37,1.19,1.54),skin);
   const eye=p.move(5.61,2.05*s,.16);
   const size=blinking?.093:.81+surprise*.56-shy*.37;
@@ -86,7 +148,7 @@ function face(scene,p,t,team,variant){
  }
 }
 
-function sovereign(scene,p,t,team,take,path){
+function sovereign(scene,p,t,team,take,path,finish,act){
  const {put}=scene;
  const {running:run,distance,wind,brake,rock,turn,pivot,glance,shy,surprise}=path;
  const cycle=distance*(PI*2/18.74);
@@ -99,13 +161,14 @@ function sovereign(scene,p,t,team,take,path){
  const inhale=.15*sin(t*30)+.29*shout-.38*exhale;
  const sway=run*sin(cycle-.93);
  const load=run*(.5+.5*cos(2*cycle-2.37));
- const height=7.98+1.15*run-1.59*load-1.61*wind-1.82*brake-.69*shy+.37*rock;
+ const height=7.98+1.15*run-1.59*load-1.61*wind-1.82*brake-.69*shy+.37*rock-act.dip;
  for(const s of sides){
   const step=stride(distance,18.74,s);
   const hip=[-.12,s*1.84,height-.29];
   const x=mix(.48*s-.21,step.x,run)+s*(1.41*wind+3.17*brake+.64*surprise);
   const swivel=sin(PI*ramp(t,s>0?.46:.495,s>0?.532:.571));
-  const ankle=[x,s*(2.13+.56*brake),1.03+step.lift*3.55*run+.83*swivel];
+  const float=act.lift*(s<0?1.18:.67);
+  const ankle=[x-2.15*float,s*(2.13+.56*brake+1.36*float),1.03+step.lift*3.55*run+.83*swivel+2.41*float];
   const knee=joint(hip,ankle,4.25,4.1);
   rod(scene,p,hip,knee,1.55,0x492f3b);
   rod(scene,p,knee,ankle,1.33,iron,.44,'axle');
@@ -115,16 +178,28 @@ function sovereign(scene,p,t,team,take,path){
   put('box',shoe.move(.76,0,-.65).scale(1.58,1.19,.19),iron,.43);
   put('axle',shoe.move(.12,0,.98).pitch(half).scale(.28,1.4,1.46),brass,.66);
  }
- const twist=.19*sway+.52*(turn-pivot)+.15*glance-.15*liftSword;
- const lean=-.352*run-.254*wind+.32*brake-.126*rock-.216*shy+.13*exhale;
- const body=p.move(.12*run,.37*sway,height+inhale).yaw(twist).pitch(lean).roll(.084*sway-.047*glance+.058*salute);
+ const twist=act.turn+.19*sway+.52*(turn-pivot)+.15*glance-.15*liftSword;
+ const lean=.163*act.recoil-.352*run-.254*wind+.32*brake-.126*rock-.216*shy+.13*exhale;
+ const body=p.move(.12*run,.37*sway,height+inhale).yaw(twist).pitch(lean).roll(.084*sway-.047*glance+.058*salute+act.roll);
  put('ball',body.move(0,0,3.94).scale(4.09,5.2,6.75),team,.19,.25);
  put('helm',body.move(0,0,.87).pitch(half).scale(3.63,5.03,4.32),team,.11,.27);
  put('hoop',body.move(0,0,-1.12).pitch(half).scale(6.56,5.23,4.55),brass,.84);
  put('axle',body.move(0,0,2.16).pitch(half).scale(.66,5.2,4.14),black,.14);
  const cloak=body.move(-3.62,0,7.34).pitch(.96-.68*run-.62*brake+.17*rock-.21*liftSword)
    .yaw(.217*glance+.081*sin(38*t));
- put('flag',cloak.move(-5.47).scale(5.53,6.27,4.17),team,.17,.27);
+ const suit=finish==='cyber'||finish==='plastic';
+ if(suit){
+  put('box',body.move(-3.55,0,5.24).scale(1.55,3.47,4.64),hull,.51);
+  put('box',body.move(2.02,0,4.61).scale(1.82,3.82,3.81),finish==='cyber'?enamel:hull,.32);
+  for(const s of sides){
+   put('box',body.move(3.98,s*2.92,5.24).scale(.21,.51,2.68),team,.3,.34);
+   put('box',body.move(3.77,s*1.42,1.78).scale(.72,1.09,1.31),alloy,.63);
+   if(finish==='cyber'){
+    put('axle',body.move(-4.61,s*3.12,5.91).pitch(half).scale(4.92,1.54,1.54),enamel,.65);
+    scene.puff(body.at(-4.61,s*3.12,-.36),3.87,6.11,lightOf(team),.8*(1-shy));
+   }
+  }
+ }else put('flag',cloak.move(-5.47).scale(5.53,6.27,4.17),team,.17,.27);
  const brooch=body.move(4,0,5.52);
  put('axle',brooch.scale(.31,2.46,2.46),brass,.85);
  put('hoop',brooch.move(.37).scale(3.45,2.36,2.36),gold,.82);
@@ -151,6 +226,7 @@ function sovereign(scene,p,t,team,take,path){
    hand[0]-=shy*2.12;hand[2]-=shy*2.06;
    hand[2]+=3.24*salute;hand[0]+=2.26*salute;
   }
+  reachOut(act,blade,elbow,hand);
   const jointPose=body.move(...elbow);
   put('ball',body.move(...shoulder).scale(2.89,2.31,1.86),brass,.86);
   rod(scene,body,shoulder,elbow,1.68,team,.19);
@@ -160,23 +236,30 @@ function sovereign(scene,p,t,team,take,path){
   put('ball',palm.scale(1.37,1.38,1.47),skin);
   put('ball',palm.move(.47,-s*.91,.57).scale(.65,.71,.78),skin);
   if(blade){
-   const spin=.744+liftSword*.99-.47*point-.119*run-shy*.69-.35*surprise;
+   const spin=mix(.744+liftSword*.99-.47*point-.119*run-shy*.69-.35*surprise,1.35,act.listen);
    const h=palm.p,rest=p.at(2+drop*2.5,-8-drop*2.89,.62+clink*.71);
    const pos=h.map((v,i)=>mix(v,rest[i],i===2?drop*drop:drop));
    const handAngle=1-(1-drop)**2;
-   const projected=p.yaw(twist-.17*startle-.38*drop).pitch(mix(spin,-.008,handAngle)-.32*sin(drop*PI)+.176*clink);
-   sword(scene,new Pose(pos,projected.x,projected.y,projected.z),1);
+   // Let the wrist go slack. Otherwise the blade points straight
+   // down the lens and disappears behind its guard.
+   const slack=finish==='plastic'?0:(finish==='cyber'?.16:.54)*ramp(t,.534,.609)*(1-ramp(t,.662,.749));
+   const projected=p.yaw(twist-.17*startle-.38*drop-slack).pitch(mix(spin,-.008,handAngle)-.32*sin(drop*PI)+.176*clink);
+   const held=new Pose(pos,projected.x,projected.y,projected.z);
+   if(finish==='cyber'){
+    const drift=ramp(t,.647,.846);
+    baton(scene,held.move(4*drift,-5*drift,8.77*drift).pitch(drift*PI*1.53),team,finish,t);
+   }else baton(scene,held,team,finish,t);
   }else if(flagOut>.008){
    whiteFlag(scene,palm,t,flagOut);
   }
  }
  const searching=1.16*ramp(t,.396,.491)*(1-ramp(t,.543,.66));
- const look=searching+.36*glance-.081*sway-.157*point+.10*take*exhale;
- const tilt=.133*liftSword+.115*run-.15*brake+.096*exhale-.15*shy+.18*salute-.092*shout;
+ const look=act.look+searching+.36*glance-.081*sway-.157*point+.10*take*exhale;
+ const tilt=act.tilt+.133*liftSword+.115*run-.15*brake+.096*exhale-.15*shy+.18*salute-.092*shout;
  const head=body.move(.38,0,13.81+.16*shout-.32*shy).yaw(look).pitch(tilt).roll(-.19*glance-.079*salute);
- face(scene,head,t,team,take);
+ face(scene,head,t,team,take,finish);
 }
-function rout(scene,base,team,t,take,size,laggard){
+function rout(scene,base,team,t,take,size,laggard,finish){
  for(let i=0;i<5;i++){
   const front=i===0,lag=.023*i;
   const side=i%2?-1:1;
@@ -192,12 +275,18 @@ function rout(scene,base,team,t,take,size,laggard){
   const x=front?laggard.x:-19-7*i-118*retreat;
   const y=front?9+.98*reach:side*(11+3*i+(take===1?14*retreat:0));
   const p=base.move(x,y);
-  const group=p.yaw(facing).scale(size*(front?1.19:1.06-i*.049));
+  const loss=finish==='cyber'?ramp(t,.461,.637):0;
+  const group=p.move(0,0,loss*(34+i*18)).yaw(facing).pitch(-loss*PI*(front?1.74:.75)).scale(size*(front?1.19:1.06-i*.049));
   const look=front?-.86*panic*(1-down)+.82*push-.25*reach:
    -side*1.04*sin(PI*retreat);
   const {body,palms}=runner(scene,group,team,t,front?
-   {distance,gait,down,flight,push,bounce,reach,look,lead:true}:{distance,gait,look});
-  if(i===1)standard(scene,body.move(-2,0,-1).pitch(.361*retreat),team,.96);
+   {distance,gait,down,flight,push,bounce,reach,look,lead:true,era:finish}:{distance,gait,look,era:finish});
+  if(finish==='cyber'||finish==='plastic'){
+   const left=palms[0].pitch(.73+.134*sin(distance));
+   scene.put('box',left.scale(2.27,.55,.84),hull,.56);
+   scene.put('shaft',left.move(2.75).scale(2.33,.319,.31),steel,.6);
+   scene.put('box',left.move(.11,0,.83).scale(1.41,.48,.37),team,.52,.33);
+  }else if(i===1)standard(scene,body.move(-2,0,-1).pitch(.361*retreat),team,.96);
   else{
    // The last spear slips out of the hand, bounces and rolls; it remains on
    // the ground when its owner scrambles back to his feet.
@@ -251,7 +340,7 @@ function putShock(scene,p,t){
 }
 
 // One camera follows the order, charge, double take, and reluctant white flag.
-export function lastCharge(scene,king,items,t,take){
+export function lastCharge(scene,king,items,t,take,finish='oak'){
  const base=new Pose([king[0],king[1],0]);
  const team=king[4]===0?colors.c:colors.h;
  const weight=ramp(t,0,.105)*(1-ramp(t,.925,1));
@@ -259,12 +348,19 @@ export function lastCharge(scene,king,items,t,take){
  const path=chargePath(t),laggard=straggler(t);
  const {x:walk,heading:yaw,expression:embarrassed}=path;
  const wide=ramp(t,.281,.405)*(1-ramp(t,.537,.641));
- const middle=(walk+laggard.x-4)*.5;
- const pan=mix(walk,middle,wide)+1.62*sin(PI*ramp(t,.14,.282))-2.19*path.rock;
- const cast=base.move(walk,0,0);
+ // Keep the empty flank in frame for the reply. Stop tracking the soldier
+ // once he reaches the far edge, then ease back into the flag close-up.
+ const focus=ramp(t,.281,.405)*(1-ramp(t,.543,.672));
+ const middle=(walk+max(-28,laggard.x)-4)*.5;
+ const keepHand=(finish==='cyber'?6.36:finish==='oak'||finish==='classic'?3.56:1.34)*sin(PI*ramp(t,.524,.698));
+ const pan=mix(walk,middle,focus)+keepHand+1.62*sin(PI*ramp(t,.14,.282))-2.19*path.rock;
+ const height=adrift(t,finish),dust=vapor(finish),act=reaction(t,finish,take);
+ const cast=base.move(walk,0,height).pitch(finish==='cyber'?.037*height*sin(t*26):0)
+  .roll(act.drift);
  scene.put('ground',new Pose([178,197,-14]).scale(1400,1400,1),0x150b0a);
  if(size>.006){
-  rout(scene,base,team,t,take,size,laggard);
+  if(t>.041&&t<.965)retreat(scene,base,t,take,team,finish,path);
+  rout(scene,base,team,t,take,size,laggard,finish);
   // Billows roll back through the ranks and hang for a moment once empty.
   if(t>.282&&t<.804){
    for(let i=0;i<95;i++){
@@ -275,10 +371,10 @@ export function lastCharge(scene,king,items,t,take){
     const h=3+u*17;
     const radius=11+29*u+19*rnd(7+i);
     const strength=sin(u*PI)**.68;
-    scene.puff(base.at(x,y,h),radius*1.4,radius*.84,i%3?0xe3b37b:0xf5d59c,.82*strength,1,i*.25+u*.88);
+    scene.puff(base.at(x,y,h),radius*1.4,radius*.84,i%3?dust[0]:dust[1],(finish==='oak'?.82:.38)*strength,1,i*.25+u*.88);
    }
   }
-  sovereign(scene,cast.yaw(yaw).scale(size),t,team,take,path);
+  sovereign(scene,cast.yaw(yaw).scale(size),t,team,take,path,finish,act);
   const shock=sin(PI*ramp(t,.48,.603));
   if(shock>.04)for(let i=0;i<3;i++){
    const ray=cast.move(1,-1,27).yaw(.47+i*.48).pitch(.32+i*.25);
@@ -297,15 +393,15 @@ export function lastCharge(scene,king,items,t,take){
   if(s[3]>.45)others.push(s);
  }
  const close=embarrassed*(1-ramp(t,.728,.816));
- const view=4.95-.84*ramp(t,.167,.32)-1.39*wide+2.19*embarrassed+1.6*close;
+ const view=4.95-.84*ramp(t,.167,.32)-(finish==='oak'?1.39:1.76)*wide+2.19*embarrassed+1.6*close;
  const camera={
-  x:king[0]+(pan-4*ramp(t,.748,.844))*weight,y:king[1],z:(16+3.76*close+.58*path.rock)*weight,
+  x:king[0]+(pan-4*ramp(t,.748,.844))*weight,y:king[1],z:(16+3.76*close+.58*path.rock+height+(finish==='oak'?0:6.51*wide))*weight,
   zoom:mix(1,view,weight),pitch:mix(.29670597,1.339+.053*close,weight),
   yaw:(-.173+.323*ramp(t,.144,.428)-.181*embarrassed)*weight,depth:view*.00212*weight,mix:weight,
   field:t>.041&&t<.965?[king[0],king[1],t,king[4]===0?0:1]:null
  };
- const speech=t<.295?'전군, 돌격하라!!':t<.685?['…다들 어디 갔느냐?','뒤를… 따르라니까?','나만 온 게냐?'][take]:'';
+ const speech=t<.295?'전군, 돌격하라!!':t<.711?(lines[finish]||lines.oak)[take]:'';
  const fade=t<.295?ramp(t,.056,.099)*(1-ramp(t,.254,.291)):
-  ramp(t,.489,.528)*(1-ramp(t,.617,.693));
+  ramp(t,.47,.503)*(1-ramp(t,.67,.711));
  return {items:others,camera,speech,fade,title:'외통',label:'mate',alpha:ramp(t,.865,.94)};
 }

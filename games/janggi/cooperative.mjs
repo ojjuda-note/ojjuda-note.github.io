@@ -1,9 +1,10 @@
 // Used only if a device cannot start either kind of background worker.
 // Keep the same legal moves, level budgets and evaluator. Yield between nodes
 // so the player can use the board controls or exit during a long search.
-import { searchProfile } from './strength.mjs?v=20270102-jg27';
+import { searchProfile } from './strength.mjs?v=20270102-jg28';
 import { searchRules as rules } from './search-rules.mjs?v=20270101-jg26';
-import { openingCounts,pickOpeningMove,warmOpeningBook } from './opening-book.mjs?v=20261115-janggi-book1';
+import {pickByGrade} from './training.mjs?v=20270102-jg28';
+import { openingCounts,warmOpeningBook } from './opening-book.mjs?v=20261115-janggi-book1';
 import { JG_PLY_LIMIT } from './worker-rules.mjs?v=20261128-janggi-one-side1';
 
 const MATE=100000,END=Symbol('budget');
@@ -48,7 +49,7 @@ export async function slicedSearch(state,level,limit,current=()=>true,grade){
    const stand=rules.evaluate(s);
    if(stand>=b)return stand;
    a=Math.max(a,stand);
-   if(d<=-cfg.quiescence)return a;
+   if(d<=-cfg.quiescence||cfg.materialFirst)return a;
    list=rules.captures(s);
   }
   if(d<=-cfg.quiescence-2)return rules.evaluate(s);
@@ -92,5 +93,5 @@ export async function slicedSearch(state,level,limit,current=()=>true,grade){
  const best=leaders[0].v;
  if(Math.abs(best)>=MATE-400||!cfg.moveMargin)return leaders[0].m;
  const candidates=leaders.filter(x=>best-x.v<=cfg.moveMargin).map(x=>x.m);
- return pickOpeningMove(candidates,cfg.openingMargin?openingCounts(state):null);
+ return pickByGrade(state,candidates,cfg.openingMargin?openingCounts(state):null,level,grade);
 }

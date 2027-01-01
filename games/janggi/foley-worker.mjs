@@ -1,4 +1,4 @@
-import {battleTrack} from './impacts.mjs?v=20270102-sfx3';
+import {battleTrack} from './impacts.mjs?v=20270102-jg28';
 
 // The buffers are original per-scene Foley. Transfer ownership once and let
 // the caller release this worker immediately, including on a skipped clip.
