@@ -39,19 +39,21 @@ test('both samples for each surface are distinct and the rolling loop is bounded
 });
 
 import {contactMix} from '../games/billiards/impact.mjs';
-test('soft and hard ball impacts use separate recordings, without synthetic pitch sweeps',()=>{
- const soft=new Set(),hard=new Set();
- for(let i=0;i<8;i++){
+test('soft and hard ball impacts use 24 distinct attacks across consecutive racks',()=>{
+ const soft=new Set(),hard=new Set(),attacks=new Set();
+ for(let i=0;i<12;i++){
   const a=contactMix('hit',16,i),b=contactMix('hit',150,i);
   assert(a.level<b.level&&a.cutoff<b.cutoff);
   assert(Math.abs(a.rate-b.rate)<.05);
   soft.add(a.key);hard.add(b.key);
   for(const k of [a.key,b.key]){
    const pcm=impactPCM(k,48000);
+   attacks.add(pcm.subarray(0,384).join(','));
    assert(pcm[0]===0&&pcm.at(-1)===0&&pcm.every(v=>Math.abs(v)<1))
   }
  }
- assert.equal(new Set([...soft,...hard]).size,4)
+ assert.equal(new Set([...soft,...hard]).size,24);
+ assert.equal(attacks.size,24)
 });
 test('rack hits spread out and decay, while quiet drops remain audible',()=>{
  let delay=-1,level=1;
@@ -127,5 +129,20 @@ test('three cue ranges play fifteen separate waveforms with no immediate repeats
    signatures.add([...head].map(x=>Math.round(200*x/rms)).join(','))
   }
   assert.equal(signatures.size,15)
+ }
+});
+
+test('each ball contact steps up in energy across the 23% boundary',()=>{
+ for(const hz of [22050,44100,48000,96000]){
+  const band=power=>Array.from({length:12},(_,i)=>{
+   const {key,level}=contactMix('hit',155*power,i);
+   const pcm=impactPCM(key,hz);
+   assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+   return pcm.reduce((sum,x)=>sum+x*x,0)*level**2
+  });
+  const soft=band(.229),hard=band(.231);
+  assert(Math.min(...hard)>Math.max(...soft));
+  for(const group of [soft,hard])
+   assert(10*Math.log10(Math.max(...group)/Math.min(...group))<1)
  }
 });

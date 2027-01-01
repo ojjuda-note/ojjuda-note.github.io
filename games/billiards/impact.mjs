@@ -1,6 +1,7 @@
 import {clips as tableClips} from './foley.mjs?v=2';
 import {cueClips} from './cue-clips.mjs?v=1';
-const clips={...tableClips,...cueClips};
+import {ballClips} from './ball-clips.mjs?v=1';
+const clips={...tableClips,...cueClips,...ballClips};
 
 // A short cue, cloth or leather transient must be ready on the first tap,
 // even in an iframe where decodeAudioData may only run after user activation.
@@ -8,7 +9,9 @@ const decode=Float32Array.from({length:256},(_,i)=>
  Math.sign(i-128)*(256**(Math.abs(i-128)/127)-1)/255);
 // Calibrated on the rendered attack, including the distance and room paths.
 // Keep the transition from a medium stroke to a break audible on small speakers.
-const cueTrim={
+const attackTrim={
+ hit:.55,hit2:.29,hit3:.55,hit4:.60,
+ hit19:1.08,hit20:1.08,hit24:1.055,
  cue:.83,cue2:.738,cue3:.89,cue5:.912,cue9:.942,
  cue4:.86,cue8:.811,cue10:.851,cue11:.817,cue12:.844,
  cue6:1.038,cue7:1.035,cue13:1.02,cue14:1.079
@@ -21,7 +24,12 @@ export function impactPCM(kind,rate){
   const a=decode[src.charCodeAt(k)],b=decode[src.charCodeAt(Math.min(src.length-1,k+1))];
   data[i]=a+(b-a)*f
  }
- const trim=cueTrim[kind]??1;
+ // Remove long embedded reflections before adding the venue reflections.
+ if(kind==='hit'||kind==='hit4'){
+  const fade=Math.ceil(rate*.009);
+  for(let i=fade;i<data.length;i++)data[i]*=Math.max(0,2-i/fade)
+ }
+ const trim=attackTrim[kind]??1;
  if(kind==='cue15'){
   // Tame the unusually sharp leading peak while retaining the body of this strike.
   for(let i=0;i<data.length;i++)data[i]=Math.tanh(data[i]*1.49)
@@ -58,6 +66,9 @@ function cueMix(p,index){
   delay:0
  }
 }
+// Use discrete ball contacts so hits in the same rack have different attacks.
+const thin=['hit5','hit9','hit8','hit4','hit7','hit11','hit6','hit10','hit13','hit','hit12','hit14'];
+const solid=['hit17','hit20','hit2','hit15','hit23','hit18','hit24','hit3','hit21','hit16','hit22','hit19'];
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
@@ -69,10 +80,10 @@ export function contactMix(type,speed,index,cluster=0){
   level:.23*energy**.68,delay:0,decay:.036+.022*strength
  };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
- const choice=hit?(energy<.23?['hit4','hit']:['hit2','hit3']):[type,type+'2'];
+ const choice=hit?(energy<.23?thin:solid):[type,type+'2'];
  const gain=pot?.24+.13*strength:(rail?.102:.57)*energy**(rail?.64:.48);
  return {
-  key:choice[index%2],
+  key:choice[index%choice.length],
   cutoff:rail?1250+1650*strength:pot?5200+3200*strength:
    (3400+8700*strength)/(1+.095*cluster),
   rate:(hit?1.015:rail?1.06:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
