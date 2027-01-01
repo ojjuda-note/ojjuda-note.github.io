@@ -6,7 +6,7 @@ import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
-import {crowdVoice} from './crowd.mjs?v=2';
+import {crowdVoice} from './crowd.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d44';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
@@ -1283,12 +1283,15 @@ precision.addEventListener('click',e=>{
  if(!openedOnRelease||!e.detail)return;
  e.preventDefault();e.stopImmediatePropagation()
 },true);
+function showPrecision(){
+ precision.showModal();crowdPlayer.focus(true)
+}
 function openPrecision(release=false){
  if(!canAdjust())return;
  openedOnRelease=release;
  precisionState=s;
  refreshStrength();dockPower();
- precision.showModal();if(+$('strength').value===100&&!bridgeAt())winding(1,true);schedulePreparation()
+ showPrecision();if(+$('strength').value===100&&!bridgeAt())winding(1,true);schedulePreparation()
 }
 function refreshStrength(){
  dirty=true;
@@ -1326,7 +1329,12 @@ $('precisionShoot').onclick=()=>{
  cancelPreparation()
 };
 precision.addEventListener('close',()=>{
- if(!precision.open){openedOnRelease=false;cancelPreparation();precisionState=null;if(!clip&&!host?.anim())winding(0)}
+ if(!precision.open){
+  const shooting=!!(clip||host?.anim());
+  crowdPlayer.focus(false,shooting);
+  openedOnRelease=false;cancelPreparation();precisionState=null;
+  if(!shooting)winding(0)
+ }
  if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
  dirty=true
 });
@@ -1583,7 +1591,7 @@ $('setupTrick').onclick=()=>{
  panel.close();start(!!previous);
  guided=true;angle=direction;spin(x,y,elevation);
  $('strength').value=String(power);
- refreshStrength();dockPower();precisionState=s;precision.showModal()
+ refreshStrength();dockPower();precisionState=s;showPrecision()
 };
 $('myShot').onclick=()=>{
  const saved=mission&&!clip&&recordShot();

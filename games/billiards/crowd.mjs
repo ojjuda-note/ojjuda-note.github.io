@@ -1,6 +1,16 @@
 // One crowd voice at a time, including rapid changes of the sound setting.
 export function crowdVoice(){
- let active=null;
+ let active=null,focused=false;
+ // Keep the old crowd reaction behind a precision stroke. A new reaction
+ // has its own gain node and never inherits a pending restore ramp.
+ function focus(on,shooting=false){
+  focused=on;
+  if(!active?.gain?.gain)return;
+  const {gain,level}=active,t=gain.context.currentTime;
+  gain.gain.cancelScheduledValues(t);
+  const delay=!on&&shooting ? .21 : 0;
+  gain.gain.setTargetAtTime(on ? level*.2 : level,t+delay,on ? .018 : .045)
+ }
  function stop(){
   const current=active;
   active=null;
@@ -9,11 +19,13 @@ export function crowdVoice(){
   }
  }
  return {
-  stop,
+  stop,focus,
   play(voice,gain,output){
    stop();
    let cleaned=false;
-   const current={voice,cleanup(){
+   const level=gain.gain?.value;
+   if(focused&&gain.gain)gain.gain.value=level*.2;
+   const current={voice,gain,level,cleanup(){
     if(cleaned)return;
     cleaned=true;
     if(active===current)active=null;
