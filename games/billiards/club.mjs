@@ -339,10 +339,13 @@ function sound(type,v,ball,event){
   const t=audio.currentTime;
   if(type==='cue'){burstAt=-1;burst=0}
   if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
-  const {take,index}=remember(event,type,()=>({
-   take:library.choose(pick,type,Math.min(1,v/155)),index:hits[type]++
+  // Half-speed replays stretch a rapid series across more audio frames.
+  // Reuse the original attenuation and micro-delay, including after a seek.
+  const rank=type==='hit'?burst++:0;
+  const {take,index,cluster}=remember(event,type,()=>({
+   take:library.choose(pick,type,Math.min(1,v/155)),index:hits[type]++,cluster:rank
   }));
-  const mix=contactMix(type,v,index,type==='hit'?burst++:0,!!take);
+  const mix=contactMix(type,v,index,cluster,!!take);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
   const distance=distanceMix(ball&&table.audioDepth?.(ball.x,ball.z));
   mix.level*=distance.level;

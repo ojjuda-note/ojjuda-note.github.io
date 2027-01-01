@@ -141,3 +141,29 @@ test('late recordings cannot replace a played fallback or consume an unheard var
  }
  assert.deepEqual(calls,kinds.map(kind=>[kind,.2]))
 });
+
+import {contactMix} from '../games/billiards/impact.mjs';
+import {rack,shoot} from '../games/billiards/physics.mjs';
+test('a slow replay keeps the same attenuation, delay and tone on successive hits',()=>{
+ const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const start=club.indexOf('function sound(type,v,ball,event){');
+ const mix=Function('remember','contactMix',`
+  const hits={hit:0},audio={state:'running'},document={hidden:false},contacts={admits:()=>true};
+  const library={choose:()=>null},pick=null,enabled=true,output=true;
+  let burstAt=-1,burst=0;
+  ${club.slice(start,club.indexOf('  const src=audio.createBufferSource()',start))}
+   return mix
+  }catch(e){throw e}
+  }
+  return (e,t)=>{audio.currentTime=t;return sound('hit',e.v,null,e)}
+ `)(shotSounds(),contactMix);
+ const events=shoot(rack(9),.03,.85).events.filter(e=>e.type==='hit'&&e.t>1&&e.t<1.115);
+ assert(events.length>=3&&events.length<=8);
+ const render=(offset,scale)=>events.map(e=>mix(e,offset+Math.ceil(e.t*60*scale)/60));
+ const live=render(0,1);
+ assert.deepEqual(render(5,2),live);
+ assert.deepEqual(render(10,1.5),live);
+ assert.deepEqual(mix(events.at(-2),20),live.at(-2));
+ assert.equal(mix({v:155},21).delay,0);
+ assert(mix({v:155},21.01).delay>0)
+});
