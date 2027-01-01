@@ -21,7 +21,7 @@ import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contac
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d67';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d37';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d38';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');

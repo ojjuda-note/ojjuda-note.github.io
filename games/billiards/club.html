@@ -20,7 +20,8 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 #listen[aria-pressed=true]{color:#91e8d1}
 @media(max-height:540px) and (orientation:landscape){#controls #listen{flex-basis:100%;font-size:13px}}
 #power{white-space:nowrap;padding:0 5px;flex:1;position:relative;overflow:hidden;background:linear-gradient(135deg,#ffe3aa,#cda356);color:#20190f;border:0;height:54px;font-size:16px}
-#power i{position:absolute;inset:0;background:#ff913f;transform-origin:left;transform:scaleX(0)}
+/* Keep the small fill on its own layer when a full pull reaches scaleX(1). */
+#power i{position:absolute;inset:0;background:#ff913f;transform-origin:left;transform:scaleX(0);will-change:transform}
 #power span{position:relative}#spot{border-radius:50%;display:block;width:26px;height:26px;background:ivory;position:relative;margin:auto}
 #spot:after,#disc i{position:absolute;content:"";background:#dd3f34;left:var(--x,50%);top:var(--y,50%);width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%)}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -652,6 +653,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d165&rev=pocket1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d166&rev=pocket1').catch(e=>{console.error(e);failed()})
 </script></html>
 

@@ -85,7 +85,9 @@ export function prepareShot(s,angle,power,side,top,lift){
   return trajectory(s,angle,power,side,top,true,lift,false,true);
 }
 function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false,drag=clothDeceleration){
-  const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
+  // The solver reads only these fields. Keep one layout even when the
+  // incoming rack omits out or a replay carries drawing metadata.
+  const balls=s.balls.map(b=>({n:b.n,x:b.x,z:b.z,out:!!b.out,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   // First flat rail of a stationary object struck directly by the cue.
   // Approximate residual skid using elapsed time and incoming speed in
   // table units/s. Fade to the rolling model as sliding wears off.
@@ -235,7 +237,12 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         }
         continue
       }
-      if(holes.some(([x,z])=>(x-b.x)**2+(z-b.z)**2<(z?2.6:2.27)**2)||Math.abs(b.x)>27||Math.abs(b.z)>52){
+      // Mirror into one quadrant. Neither a cushion nor any pocket
+      // reaches into this central area. Outside it only the nearest
+      // corner and side pocket of the symmetric table can win.
+      const ax=Math.abs(b.x),az=Math.abs(b.z);
+      if(ax<25-2.6&&az<=50-R)continue;
+      if((25-ax)**2+(50-az)**2<2.6**2||(25.6-ax)**2+az*az<2.27**2||ax>27||az>52){
         b.out=true;events.push({type:'pot',n:b.n,t,v});continue;
       }
       for(const [axis,limit,u,w] of rails){
@@ -280,7 +287,13 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
       const a=balls[i];if(a.out)continue;
       for(let j=i+1;j<balls.length;j++){
         const b=balls[j];if(b.out)continue;
-        const x=b.x-a.x,z=b.z-a.z,l2=x*x+z*z;
+        // A glancing hit can already be past the contact circle. Keep
+        // the full relative travel of this tick on both axes.
+        const x=b.x-a.x,ux=a.vx-b.vx;
+        if(Math.abs(x)>D+Math.abs(ux)*dt)continue;
+        const z=b.z-a.z,uz=a.vz-b.vz;
+        if(Math.abs(z)>D+Math.abs(uz)*dt)continue;
+        const l2=x*x+z*z;
         if(i===0&&flight?.h>0){
           // Use the sphere normal including height, not a flat overlap test.
           const h=flight.h,dist=Math.sqrt(l2+h*h);
@@ -302,9 +315,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
         if(l2>=D*D&&!a.vx&&!a.vz&&!b.vx&&!b.vz)continue;
         // Rewind free travel to the first contact within this step. A fast
         // glancing hit can enter and leave the contact circle between samples.
-        const ux=a.vx-b.vx,uz=a.vz-b.vz;
         let back=0,nx,nz;
-        if(l2>=D*D&&(Math.abs(x)>D+Math.abs(ux)*dt||Math.abs(z)>D+Math.abs(uz)*dt))continue;
         if(!changed[i]&&!changed[j]){
           const speed2=ux*ux+uz*uz,along=x*ux+z*uz;
           if(l2>=D*D&&(along>=0||l2+2*along*dt>=D*D))continue;

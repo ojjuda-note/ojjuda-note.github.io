@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {prepareShot,rack,shoot,tableStroke} from '../games/billiards/physics.mjs';
+import {prepareShot,rack,shoot,tableStroke,holes,D,shotSpeed,clothDeceleration} from '../games/billiards/physics.mjs';
 
 const world=readFileSync(new URL('../world.html',import.meta.url),'utf8');
 const engine=Function(world.slice(world.indexOf('var uh=500'),world.indexOf('var H0={}'))+
@@ -60,6 +60,32 @@ test('held pulls reuse only a finished local shot for the exact release',()=>{
   assert.equal(h.read().shot,mode==='exact'?tape:undefined);
   assert.equal(h.read().powerUsed,mode==='cancel'?undefined:mode==='changed'?.5:1);
   assert(!h.pending()&&!h.read().prepared)
+ }
+});
+
+test('the first step agrees with all six pocket circles on both sides of each lip',()=>{
+ const speed=shotSpeed(.01),step=(speed-clothDeceleration(speed)/360)/360;
+ for(const [x,z] of holes)for(const delta of [-.000001,.000001]){
+  const radius=(z?2.6:2.27)+delta;
+  const s=rack(8);s.shots=1;
+  const angle=Math.atan2(Math.sign(x),-Math.sign(z));
+  const dx=Math.sin(angle),dz=-Math.cos(angle);
+  Object.assign(s.balls[0],{x:x-dx*(radius+step),z:z-dz*(radius+step)});
+  const first=shoot(s,angle,.01).events[0];
+  assert.equal(first?.type==='pot'&&first.t===1/360,delta<0)
+ }
+});
+test('a full-speed grazing contact between steps survives the axis checks',()=>{
+ const speed=shotSpeed(1),step=(speed-clothDeceleration(speed)/360)/360;
+ for(const side of [-1,1])for(const end of [-1,1])for(const swap of [false,true]){
+  const s=rack(9);s.shots=1;
+  Object.assign(s.balls[0],{x:0,z:0});
+  const x=side*(D-.001),z=end*step/2;
+  Object.assign(s.balls[1],swap?{x:z,z:x}:{x,z});
+  const a=swap?end*Math.PI/2:end>0?Math.PI:0;
+  const e=shoot(s,a,1).events[0];
+  assert.equal(e.type,'hit');assert.equal(e.n,1);
+  assert(e.t>0&&e.t<1/360)
  }
 });
 
