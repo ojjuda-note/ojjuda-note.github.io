@@ -146,3 +146,23 @@ test('each ball contact steps up in energy across the 23% boundary',()=>{
    assert(10*Math.log10(Math.max(...group)/Math.min(...group))<1)
  }
 });
+
+test('twelve cushion transients stay balanced without changing jump sounds',()=>{
+ for(const hz of [22050,44100,48000,96000]){
+  const waveforms=new Set();
+  const band=p=>Array.from({length:6},(_,i)=>{
+   const mix=contactMix('rail',155*p,i);
+   const pcm=impactPCM(mix.key,hz);
+   assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+   assert.equal(pcm[0],0);assert(Math.abs(pcm.at(-1))<.001);
+   waveforms.add(pcm.subarray(0,Math.round(.012*hz)).join(','));
+   return pcm.reduce((sum,x)=>sum+x*x,0)*mix.level**2
+  });
+  const soft=band(.499),hard=band(.501);
+  assert.equal(waveforms.size,12);
+  assert(Math.min(...hard)>Math.max(...soft));
+  for(const group of [soft,hard])assert(10*Math.log10(Math.max(...group)/Math.min(...group))<1)
+ }
+ assert.equal(contactMix('land',155,0).level,.23);
+ assert.equal(contactMix('land',155,1).level,.23)
+});

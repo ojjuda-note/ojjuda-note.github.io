@@ -1,7 +1,8 @@
 import {clips as tableClips} from './foley.mjs?v=2';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
-const clips={...tableClips,...cueClips,...ballClips};
+import {railClips} from './rail-clips.mjs?v=1';
+const clips={...tableClips,...cueClips,...ballClips,...railClips};
 
 // A short cue, cloth or leather transient must be ready on the first tap,
 // even in an iframe where decodeAudioData may only run after user activation.
@@ -69,6 +70,8 @@ function cueMix(p,index){
 // Use discrete ball contacts so hits in the same rack have different attacks.
 const thin=['hit5','hit9','hit8','hit4','hit7','hit11','hit6','hit10','hit13','hit','hit12','hit14'];
 const solid=['hit17','hit20','hit2','hit15','hit23','hit18','hit24','hit3','hit21','hit16','hit22','hit19'];
+const softRail=['rail3','rail7','rail2','rail9','rail5','rail6'];
+const firmRail=['rail11','rail4','rail8','rail','rail12','rail10'];
 // Map contact velocity to timbre as well as level. Keep pocket weight at low speeds.
 export function contactMix(type,speed,index,cluster=0){
  const energy=Math.min(1,Math.max(0,speed/155)),strength=Math.sqrt(energy);
@@ -80,10 +83,14 @@ export function contactMix(type,speed,index,cluster=0){
   level:.23*energy**.68,delay:0,decay:.036+.022*strength
  };
  const hit=type==='hit',rail=type==='rail',pot=type==='pot';
- const choice=hit?(energy<.23?thin:solid):[type,type+'2'];
- const gain=pot?.24+.13*strength:(rail?.102:.57)*energy**(rail?.64:.48);
+ const choice=hit?(energy<.23?thin:solid):
+  rail?(energy<.5?softRail:firmRail):[type,type+'2'];
+ const key=choice[index%choice.length];
+ // Match the two longer rebounds here, leaving their landing levels intact.
+ const railTrim=key==='rail'?.477:key==='rail2'?.617:1;
+ const gain=pot?.24+.13*strength:(rail?.17*railTrim:.57)*energy**(rail?.64:.48);
  return {
-  key:choice[index%choice.length],
+  key,
   cutoff:rail?1250+1650*strength:pot?5200+3200*strength:
    (3400+8700*strength)/(1+.095*cluster),
   rate:(hit?1.015:rail?1.06:.97)+.038*strength+[0,.015,-.018,.006,-.007][index%5],
