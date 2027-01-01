@@ -4,7 +4,7 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,band,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=1';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=6';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=7';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
 import {crowdVoice} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d43';
@@ -233,9 +233,9 @@ function roll(shot,at){
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
   if(!rolling[slot]){
    const track=remember(shot.frames,'roll'+slot,()=>({
-    id:pick('roll',mix.speed/155),key:rollKey(hits.cue,slot)
+    id:library.choose(pick,'roll',mix.speed/155),key:rollKey(hits.cue,slot)
    }));
-   const buffer=library.get(audio,track.id)??bufferFor(track.key);
+   const buffer=track.id?library.get(audio,track.id):bufferFor(track.key);
    rolling[slot]=clothVoice(audio,rollBus,buffer,mix)
   }
   rolling[slot].update(mix,t)
@@ -340,15 +340,15 @@ function sound(type,v,ball,event){
   if(type==='cue'){burstAt=-1;burst=0}
   if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
   const {take,index}=remember(event,type,()=>({
-   take:pick(type,Math.min(1,v/155)),index:hits[type]++
+   take:library.choose(pick,type,Math.min(1,v/155)),index:hits[type]++
   }));
-  const mix=contactMix(type,v,index,type==='hit'?burst++:0,library.loaded('surface'));
+  const mix=contactMix(type,v,index,type==='hit'?burst++:0,!!take);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
   const distance=distanceMix(ball&&table.audioDepth?.(ball.x,ball.z));
   mix.level*=distance.level;
   mix.cutoff*=distance.cutoff;
-  src.buffer=library.get(audio,take)??bufferFor(mix.key);
-  if((type==='cue'||type==='hit')&&library.loaded('strike'))mix.level*=type==='cue'?.73:.57;
+  src.buffer=take?library.get(audio,take):bufferFor(mix.key);
+  if(take&&(type==='cue'||type==='hit'))mix.level*=type==='cue'?.73:.57;
   const filter=audio.createBiquadFilter();
   filter.type='lowpass';filter.Q.value=-2;
   filter.frequency.value=Math.min(audio.sampleRate*.46,mix.cutoff);
@@ -367,7 +367,7 @@ function sound(type,v,ball,event){
   src.start(t+mix.delay);
   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
   // Keep the last three voices available for actual drops even on a break.
-  if(type==='pot'&&contacts.admits('return')){
+  if(type==='pot'&&take&&contacts.admits('return')){
    // The ball continues below the cloth. The same pan and distance follow
    // the channel without creating a second scoring or pocket event.
    try{
@@ -392,7 +392,9 @@ function sound(type,v,ball,event){
     if(stroke?.frames?.[1]?.height>0)sound('jump',v,ball,event);
     const tip=tipMix(spin||[],Math.min(1,v/155),index);
     const dust=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
-    dust.buffer=library.get(audio,remember(event,'tip',()=>pick(tip.key.slice(0,-1))))??bufferFor(tip.key);dust.playbackRate.value=tip.rate;
+    const tipTake=remember(event,'tip',()=>library.choose(pick,tip.key.slice(0,-1)));
+    dust.buffer=tipTake?library.get(audio,tipTake):bufferFor(tip.key);
+    dust.playbackRate.value=tip.rate;
     level.gain.value=tip.level*distance.level;
     dust.connect(level);
     if(pos){pos.pan.value=pan.pan.value;level.connect(pos).connect(output)}

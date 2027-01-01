@@ -120,3 +120,24 @@ test('optional reactions start on time without clipping their attack or changing
  }
  assert.deepEqual(cuts,['sigh:4','sigh:5','crow:0','crow:1','crow:2','crow:3','cat:0','paper:1'])
 });
+
+import {shotSounds} from '../games/billiards/sound/studio.mjs';
+test('late recordings cannot replace a played fallback or consume an unheard variation',async()=>{
+ const lib=soundLibrary(async url=>({ok:true,arrayBuffer:async()=>bytes(url.pathname.split('/').pop().slice(0,-4))}));
+ const remember=shotSounds(),event=Object.freeze({}),calls=[];
+ const pick=(kind,energy)=>{calls.push([kind,energy]);return kind+':0'};
+ const kinds=['cue','hit','pot','rail','chalk','slip','jump','land','reject','roll'];
+ const play=(key,kind)=>remember(key,kind,()=>lib.choose(pick,kind,.2));
+ for(const kind of kinds)assert.equal(play(event,kind),null);
+ for(const bank of ['surface','texture','strike']){
+  await lib.warm(bank);
+  for(const kind of kinds)assert.equal(play(event,kind),null)
+ }
+ assert.deepEqual(calls,[]);
+ const fresh=Object.freeze({});
+ for(const kind of kinds){
+  assert.equal(play(fresh,kind),kind+':0');
+  assert.equal(play(fresh,kind),kind+':0')
+ }
+ assert.deepEqual(calls,kinds.map(kind=>[kind,.2]))
+});

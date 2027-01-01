@@ -160,5 +160,11 @@ export function soundLibrary(load=url=>fetch(url),now=()=>Date.now()){
   cache.set(id,buffer);
   return buffer
  }
- return {warm,get,loaded:name=>data.has(name)}
+ // A missing bank is a real choice: remember the fallback for this
+ // event, and leave all unused recordings available to the next shot.
+ function choose(pick,kind,energy){
+  const bank=slot(kind+':0')?.name;
+  return data.has(bank)?pick(kind,energy):null
+ }
+ return {warm,get,choose,loaded:name=>data.has(name)}
 }
