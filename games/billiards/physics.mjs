@@ -2,10 +2,18 @@ import {launch,advance} from './stroke.mjs?v=1';
 // Coordinates in tenths of the original 500 x 1000 playfield. Positive z faces the break end.
 export const R=1.12, D=R*2, holes=[[-25,-50],[25,-50],[-25,50],[25,50],[-25.6,0],[25.6,0]];
 const len=Math.hypot, group=n=>n<8?1:2;
-// Approximately 2.55 cm per table unit. Slow rolling resistance is ~0.012 g.
+// Approximately 2.55 cm per table unit. Slow rolling resistance is ~0.0127 g.
 // Smoothly blend into the original faster-shot losses; this is an approximation
 // of cloth and skid resistance rather than a full angular-velocity solver.
+// Low-speed reference only. 4.9 * .0255 = .12495 m/s², within the
+// .124–.126 rolling band reported for snooker by Mathavan et al. (2009),
+// DOI 10.1119/1.3157159. The faster arcade blend is not a measured fit.
 export function clothDeceleration(v){
+  const blend=Math.min(1,Math.max(0,(v-15)/25)),mix=blend*blend*(3-2*blend);
+  return 4.9+(12+Math.min(v,36)*.65+v*.13-4.9)*mix;
+}
+// Old personal bests have no model tag. Replay them on the original cloth.
+function archivedDeceleration(v){
   const blend=Math.min(1,Math.max(0,(v-12)/28)),mix=blend*blend*(3-2*blend);
   return 4.6+(12+Math.min(v,36)*.65+v*.13-4.6)*mix;
 }
@@ -65,8 +73,8 @@ export function resolve(s,balls,events){
   return {next,note};
 }
 // Fixed step, independent of frame rate. A complete shot is recorded once for slow motion.
-export function shoot(s,angle,power,side=0,top=0,lift=0){
-  return simulate(s,angle,power,side,top,true,lift);
+export function shoot(s,angle,power,side=0,top=0,lift=0,archived=false){
+  return simulate(s,angle,power,side,top,true,lift,false,false,archived?archivedDeceleration:clothDeceleration);
 }
 function simulate(...args){
   return trajectory(...args).next().value;
@@ -76,7 +84,7 @@ function simulate(...args){
 export function prepareShot(s,angle,power,side,top,lift){
   return trajectory(s,angle,power,side,top,true,lift,false,true);
 }
-function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false){
+function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=false,drag=clothDeceleration){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
@@ -105,7 +113,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
       const b=balls[index];
       if(b.out)continue;
       if(index===0&&flight&&(free||flight.h||flight.up)){
-        const land=advance(flight,dt,clothDeceleration);
+        const land=advance(flight,dt,drag);
         if(land&&land.speed>7)events.push({type:'land',n:0,t:Math.max(events.at(-1)?.t??0,t-land.rest),v:land.speed});
         if(free){
           b.vx=sin*flight.forward+cos*flight.right;
@@ -115,7 +123,7 @@ function* trajectory(s,angle,power,side,top,capture,lift=0,preview=false,sliced=
       const flying=index===0&&flight&&flight.h>0;
       if(!b.vx&&!b.vz&&!flying)continue;
       const v=len(b.vx,b.vz);
-      const k=index===0&&(free||flying)?1:Math.max(0,1-clothDeceleration(v)*dt/v);
+      const k=index===0&&(free||flying)?1:Math.max(0,1-drag(v)*dt/v);
       b.vx*=k;b.vz*=k;b.x+=b.vx*dt;b.z+=b.vz*dt;
       moving=true;
       if(flying&&flight.h>1.45){
@@ -395,8 +403,8 @@ export function guideSegments(s,a,[english,follow,lift=0]=[0,0],power=0){
   while(travel<distance&&speed>0&&steps<hz*24){
    let drag;
    if(host){
-    const k=Math.min(1,Math.max(0,(speed-12)/28)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
-    drag=online?loss:4.6+(loss-4.6)*k*k*(3-2*k)
+    const k=Math.min(1,Math.max(0,(speed-15)/25)),loss=38*Math.min(1,.28+.72*speed/32)+.12*speed;
+    drag=online?loss:4.9+(loss-4.9)*k*k*(3-2*k)
    }else drag=clothDeceleration(speed);
    speed-=drag/hz;travel+=Math.max(0,speed)/hz;steps++
   }

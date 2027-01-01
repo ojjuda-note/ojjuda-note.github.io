@@ -146,7 +146,7 @@ export function flyBy(misses,view,call){
 export function validRecord(raw,count){
  try{
   const v=JSON.parse(raw);
-  if(!Array.isArray(v)||v.length!==6||!v.every(Number.isFinite))return null;
+  if(!Array.isArray(v)||(v.length!==6&&!(v.length===7&&v[6]===2))||!v.every(Number.isFinite))return null;
   const [n,a,p,x,y,h]=v;
   return n===count&&n>0&&Number.isSafeInteger(n)&&p>0&&p<=1&&Math.abs(x)<=1&&Math.abs(y)<=1&&h>=0&&h<=90?v:null
  }catch{return null}

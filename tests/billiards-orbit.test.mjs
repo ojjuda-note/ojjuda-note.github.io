@@ -95,8 +95,8 @@ test('ten one-shot missions are physically achievable, including a bank',()=>{
 
 import {clothDeceleration,shotSpeed} from '../games/billiards/physics.mjs';
 test('slow rolling uses constant realistic resistance and weak shots are controllable',()=>{
- assert.equal(clothDeceleration(2),4.6);
- assert.equal(clothDeceleration(12),4.6);
+ assert.equal(clothDeceleration(2),4.9);
+ assert.equal(clothDeceleration(12),4.9);
  assert(Math.abs(clothDeceleration(40)-40.6)<.01);
  assert(shotSpeed(.05)<10&&shotSpeed(1)===224);
  const s={rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,balls:[{n:0,x:0,z:10},{n:1,x:20,z:-40}]};
@@ -132,4 +132,15 @@ test('aim guide remains finite and follows the correct cushion for parallel and 
  assert(Math.abs(q.x-s.balls[0].x)<1e-7);
  const adjacent={...s,balls:[s.balls[0],{n:1,x:s.balls[0].x,z:-20}]};
  assert.equal(ray(adjacent,0).hit.n,1)
+});
+test('low-speed stop distance matches the constant deceleration reference and archived tape is preserved',()=>{
+ const s={...rack(9),shots:1,hand:false,balls:[{n:0,x:10,z:40},{n:1,x:-18,z:29}]};
+ for(let i=5;i<=12;i++){
+  const v=shotSpeed(i/100)*.0255,ref=v*v/(2*.125),shot=shoot(s,0,i/100);
+  const travel=(40-shot.frames.at(-1)[1])*.0255;
+  assert.equal(shot.events.length,0);
+  assert(Math.abs(travel-ref)/ref<.002)
+ }
+ const old=shoot(s,0,.05,0,0,0,true);
+ assert(Math.abs((40-old.frames.at(-1)[1])*.0255-.1929569652777767)<1e-10)
 });

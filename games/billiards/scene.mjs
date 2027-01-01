@@ -3,7 +3,7 @@ import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d29';
+import {R,holes,guideSegments} from './physics.mjs?v=3d31';
 let guideCache;
 function previewGuide(s,a,contact,p){
  if(!contact?.[2]||s.online)return guideSegments(s,a,contact,p);

@@ -1,4 +1,4 @@
-import {R,shotSpeed,clothDeceleration} from './physics.mjs?v=3d28';
+import {R,shotSpeed,clothDeceleration} from './physics.mjs?v=3d31';
 import {launch,advance} from './stroke.mjs?v=1';
 
 // First-flight practice solver. Local coordinates: along the aim, right, above felt.

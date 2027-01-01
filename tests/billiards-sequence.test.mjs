@@ -68,6 +68,8 @@ import {validRecord} from '../games/billiards/reactions.mjs';
 test('replay requires matching personal best, valid power and safe spin',()=>{
  const v=[1,0,.82,.2,-.4,35];
  assert.deepEqual(validRecord(JSON.stringify(v),1),v);
+ assert.deepEqual(validRecord(JSON.stringify([...v,2]),1),[...v,2]);
+ assert.equal(validRecord(JSON.stringify([...v,3]),1),null);
  for(const raw of ['[1,0,2,0,0,0]','[1,0,.9,0,0,0]','[1,0,1,0,0,92]','{}','[1,1e800,1,0,0,0]',JSON.stringify([2,...v.slice(1)])])assert.equal(validRecord(raw,1),null)
 })
 test('unchanged elevated preview reuses physics, movement and online invalidate',()=>{

@@ -1,11 +1,11 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=3';
+import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=4';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=10';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=11';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,clothVoice} from './impact.mjs?v=11';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d37';
-import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d30';
+import {build,overhead} from './scene.mjs?v=3d38';
+import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
@@ -96,7 +96,7 @@ function finishStage(){
   const old=dailyBest?.[0];
   improvedFrom=old>attempt?old:null;
   if(!dailyBest||attempt<old){
-   dailyBest=[attempt,clip.direction,clip.power,...clip.contact];
+   dailyBest=[attempt,clip.direction,clip.power,...clip.contact,2];
    // A stale tab must never replace the next day's personal best.
    if(dailyChoice().day===daily.day)try{
     localStorage.setItem(dailyKey,JSON.stringify({day:daily.day,shot:dailyBest}))
@@ -120,7 +120,7 @@ function finishStage(){
  while(unlocked<best.length-1&&best[unlocked]!=null)unlocked++;
  try{
   localStorage.setItem(recordKey,JSON.stringify(best));
-  if(best[missionIndex]===attempt)localStorage.setItem(recordSlot(),JSON.stringify([attempt,clip.direction,clip.power,...clip.contact]))
+  if(best[missionIndex]===attempt)localStorage.setItem(recordSlot(),JSON.stringify([attempt,clip.direction,clip.power,...clip.contact,2]))
  }catch{}
  saveStage(Math.min(missionIndex+1,best.length-1))
 }
@@ -1340,7 +1340,7 @@ $('myShot').onclick=()=>{
  const saved=mission&&!clip&&recordShot();
  if(!saved)return;
  const [n,direction,p,x,y,h]=saved,base=missionRack(missionIndex);
- const {frames,events,next}=shoot(base,direction,p,x,y,h);
+ const {frames,events,next}=shoot(base,direction,p,x,y,h,saved.length===6);
  if(!missionCleared({frames,events,next},missionIndex)){
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
