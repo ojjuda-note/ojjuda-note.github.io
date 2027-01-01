@@ -135,7 +135,7 @@ export function decorate(state,data,t,arcade,reduced){
  if(arcade&&!reduced)for(const e of data.sparks){
   const q=(t-e.t)/14;
   if(q>=0&&q<1){
-   if(q<.55)flares.push({x:e.x,z:e.z,q:q/.55});
+   if(q<.55)flares.push({x:e.x,z:e.z,q:q/.55,energy:e.energy});
    spray(particles,e.x,e.z,q,0,e.energy)
   }
  }

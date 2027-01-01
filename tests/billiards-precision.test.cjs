@@ -49,7 +49,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.doesNotMatch(el('strengthHint').textContent,/닿기 어려워요/);
  assert.equal(el('strength').getAttribute('aria-valuetext'),'25%');
  assert.equal(el('strengthValue').textContent,'25%');
- el('precisionShoot').click();step(15);assert(power.disabled);
+ el('precisionShoot').click();step(15);assert(power.disabled);assert.deepEqual(vibes,[]);
  for(let i=0;i<20;i++)step(200+i*16);
  step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
  el('replay').click();step(25001);assert(!el('seek').hidden);

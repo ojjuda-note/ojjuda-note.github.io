@@ -439,7 +439,7 @@ export function build(canvas,carom){
  let halo,plume;
  function glow(points=[]){
   flashes.forEach(m=>m.visible=false);
-  points.forEach(({x,z,q,ember,cold},i)=>{
+  points.forEach(({x,z,q,ember,cold,energy},i)=>{
    if(!flashes[i]){
     halo??=texture(96,96,g=>{
      const f=g.createRadialGradient(48,48,0,48,48,48);
@@ -461,7 +461,13 @@ export function build(canvas,carom){
     return
    }
    m.material.map=halo;m.material.color.set(0xffffff);m.position.set(x,1.8,z);
-   m.scale.setScalar(5+q*8);m.material.opacity=.9*(1-q)
+   if(energy){
+    // Keep both ball silhouettes visible after the short contact glint.
+    m.scale.setScalar((2.8+4.2*q)*energy);
+    m.material.opacity=(.42+.48*energy)*(1-q)**2
+   }else{
+    m.scale.setScalar(5+q*8);m.material.opacity=.9*(1-q)
+   }
   })
  }
  const tongues=[];
@@ -1031,15 +1037,15 @@ export function overhead(canvas,carom){
     if(b.drop)circle(0,0,R,'rgba(0,5,12,'+b.drop+')');
     g.restore()
    }
-   for(const {x,z,q,ember,cold} of s.flares||[]){
+   for(const {x,z,q,ember,cold,energy} of s.flares||[]){
     if(ember){
      const r=2.4*ember,f=g.createRadialGradient(x,z,0,x,z,r);
      f.addColorStop(0,cold?'#399affaa':'#ff4c06bb');f.addColorStop(1,cold?'#399aff00':'#ff4c0600');
      g.save();g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore();continue
     }
-    const r=2.5+q*4,f=g.createRadialGradient(x,z,0,x,z,r);
+    const r=energy?(1.4+2.1*q)*energy:2.5+q*4,f=g.createRadialGradient(x,z,0,x,z,r);
     f.addColorStop(0,'#fff9cc');f.addColorStop(.25,'#ffae4bb5');f.addColorStop(1,'#ff700000');
-    g.save();g.globalAlpha=1-q;g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore()
+    g.save();g.globalAlpha=energy?(.42+.48*energy)*(1-q)**2:1-q;g.globalCompositeOperation='lighter';circle(x,z,r,f);g.restore()
    }
    for(const p of s.particles||[]){
     g.save();g.translate(p.x,p.z);g.rotate(p.angle);g.scale(p.size,p.size);

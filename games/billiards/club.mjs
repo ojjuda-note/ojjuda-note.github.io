@@ -1,9 +1,9 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema} from './flair.mjs?v=4';
-import {impactBank,contactMix} from './impact.mjs?v=3';
+import {timeline,decorate,cinema} from './flair.mjs?v=5';
+import {impactBank,contactMix} from './impact.mjs?v=4';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d28';
+import {build,overhead} from './scene.mjs?v=3d29';
 import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d27';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d19';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -241,10 +241,11 @@ addEventListener('keydown',unlock);
 function sound(type,v,ball){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
- if(voices>=(type==='pot'?12:8))return true;
+ if(voices>=(type==='pot'?12:type==='cue'?10:8))return true;
  try{
   const t=audio.currentTime;
-  if(type==='cue'||t-burstAt>.042){burstAt=t;burst=0}
+  if(type==='cue'){burstAt=-1;burst=0}
+  if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
   const mix=contactMix(type,v,hits[type]++,type==='hit'?burst++:0);
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
   src.buffer=bufferFor(mix.key);
@@ -386,14 +387,14 @@ function arrange(shot){
 function hit(p){
  if(note.includes('두께')||note==='쿠션 방향')until=0;
  const a=angle;contact=[side,top];lastAim=a;lastStriker=p;
- if(!host&&(!s.turn||level<0))feedback(p);
+ const localStroke=!host&&(!s.turn||level<0)&&haptics;
  if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
   else {feedback(p);if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
   const shot=shoot(s,a,p,side,top);
   if(table.zoomLevel()>1.01&&!moving)table.home()
-  last=arrange({...shot,base:s,direction:angle});clip={...last,start:now()+140,event:0};
+  last=arrange({...shot,base:s,direction:angle});clip={...last,start:now()+140,event:0,localStroke};
  }
  spin();dirty=true
 }
@@ -622,7 +623,7 @@ function tick(time){
  else if(clip){
   const t=Math.max(0,(clip.paused??time)-clip.start)*(clip.replay?.03:.06);
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
-  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue())}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue());if(clip.localStroke)feedback(lastStriker)}
   // A slow frame can cross both the pocket event and the end of the shot.
   // Sample at contact time so the sound stays at the impact, even on a skip.
   while(!clip.replay&&clip.event<clip.events.length&&
@@ -630,7 +631,9 @@ function tick(time){
    const e=clip.events[clip.event++];
    if(e.v>7||e.type==='pot'){
     const impact=frame(clip.base,clip.frames,e.t*60,clip.world);
-    sound(e.type,e.v,impact.balls.find(b=>b.n===e.n));
+    const target=impact.balls.find(b=>b.n===e.n);
+    const sourceBall=e.type==='hit'&&impact.balls.find(b=>b.n===e.from);
+    sound(e.type,e.v,sourceBall&&target?{x:(target.x+sourceBall.x)/2,z:(target.z+sourceBall.z)/2}:target);
    }
   }
   if(t>=duration(clip)){

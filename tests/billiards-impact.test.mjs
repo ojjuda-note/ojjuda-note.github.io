@@ -62,3 +62,12 @@ test('rack hits spread out and decay, while quiet drops remain audible',()=>{
  }
  assert(contactMix('pot',2,0).level>contactMix('rail',155,0).level)
 });
+
+test('first contact stays immediate and rack chatter softens within 12 ms',()=>{
+ const first=contactMix('hit',140,0);
+ assert.equal(first.delay,0);
+ for(let n=1;n<8;n++){
+  const next=contactMix('hit',140,n,n);
+  assert(next.cutoff<first.cutoff&&next.level<first.level&&next.delay<=.012)
+ }
+});
