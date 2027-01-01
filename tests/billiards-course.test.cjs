@@ -44,7 +44,10 @@ test('mission course through all 10 stages',async()=>{
   assert(!el('myShot').hidden);
   el('myShot').onclick();
   assert(!el('panel').open);
-  step(time+200);step(time+25000);
+  step(time+200);
+  assert.equal(shown.chalk.power,p);
+  assert.deepEqual(Array.from(shown.chalk.contact),JSON.parse(w.localStorage.getItem('ojjuda.billiards.mission.v1.best.stroke.'+i)).slice(3));
+  step(time+25000);
   assert(el('panel').open);
   assert.equal(JSON.stringify(w.localStorage),snapshot);
   if(i===0){

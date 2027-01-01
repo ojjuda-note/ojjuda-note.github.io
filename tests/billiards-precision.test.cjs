@@ -95,7 +95,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
  const prior=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
- el('demo').click();step(58020);assert.match(el('msg').textContent,/시범/);
+ el('demo').click();step(58020);assert.equal(shown.chalk.power,.25);assert.match(el('msg').textContent,/시범/);
  el('stopReplay').click();step(58040);assert(el('panel').open);
  assert.equal(w.localStorage.getItem('ojjuda.billiards.mission.v1.best'),prior);
  el('demo').click();step(58050);step(90000);assert(el('panel').open);

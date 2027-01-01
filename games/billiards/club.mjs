@@ -1309,7 +1309,7 @@ $('myShot').onclick=()=>{
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
  panel.close();
- clip={base,frames,events,direction,demo:'내 최고 기록 · '+n+'회 · 힘 '+Math.round(p*100)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
+ clip={base,frames,events,direction,power:p,contact:[x,y,h],demo:'내 최고 기록 · '+n+'회 · 힘 '+Math.round(p*100)+'% · '+h+'°',replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
 $('demo').onclick=()=>{
@@ -1319,7 +1319,7 @@ $('demo').onclick=()=>{
  const {frames,events}=shoot(base,direction,power/100,spinX,spinY,elevation);
  const demo=trickCourse?'시범 · '+elevation+'° · 힘 '+power+'% · '+(spinX?'오른쪽 80%':'중앙'):'시범 · '+power+'% · '+(spinY>0?'위 당점':spinY<0?'아래 당점':'중앙');
  panel.close();
- clip={base,frames,events,direction,demo,replay:true,start:now(),paused:moving?now():null};
+ clip={base,frames,events,direction,power:power/100,contact:[spinX,spinY,elevation],demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''
 };
 $('replay').onclick=()=>{if(clip?.replay){const demo=clip.demo||clip.reel;clip=null;panel.close();hudKey='';dirty=true;hud();if(demo)openMenu();return}if(!last||(!ready()&&s.winner===null))return;panel.close();clip={...last,replay:true,start:now(),paused:moving?now():null};dirty=true};
