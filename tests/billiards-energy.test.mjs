@@ -134,3 +134,40 @@ test('fractional CSS pixel endpoints reach exact MAX but a shorter pull never la
   }
  }
 });
+
+import * as T from '../games/billiards/three.module.min.js';
+import {cueFX,chargeMotion} from '../games/billiards/cue-fx.mjs';
+import {lightCue} from '../games/billiards/cue-light.mjs';
+test('a one-percent adjustment cannot rewind the charging spiral, beads or wood reflection',()=>{
+ const stick=new T.Group(),draw=cueFX(T,new T.Scene(),stick,()=>null);
+ const [,beads,arc]=stick.children,maple={},cloth={},light=lightCue(T,cloth,maple);
+ const shader={uniforms:{},fragmentShader:''};maple.onBeforeCompile(shader);
+ const sample=(clock,t,p)=>{
+  const s={charge:p,pulse:t,balls:[{x:0,z:0}]},motion=clock(s);
+  light(stick,{x:1,z:0},s,null,0,motion);draw(s,null,motion);
+  const m=arc.instanceMatrix.array;
+  return [Math.atan2(m[12],m[14]),beads.instanceMatrix.array[13],shader.uniforms.fibre.value.w]
+ };
+ for(const hz of [30,60,120])for(const t of [0,30,300,3600])for(const d of [-.01,.01]){
+  const clock=chargeMotion(),a=sample(clock,t,.5),b=sample(clock,t+1/hz,.5+d);
+  const rotation=b[0]-a[0];
+  assert(rotation>0&&rotation<.23);
+  assert(Math.abs(b[1]-a[1])<.5);
+  assert(Math.abs(b[2]-a[2])<.03);
+  assert.deepEqual(sample(clock,t+1/hz,.5+d),b);
+  clock({});assert.deepEqual(sample(clock,t+2,.5),a)
+ }
+});
+test('charge motion integrates elapsed seconds, with no phase jump at MAX or after hiding',()=>{
+ for(const hz of [30,60,120]){
+  const clock=chargeMotion();
+  let m;
+  for(let i=0;i<=hz;i++)m=clock({charge:.99,pulse:i/hz});
+  assert(Math.abs(m.spin-potential(.99).speed)<1e-9);
+  const previous=m.flow;
+  for(const p of [1,.99,1])assert.equal(clock({charge:p,pulse:1}).flow,previous);
+  assert.equal(clock({charge:1,pulse:40}).flow,previous);
+  assert.equal(clock({charge:0,pulse:41}),undefined);
+  assert.equal(clock({charge:1,pulse:42}).spin,0)
+ }
+});

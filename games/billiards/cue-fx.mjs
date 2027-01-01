@@ -15,13 +15,29 @@ export function plume([side=0,top=0,lift=0],age,p){
  return {t,u,sweep:slip?(side<0?-1:1)*1.18:side*(.48+lift/65*u),
   rise:top*(.44+.89*p),width:slip?.23:1,span:(.4+3.2*p)*u}
 }
+// Accumulate motion only while charging. Multiplying page uptime by
+// the latest speed made even a one-percent change teleport the spiral.
+export function chargeMotion(){
+ let last,spin=0,flow=0,grain=0;
+ return s=>{
+  if(!s.charge){last=undefined;spin=flow=grain=0;return}
+  const level=potential(s.charge),t=s.pulse;
+  const dt=t-last;
+  last=t;
+  if(dt>0&&dt<=.25){
+   const step=dt*level.speed;
+   spin+=step;flow+=step*(level.max?.145:.088);grain+=dt*(1.8+3*level.p)
+  }
+  return {level,spin,flow,grain}
+ }
+}
 // Local shaft coordinates. Both the reflections and the current travel from
 // the grip (+Y) to the striking end. Angles depend on time, never on the
 // number of animation frames or any random source used by the game.
-export function strands(level,time,lead,compression,emit){
- const {phase,p,light,speed,winding,current,max,spark}=level;
+export function strands(level,time,lead,compression,emit,spin=time*level.speed){
+ const {phase,p,light,winding,current,max,spark}=level;
  if(!winding&&!current&&!spark)return;
- const twopi=2*Math.PI,spin=time*speed,gate=1-.46*compression;
+ const twopi=2*Math.PI,gate=1-.46*compression;
  if(winding){
   const turns=phase===4?2.65:2,arms=phase===4?2:1;
   for(let j=0;j<arms;j++){
@@ -88,7 +104,7 @@ export function cueFX(T,scene,stick,texture){
  let warmed=false;
  const set=(m,i,c)=>{pose.updateMatrix();m.setMatrixAt(i,pose.matrix);m.setColorAt(i,color.setHex(c))};
  const finish=(m,n)=>{m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true};
- return function draw(s,camera){
+ return function draw(s,camera,motion){
   halo.visible=beads.visible=arc.visible=dust.visible=wave.visible=contactGlow.visible=false;
   if(!warmed&&stick.visible&&!s.charge&&!s.chalk){
    // Some mobile drivers link the instance-colour and sprite variants only
@@ -105,8 +121,8 @@ export function cueFX(T,scene,stick,texture){
    }
   }
   if(s.charge&&stick.visible){
-   const level=potential(s.charge),t=s.pulse;
-   const {p,phase,speed,light,particles,max,winding,current,spark}=level;
+   const {level,spin,flow}=motion,t=s.pulse;
+   const {p,phase,light,particles,max,winding,current,spark}=level;
    const {radius,glow}=envelope(p);
    const tight=Math.min(1,(s.wind||0)*1.55);
    const surge=max?Math.max(0,1-(s.fullAge??1)/.29)**2:0;
@@ -119,13 +135,13 @@ export function cueFX(T,scene,stick,texture){
     contactGlow.material.opacity=glow*(max?.47+surge*.26:.24);
     contactGlow.scale.setScalar(2.3+4.3*p+3*surge)
    }
-   halo.material.opacity=(phase===1?.55:.37+glow*.73)*(.94+.06*Math.sin(t*speed));
+   halo.material.opacity=(phase===1?.55:.37+glow*.73)*(.94+.06*Math.sin(spin));
    halo.scale.setScalar((1.43+5*p)*(max?1.39+surge*.87:1)*(1-.31*tight));
    beads.visible=particles>0;
    beads.material.opacity=.47+p*.49;
    for(let i=0;i<particles;i++){
-    const u=1-((i*.618034+t*speed*(max?.145:.088))%1);
-    const a=i*2.4+t*speed+u*(winding?11:4);
+    const u=1-((i*.618034+flow)%1);
+    const a=i*2.4+spin+u*(winding?11:4);
     const r=(.24+radius*u*(phase===2?3.2:max?2.15:spark?1.38:1))*(1-.55*tight);
     pose.position.set(Math.sin(a)*r,.08+u*(phase===2?3.4:level.reach)*(1-.43*tight),Math.cos(a)*r);
     pose.rotation.set(a,0,.28*Math.sin(a));pose.scale.setScalar((.046+.067*p)*(1.26-u*.6));pose.scale.y*=max?3:spark?2.4:1.55;
@@ -144,7 +160,7 @@ export function cueFX(T,scene,stick,texture){
       set(arc,n++,hue)
      }
      prev.copy(next)
-    });
+    },spin);
     finish(arc,n)
    }
   }

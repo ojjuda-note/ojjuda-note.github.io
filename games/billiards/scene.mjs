@@ -1,6 +1,6 @@
-import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=8';
+import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
-import {lightCue,matchPools} from './cue-light.mjs?v=3';
+import {lightCue,matchPools} from './cue-light.mjs?v=4';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {paintImpulse} from './impulse.mjs?v=1';
@@ -738,7 +738,7 @@ export function build(canvas,carom){
  }
  for(const part of stick.children)part.castShadow=castShadows;
  const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
- const cueEffects=cueFX(T,scene,stick,texture);
+ const cueEffects=cueFX(T,scene,stick,texture),chargeClock=chargeMotion();
  const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
  // Without multisampling, a subpixel cylinder can disappear between rows.
  // Shade the same centreline on a narrow strip, with a one-pixel feather.
@@ -1052,7 +1052,8 @@ export function build(canvas,carom){
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
-   fibre(stick,shaftDir,s,litPools,litAmount);
+   const motion=chargeClock(s);
+   fibre(stick,shaftDir,s,litPools,litAmount,motion);
    if(guide&&s.block){
     // Give the player an orientation cue but never draw a playable trajectory
     // or a real shaft through an object ball.
@@ -1074,7 +1075,7 @@ export function build(canvas,carom){
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
    }
-   cueEffects(s,camera);
+   cueEffects(s,camera,motion);
    if(s.flightReplay&&!s.gapView&&!guide&&s.rollFrames){
     const j=(s.cue||0)*3,i=Math.floor(s.rollTime);
     const begin=Math.max(0,i-22),end=Math.min(s.rollFrames.length-1,i+5);
