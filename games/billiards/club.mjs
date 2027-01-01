@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=4';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=13';
-import {soundLibrary,variations,replayCursor,pocketSpeed} from './sound/studio.mjs?v=4';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=5';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=18';
 import {crowdVoice} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d40';
@@ -203,7 +203,7 @@ const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
 const ready=()=>!clip&&s.winner===null&&(host?host.ready():!s.turn||level<0);
 function toast(msg){hudKey='';note=msg;until=now()+2300;dirty=true}
 // Both game hosts use the same sampled table sounds. No result jingles.
-const library=soundLibrary(),pick=variations();
+const library=soundLibrary(),pick=variations(),remember=shotSounds();
 function prepareSound(){
  if(!enabled||document.hidden)return;
  for(const name of ['strike','surface','texture'])library.warm(name)
@@ -230,9 +230,10 @@ function roll(shot,at){
   if(!mix){rolling[slot]?.stop();rolling[slot]=null;return}
   if(!rollBus){rollBus=audio.createGain();rollBus.connect(output)}
   if(!rolling[slot]){
-   shot.cloth??=[];
-   const id=shot.cloth[slot]??=pick('roll',mix.speed/155);
-   const buffer=library.get(audio,id)??bufferFor(rollKey(hits.cue,slot));
+   const track=remember(shot.frames,'roll'+slot,()=>({
+    id:pick('roll',mix.speed/155),key:rollKey(hits.cue,slot)
+   }));
+   const buffer=library.get(audio,track.id)??bufferFor(track.key);
    rolling[slot]=clothVoice(audio,rollBus,buffer,mix)
   }
   rolling[slot].update(mix,t)
@@ -325,7 +326,7 @@ function unlock(){
 }
 addEventListener('pointerdown',unlock);
 addEventListener('keydown',unlock);
-function sound(type,v,ball){
+function sound(type,v,ball,event){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
  if(type==='rail'&&ball?.reject)type='reject';
@@ -334,12 +335,14 @@ function sound(type,v,ball){
   const t=audio.currentTime;
   if(type==='cue'){burstAt=-1;burst=0}
   if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
-  const mix=contactMix(type,v,hits[type]++,type==='hit'?burst++:0,library.loaded('surface'));
+  const {take,index}=remember(event,type,()=>({
+   take:pick(type,Math.min(1,v/155)),index:hits[type]++
+  }));
+  const mix=contactMix(type,v,index,type==='hit'?burst++:0,library.loaded('surface'));
   const src=audio.createBufferSource(),gain=audio.createGain(),pan=audio.createStereoPanner?.();
   const distance=distanceMix(ball&&table.audioDepth?.(ball.x,ball.z));
   mix.level*=distance.level;
   mix.cutoff*=distance.cutoff;
-  const take=pick(type,Math.min(1,v/155));
   src.buffer=library.get(audio,take)??bufferFor(mix.key);
   if((type==='cue'||type==='hit')&&library.loaded('strike'))mix.level*=type==='cue'?.73:.57;
   const filter=audio.createBiquadFilter();
@@ -364,7 +367,7 @@ function sound(type,v,ball){
    // The ball continues below the cloth. The same pan and distance follow
    // the channel without creating a second scoring or pocket event.
    try{
-    const tunnel=library.get(audio,pick('return'));
+    const tunnel=library.get(audio,remember(event,'return',()=>pick('return')));
     if(tunnel){
      const run=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
      run.buffer=tunnel;level.gain.value=.089*distance.level;
@@ -382,10 +385,10 @@ function sound(type,v,ball){
    try{
     const stroke=clip?.replay?clip:host?host.anim():clip;
     const spin=stroke?.contact;
-    if(stroke?.frames?.[1]?.height>0)sound('jump',v,ball);
-    const tip=tipMix(spin||[],Math.min(1,v/155),hits.cue-1);
+    if(stroke?.frames?.[1]?.height>0)sound('jump',v,ball,event);
+    const tip=tipMix(spin||[],Math.min(1,v/155),index);
     const dust=audio.createBufferSource(),level=audio.createGain(),pos=audio.createStereoPanner?.();
-    dust.buffer=library.get(audio,pick(tip.key.slice(0,-1)))??bufferFor(tip.key);dust.playbackRate.value=tip.rate;
+    dust.buffer=library.get(audio,remember(event,'tip',()=>pick(tip.key.slice(0,-1))))??bufferFor(tip.key);dust.playbackRate.value=tip.rate;
     level.gain.value=tip.level*distance.level;
     dust.connect(level);
     if(pos){pos.pan.value=pan.pan.value;level.connect(pos).connect(output)}
@@ -406,7 +409,8 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  // directly from its transmitted velocity in both playback paths.
  const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):
   kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
- return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
+ const sourceEvent=kind==='cue'?host.anim()?.frames:event;
+ return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50},sourceEvent)
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
@@ -745,7 +749,7 @@ function replaySound(shot,t){
  }
  shot.cursor(shot,t,(type,v,e)=>{
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
-  sound(type,v,at)
+  sound(type,v,at,e??shot.frames)
  });
  roll(shot,t)
 }
@@ -876,14 +880,14 @@ function tick(time){
  else if(clip){
   const t=clip.replay?Math.max(0,(clip.paused??time)-clip.start)*.03:liveFrame;
   if(!clip.replay&&time<clip.start){stroke=cueTravel(Math.max(0,1-(clip.start-time)/140));a=lastAim}
-  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue());if(clip.localStroke)feedback(lastStriker)}
+  else if(!clip.replay&&!clip.struck){clip.struck=true;sound('cue',lastStriker*155,cue(),clip.frames);if(clip.localStroke)feedback(lastStriker)}
   // A slow frame can cross both the pocket event and the end of the shot.
   // Sample at contact time so the sound stays at the impact, even on a skip.
   while(!clip.replay&&clip.event<clip.events.length&&
     (t>=clip.frames.length||clip.events[clip.event].t<=t/60)){
    const e=clip.events[clip.event++];
    if(e.v>0||e.type==='pot'){
-    if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(clip.base,clip.frames,e));
+    if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(clip.base,clip.frames,e),e);
    }
   }
   if(t>=duration(clip)){

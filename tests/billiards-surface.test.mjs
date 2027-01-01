@@ -89,3 +89,18 @@ test('return chutes never consume reserved slots during a three-ball drop',()=>{
   pool.stop();assert.equal(count,0)
  }
 });
+
+import {shotSounds} from '../games/billiards/sound/studio.mjs';
+test('replays and cuts reuse the original samples without modifying a shot or advancing the draw',()=>{
+ const select=shotSounds(),frames=Object.freeze([]),event=Object.freeze({t:'pocket',s:10,b:2});
+ let calls=0;
+ const draw=()=>++calls;
+ const play=(f,e)=>[select(f,'cue',draw),select(f,'tip',draw),select(f,'roll0',draw),
+  select(f,'roll1',draw),select(e,'pot',draw),select(e,'return',draw)];
+ const first=play(frames,event);
+ assert.deepEqual(first,[1,2,3,4,5,6]);
+ for(let i=0;i<10;i++)assert.deepEqual(play(frames,event),first);
+ assert.deepEqual(play([],{...event}),[7,8,9,10,11,12]);
+ assert.equal(calls,12);
+ assert.notEqual(select(null,'cue',draw),select(null,'cue',draw))
+});

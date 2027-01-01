@@ -66,6 +66,20 @@ export function variations(random=Math.random){
  }
 }
 
+// Cache choices, never audio buffers, on the identity of the event or
+// frame array. Seeking and changing replay cameras must not draw again.
+// Weak keys leave the solver data and the saved shot format untouched.
+export function shotSounds(){
+ const choices=new WeakMap();
+ return (event,layer,choose)=>{
+  if(!event)return choose();
+  let layers=choices.get(event);
+  if(!layers){layers=new Map();choices.set(event,layers)}
+  if(!layers.has(layer))layers.set(layer,choose());
+  return layers.get(layer)
+ }
+}
+
 // Older world pocket events omit velocity. Both the live bridge and
 // replay use the last moving segment, in local table units per second.
 export function pocketSpeed(frames,e){
