@@ -300,7 +300,15 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   assert.equal(await page.locator('#rule').textContent(),'샷 미션');
   assert.match(await page.locator('#left').textContent(),/1\/10/);
   const m=await page.locator('#power').boundingBox();
-  await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});await page.mouse.up();
+  await page.mouse.move(m.x+20,m.y+20);await page.mouse.down();await page.mouse.move(m.x+20,m.y+20-39,{steps:5});
+  const fill=await page.locator('#power i').evaluate(bar=>{
+   const style=getComputedStyle(bar);
+   return {opacity:style.opacity,paint:style.backgroundImage,width:bar.getBoundingClientRect().width/bar.offsetWidth}
+  });
+  assert.equal(fill.opacity,'1');
+  assert.match(fill.paint,/linear-gradient/);
+  assert(Math.abs(fill.width-.25)<.01);
+  await page.mouse.up();
   await page.getByRole('heading',{name:'미션 성공!'}).waitFor({timeout:7500});
   await page.waitForFunction(()=>document.querySelector('#right').textContent.includes('성공 1'));
   const stats=await page.locator('#perfText').textContent();

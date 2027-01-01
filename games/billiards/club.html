@@ -228,7 +228,8 @@ body:has(#precision[open]) footer{visibility:hidden}
 #precision #precisionShoot{flex:1.6;background:linear-gradient(150deg,#ffe5b3,#e1ad5f);border-color:#f8dfaf}
 #precision.maximum #precisionShoot{background:linear-gradient(150deg,#e1ffff,#7bdefc);border-color:#ceffff}
 #precision.maximum{border-color:#8ce4f3;box-shadow:0 0 14px #4dc6f538}
-#power i{background:linear-gradient(90deg,#ffe4bc,var(--charge-ink,#ffc76b));opacity:.9}
+/* Keep the moving fill opaque so the first drag needs no translucent layer. */
+#power i{background:linear-gradient(90deg,#ffe4bc,var(--charge-ink,#ffc76b))}
 #power.charging{box-shadow:inset 0 -4px 0 var(--charge-ink,#ffb458)}
 @media (max-width:350px){
  #precision[open]{column-gap:6px;padding-inline:10px}
@@ -637,6 +638,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d142&rev=pocket1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d143&rev=pocket1').catch(e=>{console.error(e);failed()})
 </script></html>
 
