@@ -14,7 +14,8 @@ test('mission course through all 10 stages',async()=>{
  let shown;
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
- Object.assign(w,await import('../games/billiards/flair.mjs'));
+ Object.assign(w,await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
+ const createCrowd=w.crowdVoice;let crowdPlayer;w.crowdVoice=()=>crowdPlayer=createCrowd();
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -25,7 +26,11 @@ test('mission course through all 10 stages',async()=>{
    power.click();el('strength').value='5';el('precisionShoot').click();
    step(time+180);step(time+25000);
    assert.equal(el('title').textContent,'다시 도전');
-   el('new').click();step(time+10)
+   let stopped=0,disconnected=0;
+   const gain={connect(){},disconnect(){disconnected++}};
+   const voice={connect(){return gain},start(){},stop(){stopped++},disconnect(){disconnected++}};
+   crowdPlayer.play(voice,gain,{});
+   el('new').click();assert.equal(stopped,1,'retry stops previous crowd sound');assert.equal(disconnected,2);step(time+10)
   }
   const c=shown.balls[0];
   const e={pointerId:1,timeStamp:time+1000,clientX:c.x+10*Math.sin(a),clientY:c.z-10*Math.cos(a)};
@@ -63,7 +68,7 @@ for(const roll of [.05,.38,.82])test('optional sideline advice, response and hig
  Object.defineProperty(w.performance,'now',{value:()=>time});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
- Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/flair.mjs'));
+ Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=n=>{time+=n;tick(time)};

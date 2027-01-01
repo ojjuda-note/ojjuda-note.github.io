@@ -347,6 +347,7 @@ function react(won){
  reaction.hidden=false
 }
 function start(retry=false){
+ crowdPlayer.stop();
  if(!retry){attempt=0;previous=null;showTrail=false}
  hudKey="";summary="";lastFrame=null;intervals=[];
  if(host){sync();return}
@@ -1054,7 +1055,7 @@ $('restartCourse').onclick=()=>{
  missionIndex=0;saveStage(0);panel.close();start()
 };
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
-$('new').onclick=()=>{panel.close();if(host)host.again();else{
+$('new').onclick=()=>{panel.close();if(host){crowdPlayer.stop();host.again()}else{
  if(mission&&missionWon){
   if(missionIndex+1<missionStages.length)missionIndex++;
   else {missionIndex=0;saveStage(0)}

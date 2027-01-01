@@ -14,7 +14,7 @@ for(const kind of ['pool8','carom4','carom3'])test(kind+' online bridge cancels 
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.guideSegments=(await import('../games/billiards/physics.mjs')).guideSegments;
  w.targets=()=>[1];w.build=()=>({eye:()=>false,angles:()=>[0,0],zoomLevel:()=>1,draw(){}});
- Object.assign(w,await import('../games/billiards/flair.mjs'));
+ Object.assign(w,await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  tick(1);
  const p=el('power'),down={pointerId:3,x:22,y:90},up={...down,y:22};
