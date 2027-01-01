@@ -59,6 +59,16 @@ const sdk = `window.supabase={createClient:()=>{
    assert.match(await page.title(),/오쭈다 마음/);
    assert.match(await card.innerText(),/오늘은 잠깐 걸으면서/);
    await page.evaluate(()=>document.fonts.ready);
+   // A fit-content quote must be centered as a box, not merely center its text.
+   for (const width of [320,390,681,1024]) {
+     await page.setViewportSize({width,height:844});
+     const boxes=await page.locator('#feed-list .photo-card .card-quote').evaluateAll(quotes=>quotes.map(q=>{
+       const a=q.closest('.photo').getBoundingClientRect(),b=q.getBoundingClientRect();
+       return {offset:Math.abs((a.left+a.right-b.left-b.right)/2),overflow:q.scrollWidth>q.clientWidth+1};
+     }));
+     assert.ok(boxes.length>=2&&boxes.every(b=>b.offset<=1&&!b.overflow),JSON.stringify({width,boxes}));
+   }
+   await page.setViewportSize({width:390,height:844});
    const header=page.getByRole('link',{name:'오쭈다 마음 홈'});
    assert.equal(await header.isVisible(),true,'new logo is visible');
    await page.evaluate(()=>window.scrollTo(0,0));
