@@ -337,9 +337,9 @@ addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()}
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
-let pendingCue,bankAttack;
+let pendingCue,bankAttack,queuedRail;
 function silence(){
- bankAttack=null;pendingCue?.();
+ bankAttack=null;queuedRail=null;pendingCue?.();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -1408,6 +1408,22 @@ function replayPosition(reel,index,series){
  const span=reel.finish-reel.begin;
  return {cut:Math.min(2,Math.floor(index/span)),sample:reel.begin+index%span}
 }
+// A 5 ms gap can straddle two refreshes. Schedule the paired cushion
+// on the audio clock as soon as the hit arrives. The replay cursor still
+// advances at visual time, so a seek between contacts hears the rail.
+function replayContact(shot,t,type,v,e){
+ const {events,frames,base,world}=shot;
+ if(e&&queuedRail===e){queuedRail=null;return}
+ const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
+ sound(type,v,at,e??frames,events);
+ if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
+    bankAttack?.events!==events||bankAttack.frame!==e.bankTime)return;
+ const rail=events[1];
+ if(rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>t+1e-9)||
+    rail.bankTime>(shot.reel?.finish??frames.length))return;
+ const point=contactPoint(base,frames,rail,true);
+ if(sound('rail',Math.max(.01,rail.v/10),point,rail,events))queuedRail=rail
+}
 function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
  const start=!shot.cursor||shot.audioCut!==shot.cut;
@@ -1415,6 +1431,7 @@ function replaySound(shot,t,ending=false,balls){
  // A seek, restart or new tape must still discard the previous mix.
  const nextAngle=shot.reel&&shot.cursor&&shot.seekAt==null&&shot.cut===shot.audioCut+1;
  if(start){
+  queuedRail=null;
   // Prime at the selected instant, not at the next animation callback.
   // A contact between those two instants still belongs to this replay.
   const seek=replayPosition(shot.reel,shot.seekAt??0,shot.series);
@@ -1431,10 +1448,7 @@ function replaySound(shot,t,ending=false,balls){
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
- shot.cursor(shot,t,(type,v,e)=>{
-  const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
-  sound(type,v,at,e??shot.frames,shot.events)
- });
+ shot.cursor(shot,t,(type,v,e)=>replayContact(shot,t,type,v,e));
  if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){

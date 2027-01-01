@@ -421,3 +421,39 @@ test('desktop audio can prepare before a press without output, and first input s
  const retry=setup(null,true,true,'running',true);retry.idle();retry.unlock();
  assert.deepEqual(retry.calls,['create','create','connect'])
 });
+
+test('a tight replay bank schedules the cushion once across refreshes, respecting pause, seek and trims',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function(`
+  let queuedRail,bankAttack,now;
+  const clip={replay:true},audio={},calls=[],contactPoint=(b,f,e)=>e.bankTime;
+  function sound(type,v,point,e,events){
+   if(e.bankTime!=null)calls.push([type,v,point,bankStart(e,events)]);
+   return true
+  }
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  ${src.slice(src.indexOf('function bankStart('),src.indexOf('function sound(type,'))}
+  ${src.slice(src.indexOf('function replayContact('),src.indexOf('function replaySound('))}
+  return {calls,tick(shot,t,sec){
+   audio.currentTime=sec;
+   shot.cursor(shot,t,(...args)=>replayContact(shot,t,...args))
+  },cancel(){queuedRail=bankAttack=null}}
+ `);
+ const hit={t:'hit',s:12,v:100,b:1,bankTime:1.25},rail={t:'cush',s:14,v:80,b:1,bankTime:1.4};
+ for(const mode of ['split','same','seek','trim','pause','online']){
+  const shot={cursor:replayCursor(mode==='seek'),base:{balls:[{}],online:mode==='online'},
+   events:[hit,rail],frames:Array(6),world:true};
+  if(mode==='trim')shot.reel={begin:0,finish:1.35};
+  const {calls,tick,cancel}=setup();
+  tick(shot,mode==='same'?1.5:1.3,2);
+  if(mode==='seek')assert.deepEqual(calls,[]);
+  else if(mode==='trim'||mode==='online')assert.deepEqual(calls,[['hit',10,1.25,2]]);
+  else assert.deepEqual(calls,[['hit',10,1.25,2],['rail',8,1.4,2.005]]);
+  if(mode==='trim')continue;
+  if(mode==='pause'){cancel();calls.length=0}
+  tick(shot,1.8,2.018);
+  assert.equal(calls.filter(c=>c[0]==='rail').length,1);
+  assert.equal(calls.at(-1)[3],['same','split'].includes(mode)?2.005:2.018)
+ }
+ assert.match(src,/function silence\(\)\{\s*bankAttack=null;queuedRail=null;/)
+});
