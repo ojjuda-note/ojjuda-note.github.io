@@ -4,7 +4,7 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,finishTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=16';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
-import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
+import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=23';
 import {crowdVoice} from './crowd.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d49';
@@ -343,7 +343,7 @@ function unlock(){
 }
 addEventListener('pointerdown',unlock);
 addEventListener('keydown',unlock);
-function sound(type,v,ball,event){
+function sound(type,v,ball,event,events){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running')return false;
  if(type==='rail'&&ball?.reject)type='reject';
@@ -357,10 +357,17 @@ function sound(type,v,ball,event){
  try{
   const t=audio.currentTime;
   if(type==='cue'){burstAt=-1;burst=0}
-  if(type==='hit'&&t-burstAt>.042){burstAt=t;burst=0}
-  // Half-speed replays stretch a rapid series across more audio frames.
-  // Reuse the original attenuation and micro-delay, including after a seek.
-  const rank=type==='hit'?burst++:0;
+  // Group by the solver timestamps used to select the audible hits.
+  // Only legacy calls without a tape need the audio clock.
+  let rank=0;
+  if(type==='hit'){
+   rank=hitOrder(events,event);
+   if(rank===-1)return true;
+   if(rank==null){
+    if(t-burstAt>.042){burstAt=t;burst=0}
+    rank=burst++
+   }
+  }
   const {take,index,cluster}=remember(event,type,()=>({
    take:library.choose(pick,type,Math.min(1,v/155)),index:hits[type]++,cluster:rank
   }));
@@ -441,7 +448,7 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  const v=kind==='cue'&&host.cuePower?155*Math.max(.025,host.cuePower(speed)):
   kind==='pot'&&event?pocketSpeed(frames,event):speed/10;
  const sourceEvent=kind==='cue'?host.anim()?.frames:event;
- return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50},sourceEvent)
+ return sound(kind,v,point||{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50},sourceEvent,host.anim()?.events)
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
@@ -900,7 +907,7 @@ function replaySound(shot,t,ending=false){
  }
  shot.cursor(shot,t,(type,v,e)=>{
   const at=e?contactPoint(shot.base,shot.frames,e,shot.world):shot.base.balls[shot.base.cue||0];
-  sound(type,v,at,e??shot.frames)
+  sound(type,v,at,e??shot.frames,shot.events)
  });
  if(!ending)roll(shot,t)
 }
@@ -921,7 +928,7 @@ function liveContacts(shot,t){
   const e=shot.events[shot.event++];
   if(e.type==='hit'&&!audibleHit(shot.events,e))continue;
   if(e.v>0||e.type==='pot'){
-   if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e);
+   if(e.type!=='off')sound(e.type,Math.max(.01,e.v),contactPoint(shot.base,shot.frames,e),e,shot.events);
   }
  }
  if(shot.struck)roll(shot,t);

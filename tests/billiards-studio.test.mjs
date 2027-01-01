@@ -146,8 +146,8 @@ import {contactMix} from '../games/billiards/impact.mjs';
 import {rack,shoot} from '../games/billiards/physics.mjs';
 test('a slow replay keeps the same attenuation, delay and tone on successive hits',()=>{
  const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- const start=club.indexOf('function sound(type,v,ball,event){');
- const mix=Function('remember','contactMix','contacts',`
+ const start=club.indexOf('function sound(type,v,ball,event,events){');
+ const mix=Function('remember','contactMix','contacts','hitOrder',`
   const hits={hit:0},audio={state:'running'},document={hidden:false};
   const library={choose:()=>null},pick=null,enabled=true,output=true;
   let burstAt=-1,burst=0;
@@ -155,8 +155,8 @@ test('a slow replay keeps the same attenuation, delay and tone on successive hit
    return mix
   }catch(e){throw e}
   }
-  return (e,t)=>{audio.currentTime=t;return sound('hit',e.v,null,e)}
- `)(shotSounds(),contactMix,{admits:()=>available});
+  return (e,t,list)=>{audio.currentTime=t;return sound('hit',e.v,null,e,list)}
+ `)(shotSounds(),contactMix,{admits:()=>available},hitOrder);
  let available=true;
  const events=shoot(rack(9),.03,.85).events.filter(e=>e.type==='hit'&&e.t>1&&e.t<1.115);
  assert(events.length>=3&&events.length<=8);
@@ -172,10 +172,20 @@ test('a slow replay keeps the same attenuation, delay and tone on successive hit
  assert.equal(mix(overflow,22),true);
  available=true;
  assert.equal(mix(overflow,23),true);
- assert.equal(mix({v:10},24).delay,0)
+ assert.equal(mix({v:10},24).delay,0);
+ // Each run has fresh event identities: memoization cannot hide timing drift.
+ for(const world of [false,true])for(const hz of [30,60,120])for(const rate of [1,2]){
+  const list=[5,29,31,34,54].map(step=>Object.freeze(world?
+   {t:'hit',s:step,v:70}:{type:'hit',t:step/600,v:70}));
+  const values=list.map(e=>mix(e,Math.ceil((world?e.s/600:e.t)*hz*rate)/hz,list));
+  assert.deepEqual(values.map(v=>v.delay),[0,.0015,0,.0015,.003]);
+  assert.equal(values[0].level,values[2].level);
+  assert.equal(values[1].level,values[3].level);
+  assert(values[4].level<values[3].level)
+ }
 });
 
-import {audibleHit,replayCursor} from '../games/billiards/sound/studio.mjs';
+import {audibleHit,hitOrder,replayCursor} from '../games/billiards/sound/studio.mjs';
 test('a crowded break keeps the first and strongest hits in tape order across hosts and replay speeds',()=>{
  const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
  const start=html.indexOf('var uh=500'),end=html.indexOf('var H0={}',start);
@@ -210,15 +220,17 @@ test('the attack survives equal-speed ties, zero-speed contacts and a new group 
   t:i===10?.043:i*.001,type:'hit',v:i===1?0:i===0?1:80
  })));
  assert.deepEqual(events.filter(e=>audibleHit(events,e)),[events[0],...events.slice(2,9),events[10]]);
+ assert.deepEqual(events.map(e=>hitOrder(events,e)),[0,-1,1,2,3,4,5,6,7,-1,0]);
+ assert.equal(hitOrder(undefined,events[0]),undefined);
  assert(audibleHit(undefined,events[0]))
 });
 
 test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
  const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
- const start=src.indexOf('function sound(type,v,ball,event){');
+ const start=src.indexOf('function sound(type,v,ball,event,events){');
  const blocked=new Set(),played=[];
  const node=()=>({gain:{},frequency:{},playbackRate:{},Q:{},connect:()=>node(),start(){}});
- const play=Function('remember','contacts','node','played',`
+ const play=Function('remember','contacts','node','played','hitOrder',`
   const audio={state:'running',currentTime:0,createBufferSource:node,createGain:node,createBiquadFilter:node};
   const document={hidden:false},enabled=true,output={},room=null,arcade=false,table={};
   const hits={hit:0,rail:0,reject:0,land:0,pot:0},library={choose:(_,k)=>k,get:(_,k)=>k};
@@ -226,7 +238,7 @@ test('a slow break replay cannot add muted cushions, landings or return channels
   let burstAt=-1,burst=0;
   ${src.slice(start,src.indexOf('// Use the impact frame',start))}
   return (type,event,reject=false)=>{sound(type,80,{x:0,z:0,reject},event);return played.splice(0)}
- `)(shotSounds(),{admits:k=>!blocked.has(k),track:s=>played.push(s.buffer)},node,played);
+ `)(shotSounds(),{admits:k=>!blocked.has(k),track:s=>played.push(s.buffer)},node,played,hitOrder);
  const shot=shoot(rack(8),-.027,1);
  const rail=shot.events.find(e=>e.type==='rail');
  assert(rail);

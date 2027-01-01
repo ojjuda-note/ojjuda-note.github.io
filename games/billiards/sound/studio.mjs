@@ -83,32 +83,39 @@ export function shotSounds(){
 // Select on the immutable physics tape, not on the audio clock. A dense
 // break can have 30 hits within 42 ms. Keep the first attack and the
 // strongest seven that follow. Playback still visits them in tape order.
-const skippedByTape=new WeakMap();
-export function audibleHit(events,event){
- if(!events||!event)return true;
- let skipped=skippedByTape.get(events);
- if(!skipped){
-  skipped=new Set();
+// Keep the original 42 ms groups even when a slow display batches multiple
+// impacts, or a replay starts halfway through a group. -1 means inaudible.
+const ordersByTape=new WeakMap();
+export function hitOrder(events,event){
+ if(!events||!event)return;
+ let order=ordersByTape.get(events);
+ if(!order){
+  order=new Map();
   let start=-Infinity;
   const group=[];
   function finish(){
    if(group.length>8){
     const rest=group.slice(1).sort((a,b)=>b.v-a.v);
-    for(let i=7;i<rest.length;i++)skipped.add(rest[i])
+    for(let i=7;i<rest.length;i++)order.set(rest[i],-1)
    }
+   let rank=0;
+   for(const e of group)if(!order.has(e))order.set(e,rank++);
    group.length=0
   }
   for(const e of events){
    if(e.type!=='hit'&&e.t!=='hit')continue;
-   if(!(e.v>0)){skipped.add(e);continue}
+   if(!(e.v>0)){order.set(e,-1);continue}
    const at=e.t==='hit'?e.s/600:e.t;
    if(at>start+.042){finish();start=at}
    group.push(e)
   }
   finish();
-  skippedByTape.set(events,skipped)
+  ordersByTape.set(events,order)
  }
- return !skipped.has(event)
+ return order.get(event)
+}
+export function audibleHit(events,event){
+ return hitOrder(events,event)!==-1
 }
 
 // Older world pocket events omit velocity. Both the live bridge and
