@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "events": [
     {
       "id": "gongju-gunbam-2026",
@@ -36307,7 +36307,7 @@
       "dateStatus": "confirmed",
       "start": "2027-01-01",
       "end": "2027-01-01",
-      "status": "scheduled",
+      "status": "cancelled",
       "region": "전북",
       "city": "군산시",
       "venue": "선양동 해돋이공원",
@@ -36316,15 +36316,17 @@
       "lng": null,
       "geoApprox": false,
       "locationStatus": "unmapped",
-      "summary": "선양동 해돋이공원에서 예술 공연과 새해 첫 일출을 함께 감상하는 문화제.",
-      "scheduleNote": "1/1 06:30 시작(보도 기준). 종료시간 공식 안내 확인.",
+      "summary": "2027년 1월 1일 선양동 해돋이공원에서 열릴 예정이던 문화제는 강풍·한파·눈 예보와 진입로 결빙 우려로 취소됐습니다.",
+      "scheduleNote": "2027-01-01 공식 행사 취소(군산시 2026-12-31 발표 보도).",
       "priceNote": "공식 안내 확인",
-      "accessNote": "방문 전 최신 공식 안내 확인.",
-      "sourceName": "전북특별자치도 관광마케팅종합지원센터",
-      "sourceUrl": "https://www.jbto.or.kr/ebom/index.htm?ab=&ebom=1736989773&page=&set=",
-      "sourceCheckedAt": "2026-12-28",
+      "accessNote": "공식 행사는 열리지 않았습니다. 개별 방문과 공식 행사 개최는 구분합니다.",
+      "sourceName": "전북제일신문(군산시 취소 발표 보도)",
+      "sourceUrl": "https://www.jbjnews.com/news/articleView.html?idxno=335788",
+      "sourceCheckedAt": "2027-01-01",
       "verificationSources": [
-        "https://www.jeollailbo.com/news/articleView.html?idxno=820959"
+        "https://www.jeollailbo.com/news/articleView.html?idxno=820959",
+        "https://www.jbto.or.kr/ebom/index.htm?ab=&ebom=1736989773&page=&set=",
+        "https://www.todayan.com/news/articleView.html?idxno=641885"
       ]
     },
     {
@@ -37197,6 +37199,103 @@
         "벚꽃",
         "봄축제",
         "군항제"
+      ]
+    },
+    {
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "unmapped",
+      "priceNote": "공식 안내 확인",
+      "sourceCheckedAt": "2027-01-01",
+      "id": "jeju-tamna-ipchungut-2027",
+      "title": "2027 탐라국입춘굿",
+      "start": "2027-02-02",
+      "end": "2027-02-04",
+      "region": "제주",
+      "city": "제주시",
+      "venue": "제주목 관아·관덕정 일원",
+      "address": "제주 제주시 관덕로 25·19 일원",
+      "summary": "입춘을 맞아 공동체의 안녕과 풍요를 기원하는 제주 전통 세시축제입니다.",
+      "scheduleNote": "제주민예총 공식 체험·판매 부스 모집 공지 기준 2/2~2/4, 부스 11:00~16:00(현장 여건에 따라 변경 가능). 의례별 시간은 공식 안내 확인.",
+      "accessNote": "세부 프로그램과 운영 변경 여부는 주최 측 최신 공지 확인.",
+      "sourceName": "제주민예총 공식 공지",
+      "sourceUrl": "https://www.jepaf.kr/notice/?bmode=view&idx=175381293",
+      "verificationSources": [
+        "https://www.koreajanchi.com/2026/11/2027-2-24.html"
+      ],
+      "tags": [
+        "입춘",
+        "전통문화",
+        "제주"
+      ]
+    },
+    {
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "planned",
+      "priceNote": "공식 안내 확인",
+      "sourceCheckedAt": "2027-01-01",
+      "id": "busan-oryundae-daljip-2027",
+      "title": "2027 오륜대 정월대보름 달집태우기(예정)",
+      "start": "2027-02-21",
+      "end": "2027-02-21",
+      "region": "부산",
+      "city": "금정구",
+      "venue": "오륜대 마을 들녘 일원(예정)",
+      "address": "부산 금정구 오륜동 일원",
+      "summary": "오륜발전협의회와 주민이 준비하는 마을 정월대보름 행사로, 주민들이 왕대나무 달집을 세우는 전통행사입니다.",
+      "scheduleNote": "2/21 14:00 시작 예정(2027-01-01 현장 보도). 종료시간·세부 장소 미확인.",
+      "accessNote": "주최 측 공식 공지 원문 미확인. 방문 전 최종 일정과 장소를 확인하세요.",
+      "sourceName": "아시아뉴스통신(오륜발전협의회 행사 예고 보도)",
+      "sourceUrl": "https://www.anewsa.com/detail.php?number=3233369",
+      "tags": [
+        "정월대보름",
+        "달집태우기",
+        "전통문화"
+      ]
+    },
+    {
+      "category": "local",
+      "section": "festival",
+      "dateStatus": "confirmed",
+      "status": "scheduled",
+      "lat": null,
+      "lng": null,
+      "geoApprox": false,
+      "locationStatus": "planned",
+      "priceNote": "공식 안내 확인",
+      "sourceCheckedAt": "2027-01-01",
+      "id": "yeongdeok-crab-festival-30-2027",
+      "title": "제30회 영덕대게축제(예정)",
+      "start": "2027-03-25",
+      "end": "2027-03-28",
+      "region": "경북",
+      "city": "영덕군",
+      "venue": "강구면 해파랑공원 일원(예정)",
+      "address": "경북 영덕군 강구면 해파랑공원 일원",
+      "summary": "영덕 대게를 주제로 먹거리와 체험을 준비하는 봄 축제입니다. 영덕군과 추진위원회 간담회에서 날짜와 행사장을 공유했습니다.",
+      "scheduleNote": "3/25~3/28 예정(2026-11-24 영덕군 간담회 발표 보도). 세부 프로그램과 시간표 미확인.",
+      "accessNote": "주최 측 공식 행사 공지 원문 미확인. 방문 전 최종 일정과 프로그램 확인.",
+      "sourceName": "KNS뉴스통신(영덕군 간담회 보도)",
+      "sourceUrl": "https://www.kns.tv/news/articleViewAmp.html?idxno=1027354",
+      "verificationSources": [
+        "https://www.cultureline.kr/home/contents/clnews/01.html?aseq=39084&bseq=1&cat=-1&mode=view&page=1&sk=&sv=",
+        "https://www.gukjenews.com/news/articleViewAmp.html?idxno=3762863"
+      ],
+      "tags": [
+        "대게",
+        "먹거리",
+        "봄축제"
       ]
     }
   ]
