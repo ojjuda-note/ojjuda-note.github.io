@@ -144,3 +144,28 @@ test('three cuts follow 9 before the late 1 at '+power+' archived='+archived,()=
  }
  assert.deepEqual(shot.next,before)
 });
+
+import {scoringRun,audienceMood} from '../games/billiards/reactions.mjs';
+test('an early eight or wrong first ball can sink without earning the success effects',()=>{
+ const arrange=Function('timeline','winningBall','missionCleared','scoringRun','mission','missionIndex',
+  "const $=()=>({}),arcade=true,followed=false,reducedFX=null,table={flat:true},Math={random:()=>.01,max:globalThis.Math.max};let quiet=0;"+
+  club.slice(club.indexOf('function arrange('),club.indexOf('function hit(p)'))+';return arrange');
+ for(const [rule,n,valid] of [[8,8,false],[9,9,false],[9,2,false],[8,1,true],[9,1,true]]){
+  const base={...rack(rule),shots:7,hand:false,balls:[{n:0,x:-1,z:0},{n,x:5,z:0},{n:n===1?rule:1,x:0,z:37}]};
+  const shot={...shoot(base,Math.PI/2,.4),base},before=structuredClone(shot.next);
+  const result=arrange(timeline,winningBall,missionCleared,scoringRun,false,0)(shot);
+  const data=timeline(result);
+  assert.equal(data.scored,valid);
+  assert.equal(data.accent,valid?'chick':'');
+  assert.equal(data.reel.n,n);
+  assert.deepEqual(result.next,before)
+ }
+ for(const [stage,expected] of [[0,true],[1,false]]){
+  const trial=arrange(timeline,winningBall,missionCleared,scoringRun,true,stage)(shotAt(0));
+  assert.equal(trial.scored,expected);
+  assert.equal(timeline(trial).accent,expected?'chick':'')
+ }
+ const data={reel:{t:12,title:'combo'},pots:[{n:7},{n:9}],scored:false};
+ assert.equal(audienceMood(data,12),'');
+ data.pots.push({n:0});assert.equal(audienceMood(data,12),'sigh')
+});

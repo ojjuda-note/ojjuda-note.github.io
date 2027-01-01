@@ -1,7 +1,7 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=4';
+import {flyBy,missSequence,shotResult,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=5';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=13';
+import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=14';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=5';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=19';
 import {crowdVoice} from './crowd.mjs?v=2';
@@ -577,6 +577,9 @@ function hud(){
 function arrange(shot){
  $('runBadge').hidden=true;
  shot.lottery=shot.demo||quiet||followed||!arcade||reducedFX?.matches?1:Math.random();
+ // Use the result already computed by the host, or the exact same
+ // mission and turn tests used at the end of a standalone shot.
+ if(!shot.world)shot.scored=mission?missionCleared(shot,missionIndex):scoringRun(null,shot).count>0;
  shot.winning=mission?undefined:winningBall(shot);
  const choice=timeline(shot);
  if(!shot.winning&&arcade&&!reducedFX?.matches&&!table.flat)shot.pass=closePass(shot);
@@ -610,6 +613,7 @@ function audience(shot,t){
   shot.heard=shot.cheered=true;
   const effect=timeline(shot).accent;
   if(timeline(shot).pots.some(p=>p.n===0))cheer('sigh');
+  else if(!shot.scored)shot.cheered=false;
   else if(['crowd','fire','meteor','lightning','ufo','chick'].includes(effect))
    cheer(effect==='crowd'||effect==='fire'?'applause':'surprise',shot.winning?1:.5);
   else if(timeline(shot).pots.length>=2)cheer('applause',.82)

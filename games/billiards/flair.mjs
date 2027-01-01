@@ -173,6 +173,10 @@ export function timeline(shot){
    accent=''
   }else if(pot&&!n){
    if(roll<.28)accent='void'
+  }else if(shot.scored===false){
+   // Keep the replay camera and pocket motion on a turnover or foul.
+   // Never present a potted ball as a success solely because it sank.
+   accent=''
   }else if(pot){
    if((combo||lucky||long||pot.bank)&&roll<.13)accent='ufo';
    else if(pot.clean&&roll<.09)accent='chick';
@@ -194,7 +198,7 @@ export function timeline(shot){
   reel={begin,finish,n,t,x,z,bearing:Math.atan2(x-u,z-w),title:accent==='crowd'?title:''}
  }
  if(accent==='spark')sparks.splice(1);else sparks.length=0;
- const data={marks,pots,sparks,end,reel,accent,frames,world,cue,targets:[...targets]};cache.set(frames,data);return data
+ const data={marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};cache.set(frames,data);return data
 }
 export function decorate(state,data,t,arcade,reduced){
  const particles=[],flares=[];
