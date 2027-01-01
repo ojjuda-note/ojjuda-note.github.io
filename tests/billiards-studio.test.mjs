@@ -581,25 +581,31 @@ test('local break lookahead respects solver times, cutoffs and cancellation',asy
    cue:shot=>sound('cue',155,null,shot.frames,shot.events),
    deliver:(shot,from=0,end)=>{output={};for(const e of shot.events.slice(from,end))tableContact(shot,'hit',e.v/10,e)}}
  `);
-  for(const power of [.25,.55,.85,1])for(const mode of ['live','replay','drift','mission','later']){
-  const base=rack(9),shot={...shoot(base,0,power),base,event:0,replay:mode==='replay'||mode==='drift'};
+ for(const rule of [8,9])for(const power of [.25,.55,.85,1])for(const mode of ['live','replay','drift','mission','later','cancel','pause','observer','online']){
+  const base=rack(rule),shot={...shoot(base,0,power),base,event:0,replay:mode==='replay'||mode==='drift'};
   const {events}=shot;
   const group=events.filter(e=>e.type==='hit'&&e.t-events[0].t<=.042&&audibleHit(events,e));
   assert.equal(group.length,8);
   if(mode==='later')base.shots=1;
+  if(mode==='online')base.online=true;
+  if(mode==='pause')shot.paused=0;
   const voices=contactVoices(),u=setup(voices,shotSounds(),hitOrder,audibleHit,contactMix,mode==='mission');
+  u.host.watching=mode==='observer';
   u.cue(shot);voices.stop();u.calls.length=0;
   const scale=shot.replay?2:1,target=1+events[0].t*scale;
   const drift=mode==='drift' ? .032 : 0;
   u.audio.currentTime=target-.035-drift;
   u.prepareBreak(shot,60*(events[0].t-.035/scale));
-  if(mode==='mission'||mode==='later'){
+  if(['mission','later','pause','online','observer'].includes(mode)){
    assert.equal(u.calls.length,0);assert.equal(u.breakVoices.size,0);continue
   }
   assert.equal(u.calls.length,8);
   for(const [i,hit] of group.entries()){
    const offset=[0,72,144,216,288,384,480,576][i]/48000;
    assert.ok(Math.abs(u.calls[i].t-(1+hit.t*scale+offset-drift))<1e-9)
+  }
+  if(mode==='cancel'){
+   u.silence();assert.equal(u.breakVoices.size,0);assert(u.calls.every(c=>c.stop));continue
   }
   if(shot.replay)u.deliver(shot,0,events.indexOf(group[7])+1);
   else u.liveContacts(shot,group[7].t*60+1e-7);
@@ -670,6 +676,16 @@ test('local replay stalls preserve the cue and first contacts without changing o
   assert.deepEqual(calls,['cue','hit']);
   assert.ok(Math.abs(clock.at-2-(shot.start-1000)/1000)<1e-9);
   assert.ok(shot.lastTape>22&&shot.lastTape<24)
+ }
+ for(const delay of [0,13,74,153,199,260]){
+  const elapsed=read(null,null);
+  const shot={base:{},replay:true,start:400,frames:[]};
+  assert.equal(elapsed(shot,400+delay),0);
+  assert.equal(shot.start,400+delay);
+  assert.equal(elapsed(shot,450+delay),1.5);
+  const seek={base:{},replay:true,seekAt:12,start:0,frames:[]};
+  assert.ok(Math.abs(elapsed(seek,410)-12.3)<1e-9);
+  assert.equal(seek.start,0)
  }
  const other={at:3,frames:[]},elapsed=read(null,other);
  const shot={base:{},start:0,frames:[]};

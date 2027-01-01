@@ -1419,8 +1419,11 @@ function replayTime(shot,time){
  const rate=replayRate(shot);
  let raw=Math.max(shot.seekAt??0,((shot.paused??time)-shot.start)*rate);
  if(shot.base?.online||host?.online||host?.watching||shot.reel||shot.demo)return raw;
+ // Start full local replays at contact even if closing the menu costs
+ // less than six frames. Later stalls still advance one visible sample.
+ const first=shot.replay&&shot.lastTape==null&&shot.seekAt==null;
  const previous=shot.seekAt??shot.lastTape??0;
- if(raw-previous>=6){
+ if(raw-previous>=6||first&&raw>0){
   const next=previous+(shot.lastTape==null||shot.seekAt!=null?0:1);
   const lost=(raw-next)/rate;
   shot.start+=lost;
@@ -1453,11 +1456,11 @@ function tableContact(shot,type,v,e,planned){
  // Keep the physical intervals in addition to the mixer's attack spacing.
  // Without a cue clock, group only contacts on the current tick.
  if(type==='hit'&&!base.online&&!base.carom&&base.shots===0&&e&&e.bankTime==null&&
-    (world||base.rule===9&&!mission)){
+    (world||!mission&&(base.rule===8||base.rule===9))){
   if(breakVoices.delete(e))return true;
   if(e===events[0]&&(world||planned!=null)){
    breakVoices.clear();
-   // Embedded shots count 600 ticks per second. Standalone 9-ball stores seconds.
+   // Embedded shots count 600 ticks per second. Both standalone racks store seconds.
    const stamp=hit=>world?hit.s:hit.t;
    const limit=planned==null?0:world?25:.042;
    const group=[];
@@ -1525,7 +1528,7 @@ function prepareBreak(shot,at){
  if(!cue||cue.frames!==shot.frames)return;
  const first=shot.events?.[0];
  const target=shot.world?first?.s/10:first?.t*60;
- if((!shot.world&&(shot.base.rule!==9||mission))||shot.base.online||shot.base.carom||
+ if((!shot.world&&(mission||shot.base.rule!==8&&shot.base.rule!==9))||shot.base.online||shot.base.carom||
     shot.base.shots!==0||shot.paused!=null||shot.reel||shot.demo||host?.watching||host?.online||
     (shot.world?first?.t:first?.type)!=='hit'||first.bankTime!=null||!(first.v>0)||!(target>at)){
   breakCue=null;return
@@ -1566,6 +1569,12 @@ function replaySound(shot,t,ending=false,balls){
  }
  // Muting advances the tape silently. A pause retires the audio nodes
  // but leaves the next contact intact, even without a pointer unlock.
+ if(start&&shot.lastTape===0&&t===0&&!shot.reel&&!shot.demo&&
+    !shot.base?.online&&!host?.online&&!host?.watching){
+  // The first render itself can be slow. Anchor before starting the
+  // cue sound, without changing a seek, a pause, or subsequent frames.
+  shot.start=Math.max(shot.start,now())
+ }
  if(!enabled||!audio)return shot.cursor(shot,t,()=>{});
  if(start&&!nextAngle)resetPlayback();
  else{
