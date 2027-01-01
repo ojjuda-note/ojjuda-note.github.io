@@ -16,7 +16,7 @@ import {panels} from './millwork.mjs?v=1';
 import {skyPass} from './room-pass.mjs?v=2';
 import {backdrop,atmosphere} from './panorama.mjs?v=3';
 import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
-import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
+import {motionBudget,motionShadows,softwareRasterizer} from './render-budget.mjs?v=5';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
 import {R,holes,guideSegments} from './physics.mjs?v=3d31';
@@ -536,10 +536,12 @@ export function build(canvas,carom){
   }
  }
  // Batch only fixed, opaque table trim. Keep the deforming cushions separate.
- if(software&&renderer.capabilities.isWebGL2){
+ if(renderer.capabilities.isWebGL2){
   const groups=new Map();
   for(const item of scene.children){
    if(!item.isMesh||item.material.transparent||item.receiveShadow)continue;
+   // Cull high-detail pocket rings individually in close-up camera views.
+   if(!software&&item.geometry!==unitBox&&item.geometry!==unitCylinder)continue;
    const id=item.geometry.id+'-'+item.material.id;
    if(!groups.has(id))groups.set(id,[]);
    groups.get(id).push(item)
@@ -845,6 +847,7 @@ export function build(canvas,carom){
   dirty=true
  }
  const budgetForFrame=motionBudget();
+ const updateShadows=motionShadows(renderer.shadowMap,scene.children);
  let motionScale=1,stalls=0,recovery=0,constrained=false;
  // On persistent GPU stalls, reduce only moving frames. Aiming stays sharp.
  function movingScale(time,active){
@@ -957,8 +960,7 @@ export function build(canvas,carom){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
    const scale=movingScale(t,(playing||!!s.closing||s.arrivalProgress!=null||!!s.stage||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
-    // On slow devices skip the shadow pass while moving. Restore when aiming.
-    renderer.shadowMap.enabled=castShadows&&scale>.85;
+    updateShadows(scale);
     motionScale=scale;resolution(innerWidth,innerHeight);dirty=true
    }
    if(zoomTween){
