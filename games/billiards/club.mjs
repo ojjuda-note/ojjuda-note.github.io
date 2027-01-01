@@ -2,7 +2,7 @@ let lastFrame=null,intervals=[],summary="";
 import {flyBy,shotResult,audienceMood,scoringRun,validRecord} from './reactions.mjs?v=1';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView} from './flair.mjs?v=7';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices} from './impact.mjs?v=8';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices} from './impact.mjs?v=9';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
 import {build,overhead} from './scene.mjs?v=3d34';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
@@ -210,11 +210,18 @@ const contacts=contactVoices();
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
- if(!enabled||document.hidden){endRoll();crowdPlayer.stop();contacts.stop();burstAt=-1;burst=0}
+ const silent=!enabled||document.hidden;
+ if(silent){
+  endRoll();crowdPlayer.stop();contacts.stop();room?.dispose();room=null;burstAt=-1;burst=0
+ }
  if(!volume)return;
  const t=audio.currentTime;
  volume.gain.cancelScheduledValues(t);
- volume.gain.setTargetAtTime(enabled&&!document.hidden?1:0,t,.004);
+ if(silent)volume.gain.setValueAtTime(0,t);
+ else{
+  volume.gain.setTargetAtTime(1,t,.004);
+  if(!room)try{room=roomBus(audio,output)}catch{room=null}
+ }
 }
 const spectators=crowdBuffers(async name=>{
  const response=await fetch('./'+name+'.mp3');
@@ -259,7 +266,7 @@ function unlock(){
    output.threshold.value=-12;output.knee.value=7;output.ratio.value=6;
    output.attack.value=.002;output.release.value=.09;
    volume=audio.createGain();output.connect(volume).connect(audio.destination);syncVolume();
-   try{room=roomBus(audio,output)}catch{room=null}
+
   }
   loadCrowd();
   if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}

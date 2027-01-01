@@ -58,11 +58,11 @@ export function roomBus(ctx,output){
   const delay=ctx.createDelay(.08),pan=ctx.createStereoPanner(),gain=ctx.createGain();
   pan.pan.value=side;
   damp.connect(delay).connect(pan).connect(gain).connect(output);
-  return {delay,gain}
+  return {delay,pan,gain}
  });
- let active='';
+ let active='',disposed=false;
  return {send,set(place){
-  if(active===place)return;
+  if(disposed||active===place)return;
   active=place;
   const [left,right,level,hz]=place==='grand'?[.023,.038,.104,3150]:
    place==='lake'?[.011,.027,.026,2450]:[.009,.016,.069,3600];
@@ -71,6 +71,11 @@ export function roomBus(ctx,output){
    delay.delayTime.value=i?right:left;
    gain.gain.value=i?level*.68:level
   })
+ },dispose(){
+  if(disposed)return;
+  disposed=true;
+  // Retire delay nodes, including reflections queued before mute.
+  for(const node of [send,damp,...taps.flatMap(t=>[t.delay,t.pan,t.gain])])node.disconnect();
  }}
 }
 

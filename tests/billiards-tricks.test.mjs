@@ -92,3 +92,22 @@ test('near-pass scene displays seconds and returns to its interpolated frame',()
  assert(clip.focus.label.startsWith('0.30초'));
  assert(Math.abs((clip.paused-clip.start)*.03-last.pass.t)<1e-8)
 });
+
+test('muting retires every old reflection node before sound is restored',()=>{
+ const nodes=[];
+ function node(type){
+  const n={type,pan:{},delayTime:{},gain:{},frequency:{},Q:{},links:new Set(),
+   connect(target){this.links.add(target);return target},
+   disconnect(){this.links.clear()}};
+  nodes.push(n);return n
+ }
+ const ctx={createDelay:()=>node('delay'),createStereoPanner:()=>node('pan'),createGain:()=>node('gain'),createBiquadFilter:()=>node('filter')};
+ const output=node('out'),old=roomBus(ctx,output);
+ old.set('grand');
+ assert.equal(nodes.filter(n=>n.links.has(output)).length,2);
+ old.dispose();old.dispose();
+ assert(nodes.every(n=>!n.links.size));
+ const fresh=roomBus(ctx,output);fresh.set('night');
+ assert.equal(nodes.filter(n=>n.links.has(output)).length,2);
+ assert.notEqual(fresh.send,old.send);
+});
