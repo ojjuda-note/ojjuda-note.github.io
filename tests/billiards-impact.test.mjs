@@ -313,3 +313,46 @@ test('only the displayed near pass brings the cue cloth forward within the share
  const air=Object.assign([...a],{height:.5});
  assert.equal(rollMix(air,b,false,0,{...table,audioClose:1},1)[0],null)
 });
+
+import {windBell} from '../games/billiards/impact.mjs';
+import {windStrike} from '../games/billiards/panorama.mjs';
+test('a bronze wind bell is a single cached, bounded transient on every mixer rate',()=>{
+ for(const sampleRate of [22050,44100,48000,96000]){
+  const bank=impactBank({sampleRate,createBuffer(n,len,rate){
+   assert.equal(n,1);assert.equal(rate,sampleRate);
+   const pcm=new Float32Array(len);return {getChannelData:()=>pcm}
+  }});
+  const a=bank('windBell').getChannelData(0);
+  assert.equal(a,bank('windBell').getChannelData(0));
+  assert(a.every(v=>Number.isFinite(v)&&Math.abs(v)<.76));
+  assert.equal(a[0],0);assert(Math.abs(a.at(-1))<.00001);
+  assert(a.slice(0,sampleRate*.01).some(v=>Math.abs(v)>.31));
+  assert(a.slice(sampleRate).every(v=>Math.abs(v)<.01))
+ }
+});
+test('only a visible gust crossing can strike once, with no catch-up on resume',()=>{
+ for(const step of [.08,.092,.125]){
+  const hits=[];
+  for(let t=0;t<66;t+=step){
+   const x=windStrike(t,t+step);if(x!=null)hits.push(x)
+  }
+  assert.deepEqual(hits,[.32,.68,.32,.68])
+ }
+ assert.equal(windStrike(2.5,2.6),.32);
+ for(const [a,b] of [[2.6,2.7],[0,22],[2.7,2.4],[17.79,17.79]])assert.equal(windStrike(a,b),undefined)
+});
+test('wind bell never stacks, drops muted tails and handles a missing stereo node',()=>{
+ const sources=[],nodes=[];
+ const make=()=>{const o={connect(n){this.dest=n},disconnect(){this.done=true}};nodes.push(o);return o};
+ const ctx={state:'running',createBufferSource(){
+  const src=Object.assign(make(),{start(){sources.push(src)},stop(){src.off=true}});return src
+ },createGain:()=>Object.assign(make(),{gain:{}}),createStereoPanner:()=>Object.assign(make(),{pan:{}})};
+ const bell=windBell(),out={},ring=x=>bell.ring(ctx,out,k=>{assert.equal(k,'windBell');return {}},x);
+ ring(-.4);ring(.2);assert.equal(sources.length,1);assert(sources[0].dest.dest.pan.value<0);
+ const old=sources[0].onended;bell.stop();bell.stop();assert(sources[0].off&&nodes.every(n=>n.done));
+ ring(.7);old();ring(0);assert.equal(sources.length,2);assert(sources[1].dest.dest.pan.value>0);
+ sources[1].onended();assert(nodes.every(n=>n.done));
+ ctx.state='suspended';ring(.3);ctx.state='running';ring(NaN);assert.equal(sources.length,2);
+ delete ctx.createStereoPanner;ring(1);assert.equal(sources[2].dest.dest,out);
+ bell.stop();assert(nodes.every(n=>n.done))
+});

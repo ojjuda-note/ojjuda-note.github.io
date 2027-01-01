@@ -134,3 +134,22 @@ test('background uses the same texture as the balls and stops uploads when pause
   assert.equal(scene.children.length,1);assert.equal(overlay.value,strip)
  }finally{globalThis.document=before}
 });
+test('panorama only rings on screen and follows the horizontal crop, not the aim line',()=>{
+ const before=globalThis.document;
+ const grad={addColorStop(){}};
+ const g=new Proxy({createRadialGradient:()=>grad,createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
+ try{
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  const sky=horizon(T,new T.Scene()),map=new T.Texture({width:1024,height:1792});
+  function listen(id,offset,width,live=true){
+   sky.set(map,id);map.offset.x=offset;map.repeat.x=width;
+   const hits=[];for(let t=0;t<=3100;t+=100)sky.tick(t,live,x=>hits.push(x));
+   return hits
+  }
+  assert.deepEqual(listen('hanok',0,1),[-.36]);
+  assert(Math.abs(listen('hanok',.95,.5)[0]-.48)<1e-6);
+  assert.deepEqual(listen('hanok',.55,.37),[]);
+  assert.deepEqual(listen('hanok',0,1,false),[]);
+  assert.deepEqual(listen('rain',0,1),[])
+ }finally{globalThis.document=before}
+});

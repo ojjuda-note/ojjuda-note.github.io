@@ -1,4 +1,4 @@
-import {hallName,backdrop,atmosphere,horizon,skyline} from './panorama.mjs?v=1';
+import {hallName,backdrop,atmosphere,horizon,skyline} from './panorama.mjs?v=2';
 import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=4';
@@ -955,7 +955,7 @@ export function build(canvas,carom){
   },
   home(){animateZoom(1,0,0)},
 
-  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambient=false){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambient=false,onChime){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
    const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
@@ -984,7 +984,7 @@ export function build(canvas,carom){
    }
    // Stop the horizon first while shooting, dragging or under GPU pressure.
    if(sky.tick(t,ambient&&!software&&!compact&&!constrained&&scale===1&&!playing&&
-      !reduced.matches&&!document.hidden&&!zoomTween&&!eyeChanged))dirty=true;
+      !reduced.matches&&!document.hidden&&!zoomTween&&!eyeChanged,onChime))dirty=true;
    if(!changed&&!dirty)return;
    const aimed=guide&&!s.block?previewGuide(s,a,contact,p):null;
    const pools=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);

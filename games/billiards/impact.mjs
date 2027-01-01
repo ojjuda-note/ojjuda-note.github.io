@@ -40,7 +40,7 @@ export function impactBank(ctx){
    // Keep the band-limited felt loops compact in memory. Web Audio handles
    // rate conversion during playback, including fractional pitch changes.
    const rate=Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
-   const pcm=kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
+   const pcm=kind==='windBell'?bellPCM(rate):kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
    const buffer=ctx.createBuffer(1,pcm.length,rate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -337,6 +337,46 @@ export function clothVoice(audio,output,buffer,mix){
    src.stop(t+.09)
   }
  }
+}
+
+// A single bronze impact, synthesized in place. Inharmonic modes have
+// independent decay times. No recording or music, and no repeating source.
+function bellPCM(rate){
+ const n=Math.round(rate*1.12),pcm=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  const t=i/rate,a=2*Math.PI*t;
+  const body=.32*Math.sin(a*1071)*Math.exp(-3.8*t)+.18*Math.sin(a*1074.8)*Math.exp(-4.9*t);
+  const rim=.16*Math.sin(a*2497)*Math.exp(-7.5*t)+.09*Math.sin(a*4186)*Math.exp(-14*t);
+  pcm[i]=(body+rim)*(1-Math.exp(-930*t))*Math.min(1,(n-1-i)/(rate*.08))
+ }
+ return pcm
+}
+export function windBell(){
+ let live=null;
+ function stop(){
+  if(!live)return;
+  const {src,release}=live;
+  release();
+  try{src.stop()}catch{}
+ }
+ function ring(ctx,output,bufferFor,x){
+  if(live||!output||ctx?.state!=='running'||!Number.isFinite(x))return;
+  let src,gain,pan;
+  const release=()=>{
+   if(live?.src===src)live=null;
+   if(src)src.onended=null;
+   src?.disconnect();gain?.disconnect();pan?.disconnect()
+  };
+  try{
+   src=ctx.createBufferSource();src.buffer=bufferFor('windBell');
+   gain=ctx.createGain();gain.gain.value=.047;
+   pan=ctx.createStereoPanner?.();
+   if(pan){pan.pan.value=.76*Math.max(-1,Math.min(1,x));gain.connect(pan)}
+   src.connect(gain);(pan||gain).connect(output);
+   live={src,release};src.onended=release;src.start()
+  }catch{release()}
+ }
+ return {ring,stop}
 }
 
 // Two damped chest transients with a faint, low-passed noise layer.

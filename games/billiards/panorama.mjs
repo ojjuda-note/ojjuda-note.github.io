@@ -132,6 +132,20 @@ export function backdrop(g,w,h,id,original){
 
 // Transparent strip covering just the horizon. Render at reduced resolution.
 // The game clock controls the cadence, including a static pose in 2D.
+// Two clappers under the eaves. A short gust pushes one to its rim.
+// Both the painted pose and the one-shot sound use the idle panorama clock.
+function gust(t,side){
+ const age=(t+33-(side>0?2.6:17.8))%33;
+ return age<1.65?Math.cos(age*13)*Math.exp(-2.65*age):
+  age>32.56?(.5+.5*Math.cos((33-age)*PI/.44)):0
+}
+export function windStrike(before,after){
+ if(!(after>before)||after-before>.126)return;
+ for(const side of [1,-1]){
+  const at=side>0?2.6:17.8;
+  if(Math.floor((before-at)/33)<Math.floor((after-at)/33))return side>0?.32:.68
+ }
+}
 export function atmosphere(g,w,h,id,t){
  const {band:b,dot,line,rect,glow,polygon,grad}=tools(g,w,h);
  const xAt=(i,s)=>frac(i*.618+s)*w;
@@ -219,7 +233,7 @@ export function atmosphere(g,w,h,id,t){
    line(cx,b*.3,cx,cy,'#522f25',1);
    polygon([[cx-6,cy+4],[cx-4,cy-3],[cx,cy-6],[cx+4,cy-3],[cx+6,cy+4]],'#346253');
    line(cx-6,cy+4,cx+6,cy+4,'#f4bd6c',1.2);
-   const sway=sin(t*1.9+d)*5;
+   const sway=sin(t*1.9+d)*2+gust(t,d)*d*7;
    line(cx,cy+4,cx+sway,cy+15,'#653729',.8);dot(cx+sway,cy+16,4,1.8,'#d87057',sway*.07);
    line(x,b*1.3,end,b*.21,'#264633',3);
    for(let j=0;j<12;j++)dot(end+d*8*sin(j),b*(.37+.06*j),12,2.1,'#31533f',sin(j+.32*t))
@@ -311,11 +325,21 @@ export function horizon(T,scene){
    const {offset,repeat}=still.value;
    uvBox.value.set(offset.x,offset.y,repeat.x,repeat.y);shade.value=amount
   },
-  tick(now,active){
+  tick(now,active,ring){
    if(!active){wasLive=false;return false}
    if(!wasLive){last=now;wasLive=true;return false}
    if(now-last<80)return false;
-   phase+=Math.min(125,now-last)*.001;last=now;paint();return true
+   const prev=phase;
+   phase+=Math.min(125,now-last)*.001;last=now;paint();
+   if(id==='hanok'&&ring){
+    const x=windStrike(prev,phase);
+    if(x!=null){
+     const {offset,repeat}=still.value;
+     const u=frac(x-offset.x)/repeat.x;
+     if(u<=1)ring(2*u-1)
+    }
+   }
+   return true
   }
  }
 }
