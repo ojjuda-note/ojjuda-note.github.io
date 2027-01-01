@@ -132,7 +132,10 @@ export function roomBus(ctx,output){
   if(disposed||active===place)return;
   active=place;
   const [left,right,level,hz]=place==='grand'?[.023,.038,.104,3150]:
-   place==='lake'?[.011,.027,.026,2450]:[.009,.016,.069,3600];
+   place==='lake'?[.011,.027,.026,2450]:place==='roof'?[.017,.034,.019,3250]:
+   place==='rain'?[.008,.019,.06,2700]:place==='orbit'?[.007,.022,.08,4100]:
+   place==='abyss'?[.018,.036,.052,1550]:place==='hotel'?[.021,.032,.092,3200]:
+   place==='lodge'?[.009,.023,.045,2300]:place==='hanok'?[.012,.025,.04,2900]:[.009,.016,.069,3600];
   damp.frequency.value=hz;
   taps.forEach(({delay,gain},i)=>{
    delay.delayTime.value=i?right:left;

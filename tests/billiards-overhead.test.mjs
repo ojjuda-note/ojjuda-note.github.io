@@ -88,3 +88,49 @@ test('flat chalk uses bounded deterministic particles, cleans up and leaves the 
  assert.deepEqual(render({...shot,age:1}),[]);assert.deepEqual(render(shot),strong);
  assert.equal(JSON.stringify(shot),before)
 });
+
+import {halls,hallName,atmosphere,horizon} from '../games/billiards/panorama.mjs';
+import * as T from '../games/billiards/three.module.min.js';
+import {readFileSync} from 'node:fs';
+test('every selectable backdrop has distinct motion, finite strokes and a deterministic still',()=>{
+ const select=readFileSync(new URL('../games/billiards/club.html',import.meta.url),'utf8').match(/<select id="venue".*?<\/select>/)[0];
+ assert.deepEqual([...select.matchAll(/<option value="(.*?)"/g)].map(m=>m[1]),halls);
+ assert.equal(hallName(true),'lake');assert.equal(hallName(false),'night');
+ assert.equal(hallName('invalid'),'night');
+ for(const [w,h] of [[512,896],[1024,455]]){
+  const record=(id,t)=>{
+   const points=[];
+   const g=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},
+    {get:(o,k)=>o[k]??((...args)=>{assert(args.every(Number.isFinite));points.push([k,...args])})});
+   atmosphere(g,w,h,id,t);return JSON.stringify(points)
+  };
+  const still=halls.map(id=>record(id,0));
+  assert.equal(new Set(still).size,10);
+  for(const [i,id] of halls.entries()){
+   assert.equal(record(id,0),still[i]);
+   assert.notEqual(record(id,.71),still[i],id)
+  }
+ }
+});
+test('background uses the same texture as the balls and stops uploads when paused',()=>{
+ const before=globalThis.document;
+ const grad={addColorStop(){}};
+ const g=new Proxy({createRadialGradient:()=>grad,createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
+ try{
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  const scene=new T.Scene(),sky=horizon(T,scene);
+  const map=new T.Texture({width:1024,height:1792});map.offset.set(.3,.06);map.repeat.set(.72,.94);
+  sky.set(map,'lake');sky.sync(.82);
+  const {still,overlay,uvBox,shade}=scene.children[0].material.uniforms;
+  assert.equal(still.value,map);assert.equal(shade.value,.82);
+  assert.deepEqual(uvBox.value.toArray(),[.3,.06,.72,.94]);
+  const rev=overlay.value.version;
+  assert(!sky.tick(0,true));assert(!sky.tick(79,true));assert(sky.tick(80,true));
+  for(let i=100;i<=2000;i+=10)assert(!sky.tick(i,false));
+  assert(!sky.tick(2010,true));assert(!sky.tick(2089,true));assert(sky.tick(2090,true));
+  assert.equal(overlay.value.version,rev+2);
+  const strip=overlay.value;
+  for(const id of halls)sky.set(new T.Texture({width:2432,height:1080}),id);
+  assert.equal(scene.children.length,1);assert.equal(overlay.value,strip)
+ }finally{globalThis.document=before}
+});

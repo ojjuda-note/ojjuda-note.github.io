@@ -27,13 +27,13 @@ test('room sends use bounded unequal delays and fall back on mono engines',()=>{
  }
  const bus=roomBus({createDelay:()=>node('delay'),createStereoPanner:()=>node('pan'),createGain:()=>node('gain'),createBiquadFilter:()=>node('filter')},node('out'));
  const signatures=new Set();
- for(const place of ['night','lake','grand']){
+ for(const place of ['night','lake','grand','roof','rain','orbit','abyss','lodge','hotel','hanok']){
   bus.set(place);
   const taps=nodes.filter(n=>n.type==='delay').map(n=>n.delayTime.value);
   assert(taps[0]>0&&taps[1]>taps[0]&&taps[1]<.04);
   signatures.add(taps.join(','))
  }
- assert.equal(signatures.size,3);
+ assert.equal(signatures.size,10);
  assert.equal(nodes.length,9)
 });
 

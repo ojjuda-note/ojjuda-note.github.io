@@ -1,3 +1,4 @@
+import {hallName,backdrop,atmosphere,horizon,skyline} from './panorama.mjs?v=1';
 import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=4';
@@ -5,7 +6,7 @@ import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
 import {paintImpulse} from './impulse.mjs?v=1';
-import {polish,flatMarkers} from './lacquer.mjs?v=2';
+import {polish,flatMarkers} from './lacquer.mjs?v=3';
 import {tapeRoll,previewPaint} from './tape-roll.mjs?v=3';
 import {motionBudget,softwareRasterizer} from './render-budget.mjs?v=4';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -47,8 +48,8 @@ function grand(g,w,h){
 function night(g,w,h){
  const plate=document.getElementById('skyArt');
  if(plate?.naturalWidth){
-  const horizon=w>h?.38:.29;
-  const width=Math.max(w,h*horizon*1.5/.65),height=width/1.5;
+  const horizon=(w>h?.31:.15)*.91;
+  const width=w,height=Math.min(width/1.5,h*horizon*2.2);
   g.fillStyle='#090f1f';g.fillRect(0,0,w,h);
   g.drawImage(plate,(w-width)*.5,h*horizon-height*.65,width,height);
   const fade=g.createLinearGradient(0,h*horizon,0,h*(horizon+.14));
@@ -87,13 +88,13 @@ function night(g,w,h){
  for(let i=.34*h;i<h;i+=12+(i/h)**2*34){g.fillStyle='#121727';g.fillRect(0,i,w,2)}
 }
 function lake(g,w,h){
- const y=Math.floor(h*(w>h?.27:.21)),sun=w*.68,sky=g.createLinearGradient(0,0,0,y);
+ const y=Math.floor(h*(w>h?.31:.15)*.88),sun=w*.68,sky=g.createLinearGradient(0,0,0,y);
  sky.addColorStop(0,'#263c60');sky.addColorStop(.64,'#d7a58e');sky.addColorStop(1,'#ffdc96');
  g.fillStyle=sky;g.fillRect(0,0,w,y);
- const glow=g.createRadialGradient(sun,y*.56,0,sun,y*.56,y*.54);
+ const glow=g.createRadialGradient(sun,y*.61,0,sun,y*.61,y*.54);
  glow.addColorStop(0,'#ffedc3');glow.addColorStop(1,'#ffae5900');
  g.fillStyle=glow;g.fillRect(0,0,w,y);
- g.fillStyle='#fff8d6';g.beginPath();g.arc(sun,y*.56,y*.082,0,tau);g.fill();
+ g.fillStyle='#fff8d6';g.beginPath();g.arc(sun,y*.61,y*.082,0,tau);g.fill();
  for(let i=0;i<4;i++){
   g.fillStyle=['#aa8584','#786879','#43556a','#193949'][i];
   g.beginPath();g.moveTo(0,y);
@@ -110,6 +111,14 @@ function lake(g,w,h){
   const depth=rnd()**2,x=rnd()*w,shine=Math.abs(x-sun)<(depth+.14)*w*.16*rnd();
   g.fillStyle=shine?'#ffe9ab99':i%2?'#06162722':'#eedbc51a';
   g.fillRect(x,y+depth*h*.36,3+depth*32*rnd(),.8+depth*2);
+ }
+}
+function panorama(id,flat=false){
+ return (g,w,h)=>{
+  const key=hallName(id);
+  seed=27;
+  backdrop(g,w,h,key,{night,grand,lake});
+  if(flat)atmosphere(g,w,h,key,0)
  }
 }
 function felt(g,w,h,carom){
@@ -423,7 +432,7 @@ export function build(canvas,carom){
  }
  const box=(x,y,z,w,h,d,m)=>part(unitBox,x,y,z,w,h,d,m);
  const cylinder=(x,y,z,r,h,m)=>part(unitCylinder,x,y,z,r,h,r,m);
- let city,day=false,keyLight;
+ let city,day='night',keyLight;
  let litPools,litAmount=0;
  scene.add(new T.HemisphereLight(0xfff6df,0x65787b,1.15));
  // Broad warm key and cool fill, preserving the ball colors under white light.
@@ -469,6 +478,7 @@ export function build(canvas,carom){
  });
  const ground=mesh(new T.PlaneGeometry(195,195),new T.MeshBasicMaterial({map:deck,transparent:true,depthWrite:false}),0,-22,0);
  ground.rotation.x=-Math.PI/2;
+ ground.material.opacity=.49;
  for(const sign of [-1,1]){
   box(0,-4.36,sign*55.02,44,1.84,.09,wood);
   box(sign*30.02,-4.36,0,.09,1.84,94,wood);
@@ -531,6 +541,7 @@ export function build(canvas,carom){
  const zone=mesh(new T.RingGeometry(.91,1,64),new T.MeshBasicMaterial({color:0x72ecff,side:T.DoubleSide}));
  zone.rotation.x=-Math.PI/2;zone.visible=false;
  // On small GPUs use half-size labels. Plain carom balls have no label.
+ const sky=horizon(T,scene);
  const compact=(navigator.deviceMemory??4)<4||renderer.capabilities.maxTextureSize<4096;
  const labelSize=compact?512:1024;
  const models=[],sphere=new T.SphereGeometry(R,compact?36:56,compact?24:36);
@@ -857,9 +868,9 @@ export function build(canvas,carom){
   // A single panorama per orientation. Never repeat the skyline in one view.
   if(!city||previous!==landscape){
    city?.dispose();seed=27;
-   const paint=day==='grand'?grand:day?lake:night;
+   const paint=panorama(day);
    city=landscape?texture(2432,1080,paint):texture(1024,1792,paint);
-   city.wrapS=T.RepeatWrapping;scene.background=city
+   city.wrapS=T.RepeatWrapping;sky.set(city,day)
   }
   const ratio=w/h*city.image.height/city.image.width;
   city.repeat.set(Math.min(1,ratio),Math.min(1,1/ratio));
@@ -884,8 +895,8 @@ export function build(canvas,carom){
   const c=city.image;grand(c.getContext('2d'),c.width,c.height);city.needsUpdate=true;dirty=true
  },{once:true});
  document.getElementById('skyArt')?.addEventListener?.('load',()=>{
-  if(day||!city)return;
-  const c=city.image;night(c.getContext('2d'),c.width,c.height);
+  if(!skyline(day)||!city)return;
+  const c=city.image;panorama(day)(c.getContext('2d'),c.width,c.height);
   city.needsUpdate=true;dirty=true
  },{once:true});
  // Three.js restores its buffers; force an idle table to be redrawn too.
@@ -894,10 +905,12 @@ export function build(canvas,carom){
   clearEffect:()=>art(null),orbit,preset,
   finishCue(i){maple.color.setHex([0xffffff,0x78fce6,0xe8aaff,0xffd459][i]);grip.color.setHex([0xffffff,0x6effd6,0xd792ff,0xffbd53][i]);dirty=true},
   venue(next){
+   next=hallName(next);
    if(day===next)return;
    day=next;ground.visible=day!=='grand';city.dispose();city=null;
-   keyLight.color.setHex(day==='grand'?0xffcf99:day?0xffdeb4:0xfff2d9);
-   keyLight.position.x=day?30:-30;
+   keyLight.color.setHex(({grand:0xffcf99,lake:0xffdeb4,abyss:0xc7f4ff,orbit:0xd2ddff,
+    hotel:0xffd7a4,lodge:0xffe1b5,hanok:0xffe1bf,rain:0xd3e3ff,roof:0xf9dff9})[day]??0xfff2d9);
+   keyLight.position.x=skyline(day)?-30:30;
    fit();dirty=true
   },
   eye:()=>eyeMode,
@@ -942,7 +955,7 @@ export function build(canvas,carom){
   },
   home(){animateZoom(1,0,0)},
 
-  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false){
+  draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambient=false){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
    const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
@@ -969,6 +982,9 @@ export function build(canvas,carom){
    if(goal!==tilt||heading!==yaw||eyeMix!==eyeTarget||eyeChanged){
     yaw=step(yaw,heading);tilt=step(tilt,goal);eyeMix=step(eyeMix,eyeTarget);position()
    }
+   // Stop the horizon first while shooting, dragging or under GPU pressure.
+   if(sky.tick(t,ambient&&!software&&!compact&&!constrained&&scale===1&&!playing&&
+      !reduced.matches&&!document.hidden&&!zoomTween&&!eyeChanged))dirty=true;
    if(!changed&&!dirty)return;
    const aimed=guide&&!s.block?previewGuide(s,a,contact,p):null;
    const pools=!reduced.matches&&s.matchLight&&(guide?matchPools(s,aimed,holes):litPools);
@@ -976,7 +992,7 @@ export function build(canvas,carom){
    const level=reduced.matches?0:step(litAmount,pools?1:0);
    litAmount=level;
    if(!level)litPools=null;
-   scene.backgroundIntensity=1-.34*level;
+   sky.sync(1-.34*level);
    dirty=level!==(pools?1:0);
    if(traceSource!==s.trace)practicePaths(s.trace);
    glow(s.flares);effects(s.particles);contacts(s.marks,motionScale<=.85,s);yieldRail(s.marks);
@@ -1047,7 +1063,7 @@ export function build(canvas,carom){
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
-   finishLight.sync(city,stick,shaftDir,s.block?.83:follow?.opacity??1,labelBlend,1-.33*level);
+   finishLight.sync(city,stick,shaftDir,s.block?.83:follow?.opacity??1,labelBlend,1-.33*level,sky);
    const motion=chargeClock(s);
    fibre(stick,shaftDir,s,litPools,litAmount,motion);
    if(guide&&s.block){
@@ -1170,7 +1186,7 @@ export function overhead(canvas,carom){
  el('cueView').textContent='샷 방향';
  el('panel').querySelector('b').textContent='OJJUDA　/　2D';
  let reel=null;
- let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day=false,dirty=true;
+ let w,h,dpr,ox,oy,base,z=1,rot=0,px=0,py=0,day='night',dirty=true;
  function fit(){
   w=innerWidth;h=innerHeight;
   if(!w||!h)return;
@@ -1184,13 +1200,13 @@ export function overhead(canvas,carom){
   base=Math.max(.5,rot?Math.min(width/112,height/62):Math.min(width/62,height/112));
   z=1;px=py=0;dirty=true;
   bg.width=1024;bg.height=w>h?560:1792;
-  (day==='grand'?grand:day?lake:night)(bg.getContext('2d'),bg.width,bg.height)
+  panorama(day,true)(bg.getContext('2d'),bg.width,bg.height)
  }
  fit();addEventListener('resize',fit);
  let wood='#edc386';
- el('arenaArt')?.addEventListener?.('load',()=>{if(day==='grand'){grand(bg.getContext('2d'),bg.width,bg.height);dirty=true}},{once:true});
+ el('arenaArt')?.addEventListener?.('load',()=>{if(day==='grand'){panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true}},{once:true});
  el('skyArt')?.addEventListener?.('load',()=>{
-  if(!day){night(bg.getContext('2d'),bg.width,bg.height);dirty=true}
+  if(skyline(day)){panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true}
  },{once:true});
  function point(x,y){
   const a=(x-ox-px)/(base*z),b=(y-oy-py)/(base*z);
@@ -1214,7 +1230,10 @@ export function overhead(canvas,carom){
    return Math.max(-.9,Math.min(.9,2*offset/w))
   },
   finishCue(i){wood=['#edc386','#66edd4','#d5a6ff','#ffcf49'][i];dirty=true},
-  venue(next){day=next;fit()},focus,home(){focus(1,0,0)},
+  venue(next){
+   day=hallName(next);
+   panorama(day,true)(bg.getContext('2d'),bg.width,bg.height);dirty=true
+  },focus,home(){focus(1,0,0)},
   preset(mode,a,c){fit();if(mode==='cue'){rot=-a;focus(2,c.x,c.z)}},
   orbit(dx){const c=point(ox,oy);rot+=dx*.007;focus(z,c.x,c.z)},
   zoom(f,x,y,dx,dy){

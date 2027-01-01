@@ -9,9 +9,9 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
-import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=26';
+import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=27';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d57';
+import {build,overhead} from './scene.mjs?v=3d58';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -185,7 +185,7 @@ if(lightView)lightView.onclick=()=>{
  table.clearEffect();
  useTable(light);
  try{localStorage.setItem(viewKey,light?'1':'0')}catch{}
- table.venue(venue.value==='grand'?'grand':venue.value==='lake');
+ table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
  dirty=true;panMode=false;hudKey='';openMenu()
 };
@@ -193,7 +193,7 @@ const venue=$('venue');
 function setVenue(){
  document.body.dataset.hall=venue.value;
  if(venue.value==='grand'&&!$('arenaArt').src)$('arenaArt').src='./grand.webp';
- table.venue(venue.value==='grand'?'grand':venue.value==='lake');
+ table.venue(venue.value);
  if(tour)table.finishCue?.(tour.record.cue);
  document.title=venue.selectedOptions[0].textContent+' · 오쭈다 3D 당구';
 }
@@ -202,7 +202,7 @@ venue.onchange=()=>{
  if(!tour)try{localStorage.setItem('ojjuda.billiards.venue',venue.value)}catch{}
 };
 if(tour){venue.value='grand';setVenue()}
-else try{const saved=localStorage.getItem('ojjuda.billiards.venue');if(['lake','grand'].includes(saved)){venue.value=saved;setVenue()}}catch{}
+else try{const saved=localStorage.getItem('ojjuda.billiards.venue');if(saved&&saved!=='night'&&[...venue.options].some(o=>o.value===saved)){venue.value=saved;setVenue()}}catch{}
 let moving=false,panMode=false,orbitOrigin=null,readout='',hudKey='',contact=[0,0],lastStriker=0,lastAim=0;
 let s,angle=0,force=0,side=0,top=0,level=2,clip,last,source,aiAt=0,dirty=true,note='',until=0,enabled=host?host.sound():true,audio;
 const now=()=>performance.now(),cue=()=>s.balls[s.cue||0];
@@ -1408,7 +1408,8 @@ function tick(time){
   draw={...draw,arrivalProgress};
   show=false
  }
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
+ if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused,
+  arcade&&!clip&&!anim&&!ai&&!curtain&&!panel.open&&!precision.open&&!moving&&!points.size&&!p&&show&&!s.online&&!advice.open&&!$('english').open);
  // Project contacts through this frame's lens, including the first frame
  // of each highlight cut. The live cue and haptics stay at stroke onset.
  if(worldRolling)roll(anim,draw.rollTime);

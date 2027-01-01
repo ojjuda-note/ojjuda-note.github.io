@@ -55,9 +55,10 @@ test('the lacquer uses a shared venue and physical shaft, with individual neighb
   assert.equal(surfaces[1].spotted.value,Number(carom));
   assert.equal(surfaces[2].spotted.value,0);
   stick.position.set(-3,3,1);const sky={};
-  l.sync(sky,stick,d,.71,0,1);
+  const strip={overlay:{},band:{value:.36}};l.sync(sky,stick,d,.71,0,1,strip);
   for(const o of surfaces){
    assert.equal(o.hallMap.value,sky);
+   assert.equal(o.horizonMap.value,strip.overlay);assert.equal(o.horizonBand.value,.36);
    assert.deepEqual(o.cueStart.value.toArray(),[-3,3,1,.71]);
    assert.deepEqual(o.cueAxis.value.toArray(),d.toArray())
   }
