@@ -240,6 +240,23 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:tapTime+offset+.04,touchPoints:[]});
   }
   await page.waitForFunction(()=>document.querySelector('#zoom').textContent==='확대 1×');
+  // Only completed taps count. Dragging back to the start or cancelling
+  // must not turn a quick follow-up aim into a zoom.
+  const touchStep=(type,timestamp,x=170)=>cdp.send('Input.dispatchTouchEvent',{
+   type,timestamp,touchPoints:type==='touchCancel'||type==='touchEnd'?[]:[{x,y:265,id:1}]
+  });
+  for(const gesture of ['drag','return','cancel']){
+   const start=Date.now()/1000;
+   await touchStep('touchStart',start);
+   if(gesture!=='cancel')await touchStep('touchMove',start+.04,112);
+   if(gesture==='return')await touchStep('touchMove',start+.08);
+   await touchStep(gesture==='cancel'?'touchCancel':'touchEnd',start+.10);
+   await touchStep('touchStart',start+.16,173);
+   await touchStep('touchEnd',start+.19);
+   await page.waitForTimeout(360);
+   assert.equal(await page.locator('#zoom').textContent(),'확대 1×',gesture+' must not trigger double tap')
+  }
+  console.log('quick re-aim after drag, return and cancel stays at 1x');
   await page.locator('#cam').click();
   await pinch([{x:120,y:245,id:1}]);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:205,y:170,id:1}]});

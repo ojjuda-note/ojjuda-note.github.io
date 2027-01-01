@@ -2031,10 +2031,14 @@ $('seek').oninput=e=>{
 };
 const points=new Map();
 let pulled=false,dragState=null;
-let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag;
+let placing=false,pinch=0,drag,center,beforePinch,lastTap=0,lastPoint,eyeDrag,tapCandidate;
 const distance=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+function trackTap(e){
+ if(tapCandidate?.id===e.pointerId&&Math.hypot(e.x-tapCandidate.x,e.y-tapCandidate.y)>5)tapCandidate=null
+}
 function move(e){
  if(!points.has(e.pointerId))return;
+ trackTap(e);
  points.set(e.pointerId,e);
  if(points.size===2){
   choseView=true;eyeDrag=null;
@@ -2056,7 +2060,7 @@ function move(e){
  if(eyeDrag&&eyeDrag.id===e.pointerId){
   const dx=e.x-eyeDrag.x,dy=e.y-eyeDrag.y;
   if(eyeDrag.dragged||Math.hypot(dx,dy)>5){
-   eyeDrag.dragged=true;lastTap=0;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
+   eyeDrag.dragged=true;angle=eyeDrag.angle+dx*.95/(innerWidth*Math.max(1,table.zoomLevel()));dirty=true
   }
   return
  }
@@ -2076,14 +2080,17 @@ canvas.onpointerdown=e=>{
  if(moving){orbitOrigin=null;move(e);return}
  if(points.size===1){
   beforePinch={angle,state:s,position:{x:cue().x,z:cue().z}};
-  if(e.timeStamp-lastTap<285&&lastTap&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
+  if(lastTap&&lastPoint.state===s&&lastPoint.type===e.pointerType&&e.timeStamp>=lastTap&&
+     e.timeStamp-lastTap<285&&Math.hypot(e.x-lastPoint.x,e.y-lastPoint.y)<26){
    if(table.zoomLevel()>1.01)table.home();
    else table.zoom(3,e.x,e.y,0,0);
    lastTap=0;
    if(lastPoint.state===s&&ready()){angle=lastPoint.angle;Object.assign(cue(),lastPoint.position)}
    pinch=-1;dirty=true;return
-  }else {lastTap=e.timeStamp;lastPoint={...beforePinch,x:e.x,y:e.y}}
- }else lastTap=0;
+  }
+  lastTap=0;
+  tapCandidate={...beforePinch,id:e.pointerId,type:e.pointerType,x:e.x,y:e.y,time:e.timeStamp}
+ }else {lastTap=0;tapCandidate=null}
  const q=table.point(e.clientX,e.clientY);
  placing=!!(q&&s.hand&&Math.hypot(q.x-cue().x,q.z-cue().z)<3.5);
  if(points.size===1&&table.eye()&&ready()&&!placing){eyeDrag={id:e.pointerId,x:e.x,y:e.y,angle,dragged:false};return}
@@ -2091,6 +2098,10 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=move;
 canvas.onpointerup=e=>{
+ trackTap(e);
+ if(tapCandidate?.id===e.pointerId){
+  lastTap=tapCandidate.time;lastPoint=tapCandidate;tapCandidate=null
+ }
  if(eyeDrag?.id===e.pointerId&&!eyeDrag.dragged&&!pinch&&ready()&&beforePinch?.state===s){
   const q=table.point(e.clientX,e.clientY),c=cue();
   if(q&&Math.abs(q.x)<=25&&Math.abs(q.z)<=50&&Math.hypot(q.x-c.x,q.z-c.z)>2){
@@ -2098,7 +2109,8 @@ canvas.onpointerup=e=>{
   }
  }
 };
-canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
+canvas.onpointercancel=e=>{if(tapCandidate?.id===e.pointerId)tapCandidate=null};
+canvas.onlostpointercapture=e=>{if(tapCandidate?.id===e.pointerId)tapCandidate=null;points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
 function powerLabel(p=0){
  const label=power.querySelector('span'),fixed=lockedPower();
@@ -2280,7 +2292,7 @@ power.onpointerup=e=>{
 function cancelGesture(){
  drag=null;dragState=null;pulled=false;
  charge(0);pulse.stop(true);pull.stop(true);
- points.clear();pinch=0;eyeDrag=null;orbitOrigin=null;beforePinch=null
+ points.clear();pinch=0;eyeDrag=null;orbitOrigin=null;beforePinch=null;tapCandidate=null;lastTap=0
 }
 addEventListener('blur',cancelGesture);
 power.onpointercancel=power.onlostpointercapture=e=>{if(drag?.pointerId!==e.pointerId)return;drag=null;dragState=null;charge(0)};
