@@ -5,15 +5,8 @@ export function envelope(force){
  return {p,count:p?Math.ceil(2+34*p*p):0,speed:1.6+7.8*p,
   radius:.28+1.36*p,glow:.08+.74*p*p,dust:p?Math.ceil(5+48*p*p):0,max:p===1}
 }
-// Express the offset in the plane normal to the cue, then intersect the
-// shaft axis with the sphere. The same point drives the last stroke and dust.
-export function tipPoint(origin,angle,[side=0,top=0,lift=0]){
- const sn=Math.sin(angle),cs=Math.cos(angle),e=lift?lift*Math.PI/180:Math.atan(.079);
- const dy=Math.sin(e),flat=Math.cos(e),dx=-sn*flat,dz=cs*flat;
- const offset=side*.7,rise=top*.7,depth=Math.sqrt(1.12**2-offset**2-rise**2);
- const back=flat*depth-dy*rise;
- return {x:origin.x+cs*offset-sn*back,h:1.12+dy*depth+flat*rise,z:origin.z+sn*offset+cs*back,dx,dy,dz}
-}
+import {tipPoint} from './bridge.mjs?v=1';
+export {tipPoint};
 export function plume([side=0,top=0,lift=0],age,p){
  // The first grains leave after 15 ms. Rotate the fan toward the side
  // of the strike, more sharply as the cue is raised for a masse shot.

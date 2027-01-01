@@ -213,6 +213,26 @@ body:has(#precision[open]) footer{visibility:hidden}
  #precision h2{position:absolute;clip-path:inset(50%)}
  #precision .row button,#precision #precisionShoot{height:37px}
 }
+#bridgeDiagram{display:none}
+@media(min-height:660px) and (orientation:portrait){
+ #bridgeDiagram[data-active=true]{display:block;width:100%;height:74px;margin:5px 0 1px;border-radius:13px;background:#0c1f25;overflow:hidden}
+ #english:has(#bridgeDiagram[data-active=true]) #disc{width:120px;height:120px;margin:12px auto}
+}
+#msg.obstructed,#liftTip.obstructed,#strengthHint.obstructed{color:#ffb49a}
+#power.obstructed{background:linear-gradient(150deg,#512a28,#401f21);border:1px solid #ff9170;color:#ffe1d3}
+#power.obstructed i{visibility:hidden}
+#power.obstructed span{font-size:14px}
+#raiseCue,#bridgeRaise{color:#211913;border:1px solid #ffdfa5;background:linear-gradient(155deg,#ffe1ab,#e6ad62);font-weight:750}
+#raiseCue{width:100%;margin:6px auto 0;height:40px}
+#precision #bridgeRaise{flex:1.6;padding:0 3px;font-size:14px;line-height:1.12}
+#precision #bridgeRaise[hidden],#precision #precisionShoot[hidden],#raiseCue[hidden]{display:none}
+#precision:has(#bridgeRaise:not([hidden])) #strengthHint{font-size:11px;line-height:1.18}
+@media(max-height:540px) and (orientation:landscape){
+ #precision #bridgeRaise{flex:none;width:100%;height:42px;font-size:13px}
+ #english:has(#raiseCue:not([hidden])) #spinValue{margin:1px auto}
+ #raiseCue{margin:2px 0;height:34px}
+}
+@media(max-height:340px){#precision #bridgeRaise{height:37px}}
 </style>
 <img hidden id="visitorArt" alt="" decoding="async" src="./night-visitors.webp?v=1">
 <img hidden id="orbitArt" alt="" decoding="async" src="./orbital.webp?v=1">
@@ -232,7 +252,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <path class="face" style="display:none" fill="none"/>
 </g></svg>훈수 듣기</button><div id="msg" role="status">당구대를 준비하고 있어요</div><button id="zoom" aria-label="당구대 확대">확대 1×</button><button id="viewMode" hidden>이동</button></div><div id="controls">
 <button id="cam" aria-label="시점 변경" aria-controls="views" aria-expanded="false">시점</button><button hidden id="pauseReplay">정지</button><input hidden type="range" min="0" max="1000" value="0" id="seek" aria-label="다시 보기 위치"><button hidden id="stopReplay">종료</button><button id="spin" aria-label="당점"><i id="spot"></i><small class="sr">당점</small></button>
-<button id="power" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
+<button id="power" aria-describedby="msg" disabled><i></i><span>당겨서 샷<small>탭해서 힘 조절</small></span></button><button id="minus" aria-label="왼쪽 미세 조준" title="왼쪽 미세 조준">‹</button><button id="plus" aria-label="오른쪽 미세 조준" title="오른쪽 미세 조준">›</button></div><div id="views" hidden>
 <button id="homeView">기본</button><button id="overView">위에서</button><button id="cueView">샷 시점</button><button id="doneView" class="gold">완료</button>
 </div></footer>
 <dialog id="advice" aria-labelledby="palTitle"><b>옆자리 쫑이</b><h2 id="palTitle">내가 각 좀 보는데!</h2>
@@ -248,12 +268,20 @@ body:has(#precision[open]) footer{visibility:hidden}
 <div class="row"><button hidden id="heckle">훈수 켜짐</button><button id="flair" aria-pressed="true">특수 효과 켜짐</button></div>
 <button id="myShot" hidden>내 최고 기록 보기</button><button id="demo" hidden>시범 샷 보기</button><select id="practice" hidden aria-label="열린 미션과 최고 기록"></select><details id="achievements" hidden><summary id="badgeSummary">내 업적</summary><div id="badges"></div><p id="badgeNote"></p><button id="review" hidden></button></details><select id="venue" aria-label="경기장"><option value="night">서울 · 야경</option><option value="lake">호숫가 · 해돋이</option><option value="grand">그랜드 홀 · 관중석</option></select><p id="metrics" hidden></p><button hidden id="restartCourse">첫 미션부터 다시 시작</button><section id="setup"><div class="row"><select id="kind" aria-label="종목"><option value="8">8볼</option><option value="9">9볼</option></select><select id="level" aria-label="상대"><option value="0">컴퓨터 · 입문</option><option value="1">컴퓨터 · 초급</option><option value="2" selected>컴퓨터 · 중급</option><option value="3">컴퓨터 · 고급</option><option value="4">컴퓨터 · 프로</option><option value="-1">한 기기 2인</option></select></div></section><button id="lightView" hidden>가벼운 2D 화면으로 전환</button><details id="performance" hidden><summary>성능 기록</summary><p id="perfText"></p></details>
 <div class="row"><button id="new">새 경기</button><button class="gold" id="resume">계속하기</button></div></dialog>
-<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
+<dialog id="english" aria-labelledby="spinTitle"><h2 id="spinTitle">당점</h2><p>공을 직접 누르거나 방향 버튼으로 당점을 조절하세요.</p><div id="disc" aria-hidden="true"><i></i></div><label id="liftControl" hidden>큐 각도 <output id="liftValue" for="lift">0°</output><input id="lift" type="range" min="0" max="75" step="1" value="0"><small id="liftTip"></small></label>
+<svg id="bridgeDiagram" viewBox="0 0 276 74" role="img" aria-label="옆에서 본 큐와 공. 점선은 큐를 세우면 확보되는 경로입니다.">
+ <rect x="0" y="65" width="276" height="9" fill="#167367"/>
+ <path d="M0 65H276" fill="none" stroke="#68c4ae"/>
+ <circle id="sideBlock" fill="#ec8265" stroke="#ffbfa2"/><circle id="sideCue" cx="226" fill="#fff6df" stroke="#f4e0af"/>
+ <path id="sideRest" fill="none" stroke="#cf9560"/>
+ <path id="sideLift" fill="none" stroke="#84efdc" stroke-dasharray="7 3"/>
+</svg>
+<button id="raiseCue" hidden type="button"></button><p id="spinValue" role="status" style="text-align:center">좌우 중앙 · 상하 중앙</p><div class="row"><button id="spinLeft" aria-label="당점 왼쪽">←</button><button id="spinUp" aria-label="당점 위">↑</button><button id="spinDown" aria-label="당점 아래">↓</button><button id="spinRight" aria-label="당점 오른쪽">→</button></div><div class="row"><button id="reset">중앙</button><button class="gold" id="ok">확인</button></div></dialog>
 <dialog id="precision" aria-labelledby="precisionTitle">
 <h2 id="precisionTitle">정밀 샷</h2><p id="strengthHint" role="status">원하는 힘을 정한 후 샷을 누르세요.</p>
 <label for="strength"><span class="sr">샷의 힘</span><output id="strengthValue" for="strength">30%</output></label>
 <input id="strength" aria-describedby="strengthHint" type="range" min="5" max="100" step="1" value="30">
-<div class="row"><button id="precisionCancel">취소</button><button class="gold" id="precisionShoot">샷</button></div></dialog>
+<div class="row"><button id="precisionCancel">취소</button><button id="bridgeRaise" hidden type="button"></button><button class="gold" id="precisionShoot">샷</button></div></dialog>
 <script>
 function failed(){document.getElementById('msg').textContent='3D 화면을 열 수 없어요 · 눌러서 재시도';document.getElementById('msg').onclick=()=>location.reload()}
 const hostClub=window.frameElement?.club;
@@ -267,6 +295,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d74').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d75').catch(e=>{console.error(e);failed()})
 </script></html>
 

@@ -2,11 +2,12 @@ let lastFrame=null,intervals=[],summary="";
 import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=6';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint} from './flair.mjs?v=14';
+import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,band,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=1';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds} from './sound/studio.mjs?v=5';
 import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
 import {crowdVoice} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d41';
+import {build,overhead} from './scene.mjs?v=3d42';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
@@ -417,13 +418,75 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
 });
 let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
+let bridgeCache;
+function bridgeAt(p=1){
+ const c=cue(),cached=bridgeCache;
+ if(cached&&cached.state===s&&cached.a===angle&&cached.side===side&&cached.top===top&&
+  cached.lift===lift&&cached.x===c.x&&cached.z===c.z&&cached.p===p)return cached.block;
+ const block=checkBridge(s,angle,[side,top,lift],canLift,p);
+ bridgeCache={state:s,a:angle,side,top,lift,x:c.x,z:c.z,p,block};
+ return block
+}
+function obstructionText(block,brief=false){
+ const name=s.carom?(block.n>=2?'빨간 공':'상대 공'):block.n+'번 공';
+ const action=block.minimum?'큐 '+block.minimum+'° 이상':'방향이나 당점 변경';
+ return name+(brief?'에 걸림 · ':'이 큐를 막아요 · ')+action
+}
+function showObstruction(block){
+ const was=power.classList.contains('obstructed');
+ power.classList.toggle('obstructed',!!block);
+ $('msg').classList.toggle('obstructed',!!block);
+ if(block){
+  const label=power.querySelector('span'),sub=document.createElement('small');
+  label.textContent='큐가 막힘';sub.textContent=block.minimum?'탭해서 각도 조절':'방향·당점 조절';label.append(sub)
+ }else if(was&&!force){
+  const label=power.querySelector('span'),sub=document.createElement('small');
+  label.textContent=innerHeight<=540?'당겨 샷':'당겨서 샷';
+  sub.textContent='탭해서 힘 조절';label.append(sub)
+ }
+}
+function clearShaft(){
+ const p=precision.open?Number($('strength').value)/100:1;
+ const blocked=bridgeAt(p);
+ if(!blocked?.minimum||!ready()||!canLift)return;
+ updateLift(blocked.minimum);
+ if(precision.open){
+  refreshStrength();schedulePreparation();$('precisionShoot').focus({preventScroll:true});
+  if(p===1&&!bridgeAt(p))winding(1,true)
+ }else $('lift').focus({preventScroll:true});
+ hudKey='';dirty=true
+}
+$('raiseCue').onclick=$('bridgeRaise').onclick=clearShaft;
+// The AI chooses its own legal stroke before submitting to the local solver.
+host?.registerBridge?.((st,shot,slot,p)=>{
+ const layout={cue:slot,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on}))};
+ const a=Math.atan2(shot.dx,-shot.dy);
+ const [x,y,e]=computerBridge(layout,a,[shot.side||0,shot.top||0,0],p);
+ return {x,y,e,stroke:tableStroke(p,x,y,e)}
+});
 $('liftControl').hidden=!canLift;
 function updateLift(value){
  lift=canLift?Number(value):0;
  $('lift').value=String(lift);
  $('liftValue').textContent=lift+'°';
  $('lift').setAttribute('aria-valuetext',lift+'도');
- $('liftTip').textContent=top<-.90001&&lift===0?'최대 끌어치기 · 더 내리면 공이 들려요':top<-.90001&&lift<8?'너무 낮게 치면 공이 들릴 수 있어요':lift&&Math.abs(side)>.05?'옆당점과 각도로 휘는 정도를 조절해요':lift?'강하게 치면 공이 튀어 올라요':'큐를 세우고 옆당점을 주면 공이 휘어요';
+ const blocked=s?.balls?.length?bridgeAt():null;
+ $('raiseCue').hidden=!blocked?.minimum;
+ const diagram=$('bridgeDiagram');
+ diagram.setAttribute('data-active',String(!!blocked?.minimum));
+ if(blocked?.minimum){
+  $('raiseCue').textContent='큐를 '+blocked.minimum+'°로 세우기';
+  const view=bridgeDiagram(s,angle,[side,top,lift],blocked);
+  for(const id of ['sideCue','sideBlock']){
+   const circle=$(id);
+   circle.setAttribute('r',view.r);circle.setAttribute('cy',view.ballY)
+  }
+  $('sideBlock').setAttribute('cx',view.ballX);
+  $('sideRest').setAttribute('d',view.rest);$('sideRest').setAttribute('stroke-width',view.width);
+  $('sideLift').setAttribute('d',view.lifted);$('sideLift').setAttribute('stroke-width',view.width*.86)
+ }
+ $('liftTip').classList.toggle('obstructed',!!blocked);
+ $('liftTip').textContent=blocked?obstructionText(blocked):top<-.90001&&lift===0?'최대 끌어치기 · 더 내리면 공이 들려요':top<-.90001&&lift<8?'너무 낮게 치면 공이 들릴 수 있어요':lift&&Math.abs(side)>.05?'옆당점과 각도로 휘는 정도를 조절해요':lift?'강하게 치면 공이 튀어 올라요':'큐를 세우고 옆당점을 주면 공이 휘어요';
  dirty=true
 }
 $('lift').oninput=()=>updateLift($('lift').value);
@@ -575,7 +638,9 @@ function hud(){
  });
  $('rule').textContent=host?.watching?'관전 중':label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
- const status=moving?readout:pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
+ const block=ready()&&!moving?bridgeAt(force||1):null;
+ showObstruction(block);
+ const status=moving?readout:block?obstructionText(block,compact):pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
  for(const el of [power,$('spin'),$('minus'),$('plus')])el.disabled=!ready();
  $('replay').disabled=(!last&&!clip?.replay)||(!ready()&&!clip?.replay&&s.winner===null);
@@ -594,6 +659,16 @@ function arrange(shot){
  return shot
 }
 function hit(p,requested=now()){
+ // Validate at the last common boundary, including keyboard, touch, hints
+ // and a possible turn or placement change since the power dialog opened.
+ const computer=!host&&s.turn&&level>=0;
+ if(computer)spin(...computerBridge(s,angle,[side,top,lift],p));
+ const blocked=bridgeAt(p);
+ if(blocked){
+  pull.stop(true);winding(0);cancelPreparation();dirty=true;hudKey='';
+  if(!computer)toast(obstructionText(blocked,true));
+  return
+ }
  clearReaction();
  thinking=aimSince===null?0:Math.max(0,requested-aimSince);aimSince=null;
  if(primed&&p>.045)pull.finish();else pull.stop();
@@ -951,6 +1026,7 @@ function tick(time){
   const move=s.intent??=plan(s,level);
   if(move.place&&s.hand){Object.assign(s.balls[0],move.place);s.hand=false}
   angle=move.angle;a=angle;
+  if(!move.bridge){move.bridge=computerBridge(s,angle,[0,0,0],move.power);spin(...move.bridge)}
   const drawBack=Math.min(1,Math.max(0,1+(time-aiAt)/960));
   const feather=reducedFX?.matches?drawBack:drawBack*drawBack*(3-2*drawBack)+.17*Math.sin(drawBack*3*Math.PI)*Math.sin(drawBack*Math.PI);
   p=move.power*feather;show=true;dirty=true;
@@ -970,7 +1046,9 @@ function tick(time){
  else if(clip&&!clip.replay)audience(clip,liveFrame);
  else if(!crowd.hidden)crowd.hidden=true;
  if(document.body.classList.contains('cinematic')!==!!clip?.reel)document.body.classList.toggle('cinematic',!!clip?.reel);
- const key=[clip?.cut,innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.names?.[0],host?.names?.[1],host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
+ const blocked=show&&!ai&&ready()?bridgeAt(p||1):null;
+ if(blocked)draw={...draw,block:blocked};
+ const key=[blocked?.index,blocked?.minimum,clip?.cut,innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.names?.[0],host?.names?.[1],host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
  if(mission&&offer&&tip.hidden!==(!pal||!ready()||moving||panMode||zoom>1.01))syncPal();
  if(precision.open&&(!ready()||precisionState!==s))precision.close();
@@ -989,10 +1067,10 @@ function tick(time){
   if(seek.getAttribute('aria-valuetext')!==percent)seek.setAttribute('aria-valuetext',percent)
  }
  if(mission&&showTrail&&previous&&!clip&&s.winner===null)draw={...draw,trace:previous.frames};
- if(arcade&&!reducedFX?.matches&&!moving&&(show&&p>0||stroke!==null)&&!ai&&(!s.turn||level<0||host)){
+ if(!blocked&&arcade&&!reducedFX?.matches&&!moving&&(show&&p>0||stroke!==null)&&!ai&&(!s.turn||level<0||host)){
   draw={...draw,charge:stroke!==null?lastStriker:p,pulse:time*.001,wind,fullAge:fullAt===null?1:Math.max(0,(time-fullAt)/1000)};dirty=true
  }
- if(show&&!p&&!ai&&!moving&&!placing&&!precision.open&&!panel.open&&arcade&&!reducedFX?.matches&&time-previewAt<1900){
+ if(!blocked&&show&&!p&&!ai&&!moving&&!placing&&!precision.open&&!panel.open&&arcade&&!reducedFX?.matches&&time-previewAt<1900){
   // Two small practice strokes on an aim change, then go completely idle.
   const u=Math.max(0,(time-previewAt)/1900),sample=Math.floor(u*48);
   draw={...draw,feather:Math.sin(Math.PI*u)*Math.sin(Math.PI*2*u)**2*.93};
@@ -1002,7 +1080,7 @@ function tick(time){
   draw={...draw,arrivalProgress};
   show=false
  }
- if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?[side,top,lift]:contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
+ if(!waitingForMovie&&(!curtain||arrivalProgress!==null||dirty))table.draw(draw,a,p,show,dirty||inputAt!==null,stroke,show?(ai?.contact||[side,top,lift]):contact,eyeActive,placing&&points.size===1&&!moving,!!anim||!!clip&&!clip.paused);
  if(inputAt!==null){
   timings.push(Math.max(0,now()-inputAt));inputAt=null;
   if(timings.length>100)timings.shift()
@@ -1101,14 +1179,15 @@ canvas.onpointerup=e=>{
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
 function charge(p,release=false){
- if(!release)winding(p);
+ const block=p>0&&ready()?bridgeAt(p):null;
+ if(!release)winding(block?0:p);
  power.classList.toggle('charging',p>0);
  power.style.setProperty('--charge-ink',cssTint(p));
- const path=p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
+ const path=!block&&p>.045&&ready()&&!s.online?guideSegments(s,angle,[side,top,lift],p):null;
  pullHint=path?.path?flightHint(path):path?(path.short?(path.q.hit?'첫 공까지 힘이 부족해요':'쿠션 앞에서 멈춰요'):contactReadout(path.q)):'';
  hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
- power.classList.toggle('maximum',p>=1&&arcade&&!reducedFX?.matches);
+ power.classList.toggle('maximum',!block&&p>=1&&arcade&&!reducedFX?.matches);
  const label=power.querySelector('span');label.textContent=p>=1?'MAX · 100%':p?Math.min(99,Math.round(p*100))+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
  if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
  dirty=true
@@ -1143,7 +1222,7 @@ function schedulePreparation(){
  cancelPreparation();
  if(mission||s.online||document.hidden||host&&!host.prepare)return;
  const owner=s,p=Number($('strength').value)/100;
- if(!Number.isFinite(p)||p<.05||p>1)return;
+ if(!Number.isFinite(p)||p<.05||p>1||bridgeAt(p))return;
  const entry=preparation={owner,key:preparationKey(p)};
  const valid=()=>entry===preparation&&precision.open&&precisionState===owner&&owner===s&&ready()&&!moving&&!document.hidden;
  prepareTimer=setTimeout(()=>{
@@ -1178,21 +1257,31 @@ function openPrecision(){
  if(!canAdjust())return;
  precisionState=s;
  refreshStrength();dockPower();
- precision.showModal();if(+$('strength').value===100)winding(1,true);schedulePreparation()
+ precision.showModal();if(+$('strength').value===100&&!bridgeAt())winding(1,true);schedulePreparation()
 }
 function refreshStrength(){
  dirty=true;
  const strength=$('strength').value;
  precision.style.setProperty('--charge-ink',cssTint(Number(strength)/100));
  $('strengthValue').textContent=(+strength===100?'MAX · ':'')+strength+'%';
- precision.classList.toggle('maximum',+strength===100&&arcade&&!reducedFX?.matches);
+ const blocked=bridgeAt(Number(strength)/100);
+ $('precisionShoot').disabled=!!blocked;
+ $('precisionShoot').hidden=!!blocked?.minimum;
+ $('bridgeRaise').hidden=!blocked?.minimum;
+ if(blocked?.minimum)$('bridgeRaise').textContent='큐 '+blocked.minimum+'°로 세우기';
+ $('strengthHint').classList.toggle('obstructed',!!blocked);
+ precision.classList.toggle('maximum',!blocked&&+strength===100&&arcade&&!reducedFX?.matches);
  $('strength').setAttribute('aria-valuetext',strength+'%');
+ if(blocked){
+  $('strengthHint').textContent=obstructionText(blocked,true);
+  winding(0);return
+ }
  const guide=guideSegments(s,angle,[side,top,lift],Number(strength)/100);
- $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
+ $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?lift+'° · '+flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
 $('strength').oninput=()=>{
  refreshStrength();
- if(precision.open){winding(Number($('strength').value)/100,true);schedulePreparation()}
+ if(precision.open){if(!$('precisionShoot').disabled)winding(Number($('strength').value)/100,true);schedulePreparation()}
 };
 $('precisionCancel').onclick=()=>{cancelPreparation();winding(0);precision.close()};
 $('precisionShoot').onclick=()=>{
@@ -1200,6 +1289,7 @@ $('precisionShoot').onclick=()=>{
  if(host)sync();
  const valid=precision.open&&ready()&&precisionState===s&&!moving;
  const p=Number($('strength').value)/100;
+ if(valid&&bridgeAt(p)){refreshStrength();return}
  precision.close();
  if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p,requested);
  cancelPreparation()
@@ -1279,7 +1369,7 @@ canvas.addEventListener('wheel',e=>{
  if(e.ctrlKey)return;e.preventDefault();
  table.zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY,0,0)
 },{passive:false});
-$('spin').onclick=()=>$('english').showModal();
+$('spin').onclick=()=>{updateLift(lift);$('english').showModal()};
 // Native buttons offer precise spin control without a pointer or drag gesture.
 for(const [id,x,y] of [['spinLeft',-.1,0],['spinRight',.1,0],['spinUp',0,.1],['spinDown',0,-.1]]){
  $(id).onclick=()=>spin(side+x,top+y)

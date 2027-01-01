@@ -1,4 +1,5 @@
-import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=6';
+import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=7';
+import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue} from './cue-light.mjs?v=1';
 import {cssTint} from './energy.mjs?v=1';
 import {tapeRoll} from './tape-roll.mjs?v=1';
@@ -689,7 +690,8 @@ export function build(canvas,carom){
   for(const y of [16,27,477,488]){g.fillStyle='#e4b770';g.fillRect(0,y,w,5)}
  },anisotropy)});
  const stick=new T.Group();scene.add(stick);
- for(const [a,b,r1,r2,m] of [[0,.34,.24,.24,rubber],[.34,1.2,.24,.25,ivory],[1.2,29,.25,.5,maple],[29,30,.5,.52,brass],[30,55,.52,.64,grip]]){
+ for(const [i,[a,b,r1,r2]] of shaftParts.entries()){
+  const m=[rubber,ivory,maple,brass,grip][i];
   const finish=m===maple||m===grip?m:m.clone();
   finish.transparent=true;
   mesh(new T.CylinderGeometry(r2,r1,b-a,16),finish,0,(a+b)/2,0,stick)
@@ -699,6 +701,8 @@ export function build(canvas,carom){
  const cueEffects=cueFX(T,scene,stick,texture);
  const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
+ const obstruction=mesh(new T.RingGeometry(1.36,1.63,52),new T.MeshBasicMaterial({color:0xff705d,side:T.DoubleSide,depthWrite:false}));
+ obstruction.rotation.x=-Math.PI/2;obstruction.visible=false;
  const arcGeometry=new T.BufferGeometry();
  const arcPoints=new T.BufferAttribute(new Float32Array(3*3604),3);
  arcGeometry.setAttribute('position',arcPoints);
@@ -955,20 +959,30 @@ export function build(canvas,carom){
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],.62,s.missionPocket[1]);
    arcLine.visible=false;
    const follow=s.follow;
+   obstruction.visible=!!(guide&&s.block);
+   if(obstruction.visible)obstruction.position.set(s.block.x,.19,s.block.z);
    stick.visible=guide||stroke!==null||!!follow;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
     const tip=tipPoint(follow?.origin??s.balls[s.cue||0],follow?.angle??a,follow?.contact??contact);
     const d=shaftDir.set(tip.dx,tip.dy,tip.dz);
-    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,(follow?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
+    const back=s.block?.withdraw??((follow?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
+    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,back);
     stick.quaternion.setFromUnitVectors(up,d);
     for(const part of woodParts){
-     part.material.opacity=follow?.opacity??1;
+     part.material.opacity=s.block?.83:follow?.opacity??1;
      part.castShadow=castShadows&&part.material.opacity>.63
     }
    }
    fibre(stick,shaftDir,s);
-   if(guide){
+   if(guide&&s.block){
+    // Give the player an orientation cue but never draw a playable trajectory
+    // or a real shaft through an object ball.
+    const c=s.balls[s.cue||0],dx=Math.sin(a),dz=-Math.cos(a);
+    ring.visible=false;
+    lines[0].material.color.setHex(0xff8166);
+    line(lines[0],c.x+dx*1.24,c.z+dz*1.24,c.x+dx*4.1,c.z+dz*4.1)
+   }else if(guide){
     const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
     const end=!s.online&&stop||q;
     ring.material.color.set(end===q?0xfffdf0:0xffb34a);
@@ -1173,7 +1187,13 @@ export function overhead(canvas,carom){
     g.stroke();g.setLineDash([])
    }
    const c=s.balls[s.cue||0];
-   if(guide){
+   if(guide&&s.block){
+    g.save();g.beginPath();g.arc(s.block.x,s.block.z,1.5,0,tau);
+    g.strokeStyle='#ff705d';g.lineWidth=.27;g.stroke();
+    const dx=Math.sin(a),dz=-Math.cos(a);
+    line(c.x+dx*1.24,c.z+dz*1.24,c.x+dx*4.1,c.z+dz*4.1,.16,'#ff8166');
+    g.restore()
+   }else if(guide){
     const {q,object,cue,stop,path}=previewGuide(s,a,contact,p),end=!s.online&&stop||q;
     if(path){
      g.beginPath();g.moveTo(c.x,c.z);for(const point of path)g.lineTo(point.x,point.z);
@@ -1186,7 +1206,7 @@ export function overhead(canvas,carom){
    if(guide||stroke!=null||s.follow){
     // Project the 3D tip and shaft onto the cloth, including raised cues.
     const f=s.follow,tip=tipPoint(f?.origin??c,f?.angle??a,f?.contact??contact);
-    const gap=(f?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06;
+    const gap=s.block?.withdraw??((f?.gap??stroke??(1.53+p*9+(s.feather||0)))-1.06);
     const x=tip.x+tip.dx*gap,y=tip.z+tip.dz*gap;
     const u=x+tip.dx*30,v=y+tip.dz*30;
     g.save();g.lineCap='round';g.globalAlpha=f?.opacity??1;
