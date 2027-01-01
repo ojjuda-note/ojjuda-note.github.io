@@ -40,7 +40,7 @@ export function impactBank(ctx){
    // Keep the band-limited felt loops compact in memory. Web Audio handles
    // rate conversion during playback, including fractional pitch changes.
    const rate=Object.hasOwn(rollClips,kind)?8000:ctx.sampleRate;
-   const pcm=Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
+   const pcm=kind==='heartbeat'?heartbeatPCM(rate):Object.hasOwn(clips,kind)?impactPCM(kind,rate):frictionPCM(kind,rate);
    const buffer=ctx.createBuffer(1,pcm.length,rate);
    buffer.getChannelData(0).set(pcm);buffers.set(kind,buffer)
   }
@@ -294,4 +294,60 @@ export function clothVoice(audio,output,buffer,mix){
    src.stop(t+.09)
   }
  }
+}
+
+// Two damped chest transients with a faint, low-passed noise layer.
+// The rest of the cycle is zero so the loop seam stays silent.
+function heartbeatPCM(rate){
+ const data=new Float32Array(Math.ceil(rate*.82));
+ let seed=391,rumble=0;
+ const alpha=1-Math.exp(-2*Math.PI*340/rate);
+ for(const [delay,hz,level,span] of [[0,76,.54,.154],[.183,101,.35,.118]]){
+  const start=Math.round(rate*delay);
+  for(let i=0;i<rate*span;i++){
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+   rumble+=alpha*(seed/2147483648-1-rumble);
+   const t=i/rate,u=t/span,phase=2*Math.PI*hz*t*(1.18-.22*u);
+   const body=Math.sin(phase)+.29*Math.sin(phase*2.06)+.16*Math.sin(phase*3.14);
+   const envelope=(1-Math.exp(-260*t))*Math.exp(-5*u)*Math.min(1,16*(1-u));
+   data[start+i]=level*envelope*(body+.68*rumble)
+  }
+ }
+ return data
+}
+
+export function matchVoice(){
+ let current;
+ const tails=new Set();
+ function stop(immediate=false){
+  if(immediate){for(const gain of tails)gain.disconnect();tails.clear()}
+  if(!current)return;
+  const {ctx,src,gain}=current,t=ctx.currentTime;
+  current=null;
+  gain.gain.cancelScheduledValues(t);
+  if(immediate)gain.disconnect();
+  else {tails.add(gain);gain.gain.setTargetAtTime(0,t,.003)}
+  try{src.stop(t+(immediate?0:.02))}catch{}
+ }
+ return {stop,update(ctx,output,bank,p){
+  if(!(p>.045&&p<=1)||!output||ctx?.state!=='running')return stop();
+  const t=ctx.currentTime;
+  if(!current){
+   const src=ctx.createBufferSource(),gain=ctx.createGain();
+   src.buffer=bank('heartbeat');src.loop=true;
+   gain.gain.value=0;src.connect(gain).connect(output);
+   src.onended=()=>{
+    if(current?.src===src)current=null;
+    tails.delete(gain);src.disconnect();gain.disconnect()
+   };
+   src.start(t);current={ctx,src,gain}
+  }
+  const {src,gain}=current;
+  src.playbackRate.setTargetAtTime(.92+.6*p,t,.06);
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(.068+.039*p,t,.009);
+  // Renewed by the held pull. A lost pointer or idle preview expires.
+  gain.gain.setTargetAtTime(0,t+1.17,.043);
+  src.stop(t+1.45)
+ }}
 }

@@ -241,3 +241,19 @@ test('delayed dust follows draw, follow, masse, glancing slip and strength',()=>
  }
  assert(fan(0,0,0,.1).span<fan(0,0,0).span)
 });
+
+import {matchPoint} from '../games/billiards/reactions.mjs';
+test('last point uses only the shooter’s score or legal group, never a predicted combination',()=>{
+ for(const turn of [0,1]){
+  const s={turn,winner:null,shots:5,team:[1,2],rule:8,balls:[{n:0},{n:8},{n:turn?1:9}]};
+  assert(matchPoint(s));
+  for(const patch of [{online:true},{winner:0},{missionPocket:0},{team:[0,0]},{shots:0},
+   {balls:[{n:8,out:true}]},{balls:[...s.balls,{n:turn?10:7}]}])assert(!matchPoint({...s,...patch}));
+  const nine={...s,rule:9,balls:[{n:0},{n:3,out:true},{n:9}]};
+  assert(matchPoint(nine));assert(!matchPoint({...nine,balls:[{n:3},{n:9}]}));
+  const carom={...s,carom:true,points:turn?[3,4]:[4,3]};
+  assert(matchPoint(carom,5));
+  for(const target of [null,0,4,6,5.5])assert(!matchPoint(carom,target));
+  assert(!matchPoint({...carom,online:true},5))
+ }
+});

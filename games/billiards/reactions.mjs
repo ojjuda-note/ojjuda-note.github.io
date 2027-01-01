@@ -225,3 +225,15 @@ export function validRecord(raw,count){
   return n===count&&n>0&&Number.isSafeInteger(n)&&p>0&&p<=1&&Math.abs(x)<=1&&Math.abs(y)<=1&&h>=0&&h<=90?v:null
  }catch{return null}
 }
+
+// Presentation only. Never predict the outcome of combinations or a break.
+export function matchPoint(s,target){
+ if(!s||s.online||s.winner!==null||s.missionPocket!=null||![0,1].includes(s.turn))return false;
+ if(s.carom)return Number.isSafeInteger(target)&&target>0&&s.points?.[s.turn]===target-1;
+ if(!(s.shots>0))return false;
+ const live=s.balls.filter(b=>b.n&&!b.out);
+ if(s.rule===9)return live.length===1&&live[0].n===9;
+ const group=s.team?.[s.turn];
+ return s.rule===8&&(group===1||group===2)&&live.some(b=>b.n===8)&&
+  !live.some(b=>b.n!==8&&(b.n<8?1:2)===group)
+}

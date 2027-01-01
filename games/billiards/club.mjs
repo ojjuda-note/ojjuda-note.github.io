@@ -1,11 +1,11 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,validRecord} from './reactions.mjs?v=6';
+import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,validRecord} from './reactions.mjs?v=7';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,passTime,pocketView,contactPoint,readImpulse} from './flair.mjs?v=15';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit} from './sound/studio.mjs?v=8';
-import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=20';
+import {impactBank,contactMix,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=21';
 import {crowdVoice} from './crowd.mjs?v=3';
 import {build,overhead} from './scene.mjs?v=3d44';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
@@ -242,7 +242,17 @@ function roll(shot,at){
  })
 }
 let output,volume,bufferFor,room;
-const contacts=contactVoices(),pull=pullVoice();
+const contacts=contactVoices(),pull=pullVoice(),pulse=matchVoice();
+let tense=false;
+function pressure(on,immediate=false){
+ if(!on)pulse.stop(immediate);
+ if(tense===on)return;
+ tense=on;
+ if(!precision.open)crowdPlayer.focus(on)
+}
+function deciding(){
+ return !mission&&!guided&&!host?.online&&matchPoint(s,source?.target)
+}
 let maxLatched=false,holdAt=0,fullAt=null,primed=false;
 function winding(p,brief=false){
  if(!arcade||reducedFX?.matches||document.hidden)p=0;
@@ -251,6 +261,8 @@ function winding(p,brief=false){
  maxLatched=p===1;
  primed=!!p&&(!brief||maxLatched);
  holdAt=now()+230;
+ pressure(!!(enabled&&p>.045&&ready()&&deciding()));
+ if(tense)try{pulse.update(audio,output,bufferFor,p)}catch{pressure(false,true)}
  try{pull.update(audio,output,takePull,enabled?p:0,brief,band(p))}catch{pull.stop()}
 }
 addEventListener('pagehide',()=>{winding(0);silence()});
@@ -258,7 +270,7 @@ const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
 function silence(){
- pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
+ pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
  // Dispose the compressor's look-ahead, including a rapid off/on in
  // the same render quantum. Reusing the old node can replay its tail.
@@ -680,6 +692,8 @@ function hit(p,requested=now()){
   if(!computer)toast(obstructionText(blocked,true));
   return
  }
+ pressure(false);
+ if(!computer&&deciding())crowdPlayer.stop();
  clearReaction();
  thinking=aimSince===null?0:Math.max(0,requested-aimSince);aimSince=null;
  if(primed&&p>.045)pull.finish();else pull.stop();
@@ -1333,7 +1347,7 @@ precision.addEventListener('close',()=>{
   const shooting=!!(clip||host?.anim());
   crowdPlayer.focus(false,shooting);
   openedOnRelease=false;cancelPreparation();precisionState=null;
-  if(!shooting)winding(0)
+  if(!shooting)winding(0);else pressure(false)
  }
  if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
  dirty=true
@@ -1352,7 +1366,7 @@ power.onpointerup=e=>{
  if(ready()&&p>.045)hit(p);else if(ready()&&!pulled)openPrecision(true)
  else if(ready())toast('샷을 취소했어요')
 };
-addEventListener('blur',()=>{drag=null;charge(0);pull.stop(true);points.clear();pinch=0;eyeDrag=null});
+addEventListener('blur',()=>{drag=null;charge(0);pulse.stop(true);pull.stop(true);points.clear();pinch=0;eyeDrag=null});
 power.onpointercancel=power.onlostpointercapture=e=>{if(drag?.pointerId!==e.pointerId)return;drag=null;dragState=null;charge(0)};
 function canAdjust(){
  return !advice.open&&ready()&&!document.hidden&&!moving&&!drag&&!points.size&&!precision.open&&!panel.open&&!$('english').open

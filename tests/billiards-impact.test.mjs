@@ -205,3 +205,36 @@ test('muting cuts the rolling path immediately, normal stops release gently',()=
   assert.equal(removed.includes(gain),immediate)
  }
 });
+
+import {matchVoice} from '../games/billiards/impact.mjs';
+test('match point uses a cached double pulse with a silent seam',()=>{
+ for(const sampleRate of [22050,44100,48000,96000]){
+  const bank=impactBank({sampleRate,createBuffer(n,len,rate){
+   assert.equal(n,1);assert.equal(rate,sampleRate);
+   const pcm=new Float32Array(len);return {getChannelData:()=>pcm}
+  }});
+  const a=bank('heartbeat').getChannelData(0);
+  assert.equal(a,bank('heartbeat').getChannelData(0));
+  const part=(from,to)=>a.subarray(Math.round(from*sampleRate),Math.round(to*sampleRate));
+  assert(a.every(v=>Math.abs(v)<.8));assert(a[0]===0);
+  assert(part(0,.12).some(v=>Math.abs(v)>.22));
+  assert(!part(.16,.18).some(Boolean));assert(part(.19,.25).some(v=>Math.abs(v)>.14));
+  assert(!part(.31,.82).some(Boolean))
+ }
+});
+test('pull accelerates one pulse, then releases before contact and disconnects on mute',()=>{
+ const sources=[],rates=[];
+ const ctx={state:'running',currentTime:0,createBufferSource(){
+  const src={playbackRate:{setTargetAtTime:r=>rates.push(r)},connect:g=>src.g=g,start(){sources.push(src)},
+   stop(t){src.end=t},disconnect(){src.done=true}};return src
+ },createGain(){return {gain:{setTargetAtTime(){},cancelScheduledValues(){}},connect(){},disconnect(){this.off=true}}}};
+ const pulse=matchVoice(),update=p=>pulse.update(ctx,{},key=>{assert.equal(key,'heartbeat');return {}},p);
+ update(0);update(.045);assert.equal(sources.length,0);
+ update(.1);ctx.currentTime=.4;update(.5);update(1);
+ assert.equal(sources.length,1);assert(rates[0]<rates[1]&&rates[1]<rates[2]);
+ const [first]=sources;assert(first.loop&&first.end>1&&first.end<2);
+ pulse.stop();assert(first.end<.43);
+ update(.8);pulse.stop(true);assert(first.g.off&&sources[1].g.off);
+ update(.2);first.onended();sources[1].onended();update(.4);assert.equal(sources.length,3);
+ ctx.state='suspended';update(1);assert(sources[2].end<.43)
+});
