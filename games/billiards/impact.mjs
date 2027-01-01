@@ -1,4 +1,4 @@
-import {clips as tableClips} from './foley.mjs?v=2';
+import {clips as tableClips} from './foley.mjs?v=3';
 import {cueClips} from './cue-clips.mjs?v=1';
 import {ballClips} from './ball-clips.mjs?v=1';
 import {railClips} from './rail-clips.mjs?v=1';
@@ -13,9 +13,8 @@ const decode=Float32Array.from({length:256},(_,i)=>
 // Calibrated on the rendered attack, including the distance and room paths.
 // Keep the transition from a medium stroke to a break audible on small speakers.
 const attackTrim={
- hit:.55,hit2:.29,hit3:.55,hit4:.60,
  hit19:1.08,hit20:1.08,hit24:1.055,
- cue:.83,cue2:.738,cue3:.89,cue5:.912,cue9:.942,
+ cue3:.89,cue5:.912,cue9:.942,
  cue4:.86,cue8:.811,cue10:.851,cue11:.817,cue12:.844,
  cue6:1.038,cue7:1.035,cue13:1.02,cue14:1.079
 };
@@ -26,11 +25,6 @@ export function impactPCM(kind,rate){
   const p=i*step,k=Math.floor(p),f=p-k;
   const a=decode[src.charCodeAt(k)],b=decode[src.charCodeAt(Math.min(src.length-1,k+1))];
   data[i]=a+(b-a)*f
- }
- // Remove long embedded reflections before adding the venue reflections.
- if(kind==='hit'||kind==='hit4'){
-  const fade=Math.ceil(rate*.009);
-  for(let i=fade;i<data.length;i++)data[i]*=Math.max(0,2-i/fade)
  }
  const trim=attackTrim[kind]??1;
  if(kind==='cue15'){
@@ -98,9 +92,7 @@ export function contactMix(type,speed,index,cluster=0,studio=false){
  const choice=hit?(energy<.23?thin:solid):
   rail?(energy<.5?softRail:firmRail):[type,type+'2'];
  const key=choice[index%choice.length];
- // Match the two longer rebounds here, leaving their landing levels intact.
- const railTrim=studio?1:key==='rail'?.477:key==='rail2'?.617:1;
- const gain=pot?(studio?.19:.24)+.13*strength:(rail?.17*railTrim:.57)*energy**(rail?.64:.48);
+ const gain=pot?(studio?.19:.24)+.13*strength:(rail?.17:.57)*energy**(rail?.64:.48);
  return {
   key,
   cutoff:rail?1250+1650*strength:pot?5200+3200*strength:

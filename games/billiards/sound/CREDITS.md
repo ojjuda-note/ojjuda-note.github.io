@@ -25,9 +25,25 @@
 |slip|낮은 당점과 얕은 들기 각도에서 팁 미끄러짐|0|5|0|
 |roll|천 위 이동 · 수구와 목적구 분리|0|8|0|
 |pull|당기기 · 힘 5구간, 필터 연속 변화|0|10|0|
-|합계|기획 목표 150종|60|45|0|
+|applause|박수 4개 · 큰 환호 4개|6|2|0|
+|surprise|어려운 샷과 놀라움|5|1|0|
+|sigh|스크래치, 근접 통과, 포켓 아쉬움|4|2|0|
+|crow|까마귀|0|4|0|
+|cat|이른 8번 공|0|2|0|
+|paper|과한 힘|0|3|0|
+|snail|코앞의 공을 놓침|0|2|0|
+|turtle|약타|0|2|0|
+|polish|연속 파울|0|2|0|
+|whirl|부메랑|0|2|0|
+|ghost|수구의 영혼|0|2|0|
+|net|두 공 사이 통과|0|2|0|
+|fizzle|마지막 공 실패|0|2|0|
+|seat|의자와 인사|0|2|0|
+|합계|기획 목표 150종|75|75|0|
 
 회수로 실녹음 4개는 포켓 진입 후의 보조음으로만 쓰고 목표 수량에서 제외했다. 아래 표의 cue0은 실제 재생 키 cue:0과 같다. 각 위치는 0부터 센 모노 PCM 프레임 번호다.
+
+생성 표시는 이번 게임을 위해 Sound에서 만든 효과음이다. 제작한 박수·놀람·탄식·동물·종이 녹음 형태의 트랙에서 서로 다른 시점에 난 소리를 잘랐다. 각 원본은 아래의 SHA-256 앞 12자리로 연결한다. 합성 표시는 음향 신호를 직접 만들어 조합한 것이다. 프롬프트에 상용 음원이나 특정 성우를 지정하지 않았다. 관중은 별도 설정을 켠 때, 코믹 효과는 해당 장면일 때만 재생한다. 모두 음소거와 동작 줄이기, 창 숨김을 따른다. 표는 소리의 구성 목록이며 각 장면 구현 및 실청의 검증 기록은 별개다.
 
 ## 녹음 출처
 
@@ -45,6 +61,21 @@
 - [732675 · LewisEmmott5 · Pool Table Ball Release](https://freesound.org/people/LewisEmmott5/sounds/732675/) · CC0 1.0 · `e58bd005dce8e834098810fc236f2ac53fa51aa40518490164bb101c19eb7a33`
 - [42364 · mccarthy@bedmas.com · pool-ball-bounce-off-rail.wav](https://freesound.org/people/mccarthy@bedmas.com/sounds/42364/) · CC0 1.0 · `22e76fca0431a9e53c98bf3c915e54fbadefe4460ef74cfc7e7bd708dfc01c90`
 - [365477 · Caitlin_100 · Adding chalk to a snooker cue](https://freesound.org/people/Caitlin_100/sounds/365477/) · CC0 1.0 · `56fa88ea674d58f75555ca57bc3bb4e2af05b1ee455c51b6722c6f4ec00763c4`
+- [117592 · soundmary · Aplause - short burst.wav](https://freesound.org/people/soundmary/sounds/117592/) · CC0 1.0 · `76c3a982915f2962896cf2719cb08c2975d64c1f01f9f8ef0244e889b3715e6d`
+- [196098 · peridactyloptrix · Applause, polite, short, echoey space 3](https://freesound.org/people/peridactyloptrix/sounds/196098/) · CC0 1.0 · `63492dcde56043fb12047b68a910ea4f20d9a66605c41fad76e22135d93e2e79`
+- [149465 · Clagnar · Clapping](https://freesound.org/people/Clagnar/sounds/149465/) · CC0 1.0 · `aa63d0335a604ec09cc2ce54d64dbdb5ef5060630a49028569b730e00692eed2`
+- [453736 · kyles · applause large crowd int church short.flac](https://freesound.org/people/kyles/sounds/453736/) · CC0 1.0 · `3803a79ad9223c1060b3dcac8d9276e79f1fed43fef4b502fbeda3e245eb140b`
+- [139972 · jessepash · Crowd.Yay.Applause.25ppl.Short.wav](https://freesound.org/people/jessepash/sounds/139972/) · CC0 1.0 · `ca3c4c995377173916663d5d9195d23b6e0970d98817dbf0fbced5a6f5af197c`
+- [397434 · FoolBoyMedia · Crowd Cheer](https://freesound.org/people/FoolBoyMedia/sounds/397434/) · CC0 1.0 · `c1792d12aa520a29ae6926cf29a0c94371104d9794331049f4ac0918d08537dd`
+- [764211 · ShangusBurger · CRWDReac_Crowd Gasping In Surprise, Voiced 02_ShaneVincent_GSC24_MSDEC-MKH435-Spirit.wav](https://freesound.org/people/ShangusBurger/sounds/764211/) · CC0 1.0 · `da624fe3b4b069cf119eece59a78dfcb76336ff0afe17d328d5be2cf2fd733ec`
+- [763875 · ShangusBurger · CRWDReac_Crowd Gasping In Surprise, Voiced 01_ShaneVincent_GSC24_XY-AKG214-96k.wav](https://freesound.org/people/ShangusBurger/sounds/763875/) · CC0 1.0 · `2ae306b3ff8e0b1c55e49108889771b1e31c358b8e97456499a895f63117cf4e`
+- [264376 · HowardV · small crowd gasp shock surprise](https://freesound.org/people/HowardV/sounds/264376/) · CC0 1.0 · `336cc0066911e08293b75cc36ff8e2c31cac20b326a305ae994e10c40af43ee5`
+- [635110 · RadioCounseling · Crowd gasp.wav](https://freesound.org/people/RadioCounseling/sounds/635110/) · CC0 1.0 · `8d47c493f783c1b57dc0ff99fd2a1284e847408e55e3b0346758f83b24772008`
+- [207779 · Dvideoguy · Gasp.wav](https://freesound.org/people/Dvideoguy/sounds/207779/) · CC0 1.0 · `224d4d0a55f421f46d404608bac920c7562c51e51b6774953c2402133be2f131`
+- [619007 · mrrap4food · crowd `oh - - disappointed.mp3](https://freesound.org/people/mrrap4food/sounds/619007/) · CC0 1.0 · `22d854ec57eb925acae9cd7cac86dac20c6597efaa2391c378d58a76db23c69d`
+- [870631 · CHallSmith · Group Groan 2](https://freesound.org/people/CHallSmith/sounds/870631/) · CC0 1.0 · `0a7cfd65452f60035da9956e92d8c96558831e43e72f9974b92db42e820fa844`
+- [124996 · phmiller42 · aww.wav](https://freesound.org/people/phmiller42/sounds/124996/) · CC0 1.0 · `17ac3b2e2067fe3d5cdfbd6a4689bd177956bc3288e903e51ad02f3ecdddc816`
+- [333412 · jayfrosting · Gasp 1 with surprise.wav](https://freesound.org/people/jayfrosting/sounds/333412/) · CC0 1.0 · `b99a049488b747399ab81794c3e3c3a03f2606de1beb13b1342fa15ff2bc6260`
 
 ## 소리별 위치와 출처
 
@@ -178,6 +209,67 @@
 |pull8|261120|12160|합성 · 큐 섬유 439/5250 Hz · 맥동 19 · 방전 58|– · –|
 |pull9|273280|12160|합성 · 큐 섬유 453/6510 Hz · 맥동 23 · 방전 54|– · –|
 
+### stands.wav
+
+16000 Hz · 20개 · 952,364바이트 · SHA-256 `86840231364c5bb4417bb598eb3fb13316cdde759de99fd4e56ce222860818be`
+
+|게임 ID|시작 프레임|길이(프레임)|원본 또는 제작 방식|발췌 시작·길이(초)|
+|---|---:|---:|---|---|
+|applause0|0|28800|117592|0.705 · 1.75|
+|applause1|28800|28800|196098|1.51 · 1.8|
+|applause2|57600|28800|149465|0.23 · 1.75|
+|applause3|86400|28800|453736|0.2 · 1.8|
+|applause4|115200|28800|생성 · applause · ed9815c9c081|0.52 · 1.8|
+|applause5|144000|28800|생성 · applause · ed9815c9c081|9.29 · 1.8|
+|applause6|172800|28800|139972|0.064 · 1.8|
+|applause7|201600|28800|397434|0.12 · 1.8|
+|surprise0|230400|20480|764211|1.03 · 1.28|
+|surprise1|250880|20480|763875|0.52 · 1.28|
+|surprise2|271360|20480|264376|0.018 · 1.24|
+|surprise3|291840|20480|635110|0.0 · 0.985|
+|surprise4|312320|20480|207779|0.02 · 1.25|
+|surprise5|332800|20480|생성 · surprise · f7e754f88703|0.26 · 1.28|
+|sigh0|353280|20480|619007|0.33 · 1.24|
+|sigh1|373760|20480|870631|0.261 · 1.28|
+|sigh2|394240|20480|124996|0.04 · 1.28|
+|sigh3|414720|20480|333412|0.125 · 1.22|
+|sigh4|435200|20480|생성 · sigh · f1b6e5ce0534|0.319 · 1.28|
+|sigh5|455680|20480|생성 · sigh · f1b6e5ce0534|7.12 · 1.28|
+
+### comic.wav
+
+16000 Hz · 25개 · 598,764바이트 · SHA-256 `1977e469ef8a59102113e3dd97aecf4b3c16e31aa61b727efe7e226c4abff535`
+
+|게임 ID|시작 프레임|길이(프레임)|원본 또는 제작 방식|발췌 시작·길이(초)|
+|---|---:|---:|---|---|
+|crow0|0|14240|생성 · 까마귀 · 6fd46a89c6d3|0.6 · 0.89|
+|crow1|14240|14240|생성 · 까마귀 · 6fd46a89c6d3|3.05 · 0.89|
+|crow2|28480|14240|생성 · 까마귀 · 6fd46a89c6d3|5.82 · 0.89|
+|crow3|42720|14240|생성 · 까마귀 · 6fd46a89c6d3|8.28 · 0.89|
+|cat0|56960|18880|생성 · 고양이 · 516f341ae8fd|0.69 · 1.18|
+|cat1|75840|18880|생성 · 고양이 · 516f341ae8fd|5.96 · 1.18|
+|paper0|94720|16160|생성 · 신문지 · 98c2ab83ffa3|0.103 · 1.01|
+|paper1|110880|16160|생성 · 신문지 · 98c2ab83ffa3|3.43 · 1.01|
+|paper2|127040|16160|생성 · 신문지 · 98c2ab83ffa3|5.75 · 1.01|
+|snail0|143200|9760|합성 · 흡착음 11–390 ms|– · –|
+|snail1|152960|9760|합성 · 흡착음 22–442 ms|– · –|
+|turtle0|162720|9760|합성 · 발걸음 20–395 ms|– · –|
+|turtle1|172480|9760|합성 · 발걸음 16–460 ms|– · –|
+|polish0|182240|9760|합성 · 안경 닦기 · 얇은 면|– · –|
+|polish1|192000|9760|합성 · 안경 닦기 · 극세사|– · –|
+|whirl0|201760|9760|합성 · 회전 바람 · 좁은 날|– · –|
+|whirl1|211520|9760|합성 · 회전 바람 · 넓은 날|– · –|
+|ghost0|221280|9760|합성 · 공기 누출 · 상승 242 Hz|– · –|
+|ghost1|231040|9760|합성 · 공기 누출 · 상승 370 Hz|– · –|
+|net0|240800|9760|합성 · 그물 마찰 47점|– · –|
+|net1|250560|9760|합성 · 그물 마찰 32점|– · –|
+|fizzle0|260320|9760|합성 · 바람 빠짐 · 43조각|– · –|
+|fizzle1|270080|9760|합성 · 바람 빠짐 · 38조각|– · –|
+|seat0|279840|9760|합성 · 의자 마찰 · 나무|– · –|
+|seat1|289600|9760|합성 · 의자 마찰 · 고무|– · –|
+
 ## 대체 음원
 
-기본 음원이 준비되지 않거나 파일 검증에 실패하면 경기 시작을 지연하지 않고 기존 음원을 사용한다. 기존 PR의 `cue-clips.mjs` 13개, `ball-clips.mjs` 20개, `rail-clips.mjs` 10개, `roll-clips.mjs` 7개와 마찰음 생성기는 대체 경로다. `foley.mjs`의 11개 및 종전 관중과 새소리 MP3는 원본 라이선스를 별도 확인하지 못했다. 대체 경로는 모두 합계에서 제외했다.
+기본 음원이 준비되지 않거나 파일 검증에 실패하면 경기 시작을 지연하지 않고 대체 음원을 쓴다. 같은 당구 PR에서 제작한 `cue-clips.mjs` 13개, `ball-clips.mjs` 20개, `rail-clips.mjs` 10개는 생성 효과음이고 `roll-clips.mjs` 7구간은 생성한 2개 녹음에서 분리했다. 마찰음 생성기도 대체 경로다. 이 경로는 모두 합계에서 제외했다.
+
+과거 `foley.mjs`에 들어 있던 11개와 이전 MP3의 최초 출처를 확인하지 못해 그 소리의 호출을 없앴다. `foley.mjs`는 이 목록에서 다시 만든 즉시 재생용 모노 로그 PCM이다. cue·cue2는 cue5·cue8, hit·hit2·hit3·hit4는 hit3·hit16·hit20·hit0, rail·rail2는 rail7·rail2에서 왔다. pot·pot2는 pot0·pot8에 rail8과 return0·return2를 섞었다. roll은 roll4다. 리샘플링·페이드·에너지 보정 과정은 주 음원의 개수에 영향을 주지 않는다. 선택 효과음 묶음이 없으면 해당 효과만 생략한다.

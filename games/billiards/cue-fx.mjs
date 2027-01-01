@@ -52,10 +52,25 @@ export function cueFX(T,scene,stick,texture){
  for(const m of [beads,arc]){stick.add(m);m.frustumCulled=false}
  const dust=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:mist,transparent:true,depthWrite:false}),56);
  dust.frustumCulled=false;scene.add(dust);
+ let warmed=false;
  const set=(m,i,c)=>{pose.updateMatrix();m.setMatrixAt(i,pose.matrix);m.setColorAt(i,color.setHex(c))};
  const finish=(m,n)=>{m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true};
  return function draw(s,camera){
   halo.visible=beads.visible=arc.visible=dust.visible=wave.visible=contactGlow.visible=false;
+  if(!warmed&&stick.visible&&!s.charge&&!s.chalk){
+   // Some mobile drivers link the instance-colour and sprite variants only
+   // on a real draw. Submit transparent, sub-pixel primitives once at entry.
+   warmed=true;
+   if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    pose.scale.setScalar(.00001);
+    for(const m of [beads,dust,arc]){
+     m.visible=true;m.material.opacity=0;set(m,0,0xffffff);finish(m,1)
+    }
+    halo.visible=wave.visible=true;
+    halo.material.opacity=wave.material.opacity=0;
+    halo.scale.setScalar(.00001)
+   }
+  }
   if(s.charge&&stick.visible){
    const {p,count,speed,radius,glow,max}=envelope(s.charge),t=s.pulse;
    halo.visible=beads.visible=true;
@@ -77,7 +92,7 @@ export function cueFX(T,scene,stick,texture){
    }
    finish(beads,count);
    if(max){
-    arc.visible=true;let n=0;
+    arc.visible=true;arc.material.opacity=1;let n=0;
     for(let j=0;j<3;j++){
      const lead=j===0?Math.min(9.5,stick.position.distanceTo(contactGlow.position)-1.1):0;
      prev.set(0,-lead,0);

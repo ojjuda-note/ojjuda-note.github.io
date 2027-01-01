@@ -6,7 +6,12 @@ export const reels={
   ['rail',12,144],['pot',12,680],['reject',6,190],['jump',4,112],['land',4,112],
   ['chalk',5,112],['slip',5,117],['return',4,540]
  ]},
- texture:{rate:16000,v:1,rows:[['roll',8,1280],['pull',10,760]]}
+ texture:{rate:16000,v:1,rows:[['roll',8,1280],['pull',10,760]]},
+ stands:{rate:16000,v:1,rows:[['applause',8,1800],['surprise',6,1280],['sigh',6,1280]]},
+ comic:{rate:16000,v:1,rows:[
+  ['crow',4,890],['cat',2,1180],['paper',3,1010],['snail',2,610],['turtle',2,610],
+  ['polish',2,610],['whirl',2,610],['ghost',2,610],['net',2,610],['fizzle',2,610],['seat',2,610]
+ ]}
 };
 const slots=new Map(),groups=new Map();
 for(const [name,reel] of Object.entries(reels)){
@@ -35,7 +40,7 @@ export function readReel(name,bytes){
 // Randomize within an intensity band. Every take plays once before refilling.
 // Independent state per band prevents a quiet contact from advancing a hard one.
 const thresholds={cue:[.32,.74],hit:[.23,.62],rail:[.5],pot:[.2,.5],reject:[.3],
- jump:[.64],land:[.19],roll:[.40],pull:[.21,.41,.61,.81]};
+ jump:[.64],land:[.19],roll:[.40],pull:[.21,.41,.61,.81],applause:[.7]};
 export function variations(random=Math.random){
  const bags=new Map();
  return (kind,energy=0)=>{

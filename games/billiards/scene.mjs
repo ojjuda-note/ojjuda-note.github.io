@@ -1,4 +1,4 @@
-import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=4';
+import {cueFX,tipPoint,flatStrike} from './cue-fx.mjs?v=5';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';

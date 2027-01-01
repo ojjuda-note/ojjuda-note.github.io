@@ -54,6 +54,23 @@ test('five cue and eight ball takes per intensity, exhaustion before reuse',()=>
   }
  }
 });
+test('150 independent core takes, plus four returns outside the target',()=>{
+ const take=variations(()=>.421),unique=new Set();
+ for(const reel of Object.values(reels))for(const [kind,n] of reel.rows){
+  const seen=new Set();
+  let prior;
+  for(let i=0;i<=100;i++)for(let k=0;k<n*2;k++){
+   const id=take(kind,i/100);
+   assert.notEqual(id,prior);prior=id;
+   assert(slot(id));seen.add(id);
+   if(kind!=='return')unique.add(id)
+  }
+  assert.equal(seen.size,n,kind)
+ }
+ assert.equal(unique.size,150);
+ assert.equal(slot('return:4'),undefined);
+ assert(credits.includes('|합계|기획 목표 150종|75|75|0|'))
+});
 test('delayed, missing and malformed files never become silent cached buffers',async()=>{
  let time=0,loads=0;
  const lib=soundLibrary(async()=>{
