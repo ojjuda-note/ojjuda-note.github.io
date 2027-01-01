@@ -1,5 +1,6 @@
 let lastFrame=null,intervals=[],summary="";
-import {flyBy,comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=8';
+import {playComic} from './cameos.mjs?v=1';
+import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=9';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=18';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
@@ -677,21 +678,33 @@ function reactToShot(shot){
  }
  showRun(shot);if(!shot.byPlayer)return;
  const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!shot.dismissed&&!timeline(shot).accent;
- const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed);
+ const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed,{
+  after:mission?null:s,reject:allowed&&timeline(shot).pockets?.some(p=>p.kind==='reject')
+ });
  clearReaction();
  if(!effect)return;
+ leaveCrowd();
  if(enabled)library.warm('comic');
- if(effect.birds){
-  cancelReaction=flyBy(effect.birds,document.defaultView,()=>reactionSound('crow'))
- }else if(enabled){
-  // Leave the contact transient clear. A new input cancels even a pending cue.
-  const timer=setTimeout(()=>reactionSound(effect.name),300);
-  cancelReaction=()=>clearTimeout(timer)
+ const avoid=s.balls.flatMap((b,i)=>{
+  if(b.out||!table.cueOffset)return [];
+  const [x,y]=table.cueOffset(b);
+  return [{x:innerWidth*(.5+x*.01),y:innerHeight*(.5+y*.01),cue:i===(s.cue||0)}]
+ });
+ const corners=[];
+ if(effect.birds===3&&table.cueOffset){
+  for(const x of [26.6,-26.6])for(const z of [-51.4,51.4]){
+   const [u,v]=table.cueOffset({x,z});
+   corners.push({x:innerWidth*(.5+u*.01),y:innerHeight*(.5+v*.01)})
+  }
  }
+ cancelReaction=playComic(effect,document.defaultView,name=>{
+  if(name!=='bow')reactionSound(name==='boo'?'ghost':name)
+ },{relaxed:slowEvents,level:Math.max(0,level),avoid,corners,light:table.flat});
 }
 addEventListener('pointerdown',clearReaction,true);
 addEventListener('keydown',clearReaction,true);
 addEventListener('pagehide',clearReaction);
+addEventListener('wheel',clearReaction,{passive:true,capture:true});
 function start(retry=false){
  if(output)resetPlayback();
  aimSince=null;clearReaction();if(!retry){comic=comicSequence();run=null;lastLeader=null;$('runBadge').hidden=true}
@@ -757,7 +770,7 @@ function hit(p,requested=now()){
  }
  pressure(false);
  if(!computer&&deciding())crowdPlayer.stop();
- clearReaction();
+ if(!computer)clearReaction();
  thinking=aimSince===null?0:Math.max(0,requested-aimSince);aimSince=null;
  if(primed&&p>.045)pull.finish();else pull.stop();
  primed=false;maxLatched=false;
@@ -1149,7 +1162,7 @@ function tick(time){
  let wind=0;
  const cueTravel=progress=>{wind=progress;return strokeGap(progress,lastStriker,reducedFX?.matches)};
  if(anim){
-  if(priorAnim!==anim){clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
+  if(priorAnim!==anim){if(playerStroke||host.online)clearReaction();last=arrange({thinking,lost:anim.lost,foul:anim.foul,won:anim.won,scored:anim.scored,frames:anim.frames,events:anim.events,base:s,world:true,byPlayer:playerStroke,direction:anim.angle??angle,power:anim.power,contact:anim.contact});
    playerStroke=false;
    // The authoritative multiplayer timer always consumes the native length.
    if(!host.online){
