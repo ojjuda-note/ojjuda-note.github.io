@@ -13,7 +13,8 @@ const distance=(a,b)=>((b-a+540)%360)-180;
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});});
+  const fixtureRoute=route=>{const u=new URL(route.request().url());if(u.hostname!=='fixture.test')return route.abort();if(u.pathname==='/world.html')return route.fulfill({contentType:'text/html',body:world});const f=path.join(root,u.pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.abort();return route.fulfill({path:f,...(f.endsWith('.mjs')?{contentType:'application/javascript'}:{})});};
+  await context.route('**/*',fixtureRoute);
   const page=await context.newPage(),errors=[];page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('net::ERR_FAILED'))errors.push(m.text().slice(0,260))});page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    if(window===window.top)return;
@@ -443,5 +444,40 @@ const distance=(a,b)=>((b-a+540)%360)-180;
    console.log('opening once, keyboard skip, repeat, manual skip and opt-out OK')
   }
   await entry.close();assert.deepEqual(errors,[]);
+  // Exercise the subpixel guide on the opening layout of the jump lesson.
+  const guide=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
+  await guide.route('**/*',route=>{
+   if(new URL(route.request().url()).pathname==='/games/billiards/render-budget.mjs'){
+    const source=fs.readFileSync(path.join(root,'games/billiards/render-budget.mjs'),'utf8');
+    return route.fulfill({contentType:'application/javascript',body:source+'\nsoftwareRasterizer=()=>true;'})
+   }
+   return fixtureRoute(route)
+  });
+  guide.on('pageerror',e=>errors.push(e.message));
+  await guide.addInitScript(()=>{localStorage.setItem('ojjuda.billiards.opening','0');localStorage.setItem('ojjuda.billiards.muted','1')});
+  await guide.goto('https://fixture.test/games/billiards/club.html?mission=1&course=air');
+  await guide.locator('#power:enabled').waitFor();
+  for(const turns of [0,3,11,22,66]){
+   await guide.evaluate(async n=>{
+    for(let i=0;i<n;i++)window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+   },turns);
+   const pixels=await guide.screenshot({clip:{x:109,y:341,width:36,height:40}});
+   const columns=await guide.evaluate(async data=>{
+    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+    const c=document.createElement('canvas');c.width=image.width;c.height=image.height;
+    const g=c.getContext('2d');g.drawImage(image,0,0);
+    const a=g.getImageData(0,0,c.width,c.height).data;
+    let visible=0;
+    for(let x=0;x<c.width;x++)for(let y=0;y<c.height;y++){
+     const i=4*(x+y*c.width);
+     if(a[i]>88&&a[i+2]>120){visible++;break}
+    }
+    return visible
+   },pixels.toString('base64'));
+   assert(columns>=35,'aim guide discontinuity: '+columns+'/36 columns after '+turns+' steps')
+  }
+  await guide.close();assert.deepEqual(errors,[]);
+  console.log('low-density jump lesson aim line stays continuous at five angles');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

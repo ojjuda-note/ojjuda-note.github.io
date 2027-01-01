@@ -740,7 +740,29 @@ export function build(canvas,carom){
  const woodParts=stick.children.slice(),fibre=lightCue(T,cloth,maple),shaftDir=new V();
  const cueEffects=cueFX(T,scene,stick,texture);
  const closeEye=new T.Vector3(),closeLook=new T.Vector3(),closeRotation=new T.Quaternion();
- const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
+ // Without multisampling, a subpixel cylinder can disappear between rows.
+ // Shade the same centreline on a narrow strip, with a one-pixel feather.
+ const smoothGuide=software&&renderer.capabilities.isWebGL2;
+ function strip(color,opacity,radius,halfWidth){
+  const width=2*(radius+1);
+  const material=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity});
+  material.defines={USE_UV:''};
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.guideSize={value:new T.Vector3(width,radius,halfWidth)};
+   shader.fragmentShader='uniform vec3 guideSize;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 offset=(vUv-.5)*guideSize.x;
+    float distanceToPath=guideSize.y>0.?length(offset)-guideSize.y:offset.x;
+    float pixel=max(length(vec2(dFdx(distanceToPath),dFdy(distanceToPath))),.0001);
+    float edge=max(guideSize.z,.65*pixel);
+    diffuseColor.a*=1.-smoothstep(edge-.65*pixel,edge+.65*pixel,abs(distanceToPath));
+    #include <opaque_fragment>
+   `)
+  };
+  return mesh(new T.PlaneGeometry(width,radius?width:1),material)
+ }
+ const ring=smoothGuide?strip(0xffffff,1,R-.0225,.0625):
+  mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;
  const obstruction=mesh(new T.RingGeometry(1.36,1.63,52),new T.MeshBasicMaterial({color:0xff705d,side:T.DoubleSide,depthWrite:false}));
  obstruction.rotation.x=-Math.PI/2;obstruction.visible=false;
  const arcGeometry=new T.BufferGeometry();
@@ -748,7 +770,11 @@ export function build(canvas,carom){
  arcGeometry.setAttribute('position',arcPoints);
  const arcLine=new T.Line(arcGeometry,new T.LineBasicMaterial({color:0xffdf93,transparent:true,opacity:.92}));
  arcLine.frustumCulled=false;arcLine.visible=false;scene.add(arcLine);
- const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((c,i)=>mesh(new T.CylinderGeometry(i===0?.048:.065,i===0?.048:.065,1,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:i===0?.78:.91,depthWrite:false})));
+ const lines=[0xfff5df,0xffdc6a,0xa4f5fc].map((color,i)=>{
+  const radius=i===0 ? .048 : .065,opacity=i===0 ? .78 : .91;
+  return smoothGuide?strip(color,opacity,0,radius):
+   mesh(new T.CylinderGeometry(radius,radius,1,8),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}))
+ });
  // Gold identifies the incoming ball, cyan the contacted ball.
  const highlights=[0xffcd63,0x7cefff].map(color=>{
   const m=mesh(new T.RingGeometry(1.38,1.61,56),new T.MeshBasicMaterial({color,side:T.DoubleSide,depthWrite:false}));
@@ -756,7 +782,9 @@ export function build(canvas,carom){
  });
  const up=new V(0,1,0);
  function line(m,x,z,X,Z){
-  const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());m.position.set((x+X)/2,R,(z+Z)/2)
+  const d=new V(X-x,0,Z-z);m.scale.y=d.length();m.position.set((x+X)/2,R,(z+Z)/2);
+  if(smoothGuide)m.rotation.set(-Math.PI/2,Math.atan2(d.x,d.z),0,'YXZ');
+  else m.quaternion.setFromUnitVectors(up,d.normalize())
  }
  let landscape,zoom=1,tilt=.998,goal=.998,dirty=true,panX=0,panY=0,middle=0;
  let yaw=0,heading=0,custom=false,fw,fh,offset,baseX=0,baseY=0,lastTime=0,zoomTween=null,focusY=0;
