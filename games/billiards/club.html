@@ -298,7 +298,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <dialog id="panel"  aria-labelledby="title" aria-describedby="guide"><b>OJJUDA　/　BILLIARDS</b><h2 id="title">3D 당구</h2><button id="selectGame" hidden>종목 선택으로 돌아가기</button><div id="reaction" role="status" hidden><span></span></div><p id="guide"></p><section id="tourCard" hidden><div id="lineup"></div><p id="results"></p><select hidden id="cueFinish" aria-label="보유 큐"></select></section>
 <button hidden id="jumpReplay">점프 샷 · 옆에서 다시 보기</button>
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
-<button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
+<button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
 <div class="row"><button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button><button id="eventPace" aria-pressed="true">연출 · 천천히</button></div>
 <button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
@@ -345,6 +345,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d117&rev=room1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d118&rev=room1').catch(e=>{console.error(e);failed()})
 </script></html>
 

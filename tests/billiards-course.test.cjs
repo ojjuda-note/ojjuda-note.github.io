@@ -147,3 +147,40 @@ test('daily records survive reload, stay separate, and a stale tab cannot overwr
   if(previous===undefined)delete globalThis.location;else globalThis.location=previous
  }
 });
+test('precision practice is unranked and fixed power survives stage selection and reload',async()=>{
+ const previous=globalThis.location,clock=Date.now;
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const search='?mission=1&course=precision';
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'+search});
+ try{
+  const regular='ojjuda.billiards.mission.v1',key='ojjuda.billiards.precision.v1',air='ojjuda.billiards.tricks.v1';
+  w.localStorage.setItem(regular,'7');w.localStorage.setItem(air,'1');
+  const el=id=>w.document.getElementById(id);
+  let time=0,tick;
+  w.requestAnimationFrame=f=>tick=f;
+  Object.defineProperty(w.performance,'now',{value:()=>time});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  globalThis.location={search};Date.now=()=>start;
+  Object.assign(w,await import('../games/billiards/mission.mjs?precision-ui-test'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+  const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
+  init();el('menu').click();
+  assert(!el('setupTrick').hidden);assert(el('precisionCourse').hidden);
+  el('setupTrick').click();el('precisionShoot').click();el('precision').dispatchEvent(new w.Event('close'));tick(time+=180);tick(time+=24000);
+  assert.equal(el('title').textContent,'연습 성공!');
+  assert.equal(w.localStorage.getItem(key+'.best'),null);
+  el('new').click();tick(time+=10);
+  w.localStorage.setItem(key,'1');init();
+  assert(el('strength').disabled);assert.equal(el('strength').value,'35');
+  el('power').click();el('strength').value='88';el('strength').dispatchEvent(new w.Event('input'));
+  assert.equal(el('strength').value,'35');assert.match(el('strengthValue').textContent,/고정/);
+  el('precisionCancel').click();w.localStorage.setItem(key,'2');init();
+  assert(!el('strength').disabled);
+  assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1')
+ }finally{
+  w.close();Date.now=clock;
+  if(previous===undefined)delete globalThis.location;else globalThis.location=previous
+ }
+});

@@ -12,9 +12,9 @@ import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,foll
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=29';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d60';
+import {build,overhead} from './scene.mjs?v=3d61';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
-import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
+import {trickCourse,precisionMode,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d23';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -48,12 +48,19 @@ trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
 let missionIndex=0,cleared=0,missionWon=false,guided=false;
 // Keep only local challenge progress. Never write match results or rankings.
 const dailyKey='ojjuda.billiards.daily.v1';
-const progressKey=trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
-$('courseSwitch').textContent=daily||trickCourse?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
+const special=mission&&precisionMode;
+const training=trickCourse||special;
+const lockedPower=()=>mission?missionStages[missionIndex].fixed:undefined;
+$('precisionCourse').onclick=()=>{
+ if(!mission||clip||special)return;
+ const url=new URL(location.href);url.searchParams.set('course','precision');location.replace(url.href)
+};
+const progressKey=special?'ojjuda.billiards.precision.v1':trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
+$('courseSwitch').textContent=daily||training?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
 $('courseSwitch').onclick=()=>{
  if(!mission||clip)return;
  const url=new URL(location.href);
- if(daily||trickCourse)url.searchParams.delete('course');else url.searchParams.set('course','air');
+ if(daily||training)url.searchParams.delete('course');else url.searchParams.set('course','air');
  location.replace(url.href)
 };
 if(mission&&!daily){
@@ -514,6 +521,7 @@ let lift=0;
 const canLift=!host||(!host.online&&!!host.preview);
 let bridgeCache;
 function bridgeAt(p=1){
+ if(lockedPower())p=lockedPower()/100;
  const c=cue(),cached=bridgeCache;
  if(cached&&cached.state===s&&cached.a===angle&&cached.side===side&&cached.top===top&&
   cached.lift===lift&&cached.x===c.x&&cached.z===c.z&&cached.p===p)return cached.block;
@@ -534,9 +542,7 @@ function showObstruction(block){
   const label=power.querySelector('span'),sub=document.createElement('small');
   label.textContent='큐가 막힘';sub.textContent=block.minimum?'탭해서 각도 조절':'방향·당점 조절';label.append(sub)
  }else if(was&&!force){
-  const label=power.querySelector('span'),sub=document.createElement('small');
-  label.textContent=innerHeight<=540?'당겨 샷':'당겨서 샷';
-  sub.textContent='탭해서 힘 조절';label.append(sub)
+  powerLabel()
  }
 }
 function clearShaft(){
@@ -615,7 +621,7 @@ const palKey='ojjuda.billiards.pal';
 try{pal=localStorage.getItem(palKey)!=='0'}catch{}
 for(const el of [reaction,$('pitch')])el.prepend(tip.querySelector('svg').cloneNode(true));
 function syncPal(){
- heckle.hidden=!mission||trickCourse;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
+ heckle.hidden=!mission||training;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
  heckle.setAttribute('aria-pressed',String(pal));
  tip.hidden=!offer||!pal||!ready()||moving||panMode||table.zoomLevel()>1.01;
  $('msg').hidden=!tip.hidden
@@ -632,7 +638,7 @@ function adviceFor(index,roll){
 }
 function invite(retry){
  reaction.hidden=true;followed=false;offer=null;
- if(mission&&!trickCourse&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
+ if(mission&&!training&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
   offer=adviceFor(missionIndex,Math.random());
   waitShots=3+Math.floor(Math.random()*3)
  }
@@ -815,6 +821,11 @@ function start(retry=false){
  level=tour?tour.begin():mission?-1:+$('level').value;
  if(tour)document.body.style.setProperty('--portrait',level*25+'%');
  s=mission?missionRack(missionIndex):rack(tour?9:+$('kind').value);clip=last=null;aiAt=0;note='';missionWon=false;aim();invite(retry);
+ if(special){
+  $('strength').disabled=!!lockedPower();
+  $('strength').value=String(lockedPower()||30);
+  powerLabel()
+ }
 }
 $('kind').value=new URLSearchParams(location.search).get('rule')==='9'?'9':'8';
 const selectedLevel=new URLSearchParams(location.search).get('level');
@@ -858,6 +869,7 @@ function arrange(shot){
  return shot
 }
 function hit(p,requested=now()){
+ if(lockedPower())p=lockedPower()/100;
  bell.stop();
  // Validate at the last common boundary, including keyboard, touch, hints
  // and a possible turn or placement change since the power dialog opened.
@@ -1327,7 +1339,7 @@ function tick(time){
    reactToShot(clip);
    const demo=!restoreResult(clip)&&(clip.demo||clip.reel),replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
-    if(mission){$('courseSwitch').hidden=false;$('setupTrick').hidden=!trickCourse||missionWon}
+    if(mission){$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
     highlights();
     if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
@@ -1530,7 +1542,13 @@ canvas.onpointerup=e=>{
 };
 canvas.onlostpointercapture=e=>{points.delete(e.pointerId);if(eyeDrag?.id===e.pointerId)eyeDrag=null;if(!points.size){pinch=0;orbitOrigin=null}};
 let pullHint='';
+function powerLabel(p=0){
+ const label=power.querySelector('span'),fixed=lockedPower();
+ label.textContent=p>=1?'MAX · 100%':p?powerPercent(p)+'%':fixed?'힘 '+fixed+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
+ if(!p){const sub=document.createElement('small');sub.textContent=fixed?'고정 · 탭해서 확인':'탭해서 힘 조절';label.append(sub)}
+}
 function charge(p,release=false){
+ if(lockedPower())p=p>.045?lockedPower()/100:0;
  const block=p>0&&ready()?bridgeAt(p):null;
  if(!release)winding(block?0:p);
  power.classList.toggle('charging',p>0);
@@ -1540,8 +1558,7 @@ function charge(p,release=false){
  hudKey='';
  force=p;power.querySelector('i').style.transform='scaleX('+p+')';
  power.classList.toggle('maximum',!block&&p>=1&&arcade&&!reducedFX?.matches);
- const label=power.querySelector('span');label.textContent=p>=1?'MAX · 100%':p?powerPercent(p)+'%':innerHeight<=540?'당겨 샷':'당겨서 샷';
- if(!p){const sub=document.createElement('small');sub.textContent='탭해서 힘 조절';label.append(sub)}
+ powerLabel(p)
  dirty=true
 }
 function flightHint(path){
@@ -1557,7 +1574,7 @@ function contactReadout(q){
 function fineAim(delta){
  angle+=delta;dirty=true;
  if(!s.online){
-  const path=guideSegments(s,angle,[side,top,lift]);
+  const path=guideSegments(s,angle,[side,top,lift],lockedPower()?lockedPower()/100:undefined);
   toast(path.path?flightHint(path):contactReadout(path.q))
  }
 }
@@ -1628,10 +1645,11 @@ function openPrecision(release=false){
 }
 function refreshStrength(){
  dirty=true;
+ if(lockedPower())$('strength').value=String(lockedPower());
  const strength=$('strength').value;
  $('strengthValue').toggleAttribute('data-full',+strength===100);
  precision.style.setProperty('--charge-ink',cssTint(Number(strength)/100));
- $('strengthValue').textContent=(+strength===100?'MAX · ':'')+strength+'%';
+ $('strengthValue').textContent=(lockedPower()?'고정 · ':+strength===100?'MAX · ':'')+strength+'%';
  const blocked=bridgeAt(Number(strength)/100);
  $('precisionShoot').disabled=!!blocked;
  $('precisionShoot').hidden=!!blocked?.minimum;
@@ -1897,10 +1915,11 @@ function openMenu(){
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
   $('courseSwitch').hidden=!!clip;
-  $('setupTrick').hidden=!trickCourse||!!clip||missionWon;
+  $('precisionCourse').hidden=special||!!clip;
+  $('setupTrick').hidden=!training||!!clip||missionWon;
   showAchievements();
   $('myShot').hidden=!!clip?.replay||!recordShot();
-  $('demo').hidden=!trickCourse&&!previous||!!clip?.replay||missionWon;
+  $('demo').hidden=!training&&!previous||!!clip?.replay||missionWon;
   practice.hidden=unlocked===0||!!clip?.replay;
   practice.replaceChildren(...missionStages.map((stage,i)=>{
    const option=new Option((i+1)+' · '+stage.title+(i>unlocked?' · 잠김':best[i]?' · 최고 '+best[i]+'회':best[i]===0?' · 완료':''),String(i));
@@ -1970,8 +1989,8 @@ $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
  syncVolume();
  openMenu()};
 $('setupTrick').onclick=()=>{
- if(!mission||!trickCourse||clip||missionWon)return;
- const [direction,power,y,x,elevation]=examples[missionIndex];
+ if(!mission||!training||clip||missionWon)return;
+ const [direction,power,y=0,x=0,elevation=0]=examples[missionIndex];
  panel.close();start(!!previous);
  guided=true;angle=direction;spin(x,y,elevation);
  $('strength').value=String(power);
@@ -1982,7 +2001,7 @@ $('myShot').onclick=()=>{
  if(!saved)return;
  const [n,direction,p,x,y,h]=saved,base=missionRack(missionIndex);
  const {frames,events,next}=shoot(base,direction,p,x,y,h,saved.length===6);
- if(!missionCleared({frames,events,next},missionIndex)){
+ if(!missionCleared({frames,events,next,power:p},missionIndex)){
   $('myShot').hidden=true;toast('현재 규칙에서는 이 기록을 재생할 수 없어요');return
  }
  panel.close();
@@ -1990,7 +2009,7 @@ $('myShot').onclick=()=>{
  dirty=true;hudKey=''
 };
 $('demo').onclick=()=>{
- if(!mission||!trickCourse&&!previous||clip||missionWon)return;
+ if(!mission||!training&&!previous||clip||missionWon)return;
  const [direction,power,spinY=0,spinX=0,elevation=0]=examples[missionIndex];
  const base=missionRack(missionIndex);
  const {frames,events}=shoot(base,direction,power/100,spinX,spinY,elevation);

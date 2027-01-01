@@ -540,6 +540,7 @@ export function build(canvas,carom){
  })});
  const missionMarker=mesh(new T.TorusGeometry(2.9,.115,10,48),new T.MeshBasicMaterial({color:0xffd45b}),0,1.77,0);
  missionMarker.rotation.x=Math.PI/2;missionMarker.visible=false;
+ const secondMarker=missionMarker.clone();scene.add(secondMarker);
  const zone=mesh(new T.RingGeometry(.91,1,64),new T.MeshBasicMaterial({color:0x72ecff,side:T.DoubleSide}));
  zone.rotation.x=-Math.PI/2;zone.visible=false;
  // On small GPUs use half-size labels. Plain carom balls have no label.
@@ -1025,6 +1026,8 @@ export function build(canvas,carom){
    if(zone.visible){const [x,z,r]=s.missionZone;zone.position.set(x,.065,z);zone.scale.setScalar(r)}
    missionMarker.visible=!s.shotView&&!!s.missionPocket&&s.winner===null;
    if(missionMarker.visible)missionMarker.position.set(s.missionPocket[0],.62,s.missionPocket[1]);
+   secondMarker.visible=missionMarker.visible&&!!s.secondPocket;
+   if(secondMarker.visible)secondMarker.position.set(s.secondPocket[0],.62,s.secondPocket[1]);
    arcLine.visible=false;
    const follow=s.follow;
    obstruction.visible=!!(guide&&s.block);
@@ -1319,7 +1322,7 @@ export function overhead(canvas,carom){
     for(let k=-1;k<=1;k++)circle(k*12.5,sign*53.5,.31,'ivory')
    }
    if(!carom)for(const [x,y] of holes){
-    const goal=s.missionPocket?.[0]===x&&s.missionPocket[1]===y;
+    const goal=[s.missionPocket,s.secondPocket].some(p=>p?.[0]===x&&p[1]===y);
     circle(x,y,2.96,goal?'#ffdc53':'#ad8752');circle(x,y,goal?2.34:2.7,'#080e12')
    }
    if(s.missionZone){

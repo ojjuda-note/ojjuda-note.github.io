@@ -11,7 +11,12 @@ export function dailyChoice(at=Date.now()){
 }
 export const daily=course==='daily'&&query.has('mission')?dailyChoice():null;
 export const trickCourse=daily?daily.air:course==='air';
-const stages=trickCourse?[
+export const precisionMode=course==='precision'&&query.has('mission');
+const stages=precisionMode?[
+ {title:'좁은 문',hint:'4번과 5번 사이로 흰 공을 보내 1번을 넣으세요.',cue:[-16,5],ball:[8,0],gate:[-5,2.47,2.76],pocket:[25.6,0]},
+ {title:'힘 고정',hint:'힘은 35%예요. 1번을 왼쪽 위에 넣으세요.',cue:[-2,8],ball:[-15,-28],fixed:35,pocket:[-25,-50]},
+ {title:'더블 포켓',hint:'1번은 왼쪽 아래, 2번은 오른쪽 위에 넣으세요.',cue:[-16,3.5],ball:[-6,6],second:[-3,4],other:[-25,50],pocket:[25,-50]}
+]:trickCourse?[
  {title:'점프 샷',hint:'4번을 뛰어넘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,jump:true,pocket:[25.6,0]},
  {title:'마세',hint:'4번 옆으로 휘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,pocket:[25.6,0]}
 ]:[
@@ -28,9 +33,13 @@ const stages=trickCourse?[
 ];
 export const missionStages=daily?[stages[daily.index]]:stages;
 export function missionRack(i){
- const stage=missionStages[i];
- return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,missionZone:stage.zone,
-  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...(stage.block?[{n:4,x:-4,z:0}]:[]),...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
+ const stage=missionStages[i],gate=[];
+ if(stage.gate){
+  const [x,z,d]=stage.gate;
+  gate.push({n:4,x,z:z-d},{n:5,x,z:z+d})
+ }
+ return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,secondPocket:stage.other,missionZone:stage.zone,
+  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...gate,...(stage.block?[{n:4,x:-4,z:0}]:[]),...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
 }
 // Interpolate the crossing at the blocker, independent of the replay frame rate.
 function skillPass(shot,stage){
@@ -48,23 +57,45 @@ function skillPass(shot,stage){
  }
  return !stage.jump&&offset>2.2&&shot.events.some(e=>e.type==='land')
 }
+// The cue must cross the gate on the cloth before contacting 1. The
+// solver records 60 Hz positions, so interpolate rather than rounding.
+function throughGate(shot,stage,first){
+ const [x,z,d]=stage.gate;
+ if(shot.events.some(e=>e.type==='land'||e.type==='hit'&&[4,5].some(n=>e.n===n||e.from===n)||
+    e.type==='rail'&&e.n===0&&e.t<=first.t))return false;
+ for(let j=1;j<shot.frames.length&&j-1<first.t*60;j++){
+  const a=shot.frames[j-1],b=shot.frames[j];
+  if(a[0]>=x||b[0]<x)continue;
+  const u=(x-a[0])/(b[0]-a[0]);
+  return j-1+u<first.t*60&&!a.height&&!b.height&&Math.abs(a[1]+u*(b[1]-a[1])-z)<=d-2.24
+ }
+ return false
+}
+function inPocket(shot,n,[x,z]){
+ const ball=shot.next.balls.find(b=>b.n===n);
+ return !!ball?.out&&Math.hypot(ball.x-x,ball.z-z)<3.4
+}
 export function missionCleared(shot,i){
  const stage=missionStages[i],events=shot.events,target=stage.second?2:1;
  const contact=events.findIndex(e=>e.type==='hit');
  const pot=events.findIndex(e=>e.type==='pot'&&e.n===target);
  if(events.some(e=>e.type==='off')||contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
+ if(stage.fixed&&shot.power!==stage.fixed/100)return false;
+ if(stage.gate&&!throughGate(shot,stage,events[contact]))return false;
+ if(stage.other&&(!events.some(e=>e.type==='pot'&&e.n===1)||!inPocket(shot,1,stage.other)))return false;
  if(stage.block&&(events.slice(0,contact).some(e=>e.type==='rail')||!skillPass(shot,stage)))return false;
  if(stage.kick&&!bottomFirst(events))return false;
  if(stage.bank&&!events.slice(contact+1,pot).some(e=>e.type==='rail'&&e.n===1))return false;
  if(stage.second&&!events.slice(contact+1,pot).some(e=>e.type==='hit'&&e.from===1&&e.n===2))return false;
  const cue=shot.next.balls[0];
  if(stage.zone&&Math.hypot(cue.x-stage.zone[0],cue.z-stage.zone[1])>stage.zone[2])return false;
- const ball=shot.next.balls.find(b=>b.n===target),[x,z]=stage.pocket;
- return !!ball?.out&&Math.hypot(ball.x-x,ball.z-z)<3.4;
+ return inPocket(shot,target,stage.pocket);
 }
 
 // Each demonstration goes through the same solver as the player's shot.
-const shots=trickCourse?[[Math.PI/2,80,0,0,45],[Math.PI/2-.208,45,0,.8,45]]:[
+const shots=precisionMode?[
+ [Math.atan2(21.76,5),47],[-.341566808,35],[Math.atan2(7.76,-2.5),68]
+]:trickCourse?[[Math.PI/2,80,0,0,45],[Math.PI/2-.208,45,0,.8,45]]:[
  [Math.PI/2,25],[.341566808,35],[.8221411513490535,45],[.138234466,55],
  [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
  [2.99464696,75],[.95957,50]
@@ -81,6 +112,7 @@ export function lesson(shot,missionIndex){
  if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
  const stage=missionStages[missionIndex],target=stage.second?2:1;
  const first=events.findIndex(e=>e.type==='hit');
+ if(stage.gate&&(first<0||!throughGate(shot,stage,events[first])))return '쿠션과 4번·5번 공을 건드리지 않고 두 공 사이로 보내세요.';
  if(stage.block){
   if(events.slice(0,first<0?events.length:first).some(e=>e.type==='rail'))return '쿠션을 거치지 않고 4번 공을 피하세요.';
   if(events[first]?.n===4||!skillPass(shot,stage))return stage.jump?'큐를 45도로 세우고 힘을 80%까지 올려 보세요.':'오른쪽 당점을 주고 4번 공 위쪽을 겨냥해 보세요.';
@@ -90,6 +122,10 @@ export function lesson(shot,missionIndex){
  if(events[first].n!==1)return '1번 공부터 맞혀 보세요.';
  if(stage.kick&&!bottomFirst(events))return '흰 공을 아래쪽 짧은 쿠션에 먼저 맞히세요.';
  if(stage.second&&!events.some(e=>e.type==='hit'&&e.from===1&&e.n===2))return '1번 공이 2번 공을 밀도록 조준하세요.';
+ if(stage.other){
+  if(!inPocket(shot,1,stage.other))return '1번을 오른쪽 쿠션에 맞혀 왼쪽 아래로 보내세요.';
+  if(!inPocket(shot,2,stage.pocket))return '1번은 성공했어요. 2번을 오른쪽 위로 보내세요.'
+ }
  if(stage.bank&&!events.some(e=>e.type==='rail'&&e.n===1))return '1번 공이 먼저 쿠션을 거쳐야 해요.';
  const ball=shot.next.balls.find(b=>b.n===target);
  const [x,z]=stage.pocket;
@@ -100,7 +136,7 @@ export function lesson(shot,missionIndex){
   const gap=Math.hypot(dx,dz)-stage.zone[2];
   if(gap>0)return '흰 공이 원 밖 '+direction+'에 멈췄어요. 원까지 '+(Math.ceil(gap/2.24*10)/10)+'공 거리예요. '+stage.hint;
  }
- const k=target*3;
+ const k=shot.next.balls.findIndex(b=>b.n===target)*3;
  const nearest=shot.frames.reduce((d,f)=>Math.min(d,Math.hypot(f[k]-x,f[k+1]-z)),Infinity);
  return target+'번 공과 목표 중심의 최소 거리 '+(nearest/2.24).toFixed(1)+'공. 지난 경로를 보며 조준을 바꿔 보세요.';
 }
@@ -108,7 +144,7 @@ export function lesson(shot,missionIndex){
 // Local practice only. Zero means completed before attempts were recorded.
 export function practiceReport(best){
  const count=missionStages.length;
- const groups=trickCourse?[['점프',[0]],['마세',[1]]]:[
+ const groups=precisionMode?[['좁은 문',[0]],['힘 고정',[1]],['더블 포켓',[2]]]:trickCourse?[['점프',[0]],['마세',[1]]]:[
   ['기본기',[0,1,2,3]],['쿠션',[4,8]],['당점',[5,6]],['콤비',[7,9]]
  ];
  const badges=groups.map(([name,ids])=>({
