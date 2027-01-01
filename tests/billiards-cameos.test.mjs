@@ -78,3 +78,45 @@ test('a one-pixel viewport resize preserves a cut and immediate cancel silences 
  tick(250);assert(!cleared);assert(!sounded);
  stop();stop();tick(2000);assert(cleared);assert(!sounded)
 });
+import {comicPan} from '../games/billiards/cameos.mjs';
+import {crowdVoice} from '../games/billiards/crowd.mjs';
+test('reaction audio follows CSS position on a scaled strip, including off-centre corners',()=>{
+ const lane={x:200,w:100};
+ assert.equal(comicPan(lane,60,120,400),.25);
+ assert.equal(comicPan(lane,0,120,400),0);
+ assert.equal(comicPan(lane,120,120,400),.5);
+ assert.equal(comicPan(lane,-500,120,400),-.82);
+ assert.equal(comicPan(lane,500,120,400),.82);
+ assert.equal(comicPan(lane,0,0,400),0)
+});
+test('stopping an old character cannot pan or stop a newer voice, even after mute',()=>{
+ const player=crowdVoice(),log=[];
+ const node=()=>({connect(t){return t},disconnect(){this.disconnected=true},start(){},stop(){this.stopped=true}});
+ const ctx={currentTime:1,createStereoPanner:()=>({...node(),pan:{
+  setValueAtTime(...a){log.push(a)},setTargetAtTime(...a){log.push(a)}
+ },disconnect(){log.push('release')}})};
+ const make=()=>({...node(),context:ctx});
+ const a=make(),b=make();
+ const first=player.play(a,make(),make(),-.4);
+ ctx.currentTime=2;first.move(.3);first.move(.3);
+ const second=player.play(b,make(),make(),.7);
+ first.move(.55);first.stop();assert(!b.stopped);
+ second.stop();second.stop();second.move(-.7);
+ assert(a.stopped&&b.stopped);
+ assert.deepEqual(log,[[-.4,1],[.3,2,.015],'release',[.7,2],'release']);
+ const c=make();const muted=player.play(c,make(),make(),0);
+ player.stop();muted.move(.5);assert.deepEqual(log.slice(-2),[[0,2],'release']);
+ const d=make(),natural=player.play(d,make(),make(),.25);
+ d.onended();natural.move(-.5);natural.stop();assert(!d.stopped);
+ assert.deepEqual(log.slice(-2),[[.25,2],'release']);
+ player.play(make(),make(),make());player.stop();
+ assert.equal(log.length,9)
+});
+test('failed or absent stereo support keeps a stoppable mono voice',()=>{
+ for(const context of [{},{createStereoPanner(){throw Error('no stereo')}}]){
+  const gain={context,connect(out){assert.equal(out,output)},disconnect(){}},output={};
+  const voice={connect:()=>gain,start(){this.live=true},stop(){this.live=false},disconnect(){}};
+  const control=crowdVoice().play(voice,gain,output,.42);
+  assert(voice.live);control.move(-.42);control.stop();assert(!voice.live)
+ }
+});

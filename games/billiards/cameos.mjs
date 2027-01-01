@@ -1,4 +1,4 @@
-import {paintBirds} from './reactions.mjs?v=9';
+import {paintBirds} from './reactions.mjs?v=10';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
 import {courtesy,referee,gettingUp} from './cast.mjs?v=1';
 const wave=Math.sin,turn=Math.PI*2;
@@ -183,7 +183,7 @@ export function paintComic(g,name,u,w,level=0){
  }else if(name==='boo'){x=w+28-72*beat(u,0,.24,.78,1)}
  g.save();g.translate(x,y);
  g.globalAlpha*=beat(u,0,.09,.89,1);
- draw(p,u,level);g.restore()
+ draw(p,u,level);g.restore();return x
 }
 
 // Reserve a narrow strip clear of the score and power controls. Prefer
@@ -209,6 +209,12 @@ export function freeLane(w,h,top,bottom,avoid=[],modal,local=false){
   if(cost<best){best=cost;y=Y;x=left}
  }
  return {x:Math.round(x),y:Math.round(y),w:Math.round(width),h:Math.round(band)}
+}
+// Use the actual CSS lane, including the offset of a corner visitor.
+// Keep a little signal on the opposite side even at the screen edge.
+export function comicPan(lane,x,width,screen){
+ const pos=2*(lane.x+lane.w*x/width)/screen-1;
+ return Number.isFinite(pos)?Math.max(-.82,Math.min(.82,pos)):0
 }
 export function comicTiming(name,relaxed=true){
  const span=name==='crow'?(relaxed?2700:2220):relaxed?3020:2360;
@@ -241,10 +247,10 @@ export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corner
  try{el.showPopover?.()}catch{el.removeAttribute('popover')}
  const {span,delay,cue}=comicTiming(name,relaxed);
  const start=performance.now();
- let raf,called=false,stopped=false,last=-100;
+ let raf,sound,called=false,stopped=false,last=-100;
  function stop(){
   if(stopped)return;
-  stopped=true;view.cancelAnimationFrame(raf);el.remove()
+  stopped=true;view.cancelAnimationFrame(raf);el.remove();sound?.stop?.()
  }
  function tick(now){
   const u=(now-start-delay)/span;
@@ -252,15 +258,18 @@ export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corner
   if(u>=0&&(!light||now-last>=32)){
    last=now;
    g.clearRect(0,0,width,96);
+   let x;
    if(birds){
     g.save();g.translate(0,9);
     if(perch){
      const shift=(perch.y-lane.y-lane.h*73/96)*ease(u/.39);
      el.style.transform='translateY('+shift+'px)';
     }
-    paintBirds(g,birds,u*2.7,width,perch?(perch.x-lane.x)*width/lane.w:undefined);g.restore()
-   }else paintComic(g,name,u,width,level);
-   if(!called&&u>=cue&&u<cue+.16){called=true;call?.(name)}
+    x=paintBirds(g,birds,u*2.7,width,perch?(perch.x-lane.x)*width/lane.w:undefined);g.restore()
+   }else x=paintComic(g,name,u,width,level);
+   if(!called&&u>=cue&&u<cue+.16){
+    called=true;sound=call?.(name,comicPan(lane,x,width,view.innerWidth))
+   }else if(sound)sound.move?.(comicPan(lane,x,width,view.innerWidth))
   }
   raf=view.requestAnimationFrame(tick)
  }

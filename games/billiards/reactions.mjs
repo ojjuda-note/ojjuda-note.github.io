@@ -226,7 +226,8 @@ export function paintBirds(g,misses,t,w,corner){
   g.beginPath();g.arc(Math.min(x-45,w-65)-13*i,y+5+Math.sin(t*5-i)*2,3,0,7);g.fill()
  }
  g.globalAlpha=1;g.shadowBlur=0;bird(g,x,y,t,look,settle);
- if(birdCount(misses)===2)bird(g,x-96,y+6,t+.17,look)
+ if(birdCount(misses)===2)bird(g,x-96,y+6,t+.17,look);
+ return misses===2?x-48:x
 }
 
 export function validRecord(raw,count){

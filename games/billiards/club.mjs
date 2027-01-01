@@ -1,13 +1,13 @@
 let lastFrame=null,intervals=[],summary="";
-import {playComic} from './cameos.mjs?v=1';
-import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=9';
+import {playComic} from './cameos.mjs?v=2';
+import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=10';
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=18';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=26';
-import {crowdVoice} from './crowd.mjs?v=3';
+import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d55';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {trickCourse,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d22';
@@ -340,13 +340,13 @@ function restoreMix(){
 }
 let crowdSound=false;
 const crowdPlayer=crowdVoice(),birdPlayer=crowdVoice();
-function reactionSound(name){
+function reactionSound(name,pan){
  if(!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
  const buffer=library.get(audio,pick(name));if(!buffer)return;
  try{
   const voice=audio.createBufferSource(),gain=audio.createGain();
   voice.buffer=buffer;gain.gain.value=name==='crow'?.108:.12;
-  birdPlayer.play(voice,gain,output)
+  return birdPlayer.play(voice,gain,output,pan)
  }catch{}
 }
 
@@ -366,7 +366,7 @@ crowdToggle.onclick=()=>{
 function loadCrowd(){
  if(!enabled||!arcade||document.hidden||reducedFX?.matches)return;
  if(crowdSound)library.warm('stands');
- if(!host?.online&&!mission)library.warm('comic')
+ if(!host?.online)library.warm('comic')
 }
 function cheer(name,intensity=.45){
  if(!crowdSound||!enabled||!arcade||reducedFX?.matches||document.hidden||audio?.state!=='running'||!output)return;
@@ -697,8 +697,8 @@ function reactToShot(shot){
    corners.push({x:innerWidth*(.5+u*.01),y:innerHeight*(.5+v*.01)})
   }
  }
- cancelReaction=playComic(effect,document.defaultView,name=>{
-  if(name!=='bow')reactionSound(name==='boo'?'ghost':name)
+ cancelReaction=playComic(effect,document.defaultView,(name,pan)=>{
+  if(name!=='bow')return reactionSound(name==='boo'?'ghost':name,pan)
  },{relaxed:slowEvents,level:Math.max(0,level),avoid,corners,light:table.flat});
 }
 addEventListener('pointerdown',clearReaction,true);
