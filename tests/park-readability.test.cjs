@@ -31,7 +31,7 @@ test('Park menus use 18px and app release is synchronized',()=>{
  const {version}=JSON.parse(read('park/version.json'));
  assert.ok(read('park/index.html').includes('name="ojjuda-app-version" content="'+version+'"'));
  assert.ok(read('world.html').includes("park:{name:'오쭈다 마음',version:'"+version+"'"));
- assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20261231-evening1/);
+ assert.match(read('park/index.html'),/\/note\/preview\.js\?v=20270101-centered1/);
 });
 
 test('decorative ink gets a native reading copy; delicate fonts have a contrast floor',()=>{
@@ -43,4 +43,17 @@ test('cards limit the visible tag chips without removing saved tags from the mod
  const line=source.match(/const cardTags = ([^;]+);/)[1];
  const actual=vm.runInNewContext(line,{card:{tags:['퇴근','소파','회사','저녁','일상']}});
  assert.deepEqual(Array.from(actual),['퇴근','소파','회사']);
+});
+
+
+test('native reading copy and full-text disclosure are mutually exclusive',()=>{
+ const create=source.slice(source.indexOf('function cardElement('),source.indexOf('function fillCardQuote('));
+ assert.match(create,/if \(useInk && !expanded\) \{[\s\S]*?expandedBodyEntries\.add\(\{ item, photo, quote, tagRow, readable \}\);\s*\} else if \(!hiddenEvent\) \{/);
+ const fn=source.slice(source.indexOf('function refreshExpandedBodies('),source.indexOf('// Optional brush engine'));
+ for(const [ready,clipped,hidden] of [[true,false,false],[true,true,false],[false,true,false],[false,false,true]]){
+  const photo={getBoundingClientRect:()=>({width:320})},readable={},item={isConnected:true};
+  const ctx={photo,readable,quoteFitEntries:new Set(),expandedBodyEntries:new Set([{photo,readable,item}]),inkCards:new Map([[photo,{canvas:{dataset:{inkReady:String(ready)}}}]]),$:()=>null,fitTagRow:()=>{},photoQuoteClipped:()=>clipped};
+  vm.runInNewContext(fn+'\nrefreshExpandedBodies();',ctx);
+  assert.equal(readable.hidden,hidden);
+ }
 });
