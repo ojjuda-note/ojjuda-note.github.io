@@ -17,7 +17,7 @@ import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=12';
-import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=34';
+import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=35';
 import {crowdVoice} from './crowd.mjs?v=4';
 import {build,overhead} from './scene.mjs?v=3d65';
 import {finalCard,finalLayer} from './finale.mjs?v=1';
@@ -550,7 +550,7 @@ function sound(type,v,ball,event,events,batch){
  // A slower replay can free a voice earlier than the live break. Remember
  // each layer independently, but never exceed the current voice limit.
  function admits(layer){
-  const free=contacts.admits(layer);
+  const free=contacts.admits(layer,batch?.length);
   return remember(event,layer+'Voice',()=>free)&&free
  }
  if(!admits(type))return true;
@@ -663,7 +663,13 @@ host?.registerImpact?.((kind,speed,positions,id,event,frames)=>{
  pendingCue?.();
  if(!host.sound()||document.hidden)return true;
  if(!positions||!Number.isFinite(positions[id*3]))return false;
- if(kind==='hit'&&!audibleHit(host.anim()?.events,event))return true;
+ const anim=host.anim();
+ if(kind==='hit'&&!audibleHit(anim?.events,event))return true;
+ // The host still delivers each physical contact on its original tick.
+ // Only the local mixer can look ahead to the paired cushion.
+ if(!host.online&&!host.watching&&event?.bankTime!=null&&anim?.frames===frames&&anim?.events){
+  return tableContact(last?.events===anim.events?last:hostShot(anim),kind,speed/10,event)
+ }
  const point=event&&frames&&contactPoint(s,frames,event,true);
  // A reduced-motion shot never creates an animation. Derive strength
  // directly from its transmitted velocity in both playback paths.
@@ -1413,22 +1419,21 @@ function replayPosition(reel,index,series){
 // A 5 ms gap can straddle two refreshes. Schedule the paired cushion
 // on the audio clock as soon as the hit arrives. The replay cursor still
 // advances at visual time, so a seek between contacts hears the rail.
-function replayContact(shot,type,v,e){
+function tableContact(shot,type,v,e){
  const {events,frames,base,world}=shot;
- if(e&&queuedRail===e){queuedRail=null;return}
+ if(e&&queuedRail===e){queuedRail=null;return true}
  const at=e?contactPoint(base,frames,e,world):base.balls[base.cue||0];
  const rail=events[1];
  if(type!=='hit'||!world||base.online||e!==events[0]||e.bankTime==null||
     rail?.t!=='cush'||rail.b!==e.b||!(rail.v>0)||!(rail.bankTime>e.bankTime)||
     rail.bankTime>(shot.reel?.finish??frames.length)){
-  sound(type,v,at,e??frames,events);
-  return
+  return sound(type,v,at,e??frames,events)
  }
  // Preparing the second graph can cost a whole audio quantum or more.
  // Read the clock once, after both graphs are ready, even on one refresh.
  const batch=[];
- sound(type,v,at,e,events,batch);
- if(!batch.length)return;
+ const accepted=sound(type,v,at,e,events,batch);
+ if(!batch.length)return accepted;
  const point=contactPoint(base,frames,rail,true);
  sound('rail',Math.max(.01,rail.v/10),point,rail,events,batch);
  const clock=audio.currentTime;
@@ -1436,6 +1441,7 @@ function replayContact(shot,type,v,e){
   batch[0](clock);
   if(batch[1]){batch[1](clock);queuedRail=rail}
  }catch{bankAttack=null}
+ return true
 }
 function replaySound(shot,t,ending=false,balls){
  if(shot.paused!=null||document.hidden)return;
@@ -1461,7 +1467,7 @@ function replaySound(shot,t,ending=false,balls){
   if(nextAngle&&!ending)endRoll(true);
   if(!output)syncVolume()
  }
- shot.cursor(shot,t,(type,v,e)=>replayContact(shot,type,v,e));
+ shot.cursor(shot,t,(type,v,e)=>tableContact(shot,type,v,e));
  if(!ending)roll(shot,t,balls)
 }
 function finishReplay(shot){
@@ -1482,7 +1488,7 @@ function liveContacts(shot,t,balls){
    const e=shot.events[shot.event++],kind=e.t==='cush'?'rail':e.t==='pocket'?'pot':e.t;
    if(kind==='off'||kind==='hit'&&!audibleHit(shot.events,e))continue;
    const v=kind==='pot'?pocketSpeed(shot.frames,e):e.v/10;
-   if(v>0||kind==='pot')sound(kind,Math.max(.01,v||0),contactPoint(shot.base,shot.frames,e,true),e,shot.events)
+   if(v>0||kind==='pot')tableContact(shot,kind,Math.max(.01,v||0),e)
   }
   roll(shot,t,balls);return
  }

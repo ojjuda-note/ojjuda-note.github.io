@@ -178,8 +178,8 @@ export function roomBus(ctx,output){
 export function contactVoices(){
  const live=new Set();
  return {
-  admits(type){
-   return live.size<(type==='pot'?12:type==='cue'?9:8)
+  admits(type,reserved=0){
+   return live.size+reserved<(type==='pot'?12:type==='cue'?9:8)
   },
   track(src,release){
    live.add(src);

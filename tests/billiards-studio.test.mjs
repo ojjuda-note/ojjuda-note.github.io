@@ -435,10 +435,10 @@ test('a tight replay bank schedules the cushion once across refreshes, respectin
   }
   ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
   ${src.slice(src.indexOf('function bankStart('),src.indexOf('function sound(type,'))}
-  ${src.slice(src.indexOf('function replayContact('),src.indexOf('function replaySound('))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
   return {calls,tick(shot,t,sec){
    audio.currentTime=sec;
-   shot.cursor(shot,t,(...args)=>replayContact(shot,...args))
+   shot.cursor(shot,t,(...args)=>tableContact(shot,...args))
   },cancel(){queuedRail=bankAttack=null}}
  `);
  const hit={t:'hit',s:12,v:100,b:1,bankTime:1.25},rail={t:'cush',s:14,v:80,b:1,bankTime:1.4};
@@ -462,4 +462,52 @@ test('a tight replay bank schedules the cushion once across refreshes, respectin
   assert.ok(Math.abs(calls.at(-1)[3]-(['same','split'].includes(mode)?2.016:2.018))<1e-9)
  }
  assert.match(src,/function silence\(\)\{\s*bankAttack=null;queuedRail=null;/)
+});
+
+test('the local host schedules both bank voices from one clock without moving online or observer events',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const setup=Function('host','audibleHit',`
+  const audio={currentTime:2},s={},document={},calls=[],contactPoint=(b,f,e)=>e.bankTime;
+  let bankAttack,queuedRail,clip,last,pendingCue;
+  const hostShot=anim=>({...anim,base:s,world:true});
+  function sound(type,v,p,e,events,batch){
+   if(batch&&type==='rail')audio.currentTime+=.011;
+   const start=clock=>calls.push([type,v,bankStart(e,events,clock)]);
+   if(batch)batch.push(start);else start();
+   return true
+  }
+  ${src.slice(src.indexOf('function bankStart('),src.indexOf('function sound(type,'))}
+  ${src.slice(src.indexOf('function tableContact('),src.indexOf('function replaySound('))}
+  ${src.slice(src.indexOf('host?.registerImpact?.(('),src.indexOf('let lift=0;'))}
+  return {calls,audio,document,cancel(){queuedRail=bankAttack=null}}
+ `);
+ const hit={t:'hit',s:12,v:100,b:1,bankTime:1.25},rail={t:'cush',s:14,v:80,b:1,bankTime:1.4};
+ const anim={events:[hit,rail],frames:Array(5)},pos=[0,0,0,1,1,0];
+ for(const mode of ['local','online','observer','mute','hidden','cancel']){
+  const host={online:mode==='online',watching:mode==='observer',sound:()=>mode!=='mute',
+   anim:()=>anim,registerImpact(fn){this.play=fn}};
+  const {calls,audio,document,cancel}=setup(host,audibleHit);
+  document.hidden=mode==='hidden';
+  assert.equal(host.play('hit',100,pos,1,hit,anim.frames),true);
+  const silent=mode==='mute'||mode==='hidden';
+  const paired=mode==='local'||mode==='cancel';
+  assert.equal(calls.length,silent?0:paired?2:1);
+  if(paired)assert.ok(Math.abs(calls[1][2]-calls[0][2]-.0025)<1e-9);
+  if(mode==='cancel'){cancel();calls.pop()}
+  audio.currentTime=2.04;
+  assert.equal(host.play('rail',80,pos,1,rail,anim.frames),true);
+  assert.deepEqual(calls.map(c=>c.slice(0,2)),silent?[]:[['hit',10],['rail',8]]);
+  if(!silent&&mode!=='local')assert.equal(calls[1][2],2.04)
+ }
+});
+
+test('a prepared bank hit reserves the final voice before scheduling the rail',async()=>{
+ const {contactVoices}=await import('../games/billiards/impact.mjs');
+ const voices=contactVoices();
+ for(let i=0;i<7;i++)voices.track({stop(){}},()=>{});
+ assert.equal(voices.admits('hit'),true);
+ assert.equal(voices.admits('rail',1),false);
+ assert.equal(voices.admits('pot',1),true);
+ voices.stop();
+ assert.equal(voices.admits('rail',1),true)
 });
