@@ -1,0 +1,209 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dragPower,powerPercent,band,cssTint,potential,contactFrame,strokeMS,strokeGap,followThrough,recoil} from '../games/billiards/energy.mjs';
+import {strikeCloud,strands,tipPoint} from '../games/billiards/cue-fx.mjs';
+import {pullVoice} from '../games/billiards/impact.mjs';
+
+test('all 100 power settings meet their exact seven charge bands in both directions',()=>{
+ const cuts=[0,20,40,60,80,90,99,100];
+ for(let i=0;i<=100;i++){
+  const p=i/100,k=cuts.findIndex(x=>x>=i);
+  assert.equal(band(p),k);
+  const e=potential(p);
+  assert.equal(e.max,i===100);
+  assert.equal(e.particles>0,i>20);
+  assert.equal(e.current,i>=91);
+  assert.equal(e.spark,i>=81&&i<=90);
+  assert.equal(e.winding,i>=41&&i<=80);
+  assert.match(cssTint(p),/^#[a-f0-9]{6}$/);
+  if(i)assert(e.speed>potential((i-1)/100).speed)
+ }
+ assert.deepEqual([1,.99,1,.999999,0].map(x=>potential(x).max),[true,false,true,false,false])
+});
+test('arcs return to their branch, recharge from the butt and collapse at 99%',()=>{
+ for(const power of [.12,.31,.58,.7,.86,.91,1,.99,0]){
+  const run=t=>{
+   const segments=[];
+   strands(potential(power),t,9,.17,(start,...point)=>segments.push({start,point}));
+   assert(segments.filter(p=>!p.start).length<=152);
+   assert(segments.every(p=>p.point.every(Number.isFinite)));
+   return segments
+  };
+  const a=run(14.7);
+  assert.deepEqual(a,run(14.7));
+  if(power<=.4)assert.equal(a.length,0);
+  else assert.notDeepEqual(a,run(14.82));
+  if(power===1){
+   assert(a.some(p=>p.point[1]<-8));assert(a.some(p=>p.point[1]>50));
+   assert(a.filter(p=>p.start).length>10)
+  }else assert(!a.some(p=>p.point[1]>30))
+ }
+});
+test('contact samples the rack at zero and cannot delay a skipped shot',()=>{
+ assert.equal(strokeMS,150);
+ for(const hz of [30,60,90,120,144]){
+  const dt=1000/hz;
+  for(let phase=0;phase<dt;phase++){
+   const at=Math.ceil((150-8-phase)/dt)*dt+phase;
+   assert.equal(contactFrame(150,at),at)
+  }
+ }
+ assert.equal(contactFrame(150,90),150);
+ assert.equal(contactFrame(150,500),150);
+ for(const p of [.05,.37,.81,1]){
+  const pull=strokeGap(2/3,p);
+  assert(pull>strokeGap(0,p));
+  assert(strokeGap(.91,p)<pull);
+  assert(Math.abs(strokeGap(1,p)-1.06)<1e-10);
+  const origin={x:0,z:20},angle=.73,contact=[-.32,.71,37];
+  const state=ms=>({age:ms*60/17000,power:p,origin,angle,contact});
+  const position={x:12,z:7};
+  assert.equal(followThrough(state(0),position).gap,1.06);
+  assert(followThrough(state(120),position).gap<1.06);
+  assert.equal(followThrough(state(120),origin).gap,1.06);
+  assert(followThrough(state(200),position).opacity<.5);
+  assert.equal(followThrough(state(237),position),undefined);
+  assert.equal(strikeCloud(state(14)),null);
+  assert(strikeCloud(state(16)).n>0);
+  assert.equal(strikeCloud(state(29)).flash,0);
+  assert(strikeCloud(state(31)).flash>0);
+  assert.equal(strikeCloud(state(300)),null);
+  assert.equal(recoil(59,p),0);assert.equal(recoil(210,p),0);
+  if(p>.6)assert(recoil(81,p)>0);else assert.equal(recoil(81,p),0);
+  const tip=tipPoint(origin,angle,contact);
+  assert(Math.abs(Math.hypot(tip.x,tip.h-1.12,tip.z-20)-1.12)<1e-7)
+ }
+});
+test('MAX audio is sustained, retired on a step down and silent at least 48ms before contact',()=>{
+ const starts=[],gains=[];
+ const param=()=>({setTargetAtTime(){},cancelScheduledValues(){}});
+ const node=()=>({connect(x){return x},disconnect(){this.retired=true}});
+ const audio={state:'running',currentTime:0,
+  createBufferSource(){return {...node(),playbackRate:param(),start(){starts.push(this)},stop(t){this.stopAt=t}}},
+  createBiquadFilter(){return {...node(),frequency:param(),Q:{}}},
+  createGain(){const g={...node(),gain:param()};gains.push(g);return g}
+ };
+ const pull=pullVoice(),bank=()=>({duration:.76});
+ for(const t of [0,.23,.46,.69,.92]){
+  audio.currentTime=t;pull.update(audio,{},bank,1,true,7)
+ }
+ assert.equal(starts.length,1);assert(starts[0].stopAt>2.7);
+ pull.update(audio,{},bank,.99,true,6);
+ assert(gains[0].retired);assert.equal(starts.length,2);
+ pull.update(audio,{},bank,1,true,7);
+ pull.finish();
+ assert(Math.abs((starts.at(-1).stopAt-audio.currentTime)-.102)<1e-6);
+ pull.stop(true);assert(gains.every(g=>g.retired))
+});
+
+import {readFileSync} from 'node:fs';
+import {variations} from '../games/billiards/sound/studio.mjs';
+test('fractional drags switch the pull sample with the visible band and never round up to MAX',()=>{
+ const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const pick=variations(()=>.3);
+ const take=Function('pick','powerPercent',`
+  const audio={},library={get:(_,id)=>id};
+  ${club.slice(club.indexOf('const takePull='),club.indexOf('const rolling='))}
+  return takePull
+ `)(pick,powerPercent);
+ for(const direction of [1,-1]){
+  let previous=-1,sample;
+  for(let i=0;i<=10000;i++){
+   const p=(direction===1?i:10000-i)/10000;
+   const n=powerPercent(p),phase=band(p);
+   assert.equal(n,p===0?0:p===1?100:Math.min(99,Math.max(1,Math.round(p*100))));
+   assert.equal(phase,[0,20,40,60,80,90,99,100].findIndex(end=>n<=end));
+   if(phase!==previous&&n)sample=take('pull0',p);
+   if(n)assert.equal(Math.floor(+sample.split(':')[1]/2),Math.min(4,phase-1));
+   assert.equal(potential(p).p,p);previous=phase
+  }
+ }
+ assert.equal(powerPercent(.99999),99);
+ assert.equal(powerPercent(.00001),1)
+});
+
+test('fractional CSS pixel endpoints reach exact MAX but a shorter pull never latches it',()=>{
+ for(let width=280;width<=1024;width++)for(const start of [400,600,909.375]){
+  const full=Math.min(170,width*.4);
+  for(const d of [1,.999999,.995,.99,.21,.05,0]){
+   const end=start-full*d;
+   const power=dragPower(Math.hypot(0,end-start),width);
+   assert.equal(power===1,d===1);
+   assert.equal(potential(power).max,d===1);
+   assert(Math.abs(power-d)<1e-12)
+  }
+ }
+});
+
+import * as T from '../games/billiards/three.module.min.js';
+import {cueFX,chargeMotion} from '../games/billiards/cue-fx.mjs';
+import {lightCue} from '../games/billiards/cue-light.mjs';
+test('a one-percent adjustment cannot rewind the charging spiral, beads or wood reflection',()=>{
+ const stick=new T.Group(),draw=cueFX(T,new T.Scene(),stick,()=>null);
+ const [,beads,arc]=stick.children,maple={},cloth={},light=lightCue(T,cloth,maple);
+ const shader={uniforms:{},fragmentShader:''};maple.onBeforeCompile(shader);
+ const sample=(clock,t,p)=>{
+  const s={charge:p,pulse:t,balls:[{x:0,z:0}]},motion=clock(s);
+  light(stick,{x:1,z:0},s,null,0,motion);draw(s,null,motion);
+  const m=arc.instanceMatrix.array;
+  return [Math.atan2(m[12],m[14]),beads.instanceMatrix.array[13],shader.uniforms.fibre.value.w]
+ };
+ for(const hz of [30,60,120])for(const t of [0,30,300,3600])for(const d of [-.01,.01]){
+  const clock=chargeMotion(),a=sample(clock,t,.5),b=sample(clock,t+1/hz,.5+d);
+  const rotation=b[0]-a[0];
+  assert(rotation>0&&rotation<.23);
+  assert(Math.abs(b[1]-a[1])<.5);
+  assert(Math.abs(b[2]-a[2])<.03);
+  assert.deepEqual(sample(clock,t+1/hz,.5+d),b);
+  clock({});assert.deepEqual(sample(clock,t+2,.5),a)
+ }
+});
+test('charge motion integrates elapsed seconds, with no phase jump at MAX or after hiding',()=>{
+ for(const hz of [30,60,120]){
+  const clock=chargeMotion();
+  let m;
+  for(let i=0;i<=hz;i++)m=clock({charge:.99,pulse:i/hz});
+  assert(Math.abs(m.spin-potential(.99).speed)<1e-9);
+  const previous=m.flow;
+  for(const p of [1,.99,1])assert.equal(clock({charge:p,pulse:1}).flow,previous);
+  assert.equal(clock({charge:1,pulse:40}).flow,previous);
+  assert.equal(clock({charge:0,pulse:41}),undefined);
+  assert.equal(clock({charge:1,pulse:42}).spin,0)
+ }
+});
+
+test('the next charge layer rises during the outgoing fade, even on a MAX step down',()=>{
+ const gains=[],param=()=>({cancelScheduledValues(){},setTargetAtTime(value,t,tau){this.calls.push({value,t,tau})},calls:[]});
+ const node=()=>({connect(x){return x},disconnect(){this.detached=true}});
+ const ctx={state:'running',currentTime:0,
+  createBufferSource:()=>({...node(),playbackRate:param(),start(){},stop(){}}),
+  createBiquadFilter:()=>({...node(),frequency:param(),Q:{}}),
+  createGain(){const g={...node(),gain:param()};gains.push(g);return g}
+ };
+ const voice=pullVoice(),update=p=>voice.update(ctx,{},()=>({}),p,false,band(p));
+ for(const boundary of [.2,.4,.6,.8,.9,.99]){
+  for(const [a,b] of [[boundary,boundary+.01],[boundary+.01,boundary]]){
+   update(a);
+   const old=gains.at(-1),attack=old.gain.calls[0].tau;
+   ctx.currentTime+=.23;update(b);
+   const next=gains.at(-1),rise=next.gain.calls[0];
+   assert.notEqual(next,old);
+   assert.equal(rise.t,ctx.currentTime);
+   assert(attack>=.01&&rise.tau>0);
+   if(a===1){
+    assert(old.detached);assert(rise.tau<=.0015)
+   }else{
+    const tail=old.gain.calls.at(-1);
+    assert.equal(tail.value,0);assert.equal(tail.t,rise.t);
+    assert(rise.tau<=tail.tau*.6)
+   }
+   for(let j=0;j<2;j++){
+    ctx.currentTime+=1/240;update(b);
+    assert.equal(next.gain.calls.at(-2).tau,rise.tau)
+   }
+   ctx.currentTime+=.23;update(b);
+   assert.equal(gains.at(-1),next);assert.equal(next.gain.calls.at(-2).tau,attack);
+   voice.stop(true);ctx.currentTime+=.23
+  }
+ }
+});

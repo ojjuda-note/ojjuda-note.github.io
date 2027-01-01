@@ -1,0 +1,260 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {reels,slot,variations,readReel,soundLibrary} from '../games/billiards/sound/studio.mjs';
+const dir=new URL('../games/billiards/sound/',import.meta.url);
+const credits=readFileSync(new URL('CREDITS.md',dir),'utf8');
+const bytes=name=>Uint8Array.from(readFileSync(new URL(name+'.wav',dir))).buffer;
+for(const [name,reel] of Object.entries(reels))test('distinct, bounded, documented sounds decode from '+name,()=>{
+ const raw=bytes(name),data=readReel(name,raw);
+ assert(credits.includes(createHash('sha256').update(new Uint8Array(raw)).digest('hex')));
+ const signatures=new Set();
+ let start=0;
+ for(const [kind,n,ms] of reel.rows){
+  for(let i=0;i<n;i++){
+   const s=slot(kind+':'+i);
+   assert.equal(s.start,start);
+   assert.equal(s.size,Math.round(ms*reel.rate/1000));
+   const off=44+2*s.start;
+   const pcm=Float32Array.from({length:s.size},(_,j)=>data.getInt16(off+2*j,true)/32768);
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   assert(pcm.some(v=>Math.abs(v)>.012)&&pcm.every(v=>Math.abs(v)<.988));
+   if(name==='strike'){
+    const attack=pcm.findIndex(v=>Math.abs(v)>.05);
+    assert(attack>=0&&attack<s.rate*.004,kind+i+' late '+attack)
+   }
+   const sum=Math.hypot(...pcm.subarray(0,4000));
+   const signature=createHash('sha256').update(pcm.slice(0,4000).map(v=>Math.round(v/sum*10000))).digest('hex');
+   assert(!signatures.has(signature));signatures.add(signature);
+   assert(credits.includes('|'+kind+i+'|'+start+'|'+s.size+'|'));
+   start+=s.size
+  }
+ }
+ assert.equal(raw.byteLength,44+start*2);
+ assert.throws(()=>readReel(name,raw.slice(0,-2)));
+ new DataView(raw).setUint32(24,1234,true);
+ assert.throws(()=>readReel(name,raw))
+});
+test('five cue and eight ball takes per intensity, exhaustion before reuse',()=>{
+ for(const random of [()=>0,()=>.9999,()=>.143]){
+  for(const [kind,n] of [['cue',5],['hit',8]]){
+   const take=variations(random);
+   const groups=[.12,.41,.95],keys=new Set();
+   let last;
+   for(const e of groups)for(let cycle=0;cycle<12;cycle++){
+    const group=new Set();
+    for(let i=0;i<n;i++){
+     const key=take(kind,e);assert.notEqual(key,last);last=key;
+     keys.add(key);group.add(key);assert.equal(slot(key).name,'strike')
+    }
+    assert.equal(group.size,n)
+   }
+   assert.equal(keys.size,3*n)
+  }
+ }
+});
+test('150 independent core takes, plus four returns outside the target',()=>{
+ const take=variations(()=>.421),unique=new Set();
+ for(const reel of Object.values(reels))for(const [kind,n] of reel.rows){
+  const seen=new Set();
+  let prior;
+  for(let i=0;i<=100;i++)for(let k=0;k<n*2;k++){
+   const id=take(kind,i/100);
+   assert.notEqual(id,prior);prior=id;
+   assert(slot(id));seen.add(id);
+   if(kind!=='return')unique.add(id)
+  }
+  assert.equal(seen.size,n,kind)
+ }
+ assert.equal(unique.size,150);
+ assert.equal(slot('return:4'),undefined);
+ assert(credits.includes('|합계|기획 목표 150종|75|75|0|'))
+});
+test('delayed, missing and malformed files never become silent cached buffers',async()=>{
+ let time=0,loads=0;
+ const lib=soundLibrary(async()=>{
+  loads++;
+  return {ok:loads!==1,arrayBuffer:async()=>loads===2?new ArrayBuffer(8):bytes('strike')}
+ },()=>time);
+ const ctx={createBuffer:(n,s,rate)=>({rate,getChannelData:()=>new Float32Array(s)})};
+ for(let i=0;i<2;i++){
+  assert.equal(lib.get(ctx,'cue:1'),undefined);
+  await Promise.all([lib.warm('strike'),lib.warm('strike')]);
+  await lib.warm('strike');
+  assert.equal(loads,i+1);assert.equal(lib.loaded('strike'),false);
+  time+=10001
+ }
+ await lib.warm('strike');
+ assert(lib.loaded('strike'));assert.equal(loads,3);
+ const first=lib.get(ctx,'cue:1');
+ assert.equal(first.rate,32000);assert.equal(first,lib.get(ctx,'cue:1'));assert.notEqual(first,lib.get(ctx,'cue:2'))
+});
+
+test('optional reactions start on time without clipping their attack or changing table sounds',async()=>{
+ const lib=soundLibrary(async url=>({ok:true,arrayBuffer:async()=>bytes(url.pathname.split('/').pop().slice(0,-4))}));
+ const ctx={createBuffer(n,size,rate){
+  const pcm=new Float32Array(size);
+  return {rate,getChannelData:()=>pcm}
+ }};
+ const cuts=[];
+ for(const [name,reel] of Object.entries(reels)){
+  await lib.warm(name);
+  const original=readReel(name,bytes(name));
+  for(const [kind,n] of reel.rows)for(let i=0;i<n;i++){
+   const id=kind+':'+i,s=slot(id),pcm=lib.get(ctx,id).getChannelData(0);
+   const skip=s.size-pcm.length;
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   if(skip){
+    cuts.push(id);
+    assert.equal(pcm.findIndex(x=>Math.abs(x)>=.01),Math.round(s.rate*.016));
+    let loss=0,energy=0;
+    for(let j=0;j<s.size;j++){
+     const x=original.getInt16(44+2*(s.start+j),true)/32768;
+     energy+=x*x;loss+=(x-(pcm[j-skip]??0))**2;
+     if(j>=skip+64)assert.equal(pcm[j-skip],x)
+    }
+    assert(loss<.0001*energy,id)
+   }else assert.equal(pcm.length,s.size)
+  }
+ }
+ assert.deepEqual(cuts,['sigh:4','sigh:5','crow:0','crow:1','crow:2','crow:3','cat:0','paper:1'])
+});
+
+import {shotSounds} from '../games/billiards/sound/studio.mjs';
+test('late recordings cannot replace a played fallback or consume an unheard variation',async()=>{
+ const lib=soundLibrary(async url=>({ok:true,arrayBuffer:async()=>bytes(url.pathname.split('/').pop().slice(0,-4))}));
+ const remember=shotSounds(),event=Object.freeze({}),calls=[];
+ const pick=(kind,energy)=>{calls.push([kind,energy]);return kind+':0'};
+ const kinds=['cue','hit','pot','rail','chalk','slip','jump','land','reject','roll'];
+ const play=(key,kind)=>remember(key,kind,()=>lib.choose(pick,kind,.2));
+ for(const kind of kinds)assert.equal(play(event,kind),null);
+ for(const bank of ['surface','texture','strike']){
+  await lib.warm(bank);
+  for(const kind of kinds)assert.equal(play(event,kind),null)
+ }
+ assert.deepEqual(calls,[]);
+ const fresh=Object.freeze({});
+ for(const kind of kinds){
+  assert.equal(play(fresh,kind),kind+':0');
+  assert.equal(play(fresh,kind),kind+':0')
+ }
+ assert.deepEqual(calls,kinds.map(kind=>[kind,.2]))
+});
+
+import {contactMix} from '../games/billiards/impact.mjs';
+import {rack,shoot} from '../games/billiards/physics.mjs';
+test('a slow replay keeps the same attenuation, delay and tone on successive hits',()=>{
+ const club=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const start=club.indexOf('function sound(type,v,ball,event,events){');
+ const mix=Function('remember','contactMix','contacts','hitOrder',`
+  const hits={hit:0},audio={state:'running'},document={hidden:false};
+  const library={choose:()=>null},pick=null,enabled=true,output=true;
+  let burstAt=-1,burst=0;
+  ${club.slice(start,club.indexOf('  const src=audio.createBufferSource()',start))}
+   return mix
+  }catch(e){throw e}
+  }
+  return (e,t,list)=>{audio.currentTime=t;return sound('hit',e.v,null,e,list)}
+ `)(shotSounds(),contactMix,{admits:()=>available},hitOrder);
+ let available=true;
+ const events=shoot(rack(9),.03,.85).events.filter(e=>e.type==='hit'&&e.t>1&&e.t<1.115);
+ assert(events.length>=3&&events.length<=8);
+ const render=(offset,scale)=>events.map(e=>mix(e,offset+Math.ceil(e.t*60*scale)/60));
+ const live=render(0,1);
+ assert.deepEqual(render(5,2),live);
+ assert.deepEqual(render(10,1.5),live);
+ assert.deepEqual(mix(events.at(-2),20),live.at(-2));
+ assert.equal(mix({v:155},21).delay,0);
+ assert(mix({v:155},21.01).delay>0);
+ const overflow=Object.freeze({v:10});
+ available=false;
+ assert.equal(mix(overflow,22),true);
+ available=true;
+ assert.equal(mix(overflow,23),true);
+ assert.equal(mix({v:10},24).delay,0);
+ // Each run has fresh event identities: memoization cannot hide timing drift.
+ for(const world of [false,true])for(const hz of [30,60,120])for(const rate of [1,2]){
+  const list=[5,29,31,34,54].map(step=>Object.freeze(world?
+   {t:'hit',s:step,v:70}:{type:'hit',t:step/600,v:70}));
+  const values=list.map(e=>mix(e,Math.ceil((world?e.s/600:e.t)*hz*rate)/hz,list));
+  assert.deepEqual(values.map(v=>v.delay),[0,.0015,0,.0015,.003]);
+  assert.equal(values[0].level,values[2].level);
+  assert.equal(values[1].level,values[3].level);
+  assert(values[4].level<values[3].level)
+ }
+});
+
+import {audibleHit,hitOrder,replayCursor} from '../games/billiards/sound/studio.mjs';
+test('a crowded break keeps the first and strongest hits in tape order across hosts and replay speeds',()=>{
+ const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+ const start=html.indexOf('var uh=500'),end=html.indexOf('var H0={}',start);
+ const {init,sim}=Function(html.slice(start,end)+';return {init:nn,sim:ta}')();
+ let crowded=0;
+ for(const rule of [8,9,'pool8'])for(const p of [1,.92,.85,.75,.55])for(const a of [0,.012,.02,.03,.04]){
+  const world=rule==='pool8';
+  const shot=world?sim(init(rule),{dx:Math.sin(a),dy:-Math.cos(a),side:0,top:0,v:2500*p},true,false):shoot(rack(rule),a,p);
+  const {events,frames}=shot;
+  const when=e=>world?e.s/600:e.t;
+  const hits=events.filter(e=>(world?e.t:e.type)==='hit'&&e.v>0);
+  assert(hits.length);
+  const first=hits.filter(e=>when(e)<=when(hits[0])+.042);
+  if(first.length>8)crowded++;
+  const before=structuredClone(events);
+  const keep=first.filter(e=>audibleHit(events,e));
+  assert.equal(keep[0],first[0]);
+  assert.deepEqual(keep.slice(1).map(e=>e.v).sort((a,b)=>b-a),
+   first.slice(1).map(e=>e.v).sort((a,b)=>b-a).slice(0,7));
+  const expected=hits.filter(e=>audibleHit(events,e));
+  for(const step of [.5,2]){
+   const next=replayCursor(),out=[];
+   for(let t=0;t<=frames.length+2;t+=step)next({world,events,frames},t,(type,v,e)=>{if(type==='hit')out.push(e)});
+   assert.deepEqual(out,expected)
+  }
+  assert.deepEqual(events,before)
+ }
+ assert(crowded>30)
+});
+test('the attack survives equal-speed ties, zero-speed contacts and a new group after 42 ms',()=>{
+ const events=Object.freeze([0,1,2,3,4,5,6,7,8,9,10].map(i=>Object.freeze({
+  t:i===10?.043:i*.001,type:'hit',v:i===1?0:i===0?1:80
+ })));
+ assert.deepEqual(events.filter(e=>audibleHit(events,e)),[events[0],...events.slice(2,9),events[10]]);
+ assert.deepEqual(events.map(e=>hitOrder(events,e)),[0,-1,1,2,3,4,5,6,7,-1,0]);
+ assert.equal(hitOrder(undefined,events[0]),undefined);
+ assert(audibleHit(undefined,events[0]))
+});
+
+test('a slow break replay cannot add muted cushions, landings or return channels',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const start=src.indexOf('function sound(type,v,ball,event,events){');
+ const blocked=new Set(),played=[];
+ const node=()=>({gain:{},frequency:{},playbackRate:{},Q:{},connect:()=>node(),start(){}});
+ const play=Function('remember','contacts','node','played','hitOrder',`
+  const audio={state:'running',currentTime:0,createBufferSource:node,createGain:node,createBiquadFilter:node};
+  const document={hidden:false},enabled=true,output={},room=null,arcade=false,table={};
+  const hits={hit:0,rail:0,reject:0,land:0,pot:0},library={choose:(_,k)=>k,get:(_,k)=>k};
+  const pick=k=>k,contactMix=()=>({level:1,cutoff:1,rate:1,delay:0}),distanceMix=()=>({level:1,cutoff:1});
+  let burstAt=-1,burst=0;
+  ${src.slice(start,src.indexOf('// Use the impact frame',start))}
+  return (type,event,reject=false)=>{sound(type,80,{x:0,z:0,reject},event);return played.splice(0)}
+ `)(shotSounds(),{admits:k=>!blocked.has(k),track:s=>played.push(s.buffer)},node,played,hitOrder);
+ const shot=shoot(rack(8),-.027,1);
+ const rail=shot.events.find(e=>e.type==='rail');
+ assert(rail);
+ for(const kind of ['rail','reject','land','hit']){
+  const event=Object.freeze(kind==='rail'?rail:{type:kind}),type=kind==='reject'?'rail':kind;
+  blocked.add(kind);
+  assert.deepEqual(play(type,event,kind==='reject'),[]);
+  blocked.clear();
+  assert.deepEqual(play(type,event,kind==='reject'),[]);
+  const next=Object.freeze({...event});
+  assert.deepEqual(play(type,next,kind==='reject'),[kind]);
+  blocked.add(kind);assert.deepEqual(play(type,next,kind==='reject'),[]);
+  blocked.clear();assert.deepEqual(play(type,next,kind==='reject'),[kind])
+ }
+ const pot=Object.freeze({type:'pot'});
+ blocked.add('return');assert.deepEqual(play('pot',pot),['pot']);
+ blocked.clear();assert.deepEqual(play('pot',pot),['pot']);
+ assert.deepEqual(play('pot',{...pot}),['pot','return'])
+});

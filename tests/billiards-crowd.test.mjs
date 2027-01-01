@@ -26,3 +26,31 @@ test('stop failure still disconnects both nodes and removes the ended handler',(
 test('one failed disconnect cannot leave the other node connected',()=>{
  const player=crowdVoice(),a=voice(),ga=gain();a.disconnect=()=>{throw Error('disconnect failed')};player.play(a,ga,{});player.stop();assert.equal(ga.disconnects,1)
 });
+
+test('precision lowers only the current crowd, protects the strike and cancels pending restores on re-entry',()=>{
+ const player=crowdVoice(),calls=[];
+ const volume=value=>({...gain(),context:{currentTime:2},gain:{
+  value,cancelScheduledValues(t){calls.push(['cancel',t])},
+  setTargetAtTime(...args){calls.push(args)}
+ }});
+ const first=voice(),a=volume(.1);
+ player.play(first,a,{});
+ player.focus(true);
+ assert.deepEqual(calls.shift(),['cancel',2]);
+ assert.deepEqual(calls.shift(),[.1*.2,2,.018]);
+ player.focus(false,true);
+ assert.deepEqual(calls.splice(0),[['cancel',2],[.1,2.21,.045]]);
+ a.context.currentTime=2.1;
+ player.focus(true);
+ assert.deepEqual(calls.splice(0),[['cancel',2.1],[.1*.2,2.1,.018]]);
+ player.stop();
+ const second=voice(),b=volume(.08);
+ player.play(second,b,{});
+ assert.equal(b.gain.value,.08*.2);
+ player.focus(false);
+ assert.deepEqual(calls.splice(0),[['cancel',2],[.08,2,.045]]);
+ assert.equal(first.starts,1);assert.equal(second.starts,1);
+ second.onended();player.focus(true);player.focus(false);assert.equal(calls.length,0);
+ const c=volume(.15);player.play(voice(),c,{});
+ assert.equal(c.gain.value,.15)
+});

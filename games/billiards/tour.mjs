@@ -53,3 +53,50 @@ export function makeTour(storage){
   }
  }
 }
+
+// Optional local pool ladder. The current opponent is frozen from break to
+// result. A preview and an abandoned rack never write a score or a preference.
+export function makeMatchup(storage){
+ const keys=rule=>'ojjuda.billiards.matchup.v1.'+rule;
+ const recent=new Map(),unsaved=new Set();
+ function read(rule){
+  if(rule!==8&&rule!==9)return;
+  if(!unsaved.has(rule))try{
+   const row=JSON.parse(storage.getItem(keys(rule)));
+   if(Array.isArray(row)&&row.length===2&&Number.isInteger(row[0])&&rivals[row[0]]&&[-1,0,1].includes(row[1]))
+    return row
+  }catch{}
+  return recent.get(rule)||[2,0]
+ }
+ function preview(rule){
+  const data=read(rule);
+  if(!data)return;
+  const [level,form]=data;
+  const hint=form===1&&level<4?'한 번 더 이기면 다음 단계로 올라가요.':
+   form===-1&&level>0?'다음에도 지면 한 단계 쉬워져요.':
+   '승패 차이가 두 판이 되면 상대가 바뀌어요.';
+  return {level,form,rank:ranks[level],name:rivals[level],hint,saved:!unsaved.has(rule)}
+ }
+ function begin(rule){
+  const first=preview(rule);
+  if(!first)return;
+  let finished=false;
+  return {rule,level:first.level,name:first.name,finish(shot){
+   const result=shot?.next;
+   if(finished||!result||shot.base?.rule!==rule||shot.base.online||shot.base.winner!=null||
+     result.rule!==rule||result.online||![0,1].includes(result.winner)||shot.demo||shot.replay||
+     !Number.isSafeInteger(result.shots)||result.shots<1||shot.base.shots+1!==result.shots)return;
+   finished=true;
+   // Preserve progress if a different tab already moved to another rank.
+   const [rank,form]=read(rule);
+   if(rank!==first.level)return;
+   const margin=form+(result.winner===0?1:-1);
+   const moved=Math.abs(margin)===2;
+   const level=Math.min(4,Math.max(0,rank+(moved?Math.sign(margin):0)));
+   const next=[level,moved?0:margin];
+   recent.set(rule,next);
+   try{storage.setItem(keys(rule),JSON.stringify(next));unsaved.delete(rule)}catch{unsaved.add(rule)}
+  }}
+ }
+ return {preview,begin}
+}

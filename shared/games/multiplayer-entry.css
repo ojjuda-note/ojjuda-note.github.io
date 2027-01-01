@@ -67,3 +67,221 @@ body[data-mp-entry="true"]:has(#matgo-start .game-entry) #app{display:none!impor
 @media(max-height:720px){.game-entry.mp-entry{padding:18px 20px!important}.game-entry.mp-entry .ge-icon{width:44px;height:44px;margin-bottom:10px;border-radius:14px}.game-entry.mp-entry .ge-title{font-size:23px!important}.game-entry.mp-entry .ge-copy{margin:6px 0 14px!important}.game-entry.mp-entry :is(.seg,.segmented){margin:12px 0 6px}.game-entry.mp-entry :is(.seg,.segmented) button{min-height:38px}.game-entry.mp-entry .ge-more{margin-top:10px}.game-entry.mp-entry .ge-hint{margin-top:8px}}
 /* Preserve the host's seasonal accent in multiplayer entrances too. */
 :root[data-world-theme]:not([data-theme=dark]) .game-entry.mp-entry{--entry-accent:var(--accent,#2a644e);--entry-soft:var(--accent-soft,#edf5eb)}
+
+/* Billiards only. The existing mode, invite, match and return actions
+   stay in their original keyboard order. Artwork is a game render. */
+.mp-board-host[data-mp-active=true]:has(#bd-menu>[data-entry-key=billiards]){
+ background:radial-gradient(90% 105% at 38% -10%,#1b4844,#0b2325 52%,#061619) fixed!important;
+ color-scheme:dark;
+}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards])>.mp-entry-bar{
+ min-height:54px;padding-block:max(5px,env(safe-area-inset-top)) 5px;
+ color:#ebcf9b;background:#081e20ed;border-color:#d5e1d719;
+ backdrop-filter:blur(14px);
+}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards]) .mp-entry-back{
+ margin:0;padding:0 10px;color:#fcf4e3;border-color:transparent;background:none;font-size:15px;
+}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards]) .mp-entry-back:hover{background:#ffffff14}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards]) .mp-entry-back:focus-visible{outline:2px solid #fbd998;outline-offset:-2px}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards])>.mp-entry-bar span{display:none}
+.mp-board-host:has(#bd-menu>[data-entry-key=billiards])>.mp-entry-bar::after{
+ content:'OJJUDA';font:600 14px Georgia,serif;letter-spacing:.18em;margin-right:6px;
+}
+.mp-board-host>.modal:has(#bd-menu>[data-entry-key=billiards]){
+ width:min(100%,500px)!important;
+ padding:clamp(10px,2.5vh,24px) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+ margin-block:auto!important;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]{
+ --entry-ink:#f9f4e9;--entry-accent:#f2cf90;--entry-muted:#c0d3cf;--entry-line:#bcdace30;--entry-soft:#1b3a39;
+ --cloth:#0b2022;--room:url("/games/billiards/lobby-4.webp?v=1");--pad:clamp(16px,4vw,28px);
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+ align-items:center;gap:12px 8px;padding:var(--pad)!important;overflow:hidden;
+ max-width:none!important;color-scheme:dark;
+ background:linear-gradient(140deg,#133332,var(--cloth) 65%)!important;
+ border:1px solid #dbbd854d!important;box-shadow:0 20px 70px #0004!important;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]:has(.on[data-v=carom3]){--room:url("/games/billiards/lobby-3.webp?v=1")}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]:has(.on[data-v=pool8]){--room:url("/games/billiards/lobby-8.webp?v=1")}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]:has(.on[data-v=pool9]){--room:url("/games/billiards/lobby-9.webp?v=1")}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]>:not(.ge-more){grid-column:1/-1;min-width:0;margin:0}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{
+ margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 2px!important;
+ padding:22px var(--pad);text-align:left;font-size:26px!important;letter-spacing:-.05em;
+ background:linear-gradient(90deg,#071c20 4%,#08191fe6 35%,#06141411 88%),var(--room) right 47%/78% auto no-repeat;
+ text-shadow:0 1px 8px #0006;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title::before{
+ content:'BILLIARDS CLUB';display:block;color:#f1d7a2;font:700 10px/1.4 system-ui;letter-spacing:.22em;margin-bottom:5px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .seg{
+ gap:4px;margin:0;min-width:0;padding:4px;background:#061b1c!important;border:1px solid var(--entry-line);border-radius:15px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .seg button{
+ color:var(--entry-muted)!important;font-size:16px;font-weight:600;line-height:1.3;transition:none;letter-spacing:-.035em;border-radius:11px;min-height:46px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .seg button:is(.on,[aria-pressed=true]){
+ color:#fff6db!important;background:#275a52!important;box-shadow:inset 0 0 0 1px #c0fff12e;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick{
+ background:none!important;border:0;border-radius:0;padding:0;gap:7px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:8px;min-height:88px;border:1px solid var(--entry-line);background:#19363380;border-radius:15px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button:is(.on,[aria-pressed=true]){
+ background:linear-gradient(160deg,#484933,#21342c)!important;
+ border-color:#f6cd81;color:#ffe5ab!important;box-shadow:inset 0 0 0 1px #f4cd7736;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button::before{
+ content:'';display:block;width:42px;height:38px;
+ background:url("/games/billiards/racks.svg?v=1") 0 0/400% 100% no-repeat;
+ filter:drop-shadow(0 3px 4px #0006);
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-v=carom3]::before{background-position:33.333% 0!important}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-v=pool8]::before{background-position:66.667% 0!important}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-v=pool9]::before{background-position:100% 0!important}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=computer]:not([hidden]){
+ display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:14px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] :is(.ge-label,.bl-opening){
+ color:#d2e2dd;margin:0;font-weight:550;letter-spacing:-.03em;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-primary{
+ grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+ min-height:56px;margin:0;padding:12px 20px;
+ background:linear-gradient(115deg,#fff0c9,#e7ba72)!important;
+ border:1px solid #f7deb1;color:#272016!important;border-radius:15px;
+ font-size:19px;font-weight:750;box-shadow:0 6px 18px #0003;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-primary::after{
+ content:'';height:13px;width:13px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-opening{
+ justify-content:space-between;font-size:15px;
+ border-top:1px solid var(--entry-line);padding-top:10px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-opening select{
+ flex:0 1 67%;background:transparent;color:#e1ebe5;font:inherit;cursor:pointer;
+ border-color:var(--entry-line);padding:5px 10px;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] option{color:#fdf7e9;background:#173335}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-secondary{
+ color:#f5daaa;background:#d4b7840c;border-color:#e7cb8d4d;border-radius:13px;
+ min-height:46px;margin:0;font-weight:600;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more{
+ background:none;margin:0;min-width:0;border:0;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+ padding:8px 10px;min-height:46px;font-size:15px;list-style:none;
+ border-radius:12px;color:#d7e5df;
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more>summary::-webkit-details-marker{display:none}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more>summary::after{
+ content:'';flex:none;width:8px;height:8px;border:solid #c7d5c9;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);
+}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more[open]>summary::after{transform:rotate(225deg)}
+#bd-menu>.ge-board-entry[data-entry-key=billiards]:has(>.ge-more[open])>.ge-more{grid-column:1/-1}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more :is(p,.note){color:var(--entry-muted);line-height:1.65;font-size:15px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] :is(button,a,select,summary):focus-visible{outline:3px solid #96f3db;outline-offset:2px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] :is(button,a,summary):active{transform:translateY(1px)}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] :is(button,a,summary):hover{filter:brightness(1.13)}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] :is(.note,.ge-empty){color:#cbddd8}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] :is(.ge-friends-heading,.ge-friend,.line-row){color:#f8f2e0}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] :is(.ge-friend-search,.bd-list){background:#142e2f;color:#f6f3e7}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] .ge-friend-search::placeholder{color:#b8cac6}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] .ge-more{margin-top:8px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-picker{margin-top:0}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend{padding-block:7px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-invite{min-width:62px;min-height:44px;color:#ffe3ac;font-size:15px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-search{min-height:46px;font-size:16px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-presence{font-size:12px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-online=true] .ge-presence{color:#81e0b8}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-copy strong{font-size:15px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=opponent] .note{font-size:15px;word-break:keep-all}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-practice .btn{background:#214440;color:#fff0d7;border:1px solid #bcdace36}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-search:focus-visible{outline-offset:0}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more:has(.bl-practice) summary{background:#ffffff05}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more[open] summary{background:#ffffff0e}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more[open] .seg{margin-top:9px}
+#bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-picker [data-friend-count]{font-size:13px}
+@media(max-height:740px),(max-width:378px){
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{--pad:16px;gap:9px 6px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{padding-block:17px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button{min-height:78px;gap:5px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-primary{min-height:52px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=computer]:not([hidden]){gap:10px}
+}
+@media(max-height:642px),(max-width:354px){
+ .mp-board-host:has(#bd-menu>[data-entry-key=billiards])>.mp-entry-bar{min-height:46px;padding-block:max(1px,env(safe-area-inset-top)) 1px}
+ .mp-board-host>.modal:has(#bd-menu>[data-entry-key=billiards]){padding:5px max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{--pad:12px;gap:6px 5px;border-radius:19px!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{padding-block:13px;font-size:22px!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title::before{display:none}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button{min-height:72px;gap:4px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button::before{width:35px;height:32px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-more>summary{font-size:14px;padding-inline:5px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-opening{padding-top:0;border:0}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-primary{min-height:50px;padding-block:8px}
+}
+@media(min-width:526px) and (max-height:550px){
+ .mp-board-host>.modal:has(#bd-menu>[data-entry-key=billiards]){width:min(100%,870px)!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{
+  --pad:14px;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,11fr);align-content:center;column-gap:8px;row-gap:9px;
+ }
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{grid-column:1/3;grid-row:1;margin:0!important;padding:12px 14px;border-radius:11px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.bl-pick{grid-column:1/3;grid-row:2}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-play-modes{grid-column:1/3;grid-row:3}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>[data-entry-panel]{grid-column:3;grid-row:1/3}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.bl-opening{grid-column:3;grid-row:3}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-secondary{grid-column:3;grid-row:4}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-more{grid-column:1/-1}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]:not(:has(>.ge-more[open]))>.ge-more:nth-last-of-type(2){grid-column:1;grid-row:4}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]:not(:has(>.ge-more[open]))>.ge-more:last-of-type{grid-column:2;grid-row:4}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>:is(.bl-opening,.ge-secondary,[data-entry-panel]){margin-left:10px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-more summary{padding-inline:6px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>[data-entry-panel=opponent]:has(.ge-friend-picker){grid-row:1/4}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>[data-entry-panel=opponent]:not([hidden]):has(.ge-friend-picker)~.bl-opening{grid-row:4}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>[data-entry-panel=opponent]:not([hidden]):has(.ge-friend-picker)~.ge-secondary{grid-row:5}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .ge-friend-list{max-height:clamp(67px,calc(100dvh - 260px),155px)}
+}
+@media(min-width:526px) and (max-height:550px) and (max-width:670px),
+       (min-width:526px) and (max-height:350px){
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{
+  --pad:10px;gap:6px;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,10.5fr);
+ }
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{padding:8px 12px;font-size:21px!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick{gap:4px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button{gap:3px;min-height:64px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .bl-pick button::before{width:30px;height:27px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] .seg button{font-size:15px;min-height:44px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-more summary{font-size:13px;padding-inline:2px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>:is(.bl-opening,.ge-secondary,[data-entry-panel]){margin-left:4px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-secondary{padding:7px 5px;font-size:15px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards] [data-entry-panel=computer]:not([hidden]){gap:6px}
+}
+@media(min-width:900px) and (min-height:551px){
+ .mp-board-host>.modal:has(#bd-menu>[data-entry-key=billiards]){width:min(95%,1080px)!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{
+  --pad:clamp(20px,2vw,36px);--half:clamp(390px,41%,460px);
+  padding-left:calc(100% - var(--half) + var(--pad))!important;
+ }
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]::before{
+  content:'';position:absolute;inset:0 var(--half) 0 0;z-index:-1;background:var(--room) center/cover;
+  box-shadow:inset -1px 0 0 #f2d49a36,inset -12px 0 22px #02070933;
+ }
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{margin:0!important;padding:0 0 6px;background:none;font-size:29px!important}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title::before{display:block}
+}
+@media(min-width:900px) and (min-height:551px) and (max-height:680px){
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{--pad:15px;row-gap:6px}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title{font-size:24px!important;padding:0}
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]>.ge-title::before{display:none}
+}
+@media(min-width:526px) and (max-height:312px){
+ #bd-menu>.ge-board-entry[data-entry-key=billiards]{--pad:7px;row-gap:5px}
+}

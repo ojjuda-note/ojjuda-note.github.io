@@ -144,3 +144,218 @@ test('three cuts follow 9 before the late 1 at '+power+' archived='+archived,()=
  }
  assert.deepEqual(shot.next,before)
 });
+
+import {scoringRun,audienceMood} from '../games/billiards/reactions.mjs';
+test('an early eight or wrong first ball can sink without earning the success effects',()=>{
+ const arrange=Function('timeline','winningBall','missionCleared','scoringRun','mission','missionIndex',
+  "const $=()=>({}),arcade=true,followed=false,reducedFX=null,table={flat:true},Math={random:()=>.01,max:globalThis.Math.max};let quiet=0;"+
+  club.slice(club.indexOf('function arrange('),club.indexOf('function hit('))+';return arrange');
+ for(const [rule,n,valid] of [[8,8,false],[9,9,false],[9,2,false],[8,1,true],[9,1,true]]){
+  const base={...rack(rule),shots:7,hand:false,balls:[{n:0,x:-1,z:0},{n,x:5,z:0},{n:n===1?rule:1,x:0,z:37}]};
+  const shot={...shoot(base,Math.PI/2,.4),base},before=structuredClone(shot.next);
+  const result=arrange(timeline,winningBall,missionCleared,scoringRun,false,0)(shot);
+  const data=timeline(result);
+  assert.equal(data.scored,valid);
+  assert.equal(data.accent,valid?'chick':'');
+  assert.equal(data.reel.n,n);
+  assert.deepEqual(result.next,before)
+ }
+ for(const [stage,expected] of [[0,true],[1,false]]){
+  const trial=arrange(timeline,winningBall,missionCleared,scoringRun,true,stage)(shotAt(0));
+  assert.equal(trial.scored,expected);
+  assert.equal(timeline(trial).accent,expected?'chick':'')
+ }
+ const data={reel:{t:12,title:'combo'},pots:[{n:7},{n:9}],scored:false};
+ assert.equal(audienceMood(data,12),'');
+ data.pots.push({n:0});assert.equal(audienceMood(data,12),'sigh')
+});
+
+import {finishTime,pocketView} from '../games/billiards/flair.mjs';
+test('the winning ball gets one smooth approach after contact, never before or during wind-up',()=>{
+ for(const power of [.4,.65,1]){
+  const base={...rack(9),shots:7,hand:false,balls:[{n:0,x:-1,z:0},{n:9,x:5,z:0}]};
+  const shot={...shoot(base,Math.PI/2,power),base,scored:true,winning:9};
+  const before=JSON.stringify(shot),data=timeline(shot),{finish,pots,end}=data;
+  const first=shot.events[0].t*60;
+  assert.equal(shot.next.winner,0);assert.equal(pots[0].t,finish.at);
+  assert(finish.track>=first&&finish.start>=finish.track&&finish.span<=14);
+  assert.equal(pocketView(data,0,9,base.balls),undefined);
+  assert.equal(pocketView(data,first,9,base.balls),undefined);
+  const following=pocketView(data,finish.at-3,9,[{n:9,x:17,z:0}]);
+  assert(following.x<25.6*.94&&following.x>17&&following.blend>0);
+  assert.equal(pocketView(data,end,9,base.balls),undefined);
+  assert.equal(finishTime(first,finish),first);
+  let last=0,min=1,entries=0;
+  for(let i=1;i<=16*(end+16);i++){
+   const t=finishTime(i/16,finish),rate=(t-last)*16;
+   if(t>=finish.at&&last<finish.at)entries++;
+   assert(rate>=.2499&&rate<=1.0001);min=Math.min(min,rate);last=t
+  }
+  assert(min<.251);assert.equal(entries,1);
+  assert.equal(finishTime(end+finish.span,finish),end);
+  assert.equal(JSON.stringify(shot),before);
+  for(const patch of [{scored:false},{winning:undefined},{base:{...base,online:true}},{events:shot.events.slice(1)}]){
+   const clean=timeline({...shot,...patch,frames:shot.frames.slice()});
+   assert(!clean.finish);assert.equal(finishTime(14,clean.finish),14)
+  }
+ }
+});
+test('winning combination follows the nine before a later incidental one',()=>{
+ const base={...rack(9),shots:7,hand:false,balls:[{n:0,x:-10,z:.25},{n:1,x:5,z:0},{n:9,x:21,z:-.5}]};
+ const shot={...shoot(base,Math.PI/2,.8),base,scored:true,winning:9};
+ const {finish,pots}=timeline(shot);
+ assert.equal(finish.at,pots[0].t);
+ assert.equal(finish.track,shot.events.find(e=>e.type==='hit'&&e.n===9).t*60);
+ assert.equal(finishTime(pots[1].t+finish.span,finish),pots[1].t)
+});
+
+test('the final credited ball triggers two merging trails or three ordered bursts, even on a seek',()=>{
+ for(const [count,dir,power,side,top,x,expected] of [
+  [2,.0072,.76,0,0,0,[3,2]],
+  [3,.007638508072122931,.9188954314915464,.44971133954823017,.41437565139494836,-.7967631043866277,[6,8,4]]
+ ]){
+  const base=rack(9);base.balls[0].x=x;
+  const raw=shoot(base,dir,power,side,top);
+  const copy=structuredClone(raw);
+  assert(scoringRun(null,{base,...raw}).count);
+  for(const relaxed of [false,true]){
+   const data=timeline({base,...raw,frames:raw.frames.slice(),relaxed,scored:true,lottery:.01});
+   const at=data.reel.t,span=Math.min(38*data.pace,data.end-at);
+   const frame=(q,on=true,reduced=false)=>decorate(structuredClone(base),data,at+span*q,on,reduced);
+   assert.deepEqual(data.multi.map(p=>p.n),expected);
+   assert.equal(data.reel.count,count);
+   assert.equal(data.reel.title,count===2?'한 번에 두 공!':'한 번에 세 공!');
+   assert.equal(audienceMood(data,at-.01),'');assert.equal(audienceMood(data,at),'rise');
+   assert.equal(data.accent,count===2?'twin':'salvo');
+   assert.equal(frame(-.01).particles.length,0);assert.equal(frame(1.01).particles.length,0);
+   const mid=frame(.43);
+   assert.deepEqual(frame(.43),mid);
+   assert.equal(frame(.43,false).particles.length,0);assert.equal(frame(.43,true,true).particles.length,0);
+   if(count===2){
+    assert(mid.particles.some(p=>p.light===1)&&mid.particles.some(p=>p.light===3));
+    assert.equal(mid.flares.length,0);assert.equal(frame(.6).flares.length,1)
+   }else{
+    assert.equal(mid.particles.length,48);assert.equal(frame(.05).particles.length,16);
+    assert.equal(frame(.22).particles.length,32)
+   }
+   for(let i=0;i<100;i++){
+    const f=frame(i/100);
+    assert(f.particles.length<=48&&f.flares.length<=2);
+    assert(f.particles.every(p=>Number.isFinite(p.x+p.y+p.z+p.angle+p.size)&&p.size>=0))
+   }
+   for(const patch of [{scored:false},{foul:true},{lost:true},{base:{...base,online:true}},{demo:true}]){
+    const d=timeline({base,...raw,scored:true,frames:raw.frames.slice(),...patch});
+    assert(!['twin','salvo'].includes(d.accent));
+    assert.equal(d.end,data.end)
+   }
+  }
+  assert.deepEqual(raw,copy)
+ }
+});
+test('in eight ball, a rival ball cannot earn a second cheer or take the scoring highlight',()=>{
+ for(const [own,other] of [[1,9],[9,1]])for(const turn of [0,1])for(const reverse of [true,false]){
+  const group=own<8?1:2;
+  const base={...rack(8),shots:5,hand:false,turn,team:turn?[3-group,group]:[group,3-group],
+   balls:[{n:0,x:-10,z:.25},{n:reverse?other:own,x:5,z:0},{n:reverse?own:other,x:21,z:-.5},{n:8,x:0,z:-30}]};
+  const raw=shoot(base,Math.PI/2,.784);
+  const scored=scoringRun(null,{base,...raw}).count>0;
+  const d=timeline({base,...raw,scored,lottery:.77});
+  assert.equal(scored,!reverse);
+  assert.equal(d.pots.length,2);
+  assert.equal(d.reel.count,reverse?0:1);
+  assert.equal(audienceMood(d,d.reel.t),'');
+  assert.equal(d.multi,null);
+  if(scored)assert.equal(d.reel.n,own);
+  const open=timeline({base:{...base,team:[0,0]},...raw,frames:raw.frames.slice(),scored:true});
+  assert.equal(open.reel.count,1);assert.equal(open.reel.n,open.pots[0].n)
+ }
+});
+test('embedded breaks count painted numbers and preserve the original verdict',()=>{
+ const html=read('world.html');
+ const {init,sim,judge}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {init:nn,sim:ta,judge:ea}')();
+ const st=init('pool8',5),a=35*.0012;
+ const raw=sim(st,{dx:Math.sin(a),dy:-Math.cos(a),v:2240,side:0,top:0},true,true);
+ const verdict=judge(st,raw);
+ const base={rule:8,shots:0,team:[0,0],turn:0,balls:st.balls.map(b=>({n:b.id}))};
+ const d=timeline({world:true,base,...raw,scored:verdict.keep});
+ assert.deepEqual(d.multi.map(p=>p.n),[13,6]);
+ assert.equal(d.accent,'twin');assert.equal(d.reel.count,2);
+ assert.deepEqual(judge(st,raw),verdict)
+});
+
+test('a long cue approach, object bank and cue-first kick trace the correct leg only after success',()=>{
+ for(const [i,kind] of [[1,null],[3,'long'],[4,'bank'],[8,'bank']]){
+  const shot={...shotAt(i),scored:true,lottery:.01};
+  assert(missionCleared(shot,i));
+  const before=JSON.stringify(shot),d=timeline(shot);
+  assert.equal(d.pots[0].bank,i===4);
+  assert.equal(d.path?.kind??null,kind);
+  if(kind){
+   const {dots,turns}=d.path,t=d.reel.t,span=Math.min(d.end-t,44);
+   assert.deepEqual([...new Set(dots.map(p=>p.n))],[0,1]);
+   assert.equal(turns.length,i===3?0:1);
+   if(i===4)assert.equal(turns[0].x,-25);
+   if(i===8)assert.equal(turns[0].z,50);
+   for(const p of dots){
+    const f=shot.frames[p.t],k=3*p.n;
+    assert.equal(p.x,f[k]);assert.equal(p.z,f[k+1])
+   }
+   const draw=(q,on=true,reduce=false)=>decorate(structuredClone(shot.base),d,t+span*q,on,reduce);
+   const sample=draw(.74);
+   assert(sample.pathLight&&sample.particles.length>4);
+   assert.deepEqual(draw(.74),sample);
+   assert.equal(draw(-.01).particles.length,0);
+   assert.equal(draw(1).particles.length,0);
+   assert.equal(draw(.74,false).particles.length,0);
+   assert.equal(draw(.74,true,true).particles.length,0);
+   assert.deepEqual(draw(.74),sample);
+   for(const patch of [{scored:false},{lost:true},{foul:true},{winning:1},{base:{...shot.base,online:true}},{demo:true}]){
+    const other=timeline({...shot,...patch,frames:shot.frames.slice()});
+    assert(!other.path)
+   }
+  }
+  assert.equal(JSON.stringify(shot),before)
+ }
+});
+
+test('a real two-rail eight-ball pot lights the painted five in order, including its soft bounce',()=>{
+ const html=read('world.html');
+ const {init,sim,judge}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {init:nn,sim:ta,judge:ea}')();
+ const st=init('pool8'),a=.0012*39;
+ const raw=sim(st,{dx:Math.sin(a),dy:-Math.cos(a),v:2600,side:0,top:0},true,false),verdict=judge(st,raw);
+ const base={rule:8,shots:0,turn:0,team:[0,0],balls:st.balls.map(b=>({n:b.id}))};
+ const d=timeline({world:true,base,...raw,scored:verdict.keep});
+ assert.equal(d.path.kind,'bank');assert.equal(d.reel.n,5);
+ const slot=st.balls.findIndex(b=>b.id===5);
+ assert.notEqual(slot,5);
+ assert.deepEqual(d.path.turns.map(m=>m.t),raw.events.filter(e=>e.b===slot&&e.t==='cush').map(e=>e.s/10));
+ assert.equal(d.path.turns.length,2);
+ assert(d.path.turns[0].distance<d.path.turns[1].distance);
+ for(const p of d.path.dots){
+  assert.equal(p.n,5);assert.equal(p.x,raw.frames[p.t][slot*3]/10-25);
+  assert.equal(p.z,raw.frames[p.t][slot*3+1]/10-50)
+ }
+ const seen=new Set();
+ for(let i=0;i<100;i++){
+  const t=d.reel.t+i*.44;
+  const state=decorate(structuredClone(base),d,t,true,false);
+  for(const flare of state.flares)seen.add(flare.z);
+  assert(state.particles.length<=64&&state.flares.length<=4)
+ }
+ assert.deepEqual([...seen],d.path.turns.map(m=>m.z));
+ assert.deepEqual(judge(st,raw),verdict)
+});
+
+test('a massé paints only the curved cue path, never a straight approach with the same spin label',()=>{
+ const base={...missionRack(0),balls:[{n:0,x:-18,z:0},{n:1,x:14,z:0},{n:4,x:-4,z:0}]};
+ const raw=shoot(base,Math.PI/2-.208,.45,.8,0,45);
+ assert(raw.events.some(e=>e.n===1&&e.type==='pot'));
+ const d=timeline({base,...raw,contact:[.8,0,45],scored:true});
+ assert.equal(d.path.kind,'curve');
+ assert(d.path.dots.every(p=>p.n===0&&p.t<=Math.ceil(d.impulse.hit)));
+ assert(d.path.dots.some(p=>p.z<-2.2));
+ const f=decorate(structuredClone(base),d,d.reel.t+16,true,false);
+ assert(f.particles.length>=12&&f.particles.every(p=>p.light===1));
+ assert(!timeline({...shotAt(0),contact:[.8,0,45],scored:true}).path);
+ assert(!timeline({...raw,base,frames:raw.frames.slice(),contact:[.8,0,45],scored:false}).path)
+});

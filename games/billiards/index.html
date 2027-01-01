@@ -2,30 +2,43 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>당구 | 오쭈다 오락실</title>
-<meta name="description" content="서울 야경에서 즐기는 오쭈다 3D 당구.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2023">
+<title>3D 당구 | 오쭈다 오락실</title>
+<meta name="description" content="4구, 3쿠션, 8볼, 9볼 중 한 종목을 골라 오쭈다 3D 당구를 즐겨 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오쭈다 라운지">
 <meta property="og:title" content="당구 | 오쭈다 오락실">
-<meta property="og:description" content="서울 야경에서 즐기는 오쭈다 3D 당구.">
+<meta property="og:description" content="4구, 3쿠션, 8볼, 9볼 중 한 종목을 골라 오쭈다 3D 당구를 즐겨 보세요.">
 <meta property="og:url" content="https://ojjuda.kr/games/billiards/index.html">
 <link rel="canonical" href="https://ojjuda.kr/games/billiards/index.html">
 <link rel="icon" href="/favicon.svg">
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#faf7ff;color:#29243b;font-family:system-ui,"Noto Sans KR",sans-serif;line-height:1.7}
-main{max-width:720px;margin:auto;padding:52px 24px}a{color:#6545a6}nav{font-size:14px}h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.04em;line-height:1.25;margin:48px 0 16px}
-p{font-size:17px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.button{display:inline-block;padding:12px 20px;border-radius:14px;background:#6545a6;color:white;text-decoration:none;font-weight:700}
-.secondary{background:white;color:#6545a6;border:1px solid #d7c7ee}.note{font-size:13px;color:#6b657c;margin-top:28px}
-</style>
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1">
+<link rel="stylesheet" href="./lobby.css?v=1">
 </head>
-<body><nav class="standalone-arcade-nav"><a class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a></nav>
+<body>
+<nav class="standalone-arcade-nav" aria-label="오락실"><a class="arcade-return" href="/world.html?tab=arcade">← 오쭈다 오락실</a><span aria-hidden="true">OJJUDA</span></nav>
 <main>
-<h1>3D 당구</h1>
-<p>4구 · 3쿠션 · 8볼 · 9볼</p><div class="actions"><a class="button" href="/world.html?game=billiards">종목 선택</a><a class="button secondary" href="/world.html?tab=arcade">오락실로</a></div>
-<h2>게임 방법</h2>
-<p>4구·3쿠션·8볼·9볼 중 종목을 선택해요. 내 차례에 조준 방향과 힘을 조절해 샷을 하고, 종목별 규칙에 따라 득점을 노려요.</p>
-<p><a href="/guide.html">오쭈다 게임 사용 안내 보기</a></p>
-<p class="note">오쭈다 라운지의 공개 안내 페이지입니다. 게임 기록과 일부 기능은 로그인이 필요할 수 있어요.</p>
-</main></body></html>
+ <div class="table" aria-hidden="true"></div>
+ <section aria-labelledby="title">
+  <header><span lang="en">BILLIARDS CLUB</span><h1 id="title">오쭈다 3D 당구</h1></header>
+  <nav class="rules" aria-label="종목 선택">
+   <a href="/world.html?game=carom4"><b>4구</b><small>빨간 공 두 개 맞히기</small></a>
+   <a href="/world.html?game=carom3"><b>3쿠션</b><small>쿠션 세 번 거치기</small></a>
+   <a href="/world.html?game=billiards"><b>8볼</b><small>마지막에 8번 넣기</small></a>
+   <a href="./club.html?rule=9&amp;level=2&amp;v=3d125"><b>9볼</b><small>낮은 번호부터 맞히기</small></a>
+  </nav>
+  <nav class="train" aria-label="연습과 도전">
+   <a href="./club.html?mission=1&amp;v=3d125">샷 미션</a><a href="./club.html?mission=1&amp;course=daily&amp;v=3d125">오늘의 샷</a><a href="./club.html?tour=1&amp;v=3d125">9볼 투어</a>
+  </nav>
+  <details><summary>게임 방법</summary>
+   <p>화면을 좌우로 끌어 조준하고 화살표로 각도를 조금씩 맞춰요. 수구 아이콘을 누르면 당점과 큐 높이를 조절할 수 있어요.</p>
+   <p>금색 샷 버튼을 끌었다가 놓으면 공을 쳐요. 힘을 정확히 정하려면 버튼을 한 번만 누르세요.</p>
+   <p>다른 공이 큐를 막으면 방향을 바꾸거나 큐를 세워서 넘겨 보세요.</p>
+   <a href="/guide.html">오쭈다 게임 사용 안내 보기</a>
+  </details>
+  <p class="note">게임 기록과 일부 기능은 로그인이 필요할 수 있어요.</p>
+ </section>
+</main>
+</body>
+</html>

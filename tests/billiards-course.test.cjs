@@ -14,8 +14,9 @@ test('mission course through all 10 stages',async()=>{
  let shown;
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,point:(x,z)=>({x,z}),draw(s){shown=s}});
 
- Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
- const createCrowd=w.crowdVoice;let crowdPlayer;w.crowdVoice=()=>crowdPlayer=createCrowd();
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ const createCrowd=w.crowdVoice,voices=[];
+ w.crowdVoice=()=>{const player=createCrowd();voices.push(player);return player};
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
@@ -29,8 +30,9 @@ test('mission course through all 10 stages',async()=>{
    let stopped=0,disconnected=0;
    const gain={connect(){},disconnect(){disconnected++}};
    const voice={connect(){return gain},start(){},stop(){stopped++},disconnect(){disconnected++}};
-   crowdPlayer.play(voice,gain,{});
-   el('new').click();assert.equal(stopped,1,'retry stops previous crowd sound');assert.equal(disconnected,2);step(time+10)
+   assert.equal(voices.length,2);
+   for(const bus of voices)bus.play({...voice},gain,{});
+   el('new').click();assert.equal(stopped,2,'retry stops both crowd and character');assert.equal(disconnected,4);step(time+10)
   }
   const c=shown.balls[0];
   const e={button:0,pointerId:1,timeStamp:time+1000,clientX:c.x+10*Math.sin(a),clientY:c.z-10*Math.cos(a)};
@@ -78,7 +80,7 @@ for(const roll of [.05,.38,.82])test('optional sideline advice, response and hig
  Object.defineProperty(w.performance,'now',{value:()=>time});
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false};
- Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
+ Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'),await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
  w.eval(read('club.mjs').replace(/^import .*$/gm,''));
  const step=n=>{time+=n;tick(time)};
@@ -120,7 +122,7 @@ test('daily records survive reload, stay separate, and a stale tab cannot overwr
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
   globalThis.location={search};Date.now=()=>start;
   Object.assign(w,await import('../games/billiards/mission.mjs?day-test'));
-  for(const mod of ['physics','reactions','flair','impact','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
   w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
   const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
   const hit=p=>{
@@ -138,6 +140,93 @@ test('daily records survive reload, stay separate, and a stale tab cannot overwr
   w.localStorage.setItem(day,tomorrow);Date.now=()=>start+86400000;
   hit(25);
   assert.equal(w.localStorage.getItem(day),tomorrow);
+  assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1');
+  assert.equal(w.localStorage.length,3)
+ }finally{
+  w.close();Date.now=clock;
+  if(previous===undefined)delete globalThis.location;else globalThis.location=previous
+ }
+});
+test('precision practice is unranked and fixed power survives stage selection and reload',async()=>{
+ const previous=globalThis.location,clock=Date.now;
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const search='?mission=1&course=precision';
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'+search});
+ try{
+  const regular='ojjuda.billiards.mission.v1',key='ojjuda.billiards.precision.v1',air='ojjuda.billiards.tricks.v1';
+  w.localStorage.setItem(regular,'7');w.localStorage.setItem(air,'1');
+  const el=id=>w.document.getElementById(id);
+  let time=0,tick;
+  w.requestAnimationFrame=f=>tick=f;
+  Object.defineProperty(w.performance,'now',{value:()=>time});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  globalThis.location={search};Date.now=()=>start;
+  Object.assign(w,await import('../games/billiards/mission.mjs?precision-ui-test'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+  const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
+  init();el('menu').click();
+  assert(!el('setupTrick').hidden);assert(el('precisionCourse').hidden);
+  el('setupTrick').click();el('precisionShoot').click();el('precision').dispatchEvent(new w.Event('close'));tick(time+=180);tick(time+=24000);
+  assert.equal(el('title').textContent,'연습 성공!');
+  assert.equal(w.localStorage.getItem(key+'.best'),null);
+  el('new').click();tick(time+=10);
+  w.localStorage.setItem(key,'1');init();
+  assert(el('strength').disabled);assert.equal(el('strength').value,'35');
+  el('power').click();el('strength').value='88';el('strength').dispatchEvent(new w.Event('input'));
+  assert.equal(el('strength').value,'35');assert.match(el('strengthValue').textContent,/고정/);
+  el('precisionCancel').click();w.localStorage.setItem(key,'2');init();
+  assert(!el('strength').disabled);
+  assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1')
+ }finally{
+  w.close();Date.now=clock;
+  if(previous===undefined)delete globalThis.location;else globalThis.location=previous
+ }
+});
+test('stroke challenge counts retries but ignores demos, replay, abandoned rounds and practice progress',async()=>{
+ const previous=globalThis.location,clock=Date.now;
+ const start=Date.parse('2027-01-01T00:00:00+09:00');
+ const search='?mission=1&course=strokes';
+ const {window:w}=new JSDOM(read('club.html'),{pretendToBeVisual:true,runScripts:'outside-only',url:'https://fixture.test/'+search});
+ try{
+  const regular='ojjuda.billiards.mission.v1',key='ojjuda.billiards.strokes.v1',air='ojjuda.billiards.tricks.v1';
+  w.localStorage.setItem(regular,'7');w.localStorage.setItem(air,'1');
+  const el=id=>w.document.getElementById(id);
+  let time=0,tick;
+  w.requestAnimationFrame=f=>tick=f;
+  Object.defineProperty(w.performance,'now',{value:()=>time});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  globalThis.location={search};Date.now=()=>start;
+  Object.assign(w,await import('../games/billiards/mission.mjs?round-test'));
+  for(const mod of ['physics','reactions','cameos','sideline','awards','ribbons','flair','sight','impact','sound/studio','energy','bridge','tour','crowd'])Object.assign(w,await import('../games/billiards/'+mod+'.mjs'));
+  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(){}});
+  const init=()=>{w.eval(read('club.mjs').replace(/^import .*$/gm,''));tick(time+=5)};
+  const step=ms=>tick(time+=ms),shoot=p=>{
+   el('power').click();el('strength').value=p;el('precisionShoot').click();step(180);step(24000);
+   assert(el('panel').open);assert(!el('new').disabled)
+  };
+  const next=()=>{el('new').click();step(20)};
+  init();shoot(25);next();el('menu').click();next();
+  assert.match(el('left').textContent,/1\/5/);assert.equal(el('right').textContent,'0타');
+  shoot(5);assert.equal(el('right').textContent,'1타');
+  el('demo').click();step(24000);assert(el('panel').open);
+  assert.equal(el('right').textContent,'1타');
+  next();
+  for(const [i,k] of [0,-3,-7,-14,0].entries()){
+   for(let j=0;j<-k;j++)el('minus').click();
+   shoot(w.examples[i][1]);
+   assert(el('practice').hidden&&el('heckle').hidden&&el('achievements').hidden);
+   assert.match(el('strokeSummary').textContent,new RegExp('합계 '+(i+2)+'타'));
+   if(i<4){assert.equal(w.localStorage.getItem(key),null);next()}
+  }
+  const before=w.localStorage.getItem(key);
+  assert.deepEqual(JSON.parse(before).map(v=>v[0]),[2,1,1,1,1]);
+  assert.match(el('title').textContent,/최고/);
+  el('myShot').click();step(24000);assert.equal(w.localStorage.getItem(key),before);
+  next();assert.equal(el('right').textContent,'0타최고 6타');
+  init();assert.match(el('right').textContent,/최고 6타/);
   assert.equal(w.localStorage.getItem(regular),'7');assert.equal(w.localStorage.getItem(air),'1');
   assert.equal(w.localStorage.length,3)
  }finally{

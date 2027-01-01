@@ -13,9 +13,9 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  Object.assign(w,await import('../games/billiards/physics.mjs'),await import('../games/billiards/mission.mjs'));
  let shown,vibes=[];w.navigator.vibrate=n=>vibes.push(n);
  w.build=()=>({eye:()=>false,angles:()=>[0,50],zoomLevel:()=>1,draw(s){shown=s}});
- w.impacts=[];
- Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/tour.mjs'));
- w.eval(read('club.mjs').replace('function sound(type,v,ball){','function sound(type,v,ball){window.impacts.push(type);').replace(/^import .*$/gm,''));
+ w.impacts=[];w.rollStarts=[];
+ Object.assign(w,await import('../games/billiards/reactions.mjs'),await import('../games/billiards/cameos.mjs'),await import('../games/billiards/sideline.mjs'),await import('../games/billiards/awards.mjs'),await import('../games/billiards/ribbons.mjs'),await import('../games/billiards/flair.mjs'),await import('../games/billiards/crowd.mjs'),await import('../games/billiards/sight.mjs'),await import('../games/billiards/impact.mjs'),await import('../games/billiards/sound/studio.mjs'),await import('../games/billiards/energy.mjs'),await import('../games/billiards/bridge.mjs'),await import('../games/billiards/tour.mjs'));
+ w.eval(read('club.mjs').replace('function sound(type,v,ball,event,events){','function sound(type,v,ball,event,events){window.impacts.push(type);').replace('function roll(shot,at){','function roll(shot,at){window.rollStarts.push(window.impacts[0]);').replace(/^import .*$/gm,''));
  const step=t=>{time=t;tick(t)};
  step(1);
  el('spin').click();assert(el('english').open);
@@ -39,8 +39,19 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
  power.onpointerdown(event(90));power.onpointermove(event(12));power.onpointermove(event(90));power.onpointerup(event(90));
  assert(!el('precision').open&&!power.disabled);
+ // The browser can coalesce the final move when a finger returns to the start.
+ power.onpointerdown(event(200));power.onpointermove(event(30));power.onpointerup(event(197));
+ step(2.5);assert(!el('precision').open&&!power.disabled);
+ assert.equal(power.querySelector('i').style.transform,'scaleX(0)');
  power.onpointerdown(event(90));power.onpointerup(event(90));assert(el('precision').open);
- el('precisionCancel').click();assert(!el('precision').open);
+ // A real Android touchEnd can target a new dialog at the release point.
+ for(const button of ['precisionShoot','precisionCancel']){
+  const ghost=new w.MouseEvent('click',{detail:1,bubbles:true,cancelable:true});
+  el(button).dispatchEvent(ghost);assert(ghost.defaultPrevented);
+  assert(el('precision').open);assert.deepEqual(w.impacts,[])
+ }
+ el('precisionCancel').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));
+ el('precisionCancel').dispatchEvent(new w.MouseEvent('click',{detail:1,bubbles:true}));assert(!el('precision').open);
  power.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  el('precision').dispatchEvent(new w.Event('close'));step(3);assert(el('precision').open);
  el('strength').value='5';el('strength').oninput();
@@ -50,8 +61,13 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  assert.equal(el('strength').getAttribute('aria-valuetext'),'25%');
  assert.equal(el('strengthValue').textContent,'25%');
  el('precisionShoot').click();step(15);assert(power.disabled);assert.deepEqual(vibes,[]);
+ assert.deepEqual(w.rollStarts,[]);
  for(let i=0;i<20;i++)step(200+i*16);
+ assert.equal(w.rollStarts[0],'cue');
  step(25000);assert.deepEqual(w.impacts,['cue','hit','pot']);assert.equal(el('title').textContent,'미션 성공!');
+ // The 185 ms stall between the first cue frame and impact must be counted.
+ // The 24 s jump at the end is a second long interval, not a reason to hide the first.
+ assert.match(el('perfText').textContent,/50ms 초과 2\/21 프레임/);
  el('replay').click();step(25001);assert(!el('seek').hidden);
  el('seek').value='420';el('seek').dispatchEvent(new w.Event('input'));step(25001);
  assert.equal(el('seek').value,'420');
@@ -92,6 +108,7 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  visibility(true);step(50000);visibility(false);step(50020);
  assert(power.disabled&&!el('panel').open,'local shot must not finish in background');
  step(58000);
+ assert.match(el('perfText').textContent,/최근 1샷/);
  assert.match(el('guide').textContent,/1번째 시도.*5%.*닿지/);
  assert.deepEqual(vibes,[9]);
  const prior=w.localStorage.getItem('ojjuda.billiards.mission.v1.best');
@@ -104,5 +121,25 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  el('menu').click();el('trail').click();el('resume').click();step(90200);
  assert(!shown.trace);
  power.click();assert.equal(el('strength').value,'5');el('precisionCancel').click();
+ // A tab switch during the cue stroke invalidates that shot. After resuming
+ // the first clean shot must enter the same rolling window exactly once.
+ function practiceShot(background){
+  const start=time;
+  power.click();el('strength').value='5';el('precisionShoot').click();
+  if(background){visibility(true);step(start+300);visibility(false)}
+  const from=time;
+  for(let i=1;i<=180&&!el('panel').open;i++)step(from+i*16);
+  assert(el('panel').open)
+ }
+ practiceShot(true);
+ assert.match(el('perfText').textContent,/최근 1샷/);
+ el('new').click();step(time+20);
+ practiceShot(false);
+ assert.match(el('perfText').textContent,/최근 2샷/);
+ // A pull at MAX released halfway uses the final power for the actual stroke.
+ el('new').click();step(time+20);
+ const full=Math.min(170,w.innerWidth*.4);
+ power.onpointerdown(event(200));power.onpointermove(event(200-full));power.onpointerup(event(200-full/2));
+ step(time+150);assert.equal(shown.chalk.power,.5);
  w.close();
 });

@@ -89,3 +89,26 @@ test('slow glancing shot cannot settle behind the side cushion',()=>{
  assert(result.balls.every(b=>!b.on||b.x>=0&&b.x<=500&&b.y>=0&&b.y<=1000));
  assert.deepEqual(sim(s,shot,true,true,tableStroke(p,side,top,8)),sim(s,shot,true,true))
 });
+
+import {jumpStrength} from '../games/billiards/impact.mjs';
+test('takeoff sound follows the first rise across both tape rates and stops at one diameter',()=>{
+ const base=rack(9),pool=init('pool8');
+ const stroke={dx:0,dy:-1,v:2240,side:0,top:0};
+ let previous=0;
+ for(const angle of [0,1,2,4,8,10,15,20,30,45,60,75]){
+  const a=shoot(base,0,1,0,0,angle);
+  const b=sim(pool,stroke,true,false,tableStroke(1,0,0,angle));
+  const normal=jumpStrength(a.frames,155),embedded=jumpStrength(b.frames,155);
+  assert(Math.abs(normal-embedded)<1);
+  assert(normal>=previous&&normal<=155);
+  if(angle<=4)assert.equal(normal+embedded,0);
+  if(angle>=8&&angle<=30)assert(normal>previous);
+  if(angle>=30)assert.equal(normal,155);
+  previous=normal
+ }
+ const tape=heights=>Object.freeze(heights.map(height=>Object.freeze({height})));
+ assert.equal(jumpStrength(tape([0,0,4]),155),0);
+ assert.equal(jumpStrength(tape([0,.08,.02,5]),155),0);
+ assert.equal(jumpStrength(tape([0,1,3]),43),43);
+ assert.equal(jumpStrength(undefined,155),0)
+});
