@@ -1,11 +1,11 @@
 let lastFrame=null,intervals=[],summary="";
 import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=5';
-import {impactBank,contactMix} from './impact.mjs?v=5';
+import {impactBank,contactMix,roomBus} from './impact.mjs?v=6';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d31';
+import {build,overhead} from './scene.mjs?v=3d32';
 import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
-import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d20';
+import {trickCourse,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d21';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
 const mission=!host&&new URLSearchParams(location.search).has('mission');
@@ -36,9 +36,16 @@ function updateTrail(){
  trail.textContent=showTrail?'경로 숨기기':'지난 경로 보기';
 }
 trail.onclick=()=>{showTrail=!showTrail;updateTrail();dirty=true};
-let missionIndex=0,cleared=0,missionWon=false;
+let missionIndex=0,cleared=0,missionWon=false,guided=false;
 // Keep only local challenge progress. Never write match results or rankings.
-const progressKey='ojjuda.billiards.mission.v1';
+const progressKey=trickCourse?'ojjuda.billiards.tricks.v1':'ojjuda.billiards.mission.v1';
+$('courseSwitch').textContent=trickCourse?'기본 미션으로 돌아가기':'점프 샷 · 마세 도전';
+$('courseSwitch').onclick=()=>{
+ if(!mission||clip)return;
+ const url=new URL(location.href);
+ if(trickCourse)url.searchParams.delete('course');else url.searchParams.set('course','air');
+ location.replace(url.href)
+};
 if(mission){
  try{
   const next=Number(localStorage.getItem(progressKey));
@@ -162,25 +169,33 @@ function roll(shot,at){
  const world=shot!==clip||shot.world;
  const i=Math.floor(at),a=shot.frames[i],b=shot.frames[i+1];
  if(!a||!b)return endRoll();
- let total=0,peak=0;
+ let total=0,peak=0,weight=0,sx=0,sz=0;
  for(let j=0;j<a.length;j+=3){
   if(j===3*(s.cue||0)&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
   const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
+  const w=v*v;
+  sx+=a[j]*w;sz+=a[j+1]*w;weight+=w;
   total+=v;peak=Math.max(peak,v)
  }
  if(peak<1.2)return endRoll();
  if(!rolling){
   const src=audio.createBufferSource(),gain=audio.createGain();
   src.buffer=bufferFor('roll');src.loop=true;gain.gain.value=0;
-  src.connect(gain).connect(output);
-  src.onended=()=>{src.disconnect();gain.disconnect()};
-  src.start(t);rolling={src,gain}
+  const pan=audio.createStereoPanner?.(),cloth=audio.createBiquadFilter();
+  cloth.type='lowpass';cloth.Q.value=-3;
+  src.connect(cloth).connect(gain);
+  if(pan)gain.connect(pan).connect(output);else gain.connect(output);
+  src.onended=()=>{src.disconnect();cloth.disconnect();gain.disconnect();pan?.disconnect()};
+  src.start(t);rolling={src,gain,pan,cloth}
  }
+ const x=sx/weight,z=sz/weight;
+ if(rolling.pan)rolling.pan.pan.setTargetAtTime(table.audioPan(world?x/10-25:x,world?z/10-50:z)*.78,t,.052);
+ rolling.cloth.frequency.setTargetAtTime(640+3400*Math.min(1,peak/105),t,.055);
  rolling.src.playbackRate.setTargetAtTime(.82+.26*Math.min(1,peak/134),t,.06);
- rolling.gain.gain.setTargetAtTime(.005*Math.min(1,total/190),t,.048)
+ rolling.gain.gain.setTargetAtTime(.021*Math.min(1,Math.sqrt(weight)/125),t,.048)
 }
-let output,volume,bufferFor,voices=0;
+let output,volume,bufferFor,room,voices=0;
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 function syncVolume(){
@@ -226,13 +241,14 @@ function unlock(){
  if(!enabled)return;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{
-  audio??=new C();
+  audio??=new C({latencyHint:'interactive'});
   bufferFor??=impactBank(audio);
   if(!output){
    output=audio.createDynamicsCompressor();
    output.threshold.value=-12;output.knee.value=7;output.ratio.value=6;
    output.attack.value=.002;output.release.value=.09;
    volume=audio.createGain();output.connect(volume).connect(audio.destination);syncVolume();
+   try{room=roomBus(audio,output)}catch{room=null}
   }
   loadCrowd();
   if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
@@ -264,6 +280,7 @@ function sound(type,v,ball){
    pan.pan.setValueAtTime(ball?table.audioPan(ball.x,ball.z):0,t);
    gain.connect(pan).connect(output)
   }else gain.connect(output);
+  if(room){room.set(venue.value);(pan||gain).connect(room.send)}
   src.onended=()=>{voices--;src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()};
   src.start(t+mix.delay);voices++;return true
  }catch{return false}
@@ -317,7 +334,7 @@ const palKey='ojjuda.billiards.pal';
 try{pal=localStorage.getItem(palKey)!=='0'}catch{}
 for(const el of [reaction,$('pitch')])el.prepend(tip.querySelector('svg').cloneNode(true));
 function syncPal(){
- heckle.hidden=!mission;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
+ heckle.hidden=!mission||trickCourse;heckle.textContent=pal?'훈수 켜짐':'훈수 꺼짐';
  heckle.setAttribute('aria-pressed',String(pal));
  tip.hidden=!offer||!pal||!ready()||moving||panMode||table.zoomLevel()>1.01;
  $('msg').hidden=!tip.hidden
@@ -334,7 +351,7 @@ function adviceFor(index,roll){
 }
 function invite(retry){
  reaction.hidden=true;followed=false;offer=null;
- if(mission&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
+ if(mission&&!trickCourse&&pal&&!quiet&&waitShots===0&&(retry||attempt===0&&missionIndex>0&&Math.random()<.12)){
   offer=adviceFor(missionIndex,Math.random());
   waitShots=3+Math.floor(Math.random()*3)
  }
@@ -365,6 +382,7 @@ function react(won){
  reaction.hidden=false
 }
 function start(retry=false){
+ guided=false;
  crowdPlayer.stop();
  if(!retry){attempt=0;previous=null;showTrail=false}
  hudKey="";summary="";lastFrame=null;intervals=[];
@@ -659,12 +677,12 @@ function tick(time){
    if(!clip.replay)measureShot(time,false);
    if(!clip.replay){
     if(mission){
-     attempt++;
+     if(!guided)attempt++;
      missionWon=missionCleared(clip,missionIndex);react(missionWon);
      previous=missionWon?null:clip;
      if(!missionWon)showTrail=true;s=clip.next;
      s.turn=0;s.hand=false;s.winner=missionWon?0:1;
-     if(missionWon)finishStage()
+     if(missionWon&&!guided)finishStage()
      toast(missionWon?'성공!':clip.events.some(e=>e.type==='off')?'흰 공이 테이블을 벗어났어요':clip.events.some(e=>e.type==='pot'&&e.n===0)?'흰 공이 빠졌어요':clip.events.some(e=>e.type==='pot'&&e.n===1)?'미션 조건을 확인하세요':'금색 포켓을 겨냥하세요');
      openMenu()
     }else{
@@ -677,7 +695,7 @@ function tick(time){
    const demo=clip.demo||clip.reel,replaying=clip.replay;
    clip=null;draw=s;show=ready();if(panel.open){
     highlights();
-    if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&missionIndex===missionStages.length-1))portrait(panel,true)
+    if(!tour&&!replaying&&s.winner!==null&&!host&&(!mission||missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
    }
    if(demo)openMenu()
   }else{
@@ -689,6 +707,7 @@ function tick(time){
     if(!moving&&!reducedFX?.matches)cinema(draw,clip,sample,clip.cut,arcade)
    }else draw=playback(clip,t);
    if(clip.focus&&clip.held)draw.focus=clip.focus;
+   if(!clip.reel&&clip.replay&&(clip.airborne??=clip.frames.some(f=>f.height>.3)))draw.flightReplay=true;
 
   }
   if(!clip?.paused)dirty=true
@@ -873,7 +892,7 @@ function refreshStrength(){
  $('strengthValue').textContent=strength+'%';
  $('strength').setAttribute('aria-valuetext',strength+'%');
  const guide=guideSegments(s,angle,[side,top,lift],Number(strength)/100);
- $('strengthHint').textContent=guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
+ $('strengthHint').textContent=guided?'시범 조준 · 기록 없이 연습해요':guide.path?flightHint(guide):guide.short?(guide.q.hit?'이 힘으로는 첫 공에 닿기 어려워요.':'쿠션 앞에서 멈춰요.'):s.online?'원하는 힘을 정한 후 샷을 누르세요.':contactReadout(guide.q)
 }
 $('strength').oninput=refreshStrength;
 $('precisionCancel').onclick=()=>precision.close();
@@ -884,7 +903,11 @@ $('precisionShoot').onclick=()=>{
  precision.close();
  if(valid&&Number.isFinite(p)&&p>=.05&&p<=1)hit(p)
 };
-precision.addEventListener('close',()=>{if(!precision.open)precisionState=null;dirty=true});
+precision.addEventListener('close',()=>{
+ if(!precision.open)precisionState=null;
+ if(guided&&!clip&&s.winner===null&&!precision.open){guided=false;aim()}
+ dirty=true
+});
 power.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)openPrecision()}});
 power.addEventListener('click',e=>{if(e.detail===0)openPrecision()});
 power.onpointerdown=e=>{if(e.button!==0||!ready()||moving||drag||points.size)return;power.setPointerCapture(e.pointerId);pulled=false;dragState=s;drag=e};
@@ -971,12 +994,18 @@ function listMoments(){
  moment.add(new Option('지난 샷 · 장면 선택',''));
  const contactList=[];
  const number=i=>last.base.balls[i]?.n;
+ const peak=last.frames.reduce((index,f,i)=>(f.height||0)>(last.frames[index].height||0)?i:index,0);
+ if(peak&&last.frames[peak].height>.3){
+  const text=(peak/60).toFixed(2)+'초 · 점프 최고점';
+  moment.add(new Option(text,String(peak/60)));
+  contactList.push({label:text,ids:[number(last.base.cue||0)]})
+ }
  for(const e of last.events){
   const t=last.world?e.s/600:e.t;
   if(!Number.isFinite(t)||t<0)continue;
   const type=last.world?e.t:e.type,b=last.world?number(e.b):e.n;
   const label=type==='hit'?name(last.world?number(e.a):e.from)+' → '+name(b):
-   type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':type==='land'?'흰 공 착지':type==='off'?'장외':'';
+   type==='cush'||type==='rail'?name(b)+' 쿠션':type==='pot'||type==='pocket'?name(b)+' 포켓':type==='land'?name(b)+' 착지':type==='off'?'장외':'';
   if(label){
    const text=t.toFixed(2)+'초 · '+label;
    moment.add(new Option(text,String(t)));
@@ -1046,8 +1075,10 @@ function openMenu(){
  updateTrail();displayStats();listMoments();
  $('metrics').hidden=!summary;$('metrics').textContent=summary;
  if(mission){
+  $('courseSwitch').hidden=!!clip;
+  $('setupTrick').hidden=!trickCourse||!!clip||missionWon;
   showAchievements();
-  $('demo').hidden=!previous||!!clip?.replay||missionWon;
+  $('demo').hidden=!trickCourse&&!previous||!!clip?.replay||missionWon;
   practice.hidden=unlocked===0||!!clip?.replay;
   practice.replaceChildren(...missionStages.map((stage,i)=>{
    const option=new Option((i+1)+' · '+stage.title+(i>unlocked?' · 잠김':best[i]?' · 최고 '+best[i]+'회':best[i]===0?' · 완료':''),String(i));
@@ -1060,6 +1091,11 @@ function openMenu(){
   if(previous&&s.winner!==null)$('guide').textContent=attempt+'번째 시도 · 힘 '+Math.round(lastStriker*100)+'% · '+lesson(previous,missionIndex);
   if(missionWon)$('guide').textContent+=improvedFrom?' · 최고 기록 갱신 '+improvedFrom+'회 → '+attempt+'회':' · '+attempt+'번 만에 성공';
   $('new').textContent=all?'처음부터':missionWon?'다음 미션':'다시 도전';
+  if(guided&&s.winner!==null){
+   $('title').textContent=missionWon?'연습 성공!':'연습 샷';
+   $('guide').textContent='기록에는 반영되지 않아요. 이제 직접 조준해 보세요.';
+   $('new').textContent='직접 도전'
+  }
   if(clip?.demo){$('title').textContent='시범 샷';$('guide').textContent=clip.demo+' · 기록에는 반영되지 않아요.'}
   $('resume').textContent=s.winner===null?'계속하기':'당구대 보기';
   $('new').classList.toggle('gold',s.winner!==null);$('resume').classList.toggle('gold',s.winner===null);
@@ -1084,11 +1120,11 @@ $('restartCourse').onclick=()=>{
 };
 $('menu').onclick=openMenu;$('resume').onclick=()=>panel.close();
 $('new').onclick=()=>{panel.close();if(host){crowdPlayer.stop();host.again()}else{
- if(mission&&missionWon){
+ if(mission&&missionWon&&!guided){
   if(missionIndex+1<missionStages.length)missionIndex++;
   else {missionIndex=0;saveStage(0)}
  }
- const retry=mission&&!missionWon&&!!previous;
+ const retry=mission&&!missionWon&&!guided&&!!previous;
  start(retry);
  if(!mission&&!tour)portrait(document.body);
  if(retry){
@@ -1104,12 +1140,20 @@ $('sound').onclick=()=>{enabled=host?host.toggle():!enabled;
  if(enabled)unlock();
  syncVolume();
  openMenu()};
+$('setupTrick').onclick=()=>{
+ if(!mission||!trickCourse||clip||missionWon)return;
+ const [direction,power,y,x,elevation]=examples[missionIndex];
+ panel.close();start(!!previous);
+ guided=true;angle=direction;spin(x,y,elevation);
+ $('strength').value=String(power);
+ refreshStrength();precisionState=s;precision.showModal()
+};
 $('demo').onclick=()=>{
- if(!mission||!previous||clip||missionWon)return;
- const [direction,power,spinY=0]=examples[missionIndex];
+ if(!mission||!trickCourse&&!previous||clip||missionWon)return;
+ const [direction,power,spinY=0,spinX=0,elevation=0]=examples[missionIndex];
  const base=missionRack(missionIndex);
- const {frames,events}=shoot(base,direction,power/100,0,spinY);
- const demo='시범 · '+power+'% · '+(spinY>0?'위 당점':spinY<0?'아래 당점':'중앙');
+ const {frames,events}=shoot(base,direction,power/100,spinX,spinY,elevation);
+ const demo=trickCourse?'시범 · '+elevation+'° · 힘 '+power+'% · '+(spinX?'오른쪽 80%':'중앙'):'시범 · '+power+'% · '+(spinY>0?'위 당점':spinY<0?'아래 당점':'중앙');
  panel.close();
  clip={base,frames,events,direction,demo,replay:true,start:now(),paused:moving?now():null};
  dirty=true;hudKey=''

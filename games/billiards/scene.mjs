@@ -519,7 +519,11 @@ export function build(canvas,carom){
    color:carom?[0xfffff0,0xffbc00,0xda1521,0xda1521][n]:n?0xffffff:0xfffff0,
    roughness:.225,metalness:0
   });
+  const lift={value:0};
+  finish.userData.lift=lift;
   finish.onBeforeCompile=shader=>{
+   shader.uniforms.ballLift=lift;
+   shader.fragmentShader='uniform float ballLift;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 eye=normalize(vViewPosition);
     // Overhead fixtures stay over the table as the camera orbits.
@@ -530,12 +534,13 @@ export function build(canvas,carom){
     float sky=smoothstep(.04,.48,reflected.y);
     vec3 worldNormal=inverseTransformDirection(normal,viewMatrix);
     float floorLight=smoothstep(.04,.92,-worldNormal.y);
-    float contact=1.-.58*smoothstep(.69,1.,-worldNormal.y);
+    float groundProximity=1./(1.+ballLift*1.8);
+    float contact=1.-.58*groundProximity*smoothstep(.69,1.,-worldNormal.y);
     float strip=(1.-smoothstep(.012,.048,abs(reflected.y-.43)))
                 *(1.-smoothstep(.38,.53,abs(reflected.x)))*max(0.,reflected.z);
     float sideWindow=pow(max(0.,dot(reflected,normalize(vec3(-.9,.27,-.45)))),38.);
     outgoingLight*=(.71+.29*sky)*contact;
-    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact;
+    outgoingLight+=vec3(.035,.109,.11)*floorLight*contact*(.38+.62*groundProximity);
     outgoingLight+=vec3(.82,.91,1.)*(strip*.27+sideWindow*.35);
     outgoingLight+=vec3(.97,.57,.21)*rim*.23*smoothstep(.14,.7,reflected.x);
     outgoingLight+=vec3(.65,.81,1.)*rim*(.07+.31*sky);
@@ -546,7 +551,7 @@ export function build(canvas,carom){
   const m=mesh(sphere,finish);
   m.castShadow=castShadows;
   m.quaternion.copy(camera.quaternion);
-  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow);sh.rotation.x=-Math.PI/2;
+  const sh=mesh(new T.PlaneGeometry(4.4,4.4),shadow.clone());sh.rotation.x=-Math.PI/2;
   return {m,sh,n}
  }
  // Rebuild the two practice paths once per failed attempt, never per frame.
@@ -814,7 +819,7 @@ export function build(canvas,carom){
    }
    s.balls.forEach(({x,z,out,n,drop=0,height=0},i)=>{
     if(models[i]&&models[i].n!==n){
-     const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();models[i]=null;
+     const {m,sh}=models[i];scene.remove(m,sh);m.material.map?.dispose();m.material.dispose();sh.geometry.dispose();sh.material.dispose();models[i]=null;
     }
     const {m,sh}=models[i]??=ball(n);
     m.visible=sh.visible=!out;
@@ -829,7 +834,10 @@ export function build(canvas,carom){
      m.quaternion.slerp(camera.quaternion,reduced.matches?1:1-Math.exp(-dt/90));dirty=true
     }
     m.scale.setScalar(1-drop*.31);m.position.set(x,R+height-drop*1.62,z);sh.visible=drop<.24;
-    sh.position.set(x+.09+height*.1,.03,z+.07+height*.08);sh.scale.setScalar((1-drop*.72)/(1+.11*height))
+    m.material.userData.lift.value=height;
+    sh.position.set(x+.09-height*keyLight.position.x/95,.03,z+.07-height*keyLight.position.z/95);
+    sh.material.opacity=1/(1+.46*height);
+    sh.scale.setScalar((1-drop*.72)*(1+.12*height))
    });
    models.forEach(({m,sh},i)=>{if(i>=s.balls.length)m.visible=sh.visible=false});
    for(let i=0;i<highlights.length;i++){
@@ -863,6 +871,18 @@ export function build(canvas,carom){
     }else line(lines[0],c.x,c.z,end.x,end.z);
     if(object){lines[1].visible=true;line(lines[1],...object)}
     if(cue){lines[2].visible=true;line(lines[2],...cue)}
+   }
+   if(s.flightReplay&&!guide&&s.rollFrames){
+    const j=(s.cue||0)*3,i=Math.floor(s.rollTime);
+    const begin=Math.max(0,i-22),end=Math.min(s.rollFrames.length-1,i+5);
+    let count=0;
+    for(let k=begin;k<=end;k++){
+     const f=s.rollFrames[k];
+     if(s.rollWorld?!f[j+2]:f[j+2])break;
+     arcPoints.setXYZ(count++,s.rollWorld?f[j]/10-25:f[j],R+(f.height||0),s.rollWorld?f[j+1]/10-50:f[j+1])
+    }
+    arcLine.visible=count>1&&(s.focus||!reduced.matches);
+    arcGeometry.setDrawRange(0,count);arcPoints.needsUpdate=true
    }
    if(actor)actor.visible=footprint.visible=false;
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){

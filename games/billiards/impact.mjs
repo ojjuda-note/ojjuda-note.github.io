@@ -47,3 +47,29 @@ export function contactMix(type,speed,index,cluster=0){
   delay:hit?[0,.0015,.003,.0045,.006,.008,.010,.012][Math.min(cluster,7)]:0
  }
 }
+
+// Two short, filtered reflections per table. No feedback loop or extra samples.
+export function roomBus(ctx,output){
+ if(!ctx.createDelay||!ctx.createStereoPanner)return null;
+ const send=ctx.createGain(),damp=ctx.createBiquadFilter();
+ damp.type='lowpass';damp.Q.value=-3;
+ send.connect(damp);
+ const taps=[-.58,.52].map(side=>{
+  const delay=ctx.createDelay(.08),pan=ctx.createStereoPanner(),gain=ctx.createGain();
+  pan.pan.value=side;
+  damp.connect(delay).connect(pan).connect(gain).connect(output);
+  return {delay,gain}
+ });
+ let active='';
+ return {send,set(place){
+  if(active===place)return;
+  active=place;
+  const [left,right,level,hz]=place==='grand'?[.023,.038,.104,3150]:
+   place==='lake'?[.011,.027,.026,2450]:[.009,.016,.069,3600];
+  damp.frequency.value=hz;
+  taps.forEach(({delay,gain},i)=>{
+   delay.delayTime.value=i?right:left;
+   gain.gain.value=i?level*.68:level
+  })
+ }}
+}

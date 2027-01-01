@@ -1,5 +1,10 @@
 // Standalone one-shot challenges. No rewards or network state.
-export const missionStages=[
+// Optional short course. The regular ten stages keep their original indices.
+export const trickCourse=new URLSearchParams(globalThis.location?.search||'').get('course')==='air';
+export const missionStages=trickCourse?[
+ {title:'점프 샷',hint:'4번을 뛰어넘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,jump:true,pocket:[25.6,0]},
+ {title:'마세',hint:'4번 옆으로 휘어 1번을 오른쪽에 넣으세요.',cue:[-18,0],ball:[14,0],block:true,pocket:[25.6,0]}
+]:[
  {title:'스트레이트',hint:'1번 공을 금색 포켓에 넣으세요.',cue:[-4,0],ball:[14,0],pocket:[25.6,0]},
  {title:'코너 샷',hint:'1번 공을 금색 코너에 넣으세요.',cue:[2,8],ball:[15,-28],pocket:[25,-50]},
  {title:'컷 샷',hint:'1번 공의 옆면을 쳐 금색 포켓으로 보내세요.',cue:[-12,3],ball:[5,-10],pocket:[25.6,0]},
@@ -14,13 +19,30 @@ export const missionStages=[
 export function missionRack(i){
  const stage=missionStages[i];
  return {rule:9,turn:0,team:[0,0],shots:1,hand:false,winner:null,missionPocket:stage.pocket,missionZone:stage.zone,
-  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
+  balls:[{n:0,x:stage.cue[0],z:stage.cue[1]},{n:1,x:stage.ball[0],z:stage.ball[1]},...(stage.block?[{n:4,x:-4,z:0}]:[]),...(stage.second?[{n:2,x:stage.second[0],z:stage.second[1]}]:[])]};
+}
+// Interpolate the crossing at the blocker, independent of the replay frame rate.
+function skillPass(shot,stage){
+ let offset=0;
+ for(let i=1;i<shot.frames.length;i++){
+  const a=shot.frames[i-1],b=shot.frames[i];
+  if(a[2]||b[2]||a[0]>11.76)break;
+  if(a[0]<=-4&&b[0]>-4){
+   const u=(-4-a[0])/(b[0]-a[0]);
+   const h=(a.height||0)*(1-u)+(b.height||0)*u;
+   const z=Math.abs(a[1]*(1-u)+b[1]*u);
+   if(stage.jump)return h>2.2&&z<1.12;
+   offset=z
+  }
+ }
+ return !stage.jump&&offset>2.2&&shot.events.some(e=>e.type==='land')
 }
 export function missionCleared(shot,i){
  const stage=missionStages[i],events=shot.events,target=stage.second?2:1;
  const contact=events.findIndex(e=>e.type==='hit');
  const pot=events.findIndex(e=>e.type==='pot'&&e.n===target);
  if(events.some(e=>e.type==='off')||contact<0||events[contact].n!==1||pot<=contact||events.some(e=>e.type==='pot'&&!e.n))return false;
+ if(stage.block&&(events.slice(0,contact).some(e=>e.type==='rail')||!skillPass(shot,stage)))return false;
  if(stage.kick&&!bottomFirst(events))return false;
  if(stage.bank&&!events.slice(contact+1,pot).some(e=>e.type==='rail'&&e.n===1))return false;
  if(stage.second&&!events.slice(contact+1,pot).some(e=>e.type==='hit'&&e.from===1&&e.n===2))return false;
@@ -31,7 +53,7 @@ export function missionCleared(shot,i){
 }
 
 // Each demonstration goes through the same solver as the player's shot.
-export const examples=[
+export const examples=trickCourse?[[Math.PI/2,80,0,0,45],[Math.PI/2-.208,45,0,.8,45]]:[
  [Math.PI/2,25],[.341566808,35],[.8221411513490535,45],[.138234466,55],
  [-2.13621956,65],[Math.PI/2,25,-1],[Math.PI/2,25,1],[Math.PI/2,42],
  [2.99464696,75],[.95957,50]
@@ -47,6 +69,11 @@ export function lesson(shot,missionIndex){
  if(events.some(e=>e.type==='pot'&&!e.n))return '흰 공도 빠졌어요. 힘을 줄이거나 당점을 아래로 옮겨 보세요.';
  const stage=missionStages[missionIndex],target=stage.second?2:1;
  const first=events.findIndex(e=>e.type==='hit');
+ if(stage.block){
+  if(events.slice(0,first<0?events.length:first).some(e=>e.type==='rail'))return '쿠션을 거치지 않고 4번 공을 피하세요.';
+  if(events[first]?.n===4||!skillPass(shot,stage))return stage.jump?'큐를 45도로 세우고 힘을 80%까지 올려 보세요.':'오른쪽 당점을 주고 4번 공 위쪽을 겨냥해 보세요.';
+  if(first<0)return '4번은 피했어요. 예상 경로의 끝을 1번에 맞춰 보세요.'
+ }
  if(first<0)return '1번 공에 닿지 않았어요. 흰 원을 1번 공 가장자리에 붙여 보세요.';
  if(events[first].n!==1)return '1번 공부터 맞혀 보세요.';
  if(stage.kick&&!bottomFirst(events))return '흰 공을 아래쪽 짧은 쿠션에 먼저 맞히세요.';
@@ -69,7 +96,7 @@ export function lesson(shot,missionIndex){
 // Local practice only. Zero means completed before attempts were recorded.
 export function practiceReport(best){
  const count=missionStages.length;
- const groups=[
+ const groups=trickCourse?[['점프',[0]],['마세',[1]]]:[
   ['기본기',[0,1,2,3]],['쿠션',[4,8]],['당점',[5,6]],['콤비',[7,9]]
  ];
  const badges=groups.map(([name,ids])=>({
