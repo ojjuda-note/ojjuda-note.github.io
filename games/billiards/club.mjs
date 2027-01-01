@@ -12,6 +12,7 @@ import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=2';
+import {cameraTime} from './broadcast.mjs?v=3';
 import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=25';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
@@ -336,9 +337,9 @@ addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()}
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
-let pendingCue;
+let pendingCue,bankAttack;
 function silence(){
- pendingCue?.();
+ bankAttack=null;pendingCue?.();
  bell.stop();clicker.stop();
  pressure(false,true);pull.stop(true);birdPlayer.stop();maxLatched=false;endRoll(true);crowdPlayer.stop();contacts.stop();
  room?.dispose();room=null;burstAt=-1;burst=0;
@@ -492,6 +493,25 @@ if(host?.watching){
   showListening()
  }
 }
+// Two opening impacts can reach the mixer in a single animation frame.
+// Anchor to the scheduled hit, not the time spent building its audio graph.
+// A seek or a late frame must never replay the elapsed part of the gap.
+function bankStart(event,events){
+ const now=audio.currentTime;
+ if(event.t==='hit'){
+  bankAttack={events,at:now,frame:event.bankTime};
+  return now
+ }
+ const hit=bankAttack;bankAttack=null;
+ if(!hit||hit.events!==events||event.t!=='cush')return now;
+ const shot=clip?.replay?clip:last;
+ const replay=!!shot?.replay;
+ const scene=shot?.scene&&showDirector(shot)?shot.scene:null;
+ const clock=t=>scene?cameraTime(t,scene,replay,true):t;
+ const gap=clock(event.bankTime)-clock(hit.frame);
+ const fps=replay?1000*replayRate(shot):60;
+ return Math.max(now,hit.at+gap/fps)
+}
 function sound(type,v,ball,event,events){
  if(document.hidden||!enabled||!Number.isFinite(v)||v<=0)return true;
  if(!output||audio?.state!=='running'){
@@ -547,7 +567,8 @@ function sound(type,v,ball,event,events){
    gain.connect(pan).connect(output)
   }else gain.connect(output);
   if(room){room.set(venue.value);(pan||gain).connect(room.send)}
-  src.start(t+mix.delay);
+  const when=event?.bankTime!=null?bankStart(event,events):t;
+  src.start(when+mix.delay);
   contacts.track(src,()=>{src.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect()});
   // Keep the last three voices available for actual drops even on a break.
   if(type==='pot'&&take&&admits('return')){

@@ -353,3 +353,30 @@ test('a quick side-pocket combination uses the entry velocity without changing t
   }
  }
 });
+
+test('tight bank sounds retain residual spacing across frames, replay and cancellation',async()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const {cameraTime}=await import('../games/billiards/broadcast.mjs');
+ const mixer=Function('cameraTime',`
+  let bankAttack,clip,last;
+  const audio={},showDirector=shot=>!shot.dismissed;
+  ${src.slice(src.indexOf('function replayRate('),src.indexOf('function replayPosition('))}
+  ${src.slice(src.indexOf('function bankStart('),src.indexOf('function sound(type,'))}
+  return (now,e,events,shot)=>{audio.currentTime=now;clip=last=shot;return bankStart(e,events)}
+ `)(cameraTime);
+ const hit={t:'hit',bankTime:1.25},rail={t:'cush',bankTime:1.4},events=[hit,rail];
+ for(const replay of [false,true])for(const dismissed of [false,true]){
+  const shot={replay,dismissed,scene:{rate:.25,from:1,to:3}};
+  const gap=.15/(replay?30:60)/(dismissed?1:replay?.5:.25);
+  for(const elapsed of [0,.001,.045]){
+   assert.equal(mixer(2,hit,events,shot),2);
+   assert.ok(Math.abs(mixer(2+elapsed,rail,events,shot)-2-Math.max(elapsed,gap))<1e-9)
+  }
+  assert.equal(mixer(2,rail,events,shot),2);
+  mixer(2,hit,events,shot);
+  assert.equal(mixer(2,rail,[hit,rail],shot),2)
+ }
+ const stop=src.slice(src.indexOf('function silence()'),src.indexOf('function syncVolume()'));
+ assert.match(stop,/bankAttack=null/);
+ assert.match(src,/src\.start\(when\+mix\.delay\)/)
+});
