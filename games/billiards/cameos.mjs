@@ -1,4 +1,4 @@
-import {paintBirds} from './reactions.mjs?v=10';
+import {paintBirds} from './reactions.mjs?v=11';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
 import {courtesy,referee,gettingUp} from './cast.mjs?v=1';
 const wave=Math.sin,turn=Math.PI*2;

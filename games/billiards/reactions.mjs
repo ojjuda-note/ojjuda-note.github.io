@@ -13,7 +13,7 @@ export function audienceMood(data,t){
  if(!event||t<event.t||t>=event.t+68)return '';
  if(data.pots.some(p=>p.n===0))return 'sigh';
  if(data.scored===false)return '';
- if(data.pots.length>=2)return 'rise';
+ if((event.count??data.pots.length)>=2)return 'rise';
  if(event.title)return 'clap';
  return ''
 }

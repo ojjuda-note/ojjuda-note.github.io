@@ -90,6 +90,17 @@ export function visibleContacts(marks,t){
  return out
 }
 
+// Count only balls contributing to a confirmed point. An open eight-ball
+// table takes its group from the first object potted after the break.
+function scoringPots(shot,pots){
+ const {base}=shot;
+ if(!shot.scored||!pots.length||shot.foul||shot.lost||base.carom||shot.winning||shot.won||
+   pots.some(p=>!p.n))return [];
+ if(base.rule!==8)return pots;
+ const group=n=>n<8?1:2;
+ const own=base.team?.[base.turn]||(!base.shots?0:group(pots[0].n));
+ return pots.filter(p=>p.n!==8&&(!own||group(p.n)===own))
+}
 // All time values here are 60 Hz playback frames. Never modify the solver tape.
 export function timeline(shot){
  const {frames,base,events=[],world}=shot;
@@ -162,7 +173,9 @@ export function timeline(shot){
  });
  // The replay, audience and live close-up must agree on the deciding pot.
  // Keep later drops on the full tape and always give a scratch priority.
- const pot=pots.find(p=>!p.n)??pots.find(p=>p.n===shot.winning)??pots.findLast(p=>p.n);
+ const credited=scoringPots(shot,pots),count=credited.length;
+ const multi=count>1?credited:null;
+ const pot=pots.find(p=>!p.n)??pots.find(p=>p.n===shot.winning)??credited.at(-1)??pots.findLast(p=>p.n);
  const hit=scoreHit||contacts.findLast(h=>!pot||h.t<=pot.t&&(h.a===pot.n||h.n===pot.n));
  // Select at most one accent, once per live shot. Replays use this same decision.
  let reel=null,accent='';
@@ -174,7 +187,7 @@ export function timeline(shot){
   const start=hit&&at(n,Math.floor(hit.t));
   const long=pot&&start&&Math.hypot(x-start[0],z-start[1])>35;
   const combo=pot&&hit&&hit.a!==0&&hit.n!==0;
-  const lucky=pot&&(pots.length>1||contacts.filter(h=>h.t<t).length>=3);
+  const lucky=pot&&(count>1||contacts.filter(h=>h.t<t).length>=3);
   const title=pots.some(p=>!p.n)?'':lucky?'와, 저게 들어가?!':combo?'두 공을 이어서!':pot?.bank?'쿠션 타고 쏙!':long?'저 거리에서?!':base.carom&&contacts.length>1?'한 번 더 맞았어!':hit?.v>150?'와, 저 파워!':'';
   if(base.carom){
    if(scoreHit&&roll<.38){
@@ -190,10 +203,14 @@ export function timeline(shot){
    accent=''
   }else if(pot&&!n){
    if(roll<.28)accent='void'
-  }else if(shot.scored===false){
+  }else if(shot.scored===false||shot.foul||shot.lost||pot&&shot.scored&&!count){
    // Keep the replay camera and pocket motion on a turnover or foul.
    // Never present a potted ball as a success solely because it sank.
    accent=''
+  }else if(multi){
+   // One celebration, once the last credited ball has reached the pocket.
+   // Fit it inside the existing tape, including when the shot ends early.
+   if(!base.online&&!shot.demo)accent=count===2?'twin':'salvo'
   }else if(pot){
    if((combo||lucky||long||pot.bank)&&roll<.13)accent='ufo';
    else if(pot.clean&&roll<.09)accent='chick';
@@ -212,7 +229,8 @@ export function timeline(shot){
    end=Math.max(end,Math.ceil(t+pot.length))
   }
   const finish=Math.min(end,Math.ceil(t)+(pot?.length|| (pot?44:36)));
-  reel={begin,finish,n,t,x,z,bearing:Math.atan2(x-u,z-w),title:accent==='crowd'?title:''}
+  const call=count===2?'한 번에 두 공!':count===3?'한 번에 세 공!':'한 번에 '+count+'개 성공!';
+  reel={begin,finish,n,t,x,z,count,bearing:Math.atan2(x-u,z-w),title:multi?call:accent==='crowd'?title:''}
  }
  if(accent==='spark')sparks.splice(1);else sparks.length=0;
  // The winning ball can be hit through a combination. Use its first
@@ -225,7 +243,7 @@ export function timeline(shot){
    finish={n:pot.n,at:pot.t,track:Math.max(contact.t,pot.t-28),start,span:pot.t+4-start}
   }
  }
- const data={finish,pace,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
+ const data={finish,pace,multi,impulse:impulsePlan(shot,marks),marks,pots,sparks,end,reel,accent,frames,world,cue,scored:shot.scored,targets:[...targets]};
  data.pockets=pocketOutcomes(shot,data);
  cache.set(frames,data);return data
 }
@@ -280,6 +298,10 @@ export function decorate(state,data,t,arcade,reduced){
    const ball=state.balls[cue];
    trail(state,data,t,ball,cue,accent==='lightning',Math.min(1,(age+36)/7,(8-age)/8))
   }
+  if(accent==='twin'||accent==='salvo'){
+   const span=Math.min(38*pace,data.end-reel.t),q=(t-reel.t)/span;
+   if(q>=0&&q<1)multiBurst(state,data.multi,q)
+  }
   if(accent==='rings'&&age>=0&&age<26){
    for(const n of targets)wave(particles,state.balls[n],age/26,3)
   }
@@ -298,6 +320,37 @@ export function decorate(state,data,t,arcade,reduced){
   }
  }
  return state
+}
+// Two comet trails converge just inside the scoring rail. On longer runs,
+// launch three small bursts in sequence. One local glint, no screen flash.
+function multiBurst({particles,flares},pots,q){
+ const p=pots.at(-1),a=Math.atan2(-p.cz,-p.cx);
+ const dx=Math.cos(a),dz=Math.sin(a);
+ const x=p.cx+dx*4.5,z=p.cz+dz*4.5;
+ function mote(u,v,h,size,angle,light){
+  particles.push({x:x+dx*u-dz*v,z:z+dz*u+dx*v,y:h,size,angle:angle+a,n:0,light})
+ }
+ if(pots.length===2){
+  for(const side of [-1,1])for(let i=0;i<14;i++){
+   const t=(q-i*.018)/.57;
+   if(t<0||t>1)continue;
+   const v=side*(1-t)*Math.sin(2.4*t+.48)*3.6;
+   mote(-3.8*(1-t),v,1+2.3*t+.9*Math.sin(t*Math.PI),
+    (1-i/14)*.88,side*(.9-1.65*t),i===0?0:side===1?3:1)
+  }
+ }
+ const twin=pots.length===2;
+ for(let i=0;i<(twin?1:3);i++){
+  const t=twin?(q-.55)/.45:(q-.16*i)/.68;
+  if(t<0||t>=1)continue;
+  const u=twin?0:i===1?1.8:0,v=twin?0:(i-1)*2.3;
+  if(t<.45)flares.push({x:x+u*dx-v*dz,z:z+u*dz+v*dx,q:t/.45,energy:.76});
+  for(let j=0;j<16;j++){
+   const theta=j*Math.PI/8+i*1.3,r=(.3+3.3*t)*(j%2?.65:1);
+   mote(u+r*Math.cos(theta),v+r*Math.sin(theta),1.3+(1-t)*2+6*t*(1-t),
+    (1-t)*.94,theta,j%4===0?0:twin?1:[3,1,2][i])
+  }
+ }
 }
 function wave(out,ball,q,light){
  for(let i=0;i<30;i++){

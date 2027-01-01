@@ -1,9 +1,9 @@
 let lastFrame=null,intervals=[],summary="";
-import {sidelineSequence,observeAim,playSeats} from './sideline.mjs?v=1';
-import {playComic} from './cameos.mjs?v=2';
-import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=10';
+import {sidelineSequence,observeAim,playSeats} from './sideline.mjs?v=2';
+import {playComic} from './cameos.mjs?v=3';
+import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {makeTour} from './tour.mjs?v=1';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=18';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=19';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
@@ -700,7 +700,7 @@ function reactToShot(shot){
   after:mission?null:s,reject:rejected
  });
  const hard=!!(data.impulse?.curve||data.impulse?.lift&&shot.frames.some(f=>f.height>.5)||
-  data.pots.length>1||data.pots.some(p=>p.bank)||data.targets?.length>1&&data.marks.filter(m=>m.kind==='rail').length>=3);
+  data.multi||data.pots.some(p=>p.bank&&p.n===data.reel?.n)||data.targets?.length>1&&data.marks.filter(m=>m.kind==='rail').length>=3);
  const role=mission?null:stands(shot,s,{target:source?.target,comeback:change?.comeback,run:run?.count,hard,rejected});
  if(!effect){
   if(allowed&&role){clearReaction();seatReaction(role)}
@@ -844,11 +844,11 @@ function audience(shot,t){
   else if(!shot.scored)shot.cheered=false;
   else if(['crowd','fire','meteor','lightning','ufo','chick'].includes(effect))
    cheer(effect==='crowd'||effect==='fire'?'applause':'surprise',shot.winning?1:.5);
-  else if(timeline(shot).pots.length>=2)cheer('applause',.82)
+  else if(r.count>=2)cheer('applause',r.count>=3?1:.82)
   else shot.cheered=false
  }
  const mood=arcade&&!reducedFX?.matches&&r?audienceMood(timeline(shot),t):'';
- const say=mood==='sigh'?'아깝다…':mood==='rise'?(r.title||'한 번에 두 공!'):mood?r.title:'';
+ const say=mood==='sigh'?'아깝다…':mood?r.title:'';
  if(!say||shot.noticed)return fadeCrowd();
  // The physical tape often ends a few frames after the deciding event.
  // Continue the reaction independently, without keeping the player waiting.

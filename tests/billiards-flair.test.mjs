@@ -208,3 +208,77 @@ test('winning combination follows the nine before a later incidental one',()=>{
  assert.equal(finish.track,shot.events.find(e=>e.type==='hit'&&e.n===9).t*60);
  assert.equal(finishTime(pots[1].t+finish.span,finish),pots[1].t)
 });
+
+test('the final credited ball triggers two merging trails or three ordered bursts, even on a seek',()=>{
+ for(const [count,dir,power,side,top,x,expected] of [
+  [2,.0072,.76,0,0,0,[3,2]],
+  [3,.007638508072122931,.9188954314915464,.44971133954823017,.41437565139494836,-.7967631043866277,[6,8,4]]
+ ]){
+  const base=rack(9);base.balls[0].x=x;
+  const raw=shoot(base,dir,power,side,top);
+  const copy=structuredClone(raw);
+  assert(scoringRun(null,{base,...raw}).count);
+  for(const relaxed of [false,true]){
+   const data=timeline({base,...raw,frames:raw.frames.slice(),relaxed,scored:true,lottery:.01});
+   const at=data.reel.t,span=Math.min(38*data.pace,data.end-at);
+   const frame=(q,on=true,reduced=false)=>decorate(structuredClone(base),data,at+span*q,on,reduced);
+   assert.deepEqual(data.multi.map(p=>p.n),expected);
+   assert.equal(data.reel.count,count);
+   assert.equal(data.reel.title,count===2?'한 번에 두 공!':'한 번에 세 공!');
+   assert.equal(audienceMood(data,at-.01),'');assert.equal(audienceMood(data,at),'rise');
+   assert.equal(data.accent,count===2?'twin':'salvo');
+   assert.equal(frame(-.01).particles.length,0);assert.equal(frame(1.01).particles.length,0);
+   const mid=frame(.43);
+   assert.deepEqual(frame(.43),mid);
+   assert.equal(frame(.43,false).particles.length,0);assert.equal(frame(.43,true,true).particles.length,0);
+   if(count===2){
+    assert(mid.particles.some(p=>p.light===1)&&mid.particles.some(p=>p.light===3));
+    assert.equal(mid.flares.length,0);assert.equal(frame(.6).flares.length,1)
+   }else{
+    assert.equal(mid.particles.length,48);assert.equal(frame(.05).particles.length,16);
+    assert.equal(frame(.22).particles.length,32)
+   }
+   for(let i=0;i<100;i++){
+    const f=frame(i/100);
+    assert(f.particles.length<=48&&f.flares.length<=2);
+    assert(f.particles.every(p=>Number.isFinite(p.x+p.y+p.z+p.angle+p.size)&&p.size>=0))
+   }
+   for(const patch of [{scored:false},{foul:true},{lost:true},{base:{...base,online:true}},{demo:true}]){
+    const d=timeline({base,...raw,scored:true,frames:raw.frames.slice(),...patch});
+    assert(!['twin','salvo'].includes(d.accent));
+    assert.equal(d.end,data.end)
+   }
+  }
+  assert.deepEqual(raw,copy)
+ }
+});
+test('in eight ball, a rival ball cannot earn a second cheer or take the scoring highlight',()=>{
+ for(const [own,other] of [[1,9],[9,1]])for(const turn of [0,1])for(const reverse of [true,false]){
+  const group=own<8?1:2;
+  const base={...rack(8),shots:5,hand:false,turn,team:turn?[3-group,group]:[group,3-group],
+   balls:[{n:0,x:-10,z:.25},{n:reverse?other:own,x:5,z:0},{n:reverse?own:other,x:21,z:-.5},{n:8,x:0,z:-30}]};
+  const raw=shoot(base,Math.PI/2,.784);
+  const scored=scoringRun(null,{base,...raw}).count>0;
+  const d=timeline({base,...raw,scored,lottery:.77});
+  assert.equal(scored,!reverse);
+  assert.equal(d.pots.length,2);
+  assert.equal(d.reel.count,reverse?0:1);
+  assert.equal(audienceMood(d,d.reel.t),'');
+  assert.equal(d.multi,null);
+  if(scored)assert.equal(d.reel.n,own);
+  const open=timeline({base:{...base,team:[0,0]},...raw,frames:raw.frames.slice(),scored:true});
+  assert.equal(open.reel.count,1);assert.equal(open.reel.n,open.pots[0].n)
+ }
+});
+test('embedded breaks count painted numbers and preserve the original verdict',()=>{
+ const html=read('world.html');
+ const {init,sim,judge}=Function(html.slice(html.indexOf('var uh=500'),html.indexOf('var H0={}'))+';return {init:nn,sim:ta,judge:ea}')();
+ const st=init('pool8',5),a=35*.0012;
+ const raw=sim(st,{dx:Math.sin(a),dy:-Math.cos(a),v:2240,side:0,top:0},true,true);
+ const verdict=judge(st,raw);
+ const base={rule:8,shots:0,team:[0,0],turn:0,balls:st.balls.map(b=>({n:b.id}))};
+ const d=timeline({world:true,base,...raw,scored:verdict.keep});
+ assert.deepEqual(d.multi.map(p=>p.n),[13,6]);
+ assert.equal(d.accent,'twin');assert.equal(d.reel.count,2);
+ assert.deepEqual(judge(st,raw),verdict)
+});

@@ -1,7 +1,7 @@
 import {player} from './cast.mjs?v=1';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
-import {freeLane} from './cameos.mjs?v=2';
-import {matchPoint} from './reactions.mjs?v=10';
+import {freeLane} from './cameos.mjs?v=3';
+import {matchPoint} from './reactions.mjs?v=11';
 const sin=Math.sin;
 const fanActions={
  focus:['lean','talk'],nod:['rise','film','clap'],smile:[],scratch:['talk'],
