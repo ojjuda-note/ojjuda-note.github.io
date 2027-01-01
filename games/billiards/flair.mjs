@@ -302,7 +302,7 @@ export function timeline(shot){
   else if(sparks.length&&roll<.25)accent='spark';
   if(pot){
    if(['void','ufo','chick'].includes(accent)){
-    pot.trick=accent;pot.length=relaxed?(accent==='void'?165:186):accent==='void'?114:144
+    pot.trick=accent;pot.length=relaxed?(accent==='void'?276:324):accent==='void'?168:192
    }
    if(accent==='ripple'||accent==='meteor'){pot.length=36*pace}
    if(accent==='burst'){pot.burst=true;pot.length=pot.duration+17*pace}

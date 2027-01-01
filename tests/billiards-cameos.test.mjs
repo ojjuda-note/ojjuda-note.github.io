@@ -60,7 +60,10 @@ test('crow timing includes a silent lead, regular cues and a slower default',()=
   const slow=comicTiming(name,true),regular=comicTiming(name,false);
   assert.equal(slow.delay,300);
   assert(slow.span>regular.span&&regular.span>2000);
-  if(name==='crow')assert.equal(slow.delay+slow.span,3000);
+  if(name==='crow'){
+   assert.equal(regular.delay+regular.span,3000);
+   assert.equal(slow.delay+slow.span,6000)
+  }
   assert(slow.cue*slow.span>400&&slow.cue<.75)
  }
  for(const view of [{document:{hidden:true}},{document:{hidden:false},matchMedia:()=>({matches:true})}]){
@@ -143,8 +146,10 @@ test('album waits for a painted frame and does not depend on the audio callback'
  const path=globalThis.Path2D;globalThis.Path2D=class {};
  try{
   let stop=start();tick(100);stop();tick(1600);assert.deepEqual(seen,[]);
-  stop=start();tick(1200);tick(1530);tick(2000);stop();assert.deepEqual(seen,['paper']);
-  stop=start();view.document.hidden=true;tick(1700);stop();assert.equal(seen.length,1);
-  view.document.hidden=false;stop=start();tick(3200);stop();assert.equal(seen.length,1)
+  const {span,delay}=comicTiming('paper'),at=u=>tick(delay+span*u);
+  stop=start();at(.20);assert.deepEqual(seen,[]);
+  at(.36);at(.5);stop();assert.deepEqual(seen,['paper']);
+  stop=start();view.document.hidden=true;at(.42);stop();assert.equal(seen.length,1);
+  view.document.hidden=false;stop=start();at(.96);stop();assert.equal(seen.length,1)
  }finally{if(path===undefined)delete globalThis.Path2D;else globalThis.Path2D=path}
 });

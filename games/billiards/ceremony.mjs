@@ -1,3 +1,4 @@
+import {clarity,focusArt} from './event-fade.mjs?v=1';
 // All coordinates in this module are presentation copies. The lag tells
 // the story of the break already assigned by the rules or the local host.
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -10,7 +11,7 @@ export function program(again,slow=false,flat=false){
  let length=0;
  const shots=rows.map(([name,time])=>{
   const from=length;
-  length+=time*(slow?1.16:1)*(flat&&name==='door'?.65:1);
+  length+=time*(slow?1.34:1)*(flat&&name==='door'?.65:1);
   return {name,from,to:length}
  });
  return {length,shots,frame(time){
@@ -128,16 +129,21 @@ export function welcomeLayer(doc,{final,names,turn,carom,place,rule,rival},close
  layer.onclick=close;doc.body.classList.add('arrival');doc.body.append(layer);
  doc.addEventListener('keydown',key,true);
  doc.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',close);
+ const tag=layer.querySelector('.sceneTitle'),rivalArt=layer.querySelector('.nextRival');
  let text;
  return {
   paint(cut){
-   const next=cut.name==='rival'&&Number.isInteger(rival)?names[0]+' 대 '+names[1]:titleFor(cut,names,turn,carom,final);
+   const next=cut.name==='rival'&&Number.isInteger(rival)?names[0]+' 대 '+names[1]:cut.name==='lag'?'선공 결정':titleFor(cut,names,turn,carom,final);
    if(text!==next||layer.dataset.chapter!==cut.name){
     label.textContent=text=next;layer.dataset.chapter=cut.name;
     title.textContent=place+'　/　'+rule
    }
    const {u,name}=cut;
-   const opacity=1-ramp(u,0,.13)+(name==='return'?0:ramp(u,.89,1));
+   // Announce the starting player on the return, once the lag has ended.
+   // Don't replace the caption for only the last few tenths of a chapter.
+   const opacity=1-ramp(u,0,.19)+(name==='return'?0:ramp(u,.83,1));
+   focusArt(tag,clarity(u),4);
+   if(rivalArt)focusArt(rivalArt,clarity(u),4);
    const flash=final&&(name==='door'||name==='rival')?Math.max(0,1-Math.abs(.58-u)*29):0;
    layer.style.setProperty('--fade',opacity.toFixed(3));
    layer.style.setProperty('--flash',(flash*.36).toFixed(3));

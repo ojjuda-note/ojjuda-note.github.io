@@ -1,6 +1,7 @@
+import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {player} from './cast.mjs?v=1';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
-import {freeLane} from './cameos.mjs?v=3';
+import {freeLane} from './cameos.mjs?v=5';
 import {matchPoint} from './reactions.mjs?v=11';
 const sin=Math.sin;
 const fanActions={
@@ -31,6 +32,29 @@ export function sidelineSequence(){
   if(score&&run>=2)return 'focus';
   if(!score&&rejected)return 'relief';
   if(!score)return 'smile'
+ }
+}
+// A reaction is a match highlight, not a turn indicator. Classifying the
+// score separately keeps the physical record untouched. Leave two clear
+// strokes between cutaways and five before repeating the same gesture.
+export function highlightReactions(){
+ const decide=sidelineSequence(),last=new Map();
+ let latest=-Infinity,announced=false;
+ return (shot,after,context={})=>{
+  const role=decide(shot,after,context);
+  if(!role)return;
+  if(role==='applaud'||role==='lift')return role;
+  if(!shot.scored||shot.foul||shot.lost||shot.advised||shot.dismissed)return;
+  if(role==='chalk'){
+   if(announced||matchPoint(shot.base,context.target))return;
+   announced=true
+  }else if(role==='focus'){
+   if(context.run!==3)return
+  }else if(role!=='board'&&role!=='nod')return;
+  const index=after.shots;
+  if(index-latest<=2||index-(last.get(role)??-Infinity)<=5)return;
+  last.set(role,index);latest=index;
+  return role
  }
 }
 // Ignore micro-adjustments, pauses in modal sheets and angle wrap at ±π.
@@ -216,12 +240,11 @@ export function playSeats(view,scene,avoid=[],relaxed=true,light=false){
  if(bottom-top<62)return stopNothing;
  const lane=freeLane(w,h,top,bottom,avoid,rect('dialog[open]'),true);
  if(scene.final){
-  // The winner movie occupies the screen, including the host's top layer.
-  // Leave the portrait and the lower-right skip action completely clear.
+  // Leave the winning player's name, score and skip action unobstructed.
   lane.w=Math.min(lane.w,Math.max(0,w-144));
   if(lane.w<84)return stopNothing;
-  lane.h=Math.min(lane.h,Math.round(h*.23),Math.round(lane.w/1.88));
-  lane.x=10;lane.y=Math.round(h-lane.h-Math.max(16,h*.056))
+  lane.h=Math.min(lane.h,Math.round(h*.135),Math.round(lane.w/1.88));
+  lane.x=10;lane.y=Math.round(h-lane.h-Math.max(9,h*.016))
  }
  const doc=view.document,el=doc.createElement('canvas');
  el.dataset.billiard='sideline';el.dataset.action=scene.role;el.setAttribute('aria-hidden','true');
@@ -234,7 +257,8 @@ export function playSeats(view,scene,avoid=[],relaxed=true,light=false){
  if(scene.final&&el.showPopover)el.popover='manual';
  doc.body.append(el);
  if(scene.final)try{el.showPopover?.()}catch{el.removeAttribute('popover')}
- const length=(scene.final?3600:scene.ovation?3350:2870)*(relaxed?1:.74);
+ const length=screenTime(scene.final?'win':scene.ovation?'applause':'seats',relaxed);
+ focusArt(el,0);
  const start=view.performance.now();
  let stopped=false,raf=0,last=-100;
  function stop(){
@@ -247,6 +271,7 @@ export function playSeats(view,scene,avoid=[],relaxed=true,light=false){
   const u=(now-start)/length;
   if(u>=1||stopped||doc.hidden||!el.isConnected||Math.abs(view.innerWidth-w)>40||Math.abs(view.innerHeight-h)>165)return stop();
   if(u>=0&&now-last>=(light?41:25)){
+   focusArt(el,clarity(u),light?1.6:4);
    g.clearRect(0,0,width,96);paintSeats(g,scene,u,width);last=now
   }
   raf=view.requestAnimationFrame(frame)
@@ -298,7 +323,7 @@ export function runLight(view,count,score,project,origin,slow){
   parent.append(el);return el
  }
  const svg=node('svg',layer,{width:w,height:h,fill:'none'});
- const duration=(count===1?820:count===5?1460:1200)*(slow?1.55:1);
+ const duration=screenTime('run',slow);
  const blue=count===2,color=blue?'#43bcff':'#ffae32',hot=blue?'#cdffff':'#fff7bf';
  const track=(d,span)=>{
   const line=node('path',svg,{d,pathLength:100,stroke:color,'stroke-width':5,'stroke-linecap':'round','stroke-dasharray':span+' 100'});
@@ -342,7 +367,7 @@ export function runLight(view,count,score,project,origin,slow){
   }
  }
  doc.body.append(layer);
- const envelope=layer.animate([{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.72},{opacity:0}],{duration:count?duration:duration*.55});
+ const envelope=layer.animate([{opacity:0},{opacity:1,offset:.24},{opacity:1,offset:.74},{opacity:0}],{duration:count?duration:duration*.76});
  const stop=()=>{layer.remove();view.removeEventListener('resize',stop)};
  view.addEventListener('resize',stop);envelope.onfinish=stop;
  return stop

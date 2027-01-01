@@ -1,23 +1,25 @@
 let lastFrame=null,intervals=[],summary="",interrupted=false;
+import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {awardSequence,awardNames,awardReel,shotSkill} from './awards.mjs?v=2';
-import {playAward} from './ribbons.mjs?v=2';
-import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
-import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=4';
+import {playAward} from './ribbons.mjs?v=3';
+import {highlightReactions,playSeats,scoringCuts,runLight} from './sideline.mjs?v=5';
+import {playComic,sceneAlbum,showAlbum} from './cameos.mjs?v=5';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
 import {sightLine} from './sight.mjs?v=1';
-import {showcase,program,welcomePlan,welcomeLayer} from './ceremony.mjs?v=1';
+import {showcase,program,welcomePlan,welcomeLayer} from './ceremony.mjs?v=2';
 import {hallKey,halls} from './halls.mjs?v=1';
 import {browseHalls} from './hall-tour.mjs?v=1';
 import {makeTour,makeMatchup} from './tour.mjs?v=2';
 import {mapShot,paintStroke,caption} from './shot-card.mjs?v=1';
 import {notebook,snapshot,rebuild} from './notebook.mjs?v=1';
-import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=22';
+import {timeline,decorate,cinema,closePass,contactPoint,readImpulse,chooseScene,sceneEnd,contactPose,onTape,shotView,directorMix} from './flair.mjs?v=23';
 import {checkBridge,computerBridge,bridgeDiagram} from './bridge.mjs?v=1';
 import {strokeMS,contactFrame,dragPower,band,powerPercent,cssTint,strokeGap,followThrough,recoil} from './energy.mjs?v=2';
 import {soundLibrary,variations,replayCursor,pocketSpeed,shotSounds,audibleHit,hitOrder} from './sound/studio.mjs?v=9';
 import {impactBank,makeDetent,contactMix,jumpStrength,roomBus,distanceMix,contactVoices,pullVoice,matchVoice,windBell,tipMix,rollMix,rollKey,clothVoice} from './impact.mjs?v=30';
 import {crowdVoice} from './crowd.mjs?v=4';
-import {build,overhead} from './scene.mjs?v=3d62';
+import {build,overhead} from './scene.mjs?v=3d63';
+import {finalCard,finalLayer} from './finale.mjs?v=1';
 import {tableStroke,rack,targets,plan,shoot,prepareShot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d31';
 import {maker} from './maker.mjs?v=2';
 import {layout,layoutRequested,trickCourse,precisionMode,strokeMode,strokeRound,daily,dailyChoice,missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d25';
@@ -708,7 +710,24 @@ function react(won){
 }
 let aimSince=null,thinking=0,cancelReaction=null,comic=comicSequence(),run=null,lastLeader=null;
 let commend=awardSequence(),lastAward=null,stopReward=null;
-let stands=sidelineSequence(),idleReaction=observeAim(),finalStage=null,stopSeats=null;
+let stands=highlightReactions(),finalStage=null,stopSeats=null;
+// Ordinary misses and long aims should leave the playing surface quiet.
+// The setting only controls milestone cutaways, never the verdict.
+const sideline=$('sideline'),sidelineKey='ojjuda.billiards.sideline';
+let reactionsOn=true;
+try{reactionsOn=localStorage.getItem(sidelineKey)!=='0'}catch{}
+function showSideline(){
+ sideline.hidden=!!(mission||host?.online||host?.watching);
+ document.body.classList.toggle('sideline',reactionsOn&&!sideline.hidden);
+ sideline.textContent=reactionsOn?'상대 반응 · 주요 장면':'상대 반응 꺼짐';
+ sideline.setAttribute('aria-pressed',String(reactionsOn))
+}
+sideline.onclick=()=>{
+ reactionsOn=!reactionsOn;stopSeats?.();stopSeats=null;
+ showSideline();
+ try{localStorage.setItem(sidelineKey,reactionsOn?'1':'0')}catch{}
+};
+showSideline();
 let cuts=[],reelButton=null,reviewingResult=null;
 function updateFinalReel(){
  if(!finalStage?.isConnected||cuts.length!==10||!s.winner||host?.watching||host?.online)return;
@@ -782,7 +801,7 @@ function showRun(shot){
   score.animate?.([{color:'#fff',textShadow:'0 0 9px #ffd76a'},{color:'#ffe1a2',textShadow:'none'}],{duration:slowEvents?1850:950})
  }
  badge.dataset.tier=String(run.tier);
- badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:slowEvents?560:280});
+ badge.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:slowEvents?1100:620});
  if((change.comeback||run.count===run.tier&&run.tier>=3)&&!shot.cheered){
   shot.cheered=true;cheer('applause',1)
  }
@@ -838,7 +857,7 @@ function reactToShot(shot){
     const presentation=featured?(award.first?{...award,kind:'first'}:null):award;
     if(presentation&&(!stopLight||presentation.final))stopReward=playAward(stageView(award.final),presentation,table.cueOffset,slowEvents,table.flat)
    }
-   if(role)seatReaction(role,award?.ovation?{ovation:true}:undefined)
+   if(role&&(reactionsOn||s.winner!=null))seatReaction(role,award?.ovation?{ovation:true}:undefined)
   }
   return
  }
@@ -863,7 +882,7 @@ addEventListener('pagehide',clearReaction);
 addEventListener('wheel',clearReaction,{passive:true,capture:true});
 function resetMatchReactions(){
  commend=awardSequence();lastAward=null;
- comic=comicSequence();stands=sidelineSequence();idleReaction=observeAim();
+ comic=comicSequence();stands=highlightReactions();
  clearLight();cuts=[];reelButton=null;finalStage=null;run=null;lastLeader=null;$('runBadge').hidden=true
 }
 let matchup=null,ladder;
@@ -998,17 +1017,17 @@ function hit(p,requested=now()){
 }
 const crowd=$('crowd'),gallery=crowd.cloneNode(true);
 gallery.id='gallery';$('guide').after(gallery);
-let crowdUntil=0,reactingTo=null;
+let crowdUntil=0,crowdSpan=0,reactingTo=null;
 function leaveCrowd(){
  crowdUntil=0;
  if(reactingTo)reactingTo.noticed=true;
- reactingTo=null;crowd.hidden=true;crowd.classList.remove('leaving')
+ reactingTo=null;crowd.hidden=true
 }
 function fadeCrowd(){
  if(crowd.hidden)return;
  const left=crowdUntil-now();
  if(left<=0||!arcade||reducedFX?.matches||document.hidden||clip?.replay)return leaveCrowd();
- crowd.classList.toggle('leaving',left<350)
+ focusArt(crowd,clarity(1-left/crowdSpan),3.5)
 }
 addEventListener('pointerdown',leaveCrowd,true);
 addEventListener('keydown',leaveCrowd,true);
@@ -1036,8 +1055,8 @@ function audience(shot,t){
  if(!say||shot.noticed)return fadeCrowd();
  // The physical tape often ends a few frames after the deciding event.
  // Continue the reaction independently, without keeping the player waiting.
- shot.noticed=true;reactingTo=shot;crowdUntil=now()+(shot.relaxed?2500:1550);
- crowd.classList.remove('leaving');
+ shot.noticed=true;reactingTo=shot;crowdSpan=screenTime('reaction',slowEvents);crowdUntil=now()+crowdSpan;
+ focusArt(crowd,0);
  crowd.dataset.mood=mood;
  if(!mission&&!shot.base.online){
   const opponent=$(shot.base.turn?'left':'right');
@@ -1084,7 +1103,7 @@ function showFx(){
  if(reviewingResult&&fx.disabled||(clip?.series||clip?.reel?.jump)&&(!arcade||fx.disabled))$('replay').click();
  const decider=finalStage?.querySelector?.('[data-decider]');
  if(decider)decider.style.display=fx.disabled?'none':'block';
- directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
+ sideline.disabled=directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
  document.body.classList.toggle('venueFx',arcade&&!fx.disabled);
  if(!arcade||fx.disabled){bell.stop();clicker.stop();clearLight();winding(0);pull.stop(true);precision.classList.remove('maximum');power.classList.remove('maximum');crowdPlayer.stop();clearReaction();$('runBadge').hidden=true}
  fx.textContent=fx.disabled?'동작 줄이기 적용 중':arcade?'특수 효과 켜짐':'특수 효과 꺼짐';
@@ -1096,8 +1115,26 @@ fx.onclick=()=>{
 };
 reducedFX?.addEventListener?.('change',showFx);showFx();
 let curtain=null,arrivalProgress=null,waitingForMovie=false;
-function portrait(parent,ending=false){
- if(!window.matchMedia||reducedFX?.matches||!arcade||(!ending&&mission)||host?.online||host?.watching)return;
+let finale=null;
+function finishMatch(parent){
+ if(!window.matchMedia||reducedFX?.matches||!arcade||host?.online||host?.watching||document.hidden||
+    !last||last.dismissed||last.demo||last.replay||review)return;
+ // The host publishes the settled state just before its next paint.
+ if(host)sync();
+ const card=finalCard({winner:s.winner,mission,names:players(),points:s.points,shots:s.shots,
+  rule:label(),hall:venue.selectedOptions[0]?.textContent});
+ if(!card)return;
+ curtain?.();document.body.classList.add('arrival');
+ const fly=autoCamera&&!choseView&&!table.flat&&!table.manual?.();
+ finale=finalLayer(parent,card,slowEvents,fly,skipped=>{
+  if(skipped)clearReaction();
+  document.body.classList.remove('arrival');curtain=finale=null;dirty=true
+ });
+ curtain=finale.stop;dirty=true
+}
+// The original portrait film remains available on explicit request.
+function portrait(parent){
+ if(!window.matchMedia||reducedFX?.matches||!arcade||mission||host?.online||host?.watching)return;
  const doc=parent.ownerDocument,film=doc.createElement('video');
  if(!film.canPlayType?.('video/mp4'))return;
  curtain?.();
@@ -1120,33 +1157,29 @@ function portrait(parent,ending=false){
   film.onended=film.onerror=film.onplaying=null;
   film.pause();film.removeAttribute('src');film.load();
   document.body.classList.remove('arrival');
-  if(ending)parent.classList.remove('player-finale');
   doc.removeEventListener('keydown',key,true)
  };
  const leaveIntro=()=>{
   if(curtain!==finish)return;
-  if(ending)clearReaction();
-  else try{sessionStorage.setItem(seenKey,'1')}catch{}
+  try{sessionStorage.setItem(seenKey,'1')}catch{}
   finish()
  };
  const key=e=>{e.preventDefault();e.stopImmediatePropagation();leaveIntro()};
  curtain=finish;layer.onclick=leaveIntro;
  doc.addEventListener('keydown',key,true);
  film.onerror=finish;
- film.onended=()=>{if(ending)finish()};
  // Start the loading deadline after the first WebGL paint, which may block the main thread.
  let paintsLeft=2,started=false;
  timeout=setTimeout(finish,12000);
- waitingForMovie=!ending;
+ waitingForMovie=true;
  film.onplaying=()=>{
   if(started)return;
   started=true;waitingForMovie=false;dirty=true;
   paintsLeft=0;
-  clearTimeout(timeout);timeout=setTimeout(finish,ending?6800:18500);
-  if(ending)parent.classList.add('player-finale')
+  clearTimeout(timeout);timeout=setTimeout(finish,18500)
  };
  const step=stamp=>{
-  if(document.hidden||reducedFX?.matches||!layer.isConnected||(ending&&parent.open===false)||(!ending&&(clip||host?.anim()||panel.open)))return finish();
+  if(document.hidden||reducedFX?.matches||!layer.isConnected||clip||host?.anim()||panel.open)return finish();
   if(paintsLeft>0&&--paintsLeft===0){
    paintsLeft=0;clearTimeout(timeout);
    timeout=setTimeout(finish,4000)
@@ -1157,10 +1190,7 @@ function portrait(parent,ending=false){
   if(Number.isFinite(left)&&left<.866667){
    const u=Math.max(0,left/.866667),alpha=u*u*(3-2*u);
    matte.style.opacity=String(alpha);
-   if(ending){
-    parent.classList.remove('player-finale');
-    if(left<.025)return finish()
-   }else if(flightStart===null){
+   if(flightStart===null){
     flightStart=stamp-(.866667-left)*1000;
     // Keep the actual table on screen if the GPU can't draw a camera move in time.
     if(slow&&table.cueOffset&&canvas.animate){
@@ -1184,14 +1214,14 @@ function portrait(parent,ending=false){
   raf=requestAnimationFrame(step)
  };
  document.body.classList.add('arrival');
- if(ending||!film.src)film.src=movieURL+(ending?'#t=9.24':'');
+ film.src=movieURL;
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
 host?.registerFinal?.(root=>{
  finalStage=root;updateFinalReel();
  if(s?.winner!=null&&last&&last.base.shots+1===s.shots)showDecider(last,lastAward);
- portrait(root,true)});
+ finishMatch(root)});
 let welcome=null;
 const againKey='ojjuda.billiards.repeat';
 function beginWalk(again=false){
@@ -1430,7 +1460,7 @@ function tick(time){
  // A media change can be observed during a pull before the change event
  // has invalidated the last drawn frame.
  if(fx.disabled!==!!reducedFX?.matches)showFx();
- if(document.hidden||(curtain&&!welcome&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
+ if(document.hidden||(curtain&&!welcome&&!finale&&!host&&!dirty&&arrivalProgress===null&&!clip&&!inputAt)){requestAnimationFrame(tick);return}
  if(host)sync();
  if(drag&&(dragState!==s||!ready()||moving||panel.open||precision.open)){
   drag=null;dragState=null;charge(0)
@@ -1438,10 +1468,6 @@ function tick(time){
  const anim=host?.anim(),ai=host?.ai();
  if(!anim&&!ai&&!panel.open&&!curtain&&!advice.open&&ready())aimSince??=time;
  else aimSince=null;
- if(!review&&!mission&&!s.online&&arcade&&!reducedFX?.matches){
-  const moment=idleReaction(precision.open||$('english').open?null:aimSince,time,angle,!points.size&&!moving&&!drag&&!placing);
-  if(moment)seatReaction(moment)
- }
  if(!anim&&priorAnim){priorAnim=null;reactToShot(last)}
  if(anim&&clip?.replay){resetPlayback();restoreResult(clip);clip=null}
  if(clip&&!clip.replay&&!clip.struck)clip.start=contactFrame(clip.start,time);
@@ -1506,7 +1532,7 @@ function tick(time){
    if(panel.open){
     if(mission){$('makeBoard').hidden=false;if(round)$('new').disabled=false;$('strokeCourse').hidden=!!round;$('courseSwitch').hidden=false;$('precisionCourse').hidden=special;$('setupTrick').hidden=!training||missionWon}
     highlights();
-    if(!review&&!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&!custom&&missionWon&&!guided&&missionIndex===missionStages.length-1))portrait(panel,true)
+    if(!review&&!tour&&!replaying&&s.winner!==null&&!host&&(!mission||!daily&&!custom&&missionWon&&!guided&&missionIndex===missionStages.length-1))finishMatch(panel)
    }
    if(demo&&!returnToResult())openMenu()
   }else{
@@ -1599,6 +1625,13 @@ function tick(time){
  if(welcome){
   const entrance=welcome(time);
   if(entrance){draw=entrance;show=false;p=0;dirty=true}
+ }
+ if(finale){
+  if(clip||anim||!arcade||reducedFX?.matches)finale.stop();
+  else{
+   const closing=finale.frame(time);
+   if(closing){draw={...draw,closing};dirty=true}
+  }
  }
  if(arrivalProgress!==null&&arrivalProgress<.99999){
   draw={...draw,arrivalProgress};

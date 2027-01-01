@@ -1,4 +1,4 @@
-import {ramp,rackCorners} from './ceremony.mjs?v=1';
+import {ramp,rackCorners} from './ceremony.mjs?v=2';
 import {paddedSeat} from './millwork.mjs?v=1';
 
 // Local-only props. Allocate on demand, outside the moving-ball path.

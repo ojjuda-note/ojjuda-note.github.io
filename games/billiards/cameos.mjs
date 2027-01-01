@@ -1,3 +1,4 @@
+import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 import {paintBirds} from './reactions.mjs?v=11';
 import {pen,ink,cream,gold,teal,ease,beat,clamp} from './ink.mjs?v=1';
 import {courtesy,referee,gettingUp} from './cast.mjs?v=1';
@@ -217,7 +218,7 @@ export function comicPan(lane,x,width,screen){
  return Number.isFinite(pos)?Math.max(-.82,Math.min(.82,pos)):0
 }
 export function comicTiming(name,relaxed=true){
- const span=name==='crow'?(relaxed?2700:2220):relaxed?3020:2360;
+ const span=screenTime(name==='crow'?'crow':'comic',relaxed);
  return {delay:300,span,cue:cues[name]??.4}
 }
 // Store only the names of cameos that reached the visible part of the cut.
@@ -309,6 +310,7 @@ export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corner
  document.body.append(el);
  try{el.showPopover?.()}catch{el.removeAttribute('popover')}
  const {span,delay,cue}=comicTiming(name,relaxed);
+ focusArt(el,0);
  const start=performance.now();
  let raf,sound,called=false,stopped=false,last=-100;
  function stop(){
@@ -319,7 +321,7 @@ export function playComic(effect,view,call,{relaxed=true,level=0,avoid=[],corner
   const u=(now-start-delay)/span;
   if(stopped||document.hidden||u>=1||Math.abs(w-view.innerWidth)>40||Math.abs(h-view.innerHeight)>Math.max(160,h*.28))return stop();
   if(u>=0&&(!light||now-last>=32)){
-   last=now;
+   last=now;focusArt(el,clarity(u),light?1.6:4);
    g.clearRect(0,0,width,96);
    let x;
    if(birds){

@@ -277,8 +277,13 @@ body:has(#precision[open]) footer{visibility:hidden}
 #skipCamera::before{content:attr(data-scene);color:#f7cd80;font-weight:700;margin-right:9px}
 @media(max-height:540px) and (orientation:landscape){#skipCamera{flex:none;width:100%;font-size:11px;padding:4px 0}#skipCamera::before{display:block;margin:0}}
 @media(prefers-reduced-motion:no-preference){
- #crowd{pointer-events:none;transition:opacity .34s ease-out}
- #crowd.leaving{opacity:0}
+ #crowd{pointer-events:none}
+ body:not(.sideline) #crowd .fans,#crowd:not([data-mood=rise]) .fans{display:none}
+ #tip:not([hidden]) .pal,#reaction:not([hidden]) .pal{animation-fill-mode:both}
+ body[data-pace=slow] #tip:not([hidden]) .pal{animation:palIn 1.15s ease-in-out both,peek 1.4s 1s ease-in-out 2}
+ body[data-pace=slow] #reaction:not([hidden]) .pal{animation-delay:1s}
+ body[data-pace=slow] #reaction:not([hidden]){animation:palIn 1.15s ease-in-out both}
+ @keyframes palIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
  body[data-pace=slow] #tip .pal{animation-duration:1s}
  body[data-pace=slow] :is(.proud,.bow) .pal,body[data-pace=slow] .proud .hands{animation-duration:.94s}
  body[data-pace=slow] .spin .pal{animation-duration:1.85s}
@@ -413,7 +418,7 @@ body:has(#precision[open]) footer{visibility:hidden}
 <div class="row"><button id="replay">다시 보기</button><button id="sound">소리 켜짐</button></div>
 <button hidden id="strokeCourse">최소 타수 도전 · 미션 5개</button><button hidden id="courseSwitch">점프 샷 · 마세 도전</button><button hidden id="precisionCourse">정밀 도전 · 좁은 문, 힘 고정, 더블 포켓</button><button hidden id="makeBoard" aria-haspopup="dialog">내 배치 만들기 · 친구 도전</button><button hidden id="setupTrick">시범과 같은 조준으로 연습</button>
 <div class="row"><button id="autoCamera" aria-pressed="true">중계 카메라 켜짐</button><button id="eventPace" aria-pressed="true">연출 · 천천히</button></div>
-<button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button>
+<div class="row"><button id="crowdSound" aria-pressed="false">관중 소리 꺼짐</button><button hidden id="sideline" aria-pressed="true">상대 반응 · 주요 장면</button></div>
 <button hidden id="highlights">명장면 · 세 각도로 보기</button>
 <select id="moment"  hidden aria-label="지난 샷의 장면을 골라 정지 화면으로 보기"></select>
 <div class="row"><button id="trail" hidden aria-pressed="false">지난 경로 보기</button><button id="rumble" hidden aria-pressed="false">진동 켜기</button></div>
@@ -498,6 +503,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d123&rev=folio1').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d123&rev=soft1').catch(e=>{console.error(e);failed()})
 </script></html>
 

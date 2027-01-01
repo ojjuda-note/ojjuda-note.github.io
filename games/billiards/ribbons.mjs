@@ -1,3 +1,4 @@
+import {clarity,focusArt,screenTime} from './event-fade.mjs?v=1';
 // Short, input-transparent celebrations. Keep the table and its clocks
 // completely independent of the lifetime of this two-dimensional layer.
 import {pen,gold,cream,ink,ease,clamp,beat} from './ink.mjs?v=1';
@@ -305,7 +306,8 @@ export function playAward(view,a,project,slow=true,light=false){
  if(a.final)try{canvas.showPopover?.()}catch{canvas.removeAttribute('popover')}
  const p=pen(g),s=locations(view,a,project),start=view.performance.now();
  let done=false,raf,last=-100;
- const length=(a.final||a.ovation?3260:a.kind==='cool'?1340:2660)*(slow?1:.75);
+ const length=screenTime(a.final?'win':a.ovation?'applause':a.kind==='cool'?'cool':'award',slow);
+ focusArt(canvas,0);
  function stop(){
   if(done)return;
   done=true;view.cancelAnimationFrame(raf);canvas.remove();
@@ -317,6 +319,7 @@ export function playAward(view,a,project,slow=true,light=false){
   if(done||u>=1||doc.hidden||!canvas.isConnected||Math.abs(view.innerWidth-w)>40||
      Math.abs(view.innerHeight-h)>150)return stop();
   if(u>=0&&stamp-last>=(light?44:24)){
+   focusArt(canvas,clarity(u),light?0:2.8);
    g.clearRect(0,0,w,h);compose(p,a,u,s);last=stamp
   }
   raf=view.requestAnimationFrame(frame)

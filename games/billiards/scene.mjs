@@ -1,8 +1,10 @@
+import {clarity,focusArt} from './event-fade.mjs?v=1';
+import {closingView} from './finale.mjs?v=1';
 import {cueFX,chargeMotion,tipPoint,flatStrike} from './cue-fx.mjs?v=9';
 import {shaftParts} from './bridge.mjs?v=1';
 import {lightCue,matchPools} from './cue-light.mjs?v=6';
-import {presentation} from './presentation.mjs?v=1';
-import {flatRack,flatCeremony} from './ceremony.mjs?v=1';
+import {presentation} from './presentation.mjs?v=2';
+import {flatRack,flatCeremony} from './ceremony.mjs?v=2';
 import {cssTint} from './energy.mjs?v=2';
 import {cushionMesh,flatCushion} from './cushion.mjs?v=2';
 import {trackingLens} from './lens.mjs?v=1';
@@ -251,7 +253,11 @@ function pocketArt(canvas){
   if(layer.hidden)layer.hidden=false;
   layer.style.transform='translate('+(u-112*size)+'px,'+(v-112*size)+'px) scale('+size+')';
   layer.style.transformOrigin='top left';
+  // Only the overlay eases in. The ball in the WebGL/2D pass stays sharp.
+  if(kind==='chick')focusArt(layer,clarity((q-.17)/.83),2.4/size);
+  else focusArt(layer,1);
   g.setTransform(2,0,0,2,224,224);g.clearRect(-112,-112,224,224);
+  if('filter' in g&&g.filter!=='none')g.filter='none';
   const clamp=a=>Math.max(0,Math.min(1,a));
   const circle=(x,y,w,h,color)=>{
    g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fillStyle=color;g.fill()
@@ -290,8 +296,8 @@ function pocketArt(canvas){
     }
    }
   }else if(kind==='void'){
-   const w=T.MathUtils.smoothstep(q,0,.16)*(1-T.MathUtils.smoothstep(q,.72,1));
-   g.save();g.scale(w,w);g.rotate(-.29);
+   const w=clarity(q);
+   g.save();g.globalAlpha=w;g.scale(w,w);g.rotate(-.29);
    aura(0,0,53,'#7234ffbd',.7);
    if(orbit?.naturalWidth){
     const tile=orbit.naturalWidth/2;
@@ -315,7 +321,7 @@ function pocketArt(canvas){
    g.restore();
    orb(X,Y,R*(1-T.MathUtils.smoothstep(q,.05,.83)))
   }else if(kind==='ufo'){
-   const enter=1-(1-clamp(q*5))**3,exit=clamp((q-.72)/.28)**2;
+   const enter=T.MathUtils.smoothstep(q,0,.24),exit=T.MathUtils.smoothstep(q,.74,1);
    const lift=T.MathUtils.smoothstep(q,.24,.65);
    const dx=dir*((1-enter)*62+exit*66),dy=(v<Math.min(innerHeight/2,100*size+64)?1:-1)*(49+17*(1-enter)+25*exit);
    g.globalAlpha=enter*(1-exit);
@@ -333,6 +339,7 @@ function pocketArt(canvas){
    }
    g.save();g.globalAlpha=1;orb(X*(1-lift),Y*(1-lift)+lift*dy,R*(1-lift*.85));g.restore();
    g.translate(dx,dy);g.rotate(.068*Math.sin(q*11));
+   if('filter' in g&&clarity(q)<1)g.filter='blur('+((1-clarity(q))*6).toFixed(2)+'px)';
    if(visitors?.naturalWidth){
     const tile=visitors.naturalWidth/2;
     const lit=T.MathUtils.smoothstep(q,.23,.37)*(1-T.MathUtils.smoothstep(q,.63,.76));
@@ -941,7 +948,7 @@ export function build(canvas,carom){
 
   draw(s,a,p,guide,changed,stroke=null,contact=[0,0],eyeActive=false,freezeEye=false,playing=false,ambience=true,onBell){
    const t=performance.now(),dt=Math.min(40,t-lastTime);
-   const scale=movingScale(t,(playing||s.arrivalProgress!=null||!!s.stage||!!s.opening)&&!document.hidden);lastTime=t;
+   const scale=movingScale(t,(playing||!!s.closing||s.arrivalProgress!=null||!!s.stage||!!s.opening)&&!document.hidden);lastTime=t;
    if(scale!==motionScale&&innerWidth&&innerHeight){
     // On slow devices skip the shadow pass while moving. Restore when aiming.
     renderer.shadowMap.enabled=castShadows&&scale>.85;
@@ -1146,6 +1153,14 @@ export function build(canvas,carom){
     broadcast.projectionMatrix.elements[8]+=projected.x-destX;
     broadcast.projectionMatrix.elements[9]+=projected.y-destY;
     broadcast.projectionMatrixInverse.copy(broadcast.projectionMatrix).invert();
+    renderer.render(scene,broadcast)
+   }else if(s.closing&&!reduced.matches){
+    const view=closingView(camera,look,s.closing);
+    broadcast.aspect=camera.aspect;broadcast.zoom=view.zoom;broadcast.fov=view.fov;
+    broadcast.updateProjectionMatrix();
+    broadcast.projectionMatrix.elements[8]=view.dx;broadcast.projectionMatrix.elements[9]=view.dy;
+    broadcast.projectionMatrixInverse.copy(broadcast.projectionMatrix).invert();
+    broadcast.position.set(view.x,view.y,view.z);broadcast.lookAt(view.tx,view.ty,view.tz);
     renderer.render(scene,broadcast)
    }else if(s.opening){
     walkOn(s.opening)
