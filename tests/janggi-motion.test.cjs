@@ -70,6 +70,7 @@ test('local AI calculation starts after a long slide has landed',async()=>{
  const ctx=vm.createContext({qt:false,wn:520,
   E:{kind:'janggi',level:'normal',s:{},anim:{endsAt:1820}},performance:{now:()=>now},
   h2(){},jgMasterThink:async()=>{throw Error('worker unavailable')},console:{warn(){}},
+  Dp:(_,m)=>m.f===27&&m.t===36?m:null,
   waitForJanggiProAi:async()=> (_s,_rules,budget,level)=>{assert.equal(level,'normal');searches++;return {f:27,t:36}},Ka(){applied++},
   setTimeout:(fn,delay)=>timers.push({fn,delay})});
  vm.runInContext(part('function Fl(){','function g2(t){'),ctx);
