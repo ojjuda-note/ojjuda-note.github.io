@@ -158,3 +158,29 @@ test('third miss lands on the rail, turns, lifts off, and clears narrow screens'
   assert.equal(birdMotion(2,1.3,w).settle,0)
  }
 });
+import {tipPoint,plume} from '../games/billiards/cue-fx.mjs';
+test('chalk and cue meet the ball at the chosen offset even for elevated shots',()=>{
+ const origin={x:4.8,z:-19};
+ for(const angle of [0,1,-2,Math.PI])for(const lift of [0,5,45,75])for(const [side,top] of [[0,0],[.6,-.8],[-1,0],[0,1]]){
+  const {x,h,z,dx,dy,dz}=tipPoint(origin,angle,[side,top,lift]);
+  const a=x-origin.x,b=h-1.12,c=z-origin.z;
+  assert(Math.abs(Math.hypot(a,b,c)-1.12)<1e-12);
+  assert(Math.abs(Math.cos(angle)*a+Math.sin(angle)*c-side*.7)<1e-12);
+  assert(Math.abs(Math.hypot(dx,dy,dz)-1)<1e-12);
+  assert(a*dx+b*dy+c*dz>0);
+  assert(Math.abs(b*Math.hypot(dx,dz)+dy*(a*Math.sin(angle)-c*Math.cos(angle))-.7*top)<1e-12)
+ }
+});
+test('delayed dust follows draw, follow, masse, glancing slip and strength',()=>{
+ assert.equal(plume([], .8/17,1).span,0);
+ assert(plume([],1/17,1).span>0);
+ const fan=(side,top,lift,p=1)=>plume([side,top,lift],.5,p);
+ assert(fan(0,-1,0).rise<0&&fan(0,1,0).rise>0);
+ assert(fan(-1,0,60).sweep===-fan(1,0,60).sweep);
+ assert(fan(1,0,60).sweep>fan(1,0,0).sweep);
+ for(const elev of [0,1,7,8,35]){
+  const dust=fan(0,-1,elev),slip=tipMix([0,-1,elev],1,0).key==='slip0';
+  assert.equal(Math.abs(dust.sweep)>dust.width,slip)
+ }
+ assert(fan(0,0,0,.1).span<fan(0,0,0).span)
+});

@@ -16,6 +16,23 @@ export function chargeColor(p){
  }
  return rgb
 }
+// Express the offset in the plane normal to the cue, then intersect the
+// shaft axis with the sphere. The same point drives the last stroke and dust.
+export function tipPoint(origin,angle,[side=0,top=0,lift=0]){
+ const sn=Math.sin(angle),cs=Math.cos(angle),e=lift?lift*Math.PI/180:Math.atan(.079);
+ const dy=Math.sin(e),flat=Math.cos(e),dx=-sn*flat,dz=cs*flat;
+ const offset=side*.7,rise=top*.7,depth=Math.sqrt(1.12**2-offset**2-rise**2);
+ const back=flat*depth-dy*rise;
+ return {x:origin.x+cs*offset-sn*back,h:1.12+dy*depth+flat*rise,z:origin.z+sn*offset+cs*back,dx,dy,dz}
+}
+export function plume([side=0,top=0,lift=0],age,p){
+ // The first grains leave after 15 ms. Rotate the fan toward the side
+ // of the strike, more sharply as the cue is raised for a masse shot.
+ const t=Math.min(1,Math.max(0,(age*17-.9)/16.1)),u=t*(2-t);
+ const slip=lift>0&&lift<8&&top<-.90001;
+ return {t,u,sweep:slip?(side<0?-1:1)*1.18:side*(.48+lift/65*u),
+  rise:top*(.44+.89*p),width:slip?.23:1,span:(.4+3.2*p)*u}
+}
 export function cueFX(T,scene,stick,texture){
  const mist=texture(96,96,g=>{
   const f=g.createRadialGradient(48,48,0,48,48,48);
@@ -79,20 +96,23 @@ export function cueFX(T,scene,stick,texture){
   }
   if(s.chalk){
    const {origin,angle,power,contact,age}=s.chalk,{dust:n,p,max}=envelope(power);
-   const sn=Math.sin(angle),cs=Math.cos(angle),e=(contact[2]||0)*Math.PI/180;
-   const x=origin.x+cs*contact[0]*.7-sn*Math.cos(e),z=origin.z+sn*contact[0]*.7+cs*Math.cos(e);
-   const h=1.12+contact[1]*.7+Math.sin(e),u=1-(1-age)**2;
-   if(p>.38&&age<.72){
+   const {x,h,z}=tipPoint(origin,angle,contact);
+   const {t,u,sweep,width,rise,span}=plume(contact,age,p);
+   if(!t||!n)return;
+   const sn=Math.sin(angle),cs=Math.cos(angle);
+   if(p>.38&&age*17>=1.8&&age<.72){
     wave.visible=true;wave.position.set(origin.x,.065,origin.z);
     wave.material.color.setHex(max?0x71edff:chargeColor(p));
     wave.scale.setScalar(1.14+(max?9:6)*p*u);
     wave.material.opacity=p*p*(1-age/.72)**2
    }
-   dust.visible=true;dust.material.opacity=(.34+.65*p)*(1-age)**1.45;
+   dust.visible=true;dust.material.opacity=(.34+.65*p)*(1-t)**1.45;
    pose.quaternion.copy(camera.quaternion);
    for(let i=0;i<n;i++){
-    const a=i*2.39996,r=(.4+3.2*p)*u*(.25+(i*17%29)/34),left=Math.sin(a)*r,back=(.25+Math.cos(a)*.68)*r;
-    pose.position.set(x+cs*left-sn*back,Math.max(.1,h+u*(.4+p*2.6)*((i*37%53)/53)-age*age*1.3),z+sn*left+cs*back);
+    const a=i*2.39996,r=span*(.25+(i*17%29)/34);
+    const left=(Math.sin(a)*width+sweep)*r,back=(.25+Math.cos(a)*.68)*r;
+    const height=h+u*((.4+p*2.6)*((i*37%53)/53)+rise)-t*t*1.3;
+    pose.position.set(x+cs*left-sn*back,Math.max(.1,height),z+sn*left+cs*back);
     pose.scale.setScalar((i%4?.26:1.08)*(.55+p)*(1+age*.95));
     set(dust,i,i%4===0?0x689cde:max?0xc6f6ff:0xb1daff)
    }

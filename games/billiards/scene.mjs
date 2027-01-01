@@ -1,4 +1,4 @@
-import {cueFX} from './cue-fx.mjs?v=2';
+import {cueFX,tipPoint} from './cue-fx.mjs?v=3';
 import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
@@ -951,10 +951,10 @@ export function build(canvas,carom){
    stick.visible=guide||stroke!==null;
    ring.visible=lines[0].visible=guide;lines[1].visible=lines[2].visible=false;
    if(stick.visible){
-    const c=s.balls[s.cue||0],d=new V(-Math.sin(a),contact[2]?Math.tan(contact[2]*Math.PI/180):.079,Math.cos(a)).normalize();
-    const [english,follow]=contact;
-    stick.position.set(c.x+Math.cos(a)*english*.7,R+follow*.7,c.z+Math.sin(a)*english*.7)
-      .addScaledVector(d,stroke??(1.53+p*9));stick.quaternion.setFromUnitVectors(up,d);
+    const tip=tipPoint(s.balls[s.cue||0],a,contact);
+    const d=new V(tip.dx,tip.dy,tip.dz);
+    stick.position.set(tip.x,tip.h,tip.z).addScaledVector(d,(stroke??(1.53+p*9))-1.06);
+    stick.quaternion.setFromUnitVectors(up,d);
    }
    if(guide){
     const c=s.balls[s.cue||0],{q,object,cue,stop,path}=previewGuide(s,a,contact,p);
