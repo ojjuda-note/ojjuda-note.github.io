@@ -753,6 +753,7 @@ export function build(canvas,carom){
  // Without multisampling, a subpixel cylinder can disappear between rows.
  // Shade the same centreline on a narrow strip, with a one-pixel feather.
  const smoothGuide=software&&renderer.capabilities.isWebGL2;
+ let preparePrograms=true;
  function strip(color,opacity,radius,halfWidth){
   const width=2*(radius+1);
   const material=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity});
@@ -1136,6 +1137,12 @@ export function build(canvas,carom){
     arcGeometry.setDrawRange(0,count);arcPoints.needsUpdate=true
    }
    if(actor)actor.visible=footprint.visible=false;
+   // Queue programs together before the first draw. Alternating shader
+   // setup and drawing can stall once per material on a cold context.
+   if(preparePrograms){
+    preparePrograms=false;
+    renderer.compile(scene,camera)
+   }
    if(s.arrivalProgress!=null&&s.arrivalProgress<1){
     // Pull back from the actual cue ball to the user's own camera and framing.
     const u=s.arrivalProgress,v=1-u,c=s.balls[s.cue||0];
