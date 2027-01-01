@@ -1,6 +1,6 @@
 let lastFrame=null,intervals=[],summary="";
-import {awardSequence,awardNames,awardReel} from './awards.mjs?v=1';
-import {playAward} from './ribbons.mjs?v=1';
+import {awardSequence,awardNames,awardReel} from './awards.mjs?v=2';
+import {playAward} from './ribbons.mjs?v=2';
 import {sidelineSequence,observeAim,playSeats,scoringCuts,runLight} from './sideline.mjs?v=4';
 import {playComic} from './cameos.mjs?v=3';
 import {comicSequence,audienceMood,scoringRun,leadChange,winningBall,matchPoint,winningStroke,victoryApplause,validRecord} from './reactions.mjs?v=11';
@@ -656,7 +656,7 @@ function react(won){
 let aimSince=null,thinking=0,cancelReaction=null,comic=comicSequence(),run=null,lastLeader=null;
 let commend=awardSequence(),lastAward=null,stopReward=null;
 let stands=sidelineSequence(),idleReaction=observeAim(),finalStage=null,stopSeats=null;
-let cuts=[],reelButton=null;
+let cuts=[],reelButton=null,reviewingResult=null;
 function updateFinalReel(){
  if(!finalStage?.isConnected||cuts.length!==10||!s.winner||host?.watching||host?.online)return;
  if(reelButton){reelButton.hidden=!arcade||!!reducedFX?.matches;return}
@@ -747,7 +747,7 @@ function reactToShot(shot){
   if(cuts.length===10)updateFinalReel()
  }
  const award=lastAward=mission?null:commend(shot,s,data,run,change);
- if(!mission&&s.winner!==null)showDecider(shot,award);
+ if(!mission&&s.winner!=null)showDecider(shot,award);
  const allowed=arcade&&!reducedFX?.matches&&!document.hidden&&!shot.advised&&!shot.dismissed;
  const rejected=data.pockets?.some(p=>p.kind==='reject');
  const effect=comic(shot,shot.base.carom?[]:targets(shot.base),allowed&&!data.accent,{
@@ -963,7 +963,7 @@ const fx=$('flair');
 function showFx(){
  fx.disabled=!!reducedFX?.matches;
  if(reelButton)updateFinalReel();
- if((clip?.series||clip?.reel?.jump)&&(!arcade||fx.disabled))$('replay').click();
+ if(reviewingResult&&fx.disabled||(clip?.series||clip?.reel?.jump)&&(!arcade||fx.disabled))$('replay').click();
  const decider=finalStage?.querySelector?.('[data-decider]');
  if(decider)decider.style.display=fx.disabled?'none':'block';
  directorToggle.disabled=paceToggle.disabled=!arcade||fx.disabled;
@@ -1071,7 +1071,10 @@ function portrait(parent,ending=false){
  raf=requestAnimationFrame(step);
  film.play().catch(finish)
 }
-host?.registerFinal?.(root=>{finalStage=root;updateFinalReel();portrait(root,true)});
+host?.registerFinal?.(root=>{
+ finalStage=root;updateFinalReel();
+ if(s?.winner!=null&&last&&last.base.shots+1===s.shots)showDecider(last,lastAward);
+ portrait(root,true)});
 portrait(document.body);
 function resetPlayback(){
  silence();syncVolume()
@@ -1810,17 +1813,18 @@ $('jumpReplay').onclick=()=>{
  panel.close();clip={...last,reel:{begin:jump.begin,finish:jump.finish,jump},cut:0,replay:true,start:now()};
  dirty=true;hudKey=''
 };
-let reviewingResult=null;
 function returnToResult(){
  if(!reviewingResult)return false;
  const {root,button,display}=reviewingResult;
  reviewingResult=null;
  if(!root.isConnected)return false;
- panel.close();root.style.display=display;button.focus({preventScroll:true});return true
+ panel.close();root.style.display=display;
+ const focus=reducedFX?.matches?root.querySelector('[data-bl="again"]'):button;
+ focus?.focus({preventScroll:true});return true
 }
 function showDecider(shot,award){
  const root=finalStage;
- if(!root?.isConnected||s.online||!timeline(shot).reel)return;
+ if(!root?.isConnected||s.online||host?.watching||!timeline(shot).reel)return;
  const holder=root.querySelector('.game-result-extra')||root.querySelector('.game-result-actions')||root;
  if(root.querySelector('[data-decider]'))return;
  const button=root.ownerDocument.createElement('button');
@@ -1829,7 +1833,7 @@ function showDecider(shot,award){
  button.textContent=deciderName(award)+' · 세 각도로 보기';
  button.onclick=e=>{
   e.preventDefault();e.stopPropagation();
-  if(clip||!root.isConnected||reducedFX?.matches||s.winner===null||s.online)return;
+  if(clip||root!==finalStage||!root.isConnected||reducedFX?.matches||s.winner===null||s.online)return;
   clearReaction();curtain?.();
   if(!startReel(shot,award))return;
   reviewingResult={root,button,display:root.style.display};

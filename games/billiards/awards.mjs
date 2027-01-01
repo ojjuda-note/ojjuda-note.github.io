@@ -85,16 +85,26 @@ export function shotSkill(shot,data){
  const drop=drops[0];if(!drop)return;
  const slot=base.balls.findIndex(b=>b.n===drop.n);
  if(slot<0)return;
- const turns=hits.filter(h=>h.t<drop.t&&(h.slot===slot||h.from===slot));
- const impact=turns[0]?.t;
- if(impact==null)return;
- if(turns.length>1&&turns.some(m=>m.t-impact>1.5)&&turns.some(m=>m.slot!==c&&m.from!==c))
-  return {kind:'clover',point};
- // Use the same sparse tape and ordered cushion contacts as the 3D replay.
+ // Preserve recorded skill shots even if the object later clips another ball.
  if(data.path){
   const {kind,dots,turns}=data.path;
   return {kind:kind==='long'?'stars':kind,point,path:dots,rails:turns}
  }
+ // A kiss has to redirect the actual scoring ball. Compare intact samples
+ // on either side, not just the number of contacts or an unrelated ricochet.
+ const turns=hits.filter(h=>h.t<drop.t&&(h.slot===slot||h.from===slot));
+ const last=turns.at(-1);
+ if(turns.length<2||last.slot===c||last.from===c||drop.bank)return;
+ const i=Math.floor(last.t)-1,j=Math.ceil(last.t)+1;
+ if(i-2<=turns.at(-2).t||j+2>=drop.t||j+2>=shot.frames.length||
+    rails.some(r=>r.slot===slot&&r.t>=i-2&&r.t<drop.t))return;
+ function miss(t){
+  const a=at(shot,slot,t),b=at(shot,slot,t+2);
+  const x=drop.cx-b.x,z=drop.cz-b.z,dx=b.x-a.x,dz=b.z-a.z,len=distance(a,b);
+  if(len<.28||Math.hypot(x,z)<5)return NaN;
+  return x*dx+z*dz>0?Math.abs(x*dz-z*dx)/len:Infinity
+ }
+ if(miss(i-2)>4&&miss(j)<2.4)return {kind:'clover',point:{x:drop.cx,z:drop.cz,t:drop.t}}
 }
 const milestones={2:'blue',3:'gold',5:'perimeter',7:'spotlight',10:'ovation'};
 export const awardNames={first:'첫 득점',blue:'2연속 득점',gold:'3연속 득점',perimeter:'5연속 득점',
@@ -104,7 +114,7 @@ export const awardNames={first:'첫 득점',blue:'2연속 득점',gold:'3연속 
 // Each match owns a fresh tracker. Never call a partial record perfect
 // after joining mid-rack, and never count a display-only replay.
 export function awardSequence(){
- let expected=0,complete=true,previous=null;
+ let expected=0,nextOwner,complete=true,previous=null;
  const counted=new WeakSet(),made=[0,0],missed=[false,false];
  return (shot,after,data,run,change)=>{
   const base=shot?.base,owner=base?.turn;
@@ -112,7 +122,8 @@ export function awardSequence(){
      base.missionPocket!=null||![0,1].includes(owner)||after?.shots!==base.shots+1||counted.has(shot.frames))return;
   if(!Array.isArray(shot.frames)||!shot.frames.length)return;
   counted.add(shot.frames);
-  if(expected!==base.shots)complete=false;
+  if(expected!==base.shots||nextOwner!=null&&nextOwner!==owner||base.winner!=null)complete=false;
+  nextOwner=shot.scored&&!shot.foul&&!shot.lost?owner:1-owner;
   expected=after.shots;
   const last=previous;
   previous=run;

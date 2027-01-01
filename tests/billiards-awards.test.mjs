@@ -68,7 +68,7 @@ test('distinct credited pots earn one live award and still replay in 3D, without
   assert.deepEqual(shot,snap)
  }
  const kiss=shotAt(.000845,1);
- assert.equal(award(kiss).kind,'clover');
+ assert.equal(award(kiss).kind,'bank'); // two recorded rebounds outrank a kiss on the break
  assert(!shotSkill({...kiss,foul:true},timeline(kiss)))
 });
 test('an opponent pot is excluded even when two object balls enter a pocket',()=>{
@@ -121,5 +121,37 @@ test('skipping, hiding or reducing motion never leaves a full-screen award behin
   const stop=playAward(view,{kind:'first'});
   assert(canvas.isConnected);assert(canvas.style.cssText.includes('pointer-events:none'));
   listeners.get(type)();stop();assert(!canvas.isConnected);assert.equal(listeners.size,0)
+ }
+});
+test('clover needs an actual deflection towards the pocket in both tape formats',()=>{
+ for(const side of [1,-1]){
+  const shot=shotAt(side*Math.PI/2,.49,[[0,-14*side,7],[1,-2*side,7],[2,6*side,9.12],[9,0,-29]]);
+  assert(shot.scored&&shot.next.balls[1].out);
+  const original=structuredClone(shot);
+  const packed={...shot,world:true,frames:shot.frames.map(f=>f.map((n,i)=>i%3===2?+!n:(n+(i%3?50:25))*10)),
+   events:shot.events.map(e=>({a:e.from,b:e.n,s:e.t*600,t:e.type==='pot'?'pocket':e.type,v:e.v*10}))};
+  for(const example of [shot,packed]){
+   const data=timeline(example),prize=shotSkill(example,data);
+   assert.equal(prize.kind,'clover');
+   assert.equal(prize.point.x,side*25.6);assert.equal(prize.point.z,0);
+   const marks=data.marks.filter(m=>m.kind!=='hit'||m.from===0);
+   assert(!shotSkill(example,{...data,marks}));
+   const noTurn=example.frames.map(f=>{const g=f.slice();g[4]=example.world?500:0;return g});
+   assert(!shotSkill({...example,frames:noTurn},data));
+   assert(!shotSkill({...example,frames:example.frames.slice(0,15)},data))
+  }
+  assert.deepEqual(shot,original)
+ }
+});
+test('perfect needs continuous turns, even when shot numbers are consecutive',()=>{
+ for(const owner of [0,1]){
+  const first={world:true,base:{turn:0,shots:0},frames:[[]]};
+  const final={world:true,base:{turn:owner,shots:1},frames:[[]],won:true,scored:true};
+  for(const scored of [false,true]){
+   const track=awardSequence();
+   track({...first,scored},{shots:1,turn:scored?0:1},{},{count:+scored});
+   const prize=track(final,{shots:2,winner:owner?'p2':'p1'},{},{count:1});
+   assert.equal(prize.perfect,scored?owner===0:owner===1)
+  }
  }
 });

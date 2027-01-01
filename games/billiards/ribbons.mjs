@@ -1,7 +1,7 @@
 // Short, input-transparent celebrations. Keep the table and its clocks
 // completely independent of the lifetime of this two-dimensional layer.
 import {pen,gold,cream,ink,ease,clamp,beat} from './ink.mjs?v=1';
-import {awardNames} from './awards.mjs?v=1';
+import {awardNames} from './awards.mjs?v=2';
 const {sin,cos,PI,hypot}=Math,turn=PI*2,sky='#76e6ff';
 const mix=(a,b,t)=>a+(b-a)*t;
 const between=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
