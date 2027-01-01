@@ -500,7 +500,7 @@ function hud(){
   sub.textContent=mission?(i===0?missionStages[missionIndex].title:''):s.carom?source.score[i?'p2':'p1']+' / '+source.target:s.team[i]?[null,'단색','줄무늬'][s.team[i]]:i===s.turn?'차례':'';
   el.append(sub)
  });
- $('rule').textContent=label();
+ $('rule').textContent=host?.watching?'관전 중':label();
  const compact=innerHeight<=540&&innerWidth>innerHeight;
  const status=moving?readout:pullHint?pullHint:ready()&&now()<until&&(note.includes('두께')||note==='쿠션 방향')?note:clip?.reel?['1/3 · 추적','2/3 · 측면','3/3 · 위에서'][clip.cut]:clip?.demo?clip.demo:clip?.focus&&clip.held?clip.focus.label:clip?.replay?'슬로 모션':clip||host?.anim()?(compact?'샷 진행 중':'공이 움직이고 있어요'):s.winner!==null?(mission?(missionWon?'미션 성공':'다시 도전'):'경기 종료'):host?.message()||(!ready()?names[s.turn]+' 차례':now()<until?note:s.hand&&s.shots?(compact?'흰 공 배치':'흰 공을 끌어 위치를 정하세요'):table.eye()?'좌우로 끌어 조준':mission?(compact?missionStages[missionIndex].title:missionStages[missionIndex].hint):!s.shots?(compact?'공을 겨냥하세요':'공을 겨냥하고 힘을 조절하세요'):s.rule===9?targets(s)[0]+'번 공부터 맞히세요':'화면을 눌러 조준');
  if($('msg').textContent!==status)$('msg').textContent=status;
@@ -857,7 +857,7 @@ function tick(time){
  else if(clip&&!clip.replay)audience(clip,liveFrame);
  else if(!crowd.hidden)crowd.hidden=true;
  if(document.body.classList.contains('cinematic')!==!!clip?.reel)document.body.classList.toggle('cinematic',!!clip?.reel);
- const key=[clip?.cut,innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
+ const key=[clip?.cut,innerWidth,innerHeight,moving,table.eye(),readout,!!clip?.replay,s.turn,s.shots,s.winner,!!clip,show,host?.names?.[0],host?.names?.[1],host?.message(),!!anim,time<until,!!last,power.disabled===ready()].join('/');
  if(key!==hudKey){hudKey=key;hud();dirty=true}
  if(mission&&offer&&tip.hidden!==(!pal||!ready()||moving||panMode||zoom>1.01))syncPal();
  if(precision.open&&(!ready()||precisionState!==s))precision.close();

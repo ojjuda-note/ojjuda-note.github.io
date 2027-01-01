@@ -29,3 +29,51 @@ for(const mode of ['carom3','carom4','pool8'])test(mode+' serialized turns agree
   st=m.st;other=copy(n.st)
  }
 });
+
+const part=(from,to)=>{
+ const a=html.indexOf(from),b=html.indexOf(to,a+1);
+ assert(a>=0&&b>a,from);return html.slice(a,b)
+};
+// Exercise the actual seat selection, turn guard, replay restore and watcher
+// with an in-memory channel. No accounts, sockets or live moves are used.
+function peer(id){
+ const code=part('var uh=500','var H0={}')+part('function tp(','function ep(')+
+  part('var X0=t=>t===','for(let t of Object.keys(Zo))Va')+
+  part('function worldComputerName(','var R0=!1')+
+  part('function endWorldBoardSession(','function closeWorldGameModal(')+
+  part('function exitWorldBilliards(','function El(');
+ return Function('id',`
+  let k,E,Ga,Ks,worldBoardWake,worldBoardExitCleanup,worldBoardWatch=1,receive;
+  const empty=()=>{},mn=empty,dt=empty,ol=empty,gn=empty,bo=empty,al=empty,Jt=empty,Uo=empty,yn=empty,
+   notifyStreakSaved=empty,newPracticeStreakRound=empty,window={dispatchEvent:empty},document={getElementById:()=>true,addEventListener:empty},
+   setInterval=empty,g={},calls=[],D={online:true,user:{id}},
+   S={channel:()=>({on(k,f,cb){receive=cb;return this},subscribe:empty}),rpc:async name=>{calls.push(name);return {}}},
+   verifiedGameCall=async name=>{calls.push(name);return {}},bindWorldBoardPageExit=()=>calls.push('page-exit');
+  ${code}
+  return {open:dp,read:()=>k,ready:go,update:r=>receive({new:r}),exit:exitWorldBilliards,calls}
+ `)(id)
+}
+for(const kind of ['pool8','carom4','carom3'])test(kind+' two players and a read-only viewer receive the same restored shot and ignore duplicates',async()=>{
+ const engine=create(),st=engine.init(kind),shot={dx:0,dy:-1,v:1480,top:0,side:0};
+ const verdict=engine.judge(st,engine.sim(st,shot,true,true)),after=verdict.st;
+ const first={s:[0,-1,1480,0,0],f:after.balls.map(b=>[b.x,b.y,+b.on]),n:after.turn,
+  sc:[after.score.p1,after.score.p2],ih:after.inHand,g:['p1','p2'].map(p=>({solid:'s',stripe:'t'}[after.groups[p]]||null))};
+ const record={id:'fixture',kind,status:'playing',p1:'one',p2:'two',moves:[first],turn:first.n};
+ const peers=['one','two','viewer'].map(peer);
+ for(const [i,p] of peers.entries()){
+  p.open(copy(record));
+  const game=p.read();assert.deepEqual(game.st,after);
+  for(const turn of ['p1','p2']){
+   game.st.turn=turn;
+   assert.equal(p.ready(),turn===['p1','p2',null][i])
+  }
+  const next={...record,moves:[first,{...first,n:'p1'}]};
+  p.update(next);p.update(copy(next));assert.equal(game.queue.length,1);
+  game.queue=[];game.moveCount=2;
+  p.update({...next,computer_seats:[record.turn]});
+  await p.exit();
+  assert.equal(p.read(),null);
+  if(i===2)assert.deepEqual(p.calls,[]);
+  else assert.deepEqual(p.calls,['page-exit','game_tick','game_leave'])
+ }
+});
