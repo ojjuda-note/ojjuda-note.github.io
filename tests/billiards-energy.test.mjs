@@ -315,3 +315,39 @@ test('overhead recoil is small, reversible and suppressed by manual views or red
    assert.equal(offset(state,height,false,false),0)
  }
 });
+
+import {rack,shoot} from '../games/billiards/physics.mjs';
+import {timeline} from '../games/billiards/flair.mjs';
+test('jump dust, cue and shadow meet at the recorded subframe without changing the tape',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const frame=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals are kept'))+';return frame')();
+ let checked=0;
+ for(const [p,lift] of [[.4,28],[.5,35],[.68,45],[.82,52],[.94,65],[1,74]]){
+  const base=rack(9),shot={base,...shoot(base,0,p,0,0,lift)};
+  const {frames,events}=shot,heights=frames.map(f=>f.height),before=JSON.stringify(events);
+  const {marks}=timeline(shot);
+  const at=t=>frame(base,frames,t,false,marks).balls[0];
+  for(const mark of marks.filter(m=>m.kind==='land')){
+   checked++;
+   const t=mark.t,i=Math.floor(t),b=at(t);
+   assert.equal(b.height,0);assert.equal(at(t-1e-12).height,0);
+   assert.ok(Math.hypot(b.x-mark.x,b.z-mark.z)<1e-9);
+   assert.equal(at(i).height,heights[i]);assert.equal(at(i+1).height,heights[i+1]);
+   assert.ok(at(t-.1).height>0&&at(t+.1).height>0);
+   assert.deepEqual(at(t),b)
+  }
+  assert.deepEqual(heights,frames.map(f=>f.height));assert.equal(JSON.stringify(events),before)
+ }
+ assert.ok(checked>=15)
+});
+test('integer-tick landings apply to the active carom cue only, never to online playback',()=>{
+ const src=readFileSync(new URL('../games/billiards/club.mjs',import.meta.url),'utf8');
+ const frame=Function(src.slice(src.indexOf('function frame('),src.indexOf('// Frame intervals are kept'))+';return frame')();
+ const base={balls:[{n:0},{n:1}],cue:1},marks=[{kind:'hit',t:.75},{kind:'land',t:1}];
+ const frames=[1,.37,.5].map(height=>Object.assign([10,10,1,100,100,1],{height}));
+ const sample=(t,online=false)=>frame({...base,online},frames,t,true,marks).balls;
+ assert.deepEqual([0,.5,1,1.5,2].map(t=>sample(t)[1].height),[1,.5,0,.25,.5]);
+ assert.equal(sample(.5)[0].height,0);
+ assert.equal(sample(1,true)[1].height,.37);
+ assert.equal(frame(base,frames,.5,true,[]).balls[1].height,.685)
+});

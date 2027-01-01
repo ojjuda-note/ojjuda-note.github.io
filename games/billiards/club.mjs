@@ -1612,7 +1612,7 @@ function liveContacts(shot,t,balls){
 }
 function playback(shot,t){
  const data=timeline(shot);
- const state=decorate(frame(shot.base,shot.frames,t,shot.world),data,t,arcade&&!shot.dismissed,reducedFX?.matches,
+ const state=decorate(frame(shot.base,shot.frames,t,shot.world,data.marks),data,t,arcade&&!shot.dismissed,reducedFX?.matches,
   // Let the two-dimensional celebration finish after the turn. Replays
   // keep the 3D particle sequence locked to the sampled frame instead.
   !shot.replay&&!shot.demo&&!mission&&!shot.base.online);
@@ -1638,7 +1638,7 @@ function playback(shot,t){
  }
  return state
 }
-function frame(base,frames,t,world){
+function frame(base,frames,t,world,marks){
  const i=Math.min(frames.length-1,Math.floor(t)),a=frames[i],b=frames[i+1]||a;
  return {...base,rollFrames:frames,rollTime:t,rollWorld:world,balls:base.balls.map((ball,j)=>{
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
@@ -1687,8 +1687,26 @@ function frame(base,frames,t,world){
     }
    }
   }
-  return {...ball,x,z,out,height:j!==(base.cue||0)?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
+  return {...ball,x,z,out,height:j!==(base.cue||0)?0:cueHeight(a,b,i,t,base.online?null:marks)}
  })}
+}
+// The solver can touch the cloth and rebound between two stored heights.
+// Split only that interval at the same instant used by dust and audio.
+// A landing exactly on an integer sample also anchors its two neighbours.
+function cueHeight(a,b,i,t,marks){
+ const y0=a.height||0,y1=b.height||0;
+ if(!y0&&!y1)return 0;
+ const u=t-i;
+ let left=0,right=1,from=y0,to=y1;
+ if(marks)for(const m of marks){
+  if(m.t>i+1)break;
+  if(m.kind!=='land'||m.t<i)continue;
+  const at=m.t-i;
+  if(Math.abs(at-u)<1e-9)return 0;
+  if(at<u){left=at;from=0}
+  else{right=at;to=0;break}
+ }
+ return from+(to-from)*(u-left)/(right-left)
 }
 // Frame intervals are kept on this device for the last uninterrupted shot.
 let playerStroke=false,priorAnim,backgroundAt=null;
@@ -2347,7 +2365,7 @@ function listMoments(){
   const t=now();
   const record=contactList[moment.selectedIndex-1];
   if(!record)return;
-  const at=frame(last.base,last.frames,index,last.world);
+  const at=frame(last.base,last.frames,index,last.world,peak?timeline(last).marks:null);
   const markers=record.ids.map(id=>at.balls.find(b=>b.n===id)).filter(Boolean);
   clip={...last,replay:true,anchor:index,clockOff:null,clockStarted:false,dismissed:false,gasp:false,hush:false,landed:false,seekAt:index,held:true,focus:{label:record.label,markers},paused:t,start:t-index/.03};
   panel.close();dirty=true;hudKey=''
