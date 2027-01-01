@@ -1,3 +1,4 @@
+const {test}=require('node:test');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright'),{fixture,A,B,C,MINOR}=require('./arcade-rooms-fixture.cjs');
 const root=path.join(__dirname,'..');
@@ -11,9 +12,9 @@ window.arcadeTest={actions:sr,render:H,auth:D,state:g,client:S,rooms:()=>worldAr
 g.tab='friends';H();
 `+world.slice(world.indexOf('</script>',boot));
 world=world.replace('</head>','<script src="/shared/games/game-entry.js" defer></script><script src="/features/arcade/arcade-rooms.js"></script><script src="/games/matgo/matgo-access.js"></script><script src="/games/matgo/matgo-bridge.js"></script></head>');
-const partyWorld=world.replace("g.tab='friends';H();","g.tab='hub';H();")
- .replace('</head>','<script src="/features/home/agit-hub.js"></script><script src="/features/home/party-rooms.js"></script><script src="/features/home/party-home.js"></script></head>');
-(async()=>{
+const partyWorld=world.replace("g.tab='friends';H();","sr.tab({tab:'hub'});")
+ .replace('</head>','<script src="/features/home/agit-hub.js"></script><script src="/features/home/party-rooms.js"></script><script src="/app/world/world-group-tab.js"></script></head>');
+async function runRooms(exercise){
  const f=await fixture();const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});
  const errors=[];
  async function screen(actor,width=390,partyUrl=null){
@@ -48,7 +49,7 @@ const partyWorld=world.replace("g.tab='friends';H();","g.tab='hub';H();")
       rpc:(name,params)=>name==='arcade_room_service'?roomFixture('arcade',fixtureActor,params):Promise.resolve({data:{age:minor?11:36,adult_eligible:!minor,locked:true}}),
       functions:{invoke:(_,{body})=>roomFixture('matgo',fixtureActor,body)},channel,removeChannel(){},
       from(table){const p={table,eq:[],in:[],single:false};const q={select(){return q},eq(k,v){p.eq.push([k,v]);return q},in(k,v){p.in.push([k,v]);return q},gt(){return q},order(){return q},limit(){return q},or(){return q},maybeSingle(){p.single=true;return q},then(resolve,reject){return roomFixture('from',fixtureActor,p).then(resolve,reject)}};return q;}};
-    window.fixtureClient=client;window.supabase={createClient:()=>client};
+    window.OjjudaGetClient=async()=>client;window.fixtureClient=client;window.supabase={createClient:()=>client};
   },{actor,minor:actor===MINOR});
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
@@ -61,13 +62,17 @@ const partyWorld=world.replace("g.tab='friends';H();","g.tab='hub';H();")
   });
   const page=await context.newPage();page.setDefaultTimeout(8000);
   await page.goto(partyUrl||'https://fixture.test/world.html');await page.waitForFunction(()=>window.arcadeTest);
-  if(partyUrl){await page.locator('[data-party-home]').waitFor();return {page,context};}
+  if(partyUrl){await page.locator('#world-group-tab .directory-lobby').waitFor();return {page,context};}
   await page.evaluate(async()=>{OjjudaMatgoAccess.configure(arcadeTest.client);await OjjudaMatgoAccess.check().catch(()=>{});arcadeTest.actions['enter-place']({id:'arcade'});await arcadeTest.rooms().refresh();});
   await page.waitForFunction(()=>arcadeTest.state.place.joined);
   return {page,context};
  }
  const refresh=page=>page.evaluate(()=>arcadeTest.rooms().refresh());
- try{
+ try{await exercise({f,screen,refresh,errors});}
+ finally{await browser.close();await f.close();}
+}
+
+test('Arcade games, matching, access and cancellation',()=>runRooms(async({f,screen,refresh,errors})=>{
   // Exercise every game menu and the actual board engines using two authenticated browser contexts.
   for(const kind of ['chess','janggi','carom4','carom3','pool8','matgo']){
     const a=await screen(A),b=await screen(B);
@@ -155,12 +160,15 @@ const partyWorld=world.replace("g.tab='friends';H();","g.tab='hub';H();")
   await a.context.close();await b.context.close();assert.deepEqual(errors,[]);
   console.log('PASS: all 6 game rooms appear in the independent room list, public chat is absent, legacy callbacks preserve rooms, Matgo creation/return keeps waiting room, two browsers launch the same game, responsive widths, drafts, filters, cancellation, age and logout.');
 
+}));
+
+test('Group directory invitation opens the exact room and waits for both players',()=>runRooms(async({f,screen,refresh,errors})=>{
   // The link should open a specific room without entering it on the recipient's behalf.
-  await f.db.exec("update ojjuda_arcade_internal.rooms set created_at=created_at-interval '2 minutes'");
   const host=await screen(A,390,'https://fixture.test/world.html?tab=hub');
   const hostPage=host.page;
   await hostPage.evaluate(()=>{Object.defineProperty(navigator,'share',{value:async({url})=>window.shared=url})});
-  await hostPage.locator('.party-start [data-arcade-action=create]').click();
+  await hostPage.locator('#world-group-tab .directory-lobby').click();
+  await hostPage.locator('#party-room-panel[open] [data-arcade-action=create]').click();
   await hostPage.locator('#arcade-room-form select[name=kind]').selectOption('chess');
   await hostPage.locator('#arcade-room-form button[type=submit]').click();
   await hostPage.locator('.arcade-home [data-party-invite]').waitFor();
@@ -183,5 +191,4 @@ const partyWorld=world.replace("g.tab='friends';H();","g.tab='hub';H();")
   assert.deepEqual(errors,[]);
   console.log('PASS two browsers, home -> create -> share -> filtered invitation -> explicit join -> same chess game');
   await host.context.close();await joining.context.close();
- }finally{await browser.close();await f.close();}
-})().catch(error=>{console.error(error);process.exitCode=1;});
+}));

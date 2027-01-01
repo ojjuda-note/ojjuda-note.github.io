@@ -75,8 +75,8 @@ test('password membership in the group tab, incoming invitations and owner contr
       await password.fill('처음');await password.press('Enter');
       await page.getByText('회원 전용 기록').waitFor();
       assert.deepEqual(await page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}})),{
-        local:{'ojjuda:agit:last-group:30000000-0000-4000-8000-000000000003':roomId},session:{}
-      },'only the room identifier is remembered, never the password');
+        local:{},session:{}
+      },'neither the room identifier nor its password is stored');
       assert.ok(!decodeURIComponent(page.url()).includes('처음'));
       await page.locator('[data-action=home]').click();await page.locator('[data-room]').click();
       await page.getByText('회원 전용 기록').waitFor();

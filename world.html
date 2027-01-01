@@ -124,19 +124,6 @@
 }
 </script>
 <script src="/app/world/world-themes.js?v=20261208-hangeul-zu1"></script>
-<script>
-(() => {
-  const params = new URLSearchParams(location.search);
-  if ((params.get('tab') || 'hub') !== 'hub' || location.hash ||
-      [...params.keys()].some(key => !['tab', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].includes(key))) return;
-  const art = document.createElement('link');
-  art.rel = 'preload';
-  art.as = 'image';
-  art.fetchPriority = 'high';
-  art.href = '/features/home/party-night.webp?v=1';
-  document.head.append(art);
-})();
-</script>
 <script src="/shared/diagnostics/diagnostics.js?v=20261201-park-cleanup1" defer></script>
 <link rel="stylesheet" href="/shared/auth/signup-identity.css?v=20261106-source-folders1">
 <script src="/shared/auth/signup-identity.js?v=20261205-adult-year1" defer></script>
@@ -378,17 +365,17 @@ window.OjjudaMoleRound ??= (() => {
 </style>
 <link rel="stylesheet" href="/app/world/world-together-tab.css?v=20261214-tabs1">
 <script src="/app/world/world-together-tab.js?v=20261227-back1" defer></script>
-<script src="/app/world/world-group-tab.js?v=20270101-independent2" defer></script>
-<script src="/app/world/world-navigation.js?v=20261223-livefix3" defer></script>
+<script src="/app/world/world-group-tab.js?v=20270101-group-home1" defer></script>
+<script src="/app/world/world-navigation.js?v=20270101-group-home1" defer></script>
 <script src="/app/world/world-pull-refresh.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/destination-banners.css?v=20261204-outing-banners1">
-<link rel="stylesheet" href="/features/home/agit-hub.css?v=20261230-independent1">
+<link rel="stylesheet" href="/features/home/agit-hub.css?v=20270101-group-home1">
 <script defer src="/shared/brand/day-context.js?v=20261226-ux1"></script>
-<script src="/features/home/agit-hub.js?v=20270101-independent2" defer></script>
+<script src="/features/home/agit-hub.js?v=20270101-group-home1" defer></script>
 <script src="/features/home/stack-week.js?v=20261216-fresh1" defer></script>
 <script type="module" src="/features/home/location-warmup.mjs?v=20261214-agit-device1"></script>
 <link rel="stylesheet" href="/features/home/agit-welcome.css?v=20261204-agit-design1">
-<link rel="stylesheet" href="/features/home/entry-design.css?v=20261204-agit-design1">
+<link rel="stylesheet" href="/features/home/entry-design.css?v=20270101-group-home1">
 <script src="/features/home/agit-welcome.js?v=20261230-independent1" defer></script>
 
 <link rel="stylesheet" data-world-feature="photo" data-href="/features/profile/world-profile-photo.css?v=20261125-local-settings1">
@@ -520,7 +507,7 @@ window.OjjudaMoleRound ??= (() => {
 
 <script src="/games/matgo/matgo-bridge.js?v=20261220-night14" defer></script>
 <link rel="stylesheet" href="/features/arcade/arcade-rooms.css?v=20261120-service-actions2">
-<script src="/features/arcade/arcade-rooms.js?v=20261223-seats1" defer></script>
+<script src="/features/arcade/arcade-rooms.js?v=20270101-group-home1" defer></script>
 <link rel="stylesheet" href="/shared/viewport/mobile-viewport.css?v=20261106-source-folders1">
 <script src="/shared/viewport/mobile-viewport.js?v=20261213-nav" defer></script>
 <link rel="stylesheet" href="/shared/brand/brand-copy.css?v=20261106-source-folders1">
@@ -576,12 +563,12 @@ window.OjjudaMoleRound ??= (() => {
 <link rel="stylesheet" href="/shared/games/arcade-return.css?v=20261112-arcade-entry-return1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/shared/share/page-share.css?v=20261119-main-invite1">
 <link rel="stylesheet" href="/shared/brand/service-header.css?v=20261213-touch1">
-<link rel="stylesheet" href="/features/home/party-home.css?v=20270101-independent2">
-<script src="/features/home/party-rooms.js?v=20261220-party1" defer></script>
+<link rel="stylesheet" href="/features/home/party-rooms.css?v=20270101-group-home1">
+<script src="/features/home/party-rooms.js?v=20270101-group-home1" defer></script>
 <link rel="stylesheet" href="/features/home/party-spaces.css?v=20261226-evening3">
 <script src="/features/home/party-spaces.js?v=20261226-directory1" defer></script>
 <script src="/shared/art/cozy-scenes.js?v=20261118-cozy100-1" defer></script>
-<script src="/features/home/party-home.js?v=20270101-independent2" defer></script>
+<script src="/features/home/agit-sky.js?v=20270101-group-home1" defer></script>
 <script src="/shared/auth/invite-referral.js?v=20261119-invite-referral1" defer></script>
 <script src="/shared/share/page-share.js?v=20261130-partyroom1" defer></script>
 <script defer src="/shared/viewport/connection-status.js?v=20261213"></script>
@@ -613,7 +600,7 @@ body:has(.space-arcade, #bd-menu, #gov, #yut-entry, .tour-game-dialog[open]) #oj
 </style>
 <style>#bd-root .bd-svg{touch-action:none!important}#bd-root [data-act="bd-sq"]{touch-action:none;stroke-width:3px}</style>
 <script defer src="/shared/brand/dongji.js?v=20261222"></script>
-<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20261230-independent1">
+<link rel="stylesheet" href="/shared/brand/app-directory.css?v=20270101-group-home1">
 <script defer src="/shared/brand/app-directory.js?v=20261230-independent1"></script>
 <link rel="stylesheet" href="/shared/brand/mobile.css?v=20261223-warm2">
 <link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
@@ -647,8 +634,7 @@ try{localStorage.removeItem("ojjuda-pet-talk");localStorage.removeItem("ojjuda-p
 window.OjjudaWordMask?.watchInputs(document,"#p-nick,#p-bio,#fd-name,#d-title,#d-body,#g-text,#i-text,#m-cap,#r-text,#am-nick,#o-nick");
 var vm=Object.defineProperty;var Cc=(t,e)=>{for(var o in e)vm(t,o,{get:e[o],enumerable:!0})};var Jn=[["all","전체 공개"],["friends","친구만"],["me","나만 보기"]],Tc={all:"전체 공개",friends:"친구만",me:"나만 보기"};var ba={checkin:1};var gr="ojjuda-world-v1",z=(t,e=document)=>e.querySelector(t),Pr=(t,e=document)=>[...e.querySelectorAll(t)],w=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),$t=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);var qt=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),Xt=()=>{let t=new Date;return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()};function wo(t){let e=(Date.now()-t)/1e3;if(e<60)return"방금 전";if(e<3600)return Math.floor(e/60)+"분 전";if(e<86400)return Math.floor(e/3600)+"시간 전";if(e<604800)return Math.floor(e/86400)+"일 전";let o=new Date(t);return o.getMonth()+1+"월 "+o.getDate()+"일"}function wa(t){let e=Math.round(t||0);return Math.floor(e/60)+":"+String(e%60).padStart(2,"0")}function Kt(t,e,o){let r=t.charCodeAt(t.length-1);return r>=44032&&r<=55203?t+((r-44032)%28?e:o):t+o}var Ic=["#F0679A","#4B82F0","#1FA488","#D99A00","#8A6BEF","#E8795A"];function br(t){let e=0;for(let o of String(t))e=e*31+o.charCodeAt(0)>>>0;return Ic[e%Ic.length]}var co={morning:["#FFD6C4","#FFF0E4"],day:["#B9DEFF","#EAF5FF"],evening:["#FFB08C","#C8A8FF"],night:["#1B2052","#3A3E86"]};function vo(){let t=new Date().getHours();return t>=5&&t<9?"morning":t>=9&&t<17?"day":t>=17&&t<20?"evening":"night"}function Oc(t,e,o){let r=window.supabase,c=window.ojjudaSupabase;if(c?.auth)return c;return!r||!r.createClient?(console.error("Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."),null):(window.ojjudaSupabase=r.createClient(t,e,o))}var Hc=import.meta.env||{},Qc=typeof window<"u"&&window.OJJUDA_CONFIG||{},Pc=Hc.VITE_SUPABASE_URL||Qc.supabaseUrl,Nc=Hc.VITE_SUPABASE_KEY||Qc.supabaseKey,S=Pc&&Nc?Oc(Pc,Nc):null;window.OjjudaMatgoAccess?.configure(S);var D={online:!1,user:null};window.OjjudaCharge?.install({client:S,getUserId:()=>D.user?.id||null,source:"world",onBalance:(coins,userId)=>{if(D.user?.id!==userId)return;$.coins=coins;I();qf();worldParkNotes?.refreshBalance()}});var worldMatgoWalletRequest=0;window.OjjudaMatgoWalletChanged=async()=>{const owner=D.online?D.user?.id:null,request=++worldMatgoWalletRequest;if(!owner)return;try{let{data:r,error:e}=await S.from("user_private").select("coins").eq("user_id",owner).maybeSingle();if(request===worldMatgoWalletRequest&&D.online&&D.user?.id===owner&&!e&&Number.isSafeInteger(r?.coins)&&r.coins>=0){$.coins=r.coins;I();H()}}catch{}};try{window.OjjudaDiagnostics?.bindAuth(S,()=>D.user?.id||null)}catch{}var $e=()=>ie("user");var Io={profanity:["씨발","시발","씨바","씨빨","씨팔","시팔","쓰발","씨벌","ㅅㅂ","ㅆㅂ","ㅆ발","ㅅ발","병신","븅신","빙신","ㅂㅅ","ㅄ","개새끼","개새기","개색","개섀","개쉑","개쉐","좆","좃","존나","졸라","ㅈㄴ","지랄","ㅈㄹ","염병","썅","씹새","씹년","씹할","씹창","니미","느금","니애미","니에미","엠창","애미뒤","후레자식","호로새","미친년","미친놈","미친새","또라이","등신","닥쳐","fuck","shit","bitch","asshole","motherfucker","cunt","bastard","wtf"],sexual:["섹스","쎅스","섹쓰","sex","야동","포르노","porn","자위","딸딸이","오르가즘","애널","펠라","보짓","자짓","보지털","자지털","성매매","조건만남","원조교제","몸캠","노출사진","야설","음란","강간","성폭행","질싸","사까시","섹파","꼴려","꼴린다","발기"],drugs:["마약","대마","필로폰","히로뽕","메스암페타민","코카인","헤로인","엑스터시","케타민","펜타닐","아편","환각제","마리화나","떨액","cocaine","heroin","methamphetamine","marijuana","fentanyl","ketamine","lsd"]},Hm=["시발점","시발역","마약김밥","마약떡볶이","마약옥수수","마약토스트","마약계란","마약베개","마약쿠션","마약빵","대마도","자위대","자위권","발기인","발기문"],as=t=>String(t||"").toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-z]/g,""),is=[],ns=[],wordBase=null,wordAllowLoaded=false,Fi=new Set,Qm=Object.values(Io).flat();function po(t){let e=as(t);if(!e)return null;for(let o of Hm.concat(ns)){let r=as(o);r&&(e=e.split(r).join(""))}for(let o of Qm.concat(is)){if(Fi.has(o))continue;let r=as(o);if(r&&e.includes(r))return o}return null}async function Gc(){if(!D.online)return!1;try{let[t,e,o]=await Promise.all([S.from("banned_words").select("word"),S.from("banned_allow").select("phrase"),S.from("banned_base").select("word,active")]);return!o.error&&o.data&&(Fi=new Set(o.data.filter(r=>r.active===false).map(r=>r.word)),wordBase=o.data.map(r=>r.word)),!t.error&&t.data&&(is=t.data.map(r=>r.word)),!e.error&&e.data&&(ns=e.data.map(r=>r.phrase),wordAllowLoaded=true),!0}catch{return!1}}var Vc=(t,e)=>{e?Fi.add(t):Fi.delete(t)},ki=(t,e)=>{t&&(is=t),e&&(ns=e,wordAllowLoaded=true)};function Ma(t){t.avatar={};t.rooms=[{id:"main",kind:"bedroom",name:"우리집",items:[]}];t.roomIdx=0;t.room=t.rooms[0];t.owned=[];t.tvMedia=null;delete t.curRoomId;return t}var gu={arcade:'<path d="M7 7h10a4 4 0 0 1 3.9 3.1l1 5a2.8 2.8 0 0 1-4.7 2.6L15 16H9l-2.2 1.7a2.8 2.8 0 0 1-4.7-2.6l1-5A4 4 0 0 1 7 7Z"/><path d="M6 11v4M4 13h4"/><circle cx="16" cy="11" r=".8" fill="currentColor"/><circle cx="18" cy="14" r=".8" fill="currentColor"/>',group:'<circle cx="9" cy="8" r="3"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3.5 4.8V20"/>',home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="14.5" cy="12" r=".9" fill="currentColor"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',clip:'<path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',teleport:'<path d="M13 2 4 14h7l-1 8 10-13h-7z"/>',wave:'<path d="M2 15c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3M2 9c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/>',park:'<path d="M12 3 5 12h3l-3 5h6v4h2v-4h6l-3-5h3L12 3Z"/>',gear:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="2"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8M5.6 18.4l2.8-2.8m7.2-7.2 2.8-2.8"/>',life:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h3M8 16h6"/>',chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>'},ie=(t,e=22)=>`<svg viewBox="0 0 24 24" width="${e}" height="${e}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/assets/design/interface.svg?v=20261126-group-icon1#${t}"/></svg>`,Hr=()=>'<span class="cz" aria-hidden="true"><i>ZU</i></span>',ys=[{id:"arcade",label:"오락실",ic:"arcade"},{id:"my",label:"설정",ic:"gear"}],ud;
 function worldMainTab(){return g.tab==="place"?(["park","arcade"].includes(g.place?.id)?g.place.id:"friends"):g.tab==="deco"?"home":g.tab;}
-// The Agit hub is separate from the legacy personal-room "home" route.
-ys.unshift({id:"hub",label:"오쭈다 라운지",ic:"home"});
+ys.unshift({id:"group",label:"그룹 목록",ic:"home"});
 const parkNavigationItems=[
  {id:'feed',label:'오쭈다 마음',ic:'park'},
  {id:'mine',label:'내 카드',ic:'user'},
@@ -663,14 +649,14 @@ function worldNavigationMarkup(side=false){
  return (park?parkNavigationItems:ys).map(item=>{
   const together=!park&&item.id==='my'
    ? '<a class="agit-together-link'+(side?' navbtn':'')+'" href="/doori/" data-tab="together" aria-label="오쭈다 나들이"'+(current==='together'?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21 3.7 12.6C-1.5 7 5.4.2 10.5 5.1L12 6.6l1.5-1.5C18.6.2 25.5 7 20.3 12.6Z"/></svg><span>나들이</span>'+mark('together')+'</a>' : '';
-  const selected=current===item.id||(!park&&current==='group'&&item.id==='hub');
+  const selected=current===item.id;
   const action=park?`data-park-action="${item.id}"`:`data-act="tab" data-tab="${item.id}"`;
-  return together+`<button type="button" class="${side?'navbtn':''}${selected?' on':''}" ${action}${selected?' aria-current="page"':''}>${ie(item.ic)}<span>${!park&&item.id==='hub'&&isAgitMember()?"그룹 목록":item.label}</span>${mark(item.id)}${park?'':Uf(item.id)}</button>`;
+  return together+`<button type="button" class="${side?'navbtn':''}${selected?' on':''}" ${action}${selected?' aria-current="page"':''}>${ie(item.ic)}<span>${item.label}</span>${mark(item.id)}${park?'':Uf(item.id)}</button>`;
  }).join('');
 }
 let agitHomeGreeting=null;
 function showAgitHomeGreeting(owner,greeting,day){
- const copy=document.querySelector('#agit-hub-view [data-agit-home-copy]');
+ const copy=document.querySelector('#agit-directory-activities [data-agit-home-copy]');
  if(!copy||!isAgitMember()||D.user?.id!==owner)return false;
  agitHomeGreeting={owner,day,text:greeting.title+' '+greeting.body};
  copy.textContent=agitHomeGreeting.text;
@@ -681,16 +667,15 @@ function canStackWeek(){
  return isAgitMember() && !!_r.stacker &&
   !(_r.stacker.age>=19) && worldPlayFeatureAllowed('stacker');
 }
-function stampPartyVisit(entering=false){
- if(!window.OjjudaPartyHome||(!entering&&g.tab!=='hub')||document.hidden||!isAgitMember()||ua!==D.user.id||!de||pi!==$)return false;
+function stampPartyVisit(){
+ if(g.tab!=='group'||document.hidden||!isAgitMember()||ua!==D.user.id||!de||pi!==$)return false;
  if(!window.OjjudaAgitHub?.stamp($.settings))return false;
  backUpAgitProgress();
  Ti();
  void flushAgitProgress();
  return true;
 }
-function AgitHub(){
- stampPartyVisit();
+function directoryActivityMarkup(challenge=false){
  const weekly=canStackWeek(), owner=D.user?.id;
  if(weekly)window.OjjudaStackWeek?.mount(owner,async()=>{
   const controller=new AbortController();
@@ -700,26 +685,22 @@ function AgitHub(){
    return await Promise.race([typeof query.abortSignal==='function'?query.abortSignal(controller.signal):query,
     new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error('stack_week_timeout'));controller.abort();},4500);})]);
   } finally {clearTimeout(timer);}
- },()=>D.user?.id===owner&&canStackWeek()&&g.tab==='hub');
- return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{weekly,challenge:weekly && new URLSearchParams(location.search).has("stackWeek"),owner:D.user?.id,guest:!isAgitMember(),greeting:agitHomeGreeting?.owner===D.user?.id && agitHomeGreeting?.day===window.OjjudaAgitHub.kstDate()?agitHomeGreeting.text:null})||'<section class="agit-panel">오쭈다 라운지를 불러오는 중이에요.</section>';}
+ },()=>D.user?.id===owner&&canStackWeek()&&g.tab==='group');
+ const greeting=agitHomeGreeting?.owner===owner && agitHomeGreeting?.day===window.OjjudaAgitHub?.kstDate()?agitHomeGreeting?.text:null;
+ return window.OjjudaAgitHub?.markup($.settings,_r,undefined,{weekly,challenge,expanded:true,owner,guest:!isAgitMember(),greeting})||'<p role="status">미션을 불러오지 못했어요. 다시 불러와 주세요.</p>';
+}
 function worldGroupFallback(){
  if(window.OjjudaGroupTab)return '';
  return '<section class="panel" data-group-unavailable aria-label="그룹"><h2 class="h2">그룹</h2><p role="status">그룹 화면을 불러오지 못했어요. 다시 불러와 주세요.</p><button type="button" class="btn pri" data-act="group-retry">다시 불러오기</button></section>';
 }
 function refreshAgitHub(){
- const host=z('#agit-hub-view');
- if(!host||g.tab!=='hub')return;
- const expanded=Array.from(host.querySelectorAll?.('.agit-fold[open]')||[],panel=>panel.id);
- const sheet=host.querySelector?.('.party-sheet[open]:not(#party-room-panel)')?.id;
- host.outerHTML=AgitHub();
- if(window.OjjudaPartyRooms)syncWorldArcadeRooms();
- if(sheet && !host.isConnected)document.getElementById(sheet)?.showModal();
- for(const id of expanded){
-  const panel=document.getElementById(id);
-  if(panel)panel.open=true;
- }
+ const host=z('#agit-directory-activities');
+ if(!host||g.tab!=='group')return;
+ const folds=new Map(Array.from(host.querySelectorAll?.('.agit-fold')||[],panel=>[panel.id,panel.open]));
+ host.innerHTML=directoryActivityMarkup();
+ for(const panel of host.querySelectorAll?.('.agit-fold')||[])if(folds.has(panel.id))panel.open=folds.get(panel.id);
 }
-function M(t,duration=2800){let e=z("#toast");e.textContent=t,e.classList.add("show"),clearTimeout(ud),ud=setTimeout(()=>e.classList.remove("show"),duration)}function ct(t,e){worldBoardScreenStop?.();worldBoardScreenStop=null;let o=z("#modal-root");g.lastFocus=document.activeElement,o.innerHTML=`<div class="modal-bg" data-act="bg-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${w(e||"")}">${t}</div></div>`;if(o.querySelector("[data-world-board]"))o.firstElementChild.classList.add("world-board-screen","arcade-game-view");Sa(o);let r=o.querySelector("textarea,input,.btn.pri,button");r&&r.focus({preventScroll:!0})}function dt(){worldBoardScreenStop?.();worldBoardScreenStop=null;let t=z("#modal-root");Pr("video",t).forEach(e=>e.pause()),t.innerHTML="",g.lastFocus&&g.lastFocus.isConnected&&g.lastFocus.focus({preventScroll:!0})}function Tt(t,e,o){g.confirmFn=o,ct(`<div class="mhead"><h3>${w(t)}</h3></div><div class="mfoot"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="confirm-ok">${w(e)}</button></div>`,t)}function gd(){if(window.OjjudaThemes?.syncAppearance){window.OjjudaThemes.syncAppearance();return}let t=document.documentElement;t.dataset.accent="pink";window.matchMedia?.("(prefers-color-scheme: dark)").matches?t.dataset.theme="dark":delete t.dataset.theme}var hd='<svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg>',Oo=(t=!1,e="div")=>(t?`<${e} class="brand ojjuda-service-brand"><button class="brand-home ojjuda-service-home" ${worldMainTab()==='park'?'data-park-action="feed" aria-label="오쭈다 마음 홈"':'data-act="tab" data-tab="hub" data-party="1" aria-label="오쭈다 라운지로 가기" title="라운지 홈"'}>${hd}<span class="logo-word ojjuda-service-word">오쭈다 <span class="logo-world ojjuda-service-name">${worldMainTab()==='park'?'마음':'라운지'}</span></span></button><button type="button" class="beta ojjuda-service-beta" data-act="feedback-open" aria-label="베타 · 오류 신고" aria-haspopup="dialog" title="오류 신고">오류 신고</button></${e}>`:`<${e} class="brand">${hd}<span class="logo-word">오쭈다 <span class="logo-world">라운지</span></span></${e}>`)+(!t?`<p class="ojjuda-copy ojjuda-copy--world">오늘 하루 어땠나요? 괜찮았나요</p>`:"");function maskWorldText(t){return window.OjjudaWordMask?.maskText(String(t??""),{words:(wordBase||Qm).filter(word=>!Fi.has(word)).concat(is),allow:wordAllowLoaded?ns:Hm})??String(t??"")}function qi(t){if(!t)return t;t.avatar={};t.room={id:"main",kind:"bedroom",name:"우리집",items:[]};t.rooms=[t.room];return t}function Ao(){return{v:1,me:{nick:"오쭈다",bio:"잠깐 쉬어가도 좋은 곳",mood:"😊",moodText:"오늘도 반가워요"},avatar:{},room:{id:"main",kind:"bedroom",name:"우리집",items:[]},diary:[],album:[],guestbook:[],intros:[],tvMedia:null,coins:0,econ2:!0,lastCheckin:null,owned:[],visits:{today:0,total:0,day:null},settings:{accent:"pink",theme:"system",defaultVis:"all",notify:{guestbook:!0,friend:!0,comment:!0}},friends:[],sent:[],blocked:[]}}function zi(){try{let t=localStorage.getItem(gr);if(t){let e=JSON.parse(t);if(e&&e.v===1)return e}}catch{}return null}function wu(){let t=zi()||Ao();return bd(t),t.econ2||(typeof t.coins=="number"&&(t.coins=Math.ceil(t.coins/10)),t.econ2=!0,setTimeout(()=>{try{I()}catch{}},0)),Array.isArray(t.friends)&&(t.friends=t.friends.map(qi)),Ma(t)}function bd(t){if(!t)return t;t.friends=Array.isArray(t.friends)?t.friends.filter(friend=>friend&&!/^f\d+$/.test(friend.id||"")):[];delete t.petBank;delete t.themeBackup;return t}var $=wu();$.blocked=$.blocked||[];var g={tab:"arcade",visiting:null,sec:"diary",albumFilter:"all",decoMode:"room",ptab:"floor",sel:null,drag:null,tapStart:null,visitPos:{gx:4,gy:6},visited:new Set,pendingFile:null,profileDraft:null,memOnly:!1,stageEdit:!1,place:null,placeT:null,ptap:null},yd=!0,$s=null;function xd(t){yd=t}function $d(t){$s=t}function Ti(){if(yd)try{localStorage.setItem(gr,JSON.stringify($,(t,e)=>t==="room"&&e===$.room?void 0:e))}catch{g.warned||(g.warned=!0,M("저장 공간이 부족해서 일부 변경이 저장되지 않았어요"))}$s&&$s()}function Fs(t){for(let e of Object.keys($))delete $[e];Object.assign($,t),$.econ2=!0,bd($),$.blocked=$.blocked||[],Array.isArray($.friends)&&($.friends=$.friends.map(qi)),Ma($)}function I(){clearTimeout(g.saveT),g.saveT=setTimeout(Ti,200)}window.addEventListener("pagehide",Ti);var La=()=>$.guestbook.filter(t=>!t.read&&!t.hidden).length;var vu="id,nickname,bio,mood,mood_text,avatar,room,visits_today,visits_total,visits_day,profile_photo_path",ks=()=>vu+(D.doorReady?",door_closed":"");async function Fd(){D.doorReady===void 0&&(D._doorP||(D._doorP=S.from("profiles").select("door_closed").limit(1).then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1})),await D._doorP)}var kd=t=>new Date(t).getTime(),ws=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),je=()=>D.user.id;function Fe(t){if(t.error)throw t.error;return t.data}function Ri(t){return{today:t.visits_day===ws()&&t.visits_today||0,total:t.visits_total||0}}var vs=t=>({id:t.id,from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body,secret:t.secret,reply:t.reply||"",hidden:t.hidden,read:t.is_read,at:kd(t.created_at)}),Es=t=>({from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body}),P={loaded:!1,loading:null,at:0,friends:[],rel:new Map,incoming:[],outgoing:[],feed:[],results:null,q:""};async function ke(){
+function M(t,duration=2800){let e=z("#toast");e.textContent=t,e.classList.add("show"),clearTimeout(ud),ud=setTimeout(()=>e.classList.remove("show"),duration)}function ct(t,e){worldBoardScreenStop?.();worldBoardScreenStop=null;let o=z("#modal-root");g.lastFocus=document.activeElement,o.innerHTML=`<div class="modal-bg" data-act="bg-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${w(e||"")}">${t}</div></div>`;if(o.querySelector("[data-world-board]"))o.firstElementChild.classList.add("world-board-screen","arcade-game-view");Sa(o);let r=o.querySelector("textarea,input,.btn.pri,button");r&&r.focus({preventScroll:!0})}function dt(){worldBoardScreenStop?.();worldBoardScreenStop=null;let t=z("#modal-root");Pr("video",t).forEach(e=>e.pause()),t.innerHTML="",g.lastFocus&&g.lastFocus.isConnected&&g.lastFocus.focus({preventScroll:!0})}function Tt(t,e,o){g.confirmFn=o,ct(`<div class="mhead"><h3>${w(t)}</h3></div><div class="mfoot"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="confirm-ok">${w(e)}</button></div>`,t)}function gd(){if(window.OjjudaThemes?.syncAppearance){window.OjjudaThemes.syncAppearance();return}let t=document.documentElement;t.dataset.accent="pink";window.matchMedia?.("(prefers-color-scheme: dark)").matches?t.dataset.theme="dark":delete t.dataset.theme}var hd='<svg class="logo-mark ojjuda-theme-logo ojjuda-service-logo" viewBox="-16 -16 544 544" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M100 0H354Q369 0 381 12L499 130Q512 143 512 165V428Q512 512 428 512H84Q0 512 0 428V100Q0 0 100 0Z"/>  <path fill="#FFF" d="M346 37Q346 22 358 31L476 149Q485 161 470 161H395Q346 161 346 112Z"/>  <path d="M108 290Q256 420 404 290" fill="none" stroke="#FFF" stroke-width="60" stroke-linecap="round"/></svg>',Oo=(t=!1,e="div")=>(t?`<${e} class="brand ojjuda-service-brand"><button class="brand-home ojjuda-service-home" ${worldMainTab()==='park'?'data-park-action="feed" aria-label="오쭈다 마음 홈"':'data-act="tab" data-tab="group" aria-label="오쭈다 라운지로 가기" title="라운지 홈"'}>${hd}<span class="logo-word ojjuda-service-word">오쭈다 <span class="logo-world ojjuda-service-name">${worldMainTab()==='park'?'마음':'라운지'}</span></span></button><button type="button" class="beta ojjuda-service-beta" data-act="feedback-open" aria-label="베타 · 오류 신고" aria-haspopup="dialog" title="오류 신고">오류 신고</button></${e}>`:`<${e} class="brand">${hd}<span class="logo-word">오쭈다 <span class="logo-world">라운지</span></span></${e}>`)+(!t?`<p class="ojjuda-copy ojjuda-copy--world">오늘 하루 어땠나요? 괜찮았나요</p>`:"");function maskWorldText(t){return window.OjjudaWordMask?.maskText(String(t??""),{words:(wordBase||Qm).filter(word=>!Fi.has(word)).concat(is),allow:wordAllowLoaded?ns:Hm})??String(t??"")}function qi(t){if(!t)return t;t.avatar={};t.room={id:"main",kind:"bedroom",name:"우리집",items:[]};t.rooms=[t.room];return t}function Ao(){return{v:1,me:{nick:"오쭈다",bio:"잠깐 쉬어가도 좋은 곳",mood:"😊",moodText:"오늘도 반가워요"},avatar:{},room:{id:"main",kind:"bedroom",name:"우리집",items:[]},diary:[],album:[],guestbook:[],intros:[],tvMedia:null,coins:0,econ2:!0,lastCheckin:null,owned:[],visits:{today:0,total:0,day:null},settings:{accent:"pink",theme:"system",defaultVis:"all",notify:{guestbook:!0,friend:!0,comment:!0}},friends:[],sent:[],blocked:[]}}function zi(){try{let t=localStorage.getItem(gr);if(t){let e=JSON.parse(t);if(e&&e.v===1)return e}}catch{}return null}function wu(){let t=zi()||Ao();return bd(t),t.econ2||(typeof t.coins=="number"&&(t.coins=Math.ceil(t.coins/10)),t.econ2=!0,setTimeout(()=>{try{I()}catch{}},0)),Array.isArray(t.friends)&&(t.friends=t.friends.map(qi)),Ma(t)}function bd(t){if(!t)return t;t.friends=Array.isArray(t.friends)?t.friends.filter(friend=>friend&&!/^f\d+$/.test(friend.id||"")):[];delete t.petBank;delete t.themeBackup;return t}var $=wu();$.blocked=$.blocked||[];var g={tab:"arcade",visiting:null,sec:"diary",albumFilter:"all",decoMode:"room",ptab:"floor",sel:null,drag:null,tapStart:null,visitPos:{gx:4,gy:6},visited:new Set,pendingFile:null,profileDraft:null,memOnly:!1,stageEdit:!1,place:null,placeT:null,ptap:null},yd=!0,$s=null;function xd(t){yd=t}function $d(t){$s=t}function Ti(){if(yd)try{localStorage.setItem(gr,JSON.stringify($,(t,e)=>t==="room"&&e===$.room?void 0:e))}catch{g.warned||(g.warned=!0,M("저장 공간이 부족해서 일부 변경이 저장되지 않았어요"))}$s&&$s()}function Fs(t){for(let e of Object.keys($))delete $[e];Object.assign($,t),$.econ2=!0,bd($),$.blocked=$.blocked||[],Array.isArray($.friends)&&($.friends=$.friends.map(qi)),Ma($)}function I(){clearTimeout(g.saveT),g.saveT=setTimeout(Ti,200)}window.addEventListener("pagehide",Ti);var La=()=>$.guestbook.filter(t=>!t.read&&!t.hidden).length;var vu="id,nickname,bio,mood,mood_text,avatar,room,visits_today,visits_total,visits_day,profile_photo_path",ks=()=>vu+(D.doorReady?",door_closed":"");async function Fd(){D.doorReady===void 0&&(D._doorP||(D._doorP=S.from("profiles").select("door_closed").limit(1).then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1})),await D._doorP)}var kd=t=>new Date(t).getTime(),ws=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10),je=()=>D.user.id;function Fe(t){if(t.error)throw t.error;return t.data}function Ri(t){return{today:t.visits_day===ws()&&t.visits_today||0,total:t.visits_total||0}}var vs=t=>({id:t.id,from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body,secret:t.secret,reply:t.reply||"",hidden:t.hidden,read:t.is_read,at:kd(t.created_at)}),Es=t=>({from:t.author_nick,authorId:t.author_id,fromMe:t.author_id===je(),text:t.body}),P={loaded:!1,loading:null,at:0,friends:[],rel:new Map,incoming:[],outgoing:[],feed:[],results:null,q:""};async function ke(){
  syncWorldFriendOwner();
  const owner=P.searchOwner,epoch=P.ownerEpoch;
  if(!owner)return P;
@@ -815,7 +796,7 @@ function Ia(result,request){if(request.owner&&worldRewardCurrent(request)&&reque
 var l0=async(request=worldRewardRequest())=>request.owner&&worldRewardCurrent(request)?Ia(await ja("daily_checkin"),request):{ok:false,reason:"wallet_unavailable"};var Yr=(t,e,o)=>Kt(t,e,o).slice(t.length);
 var F0="ojjuda-samsung-dark-tip",Is=()=>/SamsungBrowser/i.test(navigator.userAgent),fh=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);function Os(){return`<b>색이 이상하게 보이나요?</b> 삼성 인터넷의 다크 모드가 오쭈다 라운지의 색을 바꾸고 있어요.
   아래 메뉴 <b>≡</b> → <b>설정</b> → <b>실험실</b>(Labs) → <b>웹사이트 다크 테마 사용</b>을 켜 주세요.
-  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.85.27-beta";
+  메뉴 이름은 버전마다 조금 다를 수 있어요. 안 보이면 메뉴의 <b>다크 모드</b>를 꺼도 돼요.`}function k0(t){if(!Is()||!t&&!fh())return;try{if(!t&&localStorage.getItem(F0))return}catch{}if(document.getElementById("browser-tip"))return;let e=document.createElement("div");e.id="browser-tip",e.setAttribute("role","note"),e.innerHTML=`<p>${Os()}</p><button type="button" class="btn sm pri" id="browser-tip-ok">알겠어요</button>`,document.body.appendChild(e),document.getElementById("browser-tip-ok").addEventListener("click",()=>{try{localStorage.setItem(F0,"1")}catch{}e.remove()})}var Go="0.85.28-beta";
 const sectionReleases={
   hub:{name:'오쭈다 라운지',version:Go,manifest:'/version.json'},
   arcade:{name:'오락실',version:'1.15.5',manifest:'/features/arcade/version.json'},
@@ -2305,7 +2286,6 @@ function Al(t,options={}){
  }
  if(isAgitMember()&&!(_r[t]?.age>=19)){
   if(_r[t])window.OjjudaAgitHub?.recentGames?.(D.user?.id,t);
-  window.OjjudaPartyHome?.remember(D.user.id,t);
  }
  if(!['festival','restaurants'].includes(t))window.OjjudaGuestAccess?.beginVisit?.();
  if(t==="festival"){
@@ -3247,7 +3227,8 @@ function sectionUpdateMarkup(){
 function Zg(){let t=sectionUpdateMarkup();if(t+=worldNoticeMarkup(),t+='<div data-game-friend-invite-slot></div>',$.bannedUntil&&new Date($.bannedUntil)>new Date){let e=new Date($.bannedUntil);t+=`<div class="notice-bar ban">운영 정책에 따라 ${e.getMonth()+1}월 ${e.getDate()}일 ${e.getHours()}시까지 방명록, 소개글, 댓글, 동네 대화, 친구 신청이 제한돼요.</div>`}return t}function Uf(t){if(t==="my")return'<span class="badge" data-notification-badge hidden aria-hidden="true"></span>';return t==="friends"&&D.online&&P.incoming.length?`<span class="badge">${P.incoming.length}</span>`:""}function Jg(){let t={};return document.querySelectorAll("[data-keep]").forEach(e=>{t[e.dataset.keep]=[e.scrollLeft,e.scrollTop]}),t}function tb(t){for(let e in t){let o=document.querySelector(`[data-keep="${e}"]`);o&&(o.scrollLeft=t[e][0],o.scrollTop=t[e][1])}}
 
 function H(){
- if(!["my","hub","group","together"].includes(g.tab)&&!(g.tab==="place"&&["arcade","park"].includes(g.place?.id))){xf("arcade",undefined,true);return;}
+ if(g.tab==='hub')g.tab='group';
+ if(!["my","group","together"].includes(g.tab)&&!(g.tab==="place"&&["arcade","park"].includes(g.place?.id))){xf("arcade",undefined,true);return;}
  if(worldMainTab()==="park")window.OjjudaAgitWelcome?.close();
  setTimeout(()=>window.OjjudaDecorations?.decorateWorld(),0);
  enterReleaseSection();
@@ -3257,10 +3238,15 @@ function H(){
  let t=Jg();gd();let e=g.tab;
  if(g.placeT){clearInterval(g.placeT);g.placeT=null;}
  if(e!=="place"&&g.place){if(g.place.live)void Vs();g.place=null;}
- let o=Zg()+(e==="place"?Cf():e==="hub"?AgitHub():e==="group"?worldGroupFallback():e==="together"?"":Yg()),r=worldMainTab();
- const memberInvite=(e==='hub'||e==='together')&&isAgitMember();
- renderWorldShell(`<div class="shell">${Dg()}<div class="col"><header class="topbar ojjuda-service-header">${Oo(!0)}<div class="nn-top-actions ojjuda-service-actions">${e==='hub'||['park','arcade','group','together'].includes(r)?`<button class="ojjuda-service-invite" type="button" ${memberInvite?'data-act="agit-invite" aria-haspopup="dialog" aria-label="친구 초대"':`data-share-page="${r==='park'?'park':r==='arcade'?'arcade':r==='group'?'groups':'agit'}" aria-label="${r==='park'?'오쭈다 마음':r==='arcade'?'오락실':r==='group'?'그룹':'오쭈다 라운지'} 초대 링크 공유"`}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span>${memberInvite?'친구 초대':'초대'}</span></button>`:""}<button class="nn-bell" type="button" data-notifications-open aria-label="알림" aria-haspopup="dialog" aria-controls="note-notification-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="nn-dot" data-notification-dot hidden aria-hidden="true"></span></button><button class="coinpill ojjuda-service-balance" type="button" data-ju-charge-open aria-label="보유 ${$.coins.toLocaleString("ko-KR")} ZU, 잔액 열기" title="보유 ${$.coins.toLocaleString("ko-KR")} ZU, 잔액 열기" aria-haspopup="dialog" aria-controls="ju-charge-dialog">${Hr()}<span class="ojjuda-service-amount">${$.coins.toLocaleString("ko-KR")}</span></button><button class="world-account" ${r==='park'?'data-park-action="settings" aria-label="오쭈다 마음 설정"':'data-act="tab" data-tab="my" aria-label="설정 열기" title="설정"'}>${worldProfileAvatar($.me.avatar_url)}</button></div></header><main class="main">${r==='arcade'&&o.includes('space-arcade')?'<p class="party-swipe-tip">오락실 · 오른쪽으로 밀면 라운지</p>':''}${o}</main></div></div>
-  <nav class="bottomnav" aria-label="${r==='park'?'오쭈다 마음 메뉴':'메뉴'}">${worldNavigationMarkup()}</nav>`);window.OjjudaGroupTab?.sync(e,D.online?D.user?.id:null);window.OjjudaTogetherTab?.sync(e,D.online?D.user?.id:null,worldNavigation);let i=z("#pstage");if(i)_f(i);Sa(z("#app")),setTimeout(Ts,600),worldNotifications?.attach(),tb(t),worldNavigation?.sync();worldParkNotes?.sync();resumeScrewScores();restoreWorldProfileFocus(profileFocus);if(g.tab==='my')void resolveWorldProfilePhoto();syncWorldMemberEntry();syncWorldArcadeRooms();window.OjjudaPWA?.refresh()}function In(t,e){if(g.visiting&&g.sec!==t)g.albumFolder="all";g.sec=t,g.albumFilter=e||"all",st();let o=z("#panel");o&&!g.visiting&&window.innerWidth<1200&&o.scrollIntoView({behavior:qt?"auto":"smooth",block:"start"})}var Xl="media",Eb=6*3600,r1=20*1048576,a1=50*1048576,i1=t=>new Date(t).getTime(),Hn=(()=>{let t=null,e=()=>t||(t=new Promise((r,a)=>{try{let i=indexedDB.open("ojjuda-media",1);i.onupgradeneeded=()=>i.result.createObjectStore("m"),i.onsuccess=()=>r(i.result),i.onerror=()=>a(i.error)}catch(i){a(i)}})),o=(r,a)=>e().then(i=>new Promise((l,s)=>{let c=i.transaction("m",r),d=a(c.objectStore("m"));c.oncomplete=()=>l(d&&d.result),c.onerror=()=>s(c.error),c.onabort=()=>s(c.error)}));return{put:(r,a)=>o("readwrite",i=>i.put(a,r)),get:r=>o("readonly",a=>a.get(r)),del:r=>o("readwrite",a=>a.delete(r))}})(),Et={};var Ab=t=>new Promise((e,o)=>{let r=new FileReader;r.onload=()=>e(r.result),r.onerror=()=>o(r.error),r.readAsDataURL(t)});function Cb(t){let[e,o]=t.split(","),r=(e.match(/data:(.*?);/)||[])[1]||"image/jpeg",a=atob(o),i=new Uint8Array(a.length);for(let l=0;l<a.length;l++)i[l]=a.charCodeAt(l);return new Blob([i],{type:r})}function l1(t,e,o){let r=Math.min(1,480/Math.max(e,o,1)),a=document.createElement("canvas");a.width=Math.max(1,Math.round(e*r)),a.height=Math.max(1,Math.round(o*r));let i=a.getContext("2d");return i.fillStyle="#fff",i.fillRect(0,0,a.width,a.height),i.drawImage(t,0,0,a.width,a.height),a.toDataURL("image/jpeg",.82)}function e1(){let t=document.createElement("canvas");t.width=t.height=320;let e=t.getContext("2d"),o=e.createLinearGradient(0,0,320,320);return o.addColorStop(0,"#6E7BEA"),o.addColorStop(1,"#F0679A"),e.fillStyle=o,e.fillRect(0,0,320,320),e.fillStyle="rgba(255,255,255,.9)",e.beginPath(),e.moveTo(135,110),e.lineTo(215,160),e.lineTo(135,210),e.closePath(),e.fill(),t.toDataURL("image/jpeg",.8)}function Mb(t){return new Promise((e,o)=>{let r=new Image,a=URL.createObjectURL(t);r.onload=()=>{try{e(l1(r,r.naturalWidth,r.naturalHeight))}catch(i){o(i)}URL.revokeObjectURL(a)},r.onerror=()=>{URL.revokeObjectURL(a),o(new Error("img"))},r.src=a})}function Db(t){return new Promise((e,o)=>{let r=document.createElement("video"),a=URL.createObjectURL(t),i=!1,l,s=(c,d)=>{i||(i=!0,clearTimeout(l),URL.revokeObjectURL(a),c?e(d):o(d))};l=setTimeout(()=>{isFinite(r.duration)&&r.duration>0?s(!0,{duration:r.duration,thumb:e1()}):s(!1,new Error("timeout"))},1e4),r.muted=!0,r.playsInline=!0,r.preload="auto",r.onloadedmetadata=()=>{if(isFinite(r.duration))try{r.currentTime=Math.min(.6,r.duration/2)}catch{}},r.onseeked=()=>{let c;try{c=l1(r,r.videoWidth,r.videoHeight)}catch{c=e1()}s(!0,{duration:r.duration,thumb:c})},r.onerror=()=>s(!1,new Error("decode")),r.src=a})}function c1(t){return t.type==="image/gif"||t.size<1.5*1048576?Promise.resolve(t):new Promise(e=>{let o=new Image,r=URL.createObjectURL(t);o.onload=()=>{URL.revokeObjectURL(r);let a=Math.min(1,2048/Math.max(o.naturalWidth,o.naturalHeight)),i=document.createElement("canvas");i.width=Math.round(o.naturalWidth*a),i.height=Math.round(o.naturalHeight*a);let l=i.getContext("2d");l.fillStyle="#fff",l.fillRect(0,0,i.width,i.height),l.drawImage(o,0,0,i.width,i.height),i.toBlob(s=>e(s&&s.size<t.size?s:t),"image/jpeg",.86)},o.onerror=()=>{URL.revokeObjectURL(r),e(t)},o.src=r})}var Jl={"image/jpeg":"jpg","image/png":"png","image/gif":"gif","image/webp":"webp","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm"},qa=()=>D.online&&D.mediaReady,Bb=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():$t()+$t();async function _b(t,e){let o=t.type.startsWith("video/"),r=t.type.startsWith("image/");if(!o&&!r)return M("사진이나 동영상 파일만 올릴 수 있어요"),null;if(e&&!Jl[t.type])return M("이 형식은 올릴 수 없어요. JPG, PNG, GIF, WEBP 사진이나 MP4, MOV, WEBM 영상을 올려 주세요"),null;let a,i=0,l=t;try{if(o){let c=await Db(t);if(i=c.duration,a=c.thumb,i>60+.5)return M(Math.round(i)+"초짜리 영상이에요. 1분 이하로 잘라서 올려 주세요"),null}else a=await Mb(t),e&&(l=await c1(t))}catch{return M("파일을 읽지 못했어요. 다른 파일로 올려 주세요"),null}let s=e?o?a1:r1:o?150*1048576:25*1048576;return l.size>s?(M(`${o?"영상":"사진"}은 ${Math.round(s/1048576)}MB까지 올릴 수 있어요`),null):{kind:o?"video":"image",thumb:a,duration:i,body:l,mime:l.type||t.type}}function o1(t){let e=String(t&&(t.message||t.error)||"").toLowerCase();return e.includes("bucket not found")?("사진 보관함을 준비하고 있어요. 잠시 후 다시 시도해 주세요"):e.includes("size")||e.includes("too large")||e.includes("payload")?"파일이 너무 커요. 50MB 이하로 올려 주세요":e.includes("mime")?"이 형식은 올릴 수 없어요":e.includes("fetch")||e.includes("network")?"서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요":"파일을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요"}async function d1(t,e,o,r){let a=D.user.id,i=`${a}/${t}.${Jl[e.mime]||"bin"}`,l=`${a}/${t}_thumb.jpg`,s=S.storage.from(Xl),c=await s.upload(i,e.body,{contentType:e.mime,upsert:!1});if(c.error)return console.error(c.error),M(o1(c.error)),!1;let d=await s.upload(l,Cb(e.thumb),{contentType:"image/jpeg",upsert:!1});if(d.error)return await s.remove([i]),console.error(d.error),M(o1(d.error)),!1;let p=await S.from("media").insert({id:t,user_id:a,type:e.kind,path:i,thumb_path:l,duration:e.duration||0,visibility:o,...r&&D.foldersReady?{folder_id:r}:{}});return p.error?(await s.remove([i,l]),console.error(p.error),M("올린 파일을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요"),!1):(Et[t]={src:URL.createObjectURL(e.body),thumb:e.thumb,remote:!0,path:i,thumbPath:l},!0)}async function p1(t){let e=[];if(t.forEach(i=>{e.push(i.path),i.thumb_path&&e.push(i.thumb_path)}),!e.length)return;let{data:o,error:r}=await S.storage.from(Xl).createSignedUrls(e,Eb);if(r){console.error(r);return}let a=new Map((o||[]).filter(i=>i&&i.signedUrl).map(i=>[i.path,i.signedUrl]));t.forEach(i=>{let l=a.get(i.path);l&&(Et[i.id]={src:l,thumb:a.get(i.thumb_path)||l,remote:!0,path:i.path,thumbPath:i.thumb_path})})}var f1=t=>({id:t.id,type:t.type,caption:t.caption||"",at:i1(t.created_at),duration:t.duration||0,comments:[],remote:!0,vis:t.visibility,path:t.path,thumbPath:t.thumb_path,folder:t.folder_id||null});async function tc(t,e={}){let o=[];if(!t.length)return o;let r=qa(),a=e.vis||$.settings.defaultVis||"all",i=0;for(let l of t){i++,M(t.length>1?`올리는 중이에요 (${i}/${t.length})`:"올리는 중이에요…");let s=await _b(l,r);if(!s)continue;let c=r?Bb():$t(),d=e.folder||null;if(r){if(!await d1(c,s,a,d))continue}else{try{await Hn.put(c,{blob:l,thumb:s.thumb})}catch{g.memOnly=!0}Et[c]={src:URL.createObjectURL(l),thumb:s.thumb,blob:l}}$.album.unshift({id:c,type:s.kind,caption:"",at:Date.now(),duration:s.duration,comments:[],folder:d&&(!r||D.foldersReady)?d:null,...r?{remote:!0,vis:a,path:Et[c].path,thumbPath:Et[c].thumbPath}:{}}),o.push(c)}return o.length&&(I(),!r&&g.memOnly&&M("이 브라우저에서는 새로고침하면 올린 파일이 사라져요")),o}async function m1(){if(D.online){D.doorReady===void 0&&S.from("profiles").select("door_closed").eq("id",D.user.id).maybeSingle().then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1});try{let{data:t,error:e}=await S.from("media").select("*").eq("user_id",D.user.id).order("created_at",{ascending:!1});if(e)throw e;D.mediaReady=!0,await p1(t);let o=$.album.filter(r=>!r.remote).map(r=>({...r,local:!0}));$.album=[...t.map(f1),...o]}catch(t){console.error(t),D.mediaReady=!1,g.warnedMedia||(g.warnedMedia=!0,M("사진 보관함을 준비하고 있어요. 잠시 후 다시 시도해 주세요"))}}for(let t of $.album)if(!(t.type==="art"||t.remote))try{let e=await Hn.get(t.id);e&&e.blob&&(Et[t.id]={src:URL.createObjectURL(e.blob),thumb:e.thumb,blob:e.blob})}catch{}st()}async function Sd(t){if(!qa())return[];let{data:e,error:o}=await S.from("media").select("*").eq("user_id",t).order("created_at",{ascending:!1}).limit(60);return o?(console.error(o),[]):(await p1(e),e.map(f1))}function Ql(){return $.album.filter(t=>!t.remote&&t.type!=="art"&&Et[t.id]&&Et[t.id].blob)}async function u1(){let t=Ql(),e=0;for(let o of t){M(`서버로 옮기는 중이에요 (${e+1}/${t.length})`);let r=Et[o.id].blob,a=r;o.type==="image"&&(a=await c1(r));let i=a.type||r.type;if(!Jl[i]||a.size>(o.type==="video"?a1:r1))continue;let l=$.settings.defaultVis||"all";if(await d1(o.id,{kind:o.type,body:a,mime:i,thumb:Et[o.id].thumb,duration:o.duration||0},l)){o.caption&&await S.from("media").update({caption:o.caption}).eq("id",o.id);for(let s of o.comments||[])await S.from("media_comments").insert({media_id:o.id,author_nick:$.me.nick,body:String(s.text).slice(0,200)});Object.assign(o,{remote:!0,vis:l,path:Et[o.id].path,thumbPath:Et[o.id].thumbPath,comments:[]}),delete o.local;try{await Hn.del(o.id)}catch{}e++}}return I(),e}async function h1(t,e){if(t.remote){let o=await S.from("media").update(e).eq("id",t.id);if(o.error)throw o.error}e.caption!==void 0&&(t.caption=e.caption),e.visibility&&(t.vis=e.visibility),e.folder_id!==void 0&&(t.folder=e.folder_id),I()}async function g1(t){if(t.remote){let e=await S.from("media").delete().eq("id",t.id);if(e.error)throw e.error;let o=Et[t.id]||{},r=[t.path||o.path,t.thumbPath||o.thumbPath].filter(Boolean);r.length&&await S.storage.from(Xl).remove(r)}else Hn.del(t.id).catch(()=>{});Et[t.id]&&String(Et[t.id].src).startsWith("blob:")&&URL.revokeObjectURL(Et[t.id].src),delete Et[t.id]}var mediaCommentLoads=new WeakMap;
+ let o=Zg()+(e==="place"?Cf():e==="group"?worldGroupFallback():e==="together"?"":Yg()),r=worldMainTab();
+ const memberInvite=e==='together'&&isAgitMember();
+ const groupMember=isAgitMember()?D.user.id:null;
+ const lobby=e==='group'&&window.OjjudaGroupTab?window.OjjudaPartyRooms?.panelMarkup?.({guest:!groupMember}):'';
+ renderWorldShell(`<div class="shell">${Dg()}<div class="col"><header class="topbar ojjuda-service-header">${Oo(!0)}<div class="nn-top-actions ojjuda-service-actions">${['park','arcade','group','together'].includes(r)?`<button class="ojjuda-service-invite" type="button" ${memberInvite?'data-act="agit-invite" aria-haspopup="dialog" aria-label="친구 초대"':`data-share-page="${r==='park'?'park':r==='arcade'?'arcade':r==='group'?'groups':'agit'}" aria-label="${r==='park'?'오쭈다 마음':r==='arcade'?'오락실':r==='group'?'그룹':'오쭈다 라운지'} 초대 링크 공유"`}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span>${memberInvite?'친구 초대':'초대'}</span></button>`:""}<button class="nn-bell" type="button" data-notifications-open aria-label="알림" aria-haspopup="dialog" aria-controls="note-notification-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="nn-dot" data-notification-dot hidden aria-hidden="true"></span></button><button class="coinpill ojjuda-service-balance" type="button" data-ju-charge-open aria-label="보유 ${$.coins.toLocaleString("ko-KR")} ZU, 잔액 열기" title="보유 ${$.coins.toLocaleString("ko-KR")} ZU, 잔액 열기" aria-haspopup="dialog" aria-controls="ju-charge-dialog">${Hr()}<span class="ojjuda-service-amount">${$.coins.toLocaleString("ko-KR")}</span></button><button class="world-account" ${r==='park'?'data-park-action="settings" aria-label="오쭈다 마음 설정"':'data-act="tab" data-tab="my" aria-label="설정 열기" title="설정"'}>${worldProfileAvatar($.me.avatar_url)}</button></div></header><main class="main">${r==='arcade'&&o.includes('space-arcade')?'<p class="arcade-swipe-tip">오락실 · 오른쪽으로 밀면 그룹 목록</p>':''}${o}</main></div></div>
+  <nav class="bottomnav" aria-label="${r==='park'?'오쭈다 마음 메뉴':'메뉴'}">${worldNavigationMarkup()}</nav>${lobby||''}`);
+ window.OjjudaGroupTab?.sync(e,groupMember);
+ if(e==='group')stampPartyVisit();
+ window.OjjudaTogetherTab?.sync(e,D.online?D.user?.id:null,worldNavigation);let i=z("#pstage");if(i)_f(i);Sa(z("#app")),setTimeout(Ts,600),worldNotifications?.attach(),tb(t),worldNavigation?.sync();worldParkNotes?.sync();resumeScrewScores();restoreWorldProfileFocus(profileFocus);if(g.tab==='my')void resolveWorldProfilePhoto();syncWorldMemberEntry();syncWorldArcadeRooms();window.OjjudaPWA?.refresh()}function In(t,e){if(g.visiting&&g.sec!==t)g.albumFolder="all";g.sec=t,g.albumFilter=e||"all",st();let o=z("#panel");o&&!g.visiting&&window.innerWidth<1200&&o.scrollIntoView({behavior:qt?"auto":"smooth",block:"start"})}var Xl="media",Eb=6*3600,r1=20*1048576,a1=50*1048576,i1=t=>new Date(t).getTime(),Hn=(()=>{let t=null,e=()=>t||(t=new Promise((r,a)=>{try{let i=indexedDB.open("ojjuda-media",1);i.onupgradeneeded=()=>i.result.createObjectStore("m"),i.onsuccess=()=>r(i.result),i.onerror=()=>a(i.error)}catch(i){a(i)}})),o=(r,a)=>e().then(i=>new Promise((l,s)=>{let c=i.transaction("m",r),d=a(c.objectStore("m"));c.oncomplete=()=>l(d&&d.result),c.onerror=()=>s(c.error),c.onabort=()=>s(c.error)}));return{put:(r,a)=>o("readwrite",i=>i.put(a,r)),get:r=>o("readonly",a=>a.get(r)),del:r=>o("readwrite",a=>a.delete(r))}})(),Et={};var Ab=t=>new Promise((e,o)=>{let r=new FileReader;r.onload=()=>e(r.result),r.onerror=()=>o(r.error),r.readAsDataURL(t)});function Cb(t){let[e,o]=t.split(","),r=(e.match(/data:(.*?);/)||[])[1]||"image/jpeg",a=atob(o),i=new Uint8Array(a.length);for(let l=0;l<a.length;l++)i[l]=a.charCodeAt(l);return new Blob([i],{type:r})}function l1(t,e,o){let r=Math.min(1,480/Math.max(e,o,1)),a=document.createElement("canvas");a.width=Math.max(1,Math.round(e*r)),a.height=Math.max(1,Math.round(o*r));let i=a.getContext("2d");return i.fillStyle="#fff",i.fillRect(0,0,a.width,a.height),i.drawImage(t,0,0,a.width,a.height),a.toDataURL("image/jpeg",.82)}function e1(){let t=document.createElement("canvas");t.width=t.height=320;let e=t.getContext("2d"),o=e.createLinearGradient(0,0,320,320);return o.addColorStop(0,"#6E7BEA"),o.addColorStop(1,"#F0679A"),e.fillStyle=o,e.fillRect(0,0,320,320),e.fillStyle="rgba(255,255,255,.9)",e.beginPath(),e.moveTo(135,110),e.lineTo(215,160),e.lineTo(135,210),e.closePath(),e.fill(),t.toDataURL("image/jpeg",.8)}function Mb(t){return new Promise((e,o)=>{let r=new Image,a=URL.createObjectURL(t);r.onload=()=>{try{e(l1(r,r.naturalWidth,r.naturalHeight))}catch(i){o(i)}URL.revokeObjectURL(a)},r.onerror=()=>{URL.revokeObjectURL(a),o(new Error("img"))},r.src=a})}function Db(t){return new Promise((e,o)=>{let r=document.createElement("video"),a=URL.createObjectURL(t),i=!1,l,s=(c,d)=>{i||(i=!0,clearTimeout(l),URL.revokeObjectURL(a),c?e(d):o(d))};l=setTimeout(()=>{isFinite(r.duration)&&r.duration>0?s(!0,{duration:r.duration,thumb:e1()}):s(!1,new Error("timeout"))},1e4),r.muted=!0,r.playsInline=!0,r.preload="auto",r.onloadedmetadata=()=>{if(isFinite(r.duration))try{r.currentTime=Math.min(.6,r.duration/2)}catch{}},r.onseeked=()=>{let c;try{c=l1(r,r.videoWidth,r.videoHeight)}catch{c=e1()}s(!0,{duration:r.duration,thumb:c})},r.onerror=()=>s(!1,new Error("decode")),r.src=a})}function c1(t){return t.type==="image/gif"||t.size<1.5*1048576?Promise.resolve(t):new Promise(e=>{let o=new Image,r=URL.createObjectURL(t);o.onload=()=>{URL.revokeObjectURL(r);let a=Math.min(1,2048/Math.max(o.naturalWidth,o.naturalHeight)),i=document.createElement("canvas");i.width=Math.round(o.naturalWidth*a),i.height=Math.round(o.naturalHeight*a);let l=i.getContext("2d");l.fillStyle="#fff",l.fillRect(0,0,i.width,i.height),l.drawImage(o,0,0,i.width,i.height),i.toBlob(s=>e(s&&s.size<t.size?s:t),"image/jpeg",.86)},o.onerror=()=>{URL.revokeObjectURL(r),e(t)},o.src=r})}var Jl={"image/jpeg":"jpg","image/png":"png","image/gif":"gif","image/webp":"webp","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm"},qa=()=>D.online&&D.mediaReady,Bb=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():$t()+$t();async function _b(t,e){let o=t.type.startsWith("video/"),r=t.type.startsWith("image/");if(!o&&!r)return M("사진이나 동영상 파일만 올릴 수 있어요"),null;if(e&&!Jl[t.type])return M("이 형식은 올릴 수 없어요. JPG, PNG, GIF, WEBP 사진이나 MP4, MOV, WEBM 영상을 올려 주세요"),null;let a,i=0,l=t;try{if(o){let c=await Db(t);if(i=c.duration,a=c.thumb,i>60+.5)return M(Math.round(i)+"초짜리 영상이에요. 1분 이하로 잘라서 올려 주세요"),null}else a=await Mb(t),e&&(l=await c1(t))}catch{return M("파일을 읽지 못했어요. 다른 파일로 올려 주세요"),null}let s=e?o?a1:r1:o?150*1048576:25*1048576;return l.size>s?(M(`${o?"영상":"사진"}은 ${Math.round(s/1048576)}MB까지 올릴 수 있어요`),null):{kind:o?"video":"image",thumb:a,duration:i,body:l,mime:l.type||t.type}}function o1(t){let e=String(t&&(t.message||t.error)||"").toLowerCase();return e.includes("bucket not found")?("사진 보관함을 준비하고 있어요. 잠시 후 다시 시도해 주세요"):e.includes("size")||e.includes("too large")||e.includes("payload")?"파일이 너무 커요. 50MB 이하로 올려 주세요":e.includes("mime")?"이 형식은 올릴 수 없어요":e.includes("fetch")||e.includes("network")?"서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요":"파일을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요"}async function d1(t,e,o,r){let a=D.user.id,i=`${a}/${t}.${Jl[e.mime]||"bin"}`,l=`${a}/${t}_thumb.jpg`,s=S.storage.from(Xl),c=await s.upload(i,e.body,{contentType:e.mime,upsert:!1});if(c.error)return console.error(c.error),M(o1(c.error)),!1;let d=await s.upload(l,Cb(e.thumb),{contentType:"image/jpeg",upsert:!1});if(d.error)return await s.remove([i]),console.error(d.error),M(o1(d.error)),!1;let p=await S.from("media").insert({id:t,user_id:a,type:e.kind,path:i,thumb_path:l,duration:e.duration||0,visibility:o,...r&&D.foldersReady?{folder_id:r}:{}});return p.error?(await s.remove([i,l]),console.error(p.error),M("올린 파일을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요"),!1):(Et[t]={src:URL.createObjectURL(e.body),thumb:e.thumb,remote:!0,path:i,thumbPath:l},!0)}async function p1(t){let e=[];if(t.forEach(i=>{e.push(i.path),i.thumb_path&&e.push(i.thumb_path)}),!e.length)return;let{data:o,error:r}=await S.storage.from(Xl).createSignedUrls(e,Eb);if(r){console.error(r);return}let a=new Map((o||[]).filter(i=>i&&i.signedUrl).map(i=>[i.path,i.signedUrl]));t.forEach(i=>{let l=a.get(i.path);l&&(Et[i.id]={src:l,thumb:a.get(i.thumb_path)||l,remote:!0,path:i.path,thumbPath:i.thumb_path})})}var f1=t=>({id:t.id,type:t.type,caption:t.caption||"",at:i1(t.created_at),duration:t.duration||0,comments:[],remote:!0,vis:t.visibility,path:t.path,thumbPath:t.thumb_path,folder:t.folder_id||null});async function tc(t,e={}){let o=[];if(!t.length)return o;let r=qa(),a=e.vis||$.settings.defaultVis||"all",i=0;for(let l of t){i++,M(t.length>1?`올리는 중이에요 (${i}/${t.length})`:"올리는 중이에요…");let s=await _b(l,r);if(!s)continue;let c=r?Bb():$t(),d=e.folder||null;if(r){if(!await d1(c,s,a,d))continue}else{try{await Hn.put(c,{blob:l,thumb:s.thumb})}catch{g.memOnly=!0}Et[c]={src:URL.createObjectURL(l),thumb:s.thumb,blob:l}}$.album.unshift({id:c,type:s.kind,caption:"",at:Date.now(),duration:s.duration,comments:[],folder:d&&(!r||D.foldersReady)?d:null,...r?{remote:!0,vis:a,path:Et[c].path,thumbPath:Et[c].thumbPath}:{}}),o.push(c)}return o.length&&(I(),!r&&g.memOnly&&M("이 브라우저에서는 새로고침하면 올린 파일이 사라져요")),o}async function m1(){if(D.online){D.doorReady===void 0&&S.from("profiles").select("door_closed").eq("id",D.user.id).maybeSingle().then(t=>{D.doorReady=!t.error}).catch(()=>{D.doorReady=!1});try{let{data:t,error:e}=await S.from("media").select("*").eq("user_id",D.user.id).order("created_at",{ascending:!1});if(e)throw e;D.mediaReady=!0,await p1(t);let o=$.album.filter(r=>!r.remote).map(r=>({...r,local:!0}));$.album=[...t.map(f1),...o]}catch(t){console.error(t),D.mediaReady=!1,g.warnedMedia||(g.warnedMedia=!0,M("사진 보관함을 준비하고 있어요. 잠시 후 다시 시도해 주세요"))}}for(let t of $.album)if(!(t.type==="art"||t.remote))try{let e=await Hn.get(t.id);e&&e.blob&&(Et[t.id]={src:URL.createObjectURL(e.blob),thumb:e.thumb,blob:e.blob})}catch{}st()}async function Sd(t){if(!qa())return[];let{data:e,error:o}=await S.from("media").select("*").eq("user_id",t).order("created_at",{ascending:!1}).limit(60);return o?(console.error(o),[]):(await p1(e),e.map(f1))}function Ql(){return $.album.filter(t=>!t.remote&&t.type!=="art"&&Et[t.id]&&Et[t.id].blob)}async function u1(){let t=Ql(),e=0;for(let o of t){M(`서버로 옮기는 중이에요 (${e+1}/${t.length})`);let r=Et[o.id].blob,a=r;o.type==="image"&&(a=await c1(r));let i=a.type||r.type;if(!Jl[i]||a.size>(o.type==="video"?a1:r1))continue;let l=$.settings.defaultVis||"all";if(await d1(o.id,{kind:o.type,body:a,mime:i,thumb:Et[o.id].thumb,duration:o.duration||0},l)){o.caption&&await S.from("media").update({caption:o.caption}).eq("id",o.id);for(let s of o.comments||[])await S.from("media_comments").insert({media_id:o.id,author_nick:$.me.nick,body:String(s.text).slice(0,200)});Object.assign(o,{remote:!0,vis:l,path:Et[o.id].path,thumbPath:Et[o.id].thumbPath,comments:[]}),delete o.local;try{await Hn.del(o.id)}catch{}e++}}return I(),e}async function h1(t,e){if(t.remote){let o=await S.from("media").update(e).eq("id",t.id);if(o.error)throw o.error}e.caption!==void 0&&(t.caption=e.caption),e.visibility&&(t.vis=e.visibility),e.folder_id!==void 0&&(t.folder=e.folder_id),I()}async function g1(t){if(t.remote){let e=await S.from("media").delete().eq("id",t.id);if(e.error)throw e.error;let o=Et[t.id]||{},r=[t.path||o.path,t.thumbPath||o.thumbPath].filter(Boolean);r.length&&await S.storage.from(Xl).remove(r)}else Hn.del(t.id).catch(()=>{});Et[t.id]&&String(Et[t.id].src).startsWith("blob:")&&URL.revokeObjectURL(Et[t.id].src),delete Et[t.id]}var mediaCommentLoads=new WeakMap;
 async function ec(record,current=()=>true){
  if(!record.remote)return record.comments;
  const owner=D.user?.id||null,version=(mediaCommentLoads.get(record)||0)+1;
@@ -3582,7 +3568,7 @@ async function Un(user,epoch=worldAuthEpoch){
    restoreAgitProgress(owner);
    if(typeof window!=="undefined")window.OjjudaAgitWelcome?.enter({
     member:true,owner,client:S,settings:$.settings,nickname:$.me.nick,
-    greetingVisible:()=>!!document.querySelector('#agit-hub-view [data-agit-home-copy]'),
+    greetingVisible:()=>!!document.querySelector('#agit-directory-activities [data-agit-home-copy]'),
     showGreeting:(greeting,day)=>showAgitHomeGreeting(owner,greeting,day),
     stamps:window.OjjudaAgitHub?.safeState($.settings)?.stamps||[],
     createdDay:user.created_at?window.OjjudaAgitHub?.kstDate(new Date(user.created_at)):null,
@@ -3628,7 +3614,7 @@ var Zb=[["all","전체 공개"],["friends","친구만"],["me","나만 보기"]];
  o.remote&&ec(o,viewer.current).then(comments=>{if(comments&&viewer.current())viewer.comments.innerHTML=Yn(o);}).catch(error=>{
   if(!viewer.current())return;console.error(error);viewer.comments.innerHTML='<div class="note">댓글을 불러오지 못했어요</div>';
  });
-}function Kb(t){let e=String(t&&t.message||""),o;return(o=e.match(/gb_fast:(\d+)/))?`방명록은 조금 천천히 남겨 주세요. ${o[1]}초 뒤에 다시 남길 수 있어요`:(o=e.match(/gb_many:(\d+)/))?`한 방에는 10분에 3개까지 남길 수 있어요. ${o[1]}분 뒤에 다시 남겨 주세요`:(o=e.match(/gb_hour:(\d+)/))?`방명록은 1시간에 20개까지 남길 수 있어요. ${o[1]}분 뒤에 다시 남겨 주세요`:/gb_dup/.test(e)?"같은 글을 여러 번 남길 수 없어요":/banned_word/.test(e)?"쓸 수 없는 표현이 들어 있어요":/row-level security|42501/.test(e+(t&&t.code||""))?"이 방에는 방명록을 남길 수 없어요":"방명록을 남기지 못했어요. 잠시 뒤 다시 시도해 주세요"}function sm(t,e){let o=$.friends.find(r=>r.id===t);o&&(g.visiting=t,g.visitData=Object.assign({isMe:!1,tvMedia:null},o,{roomIdx:0}),g.tab="home",g.sec=e||"all",g.albumFilter="all",g.albumFolder="all",g.visitPos={gx:4,gy:6},g.visited.has(t)||(g.visited.add(t),o.visits.today++,o.visits.total++,I()),H(),window.scrollTo(0,0),D.online&&void openWorldHouse())}function ty(){if(qt)return;let t=document.querySelector(".stage, .door-stage");if(!t||t.querySelector(".surf-wave"))return;let e=document.createElement("div");e.className="surf-wave cover",e.setAttribute("aria-hidden","true"),t.appendChild(e)}function dm(){let t=document.querySelector(".surf-wave");t&&t.remove()}var sr={"where-owner"(t){t.msg&&M(t.msg)},"notice-open"(){ct(`<div class="mhead"><h3>📢 공지</h3><div class="row"><button type="button" class="btn sm pri" data-act="feedback-open" aria-haspopup="dialog" title="고장신고·문의·의견 보내기">제안</button><button type="button" class="btn sm ghost" data-act="close">닫기</button></div></div><p style="margin:0;white-space:pre-wrap;line-height:1.6">${w(wt.notice||"")}</p>`,"공지")},"charge-toggle"(){g.chargeOpen=!g.chargeOpen,H()},"note-soon"(){M("익명카드는 준비 중이에요. 곧 만나요! ✨")},"app-update"(){I1()},"app-update-dismiss"(){dismissSectionUpdate()},"door-toggle"(){if(D.online&&!D.doorReady){M("문 기능을 준비하고 있어요. 잠시 후 다시 시도해 주세요");return}if(D.online&&D.doorWritable===!1){M("지금은 문을 바꿀 수 없어요. 잠시 후 다시 시도해 주세요");return}$.doorClosed?($.doorClosed=!1,I(),H(),M("문을 열었어요. 친구들이 다시 놀러 올 수 있어요")):Tt("문을 닫을까요? 친구를 포함해 아무도 내 방과 글을 볼 수 없어요. 언제든 다시 열 수 있어요.","문 닫기",()=>{$.doorClosed=!0,I(),H(),M("문을 닫았어요. 푹 쉬어요 🌙")})},tab(t){if(!["hub","arcade","park","my"].includes(t.tab))t={...t,tab:"hub"};worldVisitRequest++;if(t.tab==="park"||t.tab==="arcade"){g.visiting=null;g.visitData=null;g.sel=null;if(g.tab!=="place"||g.place?.id!==t.tab)xf(t.tab,undefined,true);else g.place.fromMainMenu=true;return;}if(t.tab==="shop")t={...t,tab:"friends"};g.tab=t.tab,g.visiting=null,g.visitData=null,g.sel=null,t.tab==="home"&&(g.sec=g.sec||"diary"),H(),window.scrollTo(0,0);},"go-home"(){sr.tab({tab:"home"})},sec(t){In(t.sec)},afilter(t){g.albumFilter=t.f,st()},async"diary-post"(t,e){let o=z("#d-body").value.trim(),r=z("#d-title").value.trim(),a=z("#d-vis").value;if(!o&&!g.pendingFile){M("내용을 적어 주세요"),z("#d-body").focus();return}let i=null;if(g.pendingFile){e.disabled=!0;let l=await tc([g.pendingFile],{vis:a});if(e.disabled=!1,!l.length)return;i=l[0]}$.diary.unshift({id:$t(),title:r,body:o,vis:a,media:i,at:Date.now(),likes:0,liked:!1}),g.pendingFile=null,I(),st(),M("다이어리를 올렸어요")},like(t){let e=Rt(),o=e.diary.find(a=>a.id===t.id);if(!o)return;let r=o.liked;if(o.liked=!r,o.likes+=r?-1:1,st(),D.online&&(e.isMe||e.real)){Bd(o.id,r).catch(a=>{console.error(a),o.liked=r,o.likes+=r?1:-1,st(),M("공감을 저장하지 못했어요")});return}I()},"diary-del"(t){Tt("이 다이어리를 삭제할까요?","삭제",()=>{let e=$.diary.findIndex(o=>o.id===t.id);e>=0&&$.diary.splice(e,1),I(),st(),M("삭제했어요")})},"open-media"(t){nm(t.id)},"m-comment"(t,e){
+}function Kb(t){let e=String(t&&t.message||""),o;return(o=e.match(/gb_fast:(\d+)/))?`방명록은 조금 천천히 남겨 주세요. ${o[1]}초 뒤에 다시 남길 수 있어요`:(o=e.match(/gb_many:(\d+)/))?`한 방에는 10분에 3개까지 남길 수 있어요. ${o[1]}분 뒤에 다시 남겨 주세요`:(o=e.match(/gb_hour:(\d+)/))?`방명록은 1시간에 20개까지 남길 수 있어요. ${o[1]}분 뒤에 다시 남겨 주세요`:/gb_dup/.test(e)?"같은 글을 여러 번 남길 수 없어요":/banned_word/.test(e)?"쓸 수 없는 표현이 들어 있어요":/row-level security|42501/.test(e+(t&&t.code||""))?"이 방에는 방명록을 남길 수 없어요":"방명록을 남기지 못했어요. 잠시 뒤 다시 시도해 주세요"}function sm(t,e){let o=$.friends.find(r=>r.id===t);o&&(g.visiting=t,g.visitData=Object.assign({isMe:!1,tvMedia:null},o,{roomIdx:0}),g.tab="home",g.sec=e||"all",g.albumFilter="all",g.albumFolder="all",g.visitPos={gx:4,gy:6},g.visited.has(t)||(g.visited.add(t),o.visits.today++,o.visits.total++,I()),H(),window.scrollTo(0,0),D.online&&void openWorldHouse())}function ty(){if(qt)return;let t=document.querySelector(".stage, .door-stage");if(!t||t.querySelector(".surf-wave"))return;let e=document.createElement("div");e.className="surf-wave cover",e.setAttribute("aria-hidden","true"),t.appendChild(e)}function dm(){let t=document.querySelector(".surf-wave");t&&t.remove()}var sr={"where-owner"(t){t.msg&&M(t.msg)},"notice-open"(){ct(`<div class="mhead"><h3>📢 공지</h3><div class="row"><button type="button" class="btn sm pri" data-act="feedback-open" aria-haspopup="dialog" title="고장신고·문의·의견 보내기">제안</button><button type="button" class="btn sm ghost" data-act="close">닫기</button></div></div><p style="margin:0;white-space:pre-wrap;line-height:1.6">${w(wt.notice||"")}</p>`,"공지")},"charge-toggle"(){g.chargeOpen=!g.chargeOpen,H()},"note-soon"(){M("익명카드는 준비 중이에요. 곧 만나요! ✨")},"app-update"(){I1()},"app-update-dismiss"(){dismissSectionUpdate()},"door-toggle"(){if(D.online&&!D.doorReady){M("문 기능을 준비하고 있어요. 잠시 후 다시 시도해 주세요");return}if(D.online&&D.doorWritable===!1){M("지금은 문을 바꿀 수 없어요. 잠시 후 다시 시도해 주세요");return}$.doorClosed?($.doorClosed=!1,I(),H(),M("문을 열었어요. 친구들이 다시 놀러 올 수 있어요")):Tt("문을 닫을까요? 친구를 포함해 아무도 내 방과 글을 볼 수 없어요. 언제든 다시 열 수 있어요.","문 닫기",()=>{$.doorClosed=!0,I(),H(),M("문을 닫았어요. 푹 쉬어요 🌙")})},tab(t){if(!["arcade","park","my"].includes(t.tab))return sr.tab({tab:"group"});worldVisitRequest++;if(t.tab==="park"||t.tab==="arcade"){g.visiting=null;g.visitData=null;g.sel=null;if(g.tab!=="place"||g.place?.id!==t.tab)xf(t.tab,undefined,true);else g.place.fromMainMenu=true;return;}if(t.tab==="shop")t={...t,tab:"friends"};g.tab=t.tab,g.visiting=null,g.visitData=null,g.sel=null,t.tab==="home"&&(g.sec=g.sec||"diary"),H(),window.scrollTo(0,0);},"go-home"(){sr.tab({tab:"home"})},sec(t){In(t.sec)},afilter(t){g.albumFilter=t.f,st()},async"diary-post"(t,e){let o=z("#d-body").value.trim(),r=z("#d-title").value.trim(),a=z("#d-vis").value;if(!o&&!g.pendingFile){M("내용을 적어 주세요"),z("#d-body").focus();return}let i=null;if(g.pendingFile){e.disabled=!0;let l=await tc([g.pendingFile],{vis:a});if(e.disabled=!1,!l.length)return;i=l[0]}$.diary.unshift({id:$t(),title:r,body:o,vis:a,media:i,at:Date.now(),likes:0,liked:!1}),g.pendingFile=null,I(),st(),M("다이어리를 올렸어요")},like(t){let e=Rt(),o=e.diary.find(a=>a.id===t.id);if(!o)return;let r=o.liked;if(o.liked=!r,o.likes+=r?-1:1,st(),D.online&&(e.isMe||e.real)){Bd(o.id,r).catch(a=>{console.error(a),o.liked=r,o.likes+=r?1:-1,st(),M("공감을 저장하지 못했어요")});return}I()},"diary-del"(t){Tt("이 다이어리를 삭제할까요?","삭제",()=>{let e=$.diary.findIndex(o=>o.id===t.id);e>=0&&$.diary.splice(e,1),I(),st(),M("삭제했어요")})},"open-media"(t){nm(t.id)},"m-comment"(t,e){
  const input=z("#m-cm"),submitted=input?.value,text=submitted?.trim();if(!text)return;
  const record=Rt().album.find(item=>item.id===t.id),viewer=mediaCommentViewer();
  if(!record||!viewer.current()||!viewer.modal.contains(e))return;
@@ -3714,7 +3700,7 @@ var Zb=[["all","전체 공개"],["friends","친구만"],["me","나만 보기"]];
   dt();
   document.getElementById("app").innerHTML=`<main class="auth"><div class="auth-loading" style="text-align:center;max-width:340px">${Oo(!1,"span")}<p>탈퇴가 끝났어요. 그동안 함께해 줘서 고마워요.</p><button class="btn pri" onclick="location.reload()">처음 화면으로</button></div></main>`
 }
-var mm={"member-info-open"(){if(!D.online||!D.user)return;if(!window.OjjudaMemberInfo)return M("개인정보 수정 창을 불러오지 못했어요. 새로고침해 주세요");rememberWorldProfileDraft();void window.OjjudaMemberInfo.open({client:S,getUserId:()=>D.online?D.user?.id:null,email:D.user.email,renderModal:ct,closeModal:dt,onSupport:()=>sr["support-open"](),onSaved:()=>{void refreshWorldMatgoAccess()}})},"support-open"(){void openWorldSupport("open")},"feedback-open"(){ry()},"pw-open"(){iy()},"pw-save"(t,e){ny(e)},"account-delete-open"(){sy()},"account-delete"(t,e){ly(e)}};var dy=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());var worldNavigation=null;
+var mm={"member-info-open"(){if(!D.online||!D.user)return;if(!window.OjjudaMemberInfo)return M("개인정보 수정 창을 불러오지 못했어요. 새로고침해 주세요");rememberWorldProfileDraft();void window.OjjudaMemberInfo.open({client:S,getUserId:()=>D.online?D.user?.id:null,email:D.user.email,renderModal:ct,closeModal:dt,onSupport:()=>sr["support-open"](),onSaved:()=>{void refreshWorldMatgoAccess()}})},"support-open"(){void openWorldSupport("open")},"feedback-open"(){if(z('#agit-directory-activities'))dt();ry()},"pw-open"(){iy()},"pw-save"(t,e){ny(e)},"account-delete-open"(){sy()},"account-delete"(t,e){ly(e)}};var dy=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());var worldNavigation=null;
 var worldPullRefresh=null;
 // Gameplay surfaces, separate from the arcade directory and game selection screens.
 const worldPlayingFrames = [
@@ -3760,7 +3746,7 @@ function worldArcadeReturnUrl(){
  if(!url.searchParams.has('game')&&worldMainTab()!=='arcade')return null;
  clearWorldGameParams(url);
  url.searchParams.delete('place');
- url.searchParams.set('tab','hub');
+ url.searchParams.set('tab','group');
  return url.href;
 }
 function worldGameCloseUrl(){
@@ -3824,8 +3810,7 @@ function clearWorldGameParams(url){
 }
 function worldRouteUrl(route){
  const url=new URL(location.href);
- if(route.tab!=='hub'&&url.hash.startsWith('#agit-'))url.hash='';
- if(route.tab==='group'&&!url.hash)url.hash=window.OjjudaGroupTab?.roomHash()||'';
+ if(route.tab!=='group'&&url.hash.startsWith('#agit-'))url.hash='';
  if(route.tab!=='group' && /^#(?:room|invite)=/.test(url.hash))url.hash='';
  clearWorldGameParams(url);
  for(const key of ['setting','place','card','keep','compose','view','admin','from'])url.searchParams.delete(key);
@@ -3840,15 +3825,15 @@ function worldRootBack(){
 async function gm(t){
  worldPullRefresh=window.OjjudaWorldPullRefresh?.install({key:worldRefreshKey,refresh:()=>{void checkSectionRelease(undefined,true);return refreshWorldView();},canRefresh:()=>!document.querySelector('.record-editor form,.record-management-confirm')});
  worldNavigation=window.OjjudaWorldNavigation?.install({
-  isMain:()=>worldMainTab()==="hub",arcadeReturnUrl:worldArcadeReturnUrl,gameCloseUrl:worldGameCloseUrl,
+  isMain:()=>worldMainTab()==="group",arcadeReturnUrl:worldArcadeReturnUrl,gameCloseUrl:worldGameCloseUrl,
   captureRoute:captureWorldRoute,restoreRoute:restoreWorldRoute,routeUrl:worldRouteUrl,
   entryOverlayPending:()=>new URL(location.href).searchParams.getAll('game').length===1,
   routeKey:route=>{const {park,...key}=route;return key;},
   rememberRoute:route=>route.tab==='park'?{...route,park:worldParkNotes?.snapshot?.()||route.park}:route,
-  homeRoute:route=>({tab:route.tab==='park'?'park':'hub'}),onRootBack:worldRootBack,
+  homeRoute:route=>({tab:route.tab==='park'?'park':'group'}),onRootBack:worldRootBack,
   hasOverlay:()=>!!window.OjjudaTogetherTab?.hasOverlay?.()||document.body.classList.contains("gaming")||!!document.querySelector('#chacha-rush-overlay,#matgo-overlay,#modal-root:not(:empty),dialog[open]')||!!worldNotifications?.isOpen?.()||!!window.OjjudaNoteSupport?.isOpen?.(),
   playingGame:worldPlayingGame,exitGame:exitWorldPlayingGame,pauseGame:pauseWorldCanvas,
-  currentTab:()=>g.tab==='group'&&!window.OjjudaGroupTab?.roomHash()?'hub':worldMainTab(),tabs:ys.flatMap(tab=>tab.id==='my'?['together','my']:[tab.id]),
+  currentTab:worldMainTab,tabs:ys.flatMap(tab=>tab.id==='my'?['together','my']:[tab.id]),
   currentPlace:()=>null,places:[],changePlace:id=>sr.tab({tab:id}),
   canLeave:()=>worldParkNotes?.canLeave()!==false,changeTab:tab=>{
    sr.tab({tab});
@@ -3904,7 +3889,7 @@ sr["navigation-back"]=()=>worldNavigation?.back();
 
 
 
-H1();Tf(H);uf(H);function enterWorldGuest(start){D.online=false;D.parkGuest=true;D.user=null;resumeArcadeRounds();xd(false);Fs(Ao());$.me={nick:"손님",bio:"로그인하면 내 공간과 기록을 만들 수 있어요",mood:"😊",moodText:"둘러보는 중"};$.coins=0;start();if(!document.querySelector("[data-party-home]"))window.OjjudaAgitWelcome?.enter({member:false,navigate:tab=>tab==='park'?location.assign('/park/'):sr.tab({tab}),isCurrent:()=>D.parkGuest&&!D.online});void window.OjjudaGuestVisits?.record();}
+H1();Tf(H);uf(H);function enterWorldGuest(start){D.online=false;D.parkGuest=true;D.user=null;resumeArcadeRounds();xd(false);Fs(Ao());$.me={nick:"손님",bio:"로그인하면 내 공간과 기록을 만들 수 있어요",mood:"😊",moodText:"둘러보는 중"};$.coins=0;start();if(g.tab!=='group')window.OjjudaAgitWelcome?.enter({member:false,navigate:tab=>tab==='park'?location.assign('/park/'):sr.tab({tab}),isCurrent:()=>D.parkGuest&&!D.online});void window.OjjudaGuestVisits?.record();}
 function py(){if(D.parkGuest)return;let t=Xt();if($.visits.day!==t){if(!D.online){let e=3+Math.floor(Math.random()*8);$.visits.today=e,$.visits.total+=e}$.visits.day=t,$.friends.forEach(e=>{let o=2+Math.floor(Math.random()*15);e.visits.today=o,e.visits.total+=o}),I()}}function wc(){if(window.OjjudaCharge?.isOpen())return false;if(worldNotifications?.isOpen?.()||window.OjjudaNoteSupport?.isOpen?.())return false;let t=document.activeElement,e=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA");return(g.tab==="home"||g.tab==="friends"||g.tab==="my")&&!g.drag&&!e&&!z("#modal-root").innerHTML}var worldNewsPending=null;
 async function kc(){
  if(!D.online||document.hidden)return;
@@ -3977,9 +3962,9 @@ function openWorldSettingGroup(key){
  panel.querySelector('summary')?.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
 }
-function my(){py();if(!worldEntryRouted){worldEntryRouted=true;const url=new URL(location.href),tab=url.searchParams.get("tab"),place=url.searchParams.get("place");sr.tab({tab:url.searchParams.getAll("game").length===1?"arcade":place==="park"||tab==="park"?"park":tab==="my"||tab==="settings"?"my":tab==="group"?"group":tab==="together"?"together":tab==="hub"?"hub":tab==="arcade"?"arcade":"hub",party:tab==="hub"});
- // Initial history setup preserves the incoming URL, including a missing tab.
- if(!tab&&g.tab==='group')history.replaceState(history.state,'',worldRouteUrl({tab:'group'}));
+function my(){py();if(!worldEntryRouted){worldEntryRouted=true;const url=new URL(location.href),tab=url.searchParams.get("tab"),place=url.searchParams.get("place");sr.tab({tab:url.searchParams.getAll("game").length===1?"arcade":place==="park"||tab==="park"?"park":tab==="my"||tab==="settings"?"my":tab==="together"?"together":tab==="arcade"?"arcade":"group"});
+ // Canonicalize both old and plain entry links while retaining room hashes.
+ if((!tab||tab==='hub')&&g.tab==='group')history.replaceState(history.state,'',worldRouteUrl({tab:'group'}));
  if(g.tab==="my")openLinkedAccountSetting(url);let entry=url.searchParams.get("game");try{entry=window.OjjudaGameChallenges?.requestedGame?.()||entry}catch{}if(url.searchParams.getAll("game").length===1){
  const gameOptions=entry==="restaurants"?{
   openRecommendations:url.searchParams.get("restaurantView")==="recommendations",
@@ -4127,7 +4112,7 @@ var worldParkNotes=window.OjjudaParkNotes?.install({
   previousPlace:()=>sr.tab({tab:"arcade"}),
   onFrameReady:frame=>attachWorldGestures(frame,()=>g.tab==="place"&&g.place?.id==="park"&&!frame.contentDocument?.querySelector('.dialog-backdrop:not([hidden]),.nn-backdrop:not([hidden])')),
   restoringHistory:()=>worldNavigation?.isRestoring?.()===true,
-  place:()=>g.tab==="place"?g.place:null,userId:()=>D.user?.id||null,enter:()=>sr.tab({tab:"park"}),toWorld:()=>sr.tab({tab:"hub"}),toMenu:()=>worldParkNotes?.open("settings"),toBoard:()=>sr.tab({tab:"arcade"}),onBalance:(coins,userId)=>{if(D.user?.id!==userId)return;$.coins=coins;I();qf()},
+  place:()=>g.tab==="place"?g.place:null,userId:()=>D.user?.id||null,enter:()=>sr.tab({tab:"park"}),toWorld:()=>sr.tab({tab:"group"}),toMenu:()=>worldParkNotes?.open("settings"),toBoard:()=>sr.tab({tab:"arcade"}),onBalance:(coins,userId)=>{if(D.user?.id!==userId)return;$.coins=coins;I();qf()},
 });
 
 var worldPlaceArt=null;
@@ -4314,7 +4299,7 @@ function syncWorldArcadeRooms(){
  worldArcadeRooms?.sync();
  window.OjjudaPartyRooms?.sync(worldArcadeRooms);
  window.OjjudaPartySpaces?.sync();
- window.OjjudaPartyHome?.sync(isAgitMember()?D.user.id:null,()=>S.rpc('group_home_sorted',{p_query:'',p_sort:'activity',p_mine:false}));
+ if(g.tab==='group'&&isAgitMember())resumeGroupActivity();
 }
 window.OjjudaArcadeRoomCreated=room=>{
  if(!D.online||!D.user?.id)return;
@@ -4332,7 +4317,7 @@ Df=function(){
  return markup.replace(/<header class="game-section-heading" data-arcade-test-heading>[\s\S]*?<\/header><div class="gbtns" data-arcade-games="test">[\s\S]*?<\/div>/,'');
 };
 
-// Keep the new Agit tab separate from the personal-room route used elsewhere.
+// Main navigation uses the directory, including old links to the hub.
 const navigateWorldTabOriginal=sr.tab;
 document.addEventListener('click',event=>{
  const link=event.target.closest?.('a[href]');
@@ -4356,18 +4341,11 @@ document.addEventListener('click',event=>{
  sr.tab({tab:'together'});
 },true);
 window.addEventListener('agit:party-lobby',()=>{
- if(g.tab==='group')sr.tab({tab:'hub',party:true});
+ if(g.tab==='group'&&isAgitMember())window.OjjudaPartyRooms?.open();
 });
 sr.tab=function(action){
- if(action?.tab==='hub'&&!action.party&&!worldRouteRestoring&&isAgitMember()&&window.OjjudaGroupTab&&window.OjjudaPartyHome){
-  const params=new URLSearchParams(location.search);
-  let resume=false;
-  try{resume=JSON.parse(sessionStorage.getItem('ojjuda:party:after-login'))?.until>Date.now();}catch{}
-  if(!resume&&!params.has('partyRoom')&&!params.has('stackWeek')&&!params.has('activities')){
-   stampPartyVisit(true);
-   return sr.tab({tab:'group'});
-  }
- }
+ // Older links, app launches and saved history all use the same directory.
+ if(action?.tab==='hub')action={tab:'group'};
  if(action?.tab==='together'){
   if(g.tab==='together')return;
   worldVisitRequest++;
@@ -4380,10 +4358,7 @@ sr.tab=function(action){
   if(g.tab==='group'&&!worldRouteRestoring&&window.OjjudaGroupTab?.returnHome?.())return;
   return Al('group',{fromMainNav:true});
  }
- if(action?.tab!=='hub')return navigateWorldTabOriginal.call(this,action);
- worldVisitRequest++;
- g.tab='hub';g.visiting=null;g.visitData=null;g.sel=null;
- H();window.scrollTo(0,0);
+ return navigateWorldTabOriginal.call(this,action);
 };
 function isAgitMember(){return !!(D.online&&D.user?.id&&!D.parkGuest&&!D.user.is_anonymous);}
 function agitProgressKey(owner){return 'ojjuda-agit-progress-v1:'+owner;}
@@ -4427,8 +4402,6 @@ function updateAgitProgress(changed){
  backUpAgitProgress();
  Ti();
  refreshAgitHub();
- const activity=document.getElementById?.('agit-directory-activities');
- if(activity)activity.innerHTML=directoryActivityMarkup();
  return flushAgitProgress();
 }
 function markAgitPageVisit(id){
@@ -4465,18 +4438,23 @@ function agitMissionStillCurrent(id){
  if(window.OjjudaAgitHub?.missions().includes(id))return true;
  refreshAgitHub();M('오늘의 미션이 새로 바뀌었어요.');return false;
 }
-function directoryActivityMarkup(){
- const template=document.createElement('template');
- template.innerHTML=window.OjjudaAgitHub?.markup($.settings,_r,undefined,{owner:D.user?.id,guest:false})||'';
- for(const node of template.content.querySelectorAll('#agit-calendar,#agit-missions'))node.open=true;
- return ['#agit-stamp','#agit-missions'].map(selector=>template.content.querySelector(selector)?.outerHTML||'').join('');
+function resumeGroupActivity(){
+ if(document.querySelector('#modal-root .modal,dialog[open]'))return;
+ const url=new URL(location.href);
+ const challenge=url.searchParams.has('stackWeek')&&canStackWeek();
+ if(!challenge&&!url.searchParams.has('activities'))return;
+ // The weekly module already captured the target. Do not reopen on redraw.
+ url.searchParams.delete('activities');
+ if(challenge){url.searchParams.delete('stackWeek');url.searchParams.delete('floors');}
+ history.replaceState(history.state,'',url);
+ window.OjjudaAgitParty.activities(D.user.id,challenge);
 }
 var partyOrigin=null;
 window.OjjudaAgitParty={
- activities(actor){
+ activities(actor,challenge=false){
   if(g.tab!=='group'||!isAgitMember()||D.user.id!==actor)return;
-  stampPartyVisit(true);
-  ct('<div class="mhead"><h3>미션·도장</h3><button class="btn" type="button" data-act="close" aria-label="닫기">닫기</button></div><div id="agit-directory-activities" class="agit-hub" style="display:block">'+directoryActivityMarkup()+'</div>','미션·도장');
+  stampPartyVisit();
+  ct('<div class="mhead"><h3>미션·도장</h3><button class="btn" type="button" data-act="close" aria-label="닫기">닫기</button></div><div id="agit-directory-activities" class="agit-hub" style="display:block">'+directoryActivityMarkup(challenge)+'</div>','미션·도장');
  },
  play(actor,id){
   if(g.tab!=='group'||!isAgitMember()||D.user.id!==actor)return;
@@ -4504,31 +4482,6 @@ sr['party-invite-group']=function(action){
  partyOrigin=null;
  void window.OjjudaGroupTab?.draftInvite?.(actor,number,valid,preferred);
 };
-sr['party-group']=function(action){
- if(!isAgitMember()||g.tab!=='hub')return;
- sr.tab({tab:'group'});
- if(action?.v)void window.OjjudaGroupTab?.openRoom?.(action.v);
- else void window.OjjudaGroupTab?.openParty?.();
-};
-sr['party-group-find']=function(action){
- if(g.tab!=='hub')return;
- sr.tab({tab:'group'});
- void window.OjjudaGroupTab?.openDirectory?.(action?.v);
-};
-sr['party-group-create']=function(){
- if(!isAgitMember()||g.tab!=='hub')return;
- sr.tab({tab:'group'});
- void window.OjjudaGroupTab?.openCreate?.();
-};
-sr['party-game']=function(action){
- if(g.tab!=='hub'||!window.OjjudaPartyHome?.playable(action.v,_r)||!worldPlayFeatureAllowed(action.v))return;
- if(isAgitMember()&&window.OjjudaAgitHub?.recommended(_r)?.id===action.v)
-  updateAgitProgress(window.OjjudaAgitHub.complete($.settings,'recommend'));
- Al(action.v);
-};
-sr['agit-my-groups']=function(){
- sr.tab({tab:'group'});void window.OjjudaGroupTab?.openMine();
-};
 sr['agit-invite']=function(){
  ct('<h2>친구 초대</h2><div class="agit-invite-options"><button type="button" class="btn pri" data-act="agit-find-friend">닉네임으로 친구 신청</button><button type="button" class="btn" data-share-page="agit">오쭈다 라운지 링크 공유</button><button type="button" class="btn ghost" data-act="close">닫기</button></div>','친구 초대');
 };
@@ -4543,8 +4496,9 @@ sr['agit-stamp']=function(){
  if(changed)M('오늘의 방문 도장을 찍었어요!');
 };
 sr['agit-week']=function(){
- if(g.tab!=='hub'||!canStackWeek())return;
+ if(g.tab!=='group'||!canStackWeek())return;
  window.OjjudaStackWeek?.begin?.(D.user.id);
+ dt();
  sr.tab({tab:'arcade'});
  Al('stacker');
 };
@@ -4552,7 +4506,7 @@ sr['agit-replay']=function(action){
  if(!isAgitMember()||!worldPlayFeatureAllowed(action.v))return;
  const hub=window.OjjudaAgitHub;
  if(!hub?.personalPicks(_r,hub.kstDate(),D.user?.id).some(game=>game.id===action.v))return refreshAgitHub();
- sr.tab({tab:'arcade'});
+ dt();sr.tab({tab:'arcade'});
  Al(action.v);
 };
 sr['agit-play']=function(action){
@@ -4560,7 +4514,7 @@ sr['agit-play']=function(action){
  const hub=window.OjjudaAgitHub,game=hub?.recommended(_r);
  if(!game||game.id!==action.v)return;
  updateAgitProgress(hub.complete($.settings,'recommend'));
- sr.tab({tab:'arcade'});
+ dt();sr.tab({tab:'arcade'});
  Al(game.id);
 };
 sr['agit-daily']=function(action){
@@ -4665,10 +4619,11 @@ function syncAgitCalendar(){
  const today=window.OjjudaAgitHub?.kstDate();
  if(!today)return;
  if(today===agitVisibleDate){
-  if(stampPartyVisit())refreshAgitHub();
+  if(g.tab==='group'&&stampPartyVisit())refreshAgitHub();
   return;
  }
  agitVisibleDate=today;
+ if(g.tab==='group')stampPartyVisit();
  if(g.agitPuzzle){if(z('#agit-puzzle-panel'))dt();g.agitPuzzle=null;}
  refreshAgitHub();
 }
@@ -4691,7 +4646,7 @@ if(entryGame==='tank')Al('tank');
 if(entryGame==='saetbyeol')Al('saetbyeol');
 if(entryGame==='mines')Al('mines');
 if(entryGame==='sacheonseong')Al('sacheonseong');
-window.OjjudaGameFriends={list:Fh,refresh:()=>ke()};j1(()=>H());gm(()=>sr.tab({tab:"hub"}));om(my,H);setTimeout(()=>k0(!1),1200);
+window.OjjudaGameFriends={list:Fh,refresh:()=>ke()};j1(()=>H());gm(()=>sr.tab({tab:"group"}));om(my,H);setTimeout(()=>k0(!1),1200);
 </script>
 <!-- Tester registration stays in Settings without interrupting room entry. -->
 <script src="/shared/pwa/push-notifications.js?v=20261228-evening1" defer></script>

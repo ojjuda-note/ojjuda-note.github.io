@@ -146,7 +146,7 @@ async function fixture(browser,viewport){
     })};
   },{owner,room,second});
   for(const file of ['groups/activities.js','shared/viewport/mobile-viewport.js','groups/composer.js','shared/art/cozy-scenes.js','groups/app.js'])await page.addScriptTag({path:path.join(root,file)});
-  await page.locator('[data-action=compose]').waitFor();
+  await page.locator('.room-compose[data-action=compose]').waitFor();
   return {page,context,errors};
 }
 
@@ -156,7 +156,7 @@ test('group writing tools, keyboard layout, photos and full drafts stay usable a
     for(const viewport of [{width:320,height:640},{width:390,height:844},{width:1280,height:900}]){
       const {page,context,errors}=await fixture(browser,viewport);
       try{
-        await page.locator('[data-action=compose]').tap();
+        await page.locator('.room-compose[data-action=compose]').tap();
         const writer=page.locator('.group-writing-dialog'),body=writer.locator('[name=body]'),title=writer.locator('[name=title]');
         const tool=key=>writer.locator('[data-group-tool='+key+']');
         const submit=writer.locator('.group-compose-head [type=submit]');
@@ -292,12 +292,15 @@ test('group writing tools, keyboard layout, photos and full drafts stay usable a
         await page.locator('[data-edit]').waitFor();
         assert.equal(await page.evaluate(()=>document.body.style.overflow),'','closing restores the document scroll');
 
-        await page.locator('[data-action=compose]').focus();await page.locator('[data-action=compose]').tap();await writer.waitFor();
+        await page.locator('.room-compose[data-action=compose]').focus();await page.locator('.room-compose[data-action=compose]').tap();await writer.waitFor();
         assert.equal(await body.inputValue(),'');assert.equal(await writer.locator('[data-group-panel]:not([hidden])').count(),0);
         assert.equal(await title.evaluate(node=>document.activeElement===node),true,'reopening focuses the new empty title');
         await writer.locator('[data-close]').tap();await writer.waitFor({state:'detached'});
-        assert.equal(await page.locator('[data-action=compose]').evaluate(node=>document.activeElement===node),true,
+        assert.equal(await page.locator('.room-compose[data-action=compose]').evaluate(node=>document.activeElement===node),true,
           'closing an empty writer restores the focused opener');
+        await page.waitForFunction(()=>!history.state?.ojjudaGroupDialog);
+        await page.locator('[data-edit]').scrollIntoViewIfNeeded();
+        await settle(page);
         await page.locator('[data-edit]').tap();await writer.waitFor();
         assert.equal(await title.evaluate(node=>document.activeElement===node),true,'editing focuses the existing title');
         const titleEnd=(await title.inputValue()).length;

@@ -44,7 +44,7 @@ function fixtureScript(file) {
 let world = read('world.html')
   .replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/g, '')
   .replace('import { screw3d as screwGame } from "./games/screw/screw3d.js";', 'const screwGame={};');
-const scripts = ['features/home/agit-hub.js','shared/games/puzzle-record-queue.js', 'shared/games/game-session.js', 'app/world/world-navigation.js', 'games/mines/world-mines-game.js', 'games/saetbyeol/world-saetbyeol-game.js',
+const scripts = ['features/home/agit-hub.js','features/home/agit-sky.js','app/world/world-group-tab.js','shared/games/puzzle-record-queue.js', 'shared/games/game-session.js', 'app/world/world-navigation.js', 'games/mines/world-mines-game.js', 'games/saetbyeol/world-saetbyeol-game.js',
   'games/ojjuda-tour/world-tour-game.js', 'games/certified-restaurants/world-restaurant-guide.js', 'games/certified-restaurants/recommended-restaurants.js', 'games/tank/world-tank-game.js', 'games/spot-difference/world-spot-game.js', 'games/ttang/ttang-bridge.js',
   'games/photo-ttang/photo-ttang-bridge.js', 'games/matgo/matgo-bridge.js', 'games/festival-schedule/world-festival-schedule.js', 'games/forest-archer/world-archery-game.js',
   'games/sacheonseong/world-sacheonseong-game.js', 'games/bang/world-bang-game.js', 'games/screw/screw-loader.js'].map(fixtureScript).join('\n');
@@ -56,8 +56,8 @@ window.backFixture={initVersion:j1,open:Al,link:openWorldGameLink,render:H,state
   billiards:()=>ep('carom4','local'),nativeBack:()=>window.nativeBack({canGoBack:false})};
 window.OjjudaMatgoAccess={configure(){},check:async()=>({userId:'fixture',age:25}),getClient:()=>S,visible:()=>true,allowed:()=>true,subscribe:()=>()=>{},refresh:async()=>{}};
 window.OjjudaPhotoTtangAccess={configure(){},check:async()=>({userId:'fixture'}),visible:()=>true,allowed:()=>true,subscribe:()=>()=>{},refresh:async()=>{}};
-D.online=false;D.isAdmin=false;const settled=async()=>({data:{ok:true,room:null},error:null});S={functions:{invoke:settled},rpc:settled};g.tab=new URL(location.href).searchParams.has('game')?'arcade':'hub';
-gm(()=>sr.tab({tab:'hub'}));H();
+D.online=false;D.isAdmin=false;const settled=async()=>({data:{ok:true,room:null},error:null});S={functions:{invoke:settled},rpc:settled};g.tab=new URL(location.href).searchParams.has('game')?'arcade':'group';
+gm(()=>sr.tab({tab:'group'}));H();
 ` + world.slice(world.indexOf('</script>', boot));
 
 const child = `<!doctype html><p>Game transport fixture</p><script>
@@ -94,6 +94,10 @@ window.childReady=true;
       await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
+        if (url.pathname.endsWith('.css') || url.pathname.startsWith('/groups/') || url.pathname === '/shared/art/cozy-scenes.js' || url.pathname === '/shared/location/regional-weather.mjs') {
+          const file = path.join(root, url.pathname);
+          if (file.startsWith(root + path.sep) && fs.existsSync(file)) return route.fulfill({path:file});
+        }
         if (url.pathname === '/shared/games/chacha-rush-portal.js') return route.fulfill({contentType:'text/javascript',body:read('shared/games/chacha-rush-portal.js')});
         if (url.pathname === '/world.html') return route.fulfill({contentType:'text/html',body:world});
         if (url.pathname.startsWith('/games/')) return route.fulfill({contentType:'text/html',body:child});
@@ -114,7 +118,7 @@ window.childReady=true;
       const main = async () => {
         await page.waitForFunction(() => history.state?.ojjudaWorld === 'main' && !document.querySelector('#gov,#matgo-overlay,#ttang-overlay,#photo-ttang-overlay,dialog[open],[data-bl="close"]'));
         assert.equal(new URL(page.url()).pathname, '/world.html', 'closing a game stays inside World');
-        assert.equal(await page.locator('#agit-hub-view').isVisible(), true, 'the Hub main screen returns');
+        assert.equal(await page.locator('#world-group-tab').isVisible(), true, 'the group directory returns');
         assert.equal(await page.evaluate(() => backFixture.exits), 0, 'game Back never exits the native app');
       };
       const arcade = async (scenario='Arcade return') => {
@@ -142,7 +146,7 @@ window.childReady=true;
       for (const [game, selector] of games) {
         console.log('CHECK:',native?'native':'browser','Back from',game);
         await page.evaluate(async game => {
-          backFixture.actions.tab({tab:['festival','restaurants'].includes(game)?'hub':'arcade'});
+          backFixture.actions.tab({tab:['festival','restaurants'].includes(game)?'group':'arcade'});
           if (game === 'matgo') await openMatgo();
           else if (game === 'photo_ttang') await OjjudaPhotoTtangBridge.open({owner:'fixture'});
           else if (game === 'billiards') backFixture.billiards();
@@ -179,7 +183,7 @@ window.childReady=true;
 
       // Both public directories have a visible return and support the same browser/native Back.
       for(const game of ['festival','restaurants']){
-        await page.evaluate(()=>backFixture.actions.tab({tab:'hub'}));
+        await page.evaluate(()=>backFixture.actions.tab({tab:'group'}));
         await page.evaluate(game=>backFixture.open(game),game);
         await page.getByRole('button',{name:'오쭈다 라운지로 돌아가기',exact:true}).click();
         await main();
@@ -229,7 +233,7 @@ window.childReady=true;
       assert.equal(returned.searchParams.get('fixture'),'yes');
       for(const key of ['game','challenge','score'])assert.equal(returned.searchParams.has(key),false);
       await shared.close();
-      await page.locator('.bottomnav [data-tab="hub"]').click();
+      await page.locator('.bottomnav [data-tab="group"]').click();
       await main();
 
       async function chooseExit(selector){
@@ -271,12 +275,12 @@ window.childReady=true;
       await page.waitForFunction(() => history.state?.ojjudaWorldHistory?.overlay === false && history.state.ojjudaWorldHistory.route.tab === 'my');
       await back();
       assert.equal(await page.locator('.arcade-home').isVisible(),true,'settings Back returns to the Arcade that opened it');
-      await page.locator('.bottomnav [data-tab="hub"]').click();
+      await page.locator('.bottomnav [data-tab="group"]').click();
       await main();
       assert.deepEqual(errors, [], 'no navigation or game bridge errors');
       await back();
       await arcade();
-      assert.equal(await page.evaluate(() => backFixture.exits),0,'reaching Hub does not discard the older Arcade visit or exit the app');
+      assert.equal(await page.evaluate(() => backFixture.exits),0,'reaching the group directory does not discard the older Arcade visit or exit the app');
       const first=await context.newPage();
       let firstDialogs=0;
       first.on('dialog',dialog=>{firstDialogs++;dialog.dismiss();});
@@ -298,9 +302,9 @@ window.childReady=true;
       await retired.locator('#app .bottomnav').waitFor();
       assert.equal(new URL(retired.url()).pathname,'/world.html','retired vacancy links stay inside World');
       assert.equal(await retired.locator('[data-v=byeolcheonji]').count(),0,'retired vacancy alert has no game card');
-      assert.ok(await retired.locator('#agit-hub-view,.arcade-home').filter({visible:true}).count()>0,'old game links still open a usable World section');
+      assert.ok(await retired.locator('#world-group-tab,.arcade-home').filter({visible:true}).count()>0,'old game links still open a usable World section');
       await context.close();
-      console.log(`PASS: ${native?'native':'browser'} Back returns game families to Arcade and public directories to Hub, keeps the current round on Continue, confirms exit from active games and consumes stale history.`);
+      console.log(`PASS: ${native?'native':'browser'} Back returns game families to Arcade and public directories to Groups, keeps the current round on Continue, confirms exit from active games and consumes stale history.`);
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode=1; });

@@ -12,7 +12,7 @@ let browser;
 before(async()=>{browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});});
 after(async()=>{await browser?.close();});
 
-async function fixture(t,rooms,{hash='',last,account=user,action='openParty',delay=false,invalid=false}={}){
+async function fixture(t,rooms,{hash='',last,account=user,delay=false,invalid=false}={}){
  const page=await browser.newPage({viewport:{width:360,height:800}});
  page.setDefaultTimeout(5000);
  const errors=[];
@@ -27,12 +27,12 @@ async function fixture(t,rooms,{hash='',last,account=user,action='openParty',del
  });
  await page.goto('https://test.invalid/world.html?tab=group'+hash);
  await page.addScriptTag({path:path.join(site,'app/world/world-group-tab.js')});
- await page.evaluate(async({rooms,account,last,user,first,action,delay,invalid})=>{
+ await page.evaluate(async({rooms,account,last,user,first,delay,invalid})=>{
   if(last)localStorage.setItem('ojjuda:agit:last-group:'+user,last);
   window.requests=[];
   window.joined=rooms;
   const pending=new Promise(resolve=>{window.release=resolve;});
-  const profile={id:account};
+  const profile={id:account||user};
   window.OjjudaGetClient=async()=>({
    auth:{
     getUser:async()=>({data:{user:profile}}),getSession:async()=>({data:{session:invalid?null:{user:profile}}}),
@@ -54,33 +54,44 @@ async function fixture(t,rooms,{hash='',last,account=user,action='openParty',del
    }
   });
   OjjudaGroupTab.sync('group',account);
-  if(action)await OjjudaGroupTab[action]();
- },{rooms,account,last,user,first,action,delay,invalid});
+ },{rooms,account,last,user,first,delay,invalid});
  return page;
 }
 
-test('shortcut resumes a joined room after a real visit, without another list of memberships',async t=>{
- const page=await fixture(t,[room(first),room(second)]);
- await page.waitForSelector('.mine-toggle[aria-pressed=true]');
+test('returning from another tab opens the list, while an explicit room uses real history',async t=>{
+ const page=await fixture(t,[room(first),room(second)],{last:first});
+ await page.waitForSelector('.mine-toggle[aria-pressed=false]');
  await page.click('[data-room="'+second+'"]');
  await page.waitForSelector('#feed .empty');
- assert.equal(await page.evaluate(id=>localStorage.getItem('ojjuda:agit:last-group:'+id),user),second);
- await page.click('[data-action=home]');
- await page.waitForSelector('[data-room]');
  await page.evaluate(id=>{
-  OjjudaGroupTab.sync('hub',id);OjjudaGroupTab.sync('group',id);void OjjudaGroupTab.openParty();
+  OjjudaGroupTab.sync('place',id);
+  history.pushState({},'', '/world.html?tab=arcade');
+  OjjudaGroupTab.sync('group',id);
+  history.pushState({},'', '/world.html?tab=group');
  },user);
+ await page.waitForSelector('[data-room]');
+ assert.equal(new URL(page.url()).hash,'');
+ assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type==='feed')),[['feed',second]]);
+ await page.click('[data-room="'+first+'"]');
  await page.waitForSelector('#feed .empty');
- assert.equal(new URL(page.url()).hash,'#room='+second);
- assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>['rooms','feed'].includes(type))),[['feed',second],['feed',second]]);
+ assert.equal(await page.evaluate(()=>OjjudaGroupTab.returnHome()),true);
+ await page.waitForSelector('[data-room]');
+ assert.equal(new URL(page.url()).hash,'');
+ await page.goForward();
+ await page.waitForSelector('#feed .empty');
+ assert.equal(new URL(page.url()).hash,'#room='+first);
+ assert.equal(await page.evaluate(()=>OjjudaGroupTab.back()),true);
+ await page.waitForSelector('[data-room]');
+ assert.equal(new URL(page.url()).hash,'');
 });
 
-test('one membership opens immediately, stale ID ignored and password gate respected',async t=>{
- const page=await fixture(t,[room(second)],{last:first});
- await page.waitForSelector('#feed .empty');
- assert.equal(new URL(page.url()).hash,'#room='+second);
- assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type!=='group_covers')),[['group_home_sorted',true],['feed',second]]);
+test('one membership and a stored room hint never bypass the list or password gate',async t=>{
+ const page=await fixture(t,[room(second)],{last:second});
+ await page.waitForSelector('[data-room]');
+ assert.equal(new URL(page.url()).hash,'');
+ assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type!=='group_covers')),[['group_home_sorted',false]]);
  const locked=await fixture(t,[{...room(first),password_confirmation_required:true}]);
+ await locked.click('[data-room]');
  await locked.waitForSelector('[data-unlock-room]');
  assert.equal(await locked.evaluate(()=>requests.some(([name])=>name==='feed')),false);
 });
@@ -89,30 +100,70 @@ test('no memberships leads to discovery, with no automatic joining or creation',
  const page=await fixture(t,[]);
  await page.waitForSelector('[data-request]');
  assert.ok(await page.locator('[data-action=create]').isVisible());
- assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type!=='group_covers')),[['group_home_sorted',true],['group_home_sorted',false]]);
+ assert.deepEqual(await page.evaluate(()=>requests.filter(([type])=>type!=='group_covers')),[['group_home_sorted',false]]);
 });
 
-test('Opening a public meeting searches its name without joining',async t=>{
- const page=await fixture(t,[],{action:null});
+test('The directory search sends the group name without joining',async t=>{
+ const page=await fixture(t,[]);
  await page.waitForSelector('[data-request]');
- await page.evaluate(()=>OjjudaGroupTab.openDirectory('새 모임'));
+ await page.fill('#directory-query','새 모임');
+ await page.press('#directory-query','Enter');
  await page.waitForFunction(()=>window.lastDirectoryQuery==='새 모임');
  assert.equal(await page.locator('.mine-toggle').getAttribute('aria-pressed'),'false');
  assert.equal(new URL(page.url()).hash,'');
  assert.equal(await page.evaluate(()=>requests.some(([name])=>name==='request'||name==='join')),false);
 });
 
-test('openMine and regular entry keep the list, no history leaks across accounts',async t=>{
- for(const action of ['openMine',null,'openParty']){
-  const page=await fixture(t,action==='openParty'?[room(first),room(second)]:[room(first)],{last:first,account:second,action});
+test('the member filter toggles on the same list without reopening a previous room',async t=>{
+ const page=await fixture(t,[room(first)],{last:first,account:second});
+ const mine=page.locator('[data-action=mine]');
+ for(const filtered of [false,true,false]){
+  if(await mine.getAttribute('aria-pressed')!==String(filtered))await mine.click();
   await page.waitForSelector('[data-room]');
-  assert.equal(await page.locator('.mine-toggle').getAttribute('aria-pressed'),String(!!action));
+  assert.equal(await mine.getAttribute('aria-pressed'),String(filtered));
   assert.equal(new URL(page.url()).hash,'');
+ }
+ assert.deepEqual(await page.evaluate(()=>requests.filter(([name])=>name==='group_home_sorted').map(([,value])=>value)),[false,true,false]);
+});
+
+test('an invitation hash restored in an existing directory previews exactly once',async t=>{
+ const page=await fixture(t,[room(first)]);
+ await page.waitForSelector('[data-room]');
+ await page.evaluate(id=>{location.hash='#invite='+id;},second);
+ await page.waitForSelector('dialog[open] [data-accept-link]');
+ await page.click('[data-later]');
+ await page.waitForFunction(()=>!history.state?.ojjudaGroupDialog);
+ assert.equal(new URL(page.url()).hash,'');
+ assert.deepEqual(await page.evaluate(()=>requests.filter(([action])=>action.endsWith('_link')).map(([action])=>action)),['preview_link']);
+});
+
+test('guest links retain their target until the member remount verifies the session',async t=>{
+ for(const kind of ['room','invite']){
+  const hash='#'+kind+'='+first;
+  const page=await fixture(t,[room(first)],{hash,account:null});
+  const link=page.locator('a.back');
+  await link.waitFor();
+  assert.equal(new URL(await link.getAttribute('href'),page.url()).searchParams.get(kind),first);
+  assert.equal(await page.locator('.directory-actions').count(),0);
+  assert.equal(await page.evaluate(()=>OjjudaGroupTab.back()),false);
+  assert.deepEqual(await page.evaluate(()=>requests),[]);
+  assert.equal(new URL(page.url()).hash,hash);
+  await page.evaluate(id=>OjjudaGroupTab.sync('group',id),user);
+  await page.waitForSelector(kind==='room'?'#feed .empty':'dialog[open] [data-accept-link]');
+  assert.equal(await page.locator('#world-group-tab').count(),1);
+  assert.equal(await page.locator('.directory-actions').count(),1);
+  assert.equal(await page.evaluate(()=>requests.some(([key])=>key==='accept_link')),false);
  }
 });
 
 test('explicit room links, invitation previews and failed verification take priority',async t=>{
  const link=await fixture(t,[room(first),room(second)],{last:first,hash:'#room='+second});
+ await link.waitForSelector('#feed .empty');
+ assert.equal(new URL(link.url()).hash,'#room='+second);
+ await link.goBack();
+ await link.waitForSelector('[data-room]');
+ assert.equal(new URL(link.url()).hash,'');
+ await link.goForward();
  await link.waitForSelector('#feed .empty');
  assert.equal(new URL(link.url()).hash,'#room='+second);
  const invite=await fixture(t,[room(first)],{hash:'#invite='+second});
@@ -125,12 +176,12 @@ test('explicit room links, invitation previews and failed verification take prio
 });
 
 test('a delayed result cannot navigate a hidden, revisited or signed-out tab',async t=>{
- for(const leave of ['hub','return','logout']){
+ for(const leave of ['arcade','return','logout']){
   const page=await fixture(t,[room(first)],{delay:true});
   await page.waitForFunction(()=>requests.length);
   await page.evaluate(({leave,user})=>{
    if(leave==='logout')signOut();
-   else OjjudaGroupTab.sync('hub',user);
+   else OjjudaGroupTab.sync('place',user);
    if(leave==='return')OjjudaGroupTab.sync('group',user);
    release();
   },{leave,user});
@@ -142,6 +193,7 @@ test('a delayed result cannot navigate a hidden, revisited or signed-out tab',as
 
 test('Calendar opens a private unsent draft on the selected day',async t=>{
  const page=await fixture(t,[room(first)]);
+ await page.click('[data-room]');
  await page.click('[data-view=calendar]');
  const day=page.locator('[data-date]').first();
  await day.click();
@@ -156,6 +208,7 @@ test('Calendar opens a private unsent draft on the selected day',async t=>{
 
 test('Only an active owner can open a game invitation draft and no post is sent',async t=>{
  const page=await fixture(t,[room(first)]);
+ await page.click('[data-room]');
  await page.waitForSelector('#feed .empty');
  await page.evaluate(async user=>{
    await OjjudaGroupTab.draftInvite('wrong',42,()=>true);
@@ -167,7 +220,7 @@ test('Only an active owner can open a game invitation draft and no post is sent'
  assert.equal(await page.evaluate(()=>requests.some(([key])=>/create|insert|publish|save/.test(key))),false);
 });
 test('Group invitations only link to an exact local room, never unchecked post text',async t=>{
- const page=await fixture(t,[room(first)],{action:null});
+ const page=await fixture(t,[room(first)]);
  await page.waitForSelector('[data-room]');
  await page.evaluate(()=>{
    const time=new Date().toISOString();
@@ -186,6 +239,7 @@ test('Group invitations only link to an exact local room, never unchecked post t
 
 test('An outing carries a public place and day into an editable appointment, never posts it',async t=>{
  const page=await fixture(t,[room(first)]);
+ await page.click('[data-room]');
  await page.waitForSelector('#feed .empty');
  await page.evaluate(actor=>OjjudaGroupTab.draftInvite(actor,null,()=>true,null,{day:'2026-12-29',name:'밤 산책',place:'한밭수목원'}),user);
  const get=name=>page.locator('#composer [name='+name+']').inputValue();
@@ -197,7 +251,7 @@ test('An outing carries a public place and day into an editable appointment, nev
  assert.equal(await get('body'),'');
 });
 test('A game invitation keeps the selected group and cannot silently switch to another',async t=>{
- const page=await fixture(t,[room(first),room(second)],{action:null});
+ const page=await fixture(t,[room(first),room(second)]);
  await page.waitForSelector('[data-room]');
  await page.evaluate(actor=>OjjudaGroupTab.draftInvite(actor,3210,()=>true,'gone'),user);
  assert.equal(await page.locator('#composer').count(),0);

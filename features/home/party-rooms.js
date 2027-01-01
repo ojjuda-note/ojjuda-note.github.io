@@ -16,6 +16,13 @@
     </div>`;
   }
 
+  function panelMarkup({guest} = {}) {
+    return `<dialog class="party-sheet" id="party-room-panel" aria-labelledby="party-room-title" data-world-swipe="off">
+      <header><h2 id="party-room-title">함께 게임하기</h2><button type="button" data-party-close aria-label="닫기">닫기</button></header>
+      <div data-party-return hidden></div>${markup({guest})}
+    </dialog>`;
+  }
+
   // Only an explicit login from an invitation carries its public number
   // through the redirect. Do not keep game codes, titles or identities.
   function arrival(member) {
@@ -158,6 +165,11 @@
       observer.observe(directory, {childList:true, subtree:true});
       summary(directory.querySelector('.arcade-room-card.mine'));
     }
+    panel.addEventListener('click', event => {
+      if (event.target !== next) return;
+      const rect = next.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) next.close();
+    });
     panel.addEventListener('close', () => {
       if (panel !== next || next.open) return;
       // Availability and game filters can exclude the user's own room.
@@ -172,7 +184,20 @@
         reflect();
       }
     });
+    // Old login links may ask to show a form. Never create or join automatically.
+    let request;
+    if (directory) {
+      try {
+        const raw = sessionStorage.getItem('ojjuda:party:after-login');
+        sessionStorage.removeItem('ojjuda:party:after-login');
+        request = JSON.parse(raw);
+      } catch {}
+    }
     if (incoming || reopen) open(incoming || target);
+    else if (request?.until > Date.now()) {
+      if (request.action === 'browse') open();
+      else if (request.action === 'create') controller?.openCreate('yut');
+    }
   }
 
   // Close the native dialog before the game's own modal takes focus.
@@ -181,12 +206,12 @@
     if (!button || button.disabled) return;
     if (button.matches('[data-party-invite]')) return void invite(button);
     if (!panel?.isConnected) return;
-    if (button.matches('[data-party-browse]')) open();
+    if (button.matches('[data-party-close]')) return panel.close();
     if (button.matches('[data-party-current]')) open(roomNumber(button.dataset.partyCurrent));
     if (target && button.matches('.party-room-login')) {
       try { sessionStorage.setItem(pendingKey, JSON.stringify({room:target, until:Date.now()+600000})); } catch {}
     }
-    if (panel.open && button.matches('[data-arcade-action="join"],[data-arcade-action="create"]')) panel.close();
+    if (panel.open && button.matches('[data-arcade-action="join"],[data-arcade-action="create"],[data-act="party-invite-group"]')) panel.close();
   }, true);
-  window.OjjudaPartyRooms = {markup, sync};
+  window.OjjudaPartyRooms = {markup, panelMarkup, sync, open};
 })();

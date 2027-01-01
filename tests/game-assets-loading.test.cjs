@@ -98,7 +98,7 @@ test('retired game cannot launch from catalog, rankings or old URLs',()=>{
  assert.deepEqual(redirects,['/agit/']);
  assert.doesNotMatch(world,/OjjudaBangGame|data-v="bang"|뱅!/);
  assert.doesNotMatch(source,/bang:/);
- for(const file of ['features/arcade/monthly-ranking.js','features/home/party-home.js','features/arcade/library.js','guide.html','shared/navigation/short-links.json']){
+ for(const file of ['features/arcade/monthly-ranking.js','features/home/agit-hub.js','features/arcade/library.js','guide.html','shared/navigation/short-links.json']){
   assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/['"]bang['"]|뱅!/,file);
  }
  const old=fs.readFileSync(path.join(root,'games/bang/index.html'),'utf8');
