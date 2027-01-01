@@ -275,7 +275,26 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   await page.mouse.move(r.x+20,r.y+20);await page.mouse.down();await page.mouse.move(r.x+20,r.y-95,{steps:4});await page.mouse.up();
   await page.waitForFunction(()=>document.querySelector('#view').getAttribute('aria-label')==='3D 당구대');
   console.log(await page.locator('#msg').textContent(),errors);await page.waitForFunction(()=>!document.querySelector('#replay').disabled,null,{timeout:18000});
-  await page.locator('#menu').click();await page.locator('#replay').click();
+  await page.locator('#menu').click();
+  const currentLevel=await page.locator('#level').inputValue();
+  for(const level of ['adaptive',currentLevel]){
+   await page.locator('#level').selectOption(level);
+   if(level==='adaptive')assert(await page.locator('#matchup').isVisible());
+   for(const [width,height] of [[520,300],[568,320],[640,360],[667,375],[390,844],[844,390]]){
+    await page.setViewportSize({width,height});
+    const menu=await page.locator('#panel').evaluate(panel=>{
+     const r=panel.getBoundingClientRect();
+     const clipped=['menuClose','resume','new','replay'].filter(id=>{
+      const el=document.getElementById(id),b=el.getBoundingClientRect();
+      return b.height<44||b.left<r.left||b.top<r.top||b.right>r.right||b.bottom>r.bottom||
+       !el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+     });
+     return {clipped,overflow:panel.scrollWidth-panel.clientWidth,top:panel.scrollTop}
+    });
+    assert.deepEqual(menu,{clipped:[],overflow:0,top:0},JSON.stringify({width,height,level,menu}))
+   }
+  }
+  await page.locator('#replay').click();
   await page.getByText('슬로 모션').waitFor({timeout:3000});await page.locator('#cam').click();
   await page.locator('#cueView').click();await page.waitForTimeout(420);
   await page.locator('#doneView').click();await page.getByText('슬로 모션').waitFor({timeout:2000});
@@ -508,7 +527,11 @@ const distance=(a,b)=>((b-a+540)%360)-180;
   // Compare the rolling bed with a fresh draw, without changing the live match.
   await flat.evaluate(async()=>{
    const {overhead}=await import('/games/billiards/scene.mjs');
-   const canvas=document.createElement('canvas'),table=overhead(canvas,false);
+   const canvas=document.createElement('canvas');
+   // Set the readback mode before the first draw. Switching raster paths
+   // during repeated getImageData calls can change antialiasing mid-pair.
+   canvas.getContext('2d',{willReadFrequently:true});
+   const table=overhead(canvas,false);
    const state={balls:[{n:3,x:0,z:7}],missionPocket:[-25,-50]};
    const ctx=canvas.getContext('2d'),rect=ctx.roundRect.bind(ctx);
    let beds=0;
