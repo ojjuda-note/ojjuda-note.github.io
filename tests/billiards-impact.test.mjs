@@ -105,6 +105,27 @@ test('cue force shapes attack and decay without clipping or shifting onset',()=>
   assert.deepEqual(last,contactMix('cue',310,i));
   assert.notEqual(last.key,contactMix('cue',155,i+1).key)
  }
- assert.equal(keys.size,2);
+ assert.equal(keys.size,15);
  assert.equal(profiles.size,15)
+});
+
+test('three cue ranges play fifteen separate waveforms with no immediate repeats',()=>{
+ const groups=[.12,.55,1].map(p=>Array.from({length:5},(_,i)=>contactMix('cue',155*p,i).key));
+ assert.equal(new Set(groups.flat()).size,15);
+ for(const p of [.12,.55,1])for(const next of [.12,.55,1])for(let i=0;i<30;i++)
+  assert.notEqual(contactMix('cue',155*p,i).key,contactMix('cue',155*next,i+1).key);
+ for(const hz of [22050,44100,48000,96000]){
+  const signatures=new Set();
+  for(const key of groups.flat()){
+   const pcm=impactPCM(key,hz);
+   assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   assert(pcm.findIndex(x=>Math.abs(x)>.08)<hz*.003);
+   const head=pcm.slice(0,Math.round(hz*.008));
+   const rms=Math.sqrt(head.reduce((n,x)=>n+x*x,0)/head.length);
+   assert(rms>.10&&rms<.20,key+' '+hz+' '+rms);
+   signatures.add([...head].map(x=>Math.round(200*x/rms)).join(','))
+  }
+  assert.equal(signatures.size,15)
+ }
 });

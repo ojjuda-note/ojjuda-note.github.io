@@ -1,9 +1,18 @@
-import {clips} from './foley.mjs?v=2';
+import {clips as tableClips} from './foley.mjs?v=2';
+import {cueClips} from './cue-clips.mjs?v=1';
+const clips={...tableClips,...cueClips};
 
 // A short cue, cloth or leather transient must be ready on the first tap,
 // even in an iframe where decodeAudioData may only run after user activation.
 const decode=Float32Array.from({length:256},(_,i)=>
  Math.sign(i-128)*(256**(Math.abs(i-128)/127)-1)/255);
+// Calibrated on the rendered attack, including the distance and room paths.
+// Keep the transition from a medium stroke to a break audible on small speakers.
+const cueTrim={
+ cue:.83,cue2:.738,cue3:.89,cue5:.912,cue9:.942,
+ cue4:.86,cue8:.811,cue10:.851,cue11:.817,cue12:.844,
+ cue6:1.038,cue7:1.035,cue13:1.02,cue14:1.079
+};
 export function impactPCM(kind,rate){
  const src=atob(clips[kind]),step=32000/rate;
  const data=new Float32Array(Math.ceil(src.length/step));
@@ -12,6 +21,11 @@ export function impactPCM(kind,rate){
   const a=decode[src.charCodeAt(k)],b=decode[src.charCodeAt(Math.min(src.length-1,k+1))];
   data[i]=a+(b-a)*f
  }
+ const trim=cueTrim[kind]??1;
+ if(kind==='cue15'){
+  // Tame the unusually sharp leading peak while retaining the body of this strike.
+  for(let i=0;i<data.length;i++)data[i]=Math.tanh(data[i]*1.49)
+ }else if(trim!==1)for(let i=0;i<data.length;i++)data[i]*=trim;
  return data
 }
 export function impactBank(ctx){
@@ -26,17 +40,20 @@ export function impactBank(ctx){
  }
 }
 
-// Two original strikes, five variations each, continuously interpolated
-// between touch, drive and break. Keep the impact frame and vary the tail.
+// Five different attacks per force range. Independent of frame rate, with
+// disjoint sets so a change of power cannot repeat the preceding sound.
+const touch=['cue8','cue4','cue12','cue11','cue10'];
+const driveCues=['cue','cue9','cue5','cue2','cue3'];
+const breakShot=['cue15','cue6','cue7','cue13','cue14'];
 const tipRates=[0,.012,-.014,.005,-.007],tipBrightness=[1,.97,1.025,.99,1.015];
 function cueMix(p,index){
- const n=index%5,second=index%2;
+ const n=index%5,key=(p<.32?touch:p<.74?driveCues:breakShot)[n];
  const drive=Math.min(1,p*2),hard=Math.max(0,p*2-1);
  return {
-  key:second?'cue2':'cue',
+  key,
   cutoff:(1850+3600*drive+5800*hard)*tipBrightness[n],
   rate:.963+.032*drive+.041*hard+tipRates[n],
-  level:(second?.556:.62)*p**.5,
+  level:.62*p**.5,
   decay:(.050+.059*drive+.050*hard)*tipBrightness[n],
   delay:0
  }
