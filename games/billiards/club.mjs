@@ -415,7 +415,7 @@ function reactToShot(shot){
  misses=result.hit?0:misses+1;
  if(!arcade||reducedFX?.matches||document.hidden)return;
  clearReaction();
- if(!result.hit&&!result.scratch)cancelReaction=flyBy(misses)
+ if(!result.hit&&!result.scratch)cancelReaction=flyBy(misses,document.defaultView)
 }
 addEventListener('pointerdown',clearReaction,true);
 addEventListener('keydown',clearReaction,true);

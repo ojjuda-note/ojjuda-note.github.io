@@ -51,7 +51,9 @@ function bird(g,x,y,t,look){
  g.fillStyle='#121728';g.beginPath();g.arc(5,-2+look,1.25,0,7);g.fill();
  g.restore();wing(1);g.restore()
 }
-export function flyBy(misses){
+export function flyBy(misses,view){
+ if(!view?.CanvasRenderingContext2D)return ()=>{};
+ const {document,innerWidth,devicePixelRatio,performance}=view;
  const el=document.createElement('canvas');
  el.setAttribute('aria-hidden','true');el.dataset.billiard='miss';
  el.style.cssText='position:fixed;inset:5px 0 auto;margin:0;padding:0;border:none;pointer-events:none;width:100vw;height:80px;background:transparent;z-index:9999';
@@ -64,7 +66,7 @@ export function flyBy(misses){
  document.body.append(el);
  try{el.showPopover?.()}catch{el.removeAttribute('popover')}
  let raf,start=performance.now();
- const stop=()=>{cancelAnimationFrame(raf);el.remove()};
+ const stop=()=>{view.cancelAnimationFrame(raf);el.remove()};
  function tick(now){
   const t=(now-start)/1000-.3;
   if(document.hidden||t>=2.85)return stop();
@@ -80,9 +82,9 @@ export function flyBy(misses){
    g.globalAlpha=1;g.shadowBlur=0;bird(g,x,y,t,look);
    if(birdCount(misses)===2)bird(g,x-96,y+6,t+.17,look)
   }
-  raf=requestAnimationFrame(tick)
+  raf=view.requestAnimationFrame(tick)
  }
- raf=requestAnimationFrame(tick);
+ raf=view.requestAnimationFrame(tick);
  return stop
 }
 
