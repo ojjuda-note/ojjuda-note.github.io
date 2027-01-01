@@ -141,8 +141,20 @@ export function soundLibrary(load=url=>fetch(url),now=()=>Date.now()){
   if(!s||!data.has(s.name))return;
   if(cache.has(id))return cache.get(id);
   const bytes=data.get(s.name);
-  const buffer=ctx.createBuffer(1,s.size,s.rate),pcm=buffer.getChannelData(0);
-  for(let i=0;i<pcm.length;i++)pcm[i]=bytes.getInt16(44+2*(s.start+i),true)/32768;
+  // Some reactions have a long quiet lead. Keep 16 ms before onset,
+  // with a short fade at the cut. Never trim a contact, ramp or rolling loop.
+  let skip=0;
+  if(s.name==='comic'||s.name==='stands'){
+   const limit=Math.min(s.size,Math.round(s.rate*.45));
+   for(let i=0;i<limit;i++){
+    if(Math.abs(bytes.getInt16(44+2*(s.start+i),true))<328)continue;
+    if(i>s.rate*.08)skip=i-Math.round(s.rate*.016);
+    break
+   }
+  }
+  const buffer=ctx.createBuffer(1,s.size-skip,s.rate),pcm=buffer.getChannelData(0);
+  for(let i=0;i<pcm.length;i++)pcm[i]=bytes.getInt16(44+2*(s.start+skip+i),true)/32768;
+  if(skip){pcm[0]=0;for(let i=1;i<64;i++)pcm[i]*=i/64}
   // Bound memory on phones even after long matches and repeated changes of venue.
   if(cache.size>=48)cache.delete(cache.keys().next().value);
   cache.set(id,buffer);

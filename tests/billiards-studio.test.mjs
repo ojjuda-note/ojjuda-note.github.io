@@ -90,3 +90,33 @@ test('delayed, missing and malformed files never become silent cached buffers',a
  const first=lib.get(ctx,'cue:1');
  assert.equal(first.rate,32000);assert.equal(first,lib.get(ctx,'cue:1'));assert.notEqual(first,lib.get(ctx,'cue:2'))
 });
+
+test('optional reactions start on time without clipping their attack or changing table sounds',async()=>{
+ const lib=soundLibrary(async url=>({ok:true,arrayBuffer:async()=>bytes(url.pathname.split('/').pop().slice(0,-4))}));
+ const ctx={createBuffer(n,size,rate){
+  const pcm=new Float32Array(size);
+  return {rate,getChannelData:()=>pcm}
+ }};
+ const cuts=[];
+ for(const [name,reel] of Object.entries(reels)){
+  await lib.warm(name);
+  const original=readReel(name,bytes(name));
+  for(const [kind,n] of reel.rows)for(let i=0;i<n;i++){
+   const id=kind+':'+i,s=slot(id),pcm=lib.get(ctx,id).getChannelData(0);
+   const skip=s.size-pcm.length;
+   assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+   if(skip){
+    cuts.push(id);
+    assert.equal(pcm.findIndex(x=>Math.abs(x)>=.01),Math.round(s.rate*.016));
+    let loss=0,energy=0;
+    for(let j=0;j<s.size;j++){
+     const x=original.getInt16(44+2*(s.start+j),true)/32768;
+     energy+=x*x;loss+=(x-(pcm[j-skip]??0))**2;
+     if(j>=skip+64)assert.equal(pcm[j-skip],x)
+    }
+    assert(loss<.0001*energy,id)
+   }else assert.equal(pcm.length,s.size)
+  }
+ }
+ assert.deepEqual(cuts,['sigh:4','sigh:5','crow:0','crow:1','crow:2','crow:3','cat:0','paper:1'])
+});
