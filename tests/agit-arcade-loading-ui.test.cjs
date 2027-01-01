@@ -171,3 +171,57 @@ test('weekly card fits the member home on mobile and desktop using the verified 
     if (proof) await card.screenshot({ path: path.join(proof, `stack-week-preview-${width}.png`) });
   }
 });
+
+test('Janggi starts in 2D without 3D downloads and stays playable while the renderer loads', async t => {
+  const page = await testPage(t);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  // Hold only the optional renderer. Every move and screen is the real page.
+  let release, requests = 0;
+  const held = new Promise(resolve => { release = resolve; });
+  t.after(release);
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/games/janggi/board-3d.mjs') {
+      requests++;
+      await held;
+    }
+    if (url.pathname.startsWith('/games/janggi/') && url.pathname.endsWith('.mjs')) {
+      const file = path.resolve(root, '.' + url.pathname);
+      if (file.startsWith(root + path.sep) && fs.existsSync(file)) {
+        return route.fulfill({ path: file, contentType: 'application/javascript' });
+      }
+    }
+    return serve(route);
+  });
+  await page.goto(origin + '/world.html?game=janggi', { waitUntil: 'domcontentloaded' });
+  await page.locator('.jg-material').selectOption('flat');
+  await page.locator('[data-act="bd-start"][data-mode="ai"]:not([data-hints])').click();
+  await page.locator('.bd-svg[data-surface="flat"]').waitFor();
+  assert.equal(requests, 0);
+  assert.equal(await page.locator('.jg-scene').count(), 0);
+  assert.equal(await page.locator('.bd-svg .bd-pc').count(), 32);
+  const requested = page.waitForRequest(request => new URL(request.url()).pathname === '/games/janggi/board-3d.mjs');
+  await page.locator('.jg-turn-view').selectOption('oak');
+  await requested;
+  for (const square of [54, 45]) {
+    await page.locator('[data-act="bd-sq"][data-i="' + square + '"]').click();
+  }
+  await page.locator('.bd-pc[data-sq="45"]').waitFor();
+  assert.equal(await page.locator('.bd-pc[data-sq="54"]').count(), 0);
+  assert.equal(requests, 1);
+  release();
+  await page.locator('.jg-turn-view').selectOption('jade');
+  await page.locator('.bd-svg[data-surface="jade"]').waitFor();
+  for (const finish of ['cyber', 'classic', 'plastic']) {
+    await page.locator('.jg-turn-view').selectOption(finish);
+    await page.locator('.bd-svg[data-surface="' + finish + '"]').waitFor();
+    assert.equal(await page.locator('.bd-pc[data-sq="45"]').count(), 1);
+    assert.equal(await page.evaluate(() => localStorage.getItem('jg.material')), finish);
+  }
+  await page.locator('.jg-turn-view').selectOption('flat');
+  await page.locator('.bd-svg[data-surface="flat"]').waitFor();
+  assert.equal(await page.locator('.jg-scene').count(), 0);
+  assert.deepEqual(failures, []);
+});

@@ -26,16 +26,17 @@ test('the Janggi menu has six levels, without adding advanced levels to chess', 
 
  const janggi = await rules.Hp('janggi');
  const chess = await rules.Hp('chess');
- assert.match(janggi,/상대는 프로 · 내 차례마다 그랜드마스터 추천수 최대 3개/);
+ assert.doesNotMatch(janggi,/추천수|100 ZU|data-hints/);
  for(const level of ['easy','normal','hard','pro','master','grandmaster']){
-  assert.equal(rules.jp('janggi','ai',{level,hints:{}}).level,'pro');
+  assert.equal(rules.jp('janggi','ai',{level,hints:{}}).level,level);
   assert.equal(rules.jp('janggi','ai',{level}).level,level);
  }
  assert.deepEqual([...janggi.matchAll(/data-act="bd-lv" data-v="([^"]+)"/g)].map(match => match[1]), ['easy', 'normal', 'hard', 'pro', 'master', 'grandmaster']);
  assert.deepEqual([...chess.matchAll(/data-act="bd-lv" data-v="([^"]+)"/g)].map(match => match[1]), ['easy', 'normal', 'hard']);
  assert.match(janggi, /class="seg bd-seg jg-level-grid"/, 'Janggi uses its two-row difficulty grid');
  assert.doesNotMatch(chess, /jg-level-grid/, 'chess keeps its existing layout');
- assert.match(janggi, /AI 수읽기: 프로 약 3초/);
+ assert.match(janggi, /AI 정보/);
+ assert.match(fs.readFileSync(path.join(__dirname,'../games/janggi/ai.html'),'utf8'),/프로 2\.7~3\.9초, 마스터 4\.5~6\.5초, 그랜드마스터 7\.5~9초/);
  assert.doesNotMatch(janggi, /상위 AI는 별도 엔진|연승 기록은 어려움/, 'circled extra text was removed');
  const css = fs.readFileSync(path.join(__dirname, '../games/janggi/janggi-levels.css'), 'utf8');
  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/, 'three columns create two rows of three');

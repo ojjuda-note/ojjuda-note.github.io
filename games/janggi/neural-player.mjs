@@ -11,19 +11,6 @@ const square=i=>'abcdefghi'[i%9]+(10-Math.floor(i/9));
 const notation=move=>square(move.f)+square(move.t);
 const fenPiece={H:'N',h:'n',E:'B',e:'b'};
 
-// Publish all ranks from one completed MultiPV iteration together.
-function rankedHints(job){
- const count=Math.min(3,job.legal.size), first=job.lines.get(1);
- if(!first || job.lines.size<count)return null;
- const picks=[];
- for(let rank=1;rank<=count;rank++){
-  const line=job.lines.get(rank),move=job.legal.get(line?.move);
-  if(!move || line.depth!==first.depth || picks.some(item=>item.f===move.f&&item.t===move.t))return null;
-  picks.push(line.score<=-99000 || first.score-line.score>=200 ? {...move,hintRisk:true} : move);
- }
- return picks;
-}
-
 function facingKings(board){
  const cho=board.indexOf('K'),han=board.indexOf('k');
  if(cho<0||han<0||cho%9!==han%9)return false;
@@ -76,25 +63,26 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
       const pv=data.match(/^info depth (\d+).*? multipv (\d+) score (cp|mate) (-?\d+) .*?\bpv (\S+)/);
       if(pv){
        const rank=Number(pv[2]);
-       if(/\b(?:upperbound|lowerbound)\b/.test(data) || (!pending.rankHints && pv[3]==='mate'))pending.lines.delete(rank);
+       if(/\b(?:upperbound|lowerbound)\b/.test(data) || pv[3]==='mate')pending.lines.delete(rank);
        else {
-        const value=Number(pv[4]);
-        const score=pv[3]==='mate'?(value>0?100000-value:-100000-value):value;
-        pending.lines.set(rank,{depth:Number(pv[1]),score,move:pv[5]});
-        if(pending.rankHints && rank===Math.min(3,pending.legal.size)){
-         const ranked=rankedHints(pending);
-         if(ranked)pending.ranked=ranked;
-        }
+        pending.lines.set(rank,{depth:Number(pv[1]),score:Number(pv[4]),move:pv[5]});
        }
       }
       if(data.startsWith('bestmove ')){
        const job=pending;pending=null;clearTimeout(job.timer);
-       if(job.rankHints){job.resolve(job.usedNetwork?job.ranked:null);return}
        const best=data.split(/\s+/)[1],first=job.lines.get(1);
        let choice=job.legal.get(best);
        if(job.opening&&first?.move===best){
         const near=[...job.lines.values()].filter(line=>line.depth===first.depth&&Math.abs(first.score-line.score)<=6&&job.legal.has(line.move));
         if(near.length)choice=pickOpeningMove(near.map(line=>job.legal.get(line.move)),job.counts??openingCounts(job.state));
+       }
+       if(choice&&job.avoid?.has(choice.f*90+choice.t)&&first?.move===best&&Math.abs(first.score)<99000){
+        const margin=Math.min(48,job.avoid.get(choice.f*90+choice.t));
+        for(const line of [...job.lines.values()].sort((a,b)=>b.score-a.score)){
+         const other=job.legal.get(line.move);
+         if(!other||line.depth!==first.depth||first.score-line.score>margin||job.avoid.has(other.f*90+other.t))continue;
+         choice=other;break;
+        }
        }
        job.resolve(job.usedNetwork?choice??null:null);
       }
@@ -104,8 +92,8 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
    }catch{close()}
   });
  }
- async function choose(state,level,rules,budgetMs,rankHints=false){
-  if(!limits[level]||state.passes||state.n>=JG_PLY_LIMIT-10||facingKings(state.b)||
+ async function choose(state,level,rules,budgetMs,avoid=null,nodeLimit=limits[level]){
+  if(!nodeLimit||state.passes||state.n>=JG_PLY_LIMIT-10||facingKings(state.b)||
     Object.values(state.bikjangKeys||{}).some(count=>count>=2)||
     Object.values(state.shuttle||{}).some(last=>last?.run>=3))return null;
   // Either side can lose its last attacking piece on the next move. Let the local
@@ -119,18 +107,21 @@ export function createNeuralPlayer(makeWorker=url=>new Worker(url)){
   if(!ready||pending)return null;
   const legal=new Map(rules.moves(state).map(move=>[notation(move),move]));
   if(!legal.size||rules.isDraw(state))return null;
+  // Request alternate lines only at a real risk of cycling. Keep the same
+  // node and time limits. Never exchange a mate, a forced defence or a
+  // clearly stronger best move for variety.
+  const risk=avoid?.size&&[...legal.values()].some(m=>avoid.has(m.f*90+m.t));
   const counts=openingCounts(state);
   const opening=state.n<10||!!counts;
-  const recommended=await new Promise(resolve=>{
-   pending={legal,state,counts,lines:new Map(),opening,rankHints,ranked:null,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
+  const selected=await new Promise(resolve=>{
+   pending={legal,state,counts,avoid:risk?avoid:null,lines:new Map(),opening,usedNetwork:false,resolve,timer:setTimeout(close,budgetMs+350)};
    try{
-    worker.postMessage('setoption name MultiPV value '+(rankHints||opening?3:1));
+    worker.postMessage('setoption name MultiPV value '+(opening||risk?3:1));
     worker.postMessage('position fen '+positionFen(state));
-    worker.postMessage('go nodes '+limits[level]+' movetime '+budgetMs+' searchmoves '+[...legal.keys()].join(' '));
+    worker.postMessage('go nodes '+nodeLimit+' movetime '+budgetMs+' searchmoves '+[...legal.keys()].join(' '));
    }catch{close()}
   });
-  if(rankHints)return recommended?.length && recommended.every(move=>!facingKings(rules.apply(state,move).b))?recommended:null;
-  return recommended&&!facingKings(rules.apply(state,recommended).b)?recommended:null;
+  return selected&&!facingKings(rules.apply(state,selected).b)?selected:null;
  }
  return {choose,start};
 }
