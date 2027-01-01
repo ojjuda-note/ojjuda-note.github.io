@@ -332,6 +332,7 @@ function winding(p,brief=false){
  try{pull.update(audio,output,takePull,enabled?p:0,brief,band(p))}catch{pull.stop()}
 }
 addEventListener('pagehide',()=>{cancelGesture();silence()});
+addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)restoreAudio()});
 const muteKey='ojjuda.billiards.muted';
 if(!host)try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 prepareSound();
@@ -467,6 +468,10 @@ function unlock(){
 function unlockOnInput(e){if(e.target!==listen)unlock()}
 addEventListener('pointerdown',unlockOnInput);
 addEventListener('keydown',unlockOnInput);
+function restoreAudio(){
+ host?.resumeImpacts?.();
+ joinAudio();syncVolume();showListening()
+}
 function joinAudio(){
  if(host?.online&&navigator.userActivation?.hasBeenActive&&enabled&&
     (!audio||audio.state!=='running'))unlock()
@@ -1500,7 +1505,7 @@ document.addEventListener('visibilitychange',()=>{
   lastFrame=null;intervals=[];cancelGesture();silence();
   return
  }
- joinAudio();syncVolume();
+ restoreAudio();
  if(backgroundAt===null)return;
  const elapsed=now()-backgroundAt;
  if(clip&&clip.paused==null)clip.start+=elapsed;

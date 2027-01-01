@@ -92,6 +92,12 @@ module.exports=async function online(browser,world,fixtureRoute){
      await listen.press('Enter');await table.locator('#listen[aria-pressed=true]').waitFor()
     }
    }
+   // A cached page can be restored without a separate visibility event.
+   // No extra touch should be needed for the next shot; muted stays muted.
+   await table.locator('#listen').evaluate(el=>{
+    const win=el.ownerDocument.defaultView;
+    for(const type of ['pagehide','pageshow'])win.dispatchEvent(new win.PageTransitionEvent(type,{persisted:true}))
+   });
    assert.equal(await fire(viewer),false);assert.equal(await fire(two),false);
    assert.equal(await fire(one),true);
    await one.waitForFunction(()=>billiardTest.state().anim||billiardTest.state().moveCount===1);
@@ -123,6 +129,43 @@ module.exports=async function online(browser,world,fixtureRoute){
    await join(viewer,end,'viewer');
    assert.deepEqual(await read(viewer),states[2]);
    assert.equal(await fire(one),false);
+   if(kind==='pool8'){
+    const initial={...first,id:'resume-test',moves:[],turn:'p1'};
+    const checked=verifyAction(initial,'a',{action:'game_shot',p_ply:0,p_move:{s:[0,-1,2653,0,0]}});
+    await join(viewer,initial,'viewer');
+    // Hold only the host shot callback. Return after 900 ms, then cross all
+    // remaining contacts in a single visible frame.
+    const inspect=await viewer.evaluate(record=>{
+     const w=document.querySelector('#gov iframe').contentWindow;
+     const game=billiardTest.state(),impact=game.impact;
+     const originalRAF=window.requestAnimationFrame,now=performance.now.bind(performance);
+     const start=now(),events=[];
+     let time=start,step;
+     try{
+      window.requestAnimationFrame=callback=>{step=callback;return 0};
+      Object.defineProperty(performance,'now',{configurable:true,value:()=>time});
+      game.impact=(kind,v,positions,id,e)=>{events.push([kind,e?.s??0]);return true};
+      receive(record);
+      const visible=game.anim.events.filter(e=>e.s>456);
+      const setHidden=hidden=>{
+       Object.defineProperty(w.document,'hidden',{configurable:true,value:hidden});
+       w.document.dispatchEvent(new w.Event('visibilitychange'))
+      };
+      setHidden(true);time+=900;setHidden(false);
+      step(time);const onReturn=events.length;
+      step(start+10000);
+      return {onReturn,events,later:visible.map(e=>e.s),length:game.moveCount}
+     }finally{
+      window.requestAnimationFrame=originalRAF;game.impact=impact;
+      delete performance.now;delete w.document.hidden
+     }
+    },{...initial,moves:[checked.move],turn:checked.turn});
+    assert.equal(inspect.onReturn,0);
+    assert(inspect.later.length>0);assert.deepEqual(inspect.events.map(e=>e[1]),inspect.later);
+    assert.equal(inspect.length,1);
+    assert.deepEqual((await read(viewer)).balls,checked.move.f);
+    console.log('Hidden impacts skipped, later contacts and final state intact')
+   }
    // The last submission loses its reply. Only a shot actually present
    // in the public record may play, even when polling is unavailable.
    if(kind==='carom4'){
