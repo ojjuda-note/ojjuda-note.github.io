@@ -3,8 +3,8 @@ import {makeTour} from './tour.mjs?v=1';
 import {timeline,decorate,cinema} from './flair.mjs?v=5';
 import {impactBank,contactMix} from './impact.mjs?v=4';
 import {crowdVoice,crowdBuffers} from './crowd.mjs?v=2';
-import {build,overhead} from './scene.mjs?v=3d30';
-import {rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d28';
+import {build,overhead} from './scene.mjs?v=3d31';
+import {tableStroke,rack,targets,plan,shoot,legal,holes,ray,guideSegments} from './physics.mjs?v=3d29';
 import {missionRack,missionStages,missionCleared,examples,lesson,practiceReport} from './mission.mjs?v=3d20';
 const $=id=>document.getElementById(id),host=window.frameElement?.club,canvas=$('view'),power=$('power'),panel=$('panel');
 const precision=$('precision');let precisionState=null;
@@ -164,7 +164,7 @@ function roll(shot,at){
  if(!a||!b)return endRoll();
  let total=0,peak=0;
  for(let j=0;j<a.length;j+=3){
-  if(!world&&!j&&(a.height||b.height))continue;
+  if(j===3*(s.cue||0)&&(a.height||b.height))continue;
   if(world?(!a[j+2]||!b[j+2]):(a[j+2]||b[j+2]))continue;
   const v=Math.hypot(a[j]-b[j],a[j+1]-b[j+1])*(world?6:60);
   total+=v;peak=Math.max(peak,v)
@@ -271,19 +271,20 @@ host?.registerImpact?.((kind,speed,positions,id)=>{
  return sound(kind,speed/10,{x:positions[id*3]/10-25,z:positions[id*3+1]/10-50})
 });
 let lift=0;
-$('liftControl').hidden=!!host;
+const canLift=!host||(!host.online&&!!host.preview);
+$('liftControl').hidden=!canLift;
 function updateLift(value){
- lift=host?0:Number(value);
+ lift=canLift?Number(value):0;
  $('lift').value=String(lift);
  $('liftValue').textContent=lift+'°';
  $('lift').setAttribute('aria-valuetext',lift+'도');
- $('liftTip').textContent=top<-.90001&&lift<8?'너무 낮게 치면 공이 들릴 수 있어요':lift&&Math.abs(side)>.05?'옆당점과 각도로 휘는 정도를 조절해요':lift?'강하게 치면 공이 튀어 올라요':'큐를 세우고 옆당점을 주면 공이 휘어요';
+ $('liftTip').textContent=top<-.90001&&lift===0?'최대 끌어치기 · 더 내리면 공이 들려요':top<-.90001&&lift<8?'너무 낮게 치면 공이 들릴 수 있어요':lift&&Math.abs(side)>.05?'옆당점과 각도로 휘는 정도를 조절해요':lift?'강하게 치면 공이 튀어 올라요':'큐를 세우고 옆당점을 주면 공이 휘어요';
  dirty=true
 }
 $('lift').oninput=()=>updateLift($('lift').value);
 function spin(x=0,y=0,tilt=lift){
  dirty=true;
- const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;updateLift(tilt);
+ const d=Math.max(1,Math.hypot(x,y));side=x/d;top=y/d;updateLift(!tilt&&y< -1.045&&top<-.90001?1:tilt);
  for(const el of [$('spot'),$('disc')]){el.style.setProperty('--x',50+side*39+'%');el.style.setProperty('--y',50-top*39+'%')}
  const xPct=Math.round(side*100),yPct=Math.round(top*100);
  $('spinValue').textContent=(xPct===0?'좌우 중앙':(xPct<0?'왼쪽 ':'오른쪽 ')+Math.abs(xPct)+'%')+' · '+(yPct===0?'상하 중앙':(yPct<0?'아래 ':'위 ')+Math.abs(yPct)+'%');
@@ -296,7 +297,7 @@ function aim(){
 function sync(){
  const st=host.read();if(st===source)return;source=st;
  const carom=st.mode!=='pool8';
- s={rule:8,carom,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
+ s={rule:8,carom,preview:canLift?host.preview:null,embedded:true,online:!!host.online,balls:st.balls.map(b=>({x:b.x/10-25,z:b.y/10-50,n:b.id,out:!b.on})),
   shots:st.shots,hand:st.inHand,turn:+(st.turn==='p2'),cue:+(carom&&st.turn==='p2'),
   team:['p1','p2'].map(p=>({stripe:2,solid:1}[st.groups?.[p]]||0)),winner:st.over?.winner??null};
  if(s.hand&&cue().out){
@@ -400,8 +401,8 @@ function hit(p){
  if(note.includes('두께')||note==='쿠션 방향')until=0;
  const a=angle;contact=[side,top,lift];lastAim=a;lastStriker=p;
  const localStroke=!host&&(!s.turn||level<0)&&haptics;
- if(host){if(!host.hit(a,p,side,top,cue().x,cue().z))toast('흰 공 위치를 다시 정하세요')
-  else {feedback(p);if(table.zoomLevel()>1.01)table.home()}}
+ if(host){if(!host.hit(a,p,side,top,cue().x,cue().z,canLift?tableStroke(p,side,top,lift):null,haptics?()=>feedback(p):null))toast('흰 공 위치를 다시 정하세요')
+  else {if(table.zoomLevel()>1.01)table.home()}}
  else {
   if(mission){offer=null;waitShots=Math.max(0,waitShots-1);tip.hidden=true;$('msg').hidden=false}
   const shot=shoot(s,a,p,side,top,lift);
@@ -537,7 +538,7 @@ function frame(base,frames,t,world){
   const idx=j*3,v=k=>a[k]+(b[k]-a[k])*(t-i);
   const out=world?!a[idx+2]:!!a[idx+2];
   let x=world?v(idx)/10-25:v(idx),z=world?v(idx+1)/10-50:v(idx+1);
-  return {...ball,x,z,out,height:j||world?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
+  return {...ball,x,z,out,height:j!==(base.cue||0)?0:(a.height||0)+((b.height||0)-(a.height||0))*(t-i)}
  })}
 }
 // Frame intervals are kept on this device for the last uninterrupted shot.

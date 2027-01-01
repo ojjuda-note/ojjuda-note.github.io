@@ -7,7 +7,8 @@ test('flat stroke remains unchanged, low miscue lifts and settles',()=>{
  const s=rack(9);
  assert.deepEqual(shoot(s,0,.7,0,-.8),shoot(s,0,.7,0,-.8,0));
  assert.equal(height(shoot(s,0,.7,0,-.8)),0);
- const shot=shoot(s,0,.7,0,-1);
+ assert.equal(height(shoot(s,0,.7,0,-1)),0);
+ const shot=shoot(s,0,.7,0,-1,1);
  assert(height(shot)>0&&shot.events.some(e=>e.type==='land'));
  assert.equal(shot.frames.at(-1).height,0)
 });
@@ -47,4 +48,26 @@ test('preview follows the shot until contact across power, elevation and spin',(
   }
  }
  assert.equal(JSON.stringify(s),snapshot)
+});
+
+import {readFileSync} from 'node:fs';
+import {tableStroke} from '../games/billiards/physics.mjs';
+const html=readFileSync(new URL('../world.html',import.meta.url),'utf8');
+const start=html.indexOf('var uh=500');
+const {init,sim,judge}=Function(html.slice(start,html.indexOf('var H0={}',start))+';return {init:nn,sim:ta,judge:ea}')();
+for(const mode of ['pool8','carom3','carom4'])test(mode+' local lift, mirrored cue selection and online isolation',()=>{
+ for(const turn of ['p1','p2']){
+  const state=init(mode);state.turn=turn;
+  const shot={dx:0,dy:-1,v:1080,side:.6,top:0};
+  const flight=()=>tableStroke(.6,.6,0,50);
+  const r=sim(state,shot,true,false,flight());
+  assert(height(r)>0);assert(r.events.some(e=>e.t==='land'));
+  assert(r.frames.every(f=>f.every(Number.isFinite)&&f.height>=0));
+  assert.deepEqual(sim(state,shot,true,true,flight()),sim(state,shot,true,true));
+  assert.deepEqual(sim(state,shot,true,false,tableStroke(.6,0,-1,0)),sim(state,shot));
+  const escape=sim(state,{...shot,dx:1,dy:0,v:2240},true,false,tableStroke(1,0,0,45));
+  assert(escape.events.some(e=>e.t==='off'));
+  const result=judge(state,escape);assert(result.foul);assert.notEqual(result.st.turn,turn);
+  if(mode!=='pool8')assert(result.st.balls.every(b=>b.on))
+ }
 });

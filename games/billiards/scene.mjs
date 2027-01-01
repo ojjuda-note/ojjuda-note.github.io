@@ -2,7 +2,7 @@ import {tapeRoll} from './tape-roll.mjs?v=1';
 import {motionBudget} from './render-budget.mjs?v=3';
 import {framing,nearest,elevation,behindCue,cueEye} from './orbit.mjs?v=3d10';
 import * as T from './three.module.min.js?v=160';
-import {R,holes,guideSegments} from './physics.mjs?v=3d28';
+import {R,holes,guideSegments} from './physics.mjs?v=3d29';
 const tau=Math.PI*2,V=T.Vector3;
 function texture(w,h,paint,anisotropy=1){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
@@ -596,7 +596,7 @@ export function build(canvas,carom){
  for(const part of stick.children)part.castShadow=castShadows;
  const ring=mesh(new T.RingGeometry(R-.085,R+.04,48),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;
  const arcGeometry=new T.BufferGeometry();
- const arcPoints=new T.BufferAttribute(new Float32Array(3*1444),3);
+ const arcPoints=new T.BufferAttribute(new Float32Array(3*3604),3);
  arcGeometry.setAttribute('position',arcPoints);
  const arcLine=new T.Line(arcGeometry,new T.LineBasicMaterial({color:0xffdf93,transparent:true,opacity:.92}));
  arcLine.frustumCulled=false;arcLine.visible=false;scene.add(arcLine);

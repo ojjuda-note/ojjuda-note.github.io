@@ -72,7 +72,7 @@ function simulate(s,angle,power,side,top,capture,lift=0,preview=false){
   const balls=s.balls.map(b=>({...b,vx:0,vz:0})),cue=balls[0],events=[],frames=[];
   const speed=shotSpeed(power);
   cue.vx=Math.sin(angle)*speed;cue.vz=-Math.cos(angle)*speed;
-  const flight=lift||top<-.90001?launch(speed,Math.min(75,Math.max(0,lift)),side,top):null;
+  const flight=lift?launch(speed,Math.min(75,Math.max(0,lift)),side,top):null;
   const sin=Math.sin(angle),cos=Math.cos(angle);
   let free=!!flight;
   const record=()=>{
@@ -345,8 +345,26 @@ export function plan(s,level){
 
 
 // Short direction hints only. Never extend through another ball or a rail.
+export function tableStroke(power,side,top,lift){
+ if(!lift)return null;
+ const f=launch(Math.round(shotSpeed(power)*10)/10,lift,Math.round(side*100)/100,Math.round(top*100)/100);
+ f.angle=lift;
+ f.step=dt=>advance(f,dt,clothDeceleration);
+ return f
+}
 export function guideSegments(s,a,[english,follow,lift=0]=[0,0],power=0){
- if(!s.embedded&&!s.online&&(lift||follow<-.90001)){
+ if(s.embedded&&!s.online&&s.preview&&lift){
+  const origin=s.balls[s.cue||0],p=power||.65;
+  const tape=s.preview(a,p,english,follow,origin.x,origin.z,tableStroke(p,english,follow,lift));
+  if(tape){
+   const j=3*(s.cue||0);
+   const path=tape.frames.map(f=>({x:f[j]/10-25,z:f[j+1]/10-50,h:f.height||0}));
+   const q=path.at(-1),event=tape.events.find(e=>e.t!=='land');
+   if(event?.t==='hit')q.hit=s.balls[event.a===s.cue?event.b:event.a];
+   return {path,q,short:!event,stop:event?null:q,kind:event?.t==='pocket'?'pot':event?.t}
+  }
+ }
+ if(!s.embedded&&!s.online&&lift){
   const {frames,events}=simulate(s,a,power||.65,english,follow,true,lift,true);
   const path=frames.map(f=>({x:f[0],z:f[1],h:f.height||0}));
   const q=path.at(-1),event=events.find(e=>e.type!=='land');

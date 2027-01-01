@@ -24,7 +24,7 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
 #disc{width:156px;height:156px;position:relative;margin:18px auto;border-radius:50%;background:ivory;outline:1px solid #9da5ae;outline-offset:-27px}
 #disc i{width:22px;height:22px}
 #liftControl:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;color:#ffdea0}#liftControl input,#liftTip{grid-column:1/-1;width:100%;margin:0}#liftControl input{touch-action:none;min-height:34px;accent-color:#e5bc70}#liftTip{font-size:14px;color:#e2eceb}#english{overflow-y:auto}#english:has(#liftControl:not([hidden]))>p:first-of-type{display:none}
-@media(max-height:440px){#english:has(#liftControl:not([hidden])) #disc{float:left;margin:8px 18px 0 4px}#liftControl:not([hidden]){display:block}#liftTip{display:none}#english .row{clear:both}}
+@media(max-height:440px){#english:has(#liftControl:not([hidden])) #disc{float:left;margin:8px 18px 0 4px}#liftControl:not([hidden]){display:block}#liftTip{display:none}#english .row{clear:both;margin:2px 0}#english #spinValue{margin:0}#english:has(#liftControl:not([hidden])) #disc{width:66px;height:66px}}
 #english #spinValue{margin:4px 0;font-variant-numeric:tabular-nums}
 @media(max-height:540px){#english{padding:12px}#english #disc{width:112px;height:112px;margin:10px auto}#english h2,#english p{margin:4px 0}}
 @media(max-height:340px){#english{padding:8px}#english #disc{width:76px;height:76px;margin:4px auto;outline-offset:-13px}#english h2,#english p{margin:2px 0}}
@@ -184,6 +184,6 @@ if(!hostClub){
 leaveClub.onclick=()=>hostClub?hostClub.exit():chooseGame();
 // The old preview link went directly into training.
 if(!hostClub&&query.has('mission')&&query.get('v')==='3d23')chooseGame();
-else import('./club.mjs?v=3d34').catch(e=>{console.error(e);failed()})
+else import('./club.mjs?v=3d35').catch(e=>{console.error(e);failed()})
 </script></html>
 
