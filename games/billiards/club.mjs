@@ -2326,9 +2326,9 @@ power.onpointerup=e=>{
  const valid=dragState===s&&!moving&&!panel.open&&!precision.open&&!document.hidden;
  drag=null;dragState=null;
  const shooting=valid&&ready()&&p>.045;
- // A coalesced final move must not hold the previous strength for the
- // stroke. Keep the immediate cutoff when backing out of MAX.
- if(shooting&&!lockedPower()&&p!==force)winding(maxLatched||bridgeAt(p)?0:p);
+ // A release can be the only sample below MAX. Going straight to the
+ // final power cuts the MAX voice and starts the same band as a move.
+ if(shooting&&!lockedPower()&&p!==force)winding(bridgeAt(p)?0:p);
  charge(0,shooting);
  if(!valid)return;
  if(shooting){hit(p);if(preparation?.gesture)cancelPreparation()}

@@ -166,14 +166,14 @@ test('precision controls, drag cancellation, mission and replay seek without Web
  step(time+150);assert.equal(shown.chalk.power,.5);
  // Final pointer coordinates can cross several intensity bands in one
  // refresh. The held sound and the recorded shot must agree.
- for(const [from,to] of [[.99,.1],[.1,.99],[.1,1],[1,1]]){
+ for(const [from,to] of [[.99,.1],[.1,.99],[.1,1],[1,1],[1,.99],[1,.68],[1,.23],[1,.09]]){
   step(time+25000);el('new').click();step(time+20);
   pulls.length=0;vibes.length=0;
   power.onpointerdown(event(200));
   power.onpointermove(event(200-full*from));
   power.onpointerup(event(200-full*to));
   assert(Math.abs(pulls.at(-1)-to)<1e-9);
-  assert.deepEqual(vibes,to===1?[8]:[]);
+  assert.deepEqual(vibes,to===1?[8]:from===1?[8,0]:[]);
   step(time+150);assert(Math.abs(shown.chalk.power-to)<1e-9)
  }
  w.close();

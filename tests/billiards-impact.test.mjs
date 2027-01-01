@@ -374,7 +374,7 @@ test('studio cue attacks stay distinct across power bands without changing timin
  }
 });
 
-test('release in the same audio quantum preserves the final pull attack until the fade',()=>{
+for(const [power,range] of [[.99,6],[1,7]])test('release from band '+range+' in the same audio quantum preserves the final pull attack until the fade',()=>{
  const levels=[];
  const node=()=>({connect(next){return next},disconnect(){}});
  const param=()=>({setTargetAtTime(){},cancelScheduledValues(){}});
@@ -383,14 +383,14 @@ test('release in the same audio quantum preserves the final pull attack until th
   createBiquadFilter:()=>({...node(),frequency:param(),Q:{}}),
   createGain(){
    const queue=[];levels.push(queue);
-   return {...node(),gain:{
+   return {...node(),disconnect(){queue.detached=true},gain:{
     setTargetAtTime(v,t){queue.push([v,t])},
     cancelScheduledValues(t){while(queue.length&&queue.at(-1)[1]>=t)queue.pop()}
    }}
   }
  };
  const voice=pullVoice();
- voice.update(ctx,{},()=>({}),.99,false,6);
+ voice.update(ctx,{},()=>({}),power,false,range);
  ctx.currentTime=2.2;
  voice.update(ctx,{},()=>({}),.1,false,1);
  voice.finish();
@@ -398,5 +398,6 @@ test('release in the same audio quantum preserves the final pull attack until th
  assert(attack[0]>0&&attack[0]<.01);
  assert.equal(attack[1],ctx.currentTime);
  assert.deepEqual(fade,[0,ctx.currentTime+.077]);
- assert.equal(levels[0].at(-1)[1],ctx.currentTime)
+ if(range===7)assert(levels[0].detached);
+ else assert.equal(levels[0].at(-1)[1],ctx.currentTime)
 });
