@@ -1,7 +1,7 @@
 /* Download game assets when a game is selected, and share successful loads. */
 (()=>{
  'use strict';
- const revision='20270101-billiards98'
+ const revision='20270101-yut29'
  // Each game has its own release version. This never changes the Agit version.
  // Asset ?v= values below are cache revisions, independent of release numbers.
  const versions=Object.freeze({
@@ -35,7 +35,7 @@
   mines:'1.13.1',
   sacheonseong:'1.26.1',
   saetbyeol:'1.17.1',
-  yut:'1.28.1',
+  yut:'1.29.0',
   tour:'1.12.1',
   ttang:'1.14.1',
   photo_ttang:'1.15.1',

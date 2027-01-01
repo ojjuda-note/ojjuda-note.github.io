@@ -284,6 +284,44 @@ function stepsLeft(trail){
   }
   return 1+remaining;
 }
+// Exact one-throw reach weights for the 16 possible stick combinations.
+// Alternative routes for the same roll count only once.
+const outcomes=[[-1,1],[1,3],[2,6],[3,4],[4,1],[5,1]];
+function reach(state,trail,target){
+  let weight=0;
+  for(const [steps,count] of outcomes){
+    if(steps<0&&!trail.length)continue;
+    for(const cut of (steps>0&&fork.has(position(trail))?[false,true]:[false])){
+      const path=advance(trail,steps,cut).next;
+      const effect=tileEffect(state,position(path));
+      if(effect==='home')continue;
+      if(effect==='back')stepBack(path);
+      if(position(path)===target){weight+=count;break;}
+    }
+  }
+  return weight/16;
+}
+function tacticalValue(state,next,index){
+  const side=state.team,own=next.pawns[side],trail=own[index],at=position(trail);
+  if(at===HOME||at===FINISH)return 0;
+  const stack=own.filter(p=>position(p)===at).length;
+  const attack=next.lastMove.captured>0,defend=stack>1&&!attack;
+  let risk=0;
+  for(let t=0;t<next.pawns.length;t++){
+    if(t===side)continue;
+    const seen=new Set();
+    for(const enemy of next.pawns[t]){
+      const spot=position(enemy);
+      if(spot===FINISH||seen.has(spot))continue;
+      seen.add(spot);
+      risk=Math.max(risk,reach(next,enemy,at));
+    }
+  }
+  // Partners share the whole stack. Protect it more when a rival moves next.
+  const exposure=next.team===side ? .35 : 1;
+  const cost=defend?(state.teamMode==='pairs'?18:15):attack?6:10;
+  return (stack-1)*3+reach(next,trail,FINISH)*5*stack-risk*exposure*cost*stack;
+}
 export function computerAction(state){
   if(state.phase==='roll')return {type:'roll'};
   if(state.phase!=='move')return null;
@@ -306,6 +344,7 @@ export function computerAction(state){
         if(position(p)===HOME&&position(state.pawns[t][i])!==HOME)score+=24;
       });
     });
+    score+=tacticalValue(state,next,option.index);
     if(sentHome<bestHome||sentHome===bestHome&&score>bestScore){
       bestHome=sentHome;bestScore=score;best={type:'move',index:option.index,shortcut:option.shortcut,steps};
     }

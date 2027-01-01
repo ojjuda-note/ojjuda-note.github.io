@@ -22,7 +22,7 @@ export function createGameFeedback(win){
   function stop(){try{if(supported)win.navigator.vibrate(0);}catch{}}
   function pulse(kind){
     if(!supported||saved.haptics!==true||doc.hidden)return false;
-    const pattern={select:12,reveal:[18,35,22],land:14,capture:[18,35,18],finish:[20,45,30]}[kind]??12;
+    const pattern={select:12,reveal:[18,35,22],land:14,carry:[12,32,12],yut:[14,30,24],mo:[14,28,14,28,26],capture:[18,35,18],finish:[20,45,30]}[kind]??12;
     try{return win.navigator.vibrate(pattern)!==false;}catch{return false;}
   }
   read();publish();

@@ -515,6 +515,16 @@ export function createBoard(canvas,chooseDestination,choosePawn,dropPawn) {
       const {type,actors,node}=reaction,age=Math.max(0,time-reaction.start),t=Math.min(1,age/reaction.duration);
       const still=reaction.reduced||reduced(),fade=still?1:Math.min(1,(1-t)*5);
       const [nx,nz]=nodes[node];
+      if(!still&&t<.38&&(type==='capture'||type==='finish')){
+        const [cx,cy]=project([nx,nodeHeight(node)+.18,nz]),u=t/.38;
+        ctx.save();ctx.globalAlpha=(1-u)**2;
+        for(let j=0;j<8;j++){
+          const angle=j*pi/4+u*.32,radius=scale*(.25+u*.75);
+          tinyStar(cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius*.68,
+            scale*.085*(1-u),j%2?'#fff4c2':'#d69239',angle);
+        }
+        ctx.restore();
+      }
       if(type==='carry'){
         const [sx,sy]=project([nx,nodeHeight(node)+1.80,nz]);
         comicTag('같이 가자!',sx,sy-(still?0:Math.sin(t*pi)*scale*.12),fade);
