@@ -54,7 +54,7 @@
   return missing.length?Promise.all(missing.map(url=>resource(url,false))):null;
  }
  window.OjjudaAdminAssets={ready:false,loadTab,async loadWorkspace(tab){
-  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20261227-evening1'),loadTab(tab)]);
+  const [workspace]=await Promise.all([import('/admin/service-workspace.mjs?v=20270101-independent2'),loadTab(tab)]);
   return workspace;
  },async mountAssessments(options){
   const [{mountAssessments}]=await Promise.all([

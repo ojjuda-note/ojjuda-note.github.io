@@ -1,0 +1,14 @@
+body{margin:0;background:#f4eee7;color:#332b25;font:16px/1.6 system-ui,sans-serif}
+.camera-entry{box-sizing:border-box;max-width:520px;margin:0 auto;padding:clamp(24px,6vw,48px) 20px 32px}
+.camera-entry header{text-align:center;margin-bottom:26px}
+.camera-entry header img{border-radius:20px;display:block;margin:0 auto 10px}
+.camera-entry h1{font-size:32px;line-height:1.3;letter-spacing:-.04em;margin:0}
+.camera-entry header p{color:#65574c;margin:10px 0 0;word-break:keep-all}
+.camera-entry h2{font-size:20px;margin:0 0 12px}
+.camera-entry ol{padding:0;list-style:none;counter-reset:step;display:grid;gap:8px;margin:0 0 20px}
+.camera-entry li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:1px 10px;border:1px solid #d9cbbd;border-radius:16px;background:#fffaf5;padding:12px;color:#332b25;counter-increment:step}
+.camera-entry li::before{content:counter(step);grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eadbca;color:#654625;font-weight:700}
+.camera-entry li span{grid-column:2;color:#65574c;font-size:15px;line-height:1.5;word-break:keep-all}
+.camera-entry a{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;box-sizing:border-box;border-radius:14px;font-weight:700;text-decoration:none;margin:8px 0;min-height:48px}
+.camera-primary{background:#70563e;color:#fff}
+.camera-secondary{border:1px solid #cbb69b;color:#654625;background:#fffaf5}

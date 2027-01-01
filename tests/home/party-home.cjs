@@ -122,6 +122,21 @@ const screen = async (browser,guest=false,params='')=>{
     await page.locator('[data-act=party-group-create]').click();
     assert.equal(await page.evaluate(()=>window.openedCreate),true);
   });
+  test('Pending group skeleton is removed on empty and on error; next action remains accessible',async t=>{
+    const page=await open(t);
+    await page.locator('.party-meeting').first().waitFor();
+    await page.evaluate(()=>{OjjudaPartyHome.sync('loading-fixture',()=>new Promise(resolve=>{window.finishGroupLoad=resolve;}));});
+    await page.locator('.party-meetings .oj-skeleton').waitFor();
+    assert.equal(await page.locator('.party-meetings').getAttribute('aria-busy'),'true');
+    await page.evaluate(()=>finishGroupLoad({data:{rooms:[],directory:[]}}));
+    await page.locator('.party-meetings').getByRole('button',{name:'모임 만들기'}).waitFor();
+    assert.equal(await page.locator('.party-meetings .oj-skeleton').count(),0);
+    assert.equal(await page.locator('.party-meetings').getAttribute('aria-busy'),null);
+    await page.evaluate(()=>OjjudaPartyHome.sync('error-fixture',()=>Promise.reject(new Error('offline'))));
+    await page.locator('.party-meetings').getByRole('button',{name:'모임 다시 확인'}).waitFor();
+    assert.equal(await page.locator('.party-meetings .oj-skeleton').count(),0);
+    assert.equal(await page.locator('ojjuda-app-switcher').count(),0);
+  });
   test('Four joined rooms without membership flags take priority over the directory',async t=>{
     const page=await open(t);
     await page.evaluate(()=>{

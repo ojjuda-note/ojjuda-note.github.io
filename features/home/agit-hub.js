@@ -259,7 +259,7 @@
       <div class="agit-entry-note"><strong>오늘의 미션</strong> · 숫자야구, 퀴즈, 추천 게임, 나들이<br><a href="/?auth=login&next=world&from=agit">로그인하고 미션·방문 도장 기록하기</a></div>
       <figure class="agit-entry-art" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" fetchpriority="high"></figure>
       <p class="agit-entry-copy">모이면 신나고, 놀수록 가까워지는 우리. 동아리 친구도 새 얼굴도 편하게 어울려요.</p>
-      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button>${root.OjjudaInstalledApp?'':'<a class="agit-entry-secondary" href="/park/">오쭈다 마음</a><a class="agit-entry-secondary" href="/pajang/">오쭈다 소개팅</a>'}</nav><nav class="agit-entry-account" aria-label="오쭈다 라운지 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
+      <div class="agit-entry-actions"><nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기</button></nav><nav class="agit-entry-account" aria-label="오쭈다 라운지 계정"><a id="agit-entry-signup" href="/?auth=signup&next=world&from=agit">회원가입</a><a id="agit-entry-login" href="/?auth=login&next=world&from=agit">로그인</a><button type="button" class="agit-entry-group" data-act="party-group-find">그룹 찾기</button></nav></div>
       <p class="agit-entry-note">그룹을 만들거나 가입하려면 로그인해 주세요.</p>
     </header>`;
   }
@@ -321,7 +321,6 @@
         <div class="agit-hero-visual" aria-hidden="true"><img class="agit-hero-theme-art" src="/features/home/theme-illustrations/${theme.key}.webp?v=20261110-themes3" alt="" width="960" height="640" decoding="async" loading="eager" fetchpriority="high"></div>
       </header>`}
       ${actions}
-      <a class="agit-row" href="/star/" aria-label="오늘 밤 하늘 오쭈다 별밤">오늘 밤 하늘<span class="agit-value">오쭈다 별밤 →</span></a>
       <section class="agit-life" id="agit-daily" aria-label="일상"><header class="agit-section-head"><div><h2>일상 둘러보기</h2></div></header>
         <div class="agit-life-grid">
           <a class="agit-life-tile agit-life-tile--1" href="/doori/" aria-label="오쭈다 나들이">

@@ -75,7 +75,10 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768]]) {
       assert.deepEqual(overflow,[]);
     }
 
-    await click('metric:water');
+    await page.locator('.overview').waitFor();
+    assert.equal(await page.locator('.overview [data-do="metric:water"]').count(),0,'missing measurements do not fill the home with empty cards');
+    await click('add');
+    await page.locator('#sheet [data-do="metric:water"]').click();
     await actions.locator('[data-do="water"]').tap();
     await checkActions(4);
     // Keep the sheet open after the mission request so the same record can be edited.
@@ -153,7 +156,10 @@ test('Water uses unrounded daily totals, gaps break streaks and edits survive re
 test('Empty web journal offers entry without counting fitness data', async t => {
   const records = [{id:'fitness',k:'water',v:2000,d:'2026-12-22',tm:'00:01',note:''}];
   const {page,click,saved} = await open(t,'/lifetime-journal/',records);
-  await click('metric:water');
+  await page.locator('.overview').waitFor();
+  assert.equal(await page.locator('.overview [data-do="metric:water"]').count(),0);
+  await click('add');
+  await page.locator('#sheet [data-do="metric:water"]').click();
   await click('stats:water');
   assert.match(await page.locator('.bars').innerText(),/입력한 기록이 없어요/);
   assert.equal(await page.locator('.waterProgress').count(),0);

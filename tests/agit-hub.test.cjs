@@ -400,14 +400,14 @@ test('only members record missions and guests see a clear login action',()=>{
  assert.doesNotMatch(page,/data-act="agit-task"/);
  assert.match(page,/data-act="agit-stamp">로그인하고 도장 찍기/);
  assert.match(page,/오늘의 미션/);
- assert.match(page,/href="\/star\/"/);
+ assert.doesNotMatch(page,/href="\/star\/"/);
 });
 
 test('a guest can discover the Arcade from the main Agit entrance before creating an account',()=>{
   const guest=hub.markup({}, {}, date, {guest:true});
   assert.match(guest,/<nav class="agit-entry-services" aria-label="오쭈다 둘러보기"><button type="button" class="agit-entry-primary" data-act="tab" data-tab="arcade">오락실 둘러보기<\/button>/);
-  assert.match(guest,/href="\/park\/">오쭈다 마음/);
-  assert.match(guest,/href="\/pajang\/">오쭈다 소개팅/);
+  assert.doesNotMatch(guest,/href="\/park\/">오쭈다 마음/);
+  assert.doesNotMatch(guest,/href="\/pajang\/">오쭈다 소개팅/);
   assert.match(guest,/href="\/\?auth=signup&next=world&from=agit">회원가입/);
   assert.match(guest,/href="\/\?auth=login&next=world&from=agit">로그인/);
   assert.doesNotMatch(hub.markup({}, {}, date),/class="agit-entry-primary"/,'keep the member entrance unchanged');

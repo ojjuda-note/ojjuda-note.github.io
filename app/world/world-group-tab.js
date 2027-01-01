@@ -9,7 +9,8 @@
     '/shared/share/page-share.css?v=20261123-park-share1',
     '/groups/navigation.css?v=20261208-groupcover2',
     '/features/home/party-spaces.css?v=20261226-evening3',
-    '/shared/brand/mobile.css?v=20261223-warm2'
+    '/shared/brand/mobile.css?v=20261223-warm2',
+    '/shared/brand/independent-ui.css?v=20270101-independent2'
   ];
   let host, owner, board, loading;
   const active = () => !!host && !host.hidden;
@@ -46,7 +47,7 @@
         import('/groups/activities.js?v=20261126-theme1'),
         import('/groups/composer.js?v=20261126-theme1'),
         import('/shared/art/cozy-scenes.js?v=20261118-cozy100-1'),
-        import('/groups/app.js?v=20261231-evening1')
+        import('/groups/app.js?v=20270101-independent2')
       ]);
       if (host === element) board = window.OjjudaGroups.mount(root,{
         play:(actor,id)=>{if(active()&&actor===owner)window.OjjudaAgitParty?.play(actor,id);},
@@ -77,10 +78,14 @@
       root.innerHTML = styles.map(href=>'<link rel="stylesheet" href="'+href+'">').join('') +
         `<style>
           :host([data-group-room]) :is(agit-sky,.directory-actions,.directory-swipe-tip){display:none}
-          .directory-swipe-tip{margin:8px auto 4px;width:calc(100% - 32px);max-width:880px;color:#66564a;font-size:12px;line-height:1.4}
-          .directory-actions{display:flex;gap:8px;margin:0 auto 14px;width:calc(100% - 32px);max-width:880px}
+          .directory-swipe-tip{margin:4px auto;width:calc(100% - 32px);max-width:880px;color:#66564a;font-size:12px;line-height:1.4}
+          .directory-actions{display:flex;gap:8px;margin:0 auto 8px;width:calc(100% - 32px);max-width:880px}
           .directory-actions button{flex:1;min-height:48px;padding:10px 4px;background:#eee1d0;color:#654625;border:1px solid #cbb69b;border-radius:16px;font:inherit;font-weight:700;cursor:pointer}
           :host(#world-group-tab) #app #directory>.group-card:only-child{grid-column:1/-1}
+          .directory-loading{padding:14px;border-radius:16px;background:#fffaf2;color:#66564a;max-width:760px;margin:0 auto 12px}
+          .directory-loading p{margin:0 0 12px;line-height:1.5}
+          :host(#world-group-tab) #app .group-directory-hero{padding-block:12px;margin-block:0 8px}
+          :host(#world-group-tab) #app .directory-toolbar{margin-bottom:10px}
           #directory>.empty .actions{justify-content:center;margin-top:12px}
           #directory>.empty .actions button{min-height:44px}
           :host(#world-group-tab) #app .group-directory-hero button.primary,
@@ -95,7 +100,7 @@
             :host(#world-group-tab) #app #directory>.group-card:only-child .group-artwork{object-position:center 46%}
           }
         </style><agit-sky directory></agit-sky><p class="directory-swipe-tip">그룹 목록 · 왼쪽으로 밀면 오락실</p>${account?'<div class="directory-actions"><button class="directory-activities" type="button">미션·도장 <span aria-hidden="true">›</span></button><button class="directory-lobby" type="button">함께 게임하기</button></div>':''}` +
-        '<main id="app"><p data-group-loading role="status">그룹을 불러오고 있어요…</p></main><div id="toast" role="status" aria-live="polite"></div>';
+        '<main id="app"><div class="directory-loading"><p data-group-loading role="status">그룹을 불러오고 있어요…</p><div class="oj-skeleton" aria-hidden="true"><span></span><span></span><span></span></div></div></main><div id="toast" role="status" aria-live="polite"></div>';
       root.querySelector('.directory-lobby')?.addEventListener('click',()=>{if(active()&&owner===account)window.dispatchEvent(new Event('agit:party-lobby'));});
       root.querySelector('.directory-activities')?.addEventListener('click',()=>{if(active()&&owner===account)window.OjjudaAgitParty?.activities(account);});
       document.getElementById('app').after(host);

@@ -462,3 +462,7 @@ html[data-oj=park] .note-collection-tabs button {white-space:normal}
   font-family:system-ui,'Noto Sans KR',sans-serif;font-weight:700;color:#211c17;
   background:#fff9ef;letter-spacing:0;text-shadow:none;line-height:1.6;
 }
+
+/* A genuinely empty feed still gives a next step without inventing cards. */
+.park-empty-action{grid-column:1/-1;--oj-empty-line:var(--line,#ded0d9);background:var(--card,#fff);color:var(--ink,#302731)}
+.park-empty-action .reply-empty{padding:0;text-align:left}

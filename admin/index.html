@@ -9,14 +9,14 @@
   <link rel="manifest" href="/admin/manifest.webmanifest?v=20261211-admin-icons1">
   <link rel="icon" href="/admin/app/icon-192.png?v=20261211-admin-icons1" type="image/png">
   <link rel="apple-touch-icon" href="/admin/app/icon-512.png?v=20261211-admin-icons1">
-  <link rel="stylesheet" href="style.css?v=20261004-home2">
+  <link rel="stylesheet" href="style.css?v=20270101-independent2">
   <script src="/config.js?v=20261113-biorhythm-paid1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
   <script src="service-scope.js?v=20261216-review1" defer></script>
   <link rel="stylesheet" href="navigation.css?v=20261204-admin-console1">
   <link rel="stylesheet" href="service-workspace.css?v=20261216-review1">
   <script src="navigation.js?v=20261216-review1" defer></script>
-  <script src="world-admin-loader.js?v=20261229-evening1" defer></script>
+  <script src="world-admin-loader.js?v=20270101-independent2" defer></script>
   <script src="/shared/content/word-mask.js?v=20261121-repeat1" defer></script>
   <script src="/note/support.js?v=20261204-agit-menu2" defer></script>
   <script src="app.js?v=20261231-evening1" defer></script>
@@ -24,6 +24,7 @@
 <script src="/shared/viewport/mobile-viewport.js?v=20261106-source-folders1" defer></script>
 <link rel="stylesheet" href="/shared/brand/mobile.css?v=20261222-suite1">
 <link rel="stylesheet" href="/shared/brand/lettering.css?v=20261224-1">
+<link rel="stylesheet" href="/shared/brand/independent-ui.css?v=20270101-independent2">
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -34,7 +35,7 @@
     </header>
     <main id="main" class="main">
       <h1>관리자 모드</h1>
-      <div class="box" id="status" role="status" aria-live="polite">운영 권한을 확인하고 있어요.</div>
+      <div class="box" id="status" role="status" aria-live="polite">운영 권한을 확인하고 있어요.<div class="oj-skeleton admin-status-skeleton" aria-hidden="true"><span></span><span></span><span></span></div></div>
       <div class="box" id="auth-required" hidden><h2>로그인이 필요해요</h2><p>관리자로 등록된 계정으로 로그인한 뒤 이 화면을 다시 열어 주세요.</p><a class="action" href="/?auth=login&amp;next=world">로그인하기</a></div>
       <div class="box" id="no-permission" hidden><h2>운영 권한이 없어요</h2><p>오쭈다 라운지 관리자로 지정된 계정에서 사용할 수 있어요.</p><a class="action" href="/">대문으로 가기</a></div>
       <div class="box" id="error" hidden><h2>권한을 확인하지 못했어요</h2><p>잠시 후 다시 시도해 주세요.</p><button class="action" id="retry" type="button">다시 확인</button></div>
